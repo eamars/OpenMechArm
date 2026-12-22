@@ -1,0 +1,602 @@
+# OpenMechArm: the one description of the arm.
+#
+# The sizing check (arm/sizing.py), the Fusion skeleton (CAD/skeleton/skeleton_fusion.py) and the
+# Fusion assembly (CAD/assembly/assembly_fusion.py) read this file. The simulator and the planner
+# will read it too. Change a number here, not in a tool.
+#
+# Stage: EVERY PART DRAWN, REDRAWN AFTER THE DESIGN REVIEW (docs/007, docs/008), and once more to be easier to machine
+# (docs/011). Joint positions come from the wrist layout
+# (docs/001-wrist-layout.md, option A), the wrist's cable path (docs/003-wrist-design.md) and the
+# joints' measured shapes (arm/joints.toml). The parts we make are drawn in Fusion (docs/004, 005,
+# 006, 008); the shapes below wrap the drawn parts and carry their masses.
+#
+# Frame and pose:
+#   - mm and kg. Origin on the bench, under J1. Z is up.
+#   - Every position is given in the ZERO POSE: the arm stretched out level along +X.
+#     That is the pose that loads the shoulder, elbow and wrist-pitch joints the most.
+#
+# A joint is placed by its OUTPUT FACE: the face the next link bolts onto.
+#   output_face = the centre of that face
+#   axis        = the direction that face points (the joint's body lies behind it)
+# The joint's housing is carried by the link before it; its output turns the link after it.
+#
+# A joint's angle is zero in the zero pose and counts positive right-handed about `axis`
+# (thumb along `axis`, fingers curl the positive way). Whether EYOU's own counts run the same way
+# is found on the bench, and a sign is added here then.
+#   limit = travel in degrees, [lowest, highest]. J1, J2 and J3 stop 2 to 7 degrees before their
+#           hard stops, J5 4 degrees before its brackets meet, J4 and J6 where the cable has turned
+#           enough. The arm can still touch itself inside these limits: the simulator checks that.
+#   speed_limit, torque_limit = what each joint's own drive is to be set to, deg/s and N·m, so that a runaway stays
+#           within what the hard stops take. The big joints' speed is twice what any job uses; the torque is more than
+#           the worst move needs.
+
+[arm]
+name = "OpenMechArm"
+wrist_layout = "A"
+shoulder_height = 191.0   # J2's axis above the bench
+upper_arm = 300.0         # J2's axis to J3's axis
+forearm = 232.0           # J3's axis to the wrist centre, where J4, J5 and J6's axes meet
+wrist_to_tool_face = 79.1 # wrist centre to the face a tool bolts onto
+
+[[joint]]
+name = "J1"
+role = "base turn"
+model = "PHU20H-90-101"
+brake = true
+axis = [0.0, 0.0, 1.0]
+output_face = [0.0, 0.0, 132.8]
+limit = [-155.0, 155.0]
+speed_limit = 75.0
+torque_limit = 25.0
+
+[[joint]]
+name = "J2"
+role = "shoulder"
+model = "PHU20H-90-101"
+brake = true
+axis = [0.0, 1.0, 0.0]
+output_face = [0.0, 43.0, 191.0]
+limit = [-180.0, 3.0]
+speed_limit = 75.0
+torque_limit = 55.0
+
+[[joint]]
+name = "J3"
+role = "elbow"
+model = "PHU17H-80-101"
+brake = true
+axis = [0.0, -1.0, 0.0]
+output_face = [300.0, 42.5, 191.0]
+limit = [-155.0, 155.0]
+speed_limit = 75.0
+torque_limit = 25.0
+
+# The wrist centre is at [532, 0, 191].
+
+[[joint]]
+name = "J4"
+role = "forearm roll"
+model = "RHU-14L-52-100"
+brake = true
+axis = [1.0, 0.0, 0.0]
+output_face = [478.0, 0.0, 191.0]
+limit = [-170.0, 170.0]
+speed_limit = 120.0
+torque_limit = 10.0
+
+[[joint]]
+name = "J5"
+role = "wrist pitch"
+model = "RHU-14L-52-100"
+brake = true
+axis = [0.0, 1.0, 0.0]
+output_face = [532.0, -37.0, 191.0]
+limit = [-110.0, 110.0]
+speed_limit = 120.0
+torque_limit = 10.0
+
+[[joint]]
+name = "J6"
+role = "tool roll"
+model = "RHU-14L-52-100"
+brake = true
+axis = [1.0, 0.0, 0.0]
+output_face = [603.1, 0.0, 191.0]
+limit = [-170.0, 170.0]
+speed_limit = 120.0
+torque_limit = 10.0
+
+# The tool face: where a tool bolts on. It turns with J6. Positions that the kinematics takes or
+# gives are of this face: its centre, the direction a tool points (out), and a second direction
+# across it (up) that fixes the tool's turn about `out`.
+[tool_face]
+centre = [611.1, 0.0, 191.0]
+out = [1.0, 0.0, 0.0]
+up = [0.0, 0.0, 1.0]
+
+# Parts we make, as plain shapes that wrap the drawn parts. A drawn part's mass is split over
+# its shapes.
+#   moves_with = the last joint whose turning moves the part ("bench" for parts that never move)
+#   box:      min and max corners
+#   cylinder: the centres of its two end faces (from, to) and its diameter
+
+# The base (docs/006-upper-arm-shoulder-base.md): a plate bolted to the bench, four posts, and a
+# top plate that holds J1, which hangs between the posts.
+[[part]]
+name = "base plate"
+moves_with = "bench"
+mass = 2.843
+shape = "box"
+min = [-150.0, -150.0, 0.0]
+max = [150.0, 150.0, 12.0]
+
+[[part]]
+name = "base top"
+moves_with = "bench"
+mass = 0.305
+shape = "box"
+min = [-62.0, -62.0, 115.3]
+max = [62.0, 62.0, 127.3]
+
+[[part]]
+name = "base post 1"
+moves_with = "bench"
+mass = 0.196
+shape = "cylinder"
+from = [-45.0, -45.0, 12.0]
+to = [-45.0, -45.0, 115.3]
+diameter = 30.0
+
+[[part]]
+name = "base post 2"
+moves_with = "bench"
+mass = 0.196
+shape = "cylinder"
+from = [-45.0, 45.0, 12.0]
+to = [-45.0, 45.0, 115.3]
+diameter = 30.0
+
+[[part]]
+name = "base post 3"
+moves_with = "bench"
+mass = 0.196
+shape = "cylinder"
+from = [45.0, -45.0, 12.0]
+to = [45.0, -45.0, 115.3]
+diameter = 30.0
+
+[[part]]
+name = "base post 4"
+moves_with = "bench"
+mass = 0.196
+shape = "cylinder"
+from = [45.0, 45.0, 12.0]
+to = [45.0, 45.0, 115.3]
+diameter = 30.0
+
+# The shoulder bracket (docs/006): one piece. Its foot bolts onto J1's output, its upright holds J2,
+# which lies over the foot, and a rib ties the two at each edge. The printed cover closes J2 in from behind.
+[[part]]
+name = "shoulder bracket, rim"
+moves_with = "J1"
+mass = 0.014
+shape = "cylinder"
+from = [0.0, 0.0, 125.3]
+to = [0.0, 0.0, 132.8]
+diameter = 76.0
+
+[[part]]
+name = "shoulder bracket, foot"
+moves_with = "J1"
+mass = 0.144
+shape = "box"
+min = [-55.0, -41.0, 132.8]
+max = [55.0, 37.5, 141.3]
+
+[[part]]
+name = "shoulder bracket, foot, one side"
+moves_with = "J1"
+mass = 0.014
+shape = "box"
+min = [-55.0, -41.0, 128.3]
+max = [-45.0, 37.5, 148.0]
+
+[[part]]
+name = "shoulder bracket, foot, other side"
+moves_with = "J1"
+mass = 0.013
+shape = "box"
+min = [45.0, -41.0, 136.3]
+max = [55.0, 37.5, 148.0]
+
+[[part]]
+name = "shoulder bracket, upright"
+moves_with = "J1"
+mass = 0.102
+shape = "box"
+min = [-55.0, 20.5, 141.3]
+max = [55.0, 37.5, 191.0]
+
+[[part]]
+name = "shoulder bracket, round top"
+moves_with = "J1"
+mass = 0.092
+shape = "cylinder"
+from = [0.0, 20.5, 191.0]
+to = [0.0, 37.5, 191.0]
+diameter = 110.0
+
+[[part]]
+name = "shoulder bracket, rib"
+moves_with = "J1"
+mass = 0.015
+shape = "box"
+min = [-55.0, -24.5, 148.0]
+max = [-49.5, 20.5, 193.0]
+
+[[part]]
+name = "shoulder bracket, other rib"
+moves_with = "J1"
+mass = 0.015
+shape = "box"
+min = [49.5, -24.5, 148.0]
+max = [55.0, 20.5, 193.0]
+
+[[part]]
+name = "shoulder cover"
+moves_with = "J1"
+mass = 0.042
+shape = "cylinder"
+from = [0.0, -73.8, 191.0]
+to = [0.0, 20.5, 191.0]
+diameter = 97.0
+
+[[part]]
+name = "shoulder cover, foot"
+moves_with = "J1"
+mass = 0.017
+shape = "box"
+min = [-48.5, -73.8, 148.0]
+max = [48.5, 20.5, 191.0]
+
+[[part]]
+name = "shoulder cover, tabs"
+moves_with = "J1"
+mass = 0.002
+shape = "box"
+min = [-48.5, -55.0, 138.0]
+max = [48.5, -41.0, 148.0]
+
+# The upper arm (docs/006): one flat plate with a round end about each joint's axis and a pocket in its
+# outer side, closed by a flat lid. One end bolts onto J2's output over a spacer, the other holds J3. Two
+# printed covers lie over the lid and J3's rear.
+[[part]]
+name = "upper arm"
+moves_with = "J2"
+mass = 0.869
+shape = "box"
+min = [0.0, 47.0, 143.0]
+max = [300.0, 77.0, 239.0]
+
+[[part]]
+name = "upper arm, shoulder end"
+moves_with = "J2"
+mass = 0.138
+shape = "cylinder"
+from = [0.0, 47.0, 191.0]
+to = [0.0, 77.0, 191.0]
+diameter = 96.0
+
+[[part]]
+name = "upper arm, elbow end"
+moves_with = "J2"
+mass = 0.1
+shape = "cylinder"
+from = [300.0, 47.0, 191.0]
+to = [300.0, 77.0, 191.0]
+diameter = 96.0
+
+[[part]]
+name = "upper arm spacer"
+moves_with = "J2"
+mass = 0.038
+shape = "cylinder"
+from = [0.0, 43.0, 191.0]
+to = [0.0, 47.0, 191.0]
+diameter = 70.0
+
+[[part]]
+name = "upper arm key"
+moves_with = "J2"
+mass = 0.019
+shape = "box"
+min = [41.6, 39.0, 171.5]
+max = [70.0, 47.0, 210.5]
+
+[[part]]
+name = "upper arm lid"
+moves_with = "J2"
+mass = 0.119
+shape = "box"
+min = [0.0, 77.0, 143.0]
+max = [242.0, 79.0, 239.0]
+
+[[part]]
+name = "upper arm lid, elbow end"
+moves_with = "J2"
+mass = 0.016
+shape = "box"
+min = [242.0, 77.0, 143.0]
+max = [300.0, 79.0, 239.0]
+
+[[part]]
+name = "upper arm lid, round end"
+moves_with = "J2"
+mass = 0.005
+shape = "cylinder"
+from = [300.0, 77.0, 191.0]
+to = [300.0, 79.0, 191.0]
+diameter = 96.0
+
+[[part]]
+name = "upper arm lid, shoulder end"
+moves_with = "J2"
+mass = 0.019
+shape = "cylinder"
+from = [0.0, 77.0, 191.0]
+to = [0.0, 79.0, 191.0]
+diameter = 96.0
+
+[[part]]
+name = "upper arm cover"
+moves_with = "J2"
+mass = 0.044
+shape = "box"
+min = [0.0, 79.0, 144.0]
+max = [190.0, 92.0, 238.0]
+
+[[part]]
+name = "upper arm cover, round end"
+moves_with = "J2"
+mass = 0.01
+shape = "cylinder"
+from = [0.0, 79.0, 191.0]
+to = [0.0, 92.0, 191.0]
+diameter = 94.0
+
+[[part]]
+name = "elbow cover"
+moves_with = "J2"
+mass = 0.044
+shape = "box"
+min = [190.0, 79.0, 144.0]
+max = [300.0, 153.0, 238.0]
+
+[[part]]
+name = "elbow cover, round end"
+moves_with = "J2"
+mass = 0.025
+shape = "cylinder"
+from = [300.0, 79.0, 191.0]
+to = [300.0, 153.0, 191.0]
+diameter = 94.0
+
+# The forearm (docs/005-forearm.md): one block on J3's output, round about J3's axis, with a pocket
+# in its inner side. J4 lies in the far end, held by a separate end wall. One printed cover closes
+# the pocket and J4.
+[[part]]
+name = "forearm"
+moves_with = "J3"
+mass = 0.445
+shape = "box"
+min = [300.0, 12.5, 150.0]
+max = [460.9, 42.5, 232.0]
+
+[[part]]
+name = "forearm, elbow end"
+moves_with = "J3"
+mass = 0.126
+shape = "cylinder"
+from = [300.0, 12.5, 191.0]
+to = [300.0, 42.5, 191.0]
+diameter = 82.0
+
+[[part]]
+name = "forearm end wall"
+moves_with = "J3"
+mass = 0.079
+shape = "box"
+min = [460.9, 0.0, 150.0]
+max = [472.9, 42.5, 232.0]
+
+[[part]]
+name = "forearm end wall, round end"
+moves_with = "J3"
+mass = 0.056
+shape = "cylinder"
+from = [460.9, 0.0, 191.0]
+to = [472.9, 0.0, 191.0]
+diameter = 82.0
+
+[[part]]
+name = "forearm cover"
+moves_with = "J3"
+mass = 0.014
+shape = "box"
+min = [300.0, -6.0, 151.0]
+max = [460.5, 12.5, 231.0]
+
+[[part]]
+name = "forearm cover, elbow end"
+moves_with = "J3"
+mass = 0.004
+shape = "cylinder"
+from = [300.0, -1.5, 191.0]
+to = [300.0, 12.5, 191.0]
+diameter = 80.0
+
+[[part]]
+name = "forearm cover, elbow end, middle"
+moves_with = "J3"
+mass = 0.005
+shape = "cylinder"
+from = [300.0, -14.0, 191.0]
+to = [300.0, -1.5, 191.0]
+diameter = 78.0
+
+[[part]]
+name = "forearm cover over J4"
+moves_with = "J3"
+mass = 0.029
+shape = "cylinder"
+from = [272.0, 0.0, 191.0]
+to = [460.5, 0.0, 191.0]
+diameter = 65.0
+
+# The wrist's three parts (docs/004-wrist-parts.md).
+
+# Wrist bracket 1: an L. One leg bolts onto J4's output, the other holds J5's ring.
+[[part]]
+name = "wrist bracket 1, on J4"
+moves_with = "J4"
+mass = 0.081
+shape = "box"
+min = [478.0, -54.1, 163.0]
+max = [490.0, 0.0, 219.0]
+
+[[part]]
+name = "wrist bracket 1, on J4, round end"
+moves_with = "J4"
+mass = 0.031
+shape = "cylinder"
+from = [478.0, 0.0, 191.0]
+to = [490.0, 0.0, 191.0]
+diameter = 56.0
+
+[[part]]
+name = "wrist bracket 1, holds J5"
+moves_with = "J4"
+mass = 0.041
+shape = "box"
+min = [478.0, -54.1, 163.0]
+max = [532.0, -42.1, 219.0]
+
+[[part]]
+name = "wrist bracket 1, holds J5, round end"
+moves_with = "J4"
+mass = 0.011
+shape = "cylinder"
+from = [532.0, -54.1, 191.0]
+to = [532.0, -42.1, 191.0]
+diameter = 56.0
+
+# Wrist bracket 2: a channel. Its floor bolts onto J5's output, its end wall holds J6's ring, and
+# its two side walls tie the end wall to the floor. J6 lies inside. Behind J5's axis the floor is
+# round, 34 mm about the axis.
+[[part]]
+name = "wrist bracket 2, floor on J5"
+moves_with = "J5"
+mass = 0.099
+shape = "box"
+min = [532.0, -37.0, 159.0]
+max = [598.0, -28.0, 223.0]
+
+[[part]]
+name = "wrist bracket 2, floor, round end"
+moves_with = "J5"
+mass = 0.038
+shape = "cylinder"
+from = [532.0, -37.0, 191.0]
+to = [532.0, -28.0, 191.0]
+diameter = 68.0
+
+[[part]]
+name = "wrist bracket 2, end wall holds J6"
+moves_with = "J5"
+mass = 0.052
+shape = "box"
+min = [589.0, -37.0, 159.0]
+max = [598.0, 32.0, 223.0]
+
+[[part]]
+name = "wrist bracket 2, side wall, top"
+moves_with = "J5"
+mass = 0.01
+shape = "box"
+min = [520.5, -28.0, 218.0]
+max = [589.0, -14.0, 223.0]
+
+[[part]]
+name = "wrist bracket 2, side wall, bottom"
+moves_with = "J5"
+mass = 0.01
+shape = "box"
+min = [520.5, -28.0, 159.0]
+max = [589.0, -14.0, 164.0]
+
+[[part]]
+name = "tool flange"
+moves_with = "J6"
+mass = 0.05
+shape = "cylinder"
+from = [603.1, 0.0, 191.0]
+to = [611.1, 0.0, 191.0]
+diameter = 63.0
+
+[[part]]
+name = "tool flange, ear of hand screw 1"
+moves_with = "J6"
+mass = 0.004
+shape = "cylinder"
+from = [603.1, 21.8, 222.1]
+to = [611.1, 21.8, 222.1]
+diameter = 16.0
+
+[[part]]
+name = "tool flange, ear of hand screw 3"
+moves_with = "J6"
+mass = 0.004
+shape = "cylinder"
+from = [603.1, 31.1, 169.2]
+to = [611.1, 31.1, 169.2]
+diameter = 16.0
+
+[[part]]
+name = "tool flange, ear of hand screw 2 and the camera"
+moves_with = "J6"
+mass = 0.011
+shape = "box"
+min = [603.1, -44.7, 173.2]
+max = [611.1, -20.0, 212.0]
+
+[[part]]
+name = "tool flange, ear of the tool plug, one side"
+moves_with = "J6"
+mass = 0.002
+shape = "cylinder"
+from = [603.1, -17.9, 163.2]
+to = [611.1, -17.9, 163.2]
+diameter = 14.6
+
+[[part]]
+name = "tool flange, ear of the tool plug, other side"
+moves_with = "J6"
+mass = 0.002
+shape = "cylinder"
+from = [603.1, -4.2, 158.2]
+to = [611.1, -4.2, 158.2]
+diameter = 14.6
+
+[[part]]
+name = "tool flange, ear of the tool plug, middle"
+moves_with = "J6"
+mass = 0.002
+shape = "cylinder"
+from = [603.1, -11.0, 160.7]
+to = [611.1, -11.0, 160.7]
+diameter = 14.6
+
+# The load the arm is sized for: 2 kg with its centre 70 mm beyond the tool face.
+[payload]
+mass = 2.0
+centre = [681.1, 0.0, 191.0]

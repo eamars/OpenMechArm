@@ -1,0 +1,289 @@
+# Every item of the arm and its bench, made or bought. python arm/items.py says which are still missing from
+# the CAD or the simulation; python check.py runs it with all other checks.
+#
+#   cad = its STEP file under CAD/, "joint model" (EYOU's model, in the Fusion assembly), or "mock-up": plain shapes of the
+#         right size and weight, described in arm/bought.toml and drawn into Fusion from there. "" = not drawn yet
+#   sim = its shapes in the simulation, by their names in arm/arm.toml or arm/bought.toml. [] = not there yet
+#         Further shapes named after a listed one count as its own
+#   What was chosen, and why: docs/010.
+
+# ---- parts we make
+[[item]]
+name = "base plate"
+cad = "base/base-plate.step"
+sim = ["base plate"]
+[[item]]
+name = "base post"
+count = 4
+cad = "base/base-post-1.step"
+sim = ["base post 1", "base post 2", "base post 3", "base post 4"]
+[[item]]
+name = "base top"
+cad = "base/base-top.step"
+sim = ["base top"]
+[[item]]
+name = "shoulder bracket"
+cad = "shoulder/shoulder-bracket.step"
+sim = ["shoulder bracket, foot", "shoulder bracket, upright", "shoulder bracket, round top"]
+[[item]]
+name = "upper arm"
+cad = "shoulder/upper-arm.step"
+sim = ["upper arm", "upper arm, shoulder end", "upper arm, elbow end"]
+[[item]]
+name = "upper arm spacer, on the shoulder joint"
+cad = "shoulder/upper-arm-spacer.step"
+sim = ["upper arm spacer"]
+[[item]]
+name = "upper arm key, for the shoulder's stop"
+cad = "shoulder/upper-arm-key.step"
+sim = ["upper arm key"]
+[[item]]
+name = "upper arm lid"
+cad = "shoulder/upper-arm-lid.step"
+sim = ["upper arm lid"]
+[[item]]
+name = "forearm"
+cad = "forearm/forearm.step"
+sim = ["forearm", "forearm, elbow end"]
+[[item]]
+name = "forearm end wall"
+cad = "forearm/forearm-end-wall.step"
+sim = ["forearm end wall", "forearm end wall, round end"]
+[[item]]
+name = "wrist bracket 1"
+cad = "wrist/wrist-bracket-1.step"
+sim = ["wrist bracket 1, on J4", "wrist bracket 1, holds J5"]
+[[item]]
+name = "wrist bracket 2"
+cad = "wrist/wrist-bracket-2.step"
+sim = ["wrist bracket 2, floor on J5", "wrist bracket 2, end wall holds J6"]
+[[item]]
+name = "tool flange"
+cad = "wrist/tool-flange.step"
+sim = ["tool flange"]
+[[item]]
+name = "shoulder cover"
+cad = "covers/shoulder-cover.step"
+sim = ["shoulder cover"]
+[[item]]
+name = "upper arm cover"
+cad = "covers/upper-arm-cover.step"
+sim = ["upper arm cover"]
+[[item]]
+name = "elbow cover"
+cad = "covers/elbow-cover.step"
+sim = ["elbow cover"]
+[[item]]
+name = "forearm cover"
+cad = "covers/forearm-cover.step"
+sim = ["forearm cover"]
+
+# ---- joints
+[[item]]
+name = "joints J1 to J6"
+count = 6
+cad = "joint model"
+sim = ["J1 body", "J2 body", "J3 body", "J4 body", "J5 body", "J6 body"]
+
+# ---- small metal
+[[item]]
+name = "screws, by the groups in CAD/screws.py"
+count = 190
+cad = "mock-up"
+sim = ["screws"]
+[[item]]
+name = "hard stop pins Ø8, pressed in: base turn 20 long, shoulder two of 24, elbow 32"
+count = 4
+cad = "mock-up"
+sim = ["stop pin"]
+[[item]]
+name = "locating pins Ø4: two in the forearm end wall 20 long, two in the stop key 12 long"
+count = 4
+cad = "mock-up"
+sim = ["locating pin"]
+
+[[item]]
+name = "hard stop rings, polyurethane, hole Ø8: one Ø25 x 7.5 of 90 Shore A, two Ø28 x 7.5 of 80 Shore A, one Ø35 x 14 of 70 Shore A"
+count = 4
+cad = "mock-up"
+sim = ["stop ring"]
+[[item]]
+name = "M8 washer (ISO 7089) under the elbow's stop ring"
+cad = "mock-up"
+sim = ["stop washer"]
+[[item]]
+name = "printed bush in the base plate's cable hole"
+cad = "mock-up"
+sim = ["bush in the base plate"]
+
+# ---- power and wires
+[[item]]
+name = "plugs on the back of J1, J2, J3: 2-pin power block, two 3-pin GH 1.25 (CAN), two 4-pin GH 1.25 (safety)"
+count = 3
+cad = "mock-up"
+sim = ["J1 plug", "J2 plug", "J3 plug"]
+
+[[item]]
+name = "empty plugs over the second power socket of J1, J2, J3, whose pins are live"
+count = 3
+cad = "mock-up"
+sim = ["J1 plug, cap", "J2 plug, cap", "J3 plug, cap"]
+[[item]]
+name = "plugs on the back of J4, J5, J6: 2 CAN, 2 safety, two power leads"
+count = 3
+cad = "mock-up"
+sim = ["J4 plug", "J5 plug", "J6 plug", "J4 lead", "J5 lead", "J6 lead", "power plugs"]
+[[item]]
+name = "trunk T: two three-way lever terminals (WAGO 221-413) in a printed clip"
+count = 3
+cad = "mock-up"
+sim = ["trunk T"]
+[[item]]
+name = "wire bundles and taps, every wire of arm/wiring.toml"
+cad = "mock-up"
+sim = ["wires"]
+[[item]]
+name = "what holds the wires on both sides of each bore: printed clamps, cradle and saddle, two thin straps, a steel clip"
+count = 7
+cad = "mock-up"
+sim = ["wire clamp", "wire strap", "wire saddle", "wire cradle", "wire clip"]
+[[item]]
+name = "earth: a lug on each metal link, its wire through each bore"
+count = 7
+cad = "mock-up"
+sim = ["earth lug"]
+[[item]]
+name = "converter 48 to 24 V, 300 W half-brick"
+cad = "mock-up"
+sim = ["converter"]
+[[item]]
+name = "forearm board: tool switch, fuses, camera's 5 V, motion sensor"
+cad = "mock-up"
+sim = ["forearm board"]
+[[item]]
+name = "slip ring, with its printed holder (option)"
+cad = "mock-up"
+sim = ["slip ring"]
+
+[[item]]
+name = "cap over J5: its plugs and leads"
+cad = "mock-up"
+sim = ["cap over J5"]
+
+# ---- sensors
+[[item]]
+name = "motion sensor on the base"
+cad = "mock-up"
+sim = ["motion sensor on the base"]
+[[item]]
+name = "motion sensor at the tool"
+cad = "mock-up"
+sim = ["motion sensor at the tool"]
+[[item]]
+name = "reference pins Ø4 x 20 in the base plate"
+count = 2
+cad = "mock-up"
+sim = ["reference pin"]
+[[item]]
+name = "wrist camera, Wi-Fi board"
+cad = "mock-up"
+sim = ["camera, Wi-Fi"]
+[[item]]
+name = "wrist camera, wired"
+cad = "mock-up"
+sim = ["camera, wired"]
+[[item]]
+name = "camera bracket, on its ear of the tool flange"
+cad = "mock-up"
+sim = ["camera bracket"]
+[[item]]
+name = "fixed camera on its mast"
+cad = "mock-up"
+sim = ["fixed camera"]
+
+# ---- tools
+[[item]]
+name = "tool plug, arm side, in its printed holder"
+cad = "mock-up"
+sim = ["tool plug"]
+[[item]]
+name = "tool plate with three hand screws"
+count = 2
+cad = "mock-up"
+sim = ["gripper, tool plate", "hotend, tool plate"]
+[[item]]
+name = "gripper: motor, jaws, spring, ledge"
+cad = "mock-up"
+sim = ["gripper"]
+[[item]]
+name = "hotend with heatsink fan, cooling fan and duct"
+cad = "mock-up"
+sim = ["hotend", "nozzle"]
+[[item]]
+name = "extruder and tool board for the hotend, heater output 10 A"
+cad = "mock-up"
+sim = ["extruder"]
+[[item]]
+name = "filament's path"
+cad = "mock-up"
+sim = ["filament path"]
+
+# ---- on the bench
+[[item]]
+name = "48 V supply"
+cad = "mock-up"
+sim = ["48 V supply"]
+[[item]]
+name = "power box: fuse, stop relay with soft start, brake-energy clamp and resistor, 24 V supply"
+cad = "mock-up"
+sim = ["power box"]
+[[item]]
+name = "emergency stop button"
+cad = "mock-up"
+sim = ["emergency stop button"]
+[[item]]
+name = "hold-to-run button"
+cad = "mock-up"
+sim = ["hold-to-run button"]
+[[item]]
+name = "controller with three CAN buses"
+cad = "mock-up"
+sim = ["controller"]
+
+# What stands on the metal or on a joint and has no hole of its own in CAD/mounts.py: what holds it instead. Exact names of arm/bought.toml.
+[[held]]
+things = ["stop pin 1", "stop pin 2", "stop pin 3", "stop pin 4", "locating pin 1, forearm end wall", "locating pin 2, forearm end wall", "locating pin 1, stop key", "locating pin 2, stop key"]
+by = "pressed into their holes (CAD/dims.py)"
+[[held]]
+things = ["stop ring 1", "stop ring 2", "stop ring 3", "stop ring 4", "stop washer"]
+by = "loose on their pins, the elbow's glued on"
+[[held]]
+things = ["bush in the base plate", "slip ring", "slip ring, holder", "wire clamp, base"]
+by = "their flange, which has two screws; the wire clamp stands on the bush"
+[[held]]
+things = ["wire clamp, shoulder joint's back", "wire clamp, elbow joint's back", "trunk T, shoulder"]
+by = "EYOU's M2 threads in the joint's back. Whether they may be used is asked (Hardware/eyou-order-message.md); until then double-sided foam tape, or a printed bridge under the covers' screws"
+[[held]]
+things = ["wire clip, tool flange", "earth lug, tool flange"]
+by = "two of J6's own screws, with low heads (DIN 7984)"
+[[held]]
+things = ["wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"]
+by = "the foot's slot it fills, and the strap over the wires on it"
+[[held]]
+things = ["wire strap, wrist bracket 1"]
+by = "its two ears, a screw each"
+[[held]]
+things = ["wire clamp, J5's back"]
+by = "one printed piece with the post and the clamp on wrist bracket 1, which have a screw each"
+[[held]]
+things = ["wire cradle, wrist bracket 2", "wire cradle, wrist bracket 2, seat of the plugs", "wire cradle, wrist bracket 2, web"]
+by = "one printed piece with its foot on wrist bracket 2, which has a screw and a pin"
+[[held]]
+things = ["cap over J5, top", "cap over J5, bottom", "cap over J5, back", "cap over J5, front", "cap over J5, side to J4"]
+by = "its two M3 threads in wrist bracket 1"
+[[held]]
+things = ["J1 plug, power", "J1 plug, cap", "J1 plug, CAN", "J1 plug, CAN 2", "J1 plug, safety", "J1 plug, safety 2", "J2 plug, power", "J2 plug, cap", "J2 plug, CAN", "J2 plug, CAN 2", "J2 plug, safety", "J2 plug, safety 2", "J3 plug, power", "J3 plug, cap", "J3 plug, CAN", "J3 plug, CAN 2", "J3 plug, safety", "J3 plug, safety 2", "J4 plug, CAN", "J4 plug, CAN 2", "J4 plug, safety", "J4 plug, safety 2", "J5 plug, CAN", "J5 plug, CAN 2", "J5 plug, safety", "J5 plug, safety 2", "J6 plug, CAN", "J6 plug, CAN 2", "J6 plug, safety", "J6 plug, safety 2"]
+by = "their sockets"
+[[held]]
+things = ["gripper, tool plate", "hotend, tool plate"]
+by = "three hand screws in the tool flange, and two pins"

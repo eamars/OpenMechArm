@@ -1,0 +1,102 @@
+{
+ "base/base-plate.step": {
+  "file": "aa9e91896c6cf312",
+  "drawn from": "7f159155631a6622"
+ },
+ "base/base-post-1.step": {
+  "file": "fade09d344c7ab31",
+  "drawn from": "2dc7f570d1c48ee5"
+ },
+ "base/base-top.step": {
+  "file": "14590fb5ef9e73bb",
+  "drawn from": "2dc7f570d1c48ee5"
+ },
+ "bought/bench.step": {
+  "file": "34996bde32c95b4a",
+  "drawn from": "b7c0562af5d12bed"
+ },
+ "bought/camera.step": {
+  "file": "896111b3373c69b2",
+  "drawn from": "b7c0562af5d12bed"
+ },
+ "bought/gripper.step": {
+  "file": "b8c5b34fdd0433aa",
+  "drawn from": "b7c0562af5d12bed"
+ },
+ "bought/hotend.step": {
+  "file": "cb8c69a0f666edcc",
+  "drawn from": "b7c0562af5d12bed"
+ },
+ "bought/on-the-arm.step": {
+  "file": "baf0a8f1908cfcb6",
+  "drawn from": "b7c0562af5d12bed"
+ },
+ "bought/screws.step": {
+  "file": "877c77cfd657a3ae",
+  "drawn from": "b7c0562af5d12bed"
+ },
+ "bought/slip-ring.step": {
+  "file": "550fbce6e8f7dd9e",
+  "drawn from": "b7c0562af5d12bed"
+ },
+ "bought/wired-camera.step": {
+  "file": "66241420f8a77a85",
+  "drawn from": "b7c0562af5d12bed"
+ },
+ "covers/elbow-cover.step": {
+  "file": "4260f40a7dfd6866",
+  "drawn from": "3f04c260df393fc0"
+ },
+ "covers/forearm-cover.step": {
+  "file": "80bfb19584cea9e5",
+  "drawn from": "3f04c260df393fc0"
+ },
+ "covers/shoulder-cover.step": {
+  "file": "7c71de0b7897445d",
+  "drawn from": "3f04c260df393fc0"
+ },
+ "covers/upper-arm-cover.step": {
+  "file": "59bd59aa0cfc8bfd",
+  "drawn from": "3f04c260df393fc0"
+ },
+ "forearm/forearm-end-wall.step": {
+  "file": "b9d79086a4d8dd60",
+  "drawn from": "a197420ea6751bd7"
+ },
+ "forearm/forearm.step": {
+  "file": "e935be7df7725816",
+  "drawn from": "45e3a54dd16088c1"
+ },
+ "shoulder/shoulder-bracket.step": {
+  "file": "f39600ba38d368c3",
+  "drawn from": "5b8dfa07edab165a"
+ },
+ "shoulder/upper-arm-key.step": {
+  "file": "58fe944fc3eaf10f",
+  "drawn from": "3660a75d490d41f5"
+ },
+ "shoulder/upper-arm-lid.step": {
+  "file": "b500fb6b80387977",
+  "drawn from": "cd6d02af6e7d7a26"
+ },
+ "shoulder/upper-arm-spacer.step": {
+  "file": "531299cbf0d01848",
+  "drawn from": "3660a75d490d41f5"
+ },
+ "shoulder/upper-arm.step": {
+  "file": "4c7dd026ff735ace",
+  "drawn from": "58835886c5a66841"
+ },
+ "wrist/tool-flange.step": {
+  "file": "361cb016448fe637",
+  "drawn from": "0d5a0590ab69e2c2"
+ },
+ "wrist/wrist-bracket-1.step": {
+  "file": "f579cc1cc00b4664",
+  "drawn from": "6078b1ada7176429"
+ },
+ "wrist/wrist-bracket-2.step": {
+  "file": "7c057b2e0073dc79",
+  "drawn from": "dbe1b73493e7b4e7"
+ }
+}

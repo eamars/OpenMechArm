@@ -1,0 +1,65 @@
+# The trickler bench, as the simulation sees it. Millimetres; origin on the bench under J1, Z up.
+#
+# MEASURED from the OpenTrickler STL files: the cup's and the hopper's sizes.
+# ASSUMED until measured on the real bench: every position, every height above the bench, the
+# gripper, the funnel, and how the handle sits on the cup.
+#
+# With this gripper the cup's centre is 214 mm beyond the wrist centre, so a station must stand
+# at least about 450 mm from J1 (python sim/apps/trickler.py where). The positions below do.
+# The cup stands with its handle pointing at J1.
+
+[cup]                   # powder_cup_body.stl and powder_cup_handle.stl
+outer_d = 50.0
+height = 50.0
+wall = 2.0
+handle_len = 64.0       # the handle's tip is 85 mm from the cup's axis
+handle_w = 23.5
+handle_h = 13.7
+handle_mass = 0.006     # kg, a guess for a printed handle. As a solid block (20 g) it tips the empty cup over
+
+[gripper]               # motor, rails and plate are in arm/bought.toml. So are its two fingers,
+                        # which slide here: they close on the sides of the cup's handle and hold it by friction
+opening = 8.0           # each finger stands this far off the handle when open
+retreat = 50.0          # the gripper backs off this far along the handle to let go
+
+[pan]                   # where the cup stands on the scale
+centre = [440.0, -200.0]
+cup_bottom_z = 105.0
+lift = 70.0             # straight up before moving away, to clear the scale's shield
+
+[scale]                 # scale and shield as one block under the cup
+min = [360.0, -295.0, 0.0]
+max = [680.0, -105.0, 100.0]
+
+[trickler]              # the trickler's body, behind the pan
+min = [510.0, -232.0, 100.0]
+max = [670.0, -168.0, 230.0]
+
+[hopper]                # hopper_body_100mm.stl, standing on the trickler, cap off
+centre = [590.0, -200.0]
+bottom_z = 230.0
+height = 100.0
+inner_d = 56.0
+
+[shell]                 # a case standing in a block, with a funnel on it
+centre = [470.0, 100.0]
+block_h = 45.0
+case_len = 51.0
+case_inner_d = 11.5
+funnel_mouth_d = 60.0
+funnel_throat_d = 9.0
+funnel_h = 35.0
+
+[pour]
+side = 1                # +1 pours to the right of the direction the arm reaches in, -1 to the left
+clearance = 15.0        # the cup's lip above the rim it pours into
+lead = 8.0              # the lip stops this far short of the target's centre
+tilt = 125.0            # degrees
+tilt_seconds = 2.5
+hold_seconds = 2.0
+carry_speed = 150.0     # mm/s
+
+[powder]                # balls standing in for powder kernels. More or smaller balls make the
+                        # simulation much slower: 600 of 1.5 mm did not finish in 20 minutes
+count = 200
+diameter = 2.0

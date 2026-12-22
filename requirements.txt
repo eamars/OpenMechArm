@@ -1,0 +1,7 @@
+numpy
+mujoco
+matplotlib
+scipy
+gmsh
+pypardiso
+cadquery-ocp

@@ -1,0 +1,71 @@
+"""Every check of the arm, in one command. They run side by side.
+
+Run:  python check.py             about a minute; the strength simulation runs only if a part changed (then two)
+      python check.py -v          also shows each check's full output
+
+A check's own program can be run alone; its first lines say what it does.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent
+CHECKS = [
+    ("every item in the CAD and the simulation", ["arm/items.py"]),
+    ("machining: sides, corners, drill reach", ["CAD/machining.py"]),
+    ("goes together: overlaps, screws, keys", ["CAD/fit.py"]),
+    ("everything bought has its place, plugs come out", ["CAD/room.py"]),
+    ("every joint turns to its limit and its stop", ["CAD/travel.py"]),
+    ("wiring: fuses, heat, bores, bends, wear", ["arm/wiring.py"]),
+    ("simulation shapes match the drawn parts", ["CAD/match.py"]),
+    ("strength: hand sums, screws, stops", ["CAD/loads.py"]),
+    ("strength: stress simulation", ["CAD/fea.py"]),
+    ("stiffness at work", ["sim/dynamics.py", "stiffness"]),
+    ("hard stops take a runaway", ["sim/dynamics.py", "stops"]),
+    ("joints strong enough, stretched", ["arm/sizing.py"]),
+    ("joints strong enough, 6000 poses", ["sim/dynamics.py", "loads"]),
+    ("kinematics", ["arm/kinematics.py"]),
+    ("simulation agrees, nothing touches", ["sim/check.py"]),
+    ("reach", ["sim/reach.py"]),
+    ("job: powder into a shell", ["sim/apps/trickler.py", "shell"]),
+    ("job: powder into the hopper", ["sim/apps/trickler.py", "hopper"]),
+    ("job: printing", ["sim/apps/printer.py"]),
+]
+
+
+def run(check, strength=None):
+    if check[1] == ["sim/dynamics.py", "stiffness"]:
+        strength.result()                                   # it reads what the stress simulation writes
+    start = time.time()
+    p = subprocess.run([sys.executable, *check[1]], cwd=REPO, capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"})
+    return p.returncode, p.stdout + p.stderr, time.time() - start
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    failed = 0
+    with ThreadPoolExecutor(7) as pool:
+        jobs = {}
+        for check in CHECKS:
+            jobs[check[0]] = pool.submit(run, check, jobs.get("strength: stress simulation"))
+        for name, command in CHECKS:
+            code, text, seconds = jobs[name].result()
+            failed += code != 0
+            print(f"{'pass' if code == 0 else 'FAIL':<6}{name:<44}{seconds:4.0f} s   python {' '.join(command)}", flush=True)
+            if "-v" in sys.argv[1:]:
+                print(text)
+            elif code != 0:
+                lines = [line for line in text.splitlines() if "FAIL" in line and not line.startswith("Verdict")]
+                print("\n".join("        " + line.replace("FAIL  ", "") for line in lines or text.splitlines()[-5:]))
+    print(f"\n{len(CHECKS) - failed} of {len(CHECKS)} checks pass")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

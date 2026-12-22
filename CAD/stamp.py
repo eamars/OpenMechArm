@@ -1,0 +1,71 @@
+"""Remembers what each STEP file was drawn from, so that a check can tell when one is out of date.
+
+The other checks read some sizes from dims.py and some from the STEP files. That is only sound while the two agree:
+a size changed without drawing and exporting again, or a STEP file changed by hand, would go unnoticed.
+Used inside Fusion by parts_fusion.export(), by bought/write_steps.py, and by match.py.
+"""
+
+import hashlib
+import json
+import re
+from pathlib import Path
+
+import mounts
+
+CAD = Path(__file__).resolve().parent
+FILE = CAD / "drawn.json"
+
+
+def _text(path):
+    """A source without its comments and empty lines: changing those does not make a part out of date."""
+    lines = (re.sub(r"\s*#.*", "", line).rstrip() for line in path.read_text(encoding="utf-8").splitlines())
+    return "\n".join(line for line in lines if line)
+
+
+def _places():
+    """The part of arm.toml that parts are drawn from: each joint's model, place and direction."""
+    text = _text(CAD.parent / "arm" / "arm.toml").split("[[part]]")[0]
+    return "\n".join(line for line in text.splitlines() if line.startswith(("name", "model", "output_face", "axis")))
+
+
+def _joints():
+    """The part of joints.toml that parts are drawn from: each joint's model and shape, not its ratings or sockets."""
+    keys = ("[", "fusion_model", "model_", "ring_", "out_d", "body_", "seat_", "bore_d", "rear_room")
+    return "\n".join(line for line in _text(CAD.parent / "arm" / "joints.toml").splitlines() if line.startswith(keys))
+
+
+def of(step):
+    """The fingerprints of a STEP file ("shoulder/upper-arm.step") and of everything it is drawn from."""
+    group = step.split("/")[0]
+    if group == "bought":           # from the descriptions, and the screws from the holes of the drawn parts
+        arm = CAD.parent / "arm"
+        sources = [_text(p) for p in (arm / "bought.toml", arm / "bought.py", arm / "wiring.toml", arm / "wiring.py", arm / "arm.toml", arm / "joints.toml", CAD / "dims.py", CAD / "screws.py", CAD / "mounts.py", CAD / "fasteners.py",
+                                      CAD / "bought" / "write_steps.py")]
+        sources += [hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(CAD.glob("*/*.step")) if p.parent.name != "bought"]
+    else:
+        sources = [_text(CAD / "dims.py"), _text(CAD / "parts_fusion.py"), _text(CAD / group / f"{group}_fusion.py"),
+                   _joints(), _places(), repr(mounts.of(Path(step).stem.replace("-", " ")))]
+    return {"file": hashlib.sha256((CAD / step).read_bytes()).hexdigest()[:16],
+            "drawn from": hashlib.sha256("\n".join(sources).encode()).hexdigest()[:16]}
+
+
+def write(steps):
+    known = json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else {}
+    known.update({s: of(s) for s in steps})
+    FILE.write_text(json.dumps(dict(sorted(known.items())), indent=1) + "\n", encoding="utf-8")
+
+
+def stale():
+    """What is wrong with each STEP file that no longer matches its sources, in words."""
+    known, out = json.loads(FILE.read_text(encoding="utf-8")) if FILE.exists() else {}, []
+    for path in sorted(CAD.glob("*/*.step")):
+        step = path.relative_to(CAD).as_posix()
+        now, then = of(step), known.get(step)
+        if then is None:
+            out.append(f"CAD/{step} was not written by its drawing script's export()")
+        elif then["file"] != now["file"]:
+            out.append(f"CAD/{step} was changed after it was exported")
+        elif then["drawn from"] != now["drawn from"]:
+            out.append(f"CAD/{step} is older than the sizes or the script it is drawn from: "
+                       + ("run python CAD/bought/write_steps.py" if step.startswith("bought/") else "draw and export it again in Fusion"))
+    return out

@@ -1,0 +1,99 @@
+"""The mock-ups of everything bought, and every screw, in the arm's assembly in Fusion.
+
+Runs inside Fusion with the assembly open. write_steps.py has written the STEP files next to this one.
+
+  sync()    takes in each file that is new or has changed since it was last taken in, in place of the old one.
+            Each becomes one component; the shapes inside keep their names from arm/bought.toml. About a minute for each of
+            the two big ones; only=(names) takes in just those
+  show()    shows what is always on the arm and the options named, and hides the other options
+  check()   looks for overlaps with EYOU's real joint models. CAD/room.py knows the joints only as plain cylinders
+"""
+
+import json
+import sys
+from pathlib import Path
+
+import adsk.core
+import adsk.fusion
+
+HERE = Path(__file__).resolve().parent
+sys.path += [str(HERE.parent), str(HERE.parent / "assembly")]
+import parts_fusion as pf  # noqa: E402
+from assembly_fusion import CABLE_MARK  # noqa: E402
+
+ATTR = "bought"
+OPTIONS = ("gripper", "hotend", "camera", "wired camera", "slip ring")
+
+
+def _files():
+    known = json.loads((HERE.parent / "drawn.json").read_text(encoding="utf-8"))
+    return {p.stem.replace("-", " "): (p, known[f"bought/{p.name}"]["file"]) for p in sorted(HERE.glob("*.step"))}
+
+
+def sync(only=None):
+    app = adsk.core.Application.get()
+    root = pf.design().rootComponent
+    placed = pf.tagged(root, ATTR)
+    for name, (path, mark) in _files().items():
+        if only and name not in only:
+            continue
+        old = placed.get(name)
+        if old is not None:
+            if old.attributes.itemByName(pf.ATTR_GROUP, "file").value == mark:
+                print(name, "is up to date")
+                continue
+            old.deleteMe()
+        before = {o.entityToken for o in root.occurrences}
+        options = app.importManager.createSTEPImportOptions(str(path))
+        options.isViewFit = False
+        app.importManager.importToTarget(options, root)
+        new = [o for o in root.occurrences if o.entityToken not in before]
+        if len(new) != 1:
+            raise RuntimeError(f"{path.name} came in as {len(new)} components")
+        new[0].component.name = f"bought, {name}"
+        new[0].attributes.add(pf.ATTR_GROUP, ATTR, name)
+        new[0].attributes.add(pf.ATTR_GROUP, "file", mark)
+        new[0].isGroundToParent = True
+        print(name, "taken in:", new[0].childOccurrences.count, "shapes")
+
+
+def show(options=("gripper", "camera")):
+    for name, occ in pf.tagged(pf.design().rootComponent, ATTR).items():
+        occ.isLightBulbOn = name not in OPTIONS or name in options
+
+
+def _boxed(occ):
+    """Each body in the arm's own frame, with its box: (name of its component, body, low corner, high corner). Without the
+    wrist joints' loose power leads: arm/bought.toml has them where they really run."""
+    for o, body in pf._bodies(occ):
+        if CABLE_MARK in o.fullPathName:
+            continue
+        b = body.boundingBox
+        yield o.component.name, body, b.minPoint.asArray(), b.maxPoint.asArray()
+
+
+def check(name, joints=("J1", "J2", "J3", "J4", "J5", "J6")):
+    """Where one group's bodies meet the joints' real models: the volume in mm³ for solids. EYOU's boards and sockets are
+    only surfaces: for those, whether they meet at all."""
+    app = adsk.core.Application.get()
+    root, solid = pf.design().rootComponent, adsk.fusion.TemporaryBRepManager.get()
+    models, tried = pf.tagged(root, pf.ATTR_JOINT), 0
+    group = list(_boxed(pf.tagged(root, ATTR)[name]))
+    for j in joints:
+        found, theirs = {}, list(_boxed(models[j]))
+        for ours, a, low, high in group:
+            for part, b, low2, high2 in theirs:
+                if any(low[k] > high2[k] or low2[k] > high[k] for k in range(3)):
+                    continue
+                tried += 1
+                if b.isSolid:
+                    both = solid.copy(a)
+                    solid.booleanOperation(both, solid.copy(b), adsk.fusion.BooleanTypes.IntersectionBooleanType)
+                    v = both.volume * 1000 if both.faces.count else 0
+                    if v > 10:           # less is one resting on the other
+                        found[ours, part] = found.get((ours, part), 0) + v
+                elif app.measureManager.measureMinimumDistance(a, b).value < 1e-6:
+                    found.setdefault((ours, "a board or socket"), 0)
+        for (ours, part), v in sorted(found.items()):
+            print(f"{j}: {ours} meets {part}" + (f", {v:.0f} mm³" if v else ""))
+    print(f"{name}: {len(group)} bodies against {', '.join(joints)}, {tried} pairs near each other")

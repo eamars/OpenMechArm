@@ -1,0 +1,327 @@
+"""Does the arm go together? Read from the drawn parts (STEP files).
+
+Run:  python CAD/fit.py          (well under a minute)
+
+  overlaps   no two parts, or a part and a joint, share space in the zero pose
+  order      every part, joint, wire and bought thing is fitted in one step of arm/order.toml. The next three go by it
+  screws     every screw's hole is there, the screw can be put in, and a straight key reaches its head past everything already fitted
+  seats      every part is centred by the ground seats of the joints it touches, not by their end caps; the two bars by a plug that fits both bores
+  gaps       how wide the gap is at each turning joint's edge, where a finger could go
+  mounts     what stands on the metal is bolted to it: every hole of mounts.py is drawn, with metal round it, a tap gets to it, the
+             thing it is for covers it, a key gets to its screw, enough of the screw is in metal and its end meets nothing; and nothing
+             stands on metal, or on a joint, that neither mounts.py nor arm/items.toml says how it is held
+  zero pins  a pin finds its way through both sides of every joint, with only covers and tool taken off
+"""
+
+from __future__ import annotations
+
+import sys
+import tomllib
+from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
+from itertools import combinations
+
+import numpy as np
+
+import dims
+import mounts
+import order
+import solids
+from screws import SCREWS
+
+KEY_LONG = 90.0             # an ordinary hex key's long arm with the hand on it
+TAP = (28.0, 16.0)          # how far an ordinary short tap (M3: 56 mm in all) stands out of its hole, and the room its holder takes behind that
+IN_METAL, IN_HAND = 1.5, 1.25       # a screw goes at least this many of its diameters into metal; one turned by hand
+ZERO_PIN_LONG = {"J1": 60.0, "J2": 60.0, "J3": 60.0, "J4": 40.0, "J5": 40.0, "J6": 40.0}
+# each joint: the part its ring sits in, and the part on its output
+HOLDS = {"J1": ("base top", "shoulder bracket"), "J2": ("shoulder bracket", "upper arm"), "J3": ("upper arm", "forearm"),
+         "J4": ("forearm end wall", "wrist bracket 1"), "J5": ("wrist bracket 1", "wrist bracket 2"), "J6": ("wrist bracket 2", "tool flange")}
+GRIP = 2.0              # mm of a ground seat a part has to lie over
+# the bars on J2 and J3 lie flat, without a rim: a plug in both bores centres them while they are screwed on (dims.PLUGS, docs/011)
+GAPS = [("J1", "shoulder bracket", "base top", 48, 62), ("J2", "upper arm", "shoulder bracket", 44, 60),
+        ("J3", "forearm", "upper arm", 39, 48), ("J4", "wrist bracket 1", "forearm end wall", 20, 41),
+        ("J5", "wrist bracket 2", "wrist bracket 1", 20, 40), ("J6", "tool flange", "wrist bracket 2", 20, 40)]
+
+
+def seats(shape, d, into, joint, radius):
+    """Where the screw heads sit: the head's end of every hole of this size and direction."""
+    into, out = np.array(into, float), []
+    for h in solids.Probe(shape).rounds():
+        if not h["whole"] or abs(2 * h["r"] - d) > .05 or abs(abs(h["axis"] @ into) - 1) > 1e-3:
+            continue
+        if joint is not None:
+            v = h["at"] - joint["face"]
+            if abs(np.linalg.norm(v - (v @ into) * into) - radius) > .3:
+                continue
+        out.append(h["at"] - into * h["height"] / 2)
+    return out
+
+
+def screw_places(group, drawn, joints):
+    """The point under each head of one group of screws.SCREWS, and the way the screws go. A hole that another group's screw
+    comes through from further out is that group's: a cover's screw through the lid under it."""
+    name, _, _, _, _, part, d, _, circle, into, *_ = group
+    at, into = seats(drawn[part], d, into, joints[circle[0]] if circle else None, circle[1] if circle else 0), np.array(into, float)
+    if circle is None:
+        over = [p for g in SCREWS if g[8] is None and g[5] != part and np.array(g[9], float) @ into > 1 - 1e-3
+                for p in seats(drawn[g[5]], g[6], g[9], None, 0)]
+        at = [p for p in at if not any(np.linalg.norm(np.cross(q - p, into)) < .3 and (q - p) @ into < 0 for q in over)]
+    return at, into
+
+
+@lru_cache
+def everything():
+    """Every part, joint and bought thing with its solids, and which bought things are there with each set of options."""
+    out = {n: [s] for n, s in solids.parts().items()} | {n: [s for g in solids.joint_shapes(j).values() for s in g] for n, j in solids.joints().items()}
+    fits = []
+    for fitted in solids.bought_items.FITTINGS:
+        now = solids.bought(fitted)
+        fits.append({s["name"] for s, _ in now})
+        out |= {s["name"]: pieces for s, pieces in now}
+    return out, fits
+
+
+def in_the_way(thing=None, screws=None, before=False):
+    """What is already fitted then, by arm/order.toml: [(name, solid, box)]. Of the options only those that can be on with the thing."""
+    all_, fits = everything()
+    fixed = [*solids.parts(), *solids.joints()]
+    names = order.there(tuple(all_), thing, screws, before) or set()
+    together = set(fixed).union(*[f for f in fits if thing in f or thing in fixed or thing is None and not (f - fits[0])])
+    return [(n, s, _box(s)) for n in sorted(names & together) for s in all_[n]]
+
+
+def hits(tool, things):
+    box = _box(tool)
+    return sorted({n for n, s, b in things if not b.IsOut(box) and solids.common(tool, s) > .3})
+
+
+def screw_group(i):
+    name, size, long, head, key, part, d, count, circle, into = SCREWS[i]
+    parts, joints = solids.parts(), solids.joints()
+    out = -np.array(into, float)
+    at, _ = screw_places(SCREWS[i], parts, joints)
+    obstacles = in_the_way(screws=name)
+    if part.endswith("cover"):
+        at = [p + 2 * dims.LAYER * out for p in at]        # the two thin bridge layers printed under a sunk head
+    blocked = []
+    for p in at:
+        room = solids.cylinder(p + .05 * out, p + (long + .6 * head) * out, head)
+        shaft = solids.cylinder(p + .05 * out, p + KEY_LONG * out, key)
+        for what, tool in (("cannot be put in", room), ("no key reaches it", shaft)):
+            by = hits(tool, obstacles)
+            if by:
+                blocked.append((what, by, [round(float(c)) for c in p]))
+                break
+    return name, f"{size} x {long}", count, len(at), blocked
+
+
+def centred(name):
+    """Whether the two parts at a joint are centred on its ground seats, measured on the drawn parts: the holding part's
+    pocket round the ring, and the next part's rim on the output (its two pins at the wrist). What is wrong, in words."""
+    holds, carries = HOLDS[name]
+    parts, j, wrong = solids.parts(), solids.joints()[name], []
+    spec, a, face = j["spec"], j["axis"], j["face"]
+
+    def grip(part, d, front, back):
+        """How long this part's round hole of this diameter, on the joint's axis, lies over the seat between two depths."""
+        best = 0.0
+        for h in solids.Probe(parts[part]).rounds():
+            v = h["at"] - face
+            depth = -(v @ a)
+            if abs(h["axis"] @ a) > .999 and np.linalg.norm(v + depth * a) < .02 and abs(2 * h["r"] - d) < .02:
+                best = max(best, min(back, depth + h["height"] / 2) - max(front, depth - h["height"] / 2))
+        return best
+    ring = spec["ring_to_output"]
+    if grip(holds, spec["ring_d"], ring, ring + spec["ring_long"]) < GRIP:
+        wrong.append(f"{holds}: its pocket does not centre {name}'s ring")
+    if name in dims.PLUGS:
+        in_joint, in_bar = dims.PLUGS[name]
+        if in_joint != spec["bore_d"] or grip(carries, in_bar, -99, 99) < GRIP:
+            wrong.append(f"{carries}: the plug that centres it on {name} does not fit both bores")
+    elif spec["seat_from"] > 0:
+        if grip(carries, spec["seat_d"], spec["seat_from"], ring) < GRIP:
+            wrong.append(f"{carries}: its rim does not reach {name}'s ground seat, {spec['seat_from']} mm behind the output's face")
+    else:
+        pins = [h["at"] for h in solids.Probe(parts[carries]).rounds() if h["whole"] and abs(2 * h["r"] - dims.PIN_HOLE) < .02 and abs(h["axis"] @ a) > .999
+                and np.linalg.norm(h["at"] - face - ((h["at"] - face) @ a) * a) < 20]
+        middle = sum(pins) / len(pins) - face if len(pins) == 2 else None
+        if middle is None or np.linalg.norm(middle - (middle @ a) * a) > .05:
+            wrong.append(f"{carries}: not two holes for {name}'s two pins")
+    return wrong
+
+
+def _box(shape, more=0.0):
+    from OCP.Bnd import Bnd_Box
+    from OCP.BRepBndLib import BRepBndLib
+    b = Bnd_Box()
+    BRepBndLib.Add_s(shape, b)
+    b.Enlarge(more)
+    return b
+
+
+def mounted(i):
+    """What is wrong with one line of mounts.py, in words."""
+    part, things, thread, deep, long, into, places = mounts.MOUNTS[i]
+    all_, _ = everything()
+    into, wrong, spare, pin, nut = np.array(into, float), [], things[0].startswith("spare"), thread.startswith("pin"), thread.endswith("nut")
+    metal = solids.Probe(solids.parts()[part])
+    holes, own_metal = [h for h in metal.rounds() if h["whole"]], [(part, metal.shape, _box(metal.shape))]
+    around = np.cross(into, [1, 0, 0] if abs(into[0]) < .9 else [0, 1, 0])
+    beside = np.cross(into, around)
+    unknown = [n for n in things if not spare and n not in all_]
+    if unknown:
+        return [f"{part}: {', '.join(unknown)} is not in arm/bought.toml"]
+    there = [q for t in ([part] if spare else things) for q in in_the_way(t)]
+    there = [q for q in there if q[0] != part and q[0] not in things]
+    behind = [(n, s, _box(s)) for n in [*solids.parts(), *solids.joints()] if n != part for s in all_[n]]
+    size = 0.0 if pin or nut else float(thread.split()[0][1:])
+    for at in (np.array(p, float) for p in places):
+        where = f"{part}, {thread} at {', '.join(f'{c:g}' for c in at)}"
+        hole = [h for h in holes if abs(abs(h["axis"] @ into) - 1) < 1e-3 and abs(2 * h["r"] - mounts.DRILL[thread]) < .05
+                and np.linalg.norm(np.cross(h["at"] - at, into)) < .05 and abs((h["at"] - at) @ into - h["height"] / 2) < .3]
+        if not hole:
+            wrong.append(f"{where}: no such hole is drawn")
+            continue
+        high = hole[0]["height"]
+        through = not metal.metal(at + (high + .5) * into)
+        if high < deep - .3 and not through:
+            wrong.append(f"{where}: drawn {high:.1f} mm deep, {deep:g} asked")
+        r = mounts.THREAD[thread] / 2 + max(.8, .25 * size)         # metal outside the thread, over its whole length
+        bare = [d for d in np.arange(.5, high - .2, .5) for w in np.radians(range(0, 360, 30))
+                if not metal.metal(at + d * into + r * (around * np.cos(w) + beside * np.sin(w)))]
+        if bare:
+            wrong.append(f"{where}: too little metal round it, {min(bare):.1f} mm in")
+        if size and min(long, high) < (IN_HAND if "hand screw" in thread else IN_METAL) * size:
+            wrong.append(f"{where}: only {min(long, high):.1f} mm of thread")
+        if long > high - .5 and not through:
+            wrong.append(f"{where}: the screw goes {long:g} mm in and meets the end of its hole")
+        end = hits(solids.cylinder(at + min(high, long) * into, at + (long + .3) * into, 6.4 if nut else mounts.THREAD[thread]), behind) if long + .3 > high else []
+        if end:
+            wrong.append(f"{where}: the screw goes {long:g} mm in and its {'nut' if nut else 'end'} meets {', '.join(end)}")
+        if size and hits(solids.cylinder(at - TAP[0] * into, at - KEY_LONG * into, TAP[1]), own_metal):
+            wrong.append(f"{where}: no room for a tap's holder")
+        if not spare:
+            for t in things:
+                pad = solids.cylinder(at - .1 * into, at - .6 * into, mounts.THREAD[thread] + (0 if pin else 1))
+                if sum(solids.common(pad, s) for s in all_[t]) < .95 * solids.volume(pad):
+                    wrong.append(f"{where}: {t} does not cover it")
+        if pin or "hand screw" in thread:     # room.py tries their keys
+            continue
+        head = solids.cylinder(at - .5 * into, at - 12 * into, mounts.HEAD[thread])
+        shaft = solids.cylinder(at - .5 * into, at - KEY_LONG * into, mounts.KEY[thread])
+        by = sorted({*hits(head, there), *hits(shaft, there)})
+        if by:
+            wrong.append(f"{where}: no way in for the screw of {things[0]}, {', '.join(by)} in the way")
+    return wrong
+
+
+def loose(_):
+    """Things that stand on our metal or on a joint, and that nothing is said to hold; and what is wrong with the order."""
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    listed = tomllib.loads((solids.REPO / "arm" / "items.toml").read_text(encoding="utf-8"))["held"]
+    all_, _ = everything()
+    bolted, said = {n for m in mounts.MOUNTS for n in m[1]}, [n for h in listed for n in h["things"]]
+    kinds = {s["name"]: s["kind"] for f in solids.bought_items.FITTINGS for s in solids.bought_items.shapes(f)}
+    firm = [(n, s, _box(s, .3)) for n in [*solids.parts(), *solids.joints()] if not n.endswith("cover") for s in all_[n]]
+    wrong = order.faults(list(all_), [g[0] for g in SCREWS])
+    for name, kind in kinds.items():
+        if kind not in ("box", "cylinder") or name in bolted or name in said:
+            continue
+        on = sorted({n for n, f, b in firm if not b.IsOut(_box(all_[name][0])) and BRepExtrema_DistShapeShape(all_[name][0], f).Value() < .3})
+        if on:
+            wrong.append(f"{name} stands on {', '.join(on)}, and nothing holds it")
+    return wrong + [f"{n} is held by arm/items.toml, but " + ("CAD/mounts.py has its screws" if n in bolted else "arm/bought.toml has no such thing") for n in said if n in bolted or n not in kinds]
+
+
+def zero_pin(name):
+    """What keeps a joint's zero pin out, in words: "" if one side is free."""
+    parts, j = solids.parts(), solids.joints()[name]
+    a, d, found = j["axis"], dims.ZERO_PIN if name in ("J1", "J2", "J3") else dims.ZERO_PIN_WRIST, {}
+    across = dims.ZERO_AT[name][0]
+    for part in HOLDS[name]:
+        for h in solids.Probe(parts[part]).rounds():
+            v = h["at"] - j["face"]
+            if h["whole"] and abs(2 * h["r"] - d) < .02 and abs(h["axis"] @ a) > .999 and abs(np.linalg.norm(v - (v @ a) * a) - across) < .05:
+                found.setdefault(part, []).append((h["at"] - (v @ a) * a, v @ a - h["height"] / 2, v @ a + h["height"] / 2))
+    both = [(p[0], min(p[1], q[1]), max(p[2], q[2])) for p in found.get(HOLDS[name][0], []) for q in found.get(HOLDS[name][1], []) if np.linalg.norm(p[0] - q[0]) < .05]
+    if not both:
+        return f"{name}: its two sides have no zero pin's hole in line"
+    foot, low, high = both[0]
+    things = [q for q in in_the_way("shoulder cover", before=True)]
+    ways = [hits(solids.cylinder(foot + p * a, foot + q * a, d - .1), things) for p, q in ((low + .2, high + ZERO_PIN_LONG[name]), (low - ZERO_PIN_LONG[name], high - .2))]
+    return "" if not all(ways) else f"{name}: its zero pin cannot be put in: {', '.join(ways[0])} on one side, {', '.join(ways[1])} on the other"
+
+
+def overlap(names):
+    from OCP.Bnd import Bnd_Box
+    from OCP.BRepBndLib import BRepBndLib
+    parts, joints = solids.parts(), solids.joints()
+    shapes = [(n, [s]) for n, s in parts.items()] + [(n, [s for g in solids.joint_shapes(j).values() for s in g]) for n, j in joints.items()]
+
+    def bound(s):
+        b = Bnd_Box()
+        BRepBndLib.Add_s(s, b)
+        return b
+    boxes = {n: [(s, bound(s)) for s in ss] for n, ss in shapes}
+    found = []
+    for (a, _), (b, _) in list(combinations(shapes, 2))[names[0]::names[1]]:
+        v = max((solids.common(s, t) for s, p in boxes[a] for t, q in boxes[b] if not p.IsOut(q)), default=0)
+        if v > 1.0:
+            found.append((a, b, round(v)))
+    return found
+
+
+def gap(i):
+    from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    name, a, b, inner, outer = GAPS[i]
+    parts, j = solids.parts(), solids.joints()[name]
+    low, high = j["face"] - 30 * j["axis"], j["face"] + 30 * j["axis"]
+    ring = solids.cut(solids.cylinder(low, high, 2 * outer), solids.cylinder(low - j["axis"], high + j["axis"], 2 * inner))
+    x, y = (BRepAlgoAPI_Common(parts[n], ring).Shape() for n in (a, b))
+    return name, a, b, BRepExtrema_DistShapeShape(x, y).Value()
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    bad = []
+    with ProcessPoolExecutor(8) as pool:
+        screws = pool.map(screw_group, range(len(SCREWS)))
+        overlaps = pool.map(overlap, [(k, 4) for k in range(4)])
+        gaps = pool.map(gap, range(len(GAPS)))
+        seats_ = pool.map(centred, HOLDS)
+        bolted, free = pool.map(mounted, range(len(mounts.MOUNTS))), pool.submit(loose, 0)
+        zeros = pool.map(zero_pin, HOLDS)
+        shared = [o for part in overlaps for o in part]
+        print("Overlaps in the zero pose:", "none" if not shared else "")
+        for a, b, v in shared:
+            bad.append(f"{a} and {b} share {v} mm³")
+        print(f"\n{'screws, in the order they go in':<34}{'size':<12}{'holes':<8}can be fitted")
+        total = 0
+        for name, size, count, holes, blocked in screws:
+            total += count
+            print(f"{name:<34}{size:<12}{holes:<8}{'all' if not blocked else f'{holes - len(blocked)} of {holes}'}")
+            if holes != count:
+                bad.append(f"{name}: {holes} holes drawn, {count} screws expected")
+            for what in sorted({b[0] for b in blocked}):
+                hit = [b for b in blocked if b[0] == what]
+                bad.append(f"{name}: {len(hit)} screws, {what}: {', '.join(hit[0][1])} in the way, at {[h[2] for h in hit]}")
+        print(f"{total} screws in {len(SCREWS)} groups")
+        print("\nGap at each joint's edge, mm:", ", ".join(f"{n} {g:.1f}" for n, _, _, g in gaps))
+        off = [w for ws in seats_ for w in ws]
+        bad += off
+        print("Every part centred on its joints' ground seats:", "no" if off else f"yes, by {GRIP:.0f} mm or more; but the upper arm and the forearm have no seat: only a plug centres them, while they are screwed on")
+        wrong = [w for ws in bolted for w in ws] + free.result()
+        bad += wrong
+        print(f"What stands on the metal: {sum(len(m[6]) for m in mounts.MOUNTS)} holes in {len(mounts.MOUNTS)} groups,", "with faults" if wrong else "all drawn, each under its thing and in reach of tap and key; nothing else stands loose")
+        shut = [z for z in zeros if z]
+        bad += shut
+        print("Zero pins:", "with faults" if shut else "all six go in with only covers and tool taken off")
+    for b in bad:
+        print("FAIL ", b)
+    print("Verdict:", f"FAIL, {len(bad)} faults" if bad else "pass")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

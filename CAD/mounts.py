@@ -1,0 +1,70 @@
+"""What is bolted onto the metal, and the holes for it: the one place they are listed.
+
+The drawing scripts drill these holes (parts_fusion.mounts); fit.py checks on the drawn parts that each is there, that the
+thing it is for stands over it, that tap, screw and key get to it, that enough of the screw is in metal and its end meets nothing.
+When each thing is fitted: arm/order.toml. The joints, the parts themselves and the covers have their screws in screws.py.
+Plain data, no packages.
+
+Each line: the part; what stands there, by its names in arm/bought.toml ("spare: ..." = nothing yet); the thread; how deep the hole is
+drawn, mm; how far the screw goes in, mm; the way it goes in; where, on the part's face, mm, in the arm's own frame and zero pose.
+"""
+
+DRILL = {"M3": 2.5, "M4": 3.3, "M6 hand screw": 5.0, "M3 nut": 3.2, "pin Ø3": 3.0, "pin Ø4": 4.0}    # drawn at the drill size; the shop taps them
+THREAD = {"M3": 3.0, "M4": 4.0, "M6 hand screw": 6.0, "M3 nut": 3.2, "pin Ø3": 3.0, "pin Ø4": 4.0}    # as wide as the hole is in the end
+HEAD = {"M3": 5.5, "M4": 7.0, "M6 hand screw": 14.0, "M3 nut": 5.5, "pin Ø3": 3.0, "pin Ø4": 4.0}
+KEY = {"M3": 2.5, "M4": 3.0, "M6 hand screw": 4.0, "M3 nut": 2.5, "pin Ø3": 3.0, "pin Ø4": 4.0}
+
+DOWN, UP, IN_X, IN_Y, OUT_Y = (0, 0, -1), (0, 0, 1), (-1, 0, 0), (0, 1, 0), (0, -1, 0)
+FLANGE_FACE, AXIS_Z = 611.1, 191.0
+BASE_M3 = 7.0               # M3 is not tapped through 12 mm: from below, a wider hole meets these
+
+
+def on_flange(x, y):
+    """A place on the tool flange's front, given in the tool face's frame."""
+    return FLANGE_FACE, -y, AXIS_Z + x
+
+
+MOUNTS = [
+    # the base plate, 12 thick, on the bench: every hole goes right through, so that it is drilled and tapped from one side
+    ("base plate", ["wire clamp, base plate"], "M4", 13.0, 10.0, DOWN, [(-95.0, -25.0, 12.0), (-95.0, 25.0, 12.0)]),
+    ("base plate", ["earth lug, base plate"], "M4", 13.0, 10.0, DOWN, [(-79.0, 12.0, 12.0)]),
+    ("base plate", ["trunk T, base"], "M3", BASE_M3, 6.0, DOWN, [(40.0, -13.5, 12.0), (40.0, 13.5, 12.0)]),
+    ("base plate", ["bush in the base plate, flange", "slip ring, holder's flange"], "M3", BASE_M3, 6.0, DOWN, [(0.0, -25.0, 12.0), (0.0, 25.0, 12.0)]),
+    ("base plate", ["motion sensor on the base"], "M3", BASE_M3, 5.0, DOWN, [(-117.65, 60.0, 12.0), (-97.35, 60.0, 12.0)]),
+    ("base plate", ["reference pin 1"], "pin Ø4", 13.0, 12.0, DOWN, [(130.0, -50.0, 12.0)]),
+    ("base plate", ["reference pin 2"], "pin Ø4", 13.0, 12.0, DOWN, [(130.0, 50.0, 12.0)]),
+    # the shoulder bracket: the strap lies under the shoulder joint; its holes go right through, as only from below a drill gets past the
+    # upright, and the base joint lies behind them. The rest is reached from behind
+    ("shoulder bracket", ["wire strap, shoulder bracket"], "M3", 9.5, 6.0, DOWN, [(11.0, -12.5, 141.3), (11.0, 12.5, 141.3)]),
+    ("shoulder bracket", ["wire clamp, shoulder bracket's foot"], "M3", 8.0, 6.0, IN_Y, [(22.0, -41.0, 138.8), (30.0, -41.0, 138.8)]),
+    ("shoulder bracket", ["earth lug, shoulder bracket"], "M3", 8.0, 6.0, IN_Y, [(-26.0, -41.0, 138.8)]),
+    # the upper arm, right through its pocket's floor, 5 thick: the spacer or the forearm lies behind; and its lid
+    ("upper arm", ["wire clamp, upper arm's shoulder end"], "M3", 6.0, 4.5, OUT_Y, [(16.0, 52.0, 182.5), (16.0, 52.0, 199.5)]),
+    ("upper arm", ["earth lug, upper arm"], "M3", 6.0, 4.5, OUT_Y, [(76.0, 52.0, 175.5)]),
+    ("upper arm", ["spare: cable clips"], "M3", 6.0, 4.5, OUT_Y, [(75.0, 52.0, 205.0), (135.0, 52.0, 205.0), (215.0, 52.0, 205.0)]),
+    ("upper arm", ["spare: a motion sensor"], "M3", 6.0, 4.5, OUT_Y, [(100.0, 52.0, 170.0), (120.3, 52.0, 170.0)]),
+    ("upper arm lid", ["trunk T, elbow"], "M3 nut", 3.0, 5.0, OUT_Y, [(196.5, 79.0, 218.0), (241.5, 79.0, 218.0)]),
+    # the forearm, right through its pocket's floor, 6 thick: the elbow joint or the upper arm lies behind
+    ("forearm", ["converter"], "M3", 7.0, 6.8, IN_Y, [(x, 36.5, z) for x in (336.1, 386.9) for z in (166.85, 215.15)]),      # M3 x 20 with a washer
+    ("forearm", ["wire clamp, forearm's elbow end"], "M3", 7.0, 5.5, IN_Y, [(313.5, 36.5, 182.5), (313.5, 36.5, 199.5)]),
+    ("forearm", ["earth lug, forearm"], "M3", 7.0, 5.5, IN_Y, [(412.5, 36.5, 169.5)]),
+    ("forearm", ["spare: a motion sensor"], "M3", 7.0, 5.0, IN_Y, [(406.0, 36.5, 180.85), (406.0, 36.5, 201.15)]),
+    # the wrist
+    ("wrist bracket 1", ["wire strap, wrist bracket 1, ear 1"], "M3", 8.0, 6.0, IN_X, [(490.0, -18.0, 179.5)]),      # countersunk
+    ("wrist bracket 1", ["wire strap, wrist bracket 1, ear 2"], "M3", 8.0, 6.0, IN_X, [(490.0, -18.0, 202.5)]),
+    ("wrist bracket 1", ["wire clamp, post"], "M3", 8.0, 6.0, IN_Y, [(496.5, -54.1, 170.0)]),
+    ("wrist bracket 1", ["wire clamp, wrist bracket 1"], "M3", 8.0, 6.0, IN_Y, [(496.5, -54.1, 206.0)]),
+    ("wrist bracket 1", ["earth lug, wrist bracket 1"], "M3", 8.0, 6.0, IN_Y, [(484.4, -54.1, 180.0)]),
+    ("wrist bracket 2", ["wire cradle, wrist bracket 2, ear"], "M3", 7.5, 6.0, OUT_Y, [(512.5, -28.0, 169.2)]),       # beside the side wall no tap gets in,
+    ("wrist bracket 2", ["wire cradle, wrist bracket 2, foot"], "pin Ø3", 7.5, 6.0, OUT_Y, [(535.0, -28.0, 168.0)]),    # so a pin holds the other end
+    ("wrist bracket 2", ["earth lug, wrist bracket 2"], "M3", 7.5, 6.0, OUT_Y, [(508.5, -28.0, 200.0)]),
+    ("tool flange", ["gripper, tool plate, lobe 1", "hotend, tool plate, lobe 1"], "M6 hand screw", 9.0, 7.5, IN_X, [on_flange(31.1, -21.8)]),
+    ("tool flange", ["gripper, tool plate, lobe 2", "hotend, tool plate, lobe 2"], "M6 hand screw", 9.0, 7.5, IN_X, [on_flange(-9.8, 36.7)]),
+    ("tool flange", ["gripper, tool plate, lobe 3", "hotend, tool plate, lobe 3"], "M6 hand screw", 9.0, 7.5, IN_X, [on_flange(-21.8, -31.1)]),
+    ("tool flange", ["camera bracket, foot"], "M3", 9.0, 7.0, IN_X, [on_flange(3.5, 37.0), on_flange(16.5, 37.0)]),
+    ("tool flange", ["tool plug, holder"], "M3", 9.0, 5.0, IN_X, [on_flange(-28.55, 22.42), on_flange(-36.28, 1.18)]),
+]
+
+
+def of(part):
+    return [m for m in MOUNTS if m[0] == part]

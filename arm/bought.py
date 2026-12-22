@@ -1,0 +1,214 @@
+"""Everything bought, as plain shapes in the arm's own frame (mm, kg, zero pose). Read from arm/bought.toml; the plugs on
+the joints' backs from arm/joints.toml; the stops' pins and rings from CAD/dims.py; the screws from CAD/screws.py.
+
+    shapes()                                  what is on every arm and bench
+    shapes({"gripper"})                       and with this fitted
+    OPTIONS                                   what can be fitted
+
+Each shape is a dict:
+    name, on ("bench" or the last joint that moves it), mass, hot (mm to keep clear, or None), kind:
+    "box"        at (its centre), axes (3 x 3, its own x, y, z as columns), size (along them)
+    "cylinder"   ends (two points), d, bore (or 0)
+    "wire"       points, d;  stretch: which bundle of arm/wiring.toml it is, whose thickness and weight it then has
+    "strip"      a bundle laid flat: points (its two ends), and at, axes, size as a box; turn = radius its wires bend with at its start, out of a mouth = (the joint's bore, the part's hole over it, its bevel)
+    "weight"     at: carries its weight only. The screws, whose places the checks take from the drawn parts' holes
+    plugs also have  joint, out (the way they come out), pull, bend;  stop rings  stops (the joint)
+"""
+
+from __future__ import annotations
+
+import sys
+import tomllib
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path += [str(HERE), str(HERE.parent / "CAD")]
+import dims  # noqa: E402
+import placing  # noqa: E402
+import screws  # noqa: E402
+import wiring  # noqa: E402
+
+OPTIONS = ("gripper", "moving fingers", "hotend", "camera", "wired camera", "slip ring")
+HOLES = {"J1": dims.PHU20_CABLE_HOLE, "J2": dims.PHU20_CABLE_HOLE, "J3": dims.ELBOW_CABLE_HOLE} | dict.fromkeys(("J4", "J5", "J6"), dims.CABLE_HOLE)   # over each bore
+FITTINGS = ((), ("gripper", "camera"), ("gripper", "wired camera"), ("hotend",), ("hotend", "camera"), ("hotend", "wired camera"),
+            ("slip ring",))    # what is ever fitted together
+
+
+def _axes(x, z):
+    x, z = np.array(x, float), np.array(z, float)
+    z = z / np.linalg.norm(z)
+    x = x - (x @ z) * z
+    x = x / np.linalg.norm(x)
+    return np.column_stack([x, np.cross(z, x), z])
+
+
+def _back(joint, spec):
+    """The frame of a joint's back, as joints.toml describes it."""
+    model, arm = np.column_stack(placing.frame(spec["model_axis"])), np.column_stack(placing.frame(joint["axis"]))
+    axis = np.array(joint["axis"], float)
+    rear = np.array(joint["output_face"], float) - axis * (spec["ring_to_output"] + spec["body_len"])
+    return rear, _axes(arm @ model.T @ np.array(spec["back_x"], float), -axis)
+
+
+def frames(text, arm, catalogue):
+    out = {None: (np.zeros(3), np.eye(3))}
+    for j in arm["joint"]:
+        if "back_x" in catalogue[j["model"]]:
+            out[f"{j['name']} rear"] = _back(j, catalogue[j["model"]])
+    for name, f in text["frame"].items():
+        o, r = out[f.get("in")]
+        out[name] = (o + r @ np.array(f["origin"], float), r @ _axes(f["x"], f["z"]))
+    return out
+
+
+def all_frames(folder=HERE):
+    """Every frame in the arm's own: name -> (origin, axes as columns)."""
+    arm, catalogue, text = (tomllib.loads((Path(folder) / f"{n}.toml").read_text(encoding="utf-8")) for n in ("arm", "joints", "bought"))
+    return frames(text, arm, catalogue)
+
+
+def _plugs(kinds, joint, spec, frame):
+    link = {"J1": "bench"}.get(joint["name"], f"J{int(joint['name'][1]) - 1}")
+    o, r = frame
+    count = {}
+    for what, x, y, turned in spec.get("plugs", []):
+        kind, count[what] = kinds[what], count.get(what, 0) + 1
+        a, b, c = kind["size"]
+        size = np.array([b, a, c] if turned else [a, b, c], float)
+        yield dict(name=f"{joint['name']} plug, {what}" + (f" {count[what]}" if count[what] > 1 else ""), on=link, mass=kind["mass"],
+                   hot=None, kind="box", at=o + r @ np.array([x, y, c / 2 - spec["board"]]), axes=r, size=size,
+                   joint=joint["name"], out=r[:, 2], pull=kind["pull"], bend=kind["bend"])
+
+
+def _stops(joints):
+    """The hard stops' pins and rings, and the locating pins of the forearm end wall and the stop key, from the sizes in dims.py."""
+    at = {n: (np.array(j["output_face"], float), np.array(j["axis"], float), j["spec"]) for n, j in joints.items()}
+    ring = {n: c - a * s["ring_to_output"] for n, (c, a, s) in at.items()}
+    D, places = dims, []
+    c = at["J1"][0]
+    places.append(("J1", "bench", [c[0] + D.TURN_PIN_AT, c[1], ring["J1"][2] + D.PHU20_SEAT], [0, 0, 1], D.TURN_PIN_OUT, 20.0))
+    c, turn = at["J2"][0], np.radians(D.KEY_PIN_ANGLE)
+    for side in (-1, 1):
+        places.append(("J2", "J1", [c[0] + side * D.KEY_PIN_R * np.cos(turn), ring["J2"][1] + D.PHU20_SEAT, c[2] - D.KEY_PIN_R * np.sin(turn)],
+                       [0, 1, 0], D.KEY_PIN_OUT, 24.0))
+    c = at["J3"][0]
+    places.append(("J3", "J2", [c[0] - D.FOLD_PIN_AT, ring["J3"][1] - D.PHU17_SEAT, c[2]], [0, -1, 0], D.FOLD_PIN_OUT, D.FOLD_PIN_LONG))
+    for i, (name, on, foot, along, stands, long) in enumerate(places, 1):
+        foot, along, (d, high, _) = np.array(foot, float), np.array(along, float), D.STOP_RING[name]
+        rod = lambda n, a, b, d, bore, density, **more: dict(
+            name=n, on=on, hot=None, kind="cylinder", ends=(foot + a * along, foot + b * along), d=d, bore=bore,
+            mass=density * np.pi / 4 * (d ** 2 - bore ** 2) * (b - a), **more)
+        yield rod(f"stop pin {i}", stands - long, stands, D.STOP_PIN, 0.0, screws.STEEL)
+        off = D.STOP_RING_OFF[name]
+        if name == "J3":
+            wide, hole, off = D.STOP_WASHER
+            yield rod("stop washer", 0.0, off, wide, hole, screws.STEEL)
+        yield rod(f"stop ring {i}", off, off + high, d, D.STOP_PIN, 1.2e-6, stops=name)
+    c, inner = at["J2"][0], ring["J3"][1] - D.PHU17_SEAT             # the upper arm's inner face, where the key lies
+    for i, side in enumerate((-1, 1), 1):
+        a = np.array([c[0] + D.KEY_DOWEL_AT[0], inner - D.KEY_THICK + .5, c[2] + side * D.KEY_DOWEL_AT[1]])
+        yield dict(name=f"locating pin {i}, stop key", on="J2", hot=None, kind="cylinder", d=D.KEY_DOWEL, bore=0.0, ends=(a, a + [0, 12.0, 0]),
+                   mass=screws.STEEL * np.pi / 4 * D.KEY_DOWEL ** 2 * 12.0)
+    c, end = at["J4"][0], ring["J4"][0] + D.SEAT - D.WALL_THICK
+    for i, side in enumerate((-1, 1), 1):
+        across, up = D.WALL_PIN_AT
+        a = np.array([end - D.WALL_PIN_DEEP, c[1] + across, c[2] + side * up])
+        yield dict(name=f"locating pin {i}, forearm end wall", on="J3", hot=None, kind="cylinder", d=D.WALL_PIN, bore=0.0,
+                   ends=(a, a + [D.WALL_PIN_DEEP + D.WALL_THICK, 0, 0]),
+                   mass=screws.STEEL * np.pi / 4 * D.WALL_PIN ** 2 * (D.WALL_PIN_DEEP + D.WALL_THICK))
+
+
+def _screws(arm, joints):
+    """Each group's weight, at its joint's face or at the middle of the part its heads sit on."""
+    for group, size, long, head, _, part, _, count, circle, *_ in screws.SCREWS:
+        own = [p for p in arm["part"] if p["name"].startswith(part)]
+        middle = [(np.array(p["min"]) + p["max"]) / 2 if p["shape"] == "box" else (np.array(p["from"]) + p["to"]) / 2 for p in own]
+        at = np.array(joints[circle[0]]["output_face"], float) if circle else sum(m * p["mass"] for m, p in zip(middle, own)) / sum(p["mass"] for p in own)
+        yield dict(name=f"screws, {group}", on=own[0]["moves_with"], hot=None, kind="weight", at=at, mass=count * screws.weight(size, long, head))
+
+
+def shapes(fitted=(), folder=HERE):
+    """The shapes of what is fitted. `folder` holds arm.toml, joints.toml and bought.toml."""
+    fitted, folder = set(fitted), Path(folder)
+    if fitted - set(OPTIONS):
+        raise ValueError(f"cannot fit {fitted - set(OPTIONS)}; there is {OPTIONS}")
+    arm, catalogue, text = (tomllib.loads((folder / f"{n}.toml").read_text(encoding="utf-8")) for n in ("arm", "joints", "bought"))
+    joints = {j["name"]: dict(j, spec=catalogue[j["model"]]) for j in arm["joint"]}
+    places, out = frames(text, arm, catalogue), [*_stops(joints), *_screws(arm, joints)]
+    for j in arm["joint"]:
+        if f"{j['name']} rear" in places:
+            out += _plugs(text["plug"], j, catalogue[j["model"]], places[f"{j['name']} rear"])
+    for s in text["shape"]:
+        needs = s.get("fitted", [])
+        if needs and not fitted & set([needs] if isinstance(needs, str) else needs):
+            continue
+        if s.get("not_with") in fitted or s.get("frame") not in places:
+            continue
+        o, r = places[s.get("frame")]
+        put = lambda p: o + r @ np.array(p, float)
+        shape = dict(name=s["name"], on=s["on"], mass=s.get("mass", 0.0), hot=s.get("hot"))
+        if "box" in s:
+            low, high = (np.array(v, float) for v in s["box"])
+            if not (low < high).all():
+                raise ValueError(f"{s['name']}: its low corner is not below its high one")
+            shape.update(kind="box", at=put((low + high) / 2), axes=r, size=high - low)
+        elif "cylinder" in s:
+            a, b, d = s["cylinder"]
+            shape.update(kind="cylinder", ends=(put(a), put(b)), d=d, bore=s.get("bore", 0.0))
+        else:
+            points = [put(p) for p in s.get("wire", s.get("strip"))]
+            d, grams = wiring.bundle(s["stretch"], fitted, folder) if "stretch" in s else (s["thick"], s.get("per_metre", 0.0))
+            long = sum(np.linalg.norm(b - a) for a, b in zip(points, points[1:]))
+            shape.update(kind="wire", points=points, d=d, mass=grams * long * 1e-6, stretch=s.get("stretch"))
+            if "strip" in s:
+                wide, high = s["size"]
+                along = (points[1] - points[0]) / long                  # the way it runs is exact; `up` gives way
+                up = r @ np.array(s["up"], float)
+                shape.update(kind="strip", at=(points[0] + points[1]) / 2, axes=_axes(along, up - (up @ along) * along),
+                             size=np.array([long, wide, high]), turn=s.get("turn"),
+                             mouth=(joints[s["mouth"]]["spec"]["bore_d"], HOLES[s["mouth"]], dims.WIRE_EDGE) if "mouth" in s else None)
+        out.append(shape)
+    return out
+
+
+def on_tool_face(name, folder=HERE):
+    """A frame of bought.toml as a 4 x 4 pose in the tool face's own frame, mm."""
+    places, out = all_frames(folder), np.eye(4)
+    (o, r), (o1, r1) = places["tool face"], places[name]
+    out[:3, :3], out[:3, 3] = r.T @ r1, r.T @ (o1 - o)
+    return out
+
+
+def from_tool_face(name, fitted, folder=HERE):
+    """How far a shape's far end stands out from the tool face, mm."""
+    text = tomllib.loads((Path(folder) / "bought.toml").read_text(encoding="utf-8"))["frame"]["tool face"]
+    s, z = next(s for s in shapes(fitted, folder) if s["name"] == name), np.array(text["z"], float)
+    far = (s["at"] @ z + np.abs(s["axes"].T @ z) @ s["size"] / 2) if s["kind"] == "box" else max(p @ z for p in s["ends"])
+    return float(far - np.array(text["origin"], float) @ z)
+
+
+def boxes(start, folder=HERE):
+    """The boxes whose names start like this, in the frame they are described in: name -> (low corner, high corner, mass)."""
+    text = tomllib.loads((Path(folder) / "bought.toml").read_text(encoding="utf-8"))["shape"]
+    return {s["name"]: (np.array(s["box"][0], float), np.array(s["box"][1], float), s["mass"]) for s in text if s["name"].startswith(start) and "box" in s}
+
+
+def is_wire(name):
+    return name.startswith("wires") or " lead " in name
+
+
+def centre(s):
+    if s["kind"] in ("box", "strip", "weight"):
+        return s["at"]
+    if s["kind"] == "cylinder":
+        return (s["ends"][0] + s["ends"][1]) / 2
+    legs = [(np.linalg.norm(b - a), (a + b) / 2) for a, b in zip(s["points"], s["points"][1:])]
+    return sum(n * m for n, m in legs) / sum(n for n, _ in legs)
+
+
+if __name__ == "__main__":
+    for f in FITTINGS:
+        kept = [s for s in shapes(f) if s["on"] != "bench"]
+        print(f"{' + '.join(f) or 'nothing fitted':<26}{len(shapes(f)):3} shapes, {sum(s['mass'] for s in kept):.3f} kg on the arm")

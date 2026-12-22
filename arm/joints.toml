@@ -1,0 +1,140 @@
+# The EYOU joints the arm uses: the figures every tool needs.
+#
+# Sources: EYOU's spec sheets and outline drawings, transcribed in Hardware/eyou-rhu14l.md (RHU14L)
+# and in OpenAutoTurret Hardware/HDP-001/eyou-phu-datasheets.md (PHU17, PHU20). The outline
+# dimensions were checked against EYOU's 3D models in Fusion on 2026-12-21.
+#
+# Units: mm, kg, N, N·m, N·m/rad, degrees per second. Torques, loads and speeds are at the output.
+# rated_speed is the maker's life-limited speed (20 rpm for all three); peak_speed its peak.
+# momentary_torque is the most the maker allows from outside for a moment (a knock, a crash).
+#
+# A joint's shape, measured along its axis from the output face, going back:
+#   output stage   Ø out_d,  ring_to_output long   (the turning part; the next link bolts onto it)
+#   mounting ring  Ø ring_d, ring_long long       (the fixed part, ground; its front face is where the
+#                                                   holding link's plate sits)
+#   body           Ø body_d, body_len long         (from the ring's front face to the rear)
+#   rear room      rear_room long                  (kept free for connectors and cables; our
+#                                                   allowance, not a maker's figure)
+#
+# What a part that bolts onto the output centres on: the ground step the maker marks "locate here".
+#   seat_d     = its diameter;  seat_from = how far behind the output face it starts (measured on EYOU's models);
+#                0 = at the face itself, where the wrist's parts are placed by the joint's two pins instead
+#
+# rotor_inertia  = the motor's rotor and the gear's input, felt at the output, kg·m² (EYOU's sheets, brake version)
+# bearing_static, bearing_pitch_d = the output bearing's static rating, N, and its rollers' circle, mm (EYOU's manual)
+# bearing_tilt   = the output bearing's tilt stiffness. EYOU does not publish it: a figure of the size class of
+#                  Harmonic Drive's bearings, to be replaced by EYOU's answer (Hardware/eyou-order-message.md, 10)
+#
+# The sockets on the joint's back, measured on EYOU's models (2026-12-22), seen in a frame of the joint's rear:
+#   its origin on the axis at the rear, z out of the back, x along `back_x` (a direction in the model's own coordinates)
+#   board = how deep behind the rear the sockets stand
+#   plugs = each plug the arm uses: [what, x, y, turned]; its longer side lies along x, or along y when turned is 90.
+#           The kinds are in bought.toml. "cap" covers the second power socket, whose pins are live. The safety line is the 4-pin pair in line with the CAN
+#           sockets: EYOU's manual draws it so for the PHU; for the RHU14L it is taken to be the same (Hardware/eyou-order-message.md, 5)
+#
+# To try another maker's joint, add an entry with these keys and name it in arm.toml. The sockets may be left out.
+
+# Each joint also names EYOU's 3D model of it, as saved in the Fusion project's OpenMechArm/vendor
+# folder, and how that model lies in its own file (measured in Fusion, 2026-12-21):
+#   model_axis        = the direction its output faces, in the model's own coordinates
+#   model_output_face = the centre of its output face, in the model's own coordinates (mm)
+# The assembly script uses these to place the model at a joint's output_face and axis.
+
+[PHU20H-90-101]
+fusion_model = "EYOU PHU-20H-90 A04 (vendor model)"
+model_axis = [0.0, -1.0, 0.0]
+model_output_face = [0.0, -83.81, 0.0]
+ring_d = 90.0
+ring_long = 4.5
+out_d = 70.0
+body_d = 89.5
+ring_to_output = 12.5
+body_len = 73.3
+seat_d = 70.0
+seat_from = 4.41
+back_x = [1.0, 0.0, 0.0]
+board = 6.96
+plugs = [["power", 17.05, 0.37, 0], ["cap", 17.05, -5.43, 0], ["CAN", -4.25, 28.35, 0], ["CAN", -4.25, 34.95, 0], ["safety", 4.29, 28.35, 0], ["safety", 4.29, 34.95, 0]]
+bore_d = 13.0
+rear_room = 35.0
+mass_no_brake = 1.58
+mass_brake = 1.74
+rated_speed = 120.0
+peak_speed = 186.0
+rated_torque = 50.0
+peak_torque = 102.0
+momentary_torque = 182.0
+bending_moment = 141.0
+radial_load = 2826.0
+axial_load = 2826.0
+stiffness = 23000.0
+rotor_inertia = 1.401
+bearing_tilt = 250000.0
+bearing_static = 25200.0
+bearing_pitch_d = 70.5
+
+[PHU17H-80-101]
+fusion_model = "EYOU PHU-17H-80 A04 (vendor model)"
+model_axis = [1.0, 0.0, 0.0]
+model_output_face = [0.0, 0.0, 0.0]
+ring_d = 80.0
+ring_long = 3.0
+out_d = 60.0
+body_d = 79.5
+ring_to_output = 10.5
+body_len = 67.5
+seat_d = 60.0
+seat_from = 3.4
+back_x = [0.0, 0.9063, 0.4226]
+board = 7.47
+plugs = [["power", 16.1, -2.82, 0], ["cap", 16.1, -8.62, 0], ["CAN", -4.48, 15.58, 90], ["CAN", -10.57, 15.58, 90], ["safety", 1.59, 16.23, 90], ["safety", 7.69, 16.23, 90]]
+bore_d = 10.8
+rear_room = 35.0
+mass_no_brake = 1.14
+mass_brake = 1.25
+rated_speed = 120.0
+peak_speed = 264.0
+rated_torque = 30.0
+peak_torque = 66.0
+momentary_torque = 134.0
+bending_moment = 78.0
+radial_load = 1727.0
+axial_load = 1727.0
+stiffness = 13000.0
+rotor_inertia = 0.875
+bearing_tilt = 170000.0
+bearing_static = 16800.0
+bearing_pitch_d = 59.0
+
+[RHU-14L-52-100]
+fusion_model = "EYOU RHU-14L-52 A01 (vendor model)"
+model_axis = [-1.0, 0.0, 0.0]
+model_output_face = [-18.6, 0.0, 0.0]
+ring_d = 52.0
+ring_long = 4.7
+out_d = 42.0
+body_d = 51.8
+# The RHU's output face is its Ø32 boss: the M3 holes are in it. It stands 2 mm proud of the Ø42
+# stage, and the two Ø2 dowel pins stand 3 mm proud of the boss.
+ring_to_output = 11.1
+body_len = 50.0
+seat_d = 32.0
+seat_from = 0.0
+back_x = [0.0, 0.9804, 0.1968]
+board = 4.48
+plugs = [["CAN", -6.44, 18.01, 0], ["CAN", 1.57, 18.01, 0], ["safety", 0.16, 10.62, 90], ["safety", 6.51, 10.6, 90]]
+bore_d = 8.0
+rear_room = 30.0
+mass_no_brake = 0.382
+mass_brake = 0.397
+rated_speed = 120.0
+peak_speed = 300.0
+rated_torque = 5.4
+peak_torque = 19.0
+momentary_torque = 35.0
+bending_moment = 35.0
+radial_load = 1050.0
+axial_load = 1050.0
+stiffness = 5000.0
+rotor_inertia = 0.0771
+bearing_tilt = 40000.0

@@ -1,0 +1,28 @@
+# The printing bench, as the simulation sees it. Millimetres; origin on the bench under J1, Z up.
+# Everything here is an ASSUMPTION: no hotend or hot plate has been chosen.
+
+[hotend]                # the toolhead itself is in arm/bought.toml. Here where its nozzle is: tilted off the flange's
+                        # axis, towards the tool face's `up`. `where` tries other lengths with a plain block
+length = 83.0           # its back to the nozzle tip, along the nozzle
+body = [60.0, 60.0, 55.0]   # across, across, along the nozzle
+nozzle = 8.0            # the nozzle's diameter
+mass = 0.45
+angle = 70.0            # degrees between the nozzle and the flange's axis (0 = nozzle on the axis)
+stand_off = 60.0        # tool face to the middle of the body, which is on the flange's axis
+
+[plate]
+centre = [320.0, 0.0]   # near the middle of where it can stand for this hotend (printer.py where)
+size = [250.0, 250.0]
+top_z = 40.0            # the print surface above the bench
+thickness = 8.0
+
+[print]
+speed = 60.0            # mm/s along the path
+height = 200.0          # the tallest print to check
+lean = 30.0             # degrees the nozzle leans off upright for non-planar printing
+ring = 50.0             # radius of the small leaning rings that probe the wrist
+flat_base = 2.0         # flat layers under the test dome: a leaning nozzle's rim would dig into the bare plate
+# The rule for the nozzle's free turn about itself (nozzle_pose in printer.py):
+turn = -70.0            # seen from J1, the flange's axis points this many degrees round from the
+                        # line to the nozzle (negative = to the right, so the wrist sits to the left)
+wrist = 1               # the side J5 keeps through a print: 1 = positive, -1 = negative

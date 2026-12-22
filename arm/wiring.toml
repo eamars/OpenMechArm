@@ -1,0 +1,236 @@
+# Every wire of the arm, once. Read by arm/wiring.py (its checks, thickness and weight of each bundle) and through it by
+# arm/bought.py, so the bundles in the CAD and the simulation are as thick as this list makes them. Where the bundles run and
+# are held: arm/bought.toml. Why it is built this way: docs/010.
+#
+# Stretches, each from one joint's back to the next: "bench" ends at J1's back; "J1" .. "J6" pass the bore of that joint.
+# "J3" ends at the board on the forearm and "J4" starts there; "J6" ends at the tool plug. Every line is broken at that board, so
+# the wrist's wires, which wear first, come out and go in by themselves.
+
+tails = 50.0                # mm more at each end of each piece, to reach its plug
+
+# ---- wire. copper mm2, outside mm, strand = one strand's diameter, mm (decides how long it survives twisting)
+[kind."16 AWG soft"]        # silicone, 252 strands (sellers' lists)
+copper = 1.27
+outside = 3.0
+strand = 0.08
+skin = "silicone"
+[kind."18 AWG soft"]        # silicone, 150 strands
+copper = 0.75
+outside = 2.3
+strand = 0.08
+skin = "silicone"
+[kind."20 AWG soft"]        # silicone, 100 strands
+copper = 0.50
+outside = 1.8
+strand = 0.08
+skin = "silicone"
+[kind."EYOU's lead"]        # 22 AWG (its drawing), Ø1.8 (its 3D model); strands assumed
+copper = 0.33
+outside = 1.8
+strand = 0.08
+skin = "silicone"
+[kind."28 AWG Teflon"]      # 19 fine strands. EYOU's sockets take 26 to 30 AWG
+copper = 0.095
+outside = 0.84
+strand = 0.08
+skin = "teflon"
+[kind."USB cable"]          # thin USB 2.0 cable; its copper is not looked at
+copper = 0.3
+outside = 3.2
+strand = 0.08
+skin = "teflon"
+
+# ---- what protects. amps = the fuse; a blade fuse carries 75 % of it for good and 135 % for up to half an hour (Littelfuse)
+[fuse.main]                 # a 58 V type at the supply's plus
+amps = 10.0
+volts = 48.0
+[fuse.wrist]                # on the forearm board
+amps = 5.0
+volts = 48.0
+[fuse.tool]                 # on the forearm board; its switch lets go first
+amps = 10.0
+switch = 9.0
+volts = 24.0
+[fuse.converter]            # on the forearm board
+amps = 7.5
+volts = 48.0
+[fuse."safety line"]        # at the bench's 24 V supply
+amps = 0.5
+volts = 24.0
+[fuse.camera]               # on the forearm board, resets itself
+amps = 1.0
+volts = 5.0
+
+[supply]                    # Mean Well LRS-600-48 (its sheet)
+volts = 48.0
+low = 0.01                  # its output is this much low at worst
+stops_at = 18.75            # A: it limits the current to 105 to 150 % and shuts down after 3 s, until switched off and on
+stops_after = 3.0
+over_voltage = 55.2         # it may also shut down when the line is lifted above this
+diode = 0.6                 # V lost in a diode behind the supply, so that the arm's braking cannot lift the supply's own output
+[brake_energy]              # EYOU's PD50 module or like it, on the arm's side of the diode
+clamp = 56.0                # V: it burns off what lifts the line above this (the PD50's own figure is asked)
+[joint]
+volts = [43.2, 60.0]        # 48 V less 10 % (EYOU); its over-voltage alarm
+
+# ---- what is tied to what. Earth is joined in one place only
+[[bond]]
+at = "supply box"
+joins = ["earth", "48 V return", "safety line return", "controller return"]
+[[bond]]
+at = "forearm board"        # the converter separates its two sides
+joins = ["48 V return", "24 V return", "5 V return"]
+
+# ---- plugs: amps per pin
+[plug]
+"XT30" = 15.0               # joints' power, wrist leads, tool plug
+"GH 1.25" = 1.0             # CAN, safety line (JST)
+"XT30 small pins" = 1.0     # CAN in the tool plug
+"screw terminal" = 24.0     # on the forearm board (to be chosen: this much or more)
+"lever terminal" = 32.0     # WAGO 221-413, three ways: the T at J1, J2 and J3, one for plus and one for return
+
+# ---- the wires. steady and peak = A in each wire; peak may differ per stretch
+#   feeds, calls = the joints it powers or talks to;  whole = not cut at the joints it passes
+[[line]]
+name = "48 V trunk"
+kind = "16 AWG soft"
+count = 2
+through = ["bench", "J1", "J2", "J3"]
+fuse = "main"
+steady = 5.6                # holding still, and a tool at 200 W
+peak = { bench = 8.7, J1 = 8.2, J2 = 5.9, J3 = 5.2 }        # simulated, a second or less (docs/010)
+returns = "48 V return"
+plugs = ["lever terminal", "screw terminal"]
+[[line]]
+name = "taps to J1, J2, J3"
+kind = "16 AWG soft"
+count = 2
+taps = "48 V trunk"         # runs beside the bundle, in no bore: "wires, tap to ..." in bought.toml
+feeds = ["J1", "J2", "J3"]
+returns = "48 V return"
+fuse = "main"
+steady = 5.0                # the joint's rated current (EYOU)
+peak = 7.5
+plugs = ["lever terminal", "XT30"]
+[[line]]
+name = "converter's feed"
+on_board = true
+fuse = "converter"
+returns = "48 V return"
+steady = 5.1                # 200 W through a 91 % converter at 43 V
+peak = 5.1
+[[line]]
+name = "48 V wrist"         # EYOU's own leads, joint to joint
+kind = "EYOU's lead"
+count = 2
+through = ["J4", "J5"]
+feeds = ["J4", "J5", "J6"]
+returns = "48 V return"
+fuse = "wrist"
+steady = 1.5                # three joints at 0.5 A (EYOU)
+peak = 2.8                  # all three at 10 N·m and 120 °/s, 70 % efficient, 10 W loss each
+plugs = ["XT30"]
+[[line]]
+name = "24 V tool"
+kind = "18 AWG soft"
+count = 2
+through = ["J4", "J5", "J6"]
+whole = true
+returns = "24 V return"
+fuse = "tool"
+steady = 6.7                # 160 W for good
+peak = 8.3                  # 200 W while warming up
+plugs = ["screw terminal", "XT30"]
+[[line]]
+name = "CAN A"              # J1 to J3, in one socket and out of the next
+kind = "28 AWG Teflon"
+count = 2
+through = ["bench", "J1", "J2"]
+calls = ["J1", "J2", "J3"]
+twist = 18.0                # mm a turn, as every pair here
+ends = ["120 Ω in the controller's adapter", "a plug with 120 Ω in J3's free CAN socket"]
+plugs = ["GH 1.25"]
+[[line]]
+name = "CAN B"              # J4 to J6; passes the big joints by
+kind = "28 AWG Teflon"
+count = 2
+through = ["bench", "J1", "J2", "J3", "J4", "J5"]
+calls = ["J4", "J5", "J6"]
+twist = 18.0
+ends = ["120 Ω in the controller's adapter", "a plug with 120 Ω in J6's free CAN socket"]
+plugs = ["GH 1.25"]
+[[line]]
+name = "CAN C"              # forearm board and tool
+kind = "28 AWG Teflon"
+count = 2
+through = ["bench", "J1", "J2", "J3", "J4", "J5", "J6"]
+whole = true
+twist = 18.0
+ends = ["120 Ω in the controller's adapter", "120 Ω on the arm's side of the tool plug"]
+plugs = ["XT30 small pins"]
+[[line]]
+name = "safety line"        # two channels with their returns, joint to joint (EYOU STO1+, STO1-, STO2+, STO2-)
+kind = "28 AWG Teflon"
+count = 4
+through = ["bench", "J1", "J2", "J3", "J4", "J5"]
+calls = ["J1", "J2", "J3", "J4", "J5", "J6"]
+returns = "safety line return"
+fuse = "safety line"
+steady = 0.12               # 10 mA for each of twelve inputs (assumed)
+peak = 0.12
+plugs = ["GH 1.25"]
+[[line]]
+name = "earth"              # one wire, with a lug on every link; carries only a fault
+kind = "20 AWG soft"
+count = 1
+through = ["bench", "J1", "J2", "J3", "J4", "J5", "J6"]
+earth = true
+[[line]]
+name = "each joint's CAN reference"          # pin 3 of its CAN plug to the lug on its link. Too thin for a short: the shell itself is
+                                              # earthed by a toothed washer under one of the screws that hold the joint
+kind = "28 AWG Teflon"
+count = 1
+each_joint = 60.0           # mm
+plugs = ["GH 1.25"]
+[[line]]
+name = "camera 5 V"
+kind = "28 AWG Teflon"
+count = 2
+through = ["J4", "J5", "J6"]
+whole = true
+returns = "5 V return"
+fuse = "camera"
+steady = 0.5
+peak = 0.7
+plugs = ["GH 1.25"]
+[[line]]
+name = "camera USB, to the forearm"
+kind = "USB cable"
+count = 1
+through = ["bench", "J1", "J2", "J3"]
+fitted = "wired camera"
+whole = true
+sheathed = true
+[[line]]
+name = "camera USB, on to the camera"       # its twisted pair alone: a whole cable does not fit J4 and J5
+kind = "28 AWG Teflon"
+count = 2
+through = ["J4", "J5", "J6"]
+whole = true
+twist = 18.0
+fitted = "wired camera"
+
+# ---- how they are laid: with each joint at this angle, the middle of its travel, so that they wind up as far each way; and with
+# this much slack between the two holds of each bore, mm
+[laid]
+slack = 2.0
+at = { J1 = 0.0, J2 = -88.5, J3 = 0.0, J4 = 0.0, J5 = 0.0, J6 = 0.0 }
+
+# ---- each bore: what holds the wires on both sides of it. They twist only between the two
+[bore]
+J1 = ["wire clamp, base", "wire strap, shoulder bracket"]
+J2 = ["wire clamp, shoulder joint's back", "wire clamp, upper arm's shoulder end"]
+J3 = ["wire clamp, elbow joint's back", "wire clamp, forearm's elbow end"]
+J4 = ["wire clamp, forearm board", "wire strap, wrist bracket 1"]
+J5 = ["wire clamp, J5's back", "wire cradle, wrist bracket 2"]
+J6 = ["wire cradle, wrist bracket 2", "wire clip, tool flange"]

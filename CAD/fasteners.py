@@ -1,0 +1,143 @@
+"""Every screw of the arm, added up into what to buy.
+
+Run:  python CAD/fasteners.py          what to buy (half a minute)
+      python CAD/fasteners.py kits     the same screws, one bag for each step of arm/order.toml
+
+The screws between parts, joints and covers come from screws.py: their lengths are settled by the holes and the joints' threads.
+
+The small screws that hold clamps, lugs and boards on the metal come from mounts.py. Each is the longest length sold that goes
+no deeper into the metal than mounts.py says, which is as deep as fit.py has checked. What lies under its head is measured on the
+outline of the thing it holds, and most of those things are only outlines yet: their screws are first values, and say so. Under
+the sunk head of a printed holder UNDER_HEAD of plastic is taken, under an earth lug's screw the lug and a toothed washer.
+write_steps.py draws every screw from here; docs/013-assembly-review.md has the list as it was when written, and what has no
+screw on any list yet. Pins, washers and nuts: docs/013 lists them from arm/order.toml and arm/bought.toml.
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+from collections import defaultdict
+from functools import lru_cache
+
+import numpy as np
+
+import fit
+import mounts
+import order
+import solids
+from screws import SCREWS
+
+SOLD = [5, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40]        # lengths, mm
+HEADS = {5.5: "cap", 4.5: "cap", 10.0: "cap", 13.0: "cap", 10.5: "button", 7.6: "button", 5.7: "button", 7.0: "cap"}      # by head Ø, as in screws.py
+SETTLED = ("converter",)        # bought things whose real size is in arm/bought.toml; every other small screw is a first value
+UNDER_HEAD = {"wire clamp": 4.0, "trunk T": 4.0, "earth lug": 1.5}      # mm under the head where the outline says more (assumed)
+WASHER = {"converter": 0.5}     # a washer under the head: mounts.py says where
+OTHER_HEAD = {"wire strap, wrist bracket 1": "sunk", "earth lug": "button"}     # countersunk (DIN 7991): mounts.py says why; lugs: arm/bought.toml
+LOW_HEADS = {"tool flange to J6": 2}        # of a group's screws, how many have low heads (DIN 7984): arm/order.toml says why
+NUT_HIGH = 2.4
+FINE = 0.05         # mm: how finely the thickness under a head is measured, and how far a drawn outline is trusted
+
+
+def _starts(name, table):
+    return next((v for k, v in table.items() if name.startswith(k)), None)
+
+
+@lru_cache
+def mount_screws():
+    """Each screw of mounts.py: (the thing it holds, the part, size, length, head, the point under its head, the way it goes in,
+    mm under its head, mm in the metal, whether its length is a first value)."""
+    everything, _ = fit.everything()
+    out = []
+    for part, things, thread, deep, long, into, places in mounts.MOUNTS:
+        if things[0].startswith("spare") or thread.startswith("pin") or "hand screw" in thread:
+            continue
+        into = np.array(into, float)
+        probes = [solids.Probe(s) for t in things for s in everything[t]]
+        for at in (np.array(p, float) for p in places):
+            inside = [d for d in np.arange(.25, 40, .25) if any(p.metal(at - d * into) for p in probes)]
+            found = max(inside) if inside else 0.0
+            found = max([found] + [d for d in np.arange(found + FINE, found + .25, FINE) if any(p.metal(at - d * into) for p in probes)])
+            thick = min(found, _starts(things[0], UNDER_HEAD) or 99.0) + (_starts(things[0], WASHER) or 0.0)
+            if thread.endswith("nut"):          # through the part, and the whole nut on it
+                sold = next(s for s in SOLD if s - thick >= deep + NUT_HIGH)
+            else:
+                sold = max([s for s in SOLD if s - thick <= long + 2 * FINE] or SOLD[:1])
+            out.append((things[0], part, thread.split()[0], sold, _starts(things[0], OTHER_HEAD) or HEADS[mounts.HEAD[thread]], at - thick * into, into,
+                        thick, sold - thick, not things[0].startswith(SETTLED)))
+    return out
+
+
+def listed():
+    """Every screw once: (size, length, head, class, how many, what for, the group of screws.py or the thing of mounts.py).
+    Class 12.9 where a screw goes into a joint, as the joints' maker asks; 10.9 between our own metal parts, and for the low
+    heads, which are not made stronger; any class for what only holds a cover, a clamp, a lug or a board."""
+    for name, size, long, head, _, part, _, count, circle, *_ in SCREWS:
+        low = LOW_HEADS.get(name, 0)
+        if low:
+            yield size, long, "low cap", "10.9", low, name, name
+        yield size, long, HEADS[head], "12.9" if circle else "any" if part.endswith("cover") else "10.9", count - low, name, name
+    held = defaultdict(int)
+    for thing, _, size, sold, head, _, _, _, _, first in mount_screws():
+        held[size, sold, head, thing.split(",")[0] + (" (first value)" if first else ""), thing] += 1
+    for (size, sold, head, what, thing), count in held.items():
+        yield size, sold, head, "any", count, what, thing
+
+
+def kits():
+    """One bag for each step that takes screws: [(the step's number, what is done, {(size, length, head, class): how many})]."""
+    every = list(listed())
+    out = []
+    for i, step in enumerate(order.steps(), 1):
+        bag = defaultdict(int)
+        for size, long, head, grade, count, _, key in every:
+            if key in step.get("screws", []) or key in step.get("adds", []):
+                bag[size, long, head, grade] += count
+        if bag:
+            out.append((i, step["do"], dict(bag)))
+    return out
+
+
+def _by(row):
+    return ["cap", "low cap", "button", "sunk"].index(row[2]), float(row[0][1:]), row[1], ["12.9", "10.9", "any"].index(row[3])
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    every = list(listed())
+    if sys.argv[1:] == ["kits"]:
+        bags = kits()
+        for i, do, bag in bags:
+            print(f"{i:>3}  {'; '.join(f'{n} x {size} x {long} {head} {grade}' for (size, long, head, grade), n in sorted(bag.items(), key=lambda b: _by(b[0])))}")
+            print(f"     {do[:150]}")
+        print(f"{sum(n for _, _, bag in bags for n in bag.values())} screws in {len(bags)} bags")
+        return 0
+    rows = defaultdict(list)
+    for size, long, head, grade, count, what, _ in every:
+        rows[size, long, head, grade].append((count, what))
+    print(f"{'screw':<12}{'head':<9}{'class':<7}{'on the arm':>10}   for")
+    for key in sorted(rows, key=_by):
+        merged = defaultdict(int)
+        for count, what in rows[key]:
+            merged[what] += count
+        print(f"{key[0] + ' x ' + str(key[1]):<12}{key[2]:<9}{key[3]:<7}{sum(merged.values()):>10}   {'; '.join(f'{c} {n}' for n, c in merged.items())}")
+    print(f"{sum(r[4] for r in every)} screws")
+    print("\nTo buy, one class for each size and head, the strongest that any of its places asks for; a quarter more, in tens:")
+    best = {}
+    for size, long, head, grade, count, _, _ in every:
+        had, was = best.get((size, long, head), (0, "any"))
+        best[size, long, head] = had + count, min(was, grade, key=["12.9", "10.9", "any"].index)
+    print(f"{'screw':<12}{'head':<9}{'class':<7}{'on the arm':>10}{'buy':>6}")
+    for key in sorted(best, key=lambda k: _by((*k, "any"))):
+        count, grade = best[key]
+        print(f"{key[0] + ' x ' + str(key[1]):<12}{key[2]:<9}{grade:<7}{count:>10}{math.ceil(count * 1.25 / 10) * 10:>6}")
+    short = {(thing, part, size, sold, round(held, 1)) for thing, part, size, sold, _, _, _, thick, held, _ in mount_screws() if held < 1.5 * float(size[1:]) - .01 or thick < .5}
+    if short:
+        print("\nHolding by less than one and a half diameters, or nothing found under the head. The thing held has to be drawn for a screw that fits:")
+        for thing, part, size, sold, held in sorted(short):
+            print(f"  {thing}, on the {part}: {size} x {sold}, {held:.1f} mm in the metal")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

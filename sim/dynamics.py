@@ -1,0 +1,410 @@
+"""What the arm's weight, speed and springiness do: the numbers behind docs/007-design-review.md.
+
+Run:  python sim/dynamics.py             (all of it; under a minute)
+      python sim/dynamics.py loads       the largest load on each joint over many poses, not only
+                                         stretched out
+      python sim/dynamics.py stiffness   how far the tool gives under a push, which part gives,
+                                         and the arm's slowest vibration
+      python sim/dynamics.py power       how far the tool falls when the motors are cut
+      python sim/dynamics.py contact     how hard the arm hits a person at a given speed
+      python sim/dynamics.py stops       whether a joint may hit its hard stop at full speed
+
+Built from arm/arm.toml through sim/model.py, with gravity on and the payload in place.
+`stiffness` also needs CAD/fea.json (python CAD/fea.py).
+"""
+
+from __future__ import annotations
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import mujoco
+import numpy as np
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "arm"))
+sys.path.insert(0, str(REPO / "sim"))
+sys.path.insert(0, str(REPO / "CAD"))
+
+import kinematics  # noqa: E402
+import model as arm_model  # noqa: E402
+import sizing  # noqa: E402
+
+ACCEL, SPEED = math.radians(180.0), math.radians(120.0)
+SIDE_GIVE = 0.165       # mm at the tool under a 10 N sideways push, working pose: no worse than the design of 2026-12-22
+BRAKE_DELAY = 0.15      # s, EYOU's user manual: the brake engages in about 150 ms
+
+
+def loaded_model(payload=True):
+    arm, joints, masses = sizing.load(REPO / "arm" / "arm.toml", REPO / "arm" / "joints.toml")
+    p, face = arm["payload"], arm["tool_face"]
+    out = np.array(p["centre"]) - np.array(face["centre"])
+    tool = (f'<geom name="payload" type="sphere" size="0.03" pos="0 0 {out[0] / 1000}" mass="{p["mass"]}"/>' if payload else "")
+    xml = arm_model.build_xml(tool).replace('gravcomp="1"', 'gravcomp="0"')
+    m = mujoco.MjModel.from_xml_string(xml)
+    m.dof_armature[:] = [j["spec"]["rotor_inertia"] for j in joints]
+    m.dof_damping[:] = 0.0
+    m.actuator_gainprm[:] = 0.0
+    m.actuator_biasprm[:] = 0.0
+    return m, mujoco.MjData(m), joints
+
+
+def pose(m, d, q, qd=0.0, qdd=0.0):
+    d.qpos[:], d.qvel[:], d.qacc[:] = q, qd, qdd
+    mujoco.mj_inverse(m, d)
+    mujoco.mj_rnePostConstraint(m, d)
+
+
+def joint_wrench(m, d, i, joint):
+    """Force (N) and moment (N.m) across joint i, at its bearing, split along and across its axis."""
+    body = i + 1
+    r = d.xmat[body].reshape(3, 3)
+    at = d.xpos[body] + r @ (np.array(joint["output_face"]) / 1000.0)
+    axis = r @ np.array(joint["axis"], float)
+    moment, force = d.cfrc_int[body][:3].copy(), d.cfrc_int[body][3:]
+    moment += np.cross(d.subtree_com[1] - at, force)
+    about = moment @ axis
+    return about, np.linalg.norm(moment - about * axis), force
+
+
+def clear(m, d):
+    return all(c.dist >= 0.0 for c in d.contact[: d.ncon])
+
+
+def loads(n=6000):
+    m, d, joints = loaded_model()
+    rng = np.random.default_rng(1)
+    lim = m.jnt_range
+    hold, move, tilt = np.zeros(6), np.zeros(6), np.zeros(6)
+    where = np.zeros((6, 6))
+    pose(m, d, np.zeros(6))
+    level = [abs(joint_wrench(m, d, i, j)[0]) for i, j in enumerate(joints)]
+    m.dof_armature[:] = 0.0         # the rotor loads the motor, not the gear's output
+    kept = 0
+    while kept < n:
+        q = rng.uniform(lim[:, 0], lim[:, 1])
+        if kept % 2:                # half of the poses have the arm near level, where gravity is worst
+            q[1], q[2] = rng.normal(0, 0.15, 2)
+            q[3] = rng.choice([-1, 1]) * math.pi / 2 + rng.normal(0, 0.15)
+        d.qpos[:] = q
+        mujoco.mj_fwdPosition(m, d)
+        if not clear(m, d):
+            continue
+        kept += 1
+        pose(m, d, q)
+        for i, j in enumerate(joints):
+            t = abs(joint_wrench(m, d, i, j)[0])
+            if t > hold[i]:
+                hold[i], where[i] = t, np.degrees(q)
+        pose(m, d, q, rng.choice([-1, 1], 6) * SPEED, rng.choice([-1, 1], 6) * ACCEL)
+        for i, j in enumerate(joints):
+            t, b, _ = joint_wrench(m, d, i, j)
+            move[i], tilt[i] = max(move[i], abs(t)), max(tilt[i], b)
+    print(f"Largest load on each joint over {n} clear poses, payload 2 kg.")
+    print("'Moving' has every joint at 120 deg/s and 180 deg/s2 at once, in the worst mix of directions.\n")
+    print("joint  model            holding: stretched level | worst pose / rated        moving / peak            tilt / bearing")
+    bad = []
+    motor = [t + j["spec"]["rotor_inertia"] * ACCEL for t, j in zip(move, joints)]      # the motor speeds up its own rotor too
+    for i, j in enumerate(joints):
+        s = j["spec"]
+        print(f"{j['name']:<6} {j['model']:<16} {level[i]:15.1f} N·m | {hold[i]:5.1f} / {s['rated_torque']:4.1f} N·m ({100 * hold[i] / s['rated_torque']:3.0f} %)"
+              f"   {move[i]:5.1f} / {s['peak_torque']:5.1f} ({100 * move[i] / s['peak_torque']:3.0f} %)"
+              f"   {tilt[i]:5.1f} / {s['bending_moment']:5.1f} (x{s['bending_moment'] / tilt[i]:.1f})")
+        if hold[i] > s["rated_torque"] or motor[i] > min(s["peak_torque"], j["torque_limit"]) or tilt[i] > s["bending_moment"]:
+            bad.append(j["name"])
+    print("\nThe drives' torque limits leave room for that and for the rotor:", ", ".join(f"{j['name']} {motor[i]:.0f} of {j['torque_limit']:.0f} N·m" for i, j in enumerate(joints)))
+    print("\nWorst holding pose of J4 (degrees, J1..J6):", np.round(where[3]).astype(int).tolist())
+    print("Verdict:", "FAIL: " + ", ".join(bad) if bad else "pass")
+    return not bad
+
+
+def skew(v):
+    return np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+
+
+def carry(v):
+    """Movement at a point offset by v from where a movement (shift, turn) is given."""
+    a = np.eye(6)
+    a[:3, 3:] = -skew(v)
+    return a
+
+
+def springs(joints, gear=None):
+    """Each spring between body i-1 and body i (i = 0 is the base on the bench), in the zero pose:
+    (name, which body it turns with, point in m, 6 x 6 compliance in N, N.m, m, rad)."""
+    fea = json.loads((REPO / "CAD" / "fea.json").read_text(encoding="utf-8"))
+    fea.pop("last run", None)
+    unit = np.diag([1e-3] * 3 + [1.0] * 3)          # mm -> m on movement; N.mm -> N.m on load
+    load = np.diag([1.0] * 3 + [1e3] * 3)
+    out = []
+    for name, f in fea.items():
+        c = unit @ np.array(f["compliance"]) @ load
+        body = 0 if f["from"] == "bench" else int(f["from"][1])
+        out.append((name, "parts", body, np.array(f["at"]) / 1000.0, (c + c.T) / 2))
+    for i, j in enumerate(joints, start=1):
+        a = np.array(j["axis"], float)
+        k = (gear or {}).get(j["name"], j["spec"]["stiffness"])
+        at = np.array(j["output_face"]) / 1000.0
+        for kind, turn in (("gear", np.outer(a, a) / k), ("bearing", (np.eye(3) - np.outer(a, a)) / j["spec"]["bearing_tilt"])):
+            c = np.zeros((6, 6))
+            c[3:, 3:] = turn
+            out.append((f"{j['name']} {kind}", kind, i, at, c))
+    return out
+
+
+def placed(m, d, q, items):
+    """The springs moved and turned to pose q."""
+    d.qpos[:] = q
+    d.qvel[:] = 0.0
+    mujoco.mj_forward(m, d)
+    out = []
+    for name, kind, body, at, c in items:
+        r = d.xmat[body].reshape(3, 3) if body else np.eye(3)
+        p = d.xpos[body] + r @ at if body else at
+        rr = np.zeros((6, 6))
+        rr[:3, :3] = rr[3:, 3:] = r
+        out.append((name, kind, body, p, rr @ c @ rr.T))
+    return out
+
+
+def frequencies(m, d, items):
+    """Slowest vibrations (Hz) with the motors holding still: seven bodies on the springs between them."""
+    nb = 7                                          # body 0 is the base joint's housing and the base top
+    mass, stiff = np.zeros((6 * nb,) * 2), np.zeros((6 * nb,) * 2)
+    tool = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "tool")
+    owned = {i: [i] for i in range(1, nb)}
+    owned[6].append(tool)
+    lumps = [(0, 2.0, np.array([0, 0, 0.09]), np.eye(3) * 0.004)]
+    for i, bodies in owned.items():
+        for b in bodies:
+            if m.body_mass[b] > 0:
+                r = d.ximat[b].reshape(3, 3)
+                lumps.append((i, m.body_mass[b], d.xipos[b].copy(), r @ np.diag(m.body_inertia[b]) @ r.T))
+    for i, mm, c, inertia in lumps:
+        a = carry(c)                                # body movement is kept at the origin
+        block = np.zeros((6, 6))
+        block[:3, :3], block[3:, 3:] = np.eye(3) * mm, inertia
+        mass[6 * i:6 * i + 6, 6 * i:6 * i + 6] += a.T @ block @ a
+    for i in range(nb):
+        here = [s for s in items if s[2] == i]
+        c = sum(carry(-s[3]) @ s[4] @ carry(-s[3]).T for s in here)      # compliance at the origin
+        k = np.linalg.inv(c + np.diag([1e-10] * 3 + [1e-8] * 3))
+        for p, sp_ in ((i, 1.0), (i - 1, -1.0)):
+            for q_, sq in ((i, 1.0), (i - 1, -1.0)):
+                if p >= 0 and q_ >= 0:
+                    stiff[6 * p:6 * p + 6, 6 * q_:6 * q_ + 6] += sp_ * sq * k
+    from scipy.linalg import eigh
+    return np.sqrt(np.maximum(eigh(stiff, mass, eigvals_only=True)[:3], 0)) / (2 * math.pi)
+
+
+def work_pose():
+    """Tool pointing down in the middle of the 250 x 250 work area, 150 mm above the bench."""
+    import reach
+    arm = kinematics.load()
+    return next(q for q in arm.ik(reach.down_pose(320.0, 0.0, 150.0, 0.0)) if arm.working(q))
+
+
+def tip_give(m, d, items):
+    """Compliance at the tool face, by spring (m/N in x, y, z)."""
+    tip = d.site_xpos[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SITE, "tool_face")].copy()
+    return {(n, k): np.diag((carry(tip - p) @ c @ carry(tip - p).T)[:3, :3]) for n, k, _, p, c in items}
+
+
+def stiffness():
+    m, d, joints = loaded_model()
+    light, dl, _ = loaded_model(payload=False)
+    poses = {"stretched level": np.zeros(6), "working, tool down": work_pose()}
+    for title, q in poses.items():
+        items = placed(m, d, q, springs(joints))
+        give = tip_give(m, d, items)
+        total = sum(give.values())
+        print(f"\nPose: {title}. A 10 N push at the tool face moves it by (mm):  "
+              + "   ".join(f"{a} {v * 1e4:.2f}" for a, v in zip("xyz", total)))
+        for axis, k in (("sideways (y)", 1), ("up and down (z)", 2)):
+            kinds = {kind: sum(v[k] for (n, kk), v in give.items() if kk == kind) for kind in ("gear", "bearing", "parts")}
+            top = sorted(give.items(), key=lambda kv: -kv[1][k])[:4]
+            print(f"  {axis}: " + ", ".join(f"{kk} {100 * v / total[k]:.0f} %" for kk, v in kinds.items())
+                  + ". Most from " + ", ".join(f"{n} {100 * v[k] / total[k]:.0f} %" for (n, _), v in top))
+        f2 = frequencies(m, d, items)
+        f0 = frequencies(light, dl, placed(light, dl, q, springs(joints)))
+        print(f"  slowest vibrations: {f2[0]:.0f} and {f2[1]:.0f} Hz with 2 kg; {f0[0]:.0f} and {f0[1]:.0f} Hz with an empty flange")
+    print("\nWhat a stiffer shoulder pair (PHU25, 46 kN·m/rad gear) would give, 2 kg, working pose:")
+    q = poses["working, tool down"]
+    for label, gear in (("as drawn", {}), ("J2 PHU25", {"J2": 46000.0}), ("J1 and J2 PHU25", {"J1": 46000.0, "J2": 46000.0})):
+        f = frequencies(m, d, placed(m, d, q, springs(joints, gear)))
+        print(f"  {label:<16} {f[0]:.1f} and {f[1]:.1f} Hz")
+    side = 1000 * sum(tip_give(m, d, placed(m, d, q, springs(joints))).values())[1] * 10
+    print(f"  {'pass' if side <= SIDE_GIVE else 'FAIL'}  sideways give at work {side:.3f} mm per 10 N, at most {SIDE_GIVE} asked (docs/009)")
+    return bool(side <= SIDE_GIVE)
+
+
+def power():
+    """The motors go dead at once (STO, or the 48 V lost). The brakes hold after BRAKE_DELAY. Gear
+    friction, which would slow the fall, is unknown and left out."""
+    m, d, joints = loaded_model()
+    m.opt.timestep = 0.0005
+    site = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SITE, "tool_face")
+    base, shoulder = (joints[i]["speed_limit"] for i in (0, 1))
+    print(f"The motors cut, the brakes hold {BRAKE_DELAY * 1000:.0f} ms later; the tool face moves by:\n")
+    for label, q, qd in (("stretched level, standing still", np.zeros(6), np.zeros(6)),
+                         (f"stretched level, shoulder lowering at {shoulder:.0f} deg/s", np.zeros(6), np.radians([0, shoulder, 0, 0, 0, 0])),
+                         ("working pose, standing still", work_pose(), np.zeros(6)),
+                         (f"stretched level, base turning at {base:.0f} deg/s", np.zeros(6), np.radians([base, 0, 0, 0, 0, 0]))):
+        d.qpos[:], d.qvel[:], d.time = q, qd, 0.0
+        mujoco.mj_forward(m, d)
+        start = d.site_xpos[site].copy()
+        while d.time < BRAKE_DELAY:
+            mujoco.mj_step(m, d)
+        moved = (d.site_xpos[site] - start) * 1000
+        speed = np.degrees(d.qvel)
+        print(f"  {label:<50} {np.linalg.norm(moved):4.0f} mm ({-moved[2]:.0f} mm down); "
+              f"then J1 at {abs(speed[0]):.0f}, J2 at {abs(speed[1]):.0f} deg/s")
+    q = np.zeros(6)
+    d.qpos[:], d.qvel[:] = q, 0
+    mujoco.mj_forward(m, d)
+    full = np.zeros((6, 6))
+    mujoco.mj_fullM(m, d, full)
+    pose(m, d, q)
+    grav = abs(joint_wrench(m, d, 1, joints[1])[0])
+    for i, name, against in ((0, "base", 0.0), (1, "shoulder, lowering", grav)):
+        spare, speed = joints[i]["torque_limit"] - against, math.radians(joints[i]["speed_limit"])
+        a = spare / full[i, i]
+        energy = 0.5 * full[i, i] * speed ** 2
+        print(f"\n  Driven stop from {joints[i]['speed_limit']:.0f} deg/s, {name}: {speed / a * 1000:.0f} ms, {math.degrees(speed ** 2 / 2 / a):.0f} deg, "
+              f"about {speed ** 2 / 2 / a * 609:.0f} mm at the tool face (inertia {full[i, i]:.2f} kg·m2, {energy:.0f} J)")
+    return True
+
+
+def contact():
+    """A hit, by the two-mass and spring model of ISO/TS 15066. Body data: hand 0.6 kg, 75 N/mm,
+    140 N; head 4.4 kg, 150 N/mm, 130 N."""
+    m, d, joints = loaded_model()
+    site = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SITE, "tool_face")
+    print("Hitting with the tool face (2 kg payload), arm stretched level, base turning:\n")
+    d.qpos[:] = 0
+    mujoco.mj_forward(m, d)
+    full, jac = np.zeros((6, 6)), np.zeros((3, 6))
+    mujoco.mj_fullM(m, d, full)
+    mujoco.mj_jacSite(m, d, jac, None, site)
+    robot = 1.0 / (jac[1, 0] ** 2 / full[0, 0])           # the base alone turning: the mass felt at the tool face
+    reach = d.site_xpos[site][0]
+    top = joints[0]["speed_limit"]
+    print(f"  the arm feels like {robot:.1f} kg at the tool face; the drive's limit, {top:.0f} deg/s, is {math.radians(top) * reach:.2f} m/s there, "
+          f"the joint's peak (186 deg/s) {math.radians(186) * reach:.2f} m/s")
+    for who, mass, k, limit in (("a free hand", 0.6, 75e3, 140), ("a hand held against the bench", 1e9, 75e3, 140), ("a head", 4.4, 150e3, 130)):
+        mu = 1 / (1 / robot + 1 / mass)
+        f = math.radians(top) * reach * math.sqrt(mu * k)
+        print(f"  {who:<30} {f:5.0f} N at {top:.0f} deg/s; the {limit} N limit is met below {limit / math.sqrt(mu * k):.2f} m/s")
+    pose(m, d, np.zeros(6))
+    hold, peak = abs(joint_wrench(m, d, 1, joints[1])[0]), joints[1]["torque_limit"]
+    print("\nSqueezing something against the bench, stretched level, shoulder driving down (gravity helps it):")
+    for r in (0.15, 0.30, reach):
+        print(f"  {r * 1000:3.0f} mm from the shoulder: {(peak + hold) / r:4.0f} N at the drive's torque limit; "
+              f"{hold / r:4.0f} N from the arm's own weight alone, with the motors off and the brake open")
+    return True
+
+
+# Cast polyurethane pressed flat, nominal stress in MPa at each share of its thickness it is squeezed.
+# Assumed, typical data sheet values, so every sum is done with them 30 % softer and harder too, until one ring
+# has been measured (docs/009)
+SQUEEZE = [0.0, 0.1, 0.25, 0.5, 0.6]
+STRESS = {"90A": [0.0, 4.5, 10.0, 28.0, 48.0], "80A": [0.0, 2.1, 4.8, 13.8, 24.0], "70A": [0.0, 1.2, 2.9, 8.5, 15.0]}
+SPREAD = (0.7, 1.0, 1.3)
+RING_LIMIT = 0.6
+
+
+def stop_places():
+    """Of each hard stop: the lever its force has about the joint, mm, the length of ring that is hit, mm, and how far the face that hits it
+    reaches from there towards the joint and away from it, mm."""
+    import dims as D
+    r = {name: ring[0] / 2 for name, ring in D.STOP_RING.items()}
+    j = {j["name"]: j["spec"] for j in sizing.load(REPO / "arm" / "arm.toml", REPO / "arm" / "joints.toml")[1]}
+    lever = lambda at, half, name: math.sqrt(at ** 2 - (half + r[name]) ** 2)
+    long = {name: ring[1] for name, ring in D.STOP_RING.items()}
+    end = {name: long[name] + D.STOP_RING_OFF[name] for name in long}           # how far each ring reaches from its pin's face
+    at = {"J1": lever(D.TURN_PIN_AT, D.TURN_LUG[2], "J1"), "J2": lever(D.KEY_PIN_R, D.KEY[2], "J2"), "J3": lever(D.FOLD_PIN_AT, D.FOREARM_WIDE / 2, "J3")}
+    key = math.sqrt(D.KEY[0] ** 2 - D.KEY[2] ** 2)                  # where the corners of its round inner end are
+    return {"J1": (at["J1"], end["J1"] - D.TURN_LUG_CLEAR, at["J1"] - D.TURN_LUG[0], D.TURN_LUG[1] - at["J1"]),
+            "J2": (at["J2"], end["J2"] - D.KEY_CLEAR, at["J2"] - key, D.KEY[1] - at["J2"]),
+            "J3": (at["J3"], end["J3"] - (j["J3"]["ring_to_output"] - D.PHU17_SEAT), 99.0, 99.0)}         # the forearm's long edge
+
+
+def stop_hits():
+    """Each big joint running into its stop at the speed its drive is limited to, arm stretched, 2 kg, gravity helping,
+    with the motor pushing on at its torque limit: a wrong zero or a runaway. Two masses with the gear's spring between
+    them: the arm meets the ring; the motor's rotor runs on and winds the gear up. The full torque from the first touch
+    and no damping make it an upper bound; the arm's own flex is left out. The worst of each figure over SPREAD."""
+    import dims as D
+    m, d, joints = loaded_model()
+    pose(m, d, np.zeros(6))
+    inertia = np.zeros((m.nv, m.nv))
+    for i, unit in enumerate(np.eye(m.nv)):
+        mujoco.mj_mulM(m, d, inertia[i], unit)
+    out = {}
+    for i, (name, (lever, long, inner, outer)) in enumerate(stop_places().items()):
+        spec, rotor, drive = joints[i]["spec"], m.dof_armature[i], joints[i]["torque_limit"]
+        arm, k, weight = inertia[i, i] - rotor, spec["stiffness"], abs(joint_wrench(m, d, i, joints[i])[0])
+        outside, _, hard = D.STOP_RING[name]
+        thick, dt = (outside - D.STOP_PIN) / 2, 1e-5
+        hits = []
+        for share in SPREAD:
+            a = b = gear = most = force = back = 0.0
+            va = vb = math.radians(joints[i]["speed_limit"])
+            for _ in range(6000):
+                x = max(a * lever, 0.0)
+                flat = outside / 2 - x / 2                      # the ring flattens on both sides
+                touch = 2 * math.sqrt(max((outside / 2) ** 2 - flat ** 2, 4.0))
+                wide = (D.STOP_PIN + touch) / 2
+                push = share * float(np.interp(x / thick, SQUEEZE, STRESS[hard])) * (min(wide / 2, inner) + min(wide / 2, outer)) * long if x else 0.0
+                wound = k * (b - a)
+                acc = (wound + weight - push * lever / 1000) / arm
+                va, vb = va + acc * dt, vb + (drive - wound) / rotor * dt
+                a, b = a + va * dt, b + vb * dt
+                gear, most, force, back = max(gear, abs(wound)), max(most, x / thick), max(force, push), max(back, -acc)
+            hits.append((gear, most, force, back))
+        out[name] = dict(zip(("gear", "squeeze", "force", "back"), np.max(hits, axis=0)))
+        # the ring's force goes through the joint's own bearing. The base's lug stands opposite the arm, so stopping the
+        # arm's weight pulls the same way; at the others it takes some off, which is left out
+        body = m.jnt_bodyid[i]
+        out[name]["bearing"] = out[name]["force"] + (out[name]["back"] * m.body_subtreemass[body] * d.subtree_com[body][0] if name == "J1" else 0.0)
+    return out
+
+
+def stops():
+    """Do the hard stops of the base, shoulder and elbow take a runaway, for the ring, the gear, the joint's own bearing
+    and the joints further out? The angles at which they are met: CAD/travel.py; the metal and screws: CAD/loads.py."""
+    m, d, joints = loaded_model()
+    ok = True
+    for i, (name, hit) in enumerate(stop_hits().items()):
+        spec = joints[i]["spec"]
+        limit = spec["momentary_torque"]
+        used = [(hit["gear"] / limit, f"{name}'s own gear"), (hit["bearing"] / spec["radial_load"], f"{name}'s own bearing, sideways")]
+        for sign in (1, -1):
+            qdd = np.zeros(6)
+            qdd[i] = sign * hit["back"]
+            pose(m, d, np.zeros(6), 0.0, qdd)
+            for k in range(i + 1, 6):
+                t, b, _ = joint_wrench(m, d, k, joints[k])
+                used += [(abs(t) / joints[k]["spec"]["momentary_torque"], f"{joints[k]['name']}'s gear"),
+                         (b / joints[k]["spec"]["bending_moment"], f"{joints[k]['name']}'s bearing")]
+        share, where = max(used)
+        good = share <= 1.0 and hit["squeeze"] <= RING_LIMIT
+        ok &= good
+        print(f"  {'pass' if good else 'FAIL'}  {name} into its stop at {joints[i]['speed_limit']:.0f}°/s, motor pushing with {joints[i]['torque_limit']:.0f} N·m: "
+              f"ring squeezed {100 * hit['squeeze']:.0f} % (at most {100 * RING_LIMIT:.0f}), {hit['force']:.0f} N, its gear at {hit['gear']:.0f} of "
+              f"{limit:.0f} N·m; hardest pressed: {where}, {100 * share:.0f} % of its limit")
+    print("  Each figure is the worst with the rings' rubber 30 % softer, as assumed, or 30 % harder")
+    return ok
+
+
+JOBS = {"loads": loads, "stiffness": stiffness, "power": power, "contact": contact, "stops": stops}
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    ok = True
+    for job in sys.argv[1:] or list(JOBS):
+        print(f"\n=== {job} ===")
+        ok = JOBS[job]() and ok
+    sys.exit(0 if ok else 1)
