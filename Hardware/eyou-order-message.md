@@ -52,6 +52,8 @@
       如果 PHU20、PHU17 的输出端只靠端面贴合和螺钉锁紧，不做止口（装配时用定位芯轴对中，锁紧后取出），是否允许？
       额定和最大倾覆力矩是否仍然适用？这种情况下安装面的平面度要求是多少？
       RHU14L 输出端如果不做 Ø32 止口，只靠端面和两个 Ø2 定位销定位，可以吗？
+  19. 静态功耗：关节使能、静止、不带负载时，PHU20、PHU17、RHU14L 在 48 V 下各消耗多少瓦？其中保持抱闸松开需要多少瓦？
+  20. 温升：样本中的外壳温升 60 K 是在什么安装条件下测得的（散热板尺寸、环境温度）？
 
 谢谢！
 ```
@@ -93,6 +95,8 @@ the Taobao shop, and the price of one spare RHU14L with brake.
 | 16 | Does the PHU's bore tube turn with the output? May the M2 threads on the PHU20's rear, on Ø25 and Ø81, hold a wire clamp or a slip ring's holder? | what turns the slip ring's inner half; where wires are held | |
 | 17 | The sheet allows 2826 N sideways on the PHU20's output bearing. How much may a single knock against a hard stop reach? | whether the base's and shoulder's stops have room to spare | |
 | 18 | The manual (§3.3.2) gives the register on the part screwed to an output two jobs: centring it, and passing the load moment to the output bearing. It asks for roundness and flatness of 0.01 mm (PHU) or 0.03 mm (RHU14L), and 3/5 of the register's depth. May a PHU20 or PHU17 output be mounted on a flat face alone, with no register, centred by a plug while the screws are tightened? Do the rated and peak tilting moments still hold then, and how flat must the face be? On the RHU14L, may the part sit on the Ø32 boss's face and the two Ø2 pins, with no recess round the boss? | whether the upper arm, the forearm, the wrist brackets and the tool flange can stay as drawn, or need a rim, a skimmed face or flatter plate ([`docs/012`](../docs/012-dfm-review.md) §4) | |
+| 19 | What does each joint type draw at 48 V when enabled, standing still and holding nothing, and how much of that keeps the brake open? | how warm the arm gets ([`docs/017`](../docs/017-heat.md)): both figures are assumed there | |
+| 20 | On what mounting is the sheets' 60 K housing temperature rise measured: size of the plate, temperature of the air? | whether the joints may be used up to their ratings on our brackets | |
 
 ## Owner's choices before sending
 

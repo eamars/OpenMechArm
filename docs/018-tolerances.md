@@ -132,13 +132,16 @@ The two that can touch are between a printed part and a board, and both can stil
 
 | # | Proposal | Touches | Why |
 |---|---|---|---|
-| 1 | The wrist joints' M2.5 clearance holes from 2.7 to 2.9 mm | 36 holes in the end wall and the two wrist brackets. The head's pressure on the aluminium goes from 242 to 265 MPa, of 386 allowed; the wall to the bore from 0.95 to 0.85 mm | the tightest ask on the drawings becomes three times looser |
+| 1 | The wrist joints' M2.5 clearance holes from 2.7 to 2.9 mm | 36 holes in the end wall and the two wrist brackets. The head's pressure on the aluminium goes from 242 to 265 MPa. 386 are allowed in our sums, and 360 for the sister alloy 6082-T6 in a [published table](https://patriotbolt.com/technical/bolted-joint-calculator/); the wall to the bore from 0.95 to 0.85 mm | the tightest ask on the drawings becomes three times looser |
 | 2 | One of each wrist joint's two pin holes becomes a short slot | three parts, one hole each | two pins always go in |
 | 3 | The list of section 3 goes into the notes for the shop drawings. Its line on square seats is new: 012 asks for flat seats only | [`012`](012-dfm-review.md) §5 | the drawing asks for what matters and nothing else |
 | 4 | The boards at the shoulder and elbow get 1.5 mm to their covers | printed covers, when next redrawn | a printed part's tolerance |
 | 5 | The finished arm is measured once; how is to be designed | a new step in [`009`](009-next-steps.md) | it removes every fixed error, ours and the joint maker's |
 
-**For the owner to decide:** proposals 1 and 2 change the metal, slightly. I recommend both.
+Proposal 3 is carried by 009 step 8, proposals 4 and 5 by its step 9.
+
+**For the owner to decide:** proposals 1 and 2 change the metal, slightly. Both are recommended. They wait to be drawn until the arm's look is
+settled ([`019`](019-looks.md)), so that the metal is opened once.
 
 ## 8. What this rests on
 

@@ -306,7 +306,8 @@ cuts into it, every screw has its key, and the arm passes it through its whole t
 
 1. **Every board on the trunk sees up to 60 V** when the arm brakes. The printer toolhead boards one would copy are 12 to 24 V
    parts; each board's own small supply has to be an 80 V kind.
-2. **On the supply board the order is: fuse, switch, diode, then the clamp, then the arm.** The clamp sits on the arm's side of all
+2. **On the supply board the order is: fuse, switch, diode, then the clamp, then the arm** (with the capacitor bank of [`016`](016-failure-modes.md) §2
+   it changes: that is an open proposal)**.** The clamp sits on the arm's side of all
    three and works by a comparator, not by the processor: it must burn off the arm's braking with the switch open and the processor
    hung, or the joints are left at 60 V.
 3. **The clamp's resistor:** EYOU's own table gives 5 Ω and 50 W as the resistor to add to its module's own 50 W, for one PHU17

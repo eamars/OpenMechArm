@@ -1,6 +1,8 @@
 # 016: When things go wrong: the 48 V line, crashes, and the arm's weak points
 
-- **Status:** study, 2026-12-23. Nothing in the CAD is changed by it. Section 6 lists what it proposes.
+- **Status:** study, 2026-12-23, gone through a second time the same day. Three things changed: the speed rule (it had summed one
+  joint at a time), the soft piece (dropped), and where the capacitor bank sits. Nothing in the CAD is changed by it. Section 6
+  lists what it proposes.
 - **Asked by the owner:** what if braking trips the supply and takes every joint with it; how to avoid a crash; how to make
   a crash cost less; where the design is weak.
 - **Closed when** the owner has taken or dropped each proposal of section 6. Those taken become steps in
@@ -13,8 +15,8 @@
 |---|---|---|
 | Can braking trip the supply and take every joint with it? | **As bought, yes, on the bad side of two things nobody knows yet.** Then the supply switches off, the joints let go and their brakes close on a moving arm, and it starts within a few thousandths of a second. With the diode and braking module of [`010`](010-electrical-and-tool-interface.md): no | a diode, a capacitor bank of about 33 mF and a braking switch on the supply board, each tested at every start (section 2) |
 | And the line falling instead of rising? | Pulling more than the supply gives drops the line in 1 to 3 ms. A break in the 48 V drops it in 9 ms. A driven stop and the brakes need 330 ms | the same bank gives 80 to 520 ms. The set torque and speed limits already keep the joints under what the supply gives |
-| How hard is a crash? | **At the set limit of 75°/s the tool hits something hard with 350 to 760 N. That loads the first wrist joint's bearing or the shoulder's gear to 1.1 to 2.1 times what the maker allows in a blow.** Against something hard the three big joints can afford 35 to 45°/s. With a soft piece at the tool they can afford their full limits | a speed rule in the controller; a soft piece at the tool (section 4) |
-| How is a crash avoided? | In layers. The first exists: every job's path is tested in the simulator. Three are missing: the growing print in that test, the same test in the controller while it runs, and speed tied to free room | software, when the controller is written. Nothing in the metal |
+| How hard is a crash? | **At the set limit of 75°/s the tool hits something hard with 350 to 760 N. That loads the first wrist joint's bearing or the shoulder's gear to 1.1 to 2.1 times what the maker allows in a blow, and 3.2 times with three joints turning.** Against something hard the three big joints can afford 35 to 45°/s one at a time, and about 23°/s all together | one speed rule in the controller: 0.15 m/s at the tool wherever the path has not been tested (section 4) |
+| How is a crash avoided? | In layers. The first exists: every job's path is tested in the simulator. Three are missing: the growing print in that test, the same test in the controller while it runs, and the speed rule | software, when the controller is written. Nothing in the metal |
 | Where is the design weak? | Ten places, ranked in section 5. First the crash above, then the single 48 V line, then stiffness | |
 
 ## 2. The 48 V line
@@ -102,13 +104,14 @@ joint, and that stop is the largest braking the arm ever does.
   bite: 0.33 s. The bank gives 0.52 s, and 0.42 s if its cans hold a fifth less. The supply board sees the line go and says
   so on CAN. The controller tells every joint to stop. The joints' own way of stopping slows down first and closes the
   brake after (manual, 6.5.5: mode 3, the default). The fall of 35 to 110 mm becomes none.
-- **When the mains goes** rather than the 48 V, the supply's own capacitors come first. How long they last at this small
-  load is not worked out.
+- **When the mains goes** rather than the 48 V, the supply's own capacitors come first. Its sheet gives 20 ms at full load,
+  which is 12 J, so about 0.2 s at this small load *(a sum)*.
 
-### What goes onto the supply board
+### What it takes
 
 1. **The diode,** as an ideal diode. A plain one loses about 5 W at full load (010).
-2. **The bank:** about 33 mF, charged through a resistor at switch-on, and emptied by the braking resistor at switch-off.
+2. **The bank:** about 33 mF, charged through a resistor at switch-on, with a small resistor of its own across it that empties it
+   after switch-off.
 3. **The braking switch,** worked by a comparator, not by firmware. Its 5 Ω resistor must take 80 J at once and 50 W for
    good, and carries a thermal cut-out against a switch that sticks. EYOU pairs 50 W and 5 Ω with these joints (manual,
    table 4-4).
@@ -117,9 +120,21 @@ joint, and that stop is the largest braking the arm ever does.
 5. **Three tests at every start,** before the joints are enabled: the bank's charging time, a dip when the braking switch
    is tried, and no voltage on the supply's side when the bank feeds the line alone.
 
-**Room.** A 33 mF bank is seven cans of 4,700 µF. Their sizes are not checked here. If they do not fit the board's
-120 × 75 mm with the rest, the bank needs its own place and two threads in the base plate. That is the one thing in this
-section that can touch the metal.
+**Where the bank sits: in the power box on the bench, not on the arm's base.** Seven cans of 4,700 µF and 80 V are 25 to 35 mm
+across and 37 to 50 mm long *(sellers' pages)*. The supply board has 30 mm above it, so they would have to lie down and would fill
+it. The power box has the room, no metal is touched, and the first arm has the bank too, before the supply board exists. **What this does not cover:** a break in the cable
+from the box to the arm. Then the arm drops as it does without a bank.
+
+**The order along the line matters:** supply, diode, bank, main fuse, stop relay, braking switch, arm.
+
+- **The relay comes after the bank.** It is the one stop that does not depend on EYOU's firmware ([`007`](007-design-review.md) §6).
+  In front of the bank it would open and the arm would run on from the bank: 0.06 s pushing with everything, 0.5 s holding
+  a load, 1 s idle.
+- **The main fuse comes after the bank.** The supply alone gives a short 13 to 19 A. A full bank gives it 38 J at once, with only
+  the wire to limit it.
+- **The braking switch stays on the arm's side of the relay,** as 007 §6 asks, or it is cut off when it is needed.
+- **So the supply board gets lighter:** diode, fuse and relay stay in the box, and the board keeps the braking switch, the
+  measuring, the CAN adapter and the clock. That changes the order in [`015`](015-covers-cameras-boards.md) §5, if the bank is taken.
 
 **How others do it.** Universal Robots' control box has a braking load it calls an "energy eater", and its safety board
 switches the 48 V on for about a second at start-up to test it. MAB Robotics sells a braking resistor module for a 48 V
@@ -161,9 +176,10 @@ force = speed × √(stiffness × weight felt)
 - **The wrist's first joint is the weak one.** It is the small size, and everything in front of it hangs on its bearing.
   A real tool reaches further out than the flange and loads it more. That is not in the sum.
 - **Over the whole plate,** 25 poses: against something hard the base affords 45°/s at the least, the shoulder 35°/s and
-  the elbow 44°/s. At the tool that is anything from 0.16 to 0.58 m/s. So the rule belongs on the joints' speed, not on
-  the tool's.
+  the elbow 44°/s. At the tool that is anything from 0.16 to 0.58 m/s.
 - **Printing is far from it.** The nozzle moves at 38 mm/s. A crash at that speed presses with about 70 N at the most.
+- **Turning together is worse.** The table has one joint turning at a time. With base, shoulder and elbow all at 30°/s the first wrist
+  joint's bearing takes 1.27 times what it is allowed, and at 75°/s 3.2 times: 1.6 times its full static rating, past which it dents.
 - **The moves between jobs are the risk:** they are the only ones near the speed limit.
 - **The hard stops are a different case and pass.** There a rubber ring gives, and the gear sees 66 to 122 N·m
   (`python sim/dynamics.py stops`).
@@ -182,43 +198,43 @@ force = speed × √(stiffness × weight felt)
 | 1. The plan is tested | every job's path runs in the simulator with the true shapes; nothing may touch | **exists** (`python sim/apps/printer.py`, `trickler.py`). It found the wrist meeting the low cameras ([`015`](015-covers-cameras-boards.md) §4) |
 | 2. The test knows what is on the bench | the print as it grows, the tray, what the owner put down today | **missing.** The printed boat is not in the test (014 §1) |
 | 3. The controller tests again while it runs | the same model, looking ahead by the stopping distance. No set point leaves the controller unless that stretch is free | **missing:** there is no controller yet |
-| 4. Speed follows free room | fast only where the arm could still stop | **missing** |
+| 4. The speed rule | slow wherever the path has not been tested | **missing** |
 | 5. Limits in the joints | turn limits, speed limit, torque limit, then the hard stops | **exists** in [`arm/arm.toml`](../arm/arm.toml) and in the metal |
 
-**The speed rule for layer 4, in numbers.** It is a rule on the three big joints' speed. A driven stop from 75°/s needs 66
-to 72 mm at the stretched tool, and stopping distance goes with the square of the speed:
+**The speed rule: the tool moves at 0.15 m/s at most, unless the simulator has tested that very path.**
 
-| The base, shoulder and elbow | Stops within, at full stretch | Allowed where |
-|---|---|---|
-| 75°/s, their set limit | 72 mm | only with room to stop ahead: 150 mm at full stretch. Or anywhere, once the tool has the soft piece below |
-| 50°/s | 32 mm | with 60 mm ahead |
-| 30°/s | 12 mm | anywhere |
-
-- **Why 30 and not 35:** the sum has one joint turning at a time, and two together hit harder. That case is not summed, and
-  the sum itself is good to about a third.
+- **Why the tool's speed and not each joint's:** it is one number that holds whichever joints turn. Over 25 poses and 6,250 mixes of
+  all six joints, a crash at 0.15 m/s takes half of what is allowed as a rule and 1.08 times at worst.
+- **The first version is withdrawn:** 30°/s for each big joint, anywhere. It had left out joints turning together.
+- **It is the same figure as with a person near** (007 §6), so there is one rule to keep and not two.
+- **It costs nothing today.** The pouring jobs carry the cup at 0.15 m/s ([`trickler.toml`](../sim/apps/trickler.toml)) and the nozzle
+  moves at 0.06 m/s or less.
+- **Faster is for a tested path only,** with room to stop. A driven stop from 75°/s takes 72 mm at the stretched tool, from 50°/s 32 mm,
+  from 30°/s 12 mm.
+- **Tried and dropped: a lower limit in the drives.** At 40°/s printing with a leaning nozzle at 60 mm/s no longer works. There the big joints
+  turn at up to 55°/s while the tool hardly moves.
+- **Not in the sum:** the elbow or the forearm hitting something instead of the tool.
 - **For comparison:** industrial robots are held to 0.25 m/s at the tool while a person teaches them (ISO 10218, as robot
-  makers' manuals quote it). 30°/s is 0.1 to 0.3 m/s at this arm's tool.
-- **For people** the rules of [`007`](007-design-review.md) §6 stay: hold-to-run, and 0.15 m/s with anyone near.
+  makers' manuals quote it).
 
-### Notice: four senses, none of them a safety device
+### Notice: three senses, none of them a safety device
 
 | Sense | What it sees | What it misses | Costs |
 |---|---|---|---|
 | **The drive's own:** position error (fault E302) and motor current against what the move should take | a slow, steady push | anything below the gear's friction, which is not known for these joints | nothing: it is in every joint |
 | **The two encoders of each joint.** A push twists the gear between them | 1 N·m twists a big joint's gear by 9 arc seconds, 3.6 steps of the output encoder. A 20 N push at the stretched tool is 44 steps at the base. The drive has its own fault for it (E212) with a limit that can be set, so the trip is inside the joint, with no delay on the bus | pushes smaller than the gear's own ripple, which is not known (question 4 to EYOU) | nothing. To be tried on the first joint on the bench |
 | **The motion sensors on our own boards** | a hard blow: 436 N on 8.5 kg is 5 g at the tool, seen within a thousandth of a second | a slow squeeze | already planned (015 §5) |
-| **A switch in a soft piece at the tool** | whatever the tool hits | everything behind the tool | part of the piece below |
 
 They limit what follows the first blow: how long the motors go on pushing. With the set torque limits that push is at
 most 143 N at the stretched tool.
 
 ### Soften
 
-1. **Speed by free room** (above). It costs nothing and is worth more than everything below.
-2. **A soft piece between the flange and the tool,** about 20 N/mm with 15 mm of travel, and a switch that tells the
-   controller. With it every big joint affords more than its set limit in all 25 poses: 87°/s at the least, instead of
-   35. Industry sells such pieces as collision sensors: they give way, signal, and snap back into place. Ours
-   can be printed, with springs or magnets, as part of the tool interface of 010 §4.
+1. **The speed rule** (above). It costs nothing and is worth more than everything below.
+2. **No soft piece between flange and tool.** The first version proposed one, 20 N/mm with 15 mm of travel. The speed rule makes it
+   unnecessary, and it would spoil the print: the nozzle would hang on it, 10 N would move it 0.5 mm on top of today's 0.24, and a
+   printing tool would ring on it at about 34 Hz. A piece that stays rigid until something hits it is a different part. If a job ever has to
+   move fast near things, it belongs in that job's tool.
 3. **Torque limits set for the job,** as they are: 25, 55, 25 and 10 N·m. A drive that cannot push hard cannot squeeze
    hard.
 4. **After a crash: stop under power, then back off 10 mm,** so that nothing stays clamped. The same move frees a trapped
@@ -234,9 +250,9 @@ Ranked by how likely it is and what it costs.
 
 | # | Weak point | How it shows | What stands against it | What this study adds |
 |---|---|---|---|---|
-| 1 | **A crash at speed costs a joint** | the first wrist joint's bearing or the shoulder's gear at 1.1 to 2.1 times what the maker allows in a blow, at 75°/s | the tested plan; torque limits | speed by free room; a soft piece at the tool (section 4) |
+| 1 | **A crash at speed costs a joint** | the first wrist joint's bearing or the shoulder's gear at 1.1 to 2.1 times what the maker allows in a blow, at 75°/s, and 3.2 times with three joints turning | the tested plan; torque limits | the speed rule (section 4) |
 | 2 | **One 48 V line for everything** | any short, overload or over-voltage stops all six; a plain cut drops the tool 35 to 110 mm | fuses, the two-step emergency stop, diode and braking module (007, 010) | the capacitor bank, the sum of all set limits kept under the supply, tests at start-up (section 2) |
-| 3 | **Stiffness** | 10 N moves the tool 0.24 mm; the arm may only be sped up at about 1 m/s² (014) | the pocketed blocks, covers screwed through the lid | nothing. It is what makes crashes cheap enough to survive at 30°/s |
+| 3 | **Stiffness** | 10 N moves the tool 0.24 mm; the arm may only be sped up at about 1 m/s² (014) | the pocketed blocks, covers screwed through the lid | nothing. It is what makes a crash at 0.15 m/s cheap enough to survive |
 | 4 | **Screwed joints hold by friction alone** | × 1.3 against the hardest knock, × 0.9 to × 1.5 with the scatter of screw friction (014 §5) | glue, clean faces, full torque in three rounds; zero pins find the zero again | nothing |
 | 5 | **Wires that turn with the joints** | the wrist's wires last about 7,000 full swings; three USB cables turn with 8 mm at the shoulder; plugs held by friction | every line broken at the forearm board, so the wrist's wires are changed alone | nothing. The plug holders of 015 §6 are still to draw |
 | 6 | **The arm cannot feel** | no force sensor anywhere: it learns of a touch from its motors | torque limits | the two encoders as a sense, to be tried on the first joint |
@@ -251,15 +267,15 @@ Nothing below is drawn or built.
 
 | # | Proposal | Touches | Why |
 |---|---|---|---|
-| 1 | The supply board carries the diode, a 33 mF bank and the braking switch with a thermal cut-out on its resistor, with the tests and messages of section 2 | the supply board's design, which is the owner's. Perhaps two threads in the base plate for the bank | the chain of section 2 cannot start, and a power cut no longer drops the arm |
+| 1 | A 33 mF bank in the power box, and the line in the order of section 2, with its tests and messages. The braking resistor gets a thermal cut-out | the power box, and the supply board's design, which is the owner's. No metal | the chain of section 2 cannot start, and a power cut no longer drops the arm |
 | 2 | Whenever a torque or speed limit in `arm/arm.toml` is raised, the sum of all six at their limits is done again: about 500 W today, of the supply's 600 | settings | the line cannot be pulled down |
-| 3 | The controller ties the big joints' speed to free room: 30°/s anywhere, more only with room to stop or with the soft piece | software | a crash costs no joint |
+| 3 | The controller holds the tool to 0.15 m/s, unless the simulator has tested that very path | software | a crash costs no joint |
 | 4 | The growing print and the day's things on the bench go into the plan test | the simulator | the likeliest crash is with something the test does not know |
-| 5 | A soft piece with a switch between flange and tool | a printed part and the tool interface of 010 | the first blow is softened where speed alone is not enough |
+| 5 | ~~A soft piece between flange and tool~~: dropped, section 4 | | |
 | 6 | On the first joint on the bench: try the two encoders as a crash sense, and measure the capacitors inside a joint | the bench list of 009 | two unknowns of this study become figures |
 
-**For the owner to decide:** whether the bank is worth its room (proposal 1), and whether the soft piece is wanted
-(proposal 5). The others cost only software and settings.
+**For the owner to decide:** the bank (proposal 1). Recommended: without it a power cut drops the tool 35 to 110 mm, and with it the arm
+stops under control, unless the cable to the arm itself breaks. The others cost only software and settings.
 
 ## 7. What this rests on
 
@@ -269,18 +285,20 @@ Nothing below is drawn or built.
 | The joints alarm at 60 V and close their brakes below 22 V | EYOU's manual, 4.1.2 and 4.1.3 | the same |
 | 0.1 mF inside each joint | **assumed.** Not published | with more, the bad case is milder. The bank makes it not matter |
 | No braking energy is lost on the way | the bad side, on purpose | with 010's losses almost none arrives |
-| A crash: one joint turning, the rotors behind their gears' springs, everything else one spring at the tool, nothing damps, nothing slips | a sum, not a measurement | real crashes are softer. Good for the size, not the last digit |
+| A crash: the tool hits, the rotors sit behind their gears' springs, everything else is one spring at the tool, nothing damps, nothing slips | a sum, not a measurement | real crashes are softer. Good for the size, not the last digit |
 | The gears' momentary torques | EYOU's sheets | the affordable speeds go with them |
 | The bearings' static ratings, and a safety of 2 for blows | EYOU's manual, tables 3-9 and 3-14. How it adds force and moment into one load is a picture the text copy lacks: the usual sum for this kind of bearing is taken, **assumed** | the wrist's limit of 48 N·m goes with it |
 | The gears' and bearings' stiffness | EYOU's manual; the bearings from another maker's size class | a softer arm crashes more gently |
-| The soft piece: 20 N/mm | **assumed,** as a firm spring | the travel it needs goes with it |
 
 **How sure.** The supply sums follow from energy and from the makers' voltages. The crash figures are estimates within
 perhaps a third either way. Neither has been measured. An independent reviewer went through the sums, and its corrections
-are in.
+are in. That reviewer has not seen the second pass: joints turning together, the 0.15 m/s rule and the order along the line.
 
 ## Sources
 
+- [Mean Well LRS-600 sheet](https://www.meanwellaustralia.com.au/sites/default/files/2025-05/MEAN%20WELL%20LRS-600%20DATA%20SHEET.pdf): 20 ms at full load.
+- Sizes of 4,700 µF, 80 V cans: [Rubycon](https://www.digikey.com/en/products/detail/rubycon/80MXG4700MEFCSN30X35/6827463),
+  [Nichicon](https://www.digikey.ca/en/products/detail/nichicon/LGU1K472MELC/2540689), [EPCOS](https://uk.rs-online.com/web/p/aluminium-capacitors/7714731P).
 - EYOU's user manual v1.27: 2.2.3 (the brake), 3.3 (the output bearing: tables 3-9 and 3-14), 4.1 (voltages), 4.3 (braking
   energy, PD50, table 4-4), 6.5.5 (how a joint stops), the fault list. Not in the repository.
 - [UR3 service manual](https://www.crossco.com/wp-content/uploads/2019/07/Universal-Robots-3-Service-Manual.pdf): the

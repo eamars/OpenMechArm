@@ -16,6 +16,7 @@ Built from arm/arm.toml through sim/model.py, with gravity on and the payload in
 
 from __future__ import annotations
 
+import itertools
 import json
 import math
 import sys
@@ -313,11 +314,11 @@ BUMPER = 20e3           # N/m: a soft piece between tool and flange, or a soft c
 IMPACT_SAFETY = 2.0     # EYOU's manual, table 3-14: the output bearing's static rating over its load, "during vibrations and impacts"
 
 
-def crash_at(m, d, joints, site, q, i, soft=False):
-    """Joint i turns at 1 rad/s in pose q when the tool face stops dead against something that does not give. Each motor's
+def crash_at(m, d, joints, site, q, turning, soft=False, dt=2e-5):
+    """The joints turn at `turning` (rad/s, one for each) in pose q when the tool face stops dead against something that does not give. Each motor's
     rotor sits behind its gear's spring and the links in front of it; everything else that gives (bearings, metal, and the
     soft piece) is one spring at the tool. Nothing damps and nothing slips. All of it is in proportion to the speed.
-    Returns None if the joint does not move the tool face; else the tool's speed (m/s per rad/s), the weight and stiffness felt at the tool as one lump (kg, N/m), the largest
+    Returns None if that does not move the tool face; else the tool's speed (m/s), the weight and stiffness felt at the tool as one lump (kg, N/m), the largest
     push on the tool (N) and when (s), each gear's largest torque (N.m), and each output bearing's static load (N)."""
     items = placed(m, d, q, springs(joints))
     tip = d.site_xpos[site].copy()
@@ -325,10 +326,10 @@ def crash_at(m, d, joints, site, q, i, soft=False):
     full, jac = np.zeros((6, 6)), np.zeros((3, 6))
     mujoco.mj_fullM(m, d, full)
     mujoco.mj_jacSite(m, d, jac, None, site)
-    speed = np.linalg.norm(jac[:, i])
+    speed = np.linalg.norm(jac @ turning)
     if speed < 1e-4:
-        return None                 # the tool face lies on this joint's axis
-    n = jac[:, i] / speed
+        return None                 # the tool face stands still: for one joint, it lies on that joint's axis
+    n = jac @ turning / speed
     lump = 1.0 / (n @ jac @ np.linalg.inv(full) @ jac.T @ n), 1.0 / (n @ give @ n + (1.0 / BUMPER if soft else 0.0))
     rotors = np.array([j["spec"]["rotor_inertia"] for j in joints])
     gears = np.array([j["spec"]["stiffness"] for j in joints])
@@ -343,10 +344,8 @@ def crash_at(m, d, joints, site, q, i, soft=False):
     square, shapes = np.linalg.eigh(back @ spring @ back.T)
     shapes = back.T @ shapes
     rate = np.sqrt(np.maximum(square, 0.0))
-    start = np.zeros(12)
-    start[i] = start[6 + i] = 1.0
-    swing = shapes.T @ mass @ start
-    t = np.arange(0.0, 0.2, 2e-5)
+    swing = shapes.T @ mass @ np.concatenate([turning, turning])
+    t = np.arange(0.0, 0.2, dt)
     rt = np.outer(rate, t)
     x = shapes @ (swing[:, None] * np.where(rt > 1e-9, np.sin(rt) / np.maximum(rate[:, None], 1e-12), t[None, :]))
     push = rest * (along @ x[6:])
@@ -365,37 +364,79 @@ def crash_at(m, d, joints, site, q, i, soft=False):
     return speed, lump, push[k], t[k], twist, np.array(bearings)
 
 
+def crash_room(joints, turning, twist, bearings):
+    """What is hit hardest: (its limit over its load, what it is, the load and the limit in N.m). Takes the twist and bearings of crash_at().
+    A gear's limit is the maker's momentary torque, less what a turning joint's own drive goes on pushing with. A bearing's is its
+    static rating with the maker's safety for impacts, here turned into the tilting moment that alone would use it up."""
+    used = []
+    for jj, other in enumerate(joints):
+        spec, drive = other["spec"], other["torque_limit"] if turning[jj] else 0.0
+        used.append(((spec["momentary_torque"] - drive) / max(twist[jj], 1e-9), f"{other['name']}'s gear", twist[jj] + drive, spec["momentary_torque"]))
+        as_moment = spec["bearing_pitch_d"] / 2000.0
+        allowed = spec["bearing_static"] / IMPACT_SAFETY
+        used.append((allowed / max(bearings[jj], 1e-9), f"{other['name']}'s bearing", bearings[jj] * as_moment, allowed * as_moment))
+    return min(used)
+
+
 def crash_rows(poses=None):
     """The tool face runs into something that does not give, with one joint turning at its set speed limit, and that joint's
     drive pushing on with its set torque limit until it has noticed. Good for the size of the thing, not for its last digit.
-    One row for each pose and joint: speeds in m/s at the tool face, forces in N, `room` = the hardest hit limit over its load.
-    A gear's limit is the maker's momentary torque. A bearing's is its static rating with the maker's safety for impacts,
-    here turned into the tilting moment that alone would use it up."""
+    One row for each pose and joint: speeds in m/s at the tool face, forces in N, `room` from crash_room()."""
     m, d, joints = loaded_model()
     site = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SITE, "tool_face")
     rows = []
     for title, q in poses or (("stretched level", np.zeros(6)), ("working, tool down", work_pose())):
         for i, j in enumerate(joints):
-            turn = math.radians(j["speed_limit"])
+            turning = np.zeros(6)
+            turning[i] = math.radians(j["speed_limit"])
             row = None
             for key in ("hard", "soft"):
-                made = crash_at(m, d, joints, site, q, i, soft=key == "soft")
-                if made is None or made[0] * turn < 0.02:
+                made = crash_at(m, d, joints, site, q, turning, soft=key == "soft")
+                if made is None or made[0] < 0.02:
                     break
-                per, (mass, stiff), force, after, twist, bearings = made
-                row = row or dict(pose=title, joint=j["name"], limit=j["speed_limit"], speed=per * turn, mass=mass, stiff=stiff, after=after)
-                used = []
-                for jj, other in enumerate(joints):
-                    spec, drive = other["spec"], other["torque_limit"] if jj == i else 0.0
-                    used.append(((spec["momentary_torque"] - drive) / max(twist[jj] * turn, 1e-9), f"{other['name']}'s gear", twist[jj] * turn + drive, spec["momentary_torque"]))
-                    as_moment = spec["bearing_pitch_d"] / 2000.0
-                    allowed = spec["bearing_static"] / IMPACT_SAFETY
-                    used.append((allowed / max(bearings[jj] * turn, 1e-9), f"{other['name']}'s bearing", bearings[jj] * turn * as_moment, allowed * as_moment))
-                room, what, load, limit = min(used)
-                row[key] = dict(force=force * turn, room=room, what=what, load=load, limit=limit)
+                speed, (mass, stiff), force, after, twist, bearings = made
+                row = row or dict(pose=title, joint=j["name"], limit=j["speed_limit"], speed=speed, mass=mass, stiff=stiff, after=after)
+                room, what, load, limit = crash_room(joints, turning, twist, bearings)
+                row[key] = dict(force=force, room=room, what=what, load=load, limit=limit)
             if row:
                 rows.append(row)
     return rows
+
+
+SLOW = 0.15             # m/s at the tool face: the speed rule of docs/016, and of docs/007 with a person near
+
+
+def crash_together(poses, mixes=250):
+    """Several joints turning at once, over all the poses. First the three big joints, all at one speed. Then the tool face held
+    to SLOW while the joints turn in any mix that gives it, up to their set limits: a joint may turn fast while the tool hardly moves."""
+    m, d, joints = loaded_model()
+    site = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SITE, "tool_face")
+    limits = np.radians([j["speed_limit"] for j in joints])
+    rng, jac = np.random.default_rng(1), np.zeros((3, 6))
+
+    def hit(title, q, turning):
+        made = crash_at(m, d, joints, site, q, turning, dt=1e-4)
+        return (*crash_room(joints, turning, *made[4:]), made[0], made[2], title)
+
+    print("\nSeveral joints at once, against something hard:")
+    for degrees_s in (20.0, 30.0, joints[0]["speed_limit"]):
+        room, what, load, limit, speed, force, title = min(
+            hit(title, q, np.radians(degrees_s) * np.array([*signs, 0.0, 0.0, 0.0])) for title, q in poses for signs in itertools.product((-1.0, 1.0), repeat=3))
+        print(f"  J1, J2 and J3 all at {degrees_s:.0f}°/s: at worst {speed:.2f} m/s and {force:.0f} N, {what} at {load / limit:.2f} times what it is allowed ({title})")
+    made = []
+    for title, q in poses:
+        pose(m, d, q)
+        mujoco.mj_jacSite(m, d, jac, None, site)
+        back = np.linalg.pinv(jac)
+        for _ in range(mixes):
+            way = rng.normal(size=3)
+            base = back @ (SLOW * way / np.linalg.norm(way))
+            spin = (np.eye(6) - back @ jac) @ (limits * rng.uniform(-1.0, 1.0, 6))         # turning that leaves the tool where it is
+            most = np.where(spin > 0, limits - base, limits + base) / np.maximum(np.abs(spin), 1e-12)
+            if most.min() > 0.0:
+                made.append(hit(title, q, base + most.min() * spin))
+    room, what, load, limit, speed, force, title = min(made)
+    print(f"  the tool at {SLOW:.2f} m/s, {len(made)} mixes of all six: as a rule {1 / np.median([r[0] for r in made]):.2f} times what is allowed, at worst {1 / room:.2f} ({what}, {title})")
 
 
 def crash():
@@ -431,6 +472,7 @@ def crash():
             slow = min(mine, key=lambda r: r["speed"] * r[key]["room"])
             print(f"  {name} {label:<24}{r['limit'] * r[key]['room']:4.0f}°/s ({r[key]['what']}, {r['pose']}); as tool speed {slow['speed'] * slow[key]['room']:.2f} m/s at the least "
                   f"({slow['pose']}) and {max(x['speed'] * x[key]['room'] for x in mine):.2f} at the most")
+    crash_together(poses)
     return True
 
 

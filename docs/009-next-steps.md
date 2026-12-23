@@ -1,9 +1,10 @@
 # 009: Decisions, approach, and the check that closes each step
 
 - Status: **reviewed six times on 2026-12-22; the changes are in this text (see the end).** Steps 1 to 6 are done, but for the bench tests of
-  steps 3, 4 and 5a. Step 7 is next: print it and build it.
+  steps 3, 4 and 5a. **Step 9 is where the work stands.** Step 7, the printed build, is put off by the owner.
 - **Closes when** step 8 is done. Electrical and looks then get their own records.
-- **Order (owner):** machined parts first, then electrical, looks last.
+- **Order (owner, 2026-12-23):** the arm's look is brought to "ok" before the metal is refined further, because it could change the metal
+  ([`019`](019-looks.md)). Until then nothing more is drawn in metal. Before that day the order was machined parts, electrical, looks last.
 - **A step is closed by its check, not by a statement that it is done.** Four screws that cannot be
   fitted got through two designs and a review, because nobody had tested the claim "the assembly
   order works".
@@ -279,7 +280,7 @@ joint maker is chosen, since every fit comes from the joint's own drawing.
 - [ ] The rules learnt here for one-sided, 3-axis parts written up as a skill, as the proposal promised.
 - [ ] A reviewer agent checks every drawing against the STEP file and against the joint's drawing.
 
-**Later:** electrical (circuit, two-step emergency stop, fuses, earth, first joint on the bench), then looks.
+**Later:** electrical (circuit, two-step emergency stop, fuses, earth, first joint on the bench).
 
 **The real arm is not put together before a joint runs on the bench:** real joints turn only under power and each needs its own address, so the
 build's first step is every joint on the bench with the controller ([`013`](013-assembly-review.md) §1, [`arm/order.toml`](../arm/order.toml)).
@@ -308,10 +309,15 @@ build's first step is every joint on the bench with the controller ([`013`](013-
 The owner put the printed build of step 7 off and asked first for what can go wrong, for heat, for tolerances and for looks.
 Each study ends in proposals. None of them is drawn.
 
-- [ ] [`016`](016-failure-modes.md), what can go wrong: the owner has taken or dropped each proposal of its §6. Those taken are in the supply
-      board's budget ([`015`](015-covers-cameras-boards.md)), the drives' limits ([`arm/arm.toml`](../arm/arm.toml)) and the tool's drawing.
-- [ ] [`017`](017-heat.md), heat: the same for its §7.
-- [ ] [`018`](018-tolerances.md), tolerances: the same for its §7. The two that touch the metal are drawn before step 8.
+- [ ] [`016`](016-failure-modes.md), what can go wrong: the owner has taken or dropped the capacitor bank (its §6, proposal 1). If taken, it goes into
+      the power box in [`arm/bought.toml`](../arm/bought.toml), and the order along the line into [`015`](015-covers-cameras-boards.md) §5.
+- [x] [`017`](017-heat.md), heat: nothing in it waits for a decision. It closes with the bench line below.
+- [ ] [`018`](018-tolerances.md), tolerances: the owner has taken or dropped the two small changes to the metal (its §7, proposals 1 and 2). If taken, they
+      are drawn when the metal is next opened, before step 8.
+- [ ] When the controller is written: the tool at 0.15 m/s at most unless the simulator has tested that very path; the growing print and what is on the bench
+      in that test (016 §4); every joint's temperature read, a long hold handed to the brakes, the two bars' lengths corrected for warmth (017 §7).
+- [ ] When the printed covers are next redrawn: a seat for a small fan over the shoulder joint and over the wrist's second joint (017 §7), and 1.5 mm from
+      the boards at the shoulder and elbow to their covers (018 §5).
 - [x] [`019`](019-looks.md), looks: closed. The owner rejected every proposal, and none of them is in the design. The look stays with the
       owner and is taken up again when the owner asks.
 - [ ] With the first joint on the bench, as well as what 014 asks: how far the 48 V line rises when the joint brakes a flywheel with nothing

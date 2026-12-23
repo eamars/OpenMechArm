@@ -118,9 +118,11 @@ Nothing below is drawn or built.
 |---|---|---|
 | 1 | No fan now. The printed parts over the shoulder joint and over the wrist's second joint each keep a seat for a small fan when they are next redrawn | printed parts |
 | 2 | The controller reads every joint's temperature and hands a long hold to the brakes | software. Needs EYOU's answer on the brakes' holding torque |
-| 3 | A temperature sensor on the metal of the upper arm and of the forearm, on our boards there. The controller corrects the two lengths | the boards' designs, which are the owner's |
-| 4 | Two more questions to EYOU: what a joint draws when enabled and standing still, and on what mounting its 60 degrees are measured | [`Hardware/eyou-order-message.md`](../Hardware/eyou-order-message.md) |
+| 3 | A temperature sensor on the metal of the upper arm and of the forearm. The controller corrects the two lengths | no new board: the elbow's T board and the forearm board already have the inputs ([`015`](015-covers-cameras-boards.md) §5) |
+| 4 | Two more questions to EYOU: what a joint draws when enabled and standing still, and on what mounting its 60 degrees are measured. **Added,** 19 and 20 | [`Hardware/eyou-order-message.md`](../Hardware/eyou-order-message.md) |
 | 5 | On the first joint on the bench: hold a known load for an hour and read its housing and its own two temperatures | the bench list of [`009`](009-next-steps.md). It closes this study |
+
+**Nothing here waits for a decision.** Proposal 1 is carried in 009 step 9 until the covers are redrawn, 2 and 3 are software, 4 is done.
 
 ## 8. What this rests on
 
