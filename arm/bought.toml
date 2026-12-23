@@ -1199,15 +1199,10 @@ mass = 1.2
 # ================================================================ on the bench
 
 [[shape]]
-name = "48 V supply"        # Mean Well LRS-600-48: 225 x 124 x 41 mm, 12.5 A (sellers' sheets)
-on = "bench"
-box = [[-345.0, 565.0, 0.0], [-221.0, 790.0, 41.0]]
-mass = 0.95
-[[shape]]
-name = "power box"          # diode, fuse, stop relay with soft start, brake-energy clamp and resistor, 24 V (assumed size)
-on = "bench"
-box = [[-345.0, -790.0, 0.0], [-145.0, -540.0, 100.0]]
-mass = 2.0
+name = "power box"          # both supplies and the stop circuit (docs/pictures/power-box.svg). A steel case 500 x 400 x 150 mm, hung under the bench's
+on = "bench"                # front edge: its reset button is where the person stands, out of the arm's reach
+box = [[650.0, -790.0, -170.0], [1150.0, -390.0, -20.0]]
+mass = 14.0
 [[shape]]
 name = "emergency stop button"          # (assumed size)
 on = "bench"

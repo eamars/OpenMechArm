@@ -22,7 +22,7 @@ Everything else stays in the general class (ISO 2768-m). That keeps risk and pri
 | Flatness of each face an output sits on | six faces | 0.01 mm, as EYOU asks for PHU joints | the output bearing is loaded evenly |
 | **A part's two seats square or parallel to each other** | every part that sits on one joint and holds the next | within 0.05 mm over the seat | worth the most of all: without it the error at the tool doubles |
 | The hole a centring plug sits in | the upper arm at the shoulder joint, the forearm at the elbow, the wrist's three parts | H8, and the screw pattern is placed from it | the plug is all that centres these parts |
-| Holes a pin slides in | the zero pins, both sides (pins of g6): H7. The end wall's pins in the forearm, a tool's two pins in the flange (pins of m6): F7 | as given | a pin finds the same place each time and still goes in by hand |
+| Holes a pin slides in | the zero pins, both sides (needle rollers, a hair under size): H7. The end wall's pins in the forearm, a tool's two pins in the flange (pins of m6): F7 | as given | a pin finds the same place each time and still goes in by hand |
 | Holes a pin is pressed into (pins of m6) | the hard stops' pins, the stop key's dowels, the pins in the end wall, base plate and tool plate | N7 | the pin stays |
 | The four posts one length | as a set | within 0.02 of each other | the base joint stands upright |
 

@@ -31,7 +31,7 @@ import stamp  # noqa: E402
 # file -> what is fitted. What is there without it goes into "bench" or one of ALWAYS
 FILES = {"gripper": {"gripper"}, "hotend": {"hotend"}, "camera": {"camera"}, "wired camera": {"wired camera"}, "slip ring": {"slip ring"},
          "boards": {"boards"}}
-BENCH = ("fixed camera", "48 V supply", "power box", "emergency stop", "hold-to-run", "controller")
+BENCH = ("fixed camera", "power box", "emergency stop", "hold-to-run", "controller")
 ALWAYS = {"on the base": ("bench",), "on the shoulder": ("J1",), "on the upper arm and forearm": ("J2", "J3"), "on the wrist": ("J4", "J5", "J6")}     # file -> what its things ride on
 COLOURS = solids.bought_items.COLOURS
 
@@ -45,9 +45,10 @@ def compound(pieces):
 
 
 def _content(path):
-    """What a file holds: its shapes and names, and its colours in no order. The time of writing and the order in which colours are
-    given to shapes change from one writing to the next."""
+    """What a file holds: its shapes and names, and its colours in no order. The time of writing, the order in which colours are
+    given to shapes, and a number that runs on from file to file change from one writing to the next."""
     text = re.sub(rb"FILE_NAME\(.*?\);", b"", path.read_bytes(), flags=re.S)
+    text = re.sub(rb"\s", b"", re.sub(rb"NEXT_ASSEMBLY_USAGE_OCCURRENCE\('\d+'", b"", text))
     return text.split(b"MECHANICAL_DESIGN_GEOMETRIC")[0], sorted(re.findall(rb"COLOUR_RGB\(.*?\)", text))
 
 

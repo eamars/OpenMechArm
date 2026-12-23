@@ -35,7 +35,7 @@ outside = 3.2
 strand = 0.08
 skin = "teflon"
 
-# ---- what protects. amps = the fuse; a blade fuse carries 75 % of it for good and 135 % for up to half an hour (Littelfuse)
+# ---- what protects. amps = the fuse; a blade fuse carries 75 % of it for good and 135 % for up to half an hour; at 200 % it blows within 5 s (Littelfuse)
 [fuse.main]                 # a 58 V type at the supply's plus
 amps = 10.0
 volts = 48.0
@@ -49,21 +49,20 @@ volts = 24.0
 [fuse.converter]            # on the forearm board
 amps = 7.5
 volts = 48.0
-[fuse."safety line"]        # at the bench's 24 V supply
+[fuse."safety line"]        # one in each safety wire, in the power box
 amps = 0.5
 volts = 24.0
 [fuse.camera]               # on the forearm board, resets itself
 amps = 1.0
 volts = 5.0
 
-[supply]                    # Mean Well LRS-600-48 (its sheet)
+[supply]                    # Mean Well RSP-750-48 (its sheet)
 volts = 48.0
 low = 0.01                  # its output is this much low at worst
-stops_at = 18.75            # A: it limits the current to 105 to 150 % and shuts down after 3 s, until switched off and on
-stops_after = 3.0
-over_voltage = 55.2         # it may also shut down when the line is lifted above this
-diode = 0.6                 # V lost in a diode behind the supply, so that the arm's braking cannot lift the supply's own output
-[brake_energy]              # EYOU's PD50 module or like it, on the arm's side of the diode
+into_short = [16.5, 19.6]   # A: 105 to 125 % of 15.7 A, for as long as the short lasts
+over_voltage = 56.6         # it may shut down when the line is lifted above this, until switched off and on
+diode = 0.25                # V lost at most in the diode behind the supply (Mean Well DRDN20-48), so that the arm's braking cannot lift the supply's own output
+[brake_energy]              # the braking module, on the arm's side of the stop contactor
 clamp = 54.0                # V: it burns off what lifts the line above this (docs/safety.md, sim/supply.py)
 [joint]
 volts = [43.2, 60.0]        # 48 V less 10 % (EYOU); its over-voltage alarm

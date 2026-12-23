@@ -152,6 +152,18 @@ def warmth(wires, d):
     return t
 
 
+def shorted(earth, amps, fuse, d):
+    """How hot the earth wire gets while it carries a short: amps = the least and most the supply gives, d = the bundle's thickness.
+    A blade fuse holds 135 % for half an hour at most and 200 % for 5 s (Littelfuse); between and beyond, a straight line on their paper."""
+    worst = 0.0
+    for step in range(21):
+        a = amps[0] + (amps[1] - amps[0]) * step / 20
+        lasts = 1800 * (1.35 * fuse / a) ** (math.log(1800 / 5) / math.log(2 / 1.35))
+        slow = earth["copper"] * 3.45e-3 / (COOLS * math.pi * d)       # s: the copper alone takes the warmth up
+        worst = max(worst, CLAMPS + max(warmth([(earth, a, 1)], d) - CLAMPS, 0) * (1 - math.exp(-lasts / slow)))
+    return worst
+
+
 def whole(text, say):
     """Is anything missing from the list itself?"""
     fed, talked, ties = [], {"CAN": [], "safety": []}, text.get("bond", [])
@@ -248,9 +260,10 @@ def check(fitted=(), folder=HERE):
     say(supply["volts"] * 1.1 < clamp < most and (supply["diode"] > 0 or clamp < supply["over_voltage"]), "braking",
         f"the arm's own power is burnt off at {clamp:g} V, below the joints' {most:g}" + (", and a diode keeps it off the supply" if supply["diode"] > 0 else ""))
 
-    area = kinds[line["earth"]["kind"]]["copper"]
-    rise = supply["stops_at"] ** 2 * supply["stops_after"] * resists(kinds[line["earth"]["kind"]]) / area / 3.45e-3
-    say(rise < 100, "a short to the metal", f"the earth wire warms by {rise:.0f} °C in the {supply['stops_after']:.0f} s until the supply shuts down")
+    for feed, stretches in ((trunk, STRETCHES[:4]), (wrist, STRETCHES[4:])):
+        thin = min(bundle(n, fitted, folder)[0] for n in stretches)
+        hottest = shorted(kinds[line["earth"]["kind"]], supply["into_short"], text["fuse"][feed["fuse"]]["amps"], thin)
+        say(hottest < SKINS, "a short to the metal", f"{feed['name']}: the earth wire reaches {hottest:.0f} °C until the {feed['fuse']} fuse blows")
     for link in ("bench", *STRETCHES[1:]):
         if not any(s["name"].startswith("earth lug") and s["on"] == link for s in items):
             say(False, "a short to the metal", f"no earth lug on the metal that turns with {link}")

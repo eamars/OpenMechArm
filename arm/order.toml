@@ -197,5 +197,5 @@ do = "A tool: onto its two pins, three hand screws, then its plug"
 adds = ["gripper*", "hotend*", "nozzle", "extruder", "extruder, tool board", "motion sensor at the tool", "filament path, tube at the extruder"]
 [[step]]
 do = "On the bench"
-adds = ["fixed camera", "fixed camera, mast", "48 V supply", "power box", "emergency stop button", "emergency stop button, head", "hold-to-run button", "controller",
+adds = ["fixed camera", "fixed camera, mast", "power box", "emergency stop button", "emergency stop button, head", "hold-to-run button", "controller",
         "filament path, spool holder", "filament path, spool"]

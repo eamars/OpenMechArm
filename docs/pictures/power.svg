@@ -18,7 +18,7 @@
 <path d="M92 122V130" stroke="#d1343f" stroke-width="4"/>
 <circle cx="316" cy="150" r="11" fill="#fff" stroke="#4a5563" stroke-width="1.5"/>
 <rect x="736" y="232" width="48" height="21" rx="4" fill="#ffffff" stroke="#4a5563" stroke-width="1.5"/><text x="760" y="247" font-size="12" text-anchor="middle" fill="#1f2933">7.5 A</text>
-<g fill="#1f2933" text-anchor="middle"><text x="92" y="106">48 V supply</text><text x="92" y="148" font-size="13">fuse 10 A, diode,</text><text x="92" y="165" font-size="13">stop relay</text><text x="137" y="200" font-size="13">brake-energy clamp sits after</text><text x="137" y="217" font-size="13">the relay, on the arm's side</text><text x="92" y="438">Controller</text><text x="92" y="457" font-size="12">3 CAN buses, USB</text>
+<g fill="#1f2933" text-anchor="middle"><text x="92" y="106">48 V supply</text><text x="92" y="148" font-size="13">diode, fuse 10 A,</text><text x="92" y="165" font-size="13">stop contactor</text><text x="137" y="200" font-size="13">braking module, on the</text><text x="137" y="217" font-size="13">arm's side of the contactor</text><text x="92" y="438">Controller</text><text x="92" y="457" font-size="12">3 CAN buses, USB</text>
 <text x="365" y="229">J1</text><text x="465" y="229">J2</text><text x="565" y="229">J3</text><text x="915" y="226" font-size="13">J4</text><text x="950" y="226" font-size="13">J5</text><text x="985" y="226" font-size="13">J6</text>
 <text x="700" y="195" font-size="12">7.5 A</text><text x="762" y="290" font-weight="600">Converter</text><text x="762" y="308" font-size="13">48 to 24 V, 300 W</text><text x="762" y="325" font-size="12">cooled by the forearm</text>
 <text x="1035" y="309">Camera</text><text x="1157" y="359" font-size="13">one plug, 4 pins</text></g>

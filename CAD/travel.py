@@ -108,7 +108,7 @@ def bodies(fitted=()):
         shapes = solids.joint_shapes(j)
         out += [(f"{n}'s body", i - 1, s) for s in shapes["body"]] + [(f"{n}'s output", i, s) for s in shapes["output"]]
     for b, pieces in solids.bought(fitted):
-        if not b["name"].startswith(("stop ring", "fixed camera", "48 V", "power box", "emergency", "hold-to-run", "controller")):
+        if not b["name"].startswith(("stop ring", "fixed camera", "power box", "emergency", "hold-to-run", "controller")):
             out += [(b["name"], 0 if b["on"] == "bench" else int(b["on"][1]), s) for s in pieces]
     return out + heads()
 

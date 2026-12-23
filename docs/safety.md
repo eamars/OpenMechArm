@@ -27,25 +27,32 @@ The figures behind the rules below are printed by `python sim/supply.py` and `py
 ## The emergency stop, in two steps
 
 1. The button tells the controller to brake to a halt under power.
-2. Half a second later a timer relay cuts the safety line, then the 48 V, whatever the software does.
+2. Half a second later a safety relay cuts the safety line and the 48 V, whatever the software does.
+
+The circuit is in [`electrics.md`](electrics.md). `python sim/stop.py` breaks each of its parts in turn: within 0.65 s of the button the arm has lost its drive, every time, and it never starts again by itself.
 
 - **A plain cut lets the arm fall** until the brakes bite, about 0.15 s: some 45 to 115 mm at the tool, and 145 mm if the base was turning fast.
-- **The safe-stop input of the joints (STO) is not trusted alone.** A setting can switch it off, and EYOU's papers disagree on how it ships. The controller refuses to start if it is off.
+- **The safe-stop input of the joints (STO) is not trusted alone.** A setting can switch it off, and EYOU's manual says it ships switched off. The controller refuses to start unless it is on and wants a reset by hand. The 48 V is cut besides.
+- **At the start of each session the button is pressed once,** and both input lights on the safety relay have to go out. A crushed button cable switches the button off without a sign;
+  that is also why its two contacts have a cable each.
+- **After a stop, five seconds before reset.** The supply empties itself in that time.
 - **The controller stops all joints when any one reports a fault or goes silent.** A broken safety wire only stops the joints behind the break.
 
 ## The 48 V line
 
 | What happens | Without help | What stands against it |
 |---|---|---|
-| **Braking lifts the line.** A joint that slows down works as a generator | above 55.2 V the supply may switch off and stay off; at 60 V every joint lets go and closes its brake on a moving arm | a diode behind the supply, and a braking switch into 5 Ω: on at 54 V, off at 52 V |
-| **The mains goes** | the arm drops | a UPS in front of the supply (owner, 2026-12-23): line-interactive, true sine, 10 ms at most, 2000 VA, a USB port. The supply bridges that gap by itself |
+| **Braking lifts the line.** A joint that slows down works as a generator | above 56.6 V the supply may switch off and stay off; at 60 V every joint lets go and closes its brake on a moving arm | a braking module that burns off what lifts the line above 54 V, and a diode behind the supply |
+| **The mains goes** | the arm drops | a UPS in front of the supply (owner, 2026-12-23): line-interactive, true sine, 12 ms at most, 1350 VA, a USB port. The supply bridges that gap by itself |
+| **The supply gets too hot** | the 48 V goes, and comes back by itself when it has cooled | the controller hears it from the diode module, and waits for a person |
 | **The joints pull more than the supply gives** | the line falls in milliseconds | all six torque and speed limits together stay under what the supply gives. When one is raised in `arm/arm.toml`, that sum is done again |
 | **The supply dies, a fuse blows, a wire breaks** | one drop, no joint lost | accepted |
 
 - **On the UPS as well:** the 24 V supply of the safety line, and the computer. **Not on it:** a hot plate, lights, screens.
 - **Pulling the wall plug no longer makes the arm dead.** The main switch behind the UPS does.
-- **Two tests at every start:** the braking switch is tried and the line has to dip; and with the line a little above the supply, nothing of that may show on the supply's side of the diode.
-- **The braking resistor carries a thermal cut-out:** a switch stuck on would put 460 W into a 50 W part.
+- **The controller watches the line in every stop.** Above 55 V the braking module does not work, and the arm is not started again until someone has looked. The module itself is tried once,
+  on the bench, with the supply's knob.
+- **Two heat switches on the braking module stop the arm.** A module stuck on burns 230 W for as long as the supply is on, and no fuse blows at that.
 - **Capacitors on each T board: 22 to 220 µF.** More would keep the arm running after an emergency stop.
 
 ## Avoiding a crash

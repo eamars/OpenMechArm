@@ -9,26 +9,49 @@ sits is in [`arm/bought.toml`](../arm/bought.toml). What to buy is in [`BOM.csv`
 
 | Subject | Decision | Why |
 |---|---|---|
-| Order along the line | wall, UPS, main switch, 48 V supply, diode, main fuse, stop relay with soft start, braking switch, arm | each reason is in [`safety.md`](safety.md) |
+| Order along the line | wall, UPS, main switch, 48 V supply, diode, main fuse, stop contactor, braking module, arm | the circuit is below, each reason in [`safety.md`](safety.md) |
 | Trunk | one 48 V pair, 16 AWG, through J1, J2 and J3 to the forearm, with a T at each big joint | in a chain, J2's circuit board would carry everything after it, and EYOU gives no figure for that. EYOU's manual says the same: a tree for big joints, a chain for small ones only |
 | Forearm board | every line is broken here | the wrist's wires wear first. This way they are changed without touching the rest |
 | Main fuse | 10 A, a 58 V type | car fuses are for 32 V. Such a fuse may take half an hour to blow at 135 %, so every wire behind it stands 13.5 A |
 | Tool power | 200 W at 24 V: a 115 W hotend with room for a stronger one (owner) | |
 | Converter | one, 48 to 24 V, 300 W half-brick, flat on the forearm's metal, which is its heatsink | at the base it would need two more thick wires through every bore; in each tool its weight would sit where the wrist is weakest |
-| 24 V for the safety line | a small supply of its own on the bench, on the same UPS | when it falls, every joint lets go |
+| 24 V for the safety line | a small supply of its own in the power box, behind the same main switch and UPS | when it falls, every joint lets go |
 | Second power socket on a joint | covered with an empty plug | its pins are bare, and live |
-| Returns and earth | joined in one place, at the supply box; at the forearm board the 24 V and 5 V returns are tied to the 48 V return | otherwise 48 V on the metal goes unnoticed |
+| Returns and earth | joined in one place, in the power box; at the forearm board the 24 V and 5 V returns are tied to the 48 V return | otherwise 48 V on the metal goes unnoticed |
 | Earth wire | from lug to lug, one on every link, a toothed washer under each joint | bare aluminium grows a skin that a flat face does not break |
 
 - **180°/s² is a limit set in the controller.** Faster starts cost current: 600°/s² takes 12 A through the base.
 - **The converter is on when its on/off pin is left open,** so its board has to hold the pin down until told otherwise.
-- **The start resistor of the soft start stays under about 19 Ω,** or the 48 V never comes up.
 - **The board that drives a 115 W heater must switch at least 6 A, better 10.** The common BTT EBB36 gives 4.
-- **After a short the supply stays off** until it is switched off and on, and it needs four minutes.
+- **In a short the supply does not switch off.** It keeps giving 16.5 to 19.6 A until the fuse blows, a minute and a half at worst. Every wire stands that.
+
+### The power box
+
+![The circuit of the power box](pictures/power-box.svg)
+
+A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the reset button is then where the person stands, out of the arm's reach.
+`python sim/stop.py` breaks every part of the stop circuit in turn and prints what the arm does.
+
+| Part | Why this one |
+|---|---|
+| 48 V supply, Mean Well RSP-750-48 | It draws half the mains current of the common LRS-600 for the same power, so a UPS of 1350 VA is enough where that one needs 2000. It holds its current limit instead of switching off. It has an input that switches it on and off |
+| UPS, CyberPower CP1350EPFCLCD | The whole bench asks 570 W and 650 VA of it at the very worst: 70 % of what it gives. It switches over in 12 ms at most; the supply bridges 25 ms at that load, 170 ms holding still. Bought in New Zealand, for its sockets |
+| Safety relay, Omron G9SE-221-T05 | Does the two steps of the emergency stop in one part: two contacts open at once, two half a second later. It checks its own contacts and wants a reset by hand |
+| Supply relay K2, Omron G7SA-3A1B | Its contacts are forced to move together, so the one that says "has let go" cannot lie. A common relay may. Gold on its contacts, for the few mA of the supply's input |
+| Stop contactor, Schneider LC1D09BDC | Breaks 20 A at 48 V with one of its three contacts; all three are in a row. The BDC at the end matters: 24 V DC. The figures are those of the LC1D09BD, sold outside China |
+| Braking module, HEXMOVR ABClamp02 | Stands 100 V where the common one stands 60, and the arm can lift the line to 60. Its own 10 Ω resistor is enough for stops from the speeds the controller allows. A second resistor can be added on its terminals |
+| Diode, Mean Well DRDN20-48 | Loses 0.25 V, so it needs no heatsink. Its DC OK contact tells the computer that the supply gives 48 V |
+
+- **Nothing sparks when the arm is switched on.** The contactor closes first, on a dead line. Only then can its own spare contact pull in K2, which tells the supply to run.
+  A resistor empties the supply within five seconds of a stop.
+- **A diode in each safety wire, inside the box.** Without them, 48 V that touches both wires in the arm holds K1 and K2 in, and the button does nothing.
+  The 24 V supply is set to 24.7 V to make up for what the diodes lose.
+- **The emergency stop button is wired in for good.** Only the hold-to-run grip has a plug, and a plug with two bridges takes its place. On one plug, the bridges would switch off the button too.
+- **The supply's small plug (CN50) needs four bridges:** 1-2, 3-4, 5-6 and 7-8. Only 13 and 14 go to K2. The plug it comes with bridges those too, and then the supply always runs.
 
 ## Wires
 
-- **Thick wires are soft silicone with 0.08 mm strands, thin ones Teflon 28 AWG.** Common Teflon wire in thick sizes has coarse strands, which break about five times sooner when twisted.
+- **Every wire has strands of 0.08 mm:** thick ones in soft silicone, thin ones in Teflon, 0.1 mm² (27 AWG, 0.71 mm outside; drawn and counted a little thicker). Common Teflon wire has coarse strands, which break about five times sooner when twisted: seven of 0.12 mm in the thin size.
 - **Straight through each bore, bent only just outside, held on both sides,** laid with the joint in the middle of its travel, with 2 mm of slack.
 - **Bends:** 6 to 8 mm radius where a bundle lies flat over a bore's mouth, 10 mm elsewhere.
 - **A bore may be 45 % full.** The common 40 % is for long pipes with bends.

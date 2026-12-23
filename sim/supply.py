@@ -28,12 +28,13 @@ sys.path.insert(0, str(REPO / "sim"))
 import dynamics  # noqa: E402
 
 LINE = 48.0
-SUPPLY_OFF = 55.2           # V: the supply (Mean Well LRS-600-48) may switch off from here up and stays off (its sheet: 55.2 to 64.8)
-SUPPLY_LIMIT = 13.0         # A: where its current limit may begin (its sheet: 110 to 150 % of 12.5 A)
+SUPPLY_OFF = 56.6           # V: the supply (Mean Well RSP-750-48) may switch off from here up and stays off (its sheet: 56.6 to 66.2)
+SUPPLY_LIMIT = 16.5         # A: where its current limit may begin (its sheet: 105 to 125 % of 15.7 A)
 SUPPLY_OHM = 0.05           # ohm: supply, diode and wire together (assumed)
 ALARM = 60.0                # V: a joint alarms above it and lets go (EYOU's manual, 4.1.2)
 LOW, BRAKE_SHUT = 24.0, 22.0    # V: a joint alarms below 24; below 22 its brake closes (manual, 4.1.3)
-CLAMP_ON, CLAMP_OFF, CLAMP_OHM = 54.0, 52.0, 5.0    # the braking module as proposed: on, off, its resistor (EYOU pairs 5 ohm with these joints)
+CLAMP_ON, CLAMP_OFF, CLAMP_OHM = 54.0, 52.0, 10.0   # the braking module (HEXMOVR ABClamp02, its sheet): on where its knob is set, off (assumed), the resistor inside it
+MODULE = 1100e-6            # F: the capacitor inside it, on the arm's side of the stop contactor. Counted only where more of it is the bad side
 BACK = 0.8                  # share of the braking power that reaches the line. Taken high on purpose: FORTH below is the likelier figure
 FORTH = 0.7                 # share of the electric power that reaches the output when driving (assumed)
 COPPER = [40.0, 40.0, 30.0, 10.0, 10.0, 10.0]   # W lost in each winding at rated torque (assumed)
@@ -42,10 +43,10 @@ INSIDE = 6 * 100e-6         # F: the capacitors inside the six joints. Not known
 T_BOARDS = 3 * 100e-6       # F: capacitors on the three T boards, at the most that docs/electrics.md asks for
 ON_ARM = INSIDE + T_BOARDS
 CONVERTER = 220e-6          # F: at the forearm converter's input (docs/electrics.md)
-HOLD_UP = 0.020             # s: how long the supply feeds full load with no mains, at 230 V (its sheet, typical)
-FULL, FULL_AMPS, MAINS = 600.0, 7.5, 230.0      # W out, and what it draws for that at 230 V (its sheet)
+HOLD_UP = 0.016             # s: how long the supply feeds full load with no mains, at 230 V (its sheet, typical)
+FULL, FULL_AMPS, MAINS = 753.6, 3.9, 230.0      # W out, and what it draws for that at 230 V (its sheet)
 EFFICIENCY = 0.92           # the supply's, at 48 V (its sheet)
-UPS_GAP = 0.010             # s: the longest a line-interactive UPS takes to switch to its battery (makers' sheets: 2 to 8 as a rule, 10 at most)
+UPS_GAP = 0.012             # s: the longest the UPS takes to switch to its battery (CyberPower CP1350EPFCLCD, its maker's page: 8 as a rule, 12 at most)
 STOP = 0.2                  # s: a driven stop of every joint, as docs/safety.md asks of the emergency stop
 
 
@@ -144,7 +145,7 @@ def figures(stops):
         ax.tick_params(labelsize=9, colors="#555")
 
     def levels(ax, spread=1.0):
-        for level, text, colour, shift in ((ALARM, "60 V: the joints alarm\nand let go", red, 0.0), (SUPPLY_OFF, "55.2 V: the supply\nmay switch off", "#b9770e", 0.7),
+        for level, text, colour, shift in ((ALARM, "60 V: the joints alarm\nand let go", red, 0.0), (SUPPLY_OFF, f"{SUPPLY_OFF:g} V: the supply\nmay switch off", "#b9770e", 0.0),
                                            (CLAMP_ON, "54 V: the braking\nswitch starts to burn", green, -0.9), (LINE, "48 V: the supply", grey, 0.0)):
             ax.axhline(level, color=colour, lw=1.0, ls="--" if level != LINE else "-", zorder=1)
             ax.annotate(text, (1.0, level + shift * spread), xycoords=("axes fraction", "data"), xytext=(6, 0), textcoords="offset points", fontsize=9, color=colour, va="center",
@@ -234,7 +235,7 @@ def main() -> int:
 
     most = sum(j["torque_limit"] * math.radians(j["speed_limit"]) / FORTH + c * (j["torque_limit"] / j["spec"]["rated_torque"]) ** 2 + IDLE for c, j in zip(COPPER, joints))
     print(f"\nEvery joint at its set torque limit and its set speed limit at once takes {most:.0f} W, {most / LINE:.1f} A: the most the set limits allow")
-    print("\nThe joints pull more than the supply gives (its limit taken at its lowest, 13 A): how long until the brakes close")
+    print(f"\nThe joints pull more than the supply gives (its limit taken at its lowest, {SUPPLY_LIMIT:g} A): how long until the brakes close")
     for text, watts_now in (("the worst move today, 8.7 A", 8.7 * LINE), ("starts at 600°/s², 12 A", 12.0 * LINE), ("15 A, as a hard start with a heavy tool", 15.0 * LINE),
                             ("every joint at its peak torque, standing (a fault)", sum(c * (j["spec"]["peak_torque"] / j["spec"]["rated_torque"]) ** 2 for c, j in zip(COPPER, joints)) + 6 * IDLE)):
         row = []
@@ -258,7 +259,7 @@ def main() -> int:
 
     print("\nThe stop relay opens: the arm runs on from what is behind it, down to where the brakes close, in ms")
     for per in (22e-6, 100e-6, 220e-6, 1000e-6):
-        left = 0.5 * (INSIDE + CONVERTER + 3 * per) * (LINE ** 2 - BRAKE_SHUT ** 2) * 1000
+        left = 0.5 * (INSIDE + CONVERTER + MODULE + 3 * per) * (LINE ** 2 - BRAKE_SHUT ** 2) * 1000
         print(f"  {per * 1e6:5.0f} µF on each T board: {left / (6 * IDLE):4.0f} idle, {left / still:4.0f} holding 2 kg stretched, {left / most:4.1f} at the set limits")
     figures(stops)
     return 0
