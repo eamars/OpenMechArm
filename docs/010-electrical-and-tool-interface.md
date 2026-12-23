@@ -123,9 +123,9 @@ both 40 mm long. So it is a special order, and 55 mm of length is reserved *(ass
 - **Braking** pushes current back. The supply may shut down above 55.2 V, and stay off. So a **diode** behind the supply keeps the
   arm's push away from it, and a **braking module on the arm's side**, set to about 56 V, burns it off before the joints alarm
   at 60 V. EYOU sells one (PD50); its voltage is asked.
-- **A capacitor bank, 33 mF,** in the power box (owner, 2026-12-23): when the mains or the supply goes, it feeds the arm for about half a second, long enough
+- **A capacitor bank, 33 mF,** in the power box. **Open again since 2026-12-23: the owner has a concern about it** ([`009`](009-next-steps.md) step 9). When the mains or the supply goes, it feeds the arm for about half a second, long enough
   to stop under power before the brakes close. The sums are in [`016`](016-failure-modes.md) §2.
-- **The order along the 48 V: supply, diode, bank, main fuse, stop relay, braking module, arm.** The relay comes after the bank, or the arm would run on from
+- **The order along the 48 V: supply, diode, bank (if it stays), main fuse, stop relay, braking module, arm.** The relay comes after the bank, or the arm would run on from
   the bank after an emergency stop. The fuse comes after it, as a full bank gives a short far more than the supply can. The bank has a small resistor across it
   that empties it after switch-off.
 

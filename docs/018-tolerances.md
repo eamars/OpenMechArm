@@ -99,7 +99,7 @@ nozzle, so that a shift or a tilt of the whole print does not count.
 - **The line on square seats is worth the most of the seven:** without it the figures double.
 - **Paying for tighter bars buys a third.** The joint maker's share stays whatever we ask.
 - **So the arm is measured once after it is built,** and the controller keeps the lengths, offsets and zeros it found.
-  How that measuring is done is not designed yet: it needs the tool's place known to about 0.02 mm at some tens of poses.
+  How that is done is in [`020`](020-measuring-the-arm.md).
 
 ## 5. Small gaps that tolerances can close
 
@@ -137,7 +137,7 @@ The two that can touch are between a printed part and a board, and both can stil
 | 2 | One of each wrist joint's two pin holes becomes a short slot | three parts, one hole each | two pins always go in |
 | 3 | The list of section 3 goes into the notes for the shop drawings. Its line on square seats is new: 012 asks for flat seats only | [`012`](012-dfm-review.md) §5 | the drawing asks for what matters and nothing else |
 | 4 | The boards at the shoulder and elbow get 1.5 mm to their covers | printed covers, when next redrawn | a printed part's tolerance |
-| 5 | The finished arm is measured once; how is to be designed | a new step in [`009`](009-next-steps.md) | it removes every fixed error, ours and the joint maker's |
+| 5 | The finished arm is measured once, as [`020`](020-measuring-the-arm.md) describes | a new step in [`009`](009-next-steps.md) | it removes every fixed error, ours and the joint maker's |
 
 **The owner took proposals 1 and 2 on 2026-12-23.** They are drawn once the arm's look is settled ([`019`](019-looks.md)), so that the metal is
 opened once. Until then the drawn parts have the old holes. Proposals 1, 2, 4 and 5 are carried by [`009`](009-next-steps.md) step 9, and 3 is in 012 §5.

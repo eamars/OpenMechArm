@@ -110,4 +110,6 @@ the Taobao shop, and the price of one spare RHU14L with brake.
   motor's encoder, as the joints ship, the printing nozzle is off by 0.14 mm as a rule and the layer
   height wanders by more than half a layer; with the loop on the output encoder it is 0.09 mm, and then
   as true as that encoder ([`docs/014`](../docs/014-printing-loads-and-accuracy.md) §3). A "no" on 1 for
-  the RHU14L, or an encoder error of tens of arc seconds, is a reason not to order yet.
+  the RHU14L, or an encoder error of tens of arc seconds, is a reason not to order yet. One that goes
+  only once or twice round with the turn is less bad: measuring the arm takes it out
+  ([`docs/020`](../docs/020-measuring-the-arm.md) §4). So a curve over the turn says more than one figure.

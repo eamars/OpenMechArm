@@ -1,8 +1,8 @@
 # 016: When things go wrong: the 48 V line, crashes, and the arm's weak points
 
 - **Status:** study, 2026-12-23, gone through a second time the same day. Three things changed: the speed rule (it had summed one
-  joint at a time), the soft piece (dropped), and where the capacitor bank sits. **Closed the same day:** the owner took the bank, and section 6 says
-  where each proposal is carried. Nothing in the CAD is changed by it.
+  joint at a time), the soft piece (dropped), and where the capacitor bank sits. **The bank is open again:** the owner took it and then voiced
+  a concern. Section 6 says where each other proposal is carried. Nothing in the CAD is changed by it.
 - **Asked by the owner:** what if braking trips the supply and takes every joint with it; how to avoid a crash; how to make
   a crash cost less; where the design is weak.
 - **Closed when** the owner has taken or dropped each proposal of section 6. Those taken become steps in
@@ -274,7 +274,7 @@ Nothing below is built.
 | 5 | ~~A soft piece between flange and tool~~: dropped, section 4 | | |
 | 6 | On the first joint on the bench: try the two encoders as a crash sense, and measure the capacitors inside a joint | the bench list of 009 | two unknowns of this study become figures |
 
-**The owner took proposal 1 on 2026-12-23.** It is in [`010`](010-electrical-and-tool-interface.md) §2 and [`015`](015-covers-cameras-boards.md) §5. The rule of 2 stands
+**Proposal 1 is open again:** the owner took it on 2026-12-23 and voiced a concern about it the same day. It is written into [`010`](010-electrical-and-tool-interface.md) §2 and [`015`](015-covers-cameras-boards.md) §5. The rule of 2 stands
 where the limits are set, in [`arm/arm.toml`](../arm/arm.toml). 3, 4 and 6 are carried by [`009`](009-next-steps.md) step 9.
 
 ## 7. What this rests on

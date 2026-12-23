@@ -304,19 +304,22 @@ build's first step is every joint on the bench with the controller ([`013`](013-
       after it turns back, how stiff the gear is, and that the drive holds position on the output encoder. Put the figures in and run
       `python sim/apps/benchy.py` again. That closes 014.
 
-### 9. Four studies before anything is made (owner, 2026-12-23)
+### 9. Studies before anything is made (owner, 2026-12-23)
 
 The owner put the printed build of step 7 off and asked first for what can go wrong, for heat, for tolerances and for looks.
-Each study ends in proposals. The owner has decided on all of them. None is drawn yet.
+Each study ends in proposals. A fifth study, 020, came out of the third. Two things are open: the capacitor bank and the ball plate. Nothing is drawn yet.
 
-- [x] [`016`](016-failure-modes.md), what can go wrong: closed. The owner took the capacitor bank, in the power box. The power line in
-      [`010`](010-electrical-and-tool-interface.md) §2 and [`015`](015-covers-cameras-boards.md) §5 follows.
+- [ ] [`016`](016-failure-modes.md), what can go wrong: **the capacitor bank is open again.** The owner took it on 2026-12-23 and the same day voiced a concern
+      about it. Closed when the owner has settled it. [`010`](010-electrical-and-tool-interface.md) §2 and [`015`](015-covers-cameras-boards.md) §5 have the power line
+      with the bank; without it the order is the same with the bank left out.
+- [ ] [`020`](020-measuring-the-arm.md), how the finished arm is measured once: the owner has taken or dropped the ball plate and the stick (its §7). If taken, they
+      are drawn with the shop drawings of step 8. The arm's own metal needs nothing for it.
 - [x] [`017`](017-heat.md), heat: nothing in it waits for a decision. It closes with the bench line below.
 - [x] [`018`](018-tolerances.md), tolerances: closed. The owner took both changes to the metal.
 - [ ] **Drawn once the look is settled, and before step 8** (018 §7): the 36 clearance holes for the wrist joints' M2.5, from 2.7 to 2.9 mm (`M25_HOLE` in
       [`CAD/dims.py`](../CAD/dims.py)); and one of each wrist joint's two Ø2 pin holes made a short slot along the line through both. Then the parts are
       exported again, `python check.py` passes, and the wall to each bore, 0.85 mm, is still allowed.
-- [ ] When the controller is written: the tool at 0.15 m/s at most unless the simulator has tested that very path; the growing print and what is on the bench
+- [ ] When the controller is written: the measuring of 020 §7; the tool at 0.15 m/s at most unless the simulator has tested that very path; the growing print and what is on the bench
       in that test (016 §4); every joint's temperature read, a long hold handed to the brakes, the two bars' lengths corrected for warmth (017 §7).
 - [ ] When the printed covers are next redrawn: a seat for a small fan over the shoulder joint and over the wrist's second joint (017 §7), and 1.5 mm from
       the boards at the shoulder and elbow to their covers (018 §5).
@@ -324,13 +327,11 @@ Each study ends in proposals. The owner has decided on all of them. None is draw
       owner and is taken up again when the owner asks.
 - [ ] With the first joint on the bench, as well as what 014 asks: how far the 48 V line rises when the joint brakes a flywheel with nothing
       else on the line (that gives the capacitors inside it, 016 §2); whether the gap between its two encoders shows a push on the output
-      early enough to be a crash sense (016 §4); and its housing's warmth after an hour at a known torque (017 §8).
+      early enough to be a crash sense (016 §4); how evenly a bare ball touches a ball, and how far the output's bearing wanders
+      (020 §7); and its housing's warmth after an hour at a known torque (017 §8).
 
 **Not looked at yet,** found while doing the four. Each stays here until the owner picks it up or drops it.
 
-- **How the finished arm is measured once.** Every record leans on it ([`011`](011-machining-balance.md), [`013`](013-assembly-review.md),
-  [`018`](018-tolerances.md)) and none designs it: with what, at which poses, and whether the metal needs a feature for it beyond the base's
-  two reference pins.
 - **How the arm is taught for the learning data.** Gears of 100 to 1 do not follow a hand. A second small arm to lead it, guiding by the
   joints' own torque, or a force sensor at the wrist: the last would need room between the last joint and the tool.
 - **How long the joints and wires live in printing.** A print turns each joint back 4,200 to 5,100 times in small strokes

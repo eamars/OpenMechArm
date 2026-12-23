@@ -307,7 +307,7 @@ cuts into it, every screw has its key, and the arm passes it through its whole t
 1. **Every board on the trunk sees up to 60 V** when the arm brakes. The printer toolhead boards one would copy are 12 to 24 V
    parts; each board's own small supply has to be an 80 V kind.
 2. **The order along the 48 V is: supply, diode, capacitor bank, main fuse, stop relay, all in the power box; then on the supply board the switch, then the
-   clamp, then the arm** (owner, 2026-12-23, with the bank of [`016`](016-failure-modes.md) §2). The clamp sits on the arm's side of all
+   clamp, then the arm** (the bank is open again, [`009`](009-next-steps.md) step 9; without it the order is the same). The clamp sits on the arm's side of all
    of them and works by a comparator, not by the processor: it must burn off the arm's braking with the switch open and the processor
    hung, or the joints are left at 60 V.
 3. **The clamp's resistor:** EYOU's own table gives 5 Ω and 50 W as the resistor to add to its module's own 50 W, for one PHU17
@@ -378,7 +378,7 @@ places and height in the CAD, the wire list with every plug, and the checks that
 | Weight | 9.73 kg | 10.02 kg. The yoke, counted as solid, and its two cameras are 0.28 kg of it, on the shoulder, where only the base joint turns them. The shoulder joint still holds 65 % of its rating |
 | Printed covers | four, and a box over J5 | nine: five on the arm, 0.28 kg, and four panels round the base, 0.08 kg |
 | Items bought or printed | 53 | 64, each in the CAD and in the simulation (`arm/items.py`) |
-| Beside the supply | fuse, diode, braking module, CAN adapter | the same, the stop relay and a capacitor bank. With the supply board, the braking module and the adapter move onto the base plate |
+| Beside the supply | fuse, diode, braking module, CAN adapter | the same, the stop relay and, if it stays, a capacitor bank. With the supply board, the braking module and the adapter move onto the base plate |
 
 ## 8. What the owner decided
 
