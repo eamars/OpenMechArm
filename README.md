@@ -3,15 +3,16 @@
 A 6-axis arm for learning and AI research, later for the OpenTrickler and for printing in curved layers. It is built round EYOU's joints and carries 2 kg
 with the tool face 640 mm out from its base axis.
 
-![The arm as drawn, with its printed covers and without them](docs/pictures/arm.png)
+![The arm as drawn, from both sides](docs/pictures/arm.png)
 
-Dark: metal and joints. White: printed covers. Blue: cameras, mock-ups for now. Orange: the hard stops' rubber rings.
+Dark: metal and joints. Red and yellow: wires and what holds them. The printed skin is not drawn yet. Blue: cameras, mock-ups for now. Orange: the hard stops' rubber rings.
 
-## Where it stands, 2026-12-23
+## Where it stands, 2026-12-24
 
 - **Drawn and checked on paper.** Nothing is bought or made. No joint has been on a bench, so every figure rests on EYOU's published ones.
 - **The motors are chosen** from what EYOU's Taobao shop lists. The wrist was redrawn for them.
-- **Next:** the arm's look, which is the owner's; the shop drawings; the products in the BOM that are not chosen yet. All of it is in [`docs/todo.md`](docs/todo.md).
+- **The upper arm is one solid bar** (2026-12-24). Metal is the skeleton; the printed skin round it is designed again.
+- **Next:** the arm's look and its skin, which are the owner's; the shop drawings; the products in the BOM that are not chosen yet. All of it is in [`docs/todo.md`](docs/todo.md).
 
 | Look here | For |
 |---|---|
@@ -20,21 +21,22 @@ Dark: metal and joints. White: printed covers. Blue: cameras, mock-ups for now. 
 | [`docs/electrics.md`](docs/electrics.md) | power, wires, data, tools, cameras, our own boards |
 | [`docs/safety.md`](docs/safety.md) | what can go wrong, and the rules for running it |
 | [`docs/accuracy.md`](docs/accuracy.md) | tolerances, printing, heat, measuring the arm |
+| [`docs/fasteners.md`](docs/fasteners.md) | screws, nuts, washers and pins: a review under way, nothing decided |
 | [`docs/looks.md`](docs/looks.md) | the look: what the owner said, what was rejected |
 | [`docs/todo.md`](docs/todo.md) | what is open |
 
 ## What it can do
 
-All from the simulator and the sums, 2 kg on the flange unless it says otherwise.
+All from the simulator and the sums, 2 kg on the flange unless it says otherwise, and without a skin, which is still to come.
 
 | | |
 |---|---|
 | Weight | 11.8 kg without its base |
-| Joints holding still, worst pose, of their rated torque | J2 85 %, J3 57 %, J4 39 %, J5 38 %; J1 and J6 next to nothing |
+| Joints holding still, worst pose, of their rated torque | J2 83 %, J3 56 %, J4 39 %, J5 38 %; J1 and J6 next to nothing |
 | Heaviest tool | 3.0 kg with its weight 100 mm beyond the tool face, 2.3 kg at 300 mm |
 | Reach, tool pointing down | a 250 × 250 mm area at every height from 100 to 300 mm |
 | Strength | every part takes its joints' own limits. Metal at least ×3.5 against yield, screws ×1.3 |
-| Stiffness | 10 N sideways moves the tool 0.17 mm in the working pose; it rings at about 17 Hz |
+| Stiffness | 10 N sideways moves the tool 0.16 mm in the working pose; it rings at about 17 Hz |
 | Pouring powder, into a shell or back into the hopper | works in the simulator, about 20 s a cycle |
 | Printing on a 250 × 250 mm plate, its middle 350 mm in front of the base | flat layers up to 200 mm high; leaning up to 30° from 25 mm above the plate |
 

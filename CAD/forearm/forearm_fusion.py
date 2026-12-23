@@ -74,8 +74,6 @@ def forearm(j3, p3, j4):
         pf.drill(s, [end, y, zz], [-1, 0, 0], WALL_PIN_DEEP, WALL_PIN)
     p = pf.zero_at(j3, floor)                           # the elbow's zero pin goes through into the upper arm
     s.cut_cyl(pf.add(p, [0, -1, 0], 1), pf.add(p, [0, 1, 0], FOREARM_FLOOR + 1), ZERO_PIN)
-    for along, across in FOREARM_COVER_SCREWS:
-        pf.drill(s, [x3 + along, y_in, z + across], [0, 1, 0], COVER_TAP_DEEP, M3_TAP)
     pf.mounts(s, "forearm")
     return s
 

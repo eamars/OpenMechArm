@@ -29,12 +29,13 @@ Everything else stays in the general class (ISO 2768-m). That keeps risk and pri
 - **Where two pins go into two holes, one hole is a short slot,** 1 mm longer along the line between the two. In the forearm it is the lower one, in the tool flange the one beside the third
   hand screw. Two tight pins in two tight holes may refuse.
 - **Clearance holes are the wide standard size** where the wall allows it.
-- **Our boards need 1.5 mm to a printed cover.** A printed part is good to 0.3 mm.
+- **Our boards need 1.5 mm to the printed skin.** A printed part is good to 0.3 mm.
 
 ## Heat
 
-- **No fan.** EYOU allows a housing 60 degrees over the air round it. The sum expects at most 52, at the shoulder joint, holding 2 kg stretched for good; at work much less. With every
-  assumption unkind it goes over there and at the elbow, so the printed parts over the shoulder joint and over the wrist's second joint keep a place for a fan.
+- **No fan.** EYOU allows a housing 60 degrees over the air round it. The sum expects at most 42 as drawn, without a skin, and about 51 under a printed one: at
+  the shoulder joint, holding 2 kg stretched for good; at work much less. With every assumption unkind it goes over there, and under a skin at the elbow too, so the new skin
+  keeps a place for a fan over the shoulder joint and over the wrist's second joint.
 - **Holding a load at full stretch for hours is the one case that can need it.** The cheaper cure is to hand a long hold to the brakes.
 - **Heat spoils a print more than it endangers a joint.** A 300 mm bar grows 0.007 mm for each degree. With a temperature sensor on each bar the controller corrects the two lengths.
   Without it, the arm stands enabled for two hours before a print that has to be true.

@@ -57,11 +57,6 @@ def base_plate(j1):
         if row[2] == "M3":
             for px, py, top in row[6]:
                 s.cut_cyl([px, py, -1.0], [px, py, top - row[3]], M3_HOLE)
-    for turn in range(4):                               # the covers' threads, two for each panel
-        for side in (-1, 1):
-            px, py = pf.quarter_turns([BASE_COVER_SCREWS[0], side * BASE_COVER_SCREWS[1]], turn)
-            pf.drill(s, [x + px, y + py, plate_top], [0, 0, -1], pf.mounted.BASE_M3, M3_TAP)
-            s.cut_cyl([x + px, y + py, -1.0], [x + px, y + py, plate_top - pf.mounted.BASE_M3], M3_HOLE)
     for px, py in _post_places(j1):                     # the posts' screws come up from underneath, heads sunk
         s.cut_cyl([px, py, -1], [px, py, plate_top + 1], POST_SCREW_HOLE)
         s.cut_cyl([px, py, -1], [px, py, POST_HEAD_SINK], POST_HEAD_BORE)

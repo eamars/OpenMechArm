@@ -96,8 +96,6 @@ def bracket_1(j4, p4, j5, p5):
     s.cut_cyl(pf.add(p, [-1, 0, 0], 1), pf.add(p, [1, 0, 0], J4_LEG + 1), ZERO_PIN_WRIST)
     p = pf.zero_at(j5, y_in)
     s.cut_cyl(pf.add(p, [0, 1, 0], 1), pf.add(p, [0, -1, 0], SEAT + 1), ZERO_PIN_WRIST)
-    for along, across in J5_COVER_SCREWS:               # threads for the cover over J5
-        pf.drill(s, [c5[0] - along, y_out, zc + across], [0, 1, 0], COVER_TAP_DEEP, M3_TAP)
     pf.mounts(s, "wrist bracket 1")
     return s
 

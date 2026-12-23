@@ -5,21 +5,23 @@ The one list. A line goes when it is done; git keeps it. What has to be bought a
 ## 1. Before the metal is ordered
 
 - [ ] The look is with the owner ([`looks.md`](looks.md)). Until it is settled, only what the new motors force is redrawn.
+- [ ] The skin is designed again (owner, 2026-12-24); the old covers are out. **Before the metal is ordered:** only the upper arm has threads to spare for it, the other parts need holes. With it: seats for two small fans, 1.5 mm to the boards, and the loads summed again with its weight.
+- [ ] The Fusion model follows the STEP files: it still has the old upper arm, its lid and the covers.
+- [ ] The review of fasteners and small parts, with the owner ([`fasteners.md`](fasteners.md)). Closed when each point there is decided and drawn.
 - [ ] The owner weighs the three third clampings again.
 - [ ] The ISO 9409 pattern checked against the standard or a bought tool.
 - [ ] Shop drawings, with the notes of [`mechanics.md`](mechanics.md) and the table of [`accuracy.md`](accuracy.md). An independent reviewer checks each against the STEP file and the joint's drawing.
 - [ ] The two kinds of centring plug drawn and ordered with the parts.
-- [ ] The rules learnt for one-sided, 3-axis parts written up as a skill.
+- [ ] The rules for milled parts: written up as the skill `design-for-cnc`. Closed when the owner has read it and agrees.
 
 ## 2. Things that are only outlines yet
 
 - [ ] A camera chosen, and its printed head, the posts and the yoke drawn as parts. Then `python CAD/fasteners.py` prints "first value" beside none of their screws.
 - [ ] The shoulder cameras' cables, and those of the low ones, drawn.
 - [ ] A holder or clamp within 30 mm of each friction plug, and that rule in `CAD/room.py`.
-- [ ] What holds the forearm board, and the clamps on the backs of J2 and J3. EYOU's M2 threads there are not used unless its manual allows it; until then a printed bridge under the covers' screws.
+- [ ] What holds the forearm board, and the clamps on the backs of J2 and J3. EYOU's M2 threads there are not used unless its manual allows it; until then a printed bridge.
 - [ ] Each of our boards laid out inside its room (the owner).
 - [ ] A thin sleeve over the four safety wires through the bores of J1 to J3, so that the trunk cannot rub through to them. It fits: J1 would be 38 % full.
-- [ ] When the covers are next redrawn: seats for two small fans, and 1.5 mm to the boards.
 
 ## 3. With the first joint on the bench
 
@@ -61,7 +63,7 @@ EYOU is not asked; the joint is. The arm is not put together before one runs.
 - [ ] CAN an hour without an error, all joints speeding up and the heater switching.
 - [ ] One wire pulled at a time while the arm holds a pose: all joints stop each time.
 - [ ] The UPS's plug pulled at the wall, holding 2 kg and moving. Then the emergency stop with the safety line left connected.
-- [ ] The converter on the forearm with the cover on, 30 minutes at a long print's load: below 60 °C beside J3 and J4.
+- [ ] The converter on the forearm with the skin on, 30 minutes at a long print's load: below 60 °C beside J3 and J4.
 - [ ] The gripper with the power cut: a full cup stays held, upright, for a minute.
 - [ ] A tool taken off and put back ten times: the tip returns within 0.06 mm.
 

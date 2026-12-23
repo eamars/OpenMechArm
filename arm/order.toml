@@ -155,17 +155,9 @@ do = "In the forearm: the plugs into J4's first sockets, then the board over the
 adds = ["J4 plug, power", "J4 plug, CAN", "J4 plug, safety", "wires, power to J4",
         "forearm board", "wire clamp, forearm board", "wires, through the elbow joint", "wires, elbow joint to forearm board", "wires, forearm board to J4 and through it"]
 [[step]]
-do = "In the upper arm's pocket: the clamp, the earth lug, the wires"
-adds = ["wire clamp, upper arm's shoulder end", "earth lug, upper arm", "wires, shoulder joint to elbow joint"]
-[[step]]
-apart = "lid"
-do = "The elbow's T onto the lid, nuts behind it"
-adds = ["upper arm lid", "trunk T, elbow", "T board, elbow"]
-[[step]]
-takes = ["lid"]
-do = "The lid onto the upper arm with its 17 screws. Ten wider holes stay open: the covers' screws pass there into threads of their own. J3's plugs and its tap, the clamp on its back"
-adds = ["J3 plug, power", "J3 plug, cap", "J3 plug, CAN", "J3 plug, CAN 2", "J3 plug, safety", "J3 plug, safety 2", "wires, tap to J3", "wire clamp, elbow joint's back"]
-screws = ["lid to upper arm"]
+do = "On the upper arm's outer face: the clamp, the earth lug, the wires between the two rows of threads, the elbow's T beside them. J3's plugs and its tap, the clamp on its back"
+adds = ["wire clamp, upper arm's shoulder end", "earth lug, upper arm", "wires, shoulder joint to elbow joint", "trunk T, elbow", "T board, elbow",
+        "J3 plug, power", "J3 plug, cap", "J3 plug, CAN", "J3 plug, CAN 2", "J3 plug, safety", "J3 plug, safety 2", "wires, tap to J3", "wire clamp, elbow joint's back"]
 [[step]]
 do = "Check every joint's zero with its zero pin once more, and store it. Then each joint from stop to stop: the printed dummies by hand; real joints slowly under power, or by hand with the brake opened by command and the arm held"
 adds = []
@@ -175,10 +167,6 @@ adds = ["camera yoke, root", "camera yoke, spine", "camera yoke, crossbar", "cam
         "camera yoke, boom, upper arm's side", "camera yoke, post, upper arm's side",
         "base camera post, open side", "base camera post, open side, column",
         "base camera post, upper arm's side", "base camera post, upper arm's side, column"]
-[[step]]
-do = "The covers: over the shoulder, the upper arm, the elbow, the forearm and J5, and the four panels round the base. The base's rear panel goes over the cable"
-adds = ["shoulder cover", "upper arm cover", "elbow cover", "forearm cover", "J5 cover", "base front cover", "base left cover", "base rear cover", "base right cover"]
-screws = ["shoulder cover", "upper arm cover", "elbow cover", "forearm cover", "J5 cover", "base front cover", "base left cover", "base rear cover", "base right cover"]
 [[step]]
 do = "If a wrist camera is wanted: its wires into their slot, its bracket onto the flange's ear"
 adds = ["wires, flat in the tool flange's middle, to the camera", "wires, flat in the tool flange's slot, to the camera's ear",

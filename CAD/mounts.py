@@ -2,17 +2,19 @@
 
 The drawing scripts drill these holes (parts_fusion.mounts); fit.py checks on the drawn parts that each is there, that the
 thing it is for stands over it, that tap, screw and key get to it, that enough of the screw is in metal and its end meets nothing.
-When each thing is fitted: arm/order.toml. The joints, the parts themselves and the covers have their screws in screws.py.
+When each thing is fitted: arm/order.toml. The joints and the parts themselves have their screws in screws.py.
 Plain data, no packages.
 
 Each line: the part; what stands there, by its names in arm/bought.toml ("spare: ..." = nothing yet); the thread; how deep the hole is
 drawn, mm; how far the screw goes in, mm; the way it goes in; where, on the part's face, mm, in the arm's own frame and zero pose.
 """
 
-DRILL = {"M3": 2.5, "M4": 3.3, "M6 hand screw": 5.0, "M3 nut": 3.2, "pin Ø3": 3.0, "pin Ø4": 4.0}    # drawn at the drill size; the shop taps them
-THREAD = {"M3": 3.0, "M4": 4.0, "M6 hand screw": 6.0, "M3 nut": 3.2, "pin Ø3": 3.0, "pin Ø4": 4.0}    # as wide as the hole is in the end
-HEAD = {"M3": 5.5, "M4": 7.0, "M6 hand screw": 14.0, "M3 nut": 5.5, "pin Ø3": 3.0, "pin Ø4": 4.0}
-KEY = {"M3": 2.5, "M4": 3.0, "M6 hand screw": 4.0, "M3 nut": 2.5, "pin Ø3": 3.0, "pin Ø4": 4.0}
+import dims
+
+DRILL = {"M3": 2.5, "M4": 3.3, "M6 hand screw": 5.0, "pin Ø3": 3.0, "pin Ø4": 4.0}    # drawn at the drill size; the shop taps them
+THREAD = {"M3": 3.0, "M4": 4.0, "M6 hand screw": 6.0, "pin Ø3": 3.0, "pin Ø4": 4.0}    # as wide as the hole is in the end
+HEAD = {"M3": 5.5, "M4": 7.0, "M6 hand screw": 14.0, "pin Ø3": 3.0, "pin Ø4": 4.0}
+KEY = {"M3": 2.5, "M4": 3.0, "M6 hand screw": 4.0, "pin Ø3": 3.0, "pin Ø4": 4.0}
 
 DOWN, UP, IN_X, IN_Y, OUT_Y = (0, 0, -1), (0, 0, 1), (-1, 0, 0), (0, 1, 0), (0, -1, 0)
 FLANGE_FACE, AXIS_Z = 638.9, 191.0
@@ -22,6 +24,11 @@ BASE_M3 = 7.0               # M3 is not tapped through 12 mm: from below, a wide
 def on_flange(x, y):
     """A place on the tool flange's front, given in the tool face's frame."""
     return FLANGE_FACE, -y, AXIS_Z + x
+
+
+def on_upper_arm(step, side):
+    """A place in the two rows of threads on the upper arm's outer face: the step along the bar from the shoulder, and which row."""
+    return dims.UPPER_ROW + dims.UPPER_ROW_STEP * step, 77.0, AXIS_Z + side * dims.UPPER_ROW_OFF
 
 
 MOUNTS = [
@@ -53,12 +60,12 @@ MOUNTS = [
     ("shoulder bracket", ["T board carrier, shoulder, foot"], "M3", 8.0, 6.0, IN_Y, [(13.0, -41.0, 138.8)]),
     ("shoulder bracket", ["camera yoke, root"], "M3", 8.0, 6.0, IN_Y, [(-17.0, -41.0, 138.8), (0.0, -41.0, 138.8)]),      # clear of the two foot screws at x = ±6
     ("shoulder bracket", ["camera yoke, root"], "pin Ø3", 7.5, 6.0, IN_Y, [(-11.5, -41.0, 138.8)]),
-    # the upper arm, right through its pocket's floor, 5 thick: the spacer or the forearm lies behind; and its lid
-    ("upper arm", ["wire clamp, upper arm's shoulder end"], "M3", 6.0, 4.5, OUT_Y, [(16.0, 52.0, 182.5), (16.0, 52.0, 199.5)]),
-    ("upper arm", ["earth lug, upper arm"], "M3", 6.0, 4.5, OUT_Y, [(76.0, 52.0, 175.5)]),
-    ("upper arm", ["spare: cable clips"], "M3", 6.0, 4.5, OUT_Y, [(75.0, 52.0, 205.0), (135.0, 52.0, 205.0), (215.0, 52.0, 205.0)]),
-    ("upper arm", ["spare: a motion sensor"], "M3", 6.0, 4.5, OUT_Y, [(100.0, 52.0, 170.0), (120.3, 52.0, 170.0)]),
-    ("upper arm lid", ["trunk T, elbow", "T board, elbow"], "M3 nut", 3.0, 5.0, OUT_Y, [(204.0, 79.0, 216.0), (242.0, 79.0, 216.0)]),
+    # the upper arm's outer face: two rows of ten, 19 apart along the bar and 30 across it (dims.UPPER_ROW)
+    ("upper arm", ["wire clamp, upper arm's shoulder end"], "M3", 8.0, 6.0, OUT_Y, [(16.0, 77.0, 182.5), (16.0, 77.0, 199.5)]),
+    ("upper arm", ["earth lug, upper arm"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(0, -1)]),
+    ("upper arm", ["trunk T, elbow", "T board, elbow"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(6, 1), on_upper_arm(8, 1)]),
+    ("upper arm", ["spare: wire clips and boards"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(k, -1) for k in range(1, 10)]),
+    ("upper arm", ["spare: wire clips and boards"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(k, 1) for k in (0, 1, 2, 3, 4, 5, 7, 9)]),
     # the forearm, right through its pocket's floor, 6 thick: the elbow joint or the upper arm lies behind
     ("forearm", ["converter"], "M3", 7.0, 6.8, IN_Y, [(x, 36.5, z) for x in (336.1, 386.9) for z in (166.85, 215.15)]),      # M3 x 20 with a washer
     ("forearm", ["wire clamp, forearm's elbow end"], "M3", 7.0, 5.5, IN_Y, [(313.5, 36.5, 182.5), (313.5, 36.5, 199.5)]),

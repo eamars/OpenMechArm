@@ -34,7 +34,7 @@ REFIX = 7.5                         # minutes to screw a plate down through its 
 CLAMP, METAL = 10.0, 13.0           # minutes for one clamping, and for 1 kg of block: about 4 USD of metal at 20 USD a machine hour (docs/mechanics.md)
 
 LAST = ("base plate", "base top", "upper arm", "forearm", "forearm end wall", "tool flange")       # their outline is cut last, the plate screwed down
-MADE_OF = {"upper arm": ["upper arm", "upper arm spacer", "upper arm lid"], "forearm": ["forearm", "forearm end wall"], "base": ["base plate", "base top", "base post 1"]}
+MADE_OF = {"upper arm": ["upper arm", "upper arm spacer"], "forearm": ["forearm", "forearm end wall"], "base": ["base plate", "base top", "base post 1"]}
 BODY = {"base": 0, "shoulder bracket": 1, "upper arm": 2, "forearm": 3, "wrist bracket 1": 4, "wrist bracket 2": 5}
 
 

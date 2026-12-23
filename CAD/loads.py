@@ -126,7 +126,8 @@ def main() -> int:
     big_tilt, big_torque = j2["bending_moment"], j2["momentary_torque"]
     out.append(("upper arm", "elbow joint's ring screws slipping, 12 x M3 on Ø74", elbow_torque, 12 * f3 * FRICTION * 0.037, "N·m"))
     out.append(("upper arm", "shoulder joint's output screws slipping, 16 x M3 on Ø62", big_torque, 16 * f3 * FRICTION * 0.031, "N·m"))
-    edge, across, twist = tray(D.UPPER_WIDE, D.UPPER_THICK, D.UPPER_RIM, D.UPPER_FLOOR)
+    wide, thick = D.UPPER_WIDE, D.UPPER_THICK       # a solid bar
+    edge, across, twist = thick * wide ** 2 / 6, wide * thick ** 2 / 6, wide * thick ** 2 / (3 + 1.8 * thick / wide)
     out.append(("upper arm", "bent on edge by the shoulder's limit torque", big_torque * 1000 / edge, YIELD, "MPa"))
     out.append(("upper arm", "bent across its thickness by the shoulder bearing's limit", big_tilt * 1000 / across, YIELD, "MPa"))
     out.append(("upper arm", "twisted by the elbow bearing's limit", j3["bending_moment"] * 1000 / twist, 0.58 * YIELD, "MPa"))

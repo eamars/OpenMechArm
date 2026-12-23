@@ -1,4 +1,4 @@
-"""How far does each joint turn before something meets? On the drawn parts (STEP files), covers included.
+"""How far does each joint turn before something meets? On the drawn parts (STEP files).
 
 Run:  python CAD/travel.py          (about half a minute)
 
@@ -39,9 +39,8 @@ import dynamics  # noqa: E402
 
 # which joint each part turns with (0 = the bench)
 LINK = {"base plate": 0, "base top": 0, "base post 1": 0, "base post 2": 0, "base post 3": 0, "base post 4": 0,
-        "base front cover": 0, "base left cover": 0, "base rear cover": 0, "base right cover": 0,
-        "shoulder bracket": 1, "shoulder cover": 1, "upper arm": 2, "upper arm lid": 2, "upper arm spacer": 2, "upper arm key": 2, "upper arm cover": 2, "elbow cover": 2,
-        "forearm": 3, "forearm end wall": 3, "forearm cover": 3, "wrist bracket 1": 4, "J5 cover": 4, "wrist bracket 2": 5, "tool flange": 6}
+        "shoulder bracket": 1, "upper arm": 2, "upper arm spacer": 2, "upper arm key": 2,
+        "forearm": 3, "forearm end wall": 3, "wrist bracket 1": 4, "wrist bracket 2": 5, "tool flange": 6}
 NEAR = 2.0                  # mm a tool has to keep from everything it is turned past
 CLEAR = 0.5                 # mm everything else has to keep at a joint's limit
 PAST = 2.0                  # degrees between a joint's limit and its stop

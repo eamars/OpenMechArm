@@ -155,40 +155,10 @@ material = "aluminium"
 step = "base/base-post-1"
 
 [[part]]
-name = "base front cover"
-moves_with = "bench"
-material = "ABS"
-step = "covers/base-front-cover"
-
-[[part]]
-name = "base left cover"
-moves_with = "bench"
-material = "ABS"
-step = "covers/base-left-cover"
-
-[[part]]
-name = "base rear cover"
-moves_with = "bench"
-material = "ABS"
-step = "covers/base-rear-cover"
-
-[[part]]
-name = "base right cover"
-moves_with = "bench"
-material = "ABS"
-step = "covers/base-right-cover"
-
-[[part]]
 name = "shoulder bracket"
 moves_with = "J1"
 material = "aluminium"
 step = "shoulder/shoulder-bracket"
-
-[[part]]
-name = "shoulder cover"
-moves_with = "J1"
-material = "ABS"
-step = "covers/shoulder-cover"
 
 [[part]]
 name = "upper arm"
@@ -209,24 +179,6 @@ material = "aluminium"
 step = "shoulder/upper-arm-key"
 
 [[part]]
-name = "upper arm lid"
-moves_with = "J2"
-material = "aluminium"
-step = "shoulder/upper-arm-lid"
-
-[[part]]
-name = "upper arm cover"
-moves_with = "J2"
-material = "ABS"
-step = "covers/upper-arm-cover"
-
-[[part]]
-name = "elbow cover"
-moves_with = "J2"
-material = "ABS"
-step = "covers/elbow-cover"
-
-[[part]]
 name = "forearm"
 moves_with = "J3"
 material = "aluminium"
@@ -239,22 +191,10 @@ material = "aluminium"
 step = "forearm/forearm-end-wall"
 
 [[part]]
-name = "forearm cover"
-moves_with = "J3"
-material = "ABS"
-step = "covers/forearm-cover"
-
-[[part]]
 name = "wrist bracket 1"
 moves_with = "J4"
 material = "aluminium"
 step = "wrist/wrist-bracket-1"
-
-[[part]]
-name = "J5 cover"
-moves_with = "J4"
-material = "ABS"
-step = "covers/J5-cover"
 
 [[part]]
 name = "wrist bracket 2"

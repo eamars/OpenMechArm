@@ -11,7 +11,7 @@ Run:  python CAD/fit.py          (well under a minute)
   mounts     what stands on the metal is bolted to it: every hole of mounts.py is drawn, with metal round it, a tap gets to it, the
              thing it is for covers it, a key gets to its screw, enough of the screw is in metal and its end meets nothing; and nothing
              stands on metal, or on a joint, that neither mounts.py nor arm/held.toml says how it is held
-  zero pins  a pin finds its way through both sides of every joint, with only covers and tool taken off
+  zero pins  a pin finds its way through both sides of every joint, with only the tool and its camera taken off
 """
 
 from __future__ import annotations
@@ -60,7 +60,7 @@ def seats(shape, d, into, joint, radius):
 
 def screw_places(group, drawn, joints):
     """The point under each head of one group of screws.SCREWS, and the way the screws go. A hole that another group's screw
-    comes through from further out is that group's: a cover's screw through the lid under it."""
+    comes through from further out is that group's: a cover's screw through a part under it."""
     name, _, _, _, _, part, d, _, circle, into, *_ = group
     at, into = seats(drawn[part], d, into, joints[circle[0]] if circle else None, circle[1] if circle else 0), np.array(into, float)
     if circle is None:
@@ -178,7 +178,7 @@ def mounted(i):
     """What is wrong with one line of mounts.py, in words."""
     part, things, thread, deep, long, into, places = mounts.MOUNTS[i]
     all_, _ = everything()
-    into, wrong, spare, pin, nut = np.array(into, float), [], things[0].startswith("spare"), thread.startswith("pin"), thread.endswith("nut")
+    into, wrong, spare, pin = np.array(into, float), [], things[0].startswith("spare"), thread.startswith("pin")
     metal = solids.Probe(solids.parts()[part])
     holes, own_metal = [h for h in metal.rounds() if h["whole"]], [(part, metal.shape, _box(metal.shape))]
     around = np.cross(into, [1, 0, 0] if abs(into[0]) < .9 else [0, 1, 0])
@@ -189,7 +189,7 @@ def mounted(i):
     there = [q for t in ([part] if spare else things) for q in in_the_way(t)]
     there = [q for q in there if q[0] != part and q[0] not in things]
     behind = [(n, s, _box(s)) for n in [*solids.parts(), *solids.joints()] if n != part for s in all_[n]]
-    size = 0.0 if pin or nut else float(thread.split()[0][1:])
+    size = 0.0 if pin else float(thread.split()[0][1:])
     for at in (np.array(p, float) for p in places):
         where = f"{part}, {thread} at {', '.join(f'{c:g}' for c in at)}"
         hole = [h for h in holes if abs(abs(h["axis"] @ into) - 1) < 1e-3 and abs(2 * h["r"] - mounts.DRILL[thread]) < .05
@@ -210,9 +210,9 @@ def mounted(i):
             wrong.append(f"{where}: only {min(long, high):.1f} mm of thread")
         if long > high - .5 and not through:
             wrong.append(f"{where}: the screw goes {long:g} mm in and meets the end of its hole")
-        end = hits(solids.cylinder(at + min(high, long) * into, at + (long + .3) * into, 6.4 if nut else mounts.THREAD[thread]), behind) if long + .3 > high else []
+        end = hits(solids.cylinder(at + min(high, long) * into, at + (long + .3) * into, mounts.THREAD[thread]), behind) if long + .3 > high else []
         if end:
-            wrong.append(f"{where}: the screw goes {long:g} mm in and its {'nut' if nut else 'end'} meets {', '.join(end)}")
+            wrong.append(f"{where}: the screw goes {long:g} mm in and its end meets {', '.join(end)}")
         if size and hits(solids.cylinder(at - TAP[0] * into, at - KEY_LONG * into, TAP[1]), own_metal):
             wrong.append(f"{where}: no room for a tap's holder")
         if not spare:
@@ -262,7 +262,8 @@ def zero_pin(name):
     if not both:
         return f"{name}: its two sides have no zero pin's hole in line"
     foot, low, high = both[0]
-    things = [q for q in in_the_way("shoulder cover", before=True)]
+    all_ = everything()[0]
+    things = [(n, s, _box(s)) for n in order.there(tuple(all_), "camera bracket", None, True) for s in all_[n]]
     ways = [hits(solids.cylinder(foot + p * a, foot + q * a, d - .1), things) for p, q in ((low + .2, high + ZERO_PIN_LONG[name]), (low - ZERO_PIN_LONG[name], high - .2))]
     return "" if not all(ways) else f"{name}: its zero pin cannot be put in: {', '.join(ways[0])} on one side, {', '.join(ways[1])} on the other"
 
@@ -332,10 +333,11 @@ def main() -> int:
         print(f"What stands on the metal: {sum(len(m[6]) for m in mounts.MOUNTS)} holes in {len(mounts.MOUNTS)} groups,", "with faults" if wrong else "all drawn, each under its thing and in reach of tap and key; nothing else stands loose")
         both = [w for ws in shares for w in ws]
         bad += both
-        print("Covers' screws:", "with faults" if both else "each holds its cover and nothing else")
+        if any(g[5].endswith("cover") for g in SCREWS):
+            print("Covers' screws:", "with faults" if both else "each holds its cover and nothing else")
         shut = [z for z in zeros if z]
         bad += shut
-        print("Zero pins:", "with faults" if shut else "all six go in with only covers and tool taken off")
+        print("Zero pins:", "with faults" if shut else "all six go in with only the tool and its camera taken off")
     for b in bad:
         print("FAIL ", b)
     print("Verdict:", f"FAIL, {len(bad)} faults" if bad else "pass")

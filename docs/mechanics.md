@@ -12,9 +12,11 @@ print them from the drawn parts (`python check.py -v`). The main ones are in the
 | Wrist | in line: roll, pitch, roll, with the three axes meeting in one point | the tool stays on the forearm's centre line, and the joint angles split into two small problems. An offset wrist puts the tool 70 mm to the side. A differential wrist puts belts and bevel gears after the joint's own encoder, so their play cannot be seen or corrected |
 | Base | bolted to a wooden bench, eight M8 with a backing plate. The work (print bed, trickler) stands on the same metal plate as the arm, so that a moving bench moves both | the bench is probably the softest thing under the arm |
 | The spare RU124 bearing | stays in reserve | the base joint carries the load several times over. Two stiff bearings on one axis fight each other, so it would need a flex plate and two more precision parts |
-| Upper arm, forearm | the same kind of part: a 30 mm plate with one deep pocket | the cable runs in the pocket; two tall edges make it stiff without weight |
-| Upper arm's lid | 2 mm sheet, 17 screws. **It is structure, not a cover** | open, the arm twists three times as much |
-| Forearm | two pieces: the plate and an end wall, six M4 and two Ø4 pins | in one piece a cutter would have to reach 165 mm along the plate to make J4's seat |
+| Metal and plastic | metal is the skeleton, printed parts are the skin. Strength is reckoned on the bare metal; the skin counts as dead weight only | owner, 2026-12-24 |
+| Upper arm | one solid bar, 52 mm wide and 30 thick between two round ends. No pocket, no lid, no channel for the cable | alone it is as stiff as the pocketed bar with its 2 mm lid was, and stronger, for 0.3 kg more. The skin will hide the cable (owner, 2026-12-24) |
+| Holes on the upper arm | two rows of ten M3 threads, 19 mm apart along the bar and 30 across, on the outer face | one pattern for wire clips, boards and later the skin. The T board's two holes are two steps apart |
+| Forearm | a 30 mm plate with one deep pocket | the cable runs in the pocket; two tall edges make it stiff without weight |
+| Forearm's end | two pieces: the plate and an end wall, six M4 and two Ø4 pins | in one piece a cutter would have to reach 165 mm along the plate to make J4's seat |
 | Brackets | each from one block | bolted plates come out heavier, or weak where a thin edge has to carry bending |
 | Bought tube for the forearm | dropped | friction alone would have set its turn and its length |
 | Finish on the metal | none: as machined | any finish moves the fits (owner, 2026-12-23) |
@@ -79,7 +81,7 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - The four posts: one length, as a set.
 - Base plate: M3 threads 7 mm deep and no deeper. Shoulder bracket's rear edge: a cutting tap, only 1 mm of metal is left.
 - Wrist bracket 1: stock for the vice is left under J4's face and faced off last. Never gripped across J5's pocket.
-- Upper arm: rough the pocket, let it rest, clamp again, finish. It may bow otherwise.
+- Upper arm: 20 screw holes are sunk 25 mm deep from the outer face, Ø6.5, flat at the bottom. That is all a Ø6 cutter reaches.
 - Slopes may be left in steps.
 - One bare spot for a toothed washer under each joint, and one under each earth lug. The wire slots' edges broken by hand.
 - Marks: the top plate's front, and the side each joint's sockets point to.
@@ -91,8 +93,11 @@ the wires lie flat on the bracket, run backwards under J6 and come up behind it,
 
 The tight place is the way out of the base joint's bore: a right angle under the shoulder joint, with hardly more room than the wires need.
 
-## Covers
+## The skin
 
-- Printed in ABS, outer face on the bed, no support. They carry no load and have screws and holes of their own (owner, 2026-12-23).
-- They have air slots 3 mm wide, low and high: warm air passes, a finger does not.
-- The arm's look is the owner's to take up again: [`looks.md`](looks.md).
+None is drawn: the printed covers were taken out on 2026-12-24, to be designed again (owner). Git keeps the old ones. What holds for the next:
+
+- It carries no load, and has screws and holes of its own (owner, 2026-12-23). In strength sums it is dead weight only (owner, 2026-12-24).
+- Printed in ABS, outer face on the bed, no support.
+- Air slots 3 mm wide, low and high: warm air passes, a finger does not.
+- The look is the owner's to take up again: [`looks.md`](looks.md).

@@ -46,7 +46,7 @@ ASSUMED = {
 COPPER = [40.0, 40.0, 30.0, 10.0, 10.0, 10.0]
 BRAKE = [8.0, 8.0, 8.0, 3.0, 3.0, 3.0]
 THROUGH = [0.5, 0.5, 0.4, 0.2, 0.2, 0.2]
-DARK = 0.85                 # the joints' black housings and the printed covers
+DARK = 0.85                 # the joints' black housings and a printed skin
 COVER_WALL = 0.17 / 0.002   # W/m2.K through 2 mm of ABS
 SIZE = 0.1                  # m: the height the rising air is reckoned over
 FAN = 20.0                  # W/m2.K where a small fan blows over a joint's housing (assumed: 15 to 25 for a few m/s)
@@ -54,7 +54,7 @@ FAN = 20.0                  # W/m2.K where a small fan blows over a joint's hous
 # the metal between the joints: (name, the drawn parts in it, the joint whose ring it holds, the joint whose output it sits on)
 METAL = [("base", ("base plate", "base top", "base post 1", "base post 2", "base post 3", "base post 4"), "J1", None),
          ("shoulder bracket", ("shoulder bracket",), "J2", "J1"),
-         ("upper arm", ("upper arm", "upper arm lid", "upper arm spacer", "upper arm key"), "J3", "J2"),
+         ("upper arm", ("upper arm", "upper arm spacer", "upper arm key"), "J3", "J2"),
          ("forearm", ("forearm", "forearm end wall"), "J4", "J3"),
          ("wrist bracket 1", ("wrist bracket 1",), "J5", "J4"),
          ("wrist bracket 2", ("wrist bracket 2",), "J6", "J5"),
@@ -100,7 +100,7 @@ def film(rise, shine, mean):
 
 
 class Arm:
-    def __init__(self, which=0, covers=True, anodised=False, fan=(), **changed):
+    def __init__(self, which=0, covers=False, anodised=False, fan=(), **changed):
         self.a = {k: v[which] for k, v in ASSUMED.items()} | changed
         self.covers, self.fan = covers, fan
         if anodised:
@@ -219,7 +219,7 @@ def figures(results, arm, heat, plate):
         ax.set_xlabel("housing warmer than the air round it, degrees", fontsize=9.5)
         dress(ax, job[0].upper() + job[1:])
         ax.title.set_fontsize(10.5)
-    fig.suptitle("How warm each joint's housing gets, covers on, no fan. Bar: as expected. Whiskers: every assumption kind, and every one unkind",
+    fig.suptitle("How warm each joint's housing gets, no skin, no fan. Bar: as expected. Whiskers: every assumption kind, and every one unkind",
                  x=0.012, ha="left", fontsize=12, color="#333")
     fig.tight_layout(rect=(0, 0, 1, 0.94))
     fig.savefig(out / "heat-joints.png", dpi=110)
@@ -248,7 +248,7 @@ def main() -> int:
         print(f"  {name:<18}{area * 1e4:6.0f} cm2 {weight:6.2f} kg {arms[0].to_air(name, 20.0, ROOM + 20.0):5.2f} W/K")
     print("A joint's own housing to the air, 20 degrees warmer: " + ", ".join(
         f"{n} {Arm(0, covers=c, fan=f).to_air(n, 20.0, ROOM + 20.0):.2f} W/K {label}" for n in ("J2", "J5")
-        for label, c, f in (("under its cover", True, ()), ("bare", False, ()), ("with a fan", True, ("J2", "J5")))))
+        for label, c, f in (("bare", False, ()), ("under a printed skin", True, ()), ("with a fan", False, ("J2", "J5")))))
     print(f"Into the metal that holds its ring: J2 {arms[0].links[arms[0].names.index('shoulder bracket'), 1]:.1f} W/K, J5 {arms[0].links[arms[0].names.index('wrist bracket 1'), 4]:.1f} W/K")
 
     results = {}
@@ -272,7 +272,7 @@ def main() -> int:
     job = "holding 2 kg stretched, for good"
     held, extra, plate = jobs()[job]
     print(f"\nWhat would change it ({job}; J2's housing over the room, expected / unkind):")
-    for label, kw in (("as drawn: covers on, bare metal, no fan", {}), ("covers off", dict(covers=False)), ("the metal anodised black", dict(anodised=True)),
+    for label, kw in (("as drawn: no skin, bare metal, no fan", {}), ("under a printed skin", dict(covers=True)), ("the metal anodised black", dict(anodised=True)),
                       ("a fan on J2", dict(fan=("J2",))), ("a fan on J2 and the metal anodised", dict(fan=("J2",), anodised=True)),
                       ("the joint on a paste or pad instead of dry metal (contact x 3)", None)):
         row = []

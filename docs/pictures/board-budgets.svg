@@ -58,8 +58,8 @@
 <text x="30.0" y="324.0" font-size="12.5" text-anchor="start" fill="#1f2933">Wires leave over any edge: a lug turns on its screw before it is tightened. That is what lets one board fit all three places.</text>
 <text x="30.0" y="343.0" font-size="12.5" text-anchor="start" fill="#1f2933">Small plugs (CAN C in and out, lights, two temperature leads) stand on the board; their wires share the top 10 mm.</text>
 <text x="30.0" y="362.0" font-size="12.5" text-anchor="start" fill="#1f2933">Base: on two 5 mm standoffs in the base plate, in front of the base joint. Free all round: 7 mm to the posts.</text>
-<text x="30.0" y="381.0" font-size="12.5" text-anchor="start" fill="#1f2933">Shoulder: on a printed carrier behind the shoulder joint, on three screws in the foot's rear edge. The tightest place: 0.5 mm to the cover.</text>
-<text x="30.0" y="400.0" font-size="12.5" text-anchor="start" fill="#1f2933">Elbow: on two 5 mm standoffs on the lid, nuts behind it, beside the window the trunk comes out of. 1 mm to the cover's screw boss.</text>
+<text x="30.0" y="381.0" font-size="12.5" text-anchor="start" fill="#1f2933">Shoulder: on a printed carrier behind the shoulder joint, on three screws in the foot's rear edge. The skin stays 1.5 mm off it.</text>
+<text x="30.0" y="400.0" font-size="12.5" text-anchor="start" fill="#1f2933">Elbow: on two 5 mm standoffs on the upper arm's outer face, in its rows of threads, beside the trunk. The skin stays 1.5 mm off it.</text>
 <text x="30.0" y="459.0" font-size="16" text-anchor="start" fill="#1f2933" font-weight="600">Flange board</text>
 <rect x="110.0" y="503.0" width="180.0" height="113.4" rx="6" fill="#d9ead3" stroke="#1f2933" stroke-width="1.2"/>
 <rect x="110.0" y="538.4" width="180.0" height="78.0" rx="0" fill="none" stroke="#52606d" stroke-width="1" stroke-dasharray="4 3"/>

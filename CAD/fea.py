@@ -49,9 +49,6 @@ LINKS = {
     "wrist bracket 2": (["wrist/wrist-bracket-2.step"], "J5", "J6"),
     "tool flange": (["wrist/tool-flange.step"], "J6", "tool"),      # the tool's plate lies on its rim and is taken as rigid
 }
-# A lid touches its part only round its screws: it is modelled LID_GAP clear of it, on a Ø7.5 pad at each
-LID = {"upper arm": "shoulder/upper-arm-lid.step"}
-LID_GAP, LID_PAD = 0.6, 7.5
 
 
 def joints():
@@ -66,20 +63,7 @@ def joints():
     return out
 
 
-def lid(step):
-    """The upper arm's lid on its pads, in the shape open in gmsh."""
-    occ, js = gmsh.model.occ, joints()
-    sheet = occ.importShapes(str(HERE / step))
-    y = js["J3"]["ring"][1] - D.PHU17_SEAT + D.UPPER_THICK
-    occ.translate(sheet, 0, LID_GAP, 0)
-    screws = [("J2", x, side * z) for x, z in D.LID_SCREWS for side in (-1, 1)]
-    screws += [("J2", x, z) for x, z in D.LID_SCREWS_SHOULDER] + [("J3", x, z) for x, z in D.LID_SCREWS_ELBOW]
-    pads = [(3, occ.addCylinder(js[j]["face"][0] + x, y - 1, js[j]["face"][2] + z, 0, LID_GAP + D.LID_THICK + 1, 0, LID_PAD / 2))
-            for j, x, z in screws]
-    return occ.fuse(sheet, pads)[0]
-
-
-def mesh(steps, size, lid_step=None, finest=5):
+def mesh(steps, size, finest=5):
     """Nodes (mm) and 10-node tetrahedra of STEP files as one body, or of the shape already open in gmsh. Round holes and
     corners the elements become up to `finest` times smaller than `size`."""
     if steps:
@@ -89,15 +73,13 @@ def mesh(steps, size, lid_step=None, finest=5):
         bodies = [gmsh.model.occ.importShapes(str(HERE / step)) for step in steps]
         for other in bodies[1:]:
             bodies[0] = gmsh.model.occ.fuse(bodies[0], other)[0]
-        if lid_step:
-            gmsh.model.occ.fuse(bodies[0], lid(lid_step))
         gmsh.model.occ.synchronize()
         if len(gmsh.model.getEntities(3)) != 1:
             raise RuntimeError(f"{steps} do not touch")
     gmsh.option.setNumber("Mesh.MeshSizeMax", size)
     gmsh.option.setNumber("Mesh.MeshSizeMin", size / finest)
     gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", 14)
-    gmsh.option.setNumber("Mesh.Algorithm3D", 1 if lid_step else 10)        # 10 is quicker, but crashes on some lids
+    gmsh.option.setNumber("Mesh.Algorithm3D", 10)
     gmsh.option.setNumber("General.NumThreads", 8)
     gmsh.model.mesh.generate(3)
     gmsh.model.mesh.setOrder(2)
@@ -251,7 +233,7 @@ def link(name, size):
                   "spec": {"out_d": D.ISO_CENTRE_D, "ring_d": D.FLANGE_D} | {k: six[k] for k in ("bending_moment", "momentary_torque")}}
     steps, a, b_ = LINKS[name]
     ja, jb = js[a], js[b_]
-    x, tets = mesh(steps, size * (1.6 if name in LID else 1), LID.get(name))      # a thin sheet makes many elements
+    x, tets = mesh(steps, size)
     held = on_face(x, ja["face"], ja["axis"], 0, ja["spec"]["seat_d"])    # the output's face
     moved = on_face(x, jb["ring"], jb["axis"], jb["spec"]["out_d"], jb["spec"]["ring_d"])
     if len(held) < 20 or len(moved) < 20:

@@ -27,8 +27,7 @@ ATTR_GROUP = "OpenMechArm"
 ATTR_JOINT = "joint"
 ATTR_PART = "part"
 DENSITY = 2.70e-6           # kg per mm³, aluminium 6061
-COVER_DENSITY = 1.05e-6     # ABS
-METAL, COVER = "Dark Grey", "White"     # dark metal, light covers
+METAL = "Dark Grey"
 
 
 # ---------------------------------------------------------------- geometry, in mm

@@ -139,7 +139,7 @@ mass = 0.012
 name = "trunk T, elbow"
 not_with = "boards"
 on = "J2"
-box = [[193.0, 79.1, 208.5], [245.0, 87.7, 227.5]]
+box = [[178.0, 77.1, 196.5], [230.0, 85.7, 215.5]]
 mass = 0.012
 
 # ================================================================ our own boards (docs/electrics.md): fitted = "boards"
@@ -176,7 +176,7 @@ mass = 0.001
 name = "T board, elbow"
 on = "J2"
 fitted = "boards"
-box = [[200.0, 79.0, 205.0], [246.0, 95.6, 227.0]]
+box = [[181.0, 77.0, 195.0], [227.0, 93.6, 217.0]]
 mass = 0.015
 # Flange board: 30 x 19 on the ear where the tool plug's holder was, on the holder's two screws, the plug's socket soldered into
 # it. Parts 4 high on its outer strip only; nothing under it, where it lies on the ear
@@ -294,7 +294,7 @@ wire = [[0.0, -42.8, 191.0], [0.0, 40.0, 191.0]]
 name = "wires, shoulder joint to elbow joint"
 on = "J2"
 stretch = "J2"
-wire = [[0.0, 40.0, 191.0], [0.0, 51.5, 191.0], [0.0, 62.0, 191.0], [27.0, 62.0, 191.0], [80.0, 62.0, 207.0], [160.0, 62.0, 207.0], [195.0, 63.0, 200.0], [220.0, 68.0, 191.0], [234.0, 92.0, 191.0], [262.0, 139.5, 191.0], [300.0, 139.5, 191.0], [300.0, 128.5, 191.0], [300.0, 120.5, 191.0]]
+wire = [[0.0, 40.0, 191.0], [0.0, 76.5, 191.0], [0.0, 87.0, 191.0], [27.0, 87.0, 191.0], [60.0, 82.0, 188.0], [210.0, 82.0, 188.0], [224.0, 86.0, 190.0], [236.0, 98.0, 191.0], [262.0, 139.5, 191.0], [300.0, 139.5, 191.0], [300.0, 128.5, 191.0], [300.0, 120.5, 191.0]]
 [[shape]]
 name = "wires, through the elbow joint"
 on = "J2"
@@ -454,7 +454,7 @@ name = "wires, tap to J3"
 on = "J2"
 thick = 4.2
 per_metre = 36.0
-wire = [[236.0, 85.5, 218.0], [262.0, 125.0, 214.0], [300.0, 141.0, 206.0], [313.4, 141.0, 200.4], [313.4, 130.2, 200.4]]
+wire = [[224.0, 83.5, 211.0], [236.0, 90.0, 216.0], [262.0, 125.0, 215.0], [300.0, 141.0, 206.0], [313.4, 141.0, 200.4], [313.4, 130.2, 200.4]]
 # What holds the wires on both sides of each bore (named in wiring.toml): printed saddles and thin straps with small screws (assumed sizes)
 [[shape]]
 name = "wire clamp, base plate"
@@ -500,7 +500,7 @@ mass = 0.005
 [[shape]]
 name = "wire clamp, upper arm's shoulder end"
 on = "J2"
-box = [[10.0, 52.0, 179.0], [22.0, 70.0, 203.0]]
+box = [[10.0, 77.0, 179.0], [22.0, 95.0, 203.0]]
 mass = 0.005
 [[shape]]
 name = "wire clamp, elbow joint's back"
@@ -589,7 +589,7 @@ mass = 0.002
 [[shape]]
 name = "earth lug, upper arm"
 on = "J2"
-box = [[71.0, 52.0, 171.0], [81.0, 56.5, 180.0]]
+box = [[66.0, 77.0, 171.5], [76.0, 81.5, 180.5]]
 mass = 0.002
 [[shape]]
 name = "earth lug, forearm"
@@ -666,7 +666,7 @@ hfov = 90.0
 pixels = [1280, 800]
 front = 17.0                # the picture is taken from this far before the camera's own place: the front of its lens
 
-[camera."shoulder, open side"]          # turns with the base joint; clear of J5's cover when the elbow folds right up
+[camera."shoulder, open side"]          # turns with the base joint; clear of J5 when the elbow folds right up
 on = "J1"
 at = [-60.0, -176.0, 300.0]
 looks_at = [330.0, 0.0, 110.0]
@@ -757,12 +757,12 @@ on = "J1"
 box = [[-22.0, -53.0, 136.5], [8.5, -41.0, 146.0]]
 mass = 0.008
 [[shape]]
-name = "camera yoke, spine"      # between the two screws' key lines, back under the shoulder's cover
+name = "camera yoke, spine"      # between the two screws' key lines
 on = "J1"
 box = [[-14.0, -76.0, 136.5], [-3.0, -53.0, 146.0]]
 mass = 0.006
 [[shape]]
-name = "camera yoke, crossbar"   # behind the cover, above the key line of the cover's screw
+name = "camera yoke, crossbar"   # behind the shoulder joint
 on = "J1"
 box = [[-68.0, -88.0, 143.0], [0.0, -76.0, 160.0]]
 mass = 0.02

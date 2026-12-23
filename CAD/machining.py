@@ -29,12 +29,12 @@ import dims
 import mill
 import solids
 
-MILLED = ["base plate", "base top", "shoulder bracket", "upper arm", "upper arm key", "upper arm lid", "forearm",
+MILLED = ["base plate", "base top", "shoulder bracket", "upper arm", "upper arm key", "forearm",
           "forearm end wall", "wrist bracket 1", "wrist bracket 2", "tool flange"]
 # flat outside faces that stay as the plate was supplied: the drawing says so, and no cutter has to reach them
 SUPPLIED = {"base plate": ["+z", "-z"], "base top": ["+z", "-z"], "shoulder bracket": ["+y"], "upper arm": ["+y", "-y"], "upper arm key": ["+y", "-y"],
-            "upper arm lid": ["+y", "-y"], "forearm": ["+y", "-y"], "forearm end wall": ["+x", "-x"], "tool flange": ["-x"]}
-# the sides each is cut from, in this order. The lid and the spacer are cut by a laser
+            "forearm": ["+y", "-y"], "forearm end wall": ["+x", "-x"], "tool flange": ["-x"]}
+# the sides each is cut from, in this order. The spacer is cut by a laser
 SETUPS = {"base plate": ["-z"], "base top": ["-z", "+z"], "shoulder bracket": ["+y", "-y", "-z"], "upper arm": ["+y"], "upper arm key": ["-y"], "forearm": ["-y", "+x"],
           "forearm end wall": ["-x"], "wrist bracket 1": ["+x", "-y", "-x"], "wrist bracket 2": ["+y", "+x", "-x"], "tool flange": ["+x"]}
 LUMP, INSIDE = 150.0, 10.0          # mm³: the most that may stay standing in one place, and in the way of another part or a joint
@@ -43,7 +43,6 @@ REASONS = {
     "shoulder bracket": "behind: the shoulder joint's seat, foot and ribs. Below: the rim that centres it on the base joint, the "
                         "stop's lug, the wires' slot and the foot's screws. The front, third: two screw holes that lie 78 mm down from "
                         "behind, the other thirteen holes, bore and outline with short tools, and the two front edges cut off",
-    "upper arm": "one side; its pocket is a little deeper than three times its corners",
     "forearm": "the inner face has the pocket for the cable and J4; the end has eight drilled holes. With the wall screwed onto the long edges instead, a sideways push moves the tool 10 % further",
     "wrist bracket 1": "it is an angle: J4's output and J5's ring face two ways. J4's face, third: the seat itself, cut flat; "
                        "it is also the stock the vice holds while the rest is cut",

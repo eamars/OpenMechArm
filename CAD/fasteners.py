@@ -34,7 +34,6 @@ UNDER_HEAD = {"wire clamp": 4.0, "trunk T": 4.0, "earth lug": 1.5}      # mm und
 WASHER = {"converter": 0.5}     # a washer under the head: mounts.py says where
 OTHER_HEAD = {"wire strap, wrist bracket": "sunk"}     # countersunk (DIN 7991): mounts.py says why
 LOW_HEADS = {"tool flange to J6": 2}        # of a group's screws, how many have low heads (DIN 7984): arm/order.toml says why
-NUT_HIGH = 2.4
 FINE = 0.05         # mm: how finely the thickness under a head is measured, and how far a drawn outline is trusted
 
 
@@ -58,10 +57,7 @@ def mount_screws():
             found = max(inside) if inside else 0.0
             found = max([found] + [d for d in np.arange(found + FINE, found + .25, FINE) if any(p.metal(at - d * into) for p in probes)])
             thick = min(found, _starts(things[0], UNDER_HEAD) or 99.0) + (_starts(things[0], WASHER) or 0.0)
-            if thread.endswith("nut"):          # through the part, and the whole nut on it
-                sold = next(s for s in SOLD if s - thick >= deep + NUT_HIGH)
-            else:
-                sold = max([s for s in SOLD if s - thick <= long + 2 * FINE] or SOLD[:1])
+            sold = max([s for s in SOLD if s - thick <= long + 2 * FINE] or SOLD[:1])
             out.append((things[0], part, thread.split()[0], sold, _starts(things[0], OTHER_HEAD) or HEADS[mounts.HEAD[thread]], at - thick * into, into,
                         thick, sold - thick, not things[0].startswith(SETTLED)))
     return out

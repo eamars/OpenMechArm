@@ -1,7 +1,7 @@
 """The Fusion drawing scripts, run without Fusion: the same calls build the same solids with OpenCascade, so that a part can be
 tried with other sizes in seconds. The parts as drawn come out with the volumes of the STEP files, to 1 mm³ in 100,000.
 
-    outside.sizes(UPPER_FLOOR=5.0); shape = outside.part("upper arm").shape()
+    outside.sizes(UPPER_WIDE=56.0); shape = outside.part("upper arm").shape()
 
 The joints' bolt patterns (bolt-patterns.json, degrees) are EYOU's models', as parts_fusion.phu_patterns reads them.
 """
@@ -11,7 +11,7 @@ import types
 from pathlib import Path
 
 CAD = Path(__file__).resolve().parents[1]
-for q in ("", "base", "shoulder", "forearm", "wrist", "covers"):
+for q in ("", "base", "shoulder", "forearm", "wrist"):
     sys.path.insert(0, str(CAD / q))
 sys.path.insert(0, str(CAD.parent / "arm"))
 for n in ("adsk", "adsk.core", "adsk.fusion"):
@@ -73,8 +73,8 @@ class Solid:
 
 pf.Solid = Solid
 P = json.loads((Path(__file__).parent / "bolt-patterns.json").read_text())
-import base_fusion as bf, covers_fusion as cf, forearm_fusion as ff, shoulder_fusion as sf, wrist_fusion as wf  # noqa
-MODS = (bf, sf, ff, wf, cf)
+import base_fusion as bf, forearm_fusion as ff, shoulder_fusion as sf, wrist_fusion as wf  # noqa
+MODS = (bf, sf, ff, wf)
 for m in MODS:
     m.pf.Solid = Solid
 FRESH = {k: v for k, v in vars(dims).items() if k.isupper()}
@@ -94,21 +94,16 @@ def part(name):
     make = {
         "base plate": lambda: bf.base_plate(a[0]), "base top": lambda: bf.base_top(a[0], P["J1"]),
         "shoulder bracket": lambda: sf.shoulder_bracket(a[0], P["J1"], a[1], P["J2"]),
-        "upper arm": lambda: sf.upper_arm(a[1], P["J2"], a[2], P["J3"]), "upper arm lid": lambda: sf.upper_arm_lid(a[1], a[2]),
+        "upper arm": lambda: sf.upper_arm(a[1], P["J2"], a[2], P["J3"]),
         "upper arm spacer": lambda: sf.upper_arm_spacer(a[1], P["J2"], a[2]), "upper arm key": lambda: sf.upper_arm_key(a[1], a[2]), "base post 1": lambda: bf.base_post(a[0], (-45.0, -45.0)),
-        "shoulder cover": lambda: cf.shoulder_cover(a[0], a[1]), "upper arm cover": lambda: cf.upper_arm_covers(a[1], a[2])[0],
-        "elbow cover": lambda: cf.upper_arm_covers(a[1], a[2])[1], "forearm cover": lambda: cf.forearm_cover(a[2], a[3]),
-        "J5 cover": lambda: cf.j5_cover(a[3], a[4]),
-        **{n: (lambda t=t, n=n: cf.base_cover(a[0], t, n == "base rear cover")) for t, n in enumerate(cf.BASE)},
         "forearm": lambda: ff.forearm(a[2], P["J3"], a[3]), "forearm end wall": lambda: ff.end_wall(a[2], a[3], P["J4"]),
         "wrist bracket 1": lambda: wf.bracket_1(a[3], P["J4"], a[4], P["J5"]), "wrist bracket 2": lambda: wf.bracket_2(a[4], P["J5"], a[5], P["J6"]),
         "tool flange": lambda: wf.tool_flange(a[5], P["J6"])}
     return make[name]()
 
 
-FOLDER = {"base": ["base plate", "base top", "base post 1"], "shoulder": ["shoulder bracket", "upper arm", "upper arm spacer", "upper arm key", "upper arm lid"],
-          "forearm": ["forearm", "forearm end wall"], "wrist": ["wrist bracket 1", "wrist bracket 2", "tool flange"],
-          "covers": ["shoulder cover", "upper arm cover", "elbow cover", "forearm cover", "J5 cover", *cf.BASE]}
+FOLDER = {"base": ["base plate", "base top", "base post 1"], "shoulder": ["shoulder bracket", "upper arm", "upper arm spacer", "upper arm key"],
+          "forearm": ["forearm", "forearm end wall"], "wrist": ["wrist bracket 1", "wrist bracket 2", "tool flange"]}
 NAMES = [n for names in FOLDER.values() for n in names]
 
 

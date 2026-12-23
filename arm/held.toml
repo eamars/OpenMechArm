@@ -11,7 +11,7 @@ things = ["bush in the base plate", "slip ring", "slip ring, holder", "wire clam
 by = "their flange, which has two screws; the wire clamp stands on the bush"
 [[held]]
 things = ["wire clamp, shoulder joint's back", "wire clamp, elbow joint's back", "trunk T, shoulder"]
-by = "EYOU's M2 threads in the joint's back. Whether they hold is tried on the first joint; until then double-sided foam tape, or a printed bridge under the covers' screws"
+by = "EYOU's M2 threads in the joint's back. Whether they hold is tried on the first joint; until then double-sided foam tape, or a printed bridge"
 [[held]]
 things = ["camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, open side", "camera yoke, post, open side",
           "camera yoke, boom, upper arm's side", "camera yoke, post, upper arm's side"]
