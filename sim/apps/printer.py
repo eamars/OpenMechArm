@@ -11,7 +11,7 @@ about itself without changing the print; with the nozzle off the flange's axis t
 the wrist, and a rule (nozzle_pose) uses it to keep the wrist away from its singular pose (J5 = 0)
 and to keep J4 and J6 from winding up.
 
-What is checked, all with the plain-shape model:
+What is checked, all with the simulator's model:
   1. Build volume: at every 10 mm of the plate and at several heights, can the nozzle be there
      pointing straight down, and leaning each way, inside the joint limits with nothing touching?
   2. Test paths at printing speed: the plate's outline and a zigzag across it, at the first
@@ -254,7 +254,7 @@ def check_path(arm, model, data, poses):
             touch += 1
             for c in data.contact[: data.ncon]:
                 if c.dist < 0:
-                    pair = " / ".join(sorted((model.geom(c.geom1).name, model.geom(c.geom2).name)))
+                    pair = " / ".join(sorted((arm_model.thing(model.geom(c.geom1).name), arm_model.thing(model.geom(c.geom2).name))))
                     pairs[pair] = min(pairs.get(pair, 0.0), c.dist * 1000)
     ok = speed_ok and touch == 0
     fastest = int(np.argmax(speed / motion.allowed_speeds()))

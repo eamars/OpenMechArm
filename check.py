@@ -22,7 +22,7 @@ CHECKS = [
     ("everything bought has its place, plugs come out", ["CAD/room.py"]),
     ("every joint turns to its limit and its stop", ["CAD/travel.py"]),
     ("wiring: fuses, heat, bores, bends, wear", ["arm/wiring.py"]),
-    ("simulation shapes match the drawn parts", ["CAD/match.py"]),
+    ("the simulator has the arm that is drawn", ["CAD/match.py"]),
     ("strength: hand sums, screws, stops", ["CAD/loads.py"]),
     ("strength: stress simulation", ["CAD/fea.py"]),
     ("stiffness at work", ["sim/dynamics.py", "stiffness"]),
@@ -50,6 +50,11 @@ def run(check, strength=None):
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     failed = 0
+    taken = subprocess.run([sys.executable, "CAD/meshes.py"], cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                           env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"})      # first, or the checks side by side would each do it
+    if taken.returncode:
+        print("FAIL  taking the drawn parts into the simulator\n" + taken.stderr[-800:])
+        return 1
     with ThreadPoolExecutor(7) as pool:
         jobs = {}
         for check in CHECKS:

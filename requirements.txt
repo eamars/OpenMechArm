@@ -5,3 +5,4 @@ scipy
 gmsh
 pypardiso
 cadquery-ocp
+coacd==1.0.14

@@ -18,7 +18,7 @@
 
 ![The arm touches a ball with its own, from the side and close up](020/touching.png)
 
-*The simulator's plain shapes. Red: the balls. Blue: the plate with its posts, and the stick on the tool flange. The two small orange pins behind the plate are the base's
+*The arm as it is in the CAD. Red: the balls. Blue: the plate with its posts, and the stick on the tool flange. The two small orange pins behind the plate are the base's
 reference pins.*
 
 ## 2. Why it works
@@ -40,13 +40,13 @@ Sixty arms for each line, made on the computer with the tolerances of 018, measu
 | The farthest the nozzle is off, usual arm (worst in twenty) | Over a 60 mm print | Over the whole plate | Over it, leaning 30° | The forty touches kept out miss by |
 |---|---|---|---|---|
 | Not measured | 0.16 mm (0.27) | 0.53 (1.05) | 0.75 (1.37) | |
-| **Three balls, 200 touches, a calliper** | **0.011 (0.018)** | **0.029 (0.044)** | **0.046 (0.071)** | 0.011 |
-| One ball | 0.019 (0.039) | 0.060 (0.134) | 0.077 (0.145) | 0.012 |
-| Three balls, no distance known | 0.021 (0.038) | 0.061 (0.125) | 0.076 (0.126) | 0.011 |
-| Three balls, the distance known to 0.005 mm | 0.010 (0.016) | 0.024 (0.040) | 0.043 (0.064) | 0.011 |
-| A fourth ball, higher up | 0.011 (0.016) | 0.029 (0.045) | 0.046 (0.069) | 0.010 |
-| 50 touches | 0.019 (0.029) | 0.046 (0.070) | 0.088 (0.133) | 0.018 |
-| 100 touches | 0.013 (0.022) | 0.033 (0.047) | 0.058 (0.088) | 0.012 |
+| **Three balls, 200 touches, a calliper** | **0.011 (0.018)** | **0.029 (0.045)** | **0.047 (0.071)** | 0.011 |
+| One ball | 0.019 (0.039) | 0.060 (0.135) | 0.077 (0.145) | 0.012 |
+| Three balls, no distance known | 0.021 (0.037) | 0.061 (0.123) | 0.075 (0.127) | 0.011 |
+| Three balls, the distance known to 0.005 mm | 0.010 (0.016) | 0.024 (0.038) | 0.044 (0.064) | 0.011 |
+| A fourth ball, higher up | 0.012 (0.018) | 0.029 (0.045) | 0.047 (0.070) | 0.011 |
+| 50 touches | 0.019 (0.029) | 0.046 (0.070) | 0.089 (0.134) | 0.018 |
+| 100 touches | 0.013 (0.022) | 0.033 (0.047) | 0.056 (0.088) | 0.012 |
 
 - **The calliper halves what is left over the plate,** and nothing else shows that it is missing: without it the touches agree just as well. A better
   ruler than a calliper buys almost nothing.
@@ -61,12 +61,12 @@ The usual arm. Each line makes one thing worse and leaves the rest as it was.
 
 | If this is worse than taken | Over a 60 mm print | Over the whole plate | The forty miss by |
 |---|---|---|---|
-| The touch is noticed up to 0.05 mm late, not 0.005 | 0.014 mm | 0.035 | 0.019 |
-| The arm warms by 10 degrees while it is measured, not 3 | 0.012 | 0.033 | 0.021 |
-| The output encoders are 60 arc seconds wrong once a turn, not 10 | 0.015 | 0.041 | 0.015 |
-| The same, and the fit does not look for it | 0.025 | 0.064 | 0.022 |
-| The encoders are 20 arc seconds wrong five times a turn, not 5 | 0.029 | 0.063 | 0.018 |
-| The output bearings wander 0.01 mm over their seats, not 0.003 | 0.021 | 0.061 | 0.029 |
+| The touch is noticed up to 0.05 mm late, not 0.005 | 0.013 mm | 0.035 | 0.020 |
+| The arm warms by 10 degrees while it is measured, not 3 | 0.011 | 0.034 | 0.020 |
+| The output encoders are 60 arc seconds wrong once a turn, not 10 | 0.015 | 0.041 | 0.014 |
+| The same, and the fit does not look for it | 0.025 | 0.066 | 0.021 |
+| The encoders are 20 arc seconds wrong five times a turn, not 5 | 0.029 | 0.064 | 0.018 |
+| The output bearings wander 0.01 mm over their seats, not 0.003 | 0.021 | 0.062 | 0.030 |
 
 - **The touch may be crude.** A late touch is late every time, and the fit finds how much. So a bare contact will do, with no bought probe.
 - **What limits the arm is EYOU's part:** bearings and encoders. Nothing on this page makes those better. But the forty touches show it when they are bad.

@@ -22,7 +22,7 @@ Dark: the machined parts and the joints. Light: the four printed covers.
 | Upper arm | 1.20 kg | 1.97 kg | **1.30 kg** with spacer and lid |
 | Weakest machined part, against yield | ×2.2 | | **×3.9** |
 
-The whole arm weighs 10.02 kg without its base, with everything on it; 0.28 kg of that is the five covers on it ([`015`](015-covers-cameras-boards.md) added J5's and the shoulder's cameras). The shoulder holds 65 % of its rating.
+The whole arm weighs 10.01 kg without its base, with everything on it; 0.28 kg of that is the five covers on it ([`015`](015-covers-cameras-boards.md) added J5's and the shoulder's cameras). The shoulder holds 65 % of its rating.
 
 ## How the bars got stiffer without the weight
 

@@ -42,10 +42,10 @@ def main() -> int:
             no_sim.append(name)
     total = len(listed["item"])
     print(f"{total} items. In the CAD: {total - len(no_cad)}. In the simulation: {total - len(no_sim)}.")
-    # a part's further shapes are named after it: "forearm cover over J4". The joints' output stages belong to the joints
+    # a thing's further shapes are named after it: "forearm cover, piece 4", "J1 body, look". The joints' output stages belong to the joints
     named = tuple(n for i in listed["item"] if i["sim"] for n in (i["sim"] if i["cad"] == "mock-up" else [i["name"]]))
     for s in sorted(shapes - used - {"bench"}):
-        if not s.startswith(named) and not s.endswith(" output"):
+        if not s.startswith(named + tuple(used)) and " output" not in s:
             bad.append(f"the simulation's shape '{s}' belongs to no item")
     drawn = {str(p.relative_to(REPO / "CAD")).replace("\\", "/") for p in (REPO / "CAD").rglob("*.step")}
     for extra in sorted(drawn - {i["cad"] for i in listed["item"]} - {d for d in drawn if d.startswith("bought/")}):

@@ -26,6 +26,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path += [str(HERE), str(HERE.parent / "CAD")]
 import dims  # noqa: E402
+import meshes  # noqa: E402
 import placing  # noqa: E402
 import screws  # noqa: E402
 import wiring  # noqa: E402
@@ -34,6 +35,12 @@ OPTIONS = ("gripper", "moving fingers", "hotend", "camera", "wired camera", "sli
 HOLES = {"J1": dims.PHU20_CABLE_HOLE, "J2": dims.PHU20_CABLE_HOLE, "J3": dims.ELBOW_CABLE_HOLE} | dict.fromkeys(("J4", "J5", "J6"), dims.CABLE_HOLE)   # over each bore
 FITTINGS = ((), ("gripper", "camera"), ("gripper", "wired camera"), ("hotend",), ("hotend", "camera"), ("hotend", "wired camera"),
             ("slip ring",), ("boards",), ("boards", "gripper", "wired camera"), ("boards", "hotend", "camera"))    # what is ever fitted together
+
+# the first word that fits gives the colour, in Fusion and in the simulator
+COLOURS = [("cap over", (.75, .75, .78)), ("camera", (.2, .45, .9)), ("sensor", (.3, .8, .3)), ("plug, cap", (.95, .85, .2)), ("plug", (.95, .55, .1)),
+           ("earth", (.3, .8, .3)), ("clamp", (.95, .85, .2)), ("strap", (.95, .85, .2)), ("saddle", (.95, .85, .2)), ("wire clip", (.95, .85, .2)), ("cradle", (.95, .85, .2)), ("trunk", (.95, .85, .2)), ("lead", (.85, .1, .1)), ("wires", (.85, .1, .1)),
+           ("stop ring", (.9, .4, .1)), ("heater", (.9, .3, .1)), ("nozzle", (.85, .65, .2)), ("board", (.1, .55, .3)), ("converter", (.1, .55, .3)),
+           ("screw", (.6, .62, .66)), ("pin", (.6, .62, .66)), ("", (.35, .36, .4))]
 
 
 def _axes(x, z):
@@ -127,13 +134,12 @@ def _stops(joints):
                    mass=screws.STEEL * np.pi / 4 * D.WALL_PIN ** 2 * (D.WALL_PIN_DEEP + D.WALL_THICK))
 
 
-def _screws(arm, joints):
-    """Each group's weight, at its joint's face or at the middle of the part its heads sit on."""
+def _screws(joints):
+    """Each group's weight, at its joint's face or at the middle of the part its heads sit on. Where each one is: CAD/fasteners.py."""
+    drawn = meshes.parts()
     for group, size, long, head, _, part, _, count, circle, *_ in screws.SCREWS:
-        own = [p for p in arm["part"] if p["name"].startswith(part)]
-        middle = [(np.array(p["min"]) + p["max"]) / 2 if p["shape"] == "box" else (np.array(p["from"]) + p["to"]) / 2 for p in own]
-        at = np.array(joints[circle[0]]["output_face"], float) if circle else sum(m * p["mass"] for m, p in zip(middle, own)) / sum(p["mass"] for p in own)
-        yield dict(name=f"screws, {group}", on=own[0]["moves_with"], hot=None, kind="weight", at=at, mass=count * screws.weight(size, long, head))
+        at = np.array(joints[circle[0]]["output_face"] if circle else drawn[part]["centre"], float)
+        yield dict(name=f"screws, {group}", on=drawn[part]["on"], hot=None, kind="weight", at=at, mass=count * screws.weight(size, long, head))
 
 
 def shapes(fitted=(), folder=HERE):
@@ -143,7 +149,7 @@ def shapes(fitted=(), folder=HERE):
         raise ValueError(f"cannot fit {fitted - set(OPTIONS)}; there is {OPTIONS}")
     arm, catalogue, text = (tomllib.loads((folder / f"{n}.toml").read_text(encoding="utf-8")) for n in ("arm", "joints", "bought"))
     joints = {j["name"]: dict(j, spec=catalogue[j["model"]]) for j in arm["joint"]}
-    places, out = frames(text, arm, catalogue), [*_stops(joints), *_screws(arm, joints)]
+    places, out = frames(text, arm, catalogue), [*_stops(joints), *_screws(joints)]
     for j in arm["joint"]:
         if f"{j['name']} rear" in places:
             out += _plugs(text["plug"], j, catalogue[j["model"]], places[f"{j['name']} rear"])

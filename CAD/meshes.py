@@ -1,0 +1,255 @@
+"""The arm for the simulator, taken from the CAD: what is seen, what can be touched, and what it weighs.
+
+    parts()         every drawn part: name -> dict(on, mass, centre, seen, pieces)
+    looks(model)    a joint maker's own 3D model: dict(body, output), or None where its file is not there
+    screws()        every screw: dict(name, on, holds, rods, mass)
+
+Nothing here is typed in. Every part comes from its STEP file, and is made again by itself as soon as that file changes. That takes about
+half a minute, and the results are kept in CAD/.meshes. To do it by hand:  python CAD/meshes.py
+
+seen    an STL file with the part's true outside, to 0.1 mm. The simulator takes its weight and balance from it too
+pieces  the corners of convex pieces, which is what a simulator can test for touching. They are cut so that together they follow the part;
+        screw holes are filled first, as the screws are in them. CAD/match.py measures how well they do
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tomllib
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent
+sys.path[:0] = [p for p in (str(HERE), str(REPO / "arm")) if p not in sys.path]
+import stamp  # noqa: E402
+
+KEPT = HERE / ".meshes"
+VENDOR = REPO / "Hardware" / "vendor"
+DENSITY = {"aluminium": 2.70e-6, "ABS": 1.05e-6}        # kg per mm³
+COARSE = 2.5            # mm: how far a piece may stand off the part before it is cut again
+HOLE = 10.0             # mm: round holes up to this wide are filled in the pieces
+MADE = "1"              # change it when this program makes something else from the same file
+LEAD = "带线缆"          # in the names of the wrist joints' loose power leads: arm/bought.toml has them where they really run
+
+
+def _described():
+    return tomllib.loads((REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))["part"]
+
+
+def _key(*sources):
+    h = hashlib.sha256(f"{MADE} {COARSE} {HOLE}".encode())
+    for s in sources:
+        h.update(s if isinstance(s, bytes) else str(s).encode())
+    return h.hexdigest()[:12]
+
+
+def _wanted():
+    """What has to be there: the start of its files' names -> how to make it. The key in it changes with the CAD file."""
+    out = {}
+    for p in _described():
+        out[f"{p['name'].replace(' ', '-')}.{_key((HERE / (p['step'] + '.step')).read_bytes(), p['name'], p['material'])}"] = ("part", p["name"])
+    for model, s in tomllib.loads((REPO / "arm" / "joints.toml").read_text(encoding="utf-8")).items():
+        file = VENDOR / s.get("vendor_file", "none")
+        if file.is_file():
+            out[f"joint-{model}.{_key(file.read_bytes(), s['model_axis'], s['model_output_face'], s['ring_to_output'], s['out_d'])}"] = ("joint", model)
+    out[f"screws.{_key(stamp.of('bought/screws.step')['drawn from'])}"] = ("screws", "")
+    return out
+
+
+@lru_cache
+def _made(kind):
+    """All of one kind, made. Whoever asks first after a change has what is missing made, in a program of its own."""
+    wanted = {name: what for name, what in _wanted().items() if what[0] == kind}
+    if missing := [name for name in wanted if not (KEPT / f"{name}.json").exists()]:
+        print(f"The CAD has changed: taking {len(missing)} things into the simulator, about half a minute.", file=sys.stderr, flush=True)
+        done = subprocess.run([sys.executable, str(HERE / "meshes.py")], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                              env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+        if done.returncode or any(not (KEPT / f"{name}.json").exists() for name in missing):
+            raise RuntimeError(f"CAD/meshes.py could not take in the CAD:\n{done.stdout[-1500:]}{done.stderr[-1500:]}")
+    return {what: json.loads((KEPT / f"{name}.json").read_text(encoding="utf-8")) for name, (_, what) in wanted.items()}
+
+
+@lru_cache
+def parts():
+    made = _made("part")
+    return {p["name"]: dict(made[p["name"]], on=p["moves_with"], material=p["material"]) for p in _described()}
+
+
+def looks(model):
+    return _made("joint").get(model)
+
+
+@lru_cache
+def screws():
+    on = {p["name"]: p["moves_with"] for p in _described()}
+    return [dict(s, on=on[s["part"]]) for s in _made("screws")[""]]
+
+
+# ---- making them. Everything below needs the CAD kernel
+
+def triangles(shape, off=0.1, turn=0.35):
+    """A solid's outside as triangles, no farther than `off` mm from it."""
+    from OCP.BRep import BRep_Tool
+    from OCP.BRepMesh import BRepMesh_IncrementalMesh
+    from OCP.TopAbs import TopAbs_REVERSED
+    from OCP.TopLoc import TopLoc_Location
+    import solids
+    BRepMesh_IncrementalMesh(shape, off, False, turn, True)
+    out = []
+    for face in solids.faces(shape):
+        loc = TopLoc_Location()
+        tri = BRep_Tool.Triangulation_s(face, loc)
+        if tri is not None:
+            t = loc.Transformation()
+            p = np.array([[v.X(), v.Y(), v.Z()] for v in (tri.Node(i + 1).Transformed(t) for i in range(tri.NbNodes()))])
+            idx = np.array([tri.Triangle(i + 1).Get() for i in range(tri.NbTriangles())]) - 1
+            out.append(p[idx[:, ::-1] if face.Orientation() == TopAbs_REVERSED else idx])
+    return np.concatenate(out) if out else np.zeros((0, 3, 3))
+
+
+def write_stl(path, tris):
+    rec = np.zeros(len(tris), dtype=[("n", "<f4", 3), ("v", "<f4", (3, 3)), ("a", "<u2")])
+    n = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    rec["n"] = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
+    rec["v"] = tris
+    new = path.with_suffix(f".{os.getpid()}")
+    new.write_bytes(b"arm".ljust(80, b" ") + np.uint32(len(tris)).tobytes() + rec.tobytes())
+    new.replace(path)
+
+
+def filled(part):
+    """The part with its round holes filled."""
+    from OCP.BRepAlgoAPI import BRepAlgoAPI_Fuse
+    from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain
+    import solids
+    for h in [h for h in solids.Probe(part).rounds() if h["whole"] and 2 * h["r"] <= HOLE]:
+        half = h["axis"] * h["height"] / 2
+        part = BRepAlgoAPI_Fuse(part, solids.cylinder(h["at"] - half, h["at"] + half, 2 * h["r"] + .02)).Shape()
+    whole = ShapeUpgrade_UnifySameDomain(part, True, True, True)
+    whole.Build()
+    return whole.Shape()
+
+
+def pieces(part):
+    """The part cut into convex pieces: the corners of each."""
+    import coacd
+    coacd.set_log_level("error")
+    corners, at = np.unique(triangles(filled(part)).reshape(-1, 3).round(3), axis=0, return_inverse=True)
+    f = at.reshape(-1, 3)
+    f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
+    _, sides = np.unique(np.sort(f[:, [0, 1, 1, 2, 2, 0]].reshape(-1, 2), axis=1), axis=0, return_counts=True)
+    cut = coacd.run_coacd(coacd.Mesh(corners, f), threshold=min(1.0, max(0.01, 2 * COARSE / np.ptp(corners, axis=0).max())), seed=1,
+                          preprocess_mode="off" if (sides == 2).all() else "on", mcts_nodes=12, mcts_iterations=40, mcts_max_depth=2, resolution=1000)
+    return [np.round(v, 3).tolist() for v, _ in cut]
+
+
+def _part(name, to):
+    from OCP.BRepGProp import BRepGProp
+    from OCP.GProp import GProp_GProps
+    import solids
+    shape = solids.parts()[name]
+    g = GProp_GProps()
+    BRepGProp.VolumeProperties_s(shape, g)
+    c = g.CentreOfMass()
+    density = DENSITY[next(p["material"] for p in _described() if p["name"] == name)]
+    write_stl(to.with_name(to.name + ".stl"), triangles(shape))
+    return dict(mass=g.Mass() * density, centre=[c.X(), c.Y(), c.Z()], seen=to.name + ".stl", pieces=pieces(shape))
+
+
+def _joint(model, to):
+    """The maker's model in a frame of its own: x along the axis out of the output face, which is at 0. What turns is told from what stands
+    still by where it is: in front of the ring and within the output's width."""
+    from OCP.STEPCAFControl import STEPCAFControl_Reader
+    from OCP.TCollection import TCollection_ExtendedString
+    from OCP.TDataStd import TDataStd_Name
+    from OCP.TDF import TDF_ChildIterator, TDF_Label
+    from OCP.TDocStd import TDocStd_Document
+    from OCP.TopLoc import TopLoc_Location
+    from OCP.XCAFDoc import XCAFDoc_DocumentTool, XCAFDoc_ShapeTool
+    import placing
+    s = tomllib.loads((REPO / "arm" / "joints.toml").read_text(encoding="utf-8"))[model]
+    doc, reader = TDocStd_Document(TCollection_ExtendedString("XmlOcaf")), STEPCAFControl_Reader()
+    reader.SetNameMode(True)
+    reader.ReadFile(str(VENDOR / s["vendor_file"]))
+    reader.Transfer(doc)
+    tool, found = XCAFDoc_DocumentTool.ShapeTool_s(doc.Main()), []
+
+    def name(label):
+        n = TDataStd_Name()
+        return n.Get().ToExtString() if label.FindAttribute(TDataStd_Name.GetID_s(), n) else ""
+
+    def under(label):
+        children, out = TDF_ChildIterator(label), []
+        while children.More():
+            out.append(children.Value())
+            children.Next()
+        return out
+
+    def walk(label, where, whole=False):
+        real = TDF_Label()
+        placed = XCAFDoc_ShapeTool.GetReferredShape_s(label, real)
+        real = real if placed else label
+        if LEAD in name(label) + name(real) and not whole:
+            return
+        where = where.Multiplied(XCAFDoc_ShapeTool.GetLocation_s(label)) if placed else where
+        inside = [c for c in under(real) if XCAFDoc_ShapeTool.IsComponent_s(c)]
+        for c in inside:
+            walk(c, where)
+        if not inside:
+            found.append(XCAFDoc_ShapeTool.GetShape_s(real).Moved(where, False))
+
+    for label in under(tool.Label()):
+        if XCAFDoc_ShapeTool.IsFree_s(label):
+            walk(label, TopLoc_Location(), whole=True)
+    tris = np.concatenate([triangles(f, 0.2, 0.5) for f in found])
+    tris = (tris - np.array(s["model_output_face"])) @ np.array(placing.frame(s["model_axis"])).T
+    middle = tris.mean(axis=1)
+    turns = (middle[:, 0] > -s["ring_to_output"] + .05) & (np.hypot(middle[:, 1], middle[:, 2]) < s["out_d"] / 2 + .3)
+    out = {}
+    for half, which in (("body", ~turns), ("output", turns)):
+        out[half] = f"{to.name}.{half}.stl"
+        write_stl(to.with_name(out[half]), tris[which])
+    return out
+
+
+def _screws(_, to):
+    import fasteners
+    return [dict(g, name=f"screws, {g['name']}", rods=[[list(map(float, a)), list(map(float, b)), d] for a, b, d in g["rods"]]) for g in fasteners.rods()]
+
+
+def _make(name, what):
+    """Makes one thing: the files it needs, and last its own, so that it counts as there only when it is whole."""
+    to = KEPT / name
+    text = json.dumps({"part": _part, "joint": _joint, "screws": _screws}[what[0]](what[1], to))
+    new = to.with_name(f"{name}.{os.getpid()}.new")
+    new.write_text(text, encoding="utf-8")
+    new.replace(to.with_name(f"{name}.json"))
+    return name
+
+
+def main() -> int:
+    from concurrent.futures import ProcessPoolExecutor
+    sys.stdout.reconfigure(encoding="utf-8")
+    KEPT.mkdir(exist_ok=True)
+    wanted = _wanted()
+    missing = {n: w for n, w in wanted.items() if not (KEPT / f"{n}.json").exists()}
+    with ProcessPoolExecutor(min(12, os.cpu_count() or 4)) as pool:
+        for last in (False, True):      # the screws last: where they sit is read off the parts
+            for job in [pool.submit(_make, n, w) for n, w in missing.items() if (w[0] == "screws") == last]:
+                print("taken in:", job.result().rsplit(".", 1)[0], flush=True)
+    for old in KEPT.iterdir():          # what was made from files that have changed since
+        if not old.name.startswith(tuple(f"{n}." for n in wanted)):
+            old.unlink(missing_ok=True)
+    print(f"{len(missing)} things taken in from the CAD, {len(wanted) - len(missing)} had not changed")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

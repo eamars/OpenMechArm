@@ -38,16 +38,16 @@ The plan and its reasons are in [`PROPOSAL.md`](PROPOSAL.md). Nothing is bought 
 
 | Joint | Role | Model | Carries | Gravity / rated | With accel / peak | Tilt / allowed | Wind-up |
 |---|---|---|---|---|---|---|---|
-| J1 | base turn | PHU20H-90-101 B | 10.28 kg | 0.0 / 50.0 N·m (0 %) | 5.5 / 102 N·m (5 %) | 32.2 / 141 N·m (x4) | 0" |
-| J2 | shoulder | PHU20H-90-101 B | 7.67 kg | 32.3 / 50.0 N·m (65 %) | 37.8 / 102 N·m (37 %) | 1.4 / 141 N·m (x101) | 290" |
-| J3 | elbow | PHU17H-80-101 B | 4.82 kg | 12.2 / 30.0 N·m (41 %) | 13.5 / 66 N·m (20 %) | 2.2 / 78 N·m (x35) | 194" |
+| J1 | base turn | PHU20H-90-101 B | 10.27 kg | 0.0 / 50.0 N·m (0 %) | 5.5 / 102 N·m (5 %) | 32.2 / 141 N·m (x4) | 0" |
+| J2 | shoulder | PHU20H-90-101 B | 7.66 kg | 32.3 / 50.0 N·m (65 %) | 37.8 / 102 N·m (37 %) | 1.4 / 141 N·m (x100) | 290" |
+| J3 | elbow | PHU17H-80-101 B | 4.81 kg | 12.2 / 30.0 N·m (41 %) | 13.5 / 66 N·m (20 %) | 2.2 / 78 N·m (x35) | 194" |
 | J4 | forearm roll | RHU-14L-52-100 B | 3.40 kg | 0.4 / 5.4 N·m (8 %) | 0.4 / 19 N·m (2 %) | 4.9 / 35 N·m (x7) | 18" |
 | J5 | wrist pitch | RHU-14L-52-100 B | 2.74 kg | 3.2 / 5.4 N·m (60 %) | 3.4 / 19 N·m (18 %) | 0.9 / 35 N·m (x37) | 133" |
 | J6 | tool roll | RHU-14L-52-100 B | 2.09 kg | 0.0 / 5.4 N·m (0 %) | 0.0 / 19 N·m (0 %) | 1.5 / 35 N·m (x23) | 0" |
 
 - Stretched out is the worst pose for J2, J3 and J5, not for J4: with the wrist bent square J4 holds
   3.3 N·m, 60 % of its rating (`python sim/dynamics.py loads`).
-- The arm weighs 10.02 kg without its base and payload, of which 0.93 kg is screws, stops, wires, plugs, converter,
+- The arm weighs 10.01 kg without its base and payload, of which 0.93 kg is screws, stops, wires, plugs, converter,
   boards and the shoulder's two cameras on their yoke. Every part carries the mass of its drawn shape.
 - **The upper arm and the forearm are pocketed plates**, not the proposal's tubes with clamped
   flanges: every position then comes from a joint's own register, and every screw and plug is
@@ -80,11 +80,14 @@ missing or wrong; the items it looks for are in [`arm/items.toml`](arm/items.tom
 - The reach map has no tool on the flange. A real tool's length moves the usable heights down by that length.
 - **Everything bought is in the model too**, as plain shapes of the right size and weight: plugs, wires, converter, sensors,
   cameras, gripper, hotend and what stands on the bench. `load_model(fitted={"gripper", "camera"})` puts a tool on.
-- The parts are plain shapes, so "nothing touching" is as good as those shapes.
+- **Our parts in the simulator are the ones in the CAD.** Shape, weight and balance come from the exported STEP files, and when a file changes the simulator
+  takes it in by itself ([`CAD/meshes.py`](CAD/meshes.py)). `python CAD/match.py` checks that it has them.
+- What touches is tested on convex pieces cut from the same files: no metal stands out of them, and they stand up to 2.5 mm off the part where it is
+  hollow. The joints are touched as cylinders of their outline.
 - The simulator does not test a link against the link it hangs from. The joint limits stand for
   that; they are checked on the drawn parts.
 
-![The simulator's model in the zero pose: joints green, bought things orange, our parts as plain shapes](sim/zero-pose.png)
+![The simulator's model in the zero pose, with the parts as they are in the CAD](sim/zero-pose.png)
 
 ## Applications in simulation
 
@@ -108,7 +111,7 @@ The cup is a loose object held only by the fingers' friction, with loose balls i
 | Run: the fingers take the cup and hold it (14 N each) | pass | pass |
 | Run: 200 balls in the cup, where they land | 200 in the shell | 200 in the hopper |
 | Run: most the cup moves in the fingers while carried and poured | 2.9 mm | 2.9 mm |
-| Run: how far from its place the cup is put back | 0.2 mm, upright | 0.4 mm, upright |
+| Run: how far from its place the cup is put back | 0.2 mm, upright | 0.3 mm, upright |
 | Whole cycle | 19.5 s | 18.8 s |
 
 - The pour turns the cup about its lip and lowers it as it turns, so the cup's lowest point
@@ -210,7 +213,8 @@ a tool "too long" is reach: it pushes the nearest usable station outward, or eat
 | [`CAD/skeleton/`](CAD/skeleton/) | the script that draws the skeleton in Fusion from the description, and its pictures |
 | [`CAD/wrist/`](CAD/wrist/), [`CAD/forearm/`](CAD/forearm/), [`CAD/shoulder/`](CAD/shoulder/), [`CAD/base/`](CAD/base/), [`CAD/covers/`](CAD/covers/) | the scripts that draw our parts in Fusion around the joint models, their STEP files and pictures |
 | [`CAD/dims.py`](CAD/dims.py), [`CAD/loads.py`](CAD/loads.py), [`CAD/fea.py`](CAD/fea.py) | the drawn parts' sizes, their load check by formulas, and by stress simulation. Run `python CAD/loads.py`, `python CAD/fea.py` |
-| [`CAD/machining.py`](CAD/machining.py), [`CAD/fit.py`](CAD/fit.py), [`CAD/room.py`](CAD/room.py), [`CAD/travel.py`](CAD/travel.py), [`CAD/match.py`](CAD/match.py) | checks on the drawn parts: how often each is clamped in the mill; whether every screw and key goes in; whether everything bought has its place and something to stand on, plugs come out, a key reaches the tool's screws, heat keeps its distance and the camera sees; whether every joint reaches its limit and its stop; whether the simulator's plain shapes still match |
+| [`CAD/machining.py`](CAD/machining.py), [`CAD/fit.py`](CAD/fit.py), [`CAD/room.py`](CAD/room.py), [`CAD/travel.py`](CAD/travel.py), [`CAD/match.py`](CAD/match.py) | checks on the drawn parts: how often each is clamped in the mill; whether every screw and key goes in; whether everything bought has its place and something to stand on, plugs come out, a key reaches the tool's screws, heat keeps its distance and the camera sees; whether every joint reaches its limit and its stop; whether the simulator has the arm that is drawn |
+| [`CAD/meshes.py`](CAD/meshes.py) | takes the drawn parts, EYOU's joint models and the screws into the simulator. Runs by itself when a STEP file has changed |
 | [`CAD/trials/`](CAD/trials/trials.py) | try another size on a part before drawing it: how it is cut, how it bends, what the whole arm does. No Fusion needed. Run `python CAD/trials/trials.py` |
 | [`Hardware/`](Hardware/) | supplier data: the wrist joint's sheet and drawing, the message to EYOU, EYOU's own files (kept out of git) |
 | [`docs/`](docs/) | decision records |
@@ -222,7 +226,7 @@ The owner's Fusion project holds a folder `OpenMechArm`:
 | Document | What it is | Made by |
 |---|---|---|
 | `OpenMechArm assembly` | the real arm: EYOU's joint models placed from the description, our parts drawn around them, every screw, and everything bought | joints: [`CAD/assembly/assembly_fusion.py`](CAD/assembly/assembly_fusion.py); parts: the `*_fusion.py` script in each of `CAD/wrist`, `CAD/forearm`, `CAD/shoulder`, `CAD/base`, `CAD/covers`; bought things: [`CAD/bought/bought_fusion.py`](CAD/bought/bought_fusion.py) |
-| `OpenMechArm skeleton` | the plain-shape skeleton, kept for reference. Last redrawn before the design review | [`CAD/skeleton/skeleton_fusion.py`](CAD/skeleton/skeleton_fusion.py) |
+| `OpenMechArm skeleton` | the joints' outlines in their places, kept for reference. Last redrawn before the design review | [`CAD/skeleton/skeleton_fusion.py`](CAD/skeleton/skeleton_fusion.py) |
 | `vendor/EYOU … (vendor model)` × 3 | EYOU's joint models, imported from their STEP files | imported by hand through the Fusion MCP |
 
 The scripts run inside Fusion, through the Fusion MCP: send a script whose `run()` loads the file
@@ -233,8 +237,9 @@ and calls a function in it.
   fixed to that joint's faces must be attached again.
 - **After changing a size in `CAD/dims.py`:** open `OpenMechArm assembly` and call `build()`,
   `report()` and `export()` in that part's script. `report()` says whether a part now cuts into
-  a joint. Then run `python CAD/loads.py` and `python CAD/fea.py`, and copy changed shapes and masses to
-  `arm/arm.toml`. The covers follow the metal: draw them again too.
+  a joint. The simulator, the weights and the checks take
+  the exported file from there. Then run `python check.py`. The covers follow the metal: draw them again too.
+  A new part needs its four lines in `arm/arm.toml`; `python CAD/match.py` says so if they are missing.
 - **After changing `arm/bought.toml`, `arm/wiring.toml` or a screw:** run `python CAD/bought/write_steps.py`, then open `OpenMechArm assembly` and call
   `sync()` in `CAD/bought/bought_fusion.py`. `show(("hotend",))` changes the tool shown; `check(...)` looks for overlaps with
   EYOU's real joint models, which the other checks know only as plain cylinders.

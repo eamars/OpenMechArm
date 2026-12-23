@@ -65,22 +65,18 @@ LONG = {"upper arm": 300.0, "forearm": 232.0}      # mm between the joints' axes
 
 def outsides():
     """Each metal lump's outside in m2 (the skin stretched round it, so pockets and holes do not count) and its weight in kg."""
-    import tomllib
     from scipy.spatial import ConvexHull
+    import meshes
     import mill
     import solids
     shapes = solids.parts()
-    weights = {}
-    for p in tomllib.loads((REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))["part"]:
-        if "cover" not in p["name"]:
-            weights[p["name"]] = p["mass"]
     out = {}
     for name, drawn, _, _ in METAL:
         if name == "base":      # the plate's top and edges; the posts and the top plate stand inside the four panels and count a third
             area = 0.3 * 0.3 - 0.124 ** 2 + 4 * 0.3 * 0.012 + sum(ConvexHull(mill.triangles(shapes[d]).reshape(-1, 3)).area for d in drawn[1:]) * 1e-6 / 3
         else:
             area = ConvexHull(np.concatenate([mill.triangles(shapes[d]).reshape(-1, 3) for d in drawn])).area * 1e-6
-        out[name] = (area, sum(w for n, w in weights.items() if any(n == d or n.startswith(d + ",") for d in drawn)))
+        out[name] = (area, sum(meshes.parts()[d]["mass"] for d in drawn))
     return out
 
 

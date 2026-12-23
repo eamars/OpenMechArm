@@ -8,3 +8,6 @@ Hardware/vendor/*
 
 # written by sim/model.py for inspection; the model is always rebuilt from arm/arm.toml
 sim/arm.xml
+
+# the drawn parts as the simulator takes them in, made from CAD/*/*.step by CAD/meshes.py
+CAD/.meshes/

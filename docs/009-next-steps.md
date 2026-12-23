@@ -148,7 +148,7 @@ sized with the motor already off, and would have failed. Two things changed:
 - [x] The shoulder's two rings fit on their pins (step 5b).
 - [x] Every part is centred on the ground seats of the joints it touches, measured on the drawn parts.
 - [x] Every part file is the one its script exported, from today's sizes.
-- [x] The simulator's plain shapes match each drawn part: weight within 2 %, outline within 2.5 mm.
+- [x] The simulator has the drawn parts themselves, taken from their STEP files: same weight and balance, and what it tests for touching follows them within 2.5 mm.
 - [ ] One ring squeezed on the bench, against the assumed figures.
 
 ### 3. Mock-ups of everything bought: done 2026-12-22, but for one bench test

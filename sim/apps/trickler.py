@@ -11,7 +11,7 @@ The bench is described in trickler.toml, next to this file. Change positions the
 
 Two layers:
   1. The plan: the path as joint angles, checked for reach, joint limits, joint speed and for
-     anything touching anything. Exact, as far as the plain shapes go. Here the cup is drawn
+     anything touching anything. As exact as the simulator's shapes are. Here the cup is drawn
      fixed in the gripper.
   2. The run: the same joint targets sent to the simulated joints. The cup is a loose object
      standing on the scale, with loose balls in it for powder; the gripper's two fingers close
@@ -267,7 +267,7 @@ def touching(model, data, deeper_than=0.2):
     pairs = set()
     for c in data.contact[: data.ncon]:
         if c.dist * 1000.0 < -deeper_than:
-            pairs.add((model.geom(c.geom1).name, model.geom(c.geom2).name))
+            pairs.add((arm_model.thing(model.geom(c.geom1).name), arm_model.thing(model.geom(c.geom2).name)))
     return pairs
 
 

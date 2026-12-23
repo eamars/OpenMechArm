@@ -24,11 +24,11 @@ sim = ["base top"]
 [[item]]
 name = "shoulder bracket"
 cad = "shoulder/shoulder-bracket.step"
-sim = ["shoulder bracket, foot", "shoulder bracket, upright", "shoulder bracket, round top"]
+sim = ["shoulder bracket"]
 [[item]]
 name = "upper arm"
 cad = "shoulder/upper-arm.step"
-sim = ["upper arm", "upper arm, shoulder end", "upper arm, elbow end"]
+sim = ["upper arm"]
 [[item]]
 name = "upper arm spacer, on the shoulder joint"
 cad = "shoulder/upper-arm-spacer.step"
@@ -44,19 +44,19 @@ sim = ["upper arm lid"]
 [[item]]
 name = "forearm"
 cad = "forearm/forearm.step"
-sim = ["forearm", "forearm, elbow end"]
+sim = ["forearm"]
 [[item]]
 name = "forearm end wall"
 cad = "forearm/forearm-end-wall.step"
-sim = ["forearm end wall", "forearm end wall, round end"]
+sim = ["forearm end wall"]
 [[item]]
 name = "wrist bracket 1"
 cad = "wrist/wrist-bracket-1.step"
-sim = ["wrist bracket 1, on J4", "wrist bracket 1, holds J5"]
+sim = ["wrist bracket 1"]
 [[item]]
 name = "wrist bracket 2"
 cad = "wrist/wrist-bracket-2.step"
-sim = ["wrist bracket 2, floor on J5", "wrist bracket 2, end wall holds J6"]
+sim = ["wrist bracket 2"]
 [[item]]
 name = "tool flange"
 cad = "wrist/tool-flange.step"

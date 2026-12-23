@@ -112,8 +112,9 @@ Each row is one pair. The film [`015/camera-film.webp`](015/camera-film.webp) sh
   the thing held; the same places a quarter turn to either side;
 - 1820 points of the boat's print, for the nozzle's tip.
 
-A thing counts as seen when it is in the picture and nothing stands in the line to it. The tables test against the simulator's simple
-shapes; the pictures show the true ones. The lens is 90° wide, the picture 1280 × 800 *(assumed)*. `python docs/015/camera_study.py`
+A thing counts as seen when it is in the picture and nothing stands in the line to it. The tables were made with simple shapes
+for the arm; the pictures show the true ones. Repeated on 2026-12-23 with the drawn parts themselves, no figure moved by more than 6 points and the choice
+stays the same. The lens is 90° wide, the picture 1280 × 800 *(assumed)*. `python docs/015/camera_study.py`
 repeats it. The study was made before anything was drawn, with rods for mounts; what is drawn stands a little differently, see below.
 
 | Pair | mm per pixel at the middle of the work | Thing held: one sees it / both | Gripper: one / both | Nozzle tip: one / both | Arm's poses lost to the mount |
@@ -375,7 +376,7 @@ places and height in the CAD, the wire list with every plug, and the checks that
 | The base's stiffness | 548 kN·m/rad in tilt | 545: the plate's 34 new holes do not count |
 | J1's bore | 17 % full, 23 % with a wired wrist camera | 30 %, and 36 % |
 | J4's and J5's bores | 45 %, full | the same: nothing more goes through the wrist |
-| Weight | 9.73 kg | 10.02 kg. The yoke, counted as solid, and its two cameras are 0.28 kg of it, on the shoulder, where only the base joint turns them. The shoulder joint still holds 65 % of its rating |
+| Weight | 9.73 kg | 10.01 kg. The yoke, counted as solid, and its two cameras are 0.28 kg of it, on the shoulder, where only the base joint turns them. The shoulder joint still holds 65 % of its rating |
 | Printed covers | four, and a box over J5 | nine: five on the arm, 0.28 kg, and four panels round the base, 0.08 kg |
 | Items bought or printed | 53 | 64, each in the CAD and in the simulation (`arm/items.py`) |
 | Beside the supply | fuse, diode, braking module, CAN adapter | the same, the stop relay and, if it stays, a capacitor bank. With the supply board, the braking module and the adapter move onto the base plate |

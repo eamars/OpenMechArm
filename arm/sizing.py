@@ -24,6 +24,7 @@ import tomllib
 from pathlib import Path
 
 import bought
+import meshes
 
 G = 9.81  # m/s^2
 ACCEL_DEG_S2 = 180.0  # joint acceleration used for the "with acceleration" column
@@ -46,14 +47,6 @@ def norm(a):
     return math.sqrt(dot(a, a))
 
 
-def part_centre(part):
-    if part["shape"] == "box":
-        return [(part["min"][i] + part["max"][i]) / 2 for i in range(3)]
-    if part["shape"] == "cylinder":
-        return [(part["from"][i] + part["to"][i]) / 2 for i in range(3)]
-    raise ValueError(f"part {part['name']!r}: unknown shape {part['shape']!r}")
-
-
 def load(arm_path: Path, joints_path: Path):
     arm = tomllib.loads(arm_path.read_text(encoding="utf-8"))
     catalogue = tomllib.loads(joints_path.read_text(encoding="utf-8"))
@@ -73,10 +66,10 @@ def load(arm_path: Path, joints_path: Path):
     masses = []
     for i, j in enumerate(joints):
         masses.append((j["name"], j["mass"], j["centre"], i - 1))
-    for p in arm.get("part", []):
-        if p["moves_with"] not in order:
-            raise KeyError(f"part {p['name']!r}: moves_with {p['moves_with']!r} is not a joint")
-        masses.append((p["name"], p["mass"], part_centre(p), order[p["moves_with"]]))
+    for name, p in meshes.parts().items():
+        if p["on"] not in order:
+            raise KeyError(f"part {name!r}: moves_with {p['on']!r} is not a joint")
+        masses.append((name, p["mass"], p["centre"], order[p["on"]]))
     for s in bought.shapes((), arm_path.parent):
         masses.append((s["name"], s["mass"], list(bought.centre(s)), order[s["on"]]))
     payload = arm["payload"]

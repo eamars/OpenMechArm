@@ -2,7 +2,6 @@
 
 Runs inside Fusion (its own Python). It draws, in the zero pose:
   - each joint as its measured outline: output stage, body, and the room kept free behind it;
-  - each part we make as the plain shape the description gives it;
   - the payload's centre as a small ball.
 
 To run it through the Fusion MCP, send a script whose run() loads this file and calls one of:
@@ -23,7 +22,6 @@ DOCUMENT = "OpenMechArm skeleton"
 
 COLOURS = {
     "joint": "Paint - Enamel Glossy (Green)",
-    "part": "Paint - Enamel Glossy (Grey)",
     "payload": "Paint - Enamel Glossy (Red)",
 }
 
@@ -121,15 +119,6 @@ def _draw(app, design):
         add(comp, cylinder(ring_front, rear, spec["body_d"]), "body", "joint")
         add(comp, cylinder(rear, room_end, spec["body_d"]), "room for connectors and cables", "joint", opacity=0.25)
 
-    for p in arm["part"]:
-        comp = component(p["name"])
-        if p["shape"] == "box":
-            add(comp, box(p["min"], p["max"]), p["name"], "part", opacity=0.6)
-        elif p["shape"] == "cylinder":
-            add(comp, cylinder(p["from"], p["to"], p["diameter"]), p["name"], "part", opacity=0.6)
-        else:
-            raise ValueError(f"part {p['name']!r}: unknown shape {p['shape']!r}")
-
     payload = arm["payload"]
     comp = component(f"payload centre ({payload['mass']} kg)")
     add(comp, tmp.createSphere(_pt(payload["centre"]), 12 * MM), "payload centre", "payload")
@@ -137,6 +126,6 @@ def _draw(app, design):
     app.activeViewport.fit()
     bb = root.boundingBox
     size = [round((bb.maxPoint.asArray()[i] - bb.minPoint.asArray()[i]) / MM, 1) for i in range(3)]
-    print("skeleton built:", len(arm["joint"]), "joints,", len(arm["part"]), "parts")
+    print("skeleton built:", len(arm["joint"]), "joints")
     print("overall size mm (x, y, z):", size)
     print("colours applied:", {k: bool(v) for k, v in appearances.items()})

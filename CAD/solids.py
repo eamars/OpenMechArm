@@ -277,18 +277,10 @@ def bought(fitted=()):
 
 
 def parts():
-    """Every drawn part by name, base posts copied to their four places."""
+    """Every drawn part by name, as arm.toml lists them, the base post copied to its four places."""
     import dims
-    names = {"base plate": "base/base-plate", "base top": "base/base-top", "shoulder bracket": "shoulder/shoulder-bracket",
-             "upper arm": "shoulder/upper-arm", "upper arm spacer": "shoulder/upper-arm-spacer", "upper arm key": "shoulder/upper-arm-key",
-             "upper arm lid": "shoulder/upper-arm-lid", "forearm": "forearm/forearm",
-             "forearm end wall": "forearm/forearm-end-wall", "wrist bracket 1": "wrist/wrist-bracket-1",
-             "wrist bracket 2": "wrist/wrist-bracket-2", "tool flange": "wrist/tool-flange",
-             "shoulder cover": "covers/shoulder-cover", "upper arm cover": "covers/upper-arm-cover",
-             "elbow cover": "covers/elbow-cover", "forearm cover": "covers/forearm-cover", "J5 cover": "covers/J5-cover",
-             "base front cover": "covers/base-front-cover", "base left cover": "covers/base-left-cover",
-             "base rear cover": "covers/base-rear-cover", "base right cover": "covers/base-right-cover"}
-    out = {n: step(CAD / f"{f}.step") for n, f in names.items()}
+    arm = tomllib.loads((REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))
+    out = {p["name"]: step(CAD / f"{p['step']}.step") for p in arm["part"] if not p["name"].startswith("base post")}
     post = step(CAD / "base/base-post-1.step")
     g = GProp_GProps()
     BRepGProp.VolumeProperties_s(post, g)

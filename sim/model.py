@@ -6,15 +6,19 @@
 
 What is in the model:
   - one turning joint per arm joint, with its limits, named J1..J6;
-  - each part we make, as its plain shape, on the link it moves with;
-  - each EYOU joint as two cylinders: its body on the link that holds it, its output stage on the
-    link it turns;
-  - everything bought, as plain shapes on the link that carries it; wires are chains of round-ended rods;
+  - each part we make, as it is drawn: its shape, weight and balance are taken from the CAD's own file (CAD/meshes.py), so the
+    model changes with the CAD by itself. What touches is tested on convex pieces cut from the same file, "upper arm, piece 3";
+  - each EYOU joint: EYOU's own 3D model to look at, where its file is there, and cylinders of its outline to touch. Its body is on
+    the link that holds it, its output stage on the link it turns;
+  - every screw where it sits, and everything else that is bought, as plain shapes on the link that carries it, the same as in
+    Fusion; wires are chains of round-ended rods;
   - the bench as a plane at z = 0;
   - a body "tool" fixed on the tool face, in the tool face's own frame (x = up, z = out), with a
     site "tool_face" at its origin;
   - a position motor per joint: it takes a target angle, as the real joints will. Gravity is
     cancelled on the arm's links: this model is for kinematics and collisions, not yet for forces.
+
+MuJoCo's groups: 0 is seen and touched, 2 is only seen, 3 is only touched and not shown.
 
 An application adds its own things through build_xml's arguments, as MuJoCo XML:
     tool   = shapes that ride on the tool face (a gripper, a hotend), in the tool face's frame
@@ -37,15 +41,15 @@ import mujoco
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path.append(str(REPO / "arm"))
+sys.path += [str(REPO / "arm"), str(REPO / "CAD")]
 import bought  # noqa: E402
+import meshes  # noqa: E402
+import placing  # noqa: E402
 
 MM = 0.001
 
-LINK_COLOURS = ["0.55 0.55 0.55 1", "0.60 0.66 0.74 1", "0.74 0.66 0.52 1", "0.60 0.72 0.62 1",
-                "0.72 0.60 0.60 1", "0.62 0.62 0.76 1", "0.76 0.72 0.55 1"]
-JOINT_COLOUR = "0.35 0.62 0.35 1"
-BOUGHT_COLOUR = "0.90 0.55 0.20 1"
+METAL, COVER, JOINT = "0.36 0.36 0.38 1", "0.88 0.87 0.84 1", "0.13 0.13 0.15 1"     # as in Fusion: dark grey, white, the maker's black
+SEEN, TOUCHED = 'group="2" contype="0" conaffinity="0"', 'group="3" mass="0"'
 
 
 def _v(values, scale=MM):
@@ -56,30 +60,93 @@ def _along(point, axis, distance):
     return [point[i] + axis[i] * distance for i in range(3)]
 
 
-def _coloured(geom, link):
-    return geom if "rgba" in geom else geom.replace("<geom ", f'<geom rgba="{LINK_COLOURS[link]}" ', 1)
+def thing(name):
+    """What a shape belongs to: "upper arm, piece 3" to "upper arm"."""
+    return name.split(", piece ")[0].split(", stretch ")[0]
 
 
-def _bought(s):
+def _parts():
+    """Every drawn part: (the link it is on, its geoms, its meshes)."""
+    for name, p in meshes.parts().items():
+        slug, colour = name.replace(" ", "_"), COVER if p["material"] == "ABS" else METAL
+        geoms = [f'<geom name="{name}" type="mesh" mesh="{slug}" mass="{p["mass"]:.6g}" rgba="{colour}" {SEEN}/>']
+        assets = [f'<mesh name="{slug}" file="{meshes.KEPT / p["seen"]}" scale="{MM} {MM} {MM}" inertia="exact"/>']
+        for i, corners in enumerate(p["pieces"], 1):
+            geoms.append(f'<geom name="{name}, piece {i}" type="mesh" mesh="{slug}_{i}" rgba="{colour}" {TOUCHED}/>')
+            assets.append(f'<mesh name="{slug}_{i}" vertex="{_v(np.ravel(corners))}" inertia="convex"/>')
+        yield p["on"], geoms, assets
+
+
+def _joint(j, spec):
+    """One EYOU joint: (its body's geoms, its output stage's, its meshes)."""
+    back = [-a for a in j["axis"]]
+    ring = _along(j["output_face"], back, spec["ring_to_output"])
+    rear, front = _along(ring, back, spec["body_len"]), _along(ring, back, spec["ring_long"])
+    mass, look, name = spec["mass_brake"] if j["brake"] else spec["mass_no_brake"], meshes.looks(j["model"]), j["name"]
+    hidden = 'group="3"' if look else ""
+    rod = lambda n, a, b, d, kg: f'<geom name="{n}" type="cylinder" fromto="{_v(a)} {_v(b)}" size="{d / 2 * MM:.6g}" mass="{kg:.4g}" rgba="{JOINT}" {hidden}/>'
+    body = [rod(f"{name} body", ring, rear, spec["body_d"], mass * 0.8), rod(f"{name} body, ring", ring, front, spec["ring_d"], 0)]
+    if spec.get("back_out"):
+        body.append(rod(f"{name} body, back", rear, _along(rear, back, spec["back_out"]), spec["body_d"], 0))
+    output, assets = [rod(f"{name} output", j["output_face"], ring, spec["out_d"], mass * 0.2)], []
+    if look:
+        x, y, _ = placing.frame(j["axis"])
+        for half, geoms in (("body", body), ("output", output)):
+            slug = f"{j['model']}_{half}"
+            geoms.append(f'<geom name="{name} {half}, look" type="mesh" mesh="{slug}" pos="{_v(j["output_face"])}" xyaxes="{_v(x, 1)} {_v(y, 1)}" '
+                         f'mass="0" rgba="{JOINT}" {SEEN}/>')
+            assets.append(f'<mesh name="{slug}" file="{meshes.KEPT / look[half]}" scale="{MM} {MM} {MM}" inertia="shell"/>')
+    return body, output, assets
+
+
+def _tube(a, b, d, bore, sides=48):
+    """A cylinder with a hole through it, for the eye: MuJoCo has none. As a mesh's corners and faces."""
+    a, b = np.array(a, float), np.array(b, float)
+    x, y, z = (np.array(v) for v in placing.frame(b - a))
+    turn = np.linspace(0, 2 * np.pi, sides, endpoint=False)
+    ring = np.outer(np.cos(turn), y) + np.outer(np.sin(turn), z)
+    corners = np.concatenate([a + ring * d / 2, b + ring * d / 2, a + ring * bore / 2, b + ring * bore / 2])
+    faces = []
+    for i in range(sides):
+        k = (i + 1) % sides
+        for p, q, r, s in ((i, k, sides + k, sides + i), (2 * sides + k, 2 * sides + i, 3 * sides + i, 3 * sides + k),
+                           (k, i, 2 * sides + i, 2 * sides + k), (sides + i, sides + k, 3 * sides + k, 3 * sides + i)):
+            faces += [p, q, r, p, r, s]
+    return f'vertex="{_v(np.ravel(corners))}" face="{" ".join(map(str, faces))}"'
+
+
+def _bought(s, assets):
     """One shape of arm/bought.toml as MuJoCo's XML: one geom, or a rod for each stretch of a wire."""
-    colour = f'rgba="{BOUGHT_COLOUR}"'
+    colour = 'rgba="{:.3g} {:.3g} {:.3g} 1"'.format(*next(c for w, c in bought.COLOURS if w in s["name"]))
     if s["kind"] in ("box", "strip"):
         yield (f'<geom name="{s["name"]}" mass="{s["mass"]:.6g}" {colour} type="box" pos="{_v(s["at"])}" '
                f'xyaxes="{_v(s["axes"][:, 0], 1)} {_v(s["axes"][:, 1], 1)}" size="{_v(s["size"] / 2)}"/>')
-    elif s["kind"] == "weight":
-        yield (f'<geom name="{s["name"]}" mass="{s["mass"]:.6g}" {colour} type="sphere" pos="{_v(s["at"])}" size="0.002" '
-               f'contype="0" conaffinity="0"/>')
     elif s["kind"] == "cylinder":
         a, b = s["ends"]
         yield (f'<geom name="{s["name"]}" mass="{s["mass"]:.6g}" {colour} type="cylinder" fromto="{_v(a)} {_v(b)}" '
-               f'size="{s["d"] / 2 * MM:.6g}"/>')
-    else:
+               f'size="{s["d"] / 2 * MM:.6g}" {"group=" + chr(34) + "3" + chr(34) if s["bore"] else ""}/>')
+        if s["bore"]:
+            slug = s["name"].replace(" ", "_").replace(",", "")
+            assets.append(f'<mesh name="{slug}" {_tube(a, b, s["d"], s["bore"])} inertia="shell"/>')
+            yield f'<geom name="{s["name"]}, look" type="mesh" mesh="{slug}" mass="0" {colour} {SEEN}/>'
+    elif s["kind"] == "wire":
         legs = list(zip(s["points"], s["points"][1:]))
         long = sum(np.linalg.norm(b - a) for a, b in legs)
         for i, (a, b) in enumerate(legs):
             name, mass = s["name"] + (f", stretch {i + 1}" if i else ""), s["mass"] * np.linalg.norm(b - a) / long
             yield (f'<geom name="{name}" mass="{mass:.6g}" {colour} type="capsule" fromto="{_v(a)} {_v(b)}" '
                    f'size="{s["d"] / 2 * MM:.6g}"/>')
+
+
+def _screws(there):
+    """Every screw that is on, by the names of the bought things that are there: (the link, its geoms)."""
+    colour = 'rgba="{:.3g} {:.3g} {:.3g} 1"'.format(*next(c for w, c in bought.COLOURS if w in "screw"))
+    for g in meshes.screws():
+        if g["holds"] and g["holds"] not in there:
+            continue
+        volume = [np.linalg.norm(np.subtract(b, a)) * d ** 2 for a, b, d in g["rods"]]
+        yield g["on"], [f'<geom name="{g["name"]}{f", piece {i}" if i else ""}" type="cylinder" fromto="{_v(a)} {_v(b)}" size="{d / 2 * MM:.6g}" '
+                        f'mass="{g["mass"] * v / sum(volume):.4g}" {colour}/>' for i, ((a, b, d), v) in enumerate(zip(g["rods"], volume))]
 
 
 def build_xml(tool: str = "", world: str = "", extra: str = "", fitted=()) -> str:
@@ -89,34 +156,20 @@ def build_xml(tool: str = "", world: str = "", extra: str = "", fitted=()) -> st
     order = ["bench"] + [j["name"] for j in joints]     # link 0 is fixed; link i turns with joint i
     geoms = {name: [] for name in order}
 
-    for p in arm["part"]:
-        common = f'name="{p["name"]}" mass="{p["mass"]}"'
-        if p["shape"] == "box":
-            lo, hi = np.array(p["min"], float), np.array(p["max"], float)
-            geoms[p["moves_with"]].append(
-                f'<geom {common} type="box" pos="{_v((lo + hi) / 2)}" size="{_v((hi - lo) / 2)}"/>')
-        elif p["shape"] == "cylinder":
-            geoms[p["moves_with"]].append(
-                f'<geom {common} type="cylinder" fromto="{_v(p["from"])} {_v(p["to"])}" '
-                f'size="{p["diameter"] / 2 * MM:.6g}"/>')
-        else:
-            raise ValueError(f"part {p['name']!r}: unknown shape {p['shape']!r}")
-
+    assets = []
+    for on, made, seen in _parts():
+        geoms[on] += made
+        assets += seen
     for i, j in enumerate(joints):
-        spec = catalogue[j["model"]]
-        back = [-a for a in j["axis"]]
-        ring = _along(j["output_face"], back, spec["ring_to_output"])
-        rear = _along(ring, back, spec["body_len"])
-        mass = spec["mass_brake"] if j["brake"] else spec["mass_no_brake"]
-        geoms[order[i]].append(
-            f'<geom name="{j["name"]} body" type="cylinder" fromto="{_v(ring)} {_v(rear)}" '
-            f'size="{spec["body_d"] / 2 * MM:.6g}" mass="{mass * 0.8:.4g}" rgba="{JOINT_COLOUR}"/>')
-        geoms[order[i + 1]].append(
-            f'<geom name="{j["name"]} output" type="cylinder" fromto="{_v(j["output_face"])} {_v(ring)}" '
-            f'size="{spec["out_d"] / 2 * MM:.6g}" mass="{mass * 0.2:.4g}" rgba="{JOINT_COLOUR}"/>')
-
-    for s in bought.shapes(fitted, REPO / "arm"):
-        geoms[s["on"]] += _bought(s)
+        body, output, seen = _joint(j, catalogue[j["model"]])
+        geoms[order[i]] += body
+        geoms[order[i + 1]] += output
+        assets += seen
+    things = bought.shapes(fitted, REPO / "arm")
+    for s in things:
+        geoms[s["on"]] += _bought(s, assets)
+    for on, made in _screws({s["name"] for s in things}):
+        geoms[on] += made
     for c in bought.cameras(fitted, REPO / "arm"):
         geoms[c["on"]].append(f'<camera name="{c["name"]}" pos="{_v(c["at"])}" xyaxes="{_v(c["right"], 1)} {_v(c["up"], 1)}" fovy="{c["fovy"]:.3f}"/>')
 
@@ -135,12 +188,14 @@ def build_xml(tool: str = "", world: str = "", extra: str = "", fitted=()) -> st
         '  <option gravity="0 0 -9.81"/>',
         '  <visual><global offwidth="1600" offheight="1000"/><headlight ambient="0.45 0.45 0.45"/></visual>',
         '  <default><geom rgba="0.7 0.7 0.7 1"/></default>',
+        '  <asset><texture type="skybox" builtin="gradient" rgb1="0.93 0.95 0.97" rgb2="0.80 0.84 0.88" width="256" height="256"/></asset>',
+        "  <asset>", *("    " + a for a in dict.fromkeys(assets)), "  </asset>",
         '  <worldbody>',
         '    <light pos="0.4 -0.6 1.5" dir="-0.2 0.3 -1"/>',
         '    <geom name="bench" type="plane" size="1.2 1.2 0.01" rgba="0.86 0.82 0.74 1"/>',
     ]
     for g in geoms["bench"]:
-        lines.append("    " + _coloured(g, 0))
+        lines.append("    " + g)
     indent = "    "
     for i, j in enumerate(joints, start=1):
         lines.append(f'{indent}<body name="link{i}" gravcomp="1">')
@@ -149,7 +204,7 @@ def build_xml(tool: str = "", world: str = "", extra: str = "", fitted=()) -> st
         lines.append(f'{indent}<joint name="{j["name"]}" type="hinge" pos="{_v(j["output_face"])}" '
                      f'axis="{_v(j["axis"], 1)}" range="{lo:.6f} {hi:.6f}" damping="2" armature="0.05"/>')
         for g in geoms[j["name"]]:
-            lines.append(indent + _coloured(g, i))
+            lines.append(indent + g)
         if i == len(joints):
             lines += [indent + line for line in tool_body]
     for i in range(len(joints), 0, -1):

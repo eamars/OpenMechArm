@@ -25,8 +25,6 @@ from OCP.XCAFDoc import XCAFDoc_ColorGen, XCAFDoc_DocumentTool
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 import fasteners  # noqa: E402
-import fit  # noqa: E402
-import screws  # noqa: E402
 import solids  # noqa: E402
 import stamp  # noqa: E402
 
@@ -35,11 +33,7 @@ FILES = {"gripper": {"gripper"}, "hotend": {"hotend"}, "camera": {"camera"}, "wi
          "boards": {"boards"}}
 BENCH = ("fixed camera", "48 V supply", "power box", "emergency stop", "hold-to-run", "controller")
 ALWAYS = {"on the base": ("bench",), "on the shoulder": ("J1",), "on the upper arm and forearm": ("J2", "J3"), "on the wrist": ("J4", "J5", "J6")}     # file -> what its things ride on
-# first word that fits gives the colour
-COLOURS = [("cap over", (.75, .75, .78)), ("camera", (.2, .45, .9)), ("sensor", (.3, .8, .3)), ("plug, cap", (.95, .85, .2)), ("plug", (.95, .55, .1)),
-           ("earth", (.3, .8, .3)), ("clamp", (.95, .85, .2)), ("strap", (.95, .85, .2)), ("saddle", (.95, .85, .2)), ("wire clip", (.95, .85, .2)), ("cradle", (.95, .85, .2)), ("trunk", (.95, .85, .2)), ("lead", (.85, .1, .1)), ("wires", (.85, .1, .1)),
-           ("stop ring", (.9, .4, .1)), ("heater", (.9, .3, .1)), ("nozzle", (.85, .65, .2)), ("board", (.1, .55, .3)), ("converter", (.1, .55, .3)),
-           ("screw", (.6, .62, .66)), ("pin", (.6, .62, .66)), ("", (.35, .36, .4))]
+COLOURS = solids.bought_items.COLOURS
 
 
 def compound(pieces):
@@ -82,17 +76,8 @@ def write(path, name, shapes):
 
 def all_screws():
     """Every screw with its head, one name for each group."""
-    drawn, joints = solids.parts(), solids.joints()
-    for line in screws.SCREWS:
-        name, size, long, head = line[:4]
-        at, into = fit.screw_places(line, drawn, joints)
-        yield f"screws, {name}", [s for p in at for s in (solids.cylinder(p, p + long * into, float(size[1:])),
-                                                          solids.cylinder(p, p - screws.HEAD_HIGH[head] * into, head))]
-    small = {}                  # the screws of mounts.py, under the name of what each holds
-    for thing, _, size, long, _, at, into, *_ in fasteners.mount_screws():
-        d = float(size[1:])
-        small.setdefault(f"screws, {thing}", []).extend([solids.cylinder(at, at + long * into, d), solids.cylinder(at, at - d * into, 1.8 * d)])
-    yield from small.items()
+    for g in fasteners.rods():
+        yield f"screws, {g['name']}", [solids.cylinder(a, b, d) for a, b, d in g["rods"]]
 
 
 def main() -> int:

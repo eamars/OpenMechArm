@@ -107,7 +107,7 @@ joint: 78 and 134 N·m.
 
 ## What it costs
 
-The arm weighs 10.02 kg without its base, with covers, screws, wires, plugs, boards and the shoulder's two cameras. The
+The arm weighs 10.01 kg without its base, with covers, screws, wires, plugs, boards and the shoulder's two cameras. The
 shoulder then holds 32.3 N·m, 65 % of its rating.
 
 ## Still to find out

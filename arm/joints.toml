@@ -13,6 +13,7 @@
 #   mounting ring  Ø ring_d, ring_long long       (the fixed part, ground; its front face is where the
 #                                                   holding link's plate sits)
 #   body           Ø body_d, body_len long         (from the ring's front face to the rear)
+#   back           back_out long                   (what still stands out behind the rear on EYOU's model; nearly as wide as the body)
 #   rear room      rear_room long                  (kept free for connectors and cables; our
 #                                                   allowance, not a maker's figure)
 #
@@ -38,10 +39,13 @@
 # folder, and how that model lies in its own file (measured in Fusion, 2026-12-21):
 #   model_axis        = the direction its output faces, in the model's own coordinates
 #   model_output_face = the centre of its output face, in the model's own coordinates (mm)
-# The assembly script uses these to place the model at a joint's output_face and axis.
+# The assembly script uses these to place the model at a joint's output_face and axis, and the simulator to show it.
+#   vendor_file       = the same model as EYOU's STEP file in Hardware/vendor. That folder is not in git; without the file
+#                       the simulator shows the joint as the plain cylinders below
 
 [PHU20H-90-101]
 fusion_model = "EYOU PHU-20H-90 A04 (vendor model)"
+vendor_file = "PHU-20H-90-XX-XX-E&C-A04-20260203.stp"
 model_axis = [0.0, -1.0, 0.0]
 model_output_face = [0.0, -83.81, 0.0]
 ring_d = 90.0
@@ -50,6 +54,7 @@ out_d = 70.0
 body_d = 89.5
 ring_to_output = 12.5
 body_len = 73.3
+back_out = 3.8
 seat_d = 70.0
 seat_from = 4.41
 back_x = [1.0, 0.0, 0.0]
@@ -75,6 +80,7 @@ bearing_pitch_d = 70.5
 
 [PHU17H-80-101]
 fusion_model = "EYOU PHU-17H-80 A04 (vendor model)"
+vendor_file = "PHU-17H-80-XX-XX-E&C-A04-20260227.STEP"
 model_axis = [1.0, 0.0, 0.0]
 model_output_face = [0.0, 0.0, 0.0]
 ring_d = 80.0
@@ -83,6 +89,7 @@ out_d = 60.0
 body_d = 79.5
 ring_to_output = 10.5
 body_len = 67.5
+back_out = 3.3
 seat_d = 60.0
 seat_from = 3.4
 back_x = [0.0, 0.9063, 0.4226]
@@ -108,6 +115,7 @@ bearing_pitch_d = 59.0
 
 [RHU-14L-52-100]
 fusion_model = "EYOU RHU-14L-52 A01 (vendor model)"
+vendor_file = "RHU-14L-52-X-XX-E&C-A01-2026.4.7.STEP"
 model_axis = [-1.0, 0.0, 0.0]
 model_output_face = [-18.6, 0.0, 0.0]
 ring_d = 52.0
@@ -118,6 +126,7 @@ body_d = 51.8
 # stage, and the two Ø2 dowel pins stand 3 mm proud of the boss.
 ring_to_output = 11.1
 body_len = 50.0
+back_out = 0.0
 seat_d = 32.0
 seat_from = 0.0
 back_x = [0.0, 0.9804, 0.1968]

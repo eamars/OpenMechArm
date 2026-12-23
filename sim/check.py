@@ -37,7 +37,7 @@ def touching(model, data):
     pairs = []
     for c in data.contact[: data.ncon]:
         if c.dist < 0.0:
-            pairs.append((model.geom(c.geom1).name, model.geom(c.geom2).name, c.dist * 1000.0))
+            pairs.append((arm_model.thing(model.geom(c.geom1).name), arm_model.thing(model.geom(c.geom2).name), c.dist * 1000.0))
     return pairs
 
 
@@ -66,6 +66,8 @@ def main() -> int:
 
     if len(sys.argv) > 1:
         from PIL import Image
+        model, data = arm_model.load_model(fitted=("gripper", "camera"))        # what the assembly in Fusion shows
+        mujoco.mj_forward(model, data)
         renderer = mujoco.Renderer(model, height=1000, width=1600)
         camera = mujoco.MjvCamera()
         camera.lookat[:] = [0.3, 0.0, 0.15]

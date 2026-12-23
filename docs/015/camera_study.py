@@ -6,8 +6,7 @@
 
 <path.npz> is what sim/apps/benchy.py saved for the boat; <scene folder> is what sim/apps/film/scene.py wrote (the boat's bands).
 Places are in mm in the bench's frame (origin under J1, x forward, z up); those on "link1" turn with the base joint and are given
-in the zero pose. Every camera looks at LOOK unless its place names another point, and has the lens of HFOV. The arm's true shapes are meshed once into a folder
-"mesh" beside the scene folder.
+in the zero pose. Every camera looks at LOOK unless its place names another point, and has the lens of HFOV.
 
 A target counts as seen when it is inside the picture and nothing of the arm, the tool or the boat lies on the line to it.
 "Thing held" is a point 150 mm beyond the tool face with the gripper pointing down, at 268 places over the bench in front, and at the same places a quarter turn to either side;
@@ -27,7 +26,6 @@ REPO = Path(__file__).resolve().parents[2]
 PATH = SCENE = MESH = None          # set from the command line
 sys.path[:0] = [str(REPO / p) for p in ("CAD/bought", "CAD", "arm", "sim", "sim/apps", "sim/apps/film")]
 
-import cameras as arm_cameras  # noqa: E402
 import kinematics  # noqa: E402
 import model as arm_model  # noqa: E402
 import printer  # noqa: E402
@@ -94,7 +92,7 @@ def look_of(name):
     return np.array(PLACES[name][2], float) if len(PLACES[name]) > 2 else LOOK
 
 
-def build(fitted, names, bands=False, true_shapes=True):
+def build(fitted, names, bands=False):
     """The model with the named cameras and their mounts."""
     world, assets, on_link1 = printer.world_xml() if "hotend" in fitted else "", "", ""
     v = arm_model._v
@@ -103,7 +101,7 @@ def build(fitted, names, bands=False, true_shapes=True):
         for k, at in enumerate(places):
             r, u, _ = aim(at, look_of(name))
             cam = f"{name}, {k}"
-            more = 'group="3" rgba="0.2 0.2 0.22 1"'
+            more = 'group="1" rgba="0.2 0.2 0.22 1"'
             text = f'<camera name="{cam}" pos="{v(at)}" xyaxes="{v(r, 1)} {v(u, 1)}" fovy="{FOVY:.3f}"/>\n'
             if on == "bench":
                 foot = np.array([np.clip(at[0], -140, 140), np.clip(at[1], -140, 140), 12.0])
@@ -126,18 +124,6 @@ def build(fitted, names, bands=False, true_shapes=True):
                 on_link1 += text
     world += '<geom name="bench look" type="plane" size="1.5 1.5 0.01" pos="0 0 0.0002" rgba="0.80 0.72 0.60 1" group="2" contype="0" conaffinity="0"/>\n'
     xml_links = {1: [on_link1]} if on_link1 else {}
-    if true_shapes:
-        for i, meshes in arm_cameras.looks(fitted, MESH).items():
-            for name, file, colour in meshes:
-                assets += f'<mesh name="{name}" file="{file}" scale="0.001 0.001 0.001"/>\n'
-                geom = (f'<geom name="look {name}" type="mesh" mesh="{name}" rgba="{colour[0]} {colour[1]} {colour[2]} 1" group="2" contype="0" conaffinity="0" mass="0"/>\n')
-                if i == 0:
-                    world += geom
-                else:
-                    xml_links.setdefault(i, []).append(geom)
-        if "hotend" in fitted:
-            assets += f'<mesh name="plate" file="{MESH / "plate.stl"}" scale="0.001 0.001 0.001"/>\n'
-            world += '<geom name="look plate" type="mesh" mesh="plate" rgba="0.16 0.17 0.2 1" group="2" contype="0" conaffinity="0"/>\n'
     count = 0
     if bands:
         for f in sorted(SCENE.glob("band*.stl")):
@@ -145,7 +131,7 @@ def build(fitted, names, bands=False, true_shapes=True):
             world += f'<geom name="{f.stem}" type="mesh" mesh="{f.stem}" rgba="0.95 0.45 0.1 1" group="4" contype="0" conaffinity="0"/>\n'
             count += 1
     xml = arm_model.build_xml(world=world, extra=f"<asset>\n{assets}</asset>" if assets else "", fitted=fitted)
-    xml = re.sub(r'<geom name="(?:base camera|shoulder camera|camera yoke)[^>]*/>\n?', "", xml)      # the study has its own mounts, as rods
+    xml = re.sub(r'<geom name="(?:screws, )?(?:base camera|shoulder camera|camera yoke)[^>]*/>\n?', "", xml)      # the study has its own mounts, as rods
     for i, geoms in xml_links.items():
         key = f'<body name="link{i}" gravcomp="1">'
         xml = xml.replace(key, key + "\n" + "".join(geoms), 1)
@@ -186,7 +172,7 @@ def touching(m, d, prefix="mount "):
         else:
             other = True
     # MuJoCo does not test a link against the one it hangs from: a mount on the shoulder against the upper arm is measured here
-    arm2 = [g for g in range(m.ngeom) if m.geom_bodyid[g] == m.body("link2").id and m.geom_group[g] == 0]
+    arm2 = [g for g in range(m.ngeom) if m.geom_bodyid[g] == m.body("link2").id and m.geom_group[g] in (0, 3)]
     for g in range(m.ngeom):
         name = m.geom(g).name
         if name.startswith(prefix) and m.geom_bodyid[g] == m.body("link1").id:
@@ -203,8 +189,8 @@ def score(sets=()):
     rng = np.random.default_rng(3)
     arm = kinematics.load()
     names = list(PLACES)
-    ray_arm = np.array([1, 0, 0, 0, 0, 0], np.uint8)
-    ray_print = np.array([1, 0, 0, 0, 1, 0], np.uint8)
+    ray_arm = np.array([1, 0, 1, 0, 0, 0], np.uint8)
+    ray_print = np.array([1, 0, 1, 0, 1, 0], np.uint8)
     sets = [tuple(s) for s in sets] + [tuple(v) for v in SETS.values()]
     label = {tuple(v): k for k, v in SETS.items()}
     tally = {n: {} for n in names + [" + ".join(s) for s in sets]}
@@ -228,7 +214,7 @@ def score(sets=()):
             add(" + ".join(s), job + " hit", any(n in mounts for n in s))
 
     # 1. the hand over the work area: the gripper pointing down, a held thing 150 mm beyond the tool face
-    m, d, _ = build({"gripper", "camera"}, names, true_shapes=False)
+    m, d, _ = build({"gripper", "camera"}, names)
     hand = arm.with_tool(kinematics.pose([1, 0, 0], [0, 0, 1], [0, 0, TOOL_OUT]))
     poses = []
     for x in range(200, 601, 50):
@@ -275,7 +261,7 @@ def score(sets=()):
             add(" + ".join(s), "lost", any(n in mounts for n in s))
 
     # 3. the nozzle while the boat is printed
-    mp, dp, bands = build({"hotend"}, names, bands=True, true_shapes=False)
+    mp, dp, bands = build({"hotend"}, names, bands=True)
     tip = arm.with_tool(printer.tool_pose())
     saved = np.load(PATH)
     qs, layer = saved["q"][::40], saved["rows"][::40, 5]
@@ -314,10 +300,8 @@ def figure(out):
             ("C. raised on booms behind the base", "C. Raised on booms behind the base")]
     w, h, pad, head = 420, 262, 8, 34
     font, small = ImageFont.truetype("arial.ttf", 19), ImageFont.truetype("arial.ttf", 15)
-    arm_cameras.plate_mesh(MESH)
     opt = mujoco.MjvOption()
-    opt.geomgroup[:] = 0
-    opt.geomgroup[2] = opt.geomgroup[3] = opt.geomgroup[4] = 1
+    opt.geomgroup[4] = 1
     arm = kinematics.load()
     saved = np.load(PATH)
     i = int(np.searchsorted(saved["rows"][:, 5], 150))
@@ -351,10 +335,8 @@ def film(out, frames=240, size=(480, 300)):
     """The boat's print, speeded up, from the shoulder camera on the open side and the two low ones."""
     sets = ["A. on the shoulder, one each side", "B. low, base plate's front corners"]
     views = [(sets[0], 0, "on the shoulder"), (sets[1], 0, "low, open side"), (sets[1], 1, "low, upper arm's side")]
-    arm_cameras.plate_mesh(MESH)
     opt = mujoco.MjvOption()
-    opt.geomgroup[:] = 0
-    opt.geomgroup[2] = opt.geomgroup[3] = opt.geomgroup[4] = 1
+    opt.geomgroup[4] = 1
     saved = np.load(PATH)
     m, d, bands = build({"hotend"}, sets, bands=True)
     ids = [m.geom(f"band{b:03d}").id for b in range(bands)]

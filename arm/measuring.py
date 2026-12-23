@@ -302,7 +302,7 @@ def figure(rows):
 
 
 def picture(shape, free):
-    """The arm touching one of the three balls, from the side and close up. The simulator's plain shapes."""
+    """The arm touching one of the three balls, from the side and close up, with the parts as they are in the CAD."""
     import model as arm_model
     import mujoco
     from PIL import Image

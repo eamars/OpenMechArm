@@ -26,7 +26,7 @@ import fit
 import mounts
 import order
 import solids
-from screws import SCREWS
+from screws import HEAD_HIGH, SCREWS, STEEL, weight
 
 SOLD = [5, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40]        # lengths, mm
 HEADS = {5.5: "cap", 4.5: "cap", 7.0: "cap", 10.0: "cap", 13.0: "cap"}      # by head Ø, as in screws.py: socket head cap screws throughout
@@ -66,6 +66,24 @@ def mount_screws():
             out.append((things[0], part, thread.split()[0], sold, _starts(things[0], OTHER_HEAD) or HEADS[mounts.HEAD[thread]], at - thick * into, into,
                         thick, sold - thick, not things[0].startswith(SETTLED)))
     return out
+
+
+def rods():
+    """Every screw where it sits, by groups: dict(name, part = what its head sits on or its thread is in, holds = the bought thing it holds or None,
+    rods = its thread and its head as (one end, other end, Ø), one after the other, mass)."""
+    drawn, joints = solids.parts(), solids.joints()
+    for line in SCREWS:
+        name, size, long, head, _, part, *_ = line
+        at, into = fit.screw_places(line, drawn, joints)
+        yield dict(name=name, part=part, holds=None, mass=len(at) * weight(size, long, head),
+                   rods=[r for p in at for r in ((p, p + long * into, float(size[1:])), (p, p - HEAD_HIGH[head] * into, head))])
+    small = {}                  # the screws of mounts.py, under the name of what each holds
+    for thing, part, size, long, _, at, into, *_ in mount_screws():
+        d = float(size[1:])
+        g = small.setdefault(thing, dict(name=thing, part=part, holds=thing, mass=0.0, rods=[]))
+        g["rods"] += [(at, at + long * into, d), (at, at - d * into, 1.8 * d)]
+        g["mass"] += STEEL * math.pi / 4 * ((1.8 * d) ** 2 * d + (.85 * d) ** 2 * long)
+    yield from small.values()
 
 
 def listed():

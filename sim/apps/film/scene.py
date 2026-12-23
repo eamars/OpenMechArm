@@ -23,6 +23,7 @@ sys.path[:0] = [str(REPO / "CAD" / "bought"), str(REPO / "CAD"), str(REPO / "arm
 
 import benchy  # noqa: E402
 import bought as bought_items  # noqa: E402
+import fasteners  # noqa: E402
 import model as arm_model  # noqa: E402
 import printer  # noqa: E402
 import solids  # noqa: E402
@@ -34,14 +35,9 @@ COLOURS = [("joint ", (.09, .09, .10)), (" cover", (.88, .87, .84)), ("cap over"
            ("hotend", (.2, .2, .22)), ("upper arm lid", (.3, .31, .34))]
 
 
-class Moves(dict):
-    def __missing__(self, name):        # arm.toml has some parts as several plain shapes: "shoulder bracket, rim", ...
-        return next(v for k, v in self.items() if k.startswith(name + ","))
-
-
 def links(out):
     arm = tomllib.loads((REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))
-    moves = Moves({p["name"]: p["moves_with"] for p in arm["part"]})
+    moves = {p["name"]: p["moves_with"] for p in arm["part"]}
     order = ["bench"] + [j["name"] for j in arm["joint"]]
     held = {n: [] for n in order}
     for name, shape in solids.parts().items():
@@ -53,10 +49,10 @@ def links(out):
     for s, pieces in solids.bought({"hotend"}):
         if not bought_items.is_wire(s["name"]) and not s["name"].startswith(ws.BENCH):
             held[s["on"]].append((s["name"], pieces))
-    for group, pieces in ws.all_screws():
-        part = next((g[5] for g in ws.screws.SCREWS if g[0] == group.removeprefix("screws, ")), None)
-        if part:
-            held[moves[part]].append((group, pieces))
+    on = {s["name"] for s, _ in solids.bought({"hotend"})}
+    for g in fasteners.rods():
+        if g["holds"] is None or g["holds"] in on:
+            held[moves[g["part"]]].append((f"screws, {g['name']}", [solids.cylinder(a, b, d) for a, b, d in g["rods"]]))
     for i, n in enumerate(order):
         ws.write(out / f"link{i}.step", f"link {i}", held[n])
         print(f"link {i} ({n}): {len(held[n])} shapes")

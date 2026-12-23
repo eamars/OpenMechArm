@@ -9,7 +9,7 @@ wave, 3 mm from crest to trough along the boat and 2 mm across it; the nozzle st
 degrees. Each layer is cut where the boat's skin crosses it: one wall, every loop, no infill, the loops taken in the order they
 are found, a 1 mm hop between them. Nothing here is tuned: it is a plain path to see the arm on, not a slicer.
 
-What is worked out, with the plain-shape model of the arm and the hotend of printer.toml:
+What is worked out, with the simulator's model of the arm and the hotend of printer.toml:
   1. Reach: every point inside the joint limits, on the posture of printer.py, with nothing touching.
   2. Time: the path is run as fast as the joints allow. No joint turns faster than it may (motion.allowed_speeds) or speeds up
      harder than the sizing assumes (sizing.ACCEL_DEG_S2), and the nozzle never goes faster than the printing speed. The same
