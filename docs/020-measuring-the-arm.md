@@ -1,6 +1,6 @@
 # 020: How the finished arm is measured once
 
-- **Status:** study, 2026-12-23. Nothing is drawn or built. Section 7 lists what it proposes.
+- **Status:** study, 2026-12-23, parked by the owner the same day. The sums are done, nothing is drawn or built. Section 7 lists what it proposes.
 - **Asked by the owner:** the study that [`018`](018-tolerances.md) leaves open. Machining and EYOU's own tolerances leave the tool about 1 mm off; measuring
   the arm once takes that out. With what, at which poses, what stays, and does the metal need anything for it?
 - **Closed when** the owner has taken or dropped the proposals of section 7.

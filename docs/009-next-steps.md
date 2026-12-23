@@ -1,7 +1,8 @@
 # 009: Decisions, approach, and the check that closes each step
 
 - Status: **reviewed six times on 2026-12-22; the changes are in this text (see the end).** Steps 1 to 6 are done, but for the bench tests of
-  steps 3, 4 and 5a. **Step 9 is where the work stands.** Step 7, the printed build, is put off by the owner.
+  steps 3, 4 and 5a. **The studies of step 9 are parked by the owner since 2026-12-23;** what is done and what is
+  left is written there. Step 7, the printed build, is put off by the owner.
 - **Closes when** step 8 is done. Electrical and looks then get their own records.
 - **Order (owner, 2026-12-23):** the arm's look is brought to "ok" before the metal is refined further, because it could change the metal
   ([`019`](019-looks.md)). Until then nothing more is drawn in metal. Before that day the order was machined parts, electrical, looks last.
@@ -304,10 +305,17 @@ build's first step is every joint on the bench with the controller ([`013`](013-
       after it turns back, how stiff the gear is, and that the drive holds position on the output encoder. Put the figures in and run
       `python sim/apps/benchy.py` again. That closes 014.
 
-### 9. Studies before anything is made (owner, 2026-12-23)
+### 9. Studies before anything is made (owner, 2026-12-23): parked the same day
 
 The owner put the printed build of step 7 off and asked first for what can go wrong, for heat, for tolerances and for looks.
-Each study ends in proposals. A fifth study, 020, came out of the third. One thing is open: the ball plate. Nothing is drawn yet.
+Each study ends in proposals. A fifth study, 020, came out of the third. Nothing of them is drawn yet.
+
+**Parked by the owner on 2026-12-23, with nothing half done.** They are taken up again when the owner says so, one at a time.
+
+- **Done:** 016, 017, 018 and 019. What they decided is in the records and in the list below.
+- **Waits for one decision:** 020. Its sums are done; the owner takes or drops the ball plate and the stick.
+- **Not started:** the three subjects under "Not looked at yet".
+- **The design as it stands:** the CAD, the simulator and the checks agree, and all 19 checks pass. The simulator takes its parts from the CAD's own files.
 
 - [x] [`016`](016-failure-modes.md), what can go wrong: closed. Instead of a capacitor bank the owner takes a UPS in front of the 48 V supply, and some capacitors
       on each T board. It feeds the stop line's 24 V supply and the computer as well.
