@@ -96,7 +96,7 @@ adds = ["stop ring 4", "forearm"]
 screws = ["forearm to elbow joint"]
 [[step]]
 do = "On the forearm's bar: the converter on its heat pad, with what is soldered to its pins, its four screws without washers, the clamp, the earth lug"
-adds = ["converter", "forearm board, at the converter's pins", "wire clamp, forearm's elbow end", "earth lug, forearm"]
+adds = ["converter", "forearm board, at the converter's pins", "wire clamp, forearm", "wire clamp, forearm, arm", "wire clamp, forearm, wrist end", "earth lug, forearm"]
 [[step]]
 apart = "wrist"
 do = "The wrist is built on the bench, the end wall held in a vice by its edges. J4 into it from behind, its power sockets on the open side, away from the forearm, screws from the front"
@@ -151,12 +151,12 @@ do = "The wrist onto the forearm as one piece: its wires over the bar first, the
 adds = []
 screws = ["end wall to forearm"]
 [[step]]
-do = "On the forearm: the plugs into J4's first sockets. The wires out of J4 into the bridge over the converter, and those out of the elbow into their clamp. All of them hang free until the board is on"
+do = "On the forearm: the plugs into J4's first sockets. The wires out of J4 and those out of the elbow into the clamp, one at each end of it. All of them hang free until the board is on"
 adds = ["J4 plug, power", "J4 plug, CAN", "J4 plug, safety", "wires, power to J4",
-        "wire bridge, forearm, foot 1", "wire bridge, forearm, foot 2", "wire bridge, forearm, beam 1", "wire bridge, forearm, beam 2", "wire clamp, forearm's wrist end", "wires, through the elbow joint", "wires, elbow joint to forearm board", "wires, forearm board to J4 and through it"]
+        "wires, through the elbow joint", "wires, elbow joint to forearm board", "wires, forearm board to J4 and through it"]
 [[step]]
 do = "The forearm board on its standoffs over all of it, with everything that ends on it"
-adds = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4", "forearm board"]
+adds = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4", "forearm board", "forearm board, ear 1", "forearm board, ear 2"]
 [[step]]
 do = "On the upper arm's outer face: the clamp, the earth lug, the wires between the two rows of threads, the elbow's T beside them. J3's plugs and its tap, the clamp on its back"
 adds = ["wire clamp, upper arm's shoulder end", "earth lug, upper arm", "wires, shoulder joint to elbow joint", "trunk T, elbow", "T board, elbow",

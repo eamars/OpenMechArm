@@ -304,7 +304,7 @@ wire = [[300.0, 120.5, 191.0], [300.0, 50.0, 191.0]]
 name = "wires, elbow joint to forearm board"
 on = "J3"
 stretch = "J3"
-wire = [[300.0, 50.0, 191.0], [300.0, 22.5, 191.0], [300.0, 9.0, 191.0], [322.0, 5.0, 191.0], [336.0, -7.0, 191.0]]
+wire = [[300.0, 50.0, 191.0], [300.0, 22.5, 191.0], [300.0, 9.0, 191.0], [322.0, 5.0, 193.0], [336.0, -7.0, 200.0]]
 [[shape]]
 name = "wires, forearm board to J4 and through it"
 on = "J3"
@@ -509,35 +509,20 @@ frame = "J3 rear"
 box = [[-16.0, -11.8, 0.0], [10.0, 11.8, 8.0]]
 mass = 0.005
 [[shape]]
-name = "wire clamp, forearm's elbow end"
+name = "wire clamp, forearm"
 on = "J3"
-box = [[307.0, -4.0, 179.0], [320.0, 22.5, 203.0]]
+box = [[307.0, -5.5, 177.0], [320.0, 22.5, 205.0]]
 mass = 0.008
 [[shape]]
-name = "wire clamp, forearm's wrist end"         # holds the wires 50 behind J4, on its axis, so that they have length to twist over. It is the middle
-on = "J3"                               # of a printed bridge over the converter, on two threads of the bar's rows: no board is needed for it
-box = [[353.0, -5.5, 184.0], [361.0, 5.0, 198.0]]
+name = "wire clamp, forearm, wrist end"         # holds the wires 50 behind J4, on its axis, so that they have length to twist over. An arm from the
+on = "J3"                               # clamp at the elbow carries it, over the converter and beside its middle: one printed piece
+box = [[353.0, -5.5, 177.0], [361.0, 5.0, 198.0]]
 mass = 0.002
 [[shape]]
-name = "wire bridge, forearm, beam 1"        # 4.8 over the converter, so that what is soldered to its pins has room below
+name = "wire clamp, forearm, arm"
 on = "J3"
-box = [[352.0, -5.5, 159.5], [362.0, 5.0, 184.0]]
-mass = 0.003
-[[shape]]
-name = "wire bridge, forearm, beam 2"
-on = "J3"
-box = [[352.0, -5.5, 198.0], [362.0, 5.0, 222.5]]
-mass = 0.003
-[[shape]]
-name = "wire bridge, forearm, foot 1"
-on = "J3"
-box = [[352.0, -5.5, 151.5], [362.0, 22.5, 159.5]]
-mass = 0.001
-[[shape]]
-name = "wire bridge, forearm, foot 2"
-on = "J3"
-box = [[352.0, -5.5, 222.5], [362.0, 22.5, 230.5]]
-mass = 0.001
+box = [[320.0, -5.5, 177.0], [353.0, 5.0, 186.0]]
+mass = 0.004
 [[shape]]
 name = "wire strap, wrist bracket 1"
 on = "J4"
@@ -614,7 +599,7 @@ mass = 0.002
 [[shape]]
 name = "earth lug, forearm"
 on = "J3"
-box = [[390.5, 18.0, 152.0], [399.5, 22.5, 161.0]]
+box = [[444.5, 8.0, 146.5], [453.5, 12.5, 155.5]]
 mass = 0.002
 [[shape]]
 name = "earth lug, wrist bracket 1"
@@ -642,6 +627,16 @@ on = "J3"
 box = [[254.0, -46.0, 145.0], [385.0, -6.0, 237.0]]
 mass = 0.12                 # assumed
 [[shape]]
+name = "forearm board, ear 1"
+on = "J3"
+box = [[385.0, -10.0, 151.0], [400.0, -6.0, 162.0]]
+mass = 0.001
+[[shape]]
+name = "forearm board, ear 2"
+on = "J3"
+box = [[385.0, -10.0, 220.0], [400.0, -6.0, 231.0]]
+mass = 0.001
+[[shape]]
 name = "forearm board, at the converter's pins"   # the converter's nine pins stand 4.6 out of it (its sheet) and end below the board's room: a
                             # small board soldered to them, or stiff wires, goes here, between the converter's four screws
 on = "J3"
@@ -660,12 +655,12 @@ mass = 0.002
 [[shape]]
 name = "forearm board, standoff 3"
 on = "J3"
-box = [[373.25, -6.0, 153.75], [378.75, 22.5, 159.25]]
+box = [[392.25, -6.0, 153.75], [397.75, 22.5, 159.25]]
 mass = 0.002
 [[shape]]
 name = "forearm board, standoff 4"
 on = "J3"
-box = [[373.25, -6.0, 222.75], [378.75, 22.5, 228.25]]
+box = [[392.25, -6.0, 222.75], [397.75, 22.5, 228.25]]
 mass = 0.002
 
 [[shape]]

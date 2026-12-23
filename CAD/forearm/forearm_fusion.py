@@ -59,7 +59,8 @@ def forearm(j3, p3, j4):
             raise RuntimeError("J4's body needs 1 mm to the fork")
         above = down
     s = pf.Solid()
-    s.add_cyl([x3, top, z], [x3, y_out, z], 2 * h)
+    s.add_cyl([x3, top, z], [x3, y_out, z], 2 * FOREARM_END)
+    s.add_solid(pf.neck(x3, z, FOREARM_END, h, 1, top, y_out, FOREARM_NECK))
     s.add_box([x3, top, z - h], [fork + 5, y_out, z + h])
     r, e, to = FORK_CURVE, half - h, fork + 3           # two curves on each side widen the bar to the fork
     far = math.sqrt(r * r - (r - e / 2) ** 2)

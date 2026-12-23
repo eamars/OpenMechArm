@@ -44,11 +44,11 @@ by = "three hand screws in the tool flange, and two pins"
 things = ["gripper, tool plate, lobe 4", "hotend, tool plate, lobe 4"]
 by = "one piece with the tool plate"
 [[held]]
-things = ["wire clamp, forearm's wrist end", "wire bridge, forearm, beam 1", "wire bridge, forearm, beam 2"]
-by = "one printed piece with the bridge's two feet, which have a screw each"
+things = ["wire clamp, forearm, wrist end", "wire clamp, forearm, arm"]
+by = "one printed piece with the clamp at the elbow, which has two screws"
 [[held]]
-things = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4"]
-by = "their own M3 thread, in four of the bar's spare ones"
+things = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4", "forearm board, ear 1", "forearm board, ear 2"]
+by = "their own M3 thread, in the bar's four threads for them; the ears are the board's own"
 [[held]]
 things = ["forearm board, at the converter's pins"]
 by = "solder on the converter's nine pins"

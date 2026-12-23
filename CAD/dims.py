@@ -83,15 +83,17 @@ FLANGE_POCKETS = [(11.0, (-15.0, -0.7))]        # a round pocket where the slot 
 # over the bar is left to the board that comes there (arm/bought.toml, "forearm board"). A separate wall, bolted across
 # the fork, holds J4 as every joint of the wrist is held. The elbow: PHU17, sixteen holes on a Ø54 circle, each a Ø3.5 clearance
 # 9.5 deep with 6 mm of M3 thread below it
-FOREARM_BAR, FOREARM_FLAT = 80.0, 20.0      # the bar: width, thickness. Thicker, it would meet the converter under the wires out of J4's bore
+FOREARM_BAR, FOREARM_FLAT = 60.0, 20.0      # the bar: width, thickness. No narrower, for the converter's four screws; no thicker, as the converter
+                            # lies under the wires out of J4's bore
+FOREARM_END, FOREARM_NECK = 40.0, 40.0      # radius of the round end at the elbow, as wide as that joint, and of the curves from it to the bar
 FOREARM_THICK, FOREARM_WIDE = 30.0, 92.0    # the fork, and the wall across it
 FORK_LONG, FORK_CURVE = 62.0, 40.0          # the fork's length; radius of the curves that widen the bar to it
 FORK_BED = [(20.0, 33.5), (28.0, 29.5), (None, 22.0)]    # steps that follow J4's round body 1 mm off it: down to this far from its
                             # axis, half the width there. The last goes right through
 FOREARM_FLOOR = 6.0         # left under the elbow screws' heads: M3 x 20, 4.5 mm in the thread
-# Two rows of M3 threads along the bar, for the board, clips and the skin, with the upper arm's step. They stand outside the converter:
-# the first from the elbow's axis, their distance, and each row's distance from the middle line
-FOREARM_ROW, FOREARM_ROW_STEP, FOREARM_ROW_OFF = 0.0, 19.0, 34.5
+# Four M3 threads at the corners of a rectangle carry the board, over the converter and the wires: 95 apart along the arm from the elbow's axis,
+# and this far from the middle line
+FOREARM_POSTS, FOREARM_POSTS_OFF = (0.0, 95.0), 34.5
 ELBOW_CABLE_HOLE = 11.0     # at the joint's 10.8 mm bore
 WALL_THICK = 12.0           # the end wall
 WALL_SCREW_DEEP = 10.5      # M3 x 20 on the wall's flat front, 8 mm in the forearm

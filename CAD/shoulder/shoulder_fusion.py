@@ -135,7 +135,7 @@ def upper_arm(j2, p2, j3, p3):
     s.add_box([c2[0], y0, zc - half], [c3[0], y1, zc + half])
     for c, to in ((c2, 1), (c3, -1)):
         s.add_cyl([c[0], y0, zc], [c[0], y1, zc], 2 * UPPER_END)
-        s.add_solid(_neck(c[0], zc, UPPER_END, half, to, y0, y1, UPPER_NECK))
+        s.add_solid(pf.neck(c[0], zc, UPPER_END, half, to, y0, y1, UPPER_NECK))
     pf.carry(s, j2, p2["output"], 62.0, y1 - c2[1], M3_HOLE, M3_HEAD_BORE, floor - c2[1], PHU20_CABLE_HOLE)
     pf.hold(s, j3, p3["ring"], 74.0, PHU17_SEAT, PHU_POCKET, M3_HOLE, PHU_BORE_EXTRA)
     s.cut_cyl([c3[0], ring + PHU_POCKET, zc], [c3[0], y1 + 1, zc], j3["spec"]["ring_d"] + 1.0)      # clear of its body
@@ -154,23 +154,6 @@ def upper_arm(j2, p2, j3, p3):
     return s
 
 
-def _neck(x, z, r, half, to, y0, y1, curve):
-    """What fills the corner between a round end (radius r about x, z) and the bar that leaves it towards `to`: a curve
-    of that radius, which touches both."""
-    s = pf.Solid()
-    out = half + curve
-    far = math.sqrt((r + curve) ** 2 - out ** 2)
-    a, b = sorted((x, x + to * far))
-    s.add_box([a, y0, z - out], [b, y1, z + out])
-    for side in (-1, 1):
-        s.cut_cyl([x + to * far, y0 - 1, z + side * out], [x + to * far, y1 + 1, z + side * out], 2 * curve)
-        # outside the line from the end's middle to the curve's nothing is wanted: the end is round there already
-        k = [to * far, side * out]
-        n = [-side * to * k[1] / math.hypot(*k), side * to * k[0] / math.hypot(*k)]
-        s.cut_slab([x + n[0] * 100, (y0 + y1) / 2, z + n[1] * 100], [k[0], 0, k[1]], [0, 1, 0], 400, 2 * (y1 - y0), 200)
-    return s
-
-
 def upper_arm_spacer(j2, p2, j3):
     c, a = j2["output_face"], j2["axis"]
     thick = j3["output_face"][1] + j3["spec"]["ring_to_output"] - PHU17_SEAT - c[1]
@@ -184,7 +167,7 @@ def upper_arm_spacer(j2, p2, j3):
     s.add_box([c[0] + math.sqrt(x0 ** 2 - up ** 2) - 1, front, c[2] - up], [c[0] + x1, y1, c[2] + up])
     s.cut_cyl([c[0], front - 1, c[2]], [c[0], y1 + 1, c[2]], 2 * x0)
     s.add_box([c[0], c[1], c[2] - up], [c[0] + x0 + 1, y1, c[2] + up])          # the web
-    s.add_solid(_neck(c[0], c[2], j2["spec"]["out_d"] / 2, up, 1, c[1], y1, KEY_CORNER))
+    s.add_solid(pf.neck(c[0], c[2], j2["spec"]["out_d"] / 2, up, 1, c[1], y1, KEY_CORNER))
     s.add_cyl(c, pf.add(c, a, SPACER), j2["spec"]["out_d"])
     for side in (-1, 1):
         pf.round_edge(s, [c[0] + x1, (front + y1) / 2, c[2] + side * up], [-1, 0, 0], [0, 0, -side], BLUNT, y1 - front + 2)       # its two outer corners

@@ -31,11 +31,6 @@ def on_upper_arm(step, side):
     return dims.UPPER_ROW + dims.UPPER_ROW_STEP * step, 77.0, AXIS_Z + side * dims.UPPER_ROW_OFF
 
 
-def on_forearm(step, side):
-    """The same on the forearm's bar, from the elbow."""
-    return 300.0 + dims.FOREARM_ROW + dims.FOREARM_ROW_STEP * step, 22.5, AXIS_Z + side * dims.FOREARM_ROW_OFF
-
-
 MOUNTS = [
     # the base plate, 12 thick, on the bench: every hole goes right through, so that it is drilled and tapped from one side
     ("base plate", ["wire clamp, base plate"], "M4", 13.0, 10.0, DOWN, [(-95.0, -25.0, 12.0), (-95.0, 25.0, 12.0)]),
@@ -71,14 +66,15 @@ MOUNTS = [
     ("upper arm", ["trunk T, elbow", "T board, elbow"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(6, 1), on_upper_arm(8, 1)]),
     ("upper arm", ["spare: wire clips and boards"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(k, -1) for k in range(1, 10)]),
     ("upper arm", ["spare: wire clips and boards"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(k, 1) for k in (0, 1, 2, 3, 4, 5, 7, 9)]),
-    # the forearm: two rows of six on the bar's face, 19 apart along it and 69 across (dims.FOREARM_ROW), and two on each side of the fork
+    # the forearm: four posts for the board (dims.FOREARM_POSTS), and two on each side of the fork
     ("forearm", ["converter"], "M3", 9.5, 7.3, IN_Y, [(x, 22.5, z) for x in (332.85, 381.15) for z in (165.6, 216.4)]),      # M3 x 20
-    ("forearm", ["wire clamp, forearm's elbow end"], "M3", 8.0, 6.0, IN_Y, [(313.5, 22.5, 182.5), (313.5, 22.5, 199.5)]),
-    ("forearm", ["wire bridge, forearm, foot 1"], "M3", 8.0, 6.0, IN_Y, [on_forearm(3, -1)]),
-    ("forearm", ["wire bridge, forearm, foot 2"], "M3", 8.0, 6.0, IN_Y, [on_forearm(3, 1)]),
-    ("forearm", ["earth lug, forearm"], "M3", 8.0, 6.0, IN_Y, [on_forearm(5, -1)]),
-    ("forearm", ["spare: the forearm board"], "M3", 8.0, 6.0, IN_Y, [on_forearm(k, side) for k in (0, 1, 2, 4) for side in (-1, 1)] + [on_forearm(5, 1)]),
-    ("forearm", ["spare: the skin"], "M3", 8.0, 6.0, IN_Y, [(x, 12.5, AXIS_Z + z) for x in (430.0, 449.0) for z in (-40.0, 40.0)]),
+    ("forearm", ["wire clamp, forearm"], "M3", 8.0, 6.0, IN_Y, [(313.5, 22.5, 182.5), (313.5, 22.5, 199.5)]),
+    ("forearm", ["earth lug, forearm"], "M3", 8.0, 6.0, IN_Y, [(449.0, 12.5, AXIS_Z - 40.0)]),
+    ("forearm", ["spare: the forearm board, post 1"], "M3", 8.0, 6.0, IN_Y, [(300.0 + dims.FOREARM_POSTS[0], 22.5, AXIS_Z - dims.FOREARM_POSTS_OFF)]),
+    ("forearm", ["spare: the forearm board, post 2"], "M3", 8.0, 6.0, IN_Y, [(300.0 + dims.FOREARM_POSTS[0], 22.5, AXIS_Z + dims.FOREARM_POSTS_OFF)]),
+    ("forearm", ["spare: the forearm board, post 3"], "M3", 8.0, 6.0, IN_Y, [(300.0 + dims.FOREARM_POSTS[1], 22.5, AXIS_Z - dims.FOREARM_POSTS_OFF)]),
+    ("forearm", ["spare: the forearm board, post 4"], "M3", 8.0, 6.0, IN_Y, [(300.0 + dims.FOREARM_POSTS[1], 22.5, AXIS_Z + dims.FOREARM_POSTS_OFF)]),
+    ("forearm", ["spare: the skin"], "M3", 8.0, 6.0, IN_Y, [(430.0, 12.5, AXIS_Z - 40.0), (430.0, 12.5, AXIS_Z + 40.0), (449.0, 12.5, AXIS_Z + 40.0)]),
     # the wrist
     ("wrist bracket 1", ["wire strap, wrist bracket 1, ear 1"], "M3", 8.0, 6.0, IN_X, [(502.0, -24.0, 179.0)]),      # countersunk
     ("wrist bracket 1", ["wire strap, wrist bracket 1, ear 2"], "M3", 8.0, 6.0, IN_X, [(502.0, -24.0, 203.0)]),

@@ -140,6 +140,23 @@ def rounded(lo, hi, k, r):
     return s
 
 
+def neck(x, z, r, half, to, y0, y1, curve):
+    """What fills the corner between a round end (radius r about x, z) and the bar that leaves it towards `to`: a curve
+    of that radius, which touches both."""
+    s = Solid()
+    out = half + curve
+    far = math.sqrt((r + curve) ** 2 - out ** 2)
+    a, b = sorted((x, x + to * far))
+    s.add_box([a, y0, z - out], [b, y1, z + out])
+    for side in (-1, 1):
+        s.cut_cyl([x + to * far, y0 - 1, z + side * out], [x + to * far, y1 + 1, z + side * out], 2 * curve)
+        # outside the line from the end's middle to the curve's nothing is wanted: the end is round there already
+        k = [to * far, side * out]
+        n = [-side * to * k[1] / math.hypot(*k), side * to * k[0] / math.hypot(*k)]
+        s.cut_slab([x + n[0] * 100, (y0 + y1) / 2, z + n[1] * 100], [k[0], 0, k[1]], [0, 1, 0], 400, 2 * (y1 - y0), 200)
+    return s
+
+
 def drill(solid, at, into, deep, d):
     """A hole from the point `at` on a face, `deep` into the part along the direction `into`."""
     solid.cut_cyl(add(at, into, -1), add(at, into, deep), d)
