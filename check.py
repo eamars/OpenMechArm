@@ -16,7 +16,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
 CHECKS = [
-    ("every item in the CAD and the simulation", ["arm/items.py"]),
+    ("the BOM has everything that is drawn, and counts right", ["arm/bom.py"]),
     ("machining: sides, corners, drill reach", ["CAD/machining.py"]),
     ("goes together: overlaps, screws, keys", ["CAD/fit.py"]),
     ("everything bought has its place, plugs come out", ["CAD/room.py"]),

@@ -1,0 +1,45 @@
+# How each thing is held that has no screw of its own in CAD/mounts.py. CAD/fit.py fails on anything that is in neither place.
+
+[[held]]
+things = ["stop pin 1", "stop pin 2", "stop pin 3", "stop pin 4", "locating pin 1, forearm end wall", "locating pin 2, forearm end wall", "locating pin 1, stop key", "locating pin 2, stop key"]
+by = "pressed into their holes (CAD/dims.py)"
+[[held]]
+things = ["stop ring 1", "stop ring 2", "stop ring 3", "stop ring 4", "stop washer"]
+by = "loose on their pins, the elbow's glued on"
+[[held]]
+things = ["bush in the base plate", "slip ring", "slip ring, holder", "wire clamp, base"]
+by = "their flange, which has two screws; the wire clamp stands on the bush"
+[[held]]
+things = ["wire clamp, shoulder joint's back", "wire clamp, elbow joint's back", "trunk T, shoulder"]
+by = "EYOU's M2 threads in the joint's back. Whether they hold is tried on the first joint; until then double-sided foam tape, or a printed bridge under the covers' screws"
+[[held]]
+things = ["camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, open side", "camera yoke, post, open side",
+          "camera yoke, boom, upper arm's side", "camera yoke, post, upper arm's side"]
+by = "one printed piece with the yoke's root, which has two screws and a pin"
+[[held]]
+things = ["base camera post, open side, column", "base camera post, upper arm's side, column"]
+by = "one printed piece with the post's foot, which has two screws and a pin"
+[[held]]
+things = ["T board carrier, shoulder", "T board, shoulder"]
+by = "the carrier is one printed piece with the wire clamp on the shoulder bracket's foot, on that clamp's two screws and a third beside them; the board on two M3 inserts in the carrier"
+[[held]]
+things = ["wire clip, tool flange", "earth lug, tool flange"]
+by = "one each of J6's own screws, with low heads (DIN 7984)"
+[[held]]
+things = ["wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"]
+by = "the foot's slot it fills, and the strap over the wires on it"
+[[held]]
+things = ["wire strap, wrist bracket 1", "wire strap, wrist bracket 2"]
+by = "its two ears, a screw each"
+[[held]]
+things = ["wire clamp, J5's back"]
+by = "one printed piece with the post and the clamp on wrist bracket 1, which have a screw each"
+[[held]]
+things = ["J1 plug, power", "J1 plug, cap", "J1 plug, CAN", "J1 plug, CAN 2", "J1 plug, safety", "J1 plug, safety 2", "J2 plug, power", "J2 plug, cap", "J2 plug, CAN", "J2 plug, CAN 2", "J2 plug, safety", "J2 plug, safety 2", "J3 plug, power", "J3 plug, cap", "J3 plug, CAN", "J3 plug, CAN 2", "J3 plug, safety", "J3 plug, safety 2", "J4 plug, power", "J4 plug, power 2", "J4 plug, CAN", "J4 plug, CAN 2", "J4 plug, safety", "J4 plug, safety 2", "J5 plug, power", "J5 plug, power 2", "J5 plug, CAN", "J5 plug, CAN 2", "J5 plug, safety", "J5 plug, safety 2", "J6 plug, power", "J6 plug, cap", "J6 plug, CAN", "J6 plug, CAN 2", "J6 plug, safety", "J6 plug, safety 2"]
+by = "their sockets"
+[[held]]
+things = ["gripper, tool plate", "hotend, tool plate"]
+by = "three hand screws in the tool flange, and two pins"
+[[held]]
+things = ["gripper, tool plate, lobe 4", "hotend, tool plate, lobe 4"]
+by = "one piece with the tool plate"

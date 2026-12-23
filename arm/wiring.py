@@ -7,7 +7,7 @@ Run:  python arm/wiring.py          the checks, one line each
 Looked at: that no line, fuse, end resistor or earth tie is missing and every joint is served; fuses against wires and plugs; heat;
 voltage at the last joint; a short to the metal; braking against the supply; how full each bore is; how tightly each bundle
 bends; what holds it; and what turning each joint through its full travel does to the finest copper strands. Hand sums: the
-turning is good to a factor of ten at best, so the twist test on the bench decides (docs/010).
+turning is good to a factor of ten at best, so the twist test on the bench decides (docs/electrics.md).
 """
 
 from __future__ import annotations
@@ -318,12 +318,10 @@ def pieces(w, text, items):
         return [(f"T at {j}", j, length([s for s in items if s["name"] == f"wires, tap to {j}"]) + tail) for j in w["feeds"]]
     if "each_joint" in w:
         return [("each joint's CAN plug", "earth lug", w["each_joint"])]
-    if w["kind"] == "EYOU's lead":
-        return [("comes on the joint", "", 300.0)]
     out, start, run = [], None, 0.0
     for n in way:
         start, run = start or STARTS[n], run + far[n]
-        calls = w.get("calls", [])
+        calls = w.get("calls", w.get("feeds", []))
         stops = n == "J3" or not w.get("whole") and (not calls or ENDS[n] in calls)
         if n == "J4" and ("J4" in calls or w.get("earth")):                     # passes J4's back on its way
             short = length([s for s in items if s.get("stretch") == "J4"][:1])

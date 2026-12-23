@@ -7,7 +7,7 @@ Runs inside Fusion (its own Python), with `OpenMechArm assembly` open and active
             or into another part
   export()  writes one STEP file per part beside this script (one post; the four are alike)
 
-The parts (docs/006-upper-arm-shoulder-base.md):
+The parts (docs/mechanics.md):
   base plate    lies on the bench and is bolted through it
   base post     four of them, between the base plate and the top plate, around the joint's body
   base top      holds the base joint, which hangs between the posts

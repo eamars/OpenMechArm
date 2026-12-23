@@ -3,11 +3,9 @@
 # The sizing check (arm/sizing.py), the Fusion skeleton (CAD/skeleton/skeleton_fusion.py) and the
 # Fusion assembly (CAD/assembly/assembly_fusion.py) and the simulator (sim/model.py) read this file. Change a number here, not in a tool.
 #
-# Stage: EVERY PART DRAWN, REDRAWN AFTER THE DESIGN REVIEW (docs/007, docs/008), and once more to be easier to machine
-# (docs/011). Joint positions come from the wrist layout
-# (docs/001-wrist-layout.md, option A), the wrist's cable path (docs/003-wrist-design.md) and the
-# joints' measured shapes (arm/joints.toml). The parts we make are drawn in Fusion (docs/004, 005,
-# 006, 008), and every tool takes their shapes and weights from there.
+# Joint positions come from the wrist layout, the cable path through it and the joints' measured shapes
+# (docs/mechanics.md, arm/joints.toml). The parts we make are drawn in Fusion, and every tool takes their shapes
+# and weights from there.
 #
 # Frame and pose:
 #   - mm and kg. Origin on the bench, under J1. Z is up.
@@ -17,6 +15,7 @@
 # A joint is placed by its OUTPUT FACE: the face the next link bolts onto.
 #   output_face = the centre of that face
 #   axis        = the direction that face points (the joint's body lies behind it)
+#   turn        = the whole joint rolled about that axis, degrees, to bring its sockets to another side. Left out = 0
 # The joint's housing is carried by the link before it; its output turns the link after it.
 #
 # A joint's angle is zero in the zero pose and counts positive right-handed about `axis`
@@ -26,7 +25,7 @@
 #           hard stops, J5 4 degrees before its brackets meet, J4 and J6 where the cable has turned
 #           enough. The arm can still touch itself inside these limits: the simulator checks that.
 #   speed_limit, torque_limit = what each joint's own drive is to be set to, deg/s and N·m, so that a runaway stays
-#           within what the hard stops take. The big joints' speed is twice what any job uses; the torque is more than
+#           within what the hard stops take. The big joints' speed is a little more than the hardest job uses; the torque is more than
 #           the worst move needs.
 
 [arm]
@@ -34,8 +33,8 @@ name = "OpenMechArm"
 wrist_layout = "A"
 shoulder_height = 191.0   # J2's axis above the bench
 upper_arm = 300.0         # J2's axis to J3's axis
-forearm = 232.0           # J3's axis to the wrist centre, where J4, J5 and J6's axes meet
-wrist_to_tool_face = 79.1 # wrist centre to the face a tool bolts onto
+forearm = 252.0           # J3's axis to the wrist centre, where J4, J5 and J6's axes meet
+wrist_to_tool_face = 86.9 # wrist centre to the face a tool bolts onto
 
 [[joint]]
 name = "J1"
@@ -46,7 +45,7 @@ axis = [0.0, 0.0, 1.0]
 output_face = [0.0, 0.0, 132.8]
 limit = [-155.0, 155.0]
 speed_limit = 75.0
-torque_limit = 25.0
+torque_limit = 30.0
 
 [[joint]]
 name = "J2"
@@ -56,8 +55,8 @@ brake = true
 axis = [0.0, 1.0, 0.0]
 output_face = [0.0, 43.0, 191.0]
 limit = [-180.0, 3.0]
-speed_limit = 75.0
-torque_limit = 55.0
+speed_limit = 65.0
+torque_limit = 66.0
 
 [[joint]]
 name = "J3"
@@ -67,18 +66,19 @@ brake = true
 axis = [0.0, -1.0, 0.0]
 output_face = [300.0, 42.5, 191.0]
 limit = [-155.0, 155.0]
-speed_limit = 75.0
-torque_limit = 25.0
+speed_limit = 65.0
+torque_limit = 30.0
 
-# The wrist centre is at [532, 0, 191].
+# The wrist centre is at [552, 0, 191].
 
 [[joint]]
 name = "J4"
 role = "forearm roll"
-model = "RHU-14L-52-100"
+model = "PHU14H-70-101"
 brake = true
 axis = [1.0, 0.0, 0.0]
-output_face = [478.0, 0.0, 191.0]
+turn = 180.0               # its power sockets away from the forearm's board
+output_face = [490.0, 0.0, 191.0]
 limit = [-170.0, 170.0]
 speed_limit = 120.0
 torque_limit = 10.0
@@ -86,10 +86,10 @@ torque_limit = 10.0
 [[joint]]
 name = "J5"
 role = "wrist pitch"
-model = "RHU-14L-52-100"
+model = "PHU14H-70-101"
 brake = true
 axis = [0.0, 1.0, 0.0]
-output_face = [532.0, -37.0, 191.0]
+output_face = [552.0, -47.0, 191.0]
 limit = [-110.0, 110.0]
 speed_limit = 120.0
 torque_limit = 10.0
@@ -97,10 +97,11 @@ torque_limit = 10.0
 [[joint]]
 name = "J6"
 role = "tool roll"
-model = "RHU-14L-52-100"
+model = "PHU14H-70-101"
 brake = true
+caps = ["power 2"]         # the last on the line: nothing plugs into this socket
 axis = [1.0, 0.0, 0.0]
-output_face = [603.1, 0.0, 191.0]
+output_face = [628.9, 0.0, 191.0]
 limit = [-170.0, 170.0]
 speed_limit = 120.0
 torque_limit = 10.0
@@ -109,7 +110,7 @@ torque_limit = 10.0
 # gives are of this face: its centre, the direction a tool points (out), and a second direction
 # across it (up) that fixes the tool's turn about `out`.
 [tool_face]
-centre = [611.1, 0.0, 191.0]
+centre = [638.9, 0.0, 191.0]
 out = [1.0, 0.0, 0.0]
 up = [0.0, 0.0, 1.0]
 
@@ -270,4 +271,4 @@ step = "wrist/tool-flange"
 # The load the arm is sized for: 2 kg with its centre 70 mm beyond the tool face.
 [payload]
 mass = 2.0
-centre = [681.1, 0.0, 191.0]
+centre = [708.9, 0.0, 191.0]

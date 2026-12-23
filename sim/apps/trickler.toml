@@ -4,8 +4,8 @@
 # ASSUMED until measured on the real bench: every position, every height above the bench, the
 # gripper, the funnel, and how the handle sits on the cup.
 #
-# With this gripper the cup's centre is 214 mm beyond the wrist centre, so a station must stand
-# at least about 450 mm from J1 (python sim/apps/trickler.py where). The positions below do.
+# With this gripper the pan must stand at least about 460 mm from J1 (python sim/apps/trickler.py where).
+# The positions below do.
 # The cup stands with its handle pointing at J1.
 
 [cup]                   # powder_cup_body.stl and powder_cup_handle.stl

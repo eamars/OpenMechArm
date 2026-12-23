@@ -34,6 +34,7 @@ import mujoco.viewer
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
+OUT = REPO / "out"             # its pictures
 sys.path.insert(0, str(REPO / "arm"))
 sys.path.insert(0, str(REPO / "sim"))
 
@@ -391,7 +392,7 @@ def run(target, path, marks, view=False, pictures=True):
         if i in shots:
             from PIL import Image
             renderer.update_scene(data, camera_for(shots[i]))
-            Image.fromarray(renderer.render()).save(Path(__file__).with_name(f"trickler-{target}-{shots[i]}.png"))
+            Image.fromarray(renderer.render()).save(OUT / f"trickler-{target}-{shots[i]}.png")
     counts = where_powder_went(model, data)
     rim_end, axis_end = cup_rim(model, data)
     if viewer:

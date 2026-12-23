@@ -1,6 +1,6 @@
 # Every wire of the arm, once. Read by arm/wiring.py (its checks, thickness and weight of each bundle) and through it by
 # arm/bought.py, so the bundles in the CAD and the simulation are as thick as this list makes them. Where the bundles run and
-# are held: arm/bought.toml. Why it is built this way: docs/010.
+# are held: arm/bought.toml. Why it is built this way: docs/electrics.md.
 #
 # Stretches, each from one joint's back to the next: "bench" ends at J1's back; "J1" .. "J6" pass the bore of that joint.
 # "J3" ends at the board on the forearm and "J4" starts there; "J6" ends at the tool plug. Every line is broken at that board, so
@@ -24,11 +24,6 @@ copper = 0.50
 outside = 1.8
 strand = 0.08
 skin = "silicone"
-[kind."EYOU's lead"]        # 22 AWG (its drawing), Ø1.8 (its 3D model); strands assumed
-copper = 0.33
-outside = 1.8
-strand = 0.08
-skin = "silicone"
 [kind."28 AWG Teflon"]      # 19 fine strands. EYOU's sockets take 26 to 30 AWG
 copper = 0.095
 outside = 0.84
@@ -45,7 +40,7 @@ skin = "teflon"
 amps = 10.0
 volts = 48.0
 [fuse.wrist]                # on the forearm board
-amps = 5.0
+amps = 7.5
 volts = 48.0
 [fuse.tool]                 # on the forearm board; its switch lets go first
 amps = 10.0
@@ -69,7 +64,7 @@ stops_after = 3.0
 over_voltage = 55.2         # it may also shut down when the line is lifted above this
 diode = 0.6                 # V lost in a diode behind the supply, so that the arm's braking cannot lift the supply's own output
 [brake_energy]              # EYOU's PD50 module or like it, on the arm's side of the diode
-clamp = 56.0                # V: it burns off what lifts the line above this (the PD50's own figure is asked)
+clamp = 54.0                # V: it burns off what lifts the line above this (docs/safety.md, sim/supply.py)
 [joint]
 volts = [43.2, 60.0]        # 48 V less 10 % (EYOU); its over-voltage alarm
 
@@ -83,7 +78,7 @@ joins = ["48 V return", "24 V return", "5 V return"]
 
 # ---- plugs: amps per pin
 [plug]
-"XT30" = 15.0               # joints' power, wrist leads, tool plug
+"XT30" = 15.0               # joints' power, tool plug
 "GH 1.25" = 1.0             # CAN, safety line (JST)
 "XT30 small pins" = 1.0     # CAN in the tool plug
 "screw terminal" = 24.0     # on the forearm board (to be chosen: this much or more)
@@ -98,7 +93,7 @@ count = 2
 through = ["bench", "J1", "J2", "J3"]
 fuse = "main"
 steady = 5.6                # holding still, and a tool at 200 W
-peak = { bench = 8.7, J1 = 8.2, J2 = 5.9, J3 = 5.2 }        # simulated, a second or less (docs/010)
+peak = { bench = 8.7, J1 = 8.2, J2 = 5.9, J3 = 5.2 }        # simulated, a second or less (docs/electrics.md)
 returns = "48 V return"
 plugs = ["lever terminal", "screw terminal"]
 [[line]]
@@ -120,16 +115,16 @@ returns = "48 V return"
 steady = 5.1                # 200 W through a 91 % converter at 43 V
 peak = 5.1
 [[line]]
-name = "48 V wrist"         # EYOU's own leads, joint to joint
-kind = "EYOU's lead"
+name = "48 V wrist"         # in at one socket of a joint and on from the other
+kind = "18 AWG soft"
 count = 2
 through = ["J4", "J5"]
 feeds = ["J4", "J5", "J6"]
 returns = "48 V return"
 fuse = "wrist"
-steady = 1.5                # three joints at 0.5 A (EYOU)
-peak = 2.8                  # all three at 10 N·m and 120 °/s, 70 % efficient, 10 W loss each
-plugs = ["XT30"]
+steady = 5.1                # three joints at 1.7 A, a PHU14's rated current (EYOU's manual, table 4-1)
+peak = 5.1                  # our own limits ask for less: 2.8 A with all three at 10 N·m and 120 °/s, 70 % efficient, 10 W loss each
+plugs = ["screw terminal", "XT30"]
 [[line]]
 name = "24 V tool"
 kind = "18 AWG soft"
@@ -160,7 +155,7 @@ twist = 18.0
 ends = ["120 Ω in the controller's adapter", "a plug with 120 Ω in J6's free CAN socket"]
 plugs = ["GH 1.25"]
 [[line]]
-name = "CAN C"              # forearm board and tool. With our own boards (docs/015) it goes in and out at each of them by a latching
+name = "CAN C"              # forearm board and tool. With our own boards (docs/electrics.md) it goes in and out at each of them by a latching
                             # plug: the same two wires in the same bores, cut at five more places
 kind = "28 AWG Teflon"
 count = 2
@@ -221,7 +216,7 @@ whole = true
 twist = 18.0
 fitted = "wired camera"
 [[line]]
-name = "shoulder cameras' USB"              # a cable each (docs/015); they leave the bundle on the shoulder bracket, past J1's bore
+name = "shoulder cameras' USB"              # a cable each (docs/electrics.md); they leave the bundle on the shoulder bracket, past J1's bore
 kind = "USB cable"
 count = 2
 through = ["bench", "J1"]
@@ -248,5 +243,5 @@ J1 = ["wire clamp, base", "wire strap, shoulder bracket"]
 J2 = ["wire clamp, shoulder joint's back", "wire clamp, upper arm's shoulder end"]
 J3 = ["wire clamp, elbow joint's back", "wire clamp, forearm's elbow end"]
 J4 = ["wire clamp, forearm board", "wire strap, wrist bracket 1"]
-J5 = ["wire clamp, J5's back", "wire cradle, wrist bracket 2"]
-J6 = ["wire cradle, wrist bracket 2", "wire clip, tool flange"]
+J5 = ["wire clamp, J5's back", "wire strap, wrist bracket 2"]
+J6 = ["wire strap, wrist bracket 2", "wire clip, tool flange"]

@@ -36,7 +36,6 @@ DENSITY = {"aluminium": 2.70e-6, "ABS": 1.05e-6}        # kg per mm³
 COARSE = 2.5            # mm: how far a piece may stand off the part before it is cut again
 HOLE = 10.0             # mm: round holes up to this wide are filled in the pieces
 MADE = "1"              # change it when this program makes something else from the same file
-LEAD = "带线缆"          # in the names of the wrist joints' loose power leads: arm/bought.toml has them where they really run
 
 
 def _described():
@@ -168,7 +167,6 @@ def _joint(model, to):
     still by where it is: in front of the ring and within the output's width."""
     from OCP.STEPCAFControl import STEPCAFControl_Reader
     from OCP.TCollection import TCollection_ExtendedString
-    from OCP.TDataStd import TDataStd_Name
     from OCP.TDF import TDF_ChildIterator, TDF_Label
     from OCP.TDocStd import TDocStd_Document
     from OCP.TopLoc import TopLoc_Location
@@ -176,14 +174,9 @@ def _joint(model, to):
     import placing
     s = tomllib.loads((REPO / "arm" / "joints.toml").read_text(encoding="utf-8"))[model]
     doc, reader = TDocStd_Document(TCollection_ExtendedString("XmlOcaf")), STEPCAFControl_Reader()
-    reader.SetNameMode(True)
     reader.ReadFile(str(VENDOR / s["vendor_file"]))
     reader.Transfer(doc)
     tool, found = XCAFDoc_DocumentTool.ShapeTool_s(doc.Main()), []
-
-    def name(label):
-        n = TDataStd_Name()
-        return n.Get().ToExtString() if label.FindAttribute(TDataStd_Name.GetID_s(), n) else ""
 
     def under(label):
         children, out = TDF_ChildIterator(label), []
@@ -192,12 +185,10 @@ def _joint(model, to):
             children.Next()
         return out
 
-    def walk(label, where, whole=False):
+    def walk(label, where):
         real = TDF_Label()
         placed = XCAFDoc_ShapeTool.GetReferredShape_s(label, real)
         real = real if placed else label
-        if LEAD in name(label) + name(real) and not whole:
-            return
         where = where.Multiplied(XCAFDoc_ShapeTool.GetLocation_s(label)) if placed else where
         inside = [c for c in under(real) if XCAFDoc_ShapeTool.IsComponent_s(c)]
         for c in inside:
@@ -207,7 +198,7 @@ def _joint(model, to):
 
     for label in under(tool.Label()):
         if XCAFDoc_ShapeTool.IsFree_s(label):
-            walk(label, TopLoc_Location(), whole=True)
+            walk(label, TopLoc_Location())
     tris = np.concatenate([triangles(f, 0.2, 0.5) for f in found])
     tris = (tris - np.array(s["model_output_face"])) @ np.array(placing.frame(s["model_axis"])).T
     middle = tris.mean(axis=1)

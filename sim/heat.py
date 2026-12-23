@@ -1,6 +1,6 @@
-"""How warm the arm gets, and whether it needs a fan: the sums and figures of docs/017.
+"""How warm the arm gets, and whether it needs a fan: the sums and figures of docs/accuracy.md.
 
-Run:  python sim/heat.py            prints the sums; writes docs/017/heat-joints.png and docs/017/heat-warming.png   (about a minute)
+Run:  python sim/heat.py            prints the sums; writes two pictures in out/   (about a minute)
 
 The arm as thirteen lumps, each at one temperature: the six joints and the seven groups of metal between them. Heat is made
 in the joints, on the boards and at the hotend. It leaves three ways: from a joint into the metal that holds its ring, from
@@ -34,8 +34,8 @@ JOINT_HEAT = 600.0          # J/kg.K: a joint is steel, copper and aluminium mix
 
 # what is taken, as (expected, kind, unkind)
 ASSUMED = {
-    "copper":   (1.0, 0.7, 2.0),          # times docs/010's winding loss at rated torque: 40, 40, 30 and 10 W
-    "idle":     (5.0, 4.0, 7.0),          # W each joint's electronics take while enabled (docs/010 takes 5)
+    "copper":   (1.0, 0.7, 2.0),          # times the winding loss assumed at rated torque: 40, 40, 30 and 10 W
+    "idle":     (5.0, 4.0, 7.0),          # W each joint's electronics take while enabled (assumed)
     "brake":    (0.5, 0.0, 1.0),          # times 8 W (big joints) and 3 W (wrist) to hold a brake open. Not given by EYOU
     "contact":  (2000.0, 4000.0, 1000.0), # W/m2.K where a joint's ring is screwed onto bare machined aluminium
     "through":  (1.0, 2.0, 0.4),          # times 0.5, 0.4 and 0.2 W/K from a joint's housing through bearing and gear to its output
@@ -190,7 +190,7 @@ def figures(results, arm, heat, plate):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    out = REPO / "docs" / "017"
+    out = REPO / "out"
     out.mkdir(exist_ok=True)
     red, blue, grey = "#c0392b", "#2c6fbb", "#8a929c"
 

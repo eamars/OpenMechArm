@@ -1,0 +1,98 @@
+# The metal: what was decided, and why
+
+Sizes are in [`CAD/dims.py`](../CAD/dims.py), positions in [`arm/arm.toml`](../arm/arm.toml), the order of assembly in
+[`arm/order.toml`](../arm/order.toml), what to buy in [`BOM.csv`](../BOM.csv). Loads, margins, weights and stiffness are not written here: the scripts
+print them from the drawn parts (`python check.py -v`). The main ones are in the [`README`](../README.md).
+
+## Decisions
+
+| Subject | Decision | Why |
+|---|---|---|
+| Motors | EYOU PHU20 at base and shoulder, PHU17 at the elbow, PHU14 three times in the wrist. All ratio 101, all with a brake | only what the shop lists is bought (owner, 2026-12-23). On published figures no other maker did better for this arm. Without a brake nothing holds a joint when the power is off, the base turn included |
+| Wrist | in line: roll, pitch, roll, with the three axes meeting in one point | the tool stays on the forearm's centre line, and the joint angles split into two small problems. An offset wrist puts the tool 70 mm to the side. A differential wrist puts belts and bevel gears after the joint's own encoder, so their play cannot be seen or corrected |
+| Base | bolted to a wooden bench, eight M8 with a backing plate. The work (print bed, trickler) stands on the same metal plate as the arm, so that a moving bench moves both | the bench is probably the softest thing under the arm |
+| The spare RU124 bearing | stays in reserve | the base joint carries the load several times over. Two stiff bearings on one axis fight each other, so it would need a flex plate and two more precision parts |
+| Upper arm, forearm | the same kind of part: a 30 mm plate with one deep pocket | the cable runs in the pocket; two tall edges make it stiff without weight |
+| Upper arm's lid | 2 mm sheet, 17 screws. **It is structure, not a cover** | open, the arm twists three times as much |
+| Forearm | two pieces: the plate and an end wall, six M4 and two Ø4 pins | in one piece a cutter would have to reach 165 mm along the plate to make J4's seat |
+| Brackets | each from one block | bolted plates come out heavier, or weak where a thin edge has to carry bending |
+| Bought tube for the forearm | dropped | friction alone would have set its turn and its length |
+| Finish on the metal | none: as machined | any finish moves the fits (owner, 2026-12-23) |
+| Accuracy | may be relaxed: this is for learning, not production | owner, 2026-12-22 |
+| Judging the machining | here, from the guides JLCPCB and PCBWay publish. No quotes used as a probe | owner, 2026-12-22 |
+
+## How a joint is held, and how a part sits on its output
+
+The same two features repeat everywhere.
+
+- **Held:** the joint's ground ring sits in a pocket that centres it, against a wall, and screws go through the wall into the ring.
+- **On the output:** the part lies flat on the output's face, with its screw heads sunk where a cable has to pass over them.
+- **Centring on the output:** EYOU marks one ground diameter "locate here". It starts 3.5 mm (PHU14), 3.4 mm (PHU17) and 4.4 mm (PHU20) **behind** the face; in
+  front of it is a cap 0.5 mm smaller. A short rim centres nothing. The shoulder bracket has a rim that reaches it.
+- **Nothing else has a rim: not the two bars, not the wrist.** A turned plug through the part's hole and the joint's bore centres each while its screws are tightened.
+  Friction holds it. After such a part has been off, zero and calibration are done again. That saves a clamping on each.
+- **The output holes are not plain threads:** clearance for 9 mm (PHU14), 9.5 mm (PHU17) or 11.5 mm (PHU20), then the M3 thread. A screw too long stops in the
+  hole before it clamps anything, and still feels tight.
+- **The holes are read from EYOU's 3D model,** never typed in.
+
+**What EYOU's manual asks** (v1.27, §3.3): class 12.9 screws, thread glue, M3 at 2 N·m, crosswise in three rounds. A clean, flat, burr-free
+seat. A rim over at least 3/5 of the register's length, flat and round to 0.01 mm on PHU joints. It says the rim also passes the bending load to the bearing, so
+the parts without a rim go against its advice. If that turns out to matter, in order of cost:
+
+1. plate milled flat by its supplier, and a turned spacer instead of a laser-cut one;
+2. the two seats skimmed, one more clamping on each bar;
+3. at the shoulder, a turned ring with a rim in place of the spacer.
+
+## Hard stops and zero pins
+
+- **J1, J2 and J3 have hard stops** just outside their software limits: a hardened Ø8 pin, pressed in, with a thick polyurethane ring that a flat face runs into.
+- **They are sized for a runaway,** with the motor still pushing. That only holds with the speed and torque limits of `arm/arm.toml` set in the drives.
+  The controller has to read them back before it lets a joint move.
+- **How stiff the rubber is, is assumed.** One ring squeezed in a vice on a scale settles it.
+- **The pins are pressed into the bare parts,** never through a mounted joint: that takes more force than its bearing allows.
+- **J4, J5 and J6 have no stop.** J4 and J6 are held to ±170° in software. More than ±180° is not safe: after a power cut the output encoder only knows the angle within one turn.
+- **Zero:** a pin that slides through both sides of a joint, Ø4 at J1 to J3, Ø3 at the wrist.
+
+## Rules for machining
+
+- **3-axis, from one side.** A second side needs a written reason, a third one says what it buys. `python CAD/machining.py` counts them, and prints the reasons.
+- **Three brackets take three clampings,** allowed for now by the owner. They are weighed once more before the metal is ordered: shoulder bracket, wrist bracket 1, wrist bracket 2.
+- **Depth is not free.** A cutter standing twice as far out of its holder bends eight times as much. No seat and no small hole at the end of a long tool.
+- **Four end mills do nearly all of it:** Ø20, 10, 6, 4. Inside corners are drawn for them.
+- **Plate keeps its supplied face** where nothing locates on it. That saves turning the part over just to skim it.
+- **Clampings, holes and tools cost the time, not chips.** Lightening holes save next to nothing.
+- **Weight is worth fighting from J5 outwards, and nowhere else.**
+- **No pointed corners** where a hand can meet them (owner, 2026-12-23). In the model where the cutter does it for free, by a note on the drawing elsewhere.
+- **JLC's cutter reach:** Ø3 12 mm, Ø4 15, Ø6 25, Ø8 35, Ø10 45, Ø12 55, Ø16 75, Ø20 95.
+
+## Notes for the shop drawings
+
+How tight each place has to be is in [`accuracy.md`](accuracy.md).
+
+- 6061-T651. Faces that stay as supplied are named. The two bars are dimensioned from their inner face.
+- Every edge broken 0.2 to 0.5 mm. Every corner where three faces meet blunted to R1 by hand.
+- Tool flange: where a wire slot runs into the centre recess, the tip rounded to R0.5.
+- A 0.3 mm lead-in at the mouth of each joint pocket.
+- No burr where a hole comes out on a seat. On five of the six seats every hole does.
+- The spacer: both faces flat and parallel, no burr.
+- Which pin holes are pressed and which slide: the table in `accuracy.md`.
+- The four posts: one length, as a set.
+- Base plate: M3 threads 7 mm deep and no deeper. Shoulder bracket's rear edge: a cutting tap, only 1 mm of metal is left.
+- Wrist bracket 1: stock for the vice is left under J4's face and faced off last. Never gripped across J5's pocket.
+- Upper arm: rough the pocket, let it rest, clamp again, finish. It may bow otherwise.
+- Slopes may be left in steps.
+- One bare spot for a toothed washer under each joint, and one under each earth lug. The wire slots' edges broken by hand.
+- Marks: the top plate's front, and the side each joint's sockets point to.
+
+## The cable's way
+
+Wires run through the bores, straight, held just outside on both sides. A cable on the axis only twists when the joint turns. Out of J5's bore
+the wires lie flat on the bracket, run backwards under J6 and come up behind it, where its plugs are. J6's own length then sets the wrist's length. Sizes, fuses and routes: [`electrics.md`](electrics.md) and [`arm/wiring.toml`](../arm/wiring.toml).
+
+The tight place is the way out of the base joint's bore: a right angle under the shoulder joint, with hardly more room than the wires need.
+
+## Covers
+
+- Printed in ABS, outer face on the bed, no support. They carry no load and have screws and holes of their own (owner, 2026-12-23).
+- They have air slots 3 mm wide, low and high: warm air passes, a finger does not.
+- The arm's look is the owner's to take up again: [`looks.md`](looks.md).

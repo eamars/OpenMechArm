@@ -1,6 +1,6 @@
 """Stress and stiffness of the drawn parts, by finite elements on their STEP files.
 
-Run:  python CAD/fea.py                          (all parts, about two minutes; only if a part, a joint's
+Run:  python CAD/fea.py                          (all parts, about a minute and a half; only if a part, a joint's
                                                   sheet or this file changed since the last run)
       python CAD/fea.py --size 3 --no-save       (a finer mesh, to see whether the numbers settle)
 
@@ -29,7 +29,7 @@ from pathlib import Path
 import gmsh
 import numpy as np
 import scipy.sparse as sp
-from pypardiso import spsolve
+from pypardiso import PyPardisoSolver
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
@@ -110,12 +110,20 @@ def mesh(steps, size, lid_step=None, finest=5):
     used = np.unique(tets)
     renumber = np.full(len(tags), -1)
     renumber[used] = np.arange(len(used))
-    return xyz.reshape(-1, 3)[used], renumber[tets]
+    x, tets = xyz.reshape(-1, 3)[used], renumber[tets]
+    for _ in range(5):          # following a tight curve turns a few elements inside out: those get straight edges
+        bad = tets[(b_matrices(x, tets)[1] <= 0).any(1)]
+        if not len(bad):
+            return x, tets
+        for middle, (i, j) in enumerate(EDGES, 4):
+            x[bad[:, middle]] = (x[bad[:, i]] + x[bad[:, j]]) / 2
+    raise RuntimeError(f"{len(bad)} elements stay inside out")
 
 
 # 10-node tetrahedron, gmsh's node order; four Gauss points
 A, B = 0.5854101966249685, 0.1381966011250105
 GAUSS = np.array([[B, B, B], [A, B, B], [B, A, B], [B, B, A]])
+EDGES = [(0, 1), (1, 2), (0, 2), (0, 3), (2, 3), (1, 3)]        # the corners between which its nodes 4 to 9 lie
 
 
 def _dshape(p):
@@ -181,9 +189,10 @@ def solve(x, tets, held, moved, centre):
     b, w = b_matrices(x, tets)
     d = elasticity()
     ke = np.einsum("egji,jk,egkl,eg->eil", b, d, b, w, optimize=True)
-    dof = (3 * tets[:, :, None] + np.arange(3)).reshape(len(tets), 30)
+    dof = (3 * tets[:, :, None] + np.arange(3)).reshape(len(tets), 30).astype(np.int32)
     rows, cols = np.repeat(dof, 30, 1).ravel(), np.tile(dof, (1, 30)).ravel()
     k = sp.csr_matrix((ke.ravel(), (rows, cols)), shape=(3 * len(x),) * 2)
+    del ke, rows, cols
     fixed = np.zeros(3 * len(x), bool)
     fixed[(3 * held[:, None] + np.arange(3)).ravel()] = True
     tied = np.zeros(3 * len(x), bool)
@@ -199,7 +208,10 @@ def solve(x, tets, held, moved, centre):
     kr = (kr + kr.T) * 0.5
     f = np.zeros((n + 6, 6))
     f[n:, :] = np.eye(6)
-    u = spsolve(kr, f)
+    k = None
+    solver = PyPardisoSolver(mtype=2)           # symmetric and positive: half the matrix is enough, for half the memory and time
+    u = solver.solve(sp.triu(kr, format="csr"), f)
+    solver.free_memory(everything=True)
     return u[n:, :], t @ u, b, w, d
 
 
@@ -278,7 +290,7 @@ def inputs():
 
 
 def verdict(worst):
-    """Metal must be twice as strong as needed (docs/009)."""
+    """Metal must be twice as strong as needed (docs/mechanics.md)."""
     print("Verdict:", "pass" if worst >= 2 else "FAIL", f"(smallest margin against yield x{worst:.1f}, x2 asked)")
     return 0 if worst >= 2 else 1
 
@@ -295,11 +307,11 @@ def main() -> int:
         print("\n".join(last["lines"]))
         return verdict(last["worst"])
     print(f"{'part':<17} {'nodes':>7}  {'worst load':<42} {'stress':>8} {'peak':>8}  margin  the peak's place, mm")
-    os.environ.setdefault("MKL_NUM_THREADS", str(max(1, (os.cpu_count() or 4) // 6)))    # shared by three at a time
-    with ProcessPoolExecutor(max_workers=3) as pool:
-        jobs = {name: pool.submit(link, name, args.size) for name in LINKS}
+    os.environ.setdefault("MKL_NUM_THREADS", str(max(1, (os.cpu_count() or 4) // 4)))    # shared by two at a time
+    with ProcessPoolExecutor(max_workers=2) as pool:            # together they take up to 25 GB
+        jobs = {name: pool.submit(link, name, args.size) for name in sorted(LINKS, key=lambda n: n != "forearm")}      # the biggest first
         jobs["base"] = pool.submit(base, args.size)
-        results = {name: job.result() for name, job in jobs.items()}
+        results = {name: jobs[name].result() for name in (*LINKS, "base")}
     for line, _, _ in results.values():
         print(line)
     if not args.no_save:

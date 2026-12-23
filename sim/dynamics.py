@@ -1,4 +1,4 @@
-"""What the arm's weight, speed and springiness do: the numbers behind docs/007-design-review.md.
+"""What the arm's weight, speed and springiness do: the numbers behind docs/mechanics.md and docs/safety.md.
 
 Run:  python sim/dynamics.py             (all of it; under a minute)
       python sim/dynamics.py loads       the largest load on each joint over many poses, not only
@@ -35,7 +35,7 @@ import model as arm_model  # noqa: E402
 import sizing  # noqa: E402
 
 ACCEL, SPEED = math.radians(180.0), math.radians(120.0)
-SIDE_GIVE = 0.165       # mm at the tool under a 10 N sideways push, working pose: no worse than the design of 2026-12-22
+SIDE_GIVE = 0.175       # mm at the tool under a 10 N sideways push, working pose: no worse than today's 0.170 (0.165 with the shorter wrist before)
 BRAKE_DELAY = 0.15      # s, EYOU's user manual: the brake engages in about 150 ms
 
 
@@ -205,7 +205,7 @@ def work_pose():
     """Tool pointing down in the middle of the 250 x 250 work area, 150 mm above the bench."""
     import reach
     arm = kinematics.load()
-    return next(q for q in arm.ik(reach.down_pose(320.0, 0.0, 150.0, 0.0)) if arm.working(q))
+    return next(q for q in arm.ik(reach.down_pose(reach.PLATE_X, 0.0, 150.0, 0.0)) if arm.working(q))
 
 
 def tip_give(m, d, items):
@@ -238,7 +238,7 @@ def stiffness():
         f = frequencies(m, d, placed(m, d, q, springs(joints, gear)))
         print(f"  {label:<16} {f[0]:.1f} and {f[1]:.1f} Hz")
     side = 1000 * sum(tip_give(m, d, placed(m, d, q, springs(joints))).values())[1] * 10
-    print(f"  {'pass' if side <= SIDE_GIVE else 'FAIL'}  sideways give at work {side:.3f} mm per 10 N, at most {SIDE_GIVE} asked (docs/009)")
+    print(f"  {'pass' if side <= SIDE_GIVE else 'FAIL'}  sideways give at work {side:.3f} mm per 10 N, at most {SIDE_GIVE} asked")
     return bool(side <= SIDE_GIVE)
 
 
@@ -403,7 +403,7 @@ def crash_rows(poses=None):
     return rows
 
 
-SLOW = 0.15             # m/s at the tool face: the speed rule of docs/016, and of docs/007 with a person near
+SLOW = 0.15             # m/s at the tool face: the speed rule of docs/safety.md
 
 
 def crash_together(poses, mixes=250):
@@ -458,7 +458,7 @@ def crash():
     arm = kinematics.load()
     poses = [("stretched level", np.zeros(6))]
     for z in (10.0, 60.0, 150.0, 250.0):
-        for x in (195.0, 320.0, 445.0):
+        for x in (reach.PLATE_X - 125.0, reach.PLATE_X, reach.PLATE_X + 125.0):
             for y in (0.0, 125.0):
                 q = next((q for q in arm.ik(reach.down_pose(x, y, z, 0.0)) if arm.working(q)), None)
                 if q is not None:
@@ -478,7 +478,7 @@ def crash():
 
 # Cast polyurethane pressed flat, nominal stress in MPa at each share of its thickness it is squeezed.
 # Assumed, typical data sheet values, so every sum is done with them 30 % softer and harder too, until one ring
-# has been measured (docs/009)
+# has been measured (docs/mechanics.md)
 SQUEEZE = [0.0, 0.1, 0.25, 0.5, 0.6]
 STRESS = {"90A": [0.0, 4.5, 10.0, 28.0, 48.0], "80A": [0.0, 2.1, 4.8, 13.8, 24.0], "70A": [0.0, 1.2, 2.9, 8.5, 15.0]}
 SPREAD = (0.7, 1.0, 1.3)

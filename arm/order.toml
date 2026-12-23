@@ -10,7 +10,7 @@
 
 always = [
     "Up, down, front and rear are as the arm stands in its zero pose: stretched out forward, over the two reference pins",
-    "Every screw that goes into a joint: class 12.9, medium thread glue on its thread, both faces wiped clean, tightened crosswise in three rounds to 30 %, 60 % and all of its torque, 2 N·m for M3 and 1.2 N·m for M2.5 (the joint maker's manual, 3.3)",
+    "Every screw that goes into a joint: class 12.9, medium thread glue on its thread, both faces wiped clean, tightened crosswise in three rounds to 30 %, 60 % and all of its torque, 2 N·m for M3 (the joint maker's manual, 3.3)",
     "Each step's screws come out of that step's own bag (python CAD/fasteners.py kits). A screw one length too long stops at the end of the joint's thread before it clamps anything, and still feels tight; one too short holds by 2 or 3 mm. After the first round every head sits on its seat; where heads lie sunk in a recess, as on the wrist, a wrong one stands 1 mm higher than its neighbours",
     "A real joint turns only under power, its brake opened by command: with the power off the brake holds it where it is. Before the brake of J2 or J3 is opened, the arm is propped or held. The printed dummies of the trial build turn by hand",
     "Before the wires through a joint are clamped on its far side, the joint is turned to its zero, until its zero pin goes in: a real joint is driven there",
@@ -99,60 +99,60 @@ do = "In the forearm's pocket: the converter on its heat pad, the clamp, the ear
 adds = ["converter", "wire clamp, forearm's elbow end", "earth lug, forearm"]
 [[step]]
 apart = "wrist"
-do = "The wrist is built on the bench, the end wall held in a vice by its edges. Press the two locating pins into the end wall. J4 into it from behind, its sockets up, screws from the front. Each wrist joint comes with two leads of its own: one is led back through its bore now, the other is plugged in later"
-adds = ["forearm end wall", "locating pin 1, forearm end wall", "locating pin 2, forearm end wall", "J4", "J4 lead back through its bore"]
+do = "The wrist is built on the bench, the end wall held in a vice by its edges. Press the two locating pins into the end wall. J4 into it from behind, its power sockets on the open side, away from the forearm, screws from the front"
+adds = ["forearm end wall", "locating pin 1, forearm end wall", "locating pin 2, forearm end wall", "J4"]
 screws = ["J4 to end wall"]
 [[step]]
 apart = "wrist"
-do = "Wrist bracket 1 onto J4: it hides J4's screws"
+do = "Wrist bracket 1 onto J4, centred by the forearm's plug while its screws are tightened, as every part on a wrist joint: it hides J4's screws"
 adds = ["wrist bracket 1"]
 screws = ["wrist bracket 1 to J4"]
 [[step]]
 apart = "wrist"
-do = "The wires for J5, J6 and the tool through J4: the tool's with their bare ends first towards the forearm, CAN and safety from plugs in J4's second sockets. Flat over the bracket, the strap over them. Once J5 is in, no key reaches the strap. The earth lug"
-adds = ["J4 plug, CAN 2", "J4 plug, safety 2", "wires, J4 to J5, flat on the bracket", "wires, J4 to J5, flat, into the bracket's slot", "wire strap, wrist bracket 1", "wire strap, wrist bracket 1, ear 1", "wire strap, wrist bracket 1, ear 2", "earth lug, wrist bracket 1"]
+do = "The wires for J5, J6 and the tool through J4: the tool's with their bare ends first towards the forearm; power, CAN and safety from plugs in J4's second sockets. A power plug does not pass a bore: it is soldered on behind it. Flat over the bracket, the strap over them. Once J5 is in, no key reaches the strap. The earth lug"
+adds = ["J4 plug, power 2", "wires, power on from J4", "J4 plug, CAN 2", "J4 plug, safety 2", "wires, J4 to J5, flat on the bracket", "wires, J4 to J5, flat, into the bracket's slot", "wire strap, wrist bracket 1", "wire strap, wrist bracket 1, ear 1", "wire strap, wrist bracket 1, ear 2", "earth lug, wrist bracket 1"]
 [[step]]
 apart = "wrist"
-do = "J5 into wrist bracket 1 from outside, its sockets up, its own lead back through its bore, screws from inside the angle"
-adds = ["J5", "J5 lead back through its bore"]
+do = "J5 into wrist bracket 1 from outside, its power sockets towards J4, screws from inside the angle"
+adds = ["J5"]
 screws = ["J5 to wrist bracket 1"]
 [[step]]
 apart = "wrist"
-do = "J5's plugs; the wires round behind it and through its bore; the printed post with the clamps"
-adds = ["J5 plug, CAN", "J5 plug, CAN 2", "J5 plug, safety", "J5 plug, safety 2", "J5 lead to J4", "power plugs, J4 to J5", "wires, J4 to J5", "wires, J4 to J5, on to its back",
-        "wires, through J5", "wire clamp, post", "wire clamp, wrist bracket 1", "wire clamp, J5's back"]
-[[step]]
-apart = "wrist"
-do = "Wrist bracket 2 onto J5, screws from inside the channel. J6 will lie over some of them"
+do = "Wrist bracket 2 onto J5, centred by the plug, screws from inside the channel, then the plug out. Before any wire: the wires need the bore. J6 will lie over some of the screws"
 adds = ["wrist bracket 2"]
 screws = ["wrist bracket 2 to J5"]
 [[step]]
 apart = "wrist"
-do = "The cradle and the earth lug onto wrist bracket 2, and the wires into the cradle"
-adds = ["wire cradle, wrist bracket 2", "wire cradle, wrist bracket 2, seat of the plugs", "wire cradle, wrist bracket 2, foot", "wire cradle, wrist bracket 2, ear", "wire cradle, wrist bracket 2, web",
-        "earth lug, wrist bracket 2", "wires, J5 to J6"]
+do = "J5's plugs; the wires round behind it and through its bore; the printed post with the clamps"
+adds = ["J5 plug, power", "J5 plug, power 2", "J5 plug, CAN", "J5 plug, CAN 2", "J5 plug, safety", "J5 plug, safety 2", "wires, power to J5", "wires, power on from J5", "wires, J4 to J5", "wires, J4 to J5, on to its back",
+        "wires, through J5", "wire clamp, post", "wire clamp, wrist bracket 1", "wire clamp, J5's back"]
 [[step]]
 apart = "wrist"
-do = "J6 into wrist bracket 2, its sockets up, its own lead back through its bore, screws from the front; its plugs; the wires through its bore"
-adds = ["J6", "J6 lead back through its bore", "J6 plug, CAN", "J6 plug, CAN 2", "J6 plug, safety", "J6 plug, safety 2", "J6 lead to J5", "power plugs, J5 to J6", "wires, through J6"]
+do = "The wires flat on wrist bracket 2, backwards out of J5's bore, the strap over them, and the earth lug. Once J6 is in, no key reaches the strap"
+adds = ["wire strap, wrist bracket 2", "wire strap, wrist bracket 2, ear 1", "wire strap, wrist bracket 2, ear 2",
+        "earth lug, wrist bracket 2", "wires, J5 to J6", "wires, J5 to J6, flat on the bracket", "wires, J5 to J6, flat, up off the bracket", "wires, J5 to J6, up behind it"]
+[[step]]
+apart = "wrist"
+do = "J6 into wrist bracket 2, its power sockets away from the bracket's floor, screws from the front; its plugs, with an empty one over the free power socket. Its bore stays free for the plug"
+adds = ["J6", "J6 plug, power", "J6 plug, cap", "J6 plug, CAN", "J6 plug, CAN 2", "J6 plug, safety", "J6 plug, safety 2", "wires, power to J6"]
 screws = ["J6 to wrist bracket 2"]
 [[step]]
 apart = "wrist"
-do = "The tool flange onto J6: six screws, and two with low heads (DIN 7984) through the wire clip and the earth lug. Those two take 1.2 N·m: their key is smaller"
-adds = ["tool flange", "wire clip, tool flange", "earth lug, tool flange", "wires, flat in the tool flange's middle", "wires, J6 to the tool flange"]
+do = "The tool flange onto J6, centred by the plug: six screws. The plug out, the wires through J6 and flat into the flange's middle. Then the last two screws, with low heads (DIN 7984), one through the wire clip and one through the earth lug. Those two take 1.2 N·m: their key is smaller"
+adds = ["tool flange", "wires, through J6", "wire clip, tool flange", "earth lug, tool flange", "wires, flat in the tool flange's middle", "wires, J6 to the tool flange"]
 screws = ["tool flange to J6"]
 [[step]]
 apart = "wrist"
-do = "The wires into the flange's slot and up through the holder. Only now solder the tool plug onto them, and press it into the holder. Then run the three wrist joints once, here on the bench, on a bench lead: power into J4's free lead, CAN and safety into J4's first sockets. The arm's own plugs for those come later, in the forearm. Leave J4 and J6 at their zeros and J5 a quarter turn aside"
+do = "The wires into the flange's slot and up through the holder. Only now solder the tool plug onto them, and press it into the holder. Then run the three wrist joints once, here on the bench, on a bench lead: power, CAN and safety into J4's first sockets. The arm's own plugs for those come later, in the forearm. Leave J4 and J6 at their zeros and J5 a quarter turn aside"
 adds = ["tool plug, holder", "flange board", "flange board, parts", "tool plug, arm side", "wires, flat in the tool flange's slot, to the plug", "wires, flat, up into the tool plug"]
 [[step]]
 takes = ["wrist"]
-do = "The wrist onto the forearm as one piece: its wires into the pocket first, then the wall onto its two pins, six screws at 3 N·m. Prop the forearm from below while pushing. With J5 a quarter turn aside a driver with a 100 mm bit reaches five of them, and no key reaches the sixth: for that one J5 is driven to the other side, the bench lead still on. A dummy joint is turned by hand"
+do = "The wrist onto the forearm as one piece: its wires into the pocket first, then the wall onto its two pins, six screws at 3 N·m. Prop the forearm from below while pushing. With J5 a quarter turn aside a driver with a 100 mm bit reaches three of them. For the other three J5 is driven to the other side, the bench lead still on. The prop stays until all six are in. A dummy joint is turned by hand"
 adds = []
 screws = ["end wall to forearm"]
 [[step]]
-do = "In the forearm: the plugs into J4's first sockets and onto its free lead, then the board over the converter with everything that ends on it. Behind the board the plugs have 11 mm"
-adds = ["J4 plug, CAN", "J4 plug, safety", "J4 lead to the forearm", "power plugs, forearm to J4",
+do = "In the forearm: the plugs into J4's first sockets, then the board over the converter with everything that ends on it. Behind the board the plugs have 11 mm"
+adds = ["J4 plug, power", "J4 plug, CAN", "J4 plug, safety", "wires, power to J4",
         "forearm board", "wire clamp, forearm board", "wires, through the elbow joint", "wires, elbow joint to forearm board", "wires, forearm board to J4 and through it"]
 [[step]]
 do = "In the upper arm's pocket: the clamp, the earth lug, the wires"

@@ -11,3 +11,6 @@ sim/arm.xml
 
 # the drawn parts as the simulator takes them in, made from CAD/*/*.step by CAD/meshes.py
 CAD/.meshes/
+
+# pictures the checks and studies draw; run them again to get them
+out/

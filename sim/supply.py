@@ -1,13 +1,13 @@
-"""What the 48 V line does when the joints brake, when they pull hard, and when the mains goes: the sums and figures of docs/016.
+"""What the 48 V line does when the joints brake, when they pull hard, and when the mains goes: the sums and figures of docs/safety.md.
 
-Run:  python sim/supply.py            prints the sums; writes docs/016/line-height.png and docs/016/line-stop.png   (seconds)
+Run:  python sim/supply.py            prints the sums; writes two pictures in out/   (seconds)
 
 A joint that slows down works as a generator. The energy of everything that moves comes back onto the 48 V line and lifts
 it, as water poured into a tank lifts its level. How high depends on how much energy comes and how big the tank is: the
 capacitors on the line. Three things stand along the way up: the supply may switch itself off, the braking module starts
 to burn the energy in its resistor, and the joints alarm and let go.
 
-Taken as given, each marked in docs/016:
+Taken as given, none of it measured:
 - the arm, its 2 kg, the joints' set speed limits and rotors: arm/arm.toml, arm/joints.toml, through sim/dynamics.py
 - the supply and the joints' voltages: their makers' sheets, below
 - how much of the braking power reaches the line, the joints' losses, and the capacitors inside the joints: assumed, below
@@ -29,24 +29,24 @@ import dynamics  # noqa: E402
 
 LINE = 48.0
 SUPPLY_OFF = 55.2           # V: the supply (Mean Well LRS-600-48) may switch off from here up and stays off (its sheet: 55.2 to 64.8)
-SUPPLY_LIMIT = 13.0         # A: where its current limit may begin (its sheet: 110 to 150 % of 12.5 A, as docs/010 has it)
+SUPPLY_LIMIT = 13.0         # A: where its current limit may begin (its sheet: 110 to 150 % of 12.5 A)
 SUPPLY_OHM = 0.05           # ohm: supply, diode and wire together (assumed)
 ALARM = 60.0                # V: a joint alarms above it and lets go (EYOU's manual, 4.1.2)
 LOW, BRAKE_SHUT = 24.0, 22.0    # V: a joint alarms below 24; below 22 its brake closes (manual, 4.1.3)
 CLAMP_ON, CLAMP_OFF, CLAMP_OHM = 54.0, 52.0, 5.0    # the braking module as proposed: on, off, its resistor (EYOU pairs 5 ohm with these joints)
-BACK = 0.8                  # share of the braking power that reaches the line. Taken high on purpose: docs/010 takes 0.7 for driving
-FORTH = 0.7                 # share of the electric power that reaches the output when driving (docs/010, assumed)
-COPPER = [40.0, 40.0, 30.0, 10.0, 10.0, 10.0]   # W lost in each winding at rated torque (assumed, as docs/010)
-IDLE = 5.0                  # W each joint's electronics take, enabled (assumed, as docs/010; the brake's coil is not known)
+BACK = 0.8                  # share of the braking power that reaches the line. Taken high on purpose: FORTH below is the likelier figure
+FORTH = 0.7                 # share of the electric power that reaches the output when driving (assumed)
+COPPER = [40.0, 40.0, 30.0, 10.0, 10.0, 10.0]   # W lost in each winding at rated torque (assumed)
+IDLE = 5.0                  # W each joint's electronics take, enabled (assumed; the brake's coil is not known)
 INSIDE = 6 * 100e-6         # F: the capacitors inside the six joints. Not known: taken small, which is the bad side here
-T_BOARDS = 3 * 100e-6       # F: capacitors on the three T boards, at the most that docs/015 asks for
+T_BOARDS = 3 * 100e-6       # F: capacitors on the three T boards, at the most that docs/electrics.md asks for
 ON_ARM = INSIDE + T_BOARDS
-CONVERTER = 220e-6          # F: at the forearm converter's input (docs/010)
+CONVERTER = 220e-6          # F: at the forearm converter's input (docs/electrics.md)
 HOLD_UP = 0.020             # s: how long the supply feeds full load with no mains, at 230 V (its sheet, typical)
 FULL, FULL_AMPS, MAINS = 600.0, 7.5, 230.0      # W out, and what it draws for that at 230 V (its sheet)
 EFFICIENCY = 0.92           # the supply's, at 48 V (its sheet)
 UPS_GAP = 0.010             # s: the longest a line-interactive UPS takes to switch to its battery (makers' sheets: 2 to 8 as a rule, 10 at most)
-STOP = 0.2                  # s: a driven stop of every joint, as docs/007 asks of the emergency stop
+STOP = 0.2                  # s: a driven stop of every joint, as docs/safety.md asks of the emergency stop
 
 
 def stop_power(m, d, joints, q0, qd0, lossless, seconds=STOP, dt=1e-3):
@@ -131,7 +131,7 @@ def figures(stops):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    out = REPO / "docs" / "016"
+    out = REPO / "out"
     out.mkdir(exist_ok=True)
     grey, red, blue, green = "#8a929c", "#c0392b", "#2c6fbb", "#2e8b57"
 
@@ -206,7 +206,7 @@ def main() -> int:
         under = 2 * back / (ALARM ** 2 - LINE ** 2)
         print(f"  {label:<30} ({'/'.join(f'{s:.0f}' for s in speeds[:4])}°/s), {pose}: {moving:5.1f} J of motion; with the arm's weight helping, at most {back:5.1f} J come back, "
               f"{-watts.min():4.0f} W at the start")
-        print(f"  {'':<30} with the losses of docs/010 counted: {sure[0]:4.1f} J. With none, and nothing to burn it, the line would go to {alone:.0f} V on the joints' own capacitors "
+        print(f"  {'':<30} with the likely losses counted: {sure[0]:4.1f} J. With none, and nothing to burn it, the line would go to {alone:.0f} V on the joints' own capacitors "
               f"and to {boards:.0f} V with those on the T boards; {need * 1000:.0f} mF keep it under {CLAMP_ON:.0f} V, {under * 1000:.0f} mF under {ALARM:.0f} V")
     label, back, times, watts, moving = stops[0]
     print(f"\nThe line during the stop from the set limits, nothing lost on the way ({CLAMP_OHM:.0f} ohm resistor):")

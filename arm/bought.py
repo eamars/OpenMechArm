@@ -53,7 +53,7 @@ def _axes(x, z):
 
 def _back(joint, spec):
     """The frame of a joint's back, as joints.toml describes it."""
-    model, arm = np.column_stack(placing.frame(spec["model_axis"])), np.column_stack(placing.frame(joint["axis"]))
+    model, arm = np.column_stack(placing.frame(spec["model_axis"])), np.column_stack(placing.stand(joint))
     axis = np.array(joint["axis"], float)
     rear = np.array(joint["output_face"], float) - axis * (spec["ring_to_output"] + spec["body_len"])
     return rear, _axes(arm @ model.T @ np.array(spec["back_x"], float), -axis)
@@ -88,10 +88,13 @@ def _plugs(kinds, joint, spec, frame):
     o, r = frame
     count = {}
     for what, x, y, turned in spec.get("plugs", []):
-        kind, count[what] = kinds[what], count.get(what, 0) + 1
+        count[what] = count.get(what, 0) + 1
+        kind, called = kinds[what], what + (f" {count[what]}" if count[what] > 1 else "")
+        if called in joint.get("caps", []):
+            kind, called = kinds["cap"], "cap"
         a, b, c = kind["size"]
         size = np.array([b, a, c] if turned else [a, b, c], float)
-        yield dict(name=f"{joint['name']} plug, {what}" + (f" {count[what]}" if count[what] > 1 else ""), on=link, mass=kind["mass"],
+        yield dict(name=f"{joint['name']} plug, {called}", on=link, mass=kind["mass"],
                    hot=None, kind="box", at=o + r @ np.array([x, y, c / 2 - spec["board"]]), axes=r, size=size,
                    joint=joint["name"], out=r[:, 2], pull=kind["pull"], bend=kind["bend"])
 
@@ -229,7 +232,7 @@ def boxes(start, folder=HERE):
 
 
 def is_wire(name):
-    return name.startswith("wires") or " lead " in name
+    return name.startswith("wires")
 
 
 def centre(s):

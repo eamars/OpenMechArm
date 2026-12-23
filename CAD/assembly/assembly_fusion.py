@@ -7,11 +7,8 @@ Runs inside Fusion (its own Python). It reads arm/arm.toml and arm/joints.toml.
   sync()   makes the open assembly agree with the description: inserts any joint that is
            missing, as a linked copy of its vendor model, and removes and inserts again any
            joint whose position in arm.toml has changed. Run it again after editing arm.toml.
-           It also hides the loose power leads in EYOU's wrist models (hide_leads()).
   check()  measures each placed joint along its axis and reports how far its front is from the
-           joint's output_face. Expected: 0 for the PHU models, +3 mm for the RHU, whose two Ø2
-           dowel pins stand 3 mm proud of its output face. The RHU's two power leads are left
-           out of the measurement.
+           joint's output_face. Expected: 0.
 
 Each joint's occurrence carries two attributes in the group "OpenMechArm": "joint" holds the
 joint's name, so the scripts find it whatever else is added to the assembly, and "placed" holds
@@ -39,7 +36,6 @@ ASSEMBLY_NAME = "OpenMechArm assembly"
 ATTR_GROUP = "OpenMechArm"
 ATTR_JOINT = "joint"
 ATTR_PLACED = "placed"
-CABLE_MARK = "带线缆"  # in the names of the vendor model's power-lead sub-assemblies
 
 
 def _vec(v):
@@ -73,7 +69,7 @@ def _vendor_files(folder):
 
 def _matrix(spec, joint):
     fx, fy, fz = placing.frame(spec["model_axis"])
-    tx, ty, tz = placing.frame(joint["axis"])
+    tx, ty, tz = placing.stand(joint)
     m = adsk.core.Matrix3D.create()
     m.setToAlignCoordinateSystems(
         _pt(spec["model_output_face"]), _vec(fx), _vec(fy), _vec(fz),
@@ -139,17 +135,7 @@ def sync():
         occ.attributes.add(ATTR_GROUP, ATTR_PLACED, want_text)
         occ.isGroundToParent = True
         print(j["name"], "inserted")
-    hide_leads()
     app.activeViewport.fit()
-
-
-def hide_leads():
-    """Hides the two power leads of each wrist joint. EYOU draws them hanging straight out; where they really run is in
-    arm/bought.toml, and drawn from there. The vendor's own file stays as it is."""
-    for name, occ in _joint_occurrences(_assembly(adsk.core.Application.get()).rootComponent).items():
-        for part in occ.childOccurrences:
-            if CABLE_MARK in part.name:
-                part.isLightBulbOn = False
 
 
 def check():
@@ -164,7 +150,7 @@ def check():
             print(j["name"], "MISSING from the assembly")
             worst = float("inf")
             continue
-        boxes = [c.boundingBox for c in occ.childOccurrences if CABLE_MARK not in c.name] or [occ.boundingBox]
+        boxes = [c.boundingBox for c in occ.childOccurrences] or [occ.boundingBox]
         axis = j["axis"]
         k = max(range(3), key=lambda i: abs(axis[i]))
         if axis[k] > 0:

@@ -11,7 +11,7 @@ Run:  python CAD/room.py          (well under a minute)
   sight    the wrist camera sees what the tool works on: nothing stands between, and it is well inside the picture
   edges    no wire lies against a sharp edge of the metal
 
-Not looked at: whether fingers or a tool reach a plug, and how wires move when the joints turn (step 4 of docs/009).
+Not looked at: whether fingers or a tool reach a plug, and how wires move when the joints turn (arm/wiring.py).
 A plug may stand in its own joint's back, where its socket is.
 """
 
@@ -35,14 +35,15 @@ SEE = {"gripper": ("gripper", [(0.0, 0.0, 105.0), (12.0, 0.0, 125.0), (0.0, 0.0,
 VIEW = 25.0             # degrees off the middle of the picture; the narrower camera's picture is about 60 degrees wide (assumed)
 CUTS = .5               # mm³: less is a touch
 WIRES_ENTER = ("plug", "trunk T", "wire clamp", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "T board", "supply board", "flange board",
-               "slip ring", "wires", " lead ")      # by their names
+               "slip ring", "wires")      # by their names
 HELD = .3               # mm: nearer than this counts as standing on it
 KEY = (6.0, 22.0, 5.0, 70.0)            # a 4 mm hex key (ISO 2936) with room round it: across, short arm above the head, across, long arm
 SHARP, TOUCHES = 70.0, .6       # an edge whose faces turn by more than this many degrees; nearer than this, mm, a wire may rub on it
 BACK_OUT = 9.0          # mm a hand screw rises when it is undone
 # what stands on or in one another by design
 TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater", "nozzle"), ("camera, Wi-Fi", "camera bracket"), ("camera bracket", "camera bracket, web 1"), ("camera bracket", "camera bracket, web 2"), ("camera, wired", "camera bracket"), ("camera, wired", "camera, wired, USB plug"), ("hotend, frame", "hotend, frame, plate"),
-            *((f"{t}, tool plate", f"{t}, tool plate, lobe {i}") for t in ("gripper", "hotend") for i in (1, 2, 3)),
+            *((f"{t}, tool plate", f"{t}, tool plate, lobe {i}") for t in ("gripper", "hotend") for i in (1, 2, 3, 4)),
+            *((f"{t}, tool plate, lobe 2", f"{t}, tool plate, lobe 4") for t in ("gripper", "hotend")),
             ("gripper, motor", "gripper, motor plug"),
             ("gripper, spring", "gripper, rails and racks"), ("gripper, finger +", "gripper, finger +, ledge"), ("converter", "forearm board"),
             ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"),

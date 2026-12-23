@@ -7,7 +7,7 @@ shoulder and elbow the first thing to meet has to be the stop: its ring on its p
 limit in arm.toml. Everything else has to stay clear until the ring is squeezed as far as a runaway squeezes it (sim/dynamics.py stops):
 screw heads, plugs, wires and all else bought included. The tools are turned by J6 only: past the other joints the
 simulation watches them. A wire is tried as it lies in the zero pose, stiff;
-how it moves in the bores, and wires against wires, is step 4 of docs/009.
+how it moves in the bores, and wires against wires, is in arm/wiring.py.
 The other joints have to be free up to their limits, and nothing may come nearer than half a millimetre there. Inside the limits the arm can still touch itself in mixed
 poses: the simulator tests every pose it uses for that.
 """

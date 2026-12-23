@@ -3,8 +3,8 @@
 Run:  python CAD/loads.py
 
 Strength is checked at the JOINT'S OWN LIMIT, not at the working load: what its bearing may
-carry across the axis, and EYOU's "momentary" torque about it (wrist joints 35 and 35 N·m,
-Hardware/eyou-rhu14l.md; elbow 78 and 134 N·m). A part that carries that is never the weak
+carry across the axis, and EYOU's "momentary" torque about it (wrist joints 42 and 66 N·m,
+arm/joints.toml; elbow 78 and 134 N·m). A part that carries that is never the weak
 link, whatever the arm does or hits.
 
 Hand formulas on plain sections; holes and corners are not modelled. CAD/fea.py checks the drawn
@@ -12,9 +12,9 @@ shapes, and `sim/dynamics.py stiffness` says how much the arm gives. Screws are 
 75 % of proof, friction 0.15. The screws into a joint are taken as class 12.9: at the elbow,
 shoulder and base joints class 8.8 would slip before the joint's own limit. The screws that only
 clamp our own parts are taken as class 8.8. EYOU's manual (3.3.3) asks for class 12.9 at 2 N·m
-for M3 and 1.2 N·m for M2.5. That is the preload taken here if the threads' and the head's
+for M3. That is the preload taken here if the threads' and the head's
 friction is 0.12, the best case; at 0.14, the usual figure for a screw as delivered, it is a tenth less
-(docs/014-printing-loads-and-accuracy.md, section 5).
+(docs/accuracy.md).
 """
 
 from __future__ import annotations
@@ -42,8 +42,8 @@ YIELD = 275.0        # MPa, 6061-T6
 BEARING = 386.0      # MPa, 6061-T6 under a screw head
 FRICTION = 0.15
 PROOF = {"8.8": 580.0, "12.9": 970.0}   # MPa
-STRESS_AREA = {"M2.5": 3.39, "M3": 5.03, "M4": 8.78, "M6": 20.1}   # mm²
-HEAD_D = {"M2.5": 4.5, "M3": 5.5, "M4": 7.0, "M6": 10.0}
+STRESS_AREA = {"M3": 5.03, "M4": 8.78, "M6": 20.1}   # mm²
+HEAD_D = {"M3": 5.5, "M4": 7.0, "M6": 10.0}
 PIN_SHEAR = 400.0    # MPa, a hardened dowel pin, taken low
 PIN_BEND = 1000.0    # MPa, the same
 
@@ -75,36 +75,25 @@ def main() -> int:
     out = []                                        # (part, what, demand, capacity, unit)
 
     # --- screws, the same at every wrist joint
-    f25, f3 = preload("M2.5"), preload("M3")
-    out.append(("ring screws", "slip about the axis, 12 x M2.5 on Ø47", LIMIT_TORQUE, 12 * f25 * FRICTION * 0.0235, "N·m"))
-    out.append(("ring screws", "most-loaded screw under the bearing's limit", 2 * limit / (12 * 0.0235), f25, "N"))
-    # J6 has fewer: the ones a drill reaches, read from the drawn part
-    j6 = solids.joints()["J6"]
-    holes = [np.array(h["at"]) for h in solids.Probe(solids.parts()["wrist bracket 2"]).rounds() if h["whole"] and abs(2 * h["r"] - D.M25_HOLE) < .05]
-    at = np.array([(h - j6["face"])[1:] for h in holes]) / 1000             # J6 points along X
-    arms = at - at.mean(0)
-    worst = max((arms @ u).max() / ((arms @ u) ** 2).sum() for a in range(0, 360, 5) for u in [np.array([math.cos(math.radians(a)), math.sin(math.radians(a))])])
-    out.append(("J6's ring screws", f"slip about the axis, {len(at)} x M2.5 on Ø47", LIMIT_TORQUE, f25 * FRICTION * np.linalg.norm(arms, axis=1).sum(), "N·m"))
-    out.append(("J6's ring screws", "most-loaded screw under the bearing's limit", limit * worst, f25, "N"))
-    pins = 2 * PIN_SHEAR * math.pi * 1.0 ** 2 * 0.0135
-    out.append(("output screws", "slip about the axis, 8 x M3 on Ø27, with the two pins", LIMIT_TORQUE, 8 * f3 * FRICTION * 0.0135 + pins, "N·m"))
-    out.append(("output screws", "most-loaded screw under the bearing's limit", 2 * limit / (8 * 0.0135), f3, "N"))
-    # M2.5 and M3 as the joints' maker has them tightened; M4 and M6, between our own parts, as the sums here take them: as class 8.8
-    for size, hole, grade in (("M2.5", D.M25_HOLE, "12.9"), ("M3", D.M3_HOLE, "12.9"), ("M4", D.M4_HOLE, "8.8"), ("M6", D.POST_SCREW_HOLE, "8.8")):
+    f3, r_ring, r_out = preload("M3"), D.WRIST_RING / 2000, D.WRIST_OUT / 2000
+    out.append(("ring screws", "slip about the axis, 8 x M3 on Ø64", LIMIT_TORQUE, 8 * f3 * FRICTION * r_ring, "N·m"))
+    out.append(("ring screws", "most-loaded screw under the bearing's limit", 2 * limit / (8 * r_ring), f3, "N"))
+    out.append(("output screws", "slip about the axis, 8 x M3 on Ø44", LIMIT_TORQUE, 8 * f3 * FRICTION * r_out, "N·m"))
+    out.append(("output screws", "most-loaded screw under the bearing's limit", 2 * limit / (8 * r_out), f3, "N"))
+    # M3 as the joints' maker has them tightened; M4 and M6, between our own parts, as the sums here take them: as class 8.8
+    for size, hole, grade in (("M3", D.M3_HOLE, "12.9"), ("M4", D.M4_HOLE, "8.8"), ("M6", D.POST_SCREW_HOLE, "8.8")):
         area = math.pi / 4 * (HEAD_D[size] ** 2 - hole ** 2)
         out.append(("under a screw head", f"{size} head on aluminium, tightened as {grade}", preload(size, grade) / area, BEARING, "MPa"))
 
-    # --- bracket 1 (the leg on J4 is narrower at its front face; its mean width is used)
-    leg_j4 = (D.LEG + D.J4_LEG_FRONT) / 2
-    w = leg_j4 * D.J4_LEG ** 2 / 6
+    # --- bracket 1
+    w = D.LEG * D.J4_LEG ** 2 / 6
     out.append(("bracket 1", "leg on J4, bent across its thickness", limit * 1000 / w, YIELD, "MPa"))
-    out.append(("bracket 1", "leg on J4, twisted", 3 * limit * 1000 / (leg_j4 * D.J4_LEG ** 2), 0.58 * YIELD, "MPa"))
+    out.append(("bracket 1", "leg on J4, twisted", 3 * limit * 1000 / (D.LEG * D.J4_LEG ** 2), 0.58 * YIELD, "MPa"))
     w = (D.LEG - D.SLOT_L) * (D.SEAT + D.J5_POCKET) ** 2 / 6
     out.append(("bracket 1", "leg holding J5, bent across its thickness at the cable slot", limit * 1000 / w, YIELD, "MPa"))
 
     # --- bracket 2: the channel's section (floor and two side walls)
-    half_in = spec["ring_d"] / 2 + D.GAP
-    width, depth = 2 * (half_in + D.SIDE), D.SIDE_HIGH      # floor width; wall height above the floor
+    width, depth = 2 * D.CHANNEL, D.SIDE_HIGH      # floor width; wall height above the floor
     a_floor, a_walls = width * D.FLOOR, 2 * D.SIDE * depth
     y_bar = (a_floor * D.FLOOR / 2 + a_walls * (D.FLOOR + depth / 2)) / (a_floor + a_walls)
     i = (width * D.FLOOR ** 3 / 12 + a_floor * (y_bar - D.FLOOR / 2) ** 2

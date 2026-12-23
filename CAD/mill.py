@@ -1,7 +1,7 @@
 """Cut a part out of its block, cutter by cutter, on a grid of 0.5 mm. What each cutter takes away, what stays standing, and about how long it takes.
 
 Cutters and how deep they reach: JLCCNC's table (diameter: advised length). Roughing rate: CGS Tool's starting point for a 12.7 mm three-flute cutter in
-aluminium (0.4 x 0.2 diameters, about 55 cm3/min), scaled with the diameter. Everything else is assumed and marked so: good for comparing two shapes, not for a quote. docs/011 shows that
+aluminium (0.4 x 0.2 diameters, about 55 cm3/min), scaled with the diameter. Everything else is assumed and marked so: good for comparing two shapes, not for a quote. docs/mechanics.md shows that
 halving or doubling the assumptions does not change which version wins."""
 import math
 from itertools import combinations, permutations
@@ -283,7 +283,7 @@ class Job:
 
 def fits(shape):
     """Round seats that have to be right to a few hundredths: a joint's ring, the rims on its output."""
-    want = {90.0: "J1/J2 ring", 80.0: "J3 ring", 52.0: "wrist ring", 70.0: "PHU20 rim", 31.5: "ISO recess"}
+    want = {90.0: "J1/J2 ring", 80.0: "J3 ring", 70.0: "wrist ring", 31.5: "ISO recess"}
     found = set()
     for h in solids.Probe(shape).rounds():
         d = round(2 * h["r"], 1)

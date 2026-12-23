@@ -1,20 +1,20 @@
-"""How the finished arm is measured once, and what error is left: the sums of docs/020.
+"""How the finished arm is measured once, and what error is left: the sums of docs/accuracy.md.
 
-Run:  python arm/measuring.py            (about a minute)   writes the two pictures in docs/020
+Run:  python arm/measuring.py            (about a minute)   writes two pictures in out/
 
 A steel ball on the arm touches steel balls on a plate. Both are metal, so the touch closes a circuit, and at that moment the
 six joints' angles are read. The distance between the two centres is then known: the two radii. A few hundred such touches, taken from
 many sides, leave only one arm that fits them all.
 
-Many arms are "made" here with the errors of docs/018 (arm/tolerance.py), each measured that way on the computer, and then sent
+Many arms are "made" here with the errors of docs/accuracy.md (arm/tolerance.py), each measured that way on the computer, and then sent
 to the poses a print uses. What the measuring does not know about is in the made arms too:
 - each reading is one count of the output encoder coarse, and the touch is always noticed a little late, never early
 - the output encoders run a little wrong round the turn, once and twice a turn. EYOU does not say how much: 10, 30 and 60 arc seconds are tried
 - the encoders also run wrong five times a turn, and each output's bearing wanders twice a turn. The fit has no numbers for these two (sizes assumed)
-- the arm sags in its bearings and metal, up to 30 % more or less than the sum of docs/014 says
+- the arm sags in its bearings and metal, up to 30 % more or less than the sum of docs/accuracy.md says
 - the two bars grow by 3 degrees of warmth while the measuring goes on
 
-The fit starts from the drawn arm and knows how large each error may be (docs/018). So it needs no choice of which lengths to fit: what the
+The fit starts from the drawn arm and knows how large each error may be (docs/accuracy.md). So it needs no choice of which lengths to fit: what the
 touches do not show stays as drawn. Forty touches are kept out of the fit. How far those miss is the one figure the real arm can show too.
 """
 
@@ -32,19 +32,21 @@ for folder in ("CAD", "sim", "sim/apps", "arm"):
 
 import dynamics  # noqa: E402
 import kinematics  # noqa: E402
+import reach  # noqa: E402
 import tolerance  # noqa: E402
 
 ARC = math.radians(1 / 3600)
-COUNT = 2.5 * ARC               # one count of an output encoder (docs/014)
+COUNT = 2.5 * ARC               # one count of an output encoder (docs/accuracy.md)
 LATE = 0.005                    # mm: the arm creeps at 2 mm/s and its angles are read every 2 ms
 RIPPLE, WANDER = 5 * ARC, 0.003 # what the fit does not know: the encoders five times a turn; mm over its seat that an output's bearing wanders twice a turn (assumed)
-OUT = REPO / "docs" / "020"
+OUT = REPO / "out"
 CHECKS = 40                     # touches kept out of the fit
 RADII = 10.0                    # mm between the two centres when they touch: a Ø10 ball on the arm, Ø10 balls on the plate
 STYLUS = (40.0, 0.0, 100.0)     # the arm's ball in the tool face's frame, mm: 100 out and 40 to the side, so that turning J6 moves it
-BALLS = {"one": [(320.0, 0.0, 60.0)],
-         "three": [(210.0, -100.0, 60.0), (210.0, 100.0, 60.0), (430.0, 0.0, 60.0)],
-         "four": [(210.0, -100.0, 60.0), (210.0, 100.0, 60.0), (430.0, 0.0, 60.0), (320.0, 0.0, 140.0)]}
+MID = reach.PLATE_X             # the middle of the print plate
+BALLS = {"one": [(MID, 0.0, 60.0)],
+         "three": [(MID - 110, -100.0, 60.0), (MID - 110, 100.0, 60.0), (MID + 110, 0.0, 60.0)],
+         "four": [(MID - 110, -100.0, 60.0), (MID - 110, 100.0, 60.0), (MID + 110, 0.0, 60.0), (MID, 0.0, 140.0)]}
 CALLIPER, GAUGE = 0.03, 0.005   # mm: how well the distance between two balls is known
 GROWS = 3.0 * 23.6e-6           # the bars, while measuring
 ASK = tolerance.CLASSES[tolerance.ASKED]
@@ -159,7 +161,7 @@ def touches(shape, balls, count, rng, free):
     return np.array(rows), np.array(which)
 
 
-def print_poses(half, heights, leans, n=5, middle=320.0):
+def print_poses(half, heights, leans, n=5, middle=MID):
     """Joint angles of the nozzle at n x n places over the plate, as the printing job takes them (sim/apps/printer.py)."""
     import printer
     arm = kinematics.load().with_tool(printer.tool_pose())

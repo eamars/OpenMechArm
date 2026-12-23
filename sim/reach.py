@@ -11,13 +11,14 @@ It reports two things per height:
   - "any": reachable in some posture.
 and where a square work area fits inside "working" at every height.
 
-Run:  python sim/reach.py            writes sim/reach-down.png
+Run:  python sim/reach.py            writes out/reach-down.png
 """
 
 from __future__ import annotations
 
 import math
 import sys
+import tomllib
 from pathlib import Path
 
 import mujoco
@@ -35,6 +36,7 @@ STEP = 10.0                       # grid spacing, mm
 SPAN = 720.0                      # the grid runs from -SPAN to +SPAN in x and y
 AREA = 250.0                      # side of the square work area, mm
 TURNS = [0.0, 90.0, 180.0, 270.0]
+PLATE_X = tomllib.loads((REPO / "sim/apps/printer.toml").read_text(encoding="utf-8"))["plate"]["centre"][0]     # the middle of the print plate, in front of J1
 
 
 def down_pose(x, y, z, turn_deg):
@@ -133,7 +135,8 @@ def main() -> int:
                  f"Pale: other postures only.  Orange: a {AREA:.0f} mm square work area.  Grey disc: the pedestal.",
                  fontsize=10)
     fig.tight_layout(rect=(0, 0.02, 1, 0.95))
-    target = Path(__file__).with_name("reach-down.png")
+    target = Path(__file__).resolve().parents[1] / "out" / "reach-down.png"
+    target.parent.mkdir(exist_ok=True)
     fig.savefig(target, dpi=110)
     print("picture saved:", target.name)
     return 0 if fit else 1

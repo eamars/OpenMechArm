@@ -1,7 +1,7 @@
 """A whole 3DBenchy printed in curved layers: the path, whether the arm can follow it, and what it asks of the joints.
 
     python sim/apps/benchy.py <3DBenchy.stl>              the checks and the numbers (about three minutes)
-    python sim/apps/benchy.py <3DBenchy.stl> <out.npz>    the same, and the path saved for the animation in Fusion
+    python sim/apps/benchy.py <3DBenchy.stl> <out.npz>    the same, and the path saved for sim/cameras.py
     python sim/apps/benchy.py <3DBenchy.stl> --waves=0.5  the same boat with waves half as high; --waves=0 is flat layers
 
 The boat stands in the middle of the hot plate of printer.toml. Its layers are flat for the first 2 mm and then bend into a

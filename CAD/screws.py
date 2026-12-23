@@ -18,13 +18,13 @@ SCREWS = [
     ("stop key to upper arm", "M3", 10, 5.5, 3.0, "upper arm key", 3.4, 2, None, (0, 1, 0)),
     ("elbow joint to upper arm", "M3", 10, 5.5, 3.0, "upper arm", 3.4, 12, ("J3", 37.0), (0, 1, 0)),
     ("forearm to elbow joint", "M3", 20, 5.5, 3.0, "forearm", 3.4, 16, ("J3", 27.0), (0, 1, 0)),
-    ("J4 to end wall", "M2.5", 10, 4.5, 2.5, "forearm end wall", 2.7, 12, ("J4", 23.5), (-1, 0, 0)),
+    ("J4 to end wall", "M3", 10, 5.5, 3.0, "forearm end wall", 3.4, 8, ("J4", 32.0), (-1, 0, 0)),
     ("end wall to forearm", "M4", 20, 7.0, 3.5, "forearm end wall", 4.5, 6, None, (-1, 0, 0)),
-    ("wrist bracket 1 to J4", "M3", 8, 5.5, 3.0, "wrist bracket 1", 3.4, 8, ("J4", 13.5), (-1, 0, 0)),
-    ("J5 to wrist bracket 1", "M2.5", 10, 4.5, 2.5, "wrist bracket 1", 2.7, 12, ("J5", 23.5), (0, -1, 0)),
-    ("wrist bracket 2 to J5", "M3", 8, 5.5, 3.0, "wrist bracket 2", 3.4, 8, ("J5", 13.5), (0, -1, 0)),
-    ("J6 to wrist bracket 2", "M2.5", 10, 4.5, 2.5, "wrist bracket 2", 2.7, 12, ("J6", 23.5), (-1, 0, 0)),
-    ("tool flange to J6", "M3", 8, 5.5, 3.0, "tool flange", 3.4, 8, ("J6", 13.5), (-1, 0, 0)),
+    ("wrist bracket 1 to J4", "M3", 20, 5.5, 3.0, "wrist bracket 1", 3.4, 8, ("J4", 22.0), (-1, 0, 0)),
+    ("J5 to wrist bracket 1", "M3", 10, 5.5, 3.0, "wrist bracket 1", 3.4, 8, ("J5", 32.0), (0, -1, 0)),
+    ("wrist bracket 2 to J5", "M3", 20, 5.5, 3.0, "wrist bracket 2", 3.4, 8, ("J5", 22.0), (0, -1, 0)),
+    ("J6 to wrist bracket 2", "M3", 10, 5.5, 3.0, "wrist bracket 2", 3.4, 8, ("J6", 32.0), (-1, 0, 0)),
+    ("tool flange to J6", "M3", 20, 5.5, 3.0, "tool flange", 3.4, 8, ("J6", 22.0), (-1, 0, 0)),
     ("lid to upper arm", "M3", 8, 5.5, 3.0, "upper arm lid", 3.4, 17, None, (0, -1, 0)),
     ("shoulder cover", "M3", 8, 5.5, 3.0, "shoulder cover", 3.4, 2, None, (0, 1, 0)),
     ("upper arm cover", "M3", 10, 5.5, 3.0, "upper arm cover", 3.4, 6, None, (0, -1, 0)),
@@ -36,7 +36,7 @@ SCREWS = [
     ("base rear cover", "M3", 8, 5.5, 3.0, "base rear cover", 3.4, 2, None, (0, 0, -1)),
     ("base right cover", "M3", 8, 5.5, 3.0, "base right cover", 3.4, 2, None, (0, 0, -1)),
 ]
-HEAD_HIGH = {5.5: 3.0, 4.5: 2.5, 7.0: 4.0, 10.0: 6.0, 13.0: 8.0}     # by head Ø: M3, M2.5, M4, M6, M8. All socket head cap screws
+HEAD_HIGH = {5.5: 3.0, 7.0: 4.0, 10.0: 6.0, 13.0: 8.0}     # by head Ø: M3, M4, M6, M8. All socket head cap screws
 STEEL = 7.85e-6                 # kg/mm³
 
 

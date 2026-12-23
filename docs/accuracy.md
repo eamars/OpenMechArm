@@ -1,0 +1,52 @@
+# How true the arm is: tolerances, printing, heat, measuring
+
+The sums behind this page: `python arm/tolerance.py`, `python arm/measuring.py`, `python sim/heat.py`, `python sim/apps/benchy.py <3DBenchy.stl>`. All of them rest on
+EYOU's published figures; no joint has been measured yet.
+
+## What decides it
+
+1. **The position loop has to close on the output encoder** (object 0x221A = 2). EYOU ships the joints with it on the motor's encoder: then sag and play in the gears stay in the
+   print. For a 3DBenchy in curved layers the sum gives 0.13 mm at the nozzle as a rule and 0.31 at worst with the loop on the output encoder, 0.22 and 0.43 as shipped. All six joints are of one family now, with one firmware (PHU11 to 40), so what the first one shows holds for all.
+2. **Stiffness sets the speed,** not the motors. The arm may only be sped up at about 1 m/s², where a printer takes several. That boat takes about an hour and a half.
+3. **The finished arm is measured once.** Machining and EYOU's own tolerances leave the tool about a millimetre off. All of that is fixed for good, so once found it is gone.
+4. **Repeating is not being right.** Nobody has shown 0.1 mm on a printing arm of this kind. It is a target until it is measured.
+
+## What the shop drawings must ask
+
+Everything else stays in the general class (ISO 2768-m). That keeps risk and price down.
+
+| Ask | Where | How tight | Why |
+|---|---|---|---|
+| Place of every screw pattern and pin hole, measured from the seat it belongs to | every joint seat, the forearm's end wall, the key | within Ø0.2 of true | screws go in: M3 has 0.2 mm of room round it |
+| Fit of each pocket and rim that centres a joint | six pockets, one rim | H7; H9 for J6's | the joint centres and still slides in |
+| Flatness of each face an output sits on | six faces | 0.01 mm, as EYOU asks for PHU joints | the output bearing is loaded evenly |
+| **A part's two seats square or parallel to each other** | every part that sits on one joint and holds the next | within 0.05 mm over the seat | worth the most of all: without it the error at the tool doubles |
+| The hole a centring plug sits in | the upper arm at the shoulder joint, the forearm at the elbow, the wrist's three parts | H8, and the screw pattern is placed from it | the plug is all that centres these parts |
+| Holes a pin slides in | the zero pins, both sides (pins of g6): H7. The end wall's pins in the forearm, a tool's two pins in the flange (pins of m6): F7 | as given | a pin finds the same place each time and still goes in by hand |
+| Holes a pin is pressed into (pins of m6) | the hard stops' pins, the stop key's dowels, the pins in the end wall, base plate and tool plate | N7 | the pin stays |
+| The four posts one length | as a set | within 0.02 of each other | the base joint stands upright |
+
+- **Where two pins go into two holes, one hole is a short slot,** 1 mm longer along the line between the two. In the forearm it is the lower one, in the tool flange the one beside the third
+  hand screw. Two tight pins in two tight holes may refuse.
+- **Clearance holes are the wide standard size** where the wall allows it.
+- **Our boards need 1.5 mm to a printed cover.** A printed part is good to 0.3 mm.
+
+## Heat
+
+- **No fan.** EYOU allows a housing 60 degrees over the air round it. The sum expects at most 52, at the shoulder joint, holding 2 kg stretched for good; at work much less. With every
+  assumption unkind it goes over there and at the elbow, so the printed parts over the shoulder joint and over the wrist's second joint keep a place for a fan.
+- **Holding a load at full stretch for hours is the one case that can need it.** The cheaper cure is to hand a long hold to the brakes.
+- **Heat spoils a print more than it endangers a joint.** A 300 mm bar grows 0.007 mm for each degree. With a temperature sensor on each bar the controller corrects the two lengths.
+  Without it, the arm stands enabled for two hours before a print that has to be true.
+- **Printed parts at the wrist are of the ABS family, not PLA,** and the hotend's holder is printed. Over a 100 °C plate the tool flange may pass 80 °C.
+
+## Measuring the arm: parked, one decision open
+
+A steel ball on the arm touches three steel balls on a plate, about 200 times. Each touch closes a circuit, the six angles are read, and a fit finds the one arm that explains them all.
+The sum leaves hundredths of a millimetre; small arms that others measured this way ended at 0.2 to 0.3 mm. **Plan with 0.1.** The arm's own metal needs nothing for it.
+
+- **To make:** a ball plate (aluminium, about 280 × 250 × 10 mm, three posts with a Ø10 bearing ball each) and a stick with a ball on the usual tool plate. Tongue and feet of the plate are plastic,
+  so that only a touch joins it to earth.
+- **A calliper across two balls** sets the scale. Nothing else shows when the scale is wrong.
+- **Forty touches are kept out of the fit.** If they miss by 0.015 mm the arm is good; over 0.03 mm something is wrong that the sum does not know.
+- **Each tool touches one ball** to find its tip. A dozen touches after a crash show whether anything moved. All of it again when a bar, a wrist part or a joint has been off.

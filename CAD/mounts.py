@@ -15,7 +15,7 @@ HEAD = {"M3": 5.5, "M4": 7.0, "M6 hand screw": 14.0, "M3 nut": 5.5, "pin Ø3": 3
 KEY = {"M3": 2.5, "M4": 3.0, "M6 hand screw": 4.0, "M3 nut": 2.5, "pin Ø3": 3.0, "pin Ø4": 4.0}
 
 DOWN, UP, IN_X, IN_Y, OUT_Y = (0, 0, -1), (0, 0, 1), (-1, 0, 0), (0, 1, 0), (0, -1, 0)
-FLANGE_FACE, AXIS_Z = 611.1, 191.0
+FLANGE_FACE, AXIS_Z = 638.9, 191.0
 BASE_M3 = 7.0               # M3 is not tapped through 12 mm: from below, a wider hole meets these
 
 
@@ -65,19 +65,19 @@ MOUNTS = [
     ("forearm", ["earth lug, forearm"], "M3", 7.0, 5.5, IN_Y, [(412.5, 36.5, 169.5)]),
     ("forearm", ["spare: a motion sensor"], "M3", 7.0, 5.0, IN_Y, [(406.0, 36.5, 180.85), (406.0, 36.5, 201.15)]),
     # the wrist
-    ("wrist bracket 1", ["wire strap, wrist bracket 1, ear 1"], "M3", 8.0, 6.0, IN_X, [(490.0, -18.0, 179.5)]),      # countersunk
-    ("wrist bracket 1", ["wire strap, wrist bracket 1, ear 2"], "M3", 8.0, 6.0, IN_X, [(490.0, -18.0, 202.5)]),
-    ("wrist bracket 1", ["wire clamp, post"], "M3", 8.0, 6.0, IN_Y, [(496.5, -54.1, 170.0)]),
-    ("wrist bracket 1", ["wire clamp, wrist bracket 1"], "M3", 8.0, 6.0, IN_Y, [(496.5, -54.1, 206.0)]),
-    ("wrist bracket 1", ["earth lug, wrist bracket 1"], "M3", 8.0, 6.0, IN_Y, [(484.4, -54.1, 180.0)]),
-    ("wrist bracket 2", ["wire cradle, wrist bracket 2, ear"], "M3", 7.5, 6.0, OUT_Y, [(512.5, -28.0, 169.2)]),       # beside the side wall no tap gets in,
-    ("wrist bracket 2", ["wire cradle, wrist bracket 2, foot"], "pin Ø3", 7.5, 6.0, OUT_Y, [(535.0, -28.0, 168.0)]),    # so a pin holds the other end
-    ("wrist bracket 2", ["earth lug, wrist bracket 2"], "M3", 7.5, 6.0, OUT_Y, [(508.5, -28.0, 200.0)]),
+    ("wrist bracket 1", ["wire strap, wrist bracket 1, ear 1"], "M3", 8.0, 6.0, IN_X, [(502.0, -24.0, 179.0)]),      # countersunk
+    ("wrist bracket 1", ["wire strap, wrist bracket 1, ear 2"], "M3", 8.0, 6.0, IN_X, [(502.0, -24.0, 203.0)]),
+    ("wrist bracket 1", ["wire clamp, post"], "M3", 8.0, 6.0, IN_Y, [(508.5, -64.0, 172.5)]),
+    ("wrist bracket 1", ["wire clamp, wrist bracket 1"], "M3", 8.0, 6.0, IN_Y, [(508.5, -64.0, 207.5)]),
+    ("wrist bracket 1", ["earth lug, wrist bracket 1"], "M3", 8.0, 6.0, IN_Y, [(496.4, -64.0, 180.0)]),
+    ("wrist bracket 2", ["wire strap, wrist bracket 2, ear 1"], "M3", 7.5, 6.0, OUT_Y, [(544.0, -38.0, 179.0)]),      # the same strap
+    ("wrist bracket 2", ["wire strap, wrist bracket 2, ear 2"], "M3", 7.5, 6.0, OUT_Y, [(544.0, -38.0, 203.0)]),
+    ("wrist bracket 2", ["earth lug, wrist bracket 2"], "M3", 7.5, 6.0, OUT_Y, [(534.5, -38.0, 216.0)]),
     ("tool flange", ["gripper, tool plate, lobe 1", "hotend, tool plate, lobe 1"], "M6 hand screw", 9.0, 7.5, IN_X, [on_flange(31.1, -21.8)]),
     ("tool flange", ["gripper, tool plate, lobe 2", "hotend, tool plate, lobe 2"], "M6 hand screw", 9.0, 7.5, IN_X, [on_flange(-9.8, 36.7)]),
     ("tool flange", ["gripper, tool plate, lobe 3", "hotend, tool plate, lobe 3"], "M6 hand screw", 9.0, 7.5, IN_X, [on_flange(-21.8, -31.1)]),
     ("tool flange", ["camera bracket, foot"], "M3", 9.0, 7.0, IN_X, [on_flange(3.5, 37.0), on_flange(16.5, 37.0)]),
-    ("tool flange", ["tool plug, holder", "flange board"], "M3", 9.0, 5.0, IN_X, [on_flange(-28.55, 22.42), on_flange(-36.28, 1.18)]),
+    ("tool flange", ["tool plug, holder", "flange board"], "M3", 9.0, 5.0, IN_X, [on_flange(-34.98, 9.72), on_flange(-33.95, -12.85)]),
 ]
 
 

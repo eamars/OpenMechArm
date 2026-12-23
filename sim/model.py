@@ -90,7 +90,7 @@ def _joint(j, spec):
         body.append(rod(f"{name} body, back", rear, _along(rear, back, spec["back_out"]), spec["body_d"], 0))
     output, assets = [rod(f"{name} output", j["output_face"], ring, spec["out_d"], mass * 0.2)], []
     if look:
-        x, y, _ = placing.frame(j["axis"])
+        x, y, _ = placing.stand(j)
         for half, geoms in (("body", body), ("output", output)):
             slug = f"{j['model']}_{half}"
             geoms.append(f'<geom name="{name} {half}, look" type="mesh" mesh="{slug}" pos="{_v(j["output_face"])}" xyaxes="{_v(x, 1)} {_v(y, 1)}" '

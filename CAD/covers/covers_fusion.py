@@ -5,7 +5,7 @@ Run from Fusion like the other *_fusion.py scripts here:
   report()  each cover's mass, centre of mass and size, and whether it cuts into anything
   export()  writes one STEP file per cover beside this script, to slice
 
-The covers (docs/008-redraw-and-covers.md) hide the cable and the joints' plugs. They carry no
+The covers (docs/mechanics.md) hide the cable and the joints' plugs. They carry no
 load: the arm runs without them.
   shoulder cover   behind the shoulder joint, between the bracket's ribs, screwed to the rear edge of its foot
   upper arm cover  over the upper arm's pocket, from the shoulder to the elbow cover

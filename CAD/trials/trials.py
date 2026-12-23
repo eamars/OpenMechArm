@@ -3,10 +3,11 @@
 Run:  python CAD/trials/trials.py cut                            the drawn parts, cut out of their blocks: clampings, minutes, tools, metal
       python CAD/trials/trials.py bend "wrist bracket 1" J4_LEG=14     a part (or "base") with other sizes than dims.py has, bent beside the
                                                                  drawn one: strength, weight, and what it does at the tool (two minutes, 20 GB)
-      python CAD/trials/trials.py draw some/folder               every part drawn from the scripts as they are now into a copy of the project
-                                                                 that you made there, so that check.py can judge a redraw before Fusion does it
+      python CAD/trials/trials.py draw                           every part drawn from the scripts as they are now, without Fusion: the STEP files
+                                                                 that the checks and the simulator read (half a minute). Fusion draws the same
+                                                                 parts from the same scripts when it is next open
 
-docs/011-machining-balance.md holds what was tried this way on the earlier drawing, and what came of it.
+What was learnt this way: docs/mechanics.md.
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ import mill  # noqa: E402
 
 MESH = 5.0
 REFIX = 7.5                         # minutes to screw a plate down through its own holes before its outline is cut (assumed, 5 to 10)
-CLAMP, METAL = 10.0, 13.0           # minutes for one clamping, and for 1 kg of block: about 4 USD of metal at 20 USD a machine hour (docs/011)
+CLAMP, METAL = 10.0, 13.0           # minutes for one clamping, and for 1 kg of block: about 4 USD of metal at 20 USD a machine hour (docs/mechanics.md)
 
 LAST = ("base plate", "base top", "upper arm", "forearm", "forearm end wall", "tool flange")       # their outline is cut last, the plate screwed down
 MADE_OF = {"upper arm": ["upper arm", "upper arm spacer", "upper arm lid"], "forearm": ["forearm", "forearm end wall"], "base": ["base plate", "base top", "base post 1"]}
@@ -134,16 +135,12 @@ def one(args):
     make(name, home)
 
 
-def draw(home):
-    if not (home / "check.py").exists() or home.resolve() == outside.CAD.parent:
-        sys.exit("give the folder of a copy of the project")
-    with ProcessPoolExecutor(4) as pool:
-        list(pool.map(one, [(n, home / "CAD") for n in outside.NAMES]))
-    sys.path.insert(0, str(home / "CAD"))
-    sys.modules.pop("stamp", None)
+def draw():
     import stamp
+    with ProcessPoolExecutor(8) as pool:
+        list(pool.map(one, [(n, outside.CAD) for n in outside.NAMES]))
     stamp.write([file(n) for n in outside.NAMES])
-    print(f"drew {len(outside.NAMES)} parts into {home}; now run CAD/bought/write_steps.py and check.py there")
+    print(f"drew {len(outside.NAMES)} parts; now run python CAD/bought/write_steps.py and python check.py")
 
 
 if __name__ == "__main__":
@@ -153,7 +150,7 @@ if __name__ == "__main__":
         cutting()
     elif what == "bend" and len(more) > 1:
         compare(more[0], {k: float(v) for k, v in (m.split("=") for m in more[1:])})
-    elif what == "draw" and more:
-        draw(Path(more[0]))
+    elif what == "draw":
+        draw()
     else:
         print(__doc__)

@@ -9,8 +9,7 @@ The small screws that hold clamps, lugs and boards on the metal come from mounts
 no deeper into the metal than mounts.py says, which is as deep as fit.py has checked. What lies under its head is measured on the
 outline of the thing it holds, and most of those things are only outlines yet: their screws are first values, and say so. Under
 the sunk head of a printed holder UNDER_HEAD of plastic is taken, under an earth lug's screw the lug and a toothed washer.
-write_steps.py draws every screw from here; docs/013-assembly-review.md has the list as it was when written, and what has no
-screw on any list yet. Pins, washers and nuts: docs/013 lists them from arm/order.toml and arm/bought.toml.
+write_steps.py draws every screw from here. How many to buy is in BOM.csv; arm/bom.py checks it against this count.
 """
 
 from __future__ import annotations
@@ -29,11 +28,11 @@ import solids
 from screws import HEAD_HIGH, SCREWS, STEEL, weight
 
 SOLD = [5, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40]        # lengths, mm
-HEADS = {5.5: "cap", 4.5: "cap", 7.0: "cap", 10.0: "cap", 13.0: "cap"}      # by head Ø, as in screws.py: socket head cap screws throughout
+HEADS = {5.5: "cap", 7.0: "cap", 10.0: "cap", 13.0: "cap"}      # by head Ø, as in screws.py: socket head cap screws throughout
 SETTLED = ("converter",)        # bought things whose real size is in arm/bought.toml; every other small screw is a first value
 UNDER_HEAD = {"wire clamp": 4.0, "trunk T": 4.0, "earth lug": 1.5}      # mm under the head where the outline says more (assumed)
 WASHER = {"converter": 0.5}     # a washer under the head: mounts.py says where
-OTHER_HEAD = {"wire strap, wrist bracket 1": "sunk"}     # countersunk (DIN 7991): mounts.py says why
+OTHER_HEAD = {"wire strap, wrist bracket": "sunk"}     # countersunk (DIN 7991): mounts.py says why
 LOW_HEADS = {"tool flange to J6": 2}        # of a group's screws, how many have low heads (DIN 7984): arm/order.toml says why
 NUT_HIGH = 2.4
 FINE = 0.05         # mm: how finely the thickness under a head is measured, and how far a drawn outline is trusted

@@ -10,7 +10,7 @@ Run:  python CAD/fit.py          (well under a minute)
   gaps       how wide the gap is at each turning joint's edge, where a finger could go
   mounts     what stands on the metal is bolted to it: every hole of mounts.py is drawn, with metal round it, a tap gets to it, the
              thing it is for covers it, a key gets to its screw, enough of the screw is in metal and its end meets nothing; and nothing
-             stands on metal, or on a joint, that neither mounts.py nor arm/items.toml says how it is held
+             stands on metal, or on a joint, that neither mounts.py nor arm/held.toml says how it is held
   zero pins  a pin finds its way through both sides of every joint, with only covers and tool taken off
 """
 
@@ -38,10 +38,10 @@ ZERO_PIN_LONG = {"J1": 60.0, "J2": 60.0, "J3": 60.0, "J4": 40.0, "J5": 40.0, "J6
 HOLDS = {"J1": ("base top", "shoulder bracket"), "J2": ("shoulder bracket", "upper arm"), "J3": ("upper arm", "forearm"),
          "J4": ("forearm end wall", "wrist bracket 1"), "J5": ("wrist bracket 1", "wrist bracket 2"), "J6": ("wrist bracket 2", "tool flange")}
 GRIP = 2.0              # mm of a ground seat a part has to lie over
-# the bars on J2 and J3 lie flat, without a rim: a plug in both bores centres them while they are screwed on (dims.PLUGS, docs/011)
+# all but the shoulder bracket lie flat, without a rim: a plug in both bores centres them while they are screwed on (dims.PLUGS, docs/mechanics.md)
 GAPS = [("J1", "shoulder bracket", "base top", 48, 62), ("J2", "upper arm", "shoulder bracket", 44, 60),
-        ("J3", "forearm", "upper arm", 39, 48), ("J4", "wrist bracket 1", "forearm end wall", 20, 41),
-        ("J5", "wrist bracket 2", "wrist bracket 1", 20, 40), ("J6", "tool flange", "wrist bracket 2", 20, 40)]
+        ("J3", "forearm", "upper arm", 39, 48), ("J4", "wrist bracket 1", "forearm end wall", 27, 46),
+        ("J5", "wrist bracket 2", "wrist bracket 1", 27, 40), ("J6", "tool flange", "wrist bracket 2", 27, 40)]
 
 
 def seats(shape, d, into, joint, radius):
@@ -139,7 +139,7 @@ def alone(i):
 
 def centred(name):
     """Whether the two parts at a joint are centred on its ground seats, measured on the drawn parts: the holding part's
-    pocket round the ring, and the next part's rim on the output (its two pins at the wrist). What is wrong, in words."""
+    pocket round the ring, and the next part's bore for the plug, or its rim on the output. What is wrong, in words."""
     holds, carries = HOLDS[name]
     parts, j, wrong = solids.parts(), solids.joints()[name], []
     spec, a, face = j["spec"], j["axis"], j["face"]
@@ -160,15 +160,8 @@ def centred(name):
         in_joint, in_bar = dims.PLUGS[name]
         if in_joint != spec["bore_d"] or grip(carries, in_bar, -99, 99) < GRIP:
             wrong.append(f"{carries}: the plug that centres it on {name} does not fit both bores")
-    elif spec["seat_from"] > 0:
-        if grip(carries, spec["seat_d"], spec["seat_from"], ring) < GRIP:
-            wrong.append(f"{carries}: its rim does not reach {name}'s ground seat, {spec['seat_from']} mm behind the output's face")
-    else:
-        pins = [h["at"] for h in solids.Probe(parts[carries]).rounds() if h["whole"] and abs(2 * h["r"] - dims.PIN_HOLE) < .02 and abs(h["axis"] @ a) > .999
-                and np.linalg.norm(h["at"] - face - ((h["at"] - face) @ a) * a) < 20]
-        middle = sum(pins) / len(pins) - face if len(pins) == 2 else None
-        if middle is None or np.linalg.norm(middle - (middle @ a) * a) > .05:
-            wrong.append(f"{carries}: not two holes for {name}'s two pins")
+    elif grip(carries, spec["seat_d"], spec["seat_from"], ring) < GRIP:
+        wrong.append(f"{carries}: its rim does not reach {name}'s ground seat, {spec['seat_from']} mm behind the output's face")
     return wrong
 
 
@@ -240,7 +233,7 @@ def mounted(i):
 def loose(_):
     """Things that stand on our metal or on a joint, and that nothing is said to hold; and what is wrong with the order."""
     from OCP.BRepExtrema import BRepExtrema_DistShapeShape
-    listed = tomllib.loads((solids.REPO / "arm" / "items.toml").read_text(encoding="utf-8"))["held"]
+    listed = tomllib.loads((solids.REPO / "arm" / "held.toml").read_text(encoding="utf-8"))["held"]
     all_, _ = everything()
     bolted, said = {n for m in mounts.MOUNTS for n in m[1]}, [n for h in listed for n in h["things"]]
     kinds = {s["name"]: s["kind"] for f in solids.bought_items.FITTINGS for s in solids.bought_items.shapes(f)}
@@ -252,7 +245,7 @@ def loose(_):
         on = sorted({n for n, f, b in firm if not b.IsOut(_box(all_[name][0])) and BRepExtrema_DistShapeShape(all_[name][0], f).Value() < .3})
         if on:
             wrong.append(f"{name} stands on {', '.join(on)}, and nothing holds it")
-    return wrong + [f"{n} is held by arm/items.toml, but " + ("CAD/mounts.py has its screws" if n in bolted else "arm/bought.toml has no such thing") for n in said if n in bolted or n not in kinds]
+    return wrong + [f"{n} is held by arm/held.toml, but " + ("CAD/mounts.py has its screws" if n in bolted else "arm/bought.toml has no such thing") for n in said if n in bolted or n not in kinds]
 
 
 def zero_pin(name):
@@ -333,7 +326,7 @@ def main() -> int:
         print("\nGap at each joint's edge, mm:", ", ".join(f"{n} {g:.1f}" for n, _, _, g in gaps))
         off = [w for ws in seats_ for w in ws]
         bad += off
-        print("Every part centred on its joints' ground seats:", "no" if off else f"yes, by {GRIP:.0f} mm or more; but the upper arm and the forearm have no seat: only a plug centres them, while they are screwed on")
+        print("Every part centred on its joints' ground seats:", "no" if off else f"yes, by {GRIP:.0f} mm or more; but the upper arm, the forearm and the wrist's parts have no seat on the output they sit on: only a plug centres them there, while they are screwed on")
         wrong = [w for ws in bolted for w in ws] + free.result()
         bad += wrong
         print(f"What stands on the metal: {sum(len(m[6]) for m in mounts.MOUNTS)} holes in {len(mounts.MOUNTS)} groups,", "with faults" if wrong else "all drawn, each under its thing and in reach of tap and key; nothing else stands loose")

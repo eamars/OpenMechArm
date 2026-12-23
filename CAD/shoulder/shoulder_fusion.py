@@ -8,7 +8,7 @@ Runs inside Fusion (its own Python), with `OpenMechArm assembly` open and active
             into another part, and how far the elbow folds before the forearm meets the upper arm
   export()  writes one STEP file per part beside this script
 
-The parts (docs/006-upper-arm-shoulder-base.md):
+The parts (docs/mechanics.md):
   shoulder bracket  one piece: a foot on the base joint's output, an upright that holds the shoulder
                     joint, which lies over the foot, and a rib at each edge
   upper arm         one flat plate with a pocket in its outer side for the cable. One end bolts onto

@@ -17,15 +17,18 @@ FILE = CAD / "drawn.json"
 
 
 def _text(path):
-    """A source without its comments and empty lines: changing those does not make a part out of date."""
-    lines = (re.sub(r"\s*#.*", "", line).rstrip() for line in path.read_text(encoding="utf-8").splitlines())
+    """A source without its comments, docstrings and empty lines: changing those does not make a part out of date."""
+    text = path.read_text(encoding="utf-8")
+    if path.suffix == ".py":
+        text = re.sub(r'^[ \t]*""".*?"""[ \t]*$', "", text, flags=re.S | re.M)
+    lines = (re.sub(r"\s*#.*", "", line).rstrip() for line in text.splitlines())
     return "\n".join(line for line in lines if line)
 
 
 def _places():
     """The part of arm.toml that parts are drawn from: each joint's model, place and direction."""
     text = _text(CAD.parent / "arm" / "arm.toml").split("[[part]]")[0]
-    return "\n".join(line for line in text.splitlines() if line.startswith(("name", "model", "output_face", "axis")))
+    return "\n".join(line for line in text.splitlines() if line.startswith(("name", "model", "output_face", "axis", "turn")))
 
 
 def _joints():

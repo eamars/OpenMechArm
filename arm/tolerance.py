@@ -1,4 +1,4 @@
-"""What machining tolerances do to where the tool is, and which screws still go in: the sums of docs/018.
+"""What machining tolerances do to where the tool is, and which screws still go in: the sums of docs/accuracy.md.
 
 Run:  python arm/tolerance.py            (about a minute)
 
@@ -52,7 +52,7 @@ def square(mm):
 # joint: (screw, its clearance hole in our part, the circle it sits on, how many). From CAD/dims.py and the makers' drawings
 SCREWED = {"a big joint's ring (J1, J2): 12 M3 on Ø84": (3.0, 3.4, 84.0, 12), "a big joint's output (J1, J2): 16 M3 on Ø62": (3.0, 3.4, 62.0, 16),
            "the elbow joint's ring: 12 M3 on Ø74": (3.0, 3.4, 74.0, 12), "the elbow joint's output: 16 M3 on Ø54": (3.0, 3.4, 54.0, 16),
-           "a wrist joint's ring: 12 M2.5 on Ø47": (2.5, 2.7, 47.0, 12), "a wrist joint's output: M3 on Ø27": (3.0, 3.4, 27.0, 8)}
+           "a wrist joint's ring: 8 M3 on Ø64": (3.0, 3.4, 64.0, 8), "a wrist joint's output: 8 M3 on Ø44": (3.0, 3.4, 44.0, 8)}
 THEIRS = 0.05       # how far a thread in a joint may be off its place. Not given by EYOU: assumed
 
 
@@ -63,27 +63,27 @@ def screws():
         room = (hole - screw) / 2
         ours = room - THEIRS
         print(f"  {name:<46}{room:19.2f} mm{ours:18.2f} mm{general(circle):23.2f} mm   {'binds' if general(circle) > ours else 'goes in'}")
-    print("  So every pattern needs its place given on the drawing: within Ø0.2 of true (0.1 either way) for M3 in a 3.4 hole, Ø0.1 for M2.5 in 2.7.")
+    print("  So every pattern needs its place given on the drawing: within Ø0.2 of true (0.1 either way) for M3 in a 3.4 hole.")
 
 
 # ---- 2. the tool -------------------------------------------------------------------------------------------------------------
 # for each joint: the seat's diameter (its ring), the output's diameter, how far its zero pin is from its axis, and the longest
 # drawn length that places its axis in the part before it. mm. From arm/joints.toml and CAD/dims.py
 SEATS = {"J1": (90.0, 70.0, 50.0, 90.0), "J2": (90.0, 70.0, 50.0, 191.0), "J3": (80.0, 60.0, 44.0, 300.0),
-         "J4": (52.0, 32.0, 22.0, 232.0), "J5": (52.0, 32.0, 22.0, 54.0), "J6": (52.0, 32.0, 22.0, 71.0)}
-MAKER_ALONG = {"J1": 0.3, "J2": 0.3, "J3": 0.3, "J4": 0.5, "J5": 0.5, "J6": 0.5}       # the output face along the axis, EYOU's drawings
+         "J4": (70.0, 50.0, 30.5, 252.0), "J5": (70.0, 50.0, 30.5, 62.0), "J6": (70.0, 50.0, 30.0, 77.0)}
+MAKER_ALONG = {"J1": 0.3, "J2": 0.3, "J3": 0.3, "J4": 0.3, "J5": 0.3, "J6": 0.3}       # the output face along the axis, EYOU's drawings
 
 # what each class of drawing allows, for one joint, mm and rad:
 #   (its axis off its place; its axis leaning, as the part that holds it has its two seats out of square or out of parallel;
 #    the part on its output leaning, as that face is not flat; along the axis; its zero)
-SQUARE = 0.05       # mm over a seat: what the drawing asks between a part's two seats (docs/018 section 3)
+SQUARE = 0.05       # mm over a seat: what the drawing asks between a part's two seats (docs/accuracy.md)
 CLASSES = {
     "nothing asked: the general class": lambda s: (general(s[3]), square(s[0]) / s[0], flat(s[1]) / s[1], 0.2, math.sqrt(2) * general(s[2]) / s[2]),
-    "the list of docs/018 asked": lambda s: (general(s[3]), SQUARE / s[0], (0.01 if s[1] > 50 else 0.03) / s[1], 0.1, 0.03 / s[2]),
+    "the drawings' list asked": lambda s: (general(s[3]), SQUARE / s[0], (0.01 if s[1] > 50 else 0.03) / s[1], 0.1, 0.03 / s[2]),
     "the same, and the two bars' lengths within 0.1": lambda s: (min(general(s[3]), 0.1), SQUARE / s[0], (0.01 if s[1] > 50 else 0.03) / s[1], 0.1, 0.03 / s[2]),
     "the list, but a part's seats left to the general class": lambda s: (general(s[3]), square(s[0]) / s[0], (0.01 if s[1] > 50 else 0.03) / s[1], 0.1, 0.03 / s[2]),
 }
-ASKED = "the list of docs/018 asked"
+ASKED = "the drawings' list asked"
 KINDS = ("where the axes stand", "how square each part's two seats are", "how flat the faces under the outputs are", "along the axes (ours and the joint maker's)", "the zeros")
 
 
@@ -134,7 +134,7 @@ def fitted(found, meant):
 def poses(arm, half, n=5, height=60.0):
     import reach
     out = []
-    for x in np.linspace(320.0 - half, 320.0 + half, n):
+    for x in np.linspace(reach.PLATE_X - half, reach.PLATE_X + half, n):
         for y in np.linspace(-half, half, n):
             q = next((q for q in arm.ik(reach.down_pose(x, y, height, 0.0)) if arm.working(q)), None)
             if q is not None:
@@ -180,7 +180,7 @@ def figure(results):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    out = REPO / "docs" / "018"
+    out = REPO / "out"
     out.mkdir(exist_ok=True)
     labels = ["nothing asked:\nthe general class", "the list of\nsection 3 asked", "the same, and the two\nbars within 0.1 mm", "any of them, after the\narm is measured once"]
     results = dict(list(results.items())[:3])

@@ -19,7 +19,6 @@ import adsk.fusion
 HERE = Path(__file__).resolve().parent
 sys.path += [str(HERE.parent), str(HERE.parent / "assembly")]
 import parts_fusion as pf  # noqa: E402
-from assembly_fusion import CABLE_MARK  # noqa: E402
 
 ATTR = "bought"
 OPTIONS = ("gripper", "hotend", "camera", "wired camera", "slip ring", "boards")
@@ -63,11 +62,8 @@ def show(options=("gripper", "camera")):
 
 
 def _boxed(occ):
-    """Each body in the arm's own frame, with its box: (name of its component, body, low corner, high corner). Without the
-    wrist joints' loose power leads: arm/bought.toml has them where they really run."""
+    """Each body in the arm's own frame, with its box: (name of its component, body, low corner, high corner)."""
     for o, body in pf._bodies(occ):
-        if CABLE_MARK in o.fullPathName:
-            continue
         b = body.boundingBox
         yield o.component.name, body, b.minPoint.asArray(), b.maxPoint.asArray()
 

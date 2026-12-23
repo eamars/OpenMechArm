@@ -26,7 +26,6 @@ ASSEMBLY_NAME = "OpenMechArm assembly"
 ATTR_GROUP = "OpenMechArm"
 ATTR_JOINT = "joint"
 ATTR_PART = "part"
-LEAD_MARKS = ("线缆", "xt30u")  # in the names of a vendor model's power leads: flexible, drawn straight
 DENSITY = 2.70e-6           # kg per mm³, aluminium 6061
 COVER_DENSITY = 1.05e-6     # ABS
 METAL, COVER = "Dark Grey", "White"     # dark metal, light covers
@@ -306,8 +305,6 @@ def holes(occ, joint, max_radius=2.0):
     sign = axis[k]
     found = []
     for o, body in _bodies(occ):
-        if any(mark in o.name for mark in LEAD_MARKS) or "带线缆" in o.name:
-            continue
         for f in body.faces:
             g = f.geometry
             if g.surfaceType != adsk.core.SurfaceTypes.CylinderSurfaceType or g.radius / MM > max_radius:
@@ -331,40 +328,20 @@ def angles(found, joint_name, what, count):
     return result
 
 
-def rhu_patterns(occ, joint):
-    """An RHU joint model's bolt patterns as it stands in the assembly, as angles in degrees.
+def phu_patterns(occ, joint, output_circle, ring_circle, output=16, ring=12):
+    """A joint model's bolt patterns as it stands in the assembly, as angles in degrees.
 
-    output: its eight M3 threads.  pins: its two Ø2 pins.  ring: the twelve M2.5 threads in the
-    housing ring that are ours to use (every 30°; the four between them are EYOU's "do not use").
-    """
-    found = holes(occ, joint, 1.5)
-    ring_face = -joint["spec"]["ring_to_output"]
-    on_27 = [h for h in found if abs(h["across"] - 13.5) < 0.1]
-    output = [h for h in on_27 if abs(h["r"] - 1.25) < 0.06 and abs(h["hi"]) < 0.2]
-    pins = [h for h in on_27 if abs(h["r"] - 1.0) < 0.03 and h["hi"] > 1.0]
-    ring = [h for h in found if abs(h["across"] - 23.5) < 0.1 and abs(h["r"] - 1.03) < 0.06 and abs(h["hi"] - ring_face) < 1.0]
-    steps = [round(h["angle"] % 30, 1) for h in ring]
-    common = max(set(steps), key=steps.count)
-    ring = [h for h in ring if round(h["angle"] % 30, 1) == common]
-    name = joint["name"]
-    return {"output": angles(output, name, "output threads", 8), "pins": angles(pins, name, "pins", 2),
-            "ring": angles(ring, name, "usable ring threads", 12)}
-
-
-def phu_patterns(occ, joint, output_circle, ring_circle):
-    """A PHU joint model's bolt patterns as it stands in the assembly, as angles in degrees.
-
-    output: its sixteen output holes, each a Ø3.5 clearance with the M3 thread below it.
-    ring: the twelve M3 threads in its housing ring.
+    output: its output holes, each a Ø3.5 clearance with the M3 thread below it (EYOU's own screws beside them sit deeper).
+    ring: the M3 threads in its housing ring that are ours to use.
     """
     found = holes(occ, joint, 2.0)
     ring_face = -joint["spec"]["ring_to_output"]
-    output = [h for h in found if abs(h["across"] - output_circle / 2) < 0.1 and abs(h["r"] - 1.75) < 0.06
-              and abs(h["hi"]) < 0.2 and h["lo"] < -2.5]
-    ring = [h for h in found if abs(h["across"] - ring_circle / 2) < 0.1 and abs(h["r"] - 1.25) < 0.06
-            and abs(h["hi"] - ring_face) < 1.0]
+    outs = [h for h in found if abs(h["across"] - output_circle / 2) < 0.1 and abs(h["r"] - 1.75) < 0.06
+            and abs(h["hi"]) < 0.5 and h["lo"] < -2.5]
+    rings = [h for h in found if abs(h["across"] - ring_circle / 2) < 0.1 and abs(h["r"] - 1.25) < 0.06
+             and abs(h["hi"] - ring_face) < 1.0]
     name = joint["name"]
-    return {"output": angles(output, name, "output bolt holes", 16), "ring": angles(ring, name, "ring threads", 12)}
+    return {"output": angles(outs, name, "output bolt holes", output), "ring": angles(rings, name, "ring threads", ring)}
 
 
 def hold(solid, joint, ring_angles, circle, seat, pocket, hole, bore_extra, head_bore=None, under_head=None):
@@ -382,21 +359,15 @@ def hold(solid, joint, ring_angles, circle, seat, pocket, hole, bore_extra, head
             solid.cut_cyl(add(at, a, under_head), add(at, a, seat + 1), head_bore)
 
 
-def carry(solid, joint, output_angles, circle, thickness, hole, head_bore, under_head, centre_hole,
-          pin_angles=(), pin_hole=0.0):
+def carry(solid, joint, output_angles, circle, thickness, hole, head_bore, under_head, centre_hole):
     """Cut what bolting onto a joint's output needs into a plate `thickness` thick on it: the
-    screw holes on `circle` with their heads sunk, the cable's hole at the bore, and holes for
-    the joint's own locating pins if it has them."""
+    screw holes on `circle` with their heads sunk, and the cable's hole at the bore."""
     c, a = joint["output_face"], joint["axis"]
     solid.cut_cyl(add(c, a, -1), add(c, a, thickness + 1), centre_hole)
     for angle in output_angles:
         at = around(c, a, circle / 2, angle)
         solid.cut_cyl(add(at, a, -1), add(at, a, thickness + 1), hole)
         solid.cut_cyl(add(at, a, under_head), add(at, a, thickness + 1), head_bore)
-    for angle in pin_angles:
-        at = around(c, a, circle / 2, angle)
-        solid.cut_cyl(add(at, a, -1), add(at, a, thickness + 1), pin_hole)
-        solid.cut_cyl(add(at, a, under_head), add(at, a, thickness + 1), dims.PIN_RELIEF)      # or a slit is left to the recess beside it
 
 
 # ---------------------------------------------------------------- putting parts into the assembly
@@ -474,12 +445,12 @@ def report(names, joint_names, density=DENSITY):
             things.add(occ)
     found = dsn.analyzeInterference(dsn.createInterferenceInput(things))
     # The analysis names the two bodies by their components. A vendor model overlaps itself in
-    # many places (its screws are drawn solid in their holes), and its power leads are drawn
-    # straight through whatever is in front; only overlaps with the named parts count.
+    # many places (its screws are drawn solid in their holes); only overlaps with the
+    # named parts count.
     worst = {}
     for r in found:
         a, b = (e.parentComponent.name for e in (r.entityOne, r.entityTwo))
-        if not (a in names or b in names) or any(mark in a + b for mark in LEAD_MARKS):
+        if not (a in names or b in names):
             continue
         key = tuple(sorted((a, b), key=lambda n: n not in names))
         worst[key] = max(worst.get(key, 0.0), r.interferenceBody.volume / MM ** 3)

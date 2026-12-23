@@ -1,7 +1,7 @@
 # Everything bought (and a few small printed holders) as plain shapes of the right size and weight.
 #
 # Read by arm/bought.py, and through it by the simulator, the sizing check, the CAD checks and Fusion
-# (CAD/bought/). Change a size or place here, nowhere else. What was chosen and why: docs/010.
+# (CAD/bought/). Change a size or place here, nowhere else. What was chosen and why: docs/electrics.md.
 #
 #   on        = the last joint whose turning moves it, or "bench"
 #   fitted    = only there when this, or one of these, is fitted: gripper, hotend, camera (the Wi-Fi one), "wired camera", "slip ring"
@@ -21,7 +21,7 @@
 
 [frame."tool face"]         # as sim and kinematics have it: x = up, z = out
 on = "J6"
-origin = [611.1, 0.0, 191.0]
+origin = [638.9, 0.0, 191.0]
 x = [0.0, 0.0, 1.0]
 z = [1.0, 0.0, 0.0]
 
@@ -34,14 +34,20 @@ z = [0.1130, -0.6079, 0.7860]           # the way it looks: 38 degrees off the t
 
 [frame."tool plug"]         # at the flange's rim, away from camera and nozzle
 in = "tool face"
-origin = [-30.6, 11.1, 0.0]
-x = [-0.9397, 0.342, 0.0]               # outwards
+origin = [-32.52, -1.48, 0.0]
+x = [-0.99897, -0.04536, 0.0]               # outwards
 z = [0.0, 0.0, 1.0]
 
-[frame."wire way"]          # from the tool flange's middle out between two of J6's screw heads, which stand 27 degrees to each side of it
+[frame."wire way"]          # from the tool flange's middle out to the tool plug, past one of J6's screws
 in = "tool face"
 origin = [0.0, 0.0, 0.0]
-x = [-0.9063, -0.4226, 0.0]
+x = [-0.99897, -0.04536, 0.0]
+z = [0.0, 0.0, 1.0]
+
+[frame."earth way"]         # from the tool flange's middle to the screw that the earth lug lies under
+in = "tool face"
+origin = [0.0, 0.0, 0.0]
+x = [-0.7361, -0.6769, 0.0]
 z = [0.0, 0.0, 1.0]
 
 [frame.gripper]             # turned so that its jaws open across the camera's view: held level, the camera looks down on them
@@ -84,57 +90,37 @@ mass = 0.001
 
 # ================================================================ power and wires on the arm
 
-# EYOU's own leads on the wrist joints, as its drawing shows them: out of the back, one back through the bore, one away
+# The wrist's power goes in at one socket of a joint and on from the other, to the next joint through its bore
 [[shape]]
-name = "J4 lead back through its bore"
+name = "wires, power to J4"
 on = "J3"
-frame = "J4 rear"
-wire = [[8.7, 18.0, 0.0], [8.7, 18.0, 6.0], [1.5, 3.0, 6.0], [1.5, 3.0, 0.0]]
-thick = 3.4
+thick = 3.8
+per_metre = 24.0
+wire = [[391.0, 1.0, 181.0], [393.0, -14.0, 184.5], [396.0, -15.2, 185.4], [404.9, -15.2, 185.4]]
 [[shape]]
-name = "J4 lead to the forearm"
+name = "wires, power on from J4"
 on = "J3"
-wire = [[416.9, -5.0, 210.4], [410.9, -5.0, 210.4], [406.0, -9.0, 205.0], [405.0, -9.0, 186.0], [405.0, 1.0, 173.0], [398.0, 2.1, 173.0]]
-thick = 3.4
+thick = 3.8
+per_metre = 24.0
+wire = [[404.9, -14.2, 179.7], [396.0, -14.2, 179.7], [393.0, -10.0, 181.0], [400.0, -2.0, 187.0]]
 [[shape]]
-name = "J5 lead back through its bore"
+name = "wires, power to J5"
 on = "J4"
-frame = "J5 rear"
-wire = [[8.7, 18.0, 0.0], [8.7, 18.0, 6.0], [1.5, 3.0, 6.0], [1.5, 3.0, 0.0]]
-thick = 3.4
+thick = 3.8
+per_metre = 24.0
+wire = [[508.5, -125.0, 191.5], [512.0, -140.0, 196.6], [536.8, -140.0, 196.6], [536.8, -132.1, 196.6]]
 [[shape]]
-name = "J5 lead to J4"
+name = "wires, power on from J5"
 on = "J4"
-wire = [[537.0, -98.1, 210.4], [537.0, -105.0, 210.4], [502.0, -105.0, 206.0], [490.0, -96.0, 198.0], [483.0, -83.0, 191.0]]
-thick = 3.4
+thick = 3.8
+per_metre = 24.0
+wire = [[537.8, -132.1, 202.3], [537.8, -140.0, 202.3], [548.0, -140.0, 196.0], [551.0, -135.0, 190.0]]
 [[shape]]
-name = "J6 lead back through its bore"
+name = "wires, power to J6"
 on = "J5"
-frame = "J6 rear"
-wire = [[8.7, 18.0, 0.0], [8.7, 18.0, 6.0], [1.5, 3.0, 6.0], [1.5, 3.0, 0.0]]
-thick = 3.4
-[[shape]]
-name = "J6 lead to J5"
-on = "J5"
-wire = [[542.0, -5.0, 210.4], [536.0, -5.0, 210.4], [530.0, 0.0, 204.0], [527.0, 3.0, 194.0]]
-thick = 3.4
-
-# The mated XT30 pairs between wrist joints: 20.1 long with their solder cups
-[[shape]]
-name = "power plugs, forearm to J4"
-on = "J3"
-box = [[377.9, -0.7, 168.0], [398.0, 4.9, 178.2]]
-mass = 0.005
-[[shape]]
-name = "power plugs, J4 to J5"
-on = "J4"
-box = [[480.1, -82.5, 186.0], [485.7, -62.4, 196.2]]
-mass = 0.005
-[[shape]]
-name = "power plugs, J5 to J6"
-on = "J5"
-box = [[507.0, 0.0, 186.0], [527.1, 5.6, 196.2]]
-mass = 0.005
+thick = 3.8
+per_metre = 24.0
+wire = [[533.0, -10.0, 191.0], [533.0, 8.0, 194.0], [536.0, 15.2, 196.6], [543.8, 15.2, 196.6]]
 
 # The T for each big joint: two three-way lever terminals, 18.8 x 18.6 x 8.4 each (WAGO 221-413), in a printed clip with a screw at each end
 [[shape]]
@@ -156,7 +142,7 @@ on = "J2"
 box = [[193.0, 79.1, 208.5], [245.0, 87.7, 227.5]]
 mass = 0.012
 
-# ================================================================ our own boards (docs/015): fitted = "boards"
+# ================================================================ our own boards (docs/electrics.md): fitted = "boards"
 # Each is a size budget, not a drawn board: the room that the board, its parts, its wires' first bend and what carries it may
 # take. With them fitted, the lever terminals in their clips, the base's bought motion sensor and wire clamp and the tool plug's
 # printed holder are not.
@@ -323,19 +309,19 @@ wire = [[300.0, 50.0, 191.0], [300.0, 36.5, 191.0], [300.0, 24.0, 191.0], [331.0
 name = "wires, forearm board to J4 and through it"
 on = "J3"
 stretch = "J4"
-wire = [[338.0, 4.0, 191.0], [350.0, 0.0, 191.0], [416.9, 0.0, 191.0], [478.0, 0.0, 191.0]]
+wire = [[338.0, 4.0, 191.0], [350.0, 0.0, 191.0], [414.6, 0.0, 191.0], [490.0, 0.0, 191.0]]
 [[shape]]
 name = "wires, J4 to J5"
 on = "J4"
 stretch = "J4"
-wire = [[478.0, 0.0, 191.0], [491.2, 0.0, 191.0]]
+wire = [[490.0, 0.0, 191.0], [503.2, 0.0, 191.0]]
 # Laid side by side: at 110 degrees J5 leaves 5 mm here
 [[shape]]
 name = "wires, J4 to J5, flat on the bracket"
 on = "J4"
 stretch = "J4"
-strip = [[491.2, 0.0, 191.0], [491.2, -34.0, 191.0]]
-size = [15.0, 2.3]
+strip = [[503.2, 0.0, 191.0], [503.2, -41.0, 191.0]]
+size = [16.0, 2.3]
 up = [1.0, 0.0, 0.0]
 turn = 6.0
 mouth = "J4"
@@ -343,41 +329,62 @@ mouth = "J4"
 name = "wires, J4 to J5, flat, into the bracket's slot"
 on = "J4"
 stretch = "J4"
-strip = [[491.2, -34.0, 191.0], [496.5, -46.0, 191.0]]
-size = [15.0, 2.3]
+strip = [[503.2, -41.0, 191.0], [508.5, -56.0, 191.0]]
+size = [16.0, 2.3]
 up = [1.0, 0.0, 0.0]
 [[shape]]
 name = "wires, J4 to J5, on to its back"
 on = "J4"
 stretch = "J4"
-wire = [[496.5, -46.0, 191.0], [496.5, -107.5, 191.0], [532.0, -107.5, 191.0], [532.0, -98.1, 191.0]]
+wire = [[508.5, -56.0, 191.0], [508.5, -66.0, 190.0], [508.5, -133.5, 186.0], [552.0, -133.5, 186.0], [552.0, -122.4, 191.0]]
 [[shape]]
 name = "wires, through J5"
 on = "J4"
 stretch = "J5"
-wire = [[532.0, -98.1, 191.0], [532.0, -37.0, 191.0]]
+wire = [[552.0, -122.4, 191.0], [552.0, -47.0, 191.0]]
 [[shape]]
 name = "wires, J5 to J6"
 on = "J5"
 stretch = "J5"
-wire = [[532.0, -37.0, 191.0], [532.0, -27.8, 191.0], [532.0, 0.0, 191.0], [542.0, 0.0, 191.0]]
+wire = [[552.0, -47.0, 191.0], [552.0, -36.8, 191.0]]
+[[shape]]
+name = "wires, J5 to J6, flat on the bracket"      # backwards, out from under J6
+on = "J5"
+stretch = "J5"
+strip = [[552.0, -36.8, 191.0], [538.0, -36.8, 191.0]]
+size = [16.0, 2.3]
+up = [0.0, 1.0, 0.0]
+turn = 6.0
+mouth = "J5"
+[[shape]]
+name = "wires, J5 to J6, flat, up off the bracket"
+on = "J5"
+stretch = "J5"
+strip = [[538.0, -36.8, 191.0], [533.0, -27.0, 191.0]]
+size = [16.0, 2.3]
+up = [0.0, 1.0, 0.0]
+[[shape]]
+name = "wires, J5 to J6, up behind it"
+on = "J5"
+stretch = "J5"
+wire = [[533.0, -27.0, 191.0], [533.0, 0.0, 191.0], [553.5, 0.0, 191.0]]
 [[shape]]
 name = "wires, through J6"
 on = "J5"
 stretch = "J6"
-wire = [[542.0, 0.0, 191.0], [603.1, 0.0, 191.0]]
+wire = [[553.5, 0.0, 191.0], [628.9, 0.0, 191.0]]
 [[shape]]
 name = "wires, J6 to the tool flange"
 on = "J6"
 stretch = "J6"
 frame = "tool face"
-wire = [[0.0, 0.0, -8.0], [0.0, 0.0, -2.7]]
+wire = [[0.0, 0.0, -10.0], [0.0, 0.0, -2.7]]
 [[shape]]
 name = "wires, flat in the tool flange's middle"
 on = "J6"
 stretch = "J6"
 frame = "tool face"
-strip = [[0.0, 0.0, -2.7], [-15.0, -7.0, -2.7]]
+strip = [[0.0, 0.0, -2.7], [-15.0, -0.68, -2.7]]
 size = [6.0, 2.4]
 up = [0.0, 0.0, 1.0]
 turn = 8.0
@@ -387,7 +394,7 @@ name = "wires, flat in the tool flange's slot, to the plug"
 on = "J6"
 stretch = "J6"
 frame = "tool face"
-strip = [[-15.0, -7.0, -2.7], [-32.3, 11.8, -2.7]]
+strip = [[-15.0, -0.68, -2.7], [-34.35, -1.56, -2.7]]
 size = [6.0, 2.4]
 up = [0.0, 0.0, 1.0]
 [[shape]]
@@ -395,9 +402,9 @@ name = "wires, flat, up into the tool plug"
 on = "J6"
 stretch = "J6"
 frame = "tool face"
-strip = [[-32.3, 11.8, -2.7], [-32.3, 11.8, 3.2]]
+strip = [[-34.35, -1.56, -2.7], [-34.35, -1.56, 3.2]]
 size = [6.0, 2.4]
-up = [-0.94, 0.342, 0.0]
+up = [-0.999, -0.045, 0.0]
 [[shape]]
 name = "wires, flat in the tool flange's middle, to the camera"
 on = "J6"
@@ -405,7 +412,7 @@ fitted = ["camera", "wired camera"]
 frame = "tool face"
 thick = 1.7
 per_metre = 8.0
-strip = [[3.6, 1.7, -3.0], [16.9, 7.9, -3.0]]
+strip = [[-0.2, 4.0, -3.0], [-1.0, 24.0, -3.0]]
 size = [3.4, 1.7]
 up = [0.0, 0.0, 1.0]
 [[shape]]
@@ -415,7 +422,7 @@ fitted = ["camera", "wired camera"]
 frame = "tool face"
 thick = 1.7
 per_metre = 8.0
-strip = [[16.9, 7.9, -3.0], [9.6, 17.5, -3.0]]
+strip = [[-1.0, 24.0, -3.0], [9.6, 33.0, -3.0]]
 size = [3.4, 1.7]
 up = [0.0, 0.0, 1.0]
 [[shape]]
@@ -425,7 +432,7 @@ fitted = ["camera", "wired camera"]
 frame = "tool face"
 thick = 1.7
 per_metre = 8.0
-strip = [[9.6, 17.5, -3.0], [9.6, 45.0, -3.0]]
+strip = [[9.6, 33.0, -3.0], [9.6, 45.0, -3.0]]
 size = [3.4, 1.7]
 up = [0.0, 0.0, 1.0]
 
@@ -509,75 +516,65 @@ mass = 0.008
 [[shape]]
 name = "wire clamp, forearm board"
 on = "J3"
-box = [[358.0, -5.5, 184.0], [366.0, 5.0, 198.0]]
+box = [[354.0, -5.5, 184.0], [362.0, 5.0, 198.0]]
 mass = 0.002
 [[shape]]
 name = "wire strap, wrist bracket 1"
 on = "J4"
-box = [[490.05, -21.0, 182.8], [493.0, -15.0, 199.2]]
+box = [[502.05, -27.0, 182.6], [505.0, -21.0, 199.4]]
 mass = 0.001
 [[shape]]
 name = "wire strap, wrist bracket 1, ear 1"      # thin, its screws countersunk: wrist bracket 2 passes close by at J5's full bend
 on = "J4"
-box = [[490.05, -21.0, 176.3], [491.85, -15.0, 182.8]]
+box = [[502.05, -27.0, 175.8], [503.85, -21.0, 182.6]]
 mass = 0.0005
 [[shape]]
 name = "wire strap, wrist bracket 1, ear 2"
 on = "J4"
-box = [[490.05, -21.0, 199.2], [491.85, -15.0, 205.7]]
+box = [[502.05, -27.0, 199.4], [503.85, -21.0, 206.2]]
 mass = 0.0005
 [[shape]]
 name = "wire clamp, wrist bracket 1"
 on = "J4"
-box = [[491.0, -62.0, 177.4], [503.0, -54.1, 209.0]]
+box = [[503.0, -72.0, 177.5], [514.0, -64.0, 211.5]]
 mass = 0.003
 [[shape]]
 name = "wire clamp, J5's back"
 on = "J4"
-box = [[491.0, -111.0, 177.4], [523.0, -102.5, 188.0]]
+box = [[503.0, -137.5, 177.5], [533.0, -129.5, 182.6]]
 mass = 0.003
 [[shape]]
 name = "wire clamp, post"       # one printed piece with the two above: its foot holds both on wrist bracket 1
 on = "J4"
-box = [[491.0, -111.0, 166.0], [504.0, -54.1, 177.4]]
+box = [[503.0, -137.5, 167.5], [514.0, -64.0, 177.5]]
 mass = 0.006
 [[shape]]
-name = "wire cradle, wrist bracket 2"
+name = "wire strap, wrist bracket 2"      # the same as on bracket 1
 on = "J5"
-box = [[527.2, -19.0, 165.5], [536.8, -9.0, 188.0]]
-mass = 0.004
-[[shape]]
-name = "wire cradle, wrist bracket 2, seat of the plugs"
-on = "J5"
-box = [[515.5, 0.2, 165.5], [526.0, 5.6, 186.0]]
-mass = 0.003
-[[shape]]
-name = "wire cradle, wrist bracket 2, foot"
-on = "J5"
-box = [[515.5, -28.0, 163.1], [539.5, -24.0, 173.0]]
-mass = 0.002
-[[shape]]
-name = "wire cradle, wrist bracket 2, ear"
-on = "J5"
-box = [[509.6, -28.0, 166.3], [515.5, -24.0, 173.0]]
+box = [[541.0, -37.95, 182.6], [547.0, -35.0, 199.4]]
 mass = 0.001
 [[shape]]
-name = "wire cradle, wrist bracket 2, web"
+name = "wire strap, wrist bracket 2, ear 1"
 on = "J5"
-box = [[514.0, -24.0, 163.1], [537.0, 5.6, 165.5]]
-mass = 0.002
+box = [[541.0, -37.95, 175.8], [547.0, -36.15, 182.6]]
+mass = 0.0005
+[[shape]]
+name = "wire strap, wrist bracket 2, ear 2"
+on = "J5"
+box = [[541.0, -37.95, 199.4], [547.0, -36.15, 206.2]]
+mass = 0.0005
 [[shape]]
 name = "wire clip, tool flange"
 on = "J6"
-frame = "wire way"          # a clip of 0.3 mm spring steel, its two feet under the screw heads beside it
-box = [[9.5, -3.3, -4.0], [14.5, 3.3, -1.1]]
+frame = "wire way"          # a clip of 0.3 mm spring steel, its foot under the screw head beside it
+box = [[18.2, -4.2, -4.0], [23.2, 3.3, -1.1]]
 mass = 0.001
 # Earth: a ring lug under an M3 screw on a bare spot of every metal link; its wire runs with the others through each bore
 [[shape]]
 name = "earth lug, tool flange"
 on = "J6"
-frame = "wire way"          # under one of the same two screws
-box = [[6.0, 3.4, -4.0], [9.2, 8.0, -3.4]]
+frame = "earth way"
+box = [[13.2, -1.8, -4.0], [18.6, 1.8, -3.4]]
 mass = 0.001
 [[shape]]
 name = "earth lug, base plate"
@@ -602,12 +599,12 @@ mass = 0.002
 [[shape]]
 name = "earth lug, wrist bracket 1"
 on = "J4"
-box = [[480.3, -58.6, 176.0], [488.5, -54.1, 184.0]]
+box = [[492.3, -68.5, 176.0], [500.5, -64.0, 184.0]]
 mass = 0.002
 [[shape]]
 name = "earth lug, wrist bracket 2"
 on = "J5"
-box = [[504.5, -28.0, 196.5], [512.5, -23.5, 204.5]]
+box = [[530.5, -38.0, 212.0], [538.5, -33.5, 220.0]]
 mass = 0.002
 
 # The 48 to 24 V converter and our board over it
@@ -660,7 +657,7 @@ cylinder = [[0.0, 0.0, 12.0], [0.0, 0.0, 14.0], 58.0]
 bore = 22.0
 mass = 0.005
 
-# ================================================================ the arm's own cameras (docs/015)
+# ================================================================ the arm's own cameras (docs/electrics.md)
 # Where each stands and what it looks at, in the zero pose, or the frame it is drawn in. sim/model.py puts them into the
 # simulation and sim/cameras.py saves what they see; their mock-ups below stand in the frames "camera, <name>": z the way it looks,
 # y downwards in its picture.
@@ -671,7 +668,7 @@ front = 17.0                # the picture is taken from this far before the came
 
 [camera."shoulder, open side"]          # turns with the base joint; clear of J5's cover when the elbow folds right up
 on = "J1"
-at = [-60.0, -150.0, 300.0]
+at = [-60.0, -176.0, 300.0]
 looks_at = [330.0, 0.0, 110.0]
 [camera."shoulder, upper arm's side"]
 on = "J1"
@@ -777,12 +774,12 @@ mass = 0.02
 [[shape]]
 name = "camera yoke, boom, open side"
 on = "J1"
-box = [[-86.7, -164.0, 143.0], [-74.7, -88.0, 153.0]]
-mass = 0.01
+box = [[-86.1, -190.9, 143.0], [-74.1, -88.0, 153.0]]
+mass = 0.012
 [[shape]]
 name = "camera yoke, post, open side"
 on = "J1"
-box = [[-86.7, -164.0, 153.0], [-74.7, -152.0, 273.5]]
+box = [[-86.1, -190.9, 153.0], [-74.1, -178.9, 273.3]]
 mass = 0.02
 [[shape]]
 name = "camera yoke, boom, upper arm's side"     # flat and wide: over the top plate, under the upper arm when it points back
@@ -963,6 +960,13 @@ frame = "tool face"
 cylinder = [[-21.8, -31.1, 0.0], [-21.8, -31.1, 8.0], 16.0]
 mass = 0.003
 [[shape]]
+name = "gripper, tool plate, lobe 4"         # round the second of the two pins that place it (CAD/dims.py TOOL_PINS)
+on = "J6"
+fitted = "gripper"
+frame = "tool face"
+cylinder = [[-16.0, 31.0, 0.0], [-16.0, 31.0, 8.0], 12.0]
+mass = 0.001
+[[shape]]
 name = "gripper, tool plate, hand screw 1"      # M6, captive, on three lobes of plate and flange, 38 mm out: clear
                                                 # of the motor, and none on the side the nozzle points to
 on = "J6"
@@ -1070,6 +1074,13 @@ fitted = "hotend"
 frame = "tool face"
 cylinder = [[-21.8, -31.1, 0.0], [-21.8, -31.1, 8.0], 16.0]
 mass = 0.003
+[[shape]]
+name = "hotend, tool plate, lobe 4"         # round the second of the two pins that place it (CAD/dims.py TOOL_PINS)
+on = "J6"
+fitted = "hotend"
+frame = "tool face"
+cylinder = [[-16.0, 31.0, 0.0], [-16.0, 31.0, 8.0], 12.0]
+mass = 0.001
 [[shape]]
 name = "hotend, tool plate, hand screw 1"
 on = "J6"

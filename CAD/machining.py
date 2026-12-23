@@ -2,7 +2,7 @@
 
 Run:  python CAD/machining.py          (well under a minute)
 
-Read from the STEP files. For a 3-axis mill, every part gets a tier (docs/009-next-steps.md):
+Read from the STEP files. For a 3-axis mill, every part gets a tier (docs/mechanics.md):
 
   A   cut from one side, inside corners of radius depth / 3 or more (PCBWay)
   B   two sides, or corners down to depth / 10 + 0.5 mm (JLC); needs a written reason in REASONS
@@ -44,11 +44,11 @@ REASONS = {
                         "stop's lug, the wires' slot and the foot's screws. The front, third: two screw holes that lie 78 mm down from "
                         "behind, the other thirteen holes, bore and outline with short tools, and the two front edges cut off",
     "upper arm": "one side; its pocket is a little deeper than three times its corners",
-    "forearm": "the inner face has the pocket for the cable and J4; the end has eight drilled holes. With the wall screwed onto the long edges instead, a sideways push moves the tool 10 % further (0.18 mm, 0.165 allowed)",
-    "wrist bracket 1": "it is an angle: J4's output and J5's ring face two ways. J4's face, third: the seat itself, cut flat, and the "
-                       "zero pin's hole, 12 mm from a wall 70 mm high; it is also the stock the vice holds while the rest is cut",
-    "wrist bracket 2": "it is an angle: J5's output and J6's ring face two ways. The front, third: J6's bore and twelve screw holes with short "
-                       "tools; from behind they lie 85 to 94 mm down, and only the ring's seat is left to cut there",
+    "forearm": "the inner face has the pocket for the cable and J4; the end has eight drilled holes. With the wall screwed onto the long edges instead, a sideways push moves the tool 10 % further",
+    "wrist bracket 1": "it is an angle: J4's output and J5's ring face two ways. J4's face, third: the seat itself, cut flat; "
+                       "it is also the stock the vice holds while the rest is cut",
+    "wrist bracket 2": "it is an angle: J5's output and J6's ring face two ways. The front, third: J6's bore and eight screw holes with short "
+                       "tools; from behind they lie 97 to 108 mm down, and only the ring's seat is left to cut there",
 }   # part: why it needs more than one side, or its deep feature
 # (the base plate's cable hole gets a printed bush, the shoulder bracket's slot a printed saddle)
 WIRE_HOLES = {"upper arm": dims.PHU20_CABLE_HOLE,
@@ -152,6 +152,22 @@ def thin_walls(shape):
     return found
 
 
+def open_pin_holes(shape):
+    """Holes of a pin's size without metal all round them: (how wide, where)."""
+    probe, whole = solids.Probe(shape), {}
+    for h in probe.rounds():
+        whole.setdefault((round(2 * h["r"], 1), *np.round(h["at"], 1) + 0.0), h | {"turn": 0.0})["turn"] += h["turn"]
+    found = []
+    for (d, *at), h in whole.items():
+        if d in mill.PIN and h["turn"] > 3.2:
+            u = np.cross(h["axis"], [1, 0, 0] if abs(h["axis"][0]) < .9 else [0, 1, 0])
+            u /= np.linalg.norm(u)
+            v = np.cross(h["axis"], u)
+            if not all(probe.metal(h["at"] + (h["r"] + SLIT) * (np.cos(t) * u + np.sin(t) * v)) for t in np.radians(range(0, 360, 10))):
+                found.append((d, at))
+    return found
+
+
 def sharp_wire_holes(shape, d):
     """Open mouths of the wire hole (this diameter) whose edge is left sharp. A mouth that lies on a joint is not
     open: the joint's own bore is narrower."""
@@ -184,7 +200,7 @@ def judge(name, shape=None):
     else:
         tier = "A"
     return dict(name=name, tier=tier, sides=s, unreached=unreached, corner=(corner, r, deep), sharp=sharp_wire_holes(shape, WIRE_HOLES.get(name)),
-                square=square, thin=thin_walls(shape))
+                square=square, thin=thin_walls(shape), **{"open pins": open_pin_holes(shape)})
 
 
 def left_standing(name):
@@ -258,6 +274,8 @@ def main() -> int:
             bad.append(f"{r['name']}: tier {r['tier']} without a written reason")
         if r["thin"]:
             bad.append(f"{r['name']}: metal thinner than {THIN} mm between holes, thickness and place: {r['thin']}")
+        if r["open pins"]:
+            bad.append(f"{r['name']}: a pin's hole with less than {SLIT} mm of metal round it, how wide and where: {r['open pins']}")
         if r["sharp"]:
             bad.append(f"{r['name']}: sharp edge where wires pass")
         if len(r["sides"]) > len(SETUPS.get(r["name"], r["sides"])):
