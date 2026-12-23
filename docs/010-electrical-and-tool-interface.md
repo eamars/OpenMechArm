@@ -100,7 +100,7 @@ electronics per joint.)* J1's own current does not pass through J1: its body sta
   On the bench any ready-made converter will do.
 - **The hotend's own board must switch at least 6 A, better 10 A.** The common BTT EBB36 Gen2 gives its heater 4 A, too little
   for 115 W. The Fly SHT36 V3's own page says 5 A in one place and 10 A in another: asked before one is bought.
-- The safety line's 24 V is a separate small supply on the bench.
+- The safety line's 24 V is a separate small supply on the bench, **on the same UPS as the 48 V supply:** when it falls, every joint lets go.
 - **The joints' second power socket is covered.** On J1, J2 and J3 the power block is two XT30 sockets with bare pins side by side, joined
   inside (EYOU's manual draws them so). The T uses one; the other would stand open with 48 V on it. An empty plug goes over it, as the
   two are only 5.8 mm apart and a rubber cap does not fit.
@@ -123,11 +123,10 @@ both 40 mm long. So it is a special order, and 55 mm of length is reserved *(ass
 - **Braking** pushes current back. The supply may shut down above 55.2 V, and stay off. So a **diode** behind the supply keeps the
   arm's push away from it, and a **braking module on the arm's side**, set to about 56 V, burns it off before the joints alarm
   at 60 V. EYOU sells one (PD50); its voltage is asked.
-- **A capacitor bank, 33 mF,** in the power box. **Open again since 2026-12-23: the owner has a concern about it** ([`009`](009-next-steps.md) step 9). When the mains or the supply goes, it feeds the arm for about half a second, long enough
-  to stop under power before the brakes close. The sums are in [`016`](016-failure-modes.md) §2.
-- **The order along the 48 V: supply, diode, bank (if it stays), main fuse, stop relay, braking module, arm.** The relay comes after the bank, or the arm would run on from
-  the bank after an emergency stop. The fuse comes after it, as a full bank gives a short far more than the supply can. The bank has a small resistor across it
-  that empties it after switch-off.
+- **A UPS in front of the supply** (owner, 2026-12-23), an ordinary mains one of about 2000 VA. It switches over in 10 ms at most, and the supply bridges 20 at
+  full load by itself. The stop line's 24 V supply and the computer are on it too. What it covers and what not is in [`016`](016-failure-modes.md) §2.
+- **The order along the line: wall, UPS, main switch, supply, diode, main fuse, stop relay, braking module, arm.** The main switch is what makes the arm dead for work on
+  the wiring: with a UPS, pulling the wall plug does not.
 
 ### When one wire breaks
 
@@ -267,7 +266,8 @@ joints speeding up and the heater switching.
       must hold, then on until the first wire breaks, which tells when to change them. If only the USB pair fails, the wrist camera stays on Wi-Fi or a small computer goes on the forearm.
 - [ ] On the first joint: is its power return joined to its shell? If so, the earth wire carries part of the return current all the time.
 - [ ] CAN runs an hour without an error, all joints speeding up and the heater switching.
-- [ ] The mains pulled while the arm holds 2 kg stretched: it stops under power and the brakes close without a drop. Then the emergency stop with the safety line
+- [ ] The UPS's plug pulled at the wall, once while the arm holds 2 kg stretched and once while it moves at its set limits: neither the 48 V nor the stop line's 24 V drops out,
+      and the computer is told. Then the emergency stop with the safety line
       left connected: the 48 V at the arm is gone as soon as the relay opens.
 - [ ] Pulled one at a time, with the arm holding a pose: a safety wire, a CAN pair, the trunk. All joints stop each time.
 - [ ] Converter on the forearm (or a plate its size) with the cover on, 30 minutes at the load a long print needs: below 60 °C

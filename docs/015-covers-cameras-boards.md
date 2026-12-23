@@ -235,7 +235,7 @@ shaking and the give of [`014`](014-printing-loads-and-accuracy.md). The wrist c
 
 | Board | How many | Rides on | Takes the place of | What is on it |
 |---|---|---|---|---|
-| **T board** | three alike | the base plate at J1; the shoulder at J2; the upper arm's lid at the elbow | two lever terminals in a printed clip. At the base also the bought motion sensor | screw posts for trunk in, trunk out and the joint, joined by plain copper: nothing is in series with the trunk. Beside that, behind a small fuse of its own: motion sensor, two temperature inputs, a plug for lights, CAN C in and out |
+| **T board** | three alike | the base plate at J1; the shoulder at J2; the upper arm's lid at the elbow | two lever terminals in a printed clip. At the base also the bought motion sensor | screw posts for trunk in, trunk out and the joint, joined by plain copper: nothing is in series with the trunk. Across the trunk a few small capacitors, together 22 to 220 µF on each board, rated 80 V or more ([`016`](016-failure-modes.md) §2). Beside that, behind a small fuse of its own: motion sensor, two temperature inputs, a plug for lights, CAN C in and out |
 | **Forearm board** | one | the forearm, beside the converter | nothing: it is the board of [`010`](010-electrical-and-tool-interface.md) | as there: fuses, the tool's switch, the converter's on/off, 5 V and the USB isolator for the wrist camera, motion sensor. Added: temperature, a plug for lights |
 | **Flange board** | one | the tool flange, at the ear of the tool plug | the printed holder of the tool plug | the tool plug; a motion sensor at the tool; lights on its outer edge; CAN C's end resistor. Fed from the tool's 24 V, so it is awake only while the tool's supply is on |
 | **Supply board** | one, last | the base plate's rear, behind the base's rear panel | the braking module and the CAN adapter beside the supply | 48 V in from the power box, through a switch that measures the current; a braking clamp, its resistor screwed to the base plate; the adapter for the three CAN lines; the clock and the cameras' trigger |
@@ -272,7 +272,7 @@ cuts into it, every screw has its key, and the arm passes it through its whole t
 
 **The order they come in.** No first motion waits on a new board.
 - **The first arm** runs as [`010`](010-electrical-and-tool-interface.md) has it: lever terminals, a bought CAN adapter, and by the
-  supply the power box with the diode, the capacitor bank and the braking module. The threads for all six boards are in the metal from the start.
+  supply the power box with the diode and the braking module. The threads for all six boards are in the metal from the start.
 - **T boards and flange board first.** They are simple, carry no current through a part that can fail, and sit where the owner's point
   is: the T's and the routing.
 - **The supply board last.** It is the hardest, and the only one that all the power passes through.
@@ -307,8 +307,8 @@ cuts into it, every screw has its key, and the arm passes it through its whole t
 
 1. **Every board on the trunk sees up to 60 V** when the arm brakes. The printer toolhead boards one would copy are 12 to 24 V
    parts; each board's own small supply has to be an 80 V kind.
-2. **The order along the 48 V is: supply, diode, capacitor bank, main fuse, stop relay, all in the power box; then on the supply board the switch, then the
-   clamp, then the arm** (the bank is open again, [`009`](009-next-steps.md) step 9; without it the order is the same). The clamp sits on the arm's side of all
+2. **The order along the 48 V is: supply, diode, main fuse, stop relay, the last three in the power box; then on the supply board the switch, then the
+   clamp, then the arm.** Leave room for a second clamp: whether it is needed is measured on the first joint ([`016`](016-failure-modes.md) §2). The clamp sits on the arm's side of all
    of them and works by a comparator, not by the processor: it must burn off the arm's braking with the switch open and the processor
    hung, or the joints are left at 60 V.
 3. **The clamp's resistor:** EYOU's own table gives 5 Ω and 50 W as the resistor to add to its module's own 50 W, for one PHU17
@@ -379,7 +379,7 @@ places and height in the CAD, the wire list with every plug, and the checks that
 | Weight | 9.73 kg | 10.01 kg. The yoke, counted as solid, and its two cameras are 0.28 kg of it, on the shoulder, where only the base joint turns them. The shoulder joint still holds 65 % of its rating |
 | Printed covers | four, and a box over J5 | nine: five on the arm, 0.28 kg, and four panels round the base, 0.08 kg |
 | Items bought or printed | 53 | 64, each in the CAD and in the simulation (`arm/items.py`) |
-| Beside the supply | fuse, diode, braking module, CAN adapter | the same, the stop relay and, if it stays, a capacitor bank. With the supply board, the braking module and the adapter move onto the base plate |
+| Beside the supply | fuse, diode, braking module, CAN adapter | the same, the stop relay, and a UPS on the floor in front of the supply. With the supply board, the braking module and the adapter move onto the base plate |
 
 ## 8. What the owner decided
 

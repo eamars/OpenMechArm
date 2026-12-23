@@ -307,11 +307,10 @@ build's first step is every joint on the bench with the controller ([`013`](013-
 ### 9. Studies before anything is made (owner, 2026-12-23)
 
 The owner put the printed build of step 7 off and asked first for what can go wrong, for heat, for tolerances and for looks.
-Each study ends in proposals. A fifth study, 020, came out of the third. Two things are open: the capacitor bank and the ball plate. Nothing is drawn yet.
+Each study ends in proposals. A fifth study, 020, came out of the third. One thing is open: the ball plate. Nothing is drawn yet.
 
-- [ ] [`016`](016-failure-modes.md), what can go wrong: **the capacitor bank is open again.** The owner took it on 2026-12-23 and the same day voiced a concern
-      about it. Closed when the owner has settled it. [`010`](010-electrical-and-tool-interface.md) §2 and [`015`](015-covers-cameras-boards.md) §5 have the power line
-      with the bank; without it the order is the same with the bank left out.
+- [x] [`016`](016-failure-modes.md), what can go wrong: closed. Instead of a capacitor bank the owner takes a UPS in front of the 48 V supply, and some capacitors
+      on each T board. It feeds the stop line's 24 V supply and the computer as well.
 - [ ] [`020`](020-measuring-the-arm.md), how the finished arm is measured once: the owner has taken or dropped the ball plate and the stick (its §7). If taken, they
       are drawn with the shop drawings of step 8. The arm's own metal needs nothing for it.
 - [x] [`017`](017-heat.md), heat: nothing in it waits for a decision. It closes with the bench line below.
@@ -320,13 +319,14 @@ Each study ends in proposals. A fifth study, 020, came out of the third. Two thi
       [`CAD/dims.py`](../CAD/dims.py)); and one of each wrist joint's two Ø2 pin holes made a short slot along the line through both. Then the parts are
       exported again, `python check.py` passes, and the wall to each bore, 0.85 mm, is still allowed.
 - [ ] When the controller is written: the measuring of 020 §7; the tool at 0.15 m/s at most unless the simulator has tested that very path; the growing print and what is on the bench
-      in that test (016 §4); every joint's temperature read, a long hold handed to the brakes, the two bars' lengths corrected for warmth (017 §7).
+      in that test (016 §4); every joint's temperature read, a long hold handed to the brakes, the two bars' lengths corrected for warmth (017 §7);
+      and when the UPS says by USB that the mains is gone: the tool lifted, the heater off, the arm parked and its brakes closed (016 §2).
 - [ ] When the printed covers are next redrawn: a seat for a small fan over the shoulder joint and over the wrist's second joint (017 §7), and 1.5 mm from
       the boards at the shoulder and elbow to their covers (018 §5).
 - [x] [`019`](019-looks.md), looks: closed. The owner rejected every proposal, and none of them is in the design. The look stays with the
       owner and is taken up again when the owner asks.
 - [ ] With the first joint on the bench, as well as what 014 asks: how far the 48 V line rises when the joint brakes a flywheel with nothing
-      else on the line (that gives the capacitors inside it, 016 §2); whether the gap between its two encoders shows a push on the output
+      else on the line (that gives the capacitors inside it, and whether the supply board needs a second braking switch, 016 §2); whether the gap between its two encoders shows a push on the output
       early enough to be a crash sense (016 §4); how evenly a bare ball touches a ball, and how far the output's bearing wanders
       (020 §7); and its housing's warmth after an hour at a known torque (017 §8).
 

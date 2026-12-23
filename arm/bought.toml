@@ -1193,7 +1193,7 @@ on = "bench"
 box = [[-345.0, 565.0, 0.0], [-221.0, 790.0, 41.0]]
 mass = 0.95
 [[shape]]
-name = "power box"          # diode, 33 mF capacitor bank, fuse, stop relay with soft start, brake-energy clamp and resistor, 24 V (assumed size)
+name = "power box"          # diode, fuse, stop relay with soft start, brake-energy clamp and resistor, 24 V (assumed size)
 on = "bench"
 box = [[-345.0, -790.0, 0.0], [-145.0, -540.0, 100.0]]
 mass = 2.0

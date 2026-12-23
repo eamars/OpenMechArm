@@ -1,8 +1,8 @@
 # 016: When things go wrong: the 48 V line, crashes, and the arm's weak points
 
-- **Status:** study, 2026-12-23, gone through a second time the same day. Three things changed: the speed rule (it had summed one
-  joint at a time), the soft piece (dropped), and where the capacitor bank sits. **The bank is open again:** the owner took it and then voiced
-  a concern. Section 6 says where each other proposal is carried. Nothing in the CAD is changed by it.
+- **Status:** closed, 2026-12-23. Gone through a second time the same day: the speed rule changed (it had summed one joint at a time) and the soft
+  piece was dropped. Then the owner replaced the capacitor bank by **a UPS in front of the 48 V supply and some capacitors on each T board**. Section 2 has
+  what that covers and what it does not; section 6 says where each proposal is carried. Nothing in the CAD is changed by it.
 - **Asked by the owner:** what if braking trips the supply and takes every joint with it; how to avoid a crash; how to make
   a crash cost less; where the design is weak.
 - **Closed when** the owner has taken or dropped each proposal of section 6. Those taken become steps in
@@ -13,8 +13,8 @@
 
 | Question | Answer | What it asks of the design |
 |---|---|---|
-| Can braking trip the supply and take every joint with it? | **As bought, yes, on the bad side of two things nobody knows yet.** Then the supply switches off, the joints let go and their brakes close on a moving arm, and it starts within a few thousandths of a second. With the diode and braking module of [`010`](010-electrical-and-tool-interface.md): no | a diode, a capacitor bank of about 33 mF and a braking switch on the supply board, each tested at every start (section 2) |
-| And the line falling instead of rising? | Pulling more than the supply gives drops the line in 1 to 3 ms. A break in the 48 V drops it in 9 ms. A driven stop and the brakes need 330 ms | the same bank gives 80 to 520 ms. The set torque and speed limits already keep the joints under what the supply gives |
+| Can braking trip the supply and take every joint with it? | **As bought, yes, on the bad side of two things nobody knows yet.** Then the supply switches off, the joints let go and their brakes close on a moving arm, and it starts within a few thousandths of a second. With the diode and braking module of [`010`](010-electrical-and-tool-interface.md): no | a diode and a braking switch, tested at every start (section 2) |
+| And the line falling instead of rising? | Pulling more than the supply gives drops the line in 1 to 3 ms. A break in the 48 V drops it in 9 ms. A driven stop and the brakes need 330 ms | a mains cut, the likeliest cause, is bridged by a UPS in front of the supply. The set torque and speed limits already keep the joints under what the supply gives |
 | How hard is a crash? | **At the set limit of 75°/s the tool hits something hard with 350 to 760 N. That loads the first wrist joint's bearing or the shoulder's gear to 1.1 to 2.1 times what the maker allows in a blow, and 3.2 times with three joints turning.** Against something hard the three big joints can afford 35 to 45°/s one at a time, and about 23°/s all together | one speed rule in the controller: 0.15 m/s at the tool wherever the path has not been tested (section 4) |
 | How is a crash avoided? | In layers. The first exists: every job's path is tested in the simulator. Three are missing: the growing print in that test, the same test in the controller while it runs, and the speed rule | software, when the controller is written. Nothing in the metal |
 | Where is the design weak? | Ten places, ranked in section 5. First the crash above, then the single 48 V line, then stiffness | |
@@ -27,15 +27,15 @@
 lifts it, as water poured into a tank lifts its level. How high depends on how much comes and how big the tank is. The
 tank is the capacitors on the line.
 
-**The energy is small.** With every joint at its set speed limit and 2 kg at the flange, the moving arm holds up to 9.5 J. That
+**The energy is small.** With every joint at its set speed limit and 2 kg at the flange, the moving arm holds up to 9.6 J. That
 is a 2 kg bag falling half a metre. The arm's own weight adds more when the arm is coming down as it stops, so at most 16 J
 come back.
 
 | Every joint stops at once, in 0.2 s | Energy of motion | At most comes back | With the losses [`010`](010-electrical-and-tool-interface.md) assumes |
 |---|---|---|---|
-| from the set limits, 75°/s and 120°/s at the wrist | 9.5 J | 16.0 J | 0.1 J |
+| from the set limits, 75°/s and 120°/s at the wrist | 9.6 J | 16.1 J | 0.1 J |
 | from the joints' rated speed, 120°/s | 22.0 J | 31.8 J | 2.8 J |
-| from their peak speed, 186 to 300°/s | 63.5 J | 79.4 J | 14.4 J |
+| from their peak speed, 186 to 300°/s | 63.6 J | 79.6 J | 14.3 J |
 
 The worst case is the stretched arm coming down to level as it stops. Only stops the arm can make count: inside every
 joint's travel and above the bench.
@@ -68,73 +68,92 @@ are 6 and 11 ms. The order stays.
 So one stop pulls the whole arm down, and what triggers it is the stop itself. Any fault makes the controller stop every
 joint, and that stop is the largest braking the arm ever does.
 
-![The line during a stop, four ways of building it](016/line-stop.png)
+![The line during a stop, three ways of building it](016/line-stop.png)
 
-### Three barriers, each enough for the usual case
+### Two barriers
 
 | Barrier | What it does | With only this one working | How it fails, and how that is found |
 |---|---|---|---|
-| **A diode behind the supply** | the arm's push cannot reach the supply | the supply never trips. The line still climbs to the joints' 60 V | shorted, it does nothing and nobody notices. Found by the start-up test below |
-| **A capacitor bank, about 33 mF,** on the arm's side | a bigger tank: 16 J lift it to 57.1 V only, and to 59.1 V if its cans hold a fifth less than their name | nothing trips from the set limits. From 120°/s the joints alarm | it dries out over years and holds less. Found by timing how fast it charges |
-| **A braking switch:** on at 54 V, off at 52 V, into 5 Ω | burns what the tank cannot hold | holds 54 V from the set limits and from 120°/s. From peak speed the line goes to 56 V and it burns 79 J, 400 W for 0.2 s | broken, nothing shows until the day it is needed. Found by switching it on for a moment at start-up and seeing the line dip. Stuck on, it puts 461 W into a 50 W resistor: a thermal cut-out on the resistor stops that |
+| **A diode behind the supply** | the arm's push cannot reach the supply | the supply never trips. The line still climbs to the joints' 60 V, on the bad side after 4 ms | shorted, it does nothing and nobody notices. Found by the start-up test below |
+| **A braking switch:** on at 54 V, off at 52 V, into 5 Ω | burns what comes back | holds 54 V from the set limits and from 120°/s. From peak speed the line goes to 56 V and it burns 79 J, 400 W for 0.2 s | broken, nothing shows until the day it is needed. Found by switching it on for a moment at start-up and seeing the line dip. Stuck on, it puts 461 W into a 50 W resistor: a thermal cut-out on the resistor stops that |
 
-- **010 already has the first and the third.** This study adds the bank and the tests.
-- **Why the bank, when the switch alone holds 54 V:** a switch that has failed is found only when it is needed. With the
-  bank, a stop from the set limits stays under 60 V without it. And the bank is what helps when the line falls (below).
+- **The capacitors on the T boards are no third barrier.** With 100 µF on each, everything on the arm takes 0.6 J before the joints alarm. On the
+  bad side 16 J come. It would take 25 mF.
+- **So a second braking switch may be needed.** The first joint on the bench shows how much really comes back. If a stop of all six from the set limits
+  would send more than 0.5 J, the supply board gets two switches, each with its own comparator and resistor, one at 54 V and one at 56. With the
+  losses 010 assumes it is 0.1 J, and one is enough. Leave the room for the second.
 - **Lowering the arm is no trouble.** At 75°/s the stretched arm's weight gives 42 W, less than the joints take
   themselves. At 186°/s, 37 W reach the line, well inside what a 50 W resistor burns for good.
 - **Voltages in order:** supply 48.0 V, switch off 52 V, switch on 54 V, joints alarm 60 V. Every part on the line should
   be rated 80 V where it can be: parts for 60 V leave no room above the alarm.
 
-### The line falling
+### When the mains goes: a UPS in front of the supply
 
-| What happens | On the joints' own capacitors | With the bank |
+An ordinary mains UPS, the kind sold for computers, stands between the wall and everything the arm needs. It switches to its battery in 2 to 8 ms, 10 at
+most *(makers' sheets)*. Until then the supply feeds the arm from its own capacitors: 20 ms at full load, by its sheet.
+
+| The arm at that moment | Takes | The supply alone lasts | Against a gap of 10 ms |
+|---|---|---|---|
+| holds 2 kg stretched | 55 W | 216 ms | 22 times |
+| today's worst move | 418 W | 29 ms | 2.9 times |
+| every joint at its set limits at once | 498 W | 24 ms | 2.4 times |
+| the supply's full load | 600 W | 20 ms | 2.0 times |
+
+**So the arm does not notice.** It goes on for minutes *(a unit of the size below has about 200 Wh in its battery)*. That is time to lift the nozzle, park and close the brakes.
+
+- **The stop line's 24 V must be on the UPS too.** It comes from a small mains supply of its own. Without it the 24 V falls when the mains goes, every
+  joint lets go, and the arm drops with its 48 V still up. *This study had missed that at first.*
+- **The computer as well,** or nobody is left to park the arm. Its USB cable to the UPS tells it that the mains is gone. If the computer dies all the same,
+  the joints stop on the lost heartbeat, under power ([`007`](007-design-review.md) §6).
+- **Not on the UPS:** a hot plate, lights, screens.
+- **How big: 2000 VA, 1200 W or more.** Watts are not the measure here. The supply has no power factor correction and draws 7.5 A at 230 V for its 600 W:
+  1725 VA. Today's worst move asks for 1200 VA, all set limits at once 1430, and the computer comes on top.
+- **Which kind:** line-interactive, a true sine wave, 10 ms at most, a USB port. Line-interactive ones also lift a low mains, and that matters: the supply's own
+  capacitors hold less when the mains is low. The dear kind that never switches ("online") is not needed.
+- **It stands on the floor,** 12 to 14 kg in this size, so it has no place in the model.
+- **Pulling the wall plug no longer makes the arm dead.** There is a main switch between the UPS and the power box, and that is what is switched off before anyone works
+  on the wiring. The emergency stop works as before: its relay is in the 48 V, behind all of this.
+
+### The line falling for another reason
+
+| What happens | On the joints' own capacitors | With 100 µF on each T board |
 |---|---|---|
-| The joints pull 720 W, a hard start with a heavy tool. The supply's limit may begin at 13 A, 624 W | the brakes close after 3 ms | after 142 ms |
-| Every joint pushes with its peak torque at once, a fault: 880 W | after 1 ms | after 78 ms |
-| The 48 V breaks while the arm holds 2 kg stretched, 55 W | the line is at 24 V after 9 ms | after 524 ms |
+| The joints pull 720 W, a hard start with a heavy tool. The supply's limit may begin at 13 A, 624 W | the brakes close after 3 ms | after 4 ms |
+| Every joint pushes with its peak torque at once, a fault: 880 W | after 1 ms | after 2 ms |
+| The supply dies, or the 48 V breaks, while the arm holds 2 kg stretched, 55 W | the line is at 24 V after 9 ms | after 14 ms |
 
-- **Today's worst move takes 418 W and the line holds at 47.6 V.** Up to 576 W it holds. Above 624 W it does not sag, it
-  collapses: a joint that gets less voltage draws more current for the same work.
-- **The set limits already keep the joints under it.** Every joint at its set torque limit and its set speed limit at
+- **Neither the UPS nor the T boards help here.** The arm drops 35 to 110 mm until its brakes hold.
+- **Too much load is ruled out already.** Every joint at its set torque limit and its set speed limit at
   once takes about 500 W, 10.4 A, with the losses 010 assumes. So whatever the software asks, the joints cannot pull the
-  line down while those limits stand. When a limit in [`arm/arm.toml`](../arm/arm.toml) is raised, this sum is done again.
+  line down while those limits stand. When a limit in [`arm/arm.toml`](../arm/arm.toml) is raised, this sum is done again. Today's worst move takes 418 W
+  and the line holds at 47.6 V.
+- **What stays open to it: the supply itself failing, a blown fuse, a broken wire or plug.** Rare, and it costs one drop, not a joint. Accepted.
 - **A supply held in its limit switches off after 3 seconds and stays off** (010).
-- **With the bank the arm can settle instead of dropping.** A driven stop takes up to 0.18 s and the brakes then 0.15 s to
-  bite: 0.33 s. The bank gives 0.52 s, and 0.42 s if its cans hold a fifth less. The supply board sees the line go and says
-  so on CAN. The controller tells every joint to stop. The joints' own way of stopping slows down first and closes the
-  brake after (manual, 6.5.5: mode 3, the default). The fall of 35 to 110 mm becomes none.
-- **When the mains goes** rather than the 48 V, the supply's own capacitors come first. Its sheet gives 20 ms at full load,
-  which is 12 J, so about 0.2 s at this small load *(a sum)*.
+
+### The capacitors on the T boards
+
+- **What they are for:** short spikes. When a joint's current jumps by 10 A, a metre of trunk wire kicks by about 3 V on 10 µF, 2 V on 22 and 1 V on 100
+  *(a sum, 1 µH for the metre)*. The joints' own capacitors help as well.
+- **How much: at least 22 µF each, at most 220.** They sit behind the stop relay, so the arm runs on from them after an emergency stop: at 220 µF each 24 ms
+  holding a load and 45 ms idle, still well under the 150 ms the brakes take. At 1000 µF it would be 63 and 116.
+- **Rated 80 V or more, and counted at 48 V:** ceramic ones lose more than half of their value there *(memory)*.
+- **The height is the limit.** The board allows parts 6 mm high ([`015`](015-covers-cameras-boards.md) §5). A 100 µF, 80 V can stands 12.7 mm *(a seller's page)*. So: several small
+  ones.
 
 ### What it takes
 
-1. **The diode,** as an ideal diode. A plain one loses about 5 W at full load (010).
-2. **The bank:** about 33 mF, charged through a resistor at switch-on, with a small resistor of its own across it that empties it
-   after switch-off.
+1. **The UPS and the main switch,** as above.
+2. **The diode,** as an ideal diode. A plain one loses about 5 W at full load (010).
 3. **The braking switch,** worked by a comparator, not by firmware. Its 5 Ω resistor must take 80 J at once and 50 W for
    good, and carries a thermal cut-out against a switch that sticks. EYOU pairs 50 W and 5 Ω with these joints (manual,
    table 4-4).
-4. **Measured and sent on CAN:** the line on both sides of the diode, the current, the resistor's warmth, and "the mains
-   is going".
-5. **Three tests at every start,** before the joints are enabled: the bank's charging time, a dip when the braking switch
-   is tried, and no voltage on the supply's side when the bank feeds the line alone.
+4. **Measured and sent on CAN:** the line on both sides of the diode, the current, and the resistor's warmth.
+5. **Two tests at every start,** before the joints are enabled: a dip when the braking switch is tried, and, while the line stands a little above the supply, no
+   sign of that on the supply's side of the diode.
 
-**Where the bank sits: in the power box on the bench, not on the arm's base.** Seven cans of 4,700 µF and 80 V are 25 to 35 mm
-across and 37 to 50 mm long *(sellers' pages)*. The supply board has 30 mm above it, so they would have to lie down and would fill
-it. The power box has the room, no metal is touched, and the first arm has the bank too, before the supply board exists. **What this does not cover:** a break in the cable
-from the box to the arm. Then the arm drops as it does without a bank.
-
-**The order along the line matters:** supply, diode, bank, main fuse, stop relay, braking switch, arm.
-
-- **The relay comes after the bank.** It is the one stop that does not depend on EYOU's firmware ([`007`](007-design-review.md) §6).
-  In front of the bank it would open and the arm would run on from the bank: 0.06 s pushing with everything, 0.5 s holding
-  a load, 1 s idle.
-- **The main fuse comes after the bank.** The supply alone gives a short 13 to 19 A. A full bank gives it 38 J at once, with only
-  the wire to limit it.
-- **The braking switch stays on the arm's side of the relay,** as 007 §6 asks, or it is cut off when it is needed.
-- **So the supply board gets lighter:** diode, fuse and relay stay in the box, and the board keeps its measuring switch, the braking
-  switch, the CAN adapter and the clock ([`015`](015-covers-cameras-boards.md) §5).
+**The order along the line:** wall, UPS, main switch, supply, diode, main fuse, stop relay, braking switch, arm. **The braking switch stays on the arm's side of the
+relay,** as 007 §6 asks, or it is cut off when it is needed. Diode, fuse and relay are in the power box; the supply board keeps its measuring switch, the braking switch, the CAN
+adapter and the clock ([`015`](015-covers-cameras-boards.md) §5).
 
 **How others do it.** Universal Robots' control box has a braking load it calls an "energy eater", and its safety board
 switches the 48 V on for about a second at start-up to test it. MAB Robotics sells a braking resistor module for a 48 V
@@ -239,8 +258,8 @@ most 143 N at the stretched tool.
    hard.
 4. **After a crash: stop under power, then back off 10 mm,** so that nothing stays clamped. The same move frees a trapped
    hand.
-5. **Never the brakes on a moving arm.** The maker forbids it as a habit. The capacitor bank of section 2 is what makes a
-   driven stop possible when the power goes.
+5. **Never the brakes on a moving arm.** The maker forbids it as a habit. The UPS of section 2 is what makes a
+   driven stop possible when the mains goes.
 6. **Let the cheap thing break.** The cameras' posts and yoke stick out furthest and are printed. They should snap before
    they pass a blow on.
 
@@ -251,7 +270,7 @@ Ranked by how likely it is and what it costs.
 | # | Weak point | How it shows | What stands against it | What this study adds |
 |---|---|---|---|---|
 | 1 | **A crash at speed costs a joint** | the first wrist joint's bearing or the shoulder's gear at 1.1 to 2.1 times what the maker allows in a blow, at 75°/s, and 3.2 times with three joints turning | the tested plan; torque limits | the speed rule (section 4) |
-| 2 | **One 48 V line for everything** | any short, overload or over-voltage stops all six; a plain cut drops the tool 35 to 110 mm | fuses, the two-step emergency stop, diode and braking module (007, 010) | the capacitor bank, the sum of all set limits kept under the supply, tests at start-up (section 2) |
+| 2 | **One 48 V line for everything** | any short, overload or over-voltage stops all six; a plain cut drops the tool 35 to 110 mm | fuses, the two-step emergency stop, diode and braking module (007, 010) | a UPS in front of it, the sum of all set limits kept under the supply, tests at start-up (section 2) |
 | 3 | **Stiffness** | 10 N moves the tool 0.24 mm; the arm may only be sped up at about 1 m/s² (014) | the pocketed blocks, covers screwed through the lid | nothing. It is what makes a crash at 0.15 m/s cheap enough to survive |
 | 4 | **Screwed joints hold by friction alone** | × 1.3 against the hardest knock, × 0.9 to × 1.5 with the scatter of screw friction (014 §5) | glue, clean faces, full torque in three rounds; zero pins find the zero again | nothing |
 | 5 | **Wires that turn with the joints** | the wrist's wires last about 7,000 full swings; three USB cables turn with 8 mm at the shoulder; plugs held by friction | every line broken at the forearm board, so the wrist's wires are changed alone | nothing. The plug holders of 015 §6 are still to draw |
@@ -267,14 +286,14 @@ Nothing below is built.
 
 | # | Proposal | Touches | Why |
 |---|---|---|---|
-| 1 | A 33 mF bank in the power box, and the line in the order of section 2, with its tests and messages. The braking resistor gets a thermal cut-out | the power box, and the supply board's design, which is the owner's. No metal | the chain of section 2 cannot start, and a power cut no longer drops the arm |
+| 1 | ~~A 33 mF capacitor bank.~~ Instead, by the owner: a UPS in front of the supply and some capacitors on each T board. The line in the order of section 2, with its tests and messages. The braking resistor gets a thermal cut-out | a UPS bought, the power box, and the boards' design, which is the owner's. No metal | the chain of section 2 cannot start, and a mains cut no longer drops the arm |
 | 2 | Whenever a torque or speed limit in `arm/arm.toml` is raised, the sum of all six at their limits is done again: about 500 W today, of the supply's 600 | settings | the line cannot be pulled down |
 | 3 | The controller holds the tool to 0.15 m/s, unless the simulator has tested that very path | software | a crash costs no joint |
 | 4 | The growing print and the day's things on the bench go into the plan test | the simulator | the likeliest crash is with something the test does not know |
 | 5 | ~~A soft piece between flange and tool~~: dropped, section 4 | | |
 | 6 | On the first joint on the bench: try the two encoders as a crash sense, and measure the capacitors inside a joint | the bench list of 009 | two unknowns of this study become figures |
 
-**Proposal 1 is open again:** the owner took it on 2026-12-23 and voiced a concern about it the same day. It is written into [`010`](010-electrical-and-tool-interface.md) §2 and [`015`](015-covers-cameras-boards.md) §5. The rule of 2 stands
+1 is written into [`010`](010-electrical-and-tool-interface.md) §2 and [`015`](015-covers-cameras-boards.md) §5. The rule of 2 stands
 where the limits are set, in [`arm/arm.toml`](../arm/arm.toml). 3, 4 and 6 are carried by [`009`](009-next-steps.md) step 9.
 
 ## 7. What this rests on
@@ -283,7 +302,7 @@ where the limits are set, in [`arm/arm.toml`](../arm/arm.toml). 3, 4 and 6 are c
 |---|---|---|
 | The supply may switch off from 55.2 V and limits from 13 A | its sheet, as 010 has it | the levels of section 2 move with it |
 | The joints alarm at 60 V and close their brakes below 22 V | EYOU's manual, 4.1.2 and 4.1.3 | the same |
-| 0.1 mF inside each joint | **assumed.** Not published | with more, the bad case is milder. The bank makes it not matter |
+| 0.1 mF inside each joint | **assumed.** Not published | with more, the bad case is milder. The braking switch makes it not matter |
 | No braking energy is lost on the way | the bad side, on purpose | with 010's losses almost none arrives |
 | A crash: the tool hits, the rotors sit behind their gears' springs, everything else is one spring at the tool, nothing damps, nothing slips | a sum, not a measurement | real crashes are softer. Good for the size, not the last digit |
 | The gears' momentary torques | EYOU's sheets | the affordable speeds go with them |
@@ -296,9 +315,10 @@ are in. That reviewer has not seen the second pass: joints turning together, the
 
 ## Sources
 
-- [Mean Well LRS-600 sheet](https://www.meanwellaustralia.com.au/sites/default/files/2025-05/MEAN%20WELL%20LRS-600%20DATA%20SHEET.pdf): 20 ms at full load.
-- Sizes of 4,700 µF, 80 V cans: [Rubycon](https://www.digikey.com/en/products/detail/rubycon/80MXG4700MEFCSN30X35/6827463),
-  [Nichicon](https://www.digikey.ca/en/products/detail/nichicon/LGU1K472MELC/2540689), [EPCOS](https://uk.rs-online.com/web/p/aluminium-capacitors/7714731P).
+- [Mean Well LRS-600 sheet](https://www.meanwellaustralia.com.au/sites/default/files/2025-05/MEAN%20WELL%20LRS-600%20DATA%20SHEET.pdf): 20 ms at full load and 230 V, 7.5 A drawn there.
+- UPS switching times: [a pure sine series](https://www.tme.eu/Document/4d48ff6a7835319e467d855ba214da4e/en_UPS_pure+sine+wave.pdf), 2 to 6 ms, 10 at most, 2000 VA and 1400 W at 13.7 kg;
+  [Dahua](https://www.dahuasecurity.com/au/products/All-Products/Accessories/UPS/PFM3350-1500=V1), 4 to 8 ms.
+- The height of a 100 µF, 80 V can: [Panasonic at DigiKey](https://www.digikey.ca/en/products/detail/panasonic-industry/80SXV100M/28137132).
 - EYOU's user manual v1.27: 2.2.3 (the brake), 3.3 (the output bearing: tables 3-9 and 3-14), 4.1 (voltages), 4.3 (braking
   energy, PD50, table 4-4), 6.5.5 (how a joint stops), the fault list. Not in the repository.
 - [UR3 service manual](https://www.crossco.com/wp-content/uploads/2019/07/Universal-Robots-3-Service-Manual.pdf): the

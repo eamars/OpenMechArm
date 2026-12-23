@@ -280,7 +280,7 @@ name = "48 V supply"
 cad = "mock-up"
 sim = ["48 V supply"]
 [[item]]
-name = "power box: diode, capacitor bank, fuse, stop relay with soft start, brake-energy clamp and resistor, 24 V supply"
+name = "power box: diode, fuse, stop relay with soft start, brake-energy clamp and resistor, 24 V supply"
 cad = "mock-up"
 sim = ["power box"]
 [[item]]

@@ -39,8 +39,13 @@ FORTH = 0.7                 # share of the electric power that reaches the outpu
 COPPER = [40.0, 40.0, 30.0, 10.0, 10.0, 10.0]   # W lost in each winding at rated torque (assumed, as docs/010)
 IDLE = 5.0                  # W each joint's electronics take, enabled (assumed, as docs/010; the brake's coil is not known)
 INSIDE = 6 * 100e-6         # F: the capacitors inside the six joints. Not known: taken small, which is the bad side here
-STORE = 33e-3               # F: the capacitor bank proposed for the supply board
-CANS = 0.8                  # a capacitor may hold a fifth less than its name says
+T_BOARDS = 3 * 100e-6       # F: capacitors on the three T boards, at the most that docs/015 asks for
+ON_ARM = INSIDE + T_BOARDS
+CONVERTER = 220e-6          # F: at the forearm converter's input (docs/010)
+HOLD_UP = 0.020             # s: how long the supply feeds full load with no mains, at 230 V (its sheet, typical)
+FULL, FULL_AMPS, MAINS = 600.0, 7.5, 230.0      # W out, and what it draws for that at 230 V (its sheet)
+EFFICIENCY = 0.92           # the supply's, at 48 V (its sheet)
+UPS_GAP = 0.010             # s: the longest a line-interactive UPS takes to switch to its battery (makers' sheets: 2 to 8 as a rule, 10 at most)
 STOP = 0.2                  # s: a driven stop of every joint, as docs/007 asks of the emergency stop
 
 
@@ -140,7 +145,7 @@ def figures(stops):
 
     def levels(ax, spread=1.0):
         for level, text, colour, shift in ((ALARM, "60 V: the joints alarm\nand let go", red, 0.0), (SUPPLY_OFF, "55.2 V: the supply\nmay switch off", "#b9770e", 0.7),
-                                           (CLAMP_ON, "54 V: the braking\nmodule starts to burn", green, -0.9), (LINE, "48 V: the supply", grey, 0.0)):
+                                           (CLAMP_ON, "54 V: the braking\nswitch starts to burn", green, -0.9), (LINE, "48 V: the supply", grey, 0.0)):
             ax.axhline(level, color=colour, lw=1.0, ls="--" if level != LINE else "-", zorder=1)
             ax.annotate(text, (1.0, level + shift * spread), xycoords=("axes fraction", "data"), xytext=(6, 0), textcoords="offset points", fontsize=9, color=colour, va="center",
                         annotation_clip=False)
@@ -150,14 +155,14 @@ def figures(stops):
     for (label, back, *_), colour in zip(stops, (blue, "#7b4fa3", "#444")):
         ax.plot(c * 1000, np.sqrt(LINE ** 2 + 2 * back / c), color=colour, lw=2.0, label=f"{label}: {back:.0f} J come back")
     levels(ax, 2.2)
-    for x, text in ((INSIDE * 1000, f"the capacitors inside the six joints (not known:\nassumed). The line would go to {math.sqrt(LINE ** 2 + 2 * stops[0][1] / INSIDE):.0f} V and more"),
-                    (STORE * 1000 + INSIDE * 1000, "with the proposed\ncapacitor bank")):
+    for x, text, side in ((INSIDE * 1000, "inside the six joints\n(not known: assumed)", "right"),
+                          (ON_ARM * 1000, f"and with 100 µF on each T board: the line\nwould still go to {math.sqrt(LINE ** 2 + 2 * stops[0][1] / ON_ARM):.0f} V and more", "left")):
         ax.axvline(x, color=grey, lw=0.9, ls=":")
-        ax.text(x * 1.05, 89.0, text, fontsize=9, color="#555", va="top")
+        ax.text(x * (1.05 if side == "left" else 0.96), 89.0, text, fontsize=9, color="#555", va="top", ha=side)
     ax.legend(loc="center left", fontsize=9.5, frameon=False, bbox_to_anchor=(0.02, 0.55), title="Every joint stops", alignment="left")
     ax.set_xscale("log")
     ax.set_xticks([0.5, 1, 2, 5, 10, 20, 50], ["0.5", "1", "2", "5", "10", "20", "50"])
-    ax.set_xlim(0.4, 60)
+    ax.set_xlim(0.2, 60)
     ax.set_ylim(46, 90)
     ax.set_xlabel("capacitors on the arm's side of the diode, thousandths of a farad", fontsize=10)
     ax.set_ylabel("how high the line goes, V", fontsize=10)
@@ -168,10 +173,9 @@ def figures(stops):
     label, back, times, watts, moving = stops[0]
     fig, ax = plt.subplots(figsize=(11, 5.2))
     for text, store, diode, clamp, colour, style in (
-            ("as bought: no diode, no braking module", INSIDE, False, False, red, "-"),
-            ("diode and braking module (docs/010)", INSIDE, True, True, blue, "-"),
-            ("the same, with the capacitor bank", INSIDE + STORE, True, True, green, "-"),
-            ("capacitor bank, braking module broken", INSIDE + STORE, True, False, "#444", "--")):
+            ("as bought: no diode, no braking switch", INSIDE, False, False, red, "-"),
+            ("diode and T board capacitors, braking switch broken", ON_ARM, True, False, "#444", "--"),
+            ("diode, T board capacitors and braking switch", ON_ARM, True, True, blue, "-")):
         t, v, events, burnt = run(times, watts, store, diode, clamp, seconds=0.3)
         ax.plot(t * 1000, v, color=colour, lw=2.0, ls=style, label=text + ("" if not events else ": " + next((e for e in events if "alarm" in e), events[-1])))
     levels(ax)
@@ -179,7 +183,7 @@ def figures(stops):
     ax.set_xlim(0, 300)
     ax.set_xlabel("thousandths of a second after the stop begins", fontsize=10)
     ax.set_ylabel("the line, V", fontsize=10)
-    ax.legend(loc="lower right", fontsize=9.5, frameon=False, bbox_to_anchor=(0.99, 0.02))
+    ax.legend(loc="upper right", fontsize=9.5, frameon=False, bbox_to_anchor=(0.99, 0.86))
     dress(ax, "The 48 V line while every joint stops from its set speed limit, if nothing were lost on the way")
     fig.tight_layout(rect=(0, 0, 0.87, 1))
     fig.savefig(out / "line-stop.png", dpi=110)
@@ -197,30 +201,27 @@ def main() -> int:
         sure = worst_stop(m, d, joints, speeds, False)
         stops.append((label, back, times, watts, moving))
         alone = math.sqrt(LINE ** 2 + 2 * back / INSIDE)
-        banked = math.sqrt(LINE ** 2 + 2 * back / (INSIDE + STORE))
-        lean = math.sqrt(LINE ** 2 + 2 * back / (INSIDE + CANS * STORE))
+        boards = math.sqrt(LINE ** 2 + 2 * back / ON_ARM)
         need = 2 * back / (CLAMP_ON ** 2 - LINE ** 2)
         under = 2 * back / (ALARM ** 2 - LINE ** 2)
         print(f"  {label:<30} ({'/'.join(f'{s:.0f}' for s in speeds[:4])}°/s), {pose}: {moving:5.1f} J of motion; with the arm's weight helping, at most {back:5.1f} J come back, "
               f"{-watts.min():4.0f} W at the start")
         print(f"  {'':<30} with the losses of docs/010 counted: {sure[0]:4.1f} J. With none, and nothing to burn it, the line would go to {alone:.0f} V on the joints' own capacitors "
-              f"and to {banked:.1f} V with the bank ({lean:.1f} V if its cans hold a fifth less); {need * 1000:.0f} mF keep it under {CLAMP_ON:.0f} V, {under * 1000:.0f} mF under {ALARM:.0f} V")
+              f"and to {boards:.0f} V with those on the T boards; {need * 1000:.0f} mF keep it under {CLAMP_ON:.0f} V, {under * 1000:.0f} mF under {ALARM:.0f} V")
     label, back, times, watts, moving = stops[0]
     print(f"\nThe line during the stop from the set limits, nothing lost on the way ({CLAMP_OHM:.0f} ohm resistor):")
-    for text, store, diode, clamp in (("as bought: no diode, no braking module", INSIDE, False, False),
-                                      ("diode and braking module (docs/010)", INSIDE, True, True),
-                                      ("the same, with the capacitor bank", INSIDE + STORE, True, True),
-                                      ("capacitor bank, braking module broken", INSIDE + STORE, True, False)):
+    for text, store, diode, clamp in (("as bought: no diode, no braking switch", INSIDE, False, False),
+                                      ("diode and braking switch", INSIDE, True, True),
+                                      ("the same, with the T boards' capacitors", ON_ARM, True, True),
+                                      ("the same, braking switch broken", ON_ARM, True, False)):
         t, v, events, burnt = run(times, watts, store, diode, clamp)
         print(f"  {text:<42} highest {v.max():5.1f} V; {burnt:4.1f} J into the resistor; {'; '.join(events) or 'nothing trips'}")
     t, v, events, burnt = run(times, watts, INSIDE + 2e-3, False, False)
     print(f"  {'as bought, if the supply itself holds 2 mF more':<42} highest {v.max():5.1f} V; {'; '.join(events) or 'nothing trips'}")
-    t, v, events, burnt = run(times, watts, INSIDE + CANS * STORE, True, False)
-    print(f"  {'bank a fifth short, braking module broken':<42} highest {v.max():5.1f} V; {'; '.join(events) or 'nothing trips'}")
+    print(f"  with the braking switch broken the arm's capacitors hold {0.5 * ON_ARM * (ALARM ** 2 - LINE ** 2):.1f} J before the joints alarm")
     for k, name in ((1, "rated"), (2, "peak")):
         label, back, times, watts, moving = stops[k]
-        for text, store, clamp in ((f"from the joints' {name} speed, module alone", INSIDE, True), (f"from the joints' {name} speed, bank and module", INSIDE + STORE, True),
-                                   (f"from the joints' {name} speed, bank, module broken", INSIDE + STORE, False)):
+        for text, store, clamp in ((f"from the joints' {name} speed, with the switch", ON_ARM, True), (f"from the joints' {name} speed, switch broken", ON_ARM, False)):
             t, v, events, burnt = run(times, watts, store, True, clamp)
             print(f"  {text:<50} highest {v.max():5.1f} V; {burnt:4.1f} J into the resistor, {burnt / STOP:.0f} W while it lasts; {'; '.join(events) or 'nothing trips'}")
     print(f"  the braking switch stuck on: {LINE ** 2 / CLAMP_OHM:.0f} W into its resistor for as long as the supply is on")
@@ -237,17 +238,28 @@ def main() -> int:
     for text, watts_now in (("the worst move today, 8.7 A", 8.7 * LINE), ("starts at 600°/s², 12 A", 12.0 * LINE), ("15 A, as a hard start with a heavy tool", 15.0 * LINE),
                             ("every joint at its peak torque, standing (a fault)", sum(c * (j["spec"]["peak_torque"] / j["spec"]["rated_torque"]) ** 2 for c, j in zip(COPPER, joints)) + 6 * IDLE)):
         row = []
-        for store in (INSIDE, INSIDE + STORE):
+        for store in (INSIDE, ON_ARM):
             t, v, events, _ = run(np.array([0.0, 10.0]), np.array([watts_now, watts_now]), store, True, False, seconds=3.0, dt=2e-5)
             row.append(events[-1].replace("the brakes close at ", "") if events else f"holds at {v[-1]:.1f} V")
-        print(f"  {text:<52} {watts_now:5.0f} W: {row[0]:>16} on the joints' own capacitors, {row[1]:>16} with the bank")
+        print(f"  {text:<52} {watts_now:5.0f} W: {row[0]:>16} on the joints' own capacitors, {row[1]:>16} with the T boards'")
 
     dynamics.pose(m, d, np.zeros(6))
     still = sum(COPPER[i] * (d.qfrc_inverse[i] / j["spec"]["rated_torque"]) ** 2 + IDLE for i, j in enumerate(joints))
-    print(f"\nThe mains goes while the arm holds 2 kg stretched ({still:.0f} W): the line falls from {LINE:.0f} to {LOW:.0f} V in")
-    for store in (INSIDE, INSIDE + STORE, INSIDE + CANS * STORE):
-        print(f"  {0.5 * store * (LINE ** 2 - LOW ** 2) / still * 1000:5.0f} ms with {store * 1000:.1f} mF   (a driven stop takes up to 0.18 s and gives energy back; the brakes then need 0.15 s to close; "
-              "what the supply's own capacitors add is not counted)")
+    print(f"\nThe 48 V breaks, or the supply dies, while the arm holds 2 kg stretched ({still:.0f} W): the line falls from {LINE:.0f} to {LOW:.0f} V in")
+    for store in (INSIDE, ON_ARM):
+        print(f"  {0.5 * store * (LINE ** 2 - LOW ** 2) / still * 1000:5.0f} ms with {store * 1000:.1f} mF   (a driven stop and the brakes need 330 ms)")
+
+    draws = MAINS * FULL_AMPS
+    print(f"\nThe mains goes, with a UPS in front of the supply. It switches to its battery in {UPS_GAP * 1000:.0f} ms at most; so long the supply feeds the arm by itself:")
+    for text, watts_now in (("holding 2 kg stretched", still), ("the worst move today", 8.7 * LINE), ("the most the set limits allow", most), ("the supply's full load", FULL)):
+        print(f"  {text:<32} {watts_now:4.0f} W: {HOLD_UP * FULL / watts_now * 1000:4.0f} ms, {HOLD_UP * FULL / watts_now / UPS_GAP:4.1f} times the gap; "
+              f"asks {watts_now / EFFICIENCY:4.0f} W and {draws * watts_now / FULL:5.0f} VA of the UPS")
+    print(f"  the supply takes {draws:.0f} VA for {FULL / EFFICIENCY:.0f} W, a power factor of {FULL / EFFICIENCY / draws:.2f}")
+
+    print("\nThe stop relay opens: the arm runs on from what is behind it, down to where the brakes close, in ms")
+    for per in (22e-6, 100e-6, 220e-6, 1000e-6):
+        left = 0.5 * (INSIDE + CONVERTER + 3 * per) * (LINE ** 2 - BRAKE_SHUT ** 2) * 1000
+        print(f"  {per * 1e6:5.0f} µF on each T board: {left / (6 * IDLE):4.0f} idle, {left / still:4.0f} holding 2 kg stretched, {left / most:4.1f} at the set limits")
     figures(stops)
     return 0
 
