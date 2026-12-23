@@ -1,11 +1,11 @@
 # How each thing is held that has no screw of its own in CAD/mounts.py. CAD/fit.py fails on anything that is in neither place.
 
 [[held]]
-things = ["stop pin 1", "stop pin 2", "stop pin 3", "stop pin 4", "locating pin 1, forearm end wall", "locating pin 2, forearm end wall", "locating pin 1, stop key", "locating pin 2, stop key"]
+things = ["stop pin 1", "stop pin 2", "stop pin 3"]
 by = "pressed into their holes (CAD/dims.py)"
 [[held]]
-things = ["stop ring 1", "stop ring 2", "stop ring 3", "stop ring 4", "stop washer"]
-by = "loose on their pins, the elbow's glued on"
+things = ["stop ring 1", "stop ring 2", "stop ring 3", "stop ring 4"]
+by = "loose on their pins; the elbow's on its screw's thread, glued to the arm"
 [[held]]
 things = ["bush in the base plate", "slip ring", "slip ring, holder", "wire clamp, base"]
 by = "their flange, which has two screws; the wire clamp stands on the bush"
@@ -43,3 +43,12 @@ by = "three hand screws in the tool flange, and two pins"
 [[held]]
 things = ["gripper, tool plate, lobe 4", "hotend, tool plate, lobe 4"]
 by = "one piece with the tool plate"
+[[held]]
+things = ["wire clamp, forearm's wrist end", "wire bridge, forearm, beam 1", "wire bridge, forearm, beam 2"]
+by = "one printed piece with the bridge's two feet, which have a screw each"
+[[held]]
+things = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4"]
+by = "their own M3 thread, in four of the bar's spare ones"
+[[held]]
+things = ["forearm board, at the converter's pins"]
+by = "solder on the converter's nine pins"

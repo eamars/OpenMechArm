@@ -173,12 +173,6 @@ material = "aluminium"
 step = "shoulder/upper-arm-spacer"
 
 [[part]]
-name = "upper arm key"
-moves_with = "J2"
-material = "aluminium"
-step = "shoulder/upper-arm-key"
-
-[[part]]
 name = "forearm"
 moves_with = "J3"
 material = "aluminium"

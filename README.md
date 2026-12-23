@@ -5,13 +5,13 @@ with the tool face 640 mm out from its base axis.
 
 ![The arm as drawn, from both sides](docs/pictures/arm.png)
 
-Dark: metal and joints. Red and yellow: wires and what holds them. The printed skin is not drawn yet. Blue: cameras, mock-ups for now. Orange: the hard stops' rubber rings.
+Dark: metal and joints. Red and yellow: wires and what holds them. Green: boards; the big box on the forearm is the room kept free for one that is not designed yet. The printed skin is not drawn yet. Blue: cameras, mock-ups for now. Orange: the hard stops' rubber rings.
 
 ## Where it stands, 2026-12-24
 
 - **Drawn and checked on paper.** Nothing is bought or made. No joint has been on a bench, so every figure rests on EYOU's published ones.
 - **The motors are chosen** from what EYOU's Taobao shop lists. The wrist was redrawn for them.
-- **The upper arm is one solid bar** (2026-12-24). Metal is the skeleton; the printed skin round it is designed again.
+- **The upper arm and the forearm are solid bars** (2026-12-24). Metal is the skeleton; the printed skin round it is designed again.
 - **Next:** the arm's look and its skin, which are the owner's; the shop drawings; the products in the BOM that are not chosen yet. All of it is in [`docs/todo.md`](docs/todo.md).
 
 | Look here | For |

@@ -67,6 +67,8 @@ def screw_places(group, drawn, joints):
         over = [p for g in SCREWS if g[8] is None and g[5] != part and np.array(g[9], float) @ into > 1 - 1e-3
                 for p in seats(drawn[g[5]], g[6], g[9], None, 0)]
         at = [p for p in at if not any(np.linalg.norm(np.cross(q - p, into)) < .3 and (q - p) @ into < 0 for q in over)]
+        ring = [p for g in SCREWS if g[8] and g[5:7] == (part, d) and g[9] == group[9] for p in seats(drawn[part], d, into, joints[g[8][0]], g[8][1])]
+        at = [p for p in at if not any(np.linalg.norm(q - p) < .3 for q in ring)]      # a joint's own screws, where they are the same size
     return at, into
 
 

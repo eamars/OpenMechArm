@@ -45,7 +45,7 @@ TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater", "nozzle"), ("camera
             *((f"{t}, tool plate", f"{t}, tool plate, lobe {i}") for t in ("gripper", "hotend") for i in (1, 2, 3, 4)),
             *((f"{t}, tool plate, lobe 2", f"{t}, tool plate, lobe 4") for t in ("gripper", "hotend")),
             ("gripper, motor", "gripper, motor plug"),
-            ("gripper, spring", "gripper, rails and racks"), ("gripper, finger +", "gripper, finger +, ledge"), ("converter", "forearm board"),
+            ("gripper, spring", "gripper, rails and racks"), ("gripper, finger +", "gripper, finger +, ledge"), ("converter", "forearm board, at the converter's pins"),
             ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"),
             *((f"base camera, {s}, neck", f"base camera post, {s}, column") for s in ("open side", "upper arm's side")),
             *((f"shoulder camera, {s}, neck", f"camera yoke, post, {s}") for s in ("open side", "upper arm's side"))]

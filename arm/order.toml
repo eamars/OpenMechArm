@@ -78,12 +78,12 @@ adds = ["J2 plug, power", "J2 plug, cap", "J2 plug, CAN", "J2 plug, CAN 2", "J2 
         "wire clamp, shoulder joint's back", "stop ring 2", "stop ring 3", "T board, shoulder", "T board carrier, shoulder", "T board carrier, shoulder, foot"]
 [[step]]
 apart = "upper arm"
-do = "Press the elbow's stop pin into the bare upper arm until 16 mm stand out: a printed 16 mm gauge beside it, or a caliper. Press the stop key's two dowels into the arm, 7.5 mm standing out; the key slides over them. Its two screws, with thread glue"
-adds = ["upper arm", "stop pin 4", "upper arm key", "locating pin 1, stop key", "locating pin 2, stop key"]
-screws = ["stop key to upper arm"]
+do = "The elbow's stop screw, M8 x 40, into the upper arm from its outer face, thread glue on it, 12 N·m. Its head disappears in the recess, its end stands 18.5 mm out of the inner face"
+adds = ["upper arm"]
+screws = ["elbow's stop in the upper arm"]
 [[step]]
 takes = ["upper arm"]
-do = "The spacer and the upper arm onto the shoulder joint, screws from outside. A turned plug through both bores centres the arm while they are tightened; then it comes out, the wires go through and the clamp behind the joint is closed"
+do = "The spacer and the upper arm onto the shoulder joint, the spacer's key along the arm and between the two stop rings, screws from outside. A turned plug through both bores centres the arm while they are tightened; then it comes out, the wires go through and the clamp behind the joint is closed"
 adds = ["upper arm spacer", "wires, through the shoulder joint"]
 screws = ["upper arm to shoulder joint"]
 [[step]]
@@ -91,16 +91,16 @@ do = "The elbow joint into the upper arm from outside, its sockets towards the f
 adds = ["J3"]
 screws = ["elbow joint to upper arm"]
 [[step]]
-do = "An M8 washer over the elbow's stop pin, then its ring, glued, down onto the washer. The forearm onto the elbow joint, centred by its plug like the upper arm; no wire goes through the elbow before that"
-adds = ["stop washer", "stop ring 4", "forearm"]
+do = "The elbow's stop ring over the end of its screw, glued to the arm. The forearm onto the elbow joint, centred by its plug like the upper arm; no wire goes through the elbow before that"
+adds = ["stop ring 4", "forearm"]
 screws = ["forearm to elbow joint"]
 [[step]]
-do = "In the forearm's pocket: the converter on its heat pad, the clamp, the earth lug, which J4 will hide"
-adds = ["converter", "wire clamp, forearm's elbow end", "earth lug, forearm"]
+do = "On the forearm's bar: the converter on its heat pad, with what is soldered to its pins, its four screws without washers, the clamp, the earth lug"
+adds = ["converter", "forearm board, at the converter's pins", "wire clamp, forearm's elbow end", "earth lug, forearm"]
 [[step]]
 apart = "wrist"
-do = "The wrist is built on the bench, the end wall held in a vice by its edges. Press the two locating pins into the end wall. J4 into it from behind, its power sockets on the open side, away from the forearm, screws from the front"
-adds = ["forearm end wall", "locating pin 1, forearm end wall", "locating pin 2, forearm end wall", "J4"]
+do = "The wrist is built on the bench, the end wall held in a vice by its edges. J4 into it from behind, its power sockets on the open side, away from the forearm, screws from the front"
+adds = ["forearm end wall", "J4"]
 screws = ["J4 to end wall"]
 [[step]]
 apart = "wrist"
@@ -147,13 +147,16 @@ do = "The wires into the flange's slot and up through the holder. Only now solde
 adds = ["tool plug, holder", "flange board", "flange board, parts", "tool plug, arm side", "wires, flat in the tool flange's slot, to the plug", "wires, flat, up into the tool plug"]
 [[step]]
 takes = ["wrist"]
-do = "The wrist onto the forearm as one piece: its wires into the pocket first, then the wall onto its two pins, six screws at 3 N·m. Prop the forearm from below while pushing. With J5 a quarter turn aside a driver with a 100 mm bit reaches three of them. For the other three J5 is driven to the other side, the bench lead still on. The prop stays until all six are in. A dummy joint is turned by hand"
+do = "The wrist onto the forearm as one piece: its wires over the bar first, then the wall's tongue between the fork's two sides, where it carries the wrist, and six screws, thread glue on them, 2 N·m. Prop the forearm from below while pushing. Afterwards the wrist is measured again, as after every time it was off. With J5 a quarter turn aside a driver with a 100 mm bit reaches three of them. For the other three J5 is driven to the other side, the bench lead still on. The prop stays until all six are in. A dummy joint is turned by hand"
 adds = []
 screws = ["end wall to forearm"]
 [[step]]
-do = "In the forearm: the plugs into J4's first sockets, then the board over the converter with everything that ends on it. Behind the board the plugs have 11 mm"
+do = "On the forearm: the plugs into J4's first sockets. The wires out of J4 into the bridge over the converter, and those out of the elbow into their clamp. All of them hang free until the board is on"
 adds = ["J4 plug, power", "J4 plug, CAN", "J4 plug, safety", "wires, power to J4",
-        "forearm board", "wire clamp, forearm board", "wires, through the elbow joint", "wires, elbow joint to forearm board", "wires, forearm board to J4 and through it"]
+        "wire bridge, forearm, foot 1", "wire bridge, forearm, foot 2", "wire bridge, forearm, beam 1", "wire bridge, forearm, beam 2", "wire clamp, forearm's wrist end", "wires, through the elbow joint", "wires, elbow joint to forearm board", "wires, forearm board to J4 and through it"]
+[[step]]
+do = "The forearm board on its standoffs over all of it, with everything that ends on it"
+adds = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4", "forearm board"]
 [[step]]
 do = "On the upper arm's outer face: the clamp, the earth lug, the wires between the two rows of threads, the elbow's T beside them. J3's plugs and its tap, the clamp on its back"
 adds = ["wire clamp, upper arm's shoulder end", "earth lug, upper arm", "wires, shoulder joint to elbow joint", "trunk T, elbow", "T board, elbow",

@@ -42,23 +42,10 @@ YIELD = 275.0        # MPa, 6061-T6
 BEARING = 386.0      # MPa, 6061-T6 under a screw head
 FRICTION = 0.15
 PROOF = {"8.8": 580.0, "12.9": 970.0}   # MPa
-STRESS_AREA = {"M3": 5.03, "M4": 8.78, "M6": 20.1}   # mm²
-HEAD_D = {"M3": 5.5, "M4": 7.0, "M6": 10.0}
-PIN_SHEAR = 400.0    # MPa, a hardened dowel pin, taken low
-PIN_BEND = 1000.0    # MPa, the same
-
-
-def tray(width, thick, rim, floor):
-    """A bar with one pocket: section moduli (mm³) bent on edge and across its thickness, and the
-    twisting moment per MPa (mm³)."""
-    inside = width - 2 * rim
-    area = 2 * rim * thick + inside * floor
-    y = (2 * rim * thick * thick / 2 + inside * floor * floor / 2) / area
-    across = (2 * (rim * thick ** 3 / 12 + rim * thick * (thick / 2 - y) ** 2)
-              + inside * floor ** 3 / 12 + inside * floor * (y - floor / 2) ** 2)
-    on_edge = (thick * width ** 3 - (thick - floor) * inside ** 3) / 12
-    twist = (2 * thick * rim ** 3 + inside * floor ** 3) / 3
-    return on_edge / (width / 2), across / max(y, thick - y), twist / max(rim, floor)
+STRESS_AREA = {"M3": 5.03, "M6": 20.1}   # mm²
+HEAD_D = {"M3": 5.5, "M6": 10.0}
+PIN_BEND = 1000.0    # MPa, a hardened dowel pin, taken low
+SCREW_YIELD, M8_CORE = 1080.0, 6.47     # MPa, class 12.9; mm, an M8 thread's core
 
 
 def preload(size, grade="12.9"):
@@ -81,7 +68,7 @@ def main() -> int:
     out.append(("output screws", "slip about the axis, 8 x M3 on Ø44", LIMIT_TORQUE, 8 * f3 * FRICTION * r_out, "N·m"))
     out.append(("output screws", "most-loaded screw under the bearing's limit", 2 * limit / (8 * r_out), f3, "N"))
     # M3 as the joints' maker has them tightened; M4 and M6, between our own parts, as the sums here take them: as class 8.8
-    for size, hole, grade in (("M3", D.M3_HOLE, "12.9"), ("M4", D.M4_HOLE, "8.8"), ("M6", D.POST_SCREW_HOLE, "8.8")):
+    for size, hole, grade in (("M3", D.M3_HOLE, "12.9"), ("M6", D.POST_SCREW_HOLE, "8.8")):
         area = math.pi / 4 * (HEAD_D[size] ** 2 - hole ** 2)
         out.append(("under a screw head", f"{size} head on aluminium, tightened as {grade}", preload(size, grade) / area, BEARING, "MPa"))
 
@@ -100,21 +87,23 @@ def main() -> int:
          + 2 * D.SIDE * depth ** 3 / 12 + a_walls * (D.FLOOR + depth / 2 - y_bar) ** 2)
     out.append(("bracket 2", "channel bent towards its open side", limit * 1000 * (D.FLOOR + depth - y_bar) / i, YIELD, "MPa"))
 
-    # --- the forearm: a pocketed bar on the elbow joint's output, with an end wall that holds J4
+    # --- the forearm: a solid bar on the elbow joint's output, a fork round J4, and the end wall across it that holds J4
     j3 = by_name["J3"]["spec"]
     elbow_torque = j3["momentary_torque"]
     out.append(("forearm", "elbow joint's output screws slipping, 16 x M3 on Ø54", elbow_torque, 16 * f3 * FRICTION * 0.027, "N·m"))
     out.append(("forearm", "most-loaded elbow screw under the elbow bearing's limit", 2 * j3["bending_moment"] / (16 * 0.027), f3, "N"))
-    edge, across, twist = tray(D.FOREARM_WIDE, D.FOREARM_THICK, D.FOREARM_RIM, D.FOREARM_FLOOR)
+    wide, thick = D.FOREARM_BAR, D.FOREARM_FLAT
+    edge, across, twist = thick * wide ** 2 / 6, wide * thick ** 2 / 6, wide * thick ** 2 / (3 + 1.8 * thick / wide)
     out.append(("forearm", "bent on edge by the elbow's limit torque", elbow_torque * 1000 / edge, YIELD, "MPa"))
     out.append(("forearm", "bent across its thickness by J4's bearing limit", limit * 1000 / across, YIELD, "MPa"))
     out.append(("forearm", "twisted by J4's limit torque", LIMIT_TORQUE * 1000 / twist, 0.58 * YIELD, "MPa"))
-    f4 = preload("M4", "8.8")
+    prongs = 2 * (D.FOREARM_WIDE / 2 - D.FORK_BED[0][1]) * D.FOREARM_THICK ** 2 / 6       # at their thinnest all the way down
+    out.append(("forearm", "the fork's two sides bent by J4's bearing limit", limit * 1000 / prongs, YIELD, "MPa"))
     places = [(y, side * z) for y, z in D.WALL_SCREWS for side in (-1, 1)]      # from J4's axis
-    slip = sum(f4 * FRICTION * math.hypot(y, z) / 1000 for y, z in places)
-    out.append(("forearm", "end wall's screws slipping, 6 x M4, its two pins not counted", LIMIT_TORQUE, slip, "N·m"))
+    slip = sum(f3 * FRICTION * math.hypot(y, z) / 1000 for y, z in places)
+    out.append(("forearm", "end wall's screws slipping, 6 x M3, its tongue not counted", LIMIT_TORQUE, slip, "N·m"))
     y_out = by_name["J3"]["output_face"][1]
-    opens = min(sum(f4 * abs(pivot - y) / 1000 for y, _ in places) for pivot in (y_out, y_out - D.FOREARM_THICK))
+    opens = min(sum(f3 * abs(pivot - y) / 1000 for y, _ in places) for pivot in (y_out, y_out - D.FOREARM_THICK))
     out.append(("forearm", "end wall opening at one edge under J4's bearing limit", limit, opens, "N·m"))
     # the end wall is weakest where J4's pocket thins it, level with the edge of the bore
     chord = 2 * math.sqrt((spec["ring_d"] / 2) ** 2 - ((spec["out_d"] + D.BORE_EXTRA) / 2) ** 2)
@@ -159,19 +148,25 @@ def main() -> int:
         for what, n, circle in (("ring", 12, {"J1": 84, "J2": 84, "J3": 74}[name]), ("output", {"J1": 14, "J2": 16, "J3": 16}[name], {"J1": 62, "J2": 62, "J3": 54}[name])):
             r = circle / 2000
             out.append(("hard stops", f"{joint} joint's {what} screws slipping, twisted and pushed sideways, {n} x M3", hit["gear"] + hit["bearing"] * r, n * f3 * FRICTION * r, "N·m"))
-        deep = {"J1": D.PHU20_SEAT + D.TOP_POCKET, "J2": D.PHU20_SEAT + D.SHOULDER_COLLAR, "J3": D.FOLD_PIN_LONG - D.FOLD_PIN_OUT}[name]
-        arm_ = D.STOP_RING_OFF[name] + long / 2
-        out.append(("hard stops", f"{name}'s pin bent", force * arm_ / (math.pi * D.STOP_PIN ** 3 / 32), PIN_BEND, "MPa"))
+        deep = {"J1": D.PHU20_SEAT + D.TOP_POCKET, "J2": D.PHU20_SEAT + D.SHOULDER_COLLAR, "J3": D.FOLD_THREAD}[name]
+        arm_ = D.STOP_RING_OFF + long / 2
+        if name == "J3":            # a screw, drawn tight: its own pull and the hit's bending, both on the thread's core
+            pull = D.FOLD_TORQUE / (.2 * D.STOP_PIN / 1000)
+            out.append(("hard stops", "J3's screw pulled and bent, class 12.9", pull / (math.pi / 4 * M8_CORE ** 2) + force * arm_ / (math.pi * M8_CORE ** 3 / 32), SCREW_YIELD, "MPa"))
+        else:
+            out.append(("hard stops", f"{name}'s pin bent", force * arm_ / (math.pi * D.STOP_PIN ** 3 / 32), PIN_BEND, "MPa"))
         press = force / (D.STOP_PIN * deep) * (1 + 6 * (arm_ + deep / 2) / deep)
-        out.append(("hard stops", f"{name}'s pin pressed into the edge of its hole", press, BEARING, "MPa"))
+        out.append(("hard stops", f"{name}'s {'screw' if name == 'J3' else 'pin'} pressed into the edge of its hole", press, BEARING, "MPa"))
         if name == "J1":
             near, far, half = D.TURN_LUG
             out.append(("hard stops", "the lug under the foot, bent", force * (D.FOOT_RAISE + 2.0) / ((far - near) * (2 * half) ** 2 / 6), YIELD, "MPa"))
         if name == "J2":
-            # the ring hits the key between its two dowels and off the arm's face: they carry the push, the two screws the tilt
-            out.append(("hard stops", "the key's two dowels, sheared", force / (2 * math.pi / 4 * D.KEY_DOWEL ** 2), PIN_SHEAR, "MPa"))
-            out.append(("hard stops", "the key's two dowels, pressed into the upper arm's floor", force / (2 * D.KEY_DOWEL * D.UPPER_FLOOR), BEARING, "MPa"))
-            out.append(("hard stops", "the key's two screws pulled as it tilts about its edge, both", force * D.KEY_THICK / 2 / D.KEY[2], 2 * f3, "N"))
+            # the ring hits the key beside the spacer: the web between them bends on edge and twists, and the joint's sixteen screws hold the
+            # spacer by friction, reckoned on one of its two faces
+            wide, r = 2 * D.KEY[2], j2["out_d"] / 2
+            out.append(("hard stops", "the key's web, bent on edge", force * (D.KEY_PIN_R - r) / (D.SPACER * wide ** 2 / 6), YIELD, "MPa"))
+            out.append(("hard stops", "the key's web, twisted", force * D.KEY_THICK / 2 / (wide * D.SPACER ** 2 / (3 + 1.8 * D.SPACER / wide)), 0.58 * YIELD, "MPa"))
+            out.append(("hard stops", "the spacer slipping under the key, 16 x M3 on Ø62", force * (D.KEY_PIN_R + 31.0) / 1000, 16 * f3 * FRICTION * 0.031, "N·m"))
 
     print("Strength at each joint's own limit\n")
     worst = float("inf")

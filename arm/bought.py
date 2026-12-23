@@ -100,7 +100,7 @@ def _plugs(kinds, joint, spec, frame):
 
 
 def _stops(joints):
-    """The hard stops' pins and rings, and the locating pins of the forearm end wall and the stop key, from the sizes in dims.py."""
+    """The hard stops' pins and rings, from the sizes in dims.py. The elbow's ring sits on a screw of CAD/screws.py."""
     at = {n: (np.array(j["output_face"], float), np.array(j["axis"], float), j["spec"]) for n, j in joints.items()}
     ring = {n: c - a * s["ring_to_output"] for n, (c, a, s) in at.items()}
     D, places = dims, []
@@ -111,30 +111,15 @@ def _stops(joints):
         places.append(("J2", "J1", [c[0] + side * D.KEY_PIN_R * np.cos(turn), ring["J2"][1] + D.PHU20_SEAT, c[2] - D.KEY_PIN_R * np.sin(turn)],
                        [0, 1, 0], D.KEY_PIN_OUT, 24.0))
     c = at["J3"][0]
-    places.append(("J3", "J2", [c[0] - D.FOLD_PIN_AT, ring["J3"][1] - D.PHU17_SEAT, c[2]], [0, -1, 0], D.FOLD_PIN_OUT, D.FOLD_PIN_LONG))
+    places.append(("J3", "J2", [c[0] - D.FOLD_AT, ring["J3"][1] - D.PHU17_SEAT, c[2]], [0, -1, 0], 0.0, 0.0))
     for i, (name, on, foot, along, stands, long) in enumerate(places, 1):
         foot, along, (d, high, _) = np.array(foot, float), np.array(along, float), D.STOP_RING[name]
         rod = lambda n, a, b, d, bore, density, **more: dict(
             name=n, on=on, hot=None, kind="cylinder", ends=(foot + a * along, foot + b * along), d=d, bore=bore,
             mass=density * np.pi / 4 * (d ** 2 - bore ** 2) * (b - a), **more)
-        yield rod(f"stop pin {i}", stands - long, stands, D.STOP_PIN, 0.0, screws.STEEL)
-        off = D.STOP_RING_OFF[name]
-        if name == "J3":
-            wide, hole, off = D.STOP_WASHER
-            yield rod("stop washer", 0.0, off, wide, hole, screws.STEEL)
-        yield rod(f"stop ring {i}", off, off + high, d, D.STOP_PIN, 1.2e-6, stops=name)
-    c, inner = at["J2"][0], ring["J3"][1] - D.PHU17_SEAT             # the upper arm's inner face, where the key lies
-    for i, side in enumerate((-1, 1), 1):
-        a = np.array([c[0] + D.KEY_DOWEL_AT[0], inner - D.KEY_THICK + .5, c[2] + side * D.KEY_DOWEL_AT[1]])
-        yield dict(name=f"locating pin {i}, stop key", on="J2", hot=None, kind="cylinder", d=D.KEY_DOWEL, bore=0.0, ends=(a, a + [0, 12.0, 0]),
-                   mass=screws.STEEL * np.pi / 4 * D.KEY_DOWEL ** 2 * 12.0)
-    c, end = at["J4"][0], ring["J4"][0] + D.SEAT - D.WALL_THICK
-    for i, side in enumerate((-1, 1), 1):
-        across, up = D.WALL_PIN_AT
-        a = np.array([end - D.WALL_PIN_DEEP, c[1] + across, c[2] + side * up])
-        yield dict(name=f"locating pin {i}, forearm end wall", on="J3", hot=None, kind="cylinder", d=D.WALL_PIN, bore=0.0,
-                   ends=(a, a + [D.WALL_PIN_DEEP + D.WALL_THICK, 0, 0]),
-                   mass=screws.STEEL * np.pi / 4 * D.WALL_PIN ** 2 * (D.WALL_PIN_DEEP + D.WALL_THICK))
+        if long:
+            yield rod(f"stop pin {i}", stands - long, stands, D.STOP_PIN, 0.0, screws.STEEL)
+        yield rod(f"stop ring {i}", D.STOP_RING_OFF, D.STOP_RING_OFF + high, d, D.STOP_PIN, 1.2e-6, stops=name)
 
 
 def _screws(joints):

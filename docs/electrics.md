@@ -105,6 +105,9 @@ bought parts, and the threads for the boards are in the metal from the start.
 | Flange board | one | the tool plug's holder | tool plug, motion sensor, lights, CAN C's end resistor |
 | Supply board | one, last | the braking module and the CAN adapter | a switch that measures the current, the braking switch, the adapter for three CAN lines, the clock and the cameras' trigger |
 
+**The forearm board has no shape yet.** The forearm leaves it all the room there is, 131 x 92 x 40 mm, over the converter and the wires, 28.5 mm off the bar on standoffs. The wires
+are clamped to the bar, not to the board. The converter's pins end below that room, so they get a small board of their own or stiff wires up.
+
 **What a circuit must respect**
 
 1. Everything on the trunk sees up to 60 V when the arm brakes. Parts for 80 V. Printer toolhead boards are 12 to 24 V parts.

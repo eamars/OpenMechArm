@@ -15,8 +15,9 @@ print them from the drawn parts (`python check.py -v`). The main ones are in the
 | Metal and plastic | metal is the skeleton, printed parts are the skin. Strength is reckoned on the bare metal; the skin counts as dead weight only | owner, 2026-12-24 |
 | Upper arm | one solid bar, 52 mm wide and 30 thick between two round ends. No pocket, no lid, no channel for the cable | alone it is as stiff as the pocketed bar with its 2 mm lid was, and stronger, for 0.3 kg more. The skin will hide the cable (owner, 2026-12-24) |
 | Holes on the upper arm | two rows of ten M3 threads, 19 mm apart along the bar and 30 across, on the outer face | one pattern for wire clips, boards and later the skin. The T board's two holes are two steps apart |
-| Forearm | a 30 mm plate with one deep pocket | the cable runs in the pocket; two tall edges make it stiff without weight |
-| Forearm's end | two pieces: the plate and an end wall, six M4 and two Ø4 pins | in one piece a cutter would have to reach 165 mm along the plate to make J4's seat |
+| Forearm | one flat solid bar, 80 mm wide and 20 thick, that opens into a fork round J4. No pocket and no walls | the wires out of J4's back need a straight run and hands need to reach its plugs, so nothing stands beside them. What the thinner bar frees goes to the forearm board (owner, 2026-12-24) |
+| Holes on the forearm | two rows of six M3 threads, 19 mm apart along the bar and 69 across, and two on each side of the fork | outside the converter and the elbow screws, so that a board and the wire bridge can stand over both |
+| Forearm's end | two pieces: the bar and an end wall with six M3 x 20. A tongue on the wall lies between the fork's two sides; no pins | in one piece a cutter would have to reach 165 mm along the bar to make J4's seat |
 | Brackets | each from one block | bolted plates come out heavier, or weak where a thin edge has to carry bending |
 | Bought tube for the forearm | dropped | friction alone would have set its turn and its length |
 | Finish on the metal | none: as machined | any finish moves the fits (owner, 2026-12-23) |
@@ -41,17 +42,19 @@ The same two features repeat everywhere.
 seat. A rim over at least 3/5 of the register's length, flat and round to 0.01 mm on PHU joints. It says the rim also passes the bending load to the bearing, so
 the parts without a rim go against its advice. If that turns out to matter, in order of cost:
 
-1. plate milled flat by its supplier, and a turned spacer instead of a laser-cut one;
+1. plate milled flat by its supplier, and the spacer's two faces ground;
 2. the two seats skimmed, one more clamping on each bar;
 3. at the shoulder, a turned ring with a rim in place of the spacer.
 
 ## Hard stops and zero pins
 
-- **J1, J2 and J3 have hard stops** just outside their software limits: a hardened Ø8 pin, pressed in, with a thick polyurethane ring that a flat face runs into.
+- **J1, J2 and J3 have hard stops** just outside their software limits: a thick polyurethane ring that a flat face runs into. At J1 and J2 it sits on a hardened Ø8 pin, pressed in; at J3 on an M8 x 40
+  whose head is pulled tight in a recess on the upper arm's outer face.
+- **The shoulder's stop key is one piece with the spacer.** The joint's own sixteen screws hold it: no pins and no screws of its own.
 - **They are sized for a runaway,** with the motor still pushing. That only holds with the speed and torque limits of `arm/arm.toml` set in the drives.
   The controller has to read them back before it lets a joint move.
 - **How stiff the rubber is, is assumed.** One ring squeezed in a vice on a scale settles it.
-- **The pins are pressed into the bare parts,** never through a mounted joint: that takes more force than its bearing allows.
+- **J1's and J2's pins are pressed into the bare parts,** never through a mounted joint: that takes more force than its bearing allows.
 - **J4, J5 and J6 have no stop.** J4 and J6 are held to ±170° in software. More than ±180° is not safe: after a power cut the output encoder only knows the angle within one turn.
 - **Zero:** a pin that slides through both sides of a joint, Ø4 at J1 to J3, Ø3 at the wrist.
 
@@ -76,12 +79,12 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - Tool flange: where a wire slot runs into the centre recess, the tip rounded to R0.5.
 - A 0.3 mm lead-in at the mouth of each joint pocket.
 - No burr where a hole comes out on a seat. On five of the six seats every hole does.
-- The spacer: both faces flat and parallel, no burr.
+- The spacer: both faces of its 4 mm disc flat and parallel, no burr.
 - Which pin holes are pressed and which slide: the table in `accuracy.md`.
 - The four posts: one length, as a set.
 - Base plate: M3 threads 7 mm deep and no deeper. Shoulder bracket's rear edge: a cutting tap, only 1 mm of metal is left.
 - Wrist bracket 1: stock for the vice is left under J4's face and faced off last. Never gripped across J5's pocket.
-- Upper arm: 20 screw holes are sunk 25 mm deep from the outer face, Ø6.5, flat at the bottom. That is all a Ø6 cutter reaches.
+- Upper arm: 16 screw holes are sunk 25 mm deep from the outer face, Ø6.5, flat at the bottom. That is all a Ø6 cutter reaches.
 - Slopes may be left in steps.
 - One bare spot for a toothed washer under each joint, and one under each earth lug. The wire slots' edges broken by hand.
 - Marks: the top plate's front, and the side each joint's sockets point to.

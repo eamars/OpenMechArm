@@ -54,7 +54,7 @@ FAN = 20.0                  # W/m2.K where a small fan blows over a joint's hous
 # the metal between the joints: (name, the drawn parts in it, the joint whose ring it holds, the joint whose output it sits on)
 METAL = [("base", ("base plate", "base top", "base post 1", "base post 2", "base post 3", "base post 4"), "J1", None),
          ("shoulder bracket", ("shoulder bracket",), "J2", "J1"),
-         ("upper arm", ("upper arm", "upper arm spacer", "upper arm key"), "J3", "J2"),
+         ("upper arm", ("upper arm", "upper arm spacer"), "J3", "J2"),
          ("forearm", ("forearm", "forearm end wall"), "J4", "J3"),
          ("wrist bracket 1", ("wrist bracket 1",), "J5", "J4"),
          ("wrist bracket 2", ("wrist bracket 2",), "J6", "J5"),

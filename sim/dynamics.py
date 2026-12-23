@@ -493,8 +493,8 @@ def stop_places():
     j = {j["name"]: j["spec"] for j in sizing.load(REPO / "arm" / "arm.toml", REPO / "arm" / "joints.toml")[1]}
     lever = lambda at, half, name: math.sqrt(at ** 2 - (half + r[name]) ** 2)
     long = {name: ring[1] for name, ring in D.STOP_RING.items()}
-    end = {name: long[name] + D.STOP_RING_OFF[name] for name in long}           # how far each ring reaches from its pin's face
-    at = {"J1": lever(D.TURN_PIN_AT, D.TURN_LUG[2], "J1"), "J2": lever(D.KEY_PIN_R, D.KEY[2], "J2"), "J3": lever(D.FOLD_PIN_AT, D.FOREARM_WIDE / 2, "J3")}
+    end = {name: long[name] + D.STOP_RING_OFF for name in long}           # how far each ring reaches from its pin's face
+    at = {"J1": lever(D.TURN_PIN_AT, D.TURN_LUG[2], "J1"), "J2": lever(D.KEY_PIN_R, D.KEY[2], "J2"), "J3": lever(D.FOLD_AT, D.FOREARM_WIDE / 2, "J3")}
     key = math.sqrt(D.KEY[0] ** 2 - D.KEY[2] ** 2)                  # where the corners of its round inner end are
     return {"J1": (at["J1"], end["J1"] - D.TURN_LUG_CLEAR, at["J1"] - D.TURN_LUG[0], D.TURN_LUG[1] - at["J1"]),
             "J2": (at["J2"], end["J2"] - D.KEY_CLEAR, at["J2"] - key, D.KEY[1] - at["J2"]),

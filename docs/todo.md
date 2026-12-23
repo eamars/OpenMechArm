@@ -5,8 +5,8 @@ The one list. A line goes when it is done; git keeps it. What has to be bought a
 ## 1. Before the metal is ordered
 
 - [ ] The look is with the owner ([`looks.md`](looks.md)). Until it is settled, only what the new motors force is redrawn.
-- [ ] The skin is designed again (owner, 2026-12-24); the old covers are out. **Before the metal is ordered:** only the upper arm has threads to spare for it, the other parts need holes. With it: seats for two small fans, 1.5 mm to the boards, and the loads summed again with its weight.
-- [ ] The Fusion model follows the STEP files: it still has the old upper arm, its lid and the covers.
+- [ ] The skin is designed again (owner, 2026-12-24); the old covers are out. **Before the metal is ordered:** only the upper arm and the forearm have threads to spare for it, the other parts need holes. With it: seats for two small fans, 1.5 mm to the boards, and the loads summed again with its weight.
+- [ ] The Fusion model follows the STEP files: it still has the old upper arm, its lid, the old forearm and the covers.
 - [ ] The review of fasteners and small parts, with the owner ([`fasteners.md`](fasteners.md)). Closed when each point there is decided and drawn.
 - [ ] The owner weighs the three third clampings again.
 - [ ] The ISO 9409 pattern checked against the standard or a bought tool.
@@ -19,7 +19,7 @@ The one list. A line goes when it is done; git keeps it. What has to be bought a
 - [ ] A camera chosen, and its printed head, the posts and the yoke drawn as parts. Then `python CAD/fasteners.py` prints "first value" beside none of their screws.
 - [ ] The shoulder cameras' cables, and those of the low ones, drawn.
 - [ ] A holder or clamp within 30 mm of each friction plug, and that rule in `CAD/room.py`.
-- [ ] What holds the forearm board, and the clamps on the backs of J2 and J3. EYOU's M2 threads there are not used unless its manual allows it; until then a printed bridge.
+- [ ] What holds the clamps on the backs of J2 and J3. EYOU's M2 threads there are not used unless its manual allows it; until then a printed bridge.
 - [ ] Each of our boards laid out inside its room (the owner).
 - [ ] A thin sleeve over the four safety wires through the bores of J1 to J3, so that the trunk cannot rub through to them. It fits: J1 would be 38 % full.
 

@@ -6,19 +6,18 @@ them (outside Fusion). Millimetres. docs/mechanics.md says why the parts are as 
 
 # ================================================================ holes the parts share
 
-M3_TAP, M4_TAP = 2.5, 3.3   # drawn at the drill size; the shop taps them
+M3_TAP, M8_TAP = 2.5, 6.8   # drawn at the drill size; the shop taps them
 ZERO_PIN, ZERO_PIN_WRIST = 4.0, 3.0     # a pin through both sides of a joint finds its zero
 ZERO_AT = {"J1": (50.0, 205.0), "J2": (50.0, 30.0), "J3": (44.0, 15.0),      # radius and angle of each zero pin
            "J4": (30.5, 35.1), "J5": (30.5, 99.9), "J6": (30.0, 260.1)}         # half way between two of the ring's screws
 WIRE_EDGE = 1.0             # bevel on the open mouth of a hole that wires pass; the other mouth lies on a joint, whose
                             # own bore is narrower, so no wire touches it
 
-# Hard stops of the base, shoulder and elbow: a hardened pin with a loose thick polyurethane ring on it,
+# Hard stops of the base, shoulder and elbow: a thick polyurethane ring on a hardened pin, at the elbow on an M8 screw,
 # which a flat face on the other part runs into. `python sim/dynamics.py stops` has the energy
-STOP_PIN = 8.0              # pressed into its hole
-STOP_RING = {"J1": (25.0, 7.5, "90A"), "J2": (28.0, 7.5, "80A"), "J3": (35.0, 14.0, "70A")}     # outside Ø, length, hardness
-STOP_WASHER = (16.0, 8.4, 1.6)          # M8 washer under the elbow's ring (ISO 7089): outside and inside Ø, thickness
-STOP_RING_OFF = {"J1": 0.3, "J2": 0.3, "J3": STOP_WASHER[2]}      # how far the ring stands off the face its pin stands on
+STOP_PIN = 8.0              # pressed into its hole; at the elbow the screw's thread
+STOP_RING = {"J1": (25.0, 7.5, "90A"), "J2": (28.0, 7.5, "80A"), "J3": (35.0, 15.0, "70A")}     # outside Ø, length, hardness
+STOP_RING_OFF = 0.3         # how far each ring stands off the face its pin stands on
 
 # ================================================================ the wrist (docs/mechanics.md)
 
@@ -80,21 +79,26 @@ FLANGE_POCKETS = [(11.0, (-15.0, -0.7))]        # a round pocket where the slot 
 
 # ================================================================ the forearm (docs/mechanics.md)
 
-# A 30 mm block with one pocket milled in its cable side, so that its two long edges stay deep and
-# stiff. One end bolts onto the elbow joint's output (PHU17: sixteen holes on a
-# Ø54 circle, each a Ø3.5 clearance 9.5 deep with 6 mm of M3 thread below it). A separate wall,
-# bolted and pinned across the other end, holds J4 as every joint of the wrist is held.
-FOREARM_THICK = 30.0
-FOREARM_WIDE = 92.0         # J4 lies between the edges with 1.2 mm to spare
-FOREARM_RIM = 10.0          # width of the two long edges
-FOREARM_FLOOR = 6.0         # left under the pocket; the elbow screws' heads sit on it: M3 x 20, 4.5 mm in the thread
-FOREARM_SHELF = (20.0, 17.5, 27.0)      # beside J4, in both corners at the end wall, metal is left for the wall's screws: how long, how
-                            # thick, and from how far off the middle
+# One flat solid bar from the elbow joint's output, which opens into a fork round J4. No walls beside J4's plugs, and all the room
+# over the bar is left to the board that comes there (arm/bought.toml, "forearm board"). A separate wall, bolted across
+# the fork, holds J4 as every joint of the wrist is held. The elbow: PHU17, sixteen holes on a Ø54 circle, each a Ø3.5 clearance
+# 9.5 deep with 6 mm of M3 thread below it
+FOREARM_BAR, FOREARM_FLAT = 80.0, 20.0      # the bar: width, thickness. Thicker, it would meet the converter under the wires out of J4's bore
+FOREARM_THICK, FOREARM_WIDE = 30.0, 92.0    # the fork, and the wall across it
+FORK_LONG, FORK_CURVE = 62.0, 40.0          # the fork's length; radius of the curves that widen the bar to it
+FORK_BED = [(20.0, 33.5), (28.0, 29.5), (None, 22.0)]    # steps that follow J4's round body 1 mm off it: down to this far from its
+                            # axis, half the width there. The last goes right through
+FOREARM_FLOOR = 6.0         # left under the elbow screws' heads: M3 x 20, 4.5 mm in the thread
+# Two rows of M3 threads along the bar, for the board, clips and the skin, with the upper arm's step. They stand outside the converter:
+# the first from the elbow's axis, their distance, and each row's distance from the middle line
+FOREARM_ROW, FOREARM_ROW_STEP, FOREARM_ROW_OFF = 0.0, 19.0, 34.5
 ELBOW_CABLE_HOLE = 11.0     # at the joint's 10.8 mm bore
 WALL_THICK = 12.0           # the end wall
-M4_HOLE, M4_DEEP = 4.5, 11.0     # M4 x 20 on the wall's flat front, 8 mm in the forearm
+WALL_SCREW_DEEP = 10.5      # M3 x 20 on the wall's flat front, 8 mm in the forearm
 WALL_SCREWS = [(36.0, 41.0), (18.0, 41.0), (33.5, 31.5)]   # each on both sides: the offset from J4's axis, across and up
-WALL_PIN, WALL_PIN_DEEP, WALL_PIN_AT = 4.0, 8.0, (27.0, 41.0)          # two locating pins, the same way
+# A tongue on the wall's back lies between the fork's two sides, under J4: it places the wrist and carries it while it is screwed on.
+# How far it reaches in, its thickness from the outer face, and the gap on each side of it
+WALL_TONGUE = (8.0, 6.0, 0.1)
 
 # ================================================================ upper arm, shoulder bracket, base (docs/mechanics.md)
 
@@ -127,24 +131,26 @@ UPPER_WIDE = 52.0
 UPPER_END = 48.0            # radius of both round ends: round the elbow joint, and out to each joint's zero pin
 UPPER_NECK = 60.0           # radius of the four curves between bar and ends
 UPPER_FLOOR = 5.0           # left at the inner face under a hole that is sunk from outside: the shoulder screws' heads sit on it
-SPACER, SPACER_HOLE = 4.0, 4.0      # aluminium sheet, laser cut: no hole in it is narrower than it is thick
+SPACER = 4.0                # it carries the shoulder's stop key as well, in one piece
 # Two rows of M3 threads along its outer face, one pattern for everything that is fixed there: wire clips, boards, later the skin.
 # The first from the shoulder's axis, their distance, and each row's distance from the middle line. Our T boards' two holes are two steps apart
 UPPER_ROW, UPPER_ROW_STEP, UPPER_ROW_OFF = 71.0, 19.0, 15.0
 POCKET_CORNER = 8.0         # radius of a pocket's inside corners: a Ø10 or Ø12 cutter goes round them without stopping
 
-# The upper arm's stops. Shoulder: a loose key on its inner face, between two pins in the bracket. Two dowels carry the hit into
-# the plate, two M3 screws, sunk in the key, only hold it on.
-# Elbow: one pin in its middle, which the forearm's edges meet when it folds either way. Its hole goes right through.
+# The upper arm's stops. Shoulder: a key on the spacer, between two pins in the bracket. A web as thick as the spacer leads out to it,
+# over the heads of the joint's screws. The joint's own sixteen screws hold it.
+# Elbow: one M8 x 40 in the arm's middle, whose ring the forearm's edges meet when it folds either way. It goes in from the outer face, its
+# head pulled tight in a recess there, and stands out on the inner side.
 KEY = (46.0, 70.0, 19.5)            # from, to (from the shoulder's axis, along the arm), half its height. Its inner end is an arc of the first about
                                     # that axis, clear of the joint's screw heads: so its corners reach under the whole width of the rings
-KEY_THICK, KEY_CLEAR = 8.0, 1.5     # plate; what is left between it and the bracket's front
-KEY_DOWEL, KEY_DOWEL_AT, KEY_SCREW_AT = 4.0, (58.0, 13.0), (64.0, 6.0)    # places from the shoulder's axis: along the arm, and to both sides
-KEY_DOWEL_HOLE = 4.1                # in the key; pressed into the arm only, since two tight pairs would not line up
-KEY_UNDER_HEAD = 4.8                # M3 x 10: 5 mm in the upper arm's floor
+KEY_THICK, KEY_CLEAR = 8.0, 1.5     # what is left between it and the bracket's front
+KEY_CORNER = 6.0                    # radius of the two corners where the web leaves the spacer's round
 KEY_PIN_R, KEY_PIN_ANGLE, KEY_PIN_OUT = 58.7, 40.6, 7.8     # degrees below level, on both sides; right through the bracket.
                                     # The ring just clears the head of the joint's nearest screw, the drill the rib and the foot
-FOLD_PIN_AT, FOLD_PIN_OUT, FOLD_PIN_LONG = 168.0, 16.0, 32.0     # from the elbow's axis
+FOLD_AT = 168.0             # from the elbow's axis
+FOLD_LONG, FOLD_SINK, FOLD_THREAD = 40.0, 8.5, 13.0     # the screw; how deep its head's recess is; the tapped end of its hole. Before that it is wide
+FOLD_HEAD_BORE, FOLD_HOLE = 15.0, 9.0
+FOLD_TORQUE = 12.0          # N·m
 
 # The shoulder bracket, one piece: a foot on the base joint's output, an upright that holds the shoulder joint, and
 # a rib at each edge. Heights are above the output face, `rear` and `front` along Y from the base joint's axis

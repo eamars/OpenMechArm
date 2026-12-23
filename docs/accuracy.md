@@ -17,16 +17,17 @@ Everything else stays in the general class (ISO 2768-m). That keeps risk and pri
 
 | Ask | Where | How tight | Why |
 |---|---|---|---|
-| Place of every screw pattern and pin hole, measured from the seat it belongs to | every joint seat, the forearm's end wall, the key | within Ø0.2 of true | screws go in: M3 has 0.2 mm of room round it |
+| Place of every screw pattern and pin hole, measured from the seat it belongs to | every joint seat, the forearm's end wall | within Ø0.2 of true | screws go in: M3 has 0.2 mm of room round it |
 | Fit of each pocket and rim that centres a joint | six pockets, one rim | H7; H9 for J6's | the joint centres and still slides in |
 | Flatness of each face an output sits on | six faces | 0.01 mm, as EYOU asks for PHU joints | the output bearing is loaded evenly |
 | **A part's two seats square or parallel to each other** | every part that sits on one joint and holds the next | within 0.05 mm over the seat | worth the most of all: without it the error at the tool doubles |
 | The hole a centring plug sits in | the upper arm at the shoulder joint, the forearm at the elbow, the wrist's three parts | H8, and the screw pattern is placed from it | the plug is all that centres these parts |
-| Holes a pin slides in | the zero pins, both sides (needle rollers, a hair under size): H7. The end wall's pins in the forearm, a tool's two pins in the flange (pins of m6): F7 | as given | a pin finds the same place each time and still goes in by hand |
-| Holes a pin is pressed into (pins of m6) | the hard stops' pins, the stop key's dowels, the pins in the end wall, base plate and tool plate | N7 | the pin stays |
+| Holes a pin slides in | the zero pins, both sides (needle rollers, a hair under size): H7. A tool's two pins in the flange (pins of m6): F7 | as given | a pin finds the same place each time and still goes in by hand |
+| Holes a pin is pressed into (pins of m6) | the hard stops' pins at J1 and J2, the pins in the base plate and tool plate | N7 | the pin stays |
+| The tongue on the forearm's end wall, and the slot between the fork's sides | end wall 43.8 wide, fork 44.0 | ±0.05 each | 0.1 mm of air on each side: it goes in by hand and carries the wrist while it is screwed on |
 | The four posts one length | as a set | within 0.02 of each other | the base joint stands upright |
 
-- **Where two pins go into two holes, one hole is a short slot,** 1 mm longer along the line between the two. In the forearm it is the lower one, in the tool flange the one beside the third
+- **Where two pins go into two holes, one hole is a short slot,** 1 mm longer along the line between the two. In the tool flange it is the one beside the third
   hand screw. Two tight pins in two tight holes may refuse.
 - **Clearance holes are the wide standard size** where the wall allows it.
 - **Our boards need 1.5 mm to the printed skin.** A printed part is good to 0.3 mm.
