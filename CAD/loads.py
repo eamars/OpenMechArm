@@ -43,7 +43,7 @@ BEARING = 386.0      # MPa, 6061-T6 under a screw head
 FRICTION = 0.15
 PROOF = {"8.8": 580.0, "12.9": 970.0}   # MPa
 STRESS_AREA = {"M2.5": 3.39, "M3": 5.03, "M4": 8.78, "M6": 20.1}   # mm²
-HEAD_D = {"M2.5": 4.5, "M3": 5.5}
+HEAD_D = {"M2.5": 4.5, "M3": 5.5, "M4": 7.0, "M6": 10.0}
 PIN_SHEAR = 400.0    # MPa, a hardened dowel pin, taken low
 PIN_BEND = 1000.0    # MPa, the same
 
@@ -89,9 +89,10 @@ def main() -> int:
     pins = 2 * PIN_SHEAR * math.pi * 1.0 ** 2 * 0.0135
     out.append(("output screws", "slip about the axis, 8 x M3 on Ø27, with the two pins", LIMIT_TORQUE, 8 * f3 * FRICTION * 0.0135 + pins, "N·m"))
     out.append(("output screws", "most-loaded screw under the bearing's limit", 2 * limit / (8 * 0.0135), f3, "N"))
-    for size, hole in (("M2.5", D.M25_HOLE), ("M3", D.M3_HOLE)):
+    # M2.5 and M3 as the joints' maker has them tightened; M4 and M6, between our own parts, as the sums here take them: as class 8.8
+    for size, hole, grade in (("M2.5", D.M25_HOLE, "12.9"), ("M3", D.M3_HOLE, "12.9"), ("M4", D.M4_HOLE, "8.8"), ("M6", D.POST_SCREW_HOLE, "8.8")):
         area = math.pi / 4 * (HEAD_D[size] ** 2 - hole ** 2)
-        out.append(("under a screw head", f"{size} head on aluminium", preload(size) / area, BEARING, "MPa"))
+        out.append(("under a screw head", f"{size} head on aluminium, tightened as {grade}", preload(size, grade) / area, BEARING, "MPa"))
 
     # --- bracket 1 (the leg on J4 is narrower at its front face; its mean width is used)
     leg_j4 = (D.LEG + D.J4_LEG_FRONT) / 2

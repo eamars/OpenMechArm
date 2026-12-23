@@ -45,7 +45,9 @@ LEG = 56.0                  # height of both legs: the Ø52 pocket plus 2 mm of 
 J4_LEG = 12.0               # thickness of the leg on J4's output: the arm's weakest place
 J4_LEG_FRONT = 36.0         # its height at its front face: the edges are cut back from LEG so that
                             # bracket 2 can swing past 110 degrees before it meets them
-J5_CAP_AT = (6.0, 21.0)     # M3 for a cap over J5: this far from the leg's edge on J4, and above and below J5's axis
+J5_COVER_SCREWS = [(48.0, 21.0), (48.0, -21.0), (28.5, 24.0), (23.0, -23.5)]    # M3 for the cover over J5, in the leg's outer face:
+                            # from J5's axis towards J4, and upwards. None beside the joint: the leg is only 2 mm wider than its
+                            # pocket. The upper one of the second pair stands clear of J5's zero pin, the lower one of the wires' post
 J5_POCKET = 6.0             # J5's ring sits deeper than the others', so that the leg holding it is 12 thick
 FILLET = 8.0                # inside corner between the legs: a Ø16 ball cutter leaves it in one pass, 70 mm down
 SLOT_W, SLOT_L = 10.0, 20.0  # the cable's slot beside J5
@@ -95,7 +97,7 @@ FOREARM_STEP_AT = 20.0      # the last part of the pocket, this far from the end
 FOREARM_STEP = 15.0         # leaving this much metal for the wall's screws
 ELBOW_CABLE_HOLE = 11.0     # at the joint's 10.8 mm bore
 WALL_THICK = 12.0           # the end wall
-M4_HOLE, M4_DEEP = 4.5, 11.0     # M4 x 20 button heads on the wall's flat front, 8 mm in the forearm
+M4_HOLE, M4_DEEP = 4.5, 11.0     # M4 x 20 on the wall's flat front, 8 mm in the forearm
 WALL_SCREWS = [(35.0, 14.0), (35.0, 32.0), (17.0, 36.0)]   # each on both sides: the offset from J4's axis, across and up
 WALL_PIN, WALL_PIN_DEEP, WALL_PIN_AT = 4.0, 8.0, (26.0, 36.0)          # two locating pins, the same way
 
@@ -133,8 +135,11 @@ UPPER_POCKET_END = 50.0     # the pocket stops this far before the elbow joint's
 LID_THICK = 2.0             # aluminium sheet, laser cut to the arm's outline
 SPACER, SPACER_HOLE = 4.0, 4.0      # aluminium sheet, laser cut: no hole in it is narrower than it is thick
 LID_WINDOW = (205.0, 243.0, 16.0)       # where the cable comes out to the elbow joint's rear: from, to, half its height
-LID_SCREWS = [(10.0, 41.5), (90.0, 41.5), (128.0, 41.5), (250.0, 41.5)]     # M3 x 8 button heads, on both sides;
-                                        # the printed covers' own screws hold the lid as well
+# The lid's 17 screws, M3 x 8: all its own, metal on metal. Along the bar and across it
+LID_SCREWS = [(10.0, 41.5), (90.0, 41.5), (128.0, 41.5), (250.0, 41.5)]     # from the shoulder's axis, on both sides
+LID_SCREWS_SHOULDER = [(-41.5, 0.0), (50.0, 41.5), (50.0, -41.5), (165.0, 41.5), (165.0, -41.5)]     # from the shoulder's axis
+LID_SCREWS_ELBOW = [(-85.0, 41.5), (-85.0, -41.5), (34.0, 28.55), (34.0, -28.55)]                    # from the elbow's
+COVER_PASS = 4.0            # hole in the lid where a cover's screw passes to its own thread: wider than a screw hole
 POCKET_CORNER = 8.0         # radius of a pocket's inside corners: a Ø10 or Ø12 cutter goes round them without stopping
 
 # The upper arm's stops. Shoulder: a loose key on its inner face, between two pins in the bracket. Two dowels carry the hit into
@@ -163,7 +168,7 @@ FOOT_RAISE = 3.5            # outside the rim the underside lies this much highe
 FOOT_WINDOW, FOOT_WINDOW_BACK, FOOT_WINDOW_R = 33.0, 29.1, 10.5    # under the shoulder joint the collar is open: half
                             # its width, how far back, corner radius. Two foot screws go down through it
 FOOT_TOO_NEAR = 10.0        # no foot screw nearer than this to the middle in front: the seat is above it
-SLOT_OUT = (17.0, 27.0)     # the cable's slot from the bore, sideways, round at both ends: width, length. It goes right through; a printed
+SLOT_OUT = (20.0, 27.0)     # the cable's slot from the bore, sideways, round at both ends: width, length. It goes right through; a printed
                             # saddle in it carries the wires clear of the joint's edge
 RIB, RIB_LONG = 5.5, 45.0   # thickness; along the foot and up the upright
 SHOULDER_COVER_AT = (44.0, 7.6)         # M3 in the foot's rear edge for the shoulder's cover: from the middle, up
@@ -181,8 +186,8 @@ TOP_PLATE = 124.0           # square
 TOP_POCKET = 5.0            # depth of the pocket that centres the base joint's ring; the plate is this plus the seat: 12
 TOP_CORNER, PLATE_CORNER = 17.0, 15.0   # radius of the two plates' corners
 CABLE_ENTRY_D = 40.0        # hole in the base plate under the base joint: the cable's way in, and room for a slip ring
-POST_SCREW_HOLE, POST_SCREW_TAP, POST_HEAD_BORE, POST_HEAD_SINK = 6.6, 5.0, 11.0, 6.5   # M6: heads sunk under the base plate,
-                                                                    # button heads on the top plate
+POST_SCREW_HOLE, POST_SCREW_TAP, POST_HEAD_BORE, POST_HEAD_SINK = 6.6, 5.0, 11.0, 6.5   # M6 x 16: heads sunk under the base plate
+                                                                    # and into the top plate, where the upper arm passes over them
 HOLD_DOWN_HOLE = 9.0        # M8 through the bench
 HOLD_DOWN_NEAR = 70.0       # four hold-downs just outside the posts, this far from the axis along X and along Y
 HOLD_DOWN_FAR = 125.0       # and four at the plate's corners, the same way
@@ -194,18 +199,22 @@ HOLD_DOWN_FAR = 125.0       # and four at the plate's corners, the same way
 COVER_WALL = 2.0
 COVER_INSET = 1.0           # the metal shows as a thin dark line around each cover
 COVER_BOSS, COVER_HEAD, COVER_HOLE = 9.0, 6.2, 3.4      # Ø around, Ø of the screw head's recess, Ø of its hole
-COVER_LAND = 3.0            # plastic under the screw head: M3 x 10
+COVER_LAND = 3.0            # plastic under the screw head: M3 x 10 through the lid, M3 x 8 elsewhere
 LAYER = 0.2
 UPPER_COVER_H = 13.0        # height of the upper arm's cover above the metal
 ELBOW_COVER_H = 74.0        # and of the one over the elbow joint: 24 mm behind the joint for its plugs
 COVER_SPLIT = 110.0         # the two meet this far before the elbow's axis
 FOREARM_COVER_H = 43.0      # clears J4 by 2.5 mm
+J5_COVER_H = 60.0           # over J5's back: its plugs stand 47 mm off the leg, their wires and clamp 57
+J5_COVER_OUT = 1.0          # it stands this far outside the leg all round, to pass the joint
 SHOULDER_COVER_R, SHOULDER_COVER_BACK = 48.5, 31.0     # radius about the shoulder's axis; room behind the joint
 SHOULDER_COVER_DOOR = 34.0  # half the width of its opening below, for the cable
 
-# the covers' screws: along the bar from the joint's axis, and across it
-UPPER_COVER_SCREWS = [(-41.5, 0.0), (50.0, 41.5), (50.0, -41.5), (165.0, 41.5), (165.0, -41.5)]     # from the shoulder
-ELBOW_COVER_SCREWS = [(-85.0, 41.5), (-85.0, -41.5), (34.0, 28.55), (34.0, -28.55)]                  # from the elbow
+# the covers' screws: along the bar from the joint's axis, and across it. A cover's screw holds the cover and nothing else:
+# those of the two on the upper arm pass the lid in wider holes, between the lid's own screws, into threads of their own
+UPPER_COVER_SCREWS = [(-31.8, 26.7), (-31.8, -26.7), (30.0, 41.5), (30.0, -41.5), (177.5, 41.5), (177.5, -41.5)]     # from the shoulder
+ELBOW_COVER_SCREWS = [(-97.5, 41.5), (-97.5, -41.5), (-25.0, 41.5), (-25.0, -41.5)]                  # from the elbow: none in the thin
+                                                            # ring round the joint, where a wider hole would leave the lid 1.7 mm
 FOREARM_COVER_SCREWS = [(-36.0, 0.0), (30.0, 35.0), (30.0, -35.0), (135.0, 35.0), (135.0, -35.0)]    # from the elbow
 # Air gaps: slots through both long sides, low and high, so that warm air rises through (over the shoulder joint: through the top).
 # From the first to the last along the bar, and from the metal: from, to
@@ -217,3 +226,15 @@ COVER_GAP = 0.4             # between two covers, and between a cover and the fo
 FACET_TURN = 40.0
 SHOULDER_FACETS, UPPER_FACETS = (124.0, 124.0), (53.0, 53.0)
 ELBOW_FACETS, FOREARM_FACETS = (98.0, 98.0), (54.0, 54.0)
+J5_FACETS = (85.0, 76.0)
+J5_AIR = (-12.0, 12.0, 10.0, 38.0)
+
+# The base's covers: four flat panels, each between two posts, so that the posts stay in sight. Each stands on the base plate on
+# a foot outside, where a key reaches its two screws past the top plate's edge; two ribs up its inside keep it flat
+BASE_COVER_AT = 59.0        # a panel's inner face, from the axis: its outer face lies 1 mm inside the top plate's edge
+BASE_COVER_HALF = 38.5      # half its width: 1 mm from each post
+BASE_COVER_FOOT = 10.0      # the foot's width; COVER_LAND thick
+BASE_COVER_SCREWS = (66.0, 32.0)        # from the axis, and to each side of the panel's middle
+BASE_COVER_RIB = (27.0, 10.0)           # the ribs: from the panel's middle, and how far they stand in
+BASE_COVER_DOOR = (26.0, 24.0)          # the rear panel's opening for the cable: half its width, and its height
+BASE_AIR = (-21.0, 21.0, (8.0, 30.0), (72.0, 96.0))     # slots between the ribs: first, last; low and high, from the base plate

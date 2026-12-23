@@ -117,6 +117,8 @@ def build_xml(tool: str = "", world: str = "", extra: str = "", fitted=()) -> st
 
     for s in bought.shapes(fitted, REPO / "arm"):
         geoms[s["on"]] += _bought(s)
+    for c in bought.cameras(fitted, REPO / "arm"):
+        geoms[c["on"]].append(f'<camera name="{c["name"]}" pos="{_v(c["at"])}" xyaxes="{_v(c["right"], 1)} {_v(c["up"], 1)}" fovy="{c["fovy"]:.3f}"/>')
 
     face = arm["tool_face"]
     out, up = np.array(face["out"], float), np.array(face["up"], float)

@@ -10,7 +10,7 @@ FILE_DESCRIPTION(
 
 FILE_NAME(
 /* name */ 'upper-arm-spacer.step',
-/* time_stamp */ '2026-12-23T01:33:48+13:00',
+/* time_stamp */ '2026-12-23T16:11:40+13:00',
 /* author */ (''),
 /* organization */ (''),
 /* preprocessor_version */ 'ST-DEVELOPER v20.2',
@@ -809,7 +809,7 @@ SOLID_ANGLE_UNIT()
 #755=PRODUCT_DEFINITION_SHAPE('',$,#758);
 #756=SHAPE_REPRESENTATION('',(#446),#748);
 #757=PRODUCT_DEFINITION_CONTEXT('part definition',#762,'design');
-#758=PRODUCT_DEFINITION('2026-12-23-01-33-48-710','upper arm spacer',#759,
+#758=PRODUCT_DEFINITION('2026-12-23-16-11-40-030','upper arm spacer',#759,
 #757);
 #759=PRODUCT_DEFINITION_FORMATION('',$,#764);
 #760=PRODUCT_RELATED_PRODUCT_CATEGORY('upper arm spacer',
@@ -819,7 +819,7 @@ SOLID_ANGLE_UNIT()
 #762=APPLICATION_CONTEXT(
 'Core Data for Automotive Mechanical Design Process');
 #763=PRODUCT_CONTEXT('part definition',#762,'mechanical');
-#764=PRODUCT('2026-12-23-01-33-48-710','upper arm spacer',$,(#763));
+#764=PRODUCT('2026-12-23-16-11-40-030','upper arm spacer',$,(#763));
 #765=PRESENTATION_STYLE_ASSIGNMENT((#767));
 #766=PRESENTATION_STYLE_ASSIGNMENT((#768));
 #767=SURFACE_STYLE_USAGE(.BOTH.,#769);

@@ -29,11 +29,11 @@ import solids
 from screws import SCREWS
 
 SOLD = [5, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40]        # lengths, mm
-HEADS = {5.5: "cap", 4.5: "cap", 10.0: "cap", 13.0: "cap", 10.5: "button", 7.6: "button", 5.7: "button", 7.0: "cap"}      # by head Ø, as in screws.py
+HEADS = {5.5: "cap", 4.5: "cap", 7.0: "cap", 10.0: "cap", 13.0: "cap"}      # by head Ø, as in screws.py: socket head cap screws throughout
 SETTLED = ("converter",)        # bought things whose real size is in arm/bought.toml; every other small screw is a first value
 UNDER_HEAD = {"wire clamp": 4.0, "trunk T": 4.0, "earth lug": 1.5}      # mm under the head where the outline says more (assumed)
 WASHER = {"converter": 0.5}     # a washer under the head: mounts.py says where
-OTHER_HEAD = {"wire strap, wrist bracket 1": "sunk", "earth lug": "button"}     # countersunk (DIN 7991): mounts.py says why; lugs: arm/bought.toml
+OTHER_HEAD = {"wire strap, wrist bracket 1": "sunk"}     # countersunk (DIN 7991): mounts.py says why
 LOW_HEADS = {"tool flange to J6": 2}        # of a group's screws, how many have low heads (DIN 7984): arm/order.toml says why
 NUT_HIGH = 2.4
 FINE = 0.05         # mm: how finely the thickness under a head is measured, and how far a drawn outline is trusted
@@ -70,13 +70,14 @@ def mount_screws():
 
 def listed():
     """Every screw once: (size, length, head, class, how many, what for, the group of screws.py or the thing of mounts.py).
-    Class 12.9 where a screw goes into a joint, as the joints' maker asks; 10.9 between our own metal parts, and for the low
-    heads, which are not made stronger; any class for what only holds a cover, a clamp, a lug or a board."""
+    Class 12.9 for every screw that holds metal: into a joint its maker asks for it, and between our own parts it makes one
+    class to buy for each size. 10.9 for the low heads, which are not made stronger; any class for what only holds a cover, a
+    clamp, a lug or a board."""
     for name, size, long, head, _, part, _, count, circle, *_ in SCREWS:
         low = LOW_HEADS.get(name, 0)
         if low:
             yield size, long, "low cap", "10.9", low, name, name
-        yield size, long, HEADS[head], "12.9" if circle else "any" if part.endswith("cover") else "10.9", count - low, name, name
+        yield size, long, HEADS[head], "any" if part.endswith("cover") else "12.9", count - low, name, name
     held = defaultdict(int)
     for thing, _, size, sold, head, _, _, _, _, first in mount_screws():
         held[size, sold, head, thing.split(",")[0] + (" (first value)" if first else ""), thing] += 1

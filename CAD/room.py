@@ -34,7 +34,8 @@ from solids import bought_items
 SEE = {"gripper": ("gripper", [(0.0, 0.0, 105.0), (12.0, 0.0, 125.0), (0.0, 0.0, 165.0)]), "hotend": ("nozzle", [(2.1, 2.1, 52.5)])}
 VIEW = 25.0             # degrees off the middle of the picture; the narrower camera's picture is about 60 degrees wide (assumed)
 CUTS = .5               # mm³: less is a touch
-WIRES_ENTER = ("plug", "trunk T", "wire clamp", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "slip ring", "wires", " lead ")      # by their names
+WIRES_ENTER = ("plug", "trunk T", "wire clamp", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "T board", "supply board", "flange board",
+               "slip ring", "wires", " lead ")      # by their names
 HELD = .3               # mm: nearer than this counts as standing on it
 KEY = (6.0, 22.0, 5.0, 70.0)            # a 4 mm hex key (ISO 2936) with room round it: across, short arm above the head, across, long arm
 SHARP, TOUCHES = 70.0, .6       # an edge whose faces turn by more than this many degrees; nearer than this, mm, a wire may rub on it
@@ -44,7 +45,9 @@ TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater", "nozzle"), ("camera
             *((f"{t}, tool plate", f"{t}, tool plate, lobe {i}") for t in ("gripper", "hotend") for i in (1, 2, 3)),
             ("gripper, motor", "gripper, motor plug"),
             ("gripper, spring", "gripper, rails and racks"), ("gripper, finger +", "gripper, finger +, ledge"), ("converter", "forearm board"),
-            ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail")]
+            ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"),
+            *((f"base camera, {s}, neck", f"base camera post, {s}, column") for s in ("open side", "upper arm's side")),
+            *((f"shoulder camera, {s}, neck", f"camera yoke, post, {s}") for s in ("open side", "upper arm's side"))]
 
 
 def bound(shape, more=0.0):

@@ -22,7 +22,7 @@ import parts_fusion as pf  # noqa: E402
 from assembly_fusion import CABLE_MARK  # noqa: E402
 
 ATTR = "bought"
-OPTIONS = ("gripper", "hotend", "camera", "wired camera", "slip ring")
+OPTIONS = ("gripper", "hotend", "camera", "wired camera", "slip ring", "boards")
 
 
 def _files():

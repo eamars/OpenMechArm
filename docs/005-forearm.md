@@ -27,7 +27,7 @@ between them.
   screws are tightened. After it has been off, zero and calibration are done again ([`011`](011-machining-balance.md) §5).
 - **The end wall holds J4** as every wrist joint is held ([`004`](004-wrist-parts.md)): a Ø52
   pocket, twelve M2.5 × 10 screws from the front.
-- **Six M4 × 20 button head screws and two Ø4 pins** join the wall to the forearm. The pins put J4's axis back
+- **Six M4 × 20 socket head screws and two Ø4 pins** join the wall to the forearm. The pins put J4's axis back
   in the same place each time.
 - **The cable** comes out of the elbow joint's bore through an 11 mm hole and runs in the pocket to
   J4's rear.

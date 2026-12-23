@@ -62,7 +62,7 @@ drawing). The screws are therefore M3 × 25.
 - **What stands on the base plate goes on before the top plate:** then the base joint hangs over its screws.
 - **The strap over the wires in the foot goes on before the shoulder joint**, which covers it for good.
 
-Screws: 30 × M3 × 25, 24 × M3 × 12, 14 × M3 × 10, 4 × M6 × 16, all socket head cap; 4 × M6 × 20 button head for the top plate (25 came too near the end of the posts' threads, [`013`](013-assembly-review.md)); and
+Screws: 30 × M3 × 25, 24 × M3 × 12, 14 × M3 × 10, 4 × M6 × 16, all socket head cap; 4 × M6 × 16 more for the top plate, their heads sunk 6.5 mm into it so that the upper arm passes ([`015`](015-covers-cameras-boards.md)); and
 eight M8 bolts to suit the bench. The lid, stops and covers: [`008`](008-redraw-and-covers.md).
 
 ## Load check
@@ -107,7 +107,7 @@ joint: 78 and 134 N·m.
 
 ## What it costs
 
-The arm weighs 9.73 kg without its base, with covers, screws, wires, plugs and boards. The
+The arm weighs 10.02 kg without its base, with covers, screws, wires, plugs, boards and the shoulder's two cameras. The
 shoulder then holds 32.3 N·m, 65 % of its rating.
 
 ## Still to find out

@@ -30,10 +30,10 @@ import placing  # noqa: E402
 import screws  # noqa: E402
 import wiring  # noqa: E402
 
-OPTIONS = ("gripper", "moving fingers", "hotend", "camera", "wired camera", "slip ring")
+OPTIONS = ("gripper", "moving fingers", "hotend", "camera", "wired camera", "slip ring", "boards")
 HOLES = {"J1": dims.PHU20_CABLE_HOLE, "J2": dims.PHU20_CABLE_HOLE, "J3": dims.ELBOW_CABLE_HOLE} | dict.fromkeys(("J4", "J5", "J6"), dims.CABLE_HOLE)   # over each bore
 FITTINGS = ((), ("gripper", "camera"), ("gripper", "wired camera"), ("hotend",), ("hotend", "camera"), ("hotend", "wired camera"),
-            ("slip ring",))    # what is ever fitted together
+            ("slip ring",), ("boards",), ("boards", "gripper", "wired camera"), ("boards", "hotend", "camera"))    # what is ever fitted together
 
 
 def _axes(x, z):
@@ -60,6 +60,13 @@ def frames(text, arm, catalogue):
     for name, f in text["frame"].items():
         o, r = out[f.get("in")]
         out[name] = (o + r @ np.array(f["origin"], float), r @ _axes(f["x"], f["z"]))
+    for name, c in text.get("camera", {}).items():          # a camera that is given by where it stands and what it looks at
+        if "at" in c:
+            at, look = np.array(c["at"], float), np.array(c["looks_at"], float) - np.array(c["at"], float)
+            level = np.cross(look, [0.0, 0.0, 1.0])
+            if np.linalg.norm(level) < 1e-6 * np.linalg.norm(look):
+                raise ValueError(f"camera {name} looks straight up or down, so its picture has no level: give it a frame instead")
+            out[f"camera, {name}"] = (at, _axes(level, look))
     return out
 
 
@@ -170,6 +177,26 @@ def shapes(fitted=(), folder=HERE):
                              size=np.array([long, wide, high]), turn=s.get("turn"),
                              mouth=(joints[s["mouth"]]["spec"]["bore_d"], HOLES[s["mouth"]], dims.WIRE_EDGE) if "mouth" in s else None)
         out.append(shape)
+    return out
+
+
+def cameras(fitted=(), folder=HERE):
+    """The arm's cameras that are fitted: name, on, where its lens's front is, the way its picture's right and up point and the way
+    it looks; its lens as the angle from top to bottom, and its picture's size."""
+    folder = Path(folder)
+    arm, catalogue, text = (tomllib.loads((folder / f"{n}.toml").read_text(encoding="utf-8")) for n in ("arm", "joints", "bought"))
+    places, lens, out = frames(text, arm, catalogue), text["lens"], []
+    wide, high = lens["pixels"]
+    for name, c in text.get("camera", {}).items():
+        on_now = [f for f in c.get("fitted", []) if f in fitted]
+        if "fitted" in c and not on_now:
+            continue
+        o, r = places[c["frame"] if "frame" in c else f"camera, {name}"]
+        right, look = r[:, 0], r[:, 2]
+        front = c.get("front", lens["front"])
+        front = front[on_now[0]] if isinstance(front, dict) else front
+        out.append(dict(name=name, on=c["on"], at=o + front * look, right=right, up=np.cross(right, look), look=look, pixels=(wide, high),
+                        fovy=float(np.degrees(2 * np.arctan(np.tan(np.radians(c.get("hfov", lens["hfov"]) / 2)) * high / wide)))))
     return out
 
 

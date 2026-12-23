@@ -73,14 +73,15 @@ def lid(step):
     y = js["J3"]["ring"][1] - D.PHU17_SEAT + D.UPPER_THICK
     occ.translate(sheet, 0, LID_GAP, 0)
     screws = [("J2", x, side * z) for x, z in D.LID_SCREWS for side in (-1, 1)]
-    screws += [("J2", x, z) for x, z in D.UPPER_COVER_SCREWS] + [("J3", x, z) for x, z in D.ELBOW_COVER_SCREWS]
+    screws += [("J2", x, z) for x, z in D.LID_SCREWS_SHOULDER] + [("J3", x, z) for x, z in D.LID_SCREWS_ELBOW]
     pads = [(3, occ.addCylinder(js[j]["face"][0] + x, y - 1, js[j]["face"][2] + z, 0, LID_GAP + D.LID_THICK + 1, 0, LID_PAD / 2))
             for j, x, z in screws]
     return occ.fuse(sheet, pads)[0]
 
 
-def mesh(steps, size, lid_step=None):
-    """Nodes (mm) and 10-node tetrahedra of STEP files as one body, or of the shape already open in gmsh."""
+def mesh(steps, size, lid_step=None, finest=5):
+    """Nodes (mm) and 10-node tetrahedra of STEP files as one body, or of the shape already open in gmsh. Round holes and
+    corners the elements become up to `finest` times smaller than `size`."""
     if steps:
         gmsh.initialize()
         gmsh.option.setNumber("General.Terminal", 0)
@@ -94,7 +95,7 @@ def mesh(steps, size, lid_step=None):
         if len(gmsh.model.getEntities(3)) != 1:
             raise RuntimeError(f"{steps} do not touch")
     gmsh.option.setNumber("Mesh.MeshSizeMax", size)
-    gmsh.option.setNumber("Mesh.MeshSizeMin", size / 5)
+    gmsh.option.setNumber("Mesh.MeshSizeMin", size / finest)
     gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", 14)
     gmsh.option.setNumber("Mesh.Algorithm3D", 1 if lid_step else 10)        # 10 is quicker, but crashes on some lids
     gmsh.option.setNumber("General.NumThreads", 8)
@@ -219,7 +220,7 @@ def base(size):
             posts += post
     occ.fuse(plate, top + posts)
     occ.synchronize()
-    x, tets = mesh(None, size * 1.5)
+    x, tets = mesh(None, size * 1.5, finest=2)      # only its stiffness is asked: the plate's many small threads need no fine mesh
     ring = joints()["J1"]
     moved = on_face(x, ring["ring"], ring["axis"], ring["spec"]["out_d"], ring["spec"]["ring_d"])
     held = np.concatenate([on_face(x, np.array([sx * d, sy * d, 0.0]), np.array([0, 0, 1.0]), 0, 24.0)

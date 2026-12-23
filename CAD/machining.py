@@ -35,10 +35,11 @@ MILLED = ["base plate", "base top", "shoulder bracket", "upper arm", "upper arm 
 SUPPLIED = {"base plate": ["+z", "-z"], "base top": ["+z", "-z"], "shoulder bracket": ["+y"], "upper arm": ["+y", "-y"], "upper arm key": ["+y", "-y"],
             "upper arm lid": ["+y", "-y"], "forearm": ["+y", "-y"], "forearm end wall": ["+x", "-x"], "tool flange": ["-x"]}
 # the sides each is cut from, in this order. The lid and the spacer are cut by a laser
-SETUPS = {"base plate": ["-z"], "base top": ["-z"], "shoulder bracket": ["+y", "-y", "-z"], "upper arm": ["+y"], "upper arm key": ["-y"], "forearm": ["-y", "+x"],
+SETUPS = {"base plate": ["-z"], "base top": ["-z", "+z"], "shoulder bracket": ["+y", "-y", "-z"], "upper arm": ["+y"], "upper arm key": ["-y"], "forearm": ["-y", "+x"],
           "forearm end wall": ["-x"], "wrist bracket 1": ["+x", "-y", "-x"], "wrist bracket 2": ["+y", "+x", "-x"], "tool flange": ["+x"]}
 LUMP, INSIDE = 150.0, 10.0          # mm³: the most that may stay standing in one place, and in the way of another part or a joint
 REASONS = {
+    "base top": "below: the pocket for the base joint's ring and every hole. Above, second: four recesses that sink the post screws' socket heads; standing on the plate they would meet the upper arm just past its stop",
     "shoulder bracket": "behind: the shoulder joint's seat, foot and ribs. Below: the rim that centres it on the base joint, the "
                         "stop's lug, the wires' slot and the foot's screws. The front, third: two screw holes that lie 78 mm down from "
                         "behind, the other thirteen holes, bore and outline with short tools, and the two front edges cut off",

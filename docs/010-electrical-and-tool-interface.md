@@ -6,6 +6,9 @@
   spaces the metal needs, so it comes before the redraw ([`009`](009-next-steps.md)).
 - **Closes when** the wiring check and the print-and-build step of 009 pass with these parts in place.
 - Marked *(assumed)* where a figure is not from a data sheet, a simulation or a page that was read.
+- **Since [`015`](015-covers-cameras-boards.md):** this page is the first arm's wiring, on bought parts. Our own boards later take the place of
+  the lever terminals at each T and of the loose parts beside the supply; their places, sizes and threads are in the metal already. Four
+  cameras stand on the shoulder and the base plate, each on a cable of its own. All of that is in 015.
 
 ![Power and data from the bench to the tool](010/power.svg)
 
@@ -235,7 +238,9 @@ Cut in step 5b of [`009`](009-next-steps.md). Every hole for something bolted on
 | Every link | a thread for its earth lug. The spot must stay bare when the part is anodised |
 | Base plate, upper arm, forearm | two M3, 20.3 mm apart, for a motion sensor board on a printed holder: the board's own holes are M2.5 |
 
-**Bore filling:** J1 and J2 17 %, J3 23 %, J4 and J5 43 %, J6 26 %. With the wired camera 23, 32, 45 and 28 %. The limit is 45 %: the common 40 %
+**Bore filling:** J1 30 %, J2 17 %, J3 23 %, J4 and J5 43 %, J6 26 %. With the wired camera J1 36 %, J2 23 %, J3 32 %, J4 and J5 45 %, J6 28 %. J1 carries the
+shoulder cameras' two USB cables and their trigger pair since [`015`](015-covers-cameras-boards.md); in the slot of the shoulder bracket's foot the wires lie flat in two
+layers for that, 15.6 mm wide when the wrist's cable is there too, in a slot widened from 17 to 20 mm. The limit is 45 %: the common 40 %
 is for pulling wires through long pipes with bends, and ours are straight and 60 to 90 mm long. **J4 and J5 are full; nothing more goes in.** This replaces the
 figures in [`007`](007-design-review.md) §7.
 

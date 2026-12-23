@@ -282,6 +282,21 @@ joint maker is chosen, since every fit comes from the joint's own drawing.
 **The real arm is not put together before a joint runs on the bench:** real joints turn only under power and each needs its own address, so the
 build's first step is every joint on the bench with the controller ([`013`](013-assembly-review.md) §1, [`arm/order.toml`](../arm/order.toml)).
 
+- [x] The owner answered the two questions of [`015`](015-covers-cameras-boards.md): four cameras on the arm with spare seats, and the
+      boards with a size budget each; and asked for socket heads on every metal joint. Drawn: the lid's own screws and the covers'
+      own threads, the cover over J5 and the base's panels, camera seats with mock-up cameras, board mounts and budgets; the wire
+      list and [`010`](010-electrical-and-tool-interface.md) follow, and `python check.py` passes. 015 is closed.
+- [ ] What 015 left, each by itself:
+  - **A camera chosen, and its mounts drawn as parts:** its printed head, the two posts, the yoke in metal.
+    Done when `python CAD/fasteners.py` prints "first value" beside none of their screws.
+  - **The cameras' cables drawn:** from the strap on the shoulder bracket to the two on the shoulder, along the base plate to the
+    low ones. Done when `python CAD/room.py` passes with them in [`arm/bought.toml`](../arm/bought.toml).
+  - **Every friction plug held:** a holder or a clamp within 30 mm of each joint's power plug and of the tool plug, and that rule
+    in `CAD/room.py`. Done when the rule passes.
+  - **Each board laid out inside its budget** (the owner's work; 015 §5). Done, board by board, when its outline from the board's
+    own design takes the block's place in `arm/bought.toml` and the checks pass. With the layouts come the lights' places, the thin
+    spots in the covers, the supply board's own cover, and the short leads from each board to its temperature points and lights,
+    which then go into [`arm/wiring.toml`](../arm/wiring.toml).
 - [ ] With the first joint on the bench, measure what [`014`](014-printing-loads-and-accuracy.md) took from the maker: how far the output is off
       after it turns back, how stiff the gear is, and that the drive holds position on the output encoder. Put the figures in and run
       `python sim/apps/benchy.py` again. That closes 014.

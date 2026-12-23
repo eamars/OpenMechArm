@@ -2,8 +2,10 @@
 
 - Status: **reviewed and changed 2026-12-23.** The owner asked for the assembly review after the shop review ([`012`](012-dfm-review.md)), and for every
   fastener in the CAD, so that the screws can be bought.
+- **Since [`015`](015-covers-cameras-boards.md)** every screw between metal parts is a socket head cap screw, each cover has holes of its own, and there are 264
+  screws, not 227. §5 has the list as it is now. The findings below stand as they were written, with a note where 015 changed one.
 - **Closes when** the small things that stand on the metal are drawn in detail: `python CAD/fasteners.py` then prints "first value" beside no screw (it does beside
-  33 today), and each thing of §5 that has no screw on any list has one.
+  48 today), and each thing of §5 that has no screw on any list has one.
   What the real build needs before it starts is its own first step in [`arm/order.toml`](../arm/order.toml); the marks for the shop drawings (§7) are carried by
   [`009`](009-next-steps.md) step 8.
 - Looked at: the written order of assembly, step by step, against the drawn parts; every screw's way in and its depth in its thread; what hides what in the
@@ -26,11 +28,11 @@ have stopped a real build; the printed trial build of [`009`](009-next-steps.md)
 | 7 | **Things the build needs that were on no list:** two turned centring plugs, zero pins, 13 pins, a press or a vice, torque tools, EYOU's own PC tool and lead for the addresses | the plugs have to be made with the metal or before it | listed in §5 and §6; the plugs are on the metal order's checklist now |
 | 8 | **Two of the tool flange's eight screws have low heads** (over the wire clip and the earth lug). Low heads are sold in 8.8, at best 10.9, their key is 2 mm, and the clip and lug take 0.9 mm of their thread: 3.1 mm left | they cannot take 2 N·m | the step gives them 1.2 N·m. The flange's margin against slipping goes from ×2.7 to about ×2.5 |
 | 9 | **33 of the 37 small screws are first values:** the clamps, lugs, holders and boards they hold exist only as outer sizes | a length can change by a step when the thing is drawn. Four things hold by less than one and a half diameters as they stand (§5) | each is now the longest sold length that goes no deeper than `CAD/fit.py` has checked; the list marks them; this page stays open until they are settled |
-| 10 | **Some things have no screw on any list:** the cap over J5, the forearm's board and its clamp, the camera on its bracket, the clamps on the backs of J2 and J3 with the shoulder's T, nuts and a backing plate under the bench bolts | they cannot be bought or checked | named in §5; each gets its line in `CAD/mounts.py` or `arm/items.toml` when it is drawn |
+| 10 | **Some things have no screw on any list:** the cap over J5 (since 015 a cover on four screws), the forearm's board and its clamp, the camera on its bracket, the clamps on the backs of J2 and J3 with the shoulder's T, nuts and a backing plate under the bench bolts | they cannot be bought or checked | named in §5; each gets its line in `CAD/mounts.py` or `arm/items.toml` when it is drawn |
 | 11 | **Three screws came too near the end of their thread:** top plate to posts, M6 × 25, 13 mm into a 15 mm hole; shoulder and forearm covers, M3 × 10, 7.0 and 7.4 mm into 8 mm | a tap does not cut to the bottom of its hole: the screw binds before it clamps | now M6 × 20 and M3 × 8: 8 mm, and 5.0 and 5.4 mm, in the thread |
 | 12 | **The lid's 17 holes were counted as 17 lid screws,** but nine of them take the covers' screws | nine screws too many on the list, and a step that fitted screws the next one had to take out | counted once: 227 screws, not 236. The lid goes on with its own eight |
 | 13 | **Two of the shoulder bracket's fourteen screws have 90 mm above their heads,** under the upright | a key reaches them, a torque screwdriver does not, and this is the joint with the smallest margin | a low torque wrench that takes bits (§6); the step names it |
-| 14 | **The covers' nine screws are part of the arm.** They go through the lid into the upper arm, and the stiffness sums count them (`CAD/fea.py`). Under each head lie 2.6 mm of printed plastic | with the covers off the upper arm is 38 % softer in twist and 9 % sideways. And plastic under a head creeps, so those nine may hold the lid less firmly than the sums take | the covers go on before the arm is run hard. **Open, for the owner:** a metal bush in each of the nine cover holes, so that the screw clamps metal on metal (the reviewer's recommendation and mine) |
+| 14 | **The covers' nine screws are part of the arm.** They go through the lid into the upper arm, and the stiffness sums count them (`CAD/fea.py`). Under each head lie 2.6 mm of printed plastic | with the covers off the upper arm is 38 % softer in twist and 9 % sideways. And plastic under a head creeps, so those nine may hold the lid less firmly than the sums take | the covers go on before the arm is run hard. **Answered by the owner, 2026-12-23:** no bush. Each cover gets holes of its own and the lid keeps all 17 screws; drawn in [`015`](015-covers-cameras-boards.md) |
 
 **Looked at and not taken:**
 
@@ -46,9 +48,9 @@ have stopped a real build; the printed trial build of [`009`](009-next-steps.md)
 | | |
 |---|---|
 | Metal parts | 16, of 13 kinds |
-| Printed covers | 4, and the cap over J5 |
+| Printed covers | 9 since 015: five on the arm, four panels round the base |
 | Joints | 6 |
-| Screws | 227, in 16 kinds to buy. 190 between parts, joints and covers, 37 small ones for clamps, lugs and boards |
+| Screws | 264 since 015, in 15 kinds to buy. 212 between parts, joints and covers, 52 small ones for clamps, lugs, boards and camera mounts |
 | Screws into joints | 142: each with glue, each tightened three times |
 | Pins | 13 pressed or pushed in |
 | Steps | 39, of them 10 on the wrist and 5 on other pieces beside the arm |
@@ -113,49 +115,48 @@ The other 85 screws were measured the same way. Three came too near the end of a
 short of the drilled end, but for one: the cradle's screw on wrist bracket 2, 6.0 mm into a hole drilled 7.5 mm, where a tap leaves the last 1 to 1.5 mm
 without full thread. Its hole needs the full thread depth on the drawing (§7).
 
-One known exception to the rule of one and a half diameters in the thread: the top plate's M6 × 20 have 8 mm, 1.3 diameters, in the posts. That is 2.3
-times what their thread needs at 10 N·m, and the bearing's limit pulls each post with 0.8 kN of the 8.7 kN it holds (`CAD/loads.py`).
+One known exception to the rule of one and a half diameters in the thread, when this was written: the top plate's M6 × 20 button heads had 8 mm, 1.3 diameters, in the
+posts. Since 015 they are M6 × 16 socket heads sunk 6.5 mm into the plate, with 10.5 mm in the thread.
 
 ## 5. What to buy
 
-**Every M2.5 and M3 cap screw in class 12.9, black.** The joint maker asks for 12.9 at its torques, and the margins against slipping are worked out with it.
-Only M2.5 and M3 go into joints. Their other places would do with less, but one class per size means that every M3 cap screw on the bench is a strong one.
-A stainless screw (class 70) is stretched past its limit by the 2 N·m a joint asks for, so none of those near the arm. For the bigger screws and for
-button and countersunk heads 10.9 is enough, and it is what they are sold in. "Any" in the list means any class of steel screw, 8.8 or better: still
-no stainless, so that none can stray into a joint.
+**Every socket head cap screw in class 12.9, black.** The joint maker asks for 12.9 at its torques, and the margins against slipping are worked out with it.
+Only M2.5 and M3 go into joints. Their other places would do with less, but one class per size means that every cap screw on the bench is a strong one.
+A stainless screw (class 70) is stretched past its limit by the 2 N·m a joint asks for, so none of those near the arm. "Any" in the list means any class
+of steel screw, 8.8 or better: still no stainless, so that none can stray into a joint.
+
+Since [`015`](015-covers-cameras-boards.md) every head is a socket head: the lid's, the end wall's and the top plate's were button heads when this review was written.
 
 | Screw | Head | Class | On the arm | Buy | For |
 |---|---|---|---|---|---|
 | M2.5 × 10 | cap (DIN 912) | 12.9 | 36 | 50 | the three wrist joints' rings |
-| M3 × 8 | cap | 12.9 | 39 | 50 | on the wrist joints' outputs (22); shoulder and forearm covers (7); bush, strap, clamps, tool plug holder (10) |
-| M3 × 10 | cap | 12.9 | 34 | 50 | elbow joint's ring (12); stop key (2); upper arm and elbow covers (9); T pieces, clamps, cradle, camera bracket (11) |
+| M3 × 6 | cap | any | 5 | 10 | earth lugs |
+| M3 × 8 | cap | 12.9 | 66 | 90 | on the wrist joints' outputs (22); the lid (17); shoulder, forearm, J5 and base covers (19); bush, clamps, tool plug holder (8) |
+| M3 × 10 | cap | 12.9 | 46 | 60 | elbow joint's ring (12); stop key (2); upper arm and elbow covers (10); T pieces, supply board, camera posts, strap, clamps, carrier, cradle, camera bracket (22) |
 | M3 × 12 | cap | 12.9 | 26 | 40 | base and shoulder joints' rings (24); motion sensor (2) |
-| M3 × 20 | cap | 12.9 | 20 | 30 | forearm on the elbow joint (16); converter, each with a washer (4) |
+| M3 × 16 | cap | any | 2 | 10 | camera yoke |
+| M3 × 20 | cap | 12.9 | 22 | 30 | forearm on the elbow joint (16); converter, each with a washer (4); braking resistor (2) |
 | M3 × 25 | cap | 12.9 | 30 | 40 | shoulder bracket on the base joint (14); upper arm on the shoulder joint (16) |
-| M4 × 12 | cap | any | 2 | 10 | clamp on the base plate |
-| M6 × 16 | cap | 10.9 | 4 | 10 | posts to the base plate |
-| M8 × 40 | cap | 10.9 | 8 | 10 | base plate to the bench: 12 mm of plate and 28 mm below it. They go through the bench top onto a backing plate ([`002`](002-base-and-foundation.md)), so measure the bench before buying, and add eight nuts and washers |
+| M4 × 10 | cap | any | 1 | 10 | earth lug on the base plate |
+| M4 × 12 | cap | any | 4 | 10 | clamps on the base plate |
+| M4 × 20 | cap | 12.9 | 6 | 10 | end wall to the forearm |
+| M6 × 16 | cap | 12.9 | 8 | 10 | posts to the base plate (4); top plate to the posts, heads sunk (4) |
+| M8 × 40 | cap | 12.9 | 8 | 10 | base plate to the bench: 12 mm of plate and 28 mm below it. They go through the bench top onto a backing plate ([`002`](002-base-and-foundation.md)), so measure the bench before buying, and add eight nuts and washers |
 | M3 × 8 | low cap (DIN 7984) | 8.8 or 10.9 | 2 | 10 | tool flange, over the clip and the lug |
-| M3 × 6 | button (ISO 7380) | any | 5 | 10 | earth lugs |
-| M3 × 8 | button | 10.9 | 8 | 10 | the lid's own |
-| M4 × 10 | button | any | 1 | 10 | earth lug on the base plate |
-| M4 × 20 | button | 10.9 | 6 | 10 | end wall to the forearm |
-| M6 × 20 | button | 10.9 | 4 | 10 | top plate to the posts |
 | M3 × 6 | countersunk (DIN 7991) | any | 2 | 10 | wire strap on wrist bracket 1 |
-| | | | **227** | **360** | |
+| | | | **264** | **400** | |
 
 `python CAD/fasteners.py` prints this list from the drawn parts, and the same screws place by place. "Buy" is a quarter more, in tens.
 
-**First values.** Of the 37 small screws only the converter's four are settled. The others hold things that are drawn as plain boxes, so what lies under
+**First values.** Of the 52 small screws only the converter's four are settled. The others hold things that are drawn as plain boxes, so what lies under
 each head is an estimate: 4 mm of plastic under the sunk head of a printed holder, a lug and a toothed washer under an earth screw. Each is the longest
-length that goes no deeper into the metal than `CAD/fit.py` has checked. Four things hold by less than one and a half diameters that way, and need a
+length that goes no deeper into the metal than `CAD/fit.py` has checked. Six things hold by less than one and a half diameters that way, and need a
 thinner foot or a deeper thread when they are drawn: the motion sensor on the base (4.1 mm), the wire clamps at the forearm's elbow end and the
-upper arm's shoulder end (4.0 mm each), and the strap on wrist bracket 1 (4.2 mm). The strap's ear is drawn 1.8 mm thick and a sunk M3 head is
-1.7 mm high, so the ear has to grow or the head become a button.
+upper arm's shoulder end (4.0 mm each), the strap on wrist bracket 1 (4.2 mm), and since 015 the braking resistor and the camera yoke (4.0 mm each). The
+strap's ear is drawn 1.8 mm thick and a sunk M3 head is 1.7 mm high, so the ear has to grow or the head become a low one.
 
 **No screw on any list yet:**
 
-- the cap over J5: two M3 threads are drawn for it in wrist bracket 1;
 - the forearm's board and the clamp on it: nothing says what holds them;
 - the camera on its bracket: two M3 in its back;
 - the clamps on the backs of J2 and J3 and the shoulder's T: EYOU's M2 threads if they may be used (asked), tape until then;

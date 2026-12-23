@@ -229,6 +229,14 @@ def ear(solid, foot, axis, thick, disc, angle, left, right, reach, corner, root)
         solid.add_solid(web)
 
 
+def quarter_turns(p, k):
+    """A point of the XY plane, turned k quarter turns about Z."""
+    x, y = p[0], p[1]
+    for _ in range(k % 4):
+        x, y = -y, x
+    return [x, y, *p[2:]]
+
+
 def mounts(solid, part):
     """Drill every hole that mounts.py lists for this part."""
     for _, _, thread, deep, _, into, places in mounted.of(part):

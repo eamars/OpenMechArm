@@ -2,8 +2,8 @@
 
 Run:  python CAD/bought/write_steps.py          (seconds). Then bought_fusion.py puts them into the arm's assembly.
 
-One file for what is always on the arm, one for the screws, one for each tool, camera and the slip ring, one for the bench.
-All in the arm's own frame, zero pose. Each shape keeps its name; a wire is a chain of rods under one name.
+What is always on the arm goes into four files, by where it rides, so that Fusion takes each in within a few minutes; then one
+file for the screws, one for each tool, camera, the slip ring and our own boards, one for the bench. All in the arm's own frame, zero pose. Each shape keeps its name; a wire is a chain of rods under one name.
 """
 
 import re
@@ -30,9 +30,11 @@ import screws  # noqa: E402
 import solids  # noqa: E402
 import stamp  # noqa: E402
 
-# file -> what is fitted. What is there without it goes into "on the arm" or "bench"
-FILES = {"gripper": {"gripper"}, "hotend": {"hotend"}, "camera": {"camera"}, "wired camera": {"wired camera"}, "slip ring": {"slip ring"}}
+# file -> what is fitted. What is there without it goes into "bench" or one of ALWAYS
+FILES = {"gripper": {"gripper"}, "hotend": {"hotend"}, "camera": {"camera"}, "wired camera": {"wired camera"}, "slip ring": {"slip ring"},
+         "boards": {"boards"}}
 BENCH = ("fixed camera", "48 V supply", "power box", "emergency stop", "hold-to-run", "controller")
+ALWAYS = {"on the base": ("bench",), "on the shoulder": ("J1",), "on the upper arm and forearm": ("J2", "J3"), "on the wrist": ("J4", "J5", "J6")}     # file -> what its things ride on
 # first word that fits gives the colour
 COLOURS = [("cap over", (.75, .75, .78)), ("camera", (.2, .45, .9)), ("sensor", (.3, .8, .3)), ("plug, cap", (.95, .85, .2)), ("plug", (.95, .55, .1)),
            ("earth", (.3, .8, .3)), ("clamp", (.95, .85, .2)), ("strap", (.95, .85, .2)), ("saddle", (.95, .85, .2)), ("wire clip", (.95, .85, .2)), ("cradle", (.95, .85, .2)), ("trunk", (.95, .85, .2)), ("lead", (.85, .1, .1)), ("wires", (.85, .1, .1)),
@@ -95,9 +97,12 @@ def all_screws():
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
-    always = [(s["name"], pieces) for s, pieces in solids.bought()]
-    known = {n for n, _ in always}
-    out = {"on the arm": [a for a in always if not a[0].startswith(BENCH)], "bench": [a for a in always if a[0].startswith(BENCH)], "screws": list(all_screws())}
+    always = [(s["name"], pieces, "the bench" if s["name"].startswith(BENCH) else s["on"]) for s, pieces in solids.bought()]
+    known = {n for n, _, _ in always}
+    out = {name: [(n, p) for n, p, on in always if on in ons] for name, ons in (ALWAYS | {"bench": ("the bench",)}).items()}
+    if sum(len(v) for v in out.values()) != len(always):
+        raise ValueError(f"things that ride on none of {sorted(o for ons in ALWAYS.values() for o in ons)}: {sorted({on for _, _, on in always})}")
+    out["screws"] = list(all_screws())
     for name, fitted in FILES.items():
         out[name] = [(s["name"], pieces) for s, pieces in solids.bought(fitted) if s["name"] not in known]
     for name, shapes in out.items():

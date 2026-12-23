@@ -21,12 +21,13 @@ The plan and its reasons are in [`PROPOSAL.md`](PROPOSAL.md). Nothing is bought 
 | S1: kinematics and simulator | **working** (below). Still open: the trickler positions, and the owner watching it |
 | M4: detail CAD | **every part drawn, and redrawn after the design review and once more for easier machining**, around EYOU's joint models, and checked for strength: wrist ([`docs/004`](docs/004-wrist-parts.md)), forearm ([`docs/005`](docs/005-forearm.md)), upper arm, shoulder bracket and base ([`docs/006`](docs/006-upper-arm-shoulder-base.md)). The redraw, hard stops, cable path and printed covers: [`docs/008`](docs/008-redraw-and-covers.md). Still open: trying the real cable, tolerances and shop drawings |
 | Design review | **done, and its changes to the parts are drawn**. What is left belongs to the electrical parts list: [`docs/007-design-review.md`](docs/007-design-review.md) |
-| Everything bought, as mock-ups | **done**: all 53 items are in the CAD and the simulation, and both jobs pass with their real tools ([`docs/009`](docs/009-next-steps.md) step 3) |
+| Everything bought, as mock-ups | **done**: all 64 items are in the CAD and the simulation, and both jobs pass with their real tools ([`docs/009`](docs/009-next-steps.md) step 3) |
 | The metal | **finished on the drawing**: every hole, slot and bevel is in, and all 19 checks pass ([`docs/009`](docs/009-next-steps.md) step 5b) |
 | Machining balance | **drawn**: 14 clampings instead of 20, a fifth less aluminium and machine time, and a little stiffer: [`docs/011`](docs/011-machining-balance.md) |
-| Shop review | **done and drawn**: how each part is held and cut. Three brackets take a third clamping (17 in all), so that nothing is cut at the end of a long tool; J6 has all twelve screws; pointed corners are off: [`docs/012`](docs/012-dfm-review.md) |
-| Assembly review | **done**: it goes together, by one person. Real joints run on the bench first, the wrist is built as one piece beside the arm, and every one of the 227 screws is drawn and on a buy list; the covers' screws turned out to be part of the upper arm's stiffness: [`docs/013`](docs/013-assembly-review.md) |
+| Shop review | **done and drawn**: how each part is held and cut. Three brackets take a third clamping (17 in all, 18 since [`docs/015`](docs/015-covers-cameras-boards.md) sank the top plate's screw heads), so that nothing is cut at the end of a long tool; J6 has all twelve screws; pointed corners are off: [`docs/012`](docs/012-dfm-review.md) |
+| Assembly review | **done**: it goes together, by one person. Real joints run on the bench first, the wrist is built as one piece beside the arm, and every screw is drawn and on a buy list, 264 of them now; the covers' screws turned out to be part of the upper arm's stiffness, which [`docs/015`](docs/015-covers-cameras-boards.md) put right: [`docs/013`](docs/013-assembly-review.md) |
 | Printing: loads, lost motion, give and stress | **worked out** on a whole boat in curved layers, with an animation from Fusion. Strength has wide margins; the nozzle stays within about 0.1 mm if the joints close their position loop on the output encoder, a setting to confirm with EYOU before ordering (0.14 mm as shipped); stiffness sets the speed: [`docs/014`](docs/014-printing-loads-and-accuracy.md) |
+| Covers, cameras on the base, own boards | **drawn**: every cover on holes of its own, socket heads on every metal joint, a real cover over J5 and panels round the base, four mock-up cameras on the shoulder and the base plate, with four spare seats, whose pictures the simulator saves with the joint angles (`python sim/cameras.py`), a size budget for each of six boards, and what some forty other arms and papers teach: [`docs/015`](docs/015-covers-cameras-boards.md) |
 | **Next** | print it and build it, with dummy joints and the real screws, plugs and wires: [`docs/009-next-steps.md`](docs/009-next-steps.md). Power, tool interface, gripper and cameras: [`docs/010`](docs/010-electrical-and-tool-interface.md) |
 | M5 to M7: parts list, printed fit check, CNC order | not started. The printed fit check closes 004, 005, 006 and 008 |
 
@@ -36,17 +37,17 @@ The plan and its reasons are in [`PROPOSAL.md`](PROPOSAL.md). Nothing is bought 
 
 | Joint | Role | Model | Carries | Gravity / rated | With accel / peak | Tilt / allowed | Wind-up |
 |---|---|---|---|---|---|---|---|
-| J1 | base turn | PHU20H-90-101 B | 9.99 kg | 0.0 / 50.0 N·m (0 %) | 5.5 / 102 N·m (5 %) | 32.3 / 141 N·m (x4) | 0" |
-| J2 | shoulder | PHU20H-90-101 B | 7.66 kg | 32.3 / 50.0 N·m (65 %) | 37.7 / 102 N·m (37 %) | 1.4 / 141 N·m (x102) | 289" |
-| J3 | elbow | PHU17H-80-101 B | 4.81 kg | 12.2 / 30.0 N·m (41 %) | 13.5 / 66 N·m (20 %) | 2.2 / 78 N·m (x35) | 194" |
+| J1 | base turn | PHU20H-90-101 B | 10.28 kg | 0.0 / 50.0 N·m (0 %) | 5.5 / 102 N·m (5 %) | 32.2 / 141 N·m (x4) | 0" |
+| J2 | shoulder | PHU20H-90-101 B | 7.67 kg | 32.3 / 50.0 N·m (65 %) | 37.8 / 102 N·m (37 %) | 1.4 / 141 N·m (x101) | 290" |
+| J3 | elbow | PHU17H-80-101 B | 4.82 kg | 12.2 / 30.0 N·m (41 %) | 13.5 / 66 N·m (20 %) | 2.2 / 78 N·m (x35) | 194" |
 | J4 | forearm roll | RHU-14L-52-100 B | 3.40 kg | 0.4 / 5.4 N·m (8 %) | 0.4 / 19 N·m (2 %) | 4.9 / 35 N·m (x7) | 18" |
 | J5 | wrist pitch | RHU-14L-52-100 B | 2.74 kg | 3.2 / 5.4 N·m (60 %) | 3.4 / 19 N·m (18 %) | 0.9 / 35 N·m (x37) | 133" |
 | J6 | tool roll | RHU-14L-52-100 B | 2.09 kg | 0.0 / 5.4 N·m (0 %) | 0.0 / 19 N·m (0 %) | 1.5 / 35 N·m (x23) | 0" |
 
 - Stretched out is the worst pose for J2, J3 and J5, not for J4: with the wrist bent square J4 holds
   3.3 N·m, 60 % of its rating (`python sim/dynamics.py loads`).
-- The arm weighs 9.73 kg without its base and payload, of which 0.67 kg is screws, stops, wires, plugs, converter and
-  boards. Every part carries the mass of its drawn shape.
+- The arm weighs 10.02 kg without its base and payload, of which 0.93 kg is screws, stops, wires, plugs, converter,
+  boards and the shoulder's two cameras on their yoke. Every part carries the mass of its drawn shape.
 - **The upper arm and the forearm are pocketed plates**, not the proposal's tubes with clamped
   flanges: every position then comes from a joint's own register, and every screw and plug is
   in the open ([`docs/005-forearm.md`](docs/005-forearm.md)).

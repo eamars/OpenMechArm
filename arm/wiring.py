@@ -175,7 +175,7 @@ def whole(text, say):
                 say(False, "missing", f"{name}: its two resistors belong at the controller and at {last.replace("'s", '')}")
             if w.get("twist", 0) > TWIST:
                 say(False, "missing", f"{name}: a turn in {w['twist']:g} mm is no twisted pair; {TWIST:g} at most")
-        elif not (w.get("earth") or "each_joint" in w or "USB" in name):
+        elif not (w.get("earth") or w.get("signal") or "each_joint" in w or "USB" in name):
             say(False, "missing", f"{name}: neither power with its return, nor CAN, nor earth")
         way = next(q for q in text["line"] if q["name"] == w["taps"]).get("through", []) if "taps" in w else way
         for j in w.get("feeds", []) + w.get("calls", []):

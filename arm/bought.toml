@@ -14,7 +14,7 @@
 #               "J1 rear" .. "J6 rear" = a joint's back: origin on its axis, z out of the back, x and y as its sockets lie
 #               The other frames are below
 #   hot       = nothing that melts or burns, and no wire, may be nearer than this, mm
-#   A thing's outline takes in the heads of the screws that hold it: button heads on lugs, sunk or countersunk ones in printed parts
+#   A thing's outline takes in the heads of the screws that hold it: socket heads on lugs, sunk or countersunk ones in printed parts
 #   mass in kg. A figure marked (assumed) is not from a maker's sheet, a drawing or a page that was read.
 
 # ================================================================ frames
@@ -139,19 +139,131 @@ mass = 0.005
 # The T for each big joint: two three-way lever terminals, 18.8 x 18.6 x 8.4 each (WAGO 221-413), in a printed clip with a screw at each end
 [[shape]]
 name = "trunk T, base"
+not_with = "boards"
 on = "bench"
-box = [[30.0, -17.0, 12.0], [50.0, 17.0, 30.0]]
+box = [[30.0, -22.0, 12.0], [50.0, 22.0, 30.0]]
 mass = 0.012
 [[shape]]
 name = "trunk T, shoulder"
+not_with = "boards"
 on = "J1"
 box = [[17.0, -51.6, 166.0], [36.0, -42.9, 204.0]]
 mass = 0.012
 [[shape]]
 name = "trunk T, elbow"
+not_with = "boards"
 on = "J2"
 box = [[193.0, 79.1, 208.5], [245.0, 87.7, 227.5]]
 mass = 0.012
+
+# ================================================================ our own boards (docs/015): fitted = "boards"
+# Each is a size budget, not a drawn board: the room that the board, its parts, its wires' first bend and what carries it may
+# take. With them fitted, the lever terminals in their clips, the base's bought motion sensor and wire clamp and the tool plug's
+# printed holder are not.
+# T board, three alike: 46 x 22 x 1.6, two M3 holes 38 apart on its long middle line. 5 under it (parts to 3; at the shoulder 6, of
+# which the carrier's plate takes 2), 10 over it: parts to 6, the rest for wires. The trunk's wires end in ring lugs under screws, so each leaves over whichever edge suits its place.
+[[shape]]
+name = "T board, base"
+on = "bench"
+fitted = "boards"
+box = [[29.0, -23.0, 12.0], [51.0, 23.0, 28.6]]
+mass = 0.015
+[[shape]]
+name = "T board, shoulder"          # behind the shoulder joint's back, on a printed carrier; its wires leave above the joint's plugs
+on = "J1"
+fitted = "boards"
+box = [[16.5, -61.4, 162.0], [38.5, -45.8, 208.0]]
+mass = 0.015
+[[shape]]
+name = "T board carrier, shoulder"  # printed, one piece with the wire clamp on the foot under it: a plate behind the board, 2 thick
+on = "J1"
+fitted = "boards"
+box = [[16.5, -45.8, 151.0], [38.5, -43.8, 208.0]]
+mass = 0.006
+[[shape]]
+name = "T board carrier, shoulder, foot"    # a third screw beside the clamp's two, so that the carrier does not rock
+on = "J1"
+fitted = "boards"
+box = [[9.0, -45.8, 135.0], [19.0, -41.0, 147.0]]
+mass = 0.001
+[[shape]]
+name = "T board, elbow"
+on = "J2"
+fitted = "boards"
+box = [[200.0, 79.0, 205.0], [246.0, 95.6, 227.0]]
+mass = 0.015
+# Flange board: 30 x 19 on the ear where the tool plug's holder was, on the holder's two screws, the plug's socket soldered into
+# it. Parts 4 high on its outer strip only; nothing under it, where it lies on the ear
+[[shape]]
+name = "flange board"
+on = "J6"
+fitted = "boards"
+frame = "tool plug"
+box = [[-0.9, -15.0, 0.0], [18.0, 15.0, 3.2]]
+mass = 0.004
+[[shape]]
+name = "flange board, parts"
+on = "J6"
+fitted = "boards"
+frame = "tool plug"
+box = [[5.0, -15.0, 3.2], [18.0, 15.0, 7.2]]
+mass = 0.002
+# Supply board: 120 x 75 x 1.6 on four M3 standoffs 10 high, 4 in from its corners. Parts to 6 under it and to 30 over it.
+# Plugs to the arm on its front edge, through the rear panel's door; to the bench on its -Y edge; to the braking resistor on its +Y edge
+[[shape]]
+name = "supply board"
+on = "bench"
+fitted = "boards"
+box = [[-147.0, -60.0, 16.0], [-72.0, 60.0, 53.6]]
+mass = 0.15
+[[shape]]
+name = "supply board, standoff 1"
+on = "bench"
+fitted = "boards"
+cylinder = [[-143.0, -56.0, 12.0], [-143.0, -56.0, 16.0], 5.5]
+mass = 0.001
+[[shape]]
+name = "supply board, standoff 2"
+on = "bench"
+fitted = "boards"
+cylinder = [[-143.0, 56.0, 12.0], [-143.0, 56.0, 16.0], 5.5]
+mass = 0.001
+[[shape]]
+name = "supply board, standoff 3"
+on = "bench"
+fitted = "boards"
+cylinder = [[-76.0, -56.0, 12.0], [-76.0, -56.0, 16.0], 5.5]
+mass = 0.001
+[[shape]]
+name = "supply board, standoff 4"
+on = "bench"
+fitted = "boards"
+cylinder = [[-76.0, 56.0, 12.0], [-76.0, 56.0, 16.0], 5.5]
+mass = 0.001
+[[shape]]
+name = "supply board, room for the bench's plugs"       # what plugs in from the bench, and the first bend of its cables
+on = "bench"
+fitted = "boards"
+box = [[-134.0, -80.0, 23.6], [-94.0, -60.0, 34.0]]
+mass = 0.03
+[[shape]]
+name = "supply board, room for the arm's plugs"
+on = "bench"
+fitted = "boards"
+box = [[-72.0, -25.0, 23.6], [-52.0, 25.0, 34.0]]
+mass = 0.02
+[[shape]]
+name = "wire clamp, supply board"   # printed saddle: the bench's cables are held here before they turn into their plugs
+on = "bench"
+fitted = "boards"
+box = [[-147.0, -98.0, 12.0], [-135.0, -80.0, 34.0]]
+mass = 0.008
+[[shape]]
+name = "braking resistor"           # 50 W in an aluminium case, 50 x 28 x 16 (assumed): the base plate carries off its heat
+on = "bench"
+fitted = "boards"
+box = [[-120.0, 80.0, 12.0], [-70.0, 108.0, 28.0]]
+mass = 0.06
 
 # The bundles. What is in each, and so its thickness and weight, comes from arm/wiring.toml by its `stretch`. Straight through
 # every bore, with the bends just outside, held on both sides; they twist only between the two holds.
@@ -159,18 +271,19 @@ mass = 0.012
 name = "wires, bench to base joint"
 on = "bench"
 stretch = "bench"
-wire = [[-150.0, 0.0, 17.7], [-95.0, 0.0, 17.7], [0.0, 0.0, 17.7], [0.0, 0.0, 28.0], [0.0, 0.0, 47.0]]
+wire = [[-150.0, 0.0, 18.5], [-95.0, 0.0, 18.5], [0.0, 0.0, 18.5], [0.0, 0.0, 29.5], [0.0, 0.0, 47.0]]
 [[shape]]
 name = "wires, through the base joint"
 on = "bench"
 stretch = "J1"
-wire = [[0.0, 0.0, 47.0], [0.0, 0.0, 139.2]]
+wire = [[0.0, 0.0, 47.0], [0.0, 0.0, 140.1]]
 [[shape]]
 name = "wires, flat in the shoulder bracket's slot"
 on = "J1"
 stretch = "J1"
-strip = [[0.0, 0.0, 139.2], [14.0, 0.0, 139.2]]
-size = [15.0, 3.2]
+strip = [[0.0, 0.0, 140.1], [14.0, 0.0, 140.1]]
+size = [15.6, 5.0]          # two layers: the two thick wires and up to three USB cables side by side, 15.6 wide in a slot of 20;
+                            # earth and the thin ones on them
 up = [0.0, 0.0, 1.0]
 turn = 8.0
 mouth = "J1"
@@ -178,14 +291,14 @@ mouth = "J1"
 name = "wires, flat, up out of the slot"
 on = "J1"
 stretch = "J1"
-strip = [[14.0, 0.0, 139.2], [17.0, 0.0, 141.1]]
-size = [15.0, 3.2]
+strip = [[14.0, 0.0, 140.1], [17.0, 0.0, 142.0]]
+size = [15.6, 5.0]
 up = [0.0, 0.0, 1.0]
 [[shape]]
 name = "wires, base joint to shoulder joint"
 on = "J1"
 stretch = "J1"
-wire = [[17.0, 0.0, 141.1], [28.0, 0.0, 148.2], [28.0, -62.0, 148.2], [28.0, -62.0, 165.0], [0.0, -62.0, 191.0], [0.0, -50.8, 191.0], [0.0, -42.8, 191.0]]
+wire = [[17.0, 0.0, 142.0], [28.0, 0.0, 149.0], [28.0, -62.0, 149.0], [28.0, -62.0, 165.0], [0.0, -62.0, 191.0], [0.0, -50.8, 191.0], [0.0, -42.8, 191.0]]
 [[shape]]
 name = "wires, through the shoulder joint"
 on = "J1"
@@ -338,6 +451,7 @@ wire = [[236.0, 85.5, 218.0], [262.0, 125.0, 214.0], [300.0, 141.0, 206.0], [313
 # What holds the wires on both sides of each bore (named in wiring.toml): printed saddles and thin straps with small screws (assumed sizes)
 [[shape]]
 name = "wire clamp, base plate"
+not_with = "boards"
 on = "bench"
 box = [[-103.0, -31.0, 12.0], [-87.0, 31.0, 24.0]]
 mass = 0.02
@@ -350,20 +464,20 @@ mass = 0.004
 [[shape]]
 name = "wire strap, shoulder bracket"
 on = "J1"
-box = [[8.0, -15.5, 141.3], [14.0, 15.5, 144.4]]
+box = [[8.0, -17.0, 141.3], [14.0, 17.0, 146.2]]
 mass = 0.002
 [[shape]]
 name = "wire saddle, shoulder bracket"          # printed; fills the foot's open slot, so that the wires turn over its round mouth and
                                                 # not over the edge of the joint's bore. Drawn closed; the real one is open on the side
                                                 # away from the tail, to go in round wires that have their plugs on
 on = "J1"
-cylinder = [[0.0, 0.0, 132.9], [0.0, 0.0, 137.3], 16.6]
+cylinder = [[0.0, 0.0, 132.9], [0.0, 0.0, 137.3], 19.6]
 bore = 13.5
 mass = 0.0005
 [[shape]]
 name = "wire saddle, shoulder bracket, tail"
 on = "J1"
-box = [[7.0, -8.0, 132.9], [20.0, 8.0, 137.3]]
+box = [[7.0, -9.5, 132.9], [20.0, 9.5, 137.3]]
 mass = 0.001
 [[shape]]
 name = "wire clamp, shoulder bracket's foot"
@@ -468,32 +582,32 @@ mass = 0.001
 [[shape]]
 name = "earth lug, base plate"
 on = "bench"
-box = [[-84.0, 8.0, 12.0], [-74.0, 16.0, 15.0]]
+box = [[-147.0, -74.0, 12.0], [-137.0, -66.0, 17.5]]
 mass = 0.002
 [[shape]]
 name = "earth lug, shoulder bracket"
 on = "J1"
-box = [[-30.0, -43.5, 136.3], [-22.0, -41.0, 142.3]]
+box = [[-30.0, -45.5, 136.3], [-22.0, -41.0, 142.3]]
 mass = 0.002
 [[shape]]
 name = "earth lug, upper arm"
 on = "J2"
-box = [[71.0, 52.0, 171.0], [81.0, 55.0, 180.0]]
+box = [[71.0, 52.0, 171.0], [81.0, 56.5, 180.0]]
 mass = 0.002
 [[shape]]
 name = "earth lug, forearm"
 on = "J3"
-box = [[408.0, 33.5, 165.0], [417.0, 36.5, 174.0]]
+box = [[408.0, 32.0, 165.0], [417.0, 36.5, 174.0]]
 mass = 0.002
 [[shape]]
 name = "earth lug, wrist bracket 1"
 on = "J4"
-box = [[480.3, -57.1, 176.0], [488.5, -54.1, 184.0]]
+box = [[480.3, -58.6, 176.0], [488.5, -54.1, 184.0]]
 mass = 0.002
 [[shape]]
 name = "earth lug, wrist bracket 2"
 on = "J5"
-box = [[504.5, -28.0, 196.5], [512.5, -25.0, 204.5]]
+box = [[504.5, -28.0, 196.5], [512.5, -23.5, 204.5]]
 mass = 0.002
 
 # The 48 to 24 V converter and our board over it
@@ -538,8 +652,6 @@ cylinder = [[0.0, 0.0, 6.0], [0.0, 0.0, 12.0], 39.6]
 bore = 22.0
 mass = 0.01
 
-# The cap over J5's back, its plugs and the leads: printed, 2 mm walls, drawn later as a cover. It screws onto wrist
-# bracket 1, whose two threads for it are there
 [[shape]]
 name = "slip ring, holder's flange"
 on = "bench"
@@ -547,36 +659,183 @@ fitted = "slip ring"
 cylinder = [[0.0, 0.0, 12.0], [0.0, 0.0, 14.0], 58.0]
 bore = 22.0
 mass = 0.005
+
+# ================================================================ the arm's own cameras (docs/015)
+# Where each stands and what it looks at, in the zero pose, or the frame it is drawn in. sim/model.py puts them into the
+# simulation and sim/cameras.py saves what they see; their mock-ups below stand in the frames "camera, <name>": z the way it looks,
+# y downwards in its picture.
+[lens]                      # one for all (assumed): 90 degrees from side to side
+hfov = 90.0
+pixels = [1280, 800]
+front = 17.0                # the picture is taken from this far before the camera's own place: the front of its lens
+
+[camera."shoulder, open side"]          # turns with the base joint; clear of J5's cover when the elbow folds right up
+on = "J1"
+at = [-60.0, -150.0, 300.0]
+looks_at = [330.0, 0.0, 110.0]
+[camera."shoulder, upper arm's side"]
+on = "J1"
+at = [-60.0, 190.0, 300.0]
+looks_at = [330.0, 0.0, 110.0]
+[camera."base, open side"]              # low, at the middle of the base plate's side edge: further forward the wrist passes while it prints
+on = "bench"
+at = [5.0, -138.9, 85.0]
+looks_at = [330.0, 0.0, 110.0]
+[camera."base, upper arm's side"]
+on = "bench"
+at = [5.0, 138.9, 85.0]
+looks_at = [330.0, 0.0, 110.0]
+[camera.wrist]
+on = "J6"
+frame = "camera"
+fitted = ["camera", "wired camera"]
+[camera."bench mast"]
+on = "bench"
+at = [960.0, 630.0, 820.0]
+looks_at = [330.0, 0.0, 110.0]
+front = 40.0                # its place is the middle of its box
+
+# A camera's mock-up: a 38 mm board camera with a wide lens (assumed; four holes 34 apart) on its printed head, 44 x 44 x 16 with
+# the board, the lens before it and a printed neck under it. A RealSense D405, 42 x 42 x 23, takes the same room. Posts and yoke
+# are printed too: their shapes here are the room they take, and the checks' proof that the arm passes them.
 [[shape]]
-name = "cap over J5, top"
-on = "J4"
-box = [[478.0, -114.0, 217.2], [560.5, -54.1, 219.2]]
-mass = 0.010
+name = "base camera post, open side"      # its foot: two screws and a pin
+on = "bench"
+box = [[-20.0, -147.0, 12.0], [20.0, -135.0, 16.0]]
+mass = 0.003
 [[shape]]
-name = "cap over J5, bottom"
-on = "J4"
-box = [[478.0, -114.0, 162.8], [560.5, -54.1, 164.8]]
-mass = 0.010
+name = "base camera post, open side, column"
+on = "bench"
+box = [[-6.0, -147.0, 16.0], [6.0, -135.0, 51.5]]
+mass = 0.008
 [[shape]]
-name = "cap over J5, back"
-on = "J4"
-box = [[478.0, -114.0, 164.8], [560.5, -112.0, 217.2]]
-mass = 0.009
+name = "base camera, open side"
+on = "bench"
+frame = "camera, base, open side"
+box = [[-22.0, -22.0, -16.0], [22.0, 22.0, 0.0]]
+mass = 0.03
 [[shape]]
-name = "cap over J5, front"
-on = "J4"
-box = [[558.5, -112.0, 164.8], [560.5, -54.1, 217.2]]
+name = "base camera, open side, lens"
+on = "bench"
+frame = "camera, base, open side"
+cylinder = [[0.0, 0.0, 0.0], [0.0, 0.0, 16.0], 16.0]
+mass = 0.008
+[[shape]]
+name = "base camera, open side, neck"
+on = "bench"
+frame = "camera, base, open side"
+box = [[-6.0, 22.0, -14.0], [6.0, 36.0, -2.0]]
+mass = 0.002
+[[shape]]
+name = "base camera post, upper arm's side"      # its foot: two screws and a pin
+on = "bench"
+box = [[-20.0, 135.0, 12.0], [20.0, 147.0, 16.0]]
+mass = 0.003
+[[shape]]
+name = "base camera post, upper arm's side, column"
+on = "bench"
+box = [[-6.0, 135.0, 16.0], [6.0, 147.0, 51.5]]
+mass = 0.008
+[[shape]]
+name = "base camera, upper arm's side"
+on = "bench"
+frame = "camera, base, upper arm's side"
+box = [[-22.0, -22.0, -16.0], [22.0, 22.0, 0.0]]
+mass = 0.03
+[[shape]]
+name = "base camera, upper arm's side, lens"
+on = "bench"
+frame = "camera, base, upper arm's side"
+cylinder = [[0.0, 0.0, 0.0], [0.0, 0.0, 16.0], 16.0]
+mass = 0.008
+[[shape]]
+name = "base camera, upper arm's side, neck"
+on = "bench"
+frame = "camera, base, upper arm's side"
+box = [[-6.0, 22.0, -14.0], [6.0, 36.0, -2.0]]
+mass = 0.002
+[[shape]]
+name = "camera yoke, root"       # on the foot's rear edge: two screws and a pin. One printed piece with all below
+on = "J1"
+box = [[-22.0, -53.0, 136.5], [8.5, -41.0, 146.0]]
+mass = 0.008
+[[shape]]
+name = "camera yoke, spine"      # between the two screws' key lines, back under the shoulder's cover
+on = "J1"
+box = [[-14.0, -76.0, 136.5], [-3.0, -53.0, 146.0]]
 mass = 0.006
 [[shape]]
-name = "cap over J5, side to J4"
-on = "J4"
-box = [[478.0, -112.0, 164.8], [480.0, -54.1, 217.2]]
-mass = 0.006
+name = "camera yoke, crossbar"   # behind the cover, above the key line of the cover's screw
+on = "J1"
+box = [[-68.0, -88.0, 143.0], [0.0, -76.0, 160.0]]
+mass = 0.02
+[[shape]]
+name = "camera yoke, corner"
+on = "J1"
+box = [[-100.0, -88.0, 130.0], [-68.0, -76.0, 160.0]]
+mass = 0.02
+[[shape]]
+name = "camera yoke, boom, open side"
+on = "J1"
+box = [[-86.7, -164.0, 143.0], [-74.7, -88.0, 153.0]]
+mass = 0.01
+[[shape]]
+name = "camera yoke, post, open side"
+on = "J1"
+box = [[-86.7, -164.0, 153.0], [-74.7, -152.0, 273.5]]
+mass = 0.02
+[[shape]]
+name = "camera yoke, boom, upper arm's side"     # flat and wide: over the top plate, under the upper arm when it points back
+on = "J1"
+box = [[-100.0, -76.0, 130.0], [-68.0, 205.5, 139.5]]
+mass = 0.09
+[[shape]]
+name = "camera yoke, post, upper arm's side"
+on = "J1"
+box = [[-85.6, 193.5, 139.5], [-73.6, 205.5, 273.2]]
+mass = 0.02
+[[shape]]
+name = "shoulder camera, open side"
+on = "J1"
+frame = "camera, shoulder, open side"
+box = [[-22.0, -22.0, -16.0], [22.0, 22.0, 0.0]]
+mass = 0.03
+[[shape]]
+name = "shoulder camera, open side, lens"
+on = "J1"
+frame = "camera, shoulder, open side"
+cylinder = [[0.0, 0.0, 0.0], [0.0, 0.0, 16.0], 16.0]
+mass = 0.008
+[[shape]]
+name = "shoulder camera, open side, neck"
+on = "J1"
+frame = "camera, shoulder, open side"
+box = [[-6.0, 22.0, -14.0], [6.0, 36.0, -2.0]]
+mass = 0.002
+[[shape]]
+name = "shoulder camera, upper arm's side"
+on = "J1"
+frame = "camera, shoulder, upper arm's side"
+box = [[-22.0, -22.0, -16.0], [22.0, 22.0, 0.0]]
+mass = 0.03
+[[shape]]
+name = "shoulder camera, upper arm's side, lens"
+on = "J1"
+frame = "camera, shoulder, upper arm's side"
+cylinder = [[0.0, 0.0, 0.0], [0.0, 0.0, 16.0], 16.0]
+mass = 0.008
+[[shape]]
+name = "shoulder camera, upper arm's side, neck"
+on = "J1"
+frame = "camera, shoulder, upper arm's side"
+box = [[-6.0, 22.0, -14.0], [6.0, 36.0, -2.0]]
+mass = 0.002
 
 # ================================================================ sensors
 
 [[shape]]
 name = "motion sensor on the base"      # a small USB board (assumed)
+not_with = "boards"
 on = "bench"
 box = [[-120.0, 50.0, 12.0], [-95.0, 70.0, 20.0]]
 mass = 0.006
@@ -670,6 +929,7 @@ mass = 0.006
 
 [[shape]]
 name = "tool plug, holder"      # printed, on an ear of the flange; the wires come up through it
+not_with = "boards"
 on = "J6"
 frame = "tool plug"
 box = [[-0.9, -14.4, 0.0], [6.9, 14.4, 3.2]]

@@ -10,7 +10,7 @@ FILE_DESCRIPTION(
 
 FILE_NAME(
 /* name */ 'upper-arm-key.step',
-/* time_stamp */ '2026-12-23T01:33:48+13:00',
+/* time_stamp */ '2026-12-23T16:11:40+13:00',
 /* author */ (''),
 /* organization */ (''),
 /* preprocessor_version */ 'ST-DEVELOPER v20.2',
@@ -559,7 +559,7 @@ SOLID_ANGLE_UNIT()
 #507=PRODUCT_DEFINITION_SHAPE('',$,#510);
 #508=SHAPE_REPRESENTATION('',(#298),#500);
 #509=PRODUCT_DEFINITION_CONTEXT('part definition',#514,'design');
-#510=PRODUCT_DEFINITION('2026-12-23-01-33-48-832','upper arm key',#511,
+#510=PRODUCT_DEFINITION('2026-12-23-16-11-40-149','upper arm key',#511,
 #509);
 #511=PRODUCT_DEFINITION_FORMATION('',$,#516);
 #512=PRODUCT_RELATED_PRODUCT_CATEGORY('upper arm key','upper arm key',(#516));
@@ -568,7 +568,7 @@ SOLID_ANGLE_UNIT()
 #514=APPLICATION_CONTEXT(
 'Core Data for Automotive Mechanical Design Process');
 #515=PRODUCT_CONTEXT('part definition',#514,'mechanical');
-#516=PRODUCT('2026-12-23-01-33-48-832','upper arm key',$,(#515));
+#516=PRODUCT('2026-12-23-16-11-40-149','upper arm key',$,(#515));
 #517=PRESENTATION_STYLE_ASSIGNMENT((#519));
 #518=PRESENTATION_STYLE_ASSIGNMENT((#520));
 #519=SURFACE_STYLE_USAGE(.BOTH.,#521);

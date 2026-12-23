@@ -5,6 +5,7 @@ Run:  python CAD/fit.py          (well under a minute)
   overlaps   no two parts, or a part and a joint, share space in the zero pose
   order      every part, joint, wire and bought thing is fitted in one step of arm/order.toml. The next three go by it
   screws     every screw's hole is there, the screw can be put in, and a straight key reaches its head past everything already fitted
+  covers     a printed cover's screw holds the cover and nothing else: where it passes a metal part, that part's hole is wider than a screw's
   seats      every part is centred by the ground seats of the joints it touches, not by their end caps; the two bars by a plug that fits both bores
   gaps       how wide the gap is at each turning joint's edge, where a finger could go
   mounts     what stands on the metal is bolted to it: every hole of mounts.py is drawn, with metal round it, a tap gets to it, the
@@ -113,6 +114,27 @@ def screw_group(i):
                 blocked.append((what, by, [round(float(c)) for c in p]))
                 break
     return name, f"{size} x {long}", count, len(at), blocked
+
+
+def alone(i):
+    """A printed cover's screw holds the cover and nothing else. Plastic under a head creeps, so a metal part that such a screw
+    also clamps would come loose with it: where the screw passes one on the way to its thread, the hole there is wider than a
+    screw hole. The metal parts it passes in a hole of a screw's size."""
+    name, _, long, _, _, part, d, _, _, into = SCREWS[i]
+    if not part.endswith("cover"):
+        return []
+    parts = solids.parts()
+    at, into = screw_places(SCREWS[i], parts, solids.joints())
+    held = set()
+    for other, shape in parts.items():
+        if other.endswith("cover"):
+            continue
+        for h in solids.Probe(shape).rounds():
+            if h["whole"] and abs(2 * h["r"] - d) < .05 and abs(abs(h["axis"] @ into) - 1) < 1e-3:
+                v = [h["at"] - p for p in at]
+                if any(0 < w @ into < long and np.linalg.norm(w - (w @ into) * into) < .3 for w in v):
+                    held.add(other)
+    return [f"{name}: its screws also hold the {other}, which then stands on creeping plastic" for other in sorted(held)]
 
 
 def centred(name):
@@ -292,6 +314,7 @@ def main() -> int:
         seats_ = pool.map(centred, HOLDS)
         bolted, free = pool.map(mounted, range(len(mounts.MOUNTS))), pool.submit(loose, 0)
         zeros = pool.map(zero_pin, HOLDS)
+        shares = pool.map(alone, range(len(SCREWS)))
         shared = [o for part in overlaps for o in part]
         print("Overlaps in the zero pose:", "none" if not shared else "")
         for a, b, v in shared:
@@ -314,6 +337,9 @@ def main() -> int:
         wrong = [w for ws in bolted for w in ws] + free.result()
         bad += wrong
         print(f"What stands on the metal: {sum(len(m[6]) for m in mounts.MOUNTS)} holes in {len(mounts.MOUNTS)} groups,", "with faults" if wrong else "all drawn, each under its thing and in reach of tap and key; nothing else stands loose")
+        both = [w for ws in shares for w in ws]
+        bad += both
+        print("Covers' screws:", "with faults" if both else "each holds its cover and nothing else")
         shut = [z for z in zeros if z]
         bad += shut
         print("Zero pins:", "with faults" if shut else "all six go in with only covers and tool taken off")

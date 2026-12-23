@@ -77,6 +77,26 @@ sim = ["elbow cover"]
 name = "forearm cover"
 cad = "covers/forearm-cover.step"
 sim = ["forearm cover"]
+[[item]]
+name = "J5 cover"
+cad = "covers/J5-cover.step"
+sim = ["J5 cover"]
+[[item]]
+name = "base front cover"
+cad = "covers/base-front-cover.step"
+sim = ["base front cover"]
+[[item]]
+name = "base left cover"
+cad = "covers/base-left-cover.step"
+sim = ["base left cover"]
+[[item]]
+name = "base rear cover"
+cad = "covers/base-rear-cover.step"
+sim = ["base rear cover"]
+[[item]]
+name = "base right cover"
+cad = "covers/base-right-cover.step"
+sim = ["base right cover"]
 
 # ---- joints
 [[item]]
@@ -164,11 +184,23 @@ sim = ["forearm board"]
 name = "slip ring, with its printed holder (option)"
 cad = "mock-up"
 sim = ["slip ring"]
-
 [[item]]
-name = "cap over J5: its plugs and leads"
+name = "T board, our own: takes a clip's place at each of the three big joints; a size budget (option)"
+count = 3
 cad = "mock-up"
-sim = ["cap over J5"]
+sim = ["T board"]
+[[item]]
+name = "flange board, our own: takes the place of the tool plug's holder; a size budget (option)"
+cad = "mock-up"
+sim = ["flange board"]
+[[item]]
+name = "supply board, our own, on four standoffs, with its cable clamp; a size budget (option)"
+cad = "mock-up"
+sim = ["supply board"]
+[[item]]
+name = "braking resistor, 50 W in an aluminium case, screwed to the base plate (with the supply board)"
+cad = "mock-up"
+sim = ["braking resistor"]
 
 # ---- sensors
 [[item]]
@@ -200,6 +232,20 @@ sim = ["camera bracket"]
 name = "fixed camera on its mast"
 cad = "mock-up"
 sim = ["fixed camera"]
+[[item]]
+name = "camera low at the middle of a side edge of the base plate, on its printed post"
+count = 2
+cad = "mock-up"
+sim = ["base camera"]
+[[item]]
+name = "camera on the shoulder, turning with the base joint"
+count = 2
+cad = "mock-up"
+sim = ["shoulder camera"]
+[[item]]
+name = "camera yoke: printed, on the rear edge of the shoulder bracket's foot, carries the shoulder's two cameras"
+cad = "mock-up"
+sim = ["camera yoke"]
 
 # ---- tools
 [[item]]
@@ -264,6 +310,16 @@ by = "their flange, which has two screws; the wire clamp stands on the bush"
 things = ["wire clamp, shoulder joint's back", "wire clamp, elbow joint's back", "trunk T, shoulder"]
 by = "EYOU's M2 threads in the joint's back. Whether they may be used is asked (Hardware/eyou-order-message.md); until then double-sided foam tape, or a printed bridge under the covers' screws"
 [[held]]
+things = ["camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, open side", "camera yoke, post, open side",
+          "camera yoke, boom, upper arm's side", "camera yoke, post, upper arm's side"]
+by = "one printed piece with the yoke's root, which has two screws and a pin"
+[[held]]
+things = ["base camera post, open side, column", "base camera post, upper arm's side, column"]
+by = "one printed piece with the post's foot, which has two screws and a pin"
+[[held]]
+things = ["T board carrier, shoulder", "T board, shoulder"]
+by = "the carrier is one printed piece with the wire clamp on the shoulder bracket's foot, on that clamp's two screws and a third beside them; the board on two M3 inserts in the carrier"
+[[held]]
 things = ["wire clip, tool flange", "earth lug, tool flange"]
 by = "two of J6's own screws, with low heads (DIN 7984)"
 [[held]]
@@ -278,9 +334,6 @@ by = "one printed piece with the post and the clamp on wrist bracket 1, which ha
 [[held]]
 things = ["wire cradle, wrist bracket 2", "wire cradle, wrist bracket 2, seat of the plugs", "wire cradle, wrist bracket 2, web"]
 by = "one printed piece with its foot on wrist bracket 2, which has a screw and a pin"
-[[held]]
-things = ["cap over J5, top", "cap over J5, bottom", "cap over J5, back", "cap over J5, front", "cap over J5, side to J4"]
-by = "its two M3 threads in wrist bracket 1"
 [[held]]
 things = ["J1 plug, power", "J1 plug, cap", "J1 plug, CAN", "J1 plug, CAN 2", "J1 plug, safety", "J1 plug, safety 2", "J2 plug, power", "J2 plug, cap", "J2 plug, CAN", "J2 plug, CAN 2", "J2 plug, safety", "J2 plug, safety 2", "J3 plug, power", "J3 plug, cap", "J3 plug, CAN", "J3 plug, CAN 2", "J3 plug, safety", "J3 plug, safety 2", "J4 plug, CAN", "J4 plug, CAN 2", "J4 plug, safety", "J4 plug, safety 2", "J5 plug, CAN", "J5 plug, CAN 2", "J5 plug, safety", "J5 plug, safety 2", "J6 plug, CAN", "J6 plug, CAN 2", "J6 plug, safety", "J6 plug, safety 2"]
 by = "their sockets"

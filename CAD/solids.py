@@ -285,7 +285,9 @@ def parts():
              "forearm end wall": "forearm/forearm-end-wall", "wrist bracket 1": "wrist/wrist-bracket-1",
              "wrist bracket 2": "wrist/wrist-bracket-2", "tool flange": "wrist/tool-flange",
              "shoulder cover": "covers/shoulder-cover", "upper arm cover": "covers/upper-arm-cover",
-             "elbow cover": "covers/elbow-cover", "forearm cover": "covers/forearm-cover"}
+             "elbow cover": "covers/elbow-cover", "forearm cover": "covers/forearm-cover", "J5 cover": "covers/J5-cover",
+             "base front cover": "covers/base-front-cover", "base left cover": "covers/base-left-cover",
+             "base rear cover": "covers/base-rear-cover", "base right cover": "covers/base-right-cover"}
     out = {n: step(CAD / f"{f}.step") for n, f in names.items()}
     post = step(CAD / "base/base-post-1.step")
     g = GProp_GProps()

@@ -22,7 +22,7 @@ Dark: the machined parts and the joints. Light: the four printed covers.
 | Upper arm | 1.20 kg | 1.97 kg | **1.30 kg** with spacer and lid |
 | Weakest machined part, against yield | ×2.2 | | **×3.9** |
 
-The whole arm weighs 9.73 kg without its base, with everything on it; 0.24 kg of that is the covers. The shoulder holds 65 % of its rating.
+The whole arm weighs 10.02 kg without its base, with everything on it; 0.28 kg of that is the five covers on it ([`015`](015-covers-cameras-boards.md) added J5's and the shoulder's cameras). The shoulder holds 65 % of its rating.
 
 ## How the bars got stiffer without the weight
 
@@ -104,7 +104,7 @@ plain sight.
 |---|---|
 | Hardened pins Ø8 with a thread to pull them out (DIN 7979): 20 mm, 2 × 24 mm, 32 mm. Polyurethane rings with an 8 mm hole: one Ø25 × 7.5 of 90 Shore A, two Ø28 × 7.5 of 80 Shore A, one Ø35 × 14 of 70 Shore A. One M8 washer (ISO 7089) | hard stops |
 | Dowel pins Ø4: two 20 long, two 12 long | forearm end wall; the shoulder stop's key |
-| 6 × M4 × 20 button head; 8 × M3 × 8 button head; 9 × M3 × 10 and 7 × M3 × 8 | end wall; lid; covers: the shoulder and forearm covers take the shorter ones ([`013`](013-assembly-review.md)) |
+| 6 × M4 × 20 and 17 × M3 × 8, socket head; 10 × M3 × 10 and 19 × M3 × 8 | end wall; lid; covers: the upper arm's and the elbow's take the longer ones, the shoulder's, the forearm's, J5's and the base's the shorter ([`015`](015-covers-cameras-boards.md)) |
 | Two stepped plugs, to turn or print: Ø13 for 15 mm, then Ø13.5; and Ø10.8 for 15 mm, then Ø11. Long enough to pull out again. A 16 mm gauge block, printed | centring the upper arm and the forearm; the height of the elbow's stop pin |
 | One Ø4 pin, 60 mm or longer, and one Ø3 pin, 40 mm | finding zero |
 | 2 × M3 nut; 2 × M3 × 8 low head (DIN 7984); 1 Ø3 × 10 pin; toothed washers M3 and M2.5, three each | the elbow's T; J6; wrist bracket 2's cradle; each joint's shell to earth |

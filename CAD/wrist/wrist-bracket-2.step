@@ -10,7 +10,7 @@ FILE_DESCRIPTION(
 
 FILE_NAME(
 /* name */ 'wrist-bracket-2.step',
-/* time_stamp */ '2026-12-23T01:33:34+13:00',
+/* time_stamp */ '2026-12-23T16:12:06+13:00',
 /* author */ (''),
 /* organization */ (''),
 /* preprocessor_version */ 'ST-DEVELOPER v20.2',
@@ -2531,7 +2531,7 @@ SOLID_ANGLE_UNIT()
 #2464=PRODUCT_DEFINITION_SHAPE('',$,#2467);
 #2465=SHAPE_REPRESENTATION('',(#1424),#2457);
 #2466=PRODUCT_DEFINITION_CONTEXT('part definition',#2471,'design');
-#2467=PRODUCT_DEFINITION('2026-12-23-01-33-34-696','wrist bracket 2',#2468,
+#2467=PRODUCT_DEFINITION('2026-12-23-16-12-05-999','wrist bracket 2',#2468,
 #2466);
 #2468=PRODUCT_DEFINITION_FORMATION('',$,#2473);
 #2469=PRODUCT_RELATED_PRODUCT_CATEGORY('wrist bracket 2',
@@ -2541,7 +2541,7 @@ SOLID_ANGLE_UNIT()
 #2471=APPLICATION_CONTEXT(
 'Core Data for Automotive Mechanical Design Process');
 #2472=PRODUCT_CONTEXT('part definition',#2471,'mechanical');
-#2473=PRODUCT('2026-12-23-01-33-34-696','wrist bracket 2',$,(#2472));
+#2473=PRODUCT('2026-12-23-16-12-05-999','wrist bracket 2',$,(#2472));
 #2474=PRESENTATION_STYLE_ASSIGNMENT((#2476));
 #2475=PRESENTATION_STYLE_ASSIGNMENT((#2477));
 #2476=SURFACE_STYLE_USAGE(.BOTH.,#2478);

@@ -11,9 +11,11 @@ load: the arm runs without them.
   upper arm cover  over the upper arm's pocket, from the shoulder to the elbow cover
   elbow cover      over the elbow joint
   forearm cover    over the forearm's pocket and J4
+  J5 cover         over J5's back and its plugs, on the leg of wrist bracket 1 that holds J5
+  base covers      four flat panels round the base joint, each between two posts; the rear one has the cable's door
 
-Each is a shell of one shape: a bar with one round end, and flat facets cut off it at 45 degrees.
-Print it with its outer face on the bed. No support is needed.
+Each of the first five is a shell of one shape: a bar with one round end, and flat facets cut off it at 45 degrees.
+Print it with its outer face on the bed. No support is needed. A base panel prints the same way: flat, foot and ribs up.
 """
 
 import importlib
@@ -31,8 +33,9 @@ importlib.reload(dims)
 importlib.reload(pf)
 from dims import *  # noqa: E402,F401,F403
 
-PARTS = ["shoulder cover", "upper arm cover", "elbow cover", "forearm cover"]
-JOINTS = ["J1", "J2", "J3", "J4"]
+BASE = ["base front cover", "base left cover", "base rear cover", "base right cover"]       # a quarter turn on from each to the next
+PARTS = ["shoulder cover", "upper arm cover", "elbow cover", "forearm cover", "J5 cover", *BASE]
+JOINTS = ["J1", "J2", "J3", "J4", "J5"]
 
 
 class Place:
@@ -173,11 +176,58 @@ def forearm_cover(j3, j4):
     return s
 
 
+def j5_cover(j4, j5):
+    """Over J5's back, on the outer face of the leg that holds it. Closed towards J4: the wires come up through the leg's slot,
+    under it. Its four screws stand between J4 and J5, where the leg has metal."""
+    c4, c5 = j4["output_face"], j5["output_face"]
+    face = c5[1] - j5["spec"]["ring_to_output"] - J5_POCKET
+    place, half = Place([c5[0], face, c5[2]], [-1, 0, 0], [0, 0, -1], [0, -1, 0]), LEG / 2 + J5_COVER_OUT
+    s = _cover(place, half, c5[0] - c4[0], J5_COVER_H, _round(FACET_TURN, *J5_FACETS),
+               [(along, -up) for along, up in J5_COVER_SCREWS], open_end=False)
+    _air(s, place, J5_AIR, 8.0, half)
+    return s
+
+
+def base_cover(j1, turn, door):
+    """One panel, `turn` quarter turns round from the front one."""
+    c = j1["output_face"]
+    low = BASE_PLATE[2]
+    high = c[2] - j1["spec"]["ring_to_output"] - TOP_POCKET - COVER_GAP        # just under the top plate
+    near, far, half = BASE_COVER_AT, BASE_COVER_AT + COVER_WALL, BASE_COVER_HALF
+    rib, deep = BASE_COVER_RIB
+
+    def box(a, b):
+        p, q = pf.quarter_turns(a, turn), pf.quarter_turns(b, turn)
+        return [c[0] + min(p[0], q[0]), c[1] + min(p[1], q[1]), min(p[2], q[2])], [c[0] + max(p[0], q[0]), c[1] + max(p[1], q[1]), max(p[2], q[2])]
+
+    s = pf.Solid()
+    s.add_box(*box([near, -half, low], [far, half, high]))
+    s.add_box(*box([far, -half, low], [far + BASE_COVER_FOOT, half, low + COVER_LAND]))
+    for side in (-1, 1):
+        s.add_box(*box([near - deep, side * rib - COVER_WALL / 2, low], [near, side * rib + COVER_WALL / 2, high]))
+    first, last, *bands = BASE_AIR
+    for i in range(round((last - first) / AIR_EVERY) + 1):
+        at = first + i * AIR_EVERY
+        for a, b in bands:
+            if not (door and a < BASE_COVER_DOOR[1] + 2 * COVER_WALL):         # the door lets the air in there
+                s.cut_box(*box([near - 1, at - AIR_WIDE / 2, low + a], [far + 1, at + AIR_WIDE / 2, low + b]))
+    if door:
+        wide, tall = BASE_COVER_DOOR
+        s.cut_box(*box([near - 1, -wide, low - 1], [far + BASE_COVER_FOOT + 1, wide, low + tall]))
+    for side in (-1, 1):
+        p = pf.quarter_turns([BASE_COVER_SCREWS[0], side * BASE_COVER_SCREWS[1]], turn)
+        s.cut_cyl([c[0] + p[0], c[1] + p[1], low - 1], [c[0] + p[0], c[1] + p[1], low + COVER_LAND + 1], COVER_HOLE)
+    return s
+
+
 def build():
     j = pf.joints()
     low, high = upper_arm_covers(j["J2"], j["J3"])
-    pf.draw({"shoulder cover": shoulder_cover(j["J1"], j["J2"]), "upper arm cover": low, "elbow cover": high,
-             "forearm cover": forearm_cover(j["J3"], j["J4"])}, pf.COVER)
+    solids = {"shoulder cover": shoulder_cover(j["J1"], j["J2"]), "upper arm cover": low, "elbow cover": high,
+              "forearm cover": forearm_cover(j["J3"], j["J4"]), "J5 cover": j5_cover(j["J4"], j["J5"])}
+    for turn, name in enumerate(BASE):
+        solids[name] = base_cover(j["J1"], turn, name == "base rear cover")
+    pf.draw(solids, pf.COVER)
 
 
 def report():

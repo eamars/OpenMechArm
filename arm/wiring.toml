@@ -90,7 +90,7 @@ joins = ["48 V return", "24 V return", "5 V return"]
 "lever terminal" = 32.0     # WAGO 221-413, three ways: the T at J1, J2 and J3, one for plus and one for return
 
 # ---- the wires. steady and peak = A in each wire; peak may differ per stretch
-#   feeds, calls = the joints it powers or talks to;  whole = not cut at the joints it passes
+#   feeds, calls = the joints it powers or talks to;  whole = not cut at the joints it passes;  signal = a pulse pair, neither power nor bus
 [[line]]
 name = "48 V trunk"
 kind = "16 AWG soft"
@@ -160,7 +160,8 @@ twist = 18.0
 ends = ["120 Ω in the controller's adapter", "a plug with 120 Ω in J6's free CAN socket"]
 plugs = ["GH 1.25"]
 [[line]]
-name = "CAN C"              # forearm board and tool
+name = "CAN C"              # forearm board and tool. With our own boards (docs/015) it goes in and out at each of them by a latching
+                            # plug: the same two wires in the same bores, cut at five more places
 kind = "28 AWG Teflon"
 count = 2
 through = ["bench", "J1", "J2", "J3", "J4", "J5", "J6"]
@@ -219,6 +220,21 @@ through = ["J4", "J5", "J6"]
 whole = true
 twist = 18.0
 fitted = "wired camera"
+[[line]]
+name = "shoulder cameras' USB"              # a cable each (docs/015); they leave the bundle on the shoulder bracket, past J1's bore
+kind = "USB cable"
+count = 2
+through = ["bench", "J1"]
+whole = true
+sheathed = true
+[[line]]
+name = "shoulder cameras' trigger"          # one pair for both, so that all cameras take their picture at the same instant
+kind = "28 AWG Teflon"
+count = 2
+through = ["bench", "J1"]
+whole = true
+twist = 18.0
+signal = true               # a pulse and its return, isolated at each camera: it carries no power and is no bus
 
 # ---- how they are laid: with each joint at this angle, the middle of its travel, so that they wind up as far each way; and with
 # this much slack between the two holds of each bore, mm

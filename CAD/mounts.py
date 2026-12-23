@@ -27,23 +27,38 @@ def on_flange(x, y):
 MOUNTS = [
     # the base plate, 12 thick, on the bench: every hole goes right through, so that it is drilled and tapped from one side
     ("base plate", ["wire clamp, base plate"], "M4", 13.0, 10.0, DOWN, [(-95.0, -25.0, 12.0), (-95.0, 25.0, 12.0)]),
-    ("base plate", ["earth lug, base plate"], "M4", 13.0, 10.0, DOWN, [(-79.0, 12.0, 12.0)]),
-    ("base plate", ["trunk T, base"], "M3", BASE_M3, 6.0, DOWN, [(40.0, -13.5, 12.0), (40.0, 13.5, 12.0)]),
+    ("base plate", ["earth lug, base plate"], "M4", 13.0, 10.0, DOWN, [(-142.0, -70.0, 12.0)]),
+    ("base plate", ["trunk T, base", "T board, base"], "M3", BASE_M3, 6.0, DOWN, [(40.0, -19.0, 12.0), (40.0, 19.0, 12.0)]),
     ("base plate", ["bush in the base plate, flange", "slip ring, holder's flange"], "M3", BASE_M3, 6.0, DOWN, [(0.0, -25.0, 12.0), (0.0, 25.0, 12.0)]),
     ("base plate", ["motion sensor on the base"], "M3", BASE_M3, 5.0, DOWN, [(-117.65, 60.0, 12.0), (-97.35, 60.0, 12.0)]),
+    ("base plate", ["supply board, standoff 1"], "M3", BASE_M3, 6.0, DOWN, [(-143.0, -56.0, 12.0)]),
+    ("base plate", ["supply board, standoff 2"], "M3", BASE_M3, 6.0, DOWN, [(-143.0, 56.0, 12.0)]),
+    ("base plate", ["supply board, standoff 3"], "M3", BASE_M3, 6.0, DOWN, [(-76.0, -56.0, 12.0)]),
+    ("base plate", ["supply board, standoff 4"], "M3", BASE_M3, 6.0, DOWN, [(-76.0, 56.0, 12.0)]),
+    ("base plate", ["wire clamp, supply board"], "M4", 13.0, 10.0, DOWN, [(-141.0, -93.0, 12.0), (-141.0, -85.0, 12.0)]),
+    ("base plate", ["braking resistor"], "M3", BASE_M3, 6.0, DOWN, [(-114.8, 94.0, 12.0), (-75.2, 94.0, 12.0)]),
+    ("base plate", ["base camera post, open side"], "M3", BASE_M3, 6.0, DOWN, [(-14.0, -141.0, 12.0), (14.0, -141.0, 12.0)]),
+    ("base plate", ["base camera post, open side"], "pin Ø4", 13.0, 12.0, DOWN, [(0.0, -141.0, 12.0)]),
+    ("base plate", ["base camera post, upper arm's side"], "M3", BASE_M3, 6.0, DOWN, [(-14.0, 141.0, 12.0), (14.0, 141.0, 12.0)]),
+    ("base plate", ["base camera post, upper arm's side"], "pin Ø4", 13.0, 12.0, DOWN, [(0.0, 141.0, 12.0)]),
+    ("base plate", ["spare: a camera seat, front or rear corner"], "M3", BASE_M3, 6.0, DOWN, [(x, y, 12.0) for x in (141.0, -141.0) for y in (-142.0, -106.0, 106.0, 142.0)]),
+    ("base plate", ["spare: a camera seat, front or rear corner"], "pin Ø4", 13.0, 12.0, DOWN, [(x, y, 12.0) for x in (141.0, -141.0) for y in (-124.0, 124.0)]),
     ("base plate", ["reference pin 1"], "pin Ø4", 13.0, 12.0, DOWN, [(130.0, -50.0, 12.0)]),
     ("base plate", ["reference pin 2"], "pin Ø4", 13.0, 12.0, DOWN, [(130.0, 50.0, 12.0)]),
     # the shoulder bracket: the strap lies under the shoulder joint; its holes go right through, as only from below a drill gets past the
     # upright, and the base joint lies behind them. The rest is reached from behind
-    ("shoulder bracket", ["wire strap, shoulder bracket"], "M3", 9.5, 6.0, DOWN, [(11.0, -12.5, 141.3), (11.0, 12.5, 141.3)]),
+    ("shoulder bracket", ["wire strap, shoulder bracket"], "M3", 9.5, 6.0, DOWN, [(11.0, -14.0, 141.3), (11.0, 14.0, 141.3)]),
     ("shoulder bracket", ["wire clamp, shoulder bracket's foot"], "M3", 8.0, 6.0, IN_Y, [(22.0, -41.0, 138.8), (30.0, -41.0, 138.8)]),
     ("shoulder bracket", ["earth lug, shoulder bracket"], "M3", 8.0, 6.0, IN_Y, [(-26.0, -41.0, 138.8)]),
+    ("shoulder bracket", ["T board carrier, shoulder, foot"], "M3", 8.0, 6.0, IN_Y, [(13.0, -41.0, 138.8)]),
+    ("shoulder bracket", ["camera yoke, root"], "M3", 8.0, 6.0, IN_Y, [(-17.0, -41.0, 138.8), (0.0, -41.0, 138.8)]),      # clear of the two foot screws at x = ±6
+    ("shoulder bracket", ["camera yoke, root"], "pin Ø3", 7.5, 6.0, IN_Y, [(-11.5, -41.0, 138.8)]),
     # the upper arm, right through its pocket's floor, 5 thick: the spacer or the forearm lies behind; and its lid
     ("upper arm", ["wire clamp, upper arm's shoulder end"], "M3", 6.0, 4.5, OUT_Y, [(16.0, 52.0, 182.5), (16.0, 52.0, 199.5)]),
     ("upper arm", ["earth lug, upper arm"], "M3", 6.0, 4.5, OUT_Y, [(76.0, 52.0, 175.5)]),
     ("upper arm", ["spare: cable clips"], "M3", 6.0, 4.5, OUT_Y, [(75.0, 52.0, 205.0), (135.0, 52.0, 205.0), (215.0, 52.0, 205.0)]),
     ("upper arm", ["spare: a motion sensor"], "M3", 6.0, 4.5, OUT_Y, [(100.0, 52.0, 170.0), (120.3, 52.0, 170.0)]),
-    ("upper arm lid", ["trunk T, elbow"], "M3 nut", 3.0, 5.0, OUT_Y, [(196.5, 79.0, 218.0), (241.5, 79.0, 218.0)]),
+    ("upper arm lid", ["trunk T, elbow", "T board, elbow"], "M3 nut", 3.0, 5.0, OUT_Y, [(204.0, 79.0, 216.0), (242.0, 79.0, 216.0)]),
     # the forearm, right through its pocket's floor, 6 thick: the elbow joint or the upper arm lies behind
     ("forearm", ["converter"], "M3", 7.0, 6.8, IN_Y, [(x, 36.5, z) for x in (336.1, 386.9) for z in (166.85, 215.15)]),      # M3 x 20 with a washer
     ("forearm", ["wire clamp, forearm's elbow end"], "M3", 7.0, 5.5, IN_Y, [(313.5, 36.5, 182.5), (313.5, 36.5, 199.5)]),
@@ -62,7 +77,7 @@ MOUNTS = [
     ("tool flange", ["gripper, tool plate, lobe 2", "hotend, tool plate, lobe 2"], "M6 hand screw", 9.0, 7.5, IN_X, [on_flange(-9.8, 36.7)]),
     ("tool flange", ["gripper, tool plate, lobe 3", "hotend, tool plate, lobe 3"], "M6 hand screw", 9.0, 7.5, IN_X, [on_flange(-21.8, -31.1)]),
     ("tool flange", ["camera bracket, foot"], "M3", 9.0, 7.0, IN_X, [on_flange(3.5, 37.0), on_flange(16.5, 37.0)]),
-    ("tool flange", ["tool plug, holder"], "M3", 9.0, 5.0, IN_X, [on_flange(-28.55, 22.42), on_flange(-36.28, 1.18)]),
+    ("tool flange", ["tool plug, holder", "flange board"], "M3", 9.0, 5.0, IN_X, [on_flange(-28.55, 22.42), on_flange(-36.28, 1.18)]),
 ]
 
 

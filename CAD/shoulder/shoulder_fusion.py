@@ -158,7 +158,7 @@ def upper_arm(j2, p2, j3, p3):
     z = pf.zero_at(j3, y0)
     s.cut_cyl(pf.add(z, [0, -1, 0], 1), pf.add(z, [0, 1, 0], UPPER_THICK + 1), ZERO_PIN)
     pf.bevel(s, [c2[0], floor, zc], [0, 1, 0], PHU20_CABLE_HOLE)
-    for x, z in _lid_screws(c2, c3):
+    for x, z in _lid_screws(c2, c3) + _cover_screws(c2, c3):
         pf.drill(s, [x, y1, z], [0, -1, 0], COVER_TAP_DEEP, M3_TAP)
     pf.mounts(s, "upper arm")
     return s
@@ -198,10 +198,16 @@ def upper_arm_key(j2, j3):
 
 
 def _lid_screws(c2, c3):
-    """Every screw through the lid (X, Z): its own, and those of the two covers on top of it."""
+    """The lid's own screws (X, Z)."""
     own = [(c2[0] + along, c2[2] + side * across) for along, across in LID_SCREWS for side in (-1, 1)]
-    return own + [(c[0] + along, c[2] + across) for c, screws in ((c2, UPPER_COVER_SCREWS), (c3, ELBOW_COVER_SCREWS))
+    return own + [(c[0] + along, c[2] + across) for c, screws in ((c2, LID_SCREWS_SHOULDER), (c3, LID_SCREWS_ELBOW))
                   for along, across in screws]
+
+
+def _cover_screws(c2, c3):
+    """Where the two covers on the lid are screwed down (X, Z): through the lid, into threads of their own."""
+    return [(c[0] + along, c[2] + across) for c, screws in ((c2, UPPER_COVER_SCREWS), (c3, ELBOW_COVER_SCREWS))
+            for along, across in screws]
 
 
 def upper_arm_lid(j2, j3):
@@ -217,6 +223,8 @@ def upper_arm_lid(j2, j3):
     s.cut_solid(pf.rounded([c2[0] + x0, y0 - 1, zc - up], [c2[0] + x1, y1 + 1, zc + up], 1, POCKET_CORNER))
     for x, z in _lid_screws(c2, c3):
         s.cut_cyl([x, y0 - 1, z], [x, y1 + 1, z], M3_HOLE)
+    for x, z in _cover_screws(c2, c3):
+        s.cut_cyl([x, y0 - 1, z], [x, y1 + 1, z], COVER_PASS)
     for joint in (j2, j3):                              # the zero pins of shoulder and elbow pass, so the lid can stay on
         p = pf.zero_at(joint, y0)
         s.cut_cyl(pf.add(p, [0, -1, 0], 1), pf.add(p, [0, 1, 0], LID_THICK + 1), ZERO_PIN + 1.0)
