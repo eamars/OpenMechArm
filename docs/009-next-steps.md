@@ -307,13 +307,15 @@ build's first step is every joint on the bench with the controller ([`013`](013-
 ### 9. Four studies before anything is made (owner, 2026-12-23)
 
 The owner put the printed build of step 7 off and asked first for what can go wrong, for heat, for tolerances and for looks.
-Each study ends in proposals. None of them is drawn.
+Each study ends in proposals. The owner has decided on all of them. None is drawn yet.
 
-- [ ] [`016`](016-failure-modes.md), what can go wrong: the owner has taken or dropped the capacitor bank (its §6, proposal 1). If taken, it goes into
-      the power box in [`arm/bought.toml`](../arm/bought.toml), and the order along the line into [`015`](015-covers-cameras-boards.md) §5.
+- [x] [`016`](016-failure-modes.md), what can go wrong: closed. The owner took the capacitor bank, in the power box. The power line in
+      [`010`](010-electrical-and-tool-interface.md) §2 and [`015`](015-covers-cameras-boards.md) §5 follows.
 - [x] [`017`](017-heat.md), heat: nothing in it waits for a decision. It closes with the bench line below.
-- [ ] [`018`](018-tolerances.md), tolerances: the owner has taken or dropped the two small changes to the metal (its §7, proposals 1 and 2). If taken, they
-      are drawn when the metal is next opened, before step 8.
+- [x] [`018`](018-tolerances.md), tolerances: closed. The owner took both changes to the metal.
+- [ ] **Drawn once the look is settled, and before step 8** (018 §7): the 36 clearance holes for the wrist joints' M2.5, from 2.7 to 2.9 mm (`M25_HOLE` in
+      [`CAD/dims.py`](../CAD/dims.py)); and one of each wrist joint's two Ø2 pin holes made a short slot along the line through both. Then the parts are
+      exported again, `python check.py` passes, and the wall to each bore, 0.85 mm, is still allowed.
 - [ ] When the controller is written: the tool at 0.15 m/s at most unless the simulator has tested that very path; the growing print and what is on the bench
       in that test (016 §4); every joint's temperature read, a long hold handed to the brakes, the two bars' lengths corrected for warmth (017 §7).
 - [ ] When the printed covers are next redrawn: a seat for a small fan over the shoulder joint and over the wrist's second joint (017 §7), and 1.5 mm from

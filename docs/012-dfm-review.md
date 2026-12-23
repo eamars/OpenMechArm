@@ -198,7 +198,8 @@ still hold then, and how flat must the face be.
 
 ## 5. Notes for the shop drawings
 
-[`009`](009-next-steps.md) step 8 points here.
+[`009`](009-next-steps.md) step 8 points here. How tight each place, fit and seat has to be is in one list, [`018`](018-tolerances.md) §3. It asks one thing more than
+this section: a part's two seats square or parallel to each other within 0.05 mm.
 
 **Edges and corners**
 

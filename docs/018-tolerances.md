@@ -1,6 +1,7 @@
 # 018: Tolerances added up: does it go together, and where is the tool
 
-- **Status:** study, 2026-12-23. Nothing in the CAD is changed by it. Section 7 lists what it proposes.
+- **Status:** closed, 2026-12-23. The owner took the two changes to the metal of section 7. They are **not drawn yet**: that waits for the
+  arm's look ([`009`](009-next-steps.md) step 9).
 - **Asked by the owner:** the tolerances of the machined parts and of the bought parts added up, for putting the arm
   together and for its work. And: the metal stays as machined, with no blasting and no anodising, to keep the risk from
   tolerances small.
@@ -138,10 +139,8 @@ The two that can touch are between a printed part and a board, and both can stil
 | 4 | The boards at the shoulder and elbow get 1.5 mm to their covers | printed covers, when next redrawn | a printed part's tolerance |
 | 5 | The finished arm is measured once; how is to be designed | a new step in [`009`](009-next-steps.md) | it removes every fixed error, ours and the joint maker's |
 
-Proposal 3 is carried by 009 step 8, proposals 4 and 5 by its step 9.
-
-**For the owner to decide:** proposals 1 and 2 change the metal, slightly. Both are recommended. They wait to be drawn until the arm's look is
-settled ([`019`](019-looks.md)), so that the metal is opened once.
+**The owner took proposals 1 and 2 on 2026-12-23.** They are drawn once the arm's look is settled ([`019`](019-looks.md)), so that the metal is
+opened once. Until then the drawn parts have the old holes. Proposals 1, 2, 4 and 5 are carried by [`009`](009-next-steps.md) step 9, and 3 is in 012 §5.
 
 ## 8. What this rests on
 

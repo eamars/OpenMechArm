@@ -237,7 +237,7 @@ shaking and the give of [`014`](014-printing-loads-and-accuracy.md). The wrist c
 | **T board** | three alike | the base plate at J1; the shoulder at J2; the upper arm's lid at the elbow | two lever terminals in a printed clip. At the base also the bought motion sensor | screw posts for trunk in, trunk out and the joint, joined by plain copper: nothing is in series with the trunk. Beside that, behind a small fuse of its own: motion sensor, two temperature inputs, a plug for lights, CAN C in and out |
 | **Forearm board** | one | the forearm, beside the converter | nothing: it is the board of [`010`](010-electrical-and-tool-interface.md) | as there: fuses, the tool's switch, the converter's on/off, 5 V and the USB isolator for the wrist camera, motion sensor. Added: temperature, a plug for lights |
 | **Flange board** | one | the tool flange, at the ear of the tool plug | the printed holder of the tool plug | the tool plug; a motion sensor at the tool; lights on its outer edge; CAN C's end resistor. Fed from the tool's 24 V, so it is awake only while the tool's supply is on |
-| **Supply board** | one, last | the base plate's rear, behind the base's rear panel | the loose parts beside the supply: fuse, diode on its heatsink, braking module, CAN adapter | 48 V in through a fuse, a soft start and a switch that measures the current; a diode circuit that loses almost nothing; a braking clamp, its resistor screwed to the base plate; the adapter for the three CAN lines; the clock and the cameras' trigger |
+| **Supply board** | one, last | the base plate's rear, behind the base's rear panel | the braking module and the CAN adapter beside the supply | 48 V in from the power box, through a switch that measures the current; a braking clamp, its resistor screwed to the base plate; the adapter for the three CAN lines; the clock and the cameras' trigger |
 
 The proposal had a ring of lights round the tool flange. A closed ring has no room between the tool plates' lobes and the flange,
 so it is a small board at the plug's ear.
@@ -270,8 +270,8 @@ cuts into it, every screw has its key, and the arm passes it through its whole t
   layouts.
 
 **The order they come in.** No first motion waits on a new board.
-- **The first arm** runs as [`010`](010-electrical-and-tool-interface.md) has it: lever terminals, a bought CAN adapter, the diode and
-  the braking module by the supply. The threads for all six boards are in the metal from the start.
+- **The first arm** runs as [`010`](010-electrical-and-tool-interface.md) has it: lever terminals, a bought CAN adapter, and by the
+  supply the power box with the diode, the capacitor bank and the braking module. The threads for all six boards are in the metal from the start.
 - **T boards and flange board first.** They are simple, carry no current through a part that can fail, and sit where the owner's point
   is: the T's and the routing.
 - **The supply board last.** It is the hardest, and the only one that all the power passes through.
@@ -298,20 +298,20 @@ cuts into it, every screw has its key, and the arm passes it through its whole t
 | | Today ([`010`](010-electrical-and-tool-interface.md)) | With the boards |
 |---|---|---|
 | A T | two lever terminals in a printed clip | a board with screw posts: each stretch of wire through a bore comes out by itself |
-| Braking | a diode that loses 5 W and needs a heatsink, and EYOU's module, whose voltage is not known | a diode circuit that loses almost nothing, and a clamp whose level is ours to set, its resistor on 2.8 kg of base plate |
-| Switching on | not designed yet | a soft start, then a switch that measures the current and opens at a set level. A plain fuse stays in front |
+| Braking | a diode that loses 5 W and needs a heatsink, and EYOU's module, whose voltage is not known | the diode stays in the power box, better as a circuit that loses almost nothing; and a clamp whose level is ours to set, its resistor on 2.8 kg of base plate |
+| Switching on | not designed yet | a soft start at the stop relay in the power box, with a plain fuse in front; then the board's switch, which measures the current and opens at a set level |
 | Knowing what happens | the joints' own readings | voltage at six places along the arm, the current into it, and what each board senses |
 
 **What the circuits must respect.** These come from the arm, EYOU's manual and 010, not from taste:
 
 1. **Every board on the trunk sees up to 60 V** when the arm brakes. The printer toolhead boards one would copy are 12 to 24 V
    parts; each board's own small supply has to be an 80 V kind.
-2. **On the supply board the order is: fuse, switch, diode, then the clamp, then the arm** (with the capacitor bank of [`016`](016-failure-modes.md) §2
-   it changes: that is an open proposal)**.** The clamp sits on the arm's side of all
-   three and works by a comparator, not by the processor: it must burn off the arm's braking with the switch open and the processor
+2. **The order along the 48 V is: supply, diode, capacitor bank, main fuse, stop relay, all in the power box; then on the supply board the switch, then the
+   clamp, then the arm** (owner, 2026-12-23, with the bank of [`016`](016-failure-modes.md) §2). The clamp sits on the arm's side of all
+   of them and works by a comparator, not by the processor: it must burn off the arm's braking with the switch open and the processor
    hung, or the joints are left at 60 V.
 3. **The clamp's resistor:** EYOU's own table gives 5 Ω and 50 W as the resistor to add to its module's own 50 W, for one PHU17
-   or PHU20 (manual, table 4-4). What the whole arm pushes back when it brakes is not worked out yet.
+   or PHU20 (manual, table 4-4). What the whole arm pushes back is in [`016`](016-failure-modes.md) §2: at most 16 J from the set speed limits, 80 J from the joints' peak speed.
 4. **Little may be lost in series.** EYOU forbids other equipment "in series within the power circuit", because of "unforeseen
    voltage drop or fluctuation". So the supply board has to lose less than the 0.6 V of today's diode at the supply's 18.75 A, and
    its switch must open on a fault, never hold the current back. Today 46.1 V reaches the last joint at full load; 43.2 are needed.
@@ -378,7 +378,7 @@ places and height in the CAD, the wire list with every plug, and the checks that
 | Weight | 9.73 kg | 10.02 kg. The yoke, counted as solid, and its two cameras are 0.28 kg of it, on the shoulder, where only the base joint turns them. The shoulder joint still holds 65 % of its rating |
 | Printed covers | four, and a box over J5 | nine: five on the arm, 0.28 kg, and four panels round the base, 0.08 kg |
 | Items bought or printed | 53 | 64, each in the CAD and in the simulation (`arm/items.py`) |
-| Beside the supply | fuse, diode, braking module, CAN adapter | the same at first. With the supply board they move onto the base plate |
+| Beside the supply | fuse, diode, braking module, CAN adapter | the same, the stop relay and a capacitor bank. With the supply board, the braking module and the adapter move onto the base plate |
 
 ## 8. What the owner decided
 

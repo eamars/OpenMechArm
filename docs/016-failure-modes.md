@@ -1,8 +1,8 @@
 # 016: When things go wrong: the 48 V line, crashes, and the arm's weak points
 
 - **Status:** study, 2026-12-23, gone through a second time the same day. Three things changed: the speed rule (it had summed one
-  joint at a time), the soft piece (dropped), and where the capacitor bank sits. Nothing in the CAD is changed by it. Section 6
-  lists what it proposes.
+  joint at a time), the soft piece (dropped), and where the capacitor bank sits. **Closed the same day:** the owner took the bank, and section 6 says
+  where each proposal is carried. Nothing in the CAD is changed by it.
 - **Asked by the owner:** what if braking trips the supply and takes every joint with it; how to avoid a crash; how to make
   a crash cost less; where the design is weak.
 - **Closed when** the owner has taken or dropped each proposal of section 6. Those taken become steps in
@@ -133,8 +133,8 @@ from the box to the arm. Then the arm drops as it does without a bank.
 - **The main fuse comes after the bank.** The supply alone gives a short 13 to 19 A. A full bank gives it 38 J at once, with only
   the wire to limit it.
 - **The braking switch stays on the arm's side of the relay,** as 007 §6 asks, or it is cut off when it is needed.
-- **So the supply board gets lighter:** diode, fuse and relay stay in the box, and the board keeps the braking switch, the
-  measuring, the CAN adapter and the clock. That changes the order in [`015`](015-covers-cameras-boards.md) §5, if the bank is taken.
+- **So the supply board gets lighter:** diode, fuse and relay stay in the box, and the board keeps its measuring switch, the braking
+  switch, the CAN adapter and the clock ([`015`](015-covers-cameras-boards.md) §5).
 
 **How others do it.** Universal Robots' control box has a braking load it calls an "energy eater", and its safety board
 switches the 48 V on for about a second at start-up to test it. MAB Robotics sells a braking resistor module for a 48 V
@@ -261,9 +261,9 @@ Ranked by how likely it is and what it costs.
 | 9 | **The cameras stick out** | the wrist met a low camera in the first design (015) | they moved; the plan test | let them snap |
 | 10 | **Heat** | see [`017`](017-heat.md) | | |
 
-## 6. What this study proposes
+## 6. What this study proposed, and what became of it
 
-Nothing below is drawn or built.
+Nothing below is built.
 
 | # | Proposal | Touches | Why |
 |---|---|---|---|
@@ -274,8 +274,8 @@ Nothing below is drawn or built.
 | 5 | ~~A soft piece between flange and tool~~: dropped, section 4 | | |
 | 6 | On the first joint on the bench: try the two encoders as a crash sense, and measure the capacitors inside a joint | the bench list of 009 | two unknowns of this study become figures |
 
-**For the owner to decide:** the bank (proposal 1). Recommended: without it a power cut drops the tool 35 to 110 mm, and with it the arm
-stops under control, unless the cable to the arm itself breaks. The others cost only software and settings.
+**The owner took proposal 1 on 2026-12-23.** It is in [`010`](010-electrical-and-tool-interface.md) §2 and [`015`](015-covers-cameras-boards.md) §5. The rule of 2 stands
+where the limits are set, in [`arm/arm.toml`](../arm/arm.toml). 3, 4 and 6 are carried by [`009`](009-next-steps.md) step 9.
 
 ## 7. What this rests on
 
