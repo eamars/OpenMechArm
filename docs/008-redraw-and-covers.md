@@ -87,7 +87,8 @@ need 7.5. Try it with the real wires.
 ## The covers
 
 The look follows the arm the owner pointed at: dark metal, light covers, flat facets, screws in
-plain sight.
+plain sight. *Since 2026-12-23 the metal stays as machined, which is bright
+([`018`](018-tolerances.md)).*
 
 - **Four covers**: behind the shoulder, over the upper arm, over the elbow joint (24 mm of room for
   its plugs), over the forearm and J4. 0.25 kg in ABS together.

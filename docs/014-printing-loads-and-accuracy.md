@@ -79,7 +79,7 @@ sees what the gear does and corrects it.
 | One count of the output encoders, all six | 0.017 mm | the finest step the arm can make | does not count |
 | Sag through bearings and metal | 0.07 to 0.10 mm down, up to 0.05 sideways | no encoder sees it. The steady part shifts the whole boat and is gone once the plate is probed with the nozzle. What changes across the boat stays: **0.030 mm in height, 0.022 sideways** | the same |
 | Give when the arm is sped up, at the 180 °/s² assumed | **0.04 mm**, ringing at 26 Hz | ripple after sharp corners, about 1.5 mm long at 38 mm/s. The gears' half is seen by the output encoder; whether the drive is quick enough to act on it is not known | the same ripple |
-| Warming up | 0.007 mm for each degree, on each 300 mm bar | a slow drift over minutes. Not worked out further: the joints' warmth while printing is not known yet | the same |
+| Warming up | 0.007 mm for each degree, on each 300 mm bar | a slow drift over minutes. Worked out in [`017`](017-heat.md) §6: the two bars grow 0.13 and 0.16 mm over this print | the same |
 
 Each joint turns back 4,200 to 5,100 times in this print.
 

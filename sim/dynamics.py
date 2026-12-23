@@ -7,6 +7,7 @@ Run:  python sim/dynamics.py             (all of it; under a minute)
                                          and the arm's slowest vibration
       python sim/dynamics.py power       how far the tool falls when the motors are cut
       python sim/dynamics.py contact     how hard the arm hits a person at a given speed
+      python sim/dynamics.py crash       how hard the arm hits something that does not give, and what it can afford
       python sim/dynamics.py stops       whether a joint may hit its hard stop at full speed
 
 Built from arm/arm.toml through sim/model.py, with gravity on and the payload in place.
@@ -306,6 +307,133 @@ def contact():
     return True
 
 
+BUMPER = 20e3           # N/m: a soft piece between tool and flange, or a soft cap on the tool, as stiff as a firm spring (assumed)
+
+
+IMPACT_SAFETY = 2.0     # EYOU's manual, table 3-14: the output bearing's static rating over its load, "during vibrations and impacts"
+
+
+def crash_at(m, d, joints, site, q, i, soft=False):
+    """Joint i turns at 1 rad/s in pose q when the tool face stops dead against something that does not give. Each motor's
+    rotor sits behind its gear's spring and the links in front of it; everything else that gives (bearings, metal, and the
+    soft piece) is one spring at the tool. Nothing damps and nothing slips. All of it is in proportion to the speed.
+    Returns None if the joint does not move the tool face; else the tool's speed (m/s per rad/s), the weight and stiffness felt at the tool as one lump (kg, N/m), the largest
+    push on the tool (N) and when (s), each gear's largest torque (N.m), and each output bearing's static load (N)."""
+    items = placed(m, d, q, springs(joints))
+    tip = d.site_xpos[site].copy()
+    give = sum(carry(tip - p) @ c @ carry(tip - p).T for _, _, _, p, c in items)[:3, :3]
+    full, jac = np.zeros((6, 6)), np.zeros((3, 6))
+    mujoco.mj_fullM(m, d, full)
+    mujoco.mj_jacSite(m, d, jac, None, site)
+    speed = np.linalg.norm(jac[:, i])
+    if speed < 1e-4:
+        return None                 # the tool face lies on this joint's axis
+    n = jac[:, i] / speed
+    lump = 1.0 / (n @ jac @ np.linalg.inv(full) @ jac.T @ n), 1.0 / (n @ give @ n + (1.0 / BUMPER if soft else 0.0))
+    rotors = np.array([j["spec"]["rotor_inertia"] for j in joints])
+    gears = np.array([j["spec"]["stiffness"] for j in joints])
+    along = jac.T @ n                                               # how far the tool moves along n for each joint's turn
+    rest = 1.0 / (n @ give @ n - np.sum(along ** 2 / gears) + (1.0 / BUMPER if soft else 0.0))
+    mass, spring = np.zeros((12, 12)), np.zeros((12, 12))           # the six rotors, then the six joints' outputs
+    mass[:6, :6], mass[6:, 6:] = np.diag(rotors), full - np.diag(rotors)
+    spring[:6, :6], spring[6:, 6:] = np.diag(gears), np.diag(gears) + rest * np.outer(along, along)
+    spring[:6, 6:] = spring[6:, :6] = -np.diag(gears)
+    low = np.linalg.cholesky(mass)
+    back = np.linalg.inv(low)
+    square, shapes = np.linalg.eigh(back @ spring @ back.T)
+    shapes = back.T @ shapes
+    rate = np.sqrt(np.maximum(square, 0.0))
+    start = np.zeros(12)
+    start[i] = start[6 + i] = 1.0
+    swing = shapes.T @ mass @ start
+    t = np.arange(0.0, 0.2, 2e-5)
+    rt = np.outer(rate, t)
+    x = shapes @ (swing[:, None] * np.where(rt > 1e-9, np.sin(rt) / np.maximum(rate[:, None], 1e-12), t[None, :]))
+    push = rest * (along @ x[6:])
+    gone = np.argmax((push < 0.0) & (t > 1e-3)) or len(t)           # the tool has left what it hit
+    k = int(np.argmax(push[:gone]))
+    twist = (gears[:, None] * np.abs(x[:6] - x[6:]))[:, :gone].max(axis=1)
+    bearings = []
+    for jj, other in enumerate(joints):
+        r = d.xmat[jj + 1].reshape(3, 3)
+        axis = r @ np.array(other["axis"], float)
+        arm = tip - (d.xpos[jj + 1] + r @ (np.array(other["output_face"]) / 1000.0))
+        tilt = np.cross(arm, push[k] * n)
+        tilt = np.linalg.norm(tilt - (tilt @ axis) * axis)
+        thrust = abs(push[k] * n @ axis)
+        bearings.append(math.sqrt(max(push[k] ** 2 - thrust ** 2, 0.0)) + 2.0 * tilt / (other["spec"]["bearing_pitch_d"] / 1000.0) + 0.44 * thrust)
+    return speed, lump, push[k], t[k], twist, np.array(bearings)
+
+
+def crash_rows(poses=None):
+    """The tool face runs into something that does not give, with one joint turning at its set speed limit, and that joint's
+    drive pushing on with its set torque limit until it has noticed. Good for the size of the thing, not for its last digit.
+    One row for each pose and joint: speeds in m/s at the tool face, forces in N, `room` = the hardest hit limit over its load.
+    A gear's limit is the maker's momentary torque. A bearing's is its static rating with the maker's safety for impacts,
+    here turned into the tilting moment that alone would use it up."""
+    m, d, joints = loaded_model()
+    site = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SITE, "tool_face")
+    rows = []
+    for title, q in poses or (("stretched level", np.zeros(6)), ("working, tool down", work_pose())):
+        for i, j in enumerate(joints):
+            turn = math.radians(j["speed_limit"])
+            row = None
+            for key in ("hard", "soft"):
+                made = crash_at(m, d, joints, site, q, i, soft=key == "soft")
+                if made is None or made[0] * turn < 0.02:
+                    break
+                per, (mass, stiff), force, after, twist, bearings = made
+                row = row or dict(pose=title, joint=j["name"], limit=j["speed_limit"], speed=per * turn, mass=mass, stiff=stiff, after=after)
+                used = []
+                for jj, other in enumerate(joints):
+                    spec, drive = other["spec"], other["torque_limit"] if jj == i else 0.0
+                    used.append(((spec["momentary_torque"] - drive) / max(twist[jj] * turn, 1e-9), f"{other['name']}'s gear", twist[jj] * turn + drive, spec["momentary_torque"]))
+                    as_moment = spec["bearing_pitch_d"] / 2000.0
+                    allowed = spec["bearing_static"] / IMPACT_SAFETY
+                    used.append((allowed / max(bearings[jj] * turn, 1e-9), f"{other['name']}'s bearing", bearings[jj] * turn * as_moment, allowed * as_moment))
+                room, what, load, limit = min(used)
+                row[key] = dict(force=force * turn, room=room, what=what, load=load, limit=limit)
+            if row:
+                rows.append(row)
+    return rows
+
+
+def crash():
+    title = None
+    for r in crash_rows():
+        if r["pose"] != title:
+            title = r["pose"]
+            print(f"\nPose: {title}. One joint at its speed limit, the tool face stopped dead:")
+            print(f"  {'turning':<8}{'tool speed':>11}{'arm feels like':>16}{'arm gives':>11}{'force':>8}{'after':>7}   {'hardest hit':<40}{'safe below':>20}{'with a soft piece':>22}")
+        hard, soft = r["hard"], r["soft"]
+        print(f"  {r['joint']:<8}{r['speed']:8.2f} m/s{r['mass']:13.1f} kg{r['stiff'] / 1000:8.0f} N/mm{hard['force']:6.0f} N{r['after'] * 1000:4.0f} ms   "
+              f"{hard['what'] + ': ' + format(hard['load'], '.0f') + ' of ' + format(hard['limit'], '.0f') + ' N·m':<40}"
+              f"{r['limit'] * hard['room']:6.0f}°/s, {r['speed'] * hard['room']:4.2f} m/s{r['limit'] * soft['room']:6.0f}°/s, "
+              f"{soft['force'] / BUMPER * 1000 * min(soft['room'], 1.0):3.0f} mm of give")
+    print(f"\n  after: how long from the first touch to the hardest push on the tool. The soft piece: {BUMPER / 1000:.0f} N/mm between the tool and what it hits;"
+          "\n  its last column is the travel it needs at the safe speed, or at the speed limit if that is lower.")
+
+    import reach
+    arm = kinematics.load()
+    poses = [("stretched level", np.zeros(6))]
+    for z in (10.0, 60.0, 150.0, 250.0):
+        for x in (195.0, 320.0, 445.0):
+            for y in (0.0, 125.0):
+                q = next((q for q in arm.ik(reach.down_pose(x, y, z, 0.0)) if arm.working(q)), None)
+                if q is not None:
+                    poses.append((f"tool down at x {x:.0f}, y {y:.0f}, {z:.0f} mm up", np.array(q)))
+    rows = crash_rows(poses)
+    print(f"\nThe same over {len(poses)} poses, stretched and tool down all over the plate: the lowest speed at which a limit is met")
+    for name in ("J1", "J2", "J3"):
+        mine = [r for r in rows if r["joint"] == name]
+        for key, label in (("hard", "against something hard"), ("soft", "with the soft piece")):
+            r = min(mine, key=lambda r: r[key]["room"])
+            slow = min(mine, key=lambda r: r["speed"] * r[key]["room"])
+            print(f"  {name} {label:<24}{r['limit'] * r[key]['room']:4.0f}°/s ({r[key]['what']}, {r['pose']}); as tool speed {slow['speed'] * slow[key]['room']:.2f} m/s at the least "
+                  f"({slow['pose']}) and {max(x['speed'] * x[key]['room'] for x in mine):.2f} at the most")
+    return True
+
+
 # Cast polyurethane pressed flat, nominal stress in MPa at each share of its thickness it is squeezed.
 # Assumed, typical data sheet values, so every sum is done with them 30 % softer and harder too, until one ring
 # has been measured (docs/009)
@@ -399,7 +527,7 @@ def stops():
     return ok
 
 
-JOBS = {"loads": loads, "stiffness": stiffness, "power": power, "contact": contact, "stops": stops}
+JOBS = {"loads": loads, "stiffness": stiffness, "power": power, "contact": contact, "crash": crash, "stops": stops}
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")

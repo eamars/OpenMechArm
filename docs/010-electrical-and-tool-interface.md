@@ -116,7 +116,8 @@ both 40 mm long. So it is a special order, and 55 mm of length is reserved *(ass
   controller's and the earth wire. At the forearm board, the 24 V and 5 V returns are tied to the 48 V return, as the converter
   separates its two sides. Without these ties 48 V on the metal would go unnoticed, and CAN C would have no common ground.
 - **The earth wire** (20 AWG) goes from lug to lug, one on the metal of every link. It takes the supply's 19 A for the 3 seconds with 26 °C of
-  warming. Parts screwed onto a lugged one get a toothed washer under one screw, as anodising insulates.
+  warming. Parts screwed onto a lugged one get a toothed washer under one screw: the metal stays as machined ([`018`](018-tolerances.md) §6), but bare
+  aluminium grows a thin skin that a flat face does not reliably break.
 - **Each joint's own shell** is earthed by a toothed washer on a bare spot under one of the screws that hold it. A thin wire also runs from pin 3 of its CAN plug to
   the lug beside it, as reference for CAN only: a short would burn it off.
 - **Braking** pushes current back. The supply may shut down above 55.2 V, and stay off. So a **diode** behind the supply keeps the
@@ -235,7 +236,7 @@ Cut in step 5b of [`009`](009-next-steps.md). Every hole for something bolted on
 | Forearm | four M3 threads in the pocket's floor for the converter, smooth metal under it |
 | Every joint | two screws for what holds the wires on each side of the bore. At the shoulder and elbow joints' backs only EYOU's own M2 threads could take one: asked in the order message, foam tape until then |
 | Base | two M3 beside the 40 mm hole for the bush or a slip ring's holder, and two reference pins (Ø4, standing 8 mm out at the front) that a probe on the arm can find |
-| Every link | a thread for its earth lug. The spot must stay bare when the part is anodised |
+| Every link | a thread for its earth lug. The metal stays as machined, so the spot is bare already |
 | Base plate, upper arm, forearm | two M3, 20.3 mm apart, for a motion sensor board on a printed holder: the board's own holes are M2.5 |
 
 **Bore filling:** J1 30 %, J2 17 %, J3 23 %, J4 and J5 43 %, J6 26 %. With the wired camera J1 36 %, J2 23 %, J3 32 %, J4 and J5 45 %, J6 28 %. J1 carries the

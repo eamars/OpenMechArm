@@ -124,7 +124,8 @@ quoted free once the changes are drawn; uploading them is the owner's step.
   that centre on an output (Ø70, Ø60), the Ø2 pin holes, and how square and parallel those faces are
   to each other. Everything else can take the shop's normal tolerance.
 - **Anodising** adds a few hundredths on a bore *(memory)*: the drawing must say that sizes are
-  after anodising, or that the seats are masked.
+  after anodising, or that the seats are masked. *Since 2026-12-23 the metal stays as machined, so
+  this does not arise: [`018`](018-tolerances.md) §6.*
 
 ## 5. Assembly, joint travel and the slip ring
 

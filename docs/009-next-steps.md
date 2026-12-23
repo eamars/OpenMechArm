@@ -273,7 +273,9 @@ joint maker is chosen, since every fit comes from the joint's own drawing.
 - [ ] The joint maker has answered whether an output may sit on a flat face without a rim (question 18 of [`Hardware/eyou-order-message.md`](../Hardware/eyou-order-message.md)).
       If not, [`012`](012-dfm-review.md) §4 has what to do.
 - [ ] On the drawings as well: the marks of [`013`](013-assembly-review.md) §7, for the top plate's front and each joint's socket side. The two centring plugs are drawn and ordered with the parts.
-- [ ] Finish chosen, with what it does to seats, threads and earth spots: covered, or allowed for in the size.
+- [x] Finish chosen: none. The metal stays as machined (owner, 2026-12-23), so no seat, thread or earth spot needs covering:
+      [`018`](018-tolerances.md) §6 has what that costs.
+- [ ] On the drawings as well: the list of [`018`](018-tolerances.md) §3, which says what must be asked for and what stays in the general class.
 - [ ] The rules learnt here for one-sided, 3-axis parts written up as a skill, as the proposal promised.
 - [ ] A reviewer agent checks every drawing against the STEP file and against the joint's drawing.
 
@@ -300,6 +302,32 @@ build's first step is every joint on the bench with the controller ([`013`](013-
 - [ ] With the first joint on the bench, measure what [`014`](014-printing-loads-and-accuracy.md) took from the maker: how far the output is off
       after it turns back, how stiff the gear is, and that the drive holds position on the output encoder. Put the figures in and run
       `python sim/apps/benchy.py` again. That closes 014.
+
+### 9. Four studies before anything is made (owner, 2026-12-23)
+
+The owner put the printed build of step 7 off and asked first for what can go wrong, for heat, for tolerances and for looks.
+Each study ends in proposals. None of them is drawn.
+
+- [ ] [`016`](016-failure-modes.md), what can go wrong: the owner has taken or dropped each proposal of its §6. Those taken are in the supply
+      board's budget ([`015`](015-covers-cameras-boards.md)), the drives' limits ([`arm/arm.toml`](../arm/arm.toml)) and the tool's drawing.
+- [ ] [`017`](017-heat.md), heat: the same for its §7.
+- [ ] [`018`](018-tolerances.md), tolerances: the same for its §7. The two that touch the metal are drawn before step 8.
+- [x] [`019`](019-looks.md), looks: closed. The owner rejected every proposal, and none of them is in the design. The look stays with the
+      owner and is taken up again when the owner asks.
+- [ ] With the first joint on the bench, as well as what 014 asks: how far the 48 V line rises when the joint brakes a flywheel with nothing
+      else on the line (that gives the capacitors inside it, 016 §2); whether the gap between its two encoders shows a push on the output
+      early enough to be a crash sense (016 §4); and its housing's warmth after an hour at a known torque (017 §8).
+
+**Not looked at yet,** found while doing the four. Each stays here until the owner picks it up or drops it.
+
+- **How the finished arm is measured once.** Every record leans on it ([`011`](011-machining-balance.md), [`013`](013-assembly-review.md),
+  [`018`](018-tolerances.md)) and none designs it: with what, at which poses, and whether the metal needs a feature for it beyond the base's
+  two reference pins.
+- **How the arm is taught for the learning data.** Gears of 100 to 1 do not follow a hand. A second small arm to lead it, guiding by the
+  joints' own torque, or a force sensor at the wrist: the last would need room between the last joint and the tool.
+- **How long the joints and wires live in printing.** A print turns each joint back 4,200 to 5,100 times in small strokes
+  ([`014`](014-printing-loads-and-accuracy.md)). What that does to the grease in a gear of this kind and to the wires over each bore is not worked out.
+- **Lifting and moving the arm:** where it is held, and what keeps it folded.
 
 ## What the first review changed, 2026-12-22
 
