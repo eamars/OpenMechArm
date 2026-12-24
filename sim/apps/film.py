@@ -17,7 +17,7 @@ What it reads from a motion's file:
     plastic_mm3, width_mm, thickness_mm
 
 Each motion has to begin where the one before ended, or nothing is written. Top left: the motion's folder, the time the job itself has taken so far, and how
-many times faster than that it is shown. Below it: a close view of the nozzle or the tool.
+many times faster than that it is shown. On the right: a close view of the nozzle or the tool.
 """
 
 from __future__ import annotations
@@ -41,12 +41,31 @@ FPS = 30
 JUMP = 0.01             # degrees a joint may differ between the end of one motion and the beginning of the next
 BEND = 5.0              # degrees: lines of plastic that turn by less are drawn as one
 PIECE = 2500            # lines of plastic in one mesh; only the one being laid is sent to the graphics card again
-PLASTIC = [0.95, 0.45, 0.10, 1.0]
+PLASTIC = (0.95, 0.42, 0.08)          # the one strong colour in the picture
 AT_ONCE = 6             # processes
 INK = (25, 28, 32)
-CLOSE = 0.44            # the close view's share of the picture's width
+CLOSE = (0.46, 0.60)    # the close view's share of the picture's width and height
+NOT_IN_IT = (*tool_change.NOT_SHOWN, "power box", "emergency stop button", "hold-to-run button", "controller")       # mock-ups on the bench that play no part here
+# how the parts look: the first line of which a word is in the part's name counts; every other part keeps the simulator's colour. Metal
+# shines, the rest is matt
+LOOKS = (
+    (("skin, upper arm, frame", "skin, forearm, frame", "skin, wrist 1, seam"), (0.09, 0.09, 0.10), "matt"),
+    (("skin",), (0.96, 0.96, 0.96), "matt"),
+    (("screw", "pin "), (0.06, 0.06, 0.065), "matt"),
+    (("wire", "plug", "trunk", "clamp", "strap", "saddle", "cradle", "elbow bridge", "stop ring"), (0.13, 0.13, 0.14), "matt"),
+    (("board", "converter", "motion sensor"), (0.10, 0.21, 0.17), "matt"),
+    (("camera",), (0.30, 0.31, 0.33), "matt"),
+    (("hot plate",), (0.17, 0.17, 0.19), "matt"),
+    (("bench",), (0.76, 0.76, 0.75), "matt"),
+    (("holder",), (0.52, 0.55, 0.60), "matt"),
+    (("heater",), (0.36, 0.36, 0.38), "matt"),
+    (("tip",), (0.75, 0.10, 0.12), "matt"),
+    (("nozzle",), (0.80, 0.62, 0.25), "metal"),
+    (("hotend, its plate", "hotend, frame", "hotend, heatsink", "touch probe, its plate", "earth lug", "stylus", "base plate", "base top", "base post", "shoulder bracket",
+      "upper arm", "forearm", "wrist bracket", "tool flange"), (0.80, 0.81, 0.83), "metal"),
+)
 # where the pictures are taken from: a point it looks at, distance in mm, then MuJoCo's azimuth and elevation in degrees
-WHOLE = ((341.0, -215.0, 200.0), 1060.0, 200.0, -20.0)
+WHOLE = ((420.0, 230.0, 205.0), 960.0, 135.0, -18.0)
 PRINT_VIEW = (120.0, 240.0, -20.0)                  # looks at the print, as high as it has grown
 TOOL_VIEW = (320.0, 180.0, -14.0)                   # looks at the tool face, from outside towards J1: its azimuth turns with the arm
 
@@ -140,7 +159,7 @@ class Plastic:
             c = self.corners[i:i + PIECE]
             faces = (FACES[None] + 12 * np.arange(len(c))[:, None, None]).reshape(-1, 3)
             spec.add_mesh(name=name, uservert=(c / 1000).ravel(), userface=faces.ravel(), inertia=mujoco.mjtMeshInertia.mjMESH_INERTIA_SHELL)
-            spec.worldbody.add_geom(name=name, type=mujoco.mjtGeom.mjGEOM_MESH, meshname=name, contype=0, conaffinity=0, rgba=PLASTIC)
+            spec.worldbody.add_geom(name=name, type=mujoco.mjtGeom.mjGEOM_MESH, meshname=name, contype=0, conaffinity=0, rgba=(*PLASTIC, 1.0))
 
     def find_in(self, m):
         self.geoms = [m.geom(n).id for n in self.names]
@@ -196,10 +215,16 @@ class Stage:
         self.prints = {i: Plastic(x, f"print {i}") for i, x in enumerate(motions) if x.lines}
         for p in self.prints.values():
             p.add_to(spec)
+        spec.add_material(name="metal", specular=0.7, shininess=0.4)
+        spec.add_material(name="matt", specular=0.12, shininess=0.1)
         self.m = m = spec.compile()
         for g in range(m.ngeom):
-            if m.geom(g).name.startswith(tool_change.NOT_SHOWN):
+            name = m.geom(g).name
+            if name.startswith(NOT_IN_IT):
                 m.geom_rgba[g, 3] = 0.0
+            look = next((k for k in LOOKS if any(w in name for w in k[0])), None)
+            if look:
+                m.geom_rgba[g, :3], m.geom_matid[g] = look[1], m.material(look[2]).id
         for p in self.prints.values():
             p.find_in(m)
         m.vis.global_.offwidth, m.vis.global_.offheight, m.vis.quality.offsamples = self.wide, self.high, 8
@@ -207,7 +232,7 @@ class Stage:
         self.d = mujoco.MjData(m)
         self.renderer = mujoco.Renderer(m, self.high, self.wide)
         self.fonts = [ImageFont.load_default(size=round(self.high * s)) for s in (.040, .030)]
-        self.close = (round(self.wide * CLOSE) // 2 * 2, round(self.wide * CLOSE * .62) // 2 * 2)
+        self.close = (round(self.wide * CLOSE[0]), round(self.high * CLOSE[1]))
 
     def picture(self, now):
         """The film's picture at this second."""
@@ -222,7 +247,7 @@ class Stage:
         cut = round((self.wide - self.high * self.close[0] / self.close[1]) / 2)
         near = near.crop((cut, 0, self.wide - cut, self.high)).resize(self.close, Image.Resampling.BILINEAR)
         edge = round(self.high * .04)
-        x0, y0 = edge, round(self.high * .15)
+        x0, y0 = self.wide - edge - self.close[0], (self.high - self.close[1]) // 2
         whole.paste((255, 255, 255), (x0 - 3, y0 - 3, x0 + self.close[0] + 3, y0 + self.close[1] + 3))
         whole.paste(near, (x0, y0))
         write, job = ImageDraw.Draw(whole), int(self.before[i] + t)
