@@ -1,0 +1,90 @@
+# The arm changes its tools by itself, as the simulation sees it. Millimetres, seconds, degrees; origin on the bench under J1, Z up.
+#
+# A PROPOSAL (2026-12-25), not the design of record. It differs from the drawn parts in two things: the lock ring's two lever ends and the
+# flange's rests stand 45 degrees further round, and the tool plate has one more lobe.
+
+[holders]               # one for each tool, on a circle round J1, open towards the arm. Only J1 differs from one to the next
+radius = 360.0          # from J1 to the middle of a waiting tool
+face = 170.0            # the tool face above the bench, when the tool lies in its holder
+at = {hotend = 65.0, "touch probe" = 92.0, "free place" = 119.0}      # degrees round J1
+
+[holder]                # a flat plate on two posts, in the tool face's frame as the tool comes in: x and y across, open towards +y, z away from the arm
+air = 0.5               # between the tool plate and the holder, below it and round it
+mouth = 65.0            # wide: any foot inside a circle of 64 goes through
+recess = 82.0           # across: the round step in which the tool plate lies
+floor = 4.0             # thick, under the tool plate
+wall = 4.0              # the recess is this deep
+size = [-73.0, 66.0, -66.0, 38.0]       # the plate: x from and to, y from and to. Wider on the side where the toolhead's board sweeps past the post
+post = 12.0             # the posts are this wide
+back = -54.0            # the mouth ends here
+pins = [53.0, 8.9, 6.0] # four pins, two beside each lever end of the lock ring: how far out, how far to its side, how thick
+pin_tip = 10.5          # they reach this far behind the tool face: over the ring
+
+[toolhead]              # against arm/bought.toml
+starts = {extruder = 19.5}      # a tilted box whose sharp corner the drawn part does not have: from here on it is there
+
+[move]
+lift = 4.5              # a tool slides in this high: over the wall, and with the ring over the pins
+draw = 120.0            # how far it slides
+above = 60.0            # the bare flange comes and goes this high over a waiting tool
+turn = 30.0             # J6 turns the ring open and shut
+slide = 80.0            # mm/s
+seat = 15.0             # mm/s, the last way down and the first up
+free = 200.0            # mm/s, with nothing near
+ring = 30.0             # degrees/s, while the ring turns
+wait = 0.4              # seconds: for the switch under the ring and the tool's contacts to answer
+share = 0.7             # of the speed each joint may turn at
+hardest = 150.0         # degrees/s2, any joint
+
+[rest]                  # where every motion begins and ends: flange down, between the hot plate and the holders
+radius = 240.0
+face = 235.0
+at = 40.0               # degrees round J1
+turn = 0.0
+
+[level]                 # the hot plate is touched on a grid
+points = [5, 5]
+edge = 20.0             # from the plate's edge
+over = 8.0              # from point to point this high
+touch = 10.0            # mm/s on the last way down
+travel = 150.0          # mm/s from point to point
+stay = 0.15             # seconds on each point
+
+# The touch probe on its tool plate, from the drawing of the mock-up (2026-12-25), in the tool face's frame
+[[probe]]
+name = "touch probe, foot"
+foot = 5.0              # 48 x 48, corners rounded by 5, this thick
+colour = "0.74 0.76 0.79 1"
+[[probe]]
+name = "touch probe, shank"
+cylinder = [[0.0, 0.0, 13.0], [0.0, 0.0, 28.0], 16.0]
+colour = "0.74 0.76 0.79 1"
+[[probe]]
+name = "touch probe, body"
+cylinder = [[0.0, 0.0, 28.0], [0.0, 0.0, 38.0], 28.0]
+colour = "0.16 0.17 0.2 1"
+[[probe]]
+name = "touch probe, head"
+cylinder = [[0.0, 0.0, 38.0], [0.0, 0.0, 49.0], 33.6]
+colour = "0.16 0.17 0.2 1"
+[[probe]]
+name = "touch probe, stylus"
+cylinder = [[0.0, 0.0, 49.0], [0.0, 0.0, 66.0], 4.4]
+colour = "0.8 0.8 0.82 1"
+[[probe]]
+name = "touch probe, stylus, end"
+cylinder = [[0.0, 0.0, 66.0], [0.0, 0.0, 74.0], 1.4]
+colour = "0.8 0.8 0.82 1"
+[[probe]]
+name = "touch probe, tip"     # its lowest point is at 75
+ball = [[0.0, 0.0, 74.0], 2.0]
+colour = "0.8 0.1 0.12 1"
+[[probe]]
+name = "touch probe, plug"
+box = [[-6.0, -35.5, 30.7], [6.0, -13.0, 37.1]]
+colour = "0.95 0.55 0.1 1"
+[[probe]]
+name = "touch probe, wire"
+wire = [[0.0, -37.0, 2.9], [0.0, -45.0, 8.0], [0.0, -49.0, 20.0], [0.0, -45.0, 32.0], [0.0, -36.0, 33.9]]
+thick = 4.0
+colour = "0.1 0.1 0.1 1"
