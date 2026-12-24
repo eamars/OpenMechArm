@@ -1,9 +1,9 @@
 # ADR-004: slip rings
 
-**Status:** proposed, 2026-12-25. A study for the master coordinator, who decides for the owner. It changes nothing in the design.
-**Closed when** one line of "The options" is taken. With "no ring" no part changes, and nothing goes through DFM and DFA again. With any other line: when each part that section 4 names for it has been through DFM and DFA again.
+**Status:** decided, 2026-12-25, by the master coordinator for the owner, who reviews it: no ring at any joint. It changes nothing in the design.
+**Closed** with that decision: no part changes, so nothing goes through DFM and DFA again. **Taken up again when** prints with something in the way become a regular job, the wrist's wires fail their 5,000 swings on the bench, or the owner has a job that needs a joint to turn without end. Then each part that section 4 names for the chosen line goes through DFM and DFA again.
 
-**Recommended: no ring at any joint.** Only J1, J4 and J6 can turn without end at all. No planned job asks it of J1 or J6. J4 runs out of travel only in prints with something standing beside the part. No ring on Moflon's lists carries what passes J4 or J6. The special one that would is too wide for the room behind J4 and too long for the room behind J6. And every ring puts the wrist camera's USB line through sliding contacts.
+**Decided: no ring at any joint.** Only J1, J4 and J6 can turn without end at all. No planned job asks it of J1 or J6. J4 runs out of travel only in prints with something standing beside the part. No ring on Moflon's lists carries what passes J4 or J6. The special one that would is too wide for the room behind J4 and too long for the room behind J6. And every ring puts the wrist camera's USB line through sliding contacts.
 
 ![Where a ring would sit, and how much room there is](ring-at-a-joint.svg)
 
