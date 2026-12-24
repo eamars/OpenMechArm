@@ -2,6 +2,28 @@
 
 The one list. A line goes when it is done; git keeps it. What has to be bought and is not chosen yet is not here: `python arm/bom.py` prints it.
 
+## 0. The design phase (owner, 2026-12-25)
+
+Design, simulation and verification only: nothing is ordered. Earlier work may be changed where it has to fit. These are the owner's eight points. Each names the area that has it ([`AGENTS.md`](../AGENTS.md)) and what closes it; the details stay in the sections below.
+
+- [ ] **Tool changing, as parts** (mechanical, then making and assembly). The changer and the rack run in the simulator only. Closed when rack and holders are drawn as parts, the changes run from those parts in the simulator, and each metal part has been through DFM, DFA and real CAM.
+- [ ] **The probe always within reach** (mechanical). The owner's direction: close to the arm, perhaps on its base, so that the arm can always fetch it to find the other tools. Closed when its place is chosen from reach in the simulator and its holder is drawn.
+- [ ] **Each tool analysed, and a smaller gripper** (mechanical, then making and assembly). The owner finds the gripper, 148 x 184 mm, oversized. Closed when a smaller one does both powder jobs in the simulator and reaches more places than today's, by count; and every tool's metal has been through DFM, DFA and CAM.
+- [ ] **The hardware stack, then each board** (electronics). First the stack, researched from the owner's earlier projects, as ADR-001. Then every board designed, fully laid out and fitted into the arm. Closed when each board passes its checks, sits in the arm's model as its own STEP file, and has had an independent review.
+- [ ] **Wiring, last** (electronics, with making and assembly). After skin, boards and metal are in good shape. Closed when every wire in `arm/wiring.toml` starts and ends on a real board's plug, and the order of assembly has been checked with them.
+- [ ] **The software, from nothing** (software). Firmware for each board and for the control board, and what runs on the arm's computer. No training. Its stack is ADR-002. Closed when the whole chain moves the simulated arm through simulated joints on a simulated bus, keeping the rules of section 5.
+- [ ] **Cameras final** (mechanical, with electronics). Closed when a camera is chosen, and each has its place, its mount as a part and its cable drawn.
+- [ ] **The skin's engineering** (mechanical, then making and assembly). Cooling for the boards, wire channels, hooks, seats for the lights, its own DFM and DFA. Closed when each piece is held, split and printable, and the boards' heat has been checked with it on. The look stays the owner's.
+
+Decided with it (owner, 2026-12-25):
+
+- **The arm's computer is an NVIDIA Jetson.** It runs trained models and records. Training is done on the workstation.
+- **Sensors are placed for recording,** as there is no training data yet. Their places are part of ADR-001.
+- **Lights the cameras can see:** addressable LEDs seated in the skin, wired to the board in that part of the arm and switched over CAN.
+- **A processor on every board that does something,** as a module on a base board that carries the CAN transceiver. The RP2350 first; the footprint keeps an ESP32 open.
+- **Control and power are isolated from each other wherever they meet,** above all at a motor.
+- **Boards are ordered assembled.** A module the board house cannot fit is soldered on by hand.
+
 ## 1. Before the metal is ordered
 
 - [ ] The look is with the owner ([`looks.md`](looks.md)). Until it is settled, only what the new motors force is redrawn.

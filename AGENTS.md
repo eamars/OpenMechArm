@@ -1,0 +1,55 @@
+# Working on this repository
+
+OpenMechArm: a 6-axis arm with its tools, its boards and its software, all in this one repo. [`README.md`](README.md) says what the arm is and how to run the checks. [`docs/todo.md`](docs/todo.md) is the one list of what is open. This page is for any agent about to change something here.
+
+## The stage (owner, 2026-12-25)
+
+- **Design, simulation and verification only.** Nothing is ordered, and orders are the owner's.
+- **Nothing is final.** Earlier work may be changed where it has to fit.
+- **What the owner rejected or parked stays so:** [`docs/looks.md`](docs/looks.md), and "Parked by the owner" in `docs/todo.md`.
+
+## Where things go
+
+Four areas work here: **mechanical design**, **making and assembly** (DFM, DFA, CAM), **electronics** and **software**. Each file belongs to one of them.
+
+| Where | What | Area |
+|---|---|---|
+| `arm/` | the arm as data: joints, wires, bought parts, order of assembly | by file, below |
+| `CAD/` | metal and printed parts, tools, the tool rack: sizes, drawing scripts, STEP files, checks | mechanical |
+| `Hardware/vendor/` | EYOU's own files | nobody changes them |
+| `Hardware/boards/<board>/` | one KiCad project per board, what the board must do, its STEP file | electronics |
+| `Firmware/<board>/` | the firmware of each board that has a processor; `Firmware/shared/` once two boards need the same code | software |
+| `Software/` | what runs on the arm's computer | software |
+| `sim/` | the simulator | mechanical; new files for the simulated bus are software's |
+| `toolpath/` | the slicer for curved layers | mechanical |
+| `docs/` | one page per subject | the subject's area |
+| `docs/developments_plans/ADR-NNN-title/README.md` | one folder for each architecture decision the owner takes, with what closes it | whoever writes it |
+| `out/<area>/` | what scripts write. Not kept in git | each area its own |
+
+- **`arm/` by file:** `arm.toml`, `joints.toml`, `bought.toml`, `held.toml` and the sums beside them are mechanical's. `order.toml` is making and assembly's, with `CAD/mill.py` and `CAD/machining.py`. `wiring.toml` is electronics'.
+- **Nothing is entered twice.** `arm/` and `CAD/dims.py` are the source; CAD, simulator, boards, firmware and checks read from there. A board's own STEP file takes the place of its placeholder block.
+- **A board is a folder, never a switch.**
+- **A new folder appears with its first file.**
+
+## Who decides
+
+- **A detail inside your own area:** you.
+- **A change in another area's files, or one that undoes a recorded decision:** the master coordinator while the owner has set one up; otherwise the owner. Say what you need and why; the owning area makes the change.
+- **Architecture, orders, pushing, publishing:** the owner.
+
+## Several sessions in one folder
+
+All sessions work in the same checkout, on `main`.
+
+- **Change only your own area's files.** Read anything.
+- **Commit your own finished, checked files by name,** without asking. Never `git add -A` or `git add .`. Never stash, reset or check out over changes you did not make. Do not push.
+- **Shared files** are `BOM.csv`, `README.md`, `check.py`, `docs/todo.md`, `requirements.txt` and `.gitignore`. Edit one and commit it in the same step, that file alone, with only complete lines in it. Never leave a shared file modified.
+- **Fusion is one program for all.** Only the session the master coordinator has named uses it, one call at a time. Leave no throwaway design in it.
+- **One venv,** `.venv` at the root. A new package goes into `requirements.txt`. KiCad brings its own Python.
+- **Run only your own area's checks while you work;** `check.py` at the root runs them all and takes minutes.
+
+## Tools
+
+- **Python:** `.venv\Scripts\python.exe`, set up as the README says.
+- **KiCad 10.0.8:** `C:\Program Files\KiCad\10.0\bin` has `kicad-cli.exe` and KiCad's own Python with `pcbnew`.
+- **Skills:** `design-for-cnc`, `design-for-assembly` and `design-for-3dp` hold the owner's rules for milled parts, joints and printed parts.
