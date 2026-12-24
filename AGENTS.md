@@ -44,6 +44,7 @@ Four areas work here: **mechanical design**, **making and assembly** (DFM, DFA, 
 All sessions work in the same checkout, on `main`.
 
 - **Change only your own area's files.** Read anything.
+- **End your turn after each finished piece,** a part or a page. A message from another session reaches you only when your turn ends, so a turn of an hour is an hour in which nobody can stop or redirect you.
 - **Commit your own finished, checked files by name,** without asking. Never `git add -A` or `git add .`. Never stash, reset or check out over changes you did not make. Do not push.
 - **Shared files** are `BOM.csv`, `README.md`, `check.py`, `docs/todo.md`, `requirements.txt` and `.gitignore`. Edit one and commit it in the same step, that file alone, with only complete lines in it. Never leave a shared file modified.
 - **Fusion is one program for all.** Only the session the master coordinator has named uses it, one call at a time. Close each design you opened as soon as you are done with it, and leave none of yours open when you stop: an open design is what Fusion crashes with while the owner is away. Do not close a design that has changes you did not make; report it. Leave no throwaway design in it.
