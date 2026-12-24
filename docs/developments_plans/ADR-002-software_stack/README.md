@@ -1,19 +1,19 @@
 # ADR-002: the software stack
 
-**Status:** proposed, 2026-12-25. The boards themselves are [ADR-001](../ADR-001-hardware_stack/).
-**Closed when** the owner has decided 1 to 5 below, and the whole chain moves the simulated arm: a job on the computer, the control board's firmware, simulated joints on simulated lines, with every rule of [`todo.md`](../../todo.md), section 5, shown to hold.
+**Status:** 2 to 5 decided on 2026-12-25; 1 waits for the owner. The boards themselves are [ADR-001](../ADR-001-hardware_stack/).
+**Closed when** the owner has decided 1, and the whole chain moves the simulated arm: a job on the computer, the control board's firmware, simulated joints on simulated lines, with every rule of [`todo.md`](../../todo.md), section 5, shown to hold.
 
 ![What runs where](stack.svg)
 
-## What is to be decided
+## The decisions
 
-| | Recommended | The other way, and what it costs |
-|---|---|---|
-| **1. Who speaks to the joints** | The control board, 500 times a second. The Jetson works out the path and sends it 0.2 s early | The Jetson does it all, one program less. Then a held-up Jetson jolts the arm, and a restart ends the job |
-| **2. The language on our own line** | CANopen, the joints' own, for our boards and tools too | A protocol of our own: shorter messages, but a second thing to write, to simulate and to learn |
-| **3. What is recorded** | Everything as it happened, one file a job (MCAP). The training set (LeRobot) is made from it on the workstation | Straight into the training format: one step less, but its picture rate and choice of data are fixed for good on the day of recording |
-| **4. The Jetson's programs** | Python, plain Linux, no ROS | C++: nothing here needs its speed, and planner and simulator are in Python already. ROS 2 brings ready planners and viewers, and ties us to its versions, its messages and its way of starting |
-| **5. The door for people and agents** | One HTTP interface that explains itself, after the owner's [principles](https://github.com/eamars/OpenTrickler-RP2040-Controller/blob/main/docs/articles/agent-facing-interface-design-principle.md). The web page uses the same one | A separate one for each: two to keep in step |
+| | Recommended | The other way, and what it costs | |
+|---|---|---|---|
+| **1. Who speaks to the joints** | The control board, 500 times a second. The Jetson works out the path and sends it 0.2 s early | The Jetson does it all, one program less. Then a held-up Jetson jolts the arm, and a restart ends the job | **waits for the owner** |
+| **2. The language on our own line** | CANopen, the joints' own, for our boards and tools too. Only the small part we need | A protocol of our own: shorter messages, but a second thing to write, to simulate and to learn | decided 2026-12-25 |
+| **3. What is recorded** | Everything as it happened, one file a job (MCAP). The training set (LeRobot) is made from it on the workstation | Straight into the training format: one step less, but its picture rate and choice of data are fixed for good on the day of recording | decided 2026-12-25 |
+| **4. The Jetson's programs** | Python, plain Linux, no ROS | C++: nothing here needs its speed, and planner and simulator are in Python already. ROS 2 brings ready planners and viewers, and ties us to its versions, its messages and its way of starting | decided 2026-12-25 |
+| **5. The door for people and agents** | One HTTP interface that explains itself, after the owner's [principles](https://github.com/eamars/OpenTrickler-RP2040-Controller/blob/main/docs/articles/agent-facing-interface-design-principle.md). The web page uses the same one | A separate one for each: two to keep in step | decided 2026-12-25 |
 
 Settled before this page: RP2350 first, CAN by can2040, the Jetson, no training here, GPL v3.
 
@@ -71,7 +71,7 @@ EYOU's library is not used: it comes compiled, for Linux and Windows, not for th
 
 - **Each board is a CANopen device like a joint,** with its number, a heartbeat, settings and faults. One piece of code speaks to all, one simulation covers all.
 - **All lines beat together.** The control board sends its sync on the three lines at one instant, so the extruder, the lights and the sensors keep step with the joints.
-- **The tool has a line of its own behind the forearm board,** which passes on what is meant for it. It serves the isolation, keeps a broken tool off our boards, and lets a bought part with its own protocol, like the gripper's motor, sit there without disturbing anyone.
+- **The tool has a line of its own behind the forearm board** (ADR-001 has the last word), which passes on what is meant for it. It serves the isolation, keeps a broken tool off our boards, and lets a bought part with its own protocol, like the gripper's motor, sit there without disturbing anyone.
 - **A tool says who it is** when its 24 V comes on: kind, version, number. Its weight, tip and limits stay in `arm/`; an unknown tool is refused. A tool without electronics is known by its resistor.
 - **Lights** take a colour, a pattern and a brightness, not single LEDs. The arm shows its state with them, the same way everywhere: standing, moving, waiting for a person, fault.
 - **New firmware goes over the line,** about 20 s a board, into a second slot. It counts as good once the control board has spoken with it; otherwise the board goes back by itself. The RP2350 has the two slots built in, and the owner's trickler already uses them. No USB on the arm: a laptop plugged in there would join the two sides that are kept apart.
