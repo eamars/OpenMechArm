@@ -22,6 +22,7 @@ CHECKS = [
     ("everything bought has its place, plugs come out", ["CAD/room.py"]),
     ("every joint turns to its limit and its stop", ["CAD/travel.py"]),
     ("wiring: fuses, heat, bores, bends, wear", ["arm/wiring.py"]),
+    ("our own boards: circuit, copper, room in the arm", ["Hardware/boards/check.py"]),
     ("the joints' lines: numbers, sizes, load", ["arm/buses.py"]),
     ("the joints on their lines: start, faults, stops", ["sim/bus_check.py"]),
     ("the emergency stop, each part broken in turn", ["sim/stop.py"]),
