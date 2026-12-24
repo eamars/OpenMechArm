@@ -2,7 +2,7 @@
 
 Runs inside Fusion (its own Python). It works on the parts' STEP files, as a shop does, in a document of its own that is thrown away afterwards; the assembly is not touched.
 
-  run("work", name)     does the next piece of work on one part and comes back within about 20 seconds: sets it up, makes the tool paths, writes
+  run("work", name)     does the next pieces of work on one part and comes back within about half a minute: sets it up, makes the tool paths, writes
                         them out as numbers (out/making/<part>/<clamping>-<step>.path) with Fusion's own times (times.json). Again until it says "finished"
   run("close", name)    throws the part's document away. Again as long as it says "WAIT". Then the next part: one document at a time
 
@@ -324,11 +324,15 @@ def add_step(s, job, part, up, step, numbers):
 
 def run(what, name):
     """The one way in: what = "work" or "close". No error gets out of here."""
-    lines = []
+    lines, began, said = [], time.time(), ""
     log = lambda *words: lines.append(" ".join(str(w) for w in words))
     try:
         ours = CLAIM.exists() and CLAIM.read_text(encoding="utf-8").strip() == "making"
-        log(f"{name}: {dict(work=work, close=close)[what](name, log)}" if ours else "not started: Fusion is not taken for making (AGENTS.md)")
+        if not ours:
+            log("not started: Fusion is not taken for making (AGENTS.md)")
+        while ours and not (said.startswith(("NEW CALL", "STOP", "finished")) or "going on" in said or time.time() - began > SECONDS or (said and what == "close")):
+            said = dict(work=work, close=close)[what](name, log)
+            log(f"{name}: {said} ({time.time() - began:.0f} s)")
     except Exception:
         log(f"{name}: ERROR\n{traceback.format_exc()}")
     try:
