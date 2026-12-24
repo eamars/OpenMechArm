@@ -9,8 +9,14 @@ Decided on the owner's behalf while nothing is bought. Each line says where the 
 - **Software stack** ([ADR-002](developments_plans/ADR-002-software_stack/README.md), its first table): CANopen on our own line too; everything recorded as MCAP, the LeRobot set made from it; Python on plain Linux on the Jetson, no ROS; one HTTP interface for people and agents. That the control board speaks to the joints is the owner's own decision.
 - **The forearm's three clampings** ([`making.md`](making.md)): approved after real CAM. The second cannot be saved; the third is six threads.
 - **The arm changes its tools at holders round its base,** one for each tool ([`mechanics.md`](mechanics.md), "Changing tools"), with these changes in metal: lock ring 84 mm wide instead of 82, its lever ends and the flange's rests turned by 45°, two more lobes on the tool plate.
-- **A processor on every board that does something,** as an RP2350 module on a base board; the footprint keeps an ESP32 open (ADR-001, being written).
-- **The same camera with a trigger input everywhere,** the mast included, so that every picture can be put on the joints' clock (ADR-001, being written).
+- **Hardware stack** ([ADR-001](developments_plans/ADR-001-hardware_stack/README.md), its first table), five decisions:
+  - **Control and power meet in one place, the control board.** Everything on the arm counts as power and is built to stand it; a second, small wall stands in front of the tool. The other way, an isolated processor on every board, costs room the boards at the joints do not have.
+  - **The wrist camera's wire is USB,** on a twisted pair of thin wires through the joints. Its signal passes our sum with good and with poor parts and fails with every assumption at its worst, so the twist test on the bench decides. The way back is car Ethernet on the same wires, with a small board of ours at the wrist.
+  - **Six cameras alike, with a trigger, four sending at a time.** All six at once would take a larger Jetson or an extra USB card.
+  - **Large models run on the workstation, over the network;** the Jetson runs the small ones itself. **This touches the owner's wish that the Jetson carries the trained models:** all on the Jetson would take a kit for $5,499, and with the workstation off the arm has only its small models.
+  - **The Jetson is the Orin Nano Super kit.** The Orin NX 16 GB fits the same kit when memory runs short.
+- **A processor on every board that does something,** as an RP2350 module on a base board; only the boards at the joints keep an ESP32 open ([ADR-001](developments_plans/ADR-001-hardware_stack/README.md), section 2).
+- **The same camera with a trigger input everywhere,** the mast included, so that every picture can be put on the joints' clock ([ADR-001](developments_plans/ADR-001-hardware_stack/README.md), section 4).
 
 ## 0. The design phase (owner, 2026-12-25)
 
