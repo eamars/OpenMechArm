@@ -26,10 +26,10 @@ Decided with it (owner, 2026-12-25):
 
 ## 1. Before the metal is ordered
 
-- [ ] The look is with the owner ([`looks.md`](looks.md)). Until it is settled, only what the new motors force is redrawn.
-- [ ] The skin is designed again (owner, 2026-12-24); the old covers are out. All sections have their first shape; once the owner has settled it: what holds each piece, the camera holders' way out (they go through the shoulder's shell and touch the base's top edge), how it is split and printed, the air slots, and the forearm board's room, as the skin takes two corners of the block kept for it. **Before the metal is ordered:** only the upper arm and the forearm have threads to spare for it, the other parts need holes. With it: seats for two small fans, 1.5 mm to the boards, and the loads summed again with its weight.
+- [ ] The look is with the owner ([`looks.md`](looks.md)).
+- [ ] The skin's engineering is in section 0. All sections have their first shape. What it has to settle: what holds each piece, the camera holders' way out (they go through the shoulder's shell and touch the base's top edge), how it is split and printed, the air slots, and the forearm board's room, as the skin takes two corners of the block kept for it. Only the upper arm and the forearm have threads to spare for it; the other parts need holes. With it: seats for two small fans, 1.5 mm to the boards, and the loads summed again with its weight.
 - [ ] The review of fasteners and small parts, with the owner ([`fasteners.md`](fasteners.md)). What is left: the tools' and cameras' screws. Closed when each is decided and drawn.
-- [ ] **The milled parts go through real CAM before the metal is settled (owner, 2026-12-24).** Today's clampings and minutes come from our own cutting simulation (`CAD/mill.py`), with assumed feeds and without a look at how a part is held. The forearm's third clamping, which skims its seat on the elbow joint, is **not approved**; the shoulder bracket's and wrist bracket 1's are weighed again with it. Closed when every milled part has tool paths and a way to be held, the parts are changed for what that shows, and the owner has approved the clampings.
+- [ ] **The milled parts go through real CAM before the metal is settled (owner, 2026-12-24).** Today's clampings and minutes come from our own cutting simulation (`CAD/mill.py`), with assumed feeds and without a look at how a part is held. The forearm's third clamping, which skims its seat on the elbow joint, is **not approved yet**; the shoulder bracket's and wrist bracket 1's are weighed again with it. Closed when every milled part has tool paths and a way to be held, the parts are changed for what that shows, and the clampings are approved (since 2026-12-25 by the master coordinator, for the owner).
 - [ ] The finishing pass on the milled parts, once every part's bulk shape is settled (owner, 2026-12-24): the edges that wires bend over. On the tool flange it is the inner mouth of the camera wires' slot: a 1 mm bevel there. Until then `check.py` has that one check red. With it: the shoulder bracket's two front edges, which sweep over the base, and the 0.5 mm lead-in of its rim; wrist bracket 1's bevels, whose ends leave two slivers 0.6 mm wide. Closed when no wire lies against a sharp edge (`python CAD/room.py`).
 - [ ] Shop drawings, with the notes of [`mechanics.md`](mechanics.md) and the table of [`accuracy.md`](accuracy.md). An independent reviewer checks each against the STEP file and the joint's drawing.
 - [ ] The centring plug, one piece with two ends, drawn and ordered with the parts: each diameter 0.02 to 0.05 mm under its bore, nearer 0.05, as nothing here can turn it down.
@@ -42,12 +42,10 @@ Decided with it (owner, 2026-12-25):
 - [ ] The shoulder cameras' cables, and those of the low ones, drawn.
 - [ ] A holder or clamp within 30 mm of each friction plug, and that rule in `CAD/room.py`.
 - [ ] **The contact block, the pad board and the lock switch laid out before the tool flange and the tool plate are ordered.** Their room is only just enough: 8 mm of height for spring pins, board and wires, and a pocket for the switch. The first tool needs all three, and the switch's own drawing has to be read.
-- [ ] Four holes in the tool plate for the gripper's motor, before the plate is ordered: Ø3.4, 19 mm out, at 15°, 105°, 195° and 285°. From the back a slot 7 wide over each, open to the middle, 5.5 deep, and a notch for it in the pad board. Closed when they are in `CAD/wrist/tool-plate.step`, and `python CAD/fit.py` still passes. The gripper itself is drawn, and both powder jobs run with it.
 - [ ] The toolhead's milled plate, with the foot that tilts it by 25° against the tool plate, drawn as a part. It is a mock-up in Fusion ("OpenMechArm tool, hotend toolhead (mock-up)"); in the simulator it is two boxes.
 - [ ] The tool mount's small parts chosen: disc springs, shoulder screws, rollers, balls, switch, epoxy. The shop's own tolerance on the shoulder's length is asked for.
 - [ ] Small pieces that have no line in `BOM.csv` yet (found 2026-12-24). Each gets one, or a reason why not:
   - the cameras: the screws that hold each to its mount, once the camera is chosen
-- [ ] Each of our boards laid out inside its room (the owner).
 - [ ] A thin sleeve over the four safety wires through the bores of J1 to J3, so that the trunk cannot rub through to them. It fits: J1 would be 38 % full.
 
 ## 3. With the first joint on the bench
@@ -97,7 +95,7 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 - [ ] Every joint's temperature read, long holds handed to the brakes, the two bars' lengths corrected for warmth.
 - [ ] The measuring of the arm, if the owner takes it.
 - [ ] Path and extruder driven by one program on one clock.
-- [ ] The arm changes its tools by itself. A printed holder on the bench: the tool hangs down into a fork that lets it turn, two pegs catch the lock ring's two ends, J6 turns 30° and the arm lifts off. Two pegs, as a single one would push the arm aside. Arm and tools stay as they are. Closed after 100 changes in a row without a hand.
+- [ ] The arm changes its tools by itself, at the rack round its base (section 0). Closed after 100 changes in a row without a hand.
 
 ## 6. Parked by the owner, 2026-12-23
 
