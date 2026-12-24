@@ -23,6 +23,7 @@ Read on 2026-12-25 from the pages named. For whoever draws the boards. **Sum** =
 | CAN lines | three, by PIO | 1 | 2 |
 
 - **Free on all three:** L4, L5, L7, R3, R5 to R9. CAN and anything that switches power goes there, not on R1 and R2.
+- **The debug pads are on the underside,** by the USB plug: reached from below through the window in our board.
 - **5V is joined to the USB plug's 5 V with nothing between.** 3V3 gives 800 mA at most, the module's own needs included.
 - **Chip stepping A2 on the maker's photo:** an input with only the inner pull-down can stick (erratum E9). Such an input gets 8.2 kΩ or less outside.
 - The ESP32-C5-Zero is 4.5 mm longer. No ESP32-P4 of this size was found. Seeed's XIAO RP2350 is flat underneath, but has 11 pins at its edge and 2 MB of flash (index).
@@ -41,6 +42,8 @@ Sources: [RP2350-Zero](https://www.waveshare.com/wiki/RP2350-Zero), [its circuit
 | ISO1044, ISOW1044, TCAN1044, MCP2562FD | | ±58 V | | | | not taken |
 | ADM3053, ADM3055E, CA-IS2062A | yes | ±36 to 42 V | | | | not taken |
 
+- **Protection diodes on a CAN pair** have to stay quiet above 60 V, or are left out: the usual ones for CAN work at about 24 V (from memory) and would burn where our CAN parts do not.
+- **The 120 Ω of a line** takes 1.2 W if one wire touches 48 V and the far end is lost (sum).
 - **The ISO1042 has no pin to switch it off;** the TCAN1042HV has one. So each transmit wire gets a gate, shut at rest.
 - **The far side of three ISO1042** takes 220 mA at most and wants 4.5 to 5.5 V: a regulated isolated converter for 300 mA or more, 5 to 5 V. Part not chosen.
 - **Time (sum):** 215 ns for ours, 215 assumed for the joint's, 40 for 4 m of wire: 470 ns. can2040 reads a bit after 812.
@@ -62,12 +65,12 @@ A T board's 5 V (sum): module 100 mA and fan 150 (both assumed), CAN 70, eight l
 | | [LSM6DSV16X](https://www.st.com/resource/en/datasheet/lsm6dsv16x.pdf) | [ICM-42688-P](https://media.digikey.com/pdf/Data%20Sheets/TDK%20PDFs/ICM-42688-P_DS_Rev1.2.pdf) | [BNO085](https://www.ceva-ip.com/wp-content/uploads/BNO080_085-Datasheet.pdf) |
 |---|---|---|---|
 | Gives | raw | raw | direction worked out, raw besides |
-| Kept in step from outside | yes: an edge on INT2 sets instant and rate ([AN5922](https://www.st.com/resource/en/application_note/an5922-lsm6dsv-6axis-imu-with-embedded-sensor-fusion-i3c-osoois-for-smart-applications-stmicroelectronics.pdf), 3.3) | a clock of 31 to 50 kHz, and it marks when an edge came | no. Its reports say how old they are, in steps of 0.1 ms; 3.7 ms late at 200 a second |
+| Kept in step from outside | yes: an edge on INT2 sets instant and rate ([AN5763](https://www.st.com/resource/en/application_note/an5763-lsm6dsv16x-6axis-imu-with-embedded-sensor-fusion-ai-qvar-for-highend-applications-stmicroelectronics.pdf), 3.3) | a clock of 31 to 50 kHz, and it marks when an edge came | no. Its reports say how old they are, in steps of 0.1 ms; 3.7 ms late at 200 a second |
 | Offset at rest | 12 mg, 0.07 mg more for each °C | 20 mg, 0.15 | tilt right to 1.5° standing, 2.5° moving |
 | Size | 2.5 x 3 mm, 14 pads | the same | 3.8 x 5.2 mm, 28 pads |
 | LCSC (index) | C5267406, $3.60 | C1850418 | not found there |
 
-- **LSM6DSV16X on our beat:** 40 ms is the shortest beat it takes. With 20 samples in each, it samples 500 times a second, within the 33 % it may be off its 400. In this mode its own direction sums do not run; we do not use them.
+- **LSM6DSV16X on our beat:** 40 ms is the shortest beat it takes. With 20 samples in each, it samples 500 times a second, within the 33 % it may be off its 400. In this mode its own direction sums do not run; we do not use them. The edge lasts 5 µs or more, and the sensor is in step after four of them. A resistor in that wire, as the pin may start as an output.
 - **What goes over the line:** the mean of four samples, 125 a second, right after every fourth sync. Six values of 16 bits are 12 bytes: one full frame and a half one, 230 bits at worst.
 - **Load on CAN C at worst (sum),** five sensors with the tool's, the tool's messages passed on, a force sensor later:
 
@@ -77,8 +80,9 @@ A T board's 5 V (sum): module 100 mA and fan 150 (both assumed), CAN 70, eight l
 | 250 | 29 % | 63 % |
 | 500 | 58 % | 92 % |
 
-- **To measure shaking,** one board may be told to send all 500 for a while: 11.5 % more.
-- **Ten still poses (tried with numbers):** a sensor 2° askew and 12 mg off, each pose read to 1 mg. Found to 0.2° and 3.5 mg on the upper arm, 0.1° and 1.5 mg on forearm and tool, in 95 of 100 tries.
+- **To measure shaking,** one board may be told to send all 500 for a while: 8.6 % more.
+- **Ten still poses (`still-poses.py` beside this page):** a sensor 2° askew and 12 mg off, each pose read to 1 mg. Found to 0.2° and 3.5 mg on the upper arm with J2 swung over 120°, 0.1° and 1.5 mg on forearm and tool, in 95 of 100 tries. Over 60° only, it is 0.8° and 14 mg: the poses have to be far apart.
+- **The shoulder's one swing of J1** pushes its sensor by 14 to 26 mg only (sum). So what counts is the change from standing still, not the reading.
 - **Lights as marks (sum):** a 100° lens on 1280 pixels sees 1.5 mm a pixel at 0.8 m; the middle of a spot is found to about a fifth of one.
 
 ## Lights
@@ -101,11 +105,12 @@ A T board's 5 V (sum): module 100 mA and fan 150 (both assumed), CAN 70, eight l
 | Compressed | 1280 x 800, 100 a second | 1920 x 1200 at 90, 1280 x 720 at 120 |
 | Board, holes | 38 x 38, 34 or 28 apart | 38 x 38, not published |
 | Lens | M12, 70°; 1.9, 1.6, 1.3 mm give 90, 100, 110° (sum) | 101 or 112° as sold |
-| Trigger | pads F and G, 2 µs or more; voltage not published, so our output is open and pulled up at the camera ([note](https://web.archive.org/web/20261026145821/https://docs.arducam.com/UVC-Camera/Appilcation-Note/External-Trigger-Mode/OV9782-Global-Shutter/)) | 1.8 V, 3 ms or more, 1.5 ms delay |
+| Trigger | pads F and G, a rising edge, high for 2 µs or more; voltage not published, nor where on the board to fetch it for the pull-up ([note](https://web.archive.org/web/20261026145821/https://docs.arducam.com/UVC-Camera/Appilcation-Note/External-Trigger-Mode/OV9782-Global-Shutter/)) | 1.8 V, 3 ms or more, 1.5 ms delay |
 | Takes | 200 mA at most | 160 to 190 mA |
 | Price | AUD 97 (index) | $78.50 |
 
 - **Under Linux the B0385's trigger mode** is switched on with `v4l2-ctl -c auto_exposure=1`, then `-c exposure_dynamic_framerate=1`.
+- **Our trigger output:** open, resting pulled down, let go for 0.1 ms or more, as an optocoupler needs tens of µs to let go (from memory). A board that loses its power gives one stray edge and then none, so pictures are matched by time, not by count.
 - **The RealSense D405** has [no trigger input](https://realsenseai.com/wp-content/uploads/2026/03/RealSense-D400-Series-Datasheet-Mar-2026.pdf), section 7.13, and over USB 2 gives 1280 x 720 only 15 times a second.
 - **Two cameras to a USB line:** a camera reserves up to 196 of the 384 Mbit/s there are for pictures, whatever it sends. What the B0385 reserves is not known: read with `lsusb -v` on the first one. The Orin Nano kit has two such lines: its four ports share one, its USB-C is the other ([NVIDIA's forum](https://forums.developer.nvidia.com/t/319740)). A small hub on the USB-C gives that one its ports.
 

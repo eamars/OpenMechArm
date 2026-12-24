@@ -214,6 +214,10 @@ def whole(text, say):
     for _ in ties:
         joined |= {n for t in ties if joined & set(t["joins"]) for n in t["joins"]}
     apart = set(text["apart"]["returns"])
+    for w in text["line"]:                      # a camera's wire is the control side's, all of it, and nothing of the arm's is
+        control, back = w.get("side") == "control", w.get("returns")
+        if control != ("USB" in w["name"] or "camera" in w["name"]) or control and w.get("earth") or back and control != (back in apart):
+            say(False, "two sides", f"{w['name']} joins them: it is on the {'control' if control else 'arm'} side" + (f" and returns by the {back}" if back else ""))
     for t in ties:
         if apart & set(t["joins"]):
             say(False, "two sides", f"the {t['at']} ties the control side to the arm: {', '.join(t['joins'])}")

@@ -7,7 +7,7 @@
 # the wrist's wires, which wear first, come out and go in by themselves.
 #
 # Two sides that nowhere touch (docs/developments_plans/ADR-001-hardware_stack): the arm with its boards, and the control side with the Jetson, the
-# control board's processor and all cameras. Short wires that stay on one link (lights, temperatures, fan, a camera's trigger) are listed once the
+# control board's processor and all cameras. A line without a side is the arm's. Short wires that stay on one link (lights, temperatures, fan, a camera's trigger) are listed once the
 # boards they start on are drawn. On the bench and not here: the power box's signals and the power side's zero for the control board.
 
 tails = 50.0                # mm more at each end of each piece, to reach its plug
@@ -233,6 +233,7 @@ each_joint = 60.0           # mm
 plugs = ["GH 1.25"]
 [[line]]
 name = "wrist USB, to the forearm"      # from the Jetson, right behind the base. It ends in a plug off the forearm board, never on it
+side = "control"
 kind = "USB cable"
 count = 1
 through = ["bench", "J1", "J2", "J3"]
@@ -242,6 +243,7 @@ from = "Jetson"
 before = 300.0
 [[line]]
 name = "wrist USB, to the camera"    # the twisted pair alone: a whole cable does not fit J4 and J5
+side = "control"
 kind = "28 AWG Teflon"
 count = 2
 through = ["J4", "J5", "J6"]
@@ -250,6 +252,7 @@ twist = 18.0
 from = "plug at the forearm"
 [[line]]
 name = "wrist camera's 5 V"  # from that same cable
+side = "control"
 kind = "28 AWG Teflon"
 count = 2
 through = ["J4", "J5", "J6"]
@@ -262,6 +265,7 @@ from = "plug at the forearm"
 plugs = ["GH 1.25"]
 [[line]]
 name = "wrist USB, sleeve"   # over the pair and the 5 V
+side = "control"
 kind = "sleeve"
 count = 1
 through = ["J4", "J5", "J6"]
@@ -270,6 +274,7 @@ sheathed = true
 from = "plug at the forearm"
 [[line]]
 name = "wrist camera's trigger"      # a pulse and its return from the forearm board, isolated there: the camera is on the control side
+side = "control"
 kind = "28 AWG Teflon"
 count = 2
 through = ["J4", "J5", "J6"]
@@ -279,6 +284,7 @@ signal = true
 plugs = ["GH 1.25"]
 [[line]]
 name = "shoulder cameras' USB"              # a cable each (docs/electrics.md); they leave the bundle on the shoulder bracket, past J1's bore
+side = "control"
 kind = "USB cable"
 count = 2
 through = ["bench", "J1"]

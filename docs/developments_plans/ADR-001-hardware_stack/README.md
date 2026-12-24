@@ -27,19 +27,20 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 - **Power:** the return of the 48 V. It is tied to earth and the arm's metal at one place, in the power box.
 - **Control:** the minus of the Jetson's own supply. It is tied to nothing on the arm, and `python arm/wiring.py` fails if a wire does it.
 
-**What if the control side is earthed after all,** by a monitor, an earthed computer or a debug probe? One tie by earth is no loop: the isolation still holds, and nothing flows. What changes is a camera wire rubbed through to the 48 V. Without earth, the control side only takes on that voltage. With earth, the supply drives up to 19 A through a thin wire, the Jetson and the monitor until the main fuse blows, a minute and a half at worst. So the rule:
-- **While the 48 V is on, nothing earthed hangs on the Jetson or the control board.** One looks at them over the network, by a cable without a screen or by Wi-Fi. A monitor or a probe only with the 48 V off, or from a laptop on its battery.
+**What if the control side is earthed after all,** by a monitor, an earthed computer or a debug probe? One tie by earth is no loop: the isolation still holds, and nothing flows. What changes is a camera wire rubbed through to the 48 V. Without earth, the control side only takes on that voltage. With earth, the supply drives up to 19 A through that thin wire, the Jetson and the monitor. The wire is the fuse: it melts after about two seconds, beside the others. So the rule:
+- **While the 48 V is on, nothing earthed hangs on the Jetson or the control board.** One looks at them over the network, by a cable without a screen or by Wi-Fi. A monitor, a USB hub with a supply of its own, a probe, a workstation that loads software: only with the 48 V off, or from a laptop on its battery.
 - **The UPS's USB cable goes through a bought isolator,** as it stays plugged in for good.
 - **The Jetson's power brick is measured before its first use:** if its minus is joined to earth, it is replaced by one where it is not.
+- **The Jetson, the control board and all cameras sit on plastic,** with no copper round their screw holes. A camera wire rubbed through to the earthed metal shows no sign, and the next fault then has its way. So a meter between the Jetson's shell and the arm's metal has to read open: after assembly, and after each repair of a wire.
 
 | | Crossing | What isolates it |
 |---|---|---|
 | 1 | Three CAN lines, control board to arm | an isolated transceiver each. One isolated, regulated 5 V converter feeds their arm side, and one wire from the power box gives it its zero. So no 48 V comes to this board at all |
 | 2 | Signals of the power box to the control board, 24 V | optocouplers on the control board. The bought isolating board falls away |
-| 3 | Trigger from a board on the arm to a camera | an optocoupler on that board, as an open output. The resistor that pulls it up sits at the camera, on the camera's own voltage, so no board has to know that voltage |
+| 3 | Trigger from a board on the arm to a camera | an optocoupler on that board, as an open output. The resistor that pulls it up sits at the camera, on the camera's own voltage, so no board has to know that voltage. It rests pulled down and lets go for 0.1 ms or more: the camera wants a rising edge |
 | 4 | The tool's own CAN line, forearm to tool | an isolated transceiver, with an isolated 5 V of its own and a wire to the tool's zero volts. The "tool present" wire is the other way across, so its input stands 24 V |
 
-- **The cameras on the arm belong to the control side.** They get their 5 V and their data from the Jetson and touch neither the arm's metal nor its supply: printed holders, and plastic between camera and screw where the yoke is metal. So a jump on the 48 V line has no way in, and the USB isolator planned until now is not needed. What remains is a wire rubbed through. So a sleeve goes over the wrist camera's thin wires as a second skin, and they pass the forearm plug to plug, never over our board.
+- **The cameras on the arm belong to the control side.** They get their 5 V and their data from the Jetson and touch neither the arm's metal nor its supply: printed holders, and plastic between camera and screw wherever the screw goes into metal. So a jump on the 48 V line has no way in, and the USB isolator planned until now is not needed. What remains is a wire rubbed through. So a sleeve goes over the wrist camera's thin wires as a second skin, and they pass the forearm plug to plug, never over our board.
 - **On the arm, parts stand more than those 60 V:** 100 V for whatever sits on the 48 V line, ±70 V for CAN parts. Many common CAN parts stand only ±58 V. How high the line really jumps is for the bench.
 - **If the 48 V return breaks,** everything behind the break rises to the line's voltage. Our parts stand that, CAN fails there, and the arm stops. Whether the joints' own CAN parts survive it is not known.
 - **If the converter of the three CAN lines dies,** all three are silent at once, and every joint stops by itself (ADR-002).
@@ -118,7 +119,7 @@ All of it carries the control board's clock.
 - **A motion sensor gives no position,** and its heading drifts. It adds what the angles cannot show: bending, shaking, knocks.
 - **On one beat with the pictures:** the same 40 ms beat that the cameras' pulses come from sets when the sensors sample. It is just the shortest beat this sensor takes.
 - **How it is held:** beside a screw that goes into metal, on every board. A board on its standoffs shakes at 300 a second or more (sum), far above the arm. The shoulder's board sits on a printed carrier: that may sag 0.01 mm at most under the board's weight.
-- **How it sits on its link is found by the arm itself,** after assembly and after each repair: ten still poses, and gravity gives its direction and its offsets. Not on the base and the shoulder, as gravity never turns there: they show changes of tilt only. Which way the shoulder's faces comes from one swing of J1.
+- **How it sits on its link is found by the arm itself,** after assembly and after each repair: ten still poses, far apart, and gravity gives its direction and its offsets (`python docs/developments_plans/ADR-001-hardware_stack/still-poses.py`). Not on the base and the shoulder, as gravity never turns there: they show changes of tilt only. Which way the shoulder's faces comes from one swing of J1.
 - **The gripper needs a small board for it.** Today its motor hangs straight on the tool's plug, so the wrist, where it matters most, would have no sensor in just the jobs that are trained.
 - **The lights as marks:** at least four on each link that the mast's camera can see, not in one row, 30 mm or more apart. The angles already say within millimetres where each has to be, so none is mistaken for its neighbour.
 
@@ -137,6 +138,6 @@ None of the owner's boards so far runs at 48 V, stops a motor, or speaks CAN fro
 
 ## In which order
 
-T board first, as it is the simplest and we need three. It proves the whole way from requirements to a reviewed, fitted board. It starts once ADR-003 is decided. Then the control board, the forearm board with contact block and pads, the light piece, the tools' boards.
+None is drawn before ADR-003 is decided. Then the T board first, as it is the simplest and we need three: it proves the whole way from requirements to a reviewed, fitted board. After it the control board, whose requirements are [written](../../../Hardware/boards/control/README.md), the forearm board with contact block and pads, the light piece, the tools' boards.
 
 Every figure's source, and the pin table: [`facts.md`](facts.md).
