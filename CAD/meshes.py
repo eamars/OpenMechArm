@@ -77,6 +77,16 @@ def _wanted():
     return out
 
 
+def _into_place(new, to):
+    """The finished file under its own name. Windows refuses while another program reads the one that is there: that program has made the same."""
+    try:
+        new.replace(to)
+    except PermissionError:
+        if not to.exists():
+            raise
+        new.unlink(missing_ok=True)
+
+
 @lru_cache
 def _made(kind):
     """All of one kind, made. Whoever asks first after a change has what is missing made, in a program of its own."""
@@ -146,7 +156,7 @@ def write_stl(path, tris):
     rec["v"] = tris
     new = path.with_suffix(f".{os.getpid()}")
     new.write_bytes(b"arm".ljust(80, b" ") + np.uint32(len(tris)).tobytes() + rec.tobytes())
-    new.replace(path)
+    _into_place(new, path)
 
 
 def filled(part):
@@ -297,7 +307,7 @@ def _make(name, what):
     text = json.dumps({"part": _part, "tool": _tool, "skin": _skin, "joint": _joint, "screws": _screws}[what[0]](what[1], to))
     new = to.with_name(f"{name}.{os.getpid()}.new")
     new.write_text(text, encoding="utf-8")
-    new.replace(to.with_name(f"{name}.json"))
+    _into_place(new, to.with_name(f"{name}.json"))
     return name
 
 

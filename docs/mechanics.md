@@ -21,7 +21,7 @@ print them from the drawn parts (`python check.py -v`). The main ones are in the
 | Brackets | each from one block | bolted plates come out heavier, or weak where a thin edge has to carry bending |
 | The bracket between J4 and J5 | its leg on J4 narrows from 75 mm to a round end of 60. Both legs stay 12 thick | the load runs from J4's screws towards J5, so the metal beyond them only weighed: 23 g less. Thinner legs would cost twice as much give for each gram as a slimmer forearm. The motors set the rest: J5's Ø70 ring the height, and the legs are too short for a waist |
 | The bracket between J5 and J6 | a plain angle: a floor 9 thick and 65 wide, and a head round J6's ring that narrows to it. No side walls | it hardly adds to the give at the tool, so strength and room set it. Side walls weighed 19 g for 0.002 mm. A thicker floor meets J6's ring. A wider one meets the other bracket less than 2° past J5's limit; a narrower one lets J6's own body meet it first |
-| Tool flange | the arm's half of a quick mount that all tools share, 82 mm round and 14 high, with a steel lock ring behind its wall | hot swap, one way for every tool (owner, 2026-12-24). It weighs about 0.1 kg more on the arm than the plain flange with three screws and a plug, and puts a tool 4.3 mm further out. The same eight screws hold it on J6, so a plain flange can go back on |
+| Tool flange | the arm's half of a quick mount that all tools share, 82 mm round and 14 high, with a steel lock ring of 84 mm behind its wall | hot swap, one way for every tool (owner, 2026-12-24). It weighs about 0.1 kg more on the arm than the plain flange with three screws and a plug, and puts a tool 4.3 mm further out. The same eight screws hold it on J6, so a plain flange can go back on |
 | Bought tube for the forearm | dropped | friction alone would have set its turn and its length |
 | Finish on the metal | none: as machined | any finish moves the fits (owner, 2026-12-23) |
 | Accuracy | may be relaxed: this is for learning, not production | owner, 2026-12-22 |
@@ -60,6 +60,8 @@ The shoulder screws are the one kind of special screw on the arm: their shoulder
 - **J6 opens the lock; there is no motor for it.** The arm slides the tool in from the side, 4.5 mm high, and goes down. The tool plate lies in a round recess, and each lever end of the lock ring stands between two studs.
   J6 turns by 30° and the ring stands still, so it opens. The tool turns along in its recess and stays there as the arm goes up. Taking it is the same backwards.
 - **A lever end has 0.8 mm of air to each stud.** J6 turns that much further, and comes back by as much, so that the ring stands free before the arm moves on.
+- **J6 has a second, higher torque limit for this:** 16 N·m, only while it turns the ring at a holder, and back to 9 before the arm leaves. With that the lock opens with x1.5 to spare even if J6's gear
+  loses 40 %. Always 16 would not do: a tool that is stuck somewhere could then be twisted off its balls. If the ring jams, it takes the 16 as well (`python CAD/tool_mount.py`).
 - **A knocked tool stays where the arm can take it.** It creeps by 0.7 mm at most in its recess; the balls and the screws' ways take 0.75. It lies there by its own weight, without a spring.
 - **A holder's place is measured,** to about 0.2 mm. Further off, the ring presses on a stud from the side as it turns.
 - **The studs are one piece with the plate,** so nothing in the lock's way can work loose. The plate is cut from above in one clamping.
@@ -121,6 +123,8 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
   whose head is pulled tight in a recess on the upper arm's outer face.
 - **The shoulder's stop key is one piece with the upper arm:** no pins and no screws of its own.
 - **They are sized for a runaway,** with the motor still pushing. That only holds with the speed and torque limits of `arm/arm.toml` set in the drives.
+  A drive limits its motor, before the gear, and what the gear loses is not known. So the stops are counted with a gear that loses only 10 %, and the elbow's limits (57°/s, 27 N·m)
+  are the ones that its own gear sets: 96 % of what that takes. A gear that lost nothing would reach 102 %.
   The controller has to read them back before it lets a joint move.
 - **How stiff the rubber is, is assumed.** One ring squeezed in a vice on a scale settles it.
 - **J1's and J2's stop screws go into the bare parts.** Once the joint is in, no key reaches J1's.

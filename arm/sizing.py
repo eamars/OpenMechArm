@@ -27,6 +27,11 @@ import bought
 import meshes
 
 G = 9.81  # m/s^2
+# A drive's torque limit works before the gear, and arm.toml gives it behind a gear that passes the share in buses.toml. What EYOU's gears pass is not
+# known yet. Gears of this type at 100:1 are published with 70 to 84 % at rated load, so the hard side is counted with 90 %: then so many times the
+# limit comes out, and the stops and the tool mount have to take it
+BEST_GEAR = 0.9
+STRONG_GEAR = BEST_GEAR / tomllib.loads((Path(__file__).resolve().parent / "buses.toml").read_text(encoding="utf-8"))["joint"]["passes"]
 ACCEL_DEG_S2 = 180.0  # joint acceleration used for the "with acceleration" column
 HERE = Path(__file__).resolve().parent
 

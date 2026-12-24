@@ -34,7 +34,7 @@ import kinematics  # noqa: E402
 import model as arm_model  # noqa: E402
 import sizing  # noqa: E402
 
-ACCEL, SPEED = math.radians(180.0), math.radians(120.0)
+ACCEL = math.radians(180.0)
 SIDE_GIVE = 0.175       # mm at the tool under a 10 N sideways push, working pose: no worse than today's 0.170 (0.165 with the shorter wrist before)
 BRAKE_DELAY = 0.15      # s, EYOU's user manual: the brake engages in about 150 ms
 
@@ -84,6 +84,7 @@ def loads(n=6000):
     pose(m, d, np.zeros(6))
     level = [abs(joint_wrench(m, d, i, j)[0]) for i, j in enumerate(joints)]
     m.dof_armature[:] = 0.0         # the rotor loads the motor, not the gear's output
+    speed = np.radians([j["speed_limit"] for j in joints])
     kept = 0
     while kept < n:
         q = rng.uniform(lim[:, 0], lim[:, 1])
@@ -100,12 +101,12 @@ def loads(n=6000):
             t = abs(joint_wrench(m, d, i, j)[0])
             if t > hold[i]:
                 hold[i], where[i] = t, np.degrees(q)
-        pose(m, d, q, rng.choice([-1, 1], 6) * SPEED, rng.choice([-1, 1], 6) * ACCEL)
+        pose(m, d, q, rng.choice([-1, 1], 6) * speed, rng.choice([-1, 1], 6) * ACCEL)
         for i, j in enumerate(joints):
             t, b, _ = joint_wrench(m, d, i, j)
             move[i], tilt[i] = max(move[i], abs(t)), max(tilt[i], b)
     print(f"Largest load on each joint over {n} clear poses, payload 2 kg.")
-    print("'Moving' has every joint at 120 deg/s and 180 deg/s2 at once, in the worst mix of directions.\n")
+    print("'Moving' has every joint at its own speed limit and 180 deg/s2 at once, in the worst mix of directions.\n")
     print("joint  model            holding: stretched level | worst pose / rated        moving / peak            tilt / bearing")
     bad = []
     motor = [t + j["spec"]["rotor_inertia"] * ACCEL for t, j in zip(move, joints)]      # the motor speeds up its own rotor too
@@ -503,7 +504,7 @@ def stop_places():
 
 def stop_hits():
     """Each big joint running into its stop at the speed its drive is limited to, arm stretched, 2 kg, gravity helping,
-    with the motor pushing on at its torque limit: a wrong zero or a runaway. Two masses with the gear's spring between
+    with the motor pushing on at its torque limit and a gear that loses only 10 %: a wrong zero or a runaway. Two masses with the gear's spring between
     them: the arm meets the ring; the motor's rotor runs on and winds the gear up. The full torque from the first touch
     and no damping make it an upper bound; the arm's own flex is left out. The worst of each figure over SPREAD."""
     import dims as D
@@ -514,7 +515,7 @@ def stop_hits():
         mujoco.mj_mulM(m, d, inertia[i], unit)
     out = {}
     for i, (name, (lever, long, inner, outer)) in enumerate(stop_places().items()):
-        spec, rotor, drive = joints[i]["spec"], m.dof_armature[i], joints[i]["torque_limit"]
+        spec, rotor, drive = joints[i]["spec"], m.dof_armature[i], sizing.STRONG_GEAR * joints[i]["torque_limit"]
         arm, k, weight = inertia[i, i] - rotor, spec["stiffness"], abs(joint_wrench(m, d, i, joints[i])[0])
         outside, _, hard = D.STOP_RING[name]
         thick, dt = (outside - D.STOP_PIN) / 2, 1e-5
@@ -544,12 +545,12 @@ def stop_hits():
 
 def metal_hit(i, lever):
     """A joint that has no stop ring running into metal at the speed its drive is limited to, the motor pushing on at its torque
-    limit. Nothing soft is there: what hits is taken to stop at once, and the rotor runs on and winds the gear up, without damping.
+    limit and a gear that loses only 10 %. Nothing soft is there: what hits is taken to stop at once, and the rotor runs on and winds the gear up, without damping.
     `lever`: how far from the joint's axis the metal meets, mm. Returns the gear's torque, N·m, and the force that torque puts on
     the meeting place and so on the joint's own bearing, N. What the moving part's own weight adds as it stops depends on how stiff
     the meeting is, and is not in it."""
     m, _, joints = loaded_model()
-    spec, rotor, drive = joints[i]["spec"], m.dof_armature[i], joints[i]["torque_limit"]
+    spec, rotor, drive = joints[i]["spec"], m.dof_armature[i], sizing.STRONG_GEAR * joints[i]["torque_limit"]
     gear = drive + math.sqrt(drive ** 2 + spec["stiffness"] * rotor * math.radians(joints[i]["speed_limit"]) ** 2)
     return gear, gear / (lever / 1000)
 
@@ -575,7 +576,7 @@ def stops():
         share, where = max(used)
         good = share <= 1.0 and hit["squeeze"] <= RING_LIMIT
         ok &= good
-        print(f"  {'pass' if good else 'FAIL'}  {name} into its stop at {joints[i]['speed_limit']:.0f}°/s, motor pushing with {joints[i]['torque_limit']:.0f} N·m: "
+        print(f"  {'pass' if good else 'FAIL'}  {name} into its stop at {joints[i]['speed_limit']:.0f}°/s, motor pushing with {sizing.STRONG_GEAR * joints[i]['torque_limit']:.0f} N·m: "
               f"ring squeezed {100 * hit['squeeze']:.0f} % (at most {100 * RING_LIMIT:.0f}), {hit['force']:.0f} N, its gear at {hit['gear']:.0f} of "
               f"{limit:.0f} N·m; hardest pressed: {where}, {100 * share:.0f} % of its limit")
     print("  Each figure is the worst with the rings' rubber 30 % softer, as assumed, or 30 % harder")

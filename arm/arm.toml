@@ -22,11 +22,12 @@
 # (thumb along `axis`, fingers curl the positive way). Whether EYOU's own counts run the same way
 # is found on the bench, and a sign is added here then.
 #   limit = travel in degrees, [lowest, highest]. J1, J2 and J3 stop 2 to 7 degrees before their
-#           hard stops, J5 2.5 degrees before its brackets meet, J4 and J6 where the cable has turned
+#           hard stops, J5 5 degrees before its brackets meet, J4 and J6 where the cable has turned
 #           enough. The arm can still touch itself inside these limits: the simulator checks that.
 #   speed_limit, torque_limit = what each joint's own drive is to be set to, deg/s and N·m, so that a runaway stays
 #           within what the hard stops take. The big joints' speed is a little more than the hardest job uses; the torque is more than
-#           the worst move needs. J5 has no rubber: its brackets meet metal on metal, and its speed is set so that its gear and its bearing take that
+#           the worst move needs. The torque is that at the output if the gear passes the share in arm/buses.toml. What it really passes is not known
+#           yet, so the stops are summed for a gear that loses only 10 % (arm/sizing.py). J3's two are set by that: its own gear would give way first. J5 has no rubber: its brackets meet metal on metal, and its speed is set so that its gear and its bearing take that
 #           (CAD/travel.py).
 
 [arm]
@@ -67,8 +68,8 @@ brake = true
 axis = [0.0, -1.0, 0.0]
 output_face = [300.0, 42.5, 191.0]
 limit = [-155.0, 155.0]
-speed_limit = 65.0
-torque_limit = 30.0
+speed_limit = 57.0
+torque_limit = 27.0
 
 # The wrist centre is at [552, 0, 191].
 
@@ -93,7 +94,7 @@ axis = [0.0, 1.0, 0.0]
 output_face = [552.0, -47.0, 191.0]
 limit = [-107.0, 107.0]
 speed_limit = 55.0
-torque_limit = 10.0
+torque_limit = 8.0
 
 [[joint]]
 name = "J6"
@@ -105,7 +106,8 @@ axis = [1.0, 0.0, 0.0]
 output_face = [628.9, 0.0, 191.0]
 limit = [-170.0, 170.0]
 speed_limit = 120.0
-torque_limit = 10.0
+torque_limit = 9.0          # with more, a tool that is stuck could be twisted off its balls
+lock_torque = 16.0          # only while it turns the tool lock at a holder, and back to the other before the arm leaves (CAD/tool_mount.py)
 
 # The tool face: the back of the plate that every tool has, seated on the quick mount. It turns with J6. Positions that the kinematics takes or
 # gives are of this face: its centre, the direction a tool points (out), and a second direction
