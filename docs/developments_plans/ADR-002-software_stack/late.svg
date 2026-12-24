@@ -7,9 +7,9 @@
 <g fill="#1f2933" text-anchor="end"><text x="190" y="127">10 ms late</text><text x="190" y="167">20 ms late</text><text x="190" y="207">40 ms late</text><text x="190" y="247">100 ms late</text><text x="190" y="277">gone for good</text><text x="190" y="355">100 ms late</text><text x="190" y="385">gone for good</text></g>
 <g fill="#d1343f"><rect x="200" y="108" width="150" height="14"/><rect x="200" y="148" width="306" height="14"/><rect x="200" y="188" width="384" height="14"/></g>
 <g fill="#e9a0a5"><rect x="200" y="122" width="120" height="14"/><rect x="200" y="162" width="123" height="14"/><rect x="200" y="202" width="123" height="14"/></g>
-<g fill="#2a9d5c"><rect x="200" y="340" width="2" height="20"/><rect x="200" y="370" width="24" height="20"/></g>
+<g fill="#2a9d5c"><rect x="200" y="340" width="2" height="20"/><rect x="200" y="370" width="33" height="20"/></g>
 <g fill="#1f2933" font-size="12"><text x="356" y="119">50 %</text><text x="326" y="134">40 %</text><text x="512" y="159">102 %</text><text x="329" y="174">41 %</text><text x="590" y="199">128 %, and 0.3 mm beside its path</text><text x="329" y="214">41 %</text></g>
 <g fill="#d1343f"><text x="200" y="247">every joint goes onto its brake: the job is lost, unless the joints are told to wait longer</text><text x="200" y="277">the same, however long they wait</text></g>
-<g fill="#1f2933"><text x="212" y="355">nothing</text><text x="232" y="385">8 %: slows down on its path and holds still there</text></g>
+<g fill="#1f2933"><text x="212" y="355">nothing</text><text x="241" y="385">11 %: slows down on its path and holds still there</text></g>
 <path d="M500 102V146M500 164V186M500 204V222" stroke="#4a5563" stroke-width="1" stroke-dasharray="4 4"/><text x="506" y="112" font-size="12" fill="#4a5563">rated torque</text>
 </svg>

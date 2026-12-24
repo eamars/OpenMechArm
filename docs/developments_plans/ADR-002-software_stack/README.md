@@ -23,7 +23,7 @@ Settled before this page: RP2350 first, CAN by can2040, the Jetson, no training 
 
 ![A late computer](late.svg)
 
-`python docs/developments_plans/ADR-002-software_stack/late.py` makes these figures with the simulated joints. How fast the joints' own loops are is assumed, so read them as sizes.
+`python docs/developments_plans/ADR-002-software_stack/late.py` makes these figures with the simulated joints, and with the control board's own firmware for its half. How fast the joints' own loops are is assumed, so read them as sizes.
 
 | Asked | Found |
 |---|---|
@@ -44,7 +44,7 @@ Settled before this page: RP2350 first, CAN by can2040, the Jetson, no training 
 | Switches the tool's 24 V; heat goes off when the Jetson has been away for a minute | Sets temperatures |
 | Never starts anything by itself after a stop | Asks the person |
 
-The emergency stop needs neither of them ([`safety.md`](../../safety.md)). If the control board itself hangs, every joint stops by itself: 0.34 s in the simulation.
+The emergency stop needs neither of them ([`safety.md`](../../safety.md)). If the control board itself hangs, every joint stops by itself: 0.35 s in the simulation.
 
 ## 2. The joints
 
@@ -53,9 +53,10 @@ EYOU's library is not used: it comes compiled, for Linux and Windows, not for th
 | Rule (`todo.md`, section 5) | How it is kept | Shown in simulation |
 |---|---|---|
 | Refuse a joint with wrong settings | 25 settings, written and read back at each start (`python arm/buses.py settings`) | yes: a joint as shipped is found out |
-| Joints stop when the controller hangs or a wire breaks | heartbeat every 10 ms; a joint waits 50 ms | yes: 0.34 s, and 0.46 s for a broken wire |
-| Stop on any fault | the board stops the other five | yes: 0.44 s, slowing down under power |
-| Nothing starts by itself after a stop | fault stays until reset on purpose | yes |
+| Joints stop when the controller hangs or a wire breaks | heartbeat every 10 ms; a joint waits 50 ms | yes: 0.35 s, and 0.45 s for a broken wire |
+| Stop on any fault | the board stops the other five | yes: 0.45 s, slowing down under power |
+| Nothing starts by itself after a stop | the board switches nothing on until the joints are set up again, on purpose | yes |
+| No joint is sent past its turning limit, or faster than its speed limit | the board refuses such a path before it moves | yes, each joint both ways |
 | Speed rule, path test, UPS, warmth, tools | control board and Jetson, as above | comes with them |
 
 **2 ms stays.** On paper a joint runs smoothly on it: it draws a straight line between two targets and averages over 4 ms, which is two of ours. If the bench says otherwise, 4 ms is EYOU's own example, and only a number changes.
@@ -111,8 +112,8 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
 ![The same programs, real or simulated](proof.svg)
 
 - **The firmware is C, one folder a board, and everything that touches the chip is in one thin layer,** as in the owner's trickler. That layer exists for the RP2350, for the PC, and later for the ESP32.
-- **What there is:** the lines with their true frame lengths, the joints from EYOU's papers, the arm underneath. EYOU's worked example is answered frame by frame. `python sim/bus_check.py`, 9 s. A second reader went through it with the papers, and what that found is worked in.
-- **All of it runs in `check.py`:** these joints first, then the firmware on them, then the powder and printing jobs through the whole chain.
+- **What there is:** the lines with their true frame lengths, the joints from EYOU's papers, the arm underneath, and on top the control board's firmware ([`Firmware/control/`](../../../Firmware/control/)), the same C that goes onto the chip. EYOU's worked example is answered frame by frame. `python sim/bus_check.py`, 9 s. A second reader went through it with the papers, and what that found is worked in.
+- **All of it runs in `check.py`.** The powder and printing jobs follow, through the whole chain.
 - **What it cannot show:** can2040's timing on the chip, and the joints' true smoothness. Both are the first things on the bench.
 
 ## 8. In which order
@@ -120,7 +121,7 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
 | Step | Done when |
 |---|---|
 | 1. Simulated joints and lines | done: `sim/bus_check.py` passes |
-| 2. The control board's firmware, on the PC | it passes `sim/bus_check.py` in place of the stand-in there |
+| 2. The control board's firmware, on the PC | done: it passes `sim/bus_check.py` |
 | 3. Path from the computer, the planner's test, the speed rule | the simulator's printing job runs through it, and a stopped computer costs nothing but time |
 | 4. Our own line: T boards, forearm board, tool | a tool change and a wrong tool, in simulation |
 | 5. Recorder, and the way into the training format | a recorded job is read back by LeRobot on the workstation |
