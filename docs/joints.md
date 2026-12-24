@@ -14,6 +14,8 @@ No joint has been on a bench yet: this is what the maker states. What the papers
 | Does it answer CANopen's sync message? | Yes, by the CANopen rule: a PDO's transmission type 1 to 240 means "at every Nth sync" | C 26 to 32, example C 262 | one clock for all angles |
 | Which command period? | EYOU shows 1 ms in the manual and 4 ms in the library's example, and names no shortest one. Three joints with one full frame each way fill about 0.85 ms of a 1 Mbit/s bus, so below 1 ms is out anyway | C 262, `test_csp_mode.cpp` | plan for 2 ms |
 | Does a joint stop by itself when CAN goes silent? | Yes, once it is told to listen: with a time in 0x1016 it raises fault E406 when the controller's heartbeat stays away. The EDS file gives 0, which is off, so do not count on it as shipped | C 34, 35, 139 to 141, the EDS file | the controller sends a heartbeat and sets 0x1016 at each start. No relay for a hung computer in the button's loops, as long as pulling the plug stops every joint (todo, section 4) |
+| May its torque limit be changed while it is on? | Yes, on paper: 0x2408 takes effect "immediately", and is only kept with the power off when 0x2130 is written, which we do not. It counts the same current (mA, peak) as the rated one in 0x2008 | C 214, 194 | J6 may have 16 N·m at the output while it turns the tool lock, and 9 otherwise. The bench confirms it |
+| Does its own turning limit stop it? | On paper it holds the target at 0x607D in the mode we use, once 0x2532 is 1; as shipped that is 0, off. Whether 1 counts with 0x607D or with 0x2534 and 0x2535 is not said | C 63, 221, 247 | off until the bench has shown it. In the simulator the elbow at full speed then goes 0.7° past its limit at most; the stop is 3.8° away |
 | Is pin 3 of the CAN socket the return of the power line? | It is named the metal shell's earth (E_GND), not a signal return | U 43, 77 | our reference wire from pin 3 to the link's lug is right. Whether the shell meets the power return inside is still measured |
 | Are the paired sockets joined inside? | Yes: power, CAN and safety line are each drawn with the same pins on both sockets, and EYOU chains joints through them | U 41, figures 4-3 and 4-4 on U 76, the outline drawings | chain at the wrist as planned |
 | Does the bore's tube turn with the output? | Yes. In EYOU's models of the PHU14 and PHU17 the tube and the output's cap are one body, from the output face to 4.4 mm before the back. The PHU20's model has no inner parts; EYOU's exploded view shows the same build | the models, U 34 | the wires twist at the joint's back, where they leave the turning tube. A slip ring's rotor is turned from there |
@@ -66,14 +68,14 @@ From its [drawing](../Hardware/vendor/drawings/EC-05-700-N.pdf), mm. Ours is [`a
 | | EC05 | Ours |
 |---|---|---|
 | Heaviest load, its weight 100 mm in front of the flange, any pose, no joint over its **rated** torque | about 2 kg | 3.0 kg |
-| The same, no joint over its **average load** torque | 3 to 4 kg | 4.6 kg |
-| With 5 kg stretched out, the shoulder holds, of its rated 50 N·m | 121 % if its housings weighed nothing, about 150 % as it is | 129 % |
+| The same, no joint over its **average load** torque | 3 to 4 kg | 4.5 kg |
+| With 5 kg stretched out, the shoulder holds, of its rated 50 N·m | 121 % if its housings weighed nothing, about 150 % as it is | 130 % |
 | Reach with the tool pointing down | 700 mm | 552 mm |
 | Reach with the tool pointing straight out | 698 mm | 643 mm |
-| Beyond the shoulder joint, without a load | about 7.3 kg | 7.6 kg |
+| Beyond the shoulder joint, without a load | about 7.3 kg | 7.7 kg |
 
 - **The 5 kg is another way of rating, not a stronger arm.** EYOU gives each joint a rated torque (PHU20: 50 N·m, for 10,000 hours at 20 turns a minute) and an average load torque (61). Its arm goes over both at full stretch.
   We have kept within the first one.
-- **Its reach is real,** from longer links and a wrist that adds 96.5 mm when the tool points down. The same joints pay for it: ours stretched to 700 mm would carry 1.5 kg by the rated torque, not 3.1.
+- **Its reach is real,** from longer links and a wrist that adds 96.5 mm when the tool points down. The same joints pay for it: ours stretched to 700 mm would carry 1.5 kg by the rated torque, not 3.0.
 - **Its 180°/s are the joints' own limit.** Ours are set lower so that a runaway into a hard stop breaks nothing. At 180°/s the elbow's stop would load its gear to nearly three times what it may take. Its manual names only limits in software.
 - **Its housings' weight is an estimate:** what its 13.3 kg leave after the joints and 0.4 kg of cables, spread over the housings' surface. That makes walls of 2.9 mm on average.
