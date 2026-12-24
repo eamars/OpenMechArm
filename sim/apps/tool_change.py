@@ -112,7 +112,7 @@ def proposed():
         x0, x1, y0, y1 = h["size"]
         top, under, foot = high_of("wall"), high_of("under"), HOLDERS["face"]
         plate = solids.box([x0, y0, top], [x1, y1, under])
-        for tool in (solids.box([-h["mouth"] / 2, h["back"], top - 1], [h["mouth"] / 2, y1 + 1, under + 1]), solids.cylinder([0, 0, top - 1], [0, 0, top + h["wall"]], h["recess"])):
+        for tool in (solids.box([h["mouth"][0], h["back"], top - 1], [h["mouth"][1], y1 + 1, under + 1]), solids.cylinder([0, 0, top - 1], [0, 0, top + h["wall"]], h["recess"])):
             plate = BRepAlgoAPI_Cut(plate, tool).Shape()
         for low, up in post_boxes(foot):
             plate = BRepAlgoAPI_Fuse(plate, solids.box(low, up)).Shape()
@@ -157,16 +157,16 @@ def holder_xml(place_, at):
     """One holder: seen as drawn, touched as boxes. The round step is cut into strips."""
     name, h = f"holder, {place_}", HOLDER
     x0, x1, y0, y1 = h["size"]
-    half, r = h["mouth"] / 2, h["recess"] / 2
+    (left, right), r = h["mouth"], h["recess"] / 2
     geoms = [f'<geom name="{name}" type="mesh" mesh="holder" rgba="{HOLD}" mass="0" {arm_model.SEEN}/>']
-    for i, (a, b) in enumerate(((x0, -half), (half, x1))):
+    for i, (a, b) in enumerate(((x0, left), (right, x1))):
         geoms.append(_box(f"{name}, rail {i + 1}", [a, h["back"], high_of("floor")], [b, y1, high_of("under")], HOLD))
     geoms.append(_box(f"{name}, back", [x0, y0, high_of("wall")], [x1, h["back"], high_of("under")], HOLD))
     edges = np.append(np.arange(h["back"], y1, 4.0), y1)
     for i, (a, b) in enumerate(zip(edges, edges[1:])):
         near = 0.0 if a * b < 0 else min(abs(a), abs(b))
-        out = max(half, math.sqrt(max(r * r - near * near, 0.0)))
-        geoms += [_box(f"{name}, wall {i + 1}{s}", [lo, a, high_of("wall")], [hi, b, high_of("floor")], HOLD) for s, lo, hi in (("a", x0, -out), ("b", out, x1))]
+        out = math.sqrt(max(r * r - near * near, 0.0))
+        geoms += [_box(f"{name}, wall {i + 1}{s}", [lo, a, high_of("wall")], [hi, b, high_of("floor")], HOLD) for s, lo, hi in (("a", x0, min(left, -out)), ("b", max(right, out), x1))]
     geoms += [_box(f"{name}, post {i + 1}", low, up, HOLD) for i, (low, up) in enumerate(post_boxes(HOLDERS["face"]))]
     out, side, thick = h["pins"]
     for i, (sx, sy) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
@@ -255,7 +255,8 @@ def tool_xml(tool, assets):
     return f'<body name="{TOOLS[tool]}" gravcomp="1"><freejoint name="{TOOLS[tool]}"/>' + "\n".join(geoms) + "</body>\n", bench
 
 
-def scene_xml(extra_world="", skin="seen", tools=PRINTING, plate=True):
+def scene_xml(extra_world="", skin="seen", tools=PRINTING, plate=True, extra=""):
+    """extra_world stands on the bench; extra goes to the top level: meshes, options."""
     made, assets, loose, bench = proposed(), [], "", []
     for n, p in made.items():
         slug = "holder" if n == "holder" else "proposed_" + n.replace(" ", "_")
@@ -267,7 +268,7 @@ def scene_xml(extra_world="", skin="seen", tools=PRINTING, plate=True):
     assets = [a for a in dict.fromkeys(assets) if not a.startswith(('<mesh name="tool_plate"', '<mesh name="gripper_tool_plate"'))]        # the proposed one is shown instead
     stands = HOLDERS["at"] if plate else {n: HOLDERS["at"][n] for n in tools}
     world = (printer.world_xml() if plate else "") + "".join(holder_xml(n, a) for n, a in stands.items()) + "\n".join(bench) + loose + extra_world
-    lines = arm_model.build_xml(world=world, skin=skin).splitlines()
+    lines = arm_model.build_xml(world=world, extra=extra, skin=skin).splitlines()
     drawn = lambda line, part: line.lstrip().startswith((f'<geom name="{part}"', f'<geom name="{part}, piece'))
     lines = [line for line in lines if not drawn(line, "lock ring") and not drawn(line, "tool flange")]
     def geoms(part, colour):
@@ -287,8 +288,8 @@ def scene_xml(extra_world="", skin="seen", tools=PRINTING, plate=True):
     return text.replace("</contact>", apart + "</contact>", 1)
 
 
-def scene(extra_world="", skin="seen", tools=PRINTING, plate=True):
-    m = mujoco.MjModel.from_xml_string(scene_xml(extra_world, skin, tools, plate))
+def scene(extra_world="", skin="seen", tools=PRINTING, plate=True, extra=""):
+    m = mujoco.MjModel.from_xml_string(scene_xml(extra_world, skin, tools, plate, extra))
     for g in range(m.ngeom):
         if m.geom(g).name.startswith(NOT_SHOWN):
             m.geom_rgba[g, 3] = 0.0
@@ -529,13 +530,15 @@ JOINING = ["to the print", "from the print"]
 MAY_TOUCH = {("hot plate", "touch probe, tip")}         # that is what it is for
 
 
-def check(motion_, name, skin="seen"):
-    """Runs a motion through the simulator. Returns (what is wrong, what is worth knowing)."""
-    m, d = scene(finished_print() if name == "from the print" else "", skin, *((("gripper",), False) if 3 in motion_.tools else ()))
-    names = [m.geom(g).name for g in range(m.ngeom)]
+def check(motion_, name, skin="seen", room=None, may_touch=()):
+    """Runs a motion through the simulator. Returns (what is wrong, what is worth knowing).
+    room(skin) -> model, data: another scene than the printer's. may_touch = pairs that meet on purpose, besides MAY_TOUCH."""
+    m, d = room(skin) if room else scene(finished_print() if name == "from the print" else "", skin, *((("gripper",), False) if 3 in motion_.tools else ()))
+    names, may_touch = [m.geom(g).name for g in range(m.ngeom)], MAY_TOUCH | set(may_touch)
+    stands = {names[g] for g in range(m.ngeom) if m.body_weldid[m.geom_bodyid[g]] == 0 and m.geom_bodyid[g]}         # all of the arm that does not move is in the world itself
     m.geom_margin[:] = 0.001            # contacts are told from 2 mm on
     tools, rings, rows = np.array(motion_.tools), np.array(motion_.rings), np.array(motion_.rows)
-    things = ("holder", "hot plate", "plate stand", "finished print", "bench", "skin, base")
+    things = ("holder", "hot plate", "plate stand", "finished print", "bench", "skin, base", "cup")
     owner = lambda n: next((t for t in TOOLS[1:] if n.startswith(t) or (t == "hotend" and n.startswith(("tool plate", "extruder", "nozzle", "filament path, tube at")))), None)
     touching, near = {}, (9.0, "")
     for i, (q, tool, ring) in enumerate(zip(rows, tools, rings)):
@@ -544,8 +547,8 @@ def check(motion_, name, skin="seen"):
         for c in d.contact[:d.ncon]:
             pair = tuple(sorted((names[c.geom1], names[c.geom2])))
             who, dist = [owner(n) for n in pair], c.dist * 1000
-            still = [n.startswith(things) or (o is not None and o != TOOLS[tool]) for n, o in zip(pair, who)]
-            if all(still) or pair in MAY_TOUCH and dist > -.05:
+            still = [n.startswith(things) or n in stands or (o is not None and o != TOOLS[tool]) for n, o in zip(pair, who)]
+            if all(still) or pair in may_touch and dist > -.05:
                 continue
             if dist < 0:
                 touching.setdefault(tuple(map(arm_model.thing, pair)), [i * DT, i * DT, 0.0])
@@ -563,7 +566,8 @@ def check(motion_, name, skin="seen"):
                        joint_speed_share=round(float((speed.max(0) / ALLOWED).max()), 2), hardest_deg_s2=round(float(hard.max())), rows=len(rows))
 
 
-def save(motion_, name, facts, folder):
+def save(motion_, name, facts, folder, **more):
+    """more = further columns and keys that sim/apps/film.py knows."""
     folder = Path(folder).resolve() / name
     folder.mkdir(parents=True, exist_ok=True)
     rows = np.array(motion_.rows)
@@ -572,7 +576,7 @@ def save(motion_, name, facts, folder):
     np.savez_compressed(folder / "path.npz", t_s=np.arange(len(rows)) * DT, x_mm=tips[:, 0, 3], y_mm=tips[:, 1, 3], z_mm=tips[:, 2, 3],
                         nozzle_x=tips[:, 0, 2], nozzle_y=tips[:, 1, 2], nozzle_z=tips[:, 2, 2], **{f"J{i + 1}_deg": rows[:, i] for i in range(6)},
                         plastic_mm3=none, width_mm=none, thickness_mm=none, layer=none, kind=np.array([KINDS.index(k) for k in motion_.kinds]), kind_names=np.array(KINDS),
-                        tool=np.array(motion_.tools), tool_names=np.array(TOOLS), ring_deg=np.array(motion_.rings))
+                        tool=np.array(motion_.tools), tool_names=np.array(TOOLS), ring_deg=np.array(motion_.rings), **more)
     (folder / "report.json").write_text(json.dumps({**facts, "rest_deg": REST_DEG.tolist(), "settings": CFG}, indent=1), encoding="utf-8")
     return folder / "path.npz"
 

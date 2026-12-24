@@ -4,13 +4,18 @@
                                                 but on its own, without the arm
     python sim/apps/shell_tray.py write         writes the two printed parts and a shell as STEP files to out/shells/parts
 
+    python sim/apps/shell_tray.py find          finds the block by three touches, says how well, and checks the arm's motions for it
+    python sim/apps/shell_tray.py find --out=out/shells     writes them for sim/apps/film.py as well, with the tool changes of the powder job
+
 Sizes and place: shell_tray.toml, next to this file. It is a proposal: nothing of it is printed.
 
 For other programs:
     assets()        meshes: MuJoCo's XML for the top level (tool_change.scene's and model.load_model's `extra`)
     xml(lid=True)   the block with its shells, to stand on the bench. What is seen are the drawn shapes; what touches are walls powder can run down
-    SHELLS          ten Shell(number, x, y, rim, mouth): the axis in the arm's frame, the height of the funnel's rim and of the shell's mouth.
+    found()         ten Shell(number, x, y, rim, mouth) as the arm found them by touch: the axis in the arm's frame, the height of the funnel's rim
+                    and of the shell's mouth. What the arm does goes by these.
                     1 to 5 are the row nearer to the arm, 6 to 10 the one behind; 1 and 6 are at the smallest angle round J1
+    SHELLS          the same ten where they really stand: only for looking and counting
     where(points)   for each point (n x 3, mm): 1 to 10 in that shell, 11 to 20 in the funnel over it, 0 elsewhere
 """
 
@@ -33,7 +38,7 @@ sys.path[:0] = [p for p in (str(REPO / n) for n in ("sim/apps", "sim", "CAD", "a
 import model as arm_model  # noqa: E402
 
 CFG = tomllib.loads(Path(__file__).with_suffix(".toml").read_text(encoding="utf-8"))
-PLACE, TRAY, FUNNEL, SHELL = (CFG[k] for k in ("place", "tray", "funnel", "shell"))
+PLACE, FIND, TRAY, FUNNEL, SHELL = (CFG[k] for k in ("place", "find", "tray", "funnel", "shell"))
 PARTS = REPO / "out" / "shells" / "parts"
 PRINT, BRASS = "0.30 0.33 0.38 1", "0.86 0.66 0.27 0.45"        # the shells can be looked into: their filling is what this is about
 LID = "0.93 0.55 0.13 0.35"
@@ -52,19 +57,25 @@ def cells():
     return [(((TRAY["in_a_row"] - 1) / 2 - k) * p, (r - (TRAY["rows"] - 1) / 2) * p) for r in range(TRAY["rows"]) for k in range(TRAY["in_a_row"])]
 
 
-def frame():
-    """The block's place on the bench: (origin, its x and y in the arm's frame)."""
+def expected():
+    """The block's place on the bench as the arm expects it: (origin, its x and y in the arm's frame)."""
     a = math.radians(PLACE["bearing"])
     away, across = np.array([math.cos(a), math.sin(a)]), np.array([math.sin(a), -math.cos(a)])
     return PLACE["radius"] * away, across, away
 
 
-def _places():
-    o, x, y = frame()
+def frame():
+    """The same as it really stands."""
+    o, x, y = expected()
+    t = math.radians(PLACE["turned"])
+    return o + PLACE["off"][0] * x + PLACE["off"][1] * y, math.cos(t) * x + math.sin(t) * y, math.cos(t) * y - math.sin(t) * x
+
+
+def _places(o, x, y):
     return [Shell(i, *(o + a * x + b * y).round(3).tolist(), RIM, MOUTH) for i, (a, b) in enumerate(cells(), 1)]
 
 
-SHELLS = _places()
+SHELLS = _places(*frame())
 
 
 def where(points):
@@ -216,6 +227,154 @@ def xml(lid=True):
     return f'<body name="shell tray" pos="{_v([*o, 0])}" xyaxes="{x[0]:.6f} {x[1]:.6f} 0 {y[0]:.6f} {y[1]:.6f} 0">\n{text}</body>\n'
 
 
+def outline_xml():
+    """Where the arm expects the block, as a line on the bench. Only to be seen."""
+    o, x, y = expected()
+    wide, deep, line = TRAY["in_a_row"] * TRAY["pitch"] / 2, TRAY["rows"] * TRAY["pitch"] / 2, 1.0
+    sides = [([0, s * deep, 0.3], [wide + line, line, 0.3]) for s in (-1, 1)] + [([s * wide, 0, 0.3], [line, deep + line, 0.3]) for s in (-1, 1)]
+    text = "".join(f'<geom name="expected place, side {i}" type="box" pos="{_v(p)}" size="{_v(h)}" rgba="0.15 0.45 0.85 1" mass="0" {arm_model.SEEN}/>\n' for i, (p, h) in enumerate(sides, 1))
+    return f'<body name="expected place" pos="{_v([*o, 0])}" xyaxes="{_v([*x, 0, *y, 0], 1)}">\n{text}</body>\n'
+
+
+# ---- finding it by touch
+
+BALL = 1.0                      # the touch probe's ball, its radius
+
+
+def touches():
+    """The three ways on which the ball looks for the lid: (its middle at the beginning, the direction), in the arm's frame."""
+    o, x, y = expected()
+    half, wide, deep = TRAY["pitch"] / 2, TRAY["in_a_row"] * TRAY["pitch"] / 2 + FUNNEL["wall"] / 2, TRAY["rows"] * TRAY["pitch"] / 2 + FUNNEL["wall"] / 2
+    far = [-deep - BALL - FIND["from"], wide + BALL + FIND["from"]]
+    ends = [(-(wide - half), far[0], y), (wide - half, far[0], y), (far[1], -half, -x)]
+    return [(np.array([*(o + a * x + b * y), RIM - FIND["below_rim"]]), np.array([*way, 0.0])) for a, b, way in ends]
+
+
+@lru_cache
+def touched():
+    """How far the ball goes on each of the three ways until it meets the lid as it really stands, mm."""
+    import mujoco
+    text = f"""<mujoco><compiler angle="radian"/>{assets()}<worldbody>{xml()}
+<body name="ball"><freejoint/><geom name="ball" type="sphere" size="{BALL / 1000}"/></body></worldbody></mujoco>"""
+    m = mujoco.MjModel.from_xml_string(text)
+    d = mujoco.MjData(m)
+
+    def meets(p):
+        d.qpos[:3] = p / 1000
+        mujoco.mj_kinematics(m, d)
+        mujoco.mj_collision(m, d)
+        return any(c.dist < 0 for c in d.contact[:d.ncon])
+    out = []
+    for start, way in touches():
+        free = next((s for s in np.arange(0, FIND["within"], 0.5) if meets(start + (s + 0.5) * way)), None)
+        if free is None or meets(start):
+            raise RuntimeError(f"the probe does not find the block on its way from {start.round()} mm")
+        hit = free + 0.5
+        while hit - free > 0.001:
+            middle = (free + hit) / 2
+            free, hit = (free, middle) if meets(start + middle * way) else (middle, hit)
+        out.append(hit)
+    return out
+
+
+@lru_cache
+def found_frame():
+    """The block's place worked out from the three touches alone, and from the lid's size: as frame()."""
+    a, b, c = (start[:2] + s * way[:2] for (start, way), s in zip(touches(), touched()))
+    x = (b - a) / np.linalg.norm(b - a)
+    y = np.array([-x[1], x[0]])
+    wide, deep = TRAY["in_a_row"] * TRAY["pitch"] / 2 + FUNNEL["wall"] / 2 + BALL, TRAY["rows"] * TRAY["pitch"] / 2 + FUNNEL["wall"] / 2 + BALL
+    return (c @ x - wide) * x + (a @ y + deep) * y, x, y
+
+
+def found():
+    return _places(*found_frame())
+
+
+def find():
+    """The arm's motion for it, and what the film looks at: to each side until it touches; then the probe points into the funnels of shells 1 and 10."""
+    import tool_change as tc
+    long, high = tc.TIP[2][2, 3] - BALL, RIM + FIND["over"]
+    at = lambda p: tc.face_pose(math.degrees(math.atan2(p[1], p[0])), math.hypot(p[0], p[1]), p[2] + long)
+    m = tc.Motion(tc.REST_DEG, 2)
+
+    def to(point, speed, kind="travel"):
+        a = (m.pose @ [0, 0, long, 1])[:3]
+        m.way(lambda s: at(a + s * (np.asarray(point, float) - a)), float(np.linalg.norm(point - a)), speed, kind)
+    first = True
+    for (start, way), far in zip(touches(), touched()):
+        over = np.array([*start[:2], high])
+        if first:
+            m.joints(np.degrees(tc.solve(at(over))))
+        else:
+            to(over, tc.LEVEL["travel"])
+        first = False
+        to(start, tc.MOVE["slide"])
+        to(start + far * way, FIND["speed"], "touch")
+        m.wait(tc.LEVEL["stay"], "touch")
+        off = start + (far - FIND["back"]) * way
+        to(off, 4 * FIND["speed"], "touch")
+        to(np.array([*off[:2], high]), tc.MOVE["slide"])
+    for number in (10, 1):
+        s = found()[number - 1]
+        to(np.array([s.x, s.y, high]), tc.LEVEL["travel"])
+        to(np.array([s.x, s.y, s.rim + 2]), tc.MOVE["slide"])
+        m.wait(0.6)
+        to(np.array([s.x, s.y, high]), tc.MOVE["slide"])
+    return m.joints(tc.REST_DEG)
+
+
+def look_over(seconds=10.0):
+    """The arm at rest, and the point the film looks at: along the front row and back along the other."""
+    import tool_change as tc
+    m = tc.Motion(tc.REST_DEG, 0).wait(seconds)
+    way = np.array([[s.x, s.y, s.mouth] for s in (SHELLS[0], SHELLS[4], SHELLS[9], SHELLS[5])])
+    share = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(way, axis=0), axis=1))])
+    where_ = tc.smooth(np.linspace(0, 1, len(m.rows))) * share[-1]
+    return m, np.column_stack([np.interp(where_, share, way[:, k]) for k in range(3)])
+
+
+def pieces():
+    """The powder job's motions that are not the powder's: name -> (motion, further columns and keys for the film)."""
+    import tool_change as tc
+    film = lambda caption, **more: dict(scene=np.array("trickler"), caption=np.array(caption), **more)
+    seen, look = look_over()
+    return {"take touch probe": (tc.take(2), film("The arm takes the touch probe")),
+            "find the block": (find(), film("Three touches tell where the shells stand. Blue: where they were expected")),
+            "put back touch probe": (tc.let_go(2), film("The probe goes back")),
+            "take gripper": (tc.take(3), film("The arm takes the gripper")),
+            "put back gripper": (tc.let_go(3), film("The gripper goes back")),
+            "the filled shells": (seen, film("Ten shells charged", look_at_mm=look, view=np.array("close")))}
+
+
+def _piece(name, skin, out):
+    import tool_change as tc
+    import trickler
+    motion_, film = pieces()[name]
+    ball = {tuple(sorted(("touch probe, tip", f"shell tray, wall {w}"))) for w in ("along 0", f"across {TRAY['in_a_row']}", "across 0")}
+    wrong, facts = tc.check(motion_, name, skin, trickler.scene, ball)
+    return name, wrong, facts, tc.save(motion_, name, {**facts, "wrong": wrong}, out, **film) if out else ""
+
+
+def find_all(skin="seen", out=None):
+    from concurrent.futures import ProcessPoolExecutor
+    (o, x, _), (o1, x1, _), (o2, _, _) = frame(), found_frame(), expected()
+    turn = lambda a, b: math.degrees(math.atan2(a[0] * b[1] - a[1] * b[0], a @ b))
+    miss = max(math.dist(a[1:3], b[1:3]) for a, b in zip(found(), SHELLS))
+    print(f"Found by touch: the block stands {math.dist(o1, o2):.1f} mm from where the arm expected it and is turned by {turn(expected()[1], x1):.1f} degrees. "
+          f"The worst of the ten shells is found to {miss:.2f} mm; without looking for them it would have been "
+          f"{max(math.dist(a[1:3], b[1:3]) for a, b in zip(_places(*expected()), SHELLS)):.0f}")
+    names, bad = list(pieces()), miss > 0.5
+    import trickler
+    trickler.scene()                                    # makes the shapes' files once, before several want them
+    with ProcessPoolExecutor(5) as pool:
+        for name, wrong, facts, file in pool.map(_piece, names, [skin] * len(names), [out] * len(names)):
+            bad = bad or bool(wrong)
+            print(f"{name}: {facts['seconds']} s. {'; '.join(wrong) or 'Nothing touches'}; nearest {facts['nearest_mm']} mm"
+                  f"{' (' + facts['nearest'] + ')' if facts['nearest'] else ''}. {file}", flush=True)
+    return 1 if bad else 0
+
+
 # ---- trying it
 
 def pour(number, count=200):
@@ -274,6 +433,8 @@ def pour(number, count=200):
 
 
 def main():
+    if sys.argv[1:2] == ["find"]:
+        return find_all("touched" if "--skin" in sys.argv else "seen", next((a.partition("=")[2] for a in sys.argv if a.startswith("--out=")), None))
     if sys.argv[1:2] == ["write"]:
         from OCP.STEPControl import STEPControl_AsIs, STEPControl_Writer
         PARTS.mkdir(parents=True, exist_ok=True)

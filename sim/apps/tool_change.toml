@@ -10,7 +10,7 @@ at = {hotend = 65.0, "touch probe" = 92.0, "gripper" = 119.0}      # degrees rou
 
 [holder]                # a flat plate on two posts, in the tool face's frame as the tool comes in: x and y across, open towards +y, z away from the arm
 air = 0.5               # between the tool plate and the holder, below it and round it
-mouth = 65.0            # wide: any foot inside a circle of 64 goes through
+mouth = [-33.5, 32.5]   # wide, from and to: any foot inside a circle of 64 goes through. 1 mm more where the gripper's plug passes
 recess = 82.0           # across: the round step in which the tool plate lies
 floor = 4.0             # thick, under the tool plate
 wall = 4.0              # the recess is this deep

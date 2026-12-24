@@ -2,9 +2,19 @@
 # Two printed parts: a base with ten pockets and four posts, printed as it stands, and a lid with the ten funnels, laid on the posts and printed
 # with its rim down. PROPOSED 2026-12-25, not printed yet.
 
-[place]                 # the middle of the ten, from J1. The five of a row stand across the way the arm reaches
+[place]                 # where the arm expects the middle of the ten, from J1. The five of a row stand across the way it reaches
 radius = 500.0
 bearing = 35.0          # degrees
+off = [12.0, -8.0]      # and how far from there it really stands, along its row and away from the arm. Only the simulator knows this and the next line:
+turned = 4.0            # degrees. The arm finds it by touch
+
+[find]                  # with the touch probe on the sides of the lid: twice on the long side next to the arm, once on the short side to its right
+below_rim = 5.0         # the ball's middle, under the lid's rim
+from = 25.0             # it begins this far outside of where it expects the side
+within = 50.0           # and gives up after this long a way
+speed = 12.0            # mm/s until it touches
+back = 5.0              # off again
+over = 25.0             # from touch to touch this high above the rim
 
 [tray]
 rows = 2                # one behind the other, seen from the arm
