@@ -56,14 +56,14 @@ Decided with it (owner, 2026-12-25):
 
 ## 2. Things that are only outlines yet
 
-- [ ] A camera chosen, and its printed head, the posts and the yoke drawn as parts. Then `python CAD/fasteners.py` prints "first value" beside none of their screws.
+- [ ] The cameras' printed head, the posts and the yoke drawn as parts, for the Arducam B0385 (ADR-001). Behind the wrist's, 38 x 38 x 12 mm stay free for the car-Ethernet board that may have to come. Then `python CAD/fasteners.py` prints "first value" beside none of their screws.
 - [ ] The shoulder cameras' cables, and those of the low ones, drawn.
 - [ ] A holder or clamp within 30 mm of each friction plug, and that rule in `CAD/room.py`.
 - [ ] **The contact block, the pad board and the lock switch laid out before the tool flange and the tool plate are ordered.** Their room is only just enough: 8 mm of height for spring pins, board and wires, and a pocket for the switch. The first tool needs all three, and the switch's own drawing has to be read.
 - [ ] The toolhead's milled plate, with the foot that tilts it by 25° against the tool plate, drawn as a part. It is a mock-up in Fusion ("OpenMechArm tool, hotend toolhead (mock-up)"); in the simulator it is two boxes.
 - [ ] The tool mount's small parts chosen: disc springs, shoulder screws, rollers, balls, switch, epoxy. The shop's own tolerance on the shoulder's length is asked for.
 - [ ] Small pieces that have no line in `BOM.csv` yet (found 2026-12-24). Each gets one, or a reason why not:
-  - the cameras: the screws that hold each to its mount, once the camera is chosen
+  - the cameras: the screws that hold each to its mount, now that the camera is chosen
 - [ ] A thin sleeve over the four safety wires through the bores of J1 to J3, so that the trunk cannot rub through to them. It fits: J1 would be 38 % full.
 
 ## 3. With the first joint on the bench
@@ -86,7 +86,9 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 | Lost motion, gear stiffness, the encoders' error | dial gauge and lever | printing accuracy |
 | Tilt stiffness and wander of the output bearing | a known weight on a lever, dial gauge | whether the spare RU124 bearing is ever needed |
 | Power when enabled and still, warmth after an hour at a known torque | meter, thermometer | heat |
-| How far braking lifts the line | brake a flywheel | whether a second braking switch is needed |
+| How far braking lifts the line, and how far running into a stop does | brake a flywheel; then a padded stop, slowly at first; a scope on the line | whether a second braking switch is needed. Our boards stand 100 V, their CAN parts 70 |
+| Does its CAN part stand the 48 V, should the 48 V return break in the arm? | joint off, 48 V through 10 kΩ on a CAN wire against pin 3: hardly any current flows, and CAN works afterwards | whether a broken return costs the joints behind it |
+| Can an RP2350 speak to it with can2040? | a bare module, a bought isolated CAN part, this joint: an hour at 500 commands a second, no frame lost | the control board. No board is ordered before |
 | Does the gap between its two encoders show a push early? | push it, read 0x2776 | noticing a crash |
 
 ## 4. Other bench tests
@@ -97,7 +99,10 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 - [ ] The main switch, with a meter: it has to cut both wires.
 - [ ] The braking module, the arm still unplugged: its knob set so that it starts burning at 54 V, seen by turning the supply's knob up slowly. Then back to 48.0 V, and the knob sealed.
 - [ ] One stop ring squeezed in a vice on a scale.
-- [ ] The wrist's wires twisted in a printed copy of the path: 5,000 full swings must hold, then on until the first breaks.
+- [ ] The wrist's wires twisted in a printed copy of the path: 5,000 full swings must hold, then on until the first breaks. A camera runs through them beside a loaded 48 V pair, an hour before and an hour after the 5,000: not one picture lost.
+      Otherwise its wires become car Ethernet, with a small board behind the camera ([ADR-001](developments_plans/ADR-001-hardware_stack/README.md), section 3).
+- [ ] The first camera: the voltage on its trigger pad, how long after the pulse it takes its picture, and what it reserves on the USB line (`lsusb -v`).
+- [ ] The Jetson's power brick and the UPS's USB socket, with a meter: is their minus joined to earth? The brick's must not be; the UPS's cable has an isolator for that.
 - [ ] The three USB cables through J1's twist.
 - [ ] CAN an hour without an error, all joints speeding up and the heater switching.
 - [ ] One wire pulled at a time while the arm holds a pose: all joints stop each time.
