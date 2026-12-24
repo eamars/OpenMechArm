@@ -83,7 +83,7 @@ One check fails for now: two camera wires lie against an edge of the tool flange
 
 | Page | Subject |
 |---|---|
-| [`docs/mechanics.md`](docs/mechanics.md) | the metal, the tool mount, the gripper, the skin, and the rules for machining |
+| [`docs/mechanics.md`](docs/mechanics.md) | the metal, the tool mount, how tools are changed, the gripper, the skin, and the rules for machining |
 | [`docs/electrics.md`](docs/electrics.md) | power, wires, data, tools, cameras, the arm's own boards |
 | [`docs/joints.md`](docs/joints.md) | what EYOU's papers settle about the joints, and the settings that follow |
 | [`docs/safety.md`](docs/safety.md) | what can go wrong, and the rules for running the arm |
