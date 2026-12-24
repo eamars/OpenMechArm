@@ -125,8 +125,8 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 
 ## 5. When the controller is written
 
-- [ ] What the control board's firmware does on the simulated joints, shown on real ones: it refuses a joint with a wrong setting (all of them: `python arm/buses.py settings`), has each joint stand where it stands when it is switched on, lets no path past a limit, and the arm stands on its brakes when a joint, a wire or the board itself fails. The list is what `sim/bus_check.py` prints. Why these settings: [`joints.md`](joints.md).
-- [ ] The rules of [`safety.md`](safety.md): the speed rule, the growing print in the path test, stop on any fault, the UPS's message.
+- [ ] What the control board's firmware does on the simulated joints, shown on real ones: it refuses a joint with a wrong setting (all of them: `python arm/buses.py settings`), has each joint stand where it stands when it is switched on, lets no path past a limit, takes no untried path that moves the tool faster than 0.15 m/s, and the arm stands on its brakes when a joint, a wire or the board itself fails. The list is what `sim/bus_check.py` prints. Why these settings: [`joints.md`](joints.md).
+- [ ] What is left of the rules in [`safety.md`](safety.md): the UPS's message; no more than 0.15 m/s, tried path or not, with a person near; the button to hold for first runs; what else lies on the bench today, told to the planner.
 - [ ] Every joint's temperature read, long holds handed to the brakes, the two bars' lengths corrected for warmth.
 - [ ] The measuring of the arm, if the owner takes it.
 - [ ] Path and extruder driven by one program on one clock.
