@@ -8,7 +8,7 @@ Decided on the owner's behalf while nothing is bought. Each line says where the 
 
 - **Software stack** ([ADR-002](developments_plans/ADR-002-software_stack/README.md), its first table): CANopen on our own line too; everything recorded as MCAP, the LeRobot set made from it; Python on plain Linux on the Jetson, no ROS; one HTTP interface for people and agents. That the control board speaks to the joints is the owner's own decision.
 - **The forearm's three clampings** ([`making.md`](making.md)): approved after real CAM. The second cannot be saved; the third is six threads.
-- **Tool changing at a rack round the base is the design,** with its changes in metal: lock ring 84 mm wide instead of 82, its levers and the flange's rests turned by 45°, one more lobe on the tool plate ([`mechanics.md`](mechanics.md), once drawn).
+- **The arm changes its tools at holders round its base,** one for each tool ([`mechanics.md`](mechanics.md), "Changing tools"), with these changes in metal: lock ring 84 mm wide instead of 82, its lever ends and the flange's rests turned by 45°, two more lobes on the tool plate.
 - **A processor on every board that does something,** as an RP2350 module on a base board; the footprint keeps an ESP32 open (ADR-001, being written).
 - **The same camera with a trigger input everywhere,** the mast included, so that every picture can be put on the joints' clock (ADR-001, being written).
 
@@ -16,9 +16,9 @@ Decided on the owner's behalf while nothing is bought. Each line says where the 
 
 Design, simulation and verification only: nothing is ordered. Earlier work may be changed where it has to fit. These are the owner's eight points. Each names the area that has it ([`AGENTS.md`](../AGENTS.md)) and what closes it; the details stay in the sections below.
 
-- [ ] **Tool changing, as parts** (mechanical, then making and assembly). The changer and the rack run in the simulator only. Closed when rack and holders are drawn as parts, the changes run from those parts in the simulator, and each metal part has been through DFM, DFA and real CAM.
+- [ ] **Tool changing, as parts** (mechanical, then making and assembly). The holders and the changed ring, flange and tool plate are drawn, and the simulated changes run from those parts. Closed when the holder's three parts and the three changed ones have been through DFM, DFA and real CAM, and the holder has its step in `arm/order.toml`.
 - [ ] **The probe always within reach** (mechanical). The owner's direction: close to the arm, perhaps on its base, so that the arm can always fetch it to find the other tools. Closed when its place is chosen from reach in the simulator and its holder is drawn.
-- [ ] **Each tool analysed, and a smaller gripper** (mechanical, then making and assembly). The owner finds the gripper, 148 x 184 mm, oversized. Closed when a smaller one does both powder jobs in the simulator and reaches more places than today's, by count; and every tool's metal has been through DFM, DFA and CAM.
+- [ ] **Each tool analysed, and a smaller gripper** (mechanical, then making and assembly). The owner finds the gripper, 148 x 184 mm, oversized. Closed when a smaller one does both powder jobs in the simulator and reaches more places than today's, by count; and every tool's metal has been through DFM, DFA and CAM. The four holes a gripper needs in the tool plate are drawn with the new one.
 - [ ] **The hardware stack, then each board** (electronics). First the stack, researched from the owner's earlier projects, as ADR-001. Then every board designed, fully laid out and fitted into the arm. Closed when each board passes its checks, sits in the arm's model as its own STEP file, and has had an independent review.
 - [ ] **Wiring, last** (electronics, with making and assembly). After skin, boards and metal are in good shape. Closed when every wire in `arm/wiring.toml` starts and ends on a real board's plug, and the order of assembly has been checked with them.
 - [ ] **The software, from nothing** (software). Firmware for each board and for the control board, and what runs on the arm's computer. No training. Its stack is ADR-002. Closed when the whole chain moves the simulated arm through simulated joints on a simulated bus, keeping the rules of section 5.
@@ -109,7 +109,7 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 - [ ] Every joint's temperature read, long holds handed to the brakes, the two bars' lengths corrected for warmth.
 - [ ] The measuring of the arm, if the owner takes it.
 - [ ] Path and extruder driven by one program on one clock.
-- [ ] The arm changes its tools by itself, at the rack round its base (section 0). Closed after 100 changes in a row without a hand.
+- [ ] The arm changes its tools by itself, at the holders round its base (section 0). It measures each holder with the touch probe, to 0.2 mm. At a holder it presses the tool down by a few tenths, so that the balls sit before J6 turns, and J6 turns 30° and the lever ends' air further. Closed after 100 changes in a row without a hand.
 
 ## 6. Parked by the owner, 2026-12-23
 
