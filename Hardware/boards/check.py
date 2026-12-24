@@ -11,6 +11,8 @@ Run:  python Hardware/boards/check.py                     every board, side by s
   room     every part of the board lies inside the room the arm keeps for it. The arm's own checks and the simulator use that room, so a
            board inside it meets nothing when the joints turn
   fit      the board cuts into nothing there: drawn parts, joints, screw heads, bought things
+  simulated    every .py in the board's folder: what its circuit has to show, run in ngspice (spice.py). It ends in pass or FAIL by its exit code.
+           These run before the board is drawn, too
 
 A board is a folder with <board>.kicad_pro, .kicad_sch and .kicad_pcb, and a place.toml that says where it goes:
 
@@ -32,6 +34,7 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -277,17 +280,24 @@ def main() -> int:
         base = Path(words.pop(words.index("--in") + 1)).resolve()
         words.remove("--in")
     write = "write" in words
-    names = [w for w in words if w != "write"] or sorted(p.parent.name for p in base.glob("*/*.kicad_pro"))
-    if not names:
-        print("There is no board yet.")
-        return 0
-    if unknown := [n for n in names if not (base / n).is_dir()]:
+    given = [w for w in words if w != "write"]
+    if unknown := [n for n in given if not (base / n).is_dir()]:
         print(f"no board {', '.join(unknown)} in {base}")
         return 1
+    wrong = 0
+    for p in (p for p in sorted(base.glob("*/*.py")) if not given or p.parent.name in given):
+        ran = subprocess.run([sys.executable, str(p)], capture_output=True, env={**os.environ, "PYTHONIOENCODING": "utf-8"}, timeout=300)
+        wrong += ran.returncode != 0
+        print(f"  {'pass' if ran.returncode == 0 else 'FAIL'}  {p.parent.name}, simulated: {p.name}")
+    names = sorted(p.parent.name for p in base.glob("*/*.kicad_pro") if not given or p.parent.name in given)
+    if not names:
+        print("No board is drawn yet." if not given else f"{', '.join(given)}: not drawn yet.")
+        print("Verdict:", f"FAIL, {wrong}" if wrong else "pass")
+        return int(wrong > 0)
     with ProcessPoolExecutor(min(len(names), 6)) as pool:           # side by side; each one's lines come out together
         done = list(pool.map(quietly, [base / n for n in names], [write] * len(names)))
     print("".join(text for _, text in done), end="")
-    bad = sum(n for n, _ in done)
+    bad = wrong + sum(n for n, _ in done)
     print("Verdict:", f"FAIL, {bad}" if bad else "pass")
     return 1 if bad else 0
 

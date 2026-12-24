@@ -165,4 +165,4 @@ A T board's 5 V (sum): module 100 mA and fan 150 (both assumed), CAN 70, eight l
 - **Which joint it sits at,** the board learns from its harness: a resistor in the plug.
 - **The motion sensor sits beside one of the board's screws,** its axes along the board's edges.
 - **Pins (count):** CAN 2, its gate 1, lights 2, motion sensor 5 with the beat it samples on, one I2C for warmth, volts and amps 2, fan 1, trigger 1, harness 1: 15. An ESP32 has 13 without its serial port: there the gate goes, as its CAN leaves a broken line by itself, and the sensor's beat shares the camera's trigger pin.
-- **Its CAN lines wait for ADR-003.**
+- **CAN C only,** in and out.

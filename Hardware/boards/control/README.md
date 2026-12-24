@@ -1,6 +1,6 @@
 # Control board: what it must do
 
-What it rests on is decided in [ADR-001](../../../docs/developments_plans/ADR-001-hardware_stack/README.md). It counts on this board alone streaming to all six joints, and keeps a place for a second processor that watches the first. Both are proposed in [ADR-003](../../../docs/developments_plans/ADR-003-who_controls_what/README.md) and not decided. Not drawn before.
+What it rests on is decided in [ADR-001](../../../docs/developments_plans/ADR-001-hardware_stack/README.md). This board alone streams to all six joints, and a second processor on it watches the first: [ADR-003](../../../docs/developments_plans/ADR-003-who_controls_what/README.md).
 
 One a machine, on the base plate behind the arm. It speaks to the joints 500 times a second, stops them on a fault, and gives the clock. Its firmware is `Firmware/control/`; what that does is [ADR-002](../../../docs/developments_plans/ADR-002-software_stack/README.md).
 
@@ -9,8 +9,8 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 | Plug | Wires | Side |
 |---|---|---|
 | Its own supply | 9 to 20 V from the Jetson's power brick, branched off before the Jetson, so that a Jetson restart does not touch it | control |
-| Jetson, first way | the module's USB plug. The cable carries no 5 V, and a clamp on the board holds it, so that no common cable takes its place unnoticed | control |
-| Jetson, second way | serial, 3.3 V: send, receive, zero, and the Jetson's own 3.3 V, which feeds the part in between | control |
+| Jetson, to the watch | the second module's USB plug. The cable carries no 5 V, and a clamp on the board holds it, so that no common cable takes its place unnoticed | control |
+| Jetson, to the first processor | serial, 3.3 V: send, receive, zero, and the Jetson's own 3.3 V, which feeds the part in between | control |
 | Triggers | three pairs: two low cameras, the mast's. Open outputs that only pull down, for up to 5 V. They rest pulled down and let go for the pulse. The resistor that pulls up sits at the camera, on the camera's own voltage. Not isolated: both ends are on the control side | control |
 | Lights | 5 V, zero, clock, data | control |
 | Power box | three signals of 24 V: the safety relay's two quick contacts, and "48 V is there". A fourth is free. With them the power side's zero | power |
@@ -36,17 +36,19 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 
 ## How it is built
 
-- **Module:** Waveshare RP2350-Zero. Three CAN lines need its three PIO blocks, so no ESP32 fits here.
-- **CAN:** three ISO1042, each with a gate on its transmit wire. A resistor holds the gate shut; the firmware has to open it.
+- **Modules:** two Waveshare RP2350-Zero. Three CAN lines need the three PIO blocks of one, so no ESP32 fits here.
+- **CAN:** three ISO1042, each with a gate on its transmit wire.
 - **Power side of the three:** one isolated, regulated 5 to 5 V converter for 300 mA or more. The module hears whether it gives its 5 V.
-- **Gates:** each opens only while the first processor says yes and, with a watch, while the watch gives a sign of life: a pin that keeps changing. Hanging at high or low both shut them.
+- **Gates:** one OR gate with three inputs a line (SN74LVC1G332): the data, the first processor's "no", the watch's "no". Pull-ups say "no" until told otherwise.
+- **The watch's "yes"** is a pin that keeps changing, every 0.125 ms, by its main loop and never by a timer. Two capacitors, a double diode, a resistor and a Schmitt inverter turn it into "open". It shuts 0.9 to 3.7 ms after the pin stops, at high or at low (`python Hardware/boards/control/watch.py`).
+- **Once shut, it stays shut until a person resets.** The watch reads back how the gates stand and falls silent when they shut without its wish. No part does this: a latch could stick unseen.
 - **Signals:** optocouplers. A signal that is there means "go"; none means "stop".
 - **The gap:** no copper on any layer between the two sides, as wide as the isolating parts themselves. Only those parts cross it, and the board says so in print.
-- **5 V needed (sum):** each module 100 mA (assumed), converter 315 (three lines at their most, 70 % efficient, assumed), eight lights 288, the rest 30: 0.75 A, with a watch 0.85. A supply part for 2 A, from up to 20 V. Not chosen.
+- **5 V needed (sum):** each module 100 mA (assumed), converter 315 (three lines at their most, 70 % efficient, assumed), eight lights 288, the rest 30: 0.85 A. A supply part for 2 A, from up to 20 V. Not chosen.
 
 ## Pins
 
-All 20 at the module's edges are used, so there is none left for a wish. The watch brings its own.
+All 20 at the module's edges are used, so there is none left for a wish. The watch has its own.
 
 | Pin | For |
 |---|---|
@@ -61,16 +63,19 @@ All 20 at the module's edges are used, so there is none left for a wish. The wat
 
 Checked against the chip's datasheet: GP0/1 can be UART0, GP26/27 SPI1. Any pin can do CAN.
 
-**The watch,** a second RP2350-Zero, if ADR-003 is decided that way. Left unfitted, a bridge gives its yes.
+**The watch**
 
 | Pin | For |
 |---|---|
-| its USB plug | the path, straight from the Jetson. The first processor then has the serial line |
+| its USB plug | the path, straight from the Jetson |
 | GP2, GP5, GP8 | listens to CAN A, B, C, each through 1 kΩ, so that a dead watch cannot hold a line |
-| GP4 | its sign of life to the gates |
-| GP9 to GP12 | the same as the first one's: the converter's 5 V and the three signals from the power box |
+| GP4 | its sign of life |
+| GP3 | reads how the gates stand |
+| GP9 to GP12 | the converter's 5 V, and the three signals from the power box |
 
-ADR-003 lets the watch stop the arm by a heartbeat of its own instead. Then it also sends on A and B, by GP3 and GP6, joined to the first one's in front of the gates.
+It has no way to send on any line.
+
+**Tried at every start,** before a joint is switched on: the watch's pin held high, then low; then the first processor says no; each time the watch may hear nothing of it. Then both say yes, and it is heard on all three lines.
 
 ## Room
 

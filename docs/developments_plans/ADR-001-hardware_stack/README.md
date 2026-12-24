@@ -2,13 +2,12 @@
 
 **Status:** all six decided by the master coordinator for the owner, 2026-12-25. The software on it is [ADR-002](../ADR-002-software_stack/).
 **Closed when** what each board has to do is written in its folder under `Hardware/boards/`.
-**Waits for ADR-003,** whether the boards on the arm take part in the control: which CAN lines the T boards and the forearm board are on, and whether one of ours may stop the arm. Those two are not drawn before.
 
 ![The two sides, and where they meet](two-sides.svg)
 
 ## The decisions
 
-**Decided by the owner,** 2026-12-25: a real-time control board of our own speaks to the joints, with the Jetson above it. Why, with figures: [ADR-002](../ADR-002-software_stack/), section 1.
+**Decided by the owner,** 2026-12-25: a real-time control board of our own speaks to the joints, with the Jetson above it. Why, with figures: [ADR-002](../ADR-002-software_stack/), section 1. The boards on the arm take no part in that; a second processor on the control board watches the first: [ADR-003](../ADR-003-who_controls_what/).
 
 | | Chosen | The other way, and what it costs | Judged by |
 |---|---|---|---|
@@ -44,7 +43,7 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 - **On the arm, parts stand more than those 60 V:** 100 V for whatever sits on the 48 V line, ±70 V for CAN parts. Many common CAN parts stand only ±58 V. How high the line really jumps is for the bench.
 - **If the 48 V return breaks,** everything behind the break rises to the line's voltage. Our parts stand that, CAN fails there, and the arm stops. Whether the joints' own CAN parts survive it is not known.
 - **If the converter of the three CAN lines dies,** all three are silent at once, and every joint stops by itself (ADR-002).
-- **The boards on the arm may trip and start again.** Nothing that keeps the arm safe hangs on them: the joints have two lines of their own, and the safety line goes through no board. ADR-003 may change that for one of them.
+- **The boards on the arm may trip and start again.** Nothing that keeps the arm safe hangs on them: the joints have two lines of their own, and the safety line goes through no board.
 - **The tool has a CAN line of its own.** The forearm board passes messages on, 0.14 ms later. A broken or half-seated tool then cannot stop the other boards.
 - **What the turret taught:** both its CAN controllers stopped in the same instant, and one came back only with a reboot. The owner puts it down to a motor hitting its end stop; the record does not prove it, and both also shared the computer's weak 5 V. Here the lines are isolated, and their board has a supply of its own.
 - **No laptop on the arm.** A USB plug or a debug probe there would join the two sides. New firmware goes over CAN.
@@ -55,14 +54,14 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 
 | Board | How many | What it does | Wires that meet it |
 |---|---|---|---|
-| **Control board** | 1, behind the arm on the base plate | streams to the joints, stops the arm, keeps the clock | USB and a serial line to the Jetson; its own feed from the Jetson's supply; CAN A, B, C; four signals from the power box; triggers of the low cameras and the mast's |
+| **Control board** | 1, behind the arm on the base plate | streams to the joints, stops the arm, keeps the clock. A second processor on it listens, and makes the first one mute when it goes wrong | USB and a serial line to the Jetson; its own feed from the Jetson's supply; CAN A, B, C; four signals from the power box; triggers of the low cameras and the mast's |
 | **T board** | 3 alike: J1, J2, J3 | branches the trunk to the joint; senses motion, warmth, volts and amps; lights | trunk in, on and to the joint; CAN C in and out; lights; two temperature sensors; a fan; a camera's trigger |
 | **Forearm board** | 1 | fuses; the tool's 24 V, given only while a tool is there and locked, by circuit; all that a T board senses | trunk; 48 V to the wrist; the converter; CAN C, which ends here; the tool's line; "tool present"; the wrist camera's trigger |
 | **Contact block, pad board** | 1, and 1 in each tool | spring pins against gold pads. No processor | as now. One of the three free contacts becomes the tool line's zero volts |
 | **Tool's board** | in each tool with electronics, the gripper too | heater, extruder, probe; says who the tool is; motion sensor | 24 V and the tool's line |
 | **Light piece** | as many as the skin has seats, at known places | three or four lights on a strip | four thin wires, in and out |
 
-**No supply board of ours:** soft start, fuse, diode and braking module are bought parts in the power box, and their failures were tried one by one (`python sim/stop.py`). No board of ours has a part in the emergency stop; ADR-003 asks whether one should.
+**No supply board of ours:** soft start, fuse, diode and braking module are bought parts in the power box, and their failures were tried one by one (`python sim/stop.py`). No board of ours has a part in the emergency stop.
 
 **Every board with a processor is built from the same blocks:**
 
@@ -138,6 +137,6 @@ None of the owner's boards so far runs at 48 V, stops a motor, or speaks CAN fro
 
 ## In which order
 
-None is drawn before ADR-003 is decided. Then the T board first, as it is the simplest and we need three: it proves the whole way from requirements to a reviewed, fitted board. After it the control board, whose requirements are [written](../../../Hardware/boards/control/README.md), the forearm board with contact block and pads, the light piece, the tools' boards.
+The T board first, as it is the simplest and we need three: it proves the whole way from requirements to a reviewed, fitted board. After it the control board, whose requirements are [written](../../../Hardware/boards/control/README.md), the forearm board with contact block and pads, the light piece, the tools' boards.
 
 Every figure's source, and the pin table: [`facts.md`](facts.md).
