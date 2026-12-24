@@ -38,7 +38,7 @@ MOUNTS = [
     # the base plate, 12 thick, on the bench: every hole goes right through, so that it is drilled and tapped from one side
     ("base plate", ["wire clamp, base plate"], "M3", BASE_M3, 6.0, DOWN, [(-95.0, -25.0, 12.0), (-95.0, 25.0, 12.0)]),
     ("base plate", ["earth lug, base plate"], "M3", BASE_M3, 9.2, DOWN, [(-142.0, -70.0, 12.0)]),
-    ("base plate", ["trunk T, base", "T board, base"], "M3", BASE_M3, 6.0, DOWN, [(40.0, -19.0, 12.0), (40.0, 19.0, 12.0)]),
+    ("base plate", ["trunk T, base", "T board, base"], "M3", BASE_M3, 6.0, DOWN, [(55.0, -19.0, 12.0), (55.0, 19.0, 12.0)]),
     ("base plate", ["bush in the base plate, flange", "slip ring, holder's flange"], "M3", BASE_M3, 8.0, DOWN, [(0.0, -25.0, 12.0), (0.0, 25.0, 12.0)]),
     ("base plate", ["motion sensor on the base"], "M3", BASE_M3, 5.0, DOWN, [(-117.65, 60.0, 12.0), (-97.35, 60.0, 12.0)]),
     ("base plate", ["supply board, standoff 1"], "M3", BASE_M3, 6.0, DOWN, [(-143.0, -56.0, 12.0)]),
@@ -61,11 +61,12 @@ MOUNTS = [
     # the upper arm's outer face: two rows of ten, 19 apart along the bar and 30 across it (dims.UPPER_ROW)
     ("upper arm", ["wire clamp, upper arm's shoulder end"], "M3", 8.0, 6.0, OUT_Y, [(16.0, 77.0, 182.5), (16.0, 77.0, 199.5)]),
     ("upper arm", ["earth lug, upper arm"], "M3", 10.5, 9.2, OUT_Y, [on_upper_arm(0, -1)]),
-    ("upper arm", ["trunk T, elbow", "T board, elbow"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(6, 1), on_upper_arm(8, 1)]),
+    ("upper arm", ["trunk T, elbow", "T board carrier, elbow, side 1"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(6, 1), on_upper_arm(7, 1)]),
+    ("upper arm", ["T board carrier, elbow, side 2"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(6, -1), on_upper_arm(7, -1)]),
     ("upper arm", ["elbow bridge, foot 1"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(9, -1)]),
     ("upper arm", ["elbow bridge, foot 2"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(9, 1)]),
-    ("upper arm", ["spare: wire clips and boards"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(k, -1) for k in range(1, 9)]),
-    ("upper arm", ["spare: wire clips and boards"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(k, 1) for k in (0, 1, 2, 3, 4, 5, 7)]),
+    ("upper arm", ["spare: wire clips and boards"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(k, -1) for k in (1, 2, 3, 4, 5, 8)]),
+    ("upper arm", ["spare: wire clips and boards"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(k, 1) for k in (0, 1, 2, 3, 4, 5, 8)]),
     # the forearm: four posts for the board (dims.FOREARM_POSTS), and two on each side of the fork
     ("forearm", ["converter"], "M3", 9.5, 7.3, IN_Y, [(x, 22.5, z) for x in (332.85, 381.15) for z in (165.6, 216.4)]),      # M3 x 20
     ("forearm", ["wire clamp, forearm"], "M3", 8.0, 6.0, IN_Y, [(313.5, 22.5, 182.5), (313.5, 22.5, 199.5)]),

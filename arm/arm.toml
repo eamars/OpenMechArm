@@ -55,6 +55,7 @@ role = "shoulder"
 model = "PHU20H-90-101"
 brake = true
 axis = [0.0, 1.0, 0.0]
+turn = 90.0                # its CAN and safety sockets to the side, out of the T board's way, and its power sockets over the board's lugs
 output_face = [0.0, 43.0, 191.0]
 limit = [-180.0, 3.0]
 speed_limit = 65.0

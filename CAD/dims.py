@@ -144,7 +144,7 @@ HOLDER_LEAD = 3.0           # bevel on the recess's edge, over most of its depth
 HOLDER_STUDS = (54.2, 11.05, 62.0)      # beside each lever end, on both sides: how far out their inner round ends are, how far to the side, and the outer ends.
                             # 1.6 of air to the lever end; J6 turns until the ring is at its end, so how much it is does not matter
 HOLDER_STUD, HOLDER_STUD_TOP = 10.0, 10.5   # how thick; how high over the tool face: they cover the ring's whole edge, and with a tool 4.5 high its lever ends pass over them
-HOLDER_POSTS = [(-64.0, -78.0), (71.0, -78.0)]      # Ø20, an M8 x 25 at both ends: from above through the plate, from below out of the foot, 13 deep in it as under the base
+HOLDER_POSTS = [(-64.0, -78.0), (71.0, -78.0)]      # Ø20, an M8 x 25 at both ends: from above through the plate, 17 deep in the post, from below out of the foot, 21.5 deep
 HOLDER_POST = 20.0
 HOLDER_FOOT = (-80.0, 87.0, -107.0, -49.0, 12.0)    # from and to along x and along y, and how thick
 # The touch probe's holder stands on the base plate, at the back where nobody works, so that the probe is always there to find the others. The same plate on
@@ -214,7 +214,7 @@ UPPER_NECK = 60.0           # radius of the four curves between bar and ends
 UPPER_FLOOR = 5.0           # left at the inner face under a hole that is sunk from outside: the shoulder screws' heads sit on it
 UPPER_PAD = 4.0             # how far the pad stands out of the inner face: so far the bar is off the shoulder joint's output
 # Two rows of M3 threads along its outer face, one pattern for everything that is fixed there: wire clips, boards, later the skin.
-# The first from the shoulder's axis, their distance, and each row's distance from the middle line. Our T boards' two holes are two steps apart
+# The first from the shoulder's axis, their distance, and each row's distance from the middle line.
 UPPER_ROW, UPPER_ROW_STEP, UPPER_ROW_OFF = 71.0, 19.0, 15.0
 POCKET_CORNER = 8.0         # radius of a pocket's inside corners: a Ø10 or Ø12 cutter goes round them without stopping
 

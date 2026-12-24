@@ -14,7 +14,8 @@ print them from the drawn parts (`python check.py -v`). The main ones are in the
 | The spare RU124 bearing | stays in reserve | the base joint carries the load several times over. Two stiff bearings on one axis fight each other, so it would need a flex plate and two more precision parts |
 | Metal and plastic | metal is the skeleton, printed parts are the skin. Strength is reckoned on the bare metal; the skin counts as dead weight only | owner, 2026-12-24 |
 | Upper arm | one solid bar, 52 mm wide and 30 thick between two round ends. No pocket, no lid, no channel for the cable. On its inner side a round pad, 4 mm high, stands on the shoulder joint's output, with the shoulder's stop key beside it: all one piece, from 40 mm plate | alone it is as stiff as the pocketed bar with its 2 mm lid was, and stronger, for 0.3 kg more. The skin will hide the cable (owner, 2026-12-24). Pad and key were a separate spacer: one more part, and two more faces between the joint and the arm, each with its own error |
-| Holes on the upper arm | two rows of ten M3 threads, 19 mm apart along the bar and 30 across, on the outer face | one pattern for wire clips, boards and later the skin. The T board's two holes are two steps apart |
+| Holes on the upper arm | two rows of ten M3 threads, 19 mm apart along the bar and 30 across, on the outer face | one pattern for wire clips, boards and the skin |
+| Places of the T boards | 50 x 34 mm, three alike. At the base flat on the base plate, plugs forward. Behind the shoulder joint with the plugs down and the 48 V wires on top, on a printed carrier. On the upper arm across the bar, plugs towards the shoulder, on a printed bridge over the wires | behind the shoulder it is the only way that fits under the skin, with 2 mm to spare. For it the shoulder joint sits a quarter turn round in its seat, so that its own CAN and safety plugs come out beside the board; no metal changes for that |
 | Forearm | one flat solid bar, 60 mm wide and 20 thick, between a round end at the elbow and a fork round J4. No pocket and no walls | the wires out of J4's back need a straight run and hands need to reach its plugs, so nothing stands beside them (owner, 2026-12-24). The converter sets the bar: its four screws need the 60, and it lies under those wires, so no more than 20 fits. 80 wide was 70 g heavier for 0.004 mm less give at the tool |
 | Holes on the forearm | four M3 threads for the board, at the corners of 95 x 69 mm, and two on each side of the fork | the bar has no room beside the converter, so the board stands on posts at its two ends. One printed piece on two screws at the elbow holds the wires at both ends of the bar |
 | Forearm's end | two pieces: the bar and an end wall with six M3 x 20. A tongue on the wall lies between the fork's two sides; no pins | in one piece a cutter would have to reach 165 mm along the bar to make J4's seat |
@@ -72,7 +73,7 @@ The shoulder screws are the one kind of special screw on the arm: their shoulder
   by a millimetre, with 60 to 90 N. Then the probe touches its own holder, from the top and from every side, and from there on the arm knows that place as well as the others.
 - **Behind the base there is room for a box** for the computer and the control board: 160 mm along the arm, 200 across and 80 high, from 160 mm behind J1's axis on. Together with the probe's holder it costs the same in front and at the sides, and 10.7 % behind.
   80 mm longer costs hardly more, 40 mm higher twice as much. Its plugs belong on the side towards the arm or on the side away from the probe, which slides past the other.
-- **The studs are one piece with the plate,** so nothing in the lock's way can work loose. The plate is cut from above in one clamping.
+- **The studs are one piece with the plate,** so nothing in the lock's way can work loose. The plate's shape is all cut from above; a second clamping only takes off what the vice held.
 - **What is checked:** `python sim/apps/tool_change.py` drives every change, with the wrist camera on, and looks for anything that touches. Not in it: forces. `python CAD/loads.py` has the holder's strength, `python CAD/tool_mount.py` what J6 has to turn.
 
 ## The gripper
@@ -149,11 +150,11 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
 ## Rules for machining
 
 - **3-axis, from one side.** A second side needs a written reason, a third one says what it buys. `python CAD/machining.py` counts them, and prints the reasons.
-- **Two brackets take three clampings,** allowed for now by the owner: shoulder bracket, wrist bracket 1. **The forearm takes three since 2026-12-24,** not approved by the owner, who wants real CAM first ([`todo.md`](todo.md)): the third
-  skims its seat on the elbow joint. **Wrist bracket 2 takes four,** allowed by the owner (2026-12-24): below for J5's seat, above for the screws' heads on its floor,
-  behind for J6's pocket, and the front only for two of J6's eight screw holes, which lie 99 mm down from behind. Six screws would have saved that side;
-  all eight are kept, as EYOU lists them, and how the part is cut is the shop's.
-- **The upper arm and the tool flange take two:** the second mills the seat on the joint's output, and on the flange also the room for the lock ring. The ring, the tool plate and the holder's plate take one.
+- **Three parts take three clampings:** shoulder bracket, wrist bracket 1, forearm. The forearm's second cuts its seat on the elbow joint, the third only drills and taps six holes in its end.
+  **Wrist bracket 2 takes four:** below for J5's seat, above for the screws' heads on its floor, behind for J6's pocket, and the front only for two of J6's eight screw holes, which lie 99 mm down from behind.
+  Six screws would have saved that side; all eight are kept, as EYOU lists them. How each part is cut, and why: [`making.md`](making.md).
+- **Upper arm, tool flange, forearm end wall and the holders' plate take two:** the second mills the seat on the joint's output, on the flange also the room for the lock ring, and on the other two it takes off what the vice held.
+  The ring, the tool plate and the holders' foot take one.
 - **Depth is not free.** A cutter standing twice as far out of its holder bends eight times as much. No seat and no small hole at the end of a long tool.
 - **Four end mills do nearly all of it:** Ø20, 10, 6, 4. Inside corners are drawn for them. The six zero slots are as wide as the Ø4, or take a Ø3: the deepest, in the shoulder bracket's foot, is 11 mm, and a Ø3 reaches 12.
 - **Plate keeps its supplied face** where nothing locates on it. That saves turning the part over just to skim it.

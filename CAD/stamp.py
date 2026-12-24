@@ -26,10 +26,12 @@ def _text(path):
     return "\n".join(line for line in lines if line)
 
 
-def _places():
-    """The part of arm.toml that parts are drawn from: each joint's model, place and direction."""
+def _places(group):
+    """The part of arm.toml that parts are drawn from: each joint's model, place and direction. How far a joint is rolled about its axis only
+    matters to the metal, whose holes follow the joint's screws: skins and gripper see its round outline."""
+    keys = ("name", "model", "output_face", "axis") + (() if group in ("skin", "gripper") else ("turn",))
     text = _text(CAD.parent / "arm" / "arm.toml").split("[[part]]")[0]
-    return "\n".join(line for line in text.splitlines() if line.startswith(("name", "model", "output_face", "axis", "turn")))
+    return "\n".join(line for line in text.splitlines() if line.startswith(keys))
 
 
 def _joints():
@@ -54,7 +56,7 @@ def sources(step):
         texts += [hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(CAD.glob("*/*.step")) if p.parent.name not in ("bought", "skin", "gripper", "rack")]
     else:
         texts = [_text(CAD / "parts_fusion.py"), _text(CAD / group / f"{group}_fusion.py"),
-                   _joints(), _places(), repr(mounts.of(Path(step).stem.replace("-", " ")))]
+                   _joints(), _places(group), repr(mounts.of(Path(step).stem.replace("-", " ")))]
     return hashlib.sha256("\n".join([_sizes(texts), *texts]).encode()).hexdigest()[:16]
 
 

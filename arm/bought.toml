@@ -132,13 +132,13 @@ wire = [[533.0, -10.0, 191.0], [533.0, 8.0, 194.0], [536.0, 15.2, 196.6], [543.8
 name = "trunk T, base"
 not_with = "boards"
 on = "bench"
-box = [[30.0, -22.0, 12.0], [50.0, 22.0, 30.0]]
+box = [[45.0, -22.0, 12.0], [65.0, 22.0, 30.0]]
 mass = 0.012
 [[shape]]
 name = "trunk T, shoulder"
 not_with = "boards"
 on = "J1"
-box = [[17.0, -54.5, 166.0], [36.0, -45.8, 204.0]]
+box = [[-1.0, -58.9, 160.0], [47.0, -50.2, 179.0]]
 mass = 0.012
 [[shape]]
 name = "trunk T, elbow"
@@ -150,36 +150,94 @@ mass = 0.012
 # ================================================================ our own boards (docs/electrics.md): fitted = "boards"
 # Each is a size budget, not a drawn board: the room that the board, its parts, its wires' first bend and what carries it may
 # take. With them fitted, the lever terminals in their clips, the base's bought motion sensor and wire clamp are not.
-# T board, three alike: 46 x 22 x 1.6, two M3 holes 38 apart on its long middle line. 5 under it (parts to 3; at the shoulder 6, of
-# which the carrier's plate takes 2), 10 over it: parts to 6, the rest for wires. The trunk's wires end in ring lugs under screws, so each leaves over whichever edge suits its place.
+# T board, three alike (Hardware/boards/t-board): 50 x 34 x 1.6, two M3 holes 38 apart, 10.3 mm from the plugs' edge. 5 under it and 10 over it. In front of the
+# plugs 15 mm are free for them and their wires' first bend, and as much behind the other long edge, where the 48 V wires leave in ring lugs.
 [[shape]]
-name = "T board, base"
+name = "T board, base"              # plugs forward, lugs to the wires in the middle. It comes out forwards between the two front posts
 on = "bench"
 fitted = "boards"
-box = [[29.0, -23.0, 12.0], [51.0, 23.0, 28.6]]
-mass = 0.015
+box = [[31.3, -25.0, 12.0], [65.3, 25.0, 28.6]]
+mass = 0.02
 [[shape]]
-name = "T board, shoulder"          # behind the shoulder joint's back, on a printed carrier; its wires leave above the joint's plugs
+name = "T board, base, room for its plugs"
+on = "bench"
+fitted = "boards"
+box = [[65.3, -25.0, 17.6], [80.3, 25.0, 24.6]]
+mass = 0.004
+[[shape]]
+name = "T board, base, room for its lugs"
+on = "bench"
+fitted = "boards"
+box = [[16.3, -25.0, 18.0], [31.3, 25.0, 26.0]]
+mass = 0.004
+[[shape]]
+name = "T board, shoulder"          # behind the shoulder joint, parts backwards, plugs down, lugs up beside the bore: the only way it fits under the skin
 on = "J1"
 fitted = "boards"
-box = [[16.5, -61.4, 162.0], [38.5, -45.8, 208.0]]
-mass = 0.015
+box = [[-2.0, -66.8, 151.0], [48.0, -50.2, 185.0]]
+mass = 0.02
 [[shape]]
-name = "T board carrier, shoulder"  # printed, one piece with the wire clamp on the foot under it and the one on the joint's back: a plate behind the T, 2 thick
+name = "T board, shoulder, room for its plugs"
 on = "J1"
-box = [[16.5, -45.8, 151.0], [38.5, -43.8, 208.0]]
-mass = 0.006
+fitted = "boards"
+box = [[-2.0, -62.8, 136.0], [48.0, -55.8, 151.0]]
+mass = 0.004
 [[shape]]
-name = "T board carrier, shoulder, foot"    # a third screw beside the clamp's two, so that the carrier does not rock
+name = "T board, shoulder, room for its lugs"
 on = "J1"
-box = [[9.0, -45.8, 135.0], [19.0, -41.0, 147.0]]
+fitted = "boards"
+box = [[-2.0, -64.2, 185.0], [48.0, -56.2, 200.0]]
+mass = 0.004
+[[shape]]
+name = "T board carrier, shoulder, foot"    # printed, one piece with the wire clamp on the foot beside it. A third screw beside the clamp's two, so that it does not rock
+on = "J1"
+box = [[6.0, -49.0, 135.0], [19.0, -41.0, 146.2]]
 mass = 0.001
 [[shape]]
-name = "T board, elbow"
+name = "T board carrier, shoulder"  # two short columns, one behind each of the board's holes; the wires go up between them, flat on the joint's back
+on = "J1"
+box = [[-1.5, -50.2, 146.2], [10.5, -43.6, 185.0]]
+mass = 0.002
+[[shape]]
+name = "T board carrier, shoulder, column 2"
+on = "J1"
+box = [[37.6, -50.2, 145.0], [48.0, -43.6, 167.0]]
+mass = 0.002
+[[shape]]
+name = "T board carrier, shoulder, foot 2"      # from the wire clamp to the second column, under the wires
+on = "J1"
+box = [[33.0, -49.0, 136.5], [42.3, -41.0, 145.0]]
+mass = 0.001
+[[shape]]
+name = "T board, elbow"             # across the bar, plugs to the shoulder, lugs to the elbow; over the skin's frame, the trunk under it
 on = "J2"
 fitted = "boards"
-box = [[181.0, 77.0, 195.0], [227.0, 93.6, 217.0]]
-mass = 0.015
+box = [[188.0, 97.7, 166.0], [222.0, 114.3, 216.0]]
+mass = 0.02
+[[shape]]
+name = "T board, elbow, room for its plugs"
+on = "J2"
+fitted = "boards"
+box = [[173.0, 103.3, 166.0], [188.0, 110.3, 216.0]]
+mass = 0.004
+[[shape]]
+name = "T board, elbow, room for its lugs"
+on = "J2"
+fitted = "boards"
+box = [[222.0, 103.7, 166.0], [237.0, 111.7, 216.0]]
+mass = 0.004
+[[shape]]
+name = "T board carrier, elbow, side 1"     # printed: a bridge on four of the bar's threads
+on = "J2"
+fitted = "boards"
+box = [[178.0, 77.0, 199.5], [211.0, 97.7, 214.5]]
+mass = 0.008
+[[shape]]
+name = "T board carrier, elbow, side 2"
+on = "J2"
+fitted = "boards"
+box = [[178.0, 77.0, 167.5], [211.0, 97.7, 182.5]]
+mass = 0.008
 # Supply board: 120 x 75 x 1.6 on four M3 standoffs 10 high, 4 in from its corners. Parts to 6 under it and to 30 over it.
 # Plugs to the arm on its front edge, through the rear panel's door; to the bench on its -Y edge; to the braking resistor on its +Y edge
 [[shape]]
@@ -270,7 +328,26 @@ up = [0.0, 0.0, 1.0]
 name = "wires, base joint to shoulder joint"
 on = "J1"
 stretch = "J1"
-wire = [[17.0, 0.0, 142.0], [28.0, 0.0, 149.0], [28.0, -62.0, 149.0], [28.0, -62.0, 165.0], [0.0, -62.0, 191.0], [0.0, -50.8, 191.0], [0.0, -42.8, 191.0]]
+wire = [[17.0, 0.0, 142.0], [28.0, 0.0, 149.0], [28.0, -22.0, 149.0], [28.0, -33.0, 147.0]]
+[[shape]]
+name = "wires, flat over the shoulder bracket's foot"      # through the clamp there
+on = "J1"
+stretch = "J1"
+strip = [[28.0, -33.0, 147.0], [28.0, -47.0, 147.0]]
+size = [18.0, 3.4]
+up = [0.0, 0.0, 1.0]
+[[shape]]
+name = "wires, flat up the shoulder joint's back"      # under the T board, between its carrier's columns
+on = "J1"
+stretch = "J2"
+strip = [[28.0, -47.0, 147.0], [28.0, -46.6, 171.0]]
+size = [18.0, 3.4]          # one layer: the two thick wires, earth, the wrist camera's and the thin ones side by side
+up = [0.0, -1.0, 0.0]
+[[shape]]
+name = "wires, over into the shoulder joint"
+on = "J1"
+stretch = "J2"
+wire = [[28.0, -46.6, 171.0], [28.0, -46.6, 182.0], [27.0, -53.0, 194.0], [0.0, -53.0, 191.0], [0.0, -42.8, 191.0]]
 [[shape]]
 name = "wires, through the shoulder joint"
 on = "J1"
@@ -418,13 +495,13 @@ name = "wires, tap to J1"
 on = "bench"
 thick = 4.2
 per_metre = 36.0
-wire = [[30.0, -8.0, 20.0], [10.0, -17.0, 21.0], [-0.4, -17.1, 24.0], [-0.4, -17.1, 36.8]]
+wire = [[45.0, -8.0, 20.0], [31.0, -8.0, 21.0], [10.0, -17.0, 21.0], [-0.4, -17.1, 24.0], [-0.4, -17.1, 36.8]]
 [[shape]]
 name = "wires, tap to J2"
 on = "J1"
 thick = 4.2
 per_metre = 36.0
-wire = [[17.0, -48.0, 170.0], [10.0, -56.0, 171.0], [-17.1, -56.0, 174.0], [-17.1, -62.0, 186.0], [-17.1, -62.0, 190.6], [-17.1, -53.0, 190.6]]
+wire = [[12.0, -60.0, 197.0], [4.0, -64.0, 205.0], [-0.4, -64.0, 208.0], [-0.4, -53.0, 208.0]]
 [[shape]]
 name = "wires, tap to J3"
 on = "J2"
@@ -442,7 +519,7 @@ mass = 0.02
 name = "wire clamp, base"
 on = "bench"
 not_with = "slip ring"
-box = [[3.2, -10.0, 14.0], [22.0, 10.0, 30.0]]
+box = [[3.2, -10.0, 14.0], [16.0, 10.0, 30.0]]
 mass = 0.004
 [[shape]]
 name = "wire strap, shoulder bracket"
@@ -471,7 +548,7 @@ mass = 0.004
 name = "wire clamp, shoulder joint's back"
 on = "J1"
 frame = "J2 rear"
-box = [[-16.4, -14.0, 0.0], [10.0, 14.0, 8.0]]
+box = [[-6.0, -12.0, 0.0], [8.0, 12.0, 7.4]]
 mass = 0.005
 [[shape]]
 name = "wire clamp, upper arm's shoulder end"

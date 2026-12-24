@@ -20,8 +20,8 @@ by = "one printed piece with the yoke's root, which has two screws"
 things = ["base camera post, open side, column", "base camera post, upper arm's side, column"]
 by = "one printed piece with the post's foot, which has two screws"
 [[held]]
-things = ["T board carrier, shoulder", "T board, shoulder"]
-by = "the carrier is one printed piece with the wire clamp on the shoulder bracket's foot, on that clamp's two screws and a third beside them; the board on two M3 inserts in the carrier"
+things = ["T board carrier, shoulder", "T board carrier, shoulder, column 2", "T board carrier, shoulder, foot 2", "T board, shoulder", "T board, elbow"]
+by = "the carrier is one printed piece with the wire clamp on the shoulder bracket's foot, on that clamp's two screws and a third beside them; each board on two M3 inserts in its carrier"
 [[held]]
 things = ["wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"]
 by = "the foot's slot it fills, and the strap over the wires on it"
