@@ -3,12 +3,14 @@
 Run:  python arm/buses.py            the checks, one line each
       python arm/buses.py settings   what every joint has to be set to, and why the numbers are what they are is in arm/buses.toml
 
-Looked at: every joint is on one line and has a number of its own; each telegram fits a classic CAN frame; how busy each line is at worst.
+Looked at: every joint is on one line and has a number of its own; each telegram fits a classic CAN frame; how busy each line is at worst,
+and the one between the computer and the control board.
 """
 
 from __future__ import annotations
 
 import math
+import struct
 import sys
 import tomllib
 from pathlib import Path
@@ -40,6 +42,19 @@ def telegrams(text):
         out.append({**t, "number": number, "from_joint": way == "Tx", "id": (0x80 if way == "Tx" else 0x100) + 0x100 * number,
                     "size": sum(bits for _, bits in carries) // 8, "objects": carries})
     return out
+
+
+FORMAT = {"u8": "B", "i8": "b", "u16": "H", "i16": "h", "u32": "I", "i32": "i"}
+
+
+def messages(text):
+    """What goes between the computer and the control board, by name: its kind and its fields as (name, type, how many)."""
+    return {m["name"]: (m["kind"], [(f[0], f[1], f[2] if len(f) > 2 else 1) for f in m["fields"]]) for m in text["message"]}
+
+
+def format_of(fields):
+    """The same fields for Python's struct."""
+    return "<" + "".join((str(count) if count > 1 else "") + FORMAT[kind] for _, kind, count in fields)
 
 
 def joints(folder=HERE):
@@ -106,6 +121,10 @@ def main() -> int:
     for t in telegrams(text):
         say(t["size"] <= 8 and 1 <= t["every"] <= 240, f"\"{t['name']}\": {t['size']} bytes of 8, every {t['every'] * text['cycle']['period']} ms")
     say(text["controller"]["silent_after"] >= 3 * text["controller"]["heartbeat"], f"a joint waits for {text['controller']['silent_after'] // text['controller']['heartbeat']} heartbeats before it stops")
+    sizes = {name: struct.calcsize(format_of(fields)) + 6 for name, (_, fields) in messages(text).items()}      # its kind, two of CRC, two of COBS, the 0
+    kilobytes = (sizes["report"] + sizes["joint"]) / text["cycle"]["period"]
+    say(kilobytes < 80, f"computer and control board: {kilobytes:.0f} kB a second up, {sizes['points'] / text['link']['points'] / text['cycle']['period']:.0f} down; a serial line of 1 Mbit/s carries 100 each way")
+    say(set(text["says"]["why"]) == set(text["why"]), "every reason for a stop has its words")
     for line in sorted({j["line"] for j in all_joints if j["line"]}):
         share = busy(text, sum(j["line"] == line for j in all_joints))
         say(share <= BUSY, f"{line}: busy {share * 100:.0f} % of the time at worst, {BUSY * 100:.0f} allowed")

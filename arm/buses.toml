@@ -3,7 +3,8 @@
 # Which joint is on which line is not here: arm/wiring.toml, "calls". Turning, speed and torque limits: arm/arm.toml.
 # Objects are named by their index in EYOU's communication manual (Hardware/vendor/manuals), chapter 7.
 #
-# These are the joints' two lines. What our own boards' line is to carry: docs/developments_plans/ADR-002-software_stack.
+# These are the joints' two lines, and at the end what goes between the arm's computer and the control board. What our own boards' line is to carry:
+# docs/developments_plans/ADR-002-software_stack.
 
 [controller]
 node = 127                  # its number on every joint line. The joints watch the heartbeat of this one
@@ -16,6 +17,8 @@ misses = 3                  # answers in a row a joint may leave out before it c
 
 [path]
 keep = 100                  # ms of path the control board keeps for slowing down on it, when the computer sends no more. It starts a path once it has twice this
+
+untested = 0.15             # m/s: the speed rule of docs/safety.md. The control board takes no point that moves the tool faster, unless its path is marked as tested
 
 [stop]
 seconds = 0.2               # a joint that stops on a fault takes this long from its speed limit: what the sums of the 48 V line count with (sim/supply.py)
@@ -203,3 +206,65 @@ name = "its own heartbeat"
 at = [0x1017, 0]
 is = "own heartbeat"
 kept = false
+
+# ---- between the arm's computer and the control board: a line of bytes, by USB or by the serial line.
+# A message is its kind, its fields one behind the other with the lowest byte first, and a CRC-16 (CCITT, from 0xFFFF) of all that. It is packed by COBS, so that a 0
+# is only ever its end. Nothing is confirmed by itself: the report, sent every cycle, says what has arrived, and what has not is sent again.
+[link]
+beat = 50                   # ms: the computer says something at least this often
+away = 60                   # s without a word from the computer, and the arm, which stands by then, goes onto its brakes
+points = 10                 # of a path in one message, at most
+
+[[message]]
+name = "ask"                # computer to board. The board does what it is asked once for each new number, so the same may be said until the report shows its number
+kind = 1
+fields = [["mark", "u32"], ["number", "u32"], ["what", "u8"], ["value", "i32", 3]]
+[[message]]
+name = "points"             # computer to board: the path's points from number `first` on, one for each cycle, in pulses. Only as many as `count` are sent
+kind = 2
+fields = [["path", "u32"], ["first", "i32"], ["tested", "u8"], ["ends", "u8"], ["count", "u8"], ["angle", "i32", 60]]
+[[message]]
+name = "report"             # board to computer, every cycle
+kind = 3
+fields = [["mark", "u32"], ["cycle", "u32"], ["state", "u8"], ["why", "u8"], ["joint", "i8"], ["detail", "i32"], ["asked", "u32"], ["answer", "u8"],
+          ["path", "u32"], ["holds", "u8"], ["reached", "i32"], ["next", "i32"], ["moves", "u8"], ["refused", "u8"], ["refused_joint", "i8"],
+          ["target", "i32", 6], ["angle", "i32", 6], ["torque", "i16", 6]]
+[[message]]
+name = "joint"              # board to computer: what changes slowly, one joint each cycle, in turn. index to found: the setting it was at when it failed
+kind = 4
+fields = [["joint", "u8"], ["status", "u16"], ["fault", "u16"], ["motor_warm", "i32"], ["drive_warm", "i32"], ["volts", "i32"],
+          ["index", "u16"], ["sub", "u8"], ["wanted", "u32"], ["found", "u32"]]
+# mark     says that both were made from the same arm/: the board does nothing for a computer with another one
+# value    of "tool": where its tip is, seen from the tool face, in thousandths of a millimetre
+# path     a number that belongs to this path alone, not 0. A path with a new number begins where the arm stands
+# reached  the point the arm is at, or has just passed. next = the one the board waits for
+# holds    the board still has this path and goes on with `next`. Not after a stop: then the arm has to be led back to the path first
+# refused  why the board takes no more of this path, or "taken"
+
+[says]                      # what the numbers in the messages stand for, counted from 0
+state = [
+    "asleep",               # nothing is known of the joints
+    "setting up",           # each joint's settings are written and read back
+    "ready",                # all six are as they have to be, on their brakes, and say where they stand
+    "switching on",
+    "on",                   # the drives hold the arm, and follow a path when there is one
+    "stopping",             # each joint slows down and shuts its brake
+    "stopped",              # nothing moves until the joints are set up again, on purpose
+]
+why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer"]
+ask = ["nothing", "set up", "switch on", "stop", "tool"]
+asked = ["done", "not now", "other arm", "unknown"]
+path = ["taken", "full", "past a limit", "too fast", "not now", "untested"]
+
+[why]                       # the same for a person. joint, detail and setting are filled in
+"nothing" = ""
+"asked" = "was asked to stop"
+"no answer" = "{joint} does not answer when it is set up"
+"refused" = "{joint} does not take a setting, {setting}"
+"wrong" = "{joint} says it took a setting and did not, {setting}"
+"fault" = "{joint} reports {detail:04X}"
+"silent" = "{joint} is silent"
+"let go" = "{joint} is no longer driven, status {detail:04X}"
+"not on" = "{joint} does not switch on, status {detail:04X}"
+"line" = "nothing gets through on {line}"
+"computer" = "the computer has been away for too long"

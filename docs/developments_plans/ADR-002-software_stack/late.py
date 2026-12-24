@@ -220,10 +220,10 @@ def from_the_board(arm, on_path, hold, _):
     board.follow(on_path)
 
     def silent():
-        rest, board.path = board.path, None
+        board.computer = False
         if hold is not None:
             def back():
-                board.path = rest
+                board.computer = True
             arm.clock.after(hold, back)
     arm.clock.after(WHEN, silent)
 

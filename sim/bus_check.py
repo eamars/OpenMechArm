@@ -1,9 +1,10 @@
 """Does the control board's firmware keep the arm's rules, and do the simulated joints under it do what EYOU's papers say?
 
-Run:  python sim/bus_check.py        one line for each check; about ten seconds, and half a minute more when the firmware has to be built
+Run:  python sim/bus_check.py        one line for each check; about fifteen seconds, and half a minute more when the firmware has to be built
 
 First one joint alone: the worked example of EYOU's communication manual (table 7-5), frame by frame, and what a joint refuses. Then the whole arm on its
-two lines under the control board's own firmware (Firmware/control, built for this PC): the rules of docs/todo.md, section 5, with something broken each time.
+two lines under the control board's own firmware (Firmware/control, built for this PC), led by the computer's own program (Software/link.py): the rules of
+docs/todo.md, section 5, with something broken each time. A whole printing job through the same chain: sim/job_check.py.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ import numpy as np
 
 from bus_arm import Arm, arm_model, buses
 from can_bus import Clock, Frame, Line
-from control_board import Board, build
+from control_board import Board, build, c_int32, firmware, kinematics
 from eyou_joint import PULSES, Bench, Joint
 
 # C, table 7-5, as printed: what is sent, what comes back. ".." = a figure that hangs on where the joint stands. Two of its answers are printed with a
@@ -102,6 +103,7 @@ def refusals():
 
 
 # ---- the whole arm
+board_text = buses.load()
 HOME = np.array([0.0, -120.0, -100.0, 0.0, 70.0, 0.0])
 SWING = np.array([26.0, 12.0, 14.0, 40.0, 18.0, 44.0])
 
@@ -219,7 +221,6 @@ def stays_inside():
             until(arm, lambda: board.refused, 12.0)
             arm.clock.run(0.6)
             answers.append(board.refused == f"{j['name']} past a limit" and board.state == "on")
-            board.firmware.control_forget_path()
     say(all(answers) and max(furthest) <= 0, f"a path past a turning limit is refused, each joint both ways: {sum(answers)} of 12, and no target went past one")
     start = arm_now(board)
     board.follow(lambda t: start - np.array([0, 0, 0, 0, 0, 1.0]) * 130.0 * t)      # J6 may do 120
@@ -234,14 +235,14 @@ def arm_now(board):
 def computer_goes():
     arm, board = running()
     arm.clock.run(0.2)
-    rest, board.path = board.path, None
+    board.computer = False
     arm.clock.run(0.09)
     going = board.tell().moves
     took = 0.09 + until(arm, lambda: not board.tell().moves)
     arm.clock.run(0.5)
-    beside = np.abs(np.array([swing(t) for t in np.arange(board.sent - 60, board.sent) * board.period]) - arm.angles()).max(axis=1).min()
+    beside = np.abs(np.array([swing(t) for t in np.arange(board.link.sent - 60, board.link.sent) * board.period]) - arm.angles()).max(axis=1).min()
     say(going and 0.25 < took < 0.5 and board.state == "on" and beside < 0.1, f"the computer goes silent: the arm slows down on its path, stands after {took:.2f} s, {beside:.3f}° beside it, and holds")
-    board.path = rest
+    board.computer = True
     arm.clock.run(2.0)
     say(board.state == "on" and board.tell().moves and not board.refused, f"it comes back and sends the rest: the arm goes on from there{'; ' + str(board.refused) if board.refused else ''}")
     board.stop()
@@ -309,7 +310,8 @@ def power_goes():
     arm.clock.run(3.0)
     lost = wrong_settings(arm)
     say(standing(arm) and lost and not board.switch_on(), f"the power goes and comes back: the arm stays on its brakes, and {lost} settings are gone; the board: {board.why}")
-    say(board.set_up() and not wrong_settings(arm) and board.switch_on(), f"set up again it has them all, and goes on{': ' + board.why if board.why else ''}")
+    again, wrong, on = board.set_up(), wrong_settings(arm), board.switch_on()
+    say(again and not wrong and on, "set up again it has them all, and goes on" + ("" if again and not wrong and on else f": {wrong} settings wrong, {board.state}, asked: {board.link.answer}, {board.why}"))
 
 
 def noise():
@@ -324,7 +326,102 @@ def noise():
     say(board.state == "on" and broken > 100, f"one frame in a hundred disturbed, {broken} in 4 s: the arm carries on{'; ' + board.why if board.why else ''}")
 
 
-CHECKS = (the_example, refusals, it_moves, set_up_is_read_back, stays_inside, computer_goes, board_hangs, wire_breaks, joint_fails, safety_line, power_goes, noise)
+def bad_wire():
+    """The wire between computer and board garbles one byte in 5,000 and swallows one message in a hundred, both ways."""
+    arm, board, _ = ready()
+    board.switch_on()
+    rng = np.random.default_rng(3)
+
+    def spoils(data):
+        data = np.frombuffer(data, np.uint8).copy()
+        hit = rng.random(len(data)) < 2e-4
+        data[hit] = rng.integers(0, 256, hit.sum())
+        return b"" if rng.random() < 0.01 else data.tobytes()
+    board.spoils = spoils
+    board.follow(lambda t: swing(t) if t < 5.5 else swing(5.5), 5.6)
+    path, went = board.link.path, []
+    until(arm, lambda: board.tell().moves)
+    while board.tell().moves and len(went) < 4000:
+        went.append([j.target for j in board.tell().joint_is])
+        arm.clock.run(board.period)
+    wanted = path.rows(0, path.length)
+    same = len(went) == path.length - 1 and (np.array(went) == wanted[:-1]).all()
+    say(same and board.link.spoilt > 20, f"a bad wire to the computer, {board.link.spoilt} of its messages spoilt in 6 s: the arm goes through every point of the path, none twice, none late{'; ' + str(board.refused) if board.refused else ''}")
+
+
+def computer_starts_anew():
+    arm, board = running()
+    for away in (0.08, 3.0):
+        path, board.computer = board.link.path, False
+        arm.clock.run(away)
+        stood = not board.tell().moves
+        board.restart_computer()
+        arm.clock.run(0.02)
+        board.link.run(path, number=board.link.report["path"])      # all it needs to know: which path, and the board says from where
+        arm.clock.run(1.0)
+        near = np.abs(np.array([swing(t) for t in np.arange(board.link.report["reached"] - 40, board.link.report["reached"] + 40) * board.period]) - arm_now(board)).max(axis=1).min()
+        say(board.state == "on" and board.tell().moves and stood == (away > 1) and near < 0.05,
+            f"the computer's program starts anew after {away:.2f} s and remembers nothing: the arm {'stood by then, and goes' if stood else 'has not even slowed down, and goes'} on along its path, {near:.3f}° beside it")
+    board.computer = False
+    until(arm, lambda: not board.tell().moves)
+    for _ in range(round(board.text["link"]["away"] / board.period)):       # a minute goes by, for the wire alone
+        board.firmware.link_cycle()
+    took = stands_after(arm)
+    board.computer = True
+    arm.clock.run(0.02)
+    say(took < 0.65 and board.why == board.text["why"]["computer"], f"after a minute without the computer the arm goes onto its brakes; the board: {board.why}")
+
+
+def other_arm():
+    arm = Arm(start=HOME)
+    board = Board(arm)
+    arm.power(48.0)
+    arm.clock.run(2.2)
+    board.link.mark ^= 1
+    say(not board.ask("set up") and board.link.answer == "other arm" and board.state == "asleep", "a computer whose arm/ is not the board's: the board does nothing for it")
+
+
+def speed_rule():
+    """The firmware's own idea of how fast the tool goes, against arm/kinematics.py: random poses, random mixes of all joints, random tools."""
+    rule, rng, geometry = firmware(), np.random.default_rng(5), kinematics.load()
+    rows = lambda q: [(c_int32 * 6)(*(int(round(x)) for x in row / (2 * np.pi) * PULSES)) for row in q]
+    step, wrong, tries = board_text["path"]["untested"] * board_text["cycle"]["period"], 0, 400
+    for k in range(tries):
+        out = rng.uniform(-150, 200, 3)
+        tool = np.eye(4)
+        tool[:3, 3] = out
+        q, way = rng.uniform(geometry.limits[:, 0], geometry.limits[:, 1]), rng.normal(size=6)
+        way *= rng.random(6) < 0.7                              # now and then a joint alone
+        places = [geometry.with_tool(tool), geometry]
+        elbow = lambda a: (kinematics._about_line(geometry.axes[0], geometry.points[0], a[0]) @ kinematics._about_line(geometry.axes[1], geometry.points[1], a[1])
+                           @ np.append(geometry.shoulder + [geometry.upper, 0, 0], 1.0))[:3]
+        speed = lambda a: max(*(np.linalg.norm(p.fk(a + way * 1e-5)[:3, 3] - p.fk(a)[:3, 3]) for p in places), np.linalg.norm(elbow(a + way * 1e-5) - elbow(a))) / 1e-5
+        if speed(q) < 50.0:                                     # mm a radian: the joints would have to race, and their own limits stop that
+            continue
+        for share, allowed in ((0.97, True), (1.03, False)):
+            along = q + way * (step / speed(q)) * np.arange(40)[:, None]
+            fastest = (max if allowed else min)(speed(a) for a in along[::3])       # it changes on the way
+            path = rows(q + way * (step * share / fastest) * np.arange(40)[:, None])
+            rule.rule_tool((c_int32 * 3)(*(int(round(x * 1000)) for x in out)))
+            rule.rule_start(path[0])
+            wrong += all(rule.rule_allows(p, False) for p in path[1:]) != allowed
+            rule.rule_start(path[0])
+            wrong += not all(rule.rule_allows(p, True) for p in path[1:])
+    say(wrong == 0, f"the speed rule: at 3 % under 0.15 m/s an untested path is taken, at 3 % over it is not, a tested one always; {tries} poses, mixes of joints and tools, {wrong} wrong")
+    arm, board, _ = ready()
+    board.switch_on()
+    slow = lambda t: HOME + np.array([1, 0, 0, 0, 0, 0]) * 70.0 * max(0.0, t - 0.2)
+    board.follow(slow, tested=False)                            # 70 degrees a second at 0.145 m from J1: 0.18 m/s
+    until(arm, lambda: board.refused, 1.0)
+    first = board.refused
+    until(arm, lambda: not board.tell().moves)
+    start = arm_now(board)
+    board.follow(lambda t: start + slow(t) - HOME, seconds=1.0)
+    arm.clock.run(1.0)
+    say(first == "untested" and board.refused is None and board.state == "on", f"the same through the whole chain: refused without the planner's mark ({first}), taken with it")
+
+
+CHECKS = (the_example, refusals, it_moves, set_up_is_read_back, stays_inside, computer_goes, board_hangs, wire_breaks, joint_fails, safety_line, power_goes, noise, bad_wire, computer_starts_anew, other_arm, speed_rule)
 
 
 def found(k):

@@ -5,6 +5,7 @@
 #include "described.h"
 #include "joints.h"
 #include "lines.h"
+#include "rule.h"
 
 #define STUCK_CYCLES 5                          // so long nothing gets through on a line, and it counts as broken
 #define STEP_CYCLES 100                         // so long all joints may take for each step of switching on
@@ -39,6 +40,7 @@ void control_start(void) {
     now.joint = NOBODY;
     lines_start();
     joints_start();
+    rule_tool((const int32_t[3]) {0});
     path_start(now.target);
 }
 
@@ -238,13 +240,22 @@ bool control_switch_on(void) {
     return true;
 }
 
-void control_stop(void) {
-    stop(WHY_ASKED, NOBODY, 0);
+void control_stop(why_t why) {
+    stop(why, NOBODY, 0);
 }
 
-path_answer_t control_path(const int32_t *point, bool last, int *joint) {
+bool control_tool(const int32_t *tip) {
+    if (path_moves() || path_ahead() > 0) {
+        return false;
+    }
+    rule_tool(tip);
+    rule_start(now.target);
+    return true;
+}
+
+path_answer_t control_path(const int32_t *point, bool tested, bool last, int *joint) {
     *joint = NOBODY;
-    return now.state == ON ? path_add(point, last, joint) : PATH_NOT_NOW;
+    return now.state == ON ? path_add(point, tested, last, joint) : PATH_NOT_NOW;
 }
 
 bool control_forget_path(void) {

@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "described.h"
+#include "rule.h"
 
 #define POINTS 256                          // half a second
 #define ONE 65536                           // one point of the path
@@ -23,9 +24,10 @@ void path_start(const int32_t *stands) {
     memset(&path, 0, sizeof path);
     memcpy(path.point[0], stands, sizeof path.point[0]);
     path.count = 1;
+    rule_start(stands);
 }
 
-path_answer_t path_add(const int32_t *point, bool last, int *joint) {
+path_answer_t path_add(const int32_t *point, bool tested, bool last, int *joint) {
     if (path.ends) {
         return PATH_NOT_NOW;                // the one before has to come to its end first
     }
@@ -41,6 +43,10 @@ path_answer_t path_add(const int32_t *point, bool last, int *joint) {
         if (way > JOINT[j].step || way < -JOINT[j].step) {
             return PATH_TOO_FAST;
         }
+    }
+    *joint = -1;
+    if (!rule_allows(point, tested)) {
+        return PATH_UNTESTED;
     }
     memcpy(at(path.count++), point, sizeof path.point[0]);
     path.ends = last;

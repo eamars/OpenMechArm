@@ -1,4 +1,4 @@
-// What the core needs from the chip, or from the PC in its place. Everything that touches hardware is behind these two.
+// What the core needs from the chip, or from the PC in its place. Everything that touches hardware is behind these three.
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
@@ -14,3 +14,6 @@ bool port_send(int line, const frame_t *frame);
 
 // The CAN controller forgets every frame it has not got rid of
 void port_drop(int line);
+
+// Bytes to the computer. False when there is no room for all of them: then none go
+bool port_say(const uint8_t *bytes, int size);

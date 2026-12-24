@@ -1,11 +1,13 @@
-"""The control board on the simulated joints' lines: its own firmware (Firmware/control), built for the PC and fed frame by frame.
+"""The control board on the simulated joints' lines: its own firmware (Firmware/control), built for the PC and fed frame by frame, and the arm's computer at
+the other end of the wire, with its own program (Software/link.py).
 
     arm = Arm(start)
     board = Board(arm)                          # before the power: it sits at the head of both lines
     arm.power(48.0)
     arm.clock.run(2.2)
     board.set_up() and board.switch_on()        # each waits until it is done, and says whether it went well
-    board.follow(path)                          # path(seconds) gives six angles in degrees. The computer's part: it sends them 0.2 s ahead
+    board.follow(path)                          # path(seconds) gives six angles in degrees
+    board.link                                  # the computer's end: run() takes a whole path
 
 One board at a time in a program: the firmware keeps its memory where a chip does, once.
 """
@@ -14,23 +16,23 @@ from __future__ import annotations
 
 import ctypes
 import sys
-from ctypes import CFUNCTYPE, POINTER, Structure, c_bool, c_int, c_int32, c_uint8, c_uint16
+from ctypes import CFUNCTYPE, POINTER, Structure, c_bool, c_char_p, c_int, c_int32, c_uint8, c_uint16
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(REPO / "Firmware" / "control"), str(REPO / "arm")]
+sys.path[:0] = [str(REPO / "Firmware" / "control"), str(REPO / "Software"), str(REPO / "arm")]
 
 import build  # noqa: E402
 import buses  # noqa: E402
+import kinematics  # noqa: E402
+import link  # noqa: E402
 from can_bus import Frame  # noqa: E402
 
-STATES = ("asleep", "setting up", "ready", "switching on", "on", "stopping", "stopped")
-WHY = ("", "was asked to stop", "{joint} does not answer when it is set up", "{joint} does not take a setting, {setting}", "{joint} says it took a setting and did not, {setting}",
-       "{joint} reports {detail:04X}", "{joint} is silent", "{joint} is no longer driven, status {detail:04X}", "{joint} does not switch on, status {detail:04X}", "nothing gets through on {line}")
-ANSWERS = ("taken", "full", "past a limit", "too fast", "not now")
+STATES = buses.load()["says"]["state"]
+WAKES = 0.005               # s: how often the computer's program looks. Not in step with the board
 
 
 class _Frame(Structure):
@@ -45,18 +47,29 @@ class Report(Structure):
     _fields_ = [*((n, c_int32) for n in ("state", "why", "joint", "detail", "ahead", "moves", "strangers", "left_out")), ("joint_is", _Joint * 6)]
 
 
-SEND, DROP = CFUNCTYPE(c_bool, c_int, c_int, c_int, POINTER(c_uint8)), CFUNCTYPE(None, c_int)
+SEND, DROP, SAY = CFUNCTYPE(c_bool, c_int, c_int, c_int, POINTER(c_uint8)), CFUNCTYPE(None, c_int), CFUNCTYPE(c_bool, POINTER(c_uint8), c_int)
 
 
 @lru_cache(1)
 def firmware():
     lib = ctypes.CDLL(str(build.pc()))
     lib.control_frame.argtypes = [c_int, POINTER(_Frame)]
-    lib.control_path.argtypes = [POINTER(c_int32), c_bool, POINTER(c_int)]
+    lib.link_heard.argtypes = [c_char_p, c_int]
+    lib.rule_allows.argtypes, lib.rule_allows.restype = [POINTER(c_int32), c_bool], c_bool
     lib.control_tell.argtypes = [POINTER(Report)]
-    for name in ("control_set_up", "control_switch_on", "control_forget_path"):
-        getattr(lib, name).restype = c_bool
     return lib
+
+
+class Swing:
+    """A path given as a function of time, for the wire: path(seconds) in degrees, a point for each cycle; it ends at `seconds`, or never."""
+
+    def __init__(self, path, seconds, period, pulses, tested):
+        self.path, self.period, self.pulses, self.tested = path, period, pulses, tested
+        self.length = None if seconds is None else int(np.ceil(seconds / period)) + 1
+
+    def rows(self, first, count):
+        last = first + count if self.length is None else min(first + count, self.length)
+        return np.array([[round(a / 360 * self.pulses) for a in self.path(n * self.period)] for n in range(first, last)], np.int32)
 
 
 class Board:
@@ -70,12 +83,17 @@ class Board:
             port.done = lambda k=k: self.alive and self.firmware.control_sent(k)
             self.ports.append(port)
         arm.fit_joints()
-        self.about, self.path, self.sent, self.refused, self.slip = arm.about, None, 0, None, None
+        self.about, self.slip = arm.about, None
         self.worst = np.zeros(len(self.about))
-        self._keep = SEND(self._send), DROP(self._drop)         # or Python would throw them away while the firmware still has them
+        self._keep = SEND(self._send), DROP(self._drop), SAY(self._say)      # or Python would throw them away while the firmware still has them
         self.firmware.pc_lines(*self._keep)
         self.firmware.control_start()
+        self.firmware.link_start()
+        self.wire, self.spoils = bytearray(), None              # on its way to the board; spoils(bytes) = what a bad wire makes of them, both ways
+        self.computer = True                                    # False: its program hangs, or is not there
+        self.link = link.Link(self._to_board)
         arm.clock.every(self.period, self._cycle)
+        arm.clock.every(WAKES, self._computer)
 
     # ---- the chip's part
     def _send(self, line, cob, size, data):
@@ -89,6 +107,16 @@ class Board:
     def _drop(self, line):
         self.ports[line].take_back()
 
+    def _say(self, data, size):
+        try:
+            if self.computer:
+                data = bytes(data[:size])
+                self.link.heard(self.spoils(data) if self.spoils else data)
+            return True
+        except Exception as slip:
+            self.slip = slip
+            return False
+
     def _hear(self, line, frame):
         if self.alive:
             self.firmware.control_frame(line, _Frame(frame.id, len(frame.data), (c_uint8 * 8)(*frame.data)))
@@ -98,39 +126,39 @@ class Board:
             raise self.slip
         if not self.alive:
             return
-        if self.path:
-            self._feed()
+        if self.wire:
+            came, self.wire = bytes(self.wire), bytearray()
+            self.firmware.link_heard(came, len(came))
         self.firmware.control_cycle()
+        self.firmware.link_cycle()
         now = self.tell()
         if STATES[now.state] == "on":
             behind = [abs(j.target - j.angle) / self.text["joint"]["pulses"] * 360 for j in now.joint_is]
             self.worst = np.maximum(self.worst, behind)
 
     # ---- the computer's part
-    def _feed(self):
-        """Sends the path ahead, a point for each cycle."""
-        path, seconds = self.path
-        while self.tell().ahead < 2 * self.keep / self.period + 1:
-            t = self.sent * self.period
-            answer = self.add(path(t), last=seconds is not None and t >= seconds)
-            if answer != "taken":
-                self.refused, self.path = answer, None
-                return
-            self.sent += 1
-            if seconds is not None and t >= seconds:
-                self.path = None
-                return
+    def _to_board(self, data):
+        self.wire += self.spoils(data) if self.spoils else data
 
-    def add(self, degrees, last=False):
-        """One point of the path. "taken", or why not."""
-        pulses = [round(a / 360 * self.text["joint"]["pulses"]) for a in degrees]
-        joint = c_int()
-        answer = ANSWERS[self.firmware.control_path((c_int32 * len(pulses))(*pulses), last, joint)]
-        return answer if joint.value < 0 or answer in ("taken", "full", "not now") else f"{self.about[joint.value]['name']} {answer}"
+    def _computer(self):
+        if self.computer:
+            self.link.tick(self.arm.clock.now)
 
-    def follow(self, path, seconds=None):
+    def restart_computer(self):
+        """Its program begins anew and remembers nothing."""
+        self.link, self.computer = link.Link(self._to_board), True
+
+    def follow(self, path, seconds=None, tested=True):
         """path(t) from now on; it comes to a stand by itself at `seconds`, or never."""
-        self.path, self.sent, self.refused = (path, seconds), 0, None
+        self.link.run(Swing(path, seconds, self.period, self.text["joint"]["pulses"], tested))
+
+    def ask(self, what, value=(0, 0, 0)):
+        """Whether the board did it."""
+        self.link.ask(what, value)
+        began = self.arm.clock.now
+        while self.link.answer is None and self.arm.clock.now - began < 0.5:
+            self.arm.clock.run(self.period)
+        return self.link.answer == "done"
 
     def _until(self, states, most):
         began = self.arm.clock.now
@@ -139,15 +167,14 @@ class Board:
         return self.state
 
     def set_up(self):
-        return bool(self.firmware.control_set_up()) and self._until(("ready", "stopped"), 5.0) == "ready"
+        return self.ask("set up") and self._until(("ready", "stopped"), 5.0) == "ready"
 
     def switch_on(self):
         self.arm.clock.run(2 * self.period)                     # it has to have heard once where they stand
-        return bool(self.firmware.control_switch_on()) and self._until(("on", "stopped"), 5.0) == "on"
+        return self.ask("switch on") and self._until(("on", "stopped"), 5.0) == "on"
 
     def stop(self):
-        self.path = None
-        self.firmware.control_stop()
+        self.link.ask("stop")
 
     # ---- what it says
     def tell(self):
@@ -156,11 +183,5 @@ class Board:
         return report
 
     state = property(lambda self: STATES[self.tell().state])
-
-    @property
-    def why(self):
-        """Why it stopped, in words. "" when it did not."""
-        now = self.tell()
-        about = self.about[now.joint] if now.joint >= 0 else None
-        setting = next((s["name"] for s in about["settings"] if tuple(s["at"]) == (now.joint_is[now.joint].index, now.joint_is[now.joint].sub)), f"0x{now.detail:04X}") if about else ""
-        return WHY[now.why].format(joint=about["name"] if about else "", detail=now.detail, setting=f'"{setting}"', line=self.names[now.joint] if 0 <= now.joint < len(self.names) else "")
+    why = property(lambda self: self.link.why)
+    refused = property(lambda self: self.link.refused)

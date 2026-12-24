@@ -1,17 +1,24 @@
-"""Writes what the control board's firmware has to know about the arm as a C header, from arm/ and EYOU's EDS file. Nothing of it is entered a second time.
+"""Writes what the control board's firmware has to know as two C headers, from arm/ and EYOU's EDS file. Nothing of it is entered a second time.
 
-Run:  python Firmware/control/describe.py        prints it. Firmware/control/build.py puts it where the compiler looks
+said.h is what it says to the computer and hears from it; described.h is the arm.
+
+Run:  python Firmware/control/describe.py        prints them. Firmware/control/build.py puts them where the compiler looks
 """
 
 from __future__ import annotations
 
+import hashlib
 import sys
+from functools import lru_cache
 from pathlib import Path
+
+import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / "arm"), str(REPO / "sim")]
 
 import buses  # noqa: E402
+import kinematics  # noqa: E402
 from eyou_joint import FORMAT, objects  # noqa: E402
 
 SIZE = {"b": 1, "B": 1, "h": 2, "H": 2, "i": 4, "I": 4}
@@ -37,7 +44,43 @@ def pdo_steps(node, telegrams):
     return steps
 
 
-def header():
+def said():
+    """The messages as C has them in memory, which is also how they go over the line, and the words behind their numbers."""
+    text = buses.load()
+    out = ["// Written by Firmware/control/describe.py from arm/buses.toml. Change it there.", "#pragma once", "#include <stdint.h>", ""]
+    for of, start in (("state", ""), ("why", "WHY_"), ("ask", "ASK_"), ("asked", "ASKED_"), ("path", "PATH_")):
+        out.append(f"typedef enum {{ {', '.join(start + name(word) for word in text['says'][of])} }} {'path_answer' if of == 'path' else of}_t;")
+    for message, (kind, fields) in buses.messages(text).items():
+        out += ["", f"#define {name(message)}_KIND {kind}", "typedef struct __attribute__((packed)) {"]
+        out += [f"    {'uint' if t[0] == 'u' else 'int'}{t[1:]}_t {field}{f'[{count}]' if count > 1 else ''};" for field, t, count in fields]
+        out.append(f"}} {message}_message_t;")
+    return "\n".join([*out, ""])
+
+
+def shape():
+    """How the arm moves: each joint's axis and a point on it, with all joints at 0, and the places whose speed counts. mm, in the bench's frame."""
+    arm = kinematics.load()
+    row = lambda v: "{" + ", ".join(f"{x + 0.0:.6f}f" for x in v) + "}"
+    out = ["", "// each joint's axis and a point on it, all joints at 0, mm", "static const float AXIS[JOINTS][3] = {" + ", ".join(map(row, arm.axes)) + "};",
+           "static const float ON_AXIS[JOINTS][3] = {" + ", ".join(map(row, arm.points)) + "};", "// the tool face then, and the elbow, which the first two joints move",
+           "static const float FACE[3] = " + row(arm.home[:3, 3]) + ";", "static const float FACE_TURNED[3][3] = {" + ", ".join(map(row, arm.home[:3, :3])) + "};",
+           "static const float ELBOW[3] = " + row(arm.shoulder + np.array([arm.upper, 0.0, 0.0])) + ";", "#define ELBOW_MOVED_BY 2"]
+    return out
+
+
+@lru_cache(1)
+def headers():
+    """Both, by name, with a mark in the second that changes whenever either does."""
+    files = {"said.h": said(), "described.h": described()}
+    files["described.h"] += f"\n#define MARK 0x{int(hashlib.sha256(''.join(files.values()).encode()).hexdigest()[:8], 16):08X}u\n"
+    return files
+
+
+def mark():
+    return int(headers()["described.h"].rsplit("MARK ", 1)[1].rstrip("u\n"), 16)
+
+
+def described():
     text, joints, telegrams = buses.load(), buses.joints(), buses.telegrams(buses.load())
     lines, period = sorted({j["line"] for j in joints}), text["cycle"]["period"]
 
@@ -47,9 +90,10 @@ def header():
         return ms // period
 
     out = ["// Written by Firmware/control/describe.py from arm/ and EYOU's EDS file. Change it there.", "#pragma once", '#include "joints.h"', ""]
-    for key, value in (("JOINTS", len(joints)), ("LINES", len(lines)), ("PERIOD_MS", period), ("MISSES", text["cycle"]["misses"]), ("OUR_NODE", text["controller"]["node"]),
+    for key, value in (("JOINTS", len(joints)), ("PULSES", text["joint"]["pulses"]), ("LINES", len(lines)), ("PERIOD_MS", period), ("MISSES", text["cycle"]["misses"]), ("OUR_NODE", text["controller"]["node"]),
                        ("HEARTBEAT_CYCLES", cycles(text["controller"]["heartbeat"])), ("BRAKE_OPENS_CYCLES", cycles(text["joint"]["brake_opens"])),
-                       ("PATH_KEEP_CYCLES", cycles(text["path"]["keep"]))):
+                       ("PATH_KEEP_CYCLES", cycles(text["path"]["keep"])), ("AWAY_CYCLES", cycles(round(text["link"]["away"] * 1000))),
+                       ("UNTESTED_STEP", f"{text['path']['untested'] * period:.6f}f        // mm the tool may move in one cycle")):
         out.append(f"#define {key} {value}")
     for t in telegrams:
         out.append(f"#define {name(t['name'])}_ID 0x{t['id']:03X}")
@@ -68,8 +112,8 @@ def header():
         out.append(f"    {{   // {j['name']}")
         out += [f"        {{0x{index:04X}, {sub}, {SIZE[FORMAT[objects()[index, sub]['kind']]]}, {how}, {value & 0xFFFFFFFF}u}}," for index, sub, value, how in own]
         out.append("    },")
-    return "\n".join([*out, "};", ""])
+    return "\n".join([*out, "};", *shape(), ""])
 
 
 if __name__ == "__main__":
-    print(header())
+    print(*headers().values(), sep="\n")
