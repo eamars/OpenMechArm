@@ -198,7 +198,7 @@ adds = ["tool plate*"]
 [[step]]
 takes = ["tool"]
 do = "A tool: the lock ring open, the tool pushed on, where it fits in one position only, and the ring turned until its heads drop into their seats. No key and no plug"
-adds = ["hotend", "hotend, frame*", "hotend, heat*", "hotend, cooling fan", "hotend, duct", "nozzle", "extruder", "extruder, motor", "filament path, tube at the extruder"]
+adds = ["hotend", "hotend, frame*", "hotend, heat*", "hotend, cooling fan", "hotend, duct", "hotend, power board*", "hotend, wires*", "nozzle", "extruder", "extruder, motor", "filament path, tube at the extruder"]
 [[step]]
 do = "On the bench"
 adds = ["fixed camera", "fixed camera, mast", "power box", "emergency stop button", "emergency stop button, head", "hold-to-run button", "controller",

@@ -58,7 +58,7 @@ def hotend(length=None):
     a = math.radians(HOTEND["angle"])
     along = np.array([math.sin(a), 0.0, math.cos(a)])
     body = min(HOTEND["body"][2], length - 15.0)
-    middle = np.array([0.0, 0.0, HOTEND["stand_off"]])
+    middle = np.array([0.0, HOTEND["side"], HOTEND["stand_off"]])
     return along, middle + along * (length - body / 2), middle, body
 
 
@@ -72,9 +72,11 @@ def tool_pose(length=None):
 
 def check_tool():
     """The nozzle's tip has to be where the drawn toolhead has it."""
-    drawn = bought.from_tool_face("nozzle", TOOL)
-    if abs(drawn - hotend()[1][2]) > .05:
-        raise SystemExit(f"arm/bought.toml has the nozzle's tip {drawn:.1f} mm out from the tool face, printer.toml {hotend()[1][2]:.1f}")
+    origin, axes = bought.all_frames()["tool face"]
+    end = next(s for s in bought.shapes(TOOL) if s["name"] == "nozzle")["ends"][1]
+    drawn, here = axes.T @ (end - origin), hotend()[1]
+    if abs(drawn - here).max() > .05:
+        raise SystemExit(f"from the tool face, arm/bought.toml has the nozzle's tip at {drawn.round(1).tolist()} mm, printer.toml at {here.round(1).tolist()}")
 
 
 def block_xml(length):

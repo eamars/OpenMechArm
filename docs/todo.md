@@ -21,7 +21,7 @@ The one list. A line goes when it is done; git keeps it. What has to be bought a
 - [ ] A holder or clamp within 30 mm of each friction plug, and that rule in `CAD/room.py`.
 - [ ] **The contact block, the pad board and the lock switch laid out before the tool flange and the tool plate are ordered.** Their room is only just enough: 8 mm of height for spring pins, board and wires, and a pocket for the switch. The first tool needs all three, and the switch's own drawing has to be read.
 - [ ] A gripper drawn for the tool plate, before the plate is ordered: the first one's motor covered the four M6. Closed when it bolts on and both powder jobs run in `check.py` again.
-- [ ] The bracket that tilts the toolhead by 25° against the tool plate, drawn as a part. In the simulator it is a box.
+- [ ] The toolhead's milled plate, with the foot that tilts it by 25° against the tool plate, drawn as a part. It is a mock-up in Fusion ("OpenMechArm tool, hotend toolhead (mock-up)"); in the simulator it is two boxes.
 - [ ] The tool mount's small parts chosen: disc springs, shoulder screws, rollers, balls, switch, epoxy. The shop's own tolerance on the shoulder's length is asked for.
 - [ ] Small pieces that have no line in `BOM.csv` yet (found 2026-12-24). Each gets one, or a reason why not:
   - the cameras: the screws that hold each to its mount, once the camera is chosen

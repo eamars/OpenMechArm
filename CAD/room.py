@@ -44,6 +44,8 @@ TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater", "nozzle"), ("camera
             *(("tool plate", f"tool plate, lobe {i}") for i in range(1, 8)),
             # the toolhead is only an outline here: how near its own parts are to its heater is looked at on the mock-up itself
             *(("hotend, heater", f"hotend, {n}") for n in ("heater's plug", "heatsink fan", "cooling fan", "duct")),
+            *(("hotend, power board", f"hotend, wires, {n}") for n in ("from the tool plate", "to the heater", "to the motor", "to the heatsink fan", "to the cooling fan")),
+            ("hotend, cooling fan", "hotend, wires, to the cooling fan"),
             ("converter", "forearm board, at the converter's pins"),
             ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"),
             *((f"base camera, {s}, neck", f"base camera post, {s}, column") for s in ("open side", "upper arm's side")),
