@@ -1,0 +1,75 @@
+# T board: what it must do
+
+What it rests on is decided in [ADR-001](../../../docs/developments_plans/ADR-001-hardware_stack/README.md) and [ADR-003](../../../docs/developments_plans/ADR-003-who_controls_what/README.md). Not drawn yet; its outline and the parts that set it are chosen.
+
+Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint beside it, senses, and drives lights, a fan and a camera's trigger. **Nothing that moves or stops the arm hangs on it.**
+
+## What meets it
+
+| Place | Wires |
+|---|---|
+| Six M3 terminals for ring lugs | plus in, on, to the joint; minus in, on, to the joint. 16 AWG, at one long edge |
+| Plug, 5 pins | CAN C in, a pair; and a resistor in the plug that says which joint this is |
+| Plug, 3 pins | CAN C on, a pair |
+| Plug, 4 pins | lights: 5 V, zero, clock, data |
+| Plug, 6 pins | two temperature sensors (10 kΩ NTC) and a 5 V fan, a pair each |
+| Plug, 2 pins | a camera's trigger: isolated, an open output |
+
+- **No two plugs have the same number of pins,** so none fits a wrong socket. All are JST GH, which latch, at the other long edge.
+- **Everything here is on the power side** but the trigger's two wires, which belong to the camera and the Jetson.
+- **No 120 Ω:** CAN C ends at the control board and at the forearm board.
+- **The screws are M3 x 6,** as on the gripper's motor, with thread glue. The arm's usual M3 x 10 would come out below, live, on to the earthed metal.
+
+## What it must stand
+
+| Case | What has to happen |
+|---|---|
+| Plugged onto a live line; the line at 60 V, or at 76 V | nothing is broken (`python Hardware/boards/t-board/line.py`) |
+| Plus and minus changed over | nothing on this board is broken. What the joint does then is not known |
+| A part on the board shorts the 48 V | its own fuse blows; the joints keep their power, and CAN C goes on to the next board |
+| The main fuse's worst short, 19.6 A for a minute and a half | the path from terminal to terminal stands it |
+| The board is dead, or its firmware hangs | CAN C works for the others |
+| A light's or the fan's wires touch each other or metal | that output cuts itself off; the rest works again |
+| A CAN wire touches 48 V | the line is dead, nothing is broken. So no protection diode that opens below 60 V |
+| A USB cable on the bench, without the 48 V | runs the module alone, feeds nothing else |
+
+## How it is built
+
+| Block | Parts | Why |
+|---|---|---|
+| Processor | RP2350-Zero, soldered on by its edge over a window | ADR-001. It gets its first firmware by USB before it is soldered on, later ones over CAN; the debug pads are reached from below |
+| 48 V in | fuse 1 A, 125 V (Littelfuse 0451 001); diode M7; 22 µF, 100 V | the diode holds a wrong connection back: it sees 135 V then, more than a 100 V part stands. It also keeps this board's capacitor from feeding the arm after a stop |
+| 48 to 5 V | LM5164, 1 A, coil 47 µH | stands 100 V. 0.6 A are needed (sum) |
+| Amps | CC6920BSO-20A, a Hall sensor in the plus wire between "in" and the other two | isolated, so no part that measures touches 48 V; 40 A for good, 0.9 mΩ. On all three boards, so that they stay alike and each joint's share is known |
+| Volts, amps, warmth, which joint | TLA2528: eight inputs, 12 bit, on I2C | leaves the module's pins free |
+| CAN | TCAN1042HV, ±70 V | its standby pin is the gate: a resistor holds it silent until the firmware speaks |
+| Motion | LSM6DSV16X beside a mounting screw, on the beat of CAN C | ADR-001 |
+| Lights | two 74AHCT1G125, for lights of the kind SK9822 | they lift 3.3 V to 5 V |
+| Fan | AO3400A and a diode | |
+| Lights and fan | a fuse of 0.5 A each that heals itself | |
+| Trigger | LTV-217 optocoupler | ADR-001, "Two sides" |
+
+- **The board's zero does not touch its mounting screws:** the power side is tied to earth once, in the power box.
+- **An ESP32-S3-Zero or -C6-Zero fits in the same place.** Its pins suffice when the motion sensor's beat shares the trigger's pin, over a bridge that is left open here.
+
+## Pins
+
+| Pin | For |
+|---|---|
+| GP2, GP3, GP8 | CAN C: send, receive, silent |
+| GP4 to GP7 | motion sensor: data in, select, clock, data out |
+| GP9 | motion sensor: the beat it samples on |
+| GP28, GP29 | I2C: data, clock |
+| GP26 | fan |
+| GP15 | trigger |
+| GP27, GP14 | lights: clock, data |
+| GP0, GP1 | two test pads, a serial port |
+
+GP10 to GP13 are free.
+
+## Room
+
+- **50 x 34 x 1.6 mm.** Small plugs at one long edge, 15 mm free in front of them. Lugs at the other, their wires leave over it.
+- **Two M3 holes, 38 apart,** on a line 10.3 mm from the plugs' edge. The upper arm's threads are 19 apart, so that is two steps.
+- **10 mm above the board:** the highest part, a capacitor, has 7.7. **5 mm below:** parts to 2.6.
+- **Metal under it is earthed.** The terminals end flush with the underside.
