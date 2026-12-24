@@ -50,7 +50,7 @@ BEND = 5.0              # degrees: lines of plastic that turn by less are drawn 
 PIECE = 2500            # lines of plastic in one mesh; only the one being laid is sent to the graphics card again
 PLASTIC = (0.95, 0.42, 0.08)          # the one strong colour in the picture
 AT_ONCE = 6             # processes
-INK = (25, 28, 32)
+INK, PAPER = (25, 28, 32), (255, 255, 255)
 POWDER = (0.10, 0.10, 0.11, 1.0)
 NOT_IN_IT = (*tool_change.NOT_SHOWN, "power box", "emergency stop button", "hold-to-run button", "controller")       # mock-ups on the bench that play no part here
 # how the parts look: the first line of which a word is in the part's name counts; every other part keeps the simulator's colour. Metal
@@ -296,17 +296,18 @@ class Stage:
         near = near.crop((cut, 0, self.wide - cut, self.high)).resize(self.close, Image.Resampling.BILINEAR)
         edge = round(self.high * .04)
         x0, y0 = edge if self.on_left[i] else self.wide - edge - self.close[0], (self.high - self.close[1]) // 2
-        whole.paste((255, 255, 255), (x0 - 3, y0 - 3, x0 + self.close[0] + 3, y0 + self.close[1] + 3))
+        whole.paste(PAPER, (x0 - 3, y0 - 3, x0 + self.close[0] + 3, y0 + self.close[1] + 3))
         whole.paste(near, (x0, y0))
         return self.written(whole, i, t)
 
     def written(self, whole, i, t):
         x, edge = self.motions[i], round(self.high * .04)
         write, job = ImageDraw.Draw(whole), int(self.before[i] + t)
-        write.text((edge, edge * .8), x.name[:1].upper() + x.name[1:], font=self.fonts[0], fill=INK)
-        write.text((edge, edge * .8 + self.high * .055), f"{job // 3600}:{job // 60 % 60:02d}:{job % 60:02d}   {x.speed:g}x", font=self.fonts[1], fill=INK)
+        ink = PAPER if x.alone else INK             # the close view has no sky behind its title
+        write.text((edge, edge * .8), x.name[:1].upper() + x.name[1:], font=self.fonts[0], fill=ink)
+        write.text((edge, edge * .8 + self.high * .055), f"{job // 3600}:{job // 60 % 60:02d}:{job % 60:02d}   {x.speed:g}x", font=self.fonts[1], fill=ink)
         if x.caption:
-            write.text((self.wide / 2, self.high - edge), x.caption, font=self.fonts[0], fill=(255, 255, 255), anchor="mb")
+            write.text((self.wide / 2, self.high - edge), x.caption, font=self.fonts[0], fill=PAPER, anchor="mb")
         return whole
 
     def seen(self, camera_):
