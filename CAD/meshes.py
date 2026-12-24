@@ -3,6 +3,7 @@
     parts()         every drawn part: name -> dict(on, mass, centre, seen, pieces)
     looks(model)    a joint maker's own 3D model: dict(body, output), or None where its file is not there
     screws()        every screw: dict(name, on, holds, rods, mass)
+    skin()          every piece of the printed skin: name -> dict(on, colour, seen, pieces). It has no weight here
 
 Nothing here is typed in. Every part comes from its STEP file, and is made again by itself as soon as that file changes. That takes about
 half a minute, and the results are kept in CAD/.meshes. To do it by hand:  python CAD/meshes.py
@@ -42,6 +43,10 @@ def _described():
     return tomllib.loads((REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))["part"]
 
 
+def _skin_described():
+    return tomllib.loads((HERE / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]
+
+
 def _key(*sources):
     h = hashlib.sha256(f"{MADE} {COARSE} {HOLE}".encode())
     for s in sources:
@@ -54,6 +59,8 @@ def _wanted():
     out = {}
     for p in _described():
         out[f"{p['name'].replace(' ', '-')}.{_key((HERE / (p['step'] + '.step')).read_bytes(), p['name'], p['material'])}"] = ("part", p["name"])
+    for p in _skin_described():
+        out[f"{p['step'].replace('/', '-')}.{_key((HERE / (p['step'] + '.step')).read_bytes())}"] = ("skin", p["name"])
     for model, s in tomllib.loads((REPO / "arm" / "joints.toml").read_text(encoding="utf-8")).items():
         file = VENDOR / s.get("vendor_file", "none")
         if file.is_file():
@@ -83,6 +90,12 @@ def parts():
 
 def looks(model):
     return _made("joint").get(model)
+
+
+@lru_cache
+def skin():
+    made = _made("skin")
+    return {p["name"]: dict(made[p["name"]], on=p["on"], colour=p["colour"]) for p in _skin_described()}
 
 
 @lru_cache
@@ -162,6 +175,13 @@ def _part(name, to):
     return dict(mass=g.Mass() * density, centre=[c.X(), c.Y(), c.Z()], seen=to.name + ".stl", pieces=pieces(shape))
 
 
+def _skin(name, to):
+    import solids
+    shape = solids.step(HERE / (next(p["step"] for p in _skin_described() if p["name"] == name) + ".step"))
+    write_stl(to.with_name(to.name + ".stl"), triangles(shape))
+    return dict(seen=to.name + ".stl", pieces=pieces(shape))
+
+
 def _joint(model, to):
     """The maker's model in a frame of its own: x along the axis out of the output face, which is at 0. What turns is told from what stands
     still by where it is: in front of the ring and within the output's width."""
@@ -218,7 +238,7 @@ def _screws(_, to):
 def _make(name, what):
     """Makes one thing: the files it needs, and last its own, so that it counts as there only when it is whole."""
     to = KEPT / name
-    text = json.dumps({"part": _part, "joint": _joint, "screws": _screws}[what[0]](what[1], to))
+    text = json.dumps({"part": _part, "skin": _skin, "joint": _joint, "screws": _screws}[what[0]](what[1], to))
     new = to.with_name(f"{name}.{os.getpid()}.new")
     new.write_text(text, encoding="utf-8")
     new.replace(to.with_name(f"{name}.json"))

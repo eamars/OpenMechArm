@@ -1,0 +1,93 @@
+# The printed skin's pieces, for the simulator. Drawn by skin_fusion.py, which also writes the STEP files beside this one.
+# name = its name in Fusion. on = the joint whose output carries it, "bench" for what stands still.
+# The simulator shows them and leaves them out of touching and weight: sim/model.py, "skin".
+
+[[piece]]
+name = "skin, upper arm, band"
+step = "skin/upper-arm-band"
+on = "J2"
+colour = "white"
+
+[[piece]]
+name = "skin, upper arm, cap"
+step = "skin/upper-arm-cap"
+on = "J2"
+colour = "white"
+
+[[piece]]
+name = "skin, upper arm, body"
+step = "skin/upper-arm-body"
+on = "J2"
+colour = "white"
+
+[[piece]]
+name = "skin, upper arm, drum"
+step = "skin/upper-arm-drum"
+on = "J2"
+colour = "white"
+
+[[piece]]
+name = "skin, upper arm, frame"
+step = "skin/upper-arm-frame"
+on = "J2"
+colour = "black"
+
+[[piece]]
+name = "skin, forearm, front"
+step = "skin/forearm-front"
+on = "J3"
+colour = "white"
+
+[[piece]]
+name = "skin, forearm, back"
+step = "skin/forearm-back"
+on = "J3"
+colour = "white"
+
+[[piece]]
+name = "skin, forearm, frame, upper"
+step = "skin/forearm-frame-upper"
+on = "J3"
+colour = "black"
+
+[[piece]]
+name = "skin, forearm, frame, lower"
+step = "skin/forearm-frame-lower"
+on = "J3"
+colour = "black"
+
+[[piece]]
+name = "skin, wrist 1, body"
+step = "skin/wrist-1-body"
+on = "J4"
+colour = "white"
+
+[[piece]]
+name = "skin, wrist 1, cap"
+step = "skin/wrist-1-cap"
+on = "J4"
+colour = "white"
+
+[[piece]]
+name = "skin, wrist 1, seam"
+step = "skin/wrist-1-seam"
+on = "J4"
+colour = "black"
+
+[[piece]]
+name = "skin, wrist 2, shell"
+step = "skin/wrist-2-shell"
+on = "J5"
+colour = "white"
+
+[[piece]]
+name = "skin, shoulder, body"
+step = "skin/shoulder-body"
+on = "J1"
+colour = "white"
+
+[[piece]]
+name = "skin, base, body"
+step = "skin/base-body"
+on = "bench"
+colour = "white"

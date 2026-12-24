@@ -3,6 +3,7 @@
     xml = build_xml()            # the model as MuJoCo's XML text
     model, data = load_model()   # the same, loaded
     load_model(fitted={"hotend"})    # with a tool, camera or slip ring of arm/bought.toml fitted
+    load_model(skin="off")           # the printed skin: "seen" (left out, that is it), "touched" as well, or "off"
 
 What is in the model:
   - one turning joint per arm joint, with its limits, named J1..J6;
@@ -10,6 +11,7 @@ What is in the model:
     model changes with the CAD by itself. What touches is tested on convex pieces cut from the same file, "upper arm, piece 3";
   - each EYOU joint: EYOU's own 3D model to look at, where its file is there, and cylinders of its outline to touch. Its body is on
     the link that holds it, its output stage on the link it turns;
+  - the printed skin (CAD/skin), to look at only: no weight, and nothing touches it unless asked for;
   - every screw where it sits, and everything else that is bought, as plain shapes on the link that carries it, the same as in
     Fusion; wires are chains of round-ended rods;
   - the bench as a plane at z = 0;
@@ -49,6 +51,7 @@ import placing  # noqa: E402
 MM = 0.001
 
 METAL, COVER, JOINT = "0.36 0.36 0.38 1", "0.88 0.87 0.84 1", "0.13 0.13 0.15 1"     # as in Fusion: dark grey, white, the maker's black
+SKIN = {"white": COVER, "black": "0.1 0.1 0.11 1"}
 SEEN, TOUCHED = 'group="2" contype="0" conaffinity="0"', 'group="3" mass="0"'
 
 
@@ -72,6 +75,18 @@ def _parts():
         geoms = [f'<geom name="{name}" type="mesh" mesh="{slug}" mass="{p["mass"]:.6g}" rgba="{colour}" {SEEN}/>']
         assets = [f'<mesh name="{slug}" file="{meshes.KEPT / p["seen"]}" scale="{MM} {MM} {MM}" inertia="exact"/>']
         for i, corners in enumerate(p["pieces"], 1):
+            geoms.append(f'<geom name="{name}, piece {i}" type="mesh" mesh="{slug}_{i}" rgba="{colour}" {TOUCHED}/>')
+            assets.append(f'<mesh name="{slug}_{i}" vertex="{_v(np.ravel(corners))}" inertia="convex"/>')
+        yield p["on"], geoms, assets
+
+
+def _skin(touched):
+    """The printed skin, piece by piece: (the link it is on, its geoms, its meshes). It has no weight."""
+    for name, p in meshes.skin().items():
+        slug, colour = name.replace(" ", "_").replace(",", ""), SKIN[p["colour"]]
+        geoms = [f'<geom name="{name}" type="mesh" mesh="{slug}" mass="0" rgba="{colour}" {SEEN}/>']
+        assets = [f'<mesh name="{slug}" file="{meshes.KEPT / p["seen"]}" scale="{MM} {MM} {MM}" inertia="shell"/>']
+        for i, corners in enumerate(p["pieces"] if touched else (), 1):
             geoms.append(f'<geom name="{name}, piece {i}" type="mesh" mesh="{slug}_{i}" rgba="{colour}" {TOUCHED}/>')
             assets.append(f'<mesh name="{slug}_{i}" vertex="{_v(np.ravel(corners))}" inertia="convex"/>')
         yield p["on"], geoms, assets
@@ -149,7 +164,9 @@ def _screws(there):
                         f'mass="{g["mass"] * v / sum(volume):.4g}" {colour}/>' for i, ((a, b, d), v) in enumerate(zip(g["rods"], volume))]
 
 
-def build_xml(tool: str = "", world: str = "", extra: str = "", fitted=()) -> str:
+def build_xml(tool: str = "", world: str = "", extra: str = "", fitted=(), skin="seen") -> str:
+    if skin not in ("off", "seen", "touched"):
+        raise ValueError(f"skin is off, seen or touched, not {skin}")
     arm = tomllib.loads((REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))
     catalogue = tomllib.loads((REPO / "arm" / "joints.toml").read_text(encoding="utf-8"))
     joints = arm["joint"]
@@ -157,7 +174,7 @@ def build_xml(tool: str = "", world: str = "", extra: str = "", fitted=()) -> st
     geoms = {name: [] for name in order}
 
     assets = []
-    for on, made, seen in _parts():
+    for on, made, seen in [*_parts(), *(_skin(skin == "touched") if skin != "off" else ())]:
         geoms[on] += made
         assets += seen
     for i, j in enumerate(joints):
@@ -229,8 +246,8 @@ def build_xml(tool: str = "", world: str = "", extra: str = "", fitted=()) -> st
     return "\n".join(lines) + "\n"
 
 
-def load_model(tool: str = "", world: str = "", extra: str = "", fitted=()):
-    model = mujoco.MjModel.from_xml_string(build_xml(tool, world, extra, fitted))
+def load_model(tool: str = "", world: str = "", extra: str = "", fitted=(), skin="seen"):
+    model = mujoco.MjModel.from_xml_string(build_xml(tool, world, extra, fitted, skin))
     return model, mujoco.MjData(model)
 
 

@@ -44,7 +44,7 @@ def sources(step):
         arm = CAD.parent / "arm"
         texts = [_text(p) for p in (arm / "bought.toml", arm / "bought.py", arm / "wiring.toml", arm / "wiring.py", arm / "arm.toml", arm / "joints.toml", CAD / "dims.py", CAD / "screws.py", CAD / "mounts.py", CAD / "fasteners.py",
                                       CAD / "bought" / "write_steps.py")]
-        texts += [hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(CAD.glob("*/*.step")) if p.parent.name != "bought"]
+        texts += [hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(CAD.glob("*/*.step")) if p.parent.name not in ("bought", "skin")]
     else:
         texts = [_text(CAD / "dims.py"), _text(CAD / "parts_fusion.py"), _text(CAD / group / f"{group}_fusion.py"),
                    _joints(), _places(), repr(mounts.of(Path(step).stem.replace("-", " ")))]

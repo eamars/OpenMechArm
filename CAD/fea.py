@@ -267,7 +267,7 @@ def link(name, size):
 
 def inputs():
     """A fingerprint of everything the result depends on."""
-    files = [*sorted(HERE.rglob("*.step")), HERE / "dims.py", HERE / "fea.py", HERE.parent / "arm" / "joints.toml", HERE.parent / "arm" / "arm.toml"]
+    files = [*(p for p in sorted(HERE.rglob("*.step")) if p.parent.name != "skin"), HERE / "dims.py", HERE / "fea.py", HERE.parent / "arm" / "joints.toml", HERE.parent / "arm" / "arm.toml"]
     return hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()
 
 

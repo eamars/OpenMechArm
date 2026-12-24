@@ -4,6 +4,7 @@ the forearm's and the wrist's.
 Runs inside Fusion (its own Python), with `OpenMechArm assembly` open and active.
 
   build()   draws the parts as components of the assembly, replacing any drawn before; build("forearm") only that section
+  export("skin, forearm, back")   writes that piece's STEP file beside this script, for the simulator (pieces.toml). One piece a call
 
 The look follows the owner's reference picture: closed bodies with a few large flat faces, round at the joints, one dark groove where
 two bodies meet. Nothing here carries load (docs/mechanics.md, "The skin"). This is the shape only: how it is
@@ -49,6 +50,7 @@ Every screw is M3 x 10. To run it through the Fusion MCP, send a script whose ru
 import importlib
 import math
 import sys
+import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -762,3 +764,12 @@ def build(*sections):
         light, dark, _ = SECTIONS[name]
         pf.draw(light(), "White")
         pf.draw(dark(), "Black")
+
+
+def export(name):
+    """Write one piece's STEP file."""
+    dsn = pf.design()
+    step = next(p["step"] for p in tomllib.loads((HERE / "pieces.toml").read_text(encoding="utf-8"))["piece"] if p["name"] == name) + ".step"
+    part = pf.tagged(dsn.rootComponent, pf.ATTR_PART)[name].component
+    dsn.exportManager.execute(dsn.exportManager.createSTEPExportOptions(str(HERE.parent / step), part))
+    pf.stamp.write([step])

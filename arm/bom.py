@@ -71,7 +71,7 @@ def names():
     import model
     out = set()
     for fitted in bought.FITTINGS:
-        m, _ = model.load_model(fitted=fitted)
+        m, _ = model.load_model(fitted=fitted, skin="off")
         out |= {m.geom(i).name for i in range(m.ngeom)} | {s["name"] for s in bought.shapes(fitted)}
     return {n for n in out if n and n != "bench"}
 
@@ -143,7 +143,7 @@ def check(bom):
                 if not any(s.startswith(n) for s in shapes):
                     bad.append(f"{r['sku']}: nothing is drawn as '{n}'")
     files = {p.relative_to(REPO / "CAD").as_posix() for p in (REPO / "CAD").rglob("*.step")}
-    bad += [f"CAD/{f} is drawn and has no line" for f in sorted(files - parts) if not f.startswith("bought/")]
+    bad += [f"CAD/{f} is drawn and has no line" for f in sorted(files - parts) if not f.startswith(("bought/", "skin/"))]        # the skin is not settled yet
     bad += [f"'{s}' is drawn and has no line" for s in sorted(shapes) if not s.startswith((*heads, "wires, "))]
     return bad
 

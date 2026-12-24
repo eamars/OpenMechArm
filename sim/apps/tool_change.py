@@ -4,6 +4,7 @@
     python sim/apps/tool_change.py "take hotend" "level"    only these
     python sim/apps/tool_change.py --print=<folder>         only the ways to and from a print, joined to <folder>/path.npz of toolpath/generate.py and checked
                                                             against the finished print. Again whenever that path was made again. Left out: out/toolpath/3DBenchy
+    python sim/apps/tool_change.py --skin                   checks them with the arm's printed skin in the way as well. Writes nothing
     python sim/apps/tool_change.py --view "take hotend"     shows one in MuJoCo's viewer, in real time
 
 The holders, where they stand and how fast the arm moves are in tool_change.toml, next to this file. It is a proposal: see there.
@@ -56,7 +57,7 @@ KINDS = ("travel", "take", "let go", "touch")
 PROPOSED = dict(RING_LEVERS=[0.0, 180.0], RESTS=[13.5, 136.5, 193.5, 316.5])       # against CAD/dims.py: 45 degrees further round
 LOBE = 5.0                      # the tool plate's one lobe more, degrees
 METAL, STEEL, HOLD, DARK = "0.74 0.76 0.79 1", "0.15 0.15 0.17 1", "0.93 0.55 0.13 1", "0.12 0.12 0.14 1"
-NOT_SHOWN = ("fixed camera", "filament path, spool")        # on the bench, their places are not settled: still in the way, not in the picture
+NOT_SHOWN = ("fixed camera", "filament path, spool", "forearm board")       # their place or shape is not settled: still in the way, not in the picture
 FACE = np.eye(4)                # the tool face in the arm's zero pose
 FACE[:3, 3], FACE[:3, :3] = (lambda f: (f[0], f[1]))(bought.all_frames()["tool face"])
 TIP = {0: np.eye(4), 1: printer.tool_pose(), 2: kinematics.pose([1, 0, 0], [0, 0, 1], [0, 0, 75.0])}
@@ -238,7 +239,7 @@ def tool_xml(tool, assets):
     return f'<body name="{TOOLS[tool]}" gravcomp="1"><freejoint name="{TOOLS[tool]}"/>' + "\n".join(geoms) + "</body>\n", bench
 
 
-def scene_xml(extra_world=""):
+def scene_xml(extra_world="", skin="seen"):
     made, assets, tools, bench = proposed(), [], "", []
     for n, p in made.items():
         slug = "holder" if n == "holder" else "proposed_" + n.replace(" ", "_")
@@ -249,7 +250,7 @@ def scene_xml(extra_world=""):
         tools, bench = tools + text, bench + more
     assets = [a for a in assets if not a.startswith('<mesh name="tool_plate"')]        # the proposed one is shown instead
     world = printer.world_xml() + "".join(holder_xml(n, a) for n, a in HOLDERS["at"].items()) + "\n".join(bench) + tools + extra_world
-    lines = arm_model.build_xml(world=world).splitlines()
+    lines = arm_model.build_xml(world=world, skin=skin).splitlines()
     drawn = lambda line, part: line.lstrip().startswith((f'<geom name="{part}"', f'<geom name="{part}, piece'))
     lines = [line for line in lines if not drawn(line, "lock ring") and not drawn(line, "tool flange")]
     def geoms(part, colour):
@@ -268,8 +269,8 @@ def scene_xml(extra_world=""):
     return text.replace("</contact>", apart + "</contact>", 1)
 
 
-def scene(extra_world=""):
-    m = mujoco.MjModel.from_xml_string(scene_xml(extra_world))
+def scene(extra_world="", skin="seen"):
+    m = mujoco.MjModel.from_xml_string(scene_xml(extra_world, skin))
     for g in range(m.ngeom):
         if m.geom(g).name.startswith(NOT_SHOWN):
             m.geom_rgba[g, 3] = 0.0
@@ -504,13 +505,13 @@ JOINING = ["to the print", "from the print"]
 MAY_TOUCH = {("hot plate", "touch probe, tip")}         # that is what it is for
 
 
-def check(motion_, name):
+def check(motion_, name, skin="seen"):
     """Runs a motion through the simulator. Returns (what is wrong, what is worth knowing)."""
-    m, d = scene(finished_print() if name == "from the print" else "")
+    m, d = scene(finished_print() if name == "from the print" else "", skin)
     names = [m.geom(g).name for g in range(m.ngeom)]
     m.geom_margin[:] = 0.001            # contacts are told from 2 mm on
     tools, rings, rows = np.array(motion_.tools), np.array(motion_.rings), np.array(motion_.rows)
-    things = ("holder", "hot plate", "plate stand", "finished print", "bench")
+    things = ("holder", "hot plate", "plate stand", "finished print", "bench", "skin, base")
     owner = lambda n: next((t for t in TOOLS[1:] if n.startswith(t) or (t == "hotend" and n.startswith(("tool plate", "extruder", "nozzle", "filament path, tube at")))), None)
     touching, near = {}, (9.0, "")
     for i, (q, tool, ring) in enumerate(zip(rows, tools, rings)):
@@ -552,11 +553,11 @@ def save(motion_, name, facts):
     return folder / "path.npz"
 
 
-def work(name, folder):
+def work(name, folder, skin):
     printed(folder)
     motion_ = MOTIONS[name]()
-    wrong, facts = check(motion_, name)
-    return name, wrong, facts, save(motion_, name, {**facts, "wrong": wrong})
+    wrong, facts = check(motion_, name, skin)
+    return name, wrong, facts, OUT / name / "path.npz" if skin == "touched" else save(motion_, name, {**facts, "wrong": wrong})
 
 
 def view(name):
@@ -579,7 +580,7 @@ def main() -> int:
     names = [a for a in sys.argv[1:] if not a.startswith("--")]
     unknown = [n for n in names if n not in MOTIONS]
     folder = next((a.partition("=")[2] for a in sys.argv[1:] if a.startswith("--print=")), None)
-    if unknown or [a for a in sys.argv[1:] if a.startswith("--") and a != "--view" and not a.startswith("--print=")]:
+    if unknown or [a for a in sys.argv[1:] if a.startswith("--") and a not in ("--view", "--skin") and not a.startswith("--print=")]:
         print(f"The motions are: {', '.join(MOTIONS)}\n\n{__doc__}")
         return 2
     if folder is not None:
@@ -595,7 +596,7 @@ def main() -> int:
     scene_xml()                         # whatever has to be taken in from the CAD is taken in once, before the others ask for it
     names, bad = names or [n for n in MOTIONS if n not in JOINING or PRINTED.exists()], 0
     with ProcessPoolExecutor(min(4, len(names))) as pool:
-        for name, wrong, facts, file in pool.map(work, names, [PRINTED.parent] * len(names)):
+        for name, wrong, facts, file in pool.map(work, names, [PRINTED.parent] * len(names), ["touched" if "--skin" in sys.argv else "seen"] * len(names)):
             bad += bool(wrong)
             print(f"{name}: {facts['seconds']} s. {'NOT GOOD' if wrong else 'Nothing touches'}; nearest {facts['nearest_mm']} mm"
                   f"{' (' + facts['nearest'] + ')' if facts['nearest'] else ''}; joints up to {100 * facts['joint_speed_share']:.0f} % of their speed. {file.relative_to(REPO).as_posix()}")

@@ -76,10 +76,10 @@ def main() -> int:
     m, d, pieces, looks = in_the_simulator()
     drawn = solids.parts()
 
-    listed = {p["step"] for p in [*meshes._described(), *tomllib.loads((solids.REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))["tool_part"]]}
+    listed = {p["step"] for p in [*meshes._described(), *meshes._skin_described(), *tomllib.loads((solids.REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))["tool_part"]]}
     for f in sorted(meshes.HERE.glob("*/*.step")):
         if f.parent.name != "bought" and f"{f.parent.name}/{f.stem}" not in listed:
-            wrong.append(f"{f.parent.name}/{f.name} is drawn, but arm/arm.toml does not list it: the simulator does not have it")
+            wrong.append(f"{f.parent.name}/{f.name} is drawn, but arm/arm.toml (the skin: CAD/skin/pieces.toml) does not list it: the simulator does not have it")
     order = ["bench"] + [j.name for j in map(m.joint, range(6))]
     for name in sorted(set(drawn) ^ {p for p in pieces}):
         wrong.append(f"{name} is in only one of the two, CAD and simulator")

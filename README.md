@@ -5,7 +5,7 @@ with the tool face 640 mm out from its base axis.
 
 ![The arm as drawn, from both sides](docs/pictures/arm.png)
 
-Dark: metal and joints. Red and yellow: wires and what holds them. Green: boards; the big box on the forearm is the room kept free for one that is not designed yet. The printed skin is not drawn yet. Blue: cameras, mock-ups for now. Orange: the hard stops' rubber rings.
+Dark: metal and joints. Red and yellow: wires and what holds them. Green: boards; the big box on the forearm is the room kept free for one that is not designed yet. The printed skin is left out. Blue: cameras, mock-ups for now. Orange: the hard stops' rubber rings.
 
 ## Where it stands, 2026-12-24
 
