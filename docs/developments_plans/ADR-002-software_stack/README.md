@@ -1,15 +1,15 @@
 # ADR-002: the software stack
 
-**Status:** 2 to 5 decided on 2026-12-25; 1 waits for the owner. The boards themselves are [ADR-001](../ADR-001-hardware_stack/).
-**Closed when** the owner has decided 1, and the whole chain moves the simulated arm: a job on the computer, the control board's firmware, simulated joints on simulated lines, with every rule of [`todo.md`](../../todo.md), section 5, shown to hold.
+**Status:** decided, 2026-12-25; being built. The boards themselves are [ADR-001](../ADR-001-hardware_stack/).
+**Closed when** the whole chain moves the simulated arm: a job on the computer, the control board's firmware, simulated joints on simulated lines, with every rule of [`todo.md`](../../todo.md), section 5, shown to hold.
 
 ![What runs where](stack.svg)
 
 ## The decisions
 
-| | Recommended | The other way, and what it costs | |
+| | Decided | The other way, and what it costs | |
 |---|---|---|---|
-| **1. Who speaks to the joints** | The control board, 500 times a second. The Jetson works out the path and sends it 0.2 s early | The Jetson does it all, one program less. Then a held-up Jetson jolts the arm, and a restart ends the job | **waits for the owner** |
+| **1. Who speaks to the joints** | The control board, 500 times a second. The Jetson works out the path and sends it 0.2 s early | The Jetson does it all, one program less. Then a held-up Jetson jolts the arm, and a restart ends the job | decided by the owner, 2026-12-25 |
 | **2. The language on our own line** | CANopen, the joints' own, for our boards and tools too. Only the small part we need | A protocol of our own: shorter messages, but a second thing to write, to simulate and to learn | decided 2026-12-25 |
 | **3. What is recorded** | Everything as it happened, one file a job (MCAP). The training set (LeRobot) is made from it on the workstation | Straight into the training format: one step less, but its picture rate and choice of data are fixed for good on the day of recording | decided 2026-12-25 |
 | **4. The Jetson's programs** | Python, plain Linux, no ROS | C++: nothing here needs its speed, and planner and simulator are in Python already. ROS 2 brings ready planners and viewers, and ties us to its versions, its messages and its way of starting | decided 2026-12-25 |
