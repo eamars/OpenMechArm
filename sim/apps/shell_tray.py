@@ -338,9 +338,10 @@ def pieces():
     """The powder job's motions that are not the powder's: name -> (motion, further columns and keys for the film)."""
     import tool_change as tc
     film = lambda caption, **more: dict(scene=np.array("trickler"), caption=np.array(caption), **more)
-    seen, look = look_over()
+    (seen, look), finding = look_over(), find()
+    ball = np.array([(tc.ARM.fk(np.radians(q)) @ tc.TIP[2])[:3, 3] for q in finding.rows])
     return {"take touch probe": (tc.take(2), film("The arm takes the touch probe")),
-            "find the block": (find(), film("Three touches tell where the shells stand. Blue: where they were expected")),
+            "find the block": (finding, film("Three touches tell where the shells stand. Blue: where they were expected", look_at_mm=ball)),
             "put back touch probe": (tc.let_go(2), film("The probe goes back")),
             "take gripper": (tc.take(3), film("The arm takes the gripper")),
             "put back gripper": (tc.let_go(3), film("The gripper goes back")),
