@@ -18,12 +18,12 @@ What it reads from a motion's file:
     scene                                   the program in sim/apps in whose room the motion plays; left out: tool_change. All motions of a film play in one. It has
                                             scene_xml(), and place(m, d, row), which puts everything where one row of the file has it. row = {column: its value}
     powder_mm, kernel_mm                    row x kernel x (x, y, z), and the kernels' diameter: drawn as balls, and where the last row leaves them they stay
-    look_at_mm                              row x (x, y, z): what the close view looks at, from above. Left out: the nozzle over a print, else the tool face
+    look_at_mm                              row x (x, y, z): what the close view looks at. Left out: the nozzle over a print, else the tool face
     caption                                 one line of text at the bottom
     view                                    "close": the close view alone, over the whole picture
 
 Each motion has to begin where the one before ended, or nothing is written. Top left: the motion's folder, the time the job itself has taken so far, and how
-many times faster than that it is shown. On the right: a close view of the nozzle or the tool.
+many times faster than that it is shown. On the right, or on the left where it would hide the tool: a close view of the nozzle or the tool.
 """
 
 from __future__ import annotations
@@ -52,13 +52,13 @@ PLASTIC = (0.95, 0.42, 0.08)          # the one strong colour in the picture
 AT_ONCE = 6             # processes
 INK = (25, 28, 32)
 POWDER = (0.10, 0.10, 0.11, 1.0)
-CLOSE = (0.46, 0.60)    # the close view's share of the picture's width and height
 NOT_IN_IT = (*tool_change.NOT_SHOWN, "power box", "emergency stop button", "hold-to-run button", "controller")       # mock-ups on the bench that play no part here
 # how the parts look: the first line of which a word is in the part's name counts; every other part keeps the simulator's colour. Metal
 # shines, the rest is matt
 LOOKS = (
     (("skin, upper arm, frame", "skin, forearm, frame", "skin, wrist 1, seam"), (0.09, 0.09, 0.10), "matt"),
     (("skin",), (0.96, 0.96, 0.96), "matt"),
+    (("cup", "lid", "funnel", "hopper"), (0.86, 0.89, 0.92), "matt"),              # see-through ones stay so
     (("screw", "pin "), (0.06, 0.06, 0.065), "matt"),
     (("wire", "plug", "trunk", "clamp", "strap", "saddle", "cradle", "elbow bridge", "stop ring"), (0.13, 0.13, 0.14), "matt"),
     (("board", "converter", "motion sensor"), (0.10, 0.21, 0.17), "matt"),
@@ -73,10 +73,12 @@ LOOKS = (
       "upper arm", "forearm", "wrist bracket", "tool flange"), (0.80, 0.81, 0.83), "metal"),
 )
 # where the pictures are taken from: a point it looks at, distance in mm, then MuJoCo's azimuth and elevation in degrees
-WHOLE = {"tool_change": ((420.0, 230.0, 205.0), 960.0, 135.0, -18.0)}         # a scene that is not here gets this one
+# for each scene the whole view, and the close view's share of the picture's width and height. A scene that is not here gets the first one
+VIEWS = {"tool_change": (((420.0, 230.0, 205.0), 960.0, 135.0, -18.0), (0.46, 0.60)),
+         "trickler": (((-49.0, 132.0, 150.0), 1150.0, 250.0, -24.0), (0.36, 0.56))}
 PRINT_VIEW = (120.0, 240.0, -20.0)                  # looks at the print, as high as it has grown
 TOOL_VIEW = (320.0, 180.0, -14.0)                   # looks at the tool face, from outside towards J1: its azimuth turns with the arm
-POINT_VIEW = (170.0, 135.0, -50.0)                  # looks down at the point a file names
+POINT_VIEW = (230.0, 215.0, -30.0)                  # looks at the point a file names, from the side the arm does not reach over
 
 
 class Motion:
@@ -225,7 +227,7 @@ def joined(motions):
         off = np.abs(a.q[-1] - b.q[0]).max()
         if off > JUMP or a.tool[-1] != b.tool[0]:
             held = f", and the arm holds {tool_change.TOOLS[a.tool[-1]]}, then {tool_change.TOOLS[b.tool[0]]}" if a.tool[-1] != b.tool[0] else ""
-            hint = ". For a new print the ways to and from it have to be made again: sim/apps/tool_change.py, --print" if a.lines or b.lines else ""
+            hint = ". For a new print the ways to and from it have to be made again: sim/apps/tool_change.py --print=<its folder> --out=<a folder>" if a.lines or b.lines else ""
             raise SystemExit(f"'{b.name}' does not begin where '{a.name}' ends: a joint is {off:.2f} degrees off{held}{hint}")
 
 
@@ -260,7 +262,18 @@ class Stage:
         room = m.ngeom + sum(x.powder.shape[1] for x in motions if x.powder is not None) + 1000
         self.renderer = mujoco.Renderer(m, self.high, self.wide, max_geom=max(10000, room))
         self.fonts = [ImageFont.load_default(size=round(self.high * s)) for s in (.040, .030)]
-        self.close = (round(self.wide * CLOSE[0]), round(self.high * CLOSE[1]))
+        self.whole, share = VIEWS.get(motions[0].scene, VIEWS["tool_change"])
+        self.close = (round(self.wide * share[0]), round(self.high * share[1]))
+        self.on_left = [self.hides_tool(x) for x in motions]
+
+    def hides_tool(self, x):
+        """Whether the tool would work behind the close view if that stood on the right, as it does else."""
+        (look, distance, azimuth, elevation), arm = self.whole, tool_change.ARM
+        a, e = np.radians((azimuth, elevation))
+        ahead, right = np.array([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)]), np.array([np.sin(a), -np.cos(a), 0.0])
+        at = np.array([arm.fk(np.radians(q))[:3, 3] for q in x.q[::max(1, len(x.q) // 200)]]) - (np.array(look) - distance * ahead)
+        across = 0.5 + at @ right / (at @ ahead) / (2 * np.tan(np.radians(self.m.vis.global_.fovy / 2)) * self.wide / self.high)
+        return bool((across > 1 - 0.03 - self.close[0] / self.wide).mean() > 0.25)
 
     def picture(self, now):
         """The film's picture at this second."""
@@ -278,11 +291,11 @@ class Stage:
         self.kernels = [(o.powder[row if k == i else -1], o.kernel) for k, o in enumerate(self.motions[:i + 1]) if o.powder is not None]
         if x.alone:
             return self.written(Image.fromarray(self.seen(self.view_of(i, row))), i, t)
-        whole, near = (Image.fromarray(self.seen(c)) for c in (camera(*WHOLE.get(x.scene, WHOLE["tool_change"])), self.view_of(i, row)))
+        whole, near = (Image.fromarray(self.seen(c)) for c in (camera(*self.whole), self.view_of(i, row)))
         cut = round((self.wide - self.high * self.close[0] / self.close[1]) / 2)
         near = near.crop((cut, 0, self.wide - cut, self.high)).resize(self.close, Image.Resampling.BILINEAR)
         edge = round(self.high * .04)
-        x0, y0 = self.wide - edge - self.close[0], (self.high - self.close[1]) // 2
+        x0, y0 = edge if self.on_left[i] else self.wide - edge - self.close[0], (self.high - self.close[1]) // 2
         whole.paste((255, 255, 255), (x0 - 3, y0 - 3, x0 + self.close[0] + 3, y0 + self.close[1] + 3))
         whole.paste(near, (x0, y0))
         return self.written(whole, i, t)
