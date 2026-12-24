@@ -1,6 +1,6 @@
 # Control board: what it must do
 
-**Draft, 2026-12-25.** It counts on [ADR-001](../../../docs/developments_plans/ADR-001-hardware_stack/README.md), which is not decided yet. It also holds only while this board alone streams to all six joints, which ADR-003 decides. Not drawn before both are.
+What it rests on is decided in [ADR-001](../../../docs/developments_plans/ADR-001-hardware_stack/README.md). It holds as long as this board alone streams to all six joints, whether or not another one watches it (ADR-003).
 
 One a machine, on the base plate behind the arm. It speaks to the joints 500 times a second, stops them on a fault, and gives the clock. Its firmware is `Firmware/control/`; what that does is [ADR-002](../../../docs/developments_plans/ADR-002-software_stack/README.md).
 
@@ -11,13 +11,14 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 | Its own supply | 9 to 20 V from the Jetson's power brick, branched off before the Jetson, so that a Jetson restart does not touch it | control |
 | Jetson, first way | the module's USB plug. The cable carries no 5 V | control |
 | Jetson, second way | serial, 3.3 V: send, receive, zero, and the Jetson's own 3.3 V, which feeds the part in between | control |
-| Triggers | three pairs: two low cameras, the mast's. Voltage unknown until a camera is measured, so it is set by a part, 1.8 to 5 V | control |
+| Triggers | three pairs: two low cameras, the mast's. Open outputs that only pull down, for up to 5 V. The resistor that pulls up sits at the camera, on the camera's own voltage. Not isolated: both ends are on the control side | control |
 | Lights | 5 V, zero, clock, data | control |
 | Power box | three signals of 24 V: the safety relay's two quick contacts, and "48 V is there". A fourth is free. With them the power side's zero | power |
 | CAN A, B, C | a pair each, to the arm. 120 Ω on this board for each | power |
 
 - **Every plug latches,** and no two that could be swapped with harm have the same number of pins.
 - **No 48 V comes to this board.**
+- **Nothing earthed is plugged in while the 48 V is on,** a debug probe least of all (ADR-001, section 1). The board says so in print beside the probe's pads.
 
 ## What it must stand
 

@@ -1,7 +1,7 @@
 # ADR-001: the hardware stack
 
-**Status:** 1 to 5 decided by the master coordinator for the owner, 2026-12-25; 6 waits. The software on it is [ADR-002](../ADR-002-software_stack/).
-**Closed when** 6 is decided, and what each board has to do is written in its folder under `Hardware/boards/`.
+**Status:** all six decided by the master coordinator for the owner, 2026-12-25. The software on it is [ADR-002](../ADR-002-software_stack/).
+**Closed when** what each board has to do is written in its folder under `Hardware/boards/`.
 **Waits for ADR-003,** whether the boards on the arm take part in the control: which CAN lines the T boards and the forearm board are on, and whether one of ours may stop the arm. Those two are not drawn before.
 
 ![The two sides, and where they meet](two-sides.svg)
@@ -17,7 +17,7 @@
 | **3. The cameras** | Six alike, with a trigger. No more than four send at a time: wrist, shoulder and mast for a policy, low ones and mast for a print | All six at once: a Jetson for $3,499, or an extra USB card | Pictures on the joints' clock. Colour, no smear. What one computer can take in |
 | **4. Where large models run** | On the workstation, over the network. The Jetson runs the small ones (ACT, SmolVLA) itself | All on the Jetson: a Thor kit, $5,499. The price of the chosen way: with the workstation off, the arm has only its small models | Memory: about 5 of 8 GB are left beside our own programs, and pi0.5 alone takes 5.4. Speed. Price |
 | **5. Which Jetson** | The Orin Nano Super kit, $399 | Orin NX 16 GB, $999 more, into the same kit: twice the memory, hardly faster. We take it when memory runs short | What it runs and records at once. What a wrong choice costs: one module, nothing else changes |
-| **6. The motion sensors** (the owner wants one on every board on the arm, 2026-12-25). **Recommended, not decided** | Raw turning rate and acceleration, 125 a second from each board, sampled on the control board's beat: ST's LSM6DSV16X | A part that works out the direction itself, like the BNO085 from two of the owner's projects. Less to do for us, but it samples when it likes, its answer comes about 4 ms late, and it does not know what the joints do | Can a sample be put on the joints' clock. What can still be worked out later. Load on the line |
+| **6. The motion sensors** (the owner wants one on every board on the arm, 2026-12-25) | Raw turning rate and acceleration, 125 a second from each board, sampled on the control board's beat: ST's LSM6DSV16X | A part that works out the direction itself, like the BNO085 from two of the owner's projects. Less to do for us, but it samples when it likes, its answer comes about 4 ms late, and it does not know what the joints do | Can a sample be put on the joints' clock. What can still be worked out later. Load on the line |
 
 ## 1. The two sides
 
