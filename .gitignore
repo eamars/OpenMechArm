@@ -10,3 +10,9 @@ CAD/.meshes/
 
 # pictures the checks and studies draw; run them again to get them
 out/
+
+# KiCad: what a window looked like, and its own copies
+*.kicad_prl
+fp-info-cache
+*-backups/
+~*.lck
