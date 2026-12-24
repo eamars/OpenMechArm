@@ -3,7 +3,7 @@
 # Which joint is on which line is not here: arm/wiring.toml, "calls". Turning, speed and torque limits: arm/arm.toml.
 # Objects are named by their index in EYOU's communication manual (Hardware/vendor/manuals), chapter 7.
 #
-# Only the joints' two lines so far. Our own boards' line comes with docs/developments_plans/ADR-002-software_stack.
+# These are the joints' two lines. What our own boards' line is to carry: docs/developments_plans/ADR-002-software_stack.
 
 [controller]
 node = 127                  # its number on every joint line. The joints watch the heartbeat of this one

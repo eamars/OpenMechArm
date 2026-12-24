@@ -47,7 +47,7 @@ The emergency stop needs neither of them ([`safety.md`](../../safety.md)). If th
 
 ## 2. The joints
 
-EYOU's library is not used: it comes compiled, for Linux and Windows, not for the RP2350. What we need of the protocol is small, and written down once in [`arm/buses.toml`](../../../arm/buses.toml): who is on which line, what goes round every 2 ms, and what each joint must be set to.
+EYOU's library is not used: it comes compiled, for Linux and Windows, not for the RP2350. What we need of the protocol is small, and written down once in [`arm/buses.toml`](../../../arm/buses.toml): each joint's number, what goes round every 2 ms, and what each joint must be set to.
 
 | Rule (`todo.md`, section 5) | How it is kept | Shown in simulation |
 |---|---|---|
@@ -79,7 +79,7 @@ EYOU's library is not used: it comes compiled, for Linux and Windows, not for th
 
 ## 4. One clock
 
-The control board's. Its sync goes out on all lines every 2 ms, numbered. On every 20th the board nearest to each camera gives it its pulse: 25 pictures a second, at most 0.14 ms late, with no pulse wire through the arm. A picture belongs to its sync, so it does not matter when it reaches the Jetson. Its instant is the pulse, plus the camera's own delay, plus half the exposure: the delay is one figure for each type of camera and is recorded with every job. A camera without a trigger input, like the wrist's Wi-Fi one and the one listed for the mast today, only has its time of arrival: good to look at, not to train on.
+The control board's. Its sync goes out on all lines every 2 ms, numbered. On every 20th the board nearest to each camera gives it its pulse: 25 pictures a second, at most 0.14 ms late, with no pulse wire through the arm. A picture belongs to its sync, so it does not matter when it reaches the Jetson. Its instant is the pulse, plus the camera's own delay, plus half the exposure: the delay is one figure for each type of camera and is recorded with every job. A camera without a trigger input, like the wrist's Wi-Fi one and the one `BOM.csv` lists for the mast, only has its time of arrival: good to look at, not to train on.
 
 ## 5. Recording
 
@@ -108,17 +108,17 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
 ![The same programs, real or simulated](proof.svg)
 
 - **The firmware is C, one folder a board, and everything that touches the chip is in one thin layer,** as in the owner's trickler. That layer exists for the RP2350, for the PC, and later for the ESP32.
-- **Built today:** the lines with their true frame lengths, the joints from EYOU's papers, the arm underneath. EYOU's worked example is answered frame by frame. `python sim/bus_check.py`, 9 s. A second reader has checked it against the papers.
-- **It joins `check.py`:** first these joints, then the firmware on them, then today's powder and printing jobs through the whole chain.
+- **What there is:** the lines with their true frame lengths, the joints from EYOU's papers, the arm underneath. EYOU's worked example is answered frame by frame. `python sim/bus_check.py`, 9 s. A second reader went through it with the papers, and what that found is worked in.
+- **All of it runs in `check.py`:** these joints first, then the firmware on them, then the powder and printing jobs through the whole chain.
 - **What it cannot show:** can2040's timing on the chip, and the joints' true smoothness. Both are the first things on the bench.
 
 ## 8. In which order
 
 | Step | Done when |
 |---|---|
-| 1. Simulated joints and lines | done, 2026-12-25 |
+| 1. Simulated joints and lines | done: `sim/bus_check.py` passes |
 | 2. The control board's firmware, on the PC | it passes `sim/bus_check.py` in place of the stand-in there |
-| 3. Path from the computer, the planner's test, the speed rule | the printing motion of today runs through it, and a stopped computer costs nothing but time |
+| 3. Path from the computer, the planner's test, the speed rule | the simulator's printing job runs through it, and a stopped computer costs nothing but time |
 | 4. Our own line: T boards, forearm board, tool | a tool change and a wrong tool, in simulation |
 | 5. Recorder, and the way into the training format | a recorded job is read back by LeRobot on the workstation |
 | 6. Interface and web page | an agent that knows nothing but the address runs a job on the simulated arm |
