@@ -73,7 +73,7 @@ EYOU's library is not used: it comes compiled, for Linux and Windows, not for th
 
 - **Each board is a CANopen device like a joint,** with its number, a heartbeat, settings and faults. One piece of code speaks to all, one simulation covers all.
 - **All lines beat together.** The control board sends its sync on the three lines at one instant, so the extruder, the lights and the sensors keep step with the joints.
-- **The tool has a line of its own behind the forearm board** (ADR-001 has the last word), which passes on what is meant for it. It serves the isolation, keeps a broken tool off our boards, and lets a bought part with its own protocol, like the gripper's motor, sit there without disturbing anyone.
+- **The tool has a line of its own behind the forearm board** ([ADR-001](../ADR-001-hardware_stack/)), which passes on what is meant for it. It serves the isolation, keeps a broken tool off our boards, and lets a bought part with its own protocol, like the gripper's motor, sit there without disturbing anyone.
 - **A tool says who it is** when its 24 V comes on: kind, version, number. Its weight, tip and limits stay in `arm/`; an unknown tool is refused. A tool without electronics is known by its resistor.
 - **Lights** take a colour, a pattern and a brightness, not single LEDs. The arm shows its state with them, the same way everywhere: standing, moving, waiting for a person, fault.
 - **New firmware goes over the line,** about 20 s a board, into a second slot. It counts as good once the control board has spoken with it; otherwise the board goes back by itself. The RP2350 has the two slots built in, and the owner's trickler already uses them. No USB on the arm: a laptop plugged in there would join the two sides that are kept apart.
@@ -81,7 +81,7 @@ EYOU's library is not used: it comes compiled, for Linux and Windows, not for th
 
 ## 4. One clock
 
-The control board's. Its sync goes out on all lines every 2 ms, numbered. On every 20th the board nearest to each camera gives it its pulse: 25 pictures a second, at most 0.14 ms late, with no pulse wire through the arm. A picture belongs to its sync, so it does not matter when it reaches the Jetson. Its instant is the pulse, plus the camera's own delay, plus half the exposure: the delay is one figure for each type of camera and is recorded with every job. So every camera needs a trigger input. One without it only has its pictures' time of arrival: good to look at, not to train on.
+The control board's. Its sync goes out on all lines every 2 ms, numbered. On every 20th the board nearest to each camera gives it its pulse: 25 pictures a second, at most 0.14 ms late, as long as the control board lets nothing wait in front of its sync. Only the wrist camera's pulse goes through joints, J4 to J6, on a pair from the forearm board. A picture belongs to its sync, so it does not matter when it reaches the Jetson. Its instant is the pulse, plus the camera's own delay, plus half the exposure: the delay is one figure for each type of camera and is recorded with every job. So every camera needs a trigger input. One without it only has its pictures' time of arrival: good to look at, not to train on.
 
 ## 5. Recording
 
@@ -90,8 +90,8 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
 | **Asked** | the job, and who gave it: a person, an agent, a model |
 | **Done** | every joint's target, angle and torque, 500 a second; warmth, line voltage |
 | **Seen** | every camera's pictures, by sync |
-| **Felt** | the boards' motion sensors, the tool's own values |
-| **Under what** | the tool on, each camera's measured place, delay and exposure, versions of software and of `arm/` |
+| **Felt** | the motion sensor on each board on the arm, 125 a second, each value with the number of its sync; the tool's own values |
+| **Under what** | the tool on, each camera's measured place, delay and exposure, each motion sensor's place and direction on its link, versions of software and of `arm/` |
 | **How it went** | good or not, and who said so |
 
 - **It runs by itself with every job.** No one has to think of it, and a failed job is worth as much as a good one.
@@ -123,7 +123,7 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
 | 1. Simulated joints and lines | done: `sim/bus_check.py` passes |
 | 2. The control board's firmware, on the PC | done: it passes `sim/bus_check.py` |
 | 3. Path from the computer, the planner's test, the speed rule | the simulator's printing job runs through it, and a stopped computer costs nothing but time |
-| 4. Our own line: T boards, forearm board, tool | a tool change and a wrong tool, in simulation |
+| 4. Our own line: T boards, forearm board, tool. Waits for [ADR-003](../ADR-003-who_controls_what/) | a tool change and a wrong tool, in simulation. The arm finds how each motion sensor sits on its link, from ten still poses |
 | 5. Recorder, and the way into the training format | a recorded job is read back by LeRobot on the workstation |
 | 6. Interface and web page | an agent that knows nothing but the address runs a job on the simulated arm |
 
