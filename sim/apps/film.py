@@ -15,6 +15,12 @@ What it reads from a motion's file:
                                             them. A file without them is a print of toolpath/generate.py: the hotend is on, the ring is locked
     x_mm .. z_mm, nozzle_x .. nozzle_z,     the lines of plastic: each is drawn when the nozzle has laid it, and stays
     plastic_mm3, width_mm, thickness_mm
+    scene                                   the program in sim/apps in whose room the motion plays; left out: tool_change. All motions of a film play in one. It has
+                                            scene_xml(), and place(m, d, row), which puts everything where one row of the file has it. row = {column: its value}
+    powder_mm, kernel_mm                    row x kernel x (x, y, z), and the kernels' diameter: drawn as balls, and where the last row leaves them they stay
+    look_at_mm                              row x (x, y, z): what the close view looks at, from above. Left out: the nozzle over a print, else the tool face
+    caption                                 one line of text at the bottom
+    view                                    "close": the close view alone, over the whole picture
 
 Each motion has to begin where the one before ended, or nothing is written. Top left: the motion's folder, the time the job itself has taken so far, and how
 many times faster than that it is shown. On the right: a close view of the nozzle or the tool.
@@ -22,6 +28,7 @@ many times faster than that it is shown. On the right: a close view of the nozzl
 
 from __future__ import annotations
 
+import importlib
 import subprocess
 import sys
 import tempfile
@@ -44,6 +51,7 @@ PIECE = 2500            # lines of plastic in one mesh; only the one being laid 
 PLASTIC = (0.95, 0.42, 0.08)          # the one strong colour in the picture
 AT_ONCE = 6             # processes
 INK = (25, 28, 32)
+POWDER = (0.10, 0.10, 0.11, 1.0)
 CLOSE = (0.46, 0.60)    # the close view's share of the picture's width and height
 NOT_IN_IT = (*tool_change.NOT_SHOWN, "power box", "emergency stop button", "hold-to-run button", "controller")       # mock-ups on the bench that play no part here
 # how the parts look: the first line of which a word is in the part's name counts; every other part keeps the simulator's colour. Metal
@@ -65,9 +73,10 @@ LOOKS = (
       "upper arm", "forearm", "wrist bracket", "tool flange"), (0.80, 0.81, 0.83), "metal"),
 )
 # where the pictures are taken from: a point it looks at, distance in mm, then MuJoCo's azimuth and elevation in degrees
-WHOLE = ((420.0, 230.0, 205.0), 960.0, 135.0, -18.0)
+WHOLE = {"tool_change": ((420.0, 230.0, 205.0), 960.0, 135.0, -18.0)}         # a scene that is not here gets this one
 PRINT_VIEW = (120.0, 240.0, -20.0)                  # looks at the print, as high as it has grown
 TOOL_VIEW = (320.0, 180.0, -14.0)                   # looks at the tool face, from outside towards J1: its azimuth turns with the arm
+POINT_VIEW = (170.0, 135.0, -50.0)                  # looks down at the point a file names
 
 
 class Motion:
@@ -88,6 +97,14 @@ class Motion:
         n = len(self.t)
         self.tool = rows["tool"].astype(int) if "tool" in rows else np.ones(n, int)
         self.ring = rows["ring_deg"] if "ring_deg" in rows else np.zeros(n)
+        text = lambda key: str(rows[key]) if key in rows else ""
+        self.scene, self.caption, self.alone = text("scene") or "tool_change", text("caption"), text("view") == "close"
+        self.powder, self.kernel = (rows["powder_mm"], float(rows["kernel_mm"])) if "powder_mm" in rows else (None, 0.0)
+        self.look = rows["look_at_mm"] if "look_at_mm" in rows else None
+        self.columns = {}
+        if self.scene != "tool_change":         # its place() wants all of a row
+            every = {k: rows[k] for k in rows.files if k != "powder_mm"}
+            self.columns = {k: v for k, v in every.items() if v.ndim and len(v) == n}
         self.lines = lines(rows) if "plastic_mm3" in rows and (rows["plastic_mm3"] > 0).any() else None
         self.seconds = self.t[-1] / self.speed          # in the film
         self.moments = self.calm() if self.speed > 1 else None
@@ -106,6 +123,11 @@ class Motion:
     def row(self, t):
         """The last row passed at a time of the motion."""
         return min(int(np.searchsorted(self.t, t, "right")) - 1, len(self.t) - 1)
+
+    def nearest(self, t):
+        """The row nearest to a time of the motion."""
+        a = self.row(t)
+        return a + 1 if a + 1 < len(self.t) and self.t[a + 1] - t < t - self.t[a] else a
 
     def at(self, t):
         """The arm at a time of the motion: joints in degrees, tool, lock ring."""
@@ -197,11 +219,14 @@ def camera(look, distance, azimuth, elevation):
 
 
 def joined(motions):
+    if len({x.scene for x in motions}) > 1:
+        raise SystemExit("the motions of one film have to play in one scene, not in " + " and ".join(sorted({x.scene for x in motions})))
     for a, b in zip(motions, motions[1:]):
         off = np.abs(a.q[-1] - b.q[0]).max()
         if off > JUMP or a.tool[-1] != b.tool[0]:
-            raise SystemExit(f"'{b.name}' does not begin where '{a.name}' ends: a joint is {off:.2f} degrees off, and the arm holds {tool_change.TOOLS[a.tool[-1]]}, then "
-                             f"{tool_change.TOOLS[b.tool[0]]}. The ways to and from a print are made again by: python sim/apps/tool_change.py --print=<the print's folder>")
+            held = f", and the arm holds {tool_change.TOOLS[a.tool[-1]]}, then {tool_change.TOOLS[b.tool[0]]}" if a.tool[-1] != b.tool[0] else ""
+            hint = ". For a new print the ways to and from it have to be made again: sim/apps/tool_change.py, --print" if a.lines or b.lines else ""
+            raise SystemExit(f"'{b.name}' does not begin where '{a.name}' ends: a joint is {off:.2f} degrees off{held}{hint}")
 
 
 class Stage:
@@ -211,7 +236,8 @@ class Stage:
         self.motions, (self.wide, self.high) = motions, size
         self.ends = np.cumsum([x.seconds for x in motions])                     # in the film
         self.before = np.cumsum([0.0] + [x.t[-1] for x in motions])             # in the job
-        spec = mujoco.MjSpec.from_string(tool_change.scene_xml())
+        self.room = importlib.import_module(motions[0].scene)
+        spec = mujoco.MjSpec.from_string(self.room.scene_xml())
         self.prints = {i: Plastic(x, f"print {i}") for i, x in enumerate(motions) if x.lines}
         for p in self.prints.values():
             p.add_to(spec)
@@ -230,7 +256,9 @@ class Stage:
         m.vis.global_.offwidth, m.vis.global_.offheight, m.vis.quality.offsamples = self.wide, self.high, 8
         m.vis.map.znear = 0.005
         self.d = mujoco.MjData(m)
-        self.renderer = mujoco.Renderer(m, self.high, self.wide)
+        self.kernels = []           # (middles in mm, diameter) of the powder in this picture
+        room = m.ngeom + sum(x.powder.shape[1] for x in motions if x.powder is not None) + 1000
+        self.renderer = mujoco.Renderer(m, self.high, self.wide, max_geom=max(10000, room))
         self.fonts = [ImageFont.load_default(size=round(self.high * s)) for s in (.040, .030)]
         self.close = (round(self.wide * CLOSE[0]), round(self.high * CLOSE[1]))
 
@@ -242,24 +270,44 @@ class Stage:
         t = min(t, x.t[-1]) if x.moments is None else x.moments[min(int(t * FPS + 1e-6), len(x.moments) - 1)]
         for k, p in self.prints.items():
             p.show(self.m, self.renderer, x.row(t) if k == i else (None if k < i else -1))
-        tool_change.place(self.m, self.d, *x.at(t))
-        whole, near = (Image.fromarray(self.seen(c)) for c in (camera(*WHOLE), self.view_of(i)))
+        row = x.nearest(t)
+        if x.scene == "tool_change":
+            tool_change.place(self.m, self.d, *x.at(t))
+        else:                       # loose things: a real row, nothing made up between two
+            self.room.place(self.m, self.d, {k: v[row] for k, v in x.columns.items()})
+        self.kernels = [(o.powder[row if k == i else -1], o.kernel) for k, o in enumerate(self.motions[:i + 1]) if o.powder is not None]
+        if x.alone:
+            return self.written(Image.fromarray(self.seen(self.view_of(i, row))), i, t)
+        whole, near = (Image.fromarray(self.seen(c)) for c in (camera(*WHOLE.get(x.scene, WHOLE["tool_change"])), self.view_of(i, row)))
         cut = round((self.wide - self.high * self.close[0] / self.close[1]) / 2)
         near = near.crop((cut, 0, self.wide - cut, self.high)).resize(self.close, Image.Resampling.BILINEAR)
         edge = round(self.high * .04)
         x0, y0 = self.wide - edge - self.close[0], (self.high - self.close[1]) // 2
         whole.paste((255, 255, 255), (x0 - 3, y0 - 3, x0 + self.close[0] + 3, y0 + self.close[1] + 3))
         whole.paste(near, (x0, y0))
+        return self.written(whole, i, t)
+
+    def written(self, whole, i, t):
+        x, edge = self.motions[i], round(self.high * .04)
         write, job = ImageDraw.Draw(whole), int(self.before[i] + t)
         write.text((edge, edge * .8), x.name[:1].upper() + x.name[1:], font=self.fonts[0], fill=INK)
         write.text((edge, edge * .8 + self.high * .055), f"{job // 3600}:{job // 60 % 60:02d}:{job % 60:02d}   {x.speed:g}x", font=self.fonts[1], fill=INK)
+        if x.caption:
+            write.text((self.wide / 2, self.high - edge), x.caption, font=self.fonts[0], fill=(255, 255, 255), anchor="mb")
         return whole
 
     def seen(self, camera_):
         self.renderer.update_scene(self.d, camera_)
+        shown = self.renderer.scene
+        for middles, across in self.kernels:
+            for at in middles:
+                mujoco.mjv_initGeom(shown.geoms[shown.ngeom], mujoco.mjtGeom.mjGEOM_SPHERE, np.full(3, across / 2000), at / 1000.0, np.eye(3).ravel(), POWDER)
+                shown.ngeom += 1
         return self.renderer.render()
 
-    def view_of(self, i):
+    def view_of(self, i, row):
+        if self.motions[i].look is not None:
+            return camera(self.motions[i].look[row], *POINT_VIEW)
         if i in self.prints:
             return camera(self.prints[i].middle(), *PRINT_VIEW)
         link = self.d.body("link6")
@@ -283,7 +331,7 @@ def stretch(words, size, film, frames):
 def make(words, film, size, frames):
     """The whole film: drawn in stretches side by side, then joined."""
     import imageio_ffmpeg
-    tool_change.scene_xml()                 # writes the shapes it needs once, before several want them
+    importlib.import_module(Motion(words[0]).scene).scene_xml()         # writes the shapes it needs once, before several want them
     film.parent.mkdir(parents=True, exist_ok=True)
     many = min(AT_ONCE, max(1, len(frames) // (5 * FPS)))
     # more stretches than processes: a picture of the print takes longer than one of a tool change
