@@ -9,7 +9,8 @@ at = {hotend = 65.0, "touch probe" = 92.0, "gripper" = 119.0}      # degrees rou
 starts = {extruder = 19.5}      # a tilted box whose sharp corner the drawn part does not have: from here on it is there
 
 [move]
-lift = 4.5              # a tool slides in this high: over the recess's wall, and with the ring over the studs
+lift = 5.5              # a tool slides in this high: over the recess's wall, and with the ring over the studs
+drop = 1.7              # it is let go this high over the recess's floor, where it has 1 mm of air all round, and slides home by its weight
 draw = 120.0            # how far it slides
 above = 60.0            # the bare flange comes and goes this high over a waiting tool
 slide = 80.0            # mm/s

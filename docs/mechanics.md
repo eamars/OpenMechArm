@@ -57,13 +57,15 @@ The shoulder screws are the one kind of special screw on the arm: their shoulder
 
 - **Each tool waits in a holder of its own,** a plate on two posts, 170 mm over the bench, on a circle round the base: the arm's motion is the same for all, only J1 differs. There is no common rack. A holder is found again
   after it has been moved, and one more tool is one more holder. All holders are the same three parts.
-- **J6 opens the lock; there is no motor for it.** The arm slides the tool in from the side, 4.5 mm high, and goes down. The tool plate lies in a round recess, and each lever end of the lock ring stands between two studs.
-  J6 turns by 30° and the ring stands still, so it opens. The tool turns along in its recess and stays there as the arm goes up. Taking it is the same backwards.
-- **A lever end has 0.8 mm of air to each stud.** J6 turns that much further, and comes back by as much, so that the ring stands free before the arm moves on.
+- **J6 opens the lock; there is no motor for it.** The arm slides the tool in from the side, 5.5 mm high, and goes down. The tool plate lies in a round recess, and each lever end of the lock ring stands between two studs.
+  J6 turns by 30° and the ring stands still, so it opens. The tool turns along, drops the last 1.7 mm into its recess and stays there as the arm goes up. Taking it is the same backwards.
+- **A holder may stand 1 mm off, in any direction, and be turned by 0.8°.** Three things take that up: the recess is a tight nest only for its lowest millimetre and widens at 45° above it, so the tool slides home by its weight; a lever end has 1.6 mm of air
+  to each stud; and the flange's holes for the screw heads have a bevelled mouth, so they find a tool that lies up to 1.75 mm off and draw it to the middle.
+- **J6 turns until the ring is at its end,** which it feels: the screws' necks stop the ring just past locked, the spring posts when it is open. So the air at the lever ends need not be known. Then J6 goes back, and the ring stands free before the arm moves on.
 - **J6 has a second, higher torque limit for this:** 16 N·m, only while it turns the ring at a holder, and back to 9 before the arm leaves. With that the lock opens with x1.5 to spare even if J6's gear
   loses 40 %. Always 16 would not do: a tool that is stuck somewhere could then be twisted off its balls. If the ring jams, it takes the 16 as well (`python CAD/tool_mount.py`).
-- **A knocked tool stays where the arm can take it.** It creeps by 0.7 mm at most in its recess; the balls and the screws' ways take 0.75. It lies there by its own weight, without a spring.
-- **A holder's place is measured,** to about 0.2 mm. Further off, the ring presses on a stud from the side as it turns.
+- **A knocked tool stays where the arm can take it.** It creeps by 0.7 mm at most in its recess. It lies there by its own weight, without a spring. A wider nest would let it creep by twice the added air, so only its mouth is wide.
+- **A holder's place is measured once, with the touch probe,** when it is put up and again when it has been moved. An arm that has been measured finds it to about 0.3 mm ([`accuracy.md`](accuracy.md)), a third of what the holder forgives.
 - **The studs are one piece with the plate,** so nothing in the lock's way can work loose. The plate is cut from above in one clamping.
 - **What is checked:** `python sim/apps/tool_change.py` drives every change, with the wrist camera on, and looks for anything that touches. Not in it: forces, and parts that are a little off. `python CAD/loads.py` has the holder's strength, `python CAD/tool_mount.py` what J6 has to turn.
 

@@ -245,6 +245,7 @@ def tool_flange(j6, p6):
         pocket(s, j6, angle, *SEAT_POCKET, wide, FLANGE - SEAT_DEEP, top, SEAT_PIN_CORNER)
     for angle in MOUNT_STUDS:
         s.cut_cyl(on_mount(j6, MOUNT_AT, angle, 0), on_mount(j6, MOUNT_AT, angle, top), STUD_WAY)
+        s.cut_cone(on_mount(j6, MOUNT_AT, angle, FLANGE - STUD_MOUTH), STUD_WAY, on_mount(j6, MOUNT_AT, angle, top), STUD_WAY + 2 * STUD_MOUTH + 2)
     pf.mounts(s, "tool flange")
     for angle in MOUNT_SPRINGS:
         s.cut_cyl(on_mount(j6, MOUNT_AT, angle, 0), on_mount(j6, MOUNT_AT, angle, top), M3_TAP)

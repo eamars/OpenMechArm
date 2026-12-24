@@ -417,9 +417,9 @@ def let_go(tool):
     m, name = Motion(REST_DEG, tool), "let go"
     before = face_pose(HOLDERS["at"][TOOLS[tool]], HOLDERS["radius"] - MOVE["draw"], dims.HOLDER_FACE + MOVE["lift"])
     m.joints(np.degrees(solve(before)))
-    m.line(MOVE["draw"] * outwards(tool), MOVE["slide"], name).line([0, 0, -MOVE["lift"]], MOVE["seat"], name).wait(MOVE["wait"], name)
+    m.line(MOVE["draw"] * outwards(tool), MOVE["slide"], name).line([0, 0, MOVE["drop"] - MOVE["lift"]], MOVE["seat"], name).wait(MOVE["wait"], name)
     turn_ring(m, 1, name)
-    m.tool = 0
+    m.tool = 0                          # it falls the last bit
     m.line([0, 0, 15], MOVE["seat"], name).line([0, 0, MOVE["above"] - 15], MOVE["free"], name)
     return m.joints(REST_DEG)
 

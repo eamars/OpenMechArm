@@ -84,6 +84,7 @@ SEAT_PIN_CORNER, SEAT_CORNER = 1.5, 2.0       # that pocket's; the deeper ones'
 # The shoulder screws: Ø5 x 10 with M4 threads
 STUD, STUD_LONG, STUD_HEAD, STUD_HEAD_HIGH, STUD_TAP = 5.0, 10.0, 9.0, 4.0, 3.3
 STUD_WAY = 10.5             # their heads' way through wall and ring: 0.75 to spare on each side
+STUD_MOUTH = 1.0            # bevel on those ways in the flange's face: the heads find in from 1.75 off, and draw a tool that lies loose in its holder to the middle
 # The lock ring, from 3 mm steel plate. On its back, beside each neck, a ramp for the screw's head, and at its end a shallow seat in which the head comes to rest
 RING = 3.0
 RING_D = 84.0               # a little wider than the wall: the rim outside the keyholes carries the most, and the studs of a tool's holder push on it as well
@@ -134,14 +135,14 @@ HOLDER_FACE = 170.0         # the tool face of a waiting tool: the longest tool 
 HOLDER_PLATE = (-74.0, 81.0, -88.0, 26.0)   # from and to, along x and along y. Wider on the side where the hotend's power board swings past the post; no longer
                             # towards the arm, as the wrist camera's plug comes up there
 HOLDER_CORNER = 10.0        # radius of its outside corners
-HOLDER_MOUTH = (-32.5, 33.5, -66.0)     # from and to along x, and how far back it goes. Any tool goes through that keeps inside a circle of 64 for the first
+HOLDER_MOUTH = (-32.5, 36.0, -66.0)     # from and to along x, and how far back it goes. Any tool goes through that keeps inside a circle of 64 for the first
                             # 11 mm in front of its plate; plug and wires may stand out further, backwards
 HOLDER_MOUTH_CORNER = 8.0
 HOLDER_FLOOR, HOLDER_WALL = 4.0, 4.0    # thickness under the tool plate; and the recess is so deep: with 0.5 to spare the tool slides in 4.5 high
-HOLDER_AIR = 0.3            # round the tool plate's lobes in the recess
-HOLDER_LEAD = 1.0           # bevel on the recess's edge: it guides a tool that comes down a little off
-HOLDER_STUDS = (54.2, 10.25, 62.0)      # beside each lever end, on both sides: how far out their inner round ends are, how far to the side, and the outer ends.
-                            # 0.8 of air to the lever end; 1.4 to the flange's rests, which turn past
+HOLDER_AIR = 0.3            # round the tool plate's lobes at the recess's floor. More would let a knocked tool creep by twice as much more
+HOLDER_LEAD = 3.0           # bevel on the recess's edge, over most of its depth: a tool let go a little high slides home by its weight, though the holder stands 1 mm off
+HOLDER_STUDS = (54.2, 11.05, 62.0)      # beside each lever end, on both sides: how far out their inner round ends are, how far to the side, and the outer ends.
+                            # 1.6 of air to the lever end; J6 turns until the ring is at its end, so how much it is does not matter
 HOLDER_STUD, HOLDER_STUD_TOP = 10.0, 10.5   # how thick; how high over the tool face: they cover the ring's whole edge, and with a tool 4.5 high its lever ends pass over them
 HOLDER_POSTS = [(-64.0, -78.0), (71.0, -78.0)]      # Ø20, an M8 x 25 at both ends: from above through the plate, from below out of the foot, 13 deep in it as under the base
 HOLDER_POST = 20.0
