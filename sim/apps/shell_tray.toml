@@ -3,7 +3,7 @@
 # with its rim down. PROPOSED 2026-12-25, not printed yet.
 
 [place]                 # where the arm expects the middle of the ten, from J1. The five of a row stand across the way it reaches
-radius = 500.0
+radius = 545.0          # nearer, and the wrist bends too far when the cup comes in past the front of the block
 bearing = 35.0          # degrees
 off = [12.0, -8.0]      # and how far from there it really stands, along its row and away from the arm. Only the simulator knows this and the next line:
 turned = 4.0            # degrees. The arm finds it by touch
@@ -13,6 +13,7 @@ turned = 4.0            # degrees. The arm finds it by touch
 below_rim = 5.0         # the ball's middle, under the lid's rim. Less than 7: 8 above it the probe's pin gets thick
 from = 25.0             # it begins this far outside of where it expects the side
 within = 50.0           # and gives up after this long a way
+side = 32.0             # the touch on the short side is this far in front of the block's middle: pointing straight down, the probe reaches no further than 544 from J1
 speed = 3.3             # mm/s until it touches: the maker of the probe says 200 mm a minute at most
 back = 5.0              # off again
 away = 40.0             # mm/s, that way

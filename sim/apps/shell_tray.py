@@ -246,7 +246,7 @@ def touches():
     o, x, y = expected()
     half, wide, deep = TRAY["pitch"] / 2, TRAY["in_a_row"] * TRAY["pitch"] / 2 + FUNNEL["wall"] / 2, TRAY["rows"] * TRAY["pitch"] / 2 + FUNNEL["wall"] / 2
     far = [-deep - BALL - FIND["from"], wide + BALL + FIND["from"]]
-    ends = [(-(wide - half), far[0], y), (wide - half, far[0], y), (far[1], -half, -x)]
+    ends = [(-(wide - half), far[0], y), (wide - half, far[0], y), (far[1], -FIND["side"], -x)]
     return [(np.array([*(o + a * x + b * y), RIM - FIND["below_rim"]]), np.array([*way, 0.0])) for a, b, way in ends]
 
 
@@ -292,7 +292,7 @@ def found():
 
 
 def find():
-    """The arm's motion for it, and what the film looks at: to each side until it touches; then the probe points into the funnels of shells 1 and 10."""
+    """The arm's motion for it, and what the film looks at: to each side until it touches; then the probe points into the funnels of shells 5 and 1."""
     import tool_change as tc
     long, high = tc.TIP[2][2, 3] - BALL, RIM + FIND["over"]
     at = lambda p: tc.face_pose(math.degrees(math.atan2(p[1], p[0])), math.hypot(p[0], p[1]), p[2] + long)
@@ -315,7 +315,7 @@ def find():
         off = start + (far - FIND["back"]) * way
         to(off, FIND["away"], "touch")
         to(np.array([*off[:2], high]), tc.MOVE["slide"])
-    for number in (10, 1):
+    for number in (5, 1):
         s = found()[number - 1]
         to(np.array([s.x, s.y, high]), tc.LEVEL["travel"])
         to(np.array([s.x, s.y, s.rim + 2]), tc.MOVE["slide"])
@@ -386,10 +386,9 @@ def pour(number, count=200):
     import shapes
     import trickler as job
     shell = SHELLS[number - 1]
-    centre, bearing = np.array([shell.x, shell.y]), math.degrees(math.atan2(shell.y, shell.x))
+    centre, (rim, bearing) = np.array([shell.x, shell.y]), job.pour_station(number)
     side = job.POUR["side"] * np.array([math.sin(math.radians(bearing)), -math.cos(math.radians(bearing))])
-    rim = centre - (job.POUR["lead"] + job.CUP_R) * side
-    upright = motion.upright_poses([[*rim, job.pour_start_z(shell.rim)]], [bearing])[0]
+    upright = motion.upright_poses([rim], [bearing])[0]
 
     def cup_pose(angle):
         p = job.tilted(upright, angle)
