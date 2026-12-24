@@ -85,7 +85,8 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 | Does it run smoothly with a command every 2 ms? What does it do when one is missed, or when they stop coming? | on the bus | the controller |
 | How much of its motor's torque comes out of the gear? | a known weight on a lever, read 0x6077 | every torque limit, and the power that braking sends back. 70 % is assumed (`arm/buses.toml`) |
 | Does it slow down on a fault, or let go? Does its current limit hold meanwhile? | give it a fault while it turns, with 0x605E at 0 and at 1 | whether the arm falls until the brakes bite, and how much the braking module must burn |
-| Do its own turning limits work? | 0x607D, with 0x2532 at 0 and at 1; what 0x2534 counts in | a second fence behind the controller's |
+| Do its own turning limits work? | bare joint, nothing on it: 0x607D set and 0x2532 at 0, then at 1, targets sent past the limit slowly, then at full speed; how far it goes, and whether it holds there or lets go. What 0x2534 and 0x2535 count in | a second fence behind the controller's. If it holds the target at the limit, a wrong target no longer brings the elbow to its stop |
+| Does a torque limit take effect while it is on? | 0x2408 raised and lowered without 0x2130, a lever on a scale; power off and on: is the old one back? | J6's higher torque at the tool lock (`lock_torque` in `arm/arm.toml`) |
 | Does the safe-stop input cut the drive at once? | set 0x253B = 3; pull the wire while the drive is busy | the emergency stop |
 | Is the turn count kept with the power off? | turn past 180°, power off and on | travel limits |
 | Holding torque of the brake | a known weight on a lever, well under the rating | long holds on the brakes |
