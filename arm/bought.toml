@@ -1170,11 +1170,12 @@ frame = "gripper"
 box = [[-50.5, -8.0, 8.5], [-28.5, 8.0, 17.0]]
 mass = 0.006
 [[shape]]
-name = "gripper, wires"      # from the tool plate's slot
+name = "gripper, wires"      # from the tool plate's slot. Close to the motor, as a holder on the bench has to reach round it: from 8 to 18.5 mm out
+                            # its middle keeps within 57 mm of the axis at the plug, 61 beside the slot
 on = "J6"
 fitted = "gripper"
 frame = "tool face"
-wire = [[0.0, -37.0, 3.0], [-4.0, -50.0, 6.0], [-19.0, -61.0, 11.0], [-31.0, -53.7, 12.75], [-25.25, -43.7, 12.75]]
+wire = [[0.0, -37.0, 3.0], [-2.0, -50.0, 5.5], [-14.5, -55.0, 10.0], [-28.0, -48.5, 12.75], [-25.25, -43.7, 12.75]]
 thick = 5.5
 per_metre = 40.0
 [[shape]]

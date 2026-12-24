@@ -112,7 +112,7 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
 - **J4 and J6 have no stop.** They are held to ±170° in software. More than ±180° is not safe: after a power cut the output encoder only knows the angle within one turn.
 - **J5 has no rubber.** Its limit is ±107° (owner, 2026-12-24): the wrist's skin has 2 mm of air there, and 0.3 mm at 110°. Its two brackets meet at 112.5°, metal on metal.
   Its speed limit is set so low that a runaway into that stays within what its gear and its bearing take (`python CAD/travel.py`); the skin is hit first.
-  Printing with a leaning nozzle needs 105°. The powder jobs need 106.7° with the pan 483 mm from J1; about 3° less for every 10 mm it stands further out.
+  Printing with a leaning nozzle needs 105°. The powder jobs need 101° with the pan 503 mm from J1; about 3° more for every 10 mm it stands nearer.
 - **Zero:** a pin that slides through both sides of a joint, Ø4 x 60 at all six. It is a tool and comes out again. For J4's, J5 is first turned 45° aside.
   In the part that holds the joint its hole is round. In the part on the output it is a slot, 4 wide and 5 long, that points at the axis: the plug centres that part only
   to a few hundredths, and two round holes that far off each other would refuse the pin.
