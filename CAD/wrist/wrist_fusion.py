@@ -306,7 +306,7 @@ def tool_plate(j6):
     low, top = back - 1, back + TOOL_PLATE + 1
     s.add_cyl(foot, pf.add(foot, a, TOOL_PLATE), TOOL_PLATE_D)
     for angle in MOUNT_STUDS + MOUNT_SEATS + [TOOL_EARTH, *TOOL_RESTS]:
-        pf.lobe(s, foot, a, TOOL_PLATE, TOOL_PLATE_D / 2, on_mount(j6, MOUNT_AT, angle, back), TOOL_LOBE, MOUNT_ROOT)
+        pf.lobe(s, foot, a, TOOL_PLATE, TOOL_PLATE_D / 2, on_mount(j6, MOUNT_AT, angle, back), TOOL_LOBE, TOOL_REST_ROOT if angle in TOOL_RESTS else MOUNT_ROOT)
     s.cut_cyl(on_mount(j6, 0, 0, low), on_mount(j6, 0, 0, back + PAD_BOARD_DEEP), PAD_BOARD)
     s.cut_cyl(on_mount(j6, 0, 0, low), on_mount(j6, 0, 0, top), ISO_CENTRE_D)
     for quarter in range(4):

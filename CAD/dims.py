@@ -115,8 +115,9 @@ RESTS, REST = [13.5, 193.5, 316.5], (49.0, 9.0)
 # The tool plate: round, with a lobe round each ball and shoulder screw. All from its back
 TOOL_PLATE, TOOL_PLATE_D = 8.0, 58.0
 TOOL_LOBE = 6.5             # radius
-TOOL_RESTS = [5.0, 125.0]   # two more lobes, with nothing in them. Without the first a tool would drop through its holder's mouth; the second keeps it in the
-                            # recess there after a knock: it shifts by 0.7 mm at most, instead of 2.6, and the mount takes 0.75 (CAD/rack)
+TOOL_RESTS = [7.5, 127.5]   # two more lobes, with nothing in them. Without the first a tool would drop through its holder's mouth; the second keeps it in the
+                            # recess there after a knock: it shifts by 0.7 mm or so, instead of 2.6, and the mount takes 0.75 (CAD/rack)
+TOOL_REST_ROOT = 3.1        # and where those two run into the round: closer to the ball lobes than the others stand, so 4.0 would leave a corner no cutter makes
 BALL_HOLE, BALL_CONE_END = 8.2, 3.4     # a hole with a 90 degree bottom, which the ball touches on a circle, and a small one through
 PIN_ROOM = (28.0, 17.0, 2.8)            # room round the pins, from here outwards: how wide, how deep
 ISO_CIRCLE, ISO_CENTRE_D, ISO_M6_TAP, ISO_AT = 50.0, 31.5, 5.0, 45.0        # ISO 9409-1-50-4-M6, for a bought tool. The middle is open, so its collar centres it
