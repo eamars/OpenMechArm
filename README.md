@@ -54,6 +54,7 @@ Once: `uv venv .venv --python 3.12`, then `uv pip install --python .venv\Scripts
 | `sim/apps/trickler.py shell` or `hopper` | the pouring job. `--view` shows it |
 | `sim/apps/printer.py` | the printing job. `--view` shows it |
 | `sim/apps/tool_change.py` | the arm changes its tools and touches the bed with its probe, as proposed. `--view` shows it |
+| `sim/apps/film.py film.mp4 <motion> <motion>@200` | one film of these motions, one after the other, with the print growing; `@200` shows one 200 times faster |
 | `arm/wiring.py list` | the wires to cut |
 
 The other scripts say at their top what they do. Pictures they draw go to `out/`, which is not kept in git.

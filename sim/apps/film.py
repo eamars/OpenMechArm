@@ -1,0 +1,297 @@
+"""Turns motions of the arm into one film, as the simulator draws them.
+
+    python sim/apps/film.py <film.mp4> <motion> <motion> ...
+    python sim/apps/film.py out/film/demo.mp4 "out/tool-change/take hotend" "out/tool-change/to the print" out/toolpath/3DBenchy@200
+
+First the film to write, then the motions in the order in which they are shown. A motion is a path.npz, or the folder it lies in. @200 behind it
+shows it 200 times faster than real time; without it, in real time.
+
+    --from=20 --to=30       only this stretch, in seconds of the finished film: a quick look
+    --size=960x540          smaller than 1920x1080
+
+What it reads from a motion's file:
+    t_s, J1_deg .. J6_deg                   the arm, from row to row; rows may be uneven in time
+    tool, ring_deg                          what the arm holds (0 nothing, 1 hotend, 2 touch probe) and the lock ring, as sim/apps/tool_change.py writes
+                                            them. A file without them is a print of toolpath/generate.py: the hotend is on, the ring is locked
+    x_mm .. z_mm, nozzle_x .. nozzle_z,     the lines of plastic: each is drawn when the nozzle has laid it, and stays
+    plastic_mm3, width_mm, thickness_mm
+
+Each motion has to begin where the one before ended, or nothing is written. Top left: the motion's folder, the time the job itself has taken so far, and how
+many times faster than that it is shown. Below it: a close view of the nozzle or the tool.
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+import tempfile
+import time
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import mujoco
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path[:0] = [str(REPO / "sim" / "apps"), str(REPO / "sim"), str(REPO / "arm"), str(REPO / "CAD")]
+import tool_change  # noqa: E402
+
+FPS = 30
+JUMP = 0.01             # degrees a joint may differ between the end of one motion and the beginning of the next
+BEND = 5.0              # degrees: lines of plastic that turn by less are drawn as one
+PIECE = 2500            # lines of plastic in one mesh; only the one being laid is sent to the graphics card again
+PLASTIC = [0.95, 0.45, 0.10, 1.0]
+AT_ONCE = 6             # processes
+INK = (25, 28, 32)
+CLOSE = 0.44            # the close view's share of the picture's width
+# where the pictures are taken from: a point it looks at, distance in mm, then MuJoCo's azimuth and elevation in degrees
+WHOLE = ((341.0, -215.0, 200.0), 1060.0, 200.0, -20.0)
+PRINT_VIEW = (120.0, 240.0, -20.0)                  # looks at the print, as high as it has grown
+TOOL_VIEW = (320.0, 180.0, -14.0)                   # looks at the tool face, from outside towards J1: its azimuth turns with the arm
+
+
+class Motion:
+    def __init__(self, text):
+        name, at, speed = text.rpartition("@")
+        self.speed = float(speed) if at else 1.0
+        self.file = Path(name if at else text)
+        self.file = self.file / "path.npz" if self.file.is_dir() else self.file
+        if not self.file.exists():
+            raise SystemExit(f"there is no {self.file}")
+        rows = np.load(self.file)
+        lacks = [c for c in ("t_s", *(f"J{k}_deg" for k in range(1, 7))) if c not in rows]
+        if lacks:
+            raise SystemExit(f"{self.file} has no column {', '.join(lacks)}")
+        self.name = self.file.parent.name
+        self.t = rows["t_s"] - rows["t_s"][0]
+        self.q = np.column_stack([rows[f"J{k}_deg"] for k in range(1, 7)])
+        n = len(self.t)
+        self.tool = rows["tool"].astype(int) if "tool" in rows else np.ones(n, int)
+        self.ring = rows["ring_deg"] if "ring_deg" in rows else np.zeros(n)
+        self.lines = lines(rows) if "plastic_mm3" in rows and (rows["plastic_mm3"] > 0).any() else None
+        self.seconds = self.t[-1] / self.speed          # in the film
+        self.moments = self.calm() if self.speed > 1 else None
+
+    def calm(self):
+        """The moment of the motion that each picture shows. At 200x one picture stands for 6.7 seconds; of these it shows the moment at which the arm
+        is nearest to where it was in the picture before. So the arm does not jump about, and every picture is still a real moment, in order."""
+        step, last, moments = self.speed / FPS, self.q[0], []
+        for n in range(int(np.ceil(self.seconds * FPS))):
+            a, b = np.searchsorted(self.t, (n * step, (n + 1) * step))
+            row = a + int(np.abs(self.q[a:b] - last).max(1).argmin()) if b > a else self.row(n * step)
+            last = self.q[row]
+            moments.append(self.t[row])
+        return moments
+
+    def row(self, t):
+        """The last row passed at a time of the motion."""
+        return min(int(np.searchsorted(self.t, t, "right")) - 1, len(self.t) - 1)
+
+    def at(self, t):
+        """The arm at a time of the motion: joints in degrees, tool, lock ring."""
+        a = self.row(t)
+        b = min(a + 1, len(self.t) - 1)
+        u = (t - self.t[a]) / (self.t[b] - self.t[a]) if self.t[b] > self.t[a] else 0.0
+        return self.q[a] + u * (self.q[b] - self.q[a]), int(self.tool[a]), float(self.ring[a] + u * (self.ring[b] - self.ring[a]))
+
+
+def lines(rows):
+    """The lines of plastic as bars with six sides: corners (n, 12, 3) in mm, and the row at whose end each is laid."""
+    at = np.column_stack([rows[f"{c}_mm"] for c in "xyz"])
+    up = -np.column_stack([rows[f"nozzle_{c}"] for c in "xyz"])
+    laid = np.nonzero(rows["plastic_mm3"] > 0)[0]
+    laid = laid[laid > 0]
+    way = at[laid] - at[laid - 1]
+    long = np.linalg.norm(way, axis=1)
+    laid, way = laid[long > 1e-6], way[long > 1e-6] / long[long > 1e-6, None]
+    first, limit = [], np.cos(np.radians(BEND))
+    for i in range(len(laid)):          # a line goes on while the path does and has not turned from where the line began
+        if not first or laid[i] != laid[i - 1] + 1 or way[i] @ way[first[-1]] < limit:
+            first.append(i)
+    first = np.array(first)
+    last = np.append(first[1:], len(laid)) - 1
+    a, b, end = at[laid[first] - 1], at[laid[last]], laid[last]
+    along = (b - a) / np.linalg.norm(b - a, axis=1)[:, None]
+    side = np.cross(along, up[end])
+    side /= np.linalg.norm(side, axis=1)[:, None]
+    w, h = rows["width_mm"][end, None], rows["thickness_mm"][end, None]
+    ring = [side * w * s + up[end] * h * u for s, u in ((.5, -.5), (.32, 0), (-.32, 0), (-.5, -.5), (-.32, -1), (.32, -1))]
+    return np.stack([a + r for r in ring] + [b + r for r in ring], axis=1), end
+
+
+FACES = np.array([[k, (k + 1) % 6, 6 + (k + 1) % 6] for k in range(6)] + [[k, 6 + (k + 1) % 6, 6 + k] for k in range(6)]
+                 + [[0, k + 1, k] for k in range(1, 5)] + [[6, 6 + k, 7 + k] for k in range(1, 5)])
+
+
+class Plastic:
+    """The print, grown line by line."""
+
+    def __init__(self, motion, name):
+        self.corners, self.end = motion.lines
+        self.names = [f"{name}, piece {i}" for i in range(0, len(self.end), PIECE)]
+        self.high = np.maximum.accumulate(self.corners[:, :, 2].max(1))
+        self.shown = 0
+        corners = self.corners.reshape(-1, 3)
+        self.over = (corners[:, :2].min(0) + corners[:, :2].max(0)) / 2
+
+    def add_to(self, spec):
+        for name, i in zip(self.names, range(0, len(self.end), PIECE)):
+            c = self.corners[i:i + PIECE]
+            faces = (FACES[None] + 12 * np.arange(len(c))[:, None, None]).reshape(-1, 3)
+            spec.add_mesh(name=name, uservert=(c / 1000).ravel(), userface=faces.ravel(), inertia=mujoco.mjtMeshInertia.mjMESH_INERTIA_SHELL)
+            spec.worldbody.add_geom(name=name, type=mujoco.mjtGeom.mjGEOM_MESH, meshname=name, contype=0, conaffinity=0, rgba=PLASTIC)
+
+    def find_in(self, m):
+        self.geoms = [m.geom(n).id for n in self.names]
+        self.meshes = [m.mesh(n).id for n in self.names]
+        self.faces = [m.mesh_face[m.mesh_faceadr[i]:m.mesh_faceadr[i] + m.mesh_facenum[i]].copy() for i in self.meshes]
+        for g, mesh in zip(self.geoms, self.meshes):
+            m.geom_rgba[g, 3] = 0.0
+
+    def middle(self):
+        """What the close view looks at: over the print's middle, a little under what was laid last."""
+        return [*self.over, self.high[max(self.shown - 1, 0)] - 6.0]
+
+    def show(self, m, renderer, row):
+        """Everything laid up to this row of the motion; None = all, -1 = nothing yet."""
+        n = len(self.end) if row is None else int(np.searchsorted(self.end, row, "right"))
+        if n == self.shown:
+            return
+        renderer._gl_context.make_current()             # MuJoCo's own renderer has no public way to send a mesh again
+        for k in range(min(n, self.shown) // PIECE, min(max(n, self.shown) // PIECE, len(self.names) - 1) + 1):
+            here = int(np.clip(n - k * PIECE, 0, len(self.faces[k]) // len(FACES)))
+            m.geom_rgba[self.geoms[k], 3] = 1.0 if here else 0.0
+            if here:
+                now = self.faces[k].copy()
+                now[here * len(FACES):] = 0             # a face without size is not drawn
+                a = m.mesh_faceadr[self.meshes[k]]
+                m.mesh_face[a:a + len(now)] = now
+                mujoco.mjr_uploadMesh(m, renderer._mjr_context, self.meshes[k])
+        self.shown = n
+
+
+def camera(look, distance, azimuth, elevation):
+    c = mujoco.MjvCamera()
+    c.lookat[:], c.distance, c.azimuth, c.elevation = np.array(look) / 1000, distance / 1000, azimuth, elevation
+    return c
+
+
+def joined(motions):
+    for a, b in zip(motions, motions[1:]):
+        off = np.abs(a.q[-1] - b.q[0]).max()
+        if off > JUMP or a.tool[-1] != b.tool[0]:
+            raise SystemExit(f"'{b.name}' does not begin where '{a.name}' ends: a joint is {off:.2f} degrees off, and the arm holds {tool_change.TOOLS[a.tool[-1]]}, then "
+                             f"{tool_change.TOOLS[b.tool[0]]}. The ways to and from a print are made again by: python sim/apps/tool_change.py --print=<the print's folder>")
+
+
+class Stage:
+    """The arm, its bench and the prints, and the pictures of them."""
+
+    def __init__(self, motions, size):
+        self.motions, (self.wide, self.high) = motions, size
+        self.ends = np.cumsum([x.seconds for x in motions])                     # in the film
+        self.before = np.cumsum([0.0] + [x.t[-1] for x in motions])             # in the job
+        spec = mujoco.MjSpec.from_string(tool_change.scene_xml())
+        self.prints = {i: Plastic(x, f"print {i}") for i, x in enumerate(motions) if x.lines}
+        for p in self.prints.values():
+            p.add_to(spec)
+        self.m = m = spec.compile()
+        for g in range(m.ngeom):
+            if m.geom(g).name.startswith(tool_change.NOT_SHOWN):
+                m.geom_rgba[g, 3] = 0.0
+        for p in self.prints.values():
+            p.find_in(m)
+        m.vis.global_.offwidth, m.vis.global_.offheight, m.vis.quality.offsamples = self.wide, self.high, 8
+        m.vis.map.znear = 0.005
+        self.d = mujoco.MjData(m)
+        self.renderer = mujoco.Renderer(m, self.high, self.wide)
+        self.fonts = [ImageFont.load_default(size=round(self.high * s)) for s in (.040, .030)]
+        self.close = (round(self.wide * CLOSE) // 2 * 2, round(self.wide * CLOSE * .62) // 2 * 2)
+
+    def picture(self, now):
+        """The film's picture at this second."""
+        i = min(int(np.searchsorted(self.ends, now, "right")), len(self.motions) - 1)
+        x = self.motions[i]
+        t = now - (self.ends[i] - x.seconds)
+        t = min(t, x.t[-1]) if x.moments is None else x.moments[min(int(t * FPS + 1e-6), len(x.moments) - 1)]
+        for k, p in self.prints.items():
+            p.show(self.m, self.renderer, x.row(t) if k == i else (None if k < i else -1))
+        tool_change.place(self.m, self.d, *x.at(t))
+        whole, near = (Image.fromarray(self.seen(c)) for c in (camera(*WHOLE), self.view_of(i)))
+        cut = round((self.wide - self.high * self.close[0] / self.close[1]) / 2)
+        near = near.crop((cut, 0, self.wide - cut, self.high)).resize(self.close, Image.Resampling.BILINEAR)
+        edge = round(self.high * .04)
+        x0, y0 = edge, round(self.high * .15)
+        whole.paste((255, 255, 255), (x0 - 3, y0 - 3, x0 + self.close[0] + 3, y0 + self.close[1] + 3))
+        whole.paste(near, (x0, y0))
+        write, job = ImageDraw.Draw(whole), int(self.before[i] + t)
+        write.text((edge, edge * .8), x.name[:1].upper() + x.name[1:], font=self.fonts[0], fill=INK)
+        write.text((edge, edge * .8 + self.high * .055), f"{job // 3600}:{job // 60 % 60:02d}:{job % 60:02d}   {x.speed:g}x", font=self.fonts[1], fill=INK)
+        return whole
+
+    def seen(self, camera_):
+        self.renderer.update_scene(self.d, camera_)
+        return self.renderer.render()
+
+    def view_of(self, i):
+        if i in self.prints:
+            return camera(self.prints[i].middle(), *PRINT_VIEW)
+        link = self.d.body("link6")
+        at = link.xpos * 1000 + link.xmat.reshape(3, 3) @ tool_change.FACE[:3, 3]
+        distance, azimuth, elevation = TOOL_VIEW
+        return camera(at, distance, azimuth + np.degrees(np.arctan2(at[1], at[0])), elevation)
+
+
+def stretch(words, size, film, frames):
+    """Draws these pictures of the film into a file of their own."""
+    import imageio_ffmpeg
+    stage = Stage([Motion(w) for w in words], size)
+    out = imageio_ffmpeg.write_frames(str(film), size, fps=FPS, codec="libx264", macro_block_size=2, output_params=["-crf", "18", "-preset", "medium"])
+    out.send(None)
+    for n in frames:
+        out.send(np.asarray(stage.picture(n / FPS)).tobytes())
+    out.close()
+    return film
+
+
+def make(words, film, size, frames):
+    """The whole film: drawn in stretches side by side, then joined."""
+    import imageio_ffmpeg
+    tool_change.scene_xml()                 # writes the shapes it needs once, before several want them
+    film.parent.mkdir(parents=True, exist_ok=True)
+    many = min(AT_ONCE, max(1, len(frames) // (5 * FPS)))
+    # more stretches than processes: a picture of the print takes longer than one of a tool change
+    parts = np.array_split(np.array(frames), many * 3 if many > 1 else 1)
+    with tempfile.TemporaryDirectory(dir=film.parent) as folder, ProcessPoolExecutor(many) as pool:
+        files = [Path(folder) / f"{i}.mp4" for i in range(len(parts))]
+        for i, _ in enumerate(pool.map(stretch, *zip(*((words, size, f, p) for f, p in zip(files, parts)))), 1):
+            print(f"  {i} of {len(parts)} stretches", flush=True)
+        (Path(folder) / "all.txt").write_text("".join(f"file '{f.name}'\n" for f in files), encoding="utf-8")
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-y", "-f", "concat", "-i", str(Path(folder) / "all.txt"), "-c", "copy",
+                        "-movflags", "+faststart", str(film)], check=True)
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    words = [a for a in sys.argv[1:] if not a.startswith("--")]
+    options = dict(a[2:].partition("=")[::2] for a in sys.argv[1:] if a.startswith("--"))
+    if len(words) < 2 or not words[0].endswith(".mp4") or set(options) - {"from", "to", "size"}:
+        print(__doc__)
+        return 2
+    film, words = Path(words[0]).resolve(), words[1:]
+    motions = [Motion(w) for w in words]
+    joined(motions)
+    for x in motions:
+        print(f"{x.name}: {x.t[-1]:.1f} s, shown {x.speed:g}x in {x.seconds:.1f} s" + (f", {len(x.lines[1])} lines of plastic" if x.lines else ""))
+    size = tuple(int(v) for v in options.get("size", "1920x1080").split("x"))
+    stop = min(float(options.get("to", "inf")), sum(x.seconds for x in motions))
+    frames = range(round(float(options.get("from", 0)) * FPS), round(stop * FPS))
+    began = time.time()
+    make(words, film, size, frames)
+    print(f"{film}: {len(frames) / FPS:.1f} s, {film.stat().st_size / 1e6:.1f} MB, drawn in {time.time() - began:.0f} s")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
