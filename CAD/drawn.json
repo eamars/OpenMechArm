@@ -1,114 +1,114 @@
 {
  "base/base-plate.step": {
   "file": "59ff9e7f63ef3264",
-  "drawn from": "c6e3f035ad910b01"
+  "drawn from": "399ff6424d0551d0"
  },
  "base/base-post-1.step": {
   "file": "89ae16272526e1fb",
-  "drawn from": "6ba595b3cda3c6da"
+  "drawn from": "7108f4cb3f7a1c70"
  },
  "base/base-top.step": {
   "file": "cab3a425595aa5b2",
-  "drawn from": "6ba595b3cda3c6da"
+  "drawn from": "7108f4cb3f7a1c70"
  },
  "bought/boards.step": {
   "file": "f6f16aa87d107c62",
-  "drawn from": "79a30b1e7950d2c7"
+  "drawn from": "25ef010d973ddb1b"
  },
  "bought/camera.step": {
   "file": "588ad31270cca515",
-  "drawn from": "79a30b1e7950d2c7"
+  "drawn from": "25ef010d973ddb1b"
  },
  "bought/gripper.step": {
   "file": "2935c36093fa1a5f",
-  "drawn from": "79a30b1e7950d2c7"
+  "drawn from": "25ef010d973ddb1b"
  },
  "bought/hotend.step": {
   "file": "59ef4b56db6738f5",
-  "drawn from": "79a30b1e7950d2c7"
+  "drawn from": "25ef010d973ddb1b"
  },
  "bought/on-the-base.step": {
   "file": "71580849220c8706",
-  "drawn from": "79a30b1e7950d2c7"
+  "drawn from": "25ef010d973ddb1b"
  },
  "bought/on-the-forearm.step": {
   "file": "7d622fd6bbc86c73",
-  "drawn from": "79a30b1e7950d2c7"
+  "drawn from": "25ef010d973ddb1b"
  },
  "bought/on-the-shoulder.step": {
   "file": "41d7db5c2fa09654",
-  "drawn from": "79a30b1e7950d2c7"
+  "drawn from": "25ef010d973ddb1b"
  },
  "bought/on-the-upper-arm.step": {
   "file": "adcd5b68452a22e7",
-  "drawn from": "79a30b1e7950d2c7"
+  "drawn from": "25ef010d973ddb1b"
  },
  "bought/on-wrist-bracket-1.step": {
   "file": "c6fb0e76c476fb3e",
-  "drawn from": "79a30b1e7950d2c7"
+  "drawn from": "25ef010d973ddb1b"
  },
  "bought/on-wrist-bracket-2-and-the-flange.step": {
   "file": "f350a0162fb745aa",
-  "drawn from": "79a30b1e7950d2c7"
+  "drawn from": "25ef010d973ddb1b"
  },
  "bought/screws-on-the-base.step": {
   "file": "34a11ebd47296d5e",
-  "drawn from": "79a30b1e7950d2c7"
+  "drawn from": "25ef010d973ddb1b"
  },
  "bought/screws-on-the-forearm.step": {
   "file": "7a7839a5f81f98b4",
-  "drawn from": "79a30b1e7950d2c7"
+  "drawn from": "25ef010d973ddb1b"
  },
  "bought/screws-on-the-shoulder.step": {
   "file": "9cf31c7d95004705",
-  "drawn from": "79a30b1e7950d2c7"
+  "drawn from": "25ef010d973ddb1b"
  },
  "bought/screws-on-the-upper-arm.step": {
   "file": "88a4d8f06b70e1be",
-  "drawn from": "79a30b1e7950d2c7"
+  "drawn from": "25ef010d973ddb1b"
  },
  "bought/screws-on-wrist-bracket-1.step": {
   "file": "9f9f01b576fcf5d5",
-  "drawn from": "79a30b1e7950d2c7"
+  "drawn from": "25ef010d973ddb1b"
  },
  "bought/screws-on-wrist-bracket-2-and-the-flange.step": {
   "file": "5b18ef6a6f311d40",
-  "drawn from": "79a30b1e7950d2c7"
+  "drawn from": "25ef010d973ddb1b"
  },
  "bought/slip-ring.step": {
   "file": "7d60e6095434bbeb",
-  "drawn from": "79a30b1e7950d2c7"
+  "drawn from": "25ef010d973ddb1b"
  },
  "bought/wired-camera.step": {
   "file": "76658846181e8873",
-  "drawn from": "79a30b1e7950d2c7"
+  "drawn from": "25ef010d973ddb1b"
  },
  "forearm/forearm-end-wall.step": {
   "file": "0c552c80535ef35c",
-  "drawn from": "559cb2aaaafd4812"
+  "drawn from": "97a4ca1524c20254"
  },
  "forearm/forearm.step": {
   "file": "e6f92ad96d58064e",
-  "drawn from": "8a47a145fb118124"
+  "drawn from": "43eeca5e6fc7a934"
  },
  "shoulder/shoulder-bracket.step": {
   "file": "a787fd1eeac5c557",
-  "drawn from": "08253e3f3ce5d149"
+  "drawn from": "fa3325318e139136"
  },
  "shoulder/upper-arm.step": {
   "file": "5e1c4adc1437d17c",
-  "drawn from": "828837ea5e6223d9"
+  "drawn from": "13fc733cf40416cf"
  },
  "wrist/tool-flange.step": {
   "file": "f4f80a85acb9b109",
-  "drawn from": "2ccc05890ebec856"
+  "drawn from": "b71262f159595c12"
  },
  "wrist/wrist-bracket-1.step": {
   "file": "bbce9d2b8a93b411",
-  "drawn from": "29df9fd343db94d6"
+  "drawn from": "1395ded35fae271c"
  },
  "wrist/wrist-bracket-2.step": {
   "file": "0aa712819f4106f2",
-  "drawn from": "4eb72861afe36793"
+  "drawn from": "ae444dfacefca40f"
  }
 }

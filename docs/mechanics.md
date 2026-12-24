@@ -62,8 +62,9 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
 - **How stiff the rubber is, is assumed.** One ring squeezed in a vice on a scale settles it.
 - **J1's and J2's stop screws go into the bare parts.** Once the joint is in, no key reaches J1's.
 - **J4 and J6 have no stop.** They are held to ±170° in software. More than ±180° is not safe: after a power cut the output encoder only knows the angle within one turn.
-- **J5 has no rubber.** 2.5° past its limit of ±110° its two brackets meet, metal on metal. Its speed limit is set so low that a runaway into that
-  stays within what its gear and its bearing take (`python CAD/travel.py`). The jobs need less.
+- **J5 has no rubber.** Its limit is ±107° (owner, 2026-12-24): the wrist's skin has 2 mm of air there, and 0.3 mm at 110°. Its two brackets meet at 112.5°, metal on metal.
+  Its speed limit is set so low that a runaway into that stays within what its gear and its bearing take (`python CAD/travel.py`); the skin is hit first.
+  The powder jobs need 102.3° and the printed dome 102°. What 107° costs: with the nozzle leaning 30°, 200 mm above the plate, the spots nearest the base are out of reach.
 - **Zero:** a pin that slides through both sides of a joint, Ø4 x 60 at all six. It is a tool and comes out again. For J4's, J5 is first turned 45° aside.
   In the part that holds the joint its hole is round. In the part on the output it is a slot, 4 wide and 5 long, that points at the axis: the plug centres that part only
   to a few hundredths, and two round holes that far off each other would refuse the pin.
@@ -71,7 +72,7 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
 ## Rules for machining
 
 - **3-axis, from one side.** A second side needs a written reason, a third one says what it buys. `python CAD/machining.py` counts them, and prints the reasons.
-- **Two brackets take three clampings,** allowed for now by the owner: shoulder bracket, wrist bracket 1. **The forearm takes three since 2026-12-24,** not allowed yet: the third
+- **Two brackets take three clampings,** allowed for now by the owner: shoulder bracket, wrist bracket 1. **The forearm takes three since 2026-12-24,** not approved by the owner, who wants real CAM first ([`todo.md`](todo.md)): the third
   skims its seat on the elbow joint. **Wrist bracket 2 takes four,** allowed by the owner (2026-12-24): below for J5's seat, above for the screws' heads on its floor,
   behind for J6's pocket, and the front only for two of J6's eight screw holes, which lie 99 mm down from behind. Six screws would have saved that side;
   all eight are kept, as EYOU lists them, and how the part is cut is the shop's.
@@ -112,7 +113,7 @@ The tight place is the way out of the base joint's bore: a right angle under the
 
 ## The skin
 
-None is drawn: the printed covers were taken out on 2026-12-24, to be designed again (owner). Git keeps the old ones. What holds for the next:
+It is drawn again from the owner's reference picture, one section at a time: [`CAD/skin/skin_fusion.py`](../CAD/skin/skin_fusion.py). All sections have their first shape, about 1.1 kg together. The simulator does not know the skin yet. Where two sections meet, a dark band fills the gap and hides the screw heads, with 2 mm of air to turn in. For now only the shape: printing, cooling and practical details come after the design (owner, 2026-12-24). The covers taken out on 2026-12-24 are in git. What holds:
 
 - It carries no load, and has screws and holes of its own (owner, 2026-12-23). In strength sums it is dead weight only (owner, 2026-12-24).
 - Printed in ABS, outer face on the bed, no support.

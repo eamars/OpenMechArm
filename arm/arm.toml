@@ -91,7 +91,7 @@ model = "PHU14H-70-101"
 brake = true
 axis = [0.0, 1.0, 0.0]
 output_face = [552.0, -47.0, 191.0]
-limit = [-110.0, 110.0]
+limit = [-107.0, 107.0]
 speed_limit = 55.0
 torque_limit = 10.0
 

@@ -90,7 +90,7 @@ class Solid:
         self._apply(self._cyl(a, b, d), adsk.fusion.BooleanTypes.UnionBooleanType)
 
     def add_solid(self, other):
-        self._apply(other.body, adsk.fusion.BooleanTypes.UnionBooleanType)
+        self._apply(self.tm.copy(other.body), adsk.fusion.BooleanTypes.UnionBooleanType)     # a copy: an empty solid takes the body over
 
     def cut_box(self, lo, hi):
         self._apply(self._box(lo, hi), adsk.fusion.BooleanTypes.DifferenceBooleanType)
