@@ -3,7 +3,7 @@
 Every wire is in [`arm/wiring.toml`](../arm/wiring.toml) (`python arm/wiring.py` checks it, `python arm/wiring.py list` prints the lengths to cut). Where everything bought
 sits is in [`arm/bought.toml`](../arm/bought.toml). What to buy is in [`BOM.csv`](../BOM.csv), and nowhere else.
 
-The computer, the set of boards, the cameras and where control and power are kept apart: [ADR-001](developments_plans/ADR-001-hardware_stack/README.md), proposed 2026-12-25. Where this page says "proposed", that page is meant.
+The computer, the set of boards, the cameras and where control and power are kept apart: [ADR-001](developments_plans/ADR-001-hardware_stack/README.md).
 
 ![Power and data from the bench to the tool](pictures/power.svg)
 
@@ -19,7 +19,7 @@ The computer, the set of boards, the cameras and where control and power are kep
 | Converter | one, 48 to 24 V, 300 W half-brick, flat on the forearm's metal, which is its heatsink | at the base it would need two more thick wires through every bore; in each tool its weight would sit where the wrist is weakest |
 | 24 V for the safety line | a small supply of its own in the power box, behind the same main switch and UPS | when it falls, every joint lets go |
 | Second power socket on a joint | covered with an empty plug | its pins are bare, and live |
-| Returns and earth | joined in one place, in the power box; at the forearm board the 24 V and 5 V returns are tied to the 48 V return | otherwise 48 V on the metal goes unnoticed |
+| Returns and earth | the arm's are joined in one place, in the power box; the control side's zero is tied to none of them; at the forearm board the 24 V and 5 V returns are tied to the 48 V return | otherwise 48 V on the metal goes unnoticed |
 | Earth wire | from lug to lug, one on every link, no toothed washers | bare aluminium grows a skin, but a tightened screw's thread breaks it: lug, screw, metal. The same for each joint's housing. Measured at every lug as it is fitted |
 
 - **180°/s² is a limit set in the controller.** Faster starts cost current: 600°/s² takes 12 A through the base.
@@ -58,12 +58,12 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 - **Bends:** 6 to 8 mm radius where a bundle lies flat over a bore's mouth, 10 mm elsewhere.
 - **A bore may be 45 % full.** The common 40 % is for long pipes with bends.
 - **Life asked: 5,000 full swings,** in the sum and in the twist test alike. No cable maker rates a sheathed cable for this much twist, so the wires are loose and the test decides.
-- **CAN pairs are twisted, not screened, on the arm.** A screen is the first thing to break when a cable twists. From the supply box to the base a braid sleeve lies over them, earthed at the box.
+- **CAN pairs are twisted, not screened, on the arm.** A screen is the first thing to break when a cable twists. They start at the control board on the base plate, so none runs beside the mains.
 
 ## Data
 
 - **CAN A** J1 to J3, **CAN B** J4 to J6, nothing else on either. **CAN C** carries our own boards. Classic frames, 1 Mbit/s, 120 Ω at both ends of each.
-- **The tool has a line of its own** (proposed): isolated, from the forearm board, which passes messages on. A broken or half-seated tool then disturbs neither a joint nor a board, and a motor in the tool is kept from the rest. `arm/wiring.toml` still has CAN C running through to the tool.
+- **The tool has a line of its own:** isolated, from the forearm board, which passes messages on. A broken or half-seated tool then disturbs neither a joint nor a board, and a motor in the tool is kept from the rest.
 - **The safety line** has two channels with their returns, in one socket and out of the next, J1 to J6. It goes through no board of ours.
 - **Each camera has a cable of its own** to the computer. Two on one USB 2 hub is the most that works.
 
@@ -72,7 +72,7 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 ![The two halves of the mount, and a cut through both](pictures/tool-mount.png)
 
 **Every tool has the same back half** (owner, 2026-12-24). Ring open, push the tool on, turn the ring by 30° until it drops into its seat. No key, no plug, no cable, and the arm stays
-switched on. It goes on in one position only. By hand, or by the arm itself at a holder on the tool rack, with the same two halves; rack and holders are being drawn ([`todo.md`](todo.md)).
+switched on. It goes on in one position only. By hand, or by the arm itself at the tool's own holder on the bench ([`mechanics.md`](mechanics.md), "Changing tools").
 How it is built and why: [`mechanics.md`](mechanics.md). How well it holds: `python CAD/tool_mount.py`.
 
 **Contacts:** spring pins in the arm's half, flat gold pads on a round board in the tool's half. What wears sits in one block on the arm.
@@ -83,7 +83,8 @@ How it is built and why: [`mechanics.md`](mechanics.md). How well it holds: `pyt
 | 1 large | earth | the longest: touches first, parts last |
 | 2 small | CAN | the 120 Ω stays on the arm's side, no tool has one |
 | 1 small | tool present | the shortest: touches last, parts first |
-| 3 small | free | no wires yet. Proposed: one becomes the zero volts of the tool's CAN line. Two are left for a fast data pair, should a tool need one |
+| 1 small | zero volts of the tool's CAN line | the line is isolated from the arm, so it brings its own |
+| 2 small | free | no wires yet. Room for a fast data pair, should a tool need one |
 
 **"Tool present" is one thin wire** from the forearm board to the mount. In the tool a resistor joins it to the return. A small switch, pressed only by the fully shut ring, sits in the same line, with a second
 resistor across it. The forearm board allows 24 V only while it reads a resistor that belongs to a tool, **by circuit, not by program:**
@@ -124,12 +125,13 @@ an unknown one. The joints' 48 V is never touched. If the line opens while the a
 | Two on a yoke on the shoulder, turning with the base joint | see the thing held in nearly every place, also with the arm turned aside |
 | Two low at the middle of the base plate's side edges, and four empty seats at its corners | see the nozzle and the first layers |
 
-- **They are mock-ups,** a board of 38 x 38 mm with holes 34 apart. Proposed: the Arducam B0385 everywhere, which has just that size, colour, a global shutter and a trigger input, so that all see the same instant; with a lens of about 100°.
+- **They are mock-ups,** a board of 38 x 38 mm with holes 34 apart. The camera is chosen: six Arducam B0385, which have just that size, colour, a global shutter and a trigger input, so that all see the same instant; with a lens of about 100°. No more than four send at a time.
 - **Not on the base plate's front corners:** there the wrist touches them while printing.
 - **Nothing brings a camera back to the same place.** Two screws hold it. Its place is measured after it is mounted, and again whenever it or its mount has been off.
 - **The yoke must be metal when it is made.** Printed, it shakes as slowly as the arm does.
 - **To train a policy** takes a wrist view and a fixed view, 15 to 30 pictures a second, on the same clock as the joints. A Wi-Fi camera cannot give that.
-- **A camera on the arm belongs to the computer, not to the arm** (proposed): it gets its 5 V and its data from there and touches neither the arm's metal nor its supply: a printed holder, and plastic between camera and screw on the metal yoke. Then it needs no USB isolator. `arm/wiring.toml` still feeds the wrist's from the forearm board.
+- **A camera on the arm belongs to the computer, not to the arm:** it gets its 5 V and its data from there and touches neither the arm's metal nor its supply: a printed holder, and plastic between camera and screw on the metal yoke. So it needs no USB isolator. The wrist's wires pass the forearm in a plug of their own, off the board, and wear a sleeve from there on.
+- **While the 48 V is on, nothing earthed hangs on the computer:** no monitor, no debug probe. The network is the way in. Why: ADR-001, section 1.
 
 ## Our own boards
 
@@ -148,7 +150,7 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 
 **What a circuit must respect**
 
-1. Everything on the trunk sees up to 60 V when the arm brakes. Parts for 80 V at least; proposed: 100 V for supplies, ±70 V for CAN parts. Printer toolhead boards are 12 to 24 V parts.
+1. Everything on the trunk sees up to 60 V when the arm brakes. Parts for 100 V on the 48 V line, ±70 V for CAN parts. Printer toolhead boards are 12 to 24 V parts.
 2. The emergency stop and what burns the braking energy work by circuit, not by a processor.
 3. Little may be lost in series: EYOU wants 43.2 V at the last joint. A switch opens on a fault and never holds the current back.
 4. No board ties its circuit to the metal it is screwed to.

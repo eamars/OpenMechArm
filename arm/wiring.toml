@@ -5,6 +5,10 @@
 # Stretches, each from one joint's back to the next: "bench" ends at J1's back; "J1" .. "J6" pass the bore of that joint.
 # "J3" ends at the board on the forearm and "J4" starts there; "J6" ends at the contact block of the tool mount. Every line is broken at that board, so
 # the wrist's wires, which wear first, come out and go in by themselves.
+#
+# Two sides that nowhere touch (docs/developments_plans/ADR-001-hardware_stack): the arm with its boards, and the control side with the Jetson, the
+# control board's processor and all cameras. Short wires that stay on one link (lights, temperatures, fan, a camera's trigger) are listed once the
+# boards they start on are drawn. On the bench and not here: the power box's signals and the power side's zero for the control board.
 
 tails = 50.0                # mm more at each end of each piece, to reach its plug
 
@@ -29,13 +33,19 @@ copper = 0.095
 outside = 0.84
 strand = 0.08
 skin = "teflon"
-[kind."USB cable"]          # thin USB 2.0 cable; its copper is not looked at
+[kind."USB cable"]          # thin USB 2.0 cable with 28 AWG data wires; its copper is not looked at
 copper = 0.3
 outside = 3.2
 strand = 0.08
 skin = "teflon"
 
 # ---- what protects. amps = the fuse; a blade fuse carries 75 % of it for good and 135 % for up to half an hour; at 200 % it blows within 5 s (Littelfuse)
+[kind."sleeve"]             # a thin Teflon tube, 2.1 inside and 2.7 outside, over the wrist camera's four thin wires: a second skin. Its outside here is what it
+copper = 0.01               # adds to theirs
+outside = 2.1
+strand = 0.08
+skin = "teflon"
+
 [fuse.main]                 # a 58 V type at the supply's plus
 amps = 10.0
 volts = 48.0
@@ -52,7 +62,7 @@ volts = 48.0
 [fuse."safety line"]        # one in each safety wire, in the power box
 amps = 0.5
 volts = 24.0
-[fuse.camera]               # on the forearm board, resets itself
+[fuse.camera]               # the limit of the Jetson's USB port (assumed)
 amps = 1.0
 volts = 5.0
 
@@ -70,10 +80,12 @@ volts = [43.2, 60.0]        # 48 V less 10 % (EYOU); its over-voltage alarm
 # ---- what is tied to what. Earth is joined in one place only
 [[bond]]
 at = "supply box"
-joins = ["earth", "48 V return", "safety line return", "controller return"]
+joins = ["earth", "48 V return", "safety line return"]
 [[bond]]
 at = "forearm board"        # the converter separates its two sides
-joins = ["48 V return", "24 V return", "5 V return"]
+joins = ["48 V return", "24 V return"]
+[apart]                     # the control side's zero: tied to nothing above
+returns = ["control side's return"]
 
 # ---- plugs: amps per pin
 [plug]
@@ -152,7 +164,9 @@ count = 2
 through = ["bench", "J1", "J2"]
 calls = ["J1", "J2", "J3"]
 twist = 18.0                # mm a turn, as every pair here
-ends = ["120 Ω in the controller's adapter", "a plug with 120 Ω in J3's free CAN socket"]
+from = "control board"      # behind the arm on the base plate
+before = 100.0              # mm of wire on the bench, instead of the way to the power box
+ends = ["120 Ω on the control board", "a plug with 120 Ω in J3's free CAN socket"]
 plugs = ["GH 1.25"]
 [[line]]
 name = "CAN B"              # J4 to J6; passes the big joints by
@@ -161,18 +175,38 @@ count = 2
 through = ["bench", "J1", "J2", "J3", "J4", "J5"]
 calls = ["J4", "J5", "J6"]
 twist = 18.0
-ends = ["120 Ω in the controller's adapter", "a plug with 120 Ω in J6's free CAN socket"]
+from = "control board"
+before = 100.0
+ends = ["120 Ω on the control board", "a plug with 120 Ω in J6's free CAN socket"]
 plugs = ["GH 1.25"]
 [[line]]
-name = "CAN C"              # forearm board and tool. With our own boards (docs/electrics.md) it goes in and out at each of them by a latching
-                            # plug: the same two wires in the same bores, cut at five more places
+name = "CAN C"              # our own boards: in and out at each T board by a latching plug, and it ends at the forearm board
 kind = "28 AWG Teflon"
 count = 2
-through = ["bench", "J1", "J2", "J3", "J4", "J5", "J6"]
+through = ["bench", "J1", "J2", "J3"]
+twist = 18.0
+from = "control board"
+before = 100.0
+ends = ["120 Ω on the control board", "120 Ω on the forearm board"]
+plugs = ["GH 1.25"]
+[[line]]
+name = "CAN tool"           # the tool's own line: isolated on the forearm board, which passes messages on
+kind = "28 AWG Teflon"
+count = 2
+through = ["J4", "J5", "J6"]
 whole = true
 twist = 18.0
-ends = ["120 Ω in the controller's adapter", "120 Ω on the arm's side of the tool mount"]
-plugs = ["tool contact"]
+from = "forearm board"
+ends = ["120 Ω on the forearm board", "120 Ω on the contact block, the arm's side of the tool mount"]
+plugs = ["GH 1.25", "tool contact"]
+[[line]]
+name = "tool's zero for its CAN"     # the zero volts of the isolated part on the forearm board, through one of the mount's three free contacts
+kind = "28 AWG Teflon"
+count = 1
+through = ["J4", "J5", "J6"]
+whole = true
+signal = true
+plugs = ["GH 1.25", "tool contact"]
 [[line]]
 name = "safety line"        # two channels with their returns, joint to joint (EYOU STO1+, STO1-, STO2+, STO2-)
 kind = "28 AWG Teflon"
@@ -198,32 +232,51 @@ count = 1
 each_joint = 60.0           # mm
 plugs = ["GH 1.25"]
 [[line]]
-name = "camera 5 V"
-kind = "28 AWG Teflon"
-count = 2
-through = ["J4", "J5", "J6"]
-whole = true
-returns = "5 V return"
-fuse = "camera"
-steady = 0.5
-peak = 0.7
-plugs = ["GH 1.25"]
-[[line]]
-name = "camera USB, to the forearm"
+name = "wrist USB, to the forearm"      # from the Jetson, right behind the base. It ends in a plug off the forearm board, never on it
 kind = "USB cable"
 count = 1
 through = ["bench", "J1", "J2", "J3"]
-fitted = "wired camera"
 whole = true
 sheathed = true
+from = "Jetson"
+before = 300.0
 [[line]]
-name = "camera USB, on to the camera"       # its twisted pair alone: a whole cable does not fit J4 and J5
+name = "wrist USB, to the camera"    # the twisted pair alone: a whole cable does not fit J4 and J5
 kind = "28 AWG Teflon"
 count = 2
 through = ["J4", "J5", "J6"]
 whole = true
 twist = 18.0
-fitted = "wired camera"
+from = "plug at the forearm"
+[[line]]
+name = "wrist camera's 5 V"  # from that same cable
+kind = "28 AWG Teflon"
+count = 2
+through = ["J4", "J5", "J6"]
+whole = true
+returns = "control side's return"
+fuse = "camera"
+steady = 0.2                # Arducam B0385, its sheet: 200 mA at most
+peak = 0.2
+from = "plug at the forearm"
+plugs = ["GH 1.25"]
+[[line]]
+name = "wrist USB, sleeve"   # over the pair and the 5 V
+kind = "sleeve"
+count = 1
+through = ["J4", "J5", "J6"]
+whole = true
+sheathed = true
+from = "plug at the forearm"
+[[line]]
+name = "wrist camera's trigger"      # a pulse and its return from the forearm board, isolated there: the camera is on the control side
+kind = "28 AWG Teflon"
+count = 2
+through = ["J4", "J5", "J6"]
+whole = true
+twist = 18.0
+signal = true
+plugs = ["GH 1.25"]
 [[line]]
 name = "shoulder cameras' USB"              # a cable each (docs/electrics.md); they leave the bundle on the shoulder bracket, past J1's bore
 kind = "USB cable"
@@ -231,14 +284,8 @@ count = 2
 through = ["bench", "J1"]
 whole = true
 sheathed = true
-[[line]]
-name = "shoulder cameras' trigger"          # one pair for both, so that all cameras take their picture at the same instant
-kind = "28 AWG Teflon"
-count = 2
-through = ["bench", "J1"]
-whole = true
-twist = 18.0
-signal = true               # a pulse and its return, isolated at each camera: it carries no power and is no bus
+from = "Jetson"
+before = 300.0
 
 # ---- how they are laid: with each joint at this angle, the middle of its travel, so that they wind up as far each way; and with
 # this much slack between the two holds of each bore, mm

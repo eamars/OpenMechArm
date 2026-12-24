@@ -8,7 +8,14 @@ Good parts: a cable with 28 AWG data wires, 5 pF at each end, a full 400 mV sent
 The verdict is for good parts; poor ones show how much there is in hand.
 """
 
+import sys
+from pathlib import Path
+
 import numpy as np
+
+sys.path.append(str(Path(__file__).resolve().parents[3] / "arm"))
+import bought  # noqa: E402
+import wiring  # noqa: E402
 
 ASKED = 150.0                                       # mV, USB 2.0's receiver
 BIT, STEPS, N = 1 / 480e6, 32, 2 ** 14
@@ -51,15 +58,24 @@ def eye(*way, end=90.0, sent_mv=400.0):
     return max(np.abs(got[k::STEPS]).min() for k in range(STEPS))
 
 
+def lengths():
+    """Metres of cable to the forearm and of loose pair to the camera, from arm/wiring.toml; and how much more with the Jetson beside the power box."""
+    text, items = wiring.load(), bought.shapes(())
+    line = {w["name"]: w for w in text["line"]}
+    cut = lambda name: sum(mm for *_, mm in wiring.pieces(line[name], text, items)) / 1000
+    return cut("wrist USB, to the forearm"), cut("wrist USB, to the camera"), (wiring.BENCH_TAIL - line["wrist USB, to the forearm"]["before"]) / 1000
+
+
 def main() -> int:
     plug, failed = across(1e-12), False
+    near, pair, more = lengths()
     for parts, wire, farad, sent in (("good", .32, 5e-12, 400.0), ("poor", .255, 8e-12, 360.0)):
         ends = across(farad)
-        for where, cable in (("Jetson beside the power box", 2.67), ("Jetson behind the base", 1.2)):
+        for where, cable in (("Jetson behind the base", near), ("Jetson beside the power box", near + more)):
             for ohm in (80, 95, 110, 125):                              # the loose pair: 95 among other wires, 106 in free air
-                high = eye(ends, line(90, 2.3, wire, 1.5, .002, cable), plug, line(ohm, 1.7, .42, 1.8, .001, .72), plug, ends, sent_mv=sent)
+                high = eye(ends, line(90, 2.3, wire, 1.5, .002, cable), plug, line(ohm, 1.7, .42, 1.8, .001, pair), plug, ends, sent_mv=sent)
                 failed |= parts == "good" and high <= ASKED
-                print(f"  {'pass' if high > ASKED else 'FAIL'}  {parts} parts, {where}, {cable + .72:.1f} m, loose pair of {ohm} ohm: {high:.0f} mV of {ASKED:.0f} asked")
+                print(f"  {'pass' if high > ASKED else 'FAIL'}  {parts} parts, {where}, {cable + pair:.1f} m, loose pair of {ohm} ohm: {high:.0f} mV of {ASKED:.0f} asked")
     print("Verdict:", "FAIL" if failed else "pass")
     return int(failed)
 

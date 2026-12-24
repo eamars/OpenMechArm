@@ -188,9 +188,9 @@ def whole(text, say):
             for ok, what in ((w["count"] == 2, "2 wires"), (w.get("twist"), "a twist"), (len(w.get("ends", [])) == 2, "a resistor at both ends"), (w.get("plugs"), "its plugs")):
                 if not ok:
                     say(False, "missing", f"{name} has not {what}")
-            last = f"{w['calls'][-1]}'s" if w.get("calls") else "the arm's side"        # a tool that is taken off must not take the resistor along
-            if len(w.get("ends", [])) == 2 and not ("controller" in w["ends"][0] and last in w["ends"][1]):
-                say(False, "missing", f"{name}: its two resistors belong at the controller and at {last.replace("'s", '')}")
+            first, last = w.get("from", STARTS[way[0]]), f"{w['calls'][-1]}'s" if w.get("calls") else ENDS[way[-1]]        # never in the tool: it may be off
+            if len(w.get("ends", [])) == 2 and not (first in w["ends"][0] and last in w["ends"][1]):
+                say(False, "missing", f"{name}: its two resistors belong at the {first} and at {last.replace("'s", '') if w.get('calls') else 'the ' + last}")
             if w.get("twist", 0) > TWIST:
                 say(False, "missing", f"{name}: a turn in {w['twist']:g} mm is no twisted pair; {TWIST:g} at most")
         elif not (w.get("earth") or w.get("signal") or "each_joint" in w or "USB" in name):
@@ -206,16 +206,20 @@ def whole(text, say):
         wrong = [j for j in BACK if served.count(j) != 1]
         say(not wrong, "missing", f"{what}: " + (f"{', '.join(wrong)} not served once" if wrong else "reaches every joint once"))
     ways = {w["name"]: w.get("through", []) for w in text["line"]}
-    for name, need in (("48 V trunk", "J3"), ("24 V tool", "J6"), ("tool present", "J6"), ("CAN C", "J6"), ("camera 5 V", "J6"), ("earth", "J6")):
+    for name, need in (("48 V trunk", "J3"), ("24 V tool", "J6"), ("tool present", "J6"), ("CAN C", "J3"), ("CAN tool", "J6"), ("tool's zero for its CAN", "J6"),
+                       ("wrist USB, to the camera", "J6"), ("wrist camera's 5 V", "J6"), ("wrist camera's trigger", "J6"), ("earth", "J6")):
         if need not in ways.get(name, []):
             say(False, "missing", f"{name} does not reach the {ENDS[need]}")
     joined = {"earth"}
     for _ in ties:
         joined |= {n for t in ties if joined & set(t["joins"]) for n in t["joins"]}
-    loose = sorted({w["returns"] for w in text["line"] if "returns" in w} | {"controller return"} - joined)
-    loose = [n for n in loose if n not in joined]
+    apart = set(text["apart"]["returns"])
+    for t in ties:
+        if apart & set(t["joins"]):
+            say(False, "two sides", f"the {t['at']} ties the control side to the arm: {', '.join(t['joins'])}")
+    loose = sorted({w["returns"] for w in text["line"] if "returns" in w} - apart - joined)
     say(not loose and sum("earth" in t["joins"] for t in ties) == 1, "a short to the metal",
-        f"not tied to earth: {', '.join(loose)}" if loose else "every return is tied to earth, and earth is joined in one place")
+        f"not tied to earth: {', '.join(loose)}" if loose else "every return of the arm is tied to earth, and earth is joined in one place")
 
 
 def check(fitted=(), folder=HERE):
@@ -339,7 +343,7 @@ def pieces(w, text, items):
         return [("each joint's CAN plug", "earth lug", w["each_joint"])]
     out, start, run = [], None, 0.0
     for n in way:
-        start, run = start or STARTS[n], run + far[n]
+        start, run = start or (STARTS[n] if out else w.get("from", STARTS[n])), run + far[n] - (BENCH_TAIL - w["before"] if n == "bench" and "before" in w else 0)
         calls = w.get("calls", w.get("feeds", []))
         stops = n == "J3" or not w.get("whole") and (not calls or ENDS[n] in calls)
         if n == "J4" and ("J4" in calls or w.get("earth")):                     # passes J4's back on its way

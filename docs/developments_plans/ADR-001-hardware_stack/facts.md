@@ -101,7 +101,7 @@ A T board's 5 V (sum): module 100 mA and fan 150 (both assumed), CAN 70, eight l
 | Compressed | 1280 x 800, 100 a second | 1920 x 1200 at 90, 1280 x 720 at 120 |
 | Board, holes | 38 x 38, 34 or 28 apart | 38 x 38, not published |
 | Lens | M12, 70°; 1.9, 1.6, 1.3 mm give 90, 100, 110° (sum) | 101 or 112° as sold |
-| Trigger | pads F and G, 2 µs or more; voltage not published ([note](https://web.archive.org/web/20261026145821/https://docs.arducam.com/UVC-Camera/Appilcation-Note/External-Trigger-Mode/OV9782-Global-Shutter/)) | 1.8 V, 3 ms or more, 1.5 ms delay |
+| Trigger | pads F and G, 2 µs or more; voltage not published, so our output is open and pulled up at the camera ([note](https://web.archive.org/web/20261026145821/https://docs.arducam.com/UVC-Camera/Appilcation-Note/External-Trigger-Mode/OV9782-Global-Shutter/)) | 1.8 V, 3 ms or more, 1.5 ms delay |
 | Takes | 200 mA at most | 160 to 190 mA |
 | Price | AUD 97 (index) | $78.50 |
 
@@ -143,6 +143,7 @@ A T board's 5 V (sum): module 100 mA and fan 150 (both assumed), CAN 70, eight l
 
 - **Our pair** (0.71 mm outside, 0.42 of copper) comes to 95 Ω among other wires, 106 in free air (sum).
 - **Found in other arms:** [Kinova Gen3](https://www.kinovarobotics.com/uploads/User-Guide-Gen3-R07.pdf), Ethernet inside, 2 x 100 Mbit/s with a switch in every joint. [Universal Robots](https://www.universal-robots.com/manuals/EN/HTML/SW10_15/Content/prod-ai-acc/external_cbl-robot-setup.htm) and [Franka](https://franka.de/hubfs/Setup%20Guide%20for%20Camera%20Mount%20on%20Franka%20Robots_1.1_EN.pdf), outside.
+- **The car-Ethernet board, should it come (estimate):** an ESP32-P4 takes the camera's USB and sends over the pair. Processor 10 x 10 mm, its flash, the line part 6 x 6, two supply parts and two plugs fit on 38 x 38 mm, parts on both sides, 12 mm deep. Whether that processor passes on 30 to 60 Mbit/s is not checked.
 - **If noise is the trouble but not the wire:** a USB isolator chip exists that carries full speed ([ISOUSB211](https://www.ti.com/lit/gpn/ISOUSB211)), and an amplifier for long USB lines ([TUSB216](https://www.ti.com/lit/gpn/TUSB216)).
 
 ## Braking (sum)

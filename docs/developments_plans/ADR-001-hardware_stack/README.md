@@ -1,23 +1,23 @@
 # ADR-001: the hardware stack
 
-**Status:** proposed, 2026-12-25. The software on it is [ADR-002](../ADR-002-software_stack/).
-**Closed when** 1 to 6 below are decided, `arm/wiring.toml` follows them, and what each board has to do is written in its folder under `Hardware/boards/`.
+**Status:** 1 to 5 decided by the master coordinator for the owner, 2026-12-25; 6 waits. The software on it is [ADR-002](../ADR-002-software_stack/).
+**Closed when** 6 is decided, and what each board has to do is written in its folder under `Hardware/boards/`.
 **Waits for ADR-003,** whether the boards on the arm take part in the control: which CAN lines the T boards and the forearm board are on, and whether one of ours may stop the arm. Those two are not drawn before.
 
 ![The two sides, and where they meet](two-sides.svg)
 
-## What is to be decided
+## The decisions
 
-**Decided by the owner, 2026-12-25:** a real-time control board of our own speaks to the joints, with the Jetson above it. Why, with figures: [ADR-002](../ADR-002-software_stack/), section 1.
+**Decided by the owner,** 2026-12-25: a real-time control board of our own speaks to the joints, with the Jetson above it. Why, with figures: [ADR-002](../ADR-002-software_stack/), section 1.
 
-| | Recommended | The other way, and what it costs | Judged by |
+| | Chosen | The other way, and what it costs | Judged by |
 |---|---|---|---|
 | **1. Where control and power meet** | In one place, the control board. Everything on the arm counts as power. A second, small wall stands in front of the tool, as a motor sits there | Isolate the processor on every board: an isolated supply and an isolated CAN part on four boards, most of all on the T boards, which have the least room. It would protect processors that only do lights and sensors | What still works after a joint hits its stop. Room on the arm |
 | **2. The wrist camera's wire** | USB, on a twisted pair of thin wires through the joints | Car Ethernet on the same pair: made for such wires, but it needs a small board and firmware of our own at the wrist | Does it fit the bores. How much is new. Can we change our mind: yes, without touching a wire or the metal |
 | **3. The cameras** | Six alike, with a trigger. No more than four send at a time: wrist, shoulder and mast for a policy, low ones and mast for a print | All six at once: a Jetson for $3,499, or an extra USB card | Pictures on the joints' clock. Colour, no smear. What one computer can take in |
-| **4. Where large models run** | On the workstation, over the network. The Jetson runs the small ones (ACT, SmolVLA) itself | All on the Jetson: a Thor kit, $5,499. The price of the recommended way: with the workstation off, the arm has only its small models | Memory: about 5 of 8 GB are left beside our own programs, and pi0.5 alone takes 5.4. Speed. Price |
+| **4. Where large models run** | On the workstation, over the network. The Jetson runs the small ones (ACT, SmolVLA) itself | All on the Jetson: a Thor kit, $5,499. The price of the chosen way: with the workstation off, the arm has only its small models | Memory: about 5 of 8 GB are left beside our own programs, and pi0.5 alone takes 5.4. Speed. Price |
 | **5. Which Jetson** | The Orin Nano Super kit, $399 | Orin NX 16 GB, $999 more, into the same kit: twice the memory, hardly faster. We take it when memory runs short | What it runs and records at once. What a wrong choice costs: one module, nothing else changes |
-| **6. The motion sensors** (the owner wants one on every board on the arm, 2026-12-25) | Raw turning rate and acceleration, 125 a second from each board, sampled on the control board's beat: ST's LSM6DSV16X | A part that works out the direction itself, like the BNO085 from two of the owner's projects. Less to do for us, but it samples when it likes, its answer comes about 4 ms late, and it does not know what the joints do | Can a sample be put on the joints' clock. What can still be worked out later. Load on the line |
+| **6. The motion sensors** (the owner wants one on every board on the arm, 2026-12-25). **Recommended, not decided** | Raw turning rate and acceleration, 125 a second from each board, sampled on the control board's beat: ST's LSM6DSV16X | A part that works out the direction itself, like the BNO085 from two of the owner's projects. Less to do for us, but it samples when it likes, its answer comes about 4 ms late, and it does not know what the joints do | Can a sample be put on the joints' clock. What can still be worked out later. Load on the line |
 
 ## 1. The two sides
 
@@ -25,14 +25,18 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 
 **Each side has its own zero volts, and they meet nowhere.**
 - **Power:** the return of the 48 V. It is tied to earth and the arm's metal at one place, in the power box.
-- **Control:** the minus of the Jetson's own supply. It is tied to nothing on the arm.
-- **Two ties in today's wire list go:** the controller's return in the power box, and the camera's at the forearm board.
+- **Control:** the minus of the Jetson's own supply. It is tied to nothing on the arm, and `python arm/wiring.py` fails if a wire does it.
+
+**What if the control side is earthed after all,** by a monitor, an earthed computer or a debug probe? One tie by earth is no loop: the isolation still holds, and nothing flows. What changes is a camera wire rubbed through to the 48 V. Without earth, the control side only takes on that voltage. With earth, the supply drives up to 19 A through a thin wire, the Jetson and the monitor until the main fuse blows, a minute and a half at worst. So the rule:
+- **While the 48 V is on, nothing earthed hangs on the Jetson or the control board.** One looks at them over the network, by a cable without a screen or by Wi-Fi. A monitor or a probe only with the 48 V off, or from a laptop on its battery.
+- **The UPS's USB cable goes through a bought isolator,** as it stays plugged in for good.
+- **The Jetson's power brick is measured before its first use:** if its minus is joined to earth, it is replaced by one where it is not.
 
 | | Crossing | What isolates it |
 |---|---|---|
 | 1 | Three CAN lines, control board to arm | an isolated transceiver each. One isolated, regulated 5 V converter feeds their arm side, and one wire from the power box gives it its zero. So no 48 V comes to this board at all |
 | 2 | Signals of the power box to the control board, 24 V | optocouplers on the control board. The bought isolating board falls away |
-| 3 | Trigger from a board on the arm to a camera | an optocoupler on that board |
+| 3 | Trigger from a board on the arm to a camera | an optocoupler on that board, as an open output. The resistor that pulls it up sits at the camera, on the camera's own voltage, so no board has to know that voltage |
 | 4 | The tool's own CAN line, forearm to tool | an isolated transceiver, with an isolated 5 V of its own and a wire to the tool's zero volts. The "tool present" wire is the other way across, so its input stands 24 V |
 
 - **The cameras on the arm belong to the control side.** They get their 5 V and their data from the Jetson and touch neither the arm's metal nor its supply: printed holders, and plastic between camera and screw where the yoke is metal. So a jump on the 48 V line has no way in, and the USB isolator planned until now is not needed. What remains is a wire rubbed through. So a sleeve goes over the wrist camera's thin wires as a second skin, and they pass the forearm plug to plug, never over our board.
@@ -76,14 +80,15 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 
 A whole USB cable fits through J1 to J3; from the forearm on only loose wires do. No arm we found sends USB inside through six joints: Kinova's Gen3 runs Ethernet inside, Universal Robots leads the cable outside and warns that turning the joints fully will damage it.
 
-- **The wires fit.** The fullest bore is 36 % full; 45 % is allowed.
-- **The signal should get through, by our sum.** It arrives 265 to 310 mV high; USB asks for 150 (`python docs/developments_plans/ADR-001-hardware_stack/usb-line.py`). With poor parts it is 185 to 235. A second reader put every assumption at its worst together and got 75 to 122, which fails. Noise from the motors is in none of these.
-- **So we stay on the good side:** a cable with 28 AWG data wires, and the Jetson right behind the base, where J1 never points, if that room is free. That shortens the line from 3.4 to 1.9 m.
-- **What decides:** the wrist's wires are twisted 5,000 times on the bench anyway. A camera runs through them meanwhile, beside a loaded 48 V pair. Passed when it loses no picture in an hour before and after. Failed: car Ethernet, on the same wires.
+- **The wires fit.** The fullest bore is 35 % full; 45 % is allowed.
+- **The signal should get through, by our sum.** It arrives about 300 mV high; USB asks for 150 (`python docs/developments_plans/ADR-001-hardware_stack/usb-line.py`). With poor parts it is 200 to 240. A second reader put every assumption at its worst together and got 75 to 122, which fails. Noise from the motors is in none of these.
+- **So we stay on the good side:** a cable with 28 AWG data wires, and the Jetson right behind the base, where J1 never points. That is part of the design: it makes the line 2.2 m instead of 3.4.
+- **Tried and dropped: a USB hub at the forearm,** to cut the line in two. The parts at the ends decide, not the length, so it would gain about 30 mV for one more board.
+- **What decides:** the wrist's wires are twisted 5,000 times on the bench anyway. A camera runs through them meanwhile, beside a loaded 48 V pair. Passed when it loses no picture in an hour before and after. Failed: car Ethernet, on the same wires. Its board goes behind the camera, on the camera's own four holes: 38 x 38 mm and 12 mm deep (estimate). The camera's holder keeps that room.
 
 ## 4. Cameras, lights, and what is recorded
 
-- **Camera: Arducam B0385.** Colour, global shutter, 1280 x 800, compresses by itself. 38 x 38 mm with holes 34 mm apart: exactly the mock-up drawn. Its lens is changed for a wider one, about 1.6 mm for 100°. Its trigger's voltage is not published, so one is bought and measured before the boards are ordered.
+- **Camera: Arducam B0385.** Colour, global shutter, 1280 x 800, compresses by itself. 38 x 38 mm with holes 34 mm apart: exactly the mock-up drawn. Its lens is changed for a wider one, about 1.6 mm for 100°. Its trigger's voltage is not published; our boards do not depend on it, and the bench confirms it.
 - **25 pictures a second.** Lamps on our mains flicker 100 times a second, so every fourth flicker is a picture and one is as bright as the next. The mains is never exact, so over many pictures the brightness still wanders; an exposure of 10 ms ends that, where there is light enough.
 - **Pictures go to disk as the camera sends them,** onto an NVMe drive in the Jetson: 55 to 110 GB an hour for four. The Orin Nano has no video encoder and needs none. Each job names its cameras and its rate: two at one picture a second make 11 to 22 GB of a ten-hour print.
 - **Teaching and running a model use the same four,** or what was learnt does not fit what is seen.
