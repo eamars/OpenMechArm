@@ -19,6 +19,8 @@ Assumed, because no paper says it (docs/todo.md, section 3, has what the bench m
 - its gear passes the same share of the torque both ways
 - it slows down at 0x2107 whichever setting made it slow down, and falls when the papers leave a doubt: arm/buses.toml sets them all alike
 - its own turning limits work only with 0x2532 at 1: whoever leads it must not count on them
+- it is friendlier than a real one may be in two things: after the power was off it still knows its angle, and it counts the way the arm does. A pass
+  here says nothing about either
 """
 
 from __future__ import annotations
@@ -363,10 +365,14 @@ class Joint:
                 return NOT_NOW
             if sub == 0 and value:
                 total = 0
-                for k in ((self.od[index, i] >> 16, self.od[index, i] >> 8 & 0xFF) for i in range(1, value + 1)):
-                    if k not in objects() or not objects()[k]["rides"]:
+                for entry in (self.od[index, i] for i in range(1, value + 1)):
+                    k = (entry >> 16, entry >> 8 & 0xFF)
+                    if k not in objects() or not objects()[k]["rides"] or (index < 0x1A00 and not objects()[k]["writes"]):
                         return NOT_IN_PDO
-                    total += struct.calcsize(FORMAT[objects()[k]["kind"]])
+                    size = struct.calcsize(FORMAT[objects()[k]["kind"]])
+                    if entry & 0xFF != 8 * size:                        # its length, in bits (C, table 2-13)
+                        return NOT_IN_PDO
+                    total += size
                 if total > 8:
                     return PDO_LONG
             if sub and self.od[index, 0]:
@@ -398,6 +404,8 @@ class Joint:
                 self._from_here(self.demand)
             return
         if self.ending:                                                 # it is on its way off already, and the same word comes again every cycle
+            if wanted == "switch on disabled":                          # but this one takes the power away at once, on the way too (CiA 402)
+                self._end("loose")
             return
         if wanted == "quick stop":
             if self.state == "enabled":
