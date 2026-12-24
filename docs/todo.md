@@ -2,6 +2,16 @@
 
 The one list. A line goes when it is done; git keeps it. What has to be bought and is not chosen yet is not here: `python arm/bom.py` prints it.
 
+## For the owner's review
+
+Decided on the owner's behalf while nothing is bought. Each line says where the options and the reasons are. A line goes when the owner has seen it; the owner may change any of them.
+
+- **Software stack** ([ADR-002](developments_plans/ADR-002-software_stack/README.md), its first table): CANopen on our own line too; everything recorded as MCAP, the LeRobot set made from it; Python on plain Linux on the Jetson, no ROS; one HTTP interface for people and agents. That the control board speaks to the joints is the owner's own decision.
+- **The forearm's three clampings** ([`making.md`](making.md)): approved after real CAM. The second cannot be saved; the third is six threads.
+- **Tool changing at a rack round the base is the design,** with its changes in metal: lock ring 84 mm wide instead of 82, its levers and the flange's rests turned by 45°, one more lobe on the tool plate ([`mechanics.md`](mechanics.md), once drawn).
+- **A processor on every board that does something,** as an RP2350 module on a base board; the footprint keeps an ESP32 open (ADR-001, being written).
+- **The same camera with a trigger input everywhere,** the mast included, so that every picture can be put on the joints' clock (ADR-001, being written).
+
 ## 0. The design phase (owner, 2026-12-25)
 
 Design, simulation and verification only: nothing is ordered. Earlier work may be changed where it has to fit. These are the owner's eight points. Each names the area that has it ([`AGENTS.md`](../AGENTS.md)) and what closes it; the details stay in the sections below.
