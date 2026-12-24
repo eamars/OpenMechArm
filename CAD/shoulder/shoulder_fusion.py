@@ -49,9 +49,9 @@ def shoulder_bracket(j1, p1, j2, p2):
     ring = c2[1] - j2["spec"]["ring_to_output"]             # the shoulder joint's ring face
     y0, y1 = ring - SHOULDER_COLLAR, ring + PHU20_SEAT   # the upright's back and front
     rear = y + FOOT_REAR
-    s = pf.rounded([x - FOOT_HALF, rear, z0], [x + FOOT_HALF, y1 + 10.0, z2], 2, 8.0)                # foot
+    s = pf.rounded([x - FOOT_HALF, rear, z0], [x + FOOT_HALF, y1 + 10.0, z2], 2, RIB)                # foot
     s.cut_box([x - FOOT_HALF - 1, y1, z0 - 1], [x + FOOT_HALF + 1, y1 + 20, z2 + 1])
-    inner, r = half - RIB, FOOT_CORNER                      # between the ribs the foot is low, with a round corner up into each
+    inner, r = half - RIB, FOOT_CORNER                      # between its two walls the foot is low, with a round corner up into each
     s.cut_box([x - inner, rear - 1, z1], [x + inner, y0, z2 + 1])
 
     def corner(side, back, low, high):
@@ -61,7 +61,7 @@ def shoulder_bracket(j1, p1, j2, p2):
         c.cut_cyl([x + side * (inner - r), back - 1, z1 + r], [x + side * (inner - r), y0 + 1, z1 + r], 2 * r)
         return c
     for side in (-1, 1):
-        s.add_solid(corner(side, rear, z1, z2))
+        s.add_solid(corner(side, rear, z1, min(z2, z1 + r)))
     # the underside: what lies on the output and the rim stay low, the rest is raised, but for the stop's lug
     raised = pf.Solid()
     raised.add_box([x - FOOT_HALF - 1, rear - 1, z0 - 1], [x + FOOT_HALF + 1, y1 + 1, z0 + FOOT_RAISE])
@@ -72,25 +72,14 @@ def shoulder_bracket(j1, p1, j2, p2):
     s.add_box([x - far, y - wide, top + TURN_LUG_CLEAR], [x - near, y + wide, z0 + FOOT_RAISE + 1])
     pf.rim(s, j1, RIM_PHU20, 1.0)
     s.cut_box([x - FOOT_HALF, y1, z0 - 20], [x + FOOT_HALF, y1 + 10, z2])       # the front is one flat face, on which the part lies
-    # the upright, round on top, and its ribs
+    # the upright, round on top
     s.add_box([c2[0] - half, y0, z2 - 1], [c2[0] + half, y1, c2[2]])
     head = pf.Solid()
     head.add_cyl([c2[0], y0, c2[2]], [c2[0], y1, c2[2]], SHOULDER_WIDE)
     head.cut_box([c2[0] - half - 1, y0 - 1, c2[2] - half - 1], [c2[0] + half + 1, y1 + 1, c2[2] - 1])      # only its upper half
     s.add_solid(head)
-    for side in (-1, 1):                                # the two front edges, which sweep over the base: cut off, up to where the top turns in
-        pf.chamfer_edge(s, [c2[0] + side * half, y1, (z0 - 5 + c2[2] + 30) / 2], [-side, 0, 0], [0, -1, 0], BLUNT, c2[2] + 35 - z0)
-    k = 1 / math.sqrt(2)
-    for side in (-1, 1):
-        a, b = sorted((c2[0] + side * half, c2[0] + side * (half - RIB)))
-        rib = pf.Solid()
-        rib.add_box([a, y0 - RIB_LONG, z2 - 1], [b, y0 + 1, z2 + RIB_LONG])
-        rib.add_solid(corner(side, y0 - RIB_LONG, z2 - 1, z1 + r))
-        rib.cut_box([a - 20, y0 - RIB_LONG - 1, c2[2]], [b + 20, y0 + 2, c2[2] + 20])     # no higher than the upright's straight part
-        rib.cut_slab([(a + b) / 2, y0 - RIB_LONG / 2 - k * 50, z2 + RIB_LONG / 2 + k * 50], [1, 0, 0], [0, k, k], 90, 300, 100)
-        s.add_solid(rib)
     # below the shoulder joint's ring the collar is open, from the foot's middle up into the ring's pocket
-    r, back = FOOT_WINDOW_R, y + FOOT_WINDOW_BACK
+    r, back = FOOT_WINDOW_R, ring                           # level with the seat, one face with it
     window = pf.Solid()
     window.add_box([x - FOOT_WINDOW, y0 - 1, z1 + r], [x + FOOT_WINDOW, back, c2[2]])
     window.add_box([x - FOOT_WINDOW + r, y0 - 1, z1], [x + FOOT_WINDOW - r, back, z1 + r + 1])
@@ -109,16 +98,17 @@ def shoulder_bracket(j1, p1, j2, p2):
     s.cut_box([x, y - wide / 2, z0 - 1], [x + long - wide / 2, y + wide / 2, z1 + 1])
     for at in (x, x + long - wide / 2):
         s.cut_cyl([at, y, z0 - 1], [at, y, z1 + 1], wide)
-    pf.hold(s, j2, p2["ring"], 84.0, PHU20_SEAT, SHOULDER_COLLAR, M3_HOLE, PHU_BORE_EXTRA)
+    pf.hold(s, j2, p2["ring"], 84.0, PHU20_SEAT, SHOULDER_COLLAR, M3_HOLE, PHU_BORE_EXTRA, M3_HEAD_BORE, SHOULDER_UNDER_HEAD)
     # the zero pins: through the foot into the base's top plate, and through the upper arm into the upright
     at = pf.zero_at(j1, z2)
     s.cut_cyl(pf.add(at, [0, 0, 1], 1), [at[0], at[1], z0 - 1], ZERO_PIN)
     at = pf.zero_at(j2, y1)
     s.cut_cyl(pf.add(at, [0, 1, 0], 1), pf.add(at, [0, -1, 0], y1 - y0 + 1), ZERO_PIN)
-    a = math.radians(KEY_PIN_ANGLE)                         # the pins of the shoulder's two stops, right through
+    a = math.radians(KEY_PIN_ANGLE)                         # the screws of the shoulder's two stops, from behind
     for side in (-1, 1):
         px, pz = c2[0] + side * KEY_PIN_R * math.cos(a), c2[2] - KEY_PIN_R * math.sin(a)
-        s.cut_cyl([px, y0 - 1, pz], [px, y1 + 1, pz], STOP_PIN)
+        s.cut_cyl([px, y0 - 1, pz], [px, y1 + 1, pz], M8_TAP)
+        s.cut_cyl([px, y0 - 1, pz], [px, y0 + KEY_FREE, pz], FOLD_HOLE)
     pf.mounts(s, "shoulder bracket")
     return s
 

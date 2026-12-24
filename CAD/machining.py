@@ -40,9 +40,9 @@ SETUPS = {"base plate": ["-z"], "base top": ["-z", "+z"], "shoulder bracket": ["
 LUMP, INSIDE = 150.0, 10.0          # mm³: the most that may stay standing in one place, and in the way of another part or a joint
 REASONS = {
     "base top": "below: the pocket for the base joint's ring and every hole. Above, second: four recesses that sink the post screws' socket heads; standing on the plate they would meet the upper arm just past its stop",
-    "shoulder bracket": "behind: the shoulder joint's seat, foot and ribs. Below: the rim that centres it on the base joint, the "
+    "shoulder bracket": "behind: the shoulder joint's seat, the foot and its walls. Below: the rim that centres it on the base joint, the "
                         "stop's lug, the wires' slot and the foot's screws. The front, third: two screw holes that lie 78 mm down from "
-                        "behind, the other thirteen holes, bore and outline with short tools, and the two front edges cut off",
+                        "behind, the other holes, the heads' recesses, bore and outline with short tools, and the two front edges cut off",
     "forearm": "the fork's steps, the threads and the elbow screws' heads are cut from the inner face; the end has eight drilled holes for the wall across it",
     "wrist bracket 1": "it is an angle: J4's output and J5's ring face two ways. J4's face, third: the seat itself, cut flat; "
                        "it is also the stock the vice holds while the rest is cut",

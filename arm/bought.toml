@@ -585,7 +585,7 @@ mass = 0.002
 [[shape]]
 name = "earth lug, shoulder bracket"
 on = "J1"
-box = [[-30.0, -45.5, 136.3], [-22.0, -41.0, 142.3]]
+box = [[42.5, -45.5, 138.0], [50.5, -41.0, 144.0]]
 mass = 0.002
 [[shape]]
 name = "earth lug, upper arm"
@@ -790,10 +790,10 @@ frame = "camera, base, upper arm's side"
 box = [[-6.0, 22.0, -14.0], [6.0, 36.0, -2.0]]
 mass = 0.002
 [[shape]]
-name = "camera yoke, root"       # on the foot's rear edge: two screws and a pin. One printed piece with all below
+name = "camera yoke, root"       # on the foot's rear edge: two screws. One printed piece with all below
 on = "J1"
-box = [[-22.0, -53.0, 136.5], [8.5, -41.0, 146.0]]
-mass = 0.008
+box = [[-52.0, -53.0, 136.5], [5.0, -41.0, 146.0]]
+mass = 0.015
 [[shape]]
 name = "camera yoke, spine"      # between the two screws' key lines
 on = "J1"

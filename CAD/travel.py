@@ -60,7 +60,7 @@ def rings(squeezed):
 def pin_missing(name):
     """Whether the drawn part has no hole for this stop's pin where its ring is taken to be."""
     part = solids.parts()[{"J1": "base top", "J2": "shoulder bracket", "J3": "upper arm"}[name]]
-    wide = D.M8_TAP if name == "J3" else D.STOP_PIN
+    wide = D.STOP_PIN if name == "J1" else D.M8_TAP
     holes = [h for h in solids.Probe(part).rounds() if h["whole"] and abs(2 * h["r"] - wide) < .02]
     for n, _, full, _ in rings(0):
         g = GProp_GProps()
@@ -72,7 +72,7 @@ def pin_missing(name):
 
 
 def heads():
-    """The heads of all screws that stand on metal, one compound for each group: (name, link, compound). Of the elbow's stop also the
+    """The heads of all screws that stand on metal, one compound for each group: (name, link, compound). Of the stops' also the
     end that stands out."""
     out, drawn, joints = [], solids.parts(), solids.joints()
     for line in screws.SCREWS:
@@ -85,8 +85,9 @@ def heads():
         at, into = fit.screw_places(line, drawn, joints)
         for p in at:
             build.Add(group, solids.cylinder(p, p - high * into, head))
-            if name == "elbow's stop in the upper arm":
-                build.Add(group, solids.cylinder(p + (D.UPPER_THICK - D.FOLD_SINK) * into, p + line[2] * into, D.STOP_PIN))
+            inside = {"elbow's stop in the upper arm": D.UPPER_THICK - D.FOLD_SINK, "shoulder's stops in the bracket": D.PHU20_SEAT + D.SHOULDER_COLLAR}.get(name)
+            if inside:
+                build.Add(group, solids.cylinder(p + inside * into, p + line[2] * into, D.STOP_PIN))
         out.append((f"screws, {name}", LINK[part], group))
     return out
 

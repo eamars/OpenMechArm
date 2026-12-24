@@ -27,9 +27,9 @@ A thread holds but does not locate: there is about 0.2 mm of play round a screw.
 
 | Pins | Job | Proposal |
 |---|---|---|
-| 3 of Ø8, pressed: hard stops of J1 and J2 | carry the ring that takes a runaway, up to 2.2 kN | M8 cap screws in tapped holes, the ring on the thread. Bent to 390 MPa at most; class 12.9 yields near 1,080. As J3's has it now. At J2 the heads need a recess, as they meet the bracket's rib |
+| 1 of Ø8, pressed: hard stop of J1 | carries the ring that takes a runaway, up to 1.0 kN | an M8 x 25 in a tapped hole, the ring on its thread, as J2's stops have it now |
 | 2 of Ø4, pressed: reference in the base plate | a point to find the bench by | two bored holes do the same |
-| 2 of Ø4, 1 of Ø3: camera posts and yoke | bring a camera back to its place | none: a pin cannot do that through a printed mount (below) |
+| 2 of Ø4: camera posts | bring a camera back to its place | none: a pin cannot do that through a printed mount (below) |
 | 2 of Ø6 on the hotend's tool plate | bring it back within 0.06 mm | taken up again with the hotend, the one place where a pin may be worth it. The flange has the two holes, as they cannot be added well later |
 | Zero pin, one Ø4 x 60, a loose tool | finds each joint's zero | kept (owner, 2026-12-24): it slides in by hand and comes out again, and a tight hole is opened with a hand reamer. A thread would leave the zero a few tenths of a degree off |
 
@@ -48,17 +48,17 @@ A thread holds but does not locate: there is about 0.2 mm of play round a screw.
 The cameras, and only there as far as found:
 
 - [`electrics.md`](electrics.md) says every camera seat has a pin, "so a camera comes back to its place and the place is known from the drawing". On a printed mount neither is true.
-- The metal has seven pin holes for it: six in the base plate, four of them for seats not used yet, and one in the shoulder bracket.
+- The metal has six pin holes for it, all in the base plate, four of them for seats not used yet.
 - No step anywhere says that a camera's place is measured after it is mounted.
 
 **Proposal:** no pins. The two screws that every camera seat has already locate it well enough. Each camera's place is a measured value, taken again whenever it or its mount has been off. The hotend's tip is already treated so: it touches a ball.
 
 **Room for a printed part to sit a little off,** each joint turned alone from the zero pose, gripper and wrist camera on: moving parts keep 3 mm or more from every printed one, but for one place. The wire clamp
-on the shoulder bracket's foot passes 1.0 mm over J1's stop pin. It gets more room when it is next drawn, and the new skin has to keep clear there too. The wrist camera may point 5° off and still see its work (its lens is assumed).
+on the shoulder bracket's foot passes 1.0 mm over J1's stop pin. The shoulder bracket drawn anew (2026-12-24) leaves that as it is: the clamp's screws sit in the middle of the foot's 5 mm edge, so the clamp cannot go higher. The new skin has to keep clear there too. The wrist camera may point 5° off and still see its work (its lens is assumed).
 
 ## What it adds up to
 
-Screws, nuts, washers and pins take 21 lines of the BOM; before the first of these parts was done it was 28. With all of the above it is about 14.
+Screws, nuts, washers and pins take 19 lines of the BOM; before the first of these parts was done it was 28. With all of the above it is about 14.
 
 Gone from the upper arm and the forearm (2026-12-24):
 
@@ -78,6 +78,13 @@ Gone from the tool flange:
 - the captive hand screws: M6 x 16 cap heads, the size the base posts have. Not captive, and a 5 mm key at each tool change
 - the steel wire clip: the plug's printed holder clamps the wires
 - the gripper's two pins
+
+Gone from the shoulder bracket (2026-12-24):
+
+- the two pressed pins of the shoulder's stops: M8 x 25 from behind, the rings on their thread
+- the base's own stop ring: all three rings at the base and the shoulder are one kind
+- the twelve M3 x 12 that hold the shoulder joint: M3 x 10, their heads sunk 2 mm
+- the camera yoke's pin and its two M3 x 16: M3 x 10, further apart
 
 Gone from the whole arm: the Ø3 zero pin. The Ø4 x 60 of the big joints now does all six. At J5 and J6 its holes sit in another place than the Ø3's did, or less
 than 1 mm of metal would be left beside them.

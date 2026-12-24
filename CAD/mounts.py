@@ -56,10 +56,9 @@ MOUNTS = [
     # upright, and the base joint lies behind them. The rest is reached from behind
     ("shoulder bracket", ["wire strap, shoulder bracket"], "M3", 9.5, 6.0, DOWN, [(11.0, -14.0, 141.3), (11.0, 14.0, 141.3)]),
     ("shoulder bracket", ["wire clamp, shoulder bracket's foot"], "M3", 8.0, 6.0, IN_Y, [(22.0, -41.0, 138.8), (30.0, -41.0, 138.8)]),
-    ("shoulder bracket", ["earth lug, shoulder bracket"], "M3", 8.0, 6.0, IN_Y, [(-26.0, -41.0, 138.8)]),
+    ("shoulder bracket", ["earth lug, shoulder bracket"], "M3", 8.0, 6.0, IN_Y, [(46.5, -41.0, 141.0)]),
     ("shoulder bracket", ["T board carrier, shoulder, foot"], "M3", 8.0, 6.0, IN_Y, [(13.0, -41.0, 138.8)]),
-    ("shoulder bracket", ["camera yoke, root"], "M3", 8.0, 6.0, IN_Y, [(-17.0, -41.0, 138.8), (0.0, -41.0, 138.8)]),      # clear of the two foot screws at x = ±6
-    ("shoulder bracket", ["camera yoke, root"], "pin Ø3", 7.5, 6.0, IN_Y, [(-11.5, -41.0, 138.8)]),
+    ("shoulder bracket", ["camera yoke, root"], "M3", 8.0, 6.0, IN_Y, [(-46.5, -41.0, 141.0), (0.0, -41.0, 138.8)]),      # clear of the two foot screws at x = ±6
     # the upper arm's outer face: two rows of ten, 19 apart along the bar and 30 across it (dims.UPPER_ROW)
     ("upper arm", ["wire clamp, upper arm's shoulder end"], "M3", 8.0, 6.0, OUT_Y, [(16.0, 77.0, 182.5), (16.0, 77.0, 199.5)]),
     ("upper arm", ["earth lug, upper arm"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(0, -1)]),

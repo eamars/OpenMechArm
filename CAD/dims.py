@@ -15,9 +15,9 @@ WIRE_EDGE = 1.0             # bevel on the open mouth of a hole that wires pass;
 
 # Hard stops of the base, shoulder and elbow: a thick polyurethane ring on a hardened pin, at the elbow on an M8 screw,
 # which a flat face on the other part runs into. `python sim/dynamics.py stops` has the energy
-STOP_PIN = 8.0              # pressed into its hole; at the elbow the screw's thread
-STOP_RING = {"J1": (25.0, 7.5, "90A"), "J2": (28.0, 7.5, "80A"), "J3": (35.0, 15.0, "70A")}     # outside Ø, length, hardness
-STOP_RING_OFF = 0.3         # how far each ring stands off the face its pin stands on
+STOP_PIN = 8.0              # at the base a pin pressed into its hole; at the shoulder and the elbow a screw's thread
+STOP_RING = {"J1": (28.0, 7.5, "80A"), "J2": (28.0, 7.5, "80A"), "J3": (35.0, 15.0, "70A")}     # outside Ø, length, hardness
+STOP_RING_OFF = {"J1": 0.3, "J2": 1.2, "J3": 0.3}       # how far each ring stands off the face its pin stands on; at the shoulder over a screw head beside it
 
 # ================================================================ the wrist (docs/mechanics.md)
 
@@ -103,6 +103,7 @@ PHU17_SEAT = 6.0            # wall under the ring at the elbow joint: M3 x 10, 4
                             # its flat face, 1.5 mm clear of the forearm
 PHU20_SEAT = 7.0            # the same at the shoulder and base joints, whose heads lie on the flat front: M3 x 12,
                             # 5 mm in the 6 mm deep thread
+SHOULDER_UNDER_HEAD = 5.0   # in the shoulder bracket those heads are sunk 2 mm, so that they are the M3 x 10 of every other joint
 PHU_POCKET = 5.0            # depth of the pocket that centres the ring
 PHU_BORE_EXTRA = 2.0        # the bore in front of the ring, over the output's diameter
 RIM_BORE_EXTRA = 8.0        # the same at the base joint, where the shoulder bracket's rim turns in it
@@ -136,35 +137,35 @@ POCKET_CORNER = 8.0         # radius of a pocket's inside corners: a Ø10 or Ø1
 # over the heads of the joint's screws. The joint's own sixteen screws hold it.
 # Elbow: one M8 x 40 in the arm's middle, whose ring the forearm's edges meet when it folds either way. It goes in from the outer face, its
 # head pulled tight in a recess there, and stands out on the inner side.
-KEY = (46.0, 70.0, 19.5)            # from, to (from the shoulder's axis, along the arm), half its height. Its inner end is an arc of the first about
+KEY = (40.0, 70.0, 19.5)            # from, to (from the shoulder's axis, along the arm), half its height. Its inner end is an arc of the first about
                                     # that axis, clear of the joint's screw heads: so its corners reach under the whole width of the rings
 KEY_THICK, KEY_CLEAR = 8.0, 1.5     # what is left between it and the bracket's front
 KEY_CORNER = 6.0                    # radius of the two corners where the web leaves the spacer's round
-KEY_PIN_R, KEY_PIN_ANGLE, KEY_PIN_OUT = 58.7, 40.6, 7.8     # degrees below level, on both sides; right through the bracket.
-                                    # The ring just clears the head of the joint's nearest screw, the drill the rib and the foot
+KEY_PIN_R, KEY_PIN_ANGLE = 56.0, 42.5       # the two stop screws, M8 x 25 from behind: degrees below level, on both sides. The head lies on the back, clear of the foot's wall
+KEY_FREE = 5.0              # so far in from the back the hole is wide, that the head can pull; then 12 of thread. The end stands 8 out in front
 FOLD_AT = 168.0             # from the elbow's axis
 FOLD_LONG, FOLD_SINK, FOLD_THREAD = 40.0, 8.5, 13.0     # the screw; how deep its head's recess is; the tapped end of its hole. Before that it is wide
 FOLD_HEAD_BORE, FOLD_HOLE = 15.0, 9.0
 FOLD_TORQUE = 12.0          # N·m
 
 # The shoulder bracket, one piece: a foot on the base joint's output, an upright that holds the shoulder joint, and
-# a rib at each edge. Heights are above the output face, `rear` and `front` along Y from the base joint's axis
+# a straight wall along each side of the foot. Heights are above the output face, `rear` and `front` along Y from the base joint's axis
 SHOULDER_COLLAR = 10.0      # depth of the pocket that centres the shoulder joint's ring: the upright is thicker there
 SHOULDER_WIDE = 110.0
 FOOT = 8.5                  # the foot's middle: the heads of its M3 x 25 lie on it, under the shoulder joint
-FOOT_SIDE = 15.2            # its two sides, under the ribs, are higher
-FOOT_CORNER = 12.0          # radius from the foot's middle up into each rib: a Ø20 cutter from behind. The heads beside it lie flat
-FOOT_HALF, FOOT_REAR = 55.0, -41.0      # half its width: flush with the ribs
+FOOT_SIDE = 23.5            # a straight wall along each side carries the upright, 15 over the middle: without them it is left with x2.0
+FOOT_CORNER = 12.0          # radius from the foot's middle up into each wall: a Ø20 cutter from behind. The heads beside it lie flat
+FOOT_HALF, FOOT_REAR = 55.0, -41.0      # half its width: flush with the walls
 FOOT_RAISE = 3.5            # outside the rim the underside lies this much higher: 1 mm over the turn's stop
-FOOT_WINDOW, FOOT_WINDOW_BACK, FOOT_WINDOW_R = 33.0, 29.1, 10.5    # under the shoulder joint the collar is open: half
-                            # its width, how far back, corner radius. Two foot screws go down through it
+FOOT_WINDOW, FOOT_WINDOW_R = 33.0, 10.5     # under the shoulder joint the collar is open, down to the seat's own face: half its
+                            # width, corner radius. Two foot screws go down through it
 FOOT_TOO_NEAR = 10.0        # no foot screw nearer than this to the middle in front: the seat is above it
 SLOT_OUT = (20.0, 27.0)     # the cable's slot from the bore, sideways, round at both ends: width, length. It goes right through; a printed
                             # saddle in it carries the wires clear of the joint's edge
-RIB, RIB_LONG = 5.5, 45.0   # thickness; along the foot and up the upright
+RIB = 5.5                   # how thick those walls are
 
 # The base turn's stop: the ring's pin stands in the top plate in front, a lug hangs under the foot behind
-TURN_PIN_AT, TURN_PIN_OUT = 53.0, 8.0         # right through the top plate
+TURN_PIN_AT, TURN_PIN_OUT = 54.0, 8.0         # right through the top plate
 TURN_LUG = (45.0, 55.0, 6.0)            # from, to (from the axis), half its width
 TURN_LUG_CLEAR = 1.0                    # above the top plate
 

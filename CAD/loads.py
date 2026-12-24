@@ -144,15 +144,15 @@ def main() -> int:
         for what, n, circle in (("ring", 12, {"J1": 84, "J2": 84, "J3": 74}[name]), ("output", {"J1": 14, "J2": 16, "J3": 16}[name], {"J1": 62, "J2": 62, "J3": 54}[name])):
             r = circle / 2000
             out.append(("hard stops", f"{joint} joint's {what} screws slipping, twisted and pushed sideways, {n} x M3", hit["gear"] + hit["bearing"] * r, n * f3 * FRICTION * r, "N·m"))
-        deep = {"J1": D.PHU20_SEAT + D.TOP_POCKET, "J2": D.PHU20_SEAT + D.SHOULDER_COLLAR, "J3": D.FOLD_THREAD}[name]
-        arm_ = D.STOP_RING_OFF + long / 2
-        if name == "J3":            # a screw, drawn tight: its own pull and the hit's bending, both on the thread's core
+        deep = {"J1": D.PHU20_SEAT + D.TOP_POCKET, "J2": D.PHU20_SEAT + D.SHOULDER_COLLAR - D.KEY_FREE, "J3": D.FOLD_THREAD}[name]
+        arm_ = D.STOP_RING_OFF[name] + long / 2
+        if name != "J1":            # a screw, drawn tight: its own pull and the hit's bending, both on the thread's core
             pull = D.FOLD_TORQUE / (.2 * D.STOP_PIN / 1000)
-            out.append(("hard stops", "J3's screw pulled and bent, class 12.9", pull / (math.pi / 4 * M8_CORE ** 2) + force * arm_ / (math.pi * M8_CORE ** 3 / 32), SCREW_YIELD, "MPa"))
+            out.append(("hard stops", f"{name}'s screw pulled and bent, class 12.9", pull / (math.pi / 4 * M8_CORE ** 2) + force * arm_ / (math.pi * M8_CORE ** 3 / 32), SCREW_YIELD, "MPa"))
         else:
             out.append(("hard stops", f"{name}'s pin bent", force * arm_ / (math.pi * D.STOP_PIN ** 3 / 32), PIN_BEND, "MPa"))
         press = force / (D.STOP_PIN * deep) * (1 + 6 * (arm_ + deep / 2) / deep)
-        out.append(("hard stops", f"{name}'s {'screw' if name == 'J3' else 'pin'} pressed into the edge of its hole", press, BEARING, "MPa"))
+        out.append(("hard stops", f"{name}'s {'pin' if name == 'J1' else 'screw'} pressed into the edge of its hole", press, BEARING, "MPa"))
         if name == "J1":
             near, far, half = D.TURN_LUG
             out.append(("hard stops", "the lug under the foot, bent", force * (D.FOOT_RAISE + 2.0) / ((far - near) * (2 * half) ** 2 / 6), YIELD, "MPa"))

@@ -286,7 +286,6 @@ def rim(solid, joint, reach, base):
     c, a, d = joint["output_face"], joint["axis"], joint["spec"]["out_d"]
     solid.add_cyl(add(c, a, -reach), add(c, a, base), d + 2 * dims.RIM_WALL)
     solid.cut_cyl(add(c, a, -reach - 1), c, d)
-    bevel(solid, add(c, a, -reach), [-k for k in a], d, 0.5)
 
 
 def zero_at(joint, level):

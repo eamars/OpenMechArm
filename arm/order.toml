@@ -57,8 +57,9 @@ do = "J1's plugs and its tap; the wires up through its bore, plug housings click
 adds = ["J1 plug, power", "J1 plug, cap", "J1 plug, CAN", "J1 plug, CAN 2", "J1 plug, safety", "J1 plug, safety 2", "wires, tap to J1", "wires, through the base joint", "stop ring 1"]
 [[step]]
 apart = "shoulder bracket"
-do = "Press the shoulder's two stop pins into the bare shoulder bracket"
-adds = ["shoulder bracket", "stop pin 2", "stop pin 3"]
+do = "The shoulder's two stop screws, M8 x 25, into the bare shoulder bracket from behind, thread glue on them, 12 N·m. Their ends stand 8 mm out in front"
+adds = ["shoulder bracket"]
+screws = ["shoulder's stops in the bracket"]
 [[step]]
 takes = ["shoulder bracket"]
 do = "The shoulder bracket onto the base joint. The shoulder joint will lie over these screws. Two of the fourteen have only 90 mm above their heads, under the upright: a low torque wrench with a bit for those"
@@ -73,7 +74,7 @@ do = "The shoulder joint into the upright from behind, its sockets down, screws 
 adds = ["J2"]
 screws = ["shoulder joint to bracket"]
 [[step]]
-do = "J2's plugs, its T and tap, the clamp on its back, still open. The two stop rings onto their pins"
+do = "J2's plugs, its T and tap, the clamp on its back, still open. The two stop rings onto their screws, glued to the bracket"
 adds = ["J2 plug, power", "J2 plug, cap", "J2 plug, CAN", "J2 plug, CAN 2", "J2 plug, safety", "J2 plug, safety 2", "trunk T, shoulder", "wires, tap to J2",
         "wire clamp, shoulder joint's back", "stop ring 2", "stop ring 3", "T board, shoulder", "T board carrier, shoulder", "T board carrier, shoulder, foot"]
 [[step]]
@@ -165,7 +166,7 @@ adds = ["wire clamp, upper arm's shoulder end", "earth lug, upper arm", "wires, 
 do = "Check every joint's zero with its zero pin once more, and store it. Then each joint from stop to stop: the printed dummies by hand; real joints slowly under power, or by hand with the brake opened by command and the arm held"
 adds = []
 [[step]]
-do = "The camera yoke onto the rear edge of the shoulder bracket's foot: onto its pin, then two screws, the key along the foot between the yoke's arms. The two posts onto the middle of the base plate's side edges, each onto its pin, two screws"
+do = "The camera yoke onto the rear edge of the shoulder bracket's foot: two screws, the key along the foot between the yoke's arms. The two posts onto the middle of the base plate's side edges, each onto its pin, two screws"
 adds = ["camera yoke, root", "camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, open side", "camera yoke, post, open side",
         "camera yoke, boom, upper arm's side", "camera yoke, post, upper arm's side",
         "base camera post, open side", "base camera post, open side, column",

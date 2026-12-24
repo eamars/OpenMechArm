@@ -8,7 +8,7 @@ print them from the drawn parts (`python check.py -v`). The main ones are in the
 
 | Subject | Decision | Why |
 |---|---|---|
-| Motors | EYOU PHU20 at base and shoulder, PHU17 at the elbow, PHU14 three times in the wrist. All ratio 101, all with a brake | only what the shop lists is bought (owner, 2026-12-23). On published figures no other maker did better for this arm. Without a brake nothing holds a joint when the power is off, the base turn included |
+| Motors | EYOU PHU20 at base and shoulder, PHU17 at the elbow, PHU14 three times in the wrist. All ratio 101, all with a brake | only what the shop lists is bought (owner, 2026-12-23). On published figures no other maker did better for this arm. Without a brake nothing holds a joint when the power is off, the base turn included. PHU25 at base and shoulder would suit today's arm better: J2 at 50 % of its rated torque instead of 84, and 0.140 mm of give sideways instead of 0.167. But the shop has only the PHU25H, 1,000 yuan more and mounted another way (owner, 2026-12-24) |
 | Wrist | in line: roll, pitch, roll, with the three axes meeting in one point | the tool stays on the forearm's centre line, and the joint angles split into two small problems. An offset wrist puts the tool 70 mm to the side. A differential wrist puts belts and bevel gears after the joint's own encoder, so their play cannot be seen or corrected |
 | Base | bolted to a wooden bench, eight M8 with a backing plate. The work (print bed, trickler) stands on the same metal plate as the arm, so that a moving bench moves both | the bench is probably the softest thing under the arm |
 | The spare RU124 bearing | stays in reserve | the base joint carries the load several times over. Two stiff bearings on one axis fight each other, so it would need a flex plate and two more precision parts |
@@ -51,13 +51,13 @@ the parts without a rim go against its advice. If that turns out to matter, in o
 
 ## Hard stops and zero pins
 
-- **J1, J2 and J3 have hard stops** just outside their software limits: a thick polyurethane ring that a flat face runs into. At J1 and J2 it sits on a hardened Ø8 pin, pressed in; at J3 on an M8 x 40
+- **J1, J2 and J3 have hard stops** just outside their software limits: a thick polyurethane ring that a flat face runs into. At J1 it sits on a hardened Ø8 pin, pressed in; at J2 on two M8 x 25 screwed in from the bracket's back; at J3 on an M8 x 40
   whose head is pulled tight in a recess on the upper arm's outer face.
 - **The shoulder's stop key is one piece with the spacer.** The joint's own sixteen screws hold it: no pins and no screws of its own.
 - **They are sized for a runaway,** with the motor still pushing. That only holds with the speed and torque limits of `arm/arm.toml` set in the drives.
   The controller has to read them back before it lets a joint move.
 - **How stiff the rubber is, is assumed.** One ring squeezed in a vice on a scale settles it.
-- **J1's and J2's pins are pressed into the bare parts,** never through a mounted joint: that takes more force than its bearing allows.
+- **J1's pin is pressed into the bare top plate,** never through a mounted joint: that takes more force than its bearing allows.
 - **J4, J5 and J6 have no stop.** J4 and J6 are held to ±170° in software. More than ±180° is not safe: after a power cut the output encoder only knows the angle within one turn.
 - **Zero:** a pin that slides through both sides of a joint, Ø4 x 60 at all six. It is a tool and comes out again. For J4's, J5 is first turned 45° aside.
 
@@ -85,7 +85,7 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - The spacer: both faces of its 4 mm disc flat and parallel, no burr.
 - Which pin holes are pressed and which slide: the table in `accuracy.md`.
 - The four posts: one length, as a set.
-- Base plate: M3 threads 7 mm deep and no deeper. Shoulder bracket's rear edge: a cutting tap, only 1 mm of metal is left.
+- Base plate: M3 threads 7 mm deep and no deeper. Shoulder bracket's rear edge: a cutting tap, only 1 mm of metal is left at four of the six threads.
 - Wrist bracket 1: stock for the vice is left under J4's face and faced off last. Never gripped across J5's pocket.
 - Upper arm: 16 screw holes are sunk 25 mm deep from the outer face, Ø6.5, flat at the bottom. That is all a Ø6 cutter reaches.
 - Slopes may be left in steps.
