@@ -1,10 +1,11 @@
 """The arm changes its tools by itself, and levels the bed with its touch probe.
 
-    python sim/apps/tool_change.py                          plans every motion, checks it, writes it to out/tool-change/<motion>/path.npz
+    python sim/apps/tool_change.py                          plans every motion and checks it. Writes nothing
     python sim/apps/tool_change.py "take hotend" "level"    only these
+    python sim/apps/tool_change.py --out=<folder>           writes them as well, each to <folder>/<motion>/path.npz
     python sim/apps/tool_change.py --print=<folder>         only the ways to and from a print, joined to <folder>/path.npz of toolpath/generate.py and checked
                                                             against the finished print. Again whenever that path was made again. Left out: out/toolpath/3DBenchy
-    python sim/apps/tool_change.py --skin                   checks them with the arm's printed skin in the way as well. Writes nothing
+    python sim/apps/tool_change.py --skin                   checks them with the arm's printed skin in the way as well
     python sim/apps/tool_change.py --view "take hotend"     shows one in MuJoCo's viewer, in real time
 
 The holders, where they stand and how fast the arm moves are in tool_change.toml, next to this file. It is a proposal: see there.
@@ -17,8 +18,10 @@ What is checked, at every step of 0.02 s: every joint inside its limits, slower 
 the arm, the holders, both tools, the hot plate and the bench. Not in it: forces, and parts that are a little off.
 
 For other programs:
-    m, d = scene(extra_world="")                    the arm with a bare tool flange, hot plate, holders, both tools; extra_world = more of MuJoCo's XML
-    place(m, d, q_deg, tool, ring_deg)              arm, lock ring and both tools where they are in one row of a motion; tool = 0 nothing, 1 hotend, 2 touch probe
+    m, d = scene(extra_world="")                    the arm with a bare tool flange, hot plate, holders, hotend and touch probe; extra_world = more of MuJoCo's XML
+    m, d = scene(tools=("gripper",), plate=False)   the arm with only the gripper and its holder, no hot plate: powder and a hot hotend never share the bench
+    place(m, d, q_deg, tool, ring_deg)              arm, lock ring and the tools where they are in one row of a motion; tool = 0 nothing, 1 hotend, 2 touch probe,
+                                                    3 gripper. opening = how far each of its fingers stands off a cup's handle, mm
     REST_DEG                                        the pose in which every motion begins and ends
 
 A motion's file has the columns of toolpath/generate.py and two more: tool (what is on the arm, see tool_names) and ring_deg (the lock ring against
@@ -39,7 +42,7 @@ import mujoco
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
-OUT = REPO / "out" / "tool-change"
+PARTS = REPO / "out" / "tool-change" / "parts"          # the proposed parts' shapes, kept
 sys.path[:0] = [str(REPO / p) for p in ("sim/apps", "sim", "CAD", "arm")]
 
 import bought  # noqa: E402
@@ -52,7 +55,8 @@ import printer  # noqa: E402
 CFG = tomllib.loads(Path(__file__).with_suffix(".toml").read_text(encoding="utf-8"))
 HOLDERS, HOLDER, MOVE, REST, LEVEL = (CFG[k] for k in ("holders", "holder", "move", "rest", "level"))
 DT = 0.02                       # seconds from row to row
-TOOLS = ("nothing", "hotend", "touch probe")
+TOOLS = ("nothing", "hotend", "touch probe", "gripper")
+PRINTING = ("hotend", "touch probe")                    # the tools on the bench for a print
 KINDS = ("travel", "take", "let go", "touch")
 PROPOSED = dict(RING_LEVERS=[0.0, 180.0], RESTS=[13.5, 136.5, 193.5, 316.5])       # against CAD/dims.py: 45 degrees further round
 LOBE = 5.0                      # the tool plate's one lobe more, degrees
@@ -60,7 +64,9 @@ METAL, STEEL, HOLD, DARK = "0.74 0.76 0.79 1", "0.15 0.15 0.17 1", "0.93 0.55 0.
 NOT_SHOWN = ("fixed camera", "filament path, spool", "forearm board")       # their place or shape is not settled: still in the way, not in the picture
 FACE = np.eye(4)                # the tool face in the arm's zero pose
 FACE[:3, 3], FACE[:3, :3] = (lambda f: (f[0], f[1]))(bought.all_frames()["tool face"])
-TIP = {0: np.eye(4), 1: printer.tool_pose(), 2: kinematics.pose([1, 0, 0], [0, 0, 1], [0, 0, 75.0])}
+TIP = {0: np.eye(4), 1: printer.tool_pose(), 2: kinematics.pose([1, 0, 0], [0, 0, 1], [0, 0, 75.0]),
+       3: bought.on_tool_face("gripper")}
+TIP[3][:3, 3] = [0, 0, bought.from_tool_face("gripper, finger +", {"gripper"})]
 
 
 # ---- where things stand
@@ -87,7 +93,7 @@ def proposed():
     """Lock ring, tool flange and tool plate as proposed: for each its triangles' file and its convex pieces. Drawn by the CAD's own scripts, and kept."""
     texts = [(REPO / "CAD" / f).read_bytes() for f in ("dims.py", "wrist/wrist_fusion.py", "parts_fusion.py", "mounts.py")]
     key = hashlib.sha256(b"".join(texts) + repr((PROPOSED, LOBE, HOLDER)).encode()).hexdigest()[:12]
-    folder = OUT / "parts"
+    folder = PARTS
     index = folder / f"{key}.json"
     if not index.exists():
         folder.mkdir(parents=True, exist_ok=True)
@@ -211,6 +217,16 @@ def tool_xml(tool, assets):
                 geoms.append(shape)
             elif s["name"] not in there:
                 (geoms if s["on"] == "J6" else bench).extend(arm_model._bought(s, assets))
+    elif tool == 3:
+        side = _v(FACE[:3, :3] @ bought.on_tool_face("gripper")[:3, 1], 1)
+        fingers = {"+": [], "-": []}
+        for s in bought.shapes({"gripper"}):
+            if s["name"] not in there:
+                name = f"gripper, {s['name']}" if s["name"].startswith("tool plate") else s["name"]
+                made = arm_model._bought(dict(s, name=name), assets)
+                (fingers[s["name"][16]] if s["name"].startswith("gripper, finger ") else geoms).extend(made)
+        for sign, shapes_ in fingers.items():
+            geoms.append(f'<body name="gripper, finger {sign}, itself"><joint name="gripper, finger {sign}" type="slide" axis="{side}"/>' + "\n".join(shapes_) + "</body>")
     else:
         for s in bought.shapes({"tool plate"}):
             if s["name"] not in there:
@@ -233,23 +249,24 @@ def tool_xml(tool, assets):
                 inner.append(f'<geom name="{s["name"]}" type="sphere" pos="{_v(s["ball"][0])}" size="{s["ball"][1] / 2000:.6g}" rgba="{s["colour"]}" mass="0.001"/>')
         geoms.append(f'<body name="touch probe, itself" {_at(FACE)}>' + "\n".join(inner) + "</body>")
     # the drawn plate is what is seen; its outline is what touches
-    geoms = [g.replace("/>", ' group="3"/>', 1) if 'group="' not in g and any(f'name="{p}tool plate{e}' in g for p in ("", "touch probe, ") for e in ('"', ", lobe")) else g for g in geoms]
+    geoms = [g.replace("/>", ' group="3"/>', 1) if 'group="' not in g and any(f'name="{p}tool plate{e}' in g for p in ("", "touch probe, ", "gripper, ") for e in ('"', ", lobe")) else g for g in geoms]
     geoms = [g for g in geoms if 'tool plate, look"' not in g]
     geoms.append(f'<geom name="{TOOLS[tool]}, its plate" type="mesh" mesh="proposed_tool_plate" rgba="{METAL}" mass="0" {arm_model.SEEN}/>')
     return f'<body name="{TOOLS[tool]}" gravcomp="1"><freejoint name="{TOOLS[tool]}"/>' + "\n".join(geoms) + "</body>\n", bench
 
 
-def scene_xml(extra_world="", skin="seen"):
-    made, assets, tools, bench = proposed(), [], "", []
+def scene_xml(extra_world="", skin="seen", tools=PRINTING, plate=True):
+    made, assets, loose, bench = proposed(), [], "", []
     for n, p in made.items():
         slug = "holder" if n == "holder" else "proposed_" + n.replace(" ", "_")
         assets.append(f'<mesh name="{slug}" file="{p["seen"].as_posix()}" scale=".001 .001 .001" inertia="shell"/>')
         assets += [f'<mesh name="{slug}_{i}" vertex="{_v(np.ravel(c))}" inertia="convex"/>' for i, c in enumerate(p["pieces"], 1)]
-    for tool in (1, 2):
-        text, more = tool_xml(tool, assets)
-        tools, bench = tools + text, bench + more
-    assets = [a for a in assets if not a.startswith('<mesh name="tool_plate"')]        # the proposed one is shown instead
-    world = printer.world_xml() + "".join(holder_xml(n, a) for n, a in HOLDERS["at"].items()) + "\n".join(bench) + tools + extra_world
+    for tool in tools:
+        text, more = tool_xml(TOOLS.index(tool), assets)
+        loose, bench = loose + text, bench + more
+    assets = [a for a in dict.fromkeys(assets) if not a.startswith(('<mesh name="tool_plate"', '<mesh name="gripper_tool_plate"'))]        # the proposed one is shown instead
+    stands = HOLDERS["at"] if plate else {n: HOLDERS["at"][n] for n in tools}
+    world = (printer.world_xml() if plate else "") + "".join(holder_xml(n, a) for n, a in stands.items()) + "\n".join(bench) + loose + extra_world
     lines = arm_model.build_xml(world=world, skin=skin).splitlines()
     drawn = lambda line, part: line.lstrip().startswith((f'<geom name="{part}"', f'<geom name="{part}, piece'))
     lines = [line for line in lines if not drawn(line, "lock ring") and not drawn(line, "tool flange")]
@@ -264,13 +281,14 @@ def scene_xml(extra_world="", skin="seen"):
     text = "\n".join(lines)
     text = text.replace("  <asset>\n", "  <asset>\n" + "\n".join(assets) + "\n", 1)
     # a tool on the flange sits in it: room.py checks that it comes off, the CAD checks the seat
-    apart = "".join(f'<exclude body1="{t}" body2="{b}"/>' for t in ("hotend", "hotend, foot", "touch probe", "touch probe, itself") for b in ("link6", "lock ring, turning", "tool"))
+    itself = {"hotend": ("hotend, foot",), "touch probe": ("touch probe, itself",), "gripper": ("gripper, finger +, itself", "gripper, finger -, itself")}
+    apart = "".join(f'<exclude body1="{t}" body2="{b}"/>' for n in tools for t in (n, *itself[n]) for b in ("link6", "lock ring, turning", "tool"))
     apart += '<exclude body1="link6" body2="lock ring, turning"/><exclude body1="link5" body2="lock ring, turning"/>'
     return text.replace("</contact>", apart + "</contact>", 1)
 
 
-def scene(extra_world="", skin="seen"):
-    m = mujoco.MjModel.from_xml_string(scene_xml(extra_world, skin))
+def scene(extra_world="", skin="seen", tools=PRINTING, plate=True):
+    m = mujoco.MjModel.from_xml_string(scene_xml(extra_world, skin, tools, plate))
     for g in range(m.ngeom):
         if m.geom(g).name.startswith(NOT_SHOWN):
             m.geom_rgba[g, 3] = 0.0
@@ -283,20 +301,25 @@ def scene(extra_world="", skin="seen"):
 def _resting():
     """Each tool's free pose while it waits: (x, y, z, quaternion)."""
     out = {}
-    for tool in (1, 2):
+    for tool in (1, 2, 3):
         p, quat = waiting(tool) @ np.linalg.inv(FACE), np.zeros(4)
         mujoco.mju_mat2Quat(quat, p[:3, :3].ravel())
         out[tool] = np.concatenate([p[:3, 3] / 1000, quat])
     return out
 
 
-def place(m, d, q_deg, tool, ring_deg):
-    """Arm, lock ring and both tools as they are in one row of a motion."""
+def place(m, d, q_deg, tool, ring_deg, opening=0.0):
+    """Arm, lock ring and the tools as they are in one row of a motion."""
     joint = lambda n: m.jnt_qposadr[m.joint(n).id]
     d.qpos[:6] = np.radians(q_deg)
     d.qpos[joint("lock ring")] = math.radians(ring_deg) * RING_WAY
+    there = {m.joint(j).name for j in range(m.njnt)}
+    for sign in (1, -1):
+        if (finger := f"gripper, finger {'+' if sign > 0 else '-'}") in there:
+            d.qpos[joint(finger)] = sign * opening / 1000
     for t, p in _resting().items():
-        d.qpos[joint(TOOLS[t]):joint(TOOLS[t]) + 7] = p
+        if TOOLS[t] in there:
+            d.qpos[joint(TOOLS[t]):joint(TOOLS[t]) + 7] = p
     mujoco.mj_kinematics(m, d)
     if tool:
         b, at = m.body("link6").id, joint(TOOLS[tool])
@@ -494,7 +517,8 @@ def finished_print():
     return _box("finished print", [low[0], low[1], printer.PLATE["top_z"]], [high[0], high[1], high[2] - 1.0], "0.9 0.5 0.2 1", "")
 
 
-MOTIONS = {                     # in the order of the film
+MOTIONS = {                     # in the order of the film; the gripper's are for the powder bench
+    "take gripper": lambda: take(3), "put back gripper": lambda: let_go(3),
     "take touch probe": lambda: take(2), "level": level, "put back touch probe": lambda: let_go(2),
     "take hotend": lambda: take(1), "to the print": to_print, "from the print": from_print, "put back hotend": lambda: let_go(1)}
 JOINING = ["to the print", "from the print"]
@@ -507,7 +531,7 @@ MAY_TOUCH = {("hot plate", "touch probe, tip")}         # that is what it is for
 
 def check(motion_, name, skin="seen"):
     """Runs a motion through the simulator. Returns (what is wrong, what is worth knowing)."""
-    m, d = scene(finished_print() if name == "from the print" else "", skin)
+    m, d = scene(finished_print() if name == "from the print" else "", skin, *((("gripper",), False) if 3 in motion_.tools else ()))
     names = [m.geom(g).name for g in range(m.ngeom)]
     m.geom_margin[:] = 0.001            # contacts are told from 2 mm on
     tools, rings, rows = np.array(motion_.tools), np.array(motion_.rings), np.array(motion_.rows)
@@ -539,8 +563,8 @@ def check(motion_, name, skin="seen"):
                        joint_speed_share=round(float((speed.max(0) / ALLOWED).max()), 2), hardest_deg_s2=round(float(hard.max())), rows=len(rows))
 
 
-def save(motion_, name, facts):
-    folder = OUT / name
+def save(motion_, name, facts, folder):
+    folder = Path(folder).resolve() / name
     folder.mkdir(parents=True, exist_ok=True)
     rows = np.array(motion_.rows)
     tips = np.array([ARM.fk(np.radians(q)) @ TIP[t] for q, t in zip(rows, motion_.tools)])
@@ -553,11 +577,11 @@ def save(motion_, name, facts):
     return folder / "path.npz"
 
 
-def work(name, folder, skin):
-    printed(folder)
+def work(name, print_, skin, out):
+    printed(print_)
     motion_ = MOTIONS[name]()
     wrong, facts = check(motion_, name, skin)
-    return name, wrong, facts, OUT / name / "path.npz" if skin == "touched" else save(motion_, name, {**facts, "wrong": wrong})
+    return name, wrong, facts, save(motion_, name, {**facts, "wrong": wrong}, out) if out else ""
 
 
 def view(name):
@@ -579,8 +603,8 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     names = [a for a in sys.argv[1:] if not a.startswith("--")]
     unknown = [n for n in names if n not in MOTIONS]
-    folder = next((a.partition("=")[2] for a in sys.argv[1:] if a.startswith("--print=")), None)
-    if unknown or [a for a in sys.argv[1:] if a.startswith("--") and a not in ("--view", "--skin") and not a.startswith("--print=")]:
+    folder, out = (next((a.partition("=")[2] for a in sys.argv[1:] if a.startswith(f"--{key}=")), None) for key in ("print", "out"))
+    if unknown or [a for a in sys.argv[1:] if a.startswith("--") and a not in ("--view", "--skin") and not a.startswith(("--print=", "--out="))]:
         print(f"The motions are: {', '.join(MOTIONS)}\n\n{__doc__}")
         return 2
     if folder is not None:
@@ -596,10 +620,10 @@ def main() -> int:
     scene_xml()                         # whatever has to be taken in from the CAD is taken in once, before the others ask for it
     names, bad = names or [n for n in MOTIONS if n not in JOINING or PRINTED.exists()], 0
     with ProcessPoolExecutor(min(4, len(names))) as pool:
-        for name, wrong, facts, file in pool.map(work, names, [PRINTED.parent] * len(names), ["touched" if "--skin" in sys.argv else "seen"] * len(names)):
+        for name, wrong, facts, file in pool.map(work, names, [PRINTED.parent] * len(names), ["touched" if "--skin" in sys.argv else "seen"] * len(names), [out] * len(names)):
             bad += bool(wrong)
             print(f"{name}: {facts['seconds']} s. {'NOT GOOD' if wrong else 'Nothing touches'}; nearest {facts['nearest_mm']} mm"
-                  f"{' (' + facts['nearest'] + ')' if facts['nearest'] else ''}; joints up to {100 * facts['joint_speed_share']:.0f} % of their speed. {file.relative_to(REPO).as_posix()}")
+                  f"{' (' + facts['nearest'] + ')' if facts['nearest'] else ''}; joints up to {100 * facts['joint_speed_share']:.0f} % of their speed. {file}")
             for w in wrong:
                 print(f"    {w}")
     print(f"All of them begin and end at rest: J1 to J6 = {', '.join(f'{a:.1f}' for a in REST_DEG)} degrees, except where the print joins.")

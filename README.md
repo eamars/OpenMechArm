@@ -53,7 +53,8 @@ Once: `uv venv .venv --python 3.12`, then `uv pip install --python .venv\Scripts
 | `sim/view.py` | the arm in MuJoCo's viewer, a slider for each joint |
 | `sim/apps/trickler.py shell` or `hopper` | the pouring job. `--view` shows it |
 | `sim/apps/printer.py` | the printing job. `--view` shows it |
-| `sim/apps/tool_change.py` | the arm changes its tools and touches the bed with its probe, as proposed. `--view` shows it |
+| `sim/apps/tool_change.py` | the arm changes its tools, gripper included, and touches the bed with its probe, as proposed. `--view` shows it, `--out=<folder>` writes the motions |
+| `sim/apps/shell_tray.py` | the printed block for ten shells and their funnels, as proposed: pours powder over some of them and counts where it ends. `write` makes the STEP files |
 | `sim/apps/film.py film.mp4 <motion> <motion>@200` | one film of these motions, one after the other, with the print growing; `@200` shows one 200 times faster |
 | `arm/wiring.py list` | the wires to cut |
 

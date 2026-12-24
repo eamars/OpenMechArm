@@ -6,7 +6,7 @@
 [holders]               # one for each tool, on a circle round J1, open towards the arm. Only J1 differs from one to the next
 radius = 360.0          # from J1 to the middle of a waiting tool
 face = 170.0            # the tool face above the bench, when the tool lies in its holder
-at = {hotend = 65.0, "touch probe" = 92.0, "free place" = 119.0}      # degrees round J1
+at = {hotend = 65.0, "touch probe" = 92.0, "gripper" = 119.0}      # degrees round J1
 
 [holder]                # a flat plate on two posts, in the tool face's frame as the tool comes in: x and y across, open towards +y, z away from the arm
 air = 0.5               # between the tool plate and the holder, below it and round it
@@ -14,9 +14,9 @@ mouth = 65.0            # wide: any foot inside a circle of 64 goes through
 recess = 82.0           # across: the round step in which the tool plate lies
 floor = 4.0             # thick, under the tool plate
 wall = 4.0              # the recess is this deep
-size = [-73.0, 66.0, -66.0, 38.0]       # the plate: x from and to, y from and to. Wider on the side where the toolhead's board sweeps past the post
+size = [-73.0, 66.0, -78.0, 38.0]       # the plate: x from and to, y from and to. Wider on the side where the toolhead's board sweeps past the post
 post = 12.0             # the posts are this wide
-back = -54.0            # the mouth ends here
+back = -66.0            # the mouth ends here: the gripper's cable has to go in
 pins = [53.0, 8.9, 6.0] # four pins, two beside each lever end of the lock ring: how far out, how far to its side, how thick
 pin_tip = 10.5          # they reach this far behind the tool face: over the ring
 

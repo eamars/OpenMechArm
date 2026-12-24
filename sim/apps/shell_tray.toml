@@ -1,0 +1,32 @@
+# The block that holds ten shells under ten funnels, for the powder job. Millimetres; heights above the bench.
+# Two printed parts: a base with ten pockets and four posts, printed as it stands, and a lid with the ten funnels, laid on the posts and printed
+# with its rim down. PROPOSED 2026-12-25, not printed yet.
+
+[place]                 # the middle of the ten, from J1. The five of a row stand across the way the arm reaches
+radius = 500.0
+bearing = 35.0          # degrees
+
+[tray]
+rows = 2                # one behind the other, seen from the arm
+in_a_row = 5
+pitch = 48.0            # 242 x 98 in all: it fits a 256 mm printer
+plate = 3.0             # the base's floor, under the shells
+pocket = 25.0           # this deep the shells stand in the base: they lean no more than 1.2 at the mouth
+air = 0.6               # a pocket is this much wider than the shell's foot
+wall = 2.8              # round a pocket
+posts = [72.0, 48.0, 10.0]      # from the middle, along the row and across; thick
+
+[funnel]
+throat = 7.0            # its narrow end. Just inside the shell's mouth, so that nothing catches on the rim
+over = 1.0              # it ends this far over the shell's mouth: shells are not all equally long
+skirt = [9.4, 6.0, 1.4]         # a collar round the neck: inside, how far down, and how much wider at its end, to catch a shell that leans
+slope = 50.0            # degrees off level: kernels slide. No flat place anywhere, also in the square's corners
+high = 36.0             # from throat to rim
+wall = 2.0
+
+[shell]                 # .308 Winchester, from its standard drawing, rounded; inside: assumed
+long = 51.2
+foot = 12.0             # its rim, outside
+body = [11.9, 11.5, 39.6]       # outside at the foot, at the shoulder, and how high the shoulder begins
+neck = [8.7, 43.5]      # outside, and where it begins
+inside = [10.4, 7.8, 5.0]       # the body's, the neck's, and the floor's height
