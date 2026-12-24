@@ -26,7 +26,7 @@ Four areas work here: **mechanical design**, **making and assembly** (DFM, DFA, 
 | `docs/developments_plans/ADR-NNN-title/README.md` | one folder for each architecture decision the owner takes, with what closes it | whoever writes it |
 | `out/<area>/` | what scripts write. Not kept in git | each area its own |
 
-- **`arm/` by file:** `arm.toml`, `joints.toml`, `bought.toml`, `held.toml` and the sums beside them are mechanical's. `order.toml` is making and assembly's, with `CAD/mill.py` and `CAD/machining.py`. `wiring.toml` is electronics'.
+- **`arm/` by file:** `arm.toml`, `joints.toml`, `bought.toml`, `held.toml` and the sums beside them are mechanical's. `order.toml` is making and assembly's, with `CAD/mill.py` and `CAD/machining.py`. `wiring.toml` is electronics'. `buses.toml` and `buses.py` are software's.
 - **Nothing is entered twice.** `arm/` and `CAD/dims.py` are the source; CAD, simulator, boards, firmware and checks read from there. A board's own STEP file takes the place of its placeholder block.
 - **A board is a folder, never a switch.**
 - **A new folder appears with its first file.**
@@ -48,8 +48,18 @@ All sessions work in the same checkout, on `main`.
 - **One venv,** `.venv` at the root. A new package goes into `requirements.txt`. KiCad brings its own Python.
 - **Run only your own area's checks while you work;** `check.py` at the root runs them all and takes minutes.
 
+## Before a push
+
+A push is the owner's to ask for, each time. Before it:
+
+- **README and docs are up to date,** with no stale statement: checked against the latest decisions, against each other, and against what the repo holds.
+- **The README reads as a project page,** not as a record of the work: no dated status, no "next", no who-said-what. What is open belongs in `docs/todo.md`.
+- **The README's figures are those of `check.py -v`.**
+- **Nothing in it identifies the owner or their devices.**
+- **A new check has joined `check.py`,** and a new folder or script has its line in the README.
+
 ## Tools
 
 - **Python:** `.venv\Scripts\python.exe`, set up as the README says.
 - **KiCad 10.0.8:** `C:\Program Files\KiCad\10.0\bin` has `kicad-cli.exe` and KiCad's own Python with `pcbnew`.
-- **Skills:** `design-for-cnc`, `design-for-assembly` and `design-for-3dp` hold the owner's rules for milled parts, joints and printed parts.
+- **Skills:** `design-for-cnc`, `design-for-assembly` and `design-for-3dp` hold the owner's rules for milled parts, joints and printed parts. They are the owner's own and are not in this repo.
