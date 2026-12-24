@@ -102,7 +102,11 @@ static asked_t do_it(const ask_message_t *ask) {
     case ASK_SWITCH_ON:
         return control_switch_on() ? ASKED_DONE : ASKED_NOT_NOW;
     case ASK_TOOL:
-        return control_tool(value) ? ASKED_DONE : ASKED_NOT_NOW;
+        if (!control_tool(value)) {
+            return ASKED_NOT_NOW;
+        }
+        now.holds = false;
+        return ASKED_DONE;
     default:
         return ASKED_UNKNOWN;
     }

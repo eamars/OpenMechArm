@@ -32,14 +32,14 @@ Settled before this page: RP2350 first, CAN by can2040, the Jetson, no training 
 | Can the RP2350 do it? | Yes. can2040 runs [three lines](https://github.com/KevinOConnor/can2040/blob/master/docs/Features.md) on one, and a full line takes 15 % of one of its two cores. On the simulated lines: each joint line is busy 37 % of the time, 42 % at worst. Not tried on a chip yet |
 | Does the path get worse on the Jetson? | Hardly: 0.1 mm for 20 ms late, and each time a jolt. How hard hangs on what it does next: 40 % of the rated torque if it goes on where it was, up to 128 % if it catches up |
 | When is the job lost? | On the Jetson: when it restarts, and after 50 ms of silence as the joints are set. They could wait longer, but then they also wait longer when something is really wrong. With the control board: not by this. The arm stands on its path and can go on from there once the Jetson is back |
-| What speaks for the Jetson? | One program less, and no delay. The 0.2 s in hand are a delay: fine for a known path, too long for a model that reacts to what it sees. So it is a setting of each job, down to about 0.05 s |
+| What speaks for the Jetson? | One program less, and no delay. The 0.2 s in hand are a delay: fine for a known path, too long for a model that reacts to what it sees. It is one number, and may go down to about 0.05 s |
 
 **Who does what, then**
 
 | Control board | Jetson |
 |---|---|
 | Sets up each joint, reads it back, refuses a wrong one | Plans, and tries each path against the arm's shapes, the bench and the growing print before it sends it |
-| Streams; with 0.1 s of path left it slows down **along it**, stands, then hands over to the brakes | Sends the path early, marked as tried. Without that mark the board keeps the tool under 0.15 m/s |
+| Streams; with 0.1 s of path left it slows down **along it** and stands. After a minute without the Jetson it hands over to the brakes | Sends the path early, marked as tried. Without that mark the board takes no point that moves the tool faster than 0.15 m/s |
 | Stops all joints when one fails or is silent | Shows why, and what to do |
 | Switches the tool's 24 V; heat goes off when the Jetson has been away for a minute | Sets temperatures |
 | Never starts anything by itself after a stop | Asks the person |
@@ -57,7 +57,9 @@ EYOU's library is not used: it comes compiled, for Linux and Windows, not for th
 | Stop on any fault | the board stops the other five | yes: 0.45 s, slowing down under power |
 | Nothing starts by itself after a stop | the board switches nothing on until the joints are set up again, on purpose | yes |
 | No joint is sent past its turning limit, or faster than its speed limit | the board refuses such a path before it moves | yes, each joint both ways |
-| Speed rule, path test, UPS, warmth, tools | control board and Jetson, as above | comes with them |
+| Speed rule | the board works out itself how fast elbow, tool face and tool tip go, and refuses an untried path that is faster | yes, against the arm's geometry in 400 poses with as many tools |
+| A path is tried before it runs | the planner looks at every 1.5 mm of motion: nothing nearer than 1 mm, the print as it grows, each joint's torque | yes, with a print 8 mm too high, a post, a wire in the way |
+| UPS, warmth, tools | control board and Jetson, as above | comes with them |
 
 **2 ms stays.** On paper a joint runs smoothly on it: it draws a straight line between two targets and averages over 4 ms, which is two of ours. If the bench says otherwise, 4 ms is EYOU's own example, and only a number changes.
 
@@ -68,6 +70,8 @@ EYOU's library is not used: it comes compiled, for Linux and Windows, not for th
 - As shipped a joint may let go on a fault, and the arm falls until the brakes bite. The papers contradict each other, so we set every option that has a say.
 - A joint's torque limit is counted at its motor, before the gear, and EYOU does not say how much the gear loses. We assume 30 %; the bench has to measure it.
 - Its turning limits are forgotten with the power off, and may not work at all as shipped. The control board keeps them itself.
+
+**Between the Jetson and the board** nothing is confirmed. The board says every 2 ms how things stand and which point of the path it waits for; whatever got lost is sent again. So a bad wire, a late Jetson and a program that starts anew are all the same case. The messages stand in [`arm/buses.toml`](../../../arm/buses.toml) too, and a computer whose `arm/` is not the board's is not listened to.
 
 ## 3. Our own boards and the tools
 
@@ -112,8 +116,8 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
 ![The same programs, real or simulated](proof.svg)
 
 - **The firmware is C, one folder a board, and everything that touches the chip is in one thin layer,** as in the owner's trickler. That layer exists for the RP2350, for the PC, and later for the ESP32.
-- **What there is:** the lines with their true frame lengths, the joints from EYOU's papers, the arm underneath, and on top the control board's firmware ([`Firmware/control/`](../../../Firmware/control/)), the same C that goes onto the chip. EYOU's worked example is answered frame by frame. `python sim/bus_check.py`, 9 s. A second reader went through it with the papers, and what that found is worked in.
-- **All of it runs in `check.py`.** The powder and printing jobs follow, through the whole chain.
+- **What there is:** the lines with their true frame lengths, the joints from EYOU's papers, the arm underneath, and on top the control board's firmware ([`Firmware/control/`](../../../Firmware/control/)), the same C that goes onto the chip. EYOU's worked example is answered frame by frame. `python sim/bus_check.py`, 15 s. A whole print goes through the same chain, from the path generator to the simulated arm: `python sim/job_check.py`, half a minute. A second reader went through it with the papers, and what that found is worked in.
+- **All of it runs in `check.py`.** The powder job follows, through the whole chain.
 - **What it cannot show:** can2040's timing on the chip, and the joints' true smoothness. Both are the first things on the bench.
 
 ## 8. In which order
@@ -122,9 +126,10 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
 |---|---|
 | 1. Simulated joints and lines | done: `sim/bus_check.py` passes |
 | 2. The control board's firmware, on the PC | done: it passes `sim/bus_check.py` |
-| 3. Path from the computer, the planner's test, the speed rule | the simulator's printing job runs through it, and a stopped computer costs nothing but time |
-| 4. Our own line: T boards, forearm board, tool. Waits for [ADR-003](../ADR-003-who_controls_what/) | a tool change and a wrong tool, in simulation. The arm finds how each motion sensor sits on its link, from ten still poses |
-| 5. Recorder, and the way into the training format | a recorded job is read back by LeRobot on the workstation |
-| 6. Interface and web page | an agent that knows nothing but the address runs a job on the simulated arm |
+| 3. Path from the computer, the planner's test, the speed rule | done: `sim/job_check.py` passes. A small print runs through it whole, though computer, board and a joint fail on the way |
+| 4. The watch beside the control board's processor | [ADR-003](../ADR-003-who_controls_what/) is closed: its failures pass with the watch's own firmware |
+| 5. Our own line: T boards, forearm board, tool | a tool change and a wrong tool, in simulation. The arm finds how each motion sensor sits on its link, from ten still poses |
+| 6. Recorder, and the way into the training format | a recorded job is read back by LeRobot on the workstation |
+| 7. Interface and web page | an agent that knows nothing but the address runs a job on the simulated arm |
 
 Then each firmware is also built for the chip, which needs no board either.

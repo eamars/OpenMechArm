@@ -27,6 +27,7 @@ sys.path[:0] = [p for p in (str(REPO / n) for n in ("arm", "sim", "Firmware/cont
 import buses  # noqa: E402
 import describe  # noqa: E402
 
+PULSES = buses.load()["joint"]["pulses"]
 AGAIN = 0.03                # s without an answer, and it is said again
 
 

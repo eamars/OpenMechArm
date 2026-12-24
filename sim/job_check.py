@@ -1,0 +1,220 @@
+"""A whole printing job through the whole chain, with everything going wrong on the way that may: does the arm come to the job's end, on its path?
+
+Run:  python sim/job_check.py        one line for each check; about half a minute, and as much more when the firmware has to be built
+
+The path generator (toolpath/) makes a small block with a sloping top. The planner (Software/planner.py) joins it to the ways there and back, and tries all of it
+with the print as it grows. The job program (Software/job.py) sends it over the wire (Software/link.py) to the control board's firmware, which leads the
+simulated joints on their lines; the arm under them is the simulator's, with toolhead, hot plate and bench. Plastic and heat are not in it.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import math
+import sys
+import tempfile
+from pathlib import Path
+
+import numpy as np
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(REPO / n) for n in ("sim/apps", "toolpath", "Software", "sim", "arm")]
+
+import generate  # noqa: E402
+import job as jobs  # noqa: E402
+import kinematics  # noqa: E402
+import machine  # noqa: E402
+import planner  # noqa: E402
+import printer  # noqa: E402
+from bus_arm import Arm  # noqa: E402
+from control_board import Board  # noqa: E402
+
+REST = np.array([0.0, -120.0, -100.0, 0.0, 70.0, 0.0])         # where the arm waits
+LIFT = 30.0                                                     # mm the nozzle comes down onto the print, and goes up from it
+BESIDE = 0.15                                                   # mm the nozzle may be beside its line: a third of the line's width
+bad = 0
+
+
+def say(good, line):
+    global bad
+    bad += not good
+    print(("pass  " if good else "FAIL  ") + line, flush=True)
+
+
+def small_block():
+    """The path generator's own test block, smaller: 12 x 10 mm, 1.0 to 1.8 high, a good minute of printing."""
+    spec = importlib.util.spec_from_file_location("toolpath_check", REPO / "toolpath" / "check.py")     # sim/ has a check.py too
+    its = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(its)
+    settings = generate.settings_of()
+    with tempfile.TemporaryDirectory() as folder:
+        its.block(Path(folder) / "block.stl", 12.0, 10.0, 1.0, 1.8)
+        made = generate.Job(Path(folder) / "block.stl", settings, workers=6, say=lambda text: None)
+        made.run()
+        made.pool.shutdown()
+    return settings, made
+
+
+def planned(settings, made):
+    """The whole job from rest to rest, tried; and the scene it was tried in."""
+    scene, rows = machine.Machine(settings, made.grid), np.degrees(made.q)
+    above = [planner.lifted(scene.arm, rows[k], LIFT) for k in (0, -1)]
+    first = planner.joined(planner.way(REST, above[0]), planner.way(above[0], rows[0], 0.2))
+    path = planner.joined(first, planner.timed(made.t, rows), planner.way(rows[-1], above[1], 0.2), planner.way(above[1], REST))
+    begins = lambda layer: len(first) - 1 + int(math.ceil(made.t[np.argmax(made.path.layer == layer)] / planner.PERIOD))
+    stages = [(begins(k), made.grown[k]) for k in np.unique(made.path.layer)]
+    return scene, path, stages, slice(len(first), len(first) + int(made.t[-1] / planner.PERIOD))
+
+
+def what_the_test_finds(settings, made, scene, path, stages):
+    post = {"name": "post", "box": [[325.0, -30.0, 0.0], [345.0, -10.0, 120.0]]}
+    verdict = planner.tried(path, machine.Machine({**settings, "obstacle": [post]}, made.grid), stages)
+    say(not verdict.ok and "post" in verdict.words, f"a post beside the print: the path is refused {verdict.words}")
+    upright, turn = planner.lifted(scene.arm, np.degrees(made.q[0]), LIFT), np.array([1.0, 0, 0, 0, 0, 0])
+    tip = scene.arm.fk(np.radians(upright + 26.0 * turn))[:3, 3]
+    wire = {"name": "wire", "box": [[tip[0] - 0.5, tip[1] - 0.5, 0.0], [tip[0] + 0.5, tip[1] + 0.5, tip[2] + 0.5]]}
+    verdict = planner.tried(planner.way(upright, upright + 60.0 * turn), machine.Machine({**settings, "obstacle": [wire]}, made.grid))
+    say(not verdict.ok and "wire" in verdict.words, f"a wire 1 mm thick that only the nozzle's end would meet, at speed: refused {verdict.words}")
+    higher = [(at, heights + 8.0 * (heights > 0)) for at, heights in stages]
+    verdict = planner.tried(path, scene, higher)
+    say(not verdict.ok and "print" in verdict.words, f"a print 8 mm higher than planned: refused {verdict.words}")
+    hasty = planner.tried(REST + np.maximum(np.arange(200) - 50, 0)[:, None] * planner.PERIOD * planner.SPEEDS * np.array([0, 0.95, 0, 0, 0, 0]), scene, [(0, None)])
+    say(not hasty.ok and "torque" in hasty.words, f"a path that is at J2's full speed from one moment to the next: refused {hasty.words}")
+    say(planner.tried(path, scene, stages, stands=REST + 1.0).at == 0, "a path that begins elsewhere than the arm stands is refused")
+
+
+class Chain:
+    """Arm, board and computer, and a person who sets the joints up and switches them on."""
+
+    def __init__(self, folder, scene, wanted):
+        self.arm = Arm(start=REST, world=printer.world_xml(), fitted=printer.TOOL)
+        self.board, self.folder, self.scene, self.wanted, self.backs = Board(self.arm), folder, scene, wanted, []
+        self.geometry, self.track, self.seen = kinematics.load().with_tool(printer.tool_pose()), [], []
+        self.runner = None
+        self.arm.power(48.0)
+        self.arm.clock.run(2.2)
+        self.arm.clock.every(0.005, self._tick)
+        self.arm.clock.every(0.01, self._look)
+
+    def program(self):
+        """The job program starts, or starts anew."""
+        self.board.restart_computer()
+        self.runner = jobs.Runner(self.board.link, self.folder, self._lead_back)
+
+    def _lead_back(self, stands, point, heights):
+        self.backs.append(float(heights.max()))
+        return planner.led_back(stands, point, self.scene, self.geometry, heights)
+
+    def _tick(self):
+        if self.runner and self.board.computer:
+            self.runner.tick()
+
+    def _look(self):
+        report = self.board.link.report
+        if self.board.computer and report and self.runner and report["path"] == self.runner.where["number"] and report["holds"] and self.board.state == "on":
+            self.track.append((report["reached"], *self.arm.angles()))
+
+    def person(self):
+        good = self.board.set_up() and self.board.switch_on()
+        self.seen.append(self.board.why)
+        return good
+
+    def beside(self, printing, laying):
+        """How far the nozzle was from its line at most, mm: while it laid plastic, and on the hops between. laying = for each point of the print, whether it lays."""
+        track, worst = np.array(self.track), {True: 0.0, False: 0.0}
+        track = track[(track[:, 0] >= printing.start) & (track[:, 0] < printing.stop - 5)]
+        line = np.array([self.geometry.fk(q)[:3, 3] for q in np.radians(self.wanted[printing][::5])])
+        for row in track[::3]:
+            tip, at = self.geometry.fk(np.radians(row[1:]))[:3, 3], int(row[0] - printing.start) // 5
+            a, b = line[max(at - 25, 0):at + 5], line[max(at - 25, 0) + 1:at + 6]
+            a = a[: len(b)]
+            along = np.clip(((tip - a) * (b - a)).sum(1) / np.maximum(((b - a) ** 2).sum(1), 1e-9), 0, 1)
+            lays = bool(laying[int(row[0] - printing.start)])
+            worst[lays] = max(worst[lays], np.linalg.norm(a + (b - a) * along[:, None] - tip, axis=1).min())
+        return worst[True], worst[False]
+
+
+def through_the_chain(folder, scene, wanted, printing, breaks):
+    chain = Chain(folder, scene, wanted)
+    arm, board = chain.arm, chain.board
+    chain.program()
+    arm.clock.run(0.1)
+    waits = chain.runner.says
+    say(waits.startswith("waits for a person") and board.state == "asleep", f"the job program does not switch the arm on by itself: it {waits}")
+    chain.person()
+    for at, what, words in sorted(breaks, key=lambda b: b[0]):
+        while (board.link.report["reached"] if board.link.report["path"] == chain.runner.where["number"] else 0) < at and arm.clock.now < 300:
+            arm.clock.run(0.02)
+        what(chain, words)
+    while not chain.runner.done and arm.clock.now < 300:
+        arm.clock.run(0.1)
+    return chain
+
+
+def restarts(chain, words):
+    chain.board.computer = False
+    chain.arm.clock.run(3.0)
+    stood = not chain.board.tell().moves and chain.board.state == "on"
+    chain.program()
+    chain.arm.clock.run(1.0)
+    say(stood and chain.board.tell().moves, f"{words}: the arm stands on its path, and {chain.runner.says} when the program is back")
+
+
+def stops(chain, words):
+    chain.arm.joints[3].fail("E123")
+    chain.arm.clock.run(1.0)
+    waits, stood = chain.runner.says, chain.board.state == "stopped"
+    chain.arm.clock.run(2.0)
+    still = chain.board.state == "stopped"
+    chain.arm.joints[3].heal()
+    backs = len(chain.backs)
+    good = chain.person()
+    chain.arm.clock.run(0.3)
+    chain.arm.clock.run(3.0)
+    say(stood and still and good and chain.board.state == "on" and chain.board.tell().moves and len(chain.backs) == backs + 1,
+        f"{words}: it stays off by itself, and the job {waits}; switched on again, the program leads the arm back past the print, {chain.backs[-1]:.1f} mm high by then, and {chain.runner.says}")
+
+
+def both_go(chain, words):
+    before = chain.board.link.report["reached"]
+    chain.board.computer = chain.board.alive = False
+    chain.arm.clock.run(1.5)
+    stood = all(m.how == "held" for m in chain.arm.motors) and not any(m.fell for m in chain.arm.motors)
+    chain.board.restart()
+    chain.board.alive = True
+    chain.program()
+    chain.arm.clock.run(0.5)
+    waits, first = chain.runner.says, chain.runner.where["first"]
+    good = chain.person()
+    chain.arm.clock.run(4.0)
+    say(stood and waits.startswith("waits") and good and chain.board.tell().moves and 0 <= before - first <= 1.1 / chain.board.period,
+        f"{words}: the arm brakes by itself; the program knows from its file where it was, {(before - first) * chain.board.period:.1f} s of path too early, and {chain.runner.says}")
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    settings, made = small_block()
+    scene, path, stages, printing = planned(settings, made)
+    verdict = planner.tried(path, scene, stages, stands=REST)
+    say(verdict.ok, f"the job, {len(made.path.rows)} rows from the path generator with the ways there and back, tried: {verdict.words}")
+    if verdict.ok:
+        what_the_test_finds(settings, made, scene, path, stages)
+        with tempfile.TemporaryDirectory() as folder:
+            jobs.Job.kept(folder, verdict.path, printer.tool_pose()[:3, 3], stages)
+            speed = np.abs(np.diff(path, axis=0)).max(1)
+            at = [k + int(speed[k:k + 1000].argmax()) for k in np.linspace(printing.start, printing.stop, 5).astype(int)[1:4]]      # where it is in full motion
+            chain = through_the_chain(folder, scene, path, printing, [(at[0], both_go, "computer and control board lose their power together"),
+                                                                      (at[1], restarts, "the computer's program dies in the middle of a line"),
+                                                                      (at[2], stops, "J4 gets too hot in the middle of a line")])
+            say(chain.runner.done and np.abs(chain.arm.angles() - REST).max() < 0.05, f"the job comes to its end, {chain.arm.clock.now:.0f} s after the power came on for {verdict.path.length * planner.PERIOD:.0f} s of path, and the arm waits where it began: {chain.runner.says}")
+            say(not (Path(folder) / "where.json").exists(), "what the program kept of where it was is gone with it")
+            at = np.searchsorted(made.t, np.arange(printing.stop - printing.start) * planner.PERIOD)
+            beside, hops = chain.beside(printing, made.path.kind[np.minimum(at, len(made.path.kind) - 1)] > 0)
+            say(beside < BESIDE, f"while it lays plastic the nozzle is {beside:.3f} mm beside its line at most, {BESIDE} allowed; {hops:.3f} on the hops between")
+            say(not chain.arm.hit, f"nothing is touched on the way{': ' + str(sorted(chain.arm.hit)) if chain.arm.hit else ''}")
+    print("Verdict:", "FAIL" if bad else "pass")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

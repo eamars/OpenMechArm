@@ -245,11 +245,11 @@ void control_stop(why_t why) {
 }
 
 bool control_tool(const int32_t *tip) {
-    if (path_moves() || path_ahead() > 0) {
+    if (path_moves()) {
         return false;
     }
     rule_tool(tip);
-    rule_start(now.target);
+    path_start(now.target);
     return true;
 }
 

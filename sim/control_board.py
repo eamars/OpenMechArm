@@ -144,6 +144,12 @@ class Board:
         if self.computer:
             self.link.tick(self.arm.clock.now)
 
+    def restart(self):
+        """The board's power goes and comes: its firmware begins anew."""
+        self.wire = bytearray()
+        self.firmware.control_start()
+        self.firmware.link_start()
+
     def restart_computer(self):
         """Its program begins anew and remembers nothing."""
         self.link, self.computer = link.Link(self._to_board), True

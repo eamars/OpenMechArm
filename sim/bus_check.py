@@ -338,7 +338,7 @@ def bad_wire():
         data[hit] = rng.integers(0, 256, hit.sum())
         return b"" if rng.random() < 0.01 else data.tobytes()
     board.spoils = spoils
-    board.follow(lambda t: swing(t) if t < 5.5 else swing(5.5), 5.6)
+    board.follow(lambda t: swing(t) if t < 5.5 else swing(5.5), 5.61)     # its last message is not a full one
     path, went = board.link.path, []
     until(arm, lambda: board.tell().moves)
     while board.tell().moves and len(went) < 4000:
