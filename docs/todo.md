@@ -25,6 +25,10 @@ Decided on the owner's behalf while nothing is bought. Each line says where the 
 - **A processor on every board that does something,** as an RP2350 module on a base board; only the boards at the joints keep an ESP32 open ([ADR-001](developments_plans/ADR-001-hardware_stack/README.md), section 2).
 - **The same camera with a trigger input everywhere,** the mast included, so that every picture can be put on the joints' clock ([ADR-001](developments_plans/ADR-001-hardware_stack/README.md), section 4).
 
+**Not decided for the owner, as it changes a rule of their own:**
+
+- **"3-axis, one side" does not hold for a part held in a vice.** Real CAM on eight parts ([`making.md`](making.md)): what the vice held has to come off from the other side, so two clampings are the normal case. One is enough only for a flat plate as thick as the plate on sale, screwed down through its own holes while its outline is cut (base plate, base top). A bracket with joints on two faces at right angles takes three (shoulder bracket, wrist bracket 1); wrist bracket 2 takes four. Proposed wording for "Rules for machining" in [`mechanics.md`](mechanics.md): "3-axis, and all of the shape from one side where it can be. What the vice held comes off from the other side, so two clampings are the normal case and one is for flat plates screwed down through their own holes. A third needs a written reason." The same is proposed for the owner's `design-for-cnc` skill, with: "Give the block 3 mm or more below the part for the vice. Cut a seat last, with the part lying on a face milled together with the faces the seat has to be true to." Neither text has been changed.
+
 ## 0. The design phase (owner, 2026-12-25)
 
 Design, simulation and verification only: nothing is ordered. Earlier work may be changed where it has to fit. These are the owner's eight points. Each names the area that has it ([`AGENTS.md`](../AGENTS.md)) and what closes it; the details stay in the sections below.
