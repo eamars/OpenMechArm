@@ -14,7 +14,7 @@ Run:  python Hardware/boards/check.py                     every board, side by s
   simulated    every .py in the board's folder: what its circuit has to show, run in ngspice (spice.py). It ends in pass or FAIL by its exit code.
            These run before the board is drawn, too
 
-A board is a folder with <board>.kicad_pro, .kicad_sch and .kicad_pcb, and a place.toml that says where it goes:
+A board is a folder with <board>.kicad_pro and .kicad_sch, checked as far as it goes. With its .kicad_pcb comes a place.toml that says where it goes:
 
     [[place]]                               one for each copy on the arm
     room = ["T board, base"]                the shapes in arm/bought.toml that keep its room; the board takes their place
@@ -247,12 +247,16 @@ def say(what, wrong, notes=(), good="all clear"):
 def check(folder, write=False):
     name, bad = folder.name, 0
     print(name)
-    missing = [f for f in (f"{name}.kicad_pro", f"{name}.kicad_sch", f"{name}.kicad_pcb", "place.toml") if not (folder / f).exists()]
+    drawn = (folder / f"{name}.kicad_pcb").exists()
+    missing = [f for f in (f"{name}.kicad_sch", "place.toml")[:1 + drawn] if not (folder / f).exists()]
     if missing:
         return say("files", [f"there is no {m}" for m in missing])
     out = OUT / name
     out.mkdir(parents=True, exist_ok=True)
     bad += say("circuit", *circuit(folder, name, out))
+    if not drawn:
+        print("        the board itself is not drawn yet")
+        return bad
     bad += say("copper", *copper(folder, name, out))
     fresh, kept = export(folder, name, out), folder / f"{name}.step"
     seen = {n for n, _ in parts(fresh)[1]}
