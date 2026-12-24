@@ -6,4 +6,5 @@ gmsh
 pypardiso
 cadquery-ocp
 coacd==1.0.14
+shapely
 imageio-ffmpeg

@@ -38,6 +38,7 @@ CHECKS = [
     ("job: powder into the hopper", ["sim/apps/trickler.py", "hopper"]),
     ("job: printing", ["sim/apps/printer.py"]),
     ("job: changing tools", ["sim/apps/tool_change.py"]),
+    ("printing paths clear the growing print", ["toolpath/check.py"]),
 ]
 
 

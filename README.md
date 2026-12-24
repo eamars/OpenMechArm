@@ -23,6 +23,7 @@ Dark: metal and joints. Red and yellow: wires and what holds them. Green: boards
 | [`docs/safety.md`](docs/safety.md) | what can go wrong, and the rules for running it |
 | [`docs/accuracy.md`](docs/accuracy.md) | tolerances, printing, heat, measuring the arm |
 | [`docs/fasteners.md`](docs/fasteners.md) | screws, nuts, washers and pins: a review under way, nothing decided |
+| [`docs/toolpath.md`](docs/toolpath.md) | printing in curved layers: how a path is made, what it can and cannot do |
 | [`docs/looks.md`](docs/looks.md) | the look: what the owner said, what was rejected |
 | [`docs/todo.md`](docs/todo.md) | what is open |
 
@@ -53,6 +54,7 @@ Once: `uv venv .venv --python 3.12`, then `uv pip install --python .venv\Scripts
 | `sim/view.py` | the arm in MuJoCo's viewer, a slider for each joint |
 | `sim/apps/trickler.py shell` or `hopper` | the pouring job. `--view` shows it |
 | `sim/apps/printer.py` | the printing job. `--view` shows it |
+| `toolpath/generate.py <part.stl or part.step>` | a printing path for any part: curved layers and the arm's motion, round everything in the way. `toolpath/draw.py` makes a picture of it |
 | `sim/apps/tool_change.py` | the arm changes its tools, gripper included, and touches the bed with its probe, as proposed. `--view` shows it, `--out=<folder>` writes the motions |
 | `sim/apps/shell_tray.py` | the printed block for ten shells and their funnels, as proposed: pours powder over some of them and counts where it ends. `write` makes the STEP files |
 | `sim/apps/film.py film.mp4 <motion> <motion>@200` | one film of these motions, one after the other, with the print growing; `@200` shows one 200 times faster |
@@ -67,6 +69,7 @@ The other scripts say at their top what they do. Pictures they draw go to `out/`
 | [`arm/`](arm/) | the arm described as data: [`arm.toml`](arm/arm.toml) the joints' places and limits, [`joints.toml`](arm/joints.toml) each joint type, [`wiring.toml`](arm/wiring.toml) every wire, [`bought.toml`](arm/bought.toml) the shape and place of everything bought, [`order.toml`](arm/order.toml) the order of assembly. Beside them the sums that need no CAD |
 | [`CAD/`](CAD/) | our parts: sizes in [`dims.py`](CAD/dims.py), the scripts that draw them, their STEP files, and the checks on them |
 | [`sim/`](sim/) | the simulator, built from the two above, and the two jobs in [`sim/apps/`](sim/apps/) |
+| [`toolpath/`](toolpath/) | the slicer for curved layers. All its settings, another toolhead and obstacles are in [`settings.toml`](toolpath/settings.toml) |
 | [`Hardware/vendor/`](Hardware/vendor/README.md) | EYOU's own files: models, drawings, manuals (each as PDF and as text), CAN library and firmware. The page says what is where |
 
 **Nothing is entered twice.** A joint moved in `arm.toml` or a size changed in `dims.py` reaches the CAD, the simulator and the checks from there.

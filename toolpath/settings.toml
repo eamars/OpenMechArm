@@ -1,0 +1,60 @@
+# How a part is printed in curved layers. Millimetres, seconds, degrees.
+# Not here: the hot plate and the hotend's mount (sim/apps/printer.toml), the toolhead's shapes (arm/bought.toml), the arm (arm/arm.toml).
+# A job of your own: copy this file, change it, and give it with --settings=<file>. What is left out keeps the value it has here.
+
+[place]
+at = [0.0, 0.0]         # the part's middle, from the middle of the plate
+turn = 0.0              # the part turned about the upright
+tip = [0.0, 0.0]        # the part tipped first, about x and then y; or "flat": laid on its largest flat side, for a STEP file drawn some other way up
+scale = 1.0             # 25.4 for an STL drawn in inches
+
+[line]
+width = 0.45            # for a 0.4 mm nozzle
+height = 0.2            # a layer's thickness where nothing bends it
+thinnest = 0.1          # bending makes a layer thicker in one place and thinner in another: between these two
+thickest = 0.3
+walls = 3
+skins = 5               # closed layers under every top and over every bottom
+infill = 0.15           # 1 = solid
+infill_angle = 45.0
+
+[layers]
+# lean = 30.0           # the nozzle's most lean off upright. Left out: print.lean of sim/apps/printer.toml. Where the toolhead has less room, less is used
+# flat = 10.0           # the first millimetres stay flat. Left out: print.flat_base of sim/apps/printer.toml
+follow = 30.0           # tops up to this steep are followed by the layers, so that they come out without steps
+overhang = 45.0         # an underside may hang over this far from upright, seen from its layer; the layers lean to keep it so
+bridge = 75.0           # an underside flatter than this is bridged, as leaning cannot save it
+smooth = 6.0            # how far a surface's pull reaches into the part
+grid = 1.0              # the cells the layers are worked out on. Coarser by itself for a big part
+
+[speed]                 # of the nozzle; joints and stiffness slow it down further
+outer = 40.0
+inner = 60.0
+infill = 60.0
+skin = 50.0
+first = 20.0            # the first layer
+travel = 100.0
+acceleration = 1000.0   # mm/s2 at the nozzle: what the arm's stiffness allows (docs/accuracy.md)
+layer_time = 8.0        # a layer never takes less, so that the one below has set
+hop = 1.0               # the nozzle lifts this far between lines
+
+[search]
+clear = 1.0             # air kept between the print and everything but the nozzle's end
+obstacle = 10.0         # air kept to the obstacles below
+turns = 24              # directions tried for the nozzle's free turn about itself
+off_square = [5.0, 10.0, 15.0]      # where every turn is blocked, the nozzle may lean this far off square to its layer
+station = 3.0           # the arm's pose is chosen this often along the path, and smoothly led over in between
+rounds = 4              # how often the layers may be flattened round a blocked place and tried again
+skin = true             # the arm's printed skin counts as in the way as well; false = the arm without it
+
+# Another toolhead than the drawn one: its shapes in the nozzle's own frame (z = the way it points, 0 = the tip, so all of it is at z < 0),
+# and where it is mounted. With [tool] given, the drawn hotend is left out.
+# [tool]
+# tip = [60.0, 0.0, 80.0]       # the nozzle's tip from the tool face: up, across, out
+# angle = 70.0                  # between the nozzle and the flange's axis
+# shapes = [ {name = "heater", cylinder = [[0, 0, -30], [0, 0, -5.5], 20]}, {name = "body", box = [[-30, -30, -90], [30, 30, -30]]} ]
+
+# Things that stand in the way, in the arm's frame (origin on the bench under J1, z up):
+# [[obstacle]]
+# name = "camera post"
+# box = [[430, 60, 0], [460, 90, 300]]          # or cylinder = [[x, y, z], [x, y, z], diameter]
