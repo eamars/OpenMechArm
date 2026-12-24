@@ -136,7 +136,7 @@ an unknown one. The joints' 48 V is never touched. If the line opens while the a
 Each board is a KiCad project in its own folder under `Hardware/boards/`, designed here and ordered assembled. `python Hardware/boards/check.py` checks circuit and copper, and that the board stays inside the room the arm keeps for it.
 Which boards there are, what each does and in which order they come: [ADR-001](developments_plans/ADR-001-hardware_stack/README.md), section 2.
 
-- **Every board that does something has a processor,** a small module soldered onto a base board that carries the CAN part, the supply and the plugs. None on the contact block and the pads.
+- **Every board that does something has a processor,** a small module soldered onto a base board that carries the CAN part, the supply and the plugs. None on the contact block and the pads. On the arm and in the tools each of them has a motion sensor too (owner, 2026-12-25), beside a screw that goes into metal.
 - **The room for each** is drawn as a block in `arm/bought.toml` (fitted = "boards"). The T boards ask for more than they have today, about 50 x 34 mm. The control board takes the room that was kept for a "supply board" behind the arm.
 - **Lights** sit in the skin and are wired to the board in that part of the arm.
 - **The bought braking module stays,** and with it the rest of the power box.

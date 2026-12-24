@@ -57,6 +57,30 @@ Sources: [RP2350-Zero](https://www.waveshare.com/wiki/RP2350-Zero), [its circuit
 
 A T board's 5 V (sum): module 100 mA and fan 150 (both assumed), CAN 70, eight lights at the advised 12 mA a colour 288. Together 0.6 A.
 
+## Motion sensors
+
+| | [LSM6DSV16X](https://www.st.com/resource/en/datasheet/lsm6dsv16x.pdf) | [ICM-42688-P](https://media.digikey.com/pdf/Data%20Sheets/TDK%20PDFs/ICM-42688-P_DS_Rev1.2.pdf) | [BNO085](https://www.ceva-ip.com/wp-content/uploads/BNO080_085-Datasheet.pdf) |
+|---|---|---|---|
+| Gives | raw | raw | direction worked out, raw besides |
+| Kept in step from outside | yes: an edge on INT2 sets instant and rate ([AN5922](https://www.st.com/resource/en/application_note/an5922-lsm6dsv-6axis-imu-with-embedded-sensor-fusion-i3c-osoois-for-smart-applications-stmicroelectronics.pdf), 3.3) | a clock of 31 to 50 kHz, and it marks when an edge came | no. Its reports say how old they are, in steps of 0.1 ms; 3.7 ms late at 200 a second |
+| Offset at rest | 12 mg, 0.07 mg more for each °C | 20 mg, 0.15 | tilt right to 1.5° standing, 2.5° moving |
+| Size | 2.5 x 3 mm, 14 pads | the same | 3.8 x 5.2 mm, 28 pads |
+| LCSC (index) | C5267406, $3.60 | C1850418 | not found there |
+
+- **LSM6DSV16X on our beat:** 40 ms is the shortest beat it takes. With 20 samples in each, it samples 500 times a second, within the 33 % it may be off its 400. In this mode its own direction sums do not run; we do not use them.
+- **What goes over the line:** the mean of four samples, 125 a second, right after every fourth sync. Six values of 16 bits are 12 bytes: one full frame and a half one, 230 bits at worst.
+- **Load on CAN C at worst (sum),** five sensors with the tool's, the tool's messages passed on, a force sensor later:
+
+| From each sensor | Sensors alone | All of line C |
+|---|---|---|
+| **125 a second** | **14 %** | **49 %** |
+| 250 | 29 % | 63 % |
+| 500 | 58 % | 92 % |
+
+- **To measure shaking,** one board may be told to send all 500 for a while: 11.5 % more.
+- **Ten still poses (tried with numbers):** a sensor 2° askew and 12 mg off, each pose read to 1 mg. Found to 0.2° and 3.5 mg on the upper arm, 0.1° and 1.5 mg on forearm and tool, in 95 of 100 tries.
+- **Lights as marks (sum):** a 100° lens on 1280 pixels sees 1.5 mm a pixel at 0.8 m; the middle of a spot is found to about a fifth of one.
+
 ## Lights
 
 | Light | Switches | Change between pictures of 2 ms (sum) |
@@ -133,5 +157,6 @@ A T board's 5 V (sum): module 100 mA and fan 150 (both assumed), CAN 70, eight l
 - **Capacitors on the trunk:** 22 to 220 µF a board ([`safety.md`](../../safety.md)).
 - **No 120 Ω here.** CAN C ends at the control board and at the forearm board.
 - **Which joint it sits at,** the board learns from its harness: a resistor in the plug.
-- **Pins (count):** CAN 2, its gate 1, lights 2, motion sensor 5, one I2C for warmth, volts and amps 2, fan 1, trigger 1, harness 1: 15. An ESP32 has 13 without its serial port: there the gate goes, as its CAN leaves a broken line by itself, and so does the motion sensor's interrupt.
+- **The motion sensor sits beside one of the board's screws,** its axes along the board's edges.
+- **Pins (count):** CAN 2, its gate 1, lights 2, motion sensor 5 with the beat it samples on, one I2C for warmth, volts and amps 2, fan 1, trigger 1, harness 1: 15. An ESP32 has 13 without its serial port: there the gate goes, as its CAN leaves a broken line by itself, and the sensor's beat shares the camera's trigger pin.
 - **Its CAN lines wait for ADR-003.**

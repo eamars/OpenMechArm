@@ -1,7 +1,7 @@
 # ADR-001: the hardware stack
 
 **Status:** proposed, 2026-12-25. The software on it is [ADR-002](../ADR-002-software_stack/).
-**Closed when** 1 to 5 below are decided, `arm/wiring.toml` follows them, and what each board has to do is written in its folder under `Hardware/boards/`.
+**Closed when** 1 to 6 below are decided, `arm/wiring.toml` follows them, and what each board has to do is written in its folder under `Hardware/boards/`.
 **Waits for ADR-003,** whether the boards on the arm take part in the control: which CAN lines the T boards and the forearm board are on, and whether one of ours may stop the arm. Those two are not drawn before.
 
 ![The two sides, and where they meet](two-sides.svg)
@@ -17,6 +17,7 @@
 | **3. The cameras** | Six alike, with a trigger. No more than four send at a time: wrist, shoulder and mast for a policy, low ones and mast for a print | All six at once: a Jetson for $3,499, or an extra USB card | Pictures on the joints' clock. Colour, no smear. What one computer can take in |
 | **4. Where large models run** | On the workstation, over the network. The Jetson runs the small ones (ACT, SmolVLA) itself | All on the Jetson: a Thor kit, $5,499. The price of the recommended way: with the workstation off, the arm has only its small models | Memory: about 5 of 8 GB are left beside our own programs, and pi0.5 alone takes 5.4. Speed. Price |
 | **5. Which Jetson** | The Orin Nano Super kit, $399 | Orin NX 16 GB, $999 more, into the same kit: twice the memory, hardly faster. We take it when memory runs short | What it runs and records at once. What a wrong choice costs: one module, nothing else changes |
+| **6. The motion sensors** (the owner wants one on every board on the arm, 2026-12-25) | Raw turning rate and acceleration, 125 a second from each board, sampled on the control board's beat: ST's LSM6DSV16X | A part that works out the direction itself, like the BNO085 from two of the owner's projects. Less to do for us, but it samples when it likes, its answer comes about 4 ms late, and it does not know what the joints do | Can a sample be put on the joints' clock. What can still be worked out later. Load on the line |
 
 ## 1. The two sides
 
@@ -53,8 +54,8 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 | **T board** | 3 alike: J1, J2, J3 | branches the trunk to the joint; senses motion, warmth, volts and amps; lights | trunk in, on and to the joint; CAN C in and out; lights; two temperature sensors; a fan; a camera's trigger |
 | **Forearm board** | 1 | fuses; the tool's 24 V, given only while a tool is there and locked, by circuit; all that a T board senses | trunk; 48 V to the wrist; the converter; CAN C, which ends here; the tool's line; "tool present"; the wrist camera's trigger |
 | **Contact block, pad board** | 1, and 1 in each tool | spring pins against gold pads. No processor | as now. One of the three free contacts becomes the tool line's zero volts |
-| **Tool's board** | in each tool that needs one | heater, extruder, probe | 24 V and the tool's line |
-| **Light piece** | as many as the skin has seats | three or four lights on a strip | four thin wires, in and out |
+| **Tool's board** | in each tool with electronics, the gripper too | heater, extruder, probe; says who the tool is; motion sensor | 24 V and the tool's line |
+| **Light piece** | as many as the skin has seats, at known places | three or four lights on a strip | four thin wires, in and out |
 
 **No supply board of ours:** soft start, fuse, diode and braking module are bought parts in the power box, and their failures were tried one by one (`python sim/stop.py`). No board of ours has a part in the emergency stop; ADR-003 asks whether one should.
 
@@ -93,13 +94,28 @@ A whole USB cable fits through J1 to J3; from the forearm on only loose wires do
 |---|---|---|
 | Angle, speed, torque, warmth of each joint | in the joints | control board |
 | Motion of bench, shoulder, upper arm, forearm | one sensor on each T board and the forearm board: one per link | that board |
-| Motion at the nozzle, force of the gripper | in the tool | the tool's line |
+| Motion of the tool, force of the gripper | in the tool | the tool's line |
 | Warmth of the two long bars | two sensors on each | T board at J3, forearm board |
 | Volts and amps of the trunk and of the tool | T board at J1, forearm board | that board |
 | Pictures | six cameras | Jetson |
 | **Kept free: force at the wrist** | between flange and tool, or in the tool | the tool's line. 24 V and CAN are there already, so it needs no new wire |
 
 All of it carries the control board's clock.
+
+**Where each part of the arm really is**
+
+| Asked | Answered by | How well |
+|---|---|---|
+| Where is each link? | the joints' angles, through the arm's geometry | the main answer, always there |
+| Is that true? | the lights, seen by the cameras that never move | about 0.3 mm across the picture for one light 0.8 m away, much worse along the line of sight. By our own sum, not tried |
+| How is a link tilted, how does it shake? | its motion sensor | tilt to 0.1 to 0.2° while it stands still; shaking up to about 50 a second. The arm's own is 17 to 24 a second (`python sim/dynamics.py`) |
+
+- **A motion sensor gives no position,** and its heading drifts. It adds what the angles cannot show: bending, shaking, knocks.
+- **On one beat with the pictures:** the same 40 ms beat that the cameras' pulses come from sets when the sensors sample. It is just the shortest beat this sensor takes.
+- **How it is held:** beside a screw that goes into metal, on every board. A board on its standoffs shakes at 300 a second or more (sum), far above the arm. The shoulder's board sits on a printed carrier: that may sag 0.01 mm at most under the board's weight.
+- **How it sits on its link is found by the arm itself,** after assembly and after each repair: ten still poses, and gravity gives its direction and its offsets. Not on the base and the shoulder, as gravity never turns there: they show changes of tilt only. Which way the shoulder's faces comes from one swing of J1.
+- **The gripper needs a small board for it.** Today its motor hangs straight on the tool's plug, so the wrist, where it matters most, would have no sensor in just the jobs that are trained.
+- **The lights as marks:** at least four on each link that the mast's camera can see, not in one row, 30 mm or more apart. The angles already say within millimetres where each has to be, so none is mistaken for its neighbour.
 
 ## 5. New ground, and how each piece is proven without hardware
 
