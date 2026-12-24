@@ -58,7 +58,7 @@ NOT_IN_IT = (*tool_change.NOT_SHOWN, "power box", "emergency stop button", "hold
 LOOKS = (
     (("skin, upper arm, frame", "skin, forearm, frame", "skin, wrist 1, seam"), (0.09, 0.09, 0.10), "matt"),
     (("skin",), (0.96, 0.96, 0.96), "matt"),
-    (("cup", "lid", "funnel", "hopper"), (0.86, 0.89, 0.92), "matt"),              # see-through ones stay so
+    (("cup", "lid", "funnel", "hopper"), (0.86, 0.89, 0.92), "matt"),              # see-through ones stay so, and get CLEAR
     (("screw", "pin "), (0.06, 0.06, 0.065), "matt"),
     (("wire", "plug", "trunk", "clamp", "strap", "saddle", "cradle", "elbow bridge", "stop ring"), (0.13, 0.13, 0.14), "matt"),
     (("board", "converter", "motion sensor"), (0.10, 0.21, 0.17), "matt"),
@@ -76,9 +76,10 @@ LOOKS = (
 # for each scene the whole view, and the close view's share of the picture's width and height. A scene that is not here gets the first one
 VIEWS = {"tool_change": (((420.0, 230.0, 205.0), 960.0, 135.0, -18.0), (0.46, 0.60)),
          "trickler": (((-49.0, 132.0, 150.0), 1150.0, 250.0, -24.0), (0.36, 0.56))}
+CLEAR = 0.22                                        # how much of a see-through part is seen, so that the powder in it is
 PRINT_VIEW = (120.0, 240.0, -20.0)                  # looks at the print, as high as it has grown
 TOOL_VIEW = (320.0, 180.0, -14.0)                   # looks at the tool face, from outside towards J1: its azimuth turns with the arm
-POINT_VIEW = (230.0, 215.0, -30.0)                  # looks at the point a file names, from the side the arm does not reach over
+POINT_VIEW = (230.0, -30.0)                         # distance and elevation for a point a file names; its side is in SIDES
 
 
 class Motion:
@@ -214,6 +215,10 @@ class Plastic:
         self.shown = n
 
 
+# from which side the close view looks at that point, by the point's y: at the scale past the trickler, at the shells from where the arm does not reach over
+SIDES = ((-150.0, 150.0), (290.0, 215.0))
+
+
 def camera(look, distance, azimuth, elevation):
     c = mujoco.MjvCamera()
     c.lookat[:], c.distance, c.azimuth, c.elevation = np.array(look) / 1000, distance / 1000, azimuth, elevation
@@ -253,6 +258,8 @@ class Stage:
             look = next((k for k in LOOKS if any(w in name for w in k[0])), None)
             if look:
                 m.geom_rgba[g, :3], m.geom_matid[g] = look[1], m.material(look[2]).id
+                if 0 < m.geom_rgba[g, 3] < 1:
+                    m.geom_rgba[g, 3] = min(m.geom_rgba[g, 3], CLEAR)
         for p in self.prints.values():
             p.find_in(m)
         m.vis.global_.offwidth, m.vis.global_.offheight, m.vis.quality.offsamples = self.wide, self.high, 8
@@ -321,7 +328,8 @@ class Stage:
 
     def view_of(self, i, row):
         if self.motions[i].look is not None:
-            return camera(self.motions[i].look[row], *POINT_VIEW)
+            at, (distance, elevation) = self.motions[i].look[row], POINT_VIEW
+            return camera(at, distance, np.interp(at[1], *SIDES), elevation)
         if i in self.prints:
             return camera(self.prints[i].middle(), *PRINT_VIEW)
         link = self.d.body("link6")
