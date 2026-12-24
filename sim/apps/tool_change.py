@@ -385,9 +385,9 @@ class Motion:
         hard = math.sqrt(np.abs(np.diff(q, 2, axis=0)).max() * n * n / MOVE["hardest"])
         return max(seconds, speed, hard, DT)
 
-    def _go(self, at, seconds, kind, ring_by=0.0):
+    def _go(self, at, seconds, kind, ring_by=0.0, even=False):
         n = max(1, math.ceil(self._timed(at, seconds) / DT))
-        s = smooth(np.arange(1, n + 1) / n)
+        s = np.arange(1, n + 1) / n if even else smooth(np.arange(1, n + 1) / n)
         self._add(at(s), kind, self.ring + ring_by * s if ring_by else None)
         self.ring += ring_by
 
@@ -396,8 +396,9 @@ class Motion:
         self._go(lambda s: a + np.outer(s, b - a), seconds, kind, ring_by)
         return self
 
-    def way(self, pose_at, long, speed, kind="travel"):
-        """Along poses of the tool face: pose_at(share), `long` mm, no faster than `speed` at its fastest."""
+    def way(self, pose_at, long, speed, kind="travel", even=False):
+        """Along poses of the tool face: pose_at(share), `long` mm, no faster than `speed` at its fastest. even = at that speed all the way: for a slow
+        search that ends at a touch."""
         near = [self.q]
         for s in np.linspace(0, 1, max(8, math.ceil(long / 2)) + 1)[1:]:
             q = solve(pose_at(s), near[-1])
@@ -412,7 +413,7 @@ class Motion:
                 guess = np.array([np.interp(s, shares, c) for c in coarse.T])
                 out.append(solve(pose_at(s), guess))
             return np.degrees(out)
-        self._go(at, 1.875 * long / speed, kind)
+        self._go(at, (1.0 if even else 1.875) * long / speed, kind, even=even)
         return self
 
     def line(self, by, speed, kind="travel"):

@@ -298,9 +298,9 @@ def find():
     at = lambda p: tc.face_pose(math.degrees(math.atan2(p[1], p[0])), math.hypot(p[0], p[1]), p[2] + long)
     m = tc.Motion(tc.REST_DEG, 2)
 
-    def to(point, speed, kind="travel"):
+    def to(point, speed, kind="travel", even=False):
         a = (m.pose @ [0, 0, long, 1])[:3]
-        m.way(lambda s: at(a + s * (np.asarray(point, float) - a)), float(np.linalg.norm(point - a)), speed, kind)
+        m.way(lambda s: at(a + s * (np.asarray(point, float) - a)), float(np.linalg.norm(point - a)), speed, kind, even)
     first = True
     for (start, way), far in zip(touches(), touched()):
         over = np.array([*start[:2], high])
@@ -310,10 +310,10 @@ def find():
             to(over, tc.LEVEL["travel"])
         first = False
         to(start, tc.MOVE["slide"])
-        to(start + far * way, FIND["speed"], "touch")
+        to(start + far * way, FIND["speed"], "touch", even=True)
         m.wait(tc.LEVEL["stay"], "touch")
         off = start + (far - FIND["back"]) * way
-        to(off, 4 * FIND["speed"], "touch")
+        to(off, FIND["away"], "touch")
         to(np.array([*off[:2], high]), tc.MOVE["slide"])
     for number in (10, 1):
         s = found()[number - 1]

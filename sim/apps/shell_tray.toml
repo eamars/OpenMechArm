@@ -9,11 +9,13 @@ off = [12.0, -8.0]      # and how far from there it really stands, along its row
 turned = 4.0            # degrees. The arm finds it by touch
 
 [find]                  # with the touch probe on the sides of the lid: twice on the long side next to the arm, once on the short side to its right
-below_rim = 5.0         # the ball's middle, under the lid's rim
+                        # The block has to stay where it is while it is touched: rubber feet, or a weight. How hard the probe pushes is not known
+below_rim = 5.0         # the ball's middle, under the lid's rim. Less than 7: 8 above it the probe's pin gets thick
 from = 25.0             # it begins this far outside of where it expects the side
 within = 50.0           # and gives up after this long a way
-speed = 12.0            # mm/s until it touches
+speed = 3.3             # mm/s until it touches: the maker of the probe says 200 mm a minute at most
 back = 5.0              # off again
+away = 40.0             # mm/s, that way
 over = 25.0             # from touch to touch this high above the rim
 
 [tray]
