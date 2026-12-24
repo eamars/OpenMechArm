@@ -40,7 +40,7 @@ All from the simulator and the sums, 2 kg on the flange unless it says otherwise
 | Reach, tool pointing down | a 250 × 250 mm area at every height from 100 to 300 mm |
 | Strength | every part takes its joints' own limits. Metal at least ×2.7 against yield, screws ×1.3 |
 | Stiffness | 10 N sideways moves the tool 0.17 mm in the working pose; it rings at about 17 Hz |
-| Pouring powder, into a shell or back into the hopper | works in the simulator, about 20 s a cycle, also with the gripper's springs alone |
+| Pouring powder, into ten shells or back into the hopper | works in the simulator, about 25 s a shell without the trickling, also with the gripper's springs alone. It needs the 47 mm cup |
 | Printing on a 250 × 250 mm plate, its middle 350 mm in front of the base | flat layers up to 200 mm high; leaning up to 30° from 25 mm above the plate |
 
 ## Running it
@@ -52,7 +52,7 @@ Once: `uv venv .venv --python 3.12`, then `uv pip install --python .venv\Scripts
 | `check.py` | **every check in one go**, about three minutes; `-v` prints all figures. It says what is missing or wrong |
 | `arm/bom.py` | is the BOM complete, and what in it is not chosen yet |
 | `sim/view.py` | the arm in MuJoCo's viewer, a slider for each joint |
-| `sim/apps/trickler.py shell` or `hopper` | the pouring job. `--view` shows it |
+| `sim/apps/trickler.py ten` or `hopper` | the powder job: charges ten shells, or pours back into the hopper, and says where every kernel went. One shell by its number; `--view` shows it |
 | `sim/apps/printer.py` | the printing job. `--view` shows it |
 | `toolpath/generate.py <part.stl or part.step>` | a printing path for any part: curved layers and the arm's motion, round everything in the way. `toolpath/draw.py` makes a picture of it |
 | `sim/apps/tool_change.py` | the arm changes its tools, gripper included, and touches the bed with its probe, as proposed. `--view` shows it, `--out=<folder>` writes the motions |

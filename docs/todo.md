@@ -62,6 +62,7 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 - [ ] One wire pulled at a time while the arm holds a pose: all joints stop each time.
 - [ ] The UPS's plug pulled at the wall, holding 2 kg and moving. Then the emergency stop with the safety line left connected.
 - [ ] The converter on the forearm with the skin on, 30 minutes at a long print's load: below 60 °C beside J3 and J4.
+- [ ] The powder cup printed 47 mm high (OpenTrickler, CommunityContributions/ian99rt, `cup_base_3mm_Shorter.3mf`), before the arm takes a cup from the real trickler. The standard one is 50: 0.7 mm of room on either side when the arm lifts it out, less than it sinks in the jaws.
 - [ ] The gripper with the power cut: a full cup stays held, upright, for a minute. Then its force on a kitchen scale against what the motor reports, at 10, 20 and 40 N, opening and closing.
 - [ ] A tool taken off and put back ten times: the tip returns within 0.06 mm. The ring turned by hand 200 times: how deep is the heads' track?
 

@@ -34,7 +34,7 @@ CHECKS = [
     ("kinematics", ["arm/kinematics.py"]),
     ("simulation agrees, nothing touches", ["sim/check.py"]),
     ("reach", ["sim/reach.py"]),
-    ("job: powder into a shell", ["sim/apps/trickler.py", "shell"]),
+    ("job: powder into ten shells", ["sim/apps/trickler.py", "ten"]),
     ("job: powder into the hopper", ["sim/apps/trickler.py", "hopper"]),
     ("job: printing", ["sim/apps/printer.py"]),
     ("job: changing tools", ["sim/apps/tool_change.py"]),
