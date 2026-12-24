@@ -17,7 +17,7 @@ Each manual is there twice: the PDF, and the same as text (`.md`) with its pictu
 | Sockets and pins (41 to 47), mounting and screws (54 to 61), loads on the output (61 to 69), power and wires (72 to 80), brake (87, 88), safe stop (88 to 91), faults (from 124) | [`manuals/user-manual-v1.27.md`](manuals/user-manual-v1.27.md) |
 | CANopen: PDO and sync (24 to 32), heartbeat (33 to 37), modes and state machine (47 to 90), fault codes (91 to 141), every object by its index such as `0x221A` (153 to 253), worked examples (254 on) | [`manuals/communication-manual-v1.12.md`](manuals/communication-manual-v1.12.md) |
 | The set-up program on the serial port | [`manuals/servo-studio-manual-v1.0.md`](manuals/servo-studio-manual-v1.0.md) |
-| EYOU's own arms. The EC05 has our six joints | [`manuals/ec-arm-spec-sheet-v1.1.md`](manuals/ec-arm-spec-sheet-v1.1.md), [`manuals/ec-arm-manual-v1.1.md`](manuals/ec-arm-manual-v1.1.md) |
+| EYOU's own arms. The EC05 has our six joints | [`manuals/ec-arm-spec-sheet-v1.1.md`](manuals/ec-arm-spec-sheet-v1.1.md), [`manuals/ec-arm-manual-v1.1.md`](manuals/ec-arm-manual-v1.1.md), [`drawings/EC-05-700-N.pdf`](drawings/EC-05-700-N.pdf), [`models/EC-05-700-N.STEP`](models/EC-05-700-N.STEP) (the outside only: its tubes are filled) |
 | What was certified | [`manuals/ce-machinery-verification.md`](manuals/ce-machinery-verification.md) |
 | The joints' shape | [`models/`](models/) (STEP) and [`drawings/`](drawings/) (PDF, one page each). The arm's scripts read the models from here |
 | The objects as a CANopen tool reads them | [`can/EYOU_ServoModule_261021_V0.66.eds`](can/EYOU_ServoModule_261021_V0.66.eds). Its default values are not reliable |
@@ -40,6 +40,7 @@ The share holds 947 files, 4.8 GB. Left there on purpose:
 
 - **Programs for Windows:** EYouServoStudio v1.8 (serial port, the one EYOU recommends) and the CANopen tool, in `PHU产品发布包/4、上位机/`. Fetch them when the first joint is on the bench.
 - **Other joints and other makes of drive:** PHU08, 11, 25, 32, 40, the versions with a torque sensor (-F), and the RHU, RP, RL, PH and PP series. The PH series' CANopen papers look alike but describe another drive.
+- **The other EC arms** (EC02, EC03, EC07), and the EC05 with connectors beside its tool flange: drawings and models in `EC产品发布包/`.
 - **EtherCAT:** its XML file and library. The arm uses CAN.
 - **EYOU's own braking module PD50.** Ours is another make (`BOM.csv`).
 - **Older versions, renderings, sales brochures, and the EMC, UL and RoHS papers.** The folder for reference designs is empty.
@@ -59,5 +60,6 @@ A new manual becomes text with `python Hardware/vendor/to_markdown.py`; the top 
 | `manuals/ce-machinery-verification.pdf` | `PHU产品发布包/11、认证/CE/PHU系列CE-MD证书.pdf` |
 | `manuals/ec-arm-manual-v1.1.pdf` | `EC产品发布包/2、用户手册/EC机械臂用户手册V1.1 20261211.pdf` |
 | `manuals/ec-arm-spec-sheet-v1.1.pdf` | `EC产品发布包/1、产品规格书/EC系列规格书v1.1-20261208.pdf` |
-| `models/`, `drawings/` | `PHU产品发布包/8、3D压缩模型/` and `9、2D外形图/`, same names |
+| `drawings/EC-05-700-N.pdf`, `models/EC-05-700-N.STEP` | `EC产品发布包/9、2D外形图/EC-05-700-XX-N/EC-05-700-E-N/EC05机械臂-无工具IO.pdf` and `8、3D压缩模型/`, the same path, `.STEP` |
+| the other `models/` and `drawings/` | `PHU产品发布包/8、3D压缩模型/` and `9、2D外形图/`, same names |
 | `can/` | `PHU产品发布包/5、最新版本固件/` and `6、SDK/CANopen/`, same names |

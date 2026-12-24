@@ -34,8 +34,27 @@ The defaults in the EDS file prove nothing here: it says 0 nearly everywhere, al
 
 **The safe stop is not a rated one.** A setting switches it off, no paper gives a safety rating (SIL or PL), and the SGS verification names only EN 60204-1 and EN ISO 12100. So the 48 V is cut besides.
 
-## An arm to compare with
+## An arm to compare with: EYOU's EC05
 
-EYOU sells an arm built from the same six joints as ours: the EC05, with PHU20H twice, PHU17H and PHU14H three times. Its [sheet](../Hardware/vendor/manuals/ec-arm-spec-sheet-v1.1.md) (page 2) gives:
-5 kg at up to 100 mm from the flange, 700 mm reach, 13.3 kg, ±0.03 mm repeatability, 180°/s, 2 m/s at the tool, 350 W on average and 400 at most, on an 800 W supply.
-Repeating is not being right: the sheet does not say how true it is.
+EYOU sells an arm built from the same six joint sizes as ours: PHU20H twice, PHU17H, and PHU14H three times.
+
+From its [sheet](../Hardware/vendor/manuals/ec-arm-spec-sheet-v1.1.md), page 2: 5 kg at up to 100 mm from the flange, 700 mm reach, 13.3 kg, ±0.03 mm repeatability, 180°/s, 2 m/s at the tool, 350 W on average and 400 at most.
+From its [manual](../Hardware/vendor/manuals/ec-arm-manual-v1.1.md), page 39: an 800 W supply at 48 V. Repeating is not being right: no paper says how true it is.
+
+From its [drawing](../Hardware/vendor/drawings/EC-05-700-N.pdf), mm. Ours is [`arm/arm.toml`](../arm/arm.toml):
+
+| | EC05 |
+|---|---|
+| Shoulder axis above the mounting face | 137.5 |
+| J1's axis to the upper arm's middle, sideways | 129.5 |
+| Shoulder axis to elbow axis | 320 |
+| Upper arm's middle to forearm's middle, sideways | 119 |
+| Elbow axis to J5's axis | 283.5 |
+| Wrist | J4, J5 and J6 do not meet in one point as ours do: 96.5 sideways, 96.5 on, then 94.5 to the tool face |
+| Tubes | upper arm Ø82, forearm Ø70 |
+| Housings round the joints | Ø100 (PHU20), Ø90 (PHU17), Ø78 (PHU14): 8 to 10 more than the joint. Each has a cap over the joint's back |
+| Base | four M8 on Ø126, two Ø6 pin holes beside them (manual, page 53) |
+
+**What the [model](../Hardware/vendor/models/EC-05-700-N.STEP) does not show:** its two arm tubes are filled solid and there are no cables in it. So wall thickness, weight of the metal and stiffness cannot be taken from it, only the outside shape.
+
+**Its 5 kg do not mean that ours could carry as much.** Stretched out with 5 kg its shoulder needs about 60 N·m by a rough estimate, and that joint is rated for 50. Ours are kept within their rating.
