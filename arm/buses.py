@@ -1,0 +1,113 @@
+"""What is said on the joints' two lines, in the joints' own units: from arm/buses.toml, arm/wiring.toml and arm/arm.toml.
+
+Run:  python arm/buses.py            the checks, one line each
+      python arm/buses.py settings   what every joint has to be set to, and why the numbers are what they are is in arm/buses.toml
+
+Looked at: every joint is on one line and has a number of its own; each telegram fits a classic CAN frame; how busy each line is at worst.
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+import tomllib
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+RATE = 1000                         # bits in a millisecond: 1 Mbit/s, the joints' only speed (user manual, 4.2.2)
+BUSY = .60                          # of a line, at most: room for settings asked for while the arm moves, and for a disturbed frame said again
+
+
+def _read(name, folder):
+    return tomllib.loads((Path(folder) / name).read_text(encoding="utf-8"))
+
+
+def load(folder=HERE):
+    return _read("buses.toml", folder)
+
+
+def longest(size):
+    """Bits on the line for a classic frame of `size` bytes, the gap after it counted, with every stuff bit it can have."""
+    return 47 + 8 * size + (33 + 8 * size) // 4
+
+
+def telegrams(text):
+    """Each telegram with its COB-ID's base, its size in bytes, and what it carries as (index, bits)."""
+    out = []
+    for t in text["telegram"]:
+        way, number = t["pdo"][:2], int(t["pdo"][2:])
+        carries = [tuple(text["value"][v]) for v in t["carries"]]
+        out.append({**t, "number": number, "from_joint": way == "Tx", "id": (0x80 if way == "Tx" else 0x100) + 0x100 * number,
+                    "size": sum(bits for _, bits in carries) // 8, "objects": carries})
+    return out
+
+
+def joints(folder=HERE):
+    """Each joint as the lines see it: number, line, pulses for a radian, and what it has to be set to."""
+    text, arm, types = load(folder), _read("arm.toml", folder), _read("joints.toml", folder)
+    line_of = {j: w["name"] for w in _read("wiring.toml", folder)["line"] if w["name"].startswith("CAN") for j in w.get("calls", [])}
+    shared, out = text["joint"], []
+    for j in arm["joint"]:
+        spec, speed = types[j["model"]], j["speed_limit"]
+        motor = shared["gear"] / 6.0                    # rpm of the motor for one degree a second at the output
+        worked_out = {
+            "stop rate": round(speed / text["stop"]["seconds"] * motor),
+            "stop time": round(text["stop"]["seconds"] * 1000),
+            "motor speed limit": round(speed * motor),
+            "lower limit": round(j["limit"][0] / 360 * shared["pulses"]),
+            "upper limit": round(j["limit"][1] / 360 * shared["pulses"]),
+            "lag": round(speed * shared["behind"] / 360 * shared["pulses"]),
+            "period": text["cycle"]["period"],
+            "period in us": round(text["cycle"]["period"] * 1000),
+            "watch": text["controller"]["node"] << 16 | text["controller"]["silent_after"],
+            "own heartbeat": shared["own_heartbeat"],
+        }
+        settings = []
+        for s in text["setting"]:
+            value = s["is"]
+            if value == "current limit":                # the joint says its rated current itself (0x2008), so this one is worked out from that
+                value = None
+            settings.append({**s, "value": worked_out.get(value, value)})
+        out.append({"name": j["name"], "node": text["node"].get(j["name"]), "line": line_of.get(j["name"]), "pulses": shared["pulses"] / (2 * math.pi),
+                    "limit": j["limit"], "speed_limit": speed, "of_rated": j["torque_limit"] / spec["rated_torque"], "spec": spec, "settings": settings})
+    return out
+
+
+def busy(text, count):
+    """Share of the time a line with `count` joints is in use, every frame at its longest."""
+    bits = longest(0) / text["cycle"]["period"] + longest(1) / text["controller"]["heartbeat"]
+    bits += count * longest(1) / text["joint"]["own_heartbeat"]
+    bits += sum(count * longest(t["size"]) / (t["every"] * text["cycle"]["period"]) for t in telegrams(text))
+    return bits / RATE
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    text, all_joints, bad = load(), joints(), 0
+
+    def say(good, line):
+        nonlocal bad
+        bad += not good
+        print(("pass  " if good else "FAIL  ") + line)
+
+    if "settings" in sys.argv[1:]:
+        for s in range(len(text["setting"])):
+            of = [j["settings"][s] for j in all_joints]
+            shown = [f"{j['of_rated']:.3f} x its rated current" if of[i]["value"] is None else f"{of[i]['value']}" for i, j in enumerate(all_joints)]
+            print(f"0x{of[0]['at'][0]:04X}:{of[0]['at'][1]:02X}  {of[0]['name']:<42}{'all: ' + shown[0] if len(set(shown)) == 1 else '  '.join(shown)}")
+        return 0
+    nodes = [j["node"] for j in all_joints]
+    say(None not in nodes and len({*nodes, text["controller"]["node"]}) == len(nodes) + 1, f"every joint has a number of its own: {nodes}, the controller {text['controller']['node']}")
+    say(all(j["line"] for j in all_joints), "every joint is on one of the lines in arm/wiring.toml")
+    for t in telegrams(text):
+        say(t["size"] <= 8 and 1 <= t["every"] <= 240, f"\"{t['name']}\": {t['size']} bytes of 8, every {t['every'] * text['cycle']['period']} ms")
+    say(text["controller"]["silent_after"] >= 3 * text["controller"]["heartbeat"], f"a joint waits for {text['controller']['silent_after'] // text['controller']['heartbeat']} heartbeats before it stops")
+    for line in sorted({j["line"] for j in all_joints if j["line"]}):
+        share = busy(text, sum(j["line"] == line for j in all_joints))
+        say(share <= BUSY, f"{line}: busy {share * 100:.0f} % of the time at worst, {BUSY * 100:.0f} allowed")
+    print("Verdict:", "FAIL" if bad else "pass")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

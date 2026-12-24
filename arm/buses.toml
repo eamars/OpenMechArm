@@ -1,0 +1,152 @@
+# What is said on the arm's data lines, once. arm/buses.py turns it into the joints' own units and checks it; the simulated joints
+# (sim/eyou_joint.py) read it through there, and the firmware and the arm's computer will too.
+# Which joint is on which line is not here: arm/wiring.toml, "calls". Turning, speed and torque limits: arm/arm.toml.
+# Objects are named by their index in EYOU's communication manual (Hardware/vendor/manuals), chapter 7.
+#
+# Only the joints' two lines so far. Our own boards' line comes with docs/developments_plans/ADR-002-software_stack.
+
+[controller]
+node = 127                  # its number on every joint line. The joints watch the heartbeat of this one
+heartbeat = 10              # ms between two heartbeats
+silent_after = 50           # ms without one until a joint stops by itself (0x1016). Five missed in a row
+
+[cycle]
+period = 2                  # ms: every joint gets a target and gives its angle once in this time (docs/joints.md)
+
+[stop]
+seconds = 0.2               # a joint that stops on a fault takes this long from its speed limit: what the sums of the 48 V line count with (sim/supply.py)
+
+[joint]
+pulses = 524288             # one turn of the output: 2^19 (user manual, 1.3)
+gear = 101                  # motor turns for one of the output: all six are the -101 types
+behind = 0.05               # s a joint may lag its target before it calls a fault, counted at its speed limit. A first value, for the bench to settle
+own_heartbeat = 100         # ms between two heartbeats of a joint
+
+[node]                      # each joint's number, set once in the joint (0x26A0). No two the same on the whole arm, so that a swapped plug is noticed
+J1 = 1
+J2 = 2
+J3 = 3
+J4 = 4
+J5 = 5
+J6 = 6
+
+# ---- what goes round by itself, as the joint's PDOs. every = how many cycles between two; 240 is the most a joint takes
+[[telegram]]
+name = "command"            # controller to joint
+pdo = "Rx1"
+every = 1
+carries = ["control word", "target angle"]
+[[telegram]]
+name = "answer"             # joint to controller
+pdo = "Tx1"
+every = 1
+carries = ["status word", "angle", "torque"]
+[[telegram]]
+name = "warmth"
+pdo = "Tx2"
+every = 240                 # about twice a second
+carries = ["motor temperature", "drive temperature"]
+[[telegram]]
+name = "supply"
+pdo = "Tx3"
+every = 50
+carries = ["fault code", "line voltage"]
+
+[value]                     # index, bits
+"control word" = [0x6040, 16]
+"target angle" = [0x607A, 32]
+"status word" = [0x6041, 16]
+"angle" = [0x6064, 32]
+"torque" = [0x6077, 16]             # thousandths of the rated torque
+"motor temperature" = [0x2779, 32]  # °C
+"drive temperature" = [0x277A, 32]  # °C
+"fault code" = [0x603F, 16]
+"line voltage" = [0x2777, 32]       # mV
+
+# ---- what every joint has to be set to. The controller writes them at each start, reads each one back, and moves no joint with a wrong one.
+#   is = the value, or the name of one that arm/buses.py works out for each joint;  kept = the joint keeps it with the power off, once saved (0x2130)
+[[setting]]
+name = "driven by a stream of angles"
+at = [0x6060, 0]
+is = 8
+kept = false
+[[setting]]
+name = "position loop on the output encoder"
+at = [0x221A, 0]
+is = 2                      # as shipped it is 0, on the motor's
+kept = true
+[[setting]]
+name = "safe stop on: fault, and stop"
+at = [0x253B, 0]
+is = 3                      # the papers disagree on what it ships as
+kept = true
+[[setting]]
+name = "safe stop waits for a reset by hand"
+at = [0x253C, 0]
+is = 0
+kept = true
+[[setting]]
+name = "slows down on a fault, then brakes"
+at = [0x2103, 0]
+is = 3                      # the papers disagree here too
+kept = true
+[[setting]]
+name = "how hard it slows down"
+at = [0x2107, 0]
+is = "stop rate"            # as shipped 100,000 rpm/s at the motor: 10 to 20 times what the sums count with
+kept = true
+[[setting]]
+name = "how long it may take to slow down"
+at = [0x2108, 0]
+is = "stop time"
+kept = true
+[[setting]]
+name = "brake follows the drive"
+at = [0x2110, 0]
+is = 1
+kept = true
+[[setting]]
+name = "fastest speed"
+at = [0x2301, 0]
+is = "motor speed limit"
+kept = true
+[[setting]]
+name = "most current"       # the torque limit. 0x6072 would say it directly, but EYOU's EDS file lets that go no higher than the rated torque, and J2 needs more
+at = [0x2408, 0]
+is = "current limit"
+kept = true
+[[setting]]
+name = "turning limit, lower"      # not 0x2534 and 0x2535: whether those count at the motor or at the output the papers do not say
+at = [0x607D, 1]
+is = "lower limit"
+kept = false
+[[setting]]
+name = "turning limit, upper"
+at = [0x607D, 2]
+is = "upper limit"
+kept = false
+[[setting]]
+name = "how far it may lag"
+at = [0x6065, 0]
+is = "lag"
+kept = false
+[[setting]]
+name = "time between two targets"
+at = [0x60C2, 1]
+is = "period"
+kept = false
+[[setting]]
+name = "time between two sync messages"
+at = [0x1006, 0]
+is = "period in us"
+kept = false
+[[setting]]
+name = "stops when the controller goes silent"
+at = [0x1016, 1]
+is = "watch"
+kept = false
+[[setting]]
+name = "its own heartbeat"
+at = [0x1017, 0]
+is = "own heartbeat"
+kept = false
