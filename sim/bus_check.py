@@ -1,24 +1,24 @@
-"""Do the simulated joints do what EYOU's papers say, and does the arm keep its rules through them?
+"""Does the control board's firmware keep the arm's rules, and do the simulated joints under it do what EYOU's papers say?
 
-Run:  python sim/bus_check.py        one line for each check; under ten seconds
+Run:  python sim/bus_check.py        one line for each check; about ten seconds, and half a minute more when the firmware has to be built
 
 First one joint alone: the worked example of EYOU's communication manual (table 7-5), frame by frame, and what a joint refuses. Then the whole arm on its
-two lines, led by a small stand-in for the controller (Lead, below) that keeps the rules of docs/todo.md, section 5. The firmware will take its place
-here and has to pass the same checks.
+two lines under the control board's own firmware (Firmware/control, built for this PC): the rules of docs/todo.md, section 5, with something broken each time.
 """
 
 from __future__ import annotations
 
 import struct
 import sys
-from collections import deque
 from concurrent.futures import ProcessPoolExecutor
 
+import mujoco
 import numpy as np
 
 from bus_arm import Arm, arm_model, buses
 from can_bus import Clock, Frame, Line
-from eyou_joint import FORMAT, PULSES, Bench, Joint, objects
+from control_board import Board, build
+from eyou_joint import PULSES, Bench, Joint
 
 # C, table 7-5, as printed: what is sent, what comes back. ".." = a figure that hangs on where the joint stands. Two of its answers are printed with a
 # slip (0x6061 read back as 60 60, an enabled PDO confirmed with a 01 too many); they stand here as the rest of the manual has them
@@ -102,137 +102,6 @@ def refusals():
 
 
 # ---- the whole arm
-class Lead:
-    """A stand-in for the controller: no more than the checks need. One port on each line, with room for four frames as can2040 has."""
-
-    def __init__(self, arm, leave_out=()):
-        self.arm, self.text, self.leave_out = arm, buses.load(), leave_out
-        self.telegrams = {t["name"]: t for t in buses.telegrams(self.text)}
-        self.period = self.text["cycle"]["period"] / 1000
-        self.ports, self.out, self.line_of = {}, {}, {}
-        for name, line in arm.lines.items():
-            self.ports[name] = line.join("controller", lambda f, name=name: self._hear(name, f))
-            self.out[name] = deque()
-            self.ports[name].done = lambda name=name: self._pump(name)
-        arm.fit_joints()
-        self.about = {j["node"]: j for j in arm.about}
-        self.answers, self.seen, self.said, self.word = {}, {}, {n: 0.0 for n in self.about}, dict.fromkeys(self.about, 0)
-        self.target, self.path, self.began, self.stopped, self.why = {}, None, None, None, None
-        self.alive, self.cycling, self.refuse, self.worst = True, False, [], np.zeros(len(self.about))
-        self.warm, self.unasked = {}, set()
-        node = self.text["controller"]["node"]
-        arm.clock.every(self.text["controller"]["heartbeat"] / 1000, lambda: self.alive and [self.send(n, Frame(0x700 + node, b"\x05")) for n in self.ports])
-        arm.clock.every(self.period, self._cycle)
-
-    def send(self, line, frame):
-        self.out[line].append(frame)
-        self._pump(line)
-
-    def _pump(self, line):
-        while self.out[line] and len(self.ports[line].waiting) < 4:
-            self.ports[line].send(self.out[line].popleft())
-
-    def _hear(self, line, frame):
-        node, kind = frame.id & 0x7F, frame.id & 0x780
-        if kind == 0x580:
-            self.answers[node] = frame.data
-        elif kind == 0x080 and node and frame.data[:2] != b"\0\0":
-            self.stop(f"{self.about[node]['name']} reports {struct.unpack('<H', frame.data[:2])[0]:04X}")
-        elif kind == self.telegrams["answer"]["id"]:
-            self.seen[node] = struct.unpack("<Hih", frame.data)
-            self.said[node] = self.arm.clock.now
-        elif kind == self.telegrams["warmth"]["id"]:
-            self.warm[node] = struct.unpack("<ii", frame.data)
-        elif kind == 0x480:
-            self.unasked.add(node)
-
-    # ---- settings
-    def sdo(self, node, index, sub, value=None):
-        """Reads an object, or writes it. The answer's number, or None when it was refused or never came."""
-        form = "<" + FORMAT[objects()[index, sub]["kind"]]
-        size = struct.calcsize(form)
-        head = 0x40 if value is None else 0x23 | (4 - size) << 2
-        self.answers.pop(node, None)
-        self.send(self.about[node]["line"], Frame(0x600 + node, struct.pack("<BHB", head, index, sub) + (b"" if value is None else struct.pack(form, value)).ljust(4, b"\0")))
-        for _ in range(20):
-            self.arm.clock.run(0.001)
-            if node in self.answers:
-                data = self.answers[node]
-                return None if data[0] == 0x80 else struct.unpack(form, data[4:4 + size])[0]
-        return None
-
-    def prepare(self):
-        """Every joint's PDOs and settings, written and read back. Returns what is not as it should be."""
-        wrong = []
-        for node, j in self.about.items():
-            used = {t["pdo"] for t in self.telegrams.values()}
-            for way, base, objects_at in (("Rx", 0x1400, 0x1600), ("Tx", 0x1800, 0x1A00)):
-                for n in range(4):
-                    here = next((t for t in self.telegrams.values() if t["pdo"] == f"{way}{n + 1}"), None)
-                    cob = (0x200 if way == "Rx" else 0x180) + 0x100 * n + node
-                    self.sdo(node, base + n, 1, 1 << 31 | cob)              # off, the ones nobody uses too: as shipped they may all be on
-                    if f"{way}{n + 1}" not in used:
-                        continue
-                    self.sdo(node, base + n, 2, here["every"])
-                    self.sdo(node, objects_at + n, 0, 0)
-                    for k, (index, width) in enumerate(here["objects"], 1):
-                        self.sdo(node, objects_at + n, k, index << 16 | width)
-                    self.sdo(node, objects_at + n, 0, len(here["objects"]))
-                    self.sdo(node, base + n, 1, cob)
-                    if self.sdo(node, base + n, 1) != cob or self.sdo(node, objects_at + n, 0) != len(here["objects"]):
-                        wrong.append(f"{j['name']}: {here['name']}")
-            rated = self.sdo(node, 0x2008, 0)
-            for s in j["settings"]:
-                value = round(j["of_rated"] * rated) if s["value"] is None else s["value"]
-                if s["name"] not in self.leave_out:
-                    self.sdo(node, *s["at"], value)
-                if self.sdo(node, *s["at"]) != value:
-                    wrong.append(f"{j['name']}: {s['name']}")
-        return wrong
-
-    # ---- going round
-    def start(self):
-        for node in self.about:
-            self.target[node] = self.sdo(node, 0x6064, 0)                   # a joint is told to stand where it stands, never 0
-        for line in self.ports:
-            self.send(line, Frame(0x000, b"\x01\x00"))
-        self.cycling, began = True, self.arm.clock.now
-        self.said = dict.fromkeys(self.about, began)
-        for word in (0x80, 0x06, 0x07, 0x0F):
-            self.word = dict.fromkeys(self.about, word)
-            self.arm.clock.run(0.02)
-        self.arm.clock.run(1.0)                                             # the brakes open half a second after the drives are on (C, figure 4-1)
-        return all(self.seen.get(n, (0,))[0] & 0x6F == 0x27 for n in self.about)
-
-    def follow(self, path):
-        """path(seconds) gives six angles in degrees."""
-        self.path, self.began = path, self.arm.clock.now
-
-    def stop(self, why):
-        """Every joint slows down and shuts its brake. It stays so until someone starts again on purpose."""
-        if self.stopped is None and self.cycling:
-            self.stopped, self.why = self.arm.clock.now, why
-            self.word = dict.fromkeys(self.about, 0x07)
-
-    def _cycle(self):
-        if not self.alive or not self.cycling:
-            return
-        now = self.arm.clock.now
-        for node, j in self.about.items():
-            if now - self.said[node] > 3 * self.period and node in self.seen and self.stopped is None:
-                self.stop(f"{j['name']} is silent")
-        if self.path and self.stopped is None:
-            for (node, j), angle in zip(self.about.items(), self.path(now - self.began)):
-                self.target[node] = round(angle / 360 * PULSES)
-        for line in self.ports:
-            self.send(line, Frame(0x080))
-            for node, j in self.about.items():
-                if j["line"] == line:
-                    self.send(line, Frame(0x200 + node, struct.pack("<Hi", self.word[node], self.target[node])))
-        if self.stopped is None:
-            self.worst = np.maximum(self.worst, [abs(self.target[n] - self.seen[n][1]) / PULSES * 360 if n in self.seen else 0 for n in self.about])
-
-
 HOME = np.array([0.0, -120.0, -100.0, 0.0, 70.0, 0.0])
 SWING = np.array([26.0, 12.0, 14.0, 40.0, 18.0, 44.0])
 
@@ -242,13 +111,21 @@ def swing(t):
     return HOME + SWING * np.sin(2 * np.pi * t / 3.0) * min(1.0, t / 1.0) ** 2 * (3 - 2 * min(1.0, t / 1.0))
 
 
-def ready(leave_out=()):
+def ready():
+    """The arm under power, its joints set up by the control board."""
     arm = Arm(start=HOME)
-    lead = Lead(arm, leave_out)
+    board = Board(arm)
     arm.power(48.0)
     arm.clock.run(2.2)
-    wrong = lead.prepare()
-    return arm, lead, wrong
+    return arm, board, board.set_up()
+
+
+def running():
+    arm, board, _ = ready()
+    board.switch_on()
+    board.follow(swing)
+    arm.clock.run(1.7)
+    return arm, board
 
 
 def standing(arm):
@@ -263,120 +140,191 @@ def until(arm, what, most=2.0):
     return arm.clock.now - began
 
 
-def running(leave_out=()):
-    arm, lead, wrong = ready(leave_out)
-    lead.start()
-    lead.follow(swing)
-    arm.clock.run(1.7)
-    return arm, lead
+def stands_after(arm, others=lambda i: True):
+    """Seconds until all of them stand on their brakes. Then a moment more, for the board to hear of it."""
+    took = until(arm, lambda: all(m.how == "held" for i, m in enumerate(arm.motors) if others(i)))
+    arm.clock.run(0.02)
+    return took
+
+
+def wrong_settings(arm):
+    """How many of the settings in arm/buses.toml the joints do not have at this moment."""
+    return sum(joint.od[tuple(s["at"])] != s["value"] for joint, j in zip(arm.joints, arm.about) for s in j["settings"] if s["value"] is not None)
 
 
 def it_moves():
-    arm, lead, wrong = ready()
-    say(not wrong, "six joints set up and read back" + (f": wrong {wrong}" if wrong else f", {len(lead.about[1]['settings'])} settings each"))
-    say(lead.start(), "all six are on, and stand where they stood")
+    arm, board, good = ready()
+    say(good and not wrong_settings(arm), f"six joints set up and read back, {len(board.about[0]['settings'])} settings each{': ' + board.why if board.why else ''}")
+    say(board.switch_on(), f"all six are on, and stand where they stood{': ' + board.why if board.why else ''}")
     before = np.abs(arm.angles() - HOME).max()
     say(before < 0.05, f"no joint moved while it was switched on ({before:.3f}°)")
     used = {n: line.used for n, line in arm.lines.items()}
-    lead.follow(swing)
+    board.follow(swing)
     arm.clock.run(6.0)
-    say(lead.stopped is None and not arm.hit, f"the arm swings for 6 s, a target every {lead.period * 1000:.0f} ms{'; ' + str(lead.why) if lead.why else ''}{'; touches ' + str(arm.hit) if arm.hit else ''}")
-    lag = [round(float(x), 2) for x in lead.worst]
-    say(all(worst < j["speed_limit"] * lead.text["joint"]["behind"] for worst, j in zip(lead.worst, lead.about.values())), f"furthest behind the target, degrees: {lag}")
+    say(board.state == "on" and not arm.hit and not board.refused, f"the arm swings for 6 s, a target every {board.period * 1000:.0f} ms{'; ' + board.why if board.why else ''}{'; ' + str(board.refused) if board.refused else ''}{'; touches ' + str(arm.hit) if arm.hit else ''}")
+    lag = [round(float(x), 2) for x in board.worst]
+    say(all(worst < j["speed_limit"] * board.text["joint"]["behind"] for worst, j in zip(board.worst, board.about)), f"furthest behind the target, degrees: {lag}")
     for n, line in arm.lines.items():
-        share, worst = (line.used - used[n]) / 6.0, buses.busy(lead.text, 3)
+        share, worst = (line.used - used[n]) / 6.0, buses.busy(board.text, 3)
         say(share <= worst, f"{n} was busy {share * 100:.0f} % of the time; arm/buses.py says at most {worst * 100:.0f}")
-    say(len(lead.warm) == 6 and not lead.unasked, "every joint tells how warm it is, and none says what nobody asked for")
+    now = board.tell()
+    say(all(j.motor_warm and j.volts for j in now.joint_is) and not now.strangers and not now.left_out, "every joint tells how warm it is and what voltage it has, and none says what nobody asked for")
 
 
-def as_shipped():
-    _, lead, wrong = ready(leave_out=[s["name"] for s in buses.load()["setting"]])
-    found = {w.split(": ", 1)[1] for w in wrong}
-    alike = [s["name"] for s in lead.about[1]["settings"] if s["name"] not in found]
-    say({"position loop on the output encoder", "safe stop on: fault, and stop", "stops when the controller goes silent"} <= found,
-        f"a joint as shipped is found out by {len(found)} settings; right as shipped: {', '.join(alike)}")
+def set_up_is_read_back():
+    settings, missed = buses.load()["setting"], []
+    shipped = Arm(start=HOME)
+    shipped.fit_joints()
+    needed = [k for k, s in enumerate(shipped.about[0]["settings"]) if s["value"] is None or shipped.joints[0].od[tuple(s["at"])] != s["value"]]
+    for k in range(0, len(needed), 6):                          # six at a time, each joint with another one it does not take
+        arm = Arm(start=HOME)
+        board = Board(arm)
+        for joint, n in zip(arm.joints, needed[k:k + 6]):
+            joint.ignore(*settings[n]["at"])
+        arm.power(48.0)
+        arm.clock.run(2.2)
+        good, now = board.set_up(), board.tell()
+        for j, n in zip(now.joint_is, needed[k:k + 6]):
+            if good or [j.index, j.sub] != list(settings[n]["at"]):
+                missed.append(settings[n]["name"])
+        if board.switch_on():
+            missed.append("and it switched on")
+    say(not missed, f"{len(needed)} settings are wrong as shipped; a joint that does not take one of them is found out each time, and the arm stays off{': not ' + ', '.join(missed) if missed else ''}")
+    arm = Arm(start=HOME)
+    board = Board(arm)
+    for joint in arm.joints[:1] + arm.joints[2:]:
+        joint.power(48.0)
+    arm.clock.run(2.2)
+    say(not board.set_up() and not board.switch_on() and board.why.startswith("J2 does not answer"), f"J2 without power: the arm stays off; the board: {board.why}")
 
 
-def controller_hangs():
-    arm, lead = running()
-    lead.alive = False
-    took = until(arm, lambda: standing(arm))
-    say(took < 0.65, f"the controller hangs: all six stand on their brakes after {took:.2f} s, by themselves")
-    arm, lead = running(leave_out=["stops when the controller goes silent"])
-    lead.alive = False
+def stays_inside():
+    arm, board, _ = ready()
+    arm.model.opt.disableflags |= mujoco.mjtDisableBit.mjDSBL_CONTACT        # on the way to a limit the arm would meet the bench: not looked at here
+    board.switch_on()
+    limits, furthest = {j["node"]: [a / 360 * PULSES for a in j["limit"]] for j in arm.about}, []
+
+    def seen(_, who, frame):
+        if who == "controller" and frame.id & 0x780 == 0x200:
+            low, high = limits[frame.id & 0x7F]
+            target = struct.unpack("<Hi", frame.data)[1]
+            furthest.append(max(low - target, target - high))
+    for line in arm.lines.values():
+        line.watch.append(seen)
+    answers = []
+    for k, j in enumerate(arm.about):                           # each joint in turn to its limit and on
+        for end in j["limit"]:
+            way = np.arange(len(HOME)) == k
+            board.follow(lambda t, way=way, end=end, start=arm_now(board): start + way * np.sign(end - start[k]) * j["speed_limit"] * 0.95 * max(0.0, t - 0.2))
+            until(arm, lambda: board.refused, 12.0)
+            arm.clock.run(0.6)
+            answers.append(board.refused == f"{j['name']} past a limit" and board.state == "on")
+            board.firmware.control_forget_path()
+    say(all(answers) and max(furthest) <= 0, f"a path past a turning limit is refused, each joint both ways: {sum(answers)} of 12, and no target went past one")
+    start = arm_now(board)
+    board.follow(lambda t: start - np.array([0, 0, 0, 0, 0, 1.0]) * 130.0 * t)      # J6 may do 120
+    say(until(arm, lambda: board.refused, 0.1) < 0.1 and board.refused == "J6 too fast", "so is a path that is faster than a joint may be")
+
+
+def arm_now(board):
+    """Where the board has the arm stand, degrees."""
+    return np.array([j.target for j in board.tell().joint_is]) / PULSES * 360
+
+
+def computer_goes():
+    arm, board = running()
+    arm.clock.run(0.2)
+    rest, board.path = board.path, None
+    arm.clock.run(0.09)
+    going = board.tell().moves
+    took = 0.09 + until(arm, lambda: not board.tell().moves)
+    arm.clock.run(0.5)
+    beside = np.abs(np.array([swing(t) for t in np.arange(board.sent - 60, board.sent) * board.period]) - arm.angles()).max(axis=1).min()
+    say(going and 0.25 < took < 0.5 and board.state == "on" and beside < 0.1, f"the computer goes silent: the arm slows down on its path, stands after {took:.2f} s, {beside:.3f}° beside it, and holds")
+    board.path = rest
+    arm.clock.run(2.0)
+    say(board.state == "on" and board.tell().moves and not board.refused, f"it comes back and sends the rest: the arm goes on from there{'; ' + str(board.refused) if board.refused else ''}")
+    board.stop()
+    took = stands_after(arm)
+    say(took < 0.65 and not any(m.fell for m in arm.motors), f"asked to stop in full motion: all six stand after {took:.2f} s")
+
+
+def board_hangs():
+    arm, board = running()
+    board.alive = False
+    took = stands_after(arm)
+    say(took < 0.65 and not any(m.fell for m in arm.motors), f"the control board hangs: all six stand on their brakes after {took:.2f} s, by themselves")
+    arm, board = running()
+    for joint in arm.joints:
+        joint.od[0x1016, 1] = 0
+    board.alive = False
     say(until(arm, lambda: standing(arm)) >= 2.0, "without the watch on the heartbeat they stay on for good: the setting is needed")
 
 
 def wire_breaks():
     for line, behind in (("CAN A", "J1"), ("CAN B", "controller")):
-        arm, lead = running()
+        arm, board = running()
         arm.lines[line].cut(behind)
-        took = until(arm, lambda: standing(arm))
-        say(took < 0.65 and lead.stopped is not None, f"{line} breaks behind {behind}: all six stand after {took:.2f} s; the controller: {lead.why}")
+        took = stands_after(arm)
+        say(took < 0.65 and board.state == "stopped", f"{line} breaks behind {behind}: all six stand after {took:.2f} s; the board: {board.why}")
+        arm.lines[line].mend()
+        arm.clock.run(1.0)
+        say(standing(arm) and board.set_up() and board.switch_on(), f"whole again it stays so, until it is set up on purpose{': ' + board.why if board.why else ''}")
 
 
 def joint_fails():
-    arm, lead = running()
+    arm, board = running()
     arm.joints[3].fail("E123")
-    took = until(arm, lambda: standing(arm))
-    say(took < 0.65 and "4210" in (lead.why or "") and not any(m.fell for m in arm.motors), f"J4 gets too hot: all six slow down under power and stand after {took:.2f} s; the controller: {lead.why}")
-    arm, lead = running(leave_out=["slows down on a fault", "slows down when switched off"])
+    took = stands_after(arm)
+    say(took < 0.65 and board.why == "J4 reports 4210" and not any(m.fell for m in arm.motors), f"J4 gets too hot: all six slow down under power and stand after {took:.2f} s; the board: {board.why}")
+    say(board.set_up() and not board.switch_on() and standing(arm) and board.why == "J4 reports 4210", "while it is too hot the arm cannot be switched on")
+    arm, board = running()
+    for joint in arm.joints:
+        joint.od[0x605E, 0] = joint.od[0x605C, 0] = 0
     arm.joints[3].fail("E123")
-    until(arm, lambda: standing(arm))
+    stands_after(arm)
     say(all(m.fell for m in arm.motors), "as shipped they would let go instead and fall until their brakes bite: the settings are needed")
-    arm, lead = running()
+    arm, board = running()
     arm.joints[1].freeze()
-    took = until(arm, lambda: all(m.how == "held" for i, m in enumerate(arm.motors) if i != 1))
-    say(took < 0.65 and lead.why == "J2 is silent", f"J2's processor hangs: the other five stand after {took:.2f} s; the controller: {lead.why}")
+    took = stands_after(arm, lambda i: i != 1)
+    say(took < 0.65 and board.why == "J2 is silent", f"J2's processor hangs: the other five stand after {took:.2f} s; the board: {board.why}")
 
 
 def safety_line():
-    arm, lead = running()
+    arm, board = running()
     arm.safe(False)
-    took = until(arm, lambda: standing(arm))
+    took = stands_after(arm)
     arm.safe(True)
     arm.clock.run(1.0)
-    say(took < 0.2 and standing(arm), f"the safety line opens: every brake holds after {took:.2f} s, and nothing moves when it closes again")
-    lead.word = dict.fromkeys(lead.about, 0x0F)
-    arm.clock.run(1.0)
-    say(standing(arm) and all(j.state == "fault" for j in arm.joints), "nor when the controller goes on asking for it: the fault has to be reset first")
-    arm, lead = running()
-    for j in arm.joints:
-        j.od[0x253C, 0] = 1
-    lead.stop = lambda why: None
-    arm.safe(False)
-    arm.clock.run(0.5)
-    arm.safe(True)
-    arm.clock.run(0.5)
-    say(any(j.state == "enabled" for j in arm.joints), "set the other way (0x253C = 1) the arm starts by itself: the setting is needed")
+    say(took < 0.2 and standing(arm), f"the safety line opens: every brake holds after {took:.2f} s, and nothing moves when it closes again; the board: {board.why}")
+    say(not board.switch_on() and standing(arm), "nor when it is only switched on")
+    say(board.set_up() and board.switch_on(), f"set up again, on purpose, it goes on{': ' + board.why if board.why else ''}")
 
 
-def power_off_and_on():
-    arm, lead, _ = ready()
-    for n in lead.about:
-        lead.sdo(n, 0x2130, 0, 1)
-    before = [lead.sdo(1, *s["at"]) for s in lead.about[1]["settings"]]
+def power_goes():
+    arm, board = running()
     arm.power(0.0)
     arm.clock.run(0.5)
     arm.power(48.0)
-    arm.clock.run(2.2)
-    lost = [s for s, was in zip(lead.about[1]["settings"], before) if lead.sdo(1, *s["at"]) != was]
-    say(lost and not any(s["kept"] for s in lost), f"saved, then the power off and on: {len(lost)} settings are gone, the turning limits among them. So they are written at each start")
+    arm.clock.run(3.0)
+    lost = wrong_settings(arm)
+    say(standing(arm) and lost and not board.switch_on(), f"the power goes and comes back: the arm stays on its brakes, and {lost} settings are gone; the board: {board.why}")
+    say(board.set_up() and not wrong_settings(arm) and board.switch_on(), f"set up again it has them all, and goes on{': ' + board.why if board.why else ''}")
 
 
 def noise():
-    arm, lead, _ = ready()
-    lead.start()
+    arm, board, _ = ready()
+    board.switch_on()
     before = sum(p.unheard for line in arm.lines.values() for p in line.ports)
     for line in arm.lines.values():
         line.noise(0.01)
-    lead.follow(swing)
+    board.follow(swing)
     arm.clock.run(4.0)
     broken = sum(p.unheard for line in arm.lines.values() for p in line.ports) - before
-    say(lead.stopped is None and broken > 100, f"one frame in a hundred disturbed, {broken} in 4 s: the arm carries on{'; ' + str(lead.why) if lead.why else ''}")
+    say(board.state == "on" and broken > 100, f"one frame in a hundred disturbed, {broken} in 4 s: the arm carries on{'; ' + board.why if board.why else ''}")
 
 
-CHECKS = (the_example, refusals, it_moves, as_shipped, controller_hangs, wire_breaks, joint_fails, safety_line, power_off_and_on, noise)
+CHECKS = (the_example, refusals, it_moves, set_up_is_read_back, stays_inside, computer_goes, board_hangs, wire_breaks, joint_fails, safety_line, power_goes, noise)
 
 
 def found(k):
@@ -388,7 +336,8 @@ def found(k):
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     bad = 0
-    arm_model.meshes.parts()                            # takes the drawn parts in once, or each of the four below would do it
+    arm_model.meshes.parts()                            # the drawn parts taken in and the firmware built once, or each of the four below would do it
+    build.pc()
     with ProcessPoolExecutor(4) as pool:                # they have nothing to do with each other
         for lines in pool.map(found, range(len(CHECKS))):
             for good, line in lines:

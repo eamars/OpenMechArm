@@ -120,6 +120,7 @@ class Joint:
         self.port = line.join(self.name, self._hear, room=16)
         self.volts, self.safety, self.frozen, self.log = 0.0, [True, True], False, []
         self.saved = {}                 # what it keeps with the power off
+        self.ignores = set()
         self.alive = 0                  # counts its starts, so that nothing from an earlier one comes late
         self.steps_motor = steps_motor
         self.port.on = False
@@ -147,6 +148,10 @@ class Joint:
     def fail(self, code):
         """Something inside it breaks, by EYOU's name for it: "E123"."""
         self._fault(code, stays=True)
+
+    def ignore(self, index, sub=0):
+        """From now on it says yes to this setting and does not take it."""
+        self.ignores.add((index, sub))
 
     def heal(self):
         """What was broken inside is well again; the fault stays until it is reset."""
@@ -345,7 +350,7 @@ class Joint:
         if key == (0x2130, 0):
             if value == 1:
                 self.saved = {k: v for k, v in self.od.items() if 0x2000 <= k[0] < 0x2700 and k != key and objects()[k]["writes"]}
-        else:
+        elif key not in self.ignores:
             self._put(key, value)
         return self._say(0x580 + self.node, bytes([0x60, *data[1:4], 0, 0, 0, 0]))
 

@@ -12,6 +12,10 @@ silent_after = 50           # ms without one until a joint stops by itself (0x10
 
 [cycle]
 period = 2                  # ms: every joint gets a target and gives its angle once in this time (docs/joints.md)
+misses = 3                  # answers in a row a joint may leave out before it counts as silent
+
+[path]
+keep = 100                  # ms of path the control board keeps for slowing down on it, when the computer sends no more. It starts a path once it has twice this
 
 [stop]
 seconds = 0.2               # a joint that stops on a fault takes this long from its speed limit: what the sums of the 48 V line count with (sim/supply.py)
@@ -21,6 +25,7 @@ pulses = 524288             # one turn of the output: 2^19 (user manual, 1.3)
 gear = 101                  # motor turns for one of the output: all six are the -101 types
 behind = 0.05               # s a joint may lag its target before it calls a fault, counted at its speed limit. A first value, for the bench to settle
 own_heartbeat = 100         # ms between two heartbeats of a joint
+brake_opens = 500           # ms from the drive being on until its brake is open (0x2113 as shipped)
 passes = 0.7                # share of the motor's torque that comes out of the gear. Assumed: EYOU gives no figure, the bench has to
 
 [motor_torque]              # N·m each type's motor is rated for, before the gear (spec sheet v1.15, page 2). A joint counts its current and its torque in shares of this

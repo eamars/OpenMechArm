@@ -1,0 +1,275 @@
+#include "control.h"
+
+#include <string.h>
+
+#include "described.h"
+#include "joints.h"
+#include "lines.h"
+
+#define STUCK_CYCLES 5                          // so long nothing gets through on a line, and it counts as broken
+#define STEP_CYCLES 100                         // so long all joints may take for each step of switching on
+#define NOBODY (-1)
+
+// control words, and what the status word says to them (CiA 402)
+enum { WORD_RESET = 0x80, WORD_SHUT_DOWN = 0x06, WORD_OFF = 0x07, WORD_ON = 0x0F };
+#define STATUS_MASK 0x6F
+#define IS_ON 0x27
+#define IS_SLOWING_ON_A_FAULT(status) (((status) & 0x4F) == 0x0F)
+
+static const struct {
+    uint8_t word, mask, status;
+} SWITCH_ON[] = {{WORD_RESET, 0x4F, 0x40}, {WORD_SHUT_DOWN, STATUS_MASK, 0x21}, {WORD_OFF, STATUS_MASK, 0x23}, {WORD_ON, STATUS_MASK, IS_ON}};
+#define STEPS_ON (int) (sizeof SWITCH_ON / sizeof SWITCH_ON[0])
+
+_Static_assert(JOINTS == 6, "report_t has room for six joints");
+
+static struct {
+    state_t state;
+    why_t why;
+    int joint, detail;
+    uint8_t word;                               // 0: the joints are told nothing
+    int step, waited;                           // of switching on
+    int32_t target[JOINTS];
+    unsigned cycle;
+    int strangers, left_out;
+} now;
+
+void control_start(void) {
+    memset(&now, 0, sizeof now);
+    now.joint = NOBODY;
+    lines_start();
+    joints_start();
+    path_start(now.target);
+}
+
+// The first reason stays. Before the drives are on there is nothing to slow down
+static void stop(why_t why, int joint, int detail) {
+    if (now.state == STOPPING || now.state == STOPPED) {
+        return;
+    }
+    now.why = why;
+    now.joint = joint;
+    now.detail = detail;
+    bool driven = now.state == SWITCHING_ON || now.state == ON;
+    now.word = driven ? WORD_OFF : 0;
+    now.state = driven ? STOPPING : STOPPED;
+}
+
+static void say_to_all(uint16_t id, uint8_t size, const uint8_t *data) {
+    for (int line = 0; line < LINES; line++) {
+        lines_say(line, id, size, data);
+    }
+}
+
+static void start_the_round(void) {
+    const uint8_t start[2] = {0x01, 0x00};      // CANopen's NMT: every node goes operational
+    say_to_all(0x000, 2, start);
+    joints_listen();
+}
+
+// Every cycle: the beat for all, and to each joint its word and its target
+static void round_of_frames(void) {
+    for (int line = 0; line < LINES; line++) {
+        if (lines_waiting(line) > 2) {          // the last round is not through: this one would only come later still
+            now.left_out++;
+            continue;
+        }
+        lines_say(line, 0x080, 0, NULL);
+        for (int j = 0; now.word != 0 && j < JOINTS; j++) {
+            if (JOINT[j].line == line) {
+                uint8_t data[COMMAND_SIZE] = {0};
+                data[CONTROL_WORD_AT] = now.word;
+                for (int i = 0; i < 4; i++) {
+                    data[TARGET_ANGLE_AT + i] = (uint8_t) ((uint32_t) now.target[j] >> (8 * i));
+                }
+                lines_say(line, COMMAND_ID + JOINT[j].node, COMMAND_SIZE, data);
+            }
+        }
+    }
+}
+
+static void set_up_ends(void) {
+    static const why_t WHY[] = {[SET_UP_SILENT] = WHY_NO_ANSWER, [SET_UP_REFUSED] = WHY_REFUSED, [SET_UP_WRONG] = WHY_WRONG};
+    for (int j = 0; j < JOINTS; j++) {
+        if (joints[j].set_up != SET_UP_DONE) {
+            stop(WHY[joints[j].set_up], j, joints[j].index);
+            return;
+        }
+    }
+    now.state = READY;
+    start_the_round();
+}
+
+static void look_at_the_joints(void) {
+    for (int j = 0; j < JOINTS; j++) {
+        bool driven = now.state == ON || (now.state == SWITCHING_ON && now.step == STEPS_ON);
+        if (joints[j].missed > MISSES) {
+            stop(WHY_SILENT, j, 0);
+        } else if (joints[j].fault && (driven || now.step > 1)) {
+            stop(WHY_FAULT, j, joints[j].fault);
+        } else if (driven && joints[j].seen && (joints[j].status & STATUS_MASK) != IS_ON) {
+            stop(WHY_LET_GO, j, joints[j].status);
+        }
+    }
+}
+
+static void switch_on_further(void) {
+    now.waited++;
+    if (now.step == STEPS_ON) {                 // the drives are on, and the brakes open
+        if (now.waited > BRAKE_OPENS_CYCLES + STEP_CYCLES / 2) {
+            now.state = ON;
+            path_start(now.target);
+        }
+        return;
+    }
+    for (int j = 0; j < JOINTS; j++) {
+        if ((joints[j].status & SWITCH_ON[now.step].mask) != SWITCH_ON[now.step].status) {
+            if (now.waited > STEP_CYCLES) {
+                stop(joints[j].fault ? WHY_FAULT : WHY_NOT_ON, j, joints[j].fault ? joints[j].fault : joints[j].status);
+            }
+            return;
+        }
+    }
+    now.waited = 0;
+    if (++now.step < STEPS_ON) {
+        now.word = SWITCH_ON[now.step].word;
+    }
+}
+
+static bool all_stand(void) {
+    for (int j = 0; j < JOINTS; j++) {
+        bool driven = (joints[j].status & STATUS_MASK) == IS_ON || IS_SLOWING_ON_A_FAULT(joints[j].status);
+        if (driven && joints[j].missed <= MISSES) {
+            return false;
+        }
+    }
+    return true;
+}
+
+void control_cycle(void) {
+    now.cycle++;
+    lines_cycle();
+    joints_cycle();
+    for (int line = 0; line < LINES; line++) {
+        if (lines_stuck(line) >= STUCK_CYCLES) {
+            lines_drop(line);                   // or old targets would go out when it is whole again
+            if (now.state != ASLEEP && now.state != SETTING_UP) {
+                stop(WHY_LINE, line, 0);
+            }
+        }
+    }
+    if (now.cycle % HEARTBEAT_CYCLES == 0) {
+        const uint8_t operational = 0x05;
+        say_to_all(0x700 + OUR_NODE, 1, &operational);
+    }
+    switch (now.state) {
+    case ASLEEP:
+        return;
+    case SETTING_UP:
+        if (!joints_set_up_runs()) {
+            set_up_ends();
+        }
+        return;
+    case READY:
+        look_at_the_joints();
+        break;
+    case SWITCHING_ON:
+        look_at_the_joints();
+        if (now.state == SWITCHING_ON) {
+            switch_on_further();
+        }
+        break;
+    case ON:
+        look_at_the_joints();
+        if (now.state == ON) {
+            path_cycle(now.target);
+        }
+        break;
+    case STOPPING:
+        if (all_stand()) {
+            now.state = STOPPED;
+        }
+        break;
+    case STOPPED:
+        break;
+    }
+    round_of_frames();
+}
+
+void control_frame(int line, const frame_t *frame) {
+    (void) line;
+    if (!joints_hear(frame)) {
+        now.strangers++;
+    }
+}
+
+void control_sent(int line) {
+    lines_sent(line);
+}
+
+bool control_set_up(void) {
+    if (now.state != ASLEEP && now.state != READY && now.state != STOPPED) {
+        return false;
+    }
+    now.state = SETTING_UP;
+    now.why = WHY_NOTHING;
+    now.joint = NOBODY;
+    now.detail = now.step = now.word = 0;
+    joints_set_up();
+    return true;
+}
+
+bool control_switch_on(void) {
+    if (now.state != READY) {
+        return false;
+    }
+    for (int j = 0; j < JOINTS; j++) {
+        if (!joints[j].seen) {
+            return false;
+        }
+    }
+    for (int j = 0; j < JOINTS; j++) {
+        now.target[j] = joints[j].angle;        // it is told to stand where it stands, or it would run to its last target
+        joints[j].fault = 0;
+    }
+    now.state = SWITCHING_ON;
+    now.step = now.waited = 0;
+    now.word = SWITCH_ON[0].word;
+    return true;
+}
+
+void control_stop(void) {
+    stop(WHY_ASKED, NOBODY, 0);
+}
+
+path_answer_t control_path(const int32_t *point, bool last, int *joint) {
+    *joint = NOBODY;
+    return now.state == ON ? path_add(point, last, joint) : PATH_NOT_NOW;
+}
+
+bool control_forget_path(void) {
+    if (now.state != ON || path_moves()) {
+        return false;
+    }
+    path_start(now.target);
+    return true;
+}
+
+void control_tell(report_t *report) {
+    *report = (report_t) {.state = now.state, .why = now.why, .joint = now.joint, .detail = now.detail, .ahead = path_ahead(), .moves = path_moves(),
+                          .strangers = now.strangers, .left_out = now.left_out};
+    for (int j = 0; j < JOINTS; j++) {
+        report->joint_is[j].angle = joints[j].angle;
+        report->joint_is[j].target = now.target[j];
+        report->joint_is[j].torque = joints[j].torque;
+        report->joint_is[j].status = joints[j].status;
+        report->joint_is[j].fault = joints[j].fault;
+        report->joint_is[j].motor_warm = joints[j].motor_warm;
+        report->joint_is[j].drive_warm = joints[j].drive_warm;
+        report->joint_is[j].volts = joints[j].volts;
+        report->joint_is[j].index = joints[j].index;
+        report->joint_is[j].sub = joints[j].sub;
+        report->joint_is[j].wanted = (int32_t) joints[j].wanted;
+        report->joint_is[j].found = (int32_t) joints[j].found;
+    }
+}
