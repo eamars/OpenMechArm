@@ -6,36 +6,75 @@ How a part is cut stays the shop's business. What this page is for: can the part
 
 ## How to run it
 
-1. `python CAD/cam.py plan forearm` reads [`CAD/clampings.toml`](../CAD/clampings.toml), where each part's block, clampings and steps are written, and the part's STEP file.
-2. In Fusion: `work("forearm", log)` in [`CAD/cam_fusion.py`](../CAD/cam_fusion.py), called until it says "finished". Two calls, half a minute.
-3. `python CAD/cam.py check forearm` cuts the block and ends in pass or fail. `python CAD/cam.py show forearm` draws `out/making/forearm/forearm.png`.
+1. `python CAD/cam.py plan "base top"` reads [`CAD/clampings.toml`](../CAD/clampings.toml), where each part's block, clampings and steps are written, and the part's STEP file. Without a name it takes every part.
+2. In Fusion: `work("base top", log)` in [`CAD/cam_fusion.py`](../CAD/cam_fusion.py), called until it says "finished", then `close("base top", log)`. A few calls of half a minute, one part at a time.
+3. `python CAD/cam.py check` cuts the blocks and ends in pass or fail, all parts in about ten seconds. `python CAD/cam.py show` draws a picture of each: `out/making/base-top/base-top.png`.
 
-It fails when a tool cuts into the part, a tool or its holder meets a jaw, a holder meets the metal, an end mill is driven straight down, a pass takes far more than planned, a jaw hardly touches, or metal is left standing. It tries itself on four moves with a known answer first.
+It fails when a tool cuts into the part, a tool or its holder meets a jaw, a holder meets the metal, an end mill is driven straight down, a pass takes far more than planned, a jaw hardly touches, metal is left standing, or a thin skin is left on a flat face. It tries itself on four moves with a known answer first.
 
-**What it does not tell:** chatter, how much a part springs when it is let go, the finish, and what a shop charges. Feeds are ours, for a small mill of 10 000 rpm. The time to clamp and find zero is not in the minutes; we count 10 min a clamping, a guess.
+**What it does not tell:** chatter, how much a part springs when it is let go, the finish, and what a shop charges. Feeds are ours, for a small mill of 10 000 rpm. The time to clamp and find zero is not in the minutes; we count 10 min a clamping, a guess. Where a tool cuts over a hollow left by an earlier clamping, its force comes out too high, never too low.
 
-## Two rules it taught
+## Three rules it taught
 
-- **A part cut from a plate needs its second side anyway.** The vice has to hold something, and what it held is still there when the first side is done. So the second clamping is not there for a skim: it takes off the 3 to 5 mm the jaws had. A plate as thick as the part does not help either, as then nothing is left to hold while the outline is cut, unless the part is screwed down through its own holes.
+- **A part held in a vice needs its second side anyway.** The vice has to hold something, and what it held is still there when the first side is done. So the second clamping is not there for a skim: it takes off the 3 to 13 mm the jaws had.
+- **A flat plate can do without,** if it is as thick as the plate on sale and has holes of its own for screws. Strap it down, make the holes, screw it down through them, take the straps off, cut the outline. It never moves, so it counts as one clamping. The base plate and the base top are made that way.
 - **Seats come last, lying on a milled face.** The part is laid on a face cut in the same clamping as the faces the seat has to be true to, never on the plate's supplied face.
 
 ## Clampings
 
-Minutes are cutting and tool changes.
+Minutes are cutting and tool changes. Ø is left out: "mill 20" is a 20 mm end mill. Every clamping with holes also has a centre drill.
 
-| Part | Clamping | How it is held | Tools | Minutes | Approved |
+| Part, block in mm | Clamping | How it is held | Tools | Minutes | Approved |
 |---|---|---|---|---|---|
-| Forearm, block 219 x 98 x 35 | 1. Over the inner face: all of the shape and every hole but six | Vice, on the block's lowest 3.5 mm | end mills 20, 10, 6, 4; drills 10, 6.5, 3.4, 2.5; centre drill; tap M3; bevel | 17 | asked |
-| | 2. Over the outer face: the seat on the elbow joint, and the zero pin's slot | Vice, on the fork's sides near its root and with packers on the bar. It lies on the bar's milled face | end mills 20, 3 | 5 | asked |
-| | 3. Over the end: six M3 threads for the wall | On end, 213 mm tall, its seat against an angle plate, two clamps over the bar | centre drill, drill 2.5, tap M3 | 1 | asked |
+| **Forearm,** 219 x 98 x 35 | 1. Over the inner face: all of the shape and every hole but six | Vice, on the block's lowest 3.5 mm | mill 20, 10, 6, 4; drill 10, 6.5, 3.4, 2.5; tap M3; bevel | 17 | yes |
+| | 2. Over the outer face: the seat on the elbow joint, the zero pin's slot | Vice, on the fork's sides near its root and with packers on the bar. It lies on the bar's milled face | mill 20, 3 | 5 | yes |
+| | 3. Over the end: six M3 threads for the wall | On end, its seat against an angle plate, two clamps over the bar | drill 2.5; tap M3 | 1 | yes |
+| **Upper arm,** 402 x 102 x 45 | 1. Over the outer face: the outline, where the elbow joint goes in, all holes | Two vices, on the block's lowest 13 mm | mill 20, 10, 6; drill 12.5, 9, 6.8, 6.5, 3.8, 3.4, 2.5; ream 4; tap M8, M3 | 28 | asked |
+| | 2. Over the inner face: the pad on the shoulder joint, the zero pin's slot | Two vices, on the bar's straight sides. It lies on its milled outer face | mill 20, 10, 4, 3 | 15 | asked |
+| **Forearm end wall,** 98 x 95 x 25 | 1. Over the back: where J4 goes in, the tongue, the outline, all holes | Vice, on the block's lowest 3 mm | mill 20, 10; drill 3.8, 3.4; ream 4 | 8 | asked |
+| | 2. Over the front: flat | Vice, on its two straight sides. It lies on its milled back | mill 20 | 2 | asked |
+| **Base plate,** 310 x 310 x 12 | 1. Over the underside: holes, then the outline | On a board on the table. Four straps, then its own eight M8 holes | mill 20, 10; drill 9, 3.8, 3.4, 2.5; ream 4; tap M3 | 10 | asked |
+| **Base top,** 130 x 130 x 15 | 1. Over the underside: where the base joint goes in, holes, then the outline | On a board on the table. Three straps, then its own four M8 holes | mill 20, 10; drill 9, 6.8, 3.8, 3.4; ream 4; tap M8 | 6 | asked |
+| **Shoulder bracket,** 127 x 116 x 85 | 1. Over the front: the upright's outline and front, its holes | Vice, on the block's lowest 23 mm | mill 20, 10, 4; drill 6.8, 3.8, 3.4; ream 4; tap M8 | 16 | asked |
+| | 2. Over the back: where the shoulder joint goes in, the inside | Vice, on the upright's two sides. It lies on its milled front | mill 20; drill 9, 2.5; tap M3 | 18 | asked |
+| | 3. Over the underside: the seat on the base joint, the opening for wires | Upside down in the vice by its upright, the milled front on the fixed jaw, two blocks under the foot | mill 20, 10, 6, 3; drill 3.4, 2.5; tap M3 | 16 | asked |
+| **Wrist bracket 1,** 108 x 100 x 81 | 1. Over the inside of the angle: both plates' inner faces, the screws to J4 | Vice, on the block's lowest 12 mm | mill 20, 6, 4; drill 10, 6.5, 3.4, 2.5; tap M3 | 21 | asked |
+| | 2. Over the underside: where J5 goes in, the opening for wires | Vice, on the plate for J4, its milled inner face on the fixed jaw, a block under the plate for J5 | mill 20, 10, 6; drill 3.8, 3.4, 2.5; ream 4; tap M3; bevel | 10 | asked |
+| | 3. Over the back: the seat on J4, the zero pin's slot | Vice, on the straight sides of the plate for J5. It lies on its milled inner face | mill 20, 10, 3 | 4 | asked |
+| **Wrist bracket 2,** 106 x 93 x 81 | 1. Over the upper side: both plates' shape, the screws to J5 | Vice, on the block's lowest 3.5 mm | mill 20, 6, 4; drill 10, 3.4, 2.5; tap M3 | 13 | asked |
+| | 2. Over the back: where J6 goes in | Vice, on the sides of the plate for J6. It lies on that plate's milled front | mill 20, standing 98 mm out | 1 | asked |
+| | 3. Over the front: J6's screws, the opening | Vice, on the plate for J5 and the stock under it | mill 20, 10; drill 3.8, 3.4; ream 4 | 5 | asked |
+| | 4. Over the underside: the seat on J5, the zero pin's slot | Vice, on the straight sides of the plate for J5. It lies on that plate's milled upper face | mill 20, 10, 3 | 5 | asked |
 
-## The forearm
+Eight parts, 19 clampings, 201 minutes of cutting. The lock ring, the tool flange and the tool plate follow.
 
-- **It can be made as drawn,** in three clampings and about 23 minutes. No long tool: the longest reach used is 30 mm, by the Ø20 and the Ø10.
-- **The second clamping cannot be saved.** It removes 107 cm³, a third as much as the first, because the whole foot the vice held is still there.
-- **The third is six holes and nothing else.** To save it, the wall would have to be screwed on from the side. The threads would then be in the wall's edges, which gives the wall a second clamping: nothing won.
-- **For the shop drawing:** in the second clamping the part lies on the bar's milled inner face, not on the fork's two supplied ones. And the vice does not press on the fork's free ends: a normal vice force bends them by 0.05 mm or more.
+A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only metal that is cut away later.
+
+## What it shows, part by part
+
+**Seven of the eight can be made as drawn; wrist bracket 1 has two small corners that cannot.** No clamping can be saved without giving something else up.
+
+| Part | What it shows | What would help |
+|---|---|---|
+| Wrist bracket 1 | The bevel round the plate for J4 runs into the rounding at the plate for J5 and ends in two sharp inner corners. No round cutter gets into them; 4 mm³ stay in each. | Let the bevel end as the 20 mm cutter leaves it, with a radius of 10 |
+| Shoulder bracket | The groove between the ring underneath and the stop block is 7.5 mm wide, so it needs a 6 mm end mill | At 10.5 mm the 10 mm one, which is there anyway, does it: one tool and a few minutes |
+| Shoulder bracket, upper arm, base top | The 9 mm holes over the M8 threads are drawn with a flat floor. They only let the screw pass. In the shoulder bracket they lie 66 mm down, where only a drill reaches | A note on the drawing: "drill point allowed". Then a common drill does it |
+| Upper arm | Twelve recesses 1 mm deep, round the elbow's screws on the inner face, are the only work there for the 4 mm end mill | Without them, one tool |
+| Upper arm | The zero pin's slot lies close beside the pad, so the 3 mm end mill has to stand 14 mm out; JLC's table says 12 | Nothing to change: the slot is 5 mm deep and the cut is light |
+| Wrist bracket 2 | J6's pocket lies 94 mm down, beside the plate for J5. The 20 mm end mill has to stand 98 mm out; JLC's table says 95 | Nothing to change: the finishing cut bends the tool by about 0.005 mm. A shop has to be asked, as it is the longest reach of all |
+
+**Why each third and fourth clamping stays**
+
+- **Forearm, third:** six threads in its end. To save it, the wall would have to be screwed on from the side, and then the wall needs a second clamping for the threads in its edges.
+- **Shoulder bracket and wrist bracket 1, third:** each has a joint on two faces at right angles, and the vice needs a third side to hold them by.
+- **Wrist bracket 2, fourth:** J6 goes in from the back, but its screws can only be drilled from the front, as the plate for J5 stands 7 mm beside them.
+
+**For the shop drawings**
+
+- **Forearm:** in the second clamping it lies on the bar's milled inner face, not on the fork's two supplied ones. The vice does not press on the fork's free ends: a normal vice force bends them by 0.05 mm or more.
+- **Wrist bracket 1:** never clamped across the pocket for J5.
+- **Wrist bracket 2:** J6's pocket and its screw holes come from two clampings. The pocket places the motor and the screw holes have 0.4 mm of play, so only the zero pin feels it: 0.05 mm off turns J6's zero by 0.1°, which calibration takes out.
 
 ## Against the quick estimate
 
-`CAD/mill.py` said 31 minutes for the forearm, 8 of them added for fits; without those 23, as found here. It stays the quick way to compare two shapes. What it cannot see is how a part is held: it took the second clamping for a skim of 20 cm³.
+`CAD/mill.py` said 31 minutes for the forearm, 8 of them added for fits; without those 23, as found here. It stays the quick way to compare two shapes. What it cannot see is how a part is held: it takes the end wall for one clamping, and it is two.
