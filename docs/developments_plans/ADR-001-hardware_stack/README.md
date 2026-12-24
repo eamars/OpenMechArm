@@ -1,0 +1,121 @@
+# ADR-001: the hardware stack
+
+**Status:** proposed, 2026-12-25. The software on it is [ADR-002](../ADR-002-software_stack/).
+**Closed when** 1 to 5 below are decided, `arm/wiring.toml` follows them, and what each board has to do is written in its folder under `Hardware/boards/`.
+**Waits for ADR-003,** whether the boards on the arm take part in the control: which CAN lines the T boards and the forearm board are on, and whether one of ours may stop the arm. Those two are not drawn before.
+
+![The two sides, and where they meet](two-sides.svg)
+
+## What is to be decided
+
+**Decided by the owner, 2026-12-25:** a real-time control board of our own speaks to the joints, with the Jetson above it. Why, with figures: [ADR-002](../ADR-002-software_stack/), section 1.
+
+| | Recommended | The other way, and what it costs | Judged by |
+|---|---|---|---|
+| **1. Where control and power meet** | In one place, the control board. Everything on the arm counts as power. A second, small wall stands in front of the tool, as a motor sits there | Isolate the processor on every board: an isolated supply and an isolated CAN part on four boards, most of all on the T boards, which have the least room. It would protect processors that only do lights and sensors | What still works after a joint hits its stop. Room on the arm |
+| **2. The wrist camera's wire** | USB, on a twisted pair of thin wires through the joints | Car Ethernet on the same pair: made for such wires, but it needs a small board and firmware of our own at the wrist | Does it fit the bores. How much is new. Can we change our mind: yes, without touching a wire or the metal |
+| **3. The cameras** | Six alike, with a trigger. No more than four send at a time: wrist, shoulder and mast for a policy, low ones and mast for a print | All six at once: a Jetson for $3,499, or an extra USB card | Pictures on the joints' clock. Colour, no smear. What one computer can take in |
+| **4. Where large models run** | On the workstation, over the network. The Jetson runs the small ones (ACT, SmolVLA) itself | All on the Jetson: a Thor kit, $5,499. The price of the recommended way: with the workstation off, the arm has only its small models | Memory: about 5 of 8 GB are left beside our own programs, and pi0.5 alone takes 5.4. Speed. Price |
+| **5. Which Jetson** | The Orin Nano Super kit, $399 | Orin NX 16 GB, $999 more, into the same kit: twice the memory, hardly faster. We take it when memory runs short | What it runs and records at once. What a wrong choice costs: one module, nothing else changes |
+
+## 1. The two sides
+
+The case every board has to survive: a joint runs into a hard stop, and the 48 V line jumps to 60 V, where every joint lets go. EYOU says nothing about isolation inside a joint, so none is assumed.
+
+**Each side has its own zero volts, and they meet nowhere.**
+- **Power:** the return of the 48 V. It is tied to earth and the arm's metal at one place, in the power box.
+- **Control:** the minus of the Jetson's own supply. It is tied to nothing on the arm.
+- **Two ties in today's wire list go:** the controller's return in the power box, and the camera's at the forearm board.
+
+| | Crossing | What isolates it |
+|---|---|---|
+| 1 | Three CAN lines, control board to arm | an isolated transceiver each. One isolated, regulated 5 V converter feeds their arm side, and one wire from the power box gives it its zero. So no 48 V comes to this board at all |
+| 2 | Signals of the power box to the control board, 24 V | optocouplers on the control board. The bought isolating board falls away |
+| 3 | Trigger from a board on the arm to a camera | an optocoupler on that board |
+| 4 | The tool's own CAN line, forearm to tool | an isolated transceiver, with an isolated 5 V of its own and a wire to the tool's zero volts. The "tool present" wire is the other way across, so its input stands 24 V |
+
+- **The cameras on the arm belong to the control side.** They get their 5 V and their data from the Jetson and touch neither the arm's metal nor its supply: printed holders, and plastic between camera and screw where the yoke is metal. So a jump on the 48 V line has no way in, and the USB isolator planned until now is not needed. What remains is a wire rubbed through. So a sleeve goes over the wrist camera's thin wires as a second skin, and they pass the forearm plug to plug, never over our board.
+- **On the arm, parts stand more than those 60 V:** 100 V for whatever sits on the 48 V line, ±70 V for CAN parts. Many common CAN parts stand only ±58 V. How high the line really jumps is for the bench.
+- **If the 48 V return breaks,** everything behind the break rises to the line's voltage. Our parts stand that, CAN fails there, and the arm stops. Whether the joints' own CAN parts survive it is not known.
+- **If the converter of the three CAN lines dies,** all three are silent at once, and every joint stops by itself (ADR-002).
+- **The boards on the arm may trip and start again.** Nothing that keeps the arm safe hangs on them: the joints have two lines of their own, and the safety line goes through no board. ADR-003 may change that for one of them.
+- **The tool has a CAN line of its own.** The forearm board passes messages on, 0.14 ms later. A broken or half-seated tool then cannot stop the other boards.
+- **What the turret taught:** both its CAN controllers stopped in the same instant, and one came back only with a reboot. The owner puts it down to a motor hitting its end stop; the record does not prove it, and both also shared the computer's weak 5 V. Here the lines are isolated, and their board has a supply of its own.
+- **No laptop on the arm.** A USB plug or a debug probe there would join the two sides. New firmware goes over CAN.
+
+**Braking.** The motors may send back 285 W in the first instant; the bought braking module burns 290. That is enough, as the power falls while the joints slow down: even with a gear that loses 40 % the line stays under 57 V. It counts on the torque limit holding during a fault stop, which EYOU does not say. That is on the bench list.
+
+## 2. The boards
+
+| Board | How many | What it does | Wires that meet it |
+|---|---|---|---|
+| **Control board** | 1, behind the arm on the base plate | streams to the joints, stops the arm, keeps the clock | USB and a serial line to the Jetson; its own feed from the Jetson's supply; CAN A, B, C; four signals from the power box; triggers of the low cameras and the mast's |
+| **T board** | 3 alike: J1, J2, J3 | branches the trunk to the joint; senses motion, warmth, volts and amps; lights | trunk in, on and to the joint; CAN C in and out; lights; two temperature sensors; a fan; a camera's trigger |
+| **Forearm board** | 1 | fuses; the tool's 24 V, given only while a tool is there and locked, by circuit; all that a T board senses | trunk; 48 V to the wrist; the converter; CAN C, which ends here; the tool's line; "tool present"; the wrist camera's trigger |
+| **Contact block, pad board** | 1, and 1 in each tool | spring pins against gold pads. No processor | as now. One of the three free contacts becomes the tool line's zero volts |
+| **Tool's board** | in each tool that needs one | heater, extruder, probe | 24 V and the tool's line |
+| **Light piece** | as many as the skin has seats | three or four lights on a strip | four thin wires, in and out |
+
+**No supply board of ours:** soft start, fuse, diode and braking module are bought parts in the power box, and their failures were tried one by one (`python sim/stop.py`). No board of ours has a part in the emergency stop; ADR-003 asks whether one should.
+
+**Every board with a processor is built from the same blocks:**
+
+| Block | Choice | Why |
+|---|---|---|
+| Processor | Waveshare RP2350-Zero, soldered on by its edge | 20 usable pins at the edge. Its chip sits **underneath**, so each of our boards has a window there |
+| Staying open to an ESP32 | The ESP32-S3-Zero and ESP32-C6-Zero have the same size, and the supply on the same three pads | Only on the T boards, with no pin to spare. The forearm board needs about 20 pins and the control board three CAN lines: both stay an RP2350 |
+| Supply on the arm | 48 to 5 V, 1 A, a part for 100 V | a T board needs about 0.6 A with its lights and a fan |
+| CAN | a part for ±70 V, and a gate on its transmit wire that is shut until the firmware opens it | the RP2350's CAN never leaves a line by itself. A restart shuts the gate |
+| Lights, motion sensor, fan, trigger | the same circuit everywhere | drawn once, checked once |
+
+- **The T boards have to grow,** from 46 x 22 to about 50 x 34 mm: the processor alone takes half of today's room. In the zero pose all three places have that room; turning the joints is not checked yet.
+- **Two ways from the control board to the Jetson:** USB, and a plain serial line to the Jetson's pins, on a plug of its own. The serial line shares nothing with the cameras; there is one unexplained report of USB replies lost on this Jetson while a model runs. It goes through a part that lets go when either side has no power. The USB cable carries no 5 V, as that pin is joined to the board's own supply.
+
+## 3. The wrist camera's way
+
+A whole USB cable fits through J1 to J3; from the forearm on only loose wires do. No arm we found sends USB inside through six joints: Kinova's Gen3 runs Ethernet inside, Universal Robots leads the cable outside and warns that turning the joints fully will damage it.
+
+- **The wires fit.** The fullest bore is 36 % full; 45 % is allowed.
+- **The signal should get through, by our sum.** It arrives 265 to 310 mV high; USB asks for 150 (`python docs/developments_plans/ADR-001-hardware_stack/usb-line.py`). With poor parts it is 185 to 235. A second reader put every assumption at its worst together and got 75 to 122, which fails. Noise from the motors is in none of these.
+- **So we stay on the good side:** a cable with 28 AWG data wires, and the Jetson right behind the base, where J1 never points, if that room is free. That shortens the line from 3.4 to 1.9 m.
+- **What decides:** the wrist's wires are twisted 5,000 times on the bench anyway. A camera runs through them meanwhile, beside a loaded 48 V pair. Passed when it loses no picture in an hour before and after. Failed: car Ethernet, on the same wires.
+
+## 4. Cameras, lights, and what is recorded
+
+- **Camera: Arducam B0385.** Colour, global shutter, 1280 x 800, compresses by itself. 38 x 38 mm with holes 34 mm apart: exactly the mock-up drawn. Its lens is changed for a wider one, about 1.6 mm for 100°. Its trigger's voltage is not published, so one is bought and measured before the boards are ordered.
+- **25 pictures a second.** Lamps on our mains flicker 100 times a second, so every fourth flicker is a picture and one is as bright as the next. The mains is never exact, so over many pictures the brightness still wanders; an exposure of 10 ms ends that, where there is light enough.
+- **Pictures go to disk as the camera sends them,** onto an NVMe drive in the Jetson: 55 to 110 GB an hour for four. The Orin Nano has no video encoder and needs none. Each job names its cameras and its rate: two at one picture a second make 11 to 22 GB of a ten-hour print.
+- **Teaching and running a model use the same four,** or what was learnt does not fit what is seen.
+- **The trigger comes from the nearest board,** timed by CAN, at most 0.14 ms late as long as the control board lets nothing wait in front of its sync. Only the wrist camera's pulse goes through joints, J4 to J6, on a pair from the forearm board.
+- **One light for every place:** SK9822-A, 5 x 5 mm. It dims by current and switches 27,000 times a second, so a picture taken in 2 ms sees it change by 2 % at most. The common NeoPixel would change by 25 to 100 %.
+
+| Recorded | Where it is sensed | Read by |
+|---|---|---|
+| Angle, speed, torque, warmth of each joint | in the joints | control board |
+| Motion of bench, shoulder, upper arm, forearm | one sensor on each T board and the forearm board: one per link | that board |
+| Motion at the nozzle, force of the gripper | in the tool | the tool's line |
+| Warmth of the two long bars | two sensors on each | T board at J3, forearm board |
+| Volts and amps of the trunk and of the tool | T board at J1, forearm board | that board |
+| Pictures | six cameras | Jetson |
+| **Kept free: force at the wrist** | between flange and tool, or in the tool | the tool's line. 24 V and CAN are there already, so it needs no new wire |
+
+All of it carries the control board's clock.
+
+## 5. New ground, and how each piece is proven without hardware
+
+None of the owner's boards so far runs at 48 V, stops a motor, or speaks CAN from a microcontroller.
+
+| New | Shown before an order | Left for the bench |
+|---|---|---|
+| Boards on a 48 V line that jumps to 60 | the input circuit simulated in KiCad: plugged in live, and the jump. Then a second reader with the datasheets | how high the jump really is |
+| The tool's switch, by circuit | simulated in each state: tool on, ring open, no tool, wire broken, wire on the metal | the same five, by hand |
+| Isolated CAN | the way there and back takes 0.47 µs; the bit is read at 0.81 | which CAN part EYOU uses |
+| CAN from the RP2350 to a servo joint | the firmware runs against simulated joints (ADR-002) | no report found of anyone doing it. First thing on the bench, before any board is ordered: one module, one bought isolated transceiver, one joint |
+| USB through six joints | the sum above | the twist test |
+| Each board in its place | `python Hardware/boards/check.py`: circuit, copper, and its room in the arm | |
+
+## In which order
+
+T board first, as it is the simplest and we need three. It proves the whole way from requirements to a reviewed, fitted board. It starts once ADR-003 is decided. Then the control board, the forearm board with contact block and pads, the light piece, the tools' boards.
+
+Every figure's source, and the pin table: [`facts.md`](facts.md).

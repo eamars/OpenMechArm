@@ -6,7 +6,7 @@
 <!-- 48 V trunk -->
 <g stroke="#d1343f" fill="none"><path d="M150 150H700" stroke-width="7"/><path d="M365 150V205M465 150V205M565 150V205" stroke-width="3.5"/><path d="M700 150V178M700 150H760V262" stroke-width="3.5"/><path d="M700 202V215H905" stroke-width="3"/></g>
 <g stroke="#e08a00" fill="none" stroke-width="5"><path d="M760 336V350H1108"/></g>
-<g stroke="#2866c4" fill="none" stroke-width="2.5"><path d="M150 405H585V242" /><path d="M365 405V242M465 405V242" stroke-width="2"/><path d="M150 430H915V242"/><path d="M950 430V242M985 430V242M915 430H985" stroke-width="2"/><path d="M150 455H1130V372"/><path d="M715 455V336" stroke-width="2"/></g>
+<g stroke="#2866c4" fill="none" stroke-width="2.5"><path d="M150 405H585V242" /><path d="M365 405V242M465 405V242" stroke-width="2"/><path d="M150 430H915V242"/><path d="M950 430V242M985 430V242M915 430H985" stroke-width="2"/><path d="M150 455H715V336"/><path d="M805 336V392H1130V372"/></g>
 <g stroke="#6b7480" fill="none" stroke-width="2.5" stroke-dasharray="7 5"><path d="M150 482H1036V320"/></g>
 <g fill="#ffffff" stroke="#4a5563" stroke-width="1.5">
 <rect x="35" y="80" width="115" height="42" rx="5"/><rect x="35" y="130" width="115" height="42" rx="5"/><rect x="35" y="180" width="205" height="46" rx="5"/><rect x="35" y="390" width="115" height="104" rx="5"/>
@@ -18,12 +18,12 @@
 <path d="M92 122V130" stroke="#d1343f" stroke-width="4"/>
 <circle cx="316" cy="150" r="11" fill="#fff" stroke="#4a5563" stroke-width="1.5"/>
 <rect x="736" y="232" width="48" height="21" rx="4" fill="#ffffff" stroke="#4a5563" stroke-width="1.5"/><text x="760" y="247" font-size="12" text-anchor="middle" fill="#1f2933">7.5 A</text>
-<g fill="#1f2933" text-anchor="middle"><text x="92" y="106">48 V supply</text><text x="92" y="148" font-size="13">diode, fuse 10 A,</text><text x="92" y="165" font-size="13">stop contactor</text><text x="137" y="200" font-size="13">braking module, on the</text><text x="137" y="217" font-size="13">arm's side of the contactor</text><text x="92" y="438">Controller</text><text x="92" y="457" font-size="12">3 CAN buses, USB</text>
+<g fill="#1f2933" text-anchor="middle"><text x="92" y="106">48 V supply</text><text x="92" y="148" font-size="13">diode, fuse 10 A,</text><text x="92" y="165" font-size="13">stop contactor</text><text x="137" y="200" font-size="13">braking module, on the</text><text x="137" y="217" font-size="13">arm's side of the contactor</text><text x="92" y="432">Jetson and</text><text x="92" y="449">control board</text><text x="92" y="468" font-size="12">3 CAN lines, USB</text>
 <text x="365" y="229">J1</text><text x="465" y="229">J2</text><text x="565" y="229">J3</text><text x="915" y="226" font-size="13">J4</text><text x="950" y="226" font-size="13">J5</text><text x="985" y="226" font-size="13">J6</text>
 <text x="700" y="195" font-size="12">7.5 A</text><text x="762" y="290" font-weight="600">Converter</text><text x="762" y="308" font-size="13">48 to 24 V, 300 W</text><text x="762" y="325" font-size="12">cooled by the forearm</text>
 <text x="1035" y="309">Camera</text><text x="1157" y="359" font-size="13">spring contacts</text></g>
 <g font-size="12.5" fill="#4a5563"><text x="282" y="128">slip ring option</text><path d="M316 132V138" stroke="#4a5563"/><text x="400" y="140" fill="#d1343f" font-weight="600">48 V trunk, thick pair</text><text x="372" y="190">T</text><text x="472" y="190">T</text><text x="572" y="190">T</text><text x="775" y="208" fill="#d1343f">48 V wrist chain</text><text x="860" y="342" fill="#b36b00" font-weight="600">24 V, 10 A fuse</text>
-<text x="165" y="400" fill="#2866c4">CAN A</text><text x="165" y="425" fill="#2866c4">CAN B</text><text x="165" y="450" fill="#2866c4">CAN C, tool and converter</text><text x="165" y="477">USB for the wired camera (Wi-Fi camera first)</text>
+<text x="165" y="400" fill="#2866c4">CAN A</text><text x="165" y="425" fill="#2866c4">CAN B</text><text x="165" y="450" fill="#2866c4">CAN C, our own boards</text><text x="812" y="409" fill="#2866c4">the tool's CAN</text><text x="165" y="477">USB for the wrist camera</text>
 <text x="1142" y="400">gripper or</text><text x="1142" y="417">hotend</text></g>
 <text x="20" y="535" font-size="13" fill="#4a5563">The safety line (24 V, two channels) also runs from the bench through all six joints; left out here to keep the picture readable.</text>
 </svg>

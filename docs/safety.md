@@ -61,7 +61,8 @@ The circuit is in [`electrics.md`](electrics.md). `python sim/stop.py` breaks ea
 | Layer | Today |
 |---|---|
 | Every job's path runs in the simulator with the true shapes | exists |
-| The test knows what is on the bench today, the growing print included | missing |
+| The test knows the growing print | exists for printing paths (`python toolpath/check.py`) |
+| The test knows what else is on the bench today | missing |
 | The controller tests again while it runs, one stopping distance ahead | missing: there is no controller yet |
 | The speed rule | missing, the same |
 | Turn, speed and torque limits in the joints, then the hard stops | in `arm/arm.toml` and in the metal |

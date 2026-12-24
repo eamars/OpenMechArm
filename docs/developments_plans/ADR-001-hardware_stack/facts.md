@@ -1,0 +1,137 @@
+# Facts behind ADR-001
+
+Read on 2026-12-25 from the pages named. For whoever draws the boards. **Sum** = our own arithmetic. **Index** = from a parts index or a search result, not from the maker's sheet.
+
+## The processor modules
+
+18.00 x 23.50 mm, pads 2.54 apart, the first 1.59 from the top edge. Seen from above, USB up. The RP2350-Zero carries its chip, flash and crystal **on the underside**; the ESP32 ones have nothing there but pads.
+
+| Pad | RP2350-Zero | ESP32-S3-Zero | ESP32-C6-Zero |
+|---|---|---|---|
+| L1, L2, L3 | 5V, GND, 3V3 | the same | the same |
+| L4 | GP29, analog | 1 | 0 |
+| L5 | GP28, analog | 2 | 1 |
+| L6 | GP27, analog | 3, read at start | 2 |
+| L7 | GP26, analog | 4 | 3 |
+| L8 | GP15 | 5 | 4, read at start |
+| L9 | GP14 | 6 | 5, read at start |
+| R1, R2 | GP0, GP1 | 43, 44: serial port | 16, 17: serial port |
+| R3 | GP2 | 13 | 14 |
+| R4 | GP3 | 12 | 15, read at start |
+| R5 to R9 | GP4 to GP8 | 11, 10, 9, 8, 7 | 18, 19, 20, 21, 22 |
+| Bottom, left to right | GP13, 12, 11, 10, 9 | none, the antenna is there | none, the antenna is there |
+| CAN lines | three, by PIO | 1 | 2 |
+
+- **Free on all three:** L4, L5, L7, R3, R5 to R9. CAN and anything that switches power goes there, not on R1 and R2.
+- **5V is joined to the USB plug's 5 V with nothing between.** 3V3 gives 800 mA at most, the module's own needs included.
+- **Chip stepping A2 on the maker's photo:** an input with only the inner pull-down can stick (erratum E9). Such an input gets 8.2 kΩ or less outside.
+- The ESP32-C5-Zero is 4.5 mm longer. No ESP32-P4 of this size was found. Seeed's XIAO RP2350 is flat underneath, but has 11 pins at its edge and 2 MB of flash (index).
+
+Sources: [RP2350-Zero](https://www.waveshare.com/wiki/RP2350-Zero), [its circuit](https://files.waveshare.com/wiki/RP2350-Zero/RP2350_Zero.pdf), [S3-Zero](https://docs.waveshare.com/ESP32-S3-Zero), [C6-Zero](https://docs.waveshare.com/ESP32-C6-Zero), [RP2350 datasheet](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf), appendix D.
+
+## CAN
+
+**[can2040](https://github.com/KevinOConnor/can2040/blob/master/docs/Features.md):** one PIO block a line, three on an RP2350; up to 15 % of a core for a full line; four frames wait to be sent, first in first out; sends no error frames and never goes bus-off. Its interrupt served more than 7 µs late: an acknowledge may be missed. More than 80 µs: frames are lost. Several lines on one chip: its author has not tried it, users have (issue 81).
+
+| Part | Isolated | On the bus | Common mode | Delay there and back, most | Package | LCSC (index) |
+|---|---|---|---|---|---|---|
+| [ISO1042](https://www.ti.com/lit/ds/symlink/iso1042.pdf) | yes, needs 5 V on the far side, 73 mA at most | ±70 V | ±30 V | 215 ns | SOIC-8 wide | C484409, $2.53 |
+| [TCAN1042HV](https://www.ti.com/lit/ds/symlink/tcan1042hv.pdf) | no | ±70 V | ±30 V | 175 ns | SOIC-8 | C485807, $1.09 |
+| CA-IS3062VW, supply built in | yes | ±58 V | ±30 V | 210 ns | SOIC-16 wide | C5338808, $3.00 |
+| ISO1044, ISOW1044, TCAN1044, MCP2562FD | | ±58 V | | | | not taken |
+| ADM3053, ADM3055E, CA-IS2062A | yes | ±36 to 42 V | | | | not taken |
+
+- **The ISO1042 has no pin to switch it off;** the TCAN1042HV has one. So each transmit wire gets a gate, shut at rest.
+- **The far side of three ISO1042** takes 220 mA at most and wants 4.5 to 5.5 V: a regulated isolated converter for 300 mA or more, 5 to 5 V. Part not chosen.
+- **Time (sum):** 215 ns for ours, 215 assumed for the joint's, 40 for 4 m of wire: 470 ns. can2040 reads a bit after 812.
+- **A CAN repeater without a processor** ([TIDA-01487](https://www.ti.com/lit/ug/tidudb5a/tidudb5a.pdf)) in front of the tool: 515 ns as a rule, 810 at worst. No margin, so the forearm's processor passes messages on instead.
+
+## 48 to 5 V
+
+| Part | Up to | Gives | LCSC (index) |
+|---|---|---|---|
+| [LM5164](https://www.ti.com/lit/ds/symlink/lm5164.pdf) | 100 V | 1 A | C477928, $2.36 |
+| [LMR38010](https://www.ti.com/lit/ds/symlink/lmr38010.pdf) | 80 V, 85 at the very most | 1 A | C5219310, $0.93 |
+
+100 V is taken: how high the line jumps is not measured, and the difference is $1.43 a board. The LMR16006 and MAX17501 stand only 60 V.
+
+A T board's 5 V (sum): module 100 mA and fan 150 (both assumed), CAN 70, eight lights at the advised 12 mA a colour 288. Together 0.6 A.
+
+## Lights
+
+| Light | Switches | Change between pictures of 2 ms (sum) |
+|---|---|---|
+| SK6812 | 1.2 kHz | 42 % |
+| WS2812B-V5 | 2 kHz; older ones "not less than 400 Hz" | 25 % |
+| [SK9822-A](https://datasheet.lcsc.com/datasheet/pdf/67720c5cc6abfd58bd021a2b86352a05.pdf) | 27 kHz | 2 % |
+
+- **SK9822-A, LCSC C5378730** ($0.11, index), 5 x 5 mm, 5 V. Clock and data, plain SPI. It wants 3.4 V for a one, so two level shifters (74AHCT1G125) stand before the chain.
+- **Order by that number, not by name:** other parts sold as SK9822 switch at 1.2 to 4.7 kHz.
+- Dimmed with its 5-bit brightness, which sets the current. The colours stay high.
+
+## Cameras
+
+| | [Arducam B0385](https://core-electronics.com.au/attachments/localcontent/B0385_OV9782_Global_Shutter_UVC_Camera_Datasheet_19190316e78.pdf) | [ELP-USBGS1200P02](https://svpro.cc/product/elp-120fps-90fps-global-shutter-usb-camera-module-support-external-triggeruvc-software-trigger-no-distortion-85-degree-lens-mini-usb2-0-webcam-module/) |
+|---|---|---|
+| Sensor | OV9782, 3.84 mm wide | AR0234 |
+| Compressed | 1280 x 800, 100 a second | 1920 x 1200 at 90, 1280 x 720 at 120 |
+| Board, holes | 38 x 38, 34 or 28 apart | 38 x 38, not published |
+| Lens | M12, 70°; 1.9, 1.6, 1.3 mm give 90, 100, 110° (sum) | 101 or 112° as sold |
+| Trigger | pads F and G, 2 µs or more; voltage not published ([note](https://web.archive.org/web/20261026145821/https://docs.arducam.com/UVC-Camera/Appilcation-Note/External-Trigger-Mode/OV9782-Global-Shutter/)) | 1.8 V, 3 ms or more, 1.5 ms delay |
+| Takes | 200 mA at most | 160 to 190 mA |
+| Price | AUD 97 (index) | $78.50 |
+
+- **Under Linux the B0385's trigger mode** is switched on with `v4l2-ctl -c auto_exposure=1`, then `-c exposure_dynamic_framerate=1`.
+- **The RealSense D405** has [no trigger input](https://realsenseai.com/wp-content/uploads/2026/03/RealSense-D400-Series-Datasheet-Mar-2026.pdf), section 7.13, and over USB 2 gives 1280 x 720 only 15 times a second.
+- **Two cameras to a USB line:** a camera reserves up to 196 of the 384 Mbit/s there are for pictures, whatever it sends. What the B0385 reserves is not known: read with `lsusb -v` on the first one. The Orin Nano kit has two such lines: its four ports share one, its USB-C is the other ([NVIDIA's forum](https://forums.developer.nvidia.com/t/319740)). A small hub on the USB-C gives that one its ports.
+
+## Jetson
+
+| | Orin Nano Super | Orin NX 16 GB | AGX Orin 64 GB | Thor T5000 |
+|---|---|---|---|---|
+| Memory, its speed | 8 GB, 102 GB/s | 16 GB, 102 GB/s | 64 GB, 205 GB/s | 128 GB, 273 GB/s |
+| Video encoder | none | yes | yes | yes |
+| Takes | 7 to 25 W | 10 to 40 W | 15 to 60 W | 40 to 130 W |
+| CAN lines | 1 | 1 | 2 | 4 |
+| Price ([NVIDIA's list](https://developer.nvidia.com/embedded/faq)) | $399, kit | $999, module only | $3,499, kit | $5,499, kit |
+
+| One answer of a model, ms | Orin Nano | AGX Orin | Thor |
+|---|---|---|---|
+| ACT | 25 | | 3.4 |
+| SmolVLA | 120 | | 30 |
+| pi0.5 | 452, with 5.4 GB | 172 | 78 |
+| GR00T N1.7 | 208 | 149 | 36 to 77 |
+
+- Sources: [modules](https://www.nvidia.com/en-us/autonomous-machines/embedded-systems/jetson-orin/), [speeds](https://pytorch.org/blog/executorch-tensorrt-pytorch-robot-policies-at-nvidia-tensorrt-speed/), [GR00T](https://github.com/NVIDIA/Isaac-GR00T), [no encoder on the Orin Nano](https://docs.nvidia.com/jetson/archives/r39.2.2/DeveloperGuide/SD/Multimedia/SoftwareEncodeInOrinNano.html). Setups differ, so these are sizes.
+- **Models on the workstation:** openpi documents a [server for it](https://github.com/Physical-Intelligence/openpi/blob/main/docs/remote_inference.md).
+- **Memory (the software side's estimate):** our own programs about 1.5 GB plus the system, so about 5 of 8 GB are left for a model.
+- **USB replies lost while a model runs:** [one report](https://forums.developer.nvidia.com/t/389689), unresolved.
+- The kit is 100 x 79 x 21 mm without its feet and plugs, and takes 9 to 20 V.
+
+## The wrist camera's wire
+
+| | USB 2 | Car Ethernet, 100BASE-T1 | GMSL |
+|---|---|---|---|
+| Wires | a pair, and 5 V | a pair, and 5 V | one thin coax |
+| Made for | 90 Ω ± 15 % cable up to 5 m | [15 m of unshielded pair](https://www.ti.com/lit/SZZY009), 100 Ω | coax up to 15 m |
+| At the wrist | the camera | the camera, and a board of ours with firmware | a special camera |
+| At the Jetson | a USB port | an adapter | a board and a driver, $699 for one |
+
+- **Our pair** (0.71 mm outside, 0.42 of copper) comes to 95 Ω among other wires, 106 in free air (sum).
+- **Found in other arms:** [Kinova Gen3](https://www.kinovarobotics.com/uploads/User-Guide-Gen3-R07.pdf), Ethernet inside, 2 x 100 Mbit/s with a switch in every joint. [Universal Robots](https://www.universal-robots.com/manuals/EN/HTML/SW10_15/Content/prod-ai-acc/external_cbl-robot-setup.htm) and [Franka](https://franka.de/hubfs/Setup%20Guide%20for%20Camera%20Mount%20on%20Franka%20Robots_1.1_EN.pdf), outside.
+- **If noise is the trouble but not the wire:** a USB isolator chip exists that carries full speed ([ISOUSB211](https://www.ti.com/lit/gpn/ISOUSB211)), and an amplifier for long USB lines ([TUSB216](https://www.ti.com/lit/gpn/TUSB216)).
+
+## Braking (sum)
+
+200 W at the outputs, by the limits in `arm/arm.toml`. At the motors 285 W if the gear passes 70 %, 333 W with 60 %. The braking module burns 54² / 10 = 292 W. The most energy that can come back is 17.8 J (`python sim/supply.py`), so the stop lasts about 0.1 s and its power falls evenly. With 60 % the line peaks at 55 to 56 V, with 50 % at 59 to 60 V: the first figure with the module's own capacitors counted, the second with the arm's alone. The losses in the gear while braking are not counted, and they help.
+
+## For the T board's requirements
+
+- **A fuse on the board's own branch of the 48 V.** Without one, a shorted supply part gets 16.5 to 19.6 A for up to a minute and a half ([`electrics.md`](../../electrics.md)).
+- **Amps are measured at J1 only,** by a resistor of about 1 mΩ in the trunk: 9 mV at 8.7 A. It has to stand that same short. The other two boards have a bridge there.
+- **100 V holds for all that sits on the 48 V:** supply part, capacitors, the part that measures volts and amps.
+- **Capacitors on the trunk:** 22 to 220 µF a board ([`safety.md`](../../safety.md)).
+- **No 120 Ω here.** CAN C ends at the control board and at the forearm board.
+- **Which joint it sits at,** the board learns from its harness: a resistor in the plug.
+- **Pins (count):** CAN 2, its gate 1, lights 2, motion sensor 5, one I2C for warmth, volts and amps 2, fan 1, trigger 1, harness 1: 15. An ESP32 has 13 without its serial port: there the gate goes, as its CAN leaves a broken line by itself, and so does the motion sensor's interrupt.
+- **Its CAN lines wait for ADR-003.**
