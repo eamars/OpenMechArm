@@ -58,7 +58,6 @@ Everything below runs with `.venv\Scripts\python.exe`.
 | `sim/apps/printer.py` | the printing job. `--view` shows it |
 | `sim/apps/tool_change.py` | the arm changes its tools and touches the bed with its probe. `--view` shows it |
 | `sim/apps/shell_tray.py find` | the arm finds the block of ten shells by touch |
-| `sim/bus_check.py` | six simulated EYOU joints on their CAN lines move the simulator's arm, and lose their controller, a wire or a motor on the way |
 | `toolpath/generate.py <part.stl or part.step>` | a printing path for a part: curved layers and the arm's motion. `toolpath/draw.py` makes a picture of it |
 | `sim/apps/film.py film.mp4 <motion> <motion>@200` | one film of several motions, with the print growing; `@200` shows one 200 times faster |
 | `sim/bus_check.py` | EYOU's joints simulated on their CAN lines: do they answer as EYOU's papers say, and does the arm keep its rules through them |
