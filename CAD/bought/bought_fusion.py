@@ -22,7 +22,7 @@ import looks_fusion as looks  # noqa: E402
 import parts_fusion as pf  # noqa: E402
 
 ATTR = "bought"
-OPTIONS = ("gripper", "hotend", "camera", "wired camera", "slip ring", "boards")
+OPTIONS = ("tool plate", "camera", "wired camera", "slip ring", "boards")
 
 
 def _files():
@@ -67,14 +67,14 @@ def blacken():
     for group in pf.tagged(dsn.rootComponent, ATTR).values():
         for occ in group.childOccurrences:
             name = occ.component.name
-            if name.startswith("screws, ") or "tool screw" in name:
+            if name.startswith("screws, ") or "shoulder screw" in name:
                 for body in occ.component.bRepBodies:
                     looks.paint(dsn, body, looks.SCREW)
                 seen.add(name)
     print(len(seen), "kinds of place with black screws")
 
 
-def show(options=("gripper", "camera")):
+def show(options=("tool plate", "camera")):
     groups, there, hidden = pf.tagged(pf.design().rootComponent, ATTR), set(), set()
     for name, occ in groups.items():
         occ.isLightBulbOn = name not in OPTIONS or name in options
@@ -82,6 +82,9 @@ def show(options=("gripper", "camera")):
     for name, occ in groups.items():            # the screws of a hidden thing would stand there alone
         for c in occ.childOccurrences if name.startswith("screws") else ():
             c.isLightBulbOn = c.component.name.removeprefix("screws, ") not in hidden - there
+    for name, occ in pf.tagged(pf.design().rootComponent, pf.ATTR_PART).items():
+        if name == "tool plate":                # drawn once, on the arm only with a tool
+            occ.isLightBulbOn = name in options
 
 
 def _boxed(occ):

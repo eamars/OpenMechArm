@@ -35,11 +35,29 @@ by = "one printed piece with the post and the clamp on wrist bracket 1, which ha
 things = ["J1 plug, power", "J1 plug, cap", "J1 plug, CAN", "J1 plug, CAN 2", "J1 plug, safety", "J1 plug, safety 2", "J2 plug, power", "J2 plug, cap", "J2 plug, CAN", "J2 plug, CAN 2", "J2 plug, safety", "J2 plug, safety 2", "J3 plug, power", "J3 plug, cap", "J3 plug, CAN", "J3 plug, CAN 2", "J3 plug, safety", "J3 plug, safety 2", "J4 plug, power", "J4 plug, power 2", "J4 plug, CAN", "J4 plug, CAN 2", "J4 plug, safety", "J4 plug, safety 2", "J5 plug, power", "J5 plug, power 2", "J5 plug, CAN", "J5 plug, CAN 2", "J5 plug, safety", "J5 plug, safety 2", "J6 plug, power", "J6 plug, cap", "J6 plug, CAN", "J6 plug, CAN 2", "J6 plug, safety", "J6 plug, safety 2"]
 by = "their sockets"
 [[held]]
-things = ["gripper, tool plate", "hotend, tool plate"]
-by = "three M6 x 16 in the tool flange, and for the hotend two pins"
+things = ["tool mount, seat pin 1", "tool mount, seat pin 2", "tool mount, seat pin 3", "tool mount, seat pin 4", "tool mount, seat pin 5", "tool mount, seat pin 6"]
+by = "epoxy, in the tool flange's pockets; every tool presses them down and against the pockets' sides"
 [[held]]
-things = ["hotend, tool plate, lobe 4"]
-by = "one piece with the tool plate"
+things = ["tool mount, disc springs 1", "tool mount, disc springs 2", "tool mount, disc springs 3"]
+by = "the posts they stand round, between the flange's wall and the lock ring"
+[[held]]
+things = ["tool mount, washer 1", "tool mount, washer 2", "tool mount, washer 3"]
+by = "the three screws of the lock ring's stops"
+[[held]]
+things = ["tool plate", "tool plate, lobe 1", "tool plate, lobe 2", "tool plate, lobe 3", "tool plate, lobe 4", "tool plate, lobe 5", "tool plate, lobe 6", "tool plate, lobe 7"]
+by = "one piece, held by the three shoulder screws that the lock ring pulls back"
+[[held]]
+things = ["tool plate, shoulder screw 1", "tool plate, shoulder screw 2", "tool plate, shoulder screw 3", "tool plate, shoulder screw 1, head", "tool plate, shoulder screw 2, head", "tool plate, shoulder screw 3, head"]
+by = "their M4 threads in the tool plate, thread glue on them"
+[[held]]
+things = ["lock switch", "lock switch, lever"]
+by = "glue in its pocket in the tool flange, until it is chosen (assumed)"
+[[held]]
+things = ["camera bracket"]
+by = "one printed piece with its foot, which has two screws"
+[[held]]
+things = ["contact block"]
+by = "its two ears, a screw each"
 [[held]]
 things = ["wire clamp, forearm, wrist end", "wire clamp, forearm, arm"]
 by = "one printed piece with the clamp at the elbow, which has two screws"
@@ -49,6 +67,3 @@ by = "their own M3 thread, in the bar's four threads for them; the ears are the 
 [[held]]
 things = ["forearm board, at the converter's pins"]
 by = "solder on the converter's nine pins"
-[[held]]
-things = ["tool plug, holder", "flange board"]
-by = "one piece with its two ears, which have a screw each"

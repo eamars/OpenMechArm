@@ -66,7 +66,7 @@ def main() -> int:
 
     if len(sys.argv) > 1:
         from PIL import Image
-        model, data = arm_model.load_model(fitted=("gripper", "camera"))        # what the assembly in Fusion shows
+        model, data = arm_model.load_model(fitted=("tool plate", "camera"))        # what the assembly in Fusion shows
         mujoco.mj_forward(model, data)
         renderer = mujoco.Renderer(model, height=1000, width=1600)
         camera = mujoco.MjvCamera()

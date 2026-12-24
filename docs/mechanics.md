@@ -21,11 +21,34 @@ print them from the drawn parts (`python check.py -v`). The main ones are in the
 | Brackets | each from one block | bolted plates come out heavier, or weak where a thin edge has to carry bending |
 | The bracket between J4 and J5 | its leg on J4 narrows from 75 mm to a round end of 60. Both legs stay 12 thick | the load runs from J4's screws towards J5, so the metal beyond them only weighed: 23 g less. Thinner legs would cost twice as much give for each gram as a slimmer forearm. The motors set the rest: J5's Ø70 ring the height, and the legs are too short for a waist |
 | The bracket between J5 and J6 | a plain angle: a floor 9 thick and 65 wide, and a head round J6's ring that narrows to it. No side walls | it hardly adds to the give at the tool, so strength and room set it. Side walls weighed 19 g for 0.002 mm. A thicker floor meets J6's ring. A wider one meets the other bracket less than 2° past J5's limit; a narrower one lets J6's own body meet it first |
-| Tool flange | J6's own outline, 70 mm round, with a small lobe at each of the three tool screws. Both wire slots run straight out over the rim | those screws stand 34.5 mm out, because their heads have to clear the gripper's motor. Everything else lies over J6. A full 80 mm disc weighed 22 g more, and nothing needed that metal (owner, 2026-12-24) |
+| Tool flange | the arm's half of a quick mount that all tools share, 82 mm round and 14 high, with a steel lock ring behind its wall | hot swap, one way for every tool (owner, 2026-12-24). It weighs about 0.1 kg more on the arm than the plain flange with three screws and a plug, and puts a tool 4.3 mm further out. The same eight screws hold it on J6, so a plain flange can go back on |
 | Bought tube for the forearm | dropped | friction alone would have set its turn and its length |
 | Finish on the metal | none: as machined | any finish moves the fits (owner, 2026-12-23) |
 | Accuracy | may be relaxed: this is for learning, not production | owner, 2026-12-22 |
 | Judging the machining | here, from the guides JLCPCB and PCBWay publish. No quotes used as a probe | owner, 2026-12-22 |
+
+## The tool mount
+
+![The two halves of the mount, and a cut through both](pictures/tool-mount.png)
+
+Placing, holding and power are three separate jobs, as in every changer that was looked at.
+
+- **Three balls place the tool,** Ø8, each between two hard rollers, Ø6. All are set in epoxy in drilled and milled places, so there is no press fit. Tools need not be alike, each only has to come
+  back to its own place. Six points touch, so a grain of powder seldom lies under one.
+- **The lock ring holds it.** Three shoulder screws in the tool plate reach through the flange. The ring has three keyholes with ramps: turned by 30°, it pulls all three heads back against disc springs, 460 N together.
+  At the ramp's end each head drops 0.2 mm into a seat: that is the latch. To open, the ring has to be pressed over that edge.
+- **The springs** are the common 12.5 x 6.2 x 0.35, three in a row at each of three places. Their force hardly changes with their height, but between flat and loose there is only half a millimetre. So a few heights are asked to 0.05 mm ([`accuracy.md`](accuracy.md));
+  `python CAD/tool_mount.py` tries 200,000 mounts made within that.
+- **One shoulder screw stands 5° off,** so a tool turned by a third does not go on, and 24 V never meets a CAN pad.
+- **Two lever ends, across from each other,** and a rest beside each on the flange: a hand squeezes one against the other, and the arm feels nothing. A holder on the bench can turn the ring the same way.
+- **The ring is steel** (C45), because the springs bend it to 180 MPa, 230 with the strongest: 304 stainless could yield. The heads will rub a track into it; grease, and a new ring one day, are the answer.
+- **A small switch feels the ring's bore.** Its lever comes out before the ring has opened by 5°; the springs pull at the heads until 16°. So the 24 V is off while the tool still sits firm.
+- **The tool's wires leave through a slot** in the tool plate's back. Beside it a lobe has the thread for the tool's earth lug.
+- **The tool plate is the same for all tools** and is cut from one side.
+- **No rubber, no motor, no magnet.** The lock holds without power, and no program error can open it. Magnets alone give a few dozen newtons where 460 are used.
+- **Not by turning the whole tool,** as small open arms do: the contacts scrape, and J6's own torque pulls at the lock.
+
+The shoulder screws are the one kind of special screw on the arm: their shoulder sets how high each head sits, to a quarter of a millimetre, which no ordinary screw does.
 
 ## How a joint is held, and how a part sits on its output
 
@@ -64,7 +87,7 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
 - **J4 and J6 have no stop.** They are held to ±170° in software. More than ±180° is not safe: after a power cut the output encoder only knows the angle within one turn.
 - **J5 has no rubber.** Its limit is ±107° (owner, 2026-12-24): the wrist's skin has 2 mm of air there, and 0.3 mm at 110°. Its two brackets meet at 112.5°, metal on metal.
   Its speed limit is set so low that a runaway into that stays within what its gear and its bearing take (`python CAD/travel.py`); the skin is hit first.
-  The powder jobs need 102.3° and the printed dome 102°. What 107° costs: with the nozzle leaning 30°, 200 mm above the plate, the spots nearest the base are out of reach.
+  Printing with a leaning nozzle needs 105°. The powder jobs needed 102.3° with the first gripper.
 - **Zero:** a pin that slides through both sides of a joint, Ø4 x 60 at all six. It is a tool and comes out again. For J4's, J5 is first turned 45° aside.
   In the part that holds the joint its hole is round. In the part on the output it is a slot, 4 wide and 5 long, that points at the axis: the plug centres that part only
   to a few hundredths, and two round holes that far off each other would refuse the pin.
@@ -76,7 +99,7 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
   skims its seat on the elbow joint. **Wrist bracket 2 takes four,** allowed by the owner (2026-12-24): below for J5's seat, above for the screws' heads on its floor,
   behind for J6's pocket, and the front only for two of J6's eight screw holes, which lie 99 mm down from behind. Six screws would have saved that side;
   all eight are kept, as EYOU lists them, and how the part is cut is the shop's.
-- **The upper arm and the tool flange take two:** the second mills the seat on the joint's output.
+- **The upper arm and the tool flange take two:** the second mills the seat on the joint's output, and on the flange also the room for the lock ring. The ring and the tool plate take one.
 - **Depth is not free.** A cutter standing twice as far out of its holder bends eight times as much. No seat and no small hole at the end of a long tool.
 - **Four end mills do nearly all of it:** Ø20, 10, 6, 4. Inside corners are drawn for them. The six zero slots are as wide as the Ø4, or take a Ø3: the deepest, in the shoulder bracket's foot, is 11 mm, and a Ø3 reaches 12.
 - **Plate keeps its supplied face** where nothing locates on it. That saves turning the part over just to skim it.
@@ -101,6 +124,9 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - Wrist bracket 1: stock for the vice is left under J4's face and faced off last. Never gripped across J5's pocket.
 - Upper arm: 16 screw holes are sunk 25 mm deep from the outer face, Ø6.5, flat at the bottom. That is all a Ø6 cutter reaches.
 - Slopes may be left in steps.
+- Tool flange, lock ring, tool plate: the heights and places in the table of `accuracy.md`. The ring's plate flat to 0.05 mm, or its front face skimmed.
+- Lock ring: both edges of every slot and the ridges of its ramps broken 0.3 mm, no burr. Blackened after milling.
+- Tool plate, the three M4: no countersink, only the burr taken off. The shoulder screw stands on what is left there, 1 mm wide.
 - The metal under each earth lug and on every joint's seat stays bare. The wire slots' edges broken by hand.
 - Marks: the top plate's front, and the side each joint's sockets point to.
 

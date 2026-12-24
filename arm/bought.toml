@@ -4,8 +4,8 @@
 # (CAD/bought/). Change a size or place here, nowhere else. What was chosen and why: docs/electrics.md.
 #
 #   on        = the last joint whose turning moves it, or "bench"
-#   fitted    = only there when this, or one of these, is fitted: gripper, hotend, camera (the Wi-Fi one), "wired camera", "slip ring"
-#   not_with  = left out when that is fitted ("moving fingers": a job that slides the fingers puts them in itself)
+#   fitted    = only there when this, or one of these, is fitted: "tool plate" (alone, without a tool), hotend, camera (the Wi-Fi one), "wired camera", "slip ring"
+#   not_with  = left out when that is fitted
 #   box       = [[low corner], [high corner]];  cylinder = [[one end], [other end], diameter], bore = a hole through it
 #   wire      = [points along it], thick = its diameter, per_metre = grams; or stretch = a bundle of wiring.toml, which gives both
 #   strip     = [one end, other end] of a bundle laid flat, size = [wide, high], up = away from what it lies on, turn = the radius
@@ -21,47 +21,46 @@
 
 [frame."tool face"]         # as sim and kinematics have it: x = up, z = out
 on = "J6"
-origin = [638.9, 0.0, 191.0]
+origin = [643.2, 0.0, 191.0]
 x = [0.0, 0.0, 1.0]
 z = [1.0, 0.0, 0.0]
 
-[frame.camera]              # beside the tool flange, 70 degrees round from the nozzle. It sees between the gripper's fingers and
-                            # beside the nozzle; with it on, the nozzle can lean 16 degrees (wired: 13) towards it before it meets the plate
+[frame.camera]              # beside the tool flange, 70 degrees round from the nozzle. It sees beside the nozzle;
+                            # with it on, the nozzle can lean 12 degrees (wired: 8) towards it before it meets the plate
 in = "tool face"
-origin = [21.6, 61.4, 23.0]
+origin = [28.6, 61.4, 23.0]
 x = [0.1022, -0.7797, -0.6177]          # inwards and back to the flange; its sides stand along the foot's
 z = [0.1130, -0.6079, 0.7860]           # the way it looks: 38 degrees off the tool's axis
 
-[frame."tool plug"]         # at the flange's rim, away from camera and nozzle
-in = "tool face"
-origin = [-32.52, -1.48, 0.0]
-x = [-0.99897, -0.04536, 0.0]               # outwards
-z = [0.0, 0.0, 1.0]
-
-[frame."earth way"]         # to the earth lug at the tool flange's rim, beside the tool plug
+[frame."earth way"]         # to the earth lug in the tool flange's middle
 in = "tool face"
 origin = [0.0, 0.0, 0.0]
-x = [-0.74314, -0.66913, 0.0]
+x = [-0.97592, -0.21814, 0.0]
 z = [0.0, 0.0, 1.0]
 
-[frame."camera foot"]       # to the foot of the wrist camera's bracket, on the tool flange's rim
+[frame."contact block"]     # to its two ears, across from each other
 in = "tool face"
 origin = [0.0, 0.0, 0.0]
-x = [0.29237, 0.9563, 0.0]
+x = [-0.21814, 0.97592, 0.0]
 z = [0.0, 0.0, 1.0]
 
-[frame.gripper]             # turned so that its jaws open across the camera's view: held level, the camera looks down on them
+[frame."lock switch"]       # to the switch in the tool flange's middle that feels the lock ring
 in = "tool face"
 origin = [0.0, 0.0, 0.0]
-x = [0.5, 0.866, 0.0]                   # towards the camera
+x = [0.98481, 0.17365, 0.0]
 z = [0.0, 0.0, 1.0]
 
-[frame.nozzle]              # z = the way the nozzle points: 70 degrees off the tool's axis, towards its x
+[frame."camera foot"]       # to the foot of the wrist camera's bracket, on the tool flange's ear
 in = "tool face"
-origin = [2.82, 0.0, 61.03]              # far enough out for fingers and a key at the tool's screws behind it, and that the
-                                        # tool plate's lobe stays off the hot plate when the nozzle leans 30 degrees
-x = [0.34202, 0.0, -0.93969]
-z = [0.93969, 0.0, 0.34202]
+origin = [0.0, 0.0, 0.0]
+x = [0.35837, 0.93358, 0.0]
+z = [0.0, 0.0, 1.0]
+
+[frame.nozzle]              # z = the way the nozzle points: 65 degrees off the tool's axis, towards its x. The arm reaches the whole printing plate, leaning
+in = "tool face"            # up to 30 degrees, with 62 to 72 (2026-12-25); at 90, not two thirds of the test rings. The tip is at z = 52.5
+origin = [-2.48, 0.0, 57.91]
+x = [0.42262, 0.0, -0.90631]
+z = [0.90631, 0.0, 0.42262]
 
 # ================================================================ plugs on the joints' backs
 
@@ -144,8 +143,7 @@ mass = 0.012
 
 # ================================================================ our own boards (docs/electrics.md): fitted = "boards"
 # Each is a size budget, not a drawn board: the room that the board, its parts, its wires' first bend and what carries it may
-# take. With them fitted, the lever terminals in their clips, the base's bought motion sensor and wire clamp and the tool plug's
-# printed holder are not.
+# take. With them fitted, the lever terminals in their clips, the base's bought motion sensor and wire clamp are not.
 # T board, three alike: 46 x 22 x 1.6, two M3 holes 38 apart on its long middle line. 5 under it (parts to 3; at the shoulder 6, of
 # which the carrier's plate takes 2), 10 over it: parts to 6, the rest for wires. The trunk's wires end in ring lugs under screws, so each leaves over whichever edge suits its place.
 [[shape]]
@@ -176,36 +174,6 @@ on = "J2"
 fitted = "boards"
 box = [[181.0, 77.0, 195.0], [227.0, 93.6, 217.0]]
 mass = 0.015
-# Flange board: 30 x 19 on the flange's rim where the tool plug's holder was, on the holder's two screws, the plug's socket soldered into
-# it. Parts 4 high on its outer strip only; nothing under it, where it lies on the flange
-[[shape]]
-name = "flange board"
-on = "J6"
-fitted = "boards"
-frame = "tool plug"
-box = [[-3.3, -9.6, 0.0], [18.0, 9.6, 3.2]]
-mass = 0.004
-[[shape]]
-name = "flange board, ear 1"
-fitted = "boards"
-on = "J6"
-frame = "tool plug"
-box = [[-5.15, 9.7, 0.0], [18.0, 15.3, 3.2]]
-mass = 0.0005
-[[shape]]
-name = "flange board, ear 2"
-fitted = "boards"
-on = "J6"
-frame = "tool plug"
-box = [[-5.15, -15.3, 0.0], [18.0, -9.7, 3.2]]
-mass = 0.0005
-[[shape]]
-name = "flange board, parts"
-on = "J6"
-fitted = "boards"
-frame = "tool plug"
-box = [[5.0, -15.0, 3.2], [18.0, 15.0, 7.2]]
-mass = 0.002
 # Supply board: 120 x 75 x 1.6 on four M3 standoffs 10 high, 4 in from its corners. Parts to 6 under it and to 30 over it.
 # Plugs to the arm on its front edge, through the rear panel's door; to the bench on its -Y edge; to the braking resistor on its +Y edge
 [[shape]]
@@ -390,33 +358,25 @@ name = "wires, J6 to the tool flange"
 on = "J6"
 stretch = "J6"
 frame = "tool face"
-wire = [[0.0, 0.0, -10.0], [0.0, 0.0, -2.7]]
+wire = [[0.0, 0.0, -14.3], [0.0, 0.0, -10.1]]
 [[shape]]
 name = "wires, flat in the tool flange's middle"
 on = "J6"
 stretch = "J6"
 frame = "tool face"
-strip = [[0.0, 0.0, -2.7], [-15.0, -1.56, -2.7]]
-size = [6.0, 2.4]
+strip = [[0.0, 0.0, -10.1], [-11.71, -2.62, -10.1]]
+size = [9.0, 2.4]
 up = [0.0, 0.0, 1.0]
 turn = 8.0
 mouth = "J6"
 [[shape]]
-name = "wires, flat in the tool flange's slot, to the plug"
+name = "wires, flat, up into the contact block"
 on = "J6"
 stretch = "J6"
 frame = "tool face"
-strip = [[-15.0, -1.56, -2.7], [-34.35, -1.56, -2.7]]
-size = [6.0, 2.4]
-up = [0.0, 0.0, 1.0]
-[[shape]]
-name = "wires, flat, up into the tool plug"
-on = "J6"
-stretch = "J6"
-frame = "tool face"
-strip = [[-34.35, -1.56, -2.7], [-34.35, -1.56, 3.2]]
-size = [6.0, 2.4]
-up = [-0.999, -0.045, 0.0]
+strip = [[-11.71, -2.62, -10.1], [-11.71, -2.62, -3.3]]
+size = [9.0, 2.4]
+up = [0.97592, 0.21814, 0.0]
 [[shape]]
 name = "wires, flat in the tool flange's middle, to the camera"
 on = "J6"
@@ -424,9 +384,19 @@ fitted = ["camera", "wired camera"]
 frame = "tool face"
 thick = 1.7
 per_metre = 8.0
-strip = [[-0.2, 4.0, -3.0], [-0.8, 16.0, -3.0]]
+strip = [[1.43, 3.73, -10.45], [5.45, 14.19, -10.45]]
 size = [3.4, 1.7]
 up = [0.0, 0.0, 1.0]
+[[shape]]
+name = "wires, flat, up beside the contact block, to the camera"
+on = "J6"
+fitted = ["camera", "wired camera"]
+frame = "tool face"
+thick = 1.7
+per_metre = 8.0
+strip = [[5.45, 14.19, -10.45], [5.45, 14.19, -2.65]]
+size = [3.4, 1.7]
+up = [-0.35837, -0.93358, 0.0]
 [[shape]]
 name = "wires, flat in the tool flange's slot, to the camera"
 on = "J6"
@@ -434,7 +404,7 @@ fitted = ["camera", "wired camera"]
 frame = "tool face"
 thick = 1.7
 per_metre = 8.0
-strip = [[-0.8, 16.0, -3.0], [-2.15, 41.0, -3.0]]
+strip = [[5.45, 14.19, -2.65], [16.84, 43.88, -2.65]]
 size = [3.4, 1.7]
 up = [0.0, 0.0, 1.0]
 [[shape]]
@@ -603,7 +573,7 @@ mass = 0.0005
 name = "earth lug, tool flange"
 on = "J6"
 frame = "earth way"
-box = [[29.2, -4.0, 0.0], [37.2, 4.0, 4.5]]
+box = [[16.5, -3.5, -4.3], [23.5, 3.5, -0.5]]
 mass = 0.001
 [[shape]]
 name = "earth lug, base plate"
@@ -902,13 +872,6 @@ not_with = "boards"
 on = "bench"
 box = [[-120.0, 50.0, 12.0], [-95.0, 70.0, 18.0]]
 mass = 0.006
-[[shape]]
-name = "motion sensor at the tool"      # with the gripper; the hotend's board has its own (assumed)
-on = "J6"
-fitted = "gripper"
-frame = "gripper"
-box = [[-10.0, 34.0, 47.9], [10.0, 50.0, 53.9]]
-mass = 0.004
 
 [[shape]]
 name = "camera, Wi-Fi"      # Waveshare ESP32-S3-CAM-OV5640: 37 x 37 (its drawing), 10 thick with the lens (assumed)
@@ -932,33 +895,33 @@ frame = "camera"
 box = [[-6.0, -49.0, -4.0], [6.0, -21.0, 4.0]]
 mass = 0.006
 [[shape]]
-name = "camera bracket"     # printed in one piece, 4 thick: this behind either camera, the foot on the flange's rim, and two webs past
-on = "J6"                   # the rim (assumed). The wires come out beside the foot
+name = "camera bracket"     # printed in one piece, 4 thick: this behind either camera, the foot on the flange's ear, and two webs past
+on = "J6"                   # its end (assumed). The wires come out under the foot
 fitted = ["camera", "wired camera"]
 frame = "camera"
 box = [[-12.0, -21.0, -15.6], [23.0, 12.0, -11.6]]
 mass = 0.010
 
 [[shape]]
-name = "camera bracket, foot"   # on the flange's rim
+name = "camera bracket, foot"   # on the flange's ear, over the slot its wires lie in
 on = "J6"
 fitted = ["camera", "wired camera"]
 frame = "camera foot"
-box = [[29.3, -10.0, 0.0], [46.0, 10.0, 4.0]]
+box = [[40.5, -11.0, -0.3], [48.0, 11.0, 3.7]]
 mass = 0.002
 [[shape]]
 name = "camera bracket, web 1"
 on = "J6"
 fitted = ["camera", "wired camera"]
 frame = "tool face"
-box = [[-0.5, 45.2, -5.0], [6.0, 54.0, 0.0]]
+box = [[-0.5, 47.0, 0.1], [7.5, 54.0, 3.7]]
 mass = 0.001
 [[shape]]
 name = "camera bracket, web 2"
 on = "J6"
 fitted = ["camera", "wired camera"]
 frame = "tool face"
-box = [[13.0, 45.2, -5.0], [20.5, 54.0, 0.0]]
+box = [[13.0, 46.9, -5.3], [20.5, 54.0, 0.1]]
 mass = 0.001
 [[shape]]
 name = "fixed camera"       # a USB camera (assumed)
@@ -971,278 +934,306 @@ on = "bench"
 box = [[935.0, 650.0, 0.0], [965.0, 680.0, 840.0]]
 mass = 0.8
 
-# ================================================================ what every tool has
+# ================================================================ the quick mount, on the arm's side. Tool flange and lock ring are our own metal
 
 [[shape]]
-name = "tool plug, arm side"            # Amass XT30(2+2): 24 V, return, CAN; both halves, plugged in
+name = "tool mount, seat pin 1"      # Ø6 x 10, two under each of the tool's balls
 on = "J6"
-frame = "tool plug"
-box = [[-1.0, -7.8, 3.2], [4.6, 7.8, 23.2]]
-mass = 0.006
-
-[[shape]]
-name = "tool plug, holder"      # printed, on the flange's rim; the wires come up through it
-not_with = "boards"
-on = "J6"
-frame = "tool plug"
-box = [[-3.3, -9.6, 0.0], [6.9, 9.6, 3.2]]
-mass = 0.003
-[[shape]]
-name = "tool plug, holder, ear 1"
-not_with = "boards"
-on = "J6"
-frame = "tool plug"
-box = [[-5.15, 9.7, 0.0], [6.9, 15.3, 3.2]]
-mass = 0.0005
-[[shape]]
-name = "tool plug, holder, ear 2"
-not_with = "boards"
-on = "J6"
-frame = "tool plug"
-box = [[-5.15, -15.3, 0.0], [6.9, -9.7, 3.2]]
-mass = 0.0005
-[[shape]]
-name = "gripper, tool plate"
-on = "J6"
-fitted = "gripper"
 frame = "tool face"
-cylinder = [[0.0, 0.0, 0.0], [0.0, 0.0, 8.0], 58.0]     # just covers the gripper's motor
-mass = 0.057
+cylinder = [[3.47, 28.42, -0.8], [2.94, 38.41, -0.8], 6.0]
+mass = 0.0022
 [[shape]]
-name = "gripper, tool plate, lobe 1"
+name = "tool mount, seat pin 2"
 on = "J6"
-fitted = "gripper"
 frame = "tool face"
-cylinder = [[28.26, -19.79, 0.0], [28.26, -19.79, 8.0], 13.0]
-mass = 0.003
+cylinder = [[-6.42, 27.9, -0.8], [-6.94, 37.89, -0.8], 6.0]
+mass = 0.0022
 [[shape]]
-name = "gripper, tool plate, lobe 2"
+name = "tool mount, seat pin 3"
 on = "J6"
-fitted = "gripper"
 frame = "tool face"
-cylinder = [[-8.93, 33.32, 0.0], [-8.93, 33.32, 8.0], 13.0]
-mass = 0.003
+cylinder = [[-26.35, -11.21, -0.8], [-34.73, -16.65, -0.8], 6.0]
+mass = 0.0022
 [[shape]]
-name = "gripper, tool plate, lobe 3"
+name = "tool mount, seat pin 4"
 on = "J6"
-fitted = "gripper"
 frame = "tool face"
-cylinder = [[-13.76, -31.64, 0.0], [-13.76, -31.64, 8.0], 13.0]
-mass = 0.003
+cylinder = [[-20.95, -19.51, -0.8], [-29.34, -24.96, -0.8], 6.0]
+mass = 0.0022
 [[shape]]
-name = "gripper, tool plate, tool screw 1"      # M6 x 16, on three lobes of the plate, 34.5 mm out: its
-                                                # head is sunk 2 mm and clears the motor by 1 mm. None on the side the nozzle points to
+name = "tool mount, seat pin 5"
 on = "J6"
-fitted = "gripper"
 frame = "tool face"
-cylinder = [[28.26, -19.79, 8.0], [28.26, -19.79, 12.0], 10.0]
-mass = 0.008
+cylinder = [[22.88, -17.21, -0.8], [31.79, -21.75, -0.8], 6.0]
+mass = 0.0022
 [[shape]]
-name = "gripper, tool plate, tool screw 2"
+name = "tool mount, seat pin 6"
 on = "J6"
-fitted = "gripper"
 frame = "tool face"
-cylinder = [[-8.93, 33.32, 8.0], [-8.93, 33.32, 12.0], 10.0]
-mass = 0.008
+cylinder = [[27.37, -8.39, -0.8], [36.28, -12.93, -0.8], 6.0]
+mass = 0.0022
 [[shape]]
-name = "gripper, tool plate, tool screw 3"
+name = "tool mount, disc springs 1"      # three of 12.5 x 6.2 x 0.35 in a row, as high as with a tool locked
 on = "J6"
-fitted = "gripper"
 frame = "tool face"
-cylinder = [[-13.76, -31.64, 8.0], [-13.76, -31.64, 12.0], 10.0]
-mass = 0.008
-
-# ================================================================ the gripper
-
+cylinder = [[-14.9, 30.56, -7.2], [-14.9, 30.56, -5.9], 12.5]
+bore = 6.2
+mass = 0.0008
 [[shape]]
-name = "gripper, motor"     # Damiao DM-J4310-2EC: 57 x 46 mm, 300 g (seller's sheet)
+name = "tool mount, disc springs 2"
 on = "J6"
-fitted = "gripper"
-frame = "gripper"
-cylinder = [[0.0, 0.0, 8.0], [0.0, 0.0, 54.0], 57.0]
-mass = 0.30
-[[shape]]
-name = "gripper, motor plug"            # in the motor's side, near its back (its drawing); 24 V and CAN (size assumed)
-on = "J6"
-fitted = "gripper"
 frame = "tool face"
-box = [[-8.0, -50.5, 8.5], [8.0, -28.4, 17.0]]
-mass = 0.006
+cylinder = [[-18.27, -28.68, -7.2], [-18.27, -28.68, -5.9], 12.5]
+bore = 6.2
+mass = 0.0008
 [[shape]]
-name = "gripper, rails and racks"       # opens 85 mm: two racks on one pinion (assumed)
+name = "tool mount, disc springs 3"
 on = "J6"
-fitted = "gripper"
-frame = "gripper"
-box = [[-15.0, -62.0, 54.0], [15.0, 62.0, 74.0]]
-mass = 0.11
-[[shape]]
-name = "gripper, finger +"  # printed. The two slide apart along y; drawn closed on the powder cup's handle, 23.5 wide
-on = "J6"
-fitted = "gripper"
-not_with = "moving fingers"
-frame = "gripper"
-box = [[-8.0, 11.75, 74.0], [8.0, 16.75, 109.0]]
-mass = 0.02
-[[shape]]
-name = "gripper, finger +, ledge"       # a millimetre under the handle: the cup cannot tip over when the grip is weak
-on = "J6"
-fitted = "gripper"
-not_with = "moving fingers"
-frame = "gripper"
-box = [[-10.85, 1.75, 82.0], [-7.85, 16.75, 109.0]]
-mass = 0.003
-[[shape]]
-name = "gripper, finger -"
-on = "J6"
-fitted = "gripper"
-not_with = "moving fingers"
-frame = "gripper"
-box = [[-8.0, -16.75, 74.0], [8.0, -11.75, 109.0]]
-mass = 0.02
-[[shape]]
-name = "gripper, spring"    # closes the jaws with 10 N when the power goes (assumed)
-on = "J6"
-fitted = "gripper"
-frame = "gripper"
-cylinder = [[-19.5, -40.0, 64.0], [-19.5, 40.0, 64.0], 9.0]
-mass = 0.015
-
-# ================================================================ the hotend tool
-
-[[shape]]
-name = "hotend, tool plate"
-on = "J6"
-fitted = "hotend"
 frame = "tool face"
-cylinder = [[0.0, 0.0, 0.0], [0.0, 0.0, 8.0], 58.0]     # just covers the gripper's motor
-mass = 0.057
+cylinder = [[33.63, -5.03, -7.2], [33.63, -5.03, -5.9], 12.5]
+bore = 6.2
+mass = 0.0008
 [[shape]]
-name = "hotend, tool plate, lobe 1"
+name = "tool mount, washer 1"      # wider than the ring's slot, which the screw's head is not
 on = "J6"
-fitted = "hotend"
 frame = "tool face"
-cylinder = [[28.26, -19.79, 0.0], [28.26, -19.79, 8.0], 13.0]
-mass = 0.003
+cylinder = [[-14.9, 30.56, -11.5], [-14.9, 30.56, -10.7], 9.0]
+bore = 3.2
+mass = 0.0004
 [[shape]]
-name = "hotend, tool plate, lobe 2"
+name = "tool mount, washer 2"
 on = "J6"
-fitted = "hotend"
 frame = "tool face"
-cylinder = [[-8.93, 33.32, 0.0], [-8.93, 33.32, 8.0], 13.0]
-mass = 0.003
+cylinder = [[-18.27, -28.68, -11.5], [-18.27, -28.68, -10.7], 9.0]
+bore = 3.2
+mass = 0.0004
 [[shape]]
-name = "hotend, tool plate, lobe 3"
+name = "tool mount, washer 3"
 on = "J6"
-fitted = "hotend"
 frame = "tool face"
-cylinder = [[-13.76, -31.64, 0.0], [-13.76, -31.64, 8.0], 13.0]
-mass = 0.003
+cylinder = [[33.63, -5.03, -11.5], [33.63, -5.03, -10.7], 9.0]
+bore = 3.2
+mass = 0.0004
 [[shape]]
-name = "hotend, tool plate, lobe 4"         # round the second of the two pins that place it (CAD/dims.py TOOL_PINS)
+name = "contact block"      # our own round board with spring pins, in a printed body (assumed): 24 V, CAN, earth, tool present
 on = "J6"
-fitted = "hotend"
 frame = "tool face"
-cylinder = [[-18.78, 24.03, 0.0], [-18.78, 24.03, 8.0], 10.0]
+cylinder = [[0.0, 0.0, -8.3], [0.0, 0.0, -0.3], 28.0]
+mass = 0.01
+[[shape]]
+name = "contact block, ear 1"
+on = "J6"
+frame = "contact block"
+box = [[14.0, -3.4, -6.3], [22.3, 3.4, -3.3]]
+mass = 0.0003
+[[shape]]
+name = "contact block, ear 2"
+on = "J6"
+frame = "contact block"
+box = [[-22.3, -3.4, -6.3], [-14.0, 3.4, -3.3]]
+mass = 0.0003
+[[shape]]
+name = "lock switch"      # 12.8 x 6.5 x 5.8, with a lever whose bent end is round (Omron D2F-01L3)
+on = "J6"
+frame = "lock switch"
+box = [[16.5, -6.4, -11.3], [23.0, 6.4, -5.5]]
 mass = 0.001
 [[shape]]
-name = "hotend, tool plate, tool screw 1"
+name = "lock switch, lever"      # pressed by the ring's bore only when the ring is all the way round
 on = "J6"
-fitted = "hotend"
-frame = "tool face"
-cylinder = [[28.26, -19.79, 8.0], [28.26, -19.79, 12.0], 10.0]
-mass = 0.008
+frame = "lock switch"
+box = [[23.0, -6.4, -9.9], [25.4, 5.4, -6.9]]
+mass = 0.0002
+
+# ================================================================ every tool's back half: the tool plate (CAD/wrist), here as an outline, with its three balls
+# and three shoulder screws. Four M6 in its front take a bought tool. A new tool puts its own name into their `fitted`
+
 [[shape]]
-name = "hotend, tool plate, tool screw 2"
+name = "tool plate"
 on = "J6"
-fitted = "hotend"
+fitted = ["tool plate", "hotend"]
 frame = "tool face"
-cylinder = [[-8.93, 33.32, 8.0], [-8.93, 33.32, 12.0], 10.0]
-mass = 0.008
+cylinder = [[0.0, 0.0, 0.0], [0.0, 0.0, 8.0], 56.0]
+bore = 31.5
+mass = 0.031
 [[shape]]
-name = "hotend, tool plate, tool screw 3"
+name = "tool plate, lobe 1"      # round a shoulder screw
 on = "J6"
-fitted = "hotend"
+fitted = ["tool plate", "hotend"]
 frame = "tool face"
-cylinder = [[-13.76, -31.64, 8.0], [-13.76, -31.64, 12.0], 10.0]
-mass = 0.008
+cylinder = [[20.46, 27.15, 0.0], [20.46, 27.15, 8.0], 13.0]
+mass = 0.003
 [[shape]]
-name = "hotend, frame"      # printed, joins plate, extruder and hotend (assumed)
+name = "tool plate, lobe 2"
+on = "J6"
+fitted = ["tool plate", "hotend"]
+frame = "tool face"
+cylinder = [[-33.26, 7.07, 0.0], [-33.26, 7.07, 8.0], 13.0]
+mass = 0.003
+[[shape]]
+name = "tool plate, lobe 3"
+on = "J6"
+fitted = ["tool plate", "hotend"]
+frame = "tool face"
+cylinder = [[13.28, -31.3, 0.0], [13.28, -31.3, 8.0], 13.0]
+mass = 0.003
+[[shape]]
+name = "tool plate, lobe 4"      # round a ball, which it weighs with it; under it room for the two pins
+on = "J6"
+fitted = ["tool plate", "hotend"]
+frame = "tool face"
+cylinder = [[-1.78, 33.95, 2.8], [-1.78, 33.95, 8.0], 13.0]
+mass = 0.0045
+[[shape]]
+name = "tool plate, lobe 5"
+on = "J6"
+fitted = ["tool plate", "hotend"]
+frame = "tool face"
+cylinder = [[-28.51, -18.52, 2.8], [-28.51, -18.52, 8.0], 13.0]
+mass = 0.0045
+[[shape]]
+name = "tool plate, lobe 6"
+on = "J6"
+fitted = ["tool plate", "hotend"]
+frame = "tool face"
+cylinder = [[30.29, -15.44, 2.8], [30.29, -15.44, 8.0], 13.0]
+mass = 0.0045
+[[shape]]
+name = "tool plate, lobe 7"      # with the thread for the tool's earth lug
+on = "J6"
+fitted = ["tool plate", "hotend"]
+frame = "tool face"
+cylinder = [[-9.94, -32.51, 0.0], [-9.94, -32.51, 8.0], 13.0]
+mass = 0.0015
+[[shape]]
+name = "tool plate, shoulder screw 1"      # Ø5 x 10 with an M4 thread, which is all in the plate
+on = "J6"
+fitted = ["tool plate", "hotend"]
+frame = "tool face"
+cylinder = [[20.46, 27.15, -10.0], [20.46, 27.15, 0.0], 5.0]
+mass = 0.0023
+[[shape]]
+name = "tool plate, shoulder screw 1, head"
+on = "J6"
+fitted = ["tool plate", "hotend"]
+frame = "tool face"
+cylinder = [[20.46, 27.15, -14.0], [20.46, 27.15, -10.0], 9.0]
+mass = 0.002
+[[shape]]
+name = "tool plate, shoulder screw 2"
+on = "J6"
+fitted = ["tool plate", "hotend"]
+frame = "tool face"
+cylinder = [[-33.26, 7.07, -10.0], [-33.26, 7.07, 0.0], 5.0]
+mass = 0.0023
+[[shape]]
+name = "tool plate, shoulder screw 2, head"
+on = "J6"
+fitted = ["tool plate", "hotend"]
+frame = "tool face"
+cylinder = [[-33.26, 7.07, -14.0], [-33.26, 7.07, -10.0], 9.0]
+mass = 0.002
+[[shape]]
+name = "tool plate, shoulder screw 3"
+on = "J6"
+fitted = ["tool plate", "hotend"]
+frame = "tool face"
+cylinder = [[13.28, -31.3, -10.0], [13.28, -31.3, 0.0], 5.0]
+mass = 0.0023
+[[shape]]
+name = "tool plate, shoulder screw 3, head"
+on = "J6"
+fitted = ["tool plate", "hotend"]
+frame = "tool face"
+cylinder = [[13.28, -31.3, -14.0], [13.28, -31.3, -10.0], 9.0]
+mass = 0.002
+# The toolhead: outlines of the mock-up drawn from the makers' models (2026-12-25), 0.27 kg, and a bracket that joins it to the tool plate, not drawn yet
+# (assumed). Its board and wires have no place yet. Nearer the bare plate than 25 mm it cannot lean 30 degrees: its duct touches at 25
+[[shape]]
+name = "hotend, frame"      # its foot on the tool plate's four M6
 on = "J6"
 fitted = "hotend"
 frame = "tool face"
-box = [[-21.4, -12.0, 8.0], [-10.0, 12.0, 37.0]]
+box = [[-25.0, -25.0, 8.0], [25.0, 25.0, 16.0]]
 mass = 0.05
 [[shape]]
-name = "hotend, frame, plate"            # between extruder and hotend
+name = "hotend, frame, plate"      # between extruder and hotend, and on to the foot
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[-42.0, -28.0, -30.9], [14.0, 28.0, -26.8]]
-mass = 0.015
+box = [[-24.2, -30.0, -8.5], [43.0, 12.0, -1.5]]
+mass = 0.045
 [[shape]]
-name = "hotend"             # Phaetus Rapido HF, 115 W: 22.3 x 79.2 mm, 50.5 g (seller's sheet); its tip is at z = 52.5
+name = "hotend"      # Phaetus Rapido HF, 115 W
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-cylinder = [[0.0, 0.0, -26.7], [0.0, 0.0, 22.0], 22.3]
-mass = 0.030
+cylinder = [[0.0, 0.0, -1.5], [0.0, 0.0, 24.5], 22.4]
+mass = 0.03
 [[shape]]
-name = "hotend, heater"
+name = "hotend, heater"      # in its silicone sock
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-cylinder = [[0.0, 0.0, 22.0], [0.0, 0.0, 47.0], 20.0]
-mass = 0.018
-hot = 6.0                   # in its silicone sock
+cylinder = [[0.0, 0.0, 24.5], [0.0, 0.0, 47.3], 21.0]
+mass = 0.014
+hot = 6.0
 [[shape]]
 name = "nozzle"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-cylinder = [[0.0, 0.0, 47.0], [0.0, 0.0, 52.5], 5.0]
+cylinder = [[0.0, 0.0, 47.3], [0.0, 0.0, 52.5], 5.0]
 mass = 0.003
 hot = 6.0
 [[shape]]
-name = "hotend, heatsink fan"           # 40 x 40 x 10
+name = "hotend, heater's plug"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[-21.3, -20.0, -26.0], [-11.3, 20.0, 14.0]]
-mass = 0.012
+box = [[9.0, 6.0, 24.5], [23.0, 15.0, 35.1]]
+mass = 0.002
 [[shape]]
-name = "hotend, cooling fan"            # 5015 blower: 51 x 51 x 15
+name = "hotend, heatsink fan"      # 30 x 30 x 10, and its shroud
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[-40.0, -35.5, -26.7], [11.0, -20.5, 24.0]]
-mass = 0.025
+box = [[-15.0, 12.0, -7.5], [15.0, 25.0, 24.5]]
+mass = 0.0126
 [[shape]]
-name = "hotend, duct"       # printed (assumed). It ends 18 above the tip: a nozzle leaning 30 degrees needs that
+name = "hotend, cooling fan"      # blower, 40 x 40 x 20 (GDB4020)
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[-8.0, -28.0, 24.0], [8.0, -20.5, 34.0]]
-mass = 0.008
+box = [[-23.4, -37.9, -1.5], [17.7, -16.0, 32.9]]
+mass = 0.022
 [[shape]]
-name = "extruder"           # Orbiter 2 class: 0.15 kg (sellers' sheets), size of the older one, which is larger
+name = "hotend, duct"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[-42.0, -28.0, -78.0], [14.0, 28.0, -31.0]]
-mass = 0.15
+box = [[-12.4, -34.7, 32.9], [16.2, -14.0, 42.8]]
+mass = 0.0037
 [[shape]]
-name = "extruder, tool board"           # Fly SHT36 class: 51 x 36 (its older version's page), 12 with parts (assumed)
+name = "extruder"      # Bondtech LGX Lite
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[-36.0, 28.1, -79.0], [0.0, 40.1, -28.0]]
-mass = 0.02
+box = [[-20.0, -15.4, -53.0], [19.6, 6.2, -8.5]]
+mass = 0.048
+[[shape]]
+name = "extruder, motor"
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-19.1, -34.9, -46.7], [19.1, -15.4, -8.5]]
+mass = 0.093
 [[shape]]
 name = "filament path, tube at the extruder"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-wire = [[0.0, 0.0, -78.0], [0.0, 0.0, -108.0]]
+wire = [[0.0, 0.0, -53.0], [0.0, 0.0, -83.0]]
 thick = 4.0
 per_metre = 20.0
 [[shape]]

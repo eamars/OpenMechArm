@@ -28,7 +28,7 @@ import dims
 import mounts
 import order
 import solids
-from screws import SCREWS
+from screws import SCREWS, WASHER
 
 KEY_LONG = 90.0             # an ordinary hex key's long arm with the hand on it
 TAP = (28.0, 16.0)          # how far an ordinary short tap (M3: 56 mm in all) stands out of its hole, and the room its holder takes behind that
@@ -70,7 +70,7 @@ def screw_places(group, drawn, joints):
         at = [p for p in at if not any(np.linalg.norm(np.cross(q - p, into)) < .3 and (q - p) @ into < 0 for q in over)]
         ring = [p for g in SCREWS if g[8] and g[5:7] == (part, d) for p in seats(drawn[part], d, g[9], joints[g[8][0]], g[8][1])]
         at = [p for p in at if not any(np.linalg.norm(np.cross(q - p, into)) < .3 for q in ring)]      # screws on a circle of their own, where they are the same size
-    return at, into
+    return [p - WASHER.get(name, 0.0) * into for p in at], into
 
 
 @lru_cache
@@ -223,7 +223,7 @@ def mounted(i):
                 pad = solids.cylinder(at - .1 * into, at - .6 * into, mounts.THREAD[thread] + (0 if pin else 1))
                 if sum(solids.common(pad, s) for s in all_[t]) < .95 * solids.volume(pad):
                     wrong.append(f"{where}: {t} does not cover it")
-        if pin or "tool screw" in thread:     # room.py tries their keys
+        if pin:
             continue
         head = solids.cylinder(at - .5 * into, at - 12 * into, mounts.HEAD[thread])
         shaft = solids.cylinder(at - .5 * into, at - KEY_LONG * into, mounts.KEY[thread])

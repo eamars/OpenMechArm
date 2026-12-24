@@ -276,8 +276,14 @@ def bought(fitted=()):
     return out
 
 
+def tool_parts():
+    """The drawn parts that are only there with a tool on."""
+    arm = tomllib.loads((REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))
+    return {p["name"]: step(CAD / f"{p['step']}.step") for p in arm["tool_part"]}
+
+
 def parts():
-    """Every drawn part by name, as arm.toml lists them, the base post copied to its four places."""
+    """Every drawn part on the arm by name, as arm.toml lists them, the base post copied to its four places."""
     import dims
     arm = tomllib.loads((REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))
     out = {p["name"]: step(CAD / f"{p['step']}.step") for p in arm["part"] if not p["name"].startswith("base post")}

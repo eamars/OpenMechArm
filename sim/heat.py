@@ -58,7 +58,7 @@ METAL = [("base", ("base plate", "base top", "base post 1", "base post 2", "base
          ("forearm", ("forearm", "forearm end wall"), "J4", "J3"),
          ("wrist bracket 1", ("wrist bracket 1",), "J5", "J4"),
          ("wrist bracket 2", ("wrist bracket 2",), "J6", "J5"),
-         ("tool flange", ("tool flange",), None, "J6")]
+         ("tool flange", ("tool flange", "lock ring"), None, "J6")]
 OVER_THE_PLATE = ("wrist bracket 1", "wrist bracket 2", "tool flange", "J5", "J6")
 LONG = {"upper arm": 300.0, "forearm": 232.0}      # mm between the joints' axes, for how much a bar grows
 

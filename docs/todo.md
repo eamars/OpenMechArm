@@ -8,7 +8,7 @@ The one list. A line goes when it is done; git keeps it. What has to be bought a
 - [ ] The skin is designed again (owner, 2026-12-24); the old covers are out. All sections have their first shape; once the owner has settled it: what holds each piece, the camera holders' way out (they go through the shoulder's shell and touch the base's top edge), the skin's shapes in the simulator, how it is split and printed, the air slots, and the forearm board's room, as the skin takes two corners of the block kept for it. **Before the metal is ordered:** only the upper arm and the forearm have threads to spare for it, the other parts need holes. With it: seats for two small fans, 1.5 mm to the boards, and the loads summed again with its weight.
 - [ ] The review of fasteners and small parts, with the owner ([`fasteners.md`](fasteners.md)). What is left: the tools' and cameras' screws. Closed when each is decided and drawn.
 - [ ] **The milled parts go through real CAM before the metal is settled (owner, 2026-12-24).** Today's clampings and minutes come from our own cutting simulation (`CAD/mill.py`), with assumed feeds and without a look at how a part is held. The forearm's third clamping, which skims its seat on the elbow joint, is **not approved**; the shoulder bracket's and wrist bracket 1's are weighed again with it. Closed when every milled part has tool paths and a way to be held, the parts are changed for what that shows, and the owner has approved the clampings.
-- [ ] The finishing pass on the milled parts, once every part's bulk shape is settled (owner, 2026-12-24): the edges that wires bend over. On the tool flange these are the ends of its two slots at the rim: a 1 mm bevel there. Until then `check.py` has that one check red. With it: the shoulder bracket's two front edges, which sweep over the base, and the 0.5 mm lead-in of its rim; wrist bracket 1's bevels, whose ends leave two slivers 0.6 mm wide. Closed when no wire lies against a sharp edge (`python CAD/room.py`).
+- [ ] The finishing pass on the milled parts, once every part's bulk shape is settled (owner, 2026-12-24): the edges that wires bend over. On the tool flange it is the inner mouth of the camera wires' slot: a 1 mm bevel there. Until then `check.py` has that one check red. With it: the shoulder bracket's two front edges, which sweep over the base, and the 0.5 mm lead-in of its rim; wrist bracket 1's bevels, whose ends leave two slivers 0.6 mm wide. Closed when no wire lies against a sharp edge (`python CAD/room.py`).
 - [ ] Shop drawings, with the notes of [`mechanics.md`](mechanics.md) and the table of [`accuracy.md`](accuracy.md). An independent reviewer checks each against the STEP file and the joint's drawing.
 - [ ] The centring plug, one piece with two ends, drawn and ordered with the parts: each diameter 0.02 to 0.05 mm under its bore, nearer 0.05, as nothing here can turn it down.
 - [ ] The owner has nothing yet: no bench, no tools, no small parts (2026-12-24). Every one has its line in `BOM.csv` with a size; no product is chosen yet. If the bench bought has a top of another thickness than 30 mm, its eight M8 change: 20 mm longer than the top is thick.
@@ -19,9 +19,11 @@ The one list. A line goes when it is done; git keeps it. What has to be bought a
 - [ ] A camera chosen, and its printed head, the posts and the yoke drawn as parts. Then `python CAD/fasteners.py` prints "first value" beside none of their screws.
 - [ ] The shoulder cameras' cables, and those of the low ones, drawn.
 - [ ] A holder or clamp within 30 mm of each friction plug, and that rule in `CAD/room.py`.
-- [ ] The tool plug's printed holder: it also has to clamp the wires in the tool flange's slot, as the steel clip there is gone.
+- [ ] **The contact block, the pad board and the lock switch laid out before the tool flange and the tool plate are ordered.** Their room is only just enough: 8 mm of height for spring pins, board and wires, and a pocket for the switch. The first tool needs all three, and the switch's own drawing has to be read.
+- [ ] A gripper drawn for the tool plate, before the plate is ordered: the first one's motor covered the four M6. Closed when it bolts on and both powder jobs run in `check.py` again.
+- [ ] The bracket that tilts the toolhead by 25° against the tool plate, drawn as a part. In the simulator it is a box.
+- [ ] The tool mount's small parts chosen: disc springs, shoulder screws, rollers, balls, switch, epoxy. The shop's own tolerance on the shoulder's length is asked for.
 - [ ] Small pieces that have no line in `BOM.csv` yet (found 2026-12-24). Each gets one, or a reason why not:
-  - the gripper: the pinion between its two racks, and the screws of its motor, rail and fingers
   - the cameras: the screws that hold each to its mount, once the camera is chosen
 - [ ] Each of our boards laid out inside its room (the owner).
 - [ ] A thin sleeve over the four safety wires through the bores of J1 to J3, so that the trunk cannot rub through to them. It fits: J1 would be 38 % full.
@@ -61,7 +63,7 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 - [ ] The UPS's plug pulled at the wall, holding 2 kg and moving. Then the emergency stop with the safety line left connected.
 - [ ] The converter on the forearm with the skin on, 30 minutes at a long print's load: below 60 °C beside J3 and J4.
 - [ ] The gripper with the power cut: a full cup stays held, upright, for a minute.
-- [ ] A tool taken off and put back ten times: the tip returns within 0.06 mm.
+- [ ] A tool taken off and put back ten times: the tip returns within 0.06 mm. The ring turned by hand 200 times: how deep is the heads' track?
 
 ## 5. When the controller is written
 
@@ -71,6 +73,7 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 - [ ] Every joint's temperature read, long holds handed to the brakes, the two bars' lengths corrected for warmth.
 - [ ] The measuring of the arm, if the owner takes it.
 - [ ] Path and extruder driven by one program on one clock.
+- [ ] The arm changes its tools by itself. A printed holder on the bench: the tool hangs down into a fork that lets it turn, two pegs catch the lock ring's two ends, J6 turns 30° and the arm lifts off. Two pegs, as a single one would push the arm aside. Arm and tools stay as they are. Closed after 100 changes in a row without a hand.
 
 ## 6. Parked by the owner, 2026-12-23
 

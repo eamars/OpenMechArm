@@ -139,14 +139,20 @@ do = "J6 into wrist bracket 2, its power sockets away from the bracket's floor, 
 adds = ["J6", "J6 plug, power", "J6 plug, cap", "J6 plug, CAN", "J6 plug, CAN 2", "J6 plug, safety", "J6 plug, safety 2", "wires, power to J6"]
 screws = ["J6 to wrist bracket 2"]
 [[step]]
+apart = "mount"
+do = "The tool mount, beside the arm. The six short rollers into the tool flange's three pockets, in epoxy. Before it sets, a loose Ø8 ball is pressed between each pair, so that they lie on the floor and against the pocket's sides, and stays there a day under a weight, greased so that it comes off again. The flange face down: three disc springs onto each of its three posts, a little grease on them: the first with its wide rim away from the flange, the next the other way round, the last like the first. The lock ring over the posts, its ramps up, greased. On each post a wide washer and an M3 x 10, thread glue on it, 1.2 N·m: washer and post are metal on metal, and the ring turns by hand and springs back when pressed"
+adds = ["tool flange", "lock ring", "tool mount, seat pin*", "tool mount, disc springs*", "tool mount, washer*"]
+screws = ["lock ring's stops"]
+[[step]]
 apart = "wrist"
-do = "The tool flange onto J6, centred by the plug: eight screws. The plug out, the wires through J6 and flat into the flange's middle. The earth lug at the rim, beside the plug's place"
-adds = ["tool flange", "wires, through J6", "earth lug, tool flange", "wires, flat in the tool flange's middle", "wires, J6 to the tool flange"]
+takes = ["mount"]
+do = "The tool flange onto J6, centred by the plug: eight screws. The plug out, the wires through J6 and flat into the flange's middle. The earth lug and the lock switch in their pockets. The switch is set with the ring shut: moved outwards until it clicks, then 0.3 mm more. It has to click back before the ring has opened by 5 degrees"
+adds = ["wires, through J6", "earth lug, tool flange", "lock switch", "lock switch, lever", "wires, flat in the tool flange's middle", "wires, J6 to the tool flange"]
 screws = ["tool flange to J6"]
 [[step]]
 apart = "wrist"
-do = "The wires into the flange's slot and up through the holder. Only now solder the tool plug onto them, and press it into the holder. Then run the three wrist joints once, here on the bench, on a bench lead: power, CAN and safety into J4's first sockets. The arm's own plugs for those come later, in the forearm. Leave J4 and J6 at their zeros and J5 a quarter turn aside"
-adds = ["tool plug, holder", "tool plug, holder, ear 1", "tool plug, holder, ear 2", "flange board", "flange board, ear 1", "flange board, ear 2", "flange board, parts", "tool plug, arm side", "wires, flat in the tool flange's slot, to the plug", "wires, flat, up into the tool plug"]
+do = "The wires up into the contact block: pulled 40 mm forward through the wrist, soldered onto it only now, pulled back, then the block screwed down by its two ears. Then run the three wrist joints once, here on the bench, on a bench lead: power, CAN and safety into J4's first sockets. The arm's own plugs for those come later, in the forearm. Leave J4 and J6 at their zeros and J5 a quarter turn aside"
+adds = ["contact block", "contact block, ear 1", "contact block, ear 2", "wires, flat, up into the contact block"]
 [[step]]
 takes = ["wrist"]
 do = "The wrist onto the forearm as one piece: its wires over the bar first, then the wall's tongue between the fork's two sides, where it carries the wrist, and six screws, thread glue on them, 2 N·m. Prop the forearm from below while pushing. Afterwards the wrist is measured again, as after every time it was off. With J5 a quarter turn aside a driver with a 100 mm bit reaches three of them. For the other three J5 is driven to the other side, the bench lead still on. The prop stays until all six are in. A dummy joint is turned by hand"
@@ -173,8 +179,8 @@ adds = ["camera yoke, root", "camera yoke, spine", "camera yoke, crossbar", "cam
         "base camera post, open side", "base camera post, open side, column",
         "base camera post, upper arm's side", "base camera post, upper arm's side, column"]
 [[step]]
-do = "If a wrist camera is wanted: its wires into their slot, its bracket onto the flange's rim"
-adds = ["wires, flat in the tool flange's middle, to the camera", "wires, flat in the tool flange's slot, to the camera",
+do = "If a wrist camera is wanted: the contact block off, the camera's wires under it and into their slot, the block back on, the bracket onto the flange's ear over them"
+adds = ["wires, flat in the tool flange's middle, to the camera", "wires, flat, up beside the contact block, to the camera", "wires, flat in the tool flange's slot, to the camera",
         "camera bracket", "camera bracket, foot", "camera bracket, web 1", "camera bracket, web 2"]
 [[step]]
 do = "The camera onto its bracket"
@@ -186,8 +192,13 @@ adds = ["base camera, open side", "base camera, open side, lens", "base camera, 
         "shoulder camera, open side", "shoulder camera, open side, lens", "shoulder camera, open side, neck",
         "shoulder camera, upper arm's side", "shoulder camera, upper arm's side, lens", "shoulder camera, upper arm's side, neck"]
 [[step]]
-do = "A tool: three M6 screws with a 5 mm key, the hotend first onto its two pins, then its plug"
-adds = ["gripper*", "hotend*", "nozzle", "extruder", "extruder, tool board", "motion sensor at the tool", "filament path, tube at the extruder"]
+apart = "tool"
+do = "A tool plate, made up once for each tool. Holes clean and free of oil. Three balls into their holes in epoxy, each pressed to the bottom. Three shoulder screws, thread glue on them, 1.5 N·m and no more: the shoulder stands on a narrow ring of aluminium, and its height counts. The pad board onto its ledge, its wires out through the slot. The tool's earth lug onto the thread in the lobe beside the slot, on the tool's side: M3 x 10 with two wide washers under its head"
+adds = ["tool plate*"]
+[[step]]
+takes = ["tool"]
+do = "A tool: the lock ring open, the tool pushed on, where it fits in one position only, and the ring turned until its heads drop into their seats. No key and no plug"
+adds = ["hotend", "hotend, frame*", "hotend, heat*", "hotend, cooling fan", "hotend, duct", "nozzle", "extruder", "extruder, motor", "filament path, tube at the extruder"]
 [[step]]
 do = "On the bench"
 adds = ["fixed camera", "fixed camera, mast", "power box", "emergency stop button", "emergency stop button, head", "hold-to-run button", "controller",

@@ -35,7 +35,7 @@ wrist_layout = "A"
 shoulder_height = 191.0   # J2's axis above the bench
 upper_arm = 300.0         # J2's axis to J3's axis
 forearm = 252.0           # J3's axis to the wrist centre, where J4, J5 and J6's axes meet
-wrist_to_tool_face = 86.9 # wrist centre to the face a tool bolts onto
+wrist_to_tool_face = 91.2 # wrist centre to the face a tool bolts onto
 
 [[joint]]
 name = "J1"
@@ -107,11 +107,11 @@ limit = [-170.0, 170.0]
 speed_limit = 120.0
 torque_limit = 10.0
 
-# The tool face: where a tool bolts on. It turns with J6. Positions that the kinematics takes or
+# The tool face: the back of the plate that every tool has, seated on the quick mount. It turns with J6. Positions that the kinematics takes or
 # gives are of this face: its centre, the direction a tool points (out), and a second direction
 # across it (up) that fixes the tool's turn about `out`.
 [tool_face]
-centre = [638.9, 0.0, 191.0]
+centre = [643.2, 0.0, 191.0]
 out = [1.0, 0.0, 0.0]
 up = [0.0, 0.0, 1.0]
 
@@ -196,8 +196,19 @@ name = "tool flange"
 moves_with = "J6"
 material = "aluminium"
 step = "wrist/tool-flange"
+[[part]]
+name = "lock ring"
+moves_with = "J6"
+material = "steel"
+step = "wrist/lock-ring"
+
+# Drawn too, but only there with a tool on: what it weighs and where it touches is in arm/bought.toml, with each tool.
+[[tool_part]]
+name = "tool plate"
+material = "aluminium"
+step = "wrist/tool-plate"
 
 # The load the arm is sized for: 2 kg with its centre 70 mm beyond the tool face.
 [payload]
 mass = 2.0
-centre = [708.9, 0.0, 191.0]
+centre = [713.2, 0.0, 191.0]

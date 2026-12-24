@@ -2,7 +2,7 @@
 the joints' backs from arm/joints.toml; the stops' pins and rings from CAD/dims.py; the screws from CAD/screws.py.
 
     shapes()                                  what is on every arm and bench
-    shapes({"gripper"})                       and with this fitted
+    shapes({"hotend"})                        and with this fitted
     OPTIONS                                   what can be fitted
 
 Each shape is a dict:
@@ -31,10 +31,10 @@ import placing  # noqa: E402
 import screws  # noqa: E402
 import wiring  # noqa: E402
 
-OPTIONS = ("gripper", "moving fingers", "hotend", "camera", "wired camera", "slip ring", "boards")
+OPTIONS = ("tool plate", "hotend", "camera", "wired camera", "slip ring", "boards")
 HOLES = {"J1": dims.PHU20_CABLE_HOLE, "J2": dims.PHU20_CABLE_HOLE, "J3": dims.ELBOW_CABLE_HOLE} | dict.fromkeys(("J4", "J5", "J6"), dims.CABLE_HOLE)   # over each bore
-FITTINGS = ((), ("gripper", "camera"), ("gripper", "wired camera"), ("hotend",), ("hotend", "camera"), ("hotend", "wired camera"),
-            ("slip ring",), ("boards",), ("boards", "gripper", "wired camera"), ("boards", "hotend", "camera"))    # what is ever fitted together
+FITTINGS = ((), ("tool plate", "camera"), ("tool plate", "wired camera"), ("hotend",), ("hotend", "camera"), ("hotend", "wired camera"),
+            ("slip ring",), ("boards",), ("boards", "tool plate", "wired camera"), ("boards", "hotend", "camera"))    # what is ever fitted together
 
 # the first word that fits gives the colour, in Fusion and in the simulator
 COLOURS = [("cap over", (.75, .75, .78)), ("camera", (.2, .45, .9)), ("sensor", (.3, .8, .3)), ("plug, cap", (.95, .85, .2)), ("plug", (.95, .55, .1)),

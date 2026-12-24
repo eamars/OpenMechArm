@@ -29,6 +29,7 @@ ATTR_GROUP = "OpenMechArm"
 ATTR_JOINT = "joint"
 ATTR_PART = "part"
 DENSITY = 2.70e-6           # kg per mm³, aluminium 6061
+STEEL = {"lock ring": 7.85e-6}      # the parts that are not
 
 
 # ---------------------------------------------------------------- geometry, in mm
@@ -200,15 +201,6 @@ def _cross(a, b):
     return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 
 
-def groove(solid, points, out, wide, deep):
-    """A slot of one width along points on a face, round at every point: what one cutter leaves."""
-    for p in points:
-        solid.cut_cyl(add(p, out, -deep), add(p, out, 1), wide)
-    for a, b in zip(points, points[1:]):
-        along, long = _unit(a, b)
-        solid.cut_slab(add(add(a, along, long / 2), out, (1 - deep) / 2), along, _cross(out, along), long, wide, deep + 1)
-
-
 def bevel_slot(solid, a, b, out, wide, leg):
     """Take the sharp edge off a straight slot with round ends: a and b are the ends' centres on the face."""
     for p in (a, b):
@@ -224,47 +216,35 @@ def bevel_slot(solid, a, b, out, wide, leg):
     solid.cut_solid(tool)
 
 
-def lobe_centres(foot, axis, r, at, wide, root):
-    """A round lobe on a round plate's rim: its own centre in the plane of `foot`, and those of its two roundings into the rim."""
-    out, far = _unit(foot, [p - axis[k] * sum(a * (q - f) for a, q, f in zip(axis, at, foot)) for k, p in enumerate(at)])
-    side = _cross(axis, out)
-    turn = math.acos(((r + root) ** 2 + far ** 2 - (wide + root) ** 2) / (2 * (r + root) * far))
-    return add(foot, out, far), [add(foot, [math.cos(turn) * o + s * math.sin(turn) * q for o, q in zip(out, side)], r + root) for s in (-1, 1)]
+def prism(points, axis, thick):
+    """A straight block over a convex outline: its corners in order, in one plane; `thick` along the axis."""
+    middle = [sum(p[k] for p in points) / len(points) for k in range(3)]
+    reach = 4 * max(math.dist(p, middle) for p in points)
+    s = Solid()
+    along = _unit(points[0], points[1])[0]
+    s.add_slab(add(middle, axis, thick / 2), along, axis, 2 * reach, thick, 2 * reach)
+    for p, q in zip(points, points[1:] + points[:1]):
+        along, _ = _unit(p, q)
+        away = _cross(along, axis)
+        if sum(w * (m - o) for w, m, o in zip(away, middle, p)) > 0:
+            away = [-v for v in away]
+        s.cut_slab(add(add(p, away, reach), axis, thick / 2), along, axis, 6 * reach, thick + 2, 2 * reach)
+    return s
 
 
 def lobe(solid, foot, axis, thick, r, at, wide, root):
     """A round lobe on a round plate's rim (radius r), of radius `wide` about `at`, and `root` the radius where it runs into the rim."""
-    spot, middles = lobe_centres(foot, axis, r, at, wide, root)
-    solid.add_cyl(spot, add(spot, axis, thick), 2 * wide)
-    for middle in middles:              # the rounding's centre; where it touches the rim, and the lobe
-        way = _unit(foot, middle)[0]
-        on_rim, on_lobe = add(foot, way, r), add(middle, _unit(middle, spot)[0], root)
-        along, long = _unit(on_rim, on_lobe)
-        inwards, web = _cross(axis, along), Solid()
-        if sum(p * q for p, q in zip(inwards, way)) > 0:
-            inwards = [-v for v in inwards]
-        web.add_slab(add(add(add(on_rim, along, long / 2), inwards, 2.0), axis, thick / 2), along, inwards, long, 4.0, thick)
+    out, far = _unit(foot, at)
+    side = _cross(axis, out)
+    turn = math.acos(((r + root) ** 2 + far ** 2 - (wide + root) ** 2) / (2 * (r + root) * far))
+    middles = [add(foot, [math.cos(turn) * o + s * math.sin(turn) * q for o, q in zip(out, side)], r + root) for s in (-1, 1)]
+    if (r + root) * math.cos(turn) > far:
+        raise ValueError("the lobe reaches too little past the rim for curves of this radius")
+    web = prism([foot, middles[0], at, middles[1]], axis, thick)
+    for middle in middles:
         web.cut_cyl(add(middle, axis, -1), add(middle, axis, thick + 1), 2 * root)
-        solid.add_solid(web)
-
-
-def slot_corners(solid, a, b, out, wide, deep, ends, r):
-    """Round the two upright corners where a straight slot from a to b (on the face) runs out at b: what the cutter leaves when it goes round
-    them. `ends` is the outline there, one for each side of the slot or one for both: (centre on the face, radius, whether the metal is inside it)."""
-    along, _ = _unit(a, b)
-    side, half = _cross(out, along), wide / 2
-    where = lambda p, way: sum((q - o) * w for q, o, w in zip(p, a, way))
-    at = lambda x, y, z: add(add(add(a, along, x), side, y), out, z)
-    ends = sorted(ends, key=lambda e: where(e[0], side))
-    for s, (q, R, inside) in ((-1, ends[0]), (1, ends[-1])):
-        x, y, reach = where(q, along), s * where(q, side), R - r if inside else R + r
-        up = math.sqrt(reach ** 2 - (half + r - y) ** 2)
-        middle, touch = x + up, y + (half + r - y) * R / reach          # the rounding's centre, and how far out it touches the outline
-        lo, hi = (middle, x + R + 2.0) if inside else (x + up * R / reach - 0.5, middle)
-        tool = Solid()
-        tool.add_slab(at((lo + hi) / 2, s * (half - 0.2 + touch) / 2, (1 - deep) / 2), along, side, hi - lo, touch - half + 0.2, deep + 1)
-        tool.cut_cyl(at(middle, s * (half + r), -deep - 1), at(middle, s * (half + r), 2), 2 * r)
-        solid.cut_solid(tool)
+    solid.add_solid(web)
+    solid.add_cyl(at, add(at, axis, thick), 2 * wide)
 
 
 def quarter_turns(p, k):
@@ -474,7 +454,7 @@ def report(names, joint_names, density=DENSITY):
         lo = [v / MM for v in box.minPoint.asArray()]
         hi = [v / MM for v in box.maxPoint.asArray()]
         com = [v / MM for v in body.physicalProperties.centerOfMass.asArray()]
-        mass = body.volume / MM ** 3 * density
+        mass = body.volume / MM ** 3 * STEEL.get(name, density)
         print(f"{name}: {mass:.3f} kg, centre of mass [{com[0]:.1f}, {com[1]:.1f}, {com[2]:.1f}], "
               f"from [{lo[0]:.1f}, {lo[1]:.1f}, {lo[2]:.1f}] to [{hi[0]:.1f}, {hi[1]:.1f}, {hi[2]:.1f}]")
     things = adsk.core.ObjectCollection.create()

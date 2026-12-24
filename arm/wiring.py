@@ -23,7 +23,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.append(str(HERE))
 STRETCHES = ("bench", "J1", "J2", "J3", "J4", "J5", "J6")
 STARTS = dict(zip(STRETCHES, ("supply box", "J1", "J2", "J3", "forearm board", "J5", "J6")))
-ENDS = dict(zip(STRETCHES, ("J1", "J2", "J3", "forearm board", "J5", "J6", "tool plug")))
+ENDS = dict(zip(STRETCHES, ("J1", "J2", "J3", "forearm board", "J5", "J6", "contact block")))
 BACK = {"J1": "bench", "J2": "J1", "J3": "J2", "J4": "J4", "J5": "J4", "J6": "J5"}     # the stretch that comes to each joint's back
 
 COPPER, SKIN = 8.96e-3, {"silicone": 1.2e-3, "teflon": 2.15e-3}     # g/mm³
@@ -95,8 +95,14 @@ def corners(shapes):
     return out
 
 
-def beside(p, box):
-    q = np.abs(box["axes"].T @ (p - box["at"])) - box["size"] / 2
+def beside(p, hold):
+    if hold["kind"] == "cylinder":
+        a, b = hold["ends"]
+        long = np.linalg.norm(b - a)
+        s = (p - a) @ (b - a) / long
+        q = np.array([abs(s - long / 2) - long / 2, np.linalg.norm(p - a - s * (b - a) / long) - hold["d"] / 2])
+    else:
+        q = np.abs(hold["axes"].T @ (p - hold["at"])) - hold["size"] / 2
     return float(np.linalg.norm(np.maximum(q, 0)))
 
 
@@ -200,7 +206,7 @@ def whole(text, say):
         wrong = [j for j in BACK if served.count(j) != 1]
         say(not wrong, "missing", f"{what}: " + (f"{', '.join(wrong)} not served once" if wrong else "reaches every joint once"))
     ways = {w["name"]: w.get("through", []) for w in text["line"]}
-    for name, need in (("48 V trunk", "J3"), ("24 V tool", "J6"), ("CAN C", "J6"), ("camera 5 V", "J6"), ("earth", "J6")):
+    for name, need in (("48 V trunk", "J3"), ("24 V tool", "J6"), ("tool present", "J6"), ("CAN C", "J6"), ("camera 5 V", "J6"), ("earth", "J6")):
         if need not in ways.get(name, []):
             say(False, "missing", f"{name} does not reach the {ENDS[need]}")
     joined = {"earth"}
@@ -365,7 +371,7 @@ def main() -> int:
         table(("wired camera",))
         return 0
     failed = 0
-    for fitted in ((), ("gripper", "wired camera"), ("slip ring",)):
+    for fitted in ((), ("tool plate", "wired camera"), ("slip ring",)):
         print(" + ".join(fitted) or "nothing fitted")
         found = check(fitted)
         failed += sum(not ok for ok, *_ in found)

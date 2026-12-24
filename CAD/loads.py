@@ -34,9 +34,8 @@ sys.path.insert(0, str(REPO / "sim"))
 
 import dims as D  # noqa: E402
 import dynamics  # noqa: E402
-import mounts  # noqa: E402
 import sizing  # noqa: E402
-import solids  # noqa: E402
+import tool_mount  # noqa: E402
 
 YIELD = 275.0        # MPa, 6061-T6
 BEARING = 386.0      # MPa, 6061-T6 under a screw head
@@ -128,11 +127,12 @@ def main() -> int:
     out.append(("base", "a post's end lifting at one edge, base joint driving at its peak", post_end(j2["peak_torque"]), f8 * D.POST_D / 8000, "N·m"))
     out.append(("base", "a post's end tipping over, base joint knocked to its limit", post_end(big_torque), f8 * D.POST_D / 2000, "N·m"))
 
-    # --- the tool flange: three screws hold a tool against a knock; the farthest one takes the most, and bends the plate past J6's output
-    (x, y, z), = next(m[6] for m in mounts.MOUNTS if "tool screw" in m[2])
-    r = math.hypot(y, z - mounts.AXIS_Z)
-    pull = 1000 * spec["bending_moment"] / (1.5 * r)
-    out.append(("tool flange", "its rim bent by a tool's screw, under J6's bearing limit", pull * (r - spec["out_d"] / 2) / (2 * (r - spec["out_d"] / 2) * D.FLANGE ** 2 / 6), YIELD, "MPa"))
+    # --- the tool flange: a knock tips the tool over one ball, whose two pins bend the wall past the hub. Taken as the two strips beside the pins'
+    # pocket, as wide together as the pocket is. How well the mount holds a tool at work: tool_mount.py
+    ball = 1000 * limit / (2 * D.MOUNT_AT) + tool_mount.spring(tool_mount.LOCKED)
+    strips = ((D.BALL + D.SEAT_PIN) * math.sin(math.radians(45)) + D.SEAT_PIN) * (D.FLANGE - D.FLANGE_WALL) ** 2 / 6
+    out.append(("tool flange", "its wall bent by one ball, under J6's bearing limit", ball * (D.MOUNT_AT - D.FLANGE_HUB / 2) / strips, YIELD, "MPa"))
+    out.append(("tool plate", "a shoulder screw's M4 thread torn out, the same knock", ball / (math.pi * 4 * D.TOOL_PLATE * .5), 0.58 * YIELD, "MPa"))
 
     # --- the parts that lie on an output's plain face, without a rim (docs/mechanics.md): only the screws' clamping passes the tilt on.
     # The face is taken as a full disc, which lifts sooner than the ring it is

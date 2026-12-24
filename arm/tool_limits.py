@@ -3,7 +3,8 @@
 For a tool whose centre of mass is a given distance beyond the tool face, this finds the heaviest
 tool that keeps every joint inside its ratings in the worst pose (arm stretched out level), using
 the same sums as arm/sizing.py: holding torque against rated torque, torque with acceleration
-against peak torque, and the tilting moment against the output bearing's.
+against peak torque, and the tilting moment against the output bearing's. The quick mount has a limit
+of its own, by the tool's weight times its distance (CAD/tool_mount.py).
 
 Run:  python arm/tool_limits.py
 """
@@ -17,6 +18,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 import sizing  # noqa: E402
+
+sys.path.append(str(HERE.parent / "CAD"))
+import tool_mount  # noqa: E402
 
 DISTANCES = [50, 100, 150, 200, 250, 300, 400]   # tool's centre of mass beyond the tool face, mm
 
@@ -45,11 +49,12 @@ def heaviest(distance):
     for _ in range(50):
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if use(mid)[0] <= 1.0 else (lo, mid)
-    return lo, use(lo)[1]
+    mount = tool_mount.HOLDS / 9.81 / (distance / 1000)
+    return (mount, "the tool mount") if mount < lo else (lo, use(lo)[1])
 
 
 def main() -> int:
-    print("Heaviest tool that keeps every joint inside its ratings, arm stretched out level:")
+    print("Heaviest tool that keeps every joint inside its ratings and stays seated in the mount, arm stretched out level:")
     print("  centre of mass beyond the tool face   heaviest tool   what limits it")
     for d in DISTANCES:
         mass, what = heaviest(d)

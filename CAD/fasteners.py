@@ -30,7 +30,7 @@ from screws import HEAD_HIGH, SCREWS, STEEL, weight
 SOLD = [5, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40]        # lengths, mm
 HEADS = {5.5: "cap", 7.0: "cap", 10.0: "cap", 13.0: "cap"}      # by head Ø, as in screws.py: socket head cap screws throughout
 SETTLED = ("converter",)        # bought things whose real size is in arm/bought.toml; every other small screw is a first value
-UNDER_HEAD = {"wire clamp": 4.0, "trunk T": 4.0, "earth lug": 0.8, "camera yoke": 4.0, "gripper, tool plate": 6.0}      # mm under the head where the outline says more (assumed)
+UNDER_HEAD = {"wire clamp": 4.0, "trunk T": 4.0, "earth lug": 0.8, "camera yoke": 4.0}      # mm under the head where the outline says more (assumed)
 FINE = 0.05         # mm: how finely the thickness under a head is measured, and how far a drawn outline is trusted
 
 
@@ -71,8 +71,6 @@ def rods():
                    rods=[r for p in at for r in ((p, p + long * into, float(size[1:])), (p, p - HEAD_HIGH[head] * into, head))])
     small = {}                  # the screws of mounts.py, under the name of what each holds
     for thing, part, size, long, _, at, into, *_ in mount_screws():
-        if "tool plate" in thing:
-            continue            # arm/bought.toml draws them with the tool
         d = float(size[1:])
         g = small.setdefault(thing, dict(name=thing, part=part, holds=thing, mass=0.0, rods=[]))
         g["rods"] += [(at, at + long * into, d), (at, at - d * into, 1.8 * d)]

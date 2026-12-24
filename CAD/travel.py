@@ -42,7 +42,7 @@ import dynamics  # noqa: E402
 # which joint each part turns with (0 = the bench)
 LINK = {"base plate": 0, "base top": 0, "base post 1": 0, "base post 2": 0, "base post 3": 0, "base post 4": 0,
         "shoulder bracket": 1, "upper arm": 2,
-        "forearm": 3, "forearm end wall": 3, "wrist bracket 1": 4, "wrist bracket 2": 5, "tool flange": 6}
+        "forearm": 3, "forearm end wall": 3, "wrist bracket 1": 4, "wrist bracket 2": 5, "tool flange": 6, "lock ring": 6}
 NEAR = 2.0                  # mm a tool has to keep from everything it is turned past
 CLEAR = 0.5                 # mm everything else has to keep at a joint's limit
 PAST = 2.0                  # degrees between a joint's limit and its stop
@@ -126,7 +126,7 @@ def tool_turns(fitted):
     joint, all_, best = solids.joints()["J6"], bodies(fitted), (99.0, "", 0)
     bare = {n for n, _, _ in bodies()}
     still = [(n, s, bound(s, NEAR)) for n, link, s in all_ if link < 6 and n != "J6's body"]
-    tool = [(n, s) for n, link, s in all_ if link == 6 and (n not in bare or n == "tool plug, arm side")]
+    tool = [(n, s) for n, link, s in all_ if link == 6 and n not in bare]
     for angle in range(-170, 171, 10):
         for n, s in tool:
             t = turned(s, joint, angle)
@@ -240,7 +240,7 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     hits = dynamics.stop_hits()
     jobs, bad = [(f"J{i}", s, hits.get(f"J{i}", {}).get("squeeze", 0)) for i in range(1, 7) for s in (1, -1)], 0
-    tools = [f for f in solids.bought_items.FITTINGS if {"gripper", "hotend"} & set(f)]
+    tools = [f for f in solids.bought_items.FITTINGS if {"tool plate", "hotend"} & set(f)]
     with ProcessPoolExecutor(8) as pool:
         turning = pool.map(tool_turns, tools)
         for name, sign, limit, stop, flat, other, met in pool.map(sweep, jobs):

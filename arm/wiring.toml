@@ -3,7 +3,7 @@
 # are held: arm/bought.toml. Why it is built this way: docs/electrics.md.
 #
 # Stretches, each from one joint's back to the next: "bench" ends at J1's back; "J1" .. "J6" pass the bore of that joint.
-# "J3" ends at the board on the forearm and "J4" starts there; "J6" ends at the tool plug. Every line is broken at that board, so
+# "J3" ends at the board on the forearm and "J4" starts there; "J6" ends at the contact block of the tool mount. Every line is broken at that board, so
 # the wrist's wires, which wear first, come out and go in by themselves.
 
 tails = 50.0                # mm more at each end of each piece, to reach its plug
@@ -77,9 +77,10 @@ joins = ["48 V return", "24 V return", "5 V return"]
 
 # ---- plugs: amps per pin
 [plug]
-"XT30" = 15.0               # joints' power, tool plug
+"XT30" = 15.0               # joints' power
+"tool contacts, two side by side" = 12.0     # two spring pins for one wire. Such pins are listed at 9 A each (Mill-Max); not counted twice, as two never share evenly
 "GH 1.25" = 1.0             # CAN, safety line (JST)
-"XT30 small pins" = 1.0     # CAN in the tool plug
+"tool contact" = 1.0        # one small spring pin
 "screw terminal" = 24.0     # on the forearm board (to be chosen: this much or more)
 "lever terminal" = 32.0     # WAGO 221-413, three ways: the T at J1, J2 and J3, one for plus and one for return
 
@@ -134,7 +135,16 @@ returns = "24 V return"
 fuse = "tool"
 steady = 6.7                # 160 W for good
 peak = 8.3                  # 200 W while warming up
-plugs = ["screw terminal", "XT30"]
+plugs = ["screw terminal", "tool contacts, two side by side"]
+[[line]]
+name = "tool present"        # to a resistor in the tool that names it, over the switch at the lock ring; back by the 24 V return. The forearm board gives 24 V only
+                            # while it reads such a resistor (docs/electrics.md)
+kind = "28 AWG Teflon"
+count = 1
+through = ["J4", "J5", "J6"]
+whole = true
+signal = true
+plugs = ["tool contact"]
 [[line]]
 name = "CAN A"              # J1 to J3, in one socket and out of the next
 kind = "28 AWG Teflon"
@@ -161,8 +171,8 @@ count = 2
 through = ["bench", "J1", "J2", "J3", "J4", "J5", "J6"]
 whole = true
 twist = 18.0
-ends = ["120 Ω in the controller's adapter", "120 Ω on the arm's side of the tool plug"]
-plugs = ["XT30 small pins"]
+ends = ["120 Ω in the controller's adapter", "120 Ω on the arm's side of the tool mount"]
+plugs = ["tool contact"]
 [[line]]
 name = "safety line"        # two channels with their returns, joint to joint (EYOU STO1+, STO1-, STO2+, STO2-)
 kind = "28 AWG Teflon"
@@ -243,4 +253,4 @@ J2 = ["wire clamp, shoulder joint's back", "wire clamp, upper arm's shoulder end
 J3 = ["wire clamp, elbow joint's back", "wire clamp, forearm"]
 J4 = ["wire clamp, forearm, wrist end", "wire strap, wrist bracket 1"]
 J5 = ["wire clamp, J5's back", "wire strap, wrist bracket 2"]
-J6 = ["wire strap, wrist bracket 2", "tool plug, holder"]
+J6 = ["wire strap, wrist bracket 2", "contact block"]

@@ -19,30 +19,30 @@ When a point is decided, it goes into the drawing, the BOM and [`mechanics.md`](
 
 ## Pins
 
-A pressed pin rests on the shop's hole: a Ø8 pin (m6) in an N7 hole takes 2 to 7 kN to press in, and in an H7 hole it can fall out. Only the hotend's tool plate still has two.
+A pressed pin rests on the shop's hole: a Ø8 pin (m6) in an N7 hole takes 2 to 7 kN to press in, and in an H7 hole it can fall out. None is left on the arm.
 A thread holds but does not locate: there is about 0.2 mm of play round a screw. Where a place matters, a step milled into our own part gives it.
 
 | Pins | Job | Proposal |
 |---|---|---|
-| 2 of Ø6 on the hotend's tool plate | bring it back within 0.06 mm | taken up again with the hotend, the one place where a pin may be worth it. The flange has the two holes, as they cannot be added well later |
+| 6 bearing rollers Ø6 x 10 in the tool flange | the seats that every tool's balls sit on | new with the quick mount (2026-12-24): hard, round and cheap. Set in epoxy in milled pockets, no press fit. Dowel pins are softer: the balls would dent them |
 | Zero pin, one Ø4 x 60, a loose tool | finds each joint's zero | kept (owner, 2026-12-24): it slides in by hand and comes out again, and a tight hole is opened with a hand reamer. A thread would leave the zero a few tenths of a degree off. One of its two holes at each joint is a slot ([`mechanics.md`](mechanics.md)) |
 
 **What it costs:** after the wrist or a camera has been off, it is measured again. That is already the rule for every other part.
 
 ## Washers
 
-None left.
+One kind, wide M3. Three lie under the screws that stop the tool mount's lock ring, whose slots are wider than those screws' heads. Two lie under each tool's earth lug screw: there the usual M3 x 10 would otherwise come out behind and touch the flange.
 
 ## Where the design trusts a printed part's position
 
 Nowhere any more. The cameras' seats had a pin each; now two screws hold a camera, and its place is measured after it is mounted ([`electrics.md`](electrics.md)). The hotend's tip is treated the same way: it touches a ball.
 
-**Room for a printed part to sit a little off,** each joint turned alone from the zero pose, gripper and wrist camera on: moving parts keep 3 mm or more from every printed one, but for one place. The wire clamp
+**Room for a printed part to sit a little off,** each joint turned alone from the zero pose, the first gripper and the wrist camera on: moving parts keep 3 mm or more from every printed one, but for one place. The wire clamp
 on the shoulder bracket's foot passes 1.0 mm over the end of J1's stop screw. The shoulder bracket drawn anew (2026-12-24) leaves that as it is: the clamp's screws sit in the middle of the foot's 5 mm edge, so the clamp cannot go higher. The new skin has to keep clear there too. The wrist camera may point 5° off and still see its work (its lens is assumed).
 
 ## What it adds up to
 
-Screws, nuts, washers and pins take 9 lines of the BOM; before the first of these parts was done it was 28.
+Screws, nuts, washers and pins take 10 lines of the BOM, three of them for the tool mount; before the first of these parts was done it was 28.
 
 Gone from the upper arm and the forearm (2026-12-24):
 
@@ -60,9 +60,12 @@ bracket, so the countersunk screws are gone from the arm.
 Gone from the tool flange:
 
 - the two low heads M3 x 20: all eight screws on J6 are the same cap head at 2 N·m, as nothing lies over them any more
-- the captive hand screws: M6 x 16 cap heads. Not captive, and a 5 mm key at each tool change
-- the steel wire clip: the plug's printed holder clamps the wires
-- the gripper's two pins
+- the captive hand screws, then the M6 x 16 cap heads: a tool goes on without a screw
+- the steel wire clip, then the plug and its printed holder
+- the gripper's two pins, and the hotend's
+
+New with the tool mount: shoulder screws Ø5 x 10 with an M4 thread, three in every tool plate. They are the only special screws. The part around them could not change instead: the ring pulls at
+their heads, and only a shoulder sets a head's height closely.
 
 Gone from the shoulder bracket (2026-12-24):
 

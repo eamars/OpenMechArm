@@ -1,4 +1,4 @@
-"""The wrist's three parts, drawn into the Fusion assembly around EYOU's real joint models.
+"""The wrist's parts and the quick mount for tools, drawn into the Fusion assembly around EYOU's real joint models.
 
 Runs inside Fusion (its own Python), with `OpenMechArm assembly` open and active. It reads
 arm/arm.toml and arm/joints.toml for where the joints are, and reads every bolt pattern from the
@@ -12,8 +12,9 @@ placed joint models themselves, so a hole is where the model's hole is.
 The parts (docs/mechanics.md):
   wrist bracket 1  an L on J4's output; its second leg holds J5
   wrist bracket 2  an angle on J5's output; its round head holds J6, which lies over the floor
-  tool flange      a round plate on J6's output with the ISO 9409-1-50-4-M6 tool pattern; round its rim the screws for our tools, the
-                   camera, the tool plug and the earth lug
+  tool flange      the arm's half of the quick mount: a hub on J6's output with a wall in front, which has the seats for a tool's balls
+  lock ring        steel, behind that wall: turned, it pulls a tool's three shoulder screws. Drawn locked
+  tool plate       the tool's half, one on every tool. Drawn where it is with a tool on
 
 J4 is held by the forearm's end wall (CAD/forearm/forearm_fusion.py).
 
@@ -40,7 +41,7 @@ importlib.reload(dims)      # Fusion keeps modules loaded between runs
 importlib.reload(pf)
 from dims import *  # noqa: E402,F401,F403
 
-PARTS = ["wrist bracket 1", "wrist bracket 2", "tool flange"]
+PARTS = ["wrist bracket 1", "wrist bracket 2", "tool flange", "lock ring", "tool plate"]
 JOINTS = ["J4", "J5", "J6"]
 
 
@@ -148,35 +149,187 @@ def bracket_2(j5, p5, j6, p6):
     return s
 
 
+def on_mount(j6, r, angle, high):
+    """A place on the quick mount: distance from J6's axis, angle in the tool face's frame, height over J6's output."""
+    return pf.around(pf.add(j6["output_face"], j6["axis"], high), j6["axis"], r, angle + 90.0)
+
+
+def spoke(j6, angle, r0, r1, wide, low, high, middle=0.0):
+    """A straight piece that points at J6's axis, from r0 to r1; `middle` puts it off the line through the axis."""
+    out, side = ([q - p for p, q in zip(on_mount(j6, 0, 0, 0), on_mount(j6, 1, angle + more, 0))] for more in (0, 90))
+    s = pf.Solid()
+    s.add_slab(pf.add(on_mount(j6, (r0 + r1) / 2, angle, (low + high) / 2), side, middle), out, j6["axis"], r1 - r0, high - low, wide)
+    return s
+
+
+def finger(j6, angle, r0, r1, wide, low, high):
+    """The same with a round end at r1."""
+    s = spoke(j6, angle, r0, r1 - wide / 2, wide, low, high)
+    s.add_cyl(on_mount(j6, r1 - wide / 2, angle, low), on_mount(j6, r1 - wide / 2, angle, high), wide)
+    return s
+
+
+def sector(j6, r0, r1, a0, a1, low, high):
+    """A piece of a ring between two angles, less than half a turn apart."""
+    s = pf.Solid()
+    s.add_cyl(on_mount(j6, 0, 0, low), on_mount(j6, 0, 0, high), 2 * r1)
+    s.cut_cyl(on_mount(j6, 0, 0, low - 1), on_mount(j6, 0, 0, high + 1), 2 * r0)
+    for angle in (a0 - 90, a1 + 90):
+        away = [q - p for p, q in zip(on_mount(j6, 0, 0, 0), on_mount(j6, 1, angle, 0))]
+        s.cut_slab(on_mount(j6, 100.0, angle, (low + high) / 2), away, j6["axis"], 200.0, high - low + 2, 400.0)
+    return s
+
+
+def curved_slot(solid, j6, r, wide, a0, a1, low, high):
+    solid.cut_solid(sector(j6, r - wide / 2, r + wide / 2, a0, a1, low, high))
+    for angle in (a0, a1):
+        solid.cut_cyl(on_mount(j6, r, angle, low), on_mount(j6, r, angle, high), wide)
+
+
+def pocket(solid, j6, angle, r0, r1, wide, low, high, corner):
+    """A straight pocket that points at J6's axis, with round corners."""
+    for more, less in ((0.0, 2 * corner), (corner, 0.0)):
+        solid.cut_solid(spoke(j6, angle, r0 + more, r1 - more, wide - less, low, high))
+    for r in (r0 + corner, r1 - corner):
+        for side in (-1, 1):
+            solid.cut_solid(_rod(j6, angle, r, side * (wide / 2 - corner), corner, low, high))
+
+
+def _rod(j6, angle, r, off, radius, low, high):
+    s = pf.Solid()
+    s.add_cyl(*(pf.add(on_mount(j6, r, angle, z), [q - p for p, q in zip(on_mount(j6, 0, 0, 0), on_mount(j6, 1, angle + 90, 0))], off) for z in (low, high)), 2 * radius)
+    return s
+
+
+def camera_ear(solid, j6, foot):
+    """The wrist camera's place on the wall's rim: straight sides, round corners, and a curve on each side into the rim."""
+    angle, out, wide = CAMERA_EAR
+    a, thick, rim = j6["axis"], FLANGE - FLANGE_WALL, FLANGE_D / 2
+    solid.add_solid(spoke(j6, angle, rim - 6, out - BLUNT, wide, FLANGE_WALL, FLANGE))
+    solid.add_solid(spoke(j6, angle, rim - 6, out, wide - 2 * BLUNT, FLANGE_WALL, FLANGE))
+    for side in (-1, 1):
+        solid.add_solid(_rod(j6, angle, out - BLUNT, side * (wide / 2 - BLUNT), BLUNT, FLANGE_WALL, FLANGE))
+    off = wide / 2 + MOUNT_ROOT
+    turn, along = math.degrees(math.asin(off / (rim + MOUNT_ROOT))), math.sqrt((rim + MOUNT_ROOT) ** 2 - off ** 2)
+    side = [q - p for p, q in zip(on_mount(j6, 0, 0, 0), on_mount(j6, 1, angle + 90, 0))]
+    curves = [on_mount(j6, rim + MOUNT_ROOT, angle + k * turn, FLANGE_WALL) for k in (-1, 1)]
+    ends = [pf.add(on_mount(j6, along, angle, FLANGE_WALL), side, k * wide / 2) for k in (-1, 1)]
+    web = pf.prism([foot, curves[0], ends[0], ends[1], curves[1]], a, thick)
+    for middle in curves:
+        web.cut_cyl(pf.add(middle, a, -1), pf.add(middle, a, thick + 1), 2 * MOUNT_ROOT)
+    solid.add_solid(web)
+
+
 def tool_flange(j6, p6):
     c, a = j6["output_face"], j6["axis"]
-    s = pf.Solid()
-    s.add_cyl(c, pf.add(c, a, FLANGE), FLANGE_D)
-    for m in pf.mounted.MOUNTS:
-        if "tool screw" in m[2]:
-            pf.lobe(s, c, a, FLANGE, FLANGE_D / 2, m[6][0], FLANGE_LOBE / 2, FLANGE_ROOT)
+    top, s = FLANGE + 1, pf.Solid()
+    s.add_cyl(c, pf.add(c, a, FLANGE), FLANGE_HUB)
+    s.add_cyl(pf.add(c, a, FLANGE_WALL), pf.add(c, a, FLANGE), FLANGE_D)
+    wall = pf.add(c, a, FLANGE_WALL)
+    camera_ear(s, j6, wall)
+    for angle in RESTS:
+        pf.lobe(s, wall, a, FLANGE - FLANGE_WALL, FLANGE_D / 2, on_mount(j6, REST[0] - REST[1] / 2, angle, FLANGE_WALL), REST[1] / 2, MOUNT_ROOT)
+    for angle in MOUNT_SPRINGS:
+        s.add_cyl(on_mount(j6, MOUNT_AT, angle, SPRING_POST_END), on_mount(j6, MOUNT_AT, angle, FLANGE), SPRING_POST)
     carry(s, j6, p6["output"], FLANGE)
-    s.cut_cyl(pf.add(c, a, M3_UNDER_HEAD), pf.add(c, a, FLANGE + 1), ISO_CENTRE_D)
-    pf.bevel(s, pf.add(c, a, M3_UNDER_HEAD), a, CABLE_HOLE)
-    for quarter in range(4):
-        at = pf.around(c, a, ISO_CIRCLE / 2, ISO_AT + 90 * quarter)
-        s.cut_cyl(pf.add(at, a, -1), pf.add(at, a, FLANGE + 1), ISO_M6_TAP)
-    for r, angle in TOOL_PINS:
-        at = pf.around(c, a, r, angle)
-        s.cut_cyl(pf.add(at, a, FLANGE - TOOL_PIN_DEEP), pf.add(at, a, FLANGE + 1), TOOL_PIN_D)
-    for wide, way in FLANGE_SLOTS:       # x of the tool face is up, y to the arm's -Y
-        way = [[c[0] + FLANGE, c[1] - y, c[2] + x] for x, y in way]
-        pf.groove(s, way, a, wide, FLANGE - M3_UNDER_HEAD)
-    face = pf.add(c, a, FLANGE)
-    lobes = [pf.lobe_centres(face, a, FLANGE_D / 2, m[6][0], FLANGE_LOBE / 2, FLANGE_ROOT)[0] for m in pf.mounted.MOUNTS if "tool screw" in m[2]]
-    for wide, way in FLANGE_SLOTS:
-        p, q = [[c[0] + FLANGE, c[1] - y, c[2] + x] for x, y in way]
-        pf.slot_corners(s, p, q, a, wide, FLANGE - M3_UNDER_HEAD, [(face, ISO_CENTRE_D / 2, False)], SLOT_CORNER)
-        beside = [(spot, FLANGE_LOBE / 2, True) for spot in lobes if math.dist(spot, q) < FLANGE_LOBE + wide / 2]       # it leaves through a lobe's flank
-        pf.slot_corners(s, p, q, a, wide, FLANGE - M3_UNDER_HEAD, [(face, FLANGE_D / 2, True), *beside], SLOT_CORNER)
+    # the middle, and the pockets round it
+    s.cut_cyl(pf.add(c, a, MIDDLE_FLOOR), pf.add(c, a, top), MIDDLE)
+    pf.bevel(s, pf.add(c, a, MIDDLE_FLOOR), a, CABLE_HOLE)
+    for (r, angle), wide, floor in [((MIDDLE_EAR_AT, q), MIDDLE_EAR, MIDDLE_EAR_FLOOR) for q in MIDDLE_EARS] + [(EARTH_AT, EARTH_POCKET, EARTH_FLOOR)]:
+        s.cut_solid(finger(j6, angle, 10.0, r + wide / 2, wide, floor, top))
+    pocket(s, j6, SWITCH_AT, 5.0, *SWITCH_BAY, MIDDLE_FLOOR, top, SEAT_CORNER)
+    s.cut_solid(spoke(j6, CAMERA_EAR[0], 10.0, CAMERA_EAR[1] + 2, CAMERA_SLOT, FLANGE - CAMERA_SLOT_DEEP, top))
+    # the tool's seats and the ways for its shoulder screws
+    wide = (BALL + SEAT_PIN) * math.sin(math.radians(45)) + SEAT_PIN        # each ball touches its two pins at 45 degrees
+    for angle in MOUNT_SEATS:
+        pocket(s, j6, angle, *SEAT_POCKET, wide, FLANGE - SEAT_DEEP, top, SEAT_PIN_CORNER)
+    for angle in MOUNT_STUDS:
+        s.cut_cyl(on_mount(j6, MOUNT_AT, angle, 0), on_mount(j6, MOUNT_AT, angle, top), STUD_WAY)
     pf.mounts(s, "tool flange")
-    pf.zero_slot(s, j6, c[0] - 1, c[0] + FLANGE + 1)    # J6's zero pin goes through, in a slot, into bracket 2
+    for angle in MOUNT_SPRINGS:
+        s.cut_cyl(on_mount(j6, MOUNT_AT, angle, 0), on_mount(j6, MOUNT_AT, angle, top), M3_TAP)
+    pf.zero_slot(s, j6, c[0] + FLANGE_WALL - 1, c[0] + top)     # J6's zero pin goes through wall and ring into bracket 2
     return s
+
+
+def lock_ring(j6, turn=0.0):
+    """`turn` = 0 locked, -MOUNT_TURN open."""
+    seat = FLANGE + MOUNT_GAP - STUD_LONG           # where the shoulder screws' heads bear
+    back = seat - RING_SEAT
+    low, high, s = back - 1, back + RING + 1, pf.Solid()
+    s.add_cyl(on_mount(j6, 0, 0, back), on_mount(j6, 0, 0, back + RING), FLANGE_D)
+    for angle in RING_LEVERS:
+        pf.lobe(s, on_mount(j6, 0, 0, back), j6["axis"], RING, FLANGE_D / 2, on_mount(j6, RING_LEVER[0] - RING_LEVER[1] / 2, angle + turn, back), RING_LEVER[1] / 2, MOUNT_ROOT)
+    s.cut_cyl(on_mount(j6, 0, 0, low), on_mount(j6, 0, 0, high), RING_BORE)
+    zero, angle = ZERO_AT["J6"]                     # the zero pin's way through the locked ring, open to its bore
+    s.cut_solid(finger(j6, angle - 90 + turn, 20.0, zero + 2.5, 5.0, low, high))
+    first, r, wide = RING_PRESSES
+    curved_slot(s, j6, r - wide / 2, wide, first + turn, angle - 90 + turn, low, high)
+    for angle in MOUNT_SPRINGS:
+        curved_slot(s, j6, MOUNT_AT, SPRING_SLOT, angle - 1 + turn, angle + MOUNT_TURN - 0.5 + turn, low, high)      # the post's own air is the other half a degree
+    edge, ridge, foot = RING_WAY
+    middle = (ridge + foot) / 2
+    r, wide = (20.0 + 57.0) / 2, 37.0               # across: from inside the bore to past the lever ends, as a step at a lever's root would raise the stress
+    for angle in MOUNT_STUDS:
+        angle += turn
+        curved_slot(s, j6, MOUNT_AT, RING_NECK, angle, angle + MOUNT_TURN, low, high)
+        s.cut_cyl(on_mount(j6, MOUNT_AT, angle + MOUNT_TURN, low), on_mount(j6, MOUNT_AT, angle + MOUNT_TURN, high), STUD_WAY)
+        # on its back: the head's seat, the slope up to the ridge, the ramp down from there, and the thin place where the head comes in
+        at = lambda way, frame: [q - p for p, q in zip(on_mount(j6, 0, 0, 0), on_mount(j6, way, frame, 0))]
+        side, out = at(1, angle + 90), at(1, angle)
+        face = lambda t, z: pf.add(on_mount(j6, r, angle, z), side, t)
+        s.cut_slab(face((edge - 5.2) / 2, seat - 2), side, j6["axis"], edge + 5.2, 4.0, wide)
+        _facet(s, j6, face(edge, seat), face(ridge, back), out, wide)
+        turned = angle + math.degrees(middle / MOUNT_AT)
+        side, out = at(1, turned + 90), at(1, turned)
+        face = lambda t, z: pf.add(on_mount(j6, r, turned, z), side, t - middle)
+        _facet(s, j6, face(ridge, back), face(foot, back + RING_DROP), out, wide)
+        s.cut_slab(face(foot + 5.6, back + RING_DROP - 2), side, j6["axis"], 11.2, 4.0, wide)
+    return s
+
+
+def _facet(solid, j6, a, b, across, wide):
+    """Cut away what lies behind the flat strip from a to b, this wide along `across`."""
+    along = [q - p for p, q in zip(a, b)]
+    long = math.sqrt(sum(v * v for v in along))
+    along = [v / long for v in along]
+    down = pf._cross(along, across)
+    if sum(p * q for p, q in zip(down, j6["axis"])) > 0:
+        down = [-v for v in down]
+    middle = [(p + q) / 2 for p, q in zip(a, b)]
+    solid.cut_slab(pf.add(middle, down, 1.5), along, across, long, wide, 3.0)
+
+
+def tool_plate(j6):
+    a, back = j6["axis"], FLANGE + MOUNT_GAP
+    foot, s = on_mount(j6, 0, 0, back), pf.Solid()
+    low, top = back - 1, back + TOOL_PLATE + 1
+    s.add_cyl(foot, pf.add(foot, a, TOOL_PLATE), TOOL_PLATE_D)
+    for angle in MOUNT_STUDS + MOUNT_SEATS + [TOOL_EARTH]:
+        pf.lobe(s, foot, a, TOOL_PLATE, TOOL_PLATE_D / 2, on_mount(j6, MOUNT_AT, angle, back), TOOL_LOBE, MOUNT_ROOT)
+    s.cut_cyl(on_mount(j6, 0, 0, low), on_mount(j6, 0, 0, back + PAD_BOARD_DEEP), PAD_BOARD)
+    s.cut_cyl(on_mount(j6, 0, 0, low), on_mount(j6, 0, 0, top), ISO_CENTRE_D)
+    for quarter in range(4):
+        s.cut_cyl(on_mount(j6, ISO_CIRCLE / 2, ISO_AT + 90 * quarter, low), on_mount(j6, ISO_CIRCLE / 2, ISO_AT + 90 * quarter, top), ISO_M6_TAP)
+    for angle in MOUNT_STUDS:
+        s.cut_cyl(on_mount(j6, MOUNT_AT, angle, low), on_mount(j6, MOUNT_AT, angle, top), STUD_TAP)
+    s.cut_cyl(on_mount(j6, MOUNT_AT, TOOL_EARTH, low), on_mount(j6, MOUNT_AT, TOOL_EARTH, top), M3_TAP)
+    angle, wide, deep = TOOL_WIRES
+    s.cut_solid(spoke(j6, angle, 12.0, MOUNT_AT + 14, wide, low, back + deep))
+    tip = ball_centre() + BALL / 2 * math.sqrt(2)           # where the 90 degree bottom would end
+    for angle in MOUNT_SEATS:
+        r, wide, deep = PIN_ROOM
+        pocket(s, j6, angle, r, MOUNT_AT + 14, wide, low, back + deep, SEAT_CORNER)
+        at = lambda z: on_mount(j6, MOUNT_AT, angle, z)
+        s.cut_cyl(at(low), at(tip - BALL_HOLE / 2), BALL_HOLE)
+        s.cut_cone(at(tip - BALL_HOLE / 2), BALL_HOLE, at(tip - BALL_CONE_END / 2), BALL_CONE_END)
+        s.cut_cyl(at(low), at(top), BALL_CONE_END)
+    return s
+
+
+def ball_centre():
+    """How high the seated balls' middles are over J6's output."""
+    return FLANGE - SEAT_DEEP + SEAT_PIN / 2 + (BALL + SEAT_PIN) / 2 * math.cos(math.radians(45))
 
 
 def build():
@@ -188,13 +341,15 @@ def build():
         "wrist bracket 1": bracket_1(j4, p4, j5, p5),
         "wrist bracket 2": bracket_2(j5, p5, j6, p6),
         "tool flange": tool_flange(j6, p6),
+        "lock ring": lock_ring(j6),
+        "tool plate": tool_plate(j6),
     })
 
 
 def report():
     pf.report(PARTS, JOINTS)
     # how far the wrist pitches before bracket 2 or the tool flange meets what J5 hangs from
-    pf.swing(["wrist bracket 2", "tool flange"], pf.joints()["J5"], [105, 110, 114, 116, -110, -114, -116],
+    pf.swing(["wrist bracket 2", "tool flange", "lock ring"], pf.joints()["J5"], [105, 110, 114, 116, -110, -114, -116],
              ["wrist bracket 1", "forearm end wall"])
 
 

@@ -9,21 +9,24 @@ Each line: the part; what stands there, by its names in arm/bought.toml ("spare:
 drawn, mm; how far the screw goes in, mm; the way it goes in; where, on the part's face, mm, in the arm's own frame and zero pose.
 """
 
+import math
+
 import dims
 
-DRILL = {"M3": 2.5, "M6 tool screw": 5.0, "pin Ø4": 4.0}    # drawn at the drill size; the shop taps them
-THREAD = {"M3": 3.0, "M6 tool screw": 6.0, "pin Ø4": 4.0}    # as wide as the hole is in the end
-HEAD = {"M3": 5.5, "M6 tool screw": 10.0, "pin Ø4": 4.0}
-KEY = {"M3": 2.5, "M6 tool screw": 5.0, "pin Ø4": 4.0}
+DRILL = {"M3": 2.5, "pin Ø4": 4.0}    # drawn at the drill size; the shop taps them
+THREAD = {"M3": 3.0, "pin Ø4": 4.0}    # as wide as the hole is in the end
+HEAD = {"M3": 5.5, "pin Ø4": 4.0}
+KEY = {"M3": 2.5, "pin Ø4": 4.0}
 
 DOWN, UP, IN_X, IN_Y, OUT_Y = (0, 0, -1), (0, 0, 1), (-1, 0, 0), (0, 1, 0), (0, -1, 0)
-FLANGE_FACE, AXIS_Z = 638.9, 191.0
+J6_FACE, AXIS_Z = 628.9, 191.0
 BASE_M3 = 7.0               # M3 is not tapped through 12 mm: from below, a wider hole meets these
 
 
-def on_flange(x, y):
-    """A place on the tool flange's front, given in the tool face's frame."""
-    return FLANGE_FACE, -y, AXIS_Z + x
+def on_flange(r, angle, high, off=0.0):
+    """A place on the tool flange: distance from J6's axis, angle in the tool face's frame, height over J6's output, and how far off that line."""
+    c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+    return J6_FACE + high, -(r * s + off * c), AXIS_Z + r * c - off * s
 
 
 def on_upper_arm(step, side):
@@ -81,13 +84,10 @@ MOUNTS = [
     ("wrist bracket 2", ["wire strap, wrist bracket 2, ear 1"], "M3", 9.5, 8.0, OUT_Y, [(544.0, -38.0, 179.0)]),      # the same strap
     ("wrist bracket 2", ["wire strap, wrist bracket 2, ear 2"], "M3", 9.5, 8.0, OUT_Y, [(544.0, -38.0, 203.0)]),
     ("wrist bracket 2", ["earth lug, wrist bracket 2"], "M3", 10.5, 9.2, OUT_Y, [(534.5, -38.0, 216.0)]),
-    ("tool flange", ["gripper, tool plate, lobe 1", "hotend, tool plate, lobe 1"], "M6 tool screw", 11.0, 10.0, IN_X, [on_flange(28.26, -19.79)]),
-    ("tool flange", ["gripper, tool plate, lobe 2", "hotend, tool plate, lobe 2"], "M6 tool screw", 11.0, 10.0, IN_X, [on_flange(-8.93, 33.32)]),
-    ("tool flange", ["gripper, tool plate, lobe 3", "hotend, tool plate, lobe 3"], "M6 tool screw", 11.0, 10.0, IN_X, [on_flange(-13.76, -31.64)]),
-    ("tool flange", ["camera bracket, foot"], "M3", 9.0, 7.0, IN_X, [on_flange(3.13, 32.45), on_flange(15.56, 28.65)]),
-    ("tool flange", ["earth lug, tool flange"], "M3", 10.5, 9.2, IN_X, [on_flange(-24.23, -21.81)]),
-    ("tool flange", ["tool plug, holder, ear 1", "flange board, ear 1"], "M3", 9.0, 7.0, IN_X, [on_flange(-29.5, -13.85)]),
-    ("tool flange", ["tool plug, holder, ear 2", "flange board, ear 2"], "M3", 9.0, 7.0, IN_X, [on_flange(-30.64, 11.12)]),
+    ("tool flange", ["camera bracket, foot"], "M3", 6.5, 6.0, IN_X, [on_flange(44.0, dims.CAMERA_EAR[0], dims.FLANGE, off) for off in (-7.5, 7.5)]),
+    ("tool flange", ["contact block, ear 1"], "M3", 8.5, 7.0, IN_X, [on_flange(dims.MIDDLE_EAR_AT, dims.MIDDLE_EARS[0], dims.MIDDLE_EAR_FLOOR)]),
+    ("tool flange", ["contact block, ear 2"], "M3", 8.5, 7.0, IN_X, [on_flange(dims.MIDDLE_EAR_AT, dims.MIDDLE_EARS[1], dims.MIDDLE_EAR_FLOOR)]),
+    ("tool flange", ["earth lug, tool flange"], "M3", 10.5, 9.2, IN_X, [on_flange(*dims.EARTH_AT, dims.EARTH_FLOOR)]),
 ]
 
 

@@ -6,7 +6,7 @@ Run:  python CAD/room.py          (well under a minute)
            With each tool, camera and slip ring. Wires too: they may only run into plugs, clamps and boards
   plugs    each plug on a joint's back comes straight out with the covers off, its neighbours still in; with the
            covers on, its wires have the room they need behind it to turn away
-  keys     a key gets onto each screw of the tool, with room to turn it and for the screw to come out
+  mount    with the lock ring turned open a tool comes straight off the flange; with it shut the ring holds all three screws
   heat     what gets hot keeps its distance from everything but its own mount
   sight    the wrist camera sees what the tool works on: nothing stands between, and it is well inside the picture
   edges    no wire lies against a sharp edge of the metal
@@ -25,27 +25,26 @@ from OCP.Bnd import Bnd_Box
 from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 
+import dims
 import solids
 import travel
 from solids import bought_items
 
-# what the wrist camera has to see, in the frame of bought.toml: between the fingers' tips and a cup held in them;
-# the line just printed, 3 mm from the nozzle's middle on the camera's side
-SEE = {"gripper": ("gripper", [(0.0, 0.0, 105.0), (12.0, 0.0, 125.0), (0.0, 0.0, 165.0)]), "hotend": ("nozzle", [(2.1, 2.1, 52.5)])}
+# what the wrist camera has to see, in the frame of bought.toml: the line just printed, 3 mm from the nozzle's middle on the camera's side
+SEE = {"hotend": ("nozzle", [(2.1, 2.1, 52.5)])}
 VIEW = 25.0             # degrees off the middle of the picture; the narrower camera's picture is about 60 degrees wide (assumed)
 CUTS = .5               # mm³: less is a touch
-WIRES_ENTER = ("plug", "trunk T", "wire clamp", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "T board", "supply board", "flange board",
+WIRES_ENTER = ("plug", "trunk T", "wire clamp", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "T board", "supply board", "contact block",
                "slip ring", "wires")      # by their names
 HELD = .3               # mm: nearer than this counts as standing on it
-KEY = (7.0, 28.0, 6.0, 80.0)            # a 5 mm hex key (ISO 2936) with room round it: across, short arm above the head, across, long arm
 SHARP, TOUCHES = 70.0, .6       # an edge whose faces turn by more than this many degrees; nearer than this, mm, a wire may rub on it
-BACK_OUT = 9.0          # mm a tool's screw rises when it is undone
+WAY_OUT, STEP = 16.0, 1.0       # mm a tool is drawn off, and how finely that is tried
 # what stands on or in one another by design
-TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater", "nozzle"), ("camera, Wi-Fi", "camera bracket"), ("camera bracket", "camera bracket, web 1"), ("camera bracket", "camera bracket, web 2"), ("camera, wired", "camera bracket"), ("camera, wired", "camera, wired, USB plug"), ("hotend, frame", "hotend, frame, plate"),
-            *((f"{t}, tool plate", f"{t}, tool plate, lobe {i}") for t in ("gripper", "hotend") for i in (1, 2, 3, 4)),
-            *((f"{t}, tool plate, lobe 2", f"{t}, tool plate, lobe 4") for t in ("gripper", "hotend")),
-            ("gripper, motor", "gripper, motor plug"),
-            ("gripper, spring", "gripper, rails and racks"), ("gripper, finger +", "gripper, finger +, ledge"), ("converter", "forearm board, at the converter's pins"),
+TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater", "nozzle"), ("camera, Wi-Fi", "camera bracket"), ("camera bracket", "camera bracket, foot"), ("camera bracket, foot", "camera bracket, web 1"), ("camera bracket, foot", "camera bracket, web 2"), ("camera bracket", "camera bracket, web 1"), ("camera bracket", "camera bracket, web 2"), ("camera, wired", "camera bracket"), ("camera, wired", "camera, wired, USB plug"), ("hotend, frame", "hotend, frame, plate"),
+            *(("tool plate", f"tool plate, lobe {i}") for i in range(1, 8)),
+            # the toolhead is only an outline here: how near its own parts are to its heater is looked at on the mock-up itself
+            *(("hotend, heater", f"hotend, {n}") for n in ("heater's plug", "heatsink fan", "cooling fan", "duct")),
+            ("converter", "forearm board, at the converter's pins"),
             ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"),
             *((f"base camera, {s}, neck", f"base camera post, {s}, column") for s in ("open side", "upper arm's side")),
             *((f"shoulder camera, {s}, neck", f"camera yoke, post, {s}") for s in ("open side", "upper arm's side"))]
@@ -95,30 +94,22 @@ def held(items, around):
         left = [q for q in left if q not in new]
 
 
-def keys(items, around):
-    """Tool screws no key can turn or that cannot come out."""
-    wrong, all_ = [], around + [(s["name"], o, bound(o)) for s, pieces in items for o in pieces]
-    wide, short, thick, long = KEY
-    for s, _ in items:
-        if "tool screw" not in s["name"]:
-            continue
-        a, b = s["ends"]
-        out = (b - a) / np.linalg.norm(b - a)
-        others = [q for q in all_ if q[0] != s["name"]]
-        hit = cuts(solids.cylinder(b, b + out * BACK_OUT, s["d"]), others)
+def mount(items):
+    """Whether the lock ring lets a tool go when it is open, and holds it when it is shut."""
+    own = [(s["name"], pieces[0]) for s, pieces in items if "shoulder screw" in s["name"]]
+    if not own:
+        return []
+    parts, j6 = solids.parts(), solids.joints()["J6"]
+    flange, ring = parts["tool flange"], parts["lock ring"]
+    metal = [(n, s, bound(s)) for n, s in (("the tool flange", flange), ("the open lock ring", travel.turned(ring, j6, -dims.MOUNT_TURN)))]
+    wrong = []
+    for name, shape in own:
+        off = lambda way, to=metal: cuts(solids.moved(shape, way * j6["axis"]), to, .01)
+        hit = next(filter(None, (off(way) for way in np.arange(0.0, WAY_OUT + STEP, STEP))), None)
         if hit:
-            wrong.append(f"{s['name']} cannot come out: {hit} is in the way")
-            continue
-        hit = cuts(solids.cylinder(b, b + out * short, wide), others)
-        if hit:
-            wrong.append(f"no key gets onto {s['name']}: {hit} is in the way")
-            continue
-        side = np.cross(out, [0, 0, 1.0]) if abs(out[2]) < .9 else np.cross(out, [1.0, 0, 0])
-        side /= np.linalg.norm(side)
-        across, top = np.cross(out, side), b + out * short
-        free = [not cuts(solids.cylinder(top, top + (side * np.cos(w) + across * np.sin(w)) * long, thick), others) for w in np.radians(range(0, 360, 15))]
-        if not any(all(free[(i + k) % 24] for k in range(5)) for i in range(24)):       # 60 degrees: from one flat to the next
-            wrong.append(f"a key on {s['name']} has no room to turn")
+            wrong.append(f"{name} does not come off: {hit} is in the way")
+        if name.endswith("head") and not off(1.0, [("the lock ring", ring, bound(ring))]):
+            wrong.append(f"the lock ring does not hold {name}")
     return wrong
 
 
@@ -150,7 +141,7 @@ def edges(_):
     """Sharp edges of the metal that a wire lies against: list of sentences."""
     metal = [(n, e, bound(e), sharp) for n, s in solids.parts().items() if not n.endswith("cover") for e, _, sharp in solids.Probe(s).outside_edges(SHARP)]
     wrong, seen = [], set()
-    for fitted in ((), ("gripper", "wired camera")):
+    for fitted in ((), ("tool plate", "wired camera")):
         for s, pieces in solids.bought(fitted):
             if not s["name"].startswith("wires") or s["name"] in seen:
                 continue
@@ -171,7 +162,7 @@ def edges(_):
 
 
 def place(fitted):
-    """Overlaps, keys, heat and sight with this fitted: a list of sentences."""
+    """Overlaps, the tool mount, heat and sight with this fitted: a list of sentences."""
     around, items, wrong = fixed(), solids.bought(fitted), []
     together = {frozenset(p) for p in TOGETHER}
     for i, (s, pieces) in enumerate(items):
@@ -198,7 +189,7 @@ def place(fitted):
                 d = s["hot"] if reach.IsOut(bound(o)) else BRepExtrema_DistShapeShape(solid, o).Value()
                 if d < s["hot"]:
                     wrong.append(f"{s['name']} gets hot and is {d:.1f} mm from {n}; it needs {s['hot']:.0f}")
-    return wrong + held(items, around) + keys(items, around) + sight(fitted, items, around)
+    return wrong + held(items, around) + mount(items) + sight(fitted, items, around)
 
 
 def plugs():
@@ -238,7 +229,7 @@ def main() -> int:
             new = [w for w in wrong if w not in seen]       # each fault once, where it first shows
             seen |= set(wrong)
             bad += len(new)
-            print(f"  {'FAIL' if new else 'pass'}  place, keys, heat and sight with {' and '.join(fitted) or 'nothing'} fitted" + ("" if new else ": all clear"))
+            print(f"  {'FAIL' if new else 'pass'}  place, mount, heat and sight with {' and '.join(fitted) or 'nothing'} fitted" + ("" if new else ": all clear"))
             for w in new:
                 print("        FAIL ", w)
         found = later.result()

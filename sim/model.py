@@ -2,7 +2,7 @@
 
     xml = build_xml()            # the model as MuJoCo's XML text
     model, data = load_model()   # the same, loaded
-    load_model(fitted={"gripper"})   # with a tool, camera or slip ring of arm/bought.toml fitted
+    load_model(fitted={"hotend"})    # with a tool, camera or slip ring of arm/bought.toml fitted
 
 What is in the model:
   - one turning joint per arm joint, with its limits, named J1..J6;

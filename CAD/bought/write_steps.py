@@ -30,8 +30,8 @@ import fasteners  # noqa: E402
 import solids  # noqa: E402
 import stamp  # noqa: E402
 
-# file -> what is fitted. What is there without it goes into one of ALWAYS
-FILES = {"gripper": {"gripper"}, "hotend": {"hotend"}, "camera": {"camera"}, "wired camera": {"wired camera"}, "slip ring": {"slip ring"},
+# file -> what is fitted. What is there without it goes into one of ALWAYS. The hotend here is only an outline for the simulator
+FILES = {"tool plate": {"tool plate"}, "camera": {"camera"}, "wired camera": {"wired camera"}, "slip ring": {"slip ring"},
          "boards": {"boards"}}
 BENCH = ("fixed camera", "power box", "emergency stop", "hold-to-run", "controller")
 ALWAYS = {"on the base": ("bench",), "on the shoulder": ("J1",), "on the upper arm": ("J2",), "on the forearm": ("J3",),
@@ -94,7 +94,7 @@ def main() -> int:
     if sum(len(v) for v in out.values()) != len(always) + len(screws):
         raise ValueError(f"things that ride on none of {sorted(o for ons in ALWAYS.values() for o in ons)}: {sorted({on for _, _, on in always + screws})}")
     for name, fitted in FILES.items():
-        out[name] = [(s["name"], pieces) for s, pieces in solids.bought(fitted) if s["name"] not in known]
+        out[name] = [(s["name"], pieces) for s, pieces in solids.bought(fitted) if s["name"] not in known and s["name"] != "tool plate" and not s["name"].startswith("tool plate, lobe")]      # those are drawn
     for name, shapes in out.items():
         write(HERE / f"{name.replace(' ', '-')}.step", name, shapes)
         print(f"{name:14} {len(shapes):4} shapes, {sum(len(p) for _, p in shapes):4} solids")

@@ -15,7 +15,7 @@ the part. Flat faces on the outside of the block do not show that way, so a seat
 may have more sides than the shapes ask for, never fewer. Square inside corners and thin metal
 between holes are found too. Then each part is cut out of its block in simulation (mill.py), from the sides in SETUPS, by four end mills
 no longer than JLC's: what they cannot reach may only be a corner that comes out a little rounder, clear of everything else.
-Not looked at: how a part is held, other thin walls, number of tools, fits. The four base posts are turned, not milled.
+Not looked at: how a part is held, other thin walls, number of tools, fits. The four base posts are turned, not milled. The lock ring is steel, the rest aluminium.
 """
 
 from __future__ import annotations
@@ -31,14 +31,15 @@ import mill
 import solids
 
 MILLED = ["base plate", "base top", "shoulder bracket", "upper arm", "forearm",
-          "forearm end wall", "wrist bracket 1", "wrist bracket 2", "tool flange"]
+          "forearm end wall", "wrist bracket 1", "wrist bracket 2", "tool flange", "lock ring", "tool plate"]
 # flat outside faces that stay as the plate was supplied: the drawing says so, and no cutter has to reach them. Never a face that a joint's
 # output sits on: rolled plate is not flat enough for that (docs/accuracy.md)
 SUPPLIED = {"base plate": ["+z", "-z"], "base top": ["+z", "-z"], "shoulder bracket": ["+y"], "upper arm": ["+y"],
-            "forearm": ["-y"], "forearm end wall": ["+x"]}
+            "forearm": ["-y"], "forearm end wall": ["+x"], "lock ring": ["+x"], "tool plate": ["+x"]}
 # the sides each is cut from, in this order
 SETUPS = {"base plate": ["-z"], "base top": ["-z"], "shoulder bracket": ["+y", "-y", "-z"], "upper arm": ["+y", "-y"], "forearm": ["-y", "+y", "+x"],
-          "forearm end wall": ["-x"], "wrist bracket 1": ["+x", "-y", "-x"], "wrist bracket 2": ["-y", "+y", "+x", "-x"], "tool flange": ["+x", "-x"]}
+          "forearm end wall": ["-x"], "wrist bracket 1": ["+x", "-y", "-x"], "wrist bracket 2": ["-y", "+y", "+x", "-x"], "tool flange": ["+x", "-x"],
+          "lock ring": ["-x"], "tool plate": ["-x"]}
 # a fourth side, where the owner allowed it, and why
 FOUR_SIDES = {"wrist bracket 2": "the owner keeps all eight of J6's screws, and how the part is cut is the shop's (2026-12-24)"}
 LUMP, INSIDE = 150.0, 10.0          # mm³: the most that may stay standing in one place, and in the way of another part or a joint
@@ -50,7 +51,7 @@ REASONS = {
                  "All else from the outer face",
     "forearm": "the fork's steps, the threads and the elbow screws' heads are cut from the inner face. The outer face, second: the seat on the "
                "elbow joint's output, cut flat. The end, third: six drilled holes for the wall across it",
-    "tool flange": "its back, second: the seat on J6's output, cut flat",
+    "tool flange": "its back, second: the seat on J6's output, cut flat, and round the hub the room for the lock ring, with its three posts",
     "wrist bracket 1": "it is an angle: J4's output and J5's ring face two ways. J4's face, third: the seat itself, cut flat; "
                        "it is also the stock the vice holds while the rest is cut",
     "wrist bracket 2": "it is an angle: J5's output and J6's ring face two ways. The front, third: two of J6's eight screw holes, which lie "
@@ -194,7 +195,7 @@ def sharp_wire_holes(shape, d):
 
 
 def judge(name, shape=None):
-    shape = shape or solids.parts()[name]
+    shape = shape or (solids.parts() | solids.tool_parts())[name]
     s, unreached = sides(shape, SUPPLIED.get(name, ()))
     plan = SETUPS.get(name, s)
     corner, r, deep = corners(shape, plan)
@@ -213,7 +214,7 @@ def judge(name, shape=None):
 
 def left_standing(name):
     """What the cutters cannot reach and should: list of sentences."""
-    parts = solids.parts()
+    parts = solids.parts() | solids.tool_parts()
     block = mill.Job(parts[name], skins=SUPPLIED.get(name, ()), name=name)
     block.cut(SETUPS[name])
     others = {n: [solids.Probe(s)] for n, s in parts.items() if n != name and not n.endswith("cover")}

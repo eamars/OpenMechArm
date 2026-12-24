@@ -47,7 +47,7 @@ LINKS = {
     "forearm": (["forearm/forearm.step", "forearm/forearm-end-wall.step"], "J3", "J4"),
     "wrist bracket 1": (["wrist/wrist-bracket-1.step"], "J4", "J5"),
     "wrist bracket 2": (["wrist/wrist-bracket-2.step"], "J5", "J6"),
-    "tool flange": (["wrist/tool-flange.step"], "J6", "tool"),      # the tool's plate lies on its rim and is taken as rigid
+    "tool flange": (["wrist/tool-flange.step"], "J6", "tool"),      # loaded where the tool's seat pins lie
 }
 
 
@@ -228,9 +228,9 @@ def base(size):
 def link(name, size):
     """One link's stiffness and its worst stress. Returns (line to print, margin, entry to save)."""
     js = joints()
-    face, six = tomllib.loads((REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))["tool_face"], js["J6"]["spec"]
-    js["tool"] = {"ring": np.array(face["centre"], float), "axis": np.array(face["out"], float),      # loaded up to J6's own limits
-                  "spec": {"out_d": D.ISO_CENTRE_D, "ring_d": D.FLANGE_D} | {k: six[k] for k in ("bending_moment", "momentary_torque")}}
+    j6 = js["J6"]
+    js["tool"] = {"ring": j6["face"] + (D.FLANGE - D.SEAT_DEEP) * j6["axis"], "axis": j6["axis"],      # the floors of the pins' pockets, loaded up to J6's own limits
+                  "spec": {"out_d": 2 * D.SEAT_POCKET[0], "ring_d": 2 * D.SEAT_POCKET[1]} | {k: j6["spec"][k] for k in ("bending_moment", "momentary_torque")}}
     steps, a, b_ = LINKS[name]
     ja, jb = js[a], js[b_]
     x, tets = mesh(steps, size)

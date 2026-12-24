@@ -38,7 +38,6 @@ M3_HEAD_BORE = 6.5
 LAYER = 0.2                 # of the owner's printer
 M3_UNDER_HEAD = 6.0         # an M3 x 20 then has 5 mm in the thread
 CABLE_HOLE = 11.0           # over the joint's 10.8 mm bore: the plug that centres the forearm centres these parts too
-SLOT_CORNER = 2.0           # the upright corners where the tool flange's slots run out
 EDGE = 0.5                  # bevel on the other edges that wires lie across
 BLUNT = 3.0                 # outside corners that a hand can meet are rounded or cut off by this much
 
@@ -61,20 +60,66 @@ GAP = 3.0                   # between J6's ring and the floor, on which the wire
 SWING = 36.0                # nothing behind J5's axis is further from it than this: it leaves 14 mm in front of bracket 1 for the cable
 BRACKET_2_BACK = 27.5       # and its rear end is cut flat this far behind J5's axis: J6's seat lies 94.4 mm from there, where a Ø20 cutter ends
 
-# Tool flange, ISO 9409-1-50-4-M6: a plain round plate. Tools, camera, plug and earth lug have their screws round its rim
-FLANGE_D = 70.0             # as wide as J6 itself
-FLANGE_LOBE, FLANGE_ROOT = 11.0, 6.0        # round each of the tools' three M6 a lobe this wide, which runs into the rim with this radius. They stand 34.5 mm
-                            # out, where their heads clear the gripper's motor; everything else lies inside J6's outline
-FLANGE = 10.0
-ISO_CIRCLE = 50.0
-ISO_CENTRE_D = 31.5         # centring recess
-ISO_M6_TAP = 5.0
-ISO_AT = 23.6               # the first of the four M6, as an angle about J6's axis. The pattern stands turned, so that it misses J6's screws
-TOOL_PINS = [(27.0, 57.0), (30.5, 218.0)]       # the holes for two pins that place a tool, for the hotend: radius and angle. The ISO pattern's own pin
-                            # is left out: it would stand between two of J6's screws
-TOOL_PIN_D, TOOL_PIN_DEEP = 6.0, 6.0
-# Slots for the wires, straight from the middle to the rim, level with the middle's floor, in the tool face's frame: width and way
-FLANGE_SLOTS = [(7.0, [(-10.0, -1.56), (-40.0, -1.56)]), (5.0, [(-0.5, 10.0), (-2.2, 42.0)])]      # to the plug; to the camera. Both open at the rim
+# The quick mount: the tool flange on J6, the lock ring behind its wall, and the tool plate that every tool has. Heights count from J6's
+# output towards the tool, with the ring locked and a tool on; angles as in the tool face's frame, from up towards its y.
+# Three balls in the tool plate sit on three pairs of pins in the flange: they place the tool. Three shoulder screws in the tool plate reach
+# through the flange, and the ring, turned by MOUNT_TURN, pulls their heads back against disc springs: that holds it
+FLANGE_D = 82.0             # the wall that carries it all, and the ring behind it
+FLANGE_HUB = 53.0           # what stands on J6's output. The ring turns round it
+FLANGE = 14.0
+FLANGE_WALL = 8.4           # from here to the front: 5.6 of wall
+MOUNT_AT = 34.0             # balls, shoulder screws and springs all stand this far out: just outside the foot of a bought tool, Ø63
+MOUNT_STUDS = [53.0, 168.0, 293.0]      # the second stands 5 degrees off a third of a turn, so that a tool goes on in one position only
+MOUNT_SEATS = [93.0, 213.0, 333.0]
+MOUNT_SPRINGS = [116.0, 237.5, 351.5]   # where the ring has room for them between its keyholes, open and locked
+MOUNT_TURN = 30.0           # degrees from open to locked, towards larger angles
+MOUNT_ROOT = 4.0            # radius of the curves where lobes, levers and rests run into a round rim
+MOUNT_GAP = 0.3             # between flange and tool plate: only the balls touch
+# The balls and pins: bearing balls, bearing rollers of Ø6 x 10, all glued in
+BALL, SEAT_PIN, SEAT_PIN_LONG = 8.0, 6.0, 10.0
+SEAT_DEEP = 3.5             # the pins lie this deep, a little over half, so that the pocket's sides hold them
+SEAT_POCKET = (26.6, 39.4)  # each pair's pocket, from and to this far from the axis: longer than the pins, clear of its round corners
+SEAT_PIN_AT = 33.2          # the pins' middles, so that their ends clear the pocket's round corners
+SEAT_PIN_CORNER, SEAT_CORNER = 1.5, 2.0       # that pocket's; the deeper ones'
+# The shoulder screws: Ø5 x 10 with M4 threads
+STUD, STUD_LONG, STUD_HEAD, STUD_HEAD_HIGH, STUD_TAP = 5.0, 10.0, 9.0, 4.0, 3.3
+STUD_WAY = 10.5             # their heads' way through wall and ring: 0.75 to spare on each side
+# The lock ring, from 3 mm steel plate. On its back, beside each neck, a ramp for the screw's head, and at its end a shallow seat in which the head comes to rest
+RING = 3.0
+RING_BORE, RING_NECK = 53.4, 5.8
+RING_SEAT = 0.2             # how deep the head's seat is: to open, the ring has to be pressed over its edge
+RING_DROP = 0.9             # how much thinner the ring is where the heads come in
+RING_WAY = (4.8, 6.2, 12.9)     # along the way of the head, from its middle when locked: the seat's edge, the ridge, the ramp's foot. A flat ridge, 1 mm wide,
+                            # would raise the ring's stress by a quarter
+RING_LEVER = (55.0, 11.0)   # its two lever ends: how far out, how wide
+RING_LEVERS = [135.0, 315.0]
+# Disc springs 12.5 x 6.2 x 0.35, three in a row at each place, round a post on the flange's wall. An M3 x 10 with a wide washer on the post's end keeps
+# the ring from sliding back when it is open. Free, three are 2.4 mm high; open 1.8, on the ridge 1.1, locked 1.3, and 0.1 more where they bend the ring; flat, 1.05
+SPRING_POST, SPRING_POST_END = 6.0, 3.6      # wall and post end stand so that half the usual error of a shoulder screw's length, +0.25, is allowed for
+SPRING_SLOT = 6.6           # the ring's curved slots, in which the posts stand
+SPRINGS = 3
+# The flange's middle: the contacts' block with the wires under it, and round it, in the wide gaps between J6's screws, a pocket each for the
+# block's two ears, the switch that feels the ring's bore, and the earth lug
+MIDDLE, MIDDLE_FLOOR = 33.0, 3.0
+MIDDLE_EARS, MIDDLE_EAR_AT, MIDDLE_EAR, MIDDLE_EAR_FLOOR = [102.6, 282.6], 19.5, 9.0, 8.0
+EARTH_AT, EARTH_POCKET, EARTH_FLOOR = (20.0, 192.6), 10.0, 10.0
+SWITCH_AT, SWITCH_BAY = 10.0, (27.0, 13.4)         # its angle; how far out the bay goes, through the hub's rim, and how wide
+RING_PRESSES = (5.6, 28.2, 8.4)     # from this angle on, up to the zero pin's slot, the ring's bore is wider, this far out, with a round end of the last
+                            # figure. The tip of the switch's lever stands at -2.5: it comes out 0.75, which switches it for sure, before the ring has opened by
+                            # 4 degrees. The heads have hardly left their seats then, and the springs pull at them until 16
+# What the wrist camera stands on, and the slot for its wires, out over the ear's end; and the rests beside the lever ends
+CAMERA_EAR = (69.0, 48.0, 22.0)         # angle, how far out, how wide
+CAMERA_SLOT, CAMERA_SLOT_DEEP = 5.0, 3.2
+RESTS, REST = [148.5, 271.5, 328.5], (49.0, 9.0)
+# The tool plate: round, with a lobe round each ball and shoulder screw. All from its back
+TOOL_PLATE, TOOL_PLATE_D = 8.0, 58.0
+TOOL_LOBE = 6.5             # radius
+BALL_HOLE, BALL_CONE_END = 8.2, 3.4     # a hole with a 90 degree bottom, which the ball touches on a circle, and a small one through
+PIN_ROOM = (28.0, 17.0, 2.8)            # room round the pins, from here outwards: how wide, how deep
+ISO_CIRCLE, ISO_CENTRE_D, ISO_M6_TAP, ISO_AT = 50.0, 31.5, 5.0, 45.0        # ISO 9409-1-50-4-M6, for a bought tool. The middle is open, so its collar centres it
+PAD_BOARD, PAD_BOARD_DEEP = 40.0, 2.0   # the contacts' board, glued on the ledge round that opening
+TOOL_WIRES = (270.0, 10.0, 5.0)         # the tool's wires leave under that board, over the rim: angle, how wide, how deep.
+TOOL_EARTH = 253.0          # a lobe with an M3 thread, for the earth lug, on the tool's side
 
 # ================================================================ the forearm (docs/mechanics.md)
 

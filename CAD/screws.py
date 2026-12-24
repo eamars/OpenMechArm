@@ -28,8 +28,10 @@ SCREWS = [
     ("J5 to wrist bracket 1", "M3", 10, 5.5, 3.0, "wrist bracket 1", 3.4, 8, ("J5", 32.0), (0, -1, 0)),
     ("wrist bracket 2 to J5", "M3", 20, 5.5, 3.0, "wrist bracket 2", 3.4, 8, ("J5", 22.0), (0, -1, 0)),
     ("J6 to wrist bracket 2", "M3", 10, 5.5, 3.0, "wrist bracket 2", 3.4, 8, ("J6", 32.0), (-1, 0, 0)),
+    ("lock ring's stops", "M3", 10, 5.5, 3.0, "tool flange", 2.5, 3, ("J6", 34.0), (1, 0, 0)),
     ("tool flange to J6", "M3", 20, 5.5, 3.0, "tool flange", 3.4, 8, ("J6", 22.0), (-1, 0, 0)),
 ]
+WASHER = {"lock ring's stops": 0.8}     # mm of washer under these heads (arm/bought.toml has the washers)
 HEAD_HIGH = {5.5: 3.0, 7.0: 4.0, 10.0: 6.0, 13.0: 8.0}     # by head Ø: M3, M4, M6, M8. All socket head cap screws
 STEEL = 7.85e-6                 # kg/mm³
 

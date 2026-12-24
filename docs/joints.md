@@ -61,11 +61,11 @@ From its [drawing](../Hardware/vendor/drawings/EC-05-700-N.pdf), mm. Ours is [`a
 
 | | EC05 | Ours |
 |---|---|---|
-| Heaviest load, its weight 100 mm in front of the flange, any pose, no joint over its **rated** torque | about 2 kg | 3.1 kg |
+| Heaviest load, its weight 100 mm in front of the flange, any pose, no joint over its **rated** torque | about 2 kg | 3.0 kg |
 | The same, no joint over its **average load** torque | 3 to 4 kg | 4.6 kg |
-| With 5 kg stretched out, the shoulder holds, of its rated 50 N·m | 121 % if its housings weighed nothing, about 150 % as it is | 128 % |
+| With 5 kg stretched out, the shoulder holds, of its rated 50 N·m | 121 % if its housings weighed nothing, about 150 % as it is | 129 % |
 | Reach with the tool pointing down | 700 mm | 552 mm |
-| Reach with the tool pointing straight out | 698 mm | 639 mm |
+| Reach with the tool pointing straight out | 698 mm | 643 mm |
 | Beyond the shoulder joint, without a load | about 7.3 kg | 7.6 kg |
 
 - **The 5 kg is another way of rating, not a stronger arm.** EYOU gives each joint a rated torque (PHU20: 50 N·m, for 10,000 hours at 20 turns a minute) and an average load torque (61). Its arm goes over both at full stretch.

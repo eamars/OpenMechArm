@@ -12,6 +12,7 @@ The figures behind the rules below are printed by `python sim/supply.py` and `py
 - **Know how to free a trapped hand before the first run.** With the power off the brakes keep the arm pressed on it, and the joints have no lever to open them. While there is power, the arm backs off 10 mm after a crash. After a stop: power back on and the brakes opened by command, with someone holding the arm, which falls. Without power only force is left: for its own arms EYOU says 700 N or more, which may damage a joint ([`joints.md`](joints.md)).
 - The elbow is a pair of scissors: the forearm passes the upper arm 1.5 to 3.5 mm away.
 - Joint housings can get hot enough to burn.
+- **Hold the tool before you open the lock ring:** it comes off at once. The 24 V goes off by itself; the arm stays switched on, so stand clear of where it could move.
 - **Powder and a hot hotend never share the bench.** The controller does not heat a hotend while the powder job is loaded. Sweep up spills, earth the arm and the trickler together.
 
 ## One speed rule

@@ -47,6 +47,9 @@ import shapes  # noqa: E402
 CFG = tomllib.loads(Path(__file__).with_suffix(".toml").read_text(encoding="utf-8"))
 CUP, GRIP, PAN, HOPPER, SHELL, POUR, POWDER = (CFG[k] for k in ("cup", "gripper", "pan", "hopper", "shell", "pour", "powder"))
 
+if "gripper" not in bought.OPTIONS:
+    raise SystemExit("This job waits for a gripper: none that fits the tool mount is drawn yet. The old one was taken out on 2026-12-25; "
+                     "it is in git, in arm/bought.toml of commit 9a524b5")
 TOOL = {"gripper", "moving fingers", "camera"}  # from arm/bought.toml
 FINGERS = bought.boxes("gripper, finger")      # closed on the handle, in the gripper's frame
 if abs(2 * FINGERS["gripper, finger +"][0][1] - CUP["handle_w"]) > .01:

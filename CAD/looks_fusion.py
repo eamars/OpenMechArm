@@ -12,6 +12,7 @@ LOOKS = {       # Fusion's own name, and what is changed on it. Its plain alumin
         "surface_normal": {"bumpmap_Depth": 0.001, **_LINES}}),
     SCREW: ("Coating - Black Oxide", {"surface_roughness": 0.6}),
 }
+BLACKENED = ("lock ring",)   # steel, blackened like the screws
 TURNED = ("upper arm",)     # Fusion lays the lines across this one: turned, they run along the bar, as on the forearm
 LIBRARIES = ("Fusion Appearance Library", "Fusion 360 Appearance Library")
 
@@ -27,6 +28,8 @@ def _change(properties, changes):
 
 def paint(dsn, body, look):
     """`look` is one of LOOKS, or a colour of Fusion's glossy enamel ("White")."""
+    if look == METAL and body.name in BLACKENED:
+        look = SCREW
     name = "part " + look
     mine = dsn.appearances.itemByName(name)
     if not mine:

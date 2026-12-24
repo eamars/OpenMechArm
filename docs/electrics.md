@@ -64,20 +64,59 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 - **The safety line** has two channels with their returns, in one socket and out of the next, J1 to J6. It goes through no board of ours.
 - **Each camera has a cable of its own** to the computer. Two on one USB 2 hub is the most that works.
 
-## One interface for every tool
+## One quick mount for every tool
 
-- **ISO 9409-1-50-4-M6** pattern on the tool flange. Checked on 2026-12-24 against the flange of EYOU's EC05 arm, sold as this pattern (its manual, page 58): four M6 on Ø50, centre Ø31.5, the same. EYOU has the pattern's Ø6 pin hole as well, which ours leaves out.
-- **Our own tools:** three M6 x 16 screws and a 5 mm key, the hotend on two pins as well, plug XT30(2+2) for 24 V and CAN.
-- **Each tool answers on CAN C with its own number.** The controller loads its weight, tip and limits, and refuses an unknown one.
-- **Not automatic.** A self-locking changer adds weight at the wrist. The ISO pattern keeps that open.
-- **Gripper first** (owner): our own, on a Damiao DM-J4310-2EC motor. A spring closes the jaws, so a filled cup stays held when the power goes. A ledge under the cup's handle keeps it upright.
-- **The hotend sits 70° off the flange's axis.** On the axis, turning J6 only spins the nozzle, and printing with a leaning nozzle asks J4 for impossible speeds.
+![The two halves of the mount, and a cut through both](pictures/tool-mount.png)
+
+**Every tool has the same back half** (owner, 2026-12-24). Ring open, push the tool on, turn the ring by 30° until it drops into its seat. No key, no plug, no cable, and the arm stays
+switched on. It goes on in one position only. By hand for now; later by the arm itself with the same two halves ([`todo.md`](todo.md)).
+How it is built and why: [`mechanics.md`](mechanics.md). How well it holds: `python CAD/tool_mount.py`.
+
+**Contacts:** spring pins in the arm's half, flat gold pads on a round board in the tool's half. What wears sits in one block on the arm.
+
+| Contacts | For | Remark |
+|---|---|---|
+| 2 + 2 large | 24 V and its return | 3.4 A each for good, 4.2 at most. Mill-Max lists such pins at 9 A, so one of the two could carry it alone |
+| 1 large | earth | the longest: touches first, parts last |
+| 2 small | CAN C | the 120 Ω stays on the arm's side, no tool has one |
+| 1 small | tool present | the shortest: touches last, parts first |
+| 3 small | free | no wires yet. Room for a fast data pair, should a tool need one |
+
+**"Tool present" is one thin wire** from the forearm board to the mount. In the tool a resistor joins it to the return. A small switch, pressed only by the fully shut ring, sits in the same line, with a second
+resistor across it. The forearm board allows 24 V only while it reads a resistor that belongs to a tool, **by circuit, not by program:**
+
+- a tool, ring shut: 24 V may go on. The resistor's value also names tools without electronics;
+- a tool, ring not fully shut; no tool; a broken wire: no 24 V;
+- the wire rubbed through to the metal: no 24 V, and a fault.
+
+The switch opens within the ring's first 5°, while the tool still sits firm. So the power is off before any contact parts, and no spark meets powder on the bench. The 24 V never comes back by itself.
+
+**A change:** ring open, 24 V gone, tool off, next tool on, ring shut. The controller switches the 24 V on, softly; the tool gives its number on CAN C; the controller loads its weight, tip and limits, and refuses
+an unknown one. The joints' 48 V is never touched. If the line opens while the arm works, the controller stops it. With the ring open or no tool on, the arm moves only at the slow speed of [`safety.md`](safety.md).
+
+**What every tool keeps to, now and later:**
+
+| | |
+|---|---|
+| Back half | the tool plate, the same for all, with its three balls, three shoulder screws and one board with pads. In its front four M6 of ISO 9409-1-50-4-M6, so that a bought tool screws on |
+| Weight | at most 3.3 N·m at the mount: 3 kg with its middle 100 mm out, 1.1 kg at 300 mm (`python arm/tool_limits.py`) |
+| Power | 24 V, 200 W. More only with a supply of its own |
+| Data | CAN C, 1 Mbit/s, no 120 Ω, silent when without power. A tool that needs USB would need the free contacts and a cable through three joints |
+| Identity | its own number on CAN, or a resistor |
+| Air | none through the mount: a suction tool carries its own small pump |
+
+- **Not bought, but built into the flange.** Bought hand changers add 21 to 33 mm and 0.2 to 0.4 kg, against 4 mm and about 0.1 kg. None of those looked at says that it carries the tool's 8.3 A.
+- **After a hard knock** the tool falls back into its seat, and its tip touches the measuring ball again.
+- **Opened with the arm in the air, the tool falls.** The ring has to be pressed over an edge first; a hand holds the tool.
+- **A hot hotend is not taken off:** its fan would stop with it. The controller calls it free only below 50 °C.
+- **Gripper first** (owner): our own, to be drawn anew for the tool plate. The first outline was taken out on 2026-12-25: its motor covered the four M6. What it has to do stays: hold a filled cup when the power goes, and keep it upright.
+- **The hotend sits 65° off the flange's axis** (tried with the toolhead's outline, 2026-12-25). Between 62° and 72° the nozzle reaches the whole plate, upright and leaning up to 30°. At 90°, straight off a flat plate, only 6 or 7 of 20 leaning test rings can be printed; on the axis, turning J6 only spins the nozzle, and leaning asks J4 for impossible speeds. So a bracket tilts the toolhead by 25° against the tool plate. A nozzle leaning 30° needs 10 mm of print under it first, or its duct touches the plate.
 
 ## Cameras
 
 | Where | What for |
 |---|---|
-| Wrist, beside the tool flange, on the arm's side of the quick change | looking at what the tool does. It comes off for prints with a leaning nozzle |
+| Wrist, beside the tool flange, on the arm's side of the tool mount | looking at what the tool does. It comes off for prints with a leaning nozzle |
 | A mast at the bench's front corner | sees the whole arm and bench, and does not move |
 | Two on a yoke on the shoulder, turning with the base joint | see the thing held in nearly every place, also with the arm turned aside |
 | Two low at the middle of the base plate's side edges, and four empty seats at its corners | see the nozzle and the first layers |
@@ -91,7 +130,7 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 
 ## Our own boards
 
-The circuits are the owner's work. The arm keeps a proven room for each, drawn as a block in `arm/bought.toml` (fitted = "boards"). No first motion waits on a board: the arm starts on
+The circuits are the owner's work. The arm keeps a proven room for each, drawn as a block in `arm/bought.toml` (fitted = "boards"). No first motion waits on a board, only the first tool does: the arm starts on
 bought parts, and the threads for the boards are in the metal from the start.
 
 ![Power and data with the boards](pictures/boards.svg)
@@ -102,7 +141,7 @@ bought parts, and the threads for the boards are in the metal from the start.
 |---|---|---|---|
 | T board | three alike | the lever terminals at J1, J2 and J3 | screw posts for the trunk, nothing in series. 22 to 220 µF, 80 V. Motion sensor, two temperature inputs, a plug for lights, CAN C |
 | Forearm board | one | nothing: needed from the start | fuses, the tool's switch, the converter's on/off, 5 V and USB isolator for the wrist camera, motion sensor, temperature |
-| Flange board | one | the tool plug's holder | tool plug, motion sensor, lights, CAN C's end resistor |
+| Contact block | one, and a small board with pads in every tool | nothing: no tool gets power without it | spring pins for the tool, CAN C's end resistor |
 | Supply board | one, last | the braking module and the CAN adapter | a switch that measures the current, the braking switch, the adapter for three CAN lines, the clock and the cameras' trigger |
 
 **The forearm board has no shape yet.** The forearm leaves it all the room there is, 131 x 92 x 40 mm, over the converter and the wires, 30 mm off the bar on four standoffs, 95 x 69 mm apart. The two at J4's side stand 10 mm outside that room, so the board has an ear at each of those corners. The wires
@@ -117,4 +156,4 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 5. A board without power must not load CAN C.
 6. Each camera's trigger is isolated.
 
-**What a friction plug needs:** on another open arm, plugs without a latch came loose after half a day. The joints' power plugs and the tool plug are of that kind, so each gets a holder or a clamp close by.
+**What a friction plug needs:** on another open arm, plugs without a latch came loose after half a day. The joints' power plugs are of that kind, so each gets a holder or a clamp close by.

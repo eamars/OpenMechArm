@@ -32,13 +32,14 @@ All from the simulator and the sums, 2 kg on the flange unless it says otherwise
 
 | | |
 |---|---|
-| Weight | 11.9 kg without its base |
-| Joints holding still, worst pose, of their rated torque | J2 84 %, J3 56 %, J4 39 %, J5 38 %; J1 and J6 next to nothing |
-| Heaviest tool | 3.0 kg with its weight 100 mm beyond the tool face, 2.3 kg at 300 mm |
+| Weight | 12.0 kg without its base |
+| Joints holding still, worst pose, of their rated torque | J2 84 %, J3 57 %, J4 39 %, J5 39 %; J1 and J6 next to nothing |
+| Heaviest tool | 3.0 kg with its weight 100 mm beyond the tool face, 1.1 kg at 300 mm, where the tool mount is the limit |
+| Changing a tool | by hand, without a key or a plug: one ring, turned by 30° |
 | Reach, tool pointing down | a 250 × 250 mm area at every height from 100 to 300 mm |
 | Strength | every part takes its joints' own limits. Metal at least ×2.7 against yield, screws ×1.3 |
 | Stiffness | 10 N sideways moves the tool 0.17 mm in the working pose; it rings at about 17 Hz |
-| Pouring powder, into a shell or back into the hopper | works in the simulator, about 20 s a cycle |
+| Pouring powder, into a shell or back into the hopper | worked in the simulator with the first gripper, about 20 s a cycle. Waits for one that fits the tool mount |
 | Printing on a 250 × 250 mm plate, its middle 350 mm in front of the base | flat layers up to 200 mm high; leaning up to 30° from 25 mm above the plate |
 
 ## Running it
@@ -50,7 +51,7 @@ Once: `uv venv .venv --python 3.12`, then `uv pip install --python .venv\Scripts
 | `check.py` | **every check in one go**, about three minutes; `-v` prints all figures. It says what is missing or wrong |
 | `arm/bom.py` | is the BOM complete, and what in it is not chosen yet |
 | `sim/view.py` | the arm in MuJoCo's viewer, a slider for each joint |
-| `sim/apps/trickler.py shell` or `hopper` | the pouring job. `--view` shows it |
+| `sim/apps/trickler.py shell` or `hopper` | the pouring job, once there is a gripper again. `--view` shows it |
 | `sim/apps/printer.py` | the printing job. `--view` shows it |
 | `arm/wiring.py list` | the wires to cut |
 
