@@ -67,7 +67,7 @@ def shoulder_bracket(j1, p1, j2, p2):
     raised.add_box([x - FOOT_HALF - 1, rear - 1, z0 - 1], [x + FOOT_HALF + 1, y1 + 1, z0 + FOOT_RAISE])
     raised.cut_cyl([x, y, z0 - 2], [x, y, z0 + FOOT_RAISE + 1], j1["spec"]["out_d"] + 2 * RIM_WALL)
     s.cut_solid(raised)
-    top = c1[2] - j1["spec"]["ring_to_output"] + PHU20_SEAT                                          # the base's top plate
+    top = c1[2] - j1["spec"]["ring_to_output"] + BASE_SEAT                                          # the base's top plate
     near, far, wide = TURN_LUG
     s.add_box([x - far, y - wide, top + TURN_LUG_CLEAR], [x - near, y + wide, z0 + FOOT_RAISE + 1])
     pf.rim(s, j1, RIM_PHU20, 1.0)

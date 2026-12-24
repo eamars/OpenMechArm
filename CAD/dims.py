@@ -15,9 +15,9 @@ WIRE_EDGE = 1.0             # bevel on the open mouth of a hole that wires pass;
 
 # Hard stops of the base, shoulder and elbow: a thick polyurethane ring on a hardened pin, at the elbow on an M8 screw,
 # which a flat face on the other part runs into. `python sim/dynamics.py stops` has the energy
-STOP_PIN = 8.0              # at the base a pin pressed into its hole; at the shoulder and the elbow a screw's thread
+STOP_PIN = 8.0              # an M8 screw's thread
 STOP_RING = {"J1": (28.0, 7.5, "80A"), "J2": (28.0, 7.5, "80A"), "J3": (35.0, 15.0, "70A")}     # outside Ø, length, hardness
-STOP_RING_OFF = {"J1": 0.3, "J2": 1.2, "J3": 0.3}       # how far each ring stands off the face its pin stands on; at the shoulder over a screw head beside it
+STOP_RING_OFF = {"J1": 1.2, "J2": 1.2, "J3": 0.3}       # how far each ring stands off the face its pin stands on; at the shoulder over a screw head beside it
 
 # ================================================================ the wrist (docs/mechanics.md)
 
@@ -101,9 +101,8 @@ WALL_TONGUE = (8.0, 6.0, 0.1)
 # twelve screws are M3.
 PHU17_SEAT = 6.0            # wall under the ring at the elbow joint: M3 x 10, 4 mm in the 6 mm deep thread. The heads lie on
                             # its flat face, 1.5 mm clear of the forearm
-PHU20_SEAT = 7.0            # the same at the shoulder and base joints, whose heads lie on the flat front: M3 x 12,
-                            # 5 mm in the 6 mm deep thread
-SHOULDER_UNDER_HEAD = 5.0   # in the shoulder bracket those heads are sunk 2 mm, so that they are the M3 x 10 of every other joint
+PHU20_SEAT = 7.0            # the same at the shoulder joint
+SHOULDER_UNDER_HEAD = 5.0   # there the heads are sunk 2 mm: the M3 x 10 of every other joint, 5 mm in the 6 mm deep thread
 PHU_POCKET = 5.0            # depth of the pocket that centres the ring
 PHU_BORE_EXTRA = 2.0        # the bore in front of the ring, over the output's diameter
 RIM_BORE_EXTRA = 8.0        # the same at the base joint, where the shoulder bracket's rim turns in it
@@ -164,21 +163,22 @@ SLOT_OUT = (20.0, 27.0)     # the cable's slot from the bore, sideways, round at
                             # saddle in it carries the wires clear of the joint's edge
 RIB = 5.5                   # how thick those walls are
 
-# The base turn's stop: the ring's pin stands in the top plate in front, a lug hangs under the foot behind
-TURN_PIN_AT, TURN_PIN_OUT = 54.0, 8.0         # right through the top plate
+# The base turn's stop: the ring's screw stands in the top plate in front, a lug hangs under the foot behind
+TURN_PIN_AT = 54.0          # M8 x 25 from below, before the joint hangs there: its end stands 10 out on top, 1 mm under the foot
 TURN_LUG = (45.0, 55.0, 6.0)            # from, to (from the axis), half its width
 TURN_LUG_CLEAR = 1.0                    # above the top plate
 
 # The base: a plate on the bench, four posts, and a top plate that holds the base joint
 BASE_PLATE = [300.0, 300.0, 12.0]
-POST_D = 30.0
+POST_D = 34.0               # as round as the top plate's corners, and 1.9 mm clear of the joint's body
 POST_AT = 45.0              # each post's centre, this far from the joint's axis along X and along Y
 TOP_PLATE = 124.0           # square
-TOP_POCKET = 5.0            # depth of the pocket that centres the base joint's ring; the plate is this plus the seat: 12
-TOP_CORNER, PLATE_CORNER = 17.0, 15.0   # radius of the two plates' corners
+BASE_SEAT = 5.0             # wall under the base joint's ring: M3 x 10, their heads on the flat top
+TOP_POCKET = 10.0           # depth of the pocket that centres its ring. The plate is both together, 15 thick: all of it is cut from below
+TOP_CORNER, PLATE_CORNER = POST_D / 2, 15.0     # radius of the two plates' corners
 CABLE_ENTRY_D = 40.0        # hole in the base plate under the base joint: the cable's way in, and room for a slip ring
-POST_SCREW_HOLE, POST_SCREW_TAP, POST_HEAD_BORE, POST_HEAD_SINK = 6.6, 5.0, 11.0, 6.5   # M6 x 16: heads sunk under the base plate
-                                                                    # and into the top plate, where the upper arm passes over them
+POST_SCREW_HOLE, POST_TAP_DEEP, POST_HEAD_BORE, POST_HEAD_SINK = 8.4, 25.0, 15.0, 8.5    # M8 x 25 at both ends of a post: 10 mm in it on
+                            # top, their heads on the top plate; 21 in it below, their heads sunk under the base plate
 HOLD_DOWN_HOLE = 9.0        # M8 through the bench
 HOLD_DOWN_NEAR = 70.0       # four hold-downs just outside the posts, this far from the axis along X and along Y
 HOLD_DOWN_FAR = 125.0       # and four at the plate's corners, the same way

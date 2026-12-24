@@ -27,7 +27,7 @@ The one list. A line goes when it is done; git keeps it. What has to be bought a
   - the gripper: the pinion between its two racks, and the screws of its motor, rail and fingers
   - the cameras: the screws that hold each to its mount, once the camera is chosen
   - the power box: wire ferrules, end stops for the rails, an earth terminal, bridges between terminals, the screws of the supply and the braking module, and what hangs the box under the bench
-- [ ] Fewer M3 lengths: six now (6, 8, 10, 12, 20, 25), perhaps four. 12 goes when the base top's twelve are sunk as well, and the motion sensor's two take another length. Looked at with each part as it is taken up.
+- [ ] Fewer M3 lengths: five now (6, 8, 10, 20, 25), perhaps four.
 - [ ] Each of our boards laid out inside its room (the owner).
 - [ ] A thin sleeve over the four safety wires through the bores of J1 to J3, so that the trunk cannot rub through to them. It fits: J1 would be 38 % full.
 

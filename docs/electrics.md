@@ -84,7 +84,7 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 
 - **They are mock-ups.** Lens and picture size are assumed. A lens of 90 to 120° is a good start. Global shutter and a trigger input, so that all see the same instant.
 - **Not on the base plate's front corners:** there the wrist touches them while printing.
-- **Every seat has a pin,** so a camera comes back to its place and the place is known from the drawing.
+- **Nothing brings a camera back to the same place.** Two screws hold it. Its place is measured after it is mounted, and again whenever it or its mount has been off.
 - **The yoke must be metal when it is made.** Printed, it shakes as slowly as the arm does.
 - **One Wi-Fi camera at the wrist is enough to look and reason, not to train a policy.** That needs a wrist view and a fixed view, 15 to 30 pictures a second, on the same clock as the joints.
 - **A wired wrist camera needs a USB isolator** on the forearm board: the trunk's return stands higher there than at the base.

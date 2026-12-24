@@ -8,10 +8,11 @@ import math
 # name, screw, its length, head Ø, key Ø; the part its head sits on, that hole's Ø, how many; which joint's
 # circle it lies on and the radius (or None); the way it goes in. What is already there then: arm/order.toml
 SCREWS = [
-    ("posts to base plate", "M6", 16, 10.0, 6.0, "base plate", 6.6, 4, None, (0, 0, 1)),
+    ("posts to base plate", "M8", 25, 13.0, 8.0, "base plate", 8.4, 4, None, (0, 0, 1)),
     ("base to bench", "M8", 40, 13.0, 8.0, "base plate", 9.0, 8, None, (0, 0, -1)),
-    ("base joint to top plate", "M3", 12, 5.5, 3.0, "base top", 3.4, 12, ("J1", 42.0), (0, 0, -1)),
-    ("top plate to posts", "M6", 16, 10.0, 6.0, "base top", 6.6, 4, None, (0, 0, -1)),
+    ("base turn's stop in the top plate", "M8", 25, 13.0, 8.0, "base top", 9.0, 1, None, (0, 0, 1)),
+    ("base joint to top plate", "M3", 10, 5.5, 3.0, "base top", 3.4, 12, ("J1", 42.0), (0, 0, -1)),
+    ("top plate to posts", "M8", 25, 13.0, 8.0, "base top", 8.4, 4, None, (0, 0, -1)),
     ("shoulder bracket to base joint", "M3", 25, 5.5, 3.0, "shoulder bracket", 3.4, 14, ("J1", 31.0), (0, 0, -1)),
     ("shoulder's stops in the bracket", "M8", 25, 13.0, 8.0, "shoulder bracket", 9.0, 2, None, (0, 1, 0)),
     ("shoulder joint to bracket", "M3", 10, 5.5, 3.0, "shoulder bracket", 3.4, 12, ("J2", 42.0), (0, -1, 0)),

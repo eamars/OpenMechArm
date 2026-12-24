@@ -822,8 +822,8 @@ mass = 0.02
 [[shape]]
 name = "camera yoke, boom, upper arm's side"     # flat and wide: over the top plate, under the upper arm when it points back
 on = "J1"
-box = [[-100.0, -76.0, 130.0], [-68.0, 205.5, 139.5]]
-mass = 0.09
+box = [[-100.0, -76.0, 130.0], [-73.5, 205.5, 139.5]]
+mass = 0.075
 [[shape]]
 name = "camera yoke, post, upper arm's side"
 on = "J1"
@@ -872,18 +872,8 @@ mass = 0.002
 name = "motion sensor on the base"      # a small USB board (assumed)
 not_with = "boards"
 on = "bench"
-box = [[-120.0, 50.0, 12.0], [-95.0, 70.0, 20.0]]
+box = [[-120.0, 50.0, 12.0], [-95.0, 70.0, 18.0]]
 mass = 0.006
-[[shape]]
-name = "reference pin 1"        # two Ø4 x 20 dowels: a probe on the arm finds the bench by them, and a plate with camera marks sits on them
-on = "bench"
-cylinder = [[130.0, -50.0, 0.0], [130.0, -50.0, 20.0], 4.0]
-mass = 0.002
-[[shape]]
-name = "reference pin 2"
-on = "bench"
-cylinder = [[130.0, 50.0, 0.0], [130.0, 50.0, 20.0], 4.0]
-mass = 0.002
 [[shape]]
 name = "motion sensor at the tool"      # with the gripper; the hotend's board has its own (assumed)
 on = "J6"

@@ -11,10 +11,10 @@ drawn, mm; how far the screw goes in, mm; the way it goes in; where, on the part
 
 import dims
 
-DRILL = {"M3": 2.5, "M4": 3.3, "M6 tool screw": 5.0, "pin Ø3": 3.0, "pin Ø4": 4.0}    # drawn at the drill size; the shop taps them
-THREAD = {"M3": 3.0, "M4": 4.0, "M6 tool screw": 6.0, "pin Ø3": 3.0, "pin Ø4": 4.0}    # as wide as the hole is in the end
-HEAD = {"M3": 5.5, "M4": 7.0, "M6 tool screw": 10.0, "pin Ø3": 3.0, "pin Ø4": 4.0}
-KEY = {"M3": 2.5, "M4": 3.0, "M6 tool screw": 5.0, "pin Ø3": 3.0, "pin Ø4": 4.0}
+DRILL = {"M3": 2.5, "M6 tool screw": 5.0, "pin Ø4": 4.0}    # drawn at the drill size; the shop taps them
+THREAD = {"M3": 3.0, "M6 tool screw": 6.0, "pin Ø4": 4.0}    # as wide as the hole is in the end
+HEAD = {"M3": 5.5, "M6 tool screw": 10.0, "pin Ø4": 4.0}
+KEY = {"M3": 2.5, "M6 tool screw": 5.0, "pin Ø4": 4.0}
 
 DOWN, UP, IN_X, IN_Y, OUT_Y = (0, 0, -1), (0, 0, 1), (-1, 0, 0), (0, 1, 0), (0, -1, 0)
 FLANGE_FACE, AXIS_Z = 638.9, 191.0
@@ -33,8 +33,8 @@ def on_upper_arm(step, side):
 
 MOUNTS = [
     # the base plate, 12 thick, on the bench: every hole goes right through, so that it is drilled and tapped from one side
-    ("base plate", ["wire clamp, base plate"], "M4", 13.0, 10.0, DOWN, [(-95.0, -25.0, 12.0), (-95.0, 25.0, 12.0)]),
-    ("base plate", ["earth lug, base plate"], "M4", 13.0, 10.0, DOWN, [(-142.0, -70.0, 12.0)]),
+    ("base plate", ["wire clamp, base plate"], "M3", BASE_M3, 6.0, DOWN, [(-95.0, -25.0, 12.0), (-95.0, 25.0, 12.0)]),
+    ("base plate", ["earth lug, base plate"], "M3", BASE_M3, 6.0, DOWN, [(-142.0, -70.0, 12.0)]),
     ("base plate", ["trunk T, base", "T board, base"], "M3", BASE_M3, 6.0, DOWN, [(40.0, -19.0, 12.0), (40.0, 19.0, 12.0)]),
     ("base plate", ["bush in the base plate, flange", "slip ring, holder's flange"], "M3", BASE_M3, 6.0, DOWN, [(0.0, -25.0, 12.0), (0.0, 25.0, 12.0)]),
     ("base plate", ["motion sensor on the base"], "M3", BASE_M3, 5.0, DOWN, [(-117.65, 60.0, 12.0), (-97.35, 60.0, 12.0)]),
@@ -42,16 +42,12 @@ MOUNTS = [
     ("base plate", ["supply board, standoff 2"], "M3", BASE_M3, 6.0, DOWN, [(-143.0, 56.0, 12.0)]),
     ("base plate", ["supply board, standoff 3"], "M3", BASE_M3, 6.0, DOWN, [(-76.0, -56.0, 12.0)]),
     ("base plate", ["supply board, standoff 4"], "M3", BASE_M3, 6.0, DOWN, [(-76.0, 56.0, 12.0)]),
-    ("base plate", ["wire clamp, supply board"], "M4", 13.0, 10.0, DOWN, [(-141.0, -93.0, 12.0), (-141.0, -85.0, 12.0)]),
+    ("base plate", ["wire clamp, supply board"], "M3", BASE_M3, 6.0, DOWN, [(-141.0, -93.0, 12.0), (-141.0, -85.0, 12.0)]),
     ("base plate", ["braking resistor"], "M3", BASE_M3, 6.0, DOWN, [(-114.8, 94.0, 12.0), (-75.2, 94.0, 12.0)]),
     ("base plate", ["base camera post, open side"], "M3", BASE_M3, 6.0, DOWN, [(-14.0, -141.0, 12.0), (14.0, -141.0, 12.0)]),
-    ("base plate", ["base camera post, open side"], "pin Ø4", 13.0, 12.0, DOWN, [(0.0, -141.0, 12.0)]),
     ("base plate", ["base camera post, upper arm's side"], "M3", BASE_M3, 6.0, DOWN, [(-14.0, 141.0, 12.0), (14.0, 141.0, 12.0)]),
-    ("base plate", ["base camera post, upper arm's side"], "pin Ø4", 13.0, 12.0, DOWN, [(0.0, 141.0, 12.0)]),
     ("base plate", ["spare: a camera seat, front or rear corner"], "M3", BASE_M3, 6.0, DOWN, [(x, y, 12.0) for x in (141.0, -141.0) for y in (-142.0, -106.0, 106.0, 142.0)]),
-    ("base plate", ["spare: a camera seat, front or rear corner"], "pin Ø4", 13.0, 12.0, DOWN, [(x, y, 12.0) for x in (141.0, -141.0) for y in (-124.0, 124.0)]),
-    ("base plate", ["reference pin 1"], "pin Ø4", 13.0, 12.0, DOWN, [(130.0, -50.0, 12.0)]),
-    ("base plate", ["reference pin 2"], "pin Ø4", 13.0, 12.0, DOWN, [(130.0, 50.0, 12.0)]),
+    ("base plate", ["spare: a reference hole; a zero pin stands in it when the bench is measured"], "pin Ø4", 13.0, 12.0, DOWN, [(130.0, -50.0, 12.0), (130.0, 50.0, 12.0)]),
     # the shoulder bracket: the strap lies under the shoulder joint; its holes go right through, as only from below a drill gets past the
     # upright, and the base joint lies behind them. The rest is reached from behind
     ("shoulder bracket", ["wire strap, shoulder bracket"], "M3", 9.5, 6.0, DOWN, [(11.0, -14.0, 141.3), (11.0, 14.0, 141.3)]),

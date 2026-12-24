@@ -38,7 +38,7 @@ def _levels(j1):
     if j1["axis"] != [0.0, 0.0, 1.0]:
         raise RuntimeError("the base is drawn for J1 along +Z; arm.toml has changed")
     ring = j1["output_face"][2] - j1["spec"]["ring_to_output"]
-    return BASE_PLATE[2], ring - TOP_POCKET, ring + PHU20_SEAT
+    return BASE_PLATE[2], ring - TOP_POCKET, ring + BASE_SEAT
 
 
 def _post_places(j1):
@@ -72,8 +72,8 @@ def base_post(j1, place):
     px, py = place
     s = pf.Solid()
     s.add_cyl([px, py, plate_top], [px, py, top_under], POST_D)
-    s.cut_cyl([px, py, plate_top - 1], [px, py, plate_top + 15], POST_SCREW_TAP)
-    s.cut_cyl([px, py, top_under - 15], [px, py, top_under + 1], POST_SCREW_TAP)
+    s.cut_cyl([px, py, plate_top - 1], [px, py, plate_top + POST_TAP_DEEP], M8_TAP)
+    s.cut_cyl([px, py, top_under - POST_TAP_DEEP], [px, py, top_under + 1], M8_TAP)
     return s
 
 
@@ -82,12 +82,12 @@ def base_top(j1, p1):
     _, under, top = _levels(j1)
     half = TOP_PLATE / 2
     s = pf.rounded([x - half, y - half, under], [x + half, y + half, top], 2, TOP_CORNER)
-    pf.hold(s, j1, p1["ring"], 84.0, PHU20_SEAT, TOP_POCKET, M3_HOLE, RIM_BORE_EXTRA)
+    pf.hold(s, j1, p1["ring"], 84.0, BASE_SEAT, TOP_POCKET, M3_HOLE, RIM_BORE_EXTRA)
     for px, py in _post_places(j1):
         s.cut_cyl([px, py, under - 1], [px, py, top + 1], POST_SCREW_HOLE)
-        s.cut_cyl([px, py, top - POST_HEAD_SINK], [px, py, top + 1], POST_HEAD_BORE)
-    # the pin of the base turn's stop, opposite the lug under the foot; the zero pin's hole
-    s.cut_cyl([x + TURN_PIN_AT, y, under - 1], [x + TURN_PIN_AT, y, top + 1], STOP_PIN)
+    # the screw of the base turn's stop, from below, opposite the lug under the foot; the zero pin's hole
+    s.cut_cyl([x + TURN_PIN_AT, y, under - 1], [x + TURN_PIN_AT, y, top + 1], M8_TAP)
+    s.cut_cyl([x + TURN_PIN_AT, y, under - 1], [x + TURN_PIN_AT, y, under + KEY_FREE], FOLD_HOLE)
     at = pf.zero_at(j1, top)
     s.cut_cyl(pf.add(at, [0, 0, 1], 1), pf.add(at, [0, 0, -1], top - under + 1), ZERO_PIN)
     return s

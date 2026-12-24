@@ -9,7 +9,7 @@
 #   always  what holds at every step
 
 always = [
-    "Up, down, front and rear are as the arm stands in its zero pose: stretched out forward, over the two reference pins",
+    "Up, down, front and rear are as the arm stands in its zero pose: stretched out forward, over the two reference holes",
     "Every screw that goes into a joint: class 12.9, medium thread glue on its thread, both faces wiped clean, tightened crosswise in three rounds to 30 %, 60 % and all of its torque, 2 N·m for M3 (the joint maker's manual, 3.3)",
     "Each step's screws come out of that step's own bag (python CAD/fasteners.py kits). A screw one length too long stops at the end of the joint's thread before it clamps anything, and still feels tight; one too short holds by 2 or 3 mm. After the first round every head sits on its seat; where heads lie sunk in a recess, as on the wrist, a wrong one stands 1 mm higher than its neighbours",
     "A real joint turns only under power, its brake opened by command: with the power off the brake holds it where it is. Before the brake of J2 or J3 is opened, the arm is propped or held. The printed dummies of the trial build turn by hand",
@@ -22,8 +22,8 @@ do = "With real joints, before anything is screwed together: each joint alone on
 adds = []
 
 [[step]]
-do = "Press the two reference pins into the base plate. Screw the four posts on from below"
-adds = ["base plate", "base post 1", "base post 2", "base post 3", "base post 4", "reference pin 1", "reference pin 2"]
+do = "Screw the four posts onto the base plate from below, M8 x 25, thread glue on them, 25 N·m"
+adds = ["base plate", "base post 1", "base post 2", "base post 3", "base post 4"]
 screws = ["posts to base plate"]
 [[step]]
 do = "Bolt the base plate to the bench"
@@ -40,20 +40,21 @@ do = "With our own boards: the supply board onto its four standoffs, then its pl
 adds = ["supply board", "supply board, room for the bench's plugs", "supply board, room for the arm's plugs"]
 [[step]]
 apart = "top plate"
-do = "Press the base turn's stop pin into the bare top plate: never once a joint hangs in it, the bearing takes 2.8 kN and the pin needs as much"
-adds = ["base top", "stop pin 1"]
+do = "The base turn's stop screw, M8 x 25, into the bare top plate from below, thread glue on it, 12 N·m. Its end stands 10 mm out on top. Once the joint hangs there no key reaches its head"
+adds = ["base top"]
+screws = ["base turn's stop in the top plate"]
 [[step]]
 apart = "top plate"
-do = "The base joint into the top plate from below, its sockets on the side away from the stop pin, screws from above"
+do = "The base joint into the top plate from below, its sockets on the side away from the stop screw, screws from above"
 adds = ["J1"]
 screws = ["base joint to top plate"]
 [[step]]
 takes = ["top plate"]
-do = "The top plate onto the posts, its stop pin to the front. The plate fits four ways and only this one is right. Its four screws sink into the plate"
+do = "The top plate onto the posts, its stop screw to the front. The plate fits four ways and only this one is right. Four screws, M8 x 25, thread glue on them, 25 N·m"
 adds = []
 screws = ["top plate to posts"]
 [[step]]
-do = "J1's plugs and its tap; the wires up through its bore, plug housings clicked on only after that. The stop ring onto its pin"
+do = "J1's plugs and its tap; the wires up through its bore, plug housings clicked on only after that. The stop ring over the end of its screw, glued to the plate"
 adds = ["J1 plug, power", "J1 plug, cap", "J1 plug, CAN", "J1 plug, CAN 2", "J1 plug, safety", "J1 plug, safety 2", "wires, tap to J1", "wires, through the base joint", "stop ring 1"]
 [[step]]
 apart = "shoulder bracket"
@@ -166,7 +167,7 @@ adds = ["wire clamp, upper arm's shoulder end", "earth lug, upper arm", "wires, 
 do = "Check every joint's zero with its zero pin once more, and store it. Then each joint from stop to stop: the printed dummies by hand; real joints slowly under power, or by hand with the brake opened by command and the arm held"
 adds = []
 [[step]]
-do = "The camera yoke onto the rear edge of the shoulder bracket's foot: two screws, the key along the foot between the yoke's arms. The two posts onto the middle of the base plate's side edges, each onto its pin, two screws"
+do = "The camera yoke onto the rear edge of the shoulder bracket's foot: two screws, the key along the foot between the yoke's arms. The two posts onto the middle of the base plate's side edges, two screws each"
 adds = ["camera yoke, root", "camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, open side", "camera yoke, post, open side",
         "camera yoke, boom, upper arm's side", "camera yoke, post, upper arm's side",
         "base camera post, open side", "base camera post, open side, column",
@@ -179,7 +180,7 @@ adds = ["wires, flat in the tool flange's middle, to the camera", "wires, flat i
 do = "The camera onto its bracket"
 adds = ["camera, Wi-Fi", "camera, wired", "camera, wired, USB plug"]
 [[step]]
-do = "The four cameras onto the yoke and the posts, each with its own cable: the base's two along the plate, the shoulder's two down the yoke and through the base joint with the trunk"
+do = "The four cameras onto the yoke and the posts, each with its own cable: the base's two along the plate, the shoulder's two down the yoke and through the base joint with the trunk. Then each camera's place is measured, and again whenever it or its mount has been off: nothing brings it back to the same place"
 adds = ["base camera, open side", "base camera, open side, lens", "base camera, open side, neck",
         "base camera, upper arm's side", "base camera, upper arm's side, lens", "base camera, upper arm's side, neck",
         "shoulder camera, open side", "shoulder camera, open side, lens", "shoulder camera, open side, neck",

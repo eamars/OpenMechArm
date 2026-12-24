@@ -100,25 +100,23 @@ def _plugs(kinds, joint, spec, frame):
 
 
 def _stops(joints):
-    """The hard stops' pins and rings, from the sizes in dims.py. The shoulder's and the elbow's sit on screws of CAD/screws.py."""
+    """The hard stops' rings, from the sizes in dims.py. They sit on screws of CAD/screws.py."""
     at = {n: (np.array(j["output_face"], float), np.array(j["axis"], float), j["spec"]) for n, j in joints.items()}
     ring = {n: c - a * s["ring_to_output"] for n, (c, a, s) in at.items()}
     D, places = dims, []
     c = at["J1"][0]
-    places.append(("J1", "bench", [c[0] + D.TURN_PIN_AT, c[1], ring["J1"][2] + D.PHU20_SEAT], [0, 0, 1], D.TURN_PIN_OUT, 20.0))
+    places.append(("J1", "bench", [c[0] + D.TURN_PIN_AT, c[1], ring["J1"][2] + D.BASE_SEAT], [0, 0, 1]))
     c, turn = at["J2"][0], np.radians(D.KEY_PIN_ANGLE)
     for side in (-1, 1):
         places.append(("J2", "J1", [c[0] + side * D.KEY_PIN_R * np.cos(turn), ring["J2"][1] + D.PHU20_SEAT, c[2] - D.KEY_PIN_R * np.sin(turn)],
-                       [0, 1, 0], 0.0, 0.0))
+                       [0, 1, 0]))
     c = at["J3"][0]
-    places.append(("J3", "J2", [c[0] - D.FOLD_AT, ring["J3"][1] - D.PHU17_SEAT, c[2]], [0, -1, 0], 0.0, 0.0))
-    for i, (name, on, foot, along, stands, long) in enumerate(places, 1):
+    places.append(("J3", "J2", [c[0] - D.FOLD_AT, ring["J3"][1] - D.PHU17_SEAT, c[2]], [0, -1, 0]))
+    for i, (name, on, foot, along) in enumerate(places, 1):
         foot, along, (d, high, _) = np.array(foot, float), np.array(along, float), D.STOP_RING[name]
         rod = lambda n, a, b, d, bore, density, **more: dict(
             name=n, on=on, hot=None, kind="cylinder", ends=(foot + a * along, foot + b * along), d=d, bore=bore,
             mass=density * np.pi / 4 * (d ** 2 - bore ** 2) * (b - a), **more)
-        if long:
-            yield rod(f"stop pin {i}", stands - long, stands, D.STOP_PIN, 0.0, screws.STEEL)
         yield rod(f"stop ring {i}", D.STOP_RING_OFF[name], D.STOP_RING_OFF[name] + high, d, D.STOP_PIN, 1.2e-6, stops=name)
 
 

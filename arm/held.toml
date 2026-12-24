@@ -1,11 +1,8 @@
 # How each thing is held that has no screw of its own in CAD/mounts.py. CAD/fit.py fails on anything that is in neither place.
 
 [[held]]
-things = ["stop pin 1"]
-by = "pressed into its hole (CAD/dims.py)"
-[[held]]
 things = ["stop ring 1", "stop ring 2", "stop ring 3", "stop ring 4"]
-by = "the base's loose on its pin; the others on their screws' threads, glued to the part"
+by = "on their screws' threads, glued to the part"
 [[held]]
 things = ["bush in the base plate", "slip ring", "slip ring, holder", "wire clamp, base"]
 by = "their flange, which has two screws; the wire clamp stands on the bush"

@@ -51,13 +51,13 @@ the parts without a rim go against its advice. If that turns out to matter, in o
 
 ## Hard stops and zero pins
 
-- **J1, J2 and J3 have hard stops** just outside their software limits: a thick polyurethane ring that a flat face runs into. At J1 it sits on a hardened Ø8 pin, pressed in; at J2 on two M8 x 25 screwed in from the bracket's back; at J3 on an M8 x 40
+- **J1, J2 and J3 have hard stops** just outside their software limits: a thick polyurethane ring that a flat face runs into. At J1 it sits on an M8 x 25 screwed into the top plate from below; at J2 on two of them, from the bracket's back; at J3 on an M8 x 40
   whose head is pulled tight in a recess on the upper arm's outer face.
 - **The shoulder's stop key is one piece with the spacer.** The joint's own sixteen screws hold it: no pins and no screws of its own.
 - **They are sized for a runaway,** with the motor still pushing. That only holds with the speed and torque limits of `arm/arm.toml` set in the drives.
   The controller has to read them back before it lets a joint move.
 - **How stiff the rubber is, is assumed.** One ring squeezed in a vice on a scale settles it.
-- **J1's pin is pressed into the bare top plate,** never through a mounted joint: that takes more force than its bearing allows.
+- **J1's and J2's stop screws go into the bare parts.** Once the joint is in, no key reaches J1's.
 - **J4, J5 and J6 have no stop.** J4 and J6 are held to ±170° in software. More than ±180° is not safe: after a power cut the output encoder only knows the angle within one turn.
 - **Zero:** a pin that slides through both sides of a joint, Ø4 x 60 at all six. It is a tool and comes out again. For J4's, J5 is first turned 45° aside.
 
