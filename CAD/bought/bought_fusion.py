@@ -18,6 +18,7 @@ import adsk.fusion
 
 HERE = Path(__file__).resolve().parent
 sys.path += [str(HERE.parent), str(HERE.parent / "assembly")]
+import looks_fusion as looks  # noqa: E402
 import parts_fusion as pf  # noqa: E402
 
 ATTR = "bought"
@@ -57,6 +58,20 @@ def sync(only=None):
         new[0].attributes.add(pf.ATTR_GROUP, "file", mark)
         new[0].isGroundToParent = True
         print(name, "taken in:", new[0].childOccurrences.count, "shapes")
+    blacken()
+
+
+def blacken():
+    """Every screw in black: the STEP files give a screw the colour of what it holds."""
+    dsn, seen = pf.design(), set()
+    for group in pf.tagged(dsn.rootComponent, ATTR).values():
+        for occ in group.childOccurrences:
+            name = occ.component.name
+            if name.startswith("screws, ") or "tool screw" in name:
+                for body in occ.component.bRepBodies:
+                    looks.paint(dsn, body, looks.SCREW)
+                seen.add(name)
+    print(len(seen), "kinds of place with black screws")
 
 
 def show(options=("gripper", "camera")):

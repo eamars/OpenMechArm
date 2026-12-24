@@ -15,10 +15,12 @@ import adsk.core
 import adsk.fusion
 
 import dims
+import looks_fusion as looks
 import mounts as mounted
 import stamp
 
 importlib.reload(mounted)
+importlib.reload(looks)
 
 REPO = Path(__file__).resolve().parents[1]
 MM = 0.1                    # Fusion's API works in cm
@@ -27,7 +29,6 @@ ATTR_GROUP = "OpenMechArm"
 ATTR_JOINT = "joint"
 ATTR_PART = "part"
 DENSITY = 2.70e-6           # kg per mm³, aluminium 6061
-METAL = "Dark Grey"
 
 
 # ---------------------------------------------------------------- geometry, in mm
@@ -426,21 +427,6 @@ def carry(solid, joint, output_angles, circle, thickness, hole, head_bore, under
 
 # ---------------------------------------------------------------- putting parts into the assembly
 
-def _colour(dsn, body, colour):
-    name = "part " + colour
-    look = dsn.appearances.itemByName(name)
-    if not look:
-        libraries = adsk.core.Application.get().materialLibraries
-        for lib_name in ("Fusion Appearance Library", "Fusion 360 Appearance Library"):
-            library = libraries.itemByName(lib_name)
-            source = library.appearances.itemByName(f"Paint - Enamel Glossy ({colour})") if library else None
-            if source:
-                look = dsn.appearances.addByCopy(source, name)
-                break
-    if look:
-        body.appearance = look
-
-
 def remove(names):
     """Take drawn parts of these names out of the assembly: parts a redesign no longer has."""
     for name, occ in tagged(design().rootComponent, ATTR_PART).items():
@@ -449,7 +435,7 @@ def remove(names):
             print("removed", name)
 
 
-def draw(solids, colour=METAL):
+def draw(solids, colour=looks.METAL):
     """Put each solid into the assembly as a component of its name, replacing one drawn before."""
     dsn = design()
     root = dsn.rootComponent
@@ -470,7 +456,7 @@ def draw(solids, colour=METAL):
             occ.component.bRepBodies.add(solid.body)
         body = occ.component.bRepBodies.item(0)
         body.name = name
-        _colour(dsn, body, colour)
+        looks.paint(dsn, body, colour)
         occ.isGroundToParent = True
         print("drew", name)
     adsk.core.Application.get().activeViewport.fit()
