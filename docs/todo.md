@@ -108,9 +108,7 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 
 ## 5. When the controller is written
 
-- [ ] It reads each joint's settings at start and refuses to move one with the wrong limits, the loop on the wrong encoder, or the safe-stop input not on (0x253B = 3) or not waiting for a reset by hand (0x253C = 0). All 25 settings: `python arm/buses.py settings`.
-- [ ] It tells a joint to stand where it stands before it switches it on, or the joint runs to its last target. It lets no target past the turning limits itself.
-- [ ] It sends a heartbeat and gives each joint the time to wait for it (0x1016), so that a joint stops by itself when the controller hangs or the bus breaks. It sets how a joint stops (0x2103 = 3, and the option codes in `arm/buses.toml`). Why: [`joints.md`](joints.md).
+- [ ] What the control board's firmware does on the simulated joints, shown on real ones: it refuses a joint with a wrong setting (all of them: `python arm/buses.py settings`), has each joint stand where it stands when it is switched on, lets no path past a limit, and the arm stands on its brakes when a joint, a wire or the board itself fails. The list is what `sim/bus_check.py` prints. Why these settings: [`joints.md`](joints.md).
 - [ ] The rules of [`safety.md`](safety.md): the speed rule, the growing print in the path test, stop on any fault, the UPS's message.
 - [ ] Every joint's temperature read, long holds handed to the brakes, the two bars' lengths corrected for warmth.
 - [ ] The measuring of the arm, if the owner takes it.
