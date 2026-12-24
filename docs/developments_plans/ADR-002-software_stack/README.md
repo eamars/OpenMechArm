@@ -17,7 +17,7 @@
 
 Settled before this page: RP2350 first, CAN by can2040, the Jetson, no training here, GPL v3.
 
-**Which Jetson:** an Orin NX or larger. The Orin Nano has [no video encoder](https://docs.nvidia.com/jetson/archives/r39.2.2/DeveloperGuide/SD/Multimedia/SoftwareEncodeInOrinNano.html), and five cameras would fill its processor.
+**Which Jetson** is chosen in [ADR-001](../ADR-001-hardware_stack/). The programs here ask little of it: about 1.5 GB of memory and one or two processor cores, estimated from the simulator's own (0.6 GB at most, 0.35 ms for each pose tested, on a PC).
 
 ## 1. Who speaks to the joints
 
@@ -79,7 +79,7 @@ EYOU's library is not used: it comes compiled, for Linux and Windows, not for th
 
 ## 4. One clock
 
-The control board's. Its sync goes out on all lines every 2 ms, numbered. On every 20th the board nearest to each camera gives it its pulse: 25 pictures a second, at most 0.14 ms late, with no pulse wire through the arm. A picture belongs to its sync, so it does not matter when it reaches the Jetson. Its instant is the pulse, plus the camera's own delay, plus half the exposure: the delay is one figure for each type of camera and is recorded with every job. A camera without a trigger input, like the wrist's Wi-Fi one and the one `BOM.csv` lists for the mast, only has its time of arrival: good to look at, not to train on.
+The control board's. Its sync goes out on all lines every 2 ms, numbered. On every 20th the board nearest to each camera gives it its pulse: 25 pictures a second, at most 0.14 ms late, with no pulse wire through the arm. A picture belongs to its sync, so it does not matter when it reaches the Jetson. Its instant is the pulse, plus the camera's own delay, plus half the exposure: the delay is one figure for each type of camera and is recorded with every job. So every camera needs a trigger input. One without it only has its pictures' time of arrival: good to look at, not to train on.
 
 ## 5. Recording
 
@@ -93,14 +93,16 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
 | **How it went** | good or not, and who said so |
 
 - **It runs by itself with every job.** No one has to think of it, and a failed job is worth as much as a good one.
-- **Room, by our own sums:** joints and sensors about 0.2 GB an hour, each camera about 2.
+- **Pictures are kept as the camera sends them,** already compressed one by one. The workstation makes the video.
+- **Room, by our own sums:** joints and sensors about 0.2 GB an hour, each camera 14 to 27 at 25 pictures a second. So each job names its cameras and how often they look: a ten-hour print with two cameras and one picture a second takes 11 to 22 GB.
+- **A training set needs the same cameras throughout,** so teaching and running a model always use the same ones.
 - **Why two formats:** [MCAP](https://mcap.dev) keeps every stream at its own times, and a file cut off by a power failure can still be read. [LeRobot's](https://huggingface.co/docs/lerobot/lerobot-dataset-v3) has one picture rate for a whole set and works out the times itself. NVIDIA's own [workflow](https://nvidia-isaac.github.io/GR00T-E2E-Reference-Workflow/real-robot-workflow/real-data-export.html) goes from the one to the other too.
 
 ## 6. The Jetson's side
 
 - **Three programs:** the link to the control board with the recorder, the planner, the interface. Each may restart without the others.
 - **What exists moves in, not again:** `arm/kinematics.py`, the simulator's shapes and `toolpath/` are the planner's core.
-- **A trained model** gives targets to the planner, like anyone else. It never speaks to a joint.
+- **A trained model,** wherever it runs, gives targets to the planner, like anyone else. It never speaks to a joint.
 - **An agent** finds the guide, the index and the description of every field at the one address it is given. Reading changes nothing. Each motion is tried in the simulator first, and the reply says what would be hit. The arm cannot see whether a hand is near, so the guide has the agent ask.
 
 ## 7. Proof without hardware
