@@ -10,6 +10,7 @@ import json
 import re
 from pathlib import Path
 
+import dims
 import mounts
 
 CAD = Path(__file__).resolve().parent
@@ -37,18 +38,24 @@ def _joints():
     return "\n".join(line for line in _text(CAD.parent / "arm" / "joints.toml").splitlines() if line.startswith(keys))
 
 
+def _sizes(texts):
+    """The sizes of dims.py that these sources name, with their values: a change to any other does not make a part out of date."""
+    named = set(re.findall(r"\b[A-Z][A-Z0-9_]+\b", "\n".join(texts)))
+    return "\n".join(f"{k} = {v!r}" for k, v in sorted(vars(dims).items()) if k in named)
+
+
 def sources(step):
     """The fingerprint of everything a STEP file ("shoulder/upper-arm.step") is drawn from. All of bought/ share one."""
     group = step.split("/")[0]
     if group == "bought":           # from the descriptions, and the screws from the holes of the drawn parts
         arm = CAD.parent / "arm"
-        texts = [_text(p) for p in (arm / "bought.toml", arm / "bought.py", arm / "wiring.toml", arm / "wiring.py", arm / "arm.toml", arm / "joints.toml", CAD / "dims.py", CAD / "screws.py", CAD / "mounts.py", CAD / "fasteners.py",
+        texts = [_text(p) for p in (arm / "bought.toml", arm / "bought.py", arm / "wiring.toml", arm / "wiring.py", arm / "arm.toml", arm / "joints.toml", CAD / "screws.py", CAD / "mounts.py", CAD / "fasteners.py",
                                       CAD / "bought" / "write_steps.py")]
-        texts += [hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(CAD.glob("*/*.step")) if p.parent.name not in ("bought", "skin")]
+        texts += [hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(CAD.glob("*/*.step")) if p.parent.name not in ("bought", "skin", "gripper", "rack")]
     else:
-        texts = [_text(CAD / "dims.py"), _text(CAD / "parts_fusion.py"), _text(CAD / group / f"{group}_fusion.py"),
+        texts = [_text(CAD / "parts_fusion.py"), _text(CAD / group / f"{group}_fusion.py"),
                    _joints(), _places(), repr(mounts.of(Path(step).stem.replace("-", " ")))]
-    return hashlib.sha256("\n".join(texts).encode()).hexdigest()[:16]
+    return hashlib.sha256("\n".join([_sizes(texts), *texts]).encode()).hexdigest()[:16]
 
 
 def of(step):

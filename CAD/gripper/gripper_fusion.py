@@ -327,31 +327,6 @@ PRINTED = {"gripper body": body, "gripper pinion": pinion, "gripper carrier": ca
 
 # ---------------------------------------------------------------- Fusion
 
-def _design():
-    import adsk.core
-    import adsk.fusion
-    app = adsk.core.Application.get()
-    if not app.activeDocument.name.startswith(DESIGN):
-        raise RuntimeError(f"the active document is {app.activeDocument.name!r}; make or open {DESIGN!r} first")
-    return adsk.fusion.Design.cast(app.activeProduct)
-
-
-def _put(parent, name, make, colour):
-    """A component of these bodies, in the component `parent`."""
-    import adsk.core
-    occ = parent.occurrences.addNewComponent(adsk.core.Matrix3D.create())
-    occ.component.name = name
-    base = occ.component.features.baseFeatures.add()
-    base.startEdit()
-    for m in make:
-        occ.component.bRepBodies.add(m().body, base)
-    base.finishEdit()
-    for b in occ.component.bRepBodies:
-        b.name = name
-        pf.looks.paint(parent.parentDesign, b, colour)
-    return occ
-
-
 def _placed(s, turned):
     """Where a jaw goes: s from closed, and the second one turned round."""
     import adsk.core
@@ -366,26 +341,25 @@ def build(s=21.5):
     """Draw it all, each jaw `s` from closed, in place of what was drawn before. The jaws slide and turn the pinion with them:
     drag one. The springs are drawn as long as they are at `s` and stay so."""
     import adsk.core
-    dsn = _design()
+    dsn = pf.own_design(DESIGN)
+    pf.clear(dsn)
     root = dsn.rootComponent
-    dsn.timeline.moveToBeginning()          # deleting the parts one by one would leave their names taken
-    dsn.timeline.deleteAllAfterMarker()
     metal, black, turn = pf.looks.METAL, pf.looks.SCREW, math.degrees(s / PITCH_R)
     screws = lambda places: [(lambda a=a: screw(*a)) for a in places]
-    fixed = [_put(root, "gripper body", [body], "White"), _put(root, "motor", [lambda: motor(turn), motor_plug], black), _put(root, "rail", [rail], metal),
-             _put(root, "screws", screws(fixed_screws()), black),
-             _put(root, "springs", [lambda: spring(s), lambda: turned_round(spring(s))], metal)]
+    fixed = [pf.put(root, "gripper body", [body], "White"), pf.put(root, "motor", [lambda: motor(turn), motor_plug], black), pf.put(root, "rail", [rail], metal),
+             pf.put(root, "screws", screws(fixed_screws()), black),
+             pf.put(root, "springs", [lambda: spring(s), lambda: turned_round(spring(s))], metal)]
     for occ in fixed:
         occ.isGroundToParent = True
     wheel = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
     wheel.component.name = "pinion and its screws"
-    _put(wheel.component, "gripper pinion", [lambda: pinion(turn)], "White")
-    _put(wheel.component, "pinion screws", screws(pinion_screws(turn)), black)
+    pf.put(wheel.component, "gripper pinion", [lambda: pinion(turn)], "White")
+    pf.put(wheel.component, "pinion screws", screws(pinion_screws(turn)), black)
     jaw = root.occurrences.addNewComponent(_placed(s, False))
     jaw.component.name = "jaw"
     for name, make, colour in (("gripper carrier", [carrier], "White"), ("gripper finger", [finger], "White"), ("carriage", [carriage], metal),
                                ("rubber", [rubber], "Black"), ("jaw screws", screws(jaw_screws()), black)):
-        _put(jaw.component, name, make, colour)
+        pf.put(jaw.component, name, make, colour)
     other = root.occurrences.addExistingComponent(jaw.component, _placed(s, True))
     for occ in (wheel, jaw, other):
         occ.isGroundToParent = False
@@ -406,7 +380,7 @@ def joints(s=21.5):
     """The jaws' two sliders and the pinion's turning, linked as the gear links them. Run once after build(), with the same `s`."""
     import adsk.core
     import adsk.fusion
-    root = _design().rootComponent
+    root = pf.own_design(DESIGN).rootComponent
     at = {o.name: o for o in root.occurrences}
     fixed, made = at["gripper body:1"], root.asBuiltJoints
     middle = adsk.fusion.JointGeometry.createByPoint(root.originConstructionPoint)

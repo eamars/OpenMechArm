@@ -1,6 +1,7 @@
-"""Does the quick tool mount hold, and does it still work with every part a little off? Hand sums from the sizes in dims.py.
+"""Does the quick tool mount hold, and does it still work with every part a little off? Hand sums from the sizes in dims.py, and finite elements for the
+lock ring (CAD/ring.py).
 
-Run:  python CAD/tool_mount.py
+Run:  python CAD/tool_mount.py          (half a minute)
 
 Three balls in the tool sit on six pins in the tool flange. Three stacks of disc springs behind the lock ring pull the tool onto them. As long as
 all six contacts are pressed, the tool sits as firmly as if it were one piece with the arm; so no contact may lift at work. After a knock that lifts one,
@@ -12,7 +13,9 @@ The contacts are taken without friction, which would only help. Nothing here has
 from __future__ import annotations
 
 import math
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +24,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [p for p in (str(HERE), str(HERE.parent / "arm")) if p not in sys.path]
 import dims as D  # noqa: E402
 import mounts  # noqa: E402
+import ring as lock_ring  # noqa: E402
 import sizing  # noqa: E402
 
 HOLDS = 3.3                     # N·m: what a tool's weight may ask of the mount, held level: kg x 9.81 x metres from the tool face. Every tool keeps to it
@@ -30,8 +34,6 @@ RUB = (0.08, 0.15)              # greased steel on steel (assumed)
 SLOPE = 8.0                     # degrees: the edge of the heads' seats in the ring, the steepest thing on it (CAD/wrist, RING_WAY)
 RATED = 4.2                     # GPa a ball bearing's balls may press at rest (ISO 76)
 RING_YIELD = 355.0              # MPa, C45 steel (45#), the ring's
-RING_STRESS = 1.17              # MPa in the ring for each N at each spring, the worst of all its positions: finite elements on the drawn ring, 2026-12-24
-RING_BENDS = (0.10, 0.155)       # mm that the springs bend it back from the heads: locked, and on the ridge (the same)
 # What the drawings ask, mm, each to both sides (docs/accuracy.md), and what is bought
 EXACT = 0.05                    # the flange's wall, its posts' length, the pins' pockets (deep, wide), the ball holes' depth, the ring's seats
 PLATE = 0.10                    # the lock ring's thickness
@@ -111,9 +113,9 @@ def turning(pull, rub):
     return 3 * pull * D.MOUNT_AT / 1000 * (math.tan(math.radians(SLOPE) + math.atan(rub)) + rub)
 
 
-def heights(count=200_000):
+def heights(bends, count=200_000):
     """Mounts made with every size somewhere inside its tolerance, all values equally likely: which part of them, in %, fails at one of the three
-    places at least, and how."""
+    places at least, and how. bends = mm that the springs bend the ring back from the heads: locked, and on the ridge."""
     luck = np.random.default_rng(1)
     off = lambda by, n=3: luck.uniform(-by, by, (n, count))
     seated = -off(EXACT) - off(EXACT) / 2 - off(EXACT) + luck.uniform(*GLUE, (3, count))      # pockets deeper or wider, holes deeper: the tool sits lower
@@ -125,9 +127,9 @@ def heights(count=200_000):
     air = head - D.RING_SEAT - off(EXACT) - post
     share = lambda bad: 100 * float(bad.any(0).mean())
     return [("the heads do not go in", share(post + D.RING_DROP + off(EXACT) < head), 0.5),
-            ("the ring does not pass the ridge: springs flat", share(wall - ring - head + RING_BENDS[1] < flat), 0.5),
+            ("the ring does not pass the ridge: springs flat", share(wall - ring - head + bends[1] < flat), 0.5),
             ("the locked ring rests on its washers: no pull", share(air < 0), 0.5),
-            ("it touches them when bent: less pull", share(air < RING_BENDS[0]), 5.0)]
+            ("it touches them when bent: less pull", share(air < bends[0]), 5.0)]
 
 
 def main() -> int:
@@ -135,6 +137,12 @@ def main() -> int:
     arm, joints, _ = sizing.load(HERE.parent / "arm" / "arm.toml", HERE.parent / "arm" / "joints.toml")
     j6 = next(j for j in joints if j["name"] == "J6")
     now, low, high = spring(LOCKED), *(f * spring(LOCKED) for f in SPREAD)
+    strong = SPREAD[1] * spring(RIDGE)
+    still = [(lock_ring.LOCKED, strong), (lock_ring.RIDGE, strong), (lock_ring.PAST, strong), (lock_ring.LOCKED, now), (lock_ring.RIDGE, spring(RIDGE))]
+    turned = lock_ring.turnings(strong, SLOPE, RUB[1])
+    os.environ.setdefault("MKL_NUM_THREADS", "4")
+    with ProcessPoolExecutor(4) as pool:
+        found = list(pool.map(lock_ring.one, still + turned))
     far = 100.0
     heavy = dict(moment=HOLDS, push=1000 * HOLDS / far)
     quick = 1 + math.radians(sizing.ACCEL_DEG_S2) * (arm["tool_face"]["centre"][0] + far) / 1000 / 9.81       # the arm stretched out, speeding up
@@ -154,17 +162,20 @@ def main() -> int:
            ("a ball lifting: J6 twisting at its drive's limit, no tool's weight; weakest springs", j6["torque_limit"], until_lift(low, twist=1.0), "N·m", 1.0),
            ("a ball pressing its pin, heaviest tool, strongest springs", hertz(most(high, **heavy))[0], RATED, "GPa", 1.0),
            ("opening the ring by J6, most friction, strongest springs", turning(SPREAD[1] * spring(RIDGE), RUB[1]), j6["torque_limit"], "N·m", 1.0),
-           ("the ring bent between springs and screws, strongest springs", RING_STRESS * SPREAD[1] * spring(RIDGE), RING_YIELD, "MPa", 1.5)]
+           ("the ring bent between springs and screws, strongest springs", max(mpa for mpa, _ in found[:3]), RING_YIELD, "MPa", 1.5),
+           (f"the same, and a holder's studs turn it with {lock_ring.studs(strong, SLOPE, RUB[1])[0]:.0f} N, at worst on one lever end alone", max(mpa for mpa, _ in found[5:]), RING_YIELD, "MPa", 1.5)]
     print("\nOf mounts made as the drawings ask, with shoulder screws of the usual tolerance:")
     bad = 0
-    for what, part, most_ in heights():
+    bends = [float(np.mean(at_springs)) for _, at_springs in found[3:5]]
+    print(f"  (the springs bend the ring back by {bends[0]:.2f} mm locked, {bends[1]:.2f} on the ridge)")
+    for what, part, most_ in heights(bends):
         bad += part > most_
         print(f"  {'pass' if part <= most_ else 'FAIL'}  {what:<52} {part:4.1f} %, at most {most_:g} asked")
     print()
     for what, asked, stands, unit, wanted in out:
         ok = stands / asked >= wanted
         bad += not ok
-        print(f"  {'pass' if ok else 'FAIL'}  {what:<88} {asked:6.1f} of {stands:6.1f} {unit:<4} x{stands / asked:.2f}, x{wanted:g} asked")
+        print(f"  {'pass' if ok else 'FAIL'}  {what:<100} {asked:6.1f} of {stands:6.1f} {unit:<4} x{stands / asked:.2f}, x{wanted:g} asked")
     print("\nVerdict:", f"FAIL, {bad}" if bad else f"pass, for tools of up to {HOLDS} N·m")
     return int(bool(bad))
 

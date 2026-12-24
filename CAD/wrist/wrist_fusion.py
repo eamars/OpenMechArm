@@ -257,9 +257,9 @@ def lock_ring(j6, turn=0.0):
     seat = FLANGE + MOUNT_GAP - STUD_LONG           # where the shoulder screws' heads bear
     back = seat - RING_SEAT
     low, high, s = back - 1, back + RING + 1, pf.Solid()
-    s.add_cyl(on_mount(j6, 0, 0, back), on_mount(j6, 0, 0, back + RING), FLANGE_D)
+    s.add_cyl(on_mount(j6, 0, 0, back), on_mount(j6, 0, 0, back + RING), RING_D)
     for angle in RING_LEVERS:
-        pf.lobe(s, on_mount(j6, 0, 0, back), j6["axis"], RING, FLANGE_D / 2, on_mount(j6, RING_LEVER[0] - RING_LEVER[1] / 2, angle + turn, back), RING_LEVER[1] / 2, MOUNT_ROOT)
+        pf.lobe(s, on_mount(j6, 0, 0, back), j6["axis"], RING, RING_D / 2, on_mount(j6, RING_LEVER[0] - RING_LEVER[1] / 2, angle + turn, back), RING_LEVER[1] / 2, MOUNT_ROOT)
     s.cut_cyl(on_mount(j6, 0, 0, low), on_mount(j6, 0, 0, high), RING_BORE)
     zero, angle = ZERO_AT["J6"]                     # the zero pin's way through the locked ring, open to its bore
     s.cut_solid(finger(j6, angle - 90 + turn, 20.0, zero + 2.5, 5.0, low, high))
@@ -305,7 +305,7 @@ def tool_plate(j6):
     foot, s = on_mount(j6, 0, 0, back), pf.Solid()
     low, top = back - 1, back + TOOL_PLATE + 1
     s.add_cyl(foot, pf.add(foot, a, TOOL_PLATE), TOOL_PLATE_D)
-    for angle in MOUNT_STUDS + MOUNT_SEATS + [TOOL_EARTH]:
+    for angle in MOUNT_STUDS + MOUNT_SEATS + [TOOL_EARTH, *TOOL_RESTS]:
         pf.lobe(s, foot, a, TOOL_PLATE, TOOL_PLATE_D / 2, on_mount(j6, MOUNT_AT, angle, back), TOOL_LOBE, MOUNT_ROOT)
     s.cut_cyl(on_mount(j6, 0, 0, low), on_mount(j6, 0, 0, back + PAD_BOARD_DEEP), PAD_BOARD)
     s.cut_cyl(on_mount(j6, 0, 0, low), on_mount(j6, 0, 0, top), ISO_CENTRE_D)

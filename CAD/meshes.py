@@ -3,6 +3,7 @@
     parts()         every drawn part: name -> dict(on, mass, centre, seen, pieces)
     looks(model)    a joint maker's own 3D model: dict(body, output), or None where its file is not there
     screws()        every screw: dict(name, on, holds, rods, mass)
+    tools()         what is drawn but not on every arm, the tool plate and a tool's holder: name -> dict(mass, seen, pieces), in the frame it is drawn in
     skin()          every piece of the printed skin: name -> dict(on, colour, seen, pieces). It has no weight here
 
 Nothing here is typed in. Every part comes from its STEP file, and is made again by itself as soon as that file changes. That takes about
@@ -43,6 +44,11 @@ def _described():
     return tomllib.loads((REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))["part"]
 
 
+def _tools_described():
+    """The metal ones: a gripper's printed parts are plain boxes in the simulator (arm/bought.toml)."""
+    return [p for p in tomllib.loads((REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))["tool_part"] if p["material"] != "ABS"]
+
+
 def _skin_described():
     return tomllib.loads((HERE / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]
 
@@ -59,6 +65,8 @@ def _wanted():
     out = {}
     for p in _described():
         out[f"{p['name'].replace(' ', '-')}.{_key((HERE / (p['step'] + '.step')).read_bytes(), p['name'], p['material'])}"] = ("part", p["name"])
+    for p in _tools_described():
+        out[f"{p['name'].replace(' ', '-')}.{_key((HERE / (p['step'] + '.step')).read_bytes(), p['name'], p['material'])}"] = ("tool", p["name"])
     for p in _skin_described():
         out[f"{p['step'].replace('/', '-')}.{_key((HERE / (p['step'] + '.step')).read_bytes())}"] = ("skin", p["name"])
     for model, s in tomllib.loads((REPO / "arm" / "joints.toml").read_text(encoding="utf-8")).items():
@@ -86,6 +94,11 @@ def _made(kind):
 def parts():
     made = _made("part")
     return {p["name"]: dict(made[p["name"]], on=p["moves_with"], material=p["material"]) for p in _described()}
+
+
+@lru_cache
+def tools():
+    return dict(_made("tool"))
 
 
 def looks(model):
@@ -175,6 +188,49 @@ def _part(name, to):
     return dict(mass=g.Mass() * density, centre=[c.X(), c.Y(), c.Z()], seen=to.name + ".stl", pieces=pieces(shape))
 
 
+def layers(part, off=0.02):
+    """A plate cut into convex pieces that follow it to `off` mm, for places with less air than pieces() leaves: a tool in its holder. The part has only level
+    faces and upright walls; a bevel counts as if it were not there."""
+    import shapely
+    import solids
+    whole = filled(part)
+    tris, metal = triangles(whole, off / 2, .1), solids.Probe(whole).metal
+    n = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    level = np.abs(n[:, 2]) > .9999 * np.linalg.norm(n, axis=1)
+    heights = np.unique(tris[level][:, 0, 2].round(3))
+    out = []
+    for low, high in zip(heights, heights[1:]):
+        at = low + min(.01, (high - low) / 2)
+        below = tris[:, :, 2] < at
+        lines = []
+        for t, b in zip(tris[below.any(1) & ~below.all(1)], below[below.any(1) & ~below.all(1)]):
+            lone = np.flatnonzero(b == (b.sum() == 1))[0]
+            ends = [t[lone] + (at - t[lone][2]) / (t[k][2] - t[lone][2]) * (t[k] - t[lone]) for k in range(3) if k != lone]
+            lines.append(shapely.LineString(np.round([e[:2] for e in ends], 4)))
+        for area in shapely.get_parts(shapely.polygonize(shapely.get_parts(shapely.node(shapely.MultiLineString([s for s in lines if s.length > 0]))))):
+            inside = shapely.get_coordinates(area.representative_point())[0] + [.00137, .00071]        # not on an edge between two triangles
+            if not metal(np.append(inside, at)):
+                continue                    # a hole in it
+            area = area.simplify(off)
+            cuts = [area] if area.convex_hull.area - area.area < .01 else []
+            if not cuts:                    # strips from corner to corner
+                x0, _, x1, _ = area.bounds
+                ys = np.unique(np.round(shapely.get_coordinates(area)[:, 1], 3))
+                cuts = [g for a, b in zip(ys, ys[1:]) for g in shapely.get_parts(area.intersection(shapely.box(x0, a, x1, b))) if g.area > .01]
+            for g in cuts:
+                ring = shapely.get_coordinates(g.convex_hull)[:-1]
+                out.append(np.round([[x, y, z] for z in (low, high) for x, y in ring], 3).tolist())
+    return out
+
+
+def _tool(name, to):
+    import solids
+    described = next(p for p in _tools_described() if p["name"] == name)
+    shape = solids.step(HERE / (described["step"] + ".step"))
+    write_stl(to.with_name(to.name + ".stl"), triangles(shape))
+    return dict(mass=solids.volume(shape) * DENSITY[described["material"]], seen=to.name + ".stl", pieces=layers(shape) if described["step"].startswith("rack/") else [])
+
+
 def _skin(name, to):
     import solids
     shape = solids.step(HERE / (next(p["step"] for p in _skin_described() if p["name"] == name) + ".step"))
@@ -238,7 +294,7 @@ def _screws(_, to):
 def _make(name, what):
     """Makes one thing: the files it needs, and last its own, so that it counts as there only when it is whole."""
     to = KEPT / name
-    text = json.dumps({"part": _part, "skin": _skin, "joint": _joint, "screws": _screws}[what[0]](what[1], to))
+    text = json.dumps({"part": _part, "tool": _tool, "skin": _skin, "joint": _joint, "screws": _screws}[what[0]](what[1], to))
     new = to.with_name(f"{name}.{os.getpid()}.new")
     new.write_text(text, encoding="utf-8")
     new.replace(to.with_name(f"{name}.json"))

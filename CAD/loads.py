@@ -35,6 +35,7 @@ sys.path.insert(0, str(REPO / "sim"))
 import dims as D  # noqa: E402
 import dynamics  # noqa: E402
 import sizing  # noqa: E402
+import ring  # noqa: E402
 import tool_mount  # noqa: E402
 
 YIELD = 275.0        # MPa, 6061-T6
@@ -133,6 +134,16 @@ def main() -> int:
     strips = ((D.BALL + D.SEAT_PIN) * math.sin(math.radians(45)) + D.SEAT_PIN) * (D.FLANGE - D.FLANGE_WALL) ** 2 / 6
     out.append(("tool flange", "its wall bent by one ball, under J6's bearing limit", ball * (D.MOUNT_AT - D.FLANGE_HUB / 2) / strips, YIELD, "MPa"))
     out.append(("tool plate", "a shoulder screw's M4 thread torn out, the same knock", ball / (math.pi * 4 * D.TOOL_PLATE * .5), 0.58 * YIELD, "MPa"))
+
+    # --- a tool's holder, as J6 turns the lock ring against it: strongest springs, most friction. Everything on one stud is the worst for it; the hub then
+    # pushes the arm the other way. The posts are one M8 at each end, drawn to 12 N·m
+    push, _ = ring.studs(tool_mount.SPREAD[1] * tool_mount.spring(tool_mount.RIDGE), tool_mount.SLOPE, tool_mount.RUB[1])
+    top = D.HOLDER_FACE - D.TOOL_PLATE + D.HOLDER_WALL
+    high = ring.BACK + D.RING / 2 - D.FLANGE - D.MOUNT_GAP         # the ring's middle, behind the tool face
+    out.append(("holder plate", "a stud bent by the lock ring", push * (D.HOLDER_FACE - high - top) / (math.pi * D.HOLDER_STUD ** 3 / 32), YIELD, "MPa"))
+    apart, tall = D.HOLDER_POSTS[1][0] - D.HOLDER_POSTS[0][0], top - D.HOLDER_WALL - D.HOLDER_FLOOR - D.HOLDER_FOOT[4]
+    out.append(("holder post", "its end lifting at one edge, both lever ends pushing alike", push * D.HOLDER_STUDS[0] / apart * tall / 2000, f8 * D.HOLDER_POST / 8000, "N·m"))
+    out.append(("holder post", "its foot tipping over, one lever end pushing alone", push / 2 * (D.HOLDER_FACE - high - D.HOLDER_FOOT[4]) / 1000, f8 * D.HOLDER_POST / 2000, "N·m"))
 
     # --- the parts that lie on an output's plain face, without a rim (docs/mechanics.md): only the screws' clamping passes the tilt on.
     # The face is taken as a full disc, which lifts sooner than the ring it is

@@ -9,15 +9,18 @@ The small screws that hold clamps, lugs and boards on the metal come from mounts
 no deeper into the metal than mounts.py says, which is as deep as fit.py has checked. What lies under its head is measured on the
 outline of the thing it holds, and most of those things are only outlines yet: their screws are first values, and say so. Under
 the sunk head of a printed holder UNDER_HEAD of plastic is taken, under an earth lug's screw the lug.
-write_steps.py draws every screw from here. How many to buy is in BOM.csv; arm/bom.py checks it against this count.
+A tool's holder has the same screws each time (CAD/rack/rack_fusion.py), and one stands for every tool of sim/apps/tool_change.toml.
+write_steps.py draws every screw of the arm from here. How many to buy is in BOM.csv; arm/bom.py checks it against this count.
 """
 
 from __future__ import annotations
 
 import math
 import sys
+import tomllib
 from collections import defaultdict
 from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 
@@ -31,6 +34,7 @@ SOLD = [5, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40]        # lengths, mm
 HEADS = {5.5: "cap", 7.0: "cap", 10.0: "cap", 13.0: "cap"}      # by head Ø, as in screws.py: socket head cap screws throughout
 SETTLED = ("converter",)        # bought things whose real size is in arm/bought.toml; every other small screw is a first value
 UNDER_HEAD = {"wire clamp": 4.0, "trunk T": 4.0, "earth lug": 0.8, "camera yoke": 4.0}      # mm under the head where the outline says more (assumed)
+HOLDER = [(25, 4, "tools' holders, plate and foot to the posts"), (50, 2, "tools' holders to the bench")]        # length, how many in each
 FINE = 0.05         # mm: how finely the thickness under a head is measured, and how far a drawn outline is trusted
 
 
@@ -85,6 +89,9 @@ def listed():
     clamp, a lug or a board."""
     for name, size, long, head, _, part, _, count, circle, *_ in SCREWS:
         yield size, long, HEADS[head], "any" if part.endswith("cover") else "12.9", count, name, name
+    holders = len(tomllib.loads((Path(__file__).resolve().parents[1] / "sim" / "apps" / "tool_change.toml").read_text(encoding="utf-8"))["holders"]["at"])
+    for long, each, what in HOLDER:
+        yield "M8", long, "cap", "12.9", holders * each, what, what
     held = defaultdict(int)
     for thing, _, size, sold, head, _, _, _, _, first in mount_screws():
         held[size, sold, head, thing.split(",")[0] + (" (first value)" if first else ""), thing] += 1

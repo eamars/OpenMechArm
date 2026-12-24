@@ -8,14 +8,16 @@
     python sim/apps/tool_change.py --skin                   checks them with the arm's printed skin in the way as well
     python sim/apps/tool_change.py --view "take hotend"     shows one in MuJoCo's viewer, in real time
 
-The holders, where they stand and how fast the arm moves are in tool_change.toml, next to this file. It is a proposal: see there.
+Where the holders stand and how fast the arm moves is in tool_change.toml, next to this file. The holder, the lock ring, the flange and the tool plate
+are the drawn parts (CAD/rack, CAD/wrist).
 
-How a tool is let go: the arm slides it into its holder from the side, a little high, and goes down. Four pins of the holder now stand beside the
-lock ring's two lever ends. J6 turns by 30 degrees; the ring stands still, so it opens, and the tool stays lying in the holder's recess. Taking
-it is the same backwards.
+How a tool is let go: the arm slides it into its holder from the side, a little high, and goes down until the tool plate lies on the holder. Four studs of
+the holder now stand beside the lock ring's two lever ends. J6 turns by 30 degrees; the ring stands still, so it opens, and the tool stays lying in the
+holder's recess. Taking it is the same backwards. A lever end has some air between its studs: J6 turns that much further, and comes back by as much, so
+that the ring stands free of the studs before the arm moves on.
 
 What is checked, at every step of 0.02 s: every joint inside its limits, slower than it may turn and gently enough, and nothing touching:
-the arm, the holders, both tools, the hot plate and the bench. Not in it: forces, and parts that are a little off.
+the arm with its wrist camera, the holders, both tools, the hot plate and the bench. Not in it: forces, and parts that are a little off.
 
 For other programs:
     m, d = scene(extra_world="")                    the arm with a bare tool flange, hot plate, holders, hotend and touch probe; extra_world = more of MuJoCo's XML
@@ -30,7 +32,6 @@ the flange: 0 locked, -30 open). x, y, z and nozzle_x.. are the tool's tip and t
 
 from __future__ import annotations
 
-import hashlib
 import json
 import math
 import sys
@@ -42,10 +43,10 @@ import mujoco
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
-PARTS = REPO / "out" / "tool-change" / "parts"          # the proposed parts' shapes, kept
 sys.path[:0] = [str(REPO / p) for p in ("sim/apps", "sim", "CAD", "arm")]
 
 import bought  # noqa: E402
+import dims  # noqa: E402
 import kinematics  # noqa: E402
 import meshes  # noqa: E402
 import model as arm_model  # noqa: E402
@@ -53,14 +54,13 @@ import motion  # noqa: E402
 import printer  # noqa: E402
 
 CFG = tomllib.loads(Path(__file__).with_suffix(".toml").read_text(encoding="utf-8"))
-HOLDERS, HOLDER, MOVE, REST, LEVEL = (CFG[k] for k in ("holders", "holder", "move", "rest", "level"))
+HOLDERS, MOVE, REST, LEVEL = (CFG[k] for k in ("holders", "move", "rest", "level"))
 DT = 0.02                       # seconds from row to row
 TOOLS = ("nothing", "hotend", "touch probe", "gripper")
 PRINTING = ("hotend", "touch probe")                    # the tools on the bench for a print
 KINDS = ("travel", "take", "let go", "touch")
-PROPOSED = dict(RING_LEVERS=[0.0, 180.0], RESTS=[13.5, 136.5, 193.5, 316.5])       # against CAD/dims.py: 45 degrees further round
-LOBE = 5.0                      # the tool plate's one lobe more, degrees
 METAL, STEEL, HOLD, DARK = "0.74 0.76 0.79 1", "0.15 0.15 0.17 1", "0.93 0.55 0.13 1", "0.12 0.12 0.14 1"
+CAMERA = "wired camera"         # the one on the wrist: with its plug and cable it takes the most room
 NOT_SHOWN = ("fixed camera", "filament path, spool", "forearm board")       # their place or shape is not settled: still in the way, not in the picture
 FACE = np.eye(4)                # the tool face in the arm's zero pose
 FACE[:3, 3], FACE[:3, :3] = (lambda f: (f[0], f[1]))(bought.all_frames()["tool face"])
@@ -83,61 +83,10 @@ def face_pose(at, radius, height, turn=0.0):
 
 def waiting(tool):
     """The tool face's pose for a tool that lies in its holder: turned by what opens the ring."""
-    return face_pose(HOLDERS["at"][TOOLS[tool]], HOLDERS["radius"], HOLDERS["face"], MOVE["turn"])
+    return face_pose(HOLDERS["at"][TOOLS[tool]], HOLDERS["radius"], dims.HOLDER_FACE, dims.MOUNT_TURN)
 
 
 # ---- shapes
-
-@lru_cache
-def proposed():
-    """Lock ring, tool flange and tool plate as proposed: for each its triangles' file and its convex pieces. Drawn by the CAD's own scripts, and kept."""
-    texts = [(REPO / "CAD" / f).read_bytes() for f in ("dims.py", "wrist/wrist_fusion.py", "parts_fusion.py", "mounts.py")]
-    key = hashlib.sha256(b"".join(texts) + repr((PROPOSED, LOBE, HOLDER)).encode()).hexdigest()[:12]
-    folder = PARTS
-    index = folder / f"{key}.json"
-    if not index.exists():
-        folder.mkdir(parents=True, exist_ok=True)
-        sys.path.insert(0, str(REPO / "CAD" / "trials"))
-        import dims
-        import mounts
-        import outside
-        import solids
-        from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut, BRepAlgoAPI_Fuse
-        outside.sizes(**PROPOSED)
-        shapes = {n: outside.part(n).shape() for n in ("lock ring", "tool flange", "tool plate")}
-        high = dims.FLANGE + dims.MOUNT_GAP
-        shapes["tool plate"] = BRepAlgoAPI_Fuse(shapes["tool plate"], solids.cylinder(mounts.on_flange(dims.MOUNT_AT, LOBE, high), mounts.on_flange(dims.MOUNT_AT, LOBE, high + dims.TOOL_PLATE), 2 * dims.TOOL_LOBE)).Shape()
-        outside.sizes()
-        h = HOLDER
-        x0, x1, y0, y1 = h["size"]
-        top, under, foot = high_of("wall"), high_of("under"), HOLDERS["face"]
-        plate = solids.box([x0, y0, top], [x1, y1, under])
-        for tool in (solids.box([h["mouth"][0], h["back"], top - 1], [h["mouth"][1], y1 + 1, under + 1]), solids.cylinder([0, 0, top - 1], [0, 0, top + h["wall"]], h["recess"])):
-            plate = BRepAlgoAPI_Cut(plate, tool).Shape()
-        for low, up in post_boxes(foot):
-            plate = BRepAlgoAPI_Fuse(plate, solids.box(low, up)).Shape()
-        shapes["holder"] = plate
-        made = {}
-        for n, s in shapes.items():
-            file = folder / f"{key}, {n}.stl"
-            meshes.write_stl(file, meshes.triangles(s, .1, .3))
-            made[n] = dict(seen=str(file.name), pieces=meshes.pieces(s) if n in ("lock ring", "tool flange") else [])
-        index.write_text(json.dumps(made), encoding="utf-8")
-    return {n: dict(p, seen=folder / p["seen"]) for n, p in json.loads(index.read_text(encoding="utf-8")).items()}
-
-
-def high_of(what):
-    """The holder's levels, out from the tool face of a tool that lies in it."""
-    floor = 8.0 + HOLDER["air"]
-    return {"wall": floor - HOLDER["wall"], "floor": floor, "under": floor + HOLDER["floor"]}[what]
-
-
-def post_boxes(foot):
-    x0, x1, y0, _ = HOLDER["size"]
-    for a, b in ((x0, x0 + HOLDER["post"]), (x1 - HOLDER["post"], x1)):
-        yield [a, y0, high_of("under")], [b, y0 + 16, foot - 5]
-    yield [x0 - 6, y0 - 26, foot - 5], [x1 + 6, y0 + 32, foot - .5]
-
 
 def _v(values, scale=.001):
     return " ".join(f"{float(x) * scale:.6g}" for x in values)
@@ -153,26 +102,26 @@ def _at(p):
     return f'pos="{_v(p[:3, 3])}" xyaxes="{_v(p[:3, 0], 1)} {_v(p[:3, 1], 1)}"'
 
 
+def _holder_parts():
+    """What a holder is made of: (name, the drawn part, how far that is moved)."""
+    (x0, y0), (x1, y1) = dims.HOLDER_POSTS
+    return ("plate", "holder plate", (0, 0, 0)), ("post 1", "holder post", (0, 0, 0)), ("post 2", "holder post", (x1 - x0, y1 - y0, 0)), ("foot", "holder foot", (0, 0, 0))
+
+
 def holder_xml(place_, at):
-    """One holder: seen as drawn, touched as boxes. The round step is cut into strips."""
-    name, h = f"holder, {place_}", HOLDER
-    x0, x1, y0, y1 = h["size"]
-    (left, right), r = h["mouth"], h["recess"] / 2
-    geoms = [f'<geom name="{name}" type="mesh" mesh="holder" rgba="{HOLD}" mass="0" {arm_model.SEEN}/>']
-    for i, (a, b) in enumerate(((x0, left), (right, x1))):
-        geoms.append(_box(f"{name}, rail {i + 1}", [a, h["back"], high_of("floor")], [b, y1, high_of("under")], HOLD))
-    geoms.append(_box(f"{name}, back", [x0, y0, high_of("wall")], [x1, h["back"], high_of("under")], HOLD))
-    edges = np.append(np.arange(h["back"], y1, 4.0), y1)
-    for i, (a, b) in enumerate(zip(edges, edges[1:])):
-        near = 0.0 if a * b < 0 else min(abs(a), abs(b))
-        out = math.sqrt(max(r * r - near * near, 0.0))
-        geoms += [_box(f"{name}, wall {i + 1}{s}", [lo, a, high_of("wall")], [hi, b, high_of("floor")], HOLD) for s, lo, hi in (("a", x0, min(left, -out)), ("b", max(right, out), x1))]
-    geoms += [_box(f"{name}, post {i + 1}", low, up, HOLD) for i, (low, up) in enumerate(post_boxes(HOLDERS["face"]))]
-    out, side, thick = h["pins"]
-    for i, (sx, sy) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))):
-        x = sx * math.sqrt(out * out - side * side)
-        geoms.append(f'<geom name="{name}, pin {i + 1}" type="cylinder" fromto="{_v([x, sy * side, -h["pin_tip"]])} {_v([x, sy * side, high_of("wall")])}" size="{thick / 2000:.6g}" rgba="{DARK}" mass="0"/>')
-    return f'<body name="{name}" {_at(face_pose(at, HOLDERS["radius"], HOLDERS["face"]))}>' + "\n".join(geoms) + "</body>\n"
+    """One holder, as drawn, with the heads of the screws in its top. Its frame: x across, y towards the arm, z up from the bench."""
+    name, geoms = f"holder, {place_}", []
+    for what, part, by in _holder_parts():
+        slug = part.replace(" ", "_")
+        geoms.append(f'<geom name="{name}, {what}" type="mesh" mesh="{slug}" pos="{_v(by)}" rgba="{HOLD}" mass="0" {arm_model.SEEN}/>')
+        geoms += [f'<geom name="{name}, {what}, piece {i}" type="mesh" mesh="{slug}_{i}" pos="{_v(by)}" rgba="{HOLD}" {arm_model.TOUCHED}/>'
+                  for i in range(1, len(meshes.tools()[part]["pieces"]) + 1)]
+    top = dims.HOLDER_FACE - dims.TOOL_PLATE + dims.HOLDER_WALL
+    geoms += [f'<geom name="{name}, screw {i}" type="cylinder" fromto="{_v([*p, top])} {_v([*p, top + 8.0])}" size="0.0065" rgba="{DARK}" mass="0"/>' for i, p in enumerate(dims.HOLDER_POSTS, 1)]
+    tool = face_pose(at, HOLDERS["radius"], 0.0)
+    stands = np.eye(4)
+    stands[:3, 0], stands[:3, 1], stands[:3, 2], stands[:3, 3] = -tool[:3, 0], tool[:3, 1], -tool[:3, 2], tool[:3, 3]
+    return f'<body name="{name}" {_at(stands)}>' + "\n".join(geoms) + "</body>\n"
 
 
 def _foot(name, colour, thick, mass):
@@ -251,34 +200,29 @@ def tool_xml(tool, assets):
     # the drawn plate is what is seen; its outline is what touches
     geoms = [g.replace("/>", ' group="3"/>', 1) if 'group="' not in g and any(f'name="{p}tool plate{e}' in g for p in ("", "touch probe, ", "gripper, ") for e in ('"', ", lobe")) else g for g in geoms]
     geoms = [g for g in geoms if 'tool plate, look"' not in g]
-    geoms.append(f'<geom name="{TOOLS[tool]}, its plate" type="mesh" mesh="proposed_tool_plate" rgba="{METAL}" mass="0" {arm_model.SEEN}/>')
+    geoms.append(f'<geom name="{TOOLS[tool]}, its plate" type="mesh" mesh="its_plate" rgba="{METAL}" mass="0" {arm_model.SEEN}/>')
     return f'<body name="{TOOLS[tool]}" gravcomp="1"><freejoint name="{TOOLS[tool]}"/>' + "\n".join(geoms) + "</body>\n", bench
 
 
 def scene_xml(extra_world="", skin="seen", tools=PRINTING, plate=True, extra=""):
     """extra_world stands on the bench; extra goes to the top level: meshes, options."""
-    made, assets, loose, bench = proposed(), [], "", []
-    for n, p in made.items():
-        slug = "holder" if n == "holder" else "proposed_" + n.replace(" ", "_")
-        assets.append(f'<mesh name="{slug}" file="{p["seen"].as_posix()}" scale=".001 .001 .001" inertia="shell"/>')
+    assets, loose, bench = [], "", []
+    for n, p in meshes.tools().items():
+        slug = "its_plate" if n == "tool plate" else n.replace(" ", "_")
+        assets.append(f'<mesh name="{slug}" file="{(meshes.KEPT / p["seen"]).as_posix()}" scale=".001 .001 .001" inertia="shell"/>')
         assets += [f'<mesh name="{slug}_{i}" vertex="{_v(np.ravel(c))}" inertia="convex"/>' for i, c in enumerate(p["pieces"], 1)]
     for tool in tools:
         text, more = tool_xml(TOOLS.index(tool), assets)
         loose, bench = loose + text, bench + more
-    assets = [a for a in dict.fromkeys(assets) if not a.startswith(('<mesh name="tool_plate"', '<mesh name="gripper_tool_plate"'))]        # the proposed one is shown instead
+    assets = [a for a in dict.fromkeys(assets) if not a.startswith(('<mesh name="tool_plate"', '<mesh name="gripper_tool_plate"'))]        # the drawn one is shown instead
     stands = HOLDERS["at"] if plate else {n: HOLDERS["at"][n] for n in tools}
     world = (printer.world_xml() if plate else "") + "".join(holder_xml(n, a) for n, a in stands.items()) + "\n".join(bench) + loose + extra_world
-    lines = arm_model.build_xml(world=world, extra=extra, skin=skin).splitlines()
-    drawn = lambda line, part: line.lstrip().startswith((f'<geom name="{part}"', f'<geom name="{part}, piece'))
-    lines = [line for line in lines if not drawn(line, "lock ring") and not drawn(line, "tool flange")]
-    def geoms(part, colour):
-        slug = "proposed_" + part.replace(" ", "_")
-        yield f'<geom name="{part}" type="mesh" mesh="{slug}" rgba="{colour}" mass="0.05" {arm_model.SEEN}/>'
-        for i in range(1, len(made[part]["pieces"]) + 1):
-            yield f'<geom name="{part}, piece {i}" type="mesh" mesh="{slug}_{i}" rgba="{colour}" {arm_model.TOUCHED}/>'
+    lines = arm_model.build_xml(world=world, extra=extra, skin=skin, fitted=(CAMERA,)).splitlines()
+    # the lock ring turns by itself here
+    of_ring = lambda line: line.lstrip().startswith(('<geom name="lock ring"', '<geom name="lock ring, piece'))
+    ring, lines = [line.replace(f'rgba="{arm_model.METAL}"', f'rgba="{STEEL}"') for line in lines if of_ring(line)], [line for line in lines if not of_ring(line)]
     at = next(i for i, line in enumerate(lines) if '<body name="tool"' in line)
-    lines[at:at] = [*geoms("tool flange", arm_model.METAL), '<body name="lock ring, turning" gravcomp="1">', f'<joint name="lock ring" type="hinge" pos="{_v(FACE[:3, 3])}" axis="{_v(FACE[:3, 2], 1)}"/>',
-                    *geoms("lock ring", STEEL), "</body>"]
+    lines[at:at] = ['<body name="lock ring, turning" gravcomp="1">', f'<joint name="lock ring" type="hinge" pos="{_v(FACE[:3, 3])}" axis="{_v(FACE[:3, 2], 1)}"/>', *ring, "</body>"]
     text = "\n".join(lines)
     text = text.replace("  <asset>\n", "  <asset>\n" + "\n".join(assets) + "\n", 1)
     # a tool on the flange sits in it: room.py checks that it comes off, the CAD checks the seat
@@ -294,7 +238,7 @@ def scene(extra_world="", skin="seen", tools=PRINTING, plate=True, extra=""):
         if m.geom(g).name.startswith(NOT_SHOWN):
             m.geom_rgba[g, 3] = 0.0
     d = mujoco.MjData(m)
-    place(m, d, REST_DEG, 0, -MOVE["turn"])
+    place(m, d, REST_DEG, 0, -dims.MOUNT_TURN)
     return m, d
 
 
@@ -360,7 +304,7 @@ class Motion:
     """Rows of a motion, put together piece by piece. Every piece starts and ends at rest."""
 
     def __init__(self, start_deg, tool):
-        self.rows, self.tool, self.ring = [np.array(start_deg, float)], tool, 0.0 if tool else -MOVE["turn"]
+        self.rows, self.tool, self.ring = [np.array(start_deg, float)], tool, 0.0 if tool else -dims.MOUNT_TURN
         self.tools, self.rings, self.kinds = [tool], [self.ring], ["travel"]
 
     @property
@@ -431,6 +375,26 @@ class Motion:
         return self
 
 
+def play():
+    """How far J6 turns before a lever end has gone through the air to its stud, degrees."""
+    out, side, _ = dims.HOLDER_STUDS
+    middle, apart = dims.RING_LEVER[0] - dims.RING_LEVER[1] / 2, (dims.RING_LEVER[1] + dims.HOLDER_STUD) / 2
+    turned = np.radians(np.linspace(0, 5, 5001))
+    return float(np.degrees(turned[np.argmax(np.hypot(out - middle * np.cos(turned), side - middle * np.sin(turned)) < apart + .02)]))
+
+
+def turn_ring(m, way, name):
+    """J6 turns the flange against the ring: way = 1 opens it, -1 shuts it."""
+    first, turn = play(), dims.MOUNT_TURN + play()
+    q, ring = m.rows[-1].copy(), m.ring
+    n = max(1, math.ceil(m._timed(lambda s: q + np.outer(s, [0, 0, 0, 0, 0, way * turn]), 1.875 * turn / MOVE["ring"]) / DT))
+    gone = turn * smooth(np.arange(1, n + 1) / n)
+    m._add([q + [0, 0, 0, 0, 0, way * g] for g in gone], name, ring - way * np.maximum(gone - first, 0))      # it goes along until its lever ends are at the studs
+    m.ring = ring - way * dims.MOUNT_TURN
+    m.wait(MOVE["wait"], name)
+    m.joints(q + [0, 0, 0, 0, 0, way * dims.MOUNT_TURN], name)
+
+
 def outwards(tool):
     a = math.radians(HOLDERS["at"][TOOLS[tool]])
     return np.array([math.cos(a), math.sin(a), 0.0])
@@ -444,21 +408,17 @@ def take(tool):
     m.line([0, 0, 15 - MOVE["above"]], MOVE["free"], name).line([0, 0, -15], MOVE["seat"], name)
     m.tool = tool                       # it sits on the flange: from here on it goes where the flange goes
     m.wait(MOVE["wait"], name)
-    q = m.rows[-1].copy()
-    q[5] -= MOVE["turn"]
-    m.joints(q, name, 1.875 * MOVE["turn"] / MOVE["ring"], ring_by=MOVE["turn"]).wait(MOVE["wait"], name)
+    turn_ring(m, -1, name)
     m.line([0, 0, MOVE["lift"]], MOVE["seat"], name).line(-MOVE["draw"] * outwards(tool), MOVE["slide"], name)
     return m.joints(REST_DEG)
 
 
 def let_go(tool):
     m, name = Motion(REST_DEG, tool), "let go"
-    before = face_pose(HOLDERS["at"][TOOLS[tool]], HOLDERS["radius"] - MOVE["draw"], HOLDERS["face"] + MOVE["lift"])
+    before = face_pose(HOLDERS["at"][TOOLS[tool]], HOLDERS["radius"] - MOVE["draw"], dims.HOLDER_FACE + MOVE["lift"])
     m.joints(np.degrees(solve(before)))
     m.line(MOVE["draw"] * outwards(tool), MOVE["slide"], name).line([0, 0, -MOVE["lift"]], MOVE["seat"], name).wait(MOVE["wait"], name)
-    q = m.rows[-1].copy()
-    q[5] += MOVE["turn"]
-    m.joints(q, name, 1.875 * MOVE["turn"] / MOVE["ring"], ring_by=-MOVE["turn"]).wait(MOVE["wait"], name)
+    turn_ring(m, 1, name)
     m.tool = 0
     m.line([0, 0, 15], MOVE["seat"], name).line([0, 0, MOVE["above"] - 15], MOVE["free"], name)
     return m.joints(REST_DEG)
@@ -531,6 +491,12 @@ JOINING = ["to the print", "from the print"]
 MAY_TOUCH = {("hot plate", "touch probe, tip")}         # that is what it is for
 
 
+def at_home(pair, tool):
+    """A tool's plate on its own holder, and the lock ring between that holder's studs: they are meant to touch."""
+    held = f"holder, {TOOLS[tool]}, plate"
+    return any(a.startswith(held) for a in pair) and any(b.startswith("lock ring") or "tool plate" in b for b in pair)
+
+
 def check(motion_, name, skin="seen", room=None, may_touch=()):
     """Runs a motion through the simulator. Returns (what is wrong, what is worth knowing).
     room(skin) -> model, data: another scene than the printer's. may_touch = pairs that meet on purpose, besides MAY_TOUCH."""
@@ -541,6 +507,7 @@ def check(motion_, name, skin="seen", room=None, may_touch=()):
     tools, rings, rows = np.array(motion_.tools), np.array(motion_.rings), np.array(motion_.rows)
     things = ("holder", "hot plate", "plate stand", "finished print", "bench", "skin, base", "cup")
     owner = lambda n: next((t for t in TOOLS[1:] if n.startswith(t) or (t == "hotend" and n.startswith(("tool plate", "extruder", "nozzle", "filament path, tube at")))), None)
+    tool_there = np.maximum(tools, tools.max())             # also while it still waits, or waits again
     touching, near = {}, (9.0, "")
     for i, (q, tool, ring) in enumerate(zip(rows, tools, rings)):
         place(m, d, q, tool, ring)
@@ -549,7 +516,7 @@ def check(motion_, name, skin="seen", room=None, may_touch=()):
             pair = tuple(sorted((names[c.geom1], names[c.geom2])))
             who, dist = [owner(n) for n in pair], c.dist * 1000
             still = [n.startswith(things) or n in stands or (o is not None and o != TOOLS[tool]) for n, o in zip(pair, who)]
-            if all(still) or pair in may_touch and dist > -.05:
+            if all(still) or (pair in may_touch or at_home(pair, tool_there[i])) and dist > -.05:
                 continue
             if dist < 0:
                 touching.setdefault(tuple(map(arm_model.thing, pair)), [i * DT, i * DT, 0.0])

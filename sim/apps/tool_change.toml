@@ -1,33 +1,17 @@
 # The arm changes its tools by itself, as the simulation sees it. Millimetres, seconds, degrees; origin on the bench under J1, Z up.
-#
-# A PROPOSAL (2026-12-25), not the design of record. It differs from the drawn parts in two things: the lock ring's two lever ends and the
-# flange's rests stand 45 degrees further round, and the tool plate has one more lobe.
+# The holder's own sizes are in CAD/dims.py.
 
 [holders]               # one for each tool, on a circle round J1, open towards the arm. Only J1 differs from one to the next
 radius = 360.0          # from J1 to the middle of a waiting tool
-face = 170.0            # the tool face above the bench, when the tool lies in its holder
 at = {hotend = 65.0, "touch probe" = 92.0, "gripper" = 119.0}      # degrees round J1
-
-[holder]                # a flat plate on two posts, in the tool face's frame as the tool comes in: x and y across, open towards +y, z away from the arm
-air = 0.5               # between the tool plate and the holder, below it and round it
-mouth = [-33.5, 32.5]   # wide, from and to: any foot inside a circle of 64 goes through. 1 mm more where the gripper's plug passes
-recess = 82.0           # across: the round step in which the tool plate lies
-floor = 4.0             # thick, under the tool plate
-wall = 4.0              # the recess is this deep
-size = [-73.0, 66.0, -78.0, 38.0]       # the plate: x from and to, y from and to. Wider on the side where the toolhead's board sweeps past the post
-post = 12.0             # the posts are this wide
-back = -66.0            # the mouth ends here: the gripper's cable has to go in
-pins = [53.0, 8.9, 6.0] # four pins, two beside each lever end of the lock ring: how far out, how far to its side, how thick
-pin_tip = 10.5          # they reach this far behind the tool face: over the ring
 
 [toolhead]              # against arm/bought.toml
 starts = {extruder = 19.5}      # a tilted box whose sharp corner the drawn part does not have: from here on it is there
 
 [move]
-lift = 4.5              # a tool slides in this high: over the wall, and with the ring over the pins
+lift = 4.5              # a tool slides in this high: over the recess's wall, and with the ring over the studs
 draw = 120.0            # how far it slides
 above = 60.0            # the bare flange comes and goes this high over a waiting tool
-turn = 30.0             # J6 turns the ring open and shut
 slide = 80.0            # mm/s
 seat = 15.0             # mm/s, the last way down and the first up
 free = 200.0            # mm/s, with nothing near

@@ -4,8 +4,8 @@ Run:  python CAD/trials/trials.py cut                            the drawn parts
       python CAD/trials/trials.py bend "wrist bracket 1" J4_LEG=14     a part (or "base") with other sizes than dims.py has, bent beside the
                                                                  drawn one: strength, weight, and what it does at the tool (two minutes, 20 GB)
       python CAD/trials/trials.py draw                           every part drawn from the scripts as they are now, without Fusion: the STEP files
-                                                                 that the checks and the simulator read (half a minute). Fusion draws the same
-                                                                 parts from the same scripts when it is next open
+                                                                 that the checks and the simulator read (half a minute). A part that came out as
+                                                                 it was keeps its file. Fusion draws the same parts from the same scripts when it is next open
 
 What was learnt this way: docs/mechanics.md.
 """
@@ -30,6 +30,7 @@ import machining  # noqa: E402
 import mill  # noqa: E402
 
 MESH = 5.0
+SAME = 0.5                          # mm³: two drawings of a part that differ by less are the same part
 REFIX = 7.5                         # minutes to screw a plate down through its own holes before its outline is cut (assumed, 5 to 10)
 CLAMP, METAL = 10.0, 13.0           # minutes for one clamping, and for 1 kg of block: about 4 USD of metal at 20 USD a machine hour (docs/mechanics.md)
 
@@ -130,17 +131,28 @@ def cutting():
     print("tools:", ", ".join(sorted(tools, key=lambda t: (t.split()[0], float(t.split()[-1].lstrip("M")) if t[-1].isdigit() else 0))))
 
 
-def one(args):
-    name, home = args
-    make(name, home)
+def one(name):
+    """Draws a part, and puts it in the place of the one there is only if it came out another: the shop's programs hang on the file. Says which."""
+    path, home = outside.CAD / file(name), Path(tempfile.mkdtemp())
+    new = make(name, home)
+    if path.exists():
+        old = mill.solids.step(path)
+        both = mill.solids.common(old, new)
+        if max(mill.solids.volume(old), mill.solids.volume(new)) - both < SAME:
+            shutil.rmtree(home, ignore_errors=True)
+            return ""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(home / file(name), path)
+    shutil.rmtree(home, ignore_errors=True)
+    return name
 
 
 def draw():
     import stamp
     with ProcessPoolExecutor(8) as pool:
-        list(pool.map(one, [(n, outside.CAD) for n in outside.NAMES]))
+        new = [n for n in pool.map(one, outside.NAMES) if n]
     stamp.write([file(n) for n in outside.NAMES])
-    print(f"drew {len(outside.NAMES)} parts; now run python CAD/bought/write_steps.py and python check.py")
+    print(f"\nnew: {', '.join(new) or 'none'}; the other {len(outside.NAMES) - len(new)} parts came out as they were. Now run python CAD/bought/write_steps.py and python check.py")
 
 
 if __name__ == "__main__":

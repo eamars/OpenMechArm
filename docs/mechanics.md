@@ -40,15 +40,30 @@ Placing, holding and power are three separate jobs, as in every changer that was
 - **The springs** are the common 12.5 x 6.2 x 0.35, three in a row at each of three places. Their force hardly changes with their height, but between flat and loose there is only half a millimetre. So a few heights are asked to 0.05 mm ([`accuracy.md`](accuracy.md));
   `python CAD/tool_mount.py` tries 200,000 mounts made within that.
 - **One shoulder screw stands 5° off,** so a tool turned by a third does not go on, and 24 V never meets a CAN pad.
-- **Two lever ends, across from each other,** and a rest beside each on the flange: a hand squeezes one against the other, and the arm feels nothing. A holder on the bench can turn the ring the same way.
-- **The ring is steel** (C45), because the springs bend it to 180 MPa, 230 with the strongest: 304 stainless could yield. The heads will rub a track into it; grease, and a new ring one day, are the answer.
+- **Two lever ends, across from each other,** and three rests on the flange, two for shutting and one for opening: a hand squeezes a lever end against a rest, and the arm feels nothing.
+  A holder on the bench turns the ring too, as the next section says. For that the lever ends stand square to the way a tool slides in.
+- **The ring is steel** (C45) and 84 mm wide, 2 more than the flange's wall. The strongest springs bend it to 200 MPa, and the holder's studs push on it as well: 304 stainless could yield, and at 82 mm too little was left. `python CAD/ring.py` has the sum. The heads will rub a track into it; grease, and a new ring one day, are the answer.
 - **A small switch feels the ring's bore.** Its lever comes out before the ring has opened by 5°; the springs pull at the heads until 16°. So the 24 V is off while the tool still sits firm.
 - **The tool's wires leave through a slot** in the tool plate's back. Beside it a lobe has the thread for the tool's earth lug.
-- **The tool plate is the same for all tools** and is cut from one side.
+- **The tool plate is the same for all tools** and is cut from one side. Two of its lobes have nothing in them: on those and the others it lies in its holder.
 - **No rubber, no motor, no magnet.** The lock holds without power, and no program error can open it. Magnets alone give a few dozen newtons where 460 are used.
 - **Not by turning the whole tool,** as small open arms do: the contacts scrape, and J6's own torque pulls at the lock.
 
 The shoulder screws are the one kind of special screw on the arm: their shoulder sets how high each head sits, to a quarter of a millimetre, which no ordinary screw does.
+
+## Changing tools
+
+![A tool's holder, and the arm letting the hotend go in it](pictures/tool-holder.png)
+
+- **Each tool waits in a holder of its own,** a plate on two posts, 170 mm over the bench, on a circle round the base: the arm's motion is the same for all, only J1 differs. There is no common rack. A holder is found again
+  after it has been moved, and one more tool is one more holder. All holders are the same three parts.
+- **J6 opens the lock; there is no motor for it.** The arm slides the tool in from the side, 4.5 mm high, and goes down. The tool plate lies in a round recess, and each lever end of the lock ring stands between two studs.
+  J6 turns by 30° and the ring stands still, so it opens. The tool turns along in its recess and stays there as the arm goes up. Taking it is the same backwards.
+- **A lever end has 0.8 mm of air to each stud.** J6 turns that much further, and comes back by as much, so that the ring stands free before the arm moves on.
+- **A knocked tool stays where the arm can take it.** It creeps by 0.7 mm at most in its recess; the balls and the screws' ways take 0.75. It lies there by its own weight, without a spring.
+- **A holder's place is measured,** to about 0.2 mm. Further off, the ring presses on a stud from the side as it turns.
+- **The studs are one piece with the plate,** so nothing in the lock's way can work loose. The plate is cut from above in one clamping.
+- **What is checked:** `python sim/apps/tool_change.py` drives every change, with the wrist camera on, and looks for anything that touches. Not in it: forces, and parts that are a little off. `python CAD/loads.py` has the holder's strength, `python CAD/tool_mount.py` what J6 has to turn.
 
 ## The gripper
 
@@ -124,7 +139,7 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
   skims its seat on the elbow joint. **Wrist bracket 2 takes four,** allowed by the owner (2026-12-24): below for J5's seat, above for the screws' heads on its floor,
   behind for J6's pocket, and the front only for two of J6's eight screw holes, which lie 99 mm down from behind. Six screws would have saved that side;
   all eight are kept, as EYOU lists them, and how the part is cut is the shop's.
-- **The upper arm and the tool flange take two:** the second mills the seat on the joint's output, and on the flange also the room for the lock ring. The ring and the tool plate take one.
+- **The upper arm and the tool flange take two:** the second mills the seat on the joint's output, and on the flange also the room for the lock ring. The ring, the tool plate and the holder's plate take one.
 - **Depth is not free.** A cutter standing twice as far out of its holder bends eight times as much. No seat and no small hole at the end of a long tool.
 - **Four end mills do nearly all of it:** Ø20, 10, 6, 4. Inside corners are drawn for them. The six zero slots are as wide as the Ø4, or take a Ø3: the deepest, in the shoulder bracket's foot, is 11 mm, and a Ø3 reaches 12.
 - **Plate keeps its supplied face** where nothing locates on it. That saves turning the part over just to skim it.
@@ -152,6 +167,7 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - Tool flange, lock ring, tool plate: the heights and places in the table of `accuracy.md`. The ring's plate flat to 0.05 mm, or its front face skimmed.
 - Lock ring: both edges of every slot and the ridges of its ramps broken 0.3 mm, no burr. Blackened after milling.
 - Tool plate, the three M4: no countersink, only the burr taken off. The shoulder screw stands on what is left there, 1 mm wide.
+- Tool holder: the recess's floor flat to 0.1 mm, no burr on its edge or on the studs.
 - The metal under each earth lug and on every joint's seat stays bare. The wire slots' edges broken by hand.
 - Marks: the top plate's front, and the side each joint's sockets point to.
 

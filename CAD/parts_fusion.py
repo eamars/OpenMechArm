@@ -312,6 +312,14 @@ def design():
     return adsk.fusion.Design.cast(app.activeProduct)
 
 
+def own_design(name):
+    """The active design, if it is the one of this name: a tool or a holder has a design of its own beside the arm's assembly."""
+    app = adsk.core.Application.get()
+    if not app.activeDocument.name.startswith(name):
+        raise RuntimeError(f"the active document is {app.activeDocument.name!r}; make or open {name!r} first")
+    return adsk.fusion.Design.cast(app.activeProduct)
+
+
 def tagged(root, attr):
     found = {}
     for occ in root.occurrences:
@@ -440,6 +448,27 @@ def draw(solids, colour=looks.METAL):
         occ.isGroundToParent = True
         print("drew", name)
     adsk.core.Application.get().activeViewport.fit()
+
+
+def put(parent, name, make, colour):
+    """A component of these bodies in the component `parent`, for a design of its own (own_design). `make` = the functions that build them."""
+    occ = parent.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+    occ.component.name = name
+    base = occ.component.features.baseFeatures.add()
+    base.startEdit()
+    for m in make:
+        occ.component.bRepBodies.add(m().body, base)
+    base.finishEdit()
+    for b in occ.component.bRepBodies:
+        b.name = name
+        looks.paint(parent.parentDesign, b, colour)
+    return occ
+
+
+def clear(dsn):
+    """Everything out of a design of its own. Deleting the parts one by one would leave their names taken."""
+    dsn.timeline.moveToBeginning()
+    dsn.timeline.deleteAllAfterMarker()
 
 
 def report(names, joint_names, density=DENSITY):

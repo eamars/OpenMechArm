@@ -42,7 +42,7 @@ SHARP, TOUCHES = 70.0, .6       # an edge whose faces turn by more than this man
 WAY_OUT, STEP = 16.0, 1.0       # mm a tool is drawn off, and how finely that is tried
 # what stands on or in one another by design
 TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater, lower", "nozzle"), ("camera, Wi-Fi", "camera bracket"), ("camera bracket", "camera bracket, foot"), ("camera bracket, foot", "camera bracket, web 1"), ("camera bracket, foot", "camera bracket, web 2"), ("camera bracket", "camera bracket, web 1"), ("camera bracket", "camera bracket, web 2"), ("camera, wired", "camera bracket"), ("camera, wired", "camera, wired, USB plug"), ("hotend, frame", "hotend, frame, plate"),
-            *(("tool plate", f"tool plate, lobe {i}") for i in range(1, 8)),
+            *(("tool plate", f"tool plate, lobe {i}") for i in range(1, 10)),
             ("hotend, heater", "hotend, heater, lower"), ("hotend, heater", "hotend, heater's plug"), ("hotend, heater, lower", "hotend, heater's plug"),
             ("hotend", "hotend, fan tube"),
             *(("hotend, power board", f"hotend, wires, {n}") for n in ("from the tool plate", "to the heater", "to the motor", "to the heatsink fan", "to the cooling fan")),

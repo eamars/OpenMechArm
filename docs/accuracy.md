@@ -28,6 +28,7 @@ Everything else stays in the general class (ISO 2768-m). That keeps risk and pri
 | The four posts one length | as a set | within 0.05 of each other | the base joint stands upright. 0.05 leans it by up to 0.06 mm in 100: a fixed error, which the measuring finds |
 | The tool mount's heights | tool flange: wall 5.6 thick, posts 4.8 long, roller pockets 3.5 deep and 15.9 wide. Lock ring: the heads' seats 0.2 deep. Tool plate: how deep the balls sit | ±0.05; the ring's thickness ±0.10 | the springs have half a millimetre between flat and loose, and a shoulder screw may be 0.25 longer than its name |
 | The tool mount's places | the posts and ways in the flange, the slots in the ring, the ball holes and M4 in the tool plate | within Ø0.1 | each has 0.3 to 0.75 mm of air, and all three have to fit at once |
+| A tool's place in its holder | the holder's recess Ø81.6; the tool plate's lobes, which end on Ø81.0; the four studs from the recess's middle | recess +0 / -0.1; lobes ±0.1; studs within Ø0.2 | wider, a knocked tool creeps further than the mount can take up. The studs have 0.8 mm of air to the lever ends |
 
 - **Where two pins go into two holes, one hole is a short slot,** 1 mm longer along the line between the two. Two tight pins in two tight holes may refuse.
 - **Clearance holes are the wide standard size** where the wall allows it.

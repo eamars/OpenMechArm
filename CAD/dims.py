@@ -64,7 +64,7 @@ BRACKET_2_BACK = 27.5       # and its rear end is cut flat this far behind J5's 
 # output towards the tool, with the ring locked and a tool on; angles as in the tool face's frame, from up towards its y.
 # Three balls in the tool plate sit on three pairs of pins in the flange: they place the tool. Three shoulder screws in the tool plate reach
 # through the flange, and the ring, turned by MOUNT_TURN, pulls their heads back against disc springs: that holds it
-FLANGE_D = 82.0             # the wall that carries it all, and the ring behind it
+FLANGE_D = 82.0             # the wall that carries it all
 FLANGE_HUB = 53.0           # what stands on J6's output. The ring turns round it
 FLANGE = 14.0
 FLANGE_WALL = 8.4           # from here to the front: 5.6 of wall
@@ -86,13 +86,14 @@ STUD, STUD_LONG, STUD_HEAD, STUD_HEAD_HIGH, STUD_TAP = 5.0, 10.0, 9.0, 4.0, 3.3
 STUD_WAY = 10.5             # their heads' way through wall and ring: 0.75 to spare on each side
 # The lock ring, from 3 mm steel plate. On its back, beside each neck, a ramp for the screw's head, and at its end a shallow seat in which the head comes to rest
 RING = 3.0
+RING_D = 84.0               # a little wider than the wall: the rim outside the keyholes carries the most, and the studs of a tool's holder push on it as well
 RING_BORE, RING_NECK = 53.4, 5.8
 RING_SEAT = 0.2             # how deep the head's seat is: to open, the ring has to be pressed over its edge
 RING_DROP = 0.9             # how much thinner the ring is where the heads come in
 RING_WAY = (4.8, 6.2, 12.9)     # along the way of the head, from its middle when locked: the seat's edge, the ridge, the ramp's foot. A flat ridge, 1 mm wide,
                             # would raise the ring's stress by a quarter
 RING_LEVER = (55.0, 11.0)   # its two lever ends: how far out, how wide
-RING_LEVERS = [135.0, 315.0]
+RING_LEVERS = [0.0, 180.0]  # square to the way a tool slides into its holder on the bench, so that the holder's studs stand beside its mouth (CAD/rack)
 # Disc springs 12.5 x 6.2 x 0.35, three in a row at each place, round a post on the flange's wall. An M3 x 10 with a wide washer on the post's end keeps
 # the ring from sliding back when it is open. Free, three are 2.4 mm high; open 1.8, on the ridge 1.1, locked 1.3, and 0.1 more where they bend the ring; flat, 1.05
 SPRING_POST, SPRING_POST_END = 6.0, 3.6      # wall and post end stand so that half the usual error of a shoulder screw's length, +0.25, is allowed for
@@ -110,16 +111,41 @@ RING_PRESSES = (5.6, 28.2, 8.4)     # from this angle on, up to the zero pin's s
 # What the wrist camera stands on, and the slot for its wires, out over the ear's end; and the rests beside the lever ends
 CAMERA_EAR = (69.0, 48.0, 22.0)         # angle, how far out, how wide
 CAMERA_SLOT, CAMERA_SLOT_DEEP = 5.0, 3.2
-RESTS, REST = [148.5, 271.5, 328.5], (49.0, 9.0)
+RESTS, REST = [13.5, 193.5, 316.5], (49.0, 9.0)
 # The tool plate: round, with a lobe round each ball and shoulder screw. All from its back
 TOOL_PLATE, TOOL_PLATE_D = 8.0, 58.0
 TOOL_LOBE = 6.5             # radius
+TOOL_RESTS = [5.0, 125.0]   # two more lobes, with nothing in them. Without the first a tool would drop through its holder's mouth; the second keeps it in the
+                            # recess there after a knock: it shifts by 0.7 mm at most, instead of 2.6, and the mount takes 0.75 (CAD/rack)
 BALL_HOLE, BALL_CONE_END = 8.2, 3.4     # a hole with a 90 degree bottom, which the ball touches on a circle, and a small one through
 PIN_ROOM = (28.0, 17.0, 2.8)            # room round the pins, from here outwards: how wide, how deep
 ISO_CIRCLE, ISO_CENTRE_D, ISO_M6_TAP, ISO_AT = 50.0, 31.5, 5.0, 45.0        # ISO 9409-1-50-4-M6, for a bought tool. The middle is open, so its collar centres it
 PAD_BOARD, PAD_BOARD_DEEP = 40.0, 2.0   # the contacts' board, glued on the ledge round that opening
 TOOL_WIRES = (270.0, 10.0, 5.0)         # the tool's wires leave under that board, over the rim: angle, how wide, how deep.
 TOOL_EARTH = 253.0          # a lobe with an M3 thread, for the earth lug, on the tool's side
+
+# ================================================================ a tool's holder on the bench (CAD/rack)
+
+# One for each tool: a plate on two posts, open towards the arm. The tool comes in from there, a little high, and goes down: its plate then lies in a round
+# recess, and the lock ring's two lever ends stand between two studs each. J6 turns, the ring cannot, and the arm is free. Places from the axis of the
+# waiting tool: x to the right as seen from the arm, y towards the arm; heights over the bench.
+HOLDER_FACE = 170.0         # the tool face of a waiting tool: the longest tool hangs clear of the foot
+HOLDER_PLATE = (-74.0, 81.0, -88.0, 26.0)   # from and to, along x and along y. Wider on the side where the hotend's power board swings past the post; no longer
+                            # towards the arm, as the wrist camera's plug comes up there
+HOLDER_CORNER = 10.0        # radius of its outside corners
+HOLDER_MOUTH = (-32.5, 33.5, -66.0)     # from and to along x, and how far back it goes. Any tool goes through that keeps inside a circle of 64 for the first
+                            # 11 mm in front of its plate; plug and wires may stand out further, backwards
+HOLDER_MOUTH_CORNER = 8.0
+HOLDER_FLOOR, HOLDER_WALL = 4.0, 4.0    # thickness under the tool plate; and the recess is so deep: with 0.5 to spare the tool slides in 4.5 high
+HOLDER_AIR = 0.3            # round the tool plate's lobes in the recess
+HOLDER_LEAD = 1.0           # bevel on the recess's edge: it guides a tool that comes down a little off
+HOLDER_STUDS = (54.2, 10.25, 62.0)      # beside each lever end, on both sides: how far out their inner round ends are, how far to the side, and the outer ends.
+                            # 0.8 of air to the lever end; 1.4 to the flange's rests, which turn past
+HOLDER_STUD, HOLDER_STUD_TOP = 10.0, 10.5   # how thick; how high over the tool face: they cover the ring's whole edge, and with a tool 4.5 high its lever ends pass over them
+HOLDER_POSTS = [(-64.0, -78.0), (71.0, -78.0)]      # Ø20, an M8 x 25 at both ends: from above through the plate, from below out of the foot, 13 deep in it as under the base
+HOLDER_POST = 20.0
+HOLDER_FOOT = (-80.0, 87.0, -107.0, -49.0, 12.0)    # from and to along x and along y, and how thick
+HOLDER_BOLTS = [(-66.5, -97.0), (73.5, -97.0)]      # M8 through the bench into a steel strip: as far apart as those of the base's strips, so that it is the same strip
 
 # ================================================================ the forearm (docs/mechanics.md)
 

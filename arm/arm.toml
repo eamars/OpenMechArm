@@ -224,6 +224,19 @@ step = "gripper/gripper-carrier"
 name = "gripper finger"
 material = "ABS"
 step = "gripper/gripper-finger"
+# A tool's holder on the bench, in a frame of its own: the bench at 0, z up, the waiting tool's axis at x = y = 0. Where the holders stand: sim/apps/tool_change.toml.
+[[tool_part]]
+name = "holder plate"
+material = "aluminium"
+step = "rack/holder-plate"
+[[tool_part]]
+name = "holder post"
+material = "aluminium"
+step = "rack/holder-post"
+[[tool_part]]
+name = "holder foot"
+material = "aluminium"
+step = "rack/holder-foot"
 
 # The load the arm is sized for: 2 kg with its centre 70 mm beyond the tool face.
 [payload]

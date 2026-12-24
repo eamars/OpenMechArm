@@ -1112,6 +1112,20 @@ frame = "tool face"
 cylinder = [[-9.94, -32.51, 0.0], [-9.94, -32.51, 8.0], 13.0]
 mass = 0.0015
 [[shape]]
+name = "tool plate, lobe 8"      # with nothing in it: it lies on the holder's floor when the tool waits there
+on = "J6"
+fitted = ["tool plate", "gripper", "hotend"]
+frame = "tool face"
+cylinder = [[33.87, 2.96, 0.0], [33.87, 2.96, 8.0], 13.0]
+mass = 0.0015
+[[shape]]
+name = "tool plate, lobe 9"
+on = "J6"
+fitted = ["tool plate", "gripper", "hotend"]
+frame = "tool face"
+cylinder = [[-19.50, 27.85, 0.0], [-19.50, 27.85, 8.0], 13.0]
+mass = 0.0015
+[[shape]]
 name = "tool plate, shoulder screw 1"      # Ø5 x 10 with an M4 thread, which is all in the plate
 on = "J6"
 fitted = ["tool plate", "gripper", "hotend"]
