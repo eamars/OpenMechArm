@@ -9,7 +9,7 @@ import math
 # circle it lies on and the radius (or None); the way it goes in. What is already there then: arm/order.toml
 SCREWS = [
     ("posts to base plate", "M8", 25, 13.0, 8.0, "base plate", 8.4, 4, None, (0, 0, 1)),
-    ("base to bench", "M8", 40, 13.0, 8.0, "base plate", 9.0, 8, None, (0, 0, -1)),
+    ("base to bench", "M8", 50, 13.0, 8.0, "base plate", 9.0, 8, None, (0, 0, -1)),
     ("base turn's stop in the top plate", "M8", 25, 13.0, 8.0, "base top", 9.0, 1, None, (0, 0, 1)),
     ("base joint to top plate", "M3", 10, 5.5, 3.0, "base top", 3.4, 12, ("J1", 42.0), (0, 0, -1)),
     ("top plate to posts", "M8", 25, 13.0, 8.0, "base top", 8.4, 4, None, (0, 0, -1)),

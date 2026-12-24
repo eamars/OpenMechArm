@@ -57,4 +57,19 @@ From its [drawing](../Hardware/vendor/drawings/EC-05-700-N.pdf), mm. Ours is [`a
 
 **What the [model](../Hardware/vendor/models/EC-05-700-N.STEP) does not show:** its two arm tubes are filled solid and there are no cables in it. So wall thickness, weight of the metal and stiffness cannot be taken from it, only the outside shape.
 
-**Its 5 kg do not mean that ours could carry as much.** Stretched out with 5 kg its shoulder needs about 60 N·m by a rough estimate, and that joint is rated for 50. Ours are kept within their rating.
+**Why its figures are higher than ours, with the same joints** (sums of 2026-12-24, both arms through the same program; nothing measured):
+
+| | EC05 | Ours |
+|---|---|---|
+| Heaviest load, its weight 100 mm in front of the flange, any pose, no joint over its **rated** torque | about 2 kg | 3.1 kg |
+| The same, no joint over its **average load** torque | 3 to 4 kg | 4.6 kg |
+| With 5 kg stretched out, the shoulder holds, of its rated 50 N·m | 121 % if its housings weighed nothing, about 150 % as it is | 128 % |
+| Reach with the tool pointing down | 700 mm | 552 mm |
+| Reach with the tool pointing straight out | 698 mm | 639 mm |
+| Beyond the shoulder joint, without a load | about 7.3 kg | 7.6 kg |
+
+- **The 5 kg is another way of rating, not a stronger arm.** EYOU gives each joint a rated torque (PHU20: 50 N·m, for 10,000 hours at 20 turns a minute) and an average load torque (61). Its arm goes over both at full stretch.
+  We have kept within the first one.
+- **Its reach is real,** from longer links and a wrist that adds 96.5 mm when the tool points down. The same joints pay for it: ours stretched to 700 mm would carry 1.5 kg by the rated torque, not 3.1.
+- **Its 180°/s are the joints' own limit.** Ours are set lower so that a runaway into a hard stop breaks nothing. At 180°/s the elbow's stop would load its gear to nearly three times what it may take. Its manual names only limits in software.
+- **Its housings' weight is an estimate:** what its 13.3 kg leave after the joints and 0.4 kg of cables, spread over the housings' surface. That makes walls of 2.9 mm on average.

@@ -26,7 +26,7 @@ do = "Screw the four posts onto the base plate from below, M8 x 25, thread glue 
 adds = ["base plate", "base post 1", "base post 2", "base post 3", "base post 4"]
 screws = ["posts to base plate"]
 [[step]]
-do = "Bolt the base plate to the bench"
+do = "Drill eight Ø9 holes through the bench top, the base plate as the template. A steel strip under each side of the plate. Eight M8 x 50 from above into the strips, 12 N·m, no glue yet. After the first weeks, as the wood shrinks: one screw at a time out, thread glue on it, back in, 12 N·m"
 adds = []
 screws = ["base to bench"]
 [[step]]

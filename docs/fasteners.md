@@ -15,8 +15,7 @@ When a point is decided, it goes into the drawing, the BOM and [`mechanics.md`](
 
 | Now | Finding | Proposal |
 |---|---|---|
-| 8 M8 nuts and washers under the bench | nothing locks them, and wood shrinks | tap M8 into the steel strips under the bench: no nuts, no washers. The threads are glued when the screws are tightened again after the first weeks. Needs strips about 8 mm thick, without the Ø9 holes. Otherwise lock nuts (DIN 985) |
-| M8 x 40 through the bench | with a lock nut it reaches through 16 mm of bench top and strip together | not bought before both are measured |
+| 8 M8 nuts and washers under the bench | nothing locks them, and wood shrinks | gone (2026-12-24): there is no bench yet, so it is chosen to suit. M8 x 50 through a 30 mm top into threads in four steel strips, 10 thick. The threads are glued when the screws are tightened again after the first weeks |
 
 ## Pins
 
@@ -32,9 +31,7 @@ A thread holds but does not locate: there is about 0.2 mm of play round a screw.
 
 ## Washers
 
-| Washers | Job | Proposal |
-|---|---|---|
-| 8 M8 under the bench | spread the load | go with the nuts |
+None left.
 
 ## Where the design trusts a printed part's position
 
@@ -45,11 +42,11 @@ on the shoulder bracket's foot passes 1.0 mm over the end of J1's stop screw. Th
 
 ## What it adds up to
 
-Screws, nuts, washers and pins take 10 lines of the BOM; before the first of these parts was done it was 28. With the bench's nuts and washers gone it is 8.
+Screws, nuts, washers and pins take 9 lines of the BOM; before the first of these parts was done it was 28.
 
 Gone from the upper arm and the forearm (2026-12-24):
 
-- the elbow stop's pressed pin and the washer under its ring: an M8 x 40, the size the bench bolts have already
+- the elbow stop's pressed pin and the washer under its ring: an M8 x 40
 - the shoulder stop's separate key, its two pressed pins and two screws: the key is part of the spacer
 - the two pressed pins in the forearm's end wall: a tongue milled on the wall
 - the six M4 x 20 there: M3 x 20

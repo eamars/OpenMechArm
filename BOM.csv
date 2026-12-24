@@ -14,6 +14,7 @@ MET-WRIST-BRACKET-1,Wrist bracket 1,"on J4, holds J5",1,1,pcs,"CNC, 6061-T651, a
 MET-WRIST-BRACKET-2,Wrist bracket 2,"on J5, holds J6",1,1,pcs,"CNC, 6061-T651, as machined",a CNC service,our STEP file and drawing,,,,drawing not released,,wrist/wrist-bracket-2.step
 MET-TOOL-FLANGE,"Tool flange, ISO 9409-1-50-4-M6, round",on J6,1,1,pcs,"CNC, 6061-T651, as machined",a CNC service,our STEP file and drawing,,,,drawing not released,,wrist/tool-flange.step
 MET-PLUG,"Centring plug with two ends: Ø13.0 then Ø13.5, and Ø10.8 then Ø11.0",centres the upper arm on J2 with one end; the forearm and every part of the wrist with the other,0,1,pcs,turned,a CNC service,not drawn yet,,,,drawing not released,A tool for the build. Ordered with the metal,-
+MET-BENCH-STRIP,"Steel strip 200 x 40 x 10, two M8 threads right through, 140 apart","under the bench top, one along each side of the base plate: the eight M8 end in them",0,4,pcs,"steel, as cut and tapped",a CNC service,not drawn yet,,,,drawing not released,,-
 PRT-BASE-BUSH,Bush in the base plate's cable hole,base plate,1,1,pcs,"printed here, ABS",own printer,not drawn as a part yet,,,,only an outline,,bush in the base plate
 PRT-WIRE-CLAMPS,"Set of wire clamps, straps, and saddle",on both sides of every bore,1,1,pcs,"printed here, ABS",own printer,not drawn as a part yet,,,,only an outline,,wire clamp; wire strap; wire saddle; elbow bridge
 PRT-T-CLIP,Clip for two lever terminals,"at J1, J2 and J3",3,3,pcs,"printed here, ABS",own printer,not drawn as a part yet,,,,only an outline,,trunk T
@@ -28,16 +29,15 @@ SCR-M3x20-CAP-12.9,"Socket head cap screw M3 x 20, DIN 912, class 12.9, black",p
 SCR-M3x25-CAP-12.9,"Socket head cap screw M3 x 25, DIN 912, class 12.9, black",python CAD/fasteners.py says which place takes which,30,1,pack of 50,buy,佰瑞特官方旗舰店 (Tmall),佰瑞特12.9级高强度内六角螺丝加长全牙螺栓圆柱头杯头螺钉,颜色分类: M3*25【50个】全牙,https://detail.tmall.com/item.htm?id=22060492907&skuId=5256984043524,3.32,picked,,screws
 SCR-M6x16-CAP-12.9,"Socket head cap screw M6 x 16, DIN 912, class 12.9, black",python CAD/fasteners.py says which place takes which,3,1,pack of 50,buy,佰瑞特官方旗舰店 (Tmall),佰瑞特12.9级高强度内六角螺丝加长全牙螺栓圆柱头杯头螺钉,颜色分类: M6*16【50个】全牙,https://detail.tmall.com/item.htm?id=22060492907&skuId=5256984043541,3.84,picked,,screws
 SCR-M8x25-CAP-12.9,"Socket head cap screw M8 x 25, DIN 912, class 12.9, black",python CAD/fasteners.py says which place takes which,11,1,pack of 20,buy,,,,,,to choose,The shop of the other screws; its M8*25 is not looked up yet,screws
-SCR-M8x40-CAP-12.9,"Socket head cap screw M8 x 40, DIN 912, class 12.9, black",python CAD/fasteners.py says which place takes which,9,1,pack of 20,buy,佰瑞特官方旗舰店 (Tmall),佰瑞特12.9级高强度内六角螺丝加长全牙螺栓圆柱头杯头螺钉,颜色分类: M8*40【20个】全牙,https://detail.tmall.com/item.htm?id=22060492907&skuId=5256984043606,5.1,picked,"Measure the bench top first: 12 mm of plate, and 28 mm below it with this length",screws
-NUT-M8,"Nut M8, class 12, black",under the bench,8,1,pack of 20,buy,佰瑞特官方旗舰店 (Tmall),8级12级高强度六角螺母镀锌螺丝帽镀镍发黑螺帽,颜色分类: 12级 M8 (20个)发黑,https://detail.tmall.com/item.htm?id=19638592849&skuId=5124915815431,4.93,picked,,-
-WSH-M8,"Washer M8, 16 outside, 1.6 thick, stainless",under the bench,8,1,pack of 50,buy,佰瑞特官方旗舰店 (Tmall),佰瑞特304不锈钢金属垫片特大垫圈加厚平垫,颜色分类: M8*16*1.6(50个),https://detail.tmall.com/item.htm?id=16441505147&skuId=5228069890650,5.05,picked,,-
+SCR-M8x40-CAP-12.9,"Socket head cap screw M8 x 40, DIN 912, class 12.9, black",the elbow's stop,1,1,pack of 20,buy,佰瑞特官方旗舰店 (Tmall),佰瑞特12.9级高强度内六角螺丝加长全牙螺栓圆柱头杯头螺钉,颜色分类: M8*40【20个】全牙,https://detail.tmall.com/item.htm?id=22060492907&skuId=5256984043606,5.1,picked,,screws
+SCR-M8x50-CAP-12.9,"Socket head cap screw M8 x 50, DIN 912, class 12.9, black",the base plate through the bench top into the steel strips,8,1,pack of 20,buy,佰瑞特官方旗舰店 (Tmall),佰瑞特12.9级高强度内六角螺丝加长全牙螺栓圆柱头杯头螺钉,,,,shop to pick,The same listing as the M8 x 40; its option not looked up yet,screws
 PIN-4x60,"Zero pin Ø4 x 60, needle roller, bearing steel",finds the zero of every joint,0,1,pack of 20,buy,天和仕旗舰店 (Tmall),轴承钢圆柱销滚针固定销定位实心销子加硬销钉,颜色分类: 4×60[20支],https://detail.tmall.com/item.htm?id=684459145042&skuId=5067301507289,4.48,picked,"A bearing's needle roller: hard, and a hair thinner than its name, so it slides through a hole reamed H7. Not a dowel sold as m6: too thick to slide",-
 STP-RING-30,"Polyurethane ring Ø30 x 7.5, hole Ø8, 80 Shore A","hard stops: one at J1, two at J2, two on each other at J3",5,6,pcs,buy,,,,,,to choose,One spare: it is squeezed on the bench first,stop ring 1; stop ring 2; stop ring 3; stop ring 4; stop ring 5
 PWR-48V,"48 V supply, 750 W",power box,1,1,pcs,buy,明纬科瑞专卖店 (Tmall),明纬RSP-750开关电源24V/5V/12V/15/27/48V超薄55V大功率替NSP,颜色分类: RSP-750-48 | 48V 不含配件,https://detail.tmall.com/item.htm?id=547665656194&skuId=4560118770773,937,picked,Few left. The option says without accessories: the small plug for its CN50 is the line PWR-CN50,power box
 PWR-CN50,"Plug for the supply's CN50, 14 pins, with 14 wires","power box, on the 48 V supply",1,2,pcs,buy,宾捷电子 (Taobao),DF11-4/6/8/10/12/14/16/18/20/22/24DS-2C连接器单头线2.0mm间距,颜色分类: DF11-14DS-2C单头线20cm,https://item.taobao.com/item.htm?id=755383357065&skuId=5377856642577,10.35,picked,"Comes with 14 wires, 20 cm. Join 1-2, 3-4, 5-6 and 7-8; only 13 and 14 go to K2",power box
 PWR-24V,"24 V supply, 36 W","power box, feeds the safety line",1,1,pcs,buy,明纬科瑞专卖店 (Tmall),HDR-30明纬5/12/15/24/48V导轨式直流开关电源30W小体积阶梯DR30,颜色分类: HDR-30-24 | 24V,https://detail.tmall.com/item.htm?id=547697805868&skuId=4488344316824,64,picked,Behind the same main switch and UPS as the 48 V supply. Set to 24.7 V,power box
 PWR-UPS,"UPS, 1350 VA / 810 W, true sine, USB","on the floor, in front of the power box",1,1,pcs,buy,PB Tech (New Zealand),"CyberPower CP1350EPFCLCD, part UPSCPR60910",only one: 6 NZ outlets,https://www.pbtech.co.nz/product/UPSCPR60910/CyberPower-PFC-Sinewave-Series-1350VA--810W-Tower,,picked,"NZ$609.34 with GST on 2026-12-24, not in the sum of this list. Bought at home for its sockets and its weight",-
-PWR-LEAD,"Mains lead, New Zealand plug to IEC C13, 10 A",from the UPS to the power box,1,1,pcs,buy,,,,,,to choose,The lead of any desktop computer: look in the drawer first,-
+PWR-LEAD,"Mains lead, New Zealand plug to IEC C13, 10 A",from the UPS to the power box,1,1,pcs,buy,,,,,,to choose,The lead of any desktop computer,-
 PWR-BOX,"Steel case with mounting plate, 500 x 400 x 150 mm",hung under the bench's front edge,1,1,pcs,buy,临沂宏秀配电箱厂 (Taobao),JXF1基业箱控制配电箱强电弱电加厚家用工程电箱盒室内明装户外箱,颜色分类: 竖箱40*50*15跳锁,https://item.taobao.com/item.htm?id=45063632289&skuId=4754516277178,55,picked,The option gives centimetres. Look on the page whether the mounting plate comes with it,power box
 PWR-SWITCH-MAIN,"Mains inlet C14 with two-pole switch and fuse drawer, 10 A 250 V",in the power box's wall,1,1,pcs,buy,宇宙悍将旗舰店 (Tmall),三合一品字插座开关带双保险带灯医疗设备ac电源插座公座石墨烯线,颜色分类: 【4.8插簧】左右耳双保险丝黑开,https://detail.tmall.com/item.htm?id=608357144156&skuId=6107157061606,6.8,picked,"Has two fuses, one in each wire. Its switch must cut both wires: try it with a meter when it comes",power box
 PWR-FUSE-MAINS,"Glass fuse 5 x 20 mm, 6.3 A, slow (T), 250 V",in the mains inlet,1,1,bag of 10,buy,FUSE保险丝 (Taobao),5*20玻璃慢断保险丝管T0.5A1.5 2.5 3 3.15 4 5 6.3 8 10AL250V,颜色分类: T6.3AL250V | 一件数量: 10个,https://item.taobao.com/item.htm?id=658535139659&skuId=4749493253816,1.88,picked,Slow: a quick one blows when the supplies switch on,power box
@@ -64,7 +64,12 @@ PWR-RAIL,"Mounting rail 35 mm, 30 cm long",power box,3,3,pcs,buy,德力西电气
 PWR-TERMINALS,Rail terminals 2.5 mm²,power box,1,1,box of 100,buy,温州导联电气有限公司 (Taobao),UK接线端子UK-2.5B导轨式uk3/5/6/10n电压电流保险双层接线端子排,商品规格: UK2.5B 铜件（100个),https://item.taobao.com/item.htm?id=1003029062971&skuId=6159733926646,32.5,picked,"铜件 is copper, 合金 is not",power box
 PWR-GLANDS-M16,"Cable glands M16, for cables of 4 to 8 mm",power box's wall,4,1,bag of 10,buy,中湾旗舰店 (Tmall),尼龙电缆防水接头电线密封固定锁母M8M10M25M40M63阻燃塑料格兰头,颜色分类: 黑色 M16*1.5（线径4-8）10只 环保阻燃,https://detail.tmall.com/item.htm?id=705835517452&skuId=5138588267590,9,picked,,power box
 PWR-GLANDS-M20,"Cable glands M20, for cables of 7 to 12 mm",power box's wall,2,1,bag of 10,buy,中湾旗舰店 (Tmall),尼龙电缆防水接头电线密封固定锁母M8M10M25M40M63阻燃塑料格兰头,颜色分类: 黑色 M20*1.5（线径7-12）10只 环保阻燃,https://detail.tmall.com/item.htm?id=705835517452&skuId=5138588267596,13.5,picked,,power box
-PWR-SMALL,"Wire ferrules, end stops for the rails, an earth terminal, bridges between terminals, screws of the supply and the braking module, what hangs the box",power box,0,0,pcs,buy,,,,,,here,"From the drawer, as the box is wired",-
+PWR-FERRULES,"Wire ferrules with a plastic collar, mixed: 0.5, 1, 1.5 and 2.5 mm²",every wire end in a terminal,0,1,box,buy,,,,,,to choose,"0.5 for 20 AWG, 1.5 for 16 AWG",-
+PWR-RAIL-STOP,"End stop for a 35 mm rail, with a screw",both ends of each rail,6,10,pcs,buy,,,,,,to choose,,-
+PWR-EARTH,"Earth terminal for a 35 mm rail, 2.5 mm², green and yellow","the one point where mains earth, box, arm and the returns meet",4,5,pcs,buy,,,,,,to choose,"Two wires each, about eight wires. The same make as the other rail terminals",-
+PWR-BRIDGE,"Bridge for the UK2.5B rail terminals, 10 ways, cut to length","joins the earth terminals, and terminals of one line",3,5,pcs,buy,,,,,,to choose,,-
+PWR-SCREWS,"Screws for the 48 V supply, the braking module and the rails on the mounting plate",power box,0,1,set,buy,,,,,,to choose,Sizes not known yet: read from the sheets of the supply and the module,-
+PWR-HANGER,"Steel angle 100 x 100 x 40, 4 thick, with wood screws 5 x 25",hang the power box under the bench's front edge,4,4,pcs,buy,,,,,,to choose,,-
 PWR-CONVERTER,"Converter 48 to 24 V, 300 W half-brick",on the forearm's metal,1,1,pcs,buy,XP Power,"QSB30048S24, without the -T ending",,,,shop to pick,With -T its holes are threaded and the screws do not pass,converter
 PWR-PAD,"Heat pad 61 x 58, 0.5 mm",under the converter,1,1,pcs,buy,,,,,,to choose,,-
 BRD-FOREARM,"Forearm board: tool switch, three fuses, 5 V, motion sensor","on the forearm, over the converter",1,1,pcs,own board,you,circuit not started,,,,to design,,forearm board
@@ -98,7 +103,7 @@ PLG-TOOL-ARM,"Tool plug, arm side",tool flange,1,3,pcs,buy,极合科技 (Taobao)
 PLG-TOOL-TOOL,"Tool plug, tool side",one on every tool,1,3,pcs,buy,Amass,XT30(2+2)-M,,,,shop to pick,"The shop of the arm side has it only for circuit boards (PB-M, PW-M), not for a cable",-
 PLG-LUG-M3,"Ring lug M3, 0.5 mm²","earth, one on every link and on the base plate",7,1,pack of 50,buy,固志旗舰店 (Tmall),OT0.5-3/4…紫铜接线端子圆形国标加厚冷压线耳端头,颜色分类: OT0.5-3（50只）,https://detail.tmall.com/item.htm?id=688486817047&skuId=4902909584562,7,picked,,earth lug
 RES-120,"Resistor 120 Ω, 0.25 W",both ends of each CAN line,6,10,pcs,buy,,,,,,to choose,,-
-CTL-COMPUTER,"Raspberry Pi 5, with supply",on the bench,1,0,pcs,buy,Raspberry Pi,"Raspberry Pi 5, 8 GB",,,,here,,controller
+CTL-COMPUTER,"Raspberry Pi 5, with supply",on the bench,1,1,pcs,buy,Raspberry Pi,"Raspberry Pi 5, 8 GB",,,,shop to pick,,controller
 CTL-CAN,"CAN adapter with three isolated channels, 1 Mbit/s",on the bench,1,1,pcs,buy,,,,,,to choose,,-
 SEN-MOTION,Motion sensor board,base plate and tool,2,2,pcs,buy,,,,,,to choose,,motion sensor
 CAM-WRIST,"Camera board with Wi-Fi, OV5640",beside the tool flange,1,1,pcs,buy,微雪电子waveshare代理店 (Taobao),微雪 ESP32-S3 AIoT摄像头开发板 (ESP32-S3-CAM-OV5640),颜色分类: 带 OV5640 摄像头,https://item.taobao.com/item.htm?id=1031207364027&skuId=6207793851393,132,picked,,"camera, Wi-Fi"
@@ -109,15 +114,31 @@ TOL-MOTOR,"Gripper motor, 24 V, CAN",gripper,1,1,pcs,buy,达妙智能控制企�
 TOL-RAIL,Miniature linear rail with two carriages,gripper,1,1,pcs,buy,,,,,,to choose,,"gripper, rails and racks"
 TOL-SPRING,"Spring, about 10 N at the jaws",gripper,1,2,pcs,buy,,,,,,to choose,,"gripper, spring"
 PIN-6x14,"Dowel Ø6, m6",two in the hotend's tool plate,0,0,pcs,buy,,"DIN 6325 Ø6, length set with the tool plate",,,,later,,-
-BLD-GLUE,"Thread glue, medium",every screw into a joint,0,0,pcs,buy,,,,,,here,,-
-BLD-TORQUE-DRIVER,"Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3","every screw into a joint, and the forearm's end wall",0,0,pcs,buy,,,,,,here,,-
-BLD-TORQUE-WRENCH,"Low torque wrench for bits, 2 to 12 N·m","two screws under the shoulder bracket's upright, the tools' M6, and every M8: 12 N·m",0,0,pcs,buy,,,,,,here,,-
-BLD-CRIMP-GH,Crimping tool for JST GH contacts,plugs,0,0,pcs,buy,,,,,,here,,-
-BLD-CRIMP-LUG,Crimping tool for ring lugs of 0.5 mm²,earth lugs,0,0,pcs,buy,,,,,,here,,-
-BLD-SOLDER,"Solder with flux core, 0.8 mm",power plugs,0,0,pcs,buy,,,,,,here,,-
-BLD-SHRINK,"Heat-shrink sleeve, Ø2 to 6, mixed",soldered plugs,0,0,pcs,buy,,,,,,here,,-
-BLD-CLEANER,Isopropanol and lint-free cloth,joint faces,0,0,pcs,buy,,,,,,here,,-
-BLD-BENCH-PLATE,Steel backing plate or strips with eight Ø9 holes,under the bench top,0,0,pcs,buy,,,,,,here,,-
+BLD-BENCH,"Workbench, steel frame, top at least 1200 x 700 and 30 mm thick, solid or glued wood, for 150 kg","carries the arm, the printing plate, the trickler; the power box hangs under its front edge",0,1,pcs,buy,,,,,,to choose,"Bought in New Zealand, too heavy to ship. A 20 mm top would add 6 % to the give at the tool, 30 mm adds 2. With another thickness the eight M8 change: 20 mm longer than the top is thick",-
+BLD-GLUE,"Thread glue, medium strength, 10 ml",every screw into a joint and every M8,0,1,pcs,buy,,,,,,to choose,Never on printed parts: it cracks ABS,-
+BLD-TORQUE-DRIVER,"Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3","every screw into a joint, and the forearm's end wall",0,1,pcs,buy,,,,,,to choose,,-
+BLD-TORQUE-WRENCH,"Low torque wrench, 3 to 15 N·m, with hex bits 5 and 6","two screws under the shoulder bracket's upright, the tools' M6, and every M8: 12 N·m",0,1,pcs,buy,,,,,,to choose,,-
+BLD-KEYS,"Hex keys 1.5 to 8 mm, long, ball end at one side","every cap screw; 2.5 is M3, 5 is M6, 6 is M8",0,1,set,buy,,,,,,to choose,,-
+BLD-DRIVERS,"Screwdrivers: slotted 3 mm, cross PH1 and PH2",terminals in the power box,0,1,set,buy,,,,,,to choose,,-
+BLD-VICE,"Bench vice with jaws 100 mm wide, and soft jaws",holds the forearm's end wall while the wrist is built; squeezes one stop ring,0,1,pcs,buy,,,,,,to choose,,-
+BLD-DRILL,"Cordless drill, a 9 mm bit for wood and 100 mm deep, a step drill 4 to 32 mm for sheet steel",eight holes through the bench top; holes in the power box's wall,0,1,set,buy,,,,,,to choose,,-
+BLD-FILE,"Files, flat and half-round, second cut",the mains inlet's square hole; burrs,0,1,set,buy,,,,,,to choose,,-
+BLD-CALLIPER,"Calliper 150 mm, reads 0.01 mm",checks the metal parts when they arrive,0,1,pcs,buy,,,,,,to choose,,-
+BLD-DIAL,"Dial gauge, 0.01 mm, on a stand with a clamp",how true and how stiff each joint is,0,1,pcs,buy,,,,,,to choose,A magnet alone does not hold on aluminium or wood,-
+BLD-METER,"Multimeter with a beeper, for 230 V mains (CAT II or better)","every earth lug, the main switch, both supplies",0,1,pcs,buy,,,,,,to choose,,-
+BLD-THERMOMETER,"Thermometer with a wire probe, to 100 °C",each joint after an hour of holding,0,1,pcs,buy,,,,,,to choose,,-
+BLD-SCALE,Bathroom scale to 150 kg,one stop ring squeezed in the vice,0,1,pcs,buy,,,,,,to choose,,-
+BLD-STRIPPER,"Wire stripper for 0.08 to 2.5 mm², and a side cutter",all wires,0,1,set,buy,,,,,,to choose,,-
+BLD-CRIMP-GH,"Crimping tool for JST GH contacts, 26 to 30 AWG",plugs,0,1,pcs,buy,,,,,,to choose,,-
+BLD-CRIMP-LUG,Crimping tool for ring lugs of 0.5 mm²,earth lugs,0,1,pcs,buy,,,,,,to choose,,-
+BLD-CRIMP-FERRULE,Crimping tool for ferrules of 0.25 to 6 mm²,wires into the power box's terminals,0,1,pcs,buy,,,,,,to choose,,-
+BLD-IRON,"Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm","power plugs, the converter's pins",0,1,pcs,buy,,,,,,to choose,,-
+BLD-SOLDER,"Solder with flux core, 0.8 mm, 100 g",power plugs,0,1,pcs,buy,,,,,,to choose,,-
+BLD-SHRINK,"Heat-shrink sleeve, Ø2 to 6, mixed",soldered plugs,0,1,set,buy,,,,,,to choose,,-
+BLD-HEAT,Hot-air gun,shrinks the sleeves,0,1,pcs,buy,,,,,,to choose,,-
+BLD-CLEANER,"Isopropanol, 250 ml or more, and lint-free cloth",joint faces,0,1,set,buy,,,,,,to choose,,-
+BLD-GLASSES,Safety glasses,"drilling, and first runs",0,1,pcs,buy,,,,,,to choose,,-
+BLD-ABS,"ABS filament, 1 kg",every printed part,0,1,pcs,buy,,,,,,to choose,Weight not summed yet: most printed parts are only outlines,-
 BRD-T,"T board, three alike","J1, J2, J3",0,0,pcs,own board,,,,,,later,Not needed for the first arm. The room for it is kept,T board
 BRD-FLANGE,Flange board,tool flange,0,0,pcs,own board,,,,,,later,Not needed for the first arm. The room for it is kept,flange board
 BRD-SUPPLY,"Supply board, with standoffs, cable clamp and resistor",base plate's rear,0,0,pcs,own board,,,,,,later,Not needed for the first arm. The room for it is kept,supply board; braking resistor
