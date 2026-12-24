@@ -21,6 +21,12 @@ pulses = 524288             # one turn of the output: 2^19 (user manual, 1.3)
 gear = 101                  # motor turns for one of the output: all six are the -101 types
 behind = 0.05               # s a joint may lag its target before it calls a fault, counted at its speed limit. A first value, for the bench to settle
 own_heartbeat = 100         # ms between two heartbeats of a joint
+passes = 0.7                # share of the motor's torque that comes out of the gear. Assumed: EYOU gives no figure, the bench has to
+
+[motor_torque]              # N·m each type's motor is rated for, before the gear (spec sheet v1.15, page 2). A joint counts its current and its torque in shares of this
+PHU20H-90-101 = 0.85
+PHU17H-80-101 = 0.6
+PHU14H-70-101 = 0.25
 
 [node]                      # each joint's number, set once in the joint (0x26A0). No two the same on the whole arm, so that a swapped plug is noticed
 J1 = 1
@@ -57,7 +63,7 @@ carries = ["fault code", "line voltage"]
 "target angle" = [0x607A, 32]
 "status word" = [0x6041, 16]
 "angle" = [0x6064, 32]
-"torque" = [0x6077, 16]             # thousandths of the rated torque
+"torque" = [0x6077, 16]             # thousandths of what its motor is rated for, not of the joint's rated torque
 "motor temperature" = [0x2779, 32]  # °C
 "drive temperature" = [0x277A, 32]  # °C
 "fault code" = [0x603F, 16]
@@ -70,6 +76,11 @@ name = "driven by a stream of angles"
 at = [0x6060, 0]
 is = 8
 kept = false
+[[setting]]
+name = "listens to CANopen"
+at = [0x2100, 0]
+is = 2                      # as shipped 1, EtherCAT
+kept = true
 [[setting]]
 name = "position loop on the output encoder"
 at = [0x221A, 0]
@@ -91,6 +102,31 @@ at = [0x2103, 0]
 is = 3                      # the papers disagree here too
 kept = true
 [[setting]]
+name = "slows down on a fault"      # the same again, in the words of CiA 402: 0, as shipped, lets the arm fall until the brake bites
+at = [0x605E, 0]
+is = 1
+kept = false
+[[setting]]
+name = "slows down when switched off"
+at = [0x605C, 0]
+is = 1
+kept = false
+[[setting]]
+name = "slows down when shut down"
+at = [0x605B, 0]
+is = 1
+kept = false
+[[setting]]
+name = "how hard, for these three"
+at = [0x6084, 0]
+is = "stop rate in pulses"
+kept = false
+[[setting]]
+name = "how hard on a quick stop"
+at = [0x6085, 0]
+is = "stop rate in pulses"
+kept = false
+[[setting]]
 name = "how hard it slows down"
 at = [0x2107, 0]
 is = "stop rate"            # as shipped 100,000 rpm/s at the motor: 10 to 20 times what the sums count with
@@ -111,10 +147,17 @@ at = [0x2301, 0]
 is = "motor speed limit"
 kept = true
 [[setting]]
-name = "most current"       # the torque limit. 0x6072 would say it directly, but EYOU's EDS file lets that go no higher than the rated torque, and J2 needs more
+name = "most current"       # the torque limit. 0x6072 is forgotten with the power off, and EYOU's EDS file lets it go no higher than the motor's rating: too little for J2
 at = [0x2408, 0]
 is = "current limit"
 kept = true
+[[setting]]
+name = "learns no load by itself"   # as shipped it may move a little when it is switched on, to feel the weight on it (user manual, 6.5.1)
+at = [0x252A, 0]
+is = 0
+kept = true
+# The turning limits are a second fence only. 0x2532, as shipped 0, may switch them off; at 1 it may switch on 0x2534 and 0x2535 as they are shipped,
+# which leaves no room to turn at all. The papers do not say, so the controller itself lets no target past arm/arm.toml.
 [[setting]]
 name = "turning limit, lower"      # not 0x2534 and 0x2535: whether those count at the motor or at the output the papers do not say
 at = [0x607D, 1]
@@ -144,6 +187,11 @@ kept = false
 name = "stops when the controller goes silent"
 at = [0x1016, 1]
 is = "watch"
+kept = false
+[[setting]]
+name = "goes on answering then"     # as shipped it leaves the round when the heartbeat is lost, and nobody hears any more how it stands
+at = [0x1029, 1]
+is = 1
 kept = false
 [[setting]]
 name = "its own heartbeat"

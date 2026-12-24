@@ -43,7 +43,8 @@ def telegrams(text):
 
 
 def joints(folder=HERE):
-    """Each joint as the lines see it: number, line, pulses for a radian, and what it has to be set to."""
+    """Each joint as the lines see it: number, line, pulses for a radian, and what it has to be set to. motor_torque = what its motor is rated for, N·m before
+    the gear; geared = what comes out for each N·m of that; of_rated = its torque limit as a share of the motor's rating, and so of its rated current."""
     text, arm, types = load(folder), _read("arm.toml", folder), _read("joints.toml", folder)
     line_of = {j: w["name"] for w in _read("wiring.toml", folder)["line"] if w["name"].startswith("CAN") for j in w.get("calls", [])}
     shared, out = text["joint"], []
@@ -52,6 +53,7 @@ def joints(folder=HERE):
         motor = shared["gear"] / 6.0                    # rpm of the motor for one degree a second at the output
         worked_out = {
             "stop rate": round(speed / text["stop"]["seconds"] * motor),
+            "stop rate in pulses": round(speed / text["stop"]["seconds"] / 360 * shared["pulses"]),
             "stop time": round(text["stop"]["seconds"] * 1000),
             "motor speed limit": round(speed * motor),
             "lower limit": round(j["limit"][0] / 360 * shared["pulses"]),
@@ -62,6 +64,7 @@ def joints(folder=HERE):
             "watch": text["controller"]["node"] << 16 | text["controller"]["silent_after"],
             "own heartbeat": shared["own_heartbeat"],
         }
+        motor_torque, geared = text["motor_torque"][j["model"]], shared["gear"] * shared["passes"]
         settings = []
         for s in text["setting"]:
             value = s["is"]
@@ -69,7 +72,8 @@ def joints(folder=HERE):
                 value = None
             settings.append({**s, "value": worked_out.get(value, value)})
         out.append({"name": j["name"], "node": text["node"].get(j["name"]), "line": line_of.get(j["name"]), "pulses": shared["pulses"] / (2 * math.pi),
-                    "limit": j["limit"], "speed_limit": speed, "of_rated": j["torque_limit"] / spec["rated_torque"], "spec": spec, "settings": settings})
+                    "limit": j["limit"], "speed_limit": speed, "of_rated": j["torque_limit"] / geared / motor_torque,
+                    "motor_torque": motor_torque, "geared": geared, "spec": spec, "settings": settings})
     return out
 
 

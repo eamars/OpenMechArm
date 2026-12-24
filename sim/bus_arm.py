@@ -29,7 +29,7 @@ import model as arm_model  # noqa: E402
 from can_bus import Clock, Line  # noqa: E402
 from eyou_joint import TICK, Joint  # noqa: E402
 
-ANGLE_LOOP, SPEED_LOOP = 60.0, 200.0        # 1/s: how fast the drive corrects an angle and a speed (assumed; EYOU gives no figure)
+ANGLE_LOOP, SPEED_LOOP = 48.0, 200.0        # 1/s: how fast the drive corrects an angle (0x222A as shipped) and a speed (assumed)
 BRAKE = 20000.0                             # N·m/rad: a shut brake, about as stiff as the gear in front of it
 RATED = 5000                                # mA, each motor's rated current. Any figure will do: the controller asks the joint for it
 
@@ -40,7 +40,7 @@ class _InArm:
     def __init__(self, arm, i, inertia):
         self.arm, self.i, self.warm = arm, i, (25.0, 25.0)
         self.drive = (inertia * SPEED_LOOP * ANGLE_LOOP, inertia * SPEED_LOOP)
-        self.most, self.how = np.inf, ""
+        self.most, self.how, self.fell = np.inf, "", False
         self.hold()
 
     angle = property(lambda self: float(self.arm.data.qpos[self.i]))
@@ -58,7 +58,7 @@ class _InArm:
             self._gains(*self.drive)
 
     def loose(self):
-        self.how = "loose"
+        self.how, self.fell = "loose", True
         self._gains(0.0, 0.0)
 
     def hold(self):
@@ -93,7 +93,7 @@ class Arm:
     def fit_joints(self):
         """The joints take their places on the lines, behind whoever has joined by now."""
         for j, motor in zip(self.about, self.motors):
-            self.joints.append(Joint(self.clock, self.lines[j["line"]], j["node"], motor, (j["spec"]["rated_torque"], RATED), j["name"], steps_motor=False))
+            self.joints.append(Joint(self.clock, self.lines[j["line"]], j["node"], motor, (j["motor_torque"], RATED), j["geared"], j["name"], steps_motor=False))
 
     def power(self, volts):
         if not self.joints:

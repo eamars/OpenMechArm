@@ -16,7 +16,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-from bus_arm import Arm, buses
+from bus_arm import Arm, arm_model, buses
 from can_bus import Clock, Frame, Line
 from eyou_joint import FORMAT, PULSES, Bench, Joint, objects
 
@@ -319,7 +319,11 @@ def joint_fails():
     arm, lead = running()
     arm.joints[3].fail("E123")
     took = until(arm, lambda: standing(arm))
-    say(took < 0.65 and "4210" in (lead.why or ""), f"J4 gets too hot: all six stand after {took:.2f} s; the controller: {lead.why}")
+    say(took < 0.65 and "4210" in (lead.why or "") and not any(m.fell for m in arm.motors), f"J4 gets too hot: all six slow down under power and stand after {took:.2f} s; the controller: {lead.why}")
+    arm, lead = running(leave_out=["slows down on a fault", "slows down when switched off"])
+    arm.joints[3].fail("E123")
+    until(arm, lambda: standing(arm))
+    say(all(m.fell for m in arm.motors), "as shipped they would let go instead and fall until their brakes bite: the settings are needed")
     arm, lead = running()
     arm.joints[1].freeze()
     took = until(arm, lambda: all(m.how == "held" for i, m in enumerate(arm.motors) if i != 1))
@@ -384,6 +388,7 @@ def found(k):
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     bad = 0
+    arm_model.meshes.parts()                            # takes the drawn parts in once, or each of the four below would do it
     with ProcessPoolExecutor(4) as pool:                # they have nothing to do with each other
         for lines in pool.map(found, range(len(CHECKS))):
             for good, line in lines:

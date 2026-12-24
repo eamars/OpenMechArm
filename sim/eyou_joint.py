@@ -1,6 +1,6 @@
 """An EYOU joint as the controller meets it: its end of the CAN line, its settings, its states, its faults and its brake.
 
-    joint = Joint(clock, line, node=1, motor=Bench(), rated=(50.0, 5000))
+    joint = Joint(clock, line, node=1, motor=Bench(), rated=(0.85, 5000), geared=70.7)
     joint.power(48.0)                           # two seconds later it says that it is there
 
 It answers from EYOU's papers (Hardware/vendor/): what objects it has, their types and which may ride in a PDO come from the EDS file, what they do from
@@ -16,6 +16,9 @@ Assumed, because no paper says it (docs/todo.md, section 3, has what the bench m
 - it walks from one target to the next in a straight line over the time in 0x60C2; the average over 0x2201 comes after that
 - the loops behind that, the motor's current and the warmth are the motor's, below: a stand-in, not EYOU's figures
 - it answers a question about a setting within a millisecond
+- its gear passes the same share of the torque both ways
+- it slows down at 0x2107 whichever setting made it slow down, and falls when the papers leave a doubt: arm/buses.toml sets them all alike
+- its own turning limits work only with 0x2532 at 1: whoever leads it must not count on them
 """
 
 from __future__ import annotations
@@ -46,6 +49,8 @@ SHIPPED = {
     (0x2201, 0): 4000, (0x221A, 0): 0, (0x224B, 0): 1, (0x2301, 0): 9000,
     (0x253B, 0): 0,                                         # U: 0, off. C: 1
     (0x253C, 0): 0, (0x605A, 0): 6, (0x6065, 0): 0xFFFFFFFF, (0x60C2, 1): 1,
+    (0x605B, 0): 0, (0x605C, 0): 0, (0x605E, 0): 0,         # C and the EDS file disagree on the first two
+    (0x2100, 0): 1, (0x252A, 0): 1, (0x252E, 0): 1,
 }
 FAULTS = {                              # EYOU's name, what 0x603F and the alarm say, the bit in the error register
     "E123": (0x4210, 3, "the motor is too hot"), "E124": (0x4310, 3, "the drive is too hot"), "E126": (0x7121, 0, "stalled"),
@@ -106,10 +111,10 @@ class Bench:
 
 
 class Joint:
-    """rated = its rated torque, N·m, and the motor current that goes with it, mA."""
+    """rated = what its motor is rated for before the gear, N·m, and the current that goes with it, mA. geared = N·m at the output for each of the motor's."""
 
-    def __init__(self, clock, line, node, motor, rated=(50.0, 5000), name=None, steps_motor=True):
-        self.clock, self.node, self.motor, self.rated, self.name = clock, node, motor, rated, name or f"joint {node}"
+    def __init__(self, clock, line, node, motor, rated=(0.85, 5000), geared=70.7, name=None, steps_motor=True):
+        self.clock, self.node, self.motor, self.rated, self.geared, self.name = clock, node, motor, rated, geared, name or f"joint {node}"
         self.port = line.join(self.name, self._hear, room=16)
         self.volts, self.safety, self.frozen, self.log = 0.0, [True, True], False, []
         self.saved = {}                 # what it keeps with the power off
@@ -154,7 +159,7 @@ class Joint:
     def _start_over(self):
         self.od = {k: o["value"] + (self.node if o["node"] else 0) for k, o in objects().items()}
         self.od |= {k: v for k, v in SHIPPED.items() if v is not None}
-        self.od |= {(0x2008, 0): self.rated[1], (0x2408, 0): 3 * self.rated[1], (0x26A0, 0): self.node}
+        self.od |= {(0x2007, 0): round(self.rated[0] * 1000), (0x6076, 0): round(self.rated[0] * 1000), (0x2008, 0): self.rated[1], (0x2408, 0): 3 * self.rated[1], (0x26A0, 0): self.node}
         self.od |= self.saved
         self.state, self.net = "off", "off"
         self.word, self.fault, self.broken, self.warning = 0, None, None, False
@@ -200,7 +205,7 @@ class Joint:
         if index == 0x606C:
             return round(self.motor.speed / (2 * math.pi) * PULSES)
         if index == 0x6077:
-            return max(-32768, min(32767, round(self.motor.torque / self.rated[0] * 1000)))
+            return max(-32768, min(32767, round(self.motor.torque / self.geared / self.rated[0] * 1000)))
         if index == 0x6062:
             return round(self.demand) if self.demand is not None else self.pulses()
         if index == 0x60F4:
@@ -227,7 +232,7 @@ class Joint:
         """The status word, as the answers of the worked example show it (C, table 7-5)."""
         word = {"off": 0, "switch on disabled": 0x1240, "ready": 0x1221, "switched on": 0x1233, "enabled": 0x1637, "quick stop": 0x1217,
                 "fault reaction": 0x121F, "fault": 0x1208}[self.state]
-        limited = self.target is not None and not self.od[0x607D, 1] <= self.target <= self.od[0x607D, 2]
+        limited = self.od[0x2532, 0] == 1 and self.target is not None and not self.od[0x607D, 1] <= self.target <= self.od[0x607D, 2]
         return word | (0x0800 if limited else 0) | (0x0080 if self.warning else 0)
 
     # ---- what comes in
@@ -290,12 +295,12 @@ class Joint:
 
     def _take(self, n, data):
         """A PDO for it: the values go to their objects, a target begins the way to it."""
-        for key in self._mapped(0x1600 + n):
+        sizes = {key: struct.calcsize(FORMAT[objects()[key]["kind"]]) for key in self._mapped(0x1600 + n)}
+        if len(data) < sum(sizes.values()):
+            self._note("a PDO was too short")
+            return
+        for key, size in sizes.items():
             form = "<" + FORMAT[objects()[key]["kind"]]
-            size = struct.calcsize(form)
-            if len(data) < size:
-                self._note("a PDO was too short")
-                return
             self._put(key, struct.unpack(form, data[:size])[0])
             data = data[size:]
 
@@ -387,7 +392,10 @@ class Joint:
         steps = ["switch on disabled", "ready", "switched on", "enabled"]
         if self.state == "quick stop":
             if wanted == "switch on disabled":
-                self._end("off")
+                self._end("loose")
+            elif wanted == "enabled" and self.ending and self.ending["how"] == "stay":      # back on, by the same word a careless controller goes on sending
+                self.state, self.ending = "enabled", None
+                self._from_here(self.demand)
             return
         if self.ending:                                                 # it is on its way off already, and the same word comes again every cycle
             return
@@ -405,7 +413,8 @@ class Joint:
         if wanted == "enabled" and self.state != "enabled":
             self._enable()
         elif self.state == "enabled" and wanted != "enabled":
-            self._end("off", wanted)
+            asks = {"switched on": 0x605C, "ready": 0x605B}.get(wanted)     # 0x00 takes the power away at once
+            self._end("off" if asks and self._slows(asks) else "loose", wanted)
         elif self.state != "enabled":
             self.state = wanted
 
@@ -415,18 +424,28 @@ class Joint:
         if self.od[0x2110, 0] != 1:
             raise NotInTheModel("switched on with the brake left to the controller")
         self.state, self.ending = "enabled", None
-        here = self.pulses()
-        self.demand, self.start = float(here), here
-        self.target = self.target if self.target is not None else here
-        self.smooth = deque([float(here)] * max(1, round(self.od[0x2201, 0] / 1000)), maxlen=max(1, round(self.od[0x2201, 0] / 1000)))
-        self.path, self.way, self.late = float(here), 0.0, 0
+        self._from_here(self.pulses())
+        self.target = self.od[0x607A, 0]                                # the last one it was given, or 0. It goes there (C 4.6.1, step 2)
+        if self.od[0x252A, 0]:
+            self._note("feels for its load: a real one may move a little by itself")
         self.opens = self.clock.now + self.od[0x2113, 0] / 1000         # the drive holds, then the brake opens, then it follows
         self.motor.follow(self.motor.angle, self._most())
         self._note("is on")
 
+    def _from_here(self, pulses):
+        self.demand = self.path = float(pulses)
+        self.start, self.way, self.late = pulses, 0.0, 0
+        rounds = max(1, round(self.od[0x2201, 0] / 1000))
+        self.smooth = deque([float(pulses)] * rounds, maxlen=rounds)
+
+    def _slows(self, asks):
+        """Whether it slows down under power, by one of its option codes, or lets go."""
+        ramp = {1: 0x6084, 2: 0x6085}.get(self.od[asks, 0])
+        return ramp is not None and self.od[ramp, 0] > 0
+
     def _most(self):
-        """The torque it can give, by its current limit."""
-        return self.od[0x2408, 0] / self.rated[1] * self.rated[0]
+        """The torque it can give at the output, by its current limit."""
+        return self.od[0x2408, 0] / self.rated[1] * self.rated[0] * self.geared
 
     def _end(self, how, then="switch on disabled"):
         """The drive goes off. how = "off": slow down, brake, off;  "stay": slow down and stand under power;  "loose": off at once, the brake bites later."""
@@ -460,7 +479,7 @@ class Joint:
         self._note(f"{code}, {FAULTS[code][2]}")
         self._say(0x80 + self.node, struct.pack("<HB5x", FAULTS[code][0], self.get((0x1001, 0))))
         moving = self.state in ("enabled", "quick stop")
-        if moving and code != "E301" and self.od[0x2103, 0] == 3:
+        if moving and code != "E301" and self.od[0x2103, 0] == 3 and self._slows(0x605E):
             self.state = "fault reaction"
             self._end("off", "fault")
         elif moving:
@@ -499,6 +518,8 @@ class Joint:
             if wait and node in self.heard and self.clock.now - self.heard[node] > wait:
                 del self.heard[node]                                    # the watch begins again with the next heartbeat
                 self._fault("E406")
+                if self.net == "operational":
+                    self.net = {0: "pre-operational", 2: "stopped"}.get(self.od[0x1029, 1], self.net)
 
     # ---- its own round
     def _tick(self):
@@ -525,7 +546,8 @@ class Joint:
         elif now >= self.opens:
             share = min(1.0, (now - self.synced) / (self.od[0x60C2, 1] / 1000)) if self.od[0x60C2, 1] else 1.0
             wants = self.start + (self.target - self.start) * share
-            wants = max(self.od[0x607D, 1], min(self.od[0x607D, 2], wants))
+            if self.od[0x2532, 0] == 1:
+                wants = max(self.od[0x607D, 1], min(self.od[0x607D, 2], wants))
             most = self.od[0x2301, 0] / 60 / GEAR * PULSES * TICK        # in one round, at its speed limit
             self.path += max(-most, min(most, wants - self.path))
             self.smooth.append(self.path)
