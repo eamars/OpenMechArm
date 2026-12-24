@@ -58,6 +58,7 @@ Everything below runs with `.venv\Scripts\python.exe`.
 | `sim/apps/printer.py` | the printing job. `--view` shows it |
 | `sim/apps/tool_change.py` | the arm changes its tools and touches the bed with its probe. `--view` shows it |
 | `sim/apps/shell_tray.py find` | the arm finds the block of ten shells by touch |
+| `sim/bus_check.py` | six simulated EYOU joints on their CAN lines move the simulator's arm, and lose their controller, a wire or a motor on the way |
 | `toolpath/generate.py <part.stl or part.step>` | a printing path for a part: curved layers and the arm's motion. `toolpath/draw.py` makes a picture of it |
 | `sim/apps/film.py film.mp4 <motion> <motion>@200` | one film of several motions, with the print growing; `@200` shows one 200 times faster |
 | `sim/bus_check.py` | EYOU's joints simulated on their CAN lines: do they answer as EYOU's papers say, and does the arm keep its rules through them |
@@ -70,7 +71,7 @@ One check fails for now: two camera wires lie against an edge of the tool flange
 
 | Where | What |
 |---|---|
-| [`arm/`](arm/) | the arm as data: [`arm.toml`](arm/arm.toml) the joints' places and limits, [`joints.toml`](arm/joints.toml) each joint type, [`wiring.toml`](arm/wiring.toml) every wire, [`bought.toml`](arm/bought.toml) the shape and place of everything bought, [`order.toml`](arm/order.toml) the order of assembly, [`held.toml`](arm/held.toml) how things without a screw are held, [`buses.toml`](arm/buses.toml) what is said on the CAN lines. Beside them the sums that need no CAD |
+| [`arm/`](arm/) | the arm as data: [`arm.toml`](arm/arm.toml) the joints' places and limits, [`joints.toml`](arm/joints.toml) each joint type, [`wiring.toml`](arm/wiring.toml) every wire, [`buses.toml`](arm/buses.toml) what is said on the joints' CAN lines and how each joint has to be set, [`bought.toml`](arm/bought.toml) the shape and place of everything bought, [`order.toml`](arm/order.toml) the order of assembly, [`held.toml`](arm/held.toml) how things without a screw are held, [`buses.toml`](arm/buses.toml) what is said on the CAN lines. Beside them the sums that need no CAD |
 | [`CAD/`](CAD/) | the arm's own parts: sizes in [`dims.py`](CAD/dims.py), the scripts that draw them, their STEP files, and the checks on them |
 | [`sim/`](sim/) | the simulator, built from the two above, the jobs in [`sim/apps/`](sim/apps/), and EYOU's joints simulated on their CAN lines |
 | [`toolpath/`](toolpath/) | the slicer for curved layers, with its settings in [`settings.toml`](toolpath/settings.toml) |
