@@ -1,9 +1,9 @@
 # ADR-003: who controls what
 
-**Status:** proposed, 2026-12-25. That a real-time control board leads the arm, with the Jetson above it, is decided ([ADR-002](../ADR-002-software_stack/)). This is about the processors on the arm: do they take part?
-**Closed when** it is decided, and a watch in real firmware passes the failures below in `check.py`.
+**Status:** decided by the master coordinator for the owner, 2026-12-25: B. That a real-time control board leads the arm, with the Jetson above it, is decided ([ADR-002](../ADR-002-software_stack/)). This is about the processors on the arm: do they take part?
+**Closed when** a watch in real firmware passes the failures below in `check.py`.
 
-**Recommended: one board leads all six joints, and a second small processor beside it watches.** The boards on the arm sense and report, and nothing that moves or stops the arm hangs on them.
+**One board leads all six joints, and a second small processor beside it watches.** The boards on the arm sense and report, and nothing that moves or stops the arm hangs on them.
 
 ![Who leads, who watches](watch.svg)
 
@@ -14,8 +14,9 @@ A control board that hangs, a broken wire, a failed joint, a lost Jetson: the ar
 ![One joint runs away](runaway.svg)
 
 - **Opening the emergency stop's loop is too slow for this.** The loop waits half a second for the controller to brake, and this controller is the one that is wrong. Then the power is cut and the arm falls until the brakes bite.
-- **Falling silent is quick and gentle.** Each joint has room for five heartbeats that it needs to hear (EYOU's 0x1016). Ours need two: the leader's and the watch's. Without one of them a joint slows down under power and brakes, by itself. No contact, no added wire.
-- **The watch has to know the path.** One that knows only limits, speeds and the bench notices some cases seconds later, and the arm still hits something in 9 of 96. So the Jetson sends the path to both.
+- **Taking the leader off the lines is quick and gentle.** Whatever the leader sends passes a gate, and the watch holds the gates open by a signal that has to keep changing. When it stops, they shut within 4 ms. Each joint then misses the leader's beat, slows down under power and brakes, by itself, as it does when the leader hangs. How the gates are built, and what happens when one of their parts fails: [the control board's page](../../../Hardware/boards/control/README.md).
+- **The watch can only stop, never lead.** It has no way to send on any line.
+- **The watch has to know the path.** One that knows only limits, speeds and the bench notices some cases seconds later, and the arm still hits something in 8 of 96. So the Jetson sends the path to both.
 - **It must not stop an arm that does nothing wrong.** Six seconds of swinging with one frame in a hundred disturbed: it says nothing.
 
 Figures: `python docs/developments_plans/ADR-003-who_controls_what/failures.py`, two minutes. The control board's part is its real firmware; the watch is a stand-in. The arm is empty-handed and swings all six joints over a bare bench.
@@ -26,18 +27,18 @@ Figures: `python docs/developments_plans/ADR-003-who_controls_what/failures.py`,
 
 | | A. One board leads, nobody watches | **B. One board leads, one watches** | C. The forearm board leads J4 to J6 | D. A board at each joint |
 |---|---|---|---|---|
-| **Leader alive but wrong** | 20 of 96 cases hit something, 63 more run a joint to the end of its travel, or still move after 4 s | all 96 stand within 0.84 s, nothing touched | as A, on two boards | as A, on six |
+| **Leader alive but wrong** | 16 of 96 cases hit something, 64 more run a joint to the end of its travel, or still move after 4 s | all 96 stand within 0.71 s, nothing touched | as A, on two boards | as A, on six |
 | **Leader hangs** | stands after 0.35 s | the same | the same for its joints; the others about 0.05 s later | the same |
 | **A board on the arm fails** | the motion does not notice | the same | the wrist stops, then the rest: about 0.5 s | that joint stops, then the rest |
-| **The watch fails** | - | hangs: stands after 0.48 s. Talks nonsense: 0.35 to 0.55 s | - | - |
+| **The watch fails** | - | stands after 0.35 s. If it says yes for ever: as A | - | - |
 | **Firmware that has to be right** | one | either of two | two, and the handing over between them | seven |
 | **Joints in step** | all from one processor | the same | 0.02 mm beside the path if one frame late, 0.07 mm for 0.5 ms | about the same as C |
 | **Our own line, busy at worst** | 49 % | 49 % | 91 % at 500 a second, so the forearm has to fill in the path itself | 133 %, so every board has to |
 | **Wires in the bores, J1 to J3** | 10, 10, 8 thin ones | the same | two fewer | four, four, two fewer. The thick 48 V wires wear out first in every option |
 | **Walls between control and power** | as [ADR-001](../ADR-001-hardware_stack/) has them | none more | the forearm board now moves joints, so it needs an isolated supply and three isolated lines | the same on six boards |
-| **What it adds** | nothing | one processor module and a few gates | - | two boards where no room is kept |
+| **What it adds** | nothing | one processor module, a gate for each line and a second cable to the Jetson | - | two boards where no room is kept |
 
-**Simulated:** the leader's failures in A and B, the watch's own, the steps (`steps.py`, geometry of the hardest print). C's and D's failures are put together from the same runs, not run as such. Wires, load and walls are the electronic coordinator's sums. That the watch fits on the control board, with its transmit wires joined to the leader's by gates, is reasoned and waits for the electronic coordinator's word.
+**Simulated:** the leader's failures in A and B, the watch's own, the steps (`steps.py`, geometry of the hardest print). C's and D's failures are put together from the same runs, not run as such. Wires, load and walls are the electronic coordinator's sums.
 
 **D with fewer boards** (T boards for J1 to J3, the forearm board for all of the wrist) needs no new boards and is C four times over: the same walls and the same split of the path, on four boards.
 
@@ -55,8 +56,4 @@ They see what the lines do not: a jolt the planned motion does not explain, a ho
 
 - **A force sensor in the tool, or a model that reacts faster than the path in hand:** corrections go in on the control board, behind the path, and reach all six joints 2 to 3 ms after the sensor. The watch then has to be told how far a correction may go.
 - **A second arm** gets its own control board. The Jetson's side does not change.
-- **Without the watch** the arm runs as A: its place stays empty and one setting per joint falls away.
-
-## For the bench, with the first joint
-
-- Does it obey two heartbeats, and stop when either is missing? Without that, B has to stop the arm by a message instead.
+- **Without the watch** the arm runs as A: its place stays empty.
