@@ -22,11 +22,12 @@
 # (thumb along `axis`, fingers curl the positive way). Whether EYOU's own counts run the same way
 # is found on the bench, and a sign is added here then.
 #   limit = travel in degrees, [lowest, highest]. J1, J2 and J3 stop 2 to 7 degrees before their
-#           hard stops, J5 4 degrees before its brackets meet, J4 and J6 where the cable has turned
+#           hard stops, J5 2.5 degrees before its brackets meet, J4 and J6 where the cable has turned
 #           enough. The arm can still touch itself inside these limits: the simulator checks that.
 #   speed_limit, torque_limit = what each joint's own drive is to be set to, deg/s and N·m, so that a runaway stays
 #           within what the hard stops take. The big joints' speed is a little more than the hardest job uses; the torque is more than
-#           the worst move needs.
+#           the worst move needs. J5 has no rubber: its brackets meet metal on metal, and its speed is set so that its gear and its bearing take that
+#           (CAD/travel.py).
 
 [arm]
 name = "OpenMechArm"
@@ -91,7 +92,7 @@ brake = true
 axis = [0.0, 1.0, 0.0]
 output_face = [552.0, -47.0, 191.0]
 limit = [-110.0, 110.0]
-speed_limit = 120.0
+speed_limit = 55.0
 torque_limit = 10.0
 
 [[joint]]
@@ -165,12 +166,6 @@ name = "upper arm"
 moves_with = "J2"
 material = "aluminium"
 step = "shoulder/upper-arm"
-
-[[part]]
-name = "upper arm spacer"
-moves_with = "J2"
-material = "aluminium"
-step = "shoulder/upper-arm-spacer"
 
 [[part]]
 name = "forearm"

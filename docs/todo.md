@@ -6,12 +6,11 @@ The one list. A line goes when it is done; git keeps it. What has to be bought a
 
 - [ ] The look is with the owner ([`looks.md`](looks.md)). Until it is settled, only what the new motors force is redrawn.
 - [ ] The skin is designed again (owner, 2026-12-24); the old covers are out. **Before the metal is ordered:** only the upper arm and the forearm have threads to spare for it, the other parts need holes. With it: seats for two small fans, 1.5 mm to the boards, and the loads summed again with its weight.
-- [ ] The Fusion model follows the STEP files: it still has the old upper arm, its lid, the old forearm and the covers.
 - [ ] The review of fasteners and small parts, with the owner ([`fasteners.md`](fasteners.md)). What is left: the tools' and cameras' screws. Closed when each is decided and drawn.
-- [ ] The owner weighs the three brackets' third clampings again, and wrist bracket 2's fourth.
+- [ ] The owner weighs the third clampings again: the shoulder bracket's, wrist bracket 1's, and the forearm's, new on 2026-12-24, which skims its seat on the elbow joint.
 - [ ] The finishing pass on the milled parts, once every part's bulk shape is settled (owner, 2026-12-24): the edges that wires bend over. On the tool flange these are the ends of its two slots at the rim: a 1 mm bevel there. Until then `check.py` has that one check red. With it: the shoulder bracket's two front edges, which sweep over the base, and the 0.5 mm lead-in of its rim; wrist bracket 1's bevels, whose ends leave two slivers 0.6 mm wide. Closed when no wire lies against a sharp edge (`python CAD/room.py`).
 - [ ] Shop drawings, with the notes of [`mechanics.md`](mechanics.md) and the table of [`accuracy.md`](accuracy.md). An independent reviewer checks each against the STEP file and the joint's drawing.
-- [ ] The centring plug, one piece with two ends, drawn and ordered with the parts.
+- [ ] The centring plug, one piece with two ends, drawn and ordered with the parts: each diameter 0.02 to 0.05 mm under its bore, nearer 0.05, as nothing here can turn it down.
 - [ ] The owner has nothing yet: no bench, no tools, no small parts (2026-12-24). Every one has its line in `BOM.csv` with a size; no product is chosen yet. If the bench bought has a top of another thickness than 30 mm, its eight M8 change: 20 mm longer than the top is thick.
 - [ ] The rules for milled parts: written up as the skill `design-for-cnc`. Closed when the owner has read it and agrees.
 

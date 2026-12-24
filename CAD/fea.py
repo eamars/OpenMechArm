@@ -43,7 +43,7 @@ E, NU, YIELD = 69000.0, 0.33, 275.0     # MPa, 6061-T6
 # are taken as grown together where they touch: their bolts and pins are checked in loads.py.
 LINKS = {
     "shoulder bracket": (["shoulder/shoulder-bracket.step"], "J1", "J2"),
-    "upper arm": (["shoulder/upper-arm.step", "shoulder/upper-arm-spacer.step"], "J2", "J3"),
+    "upper arm": (["shoulder/upper-arm.step"], "J2", "J3"),
     "forearm": (["forearm/forearm.step", "forearm/forearm-end-wall.step"], "J3", "J4"),
     "wrist bracket 1": (["wrist/wrist-bracket-1.step"], "J4", "J5"),
     "wrist bracket 2": (["wrist/wrist-bracket-2.step"], "J5", "J6"),

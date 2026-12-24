@@ -134,6 +134,12 @@ def main() -> int:
     pull = 1000 * spec["bending_moment"] / (1.5 * r)
     out.append(("tool flange", "its rim bent by a tool's screw, under J6's bearing limit", pull * (r - spec["out_d"] / 2) / (2 * (r - spec["out_d"] / 2) * D.FLANGE ** 2 / 6), YIELD, "MPa"))
 
+    # --- the parts that lie on an output's plain face, without a rim (docs/mechanics.md): only the screws' clamping passes the tilt on.
+    # The face is taken as a full disc, which lifts sooner than the ring it is
+    for joint, part, n in (("J2", "upper arm", 16), ("J3", "forearm", 16), ("J4", "wrist bracket 1", 8), ("J5", "wrist bracket 2", 8), ("J6", "tool flange", 8)):
+        own = by_name[joint]["spec"]
+        out.append((part, f"its face lifting off {joint}'s output at one edge, bearing's limit", own["bending_moment"], n * f3 * own["out_d"] / 8000, "N·m"))
+
     # --- the hard stops, hit by a runaway (sim/dynamics.py stops): the screw bent, and pressed into its hole.
     # `arm_` is from the face the screw stands on to the middle of its ring
     for name, hit in dynamics.stop_hits().items():
@@ -153,12 +159,8 @@ def main() -> int:
             near, far, half = D.TURN_LUG
             out.append(("hard stops", "the lug under the foot, bent", force * (D.FOOT_RAISE + j2["ring_to_output"] - D.BASE_SEAT - arm_) / ((far - near) * (2 * half) ** 2 / 6), YIELD, "MPa"))
         if name == "J2":
-            # the ring hits the key beside the spacer: the web between them bends on edge and twists, and the joint's sixteen screws hold the
-            # spacer by friction, reckoned on one of its two faces
-            wide, r = 2 * D.KEY[2], j2["out_d"] / 2
-            out.append(("hard stops", "the key's web, bent on edge", force * (D.KEY_PIN_R - r) / (D.SPACER * wide ** 2 / 6), YIELD, "MPa"))
-            out.append(("hard stops", "the key's web, twisted", force * D.KEY_THICK / 2 / (wide * D.SPACER ** 2 / (3 + 1.8 * D.SPACER / wide)), 0.58 * YIELD, "MPa"))
-            out.append(("hard stops", "the spacer slipping under the key, 16 x M3 on Ø62", force * (D.KEY_PIN_R + 31.0) / 1000, 16 * f3 * FRICTION * 0.031, "N·m"))
+            # the ring hits the key, which is one piece with the upper arm and stands on its inner face over its whole length
+            out.append(("hard stops", "the shoulder's key sheared off the upper arm", force / ((D.KEY[1] - D.KEY[0]) * 2 * D.KEY[2]), 0.58 * YIELD, "MPa"))
 
     print("Strength at each joint's own limit\n")
     worst = float("inf")

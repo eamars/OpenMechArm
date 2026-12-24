@@ -64,6 +64,7 @@ class Solid:
         self.body = None
 
     def _box(self, lo, hi):
+        lo, hi = [min(p) for p in zip(lo, hi)], [max(p) for p in zip(lo, hi)]      # any two opposite corners
         centre = [(lo[i] + hi[i]) / 2 for i in range(3)]
         size = [(hi[i] - lo[i]) * MM for i in range(3)]
         obb = adsk.core.OrientedBoundingBox3D.create(
@@ -294,6 +295,23 @@ def zero_at(joint, level):
     at = around(joint["output_face"], joint["axis"], *dims.ZERO_AT[joint["name"]])
     at[k] = level
     return at
+
+
+def zero_slot(solid, joint, low, high):
+    """A joint's zero pin's slot, between two levels along its axis: as wide as the pin, dims.ZERO_SLOT long, pointing at the axis."""
+    k = plane(joint["axis"])[0]
+    r, angle = dims.ZERO_AT[joint["name"]]
+    more = (dims.ZERO_SLOT - dims.ZERO_PIN) / 2
+    ends = [around(joint["output_face"], joint["axis"], r + side * more, angle) for side in (-1, 1)]
+    for p in ends:
+        a, b = list(p), list(p)
+        a[k], b[k] = low, high
+        solid.cut_cyl(a, b, dims.ZERO_PIN)
+    middle = [(p + q) / 2 for p, q in zip(*ends)]
+    middle[k] = (low + high) / 2
+    out = [q - p for p, q in zip(*ends)]
+    out[k] = 0.0
+    solid.cut_slab(middle, [float(i == k) for i in range(3)], out, abs(high - low), 2 * more, dims.ZERO_PIN)
 
 
 # ---------------------------------------------------------------- the assembly and its joints

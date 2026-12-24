@@ -2,10 +2,10 @@
 
 Runs inside Fusion with the assembly open. write_steps.py has written the STEP files next to this one.
 
-  sync()    takes in each file that is new or has changed since it was last taken in, in place of the old one.
-            Each becomes one component; the shapes inside keep their names from arm/bought.toml. About a minute for each of
-            the two big ones; only=(names) takes in just those
-  show()    shows what is always on the arm and the options named, and hides the other options
+  sync()    takes in each file that is new or has changed since it was last taken in, in place of the old one,
+            and takes out what no longer has a file. Each becomes one component; the shapes inside keep their names from
+            arm/bought.toml. One to four minutes for each; only=(names) takes in just those
+  show()    shows what is always on the arm and the options named, and hides the other options with their screws
   check()   looks for overlaps with EYOU's real joint models. CAD/room.py knows the joints only as plain cylinders
 """
 
@@ -32,8 +32,11 @@ def _files():
 def sync(only=None):
     app = adsk.core.Application.get()
     root = pf.design().rootComponent
-    placed = pf.tagged(root, ATTR)
-    for name, (path, mark) in _files().items():
+    placed, files = pf.tagged(root, ATTR), _files()
+    for name in placed.keys() - files.keys():
+        placed[name].deleteMe()
+        print(name, "has no file any more: taken out")
+    for name, (path, mark) in files.items():
         if only and name not in only:
             continue
         old = placed.get(name)
@@ -57,8 +60,13 @@ def sync(only=None):
 
 
 def show(options=("gripper", "camera")):
-    for name, occ in pf.tagged(pf.design().rootComponent, ATTR).items():
+    groups, there, hidden = pf.tagged(pf.design().rootComponent, ATTR), set(), set()
+    for name, occ in groups.items():
         occ.isLightBulbOn = name not in OPTIONS or name in options
+        (there if occ.isLightBulbOn else hidden).update(c.component.name for c in occ.childOccurrences)
+    for name, occ in groups.items():            # the screws of a hidden thing would stand there alone
+        for c in occ.childOccurrences if name.startswith("screws") else ():
+            c.isLightBulbOn = c.component.name.removeprefix("screws, ") not in hidden - there
 
 
 def _boxed(occ):

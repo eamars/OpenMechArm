@@ -12,9 +12,8 @@ The parts (docs/mechanics.md):
   shoulder bracket  one piece: a foot on the base joint's output, an upright that holds the shoulder
                     joint, which lies over the foot, and a rib at each edge
   upper arm         one solid bar, narrow between two round ends. One end bolts onto the shoulder joint's
-                    output, the other holds the elbow joint. Wires, boards and clips lie on its outer face
-  upper arm spacer  a disc between the shoulder joint's output and the upper arm, in one piece with the shoulder
-                    stop's key, which stands out beside it
+                    output, on a round pad that stands out of its inner face, with the shoulder stop's key beside it; the
+                    other holds the elbow joint. Wires, boards and clips lie on its outer face
 
 To run one through the Fusion MCP, send a script whose run() loads this file and calls it.
 """
@@ -33,7 +32,7 @@ importlib.reload(dims)      # Fusion keeps modules loaded between runs
 importlib.reload(pf)
 from dims import *  # noqa: E402,F401,F403
 
-PARTS = ["shoulder bracket", "upper arm", "upper arm spacer"]
+PARTS = ["shoulder bracket", "upper arm"]
 JOINTS = ["J1", "J2", "J3"]
 
 
@@ -99,9 +98,8 @@ def shoulder_bracket(j1, p1, j2, p2):
     for at in (x, x + long - wide / 2):
         s.cut_cyl([at, y, z0 - 1], [at, y, z1 + 1], wide)
     pf.hold(s, j2, p2["ring"], 84.0, PHU20_SEAT, SHOULDER_COLLAR, M3_HOLE, PHU_BORE_EXTRA, M3_HEAD_BORE, SHOULDER_UNDER_HEAD)
-    # the zero pins: through the foot into the base's top plate, and through the upper arm into the upright
-    at = pf.zero_at(j1, z2)
-    s.cut_cyl(pf.add(at, [0, 0, 1], 1), [at[0], at[1], z0 - 1], ZERO_PIN)
+    # the zero pins: through the foot, in a slot, into the base's top plate; and through the upper arm into the upright
+    pf.zero_slot(s, j1, z0 - 1, z2 + 1)
     at = pf.zero_at(j2, y1)
     s.cut_cyl(pf.add(at, [0, 1, 0], 1), pf.add(at, [0, -1, 0], y1 - y0 + 1), ZERO_PIN)
     a = math.radians(KEY_PIN_ANGLE)                         # the screws of the shoulder's two stops, from behind
@@ -113,43 +111,11 @@ def shoulder_bracket(j1, p1, j2, p2):
     return s
 
 
-def upper_arm(j2, p2, j3, p3):
-    c2, c3 = j2["output_face"], j3["output_face"]
-    ring = c3[1] + j3["spec"]["ring_to_output"]         # the elbow joint's ring face (its axis is -Y)
-    y0 = ring - PHU17_SEAT                              # the inner face; the elbow joint is held against it
-    y1, floor = y0 + UPPER_THICK, y0 + UPPER_FLOOR      # the outer face, and the floor of what is sunk from there
-    if y0 <= c2[1]:
-        raise RuntimeError("the upper arm would start behind the shoulder joint's output face")
-    zc, half = c2[2], UPPER_WIDE / 2
-    s = pf.Solid()
-    s.add_box([c2[0], y0, zc - half], [c3[0], y1, zc + half])
-    for c, to in ((c2, 1), (c3, -1)):
-        s.add_cyl([c[0], y0, zc], [c[0], y1, zc], 2 * UPPER_END)
-        s.add_solid(pf.neck(c[0], zc, UPPER_END, half, to, y0, y1, UPPER_NECK))
-    pf.carry(s, j2, p2["output"], 62.0, y1 - c2[1], M3_HOLE, M3_HEAD_BORE, floor - c2[1], PHU20_CABLE_HOLE)
-    pf.hold(s, j3, p3["ring"], 74.0, PHU17_SEAT, PHU_POCKET, M3_HOLE, PHU_BORE_EXTRA)
-    s.cut_cyl([c3[0], ring + PHU_POCKET, zc], [c3[0], y1 + 1, zc], j3["spec"]["ring_d"] + 1.0)      # clear of its body
-    front = c2[1] - j2["spec"]["ring_to_output"] + PHU20_SEAT        # the shoulder bracket's front
-    x = c3[0] - FOLD_AT                                 # the elbow's stop screw: its thread, the wide part of its hole, its head's recess
-    for low, d in ((y0 - 1, M8_TAP), (y0 + FOLD_THREAD, FOLD_HOLE), (y1 - FOLD_SINK, FOLD_HEAD_BORE)):
-        s.cut_cyl([x, low, zc], [x, y1 + 1, zc], d)
-    # the zero pins: through this part into the shoulder bracket, and through its other end into the forearm
-    z = pf.zero_at(j2, floor)
-    s.cut_cyl(pf.add(z, [0, 1, 0], 1), pf.add(z, [0, -1, 0], floor - front), ZERO_PIN)
-    s.cut_cyl(z, pf.add(z, [0, 1, 0], y1 - floor + 1), ZERO_PIN + 1.0)
-    z = pf.zero_at(j3, y0)
-    s.cut_cyl(pf.add(z, [0, -1, 0], 1), pf.add(z, [0, 1, 0], UPPER_THICK + 1), ZERO_PIN)
-    pf.bevel(s, [c2[0], y1, zc], [0, 1, 0], PHU20_CABLE_HOLE)
-    pf.mounts(s, "upper arm")
-    return s
-
-
-def upper_arm_spacer(j2, p2, j3):
+def _pad_and_key(j2, y1):
+    """What stands out of the upper arm's inner face (y1): the round pad on the shoulder joint's output, the key of the shoulder's stop
+    beside it, and the web between the two."""
     c, a = j2["output_face"], j2["axis"]
-    thick = j3["output_face"][1] + j3["spec"]["ring_to_output"] - PHU17_SEAT - c[1]
-    if abs(thick - SPACER) > 1e-6:
-        raise RuntimeError(f"between the shoulder joint and the upper arm there are {thick:.2f} mm, the spacer is {SPACER}")
-    (x0, x1, up), y1 = KEY, c[1] + SPACER                   # the key, from the shoulder's axis; y1: the upper arm's inner face
+    x0, x1, up = KEY                                        # the key, from the shoulder's axis
     front = c[1] - j2["spec"]["ring_to_output"] + PHU20_SEAT + KEY_CLEAR
     if abs(y1 - front - KEY_THICK) > 1e-6:
         raise RuntimeError(f"the key has {y1 - front:.2f} mm of room, it is {KEY_THICK} thick")
@@ -158,13 +124,41 @@ def upper_arm_spacer(j2, p2, j3):
     s.cut_cyl([c[0], front - 1, c[2]], [c[0], y1 + 1, c[2]], 2 * x0)
     s.add_box([c[0], c[1], c[2] - up], [c[0] + x0 + 1, y1, c[2] + up])          # the web
     s.add_solid(pf.neck(c[0], c[2], j2["spec"]["out_d"] / 2, up, 1, c[1], y1, KEY_CORNER))
-    s.add_cyl(c, pf.add(c, a, SPACER), j2["spec"]["out_d"])
+    s.add_cyl(c, pf.add(c, a, UPPER_PAD), j2["spec"]["out_d"])
     for side in (-1, 1):
         pf.round_edge(s, [c[0] + x1, (front + y1) / 2, c[2] + side * up], [-1, 0, 0], [0, 0, -side], BLUNT, y1 - front + 2)       # its two outer corners
-    s.cut_cyl(pf.add(c, a, -1), pf.add(c, a, SPACER + 1), PHU20_CABLE_HOLE)
-    for angle in p2["output"]:
-        at = pf.around(c, a, 31.0, angle)
-        s.cut_cyl(pf.add(at, a, -1), pf.add(at, a, SPACER + 1), M3_HOLE)
+    return s
+
+
+def upper_arm(j2, p2, j3, p3):
+    c2, c3 = j2["output_face"], j3["output_face"]
+    ring = c3[1] + j3["spec"]["ring_to_output"]         # the elbow joint's ring face (its axis is -Y)
+    y0 = ring - PHU17_SEAT                              # the inner face; the elbow joint is held against it
+    y1, floor = y0 + UPPER_THICK, y0 + UPPER_FLOOR      # the outer face, and the floor of what is sunk from there
+    if abs(y0 - c2[1] - UPPER_PAD) > 1e-6:
+        raise RuntimeError(f"between the shoulder joint and the upper arm's inner face there are {y0 - c2[1]:.2f} mm, the pad is {UPPER_PAD}")
+    zc, half = c2[2], UPPER_WIDE / 2
+    s = pf.Solid()
+    s.add_box([c2[0], y0, zc - half], [c3[0], y1, zc + half])
+    for c, to in ((c2, 1), (c3, -1)):
+        s.add_cyl([c[0], y0, zc], [c[0], y1, zc], 2 * UPPER_END)
+        s.add_solid(pf.neck(c[0], zc, UPPER_END, half, to, y0, y1, UPPER_NECK))
+    s.add_solid(_pad_and_key(j2, y0))
+    pf.carry(s, j2, p2["output"], 62.0, y1 - c2[1], M3_HOLE, M3_HEAD_BORE, floor - c2[1], PHU20_CABLE_HOLE)
+    pf.hold(s, j3, p3["ring"], 74.0, PHU17_SEAT, PHU_POCKET, M3_HOLE, PHU_BORE_EXTRA, M3_HEAD_BORE, ELBOW_UNDER_HEAD)
+    s.cut_cyl([c3[0], ring + PHU_POCKET, zc], [c3[0], y1 + 1, zc], j3["spec"]["ring_d"] + 1.0)      # clear of its body
+    x = c3[0] - FOLD_AT                                 # the elbow's stop screw: its thread, the wide part of its hole, its head's recess
+    for low, d in ((y0 - 1, M8_TAP), (y0 + FOLD_THREAD, FOLD_HOLE), (y1 - FOLD_SINK, FOLD_HEAD_BORE)):
+        s.cut_cyl([x, low, zc], [x, y1 + 1, zc], d)
+    # the zero pins. The shoulder's goes through this part into the bracket: one more recess like the screws', with a slot in its floor.
+    # The elbow's goes through the other end into the forearm
+    pf.zero_slot(s, j2, y0 - 1, floor + 1)
+    z = pf.zero_at(j2, floor)
+    s.cut_cyl(z, pf.add(z, [0, 1, 0], y1 - floor + 1), M3_HEAD_BORE)
+    z = pf.zero_at(j3, y0)
+    s.cut_cyl(pf.add(z, [0, -1, 0], 1), pf.add(z, [0, 1, 0], UPPER_THICK + 1), ZERO_PIN)
+    pf.bevel(s, [c2[0], y1, zc], [0, 1, 0], PHU20_CABLE_HOLE)
+    pf.mounts(s, "upper arm")
     return s
 
 
@@ -179,7 +173,6 @@ def build():
     pf.draw({
         "shoulder bracket": shoulder_bracket(j1, p1, j2, p2),
         "upper arm": upper_arm(j2, p2, j3, p3),
-        "upper arm spacer": upper_arm_spacer(j2, p2, j3),
     })
 
 

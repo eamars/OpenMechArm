@@ -6,12 +6,13 @@ Read from the STEP files. For a 3-axis mill, every part gets a tier (docs/mechan
 
   A   cut from one side, inside corners of radius depth / 3 or more (PCBWay)
   B   two sides, or corners down to depth / 10 + 0.5 mm (JLC); needs a written reason in REASONS
-  C   three sides; needs a written reason too, and is the owner's to allow
+  C   three sides; needs a written reason too, and is the owner's to allow. A fourth only for a part the owner named: FOUR_SIDES
   D   more sides, tighter corners, or a place no cutter or drill reaches; not allowed
 
-A side counts when some face can only be cut from there. Flat faces on the outside of the block, and
-sloped or rounded edges that a side can see, do not add one, so the count is a lower bound. A hole counts from a
-side only if a standard drill gets there with its holder clear of the part. Square inside corners and thin metal
+The sides a part is cut from are written in SETUPS, and the tier follows that plan. The shapes are read to check it: a side is needed
+when some face can only be cut from there, and a hole counts from a side only if a standard drill gets there with its holder clear of
+the part. Flat faces on the outside of the block do not show that way, so a seat that has to be cut flat is planned by hand: a plan
+may have more sides than the shapes ask for, never fewer. Square inside corners and thin metal
 between holes are found too. Then each part is cut out of its block in simulation (mill.py), from the sides in SETUPS, by four end mills
 no longer than JLC's: what they cannot reach may only be a corner that comes out a little rounder, clear of everything else.
 Not looked at: how a part is held, other thin walls, number of tools, fits. The four base posts are turned, not milled.
@@ -29,24 +30,31 @@ import dims
 import mill
 import solids
 
-MILLED = ["base plate", "base top", "shoulder bracket", "upper arm", "upper arm spacer", "forearm",
+MILLED = ["base plate", "base top", "shoulder bracket", "upper arm", "forearm",
           "forearm end wall", "wrist bracket 1", "wrist bracket 2", "tool flange"]
-# flat outside faces that stay as the plate was supplied: the drawing says so, and no cutter has to reach them
-SUPPLIED = {"base plate": ["+z", "-z"], "base top": ["+z", "-z"], "shoulder bracket": ["+y"], "upper arm": ["+y", "-y"], "upper arm spacer": ["+y", "-y"],
-            "forearm": ["+y", "-y"], "forearm end wall": ["+x"], "tool flange": ["-x"]}
+# flat outside faces that stay as the plate was supplied: the drawing says so, and no cutter has to reach them. Never a face that a joint's
+# output sits on: rolled plate is not flat enough for that (docs/accuracy.md)
+SUPPLIED = {"base plate": ["+z", "-z"], "base top": ["+z", "-z"], "shoulder bracket": ["+y"], "upper arm": ["+y"],
+            "forearm": ["-y"], "forearm end wall": ["+x"]}
 # the sides each is cut from, in this order
-SETUPS = {"base plate": ["-z"], "base top": ["-z"], "shoulder bracket": ["+y", "-y", "-z"], "upper arm": ["+y"], "upper arm spacer": ["-y"], "forearm": ["-y", "+x"],
-          "forearm end wall": ["-x"], "wrist bracket 1": ["+x", "-y", "-x"], "wrist bracket 2": ["-y", "+y", "+x", "-x"], "tool flange": ["+x"]}
+SETUPS = {"base plate": ["-z"], "base top": ["-z"], "shoulder bracket": ["+y", "-y", "-z"], "upper arm": ["+y", "-y"], "forearm": ["-y", "+y", "+x"],
+          "forearm end wall": ["-x"], "wrist bracket 1": ["+x", "-y", "-x"], "wrist bracket 2": ["-y", "+y", "+x", "-x"], "tool flange": ["+x", "-x"]}
+# a fourth side, where the owner allowed it, and why
+FOUR_SIDES = {"wrist bracket 2": "the owner keeps all eight of J6's screws, and how the part is cut is the shop's (2026-12-24)"}
 LUMP, INSIDE = 150.0, 10.0          # mm³: the most that may stay standing in one place, and in the way of another part or a joint
 REASONS = {
     "shoulder bracket": "behind: the shoulder joint's seat, the foot and its walls. Below: the rim that centres it on the base joint, the "
                         "stop's lug, the wires' slot and the foot's screws. The front, third: two screw holes that lie 78 mm down from "
                         "behind, the other holes, the heads' recesses, bore and outline with short tools",
-    "forearm": "the fork's steps, the threads and the elbow screws' heads are cut from the inner face; the end has eight drilled holes for the wall across it",
+    "upper arm": "the inner side, second: the pad on the shoulder joint's output, cut flat, the stop's key beside it and the elbow screws' recesses. "
+                 "All else from the outer face",
+    "forearm": "the fork's steps, the threads and the elbow screws' heads are cut from the inner face. The outer face, second: the seat on the "
+               "elbow joint's output, cut flat. The end, third: six drilled holes for the wall across it",
+    "tool flange": "its back, second: the seat on J6's output, cut flat",
     "wrist bracket 1": "it is an angle: J4's output and J5's ring face two ways. J4's face, third: the seat itself, cut flat; "
                        "it is also the stock the vice holds while the rest is cut",
-    "wrist bracket 2": "it is an angle: J5's output and J6's ring face two ways. The front, third: J6's bore and eight screw holes with short "
-                       "tools; from behind they lie 97 to 108 mm down, and only the ring's seat is left to cut there. J5's seat, a fourth: cut flat from below",
+    "wrist bracket 2": "it is an angle: J5's output and J6's ring face two ways. The front, third: two of J6's eight screw holes, which lie "
+                       "99 mm down from behind, and bore and face with short tools. J5's seat, a fourth: cut flat from below",
 }   # part: why it needs more than one side, or its deep feature
 # (the base plate's cable hole gets a printed bush, the shoulder bracket's slot a printed saddle)
 WIRE_HOLES = {"upper arm": dims.PHU20_CABLE_HOLE,
@@ -151,17 +159,18 @@ def thin_walls(shape):
 
 
 def open_pin_holes(shape):
-    """Holes of a pin's size without metal all round them: (how wide, where)."""
+    """Holes of a pin's size without metal all round them, and round ends of a pin's slot without metal round their half: (how wide, where)."""
     probe, whole = solids.Probe(shape), {}
     for h in probe.rounds():
         whole.setdefault((round(2 * h["r"], 1), *np.round(h["at"], 1) + 0.0), h | {"turn": 0.0})["turn"] += h["turn"]
     found = []
     for (d, *at), h in whole.items():
-        if d in mill.PIN and h["turn"] > 3.2:
+        if d in mill.PIN and h["turn"] > 3.0:
             u = np.cross(h["axis"], [1, 0, 0] if abs(h["axis"][0]) < .9 else [0, 1, 0])
             u /= np.linalg.norm(u)
             v = np.cross(h["axis"], u)
-            if not all(probe.metal(h["at"] + (h["r"] + SLIT) * (np.cos(t) * u + np.sin(t) * v)) for t in np.radians(range(0, 360, 10))):
+            metal = sum(probe.metal(h["at"] + (h["r"] + SLIT) * (np.cos(t) * u + np.sin(t) * v)) for t in np.radians(range(0, 360, 10)))
+            if metal < (36 if h["turn"] > 6.2 else 17):     # a slot's end has metal round the half that faces away from the slot
                 found.append((d, at))
     return found
 
@@ -177,7 +186,7 @@ def sharp_wire_holes(shape, d):
         for end in (1, -1):
             out = h["axis"] * end
             mouth = h["at"] + out * h["height"] / 2 + across / np.linalg.norm(across) * (h["r"] + .3)
-            if any(abs((mouth - j["face"]) @ j["axis"] - over) < .1 for n, j in solids.joints().items() for over in ((0, dims.SPACER) if n == "J2" else (0,))):
+            if any(abs((mouth - j["face"]) @ j["axis"]) < .1 for j in solids.joints().values()):
                 continue
             if probe.metal(mouth - .1 * out) and not probe.metal(mouth + .1 * out):
                 found.append(round(2 * h["r"], 1))
@@ -187,17 +196,18 @@ def sharp_wire_holes(shape, d):
 def judge(name, shape=None):
     shape = shape or solids.parts()[name]
     s, unreached = sides(shape, SUPPLIED.get(name, ()))
-    corner, r, deep = corners(shape, s)
-    square = square_corners(shape, s)
-    if len(s) > 3 or corner == "D" or unreached or square:
+    plan = SETUPS.get(name, s)
+    corner, r, deep = corners(shape, plan)
+    square = square_corners(shape, plan)
+    if len(plan) > (4 if name in FOUR_SIDES else 3) or corner == "D" or unreached or square:
         tier = "D"
-    elif len(s) == 3:
+    elif len(plan) >= 3:
         tier = "C"
-    elif len(s) == 2 or corner == "B":
+    elif len(plan) == 2 or corner == "B":
         tier = "B"
     else:
         tier = "A"
-    return dict(name=name, tier=tier, sides=s, unreached=unreached, corner=(corner, r, deep), sharp=sharp_wire_holes(shape, WIRE_HOLES.get(name)),
+    return dict(name=name, tier=tier, sides=plan, needed=s, unreached=unreached, corner=(corner, r, deep), sharp=sharp_wire_holes(shape, WIRE_HOLES.get(name)),
                 square=square, thin=thin_walls(shape), **{"open pins": open_pin_holes(shape)})
 
 
@@ -276,13 +286,13 @@ def main() -> int:
             bad.append(f"{r['name']}: a pin's hole with less than {SLIT} mm of metal round it, how wide and where: {r['open pins']}")
         if r["sharp"]:
             bad.append(f"{r['name']}: sharp edge where wires pass")
-        if len(r["sides"]) > len(SETUPS.get(r["name"], r["sides"])):
-            bad.append(f"{r['name']}: needs {len(r['sides'])} sides, SETUPS has {len(SETUPS[r['name']])}")
+        if len(r["needed"]) > len(r["sides"]):
+            bad.append(f"{r['name']}: needs {len(r['needed'])} sides, SETUPS has {len(r['sides'])}")
     bad += [f"{n}: the cutters leave {what}" for n, found in left.items() for what in found]
     print(f"\nTimes a part is clamped, all milled parts together: {sum(len(r['sides']) for r in rows)}")
     for r in rows:
         if r["tier"] in "BC" and r["name"] in REASONS:
-            print(f"  {r['name']}, {len(r['sides'])} sides. {REASONS[r['name']]}")
+            print(f"  {r['name']}, {len(r['sides'])} sides. {REASONS[r['name']]}" + (f". Four allowed: {FOUR_SIDES[r['name']]}" if len(r["sides"]) > 3 else ""))
     for b in bad:
         print("FAIL ", b)
     print("Verdict:", f"FAIL, {len(bad)} faults" if bad else "pass")

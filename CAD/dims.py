@@ -8,8 +8,12 @@ them (outside Fusion). Millimetres. docs/mechanics.md says why the parts are as 
 
 M3_TAP, M8_TAP = 2.5, 6.8   # drawn at the drill size; the shop taps them
 ZERO_PIN = 4.0              # a pin through both sides of a joint finds its zero
-ZERO_AT = {"J1": (50.0, 205.0), "J2": (50.0, 30.0), "J3": (44.0, 15.0),      # radius and angle of each zero pin
-           "J4": (30.5, 125.1), "J5": (30.5, 234.9), "J6": (30.0, 125.1)}        # half way between two of the ring's screws, where both parts keep 1.5 mm or more round it
+ZERO_SLOT = 5.0             # in the part on the joint's output its hole is a slot this long, pointing at the axis. Turning the joint lines the two
+                            # holes up round the axis; nothing lines them up in distance from it, so two round holes would refuse the pin
+ZERO_AT = {"J1": (52.0, 209.0), "J2": (50.0, 30.0), "J3": (44.0, 15.0),      # radius and angle of each zero pin
+           "J4": (30.5, 125.1), "J5": (30.5, 234.9), "J6": (30.0, 125.1)}        # half way between two of the ring's screws, where both parts keep 1.5 mm or more round it.
+                            # J1's stands 14 mm from the rim under the foot, so that a cutter's holder passes the rim when the slot is cut, and beside
+                            # the shoulder joint's body, where the pin goes in from above
 WIRE_EDGE = 1.0             # bevel on the open mouth of a hole that wires pass; the other mouth lies on a joint, whose
                             # own bore is narrower, so no wire touches it
 
@@ -51,7 +55,8 @@ SLOT_W, SLOT_L = 10.0, 20.0  # the cable's slot beside J5
 
 # Bracket 2: a plain angle, its floor on J5's output and its head round J6's ring
 FLOOR = 9.0                 # on J5's output: the screws' heads are flush with it
-FLOOR_HALF = 33.0           # half its width: any wider, and it meets bracket 1 at J5's full bend. The head narrows to it from its round top
+FLOOR_HALF = 32.5           # half its width. No wider: it has to stay clear of bracket 1 for two degrees past J5's limit. No narrower: it has to
+                            # meet bracket 1 before J6's own body does (CAD/travel.py). The head narrows to it from its round top
 GAP = 3.0                   # between J6's ring and the floor, on which the wires come out of J5's bore, backwards
 SWING = 36.0                # nothing behind J5's axis is further from it than this: it leaves 14 mm in front of bracket 1 for the cable
 BRACKET_2_BACK = 27.5       # and its rear end is cut flat this far behind J5's axis: J6's seat lies 94.4 mm from there, where a Ø20 cutter ends
@@ -100,10 +105,11 @@ WALL_TONGUE = (8.0, 6.0, 0.1)
 
 # Holding a PHU joint: its ring sits in a pocket and against a wall, as on the wrist. Here the
 # twelve screws are M3.
-PHU17_SEAT = 6.0            # wall under the ring at the elbow joint: M3 x 10, 4 mm in the 6 mm deep thread. The heads lie on
-                            # its flat face, 1.5 mm clear of the forearm
+PHU17_SEAT = 6.0            # wall under the ring at the elbow joint
+ELBOW_UNDER_HEAD = 5.0      # its screws' heads are sunk 1 mm from the inner face: the M3 x 10 of every other joint, 5 mm in the 6 mm deep thread.
+                            # They lie 2.5 mm clear of the forearm
 PHU20_SEAT = 7.0            # the same at the shoulder joint
-SHOULDER_UNDER_HEAD = 5.0   # there the heads are sunk 2 mm: the M3 x 10 of every other joint, 5 mm in the 6 mm deep thread
+SHOULDER_UNDER_HEAD = 5.0   # there the heads are sunk 2 mm, for the same 5 mm in the thread
 PHU_POCKET = 5.0            # depth of the pocket that centres the ring
 PHU_BORE_EXTRA = 2.0        # the bore in front of the ring, over the output's diameter
 RIM_BORE_EXTRA = 8.0        # the same at the base joint, where the shoulder bracket's rim turns in it
@@ -114,33 +120,34 @@ PHU20_UNDER_HEAD = 8.5      # an M3 x 25 screw then has 5 mm in the 6 mm deep th
 PHU20_CABLE_HOLE = 13.5     # at the joint's 13 mm bore
 # Centring on a PHU's output. Its ground diameter (h7, "locate here" on EYOU's drawings) starts only behind an end
 # cap 0.5 mm smaller: 4.4 mm behind the output face of a PHU20. Only the shoulder bracket has a rim that reaches it: on the
-# others a rim would cost a clamping and a thicker plate, so a turned plug through both bores centres them (docs/mechanics.md)
+# others a rim would cost a thicker plate and one more close fit, so a turned plug through both bores centres them (docs/mechanics.md)
 RIM_PHU20 = 7.5
 RIM_WALL = 3.0
 PLUGS = {"J2": (13.0, 13.5)} | dict.fromkeys(("J3", "J4", "J5", "J6"), (10.8, 11.0))      # the plugs: Ø in the joint's bore, Ø in our part's
 
 # The upper arm: one solid bar from the shoulder joint's output to the elbow joint's ring, narrow between two round ends. Alone it
 # is as stiff as a wide pocketed bar with a screwed lid (docs/mechanics.md). Wires, boards and clips lie on its outer face,
-# under the skin to come. A loose spacer lies between it and the shoulder joint
+# under the skin to come. On its inner side a round pad stands on the shoulder joint's output, and beside the pad the key of the
+# shoulder's stop: all one piece, as that side is cut anyway to make the pad's face flat
 UPPER_THICK = 30.0
 UPPER_WIDE = 52.0
 UPPER_END = 48.0            # radius of both round ends: round the elbow joint, and out to each joint's zero pin
 UPPER_NECK = 60.0           # radius of the four curves between bar and ends
 UPPER_FLOOR = 5.0           # left at the inner face under a hole that is sunk from outside: the shoulder screws' heads sit on it
-SPACER = 4.0                # it carries the shoulder's stop key as well, in one piece
+UPPER_PAD = 4.0             # how far the pad stands out of the inner face: so far the bar is off the shoulder joint's output
 # Two rows of M3 threads along its outer face, one pattern for everything that is fixed there: wire clips, boards, later the skin.
 # The first from the shoulder's axis, their distance, and each row's distance from the middle line. Our T boards' two holes are two steps apart
 UPPER_ROW, UPPER_ROW_STEP, UPPER_ROW_OFF = 71.0, 19.0, 15.0
 POCKET_CORNER = 8.0         # radius of a pocket's inside corners: a Ø10 or Ø12 cutter goes round them without stopping
 
-# The upper arm's stops. Shoulder: a key on the spacer, between two pins in the bracket. A web as thick as the spacer leads out to it,
-# over the heads of the joint's screws. The joint's own sixteen screws hold it.
+# The upper arm's stops. Shoulder: a key on the arm's inner side, between two screws in the bracket. A web as high as the pad leads out to it,
+# over the heads of the joint's screws.
 # Elbow: one M8 x 40 in the arm's middle, whose ring the forearm's edges meet when it folds either way. It goes in from the outer face, its
 # head pulled tight in a recess there, and stands out on the inner side.
 KEY = (40.0, 70.0, 19.5)            # from, to (from the shoulder's axis, along the arm), half its height. Its inner end is an arc of the first about
                                     # that axis, clear of the joint's screw heads: so its corners reach under the whole width of the rings
 KEY_THICK, KEY_CLEAR = 8.0, 1.5     # what is left between it and the bracket's front
-KEY_CORNER = 6.0                    # radius of the two corners where the web leaves the spacer's round
+KEY_CORNER = 6.0                    # radius of the two corners where the web leaves the pad's round
 KEY_PIN_R, KEY_PIN_ANGLE = 56.0, 44.0       # the two stop screws, M8 x 25 from behind: degrees below level, on both sides. The head lies on the back, clear of the foot's wall
 KEY_FREE = 5.0              # so far in from the back the hole is wide, that the head can pull; then 12 of thread. The end stands 8 out in front
 FOLD_AT = 168.0             # from the elbow's axis
@@ -178,7 +185,7 @@ BASE_SEAT = 5.0             # wall under the base joint's ring: M3 x 10, their h
 TOP_POCKET = 10.0           # depth of the pocket that centres its ring. The plate is both together, 15 thick: all of it is cut from below
 TOP_CORNER, PLATE_CORNER = POST_D / 2, 15.0     # radius of the two plates' corners
 CABLE_ENTRY_D = 40.0        # hole in the base plate under the base joint: the cable's way in, and room for a slip ring
-POST_SCREW_HOLE, POST_TAP_DEEP, POST_HEAD_BORE, POST_HEAD_SINK = 8.4, 25.0, 15.0, 8.5    # M8 x 25 at both ends of a post: 10 mm in it on
+POST_SCREW_HOLE, POST_TAP_DEEP, POST_HEAD_BORE, POST_HEAD_SINK = 9.0, 25.0, 15.0, 8.5    # M8 x 25 at both ends of a post: 10 mm in it on
                             # top, their heads on the top plate; 21 in it below, their heads sunk under the base plate
 HOLD_DOWN_HOLE = 9.0        # M8 through the bench
 HOLD_DOWN_NEAR = 70.0       # four hold-downs just outside the posts, this far from the axis along X and along Y

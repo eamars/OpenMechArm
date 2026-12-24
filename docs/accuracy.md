@@ -19,13 +19,14 @@ Everything else stays in the general class (ISO 2768-m). That keeps risk and pri
 |---|---|---|---|
 | Place of every screw pattern and pin hole, measured from the seat it belongs to | every joint seat, the forearm's end wall | within Ø0.2 of true | screws go in: M3 has 0.2 mm of room round it |
 | Fit of each pocket and rim that centres a joint | six pockets, one rim | H7; H9 for J6's | the joint centres and still slides in |
-| Flatness of each face an output sits on | six faces | 0.01 mm, as EYOU asks for PHU joints | the output bearing is loaded evenly |
+| Flatness of each face an output sits on | six faces, all milled | 0.03 mm. EYOU asks 0.01 for PHU joints, which takes grinding. At the tool the two differ by 0.03 mm at worst (`python arm/tolerance.py`) | the output bearing is loaded evenly |
 | **A part's two seats square or parallel to each other** | every part that sits on one joint and holds the next | within 0.05 mm over the seat | worth the most of all: without it the error at the tool doubles |
-| The hole the centring plug sits in | the upper arm at the shoulder joint, the forearm at the elbow, the wrist's three parts | H8, and the screw pattern is placed from it | the plug is all that centres these parts |
-| Holes a pin slides in | the zero pins, both sides, and the two reference holes in the base plate (needle rollers, a hair under size): H7. The hotend's two pins in the tool flange (pins of m6): F7 | as given | a pin finds the same place each time and still goes in by hand |
+| The hole the centring plug sits in | the upper arm at the shoulder joint, the forearm at the elbow, the wrist's three parts | H8, and the screw pattern is placed from it. The plug itself: 0.02 to 0.05 mm under each bore | the plug is all that centres these parts |
+| Holes a pin slides in | the zero pin's round hole in the part that holds each joint, and the two reference holes in the base plate (needle rollers, a hair under size): H7. The hotend's two pins in the tool flange (pins of m6): F7 | as given | a pin finds the same place each time and still goes in by hand |
+| The zero pin's slot | the part on each joint's output | 4.00 to 4.03 wide, 5 long, pointing at the axis | its two sides set the zero; along it the pin is free, so the part may sit a few tenths off centre |
 | Holes a pin is pressed into (pins of m6) | the pins in the hotend's tool plate | N7 | the pin stays |
 | The tongue on the forearm's end wall, and the slot between the fork's sides | end wall 43.8 wide, fork 44.0 | ±0.05 each | 0.1 mm of air on each side: it goes in by hand and carries the wrist while it is screwed on |
-| The four posts one length | as a set | within 0.02 of each other | the base joint stands upright |
+| The four posts one length | as a set | within 0.05 of each other | the base joint stands upright. 0.05 leans it by up to 0.06 mm in 100: a fixed error, which the measuring finds |
 
 - **Where two pins go into two holes, one hole is a short slot,** 1 mm longer along the line between the two. In the tool flange it is the one
   further from the middle. Two tight pins in two tight holes may refuse.

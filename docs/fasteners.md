@@ -25,7 +25,7 @@ A thread holds but does not locate: there is about 0.2 mm of play round a screw.
 | Pins | Job | Proposal |
 |---|---|---|
 | 2 of Ø6 on the hotend's tool plate | bring it back within 0.06 mm | taken up again with the hotend, the one place where a pin may be worth it. The flange has the two holes, as they cannot be added well later |
-| Zero pin, one Ø4 x 60, a loose tool | finds each joint's zero | kept (owner, 2026-12-24): it slides in by hand and comes out again, and a tight hole is opened with a hand reamer. A thread would leave the zero a few tenths of a degree off |
+| Zero pin, one Ø4 x 60, a loose tool | finds each joint's zero | kept (owner, 2026-12-24): it slides in by hand and comes out again, and a tight hole is opened with a hand reamer. A thread would leave the zero a few tenths of a degree off. One of its two holes at each joint is a slot ([`mechanics.md`](mechanics.md)) |
 
 **What it costs:** after the wrist or a camera has been off, it is measured again. That is already the rule for every other part.
 
@@ -47,7 +47,8 @@ Screws, nuts, washers and pins take 9 lines of the BOM; before the first of thes
 Gone from the upper arm and the forearm (2026-12-24):
 
 - the elbow stop's pressed pin and the washer under its ring: an M8 x 40
-- the shoulder stop's separate key, its two pressed pins and two screws: the key is part of the spacer
+- the shoulder stop's separate key, its two pressed pins and two screws: the key is part of the upper arm
+- the spacer between the shoulder joint and the upper arm: a pad on the arm itself
 - the two pressed pins in the forearm's end wall: a tongue milled on the wall
 - the six M4 x 20 there: M3 x 20
 - the four washers under the converter: its sheet asks for none
@@ -90,5 +91,6 @@ Gone from the whole arm (2026-12-24, last round):
 - the gauge block for the elbow's stop: the screw's length sets it
 - the M2 screws or foam tape behind J2 and J3: each clamp is one printed piece with a bridge to our own metal
 - one of the two centring plugs: one plug with two ends
+- the Ø8.4 holes for the posts' M8: Ø9, as at every other M8
 
 Every M8 is drawn to 12 N·m: the torque wrench goes no further, and the posts hold with x1.6. **No shims anywhere:** the four posts are made one length, as a set.

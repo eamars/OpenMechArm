@@ -8,8 +8,10 @@ limit in arm.toml. Everything else has to stay clear until the ring is squeezed 
 screw heads, plugs, wires and all else bought included. The tools are turned by J6 only: past the other joints the
 simulation watches them. A wire is tried as it lies in the zero pose, stiff;
 how it moves in the bores, and wires against wires, is in arm/wiring.py.
-The other joints have to be free up to their limits, and nothing may come nearer than half a millimetre there. Inside the limits the arm can still touch itself in mixed
-poses: the simulator tests every pose it uses for that.
+The other joints have to be free up to their limits, and nothing may come nearer than half a millimetre there. They have no ring. Where
+metal meets metal within 20 degrees past such a joint's limit (J5: its two brackets), that has to be 2 degrees or more past the limit too,
+and a runaway into it at the speed the drive is limited to may not overload the joint's gear or its bearing (sim/dynamics.py, metal_hit).
+Inside the limits the arm can still touch itself in mixed poses: the simulator tests every pose it uses for that.
 """
 
 from __future__ import annotations
@@ -39,11 +41,13 @@ import dynamics  # noqa: E402
 
 # which joint each part turns with (0 = the bench)
 LINK = {"base plate": 0, "base top": 0, "base post 1": 0, "base post 2": 0, "base post 3": 0, "base post 4": 0,
-        "shoulder bracket": 1, "upper arm": 2, "upper arm spacer": 2,
+        "shoulder bracket": 1, "upper arm": 2,
         "forearm": 3, "forearm end wall": 3, "wrist bracket 1": 4, "wrist bracket 2": 5, "tool flange": 6}
 NEAR = 2.0                  # mm a tool has to keep from everything it is turned past
 CLEAR = 0.5                 # mm everything else has to keep at a joint's limit
 PAST = 2.0                  # degrees between a joint's limit and its stop
+SEARCH = 20.0               # degrees past the limit of a joint without a ring, in which metal is looked for
+TOUCH = 0.02                # mm: nearer than this, two pieces of metal have met
 
 
 def rings(squeezed):
@@ -195,16 +199,41 @@ def sweep(job):
             mid = (lo + hi) / 2
             lo, hi = (lo, mid) if test(mid) else (mid, hi)
         return hi
+    def hard(n):
+        return n in LINK or n.endswith(("'s body", "'s output")) or n.startswith("screws, ")
+
+    def metal(angle):
+        """The two pieces of metal that are nearest each other at this angle, if they have met: (their names, the place)."""
+        for n, _, s, _ in moving:
+            if not hard(n) or n in own:
+                continue
+            t = turned(s, joint, sign * angle)
+            box = bound(t, TOUCH)
+            for m, _, f, fbox in fixed:
+                if hard(m) and m not in own and not fbox.IsOut(box):
+                    near = BRepExtrema_DistShapeShape(t, f)
+                    if near.Value() < TOUCH:
+                        p = near.PointOnShape1(1)
+                        return f"{m} and {n}", np.array([p.X(), p.Y(), p.Z()])
+        return None
+
     stop = first(lambda a: ring_met(a, False), limit - 6, limit + 25, 2.0, .1) if stops else None
     flat = first(lambda a: ring_met(a, True), stop, stop + 20, 1.0, .1) if stop else None
+    met = None
+    if not stops:               # no ring: where does metal meet metal past the limit, and how far from the axis?
+        angle = first(lambda a: metal(a) is not None, limit, min(limit + SEARCH, 180.0), 1.0, .1)
+        if angle is not None:
+            what, place = metal(angle)
+            v = place - joint["face"]
+            met = (angle, what, float(np.linalg.norm(v - (v @ joint["axis"]) * joint["axis"])))
     end = min(flat or limit, 180.0)
     # everything else: every 15 degrees on the way, then close steps at the end
     for a in [*np.arange(15.0, end, 15.0), limit, (limit + end) / 2, end]:
         by = meets(float(a))
         if by:
-            return name, sign, limit, stop, flat, (float(a), f"{by} meet")
+            return name, sign, limit, stop, flat, (float(a), f"{by} meet"), met
     by = too_near(limit)
-    return name, sign, limit, stop, flat, (limit, by) if by else None
+    return name, sign, limit, stop, flat, (limit, by) if by else None, met
 
 
 def main() -> int:
@@ -214,8 +243,8 @@ def main() -> int:
     tools = [f for f in solids.bought_items.FITTINGS if {"gripper", "hotend"} & set(f)]
     with ProcessPoolExecutor(8) as pool:
         turning = pool.map(tool_turns, tools)
-        for name, sign, limit, stop, flat, other in pool.map(sweep, jobs):
-            wrong = []
+        for name, sign, limit, stop, flat, other, met in pool.map(sweep, jobs):
+            wrong, hit = [], ""
             if name in D.STOP_RING:
                 if pin_missing(name):
                     wrong.append("the drawn part has no hole for its stop's pin")
@@ -225,8 +254,18 @@ def main() -> int:
                     wrong.append(f"its stop is less than {PAST:.0f}° past the limit")
             if other:
                 wrong.append(f"{other[1]} at {sign * other[0]:+.0f}°")
+            if met:
+                angle, what, lever = met
+                joint = solids.joints()[name]
+                gear, force = dynamics.metal_hit(int(name[1]) - 1, lever)
+                hit = (f", but {what} meet at {sign * angle:+.1f}°, metal on metal, {lever:.0f} mm from the axis: a runaway at {joint['speed_limit']:.0f}°/s winds its "
+                       f"gear to {gear:.0f} of {joint['spec']['momentary_torque']:.0f} N·m and presses its bearing sideways with {force:.0f} of {joint['spec']['radial_load']:.0f} N")
+                if angle < limit + PAST:
+                    wrong.append(f"metal meets less than {PAST:.0f}° past the limit")
+                if gear > joint["spec"]["momentary_torque"] or force > joint["spec"]["radial_load"]:
+                    wrong.append("a runaway into the metal is too much for the joint: lower its speed limit in arm/arm.toml")
             bad += bool(wrong)
-            where = f"stop met at {sign * stop:+.1f}°, after a runaway hits it {sign * flat:+.1f}°" if stop and flat else "no stop, free up to the limit" if not other else ""
+            where = f"stop met at {sign * stop:+.1f}°, after a runaway hits it {sign * flat:+.1f}°" if stop and flat else f"no stop, free up to the limit{hit}" if not other else ""
             print(f"  {'FAIL' if wrong else 'pass'}  {name} to {sign * limit:+.0f}°: {'; '.join([where] * bool(where) + wrong)}")
         for fitted, (d, which, angle) in zip(tools, turning):
             bad += d < NEAR

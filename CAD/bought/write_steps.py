@@ -2,12 +2,14 @@
 
 Run:  python CAD/bought/write_steps.py          (seconds). Then bought_fusion.py puts them into the arm's assembly.
 
-What is always on the arm goes into four files, by where it rides, so that Fusion takes each in within a few minutes; then one
-file for the screws, one for each tool, camera, the slip ring and our own boards, one for the bench. All in the arm's own frame, zero pose. Each shape keeps its name; a wire is a chain of rods under one name.
+What is always on the arm goes into one file for each section it rides on, and the screws into another, so that Fusion takes each
+in within the five minutes its connection waits (some 7 seconds a shape); then one for each tool, camera, the slip ring and our own boards. What stands beside the arm (BENCH) is not
+in the CAD, only in the simulator. All in the arm's own frame, zero pose. Each shape keeps its name; a wire is a chain of rods under one name.
 """
 
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 from OCP.BRep import BRep_Builder
@@ -28,11 +30,12 @@ import fasteners  # noqa: E402
 import solids  # noqa: E402
 import stamp  # noqa: E402
 
-# file -> what is fitted. What is there without it goes into "bench" or one of ALWAYS
+# file -> what is fitted. What is there without it goes into one of ALWAYS
 FILES = {"gripper": {"gripper"}, "hotend": {"hotend"}, "camera": {"camera"}, "wired camera": {"wired camera"}, "slip ring": {"slip ring"},
          "boards": {"boards"}}
 BENCH = ("fixed camera", "power box", "emergency stop", "hold-to-run", "controller")
-ALWAYS = {"on the base": ("bench",), "on the shoulder": ("J1",), "on the upper arm and forearm": ("J2", "J3"), "on the wrist": ("J4", "J5", "J6")}     # file -> what its things ride on
+ALWAYS = {"on the base": ("bench",), "on the shoulder": ("J1",), "on the upper arm": ("J2",), "on the forearm": ("J3",),
+          "on wrist bracket 1": ("J4",), "on wrist bracket 2 and the flange": ("J5", "J6")}     # file -> what its things ride on
 COLOURS = solids.bought_items.COLOURS
 
 
@@ -76,19 +79,20 @@ def write(path, name, shapes):
 
 
 def all_screws():
-    """Every screw with its head, one name for each group."""
+    """Every screw with its head, one name for each group: (name, its solids, what it rides on)."""
+    rides = {p["name"]: p["moves_with"] for p in tomllib.loads((solids.REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))["part"]}
     for g in fasteners.rods():
-        yield f"screws, {g['name']}", [solids.cylinder(a, b, d) for a, b, d in g["rods"]]
+        yield f"screws, {g['name']}", [solids.cylinder(a, b, d) for a, b, d in g["rods"]], rides[g["part"]]
 
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
-    always = [(s["name"], pieces, "the bench" if s["name"].startswith(BENCH) else s["on"]) for s, pieces in solids.bought()]
-    known = {n for n, _, _ in always}
-    out = {name: [(n, p) for n, p, on in always if on in ons] for name, ons in (ALWAYS | {"bench": ("the bench",)}).items()}
-    if sum(len(v) for v in out.values()) != len(always):
-        raise ValueError(f"things that ride on none of {sorted(o for ons in ALWAYS.values() for o in ons)}: {sorted({on for _, _, on in always})}")
-    out["screws"] = list(all_screws())
+    everything = [(s["name"], pieces, s["on"]) for s, pieces in solids.bought()]
+    known, always, screws = {n for n, _, _ in everything}, [t for t in everything if not t[0].startswith(BENCH)], list(all_screws())
+    out = {name: [(n, p) for n, p, on in always if on in ons] for name, ons in ALWAYS.items()}
+    out |= {f"screws {name}": [(n, p) for n, p, on in screws if on in ons] for name, ons in ALWAYS.items()}
+    if sum(len(v) for v in out.values()) != len(always) + len(screws):
+        raise ValueError(f"things that ride on none of {sorted(o for ons in ALWAYS.values() for o in ons)}: {sorted({on for _, _, on in always + screws})}")
     for name, fitted in FILES.items():
         out[name] = [(s["name"], pieces) for s, pieces in solids.bought(fitted) if s["name"] not in known]
     for name, shapes in out.items():

@@ -100,9 +100,11 @@ def bracket_1(j4, p4, j5, p5):
     pf.bevel_slot(s, [sx, y_out, zc - half], [sx, y_out, zc + half], [0, -1, 0], SLOT_W, WIRE_EDGE)
     for angle in p4["output"]:                          # the wires lie across these recesses on their way to the slot
         pf.bevel(s, pf.around([x1, c4[1], zc], j4["axis"], WRIST_OUT / 2, angle), j4["axis"], M3_HEAD_BORE, EDGE)
-    # the zero pins: J4's comes from the front, on into the end wall; J5's through bracket 2, on into this part's seat for J5
-    p = pf.zero_at(j4, x0)
-    s.cut_cyl(pf.add(p, [-1, 0, 0], 1), pf.add(p, [1, 0, 0], J4_LEG + 1), ZERO_PIN)
+    # the zero pins. J4's comes from the front, on into the end wall: one more recess like the screws', with a slot in its floor.
+    # J5's through bracket 2, on into this part's seat for J5
+    pf.zero_slot(s, j4, x0 - 1, x0 + M3_UNDER_HEAD + 1)
+    p = pf.zero_at(j4, x0 + M3_UNDER_HEAD)
+    s.cut_cyl(p, pf.add(p, [1, 0, 0], J4_LEG - M3_UNDER_HEAD + 1), M3_HEAD_BORE)
     p = pf.zero_at(j5, y_in)
     s.cut_cyl(pf.add(p, [0, 1, 0], 1), pf.add(p, [0, -1, 0], SEAT + 1), ZERO_PIN)
     pf.mounts(s, "wrist bracket 1")
@@ -139,8 +141,7 @@ def bracket_2(j5, p5, j6, p6):
     for angle in p5["output"]:                          # the wires lie across these recesses
         pf.bevel(s, pf.around([c5[0], y1, zc], j5["axis"], WRIST_OUT / 2, angle), j5["axis"], M3_HEAD_BORE, EDGE)
     hold(s, j6, p6)
-    p = pf.zero_at(j5, y0)
-    s.cut_cyl(pf.add(p, [0, -1, 0], 1), pf.add(p, [0, 1, 0], FLOOR + 1), ZERO_PIN)
+    pf.zero_slot(s, j5, y0 - 1, y1 + 1)                 # J5's zero pin, in a slot through the floor
     p = pf.zero_at(j6, x_out)
     s.cut_cyl(pf.add(p, [1, 0, 0], 1), pf.add(p, [-1, 0, 0], SEAT + POCKET + 1), ZERO_PIN)
     pf.mounts(s, "wrist bracket 2")
@@ -174,8 +175,7 @@ def tool_flange(j6, p6):
         beside = [(spot, FLANGE_LOBE / 2, True) for spot in lobes if math.dist(spot, q) < FLANGE_LOBE + wide / 2]       # it leaves through a lobe's flank
         pf.slot_corners(s, p, q, a, wide, FLANGE - M3_UNDER_HEAD, [(face, FLANGE_D / 2, True), *beside], SLOT_CORNER)
     pf.mounts(s, "tool flange")
-    p = pf.zero_at(j6, c[0])                            # J6's zero pin goes through into bracket 2
-    s.cut_cyl(pf.add(p, a, -1), pf.add(p, a, FLANGE + 1), ZERO_PIN)
+    pf.zero_slot(s, j6, c[0] - 1, c[0] + FLANGE + 1)    # J6's zero pin goes through, in a slot, into bracket 2
     return s
 
 

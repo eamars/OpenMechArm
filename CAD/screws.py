@@ -7,12 +7,14 @@ import math
 
 # name, screw, its length, head Ø, key Ø; the part its head sits on, that hole's Ø, how many; which joint's
 # circle it lies on and the radius (or None); the way it goes in. What is already there then: arm/order.toml
+POSTS = ("J1", 63.64)           # the four posts stand on a circle about the base joint's axis: dims.POST_AT x √2. Every M8 has the same
+                                # hole, so only its place tells a post's screw from the others in the two plates
 SCREWS = [
-    ("posts to base plate", "M8", 25, 13.0, 8.0, "base plate", 8.4, 4, None, (0, 0, 1)),
+    ("posts to base plate", "M8", 25, 13.0, 8.0, "base plate", 9.0, 4, POSTS, (0, 0, 1)),
     ("base to bench", "M8", 50, 13.0, 8.0, "base plate", 9.0, 8, None, (0, 0, -1)),
     ("base turn's stop in the top plate", "M8", 25, 13.0, 8.0, "base top", 9.0, 1, None, (0, 0, 1)),
     ("base joint to top plate", "M3", 10, 5.5, 3.0, "base top", 3.4, 12, ("J1", 42.0), (0, 0, -1)),
-    ("top plate to posts", "M8", 25, 13.0, 8.0, "base top", 8.4, 4, None, (0, 0, -1)),
+    ("top plate to posts", "M8", 25, 13.0, 8.0, "base top", 9.0, 4, POSTS, (0, 0, -1)),
     ("shoulder bracket to base joint", "M3", 25, 5.5, 3.0, "shoulder bracket", 3.4, 14, ("J1", 31.0), (0, 0, -1)),
     ("shoulder's stops in the bracket", "M8", 25, 13.0, 8.0, "shoulder bracket", 9.0, 2, None, (0, 1, 0)),
     ("shoulder joint to bracket", "M3", 10, 5.5, 3.0, "shoulder bracket", 3.4, 12, ("J2", 42.0), (0, -1, 0)),

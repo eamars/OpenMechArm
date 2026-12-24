@@ -95,14 +95,14 @@ def part(name):
         "base plate": lambda: bf.base_plate(a[0]), "base top": lambda: bf.base_top(a[0], P["J1"]),
         "shoulder bracket": lambda: sf.shoulder_bracket(a[0], P["J1"], a[1], P["J2"]),
         "upper arm": lambda: sf.upper_arm(a[1], P["J2"], a[2], P["J3"]),
-        "upper arm spacer": lambda: sf.upper_arm_spacer(a[1], P["J2"], a[2]), "base post 1": lambda: bf.base_post(a[0], (-45.0, -45.0)),
+        "base post 1": lambda: bf.base_post(a[0], (-45.0, -45.0)),
         "forearm": lambda: ff.forearm(a[2], P["J3"], a[3]), "forearm end wall": lambda: ff.end_wall(a[2], a[3], P["J4"]),
         "wrist bracket 1": lambda: wf.bracket_1(a[3], P["J4"], a[4], P["J5"]), "wrist bracket 2": lambda: wf.bracket_2(a[4], P["J5"], a[5], P["J6"]),
         "tool flange": lambda: wf.tool_flange(a[5], P["J6"])}
     return make[name]()
 
 
-FOLDER = {"base": ["base plate", "base top", "base post 1"], "shoulder": ["shoulder bracket", "upper arm", "upper arm spacer"],
+FOLDER = {"base": ["base plate", "base top", "base post 1"], "shoulder": ["shoulder bracket", "upper arm"],
           "forearm": ["forearm", "forearm end wall"], "wrist": ["wrist bracket 1", "wrist bracket 2", "tool flange"]}
 NAMES = [n for names in FOLDER.values() for n in names]
 

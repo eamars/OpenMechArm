@@ -37,19 +37,23 @@ def _joints():
     return "\n".join(line for line in _text(CAD.parent / "arm" / "joints.toml").splitlines() if line.startswith(keys))
 
 
-def of(step):
-    """The fingerprints of a STEP file ("shoulder/upper-arm.step") and of everything it is drawn from."""
+def sources(step):
+    """The fingerprint of everything a STEP file ("shoulder/upper-arm.step") is drawn from. All of bought/ share one."""
     group = step.split("/")[0]
     if group == "bought":           # from the descriptions, and the screws from the holes of the drawn parts
         arm = CAD.parent / "arm"
-        sources = [_text(p) for p in (arm / "bought.toml", arm / "bought.py", arm / "wiring.toml", arm / "wiring.py", arm / "arm.toml", arm / "joints.toml", CAD / "dims.py", CAD / "screws.py", CAD / "mounts.py", CAD / "fasteners.py",
+        texts = [_text(p) for p in (arm / "bought.toml", arm / "bought.py", arm / "wiring.toml", arm / "wiring.py", arm / "arm.toml", arm / "joints.toml", CAD / "dims.py", CAD / "screws.py", CAD / "mounts.py", CAD / "fasteners.py",
                                       CAD / "bought" / "write_steps.py")]
-        sources += [hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(CAD.glob("*/*.step")) if p.parent.name != "bought"]
+        texts += [hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(CAD.glob("*/*.step")) if p.parent.name != "bought"]
     else:
-        sources = [_text(CAD / "dims.py"), _text(CAD / "parts_fusion.py"), _text(CAD / group / f"{group}_fusion.py"),
+        texts = [_text(CAD / "dims.py"), _text(CAD / "parts_fusion.py"), _text(CAD / group / f"{group}_fusion.py"),
                    _joints(), _places(), repr(mounts.of(Path(step).stem.replace("-", " ")))]
-    return {"file": hashlib.sha256((CAD / step).read_bytes()).hexdigest()[:16],
-            "drawn from": hashlib.sha256("\n".join(sources).encode()).hexdigest()[:16]}
+    return hashlib.sha256("\n".join(texts).encode()).hexdigest()[:16]
+
+
+def of(step):
+    """The fingerprints of a STEP file and of what it is drawn from."""
+    return {"file": hashlib.sha256((CAD / step).read_bytes()).hexdigest()[:16], "drawn from": sources(step)}
 
 
 def write(steps):

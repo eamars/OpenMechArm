@@ -542,9 +542,22 @@ def stop_hits():
     return out
 
 
+def metal_hit(i, lever):
+    """A joint that has no stop ring running into metal at the speed its drive is limited to, the motor pushing on at its torque
+    limit. Nothing soft is there: what hits is taken to stop at once, and the rotor runs on and winds the gear up, without damping.
+    `lever`: how far from the joint's axis the metal meets, mm. Returns the gear's torque, N·m, and the force that torque puts on
+    the meeting place and so on the joint's own bearing, N. What the moving part's own weight adds as it stops depends on how stiff
+    the meeting is, and is not in it."""
+    m, _, joints = loaded_model()
+    spec, rotor, drive = joints[i]["spec"], m.dof_armature[i], joints[i]["torque_limit"]
+    gear = drive + math.sqrt(drive ** 2 + spec["stiffness"] * rotor * math.radians(joints[i]["speed_limit"]) ** 2)
+    return gear, gear / (lever / 1000)
+
+
 def stops():
     """Do the hard stops of the base, shoulder and elbow take a runaway, for the ring, the gear, the joint's own bearing
-    and the joints further out? The angles at which they are met: CAD/travel.py; the metal and screws: CAD/loads.py."""
+    and the joints further out? The angles at which they are met: CAD/travel.py; the metal and screws: CAD/loads.py.
+    J5 has no ring and meets metal: CAD/travel.py finds where, and reckons that hit with metal_hit()."""
     m, d, joints = loaded_model()
     ok = True
     for i, (name, hit) in enumerate(stop_hits().items()):

@@ -69,7 +69,7 @@ def screws():
 # ---- 2. the tool -------------------------------------------------------------------------------------------------------------
 # for each joint: the seat's diameter (its ring), the output's diameter, how far its zero pin is from its axis, and the longest
 # drawn length that places its axis in the part before it. mm. From arm/joints.toml and CAD/dims.py
-SEATS = {"J1": (90.0, 70.0, 50.0, 90.0), "J2": (90.0, 70.0, 50.0, 191.0), "J3": (80.0, 60.0, 44.0, 300.0),
+SEATS = {"J1": (90.0, 70.0, 52.0, 90.0), "J2": (90.0, 70.0, 50.0, 191.0), "J3": (80.0, 60.0, 44.0, 300.0),
          "J4": (70.0, 50.0, 30.5, 252.0), "J5": (70.0, 50.0, 30.5, 62.0), "J6": (70.0, 50.0, 30.0, 77.0)}
 MAKER_ALONG = {"J1": 0.3, "J2": 0.3, "J3": 0.3, "J4": 0.3, "J5": 0.3, "J6": 0.3}       # the output face along the axis, EYOU's drawings
 
@@ -77,11 +77,12 @@ MAKER_ALONG = {"J1": 0.3, "J2": 0.3, "J3": 0.3, "J4": 0.3, "J5": 0.3, "J6": 0.3}
 #   (its axis off its place; its axis leaning, as the part that holds it has its two seats out of square or out of parallel;
 #    the part on its output leaning, as that face is not flat; along the axis; its zero)
 SQUARE = 0.05       # mm over a seat: what the drawing asks between a part's two seats (docs/accuracy.md)
+FLAT = 0.03         # mm: how flat the drawing asks each face under an output. EYOU asks 0.01, which milling does not give
 CLASSES = {
     "nothing asked: the general class": lambda s: (general(s[3]), square(s[0]) / s[0], flat(s[1]) / s[1], 0.2, math.sqrt(2) * general(s[2]) / s[2]),
-    "the drawings' list asked": lambda s: (general(s[3]), SQUARE / s[0], (0.01 if s[1] > 50 else 0.03) / s[1], 0.1, 0.03 / s[2]),
-    "the same, and the two bars' lengths within 0.1": lambda s: (min(general(s[3]), 0.1), SQUARE / s[0], (0.01 if s[1] > 50 else 0.03) / s[1], 0.1, 0.03 / s[2]),
-    "the list, but a part's seats left to the general class": lambda s: (general(s[3]), square(s[0]) / s[0], (0.01 if s[1] > 50 else 0.03) / s[1], 0.1, 0.03 / s[2]),
+    "the drawings' list asked": lambda s: (general(s[3]), SQUARE / s[0], FLAT / s[1], 0.1, 0.03 / s[2]),
+    "the same, and the two bars' lengths within 0.1": lambda s: (min(general(s[3]), 0.1), SQUARE / s[0], FLAT / s[1], 0.1, 0.03 / s[2]),
+    "the list, but a part's seats left to the general class": lambda s: (general(s[3]), square(s[0]) / s[0], FLAT / s[1], 0.1, 0.03 / s[2]),
 }
 ASKED = "the drawings' list asked"
 KINDS = ("where the axes stand", "how square each part's two seats are", "how flat the faces under the outputs are", "along the axes (ours and the joint maker's)", "the zeros")

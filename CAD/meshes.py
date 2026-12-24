@@ -58,7 +58,7 @@ def _wanted():
         file = VENDOR / s.get("vendor_file", "none")
         if file.is_file():
             out[f"joint-{model}.{_key(file.read_bytes(), s['model_axis'], s['model_output_face'], s['ring_to_output'], s['out_d'])}"] = ("joint", model)
-    out[f"screws.{_key(stamp.of('bought/screws.step')['drawn from'])}"] = ("screws", "")
+    out[f"screws.{_key(stamp.sources('bought/'))}"] = ("screws", "")
     return out
 
 

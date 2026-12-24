@@ -40,7 +40,7 @@ do = "With our own boards: the supply board onto its four standoffs, then its pl
 adds = ["supply board", "supply board, room for the bench's plugs", "supply board, room for the arm's plugs"]
 [[step]]
 apart = "top plate"
-do = "The base turn's stop screw, M8 x 25, into the bare top plate from below, thread glue on it, 12 N·m. Its end stands 10 mm out on top. Once the joint hangs there no key reaches its head"
+do = "The base turn's stop screw, M8 x 25, into the bare top plate from below, thread glue on it, 12 N·m. Its end stands 10 mm out on top, and the shoulder bracket's foot turns 1 mm over it: measure it, and if it stands more than 10.3 mm out take a shorter screw from the pack. Once the joint hangs there no key reaches its head"
 adds = ["base top"]
 screws = ["base turn's stop in the top plate"]
 [[step]]
@@ -63,7 +63,7 @@ adds = ["shoulder bracket"]
 screws = ["shoulder's stops in the bracket"]
 [[step]]
 takes = ["shoulder bracket"]
-do = "The shoulder bracket onto the base joint. The shoulder joint will lie over these screws. Two of the fourteen have only 90 mm above their heads, under the upright: a low torque wrench with a bit for those"
+do = "The shoulder bracket onto the base joint, fourteen screws. The shoulder joint will lie over them. Four stand under the upright, two of them with only 89 mm above their heads: the low torque wrench with its short 2.5 mm bit for those four, set to 2 N·m; the driver for the other ten"
 adds = []
 screws = ["shoulder bracket to base joint"]
 [[step]]
@@ -85,8 +85,8 @@ adds = ["upper arm"]
 screws = ["elbow's stop in the upper arm"]
 [[step]]
 takes = ["upper arm"]
-do = "The spacer and the upper arm onto the shoulder joint, the spacer's key along the arm and between the two stop rings, screws from outside. The thick end of the turned plug through both bores centres the arm while they are tightened; then it comes out, the wires go through and the clamp behind the joint is closed"
-adds = ["upper arm spacer", "wires, through the shoulder joint"]
+do = "The upper arm onto the shoulder joint: its pad on the joint's output, its key between the two stop rings, screws from outside. The thick end of the turned plug through both bores centres the arm while they are tightened; then it comes out, the wires go through and the clamp behind the joint is closed"
+adds = ["wires, through the shoulder joint"]
 screws = ["upper arm to shoulder joint"]
 [[step]]
 do = "The elbow joint into the upper arm from outside, its sockets towards the forearm's end and about 40° down, as drawn. Screws from the inner face: the forearm will cover them"

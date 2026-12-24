@@ -68,8 +68,8 @@ def screw_places(group, drawn, joints):
         over = [p for g in SCREWS if g[8] is None and g[5] != part and np.array(g[9], float) @ into > 1 - 1e-3
                 for p in seats(drawn[g[5]], g[6], g[9], None, 0)]
         at = [p for p in at if not any(np.linalg.norm(np.cross(q - p, into)) < .3 and (q - p) @ into < 0 for q in over)]
-        ring = [p for g in SCREWS if g[8] and g[5:7] == (part, d) and g[9] == group[9] for p in seats(drawn[part], d, into, joints[g[8][0]], g[8][1])]
-        at = [p for p in at if not any(np.linalg.norm(q - p) < .3 for q in ring)]      # a joint's own screws, where they are the same size
+        ring = [p for g in SCREWS if g[8] and g[5:7] == (part, d) for p in seats(drawn[part], d, g[9], joints[g[8][0]], g[8][1])]
+        at = [p for p in at if not any(np.linalg.norm(np.cross(q - p, into)) < .3 for q in ring)]      # screws on a circle of their own, where they are the same size
     return at, into
 
 
@@ -255,13 +255,25 @@ def zero_pin(name):
     """What keeps a joint's zero pin out, in words: "" if one side is free."""
     parts, j = solids.parts(), solids.joints()[name]
     a, d, found = j["axis"], dims.ZERO_PIN, {}
-    across = dims.ZERO_AT[name][0]
+    across, more = dims.ZERO_AT[name][0], (dims.ZERO_SLOT - dims.ZERO_PIN) / 2
     for part in HOLDS[name]:
+        ends = {}                                           # the two round ends of a slot, each perhaps in several faces
         for h in solids.Probe(parts[part]).rounds():
             v = h["at"] - j["face"]
-            if h["whole"] and abs(2 * h["r"] - d) < .02 and abs(h["axis"] @ a) > .999 and abs(np.linalg.norm(v - (v @ a) * a) - across) < .05:
-                found.setdefault(part, []).append((h["at"] - (v @ a) * a, v @ a - h["height"] / 2, v @ a + h["height"] / 2))
-    both = [(p[0], min(p[1], q[1]), max(p[2], q[2])) for p in found.get(HOLDS[name][0], []) for q in found.get(HOLDS[name][1], []) if np.linalg.norm(p[0] - q[0]) < .05]
+            if abs(2 * h["r"] - d) > .02 or abs(h["axis"] @ a) < .999:
+                continue
+            off = np.linalg.norm(v - (v @ a) * a) - across
+            at, low, high = h["at"] - (v @ a) * a, v @ a - h["height"] / 2, v @ a + h["height"] / 2
+            if h["whole"] and abs(off) < .05:
+                found.setdefault(part, []).append((at, low, high))
+            elif not h["whole"] and abs(abs(off) - more) < .05:
+                end = ends.setdefault(tuple(np.round(at, 1)), [at, low, high])
+                end[1], end[2] = min(end[1], low), max(end[2], high)
+        if len(ends) == 2:
+            p, q = ends.values()
+            found.setdefault(part, []).append(((p[0] + q[0]) / 2, max(p[1], q[1]), min(p[2], q[2])))
+    holder, on_output = HOLDS[name]
+    both = [(p[0], min(p[1], q[1]), max(p[2], q[2])) for p in found.get(holder, []) for q in found.get(on_output, []) if np.linalg.norm(p[0] - q[0]) < .05]
     if not both:
         return f"{name}: its two sides have no zero pin's hole in line"
     foot, low, high = both[0]

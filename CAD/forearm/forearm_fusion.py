@@ -86,9 +86,10 @@ def forearm(j3, p3, j4):
     pf.bevel(s, [x3, top, z], [0, -1, 0], ELBOW_CABLE_HOLE)
     for y, zz in _wall_places(j4, WALL_SCREWS):
         pf.drill(s, [end, y, zz], [-1, 0, 0], WALL_SCREW_DEEP, M3_TAP)
-    p = pf.zero_at(j3, floor)                           # the elbow's zero pin goes through into the upper arm
-    s.cut_cyl(pf.add(p, [0, -1, 0], 1), pf.add(p, [0, 1, 0], FOREARM_FLOOR + 1), ZERO_PIN)
-    s.cut_cyl(p, pf.add(p, [0, -1, 0], FOREARM_FLAT - FOREARM_FLOOR + 1), ZERO_PIN + 1.0)
+    # the elbow's zero pin goes through into the upper arm: one more recess like the screws', with a slot in its floor
+    pf.zero_slot(s, j3, floor - 1, y_out + 1)
+    p = pf.zero_at(j3, floor)
+    s.cut_cyl(p, pf.add(p, [0, -1, 0], FOREARM_FLAT - FOREARM_FLOOR + 1), M3_HEAD_BORE)
     pf.mounts(s, "forearm")
     return s
 
