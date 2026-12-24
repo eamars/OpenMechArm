@@ -58,7 +58,9 @@ NOT_IN_IT = (*tool_change.NOT_SHOWN, "power box", "emergency stop button", "hold
 LOOKS = (
     (("skin, upper arm, frame", "skin, forearm, frame", "skin, wrist 1, seam"), (0.09, 0.09, 0.10), "matt"),
     (("skin",), (0.96, 0.96, 0.96), "matt"),
-    (("cup", "lid", "funnel", "hopper"), (0.86, 0.89, 0.92), "matt"),              # see-through ones stay so, and get CLEAR
+    (("cup", "lid", "funnel", "hopper"), (0.86, 0.89, 0.92), "matt"),              # see-through ones stay so, as much as CLEAR says
+    (("shell tray, base",), (0.30, 0.33, 0.38, 0.35), "matt"),                     # a fourth number: how much of it is seen
+    (("shell ",), (0.86, 0.66, 0.27, 0.22), "matt"),                               # brass that lets the powder show
     (("screw", "pin "), (0.06, 0.06, 0.065), "matt"),
     (("wire", "plug", "trunk", "clamp", "strap", "saddle", "cradle", "elbow bridge", "stop ring"), (0.13, 0.13, 0.14), "matt"),
     (("board", "converter", "motion sensor"), (0.10, 0.21, 0.17), "matt"),
@@ -75,7 +77,7 @@ LOOKS = (
 # where the pictures are taken from: a point it looks at, distance in mm, then MuJoCo's azimuth and elevation in degrees
 # for each scene the whole view, and the close view's share of the picture's width and height. A scene that is not here gets the first one
 VIEWS = {"tool_change": (((420.0, 230.0, 205.0), 960.0, 135.0, -18.0), (0.46, 0.60)),
-         "trickler": (((-49.0, 132.0, 150.0), 1150.0, 250.0, -24.0), (0.36, 0.56))}
+         "trickler": (((-49.0, 132.0, 112.0), 1180.0, 250.0, -24.0), (0.36, 0.56))}
 CLEAR = 0.22                                        # how much of a see-through part is seen, so that the powder in it is
 PRINT_VIEW = (120.0, 240.0, -20.0)                  # looks at the print, as high as it has grown
 TOOL_VIEW = (320.0, 180.0, -14.0)                   # looks at the tool face, from outside towards J1: its azimuth turns with the arm
@@ -257,8 +259,8 @@ class Stage:
                 m.geom_rgba[g, 3] = 0.0
             look = next((k for k in LOOKS if any(w in name for w in k[0])), None)
             if look:
-                m.geom_rgba[g, :3], m.geom_matid[g] = look[1], m.material(look[2]).id
-                if 0 < m.geom_rgba[g, 3] < 1:
+                m.geom_rgba[g, :len(look[1])], m.geom_matid[g] = look[1], m.material(look[2]).id
+                if len(look[1]) == 3 and 0 < m.geom_rgba[g, 3] < 1:
                     m.geom_rgba[g, 3] = min(m.geom_rgba[g, 3], CLEAR)
         for p in self.prints.values():
             p.find_in(m)
