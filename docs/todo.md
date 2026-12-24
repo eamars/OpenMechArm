@@ -55,7 +55,10 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 | Not known | How it is found | What hangs on it |
 |---|---|---|
 | Does it hold still with the position loop on the output encoder? | set 0x221A = 2, turn, hold | printing |
-| Does it run smoothly with a command every 2 ms? | on the bus | the controller |
+| Does it run smoothly with a command every 2 ms? What does it do when one is missed, or when they stop coming? | on the bus | the controller |
+| How much of its motor's torque comes out of the gear? | a known weight on a lever, read 0x6077 | every torque limit, and the power that braking sends back. 70 % is assumed (`arm/buses.toml`) |
+| Does it slow down on a fault, or let go? Does its current limit hold meanwhile? | give it a fault while it turns, with 0x605E at 0 and at 1 | whether the arm falls until the brakes bite, and how much the braking module must burn |
+| Do its own turning limits work? | 0x607D, with 0x2532 at 0 and at 1; what 0x2534 counts in | a second fence behind the controller's |
 | Does the safe-stop input cut the drive at once? | set 0x253B = 3; pull the wire while the drive is busy | the emergency stop |
 | Is the turn count kept with the power off? | turn past 180°, power off and on | travel limits |
 | Holding torque of the brake | a known weight on a lever, well under the rating | long holds on the brakes |
@@ -89,8 +92,9 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 
 ## 5. When the controller is written
 
-- [ ] It reads each joint's settings at start and refuses to move one with the wrong limits, the loop on the wrong encoder, or the safe-stop input not on (0x253B = 3) or not waiting for a reset by hand (0x253C = 0).
-- [ ] It sends a heartbeat and gives each joint the time to wait for it (0x1016), so that a joint stops by itself when the controller hangs or the bus breaks. It sets how a joint stops (0x2103 = 3). Why: [`joints.md`](joints.md).
+- [ ] It reads each joint's settings at start and refuses to move one with the wrong limits, the loop on the wrong encoder, or the safe-stop input not on (0x253B = 3) or not waiting for a reset by hand (0x253C = 0). All 25 settings: `python arm/buses.py settings`.
+- [ ] It tells a joint to stand where it stands before it switches it on, or the joint runs to its last target. It lets no target past the turning limits itself.
+- [ ] It sends a heartbeat and gives each joint the time to wait for it (0x1016), so that a joint stops by itself when the controller hangs or the bus breaks. It sets how a joint stops (0x2103 = 3, and the option codes in `arm/buses.toml`). Why: [`joints.md`](joints.md).
 - [ ] The rules of [`safety.md`](safety.md): the speed rule, the growing print in the path test, stop on any fault, the UPS's message.
 - [ ] Every joint's temperature read, long holds handed to the brakes, the two bars' lengths corrected for warmth.
 - [ ] The measuring of the arm, if the owner takes it.
