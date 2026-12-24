@@ -89,7 +89,7 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - Wrist bracket 1: stock for the vice is left under J4's face and faced off last. Never gripped across J5's pocket.
 - Upper arm: 16 screw holes are sunk 25 mm deep from the outer face, Ø6.5, flat at the bottom. That is all a Ø6 cutter reaches.
 - Slopes may be left in steps.
-- One bare spot for a toothed washer under each joint, and one under each earth lug. The wire slots' edges broken by hand.
+- The metal under each earth lug and on every joint's seat stays bare. The wire slots' edges broken by hand.
 - Marks: the top plate's front, and the side each joint's sockets point to.
 
 ## The cable's way

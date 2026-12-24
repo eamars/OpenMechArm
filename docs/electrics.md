@@ -18,7 +18,7 @@ sits is in [`arm/bought.toml`](../arm/bought.toml). What to buy is in [`BOM.csv`
 | 24 V for the safety line | a small supply of its own in the power box, behind the same main switch and UPS | when it falls, every joint lets go |
 | Second power socket on a joint | covered with an empty plug | its pins are bare, and live |
 | Returns and earth | joined in one place, in the power box; at the forearm board the 24 V and 5 V returns are tied to the 48 V return | otherwise 48 V on the metal goes unnoticed |
-| Earth wire | from lug to lug, one on every link, a toothed washer under each joint | bare aluminium grows a skin that a flat face does not break |
+| Earth wire | from lug to lug, one on every link, no toothed washers | bare aluminium grows a skin, but a tightened screw's thread breaks it: lug, screw, metal. The same for each joint's housing. Measured at every lug as it is fitted |
 
 - **180°/s² is a limit set in the controller.** Faster starts cost current: 600°/s² takes 12 A through the base.
 - **The converter is on when its on/off pin is left open,** so its board has to hold the pin down until told otherwise.
@@ -105,7 +105,7 @@ bought parts, and the threads for the boards are in the metal from the start.
 | Flange board | one | the tool plug's holder | tool plug, motion sensor, lights, CAN C's end resistor |
 | Supply board | one, last | the braking module and the CAN adapter | a switch that measures the current, the braking switch, the adapter for three CAN lines, the clock and the cameras' trigger |
 
-**The forearm board has no shape yet.** The forearm leaves it all the room there is, 131 x 92 x 40 mm, over the converter and the wires, 28.5 mm off the bar on four standoffs, 95 x 69 mm apart. The two at J4's side stand 10 mm outside that room, so the board has an ear at each of those corners. The wires
+**The forearm board has no shape yet.** The forearm leaves it all the room there is, 131 x 92 x 40 mm, over the converter and the wires, 30 mm off the bar on four standoffs, 95 x 69 mm apart. The two at J4's side stand 10 mm outside that room, so the board has an ear at each of those corners. The wires
 are clamped to the bar, not to the board. The converter's pins end below that room, so they get a small board of their own or stiff wires up.
 
 **What a circuit must respect**

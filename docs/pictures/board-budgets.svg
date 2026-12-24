@@ -182,8 +182,8 @@
 <line x1="522.0" y1="1396.0" x2="530.0" y2="1396.0" stroke="#7b8794" stroke-width="1"/>
 <text x="533.0" y="1262.0" font-size="12" text-anchor="start" fill="#52606d">92</text>
 <text x="70.0" y="1450.0" font-size="12" text-anchor="start" fill="#52606d">From above. Dashed grey: the converter. Yellow: its pins, in two rows 48.3 apart.</text>
-<rect x="640.0" y="1120.0" width="393.0" height="120.0" rx="4" fill="#d9ead3" stroke="#1f2933" stroke-width="1.2"/>
-<text x="836.5" y="1184.0" font-size="13" text-anchor="middle" fill="#1f2933">room for the board and all that is on it</text>
+<rect x="640.0" y="1115.5" width="393.0" height="120.0" rx="4" fill="#d9ead3" stroke="#1f2933" stroke-width="1.2"/>
+<text x="836.5" y="1179.5" font-size="13" text-anchor="middle" fill="#1f2933">room for the board and all that is on it</text>
 <rect x="862.0" y="1273.6" width="174.0" height="13.8" rx="0" fill="#f4cccc" stroke="#c0392b" stroke-width="1.2"/>
 <rect x="862.0" y="1287.4" width="174.0" height="38.1" rx="0" fill="#cfd8dc" stroke="#52606d" stroke-width="1.2"/>
 <text x="949.0" y="1310.6" font-size="12" text-anchor="middle" fill="#1f2933">converter</text>
@@ -193,22 +193,22 @@
 <rect x="1018.4" y="1273.6" width="6.0" height="13.8" rx="0" fill="#fce5b0" stroke="#1f2933" stroke-width="1.2"/>
 <rect x="640.0" y="1325.5" width="393.0" height="60.0" rx="0" fill="#e4e7eb" stroke="#52606d" stroke-width="1.2"/>
 <text x="836.5" y="1359.5" font-size="12" text-anchor="middle" fill="#1f2933">the forearm's bar</text>
-<line x1="1107.0" y1="1120.0" x2="1107.0" y2="1240.0" stroke="#7b8794" stroke-width="1"/>
-<line x1="1103.0" y1="1120.0" x2="1111.0" y2="1120.0" stroke="#7b8794" stroke-width="1"/>
-<line x1="1103.0" y1="1240.0" x2="1111.0" y2="1240.0" stroke="#7b8794" stroke-width="1"/>
-<text x="1114.0" y="1184.0" font-size="12" text-anchor="start" fill="#52606d">40</text>
-<line x1="1107.0" y1="1240.0" x2="1107.0" y2="1325.5" stroke="#7b8794" stroke-width="1"/>
-<line x1="1103.0" y1="1240.0" x2="1111.0" y2="1240.0" stroke="#7b8794" stroke-width="1"/>
+<line x1="1107.0" y1="1115.5" x2="1107.0" y2="1235.5" stroke="#7b8794" stroke-width="1"/>
+<line x1="1103.0" y1="1115.5" x2="1111.0" y2="1115.5" stroke="#7b8794" stroke-width="1"/>
+<line x1="1103.0" y1="1235.5" x2="1111.0" y2="1235.5" stroke="#7b8794" stroke-width="1"/>
+<text x="1114.0" y="1179.5" font-size="12" text-anchor="start" fill="#52606d">40</text>
+<line x1="1107.0" y1="1235.5" x2="1107.0" y2="1325.5" stroke="#7b8794" stroke-width="1"/>
+<line x1="1103.0" y1="1235.5" x2="1111.0" y2="1235.5" stroke="#7b8794" stroke-width="1"/>
 <line x1="1103.0" y1="1325.5" x2="1111.0" y2="1325.5" stroke="#7b8794" stroke-width="1"/>
-<text x="1114.0" y="1286.8" font-size="12" text-anchor="start" fill="#52606d">28.5</text>
-<rect x="769.8" y="1240.0" width="16.5" height="85.5" rx="0" fill="#d9ead3" stroke="#1f2933" stroke-width="1.2"/>
-<rect x="1054.8" y="1240.0" width="16.5" height="85.5" rx="0" fill="#d9ead3" stroke="#1f2933" stroke-width="1.2"/>
-<rect x="1033.0" y="1228.0" width="45.0" height="12.0" rx="0" fill="#d9ead3" stroke="#1f2933" stroke-width="1.2"/>
+<text x="1114.0" y="1286.8" font-size="12" text-anchor="start" fill="#52606d">30</text>
+<rect x="769.8" y="1235.5" width="16.5" height="90.0" rx="0" fill="#d9ead3" stroke="#1f2933" stroke-width="1.2"/>
+<rect x="1054.8" y="1235.5" width="16.5" height="90.0" rx="0" fill="#d9ead3" stroke="#1f2933" stroke-width="1.2"/>
+<rect x="1033.0" y="1223.5" width="45.0" height="12.0" rx="0" fill="#d9ead3" stroke="#1f2933" stroke-width="1.2"/>
 <rect x="1033.0" y="1325.5" width="60.0" height="60.0" rx="0" fill="#e4e7eb" stroke="#52606d" stroke-width="1.2"/>
 <text x="706.0" y="1282.0" font-size="12" text-anchor="middle" fill="#52606d">standoffs,</text>
-<text x="706.0" y="1298.0" font-size="12" text-anchor="middle" fill="#52606d">28.5 high</text>
+<text x="706.0" y="1298.0" font-size="12" text-anchor="middle" fill="#52606d">30 high</text>
 <text x="640.0" y="1450.0" font-size="12" text-anchor="start" fill="#52606d">From the side. Red: 4.6 high and 42 wide, for what is soldered to the converter's pins.</text>
-<text x="30.0" y="1480.0" font-size="12.5" text-anchor="start" fill="#1f2933">The converter's pins are 4.6 long and end 11 below the room. So they go into a small board of their own, 58 x 42 at most so that the converter's screws stay free, or into stiff wires.</text>
-<text x="30.0" y="1499.0" font-size="12.5" text-anchor="start" fill="#1f2933">Between the converter and the room, the space beside the wires and what holds them is free as well: 15 high.</text>
+<text x="30.0" y="1480.0" font-size="12.5" text-anchor="start" fill="#1f2933">The converter's pins are 4.6 long and end 12.5 below the room. So they go into a small board of their own, 58 x 42 at most so that the converter's screws stay free, or into stiff wires.</text>
+<text x="30.0" y="1499.0" font-size="12.5" text-anchor="start" fill="#1f2933">Between the converter and the room, the space beside the wires and what holds them is free as well: 17 high.</text>
 <text x="30.0" y="1518.0" font-size="12.5" text-anchor="start" fill="#1f2933">All lines of the forearm end on this board. It comes off without touching what holds the wires: that stands on the bar, not on it.</text>
 </svg>

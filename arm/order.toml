@@ -14,7 +14,7 @@ always = [
     "Each step's screws come out of that step's own bag (python CAD/fasteners.py kits). A screw one length too long stops at the end of the joint's thread before it clamps anything, and still feels tight; one too short holds by 2 or 3 mm. After the first round every head sits on its seat; where heads lie sunk in a recess, as on the wrist, a wrong one stands 1 mm higher than its neighbours",
     "A real joint turns only under power, its brake opened by command: with the power off the brake holds it where it is. Before the brake of J2 or J3 is opened, the arm is propped or held. The printed dummies of the trial build turn by hand",
     "Before the wires through a joint are clamped on its far side, the joint is turned to its zero, until its zero pin goes in: a real joint is driven there. For J4, J5 is first turned 45° aside",
-    "A step that says something will be hidden is the last chance: pull each wire by hand, and measure from the earth lug to the bare metal with a meter, before going on",
+    "A step that says something will be hidden is the last chance: pull each wire by hand, and measure with a meter from the earth lug to the bare metal and to the joint's housing, before going on: well under 1 Ω",
 ]
 
 [[step]]
@@ -22,7 +22,7 @@ do = "With real joints, before anything is screwed together: each joint alone on
 adds = []
 
 [[step]]
-do = "Screw the four posts onto the base plate from below, M8 x 25, thread glue on them, 25 N·m"
+do = "Screw the four posts onto the base plate from below, M8 x 25, thread glue on them, 12 N·m"
 adds = ["base plate", "base post 1", "base post 2", "base post 3", "base post 4"]
 screws = ["posts to base plate"]
 [[step]]
@@ -50,7 +50,7 @@ adds = ["J1"]
 screws = ["base joint to top plate"]
 [[step]]
 takes = ["top plate"]
-do = "The top plate onto the posts, its stop screw to the front. The plate fits four ways and only this one is right. Four screws, M8 x 25, thread glue on them, 25 N·m"
+do = "The top plate onto the posts, its stop screw to the front. The plate fits four ways and only this one is right. Four screws, M8 x 25, thread glue on them, 12 N·m"
 adds = []
 screws = ["top plate to posts"]
 [[step]]
@@ -75,7 +75,7 @@ do = "The shoulder joint into the upright from behind, its sockets down, screws 
 adds = ["J2"]
 screws = ["shoulder joint to bracket"]
 [[step]]
-do = "J2's plugs, its T and tap, the clamp on its back, still open. The two stop rings onto their screws, glued to the bracket"
+do = "J2's plugs, its T and tap, the clamp on its back, still open: one printed piece with the carrier on the foot's rear edge. The two stop rings onto their screws, glued to the bracket"
 adds = ["J2 plug, power", "J2 plug, cap", "J2 plug, CAN", "J2 plug, CAN 2", "J2 plug, safety", "J2 plug, safety 2", "trunk T, shoulder", "wires, tap to J2",
         "wire clamp, shoulder joint's back", "stop ring 2", "stop ring 3", "T board, shoulder", "T board carrier, shoulder", "T board carrier, shoulder, foot"]
 [[step]]
@@ -85,7 +85,7 @@ adds = ["upper arm"]
 screws = ["elbow's stop in the upper arm"]
 [[step]]
 takes = ["upper arm"]
-do = "The spacer and the upper arm onto the shoulder joint, the spacer's key along the arm and between the two stop rings, screws from outside. A turned plug through both bores centres the arm while they are tightened; then it comes out, the wires go through and the clamp behind the joint is closed"
+do = "The spacer and the upper arm onto the shoulder joint, the spacer's key along the arm and between the two stop rings, screws from outside. The thick end of the turned plug through both bores centres the arm while they are tightened; then it comes out, the wires go through and the clamp behind the joint is closed"
 adds = ["upper arm spacer", "wires, through the shoulder joint"]
 screws = ["upper arm to shoulder joint"]
 [[step]]
@@ -93,8 +93,8 @@ do = "The elbow joint into the upper arm from outside, its sockets towards the f
 adds = ["J3"]
 screws = ["elbow joint to upper arm"]
 [[step]]
-do = "The elbow's stop ring over the end of its screw, glued to the arm. The forearm onto the elbow joint, centred by its plug like the upper arm; no wire goes through the elbow before that"
-adds = ["stop ring 4", "forearm"]
+do = "The elbow's two stop rings over the end of its screw, one on the other, glued to the arm and to each other. The forearm onto the elbow joint, centred by the plug's thin end; no wire goes through the elbow before that"
+adds = ["stop ring 4", "stop ring 5", "forearm"]
 screws = ["forearm to elbow joint"]
 [[step]]
 do = "On the forearm's bar: the converter on its heat pad, with what is soldered to its pins, its four screws without washers, the clamp, the earth lug"
@@ -106,7 +106,7 @@ adds = ["forearm end wall", "J4"]
 screws = ["J4 to end wall"]
 [[step]]
 apart = "wrist"
-do = "Wrist bracket 1 onto J4, centred by the forearm's plug while its screws are tightened, as every part on a wrist joint: it hides J4's screws"
+do = "Wrist bracket 1 onto J4, centred by the same end of the plug while its screws are tightened, as every part on a wrist joint: it hides J4's screws"
 adds = ["wrist bracket 1"]
 screws = ["wrist bracket 1 to J4"]
 [[step]]
@@ -160,9 +160,9 @@ adds = ["J4 plug, power", "J4 plug, CAN", "J4 plug, safety", "wires, power to J4
 do = "The forearm board on its standoffs over all of it, with everything that ends on it"
 adds = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4", "forearm board", "forearm board, ear 1", "forearm board, ear 2"]
 [[step]]
-do = "On the upper arm's outer face: the clamp, the earth lug, the wires between the two rows of threads, the elbow's T beside them. J3's plugs and its tap, the clamp on its back"
+do = "On the upper arm's outer face: the clamp, the earth lug, the wires between the two rows of threads, the elbow's T beside them. J3's plugs and its tap, the clamp on its back: one printed piece with its bridge, two screws in the arm"
 adds = ["wire clamp, upper arm's shoulder end", "earth lug, upper arm", "wires, shoulder joint to elbow joint", "trunk T, elbow", "T board, elbow",
-        "J3 plug, power", "J3 plug, cap", "J3 plug, CAN", "J3 plug, CAN 2", "J3 plug, safety", "J3 plug, safety 2", "wires, tap to J3", "wire clamp, elbow joint's back"]
+        "J3 plug, power", "J3 plug, cap", "J3 plug, CAN", "J3 plug, CAN 2", "J3 plug, safety", "J3 plug, safety 2", "wires, tap to J3", "wire clamp, elbow joint's back", "elbow bridge, foot 1", "elbow bridge, foot 2", "elbow bridge, post 1", "elbow bridge, post 2", "elbow bridge, arm 1", "elbow bridge, arm 2"]
 [[step]]
 do = "Check every joint's zero with its zero pin once more, and store it. Then each joint from stop to stop: the printed dummies by hand; real joints slowly under power, or by hand with the brake opened by command and the arm held"
 adds = []

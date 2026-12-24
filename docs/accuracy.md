@@ -21,7 +21,7 @@ Everything else stays in the general class (ISO 2768-m). That keeps risk and pri
 | Fit of each pocket and rim that centres a joint | six pockets, one rim | H7; H9 for J6's | the joint centres and still slides in |
 | Flatness of each face an output sits on | six faces | 0.01 mm, as EYOU asks for PHU joints | the output bearing is loaded evenly |
 | **A part's two seats square or parallel to each other** | every part that sits on one joint and holds the next | within 0.05 mm over the seat | worth the most of all: without it the error at the tool doubles |
-| The hole a centring plug sits in | the upper arm at the shoulder joint, the forearm at the elbow, the wrist's three parts | H8, and the screw pattern is placed from it | the plug is all that centres these parts |
+| The hole the centring plug sits in | the upper arm at the shoulder joint, the forearm at the elbow, the wrist's three parts | H8, and the screw pattern is placed from it | the plug is all that centres these parts |
 | Holes a pin slides in | the zero pins, both sides, and the two reference holes in the base plate (needle rollers, a hair under size): H7. The hotend's two pins in the tool flange (pins of m6): F7 | as given | a pin finds the same place each time and still goes in by hand |
 | Holes a pin is pressed into (pins of m6) | the pins in the hotend's tool plate | N7 | the pin stays |
 | The tongue on the forearm's end wall, and the slot between the fork's sides | end wall 43.8 wide, fork 44.0 | ±0.05 each | 0.1 mm of air on each side: it goes in by hand and carries the wrist while it is screwed on |

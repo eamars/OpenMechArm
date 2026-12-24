@@ -16,7 +16,8 @@ WIRE_EDGE = 1.0             # bevel on the open mouth of a hole that wires pass;
 # Hard stops of the base, shoulder and elbow: a thick polyurethane ring on a hardened pin, at the elbow on an M8 screw,
 # which a flat face on the other part runs into. `python sim/dynamics.py stops` has the energy
 STOP_PIN = 8.0              # an M8 screw's thread
-STOP_RING = {"J1": (28.0, 7.5, "80A"), "J2": (28.0, 7.5, "80A"), "J3": (35.0, 15.0, "70A")}     # outside Ø, length, hardness
+STOP_RING = {"J1": (30.0, 7.5, "80A"), "J2": (30.0, 7.5, "80A"), "J3": (30.0, 15.0, "80A")}     # outside Ø, length, hardness
+STOP_RING_HIGH = 7.5        # one ring; at the elbow two lie on each other
 STOP_RING_OFF = {"J1": 1.2, "J2": 1.2, "J3": 0.3}       # how far each ring stands off the face its pin stands on; at the shoulder over a screw head beside it
 
 # ================================================================ the wrist (docs/mechanics.md)
@@ -140,7 +141,7 @@ KEY = (40.0, 70.0, 19.5)            # from, to (from the shoulder's axis, along 
                                     # that axis, clear of the joint's screw heads: so its corners reach under the whole width of the rings
 KEY_THICK, KEY_CLEAR = 8.0, 1.5     # what is left between it and the bracket's front
 KEY_CORNER = 6.0                    # radius of the two corners where the web leaves the spacer's round
-KEY_PIN_R, KEY_PIN_ANGLE = 56.0, 42.5       # the two stop screws, M8 x 25 from behind: degrees below level, on both sides. The head lies on the back, clear of the foot's wall
+KEY_PIN_R, KEY_PIN_ANGLE = 56.0, 44.0       # the two stop screws, M8 x 25 from behind: degrees below level, on both sides. The head lies on the back, clear of the foot's wall
 KEY_FREE = 5.0              # so far in from the back the hole is wide, that the head can pull; then 12 of thread. The end stands 8 out in front
 FOLD_AT = 168.0             # from the elbow's axis
 FOLD_LONG, FOLD_SINK, FOLD_THREAD = 40.0, 8.5, 13.0     # the screw; how deep its head's recess is; the tapped end of its hole. Before that it is wide
@@ -164,7 +165,7 @@ SLOT_OUT = (20.0, 27.0)     # the cable's slot from the bore, sideways, round at
 RIB = 5.5                   # how thick those walls are
 
 # The base turn's stop: the ring's screw stands in the top plate in front, a lug hangs under the foot behind
-TURN_PIN_AT = 54.0          # M8 x 25 from below, before the joint hangs there: its end stands 10 out on top, 1 mm under the foot
+TURN_PIN_AT = 55.0          # M8 x 25 from below, before the joint hangs there: its end stands 10 out on top, 1 mm under the foot
 TURN_LUG = (45.0, 55.0, 6.0)            # from, to (from the axis), half its width
 TURN_LUG_CLEAR = 1.0                    # above the top plate
 

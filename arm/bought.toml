@@ -133,7 +133,7 @@ mass = 0.012
 name = "trunk T, shoulder"
 not_with = "boards"
 on = "J1"
-box = [[17.0, -51.6, 166.0], [36.0, -42.9, 204.0]]
+box = [[17.0, -54.5, 166.0], [36.0, -45.8, 204.0]]
 mass = 0.012
 [[shape]]
 name = "trunk T, elbow"
@@ -161,15 +161,13 @@ fitted = "boards"
 box = [[16.5, -61.4, 162.0], [38.5, -45.8, 208.0]]
 mass = 0.015
 [[shape]]
-name = "T board carrier, shoulder"  # printed, one piece with the wire clamp on the foot under it: a plate behind the board, 2 thick
+name = "T board carrier, shoulder"  # printed, one piece with the wire clamp on the foot under it and the one on the joint's back: a plate behind the T, 2 thick
 on = "J1"
-fitted = "boards"
 box = [[16.5, -45.8, 151.0], [38.5, -43.8, 208.0]]
 mass = 0.006
 [[shape]]
 name = "T board carrier, shoulder, foot"    # a third screw beside the clamp's two, so that the carrier does not rock
 on = "J1"
-fitted = "boards"
 box = [[9.0, -45.8, 135.0], [19.0, -41.0, 147.0]]
 mass = 0.001
 [[shape]]
@@ -497,13 +495,43 @@ mass = 0.004
 name = "wire clamp, shoulder joint's back"
 on = "J1"
 frame = "J2 rear"
-box = [[-16.0, -14.0, 0.0], [10.0, 14.0, 8.0]]
+box = [[-16.4, -14.0, 0.0], [10.0, 14.0, 8.0]]
 mass = 0.005
 [[shape]]
 name = "wire clamp, upper arm's shoulder end"
 on = "J2"
 box = [[10.0, 77.0, 179.0], [22.0, 95.0, 203.0]]
 mass = 0.005
+[[shape]]
+name = "elbow bridge, foot 1"      # printed, one piece with the clamp on the elbow joint's back: a foot and a post on each side of the wires
+on = "J2"
+box = [[236.0, 77.0, 171.0], [248.0, 81.0, 181.0]]
+mass = 0.0005
+[[shape]]
+name = "elbow bridge, foot 2"
+on = "J2"
+box = [[236.0, 77.0, 201.0], [248.0, 81.0, 211.0]]
+mass = 0.0005
+[[shape]]
+name = "elbow bridge, post 1"
+on = "J2"
+box = [[248.0, 77.0, 171.0], [257.0, 128.5, 181.0]]
+mass = 0.005
+[[shape]]
+name = "elbow bridge, post 2"
+on = "J2"
+box = [[248.0, 77.0, 201.0], [257.0, 128.5, 211.0]]
+mass = 0.005
+[[shape]]
+name = "elbow bridge, arm 1"
+on = "J2"
+box = [[257.0, 120.5, 173.5], [280.5, 128.5, 181.0]]
+mass = 0.0015
+[[shape]]
+name = "elbow bridge, arm 2"
+on = "J2"
+box = [[257.0, 120.5, 201.0], [280.5, 128.5, 205.9]]
+mass = 0.001
 [[shape]]
 name = "wire clamp, elbow joint's back"
 on = "J2"
@@ -620,17 +648,17 @@ name = "forearm board"      # not a drawn board but all the room there is for it
                             # ends where the end wall does, sideways and outwards, and 20 short of J4's plugs, for fingers. What is to be on
                             # it: docs/electrics.md. Its standoffs stand in the bar's rows of threads, beside the converter
 on = "J3"
-box = [[254.0, -46.0, 145.0], [385.0, -6.0, 237.0]]
+box = [[254.0, -47.5, 145.0], [385.0, -7.5, 237.0]]
 mass = 0.12                 # assumed
 [[shape]]
 name = "forearm board, ear 1"
 on = "J3"
-box = [[385.0, -10.0, 151.0], [400.0, -6.0, 162.0]]
+box = [[385.0, -11.5, 151.0], [400.0, -7.5, 162.0]]
 mass = 0.001
 [[shape]]
 name = "forearm board, ear 2"
 on = "J3"
-box = [[385.0, -10.0, 220.0], [400.0, -6.0, 231.0]]
+box = [[385.0, -11.5, 220.0], [400.0, -7.5, 231.0]]
 mass = 0.001
 [[shape]]
 name = "forearm board, at the converter's pins"   # the converter's nine pins stand 4.6 out of it (its sheet) and end below the board's room: a
@@ -641,22 +669,22 @@ mass = 0.01
 [[shape]]
 name = "forearm board, standoff 1"
 on = "J3"
-box = [[297.25, -6.0, 153.75], [302.75, 22.5, 159.25]]
+box = [[297.25, -7.5, 153.75], [302.75, 22.5, 159.25]]
 mass = 0.002
 [[shape]]
 name = "forearm board, standoff 2"
 on = "J3"
-box = [[297.25, -6.0, 222.75], [302.75, 22.5, 228.25]]
+box = [[297.25, -7.5, 222.75], [302.75, 22.5, 228.25]]
 mass = 0.002
 [[shape]]
 name = "forearm board, standoff 3"
 on = "J3"
-box = [[392.25, -6.0, 153.75], [397.75, 22.5, 159.25]]
+box = [[392.25, -7.5, 153.75], [397.75, 22.5, 159.25]]
 mass = 0.002
 [[shape]]
 name = "forearm board, standoff 4"
 on = "J3"
-box = [[392.25, -6.0, 222.75], [397.75, 22.5, 228.25]]
+box = [[392.25, -7.5, 222.75], [397.75, 22.5, 228.25]]
 mass = 0.002
 
 [[shape]]

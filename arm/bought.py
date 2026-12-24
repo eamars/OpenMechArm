@@ -38,7 +38,7 @@ FITTINGS = ((), ("gripper", "camera"), ("gripper", "wired camera"), ("hotend",),
 
 # the first word that fits gives the colour, in Fusion and in the simulator
 COLOURS = [("cap over", (.75, .75, .78)), ("camera", (.2, .45, .9)), ("sensor", (.3, .8, .3)), ("plug, cap", (.95, .85, .2)), ("plug", (.95, .55, .1)),
-           ("earth", (.3, .8, .3)), ("clamp", (.95, .85, .2)), ("strap", (.95, .85, .2)), ("saddle", (.95, .85, .2)), ("wire clip", (.95, .85, .2)), ("cradle", (.95, .85, .2)), ("trunk", (.95, .85, .2)), ("lead", (.85, .1, .1)), ("wires", (.85, .1, .1)),
+           ("earth", (.3, .8, .3)), ("clamp", (.95, .85, .2)), ("strap", (.95, .85, .2)), ("saddle", (.95, .85, .2)), ("wire clip", (.95, .85, .2)), ("cradle", (.95, .85, .2)), ("bridge", (.95, .85, .2)), ("trunk", (.95, .85, .2)), ("lead", (.85, .1, .1)), ("wires", (.85, .1, .1)),
            ("stop ring", (.9, .4, .1)), ("heater", (.9, .3, .1)), ("nozzle", (.85, .65, .2)), ("board", (.1, .55, .3)), ("converter", (.1, .55, .3)),
            ("screw", (.6, .62, .66)), ("pin", (.6, .62, .66)), ("", (.35, .36, .4))]
 
@@ -117,7 +117,9 @@ def _stops(joints):
         rod = lambda n, a, b, d, bore, density, **more: dict(
             name=n, on=on, hot=None, kind="cylinder", ends=(foot + a * along, foot + b * along), d=d, bore=bore,
             mass=density * np.pi / 4 * (d ** 2 - bore ** 2) * (b - a), **more)
-        yield rod(f"stop ring {i}", D.STOP_RING_OFF[name], D.STOP_RING_OFF[name] + high, d, D.STOP_PIN, 1.2e-6, stops=name)
+        for k in range(round(high / D.STOP_RING_HIGH)):
+            low = D.STOP_RING_OFF[name] + k * D.STOP_RING_HIGH
+            yield rod(f"stop ring {i + k}", low, low + D.STOP_RING_HIGH, d, D.STOP_PIN, 1.2e-6, stops=name)
 
 
 def _screws(joints):

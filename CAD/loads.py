@@ -122,7 +122,7 @@ def main() -> int:
     out.append(("base", "base joint's ring screws slipping, 12 x M3 on Ø84", big_torque, 12 * f3 * FRICTION * 0.042, "N·m"))
     post_r = D.POST_AT * math.sqrt(2) / 1000        # m, a post's distance from the axis
     post_len = (by_name["J1"]["output_face"][2] - j2["ring_to_output"] - D.TOP_POCKET - D.BASE_PLATE[2]) / 1000
-    f8 = preload("M8", "8.8")
+    f8 = D.FOLD_TORQUE / (.2 * 8 / 1000)          # drawn to 12 N·m like the stops' screws: the wrench goes no further
     post_end = lambda torque: torque / (4 * post_r) * post_len / 2      # N·m at each end of a post
     out.append(("base", "a post pulled by the base bearing's limit, one M8 each end", big_tilt / (2 * 2 * D.POST_AT / 1000), f8, "N"))
     out.append(("base", "a post's end lifting at one edge, base joint driving at its peak", post_end(j2["peak_torque"]), f8 * D.POST_D / 8000, "N·m"))

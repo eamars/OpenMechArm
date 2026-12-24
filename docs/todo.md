@@ -7,11 +7,12 @@ The one list. A line goes when it is done; git keeps it. What has to be bought a
 - [ ] The look is with the owner ([`looks.md`](looks.md)). Until it is settled, only what the new motors force is redrawn.
 - [ ] The skin is designed again (owner, 2026-12-24); the old covers are out. **Before the metal is ordered:** only the upper arm and the forearm have threads to spare for it, the other parts need holes. With it: seats for two small fans, 1.5 mm to the boards, and the loads summed again with its weight.
 - [ ] The Fusion model follows the STEP files: it still has the old upper arm, its lid, the old forearm and the covers.
-- [ ] The review of fasteners and small parts, with the owner ([`fasteners.md`](fasteners.md)). Closed when each point there is decided and drawn.
+- [ ] The review of fasteners and small parts, with the owner ([`fasteners.md`](fasteners.md)). What is left: the nuts and washers under the bench, and the tools' and cameras' screws. Closed when each is decided and drawn.
 - [ ] The owner weighs the three brackets' third clampings again, and wrist bracket 2's fourth.
 - [ ] The finishing pass on the milled parts, once every part's bulk shape is settled (owner, 2026-12-24): the edges that wires bend over. On the tool flange these are the ends of its two slots at the rim: a 1 mm bevel there. Until then `check.py` has that one check red. With it: the shoulder bracket's two front edges, which sweep over the base, and the 0.5 mm lead-in of its rim; wrist bracket 1's bevels, whose ends leave two slivers 0.6 mm wide. Closed when no wire lies against a sharp edge (`python CAD/room.py`).
 - [ ] Shop drawings, with the notes of [`mechanics.md`](mechanics.md) and the table of [`accuracy.md`](accuracy.md). An independent reviewer checks each against the STEP file and the joint's drawing.
-- [ ] The two kinds of centring plug drawn and ordered with the parts.
+- [ ] The centring plug, one piece with two ends, drawn and ordered with the parts.
+- [ ] The bench measured (the owner): how thick its top and the steel strips under it are. With strips of 8 mm or more the M8 are screwed into threads there, and the nuts and washers go ([`fasteners.md`](fasteners.md)). The screws have to be 20 mm longer than the bench top is thick.
 - [ ] The rules for milled parts: written up as the skill `design-for-cnc`. Closed when the owner has read it and agrees.
 
 ## 2. Things that are only outlines yet
@@ -20,13 +21,9 @@ The one list. A line goes when it is done; git keeps it. What has to be bought a
 - [ ] The shoulder cameras' cables, and those of the low ones, drawn.
 - [ ] A holder or clamp within 30 mm of each friction plug, and that rule in `CAD/room.py`.
 - [ ] The tool plug's printed holder: it also has to clamp the wires in the tool flange's slot, as the steel clip there is gone.
-- [ ] What holds the clamps on the backs of J2 and J3. EYOU's M2 threads there are 3 mm deep (outline drawings) and its manuals do not say what they may carry, so it is a printed bridge.
 - [ ] Small pieces that have no line in `BOM.csv` yet (found 2026-12-24). Each gets one, or a reason why not:
-  - the forearm board: its four standoffs, about 28 mm long, and the screws on top of them
   - the gripper: the pinion between its two racks, and the screws of its motor, rail and fingers
   - the cameras: the screws that hold each to its mount, once the camera is chosen
-  - the power box: wire ferrules, end stops for the rails, an earth terminal, bridges between terminals, the screws of the supply and the braking module, and what hangs the box under the bench
-- [ ] Fewer M3 lengths: five now (6, 8, 10, 20, 25), perhaps four.
 - [ ] Each of our boards laid out inside its room (the owner).
 - [ ] A thin sleeve over the four safety wires through the bores of J1 to J3, so that the trunk cannot rub through to them. It fits: J1 would be 38 % full.
 

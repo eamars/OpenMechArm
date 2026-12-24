@@ -1,21 +1,24 @@
 # How each thing is held that has no screw of its own in CAD/mounts.py. CAD/fit.py fails on anything that is in neither place.
 
 [[held]]
-things = ["stop ring 1", "stop ring 2", "stop ring 3", "stop ring 4"]
+things = ["stop ring 1", "stop ring 2", "stop ring 3", "stop ring 4", "stop ring 5"]
 by = "on their screws' threads, glued to the part"
 [[held]]
 things = ["bush in the base plate", "slip ring", "slip ring, holder", "wire clamp, base"]
 by = "their flange, which has two screws; the wire clamp stands on the bush"
 [[held]]
-things = ["wire clamp, shoulder joint's back", "wire clamp, elbow joint's back", "trunk T, shoulder"]
-by = "EYOU's M2 threads in the joint's back. Whether they hold is tried on the first joint; until then double-sided foam tape, or a printed bridge"
+things = ["wire clamp, shoulder joint's back", "trunk T, shoulder"]
+by = "one printed piece with the carrier on the shoulder bracket's foot"
+[[held]]
+things = ["wire clamp, elbow joint's back", "elbow bridge, post 1", "elbow bridge, post 2", "elbow bridge, arm 1", "elbow bridge, arm 2"]
+by = "one printed piece with the bridge's two feet on the upper arm, which have a screw each"
 [[held]]
 things = ["camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, open side", "camera yoke, post, open side",
           "camera yoke, boom, upper arm's side", "camera yoke, post, upper arm's side"]
 by = "one printed piece with the yoke's root, which has two screws"
 [[held]]
 things = ["base camera post, open side, column", "base camera post, upper arm's side, column"]
-by = "one printed piece with the post's foot, which has two screws and a pin"
+by = "one printed piece with the post's foot, which has two screws"
 [[held]]
 things = ["T board carrier, shoulder", "T board, shoulder"]
 by = "the carrier is one printed piece with the wire clamp on the shoulder bracket's foot, on that clamp's two screws and a third beside them; the board on two M3 inserts in the carrier"

@@ -35,8 +35,6 @@ A thread holds but does not locate: there is about 0.2 mm of play round a screw.
 | Washers | Job | Proposal |
 |---|---|---|
 | 8 M8 under the bench | spread the load | go with the nuts |
-| 6 toothed M3, one under a screw of each joint | earth the joint's shell | probably none: the teeth bite our part, not the shell, which is reached through the screw's thread either way. Measured on the first joint, thread glue on |
-| 7 toothed M3 under the earth lugs | earth each part | the same measurement decides |
 
 ## Where the design trusts a printed part's position
 
@@ -47,7 +45,7 @@ on the shoulder bracket's foot passes 1.0 mm over the end of J1's stop screw. Th
 
 ## What it adds up to
 
-Screws, nuts, washers and pins take 13 lines of the BOM; before the first of these parts was done it was 28. With the bench's nuts and washers gone it is 11.
+Screws, nuts, washers and pins take 10 lines of the BOM; before the first of these parts was done it was 28. With the bench's nuts and washers gone it is 8.
 
 Gone from the upper arm and the forearm (2026-12-24):
 
@@ -58,7 +56,7 @@ Gone from the upper arm and the forearm (2026-12-24):
 - the four washers under the converter: its sheet asks for none
 - the lid with its 17 screws and two nuts
 
-Gone from the bracket between J4 and J5: the countersunk M3 x 6 in its wire strap. Now M3 x 8 cap heads on ears 2 mm thick. The same strap sits on the next
+Gone from the bracket between J4 and J5: the countersunk M3 x 6 in its wire strap. Now M3 x 10 cap heads on ears 2 mm thick. The same strap sits on the next
 bracket, so the countersunk screws are gone from the arm.
 
 Gone from the tool flange:
@@ -71,7 +69,7 @@ Gone from the tool flange:
 Gone from the shoulder bracket (2026-12-24):
 
 - the two pressed pins of the shoulder's stops: M8 x 25 from behind, the rings on their thread
-- the base's own stop ring: all three rings at the base and the shoulder are one kind
+- the base's own stop ring: it takes the shoulder's
 - the twelve M3 x 12 that hold the shoulder joint: M3 x 10, their heads sunk 2 mm
 - the camera yoke's pin and its two M3 x 16: M3 x 10, further apart
 
@@ -87,6 +85,13 @@ Gone from the base (2026-12-24):
 Gone from the whole arm: the Ø3 zero pin. The Ø4 x 60 of the big joints now does all six. At J5 and J6 its holes sit in another place than the Ø3's did, or less
 than 1 mm of metal would be left beside them.
 
-Still on all of them: a toothed washer under each earth lug and under one ring screw of J3, J4, J5 and J6. The first joint on the bench decides them.
+Gone from the whole arm (2026-12-24, last round):
 
-**Only worked out,** to be drawn first: everything still open above.
+- M3 x 6 and M3 x 8: M3 x 10, as every place has the metal for it. M3 comes in 10, 20 and 25
+- the thirteen toothed washers: the metal is bare, and a tightened screw's thread joins lug, housing and metal. A meter shows it at every lug
+- the elbow's own stop ring: two of the same Ø30 x 7.5 rings on each other. One kind for all three stops, so one squeezed in a vice stands for all
+- the gauge block for the elbow's stop: the screw's length sets it
+- the M2 screws or foam tape behind J2 and J3: each clamp is one printed piece with a bridge to our own metal
+- one of the two centring plugs: one plug with two ends
+
+Every M8 is drawn to 12 N·m: the torque wrench goes no further, and the posts hold with x1.6. **No shims anywhere:** the four posts are made one length, as a set.
