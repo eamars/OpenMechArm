@@ -60,7 +60,7 @@ Everything below runs with `.venv\Scripts\python.exe`.
 | `sim/apps/shell_tray.py find` | the arm finds the block of ten shells by touch |
 | `toolpath/generate.py <part.stl or part.step>` | a printing path for a part: curved layers and the arm's motion. `toolpath/draw.py` makes a picture of it |
 | `sim/apps/film.py film.mp4 <motion> <motion>@200` | one film of several motions, with the print growing; `@200` shows one 200 times faster |
-| `sim/bus_check.py` | EYOU's joints simulated on their CAN lines: do they answer as EYOU's papers say, and does the arm keep its rules through them |
+| `sim/bus_check.py` | the control board's firmware on simulated EYOU joints: does the arm keep its rules when a joint, a wire, the computer or the board itself fails |
 | `arm/bom.py` | is the bill of materials complete, and what in it is not chosen yet |
 | `arm/wiring.py list` | the wires to cut |
 
@@ -74,6 +74,7 @@ One check fails for now: two camera wires lie against an edge of the tool flange
 | [`CAD/`](CAD/) | the arm's own parts: sizes in [`dims.py`](CAD/dims.py), the scripts that draw them, their STEP files, and the checks on them |
 | [`sim/`](sim/) | the simulator, built from the two above, the jobs in [`sim/apps/`](sim/apps/), and EYOU's joints simulated on their CAN lines |
 | [`toolpath/`](toolpath/) | the slicer for curved layers, with its settings in [`settings.toml`](toolpath/settings.toml) |
+| [`Firmware/`](Firmware/) | the firmware, one folder a board. [`control/`](Firmware/control/) is the board that leads the six joints; its [`build.py`](Firmware/control/build.py) builds it for the PC |
 | [`Hardware/vendor/`](Hardware/vendor/README.md) | EYOU's own files for the joints: models, drawings, manuals, CAN library and firmware |
 | [`Hardware/boards/`](Hardware/boards/) | the arm's own circuit boards as KiCad projects. So far it holds their check: KiCad's rules, and whether a board fits the room the arm keeps for it |
 | [`BOM.csv`](BOM.csv) | what to buy, print and have made, one line for each part, as far as the design is settled |
