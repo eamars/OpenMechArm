@@ -67,7 +67,7 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 ## One interface for every tool
 
 - **ISO 9409-1-50-4-M6** pattern on the tool flange. It was drawn from memory of the standard: check it against the standard or a bought tool before the metal is ordered.
-- **Our own tools:** two pins and three captive M6 hand screws, plug XT30(2+2) for 24 V and CAN.
+- **Our own tools:** three M6 x 16 screws and a 5 mm key, the hotend on two pins as well, plug XT30(2+2) for 24 V and CAN.
 - **Each tool answers on CAN C with its own number.** The controller loads its weight, tip and limits, and refuses an unknown one.
 - **Not automatic.** A self-locking changer adds weight at the wrist. The ISO pattern keeps that open.
 - **Gripper first** (owner): our own, on a Damiao DM-J4310-2EC motor. A spring closes the jaws, so a filled cup stays held when the power goes. A ledge under the cup's handle keeps it upright.

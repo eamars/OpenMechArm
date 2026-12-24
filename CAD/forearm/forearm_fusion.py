@@ -107,7 +107,7 @@ def end_wall(j3, j4, p4):
     for y, zz in _wall_places(j4, WALL_SCREWS):
         s.cut_cyl([back - 1, y, zz], [front + 1, y, zz], M3_HOLE)
     p = pf.zero_at(j4, front)                           # J4's zero pin comes through wrist bracket 1 and ends at the joint's ring
-    s.cut_cyl(pf.add(p, [1, 0, 0], 1), pf.add(p, [-1, 0, 0], SEAT + 1), ZERO_PIN_WRIST)
+    s.cut_cyl(pf.add(p, [1, 0, 0], 1), pf.add(p, [-1, 0, 0], SEAT + 1), ZERO_PIN)
     return s
 
 

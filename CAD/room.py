@@ -6,7 +6,7 @@ Run:  python CAD/room.py          (well under a minute)
            With each tool, camera and slip ring. Wires too: they may only run into plugs, clamps and boards
   plugs    each plug on a joint's back comes straight out with the covers off, its neighbours still in; with the
            covers on, its wires have the room they need behind it to turn away
-  keys     a key gets onto each hand screw of the tool, with room to turn it and for the screw to come out
+  keys     a key gets onto each screw of the tool, with room to turn it and for the screw to come out
   heat     what gets hot keeps its distance from everything but its own mount
   sight    the wrist camera sees what the tool works on: nothing stands between, and it is well inside the picture
   edges    no wire lies against a sharp edge of the metal
@@ -37,9 +37,9 @@ CUTS = .5               # mm³: less is a touch
 WIRES_ENTER = ("plug", "trunk T", "wire clamp", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "T board", "supply board", "flange board",
                "slip ring", "wires")      # by their names
 HELD = .3               # mm: nearer than this counts as standing on it
-KEY = (6.0, 22.0, 5.0, 70.0)            # a 4 mm hex key (ISO 2936) with room round it: across, short arm above the head, across, long arm
+KEY = (7.0, 28.0, 6.0, 80.0)            # a 5 mm hex key (ISO 2936) with room round it: across, short arm above the head, across, long arm
 SHARP, TOUCHES = 70.0, .6       # an edge whose faces turn by more than this many degrees; nearer than this, mm, a wire may rub on it
-BACK_OUT = 9.0          # mm a hand screw rises when it is undone
+BACK_OUT = 9.0          # mm a tool's screw rises when it is undone
 # what stands on or in one another by design
 TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater", "nozzle"), ("camera, Wi-Fi", "camera bracket"), ("camera bracket", "camera bracket, web 1"), ("camera bracket", "camera bracket, web 2"), ("camera, wired", "camera bracket"), ("camera, wired", "camera, wired, USB plug"), ("hotend, frame", "hotend, frame, plate"),
             *((f"{t}, tool plate", f"{t}, tool plate, lobe {i}") for t in ("gripper", "hotend") for i in (1, 2, 3, 4)),
@@ -96,11 +96,11 @@ def held(items, around):
 
 
 def keys(items, around):
-    """Hand screws no key can turn or that cannot come out."""
+    """Tool screws no key can turn or that cannot come out."""
     wrong, all_ = [], around + [(s["name"], o, bound(o)) for s, pieces in items for o in pieces]
     wide, short, thick, long = KEY
     for s, _ in items:
-        if "hand screw" not in s["name"]:
+        if "tool screw" not in s["name"]:
             continue
         a, b = s["ends"]
         out = (b - a) / np.linalg.norm(b - a)

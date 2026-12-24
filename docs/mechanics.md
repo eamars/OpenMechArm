@@ -19,6 +19,9 @@ print them from the drawn parts (`python check.py -v`). The main ones are in the
 | Holes on the forearm | four M3 threads for the board, at the corners of 95 x 69 mm, and two on each side of the fork | the bar has no room beside the converter, so the board stands on posts at its two ends. One printed piece on two screws at the elbow holds the wires at both ends of the bar |
 | Forearm's end | two pieces: the bar and an end wall with six M3 x 20. A tongue on the wall lies between the fork's two sides; no pins | in one piece a cutter would have to reach 165 mm along the bar to make J4's seat |
 | Brackets | each from one block | bolted plates come out heavier, or weak where a thin edge has to carry bending |
+| The bracket between J4 and J5 | its leg on J4 narrows from 75 mm to a round end of 60. Both legs stay 12 thick | the load runs from J4's screws towards J5, so the metal beyond them only weighed: 23 g less. Thinner legs would cost twice as much give for each gram as a slimmer forearm. The motors set the rest: J5's Ø70 ring the height, and the legs are too short for a waist |
+| The bracket between J5 and J6 | a plain angle: a floor 9 thick and 66 wide, and a head round J6's ring that narrows to it. No side walls | it hardly adds to the give at the tool, so strength and room set it. Side walls weighed 19 g for 0.002 mm. A thicker floor meets J6's ring, a wider one the other bracket at J5's full bend |
+| Tool flange | J6's own outline, 70 mm round, with a small lobe at each of the three tool screws. Both wire slots run straight out over the rim | those screws stand 34.5 mm out, because their heads have to clear the gripper's motor. Everything else lies over J6. A full 80 mm disc weighed 22 g more, and nothing needed that metal (owner, 2026-12-24) |
 | Bought tube for the forearm | dropped | friction alone would have set its turn and its length |
 | Finish on the metal | none: as machined | any finish moves the fits (owner, 2026-12-23) |
 | Accuracy | may be relaxed: this is for learning, not production | owner, 2026-12-22 |
@@ -56,12 +59,13 @@ the parts without a rim go against its advice. If that turns out to matter, in o
 - **How stiff the rubber is, is assumed.** One ring squeezed in a vice on a scale settles it.
 - **J1's and J2's pins are pressed into the bare parts,** never through a mounted joint: that takes more force than its bearing allows.
 - **J4, J5 and J6 have no stop.** J4 and J6 are held to ±170° in software. More than ±180° is not safe: after a power cut the output encoder only knows the angle within one turn.
-- **Zero:** a pin that slides through both sides of a joint, Ø4 at J1 to J3, Ø3 at the wrist.
+- **Zero:** a pin that slides through both sides of a joint, Ø4 x 60 at all six. It is a tool and comes out again. For J4's, J5 is first turned 45° aside.
 
 ## Rules for machining
 
 - **3-axis, from one side.** A second side needs a written reason, a third one says what it buys. `python CAD/machining.py` counts them, and prints the reasons.
-- **Three brackets take three clampings,** allowed for now by the owner. They are weighed once more before the metal is ordered: shoulder bracket, wrist bracket 1, wrist bracket 2.
+- **Two brackets take three clampings,** allowed for now by the owner: shoulder bracket, wrist bracket 1. **Wrist bracket 2 takes four:** the fourth is J5's seat, cut flat from below. In three, that seat would be cut by the side
+  of a cutter reaching 100 mm. All three brackets are weighed once more before the metal is ordered.
 - **Depth is not free.** A cutter standing twice as far out of its holder bends eight times as much. No seat and no small hole at the end of a long tool.
 - **Four end mills do nearly all of it:** Ø20, 10, 6, 4. Inside corners are drawn for them.
 - **Plate keeps its supplied face** where nothing locates on it. That saves turning the part over just to skim it.
@@ -76,7 +80,6 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 
 - 6061-T651. Faces that stay as supplied are named. The two bars are dimensioned from their inner face.
 - Every edge broken 0.2 to 0.5 mm. Every corner where three faces meet blunted to R1 by hand.
-- Tool flange: where a wire slot runs into the centre recess, the tip rounded to R0.5.
 - A 0.3 mm lead-in at the mouth of each joint pocket.
 - No burr where a hole comes out on a seat. On five of the six seats every hole does.
 - The spacer: both faces of its 4 mm disc flat and parallel, no burr.

@@ -7,9 +7,9 @@ them (outside Fusion). Millimetres. docs/mechanics.md says why the parts are as 
 # ================================================================ holes the parts share
 
 M3_TAP, M8_TAP = 2.5, 6.8   # drawn at the drill size; the shop taps them
-ZERO_PIN, ZERO_PIN_WRIST = 4.0, 3.0     # a pin through both sides of a joint finds its zero
+ZERO_PIN = 4.0              # a pin through both sides of a joint finds its zero
 ZERO_AT = {"J1": (50.0, 205.0), "J2": (50.0, 30.0), "J3": (44.0, 15.0),      # radius and angle of each zero pin
-           "J4": (30.5, 35.1), "J5": (30.5, 99.9), "J6": (30.0, 260.1)}         # half way between two of the ring's screws
+           "J4": (30.5, 125.1), "J5": (30.5, 234.9), "J6": (30.0, 125.1)}        # half way between two of the ring's screws, where both parts keep 1.5 mm or more round it
 WIRE_EDGE = 1.0             # bevel on the open mouth of a hole that wires pass; the other mouth lies on a joint, whose
                             # own bore is narrower, so no wire touches it
 
@@ -33,49 +33,42 @@ M3_HEAD_BORE = 6.5
 LAYER = 0.2                 # of the owner's printer
 M3_UNDER_HEAD = 6.0         # an M3 x 20 then has 5 mm in the thread
 CABLE_HOLE = 11.0           # over the joint's 10.8 mm bore: the plug that centres the forearm centres these parts too
+SLOT_CORNER = 2.0           # the upright corners where the tool flange's slots run out
 EDGE = 0.5                  # bevel on the other edges that wires lie across
 BLUNT = 3.0                 # outside corners that a hand can meet are rounded or cut off by this much
 
 # Bracket 1
-LEG = 75.0                  # height of both legs: the Ø70 pocket plus 2.5 mm of wall each side
+LEG = 75.0                  # height of the leg that holds J5: the Ø70 pocket plus 2.5 mm of wall each side
 J4_LEG = 12.0               # thickness of the leg on J4's output
-J4_LEG_FRONT, J4_LEG_CUT = 48.0, 6.5    # its upper and lower edges are cut off in front, to this height and this deep: J6's body passes there at J5's full bend
+J4_LEG_END = 30.0           # from the other leg's height it narrows to a round end of this radius. The load runs from the output screws towards
+                            # J5, so metal beyond them would only weigh
+J4_LEG_EDGE = 3.0           # its front edges are cut off by this much: bracket 2's rear end passes there at J5's full bend. That leaves
+                            # 1.7 mm of wall round the recesses of the outer screws' heads
 J5_POCKET = 7.0             # J5's ring sits deeper than the others', so that the leg holding it is 12 thick
 FILLET = 8.0                # inside corner between the legs: a Ø16 ball cutter leaves it in one pass
 SLOT_W, SLOT_L = 10.0, 20.0  # the cable's slot beside J5
 
-# Bracket 2. Its floor is narrower than J6: the low side walls stand where the joint's body is already round
+# Bracket 2: a plain angle, its floor on J5's output and its head round J6's ring
 FLOOR = 9.0                 # on J5's output: the screws' heads are flush with it
-CHANNEL = 33.0              # half its width
-SIDE = 4.0                  # the two side walls,
-SIDE_HIGH = 14.0            # and how high they stand on the floor
-SIDE_FROM = 6.0             # they start this far in front of J5's axis: behind it stand the wires' holder and the zero pin
+FLOOR_HALF = 33.0           # half its width: any wider, and it meets bracket 1 at J5's full bend. The head narrows to it from its round top
 GAP = 3.0                   # between J6's ring and the floor, on which the wires come out of J5's bore, backwards
 SWING = 36.0                # nothing behind J5's axis is further from it than this: it leaves 14 mm in front of bracket 1 for the cable
 BRACKET_2_BACK = 27.5       # and its rear end is cut flat this far behind J5's axis: J6's seat lies 94.4 mm from there, where a Ø20 cutter ends
-CORNER = 10.5               # radius of the channel's two inside corners: a Ø20 cutter reaches them
 
-# Tool flange, ISO 9409-1-50-4-M6
-FLANGE_D = 63.0
+# Tool flange, ISO 9409-1-50-4-M6: a plain round plate. Tools, camera, plug and earth lug have their screws round its rim
+FLANGE_D = 70.0             # as wide as J6 itself
+FLANGE_LOBE, FLANGE_ROOT = 11.0, 6.0        # round each of the tools' three M6 a lobe this wide, which runs into the rim with this radius. They stand 34.5 mm
+                            # out, where their heads clear the gripper's motor; everything else lies inside J6's outline
 FLANGE = 10.0
 ISO_CIRCLE = 50.0
 ISO_CENTRE_D = 31.5         # centring recess
 ISO_M6_TAP = 5.0
 ISO_AT = 23.6               # the first of the four M6, as an angle about J6's axis. The pattern stands turned, so that it misses J6's screws
-TOOL_PINS = [(29.7, 57.6), (34.9, 207.3)]       # the two pins that place a tool, on two of the ears: radius and angle. The ISO pattern's own pin
+TOOL_PINS = [(27.0, 57.0), (30.5, 218.0)]       # the holes for two pins that place a tool, for the hotend: radius and angle. The ISO pattern's own pin
                             # is left out: it would stand between two of J6's screws
 TOOL_PIN_D, TOOL_PIN_DEEP = 6.0, 6.0
-# Ears round the rim, all as thick as the flange. Each: the angle it points to; how far it reaches to either side of that line,
-# and out from the axis; radius of its outer corners
-EAR_ROOT = 3.5              # radius where an ear runs into the rim
-FLANGE_EARS = [(55.0, -8.0, 8.0, 46.0, 8.0), (325.0, -8.0, 8.0, 46.0, 8.0),       # two hand screws
-               (180.0, -21.0, 21.5, 44.7, 8.0),                                    # the third with a tool pin on one side, the camera's bracket on the other
-               (272.6, -14.5, 14.5, 39.5, 4.0)]                                    # the tool plug's holder
-# Slots for the wires, level with the middle's floor, in the tool face's frame: width and way
-FLANGE_SLOTS = [(7.5, [(-10.0, -0.45), (-34.35, -1.56)]),                          # to the plug
-                (6.5, [(-21.0, 6.6), (-20.8, -0.9)]), (4.0, [(-16.2, -14.9), (-9.0, -8.3)]),      # from two screws' recesses: the clip on the wires, the earth wire
-                (5.0, [(-0.5, 11.0), (-1.0, 24.0)]), (5.0, [(-1.0, 24.0), (9.6, 33.0)]), (5.0, [(9.6, 33.0), (9.6, 50.0)])]   # to the camera
-FLANGE_POCKETS = [(11.0, (-15.0, -0.7))]        # a round pocket where the slot leaves the middle: no edge there for the wires
+# Slots for the wires, straight from the middle to the rim, level with the middle's floor, in the tool face's frame: width and way
+FLANGE_SLOTS = [(7.0, [(-10.0, -1.56), (-40.0, -1.56)]), (5.0, [(-0.5, 10.0), (-2.2, 42.0)])]      # to the plug; to the camera. Both open at the rim
 
 # ================================================================ the forearm (docs/mechanics.md)
 

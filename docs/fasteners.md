@@ -1,6 +1,6 @@
 # Fasteners and small parts: the review
 
-**Done on the upper arm and the forearm (owner, 2026-12-24); open on every other part,** which the design and [`BOM.csv`](../BOM.csv) still show as before.
+**Done on the upper arm, the forearm, the two brackets of the wrist and the tool flange (owner, 2026-12-24); open on every other part,** which the design and [`BOM.csv`](../BOM.csv) still show as before.
 When a point is decided, it goes into the drawing, the BOM and [`mechanics.md`](mechanics.md). When all are, this page is deleted.
 
 ## What the owner asks
@@ -18,9 +18,6 @@ When a point is decided, it goes into the drawing, the BOM and [`mechanics.md`](
 | 8 M8 nuts and washers under the bench | nothing locks them, and wood shrinks | tap M8 into the steel strips under the bench: no nuts, no washers. The threads are glued when the screws are tightened again after the first weeks. Needs strips about 8 mm thick, without the Ø9 holes. Otherwise lock nuts (DIN 985) |
 | M8 x 40 through the bench | with a lock nut it reaches through 16 mm of bench top and strip together | not bought before both are measured |
 | 8 M6 at the posts | thread glue is asked for only in the joints, at the elbow's stop and at the forearm's end wall | the same medium glue. Not where a screw holds printed ABS: it can crack it |
-| 4 countersunk M3 x 6, the wrist's wire straps | the head is as wide as the strap's ear. A cap head keeps 4.2 mm to the nearest moving part | M3 x 8 cap heads, ears 2.0 mm thick |
-| 2 low heads M3 x 20, tool flange | they take 1.2 N·m instead of 2, which leaves x1.3 against slipping instead of x1.5 | cap heads. The one on the earth lug needs its recess and wire slot 0.8 mm deeper |
-| 3 captive M6 hand screws on each tool, no product chosen | a special part | M6 x 16 cap heads. Not captive, and a 5 mm key at each tool change. With the hotend that key touches the outline of its frame at one screw |
 | 5 M4 on the base plate: 4 M4 x 12 at wire clamps, 1 M4 x 10 at the earth lug | the last M4 on the arm | M3, and no M4 at all |
 
 ## Pins
@@ -33,8 +30,8 @@ A thread holds but does not locate: there is about 0.2 mm of play round a screw.
 | 3 of Ø8, pressed: hard stops of J1 and J2 | carry the ring that takes a runaway, up to 2.2 kN | M8 cap screws in tapped holes, the ring on the thread. Bent to 390 MPa at most; class 12.9 yields near 1,080. As J3's has it now. At J2 the heads need a recess, as they meet the bracket's rib |
 | 2 of Ø4, pressed: reference in the base plate | a point to find the bench by | two bored holes do the same |
 | 2 of Ø4, 1 of Ø3: camera posts and yoke | bring a camera back to its place | none: a pin cannot do that through a printed mount (below) |
-| 2 of Ø6 on each tool plate | bring a tool back within 0.06 mm | none for the gripper. Taken up again with the hotend, the one place where a pin may be worth it |
-| Zero pins, Ø4 and Ø3, loose tools | find each joint's zero | kept: they slide, and a tight hole is opened with a hand reamer. Ø4 fits at the wrist too (2 mm of metal left), so one kind does |
+| 2 of Ø6 on the hotend's tool plate | bring it back within 0.06 mm | taken up again with the hotend, the one place where a pin may be worth it. The flange has the two holes, as they cannot be added well later |
+| Zero pin, one Ø4 x 60, a loose tool | finds each joint's zero | kept (owner, 2026-12-24): it slides in by hand and comes out again, and a tight hole is opened with a hand reamer. A thread would leave the zero a few tenths of a degree off |
 
 **What it costs:** after the wrist or a camera has been off, it is measured again. That is already the rule for every other part.
 
@@ -61,7 +58,7 @@ on the shoulder bracket's foot passes 1.0 mm over J1's stop pin. It gets more ro
 
 ## What it adds up to
 
-Screws, nuts, washers and pins take 24 lines of the BOM; before the two arms were done it was 28. With all of the above it is about 14.
+Screws, nuts, washers and pins take 21 lines of the BOM; before the first of these parts was done it was 28. With all of the above it is about 14.
 
 Gone from the upper arm and the forearm (2026-12-24):
 
@@ -72,6 +69,19 @@ Gone from the upper arm and the forearm (2026-12-24):
 - the four washers under the converter: its sheet asks for none
 - the lid with its 17 screws and two nuts
 
-Still on both: a toothed washer under each earth lug and under one ring screw of J3 and J4. The first joint on the bench decides them.
+Gone from the bracket between J4 and J5: the countersunk M3 x 6 in its wire strap. Now M3 x 8 cap heads on ears 2 mm thick. The same strap sits on the next
+bracket, so the countersunk screws are gone from the arm.
 
-**Checked** on the drawn parts, in a copy: cap heads at the straps, the tool's M6. **Only worked out,** to be drawn first: everything that changes the metal.
+Gone from the tool flange:
+
+- the two low heads M3 x 20: all eight screws on J6 are the same cap head at 2 N·m, as nothing lies over them any more
+- the captive hand screws: M6 x 16 cap heads, the size the base posts have. Not captive, and a 5 mm key at each tool change
+- the steel wire clip: the plug's printed holder clamps the wires
+- the gripper's two pins
+
+Gone from the whole arm: the Ø3 zero pin. The Ø4 x 60 of the big joints now does all six. At J5 and J6 its holes sit in another place than the Ø3's did, or less
+than 1 mm of metal would be left beside them.
+
+Still on all of them: a toothed washer under each earth lug and under one ring screw of J3, J4, J5 and J6. The first joint on the bench decides them.
+
+**Only worked out,** to be drawn first: everything still open above.

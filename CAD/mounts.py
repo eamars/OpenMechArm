@@ -11,10 +11,10 @@ drawn, mm; how far the screw goes in, mm; the way it goes in; where, on the part
 
 import dims
 
-DRILL = {"M3": 2.5, "M4": 3.3, "M6 hand screw": 5.0, "pin Ø3": 3.0, "pin Ø4": 4.0}    # drawn at the drill size; the shop taps them
-THREAD = {"M3": 3.0, "M4": 4.0, "M6 hand screw": 6.0, "pin Ø3": 3.0, "pin Ø4": 4.0}    # as wide as the hole is in the end
-HEAD = {"M3": 5.5, "M4": 7.0, "M6 hand screw": 14.0, "pin Ø3": 3.0, "pin Ø4": 4.0}
-KEY = {"M3": 2.5, "M4": 3.0, "M6 hand screw": 4.0, "pin Ø3": 3.0, "pin Ø4": 4.0}
+DRILL = {"M3": 2.5, "M4": 3.3, "M6 tool screw": 5.0, "pin Ø3": 3.0, "pin Ø4": 4.0}    # drawn at the drill size; the shop taps them
+THREAD = {"M3": 3.0, "M4": 4.0, "M6 tool screw": 6.0, "pin Ø3": 3.0, "pin Ø4": 4.0}    # as wide as the hole is in the end
+HEAD = {"M3": 5.5, "M4": 7.0, "M6 tool screw": 10.0, "pin Ø3": 3.0, "pin Ø4": 4.0}
+KEY = {"M3": 2.5, "M4": 3.0, "M6 tool screw": 5.0, "pin Ø3": 3.0, "pin Ø4": 4.0}
 
 DOWN, UP, IN_X, IN_Y, OUT_Y = (0, 0, -1), (0, 0, 1), (-1, 0, 0), (0, 1, 0), (0, -1, 0)
 FLANGE_FACE, AXIS_Z = 638.9, 191.0
@@ -76,7 +76,7 @@ MOUNTS = [
     ("forearm", ["spare: the forearm board, post 4"], "M3", 8.0, 6.0, IN_Y, [(300.0 + dims.FOREARM_POSTS[1], 22.5, AXIS_Z + dims.FOREARM_POSTS_OFF)]),
     ("forearm", ["spare: the skin"], "M3", 8.0, 6.0, IN_Y, [(430.0, 12.5, AXIS_Z - 40.0), (430.0, 12.5, AXIS_Z + 40.0), (449.0, 12.5, AXIS_Z + 40.0)]),
     # the wrist
-    ("wrist bracket 1", ["wire strap, wrist bracket 1, ear 1"], "M3", 8.0, 6.0, IN_X, [(502.0, -24.0, 179.0)]),      # countersunk
+    ("wrist bracket 1", ["wire strap, wrist bracket 1, ear 1"], "M3", 8.0, 6.0, IN_X, [(502.0, -24.0, 179.0)]),
     ("wrist bracket 1", ["wire strap, wrist bracket 1, ear 2"], "M3", 8.0, 6.0, IN_X, [(502.0, -24.0, 203.0)]),
     ("wrist bracket 1", ["wire clamp, post"], "M3", 8.0, 6.0, IN_Y, [(508.5, -64.0, 172.5)]),
     ("wrist bracket 1", ["wire clamp, wrist bracket 1"], "M3", 8.0, 6.0, IN_Y, [(508.5, -64.0, 207.5)]),
@@ -84,11 +84,13 @@ MOUNTS = [
     ("wrist bracket 2", ["wire strap, wrist bracket 2, ear 1"], "M3", 7.5, 6.0, OUT_Y, [(544.0, -38.0, 179.0)]),      # the same strap
     ("wrist bracket 2", ["wire strap, wrist bracket 2, ear 2"], "M3", 7.5, 6.0, OUT_Y, [(544.0, -38.0, 203.0)]),
     ("wrist bracket 2", ["earth lug, wrist bracket 2"], "M3", 7.5, 6.0, OUT_Y, [(534.5, -38.0, 216.0)]),
-    ("tool flange", ["gripper, tool plate, lobe 1", "hotend, tool plate, lobe 1"], "M6 hand screw", 9.0, 7.5, IN_X, [on_flange(31.1, -21.8)]),
-    ("tool flange", ["gripper, tool plate, lobe 2", "hotend, tool plate, lobe 2"], "M6 hand screw", 9.0, 7.5, IN_X, [on_flange(-9.8, 36.7)]),
-    ("tool flange", ["gripper, tool plate, lobe 3", "hotend, tool plate, lobe 3"], "M6 hand screw", 9.0, 7.5, IN_X, [on_flange(-21.8, -31.1)]),
-    ("tool flange", ["camera bracket, foot"], "M3", 9.0, 7.0, IN_X, [on_flange(3.5, 37.0), on_flange(16.5, 37.0)]),
-    ("tool flange", ["tool plug, holder", "flange board"], "M3", 9.0, 5.0, IN_X, [on_flange(-34.98, 9.72), on_flange(-33.95, -12.85)]),
+    ("tool flange", ["gripper, tool plate, lobe 1", "hotend, tool plate, lobe 1"], "M6 tool screw", 11.0, 10.0, IN_X, [on_flange(28.26, -19.79)]),
+    ("tool flange", ["gripper, tool plate, lobe 2", "hotend, tool plate, lobe 2"], "M6 tool screw", 11.0, 10.0, IN_X, [on_flange(-8.93, 33.32)]),
+    ("tool flange", ["gripper, tool plate, lobe 3", "hotend, tool plate, lobe 3"], "M6 tool screw", 11.0, 10.0, IN_X, [on_flange(-13.76, -31.64)]),
+    ("tool flange", ["camera bracket, foot"], "M3", 9.0, 7.0, IN_X, [on_flange(3.13, 32.45), on_flange(15.56, 28.65)]),
+    ("tool flange", ["earth lug, tool flange"], "M3", 8.0, 6.0, IN_X, [on_flange(-24.23, -21.81)]),
+    ("tool flange", ["tool plug, holder, ear 1", "flange board, ear 1"], "M3", 9.0, 5.0, IN_X, [on_flange(-29.5, -13.85)]),
+    ("tool flange", ["tool plug, holder, ear 2", "flange board, ear 2"], "M3", 9.0, 5.0, IN_X, [on_flange(-30.64, 11.12)]),
 ]
 
 

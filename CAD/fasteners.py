@@ -30,9 +30,7 @@ from screws import HEAD_HIGH, SCREWS, STEEL, weight
 SOLD = [5, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40]        # lengths, mm
 HEADS = {5.5: "cap", 7.0: "cap", 10.0: "cap", 13.0: "cap"}      # by head Ø, as in screws.py: socket head cap screws throughout
 SETTLED = ("converter",)        # bought things whose real size is in arm/bought.toml; every other small screw is a first value
-UNDER_HEAD = {"wire clamp": 4.0, "trunk T": 4.0, "earth lug": 1.5}      # mm under the head where the outline says more (assumed)
-OTHER_HEAD = {"wire strap, wrist bracket": "sunk"}     # countersunk (DIN 7991): mounts.py says why
-LOW_HEADS = {"tool flange to J6": 2}        # of a group's screws, how many have low heads (DIN 7984): arm/order.toml says why
+UNDER_HEAD = {"wire clamp": 4.0, "trunk T": 4.0, "earth lug": 1.5, "gripper, tool plate": 6.0}      # mm under the head where the outline says more (assumed)
 FINE = 0.05         # mm: how finely the thickness under a head is measured, and how far a drawn outline is trusted
 
 
@@ -47,7 +45,7 @@ def mount_screws():
     everything, _ = fit.everything()
     out = []
     for part, things, thread, deep, long, into, places in mounts.MOUNTS:
-        if things[0].startswith("spare") or thread.startswith("pin") or "hand screw" in thread:
+        if things[0].startswith("spare") or thread.startswith("pin"):
             continue
         into = np.array(into, float)
         probes = [solids.Probe(s) for t in things for s in everything[t]]
@@ -57,7 +55,7 @@ def mount_screws():
             found = max([found] + [d for d in np.arange(found + FINE, found + .25, FINE) if any(p.metal(at - d * into) for p in probes)])
             thick = min(found, _starts(things[0], UNDER_HEAD) or 99.0)
             sold = max([s for s in SOLD if s - thick <= long + 2 * FINE] or SOLD[:1])
-            out.append((things[0], part, thread.split()[0], sold, _starts(things[0], OTHER_HEAD) or HEADS[mounts.HEAD[thread]], at - thick * into, into,
+            out.append((things[0], part, thread.split()[0], sold, HEADS[mounts.HEAD[thread]], at - thick * into, into,
                         thick, sold - thick, not things[0].startswith(SETTLED)))
     return out
 
@@ -73,6 +71,8 @@ def rods():
                    rods=[r for p in at for r in ((p, p + long * into, float(size[1:])), (p, p - HEAD_HIGH[head] * into, head))])
     small = {}                  # the screws of mounts.py, under the name of what each holds
     for thing, part, size, long, _, at, into, *_ in mount_screws():
+        if "tool plate" in thing:
+            continue            # arm/bought.toml draws them with the tool
         d = float(size[1:])
         g = small.setdefault(thing, dict(name=thing, part=part, holds=thing, mass=0.0, rods=[]))
         g["rods"] += [(at, at + long * into, d), (at, at - d * into, 1.8 * d)]
@@ -83,13 +83,10 @@ def rods():
 def listed():
     """Every screw once: (size, length, head, class, how many, what for, the group of screws.py or the thing of mounts.py).
     Class 12.9 for every screw that holds metal: into a joint its maker asks for it, and between our own parts it makes one
-    class to buy for each size. 10.9 for the low heads, which are not made stronger; any class for what only holds a cover, a
+    class to buy for each size. Any class for what only holds a cover, a
     clamp, a lug or a board."""
     for name, size, long, head, _, part, _, count, circle, *_ in SCREWS:
-        low = LOW_HEADS.get(name, 0)
-        if low:
-            yield size, long, "low cap", "10.9", low, name, name
-        yield size, long, HEADS[head], "any" if part.endswith("cover") else "12.9", count - low, name, name
+        yield size, long, HEADS[head], "any" if part.endswith("cover") else "12.9", count, name, name
     held = defaultdict(int)
     for thing, _, size, sold, head, _, _, _, _, first in mount_screws():
         held[size, sold, head, thing.split(",")[0] + (" (first value)" if first else ""), thing] += 1

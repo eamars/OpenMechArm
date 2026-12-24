@@ -36,7 +36,7 @@ SUPPLIED = {"base plate": ["+z", "-z"], "base top": ["+z", "-z"], "shoulder brac
             "forearm": ["+y", "-y"], "forearm end wall": ["+x"], "tool flange": ["-x"]}
 # the sides each is cut from, in this order
 SETUPS = {"base plate": ["-z"], "base top": ["-z", "+z"], "shoulder bracket": ["+y", "-y", "-z"], "upper arm": ["+y"], "upper arm spacer": ["-y"], "forearm": ["-y", "+x"],
-          "forearm end wall": ["-x"], "wrist bracket 1": ["+x", "-y", "-x"], "wrist bracket 2": ["+y", "+x", "-x"], "tool flange": ["+x"]}
+          "forearm end wall": ["-x"], "wrist bracket 1": ["+x", "-y", "-x"], "wrist bracket 2": ["-y", "+y", "+x", "-x"], "tool flange": ["+x"]}
 LUMP, INSIDE = 150.0, 10.0          # mm³: the most that may stay standing in one place, and in the way of another part or a joint
 REASONS = {
     "base top": "below: the pocket for the base joint's ring and every hole. Above, second: four recesses that sink the post screws' socket heads; standing on the plate they would meet the upper arm just past its stop",
@@ -47,7 +47,7 @@ REASONS = {
     "wrist bracket 1": "it is an angle: J4's output and J5's ring face two ways. J4's face, third: the seat itself, cut flat; "
                        "it is also the stock the vice holds while the rest is cut",
     "wrist bracket 2": "it is an angle: J5's output and J6's ring face two ways. The front, third: J6's bore and eight screw holes with short "
-                       "tools; from behind they lie 97 to 108 mm down, and only the ring's seat is left to cut there",
+                       "tools; from behind they lie 97 to 108 mm down, and only the ring's seat is left to cut there. J5's seat, a fourth: cut flat from below",
 }   # part: why it needs more than one side, or its deep feature
 # (the base plate's cable hole gets a printed bush, the shoulder bracket's slot a printed saddle)
 WIRE_HOLES = {"upper arm": dims.PHU20_CABLE_HOLE,

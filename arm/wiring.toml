@@ -243,4 +243,4 @@ J2 = ["wire clamp, shoulder joint's back", "wire clamp, upper arm's shoulder end
 J3 = ["wire clamp, elbow joint's back", "wire clamp, forearm"]
 J4 = ["wire clamp, forearm, wrist end", "wire strap, wrist bracket 1"]
 J5 = ["wire clamp, J5's back", "wire strap, wrist bracket 2"]
-J6 = ["wire strap, wrist bracket 2", "wire clip, tool flange"]
+J6 = ["wire strap, wrist bracket 2", "tool plug, holder"]

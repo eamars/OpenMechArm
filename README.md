@@ -31,12 +31,12 @@ All from the simulator and the sums, 2 kg on the flange unless it says otherwise
 
 | | |
 |---|---|
-| Weight | 11.8 kg without its base |
-| Joints holding still, worst pose, of their rated torque | J2 83 %, J3 56 %, J4 39 %, J5 38 %; J1 and J6 next to nothing |
+| Weight | 11.9 kg without its base |
+| Joints holding still, worst pose, of their rated torque | J2 84 %, J3 56 %, J4 39 %, J5 38 %; J1 and J6 next to nothing |
 | Heaviest tool | 3.0 kg with its weight 100 mm beyond the tool face, 2.3 kg at 300 mm |
 | Reach, tool pointing down | a 250 × 250 mm area at every height from 100 to 300 mm |
-| Strength | every part takes its joints' own limits. Metal at least ×3.5 against yield, screws ×1.3 |
-| Stiffness | 10 N sideways moves the tool 0.16 mm in the working pose; it rings at about 17 Hz |
+| Strength | every part takes its joints' own limits. Metal at least ×3.4 against yield, screws ×1.3 |
+| Stiffness | 10 N sideways moves the tool 0.17 mm in the working pose; it rings at about 17 Hz |
 | Pouring powder, into a shell or back into the hopper | works in the simulator, about 20 s a cycle |
 | Printing on a 250 × 250 mm plate, its middle 350 mm in front of the base | flat layers up to 200 mm high; leaning up to 30° from 25 mm above the plate |
 

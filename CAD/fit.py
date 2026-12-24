@@ -32,8 +32,9 @@ from screws import SCREWS
 
 KEY_LONG = 90.0             # an ordinary hex key's long arm with the hand on it
 TAP = (28.0, 16.0)          # how far an ordinary short tap (M3: 56 mm in all) stands out of its hole, and the room its holder takes behind that
-IN_METAL, IN_HAND = 1.5, 1.25       # a screw goes at least this many of its diameters into metal; one turned by hand
-ZERO_PIN_LONG = {"J1": 60.0, "J2": 60.0, "J3": 60.0, "J4": 40.0, "J5": 40.0, "J6": 40.0}
+IN_METAL = 1.5              # a screw goes at least this many of its diameters into metal
+ZERO_PIN_LONG = 60.0
+ASIDE = {"J4": 45.0}         # degrees J5 is turned for J4's zero pin: with J5 at zero, J6's back is in the pin's way
 # each joint: the part its ring sits in, and the part on its output
 HOLDS = {"J1": ("base top", "shoulder bracket"), "J2": ("shoulder bracket", "upper arm"), "J3": ("upper arm", "forearm"),
          "J4": ("forearm end wall", "wrist bracket 1"), "J5": ("wrist bracket 1", "wrist bracket 2"), "J6": ("wrist bracket 2", "tool flange")}
@@ -208,7 +209,7 @@ def mounted(i):
                 if not metal.metal(at + d * into + r * (around * np.cos(w) + beside * np.sin(w)))]
         if bare:
             wrong.append(f"{where}: too little metal round it, {min(bare):.1f} mm in")
-        if size and min(long, high) < (IN_HAND if "hand screw" in thread else IN_METAL) * size:
+        if size and min(long, high) < IN_METAL * size:
             wrong.append(f"{where}: only {min(long, high):.1f} mm of thread")
         if long > high - .5 and not through:
             wrong.append(f"{where}: the screw goes {long:g} mm in and meets the end of its hole")
@@ -222,7 +223,7 @@ def mounted(i):
                 pad = solids.cylinder(at - .1 * into, at - .6 * into, mounts.THREAD[thread] + (0 if pin else 1))
                 if sum(solids.common(pad, s) for s in all_[t]) < .95 * solids.volume(pad):
                     wrong.append(f"{where}: {t} does not cover it")
-        if pin or "hand screw" in thread:     # room.py tries their keys
+        if pin or "tool screw" in thread:     # room.py tries their keys
             continue
         head = solids.cylinder(at - .5 * into, at - 12 * into, mounts.HEAD[thread])
         shaft = solids.cylinder(at - .5 * into, at - KEY_LONG * into, mounts.KEY[thread])
@@ -253,7 +254,7 @@ def loose(_):
 def zero_pin(name):
     """What keeps a joint's zero pin out, in words: "" if one side is free."""
     parts, j = solids.parts(), solids.joints()[name]
-    a, d, found = j["axis"], dims.ZERO_PIN if name in ("J1", "J2", "J3") else dims.ZERO_PIN_WRIST, {}
+    a, d, found = j["axis"], dims.ZERO_PIN, {}
     across = dims.ZERO_AT[name][0]
     for part in HOLDS[name]:
         for h in solids.Probe(parts[part]).rounds():
@@ -266,7 +267,10 @@ def zero_pin(name):
     foot, low, high = both[0]
     all_ = everything()[0]
     things = [(n, s, _box(s)) for n in order.there(tuple(all_), "camera bracket", None, True) for s in all_[n]]
-    ways = [hits(solids.cylinder(foot + p * a, foot + q * a, d - .1), things) for p, q in ((low + .2, high + ZERO_PIN_LONG[name]), (low - ZERO_PIN_LONG[name], high - .2))]
+    if name in ASIDE:
+        import travel                                       # here, as it reads this file itself
+        things = [(n, s, _box(s)) for n, s in ((n, travel.turned(s, solids.joints()["J5"], ASIDE[name]) if link >= 5 else s) for n, link, s in travel.bodies())]
+    ways = [hits(solids.cylinder(foot + p * a, foot + q * a, d - .1), things) for p, q in ((low + .2, high + ZERO_PIN_LONG), (low - ZERO_PIN_LONG, high - .2))]
     return "" if not all(ways) else f"{name}: its zero pin cannot be put in: {', '.join(ways[0])} on one side, {', '.join(ways[1])} on the other"
 
 

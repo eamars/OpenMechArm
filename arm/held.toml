@@ -23,9 +23,6 @@ by = "one printed piece with the post's foot, which has two screws and a pin"
 things = ["T board carrier, shoulder", "T board, shoulder"]
 by = "the carrier is one printed piece with the wire clamp on the shoulder bracket's foot, on that clamp's two screws and a third beside them; the board on two M3 inserts in the carrier"
 [[held]]
-things = ["wire clip, tool flange", "earth lug, tool flange"]
-by = "one each of J6's own screws, with low heads (DIN 7984)"
-[[held]]
 things = ["wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"]
 by = "the foot's slot it fills, and the strap over the wires on it"
 [[held]]
@@ -39,9 +36,9 @@ things = ["J1 plug, power", "J1 plug, cap", "J1 plug, CAN", "J1 plug, CAN 2", "J
 by = "their sockets"
 [[held]]
 things = ["gripper, tool plate", "hotend, tool plate"]
-by = "three hand screws in the tool flange, and two pins"
+by = "three M6 x 16 in the tool flange, and for the hotend two pins"
 [[held]]
-things = ["gripper, tool plate, lobe 4", "hotend, tool plate, lobe 4"]
+things = ["hotend, tool plate, lobe 4"]
 by = "one piece with the tool plate"
 [[held]]
 things = ["wire clamp, forearm, wrist end", "wire clamp, forearm, arm"]
@@ -52,3 +49,6 @@ by = "their own M3 thread, in the bar's four threads for them; the ears are the 
 [[held]]
 things = ["forearm board, at the converter's pins"]
 by = "solder on the converter's nine pins"
+[[held]]
+things = ["tool plug, holder", "flange board"]
+by = "one piece with its two ears, which have a screw each"

@@ -11,9 +11,9 @@ placed joint models themselves, so a hole is where the model's hole is.
 
 The parts (docs/mechanics.md):
   wrist bracket 1  an L on J4's output; its second leg holds J5
-  wrist bracket 2  a channel on J5's output; its end wall holds J6, which lies over the low side walls
-  tool flange      a disc on J6's output with the ISO 9409-1-50-4-M6 tool pattern, and ears for our tools' three
-                   hand screws, the camera and the tool plug
+  wrist bracket 2  an angle on J5's output; its round head holds J6, which lies over the floor
+  tool flange      a round plate on J6's output with the ISO 9409-1-50-4-M6 tool pattern; round its rim the screws for our tools, the
+                   camera, the tool plug and the earth lug
 
 J4 is held by the forearm's end wall (CAD/forearm/forearm_fusion.py).
 
@@ -62,23 +62,32 @@ def bracket_1(j4, p4, j5, p5):
     zc = c4[2]
     lo, hi = zc - LEG / 2, zc + LEG / 2
     s = pf.Solid()
-    s.add_box([x0, y_out, lo], [x1, c4[1], hi])                       # leg on J4
-    s.add_cyl([x0, c4[1], zc], [x1, c4[1], zc], LEG)
+    # leg on J4: from the inside corner's end it narrows to a round end, along two lines that touch that round
+    start, r = y_in + FILLET - c4[1], J4_LEG_END
+    way = math.atan2(LEG / 2, start) - math.acos(r / math.hypot(start, LEG / 2))        # towards the point where the line touches
+    s.add_box([x0, y_out, lo], [x1, c4[1] + r * math.cos(way), hi])
+    lines = []
+    for side in (-1, 1):
+        n, along = [0.0, math.cos(way), side * math.sin(way)], [0.0, -math.sin(way), side * math.cos(way)]
+        touch = [x1, c4[1] + r * n[1], zc + r * n[2]]
+        s.cut_slab(pf.add(pf.add(touch, n, 20.0), [-1, 0, 0], J4_LEG / 2), along, [1, 0, 0], 200.0, J4_LEG + 2, 40.0)
+        lines.append((touch, n, along))
+    s.add_cyl([x0, c4[1], zc], [x1, c4[1], zc], 2 * r)
     s.add_box([x0, y_out, lo], [c5[0], y_in, hi])                     # leg that holds J5
     s.add_cyl([c5[0], y_out, zc], [c5[0], y_in, zc], LEG)
     corner = pf.Solid()
     corner.add_box([x1, y_in, lo], [x1 + FILLET, y_in + FILLET, hi])
     corner.cut_cyl([x1 + FILLET, y_in + FILLET, lo - 1], [x1 + FILLET, y_in + FILLET, hi + 1], 2 * FILLET)
     s.add_solid(corner)
-    # the J4 leg's upper and lower front edges, cut off where J6's body passes
-    drop = (LEG - J4_LEG_FRONT) / 2
-    n = math.hypot(drop, J4_LEG_CUT)
-    y_from, y_to = c5[1] - 0.5, c4[1] + LEG / 2 + 1
-    for side in (1, -1):
-        normal = [drop / n, 0.0, side * J4_LEG_CUT / n]         # out of the cut face, forwards and outwards
-        across = [-side * normal[2], 0.0, side * normal[0]]
-        middle = [x1 - J4_LEG_CUT / 2, (y_from + y_to) / 2, zc + side * (LEG + J4_LEG_FRONT) / 4]
-        s.cut_slab(pf.add(middle, normal, 10.0), [0.0, 1.0, 0.0], across, y_to - y_from, 60.0, 20.0)
+    # that leg's front edges, cut off along both lines and round the end
+    edge, long = J4_LEG_EDGE, math.hypot(start, LEG / 2) * math.sin(math.acos(r / math.hypot(start, LEG / 2))) + FILLET / 2
+    rim = pf.Solid()
+    rim.add_cyl([x1 - edge, c4[1], zc], [x1 + 1, c4[1], zc], 2 * r + 2)
+    rim.cut_cone([x1 - edge, c4[1], zc], 2 * r, [x1 + 1, c4[1], zc], 2 * (r - edge - 1))
+    for touch, n, along in lines:
+        pf.chamfer_edge(s, pf.add(touch, along, long / 2), [-1, 0, 0], [-v for v in n], edge, long)
+        rim.cut_slab(pf.add([x1, c4[1], zc], along, 50.0), n, [1, 0, 0], 200.0, 40.0, 100.0)
+    s.cut_solid(rim)
     pf.chamfer_edge(s, [x0, y_out, zc], [1, 0, 0], [0, 1, 0], BLUNT, LEG + 2)       # the heel, where the two legs' outer faces meet
     carry(s, j4, p4["output"], J4_LEG)
     hold(s, j5, p5, J5_POCKET)
@@ -93,9 +102,9 @@ def bracket_1(j4, p4, j5, p5):
         pf.bevel(s, pf.around([x1, c4[1], zc], j4["axis"], WRIST_OUT / 2, angle), j4["axis"], M3_HEAD_BORE, EDGE)
     # the zero pins: J4's comes from the front, on into the end wall; J5's through bracket 2, on into this part's seat for J5
     p = pf.zero_at(j4, x0)
-    s.cut_cyl(pf.add(p, [-1, 0, 0], 1), pf.add(p, [1, 0, 0], J4_LEG + 1), ZERO_PIN_WRIST)
+    s.cut_cyl(pf.add(p, [-1, 0, 0], 1), pf.add(p, [1, 0, 0], J4_LEG + 1), ZERO_PIN)
     p = pf.zero_at(j5, y_in)
-    s.cut_cyl(pf.add(p, [0, 1, 0], 1), pf.add(p, [0, -1, 0], SEAT + 1), ZERO_PIN_WRIST)
+    s.cut_cyl(pf.add(p, [0, 1, 0], 1), pf.add(p, [0, -1, 0], SEAT + 1), ZERO_PIN)
     pf.mounts(s, "wrist bracket 1")
     return s
 
@@ -103,45 +112,37 @@ def bracket_1(j4, p4, j5, p5):
 def bracket_2(j5, p5, j6, p6):
     c5, c6 = j5["output_face"], j6["output_face"]
     face6 = c6[0] - j6["spec"]["ring_to_output"]        # J6's ring face (J6's axis is +X)
-    x_in, x_out = face6 - POCKET, face6 + SEAT          # the end wall's two faces
+    x_in, x_out = face6 - POCKET, face6 + SEAT          # the head's two faces
     y0, y1 = c5[1], c5[1] + FLOOR                       # the floor's two faces
-    zc = c5[2]
-    half_out, half_in, end = CHANNEL, CHANNEL - SIDE, LEG / 2      # half widths: the floor, inside its walls, and the end wall
+    zc, end = c5[2], LEG / 2
     if y1 > c6[1] - j6["spec"]["ring_d"] / 2 - GAP + 1e-6:
         raise RuntimeError(f"J6's ring would lie less than {GAP} mm from bracket 2's floor")
-    y_top, y_side = c6[1] + end, y1 + SIDE_HIGH
-    x_back, x_wall = c5[0] - SWING, c5[0] + SIDE_FROM
     s = pf.Solid()
-    s.add_box([x_back, y0, zc - half_out], [x_out, y1, zc + half_out])            # floor
-    s.add_box([x_in, y0, zc - end], [x_out, y_top, zc + end])                     # end wall
-    s.add_box([x_wall, y1, zc + half_in], [x_in, y_side, zc + half_out])
-    s.add_box([x_wall, y1, zc - half_out], [x_in, y_side, zc - half_in])
-    for side in (-1, 1):                                # the two inside corners a cutter has to round
-        za, zb = sorted((zc + side * half_in, zc + side * (half_in - CORNER)))
-        corner = pf.Solid()
-        corner.add_box([x_in - CORNER, y1, za], [x_in, y_side, zb])
-        corner.cut_cyl([x_in - CORNER, y1 - 1, zc + side * (half_in - CORNER)], [x_in - CORNER, y_top + 1, zc + side * (half_in - CORNER)], 2 * CORNER)
-        s.add_solid(corner)
-    s.cut_cyl([x_in - CORNER - 1, c6[1], zc], [x_in, c6[1], zc], j6["spec"]["ring_d"] + 2.0)         # clear of J6 there
-    swing = pf.Solid()
-    swing.add_cyl([c5[0], y0 - 1, zc], [c5[0], y_top + 1, zc], 2 * SWING)
-    swing.add_box([c5[0], y0 - 1, zc - end - 1], [x_out + 1, y_top + 1, zc + end + 1])
-    s.keep_inside(swing)
-    s.cut_box([x_back - 1, y0 - 1, zc - half_out], [c5[0] - BRACKET_2_BACK, y1 + 1, zc + half_out])
-    for side in (-1, 1):                                # nothing pointed: the end wall's upright edges and the side walls' rear ends are round
-        z = zc + side * end
-        pf.round_edge(s, [x_out, (y0 + y_top) / 2, z], [-1, 0, 0], [0, 0, -side], BLUNT, y_top - y0 + 2)
-        pf.round_edge(s, [x_in, (y0 + y_top) / 2, z], [1, 0, 0], [0, 0, -side], BLUNT, y_top - y0 + 2)
-        for at, inward in ((zc + side * half_out, -side), (zc + side * half_in, side)):
-            pf.round_edge(s, [x_wall, (y1 + y_side + 1) / 2, at], [1, 0, 0], [0, 0, inward], SIDE / 2, y_side + 1 - y1)
+    # the head: round at its top, narrowing to the floor's width along two lines that touch that round
+    start = y0 - c6[1]
+    way = math.atan2(FLOOR_HALF, start) - math.acos(end / math.hypot(start, FLOOR_HALF))        # towards the point where the line touches
+    s.add_box([x_in, y0, zc - end], [x_out, c6[1] + end * math.cos(way), zc + end])
+    for side in (-1, 1):
+        n, along = [0.0, math.cos(way), side * math.sin(way)], [0.0, -math.sin(way), side * math.cos(way)]
+        touch = [(x_in + x_out) / 2, c6[1] + end * n[1], zc + end * n[2]]
+        s.cut_slab(pf.add(touch, n, 20.0), along, [1, 0, 0], 200.0, SEAT + POCKET + 2, 40.0)
+    s.add_cyl([x_in, c6[1], zc], [x_out, c6[1], zc], LEG)
+    # the floor, round at its rear and cut flat there
+    floor, swing = pf.Solid(), pf.Solid()
+    floor.add_box([c5[0] - BRACKET_2_BACK, y0, zc - FLOOR_HALF], [x_out, y1, zc + FLOOR_HALF])
+    swing.add_cyl([c5[0], y0 - 1, zc], [c5[0], y1 + 1, zc], 2 * SWING)
+    swing.add_box([c5[0], y0 - 1, zc - end], [x_out + 1, y1 + 1, zc + end])
+    floor.keep_inside(swing)
+    s.add_solid(floor)
+    pf.chamfer_edge(s, [x_out, y0, zc], [-1, 0, 0], [0, 1, 0], BLUNT, LEG + 2)      # the heel, where the floor's and the head's outer faces meet
     carry(s, j5, p5["output"], FLOOR)
     for angle in p5["output"]:                          # the wires lie across these recesses
         pf.bevel(s, pf.around([c5[0], y1, zc], j5["axis"], WRIST_OUT / 2, angle), j5["axis"], M3_HEAD_BORE, EDGE)
     hold(s, j6, p6)
     p = pf.zero_at(j5, y0)
-    s.cut_cyl(pf.add(p, [0, -1, 0], 1), pf.add(p, [0, 1, 0], FLOOR + 1), ZERO_PIN_WRIST)
+    s.cut_cyl(pf.add(p, [0, -1, 0], 1), pf.add(p, [0, 1, 0], FLOOR + 1), ZERO_PIN)
     p = pf.zero_at(j6, x_out)
-    s.cut_cyl(pf.add(p, [1, 0, 0], 1), pf.add(p, [-1, 0, 0], SEAT + POCKET + 1), ZERO_PIN_WRIST)
+    s.cut_cyl(pf.add(p, [1, 0, 0], 1), pf.add(p, [-1, 0, 0], SEAT + POCKET + 1), ZERO_PIN)
     pf.mounts(s, "wrist bracket 2")
     return s
 
@@ -150,8 +151,9 @@ def tool_flange(j6, p6):
     c, a = j6["output_face"], j6["axis"]
     s = pf.Solid()
     s.add_cyl(c, pf.add(c, a, FLANGE), FLANGE_D)
-    for angle, *ear in FLANGE_EARS:
-        pf.ear(s, c, a, FLANGE, FLANGE_D, angle, *ear, EAR_ROOT)
+    for m in pf.mounted.MOUNTS:
+        if "tool screw" in m[2]:
+            pf.lobe(s, c, a, FLANGE, FLANGE_D / 2, m[6][0], FLANGE_LOBE / 2, FLANGE_ROOT)
     carry(s, j6, p6["output"], FLANGE)
     s.cut_cyl(pf.add(c, a, M3_UNDER_HEAD), pf.add(c, a, FLANGE + 1), ISO_CENTRE_D)
     pf.bevel(s, pf.add(c, a, M3_UNDER_HEAD), a, CABLE_HOLE)
@@ -161,19 +163,19 @@ def tool_flange(j6, p6):
     for r, angle in TOOL_PINS:
         at = pf.around(c, a, r, angle)
         s.cut_cyl(pf.add(at, a, FLANGE - TOOL_PIN_DEEP), pf.add(at, a, FLANGE + 1), TOOL_PIN_D)
-    for wide, way in FLANGE_SLOTS + [(d, [at]) for d, at in FLANGE_POCKETS]:       # x of the tool face is up, y to the arm's -Y
+    for wide, way in FLANGE_SLOTS:       # x of the tool face is up, y to the arm's -Y
         way = [[c[0] + FLANGE, c[1] - y, c[2] + x] for x, y in way]
         pf.groove(s, way, a, wide, FLANGE - M3_UNDER_HEAD)
-        for p, q in zip(way, way[1:]):
-            pf.bevel_slot(s, p, q, a, wide, EDGE)
-    # the camera's wires leave over the end of their slot's floor, and the slot opens there
-    reach, k, (wide, way) = next(e[3] for e in FLANGE_EARS if e[0] == 180.0), 1 / math.sqrt(2), FLANGE_SLOTS[-1]
-    end = [c[0] + M3_UNDER_HEAD, c[1] - reach + WIRE_EDGE, c[2] + way[-1][0]]
-    s.cut_slab(pf.add(end, [k, -k, 0], 5.0), [0, 0, 1], [k, k, 0], wide, 10.0, 10.0)
-    s.cut_slab([c[0] + M3_UNDER_HEAD + 5.0, c[1] - reach, end[2]], [0, k, k], [0, -k, k], (wide / 2 + 1) / k, (wide / 2 + 1) / k, 10.0)
+    face = pf.add(c, a, FLANGE)
+    lobes = [pf.lobe_centres(face, a, FLANGE_D / 2, m[6][0], FLANGE_LOBE / 2, FLANGE_ROOT)[0] for m in pf.mounted.MOUNTS if "tool screw" in m[2]]
+    for wide, way in FLANGE_SLOTS:
+        p, q = [[c[0] + FLANGE, c[1] - y, c[2] + x] for x, y in way]
+        pf.slot_corners(s, p, q, a, wide, FLANGE - M3_UNDER_HEAD, [(face, ISO_CENTRE_D / 2, False)], SLOT_CORNER)
+        beside = [(spot, FLANGE_LOBE / 2, True) for spot in lobes if math.dist(spot, q) < FLANGE_LOBE + wide / 2]       # it leaves through a lobe's flank
+        pf.slot_corners(s, p, q, a, wide, FLANGE - M3_UNDER_HEAD, [(face, FLANGE_D / 2, True), *beside], SLOT_CORNER)
     pf.mounts(s, "tool flange")
     p = pf.zero_at(j6, c[0])                            # J6's zero pin goes through into bracket 2
-    s.cut_cyl(pf.add(p, a, -1), pf.add(p, a, FLANGE + 1), ZERO_PIN_WRIST)
+    s.cut_cyl(pf.add(p, a, -1), pf.add(p, a, FLANGE + 1), ZERO_PIN)
     return s
 
 

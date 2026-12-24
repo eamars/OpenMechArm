@@ -222,26 +222,47 @@ def bevel_slot(solid, a, b, out, wide, leg):
     solid.cut_solid(tool)
 
 
-def ear(solid, foot, axis, thick, disc, angle, left, right, reach, corner, root):
-    """An ear on a round plate's rim, pointing at `angle`: from `left` to `right` of that line, out to `reach` from the axis,
-    its outer corners round, and `root` the radius where its sides run into the rim."""
-    u = _unit(foot, around(foot, axis, 1.0, angle))[0]
-    v, mid = _cross(axis, u), add(foot, axis, thick / 2)
-    at = lambda a, b, base=mid: add(add(base, u, a), v, b)
-    slab = lambda s, a0, a1, b0, b1: s.add_slab(at((a0 + a1) / 2, (b0 + b1) / 2), u, v, a1 - a0, b1 - b0, thick)
-    slab(solid, 0.0, reach - corner, left, right)
-    if right - left > 2 * corner:
-        slab(solid, 0.0, reach, left + corner, right - corner)
-    for b in (left + corner, right - corner):
-        solid.add_cyl(at(reach - corner, b, foot), at(reach - corner, b, add(foot, axis, thick)), 2 * corner)
-    r = disc / 2
-    for side, s in ((left, -1), (right, 1)):
-        b = side + s * root
-        a = math.sqrt((r + root) ** 2 - b * b)
-        t, web = r / (r + root), Solid()
-        slab(web, a * t - 4, a, *sorted((side - s, b * t)))
-        web.cut_cyl(at(a, b, add(foot, axis, -1)), at(a, b, add(foot, axis, thick + 1)), 2 * root)
+def lobe_centres(foot, axis, r, at, wide, root):
+    """A round lobe on a round plate's rim: its own centre in the plane of `foot`, and those of its two roundings into the rim."""
+    out, far = _unit(foot, [p - axis[k] * sum(a * (q - f) for a, q, f in zip(axis, at, foot)) for k, p in enumerate(at)])
+    side = _cross(axis, out)
+    turn = math.acos(((r + root) ** 2 + far ** 2 - (wide + root) ** 2) / (2 * (r + root) * far))
+    return add(foot, out, far), [add(foot, [math.cos(turn) * o + s * math.sin(turn) * q for o, q in zip(out, side)], r + root) for s in (-1, 1)]
+
+
+def lobe(solid, foot, axis, thick, r, at, wide, root):
+    """A round lobe on a round plate's rim (radius r), of radius `wide` about `at`, and `root` the radius where it runs into the rim."""
+    spot, middles = lobe_centres(foot, axis, r, at, wide, root)
+    solid.add_cyl(spot, add(spot, axis, thick), 2 * wide)
+    for middle in middles:              # the rounding's centre; where it touches the rim, and the lobe
+        way = _unit(foot, middle)[0]
+        on_rim, on_lobe = add(foot, way, r), add(middle, _unit(middle, spot)[0], root)
+        along, long = _unit(on_rim, on_lobe)
+        inwards, web = _cross(axis, along), Solid()
+        if sum(p * q for p, q in zip(inwards, way)) > 0:
+            inwards = [-v for v in inwards]
+        web.add_slab(add(add(add(on_rim, along, long / 2), inwards, 2.0), axis, thick / 2), along, inwards, long, 4.0, thick)
+        web.cut_cyl(add(middle, axis, -1), add(middle, axis, thick + 1), 2 * root)
         solid.add_solid(web)
+
+
+def slot_corners(solid, a, b, out, wide, deep, ends, r):
+    """Round the two upright corners where a straight slot from a to b (on the face) runs out at b: what the cutter leaves when it goes round
+    them. `ends` is the outline there, one for each side of the slot or one for both: (centre on the face, radius, whether the metal is inside it)."""
+    along, _ = _unit(a, b)
+    side, half = _cross(out, along), wide / 2
+    where = lambda p, way: sum((q - o) * w for q, o, w in zip(p, a, way))
+    at = lambda x, y, z: add(add(add(a, along, x), side, y), out, z)
+    ends = sorted(ends, key=lambda e: where(e[0], side))
+    for s, (q, R, inside) in ((-1, ends[0]), (1, ends[-1])):
+        x, y, reach = where(q, along), s * where(q, side), R - r if inside else R + r
+        up = math.sqrt(reach ** 2 - (half + r - y) ** 2)
+        middle, touch = x + up, y + (half + r - y) * R / reach          # the rounding's centre, and how far out it touches the outline
+        lo, hi = (middle, x + R + 2.0) if inside else (x + up * R / reach - 0.5, middle)
+        tool = Solid()
+        tool.add_slab(at((lo + hi) / 2, s * (half - 0.2 + touch) / 2, (1 - deep) / 2), along, side, hi - lo, touch - half + 0.2, deep + 1)
+        tool.cut_cyl(at(middle, s * (half + r), -deep - 1), at(middle, s * (half + r), 2), 2 * r)
+        solid.cut_solid(tool)
 
 
 def quarter_turns(p, k):

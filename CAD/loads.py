@@ -79,13 +79,9 @@ def main() -> int:
     w = (D.LEG - D.SLOT_L) * (D.SEAT + D.J5_POCKET) ** 2 / 6
     out.append(("bracket 1", "leg holding J5, bent across its thickness at the cable slot", limit * 1000 / w, YIELD, "MPa"))
 
-    # --- bracket 2: the channel's section (floor and two side walls)
-    width, depth = 2 * D.CHANNEL, D.SIDE_HIGH      # floor width; wall height above the floor
-    a_floor, a_walls = width * D.FLOOR, 2 * D.SIDE * depth
-    y_bar = (a_floor * D.FLOOR / 2 + a_walls * (D.FLOOR + depth / 2)) / (a_floor + a_walls)
-    i = (width * D.FLOOR ** 3 / 12 + a_floor * (y_bar - D.FLOOR / 2) ** 2
-         + 2 * D.SIDE * depth ** 3 / 12 + a_walls * (D.FLOOR + depth / 2 - y_bar) ** 2)
-    out.append(("bracket 2", "channel bent towards its open side", limit * 1000 * (D.FLOOR + depth - y_bar) / i, YIELD, "MPa"))
+    # --- bracket 2, across its floor at J5's axis
+    out.append(("bracket 2", "floor bent across its thickness", limit * 1000 * 6 / (2 * D.FLOOR_HALF * D.FLOOR ** 2), YIELD, "MPa"))
+    out.append(("bracket 2", "floor twisted by J6's limit torque", 3 * LIMIT_TORQUE * 1000 / (2 * D.FLOOR_HALF * D.FLOOR ** 2), 0.58 * YIELD, "MPa"))
 
     # --- the forearm: a solid bar on the elbow joint's output, a fork round J4, and the end wall across it that holds J4
     j3 = by_name["J3"]["spec"]
@@ -133,11 +129,11 @@ def main() -> int:
     out.append(("base", "a post's end lifting at one edge, base joint driving at its peak", post_end(j2["peak_torque"]), f6 * D.POST_D / 8000, "N·m"))
     out.append(("base", "a post's end tipping over, base joint knocked to its limit", post_end(big_torque), f6 * D.POST_D / 2000, "N·m"))
 
-    # --- the tool flange's ears: three hand screws hold a tool against a knock; the farthest one takes the most
-    (x, y, z), = next(m[6] for m in mounts.MOUNTS if "hand screw" in m[2])
+    # --- the tool flange: three screws hold a tool against a knock; the farthest one takes the most, and bends the plate past J6's output
+    (x, y, z), = next(m[6] for m in mounts.MOUNTS if "tool screw" in m[2])
     r = math.hypot(y, z - mounts.AXIS_Z)
     pull = 1000 * spec["bending_moment"] / (1.5 * r)
-    out.append(("tool flange", "an ear bent by its hand screw, under J6's bearing limit", pull * (r - D.FLANGE_D / 2) / (2 * D.FLANGE_EARS[0][4] * D.FLANGE ** 2 / 6), YIELD, "MPa"))
+    out.append(("tool flange", "its rim bent by a tool's screw, under J6's bearing limit", pull * (r - spec["out_d"] / 2) / (2 * (r - spec["out_d"] / 2) * D.FLANGE ** 2 / 6), YIELD, "MPa"))
 
     # --- the hard stops, hit by a runaway (sim/dynamics.py stops): the pin bent, and pressed into its hole.
     # `arm` is from the face the pin stands on to the middle of its ring
