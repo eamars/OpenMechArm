@@ -1,8 +1,8 @@
 # OpenMechArm
 
-An open 6-axis robot arm for AI research and for small jobs on a bench. It is built round EYOU's PHU joints, carries 2 kg with the tool face 640 mm out from its base axis, and changes its own tools. Its first two jobs are charging powder at the [OpenTrickler](https://github.com/eamars/OpenTrickler) and 3D printing in curved layers.
+An open 6-axis robot arm for AI research and for small jobs on a bench. It is built round EYOU's PHU joints, carries 2 kg with the tool face 643 mm out from its base axis, and changes its own tools. Its first two jobs are charging powder at the [OpenTrickler](https://github.com/eamars/OpenTrickler) and 3D printing in curved layers.
 
-**The arm is a design.** Everything here is drawn, calculated and simulated. Nothing has been built yet, so every figure below rests on the simulator, the sums and EYOU's published data. What is still open is listed in [`docs/todo.md`](docs/todo.md).
+**The arm is a design.** Everything here is drawn, calculated and simulated. Nothing has been built yet, so every figure below rests on the simulator, the sums and EYOU's published data. The mechanics, the simulator and the slicer are here; the arm's own circuit boards and its software are being designed in this repo as well. What is still open is listed in [`docs/todo.md`](docs/todo.md).
 
 ![The arm as drawn, from both sides](docs/pictures/arm.png)
 
@@ -13,33 +13,29 @@ Dark: metal and joints. Red and yellow: wires and what holds them. Green: boards
 All of this runs in the simulator, with 2 kg on the flange unless it says otherwise.
 
 - **Carries 2 kg at full reach,** and a tool of up to 3 kg close to the flange.
-- **Changes its own tools.** Every tool has the same back half: a ring, turned by 30°, locks it without a key, a plug or a cable, and spring contacts pass 24 V and CAN. A hand can do it, or the arm itself at a holder: it takes the gripper, a touch probe and a hotend, and puts them back.
+- **Changes its own tools.** Every tool has the same back half. A ring on the arm, turned by 30°, locks it without a key, a plug or a cable, and spring contacts pass 24 V and CAN. A hand can do it, or the arm itself at a holder: it takes the gripper, a touch probe and a hotend, and puts them back.
 - **Charges powder.** With its gripper it carries the OpenTrickler's cup from the scale to ten shells and pours each charge through a funnel, about 30 s a shell without the trickling. It first finds the shell block by touch. An overcharge goes back into the hopper.
 - **Prints in curved layers.** The slicer in this repo takes any STL or STEP part, lays curved layers and plans the arm's motion round everything in the way. Over a 250 × 250 mm plate the nozzle prints up to 200 mm high and leans up to 30°.
-- **Stops by itself.** An emergency stop circuit with a safety relay cuts the joints in two steps, and each of its parts is broken in turn in the simulator. Rubber rings at the hard stops take a runaway joint.
-- **Is described once.** Joints, wires and bought parts are data. The CAD, the simulator, the bill of materials and the checks are all made from that data, so a changed size reaches everything.
+- **Has a hard-wired emergency stop.** A safety relay cuts the joints in two steps, and each part of that circuit is broken in turn in the simulator. Rubber rings at the hard stops of base, shoulder and elbow take a runaway joint.
+- **Is described once.** Joints, wires and bought parts are data. The CAD, the simulator and the checks are made from that data, and the bill of materials is checked against it, so a changed size reaches everything.
 
 The quick mount that every tool shares:
 
 ![The two halves of the tool mount, and a cut through both](docs/pictures/tool-mount.png)
-
-The gripper, half open, from both sides and from below without its motor:
-
-![The gripper](docs/pictures/gripper.png)
 
 ## Specifications
 
 | | |
 |---|---|
 | Axes | 6, EYOU PHU joints with brakes: PHU20 at base and shoulder, PHU17 at the elbow, PHU14 at the three wrist axes |
-| Payload | 2 kg with the tool face 640 mm from the base axis |
+| Payload | 2 kg with the tool face 643 mm from the base axis |
 | Weight | 12.0 kg without its base |
 | Joints holding still, worst pose, of their rated torque | J2 85 %, J3 57 %, J4 40 %, J5 39 %; J1 and J6 next to nothing |
 | Heaviest tool | 3.0 kg with its weight 100 mm beyond the tool face, 1.1 kg at 300 mm, where the tool mount is the limit |
 | Reach, tool pointing down | a 250 × 250 mm area at every height from 100 to 300 mm |
 | Strength | every part takes its joints' own limits: metal at least ×2.7 against yield, screws ×1.3 |
 | Stiffness | 10 N sideways moves the tool 0.17 mm in the working pose; the lowest vibration is at about 17 Hz |
-| Printing, on a 250 × 250 mm plate 350 mm in front of the base | flat layers up to 200 mm high; the nozzle leaning up to 30° from 25 mm above the plate |
+| Printing, on a 250 × 250 mm plate 350 mm in front of the base | flat layers up to 200 mm high; the nozzle leaning up to 30° once 10 mm of flat layers are down, over the whole plate from 25 mm up |
 | Structure | a skeleton of milled 6061 aluminium, made for a 3-axis mill, under a printed skin |
 | Power and data | 48 V for the joints, 24 V and 200 W for the tool, CAN at 1 Mbit/s |
 
@@ -56,29 +52,31 @@ Everything below runs with `.venv\Scripts\python.exe`.
 
 | Run | What it does |
 |---|---|
-| `check.py` | every check in one go; `-v` prints all figures. It takes several minutes and says what is missing or wrong |
+| `check.py` | every check of the arm in one go; `-v` prints all figures. About a minute, and a few more when a part has changed |
 | `sim/view.py` | the arm in MuJoCo's viewer, with a slider for each joint |
-| `sim/apps/trickler.py ten` or `hopper` | the powder job: charges ten shells, or pours back into the hopper, and says where every kernel went. `--view` shows it |
+| `sim/apps/trickler.py ten` or `hopper` | the powder job: charges ten shells, or pours back into the hopper, and says where every kernel went. `hopper --view`, or a shell's number with `--view`, shows it |
 | `sim/apps/printer.py` | the printing job. `--view` shows it |
 | `sim/apps/tool_change.py` | the arm changes its tools and touches the bed with its probe. `--view` shows it |
 | `sim/apps/shell_tray.py find` | the arm finds the block of ten shells by touch |
 | `toolpath/generate.py <part.stl or part.step>` | a printing path for a part: curved layers and the arm's motion. `toolpath/draw.py` makes a picture of it |
 | `sim/apps/film.py film.mp4 <motion> <motion>@200` | one film of several motions, with the print growing; `@200` shows one 200 times faster |
+| `sim/bus_check.py` | EYOU's joints simulated on their CAN lines: do they answer as EYOU's papers say, and does the arm keep its rules through them |
 | `arm/bom.py` | is the bill of materials complete, and what in it is not chosen yet |
 | `arm/wiring.py list` | the wires to cut |
 
-Each of the other scripts says at its top what it does. Pictures and films go to `out/`, which is not kept in git.
+One check fails for now: two camera wires lie against an edge of the tool flange that is still to be rounded ([`docs/todo.md`](docs/todo.md)). Each of the other scripts says at its top what it does. Pictures and films go to `out/`, which is not kept in git.
 
 ## What is in this repository
 
 | Where | What |
 |---|---|
-| [`arm/`](arm/) | the arm as data: [`arm.toml`](arm/arm.toml) the joints' places and limits, [`joints.toml`](arm/joints.toml) each joint type, [`wiring.toml`](arm/wiring.toml) every wire, [`bought.toml`](arm/bought.toml) the shape and place of everything bought, [`order.toml`](arm/order.toml) the order of assembly. Beside them the sums that need no CAD |
+| [`arm/`](arm/) | the arm as data: [`arm.toml`](arm/arm.toml) the joints' places and limits, [`joints.toml`](arm/joints.toml) each joint type, [`wiring.toml`](arm/wiring.toml) every wire, [`bought.toml`](arm/bought.toml) the shape and place of everything bought, [`order.toml`](arm/order.toml) the order of assembly, [`held.toml`](arm/held.toml) how things without a screw are held, [`buses.toml`](arm/buses.toml) what is said on the CAN lines. Beside them the sums that need no CAD |
 | [`CAD/`](CAD/) | the arm's own parts: sizes in [`dims.py`](CAD/dims.py), the scripts that draw them, their STEP files, and the checks on them |
-| [`sim/`](sim/) | the simulator, built from the two above, and the jobs in [`sim/apps/`](sim/apps/) |
+| [`sim/`](sim/) | the simulator, built from the two above, the jobs in [`sim/apps/`](sim/apps/), and EYOU's joints simulated on their CAN lines |
 | [`toolpath/`](toolpath/) | the slicer for curved layers, with its settings in [`settings.toml`](toolpath/settings.toml) |
 | [`Hardware/vendor/`](Hardware/vendor/README.md) | EYOU's own files for the joints: models, drawings, manuals, CAN library and firmware |
-| [`BOM.csv`](BOM.csv) | everything to buy, print and have made, one line for each part |
+| [`Hardware/boards/`](Hardware/boards/) | the arm's own circuit boards as KiCad projects. So far it holds their check: KiCad's rules, and whether a board fits the room the arm keeps for it |
+| [`BOM.csv`](BOM.csv) | what to buy, print and have made, one line for each part, as far as the design is settled |
 | [`docs/`](docs/) | why the arm is the way it is, one page per subject |
 
 ## Documentation
