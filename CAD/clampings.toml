@@ -17,7 +17,7 @@
 #               holes    every round hole that this side gets: centred, drilled, sunk, tapped
 #               slopes   finish the slanted faces, in steps of 0.5 mm
 #               slot     a small opening that goes round `at`, down to `to`
-#               bevel    the edge of the round hole at `at`, `d` across under its bevel; without `d`, of the small opening that goes round `at`
+#               bevel    the edge of the round hole at `at`, `d` across under its bevel, also where something breaks the circle; without `d`, of the small opening that goes round `at`
 #             With `start`, a step begins at that level: what stands higher is gone already. With `out`, the cutter stands that far out of its chuck, further than JLC's table. With `inside`, a step keeps to round openings: each is x, y, z of its middle on the face, and its diameter
 
 [forearm]
@@ -107,11 +107,11 @@ up = "-z"
 from = "the underside"
 right = "+x"
 held = "flat on a board on the machine's table, four straps near the edges"
-jaw = [[[126.0, -12.0, -15.0], [156.0, 12.0, 0.0]], [[-156.0, -12.0, -15.0], [-126.0, 12.0, 0.0]], [[48.0, 126.0, -15.0], [72.0, 156.0, 0.0]], [[-72.0, -156.0, -15.0], [-48.0, -126.0, 0.0]]]
+jaw = [[[126.0, -12.0, -15.0], [156.0, 12.0, 0.0]], [[-156.0, -12.0, -15.0], [-126.0, 12.0, 0.0]], [[48.0, 126.0, -15.0], [72.0, 156.0, 0.0]], [[60.0, -156.0, -15.0], [84.0, -126.0, 0.0]]]
 board = [[[-155.0, -155.0, 12.0], [155.0, 155.0, 30.0]]]
-cut = ["holes", { rough = 10, inside = [[0.0, 0.0, 0.0, 40.0], [45.0, 45.0, 0.0, 15.0], [45.0, -45.0, 0.0, 15.0], [-45.0, 45.0, 0.0, 15.0], [-45.0, -45.0, 0.0, 15.0]] },
-       { floors = 10, inside = [[45.0, 45.0, 0.0, 15.0], [45.0, -45.0, 0.0, 15.0], [-45.0, 45.0, 0.0, 15.0], [-45.0, -45.0, 0.0, 15.0]] },
-       { walls = 10, inside = [[0.0, 0.0, 0.0, 40.0], [45.0, 45.0, 0.0, 15.0], [45.0, -45.0, 0.0, 15.0], [-45.0, 45.0, 0.0, 15.0], [-45.0, -45.0, 0.0, 15.0]] }]
+cut = ["holes", { rough = 10, inside = [[0.0, 0.0, 0.0, 40.0], [45.0, 45.0, 0.0, 15.0], [45.0, -45.0, 0.0, 15.0], [-45.0, 45.0, 0.0, 15.0], [-45.0, -45.0, 0.0, 15.0], [-107.3, -83.5, 0.0, 15.0], [-41.8, -129.4, 0.0, 15.0]] },
+       { floors = 10, inside = [[45.0, 45.0, 0.0, 15.0], [45.0, -45.0, 0.0, 15.0], [-45.0, 45.0, 0.0, 15.0], [-45.0, -45.0, 0.0, 15.0], [-107.3, -83.5, 0.0, 15.0], [-41.8, -129.4, 0.0, 15.0]] },
+       { walls = 10, inside = [[0.0, 0.0, 0.0, 40.0], [45.0, 45.0, 0.0, 15.0], [45.0, -45.0, 0.0, 15.0], [-45.0, 45.0, 0.0, 15.0], [-45.0, -45.0, 0.0, 15.0], [-107.3, -83.5, 0.0, 15.0], [-41.8, -129.4, 0.0, 15.0]] }]
 
 [[base-plate.clamping]]
 up = "-z"
@@ -251,3 +251,49 @@ held = "vice, on the two straight sides of the plate for J5. It lies on that pla
 jaw = [[[545.0, -45.0, 135.0], [605.0, 0.0, 158.5]], [[545.0, -45.0, 223.5], [605.0, 0.0, 247.0]]]
 rest = [[[545.0, -38.0, 163.0], [605.0, 0.0, 219.0]]]
 cut = ["face 20", "holes", { slot = 3, at = [534.46, -47.0, 166.05], to = -37.8 }, { slopes = 10, to = -41.0 }, { walls = 10, to = -37.9 }]
+
+[holder-plate]
+name = "holder plate"
+block = [[-79.0, -93.0, 153.5], [86.0, 31.0, 183.5]]
+
+[[holder-plate.clamping]]
+up = "+z"
+from = "the upper side, where the tool lies"
+right = "+x"
+held = "vice, on the block's lowest 3 mm, which go in the second clamping"
+jaw = [[[-60.0, -130.0, 120.0], [67.0, -93.0, 156.5]], [[-60.0, 31.0, 120.0], [67.0, 70.0, 156.5]]]
+rest = [[[-60.0, -80.0, 120.0], [67.0, 18.0, 153.5]]]
+cut = ["face 20", "rough 20", "rough 10", "floors 10", "holes", "walls 10", { bevel = 8, at = [0.0, 0.0, 164.0], d = 81.6 }]
+
+[[holder-plate.clamping]]
+up = "-z"
+from = "the underside"
+right = "+x"
+held = "vice, on the straight sides at its closed end, so that it does not press the two arms together. It lies on its milled upper side, on low blocks beside the studs"
+jaw = [[[-110.0, -76.0, 160.5], [-74.0, -50.0, 200.0]], [[81.0, -76.0, 160.5], [117.0, -50.0, 200.0]]]
+rest = [[[-54.0, -87.0, 166.0], [61.0, -70.0, 200.0]], [[-72.0, 17.0, 166.0], [-46.0, 26.0, 200.0]], [[50.0, 17.0, 166.0], [79.0, 26.0, 200.0]]]
+cut = ["face 20"]
+
+[holder-foot]
+name = "holder foot"
+block = [[-85.0, -112.0, 0.0], [92.0, -44.0, 12.0]]
+
+[[holder-foot.clamping]]
+up = "-z"
+from = "the underside"
+right = "+x"
+held = "flat on a board on the machine's table, four straps on the long edges"
+jaw = [[[-30.0, -112.0, -15.0], [-14.0, -98.0, 0.0]], [[21.0, -112.0, -15.0], [37.0, -98.0, 0.0]], [[-30.0, -58.0, -15.0], [-14.0, -44.0, 0.0]], [[21.0, -58.0, -15.0], [37.0, -44.0, 0.0]]]
+board = [[[-85.0, -112.0, 12.0], [92.0, -44.0, 30.0]]]
+cut = ["holes", { rough = 10, inside = [[-64.0, -78.0, 0.0, 15.0], [71.0, -78.0, 0.0, 15.0]] }, { floors = 10, inside = [[-64.0, -78.0, 0.0, 15.0], [71.0, -78.0, 0.0, 15.0]] },
+       { walls = 10, inside = [[-64.0, -78.0, 0.0, 15.0], [71.0, -78.0, 0.0, 15.0]] }]
+
+[[holder-foot.clamping]]
+up = "-z"
+stays = true
+from = "the underside, still in its place"
+right = "+x"
+held = "the straps off, screwed down through its own two bench holes and the two for the posts"
+jaw = [[[-73.0, -103.5, -9.0], [-60.0, -90.5, 0.0]], [[67.0, -103.5, -9.0], [80.0, -90.5, 0.0]]]
+board = [[[-85.0, -112.0, 12.0], [92.0, -44.0, 30.0]]]
+cut = ["rough 20", "walls 20"]

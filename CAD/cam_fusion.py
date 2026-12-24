@@ -28,6 +28,7 @@ import adsk.core as C
 import adsk.fusion as F
 
 OUT = Path(__file__).resolve().parents[1] / "out" / "making"
+CLAIM = OUT.parent / "fusion-in-use.txt"        # who has Fusion (AGENTS.md)
 SECONDS = 20
 QUIET = 15.0                # seconds since the last piece of leftover stock before a document may go. The longest pause between two pieces was 6
 RIGHT_WAY = True            # Fusion clears what lies to the left of an outline; run the other way it mills everything else
@@ -250,8 +251,8 @@ def under_bevel(face, edge, up):
     return next(e for e in side.edges if not ends & {e.startVertex.tempId, e.endVertex.tempId})
 
 
-def rim_at(part, at, d):
-    """The lower edge of a bevel: the circle of this diameter about `at`, up to 3 mm under it."""
+def rims_at(part, at, d):
+    """The lower edge of a bevel: the circle of this diameter about `at`, up to 3 mm under it. Several arcs where something breaks the circle."""
     rims = []
     for e in part.edges:
         g = e.geometry
@@ -261,7 +262,8 @@ def rim_at(part, at, d):
                 rims.append((far, e))
     if not rims:
         raise RuntimeError(f"no edge Ø{d} at {at}")
-    return min(rims, key=lambda r: r[0])[1]
+    near = min(far for far, _ in rims)
+    return [e for far, e in rims if far < near + .01]
 
 
 def leftwards(edge, middle, up):
@@ -303,7 +305,9 @@ def add_step(s, job, part, up, step, numbers):
         edge = loop_at(part, step["loops"][0], up)
         chain(given.parameters.itemByName("contours"), [edge], back=RIGHT_WAY != leftwards(edge, step["loops"][0], up))
     elif strategy == "chamfer2d":
-        chain(given.parameters.itemByName("contours"), [rim_at(part, step["rim"]["at"], step["rim"]["d"])])
+        rims, middle = rims_at(part, step["rim"]["at"], step["rim"]["d"]), step["rim"]["at"]
+        for e in rims:                                                                  # a whole circle has an inside; an arc has to run the right way
+            chain(given.parameters.itemByName("contours"), [e], back=len(rims) > 1 and RIGHT_WAY != leftwards(e, middle, up))
     first = [k for k in expr if k.startswith(("use", "do", "cycle", "boundaryMode"))]
     put(given.parameters, **{k: expr[k] for k in first})
     put(given.parameters, **{k: v for k, v in expr.items() if k not in first})
@@ -311,7 +315,7 @@ def add_step(s, job, part, up, step, numbers):
         v = given.parameters.itemByName("machiningBoundarySel").value
         picked = v.getCurveSelections()
         for r in step["inside"]:
-            picked.createNewChainSelection().inputGeometry = [rim_at(part, r["at"], r["d"])]
+            picked.createNewChainSelection().inputGeometry = rims_at(part, r["at"], r["d"])
         v.applyCurveSelections(picked)
     return s.operations.add(given)
 
@@ -323,7 +327,8 @@ def run(what, name):
     lines = []
     log = lambda *words: lines.append(" ".join(str(w) for w in words))
     try:
-        log(f"{name}: {dict(work=work, close=close)[what](name, log)}")
+        ours = CLAIM.exists() and CLAIM.read_text(encoding="utf-8").strip() == "making"
+        log(f"{name}: {dict(work=work, close=close)[what](name, log)}" if ours else "not started: Fusion is not taken for making (AGENTS.md)")
     except Exception:
         log(f"{name}: ERROR\n{traceback.format_exc()}")
     try:

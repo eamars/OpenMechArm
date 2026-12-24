@@ -8,6 +8,7 @@ How a part is cut stays the shop's business. What this page is for: can the part
 
 1. `python CAD/cam.py plan "base top"` reads [`CAD/clampings.toml`](../CAD/clampings.toml), where each part's block, clampings and steps are written, and the part's STEP file. Without a name it takes every part.
 2. In Fusion: `run("work", "base top")` in [`CAD/cam_fusion.py`](../CAD/cam_fusion.py), called until it says "finished", then `run("close", "base top")` until it says "closed". A few calls of half a minute, one call and one part at a time. Each call writes what it did, and which documents are open, into `out/making/fusion.txt`.
+   Take Fusion first, as [`AGENTS.md`](../AGENTS.md) says; without that the script does nothing. After every call, `python CAD/cam.py fusion` says whether Fusion is still the same program and has left no crash report. If it is not, stop there.
    Fusion goes on calculating after a call has ended, and breaks when the part is taken away meanwhile. So the script never undoes or replaces anything, and closes a document only after 15 quiet seconds. It does not start while somebody else's document has unsaved changes.
 3. `python CAD/cam.py check` cuts the blocks and ends in pass or fail, all parts in about ten seconds. `python CAD/cam.py show` draws a picture of each: `out/making/base-top/base-top.png`.
 

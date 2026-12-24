@@ -2,6 +2,7 @@
 
   python CAD/cam.py plan [part]     from CAD/clampings.toml and the part's STEP file: every step with its tool, for Fusion (out/making/<part>/job.json)
   (in Fusion)                       CAD/cam_fusion.py makes the tool paths and writes them out as numbers
+  python CAD/cam.py fusion          after each call to Fusion: is it ours, still the program it was when we took it, and without a new crash report?
   python CAD/cam.py check [part]    cuts the block along those paths, on a grid of 0.25 mm. Prints what is wrong, and the minutes
   python CAD/cam.py show [part]     draws what each clamping cuts and how the part is held (out/making/<part>/<part>.png)
 
@@ -17,6 +18,8 @@ import hashlib
 import io
 import json
 import math
+import os
+import subprocess
 import sys
 import textwrap
 import tomllib
@@ -624,6 +627,18 @@ def show(name):
     print(f"{name}: {(folder / (slug(name) + '.png')).relative_to(solids.REPO)}")
 
 
+def fusion():
+    """What is wrong with Fusion since it was taken (AGENTS.md): sentences. Its kernel for tool paths is a program of its own: that crash shows in the reports only."""
+    claim = OUT.parent / "fusion-in-use.txt"
+    if not claim.exists() or claim.read_text(encoding="utf-8").strip() != "making":
+        return ["it is not taken for making: no call"]
+    taken = claim.stat().st_mtime
+    ask = "Get-Process Fusion360 -ErrorAction SilentlyContinue | ForEach-Object { '{0} {1}' -f $_.Id, ([DateTimeOffset]$_.StartTime).ToUnixTimeSeconds() }"
+    running = [line.split() for line in subprocess.run(["powershell", "-NoProfile", "-Command", ask], capture_output=True, text=True, timeout=30).stdout.splitlines()]
+    reports = sorted({f.name for f in (Path(os.environ["LOCALAPPDATA"]) / "Autodesk" / "CER").glob("*/*") if f.is_dir() and f.stat().st_ctime > taken})
+    return ["it is not running"] * (not running) + [f"process {i} was started after it was taken" for i, began in running if int(began) > taken] + [f"crash report {name}" for name in reports]
+
+
 def said(job):
     """One part's work in a process of its own; what it printed comes back in one piece."""
     what, name = job
@@ -635,6 +650,10 @@ def said(job):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
+    if sys.argv[1] == "fusion":
+        wrong = fusion()
+        print("Fusion:", "; ".join(wrong) if wrong else "ours, the same program, no new crash report")
+        return 1 if wrong else 0
     what, names = sys.argv[1], sys.argv[2:] or [p["name"] for p in tomllib.loads((HERE / "clampings.toml").read_text(encoding="utf-8")).values()]
     failed = 0
     if what == "check":
