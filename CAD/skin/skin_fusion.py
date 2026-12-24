@@ -8,7 +8,7 @@ Runs inside Fusion (its own Python), with `OpenMechArm assembly` open and active
 
 The look follows the owner's reference picture: closed bodies with a few large flat faces, round at the joints, one dark groove where
 two bodies meet. Nothing here carries load (docs/mechanics.md, "The skin"). This is the shape only: how it is
-printed and cooled comes later.
+held, printed and cooled is not in it yet.
 
 The upper arm's skin, from the bar outwards:
   band      white, round the bar's edge, in one unbroken line

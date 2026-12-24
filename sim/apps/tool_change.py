@@ -81,9 +81,23 @@ def face_pose(at, radius, height, turn=0.0):
     return p
 
 
+def stand(name):
+    """Where this tool's holder stands: degrees round J1 and how far out, the waiting tool's face over the bench, and whether the holder is open towards
+    the arm (1) or away from it (-1)."""
+    if name == HOLDERS["on_base"]:
+        return *dims.PROBE_HOLDER, dims.PROBE_HOLDER_FACE, -1
+    return HOLDERS["at"][name], HOLDERS["radius"], dims.HOLDER_FACE, 1
+
+
+def held(name, turn=0.0):
+    """The tool face's pose in this tool's holder."""
+    at, radius, face, towards = stand(name)
+    return face_pose(at, radius, face, turn + (0.0 if towards > 0 else 180.0))
+
+
 def waiting(tool):
     """The tool face's pose for a tool that lies in its holder: turned by what opens the ring."""
-    return face_pose(HOLDERS["at"][TOOLS[tool]], HOLDERS["radius"], dims.HOLDER_FACE, dims.MOUNT_TURN)
+    return held(TOOLS[tool], dims.MOUNT_TURN)
 
 
 # ---- shapes
@@ -102,25 +116,30 @@ def _at(p):
     return f'pos="{_v(p[:3, 3])}" xyaxes="{_v(p[:3, 0], 1)} {_v(p[:3, 1], 1)}"'
 
 
-def _holder_parts():
-    """What a holder is made of: (name, the drawn part, how far that is moved)."""
-    (x0, y0), (x1, y1) = dims.HOLDER_POSTS
-    return ("plate", "holder plate", (0, 0, 0)), ("post 1", "holder post", (0, 0, 0)), ("post 2", "holder post", (x1 - x0, y1 - y0, 0)), ("foot", "holder foot", (0, 0, 0))
+def _holder_parts(base):
+    """What a holder is made of: (name, the drawn part, how far that is moved), and where its posts' screws are."""
+    posts, post = (dims.PROBE_POSTS, "probe post") if base else (dims.HOLDER_POSTS, "holder post")
+    (x0, y0), (x1, y1) = posts
+    parts = [("plate", "holder plate", (0, 0, 0)), ("post 1", post, (0, 0, dims.HOLDER_FACE - dims.PROBE_HOLDER_FACE if base else 0)),
+             ("post 2", post, (x1 - x0, y1 - y0, dims.HOLDER_FACE - dims.PROBE_HOLDER_FACE if base else 0))]
+    return parts + ([] if base else [("foot", "holder foot", (0, 0, 0))]), posts
 
 
-def holder_xml(place_, at):
-    """One holder, as drawn, with the heads of the screws in its top. Its frame: x across, y towards the arm, z up from the bench."""
+def holder_xml(place_):
+    """One holder, as drawn, with the heads of the screws in its top. Its frame: x across, y towards its open side, z up, the waiting tool's face as high as
+    in a holder on the bench."""
     name, geoms = f"holder, {place_}", []
-    for what, part, by in _holder_parts():
+    parts, posts = _holder_parts(place_ == HOLDERS["on_base"])
+    for what, part, by in parts:
         slug = part.replace(" ", "_")
         geoms.append(f'<geom name="{name}, {what}" type="mesh" mesh="{slug}" pos="{_v(by)}" rgba="{HOLD}" mass="0" {arm_model.SEEN}/>')
         geoms += [f'<geom name="{name}, {what}, piece {i}" type="mesh" mesh="{slug}_{i}" pos="{_v(by)}" rgba="{HOLD}" {arm_model.TOUCHED}/>'
                   for i in range(1, len(meshes.tools()[part]["pieces"]) + 1)]
     top = dims.HOLDER_FACE - dims.TOOL_PLATE + dims.HOLDER_WALL
-    geoms += [f'<geom name="{name}, screw {i}" type="cylinder" fromto="{_v([*p, top])} {_v([*p, top + 8.0])}" size="0.0065" rgba="{DARK}" mass="0"/>' for i, p in enumerate(dims.HOLDER_POSTS, 1)]
-    tool = face_pose(at, HOLDERS["radius"], 0.0)
+    geoms += [f'<geom name="{name}, screw {i}" type="cylinder" fromto="{_v([*p, top])} {_v([*p, top + 8.0])}" size="0.0065" rgba="{DARK}" mass="0"/>' for i, p in enumerate(posts, 1)]
+    tool = held(place_)
     stands = np.eye(4)
-    stands[:3, 0], stands[:3, 1], stands[:3, 2], stands[:3, 3] = -tool[:3, 0], tool[:3, 1], -tool[:3, 2], tool[:3, 3]
+    stands[:3, 0], stands[:3, 1], stands[:3, 2], stands[:3, 3] = -tool[:3, 0], tool[:3, 1], -tool[:3, 2], tool[:3, 3] - [0, 0, dims.HOLDER_FACE]
     return f'<body name="{name}" {_at(stands)}>' + "\n".join(geoms) + "</body>\n"
 
 
@@ -215,8 +234,8 @@ def scene_xml(extra_world="", skin="seen", tools=PRINTING, plate=True, extra="")
         text, more = tool_xml(TOOLS.index(tool), assets)
         loose, bench = loose + text, bench + more
     assets = [a for a in dict.fromkeys(assets) if not a.startswith(('<mesh name="tool_plate"', '<mesh name="gripper_tool_plate"'))]        # the drawn one is shown instead
-    stands = HOLDERS["at"] if plate else {n: HOLDERS["at"][n] for n in tools}
-    world = (printer.world_xml() if plate else "") + "".join(holder_xml(n, a) for n, a in stands.items()) + "\n".join(bench) + loose + extra_world
+    stands = [*HOLDERS["at"], HOLDERS["on_base"]] if plate else tools
+    world = (printer.world_xml() if plate else "") + "".join(map(holder_xml, stands)) + "\n".join(bench) + loose + extra_world
     lines = arm_model.build_xml(world=world, extra=extra, skin=skin, fitted=(CAMERA,)).splitlines()
     # the lock ring turns by itself here
     of_ring = lambda line: line.lstrip().startswith(('<geom name="lock ring"', '<geom name="lock ring, piece'))
@@ -395,9 +414,9 @@ def turn_ring(m, way, name):
     m.joints(q + [0, 0, 0, 0, 0, way * dims.MOUNT_TURN], name)
 
 
-def outwards(tool):
-    a = math.radians(HOLDERS["at"][TOOLS[tool]])
-    return np.array([math.cos(a), math.sin(a), 0.0])
+def into(tool):
+    """The way this tool slides into its holder."""
+    return -held(TOOLS[tool])[:3, 1]
 
 
 def take(tool):
@@ -409,15 +428,16 @@ def take(tool):
     m.tool = tool                       # it sits on the flange: from here on it goes where the flange goes
     m.wait(MOVE["wait"], name)
     turn_ring(m, -1, name)
-    m.line([0, 0, MOVE["lift"]], MOVE["seat"], name).line(-MOVE["draw"] * outwards(tool), MOVE["slide"], name)
+    m.line([0, 0, MOVE["lift"]], MOVE["seat"], name).line(-MOVE["draw"] * into(tool), MOVE["slide"], name)
     return m.joints(REST_DEG)
 
 
 def let_go(tool):
     m, name = Motion(REST_DEG, tool), "let go"
-    before = face_pose(HOLDERS["at"][TOOLS[tool]], HOLDERS["radius"] - MOVE["draw"], dims.HOLDER_FACE + MOVE["lift"])
+    before = held(TOOLS[tool])
+    before[:3, 3] += [0, 0, MOVE["lift"]] - MOVE["draw"] * into(tool)
     m.joints(np.degrees(solve(before)))
-    m.line(MOVE["draw"] * outwards(tool), MOVE["slide"], name).line([0, 0, MOVE["drop"] - MOVE["lift"]], MOVE["seat"], name).wait(MOVE["wait"], name)
+    m.line(MOVE["draw"] * into(tool), MOVE["slide"], name).line([0, 0, MOVE["drop"] - MOVE["lift"]], MOVE["seat"], name).wait(MOVE["wait"], name)
     turn_ring(m, 1, name)
     m.tool = 0                          # it falls the last bit
     m.line([0, 0, 15], MOVE["seat"], name).line([0, 0, MOVE["above"] - 15], MOVE["free"], name)

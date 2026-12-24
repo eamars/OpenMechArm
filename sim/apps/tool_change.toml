@@ -3,7 +3,8 @@
 
 [holders]               # one for each tool, on a circle round J1, open towards the arm. Only J1 differs from one to the next
 radius = 360.0          # from J1 to the middle of a waiting tool
-at = {hotend = 65.0, "touch probe" = 92.0, "gripper" = 119.0}      # degrees round J1
+at = {hotend = 65.0, "gripper" = 119.0}     # degrees round J1
+on_base = "touch probe" # this one's holder stands on the arm's base plate, open away from the arm: its place is in CAD/dims.py
 
 [toolhead]              # against arm/bought.toml
 starts = {extruder = 19.5}      # a tilted box whose sharp corner the drawn part does not have: from here on it is there

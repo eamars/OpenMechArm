@@ -12,6 +12,7 @@ the other way round.
   holder plate  the recess in which the tool plate lies, and in one piece with it the four studs that hold the lock ring's lever ends. All of it from above
   holder post   two alike, turned
   holder foot   under both posts. It stands on the bench wherever the arm reaches; the arm finds it with its touch probe
+  probe post    two alike: they carry the touch probe's holder plate on the arm's base plate instead, drawn at their height over the bench
 
 Why it is like this: "Changing tools" in docs/mechanics.md.
 """
@@ -31,7 +32,7 @@ importlib.reload(pf)
 from dims import *  # noqa: E402,F401,F403
 
 DESIGN = "OpenMechArm tool holder"
-PARTS = ["holder plate", "holder post", "holder foot"]
+PARTS = ["holder plate", "holder post", "holder foot", "probe post"]
 
 
 def levels():
@@ -61,18 +62,25 @@ def holder_plate():
     s.cut_solid(pf.rounded([left, back, under - 1], [right, y1 + 40.0, top + 1], 2, HOLDER_MOUTH_CORNER))
     for x, inwards in ((left, -1), (right, 1)):
         pf.round_edge(s, [x, y1, (under + top) / 2], [inwards, 0, 0], [0, -1, 0], HOLDER_MOUTH_CORNER, 20.0)
-    for x, y in HOLDER_POSTS:
+    for x, y in HOLDER_POSTS + PROBE_POSTS:         # one plate for both places
         s.cut_cyl([x, y, under - 1], [x, y, top + 1], POST_SCREW_HOLE)
     return s
 
 
-def holder_post(at=HOLDER_POSTS[0]):
-    low, high = HOLDER_FOOT[4], levels()[0]
+def _post(at, low, high):
     s = pf.Solid()
     s.add_cyl([*at, low], [*at, high], HOLDER_POST)
     for z, way in ((low, 1), (high, -1)):
         s.cut_cyl([*at, z - way], [*at, z + way * POST_TAP_DEEP], M8_TAP)
     return s
+
+
+def holder_post(at=HOLDER_POSTS[0]):
+    return _post(at, HOLDER_FOOT[4], levels()[0])
+
+
+def probe_post(at=PROBE_POSTS[0]):
+    return _post(at, BASE_PLATE[2], levels()[0] - HOLDER_FACE + PROBE_HOLDER_FACE)
 
 
 def holder_foot():
@@ -86,7 +94,7 @@ def holder_foot():
     return s
 
 
-MAKE = {"holder plate": holder_plate, "holder post": holder_post, "holder foot": holder_foot}
+MAKE = {"holder plate": holder_plate, "holder post": holder_post, "holder foot": holder_foot, "probe post": probe_post}
 
 
 def screws():

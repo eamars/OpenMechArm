@@ -42,7 +42,7 @@ Everything else stays in the general class (ISO 2768-m). That keeps risk and pri
 - **Holding a load at full stretch for hours is the one case that can need it.** The cheaper cure is to hand a long hold to the brakes.
 - **Heat spoils a print more than it endangers a joint.** A 300 mm bar grows 0.007 mm for each degree. With a temperature sensor on each bar the controller corrects the two lengths.
   Without it, the arm stands enabled for two hours before a print that has to be true.
-- **Printed parts at the wrist are of the ABS family, not PLA,** and the hotend's holder is printed. Over a 100 °C plate the tool flange may pass 80 °C.
+- **Printed parts at the wrist are of the ABS family, not PLA.** Over a 100 °C plate the tool flange may pass 80 °C.
 
 ## Measuring the arm: parked, one decision open
 

@@ -141,9 +141,10 @@ def main() -> int:
     top = D.HOLDER_FACE - D.TOOL_PLATE + D.HOLDER_WALL
     high = ring.BACK + D.RING / 2 - D.FLANGE - D.MOUNT_GAP         # the ring's middle, behind the tool face
     out.append(("holder plate", "a stud bent by the lock ring", push * (D.HOLDER_FACE - high - top) / (math.pi * D.HOLDER_STUD ** 3 / 32), YIELD, "MPa"))
-    apart, tall = D.HOLDER_POSTS[1][0] - D.HOLDER_POSTS[0][0], top - D.HOLDER_WALL - D.HOLDER_FLOOR - D.HOLDER_FOOT[4]
-    out.append(("holder post", "its end lifting at one edge, both lever ends pushing alike", push * D.HOLDER_STUDS[0] / apart * tall / 2000, f8 * D.HOLDER_POST / 8000, "N·m"))
-    out.append(("holder post", "its foot tipping over, one lever end pushing alone", push / 2 * (D.HOLDER_FACE - high - D.HOLDER_FOOT[4]) / 1000, f8 * D.HOLDER_POST / 2000, "N·m"))
+    for post, places, face, foot in (("holder post", D.HOLDER_POSTS, D.HOLDER_FACE, D.HOLDER_FOOT[4]), ("probe post", D.PROBE_POSTS, D.PROBE_HOLDER_FACE, D.BASE_PLATE[2])):
+        apart, tall = places[1][0] - places[0][0], face - D.TOOL_PLATE - D.HOLDER_FLOOR - foot
+        out.append((post, "its end lifting at one edge, both lever ends pushing alike", push * D.HOLDER_STUDS[0] / apart * tall / 2000, f8 * D.HOLDER_POST / 8000, "N·m"))
+        out.append((post, "its foot tipping over, one lever end pushing alone", push / 2 * (face - high - foot) / 1000, f8 * D.HOLDER_POST / 2000, "N·m"))
 
     # --- the parts that lie on an output's plain face, without a rim (docs/mechanics.md): only the screws' clamping passes the tilt on.
     # The face is taken as a full disc, which lifts sooner than the ring it is

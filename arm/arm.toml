@@ -226,7 +226,7 @@ step = "gripper/gripper-carrier"
 name = "gripper finger"
 material = "ABS"
 step = "gripper/gripper-finger"
-# A tool's holder on the bench, in a frame of its own: the bench at 0, z up, the waiting tool's axis at x = y = 0. Where the holders stand: sim/apps/tool_change.toml.
+# A tool's holder on the bench, in a frame of its own: the bench at 0, z up, the waiting tool's axis at x = y = 0. Where the holders stand: sim/apps/tool_change.toml, the touch probe's CAD/dims.py.
 [[tool_part]]
 name = "holder plate"
 material = "aluminium"
@@ -239,6 +239,10 @@ step = "rack/holder-post"
 name = "holder foot"
 material = "aluminium"
 step = "rack/holder-foot"
+[[tool_part]]          # two under the touch probe's holder, on the base plate
+name = "probe post"
+material = "aluminium"
+step = "rack/probe-post"
 
 # The load the arm is sized for: 2 kg with its centre 70 mm beyond the tool face.
 [payload]

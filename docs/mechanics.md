@@ -55,7 +55,7 @@ The shoulder screws are the one kind of special screw on the arm: their shoulder
 
 ![A tool's holder, and the arm letting the hotend go in it](pictures/tool-holder.png)
 
-- **Each tool waits in a holder of its own,** a plate on two posts, 170 mm over the bench, on a circle round the base: the arm's motion is the same for all, only J1 differs. There is no common rack. A holder is found again
+- **Each tool waits in a holder of its own,** a plate on two posts. On the bench they stand on a circle round the base, 170 mm high: the arm's motion is the same for all, only J1 differs. There is no common rack. A holder is found again
   after it has been moved, and one more tool is one more holder. All holders are the same three parts.
 - **J6 opens the lock; there is no motor for it.** The arm slides the tool in from the side, 5.5 mm high, and goes down. The tool plate lies in a round recess, and each lever end of the lock ring stands between two studs.
   J6 turns by 30° and the ring stands still, so it opens. The tool turns along, drops the last 1.7 mm into its recess and stays there as the arm goes up. Taking it is the same backwards.
@@ -66,12 +66,20 @@ The shoulder screws are the one kind of special screw on the arm: their shoulder
   loses 40 %. Always 16 would not do: a tool that is stuck somewhere could then be twisted off its balls. If the ring jams, it takes the 16 as well (`python CAD/tool_mount.py`).
 - **A knocked tool stays where the arm can take it.** It creeps by 0.7 mm at most in its recess. It lies there by its own weight, without a spring. A wider nest would let it creep by twice the added air, so only its mouth is wide.
 - **A holder's place is measured once, with the touch probe,** when it is put up and again when it has been moved. An arm that has been measured finds it to about 0.3 mm ([`accuracy.md`](accuracy.md)), a third of what the holder forgives.
+- **The touch probe waits on the base plate,** at its rear corner on the open side, low, so that the arm always has it to find the other holders. The same plate stands there on two shorter posts, without a foot, open away from the arm.
+  In the simulator the arm takes it from its resting pose in 21 s. Of the working poses it costs 0.1 % in front, 5.0 % at the sides and 6.8 % behind the arm.
+- **Nobody has to teach the arm where the probe is.** Its posts may each stand 0.5 mm off in their holes at either end, and with the machining the plate is 0.8 mm off as a rule and 1.4 at worst. The flange's bevelled mouths catch that. At worst the first taking pushes the tool or the arm aside
+  by a millimetre, with 60 to 90 N. Then the probe touches its own holder, from the top and from every side, and from there on the arm knows that place as well as the others.
+- **Behind the base there is room for a box** for the computer and the control board: 160 mm along the arm, 200 across and 80 high, from 160 mm behind J1's axis on. Together with the probe's holder it costs the same in front and at the sides, and 10.7 % behind.
+  80 mm longer costs hardly more, 40 mm higher twice as much. Its plugs belong on the side towards the arm or on the side away from the probe, which slides past the other.
 - **The studs are one piece with the plate,** so nothing in the lock's way can work loose. The plate is cut from above in one clamping.
-- **What is checked:** `python sim/apps/tool_change.py` drives every change, with the wrist camera on, and looks for anything that touches. Not in it: forces, and parts that are a little off. `python CAD/loads.py` has the holder's strength, `python CAD/tool_mount.py` what J6 has to turn.
+- **What is checked:** `python sim/apps/tool_change.py` drives every change, with the wrist camera on, and looks for anything that touches. Not in it: forces. `python CAD/loads.py` has the holder's strength, `python CAD/tool_mount.py` what J6 has to turn.
 
 ## The gripper
 
 ![The gripper half open, from both sides, and from below without its motor](pictures/gripper.png)
+
+A smaller one takes its place ([`todo.md`](todo.md)); until that is drawn, this section and the simulator have the present one.
 
 Two printed jaws slide on one rail, driven by a motor through a printed gear between two printed racks. Drawn by [`gripper_fusion.py`](../CAD/gripper/gripper_fusion.py); `python CAD/gripper/try_gripper.py` checks it.
 
@@ -186,7 +194,7 @@ The tight place is the way out of the base joint's bore: a right angle under the
 
 ## The skin
 
-It is drawn again from the owner's reference picture, one section at a time: [`CAD/skin/skin_fusion.py`](../CAD/skin/skin_fusion.py). All sections have their first shape, about 1.1 kg together. The simulator shows it and leaves it out of weight and touching, unless asked (`skin` in `sim/model.py`). Where two sections meet, the metal shows with its black screws, and at least 1.5 mm of air is left to turn in. Dark pieces are only there to hold white ones (owner, 2026-12-24). For now only the shape: printing, cooling and practical details come after the design (owner, 2026-12-24). The covers taken out on 2026-12-24 are in git. What holds:
+It is drawn again from the owner's reference picture, one section at a time: [`CAD/skin/skin_fusion.py`](../CAD/skin/skin_fusion.py). All sections have their first shape, about 1.1 kg together. The simulator shows it and leaves it out of weight and touching, unless asked (`skin` in `sim/model.py`). Where two sections meet, the metal shows with its black screws, and at least 1.5 mm of air is left to turn in. Dark pieces are only there to hold white ones (owner, 2026-12-24). What is drawn is its shape. How it is held, printed and cooled is still to be designed. The covers taken out on 2026-12-24 are in git. What holds:
 
 - It carries no load, and has screws and holes of its own (owner, 2026-12-23). In strength sums it is dead weight only (owner, 2026-12-24).
 - Printed in ABS, outer face on the bed, no support.

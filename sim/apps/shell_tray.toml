@@ -1,6 +1,6 @@
 # The block that holds ten shells under ten funnels, for the powder job. Millimetres; heights above the bench.
 # Two printed parts: a base with ten pockets and four posts, printed as it stands, and a lid with the ten funnels, laid on the posts and printed
-# with its rim down. PROPOSED 2026-12-25, not printed yet.
+# with its rim down. Not printed yet.
 
 [place]                 # where the arm expects the middle of the ten, from J1. The five of a row stand across the way it reaches
 radius = 545.0          # nearer, and the wrist bends too far when the cup comes in past the front of the block

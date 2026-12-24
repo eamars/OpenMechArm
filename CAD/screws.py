@@ -9,8 +9,10 @@ import math
 # circle it lies on and the radius (or None); the way it goes in. What is already there then: arm/order.toml
 POSTS = ("J1", 63.64)           # the four posts stand on a circle about the base joint's axis: dims.POST_AT x √2. Every M8 has the same
                                 # hole, so only its place tells a post's screw from the others in the two plates
+PROBE = ("J1", 136.01)          # and the two posts of the touch probe's holder: dims.PROBE_HOLDER, PROBE_POSTS
 SCREWS = [
     ("posts to base plate", "M8", 25, 13.0, 8.0, "base plate", 9.0, 4, POSTS, (0, 0, 1)),
+    ("probe's posts to base plate", "M8", 25, 13.0, 8.0, "base plate", 9.0, 2, PROBE, (0, 0, 1)),
     ("base to bench", "M8", 50, 13.0, 8.0, "base plate", 9.0, 8, None, (0, 0, -1)),
     ("base turn's stop in the top plate", "M8", 25, 13.0, 8.0, "base top", 9.0, 1, None, (0, 0, 1)),
     ("base joint to top plate", "M3", 10, 5.5, 3.0, "base top", 3.4, 12, ("J1", 42.0), (0, 0, -1)),

@@ -16,6 +16,7 @@ To run one through the Fusion MCP, send a script whose run() loads this file and
 """
 
 import importlib
+import math
 import sys
 from pathlib import Path
 
@@ -46,6 +47,13 @@ def _post_places(j1):
     return [(x + sx * POST_AT, y + sy * POST_AT) for sx in (-1, 1) for sy in (-1, 1)]
 
 
+def _probe_posts(j1):
+    """Where the probe holder's posts stand (CAD/rack): its frame has y outwards, x to its right as seen from outside."""
+    (at, r), (x, y) = PROBE_HOLDER, j1["output_face"][:2]
+    out = (math.cos(math.radians(at)), math.sin(math.radians(at)))
+    return [(x + (r + b) * out[0] + a * out[1], y + (r + b) * out[1] - a * out[0]) for a, b in PROBE_POSTS]
+
+
 def base_plate(j1):
     x, y = j1["output_face"][0], j1["output_face"][1]
     plate_top, _, _ = _levels(j1)
@@ -58,6 +66,9 @@ def base_plate(j1):
             for px, py, top in row[6]:
                 s.cut_cyl([px, py, -1.0], [px, py, top - row[3]], M3_HOLE)
     for px, py in _post_places(j1):                     # the posts' screws come up from underneath, heads sunk
+        s.cut_cyl([px, py, -1], [px, py, plate_top + 1], POST_SCREW_HOLE)
+        s.cut_cyl([px, py, -1], [px, py, POST_HEAD_SINK], POST_HEAD_BORE)
+    for px, py in _probe_posts(j1):                    # the same under the two posts of the touch probe's holder
         s.cut_cyl([px, py, -1], [px, py, plate_top + 1], POST_SCREW_HOLE)
         s.cut_cyl([px, py, -1], [px, py, POST_HEAD_SINK], POST_HEAD_BORE)
     for d in (HOLD_DOWN_NEAR, HOLD_DOWN_FAR):
