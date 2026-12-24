@@ -7,7 +7,8 @@ How a part is cut stays the shop's business. What this page is for: can the part
 ## How to run it
 
 1. `python CAD/cam.py plan "base top"` reads [`CAD/clampings.toml`](../CAD/clampings.toml), where each part's block, clampings and steps are written, and the part's STEP file. Without a name it takes every part.
-2. In Fusion: `work("base top", log)` in [`CAD/cam_fusion.py`](../CAD/cam_fusion.py), called until it says "finished", then `close("base top", log)`. A few calls of half a minute, one part at a time.
+2. In Fusion: `run("work", "base top")` in [`CAD/cam_fusion.py`](../CAD/cam_fusion.py), called until it says "finished", then `run("close", "base top")` until it says "closed". A few calls of half a minute, one call and one part at a time. Each call writes what it did, and which documents are open, into `out/making/fusion.txt`.
+   Fusion goes on calculating after a call has ended, and breaks when the part is taken away meanwhile. So the script never undoes or replaces anything, and closes a document only after 15 quiet seconds.
 3. `python CAD/cam.py check` cuts the blocks and ends in pass or fail, all parts in about ten seconds. `python CAD/cam.py show` draws a picture of each: `out/making/base-top/base-top.png`.
 
 It fails when a tool cuts into the part, a tool or its holder meets a jaw, a holder meets the metal, an end mill is driven straight down, a pass takes far more than planned, a jaw hardly touches, metal is left standing, or a thin skin is left on a flat face. It tries itself on four moves with a known answer first.
@@ -22,29 +23,29 @@ It fails when a tool cuts into the part, a tool or its holder meets a jaw, a hol
 
 ## Clampings
 
-Minutes are cutting and tool changes. Ø is left out: "mill 20" is a 20 mm end mill. Every clamping with holes also has a centre drill.
+All approved on 2026-12-25 by the master coordinator for the owner, who may change any of them. Minutes are cutting and tool changes. Ø is left out: "mill 20" is a 20 mm end mill. Every clamping with holes also has a centre drill.
 
 | Part, block in mm | Clamping | How it is held | Tools | Minutes | Approved |
 |---|---|---|---|---|---|
 | **Forearm,** 219 x 98 x 35 | 1. Over the inner face: all of the shape and every hole but six | Vice, on the block's lowest 3.5 mm | mill 20, 10, 6, 4; drill 10, 6.5, 3.4, 2.5; tap M3; bevel | 17 | yes |
 | | 2. Over the outer face: the seat on the elbow joint, the zero pin's slot | Vice, on the fork's sides near its root and with packers on the bar. It lies on the bar's milled face | mill 20, 3 | 5 | yes |
 | | 3. Over the end: six M3 threads for the wall | On end, its seat against an angle plate, two clamps over the bar | drill 2.5; tap M3 | 1 | yes |
-| **Upper arm,** 402 x 102 x 45 | 1. Over the outer face: the outline, where the elbow joint goes in, all holes | Two vices, on the block's lowest 13 mm | mill 20, 10, 6; drill 12.5, 9, 6.8, 6.5, 3.8, 3.4, 2.5; ream 4; tap M8, M3 | 28 | asked |
-| | 2. Over the inner face: the pad on the shoulder joint, the zero pin's slot | Two vices, on the bar's straight sides. It lies on its milled outer face | mill 20, 10, 4, 3 | 15 | asked |
-| **Forearm end wall,** 98 x 95 x 25 | 1. Over the back: where J4 goes in, the tongue, the outline, all holes | Vice, on the block's lowest 3 mm | mill 20, 10; drill 3.8, 3.4; ream 4 | 8 | asked |
-| | 2. Over the front: flat | Vice, on its two straight sides. It lies on its milled back | mill 20 | 2 | asked |
-| **Base plate,** 310 x 310 x 12 | 1. Over the underside: holes, then the outline | On a board on the table. Four straps, then its own eight M8 holes | mill 20, 10; drill 9, 3.8, 3.4, 2.5; ream 4; tap M3 | 10 | asked |
-| **Base top,** 130 x 130 x 15 | 1. Over the underside: where the base joint goes in, holes, then the outline | On a board on the table. Three straps, then its own four M8 holes | mill 20, 10; drill 9, 6.8, 3.8, 3.4; ream 4; tap M8 | 6 | asked |
-| **Shoulder bracket,** 127 x 116 x 85 | 1. Over the front: the upright's outline and front, its holes | Vice, on the block's lowest 23 mm | mill 20, 10, 4; drill 6.8, 3.8, 3.4; ream 4; tap M8 | 16 | asked |
-| | 2. Over the back: where the shoulder joint goes in, the inside | Vice, on the upright's two sides. It lies on its milled front | mill 20; drill 9, 2.5; tap M3 | 18 | asked |
-| | 3. Over the underside: the seat on the base joint, the opening for wires | Upside down in the vice by its upright, the milled front on the fixed jaw, two blocks under the foot | mill 20, 10, 6, 3; drill 3.4, 2.5; tap M3 | 16 | asked |
-| **Wrist bracket 1,** 108 x 100 x 81 | 1. Over the inside of the angle: both plates' inner faces, the screws to J4 | Vice, on the block's lowest 12 mm | mill 20, 6, 4; drill 10, 6.5, 3.4, 2.5; tap M3 | 21 | asked |
-| | 2. Over the underside: where J5 goes in, the opening for wires | Vice, on the plate for J4, its milled inner face on the fixed jaw, a block under the plate for J5 | mill 20, 10, 6; drill 3.8, 3.4, 2.5; ream 4; tap M3; bevel | 10 | asked |
-| | 3. Over the back: the seat on J4, the zero pin's slot | Vice, on the straight sides of the plate for J5. It lies on its milled inner face | mill 20, 10, 3 | 4 | asked |
-| **Wrist bracket 2,** 106 x 93 x 81 | 1. Over the upper side: both plates' shape, the screws to J5 | Vice, on the block's lowest 3.5 mm | mill 20, 6, 4; drill 10, 3.4, 2.5; tap M3 | 13 | asked |
-| | 2. Over the back: where J6 goes in | Vice, on the sides of the plate for J6. It lies on that plate's milled front | mill 20, standing 98 mm out | 1 | asked |
-| | 3. Over the front: J6's screws, the opening | Vice, on the plate for J5 and the stock under it | mill 20, 10; drill 3.8, 3.4; ream 4 | 5 | asked |
-| | 4. Over the underside: the seat on J5, the zero pin's slot | Vice, on the straight sides of the plate for J5. It lies on that plate's milled upper face | mill 20, 10, 3 | 5 | asked |
+| **Upper arm,** 402 x 102 x 45 | 1. Over the outer face: the outline, where the elbow joint goes in, all holes | Two vices, on the block's lowest 13 mm | mill 20, 10, 6; drill 12.5, 9, 6.8, 6.5, 3.8, 3.4, 2.5; ream 4; tap M8, M3 | 28 | yes |
+| | 2. Over the inner face: the pad on the shoulder joint, the zero pin's slot | Two vices, on the bar's straight sides. It lies on its milled outer face | mill 20, 10, 4, 3 | 15 | yes |
+| **Forearm end wall,** 98 x 95 x 25 | 1. Over the back: where J4 goes in, the tongue, the outline, all holes | Vice, on the block's lowest 3 mm | mill 20, 10; drill 3.8, 3.4; ream 4 | 8 | yes |
+| | 2. Over the front: flat | Vice, on its two straight sides. It lies on its milled back | mill 20 | 2 | yes |
+| **Base plate,** 310 x 310 x 12 | 1. Over the underside: holes, then the outline | On a board on the table. Four straps, then its own eight M8 holes | mill 20, 10; drill 9, 3.8, 3.4, 2.5; ream 4; tap M3 | 10 | yes |
+| **Base top,** 130 x 130 x 15 | 1. Over the underside: where the base joint goes in, holes, then the outline | On a board on the table. Three straps, then its own four M8 holes | mill 20, 10; drill 9, 6.8, 3.8, 3.4; ream 4; tap M8 | 6 | yes |
+| **Shoulder bracket,** 127 x 116 x 85 | 1. Over the front: the upright's outline and front, its holes | Vice, on the block's lowest 23 mm | mill 20, 10, 4; drill 6.8, 3.8, 3.4; ream 4; tap M8 | 16 | yes |
+| | 2. Over the back: where the shoulder joint goes in, the inside | Vice, on the upright's two sides. It lies on its milled front | mill 20; drill 9, 2.5; tap M3 | 18 | yes |
+| | 3. Over the underside: the seat on the base joint, the opening for wires | Upside down in the vice by its upright, the milled front on the fixed jaw, two blocks under the foot | mill 20, 10, 6, 3; drill 3.4, 2.5; tap M3 | 16 | yes |
+| **Wrist bracket 1,** 108 x 100 x 81 | 1. Over the inside of the angle: both plates' inner faces, the screws to J4 | Vice, on the block's lowest 12 mm | mill 20, 6, 4; drill 10, 6.5, 3.4, 2.5; tap M3 | 21 | yes |
+| | 2. Over the underside: where J5 goes in, the opening for wires | Vice, on the plate for J4, its milled inner face on the fixed jaw, a block under the plate for J5 | mill 20, 10, 6; drill 3.8, 3.4, 2.5; ream 4; tap M3; bevel | 10 | yes |
+| | 3. Over the back: the seat on J4, the zero pin's slot | Vice, on the straight sides of the plate for J5. It lies on its milled inner face | mill 20, 10, 3 | 4 | yes |
+| **Wrist bracket 2,** 106 x 93 x 81 | 1. Over the upper side: both plates' shape, the screws to J5 | Vice, on the block's lowest 3.5 mm | mill 20, 6, 4; drill 10, 3.4, 2.5; tap M3 | 13 | yes |
+| | 2. Over the back: where J6 goes in | Vice, on the sides of the plate for J6. It lies on that plate's milled front | mill 20, standing 98 mm out | 1 | yes |
+| | 3. Over the front: J6's screws, the opening | Vice, on the plate for J5 and the stock under it | mill 20, 10; drill 3.8, 3.4; ream 4 | 5 | yes |
+| | 4. Over the underside: the seat on J5, the zero pin's slot | Vice, on the straight sides of the plate for J5. It lies on that plate's milled upper face | mill 20, 10, 3 | 5 | yes |
 
 Eight parts, 19 clampings, 201 minutes of cutting. The lock ring, the tool flange and the tool plate follow.
 
@@ -77,4 +78,4 @@ A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only m
 
 ## Against the quick estimate
 
-`CAD/mill.py` said 31 minutes for the forearm, 8 of them added for fits; without those 23, as found here. It stays the quick way to compare two shapes. What it cannot see is how a part is held: it takes the end wall for one clamping, and it is two.
+`CAD/mill.py` said 31 minutes for the forearm, 8 of them added for fits; without those 23, as found here. It stays the quick way to compare two shapes. What it cannot see is how a part is held: it took the end wall for one clamping until real tool paths showed two.

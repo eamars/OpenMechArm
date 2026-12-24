@@ -2,17 +2,24 @@
 
 Runs inside Fusion (its own Python). It works on the parts' STEP files, as a shop does, in a document of its own that is thrown away afterwards; the assembly is not touched.
 
-  work(name, log)       does the next piece of work on one part and comes back within about 20 seconds: sets it up, makes the tool paths, writes
-                        them out as numbers (out/making/<part>/<clamping>-<step>.path) with Fusion's own times (times.json). Call it until it
-                        returns "finished"
-  close(name, log)      throws the part's document away. One part at a time: several unsaved documents only stand in the way of whoever is at Fusion
+  run("work", name)     does the next piece of work on one part and comes back within about 20 seconds: sets it up, makes the tool paths, writes
+                        them out as numbers (out/making/<part>/<clamping>-<step>.path) with Fusion's own times (times.json). Again until it says "finished"
+  run("close", name)    throws the part's document away. Again as long as it says "WAIT". Then the next part: one document at a time
+
+What a call did, and which documents are open after it, is in out/making/fusion.txt; print() does not come back from Fusion.
+
+One rule: nothing is undone, replaced or closed while Fusion still calculates from it. Its background work goes on after a script has ended, and broke
+twice when a script took the part away (2026-12-25). So an error never leaves run(), as Fusion would then undo the whole script; a part is never
+brought in twice into one document; and close() waits. One call at a time, and its result read before the next.
 
 Fusion's API cannot run its own simulation of the cutting; CAD/cam.py check does that from the numbers.
 """
 
 import json
 import math
+import tempfile
 import time
+import traceback
 from pathlib import Path
 
 import adsk
@@ -22,6 +29,7 @@ import adsk.fusion as F
 
 OUT = Path(__file__).resolve().parents[1] / "out" / "making"
 SECONDS = 20
+QUIET = 15.0                # seconds since the last piece of leftover stock before a document may go. The longest pause between two pieces was 6
 RIGHT_WAY = True            # Fusion clears what lies to the left of an outline; run the other way it mills everything else
 
 # The post processor: every move as plain numbers, in the clamping's own axes. The free licence turns rapid moves into feed moves
@@ -56,14 +64,22 @@ def dot(a, b):
     return sum(p * q for p, q in zip(a, b))
 
 
+def part_in(doc):
+    """Which part's paths this document was opened for by document(); None for everybody else's."""
+    a = doc.attributes.itemByName("OpenMechArm", "milling")
+    return a.value if a else None
+
+
 def document(name):
     """The part's own document. It is never saved: the paths are kept as numbers, and the plan makes it again at any time."""
     app = C.Application.get()
-    for d in app.documents:
-        a = d.attributes.itemByName("OpenMechArm", "milling")
-        if a and a.value == name:
-            d.activate()
-            return d
+    d = next((d for d in app.documents if part_in(d) == name), None)
+    if d:
+        d.activate()
+        return d
+    others = [p for d in app.documents if (p := part_in(d))]
+    if others:
+        raise RuntimeError(f"close {others[0]} first: one document at a time")
     d = app.documents.add(C.DocumentTypes.FusionDesignDocumentType)
     d.attributes.add("OpenMechArm", "milling", name)
     return d
@@ -299,9 +315,33 @@ def add_step(s, job, part, up, step, numbers):
 
 # ---------------------------------------------------------------- one call after the other
 
+def run(what, name):
+    """The one way in: what = "work" or "close". No error gets out of here."""
+    lines = []
+    log = lambda *words: lines.append(" ".join(str(w) for w in words))
+    try:
+        log(f"{name}: {dict(work=work, close=close)[what](name, log)}")
+    except Exception:
+        log(f"{name}: ERROR\n{traceback.format_exc()}")
+    try:
+        log("open now:", ", ".join(d.name + (f" (ours: {part_in(d)})" if part_in(d) else "") for d in C.Application.get().documents) or "nothing")
+    except Exception:
+        log("which documents are open cannot be read")
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "fusion.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def quiet():
+    """Seconds since Fusion last wrote down a piece of leftover stock. It goes on with that after the tool paths are made, and says nowhere we know
+    of when it is through."""
+    folder = Path(tempfile.gettempdir()) / "Fusion360CAM" / "meshes"
+    if not folder.is_dir():
+        raise RuntimeError(f"{folder} is not there: no way to see whether Fusion still calculates")
+    return time.time() - max((f.stat().st_mtime for f in folder.rglob("*.json")), default=0.0)
+
+
 def work(name, log):
-    """The next piece of work. After "NEW CALL" the script has to end before it goes on. A plan that has changed starts a fresh document: in one
-    where bodies were deleted, or a failed script was undone, the tool paths fail ("the block is not defined"), and Fusion crashed once."""
+    """The next piece of work. After "NEW CALL" the script has to end before it goes on."""
     began, folder = time.time(), OUT / slug(name)
     job = json.loads((folder / "job.json").read_text(encoding="utf-8"))
     mark = hashlib_of(job)
@@ -309,8 +349,7 @@ def work(name, log):
     cam = cam_of(doc)
     here = [s for s in cam.setups if s.name.startswith(name + " ") and s.name[len(name) + 1:len(name) + 2].isdigit()]
     if any(not (a := s.attributes.itemByName("OpenMechArm", "job")) or a.value != mark for s in here) or len(here) > len(job["clampings"]):
-        doc.close(False)
-        return "NEW CALL  the plan has changed: a fresh document"
+        return "STOP  the plan has changed: close this document, then start again"
     if not found(doc, "part", name):
         bring_in(doc, job)
         return "NEW CALL  part, block and jaws are in"
@@ -385,5 +424,14 @@ def write_out(cam, job, folder, began, log):
 
 
 def close(name, log):
-    """Throws the part's document away."""
-    document(name).close(False)
+    """Throws the part's document away, once Fusion has done with it. Never any other document."""
+    doc = next((d for d in C.Application.get().documents if part_in(d) == name), None)
+    if doc is None:
+        return "no document of ours is open for it"
+    cam = next((K.CAM.cast(p) for p in doc.products if p.productType == "CAMProductType"), None)
+    if cam and any(o.isGenerating for s in cam.setups for o in s.operations):
+        return "WAIT  tool paths are still being made"
+    if (since := quiet()) < QUIET:
+        return f"WAIT  Fusion still calculates leftover stock, the last piece {since:.0f} s ago"
+    doc.close(False)
+    return "closed"

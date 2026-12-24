@@ -6,7 +6,7 @@ Read from the STEP files. For a 3-axis mill, every part gets a tier (docs/mechan
 
   A   cut from one side, inside corners of radius depth / 3 or more (PCBWay)
   B   two sides, or corners down to depth / 10 + 0.5 mm (JLC); needs a written reason in REASONS
-  C   three sides; needs a written reason too, and is the owner's to allow. A fourth only for a part the owner named: FOUR_SIDES
+  C   three sides; needs a written reason too. A fourth only for a part the owner named: FOUR_SIDES
   D   more sides, tighter corners, or a place no cutter or drill reaches; not allowed
 
 The sides a part is cut from are written in SETUPS, and the tier follows that plan. The shapes are read to check it: a side is needed
@@ -15,7 +15,8 @@ the part. Flat faces on the outside of the block do not show that way, so a seat
 may have more sides than the shapes ask for, never fewer. Square inside corners and thin metal
 between holes are found too. Then each part is cut out of its block in simulation (mill.py), from the sides in SETUPS, by four end mills
 no longer than JLC's: what they cannot reach may only be a corner that comes out a little rounder, clear of everything else.
-Not looked at: how a part is held, other thin walls, number of tools, fits. The four base posts are turned, not milled. The lock ring is steel, the rest aluminium.
+Not looked at: other thin walls, number of tools, fits; and how a part is held, which CAD/cam.py checks with real tool paths (docs/making.md).
+The base's and the tool holders' posts are turned, not milled. The lock ring is steel, the rest aluminium.
 """
 
 from __future__ import annotations
@@ -31,15 +32,15 @@ import mill
 import solids
 
 MILLED = ["base plate", "base top", "shoulder bracket", "upper arm", "forearm",
-          "forearm end wall", "wrist bracket 1", "wrist bracket 2", "tool flange", "lock ring", "tool plate"]
+          "forearm end wall", "wrist bracket 1", "wrist bracket 2", "tool flange", "lock ring", "tool plate", "holder plate", "holder foot"]
 # flat outside faces that stay as the plate was supplied: the drawing says so, and no cutter has to reach them. Never a face that a joint's
 # output sits on: rolled plate is not flat enough for that (docs/accuracy.md)
 SUPPLIED = {"base plate": ["+z", "-z"], "base top": ["+z", "-z"], "shoulder bracket": ["+y"], "upper arm": ["+y"],
-            "forearm": ["-y"], "forearm end wall": ["+x"], "lock ring": ["+x"], "tool plate": ["+x"]}
+            "forearm": ["-y"], "holder foot": ["+z", "-z"], "lock ring": ["+x"], "tool plate": ["+x"]}
 # the sides each is cut from, in this order
 SETUPS = {"base plate": ["-z"], "base top": ["-z"], "shoulder bracket": ["+y", "-y", "-z"], "upper arm": ["+y", "-y"], "forearm": ["-y", "+y", "+x"],
-          "forearm end wall": ["-x"], "wrist bracket 1": ["+x", "-y", "-x"], "wrist bracket 2": ["-y", "+y", "+x", "-x"], "tool flange": ["+x", "-x"],
-          "lock ring": ["-x"], "tool plate": ["-x"]}
+          "forearm end wall": ["-x", "+x"], "wrist bracket 1": ["+x", "-y", "-x"], "wrist bracket 2": ["-y", "+y", "+x", "-x"], "tool flange": ["+x", "-x"],
+          "lock ring": ["-x"], "tool plate": ["-x"], "holder plate": ["+z", "-z"], "holder foot": ["-z"]}
 # a fourth side, where the owner allowed it, and why
 FOUR_SIDES = {"wrist bracket 2": "the owner keeps all eight of J6's screws, and how the part is cut is the shop's (2026-12-24)"}
 LUMP, INSIDE = 150.0, 10.0          # mm³: the most that may stay standing in one place, and in the way of another part or a joint
@@ -51,6 +52,9 @@ REASONS = {
                  "All else from the outer face",
     "forearm": "the fork's steps, the threads and the elbow screws' heads are cut from the inner face. The outer face, second: the seat on the "
                "elbow joint's output, cut flat. The end, third: six drilled holes for the wall across it",
+    "forearm end wall": "J4's seat, the tongue and all holes from behind. The front, second: what the vice held is cut off flat",
+    "holder plate": "all of its shape from above. The underside, second: what the vice held is cut off flat. It has no holes near its two "
+                    "front arms to screw it down by while its outline is cut",
     "tool flange": "its back, second: the seat on J6's output, cut flat, and round the hub the room for the lock ring, with its three posts",
     "wrist bracket 1": "it is an angle: J4's output and J5's ring face two ways. J4's face, third: the seat itself, cut flat; "
                        "it is also the stock the vice holds while the rest is cut",
@@ -217,8 +221,10 @@ def left_standing(name):
     parts = solids.parts() | solids.tool_parts()
     block = mill.Job(parts[name], skins=SUPPLIED.get(name, ()), name=name)
     block.cut(SETUPS[name])
-    others = {n: [solids.Probe(s)] for n, s in parts.items() if n != name and not n.endswith("cover")}
-    others |= {n: [solids.Probe(s) for two in solids.joint_shapes(j).values() for s in two] for n, j in solids.joints().items()}
+    holder = name.startswith("holder")                      # a tool's holder is drawn in a frame of its own
+    others = {n: [solids.Probe(s)] for n, s in parts.items() if n != name and n.startswith("holder") == holder and not n.endswith("cover")}
+    if not holder:
+        others |= {n: [solids.Probe(s) for two in solids.joint_shapes(j).values() for s in two] for n, j in solids.joints().items()}
     out = []
     for size, cells in block.lumps(INSIDE):
         some = cells[::max(1, len(cells) // 300)]

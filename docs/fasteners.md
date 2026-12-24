@@ -1,6 +1,6 @@
 # Fasteners and small parts: the review
 
-**Done on every part of our own metal (owner, 2026-12-24).** Open: what the tables below still list.
+**Done on every part of our own metal (owner, 2026-12-24).** Open: the tools' and the cameras' screws.
 When a point is decided, it goes into the drawing, the BOM and [`mechanics.md`](mechanics.md). When all are, this page is deleted.
 
 ## What the owner asks
@@ -42,7 +42,7 @@ on the shoulder bracket's foot passes 1.0 mm over the end of J1's stop screw. Th
 
 ## What it adds up to
 
-Screws, nuts, washers, pins and inserts take 12 lines of the BOM, three of them for the tool mount and two for the gripper; before the first of these parts was done it was 28.
+Screws, nuts, washers, pins and inserts take 12 lines of the BOM, three of them for the tool mount and two for the first gripper, which a smaller one replaces; before the first of these parts was done it was 28.
 
 Gone from the upper arm and the forearm (2026-12-24):
 
@@ -64,7 +64,7 @@ Gone from the tool flange:
 - the steel wire clip, then the plug and its printed holder
 - the gripper's two pins, and the hotend's
 
-New with the gripper: four M3 x 6, because the threads in its motor's back are only 4 deep, and nine threaded inserts in its printed body. Its other screws are the arm's M3 x 10 and M3 x 20.
+New with the first gripper: four M3 x 6, because the threads in its motor's back are only 4 deep, and nine threaded inserts in its printed body. Its other screws are the arm's M3 x 10 and M3 x 20.
 
 New with the tool mount: shoulder screws Ø5 x 10 with an M4 thread, three in every tool plate. They are the only special screws. The part around them could not change instead: the ring pulls at
 their heads, and only a shoulder sets a head's height closely.

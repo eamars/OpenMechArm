@@ -207,3 +207,9 @@ adds = ["hotend", "hotend, frame*", "hotend, heat*", "hotend, fan tube", "hotend
 do = "On the bench"
 adds = ["fixed camera", "fixed camera, mast", "power box", "emergency stop button", "emergency stop button, head", "hold-to-run button", "controller",
         "filament path, spool holder", "filament path, spool"]
+[[step]]
+do = "A holder for each tool that waits on the bench, beside the arm. Two M8 x 25 up through the foot into its posts, thread glue on them, only finger-tight. The plate onto the posts with two more, its open side away from the two bench holes of the foot. Set it down on the flat bench top, so that foot and plate line up, then tighten all four, 12 N·m. The four screws are alike, and each head sits down on metal: 17 mm of screw in the post under the plate, 21 over the foot"
+adds = []
+[[step]]
+do = "Each holder in its place, open side towards the arm (the angles are in sim/apps/tool_change.toml). Two Ø9 holes through the bench top, the foot as the template, a steel strip under them, two M8 x 50 from above, 12 N·m, no glue yet: the same strip, the same screws and the same second round after the first weeks as under the base plate. Then the touch probe measures where the holder stands, and again whenever it has been moved. The first change of each tool is driven slowly, a hand on the stop button"
+adds = []
