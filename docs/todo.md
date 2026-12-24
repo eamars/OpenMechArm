@@ -30,6 +30,7 @@ Design, simulation and verification only: nothing is ordered. Earlier work may b
 - [ ] **The software, from nothing** (software). Firmware for each board and for the control board, and what runs on the arm's computer. No training. Its stack is ADR-002. Closed when the whole chain moves the simulated arm through simulated joints on a simulated bus, keeping the rules of section 5.
 - [ ] **Cameras final** (mechanical, with electronics). Closed when a camera is chosen, and each has its place, its mount as a part and its cable drawn.
 - [ ] **The skin's engineering** (mechanical, then making and assembly). Cooling for the boards, wire channels, hooks, seats for the lights, its own DFM and DFA. Closed when each piece is held, split and printable, and the boards' heat has been checked with it on. The look stays the owner's.
+- [ ] **Slip rings, looked into** (the master coordinator's study first; then mechanical and electronics, then making and assembly). Added by the owner the same day: whether a slip ring takes the place of twisting wires, at which joints, and what it changes. The owner has bought from Moflon before. Closed when ADR-004 names the joints that get one, with the ring, its place and the parts it changes, and each changed part has been through DFM and DFA again.
 
 Decided with it (owner, 2026-12-25):
 
