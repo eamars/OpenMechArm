@@ -1,0 +1,593 @@
+"""Real CAM of the milled parts: plans it, and checks the tool paths Fusion makes by cutting the block along them.
+
+  python CAD/cam.py plan [part]     from CAD/clampings.toml and the part's STEP file: every step with its tool, for Fusion (out/making/<part>/job.json)
+  (in Fusion)                       CAD/cam_fusion.py makes the tool paths and writes them out as numbers
+  python CAD/cam.py check [part]    cuts the block along those paths, on a grid of 0.25 mm. Prints what is wrong, and the minutes
+  python CAD/cam.py show [part]     draws what each clamping cuts and how the part is held (out/making/<part>/<part>.png)
+
+What the check looks for, move by move: the tool in the part, the tool or its holder in a jaw, the holder in the metal, an end mill driven straight
+down into metal, more metal taken than planned. And at the end: metal left standing, and how much metal each jaw touches.
+Feeds and speeds are ours, for a small mill with a 10 000 rpm spindle (assumed). The shop chooses its own; docs/making.md says what the result is good for.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import hashlib
+import io
+import json
+import math
+import sys
+import textwrap
+import tomllib
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+from scipy import ndimage
+
+import mill
+import solids
+
+HERE = Path(__file__).resolve().parent
+OUT = HERE.parent / "out" / "making"
+G = 0.25                            # mm, the grid a clamping is cut on
+V = mill.G                          # mm, the grid the block is kept on between clampings
+BELOW = 0.5                         # how far below the part's lower edge its outline is cut
+CHANGE = 8.0                        # s, a tool change (assumed)
+KC = 0.8                            # J to cut 1 mm3 of 6061
+VC = 100.0                          # m/min, drills
+RAPID = 24.0                        # m/min (assumed)
+
+# end mills, three flutes: how far they reach (JLC's table, docs/mechanics.md), flute, feed mm/min at mill.RPM (at most 8000 for Ø20), and when roughing
+# the width and the depth of one pass
+MILLS = {20: dict(reach=95, flute=45, rpm=8000, feed=2400, wide=4.0, deep=16.0), 10: dict(reach=45, flute=25, rpm=10000, feed=1800, wide=2.0, deep=15.0),
+         6: dict(reach=25, flute=16, rpm=10000, feed=1200, wide=1.0, deep=9.0), 4: dict(reach=15, flute=11, rpm=10000, feed=800, wide=.6, deep=6.0),
+         3: dict(reach=12, flute=8, rpm=10000, feed=600, wide=.4, deep=3.0)}
+THREAD = {"M2.5": .45, "M3": .5, "M4": .7, "M5 insert": .8, "M6": 1.0, "M8": 1.25}
+TAP = mill.TAP | {6.8: "M8"}
+
+
+def slug(name):
+    return name.replace(" ", "-")
+
+
+def step_file(name):
+    arm = tomllib.loads((solids.REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))
+    return HERE / (next(p["step"] for p in arm["part"] + arm["tool_part"] if p["name"] == name) + ".step")
+
+
+def unit(side):
+    k, s = mill.AXES[side]
+    a = np.zeros(3)
+    a[k] = s
+    return a
+
+
+# ---------------------------------------------------------------- tools
+
+def holder(d):
+    """A collet chuck: its nut of this diameter, 60 long, and the spindle's flange behind it."""
+    return [(3.0, d - 4.0, d), (57.0, d, d), (30.0, 63.0, 63.0)]
+
+
+def tool(name):
+    """Everything about a tool by its name, `mill 20`, `drill 2.5`, `tap M3`: sizes in mm, rpm, mm/min."""
+    kind, size = name.split(" ", 1)
+    if kind == "mill":
+        d = int(size)
+        return dict(name=name, kind="flat end mill", d=d, tip=0, flutes=3, holder=50 if d > 10 else 28, **{k: MILLS[d][k] for k in ("reach", "flute", "rpm", "feed")})
+    d = {"tap": lambda: float(size.split()[0].strip("M"))}.get(kind, lambda: float(size))()
+    rpm = min(mill.RPM, VC * 1000 / math.pi / d)
+    if kind == "drill":
+        return dict(name=name, kind="drill", d=d, tip=118, flutes=2, reach=5 + 11 * d, flute=4 + 9 * d, rpm=round(rpm), feed=round(rpm * min(.02 * d, .2)), holder=28)
+    if kind == "spot":
+        return dict(name=name, kind="spot drill", d=d, tip=90, flutes=2, reach=30, flute=12, rpm=8000, feed=400, holder=28)
+    if kind == "bevel":
+        return dict(name=name, kind="chamfer mill", d=d, tip=90, flutes=3, reach=30, flute=d / 2, rpm=10000, feed=1000, holder=28)
+    if kind == "tap":
+        return dict(name=name, kind="tap right hand", d=d, tip=0, flutes=3, reach=10 + 8 * d, flute=3 * d, rpm=1000, feed=round(1000 * THREAD[size], 1), pitch=THREAD[size], holder=28)
+    if kind == "ream":
+        return dict(name=name, kind="reamer", d=d, tip=0, flutes=4, reach=15 + 8 * d, flute=5 * d, rpm=1500, feed=300, holder=28)
+    raise ValueError(name)
+
+
+# ---------------------------------------------------------------- the plan
+
+def holes_by_side(shape, sides):
+    """The holes each clamping gets: from the first side that sees both the hole's mouth and its floor."""
+    probe, out = solids.Probe(shape), [[] for _ in sides]
+    every = [h for h in mill.holes(shape) if 2 * h["r"] <= mill.DRILLED]
+    for h in every:
+        h["inner"] = next((o for o in every if o is not h and o["r"] < h["r"] - .1 and np.linalg.norm(np.cross(o["at"] - h["at"], h["axis"])) < .05
+                           and abs(np.dot(o["at"] - h["at"], h["axis"])) < (o["height"] + h["height"]) / 2 + .1), None)
+        for i, s in enumerate(sides):
+            a = unit(s)
+            if abs(h["axis"] @ a) > .99 and probe.free(h["at"] + a * .01, a):
+                below = h["at"] - a * (h["height"] / 2 + .1)
+                u = np.roll(a, 1)
+                ring = [below + .9 * h["r"] * (math.cos(t) * u + math.sin(t) * np.cross(a, u)) for t in np.radians(range(0, 360, 30))]
+                h["through"] = not probe.metal(below) and not any(probe.metal(q) for q in ring)
+                h["seat"] = not probe.metal(below) and not h["through"]         # a flat floor with a smaller hole or slot in it
+                out[i].append(h)
+                break
+        else:
+            raise ValueError(f"no clamping reaches the hole Ø{2 * h['r']:.1f} at {h['at'].round(1)}")
+    return out
+
+
+def hole_steps(holes):
+    """The steps for one clamping's holes, tool by tool."""
+    size = lambda h: round(2 * h["r"], 2)
+    face = lambda hs: [dict(r=h["r"], at=[float(v) for v in h["at"]]) for h in hs]
+    under = {id(h["inner"]) for h in holes if h["inner"]}
+    steps = []
+
+    def add(name, tool_name, hs, **expr):
+        if hs:
+            steps.append(dict(name=name, strategy=expr.pop("strategy", "drill"), tool=tool_name, faces=face(hs), expr=expr))
+    seats, plain = [h for h in holes if h["seat"]], [h for h in holes if not h["seat"]]
+    kind = lambda h: "tap" if size(h) in TAP else "ream" if size(h) in mill.PIN else "bore" if size(h) >= 10 else "plain"
+    before = lambda h: {"ream": size(h) - .2, "bore": size(h) - 1.0}.get(kind(h), size(h))      # the drill that goes first
+    groups = lambda hs, key: [(k, [h for h in hs if key(h) == k]) for k in sorted({key(h) for h in hs})]
+    for d, hs in groups([h for h in holes if id(h) not in under], lambda h: min(size(h), 6.0)):
+        add(f"centre Ø{d:g}", "spot 6", hs, bottomHeight_mode="'from hole top'", bottomHeight_offset=f"-{.45 * d:.2f}mm")
+    for d, hs in groups([h for h in seats if h["height"] > .6 * size(h)], size):
+        add(f"sink Ø{d:g}", f"drill {d:g}", hs, cycleType="'chip-breaking'")
+    for (d, through), hs in groups(plain, lambda h: (round(before(h), 2), h["through"])):
+        deep = max(h["height"] for h in hs) > 3 * d
+        add(f"drill Ø{d:g}", f"drill {d:g}", hs, cycleType="'deep-drilling'" if deep else "'drilling'",
+            **(dict(drillTipThroughBottom="true", bottomHeight_offset="-0.3mm") if through else {}))
+    for d, hs in groups(seats, size):
+        m = max(k for k in MILLS if k <= d - 1.0)
+        add(f"floor Ø{d:g}", f"mill {m}", hs, strategy="bore", plungeAngle="4deg", **(dict(topHeight_mode="'from hole bottom'", topHeight_offset="2.5mm") if max(h["height"] for h in hs) > .6 * d else {}))
+    for d, hs in groups([h for h in plain if kind(h) == "bore"], size):
+        m = max(k for k in MILLS if k <= .75 * d and MILLS[k]["reach"] >= max(h["height"] for h in hs))
+        add(f"bore Ø{d:g}", f"mill {m}", hs, strategy="bore", plungeAngle="3deg", **(dict(bottomHeight_offset="-0.3mm") if hs[0]["through"] else {}))
+    for d, hs in groups([h for h in plain if kind(h) == "ream"], size):
+        add(f"ream Ø{d:g}", f"ream {d:g}", hs, cycleType="'reaming'", bottomHeight_offset="-0.3mm" if hs[0]["through"] else "0.5mm")
+    for d, hs in groups([h for h in plain if kind(h) == "tap"], size):
+        add(f"tap {TAP[d]}", f"tap {TAP[d]}", hs, cycleType="'tapping'", bottomHeight_offset="0mm" if hs[0]["through"] else "1mm")
+    return steps
+
+
+def plan(name):
+    """Writes job.json: everything Fusion has to know, in Fusion's own words for each step."""
+    how, shape = tomllib.loads((HERE / "clampings.toml").read_text(encoding="utf-8"))[name], solids.step(step_file(name))
+    corners = mill.triangles(shape).reshape(-1, 3)
+    drilled = holes_by_side(shape, [c["up"] for c in how["clamping"]])
+    out = dict(name=name, step=str(step_file(name)), print=hashlib.md5(step_file(name).read_bytes()).hexdigest(), block=how["block"], clampings=[])
+    for number, (c, holes) in enumerate(zip(how["clamping"], drilled), 1):
+        up = unit(c["up"])
+        low, high = float((corners @ up).min()), float((corners @ up).max())
+        steps = []
+        for cut in c["cut"]:
+            cut = dict([cut.split()]) if isinstance(cut, str) and " " in cut else {cut: 0} if isinstance(cut, str) else dict(cut)
+            what = next(iter(cut))
+            d = int(cut[what])
+            level = float(np.array(cut["at"]) @ up) if "at" in cut else None
+            to = cut["to"] * float(up.sum()) if "to" in cut else None
+            m = MILLS.get(d)
+            avoid = dict(useShaftAndHolder="true", holderClearance="1mm", shaftClearance="0mm")
+            if what == "holes":
+                steps += hole_steps(holes)
+            elif what == "rough":
+                steps.append(dict(name=f"rough Ø{d}", strategy="adaptive", tool=f"mill {d}", expr=dict(
+                    tolerance="0.05mm", optimalLoad=f"{m['wide']}mm", maximumStepdown=f"{m['deep']}mm", stockToLeave="0.3mm", verticalStockToLeave="0.2mm",
+                    bottomHeight_mode="'from surface bottom'", bottomHeight_offset=f"{(to if to is not None else low - BELOW) - low:.3f}mm", **avoid)))
+            elif what == "face":
+                steps.append(dict(name=f"face Ø{d}", strategy="face", tool=f"mill {d}", expr=dict(
+                    bottomHeight_mode="'from surface top'", bottomHeight_offset=f"{(to if to is not None else high) - high:.3f}mm", stepover=f"{.6 * d}mm",
+                    doMultipleDepths="true", doFinishingStep="true", maximumStepdown="2mm", finishingStepdown="0.3mm")))
+            elif what == "floors":
+                steps.append(dict(name=f"floors Ø{d}", strategy="flat", tool=f"mill {d}", expr=dict(
+                    tolerance="0.01mm", stepover=f"{.6 * d}mm", tool_feedCutting=f"{.7 * m['feed']}mmpm", **avoid)))
+            elif what == "walls":
+                steps.append(dict(name=f"walls Ø{d}", strategy="contour3d", tool=f"mill {d}", expr=dict(
+                    tolerance="0.01mm", maximumStepdown=f"{min(m['deep'], .8 * m['flute'])}mm", flatAreaMachining="false",
+                    boundaryContainment="'outside'", boundaryOffset="2mm", tool_feedCutting=f"{.7 * m['feed']}mmpm",
+                    bottomHeight_mode="'from surface bottom'", bottomHeight_offset=f"{(to if to is not None else low - BELOW + .2) - low:.3f}mm", **avoid)))
+            elif what == "slot":
+                steps.append(dict(name=f"slot Ø{d}", strategy="pocket2d", tool=f"mill {d}", loops=[cut["at"]], expr=dict(
+                    tolerance="0.005mm", doMultipleDepths="true", maximumStepdown="1mm", useStockToLeave="false", rampType="'profile'",
+                    topHeight_mode="'from surface top'", topHeight_offset=f"{level - high:.3f}mm",
+                    bottomHeight_mode="'from surface bottom'", bottomHeight_offset=f"{to - low:.3f}mm")))
+            elif what == "bevel":
+                steps.append(dict(name=f"bevel Ø{cut['d']:g}", strategy="chamfer2d", tool=f"bevel {d}", rim=dict(at=cut["at"], d=cut["d"]), expr=dict(chamferWidth="0mm", chamferClearance="0mm")))
+            else:
+                raise ValueError(f"{name}: no step called {what!r}")
+        out["clampings"].append(dict(name=f"{name} {number}, from {c['up']}", up=c["up"], right=c["right"], side=c["from"], held=c["held"], jaw=c.get("jaw", []), rest=c.get("rest", []), steps=steps))
+    out["tools"] = {t: tool(t) for c in out["clampings"] for t in [s["tool"] for s in c["steps"]]}
+    folder = OUT / slug(name)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "job.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    for c in out["clampings"]:
+        print(c["name"], "|", c["held"])
+        for s in c["steps"]:
+            print(f"    {s['name']:<16}{s['tool']:<12}{len(s['faces']) if 'faces' in s else ''}")
+    return out
+
+
+# ---------------------------------------------------------------- the check
+
+def seen_from(tri, x0, y0, n):
+    """The highest point of a mesh over every cell of a grid, looking down z; -1e9 where there is nothing."""
+    top = np.full(n, -1e9)
+    off = np.array([1.7e-4, 2.3e-4])                        # never exactly on an edge
+    for t in tri:
+        a, b, c = (t[:, :2] - [x0, y0] - off) / G - .5
+        i0, j0 = np.maximum(np.ceil(np.minimum(np.minimum(a, b), c)).astype(int), 0)
+        i1, j1 = np.minimum(np.floor(np.maximum(np.maximum(a, b), c)).astype(int), np.array(n) - 1)
+        det = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+        if i1 < i0 or j1 < j0 or abs(det) < 1e-12:
+            continue
+        i, j = np.arange(i0, i1 + 1)[:, None], np.arange(j0, j1 + 1)[None, :]
+        u = ((i - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (j - a[1])) / det
+        v = ((b[0] - a[0]) * (j - a[1]) - (i - a[0]) * (b[1] - a[1])) / det
+        z = t[0, 2] + u * (t[1, 2] - t[0, 2]) + v * (t[2, 2] - t[0, 2])
+        part = top[i0:i1 + 1, j0:j1 + 1]
+        np.maximum(part, np.where((u >= 0) & (v >= 0) & (u + v <= 1), z, -1e9), out=part)
+    return top
+
+
+def round_(r, g):
+    k = int(math.ceil(r / g))
+    y, x = np.mgrid[-k:k + 1, -k:k + 1]
+    return np.hypot(x, y) * g <= r
+
+
+def spread(high, r, g=1.0):
+    """For every place, the highest point within r of it, on a coarser grid of g."""
+    q = round(g / G)
+    n = [math.ceil(k / q) * q for k in high.shape]
+    wide = np.full(n, -1e9)
+    wide[:high.shape[0], :high.shape[1]] = high
+    return ndimage.grey_dilation(wide.reshape(n[0] // q, q, n[1] // q, q).max((1, 3)), footprint=round_(r, g), mode="constant", cval=-1e9)
+
+
+def moves(file, least):
+    """The path as points at most `least` apart: x, y, z, feed, and the length of each small move."""
+    p = np.loadtxt(file, ndmin=2)
+    d = np.linalg.norm(np.diff(p[:, :3], axis=0), axis=1)
+    k = np.maximum(np.ceil(d / least).astype(int), 1)
+    i = np.repeat(np.arange(len(k)), k)
+    t = (np.arange(k.sum()) - np.repeat(np.cumsum(k) - k, k) + 1) / k[i]
+    return p[i, :3] + t[:, None] * (p[i + 1, :3] - p[i, :3]), p[i + 1, 3], d[i] / k[i]
+
+
+def cut_step(file, t, high, jaws, x0, y0, least, kept):
+    """Moves one tool along its path through the block's top (`high`, changed in place). Returns what it met. It stops where the path is plainly
+    wrong: more than 1 mm inside the part (`least`) over more than 200 mm2. `kept`: the jaws' outlines as each tool meets them, the same for a whole clamping."""
+    r, slope = (t["d"] - t.get("pitch", 0)) / 2, 1 / math.tan(math.radians(t["tip"] / 2)) if t["tip"] else 0.0
+    p, feed, length = moves(file, .5 if r >= 3 else .25)
+    found = dict(stopped=False, removed=0.0, jaw=0, holder=0, plunge=0, power=0.0, force=0.0, width=0.0)
+    cell = lambda g: (np.clip(((p[:, 0] - x0) / g).astype(int), 0, None), np.clip(((p[:, 1] - y0) / g).astype(int), 0, None))
+    i1, j1 = cell(1.0)
+
+    def over(top, radius, z, kept=None):
+        if top.max() <= z.min():                            # nothing stands that high
+            return np.zeros(len(p), bool)
+        m = kept.get(radius) if kept is not None else None
+        if m is None:
+            m = spread(top, radius)
+            if kept is not None:
+                kept[radius] = m
+        inside = (i1 < m.shape[0]) & (j1 < m.shape[1]) & (p[:, 0] >= x0) & (p[:, 1] >= y0)
+        return inside & (m[np.minimum(i1, m.shape[0] - 1), np.minimum(j1, m.shape[1] - 1)] > z)
+    chuck, z = t["holder"] / 2, p[:, 2]
+    found["jaw"] = int((over(jaws, r, z, kept) | over(jaws, chuck, z + t["reach"], kept) | over(jaws, 31.5, z + t["reach"] + 60, kept)).sum())
+    near = over(high, chuck, z + t["reach"]) | over(high, 31.5, z + t["reach"] + 60)         # with the metal as it stood before this step: to look at closely
+    mills = "mill" in t["kind"] and t["kind"] != "chamfer mill"
+    taken, n = np.zeros(len(p)), high.shape
+    X, Y = x0 + (np.arange(n[0]) + .5) * G, y0 + (np.arange(n[1]) + .5) * G
+    lowest = high.max()
+    for count, k in enumerate(np.flatnonzero(z < lowest)):
+        x, y, low = p[k]
+        if count % 4000 == 3999 and (least - high > 1.0).sum() * G * G > 200:
+            found["stopped"] = True
+            break
+        a, b = max(0, int((x - r - x0) / G)), min(n[0], int((x + r - x0) / G) + 1)
+        c, d = max(0, int((y - r - y0) / G)), min(n[1], int((y + r - y0) / G) + 1)
+        if a >= b or c >= d:
+            continue
+        far = (X[a:b, None] - x) ** 2 + (Y[None, c:d] - y) ** 2
+        here = high[a:b, c:d]
+        tip = np.where(far <= r * r, low + slope * np.sqrt(far) if slope else low, 1e9)
+        more = here - tip
+        if (more > 0).any():
+            taken[k] = more[more > 0].sum() * G * G
+            np.minimum(here, tip, out=here)
+        if near[k]:
+            for radius, up in ((chuck, t["reach"]), (31.5, t["reach"] + 60)):
+                a, b = max(0, int((x - radius - x0) / G)), min(n[0], int((x + radius - x0) / G) + 1)
+                c, d = max(0, int((y - radius - y0) / G)), min(n[1], int((y + radius - y0) / G) + 1)
+                if a < b and c < d and (high[a:b, c:d][(X[a:b, None] - x) ** 2 + (Y[None, c:d] - y) ** 2 <= radius ** 2] > low + up).any():
+                    found["holder"] += 1
+                    break
+    found["removed"] = float(taken.sum() / 1000)
+    if mills and taken.any():
+        flat = np.hypot(*np.diff(p[:, :2], axis=0, prepend=p[:1, :2]).T)
+        down = np.diff(z, prepend=z[0]) < -.02
+        found["plunge"] = int((down & (flat < .02) & (taken > .5 * math.pi * r * r * .05)).sum())
+        run = 8                                                # over about 4 mm of the way, as a single small move is too coarse for the grid
+        smooth = lambda v: np.convolve(v, np.ones(run), "same")
+        section = smooth(taken) / np.maximum(smooth(length), .1)                    # mm2
+        rate = section * np.maximum(feed, 1.0) / 60                                 # mm3/s
+        found["power"] = float((rate * KC).max() / 1000)
+        found["force"] = float((rate * KC).max() / (math.pi * t["d"] * t["rpm"] / 60000))
+        found["width"] = float(section.max())
+    return found
+
+
+def tried():
+    """The check itself, on moves whose answer is known: what is wrong with it, if anything."""
+    t, wrong = tool("mill 6"), []
+    free = np.full((400, 400), -1e9)                            # 100 x 100 mm, a block 60 x 60 x 40 in it, its top at 0
+    for words, path, jaw, reach, want in (
+            ("a slot 6 wide, 5 deep, 80 long through a block of 60", [(10, 50, -5), (90, 50, -5)], None, 25, dict(removed=1.8, jaw=False, holder=False, plunge=False)),
+            ("the same slot past a jaw", [(10, 50, -5), (90, 50, -5)], (80, 0), 25, dict(jaw=True)),
+            ("30 deep with a tool that reaches 25", [(10, 50, -30), (90, 50, -30)], None, 25, dict(holder=True)),
+            ("straight down into the middle", [(50, 50, 5), (50, 50, -5)], None, 25, dict(plunge=True))):
+        high, jaws = free.copy(), free.copy()
+        high[80:320, 80:320] = 0.0
+        if jaw:
+            jaws[jaw[0] * 4:jaw[0] * 4 + 40, 160:240] = jaw[1]
+        file = OUT / "tried.path"
+        OUT.mkdir(parents=True, exist_ok=True)
+        np.savetxt(file, [(*q, 1200) for q in path])
+        f = cut_step(file, t | dict(reach=reach), high, jaws, 0.0, 0.0, free, {})
+        file.unlink()
+        for k, v in want.items():
+            if (abs(f[k] - v) > .05) if k == "removed" else bool(f[k]) != v:
+                wrong.append(f"{words}: {k} came out as {f[k]}")
+    return wrong
+
+
+def touching(block, lo, box):
+    """How much metal lies against each side of a box: the most of them, mm2; and how much lies inside it, mm3."""
+    lo, (low, high) = np.array(lo), np.array(box)
+    i = np.clip(np.round((low - lo) / V).astype(int), 0, block.shape)
+    j = np.clip(np.round((high - lo) / V).astype(int), 0, block.shape)
+    inside = block[i[0]:j[0], i[1]:j[1], i[2]:j[2]].sum() * V ** 3
+    best = 0.0
+    for k in range(3):
+        for edge, layer in ((round((low[k] - lo[k]) / V) - 1, 0), (round((high[k] - lo[k]) / V), 1)):
+            if 0 <= edge < block.shape[k]:
+                s = [slice(i[q], j[q]) for q in range(3)]
+                s[k] = slice(edge, edge + 1)
+                best = max(best, block[tuple(s)].sum() * V * V)
+    return float(best), float(inside)
+
+
+def turn(block, up, right):
+    """The block's cells with the machine's x, y, z as their axes, all rising."""
+    x, z = unit(right), unit(up)
+    axes = [x, np.cross(z, x), z]
+    order = [int(np.argmax(np.abs(a))) for a in axes]
+    view = np.transpose(block, order)
+    return view[tuple(slice(None, None, 1 if a[k] > 0 else -1) for a, k in zip(axes, order))], np.array(axes)
+
+
+def check(name):
+    folder = OUT / slug(name)
+    job, times = (json.loads((folder / f).read_text(encoding="utf-8")) for f in ("job.json", "times.json"))
+    if job["print"] != hashlib.md5(step_file(name).read_bytes()).hexdigest():
+        raise SystemExit(f"{name}: its STEP file has changed since the plan was made")
+    shape = solids.step(step_file(name))
+    tri = mill.triangles(shape)
+    lo, hi = np.array(job["block"])
+    block = np.ones(np.round((hi - lo) / V).astype(int), bool)
+    bad, rows, stages, each, total = [], [], [], [], 0.0
+    for number, c in enumerate(job["clampings"], 1):
+        cells, axes = turn(block, c["up"], c["right"])
+        ends = np.sort(np.array([axes @ lo, axes @ hi]), axis=0)
+        x0, y0, z0 = ends[0]
+        top = np.where(cells.any(2), cells.shape[2] - np.argmax(cells[:, :, ::-1], 2), 0) * V + z0
+        top[~cells.any(2)] = -1e9
+        q = round(V / G)
+        high = np.kron(top, np.ones((q, q)))
+        n = high.shape
+        part = seen_from(tri @ axes.T, x0, y0, n)
+        least = ndimage.minimum_filter(part, 3, mode="nearest")             # the part's own height, a cell's width let go at every wall
+        edge = 70                                                           # mm round the block in which jaws are looked for
+        k = round(edge / G)
+        jaws = np.full((n[0] + 2 * k, n[1] + 2 * k), -1e9)
+        for kind in ("jaw", "rest"):
+            for i, box in enumerate(c[kind], 1):
+                a, b = np.sort(np.array(box) @ axes.T, axis=0)
+                s = [slice(max(0, round((a[m] - w + edge) / G)), max(0, round((b[m] - w + edge) / G))) for m, w in ((0, x0), (1, y0))]
+                jaws[s[0], s[1]] = np.maximum(jaws[s[0], s[1]], b[2])
+                area, inside = touching(block, lo, box)
+                rows.append(f"      {kind} {i} touches {area:.0f} mm2 of metal")
+                if inside > 20:
+                    bad.append(f"{c['name']}: {kind} {i} lies {inside:.0f} mm3 deep in the metal")
+                if area < (100 if kind == "jaw" else 50):
+                    bad.append(f"{c['name']}: {kind} {i} touches only {area:.0f} mm2")
+        wide, floor = np.full(jaws.shape, -1e9), np.full(jaws.shape, -1e9)
+        wide[k:-k, k:-k], floor[k:-k, k:-k] = high, least
+        last, minutes, kept = None, 0.0, {}
+        rows.insert(len(rows) - len(c["jaw"]) - len(c["rest"]), f"  {c['name']}: {c['held']}")
+        for i, step in enumerate(c["steps"], 1):
+            t, key = job["tools"][step["tool"]], f"{number}-{i}"
+            if key not in times["steps"] or not (folder / f"{key}.path").exists():
+                bad.append(f"{c['name']}, {step['name']}: no tool path")
+                continue
+            before = np.maximum(least - wide[k:-k, k:-k], 0)
+            f = cut_step(folder / f"{key}.path", t, wide, jaws, x0 - edge, y0 - edge, floor, kept)
+            deep = least - wide[k:-k, k:-k]
+            deep[deep <= before + .02] = 0
+            took = times["steps"][key]["seconds"] + (CHANGE if step["tool"] != last else 0)
+            last, minutes = step["tool"], minutes + took / 60
+            rows.append(f"      {step['name']:<14}{took / 60:5.1f} min  {f['removed']:6.1f} cm3" + (f"  at most {f['power']:.1f} kW, {f['force']:.0f} N" if f["power"] > .05 else ""))
+            where = lambda m: [round(float(v), 1) for v in np.array([x0 + (np.argwhere(m).mean(0)[0] + .5) * G, y0 + (np.argwhere(m).mean(0)[1] + .5) * G, wide[k:-k, k:-k][m].min()]) @ axes]
+            if (deep > .08).sum() * G * G > .5:
+                bad.append(f"{c['name']}, {step['name']}: cuts {deep.max():.2f} mm into the part over {(deep > .08).sum() * G * G:.0f} mm2, about {where(deep > .08)}")
+            if f["stopped"]:
+                bad.append(f"{c['name']}, {step['name']}: the path is plainly wrong, not followed to its end")
+            for what, words in (("jaw", "tool or holder in a jaw"), ("holder", "holder in the metal"), ("plunge", "end mill straight down into metal")):
+                if f[what]:
+                    bad.append(f"{c['name']}, {step['name']}: {words}, {f[what]} small moves")
+            m = MILLS.get(t["d"]) if t["kind"] == "flat end mill" else None
+            if step["strategy"] == "adaptive" and f["width"] > 1.6 * m["wide"] * m["deep"]:
+                bad.append(f"{c['name']}, {step['name']}: takes {f['width']:.0f} mm2 at once, planned {m['wide'] * m['deep']:.0f}")
+        after = wide[k:-k, k:-k].reshape(n[0] // q, q, n[1] // q, q).mean((1, 3))
+        middle = z0 + (np.arange(cells.shape[2]) + .5) * V
+        cells &= middle[None, None, :] <= after[:, :, None]
+        for i, box in enumerate(c["jaw"], 1):
+            area = touching(block, lo, box)[0]
+            if area < 100:
+                bad.append(f"{c['name']}: after it jaw {i} touches only {area:.0f} mm2")
+        rows.insert(next(i for i, r in enumerate(rows) if r.startswith(f"  {c['name']}:")) + 1, f"      {minutes:.1f} min of cutting and tool changes")
+        total += minutes
+        each.append(minutes)
+        stages.append(block.copy())
+    grown = tuple(np.round((hi - lo) / V).astype(int))
+    solid = mill.voxels(shape, lo, grown)
+    for what, cells in (("left standing", block & ~ndimage.binary_dilation(solid)), ("missing", ndimage.binary_erosion(solid, border_value=1) & ~block)):
+        found, count = ndimage.label(cells, np.ones((3, 3, 3)))
+        for i, s in enumerate(ndimage.find_objects(found), 1):
+            size = (found[s] == i).sum() * V ** 3
+            if size > 2.0:
+                at = lo + (np.argwhere(found[s] == i).mean(0) + [k.start for k in s] + .5) * V
+                bad.append(f"{what}: {size:.0f} mm3 at {at.round(0).tolist()}")
+    print(f"{name}: {len(job['clampings'])} clampings, {total:.1f} min of cutting and tool changes, block {(hi - lo).round(0).tolist()}")
+    print("\n".join(rows))
+    for b in bad:
+        print("  FAIL ", b)
+    print("  Verdict:", f"FAIL, {len(bad)} faults" if bad else "pass")
+    np.savez_compressed(folder / "stages.npz", lo=lo, **{f"after{i}": s for i, s in enumerate(stages, 1)})
+    (folder / "result.json").write_text(json.dumps(dict(minutes=total, each=each, bad=bad, rows=rows), indent=1), encoding="utf-8")
+    return bad
+
+
+# ---------------------------------------------------------------- the picture
+
+def show(name):
+    """One picture a part: each clamping as the tool sees it from above, what it cuts in orange, the jaws blue."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    import vtk
+    from vtk.util.numpy_support import numpy_to_vtk, vtk_to_numpy
+    folder = OUT / slug(name)
+    job, kept = json.loads((folder / "job.json").read_text(encoding="utf-8")), np.load(folder / "stages.npz")
+    lo, before, views = kept["lo"], np.ones_like(kept["after1"]), []
+
+    def actor(data, colour, solid=1.0):
+        m = vtk.vtkPolyDataMapper()
+        m.SetInputData(data)
+        a = vtk.vtkActor()
+        a.SetMapper(m)
+        m.SetScalarVisibility(colour is None)
+        if colour:
+            a.GetProperty().SetColor(*colour)
+        a.GetProperty().SetOpacity(solid)
+        return a
+
+    def made(source):
+        source.Update()
+        return source.GetOutput()
+    for number, c in enumerate(job["clampings"], 1):
+        after = kept[f"after{number}"]
+        grid = vtk.vtkImageData()
+        padded = np.pad(after, 1).astype(np.uint8)
+        grid.SetDimensions(*padded.shape)
+        grid.SetSpacing(V, V, V)
+        grid.SetOrigin(*(lo - V / 2))
+        grid.GetPointData().SetScalars(numpy_to_vtk(padded.ravel(order="F"), deep=True))
+        skin, smooth, normals = vtk.vtkFlyingEdges3D(), vtk.vtkWindowedSincPolyDataFilter(), vtk.vtkPolyDataNormals()
+        skin.SetInputData(grid)
+        skin.SetValue(0, .5)
+        smooth.SetInputConnection(skin.GetOutputPort())
+        smooth.SetNumberOfIterations(15)
+        smooth.SetPassBand(.08)
+        normals.SetInputConnection(smooth.GetOutputPort())
+        normals.SetFeatureAngle(50)
+        body = made(normals)
+        at, out = vtk_to_numpy(body.GetPoints().GetData()), vtk_to_numpy(body.GetPointData().GetNormals())
+        i = np.floor((at + out * .8 - lo) / V).astype(int)
+        inside = ((i >= 0) & (i < before.shape)).all(1)
+        fresh = np.zeros(len(at), bool)
+        fresh[inside] = before[tuple(i[inside].T)]
+        colours = np.where(fresh[:, None], [242, 145, 60], [186, 190, 196]).astype(np.uint8)
+        body.GetPointData().SetScalars(numpy_to_vtk(colours, deep=True))
+        scene = vtk.vtkRenderer()
+        scene.SetBackground(1, 1, 1)
+        scene.AddActor(actor(body, None))
+        for kind, colour in (("jaw", (.30, .48, .78)), ("rest", (.45, .47, .50))):
+            for a, b in c[kind]:
+                box = vtk.vtkCubeSource()
+                box.SetBounds(a[0], b[0], a[1], b[1], a[2], b[2])
+                scene.AddActor(actor(made(box), colour, .55))
+        up, right = unit(c["up"]), unit(c["right"])
+        middle, size = lo + np.array(after.shape) * V / 2, np.array(after.shape) * V
+        big = max((job["tools"][s["tool"]] for s in c["steps"]), key=lambda t: t["d"])
+        foot = middle + up * (abs(size @ up) / 2 + 12) + right * abs(size @ right) * .28
+        for d, z0, z1, colour in ((big["d"], 0, big["reach"], (.85, .72, .25)), (big["holder"], big["reach"], big["reach"] + 25, (.35, .35, .38))):
+            line, tube = vtk.vtkLineSource(), vtk.vtkTubeFilter()
+            line.SetPoint1(*(foot + up * z0))
+            line.SetPoint2(*(foot + up * z1))
+            tube.SetInputConnection(line.GetOutputPort())
+            tube.SetRadius(d / 2)
+            tube.SetNumberOfSides(40)
+            tube.CappingOn()
+            scene.AddActor(actor(made(tube), colour))
+        front = np.cross(right, up)                             # towards whoever stands at the machine
+        camera = scene.GetActiveCamera()
+        camera.SetFocalPoint(*middle)
+        camera.SetPosition(*(middle + 400 * (.45 * right + .80 * front + .85 * up)))
+        camera.SetViewUp(*up)
+        camera.ParallelProjectionOn()
+        scene.ResetCamera()
+        camera.Zoom(1.25)
+        window = vtk.vtkRenderWindow()
+        window.SetOffScreenRendering(1)
+        window.SetMultiSamples(8)
+        window.SetSize(900, 760)
+        window.AddRenderer(scene)
+        window.Render()
+        grab = vtk.vtkWindowToImageFilter()
+        grab.SetInput(window)
+        grab.ReadFrontBufferOff()
+        image = made(grab)
+        views.append(vtk_to_numpy(image.GetPointData().GetScalars()).reshape(760, 900, -1)[::-1])
+        before = after
+    minutes = json.loads((folder / "result.json").read_text(encoding="utf-8"))["each"]
+    figure, axes = plt.subplots(1, len(views), figsize=(6.4 * len(views), 6.3), squeeze=False)
+    for k, (axis, view, c) in enumerate(zip(axes[0], views, job["clampings"])):
+        axis.imshow(view)
+        axis.axis("off")
+        axis.set_title(f"{k + 1}. Tool over {c['side']}\n" + (f"{minutes[k]:.0f} min" if minutes[k] >= 1 else "under a minute"), fontsize=14)
+        axis.text(.5, -.02, textwrap.fill("Held: " + c["held"], 62), transform=axis.transAxes, ha="center", va="top", fontsize=11)
+    figure.suptitle(f"{name[0].upper() + name[1:]}: orange is what this clamping cuts, blue are the jaws, dark grey what it lies on", fontsize=15)
+    figure.subplots_adjust(left=.01, right=.99, top=.84, bottom=.16, wspace=.02)
+    figure.savefig(folder / f"{slug(name)}.png", dpi=100)
+    print(f"{name}: {(folder / (slug(name) + '.png')).relative_to(solids.REPO)}")
+
+
+def said(job):
+    """One part's work in a process of its own; what it printed comes back in one piece."""
+    what, name = job
+    text = io.StringIO()
+    with contextlib.redirect_stdout(text):
+        bad = dict(plan=plan, check=check, show=show)[what](name)
+    return text.getvalue(), what == "check" and bool(bad)
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    what, names = sys.argv[1], sys.argv[2:] or list(tomllib.loads((HERE / "clampings.toml").read_text(encoding="utf-8")))
+    failed = 0
+    if what == "check":
+        wrong = tried()
+        print("Tried on four moves with a known answer:", "; ".join(wrong) if wrong else "right")
+        failed += bool(wrong)
+    with ProcessPoolExecutor(min(6, len(names))) as pool:
+        for text, bad in pool.map(said, [(what, n) for n in names]):
+            print(text, flush=True)
+            failed += bad
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

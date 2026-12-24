@@ -1,0 +1,48 @@
+# How each milled part is held and cut: what CAD/cam.py plans, CAD/cam_fusion.py turns into tool paths, and the simulation checks.
+# All places are in the arm's own frame, in mm, as the STEP files are.
+#
+#   block     the piece of plate it starts from: two opposite corners
+#   clamping  one after the other. `up` is the side the tool comes from, `right` the direction that lies to the right on the machine
+#     from    that side in plain words, for the picture and the table
+#     held    how, in plain words, for the table in docs/making.md
+#     jaw     what presses on the part: a box (two corners). The simulation keeps every tool and holder off it and measures how much metal it touches
+#     rest    what the part lies on: a box
+#     cut     in order. A step is `what tool`, with a level (`to`, along the tool's direction, in the arm's frame) where the part does not give it:
+#               face     mill the top flat down to `to`
+#               rough    take away everything the part does not need, leaving 0.2 to 0.3 mm. Without `to`: down to 0.5 mm below the part
+#               floors   finish every flat face that looks up
+#               walls    finish every upright face
+#               holes    every round hole that this side gets: centred, drilled, sunk, tapped
+#               slot     a small opening that goes round `at`, down to `to`
+#               bevel    the edge of the round hole at `at`
+
+[forearm]
+block = [[257.0, 12.5, 142.0], [476.0, 47.5, 240.0]]
+
+[[forearm.clamping]]
+up = "-y"
+from = "the inner face, where the board will sit"
+right = "+x"
+held = "vice, on the lowest 3.5 mm of the block, which go in the second clamping"
+jaw = [[[285.0, 44.0, 122.0], [450.0, 80.0, 142.0]], [[285.0, 44.0, 240.0], [450.0, 80.0, 260.0]]]
+rest = [[[285.0, 47.5, 150.0], [450.0, 80.0, 232.0]]]
+cut = ["rough 20", "rough 10", "floors 10", "holes", "walls 10", { bevel = 8, at = [300.0, 22.5, 191.0], d = 11.0 }]
+
+[[forearm.clamping]]
+up = "+y"
+from = "the outer face, the seat on the elbow joint"
+right = "+x"
+held = "vice, on the fork's two sides near its root and, with a 16 mm packer on each side, on the bar. It lies on the bar's milled face, not on the fork"
+jaw = [[[414.0, -20.0, 125.0], [434.0, 37.0, 145.0]], [[414.0, -20.0, 237.0], [434.0, 37.0, 257.0]],
+       [[340.0, -20.0, 141.0], [365.0, 37.0, 161.0]], [[340.0, -20.0, 221.0], [365.0, 37.0, 241.0]]]
+rest = [[[262.0, -20.0, 176.0], [340.0, 22.5, 206.0]], [[368.0, -20.0, 163.0], [408.0, 22.5, 219.0]]]
+cut = ["face 20", { slot = 3, at = [342.5, 42.5, 202.39], to = 36.3 }]
+
+[[forearm.clamping]]
+up = "+x"
+from = "the end, where the wall is screwed on"
+right = "+y"
+held = "on end, 213 mm tall: its seat against an angle plate, two clamps across the bar. Only drilled and tapped"
+jaw = [[[250.0, 42.5, 131.0], [462.0, 75.0, 251.0]], [[290.0, -10.0, 171.0], [312.0, 22.5, 179.0]], [[345.0, -10.0, 171.0], [367.0, 22.5, 211.0]]]
+rest = [[[230.0, 22.5, 151.0], [260.0, 42.5, 231.0]]]
+cut = ["holes"]
