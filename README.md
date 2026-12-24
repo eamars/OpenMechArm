@@ -56,7 +56,7 @@ Once: `uv venv .venv --python 3.12`, then `uv pip install --python .venv\Scripts
 | `sim/apps/printer.py` | the printing job. `--view` shows it |
 | `toolpath/generate.py <part.stl or part.step>` | a printing path for any part: curved layers and the arm's motion, round everything in the way. `toolpath/draw.py` makes a picture of it |
 | `sim/apps/tool_change.py` | the arm changes its tools, gripper included, and touches the bed with its probe, as proposed. `--view` shows it, `--out=<folder>` writes the motions |
-| `sim/apps/shell_tray.py` | the printed block for ten shells and their funnels, as proposed: pours powder over some of them and counts where it ends. `write` makes the STEP files |
+| `sim/apps/shell_tray.py` | the printed block for ten shells and their funnels, as proposed: pours powder over some of them and counts where it ends. `find`: the arm finds the block by touch. `write` makes the STEP files |
 | `sim/apps/film.py film.mp4 <motion> <motion>@200` | one film of these motions, one after the other, with the print growing; `@200` shows one 200 times faster |
 | `arm/wiring.py list` | the wires to cut |
 
