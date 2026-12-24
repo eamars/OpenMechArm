@@ -24,7 +24,7 @@ CHECKS = [
     ("wiring: fuses, heat, bores, bends, wear", ["arm/wiring.py"]),
     ("our own boards: circuit, copper, room in the arm", ["Hardware/boards/check.py"]),
     ("the joints' lines: numbers, sizes, load", ["arm/buses.py"]),
-    ("the joints on their lines: start, faults, stops", ["sim/bus_check.py"]),
+    ("the control board's firmware on simulated joints", ["sim/bus_check.py"]),
     ("the emergency stop, each part broken in turn", ["sim/stop.py"]),
     ("the simulator has the arm that is drawn", ["CAD/match.py"]),
     ("strength: hand sums, screws, stops", ["CAD/loads.py"]),
