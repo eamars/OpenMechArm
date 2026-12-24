@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 730" font-family="Segoe UI, Arial, sans-serif" font-size="13">
+<rect width="960" height="730" fill="#ffffff"/>
+<text x="20" y="30" font-size="17" font-weight="600" fill="#1f2933">Where a ring would sit: behind the joint, on its axis</text>
+<text x="20" y="52" fill="#4a5563">J6 in the zero pose, seen from above and cut along its axis, drawn to scale. J4 and J5 have the same back.</text>
+
+<!-- what stands still: J4, wrist bracket 1, J6's body and its back, wrist bracket 2 -->
+<g fill="#e3e7ec" stroke="#6b7480" stroke-width="1.5">
+<rect x="20" y="156" width="75" height="348"/>
+<rect x="145" y="155" width="60" height="350"/>
+<rect x="317.5" y="520" width="472" height="45"/>
+<rect x="462.5" y="156" width="327" height="348"/>
+<rect x="446.5" y="160" width="16" height="136"/>
+<rect x="446.5" y="364" width="16" height="136"/>
+</g>
+<rect x="205" y="435" width="15" height="30" fill="#c9ced6" stroke="#6b7480"/>
+
+<!-- what turns: J4's output, J6's output, its tube, the tool flange -->
+<g fill="#dbe9f9" stroke="#1f5fae" stroke-width="1.5">
+<rect x="95" y="205" width="50" height="250"/>
+<rect x="789.5" y="205" width="50" height="250"/>
+<rect x="839.5" y="125" width="71.5" height="410"/>
+<rect x="468.5" y="296" width="442.5" height="68"/>
+</g>
+<rect x="468.5" y="303" width="442.5" height="54" fill="#ffffff" stroke="#1f5fae" stroke-width="1"/>
+
+<!-- the wires out of J4's bore: through bracket 1, then down its face towards J5 -->
+<path d="M100 330H213Q235 330 235 352V592" stroke="#5b6672" stroke-width="31" fill="none"/>
+<path d="M100 330H213Q235 330 235 352V592" stroke="#cfd5dc" stroke-width="28" fill="none"/>
+
+<!-- the power plug on J6's back -->
+<rect x="414" y="224.5" width="48.5" height="51" fill="#ffffff" stroke="#1f2933" stroke-width="1.5"/>
+
+<!-- the wrist's rule: 36 mm round J5's axis -->
+<path d="M307.6 226.8A180 180 0 0 0 307.6 433.2" stroke="#4a5563" stroke-width="1.4" stroke-dasharray="3 4" fill="none"/>
+
+<!-- a ring of 22 mm, 33 mm long, behind the plug: past the rule -->
+<path d="M249 275H283.6A180 180 0 0 0 283.6 385H249Z" fill="#d1343f" fill-opacity="0.3"/>
+<rect x="249" y="275" width="165" height="110" fill="none" stroke="#d1343f" stroke-width="2.2" stroke-dasharray="9 5"/>
+
+<!-- a ring of 12.5 mm between the plugs: fixed half, holder, turning half, wires -->
+<path d="M350 361V520" stroke="#c4691c" stroke-width="4" fill="none"/>
+<g fill="#ffe3bf" stroke="#c4691c" stroke-width="1.6">
+<rect x="322.5" y="298.75" width="117.5" height="62.5"/>
+<rect x="430" y="283" width="9" height="94"/>
+<rect x="439" y="283" width="7.5" height="6"/>
+<rect x="439" y="371" width="7.5" height="6"/>
+</g>
+<rect x="440" y="320" width="34" height="20" fill="#dbe9f9" stroke="#1f5fae" stroke-width="1.5"/>
+<rect x="474" y="306" width="16" height="48" fill="#9cc3f0" stroke="#1f5fae" stroke-width="1.2"/>
+<path d="M490 330H905" stroke="#1f5fae" stroke-width="4" fill="none"/>
+
+<!-- J5's axis, and the two lengths of the rule -->
+<path d="M455 100V600" stroke="#4a5563" stroke-width="1.2" stroke-dasharray="14 4 3 4" fill="none"/>
+<g stroke="#1f2933" stroke-width="1.3" fill="none"><path d="M205 130H455"/><path d="M205 122V138M275 122V138M455 122V138"/></g>
+<path d="M484 356L494 426" stroke="#1f5fae" stroke-width="1" fill="none"/>
+
+<g fill="#1f2933">
+<text x="57" y="334" text-anchor="middle" font-weight="600">J4</text>
+<text x="198" y="148" text-anchor="end">wrist bracket 1</text>
+<text x="240" y="116" text-anchor="middle">14 mm</text>
+<text x="365" y="116" text-anchor="middle">36 mm</text>
+<text x="463" y="92" text-anchor="middle" fill="#4a5563">J5's axis</text>
+<text x="625" y="200" text-anchor="middle" font-weight="600">J6: its body stands still</text>
+<text x="472" y="244">power plug: 10.9 mm off the axis,</text>
+<text x="472" y="261">6.5 mm out of the back</text>
+<text x="690" y="286" text-anchor="middle" fill="#1f5fae">bore, 10.8 mm: its tube turns with the output</text>
+<text x="875" y="116" text-anchor="middle" fill="#1f5fae">tool flange</text>
+<text x="555" y="547" text-anchor="middle">wrist bracket 2</text>
+<text x="381" y="335" text-anchor="middle" fill="#8a4a10">ring, 12.5 x 23.5</text>
+<text x="478" y="442" fill="#1f5fae">a plug in the tube's end turns the ring's inner half</text>
+<text x="358" y="490" fill="#8a4a10">wires from J5</text>
+<text x="258" y="590" fill="#3d4852">J4's wires, on to J5</text>
+</g>
+<g fill="#b3272f" font-weight="600">
+<text x="214" y="202">a 22 mm ring,</text>
+<text x="214" y="219">33 mm long</text>
+<text x="20" y="628">A 22 mm ring starts behind the power plug. With one USB line and 13 rings it is 33 mm long: 7 mm too far out, and against J4's wires.</text>
+</g>
+
+<!-- what is what -->
+<g fill="#1f2933">
+<rect x="20" y="648" width="16" height="16" fill="#dbe9f9" stroke="#1f5fae"/><text x="44" y="661">turns with the output</text>
+<rect x="210" y="648" width="16" height="16" fill="#e3e7ec" stroke="#6b7480"/><text x="234" y="661">stands still</text>
+<rect x="340" y="648" width="16" height="16" fill="#ffe3bf" stroke="#c4691c"/><text x="364" y="661">the ring's fixed half, its holder and its wires</text>
+<rect x="660" y="648" width="16" height="16" fill="none" stroke="#d1343f" stroke-width="2" stroke-dasharray="5 3"/><text x="684" y="661">reaches too far</text>
+<text x="20" y="692" fill="#4a5563">The wrist's rule, dotted: nothing that swings with J6 reaches further than 36 mm from J5's axis. That leaves 14 mm for the wires out of J4.</text>
+<text x="20" y="712" fill="#4a5563">The 12.5 mm ring fits, but has 18 rings of 2 A. J6's wires need 25 of that kind: 10 for signals, and 5 each for the tool's 24 V, its return and earth.</text>
+</g>
+</svg>
