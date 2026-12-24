@@ -3,8 +3,9 @@
 Run:  python docs/developments_plans/ADR-002-software_stack/late.py        under half a minute
 
 The arm is the simulator's, its joints the simulated EYOU ones on their CAN lines (sim/bus_arm.py). The tool face goes round a circle of 100 mm at 0.1 m/s,
-pointing down, as in printing. Halfway, whoever sends the stream is held up for a while and then goes on with the target of that moment, or never comes back.
-"From the board": the computer sends its path 0.2 s ahead, the control board streams it, and slows down along the path when nothing more comes.
+pointing down, as in printing. Halfway, whoever sends the stream is held up for a while, or never comes back. Then it catches up with the path, or it goes on
+where it was, as if nothing had been: the kinder way, but everything else that keeps time with the arm is late from then on.
+"From the board": the computer sends its path 0.2 s ahead and the control board streams it. When only 0.1 s is left it slows down on that, within 0.2 s.
 Printed: how far the tool face leaves the line of its path, and the hardest pull on a joint, as a share of its rated torque, beyond the undisturbed run's.
 
 The joints' own loops are assumed (sim/bus_arm.py), so take the figures as sizes, not as measurements.
@@ -28,7 +29,7 @@ import kinematics  # noqa: E402
 from bus_arm import Arm, arm_model  # noqa: E402
 
 MIDDLE, RADIUS, SPEED = np.array([380.0, 0.0, 250.0]), 50.0, 100.0        # mm, mm, mm/s
-WHEN, AHEAD = 1.5, 0.2                                                    # s: when it happens; how far ahead the computer sends its path
+WHEN, AHEAD, KEEPS = 1.5, 0.2, 0.1                                        # s: when it happens; how far ahead the computer sends its path; how much of it the board keeps for slowing down
 
 
 @lru_cache(1)
@@ -60,16 +61,16 @@ class Stream(bus_check.Lead):
 
 
 def run(case):
-    name, hold, jitter, board = case
+    name, hold, jitter, board, *kind = case
     path = circle()
 
     def on_path(t):                                     # from the board: after the computer went silent the path runs out ever more slowly
-        if board and hold is not False:
-            gone = max(0.0, t - WHEN)
-            stays = float("inf") if hold is None else hold
-            if stays > AHEAD:                           # what it still has takes twice as long, down to a stand
-                gone = min(gone, 2 * AHEAD)
-                t = min(t, WHEN) + gone - gone * gone / (4 * AHEAD)
+        if board and hold is not False and (hold is None or hold > AHEAD - KEEPS):
+            begins = WHEN + AHEAD - KEEPS               # it cannot know before that the computer will stay away. What it keeps takes twice as long, down to a stand
+            gone = min(max(0.0, t - begins), 2 * KEEPS)
+            t = min(t, begins) + gone - gone * gone / (4 * KEEPS)
+        elif kind and t > WHEN:
+            t = max(WHEN, t - hold)
         return path[min(len(path) - 1, int(round(t * 1000)))]
 
     arm = Arm(start=path[0])
@@ -100,6 +101,7 @@ def run(case):
 
 CASES = [("undisturbed", False, 0.0, False), ("from the computer: every cycle up to 1 ms late", False, 0.001, False)]
 CASES += [(f"from the computer: held up once for {ms} ms", ms / 1000, 0.0, False) for ms in (5, 10, 20, 40)]
+CASES += [(f"  the same, and it goes on where it was: {ms} ms", ms / 1000, 0.0, False, "kind") for ms in (10, 20, 40)]
 CASES += [("from the computer: held up for 100 ms", 0.1, 0.0, False), ("from the computer: it stops for good", None, 0.0, False)]
 CASES += [("from the board: the computer held up for 100 ms", 0.1, 0.0, True), ("from the board: the computer stops for good", None, 0.0, True)]
 

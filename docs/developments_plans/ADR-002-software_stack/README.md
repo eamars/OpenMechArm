@@ -30,7 +30,8 @@ Settled before this page: RP2350 first, CAN by can2040, the Jetson, no training 
 | Is a Jetson late? | Yes. The standard system on an Orin Nano, its processor busy: about one round in a hundred more than 1 ms late, and [2 to 8 ms](https://wiki.seeedstudio.com/deploy_preempt_rt_kernel_with_prebuilt_deb_package_on_recomputer_jetson/) at worst. The real-time system: 0.01 to 0.15 ms, but NVIDIA calls it a [developer preview](https://docs.nvidia.com/jetson/archives/r39.2.2/DeveloperGuide/SD/Kernel/RealTimeKernel.html). We found no measurement on an Orin with a trained model running. A restart is always late |
 | Has it the lines? | No. [One CAN line](https://docs.nvidia.com/jetson/archives/r39.2.2/DeveloperGuide/HR/ControllerAreaNetworkCan.html) on Orin Nano and NX, two on AGX Orin. We need three |
 | Can the RP2350 do it? | Yes. can2040 runs [three lines](https://github.com/KevinOConnor/can2040/blob/master/docs/Features.md) on one, and a full line takes 15 % of one of its two cores. On the simulated lines: each joint line is busy 37 % of the time, 42 % at worst. Not tried on a chip yet |
-| Does the path get worse on the Jetson? | Hardly: 0.1 mm for 20 ms late. It is the jolts, and the lost job, that count |
+| Does the path get worse on the Jetson? | Hardly: 0.1 mm for 20 ms late, and each time a jolt. How hard hangs on what it does next: 40 % of the rated torque if it goes on where it was, up to 128 % if it catches up |
+| When is the job lost? | On the Jetson: when it restarts, and after 50 ms of silence as the joints are set. They could wait longer, but then they also wait longer when something is really wrong. With the control board: not by this. The arm stands on its path and can go on from there once the Jetson is back |
 | What speaks for the Jetson? | One program less, and no delay. The 0.2 s in hand are a delay: fine for a known path, too long for a model that reacts to what it sees. So it is a setting of each job, down to about 0.05 s |
 
 **Who does what, then**
@@ -38,7 +39,7 @@ Settled before this page: RP2350 first, CAN by can2040, the Jetson, no training 
 | Control board | Jetson |
 |---|---|
 | Sets up each joint, reads it back, refuses a wrong one | Plans, and tries each path against the arm's shapes, the bench and the growing print before it sends it |
-| Streams; path runs out: slows down **along it** in 0.4 s, stands, then hands over to the brakes | Sends the path early, marked as tried. Without that mark the board keeps the tool under 0.15 m/s |
+| Streams; with 0.1 s of path left it slows down **along it**, stands, then hands over to the brakes | Sends the path early, marked as tried. Without that mark the board keeps the tool under 0.15 m/s |
 | Stops all joints when one fails or is silent | Shows why, and what to do |
 | Switches the tool's 24 V; heat goes off when the Jetson has been away for a minute | Sets temperatures |
 | Never starts anything by itself after a stop | Asks the person |
