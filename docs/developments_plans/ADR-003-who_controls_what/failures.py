@@ -175,7 +175,8 @@ ITSELF = ("watch", 0, 0, "path", "gates", 1.7)
 
 
 def calm():
-    """The watch must not stop an arm that does nothing wrong: six seconds of swinging, one frame in a hundred disturbed."""
+    """The watch must not stop an arm that does nothing wrong: six seconds of swinging, one frame in a hundred disturbed. Then the computer goes, the arm slows
+    down on its path and stands, and goes on when the computer is back."""
     arm = Arm(start=HOME)
     watch = Watch(arm, True, "gates")
     board = Board(arm)
@@ -189,7 +190,13 @@ def calm():
     used = {n: line.used for n, line in arm.lines.items()}
     board.follow(watch.told(swing))
     arm.clock.run(6.0)
-    return watch.found, board.state, max((line.used - used[n]) / 6.0 for n, line in arm.lines.items())
+    share = max((line.used - used[n]) / 6.0 for n, line in arm.lines.items())
+    board.computer = False
+    arm.clock.run(1.5)
+    stood = not board.tell().moves
+    board.computer = True
+    arm.clock.run(2.0)
+    return watch.found, board.state, share, stood and board.tell().moves
 
 
 def main() -> int:
@@ -201,8 +208,8 @@ def main() -> int:
         cases = [(*f, *w, when) for w in WAYS for f in FAULTS for when in WHEN]
         found = {r["case"]: r for r in pool.map(run, cases, chunksize=4)}
         itself = pool.submit(run, ITSELF).result()
-        said, state, share = quiet.result()
-    print(f"Nothing wrong, a disturbed line: the watch says {said or 'nothing'}, the arm is {state}; a joint line is busy {share * 100:.0f} %\n")
+        said, state, share, again = quiet.result()
+    print(f"Nothing wrong, a disturbed line: the watch says {said or 'nothing'}, the arm is {state}{'' if again else ', but did not go on'}. The computer goes for a while and comes back: the same; a joint line is busy {share * 100:.0f} %\n")
     for name, w in zip(("no watch", "rules, relay", "path, relay", "rules, gates", "path, gates"), WAYS):
         for kind in ("runs away", "jumps", "goes on"):
             rows = [r for c, r in found.items() if c[3:5] == w and c[0] == kind]

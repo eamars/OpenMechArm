@@ -13,11 +13,14 @@ A control board that hangs, a broken wire, a failed joint, a lost Jetson: the ar
 
 ![One joint runs away](runaway.svg)
 
+Both watches in the picture know the path.
+
 - **Opening the emergency stop's loop is too slow for this.** The loop waits half a second for the controller to brake, and this controller is the one that is wrong. Then the power is cut and the arm falls until the brakes bite.
 - **Taking the leader off the lines is quick and gentle.** Whatever the leader sends passes a gate, and the watch holds the gates open by a signal that has to keep changing. When it stops, they shut within 4 ms. Each joint then misses the leader's beat, slows down under power and brakes, by itself, as it does when the leader hangs. How the gates are built, and what happens when one of their parts fails: [the control board's page](../../../Hardware/boards/control/README.md).
-- **The watch can only stop, never lead.** It has no way to send on any line.
+- **The watch can only stop, never lead.** It has no way to send on any line. It hears all three, so a jolt or a hot housing that a board on the arm reports reaches it too.
+- **A heartbeat of its own, that the joints need besides the leader's, would be as quick, but not safe:** a wrong leader can reset the joints and switch them on again. A joint watches a heartbeat only from the moment it hears it, so it does not miss the watch any more. Tried on the simulated joints: they come on and stay on.
 - **The watch has to know the path.** One that knows only limits, speeds and the bench notices some cases seconds later, and the arm still hits something in 8 of 96. So the Jetson sends the path to both.
-- **It must not stop an arm that does nothing wrong.** Six seconds of swinging with one frame in a hundred disturbed: it says nothing.
+- **It must not stop an arm that does nothing wrong.** Six seconds of swinging with one frame in a hundred disturbed: it says nothing. Nor when the Jetson goes, the arm slows down on its path and stands, and goes on later.
 
 Figures: `python docs/developments_plans/ADR-003-who_controls_what/failures.py`, two minutes. The control board's part is its real firmware; the watch is a stand-in. The arm is empty-handed and swings all six joints over a bare bench.
 
