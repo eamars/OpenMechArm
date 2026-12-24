@@ -88,7 +88,7 @@ name = "trickler, controller"
 box = [[29.0, -132.0, 103.0], [104.0, -88.0, 201.0]]
 colour = "0.86 0.84 0.77 1"
 
-[hopper]                # hopper_body_100mm.stl, cap off
+[hopper]                # hopper_body_100mm.stl. Its cap has to be off when the arm pours into it
 behind = 64.0           # the cup's middle
 bottom_z = 257.0
 height = 100.0
@@ -116,3 +116,4 @@ wide = 3.0              # they come this far off that point
 fall = 0.7              # m/s, as they come out
 seconds = 4.0
 settle = 0.6            # before the arm goes to the cup
+over = 1.15             # a charge that came out this much too big goes back into the hopper

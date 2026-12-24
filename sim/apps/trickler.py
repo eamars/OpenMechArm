@@ -4,7 +4,7 @@ into the powder hopper, puts the cup back and lets go.
     python sim/apps/trickler.py ten                     charges ten shells, one after the other, and says where every kernel went
     python sim/apps/trickler.py ten --out=out/shells    writes them as well, each to <folder>/charge shell <n>/path.npz
     python sim/apps/trickler.py 3                       only shell 3
-    python sim/apps/trickler.py hopper                  back into the hopper
+    python sim/apps/trickler.py hopper                  a charge that came out too big: back into the hopper. --out= writes it as "overcharge"
     python sim/apps/trickler.py 3 --view                in MuJoCo's viewer
     python sim/apps/trickler.py ten --plan              the plans' checks only
     python sim/apps/trickler.py where                   how far from J1 each station can stand
@@ -164,13 +164,13 @@ def standing_cup_xml(loose=""):
     return f'<body name="cup" {machine_frame(PAN["cup_bottom_z"])}>{loose}\n' + cup_shapes([0, 0, 0], [0, 0, 1], [-1, 0, 0]) + '</body>\n'
 
 
-def kernels_waiting():
+def kernels_waiting(count):
     """Where the kernels are before they fall: inside the trickler's front body, not touching each other."""
     low, high = np.array(next(b for b in CFG["machine"] if b["name"] == "trickler, front body")["box"])
     pitch = POWDER["diameter"] * 1.2
     grid = np.stack(np.meshgrid(*(np.arange(a + pitch, b - pitch, pitch) for a, b in zip(low, high)), indexing="ij"), axis=-1)
     grid = grid.transpose(2, 0, 1, 3).reshape(-1, 3)            # the lowest first
-    return [on_bench(p) for p in grid[:POWDER["count"]]]
+    return [on_bench(p) for p in grid[:count]]
 
 
 def heading(xy):
@@ -354,8 +354,9 @@ def where_powder_went(cup, powder):
 def run(target, path, marks, view=False):
     """Layer 2. Returns (results, the rows for a path.npz)."""
     arm = kinematics.load().with_tool(tool_pose())
+    count = round(POWDER["count"] * (TRICKLE["over"] if target == "hopper" else 1.0))
     extra = (f'<option timestep="{SIM_STEP}" integrator="implicitfast" solver="CG" cone="elliptic" impratio="10"/>\n' + FINGER_MOTORS + shell_tray.assets())
-    world = world_xml() + standing_cup_xml("<freejoint/>") + shapes.loose_balls("powder", kernels_waiting(), POWDER["diameter"])
+    world = world_xml() + standing_cup_xml("<freejoint/>") + shapes.loose_balls("powder", kernels_waiting(count), POWDER["diameter"])
     model, data = arm_model.load_model(tool=tool_xml_fingers(), world=world, extra=extra, fitted=TOOL)
     grains = [b for b in range(model.nbody) if model.body(b).name.startswith("powder")]
     for g in range(model.ngeom):                       # stiff contact for small, light things
@@ -453,22 +454,25 @@ def run(target, path, marks, view=False):
 def save(target, rows, folder):
     """One charge as a path.npz, for sim/apps/film.py."""
     n = len(rows["t_s"])
-    funnel = np.array([*goal(target)[0], goal(target)[1] - 15.0])
-    look = rows["cup"][:, :3] + [0.0, 0.0, CUP["height"] / 2]          # the close view follows the cup, and looks at the funnel while it is poured
-    near = np.hypot(*(look[:, :2] - funnel[:2]).T)
+    middle, rim_z, _ = goal(target)
+    mouth = np.array([*middle, rim_z - 15.0])
+    look = rows["cup"][:, :3] + [0.0, 0.0, CUP["height"] / 2]          # the close view follows the cup, and looks at what it is poured into meanwhile
+    near = np.linalg.norm(look - mouth, axis=1)
     share = np.clip((120.0 - near) / 60.0, 0.0, 1.0)[:, None]
-    look = look + share * (funnel - look)
+    look = look + share * (mouth - look)
     soft = np.ones(25) / 25                                            # half a second
     look = np.column_stack([np.convolve(np.pad(c, 12, "edge"), soft, "valid") for c in look.T])
-    file = Path(folder).resolve() / f"charge shell {target}" / "path.npz"
+    name, caption = (("overcharge", "Too much powder: back into the hopper") if target == "hopper" else
+                     (f"charge shell {target}", f"Shell {target} of {len(SHELLS)}, trickling shortened"))
+    file = Path(folder).resolve() / name / "path.npz"
     file.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(file, t_s=rows["t_s"], **{f"J{k + 1}_deg": rows["q"][:, k] for k in range(6)}, tool=np.full(n, tool_change.TOOLS.index("gripper")),
                         tool_names=np.array(tool_change.TOOLS), ring_deg=np.zeros(n), opening_mm=rows["opening_mm"], cup=rows["cup"], powder_mm=rows["powder_mm"],
-                        kernel_mm=POWDER["diameter"], look_at_mm=look, scene="trickler", caption=f"Shell {target} of {len(SHELLS)}, trickling shortened")
+                        kernel_mm=POWDER["diameter"], look_at_mm=look, scene="trickler", caption=caption)
 
 
 def scene_xml(skin="seen"):
-    return tool_change.scene_xml(world_xml() + standing_cup_xml("<freejoint/>"), skin, ("touch probe", "gripper"), False, shell_tray.assets())
+    return tool_change.scene_xml(world_xml() + shell_tray.outline_xml() + standing_cup_xml("<freejoint/>"), skin, ("touch probe", "gripper"), False, shell_tray.assets())
 
 
 def scene(skin="seen"):
@@ -523,19 +527,20 @@ def where():
 
 
 def work(target, first=False, last=False, only_plan=False, view=False, out=None):
-    """One cycle. Returns (what is said about it, True if it passes)."""
+    """One cycle. Returns (what is said about it, True if it passes, how many kernels went into another shell)."""
     began = time.time()
     path, marks, wrong, speeds = check_plan(target, first, last)
     name = "hopper" if target == "hopper" else f"shell {target}"
     if wrong or only_plan:
-        return f"{name}: the plan {'is good, nothing touches' if not wrong else 'FAILS'}" + "".join(f"\n    {w}" for w in wrong) + (f"\n{speeds}" if speeds else ""), not wrong
+        return f"{name}: the plan {'is good, nothing touches' if not wrong else 'FAILS'}" + "".join(f"\n    {w}" for w in wrong) + (f"\n{speeds}" if speeds else ""), not wrong, 0
     r, rows = run(target, path, marks, view)
-    if out and target != "hopper":
+    if out:
         save(target, rows, out)
-    good = r["landed"] >= 0.95 and r["wrong"] == 0 and max(r["slip"], r["put_back"]) <= 3.0 and r["lean"] <= 0.5
+    # a cup that is not back in its base is weighed wrong the next time
+    good = r["landed"] >= 0.95 and r["wrong"] == 0 and r["slip"] <= 3.0 and r["put_back"] <= 1.0 and r["lean"] <= 0.5
     went = ", ".join(f"{n} in {p}" if p != "beside" else f"{n} beside" for p, n in sorted(r["counts"].items(), key=lambda e: -e[1]))
-    return (f"{name}: {'pass' if good else 'FAIL'}. Of {POWDER['count']} kernels {went}. The cup slipped {r['slip']:.1f} mm in the grip and was put back {r['put_back']:.1f} mm off, "
-            f"leaning {r['lean']:.1f} deg; joints within {r['lag']:.1f} deg of the plan. {r['seconds']:.0f} s, simulated in {time.time() - began:.0f} s"), good
+    return (f"{name}: {'pass' if good else 'FAIL'}. Of {sum(r['counts'].values())} kernels {went}. The cup slipped {r['slip']:.1f} mm in the grip and was put back {r['put_back']:.1f} mm off, "
+            f"leaning {r['lean']:.1f} deg; joints within {r['lag']:.1f} deg of the plan. {r['seconds']:.0f} s, simulated in {time.time() - began:.0f} s"), good, r["wrong"]
 
 
 def main() -> int:
@@ -551,7 +556,7 @@ def main() -> int:
         return 2
     only_plan, view = "--plan" in sys.argv, "--view" in sys.argv
     if what != "ten":
-        text, good = work(what if what == "hopper" else int(what), what == "1", what == str(len(SHELLS)), only_plan, view, out)
+        text, good, _ = work(what if what == "hopper" else int(what), what == "1", what == str(len(SHELLS)), only_plan, view, out)
         print(text)
         return 0 if good else 1
     shell_tray.assets()                                # made once, before several ask for it
@@ -561,8 +566,8 @@ def main() -> int:
         for job in waiting:
             results.append(job.result())
             print(results[-1][0], flush=True)
-    bad = sum(not good for _, good in results)
-    print(f"Verdict: {'FAIL' if bad else 'pass'}: {len(results) - bad} of {len(results)} shells")
+    bad, strays = sum(not good for _, good, _ in results), sum(n for *_, n in results)
+    print(f"Verdict: {'FAIL' if bad else 'pass'}: {len(results) - bad} of {len(results)} shells" + ("" if only_plan else f"; {strays or 'no'} kernels in a wrong shell"))
     return 1 if bad else 0
 
 
