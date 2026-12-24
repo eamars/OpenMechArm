@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<rect width="1000" height="400" fill="#ffffff"/>
+<text x="20" y="30" font-size="17" font-weight="600" fill="#1f2933">The computer is held up once, while the arm prints at 0.1 m/s: the jolt on the hardest hit joint</text>
+<g fill="#4a5563"><text x="20" y="54">as a share of the torque it is rated for, on top of what the motion needs</text></g>
+<g font-weight="600" fill="#1f2933"><text x="20" y="92">The computer speaks to the joints</text><text x="20" y="306">The control board does, with 0.2 s of path in hand</text></g>
+<g fill="#1f2933" text-anchor="end"><text x="190" y="121">5 ms late</text><text x="190" y="151">10 ms late</text><text x="190" y="181">20 ms late</text><text x="190" y="211">40 ms late</text><text x="190" y="241">100 ms late</text><text x="190" y="271">gone for good</text><text x="190" y="335">100 ms late</text><text x="190" y="365">gone for good</text></g>
+<g fill="#d1343f"><rect x="200" y="106" width="72" height="20"/><rect x="200" y="136" width="150" height="20"/><rect x="200" y="166" width="306" height="20"/><rect x="200" y="196" width="384" height="20"/></g>
+<g fill="#2a9d5c"><rect x="200" y="320" width="2" height="20"/><rect x="200" y="350" width="21" height="20"/></g>
+<g fill="#1f2933"><text x="280" y="121">24 %</text><text x="358" y="151">50 %</text><text x="514" y="181">102 %</text><text x="592" y="211">128 %, and 0.3 mm beside its path</text><text x="200" y="241" fill="#d1343f">every joint goes onto its brake: the job is lost</text><text x="200" y="271" fill="#d1343f">the same</text><text x="212" y="335">nothing</text><text x="232" y="365">7 %: slows down on its path in 0.4 s and holds still there</text></g>
+<path d="M500 100V280" stroke="#4a5563" stroke-width="1" stroke-dasharray="4 4"/><text x="506" y="104" font-size="12" fill="#4a5563">rated torque</text>
+</svg>

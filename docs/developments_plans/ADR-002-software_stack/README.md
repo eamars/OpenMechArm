@@ -1,0 +1,126 @@
+# ADR-002: the software stack
+
+**Status:** proposed, 2026-12-25. The boards themselves are [ADR-001](../ADR-001-hardware_stack/).
+**Closed when** the owner has decided 1 to 5 below, and the whole chain moves the simulated arm: a job on the computer, the control board's firmware, simulated joints on simulated lines, with every rule of [`todo.md`](../../todo.md), section 5, shown to hold.
+
+![What runs where](stack.svg)
+
+## What is to be decided
+
+| | Recommended | The other way, and what it costs |
+|---|---|---|
+| **1. Who speaks to the joints** | The control board, 500 times a second. The Jetson works out the path and sends it 0.2 s early | The Jetson does it all, one program less. Then a held-up Jetson jolts the arm, and a restart ends the job |
+| **2. The language on our own line** | CANopen, the joints' own, for our boards and tools too | A protocol of our own: shorter messages, but a second thing to write, to simulate and to learn |
+| **3. What is recorded** | Everything as it happened, one file a job (MCAP). The training set (LeRobot) is made from it on the workstation | Straight into the training format: one step less, but its picture rate and choice of data are fixed for good on the day of recording |
+| **4. The Jetson's programs** | Python, plain Linux, no ROS | C++: nothing here needs its speed, and planner and simulator are in Python already. ROS 2 brings ready planners and viewers, and ties us to its versions, its messages and its way of starting |
+| **5. The door for people and agents** | One HTTP interface that explains itself, after the owner's [principles](https://github.com/eamars/OpenTrickler-RP2040-Controller/blob/main/docs/articles/agent-facing-interface-design-principle.md). The web page uses the same one | A separate one for each: two to keep in step |
+
+Settled before this page: RP2350 first, CAN by can2040, the Jetson, no training here, GPL v3.
+
+**Which Jetson:** an Orin NX or larger. The Orin Nano has [no video encoder](https://docs.nvidia.com/jetson/archives/r39.2.2/DeveloperGuide/SD/Multimedia/SoftwareEncodeInOrinNano.html), and five cameras would fill its processor.
+
+## 1. Who speaks to the joints
+
+![A late computer](late.svg)
+
+`python docs/developments_plans/ADR-002-software_stack/late.py` makes these figures with the simulated joints. How fast the joints' own loops are is assumed, so read them as sizes.
+
+| Asked | Found |
+|---|---|
+| Is a Jetson late? | Yes. The standard system on an Orin Nano, its processor busy: about one round in a hundred more than 1 ms late, and [2 to 8 ms](https://wiki.seeedstudio.com/deploy_preempt_rt_kernel_with_prebuilt_deb_package_on_recomputer_jetson/) at worst. The real-time system: 0.01 to 0.15 ms, but NVIDIA calls it a [developer preview](https://docs.nvidia.com/jetson/archives/r39.2.2/DeveloperGuide/SD/Kernel/RealTimeKernel.html). We found no measurement on an Orin with a trained model running. A restart is always late |
+| Has it the lines? | No. [One CAN line](https://docs.nvidia.com/jetson/archives/r39.2.2/DeveloperGuide/HR/ControllerAreaNetworkCan.html) on Orin Nano and NX, two on AGX Orin. We need three |
+| Can the RP2350 do it? | Yes. can2040 runs [three lines](https://github.com/KevinOConnor/can2040/blob/master/docs/Features.md) on one, and a full line takes 15 % of one of its two cores. On the simulated lines: each joint line is busy 37 % of the time, 42 % at worst. Not tried on a chip yet |
+| Does the path get worse on the Jetson? | Hardly: 0.1 mm for 20 ms late. It is the jolts, and the lost job, that count |
+| What speaks for the Jetson? | One program less, and no delay. The 0.2 s in hand are a delay: fine for a known path, too long for a model that reacts to what it sees. So it is a setting of each job, down to about 0.05 s |
+
+**Who does what, then**
+
+| Control board | Jetson |
+|---|---|
+| Sets up each joint, reads it back, refuses a wrong one | Plans, and tries each path against the arm's shapes, the bench and the growing print before it sends it |
+| Streams; path runs out: slows down **along it** in 0.4 s, stands, then hands over to the brakes | Sends the path early, marked as tried. Without that mark the board keeps the tool under 0.15 m/s |
+| Stops all joints when one fails or is silent | Shows why, and what to do |
+| Switches the tool's 24 V; heat goes off when the Jetson has been away for a minute | Sets temperatures |
+| Never starts anything by itself after a stop | Asks the person |
+
+The emergency stop needs neither of them ([`safety.md`](../../safety.md)). If the control board itself hangs, every joint stops by itself: 0.34 s in the simulation.
+
+## 2. The joints
+
+EYOU's library is not used: it comes compiled, for Linux and Windows, not for the RP2350. What we need of the protocol is small, and written down once in [`arm/buses.toml`](../../../arm/buses.toml): who is on which line, what goes round every 2 ms, and what each joint must be set to.
+
+| Rule (`todo.md`, section 5) | How it is kept | Shown in simulation |
+|---|---|---|
+| Refuse a joint with wrong settings | 25 settings, written and read back at each start (`python arm/buses.py settings`) | yes: a joint as shipped is found out |
+| Joints stop when the controller hangs or a wire breaks | heartbeat every 10 ms; a joint waits 50 ms | yes: 0.34 s, and 0.46 s for a broken wire |
+| Stop on any fault | the board stops the other five | yes: 0.44 s, slowing down under power |
+| Nothing starts by itself after a stop | fault stays until reset on purpose | yes |
+| Speed rule, path test, UPS, warmth, tools | control board and Jetson, as above | comes with them |
+
+**2 ms stays.** On paper a joint runs smoothly on it: it draws a straight line between two targets and averages over 4 ms, which is two of ours. If the bench says otherwise, 4 ms is EYOU's own example, and only a number changes.
+
+**Found in EYOU's papers on the way, and dangerous if missed:**
+
+- As shipped a joint slows down on a fault at about 5,900°/s², 10 to 20 times what our sums for the 48 V line count with. We set it.
+- Their worked example sends target 0 while it switches a joint on. A joint that stands elsewhere would run there at full speed. We always send where it stands.
+- As shipped a joint may let go on a fault, and the arm falls until the brakes bite. The papers contradict each other, so we set every option that has a say.
+- A joint's torque limit is counted at its motor, before the gear, and EYOU does not say how much the gear loses. We assume 30 %; the bench has to measure it.
+- Its turning limits are forgotten with the power off, and may not work at all as shipped. The control board keeps them itself.
+
+## 3. Our own boards and the tools
+
+- **Each board is a CANopen device like a joint,** with its number, a heartbeat, settings and faults. One piece of code speaks to all, one simulation covers all.
+- **All lines beat together.** The control board sends its sync on the three lines at one instant, so the extruder, the lights and the sensors keep step with the joints.
+- **The tool has a line of its own behind the forearm board,** which passes on what is meant for it. It serves the isolation, keeps a broken tool off our boards, and lets a bought part with its own protocol, like the gripper's motor, sit there without disturbing anyone.
+- **A tool says who it is** when its 24 V comes on: kind, version, number. Its weight, tip and limits stay in `arm/`; an unknown tool is refused. A tool without electronics is known by its resistor.
+- **Lights** take a colour, a pattern and a brightness, not single LEDs. The arm shows its state with them, the same way everywhere: standing, moving, waiting for a person, fault.
+- **New firmware goes over the line,** about 20 s a board, into a second slot. It counts as good once the control board has spoken with it; otherwise the board goes back by itself. The RP2350 has the two slots built in, and the owner's trickler already uses them. No USB on the arm: a laptop plugged in there would join the two sides that are kept apart.
+- **All messages stand in `arm/buses.toml`** beside the joints'. Firmware, Jetson and simulator read them there.
+
+## 4. One clock
+
+The control board's. Its sync goes out on all lines every 2 ms, numbered. On every 20th the board nearest to each camera gives it its pulse: 25 pictures a second, at most 0.14 ms late, with no pulse wire through the arm. A picture belongs to its sync, so it does not matter when it reaches the Jetson. A camera without a trigger input, like the wrist's Wi-Fi one and the one listed for the mast today, only has its time of arrival: good to look at, not to train on.
+
+## 5. Recording
+
+| | |
+|---|---|
+| **Asked** | the job, and who gave it: a person, an agent, a model |
+| **Done** | every joint's target, angle and torque, 500 a second; warmth, line voltage |
+| **Seen** | every camera's pictures, by sync |
+| **Felt** | the boards' motion sensors, the tool's own values |
+| **Under what** | the tool on, each camera's measured place, versions of software and of `arm/` |
+| **How it went** | good or not, and who said so |
+
+- **It runs by itself with every job.** No one has to think of it, and a failed job is worth as much as a good one.
+- **Room, by our own sums:** joints and sensors about 0.2 GB an hour, each camera about 2.
+- **Why two formats:** [MCAP](https://mcap.dev) keeps every stream at its own times, and a file cut off by a power failure can still be read. [LeRobot's](https://huggingface.co/docs/lerobot/lerobot-dataset-v3) has one picture rate for a whole set and works out the times itself. NVIDIA's own [workflow](https://nvidia-isaac.github.io/GR00T-E2E-Reference-Workflow/real-robot-workflow/real-data-export.html) goes from the one to the other too.
+
+## 6. The Jetson's side
+
+- **Three programs:** the link to the control board with the recorder, the planner, the interface. Each may restart without the others.
+- **What exists moves in, not again:** `arm/kinematics.py`, the simulator's shapes and `toolpath/` are the planner's core.
+- **A trained model** gives targets to the planner, like anyone else. It never speaks to a joint.
+- **An agent** finds the guide, the index and the description of every field at the one address it is given. Reading changes nothing. Each motion is tried in the simulator first, and the reply says what would be hit. The arm cannot see whether a hand is near, so the guide has the agent ask.
+
+## 7. Proof without hardware
+
+![The same programs, real or simulated](proof.svg)
+
+- **The firmware is C, one folder a board, and everything that touches the chip is in one thin layer,** as in the owner's trickler. That layer exists for the RP2350, for the PC, and later for the ESP32.
+- **Built today:** the lines with their true frame lengths, the joints from EYOU's papers, the arm underneath. EYOU's worked example is answered frame by frame. `python sim/bus_check.py`, 9 s. A second reader has checked it against the papers.
+- **It joins `check.py`:** first these joints, then the firmware on them, then today's powder and printing jobs through the whole chain.
+- **What it cannot show:** can2040's timing on the chip, and the joints' true smoothness. Both are the first things on the bench.
+
+## 8. In which order
+
+| Step | Done when |
+|---|---|
+| 1. Simulated joints and lines | done, 2026-12-25 |
+| 2. The control board's firmware, on the PC | it passes `sim/bus_check.py` in place of the stand-in there |
+| 3. Path from the computer, the planner's test, the speed rule | the printing motion of today runs through it, and a stopped computer costs nothing but time |
+| 4. Our own line: T boards, forearm board, tool | a tool change and a wrong tool, in simulation |
+| 5. Recorder, and the way into the training format | a recorded job is read back by LeRobot on the workstation |
+| 6. Interface and web page | an agent that knows nothing but the address runs a job on the simulated arm |
+
+Then each firmware is also built for the chip, which needs no board either.
