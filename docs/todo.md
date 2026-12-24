@@ -10,7 +10,6 @@ The one list. A line goes when it is done; git keeps it. What has to be bought a
 - [ ] The review of fasteners and small parts, with the owner ([`fasteners.md`](fasteners.md)). Closed when each point there is decided and drawn.
 - [ ] The owner weighs the three brackets' third clampings again, and wrist bracket 2's fourth.
 - [ ] The finishing pass on the milled parts, once every part's bulk shape is settled (owner, 2026-12-24): the edges that wires bend over. On the tool flange these are the ends of its two slots at the rim: a 1 mm bevel there. Until then `check.py` has that one check red. With it: the shoulder bracket's two front edges, which sweep over the base, and the 0.5 mm lead-in of its rim; wrist bracket 1's bevels, whose ends leave two slivers 0.6 mm wide. Closed when no wire lies against a sharp edge (`python CAD/room.py`).
-- [ ] The ISO 9409 pattern checked against the standard or a bought tool.
 - [ ] Shop drawings, with the notes of [`mechanics.md`](mechanics.md) and the table of [`accuracy.md`](accuracy.md). An independent reviewer checks each against the STEP file and the joint's drawing.
 - [ ] The two kinds of centring plug drawn and ordered with the parts.
 - [ ] The rules for milled parts: written up as the skill `design-for-cnc`. Closed when the owner has read it and agrees.
@@ -21,7 +20,7 @@ The one list. A line goes when it is done; git keeps it. What has to be bought a
 - [ ] The shoulder cameras' cables, and those of the low ones, drawn.
 - [ ] A holder or clamp within 30 mm of each friction plug, and that rule in `CAD/room.py`.
 - [ ] The tool plug's printed holder: it also has to clamp the wires in the tool flange's slot, as the steel clip there is gone.
-- [ ] What holds the clamps on the backs of J2 and J3. EYOU's M2 threads there are not used unless its manual allows it; until then a printed bridge.
+- [ ] What holds the clamps on the backs of J2 and J3. EYOU's M2 threads there are 3 mm deep (outline drawings) and its manuals do not say what they may carry, so it is a printed bridge.
 - [ ] Small pieces that have no line in `BOM.csv` yet (found 2026-12-24). Each gets one, or a reason why not:
   - the forearm board: its four standoffs, about 28 mm long, and the screws on top of them
   - the gripper: the pinion between its two racks, and the screws of its motor, rail and fingers
@@ -33,30 +32,23 @@ The one list. A line goes when it is done; git keeps it. What has to be bought a
 
 ## 3. With the first joint on the bench
 
-EYOU is not asked; the joint is. The arm is not put together before one runs.
+EYOU is not asked; the joint is. The arm is not put together before one runs. What EYOU's papers already answer is in [`joints.md`](joints.md).
 
 | Not known | How it is found | What hangs on it |
 |---|---|---|
-| Does the position loop close on the output encoder, and hold still? | set 0x221A = 2, turn, hold | printing |
-| Classic CAN frames at 1 Mbit/s, and the shortest command period | on the bus | the controller |
-| Does it answer CANopen's sync message? | on the bus | one clock for all angles |
-| Is the safe-stop input on as shipped, and does it cut without firmware? | read 0x253B; pull the wire while the drive is busy | the emergency stop |
+| Does it hold still with the position loop on the output encoder? | set 0x221A = 2, turn, hold | printing |
+| Does it run smoothly with a command every 2 ms? | on the bus | the controller |
+| Does the safe-stop input cut the drive at once? | set 0x253B = 3; pull the wire while the drive is busy | the emergency stop |
 | Is the turn count kept with the power off? | turn past 180°, power off and on | travel limits |
 | Holding torque of the brake | a known weight on a lever, well under the rating | long holds on the brakes |
-| How to open the brake by hand | the manual, then tried | freeing a trapped hand |
-| Is the power return joined to the housing? | a meter | the earth wire |
-| Is the CAN return joined to the power return inside? | a meter | if so, the thin CAN reference wires are left out: a broken trunk would send its current through them |
-| Does a joint stop by itself when CAN goes silent? | pull the plug while it turns | if not, a relay that a hung computer lets go goes into the button's two loops |
-| Are the two power sockets, CAN sockets and safety sockets joined inside? | a meter | chain or T at the wrist |
-| Does the bore's tube turn with the output? | look | what turns a slip ring |
+| Does the brake open by command while the safe stop is pulled? | 0x2110 = 0, then 0x2111 = 0 | freeing a trapped hand |
+| Is the power return joined to the housing? | a meter, also from pin 3 of the CAN socket | the earth wire. If so, the thin CAN reference wires are left out: a broken trunk would send its current through them |
 | How true the bore runs to the ground Ø50 and Ø70 | dial gauge | how well the plug centres the forearm and the wrist's parts |
 | Lost motion, gear stiffness, the encoders' error | dial gauge and lever | printing accuracy |
 | Tilt stiffness and wander of the output bearing | a known weight on a lever, dial gauge | whether the spare RU124 bearing is ever needed |
 | Power when enabled and still, warmth after an hour at a known torque | meter, thermometer | heat |
 | How far braking lifts the line | brake a flywheel | whether a second braking switch is needed |
-| Does the gap between its two encoders show a push early? | push it | noticing a crash |
-
-**Cannot be found on the bench, and accepted:** what the output bearing takes in a single knock, and whether EYOU stands behind an output that sits on a flat face without a rim.
+| Does the gap between its two encoders show a push early? | push it, read 0x2776 | noticing a crash |
 
 ## 4. Other bench tests
 
@@ -78,6 +70,7 @@ EYOU is not asked; the joint is. The arm is not put together before one runs.
 ## 5. When the controller is written
 
 - [ ] It reads each joint's settings at start and refuses to move one with the wrong limits, the loop on the wrong encoder, or the safe-stop input not on (0x253B = 3) or not waiting for a reset by hand (0x253C = 0).
+- [ ] It sends a heartbeat and gives each joint the time to wait for it (0x1016), so that a joint stops by itself when the controller hangs or the bus breaks. It sets how a joint stops (0x2103 = 3). Why: [`joints.md`](joints.md).
 - [ ] The rules of [`safety.md`](safety.md): the speed rule, the growing print in the path test, stop on any fault, the UPS's message.
 - [ ] Every joint's temperature read, long holds handed to the brakes, the two bars' lengths corrected for warmth.
 - [ ] The measuring of the arm, if the owner takes it.

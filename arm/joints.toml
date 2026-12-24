@@ -40,7 +40,7 @@
 #   model_axis        = the direction its output faces, in the model's own coordinates
 #   model_output_face = the centre of its output face, in the model's own coordinates (mm)
 # The assembly script uses these to place the model at a joint's output_face and axis, and the simulator to show it.
-#   vendor_file       = the same model as EYOU's STEP file in Hardware/vendor. That folder is not in git; without the file
+#   vendor_file       = the same model as EYOU's STEP file, in Hardware/vendor/models. Without the file
 #                       the simulator shows the joint as the plain cylinders below
 
 [PHU20H-90-101]

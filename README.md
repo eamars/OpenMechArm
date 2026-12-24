@@ -19,6 +19,7 @@ Dark: metal and joints. Red and yellow: wires and what holds them. Green: boards
 | [`BOM.csv`](BOM.csv) | **everything to buy, print and have made.** One line for each part, one name (SKU) for each. There is no other list |
 | [`docs/mechanics.md`](docs/mechanics.md) | the metal: what was decided and why, notes for the shop drawings |
 | [`docs/electrics.md`](docs/electrics.md) | power, wires, data, tools, cameras, our own boards |
+| [`docs/joints.md`](docs/joints.md) | what EYOU's papers settle about the joints, and the settings that follow |
 | [`docs/safety.md`](docs/safety.md) | what can go wrong, and the rules for running it |
 | [`docs/accuracy.md`](docs/accuracy.md) | tolerances, printing, heat, measuring the arm |
 | [`docs/fasteners.md`](docs/fasteners.md) | screws, nuts, washers and pins: a review under way, nothing decided |
@@ -62,7 +63,7 @@ The other scripts say at their top what they do. Pictures they draw go to `out/`
 | [`arm/`](arm/) | the arm described as data: [`arm.toml`](arm/arm.toml) the joints' places and limits, [`joints.toml`](arm/joints.toml) each joint type, [`wiring.toml`](arm/wiring.toml) every wire, [`bought.toml`](arm/bought.toml) the shape and place of everything bought, [`order.toml`](arm/order.toml) the order of assembly. Beside them the sums that need no CAD |
 | [`CAD/`](CAD/) | our parts: sizes in [`dims.py`](CAD/dims.py), the scripts that draw them, their STEP files, and the checks on them |
 | [`sim/`](sim/) | the simulator, built from the two above, and the two jobs in [`sim/apps/`](sim/apps/) |
-| [`Hardware/vendor/`](Hardware/vendor/README.md) | EYOU's own files, which are not in git. The page lists them and where they come from |
+| [`Hardware/vendor/`](Hardware/vendor/README.md) | EYOU's own files: models, drawings, manuals (each as PDF and as text), CAN library and firmware. The page says what is where |
 
 **Nothing is entered twice.** A joint moved in `arm.toml` or a size changed in `dims.py` reaches the CAD, the simulator and the checks from there.
 

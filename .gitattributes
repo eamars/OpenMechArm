@@ -1,2 +1,6 @@
 # drawn files are compared byte for byte (CAD/stamp.py): git must not touch their line ends
 *.step -text
+# EYOU's files stay byte for byte as they were fetched
+Hardware/vendor/can/** -text
+Hardware/vendor/models/** -text
+Hardware/vendor/**/*.pdf -text

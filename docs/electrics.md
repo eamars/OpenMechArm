@@ -66,7 +66,7 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 
 ## One interface for every tool
 
-- **ISO 9409-1-50-4-M6** pattern on the tool flange. It was drawn from memory of the standard: check it against the standard or a bought tool before the metal is ordered.
+- **ISO 9409-1-50-4-M6** pattern on the tool flange. Checked on 2026-12-24 against the flange of EYOU's EC05 arm, sold as this pattern (its manual, page 58): four M6 on Ø50, centre Ø31.5, the same. EYOU has the pattern's Ø6 pin hole as well, which ours leaves out.
 - **Our own tools:** three M6 x 16 screws and a 5 mm key, the hotend on two pins as well, plug XT30(2+2) for 24 V and CAN.
 - **Each tool answers on CAN C with its own number.** The controller loads its weight, tip and limits, and refuses an unknown one.
 - **Not automatic.** A self-locking changer adds weight at the wrist. The ISO pattern keeps that open.

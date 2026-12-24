@@ -1,0 +1,41 @@
+# What EYOU's papers say about the joints
+
+Questions about the joints that EYOU's own files answer. EYOU was not asked. The files are in [`Hardware/vendor/`](../Hardware/vendor/README.md); page numbers are the PDF's.
+No joint has been on a bench yet: this is what the maker states. What the papers leave open is in [`todo.md`](todo.md), section 3.
+
+**U** = user manual v1.27, **C** = communication manual v1.12, **E** = manual of EYOU's own EC arms v1.1.
+
+## Settled
+
+| Question | Answer | Where | What follows |
+|---|---|---|---|
+| Can the position loop close on the output encoder? | Yes. Set 0x221A = 2, save with 0x2130 = 1. As shipped it closes on the motor's | U 92, C 199 | set once in every joint, read back at each start |
+| Classic CAN frames at 1 Mbit/s? | Yes. 1 Mbit/s is the default, and EYOU's library opens the bus with classic frames unless told otherwise | U 76, C 230, `eu_canopen.h` line 310 | CAN A and B as planned |
+| Does it answer CANopen's sync message? | Yes, by the CANopen rule: a PDO's transmission type 1 to 240 means "at every Nth sync" | C 26 to 32, example C 262 | one clock for all angles |
+| Which command period? | EYOU shows 1 ms in the manual and 4 ms in the library's example, and names no shortest one. Three joints with one full frame each way fill about 0.85 ms of a 1 Mbit/s bus, so below 1 ms is out anyway | C 262, `test_csp_mode.cpp` | plan for 2 ms |
+| Does a joint stop by itself when CAN goes silent? | Yes, once it is told to listen: with a time in 0x1016 it raises fault E406 when the controller's heartbeat stays away. The EDS file gives 0, which is off, so do not count on it as shipped | C 34, 35, 139 to 141, the EDS file | the controller sends a heartbeat and sets 0x1016 at each start. No relay for a hung computer in the button's loops, as long as pulling the plug stops every joint (todo, section 4) |
+| Is pin 3 of the CAN socket the return of the power line? | It is named the metal shell's earth (E_GND), not a signal return | U 43, 77 | our reference wire from pin 3 to the link's lug is right. Whether the shell meets the power return inside is still measured |
+| Are the paired sockets joined inside? | Yes: power, CAN and safety line are each drawn with the same pins on both sockets, and EYOU chains joints through them | U 41, figures 4-3 and 4-4 on U 76, the outline drawings | chain at the wrist as planned |
+| Does the bore's tube turn with the output? | Yes. In EYOU's models of the PHU14 and PHU17 the tube and the output's cap are one body, from the output face to 4.4 mm before the back. The PHU20's model has no inner parts; EYOU's exploded view shows the same build | the models, U 34 | the wires twist at the joint's back, where they leave the turning tube. A slip ring's rotor is turned from there |
+| How is a brake opened by hand? | There is no lever or screw for it in the papers. It opens by command, without the drive being enabled: 0x2110 = 0, then 0x2111 = 0. It needs at least 22 V. Without power EYOU's advice for its own arms is to push the arm with 700 N or more, which may damage the joint | U 73, 88, C 193, E 9 | [`safety.md`](safety.md), a trapped hand |
+| Does EYOU stand behind an output that sits on a flat face without a rim? | No. It asks for a rim over at least 3/5 of the register and warns that a badly fitted output may bend for good | U 60 | known and accepted, see [`mechanics.md`](mechanics.md) |
+| What does the output bearing take in a knock? | Half its static rating: safety factor 2 "during vibrations and impacts" | U 69 | `sim/dynamics.py` already uses it |
+
+## Where the papers disagree
+
+The controller sets and reads back each of these, so that it does not matter which paper is right.
+
+| Setting | User manual | Communication manual | We set |
+|---|---|---|---|
+| Safe stop, 0x253B | ships as 0, off (U 88) | ships as 1, on (C 222) | 3: fault and emergency stop |
+| What a joint does when it stops, 0x2103 | ships as 3: slow down, then brake; only 0 and 3 exist (U 115) | ships as 0: coast; 0 to 5 exist (C 191) | 3 |
+
+The defaults in the EDS file prove nothing here: it says 0 nearly everywhere, also where both manuals say otherwise.
+
+**The safe stop is not a rated one.** A setting switches it off, no paper gives a safety rating (SIL or PL), and the SGS verification names only EN 60204-1 and EN ISO 12100. So the 48 V is cut besides.
+
+## An arm to compare with
+
+EYOU sells an arm built from the same six joints as ours: the EC05, with PHU20H twice, PHU17H and PHU14H three times. Its [sheet](../Hardware/vendor/manuals/ec-arm-spec-sheet-v1.1.md) (page 2) gives:
+5 kg at up to 100 mm from the flange, 700 mm reach, 13.3 kg, ±0.03 mm repeatability, 180°/s, 2 m/s at the tool, 350 W on average and 400 at most, on an 800 W supply.
+Repeating is not being right: the sheet does not say how true it is.

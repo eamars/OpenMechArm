@@ -1,9 +1,5 @@
 __pycache__/
 
-# EYOU's own files (vendor copyright): kept locally, listed in Hardware/vendor/README.md
-Hardware/vendor/*
-!Hardware/vendor/README.md
-
 .venv/
 
 # written by sim/model.py for inspection; the model is always rebuilt from arm/arm.toml

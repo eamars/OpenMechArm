@@ -31,7 +31,7 @@ sys.path[:0] = [p for p in (str(HERE), str(REPO / "arm")) if p not in sys.path]
 import stamp  # noqa: E402
 
 KEPT = HERE / ".meshes"
-VENDOR = REPO / "Hardware" / "vendor"
+VENDOR = REPO / "Hardware" / "vendor" / "models"
 DENSITY = {"aluminium": 2.70e-6, "ABS": 1.05e-6}        # kg per mm³
 COARSE = 2.5            # mm: how far a piece may stand off the part before it is cut again
 HOLE = 10.0             # mm: round holes up to this wide are filled in the pieces

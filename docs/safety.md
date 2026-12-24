@@ -9,7 +9,7 @@ The figures behind the rules below are printed by `python sim/supply.py` and `py
 - Nobody within 1.2 m while it moves at speed. With anyone nearer: 0.15 m/s at most, and never a hand between the arm and the bench.
 - First runs with a hold-to-run button: let go, and it stops.
 - After any stop it stays still until someone resets it on purpose.
-- **Know how to free a trapped hand before the first run.** With the power off the brakes keep the arm pressed on it. While there is power, the arm backs off 10 mm after a crash.
+- **Know how to free a trapped hand before the first run.** With the power off the brakes keep the arm pressed on it, and the joints have no lever to open them. While there is power, the arm backs off 10 mm after a crash. After a stop: power back on and the brakes opened by command, with someone holding the arm, which falls. Without power only force is left: for its own arms EYOU says 700 N or more, which may damage a joint ([`joints.md`](joints.md)).
 - The elbow is a pair of scissors: the forearm passes the upper arm 1.5 to 3.5 mm away.
 - Joint housings can get hot enough to burn.
 - **Powder and a hot hotend never share the bench.** The controller does not heat a hotend while the powder job is loaded. Sweep up spills, earth the arm and the trickler together.
@@ -32,7 +32,7 @@ The figures behind the rules below are printed by `python sim/supply.py` and `py
 The circuit is in [`electrics.md`](electrics.md). `python sim/stop.py` breaks each of its parts in turn: within 0.65 s of the button the arm has lost its drive, every time, and it never starts again by itself.
 
 - **A plain cut lets the arm fall** until the brakes bite, about 0.15 s: some 45 to 115 mm at the tool, and 145 mm if the base was turning fast.
-- **The safe-stop input of the joints (STO) is not trusted alone.** A setting can switch it off, and EYOU's manual says it ships switched off. The controller refuses to start unless it is on and wants a reset by hand. The 48 V is cut besides.
+- **The safe-stop input of the joints (STO) is not trusted alone.** A setting can switch it off, and EYOU's manuals disagree on whether it ships switched on ([`joints.md`](joints.md)). The controller refuses to start unless it is on and wants a reset by hand. The 48 V is cut besides.
 - **At the start of each session the button is pressed once,** and both input lights on the safety relay have to go out. A crushed button cable switches the button off without a sign;
   that is also why its two contacts have a cable each.
 - **After a stop, five seconds before reset.** The supply empties itself in that time.
