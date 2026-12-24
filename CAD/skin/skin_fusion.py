@@ -22,31 +22,26 @@ The forearm's skin. The upper arm passes 4.5 mm over the metal on one side of it
   frame     dark, two halves, put on from the sides and screwed to the metal. Both shells screw into them; what shows is the groove
 Put on in that order: the frame's halves, the front, then the back, held 4 mm towards the elbow and slid home under its hook.
 
-Where two sections meet, a joint always looks the same: the white body ends flat, a dark band lies in the gap with the metal's screw heads sunk
-in it, a line of air is left to turn in, and the next section begins.
+Where two sections meet, the white body ends flat, the metal shows with its black screws, and the next section begins. Dark pieces are only
+there to hold white ones (owner, 2026-12-24).
 
 The wrist's first half, round the wrist's bend:
   body      white, faceted like the elbow's drum, narrowing outwards
   cap       white, over the joint's plugs
   seam      dark, between body and cap, which screws into it
-  joint     dark: the collar behind the forearm's end, and the band towards the wrist's second half
 
 The wrist's second half, round the last joint's motor:
   shell     white, one closed piece, round about the bend's axis at the back. It is slimmer towards the front, where it passes the first half
             when the wrist is bent: 2 mm of air at 107 degrees, none left at 110
-  collar    dark, over the bracket's head, behind the tool flange, with a slim neck that closes the gap to the shell
 
 The base's skin, round the four posts:
   body      white, eight-sided, steep above and wider below. It stays inside the bolts to the bench and the clamp on the cable, which comes
             in through a notch at the back. Its top closes the gap to the shoulder: it covers the top plate's screw heads and leaves a round hole
             for the shoulder's stop, and a bay for the rubber it runs into
-  ring      dark, round that hole
-  foot      dark, the thin line above the base plate
 
 The shoulder's skin, over the bracket and the motor from behind:
-  body      white, one closed arch. Round where it meets the upper arm, it turns into large flat faces towards the back
-  joint     dark: a rim round the metal's face towards the upper arm, and a foot above the base. The metal's face itself stays bare:
-            the upper arm's stop passes it at 1.5 mm
+  body      white, one closed arch. Round where it meets the upper arm, it turns into large flat faces towards the back. The metal's face
+            towards the upper arm stays bare: the upper arm's stop passes it at 1.5 mm
 
 Every screw is M3 x 10. To run it through the Fusion MCP, send a script whose run() loads this file and calls it.
 """
@@ -486,22 +481,6 @@ def fore_frame():
     return out
 
 
-def fore_collar():
-    """The forearm's half of the joint to the wrist: a dark plate over the end wall, with the wall's screw heads sunk in it."""
-    s = pf.Solid()
-    s.add_box([F_END + 0.3, F_BACK + 1.6, Z - F_HALF + 1.6], [J_FACE, F_FACE, Z + F_HALF - 1.6])
-    middle = [486.0, 0.0, Z]
-    for side, b in ((1, 17.0), (-1, 17.0)):         # the back shell's edges go on
-        beyond(s, ((480.0, F_BACK, Z + side * b), (500.0, F_BACK, Z + side * b), (480.0, F_BACK + 31.5, Z + side * (b + 31.5))), middle, 1.4)
-    for side in (1, -1):                            # beside the bare metal it keeps within that
-        s.cut_box([480.0, F_LOW - 1.0, Z + side * 45.0], [500.0, 60.0, Z + side * 60.0])
-    s.cut_cyl([400.0, 0.0, Z], [500.0, 0.0, Z], 2 * 36.0)
-    for y, z in ((36.0, 41.0), (18.0, 41.0), (33.5, 31.5)):
-        for side in (1, -1):
-            s.cut_cyl([400.0, y, Z + side * z], [500.0, y, Z + side * z], 6.6)
-    return {"skin, forearm, collar": s}
-
-
 def fore_screws():
     out = []
     for side in (1, -1):
@@ -513,10 +492,9 @@ def fore_screws():
 
 # ---------------------------------------------------------------- the wrist's first half
 
-J_FACE = 488.4                      # x where the forearm's dark plate ends; the wrist begins 2 mm on
 W_X, W_BACK = 552.0, 490.4          # the bend's axis, and where the wrist's skin begins
 W_ROUND, W_HALF = 43.0, 41.5        # the body's radius round that axis, and half its width
-W_TOP, W_BAND = -55.0, -49.2        # y: where the body begins, and the dark band before it ends. The second half's metal is at -47
+W_TOP = -55.0                       # y where the body begins
 W_SEAM, W_CAP, W_END = -126.0, -130.0, -147.0       # y: the body's outer end, the cap's beginning, its face
 W_LEAN = 0.035                      # how much the flat sides lean in, for each mm outwards
 W_CAP_SCREWS = [(571.0, 23.0), (524.0, 27.0)]       # x, and how far to both sides
@@ -612,21 +590,6 @@ def tongue(r, wide, start, x0, x1):
     return s
 
 
-def wrist_joint():
-    r, wide, start = dims.J4_LEG_END, dims.LEG / 2, -44.0
-    s = tongue(r + 8.0, W_HALF - 1.4, start, W_BACK, W_BACK + 4.0)                  # the collar, in two steps
-    s.add_solid(tongue(r + 3.4, W_HALF - 2.4, start, W_BACK, 499.4))
-    band = wrist_block(1.4, W_TOP, W_BAND, 0.0)
-    band.cut_solid(wrist_block(3.6, W_TOP - 1.0, W_BAND + 1.0, 0.0))
-    clear = pf.Solid()                              # beside the collar only
-    clear.add_box([480.0, -80.0, 0.0], [497.0, 0.0, 400.0])
-    band.cut_solid(clear)
-    s.add_solid(band)
-    metal = wrist_metal()
-    s.cut_solid(metal)
-    return {"skin, wrist 1, joint": s}
-
-
 def wrist_screws():
     return [([x, W_CAP - 1.0 - SEAT, Z + side * z], [0.0, 1.0, 0.0]) for x, z in W_CAP_SCREWS for side in (1, -1)]
 
@@ -636,9 +599,7 @@ def wrist_screws():
 V_ROUND, V_TOP, V_LOW = 40.0, 38.6, -46.8       # radius about the bend's axis; y of the shell's top and of its lower edge
 V_FRONT = 600.0                                 # x where the shell ends, against the bracket's head
 V_WAIST = ((568.0, 38.6), (600.0, 36.5))        # half its width: x, and the width there. At the full bend the first half passes the front end
-V_HEAD, V_MOTOR = 37.5, 35.0                    # the bracket's head and the motor: radii
-V_COLLAR = (607.5, 626.6, 39.2)                 # the collar: from x to x, and its radius
-V_NECK = (600.6, 36.6)                          # its neck: from this x, and its radius
+V_MOTOR = 35.0                                  # the motor's radius
 V_FLOOR = ((524.2, 23.5), (536.3, 32.8))        # the bevelled corners of the bracket's floor: x, and half its width there
 
 
@@ -675,36 +636,11 @@ def tip_shell():
     return {"skin, wrist 2, shell": s}
 
 
-def tip_head(r, wide, x0, x1, low):
-    """The outline of the bracket's head: round, narrowing downwards to the floor's width."""
-    start = -47.0
-    way = math.atan2(wide, start) - math.acos(r / math.hypot(start, wide))
-    s = pf.Solid()
-    s.add_box([x0, start, Z - r - 5.0], [x1, r * math.cos(way), Z + r + 5.0])
-    for side in (1, -1):
-        a, b = [x0, r * math.cos(way), Z + side * r * math.sin(way)], [x0, start, Z + side * wide]
-        beyond(s, (a, b, [x1, a[1], a[2]]), [(x0 + x1) / 2, start / 2, Z])
-    s.add_cyl([x0, 0.0, Z], [x1, 0.0, Z], 2 * r)
-    s.cut_box([x0 - 1, -100.0, Z - 100.0], [x1 + 1, low, Z + 100.0])
-    return s
-
-
-def tip_collar():
-    x0, x1, r = V_COLLAR
-    s = tip_head(r, 34.2, x0, x1, V_LOW)
-    s.add_solid(tip_head(V_NECK[1], 34.0, V_NECK[0], x0 + 1.0, V_LOW))
-    metal = tip_head(V_HEAD + 0.3, 32.8, 609.2, 624.2, -60.0)
-    metal.add_box([V_NECK[0] - 1, -60.0, Z - 32.8], [624.2, -30.0, Z + 32.8])
-    s.cut_solid(metal)
-    s.cut_cyl([V_NECK[0] - 1, 0.0, Z], [x1 + 1, 0.0, Z], 2 * (V_MOTOR + 0.3))
-    return {"skin, wrist 2, collar": s}
-
-
 # ---------------------------------------------------------------- the shoulder
 
 H_OUT = 58.0                                    # half the body's width, and the arch's radius about the shoulder's axis
-H_BACK, H_FRONT, H_RIM = -70.0, 32.0, 37.0      # y: the body's back, its front edge, and the dark rim's
-H_LOW, H_FOOT = 142.0, 137.5                    # z: the body's lower edge, and the dark foot's: the base's screws reach 135.3
+H_BACK, H_FRONT = -70.0, 37.0                   # y: the body's back and its front edge, half a millimetre behind the metal's face
+H_LOW = 137.5                                   # z of the body's lower edge: the base's screws reach 135.3
 H_METAL = 55.0 + AIR                            # the bracket: half its width, and its round top
 # flat faces towards the back: direction about the shoulder's axis, distance from it at the back, and how much it grows per mm forwards
 H_FACES = [(28.0, 51.0, 0.085), (68.0, 50.2, 0.095), (112.0, 50.6, 0.090), (152.0, 50.2, 0.095),       # long ones, out of the arch
@@ -739,21 +675,12 @@ def shoulder_body():
     return {"skin, shoulder, body": s}
 
 
-def shoulder_joint():
-    s = shoulder_block(1.0, H_RIM, H_FOOT)                  # the rim and the foot, 1 mm behind the body's face
-    upper = shoulder_block(-5.0, H_FRONT + 0.3, H_LOW - 0.3)
-    s.cut_solid(upper)
-    s.cut_solid(shoulder_block(1.0 + WALL, H_RIM + 1.0, H_FOOT - 1.0))
-    s.cut_solid(shoulder_metal())
-    return {"skin, shoulder, joint": s}
-
-
 # ---------------------------------------------------------------- the base
 
-G_SHAPE = [(15.0, 83.4, 90.2), (36.0, 85.0, 91.2), (84.0, 76.4, 85.4), (131.8, 74.0, 84.0), (134.8, 62.0, 72.5)]      # z, half the width, and from the axis to a
+G_SHAPE = [(12.0, 83.2, 90.0), (36.0, 85.0, 91.2), (84.0, 76.4, 85.4), (131.8, 74.0, 84.0), (134.8, 62.0, 72.5)]      # z, half the width, and from the axis to a
                                                 # corner's face. The upper arm passes the top at 136.4
 G_HEADS = 133.6                                 # the top's underside over the screw heads
-G_HOLE, G_RING, G_BAY = 57.5, 60.5, (55.0, 16.0)        # radii of the hole for the stop's key and of the ring round it; the bay round the rubber: x and radius
+G_HOLE, G_BAY = 57.5, (55.0, 16.0)              # radius of the hole for the stop's key; the bay round the rubber: x and radius
 G_WIRE = (18.5, 5.6)                            # the cable: z, and the notch's radius
 
 
@@ -790,23 +717,10 @@ def base_top(s):
 def base_body():
     s = tower(G_SHAPE, 0.0)
     s.cut_solid(tower(G_SHAPE, WALL))
-    s.cut_cyl([0.0, 0.0, 120.0], [0.0, 0.0, 140.0], 2 * G_RING + 0.4)
+    s.cut_cyl([0.0, 0.0, 120.0], [0.0, 0.0, 140.0], 2 * G_HOLE)
     base_top(s)
     notch(s)
     return {"skin, base, body": s}
-
-
-def base_dark():
-    top = G_SHAPE[-1][0]
-    ring = pf.Solid()
-    ring.add_cyl([0.0, 0.0, top - WALL], [0.0, 0.0, top], 2 * G_RING)
-    ring.cut_cyl([0.0, 0.0, 120.0], [0.0, 0.0, 140.0], 2 * G_HOLE)
-    base_top(ring)
-    z, w, c = G_SHAPE[0]
-    foot = tower([(12.0, w - 1.5, c - 1.5), (z - 0.2, w - 1.5, c - 1.5)], 0.0)
-    foot.cut_solid(tower([(12.0, w - 1.5, c - 1.5), (z + 3.0, w - 1.5, c - 1.5)], WALL))
-    notch(foot)
-    return {"skin, base, ring": ring, "skin, base, foot": foot}
 
 
 # ---------------------------------------------------------------- all of it
@@ -834,11 +748,11 @@ def screw_bodies(places):
 
 SECTIONS = {        # what each section's skin is drawn by: the white parts, the dark ones, the screws
     "upper arm": (lambda: {**bands(), **cap(), **body(), **drum()}, frames, screws),
-    "forearm": (lambda: {**fore_front(), **fore_back()}, lambda: {**fore_frame(), **fore_collar()}, fore_screws),
-    "wrist 1": (lambda: {**wrist_body(), **wrist_cap()}, lambda: {**wrist_seam(), **wrist_joint()}, wrist_screws),
-    "wrist 2": (tip_shell, tip_collar, lambda: []),
-    "shoulder": (shoulder_body, shoulder_joint, lambda: []),
-    "base": (base_body, base_dark, lambda: []),
+    "forearm": (lambda: {**fore_front(), **fore_back()}, fore_frame, fore_screws),
+    "wrist 1": (lambda: {**wrist_body(), **wrist_cap()}, wrist_seam, wrist_screws),
+    "wrist 2": (tip_shell, dict, list),
+    "shoulder": (shoulder_body, dict, list),
+    "base": (base_body, dict, list),
 }
 
 

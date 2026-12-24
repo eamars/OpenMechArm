@@ -113,7 +113,7 @@ The tight place is the way out of the base joint's bore: a right angle under the
 
 ## The skin
 
-It is drawn again from the owner's reference picture, one section at a time: [`CAD/skin/skin_fusion.py`](../CAD/skin/skin_fusion.py). All sections have their first shape, about 1.1 kg together. The simulator does not know the skin yet. Where two sections meet, a dark band fills the gap and hides the screw heads, with 2 mm of air to turn in. For now only the shape: printing, cooling and practical details come after the design (owner, 2026-12-24). The covers taken out on 2026-12-24 are in git. What holds:
+It is drawn again from the owner's reference picture, one section at a time: [`CAD/skin/skin_fusion.py`](../CAD/skin/skin_fusion.py). All sections have their first shape, about 1.1 kg together. The simulator does not know the skin yet. Where two sections meet, the metal shows with its black screws, and at least 1.5 mm of air is left to turn in. Dark pieces are only there to hold white ones (owner, 2026-12-24). For now only the shape: printing, cooling and practical details come after the design (owner, 2026-12-24). The covers taken out on 2026-12-24 are in git. What holds:
 
 - It carries no load, and has screws and holes of its own (owner, 2026-12-23). In strength sums it is dead weight only (owner, 2026-12-24).
 - Printed in ABS, outer face on the bed, no support.
