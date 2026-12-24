@@ -80,6 +80,9 @@ def document(name):
     others = [p for d in app.documents if (p := part_in(d))]
     if others:
         raise RuntimeError(f"close {others[0]} first: one document at a time")
+    unsaved = [d.name for d in app.documents if d.isModified]
+    if unsaved:                                 # if Fusion goes down, that work is lost
+        raise RuntimeError(f"not started: {', '.join(unsaved)} has changes that are not saved, and is not ours")
     d = app.documents.add(C.DocumentTypes.FusionDesignDocumentType)
     d.attributes.add("OpenMechArm", "milling", name)
     return d

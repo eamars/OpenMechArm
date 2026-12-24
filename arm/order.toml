@@ -18,13 +18,16 @@ always = [
 ]
 
 [[step]]
+do = "On the bench, before any joint gets power: the power box under the front edge, the emergency stop button, the hold-to-run grip and the controller. With no joint on the 48 V, try both: the button pressed, then the grip let go. Each time the 48 V is gone within five seconds, by the meter, and stays away until the reset button is pressed"
+adds = ["power box", "emergency stop button", "emergency stop button, head", "hold-to-run button", "controller"]
+[[step]]
 do = "With real joints, before anything is screwed together: each joint alone on the bench with the controller. Give it its own CAN address, as six with one address cannot be told apart once they share a bus. Turn it both ways, open and close its brake by command"
 adds = []
 
 [[step]]
-do = "Screw the four posts onto the base plate from below, M8 x 25, thread glue on them, 12 N·m"
+do = "Onto the base plate from below: the four posts, and at the rear corner the two thinner ones for the touch probe's holder, each with an M8 x 25, thread glue on it, 12 N·m. Once the plate is on the bench no key gets there"
 adds = ["base plate", "base post 1", "base post 2", "base post 3", "base post 4"]
-screws = ["posts to base plate"]
+screws = ["posts to base plate", "probe's posts to base plate"]
 [[step]]
 do = "Drill eight Ø9 holes through the bench top, the base plate as the template. A steel strip under each side of the plate. Eight M8 x 50 from above into the strips, 12 N·m, no glue yet. After the first weeks, as the wood shrinks: one screw at a time out, thread glue on it, back in, 12 N·m"
 adds = []
@@ -36,7 +39,7 @@ adds = ["bush in the base plate", "bush in the base plate, flange", "wire clamp,
         "T board, base", "supply board, standoff 1", "supply board, standoff 2", "supply board, standoff 3", "supply board, standoff 4",
         "wire clamp, supply board", "braking resistor"]
 [[step]]
-do = "With our own boards: the supply board onto its four standoffs, then its plugs: the bench's on its edge by the clamp, the arm's on its front edge between the posts"
+do = "With our own boards: the control board onto its four standoffs, then its plugs: the bench's on its edge by the clamp, the arm's on its front edge between the posts"
 adds = ["supply board", "supply board, room for the bench's plugs", "supply board, room for the arm's plugs"]
 [[step]]
 apart = "top plate"
@@ -204,9 +207,12 @@ takes = ["tool"]
 do = "A tool: the lock ring open, the tool pushed on, where it fits in one position only, and the ring turned until its heads drop into their seats. No key and no plug"
 adds = ["hotend", "hotend, frame*", "hotend, heat*", "hotend, fan tube", "hotend, cooling fan", "hotend, duct*", "hotend, power board*", "hotend, wires*", "nozzle", "extruder", "extruder, motor", "filament path, tube at the extruder"]
 [[step]]
-do = "On the bench"
-adds = ["fixed camera", "fixed camera, mast", "power box", "emergency stop button", "emergency stop button, head", "hold-to-run button", "controller",
+do = "On the bench: the fixed camera on its mast, and the spool"
+adds = ["fixed camera", "fixed camera, mast",
         "filament path, spool holder", "filament path, spool"]
+[[step]]
+do = "The touch probe's holder: the plate every holder has, onto the two thin posts on the base plate, its open side away from the arm. Two M8 x 25 from above, thread glue on them, 12 N·m. It may stand 1 mm off"
+adds = []
 [[step]]
 do = "A holder for each tool that waits on the bench, beside the arm. Two M8 x 25 up through the foot into its posts, thread glue on them, only finger-tight. The plate onto the posts with two more, its open side away from the two bench holes of the foot. Set it down on the flat bench top, so that foot and plate line up, then tighten all four, 12 N·m. The four screws are alike, and each head sits down on metal: 17 mm of screw in the post under the plate, 21 over the foot"
 adds = []

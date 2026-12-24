@@ -8,7 +8,7 @@ How a part is cut stays the shop's business. What this page is for: can the part
 
 1. `python CAD/cam.py plan "base top"` reads [`CAD/clampings.toml`](../CAD/clampings.toml), where each part's block, clampings and steps are written, and the part's STEP file. Without a name it takes every part.
 2. In Fusion: `run("work", "base top")` in [`CAD/cam_fusion.py`](../CAD/cam_fusion.py), called until it says "finished", then `run("close", "base top")` until it says "closed". A few calls of half a minute, one call and one part at a time. Each call writes what it did, and which documents are open, into `out/making/fusion.txt`.
-   Fusion goes on calculating after a call has ended, and breaks when the part is taken away meanwhile. So the script never undoes or replaces anything, and closes a document only after 15 quiet seconds.
+   Fusion goes on calculating after a call has ended, and breaks when the part is taken away meanwhile. So the script never undoes or replaces anything, and closes a document only after 15 quiet seconds. It does not start while somebody else's document has unsaved changes.
 3. `python CAD/cam.py check` cuts the blocks and ends in pass or fail, all parts in about ten seconds. `python CAD/cam.py show` draws a picture of each: `out/making/base-top/base-top.png`.
 
 It fails when a tool cuts into the part, a tool or its holder meets a jaw, a holder meets the metal, an end mill is driven straight down, a pass takes far more than planned, a jaw hardly touches, metal is left standing, or a thin skin is left on a flat face. It tries itself on four moves with a known answer first.
@@ -23,9 +23,9 @@ It fails when a tool cuts into the part, a tool or its holder meets a jaw, a hol
 
 ## Clampings
 
-All approved on 2026-12-25 by the master coordinator for the owner, who may change any of them. Minutes are cutting and tool changes. Ø is left out: "mill 20" is a 20 mm end mill. Every clamping with holes also has a centre drill.
+Approved by the master coordinator for the owner, who may change any of them. Wrist bracket 1 is approved as it is held; its shape still changes (below). Minutes are cutting and tool changes. Ø is left out: "mill 20" is a 20 mm end mill. Every clamping with holes also has a centre drill.
 
-| Part, block in mm | Clamping | How it is held | Tools | Minutes | Approved |
+| Part, block in mm | Clamping | How it is held | Tools | Minutes | Approved, 2026-12-25 |
 |---|---|---|---|---|---|
 | **Forearm,** 219 x 98 x 35 | 1. Over the inner face: all of the shape and every hole but six | Vice, on the block's lowest 3.5 mm | mill 20, 10, 6, 4; drill 10, 6.5, 3.4, 2.5; tap M3; bevel | 17 | yes |
 | | 2. Over the outer face: the seat on the elbow joint, the zero pin's slot | Vice, on the fork's sides near its root and with packers on the bar. It lies on the bar's milled face | mill 20, 3 | 5 | yes |
@@ -62,7 +62,7 @@ A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only m
 | Shoulder bracket, upper arm, base top | The 9 mm holes over the M8 threads are drawn with a flat floor. They only let the screw pass. In the shoulder bracket they lie 66 mm down, where only a drill reaches | A note on the drawing: "drill point allowed". Then a common drill does it |
 | Upper arm | Twelve recesses 1 mm deep, round the elbow's screws on the inner face, are the only work there for the 4 mm end mill | Without them, one tool |
 | Upper arm | The zero pin's slot lies close beside the pad, so the 3 mm end mill has to stand 14 mm out; JLC's table says 12 | Nothing to change: the slot is 5 mm deep and the cut is light |
-| Wrist bracket 2 | J6's pocket lies 94 mm down, beside the plate for J5. The 20 mm end mill has to stand 98 mm out; JLC's table says 95 | Nothing to change: the finishing cut bends the tool by about 0.005 mm. A shop has to be asked, as it is the longest reach of all |
+| Wrist bracket 2 | J6's pocket lies 94 mm down, beside the plate for J5. The 20 mm end mill has to stand 98 mm out; JLC's table says 95 | 3 to 5 mm less depth would bring it inside the table. As drawn, the finishing cut bends the tool by about 0.005 mm, which the seat can take. What it risks is chatter, seen as marks on the pocket's wall, which our simulation cannot tell. Which tool to take is the shop's choice |
 
 **Why each third and fourth clamping stays**
 
@@ -75,6 +75,22 @@ A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only m
 - **Forearm:** in the second clamping it lies on the bar's milled inner face, not on the fork's two supplied ones. The vice does not press on the fork's free ends: a normal vice force bends them by 0.05 mm or more.
 - **Wrist bracket 1:** never clamped across the pocket for J5.
 - **Wrist bracket 2:** J6's pocket and its screw holes come from two clampings. The pocket places the motor and the screw holes have 0.4 mm of play, so only the zero pin feels it: 0.05 mm off turns J6's zero by 0.1°, which calibration takes out.
+
+## The order of assembly: what still changes
+
+The order is in [`arm/order.toml`](../arm/order.toml); `python CAD/order.py` prints it. It is right for the arm as drawn. What has been decided since and is not drawn yet changes it here. A line goes when its step is written.
+
+| Decided | What it changes in the order | What has to be there first |
+|---|---|---|
+| The control board has two processors | Both are programmed and tried on the bench before the board goes on. On the arm its plugs have to be reached with the touch probe's posts beside it | The board's STEP file, and by which plug it is programmed (electronics) |
+| A Jetson in a box behind the base | A step of its own after the control board, with its cables. The small computer on the bench goes | Its place and how it is fixed (mechanical), its cables (electronics) |
+| T boards of 50 x 34 mm instead of 46 x 22, each with a motion sensor | At the base it goes on before the joint hangs over it, and has to come out again between the posts, without taking the arm off. At the shoulder its printed carrier grows, and a key has to pass. The separate motion sensor on the base goes | The board's STEP file (electronics), its three places (mechanical) |
+| The forearm board, with a processor and fuses | Programmed first, as the control board. How the converter's pins reach it decides whether the converter or the board goes on first | Its shape and that joint (electronics) |
+| A smaller gripper, with a board of its own | Its step is written anew | Its parts and screws (mechanical), its board's place and plugs (electronics) |
+| The wrist camera on USB, through the joints | Its wires go through J4, J5 and J6 together with the others, also when no camera is fitted. To add them later, the wrist has to be opened again. Today the order speaks of them only on the flange | The wires with their final plugs (electronics) |
+| A zero volt wire for the tool's CAN line | One more wire through J4, J5 and J6, soldered to the contact block with the others | The same |
+| Lights, fans and temperature sensors | The sensors go onto the joints before plugs and skin hide the place. Each lit piece of skin is plugged in before it closes | Their places (electronics), the skin's pieces (mechanical) |
+| No slip ring at any joint | The three slip ring things leave the step at the base plate | Out of `arm/bought.toml` (mechanical) |
 
 ## Against the quick estimate
 
