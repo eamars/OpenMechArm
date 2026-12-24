@@ -109,7 +109,7 @@ an unknown one. The joints' 48 V is never touched. If the line opens while the a
 - **After a hard knock** the tool falls back into its seat, and its tip touches the measuring ball again.
 - **Opened with the arm in the air, the tool falls.** The ring has to be pressed over an edge first; a hand holds the tool.
 - **A hot hotend is not taken off:** its fan would stop with it. The controller calls it free only below 50 °C.
-- **Gripper first** (owner): our own, to be drawn anew for the tool plate. The first outline was taken out on 2026-12-25: its motor covered the four M6. What it has to do stays: hold a filled cup when the power goes, and keep it upright.
+- **Gripper first** (owner): our own, drawn 2026-12-25 ([`mechanics.md`](mechanics.md)). It takes 24 V and CAN C straight into its motor. When the power goes, two springs hold what it has, a filled cup too. Its motor bolts onto the tool plate from behind; the tool's earth lug goes under one of those screws, because the motor's plug covers the thread on the lobe.
 - **The hotend sits 65° off the flange's axis** (tried with the toolhead's outline, 2026-12-25). Between 62° and 72° the nozzle reaches the whole plate, upright and leaning up to 30°. At 90°, straight off a flat plate, only 6 or 7 of 20 leaning test rings can be printed; on the axis, turning J6 only spins the nozzle, and leaning asks J4 for impossible speeds. So a bracket tilts the toolhead by 25° against the tool plate. A nozzle leaning 30° needs 10 mm of print under it first, or its duct touches the plate.
 
 ## Cameras

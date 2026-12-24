@@ -50,6 +50,31 @@ Placing, holding and power are three separate jobs, as in every changer that was
 
 The shoulder screws are the one kind of special screw on the arm: their shoulder sets how high each head sits, to a quarter of a millimetre, which no ordinary screw does.
 
+## The gripper
+
+![The gripper half open, from both sides, and from below without its motor](pictures/gripper.png)
+
+Two printed jaws slide on one rail, driven by a motor through a printed gear between two printed racks. Drawn by [`gripper_fusion.py`](../CAD/gripper/gripper_fusion.py); `python CAD/gripper/try_gripper.py` checks it.
+
+| | |
+|---|---|
+| Opening | 0 to 86 mm, both jaws alike |
+| Force on each side | 40 N as long as wanted, 80 N for seconds; 10 to 21 N from the springs alone |
+| Part | up to 2 kg, with the arm stretched out: there J2 is at 96 % of its rating |
+| Size | 148 mm long, 184 wide, 0.6 kg without the tool plate |
+
+- **The motor is a joint of a small robot** (Damiao DM-J4310-2EC, [drawing and manual](https://github.com/dmBots/DM-J4310-2EC)). DM_Gripper, OpenArm and i2rt's grippers use the same size. It runs on the mount's 24 V and CAN as it is,
+  without a board of ours; the small bus servos looked at need 12 V and a converter for their data line.
+- **It feels how hard it grips** through the motor's current, with no sensor of its own. Friction in gear and rail blurs that by a few newtons, so it is an estimate, and it feels no light touch.
+- **A gear and racks, not cranks:** the same force at every opening, and no bearings or pivots. The teeth are large (module 2), as printed ones have to be: 11 MPa at 80 N.
+- **One long rail with two long carriages** (MGN9H) takes the tilt of the fingers. The short ones would be at more than 90 % of their rating with 80 N at the tips.
+- **Two springs close the jaws** when the power goes, or the lock ring opens. In the simulator they alone hold a full powder cup through the whole pouring job, also with half the friction that is expected.
+- **The fingers are flat, with a strip of rubber.** In the simulator they picked parts 3 to 80 mm wide off the bench, from a nut to a 2 kg block. For an odd part another pair is printed; four screws hold each.
+- **It stands on the tool plate by its back,** with four screws through the plate. For those the plate needs four more holes ([`todo.md`](todo.md)).
+- **Printed parts need no exact place here:** the rail guides the jaws, the springs take up the play between the teeth, and the tips are found again after a change of fingers.
+
+What is assumed: the strength of the prints, and the rubber's friction (0.5 to 0.6).
+
 ## How a joint is held, and how a part sits on its output
 
 The same two features repeat everywhere.
@@ -87,7 +112,7 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
 - **J4 and J6 have no stop.** They are held to ±170° in software. More than ±180° is not safe: after a power cut the output encoder only knows the angle within one turn.
 - **J5 has no rubber.** Its limit is ±107° (owner, 2026-12-24): the wrist's skin has 2 mm of air there, and 0.3 mm at 110°. Its two brackets meet at 112.5°, metal on metal.
   Its speed limit is set so low that a runaway into that stays within what its gear and its bearing take (`python CAD/travel.py`); the skin is hit first.
-  Printing with a leaning nozzle needs 105°. The powder jobs needed 102.3° with the first gripper.
+  Printing with a leaning nozzle needs 105°. The powder jobs need 106.7° with the pan 483 mm from J1; about 3° less for every 10 mm it stands further out.
 - **Zero:** a pin that slides through both sides of a joint, Ø4 x 60 at all six. It is a tool and comes out again. For J4's, J5 is first turned 45° aside.
   In the part that holds the joint its hole is round. In the part on the output it is a slot, 4 wide and 5 long, that points at the axis: the plug centres that part only
   to a few hundredths, and two round holes that far off each other would refuse the pin.

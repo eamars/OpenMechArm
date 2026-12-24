@@ -196,9 +196,13 @@ apart = "tool"
 do = "A tool plate, made up once for each tool. Holes clean and free of oil. Three balls into their holes in epoxy, each pressed to the bottom. Three shoulder screws, thread glue on them, 1.5 N·m and no more: the shoulder stands on a narrow ring of aluminium, and its height counts. The pad board onto its ledge, its wires out through the slot. The tool's earth lug onto the thread in the lobe beside the slot, on the tool's side: M3 x 10 with two wide washers under its head"
 adds = ["tool plate*"]
 [[step]]
+apart = "tool"
+do = "The gripper, onto a tool plate of its own (CAD/gripper). The motor by its back: four M3 x 6 through the plate, thread glue on them, and the tool's earth lug under the head of the one beside the slot, not on the lobe: there the motor's plug is in the way. From here on no glue, it cracks printed parts. The pinion onto the motor's output, six M3 x 10. Nine threaded inserts into the body with a soldering iron, the body over the pinion, four M3 x 10. The rail with its two carriages, seven M3 x 10. A spring onto the M3 x 10 under each carrier. Both carriages pushed together in the middle, then each carrier set down onto its own from the front: its rack slides in beside the pinion, which is turned until the teeth meet. A finger onto each, four M3 x 20 through both into the carriage. The springs' far ends, M3 x 10. Last the two M3 x 20 that stop the jaws, and the plug"
+adds = ["gripper*"]
+[[step]]
 takes = ["tool"]
 do = "A tool: the lock ring open, the tool pushed on, where it fits in one position only, and the ring turned until its heads drop into their seats. No key and no plug"
-adds = ["hotend", "hotend, frame*", "hotend, heat*", "hotend, cooling fan", "hotend, duct", "hotend, power board*", "hotend, wires*", "nozzle", "extruder", "extruder, motor", "filament path, tube at the extruder"]
+adds = ["hotend", "hotend, frame*", "hotend, heat*", "hotend, fan tube", "hotend, cooling fan", "hotend, duct*", "hotend, power board*", "hotend, wires*", "nozzle", "extruder", "extruder, motor", "filament path, tube at the extruder"]
 [[step]]
 do = "On the bench"
 adds = ["fixed camera", "fixed camera, mast", "power box", "emergency stop button", "emergency stop button, head", "hold-to-run button", "controller",

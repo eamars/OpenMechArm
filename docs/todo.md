@@ -20,7 +20,7 @@ The one list. A line goes when it is done; git keeps it. What has to be bought a
 - [ ] The shoulder cameras' cables, and those of the low ones, drawn.
 - [ ] A holder or clamp within 30 mm of each friction plug, and that rule in `CAD/room.py`.
 - [ ] **The contact block, the pad board and the lock switch laid out before the tool flange and the tool plate are ordered.** Their room is only just enough: 8 mm of height for spring pins, board and wires, and a pocket for the switch. The first tool needs all three, and the switch's own drawing has to be read.
-- [ ] A gripper drawn for the tool plate, before the plate is ordered: the first one's motor covered the four M6. Closed when it bolts on and both powder jobs run in `check.py` again.
+- [ ] Four holes in the tool plate for the gripper's motor, before the plate is ordered: Ø3.4, 19 mm out, at 15°, 105°, 195° and 285°. From the back a slot 7 wide over each, open to the middle, 5.5 deep, and a notch for it in the pad board. Closed when they are in `CAD/wrist/tool-plate.step`, and `python CAD/fit.py` still passes. The gripper itself is drawn, and both powder jobs run with it.
 - [ ] The toolhead's milled plate, with the foot that tilts it by 25° against the tool plate, drawn as a part. It is a mock-up in Fusion ("OpenMechArm tool, hotend toolhead (mock-up)"); in the simulator it is two boxes.
 - [ ] The tool mount's small parts chosen: disc springs, shoulder screws, rollers, balls, switch, epoxy. The shop's own tolerance on the shoulder's length is asked for.
 - [ ] Small pieces that have no line in `BOM.csv` yet (found 2026-12-24). Each gets one, or a reason why not:
@@ -62,7 +62,7 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 - [ ] One wire pulled at a time while the arm holds a pose: all joints stop each time.
 - [ ] The UPS's plug pulled at the wall, holding 2 kg and moving. Then the emergency stop with the safety line left connected.
 - [ ] The converter on the forearm with the skin on, 30 minutes at a long print's load: below 60 °C beside J3 and J4.
-- [ ] The gripper with the power cut: a full cup stays held, upright, for a minute.
+- [ ] The gripper with the power cut: a full cup stays held, upright, for a minute. Then its force on a kitchen scale against what the motor reports, at 10, 20 and 40 N, opening and closing.
 - [ ] A tool taken off and put back ten times: the tip returns within 0.06 mm. The ring turned by hand 200 times: how deep is the heads' track?
 
 ## 5. When the controller is written

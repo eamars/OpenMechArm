@@ -4,8 +4,8 @@
 # (CAD/bought/). Change a size or place here, nowhere else. What was chosen and why: docs/electrics.md.
 #
 #   on        = the last joint whose turning moves it, or "bench"
-#   fitted    = only there when this, or one of these, is fitted: "tool plate" (alone, without a tool), hotend, camera (the Wi-Fi one), "wired camera", "slip ring"
-#   not_with  = left out when that is fitted
+#   fitted    = only there when this, or one of these, is fitted: "tool plate" (alone, without a tool), gripper, hotend, camera (the Wi-Fi one), "wired camera", "slip ring"
+#   not_with  = left out when that is fitted ("moving fingers": a job that slides the jaws puts them in itself)
 #   box       = [[low corner], [high corner]];  cylinder = [[one end], [other end], diameter], bore = a hole through it
 #   wire      = [points along it], thick = its diameter, per_metre = grams; or stretch = a bundle of wiring.toml, which gives both
 #   strip     = [one end, other end] of a bundle laid flat, size = [wide, high], up = away from what it lies on, turn = the radius
@@ -54,6 +54,12 @@ z = [0.0, 0.0, 1.0]
 in = "tool face"
 origin = [0.0, 0.0, 0.0]
 x = [0.35837, 0.93358, 0.0]
+z = [0.0, 0.0, 1.0]
+
+[frame.gripper]             # turned so that its jaws open across the camera's view: held level, the camera looks down on them
+in = "tool face"
+origin = [0.0, 0.0, 0.0]
+x = [0.5, 0.86603, 0.0]                 # towards the camera
 z = [0.0, 0.0, 1.0]
 
 [frame.nozzle]              # z = the way the nozzle points: 65 degrees off the tool's axis, towards its x. The arm reaches the whole printing plate, leaning
@@ -1051,7 +1057,7 @@ mass = 0.0002
 [[shape]]
 name = "tool plate"
 on = "J6"
-fitted = ["tool plate", "hotend"]
+fitted = ["tool plate", "gripper", "hotend"]
 frame = "tool face"
 cylinder = [[0.0, 0.0, 0.0], [0.0, 0.0, 8.0], 56.0]
 bore = 31.5
@@ -1059,94 +1065,272 @@ mass = 0.031
 [[shape]]
 name = "tool plate, lobe 1"      # round a shoulder screw
 on = "J6"
-fitted = ["tool plate", "hotend"]
+fitted = ["tool plate", "gripper", "hotend"]
 frame = "tool face"
 cylinder = [[20.46, 27.15, 0.0], [20.46, 27.15, 8.0], 13.0]
 mass = 0.003
 [[shape]]
 name = "tool plate, lobe 2"
 on = "J6"
-fitted = ["tool plate", "hotend"]
+fitted = ["tool plate", "gripper", "hotend"]
 frame = "tool face"
 cylinder = [[-33.26, 7.07, 0.0], [-33.26, 7.07, 8.0], 13.0]
 mass = 0.003
 [[shape]]
 name = "tool plate, lobe 3"
 on = "J6"
-fitted = ["tool plate", "hotend"]
+fitted = ["tool plate", "gripper", "hotend"]
 frame = "tool face"
 cylinder = [[13.28, -31.3, 0.0], [13.28, -31.3, 8.0], 13.0]
 mass = 0.003
 [[shape]]
 name = "tool plate, lobe 4"      # round a ball, which it weighs with it; under it room for the two pins
 on = "J6"
-fitted = ["tool plate", "hotend"]
+fitted = ["tool plate", "gripper", "hotend"]
 frame = "tool face"
 cylinder = [[-1.78, 33.95, 2.8], [-1.78, 33.95, 8.0], 13.0]
 mass = 0.0045
 [[shape]]
 name = "tool plate, lobe 5"
 on = "J6"
-fitted = ["tool plate", "hotend"]
+fitted = ["tool plate", "gripper", "hotend"]
 frame = "tool face"
 cylinder = [[-28.51, -18.52, 2.8], [-28.51, -18.52, 8.0], 13.0]
 mass = 0.0045
 [[shape]]
 name = "tool plate, lobe 6"
 on = "J6"
-fitted = ["tool plate", "hotend"]
+fitted = ["tool plate", "gripper", "hotend"]
 frame = "tool face"
 cylinder = [[30.29, -15.44, 2.8], [30.29, -15.44, 8.0], 13.0]
 mass = 0.0045
 [[shape]]
 name = "tool plate, lobe 7"      # with the thread for the tool's earth lug
 on = "J6"
-fitted = ["tool plate", "hotend"]
+fitted = ["tool plate", "gripper", "hotend"]
 frame = "tool face"
 cylinder = [[-9.94, -32.51, 0.0], [-9.94, -32.51, 8.0], 13.0]
 mass = 0.0015
 [[shape]]
 name = "tool plate, shoulder screw 1"      # Ø5 x 10 with an M4 thread, which is all in the plate
 on = "J6"
-fitted = ["tool plate", "hotend"]
+fitted = ["tool plate", "gripper", "hotend"]
 frame = "tool face"
 cylinder = [[20.46, 27.15, -10.0], [20.46, 27.15, 0.0], 5.0]
 mass = 0.0023
 [[shape]]
 name = "tool plate, shoulder screw 1, head"
 on = "J6"
-fitted = ["tool plate", "hotend"]
+fitted = ["tool plate", "gripper", "hotend"]
 frame = "tool face"
 cylinder = [[20.46, 27.15, -14.0], [20.46, 27.15, -10.0], 9.0]
 mass = 0.002
 [[shape]]
 name = "tool plate, shoulder screw 2"
 on = "J6"
-fitted = ["tool plate", "hotend"]
+fitted = ["tool plate", "gripper", "hotend"]
 frame = "tool face"
 cylinder = [[-33.26, 7.07, -10.0], [-33.26, 7.07, 0.0], 5.0]
 mass = 0.0023
 [[shape]]
 name = "tool plate, shoulder screw 2, head"
 on = "J6"
-fitted = ["tool plate", "hotend"]
+fitted = ["tool plate", "gripper", "hotend"]
 frame = "tool face"
 cylinder = [[-33.26, 7.07, -14.0], [-33.26, 7.07, -10.0], 9.0]
 mass = 0.002
 [[shape]]
 name = "tool plate, shoulder screw 3"
 on = "J6"
-fitted = ["tool plate", "hotend"]
+fitted = ["tool plate", "gripper", "hotend"]
 frame = "tool face"
 cylinder = [[13.28, -31.3, -10.0], [13.28, -31.3, 0.0], 5.0]
 mass = 0.0023
 [[shape]]
 name = "tool plate, shoulder screw 3, head"
 on = "J6"
-fitted = ["tool plate", "hotend"]
+fitted = ["tool plate", "gripper", "hotend"]
 frame = "tool face"
 cylinder = [[13.28, -31.3, -14.0], [13.28, -31.3, -10.0], 9.0]
 mass = 0.002
+# The gripper (CAD/gripper) as outlines, 0.6 kg. The two jaws slide apart along y, 0 to 86 mm; drawn closed on the powder cup's handle, 23.5 wide.
+# All that slides with a jaw is called "gripper, finger +" or "-"
+[[shape]]
+name = "gripper, motor"      # Damiao DM-J4310-2EC, on the tool plate by its back
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+cylinder = [[0.0, 0.0, 8.0], [0.0, 0.0, 53.14], 57.0]
+mass = 0.306
+[[shape]]
+name = "gripper, plug"      # Amass XT30(2+2): 24 V and CAN; both halves, plugged in
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+box = [[-50.5, -8.0, 8.5], [-28.5, 8.0, 17.0]]
+mass = 0.006
+[[shape]]
+name = "gripper, wires"      # from the tool plate's slot
+on = "J6"
+fitted = "gripper"
+frame = "tool face"
+wire = [[0.0, -37.0, 3.0], [-4.0, -50.0, 6.0], [-19.0, -61.0, 11.0], [-31.0, -53.7, 12.75], [-25.25, -43.7, 12.75]]
+thick = 5.5
+per_metre = 40.0
+[[shape]]
+name = "gripper, body"      # with the pinion in it, its inserts and screws
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+box = [[-16.5, -92.0, 53.14], [16.5, 92.0, 69.94]]
+mass = 0.066
+[[shape]]
+name = "gripper, rail"      # MGN9, 170 long
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+box = [[-4.5, -85.0, 69.94], [4.5, 85.0, 76.44]]
+mass = 0.073
+[[shape]]
+name = "gripper, finger +"      # printed, with its rubber
+on = "J6"
+fitted = "gripper"
+not_with = "moving fingers"
+frame = "gripper"
+box = [[-11.0, 11.75, 100.6], [11.0, 20.85, 147.94]]
+mass = 0.0055
+[[shape]]
+name = "gripper, finger -"
+on = "J6"
+fitted = "gripper"
+not_with = "moving fingers"
+frame = "gripper"
+box = [[-11.0, -20.85, 100.6], [11.0, -11.75, 147.94]]
+mass = 0.0055
+[[shape]]
+name = "gripper, finger +, rib"
+on = "J6"
+fitted = "gripper"
+not_with = "moving fingers"
+frame = "gripper"
+box = [[-4.0, 20.85, 100.6], [4.0, 36.0, 122.0]]
+mass = 0.002
+[[shape]]
+name = "gripper, finger -, rib"
+on = "J6"
+fitted = "gripper"
+not_with = "moving fingers"
+frame = "gripper"
+box = [[-4.0, -36.0, 100.6], [4.0, -20.85, 122.0]]
+mass = 0.002
+[[shape]]
+name = "gripper, finger +, foot"      # with the four screws that hold finger, carrier and carriage together
+on = "J6"
+fitted = "gripper"
+not_with = "moving fingers"
+frame = "gripper"
+box = [[-11.0, 13.25, 84.94], [11.0, 48.25, 100.6]]
+mass = 0.0155
+[[shape]]
+name = "gripper, finger -, foot"
+on = "J6"
+fitted = "gripper"
+not_with = "moving fingers"
+frame = "gripper"
+box = [[-11.0, -48.25, 84.94], [11.0, -13.25, 100.6]]
+mass = 0.0155
+[[shape]]
+name = "gripper, finger +, carrier"
+on = "J6"
+fitted = "gripper"
+not_with = "moving fingers"
+frame = "gripper"
+box = [[-10.4, 12.25, 79.94], [29.35, 52.75, 84.94]]
+mass = 0.009
+[[shape]]
+name = "gripper, finger -, carrier"
+on = "J6"
+fitted = "gripper"
+not_with = "moving fingers"
+frame = "gripper"
+box = [[-29.35, -52.75, 79.94], [10.4, -12.25, 84.94]]
+mass = 0.009
+[[shape]]
+name = "gripper, finger +, carrier's side"
+on = "J6"
+fitted = "gripper"
+not_with = "moving fingers"
+frame = "gripper"
+box = [[21.85, 12.25, 54.94], [29.35, 52.75, 79.94]]
+mass = 0.0055
+[[shape]]
+name = "gripper, finger -, carrier's side"
+on = "J6"
+fitted = "gripper"
+not_with = "moving fingers"
+frame = "gripper"
+box = [[-29.35, -52.75, 54.94], [-21.85, -12.25, 79.94]]
+mass = 0.0055
+[[shape]]
+name = "gripper, finger +, rack"
+on = "J6"
+fitted = "gripper"
+not_with = "moving fingers"
+frame = "gripper"
+box = [[17.35, -44.45, 54.94], [29.35, 12.25, 68.14]]
+mass = 0.0048
+[[shape]]
+name = "gripper, finger -, rack"
+on = "J6"
+fitted = "gripper"
+not_with = "moving fingers"
+frame = "gripper"
+box = [[-29.35, -12.25, 54.94], [-17.35, 44.45, 68.14]]
+mass = 0.0048
+[[shape]]
+name = "gripper, finger +, carriage"      # MGN9H; its sides reach down beside the rail
+on = "J6"
+fitted = "gripper"
+not_with = "moving fingers"
+frame = "gripper"
+box = [[-10.0, 12.25, 76.44], [10.0, 52.15, 79.94]]
+mass = 0.03
+[[shape]]
+name = "gripper, finger -, carriage"
+on = "J6"
+fitted = "gripper"
+not_with = "moving fingers"
+frame = "gripper"
+box = [[-10.0, -52.15, 76.44], [10.0, -12.25, 79.94]]
+mass = 0.03
+[[shape]]
+name = "gripper, spring +"      # pulls its jaw home, 13 N here
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+cylinder = [[15.5, -84.25, 73.94], [15.5, 48.25, 73.94], 6.0]
+mass = 0.007
+[[shape]]
+name = "gripper, spring +, screw"
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+cylinder = [[15.5, -87.0, 69.94], [15.5, -87.0, 77.9], 5.5]
+mass = 0.0008
+[[shape]]
+name = "gripper, spring -"
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+cylinder = [[-15.5, 84.25, 73.94], [-15.5, -48.25, 73.94], 6.0]
+mass = 0.007
+[[shape]]
+name = "gripper, spring -, screw"
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+cylinder = [[-15.5, 87.0, 69.94], [-15.5, 87.0, 77.9], 5.5]
+mass = 0.0008
 # The toolhead: outlines of the mock-up drawn from the makers' models (2026-12-25), 0.4 kg. Its nozzle is 9 mm beside the tool's axis, because the foot
 # stands behind the extruder's middle. The power board is not designed: its box is the room it has, plugs and the printed holder in it (weight assumed).
 # Nearer the bare plate than 25 mm it cannot lean 30 degrees: its duct touches at 25
@@ -1172,12 +1356,20 @@ frame = "nozzle"
 cylinder = [[0.0, 0.0, -1.5], [0.0, 0.0, 24.5], 22.4]
 mass = 0.03
 [[shape]]
-name = "hotend, heater"      # in its silicone sock
+name = "hotend, heater"      # in its silicone sock, which is slimmer further down
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-cylinder = [[0.0, 0.0, 24.5], [0.0, 0.0, 47.3], 21.0]
-mass = 0.014
+cylinder = [[0.0, 0.0, 25.9], [0.0, 0.0, 39.5], 23.0]
+mass = 0.009
+hot = 6.0
+[[shape]]
+name = "hotend, heater, lower"
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+cylinder = [[0.0, 0.0, 39.5], [0.0, 0.0, 47.3], 21.0]
+mass = 0.005
 hot = 6.0
 [[shape]]
 name = "nozzle"
@@ -1195,26 +1387,54 @@ frame = "nozzle"
 box = [[9.0, 6.0, 24.5], [23.0, 15.0, 35.1]]
 mass = 0.002
 [[shape]]
-name = "hotend, heatsink fan"      # 30 x 30 x 10, and its shroud
+name = "hotend, heatsink fan"      # 30 x 30 x 10
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[-15.0, 12.0, -7.5], [15.0, 25.0, 24.5]]
-mass = 0.0126
+box = [[-15.0, 15.0, -9.0], [15.0, 25.0, 21.0]]
+mass = 0.01
+[[shape]]
+name = "hotend, fan tube"      # printed; from the fan to the heatsink, which stands in it
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-15.0, -3.0, -1.3], [15.0, 15.0, 19.7]]
+mass = 0.0026
 [[shape]]
 name = "hotend, cooling fan"      # blower, 40 x 40 x 20 (GDB4020)
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[-23.4, -37.9, -7.6], [17.7, -16.0, 32.9]]
+box = [[-23.4, -37.9, -7.6], [17.7, -18.4, 32.9]]
 mass = 0.022
 [[shape]]
-name = "hotend, duct"
+name = "hotend, duct"      # printed; its outlet
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[-12.4, -34.7, 32.9], [16.2, -14.0, 42.8]]
-mass = 0.0037
+box = [[-11.3, -28.2, 38.0], [13.2, -17.6, 41.2]]
+mass = 0.0005
+[[shape]]
+name = "hotend, duct, middle"
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-12.1, -33.4, 35.5], [15.4, -17.6, 38.0]]
+mass = 0.0005
+[[shape]]
+name = "hotend, duct, top"
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-13.0, -38.7, 32.9], [17.8, -17.6, 35.5]]
+mass = 0.001
+[[shape]]
+name = "hotend, duct, back plate"      # between the metal plate and the cooling fan
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-23.4, -18.4, -7.5], [17.4, -16.0, 1.5]]
+mass = 0.0011
 [[shape]]
 name = "extruder"      # Bondtech LGX Lite
 on = "J6"
@@ -1234,21 +1454,21 @@ name = "hotend, power board"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[-24.6, -55.9, -52.5], [23.0, -37.9, -10.5]]
+box = [[-30.0, -55.9, -52.5], [16.0, -37.9, -7.4]]
 mass = 0.03
 [[shape]]
 name = "hotend, power board, holder"      # printed, under the heads of the cooling fan's screws
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[-24.6, -40.3, -10.5], [18.2, -37.9, -2.3]]
+box = [[-24.6, -40.3, -7.4], [18.2, -37.9, -2.3]]
 mass = 0.002
 [[shape]]
 name = "hotend, wires, from the tool plate"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-wire = [[48.2, -46.0, -20.6], [43.0, -52.0, -26.5], [33.0, -52.0, -38.5], [22.7, -51.0, -40.0]]
+wire = [[47.3, -46.0, -20.2], [41.5, -51.0, -23.8], [36.0, -51.0, -26.5], [27.8, -49.5, -24.0], [15.7, -51.0, -40.0]]
 thick = 5.5
 per_metre = 40.0
 [[shape]]
@@ -1256,7 +1476,7 @@ name = "hotend, wires, to the heater"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-wire = [[23.0, 1.0, 24.5], [33.0, -16.0, 17.5], [36.0, -40.0, 6.5], [31.0, -50.0, -13.5], [22.7, -51.0, -27.5]]
+wire = [[23.0, 1.0, 24.5], [33.0, -16.0, 17.5], [36.0, -40.0, 6.5], [29.0, -50.0, -13.5], [15.7, -51.0, -27.5]]
 thick = 4.0
 per_metre = 40.0
 [[shape]]
@@ -1264,7 +1484,7 @@ name = "hotend, wires, to the motor"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-wire = [[-12.0, -30.0, -50.5], [-20.0, -37.0, -56.5], [-26.0, -45.0, -53.5], [-26.5, -49.0, -44.5], [-22.7, -49.0, -39.5]]
+wire = [[-12.0, -30.0, -50.5], [-22.0, -37.0, -56.5], [-32.0, -45.0, -53.5], [-33.5, -49.0, -44.5], [-29.7, -49.0, -39.5]]
 thick = 4.0
 per_metre = 40.0
 [[shape]]
@@ -1272,7 +1492,7 @@ name = "hotend, wires, to the heatsink fan"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-wire = [[-13.0, 20.0, -9.5], [-23.0, 8.0, -11.5], [-25.5, -14.0, -13.5], [-27.0, -38.0, -19.5], [-26.5, -49.0, -23.5], [-22.7, -49.5, -25.5]]
+wire = [[-13.0, 20.0, -11.1], [-23.0, 8.0, -11.5], [-25.5, -14.0, -13.5], [-31.0, -38.0, -19.5], [-33.5, -49.0, -23.5], [-29.7, -49.5, -25.5]]
 thick = 3.0
 per_metre = 40.0
 [[shape]]
@@ -1280,7 +1500,7 @@ name = "hotend, wires, to the cooling fan"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-wire = [[-24.0, -22.0, 12.5], [-28.0, -30.0, 4.5], [-28.0, -42.0, -5.5], [-14.0, -50.0, -7.5], [-6.0, -48.5, -11.5]]
+wire = [[-24.0, -22.0, 12.5], [-28.0, -30.0, 4.5], [-28.0, -42.0, -5.5], [-21.0, -50.0, -7.5], [-13.0, -48.5, -11.5]]
 thick = 3.0
 per_metre = 40.0
 [[shape]]

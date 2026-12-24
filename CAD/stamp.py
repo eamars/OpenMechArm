@@ -74,5 +74,5 @@ def stale():
             out.append(f"CAD/{step} was changed after it was exported")
         elif then["drawn from"] != now["drawn from"]:
             out.append(f"CAD/{step} is older than the sizes or the script it is drawn from: "
-                       + ("run python CAD/bought/write_steps.py" if step.startswith("bought/") else "draw and export it again in Fusion"))
+                       + {"bought": "run python CAD/bought/write_steps.py", "gripper": "run python CAD/gripper/try_gripper.py write"}.get(step.split("/")[0], "draw and export it again in Fusion"))
     return out

@@ -207,6 +207,23 @@ step = "wrist/lock-ring"
 name = "tool plate"
 material = "aluminium"
 step = "wrist/tool-plate"
+# The gripper's printed parts, drawn in a frame of their own: the tool face at 0, z outwards.
+[[tool_part]]
+name = "gripper body"
+material = "ABS"
+step = "gripper/gripper-body"
+[[tool_part]]
+name = "gripper pinion"
+material = "ABS"
+step = "gripper/gripper-pinion"
+[[tool_part]]
+name = "gripper carrier"
+material = "ABS"
+step = "gripper/gripper-carrier"
+[[tool_part]]
+name = "gripper finger"
+material = "ABS"
+step = "gripper/gripper-finger"
 
 # The load the arm is sized for: 2 kg with its centre 70 mm beyond the tool face.
 [payload]

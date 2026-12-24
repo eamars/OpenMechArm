@@ -47,15 +47,12 @@ import shapes  # noqa: E402
 CFG = tomllib.loads(Path(__file__).with_suffix(".toml").read_text(encoding="utf-8"))
 CUP, GRIP, PAN, HOPPER, SHELL, POUR, POWDER = (CFG[k] for k in ("cup", "gripper", "pan", "hopper", "shell", "pour", "powder"))
 
-if "gripper" not in bought.OPTIONS:
-    raise SystemExit("This job waits for a gripper: none that fits the tool mount is drawn yet. The old one was taken out on 2026-12-25; "
-                     "it is in git, in arm/bought.toml of commit 9a524b5")
 TOOL = {"gripper", "moving fingers", "camera"}  # from arm/bought.toml
 FINGERS = bought.boxes("gripper, finger")      # closed on the handle, in the gripper's frame
 if abs(2 * FINGERS["gripper, finger +"][0][1] - CUP["handle_w"]) > .01:
     raise SystemExit("the gripper's fingers in arm/bought.toml do not close on a handle as wide as trickler.toml's")
 TURNED = bought.on_tool_face("gripper")        # the gripper sits turned on the tool face
-FRONT = bought.from_tool_face("gripper, rails and racks", TOOL)     # the fingers stand on this
+FRONT = bought.from_tool_face("gripper, finger +, carrier", {"gripper"})     # the fingers stand on this
 CUP_R = CUP["outer_d"] / 2
 HANDLE_NEAR = CUP_R - 4.0                      # the handle starts this far from the cup's axis
 HANDLE_TIP = HANDLE_NEAR + CUP["handle_len"]   # and ends this far from it
@@ -65,7 +62,7 @@ FUNNEL_RIM_Z = SHELL["block_h"] + SHELL["case_len"] + SHELL["funnel_h"]
 HOPPER_RIM_Z = HOPPER["bottom_z"] + HOPPER["height"]
 SIM_STEP = 0.001
 DARK, ORANGE = "0.25 0.25 0.28 1", "0.85 0.5 0.1 1"
-GRIPPY = 'friction="1.2 0.02 0.001" condim="4"'
+GRIPPY = f'friction="{GRIP["friction"]} 0.02 0.001" condim="4"'
 
 
 def tool_pose():
@@ -121,9 +118,11 @@ def tool_xml_fingers():
     return turned(text)
 
 
+PAST = 5.0            # mm the fingers are asked to go past the handle: that times their stiffness is the grip's force
+# the pinion between their racks lets neither jaw move without the other
 FINGER_MOTORS = ('<actuator>\n' + "".join(
-    f'  <position name="{n} target" joint="{n}" kp="3000" kv="30" ctrlrange="0 {(GRIP["opening"] + 6) / 1000}"/>\n'
-    for n in ("finger +", "finger -")) + '</actuator>\n')
+    f'  <position name="{n} target" joint="{n}" kp="{1000 * GRIP["force"] / PAST}" kv="30" ctrlrange="0 {(GRIP["opening"] + 6) / 1000}"/>\n'
+    for n in ("finger +", "finger -")) + '</actuator>\n<equality><joint joint1="finger +" joint2="finger -" polycoef="0 1 0 0 0"/></equality>\n')
 
 
 def world_xml():
@@ -354,7 +353,7 @@ def run(target, path, marks, view=False, pictures=True):
     rim_start, _ = cup_rim(model, data)
 
     per_point = int(round(motion.DT / SIM_STEP))
-    closed = (GRIP["opening"] + 5.0) / 1000.0          # asks the fingers to go 5 mm past the handle: the grip force
+    closed = (GRIP["opening"] + PAST) / 1000.0
     shots = {marks["lift"]: "gripped", marks["hold"]: "pouring", len(path) - 2: "end"} if pictures else {}
     renderer = mujoco.Renderer(model, height=800, width=1200) if pictures else None
     focus = HOPPER["centre"] if target == "hopper" else SHELL["centre"]

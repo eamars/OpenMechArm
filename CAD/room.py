@@ -30,8 +30,9 @@ import solids
 import travel
 from solids import bought_items
 
-# what the wrist camera has to see, in the frame of bought.toml: the line just printed, 3 mm from the nozzle's middle on the camera's side
-SEE = {"hotend": ("nozzle", [(2.1, 2.1, 52.5)])}
+# what the wrist camera has to see, in the frame of bought.toml: between the gripper's fingers and in front of them; and the line just printed, 3 mm from
+# the nozzle's middle on the camera's side
+SEE = {"gripper": ("gripper", [(0.0, 0.0, 105.0), (12.0, 0.0, 125.0), (0.0, 0.0, 165.0)]), "hotend": ("nozzle", [(2.1, 2.1, 52.5)])}
 VIEW = 25.0             # degrees off the middle of the picture; the narrower camera's picture is about 60 degrees wide (assumed)
 CUTS = .5               # mm³: less is a touch
 WIRES_ENTER = ("plug", "trunk T", "wire clamp", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "T board", "supply board", "contact block",
@@ -40,13 +41,13 @@ HELD = .3               # mm: nearer than this counts as standing on it
 SHARP, TOUCHES = 70.0, .6       # an edge whose faces turn by more than this many degrees; nearer than this, mm, a wire may rub on it
 WAY_OUT, STEP = 16.0, 1.0       # mm a tool is drawn off, and how finely that is tried
 # what stands on or in one another by design
-TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater", "nozzle"), ("camera, Wi-Fi", "camera bracket"), ("camera bracket", "camera bracket, foot"), ("camera bracket, foot", "camera bracket, web 1"), ("camera bracket, foot", "camera bracket, web 2"), ("camera bracket", "camera bracket, web 1"), ("camera bracket", "camera bracket, web 2"), ("camera, wired", "camera bracket"), ("camera, wired", "camera, wired, USB plug"), ("hotend, frame", "hotend, frame, plate"),
+TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater, lower", "nozzle"), ("camera, Wi-Fi", "camera bracket"), ("camera bracket", "camera bracket, foot"), ("camera bracket, foot", "camera bracket, web 1"), ("camera bracket, foot", "camera bracket, web 2"), ("camera bracket", "camera bracket, web 1"), ("camera bracket", "camera bracket, web 2"), ("camera, wired", "camera bracket"), ("camera, wired", "camera, wired, USB plug"), ("hotend, frame", "hotend, frame, plate"),
             *(("tool plate", f"tool plate, lobe {i}") for i in range(1, 8)),
-            # the toolhead is only an outline here: how near its own parts are to its heater is looked at on the mock-up itself
-            *(("hotend, heater", f"hotend, {n}") for n in ("heater's plug", "heatsink fan", "cooling fan", "duct")),
+            ("hotend, heater", "hotend, heater, lower"), ("hotend, heater", "hotend, heater's plug"), ("hotend, heater, lower", "hotend, heater's plug"),
+            ("hotend", "hotend, fan tube"),
             *(("hotend, power board", f"hotend, wires, {n}") for n in ("from the tool plate", "to the heater", "to the motor", "to the heatsink fan", "to the cooling fan")),
             ("hotend, cooling fan", "hotend, wires, to the cooling fan"),
-            ("converter", "forearm board, at the converter's pins"),
+            ("gripper, plug", "gripper, wires"), ("converter", "forearm board, at the converter's pins"),
             ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"),
             *((f"base camera, {s}, neck", f"base camera post, {s}, column") for s in ("open side", "upper arm's side")),
             *((f"shoulder camera, {s}, neck", f"camera yoke, post, {s}") for s in ("open side", "upper arm's side"))]
@@ -143,9 +144,9 @@ def edges(_):
     """Sharp edges of the metal that a wire lies against: list of sentences."""
     metal = [(n, e, bound(e), sharp) for n, s in solids.parts().items() if not n.endswith("cover") for e, _, sharp in solids.Probe(s).outside_edges(SHARP)]
     wrong, seen = [], set()
-    for fitted in ((), ("tool plate", "wired camera")):
+    for fitted in bought_items.FITTINGS:
         for s, pieces in solids.bought(fitted):
-            if not s["name"].startswith("wires") or s["name"] in seen:
+            if "wires" not in s["name"] or s["name"] in seen:
                 continue
             seen.add(s["name"])
             for n in sorted({m[0] for m in metal}):
