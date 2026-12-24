@@ -79,7 +79,7 @@ EYOU's library is not used: it comes compiled, for Linux and Windows, not for th
 
 ## 4. One clock
 
-The control board's. Its sync goes out on all lines every 2 ms, numbered. On every 20th the board nearest to each camera gives it its pulse: 25 pictures a second, at most 0.14 ms late, with no pulse wire through the arm. A picture belongs to its sync, so it does not matter when it reaches the Jetson. A camera without a trigger input, like the wrist's Wi-Fi one and the one listed for the mast today, only has its time of arrival: good to look at, not to train on.
+The control board's. Its sync goes out on all lines every 2 ms, numbered. On every 20th the board nearest to each camera gives it its pulse: 25 pictures a second, at most 0.14 ms late, with no pulse wire through the arm. A picture belongs to its sync, so it does not matter when it reaches the Jetson. Its instant is the pulse, plus the camera's own delay, plus half the exposure: the delay is one figure for each type of camera and is recorded with every job. A camera without a trigger input, like the wrist's Wi-Fi one and the one listed for the mast today, only has its time of arrival: good to look at, not to train on.
 
 ## 5. Recording
 
@@ -89,7 +89,7 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
 | **Done** | every joint's target, angle and torque, 500 a second; warmth, line voltage |
 | **Seen** | every camera's pictures, by sync |
 | **Felt** | the boards' motion sensors, the tool's own values |
-| **Under what** | the tool on, each camera's measured place, versions of software and of `arm/` |
+| **Under what** | the tool on, each camera's measured place, delay and exposure, versions of software and of `arm/` |
 | **How it went** | good or not, and who said so |
 
 - **It runs by itself with every job.** No one has to think of it, and a failed job is worth as much as a good one.
