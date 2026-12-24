@@ -36,7 +36,8 @@ Four areas work here: **mechanical design**, **making and assembly** (DFM, DFA, 
 
 - **A detail inside your own area:** you.
 - **A change in another area's files, or one that undoes a recorded decision:** the master coordinator while the owner has set one up; otherwise the owner. Say what you need and why; the owning area makes the change.
-- **Architecture, orders, pushing, publishing:** the owner.
+- **Architecture:** while the design phase lasts and nothing is bought, the master coordinator decides for the owner (owner, 2026-12-25). The options and the criteria are written down first, in an ADR for a large decision. Each decision taken this way gets a line under "For the owner's review" in `docs/todo.md`; the owner reviews it later and may change it.
+- **Orders, pushing, publishing:** the owner.
 
 ## Several sessions in one folder
 
