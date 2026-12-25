@@ -79,7 +79,7 @@ One check fails for now: two camera wires lie against an edge of the tool flange
 | [`Firmware/`](Firmware/) | the firmware, one folder a board. [`control/`](Firmware/control/) is the board that leads the six joints, with a second program on it that watches the first; its [`build.py`](Firmware/control/build.py) builds it for the PC |
 | [`Software/`](Software/) | what runs on the arm's computer: [`planner.py`](Software/planner.py) makes paths and tries each one against everything it could touch, [`job.py`](Software/job.py) carries a job to its end, [`link.py`](Software/link.py) speaks to the control board |
 | [`Hardware/vendor/`](Hardware/vendor/README.md) | EYOU's own files for the joints: models, drawings, manuals, CAN library and firmware |
-| [`Hardware/boards/`](Hardware/boards/) | the arm's own circuit boards as KiCad projects. So far it holds their check: KiCad's rules, and whether a board fits the room the arm keeps for it |
+| [`Hardware/boards/`](Hardware/boards/) | the arm's own circuit boards as KiCad projects, first the T board that stands at each of the three big joints; and their check: KiCad's rules, simulations of the circuit, and whether a board fits the room the arm keeps for it |
 | [`BOM.csv`](BOM.csv) | what to buy, print and have made, one line for each part, as far as the design is settled |
 | [`docs/`](docs/) | why the arm is the way it is, one page per subject |
 
