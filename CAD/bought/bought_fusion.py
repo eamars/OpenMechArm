@@ -5,12 +5,13 @@ Runs inside Fusion with the assembly open. write_steps.py has written the STEP f
   sync()    takes in each file that is new or has changed since it was last taken in, in place of the old one,
             and takes out what no longer has a file. Each becomes one component; the shapes inside keep their names from
             arm/bought.toml. One to four minutes for each; only=(names) takes in just those
-  show()    shows what is always on the arm and the options named, and hides the other options with their screws
+  show()    shows what is always on the arm and the options named, and hides the other options with their screws, and what a shown option takes the place of
   check()   looks for overlaps with EYOU's real joint models. CAD/room.py knows the joints only as plain cylinders
 """
 
 import json
 import sys
+import tomllib
 from pathlib import Path
 
 import adsk.core
@@ -79,6 +80,11 @@ def show(options=("tool plate", "wired camera")):
     for name, occ in groups.items():
         occ.isLightBulbOn = (kind := name.removesuffix(" more")) not in OPTIONS or kind in options
         (there if occ.isLightBulbOn else hidden).update(c.component.name for c in occ.childOccurrences)
+    instead = {s["name"] for s in tomllib.loads((HERE.parents[1] / "arm" / "bought.toml").read_text(encoding="utf-8"))["shape"] if s.get("not_with") in options}
+    for occ in groups.values():
+        for c in occ.childOccurrences:
+            c.isLightBulbOn = c.component.name not in instead
+    there, hidden = there - instead, hidden | instead
     for name, occ in groups.items():            # the screws of a hidden thing would stand there alone
         for c in occ.childOccurrences if name.startswith("screws") else ():
             c.isLightBulbOn = c.component.name.removeprefix("screws, ") not in hidden - there
