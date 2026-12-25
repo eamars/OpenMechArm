@@ -30,6 +30,9 @@ by = "the foot's slot it fills, and the strap over the wires on it"
 things = ["wire strap, wrist bracket 1", "wire strap, wrist bracket 2"]
 by = "its two ears, a screw each"
 [[held]]
+things = ["wire clamp, wrist bracket 1's hole"]
+by = "it springs open in the hole and its lip lies on the bracket; the strap over the same wires keeps it in"
+[[held]]
 things = ["wire clamp, J5's back"]
 by = "one printed piece with the post and the clamp on wrist bracket 1, which have a screw each"
 [[held]]

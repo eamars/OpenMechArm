@@ -517,7 +517,7 @@ wire = [[300.0, 50.0, 191.0], [300.0, 22.5, 191.0], [300.0, 3.0, 191.0], [325.5,
 name = "wires, forearm board to J4 and through it"       # the tool's: round the same edge, down beside the others, and over the clamp's arm
 on = "J3"
 stretch = "J4"
-wire = [[300.0, -17.0, 233.0], [332.8, -17.0, 233.0], [332.8, 0.0, 233.0], [332.8, 0.0, 191.0], [349.0, 0.0, 191.0], [414.6, 0.0, 191.0], [490.0, 0.0, 191.0]]
+wire = [[300.0, -17.0, 233.0], [332.8, -17.0, 233.0], [332.8, 0.0, 233.0], [332.8, 0.0, 191.0], [349.0, 0.0, 191.0], [414.6, 0.0, 191.0], [490.0, 0.7, 191.0]]
 [[shape]]
 name = "wires, converter to forearm board, 48 V"        # two of 16 AWG, round the board's lower edge to two lugs
 on = "J3"
@@ -531,16 +531,16 @@ thick = 6.0
 per_metre = 52.0
 wire = [[363.0, 3.0, 156.5], [356.0, -1.0, 149.5], [288.0, -1.0, 149.5], [281.0, -14.0, 151.0], [281.0, -14.0, 162.0]]
 [[shape]]
-name = "wires, J4 to J5"
+name = "wires, J4 to J5"      # through the bracket's hole, on the side away from the way they turn: the clamp in that hole holds them there
 on = "J4"
 stretch = "J4"
-wire = [[490.0, 0.0, 191.0], [503.2, 0.0, 191.0]]
+wire = [[490.0, 0.7, 191.0], [503.2, 0.7, 191.0]]
 # Laid side by side: at 110 degrees J5 leaves 5 mm here
 [[shape]]
 name = "wires, J4 to J5, flat on the bracket"
 on = "J4"
 stretch = "J4"
-strip = [[503.2, 0.0, 191.0], [503.2, -41.0, 191.0]]
+strip = [[503.2, 0.7, 191.0], [503.2, -41.0, 191.0]]
 size = [16.0, 2.3]
 up = [1.0, 0.0, 0.0]
 turn = 6.0
@@ -763,6 +763,11 @@ name = "wire clamp, forearm, arm"
 on = "J3"
 box = [[320.0, -5.2, 177.0], [353.0, 3.9, 186.0]]      # 1 mm off the parts of the converter's board under it
 mass = 0.0035
+[[shape]]
+name = "wire clamp, wrist bracket 1's hole"       # printed: a slit bush with a small lip, thick on the side to which the wires turn and open on the other. It holds them before
+on = "J4"                                         # they bend, so that J4's turning stays in the straight wire of its bore. The box is its thick side
+box = [[492.0, -4.7, 188.2], [502.0, -3.2, 193.8]]
+mass = 0.0005
 [[shape]]
 name = "wire strap, wrist bracket 1"
 on = "J4"
