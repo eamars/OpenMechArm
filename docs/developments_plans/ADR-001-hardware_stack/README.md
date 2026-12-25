@@ -74,7 +74,7 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 
 | Block | Choice | Why |
 |---|---|---|
-| Processor | Waveshare RP2350-Zero, soldered on by its edge | 20 usable pins at the edge. Its chip sits **underneath**, so each of our boards has a window there |
+| Processor | Waveshare RP2350-Zero, soldered on by its edge, on the control board on pin strips | 20 usable pins at the edge. Its chip sits **underneath**, so a board in the arm has a window there. The control board has room above it: on pins, a USB plug clears the board |
 | Staying open to an ESP32 | The ESP32-S3-Zero and ESP32-C6-Zero have the same size, and the supply on the same three pads | Only on the T boards, with no pin to spare. The forearm board needs about 20 pins and the control board three CAN lines: both stay an RP2350 |
 | Supply on the arm | 48 to 5 V, 1 A, a part for 100 V | a T board needs about 0.6 A with its lights and a fan |
 | CAN | a part for ±70 V, and a gate on its transmit wire that is shut until the firmware opens it | the RP2350's CAN never leaves a line by itself. A restart shuts the gate |

@@ -9,7 +9,7 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 | Plug | Wires | Side |
 |---|---|---|
 | Its own supply, 2 pins | 9 to 20 V from the Jetson's power brick, branched off before the Jetson, so that a Jetson restart does not touch it | control |
-| Jetson, to the watch | the second module's USB plug. The cable carries no 5 V. A cable tie through two holes in the board holds its plug, so that no common cable takes its place unnoticed | control |
+| Jetson, to the watch | the second module's USB plug. The cable carries no 5 V. A cable tie through two holes in the board holds its plug down on a foam pad 2 mm thick, so that no common cable takes its place unnoticed | control |
 | Jetson, to the first processor, 5 pins | serial, 3.3 V: send, receive, zero, and the Jetson's own 3.3 V, which feeds the part in between | control |
 | Triggers, 6 pins | three pairs: two low cameras, the mast's. Open outputs that only pull down, for up to 5 V. They rest pulled down and let go for the pulse. The resistor that pulls up sits at the camera, on the camera's own voltage. Not isolated: both ends are on the control side | control |
 | Lights, 4 pins | 5 V, zero, clock, data | control |
@@ -47,7 +47,7 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 - **The watch's "yes"** is a pin that keeps changing, every 0.125 ms, by its main loop and never by a timer. Two capacitors, a double diode, a resistor and a Schmitt inverter turn it into "open". The two capacitors are C0G: others change too much with warmth. It opens within 1 ms and shuts 0.9 to 3.7 ms after the pin stops, at high or at low (`python Hardware/boards/control/watch.py`). One pause of 0.5 ms does no harm; every one that long would.
 - **Once shut, it stays shut until a person resets.** The watch reads back how the gates stand and falls silent when they shut without its wish. No part does this: a latch could stick unseen.
 - **Signals:** optocouplers, each behind two resistors that stand 60 V. **Low at the pin means "go"**: the signal is there. No signal or a broken wire leaves it high, "stop". They are pulled up and not down because an RP2350 holds an input half-way up when only a resistor pulls it down (its published fault E9).
-- **The gap:** no copper on any layer between the two sides, as wide as the isolating parts themselves. Only those parts, and the three resistors and the test's resistor of the check below, stand across it. The board's own rules keep the two sides 4.5 mm apart everywhere, which is what the optocouplers' pads leave, and the board says so in print.
+- **The gap:** no copper on any layer between the two sides, as wide as the isolating parts themselves. Only those parts, and the three resistors and the test's two of the check below, stand across it. The board's own rules keep the two sides 4.5 mm apart everywhere, which is what the optocouplers' pads leave, and the board says so in print.
 - **5 V needed (sum):** each module 100 mA (assumed), converter 340 (three lines at their most and its own load, 80 % efficient), eight lights 288, the rest 30: 0.86 A. The supply part gives 2 A (AP63205). It stands being plugged in live, and the wrong way round (`python Hardware/boards/control/line.py`).
 - **Serial line to the Jetson:** a TXU0202 lets go of both sides when either is off. The Jetson's line rests high, so high at the watch's GP15 means that the Jetson is on, and only then does the watch start its USB.
 
@@ -56,7 +56,7 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 An earthed monitor on the Jetson, or a camera wire rubbed through to the metal, joins the control side to the arm. That alone harms nothing and shows nothing. The next fault, 48 V on a camera wire, then drives up to 19 A through that wire and the Jetson. So the watch looks for the first one, all the time (`python Hardware/boards/control/zeros.py`):
 
 - **How:** a pin of the watch swings a point between 0.8 and 2.5 V, 2.5 s each. From it three resistors, 1.5 MΩ together, lead to the power side's zero. Sides apart: the whole swing is there. Joined: a quarter of it or more is missing. That is no tie: 60 V send 40 µA across.
-- **Parts:** the watch's pin through 1 MΩ, 2 MΩ up and 2 MΩ down, 1 µF, a follower (TLV9001), three 499 kΩ of size 1206 across the gap; and for its test a relay switched by light (KAQY214A, 400 V) that joins the sides through 100 kΩ.
+- **Parts:** the watch's pin through 1 MΩ, 2 MΩ up and 2 MΩ down, 1 µF, a follower (TLV9001), three 499 kΩ of size 1206 across the gap; and for its test a relay switched by light (KAQY214A, 400 V) that joins the sides through two resistors of 100 kΩ in a row.
 - **It sees** a join by the zero, the 3.3 V, the 5 V or the Jetson's supply, up to a poor contact of 6 MΩ, and in spite of the mains' hum that a power brick without an earth pin lets through.
 - **It does not see** a join shorter than five seconds, two faults at the same moment, or a wire that touches metal without an earth wire of its own.
 - **What follows:** before a start, no joint is switched on. While the arm moves, the watch tells the Jetson, which brings the arm to a stand; ten seconds later the watch shuts the gates in any case. A finding stays until a person sets the arm up again, even if the join goes away by itself: a wire that touches now and then must not stop and start the arm over and over. The screen says what to look for: something with an earth on the computer first, then a camera's wire.
@@ -96,7 +96,7 @@ It has no way to send on any line.
 ## Debugging
 
 - **With the arm on,** the probe's USB cable goes through an isolator, or the probe hangs on the Jetson and the computer comes in over the network. A bare probe on an earthed computer joins the two sides, and the watch stops the arm.
-- **Two plugs beside the modules,** opening upwards, JST SH with 3 pins, as the Raspberry Pi Debug Probe has them. The modules have their pads underneath, so three short wires go from each through its window to three pads on the board's underside, soldered by hand.
+- **Two plugs beside the modules,** opening upwards, JST SH with 3 pins, as the Raspberry Pi Debug Probe has them. The modules have their pads underneath, at the USB end. Three short straight wires are soldered to them first; they go into three holes of the board as the module goes down, and are soldered from below.
 - **A breakpoint stops the arm.** Held in the first processor, the joints lose their heartbeat; held in the watch, the gates shut within 4 ms.
 
 ## What both programs have to keep
@@ -125,7 +125,9 @@ Before a joint is switched on, in this order. For steps 3 to 6 the first process
 
 ## Copper
 
-Four layers, all parts on top. The first inner layer is the two grounds, the second the supplies: 3.3 V, and on the arm's side its own 5 V. The 5 V go to the converter and the lights by wide tracks. No hole stands in a small pad, so the holes need no filling. The two modules and the converter are soldered on by hand.
+Four layers, all parts on top. The first inner layer is the two grounds, the second the supplies: 3.3 V, and on the arm's side its own 5 V. The 5 V go to the converter and the lights by wide tracks. The holes are not filled, so the board's rules allow none in or at a small pad, where it would drink the solder.
+
+By hand come the converter and the two modules. The modules stand on pin strips, 2.5 mm above the board, both alike: the ground runs through beneath them, a USB plug of any make clears the board, and the short row of pins lets each go in only one way round.
 
 ## Room
 

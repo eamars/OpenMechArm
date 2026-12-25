@@ -5,7 +5,7 @@ Run:  python Hardware/boards/control/zeros.py          some seconds
 The control side's zero is tied to nothing (ADR-001). An earthed monitor on the Jetson, or a camera wire rubbed through to the metal, joins it to the
 power side's zero. The watch looks for that: a pin swings a point between 0.8 and 2.5 V through 1 MOhm, three resistors of 499 kOhm lead from that
 point across the gap to the power side's zero, and a follower gives it to the watch's converter. Nothing joined: no current comes back, the swing is
-whole. Joined: a quarter of it is missing. A small relay that light switches (KAQY214A, 400 V) joins the two sides through 100 kOhm for the test.
+whole. Joined: a quarter of it is missing. A small relay that light switches (KAQY214A, 400 V) joins the two sides through two resistors of 100 kOhm for the test.
 
 A power brick without an earth pin lets its minus ride on up to half the mains, through a capacitor of a few nF: that hum lies on top and is taken
 off by averaging over whole periods.
@@ -19,7 +19,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import spice  # noqa: E402
 
-PIN, BIAS, ACROSS, TEST = 1e6, 2e6, 3 * 499e3, 100e3        # ohm
+PIN, BIAS, ACROSS, TEST = 1e6, 2e6, 3 * 499e3, 2 * 100e3    # ohm
 HOLD = 1e-6                                 # F at the point: keeps the hum small
 EACH, LOOK = 2.5, 0.1                       # s the pin stands at each level; the mean is taken over the last LOOK: five periods of the mains
 FULL = 3.3 / 2                              # V of swing with nothing joined
@@ -69,7 +69,7 @@ def main():
         say(not any(map(fine, got)), f"joined by {name}: {min(got):.2f} to {max(got):.2f}, seen")
     seen = [ohm for ohm in np.geomspace(1e3, 1e8, 26) if not any(fine(swing(joined=ohm, brick=b, tolerance=x)[0]) for b in (0.0, WORST_BRICK) for x in (.99, 1.01))]
     say(max(seen) > 1e5, f"a poor contact is seen up to {max(seen) / 1e6:.1f} MOhm")
-    say(not any(fine(swing(test=True, brick=b, tolerance=x)[0]) for b in (0.0, WORST_BRICK) for x in (.99, 1.01)), "the relay's 100 kOhm, for the test at every start: seen")
+    say(not any(fine(swing(test=True, brick=b, tolerance=x)[0]) for b in (0.0, WORST_BRICK) for x in (.99, 1.01)), "the relay's 200 kOhm, for the test at every start: seen")
     silent = []
     for part in [(n, how) for n in (*PARTS, "hold", "relay") for how in ("open", "short")] + [("follower", "dead")]:
         for brick in (0.0, WORST_BRICK):

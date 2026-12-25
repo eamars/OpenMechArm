@@ -9,3 +9,13 @@
 (rule "feeds"
 	(constraint track_width (min 0.3mm))
 	(condition "A.NetClass == 'Power'"))
+
+# The holes are not filled: one in a small pad drinks its solder
+(rule "no open hole in a small pad"
+	(constraint physical_hole_clearance (min 0.1mm))
+	(condition "A.Type == 'Via' && B.Type == 'Pad' && B.Pad_Type == 'SMD' && (B.Size_X < 1mm || B.Size_Y < 1mm)"))
+
+# This wire is on the computer's side whenever the test does not run
+(rule "the test's wire"
+	(constraint clearance (min 1.5mm))
+	(condition "A.NetName == '/TEST_JOIN' && B.Type == 'Zone'"))

@@ -523,6 +523,22 @@
       {
         "netclass": "Across",
         "pattern": "/TEST_JOIN"
+      },
+      {
+        "netclass": "Across",
+        "pattern": "Net-(R42-Pad1)"
+      },
+      {
+        "netclass": "Across",
+        "pattern": "Net-(R42-Pad2)"
+      },
+      {
+        "netclass": "Across",
+        "pattern": "Net-(R54-Pad1)"
+      },
+      {
+        "netclass": "Across",
+        "pattern": "Net-(R54-Pad2)"
       }
     ]
   },
