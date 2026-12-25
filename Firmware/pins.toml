@@ -1,0 +1,211 @@
+# What every pin of our processors is for, seen from the firmware. Firmware/pins.py holds the boards' circuits against it and fails by name.
+# The chip's own layer of the firmware is not written yet; it takes its pins from here. A board's pin moves: here first, and the check says which board does not follow.
+#
+#   out, in, both  what for. Which way round, seen from the chip
+#   gp             the chip's number of the pin
+#   by             what in the chip does it. pin = the program itself sets or reads it. can2040 and PIO: any pin will do, but there are three PIO blocks and can2040 takes a whole one a line
+#   way            where it has to lead: part by part, "part pin", or "part pin>pin" where it goes on from another pin of the same part. A plug counts as a part, under the name it has in the
+#                  circuit. Resistors and fuses on the way need no word. "net X" = that far. A list: all of them
+#   rests          the level a resistor on the board gives it while no program runs: the chip starts with every pin as an input, its own weak pull-down on. No word = nothing holds it, and it does no harm
+#   port           what the firmware calls for it. later = no program has a use for it yet
+
+[chip]                      # RP2350A, revision A2 (Waveshare's picture of the module shows it)
+pio = 3                     # blocks
+pull_down = 36              # kΩ, its own, at the least (datasheet, electrical specification)
+high = 2.0                  # V: from here on it reads high
+low_through = 8.2           # kΩ: through more a low does not reach it. Its fault RP2350-E9 holds an input half-way up, with 0.12 mA (datasheet, appendix D)
+free_of_it = ["ADC"]        # the input it is about is switched off there
+
+[chip.can]                  # which pins can do what. From Raspberry Pi's pico-sdk, hardware/regs/io_bank0.h; ADC from the datasheet
+"UART0 TX" = [0, 2, 12, 14, 16, 18, 28]
+"UART0 RX" = [1, 3, 13, 15, 17, 19, 29]
+"SPI1 clock" = [10, 14, 26]
+"SPI1 TX" = [11, 15, 27]
+"SPI1 RX" = [8, 12, 24, 28]
+"SPI1 select" = [9, 13, 25, 29]
+"I2C0 data" = [0, 4, 8, 12, 16, 20, 24, 28]
+"I2C0 clock" = [1, 5, 9, 13, 17, 21, 25, 29]
+"ADC" = [26, 27, 28, 29]
+
+[module]                    # Waveshare RP2350-Zero: which GP lies at which pad, from its maker's drawing, seen from above with the USB socket at the top
+name = "RP2350-Zero"
+left = ["5V", "GND", "3V3", 29, 28, 27, 26, 15, 14]     # L1 to L9, downwards
+below = [13, 12, 11, 10, 9]                             # B1 to B5, to the right
+right = [0, 1, 2, 3, 4, 5, 6, 7, 8]                     # R1 to R9, downwards
+
+[logic]                     # from which of its pins a part takes the voltage of its signals. It has to be 3.3 V
+TCAN1042HV = 5
+ISO1042 = 1
+74LVC1G332 = 5
+TXU0202 = 3
+74LVC2T45DC = 1
+74LVC1G74 = 8
+LSM6DSV16X = 5
+TLA2528 = 10
+TMC2240 = 5
+TLV9001 = 5
+
+[no_logic]                  # these have no such pin: transistors, lights in optocouplers and relays, and what takes 3.3 V as high whatever feeds it
+parts = ["AO3400A", "AO3422", "BSS138", "LTV-217", "KAQY214A", "BTT6010-1ERA", "100nF", "BAT54S", "74LVC1G14", "serial out"]
+
+[no_pin]                    # what the firmware asks of the chip that needs no pin of the module's edge
+ports = ["port_kept", "port_keep", "port_restart", "port_drop", "port_broken"]
+
+# ---- what several boards have alike
+[alike.CAN]
+pins = [
+    { gp = 2, out = "CAN: send", by = "can2040", way = "TCAN1042HV 1", port = "port_send" },
+    { gp = 3, in = "CAN: receive", by = "can2040", way = "TCAN1042HV 4" },
+    { gp = 4, out = "CAN: silent", by = "pin", way = "TCAN1042HV 8", rests = "high" },          # so that a program that does not run says nothing on the line
+]
+[alike.motion]
+pins = [
+    { gp = 26, out = "motion sensor: clock", by = "SPI1 clock", way = "LSM6DSV16X 13" },
+    { gp = 27, out = "motion sensor: data to it", by = "SPI1 TX", way = "LSM6DSV16X 14" },
+    { gp = 28, in = "motion sensor: data from it", by = "SPI1 RX", way = "LSM6DSV16X 1" },
+    { gp = 29, out = "motion sensor: select", by = "SPI1 select", way = "LSM6DSV16X 12" },
+    { gp = 15, out = "motion sensor: the beat it samples on", by = "pin", way = "LSM6DSV16X 9", port = "port_beat" },
+]
+[alike.ready]
+pins = [{ gp = 9, in = "motion sensor: a sample is ready", by = "pin", way = "LSM6DSV16X 4" }]
+[alike.text]
+pins = [{ gp = 14, out = "text", by = "UART0 TX", way = "serial out 1", later = true }]
+[alike.eight]               # eight inputs that measure, in a part of their own. It answers to 0x10, as its address pin is open
+pins = [
+    { gp = 0, both = "the eight inputs: data", by = "I2C0 data", way = "TLA2528 14", rests = "high" },
+    { gp = 1, out = "the eight inputs: clock", by = "I2C0 clock", way = "TLA2528 13", rests = "high" },
+]
+
+# ---- each processor
+[[processor]]
+name = "control board, first processor"
+board = "control"
+part = "U2"
+program = "control"
+pins = [
+    { gp = 0, out = "to the Jetson", by = "UART0 TX", way = "TXU0202 5>8 -> Jetson, serial 3", port = "port_say" },
+    { gp = 1, in = "from the Jetson", by = "UART0 RX", way = "TXU0202 4>1 -> Jetson, serial 2", rests = "low" },
+    { gp = 2, out = "CAN A: send", by = "can2040", way = "74LVC1G332 1>4 -> ISO1042 2>7 -> CAN A 1", port = "port_send" },
+    { gp = 3, in = "CAN A: receive", by = "can2040", way = "ISO1042 3>7 -> CAN A 1" },
+    { gp = 4, out = "CAN A: its no", by = "pin", way = "74LVC1G332 3>4 -> ISO1042 2>7 -> CAN A 1", rests = "high", port = "port_gates" },     # high tells it also that it is not the watch
+    { gp = 5, out = "CAN B: send", by = "can2040", way = "74LVC1G332 1>4 -> ISO1042 2>7 -> CAN B 1", port = "port_send" },
+    { gp = 6, in = "CAN B: receive", by = "can2040", way = "ISO1042 3>7 -> CAN B 1" },
+    { gp = 7, out = "CAN B: its no", by = "pin", way = "74LVC1G332 3>4 -> ISO1042 2>7 -> CAN B 1", rests = "high", port = "port_gates" },
+    { gp = 8, out = "CAN C: send", by = "can2040", way = "74LVC1G332 1>4 -> ISO1042 2>7 -> CAN C 1", port = "port_send" },
+    { gp = 14, in = "CAN C: receive", by = "can2040", way = "ISO1042 3>7 -> CAN C 1" },
+    { gp = 15, out = "CAN C: its no", by = "pin", way = "74LVC1G332 3>4 -> ISO1042 2>7 -> CAN C 1", rests = "high", port = "port_gates" },
+    { gp = 9, in = "the CAN lines have their 5 V: low", by = "pin", way = "LTV-217 4>1 -> net /ARM_5V", rests = "high", later = true },
+    { gp = 10, in = "power box, signal 1: low is go", by = "pin", way = "LTV-217 4>1 -> power box 1", rests = "high", later = true },
+    { gp = 11, in = "power box, signal 2: low is go", by = "pin", way = "LTV-217 4>1 -> power box 2", rests = "high", later = true },
+    { gp = 12, in = "power box, signal 3: low is go", by = "pin", way = "LTV-217 4>1 -> power box 3", rests = "high", later = true },
+    { gp = 13, in = "power box, signal 4: low is go", by = "pin", way = "LTV-217 4>1 -> power box 4", rests = "high", later = true },
+    { gp = 26, out = "lights: clock", by = "SPI1 clock", way = "74LVC2T45DC 2>7 -> lights 3", later = true },
+    { gp = 27, out = "lights: data", by = "SPI1 TX", way = "74LVC2T45DC 3>6 -> lights 4", later = true },
+    { gp = 28, out = "trigger of the two low cameras: low for the pulse", by = "pin", way = ["AO3400A 1>3 -> triggers 1", "AO3400A 1>3 -> triggers 3"], rests = "high", later = true },
+    { gp = 29, out = "trigger of the mast's camera: low for the pulse", by = "pin", way = "AO3400A 1>3 -> triggers 6", rests = "high", later = true },
+]
+
+[[processor]]
+name = "control board, watch"
+board = "control"
+part = "U3"
+program = "watch"
+elsewhere = { port_say = "its own USB socket" }
+pins = [                    # it only listens to the lines: can2040 does that without a pin to send on (its API.md, gpio_tx = -1)
+    { gp = 2, in = "CAN A: listen", by = "can2040", way = "ISO1042 3>7 -> CAN A 1" },
+    { gp = 5, in = "CAN B: listen", by = "can2040", way = "ISO1042 3>7 -> CAN B 1" },
+    { gp = 8, in = "CAN C: listen", by = "can2040", way = "ISO1042 3>7 -> CAN C 1" },
+    { gp = 4, out = "its sign of life", by = "pin", way = "10nF C0G 1>2 -> BAT54S 3>2 -> 74LVC1G14 2>4 -> 74LVC1G332 6", port = "port_pin" },         # nothing holds it up: that tells it that it is the watch
+    { gp = 3, in = "how its side of the gates stands", by = "pin", way = ["74LVC1G14 4", "74LVC1G332 6"], rests = "high", port = "port_open" },
+    { gp = 9, in = "the CAN lines have their 5 V: low", by = "pin", way = "LTV-217 4>1 -> net /ARM_5V", rests = "high", later = true },
+    { gp = 10, in = "power box, signal 1: low is go", by = "pin", way = "LTV-217 4>1 -> power box 1", rests = "high", later = true },
+    { gp = 11, in = "power box, signal 2: low is go", by = "pin", way = "LTV-217 4>1 -> power box 2", rests = "high", later = true },
+    { gp = 12, in = "power box, signal 3: low is go", by = "pin", way = "LTV-217 4>1 -> power box 3", rests = "high", later = true },
+    { gp = 15, in = "the Jetson is on: high", by = "pin", way = "TXU0202 4>1 -> Jetson, serial 2", rests = "low", later = true },
+    { gp = 13, out = "are the sides apart: swing", by = "pin", way = "TLV9001 3", port = "port_swing" },
+    { gp = 14, out = "are the sides apart: the test's relay", by = "pin", way = "KAQY214A 1", port = "port_join" },
+    { gp = 26, in = "are the sides apart: where the point is", by = "ADC", way = "TLV9001 1", port = "port_point" },
+]
+
+[[processor]]
+name = "T board"
+board = "t-board"
+part = "U1"
+program = "t-board"
+alike = ["CAN", "motion", "ready", "text", "eight"]
+pins = [
+    { gp = 5, out = "lights: data", by = "PIO", way = "74LVC2T45DC 3>6 -> lights 4", port = "port_lights" },
+    { gp = 6, out = "lights: clock", by = "PIO", way = "74LVC2T45DC 2>7 -> lights 3", port = "port_lights" },
+    { gp = 7, out = "fan", by = "pin", way = "AO3400A 1>3 -> two temperature sensors, fan 6", rests = "low", port = "port_fan" },
+    { gp = 8, out = "camera's trigger: low for the pulse", by = "pin", way = "LTV-217 1>4 -> camera's trigger 1", port = "port_picture" },
+]
+measures = [                # n = which of the eight inputs
+    { n = 0, in = "volts of the 48 V", way = "net +48V" },
+    { n = 1, in = "amps of the 48 V", way = "CC6920BSO-20A 7" },
+    { n = 3, in = "first temperature", way = "two temperature sensors, fan 1" },
+    { n = 4, in = "second temperature", way = "two temperature sensors, fan 3" },
+    { n = 5, in = "which joint", way = "CAN C in, and which joint 4" },
+]
+
+[[processor]]
+name = "forearm board"
+board = "forearm-board"
+part = "U3"
+program = "forearm-board"
+alike = ["CAN", "motion", "text", "eight"]
+pins = [
+    { gp = 5, out = "lights: data", by = "PIO", way = "74LVC2T45DC 3>6 -> lights 4", port = "port_lights" },
+    { gp = 6, out = "lights: clock", by = "PIO", way = "74LVC2T45DC 2>7 -> lights 3", port = "port_lights" },
+    { gp = 7, out = "fan", by = "pin", way = "AO3400A 1>3 -> two temperature sensors, fan 6", rests = "low", port = "port_fan" },
+    { gp = 8, out = "camera's trigger: low for the pulse", by = "pin", way = "LTV-217 1>4 -> camera's trigger 1", port = "port_picture" },
+    { gp = 9, out = "the tool's CAN: send", by = "can2040", way = "ISO1042 2>7 -> tool: CAN, its zero, present 1", port = "port_send" },
+    { gp = 10, in = "the tool's CAN: receive", by = "can2040", way = "ISO1042 3>7 -> tool: CAN, its zero, present 1" },
+    { gp = 11, out = "the tool's 24 V: on, a pulse", by = "pin", way = "74LVC1G74 1", rests = "low", port = "port_tool_power" },
+    { gp = 12, out = "the tool's 24 V: off, a pulse", by = "pin", way = "BSS138 1>3 -> 74LVC1G74 6", rests = "low", port = "port_tool_power" },
+    { gp = 13, in = "the tool's 24 V: whether the circuit remembers on", by = "pin", way = "74LVC1G74 5" },
+]
+measures = [
+    { n = 0, in = "volts of the 48 V", way = "+ in 1" },
+    { n = 1, in = "amps of the 48 V", way = "CC6920BSO-20A 7>1 -> net +48V" },
+    { n = 2, in = "the wire tool present", way = "tool: CAN, its zero, present 5" },
+    { n = 3, in = "first temperature", way = "two temperature sensors, fan 1" },
+    { n = 4, in = "second temperature", way = "two temperature sensors, fan 3" },
+    { n = 5, in = "volts of the converter", way = "converter: 24 V, runs 1" },
+    { n = 6, in = "volts at the tool", way = "tool: 24 V 1" },
+    { n = 7, in = "amps of the tool", way = "CC6920BSO-20A 7>1 -> LM5069-1 2" },
+]
+
+[[processor]]
+name = "gripper's board"
+board = "gripper-board"
+part = "U1"
+program = "tool"
+alike = ["CAN", "motion", "ready", "text"]
+lacks = ["port_lights", "port_fan", "port_picture"]     # every board's program can do these; this board has nothing for them
+pins = []
+
+[[processor]]
+name = "hotend's board"
+board = "hotend-board"
+part = "U1"
+program = "tool"
+alike = ["CAN", "motion", "ready", "text", "eight"]
+lacks = ["port_lights", "port_fan", "port_picture"]     # its fan cools the print, not the board
+pins = [
+    { gp = 13, out = "heat", by = "pin", way = ["BTT6010-1ERA 4>10 -> heater, 115 W 1", "BTT6010-1ERA 5"], rests = "low", later = true },
+    { gp = 12, out = "makes the sensor read too hot, for the test", by = "pin", way = "AO3422 1>3 -> LM2903B 5", rests = "low", later = true },
+    { gp = 11, out = "the beat that lets it heat", by = "pin", way = "100nF 1>2 -> BAV199 3>2 -> LM2903B 3>1 -> BSC028N06LS3 4>5 -> heater, 115 W 2", later = true },
+    { gp = 10, both = "the motor driver's one wire", by = "PIO", way = "TMC2240 12", rests = "high", later = true },
+    { gp = 5, out = "motor: off", by = "pin", way = "TMC2240 9", rests = "high", later = true },
+    { gp = 6, out = "motor: step", by = "pin", way = "TMC2240 31", later = true },
+    { gp = 8, out = "motor: direction", by = "pin", way = "TMC2240 32", later = true },
+    { gp = 7, out = "fan that cools the print", by = "pin", way = "AO3422 1>3 -> fans, sensor 4", rests = "low", later = true },
+]
+measures = [
+    { n = 0, in = "volts of the 24 V", way = "24 V, zero, CAN 1" },
+    { n = 1, in = "the heater's amps", way = "BTT6010-1ERA 6" },
+    { n = 2, in = "the heater's minus wire", way = "heater, 115 W 2" },
+    { n = 3, in = "the nozzle's sensor", way = "fans, sensor 8" },
+    { n = 5, in = "whether it may heat", way = "LM2903B 1" },
+    { n = 6, in = "amps of the heatsink's fan", way = "fans, sensor 2" },
+]
