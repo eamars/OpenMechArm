@@ -60,7 +60,7 @@ Approved by the master coordinator for the owner, who may change any of them. Wr
 
 Thirteen parts, 26 clampings, 373 minutes of cutting.
 
-**Not settled:** new hard stops for the base and the shoulder may change the base top, the shoulder bracket and the upper arm, and the base plate still gets threads. A part whose metal changes goes through CAM again.
+**Not settled:** new hard stops for the base and the shoulder may change the base top, the shoulder bracket and the upper arm, the base plate still gets threads, and the tool plate four pockets for the gripper's motor. A part whose metal changes goes through CAM again.
 
 A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only metal that is cut away later.
 
@@ -87,7 +87,7 @@ A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only m
 
 ## For the shop drawings
 
-What the runs of 2026-12-25 add, for the eight parts whose metal is settled. How tight each place has to be is in [`accuracy.md`](accuracy.md), and what holds for all parts in [`mechanics.md`](mechanics.md), "Notes for the shop drawings"; neither is repeated here. How a part is held stays the shop's business: the drawing asks for the result. A number in brackets is the clamping, in the table above, that showed the point.
+What the runs of 2026-12-25 add, for the seven parts whose metal is settled. How tight each place has to be is in [`accuracy.md`](accuracy.md), and what holds for all parts in [`mechanics.md`](mechanics.md), "Notes for the shop drawings"; neither is repeated here. How a part is held stays the shop's business: the drawing asks for the result. A number in brackets is the clamping, in the table above, that showed the point.
 
 | Part | Cut last, and what it has to be true to | What else the drawing says |
 |---|---|---|
@@ -98,9 +98,11 @@ What the runs of 2026-12-25 add, for the eight parts whose metal is settled. How
 | Tool holder, foot | Nothing. Both faces stay as supplied | It is never turned over, so the edges of its upper side are broken by hand |
 | Lock ring | The ramps and the seats for the screws' heads. Their depth counts from the ring's own back face, which is not cut: so the zero for heights is taken there, not on the plate under it | The end mill leaves the ramps in steps of 0.05 mm: smoothed along the way of the heads. Outline and openings may be cut by laser or water jet, if the slots keep their places. The ring is never turned over, so the edges of its front are broken by hand |
 | Tool flange | The seat on J6 (2): parallel to the milled front it lies on (1). It is cut while jaws press on a rim 5.6 mm thick, so they hold it lightly for the last cut, and its flatness is measured with the part out of the jaws | Each of the three posts (2) stands round a thread cut from the front (1). So the middle is found again from the Ø11 bore, and the angle from one of the three Ø10.5 holes. The bevel at the mouth of the camera wires' slot is made by hand: the mouth is 4.9 mm wide, and even a 3 mm bevel cutter reaches only 2 of the 3.4 mm the wires cover (1) |
-| Tool plate | The balls' seats. Their depth counts from the plate's own back face, which is not cut: the zero for heights is taken there | Seats, threads and outline come from one clamping. It is never turned over, so the edges of its front are broken by hand. Four pockets for the gripper's motor are being added; then it runs again |
 
-Of a part not settled yet: wrist bracket 1 is never clamped across the pocket for J5.
+Of two parts not settled yet:
+
+- **Wrist bracket 1** is never clamped across the pocket for J5.
+- **Tool plate:** the depth of the balls' seats counts from the plate's own back face, which is not cut, so the zero for heights is taken there. It is never turned over, so the edges of its front are broken by hand.
 
 ## The order of assembly: what still changes
 
