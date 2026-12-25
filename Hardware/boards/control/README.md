@@ -131,7 +131,7 @@ By hand come the converter and the two modules. The modules stand on pin strips 
 
 ## Room
 
-120 x 75 mm, holes Ø3.2 at 112 x 67. Parts to 30 on top, 6 underneath ([picture](../../../docs/pictures/board-budgets.svg)). In `arm/bought.toml` it is the "control board". On the front edge stand the plugs of the arm's side: the power box and CAN A, B, C. On the +y edge those of the computer's side: supply, the watch's USB, the Jetson's serial line, triggers, lights. The power box's cable comes along with the 48 V pair, so that no cable of one side crosses one of the other. The arm's 48 V pair passes 2.6 mm beside the -y edge: no copper of the control side within 5 mm of that edge, so that the power side has it.
+120 x 75 mm, holes Ø3.4 at 112 x 67. Parts to 30 on top, 6 underneath ([picture](../../../docs/pictures/board-budgets.svg)). In `arm/bought.toml` it is the "control board". On the front edge stand the plugs of the arm's side: the power box and CAN A, B, C. On the +y edge those of the computer's side: supply, the watch's USB, the Jetson's serial line, triggers, lights. The power box's cable comes along with the 48 V pair, so that no cable of one side crosses one of the other. The arm's 48 V pair passes 2.6 mm beside the -y edge: no copper of the control side within 5 mm of that edge, so that the power side has it.
 
 ## Done when
 
