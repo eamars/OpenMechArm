@@ -40,7 +40,7 @@ do = "Drill eight Ø9 holes through the bench top, the base plate as the templat
 adds = []
 screws = ["base to bench"]
 [[step]]
-do = "On the base plate: the bush with its clamp, the wire clamp, the earth lug, the T; with our own boards the four standoffs and, instead of the T, the T board: parts up, its plugs forwards between the two front posts, its lugs to the wires in the middle. Draw the bench wires in. Later the base joint hangs over the bush and the T"
+do = "On the base plate: the bush with its clamp, the wire clamp, the earth lug, the T; with our own boards, instead of the T, the T board: parts up, its plugs forwards between the two front posts, its lugs to the wires in the middle. Draw the bench wires in. Later the base joint hangs over the bush and the T"
 adds = ["bush in the base plate", "bush in the base plate, flange", "wire clamp, base", "wire clamp, base plate", "earth lug, base plate", "trunk T, base",
         "wires, bench to base joint", "slip ring", "slip ring, holder", "slip ring, holder's flange",
         "T board, base", "T board, base, room for its plugs", "T board, base, room for its lugs", "control board, standoff 1", "control board, standoff 2", "control board, standoff 3", "control board, standoff 4",
@@ -49,7 +49,7 @@ adds = ["bush in the base plate", "bush in the base plate, flange", "wire clamp,
 do = "With our own boards: the thick wires past the control board's place, on the side of the touch probe's posts, in a clamp of their own. They lie over the earth lug, so pull at the lug once more before. On top of them, through the same clamp and round the same corner, the cable with the power box's signals; its plug hangs free until the board is on"
 adds = ["wires, past the control board to the base joint", "wires, power box's signals to the control board", "wire clamp, trunk past the control board"]
 [[step]]
-do = "With our own boards: the control board onto its four standoffs, four M3 x 6: the usual M3 x 10 would meet the standoff's floor before it holds. Then its plugs: the bench's on its edge by the clamp, away from the touch probe's posts, the arm's on its front edge between the posts, and on that edge, at the end beside the thick wires' clamp, the power box's signals. Last a cable tie through the board's two holes, over the watching module's USB plug, which it holds down on the foam pad"
+do = "With our own boards: the control board onto its four printed spacers, an M3 x 20 down through board and spacer into the plate, lightly, and without thread glue, which cracks the plastic: so tighten them once more after the first weeks. Then its plugs: the bench's on its edge by the clamp, away from the touch probe's posts, the arm's on its front edge between the posts, and on that edge, at the end beside the thick wires' clamp, the power box's signals. Last a cable tie through the board's two holes, over the watching module's USB plug, which it holds down on the foam pad"
 adds = ["control board", "control board, room for the bench's plugs", "control board, room for the arm's plugs"]
 [[step]]
 apart = "top plate"
