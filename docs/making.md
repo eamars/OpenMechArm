@@ -34,7 +34,7 @@ Approved by the master coordinator for the owner, who may change any of them. Mi
 | **Forearm,** 219 x 98 x 35 | 1. Over the inner face: all of the shape and every hole but six | Vice, on the block's lowest 3.5 mm | mill 20, 10, 6, 4; drill 10, 6.5, 3.4, 2.5; tap M3; bevel | 17 | yes |
 | | 2. Over the outer face: the seat on the elbow joint, the zero pin's slot | Vice, on the fork's sides near its root and with packers on the bar. It lies on the bar's milled face | mill 20, 3 | 5 | yes |
 | | 3. Over the end: six M3 threads for the wall | On end, its seat against an angle plate, two clamps over the bar | drill 2.5; tap M3 | 1 | yes |
-| **Upper arm,** 402 x 102 x 45 | 1. Over the outer face: the outline, where the elbow joint goes in, all holes | Two vices, on the block's lowest 13 mm | mill 20, 10, 6; drill 12.5, 9, 6.8, 6.5, 3.8, 3.4, 2.5; ream 4; tap M8, M3 | 28 | yes |
+| **Upper arm,** 410 x 102 x 45 | 1. Over the outer face: the outline, where the elbow joint goes in, all holes | Two vices, on the block's lowest 13 mm | mill 20, 10, 6; drill 12.5, 9, 6.8, 6.5, 3.8, 3.4, 2.5; ream 4; tap M8, M3 | 28 | yes |
 | | 2. Over the inner face: the pad on the shoulder joint, the zero pin's slot | Two vices, on the bar's straight sides. It lies on its milled outer face | mill 20, 10, 4, 3 | 15 | yes |
 | **Forearm end wall,** 98 x 95 x 25 | 1. Over the back: where J4 goes in, the tongue, the outline, all holes | Vice, on the block's lowest 3 mm | mill 20, 10; drill 3.8, 3.4; ream 4 | 8 | yes |
 | | 2. Over the front: flat | Vice, on its two straight sides. It lies on its milled back | mill 20 | 2 | yes |
@@ -60,7 +60,7 @@ Approved by the master coordinator for the owner, who may change any of them. Mi
 
 Thirteen parts, 26 clampings, 377 minutes of cutting.
 
-**Not settled:** the shoulder's new hard stop may change the shoulder bracket and the upper arm, and the base plate still gets threads. A part whose metal changes goes through CAM again.
+**To be run again:** the shoulder bracket and the upper arm, whose metal changed with the shoulder's pair of stops. They are held as before, but their minutes are those of the old shape. **Not settled:** the base plate still gets threads.
 
 A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only metal that is cut away later.
 

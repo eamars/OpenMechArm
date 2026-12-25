@@ -59,7 +59,7 @@ cut = ["holes"]
 
 [upper-arm]
 name = "upper arm"
-block = [[-51.0, 32.5, 140.0], [351.0, 77.5, 242.0]]
+block = [[-58.5, 32.5, 140.0], [351.0, 77.5, 242.0]]
 
 [[upper-arm.clamping]]
 up = "+y"
@@ -180,7 +180,7 @@ from = "the underside, where it sits on the base joint"
 right = "+x"
 held = "upside down in the vice by its upright, the milled front on the fixed jaw, two blocks under the foot that the drills may enter"
 jaw = [[[-50.0, 37.5, 165.0], [50.0, 60.0, 250.0]], [[-50.0, 0.0, 165.0], [50.0, 20.5, 250.0]]]
-board = [[[-38.0, -38.0, 141.3], [-12.0, -2.0, 250.0]], [[28.0, -38.0, 141.3], [40.0, -2.0, 250.0]]]
+board = [[[-38.0, -38.0, 141.3], [-12.0, -2.0, 250.0]], [[28.0, -38.0, 141.3], [37.0, -2.0, 250.0]]]
 cut = [{ rough = 20, to = 136.3 }, { rough = 6, to = 136.3 }, { floors = 6, to = 136.3 }, "holes", { slot = 10, at = [8.5, 0.0, 132.8], to = 141.8 }, { slot = 3, at = [-45.48, -25.21, 136.3], to = 147.5 },
        { walls = 6, to = 136.3 }, { walls = 10, to = 156.3 }]
 
