@@ -223,7 +223,7 @@ mean = 4                    # samples of the motion sensor in each value sent. I
 push = 0.488                # thousandths of g for one count of the motion sensor, up to 16 g (LSM6DSV16X, datasheet)
 turn = 0.0175               # degrees a second for one count, up to 500
 knock = 50.0                # mm/s of speed lost or gained within 4 samples, 8 ms: something was hit. It counts while the arm moves. Speed and not g, because a hard thing gives as many g when it
-#                             is touched slowly. In the simulator, at whichever board feels it most: a touch at 15 mm/s 31, the quickest moves 20, a hard hit at 80 mm/s 158, an arm of flesh hit at 250 mm/s 71
+#                             is touched slowly. In the simulator, at whichever board feels it most: a touch at 15 mm/s 31, the quickest moves 20, a hard hit at 80 mm/s 158. A person who can give way costs 28 at 250 mm/s and is not noticed: this guards the arm and the work, nobody else
 touch = 20.0                # mm/s: whatever the arm touches on purpose it touches no faster. A board gets back twice that at most, which is less than a knock
 no_value = -32768           # what a board says in place of a temperature when that sensor is missing, broken or shorted
 hot = 70.0                  # °C at a sensor of a board: the arm comes to a stand. A first value, for the bench to settle

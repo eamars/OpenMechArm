@@ -77,15 +77,18 @@ EYOU's library is not used: it comes compiled, for Linux and Windows, not for th
 
 - **Each board is a CANopen device like a joint,** with its number, a heartbeat and faults. One piece of code speaks to all, one simulation covers all. **It has nothing to set up:** firmware and control board are made from the same `arm/buses.toml`, and a board made from another one is not started.
 - **When one of them has something to say:** a knock while the arm moves stops the arm at once, and the watch sees to it that it does. A board that gets too hot, falls silent, or cannot tell any more how warm it is, brings it to a stand on its path first. What was missing already when it was switched on, a board or a temperature sensor, the arm goes without, and the computer is told: nothing that moves or stops the arm hangs on one.
-- **A knock is speed lost in a moment:** 50 mm/s within 8 ms. Not how hard something pushes: a hard thing touched at 15 mm/s pushes with up to 1.6 g, as much as an arm of flesh hit at 250. So a touch on purpose needs no exception, only a speed: 20 mm/s at most. It then costs less speed than a knock does, whatever is touched. A move that has to end at a touch, like J6 at the end of the lock ring, or the touch probe, looks for its own sign of that.
+- **A knock is speed lost in a moment:** 50 mm/s within 8 ms. Not how hard something pushes: a hard thing touched at 15 mm/s pushes with up to 1.6 g, nearly as much as a pinned hand hit at 250. So a touch on purpose needs no exception, only a speed: 20 mm/s at most. It then costs less speed than a knock does, whatever is touched. A move that has to end at a touch, like J6 at the end of the lock ring, or the touch probe, looks for its own sign of that.
 
   | In the simulator, at the board that feels it most | Speed lost |
   |---|---|
   | quickest moves, all joints at 150 degrees/s² | 20 mm/s |
   | a hard thing touched at 15 mm/s; at 20 | 31; 43 |
-  | something as soft as an arm of flesh, hit at 250 mm/s | 71 |
+  | a hand that cannot give way, hit at 100 mm/s; at 150; at 250 | 49; 78; 141 |
+  | a free forearm, upper arm, chest or belly, hit at 150 mm/s; at 250: **not noticed** | 19; 28 |
   | a hard thing hit at 80 mm/s | 158 |
   | a loose block of 5 kg pushed away at 320 mm/s: not noticed | 27 |
+
+  **It guards the arm and the work, not a person.** Somebody who can give way is pushed aside without the arm noticing, at any speed it moves at. What protects a person is the hold-to-run grip and the emergency stop ([`safety.md`](../../safety.md)). How stiff a body is comes from a [table after ISO/TS 15066](https://inmotion-v2-preview.pages.dev/resources/cobot-safety/iso-ts-15066-body-region-force-limits/): hand 75 N/mm, forearm 40, upper arm 30, chest 25, belly 10. Assumed: 0.6 kg of hand, 2 of forearm, 3 of upper arm, 40 of the rest, and how hard a joint's drive pushes on.
 - **All lines beat together.** The control board sends its sync on the three lines at one instant, so the extruder, the lights and the sensors keep step with the joints.
 - **The tool has a line of its own behind the forearm board** ([ADR-001](../ADR-001-hardware_stack/)), which passes on what is meant for it. It serves the isolation, keeps a broken tool off our boards, and lets a bought part with its own protocol, like the gripper's motor, sit there without disturbing anyone.
 - **A line on which nothing gets through is left alone.** When for 100 ms nobody has acknowledged anything, or more frames were broken than whole, a program of ours stops sending there and tries one frame a second, for 5 ms. It goes on listening, and the first whole frame brings the line back. The reason is a wire that touches 48 V: it is the sending that would burn the CAN part ([`Hardware/boards/control`](../../../Hardware/boards/control/README.md)). The computer says which line it is. One piece of code does this for the control board, all boards and the tools ([`Firmware/shared/lines.h`](../../../Firmware/shared/lines.h)). It counts broken frames, not attempts: a frame that has to let a more urgent one go first is an attempt too, and a busy line would look dead.
