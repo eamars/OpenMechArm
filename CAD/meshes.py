@@ -21,7 +21,9 @@ import json
 import os
 import subprocess
 import sys
+import time
 import tomllib
+from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
 
@@ -85,6 +87,25 @@ def _into_place(new, to):
         if not to.exists():
             raise
         new.unlink(missing_ok=True)
+
+
+@contextmanager
+def _alone():
+    """One program makes them at a time; the others wait and then find them there. The system lets go of the file by itself if that program dies."""
+    with open(KEPT / "lock", "a+b") as file:
+        while True:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    file.seek(0)
+                    msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError:
+                time.sleep(.5)
+        yield
 
 
 @lru_cache
@@ -312,9 +333,14 @@ def _make(name, what):
 
 
 def main() -> int:
-    from concurrent.futures import ProcessPoolExecutor
     sys.stdout.reconfigure(encoding="utf-8")
     KEPT.mkdir(exist_ok=True)
+    with _alone():
+        return _all()
+
+
+def _all():
+    from concurrent.futures import ProcessPoolExecutor
     wanted = _wanted()
     missing = {n: w for n, w in wanted.items() if not (KEPT / f"{n}.json").exists()}
     with ProcessPoolExecutor(min(12, os.cpu_count() or 4)) as pool:
@@ -322,7 +348,7 @@ def main() -> int:
             for job in [pool.submit(_make, n, w) for n, w in missing.items() if (w[0] == "screws") == last]:
                 print("taken in:", job.result().rsplit(".", 1)[0], flush=True)
     for old in KEPT.iterdir():          # what was made from files that have changed since
-        if not old.name.startswith(tuple(f"{n}." for n in wanted)):
+        if old.name != "lock" and not old.name.startswith(tuple(f"{n}." for n in wanted)):
             old.unlink(missing_ok=True)
     print(f"{len(missing)} things taken in from the CAD, {len(wanted) - len(missing)} had not changed")
     return 0
