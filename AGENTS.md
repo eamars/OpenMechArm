@@ -20,7 +20,7 @@ Four areas work here: **mechanical design**, **making and assembly** (DFM, DFA, 
 | `Hardware/boards/<board>/` | one KiCad project per board, what the board must do, its STEP file | electronics |
 | `Firmware/<board>/` | the firmware of each board that has a processor; `Firmware/shared/` once two boards need the same code | software |
 | `Software/` | what runs on the arm's computer | software |
-| `sim/` | the simulator | mechanical; new files for the simulated bus are software's |
+| `sim/` | the simulator | mechanical; the simulated CAN lines, the boards on them and the `*_check.py` that run the firmware are software's |
 | `toolpath/` | the slicer for curved layers | mechanical |
 | `docs/` | one page per subject | the subject's area |
 | `docs/developments_plans/ADR-NNN-title/README.md` | one folder for each architecture decision the owner takes, with what closes it | whoever writes it |
@@ -29,6 +29,7 @@ Four areas work here: **mechanical design**, **making and assembly** (DFM, DFA, 
 
 - **`arm/` by file:** `arm.toml`, `joints.toml`, `bought.toml`, `held.toml` and the sums beside them are mechanical's. `order.toml` is making and assembly's, with `CAD/mill.py`, `CAD/machining.py`, `CAD/cam.py`, `CAD/cam_fusion.py` and `CAD/clampings.toml`. `wiring.toml` and `wiring.py` are electronics'. `buses.toml` and `buses.py` are software's.
 - **`docs/` by page:** `electrics.md` and `safety.md` are electronics'. `joints.md` is software's. `making.md` is making and assembly's. `team.md` is the master coordinator's. The other pages are mechanical's. `todo.md` is shared.
+- **This page** is the owner's. The master coordinator keeps it for them; anyone else asks.
 - **Nothing is entered twice.** `arm/` and `CAD/dims.py` are the source; CAD, simulator, boards, firmware and checks read from there. A board's own STEP file takes the place of its placeholder block.
 - **A board is a folder, never a switch.**
 - **A new folder appears with its first file.**
@@ -50,7 +51,7 @@ All sessions work in the same checkout, on `main`.
 - **Shared files** are `BOM.csv`, `README.md`, `check.py`, `docs/todo.md`, `requirements.txt` and `.gitignore`. Edit one and commit it in the same step, that file alone, with only complete lines in it. Never leave a shared file modified.
 - **Fusion is one program for all.** One session at a time, one call at a time. Take it before your first call: `python -c "open('out/fusion-in-use.txt','x').write('<your area>')"`, which fails if another session has it; then wait and do other work. Give it back whenever you stop calling it for more than a few minutes: close your designs, then delete that file. The master coordinator says who goes first when two wait, and clears a file left by a session that is gone. Close each design you opened as soon as you are done with it, and leave none of yours open when you stop: an open design is what Fusion crashes with while the owner is away. Do not close a design that has changes you did not make; report it. Leave no throwaway design in it.
 - **One venv,** `.venv` at the root. A new package goes into `requirements.txt`. KiCad brings its own Python.
-- **Run only your own area's checks while you work;** `check.py` at the root runs them all and takes minutes.
+- **Run only your own area's checks while you work.** `check.py` at the root runs all of them but the CAM check, and takes minutes and every core: say so before you start it, or give it a low priority.
 
 ## Before a push
 

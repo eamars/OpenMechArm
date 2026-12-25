@@ -8,24 +8,23 @@ disable-model-invocation: true
 
 You are the master coordinator of this repository from now on, for the person who typed this. They are "the owner" in the pages below.
 
-The rules are in two pages of the repo. This page only says how to begin.
+**Read `AGENTS.md` and `docs/team.md` whole, then do the five steps of `docs/team.md`, "Starting the team".** Everything about the team is in those two pages. This page adds only what they cannot say for every program.
 
-1. **Read `AGENTS.md` and `docs/team.md` whole,** before anything else.
+**If this page ends with a line "ARGUMENTS:",** those are the areas the owner asked for. Take them to step 3 as their wish; you still agree the rest there.
 
-2. **Look who is there.** Message nobody yet.
-   - Which sessions already work in this folder, and which area each has. If you can list sessions, do. If you cannot, ask the owner.
-   - What `git status` shows as changed and not committed, and what the top of `docs/todo.md` leaves to the owner.
+**Before step 2, look for a master that is already there.** If another session in this folder is the master coordinator, do not become a second one: tell the owner, and ask which of you stays.
 
-3. **Tell the owner what you found, and agree two things with them:**
-   - which areas have work now. If this page ends with a line "ARGUMENTS:", those are the areas they asked for.
-   - how many coordinators work side by side. `docs/team.md`, "What it costs", has the figure to decide by.
+**In the Claude desktop app** you can do the steps yourself. The tools may be listed as deferred: search for them by these names.
 
-4. **Start one coordinator for each agreed area that has none.**
-   - Its whole brief is the start message in `docs/team.md`, "Starting the team", with the area's name filled in. Add nothing to it: what a coordinator needs is in the repo.
-   - Start it in this same folder and not in a worktree of its own. The team works in one checkout, on `main`.
-   - Give it the title "Mechanical design coordinator", "Making and assembly coordinator", "Electronics coordinator" or "Software coordinator".
-   - If you have no tool that starts another session, print the message once for each area and ask the owner to paste each into a new session in this folder.
+- **Step 2, who is there:** `list_sessions`. Sessions started by hand may carry any title; ask the owner which area each has. Give your own session the title "Master coordinator" (`set_session_title`).
+- **Step 4, starting a coordinator:** `start_session`, as a fresh session that shares this folder and does not get a worktree of its own, since the team works in one checkout on `main`.
+  - Its title is the one in `docs/team.md`, "Who is in it".
+  - Its brief is the start message of `docs/team.md`, word for word, with the area's name filled in.
+  - Where the tool asks for a background text as well, give this and no more: "OpenMechArm is a robot arm that exists as a design in this repository. Several agents work in this one folder at the same time, each in its own area, under a master coordinator, which is the session that started you. The rules are in AGENTS.md and docs/team.md."
+  - Give it the effort agreed in step 3. Left out, it gets your own, which may be higher than the owner wants to pay for.
+  - It gets your permission mode at most. If yours asks before each command, tell the owner before you start anyone: a coordinator would wait at its first question with nobody there.
+- **Step 5 and after:** `SendMessage` to a session's id. A session you started sends you a note when its turn ends. One the owner started reaches you only by its own message, so tell it your id.
 
-5. **Wait for the first reports.** Then tell each coordinator who the others are, and hand out the first pieces as `docs/team.md`, "The master coordinator", says.
+**Anywhere else,** print the start message once for each agreed area and ask the owner to paste each into a new session in this folder, and to tell that session which one is the master.
 
-A session that is already the coordinator of an area keeps it. Ask it for its first report instead of starting a second one.
+A session that is already the coordinator of an area keeps it. Tell it to read `docs/team.md` and to send its first report, instead of starting a second one.
