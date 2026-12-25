@@ -38,7 +38,7 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 | A wire of the tool's line, or its zero, touches 24 or 48 V | that line is dead, nothing is broken, and it may stay so for good |
 | The same on CAN C | as on the T board |
 | The wire that lets the converter run breaks | the converter is off |
-| The board is dead, or its firmware hangs | the wrist keeps its 48 V. The tool's 24 V goes off when the processor starts anew |
+| The board is dead, its firmware hangs, or it starts anew | the wrist keeps its 48 V. The tool's 24 V stays as it was: a hot nozzle needs its fan. The tool hears nobody then, and its own board switches the heater off |
 | A light's or the fan's wires touch each other or metal | as on the T board |
 
 ## The tool's 24 V
@@ -47,13 +47,13 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 
 | What is there | What the wire reads | 24 V |
 |---|---|---|
-| a tool, ring shut | the tool's resistor: inside the window. Its value names a tool without electronics | may go on |
-| a tool, ring not fully shut | more by the switch's resistor: above it | off |
+| a tool, ring shut | the tool's resistor, 2.2, 4.7 or 10 kΩ: inside the window of 1 to 30 kΩ. Its value names a tool without electronics | may go on |
+| a tool, ring not fully shut | 100 kΩ more, by the switch's resistor: above it | off |
 | no tool, or a broken wire | the full voltage: above it | off |
 | rubbed through to the metal | nothing: below it | off, and a fault |
 | touching 24 or 48 V | above it | off, and a fault |
 
-- **It never comes back by itself.** The window only allows. Then the firmware has to ask, and it has to ask anew after every loss. A part that remembers does this, not the program.
+- **It never comes back by itself.** The window only allows. Then the firmware has to ask, and it has to ask anew after every loss. A part that remembers does this, not the program: "on" and "off" are a pin each, and while the processor starts anew neither says anything.
 - **It goes off before a contact parts.** The ring's switch opens within its first 5°, and the tool still sits firm for the other 25. In that time what is left in the tool's capacitors has to go too, so that no spark meets powder on the bench.
 - **It comes on softly,** so that a tool with a large capacitor does not look like a short.
 - **The firmware sees** what the wire reads, whether the 24 V are on, and volts and amps of both sides of the switch.
