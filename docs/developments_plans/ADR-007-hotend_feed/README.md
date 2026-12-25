@@ -43,15 +43,24 @@ With today's hotend, a Phaetus Rapido HF of about 47 g (r), the LGX Lite V2 come
 The tool then carries a hotend and its fans only. The lightest hotend found is [E3D's Revo Voron](https://e3d-online.com/pages/revo-support-voron): 25 g, 40 W, 4 x M3.
 
 - **What it saves:** 110 to 150 g at the wrist, estimated.
-- **What it costs at a tool change:** a tube is a fixed line to a tool that is set down. Either tube and extruder stay with the print tool and the tube is long enough for the whole reach, or the extruder rides on the forearm and the tool cannot be left in its holder without parting the filament.
+- **What the tube then is:** the way the push takes. It has to be narrow, 1.9 to 2.0 mm inside, held at both ends against the push, and as short as the reach allows. With the extruder on the tool the same line only leads the filament: it may be wide and loose, and what it does changes nothing at the nozzle.
 - **What it costs in the print:** more pull-back, 5 to 7 mm against 1 to 2 (r). And as the arm bends the tube, the filament moves in it: with a 2.0 mm tube and a half turn of bend about 0.8 mm, some 24 mm of a 0.4 x 0.2 line, estimated. No setting can foresee that.
 - **What others do:** tool changers carry a whole extruder on each tool (Prusa XL), or offered both (E3D's ToolChanger). On robot arms both exist. A student build on an ABB arm put the extruder on the arm, and gave up a feed tube from the spool because its friction stopped the filament.
+
+## The filament's line, in every option
+
+A line from the spool to the tool is there whichever way is chosen (owner, 2026-12-26). It is not drawn yet, and it has to be, with the tool:
+
+- **It goes to the tool, not along the arm.** The tool is set down in its holder with its line on, and the arm leaves to take another tool. A line clipped to the arm could not stay behind.
+- **Where it comes from:** the spool stands on the bench. From where the line hangs, a point above and behind the arm, decides how much of it lies slack and what it can catch on.
+- **What turns it:** the base swings by 244 degrees between the tool holders, and the last joint turns to and fro all through a print (`python sim/turns.py`).
+- **What the simulator has to show:** the line in a print, in a tool change, and while its tool waits in the holder.
 
 ## Where it points, before mechanical has held it against the arm
 
 1. **Orbiter v3.5.** One piece with a face of four M3, 36.5 mm wide, slender at the nozzle, at least 20 g lighter than today's pair and with its heatsink's fan and a filament sensor in it. Its motor and its sensor suit the tool's board as it is. Against it: 72 W instead of 115. A line of 0.4 x 0.2 mm at 60 mm/s is under 5 mm³/s, and it is rated for 30 to 40, so that is no loss for this arm. To be checked: its motor stands 42 mm beside the nozzle and about 23 mm up, which is close under a lean of 30 degrees; it has to point away from the lean.
 2. **Stay with the LGX Lite and the Rapido, held by all four holes below.** Those four carry the way to the hotend. Nothing else changes, and the 115 W stay. No weight is saved.
-3. **The extruder away from the tool** only if the wrist cannot carry 175 to 195 g. It is not the first choice here, for the tool change above all.
+3. **The extruder away from the tool** only if the wrist cannot carry 175 to 195 g. It is not the first choice here, for what the bending tube does to the print.
 
 ## Not found
 
