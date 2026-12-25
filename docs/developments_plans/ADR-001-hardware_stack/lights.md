@@ -4,7 +4,7 @@ The owner's idea (2026-12-26): print the skin in a light colour, put lights on t
 
 ## The answer
 
-Decided by the master coordinator for the owner, 2026-12-26: points 1 and 2. Point 3 stays open and is decided with the skin.
+Decided by the master coordinator for the owner, who agreed, 2026-12-26: points 1 and 2. Point 3 stays open and is decided with the skin.
 
 1. **No lights on the boards.** A board lights only the wall it looks at. The upper arm's bar and the boards themselves keep the rest dark, and the wrist has no board. A T board has no room for such lights either: it would grow, and with it move holes in metal.
 2. **The light pieces stay, as marks.** They show in a lit room and say where a point is. Lit in a colour for each link, they also say which part it is.

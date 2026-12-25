@@ -102,7 +102,7 @@ A whole USB cable fits through J1 to J3; from the forearm on only loose wires do
 - **Teaching and running a model use the same four,** or what was learnt does not fit what is seen.
 - **The trigger comes from the nearest board,** timed by CAN, at most 0.14 ms late as long as the control board lets nothing wait in front of its sync. Only the wrist camera's pulse goes through joints, J4 to J6, on a pair from the forearm board.
 - **One light for every place:** SK9822-A, 5 x 5 mm. It dims by current and switches 27,000 times a second, so a picture taken in 2 ms sees it change by 2 % at most. The common NeoPixel would change by 25 to 100 %.
-- **The light pieces stay as marks, in a colour for each link; no lights on the boards** (decided for the owner, 2026-12-26). A board lights only the side it looks to, and a T board would grow and move holes in metal. A mark says where a point is and which part it is on. Whether the whole arm glows is decided with the skin: it takes some 20 lights a link close behind it, on the plug each board has, and changes no board ([why, with figures](lights.md)).
+- **The light pieces stay as marks, in a colour for each link; no lights on the boards** (decided for the owner, who agreed, 2026-12-26). A board lights only the side it looks to, and a T board would grow and move holes in metal. A mark says where a point is and which part it is on. Whether the whole arm glows is decided with the skin: it takes some 20 lights a link close behind it, on the plug each board has, and changes no board ([why, with figures](lights.md)).
 
 | Recorded | Where it is sensed | Read by |
 |---|---|---|
