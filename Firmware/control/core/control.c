@@ -7,6 +7,7 @@
 #include "joints.h"
 #include "lines.h"
 #include "rule.h"
+#include "tool.h"
 
 #define STUCK_CYCLES 5                          // so long nothing gets through on a line, and it counts as broken
 #define STEP_CYCLES 100                         // so long all joints may take for each step of switching on
@@ -34,9 +35,9 @@ static struct {
     int32_t target[JOINTS];
     unsigned cycle;
     int strangers, left_out;
-    bool counted[OWN_BOARDS];                   // the boards that were there when the arm was switched on
+    bool counted[OWN_BOARDS];                   // the boards that have been there since the arm was switched on
     why_t halts;                                // the arm comes to a stand on its path because of this, and because of that board
-    int halts_for;
+    int halts_for, halts_detail;
 } now;
 
 void control_start(void) {
@@ -45,6 +46,7 @@ void control_start(void) {
     lines_start();
     joints_start();
     boards_start();
+    tool_start();
     rule_tool((const int32_t[3]) {0});
     path_start(now.target);
     port_gates(true);
@@ -138,20 +140,36 @@ static void look_at_the_boards(void) {
                 stop(WHY_KNOCK, b, boards[b].detail);
             }
         }
+        bool there = boards[b].state == BOARD_THERE;
+        now.counted[b] = there || (now.counted[b] && b != AT_TOOL);     // a tool may lose its power on purpose: look_at_the_tool() knows
         if (now.halts != WHY_NOTHING) {
             continue;
-        } else if (boards[b].state == BOARD_THERE && boards[b].alarm == ALARM_HOT) {
+        } else if (there && boards[b].alarm == ALARM_HOT) {
             now.halts = WHY_HOT;
             now.halts_for = b;
-        } else if (now.counted[b] && boards[b].state != BOARD_THERE) {
+            now.halts_detail = boards[b].detail;
+        } else if (now.counted[b] && !there) {
             now.halts = WHY_BOARD;
             now.halts_for = b;
+            now.halts_detail = 0;
         }
     }
+}
+
+// A tool that comes loose, or is another one than the path was made for, brings the arm to a stand on its path as well. While the arm stands it may be changed
+static void look_at_the_tool(void) {
+    if (now.state == ON && now.halts == WHY_NOTHING && path_moves() && !tool_fits()) {
+        now.halts = WHY_TOOL;
+        now.halts_for = NOBODY;
+        now.halts_detail = tool.state;
+    }
+}
+
+static void halt_further(void) {
     if (now.halts != WHY_NOTHING) {
         path_halt();
         if (!path_moves()) {
-            stop(now.halts, now.halts_for, boards[now.halts_for].detail);
+            stop(now.halts, now.halts_for, now.halts_detail);
         }
     }
 }
@@ -208,6 +226,7 @@ void control_cycle(void) {
     now.cycle++;
     lines_cycle();
     boards_cycle(now.cycle, look());
+    tool_cycle();
     joints_cycle();
     for (int line = 0; line < LINES; line++) {
         if (lines_stuck(line) >= STUCK_CYCLES) {
@@ -235,6 +254,7 @@ void control_cycle(void) {
     case SWITCHING_ON:
         look_at_the_joints();
         look_at_the_boards();
+        halt_further();
         if (now.state == SWITCHING_ON) {
             switch_on_further();
         }
@@ -242,6 +262,8 @@ void control_cycle(void) {
     case ON:
         look_at_the_joints();
         look_at_the_boards();
+        look_at_the_tool();
+        halt_further();
         if (now.state == ON) {
             path_cycle(now.target);
         }
@@ -314,8 +336,8 @@ bool control_gates(bool yes) {
     return true;
 }
 
-bool control_tool(const int32_t *tip) {
-    if (path_moves()) {
+bool control_tool(const int32_t *tip, int kind) {
+    if (path_moves() || !tool_tell(kind)) {
         return false;
     }
     rule_tool(tip);
@@ -325,7 +347,10 @@ bool control_tool(const int32_t *tip) {
 
 path_answer_t control_path(const int32_t *point, bool tested, bool last, int *joint) {
     *joint = NOBODY;
-    return now.state == ON ? path_add(point, tested, last, joint) : PATH_NOT_NOW;
+    if (now.state != ON) {
+        return PATH_NOT_NOW;
+    }
+    return tool_fits() ? path_add(point, tested, last, joint) : PATH_OTHER_TOOL;
 }
 
 bool control_forget_path(void) {

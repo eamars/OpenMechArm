@@ -1,13 +1,19 @@
-"""Our own boards on their line, CAN C: each runs its own firmware (Firmware/t-board), built for the PC, and feels, warms up and shines as it would in the arm.
+"""Our own boards on their line, CAN C, and the tool on its line behind the forearm board: each runs its own firmware (Firmware/), built for the PC, and feels,
+warms up and shines as it would in the arm.
 
     own = OwnBoards(arm, line)                  # Board() of control_board.py makes them, board.own, unless told not to; they start with the arm's power
     own["T board at J2"].alive = False          # its processor has stopped
     own["T board at J2"].warm = [75.0, 25.0]    # °C at its two sensors
     own["T board at J2"].lights                 # (red, green, blue, how bright of 31), as its lights show it now
     own["T board at J2"].pictures               # when it gave its camera a pulse, s
+    own.mount.put_on("hotend")                  # a tool of arm/buses.toml on the flange, its ring shut. put_on(None) takes it off
+    own.mount.ring = False                      # the ring is not shut any more
+    own.mount.wire = "broken"                   # or "metal", of "tool present"
+    own.mount.power                             # whether the 24 V is on. The circuit gives it only while a tool is there and its ring is shut
+    own.tool                                    # the board in the tool, or None
 
 What the motion sensor feels comes from the arm that moves in the simulator: its link's turning and pushing at the place of the board, gravity in it, with
-the sensor's own offset and lying a little askew. Not in here: the time from the edge to the sample, noise, a board that shakes on its screws.
+the sensor's own offset and lying a little askew. What the tool weighs is not in here: that is the arm's model. Nor are the time from the edge to the sample, noise, a board that shakes on its screws.
 """
 
 from __future__ import annotations
@@ -25,14 +31,16 @@ import numpy as np
 import bus_arm  # noqa: F401  (it knows the way to arm/)
 import bought
 import buses
-from can_bus import Frame
+from can_bus import Frame, Line
 
 REPO = Path(__file__).resolve().parents[1]
 STARTS = 0.1                    # s from its power until its firmware runs (assumed)
 SAMPLES = 0.002                 # s between two samples of the motion sensor
 ASKEW, OFF = 2.0, 0.012         # degrees and g: how a sensor sits, and what it reads at rest (ST: 12 mg), at most
+TOOL_AT = np.array([0.0, 0.0, 0.03])        # m from the tool face: where a tool's board sits (assumed)
 G = 9.81
 SEND, DOES = CFUNCTYPE(c_bool, c_int, c_int, POINTER(c_uint8)), CFUNCTYPE(None, c_int, c_int)
+DROP, POWER = CFUNCTYPE(None), CFUNCTYPE(None, c_bool)
 
 
 class Frame_(ctypes.Structure):
@@ -41,6 +49,10 @@ class Frame_(ctypes.Structure):
 
 class Senses(ctypes.Structure):
     _fields_ = [("warm", c_int16 * 2), ("volts", c_uint16), ("amps", c_int16)]
+
+
+class MountSenses(ctypes.Structure):
+    _fields_ = [("ohms", c_int32), ("volts", c_uint16), ("amps", c_int16)]
 
 
 @lru_cache(None)
@@ -57,9 +69,19 @@ def firmware(which, program="t-board"):
         except PermissionError:                 # another program has just made it, and uses it
             fresh.unlink()
     lib = ctypes.CDLL(str(own))
-    lib.board_start.argtypes, lib.board_frame.argtypes = [c_int32], [POINTER(Frame_)]
-    lib.board_felt.argtypes, lib.board_tick.argtypes = [c_int16 * 3, c_int16 * 3], [c_uint32, POINTER(Senses)]
+    lib.board_frame.argtypes, lib.board_felt.argtypes, lib.board_tick.argtypes = [POINTER(Frame_)], [c_int16 * 3, c_int16 * 3], [c_uint32, POINTER(Senses)]
+    if program == "t-board":
+        lib.t_board_start.argtypes = [c_int32, c_uint32]
+    elif program == "tool":
+        lib.tool_start.argtypes = [c_uint8, c_uint32]
+    else:
+        lib.forearm_start.argtypes, lib.forearm_frame.argtypes, lib.forearm_tool_frame.argtypes = [c_uint32], [POINTER(Frame_)], [POINTER(Frame_)]
+        lib.forearm_tick.argtypes = [c_uint32, POINTER(Senses), POINTER(MountSenses)]
     return lib
+
+
+def framed(frame):
+    return Frame_(frame.id, len(frame.data), (c_uint8 * 8)(*frame.data))
 
 
 def turned(v):
@@ -75,15 +97,17 @@ def cross(a, b):
 
 
 class OwnBoard:
-    def __init__(self, own, k, about, place, on):
-        self.own, self.k, self.name, self.ohms = own, k, about["name"], about["ohms"]
-        self.place, self.on, self.firmware = place, on, firmware(k)
+    """What every one of them has and does, and the T board with it."""
+
+    def __init__(self, own, k, about, place, on, line=None, program="t-board"):
+        self.own, self.k, self.name, self.ohms, self.number = own, k, about["name"], about.get("ohms"), 1000 + k
+        self.place, self.on, self.firmware = place, on, firmware(k, program)
         chance = np.random.default_rng(k)
         self.sits = turned(np.radians(chance.uniform(-ASKEW, ASKEW, 3)))        # the sensor in its board, which lies along the axes of its link
         self.off = chance.uniform(-OFF, OFF, 3)
         self.alive, self.runs, self.warm, self.since = True, False, [25.0, 25.0], 0.0
         self.lights, self.fan, self.pictures, self.beats, self.restarts, self.hit = (0, 0, 0, 0), False, [], [], 0, np.zeros(3)
-        self.port = own.line.join(self.name, self._hear)
+        self.port = (line or own.line).join(self.name, self._hear)
         self._keep = SEND(self._send), DOES(self._does)
 
     # ---- power and program
@@ -96,16 +120,21 @@ class OwnBoard:
             self.lights, self.fan = (0, 0, 0, 0), False
 
     def _begin(self):
+        if not self.port.on:
+            return                                              # the power went again before it had started
         self.since, self.runs = self.own.arm.clock.now, True
         self.firmware.pc_board(*self._keep)
-        self.firmware.board_start(self.ohms)
+        self._start()
+
+    def _start(self):
+        self.firmware.t_board_start(self.ohms, self.number)
 
     def _send(self, cob, size, data):
         return len(self.port.waiting) < self.port.room and self.port.send(Frame(cob, bytes(data[:size])))
 
     def _hear(self, frame):
         if self.alive and self.runs:
-            self.firmware.board_frame(Frame_(frame.id, len(frame.data), (c_uint8 * 8)(*frame.data)))
+            self.firmware.board_frame(framed(frame))
 
     def _does(self, what, value):
         now = self.own.arm.clock.now
@@ -138,32 +167,142 @@ class OwnBoard:
             both = [np.clip(np.round(v / one), -32768, 32767).astype(int) for v, one in ((turn, counts[0]), (push, counts[1]))]
             self.firmware.board_felt(*((c_int16 * 3)(*v) for v in both))
 
+    def _amps(self):
+        """What goes to the joint beside it for what that does to the arm, or from the forearm board to the three of the wrist: no losses in it."""
+        fed = self.own.arm.joints[self.k:self.k + 1] if self.k < 3 else self.own.arm.joints[3:]
+        return sum(abs(j.motor.torque * j.motor.speed) for j in fed) / max(self.own.volts, 1.0)
+
     def _tick(self):
         if self.alive and self.runs:
-            j = self.own.arm.joints[self.k]
-            amps = abs(j.motor.torque * j.motor.speed) / max(self.own.volts, 1.0)          # what it does to the arm: no losses in it
-            senses = Senses((c_int16 * 2)(*(round(w * 10) for w in self.warm)), round(self.own.volts * 100), round(amps * 100))
-            self.firmware.board_tick(round((self.own.arm.clock.now - self.since) * 1000), senses)
+            self._goes_on(round((self.own.arm.clock.now - self.since) * 1000),
+                          Senses((c_int16 * 2)(*(round(w * 10) for w in self.warm)), round(self.own.volts * 100), round(self._amps() * 100)))
+
+    def _goes_on(self, ms, senses):
+        self.firmware.board_tick(ms, senses)
+
+
+class ForearmBoard(OwnBoard):
+    def __init__(self, own, k, about, place, on, tool_line):
+        super().__init__(own, k, about, place, on, program="forearm-board")
+        self.tool_port = tool_line.join(self.name, self._hear_tool)
+        self._keep_too = SEND(self._send_tool), DROP(self.tool_port.take_back), POWER(own.mount.switch)
+
+    def power(self, on):
+        self.tool_port.on = on
+        self.own.mount.switch(False)                            # its pin rests so
+        super().power(on)
+
+    def _does(self, what, value):
+        if what == 0:
+            self.own.mount.switch(False)
+        super()._does(what, value)
+
+    def _start(self):
+        self.firmware.pc_forearm(*self._keep_too)
+        self.firmware.forearm_start(self.number)
+
+    def _hear(self, frame):
+        if self.alive and self.runs:
+            self.firmware.forearm_frame(framed(frame))
+
+    def _hear_tool(self, frame):
+        if self.alive and self.runs:
+            self.firmware.forearm_tool_frame(framed(frame))
+
+    def _send_tool(self, cob, size, data):
+        return len(self.tool_port.waiting) < self.tool_port.room and self.tool_port.send(Frame(cob, bytes(data[:size])))
+
+    def _goes_on(self, ms, senses):
+        mount = self.own.mount
+        self.firmware.forearm_tick(ms, senses, MountSenses(mount.misread or mount.ohms, 2400 * mount.power, 20 * mount.power))
+
+
+class ToolBoard(OwnBoard):
+    def __init__(self, own, k, about, place, on, line, kind):
+        super().__init__(own, k, about, place, on, line=line, program="tool")
+        self.kind, self.number = kind, 5000 + kind
+
+    def _start(self):
+        self.firmware.tool_start(self.kind, self.number)
+
+    def _amps(self):
+        return 0.0
+
+
+class Mount:
+    """The tool mount: which tool is on, the ring, the wire that tells, and the switch of the tool's 24 V with the circuit that has the last word."""
+
+    def __init__(self, own):
+        self.own, self.name, self._ring, self._wire, self.wished, self.power = own, None, True, "good", False, False
+        self.misread = None                                     # ohms the forearm board reads by mistake; the circuit does not
+        self.present, self.tools = own.text["present"], {t["name"]: t for t in own.text["tool"]}
+
+    def put_on(self, name, ring=True, ohms=None, kind=None):
+        """ohms and kind: when they are not what this tool should have."""
+        self._sees(None)
+        self.name, self._ring, self.own.tool = name, ring, None
+        self.itself = ohms or name and self.tools[name]["ohms"]
+        if name and self.tools[name]["speaks"]:
+            self.own.tool = self.own.tool_board(kind or self.tools[name]["kind"])
+        self._sees()
+
+    ring = property(lambda self: self._ring, lambda self, shut: (setattr(self, "_ring", shut), self._sees()))
+    wire = property(lambda self: self._wire, lambda self, how: (setattr(self, "_wire", how), self._sees()))
+
+    @property
+    def ohms(self):
+        if self._wire == "metal":
+            return 0
+        if self._wire == "broken" or self.name is None:
+            return 10_000_000
+        return self.itself + (0 if self._ring else self.present["ring"])
+
+    def switch(self, on):
+        self.wished = on
+        self._sees()
+
+    def _sees(self, ohms=0):
+        """By circuit: within a moment, whatever any program says."""
+        ohms = self.ohms if ohms == 0 else self.present["open"] + 1
+        power = self.wished and self.present["metal"] < ohms < self.present["ring"] * 3 / 4
+        if power != self.power:
+            self.power = power
+            if self.own.tool:
+                self.own.tool.power(power)
 
 
 class OwnBoards:
     def __init__(self, arm, line):
         """The controller has to have joined the line before: it sits at its head."""
         self.arm, self.line, self.text, self.volts = arm, line, buses.load(), 0.0
+        self.tool_line, self.tool, self.mount, self._tool_boards = Line(arm.clock, self.text["tool_line"]["line"]), None, None, {}
+        self.mount = Mount(self)
         shapes = {s["name"]: s for s in bought.shapes(("boards",))}
         stands = mujoco.MjData(arm.model)
         mujoco.mj_forward(arm.model, stands)                    # the arm as drawn
         self.all = []
         for k, about in enumerate(self.text["board"]):
+            if "shape" not in about:
+                self.tool_at = k, about
+                continue
             shape = shapes[about["shape"]]
             on = 0 if shape["on"] == "bench" else arm.model.body(f"link{shape['on'][1:]}").id
             place = stands.xmat[on].reshape(3, 3).T @ (bought.centre(shape) / 1000 - stands.xpos[on])
-            self.all.append(OwnBoard(self, k, about, place, on))
+            self.all.append(OwnBoard(self, k, about, place, on) if about["kind"] == "T board" else ForearmBoard(self, k, about, place, on, self.tool_line))
         own = self.text["own"]
         self.counts = own["turn"], own["push"] / 1000
         arm.beside.append(self)
         arm.clock.every(0.001, self._tick)
         arm.clock.every(SAMPLES, self._sample, first=SAMPLES * 0.75)        # between two syncs: the edge of the beat sets it
+
+    def tool_board(self, kind):
+        """The board in a tool: one for each kind, as long as the program runs."""
+        if kind not in self._tool_boards:
+            k, about = self.tool_at
+            board = ToolBoard(self, k + kind, about, TOOL_AT, self.arm.model.body("tool").id, self.tool_line, kind)
+            board.port.on = False
+            self._tool_boards[kind] = board
+        return self._tool_boards[kind]
 
     def __getitem__(self, name):
         return next(b for b in self.all if b.name == name)
@@ -174,12 +313,15 @@ class OwnBoards:
             for b in self.all:
                 b.power(volts > 0)
 
+    def _all(self):
+        return [*self.all, self.tool] if self.tool else self.all
+
     def _tick(self):
-        for b in self.all:
+        for b in self._all():
             b._tick()
 
     def _sample(self):
-        if any(b.alive and b.runs for b in self.all):
+        if any(b.alive and b.runs for b in self._all()):
             mujoco.mj_rnePostConstraint(self.arm.model, self.arm.data)
-            for b in self.all:
+            for b in self._all():
                 b._sample(self.counts)

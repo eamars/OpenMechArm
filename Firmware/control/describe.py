@@ -61,7 +61,7 @@ def said():
     """The messages as C has them in memory, which is also how they go over the line, and the words behind their numbers."""
     text = buses.load()
     out = ["// Written by Firmware/control/describe.py from arm/buses.toml. Change it there.", "#pragma once", "#include <stdint.h>", ""]
-    for of, start in (("state", ""), ("why", "WHY_"), ("ask", "ASK_"), ("asked", "ASKED_"), ("path", "PATH_"), ("watch", "WATCH_"), ("no", "NO_"), ("sides", "SIDES_"), ("board", "BOARD_")):
+    for of, start in (("state", ""), ("why", "WHY_"), ("ask", "ASK_"), ("asked", "ASKED_"), ("path", "PATH_"), ("watch", "WATCH_"), ("no", "NO_"), ("sides", "SIDES_"), ("board", "BOARD_"), ("tool", "TOOL_")):
         out.append(f"typedef enum {{ {', '.join(start + name(word) for word in text['says'][of])} }} {'path_answer' if of == 'path' else of}_t;")
     for message, (kind, fields) in buses.messages(text).items():
         out += ["", f"#define {name(message)}_KIND {kind}", "typedef struct __attribute__((packed)) {"]
@@ -107,7 +107,7 @@ def described():
             raise ValueError(f"{ms} ms is no whole number of cycles of {period} ms")
         return ms // period
 
-    out = ["// Written by Firmware/control/describe.py from arm/ and EYOU's EDS file. Change it there.", "#pragma once", '#include "joints.h"', ""]
+    out = ["// Written by Firmware/control/describe.py from arm/ and EYOU's EDS file. Change it there.", "#pragma once", "#include <stdbool.h>", '#include "joints.h"', ""]
     for key, value in (("JOINTS", len(joints)), ("PULSES", text["joint"]["pulses"]), ("LINES", len(lines)), ("JOINT_LINES", len(lines) - 1), ("OWN_LINE", lines.index(text["own"]["line"])), ("PERIOD_MS", period), ("MISSES", text["cycle"]["misses"]), ("OUR_NODE", text["controller"]["node"]),
                        ("HEARTBEAT_CYCLES", cycles(text["controller"]["heartbeat"])), ("BRAKE_OPENS_CYCLES", cycles(text["joint"]["brake_opens"])),
                        ("HEARTBEAT_WATCH", f"0x{next(s['value'] for s in joints[0]['settings'] if s['is'] == 'watch'):X}"),
@@ -125,6 +125,8 @@ def described():
             out.append(f"#define {name(value)}_AT {at}")
             at += bits // 8
     steps = [pdo_steps(j["node"], telegrams) + [(*s["at"], round(j["of_rated"] * 1e6), SHARE) if s["value"] is None else (*s["at"], s["value"], CHECK) for s in j["settings"]] for j in joints]
+    out += [f"#define TOOLS {len(text['tool'])}", "// what a tool says it is; the resistor in it; whether it has a board that says so too", "static const struct {", "    uint8_t kind;", "    int32_t ohms;", "    bool speaks;",
+            "} OUR_TOOL[TOOLS] = {" + ", ".join(f"{{{t['kind']}, {t['ohms']}, {'true' if t['speaks'] else 'false'}}}" for t in text["tool"]) + "};", ""]
     out += [f"#define STEPS {len(steps[0])}", "", "// number, line, turning limits and the furthest way in one cycle, in pulses", "static const joint_about_t JOINT[JOINTS] = {"]
     for j in joints:
         low, high = (round(x / 360 * text["joint"]["pulses"]) for x in j["limit"])

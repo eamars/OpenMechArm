@@ -1,5 +1,4 @@
-// The T board: it feels, lights and gives a camera its pulse. Nothing that moves or stops the arm hangs on it. Hardware/boards/t-board/README.md is what it has to do,
-// arm/buses.toml, [own], what it says.
+// What every board of ours on the arm and in the tools does: it feels, lights, cools itself and gives a camera its pulse. arm/buses.toml, [own], is what it says.
 //
 // The chip's layer calls all of this from one task.
 #pragma once
@@ -9,7 +8,7 @@
 #include "device.h"
 #include "own.h"
 
-void board_start(int32_t ohms);                             // of the resistor in its plug: none that is known, and it stays silent
+void board_start(uint8_t node, uint8_t kind, uint32_t number);      // node 0: it does not know where it is, stays silent and says so with its lights
 void board_frame(const frame_t *frame);                     // every frame heard
 void board_felt(const int16_t turn[3], const int16_t push[3]);      // every sample of the motion sensor, in its own counts
 void board_tick(uint32_t ms, const senses_said_t *senses);  // every millisecond, with what its eight inputs say

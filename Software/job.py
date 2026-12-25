@@ -1,11 +1,11 @@
 """A job on its way to its end: a path that has been tried, kept in a folder, so that a program that starts anew knows what to go on with.
 
-    job = Job.kept(folder, path, tip, stages)       writes it. path = what planner.tried() gave; stages as it was given to that: the print's shape as it grows
+    job = Job.kept(folder, path, tip, stages, tool) writes it. path = what planner.tried() gave; stages as it was given to that: the print's shape as it grows
     runner = Runner(link, folder, lead_back)        at any time, also when the job is half done
     runner.tick()                                   every few milliseconds, after link.tick(). runner.says = what goes on, in words; runner.done
 
 The runner never sets the joints up and never switches them on: after a stop that is a person's to do. Once they are on again it leads the arm back to where the
-path was left and goes on from there. lead_back(from, to, heights) has to give a tried path between two postures in degrees, past the print as it is by then, or
+path was left and goes on from there. The tool the job was planned for has to be on the arm; the runner gives it its 24 V, and waits when another one is on. lead_back(from, to, heights) has to give a tried path between two postures in degrees, past the print as it is by then, or
 None when it finds none.
 
 What is kept: path.npz, written once; where.json, which path number on the board is this job's, and the point it has got to, once a second. The board knows that
@@ -35,14 +35,15 @@ class Job:
         self.folder = Path(folder)
         with np.load(self.folder / "path.npz") as kept:
             self.path, self.tip, self.mark = links.Path_(kept["pulses"], bool(kept["tested"])), kept["tip"].tolist(), int(kept["mark"])
+            self.tool = str(kept["tool"]) or None
             self._begins, self._heights = kept["begins"], kept["heights"]
 
     @classmethod
-    def kept(cls, folder, path, tip=(0.0, 0.0, 0.0), stages=()):
-        """tip = the tool's tip, seen from the tool face, mm: the board needs it for the speed rule."""
+    def kept(cls, folder, path, tip=(0.0, 0.0, 0.0), stages=(), tool=None):
+        """tip = the tool's tip, seen from the tool face, mm: the board needs it for the speed rule. tool = its name in arm/buses.toml, None = without one."""
         folder = Path(folder)
         folder.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(folder / "path.npz", pulses=path.pulses, tested=path.tested, tip=np.asarray(tip, float), mark=links.describe.mark(),
+        np.savez_compressed(folder / "path.npz", pulses=path.pulses, tested=path.tested, tip=np.asarray(tip, float), tool=tool or "", mark=links.describe.mark(),
                             begins=np.array([at for at, _ in stages], int), heights=np.array([heights for _, heights in stages], np.float32))
         (folder / "where.json").unlink(missing_ok=True)
         return cls(folder)
@@ -113,11 +114,7 @@ class Runner:
             self._run(path, self.where["number"], first, "goes on along its path")
             return
         if not self._tip:                                       # it may have been another tool's
-            if self._doing != "tool":
-                link.ask("tool", [round(x * 1000) for x in self.job.tip])
-                self._doing = "tool"
-            elif link.answer is not None:
-                self._tip, self._doing = link.answer == "done", None
+            self._see_to_the_tool()
             return
         stands, point = np.array(report["target"]) / links.PULSES * 360, path.pulses[max(first, 0)] / links.PULSES * 360
         if np.abs(stands - point).max() > NEXT_TO:
@@ -131,6 +128,21 @@ class Runner:
         number = report["path"] % (2**32 - 1) + 1
         self._keep(number, first)
         self._run(path, number, max(first, 0), "goes along its path")
+
+    def _see_to_the_tool(self):
+        link, wants = self.link, self.job.tool
+        on, state = (link.tool["name"], link.tool["state"]) if link.tool else (None, "unseen")
+        if self._doing:
+            if link.answer is not None:
+                self._tip, self._doing = self._doing == "tool" and link.answer == "done", None
+        elif on != wants or state not in (("off", "on") if wants else ("none", "unseen")):
+            self.says = f"waits for {'the ' + wants if wants else 'the tool to be taken off'}: {link.tool_words}"
+        elif state == "off":
+            link.ask("tool power", [1])
+            self._doing = "tool power"
+        else:
+            link.plan_for(wants, self.job.tip)
+            self._doing = "tool"
 
     def _run(self, path, number, first, says):
         self.link.run(path, first=first, number=number)

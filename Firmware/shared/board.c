@@ -22,14 +22,12 @@ static struct {
     int until_picture;                      // beats
 } now;
 
-void board_start(int32_t ohms) {
+void board_start(uint8_t node, uint8_t kind, uint32_t number) {
     memset(&now, 0, sizeof now);
     now.look.look = LOOK_RESTS;
-    for (int b = 0; b < OWN_BOARDS; b++) {
-        if (ohms > BOARD[b].ohms / 5 * 4 && ohms < BOARD[b].ohms / 4 * 5) {
-            now.known = true;
-            device_start(BOARD[b].node);
-        }
+    now.known = node != 0;
+    if (now.known) {
+        device_start(node, kind, number);
     }
 }
 

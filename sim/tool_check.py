@@ -1,0 +1,279 @@
+"""Does the arm know which tool is on, refuse a wrong or loose one, and does a broken tool leave everything else alone?
+
+Run:  python sim/tool_check.py        one line for each check; about ten seconds
+
+The tool, the forearm board, the control board and the computer run their own programs (Firmware/, Software/); the tool mount with its ring, the wire that names the
+tool and the switch of the 24 V are the simulator's (sim/own_boards.py). Which tools there are: arm/buses.toml, "tool". Tools are put on by hand here.
+"""
+
+from __future__ import annotations
+
+import struct
+import sys
+import tempfile
+from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
+
+from boards_check import NAMES, TEXT, beside_the_path, states, why
+from bus_arm import Arm, arm_model
+from bus_check import HOME, PULSES, standing, swing, until
+from can_bus import Frame
+from control_board import Board, build, buses, link
+
+import job as jobs  # noqa: E402  (control_board.py knows the way to Software/)
+
+TIP = (0.0, 0.0, 60.0)
+said = []
+
+
+def say(good, line):
+    said.append((bool(good), line))
+
+
+def up(tool=None, **how):
+    """The arm, its joints set up and switched on, with this tool on and nothing said about it."""
+    arm = Arm(start=HOME)
+    board = Board(arm)
+    if tool:
+        board.own.mount.put_on(tool, **how)
+    arm.power(48.0)
+    arm.clock.run(2.2)
+    assert board.set_up() and board.switch_on(), board.why
+    return arm, board
+
+
+def working(tool="hotend"):
+    """The same, the tool with its power, the arm on its way."""
+    arm, board = up(tool)
+    assert board.ask("tool power", [1])
+    until(arm, lambda: board.link.tool["state"] == "on")
+    assert board.plan_for(tool, TIP), board.link.tool_words
+    board.follow(swing)
+    arm.clock.run(1.7)
+    assert board.tell().moves, board.link.refused
+    return arm, board
+
+
+def tries(arm, board):
+    """What becomes of a path now: "" when it is taken."""
+    board.follow(lambda t, stands=arm.angles(): stands, seconds=0.1)
+    arm.clock.run(0.8)
+    return board.refused or ("not taken" if board.link.running else "")
+
+
+def by_hand(arm, mount, tool):
+    """Ring open, the old one off, the new one on, ring shut: quicker than any hand. Says whether the 24 V went as the ring opened."""
+    mount.ring = False
+    cut = not mount.power
+    arm.clock.run(0.05)
+    mount.put_on(None)
+    arm.clock.run(0.05)
+    mount.put_on(tool, ring=False)
+    arm.clock.run(0.05)
+    mount.ring = True
+    arm.clock.run(0.05)
+    return cut
+
+
+def is_on(board):
+    tool = board.link.tool
+    return tool["state"], tool["name"]
+
+
+# ---- by hand
+def put_on_by_hand():
+    arm, board = up()
+    mount = board.own.mount
+    free = tries(arm, board)
+    say(is_on(board) == ("none", None) and free == "" and not board.own["forearm board"].tool_port.waiting, f"without a tool the computer is told so, and a path for the bare arm is taken; {board.link.tool_words}")
+    mount.put_on("hotend", ring=False)
+    arm.clock.run(0.1)
+    loose, asked = is_on(board)[0], board.ask("tool power", [1])
+    say(loose == "loose" and not asked and tries(arm, board) == "other tool" and not mount.power, f"a tool whose ring is not shut gets no 24 V, and no path is taken; {board.link.tool_words}")
+    mount.ring = True
+    arm.clock.run(0.3)
+    off = is_on(board) == ("off", "hotend") and not mount.power
+    say(off and tries(arm, board) == "other tool", f"ring shut: its resistor names it, the 24 V stays off until it is asked for, and a path for the bare arm is not taken any more; {board.link.tool_words}")
+    asked = board.ask("tool power", [1])
+    took = until(arm, lambda: board.link.tool["state"] == "on")
+    now = board.link.tool
+    say(asked and mount.power and now["said"] == "hotend" and now["number"] == board.own.tool.number and now["volts"] == 2400,
+        f"asked for, it has its 24 V, and after {took:.2f} s has said itself that it is a hotend, number {now['number']}")
+    right, wrong = board.plan_for("hotend", TIP), board.plan_for("gripper", TIP)
+    say(not wrong and right and tries(arm, board) == "", "paths for the hotend are taken; a plan for the gripper is not, and changes nothing")
+    cut = by_hand(arm, mount, "gripper")
+    arm.clock.run(1.5)
+    say(cut and board.state == "on" and is_on(board) == ("off", "gripper") and not mount.power and tries(arm, board) == "other tool",
+        "changed by hand while the arm stands: the 24 V is gone as the ring opens and does not come back by itself, the arm stays on, and the hotend's paths are not taken")
+    good = board.ask("tool power", [1]) and until(arm, lambda: is_on(board) == ("on", "gripper")) < 1.0 and board.plan_for("gripper", TIP)
+    say(good and tries(arm, board) == "", "asked for once more, the gripper has its 24 V, and its paths are taken")
+    by_hand(arm, mount, "touch probe")
+    good = board.ask("tool power", [1]) and until(arm, lambda: is_on(board) == ("on", "touch probe")) < 1.0 and board.plan_for("touch probe", TIP)
+    say(good and tries(arm, board) == "", "a tool without a board of its own is known by its resistor alone")
+
+
+def wrong_tools():
+    arm, board = up("hotend", ohms=3300)
+    arm.clock.run(0.2)
+    say(is_on(board)[0] == "stranger" and not board.ask("tool power", [1]) and not board.plan_for("hotend", TIP) and tries(arm, board) == "other tool" and not board.own.mount.power,
+        f"a resistor none of ours has: no 24 V, no path; {board.link.tool_words}")
+    arm, board = up("hotend", kind=17)
+    board.ask("tool power", [1])
+    arm.clock.run(0.6)
+    say(is_on(board)[0] == "other" and not board.plan_for("hotend", TIP) and not board.plan_for("gripper", TIP) and tries(arm, board) == "other tool", f"resistor and tool disagree: no path; {board.link.tool_words}")
+    arm, board = up("hotend")
+    tool = board.own.tool
+    send = tool._send
+    old = lambda cob, size, data: send(cob, size, (type(data.contents) * 8)(*bytes(data[:4]), 1, 2, 3, 4)) if cob & 0x780 == 0x580 and data[3] == 3 else send(cob, size, data)
+    tool._keep = (type(tool._keep[0])(old), tool._keep[1])
+    board.ask("tool power", [1])
+    arm.clock.run(0.6)
+    say(is_on(board)[0] == "other" and not board.plan_for("hotend", TIP) and board.link.boards["tool"]["state"] == "other", f"a tool with older firmware is not started: no path; {board.link.tool_words}")
+
+
+def job_waits_for_its_tool():
+    arm, board = up("gripper")
+    path = link.Path_(np.round(np.array([swing(n * board.period) for n in range(1501)]) / 360 * PULSES), tested=True)
+    with tempfile.TemporaryDirectory() as folder:
+        jobs.Job.kept(folder, path, TIP, tool="hotend")
+        runner = jobs.Runner(board.link, folder, lambda *_: None)
+        arm.clock.every(0.005, runner.tick)
+        arm.clock.run(0.5)
+        waits, still = runner.says, not board.own.mount.power and not board.tell().moves
+        by_hand(arm, board.own.mount, "hotend")
+        arm.clock.run(1.8)
+        goes = board.own.mount.power and board.tell().moves
+        until(arm, lambda: runner.done, 5.0)
+    say(still and waits.startswith("waits for the hotend") and goes and runner.done, f"a job for the hotend finds the gripper: it {waits}. With the hotend on it gives it its 24 V and goes to its end")
+
+
+# ---- while the arm works
+def comes_loose():
+    for name, breaks, cuts, words in (("the ring opens", lambda own: setattr(own.mount, "ring", False), True, "lock ring is not shut"),
+                                      ("the wire that names the tool breaks", lambda own: setattr(own.mount, "wire", "broken"), True, "no tool is on"),
+                                      ("that wire touches metal", lambda own: setattr(own.mount, "wire", "metal"), True, "touches the arm's metal"),
+                                      ("the tool's processor stops", lambda own: setattr(own.tool, "alive", False), False, "does not answer"),
+                                      ("the tool's line is cut", lambda own: own.tool_line.cut("forearm board"), False, "does not answer")):
+        arm, board = working()
+        breaks(board.own)
+        at_once = not board.own.mount.power
+        took = until(arm, lambda: standing(arm))
+        arm.clock.run(0.05)
+        good = took < 1.3 and beside_the_path(arm) < 0.05 and not any(m.fell for m in arm.motors) and words in board.why
+        say(good and at_once == cuts and states(board) == ["there"] * len(NAMES),
+            f"{name}{', and the 24 V is gone with it' if at_once else ''}: the arm comes to a stand on its path and is on its brakes after {took:.2f} s; {board.why}")
+    arm, board = working()
+    board.own.mount.wire = "broken"
+    arm.clock.run(0.003)
+    board.own.mount.wire = "good"
+    arm.clock.run(1.0)
+    say(standing(arm) and board.why, f"a contact that lets go for 3 ms takes the 24 V away for that long: the tool starts anew, and the arm stands{why(board)}")
+
+
+def misread_and_unseen():
+    arm, board = working()
+    board.own.mount.misread = 50
+    arm.clock.run(0.003)
+    board.own.mount.misread = None
+    arm.clock.run(0.5)
+    say(board.state == "on" and board.tell().moves, f"the wire is misread for 3 ms, as beside a motor: the arm goes on{why(board)}")
+    arm, board = working()
+    board.own.line.cut(NAMES[2])
+    until(arm, lambda: standing(arm))
+    by_hand(arm, board.own.mount, "gripper")
+    names = set()
+    arm.clock.every(0.002, lambda: names.add(is_on(board)))
+    board.own.line.mend()
+    arm.clock.run(1.0)
+    say(names == {("unseen", None), ("off", "gripper")}, "a tool changed while the forearm board could not be heard: once it is, the new one is known, and the old one is not taken for it even for a moment")
+    arm, board = working()
+    board.alive = False
+    arm.clock.run(0.5)
+    mount = board.own.mount
+    mount.ring = False
+    arm.clock.run(0.1)
+    mount.ring = True
+    arm.clock.run(0.5)
+    say(not mount.power, "ring opened and shut while the control board hangs: the 24 V stays off")
+
+
+def leaves_the_others_alone():
+    arm, board = working()
+    own, line, seen = board.own, board.own.line, []
+    chance = np.random.default_rng(2)
+    ids = [0x000, 0x080, 0x201, 0x60B, 0x77F, 0x27F, 0x18B, 0x08F, 0x18F, 0x28F, 0x38F, 0x60F, 0x70F]
+    line.watch.append(lambda now, who, f: seen.append((now, who, f.id)))
+    began, used = arm.clock.now, line.used
+
+    def babbles():
+        while len(own.tool.port.waiting) < own.tool.port.room and own.mount.power:
+            own.tool.port.send(Frame(int(chance.choice(ids)), bytes(chance.integers(0, 256, 8).tolist())))
+    arm.clock.every(0.0001, babbles)
+    arm.clock.run(0.25)
+    share = (line.used - used) / (arm.clock.now - began)
+    arm.clock.run(1.5)
+    passed = [i for _, who, i in seen if who == "forearm board" and i & 0x7F != 14]
+    syncs = [t for t, who, i in seen if i == 0x080 and who == "controller"]
+    say(passed and all(i & 0x7F == 15 for i in passed) and len(passed) <= 4 * (len(syncs) + 1) and share < .45,
+        f"a tool that babbles, as sync, as leader, as everybody: only what is the tool's own comes through, {len(passed) / len(syncs):.1f} frames for each sync, and our line is busy {share * 100:.0f} % of the time")
+    say(states(board) == ["there"] * len(NAMES) and not any(m.fell for m in arm.motors) and (board.tell().moves or beside_the_path(arm) < 0.05), f"all other boards go on, and the arm {'goes on' if board.tell().moves else 'stands on its path'}{why(board)}")
+    arm, board = working()
+    board.own.tool_line.disturb = lambda frame: True
+    until(arm, lambda: standing(arm))
+    arm.clock.run(0.05)
+    good, refused = board.set_up() and board.switch_on(), None
+    arm.clock.run(0.2)
+    say(states(board) == ["there"] * len(NAMES) and good and "hotend" in board.link.tool_words, f"the tool's line is shorted: the arm comes to a stand, all other boards go on, and it can be switched on again; {board.link.tool_words}")
+
+
+def works_like_the_others():
+    arm, board = working()
+    late = np.array(board.own.tool.beats[-30:]) - np.array(board.own[NAMES[0]].beats[-30:])
+    say(0 < late.max() < 0.0004 and board.link.felt["have"] == 31, f"the tool's motion sensor is on the same beat, {late.max() * 1000:.2f} ms behind the arm's at most, and its values come with theirs")
+    board.own.tool.hit = np.array([3.0, 0.0, 0.0])
+    told = until(arm, lambda: board.link.report["why"])
+    until(arm, lambda: standing(arm))
+    say(board.why == "the tool felt a knock" and told < 0.01, f"a knock on the tool stops the arm after {told * 1000:.0f} ms; {board.why}")
+    arm, board = working()
+    power, own = [], board.own
+    arm.clock.every(0.001, lambda: power.append(own.mount.power))
+    board.restart()
+    arm.clock.run(1.0)
+    kept = all(power)
+    again = board.set_up() and board.switch_on() and board.plan_for("hotend", TIP)
+    say(kept and all(power) and again and tries(arm, board) == "", "the control board starts anew: the tool keeps its 24 V all the time, as a hot one needs its fan, and the arm can go on")
+    arm, board = working()
+    board.own["forearm board"]._does(0, 0)
+    gone = not board.own.mount.power
+    until(arm, lambda: standing(arm))
+    arm.clock.run(0.5)
+    say(gone and standing(arm) and "forearm board does not answer" in board.why and is_on(board) == ("off", "hotend"), f"the forearm board starts anew: the 24 V is gone and stays off, and the arm stands{why(board)}")
+
+
+CHECKS = (put_on_by_hand, wrong_tools, job_waits_for_its_tool, comes_loose, misread_and_unseen, leaves_the_others_alone, works_like_the_others)
+
+
+def found(k):
+    said.clear()
+    CHECKS[k]()
+    return list(said)
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    bad = 0
+    arm_model.meshes.parts()
+    for program in build.PROGRAMS:
+        build.pc(program)
+    with ProcessPoolExecutor(4) as pool:
+        for lines in pool.map(found, range(len(CHECKS))):
+            for good, line in lines:
+                bad += not good
+                print(("pass  " if good else "FAIL  ") + line, flush=True)
+    print("Verdict:", "FAIL" if bad else "pass")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

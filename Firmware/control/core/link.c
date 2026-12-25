@@ -7,6 +7,7 @@
 #include "control.h"
 #include "described.h"
 #include "port.h"
+#include "tool.h"
 #include "wire.h"
 
 #define POINTS_AT offsetof(points_message_t, angle)
@@ -44,7 +45,7 @@ static asked_t do_it(const ask_message_t *ask) {
     if (ask->mark != MARK) {
         return ASKED_OTHER_ARM;
     }
-    int32_t value[3];
+    int32_t value[4];
     memcpy(value, ask->value, sizeof value);
     switch (ask->what) {
     case ASK_NOTHING:
@@ -54,7 +55,7 @@ static asked_t do_it(const ask_message_t *ask) {
     case ASK_SWITCH_ON:
         return control_switch_on() ? ASKED_DONE : ASKED_NOT_NOW;
     case ASK_TOOL:
-        if (!control_tool(value)) {
+        if (!control_tool(value, value[3])) {
             return ASKED_NOT_NOW;
         }
         now.holds = false;
@@ -62,6 +63,8 @@ static asked_t do_it(const ask_message_t *ask) {
     case ASK_PICTURES:
         boards_pictures(value[0] < 0 || value[0] > 255 ? 0 : value[0]);
         return ASKED_DONE;
+    case ASK_TOOL_POWER:
+        return tool_power(value[0] != 0) ? ASKED_DONE : ASKED_NOT_NOW;
     case ASK_GATES:
         return control_gates(value[0] != 0) ? ASKED_DONE : ASKED_NOT_NOW;
     default:
@@ -165,6 +168,15 @@ static void say_board(int b) {
     say(BOARD_KIND, &out, sizeof out);
 }
 
+static void say_tool(void) {
+    const own_board_t *its = &boards[AT_TOOL];
+    const at_the_tool_said_t *at = &boards[AT_FOREARM_BOARD].at_the_tool;
+    bool speaks = its->state != BOARD_SILENT;
+    tool_message_t out = {.state = (uint8_t) tool.state, .kind = tool.kind, .said = speaks ? (uint8_t) its->kind : 0, .told = tool.told, .number = speaks ? its->number : 0,
+                           .ohms = at->ohms, .volts = at->volts, .amps = at->amps};
+    say(TOOL_KIND, &out, sizeof out);
+}
+
 // The sensors' values go on together, half a round after the sync they belong to: by then all boards have said theirs
 static void say_felt(uint32_t cycle) {
     if (cycle % SYNC_NUMBERS % MEAN != MEAN / 2) {
@@ -206,9 +218,11 @@ void link_cycle(void) {
     say_report(&arm);
     if (now.turn < JOINTS) {
         say_joint(&arm, now.turn);
-    } else {
+    } else if (now.turn < JOINTS + OWN_BOARDS) {
         say_board(now.turn - JOINTS);
+    } else {
+        say_tool();
     }
-    now.turn = (now.turn + 1) % (JOINTS + OWN_BOARDS);
+    now.turn = (now.turn + 1) % (JOINTS + OWN_BOARDS + 1);
     say_felt((uint32_t) arm.cycle);
 }

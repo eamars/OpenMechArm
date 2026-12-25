@@ -6,6 +6,8 @@
     link.tick(now)                      every few milliseconds, with the time in seconds. Everything is sent from here
 
     link.ask("set up")                  one thing at a time. link.answer is None until the board has answered
+    link.plan_for("hotend", tip)        the tool the next paths are for, None = none, and where its tip is, seen from the tool face, mm. It has to be on the arm:
+                                        link.tool says what is, link.tool_words the same for a person
     link.run(path)                      sends the path; link.running until the arm stands at its end, or link.refused, or link.state is no longer "on"
 
 What the messages are, and why nothing is confirmed: arm/buses.toml, "link". A program that starts anew finds out from the first report what the board is doing:
@@ -141,10 +143,10 @@ class _End:
         self._send(message(name, **values))
         self._said = self.link.now
 
-    def _say_ask(self, number, what, value=(0, 0, 0)):
-        self.say("ask", mark=self.link.mark, number=number, what=self.link.says["ask"].index(what), value=value)
+    def _say_ask(self, number, what, value=()):
+        self.say("ask", mark=self.link.mark, number=number, what=self.link.says["ask"].index(what), value=[*value, 0, 0, 0, 0][:4])
 
-    def ask(self, what, value=(0, 0, 0)):
+    def ask(self, what, value=()):
         self.answer, self._asking = None, [None, what, tuple(value), -1.0]
 
     def begins(self, first):
@@ -191,6 +193,7 @@ class Link:
         self.ahead = int(2 * self.text["path"]["keep"] / self.text["cycle"]["period"] + 2 * self.text["link"]["points"])     # points to have on the board: it begins with twice what it keeps
         self.now, self.mark, self.spoilt, self.joints = 0.0, describe.mark(), 0, {}
         self.boards, self.felt = {}, None                               # our own boards as they last said, by name; what their motion sensors last felt
+        self.tool = None                                                # what is at the tool mount: its "state", and "name", "said", "told" as names of tools or None
         self.leader, self.watch = _End(self, send), _End(self, to_watch) if to_watch else None
         self.answer, self._todo, self._at = None, [], None
         self.running, self.refused, self.path, self.number, self.first = False, None, None, None, 0
@@ -212,7 +215,16 @@ class Link:
         joint = about[at] if 0 <= at < len(about) else None
         setting = next((s["name"] for s in joint["settings"] if tuple(s["at"]) == (slow.get("index"), slow.get("sub"))), f"0x{detail:04X}") if joint else ""
         board = self.text["board"][at]["name"] if 0 <= at < len(self.text["board"]) else ""
-        return self.text[of][why].format(joint=joint["name"] if joint else "", board=board, detail=detail, setting=f'"{setting}"', line=line[at] if 0 <= at < len(line) else "")
+        tool = self._at_tool(self.says["tool"][detail]) if why == "tool" else ""
+        return self.text[of][why].format(joint=joint["name"] if joint else "", board=board, tool=tool, detail=detail, setting=f'"{setting}"', line=line[at] if 0 <= at < len(line) else "")
+
+    def _at_tool(self, state):
+        return self.text["at_tool"][state].format(tool=self.tool and self.tool["name"] or "tool")
+
+    @property
+    def tool_words(self):
+        """What is at the tool mount, for a person."""
+        return self._at_tool(self.tool["state"] if self.tool else "unseen")
 
     @property
     def why(self):
@@ -237,6 +249,9 @@ class Link:
                 self.joints[got["joint"]] = got
             elif name == "board":
                 self.boards[self.text["board"][got["board"]]["name"]] = {**got, "state": self.says["board"][got["state"]]}
+            elif name == "tool":
+                names = {t["kind"]: t["name"] for t in self.text["tool"]}
+                self.tool = {**got, "state": self.says["tool"][got["state"]], "name": names.get(got["kind"]), "said": names.get(got["said"]), "told": names.get(got["told"])}
             elif name == "felt":
                 self.felt = got
 
@@ -246,12 +261,16 @@ class Link:
                 self.watch.takes(got)
 
     # ---- what the computer wants
-    def ask(self, what, value=(0, 0, 0)):
-        """"set up", "switch on", "stop", "tool" with its tip in thousandths of a millimetre, seen from the tool face, or "pictures" with the beats between two."""
+    def plan_for(self, tool, tip=(0.0, 0.0, 0.0)):
+        kind = next(t["kind"] for t in self.text["tool"] if t["name"] == tool) if tool else 0
+        self.ask("tool", [*(round(x * 1000) for x in tip), kind])
+
+    def ask(self, what, value=()):
+        """"set up", "switch on", "stop", "tool power" with 1 or 0, or "pictures" with the beats between two."""
         self.says["ask"].index(what)
         self.answer, self._at = None, None
         if what == "set up" and self.watch:
-            self._todo = [(getattr(self, who), step, (value, 0, 0)) for who, step, value in SET_UP]
+            self._todo = [(getattr(self, who), step, [value]) for who, step, value in SET_UP]
         else:
             self._todo = [(self.leader, what, value)]
         if what == "stop":

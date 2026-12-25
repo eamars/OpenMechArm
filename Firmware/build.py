@@ -25,7 +25,7 @@ FLAGS = ["-std=c11", "-Wl,--export-all-symbols", "-O2", "-Wall", "-Wextra", "-We
 PROGRAMS = {        # sources, folders with headers, and the headers that are written for it
     "control": (("control/core/*.c", "control/pc/port_pc.c"), ("shared", "control/core"), ("own.h", "said.h", "described.h")),
     "watch": (("control/watch/*.c", "control/core/wire.c", "control/pc/port_pc_watch.c"), ("shared", "control/core", "control/watch"), ("own.h", "said.h", "described.h")),
-    "t-board": (("t-board/*.c", "shared/device.c", "t-board/pc/port_pc.c"), ("shared", "t-board"), ("own.h",)),
+    **{board: ((f"{board}/*.c", "shared/*.c", "shared/pc/port_pc.c", f"{board}/pc/*.c"), ("shared", board), ("own.h",)) for board in ("t-board", "forearm-board", "tool")},
 }
 
 

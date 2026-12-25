@@ -11,8 +11,10 @@ typedef struct {
     uint16_t alarm;
     int16_t detail;
     bool struck;                            // it has called out a knock. Whoever has seen to it takes this back
-    uint32_t mark;                          // what its firmware was made from, as it says
+    uint32_t kind, number, mark;            // who it is, and what its firmware was made from, as it says
     senses_said_t senses;
+    at_the_tool_said_t at_the_tool;         // the forearm board alone says this
+    bool at_the_tool_known;
     int16_t felt[6];                        // turn, then push
     bool fresh;                             // since boards_felt() was last asked
 } own_board_t;
@@ -23,3 +25,4 @@ void boards_start(void);
 void boards_cycle(unsigned cycle, look_t look);     // every cycle: the numbered sync first, then whatever else there is to say
 bool boards_hear(const frame_t *frame);             // false: none of theirs
 void boards_pictures(int every);                    // beats between two, 0 = none
+void boards_power_the_tool(bool on);                // not before the forearm board has been heard: until then it keeps what it has

@@ -7,7 +7,7 @@
 
 #define ASKS_EVERY (100 / PERIOD_MS)        // cycles between two questions who a board is
 #define WHO 0x1018
-#define MADE_FROM 3
+enum { KIND = 2, MADE_FROM = 3, NUMBER = 4 };
 
 own_board_t boards[OWN_BOARDS];
 
@@ -15,6 +15,7 @@ static struct {
     unsigned silent[OWN_BOARDS], asks[OWN_BOARDS];      // cycles since it was last heard; until it is asked
     int every, next;                                    // beats between pictures, and until the next one
     look_said_t said;
+    enum { UNKNOWN, TOOL_OFF_WANTED, TOOL_ON_WANTED } power, power_said;
 } now;
 
 void boards_start(void) {
@@ -30,8 +31,12 @@ void boards_pictures(int every) {
     now.next = every > 0 ? 1 : 0;
 }
 
-static void ask_who(int b) {
-    const uint8_t data[8] = {0x40, WHO & 0xFF, WHO >> 8, MADE_FROM};
+void boards_power_the_tool(bool on) {
+    now.power = on ? TOOL_ON_WANTED : TOOL_OFF_WANTED;
+}
+
+static void ask_who(int b, uint8_t what) {
+    const uint8_t data[8] = {0x40, WHO & 0xFF, WHO >> 8, what};
     lines_say(OWN_LINE, 0x600 + BOARD[b].node, 8, data);
 }
 
@@ -50,6 +55,7 @@ void boards_cycle(unsigned cycle, look_t look) {
             now.silent[b]++;
         } else {
             boards[b].state = BOARD_SILENT;
+            boards[b].at_the_tool_known = false;
         }
     }
     unsigned sync = cycle % SYNC_NUMBERS + 1;
@@ -62,11 +68,16 @@ void boards_cycle(unsigned cycle, look_t look) {
     const uint8_t number = (uint8_t) sync;
     lines_say(OWN_LINE, 0x080, 1, &number);
     say_the_look(cycle, look);
+    if (now.power != UNKNOWN && (now.power != now.power_said || cycle % TOOL_POWER_EVERY == BEAT)) {
+        const tool_power_said_t out = {.on = now.power == TOOL_ON_WANTED};
+        now.power_said = now.power;
+        lines_say(OWN_LINE, TOOL_POWER_SAID, sizeof out, (const uint8_t *) &out);
+    }
     for (int b = 0; b < OWN_BOARDS; b++) {
         bool heard = now.silent[b] < BOARD_SILENT_MS / PERIOD_MS;
         if (heard && boards[b].state != BOARD_THERE && now.asks[b]-- == 0) {
             now.asks[b] = ASKS_EVERY;
-            ask_who(b);
+            ask_who(b, KIND);
         }
     }
 }
@@ -83,15 +94,30 @@ static void is_alive(int b, uint8_t how) {
     now.silent[b] = 0;
     if (how != 0x05 && boards[b].state == BOARD_THERE) {
         boards[b].state = BOARD_SILENT;                 // it has started anew
+        boards[b].at_the_tool_known = false;
         now.asks[b] = 0;
     }
 }
 
 static void says_who(int b, const uint8_t *data) {
-    if (data[0] != 0x43 || get(data + 1, 2) != WHO || data[3] != MADE_FROM) {
+    if (data[0] != 0x43 || get(data + 1, 2) != WHO) {
         return;
     }
-    boards[b].mark = get(data + 4, 4);
+    uint32_t value = get(data + 4, 4);
+    if (data[3] == KIND) {
+        boards[b].kind = value;
+        ask_who(b, NUMBER);
+        return;
+    }
+    if (data[3] == NUMBER) {
+        boards[b].number = value;
+        ask_who(b, MADE_FROM);
+        return;
+    }
+    if (data[3] != MADE_FROM) {
+        return;
+    }
+    boards[b].mark = value;
     boards[b].state = boards[b].mark == OWN_MARK ? BOARD_THERE : BOARD_OTHER;
     if (boards[b].state == BOARD_THERE) {
         boards[b].alarm = 0;                            // it says it again when it is started
@@ -126,6 +152,9 @@ bool boards_hear(const frame_t *frame) {
         boards[b].fresh = true;                         // it comes second
     } else if (kind == SENSES_SAID && frame->size == sizeof(senses_said_t)) {
         memcpy(&boards[b].senses, frame->data, sizeof(senses_said_t));
+    } else if (kind == AT_THE_TOOL_SAID && b == AT_FOREARM_BOARD && frame->size == sizeof(at_the_tool_said_t)) {
+        memcpy(&boards[b].at_the_tool, frame->data, sizeof(at_the_tool_said_t));
+        boards[b].at_the_tool_known = true;
     } else {
         return false;
     }

@@ -10,7 +10,7 @@ On its third line are our own boards (sim/own_boards.py).
     board.follow(path)                          # path(seconds) gives six angles in degrees
     board.link                                  # the computer's end: run() takes a whole path
     board.wrong = lambda line, cob, data: data  # a leader that is alive but wrong: what it makes of its frames to the joints
-    board.own["T board at J2"]                  # one of our own boards; Board(arm, boards=False) has none on its line
+    board.own["T board at J2"]                  # one of our own boards; Board(arm, boards=False) has none on its line; Board(arm, tool="hotend") begins with a tool on
     board.watch.broken.add("watch's no")        # a gate that no longer shuts; Board(arm, watched=False) has neither watch nor gates
     board.watch.joined = 0.0                    # ohms between the control side's zero and the arm's metal; None = apart
 
@@ -170,7 +170,7 @@ class Swing:
 
 
 class Board:
-    def __init__(self, arm, watched=True, boards=True):
+    def __init__(self, arm, watched=True, boards=True, tool=None):
         self.arm, self.firmware, self.text, self.wrong, self.watch = arm, firmware(), buses.load(), None, None
         self.period, self.keep = self.text["cycle"]["period"] / 1000, self.text["path"]["keep"] / 1000
         self.names = build.describe.line_names()                # in the order in which the firmware counts them
@@ -186,6 +186,8 @@ class Board:
             self.ports.append(port)
         arm.fit_joints()
         self.own = OwnBoards(arm, self.lines[-1]) if boards else None
+        if tool:
+            self.own.mount.put_on(tool)
         self.about = arm.about
         self.worst = np.zeros(len(self.about))
         self._keep = SEND(self._send), DROP(self._drop), SAY(self._say), YES(self._gates)     # or Python would throw them away while the firmware still has them
@@ -275,9 +277,16 @@ class Board:
         """path(t) from now on; it comes to a stand by itself at `seconds`, or never."""
         self.link.run(Swing(path, seconds, self.period, self.text["joint"]["pulses"], tested))
 
-    def ask(self, what, value=(0, 0, 0), most=2.0):
+    def ask(self, what, value=(), most=2.0):
         """Whether the board did it, in `most` seconds."""
         self.link.ask(what, value)
+        return self._answered(most)
+
+    def plan_for(self, tool, tip=(0.0, 0.0, 0.0)):
+        self.link.plan_for(tool, tip)
+        return self._answered(2.0)
+
+    def _answered(self, most):
         began = self.arm.clock.now
         while self.link.answer is None and self.arm.clock.now - began < most:
             self.arm.clock.run(self.period)

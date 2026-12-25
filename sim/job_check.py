@@ -88,7 +88,7 @@ class Chain:
 
     def __init__(self, folder, scene, wanted):
         self.arm = Arm(start=REST, world=printer.world_xml(), fitted=printer.TOOL)
-        self.board, self.folder, self.scene, self.wanted, self.backs = Board(self.arm), folder, scene, wanted, []
+        self.board, self.folder, self.scene, self.wanted, self.backs = Board(self.arm, tool="hotend"), folder, scene, wanted, []
         self.geometry, self.track, self.seen = kinematics.load().with_tool(printer.tool_pose()), [], []
         self.runner = None
         self.arm.power(48.0)
@@ -200,7 +200,7 @@ def main() -> int:
     if verdict.ok:
         what_the_test_finds(settings, made, scene, path, stages)
         with tempfile.TemporaryDirectory() as folder:
-            jobs.Job.kept(folder, verdict.path, printer.tool_pose()[:3, 3], stages)
+            jobs.Job.kept(folder, verdict.path, printer.tool_pose()[:3, 3], stages, "hotend")
             speed = np.abs(np.diff(path, axis=0)).max(1)
             at = [k + int(speed[k:k + 1000].argmax()) for k in np.linspace(printing.start, printing.stop, 5).astype(int)[1:4]]      # where it is in full motion
             chain = through_the_chain(folder, scene, path, printing, [(at[0], both_go, "computer and control board lose their power together"),

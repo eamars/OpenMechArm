@@ -111,12 +111,19 @@ def own_telegrams(text):
     return out
 
 
-def own_busy(text):
-    """The same for our own boards' line, with all boards of arm/buses.toml."""
-    period, count = text["cycle"]["period"], len(text["board"])
-    bits = longest(1) / period + longest(1) / text["controller"]["heartbeat"] + count * longest(1) / text["own"]["heartbeat"]
-    bits += sum((count if t["from_board"] else 1) * longest(t["size"]) / (t["every"] * period) for t in own_telegrams(text))
+def own_busy(text, kinds=None):
+    """The same for our own boards' line, with all boards of arm/buses.toml, or with those of these kinds."""
+    period, boards = text["cycle"]["period"], [b for b in text["board"] if kinds is None or b["kind"] in kinds]
+    bits = longest(1) / period + longest(1) / text["controller"]["heartbeat"] + len(boards) * longest(1) / text["own"]["heartbeat"]
+    for t in own_telegrams(text):
+        say_it = sum(t.get("by", b["kind"]) == b["kind"] for b in boards) if t["from_board"] else 1
+        bits += say_it * longest(t["size"]) / (t["every"] * period)
     return bits / RATE
+
+
+def babble(text):
+    """What a tool can add to our line when it says as much as the forearm board lets through."""
+    return text["tool_line"]["passes"] * longest(8) / text["cycle"]["period"] / RATE
 
 
 def main() -> int:
@@ -138,20 +145,27 @@ def main() -> int:
     ours = [b["node"] for b in text["board"]]
     say(None not in nodes and len({*nodes, *ours, text["controller"]["node"]}) == len(nodes) + len(ours) + 1,
         f"every joint and board has a number of its own: {nodes}, {ours}, the controller {text['controller']['node']}")
-    say(all(b["ohms"] * 1.5 < a["ohms"] for b, a in zip(text["board"], text["board"][1:])), "the resistors by which our boards know their place cannot be taken for each other")
+    plugs, tools, present = [b["ohms"] for b in text["board"] if "ohms" in b], text["tool"], text["present"]
+    say(all(a * 1.5 < b for a, b in zip(plugs, plugs[1:])), "the resistors by which our boards know their place cannot be taken for each other")
+    of_tools = [present["metal"], *(t["ohms"] for t in tools), present["ring"], present["open"]]
+    say(all(a * 1.5 < b for a, b in zip(of_tools, of_tools[1:])) and present["ring"] + tools[-1]["ohms"] * 1.5 < present["open"] and len({t["kind"] for t in tools}) == len(tools),
+        "nor can those of the tools, nor a ring that is not shut, a broken wire or one that touches metal")
     say(all(t["size"] <= 8 for t in own_telegrams(text)) and messages(text)["felt"][1][-1][2] == 6 * len(text["board"]), "our boards' telegrams fit a frame, and \"felt\" has room for each board")
     say(all(j["line"] for j in all_joints), "every joint is on one of the lines in arm/wiring.toml")
     for t in telegrams(text):
         say(t["size"] <= 8 and 1 <= t["every"] <= 240, f"\"{t['name']}\": {t['size']} bytes of 8, every {t['every'] * text['cycle']['period']} ms")
     say(text["controller"]["silent_after"] >= 3 * text["controller"]["heartbeat"], f"a joint waits for {text['controller']['silent_after'] // text['controller']['heartbeat']} heartbeats before it stops")
     sizes = {name: struct.calcsize(format_of(fields)) + 6 for name, (_, fields) in messages(text).items()}      # its kind, two of CRC, two of COBS, the 0
-    kilobytes = (sizes["report"] + max(sizes["joint"], sizes["board"]) + sizes["felt"] / text["own"]["mean"]) / text["cycle"]["period"]
+    kilobytes = (sizes["report"] + max(sizes["joint"], sizes["board"], sizes["tool"]) + sizes["felt"] / text["own"]["mean"]) / text["cycle"]["period"]
     say(kilobytes < 80, f"computer and control board: {kilobytes:.0f} kB a second up, {sizes['points'] / text['link']['points'] / text['cycle']['period']:.0f} down; a serial line of 1 Mbit/s carries 100 each way")
-    say(set(text["says"]["why"]) == set(text["why"]) and set(text["says"]["no"]) == set(text["no"]) and set(text["says"]["sides"]) == set(text["sides"]), "every reason for a stop has its words")
+    say(set(text["says"]["why"]) == set(text["why"]) and set(text["says"]["no"]) == set(text["no"]) and set(text["says"]["sides"]) == set(text["sides"])
+        and set(text["says"]["tool"]) == set(text["at_tool"]), "every reason for a stop has its words")
     for line in sorted({j["line"] for j in all_joints if j["line"]}):
         share = busy(text, sum(j["line"] == line for j in all_joints))
         say(share <= BUSY, f"{line}: busy {share * 100:.0f} % of the time at worst, {BUSY * 100:.0f} allowed")
-    say(own_busy(text) <= BUSY, f"{text['own']['line']}: busy {own_busy(text) * 100:.0f} % of the time at worst with the boards there are, {BUSY * 100:.0f} allowed")
+    say(own_busy(text) <= BUSY, f"{text['own']['line']}: busy {own_busy(text) * 100:.0f} % of the time at worst, a tool's messages counted, {BUSY * 100:.0f} allowed")
+    worst = own_busy(text, [b["kind"] for b in text["board"] if b["kind"] != "tool"]) + babble(text)
+    say(worst <= BUSY, f"{text['own']['line']}: {worst * 100:.0f} % with a tool that says whatever it can")
     print("Verdict:", "FAIL" if bad else "pass")
     return 1 if bad else 0
 

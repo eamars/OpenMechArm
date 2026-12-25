@@ -240,8 +240,46 @@ kind = "T board"
 node = 13
 ohms = 220000
 shape = "T board, elbow"
+[[board]]
+name = "forearm board"
+kind = "forearm board"
+node = 14
+shape = "forearm board"
+[[board]]                   # whichever is on the arm. It has a line of its own behind the forearm board, which passes on what it says, and what is meant for it
+name = "tool"
+kind = "tool"
+node = 15
 
-[[own_telegram]]            # every = syncs between two; the leader's go to all boards at once
+# ---- the tools. A resistor in each names it, also while it has no power. Its kind stands in its firmware as well, and the two have to fit. A tool's tip and
+# weight are not here: they are the planner's
+[tool_line]
+line = "CAN tool"
+passes = 4                  # frames of the tool's between two syncs, at most: a tool that babbles then fills no more of our line than that
+
+[present]                   # the wire "tool present", ohms. First values, for the forearm board's design to settle
+ring = 100000               # lies across the switch under the lock ring: read on top of the tool's own while the ring is not shut
+metal = 500                 # less: the wire touches the arm's metal
+open = 200000               # more: no tool, or the wire is broken
+says = ["none", "loose", "metal", "shut"]       # what the forearm board makes of it
+settles = 5                 # ms it has to read the same
+
+[[tool]]                    # speaks = it has a board of its own, and says who it is
+name = "hotend"
+kind = 16
+ohms = 2200
+speaks = true
+[[tool]]
+name = "gripper"
+kind = 17
+ohms = 4700
+speaks = true
+[[tool]]
+name = "touch probe"
+kind = 18
+ohms = 10000
+speaks = false
+
+[[own_telegram]]            # every = syncs between two; the leader's go to all boards at once. by = the only one that says it
 name = "motion"
 pdo = "Tx1"
 every = 4
@@ -257,11 +295,23 @@ pdo = "Tx3"
 every = 50
 fields = [["warm", "i16", 2], ["volts", "u16"], ["amps", "i16"]]
 [[own_telegram]]
+name = "at the tool"        # when something of it changes, and ten times a second. present = one of [present]; ohms / 10; V / 100 and A / 100 of the tool's 24 V
+by = "forearm board"
+pdo = "Tx4"
+every = 50
+fields = [["present", "u8"], ["power", "u8"], ["ohms", "u16"], ["volts", "u16"], ["amps", "i16"]]
+[[own_telegram]]
 name = "look"               # when something of it changes, and once a second. look = a [[look]], counted from 0; every = beats between two pictures, 0 = none; next = beats until the next one;
 #                             phase = hundredths of a second into the two that the lights breathe in, so that all boards do it together
 pdo = "Rx1"
 every = 500
 fields = [["look", "u8"], ["every", "u8"], ["next", "u8"], ["phase", "u8"]]
+[[own_telegram]]
+name = "tool power"         # when it changes, and once a second. The forearm board gives the 24 V only while a tool is there and its ring is shut, which its circuit sees to by
+#                             itself; once that was not so, it wants to hear a 0 before it takes a 1 again
+pdo = "Rx2"
+every = 500
+fields = [["on", "u8"]]
 
 [alarm]                     # what a board says at once, by CANopen's emergency message, with a number: g / 100, °C / 10. CiA 301 keeps 0xFFxx for the maker
 knock = 0xFF01
@@ -310,7 +360,7 @@ points = 10                 # of a path in one message, at most
 [[message]]
 name = "ask"                # computer to board. The board does what it is asked once for each new number, so the same may be said until the report shows its number
 kind = 1
-fields = [["mark", "u32"], ["number", "u32"], ["what", "u8"], ["value", "i32", 3]]
+fields = [["mark", "u32"], ["number", "u32"], ["what", "u8"], ["value", "i32", 4]]
 [[message]]
 name = "points"             # computer to board: the path's points from number `first` on, one for each cycle, in pulses. Only as many as `count` are sent
 kind = 2
@@ -331,16 +381,22 @@ name = "board"              # board to computer: one of our own boards, in turn 
 kind = 6
 fields = [["board", "u8"], ["state", "u8"], ["alarm", "u16"], ["detail", "i16"], ["warm", "i16", 2], ["volts", "u16"], ["amps", "i16"], ["mark", "u32"]]
 [[message]]
+name = "tool"               # board to computer, in turn with those: what is at the tool mount. state = one of [says]; kind = by its resistor, said = by its own word, 0 = nothing;
+#                             told = the one the computer plans for; number = the tool's own
+kind = 8
+fields = [["state", "u8"], ["kind", "u8"], ["said", "u8"], ["told", "u8"], ["number", "u32"], ["ohms", "u16"], ["volts", "u16"], ["amps", "i16"]]
+[[message]]
 name = "felt"               # board to computer, every fourth cycle: what the motion sensors felt up to the sync of `cycle`, in counts. have = one bit for each board that said something
 kind = 7
-fields = [["cycle", "u32"], ["have", "u8"], ["felt", "i16", 18]]
+fields = [["cycle", "u32"], ["have", "u8"], ["felt", "i16", 30]]
 [[message]]
 name = "watch"              # the watch to computer, on a wire of its own. It takes "ask" and "points" as the board does
 kind = 5
 fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["asked", "u32"], ["answer", "u8"], ["path", "u32"], ["holds", "u8"], ["next", "i32"],
           ["sides", "u8"]]
 # mark     says that both were made from the same arm/: the board does nothing for a computer with another one
-# value    of "tool": where its tip is, seen from the tool face, in thousandths of a millimetre. Of "gates", for the leader: 1 = it says yes to its gates, 0 = no.
+# value    of "tool": where its tip is, seen from the tool face, in thousandths of a millimetre, and its kind, 0 = no tool. From then on only paths for this tool are
+#          taken, and only while it is on the arm and its ring is shut. Of "tool power": 1 = the tool gets its 24 V. Of "gates", for the leader: 1 = it says yes to its gates, 0 = no.
 #          For the watch: how its pin tries them: 0 = stays low, 1 = stays high, 2 = changes, 3 = changes while the leader says no. It answers when it has seen what comes
 #          of it, and takes "set up" only after all four came out right. When it does not know the two sides to be apart, it finds that out first.
 #          Of "pictures": how many beats of [own] between two, 0 = none
@@ -360,14 +416,25 @@ state = [
     "stopping",             # each joint slows down and shuts its brake
     "stopped",              # nothing moves until the joints are set up again, on purpose
 ]
-why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "board"]
-ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures"]
+why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "board", "tool"]
+ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power"]
 asked = ["done", "not now", "other arm", "unknown"]
-path = ["taken", "full", "past a limit", "too fast", "not now", "untested"]
+path = ["taken", "full", "past a limit", "too fast", "not now", "untested", "other tool"]
 watch = ["shut", "trying", "yes"]       # the watch: its pin rests; the gates are being tried; its pin changes, and the gates are open
 no = ["nothing", "restarted", "asked", "off the path", "past a limit", "elsewhere", "left behind", "silent", "fault", "unwatched", "changed", "gates open", "gates shut",
       "not heard", "joined", "knock"]
 board = ["silent", "other", "there"]    # one of our own: nothing heard of it; its firmware was made from another arm/buses.toml; all is well
+tool = [                    # at the tool mount
+    "unseen",               # the forearm board does not say
+    "none",                 # no tool, or the wire "tool present" is broken
+    "loose",                # a tool, and its ring is not shut
+    "metal",                # the wire touches the arm's metal
+    "stranger",             # a resistor that none of our tools has
+    "off",                  # one of ours, firmly on, without its 24 V
+    "silent",               # it has its 24 V, and has not said yet who it is, or does not answer any more
+    "other",                # it says it is another than its resistor says, or its firmware was made from another arm/buses.toml
+    "on",
+]
 sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: control side and arm. Once they were not apart, only a person who sets the arm up has it tried again
 
 [why]                       # the same for a person. joint, detail and setting are filled in
@@ -385,6 +452,18 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "knock" = "the {board} felt a knock"
 "hot" = "the {board} is too hot, or something beside it"
 "board" = "the {board} does not answer any more"
+"tool" = "{tool}"
+
+[at_tool]                   # what is at the tool mount, for a person. tool = its name, by its resistor
+"unseen" = "nobody can tell which tool is on, as the forearm board does not answer"
+"none" = "no tool is on, or the wire that tells is broken"
+"loose" = "the tool's lock ring is not shut"
+"metal" = "the wire that tells which tool is on touches the arm's metal"
+"stranger" = "the tool that is on is none of ours"
+"off" = "the {tool} is on, without power"
+"silent" = "the {tool} has power, and does not answer"
+"other" = "the tool that is on has the {tool}'s resistor, and says it is another one, or its firmware is not of today"
+"on" = "the {tool} is on"
 
 [no]                        # why the watch has shut the gates, for a person
 "nothing" = ""
