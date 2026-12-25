@@ -260,12 +260,32 @@ def a_short():
     with tempfile.TemporaryDirectory() as folder:
         jobs.Job.kept(folder, path, TIP, tool="hotend")
         runner = jobs.Runner(board.link, folder, lambda *_: None)
-        arm.clock.every(0.005, runner.tick)
+        arm.clock.every(0.005, lambda: runner.done or runner.tick())
         arm.clock.run(2.0)
         say(board.own.mount.tries == 1 and not board.tell().moves and "does not have them" in runner.says, f"a short in the tool: its 24 V are tried once and not again, and the job says so: {runner.says}")
+        runner.done = True                                      # nobody asks but us from here on
+    board.own.mount.shorted = False
+    again = board.ask("tool power", [1]) and until(arm, lambda: board.link.tool["state"] == "on", 1.0) < 1.0
+    off = board.ask("tool power", [0]) and until(arm, lambda: board.link.tool["state"] == "off", 1.0) < 1.0
+    arm.clock.run(1.2)
+    say(again and off and not board.own.mount.power, "asked for again when the short is gone they come, and asked to go they go")
 
 
-CHECKS = (put_on_by_hand, wrong_tools, job_waits_for_its_tool, comes_loose, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short)
+def an_old_wish():
+    arm, board = working()
+    mount, one = board.own.mount, board.own["forearm board"]
+    one.alive = False
+    mount.ring = False
+    arm.clock.run(0.1)
+    mount.ring = True
+    until(arm, lambda: board.tell().cycle % 500 == 17)          # just before the control board says once more that it wants the 24 V on
+    one.alive = True
+    one._does(0, 0)
+    arm.clock.run(1.5)
+    say(not mount.power and is_on(board) == ("off", "hotend"), "the forearm board starts anew after the ring was open, and first hears that the 24 V is wanted: it stays off all the same")
+
+
+CHECKS = (put_on_by_hand, wrong_tools, job_waits_for_its_tool, comes_loose, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, an_old_wish)
 
 
 def found(k):

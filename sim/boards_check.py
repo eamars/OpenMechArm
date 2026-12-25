@@ -234,6 +234,14 @@ def not_ours():
     say(good and board.state == "on" and states(board) == ["other", "there", "silent", "there"] and board.link.felt["have"] == 0b1010 and kinds == {0x700, 0x580} and not lost.port.said and lost.lights[:3] in (LOOKS["fault"], (0, 0, 0)),
         f"one with older firmware is not started, one without a resistor says nothing on the line and blinks red: the computer is told ({', '.join(states(board))}), and the arm goes without them{why(board)}")
     arm = Arm(start=HOME)
+    board = Board(arm)
+    loose = board.own[NAMES[2]]
+    truly = loose._reads_plug
+    loose._reads_plug = lambda: truly() if arm.clock.now < loose.since + 0.105 else 1336      # as at J2
+    arm.power(48.0)
+    arm.clock.run(0.5)
+    say(not loose.port.said and board.own[NAMES[1]].port.said and loose.lights[:3] in (LOOKS["fault"], (0, 0, 0)), "one whose plug sits badly, and reads as two different ones, says nothing on the line and blinks red")
+    arm = Arm(start=HOME)
     board = Board(arm, boards=False)
     arm.power(48.0)
     arm.clock.run(2.2)
