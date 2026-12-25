@@ -26,6 +26,7 @@ import textwrap
 import tomllib
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 from scipy import ndimage
@@ -681,20 +682,17 @@ def check(name):
 
 # ---------------------------------------------------------------- the picture
 
-def show(name):
-    """One picture a part: each clamping as the tool sees it from above, what it cuts in orange, the jaws blue."""
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
+def scene_tools():
+    """What the pictures are drawn with (VTK): a mesh of triangles, a body from cells, an actor, and a finished scene as an image."""
     import vtk
-    from vtk.util.numpy_support import numpy_to_vtk, vtk_to_numpy
-    folder, _ = OUT / slug(name), current(name)
-    if not (folder / "stages.npz").exists():
-        raise NotNow("not checked yet", "nothing to draw before `python CAD/cam.py check` has cut it")
-    job, kept = json.loads((folder / "job.json").read_text(encoding="utf-8")), np.load(folder / "stages.npz")
-    lo, before, views = kept["lo"], np.ones_like(kept["after1"]), []
+    from vtk.util.numpy_support import numpy_to_vtk, numpy_to_vtkIdTypeArray, vtk_to_numpy
 
-    def actor(data, colour, solid=1.0):
+    def made(source):
+        source.Update()
+        return source.GetOutput()
+
+    def actor(data, colour=None, solid=1.0):
+        """`colour` None: the colours that the points of `data` carry."""
         m = vtk.vtkPolyDataMapper()
         m.SetInputData(data)
         a = vtk.vtkActor()
@@ -703,18 +701,52 @@ def show(name):
         if colour:
             a.GetProperty().SetColor(*colour)
         a.GetProperty().SetOpacity(solid)
+        a.GetProperty().SetAmbient(.42)                                             # so that a colour in the picture is the one its legend shows
+        a.GetProperty().SetDiffuse(.68)
         return a
 
-    def made(source):
-        source.Update()
-        return source.GetOutput()
-    for number, c in enumerate(job["clampings"], 1):
-        after = kept[f"after{number}"]
-        grid = vtk.vtkImageData()
-        padded = np.pad(after, 1).astype(np.uint8)
+    def mesh(tri, finest=None):
+        """Triangles as a body, each with corners of its own, so that it is shaded flat across an edge; cut into pieces of `finest` mm at most. Its edges come beside it, as lines."""
+        points, cells = vtk.vtkPoints(), vtk.vtkCellArray()
+        points.SetData(numpy_to_vtk(tri.reshape(-1, 3), deep=True))
+        n = np.column_stack([np.full(len(tri), 3), np.arange(3 * len(tri)).reshape(-1, 3)]).astype(np.int64)
+        cells.SetCells(len(tri), numpy_to_vtkIdTypeArray(n.ravel(), deep=True))
+        data = vtk.vtkPolyData()
+        data.SetPoints(points)
+        data.SetPolys(cells)
+        clean, normals, edges = vtk.vtkCleanPolyData(), vtk.vtkPolyDataNormals(), vtk.vtkFeatureEdges()
+        clean.SetInputData(data)
+        clean.SetTolerance(1e-6)
+        edges.SetInputConnection(clean.GetOutputPort())
+        edges.SetFeatureAngle(20)
+        edges.BoundaryEdgesOff()
+        edges.NonManifoldEdgesOff()
+        edges.ColoringOff()
+        last = clean
+        if finest:
+            last = vtk.vtkAdaptiveSubdivisionFilter()
+            last.SetInputConnection(clean.GetOutputPort())
+            last.SetMaximumEdgeLength(finest)
+            last.SetMaximumTriangleArea(finest ** 2)
+        normals.SetInputConnection(last.GetOutputPort())
+        normals.ConsistencyOff()
+        normals.SetFeatureAngle(20)
+        return made(normals), made(edges)
+
+    def lines(data, wide=1.6):
+        a = actor(data, (.16, .18, .21))
+        a.GetProperty().SetLineWidth(wide)
+        a.GetProperty().LightingOff()
+        a.GetMapper().SetResolveCoincidentTopologyToPolygonOffset()
+        a.GetMapper().SetRelativeCoincidentTopologyLineOffsetParameters(-2, -2)
+        return a
+
+    def body(cells, lo, cell):
+        """The skin of a block of cells, smoothed."""
+        grid, padded = vtk.vtkImageData(), np.pad(cells, 1).astype(np.uint8)
         grid.SetDimensions(*padded.shape)
-        grid.SetSpacing(V, V, V)
-        grid.SetOrigin(*(lo - V / 2))
+        grid.SetSpacing(cell, cell, cell)
+        grid.SetOrigin(*(np.array(lo) - cell / 2))
         grid.GetPointData().SetScalars(numpy_to_vtk(padded.ravel(order="F"), deep=True))
         skin, smooth, normals = vtk.vtkFlyingEdges3D(), vtk.vtkWindowedSincPolyDataFilter(), vtk.vtkPolyDataNormals()
         skin.SetInputData(grid)
@@ -724,70 +756,134 @@ def show(name):
         smooth.SetPassBand(.08)
         normals.SetInputConnection(smooth.GetOutputPort())
         normals.SetFeatureAngle(50)
-        body = made(normals)
-        at, out = vtk_to_numpy(body.GetPoints().GetData()), vtk_to_numpy(body.GetPointData().GetNormals())
-        i = np.floor((at + out * .8 - lo) / V).astype(int)
-        inside = ((i >= 0) & (i < before.shape)).all(1)
-        fresh = np.zeros(len(at), bool)
-        fresh[inside] = before[tuple(i[inside].T)]
-        colours = np.where(fresh[:, None], [242, 145, 60], [186, 190, 196]).astype(np.uint8)
-        body.GetPointData().SetScalars(numpy_to_vtk(colours, deep=True))
+        return made(normals)
+
+    def paint(data, colour):
+        """Each point's colour from colour(places, directions)."""
+        at, out = vtk_to_numpy(data.GetPoints().GetData()), vtk_to_numpy(data.GetPointData().GetNormals())
+        data.GetPointData().SetScalars(numpy_to_vtk(colour(at, out).astype(np.uint8), deep=True))
+        return data
+
+    def box(a, b):
+        s = vtk.vtkCubeSource()
+        s.SetBounds(a[0], b[0], a[1], b[1], a[2], b[2])
+        return made(s)
+
+    def rod(a, b, d, tip=None):
+        """A cylinder from a to b; with `tip`, it ends in a cone so wide."""
+        out = vtk.vtkAppendPolyData()
+        a, b = np.array(a, float), np.array(b, float)
+        if tip:
+            cone, way = vtk.vtkConeSource(), (b - a) / np.linalg.norm(b - a)
+            cone.SetHeight(1.2 * tip)
+            cone.SetRadius(tip / 2)
+            cone.SetDirection(*way)
+            cone.SetCenter(*(b - way * .6 * tip))
+            cone.SetResolution(40)
+            out.AddInputData(made(cone))
+            b = b - way * 1.1 * tip
+        line, tube = vtk.vtkLineSource(), vtk.vtkTubeFilter()
+        line.SetPoint1(*a)
+        line.SetPoint2(*b)
+        tube.SetInputConnection(line.GetOutputPort())
+        tube.SetRadius(d / 2)
+        tube.SetNumberOfSides(40)
+        tube.CappingOn()
+        out.AddInputData(made(tube))
+        return made(out)
+
+    def shot(actors, up, right, middle, lean=(.45, .80, .85), size=(1300, 1100), marks=(), wide=None):
+        """The scene as whoever stands at the machine sees it, `right` to their right: the image, where the `marks` lie in it, and how many mm it is high."""
         scene = vtk.vtkRenderer()
         scene.SetBackground(1, 1, 1)
-        scene.AddActor(actor(body, None))
-        for kind, colour in (("jaw", (.30, .48, .78)), ("rest", (.45, .47, .50)), ("board", (.80, .68, .48))):
-            for a, b in c[kind]:
-                box = vtk.vtkCubeSource()
-                box.SetBounds(a[0], b[0], a[1], b[1], a[2], b[2])
-                scene.AddActor(actor(made(box), colour, .55))
-        for *at, d, high in c.get("screw", []):
-            line, tube = vtk.vtkLineSource(), vtk.vtkTubeFilter()
-            line.SetPoint1(*at)
-            line.SetPoint2(*(np.array(at) + unit(c["up"]) * high))
-            tube.SetInputConnection(line.GetOutputPort())
-            tube.SetRadius(d / 2)
-            tube.SetNumberOfSides(40)
-            tube.CappingOn()
-            scene.AddActor(actor(made(tube), (.30, .48, .78)))
-        up, right = unit(c["up"]), unit(c["right"])
-        middle, size = lo + np.array(after.shape) * V / 2, np.array(after.shape) * V
-        big = max((job["tools"][s["tool"]] for s in c["steps"]), key=lambda t: t["d"])
-        foot = middle + up * (abs(size @ up) / 2 + 12) + right * abs(size @ right) * .28
-        for d, z0, z1, colour in ((big["d"], 0, big["reach"], (.85, .72, .25)), (big["holder"], big["reach"], big["reach"] + 25, (.35, .35, .38))):
-            line, tube = vtk.vtkLineSource(), vtk.vtkTubeFilter()
-            line.SetPoint1(*(foot + up * z0))
-            line.SetPoint2(*(foot + up * z1))
-            tube.SetInputConnection(line.GetOutputPort())
-            tube.SetRadius(d / 2)
-            tube.SetNumberOfSides(40)
-            tube.CappingOn()
-            scene.AddActor(actor(made(tube), colour))
-        front = np.cross(right, up)                             # towards whoever stands at the machine
+        for a in actors:
+            scene.AddActor(a)
+        front = np.cross(right, up)
         camera = scene.GetActiveCamera()
         camera.SetFocalPoint(*middle)
-        camera.SetPosition(*(middle + 400 * (.45 * right + .80 * front + .85 * up)))
+        camera.SetPosition(*(middle + 400 * (lean[0] * right + lean[1] * front + lean[2] * up)))
         camera.SetViewUp(*up)
         camera.ParallelProjectionOn()
         scene.ResetCamera()
+        if wide:
+            camera.SetParallelScale(wide / 2)
         window = vtk.vtkRenderWindow()
         window.SetOffScreenRendering(1)
         window.SetMultiSamples(8)
-        window.SetSize(1300, 1100)
+        window.SetSize(*size)
         window.AddRenderer(scene)
         window.Render()
         grab = vtk.vtkWindowToImageFilter()
         grab.SetInput(window)
         grab.ReadFrontBufferOff()
-        image = made(grab)
-        views.append(vtk_to_numpy(image.GetPointData().GetScalars()).reshape(1100, 1300, -1)[::-1])
+        image = vtk_to_numpy(made(grab).GetPointData().GetScalars()).reshape(size[1], size[0], -1)[::-1]
+        places = []
+        for q in marks:
+            scene.SetWorldPoint(*q, 1.0)
+            scene.WorldToDisplay()
+            x, y, _ = scene.GetDisplayPoint()
+            places.append((x, size[1] - y))
+        return image, places, 2 * camera.GetParallelScale()
+    return SimpleNamespace(actor=actor, mesh=mesh, lines=lines, body=body, paint=paint, box=box, rod=rod, shot=shot)
+
+
+FRESH, THERE, STOCK = (242, 145, 60), (214, 217, 222), (150, 155, 163)          # cut in this clamping; the part's faces from before; metal that a later clamping takes away
+
+
+def views(name):
+    """A picture of each clamping, all to one scale: the part as it is drawn, what this clamping cuts in orange, what a later one still takes away in darker grey."""
+    folder, _ = OUT / slug(name), current(name)
+    if not (folder / "stages.npz").exists():
+        raise NotNow("not checked yet", "nothing to draw before `python CAD/cam.py check` has cut it")
+    job, kept, draw = json.loads((folder / "job.json").read_text(encoding="utf-8")), np.load(folder / "stages.npz"), scene_tools()
+    lo, before, shape = kept["lo"], np.ones_like(kept["after1"]), solids.step(step_file(name))
+    tri, solid, out = mill.triangles(shape), mill.voxels(shape, lo, kept["after1"].shape), []
+    for number, c in enumerate(job["clampings"], 1):
+        after = kept[f"after{number}"]
+
+        def colour(old):
+            def of(at, way):
+                fresh = np.zeros(len(at), bool)
+                for off in (.3, .8):                                                # a cut may be only one cell deep
+                    i = np.floor((at + way * off - lo) / V).astype(int)
+                    inside = ((i >= 0) & (i < before.shape)).all(1)
+                    fresh[inside] |= before[tuple(i[inside].T)] & ~after[tuple(i[inside].T)]
+                return np.where(fresh[:, None], FRESH, old)
+            return of
+        part, edges = draw.mesh(tri, 1.5)
+        actors = [draw.actor(draw.paint(part, colour(THERE))), draw.lines(edges)]
+        left = ndimage.binary_opening(after & ~solid, np.ones((3, 3, 3)))           # thinner than three cells it is only the grid
+        if left.any():
+            actors.append(draw.actor(draw.paint(draw.body(left, lo, V), colour(STOCK))))
+        for kind, tone in (("jaw", (.30, .48, .78)), ("rest", (.45, .47, .50)), ("board", (.80, .68, .48))):
+            actors += [draw.actor(draw.box(a, b), tone, .55) for a, b in c[kind]]
+        up, right = unit(c["up"]), unit(c["right"])
+        actors += [draw.actor(draw.rod(at, np.array(at) + up * high, d), (.30, .48, .78)) for *at, d, high in c.get("screw", [])]
+        size = np.array(after.shape) * V
+        middle = lo + size / 2
+        big = max((job["tools"][s["tool"]] for s in c["steps"]), key=lambda t: t["d"])
+        foot = middle + up * (abs(size @ up) / 2 + 12) + right * abs(size @ right) * .28
+        for d, z0, z1, tone in ((big["d"], 0, big["reach"], (.85, .72, .25)), (big["holder"], big["reach"], big["reach"] + 25, (.35, .35, .38))):
+            actors.append(draw.actor(draw.rod(foot + up * z0, foot + up * z1, d), tone))
+        out.append(dict(actors=actors, up=up, right=right, middle=middle))
         before = after
-    minutes = json.loads((folder / "result.json").read_text(encoding="utf-8"))["each"]
-    drawn = np.any([(v < 250).any(2) for v in views], 0)                    # the same frame for all, so that they stay to one scale
+    wide = max(draw.shot(**v)[2] for v in out)
+    out = [draw.shot(**v, wide=wide)[0] for v in out]
+    drawn = np.any([(v < 250).any(2) for v in out], 0)                      # the same frame for all, so that they stay to one scale
     (a, b), (c0, c1) = [np.flatnonzero(drawn.any(k))[[0, -1]] + [-10, 11] for k in (1, 0)]
-    views = [v[max(a, 0):b, max(c0, 0):c1] for v in views]
-    high = 6.2 * views[0].shape[0] / views[0].shape[1]
-    figure, axes = plt.subplots(1, len(views), figsize=(6.4 * len(views), high + 2.3), squeeze=False)
-    for k, (axis, view, c) in enumerate(zip(axes[0], views, job["clampings"])):
+    return job, [v[max(a, 0):b, max(c0, 0):c1] for v in out]
+
+
+def show(name):
+    """One picture a part: each clamping as the tool sees it from above."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    (job, pictures), folder = views(name), OUT / slug(name)
+    minutes = json.loads((folder / "result.json").read_text(encoding="utf-8"))["each"]
+    high = 6.2 * pictures[0].shape[0] / pictures[0].shape[1]
+    figure, axes = plt.subplots(1, len(pictures), figsize=(6.4 * len(pictures), high + 2.3), squeeze=False)
+    for k, (axis, view, c) in enumerate(zip(axes[0], pictures, job["clampings"])):
         axis.imshow(view)
         axis.axis("off")
         axis.set_title(textwrap.fill(f"{k + 1}. Tool over {c['side']}", 44) + "\n" + (f"{minutes[k]:.0f} min" if minutes[k] >= 1 else "under a minute"), fontsize=14)
@@ -796,6 +892,7 @@ def show(name):
                     + (", sand-coloured what a drill may enter" if any(c["board"] for c in job["clampings"]) else ""), 52 * len(job["clampings"])), fontsize=15)
     figure.subplots_adjust(left=.01, right=.99, top=1 - 1.3 / (high + 2.3), bottom=1 / (high + 2.3), wspace=.02)
     figure.savefig(folder / f"{slug(name)}.png", dpi=100)
+    plt.close(figure)
     print(f"{name}: {(folder / (slug(name) + '.png')).relative_to(solids.REPO)}")
 
 

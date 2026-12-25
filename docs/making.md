@@ -19,6 +19,12 @@ It fails when a tool cuts into the part, a tool or its holder meets a jaw, a hol
 
 **What it does not tell:** chatter, how much a part springs when it is let go, the finish, and what a shop charges. Feeds are ours, for a small mill of 10 000 rpm. The time to clamp and find zero is not in the minutes; we count 10 min a clamping, a guess. Nor is tapping, which Fusion counts as almost nothing: about 6 s a thread at our speeds, 10 min for all 105. Where a tool cuts over a hollow left by an earlier clamping, its force comes out too high, never too low.
 
+## A making sheet for each part
+
+`python CAD/sheet.py "forearm end wall"` writes one page, `out/making/sheets/forearm-end-wall.pdf`: the block, each clamping with its picture, tools and minutes, what is cut last and what that has to be true to. It takes everything from the plan, the simulated cut and the table "For the shop drawings" below, so it is there only after `python CAD/cam.py check` has passed the part as it is drawn now.
+
+A printed part gets one too: how it lies on the bed ([`CAD/printing.toml`](../CAD/printing.toml)), what hangs and gets support, and the verdict of the checker in the owner's skill `design-for-3dp`. That checker runs in Fusion only: `run("print", "wire clamp base")`, then `run("close", "wire clamp base")`, as in step 2 above.
+
 ## Three rules it taught
 
 - **A part held in a vice needs its second side anyway.** The vice has to hold something, and what it held is still there when the first side is done. So the second clamping is not there for a skim: it takes off the 3 to 13 mm the jaws had.

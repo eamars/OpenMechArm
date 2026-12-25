@@ -1,0 +1,17 @@
+# How each printed part lies on the printer's bed. CAD/sheet.py draws its making sheet from it, and CAD/cam_fusion.py checks it in Fusion.
+#
+#   up        the side of the part that is printed last, in the frame of its STEP file
+#   [printer] the owner's printer and profile, as the skill design-for-3dp has them
+# What needs support and how it stands is said once, in the note of its line in BOM.csv. The sheet measures the support itself.
+
+[printer]
+layer = 0.2                 # mm
+line = 0.5                  # mm
+walls = 4
+top_and_bottom = 5          # layers
+infill = "40 % grid"
+steepest = 45               # degrees from level: what hangs flatter gets support, and that only from the bed
+
+[wire-clamp-base]
+name = "wire clamp base"
+up = "+z"

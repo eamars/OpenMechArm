@@ -15,6 +15,7 @@ from OCP.BRepAdaptor import BRepAdaptor_Surface
 from OCP.BRepGProp import BRepGProp
 from OCP.BRepMesh import BRepMesh_IncrementalMesh
 from OCP.GProp import GProp_GProps
+from OCP.TopAbs import TopAbs_REVERSED
 from OCP.TopLoc import TopLoc_Location
 
 G = 0.5
@@ -41,6 +42,7 @@ def left_out(what, names):
 
 
 def triangles(shape):
+    """The part's skin as triangles, each turned so that its corners go round anticlockwise seen from outside."""
     BRepMesh_IncrementalMesh(shape, 0.05, False, 0.2, True)
     out = []
     for f in solids.faces(shape):
@@ -48,7 +50,8 @@ def triangles(shape):
         t = BRep_Tool.Triangulation_s(f, loc)
         m = loc.Transformation()
         p = np.array([[q.X(), q.Y(), q.Z()] for q in (t.Node(i).Transformed(m) for i in range(1, t.NbNodes() + 1))])
-        out += [p[[i - 1 for i in t.Triangle(k).Get()]] for k in range(1, t.NbTriangles() + 1)]
+        turn = -1 if f.Orientation() == TopAbs_REVERSED else 1
+        out += [p[[i - 1 for i in t.Triangle(k).Get()][::turn]] for k in range(1, t.NbTriangles() + 1)]
     return np.array(out)
 
 

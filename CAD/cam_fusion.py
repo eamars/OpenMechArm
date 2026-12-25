@@ -4,6 +4,8 @@ Runs inside Fusion (its own Python). It works on the parts' STEP files, as a sho
 
   run("work", name)     does the next pieces of work on one part and comes back within about half a minute: sets it up, makes the tool paths, writes
                         them out as numbers (out/making/<part>/<clamping>-<step>.path) with Fusion's own times (times.json). Again until it says "finished"
+  run("print", name)    brings a printed part in and runs the checker of the owner's skill design-for-3dp on it, lying as CAD/printing.toml says; its words go to
+                        out/making/<part>/print.json. Then "close", as for a milled one
   run("close", name)    throws the part's document away. Again as long as it says "WAIT". Then the next part: one document at a time
 
 What a call did, and which documents are open after it, is in out/making/fusion.txt; print() does not come back from Fusion.
@@ -15,10 +17,14 @@ brought in twice into one document; and close() waits. One call at a time, and i
 Fusion's API cannot run its own simulation of the cutting; CAD/cam.py check does that from the numbers.
 """
 
+import contextlib
+import hashlib
+import io
 import json
 import math
 import tempfile
 import time
+import tomllib
 import traceback
 from pathlib import Path
 
@@ -28,6 +34,7 @@ import adsk.core as C
 import adsk.fusion as F
 
 OUT = Path(__file__).resolve().parents[1] / "out" / "making"
+CHECKER = Path.home() / ".claude" / "skills" / "design-for-3dp" / "scripts" / "dfm_check.py"       # the owner's own, not in this repo
 CLAIM = OUT.parent / "fusion-in-use.txt"        # who has Fusion (AGENTS.md)
 SECONDS = 20
 QUIET = 15.0                # seconds since the last piece of leftover stock before a document may go. The longest pause between two pieces was 6
@@ -364,15 +371,15 @@ def add_step(s, job, part, around, up, step, numbers):
 # ---------------------------------------------------------------- one call after the other
 
 def run(what, name):
-    """The one way in: what = "work" or "close". No error gets out of here."""
+    """The one way in: what = "work", "print" or "close". No error gets out of here."""
     lines, began, said = [], time.time(), ""
     log = lambda *words: lines.append(" ".join(str(w) for w in words))
     try:
         ours = CLAIM.exists() and CLAIM.read_text(encoding="utf-8").strip() == "making"
         if not ours:
             log("not started: Fusion is not taken for making (AGENTS.md)")
-        while ours and not (said.startswith(("NEW CALL", "STOP", "finished")) or "going on" in said or time.time() - began > SECONDS or (said and what == "close")):
-            said = dict(work=work, close=close)[what](name, log)
+        while ours and not (said.startswith(("NEW CALL", "STOP", "finished")) or "going on" in said or time.time() - began > SECONDS or (said and what != "work")):
+            said = dict(work=work, print=printed, close=close)[what](name, log)
             log(f"{name}: {said} ({time.time() - began:.0f} s)")
     except Exception:
         log(f"{name}: ERROR\n{traceback.format_exc()}")
@@ -443,6 +450,27 @@ def work(name, log):
                     log("note ", c["name"], o.name, "|", o.warning)
             return f"{c['name']}: tool paths made"
     return write_out(cam, job, folder, began, log)
+
+
+def printed(name, log):
+    """The checker's words on a printed part, kept with the mark of the STEP file they are about."""
+    lies = tomllib.loads((Path(__file__).resolve().parent / "printing.toml").read_text(encoding="utf-8"))[slug(name)]
+    arm = tomllib.loads((OUT.parents[1] / "arm" / "arm.toml").read_text(encoding="utf-8"))
+    file = Path(__file__).resolve().parent / (next(p["step"] for p in arm["part"] + arm["tool_part"] if p["name"] == name) + ".step")
+    root = F.Design.cast(document(name).products.itemByProductType("DesignProductType")).rootComponent
+    if root.occurrences.count:
+        return "STOP  the part is in already: close this document, then start again"
+    app = C.Application.get()
+    app.importManager.importToTarget(app.importManager.createSTEPImportOptions(str(file)), root)
+    said = io.StringIO()
+    with contextlib.redirect_stdout(said):
+        checker = {"__name__": "dfm_check", "UP": tuple(unit(lies["up"])), "INCLUDE_COMPONENTS": True}
+        exec(CHECKER.read_text(encoding="utf-8"), checker)
+        checker["run"]("")
+    (OUT / slug(name)).mkdir(parents=True, exist_ok=True)
+    (OUT / slug(name) / "print.json").write_text(json.dumps(dict(print=hashlib.md5(file.read_bytes()).hexdigest(), up=lies["up"], said=said.getvalue().splitlines()), indent=1), encoding="utf-8")
+    log(said.getvalue())
+    return "finished"
 
 
 def write_out(cam, job, folder, began, log):
