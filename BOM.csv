@@ -113,7 +113,7 @@ PLG-LUG-M3,"Ring lug M3, 0.5 mm²","earth, one on every link, on the base plate 
 PLG-LUG-TRUNK,"Ring lug M3 for 16 AWG (1.25 to 1.5 mm²), with a sleeve, 6.5 mm wide at most","48 V trunk, six on each T board",18,1,pack of 50,buy,,,,,,to choose,"The terminals stand 7.8 mm apart: a wider lug touches its neighbour",-
 RES-120,"Resistor 120 Ω, 0.25 W",in a plug in the free CAN sockets of J3 and J6. The others are on our boards,2,5,pcs,buy,,,,,,to choose,,-
 RES-WHICH,"Resistors 22, 68 and 220 kΩ, 1 %, 0.125 W","one in the 5-pin plug of each T board: 22 at J1, 68 at J2, 220 at J3",3,9,pcs,buy,,,,,,to choose,"The board reads from it which joint it serves",-
-SEN-NTC,"Temperature sensor NTC 100 kΩ (B 3950), 1 %, small bead on two wires, 0.3 m","two on each T board: on the joint's housing, and where the skin is warmest",6,10,pcs,buy,,,,,,to choose,,-
+SEN-NTC,"Temperature sensor NTC 100 kΩ (B 3950), 1 %, small bead on two wires, 0.3 m","two on each T board; where each goes is in Hardware/boards/t-board/README.md",6,10,pcs,buy,,,,,,to choose,,-
 CTL-COMPUTER,"NVIDIA Jetson Orin Nano Super, developer kit with its supply",right behind the base,1,1,pcs,buy,NVIDIA,"Jetson Orin Nano Super Developer Kit, 8 GB",,,,shop to pick,Its supply's minus must not be joined to earth: measured before first use,controller
 CTL-DISK,"NVMe drive M.2 2280, 2 TB","in the Jetson, for recordings",1,1,pcs,buy,,,,,,to choose,Four cameras fill 55 to 110 GB an hour,-
 CTL-USB-ISOLATOR,"USB isolator, full speed",in the UPS's USB cable to the Jetson,1,1,pcs,buy,,,,,,to choose,The UPS stays plugged in and may join the Jetson to earth,-
