@@ -95,6 +95,6 @@ GP10 to GP13 are free. Each part has the pins that face it.
 
 - **50 x 34 x 1.6 mm,** six layers of copper, parts on both sides. It may not grow: behind the shoulder there are 2 mm to spare. Small plugs at one long edge, 15 mm free in front of them. Lugs at the other, their wires leave over it.
 - **Two M3 holes, 38 apart,** on a line 10.3 mm from the plugs' edge. The upper arm's threads are 19 apart, so that is two steps.
-- **10 mm above the board:** the highest part, a capacitor, has 7.7. **5 mm below:** parts to 2.6.
+- **10 mm above the board:** the highest part, a capacitor, has 7.7. **5 mm below, 4 on the base plate:** parts to 2.8. The lowest is the fuse, live at 48 V: 1.2 mm to the earthed plate there, 0.6 with a bent board and every tolerance against it.
 - **Metal under it is earthed.** The terminals end flush with the underside.
 - Where each of the three goes: [`place.toml`](place.toml).
