@@ -129,6 +129,16 @@ def _screws(joints):
         yield dict(name=f"screws, {group}", on=drawn[part]["on"], hot=None, kind="weight", at=at, mass=count * screws.weight(size, long, head))
 
 
+def _fitted(what, fitted):
+    """Which of the options a thing asks for are fitted: None = it is there without any, [] = it is not there."""
+    if "fitted" not in what:
+        return None
+    needs = [what["fitted"]] if isinstance(what["fitted"], str) else what["fitted"]
+    if set(needs) - set(OPTIONS):
+        raise ValueError(f"arm/bought.toml asks for {set(needs) - set(OPTIONS)}; there is {OPTIONS}")
+    return [n for n in needs if n in fitted]
+
+
 def shapes(fitted=(), folder=HERE):
     """The shapes of what is fitted. `folder` holds arm.toml, joints.toml and bought.toml."""
     fitted, folder = set(fitted), Path(folder)
@@ -141,8 +151,7 @@ def shapes(fitted=(), folder=HERE):
         if f"{j['name']} rear" in places:
             out += _plugs(text["plug"], j, catalogue[j["model"]], places[f"{j['name']} rear"])
     for s in text["shape"]:
-        needs = s.get("fitted", [])
-        if needs and not fitted & set([needs] if isinstance(needs, str) else needs):
+        if _fitted(s, fitted) == []:
             continue
         if s.get("not_with") in fitted or s.get("frame") not in places:
             continue
@@ -181,8 +190,8 @@ def cameras(fitted=(), folder=HERE):
     places, lens, out = frames(text, arm, catalogue), text["lens"], []
     wide, high = lens["pixels"]
     for name, c in text.get("camera", {}).items():
-        on_now = [f for f in c.get("fitted", []) if f in fitted]
-        if "fitted" in c and not on_now:
+        on_now = _fitted(c, fitted)
+        if on_now == []:
             continue
         o, r = places[c["frame"] if "frame" in c else f"camera, {name}"]
         right, look = r[:, 0], r[:, 2]
