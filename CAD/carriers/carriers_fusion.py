@@ -21,6 +21,9 @@ the wrist camera's bracket in that camera's (arm/bought.toml). A spacer stands o
   camera bracket             on the ear of the tool flange, two screws: a plate behind the camera and a foot, one strip with a bend in it. Printed standing on
                              the plate's lower edge, the picture's height upright: so every wall stands, and the layers run along the bend. The camera's wires come up through
                              the slot in the foot
+  Jetson tray                on the bench behind the base plate, for the arm's computer, its USB hub and the isolator, so that none of their metal meets the
+                             arm's. A floor; low rims round the kit, open where its sockets are; slots for cable ties under hub and isolator, whatever their size
+                             (the hub up to 110 x 45 x 20); and a tongue on the base plate, two screws. Printed lying, with support from the bed under the tongue
   board spacer 4, 10         round, under the board at the base and under the control board. Their chamfer goes to the metal: they may be no wider than 7
 
 The board's screws, M3 x 10, cut their own thread into the plastic, and so do a camera's four M2.5 x 8.
@@ -42,7 +45,7 @@ import parts_fusion as pf  # noqa: E402
 
 importlib.reload(pf)
 
-PARTS = ["T board carrier shoulder", "T board carrier elbow", "hotend board holder", "camera post open side", "camera post upper arm side", "camera bracket", "camera head mast", "board spacer 4", "board spacer 10"]
+PARTS = ["T board carrier shoulder", "T board carrier elbow", "hotend board holder", "camera post open side", "camera post upper arm side", "camera bracket", "camera head mast", "Jetson tray", "board spacer 4", "board spacer 10"]
 CLEAR, TAP, HEAD = 3.4, 2.8, 6.0            # M3: free, cut straight into plastic, its head
 M8_CLEAR = 9.0
 UNDER_HEAD = 4.0                            # plastic under a head that holds a carrier: 6 of an M3 x 10 is in the metal
@@ -110,6 +113,19 @@ HEAD_Z, HEAD_Y, HEAD_FOOT = (-12.0, 15.0), 13.0, 8.0        # its foot along x, 
 HEAD_SHELF = 5.0                            # from here on forwards the foot's block widens at its top to the plate's width
 HEAD_WAY = 15.0                             # for that head and its key: open above and to the rear
 HEAD_WINGS = (16.0, 12.0, 2.0)              # two walls beside the key's way hold the plate from behind: at the rear so far below the foot's top, at the plate up to this y
+
+# ---------------------------------------------------------------- the Jetson's tray: the bench is z = 0
+TRAY, TRAY_CORNER = dict(x=(-340.0, -174.0), y=(-8.0, 149.0), z=(0.0, 3.0)), 6.0
+KIT = dict(x=(-280.0, -177.0), y=(0.0, 90.5))       # the Jetson on its own stand (arm/bought.toml)
+RIM, RIM_AIR, RIM_TOP = 1.9, 0.5, 8.0       # round the kit; at the front only at its two corners, as its sockets are there
+RIM_FRONT = (8.0, 5.0)                      # so long, and so high: under the plugs, which come out above the kit's stand (assumed)
+TIE_SLOT, TIE_GROOVE = (4.4, 2.0), 1.4      # for ties up to 3.6 wide; below the floor they lie in a groove, so that the tray stands flat
+HUB_TIES = dict(x=(-336.6, -323.0, -311.0, -299.0, -286.0), y=(12.0, 50.0, 88.0))           # a row of slots across the hub in three places: two of the three hold it
+ISOLATOR_TIES = dict(x=(-262.0, -240.0, -218.0), y=(95.6, 113.0, 130.4))
+TRAY_FOOT = dict(x=(-158.0, -152.0), y=(99.0, 149.0))        # a wall beside the base plate, on it the tongue
+TRAY_RIBS = (-172.0, 3.0)                   # three ribs behind it: from there, so thick
+TONGUE = dict(end=-133.0, z=(12.0, 16.0))
+TONGUE_SCREWS = [(-141.0, 106.0), (-141.0, 142.0)]          # x, y: threads in the base plate (CAD/mounts.py)
 
 
 def _place(name):
@@ -351,6 +367,39 @@ def head(name):
     return s
 
 
+def tray():
+    lo, hi = zip(TRAY["x"], TRAY["y"], TRAY["z"])
+    (x0, x1), (y0, y1), floor = KIT["x"], KIT["y"], hi[2]
+    s = pf.rounded(list(lo), list(hi), 2, TRAY_CORNER)
+    _bed(s, lo, hi, 2)
+    near, far = RIM_AIR, RIM_AIR + RIM
+    s.add_solid(pf.rounded([x0 - far, y0 - far, floor - 1], [x1 + far, y1 + far, RIM_TOP], 2, 2.0))
+    s.cut_box([x0 - near, y0 - near, floor], [x1 + near, y1 + near, RIM_TOP + 1])
+    s.cut_box([x0 - far - 1, y0 - far - 1, RIM_FRONT[1]], [x1 + far + 1, y0, RIM_TOP + 1])
+    s.cut_box([x0 + RIM_FRONT[0], y0 - far - 1, floor], [x1 - RIM_FRONT[0], y0, RIM_TOP + 1])
+    for ties, across in ((HUB_TIES, 0), (ISOLATOR_TIES, 1)):       # which way the ties go over what they hold: along x or along y
+        rows, ends = (ties["y"], ties["x"]) if across == 0 else (ties["x"], ties["y"])
+        half = [TIE_SLOT[1] / 2, TIE_SLOT[0] / 2]
+        for row in rows:
+            for low, high, a, b in [(-1.0, floor + 1, e, e) for e in ends] + [(-1.0, TIE_GROOVE, ends[0], ends[-1])]:
+                p, q = [a - half[0], row - half[1]], [b + half[0], row + half[1]]
+                s.cut_box([*(p if across == 0 else p[::-1]), low], [*(q if across == 0 else q[::-1]), high])
+    (wall, edge), (y0, y1) = TRAY_FOOT["x"], TRAY_FOOT["y"]
+    under, top = TONGUE["z"]
+    foot_lo, foot_hi = [hi[0] - 2 * TRAY_CORNER, y0, 0.0], [edge, y1, floor]
+    s.add_box(foot_lo, foot_hi)
+    _bed(s, [hi[0], y0, 0.0], foot_hi, 2)
+    s.add_box([wall, y0, 0.0 + BED], [edge, y1, top])
+    s.add_solid(pf.rounded([wall, y0, under], [TONGUE["end"], y1, top], 2, 2.0))
+    s.add_box([wall, y0, under], [wall + 4, y1, top])
+    start, thick = TRAY_RIBS
+    for y in (y0, (y0 + y1 - thick) / 2, y1 - thick):
+        s.add_solid(pf.prism([[start, y, floor - 1], [wall + 1, y, floor - 1], [wall + 1, y, top], [wall, y, top]], [0.0, 1.0, 0.0], thick))
+    for x, y in TONGUE_SCREWS:
+        _screw_hole(s, [x, y, under], [0.0, 0.0, -1.0], 0.0)
+    return s
+
+
 def spacer(high):
     """Chamfered below, where it stands on the metal: what is squeezed out of the first layer would come near a board's copper."""
     s = pf.Solid()
@@ -364,5 +413,5 @@ def spacer(high):
 
 
 MAKE = {"T board carrier shoulder": shoulder, "T board carrier elbow": elbow, "hotend board holder": hotend, "camera post open side": lambda: post("open side"), "camera post upper arm side": lambda: post("upper arm's side"),
-        "camera bracket": bracket, "camera head mast": lambda: head("bench mast"), "board spacer 4": lambda: spacer(4.0), "board spacer 10": lambda: spacer(10.0)}
+        "camera bracket": bracket, "camera head mast": lambda: head("bench mast"), "Jetson tray": tray, "board spacer 4": lambda: spacer(4.0), "board spacer 10": lambda: spacer(10.0)}
 UNDER = {"board spacer 4": "T board, base", "board spacer 10": "control board"}         # which board stands on it

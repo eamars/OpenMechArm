@@ -49,6 +49,7 @@ ARM_SHAKES, CAMERA_ADDS = 24.0, 0.10        # the arm's own shaking is 17 to 24 
 
 SCREWS_IN = {part: things for part, things, _ in SCREWS.values()}
 ON_FAN = "hotend board holder"
+TRAY, HUB = "Jetson tray", (110.0, 45.0, 20.0)      # and the largest hub it has to take, mm
 
 
 def rod(at, way, start, end, d):
@@ -216,6 +217,31 @@ def on_the_fan(shape, holder, board):
     return shakes(1.0), shakes(1.25)
 
 
+def on_the_tray(shape, there):
+    """What stands on it: does all of it lie flat on the floor and clear of the rims, is the room for the hub as large as promised, and does a tie go round it?"""
+    wrong = []
+    for n, (s, pieces) in there.items():
+        if n.startswith("Jetson") and not n.startswith(TRAY) and (v := sum(solids.common(shape, p) for p in pieces)) > 0.01:
+            wrong.append(f"{n} cuts into it by {v:.1f} mm³")
+    hub = there["Jetson, hub"][0]
+    if any(have < need for have, need in zip(sorted(hub["size"]), sorted(HUB))):
+        wrong.append(f"its room for the hub is only {hub['size'].tolist()} mm")
+    for n, ties, across, enough in (("Jetson, hub", cf.HUB_TIES, 0, 2), ("Jetson, isolator", cf.ISOLATOR_TIES, 1, 1)):
+        at, half, xy = there[n][0]["at"], there[n][0]["size"] / 2, ("x", "y")
+        ends, rows = ties[xy[across]], ties[xy[1 - across]]
+        k = 1 - across
+        if not (min(ends) < at[across] - half[across] and max(ends) > at[across] + half[across]):
+            wrong.append(f"no slots for a tie on both sides of {n}")
+        if sum(abs(r - at[k]) < half[k] - 5 for r in rows) < enough:
+            wrong.append(f"{n} is not held by {enough} of its ties")
+        for r in rows:
+            for e in (min(ends), max(ends)):
+                p = np.array([e, r] if across == 0 else [r, e])
+                if solids.common(shape, solids.box((*(p - 0.8), -1.0), (*(p + 0.8), 4.0))) > 0.01:
+                    wrong.append(f"no way for a tie at {p.tolist()}")
+    return wrong
+
+
 def by_itself(sag):
     """How often a second a board shakes by itself that sags so many mm, and the share that adds to a shaking of SEEN a second."""
     shakes = math.sqrt(9810.0 / sag) / (2 * math.pi)
@@ -239,6 +265,10 @@ def main() -> int:
                     "With a print a fifth softer than reckoned: {:.0f} a second and {:.1f} %".format(*(k * v for k, v in zip((1, 100), by_itself(sag / 0.8))))
             if adds > ADDS:
                 wrong.append(f"it is too soft: {100 * ADDS:.0f} % at most")
+        elif name == TRAY:
+            wrong += outline(name, shape, there) + threads(shape, "base plate", (f"{TRAY}, tongue",)) + on_the_tray(shape, there)
+            if (v := solids.common(shape, solids.parts()["base plate"])) > 0.01:
+                wrong.append(f"the base plate cuts into it by {v:.1f} mm³")
         elif name == ON_FAN:
             holder, board = there["hotend, power board, holder"][0], there["hotend, power board"][0]
             (_, o, r), (_, o1, r1) = holder["board"], board["board"]

@@ -258,6 +258,10 @@ name = "camera head mast"
 material = "ABS"
 step = "carriers/camera-head-mast"
 [[tool_part]]
+name = "Jetson tray"
+material = "ABS"
+step = "carriers/Jetson-tray"
+[[tool_part]]
 name = "board spacer 4"
 material = "ABS"
 step = "carriers/board-spacer-4"

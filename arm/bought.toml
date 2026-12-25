@@ -381,10 +381,10 @@ mass = 0.25
 name = "Jetson, room for its plugs"      # from the plate outwards: USB C, network, four USB A, screen, supply; and the first bend of their cables (assumed)
 on = "bench"
 fitted = "boards"
-box = [[-280.0, -55.0, 3.0], [-177.0, 0.0, 32.0]]
+box = [[-280.0, -55.0, 5.0], [-177.0, 0.0, 32.0]]
 mass = 0.05
 [[shape]]
-name = "Jetson, hub"        # on the kit's USB C. None is chosen yet: a usual size (assumed)
+name = "Jetson, hub"        # on the kit's USB C. None is chosen yet: the largest the tray takes. Two cable ties hold it, and the isolator
 on = "bench"
 fitted = "boards"
 box = [[-333.0, -5.0, 3.0], [-288.0, 105.0, 23.0]]
@@ -408,22 +408,60 @@ fitted = "boards"
 box = [[-275.0, 98.0, 3.0], [-205.0, 128.0, 23.0]]
 mass = 0.03
 [[shape]]
-name = "Jetson tray"          # printed: a floor, with a rim round each thing that stands on it (the rims are not shown)
+name = "Jetson tray"          # printed (CAD/carriers): a floor, with a low rim round the kit and slots for the ties
 on = "bench"
 fitted = "boards"
-box = [[-336.0, -8.0, 0.0], [-176.0, 149.0, 3.0]]
-mass = 0.075
+box = [[-340.0, -8.0, 0.0], [-174.0, 149.0, 3.0]]
+printed = "Jetson tray"
+mass = 0.063
+[[shape]]
+name = "Jetson tray, rim, left"
+on = "bench"
+fitted = "boards"
+box = [[-282.4, 0.0, 3.0], [-280.5, 92.9, 8.0]]
+printed = "Jetson tray"
+mass = 0.0007
+[[shape]]
+name = "Jetson tray, rim, right"
+on = "bench"
+fitted = "boards"
+box = [[-176.5, 0.0, 3.0], [-174.6, 92.9, 8.0]]
+printed = "Jetson tray"
+mass = 0.0007
+[[shape]]
+name = "Jetson tray, rim, behind"
+on = "bench"
+fitted = "boards"
+box = [[-281.0, 91.0, 3.0], [-176.0, 92.9, 8.0]]
+printed = "Jetson tray"
+mass = 0.0008
+[[shape]]
+name = "Jetson tray, rim, front, left"      # only at the kit's corners: its sockets are between them
+on = "bench"
+fitted = "boards"
+box = [[-282.4, -2.4, 3.0], [-272.0, 0.0, 5.0]]
+printed = "Jetson tray"
+mass = 0.0001
+[[shape]]
+name = "Jetson tray, rim, front, right"
+on = "bench"
+fitted = "boards"
+box = [[-185.0, -2.4, 3.0], [-174.6, 0.0, 5.0]]
+printed = "Jetson tray"
+mass = 0.0001
 [[shape]]
 name = "Jetson tray, foot"    # one piece with the tray: up beside the base plate
 on = "bench"
 fitted = "boards"
-box = [[-176.0, 99.0, 0.0], [-152.0, 149.0, 16.0]]
-mass = 0.008
+box = [[-174.0, 99.0, 0.0], [-152.0, 149.0, 16.0]]
+printed = "Jetson tray"
+mass = 0.009
 [[shape]]
 name = "Jetson tray, tongue"  # and onto it, with two screws
 on = "bench"
 fitted = "boards"
 box = [[-152.0, 99.0, 12.0], [-133.0, 149.0, 16.0]]
+printed = "Jetson tray"
 mass = 0.004
 
 # The bundles. What is in each, and so its thickness and weight, comes from arm/wiring.toml by its `stretch`. Straight through
