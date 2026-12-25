@@ -43,10 +43,10 @@ adds = ["bush in the base plate", "bush in the base plate, flange", "wire clamp,
         "T board, base", "T board, base, room for its plugs", "T board, base, room for its lugs", "control board, standoff 1", "control board, standoff 2", "control board, standoff 3", "control board, standoff 4",
         "wire clamp, control board"]
 [[step]]
-do = "With our own boards: the thick wires past the control board's place, on the side of the touch probe's posts, in a clamp of their own. They lie over the earth lug, so pull at the lug once more before"
-adds = ["wires, past the control board to the base joint", "wire clamp, trunk past the control board"]
+do = "With our own boards: the thick wires past the control board's place, on the side of the touch probe's posts, in a clamp of their own. They lie over the earth lug, so pull at the lug once more before. On top of them, through the same clamp and round the same corner, the cable with the power box's signals; its plug hangs free until the board is on"
+adds = ["wires, past the control board to the base joint", "wires, power box's signals to the control board", "wire clamp, trunk past the control board"]
 [[step]]
-do = "With our own boards: the control board onto its four standoffs, then its plugs: the bench's on its edge by the clamp, away from the touch probe's posts, the arm's on its front edge between the posts"
+do = "With our own boards: the control board onto its four standoffs, then its plugs: the bench's on its edge by the clamp, away from the touch probe's posts, the arm's on its front edge between the posts, and on that edge, at the end beside the thick wires' clamp, the power box's signals"
 adds = ["control board", "control board, room for the bench's plugs", "control board, room for the arm's plugs"]
 [[step]]
 apart = "top plate"
