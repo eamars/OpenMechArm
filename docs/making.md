@@ -34,8 +34,8 @@ Approved by the master coordinator for the owner, who may change any of them. Mi
 | **Forearm,** 219 x 98 x 35 | 1. Over the inner face: all of the shape and every hole but six | Vice, on the block's lowest 3.5 mm | mill 20, 10, 6, 4; drill 10, 6.5, 3.4, 2.5; tap M3; bevel | 17 | yes |
 | | 2. Over the outer face: the seat on the elbow joint, the zero pin's slot | Vice, on the fork's sides near its root and with packers on the bar. It lies on the bar's milled face | mill 20, 3 | 5 | yes |
 | | 3. Over the end: six M3 threads for the wall | On end, its seat against an angle plate, two clamps over the bar | drill 2.5; tap M3 | 1 | yes |
-| **Upper arm,** 410 x 102 x 45 | 1. Over the outer face: the outline, where the elbow joint goes in, all holes | Two vices, on the block's lowest 13 mm | mill 20, 10, 6; drill 12.5, 9, 6.8, 6.5, 3.8, 3.4, 2.5; ream 4; tap M8, M3 | 28 | yes |
-| | 2. Over the inner face: the pad on the shoulder joint, the zero pin's slot | Two vices, on the bar's straight sides. It lies on its milled outer face | mill 20, 10, 4, 3 | 15 | yes |
+| **Upper arm,** 410 x 102 x 45 | 1. Over the outer face: the outline, where the elbow joint goes in, all holes | Two vices, on the block's lowest 13 mm | mill 20, 10, 6; drill 12.5, 9, 6.8, 6.5, 3.8, 3.4, 2.5; ream 4; tap M8, M3 | 29 | yes |
+| | 2. Over the inner face: the pad on the shoulder joint with its two stop keys, the zero pin's slot | Two vices, on the bar's straight sides. It lies on its milled outer face | mill 20, 10, 4, 3 | 16 | yes |
 | **Forearm end wall,** 98 x 95 x 25 | 1. Over the back: where J4 goes in, the tongue, the outline, all holes | Vice, on the block's lowest 3 mm | mill 20, 10; drill 3.8, 3.4; ream 4 | 8 | yes |
 | | 2. Over the front: flat | Vice, on its two straight sides. It lies on its milled back | mill 20 | 2 | yes |
 | **Base plate,** 310 x 310 x 12 | 1. Over the underside: holes, then the outline | On a board on the table. Four straps, then its own eight M8 holes | mill 20, 10; drill 9, 3.8, 3.4, 2.5; ream 4; tap M3 | 10 | yes |
@@ -58,9 +58,9 @@ Approved by the master coordinator for the owner, who may change any of them. Mi
 | | 2. Over the back: the seat on J6, the room for the lock ring, the three posts | Soft jaws bored to the rim's 82 mm, 4.9 mm high on it. It lies on its milled front | mill 20, 10, 4 | 28 | yes |
 | **Tool plate,** 98 x 98 x 8 | 1. Over the back: the middle, the balls' seats, the pockets for the gripper motor's screws, all holes, then the outline | On an aluminium plate. Four straps, then three M3 screws through its own M4 threads | mill 10, 6, 4; drill 5, 3.4, 3.3, 2.5; tap M6, M4, M3; cone 90° | 21 | yes |
 
-Thirteen parts, 26 clampings, 379 minutes of cutting.
+Thirteen parts, 26 clampings, 381 minutes of cutting.
 
-**To be run again:** the upper arm, whose metal changed with the shoulder's pair of stops. It is held as before, but its minutes are those of the old shape. **Not settled:** the base plate still gets threads.
+**Not settled:** the base plate may still get threads for the box behind it.
 
 A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only metal that is cut away later.
 
@@ -86,11 +86,12 @@ A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only m
 
 ## For the shop drawings
 
-What the runs of 2026-12-25 add, for the eleven parts whose metal is settled. How tight each place has to be is in [`accuracy.md`](accuracy.md), and what holds for all parts in [`mechanics.md`](mechanics.md), "Notes for the shop drawings"; neither is repeated here. How a part is held stays the shop's business: the drawing asks for the result. A number in brackets is the clamping, in the table above, that showed the point.
+What the runs of 2026-12-25 add, for the twelve parts whose metal is settled. How tight each place has to be is in [`accuracy.md`](accuracy.md), and what holds for all parts in [`mechanics.md`](mechanics.md), "Notes for the shop drawings"; neither is repeated here. How a part is held stays the shop's business: the drawing asks for the result. A number in brackets is the clamping, in the table above, that showed the point.
 
 | Part | Cut last, and what it has to be true to | What else the drawing says |
 |---|---|---|
 | Base top | Nothing. Both faces stay as supplied | The base joint's pocket, all holes and the outline come from one clamping, which keeps them true to each other. It is never turned over, so the edges of its upper side are broken by hand |
+| Upper arm | The pad on the shoulder joint (2): parallel to the elbow joint's seat (1). Both come from the outer face: it is milled together with that seat, and then the part lies on it. So it is clean for the second clamping | The four stop faces of the two keys (2) are measured from the hole for the centring plug, and the zero pin's slot (2) points at that hole's middle. It was bored in the first clamping, so it is found again after turning over. "Drill point allowed" in the 9 mm hole in the arm's middle |
 | Forearm | The seat on the elbow joint (2): parallel to the bar's milled inner face, square to the fork's end (both 1). Not to the fork's two supplied faces | The zero pin's slot (2) points at the middle of the Ø11 bore (1), so that bore is found again after turning over. The fork's free ends are not pressed together: a normal vice force bends them by 0.05 mm or more (2). No marks on the finished seat: it stands against an angle plate while the end is drilled (3) |
 | Forearm end wall | Nothing. The front (2) only sets the thickness | J4's seat, the tongue and all holes come from one clamping (1), which is what keeps them true to each other. They are not split over two |
 | Shoulder bracket | The shoulder joint's pocket (2) and the seat on the base joint (3): square to each other. Both are cut from the upright's front (1): first the part lies on it, then it stands against the fixed jaw. So that face is clean each time | The two M8 threads for the stops are cut from the front (1), the pocket they are measured from is cut from behind (2): so the pocket's middle is found from the front's own bore or threads, not from the vice. "Drill point allowed" in the two 9 mm holes behind them. The foot stands on blocks that keep clear of its inner radius (3) |

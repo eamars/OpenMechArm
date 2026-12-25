@@ -508,6 +508,16 @@ def only_roughed(tri, job, folder):
     return sorted(((float(each[:9000][group == g].sum()), at[:9000][group == g].mean(0).round(1).tolist()) for g in np.unique(group)), reverse=True)
 
 
+def opened(high, under, least, z0, q):
+    """The heights once more, where a cut has gone through into a hole that an earlier clamping made from the other side: there the next metal lies
+    deeper. `under`: for each cell of the block, the top of the metal from that cell downwards. Never lower than the part itself (`least`)."""
+    i, j = (np.arange(n) // q for n in high.shape)
+    deep = np.ceil((high - z0) / V - 1e-6).astype(int) - 1                  # the cell just below the surface
+    there = (deep >= 0) & (deep < under.shape[2])
+    next_ = under[i[:, None], j[None, :], np.clip(deep, 0, under.shape[2] - 1)]
+    return np.where(there, np.minimum(high, np.maximum(next_, least)), high)
+
+
 class NotNow(Exception):
     """Why a part cannot be checked: `state` for the last line, and the reason in words."""
     def __init__(self, state, why):
@@ -578,6 +588,7 @@ def check(name):
         wide, floor = np.full(jaws.shape, -1e9), np.full(jaws.shape, -1e9)
         wide[k:-k, k:-k], floor[k:-k, k:-k] = high, least
         last, minutes, kept, began, swept = None, 0.0, {}, high.copy(), np.full(jaws.shape, 1e9)
+        under = np.maximum.accumulate(np.where(cells, z0 + (np.arange(cells.shape[2]) + 1) * V, -1e9), axis=2)
         rows.insert(len(rows) - len(c["jaw"]) - len(c["rest"]) - len(c["board"]) - len(c.get("screw", [])), f"  {c['name']}: {c['held']}")
         for i, step in enumerate(c["steps"], 1):
             t, key = job["tools"][step["tool"]] | dict(kc=KC[job.get("metal", "6061")]), f"{number}-{i}"
@@ -588,6 +599,7 @@ def check(name):
             f = cut_step(folder / f"{key}.path", t, wide, jaws, x0 - edge, y0 - edge, floor, kept, swept, heads)
             deep = least - wide[k:-k, k:-k]
             deep[deep <= before + .02] = 0
+            wide[k:-k, k:-k] = opened(wide[k:-k, k:-k], under, least, z0, q)
             took = times["steps"][key]["seconds"] + (CHANGE if step["tool"] != last else 0)
             last, minutes = step["tool"], minutes + took / 60
             rows.append(f"      {step['name']:<14}{took / 60:5.1f} min  {f['removed']:6.1f} cm3" + (f"  at most {f['power']:.1f} kW, {f['force']:.0f} N" if f["power"] > .05 else ""))
