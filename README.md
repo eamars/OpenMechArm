@@ -63,6 +63,7 @@ Everything below runs with `.venv\Scripts\python.exe`.
 | `sim/bus_check.py` | the control board's firmware on simulated EYOU joints: does the arm keep its rules when a joint, a wire, the computer or the board itself fails |
 | `sim/watch_check.py` | the second processor beside the control board's: does it stop an arm whose control board is alive but wrong, find a broken gate or something earthed on the computer, and leave a good arm alone |
 | `sim/boards_check.py` | the firmware of the boards on the arm: do they say what they feel, give the cameras their pulses in step, and does the arm stop when one feels a knock, gets too hot or falls silent |
+| `sim/tool_check.py` | does the arm know which tool is on, refuse a wrong or loose one, and does a broken tool leave everything else alone |
 | `sim/job_check.py` | a small print through the whole chain, from the slicer to the simulated joints, with computer, board and a joint failing on the way |
 | `arm/bom.py` | is the bill of materials complete, and what in it is not chosen yet |
 | `arm/wiring.py list` | the wires to cut |
@@ -77,7 +78,7 @@ One check fails for now: two camera wires lie against an edge of the tool flange
 | [`CAD/`](CAD/) | the arm's own parts: sizes in [`dims.py`](CAD/dims.py), the scripts that draw them, their STEP files, and the checks on them |
 | [`sim/`](sim/) | the simulator, built from the two above, the jobs in [`sim/apps/`](sim/apps/), and EYOU's joints simulated on their CAN lines |
 | [`toolpath/`](toolpath/) | the slicer for curved layers, with its settings in [`settings.toml`](toolpath/settings.toml) |
-| [`Firmware/`](Firmware/) | the firmware, one folder a board. [`control/`](Firmware/control/) is the board that leads the six joints, with a second program on it that watches the first; [`t-board/`](Firmware/t-board/) feels, lights and triggers cameras at the three big joints; [`shared/`](Firmware/shared/) is what the boards on the arm have in common. [`build.py`](Firmware/build.py) builds all of them for the PC |
+| [`Firmware/`](Firmware/) | the firmware, one folder a board. [`control/`](Firmware/control/) is the board that leads the six joints, with a second program on it that watches the first; [`t-board/`](Firmware/t-board/) feels, lights and triggers cameras at the three big joints; [`forearm-board/`](Firmware/forearm-board/) does the same and looks after the tool; [`tool/`](Firmware/tool/) is what sits in the tools; [`shared/`](Firmware/shared/) is what all of these have in common. [`build.py`](Firmware/build.py) builds all of them for the PC |
 | [`Software/`](Software/) | what runs on the arm's computer: [`planner.py`](Software/planner.py) makes paths and tries each one against everything it could touch, [`job.py`](Software/job.py) carries a job to its end, [`link.py`](Software/link.py) speaks to the control board |
 | [`Hardware/vendor/`](Hardware/vendor/README.md) | EYOU's own files for the joints: models, drawings, manuals, CAN library and firmware |
 | [`Hardware/boards/`](Hardware/boards/) | the arm's own circuit boards as KiCad projects, so far the T board that stands at each of the three big joints and the control board behind the arm; and their check: KiCad's rules, simulations of the circuit, and whether a board fits the room the arm keeps for it |
