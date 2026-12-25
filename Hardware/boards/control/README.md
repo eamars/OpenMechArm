@@ -30,10 +30,12 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 | A CAN wire touches 48 V | that line is dead, the other two go on, nothing is broken. So no protection diode that opens below 60 V, and 120 Ω that stand 1.2 W |
 | The power side's zero wire breaks | CAN may fail, the joints stop by themselves. Nothing is broken |
 | A signal wire from the power box breaks | reads as "stop" |
+| One touches 24 or 48 V | nothing is broken, but it reads as "go". So the two quick contacts have to say the same: if they differ, it is "stop" |
 | The firmware hangs, or the module restarts | all three transmit gates shut by themselves. The chip's own watchdog runs before a gate is opened, and is fed only while both cores run |
 | The Jetson is off and this board on, or the other way round | neither feeds the other through a signal pin. The watch starts its USB only once the Jetson's serial line shows that it is on |
 | A common USB cable, with its 5 V | nothing is broken |
-| Its supply plugged in the wrong way round, or live | nothing is broken |
+| Its supply plugged in live | nothing is broken |
+| Its supply the wrong way round, by a wrongly made cable | nothing is broken. The board alone holds it back; with the Jetson connected it is a short through both zeros, past this board's own fuse. So a fuse of 2 A sits in the brick's plus wire, where the branch starts |
 | The control side gets joined to earth or to the arm's metal | the watch says so within ten seconds, and the arm does not start |
 
 ## How it is built
@@ -41,8 +43,8 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 - **Modules:** two Waveshare RP2350-Zero. Three CAN lines need the three PIO blocks of one, so no ESP32 fits here.
 - **CAN:** three ISO1042, each with a gate on its transmit wire. Their 120 Ω are for 2 W.
 - **Power side of the three:** one isolated, regulated converter from 5 to 5 V (VRB0505S-5WR3, 1 A). It wants 50 mA of load at least, more than three idle lines take, so two resistors take it. Both modules hear whether it gives its 5 V.
-- **Gates:** one OR gate with three inputs a line (SN74LVC1G332): the data, the first processor's "no", the watch's "no". Pull-ups say "no" until told otherwise.
-- **The watch's "yes"** is a pin that keeps changing, every 0.125 ms, by its main loop and never by a timer. Two capacitors, a double diode, a resistor and a Schmitt inverter turn it into "open". It opens within 1 ms and shuts 0.9 to 3.7 ms after the pin stops, at high or at low (`python Hardware/boards/control/watch.py`). One pause of 0.5 ms does no harm; every one that long would.
+- **Gates:** one OR gate with three inputs a line (SN74LVC1G332): the data, the first processor's "no", the watch's "no". Pull-ups say "no" until told otherwise, the watch's too, beside the gates.
+- **The watch's "yes"** is a pin that keeps changing, every 0.125 ms, by its main loop and never by a timer. Two capacitors, a double diode, a resistor and a Schmitt inverter turn it into "open". The two capacitors are C0G: others change too much with warmth. It opens within 1 ms and shuts 0.9 to 3.7 ms after the pin stops, at high or at low (`python Hardware/boards/control/watch.py`). One pause of 0.5 ms does no harm; every one that long would.
 - **Once shut, it stays shut until a person resets.** The watch reads back how the gates stand and falls silent when they shut without its wish. No part does this: a latch could stick unseen.
 - **Signals:** optocouplers, each behind two resistors that stand 60 V. **Low at the pin means "go"**: the signal is there. No signal or a broken wire leaves it high, "stop". They are pulled up and not down because an RP2350 holds an input half-way up when only a resistor pulls it down (its published fault E9).
 - **The gap:** no copper on any layer between the two sides, as wide as the isolating parts themselves. Only those parts and the three resistors of the check below cross it, and the board says so in print.
@@ -96,6 +98,13 @@ It has no way to send on any line.
 - **With the arm on,** the probe's USB cable goes through an isolator, or the probe hangs on the Jetson and the computer comes in over the network. A bare probe on an earthed computer joins the two sides, and the watch stops the arm.
 - **Two plugs on the edge,** JST SH with 3 pins, as the Raspberry Pi Debug Probe has them. The pads are under the modules, so three short wires go from each module to its plug, soldered by hand.
 - **A breakpoint stops the arm.** Held in the first processor, the joints lose their heartbeat; held in the watch, the gates shut within 4 ms.
+
+## What both programs have to keep
+
+- **Before anything is driven, each program looks at its GP4 as an input.** On the first processor's place a resistor holds it high, on the watch's nothing does. So a program in the wrong module finds out and does nothing: the two debug plugs are alike.
+- **The first "go" since the board got its power counts only after both quick contacts have been seen at "stop".** One pin stuck at low would otherwise read as "go" for good, in both processors.
+- **The chip's own pull resistors stay off** on GP9 to GP13 of both, on the first processor's GP1 and on the watch's GP15.
+- **When the first processor has no 3.3 V,** the watch reads every signal as "go". The gates are shut then by themselves.
 
 ## Tried at every start
 
