@@ -64,7 +64,7 @@ Decided with it (owner, 2026-12-25):
 
 ## 2. Things that are only outlines yet
 
-- [ ] The cameras' printed head, the posts and the yoke drawn as parts, for the Arducam B0385 (ADR-001). Behind the wrist's, 38 x 38 x 12 mm stay free for the car-Ethernet board that may have to come. Then `python CAD/fasteners.py` prints "first value" beside none of their screws.
+- [ ] The cameras' printed head, the posts and the yoke drawn as parts, for the Arducam B0385 (ADR-001). Behind the wrist's, 38 x 38 x 12 mm stay free for the car-Ethernet board that may have to come. Its four holes, 34 mm apart, are only 2.6 mm wide: M2.5 screws, a size nothing else on the arm takes, or a head that clamps the board's edges. Then `python CAD/fasteners.py` prints "first value" beside none of their screws.
 - [ ] The shoulder cameras' cables, and those of the low ones, drawn.
 - [ ] A holder or clamp within 30 mm of each friction plug, and that rule in `CAD/room.py`.
 - [ ] **The contact block, the pad board and the lock switch laid out before the tool flange and the tool plate are ordered.** Their room is only just enough: 8 mm of height for spring pins, board and wires, and a pocket for the switch. The first tool needs all three, and the switch's own drawing has to be read.
