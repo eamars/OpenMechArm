@@ -1,0 +1,87 @@
+"""What everything has in common that has the arm do one thing after the other, over the link to its control board: a change of tool, a move by hand.
+
+    it = Something(link)
+    it.tick()                   every few milliseconds, after link.tick()
+    it.says                     what goes on, in words
+    it.done, it.failed          at its end: done, or why not, for a person
+
+One that is built on it gives `_steps`, a generator: it yields as long as it has to wait, and raises Stuck where it cannot go on.
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path[:0] = [p for p in (str(REPO / n) for n in ("Software", "sim/apps", "sim", "CAD", "arm")) if p not in sys.path]
+
+import link as links  # noqa: E402
+from tool_change import TIP, TOOLS  # noqa: E402
+
+STILL = 3.0                     # s without an answer, or without the arm going on along its path: something is wrong
+
+
+class Stuck(Exception):
+    """It ends here. Its words are for a person."""
+
+
+class Steps:
+    where = ""                                                  # what a person has to know besides, of where the arm stands: goes behind every reason
+
+    def __init__(self, link):
+        self.link, self.says, self.done, self.failed, self._steps = link, "", False, "", iter(())
+
+    def tick(self):
+        if self.done or self.failed or self.link.report is None:
+            return
+        try:
+            self._still_well()
+            next(self._steps)
+        except StopIteration:
+            self.done, self.says = True, "done"
+        except Stuck as why:
+            self.failed = self.says = str(why)
+
+    def _still_well(self):
+        """Raises Stuck when something came in between."""
+
+    def _until(self, so, seconds):
+        began = self.link.now
+        while not so() and self.link.now - began < seconds:
+            yield
+        return so()
+
+    def _ask(self, what, *value):
+        self.link.ask(what, value)
+        yield from self._answer(what)
+
+    def _answer(self, what):
+        yield from self._until(lambda: self.link.answer is not None, STILL)
+        if self.link.answer != "done":
+            raise Stuck(f'the board does not do "{what}": {self.link.answer or "no answer"}{self.where}')
+
+    def _plan_for(self, tool):
+        self.link.plan_for(tool, TIP[TOOLS.index(tool)][:3, 3] if tool else (0.0, 0.0, 0.0))
+        yield from self._answer("tool")
+
+    def _stands(self):
+        return np.array(self.link.report["target"]) / links.PULSES * 360
+
+    def _is_at(self):
+        return np.array(self.link.report["angle"]) / links.PULSES * 360
+
+    def _run(self, path):
+        self.link.run(path)
+        how, since = None, self.link.now
+        while self.link.running:
+            goes = (self.link.report["path"], self.link.report["reached"], self.link.report["moves"])
+            how, since = goes, self.link.now if goes != how or goes[2] else since
+            if self.link.now - since > STILL:
+                self.link.running = False                       # nothing more is sent of it
+                raise Stuck(f"the arm does not go on {self.says}{self.where}")
+            yield
+        if self.link.refused:
+            raise Stuck(f"the board refuses the path {self.says}: {self.link.refused}{self.where}")

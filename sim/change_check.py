@@ -19,6 +19,7 @@ from holders import AtHolder, tool_change
 
 import change as changes  # noqa: E402  (control_board.py knows the way to Software/)
 import planner  # noqa: E402
+import steps  # noqa: E402
 from tool_change import MOVE, TIP, TOOLS, Motion  # noqa: E402
 
 LAG = [j["speed_limit"] * holders.buses.load()["joint"]["behind"] for j in holders.buses.joints()]         # degrees a joint may be behind before it calls a fault
@@ -36,6 +37,7 @@ class Seen:
 
     def __init__(self, there):
         self.there, self.press, self.behind, self.says, self.last = there, 0.0, 0.0, [], []
+        self.leaves, self.face, self.close = 0.0, None, False                      # mm/s, the fastest it went up over a tool it had let go, before it was clear of it by the tool's own height
         self.rubs, self.flange = 0.0, {g for g in range(there.model.ngeom) if there.model.geom(g).name.startswith("tool flange")}
         there.arm.clock.every(0.001, self._feel)
 
@@ -47,6 +49,11 @@ class Seen:
         there = self.there
         self.last = self.last[-20:]
         self.press = max(self.press, float(np.mean(self.last or [0.0])))
+        face, high = tool_change.ARM.fk(np.radians(there.arm.angles()))[:3, 3], TIP[TOOLS.index(there.name)][2, 3]
+        self.close = there.gap[0] < 1.0 or self.close and there.gap[0] < high - 2.0
+        if self.face is not None and self.close and not there.locked:
+            self.leaves = max(self.leaves, float(np.linalg.norm(face - self.face)) / 0.005)
+        self.face = face
         self.behind = max(self.behind, *(abs(j.target - j.angle) / changes.links.PULSES * 360 / lag for j, lag in zip(there.board.tell().joint_is, LAG)))
 
     @property
@@ -105,8 +112,8 @@ def there_and_back(name, **how):
     back, seen, took_back = go(there, None, seen)
     good = good and back.done and not there.locked and there.ring < -29 and there.gap[0] > 50 and at_rest(there) and there.board.link.tool["told"] is None
     where = "" if not how else f", its holder {' '.join(f'{x:+.1f}' for x in how.get('off', (0, 0, 0)))} mm off" + (f" and turned by {how['turned']:+.1f} degrees" if "turned" in how else "")
-    say(good and beside < 0.05 and not seen.touched and (how or not seen.rubs) and seen.press < MOST and seen.behind < 0.9 and mount.too_soon == 0,
-        f"the {name}{where}: taken in {took:.0f} s and put back in {took_back:.0f}; pressed with {seen.press:.0f} N at most, no joint further behind than {100 * seen.behind:.0f} % of what it may; "
+    say(good and beside < 0.05 and not seen.touched and (how or not seen.rubs) and seen.press < MOST and seen.behind < 0.9 and mount.too_soon == 0 and 0 < seen.leaves < 1.2 * changes.CLEARS,
+        f"the {name}{where}: taken in {took:.0f} s and put back in {took_back:.0f}; pressed with {seen.press:.0f} N at most, left at {seen.leaves:.0f} mm/s at most, no joint further behind than {100 * seen.behind:.0f} % of what it may; "
         f"touched besides: {', '.join(seen.touched + ([f'the flange a stud, with {seen.rubs:.0f} N'] if seen.rubs else [])) or 'nothing'}{'' if its.done and back.done else '. ' + its.failed + back.failed}")
 
 
@@ -280,7 +287,7 @@ def cut_off():
                     there.board.link.tick, tick = lambda now: None, there.board.link.tick
                     there.arm.clock.run(11.0)
                     there.board.computer, there.board.link.tick = True, tick
-        say(its.failed and "lead it out" in its.failed and there.arm.clock.now - began < 11.0 + 2 * changes.STILL and not fell(there), f"{what}: it ends after {there.arm.clock.now - began:.0f} s, and says {its.failed}")
+        say(its.failed and "lead it out" in its.failed and there.arm.clock.now - began < 11.0 + 2 * steps.STILL and not fell(there), f"{what}: it ends after {there.arm.clock.now - began:.0f} s, and says {its.failed}")
 
 
 def stopped_on_the_way():

@@ -20,12 +20,13 @@ import numpy as np
 
 from bus_arm import Arm, arm_model, buses
 from bus_check import HOME, arm_now, ready, standing, until
-from control_board import Board, build, link
+from control_board import Board, build, kinematics, link
 import traced
 from own_boards import turned
 from watch_check import goes_wrong
 
-import job as jobs  # noqa: E402  (control_board knows where they are)
+import by_hand  # noqa: E402  (control_board knows where they are)
+import job as jobs  # noqa: E402
 import planner  # noqa: E402
 
 SHOULDER, WRIST = 1, 5
@@ -442,6 +443,75 @@ def weak_arm_holds():
     say(good and board.state == "on" and np.abs(arm.angles() - stretched).max() < 0.2, f"weak as it is then, the arm holds itself stretched out with 0.35 kg on its flange{'; ' + board.why if board.why else ''}")
 
 
+def person_at(zero, pose=HOME):
+    """An arm that has just got its power, whose shoulder says that it stands `zero` degrees in front of where it does; and what a person asks of it, through Software/by_hand.py."""
+    arm = Arm(start=pose)
+    arm.motors[SHOULDER].zero = np.radians(-zero)
+    board = Board(arm)
+    arm.power(48.0)
+    arm.clock.run(2.2)
+    hand = by_hand.ByHand(board.link)
+    arm.clock.every(0.005, hand.tick)
+
+    def asks(what, **how):
+        no = hand.do(what, **how)
+        until(arm, lambda: no or not hand.busy, 30.0)
+        arm.clock.run(0.02)
+        return no or hand.failed
+    return arm, board, hand, asks
+
+
+def person_finds_the_pin():
+    """The pin goes in where the shoulder really stands at 0. The person sees how far that is; the program does not."""
+    elbow_up = np.array([0.0, -60.0, 90.0, 0.0, 40.0, 0.0])
+    arm, board, hand, asks = person_at(-25.0, elbow_up)
+    early = asks("move", joint="J2", by=5)
+    say("not switched on" in early and not asks("set up") and "in doubt" in hand.state()["zero"], f"by hand, an arm whose shoulder is 25 degrees out: set up, it says {hand.state()['zero']}")
+    mount = board.own.mount
+    plain, alone = asks("switch on"), asks("switch on weak")
+    mount.put_on("hotend", ring=False)
+    arm.clock.run(0.2)
+    with_tool = asks("switch on weak", tool_is_off=True)
+    mount.put_on(None)
+    arm.clock.run(0.2)
+    say("in doubt" in plain and "a person at the arm" in alone and "take the tool off" in with_tool and standing(arm),
+        f"it is not switched on as usual, nor weak before a person has said that no tool is on, nor when the arm sees one all the same: {with_tool}")
+    good, rows, face, steps, tool_face = not asks("switch on weak", tool_is_off=True), seen(arm, SHOULDER), [], 0, kinematics.load()
+    arm.clock.every(0.01, lambda: face.append(tool_face.fk(np.radians(arm.angles()))[:3, 3]))
+    far = asks("move", joint="J2", by=20)
+    while good and steps < 60 and abs(arm.angles()[SHOULDER]) > 0.1:
+        steps += 1
+        good = not asks("move", joint="J2", by=float(np.clip(-arm.angles()[SHOULDER], -by_hand.BLIND, by_hand.BLIND)))
+    fastest = np.linalg.norm(np.diff(face, axis=0), axis=1).max() / 0.01
+    say(good and "at a time" in far and abs(arm.angles()[SHOULDER]) < 0.1 and board.state == "on" and fastest < 100 and max(back for _, back, _ in rows) < 1.02 * LOW,
+        f"weak, it goes to its zero pin in {steps} moves of {by_hand.BLIND:.0f} degrees at most, not further at a time, at up to {fastest:.0f} mm/s, and stands {abs(arm.angles()[SHOULDER]):.2f} degrees from it{'; ' + hand.failed if hand.failed else ''}")
+    arm, board, hand, asks = person_at(25.0, elbow_up)
+    good, no = not asks("set up") and not asks("switch on weak", tool_is_off=True), ""
+    while good and not no:
+        no = asks("move", joint="J2", by=by_hand.BLIND)
+    say(good and "EYOU's own program" in no and board.state == "on", f"out the other way, the pin lies past the joint's limit: {no}")
+
+
+def person_moves_a_good_arm():
+    arm, board, hand, asks = person_at(0.0)
+    good = not asks("set up")
+    weak = asks("switch on weak", tool_is_off=True)
+    good = good and not asks("switch on")
+    was = arm.angles()
+    say(good and "no need" in weak and not asks("move", joint="J1", by=30) and abs(arm.angles()[0] - was[0] - 30) < 0.1, "a good arm is switched on as usual and not weak, and turns a joint 30 degrees at once")
+    down, past, none = asks("move", joint="J2", to=0), asks("move", joint="J3", to=170), asks("move", joint="J7", by=1)
+    say("cannot go there" in down and "goes from" in past and "no joint" in none and board.state == "on", f"what it would run into is said, and it does not set off: {down}; {past}")
+    hand.do("move", joint="J1", by=-30)
+    arm.clock.run(2.0)
+    busy, moves = hand.do("move", joint="J2", by=1), board.tell().moves
+    hand.do("stop")
+    took = until(arm, lambda: standing(arm))
+    arm.clock.run(0.3)
+    say(moves and "busy" in busy and took < 0.65 and hand.done and hand.state()["arm"] == "stopped" and hand.may("set up") == "" and "set up first" in hand.may("switch on"),
+        f"asked to stop on its way it is on its brakes after {took:.2f} s, and has to be set up again")
+    say(not asks("set up") and not asks("switch on") and not asks("move", joint="J1", by=-5), "set up and switched on again it goes on")
+
+
 def loses(board, port, now):
     """What the motion sensors say does not get to one of the two programs, "controller" or "watch", as long as now() says so."""
     its = next(p for p in board.own.line.ports if p.name == port)
@@ -511,7 +581,7 @@ def leader_minds_no_gravity():
             f"J2's zero is wrong, and the leader gives it its {HIGH:.0f} N·m all the same and {name}: the watch stops the arm after {took:.2f} s, {abs(was - here[SHOULDER] + 20.0):.1f} degrees on; {board.why}")
 
 
-CHECKS = (gravity_agrees, zero_is_wrong, first_command_refuses, weak_arm_holds, gravity_comes_late, nobody_feels, link_slips, leader_minds_no_gravity, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
+CHECKS = (gravity_agrees, zero_is_wrong, first_command_refuses, weak_arm_holds, person_finds_the_pin, person_moves_a_good_arm, gravity_comes_late, nobody_feels, link_slips, leader_minds_no_gravity, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
 
 
 def found(k):

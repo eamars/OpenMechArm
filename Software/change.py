@@ -30,6 +30,7 @@ import link as links  # noqa: E402
 import model as arm_model  # noqa: E402
 import planner  # noqa: E402
 import tool_change  # noqa: E402
+from steps import Steps, Stuck  # noqa: E402
 from tool_change import ARM, MOVE, REST_DEG, TIP, TOOLS, Motion  # noqa: E402
 
 J6 = 5
@@ -39,13 +40,9 @@ NEXT, LOOK = 15.0, 3.0          # mm over a waiting tool: down to here the arm g
 FEELS, BESIDE = 8.0, 1.5        # mm/s as it feels for the tool, and how far above and below its place it may be: a holder stands up to 1 mm off
 WIRE = 0.9                      # mm before the tool sits, the pin that tells of it touches (Hardware/boards/contact-block)
 PRESS = 0.2                     # mm the flange goes further than that, so that the balls lie in their seats before J6 turns
+CLEARS = 50.0                   # mm/s up from a tool that was let go, until the flange is as high over it as the tool is long: should it hang on after all, it comes off beside its holder
 SOON, POWER = 0.5, 3.0          # s until the board has seen what has changed at the mount; until a tool has its 24 V and has said who it is
-STILL = 3.0                     # s without an answer, or without the arm going on along its path: something is wrong
 FITTED = {"hotend": ("hotend",), "gripper": ("gripper",), "touch probe": ("tool plate",)}      # what the arm carries with it, for the torques
-
-
-class Stuck(Exception):
-    """The change ends here. Its words are for a person."""
 
 
 class Room(planner.Scene):
@@ -84,25 +81,11 @@ def every_cycle(motion):
     return CubicSpline(at, rows, bc_type="clamped")(cycles)
 
 
-class Change:
+class Change(Steps):
     def __init__(self, link, wants):
-        self.link, self.wants, self.says, self.done, self.failed, self._rooms = link, wants, "", False, "", {}
-        self._steps, self._at = self._whole(), None             # _at: the tool at whose holder the arm stands, once it touches there
-
-    def tick(self):
-        if self.done or self.failed or self.link.report is None:
-            return
-        try:
-            if self.link.state == "gone":
-                raise Stuck(f"{self.link.why}, while {self.says or 'nothing was begun'}. Nobody knows how the arm stands. {self._to_be_led_out if self._at else ''}".strip())
-            if self.link.state != "on":
-                raise Stuck(f"the arm has stopped while {self.says or 'nothing was begun'}: {self.link.why or self.link.state}. {self._to_be_led_out if self._at else ''}Look how the tool sits before the "
-                            "arm is set up again")
-            next(self._steps)
-        except StopIteration:
-            self.done, self.says = True, "done"
-        except Stuck as why:
-            self.failed = self.says = str(why)
+        super().__init__(link)
+        self.wants, self._rooms, self._at = wants, {}, None     # _at: the tool at whose holder the arm stands, once it touches there
+        self._steps = self._whole()
 
     # ---- one thing at a time
     state = property(lambda self: self.link.tool["state"] if self.link.tool else "unseen")
@@ -111,33 +94,15 @@ class Change:
     def _about(self, tool):
         return next(t for t in self.link.text["tool"] if t["name"] == tool)
 
-    def _until(self, so, seconds):
-        began = self.link.now
-        while not so() and self.link.now - began < seconds:
-            yield
-        return so()
-
-    def _ask(self, what, *value):
-        self.link.ask(what, value)
-        yield from self._answer(what)
-
-    def _answer(self, what):
-        yield from self._until(lambda: self.link.answer is not None, STILL)
-        if self.link.answer != "done":
-            raise Stuck(f'the board does not do "{what}": {self.link.answer or "no answer"}{self._stands_there}')
+    def _still_well(self):
+        if self.link.state == "gone":
+            raise Stuck(f"{self.link.why}, while {self.says or 'nothing was begun'}. Nobody knows how the arm stands. {self._to_be_led_out if self._at else ''}".strip())
+        if self.link.state != "on":
+            raise Stuck(f"the arm has stopped while {self.says or 'nothing was begun'}: {self.link.why or self.link.state}. {self._to_be_led_out if self._at else ''}Look how the tool sits before the "
+                        "arm is set up again")
 
     _to_be_led_out = property(lambda self: f"It stands at the {self._at}'s holder, and somebody has to lead it out. ")
-    _stands_there = property(lambda self: f". The arm stands at the {self._at}'s holder, and somebody has to lead it out" if self._at else "")
-
-    def _plan_for(self, tool):
-        self.link.plan_for(tool, TIP[TOOLS.index(tool)][:3, 3] if tool else (0.0, 0.0, 0.0))
-        yield from self._answer("tool")
-
-    def _stands(self):
-        return np.array(self.link.report["target"]) / links.PULSES * 360
-
-    def _is_at(self):
-        return np.array(self.link.report["angle"]) / links.PULSES * 360
+    where = property(lambda self: f". The arm stands at the {self._at}'s holder, and somebody has to lead it out" if self._at else "")
 
     def _go(self, motion, until="nothing"):
         """Slowly, at a holder: nobody has tried it."""
@@ -150,19 +115,6 @@ class Change:
         if not verdict.ok:
             raise Stuck(f"finds no way {self.says}: {verdict.words}")
         yield from self._run(verdict.path)
-
-    def _run(self, path):
-        self.link.run(path)
-        how, since = None, self.link.now
-        while self.link.running:
-            goes = (self.link.report["path"], self.link.report["reached"], self.link.report["moves"])
-            how, since = goes, self.link.now if goes != how or goes[2] else since
-            if self.link.now - since > STILL:
-                self.link.running = False                       # nothing more is sent of it
-                raise Stuck(f"the arm does not go on {self.says}{self._stands_there}")
-            yield
-        if self.link.refused:
-            raise Stuck(f"the board refuses the path {self.says}: {self.link.refused}{self._stands_there}")
 
     # ---- the ring
     def _turn(self, way, back=False):
@@ -292,7 +244,9 @@ class Change:
         yield from self._go(Motion(self._stands(), 0).line([0, 0, NEXT], MOVE["seat"]))
         self._at = None
         yield from self._ask("at holder", 0)
-        yield from self._to_rest(tool, False, Motion(self._stands(), 0).line([0, 0, MOVE["above"] - NEXT], MOVE["free"]))
+        self.says = f"going up slowly over the {tool}"
+        yield from self._travel(Motion(self._stands(), 0).line([0, 0, TIP[TOOLS.index(tool)][2, 3] - NEXT], CLEARS), tool, False)
+        yield from self._to_rest(tool, False)
 
     def _down(self):
         """Onto a waiting tool until it is felt, and then so far that it sits. "" or what is wrong."""

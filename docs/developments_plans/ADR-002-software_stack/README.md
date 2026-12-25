@@ -143,6 +143,10 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
 - **Three programs:** the link to the control board with the recorder, the planner, the interface. Each may restart without the others.
 - **What exists moves in, not again:** `arm/kinematics.py`, the simulator's shapes and `toolpath/` are the planner's core.
 - **A trained model,** wherever it runs, gives targets to the planner, like anyone else. It never speaks to a joint.
+- **A person moves the arm by hand** with [`by_hand.py`](../../../Software/by_hand.py), and an agent does it for one: set up, switch on, turn one joint slowly, stop. It says how the arm stands, and for each of these whether it may be now, or why not.
+  - A move is tried in the simulator first. Where that cannot be, as nobody can tell where the shoulder stands or the arm is too near to something already, it goes 5° at a time, and the reply says that nobody has tried it.
+  - Switched on weak it is only on a person's word that no tool is on the arm, and not when the arm sees one all the same.
+  - Not possible yet: getting a joint to its zero pin that by its own count stands past its limit, or would have to go there (`docs/todo.md`, section 5).
 - **An agent** finds the guide, the index and the description of every field at the one address it is given. Reading changes nothing. Each motion is tried in the simulator first, and the reply says what would be hit. The arm cannot see whether a hand is near, so the guide has the agent ask.
 
 ## 7. Proof without hardware

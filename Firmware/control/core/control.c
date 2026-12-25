@@ -531,7 +531,7 @@ bool control_forget_path(void) {
 }
 
 void control_tell(report_t *report) {
-    *report = (report_t) {.state = now.state, .why = now.why, .joint = now.joint, .detail = now.detail, .ahead = path_ahead(), .moves = path_moves(),
+    *report = (report_t) {.state = now.state, .why = now.why, .joint = now.joint, .detail = now.detail, .ahead = path_ahead(), .moves = now.state == ON && path_moves(),
                           .strangers = now.strangers, .left_out = now.left_out, .touched = now.sure, .cycle = (int32_t) now.cycle};
     for (int line = 0; line < LINES; line++) {
         report->dead |= lines_dead(line) << line;

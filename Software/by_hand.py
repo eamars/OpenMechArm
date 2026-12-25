@@ -1,0 +1,169 @@
+"""A person moves the arm, or an agent for one: set it up, switch it on, turn one joint slowly, stop it. For the first set-up, for finding a joint's zero pin, for a look.
+
+    arm = ByHand(link)
+    arm.state()                         how the arm stands, all of it in words, and for each thing that can be asked for whether it may be now, or why not
+    arm.do("move", joint="J2", by=-5)   begins it. "" when it has begun, else why not, and then nothing has happened
+    arm.tick()                          every few milliseconds, after link.tick()
+    arm.says, arm.done, arm.failed      what goes on; and at its end that it is done, or why it went no further
+
+What can be asked for:
+    "set up"                            the joints get their settings and stay on their brakes. Also after every stop
+    "switch on"                         the drives hold the arm
+    "switch on weak", tool_is_off=True  the same with half the shoulder's torque, when nobody can tell where the shoulder stands. A person at the arm has to say that no tool is on it
+    "move", joint="J2", by=5 or to=-30  degrees. One joint, slowly
+    "stop"                              onto the brakes, at once, whatever goes on
+
+A move is tried first against everything the arm could touch, as every path is (planner.py). When that cannot be, as the shoulder may stand elsewhere than it says or the arm
+is too near to something already, it goes BLIND degrees at a time and no further, and says so: whoever asks for it has to look.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+
+import planner
+from change import Room
+from steps import Steps, Stuck, links
+
+SLOW = 5.0                      # degrees/s, any joint: 60 mm/s at the tool of the arm stretched out
+BLIND = 5.0                     # degrees at a time where nobody has tried it: 60 mm there
+READY, KNOWN, ON = 5.0, 1.5, 3.0        # s: until the joints have their settings; until gravity has been asked as well; until they are switched on
+NAMES = [j["name"] for j in planner.JOINTS]
+
+
+class ByHand(Steps):
+    def __init__(self, link):
+        super().__init__(link)
+        self.done, self._rooms, self._moving = True, {}, False
+
+    # ---- how it stands
+    @property
+    def busy(self):
+        return not (self.done or self.failed)
+
+    def state(self):
+        link = self.link
+        if link.report is None:
+            return {"arm": "unknown", "why": "the control board has not been heard yet", "may": {what: self.may(what) for what in WHAT}}
+        at, known = self._is_at(), link.state not in ("asleep", "setting up", "gone")
+        return {"arm": link.state, "why": link.why, "moves": bool(link.report["moves"]), "does": self.says if self.busy else "", "went wrong": self.failed,
+                "joints": {name: {"degrees": round(float(at[j]), 2) if known else None, "from": float(planner.LIMITS[j][0]), "to": float(planner.LIMITS[j][1])} for j, name in enumerate(NAMES)},
+                "zero": link.zero_words, "tool": link.tool_words, "may": {what: self.may(what) for what in WHAT}}
+
+    def may(self, what):
+        """"" when it can be asked for now, else why not."""
+        link, state = self.link, self.link.state
+        if what == "stop":
+            return ""
+        if link.report is None or link.gone:
+            return link.why if link.report else "the control board has not been heard yet"
+        if self.busy or link.running or link.report["moves"]:
+            return f"the arm is busy{': ' + self.says if self.busy and self.says else ''}. It can be stopped"
+        if what == "set up":
+            return "the arm is on. Stop it first" if state == "on" else "" if state in ("asleep", "ready", "stopped") else f"the arm is {state}"
+        if what == "move":
+            return "" if state == "on" else f"the arm is not switched on, it is {state}"
+        if state != "ready":
+            return "the arm is on already" if state == "on" else f"the arm has to be set up first, it is {state}"
+        if what == "switch on":
+            return link.zero_words
+        if not link.zero_words:
+            return "there is no need for it: the shoulder stands where it says. Switch it on as usual"
+        return "" if self._bare() else f"take the tool off first: {link.tool_words}"
+
+    def _bare(self):
+        return self.link.tool is None or self.link.tool["state"] in ("none", "unseen")
+
+    # ---- what can be asked for
+    def do(self, what, **how):
+        """"" when it has begun, else why not."""
+        if what not in WHAT:
+            return f'there is no "{what}". There is: {", ".join(WHAT)}'
+        no = self.may(what)
+        if no:
+            return no
+        try:
+            steps = WHAT[what](self, **how)
+        except TypeError:
+            return f'"{what}" takes {HOW[what]}'
+        except Stuck as why:
+            return str(why)
+        self.says, self.done, self.failed, self._moving, self._steps = "", False, "", what == "move", steps
+        return ""
+
+    def _still_well(self):
+        if self.link.state == "gone" or self._moving and self.link.state != "on":
+            raise Stuck(f"the arm has stopped while {self.says or 'it was to move'}: {self.link.why or self.link.state}")
+
+    def _stop(self):
+        self.link.ask("stop")
+        self.says = "stopping"
+        return self._comes(("stopped", "ready", "asleep"), ON)
+
+    def _comes(self, states, seconds):
+        yield from self._until(lambda: self.link.state in states, seconds)
+        if self.link.state not in states:
+            raise Stuck(f"the arm is {self.link.state}: {self.link.why or 'no reason is known'}")
+
+    def _set_up(self):
+        def steps():
+            self.says = "setting the joints up"
+            yield from self._ask("set up")
+            yield from self._comes(("ready", "stopped"), READY)
+            if self.link.state == "stopped":
+                raise Stuck(self.link.why)
+            yield from self._until(lambda: self.link.zero != "not known", KNOWN)
+        return steps()
+
+    def _switch_on(self):
+        def steps():
+            self.says = "switching on"
+            yield from self._ask("switch on")
+            yield from self._comes(("on",), ON)
+        return steps()
+
+    def _switch_on_weak(self, tool_is_off=False):
+        if tool_is_off is not True:
+            raise Stuck("a person at the arm has to say first that no tool is on it. Ask one, and say tool_is_off = true when they have looked: weak and stretched out the arm sinks with a tool on")
+
+        def steps():
+            self.says = "switching on weak"
+            self.link.switch_on_weak()
+            yield from self._answer("switch on weak")
+            yield from self._comes(("on",), ON)
+        return steps()
+
+    def _move(self, joint, by=None, to=None):
+        if joint not in NAMES:
+            raise Stuck(f'there is no joint "{joint}". There are {", ".join(NAMES)}')
+        if (by is None) == (to is None) or not np.isfinite(float(by if to is None else to)):
+            raise Stuck("say how far in degrees: by = from where it stands, or to = the angle")
+        j, stands, tool = NAMES.index(joint), self._stands(), self.link.tool
+        if not self._bare() and tool["name"] is None:
+            raise Stuck(self.link.tool_words)
+        name, end = tool["name"] if tool else None, stands.copy()
+        end[j] = float(to) if by is None else stands[j] + float(by)
+        low, high = planner.LIMITS[j]
+        if not low <= end[j] <= high:
+            lost = ". Its zero is in doubt: if its pin lies beyond that, only EYOU's own program gets it there" if self.link.zero != "agrees" and j == ZEROED else ""
+            raise Stuck(f"{joint} goes from {low:g} to {high:g} degrees by its own count, and stands at {stands[j]:.1f}{lost}")
+        path = planner.way(stands, end, SLOW / planner.SPEEDS[j])
+        room = self._rooms.get(name) or self._rooms.setdefault(name, Room(name or "hotend", bool(name)))
+        near = room.blocker(np.radians(stands))
+        blind = "nobody can tell whether the shoulder stands where it says" if self.link.zero != "agrees" else f"the arm stands too near to something: {near}" if near else ""
+        if blind and abs(end[j] - stands[j]) > BLIND + 0.01:
+            raise Stuck(f"{BLIND:g} degrees at a time and no more, as it cannot be tried first: {blind}. Look at the arm, and go on if it is well")
+        verdict = None if blind else planner.tried(path, room, stands=stands)
+        if verdict and not verdict.ok:
+            raise Stuck(f"{joint} cannot go there: {verdict.words}")
+
+        def steps():
+            self.says = f"turning {joint} from {stands[j]:.1f} to {end[j]:.1f} degrees{', which was not tried first' if blind else ''}"
+            yield from self._plan_for(name)
+            yield from self._run(verdict.path if verdict else links.Path_(planner.pulses(path)))
+        return steps()
+
+
+ZEROED = NAMES.index(planner.TEXT["gravity"]["joint"])
+WHAT = {"set up": ByHand._set_up, "switch on": ByHand._switch_on, "switch on weak": ByHand._switch_on_weak, "move": ByHand._move, "stop": ByHand._stop}
+HOW = {"set up": "nothing", "switch on": "nothing", "switch on weak": "tool_is_off = true", "move": "joint, and by or to in degrees", "stop": "nothing"}
