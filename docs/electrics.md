@@ -59,6 +59,7 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 - **A bore may be 45 % full.** The common 40 % is for long pipes with bends.
 - **Life asked: 5,000 full swings,** in the sum and in the twist test alike. No cable maker found rates a cable for this much twist: the best, [igus' CFROBOT8.PLUS](https://www.igus.com/product/CFROBOT8_PLUS), stands 360° per metre each way, five million times. So the wires are loose and the test decides.
 - **The USB cables through J1 to J3 have a wound screen, not a braided one,** 2.5 mm across at most. A braid cannot give way when the cable twists: by the sum it lasts 500 to 800 full swings at J1 and J3. A wound screen keeps out less noise; past the forearm the camera's pair has none at all.
+- **CAN pairs are twisted, not screened, on the arm.** A screen is the first thing to break when a cable twists. They start at the control board on the base plate, so none runs beside the mains.
 
 **Does a joint's turning twist its wires too much?** Only at J4, and only in a print with something in the way. How far the joints turn: `python sim/turns.py`. How long wires last: `python arm/wiring.py` and [`jobs.py`](developments_plans/ADR-004-slip_rings/jobs.py), good to a factor of ten at best.
 
@@ -73,7 +74,6 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 
 - **Why J4:** such a print turns it a whole turn back 234 times in three hours.
 - **The bend wears its wires more than the twist does.** They turn over a 6 mm bend that lies between the two holds. Held at the bore's mouth, before that bend, they would last 41,000 full swings instead of 7,600, and some 240 such prints. Longer wires do less: 220 mm instead of 154 give 96.
-- **CAN pairs are twisted, not screened, on the arm.** A screen is the first thing to break when a cable twists. They start at the control board on the base plate, so none runs beside the mains.
 
 ## Data
 
