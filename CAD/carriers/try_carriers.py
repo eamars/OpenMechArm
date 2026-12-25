@@ -65,7 +65,8 @@ HOLDS = {"wire clamp base": ("base plate", ("wire clamp, base, ear 1", "wire cla
          "wire cradle wrist": ("wrist bracket 2", ("wire strap, wrist bracket 2, ear 1", "wire strap, wrist bracket 2, ear 2"), [[533.0, -27.0, 191.0], [533.0, -12.0, 191.0]], cf.BUNDLE["J5"],
                                [((540.3, y, 191.0), (0, 0, 1), (0, 1, 0)) for y in (-25.5, -21.1)]),
          "wire bush": (None, (), [[485.0, 0.0, 191.0], [497.2, 0.0, 191.0]], cf.BUNDLE["J4"], []),
-         "wire wedge": (None, (), [[485.0, -0.6, 191.0], [510.0, -0.6, 191.0]], 5.5, []),
+         "wire shoe": (None, (), [[485.0, 0.0, 191.0], [497.2, 0.0, 191.0]], cf.BUNDLE["J4"], []),
+         "wire wedge": (None, (), [[485.0, 0.0, 191.0], [510.0, 0.0, 191.0]], cf.BUNDLE["J4"], []),
          "wire strap wrist": ("wrist bracket 1", ("wire strap, wrist bracket 1, ear 1", "wire strap, wrist bracket 1, ear 2"), [[503.2, -10.0, 191.0], [503.2, -41.0, 191.0]], 2.3, [])}
 TRAY, HUB = "Jetson tray", (110.0, 45.0, 20.0)      # and the largest hub it has to take, mm
 
@@ -249,6 +250,20 @@ def hold(shape, part, things, line, wide, ties):
     return wrong + [f"the {n} cuts into it by {v:.2f} mm³" for n, m in solids.parts().items() if (v := solids.common(shape, m)) > 0.01]
 
 
+def tight(shape):
+    """The wedge between shoe and hole, where it is drawn: on both all over, cutting into neither, and with the bush out of its way."""
+    wrong, hole = [], solids.parts()["wrist bracket 1"]
+    shoe, bush = (cf.MAKE[n]().body for n in ("wire shoe", "wire bush"))
+    for n, other in (("shoe", shoe), ("bush", bush), ("bracket", hole)):
+        if (v := solids.common(shape, other)) > 0.05:
+            wrong.append(f"it cuts into the {n} by {v:.2f} mm³")
+    x, z = 495.5, cf.BUSH["z"]
+    gaps = [min((r / 100 for r in range(300, 600) if solids.common(s, solids.block(np.array([x, r / 100, z]), np.eye(3), np.array([.05, .01, .05]))) > 0), default=0) for s in (shoe, shape)]
+    if abs(gaps[0] - cf.BUNDLE["J4"] / 2) > .03 or abs(gaps[1] - cf._slide(x)) > .03:
+        wrong.append(f"at x {x:g} the shoe begins {gaps[0]:.2f} from the axis and the wedge {gaps[1]:.2f}")
+    return wrong
+
+
 def on_the_plate(shape):
     """The plug plate: its screws over their threads, and a way for each tie, down on one side of what it holds, across below and up on the other."""
     wrong, floor = threads(shape, "base plate", ("plug plate",)), cf.PLUG_PLATE["z"][0]
@@ -310,7 +325,7 @@ def main() -> int:
         elif name == "plug plate":
             wrong += outline(name, shape, there) + on_the_plate(shape)
         elif name in HOLDS:
-            wrong += outline(name, shape, there) + hold(shape, *HOLDS[name])
+            wrong += outline(name, shape, there) + hold(shape, *HOLDS[name]) + (tight(shape) if name == "wire wedge" else [])
         elif name == TRAY:
             wrong += outline(name, shape, there) + threads(shape, "base plate", (f"{TRAY}, tongue",)) + on_the_tray(shape, there)
             if (v := solids.common(shape, solids.parts()["base plate"])) > 0.01:

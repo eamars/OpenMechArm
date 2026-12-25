@@ -924,12 +924,17 @@ box = [[317.6, -4.8, 177.0], [351.6, 3.8, 186.0]]      # 1 mm off the parts of t
 printed = "wire clamp forearm"
 mass = 0.0018
 [[shape]]
-name = "wire clamp, wrist bracket 1's hole"       # printed: a bush with a leaf at its side, and a wedge pushed in behind the leaf until the wires are
-                                                  # tight. It holds them before they bend, so that J4's turning stays in the straight wire of its bore
-on = "J4"
-cylinder = [[491.0, 0.0, 191.0], [501.6, 0.0, 191.0], 11.0]
+name = "wire clamp, wrist bracket 1's hole"       # printed: a bush, a shoe on the wires at its open side, and a wedge pushed in behind the shoe until the wires
+on = "J4"                                         # are tight. It holds them before they bend, so that J4's turning stays in the straight wire of its bore
+cylinder = [[491.0, 0.0, 191.0], [502.0, 0.0, 191.0], 12.8]
 printed = "wire bush"
 mass = 0.0004
+[[shape]]
+name = "wire clamp, wrist bracket 1's hole, shoe"
+on = "J4"
+cylinder = [[492.4, 0.0, 191.0], [498.4, 0.0, 191.0], 9.2]
+printed = "wire shoe"
+mass = 0.0001
 [[shape]]
 name = "wire clamp, wrist bracket 1's hole, wedge"       # one side of this only, away from where the wires turn
 on = "J4"
