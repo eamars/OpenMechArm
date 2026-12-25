@@ -242,7 +242,7 @@ through = ["bench", "J1", "J2", "J3"]
 whole = true
 sheathed = true
 from = "Jetson"
-before = 300.0
+before = 500.0
 [[line]]
 name = "wrist USB, to the camera"    # the twisted pair alone: a whole cable does not fit J4 and J5
 side = "control"
@@ -293,7 +293,7 @@ through = ["bench", "J1"]
 whole = true
 sheathed = true
 from = "Jetson"
-before = 300.0
+before = 500.0
 
 # ---- how they are laid: with each joint at this angle, the middle of its travel, so that they wind up as far each way; and with
 # this much slack between the two holds of each bore, mm
