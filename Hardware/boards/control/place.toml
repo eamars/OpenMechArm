@@ -1,0 +1,7 @@
+# The control board on the base plate, behind the arm. Its origin is the middle of the board, on its underside.
+[[place]]
+room = ["control board", "control board, room for the bench's plugs", "control board, room for the arm's plugs"]
+origin = [-109.5, 0.0, 22.0]
+x = [0.0, 1.0, 0.0]
+z = [0.0, 0.0, 1.0]
+meant = ["control board, standoff"]

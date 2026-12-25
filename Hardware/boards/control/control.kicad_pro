@@ -273,119 +273,144 @@
   "net_settings": {
     "classes": [
       {
+        "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
         "name": "Default",
-        "track_width": 0.13,
-        "clearance": 0.13,
-        "via_diameter": 0.45,
-        "via_drill": 0.2,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "diff_pair_gap": 0.2,
-        "diff_pair_width": 0.2,
-        "diff_pair_via_gap": 0.25,
-        "wire_width": 6,
-        "bus_width": 12,
-        "line_style": 0,
         "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2147483647,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 2147483647
+        "track_width": 0.15,
+        "tuning_profile": "",
+        "via_diameter": 0.5,
+        "via_drill": 0.25,
+        "wire_width": 6
       },
       {
-        "name": "Power",
-        "track_width": 0.3,
-        "clearance": 0.13,
-        "via_diameter": 0.45,
-        "via_drill": 0.2,
+        "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "diff_pair_gap": 0.2,
-        "diff_pair_width": 0.2,
-        "diff_pair_via_gap": 0.25,
-        "wire_width": 6,
-        "bus_width": 12,
-        "line_style": 0,
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 1
-      },
-      {
         "name": "3 V",
-        "track_width": 0.2,
-        "clearance": 0.13,
-        "via_diameter": 0.45,
-        "via_drill": 0.2,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "diff_pair_gap": 0.2,
-        "diff_pair_width": 0.2,
-        "diff_pair_via_gap": 0.25,
-        "wire_width": 6,
-        "bus_width": 12,
-        "line_style": 0,
         "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 4,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 4
+        "track_width": 0.3,
+        "tuning_profile": "",
+        "via_diameter": 0.5,
+        "via_drill": 0.25,
+        "wire_width": 6
       },
       {
-        "name": "48 V",
-        "track_width": 0.5,
+        "bus_width": 12,
+        "clearance": 0.5,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Across",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 3,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "tuning_profile": "",
+        "via_diameter": 0.5,
+        "via_drill": 0.25,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
         "clearance": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Arm",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 2,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "tuning_profile": "",
+        "via_diameter": 0.5,
+        "via_drill": 0.25,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Arm power",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.4,
+        "tuning_profile": "",
         "via_diameter": 0.6,
         "via_drill": 0.3,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "diff_pair_gap": 0.2,
-        "diff_pair_width": 0.2,
-        "diff_pair_via_gap": 0.25,
-        "wire_width": 6,
-        "bus_width": 12,
-        "line_style": 0,
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 0
+        "wire_width": 6
       },
       {
-        "name": "Camera",
-        "track_width": 0.25,
+        "bus_width": 12,
         "clearance": 0.15,
-        "via_diameter": 0.45,
-        "via_drill": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "diff_pair_gap": 0.2,
-        "diff_pair_width": 0.2,
-        "diff_pair_via_gap": 0.25,
-        "wire_width": 6,
-        "bus_width": 12,
-        "line_style": 0,
+        "name": "Ground",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 5,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 2
+        "track_width": 0.3,
+        "tuning_profile": "",
+        "via_diameter": 0.5,
+        "via_drill": 0.25,
+        "wire_width": 6
       },
       {
-        "name": "Ground",
-        "track_width": 0.25,
-        "clearance": 0.13,
-        "via_diameter": 0.45,
-        "via_drill": 0.2,
+        "bus_width": 12,
+        "clearance": 0.15,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "diff_pair_gap": 0.2,
-        "diff_pair_width": 0.2,
-        "diff_pair_via_gap": 0.25,
-        "wire_width": 6,
-        "bus_width": 12,
-        "line_style": 0,
+        "name": "Power",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 0,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 3
+        "track_width": 0.5,
+        "tuning_profile": "",
+        "via_diameter": 0.6,
+        "via_drill": 0.3,
+        "wire_width": 6
       }
     ],
     "meta": {
-      "version": 4
+      "version": 5
     },
-    "net_colors": null,
-    "netclass_assignments": null,
+    "net_colors": {},
+    "netclass_assignments": {},
     "netclass_patterns": [
       {
         "netclass": "Power",
@@ -393,7 +418,11 @@
       },
       {
         "netclass": "Power",
-        "pattern": "/5V_MOD"
+        "pattern": "/FIRST_5V"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/WATCH_5V"
       },
       {
         "netclass": "Power",
@@ -401,47 +430,99 @@
       },
       {
         "netclass": "Power",
-        "pattern": "/FAN_PLUS"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "/FAN_MINUS"
-      },
-      {
-        "netclass": "Power",
         "pattern": "/SW"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/VIN"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/FUSED"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/SUPPLY_IN"
       },
       {
         "netclass": "3 V",
         "pattern": "+3V3"
       },
       {
-        "netclass": "48 V",
-        "pattern": "+48V"
-      },
-      {
-        "netclass": "48 V",
-        "pattern": "/TRUNK_IN"
-      },
-      {
-        "netclass": "48 V",
-        "pattern": "/FUSED"
-      },
-      {
-        "netclass": "48 V",
-        "pattern": "/VSUP"
-      },
-      {
-        "netclass": "Camera",
-        "pattern": "/CAMERA_TRIGGER"
-      },
-      {
-        "netclass": "Camera",
-        "pattern": "/CAMERA_ZERO"
+        "netclass": "3 V",
+        "pattern": "/WATCH_3V3"
       },
       {
         "netclass": "Ground",
         "pattern": "GND"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "/CAN_*"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "/BOX_*"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "/ARM_5V_LED"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "/ARM_CS"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "Net-(R21-Pad2)"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "Net-(R24-Pad2)"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "Net-(R27-Pad2)"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "Net-(R30-Pad2)"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "unconnected-(J5-*"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "unconnected-(J6-*"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "unconnected-(J7-*"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "unconnected-(J8-*"
+      },
+      {
+        "netclass": "Arm power",
+        "pattern": "/ARM_5V"
+      },
+      {
+        "netclass": "Arm power",
+        "pattern": "/ARM_GND"
+      },
+      {
+        "netclass": "Across",
+        "pattern": "Net-(R37-Pad2)"
+      },
+      {
+        "netclass": "Across",
+        "pattern": "Net-(R38-Pad2)"
+      },
+      {
+        "netclass": "Across",
+        "pattern": "/TEST_JOIN"
       }
     ]
   },

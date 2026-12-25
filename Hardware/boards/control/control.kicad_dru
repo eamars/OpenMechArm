@@ -1,0 +1,11 @@
+(version 1)
+
+# The computer's side and the arm's side: nothing nearer than the pads of the optocouplers, the narrowest part that stands across
+(rule "the two sides"
+	(constraint clearance (min 4.5mm))
+	(condition "(A.NetClass == 'Arm' || A.NetClass == 'Arm power') && B.NetClass != 'Arm' && B.NetClass != 'Arm power' && B.NetClass != 'Across'"))
+
+# A feed thinner than this burns before its fuse does
+(rule "feeds"
+	(constraint track_width (min 0.3mm))
+	(condition "A.NetClass == 'Power'"))
