@@ -153,17 +153,17 @@ def main() -> int:
         out.append((part, f"its face lifting off {joint}'s output at one edge, bearing's limit", own["bending_moment"], n * f3 * own["out_d"] / 8000, "N·m"))
 
     # --- the hard stops, hit by a runaway (sim/dynamics.py stops): the screw bent, and pressed into its hole.
-    # `arm_` is from the face the screw stands on to the middle of its ring
+    # `arm_` is from the face the screw stands on to the middle of what is hit of its ring
     for name, hit in dynamics.stop_hits().items():
         force, long = hit["force"], D.STOP_RING[name][1]
         # the ring's force goes on through the joint, and with the gear's torque through the screws on both sides of it
         joint = {"J1": "base", "J2": "shoulder", "J3": "elbow"}[name]
         for what, n, circle in (("ring", 12, {"J1": 84, "J2": 84, "J3": 74}[name]), ("output", {"J1": 14, "J2": 16, "J3": 16}[name], {"J1": 62, "J2": 62, "J3": 54}[name])):
             r = circle / 2000
-            out.append(("hard stops", f"{joint} joint's {what} screws slipping, twisted and pushed sideways, {n} x M3", hit["gear"] + hit["bearing"] * r, n * f3 * FRICTION * r, "N·m"))
+            out.append(("hard stops", f"{joint} joint's {what} screws slipping, twisted and pushed sideways, {n} x M3", max(one["gear"] + one["bearing"] * r for one in hit["each"]), n * f3 * FRICTION * r, "N·m"))
         deep = {"J1": D.BASE_SEAT + D.TOP_POCKET - D.KEY_FREE, "J2": D.PHU20_SEAT + D.SHOULDER_COLLAR - D.KEY_FREE, "J3": D.FOLD_THREAD}[name]
-        arm_ = D.STOP_RING_OFF[name] + long / 2
-        pull = D.FOLD_TORQUE / (.2 * D.STOP_PIN / 1000)       # the screw is drawn tight: its own pull and the hit's bending, both on the thread's core
+        arm_ = D.STOP_RING_OFF[name] + long - dynamics.stop_places()[name][1] / 2
+        pull = (D.KEY_PIN_TORQUE if name == "J2" else D.FOLD_TORQUE) / (.2 * D.STOP_PIN / 1000)       # the screw is drawn tight: its own pull and the hit's bending, both on the thread's core
         out.append(("hard stops", f"{name}'s screw pulled and bent, class 12.9", pull / (math.pi / 4 * M8_CORE ** 2) + force * arm_ / (math.pi * M8_CORE ** 3 / 32), SCREW_YIELD, "MPa"))
         press = force / (D.STOP_PIN * deep) * (1 + 6 * (arm_ + deep / 2) / deep)
         out.append(("hard stops", f"{name}'s screw pressed into the edge of its hole", press, BEARING, "MPa"))
@@ -171,8 +171,12 @@ def main() -> int:
             near, far, half = D.TURN_LUG
             out.append(("hard stops", "the lug under the foot, bent", force * (D.FOOT_RAISE + j2["ring_to_output"] - D.BASE_SEAT - arm_) / ((far - near) * (2 * half) ** 2 / 6), YIELD, "MPa"))
         if name == "J2":
-            # the ring hits the key, which is one piece with the upper arm and stands on its inner face over its whole length
-            out.append(("hard stops", "the shoulder's key sheared off the upper arm", force / ((D.KEY[1] - D.KEY[0]) * 2 * D.KEY[2]), 0.58 * YIELD, "MPa"))
+            # each ring hits a key, which is one piece with the upper arm and stands on its inner face over its whole length
+            near, far, half = D.KEY
+            out.append(("hard stops", "a key of the shoulder's sheared off the upper arm", force / ((far - near) * 2 * half), 0.58 * YIELD, "MPa"))
+            wide = 2 * D.KEY_PIN_EAR                    # the ear round the upper screw, as a beam that leaves the upright's round there
+            out.append(("hard stops", "the ear round the shoulder's upper stop screw, bent and twisted", 6 * force * (D.KEY_PIN_R - D.SHOULDER_WIDE / 2 + D.KEY_PIN_EAR) / (deep * (2 * wide) ** 2)
+                        + force * (arm_ + deep / 2) / (2 * wide * deep ** 2 / 4.5), YIELD, "MPa"))
 
     print("Strength at each joint's own limit\n")
     worst = float("inf")

@@ -20,7 +20,7 @@ WIRE_EDGE = 1.0             # bevel on the open mouth of a hole that wires pass;
 # Hard stops of the base, shoulder and elbow: a thick polyurethane ring on a hardened pin, at the elbow on an M8 screw,
 # which a flat face on the other part runs into. `python sim/dynamics.py stops` has the energy
 STOP_PIN = 8.0              # an M8 screw's thread
-STOP_RING = {"J1": (30.0, 8.0, "95A"), "J2": (30.0, 7.5, "80A"), "J3": (70.0, 20.0, "80A")}     # outside Ø, length, hardness. The elbow's is a large disc: it gives way further, which spares that gear
+STOP_RING = {"J1": (30.0, 7.5, "95A"), "J2": (30.0, 7.5, "95A"), "J3": (70.0, 20.0, "80A")}     # outside Ø, length, hardness. The elbow's is a large disc: it gives way further, which spares that gear
 STOP_RING_OFF = {"J1": 1.2, "J2": 1.2, "J3": 0.3}       # how far each ring stands off the face its pin stands on; at the shoulder over a screw head beside it
 
 # ================================================================ the wrist (docs/mechanics.md)
@@ -221,15 +221,19 @@ UPPER_PAD = 4.0             # how far the pad stands out of the inner face: so f
 UPPER_ROW, UPPER_ROW_STEP, UPPER_ROW_OFF = 71.0, 19.0, 15.0
 POCKET_CORNER = 8.0         # radius of a pocket's inside corners: a Ø10 or Ø12 cutter goes round them without stopping
 
-# The upper arm's stops. Shoulder: a key on the arm's inner side, between two screws in the bracket. A web as high as the pad leads out to it,
+# The upper arm's stops. Shoulder: two keys on the arm's inner side, one in front and one straight opposite, which meet two rings on the bracket at the same
+# moment. They turn against each other, so the joint's bearing gets only what the two differ by (ADR-005). A web as high as the pad leads out to each,
 # over the heads of the joint's screws.
 # Elbow: one M8 x 40 in the arm's middle, whose ring the forearm's edges meet when it folds either way. It goes in from the outer face, its
 # head pulled tight in a recess there, and stands out on the inner side.
-KEY = (40.0, 70.0, 19.5)            # from, to (from the shoulder's axis, along the arm), half its height. Its inner end is an arc of the first about
-                                    # that axis, clear of the joint's screw heads: so its corners reach under the whole width of the rings
+KEY = (40.0, 55.5, 12.0)            # from, to, half its height. Both ends are arcs about the shoulder's axis: the inner one clear of the joint's screw heads,
+                                    # the outer one 1.5 mm over the base's own stop ring, which the rear key passes when the base stands turned to the side
+KEY_BELOW = 9.0                     # degrees the front key lies below the arm's middle line: so far that the stops are met 6 degrees past each end of the travel
 KEY_THICK, KEY_CLEAR = 8.0, 1.5     # what is left between it and the bracket's front
 KEY_CORNER = 6.0                    # radius of the two corners where the web leaves the pad's round
-KEY_PIN_R, KEY_PIN_ANGLE = 56.0, 44.0       # the two stop screws, M8 x 25 from behind: degrees below level, on both sides. The head lies on the back, clear of the foot's wall
+KEY_PIN_R, KEY_PIN_ANGLE = 56.0, 44.0       # the two stop screws, M8 x 25 from behind: the front one so many degrees below level, the other straight opposite
+KEY_PIN_TORQUE = 8.0        # N·m, less than every other M8: a hit bends these two the most, and their own pull adds to that
+KEY_PIN_EAR = 9.0           # radius of the upright round that other one, which stands past its round top
 KEY_FREE = 5.0              # so far in from the back the hole is wide, that the head can pull; then 12 of thread. The end stands 8 out in front
 FOLD_AT = 176.0             # from the elbow's axis: there the straight edge of the forearm's fork meets the disc
 FOLD_LONG, FOLD_SINK, FOLD_THREAD = 40.0, 8.5, 13.0     # the screw; how deep its head's recess is; the tapped end of its hole. Before that it is wide

@@ -3,6 +3,8 @@ code, so agreement means neither misread it.
 
   1. The tool-face pose from arm/kinematics.py equals MuJoCo's, for random joint angles.
   2. In the zero pose nothing in the model touches anything else.
+  3. Nor does the upper arm touch what stands on the bench, with the base at every angle and the shoulder anywhere, up to their stops.
+     CAD/travel.py turns one joint at a time, the others at zero, and cannot see that.
 
 Run:  python sim/check.py          (add a file name to also save a picture of the zero pose)
 """
@@ -41,6 +43,23 @@ def touching(model, data):
     return pairs
 
 
+def over_the_base(model, data, arm):
+    """Every pair of the upper arm and something on the bench that meet, with the base and shoulder turned together: {pair: (how deep, mm, and where, degrees)}."""
+    upper, found = model.jnt_bodyid[1], {}
+    (base, shoulder), past = np.degrees(arm.limits[:2]), 6.0
+    data.qpos[:] = 0.0
+    for a in np.arange(base[0], base[1] + 1, 5.0):
+        for b in np.arange(shoulder[0] - past, shoulder[1] + past + 1, 2.0):
+            data.qpos[:2] = np.radians([a, b])
+            mujoco.mj_fwdPosition(model, data)
+            for c in data.contact[: data.ncon]:
+                bodies = model.geom_bodyid[c.geom]
+                if c.dist < 0.0 and upper in bodies and 0 in model.body_weldid[bodies]:
+                    pair = tuple(sorted(arm_model.thing(model.geom(g).name) for g in c.geom))
+                    found[pair] = min(found.get(pair, (0.0,)), (c.dist * 1000.0, a, b))
+    return found
+
+
 def main() -> int:
     arm = kinematics.load()
     model, data = arm_model.load_model()
@@ -64,6 +83,11 @@ def main() -> int:
     for a, b, depth in pairs:
         print(f"     {a}  /  {b}  ({depth:.1f} mm)")
 
+    met = over_the_base(model, data, arm)
+    print(f"3. base and shoulder turned together, the upper arm against what stands on the bench: {len(met)} meet: {'pass' if not met else 'FAIL'}")
+    for (a, b), (depth, base, shoulder) in met.items():
+        print(f"     {a}  /  {b}  ({depth:.1f} mm, J1 at {base:.0f}°, J2 at {shoulder:.0f}°)")
+
     if len(sys.argv) > 1:
         from PIL import Image
         model, data = arm_model.load_model(fitted=("tool plate", "wired camera"))        # what the assembly in Fusion shows
@@ -76,7 +100,7 @@ def main() -> int:
         Image.fromarray(renderer.render()).save(sys.argv[1])
         print("picture saved:", sys.argv[1])
 
-    ok = same and not pairs
+    ok = same and not pairs and not met
     print("Verdict:", "pass" if ok else "FAIL")
     return 0 if ok else 1
 

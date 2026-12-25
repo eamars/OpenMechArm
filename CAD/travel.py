@@ -47,6 +47,7 @@ NEAR = 2.0                  # mm a tool has to keep from everything it is turned
 CLEAR = 0.5                 # mm everything else has to keep at a joint's limit
 PAST = 2.0                  # degrees between a joint's limit and its stop
 SEARCH = 20.0               # degrees past the limit of a joint without a ring, in which metal is looked for
+TOGETHER = 0.1              # degrees apart that a joint's two rings may be met as drawn: 0.09 mm at the shoulder
 TOUCH = 0.02                # mm: nearer than this, two pieces of metal have met
 
 
@@ -189,6 +190,12 @@ def sweep(job):
                     return True
         return False
 
+    def apart(angle):
+        """Degrees between the first and the last of a joint's rings to be met: the shoulder's two have to be met together."""
+        each = [first(lambda a, one=full, on=link: any(l == number and solids.common(one, turned(s, joint, sign * a)) > .05 for _, l, s, _ in moving), angle - 1, angle + 3, .25, .01)
+                for link, full, _ in stops]
+        return max(each) - min(each) if all(each) else 99.0
+
     def first(test, a, b, step, fine):
         while a <= b and not test(a):
             a += step
@@ -226,6 +233,8 @@ def sweep(job):
             what, place = metal(angle)
             v = place - joint["face"]
             met = (angle, what, float(np.linalg.norm(v - (v @ joint["axis"]) * joint["axis"])))
+    if stop and len(stops) > 1 and (off := apart(stop)) > TOGETHER:
+        return name, sign, limit, stop, flat, (stop, f"its two rings are met {off:.2f}° apart"), met
     end = min(flat or limit, 180.0)
     # everything else: every 15 degrees on the way, then close steps at the end
     for a in [*np.arange(15.0, end, 15.0), limit, (limit + end) / 2, end]:

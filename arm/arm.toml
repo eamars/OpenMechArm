@@ -46,8 +46,8 @@ brake = true
 axis = [0.0, 0.0, 1.0]
 output_face = [0.0, 0.0, 132.8]
 limit = [-155.0, 155.0]
-speed_limit = 60.0
-torque_limit = 20.0
+speed_limit = 55.0
+torque_limit = 22.0
 
 [[joint]]
 name = "J2"
@@ -57,9 +57,14 @@ brake = true
 axis = [0.0, 1.0, 0.0]
 turn = 90.0                # its CAN and safety sockets to the side, out of the T board's way, and its power sockets over the board's lugs
 output_face = [0.0, 43.0, 191.0]
-limit = [-180.0, 3.0]
-speed_limit = 65.0
-torque_limit = 66.0
+limit = [-110.0, 3.0]
+speed_limit = 50.0
+torque_limit = 66.0        # lifting, and only in front of `front`
+torque_limit_down = 33.0   # going down, always. The stops do not stand more (ADR-005)
+torque_limit_back = 33.0   # lifting too, from `behind` on, and as long as the angle is not known: the drive wakes with it. The rear stops do not stand the 66
+front = -80.0              # degrees: in front of this the 66 may come back
+behind = -85.0             # from here on it is taken away
+behind_at_latest = -95.0   # and by here the drive has said that it is gone, or the joint is stopped
 
 [[joint]]
 name = "J3"

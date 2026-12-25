@@ -108,10 +108,9 @@ def _stops(joints):
     D, places = dims, []
     c = at["J1"][0]
     places.append(("J1", "bench", [c[0] + D.TURN_PIN_AT, c[1], ring["J1"][2] + D.BASE_SEAT], [0, 0, 1]))
-    c, turn = at["J2"][0], np.radians(D.KEY_PIN_ANGLE)
-    for side in (-1, 1):
-        places.append(("J2", "J1", [c[0] + side * D.KEY_PIN_R * np.cos(turn), ring["J2"][1] + D.PHU20_SEAT, c[2] - D.KEY_PIN_R * np.sin(turn)],
-                       [0, 1, 0]))
+    c = at["J2"][0]
+    for turn in np.radians([-D.KEY_PIN_ANGLE, 180 - D.KEY_PIN_ANGLE]):
+        places.append(("J2", "J1", [c[0] + D.KEY_PIN_R * np.cos(turn), ring["J2"][1] + D.PHU20_SEAT, c[2] + D.KEY_PIN_R * np.sin(turn)], [0, 1, 0]))
     c = at["J3"][0]
     places.append(("J3", "J2", [c[0] - D.FOLD_AT, ring["J3"][1] - D.PHU17_SEAT, c[2]], [0, -1, 0]))
     for i, (name, on, foot, along) in enumerate(places, 1):

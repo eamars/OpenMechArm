@@ -42,7 +42,7 @@ The base's skin, round the four posts:
 
 The shoulder's skin, over the bracket and the motor from behind:
   body      white, one closed arch. Round where it meets the upper arm, it turns into large flat faces towards the back. The metal's face
-            towards the upper arm stays bare: the upper arm's stop passes it at 1.5 mm
+            towards the upper arm stays bare: the upper arm's stops pass it at 1.5 mm. At the back it goes round the corner with the upper stop screw
 
 Every screw is M3 x 10. To run it through the Fusion MCP, send a script whose run() loads this file and calls it.
 """
@@ -644,9 +644,20 @@ H_OUT = 58.0                                    # half the body's width, and the
 H_BACK, H_FRONT = -70.0, 37.0                   # y: the body's back and its front edge, half a millimetre behind the metal's face
 H_LOW = 137.5                                   # z of the body's lower edge: the base's screws reach 135.3
 H_METAL = 55.0 + AIR                            # the bracket: half its width, and its round top
+H_UPRIGHT = 20.5                                # y of its upright's back
 # flat faces towards the back: direction about the shoulder's axis, distance from it at the back, and how much it grows per mm forwards
 H_FACES = [(28.0, 51.0, 0.085), (68.0, 50.2, 0.095), (112.0, 50.6, 0.090), (152.0, 50.2, 0.095),       # long ones, out of the arch
            (0.0, 49.0, 0.60), (180.0, 47.5, 0.65), (46.0, 43.5, 0.70), (92.0, 40.5, 0.80), (136.0, 42.0, 0.74)]    # round the back
+
+
+def shoulder_ear(r, back, front):
+    """Round the bracket's corner with the upper stop screw, `r` about that screw: with straight sides from the arch to it, as the metal has them."""
+    t, half_, far = math.radians(180 - dims.KEY_PIN_ANGLE), H_METAL - dims.KEY_PIN_EAR - AIR + r, dims.KEY_PIN_R      # half_: the arch it leaves, as far outside the metal's as r is
+    at = lambda u, along, d: [far * along * math.cos(t) + d * math.cos(t + u), back, Z + far * along * math.sin(t) + d * math.sin(t + u)]
+    lean = math.acos((half_ - r) / far)
+    s = pf.prism([[0.0, back, Z], at(-lean, 0, half_), at(-lean, 1, r), at(lean, 1, r), at(lean, 0, half_)], [0.0, 1.0, 0.0], front - back)
+    s.add_cyl(at(0, 1, 0), pf.add(at(0, 1, 0), [0.0, 1.0, 0.0], front - back), 2 * r)
+    return s
 
 
 def shoulder_block(by, front, low):
@@ -659,6 +670,7 @@ def shoulder_block(by, front, low):
         out = [math.cos(math.radians(angle)), 0.0, math.sin(math.radians(angle))]
         q = pf.add([0.0, H_BACK, Z], out, edge)
         beyond(s, (q, pf.add(q, [-out[2], 0.0, out[0]], 10.0), pf.add(pf.add(q, out, 10.0 * grows), [0.0, 10.0, 0.0])), middle, by)
+    s.add_solid(shoulder_ear(dims.KEY_PIN_EAR + AIR + WALL - by, H_UPRIGHT - AIR - WALL + by, front))
     return s
 
 
@@ -667,6 +679,7 @@ def shoulder_metal():
     s.add_box([-H_METAL, -41.0 - AIR, 100.0], [H_METAL, 60.0, 156.3 + AIR])
     s.add_box([-H_METAL, 20.5 - AIR, 100.0], [H_METAL, 60.0, Z])
     s.add_cyl([0.0, 20.5 - AIR, Z], [0.0, 60.0, Z], 2 * H_METAL)
+    s.add_solid(shoulder_ear(dims.KEY_PIN_EAR + AIR, H_UPRIGHT - AIR, 60.0))
     return s
 
 

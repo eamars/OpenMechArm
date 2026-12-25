@@ -81,6 +81,7 @@ def loads(n=6000):
     rng = np.random.default_rng(1)
     lim = m.jnt_range
     hold, move, tilt = np.zeros(6), np.zeros(6), np.zeros(6)
+    back = down = 0.0
     where = np.zeros((6, 6))
     pose(m, d, np.zeros(6))
     level = [abs(joint_wrench(m, d, i, j)[0]) for i, j in enumerate(joints)]
@@ -102,6 +103,8 @@ def loads(n=6000):
             t = abs(joint_wrench(m, d, i, j)[0])
             if t > hold[i]:
                 hold[i], where[i] = t, np.degrees(q)
+        lift = -joint_wrench(m, d, 1, joints[1])[0]             # the shoulder's drive has a limit of its own for each way
+        back, down = max(back, lift if np.degrees(q[1]) < joints[1]["behind"] else 0.0), max(down, -lift)
         pose(m, d, q, rng.choice([-1, 1], 6) * speed, rng.choice([-1, 1], 6) * ACCEL)
         for i, j in enumerate(joints):
             t, b, _ = joint_wrench(m, d, i, j)
@@ -119,6 +122,10 @@ def loads(n=6000):
         if hold[i] > s["rated_torque"] or motor[i] > min(s["peak_torque"], j["torque_limit"]) or tilt[i] > s["bending_moment"]:
             bad.append(j["name"])
     print("\nThe drives' torque limits leave room for that and for the rotor:", ", ".join(f"{j['name']} {motor[i]:.0f} of {j['torque_limit']:.0f} N·m" for i, j in enumerate(joints)))
+    for what, need, limit in (("lifting further back, past upright", back, joints[1]["torque_limit_back"]), ("lifting forwards from behind", down, joints[1]["torque_limit_down"])):
+        print(f"J2 {what}: at most {need:.0f} N·m to hold, its drive gives {limit:.0f}. What is left speeds the arm up")
+        if 1.2 * need > limit:
+            bad.append(f"J2 {what}")
     print("\nWorst holding pose of J4 (degrees, J1..J6):", np.round(where[3]).astype(int).tolist())
     print("Verdict:", "FAIL: " + ", ".join(bad) if bad else "pass")
     return not bad
@@ -485,6 +492,10 @@ SQUEEZE = [0.0, 0.1, 0.25, 0.5, 0.6]
 STRESS = {"95A": [0.0, 7.2, 16.0, 44.8, 76.8], "90A": [0.0, 4.5, 10.0, 28.0, 48.0], "80A": [0.0, 2.1, 4.8, 13.8, 24.0], "70A": [0.0, 1.2, 2.9, 8.5, 15.0]}
 SPREAD = (0.7, 1.0, 1.3)
 RING_LIMIT = 0.6
+LATE, UNEVEN = 0.5, 0.15          # the shoulder's two rings: mm by which one may be met after the other (the strip at assembly, docs/making.md), and how much softer one is
+FOLLOWED, FIRST_SWING = 1.0, 0.15   # s that a hit is followed; with the power cut, as then the brake has the rotor
+GIVES_BACK = 0.8                    # of its push, that the rubber still has as the arm comes off it. Cast polyurethane loses more (assumed); with next to no loss the arm would bounce harder each time
+STOP_PAST = 6.0                     # degrees from the end of the shoulder's travel to its rings (CAD/travel.py finds the angle itself)
 
 
 def stop_places():
@@ -495,54 +506,123 @@ def stop_places():
     j = {j["name"]: j["spec"] for j in sizing.load(REPO / "arm" / "arm.toml", REPO / "arm" / "joints.toml")[1]}
     lever = lambda at, half, name: math.sqrt(at ** 2 - (half + r[name]) ** 2)
     long = {name: ring[1] for name, ring in D.STOP_RING.items()}
+    hit = lambda name, off: min(end[name] - off, long[name])                    # of the ring, what the face covers that begins `off` from the pin's face
     end = {name: long[name] + D.STOP_RING_OFF[name] for name in long}           # how far each ring reaches from its pin's face
     at = {"J1": lever(D.TURN_PIN_AT, D.TURN_LUG[2], "J1"), "J2": lever(D.KEY_PIN_R, D.KEY[2], "J2"), "J3": lever(D.FOLD_AT, D.FOREARM_WIDE / 2, "J3")}
-    key = math.sqrt(D.KEY[0] ** 2 - D.KEY[2] ** 2)                  # where the corners of its round inner end are
-    return {"J1": (at["J1"], end["J1"] - D.TURN_LUG_CLEAR, at["J1"] - D.TURN_LUG[0], D.TURN_LUG[1] - at["J1"]),
-            "J2": (at["J2"], end["J2"] - D.KEY_CLEAR, at["J2"] - key, D.KEY[1] - at["J2"]),
-            "J3": (at["J3"], end["J3"] - (j["J3"]["ring_to_output"] - D.PHU17_SEAT), 99.0, 99.0)}         # the forearm's long edge
+    near, far = (math.sqrt(D.KEY[n] ** 2 - D.KEY[2] ** 2) for n in (0, 1))      # where the corners of a key's two round ends are
+    return {"J1": (at["J1"], hit("J1", D.TURN_LUG_CLEAR), at["J1"] - D.TURN_LUG[0], D.TURN_LUG[1] - at["J1"]),
+            "J2": (at["J2"], hit("J2", D.KEY_CLEAR), at["J2"] - near, far - at["J2"]),
+            "J3": (at["J3"], hit("J3", j["J3"]["ring_to_output"] - D.PHU17_SEAT), 99.0, 99.0)}         # the forearm's long edge
 
 
-def stop_hits():
-    """Each big joint running into its stop at the speed its drive is limited to, arm stretched, 2 kg, gravity helping,
-    with the motor pushing on at its torque limit and a gear that loses only 10 %: a wrong zero or a runaway. Two masses with the gear's spring between
-    them: the arm meets the ring; the motor's rotor runs on and winds the gear up. The full torque from the first touch
-    and no damping make it an upper bound; the arm's own flex is left out. The worst of each figure over SPREAD."""
+def _ways(joints):
+    """Every way into a stop with rings: (joint's index, which end, the poses to try, the drive's torque limit towards it). Stretched level the arm pulls the most,
+    but folded it is lighter, and past upright its folded forearm pulls more: so the shoulder is tried with its elbow at many angles."""
+    past = joints[1]["limit"][0] - STOP_PAST
+    folds = [np.radians([0.0, at, elbow, 0.0, 0.0, 0.0]) for at in (0.0, past) for elbow in np.arange(-150.0, 151.0, 15.0)]
+    half = len(folds) // 2
+    return [(0, "", [np.zeros(6)], joints[0]["torque_limit"]), (1, "front", folds[:half], joints[1]["torque_limit_down"]), (1, "rear", folds[half:], joints[1]["torque_limit_back"]),
+            (2, "", [np.zeros(6)], joints[2]["torque_limit"])]
+
+
+def _into_rubber(cases, hard, outside, long, k, rotor, seconds):
+    """Hits, all at once, each a dict: arm (its inertia), drive, weight, speed (rad/s), wound (the gear's torque as it begins), and the two rings' lever, mm, how far the
+    face that hits reaches from there both ways, mm, how much harder than assumed the rubber is, and how many mm later than the first a ring is met. Followed for
+    so many seconds, as the arm bounces off and is pushed in again. Returns the worst of each, and when each gear was wound the furthest."""
+    import dims as D
+    of = lambda what: np.array([c[what] for c in cases], float)
+    arm, drive, weight, wound = of("arm"), of("drive"), of("weight"), of("wound")
+    lever, inner, outer, share, late = (of("rings")[:, :, n] for n in range(5))
+    a, va, vb = np.zeros(len(cases)), of("speed"), of("speed")
+    b, thick, dt = wound / k, (outside - D.STOP_PIN) / 2, 2e-5
+    worst = {what: np.zeros(len(cases)) for what in ("gear", "squeeze", "force", "apart", "back")}
+    when = np.zeros(len(cases))
+    for step in range(int(seconds / dt)):
+        x = np.maximum(a[:, None] * lever - late, 0.0)
+        flat = outside / 2 - x / 2                          # the ring flattens on both sides
+        wide = (D.STOP_PIN + 2 * np.sqrt(np.maximum((outside / 2) ** 2 - flat ** 2, 4.0))) / 2
+        push = np.where(x > 0, share * np.interp(x / thick, SQUEEZE, STRESS[hard]) * (np.minimum(wide / 2, inner) + np.minimum(wide / 2, outer)) * long, 0.0)
+        push = np.where((va < 0)[:, None], GIVES_BACK * push, push)
+        wound = k * (b - a)
+        acc = (wound + weight - (push * lever).sum(1) / 1000) / arm
+        va, vb = va + acc * dt, vb + (drive - wound) / rotor * dt
+        a, b = a + va * dt, b + vb * dt
+        when = np.where(np.abs(wound) > worst["gear"], step * dt, when)
+        for what, now in (("gear", np.abs(wound)), ("squeeze", (x / thick * (share > 0)).max(1)), ("force", push.max(1)), ("apart", np.abs(push[:, 0] - push[:, 1])), ("back", -acc)):
+            np.maximum(worst[what], now, out=worst[what])
+    return [{what: float(v[n]) for what, v in worst.items()} for n in range(len(cases))], when
+
+
+def _further_out(m, d, joints, i, q, back):
+    """What stopping the arm that fast does to the joints beyond joint i: (the largest share of a limit, whose)."""
+    used = [(0.0, "")]
+    for sign in (1, -1):
+        qdd = np.zeros(6)
+        qdd[i] = sign * back
+        pose(m, d, q, 0.0, qdd)
+        for k in range(i + 1, 6):
+            t, b, _ = joint_wrench(m, d, k, joints[k])
+            used += [(abs(t) / joints[k]["spec"]["momentary_torque"], f"{joints[k]['name']}'s gear"), (b / joints[k]["spec"]["bending_moment"], f"{joints[k]['name']}'s bearing")]
+    return max(used)
+
+
+def stop_hits(ends=False):
+    """Each big joint running into its stop at the speed its drive is limited to, 2 kg in hand, gravity helping, with the motor pushing on at its torque
+    limit and a gear that loses only 10 %: a wrong zero or a runaway. Two masses with the gear's spring between them: the arm meets the ring; the motor's
+    rotor runs on and winds the gear up. Begun with the gear at rest, and with the motor holding the weight back until the first touch; then the full torque at
+    once. The arm's own flex and all friction are left out. The worst of each figure over that, over SPREAD, and at the shoulder over which of its two rings is met LATE and is the softer one.
+    "each" has every case by itself. "power cut": the same for an arm that falls until its brake holds and meets the ring at that moment, motor off.
+    Of each joint, or with `ends` of each way in."""
     import dims as D
     m, d, joints = loaded_model()
-    pose(m, d, np.zeros(6))
-    inertia = np.zeros((m.nv, m.nv))
-    for i, unit in enumerate(np.eye(m.nv)):
-        mujoco.mj_mulM(m, d, inertia[i], unit)
-    out = {}
-    for i, (name, (lever, long, inner, outer)) in enumerate(stop_places().items()):
-        spec, rotor, drive = joints[i]["spec"], m.dof_armature[i], sizing.STRONG_GEAR * joints[i]["torque_limit"]
-        arm, k, weight = inertia[i, i] - rotor, spec["stiffness"], abs(joint_wrench(m, d, i, joints[i])[0])
+    places, out = stop_places(), {}
+    for i, end, poses, limit in _ways(joints):
+        name, spec, rotor, drive = joints[i]["name"], joints[i]["spec"], m.dof_armature[i], sizing.STRONG_GEAR * limit
+        lever, long, inner, outer = places[name]
         outside, _, hard = D.STOP_RING[name]
-        thick, dt = (outside - D.STOP_PIN) / 2, 1e-5
-        hits = []
-        for share in SPREAD:
-            a = b = gear = most = force = back = 0.0
-            va = vb = math.radians(joints[i]["speed_limit"])
-            stands = False
-            while not (stands and vb <= va) and most <= 1.0:        # until the arm stands and the gear is wound no further, or the ring is squeezed right through
-                x = max(a * lever, 0.0)
-                flat = outside / 2 - x / 2                      # the ring flattens on both sides
-                touch = 2 * math.sqrt(max((outside / 2) ** 2 - flat ** 2, 4.0))
-                wide = (D.STOP_PIN + touch) / 2
-                push = share * float(np.interp(x / thick, SQUEEZE, STRESS[hard])) * (min(wide / 2, inner) + min(wide / 2, outer)) * long if x else 0.0
-                wound = k * (b - a)
-                acc = (wound + weight - push * lever / 1000) / arm
-                va, vb = va + acc * dt, vb + (drive - wound) / rotor * dt
-                a, b, stands = a + va * dt, b + vb * dt, stands or va <= 0
-                gear, most, force, back = max(gear, abs(wound)), max(most, x / thick), max(force, push), max(back, -acc)
-            hits.append((gear, most, force, back))
-        out[name] = dict(zip(("gear", "squeeze", "force", "back"), np.max(hits, axis=0)))
-        # the ring's force goes through the joint's own bearing. The base's lug stands opposite the arm, so stopping the
-        # arm's weight pulls the same way; at the others it takes some off, which is left out
-        body = m.jnt_bodyid[i]
-        out[name]["bearing"] = out[name]["force"] + (out[name]["back"] * m.body_subtreemass[body] * d.subtree_com[body][0] if name == "J1" else 0.0)
-    return out
+        cases, of, cuts, falling = [], [], [], []
+        for q in poses:
+            pose(m, d, q)
+            if not clear(m, d):
+                continue                        # the arm cannot be there
+            unit = np.zeros(m.nv)
+            mujoco.mj_mulM(m, d, unit, np.eye(m.nv)[i])
+            pull = joint_wrench(m, d, i, joints[i])[0]
+            weight = {"front": -pull, "rear": pull}.get(end, abs(pull))
+            speed, body = math.radians(joints[i]["speed_limit"]), m.jnt_bodyid[i]
+            fallen = speed + max(weight, 0.0) / unit[i] * BRAKE_DELAY
+            kilos, far = m.body_subtreemass[body], float(np.linalg.norm(np.delete(d.subtree_com[body] - d.xanchor[i], np.abs(joints[i]["axis"]).argmax())))
+            for share in SPREAD:
+                for s in (1, -1) if name == "J2" else (0,):
+                    rings = [(lever, inner, outer, share * (1 + s * UNEVEN / 2), 0.0), (lever, inner, outer, share * (1 - s * UNEVEN / 2) if s else 0.0, LATE)]
+                    one = dict(arm=unit[i] - rotor, drive=drive, weight=weight, speed=speed, rings=rings)
+                    cases += [one | {"wound": 0.0}, one | {"wound": -weight}]
+                    cuts.append(one | {"wound": 0.0, "drive": 0.0, "speed": fallen})
+                    of += [(q, kilos, far)] * 2
+                    falling.append((q, kilos, far))
+        follow = lambda some, seconds: _into_rubber(some, hard, outside, long, spec["stiffness"], rotor, seconds)
+        rows, when = follow(cases, FOLLOWED)
+        if when.max() > FOLLOWED / 2:
+            raise RuntimeError(f"{name}'s hit is not over after {FOLLOWED} s: its gear is wound the furthest after {when.max():.2f} s")
+        falls, _ = follow(cuts, FIRST_SWING)
+        for hit, (q, kilos, far) in zip(rows + falls, of + falling):
+            # what the ring or the pair leaves over goes through the joint's own bearing. The base's lug stands opposite the arm, so stopping the arm's weight
+            # pulls the same way, and at the shoulder both are added; at the elbow the weight takes some off, which is left out
+            hit["bearing"] = hit["apart"] + (hit["back"] * kilos * far if name != "J3" else 0.0) + (9.81 * kilos if name == "J2" else 0.0)
+            hit["further out"] = _further_out(m, d, joints, i, q, hit["back"])
+        worst = lambda some: {what: max(r[what] for r in some) for what in some[0]} | {"each": some}
+        out[name, end] = worst(rows)
+        out[name, end]["power cut"] = worst([hit | {"speed": math.degrees(c["speed"])} for c, hit in zip(cuts, falls)])
+    if ends:
+        return out
+    together = {}
+    for (name, _), hit in out.items():
+        if name in together:
+            each = together[name]["each"] + hit["each"]
+            together[name] = {what: max(v, hit[what]) for what, v in together[name].items() if what not in ("each", "power cut")} | {"each": each}
+        else:
+            together[name] = hit
+    return together
 
 
 def metal_hit(i, lever):
@@ -563,25 +643,23 @@ def stops():
     J5 has no ring and meets metal: CAD/travel.py finds where, and reckons that hit with metal_hit()."""
     m, d, joints = loaded_model()
     ok = True
-    for i, (name, hit) in enumerate(stop_hits().items()):
+    of = {j["name"]: i for i, j in enumerate(joints)}
+    push = {(joints[i]["name"], end): sizing.STRONG_GEAR * limit for i, end, _, limit in _ways(joints)}
+    for (name, end), hit in stop_hits(ends=True).items():
+        i = of[name]
         spec = joints[i]["spec"]
         limit = spec["momentary_torque"]
-        used = [(hit["gear"] / limit, f"{name}'s own gear"), (hit["bearing"] / spec["radial_load"], f"{name}'s own bearing, sideways")]
-        for sign in (1, -1):
-            qdd = np.zeros(6)
-            qdd[i] = sign * hit["back"]
-            pose(m, d, np.zeros(6), 0.0, qdd)
-            for k in range(i + 1, 6):
-                t, b, _ = joint_wrench(m, d, k, joints[k])
-                used += [(abs(t) / joints[k]["spec"]["momentary_torque"], f"{joints[k]['name']}'s gear"),
-                         (b / joints[k]["spec"]["bending_moment"], f"{joints[k]['name']}'s bearing")]
-        share, where = max(used)
+        share, where = max((hit["gear"] / limit, f"{name}'s own gear"), (hit["bearing"] / spec["radial_load"], f"{name}'s own bearing, sideways"), hit["further out"])
         good = share <= 1.0 and hit["squeeze"] <= RING_LIMIT
         ok &= good
-        print(f"  {'pass' if good else 'FAIL'}  {name} into its stop at {joints[i]['speed_limit']:.0f}°/s, motor pushing with {sizing.STRONG_GEAR * joints[i]['torque_limit']:.0f} N·m: "
+        print(f"  {'pass' if good else 'FAIL'}  {name} into its {f"{end} stops" if end else "stop"} at {joints[i]['speed_limit']:.0f}°/s, motor pushing with {push[name, end]:.0f} N·m: "
               f"ring squeezed {100 * hit['squeeze']:.0f} % (at most {100 * RING_LIMIT:.0f}), {hit['force']:.0f} N, its gear at {hit['gear']:.0f} of "
               f"{limit:.0f} N·m; hardest pressed: {where}, {100 * share:.0f} % of its limit")
+        cut = hit["power cut"]
+        print(f"        not judged: the power cut {BRAKE_DELAY:g} s before that, and no friction at all: {cut['speed']:.0f}°/s, ring {100 * cut['squeeze']:.0f} %, gear {100 * cut['gear'] / limit:.0f} %, "
+              f"bearing {100 * cut['bearing'] / spec['radial_load']:.0f} % (how fast it really falls: docs/todo.md, \"On the bench\")")
     print("  Each figure is the worst with the rings' rubber 30 % softer, as assumed, or 30 % harder")
+    print(f"  The shoulder's two rings are taken to be met {LATE:g} mm apart, the one {100 * UNEVEN:.0f} % softer than the other")
     return ok
 
 

@@ -12,7 +12,7 @@ The parts (docs/mechanics.md):
   shoulder bracket  one piece: a foot on the base joint's output, an upright that holds the shoulder
                     joint, which lies over the foot, and a rib at each edge
   upper arm         one solid bar, narrow between two round ends. One end bolts onto the shoulder joint's
-                    output, on a round pad that stands out of its inner face, with the shoulder stop's key beside it; the
+                    output, on a round pad that stands out of its inner face, with the keys of the shoulder's stops on either side; the
                     other holds the elbow joint. Wires, boards and clips lie on its outer face
 
 To run one through the Fusion MCP, send a script whose run() loads this file and calls it.
@@ -39,6 +39,11 @@ JOINTS = ["J1", "J2", "J3"]
 def _check_axes(j1, j2, j3):
     if (j1["axis"], j2["axis"], j3["axis"]) != ([0.0, 0.0, 1.0], [0.0, 1.0, 0.0], [0.0, -1.0, 0.0]):
         raise RuntimeError("these parts are drawn for J1 along +Z, J2 along +Y and J3 along -Y; arm.toml has changed")
+
+
+def _stop_screws(c):
+    """Where the shoulder's two stop screws stand about its axis (x, z): the front one below, the other straight opposite."""
+    return [(c[0] + KEY_PIN_R * math.cos(t), c[2] + KEY_PIN_R * math.sin(t)) for t in (math.radians(-KEY_PIN_ANGLE), math.radians(180 - KEY_PIN_ANGLE))]
 
 
 def shoulder_bracket(j1, p1, j2, p2):
@@ -77,6 +82,14 @@ def shoulder_bracket(j1, p1, j2, p2):
     head.add_cyl([c2[0], y0, c2[2]], [c2[0], y1, c2[2]], SHOULDER_WIDE)
     head.cut_box([c2[0] - half - 1, y0 - 1, c2[2] - half - 1], [c2[0] + half + 1, y1 + 1, c2[2] - 1])      # only its upper half
     s.add_solid(head)
+    px, pz = _stop_screws(c2)[1]                            # the upper stop screw stands past the round: straight sides run from there to an ear about it
+    lean = math.acos((half - KEY_PIN_EAR) / KEY_PIN_R)
+    middle = math.atan2(pz - c2[2], px - c2[0])
+    sides = [(math.cos(middle + t), math.sin(middle + t)) for t in (-lean, lean)]
+    corners = [[c2[0], y0, c2[2]], *([c2[0] + half * u, y0, c2[2] + half * v] for u, v in sides[:1]), *([px + KEY_PIN_EAR * u, y0, pz + KEY_PIN_EAR * v] for u, v in sides),
+               *([c2[0] + half * u, y0, c2[2] + half * v] for u, v in sides[1:])]
+    s.add_solid(pf.prism(corners, [0, 1, 0], y1 - y0))
+    s.add_cyl([px, y0, pz], [px, y1, pz], 2 * KEY_PIN_EAR)
     # below the shoulder joint's ring the collar is open, from the foot's middle up into the ring's pocket
     r, back = FOOT_WINDOW_R, ring                           # level with the seat, one face with it
     window = pf.Solid()
@@ -102,31 +115,41 @@ def shoulder_bracket(j1, p1, j2, p2):
     pf.zero_slot(s, j1, z0 - 1, z2 + 1)
     at = pf.zero_at(j2, y1)
     s.cut_cyl(pf.add(at, [0, 1, 0], 1), pf.add(at, [0, -1, 0], y1 - y0 + 1), ZERO_PIN)
-    a = math.radians(KEY_PIN_ANGLE)                         # the screws of the shoulder's two stops, from behind
-    for side in (-1, 1):
-        px, pz = c2[0] + side * KEY_PIN_R * math.cos(a), c2[2] - KEY_PIN_R * math.sin(a)
+    for px, pz in _stop_screws(c2):                         # from behind
         s.cut_cyl([px, y0 - 1, pz], [px, y1 + 1, pz], M8_TAP)
         s.cut_cyl([px, y0 - 1, pz], [px, y0 + KEY_FREE, pz], FOLD_HOLE)
     pf.mounts(s, "shoulder bracket")
     return s
 
 
-def _pad_and_key(j2, y1):
-    """What stands out of the upper arm's inner face (y1): the round pad on the shoulder joint's output, the key of the shoulder's stop
-    beside it, and the web between the two."""
+def _pad_and_keys(j2, y1):
+    """What stands out of the upper arm's inner face (y1): the round pad on the shoulder joint's output, the two keys of the shoulder's stops
+    on either side of it, and the web between them."""
     c, a = j2["output_face"], j2["axis"]
     x0, x1, up = KEY                                        # the key, from the shoulder's axis
     front = c[1] - j2["spec"]["ring_to_output"] + PHU20_SEAT + KEY_CLEAR
     if abs(y1 - front - KEY_THICK) > 1e-6:
         raise RuntimeError(f"the key has {y1 - front:.2f} mm of room, it is {KEY_THICK} thick")
+    t, r = math.radians(-KEY_BELOW), j2["spec"]["out_d"] / 2
+    along, square = [math.cos(t), 0.0, math.sin(t)], [-math.sin(t), 0.0, math.cos(t)]
+    at = lambda u, v, y: [c[0] + u * along[0] + v * square[0], y, c[2] + u * along[2] + v * square[2]]
     s = pf.Solid()
-    s.add_box([c[0] + math.sqrt(x0 ** 2 - up ** 2) - 1, front, c[2] - up], [c[0] + x1, y1, c[2] + up])
+    s.add_slab(at(0, 0, (front + y1) / 2), along, [0, 1, 0], 2 * x1 + 10, KEY_THICK, 2 * up)       # one bar through both, then its two round ends
     s.cut_cyl([c[0], front - 1, c[2]], [c[0], y1 + 1, c[2]], 2 * x0)
-    s.add_box([c[0], c[1], c[2] - up], [c[0] + x0 + 1, y1, c[2] + up])          # the web
-    s.add_solid(pf.neck(c[0], c[2], j2["spec"]["out_d"] / 2, up, 1, c[1], y1, KEY_CORNER))
-    s.add_cyl(c, pf.add(c, a, UPPER_PAD), j2["spec"]["out_d"])
-    for side in (-1, 1):
-        pf.round_edge(s, [c[0] + x1, (front + y1) / 2, c[2] + side * up], [-1, 0, 0], [0, 0, -side], BLUNT, y1 - front + 2)       # its two outer corners
+    ends = pf.Solid()
+    ends.add_cyl([c[0], front, c[2]], [c[0], y1, c[2]], 2 * x1)
+    s.keep_inside(ends)
+    # the web, and the curves where it leaves the pad's round
+    out = up + KEY_CORNER
+    far = math.sqrt((r + KEY_CORNER) ** 2 - out ** 2)
+    web = pf.Solid()
+    web.add_slab(at(0, 0, (c[1] + y1) / 2), along, [0, 1, 0], 2 * far, y1 - c[1], 2 * out * r / (r + KEY_CORNER))       # up to where the curves touch the round
+    for u in (-far, far):
+        for v in (-out, out):
+            web.cut_cyl(at(u, v, c[1] - 1), at(u, v, y1 + 1), 2 * KEY_CORNER)
+    s.add_solid(web)
+    s.add_slab(at(0, 0, (c[1] + y1) / 2), along, [0, 1, 0], 2 * x0 + 2, y1 - c[1], 2 * up)
+    s.add_cyl(c, pf.add(c, a, UPPER_PAD), 2 * r)
     return s
 
 
@@ -143,7 +166,7 @@ def upper_arm(j2, p2, j3, p3):
     for c, to in ((c2, 1), (c3, -1)):
         s.add_cyl([c[0], y0, zc], [c[0], y1, zc], 2 * UPPER_END)
         s.add_solid(pf.neck(c[0], zc, UPPER_END, half, to, y0, y1, UPPER_NECK))
-    s.add_solid(_pad_and_key(j2, y0))
+    s.add_solid(_pad_and_keys(j2, y0))
     pf.carry(s, j2, p2["output"], 62.0, y1 - c2[1], M3_HOLE, M3_HEAD_BORE, floor - c2[1], PHU20_CABLE_HOLE)
     pf.hold(s, j3, p3["ring"], 74.0, PHU17_SEAT, PHU_POCKET, M3_HOLE, PHU_BORE_EXTRA, M3_HEAD_BORE, ELBOW_UNDER_HEAD)
     s.cut_cyl([c3[0], ring + PHU_POCKET, zc], [c3[0], y1 + 1, zc], j3["spec"]["ring_d"] + 1.0)      # clear of its body

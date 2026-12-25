@@ -3,7 +3,7 @@
 Run:  python CAD/trials/trials.py cut                            the drawn parts, cut out of their blocks: clampings, minutes, tools, metal
       python CAD/trials/trials.py bend "wrist bracket 1" J4_LEG=14     a part (or "base") with other sizes than dims.py has, bent beside the
                                                                  drawn one: strength, weight, and what it does at the tool (two minutes, 20 GB)
-      python CAD/trials/trials.py draw                           every part drawn from the scripts as they are now, without Fusion: the STEP files
+      python CAD/trials/trials.py draw                           every part and every piece of the skin drawn from the scripts as they are now, without Fusion: the STEP files
                                                                  that the checks and the simulator read (half a minute). A part that came out as
                                                                  it was keeps its file. Fusion draws the same parts from the same scripts when it is next open
 
@@ -131,28 +131,40 @@ def cutting():
     print("tools:", ", ".join(sorted(tools, key=lambda t: (t.split()[0], float(t.split()[-1].lstrip("M")) if t[-1].isdigit() else 0))))
 
 
-def one(name):
-    """Draws a part, and puts it in the place of the one there is only if it came out another: the shop's programs hang on the file. Says which."""
-    path, home = outside.CAD / file(name), Path(tempfile.mkdtemp())
-    new = make(name, home)
+def one(what):
+    """Draws ("part", its name) or ("skin", the section), and says which files came out another, and which there are."""
+    kind, name = what
+    if kind == "part":
+        outside.sizes()
+        with contextlib.redirect_stdout(io.StringIO()):
+            shapes = {file(name): outside.part(name).shape()}
+    else:
+        shapes = outside.skin(name)
+    return [step for step, shape in shapes.items() if replace(outside.CAD / step, shape)], list(shapes)
+
+
+def replace(path, new):
+    """Puts a part in the place of the one there is only if it came out another: the shop's programs hang on the file."""
     if path.exists():
         old = mill.solids.step(path)
         both = mill.solids.common(old, new)
         if max(mill.solids.volume(old), mill.solids.volume(new)) - both < SAME:
-            shutil.rmtree(home, ignore_errors=True)
-            return ""
+            return False
+    home = Path(tempfile.mkdtemp())
+    outside.write(new, home / path.name)
     path.parent.mkdir(parents=True, exist_ok=True)
-    shutil.move(home / file(name), path)
-    shutil.rmtree(home, ignore_errors=True)
-    return name
+    shutil.move(home / path.name, path)
+    home.rmdir()
+    return True
 
 
 def draw():
     import stamp
     with ProcessPoolExecutor(8) as pool:
-        new = [n for n in pool.map(one, outside.NAMES) if n]
-    stamp.write([file(n) for n in outside.NAMES])
-    print(f"\nnew: {', '.join(new) or 'none'}; the other {len(outside.NAMES) - len(new)} parts came out as they were. Now run python CAD/bought/write_steps.py and python check.py")
+        done = list(pool.map(one, [*(("part", n) for n in outside.NAMES), *(("skin", n) for n in outside.kf.SECTIONS)]))
+    new, all_ = ([f for d in done for f in d[k]] for k in (0, 1))
+    stamp.write(all_)
+    print(f"\nnew: {', '.join(new) or 'none'}; the other {len(all_) - len(new)} files came out as they were. Now run python CAD/bought/write_steps.py and python check.py")
 
 
 if __name__ == "__main__":

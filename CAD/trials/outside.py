@@ -7,11 +7,12 @@ The joints' bolt patterns (bolt-patterns.json, degrees) are EYOU's models', as p
 """
 import json
 import sys
+import tomllib
 import types
 from pathlib import Path
 
 CAD = Path(__file__).resolve().parents[1]
-for q in ("", "base", "shoulder", "forearm", "wrist", "rack"):
+for q in ("", "base", "shoulder", "forearm", "wrist", "rack", "skin"):
     sys.path.insert(0, str(CAD / q))
 sys.path.insert(0, str(CAD.parent / "arm"))
 for n in ("adsk", "adsk.core", "adsk.fusion"):
@@ -73,7 +74,7 @@ class Solid:
 
 pf.Solid = Solid
 P = json.loads((Path(__file__).parent / "bolt-patterns.json").read_text())
-import base_fusion as bf, forearm_fusion as ff, rack_fusion as rf, shoulder_fusion as sf, wrist_fusion as wf  # noqa
+import base_fusion as bf, forearm_fusion as ff, rack_fusion as rf, shoulder_fusion as sf, skin_fusion as kf, wrist_fusion as wf  # noqa
 MODS = (bf, sf, ff, wf, rf)
 for m in MODS:
     m.pf.Solid = Solid
@@ -100,6 +101,14 @@ def part(name):
         "wrist bracket 1": lambda: wf.bracket_1(a[3], P["J4"], a[4], P["J5"]), "wrist bracket 2": lambda: wf.bracket_2(a[4], P["J5"], a[5], P["J6"]),
         "tool flange": lambda: wf.tool_flange(a[5], P["J6"]), "lock ring": lambda: wf.lock_ring(a[5]), "tool plate": lambda: wf.tool_plate(a[5]), **rf.MAKE}
     return make[name]()
+
+
+def skin(section):
+    """The pieces of one section of the printed skin: file and shape of each."""
+    kf.pf.Solid = Solid
+    light, dark, _ = kf.SECTIONS[section]
+    files = {p["name"]: p["step"] + ".step" for p in tomllib.loads((CAD / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]}
+    return {files[n]: s.shape() for n, s in {**light(), **dark()}.items()}
 
 
 FOLDER = {"base": ["base plate", "base top", "base post 1"], "shoulder": ["shoulder bracket", "upper arm"],
