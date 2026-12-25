@@ -48,7 +48,7 @@ uv venv .venv --python 3.12
 uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 ```
 
-Everything below runs with `.venv\Scripts\python.exe`. The check of the boards also needs [KiCad 10](https://www.kicad.org/), for its rule checks and its circuit simulator.
+Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards and of their processors' pins also need [KiCad 10](https://www.kicad.org/), for its rule checks, its netlists and its circuit simulator.
 
 | Run | What it does |
 |---|---|
