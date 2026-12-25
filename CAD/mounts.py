@@ -69,7 +69,7 @@ MOUNTS = [
     ("upper arm", ["spare: wire clips and boards"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(k, -1) for k in (1, 2, 3, 4, 5, 8)]),
     ("upper arm", ["spare: wire clips and boards"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(k, 1) for k in (0, 1, 2, 3, 4, 5, 8)]),
     # the forearm: four posts for the board (dims.FOREARM_POSTS), and two on each side of the fork
-    ("forearm", ["converter"], "M3", 9.5, 7.3, IN_Y, [(x, 22.5, z) for x in (332.85, 381.15) for z in (165.6, 216.4)]),      # M3 x 20
+    ("forearm", ["converter"], "M3", 9.5, 6.8, IN_Y, [(x, 22.5, z) for x in (332.85, 381.15) for z in (165.6, 216.4)]),      # M3 x 20
     ("forearm", ["wire clamp, forearm"], "M3", 8.0, 6.0, IN_Y, [(313.5, 22.5, 182.5), (313.5, 22.5, 199.5)]),
     ("forearm", ["earth lug, forearm"], "M3", 10.5, 9.2, IN_Y, [(449.0, 12.5, AXIS_Z - 40.0)]),
     ("forearm", ["spare: the forearm board, post 1"], "M3", 8.0, 6.0, IN_Y, [(300.0 + dims.FOREARM_POSTS[0], 22.5, AXIS_Z - dims.FOREARM_POSTS_OFF)]),

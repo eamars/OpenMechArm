@@ -123,7 +123,7 @@ def _stops(joints):
 
 
 def _board(name, room, places):
-    """Where one of our own boards lies in the room kept for it, from the place.toml beside it."""
+    """Where one of our own boards lies in the room kept for it, from the place.toml beside it, and whether it is shown with this box: once, however many it has."""
     home = HERE.parent / "Hardware" / "boards" / name
     if not (home / f"{name}.step").is_file():
         raise ValueError(f"arm/bought.toml has the board {name} in {room!r}, and there is no {name}.step in Hardware/boards/{name}")
@@ -131,7 +131,7 @@ def _board(name, room, places):
     if len(found) != 1:
         raise ValueError(f"Hardware/boards/{name}/place.toml has {len(found)} places for {room!r}")
     o, r = places[found[0].get("frame")]
-    return name, o + r @ np.array(found[0]["origin"], float), r @ _axes(found[0]["x"], found[0]["z"])
+    return name, o + r @ np.array(found[0]["origin"], float), r @ _axes(found[0]["x"], found[0]["z"]), room == found[0]["room"][0]
 
 
 def _screws(joints):
@@ -177,7 +177,7 @@ def shapes(fitted=(), folder=HERE):
                 raise ValueError(f"{s['name']}: its low corner is not below its high one")
             shape.update(kind="box", at=put((low + high) / 2), axes=r, size=high - low)
             if "board" in s:
-                shape["board"] = _board(s["board"], s["name"], places)
+                *shape["board"], shape["shown"] = _board(s["board"], s["name"], places)
         elif "cylinder" in s:
             a, b, d = s["cylinder"]
             shape.update(kind="cylinder", ends=(put(a), put(b)), d=d, bore=s.get("bore", 0.0))

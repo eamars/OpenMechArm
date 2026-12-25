@@ -53,7 +53,7 @@ TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater, lower", "nozzle"), (
             ("hotend", "hotend, fan tube"),
             *(("hotend, power board", f"hotend, wires, {n}") for n in ("from the tool plate", "to the heater", "to the motor", "to the heatsink fan", "to the cooling fan")),
             ("hotend, cooling fan", "hotend, wires, to the cooling fan"),
-            *(("gripper, body, board's tongue", f"gripper, {n}") for n in ("motor", "board")), *(("gripper, plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")), *((f"gripper, board, plug {p}", f"gripper, {w}") for p, w in (("in", "wires"), ("to the motor", "wires, to the motor"))), ("converter", "forearm board, at the converter's pins"),
+            *(("gripper, body, board's tongue", f"gripper, {n}") for n in ("motor", "board")), *(("gripper, plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")), *((f"gripper, board, plug {p}", f"gripper, {w}") for p, w in (("in", "wires"), ("to the motor", "wires, to the motor"))), *(("converter", t) for t in ("converter board", "converter board, between the screws", *(f"converter board, standoff {i}" for i in range(1, 5)))),
             ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"),
             *((f"base camera, {s}, neck", f"base camera post, {s}, column") for s in ("open side", "upper arm's side")),
             *((f"shoulder camera, {s}, neck", f"camera yoke, post, {s}") for s in ("open side", "upper arm's side"))]
@@ -200,6 +200,8 @@ def place(fitted):
             wires = [bought_items.is_wire(q["name"]) for q in (s, t)]
             if frozenset((s["name"], t["name"])) in together or (any(wires) and any(w in (s if wires[1] else t)["name"] for w in WIRES_ENTER)):
                 continue
+            if "board" in s and "board" in t and s["board"][0] == t["board"][0] and np.allclose(s["board"][1], t["board"][1]):
+                continue                                    # two boxes of one board
             mine = pieces
             if FOOT in s["name"] + t["name"] and ("board" in s or "board" in t):        # what a board of ours stands on reaches into its room, up to the board
                 mine, others = ([solids.own_board(q)] if "board" in q else p for q, p in ((s, pieces), (t, others)))

@@ -134,7 +134,7 @@ def _bought(s, assets):
     """One shape of arm/bought.toml as MuJoCo's XML: one geom, or a rod for each stretch of a wire."""
     colour = 'rgba="{:.3g} {:.3g} {:.3g} 1"'.format(*next(c for w, c in bought.COLOURS if w in s["name"]))
     if s["kind"] in ("box", "strip"):
-        if "board" in s:                        # one of our own: the board is seen, its room is what can be touched
+        if s.get("shown"):                      # one of our own: the board is seen, its room is what can be touched
             name, o, r = s["board"]
             assets.append(f'<mesh name="{name}" file="{meshes.KEPT / meshes.board(name)["seen"]}" scale="{MM} {MM} {MM}" inertia="shell"/>')
             yield f'<geom name="{s["name"]}, look" type="mesh" mesh="{name}" pos="{_v(o)}" xyaxes="{_v(r[:, 0], 1)} {_v(r[:, 1], 1)}" mass="0" {colour} {SEEN}/>'

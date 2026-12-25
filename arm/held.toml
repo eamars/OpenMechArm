@@ -62,8 +62,8 @@ by = "its two ears, a screw each"
 things = ["wire clamp, forearm, wrist end", "wire clamp, forearm, arm"]
 by = "one printed piece with the clamp at the elbow, which has two screws"
 [[held]]
-things = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4", "forearm board, ear 1", "forearm board, ear 2"]
+things = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4", "forearm board, ear 1", "forearm board, ear 2", "forearm board, pins at the elbow's end", "forearm board, pins at the fuses"]
 by = "their own M3 thread, in the bar's four threads for them; the ears are the board's own"
 [[held]]
-things = ["forearm board, at the converter's pins"]
+things = ["converter board", "converter board, between the screws", "converter board, parts at its lower end", "converter board, parts at its lower end, small", "converter board, parts beside the clamp", "converter board, capacitors", "converter board, standoff 1", "converter board, standoff 2", "converter board, standoff 3", "converter board, standoff 4"]
 by = "solder on the converter's nine pins"

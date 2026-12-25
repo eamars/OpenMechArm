@@ -1,6 +1,6 @@
 # On the nine pins of the converter, parts towards the forearm board, wires leaving downwards. Its origin is the middle of the board, on its underside: 1.5 mm over the converter, which stands on a heat pad of 0.5 mm.
 [[place]]
-room = ["forearm board, at the converter's pins"]
+room = ["converter board", "converter board, between the screws", "converter board, parts at its lower end", "converter board, parts at its lower end, small", "converter board, parts beside the clamp", "converter board, capacitors"]
 origin = [357.0, 7.8, 191.0]
 x = [1.0, 0.0, 0.0]
 z = [0.0, -1.0, 0.0]

@@ -1,6 +1,6 @@
 # Over the converter, parts away from the forearm. Its origin is the middle of its four screws' rows along the arm's height, on its underside.
 [[place]]
-room = ["forearm board", "forearm board, ear 1", "forearm board, ear 2"]
+room = ["forearm board", "forearm board, ear 1", "forearm board, ear 2", "forearm board, pins at the elbow's end", "forearm board, pins at the fuses"]
 origin = [319.5, -7.5, 191.0]
 x = [1.0, 0.0, 0.0]
 z = [0.0, -1.0, 0.0]

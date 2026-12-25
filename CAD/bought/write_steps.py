@@ -125,7 +125,7 @@ def main() -> int:
         raise ValueError(f"things that ride on none of {sorted(o for ons in ALWAYS.values() for o in ons)}: {sorted({on for _, _, on in always + screws})}")
     boards = {}
     for name, fitted in FILES.items():
-        boards[name] = [(s["name"], *s["board"]) for s, _ in solids.bought(fitted) if "board" in s]
+        boards[name] = [(s["name"], *s["board"]) for s, _ in solids.bought(fitted) if s.get("shown")]
         out[name] = [(s["name"], pieces) for s, pieces in solids.bought(fitted) if s["name"] not in known and "board" not in s and s["name"] != "tool plate" and not s["name"].startswith("tool plate, lobe")]      # those are drawn
     for name, shapes in out.items():
         write(HERE / f"{name.replace(' ', '-')}.step", name, shapes, boards.get(name, ()))

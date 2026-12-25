@@ -479,15 +479,27 @@ on = "J2"
 stretch = "J3"
 wire = [[300.0, 120.5, 191.0], [300.0, 50.0, 191.0]]
 [[shape]]
-name = "wires, elbow joint to forearm board"
+name = "wires, elbow joint to forearm board"        # out of the clamp, up behind the board beside the capacitors, and round its upper edge
 on = "J3"
 stretch = "J3"
-wire = [[300.0, 50.0, 191.0], [300.0, 22.5, 191.0], [300.0, 9.0, 191.0], [322.0, 5.0, 193.0], [336.0, -7.0, 200.0]]
+wire = [[300.0, 50.0, 191.0], [300.0, 22.5, 191.0], [300.0, 3.0, 191.0], [325.5, 1.8, 191.0], [325.5, 1.8, 219.1], [327.0, -4.1, 225.0], [329.0, -12.3, 225.0], [330.0, -18.2, 219.1], [330.0, -18.2, 213.0]]
 [[shape]]
-name = "wires, forearm board to J4 and through it"
+name = "wires, forearm board to J4 and through it"       # the tool's: round the same edge, down beside the others, and over the clamp's arm
 on = "J3"
 stretch = "J4"
-wire = [[336.0, -7.0, 191.0], [349.0, 0.0, 191.0], [414.6, 0.0, 191.0], [490.0, 0.0, 191.0]]
+wire = [[300.0, -17.0, 233.0], [332.8, -17.0, 233.0], [332.8, 0.0, 233.0], [332.8, 0.0, 191.0], [349.0, 0.0, 191.0], [414.6, 0.0, 191.0], [490.0, 0.0, 191.0]]
+[[shape]]
+name = "wires, converter to forearm board, 48 V"        # two of 16 AWG, round the board's lower edge to two lugs
+on = "J3"
+thick = 5.0
+per_metre = 36.0
+wire = [[345.0, 3.0, 157.5], [345.0, 0.0, 155.5], [350.0, -14.0, 155.5], [353.0, -14.0, 164.0]]
+[[shape]]
+name = "wires, converter to forearm board, 24 V"        # four of 18 AWG and a thin one, to the 6-pin plug at the elbow's end
+on = "J3"
+thick = 6.0
+per_metre = 52.0
+wire = [[363.0, 3.0, 156.5], [356.0, -1.0, 149.5], [288.0, -1.0, 149.5], [281.0, -14.0, 151.0], [281.0, -14.0, 162.0]]
 [[shape]]
 name = "wires, J4 to J5"
 on = "J4"
@@ -714,13 +726,13 @@ mass = 0.008
 [[shape]]
 name = "wire clamp, forearm, wrist end"         # holds the wires 50 behind J4, on its axis, so that they have length to twist over. An arm from the
 on = "J3"                               # clamp at the elbow carries it, over the converter and beside its middle: one printed piece
-box = [[353.0, -5.5, 177.0], [361.0, 5.0, 198.0]]
+box = [[353.0, -5.2, 177.0], [361.0, 5.0, 197.4]]
 mass = 0.002
 [[shape]]
 name = "wire clamp, forearm, arm"
 on = "J3"
-box = [[320.0, -5.5, 177.0], [353.0, 5.0, 186.0]]
-mass = 0.004
+box = [[320.0, -5.2, 177.0], [353.0, 3.9, 186.0]]      # 1 mm off the parts of the converter's board under it
+mass = 0.0035
 [[shape]]
 name = "wire strap, wrist bracket 1"
 on = "J4"
@@ -808,32 +820,99 @@ mass = 0.002
 [[shape]]
 name = "converter"          # XP Power QSB30048S24, flat on the forearm, which carries off its heat (its sheet)
 on = "J3"
-box = [[328.0, 9.8, 160.5], [386.0, 22.5, 221.5]]
-mass = 0.114
+box = [[328.0, 9.3, 160.5], [386.0, 22.5, 221.5]]      # 12.7 high, on a heat pad of 0.5
+mass = 0.118
 hot = 1.0                   # its shell is as warm as the forearm: it may stay close to wires, not touch them
+# Our board on the converter's nine pins, drawn (Hardware/boards/converter-board). The six boxes are the rooms it stays in: the board with what is low on it, its two
+# ends beside the converter's screws, and the higher parts, which leave the middle to the wire clamp and the wrist's wires
 [[shape]]
-name = "forearm board"      # not a drawn board but all the room there is for it, parts, plugs and standoffs' ends included: 131 x 92 x 40. It
+name = "converter board"
+on = "J3"
+box = [[328.0, 5.5, 169.6], [386.0, 9.3, 212.4]]
+board = "converter-board"
+mass = 0.025
+[[shape]]
+name = "converter board, between the screws"
+on = "J3"
+box = [[336.7, 5.5, 160.4], [377.3, 9.3, 221.6]]
+board = "converter-board"
+mass = 0.0
+[[shape]]
+name = "converter board, parts at its lower end"
+on = "J3"
+box = [[344.0, 3.2, 169.6], [362.0, 5.5, 176.4]]
+board = "converter-board"
+mass = 0.0
+[[shape]]
+name = "converter board, parts at its lower end, small"
+on = "J3"
+box = [[362.0, 4.1, 169.6], [378.6, 5.5, 178.6]]
+board = "converter-board"
+mass = 0.0
+[[shape]]
+name = "converter board, parts beside the clamp"
+on = "J3"
+box = [[334.6, 4.2, 179.9], [345.0, 5.5, 198.4]]
+board = "converter-board"
+mass = 0.0
+[[shape]]
+name = "converter board, capacitors"
+on = "J3"
+box = [[338.4, -6.8, 197.6], [375.6, 5.5, 222.8]]
+board = "converter-board"
+mass = 0.0
+[[shape]]
+name = "converter board, standoff 1"        # the converter's four thick pins, on which the board stands; its five thin ones are left out
+on = "J3"
+cylinder = [[332.87, 9.3, 173.22], [332.87, 4.7, 173.22], 2.0]
+mass = 0.0
+[[shape]]
+name = "converter board, standoff 2"
+on = "J3"
+cylinder = [[332.87, 9.3, 208.78], [332.87, 4.7, 208.78], 2.0]
+mass = 0.0
+[[shape]]
+name = "converter board, standoff 3"
+on = "J3"
+cylinder = [[381.13, 9.3, 173.22], [381.13, 4.7, 173.22], 2.0]
+mass = 0.0
+[[shape]]
+name = "converter board, standoff 4"
+on = "J3"
+cylinder = [[381.13, 9.3, 208.78], [381.13, 4.7, 208.78], 2.0]
+mass = 0.0
+[[shape]]
+name = "forearm board"      # drawn (Hardware/boards/forearm-board). The box is all the room there is for it, parts, plugs and standoffs' ends included: 131 x 92 x 40. It
                             # ends where the end wall does, sideways and outwards, and 20 short of J4's plugs, for fingers. What is to be on
                             # it: docs/electrics.md. Its standoffs stand in the bar's rows of threads, beside the converter
 on = "J3"
 box = [[254.0, -47.5, 145.0], [385.0, -7.5, 237.0]]
-mass = 0.12                 # assumed
+board = "forearm-board"
+mass = 0.07
+[[shape]]
+name = "forearm board, pins at the elbow's end"      # soldered ends that stand out behind it
+on = "J3"
+box = [[254.0, -7.5, 168.0], [306.0, -5.3, 210.0]]
+board = "forearm-board"
+mass = 0.0
+[[shape]]
+name = "forearm board, pins at the fuses"
+on = "J3"
+box = [[346.0, -7.5, 170.0], [382.0, -5.3, 179.0]]
+board = "forearm-board"
+mass = 0.0
 [[shape]]
 name = "forearm board, ear 1"
 on = "J3"
 box = [[385.0, -11.5, 151.0], [400.0, -7.5, 162.0]]
+board = "forearm-board"
 mass = 0.001
 [[shape]]
 name = "forearm board, ear 2"
 on = "J3"
 box = [[385.0, -11.5, 220.0], [400.0, -7.5, 231.0]]
+board = "forearm-board"
 mass = 0.001
-[[shape]]
-name = "forearm board, at the converter's pins"   # the converter's nine pins stand 4.6 out of it (its sheet) and end below the board's room: a
-                            # small board soldered to them, or stiff wires, goes here, between the converter's four screws
-on = "J3"
-box = [[328.0, 5.2, 170.0], [386.0, 9.7, 212.0]]
-mass = 0.01
 [[shape]]
 name = "forearm board, standoff 1"
 on = "J3"
