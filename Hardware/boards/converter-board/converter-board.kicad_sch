@@ -2,7 +2,7 @@
 	(version 20250114)
 	(generator "eeschema")
 	(generator_version "9.0")
-	(uuid "737a6fb5-ef07-45d7-beab-d46e15ae1b04")
+	(uuid "49ab8d62-7853-4d4c-8303-8a00be88621c")
 	(paper "A4")
 	(title_block
 		(title "Converter's board")
@@ -1598,7 +1598,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "329dd464-cd49-4d32-a3a4-0c37834e028a")
+		(uuid "1392f0cf-888d-412f-affe-b75da5d5818f")
 	)
 	(text "48 V in"
 		(exclude_from_sim no)
@@ -1610,7 +1610,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "71cc9c5a-4101-441d-b174-57373dfdf12a")
+		(uuid "2ddfa4aa-a573-4d53-ab15-dbdc80e1a3a0")
 	)
 	(text "From the forearm board, which has the fuse and the guard against wrong connection."
 		(exclude_from_sim no)
@@ -1621,7 +1621,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "474a3c1d-74fb-4337-aaf9-34173b8fe6b4")
+		(uuid "30fe4d6c-1d4f-4125-be58-ea3983c43586")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -1631,7 +1631,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "c0dcda14-8e5b-4bca-8ca8-5070bb0f420a")
+		(uuid "f7d313aa-0b32-46d5-98d7-bb09a1a48876")
 		(property "Reference" "J1"
 			(at 21.94 31.69 0)
 			(effects
@@ -1678,11 +1678,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "2e98b1d0-5a9e-4b2f-b532-e5c099fb5643")
+			(uuid "dbd2032b-1b3a-486c-bb6f-84e1aa4deace")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "J1")
 					(unit 1)
 				)
@@ -1698,7 +1698,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5fd2dd6b-3e7d-41f0-9e3b-3d2a8487c2e2")
+		(uuid "6e49496a-72ec-41d9-9344-4ca0c5bbcb5f")
 	)
 	(label "CONV_48V"
 		(at 35.56 34.29 0)
@@ -1708,7 +1708,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "31894a42-ab9a-4127-bfdc-733571ff17a9")
+		(uuid "d849df94-bb11-4e8c-923a-7a2434920736")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -1718,7 +1718,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "d6f5ef40-04d3-43ba-a522-d644c6ca4294")
+		(uuid "ecdbb1cf-db75-46ea-93bc-c8c02d6d06db")
 		(property "Reference" "J2"
 			(at 21.94 43.12 0)
 			(effects
@@ -1765,11 +1765,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "45ae38f5-f79d-44d3-80f5-005e9e1ec9ef")
+			(uuid "d6e82925-8adb-4e4b-a9b1-24be4fd74686")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "J2")
 					(unit 1)
 				)
@@ -1785,7 +1785,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c7692222-86fd-414d-8838-6f9d8b9f72dc")
+		(uuid "7da0b713-4426-42df-b35c-b7311dd1b62e")
 	)
 	(label "CONV_MINUS"
 		(at 35.56 45.72 0)
@@ -1795,7 +1795,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "b6a84819-f7a0-4ca2-a370-d05ba3bcaa67")
+		(uuid "53d265ba-e275-4f7a-9dc9-4f903d7a3440")
 	)
 	(symbol
 		(lib_id "Device:C_Polarized")
@@ -1805,7 +1805,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "b33ce1ce-1295-4944-8025-9c3cc2c427a6")
+		(uuid "85c75e79-d0b3-4073-9516-a92ee3e670ca")
 		(property "Reference" "C1"
 			(at 65.23 36.83 0)
 			(effects
@@ -1861,14 +1861,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "251f3ae7-0c7a-45b7-b142-6f53fcee6fcc")
+			(uuid "a1eaf964-6aec-4145-a5cb-35d8eaa8de43")
 		)
 		(pin "2"
-			(uuid "7c9768d7-a527-4c68-bc52-64f6b8f04afe")
+			(uuid "2656a56f-c7c6-4501-81b1-67d590e54261")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "C1")
 					(unit 1)
 				)
@@ -1884,7 +1884,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "eb352bbe-3584-4572-8869-5ab703afb454")
+		(uuid "d6a6bf4d-11a6-49d1-a1be-2e0be1c6aae3")
 	)
 	(label "CONV_48V"
 		(at 62.23 31.75 90)
@@ -1894,7 +1894,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "6e854e73-f519-45e9-9e5b-f0d6917a94cc")
+		(uuid "46d292fd-6f8f-4109-8fb2-67ded219ec6d")
 	)
 	(wire
 		(pts
@@ -1905,7 +1905,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "024c1095-9614-4f70-9e52-86ec9f673f27")
+		(uuid "34c3dd2b-85de-47fb-8436-cb9696bcc748")
 	)
 	(label "CONV_MINUS"
 		(at 62.23 44.45 270)
@@ -1915,7 +1915,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "2b5502c0-36fd-4fc3-bed3-ac449554b0dd")
+		(uuid "8ee6173a-2190-48f2-aa0b-db3b3a876495")
 	)
 	(symbol
 		(lib_id "Device:C_Polarized")
@@ -1925,7 +1925,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "69912016-20c3-48c0-9397-b2326d7377f6")
+		(uuid "62f42d9d-0fbb-4caa-83b5-9cc87c5c92b0")
 		(property "Reference" "C2"
 			(at 85.55 36.83 0)
 			(effects
@@ -1981,14 +1981,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "b03c3c31-ee59-46b0-9e0a-770d951c253d")
+			(uuid "c53156da-6844-4e6c-b3eb-6f896b5509c4")
 		)
 		(pin "2"
-			(uuid "e8502e1c-d91f-4992-b815-07d6dee03e3d")
+			(uuid "486762be-e27b-48d3-888b-2eb74cda53b0")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "C2")
 					(unit 1)
 				)
@@ -2004,7 +2004,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "83da7d37-160e-4f03-9e67-5c0a58de254c")
+		(uuid "abb719ad-764c-41a8-8df1-6c37939bec8a")
 	)
 	(label "CONV_48V"
 		(at 82.55 31.75 90)
@@ -2014,7 +2014,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "37d23deb-c6c9-45dd-a5e5-4a34c4132bc9")
+		(uuid "87471850-0bcb-4bec-8b24-689e0286fc02")
 	)
 	(wire
 		(pts
@@ -2025,7 +2025,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1e6d3abf-8649-4fcf-9940-6890d0275b2e")
+		(uuid "066f9ca4-6b6c-4cdf-8c91-f52194353317")
 	)
 	(label "CONV_MINUS"
 		(at 82.55 44.45 270)
@@ -2035,7 +2035,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "097f2f99-90ba-44a8-80e5-91bdb6591f95")
+		(uuid "b445ceee-65cb-4de1-88d6-f0e3b93063fe")
 	)
 	(symbol
 		(lib_id "Device:C_Polarized")
@@ -2045,7 +2045,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "447c5469-9b4a-4d30-a791-d2a7e16105ae")
+		(uuid "071bce1c-f799-4072-a5ad-7b906417abc5")
 		(property "Reference" "C3"
 			(at 104.6 36.83 0)
 			(effects
@@ -2101,14 +2101,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "19e54281-36e7-4c17-a009-06181232e824")
+			(uuid "56209c5d-53ab-4a50-9094-e055a7c3f3be")
 		)
 		(pin "2"
-			(uuid "6eea6644-c6b4-47ee-8bea-6d08a56b410c")
+			(uuid "b0ca2de9-e498-49ee-acb4-e58f71ee0b1e")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "C3")
 					(unit 1)
 				)
@@ -2124,7 +2124,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "09e6dfcc-77a9-4c2a-a006-c034cc946330")
+		(uuid "f02b6375-1048-4dd1-b48c-c3eec73c58bf")
 	)
 	(label "CONV_48V"
 		(at 101.6 31.75 90)
@@ -2134,7 +2134,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "f36cb2ec-5fdb-461b-a0cf-2bda916f295d")
+		(uuid "5bbb817f-63fa-48a9-a2ad-39b8450d3c73")
 	)
 	(wire
 		(pts
@@ -2145,7 +2145,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "de7569a2-4a38-4e0a-a76c-3735e0ea0215")
+		(uuid "232d7fbe-03de-45e8-a6a1-e7a6c12b7022")
 	)
 	(label "CONV_MINUS"
 		(at 101.6 44.45 270)
@@ -2155,7 +2155,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "a93568be-3d35-4567-a87f-5a8241d520c1")
+		(uuid "44f27f7f-cef4-4afe-9a2b-a52b03edc427")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -2165,7 +2165,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "427a618f-b60a-4e07-82ec-94383f128d75")
+		(uuid "2ccbdd50-95bd-42ef-8b86-5315a559b83f")
 		(property "Reference" "C4"
 			(at 33.48 74.93 0)
 			(effects
@@ -2221,14 +2221,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "c5aa6eec-819a-4cf2-935d-10d8f3810ae8")
+			(uuid "61bb9606-56ba-4ee4-b31f-19ce99dac1bb")
 		)
 		(pin "2"
-			(uuid "1a93e506-e21d-465d-adf2-dc3a349f61f2")
+			(uuid "66745cb4-8c4d-4f9a-a867-0813b71253ff")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "C4")
 					(unit 1)
 				)
@@ -2244,7 +2244,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "84afc0ff-3703-4bd5-976b-dc487f973098")
+		(uuid "b9346f6d-d9db-4376-baac-1ad4f0b163cc")
 	)
 	(label "CONV_48V"
 		(at 30.48 69.85 90)
@@ -2254,7 +2254,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "503ece88-3e46-4ef5-be0b-ac6dcd06730d")
+		(uuid "600c72ee-4091-46b0-819a-d7c2d40d598a")
 	)
 	(wire
 		(pts
@@ -2265,7 +2265,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2955ff07-1034-4d10-85b2-ee3d142e5a4d")
+		(uuid "6912d846-bc86-4a5d-ac81-fbeda6dafd18")
 	)
 	(label "CONV_MINUS"
 		(at 30.48 82.55 270)
@@ -2275,7 +2275,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "930875fb-4bcc-4c5d-ae8e-6d9b216e5f85")
+		(uuid "274840c1-1261-42bd-be0b-36ddd0ea7942")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -2285,7 +2285,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "174a9e15-2c47-4761-8633-d09890986e7e")
+		(uuid "38d36614-c6fe-49b5-a7a9-f5d2fd6c1477")
 		(property "Reference" "C5"
 			(at 52.53 74.93 0)
 			(effects
@@ -2341,14 +2341,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "96d8bf90-1fd4-45ce-b03d-d46d5de2cf98")
+			(uuid "016f93f7-a911-4648-bf91-f93df1aa1eaa")
 		)
 		(pin "2"
-			(uuid "5ed9835a-34ad-4532-a4a7-62a5ebea25ca")
+			(uuid "04858cc7-ce42-44c5-bf59-68d5e9d33139")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "C5")
 					(unit 1)
 				)
@@ -2364,7 +2364,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7ef9d893-73bd-46ec-99ed-e1a3a0b18f9a")
+		(uuid "9dfd2106-0f72-4408-8c01-dcd0b73affe3")
 	)
 	(label "CONV_48V"
 		(at 49.53 69.85 90)
@@ -2374,7 +2374,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "d4da68a1-858b-4f59-a7bd-ddf2b6d0213b")
+		(uuid "16da0926-f96f-4b6d-b27f-ed33e21abded")
 	)
 	(wire
 		(pts
@@ -2385,7 +2385,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "bc380bf2-6c8d-475a-ba12-b02c8dce4aae")
+		(uuid "998a7fdc-e883-4112-acd1-b3e20949abf0")
 	)
 	(label "CONV_MINUS"
 		(at 49.53 82.55 270)
@@ -2395,7 +2395,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "a1d988e7-92a0-459e-9c90-06c64cf9803c")
+		(uuid "c4e8cf9d-fe3d-448a-9fbe-932657047731")
 	)
 	(symbol
 		(lib_id "Device:D_Zener")
@@ -2405,7 +2405,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "748b5f73-dd97-4d64-900a-f06a12c33e3c")
+		(uuid "c3fe0719-5e32-42e6-891d-3968a16fb9ad")
 		(property "Reference" "D1"
 			(at 75.39 74.93 90)
 			(effects
@@ -2470,14 +2470,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "bb2042e4-4351-4ac9-9078-1044ee9e0688")
+			(uuid "45a6c454-002f-49eb-9d4d-ac52c7dc84f0")
 		)
 		(pin "2"
-			(uuid "02d77c27-9d6a-4db4-ac1d-73cba8a429a4")
+			(uuid "216cda13-4b81-4295-941c-7d9c6c57cf04")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "D1")
 					(unit 1)
 				)
@@ -2493,7 +2493,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "c8711a9e-b0f8-45d1-a61d-fcc7a33faf66")
+		(uuid "f2af0cf4-f4cc-4103-b063-b12dec8c0031")
 	)
 	(label "CONV_48V"
 		(at 72.39 69.85 90)
@@ -2503,7 +2503,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "fa69b8fd-e5ae-4953-ba7e-ba910d7ceb0c")
+		(uuid "07de870a-fe2f-4e7c-b524-734766c3469b")
 	)
 	(wire
 		(pts
@@ -2514,7 +2514,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "440a3125-56fa-401e-a2ad-18513f4cc34a")
+		(uuid "8662ce45-282d-4797-832a-73eb8995a888")
 	)
 	(label "CONV_MINUS"
 		(at 72.39 82.55 270)
@@ -2524,7 +2524,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "6235ab19-8366-4670-b34b-a6ad9c5f2e37")
+		(uuid "ee085132-e8c5-4a91-8294-04284c8a9d88")
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
@@ -2534,7 +2534,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "ff215bd5-ffdc-4d52-8b5b-6d1d1acad7be")
+		(uuid "07ff584b-6180-4301-9b23-0b17d7969206")
 		(property "Reference" "#FLG1"
 			(at 93.98 68.58 0)
 			(hide yes)
@@ -2581,11 +2581,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "0e0bc545-2947-4341-a0bb-2d183f0cc9e5")
+			(uuid "b412221e-1ccc-457b-b60b-47108bda948f")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "#FLG1")
 					(unit 1)
 				)
@@ -2601,7 +2601,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "40300028-65c2-42b3-a86a-a964cf8f70a4")
+		(uuid "c696dfaf-41b4-4cb6-9abd-a33777b9b952")
 	)
 	(label "CONV_48V"
 		(at 91.44 72.39 270)
@@ -2611,7 +2611,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "3bf4bb51-0310-4898-9322-cc4ac420fe26")
+		(uuid "0e7ad28c-066e-426b-975e-86d33b76894f")
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
@@ -2621,7 +2621,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "96cf36bc-117e-4b34-9d45-d1a53a9c2b15")
+		(uuid "eb0b1490-2af5-4da2-ba23-b4a34ca6d679")
 		(property "Reference" "#FLG2"
 			(at 110.49 68.58 0)
 			(hide yes)
@@ -2668,11 +2668,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "406d47f2-b021-4728-b13c-fe7e55a2089d")
+			(uuid "d2ce829f-e21c-4fb8-b304-718e887d8522")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "#FLG2")
 					(unit 1)
 				)
@@ -2688,7 +2688,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "1083d7bf-ff34-414b-bb37-022252c19ddc")
+		(uuid "64868f70-2aac-47cf-aa56-5d258cfabdd3")
 	)
 	(label "CONV_MINUS"
 		(at 107.95 72.39 270)
@@ -2698,7 +2698,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "5c707b8e-40a1-4373-800c-5abf19c2b3d0")
+		(uuid "72a1d793-1b7a-4c62-b7b7-614389f3d2b8")
 	)
 	(rectangle
 		(start 133 12)
@@ -2710,7 +2710,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "f75d1c9f-ecea-487d-987f-83b1fb7f5657")
+		(uuid "3acb12a4-e249-40b3-9649-d64a861c724c")
 	)
 	(text "The converter's nine pins"
 		(exclude_from_sim no)
@@ -2722,7 +2722,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "c0993a52-b607-40c8-a998-41c8a1d2baa1")
+		(uuid "0fc900cc-99cd-4805-b9c1-784d2a409042")
 	)
 	(text "XP Power QSB30048S24, 300 W, screwed to the forearm; this board is soldered onto its pins.\nIts case is the forearm's metal, which is earth."
 		(exclude_from_sim no)
@@ -2733,7 +2733,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "bf295cdd-2549-4145-a1f4-57893b0057fc")
+		(uuid "05a4e31d-452a-4268-86d4-e4d2183147ce")
 	)
 	(symbol
 		(lib_id "openmecharm:QSB30048S24")
@@ -2743,7 +2743,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "bf340d3e-1b83-456d-b549-109bf525f8c0")
+		(uuid "65f339d2-2f4d-4a36-ad4c-33d0ae4c0a8a")
 		(property "Reference" "U1"
 			(at 190.39 37.26 0)
 			(effects
@@ -2790,35 +2790,35 @@
 			)
 		)
 		(pin "1"
-			(uuid "1bbec3ec-2d28-49ae-9ef6-5b21f973961d")
+			(uuid "269d8527-5560-48f1-b805-176f1430f91f")
 		)
 		(pin "2"
-			(uuid "401efd81-3b9f-4b34-af78-6951d08c89a4")
+			(uuid "1244093d-9c6e-46b1-89ce-6d899bf32f44")
 		)
 		(pin "3"
-			(uuid "d599fca1-c65e-4654-9397-cc9c9812e80f")
+			(uuid "b44e5f3b-5549-4b34-bfe7-4f7a9acd70ef")
 		)
 		(pin "4"
-			(uuid "b26b88a3-6e52-4edc-8d32-11b211e9567d")
+			(uuid "595e7e6d-71e6-4e56-82f0-aab627744ab1")
 		)
 		(pin "9"
-			(uuid "795142b3-94a9-4bcb-94aa-4f0141a9c296")
+			(uuid "b05e74cf-8c60-42bf-8cc3-23eacd348bdd")
 		)
 		(pin "8"
-			(uuid "dcf41257-fbc6-41e0-8e95-417b7f656708")
+			(uuid "396a8e12-90c8-40b2-b74a-9ae1f7ebfbb5")
 		)
 		(pin "7"
-			(uuid "c3569eb5-d258-4ee3-bd6e-669db88f98dd")
+			(uuid "6ec05d68-2f82-438b-b114-c2fa0cf55ae5")
 		)
 		(pin "6"
-			(uuid "ebd04c4b-f7d8-445d-a729-32ad0deafb4b")
+			(uuid "014a796d-d258-4121-9fe9-4fb6873629a1")
 		)
 		(pin "5"
-			(uuid "677add56-5025-418f-9ddc-dceea2a923a1")
+			(uuid "6ee34290-1bf7-444a-bc72-c5183f2bd0ae")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "U1")
 					(unit 1)
 				)
@@ -2834,7 +2834,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "472c4743-753c-44e3-bee2-8571db8ac291")
+		(uuid "e791ba73-e736-4f1b-a7a2-39b3516095c7")
 	)
 	(label "CONV_48V"
 		(at 184.15 43.18 180)
@@ -2844,7 +2844,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "83cf3787-e4fa-45e8-97b5-46d57e7d264d")
+		(uuid "11be5319-a3a5-4935-8f51-82fc5cbf99e4")
 	)
 	(wire
 		(pts
@@ -2855,7 +2855,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "bc5b74da-72e5-42ea-81cb-be82f629d4cc")
+		(uuid "976e9e43-7b9a-4a1c-b1f8-94898b925eae")
 	)
 	(label "RUNS"
 		(at 184.15 45.72 180)
@@ -2865,7 +2865,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "0735502e-37e3-45df-bd0a-0a9c253879d6")
+		(uuid "e33eda0d-b256-4244-8347-7e6dd69e3614")
 	)
 	(wire
 		(pts
@@ -2876,7 +2876,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "fa9811ec-3e77-4bbd-848a-7bf16c07aad4")
+		(uuid "410a82bc-334f-426c-b532-8a6e24e09fe2")
 	)
 	(label "CASE"
 		(at 184.15 48.26 180)
@@ -2886,7 +2886,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "9a7e0049-702b-4cd9-a762-72fde1fd464a")
+		(uuid "a595e3e6-2220-4c00-aa0f-8ad26e54e533")
 	)
 	(wire
 		(pts
@@ -2897,7 +2897,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "83ea95a9-a9b4-490c-af9e-f345375ce10b")
+		(uuid "5e368a45-f1c6-424e-9a77-4ac83031993f")
 	)
 	(label "CONV_MINUS"
 		(at 184.15 50.8 180)
@@ -2907,7 +2907,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "00761c85-557c-4392-8f90-6195b3ca01f8")
+		(uuid "33104e26-a789-4f2d-87f7-a0d683c99917")
 	)
 	(wire
 		(pts
@@ -2918,7 +2918,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "553c3d10-0a4b-41e9-94a8-3068c4f9df63")
+		(uuid "ac62fbfd-d0e7-4b88-8970-f61bec27749f")
 	)
 	(label "V24"
 		(at 214.63 43.18 0)
@@ -2928,7 +2928,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "751595ee-1580-449d-97d0-86b327881451")
+		(uuid "89af29b1-e063-4046-baf2-9bf517ddd84f")
 	)
 	(wire
 		(pts
@@ -2939,7 +2939,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "2eb02dd3-2b7c-4b01-be7e-3116feec35f8")
+		(uuid "6f9c959c-f6fa-410d-bbd1-37c9482764bf")
 	)
 	(label "V24"
 		(at 214.63 45.72 0)
@@ -2949,11 +2949,11 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "9660a33d-a0c5-48ce-b28f-0840691f6c67")
+		(uuid "52e58482-6b69-4d4f-88ce-9fbfae14336f")
 	)
 	(no_connect
 		(at 212.09 48.26)
-		(uuid "a485d953-e1d6-460d-8d8c-1c6046d2f078")
+		(uuid "d4904082-9b46-4bea-a1d4-5fca3e5d45f9")
 	)
 	(wire
 		(pts
@@ -2964,7 +2964,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7249b34a-82ff-45b5-ab7e-49d45122b401")
+		(uuid "c2c234b0-7cf7-485e-a551-ab1d125aaca1")
 	)
 	(global_label "GND"
 		(shape passive)
@@ -2975,7 +2975,7 @@
 			)
 			(justify left)
 		)
-		(uuid "e6db4b5f-e3e4-4488-9cca-f3d38732a76a")
+		(uuid "5929fa05-0ae3-412d-aad8-6a8c6ad65bef")
 	)
 	(wire
 		(pts
@@ -2986,7 +2986,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4a779a42-d6e1-4813-a7cb-fe255c4b989e")
+		(uuid "43e6df4b-9b12-4586-833c-c0bdd15279bb")
 	)
 	(global_label "GND"
 		(shape passive)
@@ -2997,7 +2997,7 @@
 			)
 			(justify left)
 		)
-		(uuid "4765b0a4-7072-40ef-814c-70747b248b28")
+		(uuid "ad950f53-9412-47b8-aeea-54d380f0f16b")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -3007,7 +3007,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "58c101d5-1504-4b6c-a385-b531dc159bbf")
+		(uuid "75a314e9-dfc3-44ec-9d7d-6ebb9fcb0ba2")
 		(property "Reference" "C6"
 			(at 163.02 78.74 0)
 			(effects
@@ -3063,14 +3063,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "93a7baed-e60f-44df-b29c-1378b87e1ba2")
+			(uuid "561b2712-9da0-4367-9706-fb305a060514")
 		)
 		(pin "2"
-			(uuid "d75ec93e-ccb6-4123-a965-948b16485509")
+			(uuid "954312c4-86a8-48f7-a2a1-9de3a2aa61aa")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "C6")
 					(unit 1)
 				)
@@ -3086,7 +3086,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6a410ff7-b253-4bc4-8da3-dc127dac50ce")
+		(uuid "8e5b69e8-961d-454a-aeb4-312cca297446")
 	)
 	(label "CASE"
 		(at 160.02 73.66 90)
@@ -3096,7 +3096,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "b006ad85-504a-4315-bc9e-1a0dce3a9d7e")
+		(uuid "b722f3ee-0932-4f2f-873c-9e6e96cc0c57")
 	)
 	(wire
 		(pts
@@ -3107,7 +3107,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7ca6b259-77b0-4ed4-8e08-a7410d7f4b86")
+		(uuid "c9785c23-c6ba-409c-be7d-aee086511c45")
 	)
 	(label "CONV_MINUS"
 		(at 160.02 86.36 270)
@@ -3117,7 +3117,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "6513c68e-196f-418b-a60f-607f31e270f1")
+		(uuid "c5ca2a0d-106f-41ed-8471-f460961914d0")
 	)
 	(symbol
 		(lib_id "Device:C")
@@ -3127,7 +3127,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "66748ec1-3a3c-4929-b4d5-c676e0dc3800")
+		(uuid "27359a8e-8871-4804-bfea-ef2373a0063c")
 		(property "Reference" "C7"
 			(at 243.03 78.74 0)
 			(effects
@@ -3183,14 +3183,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "2c48dad1-899e-4fbe-a243-f3b050ce6a15")
+			(uuid "036c1cca-e6c1-43a7-b966-9a2d79e6c1e3")
 		)
 		(pin "2"
-			(uuid "22a33393-8c71-49cf-a32e-d8d7ce619978")
+			(uuid "99922f0a-2f7d-4777-a884-c9285ac6444c")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "C7")
 					(unit 1)
 				)
@@ -3206,7 +3206,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "435769e0-9893-487f-bb94-d9cfd349175c")
+		(uuid "0269d270-1fdb-40d9-81fc-6a0df633a003")
 	)
 	(label "CASE"
 		(at 240.03 73.66 90)
@@ -3216,7 +3216,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "72d01c09-beaa-491d-8086-5fd7d469829b")
+		(uuid "2955074b-2c9d-412a-b6d4-838f7f7e8e70")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -3226,7 +3226,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "c7fa71ed-8094-419e-b531-dcd629daea3d")
+		(uuid "85ac36c1-b910-4674-b357-6db742bf6263")
 		(property "Reference" "#PWR1"
 			(at 242.57 82.55 0)
 			(hide yes)
@@ -3272,11 +3272,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "46229f15-350c-4ea4-9ff7-75aa7528afe0")
+			(uuid "8d50b4a9-67cd-43a3-8b49-d29191beb7bf")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "#PWR1")
 					(unit 1)
 				)
@@ -3291,7 +3291,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "75d1d69d-2857-43dd-83a2-e74d056d07f6")
+		(uuid "5a3d6a86-2823-484e-8804-17c6e97e666f")
 		(property "Reference" "#FLG3"
 			(at 264.16 72.39 0)
 			(hide yes)
@@ -3338,11 +3338,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "1d92a71d-b695-4039-afa3-fdabfefdcd35")
+			(uuid "e3265fd3-fa90-4e16-a358-4696e70775ba")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "#FLG3")
 					(unit 1)
 				)
@@ -3357,7 +3357,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "39ae92fc-b45a-417d-b0e9-80d76dc0c1eb")
+		(uuid "8ad2f080-75b3-4329-beca-dd904bccc2c3")
 		(property "Reference" "#PWR2"
 			(at 264.16 72.39 0)
 			(hide yes)
@@ -3403,11 +3403,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "4a775f89-0dbb-498c-85da-2a7ec9ef1af5")
+			(uuid "b24e60b4-95d8-4fc2-bf4e-98a6748ce65b")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "#PWR2")
 					(unit 1)
 				)
@@ -3424,7 +3424,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "8c638dc3-aa31-44ea-9597-1764658d2c92")
+		(uuid "f99d5963-757c-40bc-88eb-79269e8c13d5")
 	)
 	(text "24 V out"
 		(exclude_from_sim no)
@@ -3436,7 +3436,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "238eb38d-6165-4141-9d57-2e02263c6ed4")
+		(uuid "419ea6a2-01a7-4c68-ad21-7a1e3f2c7c54")
 	)
 	(text "One cable with the six-pin plug of the forearm board at its end. The converter wants 220 uF or more here."
 		(exclude_from_sim no)
@@ -3447,7 +3447,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "4d427075-0e26-44d5-9d4e-4563ed14a2db")
+		(uuid "9f1717a2-b466-42ae-a333-bea4839620f2")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -3457,7 +3457,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "67b783a2-14f2-42c0-bc5b-628620a35b8d")
+		(uuid "dc964872-21e1-4e53-872f-a56fa6047522")
 		(property "Reference" "J3"
 			(at 143.86 119.32 0)
 			(effects
@@ -3504,11 +3504,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "ab179a39-96e1-4fb9-a55c-f28301e33fd0")
+			(uuid "f628a0e9-59e8-4377-8af1-d16842fadd79")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "J3")
 					(unit 1)
 				)
@@ -3524,7 +3524,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b0180989-86ae-40ff-a93f-a17143c2103e")
+		(uuid "e0bb0600-37d5-44f8-81f8-63071a42ee78")
 	)
 	(label "V24"
 		(at 157.48 121.92 0)
@@ -3534,7 +3534,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "06f281d2-a847-4991-8b05-8f2f14046d6b")
+		(uuid "2e9ad9d1-d242-47c5-b475-d194835c7a86")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -3544,7 +3544,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "886be213-571d-425b-bb29-9082059b66db")
+		(uuid "3ef11f75-7dcb-40f4-8bbb-1c6438dfc6d2")
 		(property "Reference" "J4"
 			(at 143.86 129.48 0)
 			(effects
@@ -3591,11 +3591,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "19388e7b-aaa3-4d76-b5e9-e8dbf9fe536e")
+			(uuid "e0a8c390-8738-43d0-a692-f0e1cd4d5899")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "J4")
 					(unit 1)
 				)
@@ -3611,7 +3611,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "3244ab84-a83e-47c5-b179-ee9f426492be")
+		(uuid "826c754c-bc6c-4b09-bd2d-8480f8c551e6")
 	)
 	(label "V24"
 		(at 157.48 132.08 0)
@@ -3621,7 +3621,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "9e84f5d4-e140-45ad-a4ba-feb44748de87")
+		(uuid "0ea42e57-1185-4784-83f4-f9772c1249f6")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -3631,7 +3631,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "7eaf5c35-8781-43ce-9ce4-7084e4ac95f1")
+		(uuid "6cbdf5c6-de0c-40dd-a22e-ca3253b1c82a")
 		(property "Reference" "J5"
 			(at 143.86 139.64 0)
 			(effects
@@ -3678,11 +3678,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "7722a7d2-b52a-483f-9af9-1a09c3f19649")
+			(uuid "906fe735-e652-4044-99b0-b97162d34158")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "J5")
 					(unit 1)
 				)
@@ -3698,7 +3698,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "74c936bf-3d29-4242-898a-26f9927b608e")
+		(uuid "a5a6cfaf-385f-4743-8a9c-df90c701998e")
 	)
 	(global_label "GND"
 		(shape passive)
@@ -3709,7 +3709,7 @@
 			)
 			(justify left)
 		)
-		(uuid "cf5b42cd-38dd-415d-9cd1-28dac0b1dd55")
+		(uuid "038b2fc8-50d7-44d7-a799-2cecf0e7bd8d")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -3719,7 +3719,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "e3a0426b-9641-4199-a286-78a2aa36d065")
+		(uuid "42c9f819-fe50-49c1-8f11-6a09395b4473")
 		(property "Reference" "J6"
 			(at 143.86 149.8 0)
 			(effects
@@ -3766,11 +3766,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "996be84a-7093-40d3-be60-14794e69d56f")
+			(uuid "48abb567-acae-49ee-95bb-358c9767aea7")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "J6")
 					(unit 1)
 				)
@@ -3786,7 +3786,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "22d52c55-3943-434f-bd26-993dbd737586")
+		(uuid "c7a67f21-02e5-4673-8c9d-3922ae9d23df")
 	)
 	(global_label "GND"
 		(shape passive)
@@ -3797,7 +3797,7 @@
 			)
 			(justify left)
 		)
-		(uuid "d86f4c1a-5d57-4bd9-b57b-7cfaa17f92b5")
+		(uuid "10587f0e-3636-4b27-9691-38378e484c22")
 	)
 	(symbol
 		(lib_id "Device:C_Polarized")
@@ -3807,7 +3807,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4904615e-9424-4a19-9270-82798f6961ff")
+		(uuid "f7412112-62fc-496b-8cbc-e714d1096261")
 		(property "Reference" "C8"
 			(at 188.42 133.35 0)
 			(effects
@@ -3872,14 +3872,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "f36fa381-0c84-49a4-b005-a2fd6ff0a8bf")
+			(uuid "2f2d4042-4a62-46c8-8996-b6465b3629c2")
 		)
 		(pin "2"
-			(uuid "2aa19252-813d-4cd5-b533-bad63271ef1f")
+			(uuid "fbb3f6c3-f718-41d0-81d7-ca35de844865")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "C8")
 					(unit 1)
 				)
@@ -3895,7 +3895,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "deff6071-b312-4696-a3ea-b52fd51e46b5")
+		(uuid "4d61ee53-f23a-4851-9498-3930d9e44754")
 	)
 	(label "V24"
 		(at 185.42 128.27 90)
@@ -3905,7 +3905,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "dccf8845-5ea3-4520-abea-04977514b422")
+		(uuid "0605e4cb-6fc8-4d90-a40d-460b91cb93a2")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -3915,7 +3915,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f98396b5-eb7e-4322-926c-34f637932bc0")
+		(uuid "85908b87-3ddf-4d39-8d77-dad79c40bd8b")
 		(property "Reference" "#PWR3"
 			(at 187.96 137.16 0)
 			(hide yes)
@@ -3961,11 +3961,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "6702645a-7707-4c45-919e-9d32ddc0ded0")
+			(uuid "b3ea11e4-d7b1-48cb-85fa-e93e432d24b0")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "#PWR3")
 					(unit 1)
 				)
@@ -3980,7 +3980,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "41d47888-4b94-45ee-8769-cad6bc437b63")
+		(uuid "e4c2a7ea-b762-409a-b400-b75ddf897dd9")
 		(property "Reference" "C9"
 			(at 208.74 133.35 0)
 			(effects
@@ -4045,14 +4045,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "23af7697-12af-4ddf-b0ad-67ff652e70dd")
+			(uuid "d27f7a7f-d86a-4bb1-962d-364faea571db")
 		)
 		(pin "2"
-			(uuid "88145580-2c20-46e3-83d9-a12bde718317")
+			(uuid "591a4012-41cb-403b-ace5-9f164b5a0350")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "C9")
 					(unit 1)
 				)
@@ -4068,7 +4068,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "16361e43-2dc7-44eb-ac77-00548d16d1d8")
+		(uuid "e6ed958e-afa2-4910-b6b2-91ef2ee02da3")
 	)
 	(label "V24"
 		(at 205.74 128.27 90)
@@ -4078,7 +4078,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "939f260a-7f66-423e-8354-ff59457b6b97")
+		(uuid "5851678e-fe6c-42a6-a916-8981700cf22d")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -4088,7 +4088,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f5681655-2383-4aa8-a0e3-c65077db878a")
+		(uuid "d048636c-8683-40d0-a544-58743a723814")
 		(property "Reference" "#PWR4"
 			(at 208.28 137.16 0)
 			(hide yes)
@@ -4134,11 +4134,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "135480c6-ff5e-43f3-b832-dd6758da9afb")
+			(uuid "dfa555e5-4d42-47a4-980a-e793d42ed6cf")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "#PWR4")
 					(unit 1)
 				)
@@ -4153,7 +4153,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "cfef6dd8-31b2-400c-b1c1-806d29eee35b")
+		(uuid "69ae1da4-cca5-40a6-8434-87ce82e652dd")
 		(property "Reference" "C10"
 			(at 225.25 133.35 0)
 			(effects
@@ -4209,14 +4209,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "ad80bc9e-ad87-4f6c-ad59-8dcee2787cba")
+			(uuid "5eb93671-936a-4a76-b440-0f9bc2539d2c")
 		)
 		(pin "2"
-			(uuid "6149066c-efcc-4d6b-9360-5dca4e5cfc46")
+			(uuid "34d8f95c-1da8-4563-be46-fb2ed3263263")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "C10")
 					(unit 1)
 				)
@@ -4232,7 +4232,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f5add5c4-c6aa-4c4f-a02e-6cd6542858ef")
+		(uuid "b06cafab-619c-47c4-b5c6-4686db5644af")
 	)
 	(label "V24"
 		(at 222.25 128.27 90)
@@ -4242,7 +4242,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "305b679b-d221-414e-b056-c771717c5a15")
+		(uuid "ef92e705-f858-4cda-ae21-458f4302cd36")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -4252,7 +4252,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "14be6a87-9318-450e-a9c8-ffae2712e6c6")
+		(uuid "0a9c55a1-06ed-4501-aa07-29d4bfd67e64")
 		(property "Reference" "#PWR5"
 			(at 224.79 137.16 0)
 			(hide yes)
@@ -4298,11 +4298,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "37c35098-e598-49f3-bef4-ccab3b3beed8")
+			(uuid "f47fa49e-0725-4c09-afda-099230c26e4c")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "#PWR5")
 					(unit 1)
 				)
@@ -4317,7 +4317,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "92966a45-dc97-42e4-8270-b6529faafad7")
+		(uuid "0800ce15-b959-43ab-8301-0301fcaeb45f")
 		(property "Reference" "C11"
 			(at 240.49 133.35 0)
 			(effects
@@ -4373,14 +4373,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "6634e31a-ccac-4c1f-bbb9-7652e7cff284")
+			(uuid "df154cd5-fe8c-4777-abd3-870654c21dc3")
 		)
 		(pin "2"
-			(uuid "3864a88e-43c6-40d4-a1ee-430dbc2177dc")
+			(uuid "6eff628b-706f-4ebf-8a76-00dc9fac7dc6")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "C11")
 					(unit 1)
 				)
@@ -4396,7 +4396,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d6d01b32-b80f-4a4d-987b-c95e331a2ebf")
+		(uuid "c1cd4874-487d-4024-a547-68d6b7aa38c2")
 	)
 	(label "V24"
 		(at 237.49 128.27 90)
@@ -4406,7 +4406,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "7b95245b-caa6-4612-a9cd-44c551fcbede")
+		(uuid "4c51f100-0a1b-4572-aff8-4627962aef51")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -4416,7 +4416,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "3b165d5c-a6b3-43c6-bfb6-4619ff9a8815")
+		(uuid "c5ea41ac-d4a9-4ec4-9831-cb199f28d2da")
 		(property "Reference" "#PWR6"
 			(at 240.03 137.16 0)
 			(hide yes)
@@ -4462,11 +4462,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "178fcce7-72b0-4d2d-9503-ecb5694b7051")
+			(uuid "a691b84d-ab09-470b-a322-6fde310e5f5a")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "#PWR6")
 					(unit 1)
 				)
@@ -4481,7 +4481,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1753d2e6-ed87-4400-bd30-f2d4ca8e8e25")
+		(uuid "25225eeb-b81c-41ec-806b-58a387657c4e")
 		(property "Reference" "C12"
 			(at 257 133.35 0)
 			(effects
@@ -4537,14 +4537,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "23ea05f2-1e3d-4613-ab15-4fb414bf7cab")
+			(uuid "2ff961a4-e26e-40a3-b4f2-1109c489e066")
 		)
 		(pin "2"
-			(uuid "806991e3-b86d-438e-bfe7-9d7983c6c205")
+			(uuid "41d4592b-3dab-4d6b-a267-386e5ea2f6e8")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "C12")
 					(unit 1)
 				)
@@ -4560,7 +4560,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "31ea28d9-02fa-41d0-8258-55c3d369eaf9")
+		(uuid "d391a1ca-41e4-4c1d-b433-cfe37732c405")
 	)
 	(label "V24"
 		(at 254 128.27 90)
@@ -4570,7 +4570,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "1fdc0188-7de3-4d8b-828a-17f09f58a821")
+		(uuid "1bdea992-d5d3-4b37-baa6-9fec61490ffb")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -4580,7 +4580,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "1cde64b9-2296-481a-8930-b0789003d191")
+		(uuid "c9befc8f-fabf-4093-9d7c-34036d293aae")
 		(property "Reference" "#PWR7"
 			(at 256.54 137.16 0)
 			(hide yes)
@@ -4626,11 +4626,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "31522a50-7b3d-4e8b-bc54-eed486ee8271")
+			(uuid "5a1eea85-28c3-4a18-ba29-69e13e3b1ef8")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "#PWR7")
 					(unit 1)
 				)
@@ -4645,7 +4645,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7f482fa6-dbfd-4606-a80c-7e99e609f6ee")
+		(uuid "62f76866-0a6d-47b9-96ab-50359f6aae4d")
 		(property "Reference" "C13"
 			(at 273.51 133.35 0)
 			(effects
@@ -4701,14 +4701,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "eca45fbb-99ce-4b11-accf-44d047d922cd")
+			(uuid "45c71a0e-dd2f-4749-ab99-82bb641fb489")
 		)
 		(pin "2"
-			(uuid "2e098314-3fe4-468d-b8f6-fea40adbf5b1")
+			(uuid "8e7feec5-2223-460a-b135-e7701b568f1a")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "C13")
 					(unit 1)
 				)
@@ -4724,7 +4724,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b934991e-a5cb-48d8-9708-1cf00054e680")
+		(uuid "7268ab1e-c833-4eb6-a2f3-cf2d4fb00148")
 	)
 	(label "V24"
 		(at 270.51 128.27 90)
@@ -4734,7 +4734,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "e5189bd8-8ae6-4e10-a243-9f7eb43676a8")
+		(uuid "f9e0437c-ffd1-44fa-bd31-3907ea888de5")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -4744,7 +4744,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "9e74f85d-dee3-41eb-a101-06ec5df98bf8")
+		(uuid "6314112c-ee1f-4da8-9d10-5d60bcc67b5e")
 		(property "Reference" "#PWR8"
 			(at 273.05 137.16 0)
 			(hide yes)
@@ -4790,11 +4790,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "51fd49c1-d722-4579-a0e1-970c74bf0bf1")
+			(uuid "26c80395-0c56-4db2-84c6-60d5caf4b161")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "#PWR8")
 					(unit 1)
 				)
@@ -4811,7 +4811,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "2df3eb0d-83bc-40ac-b04f-932084ce5bf0")
+		(uuid "5f9e8ad8-3a57-4965-ab2d-94b01d5a4582")
 	)
 	(text "It runs only while the forearm board says so"
 		(exclude_from_sim no)
@@ -4823,9 +4823,9 @@
 			)
 			(justify left top)
 		)
-		(uuid "0461ef9f-88d5-4374-9bff-bdb4f9e81198")
+		(uuid "e88a520d-09d7-48f4-bda2-dcaa2082995e")
 	)
-	(text "Held off by itself: also when the wire breaks, or the forearm board has no supply."
+	(text "Held off by itself: also when the wire breaks, or the forearm board has no supply.\nThe wire may touch 48 V."
 		(exclude_from_sim no)
 		(at 13.5 108.8 0)
 		(effects
@@ -4834,7 +4834,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "19626c05-d4c9-45c6-8143-46ed04b22bb0")
+		(uuid "567e2013-4d87-4f9b-a431-ac1f5d94f16e")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -4844,7 +4844,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "9dbc9c7a-be98-4f83-a44b-1d83f57f5dad")
+		(uuid "9c73ac00-c819-4ea6-9b46-884a17bc70a6")
 		(property "Reference" "J7"
 			(at 21.94 119.32 0)
 			(effects
@@ -4891,11 +4891,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "dcb24450-e3ae-449c-89e3-0767b7c4f6d3")
+			(uuid "f9b1b4a9-c5ae-4568-8207-ac44e12d2d56")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "J7")
 					(unit 1)
 				)
@@ -4911,7 +4911,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "fb5ee9e4-53f1-4972-8af0-bef55282414b")
+		(uuid "2a5747fa-f71d-4712-946b-649587e25201")
 	)
 	(label "CONV_RUN"
 		(at 35.56 121.92 0)
@@ -4921,19 +4921,19 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "3b7b0f11-1b40-4153-9057-40fd7e687251")
+		(uuid "67c5fd0c-94d3-4107-8d71-a4dd1b78d97d")
 	)
 	(symbol
 		(lib_id "Device:R")
-		(at 52.07 128.27 0)
+		(at 39.37 142.24 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "e084ea5a-b4d0-4cdc-a87e-bd287c6762fc")
+		(uuid "a74e9450-cf25-44a4-a1e2-97780c16beb0")
 		(property "Reference" "R1"
-			(at 54.61 127 0)
+			(at 41.91 140.97 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4941,8 +4941,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "100k"
-			(at 54.61 129.54 0)
+		(property "Value" "10k"
+			(at 41.91 143.51 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4950,8 +4950,8 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
-			(at 52.07 128.27 0)
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric"
+			(at 39.37 142.24 0)
 			(hide yes)
 			(effects
 				(font
@@ -4960,7 +4960,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 52.07 128.27 0)
+			(at 39.37 142.24 0)
 			(hide yes)
 			(effects
 				(font
@@ -4969,7 +4969,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 52.07 128.27 0)
+			(at 39.37 142.24 0)
 			(hide yes)
 			(effects
 				(font
@@ -4977,8 +4977,8 @@
 				)
 			)
 		)
-		(property "LCSC" "C25741"
-			(at 52.07 128.27 0)
+		(property "LCSC" "C17902"
+			(at 39.37 142.24 0)
 			(hide yes)
 			(effects
 				(font
@@ -4987,14 +4987,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "7cccf80d-9dac-485d-b1ee-507cbd707601")
+			(uuid "3cd78320-4c92-4791-a278-1237afe8bcbc")
 		)
 		(pin "2"
-			(uuid "d0dfef88-5111-4541-8624-f479c571fe6c")
+			(uuid "787f1ccd-1f4f-47e5-a5a1-ebfb81e72d35")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "R1")
 					(unit 1)
 				)
@@ -5003,57 +5003,177 @@
 	)
 	(wire
 		(pts
-			(xy 52.07 124.46)
-			(xy 52.07 121.92)
+			(xy 39.37 138.43)
+			(xy 39.37 135.89)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "f19237cf-390c-46fe-9b8f-de0ba1bf4e27")
+		(uuid "2fc4d07b-99e1-45e0-b31b-73e93bc89868")
 	)
 	(label "CONV_RUN"
-		(at 52.07 121.92 90)
+		(at 39.37 135.89 90)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "b9d23b67-2bc0-4b62-8979-c5a1db5de348")
+		(uuid "8bda68ea-834d-4a7f-a7a7-54330b4424df")
 	)
 	(wire
 		(pts
-			(xy 52.07 132.08)
-			(xy 52.07 134.62)
+			(xy 39.37 146.05)
+			(xy 39.37 148.59)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "ef660d79-2a0f-4303-b30a-cf50c9bf241f")
+		(uuid "c9cb716f-9da9-4294-9c5e-84a086884636")
 	)
-	(label "CONV_MINUS"
-		(at 52.07 134.62 270)
+	(label "RUN_GATE"
+		(at 39.37 148.59 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "5fdf21fe-4684-493b-8c98-670db3891786")
+		(uuid "2600d6b4-a753-45fa-ad53-8246b756e073")
 	)
 	(symbol
-		(lib_id "Device:D_Zener")
-		(at 68.58 128.27 270)
+		(lib_id "Device:R")
+		(at 58.42 128.27 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a8997884-579e-415d-9fbf-3b1a4256ab7c")
+		(uuid "e123a8d7-66b6-40a4-a79c-4e3c79af142d")
+		(property "Reference" "R2"
+			(at 60.96 127 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "100k"
+			(at 60.96 129.54 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 58.42 128.27 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 58.42 128.27 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 58.42 128.27 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25741"
+			(at 58.42 128.27 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "70684dc8-8eb0-4900-b4db-094feb524339")
+		)
+		(pin "2"
+			(uuid "bd81a900-955b-4ff1-90c2-a2f28b5d6b1b")
+		)
+		(instances
+			(project "converter-board"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
+					(reference "R2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 58.42 124.46)
+			(xy 58.42 121.92)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "521f16dc-c0f8-4bbc-bb24-bdfa00cecc27")
+	)
+	(label "RUN_GATE"
+		(at 58.42 121.92 90)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "b14c0ce0-bc80-44e9-9746-c534806d5b52")
+	)
+	(wire
+		(pts
+			(xy 58.42 132.08)
+			(xy 58.42 134.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "47369343-52f7-493a-a6f8-3102cdb9f964")
+	)
+	(label "CONV_MINUS"
+		(at 58.42 134.62 270)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "6a870ccb-e0dc-4368-a1a5-053e02638d2b")
+	)
+	(symbol
+		(lib_id "Device:D_Zener")
+		(at 73.66 128.27 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "a536eeb9-9fa4-435b-aeac-36eafc4ed9b8")
 		(property "Reference" "D2"
-			(at 71.58 127 90)
+			(at 76.66 127 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5062,7 +5182,7 @@
 			)
 		)
 		(property "Value" "12 V"
-			(at 71.58 129.54 90)
+			(at 76.66 129.54 90)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5071,7 +5191,7 @@
 			)
 		)
 		(property "Footprint" "Diode_SMD:D_SOD-123"
-			(at 68.58 128.27 90)
+			(at 73.66 128.27 90)
 			(hide yes)
 			(effects
 				(font
@@ -5080,7 +5200,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 68.58 128.27 90)
+			(at 73.66 128.27 90)
 			(hide yes)
 			(effects
 				(font
@@ -5089,7 +5209,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 68.58 128.27 90)
+			(at 73.66 128.27 90)
 			(hide yes)
 			(effects
 				(font
@@ -5098,7 +5218,7 @@
 			)
 		)
 		(property "LCSC" "C173429"
-			(at 68.58 128.27 90)
+			(at 73.66 128.27 90)
 			(hide yes)
 			(effects
 				(font
@@ -5107,7 +5227,7 @@
 			)
 		)
 		(property "MPN" "BZT52C12"
-			(at 68.58 128.27 90)
+			(at 73.66 128.27 90)
 			(hide yes)
 			(effects
 				(font
@@ -5116,14 +5236,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "c1bc71e1-66b2-4db0-8037-37fd842c9e6e")
+			(uuid "d44c11e3-fbe6-49cd-963d-505a9eda7e6a")
 		)
 		(pin "2"
-			(uuid "0209eb74-9807-462e-b5ef-9414fa1563f5")
+			(uuid "c159ff99-0305-4d12-8f85-e81795d8bf00")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "D2")
 					(unit 1)
 				)
@@ -5132,57 +5252,57 @@
 	)
 	(wire
 		(pts
-			(xy 68.58 124.46)
-			(xy 68.58 121.92)
+			(xy 73.66 124.46)
+			(xy 73.66 121.92)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "50da5e22-d554-499c-9579-ed6357710194")
+		(uuid "7ae2c5ff-44cd-44e2-bf5d-6451f7d36dac")
 	)
-	(label "CONV_RUN"
-		(at 68.58 121.92 90)
+	(label "RUN_GATE"
+		(at 73.66 121.92 90)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "7c968ca5-6b59-4042-95df-51abdb154303")
+		(uuid "71739a36-a6c7-412f-819b-ebd8be787e5b")
 	)
 	(wire
 		(pts
-			(xy 68.58 132.08)
-			(xy 68.58 134.62)
+			(xy 73.66 132.08)
+			(xy 73.66 134.62)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "58a60522-8cb8-4cbd-bba1-66bab1dbfb1f")
+		(uuid "f18d1b26-616b-4181-b752-e33ff3de1090")
 	)
 	(label "CONV_MINUS"
-		(at 68.58 134.62 270)
+		(at 73.66 134.62 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "33538836-058c-4dfc-8eb0-5d7f5e250138")
+		(uuid "62a090d4-0ff3-4425-9a37-2333e9ad729a")
 	)
 	(symbol
 		(lib_id "Transistor_FET:BSS138")
-		(at 96.52 128.27 0)
+		(at 100.33 128.27 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a41dac16-a786-47da-9ab1-580e2a18e549")
+		(uuid "fcf1f313-ad08-4b22-9913-560e9f363b87")
 		(property "Reference" "Q1"
-			(at 102.52 127 0)
+			(at 106.33 127 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5191,7 +5311,7 @@
 			)
 		)
 		(property "Value" "BSS138"
-			(at 102.52 129.54 0)
+			(at 106.33 129.54 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -5200,7 +5320,7 @@
 			)
 		)
 		(property "Footprint" "Package_TO_SOT_SMD:SOT-23"
-			(at 96.52 128.27 0)
+			(at 100.33 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -5209,7 +5329,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 96.52 128.27 0)
+			(at 100.33 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -5218,7 +5338,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 96.52 128.27 0)
+			(at 100.33 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -5227,7 +5347,7 @@
 			)
 		)
 		(property "LCSC" "C40912"
-			(at 96.52 128.27 0)
+			(at 100.33 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -5236,7 +5356,7 @@
 			)
 		)
 		(property "MPN" "BSS138-7-F"
-			(at 96.52 128.27 0)
+			(at 100.33 128.27 0)
 			(hide yes)
 			(effects
 				(font
@@ -5245,17 +5365,17 @@
 			)
 		)
 		(pin "1"
-			(uuid "fb3ff2ad-4d96-432a-b366-d68c33a10439")
+			(uuid "b9db3693-954e-45e2-9cb9-fc0c25457db8")
 		)
 		(pin "2"
-			(uuid "ee160660-5135-49f1-8911-ce87ed1b6ad9")
+			(uuid "70d0fa47-793a-43b4-b1cd-05b43eb80ade")
 		)
 		(pin "3"
-			(uuid "12a272b1-536b-483b-b0f7-86fe22851b0a")
+			(uuid "19d43b6c-38de-4b6a-89ae-ac5eaa80a939")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "Q1")
 					(unit 1)
 				)
@@ -5264,66 +5384,66 @@
 	)
 	(wire
 		(pts
-			(xy 91.44 128.27)
-			(xy 88.9 128.27)
+			(xy 95.25 128.27)
+			(xy 92.71 128.27)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "6b4be1f7-cfc3-4ceb-9cef-cf7470a14ce5")
+		(uuid "c3fd5aef-9be0-4848-915c-d5975f21b982")
 	)
-	(label "CONV_RUN"
-		(at 88.9 128.27 180)
+	(label "RUN_GATE"
+		(at 92.71 128.27 180)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "c6090e56-88d6-4101-bb8a-583d85cb5edc")
+		(uuid "3d1678fa-8f0a-4140-bebb-f6187d499317")
 	)
 	(wire
 		(pts
-			(xy 99.06 133.35)
-			(xy 99.06 135.89)
+			(xy 102.87 133.35)
+			(xy 102.87 135.89)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "9c778e0b-0d89-4000-b90a-a389caaef757")
+		(uuid "da8bd2a6-5cc6-47bd-9e44-961cf305ea9e")
 	)
 	(label "CONV_MINUS"
-		(at 99.06 135.89 270)
+		(at 102.87 135.89 270)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify right bottom)
 		)
-		(uuid "789c4aaf-7d59-4036-a818-d63792ec26c2")
+		(uuid "cbd4e114-632f-4d03-9cd0-637aaade8107")
 	)
 	(wire
 		(pts
-			(xy 99.06 123.19)
-			(xy 99.06 120.65)
+			(xy 102.87 123.19)
+			(xy 102.87 120.65)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "43cc1355-94cd-4812-a8a5-69a265fb3b5e")
+		(uuid "c8820f48-8671-4823-af31-d7be8fe60f73")
 	)
 	(label "HOLD"
-		(at 99.06 120.65 90)
+		(at 102.87 120.65 90)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "fe942cc0-7cd2-4e97-94dc-243d9a79fe91")
+		(uuid "fcbc3448-fa8b-4dd4-93e6-62c4192459d2")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -5333,8 +5453,8 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "ffa086d6-7d30-4cef-92c5-4b9a0d4399bf")
-		(property "Reference" "R2"
+		(uuid "8bf122b7-e33d-4ee2-b500-50190a46e115")
+		(property "Reference" "R3"
 			(at 38.1 168.91 0)
 			(effects
 				(font
@@ -5389,15 +5509,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "c852b216-9d20-4cde-9285-064ee3de219c")
+			(uuid "e0b87718-1552-4f86-a92c-45e375420687")
 		)
 		(pin "2"
-			(uuid "7ad379a9-a29b-4542-b122-5e6f75342567")
+			(uuid "5a52c828-01ea-45e2-8669-a46707b91761")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
-					(reference "R2")
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
+					(reference "R3")
 					(unit 1)
 				)
 			)
@@ -5412,7 +5532,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b40dab97-37cf-422e-98be-d1cd712f54f5")
+		(uuid "674a4114-a301-463d-b71a-c13a27c61700")
 	)
 	(label "CONV_48V"
 		(at 35.56 163.83 90)
@@ -5422,7 +5542,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "d20dd433-8c89-4864-ad3a-2b8d860ff9cc")
+		(uuid "17ee980a-6a8e-40f8-a217-028a4be70f76")
 	)
 	(wire
 		(pts
@@ -5433,7 +5553,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "55b21fa9-ab16-486e-a3a4-ad9756486a42")
+		(uuid "a61b6648-fdfb-4254-9202-d178f45ee3f8")
 	)
 	(label "HOLD"
 		(at 35.56 176.53 270)
@@ -5443,7 +5563,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "de9faa18-a6b7-41ba-a8a5-7ec9be6e0f95")
+		(uuid "85b81cb7-cd01-4984-8b32-a727751b3fbe")
 	)
 	(symbol
 		(lib_id "Device:D_Zener")
@@ -5453,7 +5573,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4a130ca6-fe15-4292-8eec-e0dfc467599c")
+		(uuid "5bb3aa23-9ac4-4d03-99e3-dbcd60e9a80c")
 		(property "Reference" "D3"
 			(at 57.61 168.91 90)
 			(effects
@@ -5518,14 +5638,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "355ba299-902b-42e4-adf0-5a235a737d1a")
+			(uuid "c17d238b-5124-4032-89fc-e1b5ad42992c")
 		)
 		(pin "2"
-			(uuid "71b7aeb9-c213-4191-9c37-c3cc4ee36082")
+			(uuid "7201caef-22e9-45aa-aadf-adabf1f4915b")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "D3")
 					(unit 1)
 				)
@@ -5541,7 +5661,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7bdf67e2-3dbe-4462-91ce-906b3e70fed4")
+		(uuid "fa8a8715-8fc8-493d-89cd-60ad7edecabe")
 	)
 	(label "HOLD"
 		(at 54.61 163.83 90)
@@ -5551,7 +5671,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "0fd30a1e-5706-478c-8bb8-890af77da065")
+		(uuid "55518086-2a9e-408b-bd0a-2c1ff0e6da37")
 	)
 	(wire
 		(pts
@@ -5562,7 +5682,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0ea62504-e8fe-4501-a83d-0b2bc8d15d5f")
+		(uuid "8bdbd86a-10d0-4084-a056-1b6c381d1053")
 	)
 	(label "CONV_MINUS"
 		(at 54.61 176.53 270)
@@ -5572,7 +5692,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "50d6872e-030f-4ed0-a2b8-4eff03091873")
+		(uuid "28136c49-9382-4cb6-9e4b-4cf6316623b7")
 	)
 	(symbol
 		(lib_id "Transistor_FET:BSS138")
@@ -5582,7 +5702,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d8faedd7-d167-4eeb-8850-bab4d94c3434")
+		(uuid "990936a0-d960-4f52-832f-6aaee836f5c2")
 		(property "Reference" "Q2"
 			(at 89.82 168.91 0)
 			(effects
@@ -5647,17 +5767,17 @@
 			)
 		)
 		(pin "1"
-			(uuid "9d44b39d-43b5-46d2-a3d3-5b0b682bcaf0")
+			(uuid "fda93976-4bdc-489c-946a-67da4772e730")
 		)
 		(pin "2"
-			(uuid "1af26bd7-92d2-4eb4-9a77-fa17ef5ae724")
+			(uuid "0dd2a4b3-83bf-4a47-8098-5553d54b2ae2")
 		)
 		(pin "3"
-			(uuid "d0cfaed6-9993-4461-9f2b-2734814b6113")
+			(uuid "34117a61-9958-4d9d-bb5b-55b3594fde4d")
 		)
 		(instances
 			(project "converter-board"
-				(path "/737a6fb5-ef07-45d7-beab-d46e15ae1b04"
+				(path "/49ab8d62-7853-4d4c-8303-8a00be88621c"
 					(reference "Q2")
 					(unit 1)
 				)
@@ -5673,7 +5793,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "dbda9699-23ae-401f-b1a0-4d6427635071")
+		(uuid "51d7b3e3-6e91-473b-b0e9-16e6bc373261")
 	)
 	(label "HOLD"
 		(at 76.2 170.18 180)
@@ -5683,7 +5803,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "cb413996-d574-4695-8b8d-bb93890bc5e0")
+		(uuid "0155d22b-eacd-4ac2-9998-d3e9d475cead")
 	)
 	(wire
 		(pts
@@ -5694,7 +5814,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "315d2cd8-fdbc-4c1e-8d0d-32f58148e71d")
+		(uuid "99a42991-f8de-4273-9030-c5f4ff898570")
 	)
 	(label "CONV_MINUS"
 		(at 86.36 177.8 270)
@@ -5704,7 +5824,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "05f5a4e7-3c90-4479-a2ba-a2e70348e432")
+		(uuid "7d8913e3-61d8-401b-8377-f50fea7622d2")
 	)
 	(wire
 		(pts
@@ -5715,7 +5835,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "046583b7-aeeb-4f78-bb10-55b6ce19d085")
+		(uuid "d40a0ae7-f951-4a2c-9903-bea196f44b18")
 	)
 	(label "RUNS"
 		(at 86.36 162.56 90)
@@ -5725,7 +5845,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "44adecba-e524-4747-afe6-508f07e1639e")
+		(uuid "a9859c5b-308b-4c58-9cbe-c9dfcd55245b")
 	)
 	(sheet_instances
 		(path "/"

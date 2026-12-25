@@ -54,7 +54,7 @@ amps = 7.5
 volts = 48.0
 [fuse.tool]                 # on the forearm board; its switch lets go first
 amps = 10.0
-switch = 9.0
+switch = 11.0               # it holds 9.6 at least, 12.4 at most, and lets go after 9 to 30 ms
 volts = 24.0
 [fuse.converter]            # on the forearm board
 amps = 7.5

@@ -3,7 +3,7 @@
 Run:  python Hardware/boards/forearm-board/tool.py          some seconds
 
 First the wire "tool present" and the window that reads it, with every part at the bad end of its tolerance. Then the switch itself, step by
-step: LM5069-1 with 6 mOhm, 43 kOhm and 330 nF, its transistor IPB033N10N5LF, the converter behind it, a tool with up to 1000 uF, and the two
+step: LM5069-1 with 5 mOhm, 39 kOhm and 330 nF, its transistor IPB033N10N5LF, the converter behind it, a tool with up to 1000 uF, and the two
 resistors that empty the tool. Limits are those of the makers' sheets (TI, Infineon, XP Power, onsemi).
 """
 
@@ -14,15 +14,17 @@ from itertools import product
 SUPPLY, PULL, TOOLS, RING = 3.3, 9.4e3, (2.2e3, 4.7e3, 10e3), 100e3      # V, ohm: 2 x 4.7 k up to 3.3 V; a tool's resistor; the one across the ring's switch
 HIGH_TO, MIDDLE, LOW_TO = 24e3, 68e3, 15e3                               # ohm: the window's three resistors, from 3.3 V down
 OWN, THEIRS = .01, .05                                                   # tolerance of ours, and of the resistors in tool and mount
-MISS = .009                                                              # V: a comparator's error at worst, its current through 100 k included (LM2903)
+MISS = .015 + 2 * .5e-6 * 33e3 + .5e-6 * 19e3                            # V: the comparators' error at worst, warm: their own, and 0.5 uA from each input through 33 k and
+                                                                         # through the window's resistors (LM2903). The two diodes at that wire leak nA (BAV199)
 RETURN = .35                                                             # V lost in the 24 V return at 8.3 A at most: 1.4 m of 18 AWG, warm, plug and pins
 RUBBED = 500.0                                                           # ohm: a wire rubbed through to the metal, at most
-FILTER = 100e3 * 10e-9                                                   # s
+FILTER = 33e3 * 33e-9                                                    # s
 
 # ---- the switch: (least, usual, most)
-SENSE, LIMIT_R, TIMER_C = 6e-3, 43e3, 330e-9
-AMPS_AT = (48.5e-3, 55e-3, 61.5e-3)                                      # V across the 6 mOhm: the current it holds
-WATTS_OFF = 6e-3                                                         # V across the 6 mOhm: how far its watt limit may be off (25 mV +-6)
+SENSE, LIMIT_R, TIMER_C = 5e-3, 39e3, 330e-9
+NEEDS = 8.3                                                              # A a tool may take while it warms up
+AMPS_AT = (48.5e-3, 55e-3, 61.5e-3)                                      # V across the 5 mOhm: the current it holds
+WATTS_OFF = 6e-3                                                         # V across the 5 mOhm: how far its watt limit may be off (25 mV +-6)
 TIMER_UP, TIMER_DOWN, TIMER_FULL = (51e-6, 85e-6, 120e-6), 2.5e-6, (3.76, 4.0, 4.16)
 SETTLES = (3e-6, 5.5e-6, 8e-6)                                           # A into the timer's capacitor when supply comes: it waits first
 ON_ABOVE, OFF_ABOVE = 2.5 * (47 + 7.15) / 7.15 + 47e3 * 21e-6, 2.5 * 110 / 10       # V at its supply
@@ -48,7 +50,7 @@ class Switch:
     """Which: 0 = parts at their weakest (starts badly), 1 = usual, 2 = at their strongest (hardest on the transistor)."""
 
     def __init__(self, which=1, tool=None):
-        self.amps = AMPS_AT[which] / SENSE
+        self.amps = AMPS_AT[which] / SENSE / (1.01, 1, .99)[which]
         self.off = (-WATTS_OFF, 0.0, WATTS_OFF)[which]
         self.up = TIMER_UP[2 - which] / (TIMER_C * (.9, 1, 1.1)[which])
         self.full, self.settle = TIMER_FULL[which], SETTLES[which] / TIMER_C
@@ -137,6 +139,8 @@ def main():
             a.go(1e-3)
         say(s.v > 23.5 and not s.tripped, f"parts at their {name}: 24 V after {a.t:.2f} s, {s.joules:.2f} J in the transistor, {s.hottest:.0f} W at most")
 
+    say(Switch(0).amps > NEEDS * 1.1, f"it holds {Switch(0).amps:.1f}, {Switch(1).amps:.1f} or {Switch(2).amps:.1f} A; a tool may take {NEEDS}")
+
     print("Going off:")
     for load, name in ((0.0, "nothing drawn"), (6.7, "160 W drawn")):
         s = Switch(tool=TOOL_MOST * 1.2).go(1e-3, ask=True).go(1.2, load=load)
@@ -175,8 +179,10 @@ def main():
     say(s.v > 23.5, "the short gone, 'off', 1.5 s, 'on': it works again")
 
     print("Too much at the converter's side:")
-    least, most = 2.4 * (99 + 10.1) / 10.1, 2.6 * (101 + 9.9) / 9.9
+    least, most = 2.4 * (47 * .99 + 4.7 * 1.01) / (4.7 * 1.01), 2.6 * (47 * 1.01 + 4.7 * .99) / (4.7 * .99)
     say(24 * 1.015 * 1.05 < least and most < 30, f"the switch opens between {least:.1f} and {most:.1f} V; the converter gives {24 * 1.015 * 1.05:.1f} at most when healthy")
+    back = least - 30e-6 * 47e3
+    say(back > 24 * 1.015, f"it closes again below {back:.1f} V or higher, so a healthy converter gets it back")
     lifts = AMPS_AT[2] / SENSE * 80e-6 / 100e-6
     say(24 + lifts < 36, f"48 V jump onto it while it is on: open within 80 us (0.1 mC of gate at 2 mA), a tool with 100 uF gets {24 + lifts:.0f} V at most")
     print("Verdict:", f"FAIL, {bad}" if bad else "pass")
