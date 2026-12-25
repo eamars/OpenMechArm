@@ -166,8 +166,8 @@ FOREARM = dict(x=307.0, y=2.2, z=191.0, face=22.5, screws=[(313.5, 182.5), (313.
 WRIST = dict(x=(503.0, 514.0), y=-133.5, z=186.0, face=-64.0, screws=[(508.5, 172.5), (508.5, 207.5)], bed=167.5, high=211.5, back=505.2, deep=-72.0, low=177.5, end=533.0, half=4.0)
 CRADLE = dict(x=533.0, z=191.0, face=-38.0, screws=[(544.0, 179.0), (544.0, 203.0)], arch=-35.2, top=-32.0, half=8.4, end=-18.6)
 STRAP_WRIST = dict(x=502.0, y=(-30.0, -18.0), z=(175.0, 207.0), thick=3.0, under=2.0, way=2.4, half=8.4, middle=191.0, screws=[(-24.0, 179.0), (-24.0, 203.0)],
-                   arch=-25.0, root=-15.6, tip=-5.6, plate=2.2, band=1.2, tongue=(4.4, 5.5), ties=(-7.0, -11.4))      # the arch begins at `arch`. In front of it the wires lie
-                   # 2.2 higher, on the tongue: a tie's band runs under it, 1.2 deep. `tongue`: half its width under a tie and beside it; the wires need 4.9
+                   arch=-25.0, root=-15.6, tip=-5.6, plate=2.2, band=1.2, tongue=(7.0, 7.5), ties=(-7.0, -11.4))      # the arch begins at `arch`. In front of it the wires lie
+                   # 2.2 higher, on the tongue: a tie's band runs under it, 1.2 deep. `tongue`: half its width under a tie and beside it. All 21 wires, the thin ones three high, make a row 15.3 to 16 wide
 
 
 def _place(name):
