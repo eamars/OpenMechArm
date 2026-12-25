@@ -43,7 +43,7 @@ screen = 2.5                # mm across, at most: wound one way, as strands lie 
 skin = "teflon"
 
 # ---- what protects. amps = the fuse; a blade fuse carries 75 % of it for good and 135 % for up to half an hour; at 200 % it blows within 5 s (Littelfuse)
-[kind."sleeve"]             # a thin Teflon tube, 2.1 inside and 2.7 outside, over four thin wires: a second skin. Its outside here is what it
+[kind."sleeve"]             # a thin Teflon tube, at least 2.2 inside and at most 2.7 outside, over four thin wires: a second skin. Its outside here is what it
 copper = 0.01               # adds to theirs
 outside = 2.1
 strand = 0.08
