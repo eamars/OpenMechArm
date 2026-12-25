@@ -17,7 +17,7 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 | Power box, 7 pins | three signals of 24 V: the safety relay's two quick contacts, and "48 V is there". A fourth is free. With them the power side's zero | power |
 | CAN A, B, C, 3 pins each | a pair each, to the arm. 120 Ω on this board for each | power |
 
-- **Every plug latches but the lights' and the debug probe's,** and none of the arm's does harm in another's socket, here or on another board (`python arm/wiring.py plugs`). So the supply has 8 pins, as nothing else has: with 2 it would fit a camera trigger's socket and burn the part behind it.
+- **Every plug latches but the lights' and the debug probe's,** and none of the arm's does harm in another's socket, here or on another board (`python arm/cables.py plugs`). So the supply has 8 pins, as nothing else has: with 2 it would fit a camera trigger's socket and burn the part behind it.
 - **No 48 V comes to this board.**
 - **It stands on plastic,** and no copper lies round its four holes: the base plate is earthed.
 - **Nothing earthed is plugged in while the 48 V is on** (ADR-001, section 1). The watch looks for it, see "Are the two sides apart?". A debug probe goes through a USB isolator, see "Debugging".

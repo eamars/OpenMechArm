@@ -3,12 +3,13 @@
 # are held: arm/bought.toml. Why it is built this way: docs/electrics.md.
 #
 # Stretches, each from one joint's back to the next: "bench" ends at J1's back; "J1" .. "J6" pass the bore of that joint.
-# "J3" ends at the board on the forearm and "J4" starts there; "J6" ends at the contact block of the tool mount. Every line is broken at that board, so
-# the wrist's wires, which wear first, come out and go in by themselves.
+# "J3" ends at the board on the forearm and "J4" starts there; "J6" ends at the contact block of the tool mount. Every line is broken at that board or in
+# J4's sockets beside it, so the wrist's wires, which wear first, come out and go in by themselves.
 #
 # Two sides that nowhere touch (docs/developments_plans/ADR-001-hardware_stack): the arm with its boards, and the control side with the Jetson, the
-# control board's processor and all cameras. A line without a side is the arm's. Short wires that stay on one link (lights, temperatures, fan, a camera's trigger) are listed once the
-# boards they start on are drawn. On the bench and not here: the power box's signals and the power side's zero for the control board.
+# control board's processor and all cameras. A line without a side is the arm's.
+#
+# Here only the wires that pass a joint, for thickness, heat and life. Every cable, the short ones too, from pin to pin: arm/cables.toml.
 
 tails = 50.0                # mm more at each end of each piece, to reach its plug
 
@@ -79,7 +80,7 @@ volts = [43.2, 60.0]        # 48 V less 10 % (EYOU); its over-voltage alarm
 
 # ---- what is tied to what. Earth is joined in one place only
 [[bond]]
-at = "supply box"
+at = "power box"
 joins = ["earth", "48 V return", "safety line return"]
 [[bond]]
 at = "forearm board"        # the converter separates its two sides
@@ -95,7 +96,7 @@ returns = ["control side's return"]
 "ZH 1.5" = 1.0              # the cameras' own socket: S4B-ZR, four pins (JST)
 "tool contact" = 1.0        # one small spring pin
 "ring lug M3" = 15.0        # all 48 V on the T boards and the forearm board, under M3 x 6 (judged, for 16 AWG)
-"Mini-Fit 4.2, two side by side" = 12.0      # all 24 V on the forearm board, latching: 9 A a pin (the maker's listing), not counted twice
+"Mini-Fit 4.2, two side by side" = 12.0      # all 24 V on the forearm board, latching: 9 A a pin (the maker's listing), not counted twice. One wire forks into both
 "lever terminal" = 32.0     # WAGO 221-413, three ways: the T at J1, J2 and J3, one for plus and one for return
 
 # ---- the wires. steady and peak = A in each wire; peak may differ per stretch
@@ -309,297 +310,3 @@ J3 = ["wire clamp, elbow joint's back", "wire clamp, forearm"]
 J4 = ["wire clamp, forearm, wrist end", "wire strap, wrist bracket 1"]
 J5 = ["wire clamp, J5's back", "wire strap, wrist bracket 2"]
 J6 = ["wire strap, wrist bracket 2", "contact block"]
-
-# ---- plugs that fit each other's sockets: what happens when one is put into the other's. Our own boards' sockets and their pins are read from
-# Hardware/boards; the joints', the tools' and the bench's stand here. Single wires, under a screw or soldered, are not looked at: they go by colour and
-# are measured. Nor are USB plugs, nor the bare pins of the Jetson
-[fit]
-narrower = ["SH 1.0"]                   # no latch, and room at its sides: a plug with fewer pins goes in as well (JST's sheet, judged)
-into = { "XT30" = "XT30(2+2)" }         # whose shell is as high, and wider (Amass's drawings, judged). Not the other way round
-
-# What a wire carries: volts, [the most it may bring, the most it takes unharmed]. here = at the socket, there = what the plug brings along from
-# its cable's other end. 99 = nothing here can harm it. nets = its names in the KiCad files, with the board in front where one board differs.
-# supply = a source with some amperes behind it. It must meet none that is `low` either, a zero or a wire that is pulled down to one: that zero may not
-# be the supply's own, and is lifted with all that hangs on it, or the part that pulls burns
-[carries."zero"]
-nets = ["GND", "TOOL_GND", "ARM_GND"]
-here = [0, 99]
-there = [0, 99]
-low = true
-[carries."CAN high"]                    # our parts take 70 V. The joints' and the gripper's motor's are not known, and some makes take only 16
-nets = ["CANH", "CAN_A_H", "CAN_B_H", "CAN_C_H", "TOOL_CAN_H"]
-here = [4.5, 70]
-there = [4.5, 16]
-[carries."CAN low"]
-nets = ["CANL", "CAN_A_L", "CAN_B_L", "CAN_C_L", "TOOL_CAN_L"]
-here = [3, 70]
-there = [3, 16]
-[carries."which joint"]                 # a resistor in the plug; 100 kΩ on the board
-nets = ["WHICH"]
-here = [0, 60]
-there = [0, 99]
-[carries."tool present"]
-nets = ["PRESENT"]
-here = [5, 60]
-there = [0, 99]
-[carries."lights' 5 V"]
-nets = ["LIGHT_5V", "+5V"]
-here = [5, 5.5]
-there = [5, 5.3]
-supply = true
-[carries."lights' clock or data"]
-nets = ["LIGHT_CLK_OUT", "LIGHT_DATA_OUT", "CLK_IN", "DATA_IN", "CLK_OUT", "DATA_OUT"]
-here = [5, 5.5]
-there = [5, 5.3]
-[carries."temperature sensor"]          # 100 kΩ on the board
-nets = ["NTC1", "NTC2"]
-here = [0, 60]
-there = [0, 30]
-[carries."fan"]
-nets = ["FAN_PLUS"]
-here = [5, 5.5]
-there = [0, 5.5]
-supply = true
-[carries."fan's return"]                # a diode leads from it to the fan's 5 V
-nets = ["FAN_MINUS"]
-here = [0, 5.5]
-there = [0, 5.5]
-low = true
-[carries."trigger"]                     # it rests pulled down. At the camera a pin whose voltage is not published
-nets = ["CAMERA_TRIGGER", "LOW_1", "LOW_2", "MAST"]
-here = [0, 5.5]
-there = [5, 3.6]
-low = true
-[carries."trigger's return"]
-nets = ["CAMERA_ZERO"]
-here = [0, 6]
-there = [0, 99]
-low = true
-[carries."Jetson's supply"]             # 9 to 20 V from its brick
-nets = ["SUPPLY_IN"]
-here = [0, 30]
-there = [20, 99]
-supply = true
-[carries."Jetson's 3.3 V"]              # a CAN wire's 4.5 V come in pulses of 0.1 A at most, which that supply swallows (judged)
-nets = ["JETSON_3V3"]
-here = [0, 5.5]
-there = [3.3, 5]
-supply = true
-[carries."Jetson sends"]
-nets = ["JETSON_SENDS"]
-here = [0, 5.5]
-there = [3.3, 3.6]
-[carries."Jetson hears"]
-nets = ["JETSON_HEARS"]
-here = [3.3, 5.5]
-there = [0, 3.6]
-[carries."power box's signal"]
-nets = ["BOX_1", "BOX_2", "BOX_3", "BOX_4"]
-here = [0, 60]
-there = [24, 99]
-[carries."debug clock or data"]
-nets = ["FIRST_SWCLK", "FIRST_SWDIO", "WATCH_SWCLK", "WATCH_SWDIO"]
-here = [3.3, 3.6]
-there = [3.3, 3.6]
-[carries."24 V"]
-nets = ["TOOL_24V", "V24"]
-here = [24, 60]
-there = [24, 60]
-supply = true
-[carries."24 V, for a tool's board"]    # which only takes it
-nets = ["gripper-board TOOL_24V"]
-here = [0, 60]
-there = [24, 60]
-[carries."24 V, for the hotend"]        # its capacitors and its motor's driver
-nets = ["hotend-board TOOL_24V"]
-here = [0, 35]
-there = [24, 60]
-[carries."heater, fan or motor, fed"]   # what hangs on it takes the 24 V and gives nothing
-nets = ["HEATER_PLUS", "FAN1_PLUS", "FAN2_PLUS", "COIL_A1", "COIL_A2", "COIL_B1", "COIL_B2"]
-here = [24, 28]
-there = [0, 28]
-supply = true
-[carries."heater or fan, its return"]
-nets = ["HEATER_MINUS", "FAN1_MINUS", "FAN2_MINUS"]
-here = [24, 28]
-there = [0, 28]
-low = true
-[carries."hotend's sensor"]
-nets = ["SENSOR"]
-here = [3.3, 3.6]
-there = [0, 5]
-[carries."converter may run"]
-nets = ["CONV_RUN"]
-here = [5, 60]
-there = [12, 60]
-[carries."safety line, plus"]           # each joint passes it on, so a free socket is live too
-here = [24, 30]
-there = [24, 99]
-supply = true
-[carries."joint's serial line"]         # 3.3 V (assumed: EYOU gives no figure)
-here = [3.3, 3.6]
-there = [3.3, 3.6]
-[carries."joint's 5 V"]
-here = [5, 5.5]
-there = [5, 5.5]
-supply = true
-[carries."RS-485"]                      # what every part for it takes
-here = [5, 12]
-there = [5, 12]
-[carries."48 V"]
-here = [54, 60]
-there = [54, 60]
-supply = true
-[carries."gripper motor's 24 V"]        # 28 V at most (its manual)
-here = [24, 28]
-there = [24, 60]
-supply = true
-[carries."camera's 5 V"]
-here = [0, 5.5]
-there = [5, 5.5]
-supply = true
-[carries."USB data"]
-here = [3.3, 3.6]
-there = [3.3, 3.6]
-
-# The sockets. on = those of our own boards;  or plug and pins.  missed = how it shows that the plug is not where it belongs
-# alike = what happens when two of the same sort are changed over.  covered = with what, so that no plug goes in.  unused = we have no plug for it
-[[socket]]
-name = "CAN line"
-on = ["control J6", "control J7", "control J8", "t-board J2", "forearm-board J10"]
-missed = "what stands on that line does not answer"
-alike = "noticed: joints and boards answer on the wrong line, or not at all"
-[[socket]]
-name = "joint's CAN"
-plug = "GH 1.25"
-pins = ["CAN high", "CAN low", "zero"]
-missed = "that joint does not answer"
-alike = "nothing: the two are joined inside. In another joint's, some do not answer"
-[[socket]]
-name = "CAN C in, T board"
-on = ["t-board J1"]
-missed = "that board does not answer"
-alike = "nothing: each cable is cut for its own board, and the next board's socket is 150 mm further"
-[[socket]]
-name = "tool's line, forearm"
-on = ["forearm-board J11"]
-missed = "no tool is found, and it gets no 24 V"
-[[socket]]
-name = "Jetson's serial line"
-on = ["control J2"]
-missed = "the computer does not reach the control board"
-[[socket]]
-name = "camera's trigger"
-on = ["t-board J5", "forearm-board J14"]
-missed = "from the first start on, that camera sends no pictures"
-alike = "nothing: all boards give their pulse on the same beat"
-[[socket]]
-name = "control board's supply"
-on = ["control J1"]
-missed = "the control board stays dark"
-[[socket]]
-name = "temperatures and fan"
-on = ["t-board J4", "forearm-board J12"]
-missed = "both sensors read as a broken wire"
-alike = "nothing: the nearer of its two sensors has 100 mm of wire at most, and from there no other board's socket is in reach. It would not be noticed"
-[[socket]]
-name = "triggers, control board"
-on = ["control J4"]
-missed = "from the first start on, the low cameras and the mast's send no pictures"
-[[socket]]
-name = "lights"
-on = ["t-board J3", "forearm-board J13", "control J3", "light-piece J1", "light-piece J2"]
-missed = "they stay dark"
-alike = "nothing, or the lights stay dark"
-[[socket]]
-name = "debug probe"
-on = ["control J9", "control J10"]
-missed = "the probe finds no processor"
-alike = "nothing: the program says in which place it runs"
-[[socket]]
-name = "power box's signals"
-on = ["control J5"]
-missed = "all of them read as stop"
-[[socket]]
-name = "24 V to the tool"
-on = ["forearm-board J9"]
-missed = "the tool stays dark"
-[[socket]]
-name = "24 V from the converter"
-on = ["forearm-board J8"]
-missed = "no tool gets its 24 V"
-[[socket]]
-name = "gripper's board"
-on = ["gripper-board J1"]
-missed = "the gripper does not say who it is"
-[[socket]]
-name = "24 V and CAN, hotend"
-on = ["hotend-board J1"]
-missed = "the hotend does not say who it is, and stays cold"
-[[socket]]
-name = "hotend's heater"
-on = ["hotend-board J3"]
-missed = "the test before heating finds no heater"
-[[socket]]
-name = "extruder's motor"
-on = ["hotend-board J2"]
-missed = "the extruder stands still"
-[[socket]]
-name = "hotend's fans and sensor"
-on = ["hotend-board J4"]
-missed = "the sensor reads as a broken wire, and nothing is heated"
-[[socket]]
-name = "joint's safety line"
-plug = "GH 1.25"
-pins = ["safety line, plus", "zero", "safety line, plus", "zero"]
-missed = "the joints stay off"
-alike = "nothing: the two are joined inside"
-[[socket]]
-name = "joint's service socket"         # UART, for EYOU's own program
-plug = "GH 1.25"
-pins = ["joint's serial line", "joint's serial line", "zero", "joint's 5 V"]
-covered = "an empty plug, before any wire comes near the joint; off only while EYOU's program is used"
-missed = "EYOU's program finds no joint"
-alike = "nothing: it speaks with the other joint"
-[[socket]]
-name = "joint's torque sensor socket"   # RS-485. We have no such sensor
-plug = "GH 1.25"
-pins = ["RS-485", "RS-485", "zero", "joint's 5 V"]
-unused = true
-covered = "an empty plug, before any wire comes near the joint"
-[[socket]]
-name = "joint's power"
-plug = "XT30"
-pins = ["48 V", "zero"]
-missed = "that joint stays dark"
-alike = "nothing: the two are joined inside"
-[[socket]]
-name = "gripper's motor"
-plug = "XT30(2+2)"
-pins = ["gripper motor's 24 V", "zero", "CAN high", "CAN low"]
-missed = "the motor stays dark"
-alike = "nothing: the two are joined inside"
-[[socket]]
-name = "camera"
-plug = "ZH 1.5"
-pins = ["camera's 5 V", "USB data", "USB data", "zero"]
-missed = "that camera is not there"
-alike = "noticed: each picture shows the other camera's place"
-
-# Would do harm, and is left as it is. why = what keeps the two from meeting, or why the harm is small
-[[excused]]
-plug = "gripper's board"
-socket = "joint's safety line"
-why = "its cable is about 110 mm long and tied at the pad board, in a tool that is put together by itself; and no safety socket stays open: J6's second gets an empty plug"
-[[excused]]
-plug = "joint's service socket"
-socket = "joint's safety line"
-why = "EYOU's program needs the joint under power, and then both safety sockets are taken, or covered at J6"
-[[excused]]
-plug = "joint's power"
-socket = "gripper's motor"
-why = "the nearest one, J6's, ends 60 mm past the strap on wrist bracket 2, with 30 mm to spare at most; the motor's socket is 110 mm away, beyond J6 and the tool flange. So that strap has to stay"
-[[excused]]
-plug = "debug probe"
-socket = "lights"
-why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi's specification): 12 mA"

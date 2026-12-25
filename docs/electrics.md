@@ -1,6 +1,6 @@
 # Power, wires, tools, cameras, boards
 
-Every wire is in [`arm/wiring.toml`](../arm/wiring.toml) (`python arm/wiring.py` checks it, `python arm/wiring.py list` prints the lengths to cut). Where everything bought
+The wires that pass a joint are in [`arm/wiring.toml`](../arm/wiring.toml) (`python arm/wiring.py` checks them, `python arm/wiring.py list` prints the lengths to cut). Every cable, the short ones too, is in [`arm/cables.toml`](../arm/cables.toml), from pin to pin (`python arm/cables.py list`). Where everything bought
 sits is in [`arm/bought.toml`](../arm/bought.toml). What to buy is in [`BOM.csv`](../BOM.csv), and nowhere else.
 
 The computer, the set of boards, the cameras and where control and power are kept apart: [ADR-001](developments_plans/ADR-001-hardware_stack/README.md).
@@ -160,6 +160,14 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 7. **Control and power are isolated from each other wherever they meet,** above all at a motor (owner, 2026-12-25). On an earlier machine of the owner's both CAN controllers stopped at once; the owner puts it down to a motor hitting its end stop.
 8. **While the 48 V is on, USB and debug probes on any board only through a USB isolator,** one for each. On a board of the arm nothing notices a bare one.
 
-**No plug may do harm in a socket it fits.** `python arm/wiring.py plugs` puts each into every other and says what happens. Two rules come from it: **every free 4-pin socket of a joint gets an empty plug before any wire comes near the joint,** as a safety plug in EYOU's service socket would destroy the joint; and a new plug on a board of ours gets a number of pins, or a kind, that is not taken.
+**No wire ends on nothing, and no socket is left without a word.** `python arm/cables.py` fails when a cable ends at a pin that does not exist, joins two things that do not belong together or the computer's side to the arm's, and when a socket or pin of ours has neither a wire nor a reason for having none.
+
+**No plug may do harm in a socket it fits.** `python arm/cables.py plugs` puts each into every other and says what happens. Two rules come from it: **every free 4-pin socket of a joint gets an empty plug before any wire comes near the joint,** as a safety plug in EYOU's service socket would destroy the joint; and a new plug on a board of ours gets a number of pins, or a kind, that is not taken.
+
+**Where no plug helps:** single wires, under a screw or soldered, can always be changed over. For each group the list says what keeps them apart: names beside the holes, colours, and a meter before the first power. Three places on the bench need care:
+
+- **The Jetson's pins** stand bare, with 5 V beside our signals. Its plug is a housing over all 40, with contacts in 1, 6, 8 and 10 only: one row off, bare pins stick out where everyone sees them. A small housing would hide the mistake.
+- **The hub's 5 V input** must not be a round 5.5 mm one: the Jetson's own plug would fit, with 19 V.
+- **USB sockets are all alike.** No more than two cameras may send on one line, and the kit's four sockets are one line, the hub's the other. On the kit: the wrist camera, the shoulder's on the open side, the low one on the open side, the control board's watch. On the hub: the other shoulder camera, the other low one, the mast's, the UPS. Each plug and its socket carry the same mark.
 
 **What a friction plug needs:** on another open arm, plugs without a latch came loose after half a day. The joints' power plugs are of that kind, so each gets a holder or a clamp close by.

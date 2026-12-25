@@ -3,21 +3,18 @@ bundles' routes in arm/bought.toml.
 
 Run:  python arm/wiring.py          the checks, one line each
       python arm/wiring.py list     every wire: thickness, from where to where, fuse, plugs, length to cut
-      python arm/wiring.py plugs    every plug in every socket it fits, and what happens then
 
 Looked at: that no line, fuse, end resistor or earth tie is missing and every joint is served; fuses against wires and plugs; heat;
 voltage at the last joint; a short to the metal; braking against the supply; how full each bore is; how tightly each bundle
 bends; what holds it; and what turning each joint through its full travel does to the finest copper strands. Hand sums: the
 turning is good to a factor of ten at best, so the twist test on the bench decides (docs/electrics.md).
 
-And every plug in every socket it fits: does something die there, and if not, how does it show? As if all of them lay side by side,
-for on the bench they do. The pins of our own boards come from their KiCad files.
+What each cable joins, and what a plug does in a wrong socket: arm/cables.py.
 """
 
 from __future__ import annotations
 
 import math
-import re
 import sys
 import tomllib
 from pathlib import Path
@@ -27,7 +24,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.append(str(HERE))
 STRETCHES = ("bench", "J1", "J2", "J3", "J4", "J5", "J6")
-STARTS = dict(zip(STRETCHES, ("supply box", "J1", "J2", "J3", "forearm board", "J5", "J6")))
+STARTS = dict(zip(STRETCHES, ("power box", "J1", "J2", "J3", "forearm board", "J5", "J6")))
 ENDS = dict(zip(STRETCHES, ("J1", "J2", "J3", "forearm board", "J5", "J6", "contact block")))
 BACK = {"J1": "bench", "J2": "J1", "J3": "J2", "J4": "J4", "J5": "J4", "J6": "J5"}     # the stretch that comes to each joint's back
 
@@ -45,7 +42,6 @@ WANTED = 5000                       # full swings, stop to stop and back: 14 a d
 SOFT_COPPER = (3.5 * 220 / 115000, 1.2 ** .6)      # Manson's rule for fatigue: strength over stiffness, and how far it draws out
 LAY = 14.0                          # a conductor's strands go round once in this many thicknesses (assumed)
 BENCH_TAIL = 1500.0                 # mm from the arm's base to the supply box
-PLUGS = {"JST_GH_": "GH 1.25", "JST_SH_": "SH 1.0", "JST_ZH_": "ZH 1.5", "JST_XH_": "XH 2.5", "Molex_Mini-Fit_Jr_": "Mini-Fit 4.2", "Molex_Micro-Fit_": "Micro-Fit 3.0"}     # KiCad's name for each kind
 
 
 def load(folder=HERE):
@@ -355,83 +351,15 @@ def pieces(w, text, items):
     for n in way:
         start, run = start or (STARTS[n] if out else w.get("from", STARTS[n])), run + far[n] - (BENCH_TAIL - w["before"] if n == "bench" and "before" in w else 0)
         calls = w.get("calls", w.get("feeds", []))
-        stops = n == "J3" or not w.get("whole") and (not calls or ENDS[n] in calls)
-        if n == "J4" and ("J4" in calls or w.get("earth")):                     # passes J4's back on its way
+        stops = n == "J3" and "J4" not in calls or not w.get("whole") and (not calls or ENDS[n] in calls)
+        if n == "J4" and "J4" in calls:                                         # passes J4's back on its way
             short = length([s for s in items if s.get("stretch") == "J4"][:1])
-            out.append((start, "J4", short + tail))
-            start, run = "J4", run - short
+            out.append((start, "J4", run - far[n] + short + tail))
+            start, run = "J4", far[n] - short
         if stops or n == way[-1]:
             out.append((start, ENDS[n], run + tail))
             start, run = None, 0.0
     return out
-
-
-def on_boards(folder=HERE):
-    """Every plug's socket on our own boards: {"t-board J1": (kind, [the net on each pin])}. Holes and terminals for single wires are left out."""
-    out = {}
-    for path in sorted((Path(folder).parent / "Hardware" / "boards").glob("*/*.kicad_pcb")):
-        for name, body in re.findall(r'\n\t\(footprint "([^"]+)"(.*?)\n\t\)', path.read_text(encoding="utf-8"), re.S):
-            label = re.search(r'"Reference" "([^"]+)"', body)[1]
-            pins = dict(re.findall(r'\(pad "(\d+)" .*?\(net "([^"]*)"\)', body, re.S))
-            kind = next((k for start, k in PLUGS.items() if name.split(":")[-1].startswith(start)), None)
-            if kind or re.fullmatch(r"J\d+", label) and len(pins) > 1:
-                out[f"{path.stem} {label}"] = (kind, [pins[str(i + 1)].lstrip("/") for i in range(len(pins))])
-    return out
-
-
-def swapped(folder=HERE):
-    """[(what happens, plug, socket, sentence)] for every plug in every socket it fits. What happens: "dies", "excused", "noticed", "nothing", "not
-    noticed"; or "missing", when wiring.toml does not say enough."""
-    text, found, out = load(folder), on_boards(folder), []
-    carries, fit = text["carries"], text["fit"]
-    sort = {net: name for name, c in carries.items() for net in c.get("nets", [])}
-    known = {s["name"]: [] for s in text["socket"]}               # {what it is for: [(kind, what each pin carries), ...]}
-    for s in text["socket"]:
-        for at in s.get("on", []):
-            kind, nets = found.pop(at, (None, []))
-            if not kind:
-                out.append(("missing", s["name"], at, "there is no such socket on our boards, or of a kind that nobody has named"))
-                continue
-            pins = [sort.get(f"{at.split()[0]} {n}", sort.get(n, "" if n.startswith("unconnected-") else None)) for n in nets]
-            out += [("missing", s["name"], at, f"nobody has said what {n} carries") for n, p in zip(nets, pins) if p is None]
-            if (kind, pins) not in known[s["name"]] and None not in pins:
-                known[s["name"]].append((kind, pins))
-        if "plug" in s:
-            known[s["name"]].append((s["plug"], s["pins"]))
-    out += [("missing", at, at, "nobody has said what this plug is for") for at in found]
-
-    volts = lambda pin, end: carries[pin][end] if pin else (0, 99)
-    feeds = lambda pin, end: pin and carries[pin].get("supply") and carries[pin][end][0] > 0
-    low = lambda pin: pin and carries[pin].get("low")
-    excuse = {(e["plug"], e["socket"]): e["why"] for e in text.get("excused", [])}
-    for a in text["socket"]:
-        for b in text["socket"]:
-            if a.get("unused") or "covered" in b:
-                continue
-            fits, harm = False, []
-            for kind, plug in known[a["name"]]:
-                for other, socket in known[b["name"]]:
-                    spare = len(socket) - len(plug)
-                    if not (kind == other and (spare == 0 or spare > 0 and kind in fit["narrower"]) or fit["into"].get(kind) == other):
-                        continue
-                    fits = True
-                    for shift in range(spare + 1 if kind == other else 1):
-                        for brings, has in zip(plug, socket[shift:]):
-                            (gives, takes), (puts, stands) = volts(brings, "there"), volts(has, "here")
-                            harm += [f"{gives:g} V of the {brings} on the {has}, which takes {stands:g}"] if gives > stands else []
-                            harm += [f"{puts:g} V of the {has} on the plug's {brings}, which takes {takes:g}"] if puts > takes else []
-                            harm += [f"{gives:g} V of the {brings} on the {has}"] if feeds(brings, "there") and low(has) else []
-                            harm += [f"{puts:g} V of the {has} on the plug's {brings}"] if feeds(has, "here") and low(brings) else []
-            pair = a["name"], b["name"]
-            if a is b:
-                what = a.get("alike") or ("nothing: there is only one" if len(a.get("on", [])) == 1 else "missing: nobody has said what happens when two of them are changed over")
-                out.append((re.match("not noticed|[a-z]+", what)[0], *pair, what))
-            elif fits and harm:
-                why = excuse.pop(pair, None)
-                out.append(("excused" if why else "dies", *pair, "; ".join(dict.fromkeys(harm)) + (f". But {why}" if why else "")))
-            elif fits:
-                out.append(("noticed" if "missed" in a else "missing", *pair, a.get("missed", "nobody has said how it shows")))
-    return out + [("missing", *pair, "is excused, but does no harm or does not fit") for pair in excuse]
 
 
 def table(fitted=()):
@@ -452,10 +380,6 @@ def main() -> int:
     if "list" in sys.argv[1:]:
         table(("wired camera",))
         return 0
-    if "plugs" in sys.argv[1:]:
-        for what, plug, socket, more in sorted(swapped()):
-            print(f"{what:<13}{plug:<30}{'in: ' + socket:<34}{more}")
-        return 0
     failed = 0
     for fitted in ((), ("tool plate", "wired camera"), ("slip ring",)):
         print(" + ".join(fitted) or "nothing fitted")
@@ -464,14 +388,6 @@ def main() -> int:
         for ok, what, more in found:
             if not fitted or not ok or what in ("bores", "turning"):
                 print(f"  {'pass' if ok else 'FAIL'}  {what:<22}{more}")
-    print("every plug in every socket it fits")
-    found = swapped()
-    for want, sign in (("dies", "FAIL  "), ("missing", "FAIL  "), ("excused", "      "), ("not noticed", "      "), ("noticed", "      ")):
-        for plug, socket, more in sorted(row[1:] for row in found if row[0] == want):
-            print(f"  {sign}{want:<22}{plug}, in {socket}: {more}")
-            failed += sign.strip() == "FAIL"
-    if not any(row[0] in ("dies", "missing") for row in found):
-        print(f"  pass  {'swapped plugs':<22}{len(found)} ways to put one in; nothing dies, but for what is excused")
     print("Verdict:", "pass" if not failed else f"FAIL, {failed}")
     return int(bool(failed))
 
