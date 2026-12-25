@@ -126,6 +126,7 @@ class Verdict:
     words: str
     path: link.Path_ | None = None
     at: int | None = None       # the point where it goes wrong
+    why: str = ""               # the words without the time, for whoever thinks in degrees
 
 
 def _torques(path, model):
@@ -153,7 +154,7 @@ def tried(path, scene, stages=(), stands=None):
     height map)] for that one. stands = where the arm is, if it is known: the path has to begin there."""
     path = np.asarray(path, float)
     whole, seconds = pulses(path), (len(path) - 1) * PERIOD
-    said = lambda at, words: Verdict(False, f"after {at * PERIOD:.2f} s of {seconds:.1f}: {words}", at=int(at))
+    said = lambda at, words: Verdict(False, f"after {at * PERIOD:.2f} s of {seconds:.1f}: {words}", at=int(at), why=words)
     if stands is not None and np.abs(path[0] - stands).max() > 0.05:
         return said(0, f"it begins {np.abs(path[0] - stands).max():.1f} degrees from where the arm stands")
     for bad, words in (((whole < pulses(LIMITS[:, 0])) | (whole > pulses(LIMITS[:, 1])), "goes past its turning limit"),

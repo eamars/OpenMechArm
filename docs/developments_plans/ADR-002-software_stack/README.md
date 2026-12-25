@@ -161,7 +161,7 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
   - While a path is tried, up to two seconds, the program hears nobody. The arm stands then, and [`link.py`](../../../Software/link.py) does not take that time for a silence of the control board.
   - Proof: `python sim/serve_check.py`. And two agents that had nothing but the address and a person's sentence led an arm out of a tool's holder, and began to bring one with a wrong zero to its pin, the elbow first. What they could not tell the first time, where the tool had stayed and whether the arm was at rest, it says now.
 
-- **The page for a person at the arm** looks like this. The owner agreed to it on 2026-12-26, and the page is held against it.
+- **The page for a person at the arm** is [`page.html`](../../../Software/page.html), served at the same address. `python Software/serve.py --open` opens it, with the simulated arm behind it. The owner agreed to how it looks on 2026-12-26, and it is held against this picture:
 
 ![The page in three situations: stopped in a tool's holder, on its way to the shoulder's zero pin, and at the pin](web-page.png)
 
@@ -170,7 +170,9 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
   - **A word on a button does not change under the mouse:** only once the arm stands, and only when the old one would no longer be true. A button that has just changed its word takes no press until the mouse has left it.
   - **A shoulder in doubt is drawn where the arm feels it by gravity,** with its own count and a question mark beside it. The page does not say that the count is wrong: a board that came loose looks the same. The pin settles it.
   - **"Not yet"** leads back to the second situation: on again at half strength, the step at 1°.
-  - **"Lead the arm out"** sets the arm up, switches it on and leads it out, in one.
+  - **"Lead the arm out"** sets the arm up, switches it on and leads it out, in one. Switching on sets it up as well.
+  - **It knows no more than an agent does:** the arm's state, the log and the picture, over the same interface. What it goes by is a fact there, never read out of a sentence. When the program does not answer, the picture turns grey and the page says that nothing on it can be trusted.
+  - **The simulated arm can be put into three situations,** from a menu at the top: at rest, stopped in the hotend's holder, its shoulder's zero wrong by 18°. The picture shows the second and the third. The simulated zero pin goes in only where a real one would, and otherwise says how far the joint has to go: the drawn arm alone does not show it, as the simulated motion sensors sit a few degrees askew, like real ones.
 
 ## 7. Proof without hardware
 
@@ -191,6 +193,6 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
 | 4. The watch beside the control board's processor | done: `sim/watch_check.py` passes with the watch's own firmware, and [ADR-003](../ADR-003-who_controls_what/) is closed |
 | 5. Our own line: T boards, forearm board, tool | T boards, forearm board and the way to the tool are done, a wrong tool with them: `sim/boards_check.py` and `sim/tool_check.py` pass. The arm changes its tools at their holders, with its forces, also with a holder 1 mm off, a ring that jams, an empty holder: `sim/change_check.py` passes. Left: what each tool does. The arm finds how each motion sensor sits on its link: from ten still poses, and the shoulder's from one swing of J1 |
 | 6. Recorder, and the way into the training format | a recorded job is read back by LeRobot on the workstation |
-| 7. Interface and web page | an agent that knows nothing but the address runs a job on the simulated arm. Done so far: it sets the arm up, moves it and leads it out of a holder, `sim/serve_check.py` passes |
+| 7. Interface and web page | an agent that knows nothing but the address runs a job on the simulated arm. Done so far: it sets the arm up, moves it, brings a joint to its zero pin and leads the arm out of a holder, and a person does the same on the page; `sim/serve_check.py` passes |
 
 Then each firmware is also built for the chip, which needs no board either.

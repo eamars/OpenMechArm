@@ -1,9 +1,9 @@
 """The arm over HTTP, for a person's program or an agent that helps a person: see how it stands, set it up, switch it on, turn one joint slowly, lead it out of a holder, stop it.
 
-Run:  python Software/serve.py [--port 8765]        with the simulated arm, bare and at rest. Ctrl+C ends it
+Run:  python Software/serve.py [--open] [--port 8765]        with the simulated arm. --open: and the page in the browser. Ctrl+C ends it
 
-Whoever has the address finds everything else there: the guide (guide.md), the index of all paths, and the schema, made from the tables that by_hand.py runs on.
-A GET changes nothing. A POST does one thing or refuses it with the reason. Nothing that is sent is dropped without a word.
+A person finds a page there (page.html), drawn by picture.py. A program or an agent finds everything else: the guide (guide.md), the index of all paths, and the schema, made from the tables that
+by_hand.py runs on. A GET changes nothing. A POST does one thing or refuses it with the reason. Nothing that is sent is dropped without a word.
 
 It answers on this computer only, and to no web page from elsewhere that is open in a browser here (docs/developments_plans/ADR-002-software_stack).
 """
@@ -17,23 +17,26 @@ import os
 import sys
 import threading
 import time
+import webbrowser
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, urlsplit
 
 import by_hand
+from steps import Stuck
 
-GUIDE = Path(__file__).with_name("guide.md")
+GUIDE, PAGE = Path(__file__).with_name("guide.md"), Path(__file__).with_name("page.html")
 PORT, HERE = 8765, "127.0.0.1"
 V1 = "/api/v1"
 ARM, LOG, INDEX, SCHEMA, ITS_GUIDE = f"{V1}/arm", f"{V1}/log", V1, f"{V1}/schema", f"{V1}/guide"
+PICTURE, SIMULATED = f"{V1}/arm/picture", f"{V1}/simulated-arm"
 LONGEST, MOST = 30, 4096                # s a read may wait; bytes of a body
 KEPT = 200                              # entries of the log
 ACTIONS = {f"{ARM}/{what.replace(' ', '-')}": what for what in by_hand.WHAT}
 WHO = {"type": "string", "about": "who asks, for the log"}
 ENTRY = {"number": "counted from 1 since this program began", "at": "this computer's time", "who": "who asked", "asked": "the path that was asked for", "with": "what was sent with it",
-         "refused": "why it was not begun", "ended": "the path whose action has ended", "went_wrong": "why it went no further. Empty: it is done", "done": "what came of it", "arm": "the arm came to this state",
+         "refused": "why it was not begun", "says": "the entry in a sentence, where it is worth one", "ended": "the path whose action has ended", "went_wrong": "why it went no further. Empty: it is done", "done": "what came of it", "arm": "the arm came to this state",
          "why": "for what reason"}
 READS = {                               # path: what it is, what may be asked behind a "?", what the reply holds
     INDEX: ("this index: every path with its method", {}, None),
@@ -45,7 +48,14 @@ READS = {                               # path: what it is, what may be asked be
     LOG: ("what was asked for and by whom, how it ended, and each time the arm's state changed", {
         "after": {"type": "number", "min": 0, "about": "only the entries with a higher number"}},
         {"first": f"the oldest entry that is kept, of {KEPT} at most", "next": "the number the next one gets", "log": ENTRY}),
+    PICTURE: ("the arm drawn as it says that it stands, a JPEG; J2 where gravity puts it as long as its zero is in doubt. With joint and by: in blue where it would stand after that step", {
+        "view": {"type": "string", "choices": ["side", "above"], "about": "from its side, wherever its base is turned to, or from above, with the bench. Without it, from its side"},
+        "joint": {"type": "string", "choices": by_hand.NAMES, "about": "which one would turn"},
+        "by": {"type": "number", "unit": "degrees", "min": -180, "max": 180, "about": "how far, + or -"}}, None),
+    SIMULATED: ("only where the arm is a simulated one: the situations it can be put into, to try things. POST {\"situation\": ...} puts it there", {},
+                {"now": "the one it was put into last", "being_made": "the one it is being put into. Empty: none", "situations": "each by name, with what it is"}),
 }
+CHOOSES = {"situation": {"type": "string", "needed": True, "about": "which one"}}
 
 
 class No(Exception):
@@ -95,19 +105,30 @@ def described(path):
 
 
 class Server:
-    """turn() lets time go on for the arm and its link, by a few milliseconds each time; run() calls it for ever. pause = s between two."""
+    """turn() lets time go on for the arm and its link, by a few milliseconds each time; run() calls it for ever. pause = s between two. refuses(what, how) = why the world the arm is in
+    does not let that happen, or "": a simulated zero pin that does not go in. With `situations` the arm is a simulated one that can be put into each of them."""
 
-    def __init__(self, link, turn, simulated, port=PORT, pause=0.003):
-        self.hand, self.turn, self.simulated, self.pause = by_hand.ByHand(link), turn, simulated, pause
+    def __init__(self, link, turn, simulated, port=PORT, pause=0.003, refuses=lambda what, how: ""):
+        self.simulated, self.pause = simulated, pause
         self.lock, self.log, self.count, self.ends = threading.RLock(), [], 0, False
-        self._asked, self._was = None, link.state
+        self.situations, self.situation, self._wanted, self._painter = {}, "", None, None
+        self.takes(link, turn, refuses)
         self.http = Http((HERE, port), Request)
         self.http.arm, self.port = self, self.http.server_address[1]
+
+    def takes(self, link, turn, refuses=lambda what, how: ""):
+        self.hand, self.turn, self.refuses, self._asked, self._was = by_hand.ByHand(link), turn, refuses, None, link.state
 
     def run(self):
         threading.Thread(target=self.http.serve_forever, daemon=True).start()
         try:
             while not self.ends:
+                if self._wanted:                                # takes up to half a minute, in which whoever asks is told so
+                    made = self.situations[self._wanted][1]()
+                    with self.lock:
+                        self.takes(*made)
+                        self.log, self.situation, self._wanted = [], self._wanted, None
+                        self._note(says=f"The simulated arm was put here: {self.situations[self.situation][0]}")
                 with self.lock:
                     self.turn()
                     self.hand.tick()
@@ -124,15 +145,36 @@ class Server:
 
     def _notes(self):
         if self._asked and not self.hand.busy:
-            self._note(ended=self._asked, went_wrong=self.hand.failed, done="" if self.hand.failed else self.hand.came)
+            self._note(ended=self._asked, went_wrong=self.hand.failed, done="" if self.hand.failed else self.hand.came, says=self.hand.failed or self.hand.came)
             self._asked = None
         state = self.hand.link.state
         if state != self._was and not (state == "ready" and self.hand.busy):       # gravity has not been asked yet: a word on the shoulder's zero would be too early
             self._was = state
-            self._note(arm=state, why=self.hand.link.why)
+            link = self.hand.link
+            self._note(arm=state, why=link.why, **({"says": f"The arm has stopped: {link.why}"} if state in ("stopped", "gone") and not link.asked_to_stop else {}))
 
     # ---- what can be read
+    def _there(self):
+        if self._wanted:
+            raise No(503, "not_there", f"the simulated arm is being put into another situation, {self._wanted}. That takes up to half a minute", SIMULATED)
+
+    def simulation(self):
+        return {"now": self.situation, "being_made": self._wanted or "", "situations": {name: about for name, (about, _) in self.situations.items()}}
+
+    def picture(self, view="side", joint=None, by=0.0):
+        self._there()
+        with self.lock:
+            try:
+                pose = self.hand.pose(joint, by)
+            except Stuck as why:
+                raise No(409, "not_now", str(why), ARM) from None
+            if self._painter is None:
+                import picture
+                self._painter = picture.Painter()
+        return self._painter.draws(view, **pose)
+
     def state(self, wait=0.0):
+        self._there()
         until = time.monotonic() + wait
         while True:
             with self.lock:
@@ -147,25 +189,37 @@ class Server:
             return {"first": self.log[0]["number"] if self.log else 1, "next": self.count + 1, "log": [e for e in self.log if e["number"] > after]}
 
     # ---- what can be asked for
+    def put(self, situation, who="did not say"):
+        if situation not in self.situations:
+            raise No(400, "unknown_choice", f'there is no situation "{situation}"', SIMULATED, field="situation", choices=list(self.situations))
+        self._wanted = situation
+        return {"begun": SIMULATED, "then": f"GET {SIMULATED} says when it is there: being_made is empty then"}
+
     def act(self, path, how):
+        self._there()
         with self.lock:
             what, who = ACTIONS[path], how.pop("who", "did not say")
             before, no = self._asked if self.hand.busy else None, self.hand.may(what)
             code = "not_now" if no else "refused"
-            no = no or self.hand.do(what, **how)
-            self._note(asked=path, who=who, **{"with": how}, **({"refused": no} if no else {}))
+            no = no or self.refuses(what, how) or self.hand.do(what, **how)
+            says = f"Refused: {no}" if no else f"Stop, asked for by {who}" if what == "stop" else ""
+            self._note(asked=path, who=who, **{"with": how}, **({"refused": no} if no else {}), **({"says": says} if says else {}))
             if no:
                 raise No(409, code, no, ARM if code == "not_now" else f"{SCHEMA}?path={path}")
             if before:
                 self._note(ended=before, went_wrong=f"cut short by {path}", done="")
             self._asked = path
             self.hand.tick()
-            return {"begun": path, "doing": self.hand.says, "then": f"GET {ARM}?wait={LONGEST} answers when it has ended: went_wrong or done says what came of it"}
+            return {"begun": path, "doing": self.hand.doing, "then": f"GET {ARM}?wait={LONGEST} answers when it has ended: went_wrong or done says what came of it"}
 
 
 class Http(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = os.name != "nt"                       # on Windows two programs could have the same port then, and nobody would know which one answers
+
+    def handle_error(self, request, client_address):
+        if not isinstance(sys.exception(), ConnectionError):    # a browser that has gone, or has closed what it no longer needs
+            super().handle_error(request, client_address)
 
 
 class Request(BaseHTTPRequestHandler):
@@ -198,10 +252,13 @@ class Request(BaseHTTPRequestHandler):
         except No as no:
             status, said = no.status, no.body
             self.close_connection = True                        # a body may be left that nobody has read
-        text = said if isinstance(said, str) else json.dumps(said, ensure_ascii=False)
-        body = (text if text.endswith("\n") else text + "\n").encode("utf-8")
+        kind, body = "image/jpeg", said
+        if not isinstance(said, bytes):
+            text = said if isinstance(said, str) else json.dumps(said, ensure_ascii=False)
+            kind = ("application/json" if not isinstance(said, str) else "text/html" if text.startswith("<!doctype html>") else "text/plain") + "; charset=utf-8"
+            body = (text if text.endswith("\n") else text + "\n").encode("utf-8")
         self.send_response(status)
-        self.send_header("Content-Type", ("text/plain" if isinstance(said, str) else "application/json") + "; charset=utf-8")
+        self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
@@ -219,6 +276,8 @@ class Request(BaseHTTPRequestHandler):
         if path in ACTIONS:
             checked(query, {}, f"{SCHEMA}?path={path}", "parameter")
             return {"usage": {"path": path, **usage(path)}, "see": ITS_GUIDE}
+        if path == "/" and "text/html" in self.headers.get("Accept", ""):
+            return PAGE.read_text(encoding="utf-8")             # a browser says that it wants that; anybody else gets the way in, in words
         if path == "/":
             checked(query, {}, INDEX, "parameter")
             return (f"OpenMechArm, a robot arm with six joints{', simulated: there is no real arm behind this' if arm.simulated else ''}.\n\n"
@@ -231,6 +290,12 @@ class Request(BaseHTTPRequestHandler):
             return arm.state(**asks)
         if path == LOG:
             return arm.entries(**asks)
+        if path == PICTURE:
+            return arm.picture(**asks)
+        if path == SIMULATED:
+            if not arm.situations:
+                raise No(404, "not_simulated", "this arm cannot be put anywhere but by moving it")
+            return arm.simulation()
         if path == ITS_GUIDE:
             return GUIDE.read_text(encoding="utf-8")
         if path == INDEX:
@@ -243,11 +308,12 @@ class Request(BaseHTTPRequestHandler):
         return {its: described(its)}
 
     def _act(self, path, query):
-        if path in READS or path in ("/", "/llms.txt"):
+        chooses = path == SIMULATED and self.server.arm.situations
+        if path in READS and not chooses or path in ("/", "/llms.txt"):
             raise No(405, "wrong_method", f"{path} is only read: GET it")
-        if path not in ACTIONS:
+        if path not in ACTIONS and not chooses:
             raise No(404, "not_found", f"there is no {path}. GET {INDEX} lists every path")
-        see = f"{SCHEMA}?path={path}"
+        see = SIMULATED if chooses else f"{SCHEMA}?path={path}"
         checked(query, {}, see, "parameter")
         try:
             size = int(self.headers.get("Content-Length", 0))
@@ -261,26 +327,52 @@ class Request(BaseHTTPRequestHandler):
             how = None
         if not isinstance(how, dict):
             raise No(400, "not_json", 'the body has to be a JSON object, such as {"joint": "J1", "by": 5}', see)
+        if chooses:
+            return self.server.arm.put(**checked(how, {**CHOOSES, "who": WHO}, see, "field"))
         return self.server.arm.act(path, checked(how, usage(path)["takes"], see, "field"))
 
 
-def simulated(port, pause=0.003):
-    """The server with a simulated arm behind it, bare and at rest, that has just got its power."""
-    from bus_arm import Arm
-    from control_board import Board
-    from tool_change import REST_DEG
-    arm = Arm(start=REST_DEG)
-    board = Board(arm)
-    arm.power(48.0)
-    return Server(board.link, lambda: arm.clock.run(0.005), True, port, pause)
+def simulated(port, pause=0.0005, paced=False):
+    """The server with a simulated arm behind it, at rest, that has just got its power. It can be put into other situations. paced: its seconds are no shorter than ours."""
+    from situations import SITUATIONS, to_the_pin
+
+    def made(name):
+        arm, board = SITUATIONS[name].makes()
+        began = [time.monotonic() - arm.clock.now]
+
+        def turn():
+            ahead = arm.clock.now + began[0] - time.monotonic()
+            if ahead < -0.1:
+                began[0] -= ahead                               # it cannot keep up, and does not have to catch up either
+            if not paced or ahead <= 0:
+                arm.clock.run(0.005)
+
+        def refuses(what, how):
+            if what != "take zero" or not how.get("pin_is_in"):
+                return ""
+            rest = to_the_pin(arm, how["joint"])
+            return rest and f"the simulated pin does not go in yet: {how['joint']} really has {'less than 1' if abs(rest) < 0.95 else f'{abs(rest):.0f}'}° to go, {server.hand.way(how['joint'], rest)}"
+        return board.link, turn, refuses
+    link, turn, refuses = made("at rest")
+    server = Server(link, turn, True, port, pause, refuses)
+    server.situations, server.situation = {name: (its.about, lambda name=name: made(name)) for name, its in SITUATIONS.items()}, "at rest"
+    return server
 
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     ask = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ask.add_argument("--port", type=int, default=PORT)
-    server = simulated(ask.parse_args().port)
-    print(f"The simulated arm is at http://{HERE}:{server.port}  (Ctrl+C ends it)", flush=True)
+    ask.add_argument("--open", action="store_true", help="opens the page in the browser")
+    how = ask.parse_args()
+    address = f"http://{HERE}:{how.port}"
+    try:
+        server = simulated(how.port, paced=True)
+    except OSError:
+        raise SystemExit(f"Another program answers at {address} already, perhaps this one, started before. End it there with Ctrl+C, or choose another place: --port {how.port + 1}") from None
+    print(f"The simulated arm is at {address}  (Ctrl+C ends it)", flush=True)
+    if how.open:
+        threading.Timer(1.0, webbrowser.open, [address]).start()
     try:
         server.run()
     except KeyboardInterrupt:

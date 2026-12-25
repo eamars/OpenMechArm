@@ -42,6 +42,7 @@ import describe  # noqa: E402
 PULSES = buses.load()["joint"]["pulses"]
 AGAIN = 0.03                # s without an answer, and it is said again
 GONE = 0.5                  # s without a word from the control board or the watch, and it counts as gone
+FAR, EASES = 5.0, 0.05       # degrees at once, and what gravity says of a joint is taken as it comes; else this share of each new value counts, as a sensor's reading is never quite still
 FIRST = 40                  # points the watch gets further ahead than the leader
 # what "set up" is: who is asked, for what, with which value. The gates have to hold with the watch's pin low, then high, then with the leader's own no; at last
 # both say yes, and the leader has to be heard. arm/buses.toml, "value"
@@ -209,6 +210,7 @@ class Link:
         self.ahead = int(2 * self.text["path"]["keep"] / self.text["cycle"]["period"] + 2 * self.text["link"]["points"])     # points to have on the board: it begins with twice what it keeps
         self.now, self.mark, self.spoilt, self.joints = 0.0, describe.mark(), 0, {}
         self.boards, self.felt = {}, None                               # our own boards as they last said, by name; what their motion sensors last felt
+        self.beside = None                                              # degrees by which gravity has the joint that is held against it stand beside where it says. None: not felt yet
         self.tool = None                                                # what is at the tool mount: its "state", its "power", its "nozzle" in °C or None, and "name", "said", "told" as names of tools or None
         self.leader, self.watch = _End(self, send), _End(self, to_watch) if to_watch else None
         self.answer, self._todo, self._at = None, [], None
@@ -277,6 +279,11 @@ class Link:
                          for word in dict.fromkeys(doubts.values()))
 
     @property
+    def asked_to_stop(self):
+        """It stands because somebody asked for that, and for no other reason."""
+        return self.state in ("stopped", "asleep") and self.report is not None and self.says["why"][self.report["why"]] == "asked"
+
+    @property
     def why(self):
         """Why the arm stopped, or does not go on, in words. "" when all is well."""
         if self.gone:
@@ -310,6 +317,17 @@ class Link:
                     self.touched = np.array(got["touched"]) / PULSES * 360
             elif name == "felt":
                 self.felt = got
+                self._feels(got)
+
+    def _feels(self, got):
+        """The same sum as the control board's, for whoever wants to draw or tell it. Only while that joint stands: what moves feels more than gravity."""
+        down, j = _gravity(), _gravity()["joint"]
+        pushes = [np.array(got["felt"][6 * down[k]["board"] + 3:][:3], float) for k in ("below", "above") if got["have"] >> down[k]["board"] & 1]
+        if self.report is None or len(pushes) < 2 or self.report["moves"] or not all(p.any() for p in pushes):
+            return
+        below, above = (np.degrees(np.arctan2(push @ down[k]["side"], push @ down[k]["up"])) for push, k in zip(pushes, ("below", "above")))
+        apart = (below - above - self.report["angle"][j] / PULSES * 360 + 180) % 360 - 180
+        self.beside = float(apart if self.beside is None or abs(apart - self.beside) > FAR else self.beside + EASES * (apart - self.beside))
 
     def heard_watch(self, data):
         for name, got in self.watch.heard(data):

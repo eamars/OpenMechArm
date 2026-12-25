@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<!-- The page for a person at the arm. docs/developments_plans/ADR-002-software_stack has the picture it is held against. An AI agent reads GET /api/v1/guide instead. -->
+<head>
+<meta charset="utf-8">
+<title>OpenMechArm</title>
+<link rel="help" href="/api/v1/guide">
+<style>
+*{box-sizing:border-box;margin:0} [hidden]{display:none!important}
+body{background:#eef0f2;color:#1d2126;font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+main{width:min(100vw,162vh);min-width:1100px;height:100vh;min-height:760px;margin:auto;display:grid;grid-template:52px 1fr/1fr 468px;overflow:hidden}
+button,select{font:inherit;color:inherit;cursor:pointer} button:disabled{cursor:default}
+button:focus-visible,select:focus-visible{outline:3px solid #8db6ea;outline-offset:1px}
+header{grid-column:1/3;display:flex;align-items:center;justify-content:space-between;padding:0 22px;background:#fff;border-bottom:1px solid #d9dde1}
+header b{font-size:17px;font-weight:600} header label{color:#5b636c} header select{margin-left:8px;padding:4px 8px;border:1px solid #c5ccd3;border-radius:6px;background:#fff}
+h2{font-size:13px;font-weight:600;color:#5b636c}
+.left{display:grid;grid-template-rows:1fr 168px;min-height:0;min-width:0}
+.arm{position:relative;background:#dfe5ec;overflow:hidden;min-height:0} .arm img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.arm p{position:absolute;left:22px;bottom:16px;background:#fffffff0;padding:7px 13px;border-radius:7px;max-width:calc(100% - 44px)} .arm b{color:#1f5fae;font-weight:600}
+.above{position:absolute;right:18px;top:18px;width:190px;height:190px;border-radius:8px;border:2px solid #fff;overflow:hidden;box-shadow:0 1px 5px #0003;background:#59616a}
+.above span{position:absolute;left:8px;top:5px;font-size:13px;background:#ffffffd0;border-radius:5px;padding:1px 6px}
+.none{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#3d454d;background:#dfe5ec;font-size:17px;padding:40px} .old img{filter:grayscale(1) opacity(.45)}
+.log{background:#fff;border-top:1px solid #d9dde1;padding:13px 22px;overflow:hidden} .log h2{margin-bottom:7px} .log ol{list-style:none;padding:0}
+.log li{display:grid;grid-template-columns:62px 1fr;padding:2px 0} .log time{color:#5b636c;font-variant-numeric:tabular-nums} .log li span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.right{background:#fff;border-left:1px solid #d9dde1;padding:20px 22px;display:flex;flex-direction:column;min-height:0;overflow-y:auto} .right>*{flex-shrink:0}
+h1{display:flex;align-items:center;gap:11px;font-size:25px;line-height:1.3;font-weight:600} h1 i{flex:none;width:15px;height:15px;border-radius:50%;background:#e09b1a} h1 i.well{background:#2f8f4e}
+.why{margin:5px 0 16px;color:#3d454d} .why.bad{border-left:3px solid #e09b1a;padding-left:10px;color:#1d2126}
+.next{border:1px solid #c5ccd3;border-radius:10px;padding:14px 16px;margin-bottom:18px} .next p+*,.next ol+*{margin-top:10px} .next ol{padding-left:20px} .next li{padding:2px 0} .next .now{font-weight:600} .next .was{color:#7b848d}
+.go{width:100%;height:46px;border:0;border-radius:8px;background:#1f5fae;color:#fff;font-weight:600;font-size:16px} .go:hover{background:#184e91} .two{display:flex;gap:10px} .two .go{flex:2}
+.plain{flex:1;width:100%;height:46px;border:1px solid #aab3bc;border-radius:8px;background:#fff;font-size:16px} .plain:hover{background:#f3f6f9}
+.head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px} .by{display:flex;gap:5px} .by button{padding:3px 11px;border-radius:6px;border:1px solid #c5ccd3;background:#fff} .by .on{background:#1d2126;color:#fff;border-color:#1d2126}
+.joint{display:grid;grid-template-columns:82px 86px 86px 1fr;align-items:center;gap:8px;height:43px;border-top:1px solid #e8ebee} .joint.hot{background:#f3f6f9;margin:0 -10px;padding:0 10px;border-radius:7px}
+.joint button{height:33px;border:1px solid #aab3bc;border-radius:7px;background:#fff;padding:0} .joint button:hover:not([aria-disabled=true]){border:2px solid #1f5fae;color:#1f5fae;font-weight:600;background:#eef4fc} .joint button[aria-disabled=true]{color:#b8bfc6;border-color:#e0e4e7;cursor:default}
+.joint button.round{font-size:19px;line-height:1} .joint button.new{color:#1f5fae;font-weight:600}
+.angle{text-align:right;font-variant-numeric:tabular-nums;line-height:1.15} .way{display:block;height:2px;background:#d3d9de;margin:5px 0 3px auto;width:92px;position:relative}
+.way i{position:absolute;top:3px;border:4px solid transparent;border-bottom:6px solid #5b636c;border-top:0;margin-left:-4px}
+.note{color:#5b636c;font-size:13px;padding:6px 0 10px} .stop{margin-top:auto;flex:none;height:66px;border:0;border-radius:10px;background:#c5221f;color:#fff;font-weight:600;font-size:24px} .stop:hover{background:#a81b18}
+</style>
+</head>
+<body>
+<main>
+  <header><b>OpenMechArm</b><label id="simulated" hidden>Simulated arm <select id="situation" title="Put it into another situation"></select></label></header>
+  <section class="left">
+    <div class="arm" id="arm"><img id="side" alt=""><div class="above" id="aboves"><img id="above" alt=""><span>From above</span></div><p id="caption"></p><div class="none" id="none"></div></div>
+    <div class="log"><h2>What happened</h2><ol id="log"></ol></div>
+  </section>
+  <section class="right">
+    <h1><i id="dot"></i><span id="title"></span></h1>
+    <p class="why" id="why"></p>
+    <div class="next" id="next"></div>
+    <div><div class="head"><h2>Turn one joint by</h2><div class="by" id="by"></div></div><div id="joints"></div><p class="note" id="note"></p></div>
+    <button class="stop" id="stop">Stop</button>
+  </section>
+</main>
+<script>
+"use strict";
+const UNTRIED = "The arm cannot check these moves for you. Look before each one.";
+const HALF = `<button class="go" data-do="switch-on-weak" data-bare="1">No tool is on: switch on at half strength</button>`;
+const API = "/api/v1", WHO = "this page", NEAR = 10, ROUND = {counterclockwise: "↺", clockwise: "↻"}, $ = id => document.getElementById(id);
+const DOING = {"lead out": "Leading the arm out", "switch on": "Switching on", "switch on weak": "Switching on", "set up": "Setting up", "take zero": "Taking the zero", "stop": "Stopping"};
+let arm = null, log = [], lost = "", refused = "", step = 5, over = null, last = "", rows = {}, card = "", turns = "", sent = false;
+
+// ---- words
+const big = text => text ? text[0].toUpperCase() + text.slice(1) : "";
+const partOf = name => arm?.joints[name]?.part ?? name;
+const plain = text => big(text.replace(/(^|[ (])-(?=\d)/g, "$1−").replace("the watch has shut the gates: ", "").replace(/T board at (J\d)/g, (_, j) => `board at the ${partOf(j)}`).replace(/\bJ(\d)\b/g, name => `the ${partOf(name)}`));
+const degrees = a => `${Math.round(a)}`.replace("-", "−").replace("−0", "0") + "°";
+const listed = names => names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names.at(-1);
+const esc = text => text.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+
+// ---- to and from the arm
+async function ask(path, body) {
+  const reply = await fetch(API + path, body ? {method: "POST", body: JSON.stringify({...body, who: WHO})} : {}), got = await reply.json();
+  if (!reply.ok) throw Object.assign(new Error(got.error.message), {code: got.error.code});
+  return got;
+}
+async function press(what, how = {}) {
+  if (sent && what !== "stop") return;                         // a second click of the same hand
+  sent = true;
+  refused = "";
+  try { await ask(`/arm/${what}`, how); } catch (no) { refused = no.message; }
+  sent = false;
+  await look();
+}
+async function look() {
+  try {
+    arm = await ask("/arm");
+    log = (await ask("/log")).log;
+    lost = "";
+  } catch (no) { lost = no.code === "not_there" ? "making" : "gone"; }
+  show();
+}
+
+// ---- what is the matter, and the one thing to do next
+function situation() {
+  if (lost === "making") return {title: "One moment", why: "The simulated arm is being put into another situation. That takes up to half a minute.", card: ""};
+  if (lost) return {title: "No word from the arm’s program", why: "Nothing on this page can be trusted now. The red button at the arm stops it.", card: ""};
+  const off = ["asleep", "ready", "stopped"].includes(arm.arm), what = arm.doing ? arm.asked_for.what : "", holder = arm.holder;
+  const doubts = Object.entries(arm.joints).filter(([, j]) => j.doubt && j.doubt !== "not known"), asked = arm.asked_to_stop;
+  if (what && what !== "move") return {well: true, title: DOING[what], why: `${plain(arm.doing)}.`, card: ""};
+  if (!off && arm.arm !== "on") return {title: arm.arm === "gone" || arm.arm === "unknown" ? "No word from the arm" : big(arm.arm), why: plain(arm.why), card: ""};
+  if (holder) return {title: off ? `Stopped in the ${holder}’s holder` : `In the ${holder}’s holder`, note: "Not while it stands in a holder.",
+    why: asked ? "Someone asked for the stop, in the middle of a tool change." : plain(arm.why) || "It is switched on.",
+    card: `<p>The arm goes out slowly, then at full speed to its rest pose. A tool that is not firmly on stays in its holder. <b>Nobody within 1.2 m.</b></p><button class="go" data-do="lead-out">Lead the arm out</button>`};
+  if (arm.arm === "asleep") return {title: "Not set up yet", why: "The arm stands on its brakes. It has not said yet how it stands.", note: "Not while the arm is on its brakes.", card: `<button class="go" data-do="set-up">Set the arm up</button>`};
+  if (doubts.length) return doubtful(doubts, off);
+  if (arm.joints.J2.doubt) return {title: off ? "On its brakes" : "On, at half strength", hot: "J2", on: !off, steps: [1, 5], note: off ? "Not while the arm is on its brakes." : UNTRIED,
+    why: "The arm does not feel which way is down, so nobody can tell whether the shoulder stands where it says.",
+    card: "<p>One of the boards on the arm, or its wire, does not answer. No job runs until it does.</p>" + (off ? HALF : `<button class="go" data-do="stop">Brakes on</button>`)};
+  if (off && arm.done && arm.asked_for.what === "take zero") return {title: `The ${partOf(arm.asked_for.joint)} has its zero`, why: "It keeps it with the power off.", note: "Not while the arm is on its brakes.",
+    card: `<p><b>Take the zero pin out</b> before the arm is switched on.</p><button class="go" data-do="switch-on">The pin is out: switch on</button>`};
+  if (off) return {well: arm.arm === "ready" || asked, title: arm.arm === "ready" ? "Ready, on its brakes" : "Stopped, on its brakes", why: asked ? "Someone asked for the stop." : plain(arm.why) || "The arm stands where it says.", note: "Not while the arm is on its brakes.",
+    card: `<button class="go" data-do="switch-on">Switch on</button>`};
+  return {well: true, on: true, steps: arm.untried ? [1, 5] : [1, 5, 20], title: "On", why: arm.untried ? "The drives hold the arm. It stands so close to something that its moves cannot be tried first." : "The drives hold the arm where it is.", note: arm.untried ? UNTRIED : "Each move is tried first, and refused if the arm would touch something.", card: "<p><b>Nobody within 1.2 m</b> while it moves.</p>"};
+}
+function doubtful(doubts, off) {
+  const [name, joint] = doubts.find(([n]) => n === "J2") ?? doubts[0], shoulder = name === "J2", part = joint.part, at = joint.by_gravity ?? joint.degrees;
+  const why = joint.doubt === "in doubt" ? `What the ${part} says of its angle and what the arm feels of gravity do not agree. The zero pin settles it.`
+    : joint.doubt === "past its travel" ? `The ${part} was found past its travel, and may have been turned in its seat there. The zero pin settles it.`
+    : `The zero of the ${listed(doubts.map(([, j]) => j.part))} is not known to the arm. The ${part}’s zero pin comes first.`;
+  const elbow = !shoulder || arm.joints.J3.degrees > 60 && arm.joints.J3.degrees < 120, pin = off && !arm.tool_on && Math.abs(at) < NEAR;
+  const items = [off && !pin ? ["Take the tool off"] : ["Tool taken off", 1], ...(shoulder ? [elbow || pin ? ["Elbow up", 1] : ["Turn the elbow until the forearm points up"]] : []),
+    pin ? [shoulder ? "Upper arm about level" : `The ${part} close to its zero`, 1] : [shoulder ? "Bring the upper arm level" : `Bring the ${part} to where its zero pin goes in`],
+    [pin ? "Put the zero pin in. It has to slide in all the way" : "Put the zero pin in, with the arm on its brakes"]];
+  const now = items.findIndex(([, done]) => !done), list = `<ol>${items.map(([t, done], k) => `<li class="${done ? "was" : k === now ? "now" : ""}">${t}</li>`).join("")}</ol>`;
+  const zero = `<div class="two"><button class="go" data-do="take-zero" data-joint="${name}" data-pin="1">It is in: this is zero</button><button class="plain" data-do="switch-on-weak" data-bare="1" data-step="1">Not yet</button></div>`;
+  return pin ? {title: "On its brakes, for the pin", why, hot: name, note: "Not while the arm is on its brakes.", card: `${list}${zero}`}
+    : off ? {title: "On its brakes", why, hot: name, note: "Not while the arm is on its brakes.", card: list + (shoulder ? HALF : HALF.replace(" at half strength", ""))}
+    : {on: true, steps: [1, 5], title: shoulder ? "On, at half strength" : "On, to find the zero pin", why, hot: shoulder && !elbow ? "J3" : name, note: UNTRIED,
+       card: `${list}<button class="${shoulder && !elbow ? "plain" : "go"}" data-do="stop">${shoulder ? "It is level: brakes on" : "It is there: brakes on"}</button>`};
+}
+
+// ---- the page
+function show() {
+  const its = situation(), html = its.card || "<p>Nothing to do.</p>";
+  $("dot").className = its.well ? "well" : "";
+  $("title").textContent = its.title;
+  const bad = !lost && !arm.doing && (refused || arm.went_wrong);                 // what went wrong last takes the place of the reason, until something else is asked for
+  $("why").textContent = bad ? plain(bad) : its.why;
+  $("why").classList.toggle("bad", Boolean(bad));
+  if (html !== card) $("next").innerHTML = card = html;
+  $("next").hidden = !its.card;
+  const steps = its.steps ?? [1, 5];
+  step = steps.includes(step) ? step : 5;
+  const by = steps.map(s => `<button data-step="${s}" class="${s === step ? "on" : ""}">${s}°</button>`).join("");
+  if (by !== turns) $("by").innerHTML = turns = by;
+  $("note").textContent = its.note ?? "";
+  const free = its.on && !lost && !sent && !arm.doing && !arm.moves;
+  for (const [name, joint] of Object.entries(arm?.joints ?? {})) row(name, joint, free, its.hot === name);
+  $("log").replaceChildren(...log.filter(e => e.says).slice(-4).map(e => {
+    const li = document.createElement("li"), time = document.createElement("time"), says = document.createElement("span");
+    time.textContent = e.at.slice(11, 16);
+    says.textContent = says.title = plain(e.says);
+    li.append(time, says);
+    return li;
+  }));
+  const known = arm && arm.joints.J1.degrees !== null, seen = $("side").src, doubt = arm?.joints.J2.doubt && arm.joints.J2.by_gravity !== null;
+  $("none").hidden = seen && lost !== "making";
+  $("none").textContent = lost === "making" ? "The simulated arm is being put there" : known ? "" : "The arm has not said yet how it stands";
+  $("arm").classList.toggle("old", lost === "gone" || !known);
+  $("caption").innerHTML = known ? esc(plain(arm.tool)) + "." + (doubt ? " The shoulder is drawn where the arm feels it by gravity." : "") + (over && free ? " <b>Blue: after this step</b>" : "") : "";
+  $("caption").hidden = !known;
+}
+function row(name, joint, free, hot) {
+  const its = rows[name] ??= made(name), round = joint.plus in ROUND, words = round ? [joint.plus, joint.minus] : [joint.minus, joint.plus], signs = round ? [1, -1] : [-1, 1];
+  its.line.classList.toggle("hot", hot);
+  its.part.textContent = big(joint.part);
+  its.buttons.forEach((b, k) => {
+    const word = words[k] ? ROUND[words[k]] ?? big(words[k]) : b.textContent;
+    if (b.textContent !== word) {                               // under the mouse it has to be read first
+      b.classList.toggle("new", b.textContent !== "");
+      b.held = b.classList.contains("new") && (b.matches(":hover") || performance.now() - b.left < 1000);
+      setTimeout(() => b.classList.remove("new"), 3000);
+      b.textContent = word;
+    }
+    b.classList.toggle("round", round);
+    b.title = round && words[k] ? big(words[k]) : "";
+    b.sign = signs[k];
+    b.setAttribute("aria-disabled", b.deaf = !free || b.held);         // not disabled: such a button does not hear in every browser that the mouse has left it
+  });
+  const has = joint.degrees !== null, lost = joint.doubt;
+  its.angle.innerHTML = !has ? "" : degrees(joint.degrees) + (lost ? " ?" : joint.from === null ? "" : `<span class="way"><i style="left:${100 * (joint.degrees - joint.from) / (joint.to - joint.from)}%"></i></span>`);
+}
+function made(name) {
+  const line = document.createElement("div"), part = document.createElement("span"), angle = document.createElement("span"), buttons = [0, 1].map(() => document.createElement("button"));
+  line.className = "joint";
+  angle.className = "angle";
+  for (const b of buttons) {
+    b.left = -1e9;
+    b.onmouseenter = () => { over = {joint: name, button: b}; show(); };
+    b.onmouseleave = () => { over = null; b.held = false; b.left = performance.now(); show(); };
+    b.onclick = () => b.deaf || press("move", {joint: name, by: b.sign * step});
+  }
+  line.append(part, ...buttons, angle);
+  $("joints").append(line);
+  return {line, part, angle, buttons};
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-do],[data-step]");
+  if (!b) return;
+  if (b.dataset.step) step = +b.dataset.step;
+  if (!b.dataset.do) return show();
+  b.disabled = true;
+  press(b.dataset.do, {...(b.dataset.bare && {tool_is_off: true}), ...(b.dataset.pin && {joint: b.dataset.joint, pin_is_in: true})}).finally(() => { card = ""; show(); });
+});
+$("stop").onclick = () => press("stop");
+
+// ---- the picture: again whenever the arm, or the step under the mouse, has changed
+async function draws(id, view, pause) {
+  let shown = "";
+  for (;;) {
+    const blue = over && !over.button.deaf && !arm?.doing ? `&joint=${over.joint}&by=${over.button.sign * step}` : "";
+    const wants = !arm || lost || arm.joints.J1.degrees === null ? "" : JSON.stringify([Object.values(arm.joints).map(j => Math.round(j.degrees * 10)), Math.round(arm.joints.J2.by_gravity ?? 0), arm.joints.J2.doubt, arm.tool, blue]);
+    if (wants && (wants !== shown || arm.moves)) {
+      try {
+        const reply = await fetch(`${API}/arm/picture?view=${view}${blue}`);
+        if (reply.ok) {
+          const url = URL.createObjectURL(await reply.blob()), old = $(id).src;
+          $(id).src = url;
+          await $(id).decode();
+          if (old) URL.revokeObjectURL(old);
+          shown = wants;
+        }
+      } catch { /* look() says it */ }
+    }
+    await new Promise(r => setTimeout(r, pause));
+  }
+}
+
+// ---- the simulated arm's own menu
+async function menu() {
+  try {
+    const its = await ask("/simulated-arm");
+    $("simulated").hidden = false;
+    $("situation").replaceChildren(...Object.entries(its.situations).map(([name, about]) => new Option(big(name), name, false, name === (its.being_made || its.now))));
+    [...$("situation").options].forEach(o => o.title = its.situations[o.value]);
+  } catch { /* a real arm has none */ }
+}
+$("situation").onchange = async e => {
+  refused = "";
+  try { await ask("/simulated-arm", {situation: e.target.value}); } catch (no) { refused = no.message; }
+  look();
+  menu();
+};
+
+(async () => {
+  await look();
+  menu();
+  draws("side", "side", 40);
+  draws("above", "above", 150);
+  for (;;) { await new Promise(r => setTimeout(r, 150)); await look(); }
+})();
+</script>
+</body>
+</html>

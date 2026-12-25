@@ -21,6 +21,7 @@ import numpy as np
 
 import change_check
 import limits_check
+import situations
 from bus_check import standing
 from control_board import build
 from limits_check import SHOULDER, arm_model
@@ -51,9 +52,9 @@ class Client:
         line = HTTPConnection(serve.HERE, self.server.port, timeout=60)
         line.request(method, path, body if body is None or isinstance(body, str) else json.dumps(body), headers)
         reply = line.getresponse()
-        text = reply.read().decode("utf-8")
+        got, kind = reply.read(), reply.getheader("Content-Type")
         line.close()
-        return reply.status, json.loads(text) if reply.getheader("Content-Type").startswith("application/json") else text
+        return reply.status, got if kind.startswith("image/") else json.loads(got) if kind.startswith("application/json") else got.decode("utf-8")
 
     def arm(self, wait=0):
         return self.sends("GET", f"{ARM}?wait={wait}")[1]
@@ -72,28 +73,13 @@ class Client:
         self.runs.join(20)
 
 
-def arm_in_doubt(zero, pose=(0.0, -60.0, 90.0, 0.0, 40.0, 0.0), pause=0.0005, port=0):
-    """An arm whose shoulder says that it stands `zero` degrees in front of where it does, elbow up."""
-    arm, board, _, _ = limits_check.person_at(zero, np.array(pose))
-    return arm, board, serve.Server(board.link, lambda: arm.clock.run(0.005), True, port, pause)
-
-
-def arm_in_a_holder(name="hotend", says="shutting the hotend's lock ring", after=1.1, pause=0.0005, port=0):
-    """An arm that was stopped in the middle of taking a tool, its ring half turned."""
-    there, since = change_check.ready(name), [None]
-
-    def stop(change):
-        since[0] = there.arm.clock.now if change.says == says and since[0] is None else since[0]
-        if since[0] is not None and there.arm.clock.now - since[0] >= after and there.board.state == "on":
-            there.board.stop()
-    change_check.go(there, name, meanwhile=stop)
-    there.arm.clock.run(1.0)
-    return there, serve.Server(there.board.link, lambda: there.arm.clock.run(0.005), True, port, pause)
+def serves(arm, board):
+    return Client(serve.Server(board.link, lambda: arm.clock.run(0.005), True, 0, 0.0005))
 
 
 # ---- what is found at the address
 def every_door_leads_in():
-    client = Client(serve.simulated(0, 0.0005))
+    client = Client(serve.simulated(0))
     sends = client.sends
     root, guide = sends("GET", "/"), sends("GET", serve.ITS_GUIDE)
     index, schema = sends("GET", serve.INDEX)[1], sends("GET", serve.SCHEMA)[1]
@@ -101,8 +87,8 @@ def every_door_leads_in():
         "the bare address names the guide, the index and the schema, and says that the arm is a simulated one")
     lost = [sends("GET", "/api"), sends("GET", "/api/v1/move"), sends("POST", "/api/v1/stop", {})]
     say(all(s == 404 and serve.INDEX in e["error"]["message"] for s, e in lost), f"a guessed path is answered with the way in: {lost[1][1]['error']['message']}")
-    say(list(index["paths"]) == list(schema) and all(sends("GET", p)[0] == 200 for p in index["paths"]) and all(sends("GET", f"{serve.SCHEMA}?path={p}")[1] == {p: schema[p]} for p in schema),
-        f"each of the {len(schema)} paths of the index can be read, and has its part of the schema")
+    say(list(index["paths"]) == list(schema) and all(sends("GET", p)[0] == (409 if p == serve.PICTURE else 200) for p in index["paths"]) and all(sends("GET", f"{serve.SCHEMA}?path={p}")[1] == {p: schema[p]} for p in schema),
+        f"each of the {len(schema)} paths of the index can be read, and has its part of the schema; the picture once the arm knows how it stands")
     state = client.arm()
     say(list(state) == list(schema[ARM]["reply"]) and set(state["can_now"]) | set(state["not_now"]) == set(serve.ACTIONS), "the arm's state has the fields that the schema describes, in its order, and says of each action whether it may be now")
 
@@ -115,13 +101,13 @@ def every_door_leads_in():
         except (AssertionError, serve.No) as why:
             wrong.append(f"{method} {path} {example} {why}")
     names = set(re.findall(r"`([a-z_]+)`", guide[1]))
-    wrong += sorted(names - set(state) - {"who"})
+    wrong += sorted(names - set(state) - set(state["joints"]["J1"]) - {"who"})
     say(not wrong and len(names) > 5 and len(guide[1].encode("utf-8")) < MOST, f"every path, example and field that the guide names is there, and it is {len(guide[1].encode('utf-8'))} bytes long, {MOST} at most{'; not there: ' + ', '.join(wrong) if wrong else ''}")
     client.ends()
 
 
 def nothing_wrong_is_taken():
-    client = Client(serve.simulated(0, 0.0005))
+    client = Client(serve.simulated(0))
     sends, move = client.sends, f"{ARM}/move"
     early = sends("POST", move, {"joint": "J1", "by": 5})
     say(early[0] == 409 and early[1]["error"]["code"] == "not_now" and "not switched on" in early[1]["error"]["message"], f"what cannot be now is refused with the reason: {early[1]['error']['message']}")
@@ -153,7 +139,7 @@ def nothing_wrong_is_taken():
 
 
 def it_is_stopped():
-    client = Client(serve.simulated(0, 0.0005))
+    client = Client(serve.simulated(0))
     good = not client.asks("set-up", who="a check") and not client.asks("switch-on", who="a check")
     status, begun = client.sends("POST", f"{ARM}/move", {"joint": "J1", "by": -60, "who": "a check"})
     held = []
@@ -179,21 +165,57 @@ def it_is_stopped():
     client.ends()
 
 
+# ---- the page
+def the_page():
+    """What it asks for, reads and says is there. How it looks, a person has to see: python Software/serve.py --open"""
+    client = Client(serve.simulated(0))
+    sends = client.sends
+    status, page = sends("GET", "/", Accept="text/html,*/*;q=0.8")
+    page = page[page.index("<body>"):]
+    state, joint = set(by_hand.STATE), set(client.arm()["joints"]["J1"])
+    asks = set(re.findall(r'data-do="([^"$]+)"', page)) | set(re.findall(r'press\("([^"]+)"', page))
+    reads, of_joint = set(re.findall(r"\barm\??\.([a-z_]+)", page)), set(re.findall(r"\bjoint\.([a-z_]+)", page))
+    wrong = sorted({a for a in asks if f"{ARM}/{a}" not in serve.ACTIONS} | reads - state | of_joint - joint | set(re.findall(r"by_hand|\bJSON-RPC\b|https?://", page)))
+    say(status == 200 and len(asks) >= 5 and len(reads) > 10 and not wrong, f"a browser gets the page. The {len(asks)} things it asks for and the {len(reads | of_joint)} fields it reads are all there{': not ' + ', '.join(wrong) if wrong else ''}")
+    early = sends("GET", serve.PICTURE)
+    good = not client.asks("switch-on")
+    ways = {name: (j["plus"], j["minus"]) for name, j in client.arm()["joints"].items()}
+    before = client.arm()["tool_face"]
+    good = good and not client.asks("move", joint="J3", by=6)
+    after, says = client.arm()["tool_face"], client.arm()["done"]
+    went = {"up": after["up"] - before["up"], "out": after["out"] - before["out"]}
+    went = {**went, "down": -went["up"], "in": -went["out"]}[ways["J3"][0]]
+    say(good and went > 10 and f"turned {ways['J3'][0]} by 6°" in says and ways["J1"] == by_hand.ROUND, f"at its rest pose, switched on with one request, the elbow takes the tool {went} mm {ways['J3'][0]}, as the word on it says")
+    pictures = [sends("GET", f"{serve.PICTURE}{how}") for how in ("", "?joint=J1&by=20", "?view=above", "?view=above&joint=J1&by=20")]
+    say(early[0] == 409 and [s for s, _ in pictures] == [200] * 4 and all(p[:2] == b"\xff\xd8" for _, p in pictures) and len({p for _, p in pictures}) == 4, "it is drawn from its side and from above, with and without a step in blue; not before it knows how it stands")
+    known, no = sends("GET", serve.SIMULATED)[1]["situations"], sends("POST", serve.SIMULATED, {"situation": "on the moon"})
+    begun = sends("POST", serve.SIMULATED, {"situation": "wrong zero"})
+    meanwhile = sends("GET", ARM)
+    while sends("GET", serve.SIMULATED)[1]["being_made"]:
+        time.sleep(0.1)
+    there, pin = client.arm(), client.asks("take-zero", joint="J2", pin_is_in=True)
+    say(set(known) == set(situations.SITUATIONS) and no[0] == 400 and begun[0] == 200 and meanwhile[0] in (200, 503) and there["joints"]["J2"]["doubt"] == "in doubt" and "40° to go, down" in pin,
+        f"the simulated arm can be put into {len(known)} situations, and its zero pin goes in only where a real one would: {pin}")
+    client.ends()
+
+
 # ---- what a person needs it for
 def to_the_zero_pin():
-    arm, board, server = arm_in_doubt(-25.0)
-    client = Client(server)
+    arm, board = situations.with_a_wrong_zero(-25.0, (0.0, -60.0, 90.0, 0.0, 40.0, 0.0))
+    client = serves(arm, board)
     set_up = client.asks("set-up")
     zero, face = client.arm()["zero"], client.arm()["tool_face"]
     plain, alone, not_yet = client.asks("switch-on"), client.asks("switch-on-weak"), client.asks("switch-on-weak", tool_is_off=False)
     say(not set_up and "in doubt" in zero and face is None and "in doubt" in plain and "tool_is_off is needed" in alone and "a person at the arm" in not_yet and standing(arm),
         f"a shoulder that is 25 degrees out: not switched on as usual, nor weak without a person's word: {alone}")
     good, steps = not client.asks("switch-on-weak", tool_is_off=True), 0
+    word, elbow = lambda: client.arm()["joints"]["J2"]["plus"], lambda: 1000 * float(arm.data.body("link3").xpos[2])
+    was, first = elbow(), word()
     while good and steps < 40 and abs(arm.angles()[SHOULDER]) > 0.1:
         steps += 1
         good = not client.asks("move", joint="J2", by=round(float(np.clip(-arm.angles()[SHOULDER], -by_hand.BLIND, by_hand.BLIND)), 2))
     client.asks("stop")
-    say(good and abs(arm.angles()[SHOULDER]) < 0.2 and board.state == "stopped", f"weak, it goes to its zero pin over HTTP in {steps} moves, stands {abs(arm.angles()[SHOULDER]):.2f} degrees from it, and is put onto its brakes")
+    say(good and abs(arm.angles()[SHOULDER]) < 0.2 and board.state == "stopped" and (first, word()) == ("out", "down") and was - elbow() > 100, f"weak, it goes to its zero pin over HTTP in {steps} moves, first {first} and then {word()} as it says, stands {abs(arm.angles()[SHOULDER]):.2f} degrees from it, and is put onto its brakes")
     alone = client.asks("take-zero", joint="J2")
     went = client.asks("take-zero", joint="J2", pin_is_in=True)
     says = client.arm()
@@ -204,19 +226,19 @@ def to_the_zero_pin():
 
 
 def out_of_a_holder():
-    there, server = arm_in_a_holder()
-    ring, client = there.ring, Client(server)
+    there = situations.taking()
+    ring, client = there.ring, serves(there.arm, there.board)
     first = client.arm()
     began = there.arm.clock.now
-    went = client.asks("set-up") or client.asks("switch-on") or client.asks("lead-out")
+    went = client.asks("lead-out")
     took, last = there.arm.clock.now - began, client.arm()
     client.ends()
-    well = first["arm"] == "stopped" and not went and change_check.at_rest(there) and not change_check.fell(there) and last["arm"] == "on" and first["place"] == "in or over the hotend's holder" and last["place"] == "the rest pose" and "stays in its holder" in last["done"]
+    well = first["arm"] == "stopped" and not went and change_check.at_rest(there) and not change_check.fell(there) and last["arm"] == "on" and first["holder"] == "hotend" and not last["holder"] and last["at_rest"] and "stays in its holder" in last["done"]
     again, _, _ = change_check.go(there, "hotend")
-    say(well and again.done and there.locked, f"stopped with the lock ring at {abs(ring):.0f} of 30 degrees: led out over HTTP in {took:.0f} s, and the next change goes well. It says: {last['done']}{'; ' + went if went else ''}{'; ' + again.failed if again.failed else ''}")
+    say(well and again.done and there.locked, f"stopped with the lock ring at {abs(ring):.0f} of 30 degrees: led out over HTTP in {took:.0f} s with nothing else asked for, and the next change goes well. It says: {last['done']}{'; ' + went if went else ''}{'; ' + again.failed if again.failed else ''}")
 
 
-CHECKS = [every_door_leads_in, nothing_wrong_is_taken, it_is_stopped, to_the_zero_pin, out_of_a_holder]
+CHECKS = [every_door_leads_in, nothing_wrong_is_taken, it_is_stopped, the_page, to_the_zero_pin, out_of_a_holder]
 
 
 def found(k):
@@ -234,7 +256,7 @@ def main() -> int:
     arm_model.meshes.parts()
     for program in build.PROGRAMS:
         build.pc(program)
-    with ProcessPoolExecutor(5) as pool:
+    with ProcessPoolExecutor(len(chosen)) as pool:
         for lines in pool.map(found, chosen):
             for good, line in lines:
                 bad += not good

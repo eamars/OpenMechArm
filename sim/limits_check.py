@@ -671,9 +671,9 @@ def person_moves_a_good_arm():
     hand.do("stop")
     took = until(arm, lambda: standing(arm))
     arm.clock.run(0.3)
-    say(moves and "busy" in busy and took < 0.65 and hand.done and hand.state()["arm"] == "stopped" and hand.may("set up") == "" and "set up first" in hand.may("switch on"),
-        f"asked to stop on its way it is on its brakes after {took:.2f} s, and has to be set up again")
-    say(not asks("set up") and not asks("switch on") and not asks("move", joint="J1", by=-5), "set up and switched on again it goes on")
+    say(moves and "busy" in busy and took < 0.65 and hand.done and hand.state()["arm"] == "stopped" and "not switched on" in hand.may("move"),
+        f"asked to stop on its way it is on its brakes after {took:.2f} s")
+    say(not asks("switch on") and not asks("move", joint="J1", by=-5), "switched on again, which sets its joints up first, it goes on")
 
 
 def loses(board, port, now):
