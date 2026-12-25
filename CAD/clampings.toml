@@ -195,7 +195,7 @@ right = "+y"
 held = "vice, on the block's lowest 12 mm, which go in the third clamping"
 jaw = [[[440.0, -55.0, 125.0], [497.0, 25.0, 150.5]], [[440.0, -55.0, 231.5], [497.0, 25.0, 257.0]]]
 rest = [[[440.0, -55.0, 155.0], [484.5, 25.0, 227.0]]]
-cut = [{ rough = 20, to = 498.5 }, { floors = 20, to = 502.0 }, "holes", { slopes = 20, to = 498.8 }, { walls = 20, to = 498.7 }]
+cut = [{ rough = 20, to = 498.5 }, { floors = 20, to = 502.0 }, "holes", { slopes = 20, to = 498.8 }, { walls = 20, to = 498.7 }, { walls = 20, start = 515.0, to = 510.0 }]
 
 [[wrist-bracket-1.clamping]]
 up = "-y"

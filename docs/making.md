@@ -27,7 +27,7 @@ It fails when a tool cuts into the part, a tool or its holder meets a jaw, a hol
 
 ## Clampings
 
-Approved by the master coordinator for the owner, who may change any of them. Wrist bracket 1 is approved as it is held; its shape still changes (below). Minutes are cutting and tool changes. Ø is left out: "mill 20" is a 20 mm end mill. Every clamping with holes also has a centre drill.
+Approved by the master coordinator for the owner, who may change any of them. Minutes are cutting and tool changes. Ø is left out: "mill 20" is a 20 mm end mill. Every clamping with holes also has a centre drill.
 
 | Part, block in mm | Clamping | How it is held | Tools | Minutes | Approved, 2026-12-25 |
 |---|---|---|---|---|---|
@@ -43,7 +43,7 @@ Approved by the master coordinator for the owner, who may change any of them. Wr
 | **Shoulder bracket,** 127 x 116 x 85 | 1. Over the front: the upright's outline and front, its holes | Vice, on the block's lowest 23 mm | mill 20, 10, 4; drill 6.8, 3.8, 3.4; ream 4; tap M8 | 16 | yes |
 | | 2. Over the back: where the shoulder joint goes in, the inside | Vice, on the upright's two sides. It lies on its milled front | mill 20; drill 9, 2.5; tap M3 | 18 | yes |
 | | 3. Over the underside: the seat on the base joint, the opening for wires | Upside down in the vice by its upright, the milled front on the fixed jaw, two blocks under the foot | mill 20, 10, 6, 3; drill 3.4, 2.5; tap M3 | 16 | yes |
-| **Wrist bracket 1,** 108 x 100 x 81 | 1. Over the inside of the angle: both plates' inner faces, the screws to J4 | Vice, on the block's lowest 12 mm | mill 20, 6, 4; drill 10, 6.5, 3.4, 2.5; tap M3 | 21 | yes |
+| **Wrist bracket 1,** 108 x 100 x 81 | 1. Over the inside of the angle: both plates' inner faces, the screws to J4 | Vice, on the block's lowest 12 mm | mill 20, 6, 4; drill 10, 6.5, 3.4, 2.5; tap M3 | 20 | yes |
 | | 2. Over the underside: where J5 goes in, the opening for wires | Vice, on the plate for J4, its milled inner face on the fixed jaw, a block under the plate for J5 | mill 20, 10, 6; drill 3.8, 3.4, 2.5; ream 4; tap M3; bevel | 10 | yes |
 | | 3. Over the back: the seat on J4, the zero pin's slot | Vice, on the straight sides of the plate for J5. It lies on its milled inner face | mill 20, 10, 3 | 4 | yes |
 | **Wrist bracket 2,** 106 x 93 x 81 | 1. Over the upper side: both plates' shape, the screws to J5 | Vice, on the block's lowest 3.5 mm | mill 20, 6, 4; drill 10, 3.4, 2.5; tap M3 | 13 | yes |
@@ -58,20 +58,18 @@ Approved by the master coordinator for the owner, who may change any of them. Wr
 | | 2. Over the back: the seat on J6, the room for the lock ring, the three posts | Soft jaws bored to the rim's 82 mm, 4.9 mm high on it. It lies on its milled front | mill 20, 10, 4 | 28 | yes |
 | **Tool plate,** 98 x 98 x 8 | 1. Over the back: the middle, the balls' seats, the pockets for the gripper motor's screws, all holes, then the outline | On an aluminium plate. Four straps, then three M3 screws through its own M4 threads | mill 10, 6, 4; drill 5, 3.4, 3.3, 2.5; tap M6, M4, M3; cone 90° | 21 | yes |
 
-Thirteen parts, 26 clampings, 378 minutes of cutting.
+Thirteen parts, 26 clampings, 377 minutes of cutting.
 
-**Not settled:** new hard stops for the base and the shoulder may change the base top, the shoulder bracket and the upper arm, and the base plate still gets threads. A part whose metal changes goes through CAM again.
+**Not settled:** the shoulder's new hard stop may change the shoulder bracket and the upper arm, and the base plate still gets threads. A part whose metal changes goes through CAM again.
 
 A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only metal that is cut away later.
 
 ## What it shows, part by part
 
-**All of them can be made as drawn, but for two small corners of wrist bracket 1.** No clamping can be saved without giving something else up.
+**All of them can be made as drawn.** No clamping can be saved without giving something else up.
 
 | Part | What it shows | What would help |
 |---|---|---|
-| Wrist bracket 1 | The bevel round the plate for J4 runs into the rounding at the plate for J5 and ends in two sharp inner corners. No round cutter gets into them; 4 mm³ stay in each. | Let the bevel end as the 20 mm cutter leaves it, with a radius of 10 |
-| Shoulder bracket | The groove between the ring underneath and the stop block is 7.5 mm wide, so it needs a 6 mm end mill | At 10.5 mm the 10 mm one, which is there anyway, does it: one tool and a few minutes |
 | Shoulder bracket, upper arm, base top | The 9 mm holes over the M8 threads are drawn with a flat floor. They only let the screw pass. In the shoulder bracket they lie 66 mm down, where only a drill reaches | A note on the drawing: "drill point allowed". Then a common drill does it |
 | Upper arm | Twelve recesses 1 mm deep, round the elbow's screws on the inner face, are the only work there for the 4 mm end mill | They stay: with them 5 mm of each screw hold in the joint instead of 4 |
 | Upper arm | The zero pin's slot lies close beside the pad, so the 3 mm end mill has to stand 14 mm out; JLC's table says 12 | Nothing to change: the slot is 5 mm deep and the cut is light |
@@ -88,20 +86,20 @@ A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only m
 
 ## For the shop drawings
 
-What the runs of 2026-12-25 add, for the eight parts whose metal is settled. How tight each place has to be is in [`accuracy.md`](accuracy.md), and what holds for all parts in [`mechanics.md`](mechanics.md), "Notes for the shop drawings"; neither is repeated here. How a part is held stays the shop's business: the drawing asks for the result. A number in brackets is the clamping, in the table above, that showed the point.
+What the runs of 2026-12-25 add, for the ten parts whose metal is settled. How tight each place has to be is in [`accuracy.md`](accuracy.md), and what holds for all parts in [`mechanics.md`](mechanics.md), "Notes for the shop drawings"; neither is repeated here. How a part is held stays the shop's business: the drawing asks for the result. A number in brackets is the clamping, in the table above, that showed the point.
 
 | Part | Cut last, and what it has to be true to | What else the drawing says |
 |---|---|---|
+| Base top | Nothing. Both faces stay as supplied | The base joint's pocket, all holes and the outline come from one clamping, which keeps them true to each other. It is never turned over, so the edges of its upper side are broken by hand |
 | Forearm | The seat on the elbow joint (2): parallel to the bar's milled inner face, square to the fork's end (both 1). Not to the fork's two supplied faces | The zero pin's slot (2) points at the middle of the Ø11 bore (1), so that bore is found again after turning over. The fork's free ends are not pressed together: a normal vice force bends them by 0.05 mm or more (2). No marks on the finished seat: it stands against an angle plate while the end is drilled (3) |
 | Forearm end wall | Nothing. The front (2) only sets the thickness | J4's seat, the tongue and all holes come from one clamping (1), which is what keeps them true to each other. They are not split over two |
+| Wrist bracket 1 | J5's pocket (2) and the seat on J4 (3): square to each other. Both are cut from the inner face of the plate for J4 (1): first it stands against the fixed jaw, then the part lies on it. So that face is clean each time | Never clamped across the pocket for J5. The zero pin's slot in the seat (3) points at the middle of the Ø11 bore (1), which is found again |
 | Wrist bracket 2 | J6's pocket (2) and the seat on J5 (4): square to each other. For each the part lies on a face from the first clamping, so it is these two faces that have to be square, and they are measured before going on (1) | J6's screw holes and pin hole (3) are placed from its pocket (2), which is found again. The screws have 0.4 mm of play; the pin hole 0.05 mm off turns J6's zero by 0.1°, which calibration takes out. The slot in the seat on J5 (4) points at the middle of the Ø11 bore (1). J6's pocket lies 94 mm down: the shop says which tool it takes (2) |
 | Tool holder, plate | Nothing. The underside (2) is only cut flat | Recess, studs and holes come from one clamping (1). The two arms are not pressed together while the underside is cut (2) |
 | Tool holder, foot | Nothing. Both faces stay as supplied | It is never turned over, so the edges of its upper side are broken by hand |
 | Lock ring | The ramps and the seats for the screws' heads. Their depth counts from the ring's own back face, which is not cut: so the zero for heights is taken there, not on the plate under it | The end mill leaves the ramps in steps of 0.05 mm: smoothed along the way of the heads. Outline and openings may be cut by laser or water jet, if the slots keep their places. The ring is never turned over, so the edges of its front are broken by hand |
 | Tool flange | The seat on J6 (2): parallel to the milled front it lies on (1). It is cut while jaws press on a rim 5.6 mm thick, so they hold it lightly for the last cut, and its flatness is measured with the part out of the jaws | Each of the three posts (2) stands round a thread cut from the front (1). So the middle is found again from the Ø11 bore, and the angle from one of the three Ø10.5 holes. The bevel at the mouth of the camera wires' slot is made by hand: the mouth is 4.9 mm wide, and even a 3 mm bevel cutter reaches only 2 of the 3.4 mm the wires cover (1) |
 | Tool plate | The balls' seats. Their depth counts from the plate's own back face, which is not cut: so the zero for heights is taken there | Seats, threads and outline come from one clamping. It is never turned over, so the edges of its front are broken by hand |
-
-Of a part not settled yet: wrist bracket 1 is never clamped across the pocket for J5.
 
 ## The order of assembly: what still changes
 
