@@ -1,9 +1,9 @@
-"""What carries our own boards on the arm, all printed: a carrier behind the shoulder joint, one on the upper arm, and two kinds of spacer.
+"""What carries our own boards on the arm, all printed: a carrier behind the shoulder joint, one on the upper arm, a holder on the hotend tool, and two kinds of spacer.
 
 Drawn without Fusion: python CAD/trials/trials.py draw writes the STEP files. python CAD/carriers/try_carriers.py checks them against the real boards,
 wires, screws and skin, and bends them. arm/bought.toml has a plain box for every limb of them, for whatever moves past.
 
-Frame, in mm: the carriers lie in the arm's own frame, zero pose. A spacer stands on z = 0.
+Frame, in mm: the carriers lie in the arm's own frame, zero pose; the hotend's holder in the nozzle's (arm/bought.toml). A spacer stands on z = 0.
 
   T board carrier shoulder   on the rear edge of the shoulder bracket's foot, three screws. A foot, on it a low wall that keeps the wires against the joint's
                              back, and a column behind each of the board's two screws; one of them goes on up to a fork at the joint's bore. A cable tie at
@@ -11,6 +11,9 @@ Frame, in mm: the carriers lie in the arm's own frame, zero pose. A spacer stand
                              out at 45 degrees, so it needs no support, but a brim
   T board carrier elbow      on four threads of the upper arm's outer face: a bridge over the wires. Printed lying on its feet, so its layers lie flat on the
                              arm; between the two columns it bridges 17 mm
+  hotend board holder        on the cooling fan's face, under the heads of its two upper screws: a flat bar past the board's edge, which leaves the fan's inlet
+                             open, and a leg behind each of the board's two screws. A tie goes through the groove below the bar and holds the wires that
+                             cross on it. Printed lying on the face that touches the fan
   board spacer 4, 10         round, under the board at the base and under the control board. Their chamfer goes to the metal: they may be no wider than 7
 
 The board's screws, M3 x 10, cut their own thread into the plastic.
@@ -28,7 +31,7 @@ import parts_fusion as pf  # noqa: E402
 
 importlib.reload(pf)
 
-PARTS = ["T board carrier shoulder", "T board carrier elbow", "board spacer 4", "board spacer 10"]
+PARTS = ["T board carrier shoulder", "T board carrier elbow", "hotend board holder", "board spacer 4", "board spacer 10"]
 CLEAR, TAP, HEAD = 3.4, 2.8, 6.0            # M3: free, cut straight into plastic, its head
 UNDER_HEAD = 4.0                            # plastic under a head that holds a carrier: 6 of an M3 x 10 is in the metal
 HOLES_IN_BOARD = [(-19.0, 6.7), (19.0, 6.7)]        # the T board's, in its own frame (Hardware/boards/t-board)
@@ -61,6 +64,16 @@ POST = dict(x=(188.4, 200.6), top=97.6)     # between the two heads, a key's way
 BRIDGE = (88.0, 91.0)                       # y: over the wires, which reach 85.6
 ELBOW_BACK = 102.6                          # the board's back is at 102.7; on the printer's 0.2 mm grid
 ELBOW_HOLES = [(198.3, 210.0), (198.3, 172.0)]                      # x, z
+
+# ---------------------------------------------------------------- hotend: the nozzle's frame; it lies on the cooling fan and grows along -y
+FAN, HOLDER, HOTEND_BACK = -37.9, 6.0, -44.5        # y of the fan's face; thickness; y of the board's back, which touches it only round the screws
+UNDER_FAN_HEAD = 3.0                        # an M3 x 30 then is 5 in the toolhead's plate; its head ends level with the bar
+BAR = dict(x=(-29.4, 18.2), z=(-7.4, -2.0))         # between the board's edge and the fan's inlet
+PADS = dict(x=[(-29.4, -16.6), (10.2, 18.2)], z=1.0)                # its ends are wider, beside the inlet: the wider they stand, the stiffer
+FAN_SCREWS = [(-20.7, -4.8), (14.3, -4.8)]          # x, z
+HOTEND_HOLES = [(-26.0, -11.95), (12.0, -11.95)]    # x, z
+LEG = 6.8                                   # wide, as what touches the board there may be. The coil begins 0.8 beside the left one
+GROOVE = dict(x=(-9.0, -6.0), deep=1.4)
 
 
 def _bed(solid, lo, hi, k):
@@ -146,6 +159,25 @@ def elbow():
     return s
 
 
+def hotend():
+    s, top = pf.Solid(), FAN - HOLDER
+    lie = [([x0, z0], [x1, z1]) for (x0, x1), z0, z1 in ((BAR["x"], *BAR["z"]), *((x, BAR["z"][0], PADS["z"]) for x in PADS["x"]))]
+    lie += [([x - LEG / 2, z - LEG / 2], [x + LEG / 2, BAR["z"][1] - 1]) for x, z in HOTEND_HOLES]
+    for (x0, z0), (x1, z1) in lie:
+        limb = pf.rounded([x0, top, z0], [x1, FAN, z1], 1, CORNER)
+        for at, way, along, long in (([x0, 0, 0], [1.0, 0, 0], 2, z1 - z0), ([x1, 0, 0], [-1.0, 0, 0], 2, z1 - z0), ([0, 0, z0], [0, 0, 1.0], 0, x1 - x0), ([0, 0, z1], [0, 0, -1.0], 0, x1 - x0)):
+            pf.chamfer_edge(limb, [(x0 + x1) / 2 if along == 0 else at[0], FAN, (z0 + z1) / 2 if along == 2 else at[2]], way, [0.0, -1.0, 0.0], BED, long)
+        s.add_solid(limb)
+    for x, z in HOTEND_HOLES:
+        s.add_cyl([x, FAN - 1, z], [x, HOTEND_BACK, z], LEG)
+        s.cut_cyl([x, FAN + 1, z], [x, HOTEND_BACK - 1, z], TAP)
+    for x, z in FAN_SCREWS:
+        s.cut_cyl([x, FAN + 1, z], [x, top - 1, z], CLEAR)
+        s.cut_cyl([x, FAN - UNDER_FAN_HEAD, z], [x, top - 2, z], HEAD)
+    s.cut_box([GROOVE["x"][0], FAN + 1, BAR["z"][0] - 1], [GROOVE["x"][1], FAN - GROOVE["deep"], BAR["z"][1] + 1])
+    return s
+
+
 def spacer(high):
     """Chamfered below, where it stands on the metal: what is squeezed out of the first layer would come near a board's copper."""
     s = pf.Solid()
@@ -158,5 +190,5 @@ def spacer(high):
     return s
 
 
-MAKE = {"T board carrier shoulder": shoulder, "T board carrier elbow": elbow, "board spacer 4": lambda: spacer(4.0), "board spacer 10": lambda: spacer(10.0)}
+MAKE = {"T board carrier shoulder": shoulder, "T board carrier elbow": elbow, "hotend board holder": hotend, "board spacer 4": lambda: spacer(4.0), "board spacer 10": lambda: spacer(10.0)}
 UNDER = {"board spacer 4": "T board, base", "board spacer 10": "control board"}         # which board stands on it

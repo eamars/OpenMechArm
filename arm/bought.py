@@ -195,8 +195,8 @@ def shapes(fitted=(), folder=HERE):
                              mouth=(joints[s["mouth"]]["spec"]["bore_d"], HOLES[s["mouth"]], dims.WIRE_EDGE) if "mouth" in s else None)
         if "board" in s:
             *shape["board"], shape["shown"] = _board(s["board"], s["name"], places)
-        if "printed" in s:              # drawn as it lies on the arm; shown with the first of its boxes
-            shape["printed"], shape["board"] = s["printed"], (s["printed"], np.zeros(3), np.eye(3))
+        if "printed" in s:              # drawn in the frame its boxes are given in; shown with the first of them
+            shape["printed"], shape["board"] = s["printed"], (s["printed"], o, r)
             shape["shown"] = s["printed"] not in {q.get("printed") for q in out}
         out.append(shape)
     return out

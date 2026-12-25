@@ -3,8 +3,9 @@
 Run:  python CAD/carriers/try_carriers.py          (half a minute)
 
 1. Outlines: the boxes that arm/bought.toml has for them, against which everything else is checked, cover the drawn parts.
-2. Screws: their holes lie on the metal's threads (CAD/mounts.py) and under the holes of the real board, and the board lies on them alone.
-3. Shaking: how fast a board with its plugs shakes on its carrier by itself. A motion sensor sits on it, which is to see shaking up to 50 a second
+2. Screws: their holes lie on the metal's threads (CAD/mounts.py; the hotend's plate is not drawn yet) and under the holes of the real board, and the board
+   lies on them alone.
+3. Shaking: how fast a board with its plugs shakes on its carrier by itself, and for the hotend's, what its motion sensor reads too much. A motion sensor sits on it, which is to see shaking up to 50 a second
    (docs/developments_plans/ADR-001-hardware_stack): the slower the carrier, the more it adds to that.
 
 Stiffness of the print and what hangs on a board are assumed, see below. The board counts as stiff, the metal too.
@@ -26,6 +27,7 @@ import solids  # noqa: E402
 
 ABS_E = 1800.0          # MPa, printed ABS (assumed; the moulded one has 2200)
 HANGS = 0.030           # kg: a T board, its plugs and lugs (arm/bought.toml); their wires hang elsewhere
+HOTEND = dict(kg=0.036, size=(46.0, 44.0, 14.0), middle=(0.0, 0.0, 3.0), sensor=(13.6, 18.0, 0.0))    # the hotend's board, plugs and wires' ends (assumed), as a plate; its motion sensor, on the board
 SEEN, ADDS = 50.0, 0.05         # a second, and the share of such a shaking that the carrier may add (ADR-001, "How it is held"). It means 230 a second or more by itself
 OVER = 0.1              # mm a drawn part may stand out of its boxes
 SCREWS = {"T board carrier shoulder": ("shoulder bracket", ("wire clamp, shoulder bracket's foot", "T board carrier, shoulder, foot"), "T board, shoulder"),
@@ -33,6 +35,7 @@ SCREWS = {"T board carrier shoulder": ("shoulder bracket", ("wire clamp, shoulde
 
 
 SCREWS_IN = {part: things for part, things, _ in SCREWS.values()}
+ON_FAN = "hotend board holder"
 
 
 def rod(at, way, start, end, d):
@@ -40,11 +43,18 @@ def rod(at, way, start, end, d):
     return solids.cylinder(at + start * way, at + end * way, d)
 
 
+def on_arm(shape, s):
+    """From the frame it is drawn in to where it is on the arm."""
+    _, at, axes = s["board"]
+    return solids.placed(shape, np.column_stack([axes, at]))
+
+
 def outline(name, shape, there):
     """What stands out of its boxes, mm³."""
-    for s, _ in there.values():
-        if s.get("printed") == name:
-            shape = solids.cut(shape, solids.block(s["at"], s["axes"], s["size"] + 2 * OVER) if s["kind"] == "box" else solids.cylinder(*s["ends"], s["d"] + 2 * OVER))
+    boxes = [s for s, _ in there.values() if s.get("printed") == name]
+    shape = on_arm(shape, boxes[0])
+    for s in boxes:
+        shape = solids.cut(shape, solids.block(s["at"], s["axes"], s["size"] + 2 * OVER) if s["kind"] == "box" else solids.cylinder(*s["ends"], s["d"] + 2 * OVER))
     left = solids.volume(shape)
     return [f"{left:.1f} mm³ of it stand out of its boxes in arm/bought.toml"] if left > 0.05 else []
 
@@ -57,9 +67,14 @@ def screws(shape, part, things, board):
             for at in m[6]:
                 if solids.common(shape, rod(at, m[5], -40.0, 1.0, 3.0)) > 0.01 or solids.common(shape, rod(at, m[5], -4.0, 0.0, 5.0)) < 20.0:
                     wrong.append(f"no hole at the thread {at} of the {part}")
-    lies = solids.own_board(board)
+    return wrong + lies_on(shape, board, cf.HOLES_IN_BOARD)
+
+
+def lies_on(shape, board, holes):
+    """The board's holes over those for its screws, and the board on the rings round them alone."""
+    wrong, lies = [], solids.own_board(board)
     name, at, axes = board["board"]
-    for x, y in cf.HOLES_IN_BOARD:
+    for x, y in holes:
         hole, into = at + axes @ [x, y, 0.0], -axes[:, 2]
         if solids.common(lies, rod(hole, into, -9.0, 1.0, 3.0)) > 0.01 or solids.common(lies, rod(hole, into, -1.0, 0.0, 5.0)) < 5.0:
             wrong.append(f"the {name} has no hole at {hole.round(1).tolist()}")
@@ -93,6 +108,33 @@ def shaking(name, part, things, board):
     return float(np.linalg.eigvalsh((give + give.T) / 2).max()) * HANGS * 9.81
 
 
+def on_the_fan(shape, holder, board):
+    """The hotend's: how fast the slowest way is in which its board shakes, a second, and how much too much its motion sensor reads at SEEN a second, in the worst
+    direction. The fan and what it is screwed to count as stiff; the holder is held where its two screws press it on the fan, 7 wide: the fan has
+    only a small lug there."""
+    x, tets = fea.mesh([f"carriers/{ON_FAN.replace(' ', '-')}.step"], 2.0, finest=3)
+    out = np.array([0.0, 1.0, 0.0])
+    held = np.concatenate([fea.on_face(x, np.array([u, cf.FAN, w]), out, 0, 7.0, tol=0.05) for u, w in cf.FAN_SCREWS])
+    moved = np.concatenate([fea.on_face(x, np.array([u, cf.HOTEND_BACK, w]), out, cf.TAP, cf.LEG, tol=0.1) for u, w in cf.HOTEND_HOLES])
+    if len(held) < 20 or len(moved) < 20:
+        raise RuntimeError(f"{ON_FAN}: faces not found ({len(held)} and {len(moved)} nodes)")
+    (_, o, r), (_, o1, r1) = holder["board"], board["board"]
+    here = lambda p: r.T @ (o1 + r1 @ np.array(p, float) - o)           # from the board's frame to the holder's
+    middle, sensor = here(HOTEND["middle"]), here(HOTEND["sensor"])
+    give = fea.solve(x, tets, held, moved, middle)[0] * fea.E / ABS_E
+    tons, (a, b, c) = HOTEND["kg"] * 1e-3, np.array(HOTEND["size"]) ** 2
+    turn = r.T @ r1 @ np.diag([b + c, a + c, a + b]) @ r1.T @ r * tons / 12
+    mass = np.block([[np.eye(3) * tons, np.zeros((3, 3))], [np.zeros((3, 3)), turn]])
+
+    def shakes(soft):
+        stiff, w = np.linalg.inv((give + give.T) / 2 * soft), 2 * math.pi * SEEN
+        own = np.sqrt(np.linalg.eigvals(np.linalg.solve(mass, stiff)).real.min()) / (2 * math.pi)
+        moves = np.linalg.solve(stiff - w ** 2 * mass, w ** 2 * mass[:, :3])            # against its foot, which moves by 1 in x, y or z
+        reads = [np.linalg.norm(np.eye(3)[k] + moves[:3, k] + np.cross(moves[3:, k], sensor - middle)) for k in range(3)]
+        return own, max(reads) - 1
+    return shakes(1.0), shakes(1.25)
+
+
 def by_itself(sag):
     """How often a second a board shakes by itself that sags so many mm, and the share that adds to a shaking of SEEN a second."""
     shakes = math.sqrt(9810.0 / sag) / (2 * math.pi)
@@ -101,7 +143,7 @@ def by_itself(sag):
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
-    there, bad = {s["name"]: (s, p) for s, p in solids.bought({"boards"})}, 0
+    there, bad = {s["name"]: (s, p) for s, p in solids.bought({"boards", "hotend"})}, 0
     for name in cf.PARTS:
         shape = solids.step(HERE / f"{name.replace(' ', '-')}.step")
         wrong = [] if len(solids.pieces(shape)) == 1 else [f"it is in {len(solids.pieces(shape))} pieces"]
@@ -115,6 +157,16 @@ def main() -> int:
             line += f"; its board sags {1000 * sag:.1f} µm and shakes at {shakes:.0f} a second by itself, which adds {100 * adds:.1f} % to a shaking of {SEEN:.0f} a second. " \
                     "With a print a fifth softer than reckoned: {:.0f} a second and {:.1f} %".format(*(k * v for k, v in zip((1, 100), by_itself(sag / 0.8))))
             if adds > ADDS:
+                wrong.append(f"it is too soft: {100 * ADDS:.0f} % at most")
+        elif name == ON_FAN:
+            holder, board = there["hotend, power board, holder"][0], there["hotend, power board"][0]
+            (_, o, r), (_, o1, r1) = holder["board"], board["board"]
+            holes = [(r1.T @ (o + r @ np.array([x, cf.HOTEND_BACK, z]) - o1))[:2] for x, z in cf.HOTEND_HOLES]
+            wrong += outline(name, shape, there) + lies_on(on_arm(shape, holder), board, holes)
+            (shakes, adds), (soft, soft_adds) = on_the_fan(shape, holder, board)
+            line += f"; its board shakes at {shakes:.0f} a second by itself, and its motion sensor reads {100 * adds:.1f} % too much at {SEEN:.0f} a second. " \
+                    f"With a print a fifth softer than reckoned: {soft:.0f} a second and {100 * soft_adds:.1f} %"
+            if soft_adds > ADDS:
                 wrong.append(f"it is too soft: {100 * ADDS:.0f} % at most")
         else:
             high = float(name.split()[-1])

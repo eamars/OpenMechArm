@@ -1928,7 +1928,7 @@ frame = "gripper"
 cylinder = [[-37.55, 46.0, 60.0], [-40.55, 46.0, 60.0], 5.5]
 mass = 0.0008
 # The toolhead: outlines of the mock-up drawn from the makers' models (2026-12-25), 0.4 kg. Its nozzle is 9 mm beside the tool's axis, because the foot
-# stands behind the extruder's middle. The power board is not designed: its box is the room it has, plugs and the printed holder in it (weight assumed).
+# stands behind the extruder's middle. Its board and the holder below it are drawn; the weights of the board and its plugs are assumed.
 # Nearer the bare plate than 25 mm it cannot lean 30 degrees: its duct touches at 25
 [[shape]]
 name = "hotend, frame"      # its foot on the tool plate's four M6
@@ -2046,25 +2046,57 @@ frame = "nozzle"
 box = [[-19.1, -34.9, -46.7], [19.1, -15.4, -8.5]]
 mass = 0.093
 [[shape]]
-name = "hotend, power board"
+name = "hotend, power board"      # Hardware/boards/hotend-board, behind the extruder's motor
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[-30.0, -55.9, -52.5], [16.0, -37.9, -7.4]]
-mass = 0.03
+box = [[-30.2, -55.2, -52.4], [16.2, -40.3, -7.7]]
+board = "hotend-board"
+mass = 0.026
 [[shape]]
-name = "hotend, power board, holder"      # printed, under the heads of the cooling fan's screws
+name = "hotend, power board, room for its plugs, right"      # supply and heater
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[-24.6, -40.3, -7.4], [18.2, -37.9, -2.3]]
+box = [[16.2, -55.2, -41.0], [26.5, -46.0, -15.4]]
+mass = 0.004
+[[shape]]
+name = "hotend, power board, room for its plugs, left"      # motor; fans and sensor
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-34.5, -52.5, -45.7], [-30.2, -42.5, -15.6]]
 mass = 0.002
+[[shape]]
+name = "hotend, power board, holder"      # under the heads of the cooling fan's screws
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-29.4, -43.9, -7.4], [18.2, -37.9, 1.0]]
+printed = "hotend board holder"
+mass = 0.0015
+[[shape]]
+name = "hotend, power board, holder, leg 1"
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-29.4, -44.5, -15.35], [-22.6, -37.9, -7.4]]
+printed = "hotend board holder"
+mass = 0.0003
+[[shape]]
+name = "hotend, power board, holder, leg 2"
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[8.6, -44.5, -15.35], [15.4, -37.9, -7.4]]
+printed = "hotend board holder"
+mass = 0.0003
 [[shape]]
 name = "hotend, wires, from the tool plate"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-wire = [[47.3, -46.0, -20.2], [41.5, -51.0, -23.8], [36.0, -51.0, -26.5], [27.8, -49.5, -24.0], [15.7, -51.0, -40.0]]
+wire = [[47.3, -46.0, -20.2], [41.5, -51.0, -23.8], [35.5, -51.5, -30.0], [26.5, -50.5, -33.7]]
 thick = 5.5
 per_metre = 40.0
 [[shape]]
@@ -2072,15 +2104,23 @@ name = "hotend, wires, to the heater"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-wire = [[23.0, 1.0, 24.5], [33.0, -16.0, 17.5], [36.0, -40.0, 6.5], [29.0, -50.0, -13.5], [15.7, -51.0, -27.5]]
+wire = [[23.0, 1.0, 24.5], [33.0, -16.0, 17.5], [36.0, -40.0, 6.5], [33.5, -48.0, -13.0], [26.5, -49.0, -20.9]]
 thick = 4.0
 per_metre = 40.0
+[[shape]]
+name = "hotend, wires, to the sensor"      # over the holder's bar, tied to it: pulled out of the heater, it would leave no limit to the heat
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+wire = [[23.0, -4.5, 23.5], [26.5, -17.5, 12.0], [28.0, -38.0, 1.5], [23.5, -45.2, -4.7], [-23.0, -45.2, -4.7], [-32.0, -47.0, -5.8], [-36.5, -52.0, -13.0], [-36.5, -52.0, -23.0], [-34.5, -48.4, -28.0]]
+thick = 2.0
+per_metre = 8.0
 [[shape]]
 name = "hotend, wires, to the motor"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-wire = [[-12.0, -30.0, -50.5], [-22.0, -37.0, -56.5], [-32.0, -45.0, -53.5], [-33.5, -49.0, -44.5], [-29.7, -49.0, -39.5]]
+wire = [[-12.0, -30.0, -50.5], [-22.0, -37.0, -56.5], [-33.0, -43.0, -54.0], [-37.5, -47.0, -46.0], [-34.5, -47.5, -38.7]]
 thick = 4.0
 per_metre = 40.0
 [[shape]]
@@ -2088,16 +2128,16 @@ name = "hotend, wires, to the heatsink fan"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-wire = [[-13.0, 20.0, -11.1], [-23.0, 8.0, -11.5], [-25.5, -14.0, -13.5], [-31.0, -38.0, -19.5], [-33.5, -49.0, -23.5], [-29.7, -49.5, -25.5]]
-thick = 3.0
+wire = [[-13.0, 20.0, -11.1], [-23.0, 8.0, -11.5], [-25.5, -14.0, -13.5], [-33.0, -38.0, -14.0], [-36.0, -45.5, -16.5], [-34.5, -48.2, -19.2]]
+thick = 2.4
 per_metre = 40.0
 [[shape]]
 name = "hotend, wires, to the cooling fan"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-wire = [[-24.0, -22.0, 12.5], [-28.0, -30.0, 4.5], [-28.0, -42.0, -5.5], [-21.0, -50.0, -7.5], [-13.0, -48.5, -11.5]]
-thick = 3.0
+wire = [[-24.0, -22.0, 12.5], [-28.0, -30.0, 4.5], [-32.0, -40.0, -4.0], [-40.0, -46.0, -13.0], [-40.0, -48.0, -19.5], [-34.5, -48.2, -21.8]]
+thick = 2.4
 per_metre = 40.0
 [[shape]]
 name = "filament path, tube at the extruder"

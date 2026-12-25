@@ -274,7 +274,8 @@ def bought(fitted=()):
     out = []
     for s in bought_items.shapes(fitted):
         if "printed" in s:              # the drawn part as far as it lies in this box
-            limb = BRepAlgoAPI_Common(_printed(s["printed"]), block(s["at"], s["axes"], s["size"]) if s["kind"] == "box" else cylinder(*s["ends"], s["d"])).Shape()
+            _, at, axes = s["board"]
+            limb = BRepAlgoAPI_Common(placed(_printed(s["printed"]), np.column_stack([axes, at])), block(s["at"], s["axes"], s["size"]) if s["kind"] == "box" else cylinder(*s["ends"], s["d"])).Shape()
             pieces = [limb]
         elif s["kind"] in ("box", "strip"):
             pieces = [block(s["at"], s["axes"], s["size"])]
@@ -293,7 +294,7 @@ def bought(fitted=()):
 
 @lru_cache
 def _printed(name):
-    """A printed part that carries a board, where it lies on the arm, its round holes filled: a screw through it counts as metal in plastic."""
+    """A printed part that carries a board, in the frame it is drawn in, its round holes filled: a screw through it counts as metal in plastic."""
     import meshes
     return meshes.filled(_own_board(name))
 

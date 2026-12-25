@@ -238,6 +238,10 @@ name = "T board carrier elbow"
 material = "ABS"
 step = "carriers/T-board-carrier-elbow"
 [[tool_part]]
+name = "hotend board holder"
+material = "ABS"
+step = "carriers/hotend-board-holder"
+[[tool_part]]
 name = "board spacer 4"
 material = "ABS"
 step = "carriers/board-spacer-4"
