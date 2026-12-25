@@ -216,12 +216,24 @@ adds = ["base camera, open side", "base camera, open side, lens", "base camera, 
         "shoulder camera, upper arm's side", "shoulder camera, upper arm's side, lens", "shoulder camera, upper arm's side, neck"]
 [[step]]
 apart = "tool"
-do = "A tool plate, made up once for each tool. Holes clean and free of oil. Three balls into their holes in epoxy, each pressed to the bottom. Three shoulder screws, thread glue on them, 1.5 N·m and no more: the shoulder stands on a narrow ring of aluminium, and its height counts. The pad board onto its ledge, its wires out through the slot. The tool's earth lug onto the thread in the lobe beside the slot, on the tool's side: M3 x 10 with two wide washers under its head"
+do = "A tool plate, made up once for each tool. Holes clean and free of oil. Three balls into their holes in epoxy, each pressed to the bottom. Three shoulder screws, thread glue on them, 1.5 N·m and no more: the shoulder stands on a narrow ring of aluminium, and its height counts. The pad board onto its ledge, its wires out through the slot; for the gripper not yet, as its motor's screws lie under it. The tool's earth lug onto the thread in the lobe beside the slot, on the tool's side: M3 x 10 with two wide washers under its head"
 adds = ["tool plate*"]
 [[step]]
 apart = "tool"
-do = "The gripper, onto a tool plate of its own (CAD/gripper). The motor by its back: four M3 x 6 through the plate, thread glue on them, and the tool's earth lug under the head of the one beside the slot, not on the lobe: there the motor's plug is in the way. From here on no glue, it cracks printed parts. The pinion onto the motor's output, six M3 x 10. Nine threaded inserts into the body with a soldering iron, the body over the pinion, four M3 x 10. The rail with its two carriages, seven M3 x 10. A spring onto the M3 x 10 under each carrier. Both carriages pushed together in the middle, then each carrier set down onto its own from the front: its rack slides in beside the pinion, which is turned until the teeth meet. A finger onto each, four M3 x 20 through both into the carriage. The springs' far ends, M3 x 10. Last the two M3 x 20 that stop the jaws, and the plug"
-adds = ["gripper*"]
+do = "The gripper's motor onto a tool plate of its own, by its back, its plug beside the slot: four M3 x 6 through the plate, never longer, thread glue on them. Its earth lug goes under the head beside the slot, where the pocket is deeper, not onto the lobe: there the motor's plug is in the way. Only now the pad board onto its ledge, over the four heads, its wires out through the slot"
+adds = ["gripper, motor"]
+[[step]]
+apart = "tool"
+do = "From here on no thread glue: it cracks printed parts. The pinion onto the motor's output, six M3 x 10: the body will hide them. Four threaded inserts into the body's front with a soldering iron. The body over the pinion, four M3 x 10 into the motor: the rails will hide them. The two rails, each with its carriage in the middle, two M3 x 10 at the ends of each. The carriages stay on their rails, as their balls may fall out. The two M3 x 20 that stop the jaws, up through the body from the motor's side"
+adds = ["gripper, body*", "gripper, rail*"]
+[[step]]
+apart = "tool"
+do = "The rubber onto the fingers. The first jaw set down onto its carriage from the front: its rack slides in beside the pinion, which is turned until the teeth meet; four M3 x 10, which have 2.6 mm in the carriage. Push it closed, its finger in the middle. The second jaw the same way, its finger against the first. One tooth wrong shows as 6 mm. Then the springs, with the jaws closed, where they pull least: one loop on an M3 x 20 in the jaw, the other in the slit of the body's post, an M3 x 10 through it"
+adds = ["gripper, finger*", "gripper, spring*"]
+[[step]]
+apart = "tool"
+do = "The gripper's board onto the body's tongue beside the motor, two M3 x 10. The wires from the tool plate and the motor's plug onto it. Pull the jaws open by hand and let go: the springs close them"
+adds = ["gripper, board*", "gripper, plug", "gripper, wires*"]
 [[step]]
 takes = ["tool"]
 do = "A tool: the lock ring open, the tool pushed on, where it fits in one position only, and the ring turned until its heads drop into their seats. No key and no plug"
