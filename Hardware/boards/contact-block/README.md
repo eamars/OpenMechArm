@@ -28,7 +28,7 @@ Only "earth first" is sure. The other three lengths lie closer together than the
 
 ## Room
 
-- **Ø28 mm, 1.2 thick, two layers of 35 µm,** with an ear on each side. It lies with its bare earthed ears straight on the two seats in the flange, an M3 x 10 through each. No printed body.
+- **Ø28 mm, 1.2 thick, two layers of 35 µm,** with an ear on each side. It lies with its bare earthed ears straight on the two seats in the flange, an M3 x 6 through each, never a longer one: the metal there is 8 mm thick, and an M3 x 10 would come out behind and press on J6. No printed body.
 - **5 mm are free under it** for the wires. They come up through J6, turn, and lie flat under the board towards the earth lug. A cable tie through its two holes takes the pull; its head sits on top, between the pins.
 - **6.1 mm from the board to the tool's pads.** All pins together press with about 12 N; both boards bend, and that takes 0.05 to 0.2 mm from every pin.
 - **Tolerances take 0.65 mm or add as much,** if all are at their bad end together: 0.15 mm the pin, 0.12 and 0.10 the two boards' thickness, 0.1 each the seat in the flange and the recess in the plate, 0.05 each the glue and the mount's gap. Only the pin's and the boards' are from a maker. "Tool present" then still touches, by 0.05 mm at the least; the earth pin reaches its end 0.3 mm early, and the board gives way by that much.
