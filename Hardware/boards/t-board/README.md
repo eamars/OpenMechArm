@@ -16,6 +16,14 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 | Plug, 2 pins | a camera's trigger: isolated, an open output |
 
 - **No two plugs have the same number of pins,** so none fits a wrong socket. All are JST GH, which latch, at the other long edge.
+- **The temperature sensors,** glued on before plugs and skin hide the place. A joint reports its own warmth, so none goes on a joint:
+
+  | Board | First sensor | Second sensor |
+  |---|---|---|
+  | J1 | in the air under the skin, beside the board; it steers the fan | on the base top, beside the base joint |
+  | J2 | the same | on the shoulder bracket, beside the shoulder joint |
+  | J3 | on the upper arm, at its shoulder end | on the upper arm, at its elbow end. The two give the bar's length as it warms |
+
 - **Everything here is on the power side** but the trigger's two wires, which belong to the camera and the Jetson.
 - **No 120 Ω:** CAN C ends at the control board and at the forearm board.
 - **The screws are M3 x 6,** as on the gripper's motor, with thread glue. Their ends come out 0.7 mm below the board, live. The arm's usual M3 x 10 would reach the earthed metal.
