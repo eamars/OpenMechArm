@@ -14,7 +14,7 @@
 
 spare = 25.0                # mm more at each end whose place on the arm is drawn: straight out of the plug, stripping, and one more try
 tails = 50.0                # and at an end whose place is not: the bench, the forearm board, the contact block, a camera, the lever terminals
-# Which places: `socket` = the joints' plugs of this sort, on from the second one; `boards` = our boards at the joints; an earth lug on each part. `lead` = a wire drawn as far as the bundle
+# Which places: `socket` = the joints' plugs of this sort, on from the second one; `boards` = our boards at the joints; an earth lug on each part.
 # A line that goes on past its last stretch says where to and along what, by names in arm/bought.toml: a wire's own length counts, or a box's longest side.
 
 # ---- wire. copper mm2, outside mm, strand = one strand's diameter, mm (decides how long it survives twisting)
@@ -57,6 +57,7 @@ amps = 10.0
 volts = 48.0
 [fuse.wrist]                # on the forearm board
 amps = 7.5
+carries = 5.1               # for good, all lines behind it together: J4's own pair, and J5's with J6
 volts = 48.0
 [fuse.tool]                 # on the forearm board; its switch lets go first
 amps = 10.0
@@ -105,6 +106,33 @@ returns = ["control side's return"]
 "Mini-Fit 4.2, two side by side" = 12.0      # all 24 V on the forearm board, latching: 9 A a pin (the maker's listing), not counted twice. One wire forks into both
 "lever terminal" = 32.0     # WAGO 221-413, three ways: the T at J1, J2 and J3, one for plus and one for return
 
+# ---- into the clamp. A wire that starts beside a joint, at its second plug, at our board or at an earth lug there, starts past the clamp behind the bore. It has to go back, round,
+# and in with the others from the clamp's far side, or nothing grips it and it breaks early. Here stands, joint by joint, by which way drawn in arm/bought.toml each line does that.
+# arm/wiring.py fails for a line without one, and for a way that joins the bundle too late
+[enters.J1]
+"wires, 48 V on from the base's T board, plus" = ["48 V trunk"]
+"wires, 48 V on from the base's T board, minus" = ["48 V trunk"]
+"wires, CAN C on from the base's T board" = ["CAN C"]
+[enters.J2]
+"wires, on from J2's second plugs" = ["CAN A", "safety line"]
+[enters.J3]
+"wires, on from J3's second plug" = ["safety line"]
+[enters.J4]
+"wires, 48 V to J5, from its lugs" = ["48 V wrist"]
+"wires, on from J4's second plugs" = ["CAN B", "safety line"]
+"wires, earth on from the forearm's lug" = ["earth"]
+[enters.J5]
+"wires, power on from J5" = ["48 V wrist"]
+"wires, on from J5's second plugs" = ["CAN B", "safety line"]
+[enters.J6]
+"wires, earth on from wrist bracket 2's lug" = ["earth"]
+# and the same for a wire that comes out of the bore: it leaves the bundle only behind the second hold. A line whose end lies there anyway needs no way here
+[leaves.J4]
+"wires, power to J5" = ["48 V wrist"]
+[leaves.J5]
+"wires, power to J6" = ["48 V wrist"]
+"wires, earth to wrist bracket 2's lug" = ["earth"]
+
 # ---- the wires. steady and peak = A in each wire; peak may differ per stretch
 #   fitted = only with this option, unless = not with it ("cable with a screen": the cameras' way back)
 #   feeds, calls = the joints it powers or talks to;  whole = not cut at the joints it passes;  between_holds = a piece for each joint, from hold to hold;  signal = a pulse pair, neither power nor bus
@@ -138,16 +166,28 @@ returns = "48 V return"
 steady = 5.1                # 200 W through a 91 % converter at 43 V
 peak = 5.1
 [[line]]
-name = "48 V wrist"         # in at one socket of a joint and on from the other
+name = "tap to J4"          # a pair of its own from the forearm board: what went on from J4's second plug could not get into the clamp behind J4's bore
+kind = "18 AWG soft"
+count = 2
+taps = "48 V wrist"
+from = "forearm board"
+feeds = ["J4"]
+returns = "48 V return"
+fuse = "wrist"
+steady = 1.7                # a PHU14's rated current (EYOU's manual, table 4-1)
+peak = 1.7                  # our own limits ask for less: 2.8 A for all three joints at 10 N·m and 120 °/s, 70 % efficient, 10 W loss each
+plugs = ["ring lug M3", "XT30"]
+[[line]]
+name = "48 V wrist"         # whole through J4, in at one socket of J5 and on to J6 from the other
 kind = "18 AWG soft"
 count = 2
 through = ["J4", "J5"]
-feeds = ["J4", "J5", "J6"]
+feeds = ["J5", "J6"]
 socket = "power"
 returns = "48 V return"
 fuse = "wrist"
-steady = 5.1                # three joints at 1.7 A, a PHU14's rated current (EYOU's manual, table 4-1)
-peak = 5.1                  # our own limits ask for less: 2.8 A with all three at 10 N·m and 120 °/s, 70 % efficient, 10 W loss each
+steady = 3.4
+peak = 3.4
 plugs = ["ring lug M3", "XT30"]
 [[line]]
 name = "24 V tool"

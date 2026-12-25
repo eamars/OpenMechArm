@@ -13,6 +13,7 @@ The computer, the set of boards, the cameras and where control and power are kep
 |---|---|---|
 | Order along the line | wall, UPS, main switch, 48 V supply, diode, main fuse, stop contactor, braking module, arm | the circuit is below, each reason in [`safety.md`](safety.md) |
 | Trunk | one 48 V pair, 16 AWG, through J1, J2 and J3 to the forearm, with a T at each big joint | in a chain, J2's circuit board would carry everything after it, and EYOU gives no figure for that. EYOU's manual says the same: a tree for big joints, a chain for small ones only |
+| Wrist's 48 V | two pairs from the forearm board, 18 AWG: one to J4, one whole through J4 to J5 and from there on to J6 | a wire that goes on from J4's second plug cannot get back into the clamp behind J4's bore, and one that turns outside it lasts too short. J4's plug also carries only J4's current now |
 | Forearm board | every line is broken here | the wrist's wires wear first. This way they are changed without touching the rest |
 | Main fuse | 10 A, a 58 V type | car fuses are for 32 V. Such a fuse may take half an hour to blow at 135 %, so every wire behind it stands 13.5 A |
 | Tool power | 200 W at 24 V: a 115 W hotend with room for a stronger one (owner) | |

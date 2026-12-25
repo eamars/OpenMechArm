@@ -42,6 +42,7 @@ WANTED = 5000                       # full swings, stop to stop and back: 14 a d
                                     # half its travel, which lasts five to ten times as long
 SOFT_COPPER = (3.5 * 220 / 115000, 1.2 ** .6)      # Manson's rule for fatigue: strength over stiffness, and how far it draws out
 LAY = 14.0                          # a conductor's strands go round once in this many thicknesses (assumed)
+AWAY = 40.0                         # mm from the middle of a plug, or of a board's lugs, to where a drawn wire from there may start
 SHORT = 4.0                         # mm that a sleeve is shorter than the way between two holds, so that no hold closes on it
 BENCH_TAIL = 1500.0                 # mm from the arm's base to the supply box
 
@@ -271,6 +272,9 @@ def check(fitted=(), folder=HERE):
     whole(text, say)
     if not all(ok for ok, *_ in out):
         return out                                          # the rest would only repeat it
+    for name, f in text["fuse"].items():
+        if "carries" in f:
+            say(f["carries"] <= CARRIES * f["amps"], "fuses", f"{name}: {f['carries']:g} A for good through all its lines, fuse {f['amps']:g}")
     for w in lines(text, fitted=fitted):
         if "fuse" in w:
             f = text["fuse"][w["fuse"]]["amps"]
@@ -338,6 +342,10 @@ def check(fitted=(), folder=HERE):
                 room = hole / 2 + bevel + (bore - big) / 2
                 say(s["turn"] <= room, "bends", f"{s['name']}: turns with {s['turn']:g} mm; its mouth has room for {room:.1f}")
 
+    if not fitted:
+        wrong = beside_a_hold(text, every, {s["name"]: s for s in bought.shapes(("wired camera", "boards"), folder)}, folder)
+        for more in wrong or ["every wire passes both holds of each joint it goes through"]:
+            say(not wrong, "beside a hold", more)
     for n, (a, b) in text["bore"].items():
         if n == "J1" and "slip ring" in fitted:
             continue                                        # the ring turns instead of the wires
@@ -378,9 +386,74 @@ def place_of(w, at, stretch, names, leaving):
     return np.array(found[0]["at"] if "at" in found[0] else np.mean(found[0]["ends"], axis=0), float) if found else None
 
 
+def cuts(w):
+    """A line's pieces: [(from, its first stretch, to, its last)]"""
+    out, start, way, calls = [], None, w.get("through", []), w.get("calls", w.get("feeds", []))
+    for n in way:
+        start = start or (STARTS[n] if out else w.get("from", STARTS[n]), n)
+        if n == "J4" and "J4" in calls:                                         # it calls at J4's back on its way
+            out.append((*start, "J4", n))
+            start = "J4", n
+        if n == "J3" and "J4" not in calls or not w.get("whole") and (not calls or ENDS[n] in calls) or n == way[-1]:
+            out.append((*start, ENDS[n], n))
+            start = None
+    return out
+
+
+def passes(w, first, end, last):
+    """The joints whose bores a piece goes through, in order."""
+    way = w["through"]
+    return [j for j in way[way.index(first):way.index(last) + 1] if j != "bench" and j != end]
+
+
+def nearest(walk, p):
+    """(where on a run its nearest point to p is, how far away)"""
+    far = np.linalg.norm(np.array([q for _, q, _, _ in walk]) - p, axis=1)
+    return walk[far.argmin()][0], far.min()
+
+
+def beside_a_hold(text, every, names, folder=HERE):
+    """Every wire that goes through a joint and not through the hold on each side of it, in words."""
+    walk, wrong, used = track(every), [], set()
+    grip = {n: [held(walk, names[h], reach_of(n, (), folder)) for h in pair] for n, pair in text["bore"].items()}
+
+    def look(w, table, n, place, otherwise):
+        """One end of a piece, beside joint n: does it meet the bundle on the outer side of the hold there?"""
+        behind = table == "enters"
+        hold, edge = text["bore"][n][not behind], min(grip[n][0]) if behind else max(grip[n][1])
+        inside = lambda s: s - edge if behind else edge - s          # mm on the wrong side
+        ways = [x for x, who in text[table].get(n, {}).items() if w["name"] in who]
+        used.update((table, n, x, w["name"]) for x in ways)
+        s = otherwise if place is None else nearest(walk, place)[0]
+        if not ways and inside(s) > 0:
+            wrong.append(f"{n}: {w['name']} {'starts' if behind else 'ends'} {inside(s):.0f} mm on the joint's side of the {hold}, and `{table}` names no way round it")
+        for x in ways:
+            if x not in names:
+                wrong.append(f"{n}: {w['name']} goes by \"{x}\", which is not drawn")
+                continue
+            here, there = names[x]["points"][::-1 if behind else 1][::len(names[x]["points"]) - 1]
+            s, off = nearest(walk, here)
+            if off > reach_of(n, (), folder) + names[x].get("d", 0.0) / 2:          # a drawn wire may lie on the bundle
+                wrong.append(f"{n}: \"{x}\" ends {off:.0f} mm beside the bundle")
+            elif inside(s) > 0:
+                wrong.append(f"{n}: \"{x}\" meets the bundle {inside(s):.0f} mm on the joint's side of the {hold}, which then does not grip {w['name']}")
+            if place is not None and np.linalg.norm(there - place) > AWAY:
+                wrong.append(f"{n}: \"{x}\" ends {np.linalg.norm(there - place):.0f} mm from where {w['name']} does")
+
+    for w in lines(text):
+        for name, first, end, last in cuts(w) if "count" in w and w["kind"] != "sleeve" else ():
+            through = passes(w, first, end, last)
+            if first != "bench":
+                look(w, "enters", first, place_of(w, name, STRETCHES[STRETCHES.index(first) - 1], names, True), min(q[0] for q in walk if q[3] == first))
+            if through:
+                look(w, "leaves", through[-1], place_of(w, end, last, names, False), max(q[0] for q in walk if q[3] == last))
+    return wrong + [f"{n}: \"{x}\" is named for {who} in `{table}`, which has no end there"
+                    for table in ("enters", "leaves") for n, ways in text[table].items() for x, many in ways.items() for who in many if (table, n, x, who) not in used]
+
+
 def pieces(w, text, items):
     """The wires to cut for one line: [(from, to, mm)]. Where the place of an end is drawn, the way from there is counted square, along the arm's three axes. A wire that goes on from a joint
-    has to come into that joint's hold from the hold's far side; one that arrives leaves the bundle before the next hold."""
+    goes into that joint's hold by its way in `enters`; one that arrives leaves the bundle before the next hold."""
     import bought
     names, ways, way = {s["name"]: s for s in bought.shapes(("wired camera", "boards"))}, runs(items), w.get("through", [])
     if "taps" in w:
@@ -394,34 +467,30 @@ def pieces(w, text, items):
     walk = track(every)
     grip = {n: [held(walk, names[h], reach_of(n)) for h in pair] for n, pair in text["bore"].items()}
     begins, ends = ({n: f(s for s, _, _, m in walk if m == n) for n in STRETCHES if n in ways} for f in (min, max))
-    calls, out, start = w.get("calls", w.get("feeds", [])), [], None
 
-    def cut(end, n):                                        # n = the last stretch the piece runs in
-        (name, first), through = start, way[way.index(start[1]):way.index(n) + 1]
+    def cut(name, first, end, last):
         a = place_of(w, name, STRETCHES[STRETCHES.index(first) - 1], names, True) if first != "bench" else None
-        if "lead" in w and not out:
-            s, mm = min(walk, key=lambda q: np.linalg.norm(q[1] - names[w["lead"]]["points"][-1]))[0], length([names[w["lead"]]]) + text["spare"]
+        drawn = [names[x] for x, who in text["enters"].get(first, {}).items() if w["name"] in who and x in names]
+        if drawn:
+            s = nearest(walk, drawn[0]["points"][-1])[0]
+            mm = max(length([d]) for d in drawn) + (0 if a is None else min(np.abs(a - d["points"][0]).sum() for d in drawn)) + text["spare"]
         elif a is None:
             s, mm = begins[first], text["tails"] + (w.get("before", BENCH_TAIL) if first == "bench" else 0)
         else:
-            s = min(grip[first][0])
+            s = min(nearest(walk, a)[0], min(grip[first][0]))
             mm = np.abs(a - next(p for q, p, _, _ in walk if q == s)).sum() + text["spare"]
-        b = place_of(w, end, n, names, False)
+        b = place_of(w, end, last, names, False)
         if b is None:
-            return name, end, mm + ends[n] - s + text["tails"]
-        passed = [j for j in through if j != "bench" and j != end]
-        low = max(grip[passed[-1]][1]) if passed else s
-        high = min(grip["J1" if n == "bench" else n if n == end else f"J{int(n[1]) + 1}"][0])
+            return name, end, mm + ends[last] - s + text["tails"]
+        through = passes(w, first, end, last)
+        out = [names[x] for x, who in text["leaves"].get(through[-1] if through else "", {}).items() if w["name"] in who and x in names]
+        if out:
+            return name, end, mm + nearest(walk, out[0]["points"][0])[0] - s + length(out[:1]) + np.abs(b - out[0]["points"][-1]).sum() + text["spare"]
+        low = max(grip[through[-1]][1]) if through else s
+        high = min(grip["J1" if last == "bench" else last if last == end else f"J{int(last[1]) + 1}"][0])
         return name, end, mm + min(q - s + np.abs(p - b).sum() for q, p, _, _ in walk if low <= q <= max(high, low + 1)) + text["spare"]
 
-    for n in way:
-        start = start or (STARTS[n] if out else w.get("from", STARTS[n]), n)
-        if n == "J4" and "J4" in calls:                                         # it calls at J4's back on its way
-            out.append(cut("J4", n))
-            start = "J4", n
-        if n == "J3" and "J4" not in calls or not w.get("whole") and (not calls or ENDS[n] in calls) or n == way[-1]:
-            out.append(cut(ENDS[n], n))
-            start = None
+    out = [cut(*c) for c in cuts(w)]
     if "along" in w:
         more = sum(length([names[n]]) if "points" in names[n] else max(names[n]["size"]) for n in w["along"])
         out[-1] = (out[-1][0], w["to"], out[-1][2] + more)

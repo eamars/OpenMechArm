@@ -634,14 +634,16 @@ ends = ["T board at J3", "J3"]
 wires = [["J8", "power 1.1"], ["J11", "power 1.2"]]
 [[cable]]
 name = "48 V, to J4"
-line = "48 V wrist"
+line = "tap to J4"
 ends = ["forearm board", "J4"]
 wires = [["J2", "power 1.1"], ["J5", "power 1.2"]]
+forks = "two lugs lie back to back under each of the board's two screws, this pair's and J5's"
 [[cable]]
-name = "48 V, J4 to J5"
+name = "48 V, to J5"
 line = "48 V wrist"
-ends = ["J4", "J5"]
-wires = [["power 2.1", "power 1.1"], ["power 2.2", "power 1.2"]]
+ends = ["forearm board", "J5"]
+wires = [["J2", "power 1.1"], ["J5", "power 1.2"]]
+forks = "two lugs lie back to back under each of the board's two screws, this pair's and J4's"
 [[cable]]
 name = "48 V, J5 to J6"
 line = "48 V wrist"
@@ -1189,7 +1191,7 @@ is = "3 x 28 AWG Teflon, 1 m. The joint's pin 1 to RX, 2 to TX, 3 to GND (user m
 
 # What no wire goes to. why = what is in it instead, or why nothing is
 [[free]]
-at = ["J1", "J2", "J3", "J6"]
+at = ["J1", "J2", "J3", "J4", "J6"]
 places = ["power 2"]
 why = "an empty plug over its bare, live pins"
 [[free]]

@@ -10,7 +10,7 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 
 | Place | Wires |
 |---|---|
-| Six M3 terminals for ring lugs, all 48 V | plus and minus each: the trunk in, 16 AWG; on to the wrist, 18 AWG; to the converter, 16 AWG |
+| Six M3 terminals for ring lugs, all 48 V | plus and minus each: the trunk in, 16 AWG; on to the wrist, 18 AWG, two lugs under each screw; to the converter, 16 AWG |
 | Latching power plug, 6 pins | from the converter: 24 V and its return on two pins each, and the wire that lets it run |
 | Latching power plug, 4 pins | to the tool: 24 V and its return on two pins each |
 | GH plug, 3 pins | CAN C, which ends here |
@@ -19,6 +19,7 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 | GH plug, 6 pins | two temperature sensors and a fan, as on the T board. The sensors sit on the forearm, one at each end |
 | GH plug, 2 pins | the wrist camera's trigger, isolated |
 
+- **The wrist's two screws hold two lugs each,** back to back: one towards J4 for its plug, one towards the elbow for the pair that runs whole through J4 to J5. An M3 x 6 still fills the terminal's thread.
 - **48 V on lugs, 24 V on plugs.** So nobody puts 48 V on a tool by taking the wrong one of two screws.
 - **No two plugs have the same number of pins,** and a joint's safety plug, 4 pins with 24 V, does not fit the lights' socket.
 - **The converter has a small board of its own,** soldered onto its nine pins: [`converter-board`](../converter-board/README.md). Its wires are fixed to it and end in two lugs and the 6-pin plug.
