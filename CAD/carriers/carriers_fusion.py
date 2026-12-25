@@ -166,8 +166,8 @@ FOREARM = dict(x=307.0, y=2.2, z=191.0, face=22.5, screws=[(313.5, 182.5), (313.
                end=351.6, low=181.0, top=189.4, keel=(-2.8, 3.9))        # at its end it is narrow: the converter's board is on one side, the tie's head has to pass the forearm board on the other
 WRIST = dict(x=(503.0, 514.0), y=-133.5, z=186.0, face=-64.0, screws=[(508.5, 172.5), (508.5, 207.5)], bed=167.5, high=211.5, back=505.2, deep=-72.0, low=177.5, end=533.0, half=4.0)
 CRADLE = dict(x=533.0, z=191.0, face=-38.0, screws=[(544.0, 179.0), (544.0, 203.0)], arch=-35.2, top=-32.0, half=8.4, end=-18.6,
-              finger=(546.0, 188.0, 195.6, 200.4, 0.0), plug_tie=-1.6)       # `finger`: the back wall made thicker, and on from there over the wires, which
-              # turn below it: the wire of J6's power plug lies beside it, with a tie round both. How far out, where the wall begins, its underside, its top, its end
+              finger=(546.0, 188.0, 195.6, 199.8, 0.0), plug_tie=-1.6)       # `finger`: the back wall made thicker, and on from there over the wires, which
+              # turn below it: the wire of J6's power plug lies beside it, with a tie round both. How far out, where the wall begins, its underside, its top (the head of the strap's upper screw slides in along it), its end
 STRAP_WRIST = dict(x=502.0, y=(-30.0, -18.0), z=(175.0, 207.0), thick=3.0, under=2.0, way=2.4, half=8.4, middle=191.0, screws=[(-24.0, 179.0), (-24.0, 203.0)],
                    arch=-25.0, root=(-20.0, -18.0), tip=-5.6, plate=2.2, band=1.2, tongue=(7.0, 7.5), ties=(-6.6, -10.2, -13.8))      # the arch begins at `arch`. In front of it the wires lie
                    # 2.2 higher, on the tongue: three ties' bands run under it, 1.2 deep; closer to each other than TIE_PITCH, as their heads lie to one side and the other in turn. `tongue`: half its width under a tie and beside it. All 21 wires, the thin ones three high, make a row 15.3 to 16 wide

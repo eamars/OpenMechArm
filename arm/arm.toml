@@ -85,6 +85,7 @@ role = "forearm roll"
 model = "PHU14H-70-101"
 brake = true
 axis = [1.0, 0.0, 0.0]
+caps = ["power 2"]
 turn = 180.0               # its power sockets away from the forearm's board
 output_face = [490.0, 0.0, 191.0]
 limit = [-170.0, 170.0]
