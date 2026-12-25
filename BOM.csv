@@ -185,7 +185,7 @@ BLD-METER,"Multimeter with a beeper, for 230 V mains (CAT II or better)","every 
 BLD-SUPPLY,"Bench supply, 0 to 30 V, with a limit for the current that can be set down to 0.1 A","tries a board of our own before its module goes on",0,1,pcs,buy,,,,,,to choose,"With the limit at 0.1 A a splash of solder warms a part instead of burning it",-
 BLD-SERIAL,"USB serial adapter, its signals at 3.3 V and switchable to 5 V, with TX, RX and GND on pins","between a Windows computer and one joint's service socket, for EYOU's own program; its lead is made here: three of the thin wires, 1 m, and one 4-pin plug",0,1,pcs,buy,,,,,,to choose,"EYOU does not state the volts: a meter tells on the first joint. Always behind a USB isolator, and never plugged into a joint under power",-
 BLD-THERMOMETER,"Thermometer with a wire probe, to 100 °C",each joint after an hour of holding,0,1,pcs,buy,,,,,,to choose,,-
-BLD-SCALE,Bathroom scale to 150 kg,one stop ring squeezed in the vice,0,1,pcs,buy,,,,,,to choose,,-
+BLD-SCALE,Bathroom scale to 150 kg,"one stop ring squeezed in the vice; shows how hard 10 kg press, for the wedge in J4's bush",0,1,pcs,buy,,,,,,to choose,,-
 BLD-STRIPPER,"Wire stripper for 0.08 to 2.5 mm², and a side cutter",all wires,0,1,set,buy,,,,,,to choose,,-
 BLD-CRIMP-GH,"Crimping tool for JST GH contacts, 26 to 30 AWG",plugs,0,1,pcs,buy,,,,,,to choose,,-
 BLD-CRIMP-POWER,"Crimping tool for 4.2 mm power contacts (Mini-Fit Jr, 5556), 18 to 24 AWG",the forearm board's two power plugs,0,1,pcs,buy,,,,,,to choose,"The tool for GH contacts ends at 26 AWG, the one for ring lugs has the wrong jaws",-
@@ -194,7 +194,7 @@ BLD-CRIMP-FERRULE,Crimping tool for ferrules of 0.25 to 6 mm²,wires into the po
 BLD-IRON,"Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm","power plugs, the converter's pins",0,1,pcs,buy,,,,,,to choose,,-
 BLD-SOLDER,"Solder with flux core, 0.8 mm, 100 g",power plugs,0,1,pcs,buy,,,,,,to choose,,-
 BLD-SHRINK,"Heat-shrink sleeve, Ø2 to 6, mixed",soldered plugs,0,1,set,buy,,,,,,to choose,,-
-BLD-TAPE,"Cloth tape for wire looms, polyester, 9 to 19 mm wide, for 125 °C or more","round the wires in a clamp or strap beside a joint, if one turns in it; keeps bare wire ends apart while something is measured",0,1,pcs,buy,,,,,,to choose,"The wires in J4 may reach 118 °C before a fuse blows",-
+BLD-TAPE,"Cloth tape for wire looms, polyester, 9 to 19 mm wide, for 125 °C or more","round the wires in a hold beside a joint, if one turns in it; keeps bare wire ends apart while something is measured",0,1,pcs,buy,,,,,,to choose,"The wires in J4 may reach 118 °C before a fuse blows",-
 BLD-HEAT,Hot-air gun,shrinks the sleeves,0,1,pcs,buy,,,,,,to choose,,-
 BLD-CLEANER,"Isopropanol, 250 ml or more, and lint-free cloth",joint faces,0,1,set,buy,,,,,,to choose,"Both faces wiped right before they meet: at a hard stop friction alone holds a joint in its seat",-
 BLD-MARKER,"Paint marker, fine tip, white or yellow","a dot on every tightened screw of a joint; marks on plugs that look alike and on their sockets, on the processor modules, on pin 1 of the Jetson's plug",0,1,pcs,buy,,,,,,to choose,"Paint, not ink: it has to show on black screws",-
