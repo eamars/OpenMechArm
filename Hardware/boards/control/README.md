@@ -8,14 +8,14 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 
 | Plug | Wires | Side |
 |---|---|---|
-| Its own supply | 9 to 20 V from the Jetson's power brick, branched off before the Jetson, so that a Jetson restart does not touch it | control |
+| Its own supply, 2 pins | 9 to 20 V from the Jetson's power brick, branched off before the Jetson, so that a Jetson restart does not touch it | control |
 | Jetson, to the watch | the second module's USB plug. The cable carries no 5 V, and a clamp on the board holds it, so that no common cable takes its place unnoticed | control |
-| Jetson, to the first processor | serial, 3.3 V: send, receive, zero, and the Jetson's own 3.3 V, which feeds the part in between | control |
-| Triggers | three pairs: two low cameras, the mast's. Open outputs that only pull down, for up to 5 V. They rest pulled down and let go for the pulse. The resistor that pulls up sits at the camera, on the camera's own voltage. Not isolated: both ends are on the control side | control |
-| Lights | 5 V, zero, clock, data | control |
+| Jetson, to the first processor, 5 pins | serial, 3.3 V: send, receive, zero, and the Jetson's own 3.3 V, which feeds the part in between | control |
+| Triggers, 6 pins | three pairs: two low cameras, the mast's. Open outputs that only pull down, for up to 5 V. They rest pulled down and let go for the pulse. The resistor that pulls up sits at the camera, on the camera's own voltage. Not isolated: both ends are on the control side | control |
+| Lights, 4 pins | 5 V, zero, clock, data | control |
 | Debug probe, two plugs | clock, zero, data: one plug for the first processor, one for the watch | control |
-| Power box | three signals of 24 V: the safety relay's two quick contacts, and "48 V is there". A fourth is free. With them the power side's zero | power |
-| CAN A, B, C | a pair each, to the arm. 120 Ω on this board for each | power |
+| Power box, 7 pins | three signals of 24 V: the safety relay's two quick contacts, and "48 V is there". A fourth is free. With them the power side's zero | power |
+| CAN A, B, C, 3 pins each | a pair each, to the arm. 120 Ω on this board for each | power |
 
 - **Every plug latches,** and no two that could be swapped with harm have the same number of pins.
 - **No 48 V comes to this board.**
@@ -31,7 +31,7 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 | The power side's zero wire breaks | CAN may fail, the joints stop by themselves. Nothing is broken |
 | A signal wire from the power box breaks | reads as "stop" |
 | The firmware hangs, or the module restarts | all three transmit gates shut by themselves. The chip's own watchdog runs before a gate is opened, and is fed only while both cores run |
-| The Jetson is off and this board on, or the other way round | neither feeds the other through a signal pin. USB is started only once the Jetson's serial line shows that it is on |
+| The Jetson is off and this board on, or the other way round | neither feeds the other through a signal pin. The watch starts its USB only once the Jetson's serial line shows that it is on |
 | A common USB cable, with its 5 V | nothing is broken |
 | Its supply plugged in the wrong way round, or live | nothing is broken |
 | The control side gets joined to earth or to the arm's metal | the watch says so within ten seconds, and the arm does not start |
@@ -39,14 +39,15 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 ## How it is built
 
 - **Modules:** two Waveshare RP2350-Zero. Three CAN lines need the three PIO blocks of one, so no ESP32 fits here.
-- **CAN:** three ISO1042, each with a gate on its transmit wire.
-- **Power side of the three:** one isolated, regulated 5 to 5 V converter for 300 mA or more. The module hears whether it gives its 5 V.
+- **CAN:** three ISO1042, each with a gate on its transmit wire. Their 120 Ω are for 2 W.
+- **Power side of the three:** one isolated, regulated converter from 5 to 5 V (VRB0505S-5WR3, 1 A). It wants 50 mA of load at least, more than three idle lines take, so two resistors take it. Both modules hear whether it gives its 5 V.
 - **Gates:** one OR gate with three inputs a line (SN74LVC1G332): the data, the first processor's "no", the watch's "no". Pull-ups say "no" until told otherwise.
 - **The watch's "yes"** is a pin that keeps changing, every 0.125 ms, by its main loop and never by a timer. Two capacitors, a double diode, a resistor and a Schmitt inverter turn it into "open". It opens within 1 ms and shuts 0.9 to 3.7 ms after the pin stops, at high or at low (`python Hardware/boards/control/watch.py`). One pause of 0.5 ms does no harm; every one that long would.
 - **Once shut, it stays shut until a person resets.** The watch reads back how the gates stand and falls silent when they shut without its wish. No part does this: a latch could stick unseen.
-- **Signals:** optocouplers. A signal that is there means "go"; none means "stop".
+- **Signals:** optocouplers, each behind two resistors that stand 60 V. **Low at the pin means "go"**: the signal is there. No signal or a broken wire leaves it high, "stop". They are pulled up and not down because an RP2350 holds an input half-way up when only a resistor pulls it down (its published fault E9).
 - **The gap:** no copper on any layer between the two sides, as wide as the isolating parts themselves. Only those parts and the three resistors of the check below cross it, and the board says so in print.
-- **5 V needed (sum):** each module 100 mA (assumed), converter 315 (three lines at their most, 70 % efficient, assumed), eight lights 288, the rest 30: 0.85 A. A supply part for 2 A, from up to 20 V. Not chosen.
+- **5 V needed (sum):** each module 100 mA (assumed), converter 340 (three lines at their most and its own load, 80 % efficient), eight lights 288, the rest 30: 0.86 A. The supply part gives 2 A (AP63205). It stands being plugged in live, and the wrong way round (`python Hardware/boards/control/line.py`).
+- **Serial line to the Jetson:** a TXU0202 lets go of both sides when either is off. The Jetson's line rests high, so high at the watch's GP15 means that the Jetson is on, and only then does the watch start its USB.
 
 ## Are the two sides apart?
 
@@ -69,8 +70,8 @@ All 20 at the module's edges are used, so there is none left for a wish. The wat
 | GP2, GP3, GP4 | CAN A: send, receive, gate |
 | GP5, GP6, GP7 | CAN B: the same |
 | GP8, GP14, GP15 | CAN C: the same |
-| GP9 | the converter gives its 5 V |
-| GP10 to GP13 | the four signals from the power box |
+| GP9 | the converter gives its 5 V: low |
+| GP10 to GP13 | the four signals from the power box: low is "go" |
 | GP26, GP27 | lights: clock, data (SPI1) |
 | GP28, GP29 | trigger for the two low cameras; for the mast's |
 
@@ -84,7 +85,8 @@ Checked against the chip's datasheet: GP0/1 can be UART0, GP26/27 SPI1. Any pin 
 | GP2, GP5, GP8 | listens to CAN A, B, C, each through 1 kΩ, so that a dead watch cannot hold a line |
 | GP4 | its sign of life |
 | GP3 | reads how the gates stand |
-| GP9 to GP12 | the converter's 5 V, and the three signals from the power box |
+| GP9 to GP12 | the converter's 5 V, and the three signals from the power box: low is "go" |
+| GP15 | the Jetson is on: high |
 | GP13, GP14, GP26 | are the sides apart: swing, the test's relay, read |
 
 It has no way to send on any line.
