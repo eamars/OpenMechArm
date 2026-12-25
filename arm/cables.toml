@@ -1161,7 +1161,7 @@ is = "20 AWG"
 name = "bench lead, 48 V"
 ends = ["power box, the arm off it", "joint on the bench lead"]
 wires = [["out.1", "power 1.1"], ["out.2", "power 1.2"]]
-is = "2 x 16 AWG, 2 m"
+is = "2 x 16 AWG, 2 m. For J5 and J6 it goes into J6's second power socket, as J4 passes no 48 V on to them; the two lugs of J5's pair are live then, each taped by itself"
 [[cable]]
 name = "bench lead, safety line"
 ends = ["power box, the arm off it", "joint on the bench lead"]
