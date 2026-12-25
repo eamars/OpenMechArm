@@ -176,7 +176,7 @@ BRD-CONTROL,"Control board: streams to the joints, stops the arm, keeps the cloc
 BRD-MODULE,"Processor module Waveshare RP2350-Zero, without pins","three on the T boards, two on the control board, one on the forearm board",6,8,pcs,buy,Waveshare,RP2350-Zero,,,,to choose,Soldered on by hand. The boards not drawn yet need more,-
 BRD-PINS,"Pin strip 2.54 mm, one row, 40 pins, plastic 2.5 mm high","under the control board's two modules: 46 pins, broken off as 9, 9 and 5",2,3,pcs,buy,,,,,,to choose,,-
 BRD-FOAM,"Foam pad 2 mm, self-adhesive, about 10 x 12 mm","on the control board, under the watch's USB plug",1,1,pcs,buy,,,,,,to choose,Without it the cable tie pulls the socket down,-
-BRD-TIE,"Cable tie, 2.5 mm wide, 100 mm long","on the control board, over the watch's USB plug",1,1,pack of 100,buy,,,,,,to choose,Holds the plug down on the foam pad,-
+BRD-TIE,"Cable tie, 2.5 mm wide, 100 mm long","on the control board, over the watch's USB plug; two on the converter's board, round its wires",3,1,pack of 100,buy,,,,,,to choose,"Holds the plug down on the foam pad, and takes the pull off the solder joints",-
 CAM-WRIST-WIRED,"USB camera 38 mm, global shutter, trigger input",beside the tool flange,1,1,pcs,buy,Arducam,"Arducam B0385, OV9782 colour, global shutter, USB",,,,shop to pick,The same as the others,"camera, wired"
 CAM-LENS,"Lens M12, 1.6 mm, for a 1/4 inch sensor",on all six cameras,6,6,pcs,buy,,,,,,to choose,About 100° across. The cameras come with 70°,-
 SLIP-RING,"Slip ring, 22 mm, with holder",base plate,0,0,pcs,buy,,,,,,later,Not needed for the first arm. The room for it is kept,slip ring
