@@ -16,7 +16,7 @@ All of this runs in the simulator, with 2 kg on the flange unless it says otherw
 - **Changes its own tools.** Every tool has the same back half. A ring on the arm, turned by 30°, locks it without a key, a plug or a cable, and spring contacts pass 24 V and CAN. A hand can do it, or the arm itself at a holder: it takes the gripper, a touch probe and a hotend, and puts them back.
 - **Charges powder.** With its gripper it carries the OpenTrickler's cup from the scale to ten shells and pours each charge through a funnel, about 30 s a shell without the trickling. It first finds the shell block by touch. An overcharge goes back into the hopper.
 - **Prints in curved layers.** The slicer in this repo takes any STL or STEP part, lays curved layers and plans the arm's motion round everything in the way. Over a 250 × 250 mm plate the nozzle prints up to 200 mm high and leans up to 30°.
-- **Has a hard-wired emergency stop.** A safety relay cuts the joints in two steps, and each part of that circuit is broken in turn in the simulator. Rubber at the hard stops of base and elbow takes a runaway joint.
+- **Has a hard-wired emergency stop.** A safety relay cuts the joints in two steps, and each part of that circuit is broken in turn in the simulator. Rubber at the hard stops of base, shoulder and elbow takes a runaway joint.
 - **Is described once.** Joints, wires and bought parts are data. The CAD, the simulator and the checks are made from that data, and the bill of materials is checked against it, so a changed size reaches everything.
 
 The quick mount that every tool shares:
@@ -29,11 +29,11 @@ The quick mount that every tool shares:
 |---|---|
 | Axes | 6, EYOU PHU joints with brakes: PHU20 at base and shoulder, PHU17 at the elbow, PHU14 at the three wrist axes |
 | Payload | 2 kg with the tool face 643 mm from the base axis |
-| Weight | 12.0 kg without its base |
+| Weight | 12.1 kg without its base |
 | Joints holding still, worst pose, of their rated torque | J2 85 %, J3 57 %, J4 40 %, J5 39 %; J1 and J6 next to nothing |
 | Heaviest tool | 3.0 kg with its weight 100 mm beyond the tool face, 1.1 kg at 300 mm, where the tool mount is the limit |
 | Reach, tool pointing down | a 250 × 250 mm area at every height from 100 to 300 mm |
-| Strength | every part takes its joints' own limits: metal at least ×2.7 against yield, screws ×1.3 |
+| Strength | every part takes its joints' own limits: metal at least ×2.8 against yield, screws ×1.3 |
 | Stiffness | 10 N sideways moves the tool 0.17 mm in the working pose; the lowest vibration is at about 17 Hz |
 | Printing, on a 250 × 250 mm plate 350 mm in front of the base | flat layers up to 200 mm high; the nozzle leaning up to 30° once 10 mm of flat layers are down, over the whole plate from 25 mm up |
 | Structure | a skeleton of milled 6061 aluminium, made for a 3-axis mill, under a printed skin |
@@ -48,11 +48,11 @@ uv venv .venv --python 3.12
 uv pip install --python .venv\Scripts\python.exe -r requirements.txt
 ```
 
-Everything below runs with `.venv\Scripts\python.exe`.
+Everything below runs with `.venv\Scripts\python.exe`. The check of the boards also needs [KiCad 10](https://www.kicad.org/), for its rule checks and its circuit simulator.
 
 | Run | What it does |
 |---|---|
-| `check.py` | every check of the arm in one go; `-v` prints all figures. About a minute, and a few more when a part has changed |
+| `check.py` | every check of the arm in one go; `-v` prints all figures. About three minutes, and about eight in a fresh copy or after a part has changed, as the strength simulation then runs again |
 | `sim/view.py` | the arm in MuJoCo's viewer, with a slider for each joint |
 | `sim/apps/trickler.py ten` or `hopper` | the powder job: charges ten shells, or pours back into the hopper, and says where every kernel went. `hopper --view`, or a shell's number with `--view`, shows it |
 | `sim/apps/printer.py` | the printing job. `--view` shows it |
@@ -66,11 +66,12 @@ Everything below runs with `.venv\Scripts\python.exe`.
 | `sim/boards_check.py` | the firmware of the boards on the arm: do they say what they feel, give the cameras their pulses in step, and does the arm stop when one feels a knock, gets too hot or falls silent |
 | `sim/tool_check.py` | does the arm know which tool is on, refuse a wrong or loose one, and does a broken tool leave everything else alone |
 | `sim/job_check.py` | a small print through the whole chain, from the slicer to the simulated joints, with computer, board and a joint failing on the way |
+| `CAD/cam.py check` | cuts each milled part in a simulation, along the tool paths that `CAD/cam_fusion.py` makes in Autodesk Fusion. The paths are not kept in git |
 | `CAD/trials/plant.py` | plants one mistake after another in a copy and says which of them the checks do not notice. For when a check was changed |
 | `arm/bom.py` | is the bill of materials complete, and what in it is not chosen yet |
 | `arm/wiring.py list` | the wires to cut |
 
-Each of the other scripts says at its top what it does. Pictures and films go to `out/`, which is not kept in git.
+One check does not pass yet: the forearm board, the converter's board and the tool mount's contact block are not fitted into the arm's model ([`docs/todo.md`](docs/todo.md)). Each of the other scripts says at its top what it does. Pictures and films go to `out/`, which is not kept in git.
 
 ## What is in this repository
 
@@ -83,7 +84,7 @@ Each of the other scripts says at its top what it does. Pictures and films go to
 | [`Firmware/`](Firmware/) | the firmware, one folder a board. [`control/`](Firmware/control/) is the board that leads the six joints, with a second program on it that watches the first; [`t-board/`](Firmware/t-board/) feels, lights and triggers cameras at the three big joints; [`forearm-board/`](Firmware/forearm-board/) does the same and looks after the tool; [`tool/`](Firmware/tool/) is what sits in the tools; [`shared/`](Firmware/shared/) is what all of these have in common. [`build.py`](Firmware/build.py) builds all of them for the PC |
 | [`Software/`](Software/) | what runs on the arm's computer: [`planner.py`](Software/planner.py) makes paths and tries each one against everything it could touch, [`job.py`](Software/job.py) carries a job to its end, [`link.py`](Software/link.py) speaks to the control board |
 | [`Hardware/vendor/`](Hardware/vendor/README.md) | EYOU's own files for the joints: models, drawings, manuals, CAN library and firmware |
-| [`Hardware/boards/`](Hardware/boards/) | the arm's own circuit boards as KiCad projects, so far the T board that stands at each of the three big joints and the control board behind the arm; and their check: KiCad's rules, simulations of the circuit, and whether a board fits the room the arm keeps for it |
+| [`Hardware/boards/`](Hardware/boards/) | the arm's own circuit boards as KiCad projects, one folder a board: the control board behind the arm, the T board that stands at each of the three big joints, the forearm board, the small board on the 48 to 24 V converter, and the two halves of the tool mount's contacts. With them their check: KiCad's rules, simulations of the circuit, and whether a board fits the room the arm keeps for it |
 | [`BOM.csv`](BOM.csv) | what to buy, print and have made, one line for each part, as far as the design is settled |
 | [`docs/`](docs/) | why the arm is the way it is, one page per subject |
 
@@ -92,6 +93,7 @@ Each of the other scripts says at its top what it does. Pictures and films go to
 | Page | Subject |
 |---|---|
 | [`docs/mechanics.md`](docs/mechanics.md) | the metal, the tool mount, how tools are changed, the gripper, the skin, and the rules for machining |
+| [`docs/making.md`](docs/making.md) | how each milled part is held and cut, and what its shop drawing has to say |
 | [`docs/electrics.md`](docs/electrics.md) | power, wires, data, tools, cameras, the arm's own boards |
 | [`docs/joints.md`](docs/joints.md) | what EYOU's papers settle about the joints, and the settings that follow |
 | [`docs/safety.md`](docs/safety.md) | what can go wrong, and the rules for running the arm |
@@ -99,6 +101,8 @@ Each of the other scripts says at its top what it does. Pictures and films go to
 | [`docs/fasteners.md`](docs/fasteners.md) | screws, nuts, washers and pins |
 | [`docs/toolpath.md`](docs/toolpath.md) | printing in curved layers: how a path is made, what it can and cannot do |
 | [`docs/looks.md`](docs/looks.md) | the arm's look |
+| [`docs/developments_plans/`](docs/developments_plans/) | the larger decisions, one folder each, with the options that were weighed |
+| [`docs/team.md`](docs/team.md) | how a team of agents works on the arm side by side, and how it is started |
 | [`docs/todo.md`](docs/todo.md) | what is open |
 
 ## Working on the design
@@ -112,7 +116,7 @@ Nothing is entered twice. A joint moved in `arm/arm.toml`, or a size changed in 
 
 The parts can also be built in Autodesk Fusion from the same scripts: [`CAD/assembly/assembly_fusion.py`](CAD/assembly/assembly_fusion.py) and each part's `*_fusion.py`.
 
-[`AGENTS.md`](AGENTS.md) has the conventions of this repo: where things go, and how several people or agents work in it side by side.
+[`AGENTS.md`](AGENTS.md) has the conventions of this repo: where things go, and how several people or agents work in it side by side. [`docs/team.md`](docs/team.md) says how a team of agents is set up for it, a coordinator for each area under a master coordinator. In Claude Code, `/team` starts one.
 
 ## License
 
