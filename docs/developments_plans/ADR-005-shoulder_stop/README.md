@@ -1,7 +1,7 @@
 # ADR-005: the shoulder's hard stop
 
 **Status:** decided, 2026-12-25, by the master coordinator for the owner, who reviews it.
-**Closed when** the two parts are drawn, a second reader has passed the sum, and `python sim/dynamics.py stops` and `python CAD/loads.py` pass.
+**Closed,** 2026-12-25: shoulder bracket and upper arm are drawn, a second reader has passed the sum, and `python sim/dynamics.py stops` and `python CAD/loads.py` pass.
 
 **Decided: a pair of stops, and less travel.** Two rubber rings stand on opposite sides of the shoulder's axis. Two keys on the upper arm meet both at the same moment. They turn against each other, so the joint's bearing gets only what the two differ by. The price: the shoulder goes from 3° below level to 20° past upright, and no longer level over its back.
 
