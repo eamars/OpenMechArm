@@ -223,6 +223,17 @@ def camera_ear(solid, j6, foot):
     solid.add_solid(web)
 
 
+def slot_edge(solid, j6, at, d, leg):
+    """Bevel the floor of the camera wires' slot where a round opening of diameter d breaks into it; `at` is the opening's middle, on J6's output."""
+    a, top = j6["axis"], FLANGE + 1
+    low = FLANGE - CAMERA_SLOT_DEEP - leg
+    tool, beyond = spoke(j6, CAMERA_EAR[0], 10.0, CAMERA_EAR[1], CAMERA_SLOT, low, top), pf.Solid()
+    beyond.add_cyl(pf.add(at, a, low - 1), pf.add(at, a, top + 1), 200.0)
+    beyond.cut_cone(pf.add(at, a, low - 1), d - 2, pf.add(at, a, top + 1), d + 2 * (top + 1 - low))
+    tool.cut_solid(beyond)
+    solid.cut_solid(tool)
+
+
 def tool_flange(j6, p6):
     c, a = j6["output_face"], j6["axis"]
     top, s = FLANGE + 1, pf.Solid()
@@ -242,6 +253,9 @@ def tool_flange(j6, p6):
         s.cut_solid(finger(j6, angle, 10.0, r + wide / 2, wide, floor, top))
     pocket(s, j6, SWITCH_AT, 5.0, *SWITCH_BAY, MIDDLE_FLOOR, top, SEAT_CORNER)
     s.cut_solid(spoke(j6, CAMERA_EAR[0], 10.0, CAMERA_EAR[1] + 2, CAMERA_SLOT, FLANGE - CAMERA_SLOT_DEEP, top))
+    slot_edge(s, j6, c, MIDDLE, WIRE_EDGE)                  # the wires bend over it, down into the middle
+    for angle in p6["output"]:                              # and lie across the recess of a screw
+        slot_edge(s, j6, pf.around(c, a, WRIST_OUT / 2, angle), M3_HEAD_BORE, EDGE)
     # the tool's seats and the ways for its shoulder screws
     wide = (BALL + SEAT_PIN) * math.sin(math.radians(45)) + SEAT_PIN        # each ball touches its two pins at 45 degrees
     for angle in MOUNT_SEATS:

@@ -180,7 +180,7 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - 6061-T651. Faces that stay as supplied are named. The two bars are dimensioned from their inner face.
 - Every face a joint sits on: milled, flat to 0.03 mm.
 - Every edge broken 0.2 to 0.5 mm. Every corner where three faces meet blunted to R1 by hand.
-- A 0.3 mm lead-in at the mouth of each joint pocket. The corner at its floor: R0.3 at most, as the joints' ground rings start 0.4 to 0.5 mm behind their front face.
+- A 0.3 mm lead-in at the mouth of each joint pocket; the 0.5 mm one of the shoulder bracket's rim is drawn. The corner at its floor: R0.3 at most, as the joints' ground rings start 0.4 to 0.5 mm behind their front face.
 - No burr where a hole comes out on a seat. On five of the six seats every hole does.
 - Each zero pin's slot: 4.00 to 4.03 wide, 5 long, its long side pointing at the joint's axis.
 - Which pin holes are pressed and which slide: the table in `accuracy.md`.
@@ -194,6 +194,7 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - Tool plate, the three M4: no countersink, only the burr taken off. The shoulder screw stands on what is left there, 1 mm wide.
 - Tool holder: the recess's floor flat to 0.1 mm, no burr on its edge or on the studs.
 - The metal under each earth lug and on every joint's seat stays bare. The wire slots' edges broken by hand.
+- Tool flange, the camera wires' slot: two bevels in its floor are drawn and made by hand, 1 mm where it opens into the middle, 0.5 mm round the screw's recess it runs over. No bevel cutter reaches them well. The wires lie on them.
 - Marks: the top plate's front, and the side each joint's sockets point to.
 
 ## The cable's way

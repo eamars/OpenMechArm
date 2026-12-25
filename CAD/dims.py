@@ -204,6 +204,7 @@ PHU20_CABLE_HOLE = 13.5     # at the joint's 13 mm bore
 # others a rim would cost a thicker plate and one more close fit, so a turned plug through both bores centres them (docs/mechanics.md)
 RIM_PHU20 = 7.5
 RIM_WALL = 3.0
+RIM_LEAD = 0.5              # bevel at the rim's mouth: it finds the joint's ground step by itself
 PLUGS = {"J2": (13.0, 13.5)} | dict.fromkeys(("J3", "J4", "J5", "J6"), (10.8, 11.0))      # the plugs: Ø in the joint's bore, Ø in our part's
 
 # The upper arm: one solid bar from the shoulder joint's output to the elbow joint's ring, narrow between two round ends. Alone it

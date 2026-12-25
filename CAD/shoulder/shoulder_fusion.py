@@ -90,6 +90,10 @@ def shoulder_bracket(j1, p1, j2, p2):
                *([c2[0] + half * u, y0, c2[2] + half * v] for u, v in sides[1:])]
     s.add_solid(pf.prism(corners, [0, 1, 0], y1 - y0))
     s.add_cyl([px, y0, pz], [px, y1, pz], 2 * KEY_PIN_EAR)
+    for side in (-1, 1):                                    # its two front edges, which sweep over the base, are cut off as far as they are straight
+        end = c2[2] - BLUNT
+        pf.chamfer_edge(s, [x + side * half, y1, (z0 + end) / 2], [-side, 0, 0], [0, -1, 0], BLUNT, end - z0)
+        s.cut_cone([x + side * half, y1 + .5, end], 2 * BLUNT + 1, [x + side * half, y1 - BLUNT, end], 0.01)
     # below the shoulder joint's ring the collar is open, from the foot's middle up into the ring's pocket
     r, back = FOOT_WINDOW_R, ring                           # level with the seat, one face with it
     window = pf.Solid()
