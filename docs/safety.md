@@ -65,7 +65,7 @@ The circuit is in [`electrics.md`](electrics.md). `python sim/stop.py` breaks ea
 | The test knows what else is on the bench today | missing |
 | The controller tests again while it runs, one stopping distance ahead | missing. The whole path is tried beforehand instead, and a second processor is to compare the arm with it as it moves ([ADR-003](developments_plans/ADR-003-who_controls_what/README.md)) |
 | The speed rule | exists in simulation: the control board refuses an untried path that moves the elbow, the tool's face or its tip faster than 0.15 m/s (`python sim/bus_check.py`). Slowing down for a person nearby is missing |
-| Turn, speed and torque limits in the joints, then the hard stops | the limits are in `arm/arm.toml`. The elbow's stop holds a runaway, by sum. **Those of the base and the shoulder are not proven:** as drawn they would not hold a joint whose motor pushes on, and they are being drawn anew |
+| Turn, speed and torque limits in the joints, then the hard stops | the limits are in `arm/arm.toml`. The stops of base and elbow hold a joint whose motor pushes on, by sum and within those limits. **The shoulder's does not yet,** it is being drawn anew |
 
 Senses worth trying on the first joint: position error, motor current, and the gap between a joint's two encoders, which shows a push as twist in the gear.
 
