@@ -107,6 +107,7 @@ seat_speed = 10.0       # mm/s, up out of the cup's base and down into it
 pause = 0.3             # seconds, after that way: a joint runs a little behind its target, and the cup must be clear of the rim before it goes sideways
 
 [powder]                # balls standing in for powder kernels. More or smaller balls make the simulation much slower
+rolls = 0.3             # s: in this time a kernel that rolls on a level floor loses two thirds of its speed. A ball without it rolls for ever
 count = 200
 diameter = 2.0
 

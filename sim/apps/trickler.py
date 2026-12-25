@@ -370,6 +370,8 @@ def run(target, path, marks, view=False):
     at = np.array([model.jnt_qposadr[model.body_jntadr[b]] for b in grains])
     speed_at = np.array([model.jnt_dofadr[model.body_jntadr[b]] for b in grains])
     shape = np.array([model.body_geomadr[b] for b in grains])
+    for k in range(3):                                 # what stops a rolling kernel; how it falls and slides stays as it is
+        model.dof_damping[speed_at + 3 + k] = 1.4 * model.body_mass[grains] * (POWDER["diameter"] / 2000.0) ** 2 / POWDER["rolls"]
     model.body_gravcomp[grains] = 1.0                  # a waiting kernel hangs still and touches nothing
     model.geom_contype[shape] = model.geom_conaffinity[shape] = 0
     cup_at = model.jnt_qposadr[model.body_jntadr[model.body("cup").id]]
