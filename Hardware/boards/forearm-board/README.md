@@ -95,6 +95,7 @@ The pins are those of the T board, with these five in place of its one "ready" a
 - **After "on":** the tool has its 24 V within 0.6 s. If not within 1 s, it is a short or a blown fuse: "off", and tell the computer.
 - **Between "a tool" and "nothing there" the wire has to read "ring not shut"** (3.0 to 3.16 V), as nobody gets a tool off without opening the ring. If it does not, the ring's switch is stuck shut or the wire broke: tell the computer, and no "on" until somebody has looked.
 - **"Off" as soon as input 2 leaves the tool's range,** although the circuit does the same. This is what helps when the circuit's window is broken.
+- **The touch probe changes what the wire reads:** 2.2 kΩ at rest, 10 kΩ while it touches. Both lie inside the window, and it needs no 24 V. Input 2 has a filter of 10 ms: a touch passes 1.0 V after 3.3 to 5.3 ms, and the 10 kΩ range only after 18 to 34. So stop at 1.0 V, and look 50 ms later whether it was a touch, the ring or a broken wire.
 - **After a loss:** at least 1.5 s of "off" before the next "on". The switch forgets no sooner.
 - **At its own start** it leaves the 24 V as they are.
 - **Now and then, with no tool on,** it asks for "on" for 1 ms and then "off". GP13 has to stay low: if not, the part that forbids it is broken, and the computer is told. The converter needs 120 ms to start, so no 24 V appear.
