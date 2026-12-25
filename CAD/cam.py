@@ -837,6 +837,10 @@ def main():
     if what == "check":
         print("; ".join(f"{len(states.get(k, []))} {k}" + (f" ({', '.join(states[k])})" if k in states and k != "passed" else "")
                         for k in ("passed", "failed", "out of date", "without tool paths") if k in states or k != "without tool paths"))
+        if not sys.argv[2:]:
+            missing = mill.left_out("cut with real tool paths", names)
+            print("".join(f"FAIL  {m}\n" for m in missing), end="")
+            wrong += missing
     return 1 if wrong or set(states) - {"passed"} else 0
 
 

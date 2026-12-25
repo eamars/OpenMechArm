@@ -4,9 +4,11 @@ Cutters and how deep they reach: JLCCNC's table (diameter: advised length). Roug
 aluminium (0.4 x 0.2 diameters, about 55 cm3/min), scaled with the diameter. Everything else is assumed and marked so: good for comparing two shapes, not for a quote. docs/mechanics.md shows that
 halving or doubling the assumptions does not change which version wins."""
 import math
+import tomllib
 from itertools import combinations, permutations
 import numpy as np
 from scipy import ndimage
+import looked
 import solids
 from OCP.BRep import BRep_Tool
 from OCP.BRepAdaptor import BRepAdaptor_Surface
@@ -25,6 +27,16 @@ PLATES = [6, 8, 10, 12, 15, 16, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 
 DRILLED = 13.6                      # holes up to this are drilled
 TAP = {2.05: "M2.5", 2.5: "M3", 3.3: "M4", 5.0: "M6", 5.2: "M5 insert"}
 PIN = {2.0, 3.0, 4.0, 6.0, 8.0}
+TURNED = ("base/base-post-1.step", "rack/holder-post.step", "rack/probe-post.step")
+
+
+def left_out(what, names):
+    """A sentence for each metal part of the arm that is milled and not among `names`, the parts a check has looked at."""
+    arm = tomllib.loads((solids.REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))
+    step = {p["name"]: p["step"] + ".step" for p in arm["part"] + arm["tool_part"]}
+    left = looked.Looked(what, [s for s in looked.steps() if not s.startswith("skin/")], dict.fromkeys(TURNED, "turned, not milled"))
+    left.at(*(step[n] for n in names))
+    return left.missing()
 
 
 def triangles(shape):

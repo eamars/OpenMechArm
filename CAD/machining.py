@@ -31,8 +31,6 @@ import dims
 import mill
 import solids
 
-MILLED = ["base plate", "base top", "shoulder bracket", "upper arm", "forearm",
-          "forearm end wall", "wrist bracket 1", "wrist bracket 2", "tool flange", "lock ring", "tool plate", "holder plate", "holder foot"]
 # flat outside faces that stay as the plate was supplied: the drawing says so, and no cutter has to reach them. Never a face that a joint's
 # output sits on: rolled plate is not flat enough for that (docs/accuracy.md)
 SUPPLIED = {"base plate": ["+z", "-z"], "base top": ["+z", "-z"], "shoulder bracket": ["+y"], "upper arm": ["+y"],
@@ -268,7 +266,7 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     with ProcessPoolExecutor(6) as pool:
         cut = pool.map(left_standing, SETUPS)
-        out = list(pool.map(job, ["tray", *MILLED]))
+        out = list(pool.map(job, ["tray", *SETUPS]))
         left = dict(zip(SETUPS, cut))
     (_, tray_sides, tray_corners), rows = out[0], out[1:]
     right = (tray_sides, tray_corners) == (1, 4)            # the four bevels over those corners do not count
@@ -296,6 +294,7 @@ def main() -> int:
         if len(r["needed"]) > len(r["sides"]):
             bad.append(f"{r['name']}: needs {len(r['needed'])} sides, SETUPS has {len(r['sides'])}")
     bad += [f"{n}: the cutters leave {what}" for n, found in left.items() for what in found]
+    bad += mill.left_out("judged for machining", SETUPS)
     print(f"\nTimes a part is clamped, all milled parts together: {sum(len(r['sides']) for r in rows)}")
     for r in rows:
         if r["tier"] in "BC" and r["name"] in REASONS:

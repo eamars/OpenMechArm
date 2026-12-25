@@ -420,3 +420,27 @@ check = "arm/bom.py"
 what = "a thing that is drawn and not in the BOM"
 shape = { on = "bench", box = [[400.0, 400.0, 0.0], [410.0, 410.0, 10.0]] }
 says = "'planted' is drawn and has no line"
+
+# --- CAD/machining.py
+[[mistake]]
+check = "CAD/machining.py"
+what = "a milled part that nobody put on the list"
+file = "CAD/machining.py"
+old = '"upper arm": ["+y", "-y"], '
+new = ""
+says = "judged for machining: never looked at shoulder/upper-arm.step"
+[[mistake]]
+check = "CAD/machining.py"
+what = "a part planned from one side too few"
+file = "CAD/machining.py"
+old = '"upper arm": ["+y", "-y"], '
+new = '"upper arm": ["+y"], '
+says = "upper arm: needs 2 sides, SETUPS has 1"
+[[mistake]]
+check = "CAD/machining.py"
+what = "an inside corner too tight for a cutter that reaches so deep"
+file = "CAD/dims.py"
+old = "FOOT_CORNER = 12.0"
+new = "FOOT_CORNER = 3.0"
+draw = true
+says = "shoulder bracket: tier D"
