@@ -23,7 +23,7 @@ always = [
 do = "On the bench, before any joint gets power: the power box under the front edge, the emergency stop button, the hold-to-run grip and the controller. With no joint on the 48 V, try both: the button pressed, then the grip let go. Each time the 48 V is gone within five seconds, by the meter, and stays away until the reset button is pressed"
 adds = ["power box", "emergency stop button", "emergency stop button, head", "hold-to-run button", "controller"]
 [[step]]
-do = "With real joints, before any wire comes near one: find its safety sockets. A joint has four 4-pin sockets, all alike. Two are for the safety line; the other two are the maker's service socket and one for a torque sensor, and a safety plug in one of them puts 24 V on the joint's own electronics and most likely destroys it. The test, on every joint: it lies alone on the bench, nothing connected, no power. Two 4-pin plugs, made for this, with four short bare wires each, marked 1 to 4. They go into two of the four sockets, and the meter on its beeper from 1 to 1, 2 to 2, 3 to 3 and 4 to 4; then into the next two, until all six pairs were tried. The one pair in which all four beep is the safety line, as its two sockets are joined inside. If no pair does so, or more than one, no 4-pin plug with wires goes into that joint until the maker has said which is which. A second look: from the power's minus to pin 3 the other two should beep. Those two get an empty 4-pin plug each, at once. For the maker's own program the service socket's comes out, and goes back in afterwards. On J1 and J2 the model shows the safety plugs in one of two rows, and the test may find the other: then they and their wires sit one row further. Then, before anything is screwed together, each joint alone on the bench with the controller. Give it its own CAN address, as six with one address cannot be told apart once they share a bus. Turn it both ways, open and close its brake by command"
+do = "With real joints, before any wire comes near one: find its safety sockets. A joint has four 4-pin sockets, all alike. Two are for the safety line; the other two are the maker's service socket and one for a torque sensor, and a safety plug in one of them puts 24 V on the joint's own electronics and most likely destroys it. The test, on every joint: it lies alone on the bench, nothing connected, no power. Two 4-pin plugs, made for this, with four short bare wires each, marked 1 to 4. They go into two of the four sockets, and the meter on its beeper from 1 to 1, 2 to 2, 3 to 3 and 4 to 4; then into the next two, until all six pairs were tried. The one pair in which all four beep is the safety line, as its two sockets are joined inside. If no pair does so, or more than one, no 4-pin plug with wires goes into that joint until the maker has said which is which. A second look: from the power's minus to pin 3 the other two should beep. Those two get an empty 4-pin plug each, at once, and keep it when the joint is screwed on. For the maker's own program the service socket's comes out, and goes back in afterwards. On J1 and J2 the model shows the safety plugs in the pair of sockets next to the CAN sockets, and the empty ones in the pair beside it, 9 mm further from them. The test may find it the other way round: then the safety plugs and their wires sit those 9 mm further, and the empty ones take their place. Then, before anything is screwed together, each joint alone on the bench with the controller. Give it its own CAN address, as six with one address cannot be told apart once they share a bus. Turn it both ways, open and close its brake by command"
 adds = []
 [[step]]
 do = "With our own boards, before any of them goes onto the arm: each processor module, still loose, gets its first firmware through its own USB socket. They all look alike, so mark which is which: three for the T boards, one for the forearm board, one for the gripper's board, and for the control board one that streams and one that watches. On the T boards, the forearm board and the gripper's board the module is soldered on last. The gripper's board is tried before that: 24 V from a bench supply set to 0.1 A, and C3 has to show 5 V. On each T board then look between the module and the lights' plug, 0.6 mm apart: a splash of solder there puts 5 V on the module. The three T boards are alike: the resistor in the 5-pin plug says which joint a board serves, 22 kΩ at J1, 68 at J2, 220 at J3. Mark the three plugs"
@@ -66,7 +66,7 @@ screws = ["base turn's stop in the top plate"]
 [[step]]
 apart = "top plate"
 do = "The base joint into the top plate from below, its sockets on the side away from the stop screw, screws from above. With our own boards: a temperature sensor glued to the plate's underside beside the joint, its wire left hanging for the T board below"
-adds = ["J1"]
+adds = ["J1", "J1 plug, empty*"]
 screws = ["base joint to top plate"]
 [[step]]
 takes = ["top plate"]
@@ -92,7 +92,7 @@ adds = ["wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail", 
         "earth lug, shoulder bracket"]
 [[step]]
 do = "The shoulder joint into the upright from behind, screws from the front. Its CAN and safety sockets to the rear of the arm, its two power sockets on top: the screws fit the other ways too, and only this one is right"
-adds = ["J2"]
+adds = ["J2", "J2 plug, empty*"]
 screws = ["shoulder joint to bracket"]
 [[step]]
 apart = "upper arm"
@@ -122,7 +122,7 @@ do = "With our own boards: the shoulder's T board onto its carrier from behind, 
 adds = ["T board, shoulder", "T board, shoulder, room for its plugs", "T board, shoulder, room for its lugs"]
 [[step]]
 do = "The elbow joint into the upper arm from outside, its sockets towards the forearm's end and about 40° down, as drawn. Screws from the inner face: the forearm will cover them"
-adds = ["J3"]
+adds = ["J3", "J3 plug, empty*"]
 screws = ["elbow joint to upper arm"]
 [[step]]
 do = "The elbow's stop disc, 70 mm wide, over the end of its screw, glued to the arm. The forearm onto the elbow joint, centred by the plug's thin end; no wire goes through the elbow before that"
@@ -134,7 +134,7 @@ adds = ["converter", "converter board", "converter board, between the screws", "
 [[step]]
 apart = "wrist"
 do = "The wrist is built on the bench, the end wall held in a vice by its edges. J4 into it from behind, its power sockets on the open side, away from the forearm, screws from the front"
-adds = ["forearm end wall", "J4"]
+adds = ["forearm end wall", "J4", "J4 plug, empty*"]
 screws = ["J4 to end wall"]
 [[step]]
 apart = "wrist"
@@ -148,7 +148,7 @@ adds = ["J4 plug, power 2", "wires, power on from J4", "J4 plug, CAN 2", "J4 plu
 [[step]]
 apart = "wrist"
 do = "J5 into wrist bracket 1 from outside, its power sockets towards J4, screws from inside the angle"
-adds = ["J5"]
+adds = ["J5", "J5 plug, empty*"]
 screws = ["J5 to wrist bracket 1"]
 [[step]]
 apart = "wrist"
@@ -168,7 +168,7 @@ adds = ["wire strap, wrist bracket 2", "wire strap, wrist bracket 2, ear 1", "wi
 [[step]]
 apart = "wrist"
 do = "J6 into wrist bracket 2, its power sockets away from the bracket's floor, screws from the front; its plugs, with an empty one over the free power socket. Into its free CAN socket a plug with a resistor of 120 Ω and, beside it, a fuse of 0.125 A, both under one shrink tube: this CAN line ends here. The safety line ends here too: an empty 4-pin plug into its second socket. Its bore stays free for the plug"
-adds = ["J6", "J6 plug, power", "J6 plug, cap", "J6 plug, CAN", "J6 plug, CAN 2", "J6 plug, safety", "J6 plug, safety 2", "wires, power to J6"]
+adds = ["J6", "J6 plug, empty*", "J6 plug, power", "J6 plug, cap", "J6 plug, CAN", "J6 plug, CAN 2", "J6 plug, safety", "J6 plug, safety 2", "wires, power to J6"]
 screws = ["J6 to wrist bracket 2"]
 [[step]]
 apart = "mount"
