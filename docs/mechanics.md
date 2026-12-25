@@ -197,7 +197,7 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - Lock ring: both edges of every slot and the ridges of its ramps broken 0.3 mm, no burr. Blackened after milling.
 - Tool plate, the three M4: no countersink, only the burr taken off. The shoulder screw stands on what is left there, 1 mm wide.
 - Tool holder: the recess's floor flat to 0.1 mm, no burr on its edge or on the studs.
-- The metal under each earth lug, on every joint's seat and on the contact block's two seats in the tool flange stays bare: those two earth the flange. The wire slots' edges broken by hand.
+- Every face that touches a joint, the seat round its ring as well as the face that sits on its output, stays bare metal as machined, with no coating, and is delivered free of oil: at a hard stop friction alone holds the joint there. The metal under each earth lug and on the contact block's two seats in the tool flange stays bare too: those two earth the flange. The wire slots' edges broken by hand.
 - Tool flange, the camera wires' slot: two bevels in its floor are drawn and made by hand, 1 mm where it opens into the middle, 0.5 mm round the screw's recess it runs over. No bevel cutter reaches them well. The wires lie on them.
 - Marks: the top plate's front, and the side each joint's sockets point to.
 
