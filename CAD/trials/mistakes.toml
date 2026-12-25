@@ -883,3 +883,43 @@ file = "Firmware/control/watch/watch.c"
 old = "j == GRAVITY_JOINT && down_doubts() &&"
 new = "j == GRAVITY_JOINT &&"
 says = "FAIL  the path runs past J2's limit"
+
+[[mistake]]
+check = "sim/limits_check.py"
+what = "a joint saves its zero with whatever torque it has at that moment"
+file = "Firmware/control/core/control.c"
+old = "    control_set_up();"
+new = "    now.state = SETTING_UP;"
+says = "FAIL  a shoulder 4 degrees out, at its pin"
+
+[[mistake]]
+check = "sim/limits_check.py"
+what = "the control board forgets with its power that a joint was past its travel"
+file = "Firmware/control/core/zeros.c"
+old = "        port_keep(now.kept = now.is);"
+new = "        now.kept = now.is;"
+says = "FAIL  every power gone and come, it stands within its travel"
+
+[[mistake]]
+check = "sim/limits_check.py"
+what = "a joint that says something else than 0 after its restart counts as shown"
+file = "Firmware/control/core/control.c"
+old = "abs(its->angle) <= ZERO_NEAR"
+new = "abs(its->angle) < PULSES"
+says = "FAIL  the power goes while a joint takes its zero"
+
+[[mistake]]
+check = "sim/watch_check.py"
+what = "the watch lets a joint take a zero that nobody has asked for"
+file = "Firmware/control/watch/watch.c"
+old = "    if (j != now.zero_of && ("
+new = "    if (j == JOINTS && ("
+says = "FAIL  the leader has J3 take where it stands"
+
+[[mistake]]
+check = "sim/watch_check.py"
+what = "the watch has no time to shut the gates before the joint has its new zero"
+file = "Firmware/control/core/joints.c"
+old = "{0, 0, 0, PAUSE, WATCH_LOOKS_MS}"
+new = "{0, 0, 0, PAUSE, 0}"
+says = "FAIL  the leader has J3 take where it stands"
