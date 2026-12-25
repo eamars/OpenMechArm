@@ -5,7 +5,7 @@ Run:  python Firmware/pins.py          all boards, in seconds; then every board 
 
 Looked at, for each pin: that the chip can do there what it has to; that it leads through the board to the right leg of the right part, and on to the right plug; that a resistor gives it the level it has to
 rest at while no program runs, and no other; that a low reaches it in spite of the chip's fault E9; that the part it meets works at 3.3 V; and that no pin is wired of which the firmware knows nothing.
-The same for the inputs of the part that measures. And for the firmware: that everything it asks of the chip has its pin.
+The same for the inputs of the part that measures. For the firmware: that everything it asks of the chip has its pin. And for the board's page: that its table names the same pins, not what it says of each.
 
 The circuit comes from the schematic. That the copper is the same is for Hardware/boards/check.py. Needs KiCad 10. Not seen here: whether a part's symbol has its legs where the part has them.
 """
@@ -239,6 +239,20 @@ def ports(text, its):
     return [(name, "the firmware asks for it, and it has no pin") for name in sorted(wants - known)] + [(name, "has a pin, and the firmware does not ask for it") for name in sorted(have - wants)]
 
 
+def on_page(text, its):
+    """What the table "Pin" on the board's page has too much or too little. A board with two processors has two. What a page leaves to the T board's has to be alike there."""
+    page = (BOARDS / its["board"] / "README.md").read_text(encoding="utf-8")
+    tables = [found for table in re.findall(r"^\| Pin \|.*\n(?:\|.*\n)+", page, re.M) if (found := {
+        n for row in table.splitlines() for a, b in re.findall(r"GP(\d+)(?: to GP(\d+))?", row.split("|")[1]) for n in range(int(a), int(b or a) + 1)})]
+    mine = [p["name"] for p in text["processor"] if p["board"] == its["board"]].index(its["name"])
+    if mine >= len(tables):
+        return [("its page", "has no table of its pins")]
+    wanted, model = {p["gp"]: word(p) for p in pins_of(text, its)}, next(p for p in text["processor"] if p["board"] == "t-board")
+    left = {p["gp"]: word(p) for p in pins_of(text, model)} if "The pins are those of the T board" in page else {}
+    return [(f"GP{n}", "stands on the board's page, and the firmware knows nothing of it") for n in sorted(tables[mine] - set(wanted))] + [
+        (f"GP{n}", f"{wanted[n]}: missing on the board's page") for n in sorted(set(wanted) - tables[mine]) if left.get(n) != wanted[n]]
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     text = tomllib.loads((HERE / "pins.toml").read_text(encoding="utf-8"))
@@ -258,7 +272,7 @@ def main() -> int:
     missed = []
     for its in text["processor"]:
         circuit = circuits[its["board"]]
-        wrong = check(text, its, circuit) + ports(text, its)
+        wrong = check(text, its, circuit) + ports(text, its) + on_page(text, its)
         bad += len(wrong)
         for at, what in wrong:
             print(f"FAIL  {its['name']}, {at}: {what}")
