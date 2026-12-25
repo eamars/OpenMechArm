@@ -70,7 +70,7 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 
 - **From the T board:** 48 to 5 V, CAN part, motion sensor beside a mounting screw, eight inputs, lights, fan, trigger, and the current sensor, twice.
 - **From the control board:** the isolated CAN part, its isolated 5 V supply with the load it needs, and the resistors that let a signal wire stand 48 V for good.
-- **The CAN rule of both:** a board stops sending on a line where nothing is acknowledged, and goes on listening. It holds for each of the two lines by itself.
+- **The CAN rule of both:** a board stops sending on a line where nothing is acknowledged or most frames come broken, and goes on listening ([T board](../t-board/README.md), "What the firmware has to keep"). It holds for each of the two lines by itself.
 
 ## What the firmware has to keep
 

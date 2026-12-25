@@ -96,7 +96,7 @@ GP10 to GP13 are free. Each part has the pins that face it.
 - **It reads which joint it is only 100 ms after the start,** twice, and the two must agree. The input has 100 nF behind 100 kΩ: a board at J2 or J3 passes through J1's voltage in its first milliseconds, and two boards would then answer to one number.
 - **Only within 0.15 V of one of the three voltages is it an answer.** Anything else is a plug that is missing or sits badly: the board stays silent and shows a fault with its lights.
 - **A temperature sensor near an end of its range is none.** Over 3.1 V the wire is broken, which would read as deep frost; under 0.05 V it is shorted. The board says "no value" then, not a temperature.
-- **When nothing is acknowledged for 100 ms, or fewer than half of the attempts in 100 ms succeed, it stops sending:** it drops the frames that wait and tries one a second, for 5 ms at most, starting can2040 anew each time, until one is acknowledged or it hears another. It goes on listening and acknowledging meanwhile. With a wire of CAN C on 48 V, sending without end would put up to 3.6 W into the CAN part.
+- **When nothing is acknowledged for 100 ms, or more frames were broken than whole in 100 ms, it stops sending:** it drops the frames that wait and tries one a second, for 5 ms at most, starting can2040 anew each time, until one is acknowledged or it hears another. It goes on listening and acknowledging meanwhile. Broken frames are can2040's `parse_error`, whole ones those sent and heard. With a wire of CAN C on 48 V, sending without end would put up to 3.6 W into the CAN part.
 - **At most 10 mA for each colour of a light,** see above.
 
 ## Room
