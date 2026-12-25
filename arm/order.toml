@@ -40,10 +40,10 @@ do = "Drill eight Ø9 holes through the bench top, the base plate as the templat
 adds = []
 screws = ["base to bench"]
 [[step]]
-do = "On the base plate: the bush with its clamp, the wire clamp, the earth lug, the T; with our own boards, instead of the T, the T board: parts up, its plugs forwards between the two front posts, its lugs to the wires in the middle. Draw the bench wires in. Later the base joint hangs over the bush and the T"
+do = "On the base plate: the bush with its clamp, the wire clamp, the earth lug, the T; with our own boards, instead of the T, the T board on its two printed spacers, an M3 x 10 through each, without thread glue as well: parts up, its plugs forwards between the two front posts, its lugs to the wires in the middle. Draw the bench wires in. Later the base joint hangs over the bush and the T"
 adds = ["bush in the base plate", "bush in the base plate, flange", "wire clamp, base", "wire clamp, base plate", "earth lug, base plate", "trunk T, base",
         "wires, bench to base joint", "slip ring", "slip ring, holder", "slip ring, holder's flange",
-        "T board, base", "T board, base, room for its plugs", "T board, base, room for its lugs", "control board, standoff 1", "control board, standoff 2", "control board, standoff 3", "control board, standoff 4",
+        "T board, base, standoff 1", "T board, base, standoff 2", "T board, base", "T board, base, room for its plugs", "T board, base, room for its lugs", "control board, standoff 1", "control board, standoff 2", "control board, standoff 3", "control board, standoff 4",
         "wire clamp, control board"]
 [[step]]
 do = "With our own boards: the thick wires past the control board's place, on the side of the touch probe's posts, in a clamp of their own. They lie over the earth lug, so pull at the lug once more before. On top of them, through the same clamp and round the same corner, the cable with the power box's signals; its plug hangs free until the board is on"
@@ -91,7 +91,7 @@ screws = ["shoulder joint to bracket"]
 do = "With our own boards first a temperature sensor, glued to the shoulder bracket beside the joint: the plugs hide the place. J2's plugs. The wires over the foot and flat up the joint's back. Over them the printed carrier with the foot's wire clamp in it, one piece: three screws into the foot's rear edge, gently, as only 1 mm of metal stands beside two of the threads. The T on the carrier, its tap, and the clamp on the joint's back, still open. The two stop rings onto their screws, glued to the bracket"
 adds = ["J2 plug, power", "J2 plug, cap", "J2 plug, CAN", "J2 plug, CAN 2", "J2 plug, safety", "J2 plug, safety 2", "trunk T, shoulder", "wires, tap to J2",
         "wires, flat over the shoulder bracket's foot", "wires, flat up the shoulder joint's back", "wires, over into the shoulder joint", "wire clamp, shoulder bracket's foot",
-        "T board carrier, shoulder, foot", "T board carrier, shoulder", "T board carrier, shoulder, foot 2", "T board carrier, shoulder, column 2",
+        "T board carrier, shoulder, foot", "T board carrier, shoulder", "T board carrier, shoulder, foot 2", "T board carrier, shoulder, column 2", "T board carrier, shoulder, standoff 1", "T board carrier, shoulder, standoff 2",
         "wire clamp, shoulder joint's back", "stop ring 2", "stop ring 3"]
 [[step]]
 apart = "upper arm"
@@ -194,7 +194,7 @@ adds = ["wire clamp, upper arm's shoulder end", "earth lug, upper arm", "wires, 
         "J3 plug, power", "J3 plug, cap", "J3 plug, CAN", "J3 plug, CAN 2", "J3 plug, safety", "J3 plug, safety 2", "wires, tap to J3", "wire clamp, elbow joint's back", "elbow bridge, foot 1", "elbow bridge, foot 2", "elbow bridge, post 1", "elbow bridge, post 2", "elbow bridge, arm 1", "elbow bridge, arm 2"]
 [[step]]
 do = "With our own boards: on the upper arm the printed bridge over the wires, instead of the T, four screws into the bar. The board will hide them"
-adds = ["T board carrier, elbow, side 1", "T board carrier, elbow, side 2"]
+adds = ["T board carrier, elbow, side 1", "T board carrier, elbow, side 2", "T board carrier, elbow, standoff 1", "T board carrier, elbow, standoff 2"]
 [[step]]
 do = "The elbow's T board onto the bridge, its parts outwards, its plugs towards the shoulder, the 48 V lugs towards the elbow"
 adds = ["T board, elbow", "T board, elbow, room for its plugs", "T board, elbow, room for its lugs"]
@@ -210,7 +210,7 @@ do = "If a wrist camera is wanted: its bracket onto the flange's ear, over the c
 adds = ["camera bracket", "camera bracket, foot", "camera bracket, web 1", "camera bracket, web 2"]
 [[step]]
 do = "The camera onto its bracket, 12 mm in front of it: that room stays free for a board. Then its plug, which goes in sideways"
-adds = ["camera, wired, room for a board behind it", "camera, wired", "camera, wired, lens", "camera, wired, USB plug"]
+adds = ["camera, wired, room for a board behind it", "camera, wired, spacer 1", "camera, wired, spacer 2", "camera, wired", "camera, wired, lens", "camera, wired, USB plug"]
 [[step]]
 do = "The four cameras onto the yoke and the posts, each with its own cable: the base's two along the plate, the shoulder's two down the yoke and through the base joint with the trunk. Then each camera's place is measured, and again whenever it or its mount has been off: nothing brings it back to the same place"
 adds = ["base camera, open side", "base camera, open side, lens", "base camera, open side, neck",
