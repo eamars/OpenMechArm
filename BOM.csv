@@ -160,6 +160,7 @@ BLD-CALLIPER,"Calliper 150 mm, reads 0.01 mm",checks the metal parts when they a
 BLD-STRIP,"Spring steel strip, 0.5 mm thick, 8 mm wide, 0.3 m",checks that the shoulder's two stop rings are met together: it must not go in at the second,0,1,pcs,buy,,,,,,to choose,"Two pieces are cut from it, one with its end bent. The gap there is 9.5 mm, too narrow for the blades of a feeler gauge, some 13 mm wide (not looked up)",-
 BLD-DIAL,"Dial gauge, 0.01 mm, on a stand with a clamp",how true and how stiff each joint is,0,1,pcs,buy,,,,,,to choose,A magnet alone does not hold on aluminium or wood,-
 BLD-METER,"Multimeter with a beeper, for 230 V mains (CAT II or better)","every earth lug, the main switch, both supplies",0,1,pcs,buy,,,,,,to choose,,-
+BLD-SUPPLY,"Bench supply, 0 to 30 V, with a limit for the current that can be set down to 0.1 A","tries a board of our own before its module goes on",0,1,pcs,buy,,,,,,to choose,"With the limit at 0.1 A a splash of solder warms a part instead of burning it",-
 BLD-THERMOMETER,"Thermometer with a wire probe, to 100 °C",each joint after an hour of holding,0,1,pcs,buy,,,,,,to choose,,-
 BLD-SCALE,Bathroom scale to 150 kg,one stop ring squeezed in the vice,0,1,pcs,buy,,,,,,to choose,,-
 BLD-STRIPPER,"Wire stripper for 0.08 to 2.5 mm², and a side cutter",all wires,0,1,set,buy,,,,,,to choose,,-
