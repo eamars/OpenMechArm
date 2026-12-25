@@ -27,6 +27,7 @@ CHECKS = [
     ("the control board's firmware on simulated joints", ["sim/bus_check.py"]),
     ("the watch: a wrong leader, broken gates, false alarms", ["sim/watch_check.py"]),
     ("our own boards on their line: knocks, silence, pictures in step", ["sim/boards_check.py"]),
+    ("tools: known, wrong, loose, broken", ["sim/tool_check.py"]),
     ("a whole print through planner, computer, control board and joints", ["sim/job_check.py"]),
     ("the emergency stop, each part broken in turn", ["sim/stop.py"]),
     ("the simulator has the arm that is drawn", ["CAD/match.py"]),
