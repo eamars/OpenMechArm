@@ -56,7 +56,7 @@ Approved by the master coordinator for the owner, who may change any of them. Wr
 | **Lock ring,** 120 x 94 x 3, steel | 1. Over the back: the openings, then the ramps and the outline | On an aluminium plate. Four straps, then three M6 screws with washers through its own spring slots | mill 20, 10, 6, 4 | 65 | yes |
 | **Tool flange,** 105 x 99 x 20 | 1. Over the front: the places of the rollers, the middle, all holes, the outline | Vice, on the block's lowest 3.5 mm | mill 20, 10, 6, 4, 3; drill 10, 9.5, 6.5, 3.4, 2.5; tap M3; bevel | 42 | yes |
 | | 2. Over the back: the seat on J6, the room for the lock ring, the three posts | Soft jaws bored to the rim's 82 mm, 4.9 mm high on it. It lies on its milled front | mill 20, 10, 4 | 28 | yes |
-| **Tool plate,** 98 x 98 x 8 | 1. Over the back: the middle, the balls' seats, the pockets for the gripper motor's screws, all holes, then the outline | On an aluminium plate. Four straps, then three M3 screws through its own M4 threads | mill 10, 6, 4; drill 5, 3.4, 3.3, 2.5; tap M6, M4, M3; cone 90° | 21 | asked |
+| **Tool plate,** 98 x 98 x 8 | 1. Over the back: the middle, the balls' seats, the pockets for the gripper motor's screws, all holes, then the outline | On an aluminium plate. Four straps, then three M3 screws through its own M4 threads | mill 10, 6, 4; drill 5, 3.4, 3.3, 2.5; tap M6, M4, M3; cone 90° | 21 | yes |
 
 Thirteen parts, 26 clampings, 378 minutes of cutting.
 
