@@ -77,7 +77,7 @@ Sums and simulation; nothing is measured.
 
 | | PHU20 | PHU25, plain | PHU25-F |
 |---|---|---|---|
-| Price | 2,480 CNY | not in our papers. About 1,000 more, as noted on 2026-12-24 | 3,180 CNY |
+| Price | 2,480 CNY | 2,680 CNY, as quoted to the owner on 2026-12-26 | 3,180 CNY |
 | Weight, with brake (EYOU's sheet) | 1.74 kg | 2.61 | 3.14 |
 | Size | Ø90 x 86 mm | Ø110 x 94 | Ø110 x 106 |
 
@@ -99,7 +99,7 @@ The camera yoke hangs on that bracket. It is not finished, and follows the choic
 
 ## What the other way costs
 
-**Staying with the PHU20** saves about 1,000 CNY and the redrawing. It is a sound choice for the jobs on record. The arm then has nothing to spare at the shoulder when it holds 2 kg in the gripper far out, and every gram of skin and tool counts there. Changing later means another motor and both milled parts bought a second time.
+**Staying with the PHU20** saves 200 CNY and the redrawing. It is a sound choice for the jobs on record. The arm then has nothing to spare at the shoulder when it holds 2 kg in the gripper far out, and every gram of skin and tool counts there. Changing later means another motor and both milled parts bought a second time.
 
 ## Where the figures are from
 
