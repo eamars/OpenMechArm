@@ -174,12 +174,13 @@ def check(folder=HERE):
         if w.get("kind") == "sleeve":
             continue
         mine = runs.pop(w["name"], [])
-        want = w["count"] * (6 if "each_joint" in w else len(wiring.pieces(w, wires, items))) if "count" in w else 2
+        pieces = wiring.pieces(w, wires, items)
+        want = w["count"] * len(pieces) if "count" in w else 2
         have = len(mine) if w.get("sheathed") else sum(map(number, mine))
         if have != want:
             say(False, "wiring.toml", f"{w['name']}: {want} wires in it, {have} in the cables")
-        if "through" in w:
-            asked = sorted({tuple(stands(text, "plug beside the forearm board" if n == "plug at the forearm" else n) for n in piece[:2]) for piece in wiring.pieces(w, wires, items)}, key=str)
+        if pieces:
+            asked = sorted({tuple(stands(text, "plug beside the forearm board" if n == "plug at the forearm" else n) for n in piece[:2]) for piece in pieces}, key=str)
             drawn = sorted({tuple(stands(text, n) for n in c["ends"]) for c in mine}, key=str)
             if asked != drawn:
                 say(False, "wiring.toml", f"{w['name']}: in it " + ", ".join(f"{p} to {q}" for p, q in asked) + "; in the cables " + ", ".join(f"{p} to {q}" for p, q in drawn))

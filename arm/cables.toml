@@ -523,6 +523,9 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 "light 3, forearm" = { board = "light-piece" }
 "light 4, forearm" = { board = "light-piece" }
 "power box" = { out = "power box's terminals" }
+"power box, the arm off it" = { out = "power box's terminals" }
+"control board, the arm off it" = { J6 = "control J6" }
+"joint on the bench lead" = { "power 1" = "joint's power", "CAN 1" = "joint's CAN", "safety 1" = "joint's safety line", lug = "earth lug" }
 "Jetson" = { supply = "Jetson's supply", pins = "Jetson's bare pins", "USB-C" = "Jetson's USB-C", "USB 1" = "computer's USB", "USB 2" = "computer's USB", "USB 3" = "computer's USB", "USB 4" = "computer's USB" }
 "Jetson's supply cable" = { plug = "Jetson's supply", branch = "Jetson's supply, branched off" }
 "USB hub" = { up = "Jetson's USB-C", "5 V" = "hub's 5 V", "USB 1" = "computer's USB", "USB 2" = "computer's USB", "USB 3" = "computer's USB", "USB 4" = "computer's USB" }
@@ -559,7 +562,7 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 
 # On which part of the arm each stands, or how its name begins or ends. A joint's sockets are on the part before it
 [stands]
-"base and bench" = ["control board", "power box", "Jetson", "USB hub", "hub's converter", "UPS's isolator", "base camera", "mast's camera", "J1", "base", "base plate"]
+"base and bench" = ["control board", "power box", "joint on the bench lead", "Jetson", "USB hub", "hub's converter", "UPS's isolator", "base camera", "mast's camera", "J1", "base", "base plate"]
 "shoulder" = ["J2", "shoulder camera", "shoulder", "shoulder bracket"]
 "upper arm" = ["J3", "upper arm"]
 "forearm" = ["J4", "forearm board", "converter board", "plug beside the forearm board", "forearm"]
@@ -1102,6 +1105,34 @@ name = "touch probe's earth"
 ends = ["touch probe, pad board", "touch probe, earth lug"]
 wires = [["J5", "lug"]]
 is = "20 AWG"
+
+# ---- the bench lead: each joint's first power, then the shoulder's and the wrist's, before the arm's own wires are on. From the same terminals as the arm, so
+# that the emergency stop holds here too, and never both at once. Four cables tied together, 2 m; the safety line only once the joint's right socket is found
+[[cable]]
+name = "bench lead, 48 V"
+ends = ["power box, the arm off it", "joint on the bench lead"]
+wires = [["out.1", "power 1.1"], ["out.2", "power 1.2"]]
+is = "2 x 16 AWG, 2 m"
+[[cable]]
+name = "bench lead, safety line"
+ends = ["power box, the arm off it", "joint on the bench lead"]
+wires = [["out.4", "safety 1.1"], ["out.5", "safety 1.2"], ["out.6", "safety 1.3"], ["out.7", "safety 1.4"]]
+is = "4 x 28 AWG Teflon, 2 m"
+[[cable]]
+name = "bench lead, CAN"
+ends = ["control board, the arm off it", "joint on the bench lead"]
+wires = [["J6.1", "CAN 1.1"], ["J6.2", "CAN 1.2"]]
+is = "2 x 28 AWG Teflon, twisted, 2 m, the same plug at both ends. At the control board it goes into CAN A for J1 to J3, into CAN B for J4 to J6; in the last joint's second CAN socket the plug with 120 Ω"
+[[cable]]
+name = "bench lead, earth"
+ends = ["power box, the arm off it", "joint on the bench lead"]
+wires = [["out.3", "lug"]]
+is = "20 AWG, 2 m, a ring lug under a screw in the joint's bare metal"
+[[cable]]
+name = "bench lead, CAN reference"
+ends = ["joint on the bench lead", "joint on the bench lead"]
+wires = [["CAN 1.3", "lug"]]
+is = "28 AWG Teflon, under the same lug"
 
 # What no wire goes to. why = what is in it instead, or why nothing is
 [[free]]

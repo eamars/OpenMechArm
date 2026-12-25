@@ -15,6 +15,7 @@ What each cable joins, and what a plug does in a wrong socket: arm/cables.py.
 from __future__ import annotations
 
 import math
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -195,7 +196,7 @@ def whole(text, say):
                 say(False, "missing", f"{name}: its two resistors belong at the {first} and at {last.replace("'s", '') if w.get('calls') else 'the ' + last}")
             if w.get("twist", 0) > TWIST:
                 say(False, "missing", f"{name}: a turn in {w['twist']:g} mm is no twisted pair; {TWIST:g} at most")
-        elif not (w.get("earth") or w.get("signal") or "each_joint" in w or "USB" in name or w.get("kind") == "sleeve"):
+        elif not (w.get("earth") or w.get("signal") or "to_its_lug" in w or "USB" in name or w.get("kind") == "sleeve"):
             say(False, "missing", f"{name}: neither power with its return, nor CAN, nor earth")
         way = next(q for q in text["line"] if q["name"] == w["taps"]).get("through", []) if "taps" in w else way
         for j in w.get("feeds", []) + w.get("calls", []):
@@ -345,8 +346,9 @@ def pieces(w, text, items):
     far["bench"] += BENCH_TAIL
     if "taps" in w:
         return [(f"T at {j}", j, length([s for s in items if s["name"] == f"wires, tap to {j}"]) + tail) for j in w["feeds"]]
-    if "each_joint" in w:
-        return [("each joint's CAN plug", "earth lug", w["each_joint"])]
+    if "to_its_lug" in w:
+        plugs, lugs = ({s["on"]: s for s in items if match(s["name"])} for match in (lambda n: re.fullmatch(r"J\d plug, CAN", n), lambda n: n.startswith("earth lug, ")))
+        return [(s["name"][:2], lugs[on]["name"], float(np.abs(np.subtract(s["at"], lugs[on]["at"])).sum()) + text["tails"]) for on, s in plugs.items()]
     out, start, run = [], None, 0.0
     for n in way:
         start, run = start or (STARTS[n] if out else w.get("from", STARTS[n])), run + far[n] - (BENCH_TAIL - w["before"] if n == "bench" and "before" in w else 0)
