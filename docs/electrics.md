@@ -131,7 +131,7 @@ an unknown one. The joints' 48 V is never touched. If the line opens while the a
 - **The yoke must be metal when it is made.** Printed, it shakes as slowly as the arm does.
 - **To train a policy** takes a wrist view and a fixed view, 15 to 30 pictures a second, on the same clock as the joints. A Wi-Fi camera cannot give that.
 - **A camera on the arm belongs to the computer, not to the arm:** it gets its 5 V and its data from there and touches neither the arm's metal nor its supply: a printed holder, and plastic between camera and screw on the metal yoke. So it needs no USB isolator. The wrist's wires pass the forearm in a plug of their own, off the board, and wear a sleeve from there on.
-- **While the 48 V is on, nothing earthed hangs on the computer:** no monitor, no debug probe. The network is the way in. The control board looks for it, and the arm does not start while something is there. Why: ADR-001, section 1.
+- **While the 48 V is on, nothing earthed hangs on the computer:** no monitor, no bare debug probe. The network is the way in, and a USB isolator in the cable is the way for a probe. The control board looks for it, and the arm does not start while something is there. Why: ADR-001, section 1.
 
 ## Our own boards
 
@@ -157,6 +157,6 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 5. A board without power must not load the CAN line it is on.
 6. Each camera's trigger is isolated.
 7. **Control and power are isolated from each other wherever they meet,** above all at a motor (owner, 2026-12-25). On the owner's turret both CAN controllers stopped at once; the owner puts it down to a motor hitting its end stop.
-8. **No USB plug and no debug probe on a board of the arm while the 48 V is on:** it would join the two sides.
+8. **While the 48 V is on, USB and debug probes on any board only through a USB isolator,** one for each. On a board of the arm nothing notices a bare one.
 
 **What a friction plug needs:** on another open arm, plugs without a latch came loose after half a day. The joints' power plugs are of that kind, so each gets a holder or a clamp close by.

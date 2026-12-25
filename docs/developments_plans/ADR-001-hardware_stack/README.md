@@ -27,8 +27,15 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 - **Control:** the minus of the Jetson's own supply. It is tied to nothing on the arm, and `python arm/wiring.py` fails if a wire does it.
 
 **What if the control side is earthed after all,** by a monitor, an earthed computer or a debug probe? One tie by earth is no loop: the isolation still holds, and nothing flows. What changes is a camera wire rubbed through to the 48 V. Without earth, the control side only takes on that voltage. With earth, the supply drives up to 19 A through that thin wire, the Jetson and the monitor. The wire is the fuse: it melts after about two seconds, beside the others. So the rule:
-- **While the 48 V is on, nothing earthed hangs on the Jetson or the control board.** Nobody has to remember it: the control board looks every five seconds whether the two sides are joined, and the arm does not start, or comes to a stand, until they are apart again ([how](../../../Hardware/boards/control/README.md), `python Hardware/boards/control/zeros.py`). One looks at them over the network, by a cable without a screen or by Wi-Fi. A monitor, a USB hub with a supply of its own, a probe, a workstation that loads software: only with the 48 V off, or from a laptop on its battery.
+- **While the 48 V is on, nothing earthed hangs on the Jetson or the control board.** Nobody has to remember it: the control board looks every five seconds whether the two sides are joined, and the arm does not start, or comes to a stand, until they are apart again ([how](../../../Hardware/boards/control/README.md), `python Hardware/boards/control/zeros.py`). One looks at them over the network, by a cable without a screen or by Wi-Fi. A monitor, a USB hub with a supply of its own, a workstation that loads software: only with the 48 V off, or from a laptop on its battery.
 - **The UPS's USB cable goes through a bought isolator,** as it stays plugged in for good.
+- **A debug probe goes through such an isolator too,** in its USB cable, on every board. The control board has a debug plug on its edge for each of its two processors, so the firmware can be debugged while the arm is on. A breakpoint stops the arm, as it should.
+
+  | Way | Costs | |
+  |---|---|---|
+  | **An isolator in the probe's cable** | one more bought part | serves every board, on both sides, with the tools one is used to |
+  | An isolated port on the control board | an isolating part, a second isolated supply and the room for them | serves this board only |
+  | The probe on the Jetson, the computer on the network | a USB port, and the debugger's server on the Jetson | the second way, with the same probe and plugs |
 - **The Jetson's power brick is measured before its first use:** if its minus is joined to earth, it is replaced by one where it is not.
 - **The Jetson, the control board and all cameras sit on plastic,** with no copper round their screw holes. A camera wire rubbed through to the earthed metal shows no sign by itself; the same check finds it. A meter between the Jetson's shell and the arm's metal is the first proof: open, after assembly and after each repair of a wire.
 
@@ -46,7 +53,7 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 - **The boards on the arm may trip and start again.** Nothing that keeps the arm safe hangs on them: the joints have two lines of their own, and the safety line goes through no board.
 - **The tool has a CAN line of its own.** The forearm board passes messages on, 0.14 ms later. A broken or half-seated tool then cannot stop the other boards.
 - **What the turret taught:** both its CAN controllers stopped in the same instant, and one came back only with a reboot. The owner puts it down to a motor hitting its end stop; the record does not prove it, and both also shared the computer's weak 5 V. Here the lines are isolated, and their board has a supply of its own.
-- **No laptop on the arm.** A USB plug or a debug probe there would join the two sides. New firmware goes over CAN.
+- **No bare USB plug or debug probe on the arm.** The control board does not see it there, as the arm's side is earthed anyway. Motor current would find a second way home through that computer, and if the 48 V return broke, the computer would get the 48 V. So: only through an isolator, one for each probe, as two probes on one hub behind one isolator would join the two sides. New firmware goes over CAN, and the debug pads lie under the module, out of reach in the arm; the board says it in print beside them.
 
 **Braking.** The motors may send back 285 W in the first instant; the bought braking module burns 290. That is enough, as the power falls while the joints slow down: even with a gear that loses 40 % the line stays under 57 V. It counts on the torque limit holding during a fault stop, which EYOU does not say. That is on the bench list.
 
