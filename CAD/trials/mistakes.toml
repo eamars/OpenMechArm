@@ -857,3 +857,29 @@ file = "Software/guide.md"
 old = "ask again while `doing` is not empty"
 new = "ask again while `busy` is not empty"
 says = "not there: busy"
+
+# --- sim/limits_check.py, sim/watch_check.py: a shoulder whose zero is in doubt, and its turning limits
+
+[[mistake]]
+check = "sim/limits_check.py"
+what = "the control board holds the shoulder to limits that count from a zero in doubt"
+file = "Firmware/control/core/path.c"
+old = " && (j != GRAVITY_JOINT || gravity_says() == ZERO_AGREES);"
+new = ";"
+says = "FAIL  a shoulder whose pin lies 22 degrees past its limit"
+
+[[mistake]]
+check = "sim/limits_check.py"
+what = "the watch holds the shoulder to limits that count from a zero in doubt"
+file = "Firmware/control/watch/watch.c"
+old = "j == GRAVITY_JOINT && down_doubts() &&"
+new = "j == GRAVITY_JOINT && false &&"
+says = "FAIL  a shoulder whose pin lies 22 degrees past its limit"
+
+[[mistake]]
+check = "sim/watch_check.py"
+what = "the watch lets a good shoulder past its limit as long as it is weak"
+file = "Firmware/control/watch/watch.c"
+old = "j == GRAVITY_JOINT && down_doubts() &&"
+new = "j == GRAVITY_JOINT &&"
+says = "FAIL  the path runs past J2's limit"
