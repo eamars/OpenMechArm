@@ -55,6 +55,7 @@ TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater, lower", "nozzle"), (
             ("hotend, cooling fan", "hotend, wires, to the cooling fan"),
             *(("gripper, body, board's tongue", f"gripper, {n}") for n in ("motor", "board")), *(("gripper, plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")), *((f"gripper, board, plug {p}", f"gripper, {w}") for p, w in (("in", "wires"), ("to the motor", "wires, to the motor"))), *(("converter", t) for t in ("converter board", "converter board, between the screws", *(f"converter board, standoff {i}" for i in range(1, 5)))),
             ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"),
+            ("tool plate", "pad board"),            # it lies in a recess that the plate's outline does not show
             *((f"base camera, {s}, neck", f"base camera post, {s}, column") for s in ("open side", "upper arm's side")),
             *((f"shoulder camera, {s}, neck", f"camera yoke, post, {s}") for s in ("open side", "upper arm's side"))]
 

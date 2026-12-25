@@ -41,7 +41,7 @@ FITTINGS = ((), ("tool plate", "wired camera"), ("gripper", "wired camera"), ("h
 # the first word that fits gives the colour, in Fusion and in the simulator
 COLOURS = [("cap over", (.75, .75, .78)), ("camera", (.2, .45, .9)), ("sensor", (.3, .8, .3)), ("plug, cap", (.95, .85, .2)), ("plug", (.95, .55, .1)),
            ("earth", (.3, .8, .3)), ("clamp", (.95, .85, .2)), ("strap", (.95, .85, .2)), ("saddle", (.95, .85, .2)), ("wire clip", (.95, .85, .2)), ("cradle", (.95, .85, .2)), ("bridge", (.95, .85, .2)), ("trunk", (.95, .85, .2)), ("lead", (.85, .1, .1)), ("wires", (.85, .1, .1)),
-           ("stop ring", (.9, .4, .1)), ("heater", (.9, .3, .1)), ("nozzle", (.85, .65, .2)), ("board", (.1, .55, .3)), ("converter", (.1, .55, .3)),
+           ("stop ring", (.9, .4, .1)), ("heater", (.9, .3, .1)), ("nozzle", (.85, .65, .2)), ("board", (.1, .55, .3)), ("contact block", (.1, .55, .3)), ("converter", (.1, .55, .3)),
            ("screw", (.6, .62, .66)), ("pin", (.6, .62, .66)), ("", (.35, .36, .4))]
 
 
@@ -176,8 +176,6 @@ def shapes(fitted=(), folder=HERE):
             if not (low < high).all():
                 raise ValueError(f"{s['name']}: its low corner is not below its high one")
             shape.update(kind="box", at=put((low + high) / 2), axes=r, size=high - low)
-            if "board" in s:
-                *shape["board"], shape["shown"] = _board(s["board"], s["name"], places)
         elif "cylinder" in s:
             a, b, d = s["cylinder"]
             shape.update(kind="cylinder", ends=(put(a), put(b)), d=d, bore=s.get("bore", 0.0))
@@ -193,6 +191,8 @@ def shapes(fitted=(), folder=HERE):
                 shape.update(kind="strip", at=(points[0] + points[1]) / 2, axes=_axes(along, up - (up @ along) * along),
                              size=np.array([long, wide, high]), turn=s.get("turn"),
                              mouth=(joints[s["mouth"]]["spec"]["bore_d"], HOLES[s["mouth"]], dims.WIRE_EDGE) if "mouth" in s else None)
+        if "board" in s:
+            *shape["board"], shape["shown"] = _board(s["board"], s["name"], places)
         out.append(shape)
     return out
 

@@ -32,12 +32,6 @@ origin = [31.2, 70.0, 19.1]
 x = [0.1135, -0.8390, -0.5322]          # inwards and back to the flange
 z = [0.1017, -0.5230, 0.8462]           # the way it looks: 32 degrees off the tool's axis
 
-[frame."earth way"]         # to the earth lug in the tool flange's middle
-in = "tool face"
-origin = [0.0, 0.0, 0.0]
-x = [-0.97592, -0.21814, 0.0]
-z = [0.0, 0.0, 1.0]
-
 [frame."contact block"]     # to its two ears, across from each other
 in = "tool face"
 origin = [0.0, 0.0, 0.0]
@@ -568,25 +562,24 @@ name = "wires, J6 to the tool flange"
 on = "J6"
 stretch = "J6"
 frame = "tool face"
-wire = [[0.0, 0.0, -14.3], [0.0, 0.0, -10.1]]
+wire = [[0.0, 0.0, -14.3], [0.0, 0.0, -7.6]]
 [[shape]]
 name = "wires, flat in the tool flange's middle"
 on = "J6"
 stretch = "J6"
 frame = "tool face"
-strip = [[0.0, 0.0, -10.1], [-11.71, -2.62, -10.1]]
-size = [9.0, 2.4]
+strip = [[0.0, 0.0, -7.6], [-8.78, -1.96, -7.6]]      # close under the contact block, tied to it; their bared ends go up into its holes
+size = [11.0, 2.4]
 up = [0.0, 0.0, 1.0]
 turn = 8.0
 mouth = "J6"
 [[shape]]
-name = "wires, flat, up into the contact block"
+name = "wires, earth, on under the contact block"        # its hole lies farther out than the others'
 on = "J6"
-stretch = "J6"
-frame = "tool face"
-strip = [[-11.71, -2.62, -10.1], [-11.71, -2.62, -3.3]]
-size = [9.0, 2.4]
-up = [0.97592, 0.21814, 0.0]
+frame = "contact block"
+thick = 1.8
+per_metre = 7.0
+wire = [[0.0, 9.0, -7.6], [4.3, 11.3, -7.6]]
 [[shape]]
 name = "wires, flat in the tool flange's middle, to the camera"
 on = "J6"
@@ -778,13 +771,8 @@ name = "wire strap, wrist bracket 2, ear 2"
 on = "J5"
 box = [[540.0, -37.95, 199.4], [548.0, -35.95, 207.0]]
 mass = 0.0005
-# Earth: a ring lug under an M3 screw on a bare spot of every metal link; its wire runs with the others through each bore
-[[shape]]
-name = "earth lug, tool flange"
-on = "J6"
-frame = "earth way"
-box = [[16.5, -3.5, -4.3], [23.5, 3.5, -0.5]]
-mass = 0.001
+# Earth: a ring lug under an M3 screw on a bare spot of every metal link; its wire runs with the others through each bore. The tool flange has none: the contact
+# block's two bare ears under their screws earth it
 [[shape]]
 name = "earth lug, base plate"
 on = "bench"
@@ -1307,23 +1295,40 @@ cylinder = [[33.63, -5.03, -11.5], [33.63, -5.03, -10.7], 9.0]
 bore = 3.2
 mass = 0.0004
 [[shape]]
-name = "contact block"      # our own round board with spring pins, in a printed body (assumed): 24 V, CAN, earth, tool present
-on = "J6"
-frame = "tool face"
-cylinder = [[0.0, 0.0, -8.3], [0.0, 0.0, -0.3], 28.0]
-mass = 0.01
+name = "contact block"      # our own round board with spring pins, drawn (Hardware/boards/contact-block): 24 V, CAN, earth, tool present. 1.2 thick, from z = -6.3
+on = "J6"                   # to -5.1; above it the pins, pressed as with a tool on, below it their solder
+frame = "contact block"
+cylinder = [[0.0, 0.0, -8.0], [0.0, 0.0, 1.0], 28.0]
+board = "contact-block"
+mass = 0.0044
 [[shape]]
 name = "contact block, ear 1"
 on = "J6"
 frame = "contact block"
-box = [[14.0, -3.4, -6.3], [22.3, 3.4, -3.3]]
+cylinder = [[19.5, 0.0, -6.3], [19.5, 0.0, -5.1], 8.1]
+board = "contact-block"
 mass = 0.0003
+[[shape]]
+name = "contact block, ear 1, neck"
+on = "J6"
+frame = "contact block"
+box = [[13.0, -4.05, -6.3], [19.5, 4.05, -5.1]]
+board = "contact-block"
+mass = 0.0
 [[shape]]
 name = "contact block, ear 2"
 on = "J6"
 frame = "contact block"
-box = [[-22.3, -3.4, -6.3], [-14.0, 3.4, -3.3]]
+cylinder = [[-19.5, 0.0, -6.3], [-19.5, 0.0, -5.1], 8.1]
+board = "contact-block"
 mass = 0.0003
+[[shape]]
+name = "contact block, ear 2, neck"
+on = "J6"
+frame = "contact block"
+box = [[-19.5, -4.05, -6.3], [-13.0, 4.05, -5.1]]
+board = "contact-block"
+mass = 0.0
 [[shape]]
 name = "lock switch"      # 12.8 x 6.5 x 5.8, with a lever whose bent end is round (Omron D2F-01L3)
 on = "J6"
@@ -1348,6 +1353,22 @@ frame = "tool face"
 cylinder = [[0.0, 0.0, 0.0], [0.0, 0.0, 8.0], 56.0]
 bore = 31.5
 mass = 0.031
+[[shape]]
+name = "pad board"          # ours, drawn (Hardware/boards/pad-board): glued into the recess in the plate's back, its gold 1.0 mm below the plate's face
+on = "J6"
+fitted = ["tool plate", "gripper", "hotend"]
+frame = "contact block"
+cylinder = [[0.0, 0.0, 1.0], [0.0, 0.0, 2.0], 39.6]
+board = "pad-board"
+mass = 0.003
+[[shape]]
+name = "pad board, parts and wires"
+on = "J6"
+fitted = ["tool plate", "gripper", "hotend"]
+frame = "contact block"
+cylinder = [[0.0, 0.0, 2.0], [0.0, 0.0, 6.5], 30.0]
+board = "pad-board"
+mass = 0.0
 [[shape]]
 name = "tool plate, lobe 1"      # round a shoulder screw
 on = "J6"

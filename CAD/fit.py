@@ -241,7 +241,7 @@ def mounted(i):
     if unknown:
         return [f"{part}: {', '.join(unknown)} is not in arm/bought.toml"]
     there = [q for t in ([part] if spare else things) for q in in_the_way(t)]
-    there = [q for q in there if q[0] != part and q[0] not in things]
+    there = [q for q in there if q[0] != part and q[0] not in things and q[0] not in [f"{t}, neck" for t in things]]       # a lug and its neck are one piece
     behind = [(n, s, _box(s)) for n in [*solids.parts(), *solids.joints()] if n != part for s in all_[n]]
     size = 0.0 if pin else float(thread.split()[0][1:])
     for at in (np.array(p, float) for p in places):

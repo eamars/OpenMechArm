@@ -101,7 +101,7 @@ SPRING_POST, SPRING_POST_END = 6.0, 3.6      # wall and post end stand so that h
 SPRING_SLOT = 6.6           # the ring's curved slots, in which the posts stand
 SPRINGS = 3
 # The flange's middle: the contacts' block with the wires under it, and round it, in the wide gaps between J6's screws, a pocket each for the
-# block's two ears, the switch that feels the ring's bore, and the earth lug
+# block's two ears, the switch that feels the ring's bore, and an earth lug that is not used: the ears earth the flange
 MIDDLE, MIDDLE_FLOOR = 33.0, 3.0
 MIDDLE_EARS, MIDDLE_EAR_AT, MIDDLE_EAR, MIDDLE_EAR_FLOOR = [102.6, 282.6], 19.5, 9.0, 8.0
 EARTH_AT, EARTH_POCKET, EARTH_FLOOR = (20.0, 192.6), 10.0, 10.0

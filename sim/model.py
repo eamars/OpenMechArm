@@ -133,17 +133,17 @@ def _tube(a, b, d, bore, sides=48):
 def _bought(s, assets):
     """One shape of arm/bought.toml as MuJoCo's XML: one geom, or a rod for each stretch of a wire."""
     colour = 'rgba="{:.3g} {:.3g} {:.3g} 1"'.format(*next(c for w, c in bought.COLOURS if w in s["name"]))
+    if s.get("shown"):                          # one of our own: the board is seen, its room is what can be touched
+        name, o, r = s["board"]
+        assets.append(f'<mesh name="{name}" file="{meshes.KEPT / meshes.board(name)["seen"]}" scale="{MM} {MM} {MM}" inertia="shell"/>')
+        yield f'<geom name="{s["name"]}, look" type="mesh" mesh="{name}" pos="{_v(o)}" xyaxes="{_v(r[:, 0], 1)} {_v(r[:, 1], 1)}" mass="0" {colour} {SEEN}/>'
     if s["kind"] in ("box", "strip"):
-        if s.get("shown"):                      # one of our own: the board is seen, its room is what can be touched
-            name, o, r = s["board"]
-            assets.append(f'<mesh name="{name}" file="{meshes.KEPT / meshes.board(name)["seen"]}" scale="{MM} {MM} {MM}" inertia="shell"/>')
-            yield f'<geom name="{s["name"]}, look" type="mesh" mesh="{name}" pos="{_v(o)}" xyaxes="{_v(r[:, 0], 1)} {_v(r[:, 1], 1)}" mass="0" {colour} {SEEN}/>'
         yield (f'<geom name="{s["name"]}" mass="{s["mass"]:.6g}" {colour} {'group="3"' if "board" in s else ""} type="box" pos="{_v(s["at"])}" '
                f'xyaxes="{_v(s["axes"][:, 0], 1)} {_v(s["axes"][:, 1], 1)}" size="{_v(s["size"] / 2)}"/>')
     elif s["kind"] == "cylinder":
         a, b = s["ends"]
         yield (f'<geom name="{s["name"]}" mass="{s["mass"]:.6g}" {colour} type="cylinder" fromto="{_v(a)} {_v(b)}" '
-               f'size="{s["d"] / 2 * MM:.6g}" {"group=" + chr(34) + "3" + chr(34) if s["bore"] else ""}/>')
+               f'size="{s["d"] / 2 * MM:.6g}" {"group=" + chr(34) + "3" + chr(34) if s["bore"] or "board" in s else ""}/>')
         if s["bore"]:
             slug = s["name"].replace(" ", "_").replace(",", "")
             assets.append(f'<mesh name="{slug}" {_tube(a, b, s["d"], s["bore"])} inertia="shell"/>')

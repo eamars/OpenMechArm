@@ -87,9 +87,9 @@ MOUNTS = [
     ("wrist bracket 2", ["wire strap, wrist bracket 2, ear 2"], "M3", 9.5, 8.0, OUT_Y, [(544.0, -38.0, 203.0)]),
     ("wrist bracket 2", ["earth lug, wrist bracket 2"], "M3", 10.5, 9.2, OUT_Y, [(534.5, -38.0, 216.0)]),
     ("tool flange", ["camera bracket, foot"], "M3", 6.5, 6.0, IN_X, [on_flange(44.0, dims.CAMERA_EAR[0], dims.FLANGE, off) for off in (-7.5, 7.5)]),
-    ("tool flange", ["contact block, ear 1"], "M3", 8.5, 7.0, IN_X, [on_flange(dims.MIDDLE_EAR_AT, dims.MIDDLE_EARS[0], dims.MIDDLE_EAR_FLOOR)]),
-    ("tool flange", ["contact block, ear 2"], "M3", 8.5, 7.0, IN_X, [on_flange(dims.MIDDLE_EAR_AT, dims.MIDDLE_EARS[1], dims.MIDDLE_EAR_FLOOR)]),
-    ("tool flange", ["earth lug, tool flange"], "M3", 10.5, 9.2, IN_X, [on_flange(*dims.EARTH_AT, dims.EARTH_FLOOR)]),
+    ("tool flange", ["contact block, ear 1"], "M3", 8.5, 4.8, IN_X, [on_flange(dims.MIDDLE_EAR_AT, dims.MIDDLE_EARS[0], dims.MIDDLE_EAR_FLOOR)]),
+    ("tool flange", ["contact block, ear 2"], "M3", 8.5, 4.8, IN_X, [on_flange(dims.MIDDLE_EAR_AT, dims.MIDDLE_EARS[1], dims.MIDDLE_EAR_FLOOR)]),
+    ("tool flange", ["spare: an earth lug, but the contact block's ears earth the flange"], "M3", 10.5, 9.2, IN_X, [on_flange(*dims.EARTH_AT, dims.EARTH_FLOOR)]),
 ]
 
 

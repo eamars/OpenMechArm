@@ -56,7 +56,7 @@ by = "glue in its pocket in the tool flange, until it is chosen (assumed)"
 things = ["camera bracket"]
 by = "one printed piece with its foot, which has two screws"
 [[held]]
-things = ["contact block"]
+things = ["contact block", "contact block, ear 1, neck", "contact block, ear 2, neck"]
 by = "its two ears, a screw each"
 [[held]]
 things = ["wire clamp, forearm, wrist end", "wire clamp, forearm, arm"]

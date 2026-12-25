@@ -13,67 +13,67 @@
  },
  "bought/boards.step": {
   "file": "c0ddbb171c56f0b1",
-  "drawn from": "9e863e42db7fe6c6"
+  "drawn from": "6c583b66ea6d79a0"
  },
  "bought/on-the-base.step": {
   "file": "1967b20ee8ae1755",
-  "drawn from": "9e863e42db7fe6c6"
+  "drawn from": "6c583b66ea6d79a0"
  },
  "bought/on-the-forearm.step": {
   "file": "86588b5191d2cc6e",
-  "drawn from": "9e863e42db7fe6c6"
+  "drawn from": "6c583b66ea6d79a0"
  },
  "bought/on-the-shoulder.step": {
   "file": "18efcc1602b75795",
-  "drawn from": "9e863e42db7fe6c6"
+  "drawn from": "6c583b66ea6d79a0"
  },
  "bought/on-the-upper-arm.step": {
   "file": "f38736a4735d1b97",
-  "drawn from": "9e863e42db7fe6c6"
+  "drawn from": "6c583b66ea6d79a0"
  },
  "bought/on-wrist-bracket-1.step": {
   "file": "f8bc6baee2e4d8a2",
-  "drawn from": "9e863e42db7fe6c6"
+  "drawn from": "6c583b66ea6d79a0"
  },
  "bought/on-wrist-bracket-2-and-the-flange.step": {
-  "file": "48bed9ca9b77f823",
-  "drawn from": "9e863e42db7fe6c6"
+  "file": "d784638e2192314c",
+  "drawn from": "6c583b66ea6d79a0"
  },
  "bought/screws-on-the-base.step": {
   "file": "cab8498a63b6e26c",
-  "drawn from": "9e863e42db7fe6c6"
+  "drawn from": "6c583b66ea6d79a0"
  },
  "bought/screws-on-the-forearm.step": {
   "file": "dfe8c164517462ad",
-  "drawn from": "9e863e42db7fe6c6"
+  "drawn from": "6c583b66ea6d79a0"
  },
  "bought/screws-on-the-shoulder.step": {
   "file": "39f50982c1a65518",
-  "drawn from": "9e863e42db7fe6c6"
+  "drawn from": "6c583b66ea6d79a0"
  },
  "bought/screws-on-the-upper-arm.step": {
   "file": "4aeab356c0399593",
-  "drawn from": "9e863e42db7fe6c6"
+  "drawn from": "6c583b66ea6d79a0"
  },
  "bought/screws-on-wrist-bracket-1.step": {
   "file": "a9f6457a67e546ca",
-  "drawn from": "9e863e42db7fe6c6"
+  "drawn from": "6c583b66ea6d79a0"
  },
  "bought/screws-on-wrist-bracket-2-and-the-flange.step": {
-  "file": "35a224884ebf50e1",
-  "drawn from": "9e863e42db7fe6c6"
+  "file": "9c9a2cee6b68b9cc",
+  "drawn from": "6c583b66ea6d79a0"
  },
  "bought/slip-ring.step": {
   "file": "1bde7bf848b9375b",
-  "drawn from": "9e863e42db7fe6c6"
+  "drawn from": "6c583b66ea6d79a0"
  },
  "bought/tool-plate.step": {
-  "file": "0b53ff0b2d34b2a2",
-  "drawn from": "9e863e42db7fe6c6"
+  "file": "72efee44ad53aed8",
+  "drawn from": "6c583b66ea6d79a0"
  },
  "bought/wired-camera.step": {
   "file": "4eb2d0543a1c75a4",
-  "drawn from": "9e863e42db7fe6c6"
+  "drawn from": "6c583b66ea6d79a0"
  },
  "forearm/forearm-end-wall.step": {
   "file": "c7c4b4b33d77235d",
@@ -193,7 +193,7 @@
  },
  "wrist/tool-flange.step": {
   "file": "64fbf251eb6e90dd",
-  "drawn from": "eda627b6ea76954d"
+  "drawn from": "64030e31b8b9b080"
  },
  "wrist/tool-plate.step": {
   "file": "1e70eea7a2b3dbb3",

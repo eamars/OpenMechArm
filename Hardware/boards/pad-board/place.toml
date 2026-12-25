@@ -1,0 +1,8 @@
+# Glued into the tool plate's back, its pads towards the arm. Its origin is the middle of the board, on the tool's side.
+[[place]]
+room = ["pad board", "pad board, parts and wires"]
+frame = "contact block"
+origin = [0.0, 0.0, 2.0]
+x = [-1.0, 0.0, 0.0]
+z = [0.0, 0.0, -1.0]
+meant = ["tool plate"]

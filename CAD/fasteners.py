@@ -37,7 +37,8 @@ SETTLED = ("converter",)        # bought things whose real size is in arm/bought
 UNDER_HEAD = {"wire clamp": 4.0, "trunk T": 4.0, "earth lug": 0.8, "camera yoke": 4.0, "T board carrier": 4.0, "control board, standoff": 11.6}      # mm under the head where the outline says more (assumed)
 THROUGH = ("control board, standoff",)     # under these heads lies also the board that stands on it: 1.6 more than the thing itself is high
 HOLDER = [(25, 4, "tools' holders, plate and foot to the posts"), (50, 2, "tools' holders to the bench")]        # length, how many in each
-T_BOARDS = (10, 4, "T boards at shoulder and elbow, into their printed carriers")
+M3_MORE = [(10, 4, "T boards at shoulder and elbow, into their printed carriers"), (6, 24, "ring lugs onto the terminals of the T boards and the forearm board"),
+           (6, 4, "the gripper's motor onto its tool plate")]       # length, how many
 PROBE_HOLDER = (25, 2, "the touch probe's holder, plate to its posts")
 FINE = 0.05         # mm: how finely the thickness under a head is measured, and how far a drawn outline is trusted
 
@@ -99,8 +100,8 @@ def listed():
         yield "M8", long, "cap", "12.9", holders * each, what, what
     long, each, what = PROBE_HOLDER
     yield "M8", long, "cap", "12.9", each, what, what
-    long, count, what = T_BOARDS
-    yield "M3", long, "cap", "any", count, what, what
+    for long, count, what in M3_MORE:
+        yield "M3", long, "cap", "any", count, what, what
     held = defaultdict(int)
     for thing, _, size, sold, head, _, _, _, _, first in mount_screws():
         held[size, sold, head, thing.split(",")[0] + (" (first value)" if first else ""), thing] += 1

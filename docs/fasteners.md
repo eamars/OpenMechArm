@@ -66,6 +66,8 @@ Gone from the tool flange:
 
 New with the gripper: four M3 x 6, because the threads in its motor's back are only 4 deep, and four threaded inserts in its printed body, for its rails. Its other screws are the arm's M3 x 10 and M3 x 20.
 
+New with our own boards, the same M3 x 6 again: 24 on the 48 V terminals of the T boards and the forearm board, where a longer one would come out below, live; and two through the contact block's ears, where the metal is 8 thick and an M3 x 10 would press on J6.
+
 New with the tool mount: shoulder screws Ø5 x 10 with an M4 thread, three in every tool plate. They are the only special screws. The part around them could not change instead: the ring pulls at
 their heads, and only a shoulder sets a head's height closely.
 
@@ -89,7 +91,7 @@ than 1 mm of metal would be left beside them.
 
 Gone from the whole arm (2026-12-24, last round):
 
-- M3 x 6 and M3 x 8: M3 x 10, as every place has the metal for it. M3 comes in 10, 20 and 25
+- M3 x 6 and M3 x 8: M3 x 10, as every place had the metal for it. M3 x 6 is back for the gripper and our own boards. M3 comes in 6, 10, 20 and 25
 - the thirteen toothed washers: the metal is bare, and a tightened screw's thread joins lug, housing and metal. A meter shows it at every lug
 - the gauge block for the elbow's stop: the screw's length sets it
 - the M2 screws or foam tape behind J2 and J3: each clamp is one printed piece with a bridge to our own metal
