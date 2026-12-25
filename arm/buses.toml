@@ -37,15 +37,29 @@ told = 100                  # ms after which it has to say what it was told, or 
 same = 0.02                 # share by which what it says may be beside that
 lock_for = 10               # s the lock ring's torque is given for, at most. Opening or shutting the ring takes two
 
-[gravity]                   # does the shoulder stand where its joint says? A zero that is off by 20 degrees would leave it all its torque at the rear stops, which do not stand that. So it
-#                             gets no more than the low limit until gravity has said the same: the boards on the two links that the joint joins feel which way is down, and the angle
-#                             between the two is the joint's, however the bench stands and wherever the base joint is turned to
+[touch]                     # a path that ends at a touch: the board brings the arm to a stand as soon as it feels one, and says where that was. Ending without one is the path's fault, so a path
+#                             goes only a little further than where the touch should come
+ring = 0.85                 # J6 at the end of the lock ring's way: share of the lock ring's torque it pushes with. Over the ring's edge it needs 0.67 at worst, counted with a gear that loses
+#                             40 % (CAD/tool_mount.py), and at the end it gets all of it
+lasts = 10                  # ms it has to push so hard
+pushes = 10.0               # N·m by which J2 or J3 push otherwise than when the path began, as the bare flange comes down on a tool: something is in the way, before the wire tells of a tool
+
+[holder]                    # what may be done at a tool's holder and nowhere else: moving with the lock ring open, and giving J6 the lock ring's torque
+near = 20.0                 # mm the tool face may go from where the board was first told that it is at one. A tool whose ring is open and that hangs on all the same is carried no further,
+#                             and with its ring open the board does not take a new place for a holder
+
+[gravity]                   # does the shoulder stand where its joint says? With a zero far off it would have all its torque at the rear stops, which do not stand that. So it gets no
+#                             more than the low limit until gravity has said the same: the boards on the two links that the joint joins feel which way is down, and the angle between
+#                             the two is the joint's, wherever the base joint is turned to, and also on a bench that leans
 joint = "J2"
 over = 256                  # ms over which both are averaged, while the joint stands still
-askew = [3.0, 2.0]          # degrees the board below the joint and the one above it can sit askew on their links, about its axis: summed from the drawn places, with 0.2 mm of play at each
-#                             screw and 0.2 mm for each printed place (assumed)
+askew = [3.0, 2.0]          # degrees the board below the joint and the one above it sit askew on their links at most, about its axis, in 997 arms of 1000: summed from the drawn
+#                             places, with 0.2 mm of play at each screw and 0.2 mm for each printed place (assumed)
+worst = 14.9                # degrees both boards and both sensors would be beside the truth together, were every one of these at its end at once and the same way
+late = 1.4                  # degrees the shoulder still goes on until it stands, when it does not give its torque back and only the watch stops it (simulated)
 rear_stop = -115.0          # degrees at which the rear stop's rings can touch at the earliest. As drawn they do at -116.2 (CAD/travel.py)
-off = 12.0                  # thousandths of g a sensor reads beside the truth along each of its axes (LSM6DSV16X, datasheet, typical)
+off = 12.0                  # thousandths of g a sensor reads beside the truth along each of its axes (LSM6DSV16X, datasheet: typical, one standard deviation, no most given)
+enough = 0.9                # g it has to feel across the joint's axis. Less: the arm lies on its side, or something shakes it, and the angle would be worth little
 agrees = 8.0                # degrees the joint may be beside what gravity says
 watch_agrees = 9.0          # the same for the watch, which looks for itself: a little more, so that it does not say no where the control board says yes
 wait = 1000                 # ms after the joints first say where they stand: if gravity has not been heard by then, only a person can switch the arm on, and it stays weak
@@ -318,10 +332,14 @@ passes = 4                  # frames of the tool's between two syncs, at most: a
 metal = 0.45                # less: the wire touches the arm's metal
 open = 3.0                  # more: the ring is not shut, or there is no tool
 none = 3.16                 # more than this: no tool, or the wire is broken. With a tool whose ring is not shut it reads 3.02 to 3.04. Only for the words: neither gets any 24 V
-says = ["none", "loose", "metal", "shut"]       # what the forearm board makes of it
+says = ["none", "loose", "metal", "shut", "touches"]       # what the forearm board makes of it. touches = shut, and it is a probe that touches something
 settles = 5                 # ms it has to read the same
-supply = 3.3                # what the simulator needs of the circuit: V, up to it on the board, ohms; what lies across the switch under the lock ring; and between which
-over = 9400                 # the circuit lets the 24 V on, ohms
+known = 50                  # ms it has to read the same tool until that counts: as a tool comes on or goes, the reading creeps past the ranges of others
+opens = 1.0                 # V: a probe that was known at rest touches something from the first reading above this. The range in its `touches` comes only 18 to 34 ms after the
+#                             contact has opened, this one after 3 to 5. What it was, a touch, the ring or metal, shows after `known`
+filter = 10.0               # what the simulator needs of the circuit: ms by which the converter's input is held back;
+supply = 3.3                # V, up to it on the board, ohms; what lies across the switch under the lock ring; and between which the circuit lets the 24 V on, ohms
+over = 9400
 ring = 100000
 window = [1500, 32000]
 
@@ -335,12 +353,13 @@ comes = 1000                # ms until they have to be there: the converter begi
 off_for = 1500              # ms from their going until they may be asked for again: the switch forgets a short no sooner
 tried = 60000               # ms between two tries whether the circuit refuses them with no tool on; and once whenever a tool has gone. Each takes 1 ms, and the converter needs 120 to start
 
-[[tool]]                    # speaks = it has a board of its own, and says who it is
+[[tool]]                    # speaks = it has a board of its own, and says who it is. Only such a tool gets the 24 V
 name = "hotend"
 kind = 16
-ohms = 2200
-reads = [0.60, 0.94]        # V, with all tolerances and what gets lost in the tool's return wire at full load
+ohms = 10000                # what every tool reads whose solder bridge was forgotten: this one says on its line who it is, so there it shows
+reads = [1.65, 1.91]        # V, with all tolerances and what gets lost in the tool's return wire at full load
 speaks = true
+cool = 50.0                 # °C: with a nozzle hotter than this it is not taken off, as its fan stops with its 24 V (docs/electrics.md)
 [[tool]]
 name = "gripper"
 kind = 17
@@ -350,9 +369,11 @@ speaks = true
 [[tool]]
 name = "touch probe"
 kind = 18
-ohms = 10000
-reads = [1.65, 1.91]
+ohms = 2200
+reads = [0.60, 0.94]
 speaks = false
+touch_ohms = 10000          # its contact stands where others have a solder bridge, shut at rest. It opens when the probe touches something: then the wire sees this, V in `touches`
+touches = [1.65, 1.91]
 
 [[own_telegram]]            # every = syncs between two; the leader's go to all boards at once. by = the only one that says it
 name = "motion"
@@ -375,6 +396,12 @@ by = "forearm board"
 pdo = "Tx4"
 every = 50
 fields = [["present", "u8"], ["power", "u8"], ["reads", "u16"], ["volts", "u16"], ["amps", "i16"]]
+[[own_telegram]]
+name = "heat"               # °C / 10, or `no_value`: what a tool with a `cool` below heats, as its own sensor says. "senses" has only the board's own warmth
+by = "tool"
+pdo = "Tx4"
+every = 50
+fields = [["nozzle", "i16"]]
 [[own_telegram]]
 name = "look"               # when something of it changes, and once a second. look = a [[look]], counted from 0; every = beats between two pictures, 0 = none; next = beats until the next one;
 #                             phase = hundredths of a second into the two that the lights breathe in, so that all boards do it together
@@ -439,7 +466,7 @@ fields = [["mark", "u32"], ["number", "u32"], ["what", "u8"], ["value", "i32", 4
 [[message]]
 name = "points"             # computer to board: the path's points from number `first` on, one for each cycle, in pulses. Only as many as `count` are sent
 kind = 2
-fields = [["path", "u32"], ["first", "i32"], ["tested", "u8"], ["ends", "u8"], ["count", "u8"], ["angle", "i32", 60]]
+fields = [["path", "u32"], ["first", "i32"], ["tested", "u8"], ["ends", "u8"], ["until", "u8"], ["count", "u8"], ["angle", "i32", 60]]
 [[message]]
 name = "report"             # board to computer, every cycle
 kind = 3
@@ -459,11 +486,15 @@ fields = [["board", "u8"], ["state", "u8"], ["alarm", "u16"], ["detail", "i16"],
 name = "tool"               # board to computer, in turn with those: what is at the tool mount. state = one of [says]; kind = by its resistor, said = by its own word, 0 = nothing;
 #                             told = the one the computer plans for; power = one of [tool_power]; number = the tool's own
 kind = 8
-fields = [["state", "u8"], ["kind", "u8"], ["said", "u8"], ["told", "u8"], ["power", "u8"], ["number", "u32"], ["reads", "u16"], ["volts", "u16"], ["amps", "i16"]]
+fields = [["state", "u8"], ["kind", "u8"], ["said", "u8"], ["told", "u8"], ["power", "u8"], ["number", "u32"], ["reads", "u16"], ["volts", "u16"], ["amps", "i16"], ["nozzle", "i16"]]
 [[message]]
 name = "felt"               # board to computer, every fourth cycle: what the motion sensors felt up to the sync of `cycle`, in counts. have = one bit for each board that said something
 kind = 7
 fields = [["cycle", "u32"], ["have", "u8"], ["felt", "i16", 30]]
+[[message]]
+name = "touch"              # board to computer, in turn with the slow ones, at once when a path has ended at a touch: where the joints stood when it was felt
+kind = 9
+fields = [["path", "u32"], ["touched", "i32", 6]]
 [[message]]
 name = "watch"              # the watch to computer, on a wire of its own. It takes "ask" and "points" as the board does
 kind = 5
@@ -475,8 +506,12 @@ fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["ask
 #          For the watch: how its pin tries them: 0 = stays low, 1 = stays high, 2 = changes, 3 = changes while the leader says no. It answers when it has seen what comes
 #          of it, and takes "set up" only after all four came out right. When it does not know the two sides to be apart, it finds that out first.
 #          Of "pictures": how many beats of [own] between two, 0 = none. Of "lock torque": 1 = J6 gets what the lock ring needs, for [push] lock_for at most and only
-#          while the arm stands; 0 = no more. "switch on weak" is for a person at the arm and nobody else, no job and no program: it is the only way to switch on an arm whose
+#          while the arm stands at a holder; 0 = no more. Of "at holder": 1 = the arm stands at a tool's holder. From then on its lock ring may be open, and
+#          no path counts as tested, until the tool face is [holder] near away from there; 0 = not any more. "switch on weak" is for a person at the arm and nobody else, no job and no program: it is the only way to switch on an arm whose
 #          shoulder may have a wrong zero, and it may sink then ([zero]). As long as J6 has it, or still says so, only J6 can be sent anywhere: a path for the others waits
+# until    the path ends at a touch, one of [says]: the board stops along it when it feels that, refuses the rest as "touched", and says in "touch" where the joints stood.
+#          "ring": J6 at the end of the lock ring's way, only while it has the lock ring's torque. "probe": the tool's contact opens; no faster than [own] touch.
+#          "tool": the bare flange comes down on a tool in its holder, and the wire that tells of a tool reads one; only at a holder
 # path     a number that belongs to this path alone, not 0. A path with a new number begins where the arm stands
 # reached  the point the arm is at, or has just passed. next = the one the board waits for
 # joint    which one `why` is about; one of our own boards, counted from 0, for "knock", "hot", "no warmth" and "board"; a line for "line"
@@ -497,9 +532,10 @@ state = [
     "stopped",              # nothing moves until the joints are set up again, on purpose
 ]
 why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool", "limit", "zero"]
-ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak"]
+ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder"]
 asked = ["done", "not now", "other arm", "unknown", "in doubt"]
-path = ["taken", "full", "past a limit", "too fast", "not now", "untested", "other tool"]
+path = ["taken", "full", "past a limit", "too fast", "not now", "untested", "other tool", "touched", "touches already", "not at a holder"]
+until = ["nothing", "ring", "probe", "tool"]    # what a path ends at
 watch = ["shut", "trying", "yes"]       # the watch: its pin rests; the gates are being tried; its pin changes, and the gates are open
 no = ["nothing", "restarted", "asked", "off the path", "past a limit", "elsewhere", "left behind", "silent", "fault", "unwatched", "changed", "gates open", "gates shut",
       "not heard", "joined", "knock", "too strong", "in doubt"]

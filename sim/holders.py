@@ -1,0 +1,242 @@
+"""The arm at a tool's holder, with its forces: the drawn holder, the lock ring between its studs, a tool that lies there or hangs on the flange.
+
+    there = AtHolder("hotend")                  the arm at rest, the tool in its holder
+    there = AtHolder("hotend", on=True)         the arm at rest, the tool on the flange, its ring shut
+    AtHolder(name, off=(1, 0, 0), turned=0.8)   the holder stands beside its place, mm and degrees
+    AtHolder(name, empty=True)                  nobody is in it
+    there.arm, there.board                      sim/bus_arm.py's and sim/control_board.py's, as ever
+    there.jam(-15.0)                            something in the ring's way: it turns no further than this, degrees from locked, from where it is now; None = it is free again
+    there.studs(False)                          the holder's studs do not hold the ring any more
+    there.sticks = True                         the tool stays on the flange although its ring is open
+    there.lies                                  mm over the bench: the tool's place when it is in its holder, by its own frame
+    there.press                                 N: how hard the tool and the ring push at the holder at this moment, all together
+    there.ring, there.gap, there.locked         degrees from locked, 0 to -30; mm between tool and flange, None = far apart; whether the screws' heads hold it
+
+What touches is MuJoCo's: tool in recess, ring against studs, three balls on six pins, all where the CAD has them. What the screws' heads and the disc springs do is said
+here: from HEADS_IN on they hold the tool, until HEADS_FREE as the ring opens, and the ring rubs, most at the edge of the heads' seats. They stand on a ring that is not open. How hard, CAD/tool_mount.py says, at worst: strongest springs, most friction,
+and a gear that loses 40 %, which costs J6 so much more. The simulated arm's gears and metal are stiff, so the holder stands on springs that give what the real ones would, by
+sim/dynamics.py. The heads' bevelled mouths are not in it, nor the wires.
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+from functools import lru_cache
+from pathlib import Path
+
+import mujoco
+import numpy as np
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path[:0] = [p for p in (str(REPO / n) for n in ("sim/apps", "sim", "CAD", "arm")) if p not in sys.path]
+
+import buses  # noqa: E402
+import dims  # noqa: E402
+import dynamics  # noqa: E402
+import mounts  # noqa: E402
+import tool_change  # noqa: E402
+import tool_mount  # noqa: E402
+from bus_arm import TICK, Arm  # noqa: E402
+from control_board import Board  # noqa: E402
+
+HEADS_IN = -22.0                # degrees from locked: there the ring's ramps begin, and it pulls at the heads (CAD/dims.py, RING_WAY)
+HEADS_FREE = -dims.MOUNT_TURN + math.degrees((dims.STUD_WAY - dims.STUD_HEAD) / 2 / dims.MOUNT_AT)       # as it opens, the heads can leave it only from here on
+HEADS_MEET = dims.STUD_HEAD_HIGH + dims.RING - dims.RING_SEAT           # mm over its seat a tool's heads meet a ring that is not open
+SWITCH = -4.0                   # the switch under the ring opens within its first 5 degrees (docs/electrics.md)
+EDGE = (-13.0, -6.0)            # where the heads climb over the edge of their seats, and what is left of it on both sides
+PAST = math.degrees((dims.RING_NECK - 5.0) / 2 / dims.MOUNT_AT)         # degrees the ring goes further than locked, until its slots' ends meet the screws' necks, 5 mm thick. When it is
+#                                 open the springs' posts stop it at 30 (CAD/wrist/wrist_fusion.py)
+WIRE = 0.9                      # mm the pin of "tool present" is pressed in when the tool sits (Hardware/boards/contact-block): so far apart it still touches
+STRONGEST, MOST_RUB = tool_mount.SPREAD[1] * tool_mount.spring(tool_mount.RIDGE), tool_mount.RUB[1]
+GEAR = buses.load()["joint"]["passes"] / (1 - tool_mount.LOSES)         # what J6 has to push with for each N·m at the ring, as it counts itself
+RUBS = GEAR * 2 * MOST_RUB * 3 * STRONGEST * dims.MOUNT_AT / 1000       # N·m: the heads on one side of the ring, the springs on the other
+CLIMBS = GEAR * tool_mount.turning(STRONGEST, MOST_RUB)
+BROKEN = 0.2                    # mm: every edge is broken, 0.2 to 0.5 (docs/mechanics.md, the notes on the drawings)
+SLIDES = 0.2                    # friction of the tool in its recess, and of the ring at the studs (assumed: aluminium on aluminium with a trace of grease)
+AWAY = (0.0, 0.0, -5.0)         # m: where something is that is not there now
+GIVES = 3.0                     # kg that swing on the springs a holder stands on here, instead of the arm's end (assumed: they only have to be heavy enough for steps of 1 ms)
+STIFF, HARD = (0.004, 1.0), (0.99, 0.999, 0.0005, 0.5, 2.0)             # MuJoCo's contacts, as hard as a step of 1 ms allows
+
+
+@lru_cache
+def gives(name):
+    """How much further the real arm gives at this holder than the simulated one, m/N: three ways square to each other, and what each gives. sim/dynamics.py knows what gears,
+    bearings and metal give while the motors hold still; in the simulated arm nothing gives but the drives."""
+    at = tool_change.solve(tool_change.waiting(tool_change.TOOLS.index(name)))
+    m, d, joints = dynamics.loaded_model()
+    springs = dynamics.placed(m, d, at, dynamics.springs(joints))
+    tip = d.site_xpos[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SITE, "tool_face")].copy()
+    real = sum((dynamics.carry(tip - p) @ c @ dynamics.carry(tip - p).T)[:3, :3] for *_, p, c in springs)
+    drives = np.zeros((3, 3))
+    for i, motor in enumerate(Arm().motors):
+        way = np.cross(d.xaxis[i], tip - d.xanchor[i])
+        drives += np.outer(way, way) / motor.drive[0]
+    more, ways = np.linalg.eigh(real - drives)
+    return ways.T, np.maximum(more, 1e-6)                       # stiffer than 1000 N/mm a step of 1 ms cannot follow, and nothing here is
+
+
+def bevelled(spec):
+    """The recess's edges as they are drawn. The simulator's touching shapes have sharp ones, which is on the safe side for a look at what is near. But a tool that comes down
+    beside its place would stand on the wall instead of sliding home; and J4 gives under the ring's torque, so that a lobe of the turning tool dips 0.1 mm into the
+    mouth, and would catch on the floor's edge as it comes back."""
+    floor, round_ = dims.HOLDER_FACE - dims.TOOL_PLATE, dims.MOUNT_AT + dims.TOOL_LOBE + dims.HOLDER_AIR
+    top, cut, broken = floor + dims.HOLDER_WALL, 0, 0
+    for mesh in spec.meshes:
+        if not mesh.name.startswith("holder_plate_"):
+            continue
+        corners = np.array(mesh.uservert).reshape(-1, 3) * 1000
+        out = np.hypot(corners[:, 0], corners[:, 1])
+        edge = (np.abs(corners[:, 2] - top) < 0.01) & (np.abs(out - round_) < 0.3)
+        if edge.any():
+            low, high = corners[edge].copy(), corners[edge].copy()
+            low[:, 2] = top - dims.HOLDER_LEAD
+            high[:, :2] *= ((out[edge] + dims.HOLDER_LEAD) / out[edge])[:, None]
+            mesh.uservert, cut = np.concatenate([corners[~edge], low, high]).ravel() / 1000, cut + 1
+        for side, out in zip(dims.HOLDER_MOUTH[:2], (-1, 1)):
+            edge = (np.abs(corners[:, 2] - floor) < 0.01) & (np.abs(corners[:, 0] - side) < 0.01)
+            if edge.any():
+                corners = np.concatenate([corners, corners[edge] + [out * BROKEN, 0, 0]])
+                corners[: len(edge)][edge] -= [0, 0, BROKEN]
+                mesh.uservert, broken = corners.ravel() / 1000, broken + 1
+    if not cut or not broken:
+        raise ValueError("the holder's touching shapes have no edges round the recess and along the mouth where dims.py puts them")
+
+
+def drawn(name, off, turned, empty):
+    """The arm with this tool and the holders, as a MuJoCo model with the mount's balls, pins and lock."""
+    spec = mujoco.MjSpec.from_string(tool_change.scene_xml(skin="off", tools=(name,), plate=name != "gripper"))
+    bevelled(spec)
+    stands, holder = tool_change.holder_at(name)[:3, :3], spec.body(f"holder, {name}")
+    holder.mass, holder.inertia, holder.ipos, holder.explicitinertial, holder.gravcomp = GIVES, [.012] * 3, [0, 0, .165], True, 1.0
+    for k, (way, more) in enumerate(zip(*gives(name))):         # what the arm does not give, the holder does
+        holder.add_joint(name=f"holder gives {k}", type=mujoco.mjtJoint.mjJNT_SLIDE, axis=stands.T @ way, stiffness=1 / more, damping=0.6 * math.sqrt(GIVES / more))
+    spec.add_exclude(bodyname1="world", bodyname2=holder.name)  # it is screwed to the bench
+    face = lambda angle, along, high: np.array(mounts.on_flange(along, angle, high)) / 1000
+    flange, tool, pushes = spec.body("link6"), spec.body(name), list(tool_mount.pairs())
+    for k, angle in enumerate(dims.MOUNT_SEATS):
+        middle = face(angle, dims.MOUNT_AT, tool_mount.BALL_UP)
+        tool.add_geom(name=f"ball {k}", type=mujoco.mjtGeom.mjGEOM_SPHERE, size=[dims.BALL / 2000, 0, 0], pos=middle, contype=0, conaffinity=0, mass=0)
+        for side, (push, _) in zip((-1, 1), pushes[2 * k:]):    # each ball lies between two pins
+            ends = [face(angle, dims.SEAT_PIN_AT + s * dims.SEAT_PIN_LONG / 2, tool_mount.BALL_UP) - push * (dims.BALL + dims.SEAT_PIN) / 2000 for s in (-1, 1)]
+            flange.add_geom(name=f"pin {k} {side}", type=mujoco.mjtGeom.mjGEOM_CAPSULE, size=[dims.SEAT_PIN / 2000, 0, 0], fromto=np.concatenate(ends), contype=0, conaffinity=0, mass=0)
+            spec.add_pair(geomname1=f"ball {k}", geomname2=f"pin {k} {side}", solref=STIFF, solimp=HARD, condim=3, friction=[SLIDES, SLIDES, .005, .0001, .0001])
+    turn = np.zeros(4)
+    mujoco.mju_mat2Quat(turn, tool_change.FACE[:3, :3].ravel())
+    flange.add_geom(name="shut ring", type=mujoco.mjtGeom.mjGEOM_BOX, size=[.045, .045, .002], pos=AWAY, quat=turn, contype=0, conaffinity=0, mass=0)
+    for k, angle in enumerate(dims.MOUNT_STUDS):
+        tool.add_geom(name=f"head {k}", type=mujoco.mjtGeom.mjGEOM_SPHERE, size=[.002, 0, 0], pos=face(angle, dims.MOUNT_AT, -HEADS_MEET), contype=0, conaffinity=0, mass=0)
+        spec.add_pair(geomname1="shut ring", geomname2=f"head {k}", solref=STIFF, solimp=HARD, condim=1)
+    spec.add_equality(name="heads", type=mujoco.mjtEq.mjEQ_WELD, objtype=mujoco.mjtObj.mjOBJ_BODY, name1="link6", name2=name, active=False,
+                      data=[0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0], solref=STIFF, solimp=HARD)
+    model = spec.compile()
+    moved = {f"holder, {name}"}
+    for b in range(model.nbody):
+        its = model.body(b).name
+        if its in (name, *(f"{name}, {part}" for part in ("foot", "itself"))):
+            model.body_gravcomp[b] = float(empty)               # it has its weight here
+        if its in moved:
+            place, turn = np.eye(4), math.radians(turned)
+            model.body_pos[b] += np.array(off) / 1000
+            mujoco.mju_mulQuat(model.body_quat[b], np.array([math.cos(turn / 2), 0, 0, math.sin(turn / 2)]), model.body_quat[b].copy())
+    for g in range(model.ngeom):
+        if empty and model.body(model.geom_bodyid[g]).name.startswith(name):
+            model.geom_contype[g] = model.geom_conaffinity[g] = 0           # it is not there
+        if model.geom(g).name.startswith((f"holder, {name}", "lock ring")) or model.body(model.geom_bodyid[g]).name.startswith(name):
+            model.geom_solref[g], model.geom_solimp[g], model.geom_friction[g, 0], model.geom_priority[g] = STIFF, HARD, SLIDES, 1
+    ring = model.joint("lock ring").id
+    model.jnt_limited[ring], model.jnt_range[ring] = 1, np.radians([-dims.MOUNT_TURN, PAST])
+    model.jnt_solref[ring], model.jnt_solimp[ring] = STIFF, HARD
+    turns = model.jnt_dofadr[ring]
+    model.dof_armature[turns] = 0.01                            # a light ring between hard contacts would rattle; and MuJoCo's friction holds nothing light:
+    model.dof_solref[turns], model.dof_solimp[turns] = STIFF, (0.9999, 0.9999, 0.001, 0.5, 2.0)        # under a steady push it creeps
+    for j in range(model.njnt):
+        if model.joint(j).name.startswith("gripper, finger"):
+            model.dof_frictionloss[model.jnt_dofadr[j]] = 500.0         # its motor holds them, and is not in here
+    if name == "touch probe":                                   # its stylus gives way
+        tip = model.geom("touch probe, tip").id
+        model.geom_solref[tip], model.geom_solimp[tip], model.geom_priority[tip] = (0.05, 1.0), (0.3, 0.5, 0.002, 0.5, 2.0), 2
+    return model
+
+
+class AtHolder:
+    def __init__(self, name, on=False, off=(0.0, 0.0, 0.0), turned=0.0, empty=False, start=None):
+        self.name, self.kind, self.sticks, self.locked = name, tool_change.TOOLS.index(name), False, on
+        self.arm = arm = Arm(start=tool_change.REST_DEG if start is None else start, made=drawn(name, off, turned, empty))
+        self.model, self.data = m, d = arm.model, arm.data
+        self.at = {what: m.jnt_qposadr[m.joint(what).id] for what in ("lock ring", name)}
+        self.turns, self.lock = m.jnt_dofadr[m.joint("lock ring").id], m.equality("heads").id
+        self.tip = m.geom("touch probe, tip").id if name == "touch probe" else None
+        self.holder, self.shut = m.body(f"holder, {name}").id, m.geom("shut ring").id
+        self.front = np.array(mounts.on_flange(0.0, 0.0, 0.0)) / 1000 - 0.004 * tool_change.FACE[:3, 2]        # its face is where a head's end is as they meet
+        self.link, self.body = m.body("link6").id, m.body(name).id
+        tool_change.place(m, d, np.degrees(d.qpos[:6]), self.kind if on else 0, 0.0 if on else -dims.MOUNT_TURN)
+        if not on:                                              # it lies in its holder, wherever that stands
+            before, now = np.eye(4), np.eye(4)
+            stands = tool_change.holder_at(name)
+            before[:3, :3], before[:3, 3] = stands[:3, :3], stands[:3, 3] / 1000
+            now[:3, :3], now[:3, 3] = d.xmat[self.holder].reshape(3, 3), d.xpos[self.holder]
+            its = np.eye(4)
+            its[:3, :3], its[:3, 3] = d.xmat[self.body].reshape(3, 3), d.xpos[self.body]
+            its = now @ np.linalg.inv(before) @ its
+            at = self.at[name]
+            d.qpos[at:at + 3] = its[:3, 3] - [0, 0, float(empty)]           # an empty holder: the tool hangs a metre lower and touches nothing
+            mujoco.mju_mat2Quat(d.qpos[at + 3:at + 7], its[:3, :3].ravel())
+        d.eq_active[self.lock] = on
+        self.lies = tool_change._resting()[self.kind][2] * 1000 + off[2]
+        mujoco.mj_forward(m, d)
+        self.board = Board(arm, tool=name if on else None)
+        arm.clock.every(TICK, self._look, first=TICK / 2)
+
+    ring = property(lambda self: math.degrees(self.data.qpos[self.at["lock ring"]]) * tool_change.RING_WAY)
+
+    @property
+    def gap(self):
+        """mm between the tool and its seat on the flange, along J6's axis, and how far beside it: both bodies have the arm's own frame, so they are one when it sits."""
+        d, out = self.data, tool_change.FACE[:3, 2]
+        flange, tool = d.xmat[self.link].reshape(3, 3), d.xmat[self.body].reshape(3, 3)
+        away = 1000 * flange.T @ (d.xpos[self.body] - d.xpos[self.link]) + flange.T @ tool @ tool_change.FACE[:3, 3] - tool_change.FACE[:3, 3]
+        along = float(away @ out)
+        return along, float(np.linalg.norm(away - along * out))
+
+    def jam(self, at):
+        ends = [-dims.MOUNT_TURN, PAST]
+        if at is not None:
+            ends[int(self.ring < at)] = at
+        self.model.jnt_range[self.model.joint("lock ring").id] = np.radians(ends)
+
+    def studs(self, hold):
+        for g in range(self.model.ngeom):
+            if self.model.geom(g).name.startswith("lock ring"):
+                self.model.geom_contype[g] = self.model.geom_conaffinity[g] = int(hold)
+
+    press = property(lambda self: self.pressed_by())
+
+    def pressed_by(self, geoms=None):
+        """N on the holder, all together: by everything, or only by these shapes."""
+        m, d, force, whole = self.model, self.data, np.zeros(6), np.zeros(3)
+        for k, c in enumerate(d.contact[: d.ncon]):
+            on = [m.geom_bodyid[g] == self.holder for g in c.geom]
+            if any(on) and (geoms is None or not geoms.isdisjoint(c.geom)):
+                mujoco.mj_contactForce(m, d, k, force)
+                whole += c.frame.reshape(3, 3).T @ force[:3] * (1 if on[0] else -1)
+        return float(np.linalg.norm(whole))
+
+    def _look(self):
+        ring, (gap, beside) = self.ring, self.gap
+        if self.locked and ring < HEADS_FREE and not self.sticks:
+            self.locked = False
+        elif not self.locked and ring > HEADS_IN and gap < WIRE and beside < 1.0:
+            self.locked = True
+        self.data.eq_active[self.lock] = self.locked
+        self.model.geom_pos[self.shut] = AWAY if self.locked or ring < HEADS_FREE or gap < HEADS_MEET - 2.0 else self.front
+        self.model.dof_frictionloss[self.turns] = CLIMBS if self.locked and EDGE[0] < ring < EDGE[1] else RUBS
+        mount, touches = self.board.own.mount, gap < WIRE and beside < 1.0
+        if touches != (mount.name is not None):
+            mount.put_on(self.name if touches else None, ring=ring > SWITCH)
+        elif touches and mount.ring != (ring > SWITCH):
+            mount.ring = ring > SWITCH
+        if self.tip is not None and mount.name:
+            touches = any(self.tip in c.geom for c in self.data.contact[: self.data.ncon])
+            if touches != mount.touching:
+                mount.touching = touches

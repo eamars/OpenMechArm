@@ -77,7 +77,7 @@ def firmware(which, program="t-board"):
     if program == "t-board":
         lib.t_board_start.argtypes, lib.t_board_tick.argtypes = [c_uint32], [c_uint32, POINTER(Senses), c_int32]
     elif program == "tool":
-        lib.tool_start.argtypes = [c_uint8, c_uint32]
+        lib.tool_start.argtypes, lib.tool_tick.argtypes = [c_uint8, c_uint32], [c_uint32, POINTER(Senses), c_int16]
     else:
         lib.forearm_start.argtypes, lib.forearm_frame.argtypes, lib.forearm_tool_frame.argtypes = [c_uint32], [POINTER(Frame_)], [POINTER(Frame_)]
         lib.forearm_tick.argtypes = [c_uint32, POINTER(Senses), POINTER(MountSenses)]
@@ -219,6 +219,7 @@ class ForearmBoard(OwnBoard):
 
     def _start(self):
         self.firmware.pc_forearm(self._keep_too)
+        self.sees = float(self.own.mount.reads)                 # mV behind the input's filter
         self.firmware.forearm_start(self.number)
 
     def _hear(self, frame):
@@ -231,19 +232,21 @@ class ForearmBoard(OwnBoard):
 
     def _goes_on(self, ms, senses):
         mount = self.own.mount
-        self.firmware.forearm_tick(ms, senses, MountSenses(mount.misread or mount.reads, 2400 * mount.power, 20 * mount.power, mount.remembers and mount.tells))
+        self.sees += (mount.reads - self.sees) * (1 - math.exp(-1 / mount.present["filter"]))
+        self.firmware.forearm_tick(ms, senses, MountSenses(mount.misread or round(self.sees), 2400 * mount.power, 20 * mount.power, mount.remembers and mount.tells))
 
 
 class ToolBoard(OwnBoard):
     def __init__(self, own, k, about, place, on, line, kind):
         super().__init__(own, k, about, place, on, line=line, program="tool")
         self.kind, self.number = kind, 5000 + kind
+        self.nozzle = 25.0                                      # °C, None = its sensor gives nothing
 
     def _start(self):
         self.firmware.tool_start(self.kind, self.number)
 
     def _goes_on(self, ms, senses):
-        self.firmware.board_tick(ms, senses)
+        self.firmware.tool_tick(ms, senses, self.own.text["own"]["no_value"] if self.nozzle is None else round(self.nozzle * 10))
 
     def _amps(self):
         return 0.0
@@ -259,19 +262,21 @@ class Mount:
         self.shorted, self.tries, self.too_soon = False, 0, 0   # a short in the tool: the switch lets go at once. "on"s, and those that came before the switch had forgotten the last short, or while the ring was still moving
         self.tells = True                                       # False: the pin that says what the circuit remembers is dead, and reads low
         self.guards, self.tested = True, 0                      # tested: "on"s with no tool there, which the circuit has to refuse
+        self._touching = False                                  # a probe's contact is open: it touches something
         self.misread = None                                     # mV the forearm board reads by mistake; the circuit does not
         self.present, self.tools = own.text["present"], {t["name"]: t for t in own.text["tool"]}
 
     def put_on(self, name, ring=True, ohms=None, kind=None):
         """ohms and kind: when they are not what this tool should have."""
         self._sees(tool=False)
-        self.name, self._ring, self.own.tool = name, ring, None
+        self.name, self._ring, self._touching, self.own.tool = name, ring, False, None
         self.itself = ohms or name and self.tools[name]["ohms"]
         if name and self.tools[name]["speaks"]:
             self.own.tool = self.own.tool_board(kind or self.tools[name]["kind"])
         self._sees()
 
     ring = property(lambda self: self._ring, lambda self, shut: (setattr(self, "_ring", shut), setattr(self, "moved", self.own.arm.clock.now), self._sees()))
+    touching = property(lambda self: self._touching, lambda self, so: (setattr(self, "_touching", so), self._sees()))
     wire = property(lambda self: self._wire, lambda self, how: (setattr(self, "_wire", how), self._sees()))
 
     @property
@@ -280,7 +285,7 @@ class Mount:
             return 0
         if self._wire == "broken" or self.name is None:
             return 10_000_000
-        return self.itself + (0 if self._ring else self.present["ring"])
+        return (self.tools[self.name]["touch_ohms"] if self._touching else self.itself) + (0 if self._ring else self.present["ring"])
 
     @property
     def reads(self):

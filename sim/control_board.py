@@ -22,7 +22,7 @@ from __future__ import annotations
 import ctypes
 import math
 import sys
-from ctypes import CFUNCTYPE, POINTER, Structure, c_bool, c_char_p, c_int, c_int32, c_uint, c_uint8, c_uint16, c_uint64
+from ctypes import CFUNCTYPE, POINTER, Structure, c_bool, c_char_p, c_float, c_int, c_int32, c_uint, c_uint8, c_uint16, c_uint64
 from functools import lru_cache
 from pathlib import Path
 
@@ -49,11 +49,11 @@ class _Frame(Structure):
 
 
 class _Joint(Structure):
-    _fields_ = [(n, c_int32) for n in ("angle", "target", "torque", "status", "fault", "motor_warm", "drive_warm", "volts", "index", "sub", "wanted", "found", "zero")]
+    _fields_ = [(n, c_int32) for n in ("angle", "target", "torque", "status", "fault", "motor_warm", "drive_warm", "volts", "index", "sub", "wanted", "found", "touched", "zero")]
 
 
 class Report(Structure):
-    _fields_ = [*((n, c_int32) for n in ("state", "why", "joint", "detail", "ahead", "moves", "strangers", "left_out", "dead", "cycle")), ("joint_is", _Joint * 6)]
+    _fields_ = [*((n, c_int32) for n in ("state", "why", "joint", "detail", "ahead", "moves", "strangers", "left_out", "dead")), ("touched", c_bool), ("cycle", c_int32), ("joint_is", _Joint * 6)]
 
 
 SEND, DROP, SAY = CFUNCTYPE(c_bool, c_int, c_int, c_int, POINTER(c_uint8)), CFUNCTYPE(None, c_int), CFUNCTYPE(c_bool, POINTER(c_uint8), c_int)
@@ -68,7 +68,7 @@ def firmware():
     lib = ctypes.CDLL(str(build.pc()))
     lib.control_frame.argtypes = [c_int, POINTER(_Frame)]
     lib.link_heard.argtypes = [c_char_p, c_int]
-    lib.rule_allows.argtypes, lib.rule_allows.restype = [POINTER(c_int32), c_bool], c_bool
+    lib.rule_allows.argtypes, lib.rule_allows.restype = [POINTER(c_int32), c_float], c_bool
     lib.control_tell.argtypes = [POINTER(Report)]
     return lib
 
@@ -161,8 +161,8 @@ class Watch:
 class Swing:
     """A path given as a function of time, for the wire: path(seconds) in degrees, a point for each cycle; it ends at `seconds`, or never."""
 
-    def __init__(self, path, seconds, period, pulses, tested):
-        self.path, self.period, self.pulses, self.tested = path, period, pulses, tested
+    def __init__(self, path, seconds, period, pulses, tested, until="nothing"):
+        self.path, self.period, self.pulses, self.tested, self.until = path, period, pulses, tested, until
         self.length = None if seconds is None else int(np.ceil(seconds / period)) + 1
 
     def rows(self, first, count):
@@ -177,6 +177,7 @@ class Board:
         self.names = build.describe.line_names()                # in the order in which the firmware counts them
         self.lines = [arm.lines.get(name) or Line(arm.clock, name) for name in self.names]
         self.ports, self.alive, self.slip = [], True, None
+        self.late = 0.0                                         # s by which the computer hears what the board and the watch say, as over USB
         self.spoils, self.computer = None, True                 # spoils(bytes) = what a bad wire to the computer makes of them, both ways; computer False: its program hangs, or is not there
         self.link = link.Link(self._to_board, self._to_watch if watched else None)
         if watched:
@@ -220,7 +221,8 @@ class Board:
         try:
             if self.computer:
                 data = bytes(data[:size])
-                takes(self.spoils(data) if self.spoils else data)
+                data = self.spoils(data) if self.spoils else data
+                self.arm.clock.after(self.late, lambda: takes(data)) if self.late else takes(data)
             return True
         except Exception as slip:
             self.slip = slip
@@ -274,9 +276,9 @@ class Board:
         """Its program begins anew and remembers nothing."""
         self.link, self.computer = link.Link(self._to_board, self._to_watch if self.watch else None), True
 
-    def follow(self, path, seconds=None, tested=True):
-        """path(t) from now on; it comes to a stand by itself at `seconds`, or never."""
-        self.link.run(Swing(path, seconds, self.period, self.text["joint"]["pulses"], tested))
+    def follow(self, path, seconds=None, tested=True, until="nothing"):
+        """path(t) from now on; it comes to a stand by itself at `seconds`, or never, or at a touch: until = "ring" or "probe"."""
+        self.link.run(Swing(path, seconds, self.period, self.text["joint"]["pulses"], tested, until))
 
     def ask(self, what, value=(), most=2.0):
         """Whether the board did it, in `most` seconds."""

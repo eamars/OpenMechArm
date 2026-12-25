@@ -16,7 +16,8 @@ static struct {
     int tool, seems_tool;                   // the same for which of our tools it is
     int given;                              // the tool that the 24 V were given to
     int32_t reads;                          // the reading that counts, mV
-    unsigned same;                          // ms it has seemed so
+    unsigned same, beside;                  // ms it has seemed so; and has not read the tool that has the 24 V
+    uint32_t touched_at;                    // when the probe last read as one that touches
     bool read;                              // it has counted once: before that there is nothing to say
     int32_t steady;                         // mV, and since when it has read this
     uint32_t steady_since;
@@ -77,16 +78,37 @@ void forearm_tool_frame(const frame_t *frame) {
 }
 
 // ---- the mount
+static bool reads_as(int tool, int32_t reads) {
+    return tool >= 0 && reads >= OUR_TOOL[tool].low && reads <= OUR_TOOL[tool].high;
+}
+
+// Only a tool that was known at rest is a probe. It touches from the first reading above PRESENT_OPENS, and until it has read something else for long enough
+static bool touches(uint32_t ms, int32_t reads, present_t seems) {
+    if (now.tool == NO_TOOL || OUR_TOOL[now.tool].touch_high < 0) {
+        return false;
+    }
+    if (now.present == PRESENT_IS_SHUT && reads > PRESENT_OPENS) {
+        now.present = PRESENT_IS_TOUCHES;
+        now.touched_at = ms;
+        now.reads = reads;
+    } else if (now.present == PRESENT_IS_TOUCHES && reads >= OUR_TOOL[now.tool].touch_low && reads <= OUR_TOOL[now.tool].touch_high) {
+        now.touched_at = ms;
+    }
+    return now.present == PRESENT_IS_TOUCHES && seems == PRESENT_IS_SHUT && ms - now.touched_at < PRESENT_KNOWN_MS;
+}
+
+// The input is held back by a filter: as a tool comes on or goes, the reading creeps past the ranges of others. So a tool counts only after a while, and is given up soon
 static void look_at_the_wire(uint32_t ms, int32_t reads) {
     int tool = NO_TOOL;
     for (int k = 0; k < TOOLS; k++) {
-        tool = reads >= OUR_TOOL[k].low && reads <= OUR_TOOL[k].high ? k : tool;
+        tool = reads_as(k, reads) ? k : tool;
     }
     present_t seems = reads < PRESENT_METAL ? PRESENT_IS_METAL : reads > PRESENT_NONE ? PRESENT_IS_NONE : reads > PRESENT_OPEN ? PRESENT_IS_LOOSE : PRESENT_IS_SHUT;
     now.same = seems == now.seems && tool == now.seems_tool ? now.same + 1 : 0;
     now.seems = seems;
     now.seems_tool = tool;
-    if (now.same >= PRESENT_SETTLES_MS) {
+    bool comes = tool != NO_TOOL || (seems == PRESENT_IS_SHUT && now.tool == NO_TOOL);
+    if (!touches(ms, reads, seems) && now.same >= (comes ? PRESENT_KNOWN_MS : PRESENT_SETTLES_MS)) {
         now.present = seems;
         now.tool = tool;
         now.reads = reads;
@@ -119,7 +141,8 @@ static void try_the_circuit(uint32_t ms, const mount_t *mount) {
 static void look_at_the_power(uint32_t ms, const mount_t *mount) {
     if (mount->power && now.read) {
         now.given = now.given == NOT_KNOWN ? now.tool : now.given;      // it has just started, and leaves them as they are
-        if (now.unsafe || now.tool == NO_TOOL || now.tool != now.given) {
+        now.beside = reads_as(now.given, mount->reads) ? 0 : now.beside + 1;
+        if (now.unsafe || now.beside >= PRESENT_SETTLES_MS) {
             port_tool_power(false);
         }
     }
@@ -136,7 +159,7 @@ static void look_at_the_power(uint32_t ms, const mount_t *mount) {
         lines_drop(TOOL_LINE);              // or the next tool would get what waits there
         port_tool_power(false);
     }
-    if (now.power != POWER_ON && now.present != PRESENT_IS_SHUT) {
+    if (now.power != POWER_ON && now.present != PRESENT_IS_SHUT && now.present != PRESENT_IS_TOUCHES) {
         now.power = POWER_OFF;              // it has a good reason
     }
     if (now.unsafe) {
@@ -148,13 +171,14 @@ static void look_at_the_power(uint32_t ms, const mount_t *mount) {
             port_tool_power(false);
         }
         now.power = now.power == POWER_ON ? POWER_ON : POWER_OFF;
-    } else if (now.wish == WANTS_IT_ON && !now.asked && now.tool != NO_TOOL) {
+    } else if (now.wish == WANTS_IT_ON && !now.asked && now.tool != NO_TOOL && OUR_TOOL[now.tool].speaks) {
         now.power = POWER_COMING;
         if (ms - now.steady_since >= TOOL_STEADY_MS && ms - now.off_at >= TOOL_OFF_FOR_MS) {
             port_tool_power(true);
             now.asked = true;
             now.asked_at = ms;
             now.given = now.tool;
+            now.beside = 0;
         }
     }
 }

@@ -1,0 +1,418 @@
+"""Does the arm change its tools by itself, and what becomes of the tool and the arm when something is not as it should be?
+
+Run:  python sim/change_check.py        one line for each check; about four minutes
+
+The whole chain: the change program (Software/change.py), the wire, the control board's firmware with its watch, the forearm board's, the joints on their lines, and under them
+the arm at the drawn holder, with weight, contact and the lock ring's friction (sim/holders.py). Not in it: how far the metal bends, the wires, and anything measured.
+"""
+
+from __future__ import annotations
+
+import sys
+from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
+
+import holders
+import traced
+from holders import AtHolder, tool_change
+
+import change as changes  # noqa: E402  (control_board.py knows the way to Software/)
+import planner  # noqa: E402
+from tool_change import MOVE, TIP, TOOLS, Motion  # noqa: E402
+
+LAG = [j["speed_limit"] * holders.buses.load()["joint"]["behind"] for j in holders.buses.joints()]         # degrees a joint may be behind before it calls a fault
+MOST = holders.tool_mount.lock_ring.studs(holders.STRONGEST, holders.tool_mount.SLOPE, holders.MOST_RUB)[0]     # N on the holder: with so much CAD/loads.py finds its posts and studs three times
+#                                 as strong as they have to be
+said = []
+
+
+def say(good, line):
+    said.append((bool(good), line))
+
+
+class Seen:
+    """What the arm went through at the holder: the hardest press, over 20 ms; the furthest a joint was behind as a share of what it may; what touched that should not."""
+
+    def __init__(self, there):
+        self.there, self.press, self.behind, self.says, self.last = there, 0.0, 0.0, [], []
+        self.rubs, self.flange = 0.0, {g for g in range(there.model.ngeom) if there.model.geom(g).name.startswith("tool flange")}
+        there.arm.clock.every(0.001, self._feel)
+
+    def _feel(self):
+        self.last.append(self.there.press)
+        self.rubs = max(self.rubs, self.there.pressed_by(self.flange))
+
+    def look(self):
+        there = self.there
+        self.last = self.last[-20:]
+        self.press = max(self.press, float(np.mean(self.last or [0.0])))
+        self.behind = max(self.behind, *(abs(j.target - j.angle) / changes.links.PULSES * 360 / lag for j, lag in zip(there.board.tell().joint_is, LAG)))
+
+    @property
+    def touched(self):
+        """All that touched, but for what is there to touch: the mount's balls, and the tool's plate and the ring in their own holder. And the flange's rim, which has its own
+        figure, .rubs: it goes by the holder's studs with 1.3 mm of air, and the ring draws the arm over to a holder that stands beside its place."""
+        own = f"holder, {self.there.name}, plate"
+        fine = lambda pair: any(p.startswith(("ball ", "head ")) for p in pair) or own in pair and any("tool plate" in p or p in ("lock ring", "tool flange") for p in pair)
+        return sorted(" / ".join(pair) for pair in self.there.arm.hit if not fine(pair))
+
+
+def ready(name, on=False, power=True, **how):
+    there = AtHolder(name, on=on, **how)
+    there.arm.power(48.0)
+    there.arm.clock.run(2.2)
+    board = there.board
+    assert board.set_up() and board.switch_on(), board.why
+    if on and power and name != "touch probe":                  # nothing in it needs the 24 V, so it gets none
+        assert board.ask("tool power", [1])
+        there.arm.clock.run(1.2)
+    return there
+
+
+def go(there, wants, seen=None, meanwhile=None):
+    """One change, to its end. meanwhile(change) is called every 5 ms."""
+    its, seen = changes.Change(there.board.link, wants), seen or Seen(there)
+    began = there.arm.clock.now
+    while not (its.done or its.failed) and there.arm.clock.now - began < 90:
+        its.tick()
+        if its.says not in seen.says:
+            seen.says.append(its.says)
+        if meanwhile:
+            meanwhile(its)
+        seen.look()
+        there.arm.clock.run(0.005)
+    return its, seen, there.arm.clock.now - began
+
+
+def fell(there):
+    """Whether the tool lies elsewhere than on the flange or in its holder."""
+    z = there.data.xpos[there.body] @ [0, 0, 1000]
+    return not there.locked and abs(z - there.lies) > 3.0
+
+
+def at_rest(there):
+    return np.abs(there.arm.angles() - tool_change.REST_DEG).max() < 0.1
+
+
+# ---- as it should go
+def there_and_back(name, **how):
+    there = ready(name, **how)
+    its, seen, took = go(there, name)
+    mount = there.board.own.mount
+    good = its.done and there.locked and mount.power == (name != "touch probe") and there.board.link.tool["told"] == name and at_rest(there)
+    beside = np.hypot(*there.gap)
+    back, seen, took_back = go(there, None, seen)
+    good = good and back.done and not there.locked and there.ring < -29 and there.gap[0] > 50 and at_rest(there) and there.board.link.tool["told"] is None
+    where = "" if not how else f", its holder {' '.join(f'{x:+.1f}' for x in how.get('off', (0, 0, 0)))} mm off" + (f" and turned by {how['turned']:+.1f} degrees" if "turned" in how else "")
+    say(good and beside < 0.05 and not seen.touched and (how or not seen.rubs) and seen.press < MOST and seen.behind < 0.9 and mount.too_soon == 0,
+        f"the {name}{where}: taken in {took:.0f} s and put back in {took_back:.0f}; pressed with {seen.press:.0f} N at most, no joint further behind than {100 * seen.behind:.0f} % of what it may; "
+        f"touched besides: {', '.join(seen.touched + ([f'the flange a stud, with {seen.rubs:.0f} N'] if seen.rubs else [])) or 'nothing'}{'' if its.done and back.done else '. ' + its.failed + back.failed}")
+
+
+def straight():
+    for name in TOOLS[1:]:
+        there_and_back(name)
+
+
+def off_sideways():
+    for off in ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0)):
+        there_and_back("hotend", off=off)
+
+
+def off_and_turned():
+    there_and_back("hotend", off=(0, 0, 0.7))
+    there_and_back("hotend", off=(0, 0, -0.5))
+    there_and_back("hotend", off=(0.7, 0.7, 0.2), turned=0.8)
+    there_and_back("hotend", off=(-0.7, 0.7, -0.2), turned=-0.8)
+    there_and_back("touch probe", off=(0.7, -0.7, 0.3), turned=0.8)
+
+
+# ---- when something is wrong
+def begins_again(there, name):
+    """What a new change says to how the arm was left."""
+    its, _, _ = go(there, name)
+    return "done" if its.done else its.failed
+
+
+def ring_jams():
+    there = ready("hotend")
+    there.jam(-15.0)
+    its, seen, _ = go(there, "hotend")
+    say(its.failed.startswith("the hotend is still in its holder: its lock ring stopped after") and at_rest(there) and not there.locked and abs(there.lies - there.data.xpos[there.body][2] * 1000) < 0.6
+        and there.board.state == "on" and not seen.touched, f"taking it, the ring jams half way: {its.failed}")
+    there.jam(None)
+    say(begins_again(there, "hotend") == "done", "the ring free again, the same is asked for once more, and goes well")
+    there = ready("hotend", on=True)
+    there.jam(-15.0)
+    its, seen, _ = go(there, None)
+    mount = there.board.own.mount
+    say(its.failed.startswith("the hotend is still on: its lock ring stopped after") and at_rest(there) and there.locked and there.ring > -1 and mount.power and not seen.touched, f"putting it back, the ring jams: {its.failed}")
+
+
+def stays_jammed():
+    there = ready("hotend", on=True)
+    there.jam(-15.0)
+    caught = []
+
+    def then(change):
+        if "back" in change.says and not caught:
+            caught.append(1)
+            there.model.jnt_range[there.model.joint("lock ring").id] = np.radians([there.ring - 0.1, there.ring + 0.1])      # and now it does not go back either
+    its, seen, _ = go(there, None, meanwhile=then)
+    say("does not turn back either" in its.failed and there.board.state == "on" and not fell(there) and there.board.own.mount.power is False, f"it jams and does not turn back: {its.failed}")
+    again = begins_again(there, None)
+    say("ring is not shut" in again, f"asked again, it leaves everything as it is: {again}")
+
+
+def no_end():
+    there = ready("hotend")
+    there.studs(False)
+    its, seen, _ = go(there, "hotend")
+    say("no end of its way was felt" in its.failed and there.board.state == "on" and not there.locked and not fell(there), f"the studs do not hold the ring, and no end comes: {its.failed}")
+
+
+def nobody_in():
+    there = ready("hotend", empty=True)
+    its, seen, _ = go(there, "hotend")
+    say(its.failed.startswith("there is no hotend in its holder") and at_rest(there) and there.board.state == "on" and not seen.touched, f"the holder is empty: {its.failed}")
+
+
+def something_in_the_way():
+    there = ready("hotend", off=(0, 0, 4.0))
+    its, seen, _ = go(there, "hotend")
+    say("4 mm too high" in its.failed and at_rest(there) and not there.locked and not fell(there) and there.board.state == "on" and seen.press < MOST, f"the tool lies 4 mm too high: {its.failed}; pressed with {seen.press:.0f} N at most")
+    there = ready("hotend")
+    there.data.qpos[there.at["lock ring"]] = 0.0                # somebody has turned it shut on the bare flange
+    there.arm.clock.run(0.1)
+    its, seen, _ = go(there, "hotend")
+    say("something is in the way" in its.failed and at_rest(there) and not there.locked and not fell(there) and there.board.state == "on" and seen.press < MOST,
+        f"the arm's own lock ring is shut, and the heads meet it: {its.failed}; pressed with {seen.press:.0f} N at most")
+
+
+def hangs_on():
+    there = ready("hotend", on=True)
+    there.sticks = True
+    its, seen, _ = go(there, None)
+    height = there.data.xpos[there.body][2] * 1000 - there.lies
+    say("hangs on the flange" in its.failed and there.locked and height < 3 and there.board.state == "on", f"the ring is open, and the tool comes along all the same: {its.failed}")
+    # a program that does not look, with a tool that does not catch on its holder
+    there = ready("touch probe", on=True)
+    there.sticks = True
+    its, _, _ = go(there, None)
+    board, arm = there.board, there.arm
+    before = tool_change.ARM.fk(np.radians(arm.angles()))[2, 3]
+    board.link.run(changes.links.Path_(planner.pulses(changes.every_cycle(Motion(its._stands(), 0).line([0, 0, 100.0], 100.0)))))
+    arm.clock.run(3.0)
+    went = tool_change.ARM.fk(np.radians(arm.angles()))[2, 3] - before
+    say(board.state == "stopped" and board.why == "the tool's lock ring is not shut" and 15 < went < 40, f"a program that does not look carries it off: the board brings the arm to a stand after {went:.0f} mm, onto its brakes; {board.why}")
+
+
+def too_hot():
+    there = ready("hotend", on=True)
+    there.board.own.tool.nozzle = 240.0
+    there.arm.clock.run(0.5)
+    its, _, _ = go(there, None)
+    say("It is not taken off above 50" in its.failed and there.locked and there.board.own.mount.power, f"a hot one stays on, with its power: {its.failed}")
+    there = ready("hotend", on=True)
+    began = there.arm.clock.now
+    there.arm.clock.every(0.01, lambda: there.board.own.tool and setattr(there.board.own.tool, "nozzle", 45.0 + 3.0 * (there.arm.clock.now - began)))
+    its, _, _ = go(there, None)
+    say("It is not taken off above 50" in its.failed and there.locked and there.board.own.mount.power and at_rest(there), f"one that gets hot on the way to its holder is brought back: {its.failed}")
+    for what, how in (("without power", {"power": False}), ("whose sensor gives nothing", {})):
+        there = ready("hotend", on=True, **how)
+        if not how:
+            there.board.own.tool.nozzle = None
+            there.arm.clock.run(0.5)
+        its, _, _ = go(there, None)
+        say("nobody can tell how hot" in its.failed and there.locked, f"nor is one taken off {what}: {its.failed}")
+
+
+def no_power():
+    there = ready("hotend")
+    there.board.own.mount.shorted = True
+    its, seen, _ = go(there, "hotend")
+    say("It is back in its holder" in its.failed and at_rest(there) and not there.locked and not fell(there) and there.board.state == "on", f"a short in the tool: {its.failed}")
+
+
+def ring_not_quite_open():
+    there = ready("hotend", on=True)
+    there.jam(-26.5)
+    its, seen, _ = go(there, None)
+    say(("its lock ring stopped after" in its.failed or "hangs on the flange" in its.failed) and there.locked and there.board.state == "on" and not fell(there), f"the ring sticks 2 degrees before the heads are free: {its.failed}")
+
+
+def cut_off():
+    """The program ends in the middle, and a new one begins: does that take the arm for free, or wait for ever?"""
+    there = ready("hotend")
+    first = changes.Change(there.board.link, "hotend")
+    while not (first.says.startswith("shutting") and there.board.link.tool["state"] == "off"):
+        first.tick()
+        there.arm.clock.run(0.005)
+    there.arm.clock.run(1.0)
+    its, _, _ = go(there, "hotend")
+    say("the arm stands too near to go anywhere" in its.failed and there.board.state == "on", f"cut off as the ring's switch shut, a new change does not call it done: {its.failed}")
+    for what, does in (("the computer stands still for 11 s as the ring turns", None), ("the wire from the board breaks as the ring turns", lambda data: b"")):
+        there = ready("hotend")
+        its, began = changes.Change(there.board.link, "hotend"), None
+        while not (its.done or its.failed) and there.arm.clock.now < 60:
+            its.tick()
+            there.arm.clock.run(0.005)
+            if began is None and its.says.startswith("shutting") and there.ring > -20:
+                began = there.arm.clock.now
+                if does:
+                    there.board.spoils = does
+                else:
+                    there.board.computer = False
+                    there.board.link.tick, tick = lambda now: None, there.board.link.tick
+                    there.arm.clock.run(11.0)
+                    there.board.computer, there.board.link.tick = True, tick
+        say(its.failed and "lead it out" in its.failed and there.arm.clock.now - began < 11.0 + 2 * changes.STILL and not fell(there), f"{what}: it ends after {there.arm.clock.now - began:.0f} s, and says {its.failed}")
+
+
+def stopped_on_the_way():
+    for name, on, when, what in (("hotend", False, "shutting the hotend's lock ring", "as its ring is being shut"), ("hotend", True, "putting the hotend into its holder", "as it slides into its holder")):
+        there = ready(name, on=on)
+
+        def stop(change, when=when, since=[None]):
+            since[0] = there.arm.clock.now if change.says == when and since[0] is None else since[0]
+            if since[0] is not None and there.arm.clock.now - since[0] > (2.4 if on else 1.0) and there.board.state == "on" and not there.board.tell().why:
+                there.board.stop()
+        its, seen, _ = go(there, None if on else name, meanwhile=stop)
+        there.arm.clock.run(1.0)
+        board = there.board
+        first = its.failed
+        stopped = board.state == "stopped" and not fell(there) and not any(m.fell for m in there.arm.motors)
+        good = stopped and board.set_up() and board.switch_on()
+        again = begins_again(there, None if on else name)
+        say(good and first.startswith("the arm has stopped while ") and ("lock ring is not shut" in again or "too near" in again or "no way" in again) and board.state == "on", f"stopped {what}: {first}. Set up again, a new change leaves it so: {again}")
+
+
+# ---- what the board sees to, whatever the program wants
+def board_at_a_holder():
+    there = ready("hotend", on=True)
+    board, arm, name = there.board, there.arm, "hotend"
+    say(not board.ask("lock torque", [1]), "away from a holder J6 does not get the lock ring's torque")
+    assert board.plan_for(name, TIP[1][:3, 3])
+    way = [1]
+
+    def tries(seconds):
+        """J1 by 6 degrees and back the next time, the tool face by 25 mm."""
+        begins, s = np.array(board.link.report["target"]) / changes.links.PULSES * 360, tool_change.smooth(np.linspace(0, 1, round(seconds / board.period) + 1))
+        board.link.run(changes.links.Path_(planner.pulses(begins + np.outer(s, [6.0 * way[0], 0, 0, 0, 0, 0])), tested=True))
+        arm.clock.run(1.5)
+        if not board.refused:
+            way[0] = -way[0]
+        else:                                                   # it has gone as far as it was taken
+            assert board.ask("at holder", [0])
+            board.link.run(changes.links.Path_(planner.pulses(planner.way(np.array(board.link.report["target"]) / changes.links.PULSES * 360, begins)), tested=True))
+            until_done(there)
+            assert board.ask("at holder", [1])
+            return "untested"
+        return board.refused
+    free = tries(0.25)
+    assert board.ask("at holder", [1])
+    say(free is None and tries(0.25) == "untested" and tries(0.8) is None and board.ask("at holder", [0]) and tries(0.25) is None,
+        "at a holder a path is too fast for the board although it is marked as tried; away from it the same one is taken")
+
+
+def not_a_holder():
+    """A computer that says "at holder" wherever it likes."""
+    there = ready("hotend", on=True)
+    there.sticks = True
+    its, _, _ = go(there, None)
+    board, arm = there.board, there.arm
+    where = lambda: tool_change.ARM.fk(np.radians(arm.angles()))[:3, 3]
+    before, further = where(), []
+    for k in range(6):
+        further.append(board.ask("at holder", [1]))
+        board.link.run(changes.links.Path_(planner.pulses(changes.every_cycle(Motion(its._stands(), 0).line([0, 0, 10.0], 20.0)))))
+        until_done(there)
+        if board.state != "on":
+            board.set_up()
+            board.switch_on()
+    went = np.linalg.norm(where() - before)
+    say(went < 30 and not board.ask("at holder", [1]), f"a tool with its ring open, and a computer that says again and again that it is at a holder: carried {went:.0f} mm in 6 times 10, and no further")
+    there = ready("hotend", on=True)
+    board = there.board
+    assert board.plan_for("hotend", TIP[1][:3, 3])
+    stands = np.array(board.link.report["target"]) / changes.links.PULSES * 360
+    speed = np.interp(np.arange(400), [0, 15, 38, 45], [0.0, 50.0, 50.0, 10.0])             # °/s: quick only where the board has the points before it is told
+    board.link.run(changes.links.Path_(planner.pulses(stands + np.outer(np.cumsum(speed) * board.period, [1.0, 0, 0, 0, 0, 0])), tested=True))
+    ahead, board.link.ahead = board.link.ahead, 50              # too few for the arm to set off
+    there.arm.clock.run(0.1)
+    taken, face = board.ask("at holder", [1]), []
+    there.arm.clock.every(board.period, lambda: face.append(tool_change.ARM.fk(np.radians(there.arm.angles()))[:3, 3]))
+    board.link.ahead = ahead
+    until_done(there)
+    fastest = np.linalg.norm(np.diff(face, axis=0), axis=1).max() / board.period
+    say(taken and fastest < 1 and board.refused, f"points of a quick path that the board has already as it is told of a holder are not run: {fastest:.0f} mm/s at most, {board.refused}")
+
+
+def ends_at_the_probe():
+    there = ready("touch probe", on=True)
+    board, arm = there.board, there.arm
+    assert board.plan_for("touch probe", TIP[2][:3, 3])
+    printer = tool_change.printer
+    x, y = printer.PLATE["centre"]
+    over = lambda up: np.degrees(tool_change.solve(tool_change.face_pose(np.degrees(np.arctan2(y, x)), np.hypot(x, y), printer.PLATE["top_z"] + TIP[2][2, 3] + up)))
+    board.link.run(planner.tried(changes.every_cycle(Motion(tool_change.REST_DEG, 2).joints(over(6.0))), changes.Room("touch probe", True)).path)
+    until_done(there)
+
+    def down(by, speed):
+        rows = changes.every_cycle(Motion(np.array(board.link.report["target"]) / changes.links.PULSES * 360, 2).line([0, 0, by], speed))
+        board.link.run(changes.links.Path_(planner.pulses(rows), until="probe"))
+        until_done(there)
+        return None if board.link.touched is None else tool_change.ARM.fk(np.radians(board.link.touched))[2, 3] - printer.PLATE["top_z"] - TIP[2][2, 3]
+    found = down(-9.0, 10.0)
+    lowest = tool_change.ARM.fk(np.radians(arm.angles()))[2, 3] - printer.PLATE["top_z"] - TIP[2][2, 3]
+    say(found is not None and abs(found) < 0.15 and -1.3 < lowest < found and board.state == "on" and not board.refused, f"the probe goes down at 10 mm/s and ends at the hot plate: felt {'nowhere' if found is None else f'{found:+.2f} mm from where it is'}, standing {-lowest:.2f} mm further; the arm stays on")
+    stuck = down(-1.0, 5.0)
+    say(stuck is None and board.refused == "touches already", "it still touches: a second search from there is not begun")
+    board.link.run(changes.links.Path_(planner.pulses(changes.every_cycle(Motion(np.array(board.link.report["target"]) / changes.links.PULSES * 360, 2).line([0, 0, 6.0], 10.0)))))
+    until_done(there)
+    say(down(-3.0, 5.0) is None and not board.refused and board.state == "on", "nothing is there: the path goes to its end, and the computer knows that no touch came")
+    began = arm.clock.now
+    arm.clock.after(0.3, lambda: setattr(board.own.mount, "misread", 1200))
+    arm.clock.after(0.303, lambda: setattr(board.own.mount, "misread", None))
+    found = down(-6.0, 5.0)
+    say(found is not None and abs(found) < 0.15 and arm.clock.now - began > 0.6, f"its wire is misread for 3 ms on the way, as beside a motor: the search goes on and finds the plate, {'nowhere' if found is None else f'{found:+.2f} mm from where it is'}")
+    board.link.run(changes.links.Path_(planner.pulses(changes.every_cycle(Motion(np.array(board.link.report["target"]) / changes.links.PULSES * 360, 2).line([0, 0, 6.0], 10.0)))))
+    until_done(there)
+    say(down(-3.0, 60.0) is None and "too fast" in (board.refused or ""), f"a search at more than 20 mm/s is not taken: {board.refused}")
+    board.own.mount.wire = "broken"
+    arm.clock.run(0.2)
+    say(down(-3.0, 5.0) is None and board.refused == "other tool", f"nor one whose wire is broken: {board.link.tool_words}")
+
+
+def until_done(there, most=20.0):
+    began = there.arm.clock.now
+    while there.board.link.running and there.arm.clock.now - began < most:
+        there.arm.clock.run(0.01)
+    there.arm.clock.run(0.05)
+
+
+CHECKS = [straight, off_sideways, off_and_turned, ring_jams, stays_jammed, ring_not_quite_open, no_end, nobody_in, something_in_the_way, hangs_on, too_hot, no_power, cut_off, stopped_on_the_way,
+          board_at_a_holder, not_a_holder, ends_at_the_probe]
+
+
+def found(k):
+    said.clear()
+    CHECKS[k]()
+    return list(said)
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    chosen, bad = [k for k, c in enumerate(CHECKS) if not sys.argv[1:] or any(w in c.__name__ for w in sys.argv[1:])], 0
+    with ProcessPoolExecutor(6) as pool:
+        for lines in pool.map(found, chosen):
+            for good, line in lines:
+                bad += not good
+                print(("pass  " if good else "FAIL  ") + line, flush=True)
+    print("Verdict:", "FAIL" if bad else "pass")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    traced.run(main)

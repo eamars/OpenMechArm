@@ -18,7 +18,7 @@ import numpy as np
 
 from bus_arm import Arm, arm_model, buses
 from can_bus import Clock, Frame, Line
-from control_board import Board, build, c_int32, firmware, kinematics
+from control_board import WAKES, Board, build, c_int32, firmware, kinematics
 from eyou_joint import PULSES, Bench, Joint
 import traced
 
@@ -333,6 +333,22 @@ def noise():
     say(board.state == "on" and broken > 100, f"one frame in a hundred disturbed, {broken} in 4 s: the arm carries on{'; ' + board.why if board.why else ''}")
 
 
+def late_reports():
+    """What the board says takes some ms to the computer, as over USB. Two questions close together are two questions all the same."""
+    lost = []
+    for late in (0.0, 0.002, 0.004, 0.006, 0.010, 0.030):
+        arm, board, _ = ready()
+        board.late = late
+        board.switch_on()
+        arm.clock.run(0.1)
+        board.link.ask("pictures", [0])
+        arm.clock.run(1.5 * WAKES)                              # it is on its way, or done, and the computer does not know yet
+        board.link.ask("stop")
+        arm.clock.run(0.3)
+        lost.append(board.link.says["why"][board.tell().why] != "asked")
+    say(not any(lost), f"a stop asked for right after something else is never lost, though the computer hears the board up to 30 ms late: {sum(lost)} of {len(lost)}")
+
+
 def bad_wire():
     """The wire between computer and board garbles one byte in 5,000 and swallows one message in a hundred, both ways."""
     arm, board, _ = ready()
@@ -411,9 +427,9 @@ def speed_rule():
             path = rows(q + way * (step * share / fastest) * np.arange(40)[:, None])
             rule.rule_tool((c_int32 * 3)(*(int(round(x * 1000)) for x in out)))
             rule.rule_start(path[0])
-            wrong += all(rule.rule_allows(p, False) for p in path[1:]) != allowed
+            wrong += all(rule.rule_allows(p, step) for p in path[1:]) != allowed
             rule.rule_start(path[0])
-            wrong += not all(rule.rule_allows(p, True) for p in path[1:])
+            wrong += not all(rule.rule_allows(p, 0.0) for p in path[1:])
     say(wrong == 0, f"the speed rule: at 3 % under 0.15 m/s an untested path is taken, at 3 % over it is not, a tested one always; {tries} poses, mixes of joints and tools, {wrong} wrong")
     arm, board, _ = ready()
     board.switch_on()
@@ -429,7 +445,7 @@ def speed_rule():
     say(first == "untested" and board.refused is None and board.state == "on", f"the same through the whole chain: refused without the planner's mark ({first}), taken with it")
 
 
-CHECKS = (the_example, refusals, it_moves, set_up_is_read_back, stays_inside, computer_goes, board_hangs, wire_breaks, joint_fails, safety_line, power_goes, noise, bad_wire, computer_starts_anew, other_arm, speed_rule)
+CHECKS = (the_example, refusals, it_moves, set_up_is_read_back, stays_inside, computer_goes, board_hangs, wire_breaks, joint_fails, safety_line, power_goes, noise, late_reports, bad_wire, computer_starts_anew, other_arm, speed_rule)
 
 
 def found(k):

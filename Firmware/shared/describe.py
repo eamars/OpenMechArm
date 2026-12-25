@@ -39,13 +39,13 @@ def header():
     present, kinds = text["present"], list(dict.fromkeys(b["kind"] for b in text["board"]))
     out += [f"#define KIND_{name(kind)} {k}" for k, kind in enumerate(kinds, 1) if kind != "tool"]
     out += [f"#define AT_{name(b['name'])} {k}" for k, b in enumerate(text["board"]) if b["kind"] == b["name"]]
-    for key, value in (("TOOL_PASSES", text["tool_line"]["passes"]), *((f"PRESENT_{name(what)}", round(present[what] * 1000)) for what in ("metal", "open", "none")),
-                       ("TOOL_THERE", round(text["tool_power"]["there"] * 100)), *((f"TOOL_{name(what)}_MS", text["tool_power"][what]) for what in ("steady", "comes", "off_for", "tried")), ("PRESENT_SETTLES_MS", present["settles"]), ("PLUG_NEAR", round(plug["near"] * 1000)), ("PLUG_AFTER_MS", plug["after"])):
+    for key, value in (("TOOL_PASSES", text["tool_line"]["passes"]), *((f"PRESENT_{name(what)}", round(present[what] * 1000)) for what in ("metal", "open", "none", "opens")),
+                       ("TOOL_THERE", round(text["tool_power"]["there"] * 100)), *((f"TOOL_{name(what)}_MS", text["tool_power"][what]) for what in ("steady", "comes", "off_for", "tried")), ("PRESENT_SETTLES_MS", present["settles"]), ("PRESENT_KNOWN_MS", present["known"]), ("PLUG_NEAR", round(plug["near"] * 1000)), ("PLUG_AFTER_MS", plug["after"])):
         out.append(f"#define {key} {value}")
     out.append(f"typedef enum {{ {', '.join('PRESENT_IS_' + name(word) for word in present['says'])} }} present_t;")
     out.append(f"typedef enum {{ {', '.join('POWER_' + name(word) for word in text['tool_power']['says'])} }} power_t;")
-    out += [f"#define TOOLS {len(text['tool'])}", "// what a tool says it is; what the wire reads with it, mV; whether it has a board that says so too", "static const struct {", "    uint8_t kind;", "    int32_t low, high;", "    bool speaks;",
-            "} OUR_TOOL[TOOLS] = {" + ", ".join(f"{{{t['kind']}, {round(t['reads'][0] * 1000)}, {round(t['reads'][1] * 1000)}, {'true' if t['speaks'] else 'false'}}}" for t in text["tool"]) + "};"]
+    out += [f"#define TOOLS {len(text['tool'])}", "// what a tool says it is; what the wire reads with it, mV; whether it has a board that says so too, and a nozzle; what the wire reads while it touches something, if it is a probe", "static const struct {", "    uint8_t kind;", "    int32_t low, high;", "    bool speaks, heats;", "    int32_t touch_low, touch_high;",
+            "} OUR_TOOL[TOOLS] = {" + ", ".join(f"{{{t['kind']}, {round(t['reads'][0] * 1000)}, {round(t['reads'][1] * 1000)}, {'true' if t['speaks'] else 'false'}, {'true' if 'cool' in t else 'false'}, {', '.join(str(round(v * 1000)) for v in t.get('touches', (0, -1)))}}}" for t in text["tool"]) + "};"]
     for t in buses.own_telegrams(text):
         out += ["", f"#define {name(t['name'])}_SAID 0x{t['id']:03X}", f"#define {name(t['name'])}_EVERY {t['every']}", "typedef struct __attribute__((packed)) {", *packed(t["fields"]), f"}} {t['name'].replace(' ', '_')}_said_t;"]
     out += ["", f"typedef enum {{ {', '.join('LOOK_' + name(k['name']) for k in text['look'])}, LOOKS }} look_t;", f"typedef enum {{ {', '.join(name(how) for how in ('steady', 'breathes', 'blinks'))} }} look_how_t;",

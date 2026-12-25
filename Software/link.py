@@ -11,6 +11,8 @@
                                         link.tool says what is, link.tool_words the same for a person
     link.zero_words                     whether gravity bears out where the shoulder says it stands, for a person. "" when it does; else the arm is weak, and no job should run
     link.run(path)                      sends the path; link.running until the arm stands at its end, or link.refused, or link.state is no longer "on"
+                                        A path with until="ring", "probe" or "tool" ends at a touch: link.touched is where the joints stood when it was felt, in degrees. None: no touch came.
+                                        Let such a path end by itself soon after where the touch should come: a contact that is stuck never tells, and the arm would press on
 
 What the messages are, and why nothing is confirmed: arm/buses.toml, "link". A program that starts anew finds out from the first report what the board is doing:
 link.report["path"] and ["next"] say which path to go on with, and where.
@@ -22,6 +24,7 @@ The watch gets the path as well, and first: the leader gets no point that the wa
 from __future__ import annotations
 
 import binascii
+import random
 import struct
 import sys
 from functools import lru_cache
@@ -37,7 +40,7 @@ import describe  # noqa: E402
 
 PULSES = buses.load()["joint"]["pulses"]
 AGAIN = 0.03                # s without an answer, and it is said again
-GONE = 0.5                  # s without a word from the watch, and it counts as gone
+GONE = 0.5                  # s without a word from the control board or the watch, and it counts as gone
 FIRST = 40                  # points the watch gets further ahead than the leader
 # what "set up" is: who is asked, for what, with which value. The gates have to hold with the watch's pin low, then high, then with the leader's own no; at last
 # both say yes, and the leader has to be heard. arm/buses.toml, "value"
@@ -110,10 +113,10 @@ def read(packed: bytes):
 
 
 class Path_:
-    """A path as the board takes it: a row of pulses for each cycle. tested = the planner has tried this very path (Software/planner.py)."""
+    """A path as the board takes it: a row of pulses for each cycle. tested = the planner has tried this very path (Software/planner.py). until = what it ends at."""
 
-    def __init__(self, pulses, tested=False):
-        self.pulses, self.tested, self.length = np.asarray(pulses, np.int32), tested, len(pulses)
+    def __init__(self, pulses, tested=False, until="nothing"):
+        self.pulses, self.tested, self.until, self.length = np.asarray(pulses, np.int32), tested, until, len(pulses)
 
     def rows(self, first, count):
         return self.pulses[first:first + count]
@@ -126,6 +129,8 @@ class _End:
         self.link, self._send, self._in = link, send, bytearray()
         self.report, self.heard_at, self.answer, self._asking, self._said = None, None, None, None, -1.0
         self.sent, self._next, self._moved = 0, None, 0.0
+        self._number = random.randrange(2**32)      # of the last question. A board does what has another number than its last one: counted from its reports, which come late, two
+        #                                             questions close together would have the same, and the second, a stop perhaps, would not be done
 
     def heard(self, data):
         """The messages in it, with the ones that began before."""
@@ -152,7 +157,8 @@ class _End:
         self.say("ask", mark=self.link.mark, number=number, what=self.link.says["ask"].index(what), value=[*value, 0, 0, 0, 0][:4])
 
     def ask(self, what, value=()):
-        self.answer, self._asking = None, [None, what, tuple(value), -1.0]
+        self._number = (self._number + 1) % 2**32
+        self.answer, self._asking = None, [self._number, what, tuple(value), -1.0]
 
     def begins(self, first):
         self.sent, self._next, self._moved = first, None, self.link.now
@@ -161,12 +167,10 @@ class _End:
         if self.report is None:
             return
         if self._asking and self.link.now - self._asking[3] >= AGAIN:
-            if self._asking[0] is None:
-                self._asking[0] = (self.report["asked"] + 1) % 2**32
             self._asking[3] = self.link.now
             self._say_ask(*self._asking[:3])
         if self.link.now - self._said >= self.link.text["link"]["beat"] / 1000:
-            self._say_ask(self.report["asked"], "nothing")
+            self._say_ask(*(self._asking[:3] if self._asking else (self._number, "nothing")))
 
     def has(self, number):
         """The point it waits for next, or None when it does not have this path."""
@@ -186,7 +190,7 @@ class _End:
         before = before if end is None else min(before, end)
         while self.sent < before:
             rows = path.rows(self.sent, min(most, before - self.sent))
-            self.say("points", tail=rows.size, path=number, first=self.sent, tested=path.tested, ends=end is not None and self.sent + len(rows) >= end,
+            self.say("points", tail=rows.size, path=number, first=self.sent, tested=path.tested, ends=end is not None and self.sent + len(rows) >= end, until=self.link.says["until"].index(path.until),
                      count=len(rows), angle=np.asarray(rows).ravel().tolist())
             self.sent += len(rows)
 
@@ -198,17 +202,22 @@ class Link:
         self.ahead = int(2 * self.text["path"]["keep"] / self.text["cycle"]["period"] + 2 * self.text["link"]["points"])     # points to have on the board: it begins with twice what it keeps
         self.now, self.mark, self.spoilt, self.joints = 0.0, describe.mark(), 0, {}
         self.boards, self.felt = {}, None                               # our own boards as they last said, by name; what their motion sensors last felt
-        self.tool = None                                                # what is at the tool mount: its "state", its "power", and "name", "said", "told" as names of tools or None
+        self.tool = None                                                # what is at the tool mount: its "state", its "power", its "nozzle" in °C or None, and "name", "said", "told" as names of tools or None
         self.leader, self.watch = _End(self, send), _End(self, to_watch) if to_watch else None
         self.answer, self._todo, self._at = None, [], None
-        self.running, self.refused, self.path, self.number, self.first = False, None, None, None, 0
+        self.running, self.refused, self.touched, self.path, self.number, self.first = False, None, None, None, None, 0
 
     # ---- how things stand
     report = property(lambda self: self.leader.report)
 
     @property
     def state(self):
-        return self.says["state"][self.report["state"]] if self.report else "unknown"
+        return "unknown" if self.report is None else "gone" if self.gone else self.says["state"][self.report["state"]]
+
+    @property
+    def gone(self):
+        """The control board has said nothing for a while: it does not run, or the wire is broken. What it said last is worth nothing then."""
+        return self.report is not None and self.now - self.leader.heard_at > GONE
 
     @property
     def sides(self):
@@ -256,6 +265,8 @@ class Link:
     @property
     def why(self):
         """Why the arm stopped, or does not go on, in words. "" when all is well."""
+        if self.gone:
+            return "the control board does not answer any more"
         if self.watch and self.watch.report is not None and self.now - self.watch.heard_at > GONE:
             return "the watch does not answer any more"
         if self.sides != "apart":
@@ -279,7 +290,10 @@ class Link:
                 self.boards[self.text["board"][got["board"]]["name"]] = {**got, "state": self.says["board"][got["state"]], "warm": warm}
             elif name == "tool":
                 names = {t["kind"]: t["name"] for t in self.text["tool"]}
-                self.tool = {**got, "state": self.says["tool"][got["state"]], "name": names.get(got["kind"]), "said": names.get(got["said"]), "told": names.get(got["told"]), "power": self.text["tool_power"]["says"][got["power"]]}
+                self.tool = {**got, "state": self.says["tool"][got["state"]], "nozzle": None if got["nozzle"] == self.text["own"]["no_value"] else got["nozzle"] / 10, "name": names.get(got["kind"]), "said": names.get(got["said"]), "told": names.get(got["told"]), "power": self.text["tool_power"]["says"][got["power"]]}
+            elif name == "touch":
+                if got["path"] == self.number:
+                    self.touched = np.array(got["touched"]) / PULSES * 360
             elif name == "felt":
                 self.felt = got
 
@@ -294,7 +308,7 @@ class Link:
         self.ask("tool", [*(round(x * 1000) for x in tip), kind])
 
     def ask(self, what, value=()):
-        """"set up", "switch on", "stop", "tool power" with 1 or 0, or "pictures" with the beats between two."""
+        """"set up", "switch on", "stop", "tool power", "at holder" or "lock torque" with 1 or 0, or "pictures" with the beats between two."""
         if what == "switch on weak":
             raise ValueError("only a person switches the arm on weak: switch_on_weak()")
         self._ask(what, value)
@@ -328,7 +342,7 @@ class Link:
 
     def run(self, path, first=0, number=None):
         """Sends the path from its point `first` on: the arm has to stand there. number = the path's own, to find it again after a restart; without it, a new one."""
-        self.path, self.first, self.number, self.running, self.refused = path, first, number, True, None
+        self.path, self.first, self.number, self.running, self.refused, self.touched = path, first, number, True, None, None
         self.leader.begins(first)
         if self.watch:
             self.watch.begins(first)
@@ -336,7 +350,9 @@ class Link:
     def _take(self, report):
         self.leader.takes(report)
         if self.running and self.number is not None and report["path"] == self.number:
-            if report["refused"]:
+            if self.says["path"][report["refused"]] == "touched":
+                self.running = bool(report["moves"]) or self.touched is None
+            elif report["refused"]:
                 joint = report["refused_joint"]
                 self.refused, self.running = (f"J{joint + 1} " if joint >= 0 else "") + self.says["path"][report["refused"]], False
             if self.path.length is not None and report["reached"] >= self.path.length - 1 and not report["moves"]:
@@ -347,7 +363,7 @@ class Link:
         if self.report is None:
             return
         self._further()
-        if self.running and self.state != "on":
+        if self.running and self.state not in ("on", "gone"):   # a board that is heard again may have the path still, and the arm goes on
             self.running = False
         if self.running:
             self._feed()

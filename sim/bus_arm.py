@@ -70,10 +70,11 @@ class _InArm:
 
 
 class Arm:
-    def __init__(self, start=None, **model):
-        """start = the six angles it lies at when it is switched on, degrees. The rest goes to sim/model.py: a tool, things on the bench."""
+    def __init__(self, start=None, made=None, **model):
+        """start = the six angles it lies at when it is switched on, degrees. made = a MuJoCo model whose first six joints are the arm's. Without it the rest goes to
+        sim/model.py: a tool, things on the bench."""
         self.clock = Clock()
-        self.model, self.data = arm_model.load_model(**{"skin": "off", **model})
+        self.model, self.data = (made, mujoco.MjData(made)) if made else arm_model.load_model(**{"skin": "off", **model})
         m, d = self.model, self.data
         m.opt.timestep = TICK
         m.opt.integrator = mujoco.mjtIntegrator.mjINT_IMPLICITFAST

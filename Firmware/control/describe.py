@@ -61,7 +61,7 @@ def said():
     """The messages as C has them in memory, which is also how they go over the line, and the words behind their numbers."""
     text = buses.load()
     out = ["// Written by Firmware/control/describe.py from arm/buses.toml. Change it there.", "#pragma once", "#include <stdint.h>", ""]
-    for of, start in (("state", ""), ("why", "WHY_"), ("ask", "ASK_"), ("asked", "ASKED_"), ("path", "PATH_"), ("watch", "WATCH_"), ("no", "NO_"), ("zero", "ZERO_"), ("sides", "SIDES_"), ("board", "BOARD_"), ("tool", "TOOL_")):
+    for of, start in (("state", ""), ("why", "WHY_"), ("ask", "ASK_"), ("asked", "ASKED_"), ("path", "PATH_"), ("until", "UNTIL_"), ("watch", "WATCH_"), ("no", "NO_"), ("zero", "ZERO_"), ("sides", "SIDES_"), ("board", "BOARD_"), ("tool", "TOOL_")):
         out.append(f"typedef enum {{ {', '.join(start + name(word) for word in text['says'][of])} }} {'path_answer' if of == 'path' else of}_t;")
     for message, (kind, fields) in buses.messages(text).items():
         out += ["", f"#define {name(message)}_KIND {kind}", "typedef struct __attribute__((packed)) {"]
@@ -115,10 +115,11 @@ def described():
                        ("JOINED_MS", text["watch"]["joined"] * 1000), ("SIDES_EACH_MS", round(sides.EACH * 1000)), ("SIDES_LOOK_MS", round(sides.LOOK * 1000)),
                        ("SIDES_LEAST", f"{sides.FREE[0]}f"), ("SIDES_MOST", f"{sides.FREE[1]}f"),
                        ("LIMIT_TOLD_MS", text["push"]["told"]), ("LIMIT_SAME_PART", round(1 / text["push"]["same"])), ("LOCK_FOR_MS", text["push"]["lock_for"] * 1000),
-                       ("GRAVITY_JOINT", down["joint"]), ("GRAVITY_OVER_MS", text["gravity"]["over"]), ("GRAVITY_WAIT_MS", text["gravity"]["wait"]), ("GRAVITY_AGREES", f"{text['gravity']['agrees']}f"),
+                       ("GRAVITY_JOINT", down["joint"]), ("GRAVITY_OVER_MS", text["gravity"]["over"]), ("GRAVITY_WAIT_MS", text["gravity"]["wait"]), ("GRAVITY_AGREES", f"{text['gravity']['agrees']}f"), ("GRAVITY_ENOUGH", f"{text['gravity']['enough']}f"),
                        ("GRAVITY_WATCH_AGREES", f"{text['gravity']['watch_agrees']}f"), ("ONE_G", f"{1000 / text['own']['push']:.1f}f    // counts"),
                        ("PATH_KEEP_CYCLES", cycles(text["path"]["keep"])), ("AWAY_CYCLES", cycles(round(text["link"]["away"] * 1000))),
-                       ("UNTESTED_STEP", f"{text['path']['untested'] * period:.6f}f        // mm the tool may move in one cycle")):
+                       ("UNTESTED_STEP", f"{text['path']['untested'] * period:.6f}f        // mm the tool may move in one cycle"), ("TOUCH_STEP", f"{text['own']['touch'] * period / 1000:.6f}f        // and on its way to a touch"),
+                       ("TOUCH_CYCLES", cycles(text["touch"]["lasts"])), ("HOLDER_NEAR", f"{text['holder']['near']}f")):
         out.append(f"#define {key} {value}")
     for t in telegrams:
         out.append(f"#define {name(t['name'])}_ID 0x{t['id']:03X}")
@@ -138,7 +139,10 @@ def described():
     part = lambda j, newtonmetres: round((newtonmetres or 0.0) / j["geared"] / j["motor_torque"] * 1e6)
     out += ["", "// how hard each may push, in millionths of its motor's rated current: with its angle rising; falling; falling in front of `front`; for the lock ring, 0 = never", "static const push_about_t PUSH[JOINTS] = {"]
     out += [f"    {{{', '.join(str(part(j, p[k])) for k in ('forth', 'back', 'strong', 'lock'))}, {at(p['front'], never)}, {at(p['behind'], never)}, {at(p['at_latest'], -never)}}},     // {j['name']}" for j in joints for p in [j["push"]]]
-    out += ["};", f"#define LOCK_JOINT {next(k for k, j in enumerate(joints) if j['push']['lock'])}"]
+    lock, turns = next((k, j) for k, j in enumerate(joints) if j["push"]["lock"])
+    out += ["};", f"#define LOCK_JOINT {lock}", f"#define RING_END {round(text['touch']['ring'] * part(turns, turns['push']['lock']) / 1000)}       // thousandths of what its motor is rated for: it pushes so hard at the end of the lock ring's way",
+            "// the same, by how much J2 and J3 push otherwise when something is in the flange's way; 0 = the others, which nobody looks at",
+            f"static const int32_t IN_THE_WAY[JOINTS] = {{{', '.join(str(round(part(j, text['touch']['pushes']) / 1000)) if j['name'] in ('J2', 'J3') else '0' for j in joints)}}};"]
     row = lambda v: "{" + ", ".join(f"{x + 0.0:.6f}f" for x in v) + "}"
     out += ["", "// the boards on the two links that GRAVITY_JOINT joins, the one below it first: which of our boards, and what their sensors' push is multiplied with to get its parts along",
             "// up and side. Each one's lean is atan2(side, up), and the joint's angle is the first one's less the second one's", "static const struct {", "    int board;", "    float up[3], side[3];",

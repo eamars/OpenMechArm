@@ -12,6 +12,7 @@
 
 #define POINTS_AT offsetof(points_message_t, angle)
 #define POINT ((int) sizeof(int32_t) * JOINTS)
+#define TOUCH_TURN (JOINTS + OWN_BOARDS + 1)                // the joints, our own boards and the tool come before it
 
 _Static_assert(sizeof(report_message_t) <= sizeof(points_message_t) && sizeof(ask_message_t) <= sizeof(points_message_t), "WIRE_ROOM is for the biggest message");
 
@@ -22,7 +23,7 @@ static struct {
     bool holds;                                             // the path is still in hand: `next` goes on with it
     int32_t reached, next;
     path_answer_t refused;
-    int refused_joint, turn;                                // turn: which joint or board says next how it is
+    int refused_joint, turn;                                // turn: which joint, which board or what else is said next
     unsigned silent;                                        // cycles without a word from the computer
     int why;                                                // as last said
 } now;
@@ -69,6 +70,12 @@ static asked_t do_it(const ask_message_t *ask) {
         return tool_power(value[0] != 0) ? ASKED_DONE : ASKED_NOT_NOW;
     case ASK_LOCK_TORQUE:
         return control_lock(value[0] != 0) ? ASKED_DONE : ASKED_NOT_NOW;
+    case ASK_AT_HOLDER:
+        if (!control_at_holder(value[0] != 0)) {
+            return ASKED_NOT_NOW;
+        }
+        now.holds = false;                                  // points that wait were let in by the other rule: whatever comes next begins anew
+        return ASKED_DONE;
     case ASK_GATES:
         return control_gates(value[0] != 0) ? ASKED_DONE : ASKED_NOT_NOW;
     default:
@@ -107,7 +114,7 @@ static void take_points(const points_message_t *points, int count) {
         }
         int joint;
         memcpy(point, (const uint8_t *) points + POINTS_AT + i * POINT, sizeof point);
-        path_answer_t answer = control_path(point, points->tested, points->ends && i == count - 1, &joint);
+        path_answer_t answer = control_path(point, points->tested, points->ends && i == count - 1, (until_t) points->until, &joint);
         if (answer == PATH_TAKEN) {
             now.next++;
         } else if (answer == PATH_FULL || answer == PATH_NOT_NOW) {
@@ -177,8 +184,18 @@ static void say_tool(void) {
     const at_the_tool_said_t *at = &boards[AT_FOREARM_BOARD].at_the_tool;
     bool speaks = its->state != BOARD_SILENT;
     tool_message_t out = {.state = (uint8_t) tool.state, .kind = tool.kind, .said = speaks ? (uint8_t) its->kind : 0, .told = tool.told, .power = at->power, .number = speaks ? its->number : 0,
-                           .reads = at->reads, .volts = at->volts, .amps = at->amps};
+                           .reads = at->reads, .volts = at->volts, .amps = at->amps, .nozzle = its->nozzle};
     say(TOOL_KIND, &out, sizeof out);
+}
+
+static void say_touch(const report_t *arm) {
+    touch_message_t out = {.path = now.path};
+    for (int j = 0; j < JOINTS; j++) {
+        out.touched[j] = arm->joint_is[j].touched;
+    }
+    if (arm->touched) {
+        say(TOUCH_KIND, &out, sizeof out);
+    }
 }
 
 // The sensors' values go on together, half a round after the sync they belong to: by then all boards have said theirs
@@ -212,6 +229,9 @@ void link_cycle(void) {
     }
     if (arm.state != ON) {
         now.holds = false;                                  // the joints have slowed down each for itself: the arm may stand beside its path
+    } else if (now.holds && arm.touched) {
+        now.turn = now.refused == PATH_TOUCHED ? now.turn : TOUCH_TURN;     // this is wanted now
+        now.refused = PATH_TOUCHED;                         // what is left of the path nobody needs any more
     } else if (now.holds) {
         now.reached = now.next - 1 - arm.ahead;
     }
@@ -224,9 +244,11 @@ void link_cycle(void) {
         say_joint(&arm, now.turn);
     } else if (now.turn < JOINTS + OWN_BOARDS) {
         say_board(now.turn - JOINTS);
-    } else {
+    } else if (now.turn < TOUCH_TURN) {
         say_tool();
+    } else {
+        say_touch(&arm);
     }
-    now.turn = (now.turn + 1) % (JOINTS + OWN_BOARDS + 1);
+    now.turn = (now.turn + 1) % (TOUCH_TURN + 1);
     say_felt((uint32_t) arm.cycle);
 }

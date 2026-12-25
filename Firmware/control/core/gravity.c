@@ -44,13 +44,13 @@ void gravity_felt(int board, const int16_t push[3]) {
 
 // Which way up is for one of the two, degrees. False: it felt nothing, or too little of it lies across the joint's axis
 static bool leans(int k, float *lean) {
-    float up = 0.0f, side = 0.0f, half = 0.5f * (float) now.count[k] * ONE_G;
+    float up = 0.0f, side = 0.0f, enough = GRAVITY_ENOUGH * (float) now.count[k] * ONE_G;
     for (int i = 0; i < 3; i++) {
         up += LEANS[k].up[i] * (float) now.sum[k][i];
         side += LEANS[k].side[i] * (float) now.sum[k][i];
     }
     *lean = atan2f(side, up) * DEGREES;
-    return up * up + side * side > half * half;
+    return now.count[k] > 0 && up * up + side * side > enough * enough;
 }
 
 static void compare(void) {

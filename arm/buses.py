@@ -192,7 +192,7 @@ def gravity(folder=HERE):
 
 
 def gravity_beside(text):
-    """Degrees by which the two boards can be beside the truth together, everything at its worst."""
+    """Degrees by which the two boards are beside the truth together at most, in 997 arms of 1000."""
     return sum(text["gravity"]["askew"]) + 2 * math.degrees(math.sqrt(2) * text["gravity"]["off"] / 1000)
 
 
@@ -221,10 +221,14 @@ def main() -> int:
     own = text["own"]
     say(own["knock"] > 2.2 * own["touch"], f"a touch on purpose, at {own['touch']:.0f} mm/s at most, is no knock: that begins at {own['knock']:.0f} mm/s lost, and a touch gives twice its speed at most")
     volts = lambda ohms: present["supply"] * ohms / (ohms + present["over"])
-    edges = [(0.0, present["metal"]), *(t["reads"] for t in tools), (present["open"], present["supply"])]
-    say(all(a[1] + 0.1 < b[0] for a, b in zip(edges, edges[1:])) and all(t["reads"][0] < volts(t["ohms"]) < t["reads"][1] for t in tools) and len({t["kind"] for t in tools}) == len(tools)
+    ranges, probes = [(t["reads"], t["ohms"]) for t in tools], [t for t in tools if "touches" in t]
+    edges = sorted([(0.0, present["metal"]), *(tuple(r) for r, _ in ranges), (present["open"], present["supply"])])
+    say(all(a[1] + 0.1 < b[0] for a, b in zip(edges, edges[1:])) and all(r[0] < volts(ohms) < r[1] and present["window"][0] < ohms < present["window"][1] for r, ohms in ranges) and len({t["kind"] for t in tools}) == len(tools)
         and all(present["open"] < volts(present["ring"] + ohms) < present["none"] - 0.1 for ohms in (0, *(t["ohms"] for t in tools))),
         "nor can those of the tools, nor a ring that is not shut, a broken wire or one that touches metal")
+    say(all(t["reads"][1] < present["opens"] < t["touches"][0] < volts(t["touch_ohms"]) < t["touches"][1] and present["window"][0] < t["touch_ohms"] < present["window"][1] for t in probes) and len(probes) == 1
+        and all(o["speaks"] for t in probes for o in tools if o["reads"][0] < t["touches"][1] and o["reads"][1] > t["touches"][0]),
+        "a probe that touches is told from one at rest; put on while it touches it can only be taken for a tool that would have to say who it is")
     say(all(t["size"] <= 8 for t in own_telegrams(text)) and messages(text)["felt"][1][-1][2] == 6 * len(text["board"]), "our boards' telegrams fit a frame, and \"felt\" has room for each board")
     say(all(j["line"] for j in all_joints), "every joint is on one of the lines in arm/wiring.toml")
     for t in telegrams(text):
@@ -237,14 +241,16 @@ def main() -> int:
             f"{j['name']} at full speed says that it is back to {push['back']:.0f} N·m by {push['behind'] - j['speed_limit'] * told:.0f} degrees, or the arm stops: {left:.0f} degrees before that would be dangerous")
     holds, down = text["gravity"], gravity()
     j = all_joints[down["joint"]]
-    beside, harm = gravity_beside(text), j["push"]["at_latest"] - holds["rear_stop"]
-    say(beside < holds["agrees"] < holds["watch_agrees"] < harm - beside,
+    beside, two = gravity_beside(text), j["push"]["at_latest"] - holds["late"] - holds["rear_stop"]
+    one = j["push"]["behind"] - j["speed_limit"] * told - holds["rear_stop"]
+    say(beside < holds["agrees"] < holds["watch_agrees"] < min(two - beside, one - holds["worst"]),
         f"{j['name']} is held against gravity by the {down['below']['name']} and the {down['above']['name']}: {holds['agrees']:.0f} degrees apart it is in doubt, for the watch {holds['watch_agrees']:.0f}. The two boards "
-        f"can be {beside:.1f} off by themselves, and a wrong zero does harm from {harm:.0f} on, so the most that can go unnoticed, {holds['watch_agrees'] + beside:.1f}, does none")
+        f"are {beside:.1f} off by themselves at most, so {holds['watch_agrees'] + beside:.1f} can go unnoticed, and {holds['watch_agrees'] + holds['worst']:.1f} were everything at its worst. "
+        f"A wrong zero does harm from {one:.0f} on, and from {two:.1f} if the joint also keeps its torque")
     say(text["push"]["told"] > 3 * max(t["every"] for t in telegrams(text) if t["name"] in ("limits", "in force")) * text["cycle"]["period"], "a joint tells its torque limits often enough: two lost in a row stop nothing")
     say(text["controller"]["silent_after"] >= 3 * text["controller"]["heartbeat"], f"a joint waits for {text['controller']['silent_after'] // text['controller']['heartbeat']} heartbeats before it stops")
     sizes = {name: struct.calcsize(format_of(fields)) + 6 for name, (_, fields) in messages(text).items()}      # its kind, two of CRC, two of COBS, the 0
-    kilobytes = (sizes["report"] + max(sizes["joint"], sizes["board"], sizes["tool"]) + sizes["felt"] / text["own"]["mean"]) / text["cycle"]["period"]
+    kilobytes = (sizes["report"] + max(sizes["joint"], sizes["board"], sizes["tool"], sizes["touch"]) + sizes["felt"] / text["own"]["mean"]) / text["cycle"]["period"]
     say(kilobytes < 80, f"computer and control board: {kilobytes:.0f} kB a second up, {sizes['points'] / text['link']['points'] / text['cycle']['period']:.0f} down; a serial line of 1 Mbit/s carries 100 each way")
     say(set(text["says"]["why"]) == set(text["why"]) and set(text["says"]["no"]) == set(text["no"]) and set(text["says"]["sides"]) == set(text["sides"]) and set(text["says"]["zero"]) == set(text["zero"])
         and set(text["says"]["tool"]) == set(text["at_tool"]), "every reason for a stop has its words")

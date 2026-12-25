@@ -61,8 +61,8 @@ static void look(void) {
             side[k] += LEANS[k].side[i] * it->felt[i];
         }
         long_[k] = sqrtf(up[k] * up[k] + side[k] * side[k]);
-        if (long_[k] <= 0.5f * it->one) {
-            return;                                 // it felt nothing, or gravity lies along the joint's axis
+        if (long_[k] <= GRAVITY_ENOUGH * it->one) {
+            return;                                 // it felt nothing, or too much of gravity lies along the joint's axis
         }
     }
     const float turn = 6.2831853f / PULSES, by = turn * (float) now.angle, c = cosf(by), s = sinf(by);

@@ -239,10 +239,12 @@ def leader_goes_wrong():
 
 def lock_ring():
     arm, board = on()
-    goes(board, HOME + [20.0, 0, 0, 0, 0, 0])
+    say(not board.ask("lock torque", [1]) and about(max(may(arm, WRIST)), WEAK), "asked for away from a holder, the lock ring's torque is not given")
+    at_a_holder = board.ask("at holder", [1])
+    goes(board, HOME + [0, 0, 0, 0, 0, 20.0])
     until(arm, lambda: board.tell().moves, 1.0)
     arm.clock.run(0.1)
-    say(not board.ask("lock torque", [1]) and about(max(may(arm, WRIST)), WEAK), "asked for while the arm moves, the lock ring's torque is not given")
+    say(at_a_holder and not board.ask("lock torque", [1]) and about(max(may(arm, WRIST)), WEAK), "nor while the arm moves")
     there(board)
     given = board.ask("lock torque", [1])
     until(arm, lambda: about(min(may(arm, WRIST)), LOCK), 0.1)
@@ -259,20 +261,20 @@ def lock_ring():
     went = there(board)
     weak_first = all(torque < 1.02 * WEAK for moved, torque in begins if moved)
     say(turned and waits and given_back and went and weak_first and len(rows) > 100, f"J6 turns with it, the others are not sent anywhere until it is given back and J6 is down to {may(arm, WRIST)[0]:.0f}: a job that forgets it waits{'; ' + board.why if board.why else ''}")
-    board.ask("lock torque", [1])
+    assert board.ask("at holder", [1]) and board.ask("lock torque", [1])
     goes(board, HOME)
     began, was = arm.clock.now, arm.angles()[0]
     until(arm, lambda: abs(arm.angles()[0] - was) > 0.5, 15.0)
     took = arm.clock.now - began
     say(there(board) and buses.load()["push"]["lock_for"] < took < buses.load()["push"]["lock_for"] + 1.5 and max(may(arm, WRIST)) < 1.02 * WEAK, f"never given back, it is gone after {buses.load()['push']['lock_for']} s by itself, and the arm goes on")
-    board.ask("lock torque", [1])
+    assert board.ask("at holder", [1]) and board.ask("lock torque", [1])
     arm.clock.run(0.05)
     board.stop()
     until(arm, lambda: standing(arm))
     arm.clock.run(0.05)
     say(max(may(arm, WRIST)) < 1.02 * WEAK, "a stop takes it away as well")
     arm, board = on()
-    given = board.ask("lock torque", [1])
+    given = board.ask("at holder", [1]) and board.ask("lock torque", [1])
     arm.clock.run(0.1)
     for index in (0x2409, 0x240A):
         arm.joints[WRIST].ignore(index)
@@ -290,7 +292,7 @@ def ring_opens():
     board = Board(arm, tool="hotend")
     arm.power(48.0)
     arm.clock.run(2.2)
-    good = board.set_up() and board.switch_on() and board.plan_for("hotend") and board.ask("lock torque", [1])
+    good = board.set_up() and board.switch_on() and board.plan_for("hotend") and board.ask("at holder", [1]) and board.ask("lock torque", [1])
     here = arm_now(board)
     goes(board, here + [0, 0, 0, 0, 0, 30.0])
     until(arm, lambda: arm.angles()[WRIST] - here[WRIST] > 10.0)
@@ -300,11 +302,11 @@ def ring_opens():
     goes(board, here)
     back = there(board)
     say(back and abs(arm.angles()[WRIST] - here[WRIST]) < 0.05, "with the ring open it can be turned back as well")
-    board.ask("lock torque", [0])
+    assert board.ask("lock torque", [0]) and board.ask("at holder", [0])
     arm.clock.run(0.1)
     goes(board, here + [3.0, 0, 0, 0, 0, 0])
     arm.clock.run(0.6)
-    say(board.refused == "other tool" and abs(arm.angles()[0] - here[0]) < 0.01, "but the arm goes nowhere with a tool whose ring is open")
+    say(board.refused == "other tool" and abs(arm.angles()[0] - here[0]) < 0.01, "but away from a holder the arm goes nowhere with a tool whose ring is open")
 
 
 # ---- gravity

@@ -1,5 +1,6 @@
 #include "control.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 #include "boards.h"
@@ -43,7 +44,20 @@ static struct {
     int warmth[OWN_BOARDS];                     // and their temperature sensors that have given a value since
     why_t halts;                                // the arm comes to a stand on its path because of this, and because of that board
     int halts_for, halts_detail;
+    bool at_holder;                             // the arm is at a tool's holder, as the computer says
+    until_t until;                              // what the path ends at
+    int feels;                                  // cycles it has felt that
+    bool touched, sure;                         // it is there; the arm has come to a stand since, and it still is. And where the joints stood when it was first felt
+    int32_t touched_at[JOINTS];
+    int32_t rests[JOINTS];                      // how hard they pushed as the path began
 } now;
+
+// What is left of a path is forgotten, and the next one begins from here
+static void new_path(void) {
+    path_start(now.target);
+    now.until = UNTIL_NOTHING;
+    now.touched = now.sure = false;
+}
 
 void control_start(void) {
     memset(&now, 0, sizeof now);
@@ -64,6 +78,7 @@ static void stop(why_t why, int joint, int detail) {
     if (now.state == STOPPING || now.state == STOPPED) {
         return;
     }
+    now.at_holder = false;
     now.why = why;
     now.joint = joint;
     now.detail = detail;
@@ -192,13 +207,60 @@ static void look_at_the_boards(void) {
     }
 }
 
+static bool tool_lets_go_on(void) {
+    return tool_fits() || (now.at_holder && tool_ring_open());
+}
+
 // A tool that comes loose, or is another one than the path was made for, brings the arm to a stand on its path as well. While the arm stands it may be changed, and
-// while its lock ring is turned it has to come loose
+// while its lock ring is turned it has to come loose. At its holder it may be loose; one that hangs on is not carried away from there
 static void look_at_the_tool(void) {
-    if (!limits_locked() && now.state == ON && now.halts == WHY_NOTHING && path_moves() && !tool_fits()) {
+    now.at_holder = now.at_holder && rule_at_holder(now.target);
+    if (!limits_locked() && now.state == ON && now.halts == WHY_NOTHING && path_moves() && !tool_lets_go_on()) {
         now.halts = WHY_TOOL;
         now.halts_for = NOBODY;
         now.halts_detail = tool.state;
+    }
+}
+
+static bool feels_it(until_t until) {
+    switch (until) {
+    case UNTIL_RING:
+        return abs(joints[LOCK_JOINT].torque) >= RING_END;
+    case UNTIL_PROBE:
+        return tool.touches;
+    case UNTIL_TOOL:
+        for (int j = 0; j < JOINTS; j++) {
+            if (IN_THE_WAY[j] != 0 && abs(joints[j].torque - now.rests[j]) >= IN_THE_WAY[j]) {
+                return true;
+            }
+        }
+        return tool.state != TOOL_NONE;
+    default:
+        return false;
+    }
+}
+
+// A path that ends at a touch: the arm comes to a stand along it, and stays on. The probe's contact is taken at its first word, as each ms counts; when it is shut again as
+// the arm stands, which has gone on pressing, it was none, and the search goes on
+static void look_for_the_touch(void) {
+    if (!now.touched) {
+        now.feels = path_moves() && feels_it(now.until) ? now.feels + 1 : 0;
+        now.touched = now.feels >= (now.until == UNTIL_PROBE || (now.until == UNTIL_TOOL && tool.state != TOOL_NONE) ? 1 : TOUCH_CYCLES);
+        for (int j = 0; now.touched && j < JOINTS; j++) {
+            now.touched_at[j] = joints[j].angle;
+        }
+    }
+    if (now.touched && path_moves()) {
+        path_halt();
+    } else if (now.touched && !now.sure) {
+        now.sure = now.until != UNTIL_PROBE || tool.touches;
+        now.touched = now.sure;
+        now.feels = 0;
+        if (now.sure) {
+            path_start(now.target);
+        } else {
+            path_go_on();
+        }
     }
 }
 
@@ -219,7 +281,7 @@ static void switch_on_further(void) {
     if (now.step == STEPS_ON) {                 // the drives are on, and the brakes open
         if (now.waited > BRAKE_OPENS_CYCLES + STEP_CYCLES / 2) {
             now.state = ON;
-            path_start(now.target);
+            new_path();
         }
         return;
     }
@@ -315,6 +377,7 @@ void control_cycle(void) {
         look_at_the_joints();
         look_at_the_boards();
         look_at_the_tool();
+        look_for_the_touch();
         halt_further();
         if (now.state == ON) {
             path_cycle(now.target);
@@ -397,49 +460,79 @@ bool control_gates(bool yes) {
 }
 
 bool control_tool(const int32_t *tip, int kind) {
-    if (path_moves() || !tool_tell(kind)) {
+    if (path_moves() || !tool_tell(kind, now.at_holder)) {
         return false;
     }
     rule_tool(tip);
-    path_start(now.target);
+    new_path();
+    return true;
+}
+
+bool control_at_holder(bool yes) {
+    if (now.state != ON || path_moves()) {
+        return false;
+    }
+    if (yes && !now.at_holder) {
+        if (tool.state == TOOL_LOOSE) {
+            return false;                       // said again and again, it would carry a tool with its ring open anywhere
+        }
+        rule_holder(now.target);
+    }
+    now.at_holder = yes;
     return true;
 }
 
 bool control_lock(bool yes) {
-    if (yes && (now.state != ON || path_moves() || path_ahead() > 0)) {
+    if (yes && (now.state != ON || !now.at_holder || path_moves() || path_ahead() > 0)) {
         return false;
     }
     limits_lock(yes);
     return true;
 }
 
-path_answer_t control_path(const int32_t *point, bool tested, bool last, int *joint) {
+path_answer_t control_path(const int32_t *point, bool tested, bool last, until_t until, int *joint) {
+    float step = until == UNTIL_PROBE ? TOUCH_STEP : tested && !now.at_holder ? ANY_STEP : UNTESTED_STEP;
     *joint = NOBODY;
     if (now.state != ON) {
         return PATH_NOT_NOW;
     }
+    if (now.touched) {
+        return now.sure ? PATH_TOUCHED : PATH_NOT_NOW;
+    }
+    if ((until == UNTIL_RING && !limits_locked()) || (until == UNTIL_TOOL && !now.at_holder)) {
+        return PATH_NOT_AT_A_HOLDER;            // or no longer: the lock ring's torque goes by itself after a while
+    }
+    if (path_ahead() == 0 && !path_moves()) {
+        for (int j = 0; j < JOINTS; j++) {
+            now.rests[j] = joints[j].torque;
+        }
+        if (feels_it(until)) {
+            return PATH_TOUCHES_ALREADY;        // its sign is stuck, or it stands against something: it would not notice when it gets there
+        }
+    }
+    now.until = until;
     if (limits_locked()) {
         for (int j = 0; j < JOINTS; j++) {
             if (j != LOCK_JOINT && point[j] != now.target[j]) {
                 return PATH_NOT_NOW;            // a tool that is stuck would be twisted off its balls: first the lock's joint has to say that it is weak again
             }
         }
-        return path_add(point, tested, last, joint);
+        return path_add(point, step, last, joint);
     }
-    return tool_fits() ? path_add(point, tested, last, joint) : PATH_OTHER_TOOL;
+    return tool_lets_go_on() ? path_add(point, step, last, joint) : PATH_OTHER_TOOL;
 }
 
 bool control_forget_path(void) {
     if (now.state != ON || path_moves()) {
         return false;
     }
-    path_start(now.target);
+    new_path();
     return true;
 }
 
 void control_tell(report_t *report) {
     *report = (report_t) {.state = now.state, .why = now.why, .joint = now.joint, .detail = now.detail, .ahead = path_ahead(), .moves = path_moves(),
-                          .strangers = now.strangers, .left_out = now.left_out, .cycle = (int32_t) now.cycle};
+                          .strangers = now.strangers, .left_out = now.left_out, .touched = now.sure, .cycle = (int32_t) now.cycle};
     for (int line = 0; line < LINES; line++) {
         report->dead |= lines_dead(line) << line;
     }
@@ -456,6 +549,7 @@ void control_tell(report_t *report) {
         report->joint_is[j].sub = joints[j].sub;
         report->joint_is[j].wanted = (int32_t) joints[j].wanted;
         report->joint_is[j].found = (int32_t) joints[j].found;
+        report->joint_is[j].touched = now.touched_at[j];
         report->joint_is[j].zero = j == GRAVITY_JOINT ? gravity_says() : ZERO_NOT_LOOKED_AT;
     }
 }

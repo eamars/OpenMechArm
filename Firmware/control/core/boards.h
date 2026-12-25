@@ -16,6 +16,7 @@ typedef struct {
     int warmth;                             // which of its temperature sensors give a value, one bit each
     at_the_tool_said_t at_the_tool;         // the forearm board alone says this
     bool at_the_tool_known;
+    int16_t nozzle;                         // °C / 10 or NO_VALUE: a tool that heats says this
     int16_t felt[6];                        // turn, then push
     bool fresh;                             // since boards_felt() was last asked
 } own_board_t;

@@ -27,7 +27,7 @@ void path_start(const int32_t *stands) {
     rule_start(stands);
 }
 
-path_answer_t path_add(const int32_t *point, bool tested, bool last, int *joint) {
+path_answer_t path_add(const int32_t *point, float step, bool last, int *joint) {
     if (path.ends || path.halts) {
         return PATH_NOT_NOW;                // the one before has to come to its end first
     }
@@ -45,8 +45,8 @@ path_answer_t path_add(const int32_t *point, bool tested, bool last, int *joint)
         }
     }
     *joint = -1;
-    if (!rule_allows(point, tested)) {
-        return PATH_UNTESTED;
+    if (!rule_allows(point, step)) {
+        return step == TOUCH_STEP ? PATH_TOO_FAST : PATH_UNTESTED;
     }
     memcpy(at(path.count++), point, sizeof path.point[0]);
     path.ends = last;
@@ -63,6 +63,10 @@ bool path_moves(void) {
 
 void path_halt(void) {
     path.halts = true;
+}
+
+void path_go_on(void) {
+    path.halts = false;
 }
 
 void path_cycle(int32_t *target) {

@@ -14,6 +14,7 @@ static struct {
     float tip[3];                                           // with all joints at 0
     float was[WATCHED][3];
     float over;                                             // mm it has gone more than the rule gave it so far
+    float holder[3];                                        // where the tool face was when the arm was said to be at a holder
 } rule;
 
 // Turns p about a joint's axis
@@ -56,18 +57,34 @@ void rule_start(const int32_t *stands) {
     rule.over = 0.0f;
 }
 
-bool rule_allows(const int32_t *point, bool tested) {
+static float apart(const float *a, const float *b) {
+    float x = a[0] - b[0], y = a[1] - b[1], z = a[2] - b[2];
+    return sqrtf(x * x + y * y + z * z);
+}
+
+bool rule_allows(const int32_t *point, float step) {
     float at[WATCHED][3], most = 0.0f;
     where(point, at);
     for (int w = 0; w < WATCHED; w++) {
-        float x = at[w][0] - rule.was[w][0], y = at[w][1] - rule.was[w][1], z = at[w][2] - rule.was[w][2];
-        most = fmaxf(most, sqrtf(x * x + y * y + z * z));
+        most = fmaxf(most, apart(at[w], rule.was[w]));
     }
-    float over = tested ? 0.0f : fmaxf(rule.over + most - UNTESTED_STEP, 0.0f);
+    float over = step == ANY_STEP ? 0.0f : fmaxf(rule.over + most - step, 0.0f);
     if (over > SLACK) {
         return false;
     }
     rule.over = over;
     memcpy(rule.was, at, sizeof at);
     return true;
+}
+
+void rule_holder(const int32_t *stands) {
+    float at[WATCHED][3];
+    where(stands, at);
+    memcpy(rule.holder, at[AT_FACE], sizeof rule.holder);
+}
+
+bool rule_at_holder(const int32_t *point) {
+    float at[WATCHED][3];
+    where(point, at);
+    return apart(at[AT_FACE], rule.holder) <= HOLDER_NEAR;
 }

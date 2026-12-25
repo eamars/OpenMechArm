@@ -19,10 +19,17 @@ static struct {
     enum { UNKNOWN, TOOL_OFF_WANTED, TOOL_ON_WANTED } power, power_said;
 } now;
 
+// What it said last is worth nothing when it is silent, has started anew or is another tool: until it says so again, nobody knows how warm it is
+static void forget(int b) {
+    boards[b].at_the_tool_known = false;
+    boards[b].senses.warm[0] = boards[b].senses.warm[1] = boards[b].nozzle = NO_VALUE;
+}
+
 void boards_start(void) {
     memset(boards, 0, sizeof boards);
     memset(&now, 0, sizeof now);
     for (int b = 0; b < OWN_BOARDS; b++) {
+        forget(b);
         now.silent[b] = BOARD_SILENT_MS / PERIOD_MS;
     }
 }
@@ -57,7 +64,7 @@ void boards_cycle(unsigned cycle, look_t look) {
             now.silent[b]++;
         } else {
             boards[b].state = BOARD_SILENT;
-            boards[b].at_the_tool_known = false;
+            forget(b);
         }
     }
     unsigned sync = cycle % SYNC_NUMBERS + 1;
@@ -95,7 +102,7 @@ static void is_alive(int b, uint8_t how) {
     now.silent[b] = 0;
     if (how != 0x05 && boards[b].state == BOARD_THERE) {
         boards[b].state = BOARD_SILENT;                 // it has started anew
-        boards[b].at_the_tool_known = false;
+        forget(b);
         now.asks[b] = 0;
     }
 }
@@ -158,6 +165,8 @@ bool boards_hear(const frame_t *frame) {
     } else if (kind == AT_THE_TOOL_SAID && b == AT_FOREARM_BOARD && frame->size == sizeof(at_the_tool_said_t)) {
         memcpy(&boards[b].at_the_tool, frame->data, sizeof(at_the_tool_said_t));
         boards[b].at_the_tool_known = true;
+    } else if (kind == HEAT_SAID && b == AT_TOOL && frame->size == sizeof(heat_said_t)) {
+        boards[b].nozzle = (int16_t) get(frame->data, 2);
     } else {
         return false;
     }
