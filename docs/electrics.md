@@ -58,7 +58,7 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 - **Bends:** 6 to 8 mm radius where a bundle lies flat over a bore's mouth, 10 mm elsewhere.
 - **A bore may be 45 % full.** The common 40 % is for long pipes with bends.
 - **Life asked: 5,000 full swings,** in the sum and in the twist test alike. No cable maker found rates a cable for this much twist: the best, [igus' CFROBOT8.PLUS](https://www.igus.com/product/CFROBOT8_PLUS), stands 360° per metre each way, five million times. So the wires are loose and the test decides.
-- **The USB cables through J1 to J3 have a wound screen, not a braided one,** 2.5 mm across at most. A braid cannot give way when the cable twists: by the sum it lasts 500 to 800 full swings at J1 and J3. A wound screen keeps out less noise; past the forearm the camera's pair has none at all. **Without a screen from the base on** the pair would last some fifteen times longer at J1, and no special cable would be needed. But the motors' noise is in none of our sums, so the screen stays and a bare pair goes along in the twist test.
+- **The USB cables through J1 to J3 have a wound screen, not a braided one,** 2.5 mm across at most. A braid cannot give way when the cable twists: by the sum it lasts 500 to 800 full swings at J1 and J3. A wound screen keeps out less noise; past the forearm the camera's pair has none at all. **Proposed, not decided: no screen from the base on.** By sum the signal arrives as strong as through the cable, and the pair's twist cancels nearly all that the 48 V beside it throws in (`python docs/developments_plans/ADR-001-hardware_stack/usb-line.py`). No special cable would be needed. What the joints really put on the 48 V only the bench shows, so both go through the twist test.
 - **CAN pairs are twisted, not screened, on the arm.** A screen is the first thing to break when a cable twists. They start at the control board on the base plate, so none runs beside the mains.
 
 **Does a joint's turning twist its wires too much?** No, by sum, at none of the six. J4 comes nearest, in a print with something in the way. How far the joints turn: `python sim/turns.py`. How long wires last: `python arm/wiring.py` and [`jobs.py`](developments_plans/ADR-004-slip_rings/jobs.py), good to a factor of ten at best.
@@ -74,6 +74,7 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 
 - **Why J4:** such a print turns it a whole turn back 234 times in three hours.
 - **A bend that turns wears wires more than the twist does.** So a printed clamp in wrist bracket 1's hole holds J4's before their 6 mm bend. Held only behind it they would last 7,600 full swings, and 40 such prints. The clamp has to grip: wires that turn in it bend as before.
+- **Thin wires in a sleeve may slip:** a clamp that holds only the sleeve lets them turn on past it, into the next bends. Gripped they last 18,000 full swings or more at every joint. Turning on for another 40 mm (assumed) they last 4,800 at J1, 6,800 at J4 and 7,500 or more at the others. That is the safety line, and the camera's wires past the forearm. So the safety line goes through J1's twist test in its sleeve.
 
 ## Data
 

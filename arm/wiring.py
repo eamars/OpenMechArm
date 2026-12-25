@@ -42,6 +42,7 @@ WANTED = 5000                       # full swings, stop to stop and back: 14 a d
                                     # half its travel, which lasts five to ten times as long
 SOFT_COPPER = (3.5 * 220 / 115000, 1.2 ** .6)      # Manson's rule for fatigue: strength over stiffness, and how far it draws out
 LAY = 14.0                          # a conductor's strands go round once in this many thicknesses (assumed)
+SLIPS = 40.0                        # mm that a wire in a sleeve may turn on past a clamp, if that holds the sleeve only (assumed)
 BENCH_TAIL = 1500.0                 # mm from the arm's base to the supply box
 
 
@@ -333,6 +334,12 @@ def check(fitted=(), folder=HERE):
         full, part = swings(worst[0]), swings(worst[0] / 2)
         say(full >= WANTED, "turning", f"{n}: {half:.0f}° each way over {long:.0f} mm; the {worst[1]['name']} "
             f"lasts about {full:,.0f} full swings, {part:,.0f} half ones")
+        for kind in {w["kind"] for w in lines(text, n, fitted) if w.get("in_sleeve")}:
+            def lasts(back, front):
+                a, b = free[0] - back, free[1] + front
+                return swings(strain(kinds[kind], half, b - a, [(r, min(s - a, b - s)) for r, _, s, _, _ in corners(every) if a < s < b]))
+            held, loose = lasts(0, 0), min(lasts(x, y) for x in np.arange(0, SLIPS + 1, 5) for y in np.arange(0, SLIPS + 1, 5))
+            say(held >= WANTED, "in a sleeve", f"{n}: the thin wires last about {held:,.0f} full swings, or {loose:,.0f} at worst if the clamps hold only their sleeve")
         longer = math.sqrt(long ** 2 + (math.radians(half) * near) ** 2) - long
         if longer > text["laid"]["slack"]:
             say(False, "turning", f"{n}: turning takes up {longer:.1f} mm; the slack is {text['laid']['slack']:g}")

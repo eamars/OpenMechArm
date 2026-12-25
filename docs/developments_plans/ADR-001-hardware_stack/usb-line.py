@@ -6,6 +6,8 @@ Run:  python docs/developments_plans/ADR-001-hardware_stack/usb-line.py         
 worst bit, against the 150 mV that USB 2.0 asks at the receiver. Not in it: noise from the 48 V wires and the motors, and the camera's own faults.
 Good parts: a cable with 28 AWG data wires, 5 pF at each end, a full 400 mV sent. Poor parts: 30 AWG, 8 pF, 360 mV. Every plug 1 pF. All assumed.
 The verdict is for good parts; poor ones show how much there is in hand.
+
+Then the same with the screened cable ending at the base and the loose pair running all the way, and what a step on the 48 V beside a bare pair does to it.
 """
 
 import sys
@@ -66,6 +68,30 @@ def lengths():
     return cut("wrist USB, to the forearm"), cut("wrist USB, to the camera"), (wiring.BENCH_TAIL - line["wrist USB, to the forearm"]["before"]) / 1000
 
 
+def bare(near, pair, stub, sent, wire, farad, low, high, tries=12):
+    """mV left, at worst and at best, when the pair runs loose from the base on and its impedance changes every 6 to 25 cm with what lies beside it."""
+    rng, plug, left = np.random.default_rng(3), across(1e-12), []
+    for _ in range(tries if low != high else 1):
+        way, done, joined = [across(farad), line(90, 2.3, wire, 1.5, .002, stub), plug], stub, False
+        while near + pair - done > .001:
+            piece = min(near + pair - done, rng.uniform(.06, .25))
+            way.append(line(rng.uniform(low, high), 1.7, .42, 1.8, .001, piece))
+            done += piece
+            if done >= near and not joined:                             # the plug at the forearm
+                way, joined = way + [plug], True
+        left.append(eye(*way, plug, across(farad), sent_mv=sent))
+    return min(left), max(left)
+
+
+def beside(long, apart, rise):
+    """mV between the two wires and on both of them, for a step of 1 V on a thick wire `apart` mm away. The pair goes round once in 18 mm."""
+    half, thick, thin, farads = .42, .75, .21, lambda x: 2 * np.pi * 8.854e-12 * 1.6 / np.arccosh((x * x - thick ** 2 - thin ** 2) / (2 * thick * thin))
+    near, far = farads(apart - half), farads(apart + half)
+    left = .009 * (1 + .2 * np.sqrt(long / .009))                       # what the twist does not cancel: half a turn, and a fifth of each at random
+    between = (near - far) * left / rise * 45 + MU / 2 / np.pi * np.log((apart + half) / (apart - half)) * left / rise / 100      # its field, and its current
+    return 1000 * between, 1000 * (near + far) / 2 * min(long, rise * 2.3e8) / rise * 22.5
+
+
 def main() -> int:
     plug, failed = across(1e-12), False
     near, pair, more = lengths()
@@ -76,6 +102,16 @@ def main() -> int:
                 high = eye(ends, line(90, 2.3, wire, 1.5, .002, cable), plug, line(ohm, 1.7, .42, 1.8, .001, pair), plug, ends, sent_mv=sent)
                 failed |= parts == "good" and high <= ASKED
                 print(f"  {'pass' if high > ASKED else 'FAIL'}  {parts} parts, {where}, {cable + pair:.1f} m, loose pair of {ohm} ohm: {high:.0f} mV of {ASKED:.0f} asked")
+    stub = {w["name"]: w for w in wiring.load()["line"]}["wrist USB, to the forearm"]["before"] / 1000
+    print(f"Without a screen from the base on, {near + pair - stub:.1f} m of loose pair:")
+    for parts, wire, farad, sent in (("good", .32, 5e-12, 400.0), ("poor", .255, 8e-12, 360.0)):
+        for low, high in ((95, 95), (90, 110), (80, 125)):
+            worst, best = bare(near, pair, stub, sent, wire, farad, low, high)
+            print(f"        {parts} parts, {low} to {high} ohm along the way: {worst:.0f} to {best:.0f} mV of {ASKED:.0f} asked")
+    for apart in (2.2, 6.0):
+        for rise in (5e-9, 20e-9):
+            two, both = beside(near + pair - stub, apart, rise)
+            print(f"        1 V in {rise * 1e9:.0f} ns on a 48 V wire {apart} mm beside it: {two:.1f} mV between the two wires, {both:.0f} mV on both")
     print("Verdict:", "FAIL" if failed else "pass")
     return int(failed)
 
