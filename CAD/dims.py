@@ -206,7 +206,12 @@ PHU20_CABLE_HOLE = 13.5     # at the joint's 13 mm bore
 RIM_PHU20 = 7.5
 RIM_WALL = 3.0
 RIM_LEAD = 0.5              # bevel at the rim's mouth: it finds the joint's ground step by itself
-PLUGS = {"J2": (13.0, 13.5)} | dict.fromkeys(("J3", "J4", "J5", "J6"), (10.8, 11.0))      # the plugs: Ø in the joint's bore, Ø in our part's
+PLUGS = {"J2": (13.0, 13.5)} | dict.fromkeys(("J3", "J4", "J5", "J6"), (10.8, 11.0))      # the plug's two ends: Ø in the joint's bore, Ø in our part's
+PLUG_UNDER = 0.035          # each Ø of the plug under its bore: 0.02 to 0.05, so that it slides in
+PLUG_IN = 15.0              # so far into the joint, at either end
+PLUG_LONG = {"J2": 36.0, "J3": 22.0}     # then through our part: the upper arm is 33.5 thick there, the forearm 19.5 and the wrist's parts less
+PLUG_LEAD = 1.0             # bevel at both ends
+PLUG_GRIP = 25.0            # and as thick as its thick end between the two, to pull it out by
 
 # The upper arm: one solid bar from the shoulder joint's output to the elbow joint's ring, narrow between two round ends. Alone it
 # is as stiff as a wide pocketed bar with a screwed lid (docs/mechanics.md). Wires, boards and clips lie on its outer face,
@@ -275,5 +280,6 @@ CABLE_ENTRY_D = 40.0        # hole in the base plate under the base joint: the c
 POST_SCREW_HOLE, POST_TAP_DEEP, POST_HEAD_BORE, POST_HEAD_SINK = 9.0, 25.0, 15.0, 8.5    # M8 x 25 at both ends of a post: 10 mm in it on
                             # top, their heads on the top plate; 21 in it below, their heads sunk under the base plate
 HOLD_DOWN_HOLE = 9.0        # M8 through the bench
+BENCH_STRIP = (200.0, 40.0, 10.0)   # steel, under the bench: two of those M8 end in it, 140 apart
 HOLD_DOWN_NEAR = 70.0       # four hold-downs just outside the posts, this far from the axis along X and along Y
 HOLD_DOWN_FAR = 125.0       # and four at the plate's corners, the same way

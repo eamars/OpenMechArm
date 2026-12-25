@@ -13,6 +13,9 @@ the other way round.
   holder post   two alike, turned
   holder foot   under both posts. It stands on the bench wherever the arm reaches; the arm finds it with its touch probe. A third one carries the camera's mast
   probe post    two alike: they carry the touch probe's holder plate on the arm's base plate instead, drawn at their height over the bench
+  bench strip   steel, under the bench top: the M8 that hold a holder, the camera's mast or one side of the arm's base plate end in it. Lies flat on z = 0
+  centring plug no part of the arm: it centres the upper arm, the forearm and the wrist's parts on their joints while they are screwed on, then it comes out.
+                Drawn standing on its thin end, turned
 
 Why it is like this: "Changing tools" in docs/mechanics.md.
 """
@@ -32,7 +35,7 @@ importlib.reload(pf)
 from dims import *  # noqa: E402,F401,F403
 
 DESIGN = "OpenMechArm tool holder"
-PARTS = ["holder plate", "holder post", "holder foot", "probe post"]
+PARTS = ["holder plate", "holder post", "holder foot", "probe post", "bench strip", "centring plug"]
 
 
 def levels():
@@ -94,7 +97,31 @@ def holder_foot():
     return s
 
 
-MAKE = {"holder plate": holder_plate, "holder post": holder_post, "holder foot": holder_foot, "probe post": probe_post}
+def bench_strip():
+    long, wide, thick = BENCH_STRIP
+    s = pf.Solid()
+    s.add_box([-long / 2, -wide / 2, 0.0], [long / 2, wide / 2, thick])
+    for x in (-HOLD_DOWN_NEAR, HOLD_DOWN_NEAR):
+        s.cut_cyl([x, 0, -1], [x, 0, thick + 1], M8_TAP)
+    return s
+
+
+def centring_plug():
+    (thin, thin_part), (thick, thick_part) = PLUGS["J3"], PLUGS["J2"]
+    s, z = pf.Solid(), 0.0
+    for d, high in ((thin, PLUG_IN), (thin_part, PLUG_LONG["J3"]), (thick_part, PLUG_GRIP + PLUG_LONG["J2"]), (thick, PLUG_IN)):
+        s.add_cyl([0, 0, z], [0, 0, z + high], d - PLUG_UNDER)
+        z += high
+    for d, end, way in ((thin, 0.0, 1), (thick, z, -1)):           # a lead at both ends
+        ring = pf.Solid()
+        ring.add_cyl([0, 0, end - way], [0, 0, end + way * PLUG_LEAD], d + 2)
+        ring.cut_cone([0, 0, end - way], d - PLUG_UNDER - 2 * PLUG_LEAD - 2, [0, 0, end + way * PLUG_LEAD], d - PLUG_UNDER)
+        s.cut_solid(ring)
+    return s
+
+
+MAKE = {"holder plate": holder_plate, "holder post": holder_post, "holder foot": holder_foot, "probe post": probe_post, "bench strip": bench_strip,
+        "centring plug": centring_plug}
 
 
 def screws():

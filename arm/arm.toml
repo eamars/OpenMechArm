@@ -322,6 +322,14 @@ step = "rack/holder-foot"
 name = "probe post"
 material = "aluminium"
 step = "rack/probe-post"
+[[tool_part]]          # seven, under the bench top
+name = "bench strip"
+material = "steel"
+step = "rack/bench-strip"
+[[tool_part]]          # for the build only
+name = "centring plug"
+material = "aluminium"
+step = "rack/centring-plug"
 
 # The load the arm is sized for: 2 kg with its centre 70 mm beyond the tool face.
 [payload]
