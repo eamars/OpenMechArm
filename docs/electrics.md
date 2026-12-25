@@ -71,12 +71,13 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 | J1 | 126 mm | 1,234° per metre | 7,900 | over 100,000 | over 100,000 | enough |
 | J2 | 136 mm | 671° | 37,600 | over 100,000 | 45,600 | enough |
 | J3 | 120 mm | 1,256° | 10,300 | over 100,000 | 65,600 | enough |
-| J4 | 149 mm | 1,138° | 11,800 | 20,800 | 64 | enough |
-| J5 | 118 mm | 904° | 9,300 | 42,100 | 1,460 | enough |
+| J4 | 149 mm | 1,138° | 11,700 | 20,700 | 64 | enough |
+| J5 | 116 mm | 924° | 8,900 | 39,900 | 1,330 | enough |
 | J6 | 113 mm | 1,502° | 7,100 | 24,500 | 1,500 | enough |
 
 - **Why J4:** such a print turns it a whole turn back 234 times in three hours. Its 64 prints are 200 hours of nothing else. Should such prints become a regular job, a slip ring is looked at again ([ADR-004](developments_plans/ADR-004-slip_rings/README.md)).
-- **A bend that turns wears wires more than the twist does,** and its end farthest from the hold turns most. So J4's are tied 1 mm behind their 6 mm bend, twice, to a tongue on wrist bracket 1, where the ties can be seen and made again. With the first tie loose the second still gives 8,800 full swings.
+- **A bend that turns wears wires more than the twist does,** and its end farthest from the hold turns most. So J4's are tied right behind their 6 mm bend, three times, to a tongue on wrist bracket 1, where the ties can be seen and made again. With the first tie loose the second still gives 8,700 full swings.
+- **No wire goes past a hold.** What goes on from a joint's second plug, from a T board or from an earth lug starts past the clamp behind the bore. It goes back beside the clamp, round, and in with the others from the far side; held only at its plug, J4's 48 V would last 3,300 to 3,900 full swings. Each such way is drawn and named in the wire list, and `python arm/wiring.py` fails for a wire without one.
 - **A sleeve covers thin wires only between the two holds of a joint,** a piece for each joint: the safety line's and the cameras'. There the 48 V moves beside them. In the holds they lie bare, so that the hold grips the wires. A hold on the sleeve would let them turn on inside it, into the next bend: at J4 they would last some 15 of the hardest prints instead of 140, by sum. Gripped they last longer than the thick wires at every joint, 14,000 full swings or more.
 - **At J6 the cable tie on the contact block holds the wrist camera's six wires too.** They bend out of the bore right in front of it. Without that tie the bend would turn: they would last some 300 full swings instead of 14,000. The two 24 V wires lie outermost under the tie and the camera's in the hollow between them.
 - **Beyond the holds nothing rubs:** the front hold of each joint and the back hold of the next sit on the same link, and `python arm/wiring.py` fails if they do not.
