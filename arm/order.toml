@@ -236,7 +236,7 @@ do = "A tool plate, made up once for each tool. Holes clean and free of oil. Thr
 adds = ["tool plate*"]
 [[step]]
 apart = "tool"
-do = "The gripper's motor onto a tool plate of its own, by its back, its plug beside the slot: four M3 x 6 through the plate, never longer, thread glue on them. Its earth lug goes under the head beside the slot, where the pocket is deeper, not onto the lobe: there the motor's plug is in the way. Only now the pad board, made ready like any other, is glued onto its ledge over the four heads, its wires out through the slot"
+do = "The gripper's pad board, made ready like any other, gets two cables and an earth wire. The motor's own cable, which comes with it: its plug stays on, the other end is cut to length, power to + and -, CAN to the first pair of holes. The cable to the gripper's board: four thin wires, 24 V, zero and the second pair for CAN, with a 4-pin plug at its end. One tie round both. The short earth wire ends in a ring lug. Then the motor onto a tool plate of its own, by its back, its socket beside the slot: four M3 x 6 through the plate, never longer, thread glue on them. The pad board still hangs loose meanwhile, as its earth lug goes under the head beside the slot, where the pocket is deeper; not onto the lobe, where the motor's plug is in the way. Only now the pad board is glued onto its ledge over the four heads, both cables laid into the slot from behind. The motor's plug goes in at once"
 adds = ["gripper, motor"]
 [[step]]
 apart = "tool"
@@ -248,7 +248,7 @@ do = "The rubber onto the fingers. The first jaw set down onto its carriage from
 adds = ["gripper, finger*", "gripper, spring*"]
 [[step]]
 apart = "tool"
-do = "The gripper's board onto the body's tongue beside the motor, two M3 x 10. The wires from the tool plate and the motor's plug onto it. Pull the jaws open by hand and let go: the springs close them"
+do = "The gripper's board onto the body's tongue beside the motor, two M3 x 10, then its one small plug, until it latches. Pull the jaws open by hand and let go: the springs close them"
 adds = ["gripper, board*", "gripper, plug", "gripper, wires*"]
 [[step]]
 takes = ["tool"]
