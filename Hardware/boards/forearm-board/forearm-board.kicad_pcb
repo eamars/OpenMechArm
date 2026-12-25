@@ -28860,7 +28860,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "4.7k"
 			(at 0 1.17 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -28906,7 +28906,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C25744"
+		(property "LCSC" "C25900"
 			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
