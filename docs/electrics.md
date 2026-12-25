@@ -61,19 +61,19 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 - **The USB cables through J1 to J3 have a wound screen, not a braided one,** 2.5 mm across at most. A braid cannot give way when the cable twists: by the sum it lasts 500 to 800 full swings at J1 and J3. A wound screen keeps out less noise; past the forearm the camera's pair has none at all.
 - **CAN pairs are twisted, not screened, on the arm.** A screen is the first thing to break when a cable twists. They start at the control board on the base plate, so none runs beside the mains.
 
-**Does a joint's turning twist its wires too much?** Only at J4, and only in a print with something in the way. How far the joints turn: `python sim/turns.py`. How long wires last: `python arm/wiring.py` and [`jobs.py`](developments_plans/ADR-004-slip_rings/jobs.py), good to a factor of ten at best.
+**Does a joint's turning twist its wires too much?** No, by sum, at none of the six. J4 comes nearest, in a print with something in the way. How far the joints turn: `python sim/turns.py`. How long wires last: `python arm/wiring.py` and [`jobs.py`](developments_plans/ADR-004-slip_rings/jobs.py), good to a factor of ten at best.
 
 | Joint | Free length | Twist at the end of travel | Full swings, 5,000 asked | Hardest everyday job, how often | Print with something in the way, how often | Verdict |
 |---|---|---|---|---|---|---|
 | J1 | 109 mm | 1,422° per metre | 5,310, the USB cables; 12,704 the others | 135,000 | 44,000 | enough, with the wound screen |
 | J2 | 132 mm | 697° | 26,209 | 512,000 | 20,000 | enough |
 | J3 | 116 mm | 1,293° | 7,074, the USB cable; 18,362 the others | 313,000 | 23,000 | enough, with the wound screen |
-| J4 | 154 mm | 1,104° | 7,569 | 25,000 | **40** | **too much in such a print** |
+| J4 | 124 mm | 1,371° | 32,063 | 73,000 | 180 | enough, held before their bend |
 | J5 | 114 mm | 939° | 10,688 | 49,000 | 1,900 | enough |
 | J6 | 135 mm | 1,259° | 9,390 | 46,000 | 2,400 | enough |
 
 - **Why J4:** such a print turns it a whole turn back 234 times in three hours.
-- **The bend wears its wires more than the twist does.** They turn over a 6 mm bend that lies between the two holds. Held at the bore's mouth, before that bend, they would last 41,000 full swings instead of 7,600, and some 240 such prints. Longer wires do less: 220 mm instead of 154 give 96.
+- **A bend that turns wears wires more than the twist does.** So a printed clamp in wrist bracket 1's hole holds J4's before their 6 mm bend. Held only behind it they would last 7,600 full swings, and 40 such prints. The clamp has to grip: wires that turn in it bend as before.
 
 ## Data
 
