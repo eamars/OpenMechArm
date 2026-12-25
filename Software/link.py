@@ -8,6 +8,7 @@
     link.ask("set up")                  one thing at a time. link.answer is None until the board has answered
     link.plan_for("hotend", tip)        the tool the next paths are for, None = none, and where its tip is, seen from the tool face, mm. It has to be on the arm:
                                         link.tool says what is, link.tool_words the same for a person
+    link.zero_words                     whether gravity bears out where the shoulder says it stands, for a person. "" when it does; else the arm is weak, and no job should run
     link.run(path)                      sends the path; link.running until the arm stands at its end, or link.refused, or link.state is no longer "on"
 
 What the messages are, and why nothing is confirmed: arm/buses.toml, "link". A program that starts anew finds out from the first report what the board is doing:
@@ -72,6 +73,9 @@ def unpack(packed: bytes) -> bytes | None:
 def _messages():
     text = buses.load()
     return text, {name: (kind, fields, struct.Struct(buses.format_of(fields))) for name, (kind, fields) in buses.messages(text).items()}
+
+
+_gravity = lru_cache(None)(buses.gravity)
 
 
 @lru_cache(1)
@@ -235,6 +239,18 @@ class Link:
         if self.tool and self.tool["power"] == "unsafe":
             return self.text["tool_power"]["unsafe"]
         return self._at_tool(self.tool["state"] if self.tool else "unseen")
+
+    @property
+    def zero(self):
+        """Whether gravity says the same as the joint that is held against it."""
+        its = self.joints.get(_gravity()["joint"])
+        return self.says["zero"][its["zero"]] if its else "not known"
+
+    @property
+    def zero_words(self):
+        """What a person has to know of that. "" when all is well."""
+        down = _gravity()
+        return self.text["zero"][self.zero].format(joint=_arm()[0][down["joint"]]["name"], below=down["below"]["name"], above=down["above"]["name"])
 
     @property
     def why(self):

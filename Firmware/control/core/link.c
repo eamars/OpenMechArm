@@ -159,7 +159,7 @@ static void say_report(const report_t *arm) {
 static void say_joint(const report_t *arm, int j) {
     joint_message_t out = {.joint = (uint8_t) j, .status = (uint16_t) arm->joint_is[j].status, .fault = (uint16_t) arm->joint_is[j].fault, .motor_warm = arm->joint_is[j].motor_warm,
                             .drive_warm = arm->joint_is[j].drive_warm, .volts = arm->joint_is[j].volts, .index = (uint16_t) arm->joint_is[j].index, .sub = (uint8_t) arm->joint_is[j].sub,
-                            .wanted = (uint32_t) arm->joint_is[j].wanted, .found = (uint32_t) arm->joint_is[j].found};
+                            .wanted = (uint32_t) arm->joint_is[j].wanted, .found = (uint32_t) arm->joint_is[j].found, .zero = (uint8_t) arm->joint_is[j].zero};
     say(JOINT_KIND, &out, sizeof out);
 }
 

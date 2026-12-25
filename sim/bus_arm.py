@@ -41,9 +41,10 @@ class _InArm:
         self.arm, self.i, self.warm = arm, i, (25.0, 25.0)
         self.drive = (inertia * SPEED_LOOP * ANGLE_LOOP, inertia * SPEED_LOOP)
         self.most, self.how, self.fell = (np.inf, np.inf), "", False                            # N·m: with its angle falling, and rising
+        self.zero = 0.0                                                                         # rad: where it really stands when it says 0. Anything else is a wrong zero
         self.hold()
 
-    angle = property(lambda self: float(self.arm.data.qpos[self.i]))
+    angle = property(lambda self: float(self.arm.data.qpos[self.i]) - self.zero, doc="as the joint knows it. Where it really is: Arm.angles()")
     speed = property(lambda self: float(self.arm.data.qvel[self.i]))
     torque = property(lambda self: float(self.arm.data.actuator_force[self.i] + self.arm.data.qfrc_gravcomp[self.i]) if self.how == "driven" else 0.0)
 
@@ -53,7 +54,7 @@ class _InArm:
 
     def follow(self, angle, most):
         """most = N·m, one figure, or two: with the angle falling, and rising."""
-        self.arm.data.ctrl[self.i], self.most = angle, most if isinstance(most, tuple) else (most, most)
+        self.arm.data.ctrl[self.i], self.most = angle + self.zero, most if isinstance(most, tuple) else (most, most)
         if self.how != "driven":
             self.how = "driven"
             self._gains(*self.drive)
@@ -64,7 +65,7 @@ class _InArm:
 
     def hold(self):
         self.how, self.most = "held", (np.inf, np.inf)
-        self.arm.data.ctrl[self.i] = self.angle
+        self.arm.data.ctrl[self.i] = self.arm.data.qpos[self.i]
         self._gains(BRAKE, self.drive[1])
 
 

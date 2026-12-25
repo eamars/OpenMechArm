@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "described.h"
+#include "down.h"
 #include "follow.h"
 #include "own.h"
 #include "said.h"
@@ -20,6 +21,7 @@
 #define HEARTBEAT_SETTING 0x1016
 #define RATED_CURRENT 0x2008
 #define LIMITS_PATIENCE (LIMIT_TOLD_MS * MS + PATIENCE)     // the leader finds out for itself that a joint has other limits than it was told, or does not say
+#define DOWN_PATIENCE (2 * GRAVITY_OVER_MS * MS + LIMITS_PATIENCE)      // it begins to look at another moment than the leader
 #define MAY_LAG(j) (2 * (int64_t) LAG[j])                   // a joint itself allows LAG, counted from its smoothed way there, which comes later than the target
 #define NOBODY (-1)
 #define NOT_YET UINT64_MAX
@@ -47,6 +49,8 @@ static struct {
     } joints[JOINTS];
     uint64_t looked[LINES], leader[LINES];                  // when the line's targets were last looked at; when the leader was last heard there
     uint64_t stop_by, shut_since, said;
+    uint64_t trusted;                                       // since when GRAVITY_JOINT may push harder than it should as long as gravity has not borne out where it stands
+    int32_t trusted_at;                                     // and where it stood then
     uint64_t knocked;                                       // when a board of ours felt a knock while the arm moved
     sides_t sides;                                          // is the control side joined to the arm
     uint64_t joined;                                        // since when it is, while the arm is on
@@ -65,7 +69,8 @@ void watch_start(void) {
     memset(&now, 0, sizeof now);
     now.no = NO_RESTARTED;
     now.joint = NOBODY;
-    now.stop_by = now.shut_since = now.joined = now.knocked = NOT_YET;
+    now.stop_by = now.shut_since = now.joined = now.knocked = now.trusted = NOT_YET;
+    down_start();
     for (int j = 0; j < JOINTS; j++) {
         now.joints[j].fails = now.joints[j].lags = now.joints[j].strong = now.joints[j].locks = NOT_YET;
     }
@@ -188,6 +193,10 @@ static void limits(int j, const uint8_t *data) {
     int32_t forth = now.joints[j].forth = abs((int32_t) get(data + MAY_FORWARDS_AT, 4)), back = now.joints[j].back = abs((int32_t) get(data + MAY_BACKWARDS_AT, 4));
     bool over = more(j, forth, may->forth) || more(j, back, may->strong);
     now.joints[j].limits = now.clock;
+    if (j == GRAVITY_JOINT) {
+        now.trusted_at = now.trusted == NOT_YET ? now.joints[j].angle : now.trusted_at;
+        since(&now.trusted, more(j, back, may->back) && !down_agrees());
+    }
     since(&now.joints[j].locks, over && may->lock != 0);
     since(&now.joints[j].strong, over && (may->lock == 0 || more(j, forth, may->lock) || more(j, back, may->lock)));
 }
@@ -236,6 +245,7 @@ void watch_frame(int line, const frame_t *frame) {
         now.leader[line] = now.clock;
     }
     if (line == OWN_LINE) {
+        down_frame(frame);
         if (kind == 0x080 && node != 0 && frame->size == 8 && get(frame->data, 2) == ALARM_KNOCK && now.knocked == NOT_YET && !stands()) {
             now.knocked = now.clock;
         }
@@ -430,6 +440,11 @@ static bool too_strong(int j) {
     return (locks != NOT_YET && now.clock - locks > LOCK_FOR_MS * MS + LIMITS_PATIENCE) || (now.joints[j].strong != NOT_YET && now.clock - now.joints[j].strong > LIMITS_PATIENCE);
 }
 
+// The leader looks at gravity itself before it gives the shoulder all its torque, and does not move it until then
+static bool in_doubt(void) {
+    return now.trusted != NOT_YET && (now.clock - now.trusted > DOWN_PATIENCE || apart(now.joints[GRAVITY_JOINT].angle, now.trusted_at) > NEXT_TO);
+}
+
 static void look_at_the_joints(void) {
     for (int j = 0; j < JOINTS; j++) {
         if (too_long(now.joints[j].heard)) {
@@ -441,6 +456,9 @@ static void look_at_the_joints(void) {
         } else if (too_strong(j)) {
             shut(NO_TOO_STRONG, j);
         }
+    }
+    if (in_doubt()) {
+        shut(NO_IN_DOUBT, GRAVITY_JOINT);
     }
     if (too_long(now.knocked)) {
         shut(NO_KNOCK, NOBODY);
@@ -472,6 +490,7 @@ static void say(void) {
 void watch_round(uint64_t clock) {
     now.clock = clock;
     now.sides = sides_round(clock);
+    down_round(clock, now.joints[GRAVITY_JOINT].angle);
     if (now.state == WATCH_TRYING) {
         try_the_gates();
     } else if (now.state == WATCH_YES && any_on()) {

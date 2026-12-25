@@ -18,6 +18,7 @@ typedef struct {
         int32_t angle, target;                  // pulses
         int32_t torque, status, fault, motor_warm, drive_warm, volts;
         int32_t index, sub, wanted, found;      // the setting it was at when it failed
+        int32_t zero;                           // a zero_t: does gravity bear out where it says it stands
     } joint_is[6];
 } report_t;
 

@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "described.h"
+#include "gravity.h"
 
 static struct {
     struct {
@@ -27,7 +28,7 @@ void limits_cycle(bool on) {
     now.lock = !on || now.lock == 0 ? 0 : now.lock - 1;
     for (int j = 0; j < JOINTS; j++) {
         const push_about_t *may = &PUSH[j];
-        bool known = joints[j].seen && joints[j].missed <= MISSES;
+        bool known = joints[j].seen && joints[j].missed <= MISSES && (j != GRAVITY_JOINT || gravity_says() == ZERO_AGREES);
         if (!known || joints[j].angle < may->behind) {
             now.of[j].strong = false;
         } else if (joints[j].angle > may->front) {

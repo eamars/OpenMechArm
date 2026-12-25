@@ -37,6 +37,17 @@ told = 100                  # ms after which it has to say what it was told, or 
 same = 0.02                 # share by which what it says may be beside that
 lock_for = 10               # s the lock ring's torque is given for, at most. Opening or shutting the ring takes two
 
+[gravity]                   # does the shoulder stand where its joint says? A zero that is off by 15 degrees would leave it all its torque at the rear stops, which do not stand that. So it
+#                             gets no more than the low limit until gravity has said the same: the boards on the two links that the joint joins feel which way is down, and the angle
+#                             between the two is the joint's, however the bench stands and wherever the base joint is turned to
+joint = "J2"
+over = 256                  # ms over which both are averaged, while the joint stands still
+askew = 2.0                 # degrees a board can sit askew on its link, about the joint's axis, by its printed carrier and its screws (assumed)
+off = 12.0                  # thousandths of g a sensor reads beside the truth along each of its axes (LSM6DSV16X, datasheet, typical)
+agrees = 8.0                # degrees the joint may be beside what gravity says
+watch_agrees = 9.0          # the same for the watch, which looks for itself: a little more, so that it does not say no where the control board says yes
+wait = 1000                 # ms after the joints first say where they stand: if gravity has not been heard by then, the arm can be switched on without it, and stays weak
+
 [motor_torque]              # N·m each type's motor is rated for, before the gear (spec sheet v1.15, page 2). A joint counts its current and its torque in shares of this
 PHU20H-90-101 = 0.85
 PHU17H-80-101 = 0.6
@@ -437,7 +448,7 @@ fields = [["mark", "u32"], ["cycle", "u32"], ["state", "u8"], ["why", "u8"], ["j
 name = "joint"              # board to computer: what changes slowly, one joint each cycle, in turn. index to found: the setting it was at when it failed
 kind = 4
 fields = [["joint", "u8"], ["status", "u16"], ["fault", "u16"], ["motor_warm", "i32"], ["drive_warm", "i32"], ["volts", "i32"],
-          ["index", "u16"], ["sub", "u8"], ["wanted", "u32"], ["found", "u32"]]
+          ["index", "u16"], ["sub", "u8"], ["wanted", "u32"], ["found", "u32"], ["zero", "u8"]]
 [[message]]
 name = "board"              # board to computer: one of our own boards, in turn with the joints' "joint". mark = what its firmware was made from
 kind = 6
@@ -468,6 +479,7 @@ fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["ask
 # joint    which one `why` is about; one of our own boards, counted from 0, for "knock", "hot", "no warmth" and "board"; a line for "line"
 # holds    the board still has this path and goes on with `next`. Not after a stop: then the arm has to be led back to the path first
 # refused  why the board takes no more of this path, or "taken"
+# zero     whether gravity bears out where the joint says it stands. Only [gravity] joint is looked at
 # dead     one bit for each of the control board's lines on which nothing gets through
 
 [says]                      # what the numbers in the messages stand for, counted from 0
@@ -480,13 +492,13 @@ state = [
     "stopping",             # each joint slows down and shuts its brake
     "stopped",              # nothing moves until the joints are set up again, on purpose
 ]
-why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool", "limit"]
+why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool", "limit", "zero"]
 ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque"]
 asked = ["done", "not now", "other arm", "unknown"]
 path = ["taken", "full", "past a limit", "too fast", "not now", "untested", "other tool"]
 watch = ["shut", "trying", "yes"]       # the watch: its pin rests; the gates are being tried; its pin changes, and the gates are open
 no = ["nothing", "restarted", "asked", "off the path", "past a limit", "elsewhere", "left behind", "silent", "fault", "unwatched", "changed", "gates open", "gates shut",
-      "not heard", "joined", "knock", "too strong"]
+      "not heard", "joined", "knock", "too strong", "in doubt"]
 board = ["silent", "other", "there"]    # one of our own: nothing heard of it; its firmware was made from another arm/buses.toml; all is well
 tool = [                    # at the tool mount
     "unseen",               # the forearm board does not say
@@ -500,6 +512,7 @@ tool = [                    # at the tool mount
     "other",                # it says it is another than its resistor says, or its firmware was made from another arm/buses.toml
     "on",
 ]
+zero = ["not looked at", "not known", "agrees", "in doubt"]     # does gravity say the same as the joint. Once in doubt it stays so until the arm is set up again
 sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: control side and arm. Once they were not apart, only a person who sets the arm up has it tried again
 
 [why]                       # the same for a person. joint, detail and setting are filled in
@@ -520,6 +533,7 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "board" = "the {board} does not answer any more"
 "tool" = "{tool}"
 "limit" = "{joint} does not have the torque limit it was told to have, or does not say which it has"
+"zero" = "{joint} does not stand where it says any more: the boards on its two links feel gravity {detail} degrees beside that. Either the link has slipped on the joint or a board has come loose. The joint's zero pin tells which"
 
 [at_tool]                   # what is at the tool mount, for a person. tool = its name, by its resistor
 "unseen" = "nobody can tell which tool is on, as the forearm board does not answer"
@@ -551,6 +565,13 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "joined" = "the computer's side was joined to the metal of the arm"
 "knock" = "a board felt a knock, and the arm was driven on"
 "too strong" = "{joint} may push harder than it should where it stands, or does not say how hard it may"
+"in doubt" = "{joint} was given all its torque, and gravity does not bear out where it says it stands"
+
+[zero]                      # what a person has to know of the joint that is looked at
+"not looked at" = ""
+"not known" = "nobody can tell yet whether {joint} stands where it says, as the {below} and the {above} have not both felt which way is down. Until then it stays weak: with a kilogram or more in hand the arm would sink when it is switched on stretched out, so take that off first"
+"agrees" = ""
+"in doubt" = "{joint}'s zero is in doubt: the {below} and the {above} feel that it stands elsewhere than it says. No job runs until its zero pin has shown where zero is, and it stays weak: with a kilogram or more in hand the arm would sink when it is switched on stretched out, so take that off first"
 
 [sides]                     # what a person has to know of the two sides
 "being tried" = "still finding out whether the computer's side is joined to the metal of the arm, 15 seconds at most"

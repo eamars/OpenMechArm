@@ -10,6 +10,7 @@ and the one between the computer and the control board.
 from __future__ import annotations
 
 import math
+import re
 import struct
 import sys
 import tomllib
@@ -139,6 +140,57 @@ def babble(text):
     return text["tool_line"]["passes"] * longest(8) / text["cycle"]["period"] / RATE
 
 
+MOTION = "LSM6DSV16X"
+
+
+def _motion_on(board):
+    """The motion sensor's axes on one of our own boards, as columns: x to the right as KiCad shows the board, y up, z out of its front. By the sensor's datasheet, figure 5, its x
+    goes from pin 1 to pin 11 and its y from pin 4 to pin 1, so the pads tell it whichever way it is turned and on whichever side it sits."""
+    import numpy as np
+    text = (HERE.parent / "Hardware" / "boards" / board / f"{board}.kicad_pcb").read_text(encoding="utf-8")
+    found = [f for f in re.findall(r"\n\t\(footprint .*?\n\t\)", text, re.S) if f'"Value" "{MOTION}"' in f]
+    if len(found) != 1:
+        raise ValueError(f"{board}.kicad_pcb has {len(found)} parts {MOTION}, and one is needed")
+    turn = re.search(r"\n\t\t\(at \S+ \S+?(?: (\S+))?\)", found[0]).group(1)
+    pad = {int(n): np.array([float(x), -float(y), 0.0]) for n, x, y in re.findall(r'\(pad "(\d+)" [^\n]*\n\t\t\t\(at (\S+) (\S+?)(?: \S+)?\)', found[0])}
+    x, y = ((pad[b] - pad[a]) / np.linalg.norm(pad[b] - pad[a]) for a, b in ((1, 11), (4, 1)))
+    z = np.cross(x, y)
+    if abs(z[2] - (-1 if '\n\t\t(layer "B.Cu")' in found[0] else 1)) > 1e-6:
+        raise ValueError(f"the pins of {MOTION} on {board} do not go round as its datasheet shows them: it would lie on its back")
+    c, s = math.cos(math.radians(float(turn or 0))), math.sin(math.radians(float(turn or 0)))
+    return np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]]) @ np.column_stack([x, y, z])
+
+
+def motion_sensors(folder=HERE):
+    """How the motion sensor of each of our boards lies on the arm, by the board's name: its axes as columns, in the arm's own frame with all joints at 0; and the link it is on.
+    A board of which only the room stands on the arm is left out."""
+    import bought
+    places = {s["name"]: s for s in bought.shapes(("boards",), folder)}
+    drawn = {b["name"]: places[b["shape"]] for b in load(folder)["board"] if "shape" in b and "board" in places[b["shape"]]}
+    return {name: (s["on"], s["board"][2] @ _motion_on(s["board"][0])) for name, s in drawn.items()}
+
+
+def gravity(folder=HERE):
+    """What tells the angle of the joint that is held against gravity: its number, and for the board below it and the one above it (their places among our boards), what to
+    multiply the sensor's push with to get its part along `up` and along `side`. Each board's lean is atan2(side, up), and the joint's angle that of the one below less that of
+    the one above. up is square to the joint's axis; side is where up goes when the joint turns by 90 degrees."""
+    import numpy as np
+    text, arm = load(folder), _read("arm.toml", folder)["joint"]
+    j = next(k for k, about in enumerate(arm) if about["name"] == text["gravity"]["joint"])
+    links, sensors, out = ["bench" if j == 0 else arm[j - 1]["name"], arm[j]["name"]], motion_sensors(folder), []
+    axis = np.array(arm[j]["axis"], float)
+    if abs(axis[2]) > 0.1:
+        raise ValueError(f"{arm[j]['name']} turns about an upright axis: gravity cannot tell its angle")
+    up = np.array([0.0, 0.0, 1.0])
+    for link in links:
+        name = next((n for n, (on, _) in sensors.items() if on == link), None)
+        if name is None:
+            raise ValueError(f"none of our boards is on {link}, so gravity cannot tell the angle of {arm[j]['name']}")
+        lies = sensors[name][1]
+        out.append({"board": next(k for k, b in enumerate(text["board"]) if b["name"] == name), "name": name, "up": lies.T @ up, "side": lies.T @ np.cross(axis, up)})
+    return {"joint": j, "below": out[0], "above": out[1]}
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     text, all_joints, bad = load(), joints(), 0
@@ -178,12 +230,18 @@ def main() -> int:
         left = push["behind"] - push["at_latest"] - j["speed_limit"] * told
         say(j["limit"][0] < push["at_latest"] < push["behind"] < push["front"] < j["limit"][1] and left > 0,
             f"{j['name']} at full speed says that it is back to {push['back']:.0f} N·m by {push['behind'] - j['speed_limit'] * told:.0f} degrees, or the arm stops: {left:.0f} degrees before that would be dangerous")
+    holds, down = text["gravity"], gravity()
+    j = all_joints[down["joint"]]
+    beside, harm = 2 * (holds["askew"] + math.degrees(math.sqrt(2) * holds["off"] / 1000)), j["push"]["at_latest"] - j["limit"][0]
+    say(beside < holds["agrees"] < holds["watch_agrees"] < harm - beside,
+        f"{j['name']} is held against gravity by the {down['below']['name']} and the {down['above']['name']}: {holds['agrees']:.0f} degrees apart it is in doubt, for the watch {holds['watch_agrees']:.0f}. The two boards "
+        f"can be {beside:.1f} off by themselves, and a wrong zero does harm from {harm:.0f} on, so the most that can go unnoticed, {holds['watch_agrees'] + beside:.1f}, does none")
     say(text["push"]["told"] > 3 * max(t["every"] for t in telegrams(text) if t["name"] in ("limits", "in force")) * text["cycle"]["period"], "a joint tells its torque limits often enough: two lost in a row stop nothing")
     say(text["controller"]["silent_after"] >= 3 * text["controller"]["heartbeat"], f"a joint waits for {text['controller']['silent_after'] // text['controller']['heartbeat']} heartbeats before it stops")
     sizes = {name: struct.calcsize(format_of(fields)) + 6 for name, (_, fields) in messages(text).items()}      # its kind, two of CRC, two of COBS, the 0
     kilobytes = (sizes["report"] + max(sizes["joint"], sizes["board"], sizes["tool"]) + sizes["felt"] / text["own"]["mean"]) / text["cycle"]["period"]
     say(kilobytes < 80, f"computer and control board: {kilobytes:.0f} kB a second up, {sizes['points'] / text['link']['points'] / text['cycle']['period']:.0f} down; a serial line of 1 Mbit/s carries 100 each way")
-    say(set(text["says"]["why"]) == set(text["why"]) and set(text["says"]["no"]) == set(text["no"]) and set(text["says"]["sides"]) == set(text["sides"])
+    say(set(text["says"]["why"]) == set(text["why"]) and set(text["says"]["no"]) == set(text["no"]) and set(text["says"]["sides"]) == set(text["sides"]) and set(text["says"]["zero"]) == set(text["zero"])
         and set(text["says"]["tool"]) == set(text["at_tool"]), "every reason for a stop has its words")
     for line in sorted({j["line"] for j in all_joints if j["line"]}):
         share = busy(text, sum(j["line"] == line for j in all_joints))

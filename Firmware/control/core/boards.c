@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "described.h"
+#include "gravity.h"
 #include "lines.h"
 
 #define ASKS_EVERY (100 / PERIOD_MS)        // cycles between two questions who a board is
@@ -150,6 +151,7 @@ bool boards_hear(const frame_t *frame) {
     } else if (kind == MOTION_REST_SAID && frame->size == sizeof(motion_rest_said_t)) {
         memcpy(&boards[b].felt[4], frame->data, sizeof(motion_rest_said_t));
         boards[b].fresh = true;                         // it comes second
+        gravity_felt(b, &boards[b].felt[3]);
     } else if (kind == SENSES_SAID && frame->size == sizeof(senses_said_t)) {
         memcpy(&boards[b].senses, frame->data, sizeof(senses_said_t));
         boards[b].warmth = (boards[b].senses.warm[0] != NO_VALUE) | (boards[b].senses.warm[1] != NO_VALUE) << 1;

@@ -3,7 +3,8 @@
 Run:  python sim/limits_check.py       one line for each check; about a minute
 
 The shoulder may lift with all it has only in front, as its rear stops do not stand it (docs/developments_plans/ADR-005-shoulder_stop). J6 gets what the tool's
-lock ring needs only while the arm stands at a holder. The figures are in arm/arm.toml, the rule is in Firmware/control/core/limits.c, and the watch goes by what
+lock ring needs only while the arm stands at a holder. And the shoulder gets it only once gravity has said the same as its joint, or a wrong zero would leave it
+all it has right at the rear stops (Firmware/control/core/gravity.c, and Firmware/control/watch/down.c for the watch). The figures are in arm/arm.toml, the rule is in Firmware/control/core/limits.c, and the watch goes by what
 the joints themselves say (Firmware/control/watch/watch.c). The arm, its joints and the two programs are those of sim/bus_check.py and sim/watch_check.py.
 """
 
@@ -11,6 +12,7 @@ from __future__ import annotations
 
 import struct
 import sys
+import tempfile
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -18,9 +20,11 @@ import numpy as np
 from bus_arm import Arm, arm_model, buses
 from bus_check import HOME, arm_now, ready, standing, until
 from control_board import Board, build, link
+from own_boards import turned
 from watch_check import goes_wrong
 
-import planner  # noqa: E402  (control_board knows where it is)
+import job as jobs  # noqa: E402  (control_board knows where they are)
+import planner  # noqa: E402
 
 SHOULDER, WRIST = 1, 5
 PUSH = [j["push"] for j in buses.joints()]
@@ -301,7 +305,179 @@ def ring_opens():
     say(board.refused == "other tool" and abs(arm.angles()[0] - here[0]) < 0.01, "but the arm goes nowhere with a tool whose ring is open")
 
 
-CHECKS = (by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
+# ---- gravity
+GRAVITY, DOWN = buses.load()["gravity"], buses.gravity()
+LATER = 0.2             # s
+
+
+def crooked(board, way):
+    """Both boards sit as badly as arm/buses.toml thinks they can, against each other: way = 1 or -1."""
+    for which, by in (("below", way), ("above", -way)):
+        one, lies = board.own[DOWN[which]["name"]], board.own.lies[DOWN[which]["name"]][1]
+        one.sits = turned(np.radians([0.0, by * GRAVITY["askew"], 0.0])) @ lies
+        up = turned(np.radians([0.0, by * GRAVITY["askew"], 0.0])).T @ one.own.arm.data.xmat[one.on].reshape(3, 3).T @ board.own.up
+        one.off = lies.T @ np.cross([0.0, -by, 0.0], up) / np.abs(np.cross([0.0, 1.0, 0.0], up)).max() * GRAVITY["off"] / 1000
+
+
+def stands_at(pose, zero=0.0, way=0, up=None, **more):
+    """An arm that has just been set up, whose shoulder's zero is off by so many degrees: it says that it stands so far in front of where it really is."""
+    arm = Arm(start=pose, **more)
+    arm.motors[SHOULDER].zero = np.radians(-zero)
+    board = Board(arm)
+    if up is not None:
+        board.own.up = np.array(up) / np.linalg.norm(up)
+    if way:
+        crooked(board, way)
+    arm.power(48.0)
+    arm.clock.run(2.2)
+    if not board.set_up():
+        raise AssertionError(board.why)
+    until(arm, lambda: board.link.zero != "not known", 1.5)
+    arm.clock.run(0.1)
+    return arm, board
+
+
+def slips(arm, by):
+    """The upper arm turns on its joint's face by so many degrees, and the joint knows nothing of it."""
+    arm.motors[SHOULDER].zero += np.radians(by)
+    arm.data.qpos[SHOULDER] += np.radians(by)
+    arm.data.ctrl[SHOULDER] += np.radians(by)
+
+
+def gravity_agrees():
+    good, poses = [], [(0, -108, 90, 0, 40, 0), (0, -60, -100, 0, 0, 0), (90, -30, 100, 90, -60, 0), (-120, 1, 0, 0, 0, 0), (60, -85, 60, 0, 30, 90), (0, -75, 0, 0, 0, 0)]
+    for k, pose in enumerate(poses):
+        for way in (1, -1):
+            arm, board = stands_at(np.array(pose, float), way=way, up=((0, 0, 1), (0.17, 0, 1), (0, 0.17, 1), (0, 0, -1))[k % 4])
+            good.append(board.link.zero == "agrees" and about(may(arm, SHOULDER)[0], HIGH if pose[1] > FRONT else LOW))
+    say(all(good), f"in {len(poses)} poses, with both boards as crooked as they can be, either way, and the bench level, leaning by 10 degrees or overhead, gravity says the same as J2: {sum(good)} of {len(good)}")
+    for way in (1, -1):
+        arm, board = stands_at(IN_FRONT, way=way)
+        good, kept = [board.switch_on()], []
+        arm.clock.every(0.001, lambda: kept.append(board.link.zero == "agrees"))
+        for one in board.own.all:                               # 0.4 g, 60 times a second, is 10 mm/s to and fro
+            arm.clock.every(0.001, lambda one=one: setattr(one, "hit", np.full(3, 0.4 / np.sqrt(3) * np.sin(2 * np.pi * 60 * arm.clock.now))))
+        for to in (BACK, IN_FRONT, IN_FRONT + [70.0, 30.0, 0, 0, 0, 0], IN_FRONT + [-70.0, 30.0, 0, 0, 0, 0], IN_FRONT + [70.0, 30.0, 0, 0, 0, 0]):
+            goes(board, to)
+            good.append(there(board))
+            arm.clock.run(0.35)
+        say(all(good) and all(kept), f"nor does a stop from full speed raise a doubt, or the base that turns at full speed while J2 stands, or boards that shake on their screws all the while{'; ' + board.why if board.why else ''}")
+
+
+def zero_is_wrong():
+    least, noticed = GRAVITY["agrees"] - 2 * (GRAVITY["askew"] + np.degrees(np.sqrt(2) * GRAVITY["off"] / 1000)), []
+    harm = PUSH[SHOULDER]["at_latest"] - planner.LIMITS[SHOULDER][0]
+    for zero in (harm, -harm, 90.0, 180.0):
+        for way in (1, -1):
+            arm, board = stands_at(HOME + [0, -50.0 - HOME[1], 0, 0, 0, 0], zero, way)
+            noticed.append(board.link.zero == "in doubt" and about(may(arm, SHOULDER)[0], LOW))
+    small = [stands_at(HOME, zero)[1].link.zero == "agrees" for zero in (least, -least)]
+    say(all(noticed) and all(small), f"a zero of J2 that is off by {harm:.0f} degrees, either way, by 90 or by half a turn is always noticed, however the boards sit; one by {least:.0f} never")
+    arm, board = stands_at(HOME, harm + 5.0)
+    rows, goes_on = seen(arm, SHOULDER), board.switch_on()
+    goes(board, arm_now(board) + [0, 15.0, 0, 0, 0, 0], 0.3)
+    moved = there(board)
+    in_front = arm_now(board)[SHOULDER] > FRONT
+    say(goes_on and moved and in_front and max(back for _, back, _ in rows) < 1.02 * LOW, f"with it J2 can be moved, to look for the zero pin, and never may lift with more than {max(back for _, back, _ in rows):.0f} N·m, also where it takes itself to be in front")
+    with tempfile.TemporaryDirectory() as folder:
+        jobs.Job.kept(folder, link.Path_(planner.pulses(planner.way(arm_now(board), HOME, 0.3)), tested=True))
+        runner = jobs.Runner(board.link, folder, lambda *_: None)
+        for _ in range(100):
+            runner.tick()
+            arm.clock.run(0.005)
+        say(not board.link.running and "J2's zero is in doubt" in runner.says, f"no job runs: {runner.says}")
+        slips(arm, harm + 5.0)                                  # now it stands where it says
+        was = arm.angles()
+        for _ in range(200):
+            runner.tick()
+            arm.clock.run(0.005)
+    say(np.abs(arm.angles() - was).max() < 0.01 and board.link.zero == "in doubt", "nor does it set off by itself when the doubt is gone: a person has to set the arm up again")
+    board.stop()
+    until(arm, lambda: standing(arm))
+    arm.clock.run(0.1)
+    say(board.set_up() and until(arm, lambda: board.link.zero == "agrees", 1.0) < 0.5 and not board.link.zero_words and board.switch_on(), "its zero put right and the arm set up again, all is well")
+
+
+def weak_arm_holds():
+    stretched = np.array([0.0, -15.0, 0, 0, 0, 0])
+    arm, board = stands_at(stretched, -20.0, tool='<geom name="load" type="sphere" size="0.03" pos="0 0 0.06" mass="0.5"/>')
+    good = board.link.zero == "in doubt" and board.switch_on()
+    arm.clock.run(1.0)
+    say(good and board.state == "on" and np.abs(arm.angles() - stretched).max() < 0.2, f"weak as it is then, the arm holds itself stretched out with half a kilogram in hand{'; ' + board.why if board.why else ''}")
+
+
+def loses(board, port, now):
+    """What the motion sensors say does not get to one of the two programs, "controller" or "watch", as long as now() says so."""
+    its = next(p for p in board.own.line.ports if p.name == port)
+    hears = its.hear
+    its.hear = lambda frame: None if frame.id & 0x780 in (0x180, 0x280) and now() else hears(frame)
+
+
+def gravity_comes_late():
+    stretched = np.array([0.0, -15.0, 0, 0, 0, 0])
+    arm = Arm(start=stretched, tool='<geom name="load" type="sphere" size="0.03" pos="0 0 0.06" mass="2"/>')
+    board = Board(arm)
+    arm.power(48.0)
+    arm.clock.run(2.2)
+    until_ = [np.inf]
+    loses(board, "controller", lambda: arm.clock.now < until_[0])
+    good = board.set_up()
+    until_[0] = arm.clock.now + 0.45
+    good = good and board.switch_on()
+    arm.clock.run(0.3)
+    say(good and board.state == "on" and np.abs(arm.angles() - stretched).max() < 0.2,
+        f"stretched out with 2 kg, and gravity is heard late: the arm waits for that before it is switched on, and does not sink{'; ' + board.why if board.why else ''}")
+
+
+def nobody_feels():
+    arm = Arm(start=IN_FRONT)
+    board = Board(arm)
+    one = board.own[DOWN["above"]["name"]]
+    one.alive = False
+    arm.power(48.0)
+    arm.clock.run(2.2)
+    board.set_up()
+    began = arm.clock.now
+    on_ = board.switch_on()
+    say(on_ and arm.clock.now - began < 2.5 and about(may(arm, SHOULDER)[0], LOW) and "nobody can tell yet" in board.link.zero_words,
+        f"without one of the two boards the arm is switched on after {arm.clock.now - began:.1f} s, and J2 stays at {may(arm, SHOULDER)[0]:.0f} N·m: {board.link.zero_words}")
+    one.alive = True
+    agreed = []
+    arm.clock.every(0.001, lambda: agreed.append(arm.clock.now) if not agreed and board.link.zero == "agrees" else None)
+    loses(board, "watch", lambda: not agreed or arm.clock.now < agreed[0] + LATER)
+    one._does(0, 0)                                             # its program starts anew
+    took = until(arm, lambda: about(may(arm, SHOULDER)[0], HIGH), 3.0)
+    say(took < 1.0 and board.state == "on", f"when it answers again J2 has its {HIGH:.0f} after {took:.1f} s")
+    arm.clock.run(1.0)
+    say(board.state == "on", f"the watch, which has heard of it {LATER * 1000:.0f} ms later, waits for its own look{'; ' + board.why if board.why else ''}")
+
+
+def link_slips():
+    arm, board = on()
+    goes(board, IN_FRONT)
+    there(board)
+    slips(arm, 2.0)
+    arm.clock.run(1.5)
+    stays = board.state == "on" and board.link.zero == "agrees"
+    slips(arm, -15.0)
+    took = until(arm, lambda: standing(arm), 2.0)
+    say(stays and standing(arm) and took < 0.8 and board.why.startswith("J2 does not stand where it says"), f"the upper arm slips on its joint by 13 degrees while the arm stands: it is off after {took:.1f} s; {board.why}")
+
+
+def leader_minds_no_gravity():
+    for moves, name in ((False, "stands"), (True, "sets off")):
+        arm, board = stands_at(HOME, 20.0)
+        good = board.switch_on()
+        here = arm_now(board)
+        follows(board, here + [0, 25.0 * moves, 0, 0, 0, 0], 0.95, after=0.5)
+        arm.clock.run(0.45)
+        leader_wrong(board, (SHOULDER, HIGH, FORTH))
+        took, was = until(arm, lambda: standing(arm), 3.0), arm.angles()[SHOULDER]
+        say(good and standing(arm) and took < 1.2 and "J2 was given all its torque" in board.why and abs(arm.angles()[SHOULDER] - (here[SHOULDER] - 20.0)) < 3.0,
+            f"J2's zero is wrong, and the leader gives it its {HIGH:.0f} N·m all the same and {name}: the watch stops the arm after {took:.2f} s, {abs(was - here[SHOULDER] + 20.0):.1f} degrees on; {board.why}")
+
+
+CHECKS = (gravity_agrees, zero_is_wrong, weak_arm_holds, gravity_comes_late, nobody_feels, link_slips, leader_minds_no_gravity, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
 
 
 def found(k):

@@ -12,9 +12,10 @@ warms up and shines as it would in the arm.
     own.mount.guards = False                    # the circuit's part that watches that wire is dead, and lets every "on" pass
     own.mount.power                             # whether the 24 V is on. The circuit gives it only while a tool is there and its ring is shut
     own.tool                                    # the board in the tool, or None
+    own.up = np.array([0.1, 0.0, 0.995])        # the bench leans. The arm's own model does not feel it, only the sensors do
 
-What the motion sensor feels comes from the arm that moves in the simulator: its link's turning and pushing at the place of the board, gravity in it, with
-the sensor's own offset and lying a little askew. What the tool weighs is not in here: that is the arm's model. Nor are the time from the edge to the sample, noise, a board that shakes on its screws.
+What the motion sensor feels comes from the arm that moves in the simulator: its link's turning and pushing at the place of the board, gravity in it, along the
+sensor's own axes as the board is drawn, with its offset and lying a little askew. What the tool weighs is not in here: that is the arm's model. Nor are the time from the edge to the sample, noise, a board that shakes on its screws.
 """
 
 from __future__ import annotations
@@ -38,7 +39,7 @@ from can_bus import Frame, Line
 REPO = Path(__file__).resolve().parents[1]
 STARTS = 0.002                  # s from its power until its firmware runs (assumed)
 SAMPLES = 0.002                 # s between two samples of the motion sensor
-ASKEW, OFF = 2.0, 0.012         # degrees and g: how a sensor sits, and what it reads at rest (ST: 12 mg), at most
+ASKEW, OFF = buses.load()["gravity"]["askew"], buses.load()["gravity"]["off"] / 1000        # degrees and g: how a sensor sits, and what it reads at rest, at most
 TOOL_AT = np.array([0.0, 0.0, 0.03])        # m from the tool face: where a tool's board sits (assumed)
 G = 9.81
 SEND, DROP, BROKEN, DOES = CFUNCTYPE(c_bool, c_int, c_int, c_int, POINTER(c_uint8)), CFUNCTYPE(None, c_int), CFUNCTYPE(c_uint, c_int), CFUNCTYPE(None, c_int, c_int)
@@ -103,10 +104,11 @@ class OwnBoard:
     """What every one of them has and does, and the T board with it."""
 
     def __init__(self, own, k, about, place, on, line=None, program="t-board"):
+        lies = own.lies.get(about["name"], (None, np.eye(3)))[1]                # a board that is not drawn yet: along the axes of its link
         self.own, self.k, self.name, self.ohms, self.number = own, k, about["name"], about.get("ohms"), 1000 + k
         self.place, self.on, self.firmware = place, on, firmware(k, program)
         chance = np.random.default_rng(k)
-        self.sits = turned(np.radians(chance.uniform(-ASKEW, ASKEW, 3)))        # the sensor in its board, which lies along the axes of its link
+        self.sits = turned(np.radians(chance.uniform(-ASKEW, ASKEW, 3))) @ lies  # the sensor on its link
         self.off = chance.uniform(-OFF, OFF, 3)
         self.alive, self.runs, self.warm, self.since = True, False, [25.0, 25.0], 0.0
         self.lights, self.fan, self.pictures, self.beats, self.restarts, self.hit = (0, 0, 0, 0), False, [], [], 0, np.zeros(3)
@@ -178,7 +180,7 @@ class OwnBoard:
         moves = spin[3:] + cross(spin[:3], turned_ @ self.place)
         push = (moves - self.was[1]) / (now - self.was[0]) if self.was and now - self.was[0] < 0.003 else np.zeros(3)
         self.was = now, moves
-        push[2] += G
+        push += G * self.own.up
         return self.sits.T @ turned_.T @ np.degrees(spin[:3]), self.sits.T @ turned_.T @ push / G + self.off + self.hit
 
     def _sample(self, counts):
@@ -319,7 +321,8 @@ class Mount:
 class OwnBoards:
     def __init__(self, arm, line):
         """The controller has to have joined the line before: it sits at its head."""
-        self.arm, self.line, self.text, self.volts = arm, line, buses.load(), 0.0
+        self.arm, self.line, self.text, self.volts, self.lies = arm, line, buses.load(), 0.0, buses.motion_sensors()
+        self.up = np.array([0.0, 0.0, 1.0])
         self.tool_line, self.tool, self.mount, self._tool_boards = Line(arm.clock, self.text["tool_line"]["line"]), None, None, {}
         self.mount = Mount(self)
         shapes = {s["name"]: s for s in bought.shapes(("boards",))}

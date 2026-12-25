@@ -1,5 +1,6 @@
 // How hard each joint may push at this moment: a fixed rule by where it stands, from arm/arm.toml. Nobody can ask for more, but for the lock ring's torque, and that
-// is given for a while only. Each joint says itself which limits are in force. docs/developments_plans/ADR-005-shoulder_stop says what they are for.
+// is given for a while only. Each joint says itself which limits are in force. The shoulder counts as not known, and
+// stays weak, until gravity has said the same as its joint (gravity.h). docs/developments_plans/ADR-005-shoulder_stop says what they are for.
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>

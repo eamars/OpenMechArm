@@ -4,6 +4,7 @@
 
 #include "boards.h"
 #include "described.h"
+#include "gravity.h"
 #include "joints.h"
 #include "limits.h"
 #include "lines.h"
@@ -49,6 +50,7 @@ void control_start(void) {
     now.joint = NOBODY;
     lines_start(LINES);
     joints_start();
+    gravity_start();
     limits_start();
     boards_start();
     tool_start();
@@ -152,6 +154,10 @@ static void look_at_the_joints(void) {
     if (limits_wrong() != NOBODY) {
         stop(WHY_LIMIT, limits_wrong(), 0);
     }
+    int degrees;
+    if (gravity_slipped(&degrees)) {
+        stop(WHY_ZERO, GRAVITY_JOINT, degrees);
+    }
 }
 
 // A knock stops the arm at once, when it moves: while it stands, it is a brake that opens, or somebody who touches it. A board that falls silent, is too hot, or
@@ -225,8 +231,8 @@ static void switch_on_further(void) {
             return;
         }
     }
-    if (!limits_in_force()) {
-        return;                                 // look_at_the_joints() knows how long that may take
+    if (gravity_waits() || !limits_in_force()) {
+        return;                                 // look_at_the_joints() knows how long the limits may take
     }
     now.waited = 0;
     if (++now.step < STEPS_ON) {
@@ -279,6 +285,7 @@ void control_cycle(void) {
         say_to_all(0x700 + OUR_NODE, 1, &operational);
     }
     if (now.state != ASLEEP && now.state != SETTING_UP) {
+        gravity_cycle();
         limits_cycle(now.state == ON);
     }
     switch (now.state) {
@@ -339,6 +346,7 @@ bool control_set_up(void) {
     now.why = WHY_NOTHING;
     now.joint = NOBODY;
     now.detail = now.step = now.word = 0;
+    gravity_start();
     limits_start();
     joints_set_up();
     return true;
@@ -441,5 +449,6 @@ void control_tell(report_t *report) {
         report->joint_is[j].sub = joints[j].sub;
         report->joint_is[j].wanted = (int32_t) joints[j].wanted;
         report->joint_is[j].found = (int32_t) joints[j].found;
+        report->joint_is[j].zero = j == GRAVITY_JOINT ? gravity_says() : ZERO_NOT_LOOKED_AT;
     }
 }

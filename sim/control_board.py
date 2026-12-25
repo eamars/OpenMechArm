@@ -49,7 +49,7 @@ class _Frame(Structure):
 
 
 class _Joint(Structure):
-    _fields_ = [(n, c_int32) for n in ("angle", "target", "torque", "status", "fault", "motor_warm", "drive_warm", "volts", "index", "sub", "wanted", "found")]
+    _fields_ = [(n, c_int32) for n in ("angle", "target", "torque", "status", "fault", "motor_warm", "drive_warm", "volts", "index", "sub", "wanted", "found", "zero")]
 
 
 class Report(Structure):
