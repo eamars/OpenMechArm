@@ -15,6 +15,9 @@ clamp our own parts are taken as class 8.8. EYOU's manual (3.3.3) asks for class
 for M3. That is the preload taken here if the threads' and the head's
 friction is 0.12, the best case; at 0.14, the usual figure for a screw as delivered, it is a tenth less
 (docs/accuracy.md).
+
+At a hard stop a joint's ring is judged by the whole of it moving in its seat (ring_holds), not by its first screw beginning to slip. That rests on a friction
+of 0.15 at clean, dry faces: no oil, no grease and no thread glue between a joint and its seat. The margin goes with it in proportion.
 """
 
 from __future__ import annotations
@@ -52,6 +55,10 @@ HOLD = {("J1", "ring"): "base joint to top plate", ("J1", "output"): "shoulder b
         ("J4", "ring"): "J4 to end wall", ("J4", "output"): "wrist bracket 1 to J4",
         ("J5", "ring"): "J5 to wrist bracket 1", ("J5", "output"): "wrist bracket 2 to J5",
         ("J6", "ring"): "J6 to wrist bracket 2", ("J6", "output"): "tool flange to J6"}
+ASKED = 1.3          # times stronger than the load, everywhere
+# the ring at a hard stop, each case judged: how much less the screws of one half pull than on average, and the other half more; how many screws are missing
+MISSING = ", one screw missing"
+HARD_CASES = {"": (0.0, 0), ", its screws' pull uneven by a quarter": (0.25, 0), MISSING: (0.0, 1)}
 SCREW_YIELD, M8_CORE = 1080.0, 6.47     # MPa, class 12.9; mm, an M8 thread's core
 
 
@@ -63,6 +70,33 @@ def held_by(joint, side):
     """How many M3 hold a joint's ring or what is on its output, and their circle's radius, m."""
     count, circle = next((g[7], g[8]) for g in screws.SCREWS if g[0] == HOLD[joint, side] and g[1] == "M3")
     return count, circle[1] / 1000
+
+
+def ring_holds(n, r, grip, hits, uneven=0.0, missing=0):
+    """How many times the worst of these hits a joint's n screws stand by friction before the whole joint moves in its seat, and which hit that is. `r` = their
+    circle's radius, m; `grip` = one screw's friction, N; `hits` = (torque about the axis, N·m; push across it, N, from whichever side is worst);
+    `uneven`, `missing`: see HARD_CASES.
+    To move, the joint has to turn about some point, `off` from its axis. Every screw then slips with its full friction, and what they take up together is set
+    against what torque and push give. The point where least is needed decides. Taken for that: a rigid ring, and as much friction in
+    sliding as before it. Left out: that the push also tilts the ring, 3 % at most, and that the seat round the ring holds it sideways, which helps."""
+    grips = grip * np.where(np.arange(n) < n // 2, 1 - uneven, 1 + uneven) * (np.arange(n) >= missing)
+    off = np.concatenate([np.linspace(0.0, 3.0, 601), np.geomspace(3.0, 1000.0, 200)[1:]]) * r
+    around = 2 * np.pi * (np.arange(n) / n - np.arange(8 * n)[:, None] / (8 * n))
+    takes = np.min([(grips * np.hypot(r * np.cos(a) - off[:, None], r * np.sin(a))).sum(axis=1) for a in around], axis=0)
+    torque, push = np.array(hits, float).T[:, :, None]
+    stands = (takes / (torque + push * off)).min(axis=1)
+    return float(stands.min()), int(stands.argmin())
+
+
+def at_a_stop(joint, hits):
+    """What a hit into a stop does to a joint's screws, on both sides of it: rows (what, torque of the worst hit, what the screws stand of it)."""
+    grip = preload("M3") * FRICTION
+    for side in ("ring", "output"):
+        n, r = held_by(joint, side)
+        first = min(n * grip * r / (torque + push * r) for torque, push in hits)
+        for case, (uneven, missing) in HARD_CASES.items():
+            stands, at = ring_holds(n, r, grip, hits, uneven, missing)
+            yield (f"{joint} moving under its {n} {side} screws{case or f' (the first slips at x{first:.2f})'}", hits[at][0], stands * hits[at][0])
 
 
 def main() -> int:
@@ -176,10 +210,7 @@ def main() -> int:
     for name, hit in dynamics.stop_hits().items():
         force, long = hit["force"], D.STOP_RING[name][1]
         # the ring's force goes on through the joint, and with the gear's torque through the screws on both sides of it
-        joint = {"J1": "base", "J2": "shoulder", "J3": "elbow"}[name]
-        for what in ("ring", "output"):
-            n, r = held_by(name, what)
-            out.append(("hard stops", f"{joint} joint's {what} screws slipping, twisted and pushed sideways, {n} x M3", max(one["gear"] + one["bearing"] * r for one in hit["each"]), n * f3 * FRICTION * r, "N·m"))
+        out += [("hard stops", what, twist, stands, "N·m") for what, twist, stands in at_a_stop(name, [(one["gear"], one["bearing"]) for one in hit["each"]])]
         deep = {"J1": D.BASE_SEAT + D.TOP_POCKET - D.KEY_FREE, "J2": D.PHU20_SEAT + D.SHOULDER_COLLAR - D.KEY_FREE, "J3": D.FOLD_THREAD}[name]
         arm_ = D.STOP_RING_OFF[name] + long - dynamics.stop_places()[name][1] / 2
         pull = (D.KEY_PIN_TORQUE if name == "J2" else D.FOLD_TORQUE) / (.2 * D.STOP_PIN / 1000)       # the screw is drawn tight: its own pull and the hit's bending, both on the thread's core
@@ -201,15 +232,15 @@ def main() -> int:
         out.append(("short threads", f"{name}: torn out, {deep:g} mm in, drawn tight", D.FOLD_TORQUE / (.2 * 8 / 1000) / (math.pi * 8 * deep * .5), 0.58 * YIELD, "MPa"))
 
     print("Strength at each joint's own limit\n")
-    worst = float("inf")
+    margins = {}
     for part, what, demand, capacity, unit in out:
-        margin = capacity / demand
-        worst = min(worst, margin)
-        print(f"  {part:<18} {what:<68} {demand:7.1f} of {capacity:7.1f} {unit:<4} x{margin:.1f}")
+        margin = margins[f"{part}, {what}"] = capacity / demand
+        print(f"  {part:<18} {what:<68} {demand:7.1f} of {capacity:7.1f} {unit:<4} x{margin:.2f}")
 
-    print("\nVerdict:", "pass, every part carries its joint's limit" if worst >= 1.3 else "FAIL, less than x1.3 left at a joint's limit",
-          f"(smallest margin x{worst:.1f})")
-    return 0 if worst >= 1.3 else 1
+    weak = [what for what, margin in margins.items() if margin < ASKED]
+    print("\nVerdict:", "pass, every part carries its joint's limit" if not weak else f"FAIL, less than x{ASKED:g} left: {'; '.join(weak)}",
+          f"(smallest margin x{min(margins.values()):.2f})")
+    return int(bool(weak))
 
 
 if __name__ == "__main__":

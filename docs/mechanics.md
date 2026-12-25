@@ -152,8 +152,9 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
 - **How stiff the rubber is, is assumed.** One ring and one disc squeezed in a vice on a scale settle it.
 - **J1's and J2's stop screws go into the bare parts.** Once the joint is in, no key reaches J1's.
 - **J4 and J6 have no stop.** They are held to ±170° in software. More than ±180° is not safe: after a power cut the output encoder only knows the angle within one turn.
-- **J5 has no rubber.** Its limit is ±107° (owner, 2026-12-24): the wrist's skin has 2 mm of air there, and 0.3 mm at 110°. Its two brackets meet at 112.5°, metal on metal.
-  Its speed limit is set so low that a runaway into that stays within what its gear and its bearing take (`python CAD/travel.py`); the skin is hit first.
+- **What a stop does to a joint's screws** is judged by the whole joint moving in its seat, which would cost its zero, not by the first screw beginning to slip (`python CAD/loads.py`). Every ring and output at a stop keeps x1.3 or more, also with the screws' pull uneven by a quarter or one screw missing; the least is the shoulder's ring, x1.56, x1.42 and x1.37. **This rests on a friction of 0.15, so on clean, dry faces:** no oil, no grease and no thread glue between a joint and its seat. The margin falls with the friction: at 0.142 the shoulder is down to x1.3 with one screw missing, at 0.125 with all twelve.
+- **J5 has no rubber.** Its limit is ±107° (owner, 2026-12-24): the wrist's skin has 2 mm of air there, and 0.3 mm at 110°. Its two brackets meet at 111°, metal on metal.
+  Its speed limit is set so low that a runaway into that stays within what its gear and its bearing take (`python CAD/travel.py`); the skin is hit first. A runaway into the brackets leaves J5's eight output screws x1.53, with an uneven pull x1.39, but with one missing only x1.24.
   Printing with a leaning nozzle needs 105°. The powder jobs need 103° with the pan 503 mm from J1; about 3° more for every 10 mm it stands nearer.
 - **Zero:** a pin that slides through both sides of a joint, Ø4 x 60 at all six. It is a tool and comes out again. For J4's, J5 is first turned 45° aside.
   In the part that holds the joint its hole is round. In the part on the output it is a slot, 4 wide and 5 long, that points at the axis: the plug centres that part only
@@ -172,6 +173,7 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
 - **Plate keeps its supplied face** where nothing locates on it. That saves turning the part over just to skim it.
 - **Clampings, holes and tools cost the time, not chips.** Lightening holes save next to nothing.
 - **Weight is worth fighting from J5 outwards, and nowhere else.**
+- **How much heavier the arm may get, with 2 kg in hand:** the elbow's drive comes first. It needs 26.8 of its 27 N·m when all joints move at full speed at once (`python sim/dynamics.py loads`), so forearm and wrist together may gain 0.1 kg, or 0.06 kg if it all sits at the wrist. The upper arm may gain 2 kg. The ring screws at the stops would take 1.2 kg more, spread as the skin is.
 - **No pointed corners** where a hand can meet them (owner, 2026-12-23). In the model where the cutter does it for free, by a note on the drawing elsewhere.
 - **JLC's cutter reach:** Ø3 12 mm, Ø4 15, Ø6 25, Ø8 35, Ø10 45, Ø12 55, Ø16 75, Ø20 95.
 

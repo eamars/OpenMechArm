@@ -319,6 +319,21 @@ new = "3.4, 10,"
 says = "Verdict: FAIL"
 [[mistake]]
 check = "CAD/loads.py"
+what = "one of the screws left out that hold the shoulder joint's ring"
+file = "CAD/screws.py"
+after = '"shoulder joint to bracket"'
+old = "3.4, 12,"
+new = "3.4, 11,"
+says = "left: hard stops, J2 moving under its 11 ring screws, one screw missing"
+[[mistake]]
+check = "CAD/loads.py"
+what = "a printed skin three times as heavy"
+file = "CAD/meshes.py"
+old = "dict(made[p[\"name\"]], on=p[\"on\"], colour"
+new = "dict(made[p[\"name\"]], mass=3 * made[p[\"name\"]][\"mass\"], on=p[\"on\"], colour"
+says = "left: hard stops, J2 moving under its 12 ring screws, one screw missing"
+[[mistake]]
+check = "CAD/loads.py"
 what = "a wrist bracket's leg a quarter as thick"
 file = "CAD/dims.py"
 old = "J4_LEG = "
@@ -781,8 +796,8 @@ says = "FAIL  the hotend, stopped 1.1 s into shutting"
 check = "sim/change_check.py led_out"
 what = "the way out leaves a tool behind that is firmly on"
 file = "Software/change.py"
-old = "self.state in (\"off\", \"coming\", \"silent\", \"on\")\n        if firm and"
-new = "False\n        if firm and"
+old = "- shut, self.state in (\"off\", \"coming\", \"silent\", \"on\")"
+new = "- shut, False"
 says = "FAIL  the gripper, stopped"
 
 # --- sim/serve_check.py: the arm over HTTP
