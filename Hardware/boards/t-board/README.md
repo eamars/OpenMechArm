@@ -79,6 +79,18 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 
 GP10 to GP13 are free. Each part has the pins that face it.
 
+**The eight inputs** (TLA2528, its address pin open), all against 3.3 V:
+
+| Input | For |
+|---|---|
+| AIN0 | the 48 V, which reads as 1.92 V |
+| AIN1 | the amps: 1.65 V at none, 66 mV less for each ampere that goes on |
+| AIN3, AIN4 | first and second temperature sensor: 100 kΩ up to 3.3 V, the NTC down to zero |
+| AIN5 | which joint: 100 kΩ up, the plug's resistor down. 0.60 V at J1, 1.34 at J2, 2.27 at J3; 0 or 3.3 V is no answer |
+| AIN2, AIN6, AIN7 | tied to zero |
+
+**The trigger rests with GP8 high** and goes low for the pulse. At a restart it is low for a moment, so the camera may take one picture nobody asked for.
+
 ## Room
 
 - **50 x 34 x 1.6 mm,** six layers of copper, parts on both sides. It may not grow: behind the shoulder there are 2 mm to spare. Small plugs at one long edge, 15 mm free in front of them. Lugs at the other, their wires leave over it.
