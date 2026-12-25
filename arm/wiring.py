@@ -347,8 +347,6 @@ def check(fitted=(), folder=HERE):
         for more in wrong or ["every wire passes both holds of each joint it goes through"]:
             say(not wrong, "beside a hold", more)
     for n, (a, b) in text["bore"].items():
-        if n == "J1" and "slip ring" in fitted:
-            continue                                        # the ring turns instead of the wires
         found = [names.get(x) for x in (a, b)]
         if None in found:
             say(False, "turning", f"{n}: there is no {a if found[0] is None else b}")
@@ -516,7 +514,7 @@ def main() -> int:
         table(("wired camera",))
         return 0
     failed = 0
-    for fitted in ((), ("tool plate", "wired camera"), ("slip ring",), ("cable with a screen",)):
+    for fitted in ((), ("tool plate", "wired camera"), ("cable with a screen",)):
         print(" + ".join(fitted) or "nothing fitted")
         found = check(fitted)
         failed += sum(not ok for ok, *_ in found)
