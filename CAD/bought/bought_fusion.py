@@ -22,7 +22,7 @@ import looks_fusion as looks  # noqa: E402
 import parts_fusion as pf  # noqa: E402
 
 ATTR = "bought"
-OPTIONS = ("tool plate", "camera", "wired camera", "slip ring", "boards")
+OPTIONS = ("tool plate", "wired camera", "slip ring", "boards")
 
 
 def _files():
@@ -74,7 +74,7 @@ def blacken():
     print(len(seen), "kinds of place with black screws")
 
 
-def show(options=("tool plate", "camera")):
+def show(options=("tool plate", "wired camera")):
     groups, there, hidden = pf.tagged(pf.design().rootComponent, ATTR), set(), set()
     for name, occ in groups.items():
         occ.isLightBulbOn = name not in OPTIONS or name in options

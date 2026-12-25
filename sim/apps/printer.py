@@ -48,7 +48,7 @@ CFG = tomllib.loads(Path(__file__).with_suffix(".toml").read_text(encoding="utf-
 HOTEND, PLATE, PRINT = CFG["hotend"], CFG["plate"], CFG["print"]
 GAP = 0.2   # nozzle above the surface on the first layer, mm
 TOOL = {"hotend"}       # from arm/bought.toml. Flat layers are tried with the wrist camera on; for leaning ones it comes off,
-CAMERA = {"camera"}     # because it would meet the plate
+CAMERA = {"wired camera"}     # because it would meet the plate
 
 
 def hotend(length=None):

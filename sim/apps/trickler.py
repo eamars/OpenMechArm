@@ -53,7 +53,7 @@ import tool_change  # noqa: E402
 CFG = tomllib.loads(Path(__file__).with_suffix(".toml").read_text(encoding="utf-8"))
 CUP, GRIP, PAN, HOPPER, POUR, POWDER, TRICKLE = (CFG[k] for k in ("cup", "gripper", "pan", "hopper", "pour", "powder", "trickle"))
 
-TOOL = {"gripper", "moving fingers", "camera"}  # from arm/bought.toml
+TOOL = {"gripper", "moving fingers", "wired camera"}  # from arm/bought.toml
 FINGERS = bought.boxes("gripper, finger")      # closed on the handle, in the gripper's frame
 if abs(2 * FINGERS["gripper, finger +"][0][1] - CUP["handle_w"]) > .01:
     raise SystemExit("the gripper's fingers in arm/bought.toml do not close on a handle as wide as trickler.toml's")

@@ -4,7 +4,7 @@
 # (CAD/bought/). Change a size or place here, nowhere else. What was chosen and why: docs/electrics.md.
 #
 #   on        = the last joint whose turning moves it, or "bench"
-#   fitted    = only there when this, or one of these, is fitted: "tool plate" (alone, without a tool), gripper, hotend, camera (the Wi-Fi one), "wired camera", "slip ring"
+#   fitted    = only there when this, or one of these, is fitted: "tool plate" (alone, without a tool), gripper, hotend, "wired camera", "slip ring"
 #   not_with  = left out when that is fitted ("moving fingers": a job that slides the jaws puts them in itself)
 #   box       = [[low corner], [high corner]];  cylinder = [[one end], [other end], diameter], bore = a hole through it
 #   wire      = [points along it], thick = its diameter, per_metre = grams; or stretch = a bundle of wiring.toml, which gives both
@@ -26,7 +26,7 @@ x = [0.0, 0.0, 1.0]
 z = [1.0, 0.0, 0.0]
 
 [frame.camera]              # beside the tool flange, 70 degrees round from the nozzle. It sees beside the nozzle;
-                            # with it on, the nozzle can lean 13 degrees (wired: 9) towards it before it meets the plate
+                            # with it on, the nozzle can lean 12 degrees towards it before it meets the plate
 in = "tool face"
 origin = [28.6, 61.4, 23.0]
 x = [0.1022, -0.7797, -0.6177]          # inwards and back to the flange; its sides stand along the foot's
@@ -470,7 +470,7 @@ up = [0.97592, 0.21814, 0.0]
 [[shape]]
 name = "wires, flat in the tool flange's middle, to the camera"
 on = "J6"
-fitted = ["camera", "wired camera"]
+fitted = "wired camera"
 frame = "tool face"
 thick = 1.7
 per_metre = 8.0
@@ -480,7 +480,7 @@ up = [0.0, 0.0, 1.0]
 [[shape]]
 name = "wires, flat, up beside the contact block, to the camera"
 on = "J6"
-fitted = ["camera", "wired camera"]
+fitted = "wired camera"
 frame = "tool face"
 thick = 1.7
 per_metre = 8.0
@@ -490,7 +490,7 @@ up = [-0.35837, -0.93358, 0.0]
 [[shape]]
 name = "wires, flat in the tool flange's slot, to the camera"
 on = "J6"
-fitted = ["camera", "wired camera"]
+fitted = "wired camera"
 frame = "tool face"
 thick = 1.7
 per_metre = 8.0
@@ -811,7 +811,8 @@ looks_at = [330.0, 0.0, 110.0]
 [camera.wrist]
 on = "J6"
 frame = "camera"
-fitted = ["camera", "wired camera"]
+fitted = "wired camera"
+front = 24.0                # its lens stands out further: behind this camera room is kept for a board
 [camera."bench mast"]
 on = "bench"
 at = [960.0, 630.0, 820.0]
@@ -957,30 +958,37 @@ mass = 0.002
 # ================================================================ sensors
 
 [[shape]]
-name = "camera, Wi-Fi"      # Waveshare ESP32-S3-CAM-OV5640: 37 x 37 (its drawing), 10 thick with the lens (assumed)
+name = "camera, wired"      # Arducam B0385: 38 x 38 with four holes of 2.6 mm, 34 apart (its data sheet). 4 for the parts behind it (assumed), 1.6 of board
 on = "J6"
-fitted = "camera"
+fitted = "wired camera"
 frame = "camera"
-box = [[-18.5, -18.5, -11.6], [18.5, 18.5, -1.6]]
+box = [[-19.0, -19.0, 0.4], [19.0, 19.0, 6.0]]
 mass = 0.015
 [[shape]]
-name = "camera, wired"      # RealSense D405: 42 x 42 x 23; held by two M3 in its back (its drawing)
+name = "camera, wired, lens"            # an M12 lens in its holder: 17 over the board as sold (its data sheet, summed up), 18 for a wider one (assumed)
 on = "J6"
 fitted = "wired camera"
 frame = "camera"
-box = [[-21.0, -21.0, -11.5], [21.0, 21.0, 11.5]]
-mass = 0.06
+cylinder = [[0.0, 0.0, 6.0], [0.0, 0.0, 24.0], 17.0]
+mass = 0.008
 [[shape]]
-name = "camera, wired, USB plug"         # Micro-B, in its side (its drawing); size assumed
+name = "camera, wired, room for a board behind it"      # kept free: car Ethernet, should USB not get through the wrist's wires (ADR-001). It goes on
+on = "J6"                                               # the camera's own four holes; until then four spacers stand here
+fitted = "wired camera"
+frame = "camera"
+box = [[-19.0, -19.0, -11.6], [19.0, 19.0, 0.4]]
+mass = 0.02
+[[shape]]
+name = "camera, wired, USB plug"         # four wires, JST ZH, comes out sideways behind the board (its data sheet), and the wires' first bend (assumed)
 on = "J6"
 fitted = "wired camera"
 frame = "camera"
-box = [[-6.0, -49.0, -4.0], [6.0, -21.0, 4.0]]
-mass = 0.006
+box = [[-6.0, -29.0, 0.4], [6.0, -19.0, 4.4]]
+mass = 0.002
 [[shape]]
-name = "camera bracket"     # printed in one piece, 4 thick: this behind either camera, the foot on the flange's ear, and two webs past
+name = "camera bracket"     # printed in one piece, 4 thick: this behind the camera, the foot on the flange's ear, and two webs past
 on = "J6"                   # its end (assumed). The wires come out under the foot
-fitted = ["camera", "wired camera"]
+fitted = "wired camera"
 frame = "camera"
 box = [[-12.0, -21.0, -15.6], [23.0, 12.0, -11.6]]
 mass = 0.010
@@ -988,21 +996,21 @@ mass = 0.010
 [[shape]]
 name = "camera bracket, foot"   # on the flange's ear, over the slot its wires lie in
 on = "J6"
-fitted = ["camera", "wired camera"]
+fitted = "wired camera"
 frame = "camera foot"
 box = [[40.5, -11.0, -0.3], [48.0, 11.0, 3.7]]
 mass = 0.002
 [[shape]]
 name = "camera bracket, web 1"
 on = "J6"
-fitted = ["camera", "wired camera"]
+fitted = "wired camera"
 frame = "tool face"
 box = [[-0.5, 47.0, 0.1], [7.5, 54.0, 3.7]]
 mass = 0.001
 [[shape]]
 name = "camera bracket, web 2"
 on = "J6"
-fitted = ["camera", "wired camera"]
+fitted = "wired camera"
 frame = "tool face"
 box = [[13.0, 46.9, -5.3], [20.5, 54.0, 0.1]]
 mass = 0.001

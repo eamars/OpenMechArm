@@ -31,7 +31,7 @@ import solids  # noqa: E402
 import stamp  # noqa: E402
 
 # file -> what is fitted. What is there without it goes into one of ALWAYS. The hotend here is only an outline for the simulator
-FILES = {"tool plate": {"tool plate"}, "camera": {"camera"}, "wired camera": {"wired camera"}, "slip ring": {"slip ring"},
+FILES = {"tool plate": {"tool plate"}, "wired camera": {"wired camera"}, "slip ring": {"slip ring"},
          "boards": {"boards"}}
 BENCH = ("fixed camera", "power box", "emergency stop", "hold-to-run", "controller")
 ALWAYS = {"on the base": ("bench",), "on the shoulder": ("J1",), "on the upper arm": ("J2",), "on the forearm": ("J3",),

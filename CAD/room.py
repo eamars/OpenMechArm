@@ -45,7 +45,7 @@ HELD = .3               # mm: nearer than this counts as standing on it
 SHARP, TOUCHES = 70.0, .6       # an edge whose faces turn by more than this many degrees; nearer than this, mm, a wire may rub on it
 WAY_OUT, STEP = 16.0, 1.0       # mm a tool is drawn off, and how finely that is tried
 # what stands on or in one another by design
-TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater, lower", "nozzle"), ("camera, Wi-Fi", "camera bracket"), ("camera bracket", "camera bracket, foot"), ("camera bracket, foot", "camera bracket, web 1"), ("camera bracket, foot", "camera bracket, web 2"), ("camera bracket", "camera bracket, web 1"), ("camera bracket", "camera bracket, web 2"), ("camera, wired", "camera bracket"), ("camera, wired", "camera, wired, USB plug"), ("hotend, frame", "hotend, frame, plate"),
+TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater, lower", "nozzle"), ("camera bracket", "camera bracket, foot"), ("camera bracket, foot", "camera bracket, web 1"), ("camera bracket, foot", "camera bracket, web 2"), ("camera bracket", "camera bracket, web 1"), ("camera bracket", "camera bracket, web 2"), ("camera, wired", "camera bracket"), ("camera, wired", "camera, wired, USB plug"), ("hotend, frame", "hotend, frame, plate"),
             *(("tool plate", f"tool plate, lobe {i}") for i in range(1, 10)),
             ("hotend, heater", "hotend, heater, lower"), ("hotend, heater", "hotend, heater's plug"), ("hotend, heater, lower", "hotend, heater's plug"),
             ("hotend", "hotend, fan tube"),
@@ -134,25 +134,24 @@ def mount(items):
 
 def sight(fitted, items, around):
     """What the wrist camera cannot see with this fitted."""
-    camera = next((s for s, _ in items if s["name"].startswith("camera, ")), None)
+    camera = next((c for c in bought_items.cameras(fitted) if c["name"] == "wrist"), None)
     if camera is None:
         return []
     frames, wrong = bought_items.all_frames(), []
-    looks = camera["axes"][:, 2]
-    lens = camera["at"] + looks * (camera["size"][2] / 2 + .5)
+    lens = camera["at"] + .5 * camera["look"]
     for tool, (frame, points) in SEE.items():
         if tool not in fitted:
             continue
         o, r = frames[frame]
         for p in points:
             to = o + r @ np.array(p) - lens
-            off = np.degrees(np.arccos(to @ looks / np.linalg.norm(to)))
+            off = np.degrees(np.arccos(to @ camera["look"] / np.linalg.norm(to)))
             if off > VIEW:
-                wrong.append(f"{camera['name']} sees a point of the {tool}'s work only {off:.0f}° off the middle of its picture")
+                wrong.append(f"the wrist camera sees a point of the {tool}'s work only {off:.0f}° off the middle of its picture")
             ray = solids.cylinder(lens, lens + to * .98, 1.0)
             hit = cuts(ray, around + [(s["name"], o_, bound(o_)) for s, pieces in items for o_ in pieces], .01)
             if hit:
-                wrong.append(f"{camera['name']} cannot see the {tool}'s work at {p}: {hit.split(' (')[0]} is in the way")
+                wrong.append(f"the wrist camera cannot see the {tool}'s work at {p}: {hit.split(' (')[0]} is in the way")
     return wrong
 
 
