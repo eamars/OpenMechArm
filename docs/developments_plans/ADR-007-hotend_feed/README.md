@@ -6,12 +6,13 @@
 
 ## The owner's direction (2026-12-26)
 
-- **The hotend stays a Rapido.** Its nozzle is held by pins from the heatsink, so a push on the nozzle goes into the heatsink and not into the thin tube above the heater. None of the one-piece units below has that; the owner puts it down to a patent.
-- **The tool is a mount that takes more than one printhead.** Its metal carries a pattern, and a printed adapter joins that pattern to whichever extruder and hotend are tried. Nearly every printhead is made to hang on a printer's carriage, so there are patterns to reuse.
-- **The same tool also takes the extruder away from it,** with only hotend and fans on the adapter. That adapter is the simpler one.
+- **Two printheads, and the tool is designed for both:** an Orbiter v3.5 as it comes, extruder and hotend in one piece on the tool; and a Rapido alone, its extruder away from the tool.
+- **Why the Rapido:** its nozzle is held by pins from the heatsink, so a push on the nozzle goes into the heatsink and not into the thin tube above the heater. None of the one-piece units below has that; the owner puts it down to a patent.
+- **Today's design in two pieces is discarded:** the LGX Lite on top of the Rapido, with its plate, its duct and the holder of its board. It stands in the simulator only until the new tool takes its place.
+- **Both hang on the same milled part.** Its metal carries a pattern, and a printed adapter joins that pattern to the printhead. Nearly every printhead is made to hang on a printer's carriage, so there are patterns to reuse, and other printheads can follow with another adapter.
 - **The filament's tube is in the simulation** when the next print is rehearsed.
 
-So no single unit is chosen now. What was collected on 2026-12-26 from the makers' pages follows, as what the adapters may have to carry. Nothing of the hotend tool is bought.
+What was collected on 2026-12-26 from the makers' pages follows, with the figures of both. Nothing of the hotend tool is bought.
 
 ## What the arm asks
 
@@ -65,7 +66,7 @@ A line from the spool to the tool is there whichever way is chosen (owner, 2026-
 
 ## Where the collected figures alone pointed
 
-Written before the owner named the Rapido's held nozzle as what counts. With that, the one-piece units fall away, and the second and third way below are the two the tool has to take.
+Written before the owner's direction. Of the three ways below the tool takes the first and the third; the second, today's pair, is discarded.
 
 
 1. **Orbiter v3.5.** One piece with a face of four M3, 36.5 mm wide, slender at the nozzle, at least 20 g lighter than today's pair and with its heatsink's fan and a filament sensor in it. Its motor and its sensor suit the tool's board as it is. Against it: 72 W instead of 115. A line of 0.4 x 0.2 mm at 60 mm/s is under 5 mm³/s, and it is rated for 30 to 40, so that is no loss for this arm. To be checked: its motor stands 42 mm beside the nozzle and about 23 mm up, which is close under a lean of 30 degrees; it has to point away from the lean.
