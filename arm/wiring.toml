@@ -13,6 +13,7 @@
 # arm/cables.py fails while the two do not say the same.
 
 tails = 50.0                # mm more at each end of each piece, to reach its plug
+# A line that goes on past its last stretch says where to and along what, by names in arm/bought.toml: a wire's own length counts, or a box's longest side.
 
 # ---- wire. copper mm2, outside mm, strand = one strand's diameter, mm (decides how long it survives twisting)
 [kind."16 AWG soft"]        # silicone, 252 strands (sellers' lists)
@@ -302,6 +303,9 @@ through = ["J4", "J5", "J6"]
 whole = true
 turns = 6
 from = "plug at the forearm"
+to = "wrist camera"
+along = ["wires, flat in the tool flange's middle, to the camera", "wires, round under the contact block, to the camera", "wires, flat, up beside the contact block, to the camera",
+         "wires, flat in the tool flange's slot, to the camera", "wires, through the bracket's window, to the camera"]
 [[line]]
 name = "wrist camera's 5 V"
 side = "control"
@@ -315,6 +319,9 @@ steady = 0.2                # Arducam B0385, its sheet: 200 mA at most
 peak = 0.2
 from = "plug at the forearm"
 plugs = ["Micro-Fit 3.0", "ZH 1.5"]
+to = "wrist camera"
+along = ["wires, flat in the tool flange's middle, to the camera", "wires, round under the contact block, to the camera", "wires, flat, up beside the contact block, to the camera",
+         "wires, flat in the tool flange's slot, to the camera", "wires, through the bracket's window, to the camera"]
 [[line]]
 name = "wrist USB, sleeve in the wrist"   # over the pair and the 5 V, in the same way
 side = "control"
@@ -333,17 +340,35 @@ whole = true
 turns = 6
 signal = true
 plugs = ["GH 1.25"]
+to = "wrist camera"
+along = ["wires, flat in the tool flange's middle, to the camera", "wires, round under the contact block, to the camera", "wires, flat, up beside the contact block, to the camera",
+         "wires, flat in the tool flange's slot, to the camera", "wires, to the wrist camera's trigger"]
 [[line]]
-name = "shoulder cameras' USB"              # a pair each; they leave the bundle on the shoulder bracket, past J1's bore
+name = "shoulder camera's USB, open side"    # they leave the bundle on the shoulder bracket, past J1's bore, and go up the yoke
 unless = "cable with a screen"
 side = "control"
 kind = "28 AWG Teflon"
-count = 4
+count = 2
 through = ["bench", "J1"]
 whole = true
 turns = 6
 from = "plug behind the base"
 before = 100.0
+to = "shoulder camera, open side"
+along = ["camera yoke, root", "camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, open side", "camera yoke, post, open side", "shoulder camera, open side, neck"]
+[[line]]
+name = "shoulder camera's USB, upper arm's side"
+unless = "cable with a screen"
+side = "control"
+kind = "28 AWG Teflon"
+count = 2
+through = ["bench", "J1"]
+whole = true
+turns = 6
+from = "plug behind the base"
+before = 100.0
+to = "shoulder camera, upper arm's side"
+along = ["camera yoke, root", "camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, upper arm's side", "camera yoke, post, upper arm's side", "shoulder camera, upper arm's side, neck"]
 [[line]]
 name = "shoulder camera's 5 V, open side"
 unless = "cable with a screen"
@@ -359,6 +384,8 @@ peak = 0.2
 from = "plug behind the base"
 before = 100.0
 plugs = ["Micro-Fit 3.0", "ZH 1.5"]
+to = "shoulder camera, open side"
+along = ["camera yoke, root", "camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, open side", "camera yoke, post, open side", "shoulder camera, open side, neck"]
 [[line]]
 name = "shoulder camera's 5 V, upper arm's side"
 unless = "cable with a screen"
@@ -374,6 +401,8 @@ peak = 0.2
 from = "plug behind the base"
 before = 100.0
 plugs = ["Micro-Fit 3.0", "ZH 1.5"]
+to = "shoulder camera, upper arm's side"
+along = ["camera yoke, root", "camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, upper arm's side", "camera yoke, post, upper arm's side", "shoulder camera, upper arm's side, neck"]
 [[line]]
 name = "shoulder cameras' USB, sleeves"     # one for each camera, in the same way
 unless = "cable with a screen"

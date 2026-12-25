@@ -911,7 +911,7 @@ wires = [["USB 3.1", "in.1"], ["USB 3.2", "in.2"], ["USB 3.3", "in.3"], ["USB 3.
 is = "the end with the USB A plug of the cable that comes with the camera, cut to 0.3 m"
 [[cable]]
 name = "shoulder camera's USB, open side"
-line = "shoulder cameras' USB"
+line = "shoulder camera's USB, open side"
 ends = ["plug behind the base, shoulder camera, open side", "shoulder camera, open side"]
 wires = [["on.2", "USB.2"], ["on.3", "USB.3"]]
 [[cable]]
@@ -926,7 +926,7 @@ wires = [["USB 1.1", "in.1"], ["USB 1.2", "in.2"], ["USB 1.3", "in.3"], ["USB 1.
 is = "the end with the USB A plug of the cable that comes with the camera, cut to 0.3 m"
 [[cable]]
 name = "shoulder camera's USB, upper arm's side"
-line = "shoulder cameras' USB"
+line = "shoulder camera's USB, upper arm's side"
 ends = ["plug behind the base, shoulder camera, upper arm's side", "shoulder camera, upper arm's side"]
 wires = [["on.2", "USB.2"], ["on.3", "USB.3"]]
 [[cable]]

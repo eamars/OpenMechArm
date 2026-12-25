@@ -91,8 +91,8 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 - **How:** the end of the camera's own cable comes from the Jetson, 0.3 m, to a plug behind the base. From there on it is four thin wires: the twisted pair and the camera's 5 V, with a piece of sleeve over them in each joint, between its two holds. The wrist's have one more plug beside the forearm board, so that the part that wears first comes out by itself.
 - **It has to be fast USB:** a camera sends 30 to 60 Mbit/s, and the slower kind carries 12.
 - **The wires fit.** The fullest bore is 38 % full; 45 % is allowed.
-- **The signal should get through, by our sum.** At worst it arrives 270 mV high, and 210 where the wires lie very unevenly; USB asks for 150 (`python docs/developments_plans/ADR-001-hardware_stack/usb-line.py`). With poor parts it is 190, but with poor parts and very uneven wires 138, which fails. For the earlier line, with a screen as far as the forearm, a second reader put every assumption at its worst together and got 75 to 122: that failed too.
-- **So we stay on the good side:** the Jetson stands right behind the base, where J1 never points. That makes the line 2.4 m instead of 3.6.
+- **The signal should get through, by our sum.** At worst it arrives 260 mV high, and 180 where the wires lie very unevenly; USB asks for 150 (`python docs/developments_plans/ADR-001-hardware_stack/usb-line.py`). With poor parts it is 170, but with poor parts and very uneven wires only 100, which fails. That is the worst of sixty ways, each up to 10 cm longer or shorter than drawn. For the earlier line, with a screen as far as the forearm, a second reader put every assumption at its worst together and got 75 to 122: that failed too.
+- **So we stay on the good side:** the Jetson stands right behind the base, where J1 never points. That makes the line 2.6 m instead of 3.8.
 - **Tried and dropped: a USB hub at the forearm,** to cut the line in two. The parts at the ends decide, not the length, so it would gain about 30 mV for one more board.
 
 **Why no screen**

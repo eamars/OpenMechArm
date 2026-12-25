@@ -202,7 +202,7 @@ def whole(text, say):
                 say(False, "missing", f"{name}: its two resistors belong at the {first} and at {last.replace("'s", '') if w.get('calls') else 'the ' + last}")
         elif not (w.get("earth") or w.get("signal") or "to_its_lug" in w or "USB" in name or w.get("kind") == "sleeve"):
             say(False, "missing", f"{name}: neither power with its return, nor CAN, nor earth")
-        if w.get("turns", TURNS) < TURNS or "USB, to" in name and "turns" not in w:
+        if w.get("turns", TURNS) < TURNS or "USB" in name and w.get("kind") == "28 AWG Teflon" and "turns" not in w:
             say(False, "missing", f"{name}: {w.get('turns', 0):g} turns in 100 mm make no twisted pair; {TURNS} at least")
         way = next(q for q in text["line"] if q["name"] == w["taps"]).get("through", []) if "taps" in w else way
         for j in w.get("feeds", []) + w.get("calls", []):
@@ -370,6 +370,11 @@ def pieces(w, text, items):
         if stops or n == way[-1]:
             out.append((start, ENDS[n], run + tail))
             start, run = None, 0.0
+    if "along" in w:
+        import bought
+        named = {s["name"]: s for s in bought.shapes(("wired camera", "boards"))}
+        more = sum(length([named[n]]) if "points" in named[n] else max(named[n]["size"]) for n in w["along"])
+        out[-1] = (out[-1][0], w["to"], out[-1][2] + more)
     return out
 
 

@@ -1,10 +1,10 @@
 """Does USB 2.0 high speed reach the wrist camera? A sum over the way there: the end of the camera's own cable, plugs, and the loose pair of wires through the arm.
 
-Run:  python docs/developments_plans/ADR-001-hardware_stack/usb-line.py          two seconds
+Run:  python docs/developments_plans/ADR-001-hardware_stack/usb-line.py          ten seconds
 
 480 Mbit/s of random bits are sent through the line's own losses and echoes. Printed: how high the signal still stands in the middle of the
 worst bit, against the 150 mV that USB 2.0 asks at the receiver. The loose pair's impedance changes every 6 to 25 cm with what lies beside it: the worst
-of twelve such ways counts. Good parts: 5 pF at each end, a full 400 mV sent. Poor parts: 8 pF, 360 mV. Every plug 1 pF. All assumed.
+of sixty such ways counts, each up to 10 cm longer or shorter than drawn. Good parts: 5 pF at each end, a full 400 mV sent. Poor parts: 8 pF, 360 mV. Every plug 1 pF. All assumed.
 The verdict is for good parts and 90 to 110 ohm; the others show how much there is in hand.
 
 Then the same with the way back, a cable with a screen as far as the forearm; and what a step on the 48 V beside a bare pair does to it. What the joints
@@ -22,6 +22,7 @@ import wiring  # noqa: E402
 
 ASKED = 150.0                                       # mV, USB 2.0's receiver
 LEAD = 0.3                                          # m of the camera's own cable, from the Jetson to the plug behind the base (arm/cables.toml)
+CUT = 0.1                                           # m that the loose pair comes out longer or shorter than drawn, at most (assumed)
 BIT, STEPS, N = 1 / 480e6, 32, 2 ** 14
 LIGHT, MU, COPPER = 2.998e8, 4e-7 * np.pi, 5.8e7
 f = np.fft.rfftfreq(N, BIT / STEPS)
@@ -70,13 +71,14 @@ def lengths():
     return cut("wrist USB, to the forearm"), cut("wrist USB, to the camera")
 
 
-def bare(near, pair, lead, sent, wire, farad, low, high, tries=12):
+def bare(near, pair, lead, sent, wire, farad, low, high, tries=60):
     """mV left, at worst and at best: `lead` metres of the camera's own cable, a plug, and the loose pair with another plug at the forearm."""
     rng, plug, left = np.random.default_rng(3), across(1e-12), []
     for _ in range(tries if low != high else 1):
         way, done, joined = [across(farad), line(90, 2.3, wire, 1.5, .002, lead), plug], 0.0, False
-        while near + pair - done > .001:
-            piece = min(near + pair - done, rng.uniform(.06, .25))
+        cut = rng.uniform(-CUT, CUT)
+        while near + pair + cut - done > .001:
+            piece = min(near + pair + cut - done, rng.uniform(.06, .25))
             way.append(line(rng.uniform(low, high), 1.7, .42, 1.8, .001, piece))
             done += piece
             if done >= near and not joined:                             # the plug at the forearm
@@ -109,7 +111,8 @@ def main() -> int:
                       f"{low} to {high} ohm: {worst:.0f} to {best:.0f} mV of {ASKED:.0f} asked")
     print("The way back, a cable with a screen as far as the forearm:")
     for parts, wire, farad, sent in (good, poor):
-        high = [eye(across(farad), line(90, 2.3, wire, 1.5, .002, lead + near), plug, line(ohm, 1.7, .42, 1.8, .001, pair), plug, across(farad), sent_mv=sent) for ohm in (80, 95, 110, 125)]
+        high = [eye(across(farad), line(90, 2.3, wire, 1.5, .002, lead + near), plug, line(ohm, 1.7, .42, 1.8, .001, pair + cut), plug, across(farad), sent_mv=sent)
+                for ohm in (80, 95, 110, 125) for cut in (-CUT, 0, CUT)]
         print(f"        {parts} parts, Jetson behind the base: {min(high):.0f} to {max(high):.0f} mV")
     print("Beside a 48 V wire that jumps by 1 V:")
     for apart in (2.2, 6.0):

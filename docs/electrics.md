@@ -60,23 +60,24 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 - **Life asked: 5,000 full swings,** in the sum and in the twist test alike. No cable maker found rates a cable for this much twist: the best, [igus' CFROBOT8.PLUS](https://www.igus.com/product/CFROBOT8_PLUS), stands 360° per metre each way, five million times. So the wires are loose and the test decides.
 - **The cameras' USB runs without a screen from the base on,** as twisted pairs of the same thin wires, each with its 5 V (decided for the owner, 2026-12-26). The signal arrives about as strong as through a cable, by sum, and no special cable has to be found. Noise that hits both wires alike is the risk, and only the bench shows it ([why, with figures](developments_plans/ADR-001-hardware_stack/README.md#3-the-wrist-cameras-way)).
 - **The way back is a cable with a wound screen,** 2.5 mm across at most: a braid cannot give way when the cable twists. The bores keep its room, and `python arm/wiring.py` checks that.
-- **Every pair is twisted alike, the cameras' and the CAN lines': 6 turns in 100 mm, 5 to 7 anywhere.** That keeps the line even: the two wires touch all along and do not open in the tight bends. A pair that is snug in one place and loose in the next throws part of the signal back. By sum 213 mV then arrive at the wrist camera instead of 270, and with poor parts too little.
+- **Every pair is twisted alike, the cameras' and the CAN lines': 6 turns in 100 mm, 5 to 7 anywhere.** That keeps the line even: the two wires touch all along and do not open in the tight bends. A pair that is snug in one place and loose in the next throws part of the signal back. By sum 180 mV then arrive at the wrist camera instead of 260, and with poor parts too little.
 - **CAN pairs are twisted, not screened, on the arm.** A screen is the first thing to break when a cable twists. They start at the control board on the base plate, so none runs beside the mains.
 
 **Does a joint's turning twist its wires too much?** No, by sum, at none of the six. J4 comes nearest, in a print with something in the way. How far the joints turn: `python sim/turns.py`. How long wires last: `python arm/wiring.py` and [`jobs.py`](developments_plans/ADR-004-slip_rings/jobs.py), good to a factor of ten at best.
 
 | Joint | Free length | Twist at the end of travel | Full swings, 5,000 asked | Hardest everyday job, how often | Print with something in the way, how often | Verdict |
 |---|---|---|---|---|---|---|
-| J1 | 109 mm | 1,422° per metre | 12,841 | 624,000 | 343,000 | enough |
-| J2 | 132 mm | 697° | 26,209 | 512,000 | 20,000 | enough |
-| J3 | 116 mm | 1,293° | 18,362 | 369,000 | 226,000 | enough |
-| J4 | 124 mm | 1,371° | 32,063 | 73,000 | 180 | enough, held before their bend |
-| J5 | 114 mm | 939° | 10,688 | 49,000 | 1,900 | enough |
-| J6 | 135 mm | 1,259° | 9,390 | 46,000 | 2,400 | enough |
+| J1 | 118 mm | 1,308° per metre | 15,503 | 687,000 | 503,000 | enough |
+| J2 | 132 mm | 694° | 75,221 | 517,000 | 201,000 | enough |
+| J3 | 116 mm | 1,294° | 18,602 | 369,000 | 233,000 | enough |
+| J4 | 121 mm | 1,405° | 30,039 | 68,000 | 170 | enough, held before their bend |
+| J5 | 116 mm | 920° | 11,914 | 55,000 | 2,300 | enough |
+| J6 | 114 mm | 1,497° | 11,784 | 57,000 | 3,600 | enough |
 
 - **Why J4:** such a print turns it a whole turn back 234 times in three hours.
 - **A bend that turns wears wires more than the twist does.** So a printed clamp in wrist bracket 1's hole holds J4's before their 6 mm bend. Held only behind it they would last 7,600 full swings, and 40 such prints. The clamp has to grip: wires that turn in it bend as before.
-- **A sleeve covers thin wires only between the two holds of a joint,** a piece for each joint: the safety line's and the cameras'. There the 48 V moves beside them. In the holds they lie bare, so that the hold grips the wires. A hold on the sleeve would let them turn on inside it, into the next bend: at J4 they would last some 40 of the hardest prints instead of 180, by sum. Gripped they last 18,000 full swings or more at every joint.
+- **A sleeve covers thin wires only between the two holds of a joint,** a piece for each joint: the safety line's and the cameras'. There the 48 V moves beside them. In the holds they lie bare, so that the hold grips the wires. A hold on the sleeve would let them turn on inside it, into the next bend: at J4 they would last some 40 of the hardest prints instead of 170, by sum. Gripped they last longer than the thick wires at every joint, 14,000 full swings or more.
+- **At J6 the cable tie on the contact block holds the wrist camera's six wires too.** They bend out of the bore right in front of it. Without that tie the bend would turn: they would last some 300 full swings instead of 14,000. The two 24 V wires lie outermost under the tie and the camera's in the hollow between them.
 - **Beyond the holds nothing rubs:** the front hold of each joint and the back hold of the next sit on the same link, and `python arm/wiring.py` fails if they do not.
 
 ## Data

@@ -177,6 +177,8 @@ def check(folder=HERE):
         pieces = wiring.pieces(w, wires, items)
         want = w["count"] * len(pieces) if "count" in w else 2
         have = len(mine) if w.get("sheathed") else sum(map(number, mine))
+        for n in sorted({n for c in mine for n in c["ends"] if "camera" in n and "plug" not in n} - {w.get("to")}):
+            say(False, "wiring.toml", f"{w['name']} goes on to the {n}, and its length does not: it needs `to` and `along`")
         if have != want:
             say(False, "wiring.toml", f"{w['name']}: {want} wires in it, {have} in the cables")
         if pieces:
