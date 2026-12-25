@@ -24,6 +24,7 @@ CHECKS = [
     ("wiring: fuses, heat, bores, bends, wear", ["arm/wiring.py"]),
     ("every cable from pin to pin, and no plug does harm in a wrong socket", ["arm/cables.py"]),
     ("our own boards: circuit, copper, room in the arm", ["Hardware/boards/check.py"]),
+    ("every processor has the pins its firmware needs", ["Firmware/pins.py"]),
     ("the CAN lines: numbers, sizes, load", ["arm/buses.py"]),
     ("the control board's firmware on simulated joints", ["sim/bus_check.py"]),
     ("the watch: a wrong leader, broken gates, false alarms", ["sim/watch_check.py"]),
