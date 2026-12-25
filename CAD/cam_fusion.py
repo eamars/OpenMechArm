@@ -382,7 +382,7 @@ def work(name, log):
     """The next piece of work. After "NEW CALL" the script has to end before it goes on."""
     began, folder = time.time(), OUT / slug(name)
     job = json.loads((folder / "job.json").read_text(encoding="utf-8"))
-    mark = hashlib_of(job)
+    mark = job["mark"]
     doc = document(name)
     cam = cam_of(doc)
     here = [s for s in cam.setups if s.name.startswith(name + " ") and s.name[len(name) + 1:len(name) + 2].isdigit()]
@@ -430,13 +430,8 @@ def work(name, log):
     return write_out(cam, job, folder, began, log)
 
 
-def hashlib_of(job):
-    import hashlib
-    return hashlib.md5(json.dumps(job, sort_keys=True).encode()).hexdigest()
-
-
 def write_out(cam, job, folder, began, log):
-    post, mark = folder / "numbers.cps", hashlib_of(job)
+    post, mark = folder / "numbers.cps", job["mark"]
     post.write_text(POST, encoding="ascii")
     kept = folder / "times.json"
     times = json.loads(kept.read_text(encoding="utf-8")) if kept.exists() else {}

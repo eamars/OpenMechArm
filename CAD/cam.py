@@ -7,7 +7,8 @@
   python CAD/cam.py show [part]     draws what each clamping cuts and how the part is held (out/making/<part>/<part>.png)
 
 What the check looks for, move by move: the tool in the part, the tool or its holder in a jaw, the holder in the metal, an end mill driven straight
-down into metal, more metal taken than planned. And at the end: metal left standing, and how much metal each jaw touches.
+down into metal, more metal taken than planned. And at the end: metal left standing, faces that were only roughed, and how much metal each jaw touches.
+A part whose paths are missing or out of date is named and counted, and the others are still checked.
 Feeds and speeds are ours, for a small mill with a 10 000 rpm spindle (assumed). The shop chooses its own; docs/making.md says what the result is good for.
 """
 
@@ -28,6 +29,8 @@ from pathlib import Path
 
 import numpy as np
 from scipy import ndimage
+from scipy.cluster.hierarchy import fcluster, linkage
+from scipy.spatial import cKDTree
 
 import mill
 import solids
@@ -250,6 +253,8 @@ def plan(name):
                     step["expr"] |= dict(boundaryMode="'selection'", boundaryContainment="'inside'", boundaryOffset="0mm")
         out["clampings"].append(dict(name=f"{name} {number}, from {c['up']}", up=c["up"], right=c["right"], side=c["from"], held=c["held"], jaw=c.get("jaw", []), rest=c.get("rest", []), board=c.get("board", []), stays=c.get("stays", False), steps=steps) | {k: c[k] for k in ("screw", "bored") if k in c})
     out["tools"] = {t: tool(t, metal) | dict(chuck=holder(tool(t)["holder"])) for c in out["clampings"] for t in [s["tool"] for s in c["steps"]]}
+    cuts = {k: v for k, v in out.items() if k != "step"} | dict(clampings=[{k: v for k, v in c.items() if k not in ("side", "held")} for c in out["clampings"]])
+    out["mark"] = hashlib.md5(json.dumps(cuts, sort_keys=True).encode()).hexdigest()        # tool paths belong to it. Other words for the same cuts leave it as it is
     folder = OUT / slug(name)
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "job.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
@@ -452,11 +457,70 @@ def turn(block, up, right):
     return view[tuple(slice(None, None, 1 if a[k] > 0 else -1) for a, k in zip(axes, order))], np.array(axes)
 
 
-def check(name):
+def only_roughed(tri, job, folder):
+    """Faces that no finishing tool has touched, as [(mm2, middle)], largest first. A roughing cut leaves 0.2 to 0.3 mm on every face, less than the grid can show."""
+    cross = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    area = np.linalg.norm(cross, axis=1) / 2
+    tri, cross, area = (v[area > 1e-6] for v in (tri, cross, area))
+    many = np.maximum(np.ceil(area).astype(int), 1)                       # a point for each mm2
+    i = np.repeat(np.arange(len(tri)), many)
+    a, b = ((.5 + np.arange(len(i)) * k) % 1 for k in (.7548776662, .5698402910))      # spread evenly
+    a, b = np.where(a + b > 1, 1 - a, a), np.where(a + b > 1, 1 - b, b)
+    at = tri[i, 0] + a[:, None] * (tri[i, 1] - tri[i, 0]) + b[:, None] * (tri[i, 2] - tri[i, 0])
+    normal, each = (cross / (2 * area[:, None]))[i], (area / many)[i]
+    lean = np.abs(normal @ np.array([unit(c["up"]) for c in job["clampings"]]).T)
+    off = np.where(((lean > .999) | (lean < .02)).all(1), .12, .6)[:, None] * normal          # a slanted face is cut in steps, so it is looked at from further off
+    q = np.concatenate([at + off, at - off])                            # one of the two lies in the part, where no tool goes: the other has to be cut
+    lo, hi = np.array(job["block"])
+    left = ((q > lo) & (q < hi)).all(1)
+    runs = []
+    for number, c in enumerate(job["clampings"], 1):
+        axes = np.array([unit(c["right"]), np.cross(unit(c["up"]), unit(c["right"])), unit(c["up"])])
+        for k, step in enumerate(c["steps"], 1):
+            file, t = folder / f"{number}-{k}.path", job["tools"][step["tool"]]
+            if step["strategy"] != "adaptive" and file.exists():
+                p = moves(file, .5 if t["d"] >= 6 else .25)[0]
+                level = np.ceil(p[:, 2] / .05 - 1e-6) * .05
+                runs.append((len(np.unique(level)), t, p, level, q @ axes.T))
+    for _, t, p, level, mine in sorted(runs, key=lambda r: r[0]):
+        r, slope = t["d"] / 2 + .005, 1 / math.tan(math.radians(t["tip"] / 2)) if 0 < t["tip"] < 180 else 0.0
+        for z in np.unique(level):
+            left &= ~np.roll(~left, len(at))                            # cut on one side is done
+            todo = np.flatnonzero(left & (mine[:, 2] >= z - .001))
+            if len(todo):
+                far = cKDTree(p[level == z, :2]).query(mine[todo, :2], distance_upper_bound=r)[0]
+                left[todo[far <= (np.minimum(r, (mine[todo, 2] - z) / slope + .02) if slope else r)]] = False
+    left = left[:len(at)] & left[len(at):]
+    at, each = at[left], each[left]
+    if len(at) < 2:
+        return []
+    group = fcluster(linkage(at[:9000], "single"), 4.0, "distance")
+    return sorted(((float(each[:9000][group == g].sum()), at[:9000][group == g].mean(0).round(1).tolist()) for g in np.unique(group)), reverse=True)
+
+
+class NotNow(Exception):
+    """Why a part cannot be checked: `state` for the last line, and the reason in words."""
+    def __init__(self, state, why):
+        super().__init__(why)
+        self.state = state
+
+
+def current(name):
+    """The plan and the times of its tool paths, if the paths belong to the plan and the plan to the part as it is drawn now."""
     folder = OUT / slug(name)
+    if not (folder / "job.json").exists() or not (folder / "times.json").exists():
+        raise NotNow("without tool paths", "no tool paths here. Only Fusion makes them, and they are not kept in git (docs/making.md)")
     job, times = (json.loads((folder / f).read_text(encoding="utf-8")) for f in ("job.json", "times.json"))
     if job["print"] != hashlib.md5(step_file(name).read_bytes()).hexdigest():
-        raise SystemExit(f"{name}: its STEP file has changed since the plan was made")
+        raise NotNow("out of date", "its STEP file has changed since the plan was made")
+    if times["job"] != job["mark"]:
+        raise NotNow("out of date", "its plan has changed since the tool paths were made")
+    return job, times
+
+
+def check(name):
+    folder = OUT / slug(name)
+    job, times = current(name)
     shape = solids.step(step_file(name))
     tri = mill.triangles(shape)
     lo, hi = np.array(job["block"])
@@ -559,6 +623,11 @@ def check(name):
     for skin in skins:
         if len(skin["points"]) * G * G > 4:
             bad.append(f"{skin['words']}, {len(skin['points']) * G * G:.0f} mm2 about {skin['points'].mean(0).round(1).tolist()}")
+    for area, at in only_roughed(tri, job, folder):
+        if area >= 50:
+            bad.append(f"only roughed, 0.2 mm or more still on it: {area:.0f} mm2 about {at}")
+        elif area >= 10:
+            rows.append(f"  note: only roughed, 0.2 mm or more still on it: {area:.0f} mm2 about {at}")
     grown = tuple(np.round((hi - lo) / V).astype(int))
     solid = mill.voxels(shape, lo, grown)
     for what, cells in (("left standing", block & ~ndimage.binary_dilation(solid)), ("missing", ndimage.binary_erosion(solid, border_value=1) & ~block)):
@@ -587,7 +656,9 @@ def show(name):
     import matplotlib.pyplot as plt
     import vtk
     from vtk.util.numpy_support import numpy_to_vtk, vtk_to_numpy
-    folder = OUT / slug(name)
+    folder, _ = OUT / slug(name), current(name)
+    if not (folder / "stages.npz").exists():
+        raise NotNow("not checked yet", "nothing to draw before `python CAD/cam.py check` has cut it")
     job, kept = json.loads((folder / "job.json").read_text(encoding="utf-8")), np.load(folder / "stages.npz")
     lo, before, views = kept["lo"], np.ones_like(kept["after1"]), []
 
@@ -713,8 +784,12 @@ def said(job):
     what, name = job
     text = io.StringIO()
     with contextlib.redirect_stdout(text):
-        bad = dict(plan=plan, check=check, show=show)[what](name)
-    return text.getvalue(), what == "check" and bool(bad)
+        try:
+            state = "failed" if dict(plan=plan, check=check, show=show)[what](name) and what == "check" else "passed"
+        except NotNow as e:
+            state = e.state
+            print(f"{name}: {e}\n  Verdict: {state}")
+    return text.getvalue(), state
 
 
 def main():
@@ -724,16 +799,18 @@ def main():
         print("Fusion:", "; ".join(wrong) if wrong else "ours, the same program, no new crash report")
         return 1 if wrong else 0
     what, names = sys.argv[1], sys.argv[2:] or [p["name"] for p in tomllib.loads((HERE / "clampings.toml").read_text(encoding="utf-8")).values()]
-    failed = 0
+    wrong, states = [], {}
     if what == "check":
         wrong = tried()
         print("Tried on four moves with a known answer:", "; ".join(wrong) if wrong else "right")
-        failed += bool(wrong)
     with ProcessPoolExecutor(min(6, len(names))) as pool:
-        for text, bad in pool.map(said, [(what, n) for n in names]):
+        for name, (text, state) in zip(names, pool.map(said, [(what, n) for n in names])):
             print(text, flush=True)
-            failed += bad
-    return 1 if failed else 0
+            states.setdefault(state, []).append(name)
+    if what == "check":
+        print("; ".join(f"{len(states.get(k, []))} {k}" + (f" ({', '.join(states[k])})" if k in states and k != "passed" else "")
+                        for k in ("passed", "failed", "out of date", "without tool paths") if k in states or k != "without tool paths"))
+    return 1 if wrong or set(states) - {"passed"} else 0
 
 
 if __name__ == "__main__":

@@ -11,16 +11,18 @@ How a part is cut stays the shop's business. What this page is for: can the part
    Take Fusion first, as [`AGENTS.md`](../AGENTS.md) says; without that the script does nothing. After every call, `python CAD/cam.py fusion` says whether Fusion is still the same program and has left no crash report. If it is not, stop there.
    Fusion goes on calculating after a call has ended, and breaks when the part is taken away meanwhile. So the script never undoes or replaces anything, and closes a document only after 15 quiet seconds. It does not start while somebody else's document has unsaved changes.
    Tried on 2026-12-25, after two crashes that morning: the base top three times and the forearm's end wall once, without a crash and with the same tool paths to the last digit. Four clean runs say little by themselves, as about thirty had gone well that morning too. What counts is that neither thing that broke Fusion can happen any more: an error that undoes the script, and a part replaced in its document.
-3. `python CAD/cam.py check` cuts the blocks and ends in pass or fail, all parts in about ten seconds. `python CAD/cam.py show` draws a picture of each: `out/making/base-top/base-top.png`.
+3. `python CAD/cam.py check` cuts the blocks and ends in pass or fail for each part, all of them in about a quarter of a minute. The last line counts them, also those whose drawing or plan has changed since their paths were made. `python CAD/cam.py show` draws a picture of each: `out/making/base-top/base-top.png`.
 
-It fails when a tool cuts into the part, a tool or its holder meets a jaw, a holder meets the metal, an end mill is driven straight down, a pass takes far more than planned, a jaw hardly touches, metal is left standing, or a thin skin is left on a flat face. It tries itself on four moves with a known answer first.
+It fails when a tool cuts into the part, a tool or its holder meets a jaw, a holder meets the metal, an end mill is driven straight down, a pass takes far more than planned, a jaw hardly touches, metal is left standing, a thin skin is left on a flat face, or 50 mm² or more in one place were only roughed. Less than that is a note. It tries itself on four moves with a known answer first.
+
+**In a fresh copy of the repo** step 1 runs, and so does `python CAD/machining.py`, which checks sides, corners and drill reach from the drawings alone. Steps 2 and 3 do not: the tool paths are not in git, and only Fusion makes them (tried on Windows only). Until then the check says "without tool paths" for every part and does not pass.
 
 **What it does not tell:** chatter, how much a part springs when it is let go, the finish, and what a shop charges. Feeds are ours, for a small mill of 10 000 rpm. The time to clamp and find zero is not in the minutes; we count 10 min a clamping, a guess. Where a tool cuts over a hollow left by an earlier clamping, its force comes out too high, never too low.
 
 ## Three rules it taught
 
 - **A part held in a vice needs its second side anyway.** The vice has to hold something, and what it held is still there when the first side is done. So the second clamping is not there for a skim: it takes off the 3 to 13 mm the jaws had.
-- **A flat plate can do without,** if it is as thick as the plate on sale and has holes of its own for screws. Strap it down, make the holes, screw it down through them, take the straps off, cut the outline. It never moves, so it counts as one clamping. The base plate and the base top are made that way.
+- **A flat plate can do without,** if it is as thick as the plate on sale and has holes of its own for screws. Strap it down, make the holes, screw it down through them, take the straps off, cut the outline. It never moves, so it counts as one clamping. The base plate, the base top and the tool holder's foot are made that way.
 - **Seats come last, lying on a milled face.** The part is laid on a face cut in the same clamping as the faces the seat has to be true to, never on the plate's supplied face.
 
 ## Clampings
@@ -48,10 +50,11 @@ Approved by the master coordinator for the owner, who may change any of them. Wr
 | | 2. Over the back: where J6 goes in | Vice, on the sides of the plate for J6. It lies on that plate's milled front | mill 20, standing 98 mm out | 1 | yes |
 | | 3. Over the front: J6's screws, the opening | Vice, on the plate for J5 and the stock under it | mill 20, 10; drill 3.8, 3.4; ream 4 | 5 | yes |
 | | 4. Over the underside: the seat on J5, the zero pin's slot | Vice, on the straight sides of the plate for J5. It lies on that plate's milled upper face | mill 20, 10, 3 | 5 | yes |
-| **Tool holder, plate,** 165 x 124 x 30 | 1. Over the upper side: the studs, the tool's place, the holes, the outline | Vice, on the block's lowest 3 mm | mill 20, 10; drill 9; bevel | 15 | asked |
-| | 2. Over the underside: flat | Vice, on the straight sides at its closed end, so that it does not press the two arms together. It lies on its milled upper side | mill 20 | 4 | asked |
+| **Tool holder, plate,** 165 x 124 x 30 | 1. Over the upper side: the studs, the tool's place, the holes, the outline | Vice, on the block's lowest 3 mm | mill 20, 10; drill 9; bevel | 15 | yes |
+| | 2. Over the underside: flat | Vice, on the straight sides at its closed end, so that it does not press the two arms together. It lies on its milled upper side | mill 20 | 4 | yes |
+| **Tool holder, foot,** 177 x 68 x 12 | 1. Over the underside: holes, then the outline | On a board on the table. Four straps, then its own two bench holes | mill 20, 10; drill 9 | 2 | asked |
 
-Nine parts, 21 clampings, 220 minutes of cutting. The holder's foot, the lock ring, the tool flange and the tool plate follow.
+Ten parts, 22 clampings, 222 minutes of cutting. The lock ring, the tool flange and the tool plate follow.
 
 A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only metal that is cut away later.
 
