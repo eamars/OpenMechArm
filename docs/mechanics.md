@@ -32,6 +32,25 @@ print them from the drawn parts (`python check.py -v`). The main ones are in the
 | Accuracy | may be relaxed: this is for learning, not production | owner, 2026-12-22 |
 | Judging the machining | here, from the guides JLCPCB and PCBWay publish. No quotes used as a probe | owner, 2026-12-22 |
 
+## The bench
+
+![The bench from above: what stands on it, how far the arm reaches, and three tops to choose from](pictures/bench.svg)
+
+`python CAD/bench.py` draws this from the model. On and under the bench things spread over 1520 x 1590 mm, which no single top has. What stands inside the arm's reach stays where it is; the camera's mast, the spool, the buttons and the power box can move closer. They are not laid out for any of the three tops yet.
+
+| Top | What it means |
+|---|---|
+| 1200 x 700, the parts list | too narrow: the powder machine and the hotend's holder each stand out by 70 mm |
+| 1200 x 900 | all the work fits. The arm's reach ends 20 mm before the front edge, so the buttons and the person are right at it. The mast only fits at a corner |
+| **1500 x 900, proposed** | all the work fits, and 320 mm are left between the reach and the front edge, for the buttons, the mast and the spool |
+
+All three lie with a short side to the front, the arm looking along the long side. What the room needs, the same for the last two but for the length:
+
+- **Round the bench:** the arm reaches 0.3 to 0.4 m past the long sides and 0.4 m past the rear edge, at some height or other. A wall, a shelf or a passage nearer than that is within its reach.
+- **In front:** a person stands at the short side and looks at the arm. 1 m to stand and step back is assumed.
+- **Together:** 1.6 m wide and 2.9 m long for the 1500 top, 2.6 m long for the 1200 one. Where people pass beside it, more.
+- **On the floor:** only the UPS, a small tower, beside the power box at the front, with one lead to a wall socket. Nothing else of the arm stands there.
+
 ## The tool mount
 
 ![The two halves of the mount, and a cut through both](pictures/tool-mount.png)
