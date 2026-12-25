@@ -69,13 +69,13 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 | Pin | For |
 |---|---|
 | GP0, GP1 | the eight inputs (I2C0): data, clock |
-| GP2, GP3, GP4 | CAN C: send, receive, silent |
+| GP2, GP3, GP4 | CAN C: send, receive, silent (high is silent, and a resistor holds it there) |
 | GP5, GP6 | lights: data, clock. By PIO, as these pins have no SPI that fits |
 | GP7 | fan |
 | GP8 | trigger |
 | GP26, GP27, GP28, GP29 | motion sensor (SPI1): clock, data out, data in, select |
 | GP15, GP9 | motion sensor: the beat it samples on; "a sample is ready" |
-| GP14 | a test pad: text from the firmware (UART0) |
+| GP14 | a test pad: text from the firmware (UART0, the pin's function 11) |
 
 GP10 to GP13 are free. Each part has the pins that face it.
 
@@ -90,6 +90,13 @@ GP10 to GP13 are free. Each part has the pins that face it.
 | AIN2, AIN6, AIN7 | tied to zero |
 
 **The trigger rests with GP8 high** and goes low for the pulse. At a restart it is low for a moment, so the camera may take one picture nobody asked for.
+
+## What the firmware has to keep
+
+- **It reads which joint it is only 100 ms after the start,** twice, and the two must agree. The input has 100 nF behind 100 kΩ: a board at J2 or J3 passes through J1's voltage in its first milliseconds, and two boards would then answer to one number.
+- **Only within 0.15 V of one of the three voltages is it an answer.** Anything else is a plug that is missing or sits badly: the board stays silent and shows a fault with its lights.
+- **A temperature sensor near an end of its range is none.** Over 3.1 V the wire is broken, which would read as deep frost; under 0.05 V it is shorted. The board says "no value" then, not a temperature.
+- **At most 10 mA for each colour of a light,** see above.
 
 ## Room
 

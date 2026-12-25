@@ -38,6 +38,10 @@ The circuit is in [`electrics.md`](electrics.md). `python sim/stop.py` breaks ea
   that is also why its two contacts have a cable each.
 - **After a stop, five seconds before reset.** The supply empties itself in that time.
 - **The controller stops all joints when any one reports a fault or goes silent.** A broken safety wire only stops the joints behind the break.
+- **Our own boards on the arm can ask for a stop too** (in simulation: `python sim/boards_check.py`). None of the stops above hangs on them, and the arm can be set up without one that is missing.
+  - A knock of 1 g or more while the arm moves stops it at once. If the controller's first processor drives on, the second shuts the joints' lines 50 ms later.
+  - A sensor at 70 °C or more, or a board silent for 0.3 s, brings the arm to a stand on its path, then onto its brakes.
+  - Both limits are first values, for the bench to settle. They stand in `arm/buses.toml`, "own".
 
 ## The 48 V line
 
@@ -76,6 +80,6 @@ Senses worth trying on the first joint: position error, motor current, and the g
 3. Stiffness. It also makes a slow crash cheap.
 4. Screwed joints hold by friction alone. After a hard knock the zero is found again with the zero pins.
 5. Wires that turn with the joints. The wrist's are made to be changed.
-6. The arm cannot feel: there is no force sensor.
+6. The arm cannot feel a push: there is no force sensor. Its boards feel only a hard knock.
 7. Everything rests on one maker's figures and firmware.
 8. With the power off the arm cannot be moved.
