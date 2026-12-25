@@ -1,6 +1,6 @@
 # Forearm board
 
-What it rests on is decided in [ADR-001](../../../docs/developments_plans/ADR-001-hardware_stack/README.md) and [ADR-003](../../../docs/developments_plans/ADR-003-who_controls_what/README.md); the tool mount and its contacts are in [`electrics.md`](../../../docs/electrics.md). Circuit and copper are drawn. A reader who did not draw it has gone through the circuit; the copper is still to be read.
+What it rests on is decided in [ADR-001](../../../docs/developments_plans/ADR-001-hardware_stack/README.md) and [ADR-003](../../../docs/developments_plans/ADR-003-who_controls_what/README.md); the tool mount and its contacts are in [`electrics.md`](../../../docs/electrics.md). Circuit and copper are drawn, and somebody who did not draw them has read both.
 
 One, on the forearm over the converter. Every line to the wrist and the tool is broken here, so that those wires can be changed by themselves. It gives the wrist and the converter their 48 V, each behind a fuse; it gives the tool its 24 V, but only while a tool is on and locked; it passes messages on to the tool; and it senses and lights as a [T board](../t-board/README.md) does.
 
@@ -112,7 +112,8 @@ The pins are those of the T board, with these five in place of its one "ready" a
   | towards J4 | the wrist's 48 V, minus and plus |
 
 - **Pins poke through only where the gap behind is free:** not over the converter's capacitors and not over the wire clamp. They end 2 mm behind the board.
-- **No track passes between two bare pads at 24 or 48 V** that stand less than 1.4 mm apart, and the wire that switches the tool on keeps 0.3 mm from every one: a splash of solder must not switch the tool on.
+- **No track passes between two bare pads at 24 or 48 V** that stand less than 1.4 mm apart, and the wire that switches the tool on keeps 0.3 mm from every one: a splash of solder must not switch the tool on. For the same reason no track behind a fuse comes nearer than 0.5 mm to a bare pad before it.
+- **The tool's isolated side keeps 0.4 mm from the board's own** on every layer. Only "tool present" crosses it.
 - **Beside each fuse stands its size,** beside each lug its wire.
 - **The wrist camera's USB wires pass it in a plug of their own,** off the board. Only the trigger's pair starts here, and it belongs to the computer's side: 2 mm from everything else, as on the T board.
 - **No copper near the screws,** and nothing of the board's zero on the forearm's metal.

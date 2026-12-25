@@ -21,6 +21,16 @@
 	(constraint clearance (min 0.3mm))
 	(condition "A.Type == 'Pad' && A.NetClass == '24 V' && B.NetName == '/TOOL_ON'"))
 
+# Bare metal before a fuse and a track behind it: a bridge of solder would pass the fuse by
+(rule "past a fuse"
+	(constraint clearance (min 0.5mm))
+	(condition "A.Type == 'Pad' && B.Type == 'Track' && ((A.NetName == '+48V' && (B.NetName == '/CONV_48V' || B.NetName == '/WRIST_48V')) || (A.NetName == '/V24' && B.NetName == '/V24_FUSED'))"))
+
+# What belongs to the tool's side keeps off the board's own, but at the tool's plug
+(rule "the tool's side"
+	(constraint clearance (min 0.4mm))
+	(condition "(A.NetName == '/TOOL_GND' || A.NetName == '/TOOL_5V' || A.NetName == '/TOOL_CS' || A.NetName == '/TOOL_CAN_H' || A.NetName == '/TOOL_CAN_L' || A.NetName == 'Net-(F8-Pad2)') && !(B.NetName == '/TOOL_GND' || B.NetName == '/TOOL_5V' || B.NetName == '/TOOL_CS' || B.NetName == '/TOOL_CAN_H' || B.NetName == '/TOOL_CAN_L' || B.NetName == 'Net-(F8-Pad2)') && !A.memberOfFootprint('J11') && !B.memberOfFootprint('J11')"))
+
 # A feed thinner than this burns before its fuse does
 (rule "feeds"
 	(constraint track_width (min 0.3mm))
