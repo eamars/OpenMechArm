@@ -27,7 +27,7 @@ Four areas work here: **mechanical design**, **making and assembly** (DFM, DFA, 
 | `.claude/skills/team/` | what `/team` does in Claude Code: it makes a session the master coordinator and starts the others | the master coordinator |
 | `out/<area>/` | what scripts write. Not kept in git | each area its own |
 
-- **`arm/` by file:** `arm.toml`, `joints.toml`, `bought.toml`, `held.toml` and the sums beside them are mechanical's. `order.toml` is making and assembly's, with `CAD/mill.py`, `CAD/machining.py`, `CAD/cam.py`, `CAD/cam_fusion.py` and `CAD/clampings.toml`. `wiring.toml` and `wiring.py` are electronics'. `buses.toml` and `buses.py` are software's.
+- **`arm/` by file:** `arm.toml`, `joints.toml`, `bought.toml`, `held.toml` and the sums beside them are mechanical's. `order.toml` is making and assembly's, with `CAD/mill.py`, `CAD/machining.py`, `CAD/cam.py`, `CAD/cam_fusion.py` and `CAD/clampings.toml`. `wiring.toml`, `wiring.py`, `cables.toml` and `cables.py` are electronics'. `buses.toml` and `buses.py` are software's.
 - **`docs/` by page:** `electrics.md` and `safety.md` are electronics'. `joints.md` is software's. `making.md` is making and assembly's. `team.md` is the master coordinator's. The other pages are mechanical's. `todo.md` is shared.
 - **This page** is the owner's. The master coordinator keeps it for them; anyone else asks.
 - **Nothing is entered twice.** `arm/` and `CAD/dims.py` are the source; CAD, simulator, boards, firmware and checks read from there. A board's own STEP file takes the place of its placeholder block.

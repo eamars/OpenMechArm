@@ -105,8 +105,8 @@ Which files are whose is in `AGENTS.md`. Here is what each area delivers and how
 
 ### Electronics
 
-- **Delivers:** the hardware stack; for each board a page of what it must do, a KiCad project and its STEP file; the wiring in `arm/wiring.toml`; [`electrics.md`](electrics.md) and [`safety.md`](safety.md).
-- **Proves it with:** `Hardware/boards/check.py` (KiCad's rules, simulations of the circuit, room and fit in the arm) and `arm/wiring.py`.
+- **Delivers:** the hardware stack; for each board a page of what it must do, a KiCad project and its STEP file; the wires in `arm/wiring.toml` and every cable from pin to pin in `arm/cables.toml`; [`electrics.md`](electrics.md) and [`safety.md`](safety.md).
+- **Proves it with:** `Hardware/boards/check.py` (KiCad's rules, simulations of the circuit, room and fit in the arm), `arm/wiring.py` and `arm/cables.py`, which also tries every plug in every socket it fits.
 - **Uses:** KiCad, by script.
 - **Owes the others:** each board's outline and plugs early, as the metal, the wires and the firmware follow from them.
 
