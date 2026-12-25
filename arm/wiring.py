@@ -402,6 +402,7 @@ def swapped(folder=HERE):
 
     volts = lambda pin, end: carries[pin][end] if pin else (0, 99)
     feeds = lambda pin, end: pin and carries[pin].get("supply") and carries[pin][end][0] > 0
+    low = lambda pin: pin and carries[pin].get("low")
     excuse = {(e["plug"], e["socket"]): e["why"] for e in text.get("excused", [])}
     for a in text["socket"]:
         for b in text["socket"]:
@@ -419,8 +420,8 @@ def swapped(folder=HERE):
                             (gives, takes), (puts, stands) = volts(brings, "there"), volts(has, "here")
                             harm += [f"{gives:g} V of the {brings} on the {has}, which takes {stands:g}"] if gives > stands else []
                             harm += [f"{puts:g} V of the {has} on the plug's {brings}, which takes {takes:g}"] if puts > takes else []
-                            harm += [f"{gives:g} V of the {brings} on a zero"] if feeds(brings, "there") and has == "zero" else []
-                            harm += [f"{puts:g} V of the {has} on the plug's zero"] if feeds(has, "here") and brings == "zero" else []
+                            harm += [f"{gives:g} V of the {brings} on the {has}"] if feeds(brings, "there") and low(has) else []
+                            harm += [f"{puts:g} V of the {has} on the plug's {brings}"] if feeds(has, "here") and low(brings) else []
             pair = a["name"], b["name"]
             if a is b:
                 what = a.get("alike") or ("nothing: there is only one" if len(a.get("on", [])) == 1 else "missing: nobody has said what happens when two of them are changed over")

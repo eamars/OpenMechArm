@@ -319,12 +319,13 @@ into = { "XT30" = "XT30(2+2)" }         # whose shell is as high, and wider (Ama
 
 # What a wire carries: volts, [the most it may bring, the most it takes unharmed]. here = at the socket, there = what the plug brings along from
 # its cable's other end. 99 = nothing here can harm it. nets = its names in the KiCad files, with the board in front where one board differs.
-# supply = a source with some amperes behind it. It must meet no zero either: a zero wire that does not reach the same zero by its other end is
-# lifted by it, with all that hangs on it
+# supply = a source with some amperes behind it. It must meet none that is `low` either, a zero or a wire that is pulled down to one: that zero may not
+# be the supply's own, and is lifted with all that hangs on it, or the part that pulls burns
 [carries."zero"]
 nets = ["GND", "TOOL_GND", "ARM_GND"]
 here = [0, 99]
 there = [0, 99]
+low = true
 [carries."CAN high"]                    # our parts take 70 V. The joints' and the gripper's motor's are not known, and some makes take only 16
 nets = ["CANH", "CAN_A_H", "CAN_B_H", "CAN_C_H", "TOOL_CAN_H"]
 here = [4.5, 70]
@@ -363,14 +364,17 @@ supply = true
 nets = ["FAN_MINUS"]
 here = [0, 5.5]
 there = [0, 5.5]
-[carries."trigger"]                     # it rests pulled down, so a supply on it burns the part that pulls. At the camera a pin whose voltage is not published
+low = true
+[carries."trigger"]                     # it rests pulled down. At the camera a pin whose voltage is not published
 nets = ["CAMERA_TRIGGER", "LOW_1", "LOW_2", "MAST"]
 here = [0, 5.5]
 there = [5, 3.6]
+low = true
 [carries."trigger's return"]
 nets = ["CAMERA_ZERO"]
 here = [0, 6]
 there = [0, 99]
+low = true
 [carries."Jetson's supply"]             # 9 to 20 V from its brick
 nets = ["SUPPLY_IN"]
 here = [0, 30]
