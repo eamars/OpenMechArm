@@ -126,7 +126,7 @@ an unknown one. The joints' 48 V is never touched. If the line opens while the a
 | Two on a yoke on the shoulder, turning with the base joint | see the thing held in nearly every place, also with the arm turned aside |
 | Two low at the middle of the base plate's side edges, and four empty seats at its corners | see the nozzle and the first layers |
 
-- **They are mock-ups,** a board of 38 x 38 mm with holes 34 apart. The camera is chosen: six Arducam B0385, which have just that size, colour, a global shutter and a trigger input, so that all see the same instant; with a lens of about 100°. No more than four send at a time.
+- **The camera is chosen:** six Arducam B0385, with colour, a global shutter and a trigger input, so that all see the same instant; with the maker's lens M27210H08, about 94° across. In the model they are mock-ups. Each is held by its four inner holes, 28 mm apart, never by its outer ones or its edges: that frame is made to be broken off ([sizes](developments_plans/ADR-001-hardware_stack/facts.md#cameras)). No more than four send at a time.
 - **Not on the base plate's front corners:** there the wrist touches them while printing.
 - **Nothing brings a camera back to the same place.** Two screws hold it. Its place is measured after it is mounted, and again whenever it or its mount has been off.
 - **The yoke must be metal when it is made.** Printed, it shakes as slowly as the arm does.

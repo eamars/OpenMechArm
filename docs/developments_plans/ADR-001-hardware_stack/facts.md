@@ -115,11 +115,18 @@ A T board's 5 V (sum): module 100 mA and fan 150 (both assumed), CAN 70, eight l
 | Sensor | OV9782, 3.84 mm wide | AR0234 |
 | Compressed | 1280 x 800, 100 a second | 1920 x 1200 at 90, 1280 x 720 at 120 |
 | Board, holes | 38 x 38, 34 or 28 apart | 38 x 38, not published |
-| Lens | M12, 70°; 1.9, 1.6, 1.3 mm give 90, 100, 110° (sum) | 101 or 112° as sold |
+| Lens | M12, 70°. Changed for the maker's [M27210H08](https://www.arducam.com/blog/best-m12-c-cs-mount-lenses/), below | 101 or 112° as sold |
 | Trigger | pads F and G, a rising edge, high for 2 µs or more; voltage not published, nor where on the board to fetch it for the pull-up ([note](https://web.archive.org/web/20261026145821/https://docs.arducam.com/UVC-Camera/Appilcation-Note/External-Trigger-Mode/OV9782-Global-Shutter/)) | 1.8 V, 3 ms or more, 1.5 ms delay |
 | Takes | 200 mA at most | 160 to 190 mA |
 | Price | AUD 97 (index) | $78.50 |
 
+- **The B0385's sizes,** seen from the lens, its USB plug at the lower edge. From the data sheet's drawing, those with * read off the [maker's photo](https://cdn.arducam.com/wp-content/uploads/2021/12/OV9782-B0385.png), give or take 0.3 mm:
+  - Board 38 x 38, the lens in its middle. Lens holder 7 high.
+  - **Hold it by the inner four holes,** 28 x 28 apart, 2.8 wide. The outer four, 34 x 34 and 2.6 wide, sit in a frame 1.8 wide* that hangs on the board by thin bridges with a hole in each, to be broken off. Neither these holes nor the board's edges hold a camera still. Without the frame the board is 32 x 32*.
+  - USB plug JST ZH, 4 pins, on the back: 8.2 to 15.8 from the left edge, 3.5 to 7.3 from the lower one. From the left: 5 V, data minus, data plus, zero.
+  - Trigger: three soldered holes 4.4 from the left edge*, G at 19.2, S at 21.6 and F at 24.1 from the lower one*. F is the trigger, G zero. What S does the note does not say.
+  - Not known: how thick the board is, how high the parts and the plug on its back, and which way the plug opens.
+- **The lens M27210H08:** 2.1 mm, F 2.0, with a filter for infrared, 14 mm thick and 15.2 long like the one it takes the place of (14 x 15.6, whose front stands 15.9 over the sensor). The maker gives 120 to 130° on larger sensors; on this one, 3.84 mm wide, that makes 94° across and 62 up and down (sum). Set to 130 mm it is sharp from about 110 to 160, set to 0.8 m from 0.4 on (sum), so the wrist camera's is turned to its own distance. The maker says 0.3 m is the closest: whether the wrist's picture is good at half of that, the first one shows. Not known: whether it is sold singly or only in the maker's lens kit LK005.
 - **Under Linux the B0385's trigger mode** is switched on with `v4l2-ctl -c auto_exposure=1`, then `-c exposure_dynamic_framerate=1`.
 - **Our trigger output:** open, resting pulled down, let go for 0.1 ms or more, as an optocoupler needs tens of µs to let go (from memory). A board that loses its power gives one stray edge and then none, so pictures are matched by time, not by count.
 - **The RealSense D405** has [no trigger input](https://realsenseai.com/wp-content/uploads/2026/03/RealSense-D400-Series-Datasheet-Mar-2026.pdf), section 7.13, and over USB 2 gives 1280 x 720 only 15 times a second.

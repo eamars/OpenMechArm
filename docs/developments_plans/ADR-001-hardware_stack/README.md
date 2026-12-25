@@ -96,7 +96,7 @@ A whole USB cable fits through J1 to J3; from the forearm on only loose wires do
 
 ## 4. Cameras, lights, and what is recorded
 
-- **Camera: Arducam B0385.** Colour, global shutter, 1280 x 800, compresses by itself. 38 x 38 mm with holes 34 mm apart: exactly the mock-up drawn. Its lens is changed for a wider one, about 1.6 mm for 100°. Its trigger's voltage is not published; our boards do not depend on it, and the bench confirms it.
+- **Camera: Arducam B0385.** Colour, global shutter, 1280 x 800, compresses by itself. 38 x 38 mm, held by its four inner holes, 28 mm apart: the outer four, 34 apart, sit in a frame that is made to be broken off ([its sizes](facts.md#cameras)). Its lens is changed for a wider one of the same maker, M27210H08: about 94° across by our sum, and as thick as the one it comes with. Its trigger's voltage is not published; our boards do not depend on it, and the bench confirms it.
 - **25 pictures a second.** Lamps on our mains flicker 100 times a second, so every fourth flicker is a picture and one is as bright as the next. The mains is never exact, so over many pictures the brightness still wanders; an exposure of 10 ms ends that, where there is light enough.
 - **Pictures go to disk as the camera sends them,** onto an NVMe drive in the Jetson: 55 to 110 GB an hour for four. The Orin Nano has no video encoder and needs none. Each job names its cameras and its rate: two at one picture a second make 11 to 22 GB of a ten-hour print.
 - **Teaching and running a model use the same four,** or what was learnt does not fit what is seen.
