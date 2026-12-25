@@ -19,7 +19,7 @@ Both watches in the picture know the path.
 - **Taking the leader off the lines is quick and gentle.** Whatever the leader sends passes a gate, and the watch holds the gates open by a signal that has to keep changing. When it stops, they shut within 4 ms. Each joint then misses the leader's beat, slows down under power and brakes, by itself, as it does when the leader hangs. How the gates are built, and what happens when one of their parts fails: [the control board's page](../../../Hardware/boards/control/README.md).
 - **The watch can only stop, never lead.** It has no way to send on any line. It hears all three, so a jolt or a hot housing that a board on the arm reports reaches it too.
 - **A heartbeat of its own, that the joints need besides the leader's, would be as quick, but not safe:** a wrong leader can reset the joints and switch them on again. A joint watches a heartbeat only from the moment it hears it, so it does not miss the watch any more. Tried on the simulated joints: they come on and stay on.
-- **The watch has to know the path.** One that knows only limits, speeds and the bench notices some cases seconds later, and the arm still hits something in 2 of 96. So the Jetson sends the path to both, and the leader gets no point that the watch has not confirmed.
+- **The watch has to know the path.** One that knows only limits, speeds and the bench notices some cases seconds later, and the arm still hits something in 3 of 96. So the Jetson sends the path to both, and the leader gets no point that the watch has not confirmed.
 - **It must not stop an arm that does nothing wrong.** Forty seconds of swinging with one frame and one message in a hundred lost, and a whole print (`python sim/job_check.py`): it says nothing. Nor when the Jetson goes, the arm slows down on its path and stands, and goes on later.
 
 Figures: `python docs/developments_plans/ADR-003-who_controls_what/failures.py`, two minutes. Leader and watch run their own firmware; the ways that were not taken are stand-ins. The arm is empty-handed and swings all six joints over a bare bench; its shape and limits are those of 2026-12-25.
@@ -47,7 +47,7 @@ Its program is `Firmware/control/watch/`. It says yes only while all of this hol
 
 | | A. One board leads, nobody watches | **B. One board leads, one watches** | C. The forearm board leads J4 to J6 | D. A board at each joint |
 |---|---|---|---|---|
-| **Leader alive but wrong** | 11 of 96 cases hit something, 65 more run a joint to the end of its travel, or still move after 4 s | all 96 stand within 0.35 s, nothing touched | as A, on two boards | as A, on six |
+| **Leader alive but wrong** | 11 of 96 cases hit something, 66 more run a joint to the end of its travel, or still move after 4 s | all 96 stand within 0.35 s, nothing touched | as A, on two boards | as A, on six |
 | **Leader hangs** | stands after 0.35 s | the same | the same for its joints; the others about 0.05 s later | the same |
 | **A board on the arm fails** | the motion does not notice | the same | the wrist stops, then the rest: about 0.5 s | that joint stops, then the rest |
 | **The watch fails** | - | stands after 0.35 s. If it says yes for ever: as A | - | - |
