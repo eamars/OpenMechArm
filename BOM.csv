@@ -184,7 +184,7 @@ BLD-METER,"Multimeter with a beeper, for 230 V mains (CAT II or better)","every 
 BLD-SUPPLY,"Bench supply, 0 to 30 V, with a limit for the current that can be set down to 0.1 A","tries a board of our own before its module goes on",0,1,pcs,buy,,,,,,to choose,"With the limit at 0.1 A a splash of solder warms a part instead of burning it",-
 BLD-SERIAL,"USB serial adapter, its signals at 3.3 V and switchable to 5 V, with TX, RX and GND on pins","between a Windows computer and one joint's service socket, for EYOU's own program; its lead is made here: three of the thin wires, 1 m, and one 4-pin plug",0,1,pcs,buy,,,,,,to choose,"EYOU does not state the volts: a meter tells on the first joint. Always behind a USB isolator, and never plugged into a joint under power",-
 BLD-THERMOMETER,"Thermometer with a wire probe, to 100 °C",each joint after an hour of holding,0,1,pcs,buy,,,,,,to choose,,-
-BLD-SCALE,Bathroom scale to 150 kg,"one stop ring squeezed in the vice; shows how hard 10 kg press, for the wedge in J4's bush",0,1,pcs,buy,,,,,,to choose,,-
+BLD-SCALE,Bathroom scale to 150 kg,one stop ring squeezed in the vice,0,1,pcs,buy,,,,,,to choose,,-
 BLD-STRIPPER,"Wire stripper for 0.08 to 2.5 mm², and a side cutter",all wires,0,1,set,buy,,,,,,to choose,,-
 BLD-CRIMP-GH,"Crimping tool for JST GH contacts, 26 to 30 AWG",plugs,0,1,pcs,buy,,,,,,to choose,,-
 BLD-CRIMP-POWER,"Crimping tool for 4.2 mm power contacts (Mini-Fit Jr, 5556), 18 to 24 AWG",the forearm board's two power plugs,0,1,pcs,buy,,,,,,to choose,"The tool for GH contacts ends at 26 AWG, the one for ring lugs has the wrong jaws",-
