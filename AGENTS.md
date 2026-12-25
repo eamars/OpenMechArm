@@ -6,6 +6,7 @@ OpenMechArm: a 6-axis arm with its tools, its boards and its software, all in th
 
 - **Design, simulation and verification only.** Nothing is ordered, and orders are the owner's.
 - **Nothing is final.** Earlier work may be changed where it has to fit.
+- **Hardware first (owner, 2026-12-26).** Motors, metal and boards take long to arrive, so their design is settled before software is polished. Software at this stage drives the simulated arm and gives a simple way to control it. Safety is designed into the hardware; software security and polish wait until the owner takes them up.
 - **What the owner rejected or parked stays so:** [`docs/looks.md`](docs/looks.md), and "Parked by the owner" in `docs/todo.md`.
 
 ## Where things go
