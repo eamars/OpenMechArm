@@ -70,7 +70,7 @@ Everything below runs with `.venv\Scripts\python.exe`.
 | `arm/bom.py` | is the bill of materials complete, and what in it is not chosen yet |
 | `arm/wiring.py list` | the wires to cut |
 
-One check fails for now: two camera wires lie against an edge of the tool flange that is still to be rounded ([`docs/todo.md`](docs/todo.md)). Each of the other scripts says at its top what it does. Pictures and films go to `out/`, which is not kept in git.
+Each of the other scripts says at its top what it does. Pictures and films go to `out/`, which is not kept in git.
 
 ## What is in this repository
 
