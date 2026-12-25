@@ -26,6 +26,7 @@ CHECKS = [
     ("the CAN lines: numbers, sizes, load", ["arm/buses.py"]),
     ("the control board's firmware on simulated joints", ["sim/bus_check.py"]),
     ("the watch: a wrong leader, broken gates, false alarms", ["sim/watch_check.py"]),
+    ("no joint pushes harder than it should where it stands", ["sim/limits_check.py"]),
     ("our own boards on their line: knocks, silence, pictures in step", ["sim/boards_check.py"]),
     ("tools: known, wrong, loose, broken", ["sim/tool_check.py"]),
     ("a whole print through planner, computer, control board and joints", ["sim/job_check.py"]),
