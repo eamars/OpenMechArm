@@ -144,13 +144,14 @@ BLD-BENCH,"Workbench, steel frame, top at least 1200 x 700 and 30 mm thick, soli
 BLD-GLUE,"Thread glue, medium strength, 10 ml","every screw into a joint, every M8, the lock ring's three stops and the tool plates' shoulder screws",0,1,pcs,buy,,,,,,to choose,Never on printed parts: it cracks ABS,-
 BLD-EPOXY,"Epoxy for metal, two parts, holds at 100 °C",the tool mount's rollers and balls,0,1,set,buy,,,,,,to choose,A hotend over a hot plate may warm the tool flange past 80 °C,-
 BLD-TORQUE-DRIVER,"Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3","every screw into a joint, and the forearm's end wall",0,1,pcs,buy,,,,,,to choose,,-
-BLD-TORQUE-WRENCH,"Low torque wrench, 2 to 12 N·m or wider, its head no more than 30 mm wide, with a 6 mm hex bit, and a 2.5 bit that stands 35 to 40 mm out of the head","four screws under the shoulder bracket's upright: 2 N·m; every M8: 12 N·m",0,1,pcs,buy,,,,,,to choose,"The four are reached through the shoulder joint's bore: the wrench's head has to sit 34 to 66 mm above the screw's seat. No head has been measured yet",-
+BLD-TORQUE-WRENCH,"Low torque wrench, 2 to 12 N·m or wider, its head no more than 30 mm wide, with a 6 mm hex bit, and a 2.5 bit that stands 35 to 40 mm out of the head","four screws under the shoulder bracket's upright: 2 N·m; every M8: 12 N·m, the shoulder's two stop screws 8",0,1,pcs,buy,,,,,,to choose,The four are reached through the shoulder joint's bore: the wrench's head has to sit 34 to 66 mm above the screw's seat. No head has been measured yet,-
 BLD-KEYS,"Hex keys 1.5 to 8 mm, long, ball end at one side","every cap screw; 2.5 is M3 and the shoulder screws, 6 is M8",0,1,set,buy,,,,,,to choose,,-
 BLD-DRIVERS,"Screwdrivers: slotted 3 mm, cross PH1 and PH2",terminals in the power box,0,1,set,buy,,,,,,to choose,,-
 BLD-VICE,"Bench vice with jaws 100 mm wide, and soft jaws",holds the forearm's end wall while the wrist is built; squeezes one stop ring,0,1,pcs,buy,,,,,,to choose,,-
 BLD-DRILL,"Cordless drill, a 9 mm bit for wood and 100 mm deep, a step drill 4 to 32 mm for sheet steel",eight holes through the bench top; holes in the power box's wall,0,1,set,buy,,,,,,to choose,,-
 BLD-FILE,"Files, flat and half-round, second cut",the mains inlet's square hole; burrs,0,1,set,buy,,,,,,to choose,,-
-BLD-CALLIPER,"Calliper 150 mm, reads 0.01 mm",checks the metal parts when they arrive,0,1,pcs,buy,,,,,,to choose,,-
+BLD-CALLIPER,"Calliper 150 mm, reads 0.01 mm",checks the metal parts when they arrive; finds the two most alike of the stop rings,0,1,pcs,buy,,,,,,to choose,,-
+BLD-STRIP,"Spring steel strip, 0.5 mm thick, 8 mm wide, 0.3 m",checks that the shoulder's two stop rings are met together: it must not go in at the second,0,1,pcs,buy,,,,,,to choose,"Two pieces are cut from it, one with its end bent. The gap there is 9.5 mm, too narrow for the blades of a feeler gauge, some 13 mm wide (not looked up)",-
 BLD-DIAL,"Dial gauge, 0.01 mm, on a stand with a clamp",how true and how stiff each joint is,0,1,pcs,buy,,,,,,to choose,A magnet alone does not hold on aluminium or wood,-
 BLD-METER,"Multimeter with a beeper, for 230 V mains (CAT II or better)","every earth lug, the main switch, both supplies",0,1,pcs,buy,,,,,,to choose,,-
 BLD-THERMOMETER,"Thermometer with a wire probe, to 100 °C",each joint after an hour of holding,0,1,pcs,buy,,,,,,to choose,,-
