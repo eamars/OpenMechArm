@@ -93,9 +93,8 @@ The order is in [`arm/order.toml`](../arm/order.toml); `python CAD/order.py` pri
 
 | Decided | What it changes in the order | What has to be there first |
 |---|---|---|
-| The control board has two processors | Both are programmed and tried on the bench before the board goes on. On the arm its plugs have to be reached with the touch probe's posts beside it | The board's STEP file, and by which plug it is programmed (electronics) |
+| The control board has two processors | Both are programmed and tried on the bench before the board goes on. | The board's STEP file, and by which plug it is programmed (electronics) |
 | A Jetson in a box behind the base | A step of its own after the control board, with its cables. The small computer on the bench goes | Its place and how it is fixed (mechanical), its cables (electronics) |
-| Each T board has a motion sensor | The separate motion sensor on the base goes | Out of `arm/bought.toml` (mechanical) |
 | The forearm board, with a processor and fuses | Programmed first, as the control board. How the converter's pins reach it decides whether the converter or the board goes on first | Its shape and that joint (electronics) |
 | A smaller gripper, with a board of its own | Its step is written anew | Its parts and screws (mechanical), its board's place and plugs (electronics) |
 | The wrist camera on USB, through the joints | Its wires go through J4, J5 and J6 together with the others, also when no camera is fitted. To add them later, the wrist has to be opened again. Today the order speaks of them only on the flange | The wires with their final plugs (electronics) |

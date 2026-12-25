@@ -33,14 +33,17 @@ do = "Drill eight Ø9 holes through the bench top, the base plate as the templat
 adds = []
 screws = ["base to bench"]
 [[step]]
-do = "On the base plate: the bush with its clamp, the wire clamp, the earth lug, the T, the motion sensor. Draw the bench wires in. Later the base joint hangs over the bush and the T"
+do = "On the base plate: the bush with its clamp, the wire clamp, the earth lug, the T; with our own boards the T board and the four standoffs. Draw the bench wires in. Later the base joint hangs over the bush and the T"
 adds = ["bush in the base plate", "bush in the base plate, flange", "wire clamp, base", "wire clamp, base plate", "earth lug, base plate", "trunk T, base",
-        "motion sensor on the base", "wires, bench to base joint", "slip ring", "slip ring, holder", "slip ring, holder's flange",
-        "T board, base", "T board, base, room for its plugs", "T board, base, room for its lugs", "supply board, standoff 1", "supply board, standoff 2", "supply board, standoff 3", "supply board, standoff 4",
-        "wire clamp, supply board", "braking resistor"]
+        "wires, bench to base joint", "slip ring", "slip ring, holder", "slip ring, holder's flange",
+        "T board, base", "T board, base, room for its plugs", "T board, base, room for its lugs", "control board, standoff 1", "control board, standoff 2", "control board, standoff 3", "control board, standoff 4",
+        "wire clamp, control board"]
 [[step]]
-do = "With our own boards: the control board onto its four standoffs, then its plugs: the bench's on its edge by the clamp, the arm's on its front edge between the posts"
-adds = ["supply board", "supply board, room for the bench's plugs", "supply board, room for the arm's plugs"]
+do = "With our own boards: the thick wires past the control board's place, on the side of the touch probe's posts, in a clamp of their own. They lie over the earth lug, so pull at the lug once more before"
+adds = ["wires, past the control board to the base joint", "wire clamp, trunk past the control board"]
+[[step]]
+do = "With our own boards: the control board onto its four standoffs, then its plugs: the bench's on its edge by the clamp, away from the touch probe's posts, the arm's on its front edge between the posts"
+adds = ["control board", "control board, room for the bench's plugs", "control board, room for the arm's plugs"]
 [[step]]
 apart = "top plate"
 do = "The base turn's stop screw, M8 x 25, into the bare top plate from below, thread glue on it, 12 N·m. Its end stands 10 mm out on top, and the shoulder bracket's foot turns 1 mm over it: measure it, and if it stands more than 10.3 mm out take a shorter screw from the pack. Once the joint hangs there no key reaches its head"
