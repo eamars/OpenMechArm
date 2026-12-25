@@ -650,20 +650,34 @@ thick = 6.0
 per_metre = 52.0
 wire = [[363.0, 3.0, 156.5], [356.0, -1.0, 149.5], [288.0, -1.0, 149.5], [281.0, -14.0, 151.0], [281.0, -14.0, 162.0]]
 [[shape]]
-name = "wires, J4 to J5"      # through the bracket's hole: the clamp in it holds them there
+name = "wires, J4 to J5"
 on = "J4"
 stretch = "J4"
-wire = [[490.0, 0.0, 191.0], [503.2, 0.0, 191.0]]
-# Laid side by side: at 110 degrees J5 leaves 5 mm here
+wire = [[490.0, 0.0, 191.0], [505.4, 0.0, 191.0]]
+# Laid side by side, first on the strap's tongue, where they are held, then on the bracket: at 110 degrees J5 leaves 5 mm here
 [[shape]]
-name = "wires, J4 to J5, flat on the bracket"
+name = "wires, J4 to J5, flat on the strap's tongue"
 on = "J4"
 stretch = "J4"
-strip = [[503.2, 0.0, 191.0], [503.2, -41.0, 191.0]]
+strip = [[505.4, 0.0, 191.0], [505.4, -18.6, 191.0]]
 size = [16.0, 2.3]
 up = [1.0, 0.0, 0.0]
 turn = 6.0
 mouth = "J4"
+[[shape]]
+name = "wires, J4 to J5, flat, down to the bracket"
+on = "J4"
+stretch = "J4"
+strip = [[505.4, -18.6, 191.0], [503.2, -25.0, 191.0]]
+size = [16.0, 2.3]
+up = [1.0, 0.0, 0.0]
+[[shape]]
+name = "wires, J4 to J5, flat on the bracket"
+on = "J4"
+stretch = "J4"
+strip = [[503.2, -25.0, 191.0], [503.2, -41.0, 191.0]]
+size = [16.0, 2.3]
+up = [1.0, 0.0, 0.0]
 [[shape]]
 name = "wires, J4 to J5, flat, into the bracket's slot"
 on = "J4"
@@ -929,34 +943,32 @@ box = [[317.6, -4.8, 177.0], [351.6, 3.8, 186.0]]      # 1 mm off the parts of t
 printed = "wire clamp forearm"
 mass = 0.0018
 [[shape]]
-name = "wire clamp, wrist bracket 1's hole"       # printed: a bush, a shoe on the wires at its open side, and a wedge pushed in behind the shoe until the wires
-on = "J4"                                         # are tight. It holds them before they bend, so that J4's turning stays in the straight wire of its bore
-cylinder = [[491.0, 0.0, 191.0], [502.0, 0.0, 191.0], 12.8]
-printed = "wire bush"
-mass = 0.0004
-[[shape]]
-name = "wire clamp, wrist bracket 1's hole, shoe"
+name = "wire strap, wrist bracket 1"       # thin: at 110 degrees J5 leaves 5 mm here. This arch only guides the wires
 on = "J4"
-cylinder = [[492.4, 0.0, 191.0], [498.4, 0.0, 191.0], 9.2]
-printed = "wire shoe"
-mass = 0.0001
-[[shape]]
-name = "wire clamp, wrist bracket 1's hole, wedge"       # one side of this only, away from where the wires turn
-on = "J4"
-cylinder = [[492.7, 0.0, 191.0], [503.4, 0.0, 191.0], 11.0]
-printed = "wire wedge"
-mass = 0.0001
-[[shape]]
-name = "wire clamp, wrist bracket 1's hole, tab"       # to pull the wedge out by
-on = "J4"
-box = [[503.4, 2.4, 185.4], [504.6, 9.0, 196.6]]
-printed = "wire wedge"
-mass = 0.0001
-[[shape]]
-name = "wire strap, wrist bracket 1"       # thin: at 110 degrees J5 leaves 5 mm here. It only guides the wires
-on = "J4"
-box = [[502.0, -30.0, 182.6], [505.0, -18.0, 199.4]]
+box = [[502.0, -30.0, 182.6], [505.0, -25.0, 199.4]]
 printed = "wire strap wrist"
+mass = 0.0001
+[[shape]]
+name = "wire strap, wrist bracket 1, root"
+on = "J4"
+box = [[502.0, -18.0, 175.0], [504.2, -15.6, 207.0]]
+printed = "wire strap wrist"
+mass = 0.0002
+[[shape]]
+name = "wire strap, wrist bracket 1, tongue"       # under the wires, which are tied to it twice: this holds them, right where they come round out of J4's bore
+on = "J4"
+box = [[502.0, -15.6, 185.5], [504.2, -5.6, 196.5]]
+printed = "wire strap wrist"
+mass = 0.0002
+[[shape]]
+name = "wire strap, wrist bracket 1, ties"         # round the tongue and the wires, up to 1 mm from what turns with J5
+on = "J4"
+box = [[502.0, -14.4, 184.5], [507.6, -7.0, 197.5]]
+mass = 0.0003
+[[shape]]
+name = "wire strap, wrist bracket 1, ties' heads"      # one to each side, beside the wires
+on = "J4"
+box = [[502.0, -15.3, 180.8], [506.8, -6.1, 201.2]]
 mass = 0.0002
 [[shape]]
 name = "wire strap, wrist bracket 1, ear 1"

@@ -209,8 +209,9 @@ Wires run through the bores, straight, held just outside on both sides. A cable 
 the wires lie flat on the bracket, run backwards under J6 and come up behind it, where its plugs are. J6's own length then sets the wrist's length. Sizes, fuses and routes: [`electrics.md`](electrics.md) and [`arm/wiring.toml`](../arm/wiring.toml).
 
 **What holds the wires beside a joint has to grip every single one** (printed parts, `CAD/carriers`). A wire that can turn in its hold turns on into the next bend and breaks there. So the wires lie bare in a round groove, and two cable ties pull
-them into it. Two ties, each pulled with 30 to 50 N, hold the thin, slippery Teflon wires two to three times as firmly as the turning asks, by sum. In wrist bracket 1's hole no tie fits: there a wedge presses them, pushed in with about 100 N.
-A strap over wires that lie flat only guides them. It would press on the thickest and leave the others loose. J2's two holds are still a fork with one tie and an outline.
+them into it. Two ties, each pulled with 30 to 50 N, hold the thin, slippery Teflon wires two to three times as firmly as the turning asks, by sum. On wrist bracket 1 there is no depth for a round bundle, as J5 turns past it.
+There the wires lie side by side on a tongue that is narrower than their row, so the ties press them against each other, each with the whole pull. A wedge in the bracket's hole was drawn first: plastic pressed that hard gives way within months by an amount nobody can say, and its grip lived on some 0.01 mm of stored stretch. A tie has about 0.25 mm, can be seen, and is replaced with the wrist closed.
+A strap over wires that lie flat, without ties, only guides them. It would press on the thickest and leave the others loose. J2's two holds are still a fork with one tie and an outline.
 J6's front hold is the contact block's own cable tie, for the wrist camera's wires too. It has to stay if the flange's middle is ever changed: without it they would last about 300 full swings instead of 14,000, by sum.
 
 The tight place is the way out of the base joint's bore: a right angle under the shoulder joint, with hardly more room than the wires need.

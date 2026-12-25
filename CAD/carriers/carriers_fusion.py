@@ -33,9 +33,9 @@ the wrist camera's bracket in that camera's (arm/bought.toml). A spacer stands o
   wire clamp forearm         two screws in the forearm: the elbow's wires are tied to it in front of the bore, and at the end of its arm those that go through J4
   wire clamp wrist           two screws in wrist bracket 1: takes the wires past J5's motor and holds them behind its bore
   wire cradle wrist          two screws in wrist bracket 2: an arch over the flat wires, which it only guides, and a column behind it, to which they are tied
-  wire bush, shoe, wedge     in wrist bracket 1's hole: the wires lie in the bush, the shoe on them, and the wedge is pushed in behind the shoe until they are tight, however thick
-                             they are. A collar in the hole's bevel keeps the bush from going in with it
-  wire strap wrist           two screws in wrist bracket 1: thin, as J5 turns past it. It only guides the flat wires
+  wire strap wrist           two screws in wrist bracket 1: an arch over the flat wires, and in front of it a tongue under them, to which they are tied just where they come round out of J4's
+                             bore. Tongue and ties are thin, as J5 turns past them. The wires lie side by side there and stick out over the tongue on both sides, so that the ties
+                             press them against each other
   board spacer 4, 10         round, under the board at the base and under the control board. Their chamfer goes to the metal: they may be no wider than 7
 
 The board's screws, M3 x 10, cut their own thread into the plastic, and so do a camera's four M2.5 x 8.
@@ -58,7 +58,7 @@ import parts_fusion as pf  # noqa: E402
 importlib.reload(pf)
 
 PARTS = ["T board carrier shoulder", "T board carrier elbow", "hotend board holder", "camera post open side", "camera post upper arm side", "camera bracket", "camera head mast", "Jetson tray", "plug plate", "wire clamp base", "wire saddle shoulder", "wire strap shoulder", "wire clamp elbow", "wire clamp forearm", "wire clamp wrist",
-         "wire cradle wrist", "wire bush", "wire shoe", "wire wedge", "wire strap wrist", "board spacer 4", "board spacer 10"]
+         "wire cradle wrist", "wire strap wrist", "board spacer 4", "board spacer 10"]
 CLEAR, TAP, HEAD = 3.4, 2.8, 6.0            # M3: free, cut straight into plastic, its head
 M8_CLEAR = 9.0
 UNDER_HEAD = 4.0                            # plastic under a head that holds a carrier: 6 of an M3 x 10 is in the metal
@@ -165,11 +165,9 @@ FOREARM = dict(x=307.0, y=2.2, z=191.0, face=22.5, screws=[(313.5, 182.5), (313.
                end=351.6, low=181.0, top=189.4, keel=(-2.8, 3.9))        # at its end it is narrow: the converter's board is on one side, the tie's head has to pass the forearm board on the other
 WRIST = dict(x=(503.0, 514.0), y=-133.5, z=186.0, face=-64.0, screws=[(508.5, 172.5), (508.5, 207.5)], bed=167.5, high=211.5, back=505.2, deep=-72.0, low=177.5, end=533.0, half=4.0)
 CRADLE = dict(x=533.0, z=191.0, face=-38.0, screws=[(544.0, 179.0), (544.0, 203.0)], arch=-35.2, top=-32.0, half=8.4, end=-18.6)
-BUSH = dict(z=191.0, x=(491.0, 502.0), ring=1.2, d=10.8, bore=6.8, collar=1.0, open=44.0, blunt=499.5, turn=(497.2, 6.0))     # in a hole of 11.0 (CABLE_HOLE). The wires turn towards -y as they leave it, so they
-                                            # can only be gripped behind there: from the ring to about x 498
-SHOE = dict(x=(492.4, 498.4), thick=1.4, half=38.0)        # on the wires; its back rises towards the ring as the wedge gets thinner
-STRAP_WRIST = dict(x=502.0, y=(-30.0, -18.0), z=(175.0, 207.0), thick=3.0, under=2.0, way=2.4, half=8.4, middle=191.0, screws=[(-24.0, 179.0), (-24.0, 203.0)])
-WEDGE = dict(x=(492.7, 503.4), slope=0.1, tab=(1.2, 9.0), half=38.0)      # drawn where it is tight on wires as thick as they should be. It can go 1.4 further
+STRAP_WRIST = dict(x=502.0, y=(-30.0, -18.0), z=(175.0, 207.0), thick=3.0, under=2.0, way=2.4, half=8.4, middle=191.0, screws=[(-24.0, 179.0), (-24.0, 203.0)],
+                   arch=-25.0, root=-15.6, tip=-5.6, plate=2.2, band=1.2, tongue=(4.4, 5.5), ties=(-7.0, -11.4))      # the arch begins at `arch`. In front of it the wires lie
+                   # 2.2 higher, on the tongue: a tie's band runs under it, 1.2 deep. `tongue`: half its width under a tie and beside it; the wires need 4.9
 
 
 def _place(name):
@@ -645,70 +643,23 @@ def cradle_wrist():
 
 def strap_wrist():
     p = STRAP_WRIST
-    x, (y0, y1), (z0, z1), m = p["x"], p["y"], p["z"], p["middle"]
+    x, (y0, y1), (z0, z1), m, top = p["x"], p["y"], p["z"], p["middle"], p["x"] + p["plate"]
+    thin, wide = p["tongue"]
     s = pf.rounded([x, y0, z0], [x + p["thick"], y1, z1], 0, 2.0)                                  # printed lying on the metal's side; three layers go over the wires
     s.cut_box([x - 1, y0 - 1, m - p["half"]], [x + p["way"], y1 + 1, m + p["half"]])
+    s.cut_box([x - 1, p["arch"], m - p["half"]], [x + 9, y1 + 1, m + p["half"]])
+    s.add_solid(pf.rounded([x, y1 - 3.0, z0], [top, p["root"], z1], 0, 1.0))
+    s.cut_box([x - 1, y1 - 9.0, m - p["half"]], [x + 9, y1, m + p["half"]])
+    s.add_solid(pf.rounded([x, p["root"] - 1.5, m - wide], [top, p["tip"], m + wide], 0, 0.5))
+    for y in p["ties"]:
+        s.cut_box([x - 1, y - HOLD_TIE[0], m - 9], [x + p["band"], y, m + 9])
+        for a, b in ((m - 9, m - thin), (m + thin, m + 9)):
+            s.cut_box([x - 1, y - HOLD_TIE[0], a], [x + 9, y, b])
+    for y, way in ((p["tip"], -1.0), (y1, 1.0)):                                                 # no edge where the wires come onto it, nor where they leave
+        s.cut_solid(pf.prism([[top - 0.8, y - 0.1 * way, m - 10], [top + 0.1, y + 0.8 * way, m - 10], [top + 0.1, y - 0.1 * way, m - 10]], [0.0, 0.0, 1.0], 20.0))
     for sy, sz in p["screws"]:
         s.cut_cyl([x - 1, sy, sz], [x + 9, sy, sz], CLEAR)
         s.cut_cyl([x + p["under"], sy, sz], [x + 9, sy, sz], HEAD + 0.4)
-    return s
-
-
-def _sector(x0, x1, z, half, off=0.0, reach=9.0):
-    """A wedge of air round the axis of wrist bracket 1's hole, `half` degrees to both sides of +y turned by `off`."""
-    far = [[x0, reach * math.cos(math.radians(off + a)), z + reach * math.sin(math.radians(off + a))] for a in (-half, half)]
-    return pf.prism([[x0, 0.0, z], *far], [1.0, 0.0, 0.0], x1 - x0)
-
-
-def bush_wrist():
-    p = BUSH
-    (x0, x1), z, d = p["x"], p["z"], p["d"]
-    s = pf.Solid()                                                                               # printed standing on the end at x0, which goes in first
-    s.add_cyl([x0, 0, z], [x1, 0, z], d)
-    s.add_cyl([x1 - p["collar"], 0, z], [x1, 0, z], d + 2 * p["collar"])
-    for a, b in ((x0 - 1, x0 + BED), (x1 - p["collar"] - 1, x1 + 1)):         # the edge on the bed; the collar, 45 degrees like the hole's bevel
-        s.cut_solid(_outside(a, b, z, d - 2 * (BED + 1) if a < x0 else d - 2, d if a < x0 else d + 2 * p["collar"] + 2))
-    s.cut_solid(_sector(x0 + p["ring"], x1 + 1, z, p["open"]))                                   # open to one side but for the ring: there the shoe and the wedge go in
-    s.cut_solid(_sector(p["blunt"], x1 + 1, z, 60.0, 180.0, 16.0))                                   # where the wires turn over the edge it ends before it would get thin and sharp
-    s.cut_cyl([x0 - 1, 0, z], [x1 + 1, 0, z], p["bore"])
-    bx, r = p["turn"]
-    s.cut_solid(_tube([[bx + r * math.sin(math.radians(a)), -r + r * math.cos(math.radians(a)), z] for a in range(0, 91, 10)], p["bore"]))
-    return s
-
-
-def _slide(x):
-    """The radius at which shoe and wedge meet, the wedge being where it is drawn: along x the shoe gets thinner as the wedge gets thicker."""
-    return BUNDLE["J4"] / 2 + SHOE["thick"] - WEDGE["slope"] * (x - SHOE["x"][0])
-
-
-def _outside(x0, x1, z, d0, d1):
-    """All that is outside of a cone round the hole's axis, `d0` wide at x0 and `d1` at x1."""
-    s = pf.Solid()
-    s.add_cyl([x0, 0, z], [x1, 0, z], 60.0)
-    more = (d1 - d0) / (x1 - x0)
-    s.cut_cone([x0 - 0.1, 0, z], d0 - 0.1 * more, [x1 + 0.1, 0, z], d1 + 0.1 * more)
-    return s
-
-
-def shoe_wrist():
-    (x0, x1), z = SHOE["x"], BUSH["z"]
-    s = _sector(x0, x1, z, SHOE["half"])                                                         # printed standing on its thick end
-    s.cut_solid(_outside(x0 - 1, x1 + 1, z, 2 * _slide(x0 - 1), 2 * _slide(x1 + 1)))
-    s.cut_cyl([x0 - 1, 0, z], [x1 + 1, 0, z], BUNDLE["J4"])
-    s.cut_cone([x1 - 0.4, 0, z], BUNDLE["J4"], [x1 + 0.1, 0, z], BUNDLE["J4"] + 1.0)              # no edge where the wires begin to turn
-    return s
-
-
-def wedge_wrist():
-    p, z = WEDGE, BUSH["z"]
-    (x0, x1), end = p["x"], p["x"][1] + p["tab"][0]
-    s = _sector(x0, end, z, p["half"])                                                           # printed standing on its tab
-    ring = pf.Solid()
-    ring.add_cyl([x0 - 1, 0, z], [x1, 0, z], 60.0)
-    ring.cut_cyl([x0 - 2, 0, z], [x1 + 1, 0, z], BUSH["d"])
-    s.cut_solid(ring)
-    s.cut_cone([x0 - 1, 0, z], 2 * _slide(x0 - 1), [end + 1, 0, z], 2 * _slide(end + 1))
-    s.cut_box([x0 - 1, p["tab"][1], z - 20], [end + 1, 20, z + 20])
     return s
 
 
@@ -726,6 +677,6 @@ def spacer(high):
 
 MAKE = {"T board carrier shoulder": shoulder, "T board carrier elbow": elbow, "hotend board holder": hotend, "camera post open side": lambda: post("open side"), "camera post upper arm side": lambda: post("upper arm's side"),
         "camera bracket": bracket, "camera head mast": lambda: head("bench mast"), "Jetson tray": tray, "plug plate": plug_plate, "wire clamp base": clamp_base, "wire saddle shoulder": saddle_shoulder, "wire strap shoulder": strap_shoulder,
-        "wire clamp elbow": clamp_elbow, "wire clamp forearm": clamp_forearm, "wire clamp wrist": clamp_wrist, "wire cradle wrist": cradle_wrist, "wire bush": bush_wrist, "wire shoe": shoe_wrist,
-        "wire wedge": wedge_wrist, "wire strap wrist": strap_wrist, "board spacer 4": lambda: spacer(4.0), "board spacer 10": lambda: spacer(10.0)}
+        "wire clamp elbow": clamp_elbow, "wire clamp forearm": clamp_forearm, "wire clamp wrist": clamp_wrist, "wire cradle wrist": cradle_wrist, 
+        "wire strap wrist": strap_wrist, "board spacer 4": lambda: spacer(4.0), "board spacer 10": lambda: spacer(10.0)}
 UNDER = {"board spacer 4": "T board, base", "board spacer 10": "control board"}         # which board stands on it

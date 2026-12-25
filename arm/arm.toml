@@ -294,18 +294,6 @@ name = "wire cradle wrist"
 material = "ABS"
 step = "carriers/wire-cradle-wrist"
 [[tool_part]]
-name = "wire bush"
-material = "ABS"
-step = "carriers/wire-bush"
-[[tool_part]]
-name = "wire shoe"
-material = "ABS"
-step = "carriers/wire-shoe"
-[[tool_part]]
-name = "wire wedge"
-material = "ABS"
-step = "carriers/wire-wedge"
-[[tool_part]]
 name = "wire strap wrist"
 material = "ABS"
 step = "carriers/wire-strap-wrist"
