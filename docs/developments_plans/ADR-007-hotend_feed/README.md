@@ -1,10 +1,17 @@
 # ADR-007: how the hotend tool is fed
 
-**Status:** open, for the owner to choose. **Closed** when the owner has chosen, and the hotend tool is drawn with every bought unit held by all the fixing points it has, or with the reason beside it.
+**Status:** the direction is the owner's, of 2026-12-26; the work waits for the next stage, after the arm's mechanical work and before the next print is rehearsed. **Closed** when the hotend tool is drawn as below, every bought unit held by all the fixing points it has, and a print has been rehearsed in the simulator with the filament's tube in it.
 
 **What started it (owner, 2026-12-26):** in the mock-up of 2026-12-25 the extruder, a Bondtech LGX Lite, is held by two screws. It offers four on that face. No reason is on record, so it was not considered. The owner is open to a one-piece unit of extruder and hotend, the Orbiter v3.5 by name, to another extruder, or to an extruder away from the tool, which then carries only hotend and fans.
 
-**Where it stands:** the options below were collected from the makers' pages on 2026-12-26. Mechanical still has to hold the first two against the arm: the wrist's weight, the lean of 30 degrees, and the tool plate at 65 degrees. Nothing of the hotend tool is bought.
+## The owner's direction (2026-12-26)
+
+- **The hotend stays a Rapido.** Its nozzle is held by pins from the heatsink, so a push on the nozzle goes into the heatsink and not into the thin tube above the heater. None of the one-piece units below has that; the owner puts it down to a patent.
+- **The tool is a mount that takes more than one printhead.** Its metal carries a pattern, and a printed adapter joins that pattern to whichever extruder and hotend are tried. Nearly every printhead is made to hang on a printer's carriage, so there are patterns to reuse.
+- **The same tool also takes the extruder away from it,** with only hotend and fans on the adapter. That adapter is the simpler one.
+- **The filament's tube is in the simulation** when the next print is rehearsed.
+
+So no single unit is chosen now. What was collected on 2026-12-26 from the makers' pages follows, as what the adapters may have to carry. Nothing of the hotend tool is bought.
 
 ## What the arm asks
 
@@ -56,7 +63,10 @@ A line from the spool to the tool is there whichever way is chosen (owner, 2026-
 - **What turns it:** the base swings by 244 degrees between the tool holders, and the last joint turns to and fro all through a print (`python sim/turns.py`).
 - **What the simulator has to show:** the line in a print, in a tool change, and while its tool waits in the holder.
 
-## Where it points, before mechanical has held it against the arm
+## Where the collected figures alone pointed
+
+Written before the owner named the Rapido's held nozzle as what counts. With that, the one-piece units fall away, and the second and third way below are the two the tool has to take.
+
 
 1. **Orbiter v3.5.** One piece with a face of four M3, 36.5 mm wide, slender at the nozzle, at least 20 g lighter than today's pair and with its heatsink's fan and a filament sensor in it. Its motor and its sensor suit the tool's board as it is. Against it: 72 W instead of 115. A line of 0.4 x 0.2 mm at 60 mm/s is under 5 mm³/s, and it is rated for 30 to 40, so that is no loss for this arm. To be checked: its motor stands 42 mm beside the nozzle and about 23 mm up, which is close under a lean of 30 degrees; it has to point away from the lean.
 2. **Stay with the LGX Lite and the Rapido, held by all four holes below.** Those four carry the way to the hotend. Nothing else changes, and the 115 W stay. No weight is saved.
