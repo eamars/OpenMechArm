@@ -1,6 +1,7 @@
 numpy
 mujoco
 matplotlib
+pillow
 scipy
 gmsh
 pypardiso
