@@ -29,7 +29,7 @@ The quick mount that every tool shares:
 |---|---|
 | Axes | 6, EYOU PHU joints with brakes: PHU20 at base and shoulder, PHU17 at the elbow, PHU14 at the three wrist axes |
 | Payload | 2 kg with the tool face 643 mm from the base axis |
-| Weight | 12.1 kg without its base |
+| Weight | 12 kg without its base |
 | Joints holding still, worst pose, of their rated torque | J2 85 %, J3 57 %, J4 40 %, J5 39 %; J1 and J6 next to nothing |
 | Heaviest tool | 3.0 kg with its weight 100 mm beyond the tool face, 1.1 kg at 300 mm, where the tool mount is the limit |
 | Reach, tool pointing down | a 250 × 250 mm area at every height from 100 to 300 mm |
