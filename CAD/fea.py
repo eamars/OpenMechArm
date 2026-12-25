@@ -1,7 +1,7 @@
 """Stress and stiffness of the drawn parts, by finite elements on their STEP files.
 
-Run:  python CAD/fea.py                          (all parts, about a minute and a half; only if a part, a joint's
-                                                  sheet or this file changed since the last run)
+Run:  python CAD/fea.py                          (all parts, some minutes; only if a part it bends, a
+                                                  joint or this file changed since the last run)
       python CAD/fea.py --size 3 --no-save       (a finer mesh, to see whether the numbers settle)
 
 Each part is held at the joint output it bolts onto and loaded at the ring seat of the joint it
@@ -37,6 +37,7 @@ sys.path.insert(0, str(HERE))
 
 import dims as D  # noqa: E402
 import looked  # noqa: E402
+import stamp  # noqa: E402
 
 E, NU, YIELD = 69000.0, 0.33, 275.0     # MPa, 6061-T6
 
@@ -50,6 +51,7 @@ LINKS = {
     "wrist bracket 2": (["wrist/wrist-bracket-2.step"], "J5", "J6"),
     "tool flange": (["wrist/tool-flange.step"], "J6", "tool"),      # loaded where the tool's seat pins lie
 }
+BENT = ["base/base-plate.step", "base/base-top.step", "base/base-post-1.step", *(s for steps, _, _ in LINKS.values() for s in steps)]
 
 
 def joints():
@@ -268,15 +270,16 @@ def link(name, size):
 
 def inputs():
     """A fingerprint of everything the result depends on."""
-    files = [*(p for p in sorted(HERE.rglob("*.step")) if p.parent.name != "skin"), HERE / "dims.py", HERE / "fea.py", HERE.parent / "arm" / "joints.toml", HERE.parent / "arm" / "arm.toml"]
-    return hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()
+    text = stamp._text(HERE / "fea.py")
+    said = "\n".join([text, stamp._sizes([text]), repr(joints())])
+    return hashlib.sha256(b"".join([said.encode(), *((HERE / s).read_bytes().replace(b"\r\n", b"\n") for s in BENT)])).hexdigest()
 
 
 def left_out():
     """Metal that is neither bent here nor said to be summed elsewhere."""
     left = looked.Looked("bent under its loads", [s for s in looked.steps() if not s.startswith("skin/")], {
         "wrist/lock-ring.step": "CAD/ring.py", "wrist/tool-plate.step": "CAD/tool_mount.py", "rack/*": "CAD/loads.py: the holders carry a waiting tool"})
-    left.at("base/base-plate.step", "base/base-top.step", "base/base-post-1.step", *(s for steps, _, _ in LINKS.values() for s in steps))
+    left.at(*BENT)
     return left.missing()
 
 
