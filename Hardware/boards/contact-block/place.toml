@@ -1,0 +1,8 @@
+# On the two ear seats in the tool flange's middle, pins towards the tool. The pins are drawn pressed, as with a tool on.
+[[place]]
+room = ["contact block", "contact block, ear 1", "contact block, ear 2"]
+frame = "contact block"
+origin = [0.0, 0.0, -6.3]
+x = [1.0, 0.0, 0.0]
+z = [0.0, 0.0, 1.0]
+meant = ["tool flange", "wires, flat, up into the contact block"]

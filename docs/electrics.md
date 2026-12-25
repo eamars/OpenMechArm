@@ -75,7 +75,7 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 switched on. It goes on in one position only. By hand, or by the arm itself at the tool's own holder on the bench ([`mechanics.md`](mechanics.md), "Changing tools").
 How it is built and why: [`mechanics.md`](mechanics.md). How well it holds: `python CAD/tool_mount.py`.
 
-**Contacts:** spring pins in the arm's half, flat gold pads on a round board in the tool's half. What wears sits in one block on the arm.
+**Contacts:** spring pins on a round board in the arm's half ([contact block](../Hardware/boards/contact-block/README.md)), flat gold pads on another in the tool's half ([pad board](../Hardware/boards/pad-board/README.md)). What wears sits on the arm.
 
 | Contacts | For | Remark |
 |---|---|---|
@@ -83,7 +83,7 @@ How it is built and why: [`mechanics.md`](mechanics.md). How well it holds: `pyt
 | 1 large | earth | the longest: touches first, parts last |
 | 2 small | CAN | the 120 Ω stays on the arm's side, no tool has one |
 | 1 small | tool present | the shortest: touches last, parts first |
-| 1 small | zero volts of the tool's CAN line | the line is isolated from the arm, so it brings its own |
+| 1 small | zero volts of the tool's CAN line | the line is isolated from the arm, so it brings its own. The pad board joins it to the tool's return, and nothing else does |
 | 2 small | free | no wires yet. Room for a fast data pair, should a tool need one |
 
 **"Tool present" is one thin wire** from the forearm board to the mount. In the tool a resistor joins it to the return. A small switch, pressed only by the fully shut ring, sits in the same line, with a second
