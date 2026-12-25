@@ -169,7 +169,7 @@
 				)
 			)
 		)
-		(path "/5e4ec66d-d3ec-483a-b55b-b555ebef5c55")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/5e4ec66d-d3ec-483a-b55b-b555ebef5c55")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -781,7 +781,7 @@
 				)
 			)
 		)
-		(path "/02bdf5bb-022c-4ea1-afd7-3f9ce93a005d")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/02bdf5bb-022c-4ea1-afd7-3f9ce93a005d")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1992,7 +1992,7 @@
 				)
 			)
 		)
-		(path "/1ada3cd5-5b46-4ed9-8104-bef92298f429")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/1ada3cd5-5b46-4ed9-8104-bef92298f429")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3279,7 +3279,7 @@
 				)
 			)
 		)
-		(path "/ae298b8b-68cf-47e3-83c5-61050f33ccc2")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/ae298b8b-68cf-47e3-83c5-61050f33ccc2")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -3452,7 +3452,7 @@
 				)
 			)
 		)
-		(path "/04624490-8bc5-44f2-aafd-18b5408e4dc7")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/04624490-8bc5-44f2-aafd-18b5408e4dc7")
 		(attr smd allow_soldermask_bridges)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -3930,7 +3930,7 @@
 				)
 			)
 		)
-		(path "/c8232004-a218-426e-bbbe-e89004d5854c")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/c8232004-a218-426e-bbbe-e89004d5854c")
 		(attr smd allow_soldermask_bridges)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -4371,7 +4371,7 @@
 				)
 			)
 		)
-		(path "/b4f6c231-eda0-404d-a7c3-39085e093c25")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/b4f6c231-eda0-404d-a7c3-39085e093c25")
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -4565,7 +4565,7 @@
 				)
 			)
 		)
-		(path "/cebce443-7f32-4332-b6b4-766b7e998b3f")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/cebce443-7f32-4332-b6b4-766b7e998b3f")
 		(attr smd allow_soldermask_bridges)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -5031,7 +5031,7 @@
 				)
 			)
 		)
-		(path "/57859c73-c787-4296-aa39-d32d55347c2d")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/57859c73-c787-4296-aa39-d32d55347c2d")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -5204,7 +5204,7 @@
 				)
 			)
 		)
-		(path "/f676c0b4-a787-4ed0-8267-267878f85f5d")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/f676c0b4-a787-4ed0-8267-267878f85f5d")
 		(attr smd allow_soldermask_bridges)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -6106,7 +6106,7 @@
 				)
 			)
 		)
-		(path "/e9cdf8c3-8395-48da-91df-1ecef749c726")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/e9cdf8c3-8395-48da-91df-1ecef749c726")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -6242,7 +6242,7 @@
 				)
 			)
 		)
-		(path "/2ad26a4d-ff6e-4766-a551-57c742c709d9")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/2ad26a4d-ff6e-4766-a551-57c742c709d9")
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -6895,7 +6895,7 @@
 				)
 			)
 		)
-		(path "/1b574f7e-d254-4302-a149-d09b372a98d2")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/1b574f7e-d254-4302-a149-d09b372a98d2")
 		(attr smd allow_soldermask_bridges)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -7361,7 +7361,7 @@
 				)
 			)
 		)
-		(path "/182a3893-bf4b-401b-a9ea-9800926bfb6b")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/182a3893-bf4b-401b-a9ea-9800926bfb6b")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -7534,7 +7534,7 @@
 				)
 			)
 		)
-		(path "/e96a529c-df4b-45b8-9cc2-378bfa3cd94b")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/e96a529c-df4b-45b8-9cc2-378bfa3cd94b")
 		(attr smd allow_soldermask_bridges)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -8012,7 +8012,7 @@
 				(justify mirror)
 			)
 		)
-		(path "/060f8ccf-4d42-4149-b34b-b300cbda7549")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/060f8ccf-4d42-4149-b34b-b300cbda7549")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -8404,7 +8404,7 @@
 				(justify mirror)
 			)
 		)
-		(path "/35b7dd4b-e6fb-4375-9841-1d624b0387fa")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/35b7dd4b-e6fb-4375-9841-1d624b0387fa")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -8572,7 +8572,7 @@
 				(justify mirror)
 			)
 		)
-		(path "/80aa13fd-bc40-4c76-95ca-eb09d26b2e04")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/80aa13fd-bc40-4c76-95ca-eb09d26b2e04")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -8753,7 +8753,7 @@
 				(justify mirror)
 			)
 		)
-		(path "/c483f2c6-10fd-4d00-a64d-a44fe236b89d")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/c483f2c6-10fd-4d00-a64d-a44fe236b89d")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -9336,7 +9336,7 @@
 				(justify mirror)
 			)
 		)
-		(path "/8b379b11-9aaa-4c83-8f04-a2fe9c7f8f0a")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/8b379b11-9aaa-4c83-8f04-a2fe9c7f8f0a")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -10241,7 +10241,7 @@
 				(justify mirror)
 			)
 		)
-		(path "/003296a6-8e7b-40cd-a3d4-a93087eef0a2")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/003296a6-8e7b-40cd-a3d4-a93087eef0a2")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -10768,7 +10768,7 @@
 				(justify mirror)
 			)
 		)
-		(path "/db5d52ff-2451-45e1-9782-86a7d7d1eaff")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/db5d52ff-2451-45e1-9782-86a7d7d1eaff")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -11831,7 +11831,7 @@
 				(justify mirror)
 			)
 		)
-		(path "/358c5b26-1c2c-45b7-9a35-90f403629279")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/358c5b26-1c2c-45b7-9a35-90f403629279")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -13192,7 +13192,7 @@
 				(justify mirror)
 			)
 		)
-		(path "/af1a55b0-32ea-4931-9f34-a1d5fc45e230")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/af1a55b0-32ea-4931-9f34-a1d5fc45e230")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -13488,7 +13488,7 @@
 				(justify mirror)
 			)
 		)
-		(path "/7d7d973d-e759-445f-ac5b-59952e7a6959")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/7d7d973d-e759-445f-ac5b-59952e7a6959")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -14551,7 +14551,7 @@
 				(justify mirror)
 			)
 		)
-		(path "/522c807b-99b1-463d-b03f-496cc13c1149")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/522c807b-99b1-463d-b03f-496cc13c1149")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -14887,7 +14887,7 @@
 				(justify mirror)
 			)
 		)
-		(path "/a2ddb2b6-b19d-4e79-a05f-67a944866e1c")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/a2ddb2b6-b19d-4e79-a05f-67a944866e1c")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -15055,7 +15055,7 @@
 				(justify mirror)
 			)
 		)
-		(path "/0ce524a3-a5c3-44c6-9562-ce767b3756bf")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/0ce524a3-a5c3-44c6-9562-ce767b3756bf")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -15895,7 +15895,7 @@
 				(justify mirror)
 			)
 		)
-		(path "/9f35aac4-47f4-4050-b4cf-558d7b238982")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/9f35aac4-47f4-4050-b4cf-558d7b238982")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -16231,7 +16231,7 @@
 				(justify mirror)
 			)
 		)
-		(path "/97899781-f509-4e8f-9b0d-5cd59e32962a")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/97899781-f509-4e8f-9b0d-5cd59e32962a")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -17045,7 +17045,7 @@
 				(justify mirror)
 			)
 		)
-		(path "/c9f17188-9e2d-46c3-b849-13c36c4994dd")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/c9f17188-9e2d-46c3-b849-13c36c4994dd")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -17213,7 +17213,7 @@
 				(justify mirror)
 			)
 		)
-		(path "/d9e48e29-22a6-4e39-90a3-9ba0a01a38c4")
+		(path "/7a0f5a1e-3c0b-4d53-9d0e-2f6b1c9a4e01/d9e48e29-22a6-4e39-90a3-9ba0a01a38c4")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line

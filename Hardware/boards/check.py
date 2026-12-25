@@ -7,6 +7,8 @@ Run:  python Hardware/boards/check.py                     every board, side by s
 
   circuit  KiCad's rule check of the schematic (ERC)
   copper   KiCad's rule check of the board (DRC) with the zones filled anew, nothing left unconnected, board and schematic the same
+  links    each part on the board points at its own symbol. Where one does not, KiCad's "Update PCB from Schematic" takes the part off the
+           board and lays a new one beside it
   step     the STEP file kept beside the board is the board as it is now
   room     every part of the board lies inside the room the arm keeps for it. The arm's own checks and the simulator use that room, so a
            board inside it meets nothing when the joints turn
@@ -94,6 +96,23 @@ def copper(folder, name, out):
     errors, warnings = told(report["violations"] + report.get("schematic_parity", []))
     loose, _ = told([dict(r, severity="error") for r in report["unconnected_items"]])
     return errors + loose, warnings
+
+
+def symbols(folder, name, out):
+    """{R1: the way to its symbol, over the box of its page}, as the schematic has it."""
+    path = out / "parts.net"
+    kicad("sch", "export", "netlist", "--format", "kicadsexpr", "-o", path, folder / f"{name}.kicad_sch")
+    text = path.read_text(encoding="utf-8").split("(libparts", 1)[0]
+    return {ref: page + own for ref, page, own in re.findall(r'\(comp\s+\(ref "([^"]+)"\).*?\(sheetpath\s.*?\(tstamps "([^"]*)"\).*?\(tstamps "([^"]+)"', text, re.S)}
+
+
+def links(folder, name, out):
+    want, wrong = symbols(folder, name, out), []
+    for one in (folder / f"{name}.kicad_pcb").read_text(encoding="utf-8").split("\n\t(footprint ")[1:]:
+        ref, way = re.search(r'\(property "Reference" "([^"]*)"', one)[1], re.search(r'\n\t\t\(path "([^"]*)"', one)
+        if ref in want and (not way or way[1] != want[ref]):
+            wrong.append(ref)
+    return [f"point at no symbol: {', '.join(sorted(wrong))}"] if wrong else [], len(want)
 
 
 def export(folder, name, out):
@@ -288,6 +307,8 @@ def check(folder, write=False):
         print("        the board itself is not drawn yet")
         return bad
     bad += say("copper", *copper(folder, name, out))
+    strange, count = links(folder, name, out)
+    bad += say("links", strange, good=f"{count} parts, each to its own symbol")
     fresh, kept = export(folder, name, out), folder / f"{name}.step"
     seen = {n for n, _ in parts(fresh)[1]}
     bad += say("models", [f"{r} has no 3D model, so its fit is not known" for r in unseen(folder, name, seen)], good=f"{len(seen)} solids, no part without one")
