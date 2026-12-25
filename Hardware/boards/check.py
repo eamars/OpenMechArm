@@ -248,7 +248,7 @@ def check(folder, write=False):
     name, bad = folder.name, 0
     print(name)
     drawn = (folder / f"{name}.kicad_pcb").exists()
-    missing = [f for f in (f"{name}.kicad_sch", "place.toml")[:1 + drawn] if not (folder / f).exists()]
+    missing = [f for f in (f"{name}.kicad_sch",) if not (folder / f).exists()]
     if missing:
         return say("files", [f"there is no {m}" for m in missing])
     out = OUT / name
@@ -261,7 +261,10 @@ def check(folder, write=False):
     fresh, kept = export(folder, name, out), folder / f"{name}.step"
     seen = {n for n, _ in parts(fresh)[1]}
     bad += say("models", [f"{r} has no 3D model, so its fit is not known" for r in unseen(folder, name, seen)], good=f"{len(seen)} solids, no part without one")
-    for where, stands_out, hits in fits(folder, name, fresh):
+    agreed = (folder / "place.toml").exists()
+    if not agreed:
+        print("        its place on the arm is not agreed yet: there is no place.toml, so room and fit are not checked")
+    for where, stands_out, hits in fits(folder, name, fresh) if agreed else ():
         bad += say("room", stands_out, good=f"inside {where}")
         bad += say("fit", hits, good=f"cuts into nothing at {where}")
     if write and not bad:

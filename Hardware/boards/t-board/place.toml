@@ -1,0 +1,20 @@
+# Three boards alike, in the rooms the mechanical coordinator keeps for them: plugs on one long edge, ring lugs on the other, 5 mm under the board
+# and 10 over it. The board's origin is its middle.
+
+[[place]]                               # on the base plate: plugs forwards, parts up
+room = ["T board, base"]
+origin = [48.3, 0.0, 17.0]
+x = [0.0, -1.0, 0.0]
+z = [0.0, 0.0, 1.0]
+
+[[place]]                               # behind the shoulder joint: plugs down, parts backwards. The only way it fits under the skin
+room = ["T board, shoulder"]
+origin = [23.0, -55.2, 168.0]
+x = [-1.0, 0.0, 0.0]
+z = [0.0, -1.0, 0.0]
+
+[[place]]                               # across the upper arm: plugs to the shoulder, parts outwards
+room = ["T board, elbow"]
+origin = [205.0, 102.7, 191.0]
+x = [0.0, 0.0, -1.0]
+z = [0.0, 1.0, 0.0]

@@ -1,0 +1,6 @@
+(version 1)
+
+# The camera's two wires belong to the other side: 2 mm from all else, but for its own plug
+(rule "camera's side"
+	(constraint clearance (min 2mm))
+	(condition "A.NetClass == 'Camera' && B.NetClass != 'Camera' && !B.memberOfFootprint('J5')"))
