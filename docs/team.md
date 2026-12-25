@@ -113,7 +113,7 @@ Which files are whose is in `AGENTS.md`. Here is what each area delivers and how
 ### Software
 
 - **Delivers:** the firmware of each board in `Firmware/`, built for the PC and run against simulated joints and lines; the programs on the arm's computer in `Software/`; what is said on the CAN lines in `arm/buses.toml`; [`joints.md`](joints.md).
-- **Proves it with:** `arm/buses.py` and the six `sim/*_check.py`, which run the real firmware in simulation, each with mistakes planted in the firmware to see what the check notices.
+- **Proves it with:** `arm/buses.py` and the `sim/*_check.py`, which run the real firmware in simulation, each with mistakes planted in the firmware to see what the check notices; and `Firmware/pins.py`, which holds every pin the firmware uses against the boards' circuits.
 - **Owes the others:** what a board's firmware needs from its circuit, and what a joint's papers say when a design hangs on it.
 
 ## The master coordinator
