@@ -105,7 +105,7 @@ Before a joint is switched on, in this order. For steps 3 to 6 the first process
 
 ## Room
 
-120 x 75 mm, holes Ø3.2 at 112 x 67. Parts to 30 on top, 6 underneath ([picture](../../../docs/pictures/board-budgets.svg)). In `arm/bought.toml` it still has the name "supply board". The plugs to the arm are at the front, those from the bench at the left.
+120 x 75 mm, holes Ø3.2 at 112 x 67. Parts to 30 on top, 6 underneath ([picture](../../../docs/pictures/board-budgets.svg)). In `arm/bought.toml` it is the "control board". The plugs to the arm are on the front edge, those from the bench on the +y edge. The arm's 48 V pair passes 2.6 mm beside the -y edge: no copper of the control side within 5 mm of that edge, so that the power side has it.
 
 ## Done when
 
