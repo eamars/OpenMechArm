@@ -52,7 +52,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The check of the boards a
 
 | Run | What it does |
 |---|---|
-| `check.py` | every check of the arm in one go; `-v` prints all figures. About three minutes, and about eight in a fresh copy or after a part has changed, as the strength simulation then runs again |
+| `check.py` | every check of the arm in one go; `-v` prints all figures. About three minutes; longer in a fresh copy, which makes the simulator's shapes first, and after a part has changed, as the strength simulation then runs again |
 | `sim/view.py` | the arm in MuJoCo's viewer, with a slider for each joint |
 | `sim/apps/trickler.py ten` or `hopper` | the powder job: charges ten shells, or pours back into the hopper, and says where every kernel went. `hopper --view`, or a shell's number with `--view`, shows it |
 | `sim/apps/printer.py` | the printing job. `--view` shows it |
