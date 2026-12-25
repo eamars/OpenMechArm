@@ -93,6 +93,7 @@ A check fails while a board or a part is drawn but not yet fitted into the arm, 
 | [`Software/`](Software/) | what runs on the arm's computer: [`planner.py`](Software/planner.py) makes paths and tries each one against everything it could touch, [`job.py`](Software/job.py) carries a job to its end, [`change.py`](Software/change.py) changes the tool, [`by_hand.py`](Software/by_hand.py) lets a person set the arm up and turn one joint at a time, [`serve.py`](Software/serve.py) offers the same over HTTP, to programs and AI agents with [a guide](Software/guide.md) and to a person as [a page](Software/page.html), [`link.py`](Software/link.py) speaks to the control board |
 | [`Hardware/vendor/`](Hardware/vendor/README.md) | EYOU's own files for the joints: models, drawings, manuals, CAN library and firmware |
 | [`Hardware/boards/`](Hardware/boards/) | the arm's own circuit boards as KiCad projects, one folder a board: the control board behind the arm, the T board that stands at each of the three big joints, the forearm board, the small board on the 48 to 24 V converter, the two halves of the tool mount's contacts, the gripper's and the hotend's board, and the light piece for the skin. With them their check: KiCad's rules, simulations of the circuit, and whether a board fits the room the arm keeps for it |
+| [`tools/`](tools/) | the two scripts that draw and label the pictures of the assembly manual, taken from the OpenTrickler project |
 | [`BOM.csv`](BOM.csv) | what to buy, print and have made, one line for each part, as far as the design is settled |
 | [`docs/`](docs/) | why the arm is the way it is, one page per subject |
 
@@ -125,6 +126,8 @@ Nothing is entered twice. A joint moved in `arm/arm.toml`, or a size changed in 
 The parts can also be built in Autodesk Fusion from the same scripts: [`CAD/assembly/assembly_fusion.py`](CAD/assembly/assembly_fusion.py) and each part's `*_fusion.py`.
 
 [`AGENTS.md`](AGENTS.md) has the conventions of this repo: where things go, and how several people or agents work in it side by side. [`docs/team.md`](docs/team.md) says how a team of agents is set up for it, a coordinator for each area under a master coordinator. In Claude Code, `/team` starts one.
+
+The rules the parts are designed by are in the repo as skills, in [`.claude/skills/`](.claude/skills/): `design-for-cnc` for milled parts, `design-for-assembly` for screws, pins and joints, and `design-for-3dp` for printed parts, with the checker that each printed part is put through.
 
 ## License
 
