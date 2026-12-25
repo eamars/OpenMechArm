@@ -71,6 +71,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The check of the boards a
 | `CAD/trials/plant.py` | plants one mistake after another in a copy and says which of them the checks do not notice. For when a check was changed |
 | `arm/bom.py` | is the bill of materials complete, and what in it is not chosen yet |
 | `arm/wiring.py list` | the wires to cut |
+| `arm/cables.py list` | every cable, from pin to pin |
 
 A check fails while a board or a part is drawn but not yet fitted into the arm, and names it; [`docs/todo.md`](docs/todo.md) lists what is open. Each of the other scripts says at its top what it does. Pictures and films go to `out/`, which is not kept in git.
 
