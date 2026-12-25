@@ -40,6 +40,7 @@ VENDOR = REPO / "Hardware" / "vendor" / "models"
 DENSITY = {"aluminium": 2.70e-6, "steel": 7.85e-6, "ABS": 1.05e-6}        # kg per mm³
 COARSE = 2.5            # mm: how far a piece may stand off the part before it is cut again
 HOLE = 10.0             # mm: round holes up to this wide are filled in the pieces
+UNUSED = 24 * 3600.0   # s: how long after its last use a mesh is kept that no longer belongs to the CAD
 MADE = "1"              # change it when this program makes something else from the same file
 
 
@@ -111,6 +112,17 @@ def _alone():
         yield
 
 
+def _of(names, do, others=False):
+    """Does something with every file of these things, or of all others."""
+    starts = tuple(f"{n}." for n in names)
+    for file in KEPT.iterdir():
+        if file.name != "lock" and file.name.startswith(starts) != others:
+            try:
+                do(file)
+            except (FileNotFoundError, PermissionError):
+                pass                    # another program has just taken it away, or reads it
+
+
 @lru_cache
 def _made(kind):
     """All of one kind, made. Whoever asks first after a change has what is missing made, in a program of its own."""
@@ -121,6 +133,7 @@ def _made(kind):
                               env={**os.environ, "PYTHONIOENCODING": "utf-8"})
         if done.returncode or any(not (KEPT / f"{name}.json").exists() for name in missing):
             raise RuntimeError(f"CAD/meshes.py could not take in the CAD:\n{done.stdout[-1500:]}{done.stderr[-1500:]}")
+    _of(wanted, os.utime)               # used now: whoever clears up leaves them for this program, also after the CAD has changed
     return {what: json.loads((KEPT / f"{name}.json").read_text(encoding="utf-8")) for name, (_, what) in wanted.items()}
 
 
@@ -360,9 +373,8 @@ def _all():
         for last in (False, True):      # the screws last: where they sit is read off the parts
             for job in [pool.submit(_make, n, w) for n, w in missing.items() if (w[0] == "screws") == last]:
                 print("taken in:", job.result().rsplit(".", 1)[0], flush=True)
-    for old in KEPT.iterdir():          # what was made from files that have changed since
-        if old.name != "lock" and not old.name.startswith(tuple(f"{n}." for n in wanted)):
-            old.unlink(missing_ok=True)
+    # What was made from files that have changed since. A program that began before the change still asks for it, so it stays for a day after its last use
+    _of(wanted, lambda old: old.unlink() if time.time() - old.stat().st_mtime > UNUSED else None, others=True)
     print(f"{len(missing)} things taken in from the CAD, {len(wanted) - len(missing)} had not changed")
     return 0
 
