@@ -75,7 +75,7 @@ The shoulder screws are the one kind of special screw on the arm: their shoulder
 - **Behind the base there is room for a box** for the computer and the control board: 160 mm along the arm, 200 across and 80 high, from 160 mm behind J1's axis on. Together with the probe's holder it costs the same in front and at the sides, and 10.7 % behind.
   80 mm longer costs hardly more, 40 mm higher twice as much. Its plugs belong on the side towards the arm or on the side away from the probe, which slides past the other.
 - **The studs are one piece with the plate,** so nothing in the lock's way can work loose. The plate's shape is all cut from above; a second clamping only takes off what the vice held.
-- **What is checked:** `python sim/apps/tool_change.py` drives every change, with the wrist camera on, and looks for anything that touches. Not in it: forces. `python CAD/loads.py` has the holder's strength, `python CAD/tool_mount.py` what J6 has to turn.
+- **What is checked:** `python sim/apps/tool_change.py` drives every change, with the wrist camera on, and looks for anything that touches. The forces of a change are in `python sim/change_check.py`. `python CAD/loads.py` has the holder's strength, `python CAD/tool_mount.py` what J6 has to turn.
 
 ## The gripper
 
