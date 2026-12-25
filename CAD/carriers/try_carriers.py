@@ -249,6 +249,16 @@ def hold(shape, part, things, line, wide, ties):
     return wrong + [f"the {n} cuts into it by {v:.2f} mm³" for n, m in solids.parts().items() if (v := solids.common(shape, m)) > 0.01]
 
 
+def on_the_plate(shape):
+    """The plug plate: its screws over their threads, and a way for each tie, down on one side of what it holds, across below and up on the other."""
+    wrong, floor = threads(shape, "base plate", ("plug plate",)), cf.PLUG_PLATE["z"][0]
+    for x, y, out in (tie for row in cf.PLUG_ROWS for tie in row):
+        way = [((x - 1.8, y - out - .8, floor + .05), (x + 1.8, y + out + .8, floor + 1.2)), *(((x - 1.8, y + e - .8, floor), (x + 1.8, y + e + .8, floor + 9.0)) for e in (-out, out))]
+        if any(solids.common(shape, solids.box(*b)) > 0.01 for b in way):
+            wrong.append(f"no way for a tie at {x:g}, {y:g}")
+    return wrong
+
+
 def on_the_tray(shape, there):
     """What stands on it: does all of it lie flat on the floor and clear of the rims, is the room for the hub as large as promised, and does a tie go round it?"""
     wrong = []
@@ -297,6 +307,8 @@ def main() -> int:
                     "With a print a fifth softer than reckoned: {:.0f} a second and {:.1f} %".format(*(k * v for k, v in zip((1, 100), by_itself(sag / 0.8))))
             if adds > ADDS:
                 wrong.append(f"it is too soft: {100 * ADDS:.0f} % at most")
+        elif name == "plug plate":
+            wrong += outline(name, shape, there) + on_the_plate(shape)
         elif name in HOLDS:
             wrong += outline(name, shape, there) + hold(shape, *HOLDS[name])
         elif name == TRAY:

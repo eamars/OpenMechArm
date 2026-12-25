@@ -262,6 +262,10 @@ name = "Jetson tray"
 material = "ABS"
 step = "carriers/Jetson-tray"
 [[tool_part]]
+name = "plug plate"
+material = "ABS"
+step = "carriers/plug-plate"
+[[tool_part]]
 name = "wire clamp base"
 material = "ABS"
 step = "carriers/wire-clamp-base"

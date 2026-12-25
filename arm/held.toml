@@ -13,6 +13,12 @@ by = "its two ears, a screw each"
 things = ["trunk T, shoulder"]
 by = "a cable tie to the T board's carrier"
 [[held]]
+things = ["plug plate, wing"]
+by = "one printed piece with the plate, which has two screws"
+[[held]]
+things = ["camera plugs, wrist", "camera plugs, shoulder, open side", "camera plugs, shoulder, upper arm's side"]
+by = "two cable ties each to the printed plate under them, which has two screws: one round the pair, one round the camera's own cable, so that a pull at it does not reach the thin wires"
+[[held]]
 things = ["wire clamp, elbow joint's back", "elbow bridge, post", "elbow bridge, arm"]
 by = "one printed piece with the bridge's foot on the upper arm, which has two screws"
 [[held]]

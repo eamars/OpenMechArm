@@ -24,6 +24,7 @@ the wrist camera's bracket in that camera's (arm/bought.toml). A spacer stands o
   Jetson tray                on the bench behind the base plate, for the arm's computer, its USB hub and the isolator, so that none of their metal meets the
                              arm's. A floor; low rims round the kit, open where its sockets are; slots for cable ties under hub and isolator, whatever their size
                              (the hub up to 110 x 45 x 20); and a tongue on the base plate, two screws. Printed lying, with support from the bed under the tongue
+  plug plate                 on the base plate's rear corner, two screws: on it lie the three plug pairs where the wrist's and the shoulder's cameras' own cables end
   wire clamp base            in the base plate's hole, two screws: a trough in which the bench's wires dip and stand up, and a column they are tied to
   wire saddle shoulder       in the slot of the shoulder bracket's foot: the wires come up out of the base joint's bore, bend over its nose and are tied down on it
   wire strap shoulder        over that slot, two screws. It keeps the saddle down and does not touch the wires
@@ -55,7 +56,7 @@ import parts_fusion as pf  # noqa: E402
 
 importlib.reload(pf)
 
-PARTS = ["T board carrier shoulder", "T board carrier elbow", "hotend board holder", "camera post open side", "camera post upper arm side", "camera bracket", "camera head mast", "Jetson tray", "wire clamp base", "wire saddle shoulder", "wire strap shoulder", "wire clamp elbow", "wire clamp forearm", "wire clamp wrist",
+PARTS = ["T board carrier shoulder", "T board carrier elbow", "hotend board holder", "camera post open side", "camera post upper arm side", "camera bracket", "camera head mast", "Jetson tray", "plug plate", "wire clamp base", "wire saddle shoulder", "wire strap shoulder", "wire clamp elbow", "wire clamp forearm", "wire clamp wrist",
          "wire cradle wrist", "wire bush", "wire wedge", "wire strap wrist", "board spacer 4", "board spacer 10"]
 CLEAR, TAP, HEAD = 3.4, 2.8, 6.0            # M3: free, cut straight into plastic, its head
 M8_CLEAR = 9.0
@@ -137,6 +138,10 @@ TRAY_FOOT = dict(x=(-158.0, -152.0), y=(99.0, 149.0))        # a wall beside the
 TRAY_RIBS = (-172.0, 3.0)                   # three ribs behind it: from there, so thick
 TONGUE = dict(end=-133.0, z=(12.0, 16.0))
 TONGUE_SCREWS = [(-141.0, 106.0), (-141.0, 142.0)]          # x, y: threads in the base plate (CAD/mounts.py)
+PLUG_PLATE = dict(x=(-152.0, -100.0), y=(-149.0, -95.0), z=(12.0, 16.0), screws=[(-141.0, -142.0), (-141.0, -106.0)], wing=(-119.0, -90.0))     # wing: beside the probe holder's post it goes on so far
+PLUG_BENCH = ((-125.0, -125.0), 19.0)       # open there: one of the screws that hold the base on the bench, with its washer
+# one pair in each row, as (x, y, how far out the two slots are) of the tie round it and of the tie round its camera's own cable. The last row's cable steps aside for a screw's head
+PLUG_ROWS = [((-128.0, -99.5, 6.3), (-147.0, -99.5, 3.6)), ((-112.0, -112.8, 6.3), (-147.0, -112.8, 3.6)), ((-112.0, -138.0, 6.3), (-147.0, -134.8, 3.6))]
 
 # ---------------------------------------------------------------- wire holds beside a joint. Bare wires, tied into a groove a little wider than half their bundle
 BUNDLE = {"J1": 6.4, "J3": 5.8, "J4": 6.4, "J5": 6.4}                        # as they lie pressed together (arm/wiring.py)
@@ -436,6 +441,23 @@ def tray():
     return s
 
 
+def plug_plate():
+    p = PLUG_PLATE
+    lo, hi = zip(p["x"], p["y"], p["z"])
+    s = pf.rounded(list(lo), list(hi), 2, 4.0)                  # printed as it lies, no support but the ties' short bridges
+    s.add_solid(pf.rounded(list(lo), [p["wing"][0], p["wing"][1], hi[2]], 2, 4.0))
+    for x, y, out in (tie for row in PLUG_ROWS for tie in row):
+        half = TIE_SLOT[0] / 2, TIE_SLOT[1] / 2
+        s.cut_box([x - half[0], y - out - half[1], lo[2] - 1], [x + half[0], y + out + half[1], lo[2] + TIE_GROOVE])
+        for side in (-out, out):
+            s.cut_box([x - half[0], y + side - half[1], lo[2] - 1], [x + half[0], y + side + half[1], hi[2] + 1])
+    (x, y), d = PLUG_BENCH
+    s.cut_cyl([x, y, lo[2] - 1], [x, y, hi[2] + 1], d)
+    for x, y in p["screws"]:
+        _screw_hole(s, [x, y, lo[2]], [0.0, 0.0, -1.0], 0.0)
+    return s
+
+
 def _tube(points, d):
     """What a bundle of wires takes along a line."""
     s = pf.Solid()
@@ -682,7 +704,7 @@ def spacer(high):
 
 
 MAKE = {"T board carrier shoulder": shoulder, "T board carrier elbow": elbow, "hotend board holder": hotend, "camera post open side": lambda: post("open side"), "camera post upper arm side": lambda: post("upper arm's side"),
-        "camera bracket": bracket, "camera head mast": lambda: head("bench mast"), "Jetson tray": tray, "wire clamp base": clamp_base, "wire saddle shoulder": saddle_shoulder, "wire strap shoulder": strap_shoulder,
+        "camera bracket": bracket, "camera head mast": lambda: head("bench mast"), "Jetson tray": tray, "plug plate": plug_plate, "wire clamp base": clamp_base, "wire saddle shoulder": saddle_shoulder, "wire strap shoulder": strap_shoulder,
         "wire clamp elbow": clamp_elbow, "wire clamp forearm": clamp_forearm, "wire clamp wrist": clamp_wrist, "wire cradle wrist": cradle_wrist, "wire bush": bush_wrist,
         "wire wedge": wedge_wrist, "wire strap wrist": strap_wrist, "board spacer 4": lambda: spacer(4.0), "board spacer 10": lambda: spacer(10.0)}
 UNDER = {"board spacer 4": "T board, base", "board spacer 10": "control board"}         # which board stands on it

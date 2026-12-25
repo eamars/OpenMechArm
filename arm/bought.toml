@@ -407,6 +407,82 @@ on = "bench"
 fitted = "boards"
 box = [[-275.0, 98.0, 3.0], [-205.0, 128.0, 23.0]]
 mass = 0.03
+# Behind the base the wrist's and the shoulder's two cameras' own cables end, each in a latching plug pair (PLG-CAMERA); from there on four thin wires go up the arm. The pairs lie
+# on a printed plate on the base plate's rear corner, their thin wires towards the base. How large a pair is: assumed, until the plugs are chosen
+[[shape]]
+name = "plug plate"           # printed (CAD/carriers): two ties hold each pair. Open round a bench screw
+on = "bench"
+fitted = "boards"
+box = [[-152.0, -149.0, 12.0], [-100.0, -95.0, 16.0]]
+printed = "plug plate"
+mass = 0.008
+[[shape]]
+name = "plug plate, wing"
+on = "bench"
+fitted = "boards"
+box = [[-152.0, -99.0, 12.0], [-119.0, -90.0, 16.0]]
+printed = "plug plate"
+mass = 0.001
+[[shape]]
+name = "camera plugs, wrist"
+on = "bench"
+fitted = "boards"
+box = [[-135.0, -104.0, 16.0], [-105.0, -95.0, 25.0]]
+mass = 0.003
+[[shape]]
+name = "wires, thin, to the camera plugs, wrist"
+on = "bench"
+fitted = "boards"
+wire = [[-67.2, -60.0, 18.5], [-76.0, -86.0, 19.5], [-90.0, -99.5, 20.5], [-105.0, -99.5, 20.5]]
+thick = 2.1
+per_metre = 7.0
+[[shape]]
+name = "wires, a camera's own cable, from the camera plugs, wrist"
+on = "bench"
+fitted = "boards"
+wire = [[-135.0, -99.5, 20.5], [-144.0, -99.5, 20.5], [-150.0, -99.5, 19.5], [-162.0, -99.5, 14.0], [-172.0, -99.5, 4.0], [-190.0, -99.5, 2.3]]
+thick = 4.0
+per_metre = 20.0
+[[shape]]
+name = "camera plugs, shoulder, open side"
+on = "bench"
+fitted = "boards"
+box = [[-135.0, -117.3, 16.0], [-105.0, -108.3, 25.0]]
+mass = 0.003
+[[shape]]
+name = "wires, thin, to the camera plugs, shoulder, open side"
+on = "bench"
+fitted = "boards"
+wire = [[-67.2, -58.0, 18.5], [-72.0, -96.0, 19.5], [-88.0, -112.8, 20.5], [-105.0, -112.8, 20.5]]
+thick = 2.1
+per_metre = 7.0
+[[shape]]
+name = "wires, a camera's own cable, from the camera plugs, shoulder, open side"
+on = "bench"
+fitted = "boards"
+wire = [[-135.0, -112.8, 20.5], [-144.0, -112.8, 20.5], [-150.0, -112.8, 19.5], [-162.0, -112.8, 14.0], [-172.0, -112.8, 4.0], [-190.0, -112.8, 2.3]]
+thick = 4.0
+per_metre = 20.0
+[[shape]]
+name = "camera plugs, shoulder, upper arm's side"
+on = "bench"
+fitted = "boards"
+box = [[-135.0, -142.5, 16.0], [-105.0, -133.5, 25.0]]
+mass = 0.003
+[[shape]]
+name = "wires, thin, to the camera plugs, shoulder, upper arm's side"
+on = "bench"
+fitted = "boards"
+wire = [[-67.2, -56.0, 18.5], [-66.0, -112.0, 19.5], [-86.0, -138.0, 20.5], [-105.0, -138.0, 20.5]]
+thick = 2.1
+per_metre = 7.0
+[[shape]]
+name = "wires, a camera's own cable, from the camera plugs, shoulder, upper arm's side"
+on = "bench"
+fitted = "boards"
+wire = [[-135.0, -138.0, 20.5], [-144.0, -134.8, 20.5], [-150.0, -134.8, 19.5], [-162.0, -134.8, 14.0], [-172.0, -134.8, 4.0], [-190.0, -134.8, 2.3]]
+thick = 4.0
+per_metre = 20.0
 [[shape]]
 name = "Jetson tray"          # printed (CAD/carriers): a floor, with a low rim round the kit and slots for the ties
 on = "bench"
