@@ -111,7 +111,7 @@ The order is in [`arm/order.toml`](../arm/order.toml); `python CAD/order.py` pri
 | Decided | What it changes in the order | What has to be there first |
 |---|---|---|
 | The gripper's board | Programmed first, as the others. How long the motor's cable is cut | The board laid out, and its place (electronics) |
-| Lights and fans | Each T board drives a fan and a row of lights. Each lit piece of skin is plugged in before it closes | Their places, with the skin (mechanical) |
+| Lights and fans | On the base, the shoulder, the upper arm and the forearm a fan and four light pieces each. A piece goes into the skin from inside, one M3 in its middle. The cables come ready-made: each is tried with the meter first, pin 1 to pin 1. They run from the link's board to the first piece, then from "out" to "in"; the last "out" stays empty. The first cable of each four goes from the metal to the skin: it is plugged in before that piece of skin closes, and is long enough for that | Their places, with the skin (mechanical) |
 | No slip ring at any joint | The three slip ring things leave the step at the base plate | Out of `arm/bought.toml` (mechanical) |
 
 ## Against the quick estimate
