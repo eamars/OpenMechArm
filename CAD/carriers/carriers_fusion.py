@@ -42,8 +42,9 @@ import parts_fusion as pf  # noqa: E402
 
 importlib.reload(pf)
 
-PARTS = ["T board carrier shoulder", "T board carrier elbow", "hotend board holder", "camera post open side", "camera post upper arm side", "camera bracket", "board spacer 4", "board spacer 10"]
+PARTS = ["T board carrier shoulder", "T board carrier elbow", "hotend board holder", "camera post open side", "camera post upper arm side", "camera bracket", "camera head mast", "board spacer 4", "board spacer 10"]
 CLEAR, TAP, HEAD = 3.4, 2.8, 6.0            # M3: free, cut straight into plastic, its head
+M8_CLEAR = 9.0
 UNDER_HEAD = 4.0                            # plastic under a head that holds a carrier: 6 of an M3 x 10 is in the metal
 HOLES_IN_BOARD = [(-19.0, 6.7), (19.0, 6.7)]        # the T board's, in its own frame (Hardware/boards/t-board)
 BOSS, TAP_DEEP = 7.0, 9.6                   # no wider where it touches a board: beside the holes there is copper. The screw goes 8.4 in
@@ -103,6 +104,12 @@ STRIP = [(40.5, 11.0), (40.5, -11.0), (74.5, -20.8), (79.3, -15.2), (65.0, 10.0)
 STRIP_Z, EAR_SCREWS = (-0.3, 3.7), [(44.0, -7.5), (44.0, 7.5)]
 WIRES_OUT = [[(39.0, -2.6), (50.0, -2.6), (50.0, 0.9), (39.0, 4.0)], [(49.0, -5.0), (57.0, -5.0), (57.0, -1.1), (49.0, 1.2)]]      # in the same frame: a slot between
 # the two screws, open at the foot's end, and wider where the wires come up. So the bracket comes off with them in place. Its upper side as it is printed leans by 45 degrees
+
+# A camera's head on a post, in a frame of its own: 0 = the middle of the post's top, x the way the camera looks, level, z up. An M8 x 25 through its foot into the post
+HEAD_Z, HEAD_Y, HEAD_FOOT = (-12.0, 15.0), 13.0, 8.0        # its foot along x, half its width, the plastic under the M8's head
+HEAD_SHELF = 5.0                            # from here on forwards the foot's block widens at its top to the plate's width
+HEAD_WAY = 15.0                             # for that head and its key: open above and to the rear
+HEAD_WINGS = (16.0, 12.0, 2.0)              # two walls beside the key's way hold the plate from behind: at the rear so far below the foot's top, at the plate up to this y
 
 
 def _place(name):
@@ -244,16 +251,17 @@ def hotend():
     return s
 
 
-def _seat(frame, back, plate, low):
-    """A camera's four bosses, `back` = z of the board's back, `plate` = z of the face they stand on, `low` = y of the plate's lower end. Then the screws' holes."""
+def _seat(frame, back, plate, low, reach=None):
+    """A camera's four bosses, `back` = z of the board's back, `plate` = z of the face they stand on, `low` = y of the plate's lower end. `reach` = how far down the slope below a boss goes, if not as far as it is high. Then the screws' holes."""
     s, holes, high = pf.Solid(), [], back - plate
     for x in (-CAMERA_HOLES, CAMERA_HOLES):
         for y in (-CAMERA_HOLES, CAMERA_HOLES):
             out = 1.0 if x > 0 else -1.0
             a, b = sorted((x - out * BOSS_IN, x + out * BOSS_OUT))
             top, end = (y - BOSS_OUT, y + BOSS_IN) if y < 0 else (y - BOSS_IN, y + BOSS_OUT)
-            slope = min(end + high, low)
-            side = [[a, top, plate - 1], [a, top, back], [a, end, back], [a, slope, plate + end + high - slope], [a, slope, plate - 1]]
+            long = reach or high
+            slope = max(end, min(end + long, low))
+            side = [[a, top, plate - 1], [a, top, back], [a, end, back], [a, slope, back - high * (slope - end) / long], [a, slope, plate - 1]]
             side = [p for k, p in enumerate(side) if k == 0 or math.dist(p, side[k - 1]) > 1e-6]
             s.add_solid(pf.prism([_at(frame, p) for p in side], frame[1], b - a))
             holes.append((_at(frame, [x, y, back + 1]), _at(frame, [x, y, back - 8.0])))
@@ -305,6 +313,44 @@ def bracket():
     return s
 
 
+def head(name):
+    """On a post: `name` = whose, of arm/bought.toml. It is printed standing on its foot, so what stands out in front
+    leans on a slope that is 45 degrees then, not against the plate."""
+    c = tomllib.loads((pf.REPO / "arm" / "bought.toml").read_text(encoding="utf-8"))["camera"][name]
+    (back, high), (x, y, z) = c["head"], [q - p for p, q in zip(c["at"], c["looks_at"])]
+    lean = round(math.atan2(-z, math.hypot(x, y)), 6)
+    down, out = math.sin(lean), math.cos(lean)
+    frame = ([back, 0.0, high], [0.0, -1.0, 0.0], [-down, 0.0, -out], [out, 0.0, -down])         # the camera's
+    at = lambda y, z: (lambda p: [p[0], p[2]])(_at(frame, [0.0, y, z]))                          # x and z in the head's frame
+    front, face = -CAMERA_BOARD, -CAMERA_BOARD - SEAT_HIGH
+    tip = at(CAMERA_HOLES + BOSS_IN, front)                                 # the lower bosses' lower edge: from there down at 45 degrees onto the foot's block
+    low = math.floor(5 * (tip[1] - tip[0] + HEAD_Z[1])) / 5                 # so high that goes, on the printer's grid
+    lo, hi = [HEAD_Z[0], -HEAD_Y, 0.0], [HEAD_Z[1], HEAD_Y, low]
+    s = pf.rounded(lo, hi, 2, CORNER)
+    _bed(s, lo, hi, 2)
+    shelf, wider = [HEAD_SHELF, HEAD_Z[1]], SEAT - HEAD_Y                   # the block's top is as wide as the plate
+    s.add_solid(pf.prism([[shelf[0], v, w] for v, w in ((-HEAD_Y, low - wider - 4.0), (HEAD_Y, low - wider - 4.0), (SEAT, low - 4.0), (SEAT, low), (-SEAT, low), (-SEAT, low - 4.0))],
+                         [1.0, 0.0, 0.0], shelf[1] - shelf[0]))
+    lowest = (high + (SEAT_BACK - face) * down - low + 0.5) / out           # the plate ends inside it
+    s.add_solid(pf.prism([_at(frame, [x, y, face - SEAT_BACK]) for x, y in ((-SEAT, -SEAT + 1.5), (-SEAT + 1.5, -SEAT), (SEAT - 1.5, -SEAT), (SEAT, -SEAT + 1.5), (SEAT, lowest), (-SEAT, lowest))],
+                         frame[3], SEAT_BACK))
+    wing = [[HEAD_Z[0], low - HEAD_WINGS[0]], at(lowest, face - 2.0), at(HEAD_WINGS[2], face - 2.0), [HEAD_Z[0], low - HEAD_WINGS[1]]]
+    for y in (-HEAD_Y, HEAD_WAY / 2):
+        s.add_solid(pf.prism([[u, y, w] for u, w in wing], [0.0, 1.0, 0.0], HEAD_Y - HEAD_WAY / 2))
+    s.cut_cyl([0, 0, HEAD_FOOT], [0, 0, high], HEAD_WAY)
+    s.cut_box([HEAD_Z[0] - 1, -HEAD_WAY / 2, HEAD_FOOT], [0, HEAD_WAY / 2, high])
+    s.cut_cyl([0, 0, -1], [0, 0, HEAD_FOOT + 1], M8_CLEAR)
+    s.cut_solid(pf.prism([_at(frame, [x, y, face - SEAT_BACK - 1]) for x, y in ((USB_WAY[0], -SEAT - 5), (USB_WAY[1], -SEAT - 5), (USB_WAY[1], USB_WAY[2]), (USB_WAY[0], USB_WAY[2]))], frame[3], SEAT_BACK + 2))
+    bosses, holes = _seat(frame, front, face, CAMERA_HOLES, SEAT_HIGH * (out + down) / (out - down))
+    s.add_solid(bosses)
+    under = [tip, at(CAMERA_HOLES - BOSS_OUT, front), at(CAMERA_HOLES - BOSS_OUT, face - 0.5), [HEAD_SHELF + 3.0, low - 1.0], [HEAD_Z[1], low - 1.0]]
+    for y in (-SEAT, SEAT - BOSS_IN - BOSS_OUT):
+        s.add_solid(pf.prism([[u, y, w] for u, w in under], [0.0, 1.0, 0.0], BOSS_IN + BOSS_OUT))
+    for a, b in holes:
+        s.cut_cyl(a, b, TAP_CAMERA)
+    return s
+
+
 def spacer(high):
     """Chamfered below, where it stands on the metal: what is squeezed out of the first layer would come near a board's copper."""
     s = pf.Solid()
@@ -318,5 +364,5 @@ def spacer(high):
 
 
 MAKE = {"T board carrier shoulder": shoulder, "T board carrier elbow": elbow, "hotend board holder": hotend, "camera post open side": lambda: post("open side"), "camera post upper arm side": lambda: post("upper arm's side"),
-        "camera bracket": bracket, "board spacer 4": lambda: spacer(4.0), "board spacer 10": lambda: spacer(10.0)}
+        "camera bracket": bracket, "camera head mast": lambda: head("bench mast"), "board spacer 4": lambda: spacer(4.0), "board spacer 10": lambda: spacer(10.0)}
 UNDER = {"board spacer 4": "T board, base", "board spacer 10": "control board"}         # which board stands on it

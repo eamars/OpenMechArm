@@ -57,7 +57,8 @@ TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater, lower", "nozzle"), (
             *(("gripper, body, board's tongue", f"gripper, {n}") for n in ("motor", "board")), *(("gripper, plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")), ("gripper, board, plug in", "gripper, wires"), *(("converter", t) for t in ("converter board", "converter board, between the screws", *(f"converter board, standoff {i}" for i in range(1, 5)))),
             ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"),
             ("tool plate", "pad board"),            # it lies in a recess that the plate's outline does not show
-            *((f"shoulder camera, {s}, neck", f"camera yoke, post, {s}") for s in ("open side", "upper arm's side"))]
+            *((f"shoulder camera, {s}, neck", f"camera yoke, post, {s}") for s in ("open side", "upper arm's side")),
+            ("camera, wired, room for a board behind it", "camera, wired, USB plug, the other way")]          # with that board there is no USB
 
 
 def bound(shape, more=0.0):

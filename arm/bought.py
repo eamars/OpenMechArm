@@ -78,6 +78,9 @@ def frames(text, arm, catalogue):
             if np.linalg.norm(level) < 1e-6 * np.linalg.norm(look):
                 raise ValueError(f"camera {name} looks straight up or down, so its picture has no level: give it a frame instead")
             out[f"camera, {name}"] = (at, _axes(level, look))
+            if "head" in c:                                 # its printed head stands on a post, whose top is so far behind the camera's middle, level, and below it
+                ahead, up = np.array([look[0], look[1], 0.0]) / np.hypot(*look[:2]), np.array([0.0, 0.0, 1.0])
+                out[f"camera head, {name}"] = (at - c["head"][0] * ahead - c["head"][1] * up, _axes(ahead, up))
     return out
 
 

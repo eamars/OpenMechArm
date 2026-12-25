@@ -254,6 +254,10 @@ name = "camera bracket"
 material = "ABS"
 step = "carriers/camera-bracket"
 [[tool_part]]
+name = "camera head mast"
+material = "ABS"
+step = "carriers/camera-head-mast"
+[[tool_part]]
 name = "board spacer 4"
 material = "ABS"
 step = "carriers/board-spacer-4"

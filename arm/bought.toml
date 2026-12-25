@@ -1032,12 +1032,13 @@ fitted = "wired camera"
 front = 24.0                # its lens stands out further: behind this camera room is kept for a board
 [camera."bench mast"]
 on = "bench"
-at = [960.0, 630.0, 820.0]
-looks_at = [330.0, 0.0, 110.0]
-front = 40.0                # its place is the middle of its box
+at = [926.8, 640.1, 820.0]
+looks_at = [330.0, 0.0, 314.7]        # 30 degrees down: so it sees from the bench's near corner to the arm stretched upwards
+head = [34.0, 60.0]         # the top of what its printed head stands on: so far behind its middle, level, and so far below
 
 # The camera is an Arducam B0385 with the lens M27210H08 (sizes: ADR-001, facts.md): a board of 38 x 38, 1.6 thick, 4 for the parts on its back, a lens 14 wide (the
-# first two assumed). It hangs on its head: its USB plug is on the upper edge, its trigger's holes at the edge beside it. The posts are drawn (CAD/carriers), one
+# first two assumed). It hangs on its head: its USB plug is on the upper edge, its trigger's holes at the edge beside it. Which way that plug opens is not published: it is
+# there both ways, with its wires going up along the board or straight to the rear. The two low ones' posts and the mast's head are drawn (CAD/carriers), one
 # printed piece each. The yoke and the shoulder's two cameras are outlines still, and so is their printed head: 44 x 44 x 16 with the board
 [[shape]]
 name = "base camera post, open side"      # its foot: two screws
@@ -1097,6 +1098,12 @@ frame = "camera, base, open side"
 box = [[-11.2, -29.0, -5.6], [-2.8, -19.0, -1.6]]
 mass = 0.002
 [[shape]]
+name = "base camera, open side, USB plug, the other way"
+on = "bench"
+frame = "camera, base, open side"
+box = [[-11.2, -16.0, -9.6], [-2.8, -11.0, -5.6]]
+mass = 0.0
+[[shape]]
 name = "base camera post, upper arm's side"      # its foot: two screws
 on = "bench"
 box = [[-20.0, 135.0, 12.0], [20.0, 147.0, 16.0]]
@@ -1153,6 +1160,12 @@ on = "bench"
 frame = "camera, base, upper arm's side"
 box = [[-11.2, -29.0, -5.6], [-2.8, -19.0, -1.6]]
 mass = 0.002
+[[shape]]
+name = "base camera, upper arm's side, USB plug, the other way"
+on = "bench"
+frame = "camera, base, upper arm's side"
+box = [[-11.2, -16.0, -9.6], [-2.8, -11.0, -5.6]]
+mass = 0.0
 [[shape]]
 name = "wires, USB of the base camera, open side"      # the camera's own cable (thickness assumed), tied to the post, then free on the bench to the Jetson
 on = "bench"
@@ -1345,6 +1358,13 @@ frame = "camera"
 box = [[-11.2, -29.0, 0.4], [-2.8, -19.0, 4.4]]
 mass = 0.002
 [[shape]]
+name = "camera, wired, USB plug, the other way"
+on = "J6"
+fitted = "wired camera"
+frame = "camera"
+box = [[-11.2, -16.0, -3.6], [-2.8, -11.0, 0.4]]
+mass = 0.0
+[[shape]]
 name = "wires, through the bracket's window, to the camera"
 on = "J6"
 fitted = "wired camera"
@@ -1361,15 +1381,82 @@ wire = [[24.0, -12.3, -0.8], [20.5, -20.5, -2.6], [0.0, -30.5, -1.0], [-14.0, -2
 thick = 1.7
 per_metre = 4.0
 [[shape]]
-name = "fixed camera"       # a USB camera (assumed)
+name = "fixed camera"
 on = "bench"
-box = [[935.0, 610.0, 800.0], [985.0, 650.0, 840.0]]
-mass = 0.15
+frame = "camera, bench mast"
+box = [[-19.0, -19.0, -1.6], [19.0, 19.0, 0.0]]
+mass = 0.012
+[[shape]]
+name = "fixed camera, parts on its back"
+on = "bench"
+frame = "camera, bench mast"
+box = [[-11.2, -19.0, -5.6], [11.2, 18.0, -1.6]]
+mass = 0.003
+[[shape]]
+name = "fixed camera, lens"
+on = "bench"
+frame = "camera, bench mast"
+cylinder = [[0.0, 0.0, 0.0], [0.0, 0.0, 16.5], 17.0]
+mass = 0.008
+[[shape]]
+name = "fixed camera, USB plug"
+on = "bench"
+frame = "camera, bench mast"
+box = [[-11.2, -29.0, -5.6], [-2.8, -19.0, -1.6]]
+mass = 0.002
+[[shape]]
+name = "fixed camera, USB plug, the other way"
+on = "bench"
+frame = "camera, bench mast"
+box = [[-11.2, -16.0, -9.6], [-2.8, -11.0, -5.6]]
+mass = 0.0
+[[shape]]
+name = "fixed camera, head"      # printed; an M8 x 25 from above into the profile's middle, which is tapped for it
+on = "bench"
+frame = "camera head, bench mast"
+box = [[-12.0, -13.0, 0.0], [15.0, 13.0, 37.0]]
+printed = "camera head mast"
+mass = 0.012
+[[shape]]
+name = "fixed camera, head, walls"
+on = "bench"
+frame = "camera head, bench mast"
+box = [[-12.0, -13.0, 37.0], [28.0, 13.0, 65.0]]
+printed = "camera head mast"
+mass = 0.004
+[[shape]]
+name = "fixed camera, head, plate"
+on = "bench"
+frame = "camera, bench mast"
+box = [[-18.0, -18.0, -10.6], [18.0, 34.0, -6.6]]
+printed = "camera head mast"
+mass = 0.006
+[[shape]]
+name = "fixed camera, head, bosses 1"
+on = "bench"
+frame = "camera, bench mast"
+box = [[11.3, -18.0, -6.6], [18.0, 34.0, -1.6]]
+printed = "camera head mast"
+mass = 0.001
+[[shape]]
+name = "fixed camera, head, bosses 2"
+on = "bench"
+frame = "camera, bench mast"
+box = [[-18.0, -18.0, -6.6], [-11.3, 34.0, -1.6]]
+printed = "camera head mast"
+mass = 0.001
+[[shape]]
+name = "fixed camera, head, shelf"
+on = "bench"
+frame = "camera head, bench mast"
+box = [[5.0, -18.0, 28], [15.0, 18.0, 37.0]]
+printed = "camera head mast"
+mass = 0.003
 [[shape]]
 name = "fixed camera, mast" # 30 mm profile, at the front corner, out of the arm's reach
 on = "bench"
-box = [[935.0, 650.0, 0.0], [965.0, 680.0, 840.0]]
-mass = 0.8
+box = [[935.0, 650.0, 0.0], [965.0, 680.0, 760.0]]
+mass = 0.7
 
 # ================================================================ the quick mount, on the arm's side. Tool flange and lock ring are our own metal
 

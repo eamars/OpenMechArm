@@ -25,7 +25,10 @@ from OCP.gp import gp_Ax2, gp_Dir, gp_Pnt  # noqa
 from OCP.ShapeUpgrade import ShapeUpgrade_UnifySameDomain  # noqa
 from OCP.STEPControl import STEPControl_AsIs, STEPControl_Writer  # noqa
 from OCP.Interface import Interface_Static  # noqa
+from OCP.Message import Message, Message_PrinterOStream  # noqa
 import dims, parts_fusion as pf, solids  # noqa
+
+Message.DefaultMessenger_s().RemovePrinters(Message_PrinterOStream.get_type_descriptor_s())       # or the STEP writer tells of every file at length
 
 
 class Solid:
