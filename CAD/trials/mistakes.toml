@@ -557,7 +557,7 @@ says = "FAIL  at a holder a path is too fast"
 check = "sim/change_check.py not_a"
 what = "a computer can say again and again that the arm is at a holder"
 file = "Firmware/control/core/control.c"
-old = "if (tool.state == TOOL_LOOSE) {"
+old = "if (tool_hangs()) {"
 new = "if (false) {"
 says = "FAIL  a tool with its ring open"
 
@@ -658,3 +658,53 @@ file = "Firmware/forearm-board/forearm.c"
 old = "(comes ? PRESENT_KNOWN_MS : PRESENT_SETTLES_MS)"
 new = "(comes ? PRESENT_SETTLES_MS : PRESENT_SETTLES_MS)"
 says = "FAIL  with no tool on, the program tries whether the circuit refuses"
+
+# --- the switch at the lock ring is stuck shut, or its wire is broken
+
+[[mistake]]
+check = "sim/tool_check.py"
+what = "the forearm board does not mind that a tool went without its ring being opened"
+file = "Firmware/forearm-board/forearm.c"
+old = "now.doubt = now.doubt || (!now.opened && now.last == (there ? NOBODY : A_TOOL));"
+new = ""
+says = "FAIL  the ring's switch is stuck shut, and the tool comes off"
+
+[[mistake]]
+check = "sim/tool_check.py"
+what = "the reading that creeps past counts as the ring seen open"
+file = "Firmware/forearm-board/forearm.c"
+old = "now.same >= PRESENT_OPENED_MS"
+new = "now.same >= PRESENT_SETTLES_MS"
+says = "FAIL  the ring's switch is stuck shut, and the tool comes off"
+
+[[mistake]]
+check = "sim/tool_check.py"
+what = "a ring opened long ago still counts as seen open"
+file = "Firmware/forearm-board/forearm.c"
+old = "        now.opened = false;\n"
+new = ""
+says = "FAIL  it worked as the tool was put on"
+
+[[mistake]]
+check = "sim/tool_check.py"
+what = "the doubt does not end when the ring is seen open"
+file = "Firmware/forearm-board/forearm.c"
+old = "        now.doubt = false;\n"
+new = ""
+says = "FAIL  mended, it goes on only when"
+
+[[mistake]]
+check = "sim/change_check.py switch_sticks"
+what = "in doubt a computer can take any place for a holder"
+file = "Firmware/control/core/tool.c"
+old = "tool.state == TOOL_LOOSE || tool.state == TOOL_DOUBT;"
+new = "tool.state == TOOL_LOOSE;"
+says = "FAIL  the ring's switch is stuck shut, taking the hotend"
+
+[[mistake]]
+check = "sim/change_check.py switch_sticks"
+what = "the change does not mind the doubt as it leaves a holder"
+file = "Software/change.py"
+old = "yield from self._over(tool, NEXT - LOOK)"
+new = "pass"
+says = "FAIL  the ring's switch is stuck shut, putting the hotend back"
