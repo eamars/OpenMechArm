@@ -6,6 +6,13 @@ The one list. A line goes when it is done; git keeps it. What has to be bought a
 
 Decided on the owner's behalf while nothing is bought. Each line says where the options and the reasons are. A line goes when the owner has seen it; the owner may change any of them.
 
+**Where to begin:** by what a line costs to take back once things are made. Before anything is bought, each costs only redrawing.
+
+- **Metal cut again:** the tool holders round the base, the shoulder's pair of stops, the smaller gripper, the probe's place on the base plate, how the milled parts are held and cut. And the four joints held back: slower is a setting, faster means larger stops.
+- **A board laid out again:** control central with a watch, the six decisions of the hardware stack, a processor on every board, the T board's six layers, the arm not starting while its two sides are joined.
+- **Parts bought otherwise:** the Jetson's kit, the camera with a trigger, no slip ring.
+- **A program changed:** the software stack, the shoulder against gravity, a knock stops the arm.
+
 - **Software stack** ([ADR-002](developments_plans/ADR-002-software_stack/README.md), its first table): CANopen on our own line too; everything recorded as MCAP, the LeRobot set made from it; Python on plain Linux on the Jetson, no ROS; one HTTP interface for people and agents. That the control board speaks to the joints is the owner's own decision.
 - **How the thirteen milled parts are held and cut** ([`making.md`](making.md), the table of clampings): approved after real CAM, 26 clampings and 382 minutes of cutting in all. Forearm 3, upper arm 2, forearm end wall 2, base plate 1, base top 1, shoulder bracket 3, wrist bracket 1 3, wrist bracket 2 4, tool holder's plate 2, its foot 1, lock ring 1, tool flange 2, tool plate 1. The page says why each third and fourth cannot be saved.
 - **The arm changes its tools at holders round its base,** one for each tool ([`mechanics.md`](mechanics.md), "Changing tools"), with these changes in metal: lock ring 84 mm wide instead of 82, its lever ends and the flange's rests turned by 45°, two more lobes on the tool plate.
