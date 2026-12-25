@@ -25,11 +25,13 @@ def packed(fields):
 
 def header():
     text = buses.load()
-    own, period = text["own"], text["cycle"]["period"]
+    own, period, plug = text["own"], text["cycle"]["period"], text["plug"]
+    lost = own["push"] / 1000 * 9.81 * period
+    volts = lambda ohms: round(plug["supply"] * 1000 * ohms / (ohms + plug["over"]))
     out = ["// Written by Firmware/shared/describe.py from arm/buses.toml. Change it there.", "#pragma once", "#include <stdint.h>", ""]
     for key, value in (("OWN_BOARDS", len(text["board"])), ("SYNC_MS", period), ("LEADER_NODE", text["controller"]["node"]),
                        ("BOARD_HEARTBEAT_MS", own["heartbeat"]), ("BOARD_SILENT_MS", own["silent_after"]), ("BEAT", own["beat"]), ("MEAN", own["mean"]),
-                       ("KNOCK", round(own["knock"] * 1000 / own["push"])), ("KNOCK_UNIT", f"{own['push'] / 10}f      // hundredths of g for one count"),
+                       ("KNOCK", round(own["knock"] / lost)), ("KNOCK_UNIT", f"{lost:.6f}f    // mm/s for one count in one sample"), ("NO_VALUE", f"({own['no_value']})"),
                        ("HOT", round(own["hot"] * 10)), ("FAN_FROM", round(own["fan"] * 10)), ("BRIGHT", own["bright"]), ("SYNC_NUMBERS", 240)):
         out.append(f"#define {key} {value}")
     out += [f"#define ALARM_{name(what)} 0x{code:04X}" for what, code in text["alarm"].items()]
@@ -37,15 +39,15 @@ def header():
     out += [f"#define KIND_{name(kind)} {k}" for k, kind in enumerate(kinds, 1) if kind != "tool"]
     out += [f"#define AT_{name(b['name'])} {k}" for k, b in enumerate(text["board"]) if b["kind"] == b["name"]]
     for key, value in (("TOOL_PASSES", text["tool_line"]["passes"]), ("PRESENT_METAL_BELOW", present["metal"]), ("PRESENT_RING_ABOVE", present["ring"] * 3 // 4),
-                       ("PRESENT_OPEN_ABOVE", present["open"]), ("PRESENT_SETTLES_MS", present["settles"])):
+                       ("PRESENT_OPEN_ABOVE", present["open"]), ("PRESENT_SETTLES_MS", present["settles"]), ("PLUG_NEAR", round(plug["near"] * 1000)), ("PLUG_AFTER_MS", plug["after"])):
         out.append(f"#define {key} {value}")
     out.append(f"typedef enum {{ {', '.join('PRESENT_' + name(word) for word in present['says'])} }} present_t;")
     for t in buses.own_telegrams(text):
         out += ["", f"#define {name(t['name'])}_SAID 0x{t['id']:03X}", f"#define {name(t['name'])}_EVERY {t['every']}", "typedef struct __attribute__((packed)) {", *packed(t["fields"]), f"}} {t['name'].replace(' ', '_')}_said_t;"]
     out += ["", f"typedef enum {{ {', '.join('LOOK_' + name(k['name']) for k in text['look'])}, LOOKS }} look_t;", f"typedef enum {{ {', '.join(name(how) for how in ('steady', 'breathes', 'blinks'))} }} look_how_t;",
             "static const struct {", "    uint8_t red, green, blue, how;", "} LOOK[LOOKS] = {" + ", ".join("{" + ", ".join(map(str, k["colour"])) + ", " + name(k["how"]) + "}" for k in text["look"]) + "};",
-            "", "// which board it is: its number, and the resistor in its plug, ohms, where there is one", "static const struct {", "    uint8_t node;", "    int32_t ohms;",
-            "} BOARD[OWN_BOARDS] = {" + ", ".join(f"{{{b['node']}, {b.get('ohms', 0)}}}" for b in text["board"]) + "};"]
+            "", "// which board it is: its number, and what it reads of its plug, mV, where there is one", "static const struct {", "    uint8_t node;", "    int32_t plug;",
+            "} BOARD[OWN_BOARDS] = {" + ", ".join(f"{{{b['node']}, {volts(b['ohms']) if 'ohms' in b else 0}}}" for b in text["board"]) + "};"]
     said = "\n".join([*out, ""])
     return said + f"\n#define OWN_MARK 0x{int(hashlib.sha256(said.encode()).hexdigest()[:8], 16):08X}u\n"
 

@@ -76,13 +76,22 @@ EYOU's library is not used: it comes compiled, for Linux and Windows, not for th
 ## 3. Our own boards and the tools
 
 - **Each board is a CANopen device like a joint,** with its number, a heartbeat and faults. One piece of code speaks to all, one simulation covers all. **It has nothing to set up:** firmware and control board are made from the same `arm/buses.toml`, and a board made from another one is not started.
-- **When one of them has something to say:** a knock while the arm moves stops the arm at once, and the watch sees to it that it does. A board that gets too hot, or falls silent, brings it to a stand on its path first. The arm goes without a board that was missing when it was switched on, and the computer is told: nothing that moves or stops the arm hangs on one.
+- **When one of them has something to say:** a knock while the arm moves stops the arm at once, and the watch sees to it that it does. A board that gets too hot, falls silent, or cannot tell any more how warm it is, brings it to a stand on its path first. What was missing already when it was switched on, a board or a temperature sensor, the arm goes without, and the computer is told: nothing that moves or stops the arm hangs on one.
+- **A knock is speed lost in a moment:** 50 mm/s within 8 ms. Not how hard something pushes: a hard thing touched at 15 mm/s pushes with up to 1.6 g, as much as an arm of flesh hit at 250. So a touch on purpose needs no exception, only a speed: 20 mm/s at most. It then costs less speed than a knock does, whatever is touched. A move that has to end at a touch, like J6 at the end of the lock ring, or the touch probe, looks for its own sign of that.
+
+  | In the simulator, at the board that feels it most | Speed lost |
+  |---|---|
+  | quickest moves, all joints at 150 degrees/s² | 20 mm/s |
+  | a hard thing touched at 15 mm/s; at 20 | 31; 43 |
+  | something as soft as an arm of flesh, hit at 250 mm/s | 71 |
+  | a hard thing hit at 80 mm/s | 158 |
+  | a loose block of 5 kg pushed away at 320 mm/s: not noticed | 27 |
 - **All lines beat together.** The control board sends its sync on the three lines at one instant, so the extruder, the lights and the sensors keep step with the joints.
 - **The tool has a line of its own behind the forearm board** ([ADR-001](../ADR-001-hardware_stack/)), which passes on what is meant for it. It serves the isolation, keeps a broken tool off our boards, and lets a bought part with its own protocol, like the gripper's motor, sit there without disturbing anyone.
 - **To the control board the tool is one more board.** The forearm board lets only the tool's own messages through, four for each sync at most, so that one that babbles, or takes itself for the control board, stays on its side.
 - **A tool is named twice:** by a resistor in it, which is read also without power, and by itself once it has its 24 V: kind, version, number. The two have to agree. A tool without a board of its own has only the resistor. Its weight, tip and limits stay in `arm/`.
 - **Paths are made for one tool,** and the control board takes them only while just that one is firmly on. Another one, an unknown one or a ring that is not shut: no path. When a tool comes loose or falls silent while the arm moves, the arm comes to a stand on its path. While the arm stands, a tool may be changed.
-- **The tool's 24 V** is asked for by the job and never comes back by itself. It stays on when the control board starts anew, as a hot hotend needs its fan.
+- **The tool's 24 V** is asked for by the job and never comes back by itself; when it does not come, as with a short in the tool, the job asks once and then for a person. It stays on while the control board or the forearm board starts anew, as a hot hotend needs its fan. When a tool loses it on the way, the arm comes to a stand on its path.
 - **Lights** take a colour, a pattern and a brightness, not single LEDs. The arm shows its state with them, the same way everywhere: standing, moving, waiting for a person, fault.
 - **New firmware goes over the line,** about 20 s a board, into a second slot. It counts as good once the control board has spoken with it; otherwise the board goes back by itself. The RP2350 has the two slots built in, and the owner's trickler already uses them. No USB on the arm: a laptop plugged in there would join the two sides that are kept apart.
 - **All messages stand in `arm/buses.toml`** beside the joints'. Firmware, Jetson and simulator read them there.

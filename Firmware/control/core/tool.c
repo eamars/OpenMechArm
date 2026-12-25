@@ -5,11 +5,15 @@
 #include "boards.h"
 #include "described.h"
 
+#define GIVES_UP 50                             // cycles, 0.1 s
+
 tool_is_t tool;
 
 static struct {
     bool heard;                                 // the forearm board has said how things are since it was last silent
     bool wants;                                 // the tool is to have its 24 V
+    int without;                                // cycles it has been wanted and was not there
+    bool had, lost;                             // it had them; and they went without being asked to, which no path goes on with
 } now;
 
 void tool_start(void) {
@@ -50,8 +54,12 @@ void tool_cycle(void) {
     } else if (!now.heard) {
         now.heard = true;
         now.wants = at->power != 0;             // when this program starts anew the tool keeps what it has: a hot one needs its fan
-    } else if (at->present != PRESENT_SHUT) {
-        now.wants = false;
+    }
+    now.lost = now.lost || (now.had && now.wants && !at->power);
+    now.had = at->power != 0;
+    now.without = now.wants && !at->power ? now.without + 1 : 0;
+    if (at->present != PRESENT_SHUT || now.without > GIVES_UP) {
+        now.wants = false;                      // lost, or it never came: it has to be asked for anew
     }
     if (now.heard) {
         boards_power_the_tool(now.wants);
@@ -62,7 +70,7 @@ bool tool_fits(void) {
     if (tool.told == 0) {
         return tool.state == TOOL_NONE || tool.state == TOOL_UNSEEN;        // the arm goes without the forearm board, as without any other
     }
-    return tool.kind == tool.told && (tool.state == TOOL_OFF || tool.state == TOOL_ON);
+    return tool.kind == tool.told && (tool.state == TOOL_ON || (tool.state == TOOL_OFF && !now.lost));
 }
 
 bool tool_tell(int kind) {
@@ -80,5 +88,6 @@ bool tool_power(bool on) {
         return false;
     }
     now.wants = on;
+    now.lost = false;
     return true;
 }

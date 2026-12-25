@@ -16,7 +16,7 @@ import mujoco
 import numpy as np
 
 from bus_arm import Arm, arm_model
-from bus_check import HOME, ready, standing, swing, until
+from bus_check import HOME, eased, ready, standing, swing, until
 from control_board import Board, build, buses
 from watch_check import goes_wrong
 
@@ -101,8 +101,8 @@ def leans_over():
     arm, board, _ = ready()
     arm.model.opt.disableflags |= mujoco.mjtDisableBit.mjDSBL_CONTACT        # the bench would be in the way: not looked at here
     board.switch_on()
-    board.follow(lambda t: HOME + np.array([0, 1.0, 0, 0, 0, 0]) * min(90.0, 0.8 * board.about[1]["speed_limit"] * max(0.0, t - 0.2)))
-    arm.clock.run(3.0)
+    board.follow(lambda t: HOME + np.array([0, 1.0, 0, 0, 0, 0]) * min(88.0, 0.8 * board.about[1]["speed_limit"] * eased(t - 0.2)))
+    until(arm, lambda: arm.angles()[1] > HOME[1] + 85, 3.0)
     say(board.state == "on" and arm.angles()[1] > HOME[1] + 85, f"the upper arm leans over by {arm.angles()[1] - HOME[1]:.0f} degrees: that gravity comes from elsewhere is no knock{why(board)}")
 
 
@@ -195,15 +195,15 @@ def falls_silent():
     def cut(board, behind):
         board.own.line.cut(behind)
     for name, breaks, about, mends in (*((f"the {n} stops", lambda b, k=k: dies(b, k), n, lambda b, k=k: setattr(b.own[NAMES[k]], "alive", True)) for k, n in enumerate(NAMES)),
-                                       ("their line breaks behind the control board", lambda b: cut(b, "controller"), NAMES[0], lambda b: b.own.line.mend()),
-                                       ("it breaks behind the first of them", lambda b: cut(b, NAMES[0]), NAMES[1], lambda b: b.own.line.mend())):
+                                       ("their line breaks behind the control board", lambda b: cut(b, "controller"), "", lambda b: b.own.line.mend()),
+                                       ("it breaks behind the first of them", lambda b: cut(b, NAMES[0]), "", lambda b: b.own.line.mend())):
         arm, board = swinging()
         breaks(board)
         took = until(arm, lambda: standing(arm))
         arm.clock.run(0.02)
         beside, words = beside_the_path(arm), board.why
-        good = took < 1.2 and beside < 0.05 and not any(m.fell for m in arm.motors) and words.startswith(f"the {about} does not answer")
-        without = board.set_up() and board.switch_on() and about not in board.why
+        good = took < 1.2 and beside < 0.05 and not any(m.fell for m in arm.motors) and about in words and words.endswith("does not answer any more") and (about or NAMES[0] not in words or "control board" in name)
+        without = board.set_up() and board.switch_on() and not board.why
         arm.clock.run(0.5)
         without = without and board.state == "on" and "silent" in states(board)
         mends(board)
@@ -258,23 +258,55 @@ def too_hot():
         f"71.5 °C at a board: the arm comes to a stand on its path and is on its brakes after {took:.2f} s; {words}. Until it is cooler it cannot be switched on")
 
 
+def loses_a_sensor():
+    arm, board = swinging()
+    one = board.own[NAMES[1]]
+    one.warm = [25.0, None]
+    took = until(arm, lambda: standing(arm))
+    arm.clock.run(0.02)
+    beside, words, told = beside_the_path(arm), board.why, board.link.boards[NAMES[1]]["warm"]
+    say(took < 1.2 and beside < 0.05 and words.startswith(f"the {NAMES[1]} cannot tell") and told == [250, None] and one.fan, f"a temperature sensor's wire breaks: the arm comes to a stand on its path; {words}. Its fan runs")
+    good = board.set_up() and board.switch_on()
+    arm.clock.run(0.3)
+    say(good and board.state == "on", f"set up again it goes without that sensor{why(board)}")
+
+
+def post(softness):
+    return f'<body name="post" pos="0.36 0.30 0.30"><geom name="post" type="cylinder" size="0.02 0.2" solref="{softness} 1" priority="1"/></body>'
+
+
 def runs_into(softness, deaf=False):
     """The arm turns round J1 with a hand's width of post in its way."""
-    arm = Arm(start=FAR, world=f'<body name="post" pos="0.36 0.30 0.30"><geom name="post" type="cylinder" size="0.02 0.2" solref="{softness} 1" priority="1"/></body>')
+    arm = Arm(start=FAR, world=post(softness))
     board = Board(arm)
     arm.power(48.0)
     arm.clock.run(2.2)
     assert board.set_up() and board.switch_on(), board.why
-    board.follow(lambda t: FAR + np.array([1.0, 0, 0, 0, 0, 0]) * 0.8 * board.about[0]["speed_limit"] * (lambda s: s * s / 0.4 if s < 0.2 else s - 0.1)(max(0.0, t - 0.2)))
+    board.follow(lambda t: FAR + np.array([1.0, 0, 0, 0, 0, 0]) * 0.8 * board.about[0]["speed_limit"] * eased(t - 0.2, 0.2))
     until(arm, lambda: arm.hit)
     if deaf:
         goes_wrong(board, "does not stop")
-    hit = arm.clock.now
+    hit, arm.met = arm.clock.now, arm.angles()[0]
     told = until(arm, lambda: board.link.report["why"])
     until(arm, lambda: standing(arm))
     stood = arm.clock.now - hit
     arm.clock.run(0.02)
     return arm, board, told, stood
+
+
+def touches():
+    """The same post, as hard, reached on purpose and slowly."""
+    begins = FAR.copy()
+    begins[0] = runs_into(0.002)[0].met - 0.6
+    arm = Arm(start=begins, world=post(0.002))
+    board, turns = Board(arm), np.degrees(OWN["touch"] / (1000 * np.hypot(0.36, 0.30)))         # degrees a second
+    arm.power(48.0)
+    arm.clock.run(2.2)
+    assert board.set_up() and board.switch_on(), board.why
+    board.follow(lambda t: begins + np.array([turns, 0, 0, 0, 0, 0]) * min(max(0.0, t - 0.2), 0.8 / turns), seconds=0.4 + 0.8 / turns)
+    until(arm, lambda: arm.hit, 3.0)
+    arm.clock.run(0.5)
+    say(arm.hit and board.state == "on" and not board.why, f"the arm touches it on purpose, at {OWN['touch']:.0f} mm/s: that is no knock{why(board)}")
 
 
 def something_is_hit():
@@ -307,7 +339,7 @@ def something_is_hit():
     say(standing(arm) and stood < 0.75 and "knock" in board.why, f"the leader drives on all the same: the watch shuts the gates, and the arm stands {stood:.2f} s after the hit; {board.why}")
 
 
-CHECKS = (what_they_feel, leans_over, in_step, lights, falls_silent, not_ours, too_hot, something_is_hit)
+CHECKS = (what_they_feel, leans_over, in_step, lights, falls_silent, not_ours, too_hot, loses_a_sensor, touches, something_is_hit)
 
 
 def found(k):

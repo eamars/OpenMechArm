@@ -36,6 +36,7 @@ static struct {
     unsigned cycle;
     int strangers, left_out;
     bool counted[OWN_BOARDS];                   // the boards that have been there since the arm was switched on
+    int warmth[OWN_BOARDS];                     // and their temperature sensors that have given a value since
     why_t halts;                                // the arm comes to a stand on its path because of this, and because of that board
     int halts_for, halts_detail;
 } now;
@@ -130,8 +131,8 @@ static void look_at_the_joints(void) {
     }
 }
 
-// A knock stops the arm at once, when it moves: while it stands, it is a brake that opens, or somebody who touches it. A board that falls silent, or is too hot,
-// does not: the arm comes to a stand on its path first
+// A knock stops the arm at once, when it moves: while it stands, it is a brake that opens, or somebody who touches it. A board that falls silent, is too hot, or
+// cannot tell any more how warm it is, does not: the arm comes to a stand on its path first. What was missing already when it was switched on it goes without
 static void look_at_the_boards(void) {
     for (int b = 0; b < OWN_BOARDS; b++) {
         if (boards[b].struck) {
@@ -141,6 +142,8 @@ static void look_at_the_boards(void) {
             }
         }
         bool there = boards[b].state == BOARD_THERE;
+        int gone = there ? now.warmth[b] & ~boards[b].warmth : 0;
+        now.warmth[b] |= there ? boards[b].warmth : 0;
         now.counted[b] = there || (now.counted[b] && b != AT_TOOL);     // a tool may lose its power on purpose: look_at_the_tool() knows
         if (now.halts != WHY_NOTHING) {
             continue;
@@ -148,6 +151,10 @@ static void look_at_the_boards(void) {
             now.halts = WHY_HOT;
             now.halts_for = b;
             now.halts_detail = boards[b].detail;
+        } else if (gone) {
+            now.halts = WHY_NO_WARMTH;
+            now.halts_for = b;
+            now.halts_detail = gone;
         } else if (now.counted[b] && !there) {
             now.halts = WHY_BOARD;
             now.halts_for = b;
@@ -168,6 +175,9 @@ static void look_at_the_tool(void) {
 static void halt_further(void) {
     if (now.halts != WHY_NOTHING) {
         path_halt();
+        if (now.halts == WHY_TOOL && !tool_fits()) {
+            now.halts_detail = tool.state;                      // its 24 V go at once, and why they went is known a moment later
+        }
         if (!path_moves()) {
             stop(now.halts, now.halts_for, now.halts_detail);
         }
@@ -316,6 +326,7 @@ bool control_switch_on(void) {
     }
     for (int b = 0; b < OWN_BOARDS; b++) {
         now.counted[b] = boards[b].state == BOARD_THERE;
+        now.warmth[b] = now.counted[b] ? boards[b].warmth : 0;
     }
     now.halts = WHY_NOTHING;
     now.state = SWITCHING_ON;

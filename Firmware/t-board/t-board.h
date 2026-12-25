@@ -1,5 +1,9 @@
-// The T board, three alike at the arm's big joints. All it does is Firmware/shared/board.h's; what it has to do is in Hardware/boards/t-board/README.md
+// The T board, three alike at the arm's big joints. It reads from its plug where it is, twice and not before its input has settled, and says nothing on the line until then.
+// All else it does is Firmware/shared/board.h's; what it has to do is in Hardware/boards/t-board/README.md
 #pragma once
 #include <stdint.h>
 
-void t_board_start(int32_t ohms, uint32_t number);          // ohms: of the resistor in its plug, which says where it is
+#include "board.h"
+
+void t_board_start(uint32_t number);
+void t_board_tick(uint32_t ms, const senses_said_t *senses, int32_t millivolts);        // every millisecond since the start. millivolts: of the input that reads the plug

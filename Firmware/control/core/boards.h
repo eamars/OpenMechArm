@@ -13,6 +13,7 @@ typedef struct {
     bool struck;                            // it has called out a knock. Whoever has seen to it takes this back
     uint32_t kind, number, mark;            // who it is, and what its firmware was made from, as it says
     senses_said_t senses;
+    int warmth;                             // which of its temperature sensors give a value, one bit each
     at_the_tool_said_t at_the_tool;         // the forearm board alone says this
     bool at_the_tool_known;
     int16_t felt[6];                        // turn, then push

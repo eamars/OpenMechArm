@@ -200,6 +200,11 @@ def set_up_is_read_back():
     say(not board.set_up() and not board.switch_on() and board.why.startswith("J2 does not answer"), f"J2 without power: the arm stays off; the board: {board.why}")
 
 
+def eased(t, gains=0.3):
+    """How far something has got that comes to its full speed of 1 a second within `gains` seconds. A jump in speed is a knock to our boards."""
+    return 0.0 if t < 0 else t * t / gains / 2 if t < gains else t - gains / 2
+
+
 def stays_inside():
     arm, board, _ = ready()
     arm.model.opt.disableflags |= mujoco.mjtDisableBit.mjDSBL_CONTACT        # on the way to a limit the arm would meet the bench: not looked at here
@@ -217,7 +222,7 @@ def stays_inside():
     for k, j in enumerate(arm.about):                           # each joint in turn to its limit and on
         for end in j["limit"]:
             way = np.arange(len(HOME)) == k
-            board.follow(lambda t, way=way, end=end, start=arm_now(board): start + way * np.sign(end - start[k]) * j["speed_limit"] * 0.95 * max(0.0, t - 0.2))
+            board.follow(lambda t, way=way, end=end, start=arm_now(board): start + way * np.sign(end - start[k]) * j["speed_limit"] * 0.95 * eased(t - 0.2))
             until(arm, lambda: board.refused, 12.0)
             arm.clock.run(0.6)
             answers.append(board.refused == f"{j['name']} past a limit" and board.state == "on")
@@ -411,7 +416,7 @@ def speed_rule():
     arm, board, _ = ready()
     board.switch_on()
     reach = np.linalg.norm(arm.data.site("tool_face").xpos - arm.data.body("link2").xpos)
-    slow = lambda t: HOME + np.array([0, 1, 0, 0, 0, 0]) * np.degrees(0.18 / reach) * max(0.0, t - 0.2)      # the tool's face goes 0.18 m/s round J2
+    slow = lambda t: HOME + np.array([0, 1, 0, 0, 0, 0]) * np.degrees(0.18 / reach) * eased(t - 0.2)      # the tool's face goes 0.18 m/s round J2
     board.follow(slow, tested=False)
     until(arm, lambda: board.refused, 1.0)
     first = board.refused

@@ -217,10 +217,19 @@ beat = 20                   # syncs: the beat the motion sensors sample on, 40 m
 mean = 4                    # samples of the motion sensor in each value sent. It samples once a sync
 push = 0.488                # thousandths of g for one count of the motion sensor, up to 16 g (LSM6DSV16X, datasheet)
 turn = 0.0175               # degrees a second for one count, up to 500
-knock = 1.0                 # g, away from what the sensor felt in the last 30 ms: something was hit. It counts while the arm moves. A first value: in the simulator the fastest swing gives 0.06, a post hit at 0.3 m/s 1.4 to 5
+knock = 50.0                # mm/s of speed lost or gained within 4 samples, 8 ms: something was hit. It counts while the arm moves. Speed and not g, because a hard thing gives as many g when it
+#                             is touched slowly. In the simulator, at whichever board feels it most: a touch at 15 mm/s 31, the quickest moves 20, a hard hit at 80 mm/s 158, an arm of flesh hit at 250 mm/s 71
+touch = 20.0                # mm/s: whatever the arm touches on purpose it touches no faster. A board gets back twice that at most, which is less than a knock
+no_value = -32768           # what a board says in place of a temperature when that sensor is missing, broken or shorted
 hot = 70.0                  # °C at a sensor of a board: the arm comes to a stand. A first value, for the bench to settle
 fan = 45.0                  # °C from which its fan runs
 bright = 40                 # % of the 10 mA a colour that a light may have
+
+[plug]                      # how a T board reads the resistor in its plug: over = the board's own, up to the supply, ohms; V. An answer has to be so near, V, twice, and so long after the start, ms:
+over = 100000               # its input fills up slowly, and passes by the other boards' voltages on the way
+supply = 3.3
+near = 0.15
+after = 100
 
 [[board]]                   # ohms = the resistor in its plug, by which it knows where it sits; shape = its place in arm/bought.toml
 name = "T board at J1"
@@ -290,7 +299,7 @@ pdo = "Tx2"
 every = 4
 fields = [["push_yz", "i16", 2]]
 [[own_telegram]]
-name = "senses"             # °C / 10; V / 100; A / 100, what goes to the joint beside it
+name = "senses"             # °C / 10, or `no_value`; V / 100; A / 100, what goes to the joint beside it
 pdo = "Tx3"
 every = 50
 fields = [["warm", "i16", 2], ["volts", "u16"], ["amps", "i16"]]
@@ -308,12 +317,12 @@ every = 500
 fields = [["look", "u8"], ["every", "u8"], ["next", "u8"], ["phase", "u8"]]
 [[own_telegram]]
 name = "tool power"         # when it changes, and once a second. The forearm board gives the 24 V only while a tool is there and its ring is shut, which its circuit sees to by
-#                             itself; once that was not so, it wants to hear a 0 before it takes a 1 again
+#                             itself; once that was not so, it wants to hear a 0 before it takes a 1 again. While it starts anew the circuit keeps the 24 V as they are
 pdo = "Rx2"
 every = 500
 fields = [["on", "u8"]]
 
-[alarm]                     # what a board says at once, by CANopen's emergency message, with a number: g / 100, °C / 10. CiA 301 keeps 0xFFxx for the maker
+[alarm]                     # what a board says at once, by CANopen's emergency message, with a number: mm/s, °C / 10. CiA 301 keeps 0xFFxx for the maker
 knock = 0xFF01
 hot = 0x4200
 
@@ -402,7 +411,7 @@ fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["ask
 #          Of "pictures": how many beats of [own] between two, 0 = none
 # path     a number that belongs to this path alone, not 0. A path with a new number begins where the arm stands
 # reached  the point the arm is at, or has just passed. next = the one the board waits for
-# joint    which one `why` is about; one of our own boards, counted from 0, for "knock", "hot" and "board"; a line for "line"
+# joint    which one `why` is about; one of our own boards, counted from 0, for "knock", "hot", "no warmth" and "board"; a line for "line"
 # holds    the board still has this path and goes on with `next`. Not after a stop: then the arm has to be led back to the path first
 # refused  why the board takes no more of this path, or "taken"
 
@@ -416,7 +425,7 @@ state = [
     "stopping",             # each joint slows down and shuts its brake
     "stopped",              # nothing moves until the joints are set up again, on purpose
 ]
-why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "board", "tool"]
+why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool"]
 ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power"]
 asked = ["done", "not now", "other arm", "unknown"]
 path = ["taken", "full", "past a limit", "too fast", "not now", "untested", "other tool"]
@@ -451,6 +460,7 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "computer" = "the computer has been away for too long"
 "knock" = "the {board} felt a knock"
 "hot" = "the {board} is too hot, or something beside it"
+"no warmth" = "the {board} cannot tell any more how warm it is: a temperature sensor or its wire is broken"
 "board" = "the {board} does not answer any more"
 "tool" = "{tool}"
 

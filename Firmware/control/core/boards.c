@@ -152,6 +152,7 @@ bool boards_hear(const frame_t *frame) {
         boards[b].fresh = true;                         // it comes second
     } else if (kind == SENSES_SAID && frame->size == sizeof(senses_said_t)) {
         memcpy(&boards[b].senses, frame->data, sizeof(senses_said_t));
+        boards[b].warmth = (boards[b].senses.warm[0] != NO_VALUE) | (boards[b].senses.warm[1] != NO_VALUE) << 1;
     } else if (kind == AT_THE_TOOL_SAID && b == AT_FOREARM_BOARD && frame->size == sizeof(at_the_tool_said_t)) {
         memcpy(&boards[b].at_the_tool, frame->data, sizeof(at_the_tool_said_t));
         boards[b].at_the_tool_known = true;

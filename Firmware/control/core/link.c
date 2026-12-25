@@ -212,7 +212,7 @@ void link_cycle(void) {
         now.reached = now.next - 1 - arm.ahead;
     }
     if (arm.why != now.why && arm.why != WHY_LINE && arm.joint >= 0) {
-        now.turn = arm.why == WHY_KNOCK || arm.why == WHY_HOT || arm.why == WHY_BOARD ? JOINTS + arm.joint : arm.joint;      // what is wrong with it is wanted now
+        now.turn = arm.why == WHY_KNOCK || arm.why == WHY_HOT || arm.why == WHY_NO_WARMTH || arm.why == WHY_BOARD ? JOINTS + arm.joint : arm.joint;      // what is wrong with it is wanted now
     }
     now.why = arm.why;
     say_report(&arm);

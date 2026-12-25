@@ -248,7 +248,8 @@ class Link:
             elif name == "joint":
                 self.joints[got["joint"]] = got
             elif name == "board":
-                self.boards[self.text["board"][got["board"]]["name"]] = {**got, "state": self.says["board"][got["state"]]}
+                warm = [None if w == self.text["own"]["no_value"] else w for w in got["warm"]]
+                self.boards[self.text["board"][got["board"]]["name"]] = {**got, "state": self.says["board"][got["state"]], "warm": warm}
             elif name == "tool":
                 names = {t["kind"]: t["name"] for t in self.text["tool"]}
                 self.tool = {**got, "state": self.says["tool"][got["state"]], "name": names.get(got["kind"]), "said": names.get(got["said"]), "told": names.get(got["told"])}

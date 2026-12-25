@@ -8,10 +8,11 @@
 #include "device.h"
 #include "own.h"
 
-void board_start(uint8_t node, uint8_t kind, uint32_t number);      // node 0: it does not know where it is, stays silent and says so with its lights
+void board_waits(void);                                     // it has just started, and does not know yet where it is
+void board_start(uint8_t node, uint8_t kind, uint32_t number);      // node 0: it cannot find out where it is, stays silent and says so with its lights
 void board_frame(const frame_t *frame);                     // every frame heard
 void board_felt(const int16_t turn[3], const int16_t push[3]);      // every sample of the motion sensor, in its own counts
-void board_tick(uint32_t ms, const senses_said_t *senses);  // every millisecond, with what its eight inputs say
+void board_tick(uint32_t ms, const senses_said_t *senses);  // every millisecond, with what its eight inputs say. A temperature sensor near an end of its range: NO_VALUE
 
 // What it needs from the chip, besides device.h
 void port_beat(void);                                       // the edge the motion sensor samples on

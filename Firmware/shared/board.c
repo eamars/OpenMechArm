@@ -1,26 +1,36 @@
 #include "board.h"
 
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
 
 #define FULL_BRIGHT 15                      // of 31: 10 mA for each colour, what the board's fuse and supply are counted with
 #define FOLLOWS 16                          // samples: how fast it takes a new push for the usual one. 30 ms
+#define KNOCK_IN 4                          // samples
 #define KNOCK_LASTS 200                     // ms until the next one counts as another
 #define COOLER 30                           // °C / 10 less, and it is no longer too warm
 
 static struct {
-    bool known;
+    bool known, waits;
     uint32_t ms, breath;                    // now; when the lights' two seconds last began
     int32_t turn[3], push[3];               // the samples since the last value sent
     int count;
     int32_t usual[3];                       // times FOLLOWS
+    int32_t off[KNOCK_IN][3];               // how far the last samples were off the usual push
+    int last;
     bool settled, hot, fan, struck;
     uint32_t knocked;
-    int16_t how_hard;                       // hundredths of g
+    int16_t how_hard;                       // mm/s
     look_said_t look;
     bool was_led;                           // since it started
     int until_picture;                      // beats
 } now;
+
+void board_waits(void) {
+    memset(&now, 0, sizeof now);
+    now.look.look = LOOK_RESTS;
+    now.waits = true;
+}
 
 void board_start(uint8_t node, uint8_t kind, uint32_t number) {
     memset(&now, 0, sizeof now);
@@ -78,15 +88,21 @@ void board_frame(const frame_t *frame) {
     }
 }
 
+// A knock is speed lost in a moment, not a high push: a hard thing pushes as hard when it is touched slowly, but there is little speed to lose
 void board_felt(const int16_t turn[3], const int16_t push[3]) {
     int64_t away = 0;
+    now.last = (now.last + 1) % KNOCK_IN;
     for (int i = 0; i < 3; i++) {
         now.turn[i] += turn[i];
         now.push[i] += push[i];
         now.usual[i] = now.settled ? now.usual[i] : push[i] * FOLLOWS;
-        int64_t off = push[i] - now.usual[i] / FOLLOWS;
-        away += off * off;
-        now.usual[i] += (int32_t) off;
+        int32_t *off = &now.off[now.last][i], lost = 0;
+        *off = push[i] - now.usual[i] / FOLLOWS;
+        now.usual[i] += *off;
+        for (int k = 0; k < KNOCK_IN; k++) {
+            lost += now.off[k][i];
+        }
+        away += (int64_t) lost * lost;
     }
     now.settled = true;
     now.count++;
@@ -97,14 +113,14 @@ void board_felt(const int16_t turn[3], const int16_t push[3]) {
         }
         now.struck = true;
         now.knocked = now.ms;
-        now.how_hard = (int16_t) ((float) size * KNOCK_UNIT);
+        now.how_hard = (int16_t) fminf((float) size * KNOCK_UNIT, INT16_MAX);
         device_alarm(ALARM_KNOCK, now.how_hard);
     }
 }
 
 // What the lights show: the leader's wish, or by itself that it has lost the leader, or does not know where it is
 static void light(void) {
-    int look = !now.known ? LOOK_FAULT : device_led() && now.look.look < LOOKS ? now.look.look : now.was_led ? LOOK_ALONE : LOOK_RESTS, share = 100;
+    int look = now.waits ? LOOK_RESTS : !now.known ? LOOK_FAULT : device_led() && now.look.look < LOOKS ? now.look.look : now.was_led ? LOOK_ALONE : LOOK_RESTS, share = 100;
     uint32_t in = (now.ms - now.breath) % 2000;
     if (LOOK[look].how == BLINKS) {
         share = in % 1000 < 500 ? 100 : 0;
@@ -116,8 +132,8 @@ static void light(void) {
 
 void board_tick(uint32_t ms, const senses_said_t *senses) {
     now.ms = ms;
-    int warmest = senses->warm[0] > senses->warm[1] ? senses->warm[0] : senses->warm[1];
-    now.fan = warmest >= FAN_FROM || (now.fan && warmest > FAN_FROM - COOLER);
+    int warmest = senses->warm[0] > senses->warm[1] ? senses->warm[0] : senses->warm[1];        // one without a value is below all others
+    now.fan = senses->warm[0] == NO_VALUE || senses->warm[1] == NO_VALUE || warmest >= FAN_FROM || (now.fan && warmest > FAN_FROM - COOLER);
     port_fan(now.fan);
     light();
     if (!now.known) {

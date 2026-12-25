@@ -19,6 +19,7 @@ the sensor's own offset and lying a little askew. What the tool weighs is not in
 from __future__ import annotations
 
 import ctypes
+import math
 import os
 import shutil
 from ctypes import CFUNCTYPE, POINTER, c_bool, c_int, c_int16, c_int32, c_uint8, c_uint16, c_uint32
@@ -34,7 +35,7 @@ import buses
 from can_bus import Frame, Line
 
 REPO = Path(__file__).resolve().parents[1]
-STARTS = 0.1                    # s from its power until its firmware runs (assumed)
+STARTS = 0.002                  # s from its power until its firmware runs (assumed)
 SAMPLES = 0.002                 # s between two samples of the motion sensor
 ASKEW, OFF = 2.0, 0.012         # degrees and g: how a sensor sits, and what it reads at rest (ST: 12 mg), at most
 TOOL_AT = np.array([0.0, 0.0, 0.03])        # m from the tool face: where a tool's board sits (assumed)
@@ -52,7 +53,7 @@ class Senses(ctypes.Structure):
 
 
 class MountSenses(ctypes.Structure):
-    _fields_ = [("ohms", c_int32), ("volts", c_uint16), ("amps", c_int16)]
+    _fields_ = [("ohms", c_int32), ("volts", c_uint16), ("amps", c_int16), ("power", c_bool)]
 
 
 @lru_cache(None)
@@ -71,7 +72,7 @@ def firmware(which, program="t-board"):
     lib = ctypes.CDLL(str(own))
     lib.board_frame.argtypes, lib.board_felt.argtypes, lib.board_tick.argtypes = [POINTER(Frame_)], [c_int16 * 3, c_int16 * 3], [c_uint32, POINTER(Senses)]
     if program == "t-board":
-        lib.t_board_start.argtypes = [c_int32, c_uint32]
+        lib.t_board_start.argtypes, lib.t_board_tick.argtypes = [c_uint32], [c_uint32, POINTER(Senses), c_int32]
     elif program == "tool":
         lib.tool_start.argtypes = [c_uint8, c_uint32]
     else:
@@ -114,6 +115,7 @@ class OwnBoard:
     def power(self, on):
         self.port.on, self.runs = on, False
         self.port.take_back()
+        self.plugged, self.was = self.own.arm.clock.now, None
         if on:
             self.own.arm.clock.after(STARTS, self._begin)
         else:
@@ -127,7 +129,13 @@ class OwnBoard:
         self._start()
 
     def _start(self):
-        self.firmware.t_board_start(self.ohms, self.number)
+        self.firmware.t_board_start(self.number)
+
+    def _reads_plug(self):
+        """mV at the input that says where it is: it fills up from zero once the power is there, 100 nF behind what is around it."""
+        plug = self.own.text["plug"]
+        seen = plug["over"] * self.ohms / (plug["over"] + self.ohms)
+        return round(1000 * plug["supply"] * seen / plug["over"] * (1 - math.exp((self.plugged - self.own.arm.clock.now) / (seen * 100e-9))))
 
     def _send(self, cob, size, data):
         return len(self.port.waiting) < self.port.room and self.port.send(Frame(cob, bytes(data[:size])))
@@ -153,13 +161,16 @@ class OwnBoard:
 
     # ---- what it senses
     def feels(self):
-        """Turning in degrees a second and pushing in g, as the sensor has them: along its own axes, with its offset."""
-        m, d, spin, push = self.own.arm.model, self.own.arm.data, np.zeros(6), np.zeros(6)
-        mujoco.mj_objectVelocity(m, d, mujoco.mjtObj.mjOBJ_XBODY, self.on, spin, 1)
-        mujoco.mj_objectAcceleration(m, d, mujoco.mjtObj.mjOBJ_XBODY, self.on, push, 1)
-        w = spin[:3]
-        here = push[3:] + cross(push[:3], self.place) + cross(w, cross(w, self.place))
-        return self.sits.T @ np.degrees(w), self.sits.T @ here / G + self.off + self.hit
+        """Turning in degrees a second and pushing in g, as the sensor has them: along its own axes, with its offset. The push is the mean since the last sample, as the sensor's
+        own filter makes it: so no knock falls between two samples."""
+        m, d, spin, now = self.own.arm.model, self.own.arm.data, np.zeros(6), self.own.arm.clock.now
+        mujoco.mj_objectVelocity(m, d, mujoco.mjtObj.mjOBJ_XBODY, self.on, spin, 0)
+        turned_ = d.xmat[self.on].reshape(3, 3)
+        moves = spin[3:] + cross(spin[:3], turned_ @ self.place)
+        push = (moves - self.was[1]) / (now - self.was[0]) if self.was and now - self.was[0] < 0.003 else np.zeros(3)
+        self.was = now, moves
+        push[2] += G
+        return self.sits.T @ turned_.T @ np.degrees(spin[:3]), self.sits.T @ turned_.T @ push / G + self.off + self.hit
 
     def _sample(self, counts):
         if self.alive and self.runs:
@@ -175,10 +186,10 @@ class OwnBoard:
     def _tick(self):
         if self.alive and self.runs:
             self._goes_on(round((self.own.arm.clock.now - self.since) * 1000),
-                          Senses((c_int16 * 2)(*(round(w * 10) for w in self.warm)), round(self.own.volts * 100), round(self._amps() * 100)))
+                          Senses((c_int16 * 2)(*(self.own.text["own"]["no_value"] if w is None else round(w * 10) for w in self.warm)), round(self.own.volts * 100), round(self._amps() * 100)))
 
     def _goes_on(self, ms, senses):
-        self.firmware.board_tick(ms, senses)
+        self.firmware.t_board_tick(ms, senses, self._reads_plug())
 
 
 class ForearmBoard(OwnBoard):
@@ -189,13 +200,9 @@ class ForearmBoard(OwnBoard):
 
     def power(self, on):
         self.tool_port.on = on
-        self.own.mount.switch(False)                            # its pin rests so
-        super().power(on)
-
-    def _does(self, what, value):
-        if what == 0:
+        if not on:
             self.own.mount.switch(False)
-        super()._does(what, value)
+        super().power(on)
 
     def _start(self):
         self.firmware.pc_forearm(*self._keep_too)
@@ -214,7 +221,7 @@ class ForearmBoard(OwnBoard):
 
     def _goes_on(self, ms, senses):
         mount = self.own.mount
-        self.firmware.forearm_tick(ms, senses, MountSenses(mount.misread or mount.ohms, 2400 * mount.power, 20 * mount.power))
+        self.firmware.forearm_tick(ms, senses, MountSenses(mount.misread or mount.ohms, 2400 * mount.power, 20 * mount.power, mount.power))
 
 
 class ToolBoard(OwnBoard):
@@ -225,21 +232,26 @@ class ToolBoard(OwnBoard):
     def _start(self):
         self.firmware.tool_start(self.kind, self.number)
 
+    def _goes_on(self, ms, senses):
+        self.firmware.board_tick(ms, senses)
+
     def _amps(self):
         return 0.0
 
 
 class Mount:
-    """The tool mount: which tool is on, the ring, the wire that tells, and the switch of the tool's 24 V with the circuit that has the last word."""
+    """The tool mount: which tool is on, the ring, the wire that tells, and the switch of the tool's 24 V: a circuit that remembers what it was asked for last, and forgets
+    it when there is no tool or its ring is not shut."""
 
     def __init__(self, own):
-        self.own, self.name, self._ring, self._wire, self.wished, self.power = own, None, True, "good", False, False
+        self.own, self.name, self._ring, self._wire, self.power = own, None, True, "good", False
+        self.shorted, self.tries = False, 0                     # a short in the tool: the switch lets go at once. How often it was asked for
         self.misread = None                                     # ohms the forearm board reads by mistake; the circuit does not
         self.present, self.tools = own.text["present"], {t["name"]: t for t in own.text["tool"]}
 
     def put_on(self, name, ring=True, ohms=None, kind=None):
         """ohms and kind: when they are not what this tool should have."""
-        self._sees(None)
+        self._sees(tool=False)
         self.name, self._ring, self.own.tool = name, ring, None
         self.itself = ohms or name and self.tools[name]["ohms"]
         if name and self.tools[name]["speaks"]:
@@ -258,13 +270,13 @@ class Mount:
         return self.itself + (0 if self._ring else self.present["ring"])
 
     def switch(self, on):
-        self.wished = on
-        self._sees()
+        self.tries += on
+        self._sees(asked=on and not self.shorted)
 
-    def _sees(self, ohms=0):
-        """By circuit: within a moment, whatever any program says."""
-        ohms = self.ohms if ohms == 0 else self.present["open"] + 1
-        power = self.wished and self.present["metal"] < ohms < self.present["ring"] * 3 / 4
+    def _sees(self, tool=True, asked=None):
+        """Within a moment, whatever any program says."""
+        ohms = self.ohms if tool else self.present["open"] + 1
+        power = (self.power if asked is None else asked) and self.present["metal"] < ohms < self.present["ring"] * 3 / 4
         if power != self.power:
             self.power = power
             if self.own.tool:
@@ -321,7 +333,5 @@ class OwnBoards:
             b._tick()
 
     def _sample(self):
-        if any(b.alive and b.runs for b in self._all()):
-            mujoco.mj_rnePostConstraint(self.arm.model, self.arm.data)
-            for b in self._all():
-                b._sample(self.counts)
+        for b in self._all():
+            b._sample(self.counts)

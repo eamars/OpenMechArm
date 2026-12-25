@@ -1,13 +1,38 @@
 #include "t-board.h"
 
-#include "board.h"
+#include <stdlib.h>
 
-void t_board_start(int32_t ohms, uint32_t number) {
-    uint8_t node = 0;
+#define AGAIN_MS 10                         // between the two readings, which have to agree
+
+static struct {
+    uint32_t number;
+    int first;                              // what the first reading said, a board counted from 0
+    bool decided;
+} plug;
+
+static int says(int32_t millivolts) {
     for (int b = 0; b < OWN_BOARDS; b++) {
-        if (BOARD[b].ohms > 0 && ohms > BOARD[b].ohms / 5 * 4 && ohms < BOARD[b].ohms / 4 * 5) {
-            node = BOARD[b].node;
+        if (BOARD[b].plug > 0 && abs(millivolts - BOARD[b].plug) <= PLUG_NEAR) {
+            return b;
         }
     }
-    board_start(node, KIND_T_BOARD, number);
+    return OWN_BOARDS;
+}
+
+void t_board_start(uint32_t number) {
+    plug.number = number;
+    plug.first = OWN_BOARDS;
+    plug.decided = false;
+    board_waits();
+}
+
+void t_board_tick(uint32_t ms, const senses_said_t *senses, int32_t millivolts) {
+    if (ms == PLUG_AFTER_MS) {
+        plug.first = says(millivolts);
+    } else if (ms >= PLUG_AFTER_MS + AGAIN_MS && !plug.decided) {
+        int b = says(millivolts);
+        plug.decided = true;
+        board_start(b < OWN_BOARDS && b == plug.first ? BOARD[b].node : 0, KIND_T_BOARD, plug.number);
+    }
+    board_tick(ms, senses);
 }

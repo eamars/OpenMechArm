@@ -145,8 +145,11 @@ def main() -> int:
     ours = [b["node"] for b in text["board"]]
     say(None not in nodes and len({*nodes, *ours, text["controller"]["node"]}) == len(nodes) + len(ours) + 1,
         f"every joint and board has a number of its own: {nodes}, {ours}, the controller {text['controller']['node']}")
-    plugs, tools, present = [b["ohms"] for b in text["board"] if "ohms" in b], text["tool"], text["present"]
-    say(all(a * 1.5 < b for a, b in zip(plugs, plugs[1:])), "the resistors by which our boards know their place cannot be taken for each other")
+    plug, tools, present = text["plug"], text["tool"], text["present"]
+    reads = [0.0, *(plug["supply"] * b["ohms"] / (b["ohms"] + plug["over"]) for b in text["board"] if "ohms" in b), plug["supply"]]
+    say(all(a + 3 * plug["near"] < b for a, b in zip(reads, reads[1:])), "the resistors by which our boards know their place cannot be taken for each other, nor for a plug that is not in")
+    own = text["own"]
+    say(own["knock"] > 2.2 * own["touch"], f"a touch on purpose, at {own['touch']:.0f} mm/s at most, is no knock: that begins at {own['knock']:.0f} mm/s lost, and a touch gives twice its speed at most")
     of_tools = [present["metal"], *(t["ohms"] for t in tools), present["ring"], present["open"]]
     say(all(a * 1.5 < b for a, b in zip(of_tools, of_tools[1:])) and present["ring"] + tools[-1]["ohms"] * 1.5 < present["open"] and len({t["kind"] for t in tools}) == len(tools),
         "nor can those of the tools, nor a ring that is not shut, a broken wire or one that touches metal")

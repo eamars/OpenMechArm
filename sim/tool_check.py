@@ -244,14 +244,28 @@ def works_like_the_others():
     again = board.set_up() and board.switch_on() and board.plan_for("hotend", TIP)
     say(kept and all(power) and again and tries(arm, board) == "", "the control board starts anew: the tool keeps its 24 V all the time, as a hot one needs its fan, and the arm can go on")
     arm, board = working()
-    board.own["forearm board"]._does(0, 0)
-    gone = not board.own.mount.power
+    power, own = [], board.own
+    arm.clock.every(0.001, lambda: power.append(own.mount.power))
+    own["forearm board"]._does(0, 0)
     until(arm, lambda: standing(arm))
     arm.clock.run(0.5)
-    say(gone and standing(arm) and "forearm board does not answer" in board.why and is_on(board) == ("off", "hotend"), f"the forearm board starts anew: the 24 V is gone and stays off, and the arm stands{why(board)}")
+    say(all(power) and standing(arm) and "forearm board does not answer" in board.why and is_on(board) == ("on", "hotend"),
+        f"the forearm board starts anew: the tool keeps its 24 V, and the arm stands{why(board)}")
 
 
-CHECKS = (put_on_by_hand, wrong_tools, job_waits_for_its_tool, comes_loose, misread_and_unseen, leaves_the_others_alone, works_like_the_others)
+def a_short():
+    arm, board = up("hotend")
+    path = link.Path_(np.round(np.array([swing(n * board.period) for n in range(1501)]) / 360 * PULSES), tested=True)
+    board.own.mount.shorted = True
+    with tempfile.TemporaryDirectory() as folder:
+        jobs.Job.kept(folder, path, TIP, tool="hotend")
+        runner = jobs.Runner(board.link, folder, lambda *_: None)
+        arm.clock.every(0.005, runner.tick)
+        arm.clock.run(2.0)
+        say(board.own.mount.tries == 1 and not board.tell().moves and "does not have them" in runner.says, f"a short in the tool: its 24 V are tried once and not again, and the job says so: {runner.says}")
+
+
+CHECKS = (put_on_by_hand, wrong_tools, job_waits_for_its_tool, comes_loose, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short)
 
 
 def found(k):

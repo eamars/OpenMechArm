@@ -8,7 +8,7 @@
 #include "said.h"
 
 typedef struct {
-    int32_t state, why, joint, detail;          // joint: counted from 0; -1 when it is about none. WHY_LINE: it is the line; WHY_KNOCK, WHY_HOT, WHY_BOARD: it is one of our own boards. detail of WHY_TOOL: how the tool is
+    int32_t state, why, joint, detail;          // joint: counted from 0; -1 when it is about none. WHY_LINE: it is the line; WHY_KNOCK, WHY_HOT, WHY_NO_WARMTH, WHY_BOARD: it is one of our own boards. detail of WHY_TOOL: how the tool is
     int32_t ahead, moves;                       // points of path in hand; whether it follows them now
     int32_t strangers;                          // frames nobody should have sent
     int32_t left_out;                           // cycles a line had no room for
