@@ -101,7 +101,7 @@ It has no way to send on any line.
 
 ## What both programs have to keep
 
-- **Before anything is driven, each program looks at its GP4 as an input.** On the first processor's place a resistor holds it high, on the watch's nothing does. So a program in the wrong module finds out and does nothing: the two debug plugs are alike.
+- **Before anything is driven, each program finds out in which module it runs,** as the two debug plugs are alike: GP4's own pull-down on and its input off for 5 ms, then its input on, and read. High: the first processor's place, where a resistor of 10 kΩ holds it up. Low: the watch's. In the wrong one the program does nothing but say so. The input is off meanwhile because of E9.
 - **The first "go" since the board got its power counts only after both quick contacts have been seen at "stop".** One pin stuck at low would otherwise read as "go" for good, in both processors.
 - **The chip's own pull resistors stay off** on GP9 to GP13 of both, on the first processor's GP1 and on the watch's GP15.
 - **When the first processor has no 3.3 V,** the watch reads every signal as "go". The gates are shut then by themselves.
