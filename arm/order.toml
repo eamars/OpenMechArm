@@ -10,7 +10,8 @@
 
 always = [
     "Up, down, front and rear are as the arm stands in its zero pose: stretched out forward, over the two reference holes",
-    "Every screw that goes into a joint: class 12.9, medium thread glue on its thread, both faces wiped clean, tightened crosswise in three rounds to 30 %, 60 % and all of its torque, 2 N·m for M3 (the joint maker's manual, 3.3)",
+    "Where one of our parts meets a joint, on its ring or on its output, both faces are wiped with alcohol right before they meet, every time: clean and dry, with no oil, no grease and no thread glue between them. At a hard stop friction alone keeps the joint in its seat, and with it its zero",
+    "Every screw that goes into a joint: class 12.9, medium thread glue on its end only, no more than stays in the thread, tightened crosswise in three rounds to 30 %, 60 % and all of its torque, 2 N·m for M3 (the joint maker's manual, 3.3). After the last round each head gets a dot of paint, and the dots are counted: every hole has its screw, as with one missing little is left in hand at a stop",
     "Each step's screws come out of that step's own bag (python CAD/fasteners.py kits). A screw one length too long stops at the end of the joint's thread before it clamps anything, and still feels tight; one too short holds by 2 or 3 mm. After the first round every head sits on its seat; where heads lie sunk in a recess, as on the wrist, a wrong one stands 1 mm higher than its neighbours",
     "A real joint turns only under power, its brake opened by command: with the power off the brake holds it where it is. Before the brake of J2 or J3 is opened, the arm is propped or held. The printed dummies of the trial build turn by hand",
     "Before the wires through a joint are clamped on its far side, the joint is turned to its zero, until its zero pin goes in: a real joint is driven there. For J4, J5 is first turned 45° aside",
@@ -184,7 +185,7 @@ screws = ["lock ring's stops"]
 [[step]]
 apart = "wrist"
 takes = ["mount"]
-do = "The tool flange onto J6, centred by the plug: eight screws. The plug out, the wires through J6 and flat into the flange's middle. The earth wire gets no lug here, it goes to the contact block with the others: the lug's pocket beside the middle stays empty. Two short thin wires soldered onto the lock switch, to its legs C and NO, which is the middle one: on NC the arm would take an open ring for a shut one. The switch into its pocket. It is set with the ring shut: moved outwards until it clicks, then 0.3 mm more. It has to click back before the ring has opened by 5 degrees. The meter between its two wires tells: with the ring shut it beeps, with the ring open it must not"
+do = "The tool flange onto J6, centred by the plug: eight screws. Its back is wiped last of all, as the lock ring on its front is greased. The plug out, the wires through J6 and flat into the flange's middle. The earth wire gets no lug here, it goes to the contact block with the others: the lug's pocket beside the middle stays empty. Two short thin wires soldered onto the lock switch, to its legs C and NO, which is the middle one: on NC the arm would take an open ring for a shut one. The switch into its pocket. It is set with the ring shut: moved outwards until it clicks, then 0.3 mm more. It has to click back before the ring has opened by 5 degrees. The meter between its two wires tells: with the ring shut it beeps, with the ring open it must not"
 adds = ["wires, through J6", "lock switch", "lock switch, lever", "wires, flat in the tool flange's middle", "wires, J6 to the tool flange"]
 screws = ["tool flange to J6"]
 [[step]]
