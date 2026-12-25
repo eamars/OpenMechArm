@@ -1,0 +1,47 @@
+"""Writes what goes over our own boards' line as a C header, from arm/buses.toml. Our boards and the control board are both built with it.
+
+Run:  python Firmware/shared/describe.py        prints it. Firmware/build.py puts it where the compiler looks
+"""
+
+from __future__ import annotations
+
+import hashlib
+import sys
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+sys.path[:0] = [p for p in (str(REPO / "arm"),) if p not in sys.path]
+
+import buses  # noqa: E402
+
+
+def name(text):
+    return text.upper().replace(" ", "_")
+
+
+def packed(fields):
+    return [f"    {'uint' if t[0] == 'u' else 'int'}{t[1:]}_t {field}{f'[{count}]' if count > 1 else ''};" for field, t, count in fields]
+
+
+def header():
+    text = buses.load()
+    own, period = text["own"], text["cycle"]["period"]
+    out = ["// Written by Firmware/shared/describe.py from arm/buses.toml. Change it there.", "#pragma once", "#include <stdint.h>", ""]
+    for key, value in (("OWN_BOARDS", len(text["board"])), ("SYNC_MS", period), ("LEADER_NODE", text["controller"]["node"]),
+                       ("BOARD_HEARTBEAT_MS", own["heartbeat"]), ("BOARD_SILENT_MS", own["silent_after"]), ("BEAT", own["beat"]), ("MEAN", own["mean"]),
+                       ("KNOCK", round(own["knock"] * 1000 / own["push"])), ("KNOCK_UNIT", f"{own['push'] / 10}f      // hundredths of g for one count"),
+                       ("HOT", round(own["hot"] * 10)), ("FAN_FROM", round(own["fan"] * 10)), ("BRIGHT", own["bright"]), ("SYNC_NUMBERS", 240)):
+        out.append(f"#define {key} {value}")
+    out += [f"#define ALARM_{name(what)} 0x{code:04X}" for what, code in text["alarm"].items()]
+    for t in buses.own_telegrams(text):
+        out += ["", f"#define {name(t['name'])}_SAID 0x{t['id']:03X}", f"#define {name(t['name'])}_EVERY {t['every']}", "typedef struct __attribute__((packed)) {", *packed(t["fields"]), f"}} {t['name'].replace(' ', '_')}_said_t;"]
+    out += ["", f"typedef enum {{ {', '.join('LOOK_' + name(k['name']) for k in text['look'])}, LOOKS }} look_t;", f"typedef enum {{ {', '.join(name(how) for how in ('steady', 'breathes', 'blinks'))} }} look_how_t;",
+            "static const struct {", "    uint8_t red, green, blue, how;", "} LOOK[LOOKS] = {" + ", ".join("{" + ", ".join(map(str, k["colour"])) + ", " + name(k["how"]) + "}" for k in text["look"]) + "};",
+            "", "// which board it is: its number, and the resistor in its plug, ohms", "static const struct {", "    uint8_t node;", "    int32_t ohms;",
+            "} BOARD[OWN_BOARDS] = {" + ", ".join(f"{{{b['node']}, {b['ohms']}}}" for b in text["board"]) + "};"]
+    said = "\n".join([*out, ""])
+    return said + f"\n#define OWN_MARK 0x{int(hashlib.sha256(said.encode()).hexdigest()[:8], 16):08X}u\n"
+
+
+if __name__ == "__main__":
+    print(header())

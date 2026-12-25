@@ -3,6 +3,7 @@
 #include <stddef.h>
 #include <string.h>
 
+#include "boards.h"
 #include "control.h"
 #include "described.h"
 #include "port.h"
@@ -15,12 +16,12 @@ _Static_assert(sizeof(report_message_t) <= sizeof(points_message_t) && sizeof(as
 
 static struct {
     wire_in_t in;
-    uint32_t cycle, asked, path;
+    uint32_t asked, path;
     asked_t answer;
     bool holds;                                             // the path is still in hand: `next` goes on with it
     int32_t reached, next;
     path_answer_t refused;
-    int refused_joint, turn;
+    int refused_joint, turn;                                // turn: which joint or board says next how it is
     unsigned silent;                                        // cycles without a word from the computer
     int why;                                                // as last said
 } now;
@@ -57,6 +58,9 @@ static asked_t do_it(const ask_message_t *ask) {
             return ASKED_NOT_NOW;
         }
         now.holds = false;
+        return ASKED_DONE;
+    case ASK_PICTURES:
+        boards_pictures(value[0] < 0 || value[0] > 255 ? 0 : value[0]);
         return ASKED_DONE;
     case ASK_GATES:
         return control_gates(value[0] != 0) ? ASKED_DONE : ASKED_NOT_NOW;
@@ -136,7 +140,7 @@ void link_heard(const uint8_t *bytes, int size) {
 }
 
 static void say_report(const report_t *arm) {
-    report_message_t out = {.mark = MARK, .cycle = now.cycle, .state = (uint8_t) arm->state, .why = (uint8_t) arm->why, .joint = (int8_t) arm->joint, .detail = arm->detail,
+    report_message_t out = {.mark = MARK, .cycle = (uint32_t) arm->cycle, .state = (uint8_t) arm->state, .why = (uint8_t) arm->why, .joint = (int8_t) arm->joint, .detail = arm->detail,
                              .asked = now.asked, .answer = now.answer, .path = now.path, .holds = now.holds, .reached = now.reached, .next = now.next,
                              .moves = arm->moves != 0, .refused = now.refused, .refused_joint = (int8_t) now.refused_joint};
     for (int j = 0; j < JOINTS; j++) {
@@ -154,9 +158,34 @@ static void say_joint(const report_t *arm, int j) {
     say(JOINT_KIND, &out, sizeof out);
 }
 
+static void say_board(int b) {
+    board_message_t out = {.board = (uint8_t) b, .state = (uint8_t) boards[b].state, .alarm = boards[b].alarm, .detail = boards[b].detail, .volts = boards[b].senses.volts,
+                            .amps = boards[b].senses.amps, .mark = boards[b].mark};
+    memcpy(out.warm, boards[b].senses.warm, sizeof out.warm);
+    say(BOARD_KIND, &out, sizeof out);
+}
+
+// The sensors' values go on together, half a round after the sync they belong to: by then all boards have said theirs
+static void say_felt(uint32_t cycle) {
+    if (cycle % SYNC_NUMBERS % MEAN != MEAN / 2) {
+        return;
+    }
+    felt_message_t out = {.cycle = cycle - MEAN / 2 - 1};
+    _Static_assert(sizeof out.felt == sizeof boards[0].felt * OWN_BOARDS, "a place for each board");
+    for (int b = 0; b < OWN_BOARDS; b++) {
+        if (boards[b].fresh) {
+            out.have |= (uint8_t) (1 << b);
+            memcpy(&out.felt[6 * b], boards[b].felt, sizeof boards[b].felt);
+            boards[b].fresh = false;
+        }
+    }
+    if (out.have != 0) {
+        say(FELT_KIND, &out, sizeof out);
+    }
+}
+
 void link_cycle(void) {
     report_t arm;
-    now.cycle++;
     if (now.silent <= AWAY_CYCLES) {
         now.silent++;
     }
@@ -171,10 +200,15 @@ void link_cycle(void) {
         now.reached = now.next - 1 - arm.ahead;
     }
     if (arm.why != now.why && arm.why != WHY_LINE && arm.joint >= 0) {
-        now.turn = arm.joint;                               // what is wrong with it is wanted now
+        now.turn = arm.why == WHY_KNOCK || arm.why == WHY_HOT || arm.why == WHY_BOARD ? JOINTS + arm.joint : arm.joint;      // what is wrong with it is wanted now
     }
     now.why = arm.why;
     say_report(&arm);
-    say_joint(&arm, now.turn);
-    now.turn = (now.turn + 1) % JOINTS;
+    if (now.turn < JOINTS) {
+        say_joint(&arm, now.turn);
+    } else {
+        say_board(now.turn - JOINTS);
+    }
+    now.turn = (now.turn + 1) % (JOINTS + OWN_BOARDS);
+    say_felt((uint32_t) arm.cycle);
 }

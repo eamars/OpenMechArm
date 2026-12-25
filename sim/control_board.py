@@ -1,5 +1,6 @@
 """The control board on the simulated joints' lines: its own firmware (Firmware/control), built for the PC and fed frame by frame, and the arm's computer at
 the other end of the wire, with its own program (Software/link.py). Beside the leader sits the watch, with a firmware of its own, and holds the leader's gates open.
+On its third line are our own boards (sim/own_boards.py).
 
     arm = Arm(start)
     board = Board(arm)                          # before the power: it sits at the head of both lines
@@ -8,7 +9,8 @@ the other end of the wire, with its own program (Software/link.py). Beside the l
     board.set_up() and board.switch_on()        # each waits until it is done, and says whether it went well
     board.follow(path)                          # path(seconds) gives six angles in degrees
     board.link                                  # the computer's end: run() takes a whole path
-    board.wrong = lambda line, cob, data: data  # a leader that is alive but wrong: what it makes of its own frames
+    board.wrong = lambda line, cob, data: data  # a leader that is alive but wrong: what it makes of its frames to the joints
+    board.own["T board at J2"]                  # one of our own boards; Board(arm, boards=False) has none on its line
     board.watch.broken.add("watch's no")        # a gate that no longer shuts; Board(arm, watched=False) has neither watch nor gates
     board.watch.joined = 0.0                    # ohms between the control side's zero and the arm's metal; None = apart
 
@@ -27,13 +29,14 @@ from pathlib import Path
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(REPO / "Firmware" / "control"), str(REPO / "Software"), str(REPO / "arm")]
+sys.path[:0] = [str(REPO / "Firmware"), str(REPO / "Firmware" / "control"), str(REPO / "Software"), str(REPO / "arm")]
 
 import build  # noqa: E402
 import buses  # noqa: E402
 import kinematics  # noqa: E402
 import link  # noqa: E402
-from can_bus import Frame  # noqa: E402
+from can_bus import Frame, Line  # noqa: E402
+from own_boards import OwnBoards  # noqa: E402
 
 STATES = buses.load()["says"]["state"]
 WAKES = 0.005               # s: how often the computer's program looks. Not in step with the board
@@ -50,7 +53,7 @@ class _Joint(Structure):
 
 
 class Report(Structure):
-    _fields_ = [*((n, c_int32) for n in ("state", "why", "joint", "detail", "ahead", "moves", "strangers", "left_out")), ("joint_is", _Joint * 6)]
+    _fields_ = [*((n, c_int32) for n in ("state", "why", "joint", "detail", "ahead", "moves", "strangers", "left_out", "cycle")), ("joint_is", _Joint * 6)]
 
 
 SEND, DROP, SAY = CFUNCTYPE(c_bool, c_int, c_int, c_int, POINTER(c_uint8)), CFUNCTYPE(None, c_int), CFUNCTYPE(c_bool, POINTER(c_uint8), c_int)
@@ -87,8 +90,8 @@ class Watch:
         self._keep = YES(self._pin), OPEN(self._reads), SAY(board._watch_says), YES(self._swings), YES(self._joins), POINT(self._point)
         self.firmware.pc_watch(*self._keep)
         self.firmware.watch_start()
-        for k, name in enumerate(board.names):
-            board.arm.lines[name].join("watch", lambda f, k=k: self._hear(k, f), listens=True)
+        for k, line in enumerate(board.lines):
+            line.join("watch", lambda f, k=k: self._hear(k, f), listens=True)
         for _ in range(round(KNOWN / 0.005)):
             self._goes_on(0.005)
         board.arm.clock.every(ROUND, self._round)
@@ -167,20 +170,22 @@ class Swing:
 
 
 class Board:
-    def __init__(self, arm, watched=True):
+    def __init__(self, arm, watched=True, boards=True):
         self.arm, self.firmware, self.text, self.wrong, self.watch = arm, firmware(), buses.load(), None, None
         self.period, self.keep = self.text["cycle"]["period"] / 1000, self.text["path"]["keep"] / 1000
-        self.names = sorted(arm.lines)                          # the order the firmware counts them in (describe.py)
+        self.names = build.describe.line_names()                # in the order in which the firmware counts them
+        self.lines = [arm.lines.get(name) or Line(arm.clock, name) for name in self.names]
         self.ports, self.alive, self.slip = [], True, None
         self.spoils, self.computer = None, True                 # spoils(bytes) = what a bad wire to the computer makes of them, both ways; computer False: its program hangs, or is not there
         self.link = link.Link(self._to_board, self._to_watch if watched else None)
         if watched:
             self.watch = Watch(self)
-        for k, name in enumerate(self.names):
-            port = arm.lines[name].join("controller", lambda f, k=k: self._hear(k, f))
+        for k, line in enumerate(self.lines):
+            port = line.join("controller", lambda f, k=k: self._hear(k, f))
             port.done = lambda k=k: self.alive and self.firmware.control_sent(k)
             self.ports.append(port)
         arm.fit_joints()
+        self.own = OwnBoards(arm, self.lines[-1]) if boards else None
         self.about = arm.about
         self.worst = np.zeros(len(self.about))
         self._keep = SEND(self._send), DROP(self._drop), SAY(self._say), YES(self._gates)     # or Python would throw them away while the firmware still has them
@@ -195,7 +200,7 @@ class Board:
     def _send(self, line, cob, size, data):
         try:
             port, data = self.ports[line], bytes(data[:size])
-            return len(port.waiting) < port.room and port.send(Frame(cob, self.wrong(line, cob, data) if self.wrong else data))
+            return len(port.waiting) < port.room and port.send(Frame(cob, self.wrong(line, cob, data) if self.wrong and self.names[line] in self.arm.lines else data))
         except Exception as slip:                               # ctypes would only print it
             self.slip = slip
             return False

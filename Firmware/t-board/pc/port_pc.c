@@ -1,0 +1,44 @@
+// The PC in the chip's place: line, sensor, lights, fan and camera are Python's (sim/own_boards.py)
+#include "board.h"
+
+static bool (*sends)(int id, int size, const uint8_t *data);
+static void (*does)(int what, int value);
+
+enum { RESTART, BEAT_EDGE, PICTURE, FAN, LIGHTS };
+
+static int fan, lights;                     // as Python last heard
+
+void pc_board(bool (*send)(int, int, const uint8_t *), void (*what)(int, int)) {
+    sends = send;
+    does = what;
+    fan = lights = -1;
+}
+
+bool port_send(const frame_t *frame) {
+    return sends(frame->id, frame->size, frame->data);
+}
+
+void port_restart(void) {
+    does(RESTART, 0);
+}
+
+void port_beat(void) {
+    does(BEAT_EDGE, 0);
+}
+
+void port_picture(void) {
+    does(PICTURE, 0);
+}
+
+void port_fan(bool on) {
+    if (on != fan) {
+        does(FAN, fan = on);
+    }
+}
+
+void port_lights(uint8_t red, uint8_t green, uint8_t blue, uint8_t bright) {
+    int shows = bright << 24 | red << 16 | green << 8 | blue;
+    if (shows != lights) {
+        does(LIGHTS, lights = shows);
+    }
+}

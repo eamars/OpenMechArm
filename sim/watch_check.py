@@ -141,7 +141,7 @@ def wrong_along_the_path():
     out.append(told("it is asked to stop, and goes on along the path", watched(board), "did not"))
     arm, board, _ = ready()
     board.switch_on()
-    board.follow(lambda t: HOME + np.array([1.0, 0, 0, 0, 0, 0]) * 60.0 * max(0.0, t - 0.2))
+    board.follow(lambda t: HOME + np.array([1.0, 0, 0, 0, 0, 0]) * 0.8 * board.about[0]["speed_limit"] * max(0.0, t - 0.2))
     until(arm, lambda: board.refused, 5.0)
     goes_wrong(board, "does not stop")
     limit, r = board.about[0]["limit"][1], watched(board)

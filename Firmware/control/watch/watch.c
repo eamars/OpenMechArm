@@ -6,6 +6,7 @@
 
 #include "described.h"
 #include "follow.h"
+#include "own.h"
 #include "said.h"
 #include "sides.h"
 #include "wire.h"
@@ -42,6 +43,7 @@ static struct {
     } joints[JOINTS];
     uint64_t looked[LINES], leader[LINES];                  // when the line's targets were last looked at; when the leader was last heard there
     uint64_t stop_by, shut_since, said;
+    uint64_t knocked;                                       // when a board of ours felt a knock while the arm moved
     sides_t sides;                                          // is the control side joined to the arm
     uint64_t joined;                                        // since when it is, while the arm is on
     uint32_t tried_for;                                     // the number of the question that had this tried again
@@ -59,7 +61,7 @@ void watch_start(void) {
     memset(&now, 0, sizeof now);
     now.no = NO_RESTARTED;
     now.joint = NOBODY;
-    now.stop_by = now.shut_since = now.joined = NOT_YET;
+    now.stop_by = now.shut_since = now.joined = now.knocked = NOT_YET;
     for (int j = 0; j < JOINTS; j++) {
         now.joints[j].fails = now.joints[j].lags = NOT_YET;
     }
@@ -95,6 +97,15 @@ static void shut(no_t no, int joint) {
     }
 }
 
+static bool stands(void) {
+    for (int j = 0; j < JOINTS; j++) {
+        if (now.clock - now.joints[j].moved < STANDS_FOR) {
+            return false;
+        }
+    }
+    return true;
+}
+
 static void targets(int32_t *target) {
     for (int j = 0; j < JOINTS; j++) {
         target[j] = now.joints[j].target;
@@ -120,6 +131,9 @@ static void commanded(int j, const uint8_t *data) {
     int32_t target = (int32_t) get(data + TARGET_ANGLE_AT, 4);
     if (target != now.joints[j].target) {
         now.joints[j].moved = now.clock;
+    }
+    if (on && !any_on()) {
+        now.knocked = NOT_YET;                              // what was hit before does not count any more
     }
     now.joints[j].target = target;
     now.joints[j].on = on;
@@ -198,6 +212,12 @@ void watch_frame(int line, const frame_t *frame) {
     }
     if (frame->id == 0x000 || frame->id == 0x080 || kind == COMMAND_ID || kind == 0x600 || frame->id == 0x700 + OUR_NODE) {
         now.leader[line] = now.clock;
+    }
+    if (line == OWN_LINE) {
+        if (kind == 0x080 && node != 0 && frame->size == 8 && get(frame->data, 2) == ALARM_KNOCK && now.knocked == NOT_YET && !stands()) {
+            now.knocked = now.clock;
+        }
+        return;
     }
     if (frame->id == 0x080) {
         beat(line);
@@ -281,15 +301,6 @@ static void take_ask(const ask_message_t *ask) {
     now.asked = ask->number;
 }
 
-static bool stands(void) {
-    for (int j = 0; j < JOINTS; j++) {
-        if (now.clock - now.joints[j].moved < STANDS_FOR) {
-            return false;
-        }
-    }
-    return true;
-}
-
 // The leader gets no point that is not here first: the computer sees to that
 static void take_points(const points_message_t *points) {
     if (points->path == 0 || now.state != WATCH_YES || !any_on()) {
@@ -358,7 +369,7 @@ static void try_the_gates(void) {
         shut(now.way >= CHANGES ? NO_GATES_SHUT : NO_GATES_OPEN, NOBODY);
         return;
     }
-    for (int line = 0; now.way == CHANGES && line < LINES; line++) {
+    for (int line = 0; now.way == CHANGES && line < JOINT_LINES; line++) {      // the arm may go without our own boards
         if (now.leader[line] < now.from) {
             shut(NO_NOT_HEARD, line);
             return;
@@ -383,6 +394,9 @@ static void look_at_the_joints(void) {
         } else if (too_long(now.joints[j].lags)) {
             shut(NO_LEFT_BEHIND, j);
         }
+    }
+    if (too_long(now.knocked)) {
+        shut(NO_KNOCK, NOBODY);
     }
     if (now.stop_by != NOT_YET && now.clock > now.stop_by) {
         shut(NO_ASKED, NOBODY);

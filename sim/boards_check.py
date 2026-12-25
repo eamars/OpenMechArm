@@ -1,0 +1,334 @@
+"""Do our own boards say what they feel, do they keep in step, and does the arm stop as it should when one of them calls out or falls silent?
+
+Run:  python sim/boards_check.py        one line for each check; about ten seconds
+
+The boards run their own firmware (Firmware/t-board, with Firmware/shared), the control board and the computer theirs; line, sensors and arm are the simulator's
+(sim/own_boards.py). What is said on the line: arm/buses.toml, "own". What it is all for: docs/developments_plans/ADR-002-software_stack, 3.
+"""
+
+from __future__ import annotations
+
+import struct
+import sys
+from concurrent.futures import ProcessPoolExecutor
+
+import mujoco
+import numpy as np
+
+from bus_arm import Arm, arm_model
+from bus_check import HOME, ready, standing, swing, until
+from control_board import Board, build, buses
+from watch_check import goes_wrong
+
+TEXT = buses.load()
+OWN, NAMES = TEXT["own"], [b["name"] for b in TEXT["board"]]
+LOOKS = {look["name"]: tuple(look["colour"]) for look in TEXT["look"]}
+FAR = np.array([0.0, -60.0, -60.0, 0.0, 30.0, 0.0])             # reaching out, the tool face 0.48 m from J1's axis
+said = []
+
+
+def say(good, line):
+    said.append((bool(good), line))
+
+
+def swinging(when=1.7):
+    arm, board, good = ready()
+    assert good and board.switch_on(), board.why
+    board.follow(swing)
+    arm.clock.run(when)
+    return arm, board
+
+
+def states(board):
+    return [board.link.boards.get(n, {}).get("state") for n in NAMES]
+
+
+def why(board):
+    return f"; the board: {board.why}" if board.why else ""
+
+
+def beside_the_path(arm):
+    """Degrees between where the arm stands and the nearest point of its path."""
+    return min(np.abs(arm.angles() - swing(t)).max() for t in np.arange(0.0, 6.0, 0.001))
+
+
+# ---- what they say
+def what_they_feel():
+    arm, board, _ = ready()
+    took = until(arm, lambda: states(board) == ["there"] * 3)
+    say(states(board) == ["there"] * 3 and took < 0.2, "each of the three knows by the resistor in its plug where it is, and is there when the joints are set up")
+    felt, samples, syncs, line = {}, {n: [] for n in NAMES}, {}, board.own.line
+    for b in board.own.all:
+        def feels(b=b, truly=b.feels):
+            samples[b.name].append((arm.clock.now, truly()))
+            return samples[b.name][-1][1]
+        b.feels = feels
+    line.watch.append(lambda now, who, f: syncs.setdefault(board.tell().cycle, now) if f.id == 0x080 else None)
+    board.switch_on()
+    board.follow(swing)
+    used, began = line.used, arm.clock.now
+    for _ in range(3000):
+        arm.clock.run(0.002)
+        if board.link.felt:
+            felt[board.link.felt["cycle"]] = board.link.felt
+    share, off, fastest = (line.used - used) / (arm.clock.now - began), 0.0, 0.0
+    looked = [f for c, f in sorted(felt.items()) if c in syncs][2:]
+    for f in looked:
+        for b, name in enumerate(NAMES):
+            last = [v for t, v in samples[name] if syncs[f["cycle"]] - OWN["mean"] * 0.002 < t <= syncs[f["cycle"]]]
+            true = np.concatenate([np.mean([v[0] for v in last], axis=0) / OWN["turn"], np.mean([v[1] for v in last], axis=0) / OWN["push"] * 1000])
+            off = max(off, np.abs(np.array(f["felt"][6 * b:6 * b + 6]) - true).max())
+            fastest = max(fastest, np.abs(true[:3] * OWN["turn"]).max())
+    say(all(f["have"] == 7 for f in looked) and len(looked) > 700 and off < 1.6,
+        f"in 6 s of swinging the computer has {len(looked)} values of each motion sensor, none missing, up to {fastest:.0f} degrees a second, each with the cycle it belongs to: {off:.1f} counts off at most")
+    say(board.state == "on" and not board.why, f"none of them takes the swing for a knock{why(board)}")
+    say(share <= buses.own_busy(TEXT), f"their line was busy {share * 100:.0f} % of the time; arm/buses.py says at most {buses.own_busy(TEXT) * 100:.0f}")
+    now = board.tell()
+    say(not now.strangers and not now.left_out, "none says what nobody knows, and no round was left out")
+    one = board.own[NAMES[1]]
+    one.warm = [47.0, 25.0]
+    arm.clock.run(0.7)
+    heard, runs = board.link.boards[NAMES[1]], one.fan
+    one.warm = [43.0, 25.0]
+    arm.clock.run(0.1)
+    still, one.warm = one.fan, [41.0, 25.0]
+    arm.clock.run(0.1)
+    say(heard["warm"] == [470, 250] and heard["volts"] == 4800 and runs and still and not one.fan, "warmth and volts reach the computer; the fan runs from 45 °C on, and until it is 3 degrees cooler")
+
+
+def leans_over():
+    arm, board, _ = ready()
+    arm.model.opt.disableflags |= mujoco.mjtDisableBit.mjDSBL_CONTACT        # the bench would be in the way: not looked at here
+    board.switch_on()
+    board.follow(lambda t: HOME + np.array([0, 1.0, 0, 0, 0, 0]) * min(90.0, 0.8 * board.about[1]["speed_limit"] * max(0.0, t - 0.2)))
+    arm.clock.run(3.0)
+    say(board.state == "on" and arm.angles()[1] > HOME[1] + 85, f"the upper arm leans over by {arm.angles()[1] - HOME[1]:.0f} degrees: that gravity comes from elsewhere is no knock{why(board)}")
+
+
+def in_step():
+    arm, board = swinging(0.5)
+    first = {}
+    say(board.ask("pictures", (1, 0, 0)), "the cameras are asked for a picture on every beat")
+    chance = np.random.default_rng(5)
+    for spoilt in (0.0, 0.1):
+        board.own.line.disturb = lambda frame, share=spoilt: chance.random() < share
+        for b in board.own.all:
+            b.pictures.clear()
+        arm.clock.run(4.0)
+        shots = [np.array(b.pictures) for b in board.own.all]
+        same = len({len(s) for s in shots}) == 1
+        apart = max(np.ptp(s) for s in zip(*shots)) if same else np.inf
+        # late against an even beat: the earliest pulse shows where it lies
+        late = [s - s[0] - 0.04 * np.round((s - s[0]) / 0.04) for s in shots]
+        late = max(np.ptp(x) for x in late)
+        first[spoilt] = (same and abs(len(shots[0]) - 100) <= 1 and apart < 1e-6 and late < (0.0003 if not spoilt else 0.0006), len(shots[0]), late)
+    say(first[0.0][0], f"in 4 s each camera takes {first[0.0][1]} pictures, all at the same instant, {first[0.0][2] * 1000:.2f} ms off an even beat at most")
+    say(first[0.1][0] and board.state == "on", f"with one frame in ten disturbed {first[0.1][1]} as well, {first[0.1][2] * 1000:.2f} ms off at most{why(board)}")
+    board.own.line.disturb = lambda frame: False
+    board.ask("pictures", (3, 0, 0))
+    arm.clock.run(0.1)
+    for b in board.own.all:
+        b.pictures.clear()
+    arm.clock.run(2.4)
+    third = [len(b.pictures) for b in board.own.all]
+    board.ask("pictures", (0, 0, 0))
+    arm.clock.run(0.1)
+    for b in board.own.all:
+        b.pictures.clear()
+    arm.clock.run(0.5)
+    say(third == [20, 20, 20] and not any(b.pictures for b in board.own.all), f"on every third beat, {third[0]} in 2.4 s; and none when they are asked for none")
+
+
+def lights():
+    arm = Arm(start=HOME)
+    board = Board(arm)
+    seen = lambda: {b.lights[:3] for b in board.own.all}
+    is_ = lambda name: seen() == {LOOKS[name]}
+    arm.power(48.0)
+    arm.clock.run(1.0)
+    before = is_("rests")
+    arm.clock.run(1.2)
+    all_seen = set()
+    arm.clock.every(0.002, lambda: all_seen.update(b.lights[:3] for b in board.own.all))
+    board.own.all[1]._does(0, 0)                                # this one starts anew, a while after the others
+    arm.clock.run(0.2)
+    board.set_up()
+    arm.clock.run(1.0)
+    rests, bright = is_("rests") and all_seen == {LOOKS["rests"]}, []
+    for _ in range(1000):
+        arm.clock.run(0.002)
+        bright.append([b.lights[3] for b in board.own.all])
+    bright = np.array(bright)
+    say(before and rests and np.ptp(bright[:, 0]) >= 4 and np.ptp(bright, axis=1).max() <= 1, "lights: they breathe white from the first moment, all together, also while the gates are tried")
+    say(bright.max() <= 15 * OWN["bright"] / 100 + 0.5, f"and take {bright.max() / 31 * 20:.0f} mA a colour at most; 10 are allowed")
+    board.switch_on()
+    arm.clock.run(0.1)
+    stands = is_("stands")
+    board.follow(swing)
+    arm.clock.run(1.0)
+    moves = is_("moves")
+    board.stop()
+    arm.clock.run(1.0)
+    waits = is_("waits")
+    board.set_up() and board.switch_on()
+    board.follow(lambda t: HOME + swing(t) - swing(0))
+    arm.clock.run(1.0)
+    arm.joints[3].fail("E123")
+    arm.clock.run(1.0)
+    say(stands and moves and waits and is_("fault"), "steady white while it may move any moment, blue while it moves, orange when it was asked to stop, red after a fault")
+    board.alive = False
+    board.watch.alive = False
+    arm.clock.run(0.2)
+    not_yet = is_("fault")
+    arm.clock.run(0.2)
+    alone, beats = is_("alone"), [len(b.beats) for b in board.own.all]
+    arm.clock.run(0.5)
+    say(not_yet and alone and beats == [len(b.beats) for b in board.own.all], "the control board hangs: after 0.3 s they say so by themselves")
+
+
+# ---- when something is wrong with one of them
+def falls_silent():
+    def dies(board, k):
+        board.own[NAMES[k]].alive = False
+
+    def cut(board, behind):
+        board.own.line.cut(behind)
+    for name, breaks, about, mends in (*((f"the {n} stops", lambda b, k=k: dies(b, k), n, lambda b, k=k: setattr(b.own[NAMES[k]], "alive", True)) for k, n in enumerate(NAMES)),
+                                       ("their line breaks behind the control board", lambda b: cut(b, "controller"), NAMES[0], lambda b: b.own.line.mend()),
+                                       ("it breaks behind the first of them", lambda b: cut(b, NAMES[0]), NAMES[1], lambda b: b.own.line.mend())):
+        arm, board = swinging()
+        breaks(board)
+        took = until(arm, lambda: standing(arm))
+        arm.clock.run(0.02)
+        beside, words = beside_the_path(arm), board.why
+        good = took < 1.2 and beside < 0.05 and not any(m.fell for m in arm.motors) and words.startswith(f"the {about} does not answer")
+        without = board.set_up() and board.switch_on() and about not in board.why
+        arm.clock.run(0.5)
+        without = without and board.state == "on" and "silent" in states(board)
+        mends(board)
+        arm.clock.run(0.5)
+        say(good and without and states(board) == ["there"] * 3 and board.state == "on",
+            f"{name}: the arm comes to a stand on its path, {beside:.3f} degrees beside it, and is on its brakes after {took:.2f} s; {words}. Set up again it goes without, and has it back when it answers")
+    arm, board = swinging()
+    board.own[NAMES[1]]._does(0, 0)
+    until(arm, lambda: standing(arm))
+    arm.clock.run(0.5)
+    say(standing(arm) and board.why.startswith(f"the {NAMES[1]} does not") and states(board) == ["there"] * 3, f"one starts anew while the arm moves: the arm comes to a stand as well, and the board is there again{why(board)}")
+
+
+def not_ours():
+    arm = Arm(start=HOME)
+    board = Board(arm)
+    old, lost, kinds = board.own[NAMES[0]], board.own[NAMES[2]], set()
+    board.own.line.watch.append(lambda now, who, f: who == old.name and kinds.add(f.id & 0x780))
+    send = old._send
+    old._send = lambda cob, size, data: send(cob, size, (type(data.contents) * 8)(*bytes(data[:4]), 1, 2, 3, 4)) if cob & 0x780 == 0x580 else send(cob, size, data)
+    old._keep = (type(old._keep[0])(old._send), old._keep[1])
+    lost.ohms = 1_000_000
+    arm.power(48.0)
+    arm.clock.run(2.2)
+    good = board.set_up() and board.switch_on()
+    board.follow(swing)
+    arm.clock.run(1.0)
+    say(good and board.state == "on" and states(board) == ["other", "there", "silent"] and board.link.felt["have"] == 2 and kinds == {0x700, 0x580} and not lost.port.said,
+        f"one with older firmware is not started, one without a resistor says nothing: the computer is told ({', '.join(states(board))}), and the arm goes without them{why(board)}")
+    arm = Arm(start=HOME)
+    board = Board(arm, boards=False)
+    arm.power(48.0)
+    arm.clock.run(2.2)
+    good = board.set_up() and board.switch_on()
+    board.follow(swing)
+    arm.clock.run(1.0)
+    say(good and board.state == "on" and board.tell().moves, f"with none of them on the line the arm goes as well{why(board)}")
+
+
+def too_hot():
+    arm, board = swinging()
+    board.own[NAMES[2]].warm = [25.0, 71.5]
+    took = until(arm, lambda: standing(arm))
+    arm.clock.run(0.02)
+    beside, words = beside_the_path(arm), board.why
+    stays = board.set_up() and not board.switch_on() and standing(arm) and "too hot" in board.why
+    board.own[NAMES[2]].warm = [25.0, 60.0]
+    arm.clock.run(0.1)
+    cool = board.set_up() and board.switch_on()
+    arm.clock.run(0.3)
+    say(took < 1.2 and beside < 0.05 and words.startswith(f"the {NAMES[2]} is too hot") and stays and cool and board.state == "on",
+        f"71.5 °C at a board: the arm comes to a stand on its path and is on its brakes after {took:.2f} s; {words}. Until it is cooler it cannot be switched on")
+
+
+def runs_into(softness, deaf=False):
+    """The arm turns round J1 with a hand's width of post in its way."""
+    arm = Arm(start=FAR, world=f'<body name="post" pos="0.36 0.30 0.30"><geom name="post" type="cylinder" size="0.02 0.2" solref="{softness} 1" priority="1"/></body>')
+    board = Board(arm)
+    arm.power(48.0)
+    arm.clock.run(2.2)
+    assert board.set_up() and board.switch_on(), board.why
+    board.follow(lambda t: FAR + np.array([1.0, 0, 0, 0, 0, 0]) * 0.8 * board.about[0]["speed_limit"] * (lambda s: s * s / 0.4 if s < 0.2 else s - 0.1)(max(0.0, t - 0.2)))
+    until(arm, lambda: arm.hit)
+    if deaf:
+        goes_wrong(board, "does not stop")
+    hit = arm.clock.now
+    told = until(arm, lambda: board.link.report["why"])
+    until(arm, lambda: standing(arm))
+    stood = arm.clock.now - hit
+    arm.clock.run(0.02)
+    return arm, board, told, stood
+
+
+def something_is_hit():
+    for softness, what in ((0.002, "a hard post"), (0.02, "a post that gives")):
+        arm, board, told, stood = runs_into(softness)
+        say("felt a knock" in board.why and told < 0.02 and stood < 0.6 and not any(m.fell for m in arm.motors), f"the arm runs into {what}: the control board stops it {told * 1000:.0f} ms later, it stands after {stood:.2f} s; {board.why}")
+    say(board.set_up() and board.switch_on(), f"it can be switched on again at once{why(board)}")
+    one = board.own[NAMES[1]]
+
+    def struck():
+        one.hit = np.array([3.0, 0.0, 0.0])
+        arm.clock.run(0.004)
+        one.hit = np.zeros(3)
+        arm.clock.run(0.05)
+        return board.link.boards[NAMES[1]]["alarm"] == TEXT["alarm"]["knock"]
+    felt = struck()
+    arm.clock.run(0.5)
+    stays = board.state == "on"
+    board.stop()
+    until(arm, lambda: board.state == "stopped")
+    ready_again = board.set_up()
+    board.link.ask("switch on")
+    until(arm, lambda: board.state == "switching on")
+    for _ in range(4):                                          # brakes open one after the other
+        felt = struck() and felt
+        arm.clock.run(0.2)
+    arm.clock.run(1.0)
+    say(felt and stays and ready_again and board.state == "on", f"a knock while it stands does not switch it off, nor do the brakes that open keep it from being switched on{why(board)}")
+    arm, board, told, stood = runs_into(0.002, deaf=True)
+    say(standing(arm) and stood < 0.75 and "knock" in board.why, f"the leader drives on all the same: the watch shuts the gates, and the arm stands {stood:.2f} s after the hit; {board.why}")
+
+
+CHECKS = (what_they_feel, leans_over, in_step, lights, falls_silent, not_ours, too_hot, something_is_hit)
+
+
+def found(k):
+    said.clear()
+    CHECKS[k]()
+    return list(said)
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    bad = 0
+    arm_model.meshes.parts()
+    for program in build.PROGRAMS:
+        build.pc(program)
+    with ProcessPoolExecutor(4) as pool:
+        for lines in pool.map(found, range(len(CHECKS))):
+            for good, line in lines:
+                bad += not good
+                print(("pass  " if good else "FAIL  ") + line, flush=True)
+    print("Verdict:", "FAIL" if bad else "pass")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

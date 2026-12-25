@@ -16,7 +16,7 @@
 // be there, or on the way from there to the next: left = the time it would have in hand. One point further costs one cycle.
 static struct {
     int32_t point[POINTS][JOINTS];
-    int32_t left[LINES][POINTS];
+    int32_t left[JOINT_LINES][POINTS];
     int first, count;
 } path;
 
@@ -28,7 +28,7 @@ void follow_start(const int32_t *stands) {
     path.first = 0;
     path.count = 1;
     memcpy(path.point[0], stands, sizeof path.point[0]);
-    for (int line = 0; line < LINES; line++) {
+    for (int line = 0; line < JOINT_LINES; line++) {
         path.left[line][0] = SLACK;
     }
 }
@@ -39,7 +39,7 @@ bool follow_add(const int32_t *point) {
     }
     int at = slot(path.count++);
     memcpy(path.point[at], point, sizeof path.point[0]);
-    for (int line = 0; line < LINES; line++) {
+    for (int line = 0; line < JOINT_LINES; line++) {
         path.left[line][at] = NOT_HERE;
     }
     return true;
@@ -85,7 +85,7 @@ bool follow_line(int line, const int32_t *target, uint32_t since) {
 
 static void drop_what_is_behind(void) {
     while (path.count > 1) {
-        for (int line = 0; line < LINES; line++) {
+        for (int line = 0; line < JOINT_LINES; line++) {
             if (path.left[line][path.first] != NOT_HERE) {
                 return;
             }
@@ -97,8 +97,8 @@ static void drop_what_is_behind(void) {
 
 // Where one line stands still for a while the other says where on the path that is
 bool follow_together(void) {
-    int first[LINES], last[LINES];
-    for (int line = 0; line < LINES; line++) {
+    int first[JOINT_LINES], last[JOINT_LINES];
+    for (int line = 0; line < JOINT_LINES; line++) {
         first[line] = last[line] = -1;
         for (int n = 0; n < path.count; n++) {
             if (path.left[line][slot(n)] != NOT_HERE) {
@@ -107,11 +107,11 @@ bool follow_together(void) {
             }
         }
     }
-    for (int line = 0; line < LINES; line++) {
+    for (int line = 0; line < JOINT_LINES; line++) {
         bool found = false;
         for (int n = 0; n < path.count; n++) {
             int32_t *left = &path.left[line][slot(n)];
-            for (int other = 0; other < LINES; other++) {
+            for (int other = 0; other < JOINT_LINES; other++) {
                 if (n < first[other] - APART || n > last[other] + APART) {
                     *left = NOT_HERE;
                 }

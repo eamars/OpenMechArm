@@ -87,6 +87,7 @@ class Arm:
         mujoco.mj_forward(m, d)
         self.motors = [_InArm(self, i, inertia[i, i]) for i in range(n)]
         self.lines, self.joints = {name: Line(self.clock, name) for name in sorted({j["line"] for j in self.about})}, []
+        self.beside = []                                                    # what else hangs on the 48 V (sim/own_boards.py)
         self.hit = set()
         self.clock.every(TICK, self._step, first=TICK)
 
@@ -98,7 +99,7 @@ class Arm:
     def power(self, volts):
         if not self.joints:
             self.fit_joints()
-        for j in self.joints:
+        for j in [*self.joints, *self.beside]:
             j.power(volts)
 
     def safe(self, good):

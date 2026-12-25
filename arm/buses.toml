@@ -3,7 +3,7 @@
 # Which joint is on which line is not here: arm/wiring.toml, "calls". Turning, speed and torque limits: arm/arm.toml.
 # Objects are named by their index in EYOU's communication manual (Hardware/vendor/manuals), chapter 7.
 #
-# These are the joints' two lines, and at the end what goes between the arm's computer and the control board. What our own boards' line is to carry:
+# First the joints' two lines, then our own boards' line, and at the end what goes between the arm's computer and the control board. Why it is so:
 # docs/developments_plans/ADR-002-software_stack.
 
 [controller]
@@ -207,6 +207,91 @@ at = [0x1017, 0]
 is = "own heartbeat"
 kept = false
 
+# ---- our own boards. They speak CANopen as the joints do, on a line of their own, with the same sync. Theirs carries a number from 1 to 240, so that boards and
+# recording know which one it is. A board has nothing to set up: that its firmware was made from this very text it says itself (0x1018:3), and one with another text is left alone
+[own]
+line = "CAN C"
+heartbeat = 100             # ms between two of a board's. Three missed, and it counts as silent
+silent_after = 300          # ms, and so long the boards miss the control board before their lights say so
+beat = 20                   # syncs: the beat the motion sensors sample on, 40 ms, and the shortest between two pictures
+mean = 4                    # samples of the motion sensor in each value sent. It samples once a sync
+push = 0.488                # thousandths of g for one count of the motion sensor, up to 16 g (LSM6DSV16X, datasheet)
+turn = 0.0175               # degrees a second for one count, up to 500
+knock = 1.0                 # g, away from what the sensor felt in the last 30 ms: something was hit. It counts while the arm moves. A first value: in the simulator the fastest swing gives 0.06, a post hit at 0.3 m/s 1.4 to 5
+hot = 70.0                  # °C at a sensor of a board: the arm comes to a stand. A first value, for the bench to settle
+fan = 45.0                  # °C from which its fan runs
+bright = 40                 # % of the 10 mA a colour that a light may have
+
+[[board]]                   # ohms = the resistor in its plug, by which it knows where it sits; shape = its place in arm/bought.toml
+name = "T board at J1"
+kind = "T board"
+node = 11
+ohms = 22000
+shape = "T board, base"
+[[board]]
+name = "T board at J2"
+kind = "T board"
+node = 12
+ohms = 68000
+shape = "T board, shoulder"
+[[board]]
+name = "T board at J3"
+kind = "T board"
+node = 13
+ohms = 220000
+shape = "T board, elbow"
+
+[[own_telegram]]            # every = syncs between two; the leader's go to all boards at once
+name = "motion"
+pdo = "Tx1"
+every = 4
+fields = [["turn", "i16", 3], ["push_x", "i16"]]
+[[own_telegram]]
+name = "motion rest"
+pdo = "Tx2"
+every = 4
+fields = [["push_yz", "i16", 2]]
+[[own_telegram]]
+name = "senses"             # °C / 10; V / 100; A / 100, what goes to the joint beside it
+pdo = "Tx3"
+every = 50
+fields = [["warm", "i16", 2], ["volts", "u16"], ["amps", "i16"]]
+[[own_telegram]]
+name = "look"               # when something of it changes, and once a second. look = a [[look]], counted from 0; every = beats between two pictures, 0 = none; next = beats until the next one;
+#                             phase = hundredths of a second into the two that the lights breathe in, so that all boards do it together
+pdo = "Rx1"
+every = 500
+fields = [["look", "u8"], ["every", "u8"], ["next", "u8"], ["phase", "u8"]]
+
+[alarm]                     # what a board says at once, by CANopen's emergency message, with a number: g / 100, °C / 10. CiA 301 keeps 0xFFxx for the maker
+knock = 0xFF01
+hot = 0x4200
+
+[[look]]                    # the lights, the same on every board. how: "steady", "breathes", "blinks"
+name = "rests"              # the joints are off, on their brakes
+colour = [255, 255, 255]
+how = "breathes"
+[[look]]
+name = "stands"             # the drives hold it: it may move any moment
+colour = [255, 255, 255]
+how = "steady"
+[[look]]
+name = "moves"
+colour = [0, 90, 255]
+how = "steady"
+[[look]]
+name = "waits"              # stopped because it was asked to: a person has to set it up again
+colour = [255, 130, 0]
+how = "breathes"
+[[look]]
+name = "fault"
+colour = [255, 0, 0]
+how = "blinks"
+[[look]]
+name = "alone"              # by itself, when it does not hear the control board any more. Until it first does, it "rests"
+colour = [160, 0, 255]
+how = "blinks"
+
 # ---- the second processor on the control board. It hears both lines and holds the leader's gates open: docs/developments_plans/ADR-003-who_controls_what
 [watch]
 patience = 50               # ms the leader has to stop the arm by itself when a joint fails or falls silent. After that the watch does it
@@ -242,6 +327,14 @@ kind = 4
 fields = [["joint", "u8"], ["status", "u16"], ["fault", "u16"], ["motor_warm", "i32"], ["drive_warm", "i32"], ["volts", "i32"],
           ["index", "u16"], ["sub", "u8"], ["wanted", "u32"], ["found", "u32"]]
 [[message]]
+name = "board"              # board to computer: one of our own boards, in turn with the joints' "joint". mark = what its firmware was made from
+kind = 6
+fields = [["board", "u8"], ["state", "u8"], ["alarm", "u16"], ["detail", "i16"], ["warm", "i16", 2], ["volts", "u16"], ["amps", "i16"], ["mark", "u32"]]
+[[message]]
+name = "felt"               # board to computer, every fourth cycle: what the motion sensors felt up to the sync of `cycle`, in counts. have = one bit for each board that said something
+kind = 7
+fields = [["cycle", "u32"], ["have", "u8"], ["felt", "i16", 18]]
+[[message]]
 name = "watch"              # the watch to computer, on a wire of its own. It takes "ask" and "points" as the board does
 kind = 5
 fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["asked", "u32"], ["answer", "u8"], ["path", "u32"], ["holds", "u8"], ["next", "i32"],
@@ -249,9 +342,11 @@ fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["ask
 # mark     says that both were made from the same arm/: the board does nothing for a computer with another one
 # value    of "tool": where its tip is, seen from the tool face, in thousandths of a millimetre. Of "gates", for the leader: 1 = it says yes to its gates, 0 = no.
 #          For the watch: how its pin tries them: 0 = stays low, 1 = stays high, 2 = changes, 3 = changes while the leader says no. It answers when it has seen what comes
-#          of it, and takes "set up" only after all four came out right. When it does not know the two sides to be apart, it finds that out first
+#          of it, and takes "set up" only after all four came out right. When it does not know the two sides to be apart, it finds that out first.
+#          Of "pictures": how many beats of [own] between two, 0 = none
 # path     a number that belongs to this path alone, not 0. A path with a new number begins where the arm stands
 # reached  the point the arm is at, or has just passed. next = the one the board waits for
+# joint    which one `why` is about; one of our own boards, counted from 0, for "knock", "hot" and "board"; a line for "line"
 # holds    the board still has this path and goes on with `next`. Not after a stop: then the arm has to be led back to the path first
 # refused  why the board takes no more of this path, or "taken"
 
@@ -265,13 +360,14 @@ state = [
     "stopping",             # each joint slows down and shuts its brake
     "stopped",              # nothing moves until the joints are set up again, on purpose
 ]
-why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer"]
-ask = ["nothing", "set up", "switch on", "stop", "tool", "gates"]
+why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "board"]
+ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures"]
 asked = ["done", "not now", "other arm", "unknown"]
 path = ["taken", "full", "past a limit", "too fast", "not now", "untested"]
 watch = ["shut", "trying", "yes"]       # the watch: its pin rests; the gates are being tried; its pin changes, and the gates are open
 no = ["nothing", "restarted", "asked", "off the path", "past a limit", "elsewhere", "left behind", "silent", "fault", "unwatched", "changed", "gates open", "gates shut",
-      "not heard", "joined"]
+      "not heard", "joined", "knock"]
+board = ["silent", "other", "there"]    # one of our own: nothing heard of it; its firmware was made from another arm/buses.toml; all is well
 sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: control side and arm. Once they were not apart, only a person who sets the arm up has it tried again
 
 [why]                       # the same for a person. joint, detail and setting are filled in
@@ -286,6 +382,9 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "not on" = "{joint} does not switch on, status {detail:04X}"
 "line" = "nothing gets through on {line}"
 "computer" = "the computer has been away for too long"
+"knock" = "the {board} felt a knock"
+"hot" = "the {board} is too hot, or something beside it"
+"board" = "the {board} does not answer any more"
 
 [no]                        # why the watch has shut the gates, for a person
 "nothing" = ""
@@ -303,6 +402,7 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "gates shut" = "the gates are shut, and it did not shut them"
 "not heard" = "nothing of the control board gets through on {line}"
 "joined" = "the computer's side was joined to the metal of the arm"
+"knock" = "a board felt a knock, and the arm was driven on"
 
 [sides]                     # what a person has to know of the two sides
 "being tried" = "still finding out whether the computer's side is joined to the metal of the arm, 15 seconds at most"

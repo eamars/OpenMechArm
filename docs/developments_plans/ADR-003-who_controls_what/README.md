@@ -45,7 +45,7 @@ Its program is `Firmware/control/watch/`. It says yes only while all of this hol
 
 | | A. One board leads, nobody watches | **B. One board leads, one watches** | C. The forearm board leads J4 to J6 | D. A board at each joint |
 |---|---|---|---|---|
-| **Leader alive but wrong** | 11 of 96 cases hit something, 69 more run a joint to the end of its travel, or still move after 4 s | all 96 stand within 0.35 s, nothing touched | as A, on two boards | as A, on six |
+| **Leader alive but wrong** | 11 of 96 cases hit something, 67 more run a joint to the end of its travel, or still move after 4 s | all 96 stand within 0.35 s, nothing touched | as A, on two boards | as A, on six |
 | **Leader hangs** | stands after 0.35 s | the same | the same for its joints; the others about 0.05 s later | the same |
 | **A board on the arm fails** | the motion does not notice | the same | the wrist stops, then the rest: about 0.5 s | that joint stops, then the rest |
 | **The watch fails** | - | stands after 0.35 s. If it says yes for ever: as A | - | - |

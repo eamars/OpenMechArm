@@ -10,3 +10,4 @@ path_answer_t path_add(const int32_t *point, bool tested, bool last, int *joint)
 void path_cycle(int32_t *target);                           // where every joint goes next
 int path_ahead(void);                                       // cycles of path in hand
 bool path_moves(void);
+void path_halt(void);                                       // it slows down along the path from now on, and takes no more of it until path_start()

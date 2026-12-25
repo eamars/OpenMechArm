@@ -72,6 +72,12 @@ def _messages():
     return text, {name: (kind, fields, struct.Struct(buses.format_of(fields))) for name, (kind, fields) in buses.messages(text).items()}
 
 
+@lru_cache(1)
+def _arm():
+    """The joints and the lines, by the numbers the board gives them."""
+    return buses.joints(), describe.line_names()
+
+
 def message(name, tail=None, **values) -> bytes:
     """One message, ready for the wire. tail = how many numbers of its last field are sent, when not all."""
     kind, fields, _ = _messages()[1][name]
@@ -184,6 +190,7 @@ class Link:
         self.period, self.says = self.text["cycle"]["period"] / 1000, self.text["says"]
         self.ahead = int(2 * self.text["path"]["keep"] / self.text["cycle"]["period"] + 2 * self.text["link"]["points"])     # points to have on the board: it begins with twice what it keeps
         self.now, self.mark, self.spoilt, self.joints = 0.0, describe.mark(), 0, {}
+        self.boards, self.felt = {}, None                               # our own boards as they last said, by name; what their motion sensors last felt
         self.leader, self.watch = _End(self, send), _End(self, to_watch) if to_watch else None
         self.answer, self._todo, self._at = None, [], None
         self.running, self.refused, self.path, self.number, self.first = False, None, None, None, 0
@@ -201,10 +208,11 @@ class Link:
         return self.says["sides"][self.watch.report["sides"]] if self.watch and self.watch.report else "apart"
 
     def _words(self, of, why, at, detail=0):
-        about, slow = buses.joints(), self.joints.get(at, {})
-        joint, line = about[at] if 0 <= at < len(about) else None, sorted({j["line"] for j in about})
+        (about, line), slow = _arm(), self.joints.get(at, {})
+        joint = about[at] if 0 <= at < len(about) else None
         setting = next((s["name"] for s in joint["settings"] if tuple(s["at"]) == (slow.get("index"), slow.get("sub"))), f"0x{detail:04X}") if joint else ""
-        return self.text[of][why].format(joint=joint["name"] if joint else "", detail=detail, setting=f'"{setting}"', line=line[at] if 0 <= at < len(line) else "")
+        board = self.text["board"][at]["name"] if 0 <= at < len(self.text["board"]) else ""
+        return self.text[of][why].format(joint=joint["name"] if joint else "", board=board, detail=detail, setting=f'"{setting}"', line=line[at] if 0 <= at < len(line) else "")
 
     @property
     def why(self):
@@ -227,6 +235,10 @@ class Link:
                 self._take(got)
             elif name == "joint":
                 self.joints[got["joint"]] = got
+            elif name == "board":
+                self.boards[self.text["board"][got["board"]]["name"]] = {**got, "state": self.says["board"][got["state"]]}
+            elif name == "felt":
+                self.felt = got
 
     def heard_watch(self, data):
         for name, got in self.watch.heard(data):
@@ -235,7 +247,7 @@ class Link:
 
     # ---- what the computer wants
     def ask(self, what, value=(0, 0, 0)):
-        """"set up", "switch on", "stop", or "tool" with its tip in thousandths of a millimetre, seen from the tool face."""
+        """"set up", "switch on", "stop", "tool" with its tip in thousandths of a millimetre, seen from the tool face, or "pictures" with the beats between two."""
         self.says["ask"].index(what)
         self.answer, self._at = None, None
         if what == "set up" and self.watch:

@@ -1,4 +1,4 @@
-"""What is said on the joints' two lines, in the joints' own units: from arm/buses.toml, arm/wiring.toml and arm/arm.toml.
+"""What is said on the arm's lines, in the joints' own units: from arm/buses.toml, arm/wiring.toml and arm/arm.toml.
 
 Run:  python arm/buses.py            the checks, one line each
       python arm/buses.py settings   what every joint has to be set to, and why the numbers are what they are is in arm/buses.toml
@@ -100,6 +100,25 @@ def busy(text, count):
     return bits / RATE
 
 
+def own_telegrams(text):
+    """What goes round on our own boards' line: each with its COB-ID, or its base when a board says it, its fields and its size."""
+    out = []
+    for t in text["own_telegram"]:
+        way, number = t["pdo"][:2], int(t["pdo"][2:])
+        fields = [(f[0], f[1], f[2] if len(f) > 2 else 1) for f in t["fields"]]
+        out.append({**t, "from_board": way == "Tx", "id": 0x80 + 0x100 * number if way == "Tx" else 0x100 + 0x100 * number + text["controller"]["node"],
+                    "fields": fields, "size": struct.calcsize(format_of(fields))})
+    return out
+
+
+def own_busy(text):
+    """The same for our own boards' line, with all boards of arm/buses.toml."""
+    period, count = text["cycle"]["period"], len(text["board"])
+    bits = longest(1) / period + longest(1) / text["controller"]["heartbeat"] + count * longest(1) / text["own"]["heartbeat"]
+    bits += sum((count if t["from_board"] else 1) * longest(t["size"]) / (t["every"] * period) for t in own_telegrams(text))
+    return bits / RATE
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     text, all_joints, bad = load(), joints(), 0
@@ -116,18 +135,23 @@ def main() -> int:
             print(f"0x{of[0]['at'][0]:04X}:{of[0]['at'][1]:02X}  {of[0]['name']:<42}{'all: ' + shown[0] if len(set(shown)) == 1 else '  '.join(shown)}")
         return 0
     nodes = [j["node"] for j in all_joints]
-    say(None not in nodes and len({*nodes, text["controller"]["node"]}) == len(nodes) + 1, f"every joint has a number of its own: {nodes}, the controller {text['controller']['node']}")
+    ours = [b["node"] for b in text["board"]]
+    say(None not in nodes and len({*nodes, *ours, text["controller"]["node"]}) == len(nodes) + len(ours) + 1,
+        f"every joint and board has a number of its own: {nodes}, {ours}, the controller {text['controller']['node']}")
+    say(all(b["ohms"] * 1.5 < a["ohms"] for b, a in zip(text["board"], text["board"][1:])), "the resistors by which our boards know their place cannot be taken for each other")
+    say(all(t["size"] <= 8 for t in own_telegrams(text)) and messages(text)["felt"][1][-1][2] == 6 * len(text["board"]), "our boards' telegrams fit a frame, and \"felt\" has room for each board")
     say(all(j["line"] for j in all_joints), "every joint is on one of the lines in arm/wiring.toml")
     for t in telegrams(text):
         say(t["size"] <= 8 and 1 <= t["every"] <= 240, f"\"{t['name']}\": {t['size']} bytes of 8, every {t['every'] * text['cycle']['period']} ms")
     say(text["controller"]["silent_after"] >= 3 * text["controller"]["heartbeat"], f"a joint waits for {text['controller']['silent_after'] // text['controller']['heartbeat']} heartbeats before it stops")
     sizes = {name: struct.calcsize(format_of(fields)) + 6 for name, (_, fields) in messages(text).items()}      # its kind, two of CRC, two of COBS, the 0
-    kilobytes = (sizes["report"] + sizes["joint"]) / text["cycle"]["period"]
+    kilobytes = (sizes["report"] + max(sizes["joint"], sizes["board"]) + sizes["felt"] / text["own"]["mean"]) / text["cycle"]["period"]
     say(kilobytes < 80, f"computer and control board: {kilobytes:.0f} kB a second up, {sizes['points'] / text['link']['points'] / text['cycle']['period']:.0f} down; a serial line of 1 Mbit/s carries 100 each way")
     say(set(text["says"]["why"]) == set(text["why"]) and set(text["says"]["no"]) == set(text["no"]) and set(text["says"]["sides"]) == set(text["sides"]), "every reason for a stop has its words")
     for line in sorted({j["line"] for j in all_joints if j["line"]}):
         share = busy(text, sum(j["line"] == line for j in all_joints))
         say(share <= BUSY, f"{line}: busy {share * 100:.0f} % of the time at worst, {BUSY * 100:.0f} allowed")
+    say(own_busy(text) <= BUSY, f"{text['own']['line']}: busy {own_busy(text) * 100:.0f} % of the time at worst with the boards there are, {BUSY * 100:.0f} allowed")
     print("Verdict:", "FAIL" if bad else "pass")
     return 1 if bad else 0
 

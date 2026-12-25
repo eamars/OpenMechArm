@@ -410,8 +410,9 @@ def speed_rule():
     say(wrong == 0, f"the speed rule: at 3 % under 0.15 m/s an untested path is taken, at 3 % over it is not, a tested one always; {tries} poses, mixes of joints and tools, {wrong} wrong")
     arm, board, _ = ready()
     board.switch_on()
-    slow = lambda t: HOME + np.array([1, 0, 0, 0, 0, 0]) * 70.0 * max(0.0, t - 0.2)
-    board.follow(slow, tested=False)                            # 70 degrees a second at 0.145 m from J1: 0.18 m/s
+    reach = np.linalg.norm(arm.data.site("tool_face").xpos - arm.data.body("link2").xpos)
+    slow = lambda t: HOME + np.array([0, 1, 0, 0, 0, 0]) * np.degrees(0.18 / reach) * max(0.0, t - 0.2)      # the tool's face goes 0.18 m/s round J2
+    board.follow(slow, tested=False)
     until(arm, lambda: board.refused, 1.0)
     first = board.refused
     until(arm, lambda: not board.tell().moves)
@@ -434,7 +435,8 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     bad = 0
     arm_model.meshes.parts()                            # the drawn parts taken in and the firmware built once, or each of the four below would do it
-    build.pc()
+    for program in build.PROGRAMS:
+        build.pc(program)
     with ProcessPoolExecutor(4) as pool:                # they have nothing to do with each other
         for lines in pool.map(found, range(len(CHECKS))):
             for good, line in lines:

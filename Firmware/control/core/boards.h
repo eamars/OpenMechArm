@@ -1,0 +1,25 @@
+// Our own boards on CAN C: they are looked after whatever the arm does, also while the joints sleep.
+#pragma once
+#include <stdbool.h>
+
+#include "frame.h"
+#include "own.h"
+#include "said.h"
+
+typedef struct {
+    board_t state;                          // silent, other or there
+    uint16_t alarm;
+    int16_t detail;
+    bool struck;                            // it has called out a knock. Whoever has seen to it takes this back
+    uint32_t mark;                          // what its firmware was made from, as it says
+    senses_said_t senses;
+    int16_t felt[6];                        // turn, then push
+    bool fresh;                             // since boards_felt() was last asked
+} own_board_t;
+
+extern own_board_t boards[OWN_BOARDS];
+
+void boards_start(void);
+void boards_cycle(unsigned cycle, look_t look);     // every cycle: the numbered sync first, then whatever else there is to say
+bool boards_hear(const frame_t *frame);             // false: none of theirs
+void boards_pictures(int every);                    // beats between two, 0 = none

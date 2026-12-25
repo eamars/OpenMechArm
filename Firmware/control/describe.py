@@ -1,8 +1,8 @@
-"""Writes what the control board's firmware has to know as two C headers, from arm/, EYOU's EDS file and the board's own figures (zeros.py). Nothing of it is entered a second time.
+"""Writes what the control board's firmware has to know as C headers, from arm/, EYOU's EDS file and the board's own figures (zeros.py). Nothing of it is entered a second time.
 
-said.h is what it says to the computer and hears from it; described.h is the arm.
+said.h is what it says to the computer and hears from it; described.h is the arm; own.h is our own boards' line (Firmware/shared/describe.py).
 
-Run:  python Firmware/control/describe.py        prints them. Firmware/control/build.py puts them where the compiler looks
+Run:  python Firmware/control/describe.py        prints them. Firmware/build.py puts them where the compiler looks
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / "arm"), str(REPO / "sim")]
+OWN = REPO / "Firmware" / "shared" / "describe.py"
 
 import buses  # noqa: E402
 import kinematics  # noqa: E402
@@ -26,12 +27,15 @@ SIZE = {"b": 1, "B": 1, "h": 2, "H": 2, "i": 4, "I": 4}
 WRITE, CHECK, SHARE = "WRITE", "CHECK", "SHARE"         # write it; write it and read it back; the same with a share of the motor's rated current
 
 
-def zeros():
-    """The board's own figures for finding out whether its two sides are joined."""
-    file = REPO / "Hardware" / "boards" / "control" / "zeros.py"
-    its = importlib.util.module_from_spec(spec := importlib.util.spec_from_file_location("zeros", file))
+def _script(file, called):
+    its = importlib.util.module_from_spec(spec := importlib.util.spec_from_file_location(called, file))
     spec.loader.exec_module(its)
     return its
+
+
+def zeros():
+    """The board's own figures for finding out whether its two sides are joined."""
+    return _script(REPO / "Hardware" / "boards" / "control" / "zeros.py", "zeros")
 
 
 def name(text):
@@ -57,7 +61,7 @@ def said():
     """The messages as C has them in memory, which is also how they go over the line, and the words behind their numbers."""
     text = buses.load()
     out = ["// Written by Firmware/control/describe.py from arm/buses.toml. Change it there.", "#pragma once", "#include <stdint.h>", ""]
-    for of, start in (("state", ""), ("why", "WHY_"), ("ask", "ASK_"), ("asked", "ASKED_"), ("path", "PATH_"), ("watch", "WATCH_"), ("no", "NO_"), ("sides", "SIDES_")):
+    for of, start in (("state", ""), ("why", "WHY_"), ("ask", "ASK_"), ("asked", "ASKED_"), ("path", "PATH_"), ("watch", "WATCH_"), ("no", "NO_"), ("sides", "SIDES_"), ("board", "BOARD_")):
         out.append(f"typedef enum {{ {', '.join(start + name(word) for word in text['says'][of])} }} {'path_answer' if of == 'path' else of}_t;")
     for message, (kind, fields) in buses.messages(text).items():
         out += ["", f"#define {name(message)}_KIND {kind}", "typedef struct __attribute__((packed)) {"]
@@ -79,8 +83,8 @@ def shape():
 
 @lru_cache(1)
 def headers():
-    """Both, by name, with a mark in the second that changes whenever either does."""
-    files = {"said.h": said(), "described.h": described()}
+    """All three, by name, with a mark in the last that changes whenever one of them does."""
+    files = {"own.h": _script(OWN, "own_describe").header(), "said.h": said(), "described.h": described()}
     files["described.h"] += f"\n#define MARK 0x{int(hashlib.sha256(''.join(files.values()).encode()).hexdigest()[:8], 16):08X}u\n"
     return files
 
@@ -89,9 +93,14 @@ def mark():
     return int(headers()["described.h"].rsplit("MARK ", 1)[1].rstrip("u\n"), 16)
 
 
+def line_names():
+    """The lines in the order in which the firmware counts them: the joints' first, then our own boards'."""
+    return [*sorted({j["line"] for j in buses.joints()}), buses.load()["own"]["line"]]
+
+
 def described():
     text, joints, telegrams = buses.load(), buses.joints(), buses.telegrams(buses.load())
-    lines, period, sides = sorted({j["line"] for j in joints}), text["cycle"]["period"], zeros()
+    lines, period, sides = line_names(), text["cycle"]["period"], zeros()
 
     def cycles(ms):
         if ms % period:
@@ -99,7 +108,7 @@ def described():
         return ms // period
 
     out = ["// Written by Firmware/control/describe.py from arm/ and EYOU's EDS file. Change it there.", "#pragma once", '#include "joints.h"', ""]
-    for key, value in (("JOINTS", len(joints)), ("PULSES", text["joint"]["pulses"]), ("LINES", len(lines)), ("PERIOD_MS", period), ("MISSES", text["cycle"]["misses"]), ("OUR_NODE", text["controller"]["node"]),
+    for key, value in (("JOINTS", len(joints)), ("PULSES", text["joint"]["pulses"]), ("LINES", len(lines)), ("JOINT_LINES", len(lines) - 1), ("OWN_LINE", lines.index(text["own"]["line"])), ("PERIOD_MS", period), ("MISSES", text["cycle"]["misses"]), ("OUR_NODE", text["controller"]["node"]),
                        ("HEARTBEAT_CYCLES", cycles(text["controller"]["heartbeat"])), ("BRAKE_OPENS_CYCLES", cycles(text["joint"]["brake_opens"])),
                        ("HEARTBEAT_WATCH", f"0x{next(s['value'] for s in joints[0]['settings'] if s['is'] == 'watch'):X}"),
                        ("PATIENCE_MS", text["watch"]["patience"]), ("WATCH_SAYS_MS", text["watch"]["says"]),

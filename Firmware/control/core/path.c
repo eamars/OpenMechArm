@@ -13,7 +13,7 @@ static struct {
     int32_t point[POINTS][JOINTS];
     int first, count;                       // point[first] is where the arm has got to, or has just passed
     int32_t part, speed;                    // how far on from there; and how far in one cycle, ONE = as planned
-    bool ends, runs;                        // its last point is here; it has begun
+    bool ends, runs, halts;                 // its last point is here; it has begun; it has to come to a stand
 } path;
 
 static int32_t *at(int n) {
@@ -28,7 +28,7 @@ void path_start(const int32_t *stands) {
 }
 
 path_answer_t path_add(const int32_t *point, bool tested, bool last, int *joint) {
-    if (path.ends) {
+    if (path.ends || path.halts) {
         return PATH_NOT_NOW;                // the one before has to come to its end first
     }
     if (path.count == POINTS) {
@@ -61,16 +61,22 @@ bool path_moves(void) {
     return path.speed > 0;
 }
 
+void path_halt(void) {
+    path.halts = true;
+}
+
 void path_cycle(int32_t *target) {
     int64_t left = (int64_t) path_ahead() * ONE - path.part;
-    if (!path.runs && (path.ends || path_ahead() >= 2 * PATH_KEEP_CYCLES)) {
+    if (path.halts) {
+        path.speed -= BRAKE;
+    } else if (!path.runs && (path.ends || path_ahead() >= 2 * PATH_KEEP_CYCLES)) {
         path.runs = true;
         path.speed = ONE;                   // a path begins from a stand by itself
     }
-    if (path.runs && !path.ends) {
+    if (path.runs && !path.ends && !path.halts) {
         int64_t needs = (int64_t) path.speed * path.speed / (2 * BRAKE) + path.speed;
         path.speed += needs >= left ? -BRAKE : BRAKE;
-    } else if (path.runs) {
+    } else if (path.runs && !path.halts) {
         path.speed += BRAKE;                // and comes to one by itself
     }
     path.speed = path.speed < 0 ? 0 : path.speed > ONE ? ONE : path.speed;

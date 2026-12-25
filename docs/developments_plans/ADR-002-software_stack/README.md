@@ -75,7 +75,8 @@ EYOU's library is not used: it comes compiled, for Linux and Windows, not for th
 
 ## 3. Our own boards and the tools
 
-- **Each board is a CANopen device like a joint,** with its number, a heartbeat, settings and faults. One piece of code speaks to all, one simulation covers all.
+- **Each board is a CANopen device like a joint,** with its number, a heartbeat and faults. One piece of code speaks to all, one simulation covers all. **It has nothing to set up:** firmware and control board are made from the same `arm/buses.toml`, and a board made from another one is not started.
+- **When one of them has something to say:** a knock while the arm moves stops the arm at once, and the watch sees to it that it does. A board that gets too hot, or falls silent, brings it to a stand on its path first. The arm goes without a board that was missing when it was switched on, and the computer is told: nothing that moves or stops the arm hangs on one.
 - **All lines beat together.** The control board sends its sync on the three lines at one instant, so the extruder, the lights and the sensors keep step with the joints.
 - **The tool has a line of its own behind the forearm board** ([ADR-001](../ADR-001-hardware_stack/)), which passes on what is meant for it. It serves the isolation, keeps a broken tool off our boards, and lets a bought part with its own protocol, like the gripper's motor, sit there without disturbing anyone.
 - **A tool says who it is** when its 24 V comes on: kind, version, number. Its weight, tip and limits stay in `arm/`; an unknown tool is refused. A tool without electronics is known by its resistor.
@@ -116,7 +117,7 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
 ![The same programs, real or simulated](proof.svg)
 
 - **The firmware is C, one folder a board, and everything that touches the chip is in one thin layer,** as in the owner's trickler. That layer exists for the RP2350, for the PC, and later for the ESP32.
-- **What there is:** the lines with their true frame lengths, the joints from EYOU's papers, the arm underneath, and on top the control board's firmware ([`Firmware/control/`](../../../Firmware/control/)), the same C that goes onto the chip. EYOU's worked example is answered frame by frame. `python sim/bus_check.py`, 15 s. A whole print goes through the same chain, from the path generator to the simulated arm: `python sim/job_check.py`, half a minute. A second reader went through it with the papers, and what that found is worked in.
+- **What there is:** the lines with their true frame lengths, the joints from EYOU's papers, the arm underneath, and on top the control board's firmware ([`Firmware/control/`](../../../Firmware/control/)), the same C that goes onto the chip. EYOU's worked example is answered frame by frame. `python sim/bus_check.py`, 15 s. A whole print goes through the same chain, from the path generator to the simulated arm: `python sim/job_check.py`, half a minute. Our own boards run their firmware ([`Firmware/t-board/`](../../../Firmware/t-board/)) on their simulated line, with motion sensors that feel the simulated arm move: `python sim/boards_check.py`, 15 s. A second reader went through it with the papers, and what that found is worked in.
 - **All of it runs in `check.py`.** The powder job follows, through the whole chain.
 - **What it cannot show:** can2040's timing on the chip, and the joints' true smoothness. Both are the first things on the bench.
 
@@ -128,7 +129,7 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
 | 2. The control board's firmware, on the PC | done: it passes `sim/bus_check.py` |
 | 3. Path from the computer, the planner's test, the speed rule | done: `sim/job_check.py` passes. A small print runs through it whole, though computer, board and a joint fail on the way |
 | 4. The watch beside the control board's processor | done: `sim/watch_check.py` passes with the watch's own firmware, and [ADR-003](../ADR-003-who_controls_what/) is closed |
-| 5. Our own line: T boards, forearm board, tool | a tool change and a wrong tool, in simulation. The arm finds how each motion sensor sits on its link: from ten still poses, and the shoulder's from one swing of J1 |
+| 5. Our own line: T boards, forearm board, tool | the T boards are done: `sim/boards_check.py` passes. Left: a tool change and a wrong tool, in simulation. The arm finds how each motion sensor sits on its link: from ten still poses, and the shoulder's from one swing of J1 |
 | 6. Recorder, and the way into the training format | a recorded job is read back by LeRobot on the workstation |
 | 7. Interface and web page | an agent that knows nothing but the address runs a job on the simulated arm |
 

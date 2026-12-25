@@ -1,0 +1,133 @@
+#include "boards.h"
+
+#include <string.h>
+
+#include "described.h"
+#include "lines.h"
+
+#define ASKS_EVERY (100 / PERIOD_MS)        // cycles between two questions who a board is
+#define WHO 0x1018
+#define MADE_FROM 3
+
+own_board_t boards[OWN_BOARDS];
+
+static struct {
+    unsigned silent[OWN_BOARDS], asks[OWN_BOARDS];      // cycles since it was last heard; until it is asked
+    int every, next;                                    // beats between pictures, and until the next one
+    look_said_t said;
+} now;
+
+void boards_start(void) {
+    memset(boards, 0, sizeof boards);
+    memset(&now, 0, sizeof now);
+    for (int b = 0; b < OWN_BOARDS; b++) {
+        now.silent[b] = BOARD_SILENT_MS / PERIOD_MS;
+    }
+}
+
+void boards_pictures(int every) {
+    now.every = every;
+    now.next = every > 0 ? 1 : 0;
+}
+
+static void ask_who(int b) {
+    const uint8_t data[8] = {0x40, WHO & 0xFF, WHO >> 8, MADE_FROM};
+    lines_say(OWN_LINE, 0x600 + BOARD[b].node, 8, data);
+}
+
+static void say_the_look(unsigned cycle, look_t look) {
+    look_said_t out = {.look = (uint8_t) look, .every = (uint8_t) now.every, .next = (uint8_t) now.next, .phase = (uint8_t) (cycle * PERIOD_MS / 10 % 200)};
+    bool same = out.look == now.said.look && out.every == now.said.every;
+    if (cycle % BEAT == BEAT / 2 && (!same || cycle % LOOK_EVERY < BEAT)) {     // between two beats, so that "next" means the same to all
+        now.said = out;
+        lines_say(OWN_LINE, LOOK_SAID, sizeof out, (const uint8_t *) &out);
+    }
+}
+
+void boards_cycle(unsigned cycle, look_t look) {
+    for (int b = 0; b < OWN_BOARDS; b++) {
+        if (now.silent[b] < BOARD_SILENT_MS / PERIOD_MS) {
+            now.silent[b]++;
+        } else {
+            boards[b].state = BOARD_SILENT;
+        }
+    }
+    unsigned sync = cycle % SYNC_NUMBERS + 1;
+    if (sync % BEAT == 0 && now.every > 0) {
+        now.next = now.next > 1 ? now.next - 1 : now.every;
+    }
+    if (lines_waiting(OWN_LINE) > 2) {
+        return;                                         // the line is dead or full: a sync that waits would only be late
+    }
+    const uint8_t number = (uint8_t) sync;
+    lines_say(OWN_LINE, 0x080, 1, &number);
+    say_the_look(cycle, look);
+    for (int b = 0; b < OWN_BOARDS; b++) {
+        bool heard = now.silent[b] < BOARD_SILENT_MS / PERIOD_MS;
+        if (heard && boards[b].state != BOARD_THERE && now.asks[b]-- == 0) {
+            now.asks[b] = ASKS_EVERY;
+            ask_who(b);
+        }
+    }
+}
+
+static uint32_t get(const uint8_t *from, int size) {
+    uint32_t value = 0;
+    for (int i = 0; i < size; i++) {
+        value |= (uint32_t) from[i] << (8 * i);
+    }
+    return value;
+}
+
+static void is_alive(int b, uint8_t how) {
+    now.silent[b] = 0;
+    if (how != 0x05 && boards[b].state == BOARD_THERE) {
+        boards[b].state = BOARD_SILENT;                 // it has started anew
+        now.asks[b] = 0;
+    }
+}
+
+static void says_who(int b, const uint8_t *data) {
+    if (data[0] != 0x43 || get(data + 1, 2) != WHO || data[3] != MADE_FROM) {
+        return;
+    }
+    boards[b].mark = get(data + 4, 4);
+    boards[b].state = boards[b].mark == OWN_MARK ? BOARD_THERE : BOARD_OTHER;
+    if (boards[b].state == BOARD_THERE) {
+        boards[b].alarm = 0;                            // it says it again when it is started
+        const uint8_t start[2] = {0x01, BOARD[b].node};
+        lines_say(OWN_LINE, 0x000, 2, start);
+        now.said.look = LOOKS;                          // and it is told the look at the next beat
+    }
+}
+
+bool boards_hear(const frame_t *frame) {
+    int b = -1, kind = frame->id & 0x780;
+    for (int k = 0; k < OWN_BOARDS; k++) {
+        if (BOARD[k].node == (frame->id & 0x7F)) {
+            b = k;
+        }
+    }
+    if (b < 0) {
+        return false;
+    }
+    if (kind == 0x700 && frame->size == 1) {
+        is_alive(b, frame->data[0]);
+    } else if (kind == 0x580 && frame->size == 8) {
+        says_who(b, frame->data);
+    } else if (kind == 0x080 && frame->size == 8) {
+        boards[b].alarm = (uint16_t) get(frame->data, 2);
+        boards[b].detail = (int16_t) get(frame->data + 3, 2);
+        boards[b].struck = boards[b].struck || boards[b].alarm == ALARM_KNOCK;
+    } else if (kind == MOTION_SAID && frame->size == sizeof(motion_said_t)) {
+        memcpy(boards[b].felt, frame->data, sizeof(motion_said_t));
+    } else if (kind == MOTION_REST_SAID && frame->size == sizeof(motion_rest_said_t)) {
+        memcpy(&boards[b].felt[4], frame->data, sizeof(motion_rest_said_t));
+        boards[b].fresh = true;                         // it comes second
+    } else if (kind == SENSES_SAID && frame->size == sizeof(senses_said_t)) {
+        memcpy(&boards[b].senses, frame->data, sizeof(senses_said_t));
+    } else {
+        return false;
+    }
+    return true;
+}

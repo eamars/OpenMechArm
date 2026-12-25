@@ -2,6 +2,7 @@
 
 #include <string.h>
 
+#include "boards.h"
 #include "described.h"
 #include "joints.h"
 #include "lines.h"
@@ -33,6 +34,9 @@ static struct {
     int32_t target[JOINTS];
     unsigned cycle;
     int strangers, left_out;
+    bool counted[OWN_BOARDS];                   // the boards that were there when the arm was switched on
+    why_t halts;                                // the arm comes to a stand on its path because of this, and because of that board
+    int halts_for;
 } now;
 
 void control_start(void) {
@@ -40,6 +44,7 @@ void control_start(void) {
     now.joint = NOBODY;
     lines_start();
     joints_start();
+    boards_start();
     rule_tool((const int32_t[3]) {0});
     path_start(now.target);
     port_gates(true);
@@ -66,13 +71,20 @@ static void say_to_all(uint16_t id, uint8_t size, const uint8_t *data) {
 
 static void start_the_round(void) {
     const uint8_t start[2] = {0x01, 0x00};      // CANopen's NMT: every node goes operational
-    say_to_all(0x000, 2, start);
+    for (int line = 0; line < LINES; line++) {
+        if (line != OWN_LINE) {
+            lines_say(line, 0x000, 2, start);
+        }
+    }
     joints_listen();
 }
 
-// Every cycle: the beat for all, and to each joint its word and its target
+// Every cycle: the beat for all joints, and to each its word and its target
 static void round_of_frames(void) {
     for (int line = 0; line < LINES; line++) {
+        if (line == OWN_LINE) {
+            continue;                           // boards.c looks after it
+        }
         if (lines_waiting(line) > 2) {          // the last round is not through: this one would only come later still
             now.left_out++;
             continue;
@@ -116,6 +128,34 @@ static void look_at_the_joints(void) {
     }
 }
 
+// A knock stops the arm at once, when it moves: while it stands, it is a brake that opens, or somebody who touches it. A board that falls silent, or is too hot,
+// does not: the arm comes to a stand on its path first
+static void look_at_the_boards(void) {
+    for (int b = 0; b < OWN_BOARDS; b++) {
+        if (boards[b].struck) {
+            boards[b].struck = false;
+            if (now.state == ON && path_moves()) {
+                stop(WHY_KNOCK, b, boards[b].detail);
+            }
+        }
+        if (now.halts != WHY_NOTHING) {
+            continue;
+        } else if (boards[b].state == BOARD_THERE && boards[b].alarm == ALARM_HOT) {
+            now.halts = WHY_HOT;
+            now.halts_for = b;
+        } else if (now.counted[b] && boards[b].state != BOARD_THERE) {
+            now.halts = WHY_BOARD;
+            now.halts_for = b;
+        }
+    }
+    if (now.halts != WHY_NOTHING) {
+        path_halt();
+        if (!path_moves()) {
+            stop(now.halts, now.halts_for, boards[now.halts_for].detail);
+        }
+    }
+}
+
 static void switch_on_further(void) {
     now.waited++;
     if (now.step == STEPS_ON) {                 // the drives are on, and the brakes open
@@ -149,14 +189,30 @@ static bool all_stand(void) {
     return true;
 }
 
+// What the lights of all boards show
+static look_t look(void) {
+    switch (now.state) {
+    case ON:
+        return path_moves() ? LOOK_MOVES : LOOK_STANDS;
+    case SWITCHING_ON:
+        return LOOK_STANDS;
+    case STOPPING:
+    case STOPPED:
+        return now.why == WHY_ASKED ? LOOK_WAITS : LOOK_FAULT;
+    default:
+        return LOOK_RESTS;
+    }
+}
+
 void control_cycle(void) {
     now.cycle++;
     lines_cycle();
+    boards_cycle(now.cycle, look());
     joints_cycle();
     for (int line = 0; line < LINES; line++) {
         if (lines_stuck(line) >= STUCK_CYCLES) {
             lines_drop(line);                   // or old targets would go out when it is whole again
-            if (now.state != ASLEEP && now.state != SETTING_UP) {
+            if (now.state != ASLEEP && now.state != SETTING_UP && line != OWN_LINE) {
                 stop(WHY_LINE, line, 0);
             }
         }
@@ -178,12 +234,14 @@ void control_cycle(void) {
         break;
     case SWITCHING_ON:
         look_at_the_joints();
+        look_at_the_boards();
         if (now.state == SWITCHING_ON) {
             switch_on_further();
         }
         break;
     case ON:
         look_at_the_joints();
+        look_at_the_boards();
         if (now.state == ON) {
             path_cycle(now.target);
         }
@@ -200,8 +258,7 @@ void control_cycle(void) {
 }
 
 void control_frame(int line, const frame_t *frame) {
-    (void) line;
-    if (!joints_hear(frame)) {
+    if (!(line == OWN_LINE ? boards_hear(frame) : joints_hear(frame))) {
         now.strangers++;
     }
 }
@@ -235,6 +292,10 @@ bool control_switch_on(void) {
         now.target[j] = joints[j].angle;        // it is told to stand where it stands, or it would run to its last target
         joints[j].fault = 0;
     }
+    for (int b = 0; b < OWN_BOARDS; b++) {
+        now.counted[b] = boards[b].state == BOARD_THERE;
+    }
+    now.halts = WHY_NOTHING;
     now.state = SWITCHING_ON;
     now.step = now.waited = 0;
     now.word = SWITCH_ON[0].word;
@@ -277,7 +338,7 @@ bool control_forget_path(void) {
 
 void control_tell(report_t *report) {
     *report = (report_t) {.state = now.state, .why = now.why, .joint = now.joint, .detail = now.detail, .ahead = path_ahead(), .moves = path_moves(),
-                          .strangers = now.strangers, .left_out = now.left_out};
+                          .strangers = now.strangers, .left_out = now.left_out, .cycle = (int32_t) now.cycle};
     for (int j = 0; j < JOINTS; j++) {
         report->joint_is[j].angle = joints[j].angle;
         report->joint_is[j].target = now.target[j];
