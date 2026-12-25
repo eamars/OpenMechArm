@@ -44,7 +44,7 @@ Only "earth first" is sure. The other three lengths lie closer together than the
 
 - **Finish: gold over nickel (ENIG).** The maker's default is tin.
 - **The switch is listed from 1 mA and 5 V up,** and carries 0.2 mA at 3 V. A bad contact means no 24 V, which is safe but would end a print. Watch it on the first tool.
-- **The large pins need a shop:** the board maker's own does not list them. Others must stand out as far, with as much stroke.
+- **The large pins are bought apart,** from Digi-Key: the board maker's own shop does not list them. What counts is the maker's drawing: 7.3 mm over the board for 24 V, 8.1 for earth, which touches first. Digi-Key prints 8.08 mm for both.
 
 ## Done when
 
