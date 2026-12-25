@@ -46,7 +46,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 
 | Block | Parts | Why |
 |---|---|---|
-| Processor | RP2350-Zero, soldered on by its edge over a window | ADR-001. It gets its first firmware by USB before it is soldered on, later ones over CAN; the debug pads are reached from below. Firmware that hangs is ended by the chip's own watchdog |
+| Processor | RP2350-Zero, soldered on by its edge over a window | ADR-001. It gets its first firmware by USB before it is soldered on, later ones over CAN. The debug pads are reached from below, before the board is mounted; while the 48 V is on, a probe only through a USB isolator, and the board says so in print beside them. Firmware that hangs is ended by the chip's own watchdog |
 | 48 V in | fuse 1 A, 125 V (Littelfuse 0451 001); diode M7; 22 µF, 100 V | the diode holds a wrong connection back: it sees 135 V then, more than a 100 V part stands. It also keeps this board's capacitor from feeding the arm after a stop |
 | 48 to 5 V | LM5164, 1 A, coil 47 µH | stands 100 V. 0.6 A are needed (sum) |
 | Amps | CC6920BSO-20A, a Hall sensor in the plus wire between "in" and the other two | isolated, so no part that measures touches 48 V; 40 A for good, 0.9 mΩ. On all three boards, so that they stay alike and each joint's share is known. **Its output falls as the current rises,** from half of 3.3 V by 66 mV an ampere |

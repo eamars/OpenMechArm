@@ -100,10 +100,13 @@ def export(folder, name, out):
 
 
 def same(a, b):
-    """Whether two STEP files hold the same shapes. KiCad writes the time, and the colours in another order each time: neither counts."""
+    """Whether two STEP files hold the same shapes. KiCad writes the time, the colours and the parts in another order each time, and rounds
+    differently in the last digits: none of that counts."""
     def shapes(path):
         text = path.read_text(encoding="utf-8", errors="replace").split("DATA;", 1)[1]
-        lines = (re.sub(r"\s+", "", re.sub(r"#\d+", "#", one)) for one in text.split(";"))
+        text = re.sub(r"(NEXT_ASSEMBLY_USAGE_OCCURRENCE\()'\d+'", r"\1''", re.sub(r"#\d+", "#", text))
+        text = re.sub(r"-?\d+\.\d*(E[-+]?\d+)?", lambda n: f"{round(float(n[0]), 6) + 0.0:.6f}", text)
+        lines = (re.sub(r"\s+", "", one) for one in text.split(";"))
         return Counter(one for one in lines if not LOOKS.match(one))
     return shapes(a) == shapes(b)
 
