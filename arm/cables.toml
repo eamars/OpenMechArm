@@ -4,8 +4,12 @@
 #
 #   [[socket]]  every sort of socket: what its pins carry, and what happens when a plug is missing or in the wrong one
 #   [thing]     what stands in the arm and on the bench, and which sockets it has
+#   [stands]    on which part of the arm each of them stands
 #   [[cable]]   from which pin of what to which pin of what
 #   [[free]]    sockets and pins without a cable, and why
+#
+# A wire changes: its ends are changed here. If it passes a joint, its kind, its number and its way are changed in arm/wiring.toml. arm/cables.py fails while
+# the two do not say the same: how many wires each line has, from which part of the arm to which, and that no cable passes a joint without a line there.
 # Not here: the wires inside the power box (docs/pictures/power-box.svg), the mains, and the network's cable.
 
 [fit]
@@ -552,6 +556,17 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 "gripper, earth lug" = { lug = "earth lug" }
 "hotend, earth lug" = { lug = "earth lug" }
 "touch probe, earth lug" = { lug = "earth lug" }
+
+# On which part of the arm each stands, or how its name begins or ends. A joint's sockets are on the part before it
+[stands]
+"base and bench" = ["control board", "power box", "Jetson", "USB hub", "hub's converter", "UPS's isolator", "base camera", "mast's camera", "J1", "base", "base plate"]
+"shoulder" = ["J2", "shoulder camera", "shoulder", "shoulder bracket"]
+"upper arm" = ["J3", "upper arm"]
+"forearm" = ["J4", "forearm board", "converter board", "plug beside the forearm board", "forearm"]
+"wrist bracket 1" = ["J5", "wrist bracket 1"]
+"wrist bracket 2" = ["J6", "wrist bracket 2"]
+"tool flange" = ["contact block", "wrist camera", "lock ring's switch"]
+"tools" = ["gripper", "hotend", "touch probe", "extruder's motor", "heatsink's fan", "cooling fan"]
 
 # What may be joined although it is not the same: a source, and what takes it
 [meets]

@@ -6,8 +6,8 @@ Run:  python arm/cables.py          the checks, one line each
       python arm/cables.py plugs    every plug in every socket it fits, and what happens then
 
 Looked at: that both ends of every wire exist, on a pin that nobody else has; that it joins like to like, and never the Jetson's side to the arm's;
-that every socket and every pin of our boards and of the joints has its wire, or a word on why it has none; and that all the wires of
-arm/wiring.toml end somewhere.
+that every socket and every pin of our boards and of the joints has its wire, or a word on why it has none; and that
+arm/wiring.toml, which has the wires that pass a joint, says the same: the same number, between the same parts of the arm.
 Then every plug in every socket it fits, as if all of them lay side by side, for on the bench they do: does something die there, and if not, how
 does it show? And single wires, under a screw or soldered, changed over among themselves.
 """
@@ -86,6 +86,13 @@ def places(text, sort):
     return out
 
 
+def stands(text, thing):
+    """The part of the arm a thing stands on: by its name, how it begins, or its last words (", base", " at J1")."""
+    fits = [(len(n), part) for part, names in text["stands"].items() for n in names
+            if thing == n or thing.startswith((n + ",", n + "'s", n + " ")) or thing.endswith((", " + n, " at " + n))]
+    return max(fits)[1] if fits else None
+
+
 def pin(there, thing, at):
     """(its place, its number, what it carries) of "J1.2" on a thing, or why there is none."""
     place, _, number = at.rpartition(".") if re.search(r"\.\d+$", at) else (at, "", "")
@@ -128,8 +135,14 @@ def check(folder=HERE):
                 say(False, "joins the sides", f"{c['name']}: of {a} {x} and {b} {y} one is the Jetson's side, the other the arm's")
             for thing, (place, number, _) in ((a, p), (b, q)):
                 taken.setdefault((thing, place, number), []).append(c)
+        parts = [stands(text, n) for n in (a, b)]
+        for thing, part in zip((a, b), parts):
+            if not part:
+                say(False, "missing", f"{thing}: nobody has said on which part of the arm it stands")
         if "line" in c:
             runs.setdefault(c["line"], []).append(c)
+        elif parts[0] != parts[1]:
+            say(False, "wiring.toml", f"{c['name']} goes from the {parts[0]} to the {parts[1]} and has no line in wiring.toml")
         elif "is" not in c:
             say(False, "missing", f"{c['name']}: neither a line of wiring.toml nor what the cable is")
     for (thing, place, number), cables in taken.items():
@@ -165,6 +178,11 @@ def check(folder=HERE):
         have = len(mine) if w.get("sheathed") else sum(map(number, mine))
         if have != want:
             say(False, "wiring.toml", f"{w['name']}: {want} wires in it, {have} in the cables")
+        if "through" in w:
+            asked = sorted({tuple(stands(text, "plug beside the forearm board" if n == "plug at the forearm" else n) for n in piece[:2]) for piece in wiring.pieces(w, wires, items)}, key=str)
+            drawn = sorted({tuple(stands(text, n) for n in c["ends"]) for c in mine}, key=str)
+            if asked != drawn:
+                say(False, "wiring.toml", f"{w['name']}: in it " + ", ".join(f"{p} to {q}" for p, q in asked) + "; in the cables " + ", ".join(f"{p} to {q}" for p, q in drawn))
     for name in runs:
         say(False, "wiring.toml", f"there is no line {name}")
     if all(ok for ok, *_ in out):

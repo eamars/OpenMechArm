@@ -162,6 +162,8 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 
 **No wire ends on nothing, and no socket is left without a word.** `python arm/cables.py` fails when a cable ends at a pin that does not exist, joins two things that do not belong together or the computer's side to the arm's, and when a socket or pin of ours has neither a wire nor a reason for having none.
 
+**When a wire changes,** its ends are changed in `arm/cables.toml`. If it passes a joint, its kind, number and way are changed in `arm/wiring.toml`. `arm/cables.py` fails while only one of the two was changed: another number of wires, another part of the arm at an end, or a cable through a joint that has no line there. Not found: another thickness, as only the wire list has it.
+
 **No plug may do harm in a socket it fits.** `python arm/cables.py plugs` puts each into every other and says what happens. Two rules come from it: **every free 4-pin socket of a joint gets an empty plug before any wire comes near the joint,** as a safety plug in EYOU's service socket would destroy the joint; and a new plug on a board of ours gets a number of pins, or a kind, that is not taken.
 
 **Where no plug helps:** single wires, under a screw or soldered, can always be changed over. For each group the list says what keeps them apart: names beside the holes, colours, and a meter before the first power. Three places on the bench need care:
