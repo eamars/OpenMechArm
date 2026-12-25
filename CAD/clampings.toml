@@ -2,12 +2,15 @@
 # All places are in the arm's own frame, in mm, as the STEP files are.
 #
 #   block     the piece of plate it starts from: two opposite corners
+#   metal     6061 unless it says steel, which gets slower speeds and thinner cuts
 #   clamping  one after the other. `up` is the side the tool comes from, `right` the direction that lies to the right on the machine
 #     from    that side in plain words, for the picture and the table
 #     held    how, in plain words, for the table in docs/making.md
 #     jaw     what presses on the part: a box (two corners). The simulation keeps every tool and holder off it and measures how much metal it touches
 #     rest    what the part lies on: a box
 #     board   a board under the part that a drill may go into (BOARD in cam.py): a box
+#     screw   what holds it down through its own holes: each is x, y, z where the head presses, the head's (or washer's) diameter, and how high it stands
+#     bored   the jaws are bored round: x, y, z of the bore's middle and its diameter
 #     stays   true where the part does not move, only what holds it does. Not a new clamping: its zero stays
 #     cut     in order. A step is `what tool`, with a level (`to`, along the tool's direction, in the arm's frame) where the part does not give it:
 #               face     mill the top flat down to `to`
@@ -18,6 +21,8 @@
 #               slopes   finish the slanted faces, in steps of 0.5 mm
 #               slot     a small opening that goes round `at`, down to `to`
 #               bevel    the edge of the round hole at `at`, `d` across under its bevel, also where something breaks the circle; without `d`, of the small opening that goes round `at`
+#               cone     round holes `d` across whose bottom is a 90 degree cone, at the places `at` (their middles), with a hole `small` across through it
+#             `slopes` with `step` and `flattest`: other steps than 0.5 mm, and faces that slant less than 15 degrees.
 #             With `start`, a step begins at that level: what stands higher is gone already. With `out`, the cutter stands that far out of its chuck, further than JLC's table. With `inside`, a step keeps to round openings: each is x, y, z of its middle on the face, and its diameter
 
 [forearm]
@@ -297,3 +302,78 @@ held = "the straps off, screwed down through its own two bench holes and the two
 jaw = [[[-73.0, -103.5, -9.0], [-60.0, -90.5, 0.0]], [[67.0, -103.5, -9.0], [80.0, -90.5, 0.0]]]
 board = [[[-85.0, -112.0, 12.0], [92.0, -44.0, 30.0]]]
 cut = ["rough 20", "walls 20"]
+
+[lock-ring]
+name = "lock ring"
+metal = "steel"
+block = [[633.0, -47.0, 131.0], [636.0, 47.0, 251.0]]
+
+[[lock-ring.clamping]]
+up = "-x"
+from = "the back, where the ramps are"
+right = "+y"
+held = "flat on an aluminium plate, a strap on each corner"
+jaw = [[[618.0, -47.0, 131.0], [633.0, -33.0, 149.0]], [[618.0, -47.0, 233.0], [633.0, -33.0, 251.0]], [[618.0, 33.0, 131.0], [633.0, 47.0, 149.0]], [[618.0, 33.0, 233.0], [633.0, 47.0, 251.0]]]
+board = [[[636.0, -47.0, 131.0], [654.0, 47.0, 251.0]]]
+cut = [{ rough = 10, inside = [[633.0, 0.0, 191.0, 53.2]] }, { rough = 4, inside = [[633.0, 0.0, 191.0, 80.0]] }, { walls = 4, inside = [[633.0, 0.0, 191.0, 80.0]] }]
+
+[[lock-ring.clamping]]
+up = "-x"
+stays = true
+from = "the back, still in its place"
+right = "+y"
+held = "the straps off, three M6 screws with washers through its spring slots into the plate under it"
+screw = [[633.0, -25.66, 168.69, 12.0, 8.0], [633.0, 32.34, 180.49, 12.0, 8.0], [633.0, -2.96, 224.87, 12.0, 8.0]]
+board = [[[636.0, -47.0, 131.0], [654.0, 47.0, 251.0]]]
+cut = ["rough 20", "rough 6", "floors 4", { slopes = 4, step = 0.05, flattest = 3 }, "walls 6"]
+
+[tool-flange]
+name = "tool flange"
+block = [[624.4, -53.0, 138.5], [644.4, 46.0, 243.5]]
+
+[[tool-flange.clamping]]
+up = "+x"
+from = "the front, where a tool comes on"
+right = "+y"
+held = "vice, on the block's lowest 3.5 mm, which go in the second clamping"
+jaw = [[[594.4, -90.0, 150.0], [627.9, -53.0, 232.0]], [[594.4, 46.0, 150.0], [627.9, 83.0, 232.0]]]
+rest = [[[594.4, -40.0, 150.0], [624.4, 33.0, 232.0]]]
+cut = ["face 20", { rough = 10, to = 636.8 }, { rough = 10, start = 637.0, inside = [[642.9, 0.0, 191.0, 32.8]] }, { rough = 4, inside = [[642.9, 0.0, 191.0, 80.0]] }, { rough = 4, to = 639.7 },
+       { floors = 4, start = 642.5 }, "holes", { walls = 6, to = 637.0 }, { walls = 4, inside = [[642.9, 0.0, 191.0, 56.0]] }, { walls = 4, to = 639.7 }, { walls = 3, to = 639.4, inside = [[642.9, 0.0, 191.0, 80.0]] },
+       { slot = 3, at = [642.9, -17.25, 215.55], to = 637.0 }, { bevel = 8, at = [630.9, 0.0, 191.0], d = 11.0 },
+       { bevel = 8, at = [641.9, -27.15, 211.46], d = 10.5 }, { bevel = 8, at = [641.9, -7.07, 157.74], d = 10.5 }, { bevel = 8, at = [641.9, 31.3, 204.28], d = 10.5 }]
+
+[[tool-flange.clamping]]
+up = "-x"
+from = "the back, the seat on J6 and the room for the lock ring"
+right = "+y"
+held = "soft jaws bored to the rim's 82 mm, 4.9 mm high on it. It lies on its milled front"
+bored = [642.9, 0.0, 191.0, 82.0]
+jaw = [[[638.0, -80.0, 158.0], [665.0, -25.0, 188.0]], [[638.0, 25.0, 158.0], [665.0, 80.0, 206.0]]]
+rest = [[[642.9, -40.0, 160.0], [660.0, -24.0, 188.0]], [[642.9, 24.0, 160.0], [660.0, 40.0, 204.0]]]
+cut = ["face 20", { rough = 10, to = 637.3 }, { rough = 4, to = 637.3 }, { floors = 4, start = 629.3, to = 637.3 }, { walls = 4, to = 637.3 }]
+
+[tool-plate]
+name = "tool plate"
+block = [[643.2, -49.0, 142.0], [651.2, 49.0, 240.0]]
+
+[[tool-plate.clamping]]
+up = "-x"
+from = "the back, which faces the flange"
+right = "+y"
+held = "flat on an aluminium plate, a strap on each corner"
+jaw = [[[628.2, -49.0, 142.0], [643.2, -35.0, 156.0]], [[628.2, -49.0, 226.0], [643.2, -35.0, 240.0]], [[628.2, 35.0, 142.0], [643.2, 49.0, 156.0]], [[628.2, 35.0, 226.0], [643.2, 49.0, 240.0]]]
+board = [[[651.2, -49.0, 142.0], [669.2, 49.0, 240.0]]]
+cut = [{ rough = 10, inside = [[643.2, -33.95, 189.22, 15.0], [643.2, 18.52, 162.49, 15.0], [643.2, 15.44, 221.29, 15.0], [643.2, 0.0, 191.0, 39.6]] }, { floors = 10, inside = [[643.2, -33.95, 189.22, 15.0], [643.2, 18.52, 162.49, 15.0], [643.2, 15.44, 221.29, 15.0], [643.2, 0.0, 191.0, 41.0]] },
+       "holes", { cone = 8, d = 8.2, small = 3.3, at = [[647.45, -33.95, 189.22], [647.45, 18.52, 162.49], [647.45, 15.44, 221.29]] },
+       { walls = 10, inside = [[643.2, 0.0, 191.0, 41.0]] }]
+
+[[tool-plate.clamping]]
+up = "-x"
+stays = true
+from = "the back, still in its place"
+right = "+y"
+held = "the straps off, three M3 screws through its M4 threads into the plate under it"
+screw = [[643.2, -27.15, 211.46, 5.5, 3.0], [643.2, -7.07, 157.74, 5.5, 3.0], [643.2, 31.3, 204.28, 5.5, 3.0]]
+board = [[[651.2, -49.0, 142.0], [669.2, 49.0, 240.0]]]
+cut = ["rough 10", "rough 6", { rough = 4, to = 648.2 }, { floors = 4, start = 643.6 }, "walls 6", { walls = 4, to = 648.2 }]

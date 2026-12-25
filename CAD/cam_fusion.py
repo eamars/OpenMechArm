@@ -143,14 +143,39 @@ def bring_in(doc, job):
     base = comp.features.baseFeatures.add()
     base.startEdit()
     boxes = [("block", job["block"])] + [(f"{number} {kind} {i}", b) for number, c in enumerate(job["clampings"], 1) for kind in ("jaw", "rest", "board") for i, b in enumerate(c[kind], 1)]
+    hollow = {f"{number} jaw": c for number, c in enumerate(job["clampings"], 1) if "bored" in c}
     for name, (low, high) in boxes:
         middle = C.Point3D.create(*[(a + b) / 20 for a, b in zip(low, high)])
         box = C.OrientedBoundingBox3D.create(middle, C.Vector3D.create(1, 0, 0), C.Vector3D.create(0, 1, 0), *[(b - a) / 10 for a, b in zip(low, high)])
-        comp.bRepBodies.add(temporary.createBox(box), base).name = name
+        body = temporary.createBox(box)
+        if name.rsplit(" ", 1)[0] in hollow:                                # a jaw bored round
+            c = hollow[name.rsplit(" ", 1)[0]]
+            *at, d = c["bored"]
+            temporary.booleanOperation(body, rod(temporary, at, unit(c["up"]), -200.0, 200.0, d), F.BooleanTypes.DifferenceBooleanType)
+        comp.bRepBodies.add(body, base).name = name
+    for number, c in enumerate(job["clampings"], 1):
+        for i, (*at, d, high) in enumerate(c.get("screw", []), 1):
+            comp.bRepBodies.add(rod(temporary, at, unit(c["up"]), 0.0, high, d), base).name = f"{number} jaw, screw {i}"
     base.finishEdit()
     lines, o = comp.sketches.add(comp.xYConstructionPlane).sketchCurves.sketchLines, C.Point3D.create(0, 0, 0)
     for end in ((1, 0, 0), (0, 1, 0), (0, 0, 1)):
         lines.addByTwoPoints(o, C.Point3D.create(*end))
+    for c in job["clampings"]:                                              # openings a step keeps to that have no edge of their own on the part
+        for r in [r for s in c["steps"] for r in s.get("inside", [])]:
+            if not rims_at(body_of(part), r["at"], r["d"]) and not comp.sketches.itemByName(ring_name(r)):
+                sketch = comp.sketches.add((comp.yZConstructionPlane, comp.xZConstructionPlane, comp.xYConstructionPlane)["xyz".index(c["up"][1])])
+                sketch.name = ring_name(r)
+                middle = sketch.modelToSketchSpace(C.Point3D.create(*[v / 10 for v in r["at"]]))
+                sketch.sketchCurves.sketchCircles.addByCenterRadius(C.Point3D.create(middle.x, middle.y, 0), r["d"] / 20)
+
+
+def rod(temporary, at, up, low, high, d):
+    ends = [C.Point3D.create(*[(p + u * h) / 10 for p, u in zip(at, up)]) for h in (low, high)]
+    return temporary.createCylinderOrCone(ends[0], d / 20, ends[1], d / 20)
+
+
+def ring_name(r):
+    return "ring " + " ".join(f"{v:g}" for v in [*r["at"], r["d"]])
 
 
 def found(doc, what, name):
@@ -260,9 +285,7 @@ def rims_at(part, at, d):
             far = math.dist([g.center.x * 10, g.center.y * 10, g.center.z * 10], at)
             if far < 3.0:
                 rims.append((far, e))
-    if not rims:
-        raise RuntimeError(f"no edge Ø{d} at {at}")
-    near = min(far for far, _ in rims)
+    near = min((far for far, _ in rims), default=0)
     return [e for far, e in rims if far < near + .01]
 
 
@@ -286,7 +309,7 @@ def chain(parameter, edges, back=False):
     v.applyCurveSelections(picked)
 
 
-def add_step(s, job, part, up, step, numbers):
+def add_step(s, job, part, around, up, step, numbers):
     given = s.operations.createInput(step["strategy"])
     t = job["tools"][step["tool"]]
     given.displayName = step["name"]
@@ -306,6 +329,8 @@ def add_step(s, job, part, up, step, numbers):
         chain(given.parameters.itemByName("contours"), [edge], back=RIGHT_WAY != leftwards(edge, step["loops"][0], up))
     elif strategy == "chamfer2d":
         rims, middle = rims_at(part, step["rim"]["at"], step["rim"]["d"]), step["rim"]["at"]
+        if not rims:
+            raise RuntimeError(f"no edge Ø{step['rim']['d']} at {middle}")
         for e in rims:                                                                  # a whole circle has an inside; an arc has to run the right way
             chain(given.parameters.itemByName("contours"), [e], back=len(rims) > 1 and RIGHT_WAY != leftwards(e, middle, up))
     first = [k for k in expr if k.startswith(("use", "do", "cycle", "boundaryMode"))]
@@ -315,7 +340,8 @@ def add_step(s, job, part, up, step, numbers):
         v = given.parameters.itemByName("machiningBoundarySel").value
         picked = v.getCurveSelections()
         for r in step["inside"]:
-            picked.createNewChainSelection().inputGeometry = rims_at(part, r["at"], r["d"])
+            drawn = lambda: [around.component.sketches.itemByName(ring_name(r)).sketchCurves.sketchCircles.item(0).createForAssemblyContext(around)]
+            picked.createNewChainSelection().inputGeometry = rims_at(part, r["at"], r["d"]) or drawn()
         v.applyCurveSelections(picked)
     return s.operations.add(given)
 
@@ -376,7 +402,7 @@ def work(name, log):
         if s.operations.count < len(c["steps"]):
             for step in c["steps"][s.operations.count:]:
                 try:
-                    add_step(s, job, part, unit(c["up"]), step, numbers)
+                    add_step(s, job, part, found(doc, "around", name), unit(c["up"]), step, numbers)
                 except Exception as e:
                     return f"STOP  {c['name']}, {step['name']}: {e}"
                 if time.time() - began > SECONDS:

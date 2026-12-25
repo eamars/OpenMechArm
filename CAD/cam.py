@@ -39,7 +39,7 @@ V = mill.G                          # mm, the grid the block is kept on between 
 BELOW = 0.5                         # how far below the part's lower edge its outline is cut
 BOARD = 4.0                         # how deep a drill or cutter may go into a board that lies under the part
 CHANGE = 8.0                        # s, a tool change (assumed)
-KC = 0.8                            # J to cut 1 mm3 of 6061
+KC = {"6061": 0.8, "steel": 2.1}     # J to cut 1 mm3
 VC = 100.0                          # m/min, drills
 RAPID = 24.0                        # m/min (assumed)
 
@@ -48,6 +48,7 @@ RAPID = 24.0                        # m/min (assumed)
 MILLS = {20: dict(reach=95, flute=45, rpm=8000, feed=2400, wide=4.0, deep=16.0), 10: dict(reach=45, flute=25, rpm=10000, feed=1800, wide=2.0, deep=15.0),
          6: dict(reach=25, flute=16, rpm=10000, feed=1200, wide=1.0, deep=9.0), 4: dict(reach=15, flute=11, rpm=10000, feed=800, wide=.6, deep=6.0),
          3: dict(reach=12, flute=8, rpm=10000, feed=600, wide=.4, deep=3.0)}
+STEEL = dict(vc=110.0, tooth=.0045, wide=.1)        # C45 with coated end mills: m/min, feed per tooth and width of a roughing pass as shares of the diameter (assumed)
 THREAD = {"M2.5": .45, "M3": .5, "M4": .7, "M5 insert": .8, "M6": 1.0, "M8": 1.25}
 TAP = mill.TAP | {6.8: "M8"}
 CHUCK = {50: 60.0, 28: 100.0, 19: 100.0}    # how long a chuck is, by the diameter of its nut
@@ -78,13 +79,21 @@ def holder(d):
     return [(3.0, d - 4.0, d), (CHUCK[d] - 3.0, d, d), (30.0, 63.0, 63.0)]
 
 
-def tool(name):
+def milling(metal):
+    """The end mills as they run in this metal."""
+    if metal == "6061":
+        return MILLS
+    turn = {d: round(min(mill.RPM, STEEL["vc"] * 1000 / math.pi / d)) for d in MILLS}
+    return {d: m | dict(rpm=turn[d], feed=round(3 * turn[d] * STEEL["tooth"] * d), wide=round(STEEL["wide"] * d, 2), deep=min(m["deep"], float(d))) for d, m in MILLS.items()}
+
+
+def tool(name, metal="6061"):
     """Everything about a tool by its name, `mill 20`, `drill 2.5`, `tap M3`: sizes in mm, rpm, mm/min. `mill 3 out 14` stands further out than JLC's table."""
     kind, size = name.rsplit(" ", 1) if name.startswith("flat") else name.split(" ", 1)
     if kind == "mill":
         d, _, out = size.partition(" out ")
         d = int(d)
-        return dict(name=name, kind="flat end mill", d=d, tip=0, flutes=3, holder=50 if d > 10 else 28 if d > 4 else 19, **{k: MILLS[d][k] for k in ("reach", "flute", "rpm", "feed")} | ({"reach": int(out)} if out else {}))
+        return dict(name=name, kind="flat end mill", d=d, tip=0, flutes=3, holder=50 if d > 10 else 28 if d > 4 else 19, **{k: milling(metal)[d][k] for k in ("reach", "flute", "rpm", "feed")} | ({"reach": int(out)} if out else {}))
     d = {"tap": lambda: float(size.split()[0].strip("M"))}.get(kind, lambda: float(size))()
     rpm = min(mill.RPM, VC * 1000 / math.pi / d)
     if kind in ("drill", "flat drill"):
@@ -170,9 +179,15 @@ def hole_steps(holes):
 def plan(name):
     """Writes job.json: everything Fusion has to know, in Fusion's own words for each step."""
     how, shape = tomllib.loads((HERE / "clampings.toml").read_text(encoding="utf-8"))[slug(name)], solids.step(step_file(name))
+    metal = how.get("metal", "6061")
+    drills = ["holes" in c["cut"] for c in how["clamping"]]
+    if metal != "6061" and any(drills):
+        raise ValueError(f"{name}: no speeds for drills in {metal}")
     corners = mill.triangles(shape).reshape(-1, 3)
-    drilled = holes_by_side(shape, [c["up"] for c in how["clamping"]], ["holes" in c["cut"] for c in how["clamping"]])
-    out = dict(name=name, step=str(step_file(name)), print=hashlib.md5(step_file(name).read_bytes()).hexdigest(), block=how["block"], clampings=[])
+    drilled = holes_by_side(shape, [c["up"] for c in how["clamping"]], drills) if any(drills) else [[] for _ in drills]
+    coned = [np.array(a) for c in how["clamping"] for cut in c["cut"] if isinstance(cut, dict) and "cone" in cut for a in cut["at"]]
+    drilled = [[h for h in hs if not any(np.linalg.norm(h["at"] - a) < 2.0 for a in coned)] for hs in drilled]        # those have steps of their own
+    out = dict(name=name, step=str(step_file(name)), print=hashlib.md5(step_file(name).read_bytes()).hexdigest(), block=how["block"], clampings=[]) | ({"metal": metal} if metal != "6061" else {})
     for number, (c, holes) in enumerate(zip(how["clamping"], drilled), 1):
         up = unit(c["up"])
         low, high = float((corners @ up).min()), float((corners @ up).max())
@@ -181,9 +196,9 @@ def plan(name):
             cut = dict([cut.split()]) if isinstance(cut, str) and " " in cut else {cut: 0} if isinstance(cut, str) else dict(cut)
             what = next(iter(cut))
             d, already = int(cut[what]), len(steps)
-            level = float(np.array(cut["at"]) @ up) if "at" in cut else None
+            level = float(np.array(cut["at"]) @ up) if "at" in cut and what != "cone" else None
             to = cut["to"] * float(up.sum()) if "to" in cut else None
-            m = MILLS.get(d)
+            m = milling(metal).get(d)
             avoid = dict(useShaftAndHolder="true", holderClearance="1mm", shaftClearance="0mm")
             if what == "holes":
                 steps += hole_steps(holes)
@@ -206,8 +221,8 @@ def plan(name):
                     bottomHeight_mode="'from surface bottom'", bottomHeight_offset=f"{(to if to is not None else low - BELOW + .2) - low:.3f}mm", **avoid)))
             elif what == "slopes":
                 steps.append(dict(name=f"slopes Ø{d}", strategy="contour3d", tool=f"mill {d}", expr=dict(
-                    tolerance="0.01mm", maximumStepdown="0.5mm", flatAreaMachining="false", boundaryContainment="'outside'", boundaryOffset="2mm",
-                    slopeConfinement="true", slopeAngleFrom="15deg", slopeAngleTo="80deg",
+                    tolerance="0.01mm", maximumStepdown=f"{cut.get('step', .5)}mm", flatAreaMachining="false", boundaryContainment="'outside'", boundaryOffset="2mm",
+                    slopeConfinement="true", slopeAngleFrom=f"{cut.get('flattest', 15)}deg", slopeAngleTo="80deg",
                     bottomHeight_mode="'from surface bottom'", bottomHeight_offset=f"{(to if to is not None else low) - low:.3f}mm", **avoid)))
             elif what == "slot":
                 steps.append(dict(name=f"slot Ø{d}", strategy="pocket2d", tool=f"mill {d}", loops=[cut["at"]], expr=dict(
@@ -216,6 +231,13 @@ def plan(name):
                     bottomHeight_mode="'from surface bottom'", bottomHeight_offset=f"{to - low:.3f}mm")))
             elif what == "bevel":
                 steps.append(dict(name=f"bevel Ø{cut['d']:g}" if "d" in cut else "bevel", strategy="chamfer2d", tool=f"bevel {d}", **(dict(rim=dict(at=cut["at"], d=cut["d"])) if "d" in cut else dict(loops=[cut["at"]])), expr=dict(chamferWidth="0mm", chamferClearance="0mm")))
+            elif what == "cone":
+                wide, small, faces = cut["d"], cut["small"], [dict(r=cut["d"] / 2, at=a) for a in cut["at"]]
+                steps += [dict(name="centre cones", strategy="drill", tool="spot 6", faces=faces, expr=dict(bottomHeight_mode="'from hole top'", bottomHeight_offset=f"-{.45 * small:.2f}mm")),
+                          dict(name=f"pilot Ø{small:g}", strategy="drill", tool=f"drill {small:g}", faces=faces,
+                               expr=dict(cycleType="'drilling'", drillTipThroughBottom="true", bottomHeight_offset=f"-{(wide - small) / 2 + .3:.2f}mm")),
+                          dict(name=f"bore Ø{wide:g}", strategy="bore", tool="mill 6", faces=faces, expr=dict(plungeAngle="3deg")),
+                          dict(name=f"cone Ø{wide:g}", strategy="drill", tool=f"spot {d}", faces=faces, expr=dict(cycleType="'drilling'", bottomHeight_offset=f"-{wide / 2:.2f}mm"))]
             else:
                 raise ValueError(f"{name}: no step called {what!r}")
             for step in steps[already:]:
@@ -226,8 +248,8 @@ def plan(name):
                 if "inside" in cut:
                     step["inside"] = [dict(at=a[:3], d=a[3]) for a in cut["inside"]]
                     step["expr"] |= dict(boundaryMode="'selection'", boundaryContainment="'inside'", boundaryOffset="0mm")
-        out["clampings"].append(dict(name=f"{name} {number}, from {c['up']}", up=c["up"], right=c["right"], side=c["from"], held=c["held"], jaw=c.get("jaw", []), rest=c.get("rest", []), board=c.get("board", []), stays=c.get("stays", False), steps=steps))
-    out["tools"] = {t: tool(t) | dict(chuck=holder(tool(t)["holder"])) for c in out["clampings"] for t in [s["tool"] for s in c["steps"]]}
+        out["clampings"].append(dict(name=f"{name} {number}, from {c['up']}", up=c["up"], right=c["right"], side=c["from"], held=c["held"], jaw=c.get("jaw", []), rest=c.get("rest", []), board=c.get("board", []), stays=c.get("stays", False), steps=steps) | {k: c[k] for k in ("screw", "bored") if k in c})
+    out["tools"] = {t: tool(t, metal) | dict(chuck=holder(tool(t)["holder"])) for c in out["clampings"] for t in [s["tool"] for s in c["steps"]]}
     folder = OUT / slug(name)
     folder.mkdir(parents=True, exist_ok=True)
     (folder / "job.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
@@ -353,8 +375,8 @@ def cut_step(file, t, high, jaws, x0, y0, least, kept, swept=None):
         smooth = lambda v: np.convolve(v, np.ones(run), "same")
         section = smooth(taken) / np.maximum(smooth(length), .1)                    # mm2
         rate = section * np.maximum(feed, 1.0) / 60                                 # mm3/s
-        found["power"] = float((rate * KC).max() / 1000)
-        found["force"] = float((rate * KC).max() / (math.pi * t["d"] * t["rpm"] / 60000))
+        found["power"] = float((rate * t.get("kc", KC["6061"])).max() / 1000)
+        found["force"] = float((rate * t.get("kc", KC["6061"])).max() / (math.pi * t["d"] * t["rpm"] / 60000))
         found["width"] = float(section.max())
     return found
 
@@ -383,11 +405,32 @@ def tried():
     return wrong
 
 
-def touching(block, lo, box):
-    """How much metal lies against each side of a box, or less than a cell away from it: the most of them, mm2; and how much lies inside it, mm3."""
+def off_axis(c, points):
+    """How far points lie from the middle that this clamping's jaws are bored round."""
+    d = points - np.array(c["bored"][:3])
+    return np.linalg.norm(d - (d @ unit(c["up"]))[..., None] * unit(c["up"]), axis=-1)
+
+
+def pressed(block, lo, c, screw):
+    """How much metal lies under a screw's head, mm2, and how much lies where the head is, mm3."""
+    at, r, high = np.array(screw[:3]), screw[3] / 2, screw[4]
+    k = np.argwhere(block)
+    k = (k + .5) * V + lo - at
+    up = k @ unit(c["up"])
+    near = np.linalg.norm(k - up[:, None] * unit(c["up"]), axis=1) < r
+    return float((near & (up < 0) & (up > -V)).sum() * V * V), float((near & (up > 0) & (up < high)).sum() * V ** 3)
+
+
+def touching(block, lo, box, c=None):
+    """How much metal lies against each side of a box, or less than a cell away from it: the most of them, mm2; and how much lies inside it, mm3.
+    With `c`, the box is a jaw bored round: what lies against the bore counts."""
     lo, (low, high) = np.array(lo), np.array(box)
     i = np.clip(np.round((low - lo) / V).astype(int), 0, block.shape)
     j = np.clip(np.round((high - lo) / V).astype(int), 0, block.shape)
+    if c is not None:
+        cells = np.argwhere(block[i[0]:j[0], i[1]:j[1], i[2]:j[2]]) + i
+        far = off_axis(c, (cells + .5) * V + lo) - c["bored"][3] / 2
+        return float(((far > -1.5) & (far < 0)).sum() * V ** 3 / 1.5), float((far > V).sum() * V ** 3)
     inside = block[i[0]:j[0], i[1]:j[1], i[2]:j[2]].sum() * V ** 3
     best = 0.0
     for k in range(3):
@@ -437,19 +480,33 @@ def check(name):
             for i, box in enumerate(c[kind], 1):
                 a, b = np.sort(np.array(box) @ axes.T, axis=0)
                 s = [slice(max(0, round((a[m] - w + edge) / G)), max(0, round((b[m] - w + edge) / G))) for m, w in ((0, x0), (1, y0))]
-                jaws[s[0], s[1]] = np.maximum(jaws[s[0], s[1]], b[2] - (BOARD if kind == "board" else 0.0))
-                area, inside = touching(block, lo, box)
+                stands = b[2] - (BOARD if kind == "board" else 0.0)
+                bored = c if kind == "jaw" and "bored" in c else None
+                if bored:
+                    X, Y = np.meshgrid(*[(np.arange(k_.start, k_.stop) + .5) * G + w - edge for k_, w in zip(s, (x0, y0))], indexing="ij")
+                    middle = axes @ np.array(c["bored"][:3])
+                    stands = np.where(np.hypot(X - middle[0], Y - middle[1]) > c["bored"][3] / 2, stands, -1e9)
+                jaws[s[0], s[1]] = np.maximum(jaws[s[0], s[1]], stands)
+                area, inside = touching(block, lo, box, bored)
                 rows.append(f"      {kind} {i} touches {area:.0f} mm2 of metal")
                 if inside > 20:
                     bad.append(f"{c['name']}: {kind} {i} lies {inside:.0f} mm3 deep in the metal")
                 if area < (60 if kind == "jaw" else 50):
                     bad.append(f"{c['name']}: {kind} {i} touches only {area:.0f} mm2")
+        for i, screw in enumerate(c.get("screw", []), 1):
+            X, Y = np.meshgrid(*[(np.arange(m) + .5) * G + w - edge for m, w in zip(jaws.shape, (x0, y0))], indexing="ij")
+            middle = axes @ np.array(screw[:3])
+            jaws[np.hypot(X - middle[0], Y - middle[1]) <= screw[3] / 2] = middle[2] + screw[4]
+            area, inside = pressed(block, lo, c, screw)
+            rows.append(f"      screw {i} presses on {area:.0f} mm2 of metal")
+            if inside > 5 or area < 10:
+                bad.append(f"{c['name']}: screw {i} presses on {area:.0f} mm2, and {inside:.0f} mm3 of metal is where its head should be")
         wide, floor = np.full(jaws.shape, -1e9), np.full(jaws.shape, -1e9)
         wide[k:-k, k:-k], floor[k:-k, k:-k] = high, least
         last, minutes, kept, began, swept = None, 0.0, {}, high.copy(), np.full(jaws.shape, 1e9)
-        rows.insert(len(rows) - len(c["jaw"]) - len(c["rest"]) - len(c["board"]), f"  {c['name']}: {c['held']}")
+        rows.insert(len(rows) - len(c["jaw"]) - len(c["rest"]) - len(c["board"]) - len(c.get("screw", [])), f"  {c['name']}: {c['held']}")
         for i, step in enumerate(c["steps"], 1):
-            t, key = job["tools"][step["tool"]], f"{number}-{i}"
+            t, key = job["tools"][step["tool"]] | dict(kc=KC[job.get("metal", "6061")]), f"{number}-{i}"
             if key not in times["steps"] or not (folder / f"{key}.path").exists():
                 bad.append(f"{c['name']}, {step['name']}: no tool path")
                 continue
@@ -468,7 +525,7 @@ def check(name):
             for what, words in (("jaw", "tool or holder in a jaw"), ("holder", "holder in the metal"), ("plunge", "end mill straight down into metal")):
                 if f[what]:
                     bad.append(f"{c['name']}, {step['name']}: {words}, {f[what]} small moves, the first with the tip at {(f['at'][what] @ axes).round(1).tolist()}")
-            m = MILLS.get(t["d"]) if t["kind"] == "flat end mill" else None
+            m = milling(job.get("metal", "6061")).get(t["d"]) if t["kind"] == "flat end mill" else None
             if step["strategy"] == "adaptive" and f["width"] > 1.6 * m["wide"] * m["deep"]:
                 bad.append(f"{c['name']}, {step['name']}: takes {f['width']:.0f} mm2 at once, planned {m['wide'] * m['deep']:.0f}")
         for skin in skins:                                                 # what an earlier clamping left, and this one took off from the side
@@ -489,9 +546,12 @@ def check(name):
         middle = z0 + (np.arange(cells.shape[2]) + .5) * V
         cells &= middle[None, None, :] <= after[:, :, None]
         for i, box in enumerate(c["jaw"], 1):
-            area = touching(block, lo, box)[0]
+            area = touching(block, lo, box, c if "bored" in c else None)[0]
             if area < 60:
                 bad.append(f"{c['name']}: after it jaw {i} touches only {area:.0f} mm2")
+        for i, screw in enumerate(c.get("screw", []), 1):
+            if pressed(block, lo, c, screw)[0] < 10:
+                bad.append(f"{c['name']}: after it screw {i} has hardly any metal under its head")
         rows.insert(next(i for i, r in enumerate(rows) if r.startswith(f"  {c['name']}:")) + 1, f"      {minutes:.1f} min of cutting and tool changes")
         total += minutes
         each.append(minutes)
@@ -577,6 +637,15 @@ def show(name):
                 box = vtk.vtkCubeSource()
                 box.SetBounds(a[0], b[0], a[1], b[1], a[2], b[2])
                 scene.AddActor(actor(made(box), colour, .55))
+        for *at, d, high in c.get("screw", []):
+            line, tube = vtk.vtkLineSource(), vtk.vtkTubeFilter()
+            line.SetPoint1(*at)
+            line.SetPoint2(*(np.array(at) + unit(c["up"]) * high))
+            tube.SetInputConnection(line.GetOutputPort())
+            tube.SetRadius(d / 2)
+            tube.SetNumberOfSides(40)
+            tube.CappingOn()
+            scene.AddActor(actor(made(tube), (.30, .48, .78)))
         up, right = unit(c["up"]), unit(c["right"])
         middle, size = lo + np.array(after.shape) * V / 2, np.array(after.shape) * V
         big = max((job["tools"][s["tool"]] for s in c["steps"]), key=lambda t: t["d"])
@@ -620,8 +689,8 @@ def show(name):
         axis.axis("off")
         axis.set_title(textwrap.fill(f"{k + 1}. Tool over {c['side']}", 44) + "\n" + (f"{minutes[k]:.0f} min" if minutes[k] >= 1 else "under a minute"), fontsize=14)
         axis.text(.5, -.02, textwrap.fill("Held: " + c["held"], 62), transform=axis.transAxes, ha="center", va="top", fontsize=11)
-    figure.suptitle(f"{name[0].upper() + name[1:]}: orange is what this clamping cuts, blue are the jaws, dark grey what it lies on"
-                    + (", sand-coloured what a drill may enter" if any(c["board"] for c in job["clampings"]) else ""), fontsize=15)
+    figure.suptitle(textwrap.fill(f"{name[0].upper() + name[1:]}: orange is what this clamping cuts, blue are the jaws, dark grey what it lies on"
+                    + (", sand-coloured what a drill may enter" if any(c["board"] for c in job["clampings"]) else ""), 45 * len(job["clampings"])), fontsize=15)
     figure.subplots_adjust(left=.01, right=.99, top=1 - 1.3 / (high + 2.3), bottom=1 / (high + 2.3), wspace=.02)
     figure.savefig(folder / f"{slug(name)}.png", dpi=100)
     print(f"{name}: {(folder / (slug(name) + '.png')).relative_to(solids.REPO)}")
