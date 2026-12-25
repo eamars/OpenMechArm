@@ -112,7 +112,8 @@ RING_PRESSES = (5.6, 28.2, 8.4)     # from this angle on, up to the zero pin's s
 # What the wrist camera stands on, and the slot for its wires, out over the ear's end; and the rests beside the lever ends
 CAMERA_EAR = (69.0, 48.0, 22.0)         # angle, how far out, how wide
 CAMERA_SLOT, CAMERA_SLOT_DEEP = 5.0, 3.2
-RESTS, REST = [13.5, 193.5, 316.5], (49.0, 9.0)
+RESTS, REST = [20.0, 200.0, 304.0], (49.0, 9.0)           # for a hand that turns the ring. This far round, they stay clear of the studs of a tool's holder
+                            # while J6 turns, also at a holder that stands 1 mm off, where the ring draws the arm over by up to 2.7 mm (sim/change_check.py)
 # The tool plate: round, with a lobe round each ball and shoulder screw. All from its back
 TOOL_PLATE, TOOL_PLATE_D = 8.0, 58.0
 TOOL_LOBE = 6.5             # radius
@@ -209,9 +210,9 @@ RIM_LEAD = 0.5              # bevel at the rim's mouth: it finds the joint's gro
 PLUGS = {"J2": (13.0, 13.5)} | dict.fromkeys(("J3", "J4", "J5", "J6"), (10.8, 11.0))      # the plug's two ends: Ø in the joint's bore, Ø in our part's
 PLUG_UNDER = 0.035          # each Ø of the plug under its bore: 0.02 to 0.05, so that it slides in
 PLUG_IN = 15.0              # so far into the joint, at either end
-PLUG_LONG = {"J2": 36.0, "J3": 22.0}     # then through our part: the upper arm is 33.5 thick there, the forearm 19.5 and the wrist's parts less
+PLUG_LONG = {"J2": 36.0, "J3": 22.0}     # then through our part: the upper arm is 33.5 thick there, the forearm 19.5 and the wrist's parts less. With one end in, the other
+                            # stands out far enough to pull it by; longer, it would be in the way of a torque driver's handle
 PLUG_LEAD = 1.0             # bevel at both ends
-PLUG_GRIP = 25.0            # and as thick as its thick end between the two, to pull it out by
 
 # The upper arm: one solid bar from the shoulder joint's output to the elbow joint's ring, narrow between two round ends. Alone it
 # is as stiff as a wide pocketed bar with a screwed lid (docs/mechanics.md). Wires, boards and clips lie on its outer face,

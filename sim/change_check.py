@@ -63,8 +63,8 @@ class Seen:
 
     @property
     def touched(self):
-        """All that touched, but for what is there to touch: the mount's balls, and the tool's plate and the ring in their own holder. And the flange's rim, which has its own
-        figure, .rubs: it goes by the holder's studs with 1.3 mm of air, and the ring draws the arm over to a holder that stands beside its place."""
+        """All that touched, but for what is there to touch: the mount's balls, and the tool's plate and the ring in their own holder. And the flange on
+        that holder, which has its own figure, .rubs: how hard."""
         own = f"holder, {self.there.name}, plate"
         fine = lambda pair: any(p.startswith(("ball ", "head ")) for p in pair) or own in pair and any("tool plate" in p or p in ("lock ring", "tool flange") for p in pair)
         return sorted(" / ".join(pair) for pair in self.there.arm.hit if not fine(pair))
@@ -117,7 +117,7 @@ def there_and_back(name, **how):
     back, seen, took_back = go(there, None, seen)
     good = good and back.done and not there.locked and there.ring < -29 and there.gap[0] > 50 and at_rest(there) and there.board.link.tool["told"] is None
     where = "" if not how else f", its holder {' '.join(f'{x:+.1f}' for x in how.get('off', (0, 0, 0)))} mm off" + (f" and turned by {how['turned']:+.1f} degrees" if "turned" in how else "")
-    say(good and beside < 0.05 and not seen.touched and (how or not seen.rubs) and seen.press < MOST and seen.behind < 0.9 and mount.too_soon == 0 and 0 < seen.leaves < 1.2 * changes.CLEARS,
+    say(good and beside < 0.05 and not seen.touched and not seen.rubs and seen.press < MOST and seen.behind < 0.9 and mount.too_soon == 0 and 0 < seen.leaves < 1.2 * changes.CLEARS,
         f"the {name}{where}: taken in {took:.0f} s and put back in {took_back:.0f}; pressed with {seen.press:.0f} N at most, left at {seen.leaves:.0f} mm/s at most, no joint further behind than {100 * seen.behind:.0f} % of what it may; "
         f"touched besides: {', '.join(seen.touched + ([f'the flange a stud, with {seen.rubs:.0f} N'] if seen.rubs else [])) or 'nothing'}{'' if its.done and back.done else '. ' + its.failed + back.failed}")
 

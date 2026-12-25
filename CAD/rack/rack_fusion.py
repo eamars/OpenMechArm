@@ -109,7 +109,7 @@ def bench_strip():
 def centring_plug():
     (thin, thin_part), (thick, thick_part) = PLUGS["J3"], PLUGS["J2"]
     s, z = pf.Solid(), 0.0
-    for d, high in ((thin, PLUG_IN), (thin_part, PLUG_LONG["J3"]), (thick_part, PLUG_GRIP + PLUG_LONG["J2"]), (thick, PLUG_IN)):
+    for d, high in ((thin, PLUG_IN), (thin_part, PLUG_LONG["J3"]), (thick_part, PLUG_LONG["J2"]), (thick, PLUG_IN)):
         s.add_cyl([0, 0, z], [0, 0, z + high], d - PLUG_UNDER)
         z += high
     for d, end, way in ((thin, 0.0, 1), (thick, z, -1)):           # a lead at both ends

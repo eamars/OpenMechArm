@@ -13,19 +13,19 @@
  },
  "bought/boards-more.step": {
   "file": "12f8d6450f8b4ee6",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/boards.step": {
   "file": "76bab0c388808b08",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/on-the-base-more.step": {
   "file": "a5a75a54bc811159",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/on-the-base.step": {
   "file": "537e52fa98a2bc4c",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/on-the-forearm-more.step": {
   "file": "5f78ab51c30f53e7",
@@ -33,67 +33,67 @@
  },
  "bought/on-the-forearm.step": {
   "file": "c330db150390458c",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/on-the-shoulder-more.step": {
   "file": "10f5a555d2565ed3",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/on-the-shoulder.step": {
   "file": "b57c1d39a13d117e",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/on-the-upper-arm.step": {
   "file": "89df3f2789a729bd",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/on-wrist-bracket-1.step": {
   "file": "7e8011faf0d9461d",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/on-wrist-bracket-2-and-the-flange-more.step": {
   "file": "2c03837c2e33a62c",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/on-wrist-bracket-2-and-the-flange.step": {
   "file": "439f1577b5929847",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/screws-on-the-base.step": {
   "file": "83be5c91960c0786",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/screws-on-the-forearm.step": {
   "file": "923d718c4ac7e596",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/screws-on-the-shoulder.step": {
   "file": "ca3ee754b0d4608d",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/screws-on-the-upper-arm.step": {
   "file": "ade33070726a3ee0",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/screws-on-wrist-bracket-1.step": {
   "file": "4ef7408ddcc9b251",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/screws-on-wrist-bracket-2-and-the-flange.step": {
   "file": "771bcb801c4e4128",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/slip-ring.step": {
   "file": "1bde7bf848b9375b",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/tool-plate.step": {
   "file": "d285b97dd7ef16c6",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "bought/wired-camera.step": {
   "file": "f604ffa2f926fef5",
-  "drawn from": "a491446106b4451d"
+  "drawn from": "df79d63fe1e84fce"
  },
  "carriers/Jetson-tray.step": {
   "file": "a4b8e10841809bb7",
@@ -213,27 +213,27 @@
  },
  "rack/bench-strip.step": {
   "file": "b3e9f374f4e6acc8",
-  "drawn from": "b24c12932e99d112"
+  "drawn from": "cfa0d1d1977317e2"
  },
  "rack/centring-plug.step": {
-  "file": "051d828587c58357",
-  "drawn from": "b24c12932e99d112"
+  "file": "3a5befa28bbf40e0",
+  "drawn from": "cfa0d1d1977317e2"
  },
  "rack/holder-foot.step": {
   "file": "11a11fea34ba5b0c",
-  "drawn from": "b24c12932e99d112"
+  "drawn from": "cfa0d1d1977317e2"
  },
  "rack/holder-plate.step": {
   "file": "53adb87e70bc9402",
-  "drawn from": "b24c12932e99d112"
+  "drawn from": "cfa0d1d1977317e2"
  },
  "rack/holder-post.step": {
   "file": "53988bfb8ec64c84",
-  "drawn from": "b24c12932e99d112"
+  "drawn from": "cfa0d1d1977317e2"
  },
  "rack/probe-post.step": {
   "file": "b306593e71fd436f",
-  "drawn from": "b24c12932e99d112"
+  "drawn from": "cfa0d1d1977317e2"
  },
  "shoulder/shoulder-bracket.step": {
   "file": "92f76da4f3894447",
@@ -305,22 +305,22 @@
  },
  "wrist/lock-ring.step": {
   "file": "a4a24d27aa7b339e",
-  "drawn from": "8554d70c470d1bca"
+  "drawn from": "8490957fb145000a"
  },
  "wrist/tool-flange.step": {
-  "file": "64fbf251eb6e90dd",
-  "drawn from": "64030e31b8b9b080"
+  "file": "34a63272e29b4501",
+  "drawn from": "5a9eaa90ef3a6ad1"
  },
  "wrist/tool-plate.step": {
   "file": "1e70eea7a2b3dbb3",
-  "drawn from": "8554d70c470d1bca"
+  "drawn from": "8490957fb145000a"
  },
  "wrist/wrist-bracket-1.step": {
   "file": "c7551af81e95fdac",
-  "drawn from": "78bbab96c1d268c6"
+  "drawn from": "55d158685afe2882"
  },
  "wrist/wrist-bracket-2.step": {
   "file": "dd91ce4015cb3d7d",
-  "drawn from": "3182adfb7504d1a0"
+  "drawn from": "167af5c73b350c00"
  }
 }
