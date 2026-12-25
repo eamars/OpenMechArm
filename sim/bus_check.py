@@ -104,8 +104,9 @@ def refusals():
 
 # ---- the whole arm
 board_text = buses.load()
-HOME = np.array([0.0, -95.0, -100.0, 0.0, 70.0, 0.0])
-SWING = np.array([20.0, 12.0, 14.0, 40.0, 18.0, 44.0])
+LIMITS = [(j["limit"], j["speed_limit"]) for j in buses.joints()]
+HOME = np.array([0.0, max(-120.0, LIMITS[1][0][0] + 15.0), -100.0, 0.0, 70.0, 0.0])         # folded back, with room to swing
+SWING = np.minimum([26.0, 12.0, 14.0, 40.0, 18.0, 44.0], [0.75 * speed * 3.0 / (2 * np.pi) for _, speed in LIMITS])       # at three quarters of its speed limit at most
 
 
 def swing(t):
