@@ -55,7 +55,7 @@ An earthed monitor on the Jetson, or a camera wire rubbed through to the metal, 
 - **Parts:** the watch's pin through 1 MΩ, 2 MΩ up and 2 MΩ down, 1 µF, a follower (TLV9001), three 499 kΩ of size 1206 across the gap; and for its test a relay switched by light (KAQY214A, 400 V) that joins the sides through 100 kΩ.
 - **It sees** a join by the zero, the 3.3 V, the 5 V or the Jetson's supply, up to a poor contact of 6 MΩ, and in spite of the mains' hum that a power brick without an earth pin lets through.
 - **It does not see** a join shorter than five seconds, two faults at the same moment, or a wire that touches metal without an earth wire of its own.
-- **What follows:** before a start, no joint is switched on. While the arm moves, the watch tells the Jetson, which brings the arm to a stand; ten seconds later the watch shuts the gates in any case. Either way the screen says what to look for: something with an earth on the computer first, then a camera's wire.
+- **What follows:** before a start, no joint is switched on. While the arm moves, the watch tells the Jetson, which brings the arm to a stand; ten seconds later the watch shuts the gates in any case. A finding stays until a person sets the arm up again, even if the join goes away by itself: a wire that touches now and then must not stop and start the arm over and over. The screen says what to look for: something with an earth on the computer first, then a camera's wire.
 - **It cannot hold back the 48 V:** a person switches that on in the power box. So the check runs as soon as the computer is on, before anyone gets there.
 
 ## Pins
@@ -100,6 +100,8 @@ Before a joint is switched on, in this order. For steps 3 to 6 the first process
 | 4 | the same, the pin still at low | the same |
 | 5 | the watch says yes, the first processor says no | the watch hears nothing on A, B or C |
 | 6 | both say yes | the read-back says open, and the watch hears the message on all three |
+
+**Steps 1 and 2** take 15 s. They run when the board gets its power, and again when a person sets the arm up after a finding, not after every ordinary stop: the look every five seconds goes on anyway.
 
 **Fail, in any step:** the gates stay shut, no joint is switched on, and the Jetson shows the step and the line. Nothing is tried again by itself; a person starts it anew.
 
