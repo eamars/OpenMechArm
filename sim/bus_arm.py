@@ -74,7 +74,7 @@ class Arm:
         """start = the six angles it lies at when it is switched on, degrees. made = a MuJoCo model whose first six joints are the arm's. Without it the rest goes to
         sim/model.py: a tool, things on the bench."""
         self.clock = Clock()
-        self.model, self.data = (made, mujoco.MjData(made)) if made else arm_model.load_model(**{"skin": "off", **model})
+        self.model, self.data = (made, mujoco.MjData(made)) if made else arm_model.load_model(**{"fitted": arm_model.bought.AS_DRAWN, **model})
         m, d = self.model, self.data
         m.opt.timestep = TICK
         m.opt.integrator = mujoco.mjtIntegrator.mjINT_IMPLICITFAST

@@ -105,7 +105,7 @@ def bevelled(spec):
 
 def drawn(name, off, turned, empty):
     """The arm with this tool and the holders, as a MuJoCo model with the mount's balls, pins and lock."""
-    spec = mujoco.MjSpec.from_string(tool_change.scene_xml(skin="off", tools=(name,), plate=name != "gripper"))
+    spec = mujoco.MjSpec.from_string(tool_change.scene_xml(tools=(name,), plate=name != "gripper"))
     bevelled(spec)
     stands, holder = tool_change.holder_at(name)[:3, :3], spec.body(f"holder, {name}")
     holder.mass, holder.inertia, holder.ipos, holder.explicitinertial, holder.gravcomp = GIVES, [.012] * 3, [0, 0, .165], True, 1.0

@@ -6,7 +6,7 @@
     link.tick(now)                      every few milliseconds, with the time in seconds. Everything is sent from here
 
     link.ask("set up")                  one thing at a time. link.answer is None until the board has answered; link.answer "in doubt" to "switch on": link.why says what a person has to do
-    link.switch_on_weak()               for a person at the arm, who has read that and taken the load off. Never for a job or a program
+    link.switch_on_weak()               for a person at the arm, who has read that and taken the tool off. Never for a job or a program
     link.plan_for("hotend", tip)        the tool the next paths are for, None = none, and where its tip is, seen from the tool face, mm. It has to be on the arm:
                                         link.tool says what is, link.tool_words the same for a person
     link.zero_words                     whether gravity bears out where the shoulder says it stands, for a person. "" when it does; else the arm is weak, and no job should run

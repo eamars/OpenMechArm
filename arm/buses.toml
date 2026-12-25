@@ -609,9 +609,9 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 
 [zero]                      # what a person has to know of the joint that is looked at
 "not looked at" = ""
-"not known" = "nobody can tell yet whether {joint} stands where it says, as the {below} and the {above} have not both felt which way is down. No job runs until they have. To move the arm meanwhile, take its load off, then switch it on weak: with a kilogram or more in hand and stretched out it would sink"
+"not known" = "nobody can tell yet whether {joint} stands where it says, as the {below} and the {above} have not both felt which way is down. No job runs until they have. To move the arm meanwhile, take its tool off, then switch it on weak: stretched out it holds itself and hardly half a kilogram, and would sink with more"
 "agrees" = ""
-"in doubt" = "{joint}'s zero is in doubt: the {below} and the {above} feel that it stands elsewhere than it says. No job runs until its zero pin has shown where zero is. To move the arm there, take its load off, then switch it on weak: with a kilogram or more in hand and stretched out it would sink"
+"in doubt" = "{joint}'s zero is in doubt: the {below} and the {above} feel that it stands elsewhere than it says. No job runs until its zero pin has shown where zero is. To move the arm there, take its tool off, then switch it on weak: stretched out it holds itself and hardly half a kilogram, and would sink with more"
 
 [sides]                     # what a person has to know of the two sides
 "being tried" = "still finding out whether the computer's side is joined to the metal of the arm, 15 seconds at most"

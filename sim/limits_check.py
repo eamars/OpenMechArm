@@ -361,7 +361,7 @@ def gravity_agrees():
         arm.clock.every(0.001, lambda: kept.append(board.link.zero == "agrees"))
         for one in board.own.all:                               # 0.4 g, 60 times a second, is 10 mm/s to and fro
             arm.clock.every(0.001, lambda one=one: setattr(one, "hit", np.full(3, 0.4 / np.sqrt(3) * np.sin(2 * np.pi * 60 * arm.clock.now))))
-        for to in (BACK, IN_FRONT, IN_FRONT + [70.0, 30.0, 0, 0, 0, 0], IN_FRONT + [-70.0, 30.0, 0, 0, 0, 0], IN_FRONT + [70.0, 30.0, 0, 0, 0, 0]):
+        for to in (BACK, IN_FRONT, IN_FRONT + [70.0, 20.0, 0, 0, 0, 0], IN_FRONT + [-70.0, 20.0, 0, 0, 0, 0], IN_FRONT + [70.0, 20.0, 0, 0, 0, 0]):
             goes(board, to)
             good.append(there(board))
             arm.clock.run(0.35)
@@ -417,7 +417,7 @@ def first_command_refuses():
         arm.clock.every(0.001, lambda: how.append(all(m.how == "held" for m in arm.motors)))
         refused = not board.switch_on() and board.link.answer == "in doubt" and board.state == "ready"
         arm.clock.run(1.0)
-        say(good and refused and all(how) and np.abs(arm.angles() - stretched).max() < 0.05 and "take its load off" in board.why,
+        say(good and refused and all(how) and np.abs(arm.angles() - stretched).max() < 0.05 and "take its tool off" in board.why,
             f"stretched out with 2 kg and {what}: \"switch on\" leaves every brake shut, and nothing sinks; {board.why}")
     with tempfile.TemporaryDirectory() as folder:
         jobs.Job.kept(folder, link.Path_(np.array([planner.pulses(stretched)] * 100), tested=True))
@@ -430,16 +430,16 @@ def first_command_refuses():
         asks = True
     except ValueError:
         asks = False
-    say(board.state == "ready" and all(how) and not asks and "take its load off" in runner.says and "weak" not in Path(jobs.__file__).read_text(encoding="utf-8"),
+    say(board.state == "ready" and all(how) and not asks and "take its tool off" in runner.says and "weak" not in Path(jobs.__file__).read_text(encoding="utf-8"),
         "a job leaves it at that and says the same: it has no way to switch the arm on weak")
 
 
 def weak_arm_holds():
     stretched = np.array([0.0, -15.0, 0, 0, 0, 0])
-    arm, board = stands_at(stretched, -20.0, tool='<geom name="load" type="sphere" size="0.03" pos="0 0 0.06" mass="0.5"/>')
+    arm, board = stands_at(stretched, -20.0, tool='<geom name="load" type="sphere" size="0.03" pos="0 0 0.06" mass="0.35"/>')
     good = board.link.zero == "in doubt" and board.switch_on(weak=True)
     arm.clock.run(1.0)
-    say(good and board.state == "on" and np.abs(arm.angles() - stretched).max() < 0.2, f"weak as it is then, the arm holds itself stretched out with half a kilogram in hand{'; ' + board.why if board.why else ''}")
+    say(good and board.state == "on" and np.abs(arm.angles() - stretched).max() < 0.2, f"weak as it is then, the arm holds itself stretched out with 0.35 kg on its flange{'; ' + board.why if board.why else ''}")
 
 
 def loses(board, port, now):
