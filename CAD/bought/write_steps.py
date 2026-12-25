@@ -3,29 +3,33 @@
 Run:  python CAD/bought/write_steps.py          (seconds). Then bought_fusion.py puts them into the arm's assembly.
 
 What is always on the arm goes into one file for each section it rides on, and the screws into another, so that Fusion takes each
-in within the five minutes its connection waits (some 7 seconds a shape); then one for each tool, camera, the slip ring and our own boards. What stands beside the arm (BENCH) is not
+in within the five minutes its connection waits (some 8 seconds a shape; each of our own boards is one, with its parts' colours); then one for each tool, camera, the slip ring and our own boards. What stands beside the arm (BENCH) is not
 in the CAD, only in the simulator. All in the arm's own frame, zero pose. Each shape keeps its name; a wire is a chain of rods under one name.
 """
 
 import re
 import sys
 import tomllib
+from collections import Counter
 from pathlib import Path
 
 import numpy as np
 from OCP.BRep import BRep_Builder
+from OCP.BRepGProp import BRepGProp
+from OCP.GProp import GProp_GProps
 from OCP.IFSelect import IFSelect_RetDone
 from OCP.Interface import Interface_Static
-from OCP.Quantity import Quantity_Color, Quantity_TOC_sRGB
+from OCP.Quantity import Quantity_Color, Quantity_TOC_RGB, Quantity_TOC_sRGB
 from OCP.STEPCAFControl import STEPCAFControl_Reader, STEPCAFControl_Writer
 from OCP.STEPControl import STEPControl_AsIs
 from OCP.TCollection import TCollection_ExtendedString
 from OCP.TDataStd import TDataStd_Name
-from OCP.TDF import TDF_ChildIterator
+from OCP.TDF import TDF_Label
 from OCP.TDocStd import TDocStd_Document
 from OCP.TopLoc import TopLoc_Location
 from OCP.TopoDS import TopoDS_Compound
-from OCP.XCAFDoc import XCAFDoc_ColorGen, XCAFDoc_DocumentTool, XCAFDoc_ShapeTool
+from OCP.XCAFDoc import XCAFDoc_ColorGen, XCAFDoc_ColorSurf, XCAFDoc_ColorTool, XCAFDoc_DocumentTool, XCAFDoc_ShapeTool
+from OCP.collections import Sequence_TDF_Label
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -58,22 +62,50 @@ def _content(path):
     return text.split(b"MECHANICAL_DESIGN_GEOMETRIC")[0], sorted(re.findall(rb"COLOUR_RGB\(.*?\)", text))
 
 
-def _taken_in(doc, tool, path):
-    """A STEP file read into this document with its own parts, names and colours. Returns its label."""
-    def free():
-        labels, out = TDF_ChildIterator(tool.Label()), {}
-        while labels.More():
-            if XCAFDoc_ShapeTool.IsFree_s(labels.Value()):
-                out[labels.Value().Tag()] = labels.Value()
-            labels.Next()
-        return out
-    before, reader = free(), STEPCAFControl_Reader()
-    if reader.ReadFile(str(path)) != IFSelect_RetDone or not reader.Transfer(doc):
-        raise ValueError(f"cannot read {path}")
-    new = [label for tag, label in free().items() if tag not in before]
-    if len(new) != 1:
-        raise ValueError(f"{path} holds {len(new)} things instead of one board")
-    return new[0]
+def _area(face):
+    g = GProp_GProps()
+    BRepGProp.SurfaceProperties_s(face, g)
+    return g.Mass()
+
+
+def _board(name):
+    """One of our own boards as a single shape, its solids each with the colour most of its surface has: Fusion takes some 10 seconds for every part that has a name,
+    and a board has up to 300. The names are in the board's own file. A printed part has no colour in its file."""
+    doc = TDocStd_Document(TCollection_ExtendedString("XmlOcaf"))
+    reader = STEPCAFControl_Reader()
+    if reader.ReadFile(str(stamp.board(name))) != IFSelect_RetDone or not reader.Transfer(doc):
+        raise ValueError(f"cannot read {stamp.board(name)}")
+    colours, out = XCAFDoc_DocumentTool.ColorTool_s(doc.Main()), []
+
+    def colour(thing):
+        c = Quantity_Color()
+        return next((c for kind in (XCAFDoc_ColorSurf, XCAFDoc_ColorGen) if (XCAFDoc_ColorTool.GetColor_s if isinstance(thing, TDF_Label) else colours.GetColor)(thing, kind, c)), None)
+
+    def walk(label, place, above):
+        above = colour(label) or above
+        if XCAFDoc_ShapeTool.IsAssembly_s(label):
+            parts = Sequence_TDF_Label()
+            XCAFDoc_ShapeTool.GetComponents_s(label, parts)
+            for part in parts:
+                what = TDF_Label()
+                XCAFDoc_ShapeTool.GetReferredShape_s(part, what)
+                walk(what, place.Multiplied(XCAFDoc_ShapeTool.GetLocation_s(part)), above)
+            return
+        for solid in solids.pieces(XCAFDoc_ShapeTool.GetShape_s(label)):
+            area = Counter()
+            for face in solids.faces(solid):
+                c = colour(face)
+                if c:
+                    area[c.Red(), c.Green(), c.Blue()] += _area(face)
+            c = colour(solid) or (Quantity_Color(*area.most_common(1)[0][0], Quantity_TOC_RGB) if area else above)
+            out.append((solid.Moved(place), c))
+
+    tool, top = XCAFDoc_DocumentTool.ShapeTool_s(doc.Main()), Sequence_TDF_Label()
+    tool.GetFreeShapes(top)
+    if top.Length() != 1:
+        raise ValueError(f"{stamp.board(name)} holds {top.Length()} things instead of one board")
+    walk(top.Value(1), TopLoc_Location(), None)
+    return out
 
 
 def write(path, name, shapes, boards=()):
@@ -90,9 +122,15 @@ def write(path, name, shapes, boards=()):
     kept = {}
     for n, board, origin, axes in boards:
         if board not in kept:
-            kept[board] = _taken_in(doc, tool, stamp.board(board))
-            if stamp.board(board).is_relative_to(HERE.parent):          # a printed part; our boards bring their colours along
+            made = _board(board)
+            kept[board] = tool.AddShape(compound([s for s, _ in made]) if len(made) > 1 else made[0][0], False)
+            if any(c for _, c in made):
+                for s, c in made:
+                    if c:
+                        colours.SetColor(tool.AddSubShape(kept[board], s), c, XCAFDoc_ColorSurf)
+            else:                       # a printed part
                 colours.SetColor(kept[board], Quantity_Color(*next(c for w, c in COLOURS if w in n), Quantity_TOC_sRGB), XCAFDoc_ColorGen)
+            TDataStd_Name.Set_s(kept[board], TCollection_ExtendedString(board))
         place = tool.NewShape()
         TDataStd_Name.Set_s(place, TCollection_ExtendedString(n))
         TDataStd_Name.Set_s(tool.AddComponent(place, kept[board], TopLoc_Location(solids.move(np.column_stack([axes, origin])))), TCollection_ExtendedString(board))
