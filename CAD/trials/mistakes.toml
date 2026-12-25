@@ -923,3 +923,34 @@ file = "Firmware/control/core/joints.c"
 old = "{0, 0, 0, PAUSE, WATCH_LOOKS_MS}"
 new = "{0, 0, 0, PAUSE, 0}"
 says = "FAIL  the leader has J3 take where it stands"
+
+# --- Firmware/pins.py. That two pins changed over on a board are found it tries by itself, on every board at each run
+[[mistake]]
+check = "Firmware/pins.py"
+what = "the lights' clock is asked of a pin where the chip has none"
+file = "Firmware/pins.toml"
+after = 'name = "T board"'
+old = 'out = "lights: clock", by = "PIO"'
+new = 'out = "lights: clock", by = "SPI1 clock"'
+says = "FAIL  T board, GP6, lights: clock: the chip has no SPI1 clock there"
+[[mistake]]
+check = "Firmware/pins.py"
+what = "a CAN line that a sleeping processor would hold"
+file = "Firmware/pins.toml"
+old = 'way = "TCAN1042HV 8", rests = "high"'
+new = 'way = "TCAN1042HV 8", rests = "low"'
+says = "FAIL  gripper's board, GP4, CAN: silent: while no program runs it has to rest low"
+[[mistake]]
+check = "Firmware/pins.py"
+what = "the firmware asks for something that no pin does"
+file = "Firmware/control/watch/watch.c"
+old = "    port_pin(now.pin);"
+new = "    port_pin(now.pin);\n    port_bell(now.pin);"
+says = "FAIL  control board, watch, port_bell: the firmware asks for it, and it has no pin"
+[[mistake]]
+check = "Firmware/pins.py"
+what = "one user of the chip's three PIO blocks too many"
+file = "Firmware/pins.toml"
+old = 'out = "lights: clock", by = "SPI1 clock"'
+new = 'out = "lights: clock", by = "PIO"'
+says = "FAIL  control board, first processor, PIO: 3 CAN lines take a block each"
