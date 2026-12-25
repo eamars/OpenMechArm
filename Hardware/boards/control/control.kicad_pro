@@ -879,7 +879,43 @@
       "sort_asc": true,
       "sort_field": "Reference"
     },
-    "bus_aliases": {},
+    "bus_aliases": {
+      "CAN": [
+        "A_OUT",
+        "B_OUT",
+        "C_OUT",
+        "CAN_A_H",
+        "CAN_A_L",
+        "CAN_B_H",
+        "CAN_B_L",
+        "CAN_C_H",
+        "CAN_C_L",
+        "PUMP_IN",
+        "PUMP",
+        "HOLD",
+        "ARM_CS"
+      ],
+      "SUPPLY": [
+        "SUPPLY_IN",
+        "FUSED",
+        "VIN",
+        "SW",
+        "BST",
+        "BOX_1",
+        "BOX_1_LED",
+        "BOX_2",
+        "BOX_2_LED",
+        "BOX_3",
+        "BOX_3_LED",
+        "BOX_4",
+        "BOX_4_LED",
+        "ARM_5V_LED",
+        "POINT",
+        "POINT_OUT",
+        "TEST_LED",
+        "TEST_JOIN"
+      ]
+    },
     "connection_grid_size": 50.0,
     "drawing": {
       "dashed_lines_dash_length_ratio": 12.0,
