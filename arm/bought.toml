@@ -278,7 +278,8 @@ fitted = "boards"
 cylinder = [[198.3, 97.7, 172.0], [198.3, 102.7, 172.0], 7.0]
 mass = 0.0003
 # Control board, drawn (Hardware/boards/control): 120 x 75 on four printed spacers 10 high, 4 in from its corners, an M3 x 20 through each. They are of plastic, as
-# the board's zero is tied to nothing and the base plate to earth. The box is the room it stays in.
+# the board's zero is tied to nothing and the base plate to earth, and no wider than 7, also at a foot: beside its holes the board has copper. The box is the
+# room it stays in.
 # Plugs to the arm on its front edge; to the bench on its +Y edge, away from the touch probe's posts. No 48 V comes to it: the trunk passes it on the -Y side,
 # and over the trunk the cable with the power box's signals, which belongs to the arm's side and so goes to the front edge
 [[shape]]
