@@ -331,8 +331,8 @@ def add_step(s, job, part, around, up, step, numbers):
         rims, middle = rims_at(part, step["rim"]["at"], step["rim"]["d"], broken=True), step["rim"]["at"]
         if not rims:
             raise RuntimeError(f"no edge Ø{step['rim']['d']} at {middle}")
-        for e in rims:                                                                  # a whole circle has an inside; an arc has to run the right way
-            chain(given.parameters.itemByName("contours"), [e], back=e.geometry.curveType == C.Curve3DTypes.Arc3DCurveType and RIGHT_WAY != leftwards(e, middle, up))
+        for e in rims:                                                                  # each runs the right way round, a whole circle too
+            chain(given.parameters.itemByName("contours"), [e], back=RIGHT_WAY != leftwards(e, middle, up))
     first = [k for k in expr if k.startswith(("use", "do", "cycle", "boundaryMode"))]
     put(given.parameters, **{k: expr[k] for k in first})
     put(given.parameters, **{k: v for k, v in expr.items() if k not in first})
@@ -411,7 +411,7 @@ def work(name, log):
         if not s.attributes.itemByName("OpenMechArm", "made"):
             todo = C.ObjectCollection.create()
             for o in s.operations:
-                if not o.hasToolpath and not o.hasError and not o.isGenerating:
+                if not o.hasToolpath and not o.hasError and not o.hasWarning and not o.isGenerating:      # with a warning and no path it came out empty: that stays so
                     todo.add(o)
             if todo.count:                          # what is already on its way goes on between two calls
                 cam.generateToolpath(todo)

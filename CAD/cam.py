@@ -651,7 +651,8 @@ def check(name):
             if size > 2.0:
                 at = lo + (np.argwhere(found[s] == i).mean(0) + [k.start for k in s] + .5) * V
                 bad.append(f"{what}: {size:.0f} mm3 at {at.round(0).tolist()}")
-    print(f"{name}: {len(job['clampings'])} clampings, {total:.1f} min of cutting and tool changes, block {(hi - lo).round(0).tolist()}")
+    moved = sum(not c["stays"] for c in job["clampings"])                   # where only what holds the part changes, its place stays: not a clamping of its own
+    print(f"{name}: {moved} clamping{'s' * (moved > 1)}{', held in two ways' * (moved < len(job['clampings']))}, {total:.1f} min of cutting and tool changes, block {(hi - lo).round(0).tolist()}")
     print("\n".join(rows))
     for b in bad:
         print("  FAIL ", b)
