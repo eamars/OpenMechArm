@@ -776,7 +776,19 @@
       "sort_asc": true,
       "sort_field": "Reference"
     },
-    "bus_aliases": {},
+    "bus_aliases": {
+      "POWER": [
+        "TRUNK_IN",
+        "AMPS_RAW",
+        "FUSED",
+        "VSUP",
+        "RON",
+        "BST",
+        "SW",
+        "RAMP",
+        "FB"
+      ]
+    },
     "connection_grid_size": 50.0,
     "drawing": {
       "dashed_lines_dash_length_ratio": 12.0,
