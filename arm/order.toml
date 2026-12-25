@@ -219,21 +219,20 @@ adds = []
 do = "Check every joint's zero with its zero pin once more, and store it. Then each joint from stop to stop: the printed dummies by hand; real joints slowly under power, or by hand with the brake opened by command and the arm held"
 adds = []
 [[step]]
-do = "The two camera posts onto the middle of the base plate's side edges, two screws each"
-adds = ["base camera post, open side", "base camera post, open side, column",
-        "base camera post, upper arm's side", "base camera post, upper arm's side, column"]
+do = "Each camera first alone on the bench, at a computer. The wider lens in place of its own, turned until the picture is sharp at the distance it will look at: the wrist's at about 130 mm, the others' at about 0.8 m. Then, soldered to its board, two thin wires for the trigger, to F and G, while S between them stays empty, and the resistor that pulls F up to the camera's own voltage: where on the board that is fetched, the first camera shows. The wrist camera gets its two wires on the arm, where they already lie"
+adds = []
 [[step]]
-do = "If a wrist camera is wanted: its bracket onto the flange's ear, over the camera's wires in their slot"
-adds = ["camera bracket", "camera bracket, foot", "camera bracket, web 1", "camera bracket, web 2"]
+do = "The two printed camera posts onto the middle of the base plate's side edges, two M3 x 10 each, without thread glue, which cracks the plastic"
+adds = ["base camera post*"]
 [[step]]
-do = "The camera onto its bracket, 12 mm in front of it: that room stays free for a board. Then its plug, which goes in sideways"
-adds = ["camera, wired, room for a board behind it", "camera, wired, spacer 1", "camera, wired, spacer 2", "camera, wired", "camera, wired, lens", "camera, wired, USB plug"]
+do = "If a wrist camera is wanted: its printed bracket onto the flange's ear, over the camera's wires in their slot, which come up through the window beside its foot. Two M3 x 10, without thread glue"
+adds = ["camera bracket*"]
 [[step]]
-do = "The four cameras onto the yoke and the posts, each with its own cable: the base's two along the plate, the shoulder's two down the yoke and through the base joint with the trunk. Then each camera's place is measured, and again whenever it or its mount has been off: nothing brings it back to the same place"
-adds = ["base camera, open side", "base camera, open side, lens", "base camera, open side, neck",
-        "base camera, upper arm's side", "base camera, upper arm's side, lens", "base camera, upper arm's side, neck",
-        "shoulder camera, open side", "shoulder camera, open side, lens", "shoulder camera, open side, neck",
-        "shoulder camera, upper arm's side", "shoulder camera, upper arm's side, lens", "shoulder camera, upper arm's side, neck"]
+do = "The camera's trigger first: its two wires soldered to F and G on the camera's board. Then the camera onto the bracket's seat, on its head, its USB plug up and away from the bracket; the software turns the picture. Four M2.5 x 8 through its inner four holes, 28 mm apart: they cut their own thread into the plastic, so no thread glue, and only until the board lies firm. The outer four carry nothing: the frame they sit in is made to break off, and it stays on. The room behind the camera stays free for a board. Last its plug"
+adds = ["camera, wired*"]
+[[step]]
+do = "The four other cameras: the base's two onto their posts, held like the wrist camera, on their heads, four M2.5 x 8 each; the shoulder's two onto the yoke. Each with its own cable, the base's two along the plate, the shoulder's two down the yoke and through the base joint with the trunk. Their triggers: the shoulder's two share one plug with 2 pins, on the T board there, two wires in each contact; the base's two go into the control board's plug with 6. Then each camera's place is measured, and again whenever it or its mount has been off: nothing brings it back to the same place"
+adds = ["base camera, *", "shoulder camera, *"]
 [[step]]
 apart = "tool"
 do = "A tool plate, made up once for each tool. Holes clean and free of oil. Three balls into their holes in epoxy, each pressed to the bottom. Three shoulder screws, thread glue on them, 1.5 N·m and no more: the shoulder stands on a narrow ring of aluminium, and its height counts. The pad board is made ready first: the drop of solder that names the tool, on bridge A for the gripper, for other tools by the pad board's page; then its wires, put in from the tool's side, soldered on the side of the pads and cut to 0.8 mm there; a cable tie through its two holes round them, its head on the tool's side at the hole beside E. Now the meter, as later nobody gets there: the three measurements on the pad board's page (Hardware/boards/pad-board/README.md), and from each pad to its pin in the plugs at the wires' other end. Then it is glued onto its ledge, the two printed lines at its edge over the edges of the slot, its wires out through the slot. No glue and no solder on the gold pads. For the gripper it is not glued in yet, as the motor's screws lie under it. The tool's earth lug onto the thread in the lobe beside the slot, on the tool's side: M3 x 10 with two wide washers under its head"
