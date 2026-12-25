@@ -229,10 +229,10 @@ adds = []
 do = "The two printed camera posts onto the middle of the base plate's side edges, two M3 x 10 each, without thread glue, which cracks the plastic. The two are not alike, each belongs to its side"
 adds = ["base camera post*"]
 [[step]]
-do = "If a wrist camera is wanted: its printed bracket onto the flange's ear, over the camera's wires in their slot. They come up through the window beside its foot, the four with their plug and the trigger's two still bare. Two M3 x 10, without thread glue"
+do = "If a wrist camera is wanted: its printed bracket onto the flange's ear, over the camera's wires in their slot. It slides on from outside: the wires come up through the slot between its two screws, which is open at the foot's end. Two M3 x 10, without thread glue"
 adds = ["camera bracket*", "wires, through the bracket's window, to the camera", "wires, to the wrist camera's trigger"]
 [[step]]
-do = "The camera's trigger first: its two wires soldered to F and G on the camera's board. From now on the bracket comes off only after they are unsoldered, as they run through its window. Then the camera onto the bracket's seat, on its head, its USB plug up and away from the bracket; the software turns the picture. Four M2.5 x 8 through its inner four holes, 28 mm apart: they cut their own thread into the plastic, so no thread glue, and only until the board lies firm. The outer four carry nothing: the frame they sit in is made to break off, and it stays on. The room behind the camera stays free for a board. Last its plug"
+do = "The camera's trigger first: its two wires soldered to F and G on the camera's board. The bracket still comes off later without unsoldering them, outwards, as it went on. Then the camera onto the bracket's seat, on its head, its USB plug up and away from the bracket; the software turns the picture. Four M2.5 x 8 through its inner four holes, 28 mm apart: they cut their own thread into the plastic, so no thread glue, and only until the board lies firm. The outer four carry nothing: the frame they sit in is made to break off, and it stays on. The room behind the camera stays free for a board. Last its plug"
 adds = ["camera, wired*"]
 [[step]]
 do = "The four other cameras: the base's two onto their posts, held like the wrist camera, on their heads, four M2.5 x 8 each; the shoulder's two onto the yoke. Each with its own cable. At the base a cable tie round each post's column holds that camera's USB cable and its trigger's two wires. Both USB cables and the open side's trigger go down over the base plate's edge and lie on the bench; that trigger goes round behind the plate and up over its rear edge to the control board, the other side's stays on the plate. The shoulder's two cables go down the yoke and through the base joint with the trunk. Their triggers: the shoulder's two share one plug with 2 pins, on the T board there, two wires in each contact; the base's two go into the control board's plug with 6. Then each camera's place is measured, and again whenever it or its mount has been off: nothing brings it back to the same place"
@@ -268,9 +268,12 @@ adds = ["fixed camera", "fixed camera, mast",
 [[step]]
 do = "The touch probe's holder: the plate every holder has, onto the two thin posts on the base plate, its open side away from the arm. Two M8 x 25 from above, thread glue on them, 12 N·m. It may stand 1 mm off"
 adds = []
+screws = ["touch probe's holder, plate to its posts"]
 [[step]]
 do = "A holder for each tool that waits on the bench, beside the arm. Two M8 x 25 up through the foot into its posts, thread glue on them, only finger-tight. The plate onto the posts with two more, its open side away from the two bench holes of the foot. Set it down on the flat bench top, so that foot and plate line up, then tighten all four, 12 N·m. The four screws are alike, and each head sits down on metal: 17 mm of screw in the post under the plate, 21 over the foot"
 adds = []
+screws = ["tools' holders, plate and foot to the posts"]
 [[step]]
 do = "Each holder in its place, open side towards the arm (the angles are in sim/apps/tool_change.toml). Two Ø9 holes through the bench top, the foot as the template, a steel strip under them, two M8 x 50 from above, 12 N·m, no glue yet: the same strip, the same screws and the same second round after the first weeks as under the base plate. Then the touch probe measures where the holder stands, and again whenever it has been moved. The first change of each tool is driven slowly, a hand on the stop button"
 adds = []
+screws = ["tools' holders to the bench"]
