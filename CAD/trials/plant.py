@@ -31,9 +31,9 @@ LONGEST = 900                       # seconds for one check
 
 @lru_cache
 def sources():
-    """What the copy is made of: all that git keeps or would keep, but EYOU's own files, which no check here needs."""
+    """What the copy is made of: all that git keeps or would keep, but of EYOU's own files only what the simulated joints read."""
     names = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=REPO, capture_output=True, text=True, encoding="utf-8", check=True).stdout.splitlines()
-    return [n for n in names if not n.startswith("Hardware/vendor/") and (REPO / n).is_file()]
+    return [n for n in names if (not n.startswith("Hardware/vendor/") or n.endswith(".eds")) and (REPO / n).is_file()]
 
 
 def fresh(copy):

@@ -444,3 +444,61 @@ old = "FOOT_CORNER = 12.0"
 new = "FOOT_CORNER = 3.0"
 draw = true
 says = "shoulder bracket: tier D"
+[[mistake]]
+check = "CAD/gripper/try_gripper.py"
+what = "the pad board goes in before the screws it covers"
+file = "arm/order.toml"
+old = 'adds = ["tool plate*"]'
+new = 'adds = ["tool plate*", "pad board*"]'
+also = [{ file = "arm/order.toml", old = 'adds = ["gripper, motor", "pad board*"]', new = 'adds = ["gripper, motor"]' }]
+says = "motor to the tool plate: pad board is in the way of a key"
+# --- sim/limits_check.py: the shoulder held against gravity
+[[mistake]]
+check = "sim/limits_check.py"
+what = "\"switch on\" does not mind that the shoulder's zero is in doubt"
+file = "Firmware/control/core/link.c"
+old = "return control_switch_on(false);"
+new = "return control_switch_on(true);"
+says = "FAIL  stretched out with 2 kg and a wrong zero"
+[[mistake]]
+check = "sim/limits_check.py"
+what = "\"switch on\" does not mind that nobody has felt gravity"
+file = "Firmware/control/core/control.c"
+old = "gravity_says() != ZERO_AGREES && !weak"
+new = "gravity_says() == ZERO_IN_DOUBT && !weak"
+says = "FAIL  stretched out with 2 kg and a board that says nothing"
+[[mistake]]
+check = "sim/limits_check.py"
+what = "a person cannot switch the arm on weak either"
+file = "Firmware/control/core/link.c"
+old = "return control_switch_on(true);"
+new = "return control_switch_on(false);"
+says = "FAIL  weak as it is then, the arm holds itself"
+[[mistake]]
+check = "sim/limits_check.py"
+what = "the arm is ready before gravity has been asked"
+file = "Firmware/control/core/control.c"
+old = "now.state == LOOKING && !gravity_waits()"
+new = "now.state == LOOKING"
+says = "FAIL  stretched out with 2 kg, and gravity is heard late"
+[[mistake]]
+check = "sim/limits_check.py"
+what = "a job can switch the arm on weak"
+file = "Software/link.py"
+old = 'if what == "switch on weak":'
+new = "if False:"
+says = "FAIL  a job leaves it at that and says the same"
+[[mistake]]
+check = "sim/limits_check.py"
+what = "the shoulder gets all its torque while its zero is in doubt"
+file = "Firmware/control/core/limits.c"
+old = " && (j != GRAVITY_JOINT || gravity_says() == ZERO_AGREES)"
+new = ""
+says = "FAIL  a zero of J2 that is off by 15 degrees"
+[[mistake]]
+check = "sim/limits_check.py"
+what = "the watch does not mind gravity"
+file = "Firmware/control/watch/watch.c"
+old = "more(j, back, may->back) && !down_agrees()"
+new = "false && !down_agrees()"
+says = "FAIL  J2's zero is wrong, and the leader gives it its 66 N·m all the same and stands"
