@@ -36,6 +36,8 @@ The stop holds only with these set in the drive (`arm/arm.toml`, J2):
 
 **The worst case is a 66 that is not taken back.** Then a runaway into the rear stops winds the gear to 150 % of what it takes, and 172 % if the gear lost nothing. Going slower does not help, as the motor's push does it. So the controller lowers the limit on the way back, reads it back by -95°, and stops the arm if it is not there.
 
+**What these limits do not cover: a wrong zero at the rear.** Controller and watch both go by the angle the joint says. If that is wrong by about 15° or more, the shoulder can meet its rear stops with the 66 still on. The cure is not a mechanical one: the angle is to be compared with gravity, as the boards on the links feel it, before the 66 is allowed.
+
 ## What the stop takes
 
 With the corrected sum: the elbow at every angle, each hit followed until it is over, the worse of the two rings either way, rubber 30 % softer or harder than assumed.
