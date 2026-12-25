@@ -48,6 +48,13 @@ TLV9001 = 5
 [no_logic]                  # these have no such pin: transistors, lights in optocouplers and relays, and what takes 3.3 V as high whatever feeds it
 parts = ["AO3400A", "AO3422", "BSS138", "LTV-217", "KAQY214A", "BTT6010-1ERA", "100nF", "BAT54S", "74LVC1G14", "serial out"]
 
+[can]                       # our CAN parts: the leg they send from, the one that silences them, and the volts from which such a leg is high: 0.7 of its 3.3 (TI's data sheets). On every board something has
+TCAN1042HV = { send = 1, silent = 8, high = 2.31 }      # to keep them quiet until a program runs, whatever is listed below: the chip starts with its pull-down on, and a low at "send" holds the line
+ISO1042 = { send = 2, high = 2.31 }
+
+[gate]                      # gives high as long as one of its inputs is high
+74LVC1G332 = { takes = [1, 3, 6], gives = 4, high = 2.0 }
+
 [no_pin]                    # what the firmware asks of the chip that needs no pin of the module's edge
 ports = ["port_kept", "port_keep", "port_restart", "port_drop", "port_broken"]
 

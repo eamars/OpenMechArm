@@ -6,6 +6,7 @@ Run:  python Firmware/pins.py          all boards, in seconds; then every board 
 Looked at, for each pin: that the chip can do there what it has to; that it leads through the board to the right leg of the right part, and on to the right plug; that a resistor gives it the level it has to
 rest at while no program runs, and no other; that a low reaches it in spite of the chip's fault E9; that the part it meets works at 3.3 V; and that no pin is wired of which the firmware knows nothing.
 The same for the inputs of the part that measures. For the firmware: that everything it asks of the chip has its pin. And for the board's page: that its table names the same pins, not what it says of each.
+On every board of ours, whatever pins.toml says of its pins: that each CAN part is kept quiet while its processor starts.
 
 The circuit comes from the schematic. That the copper is the same is for Hardware/boards/check.py. Needs KiCad 10. Not seen here: whether a part's symbol has its legs where the part has them.
 """
@@ -50,7 +51,7 @@ def ohms(value):
 
 
 class Circuit:
-    """One board: part = {"U3": what it is}, net = {("U3", "1"): the net at that leg}, legs = {net: [("U3", "1"), ...]}, rails = nets that feed something."""
+    """One board: part = {"U3": what it is}, net = {("U3", "1"): the net at that leg}, legs = {net: [("U3", "1"), ...]}, rails = nets that feed something, drives = legs that a part drives by itself."""
 
     def __init__(self, board):
         from check import kicad
@@ -59,7 +60,7 @@ class Circuit:
         text = {e[0]: e[1:] for e in said((OUT / f"{board}.net").read_text(encoding="utf-8"))[1:]}
         value = lambda e, key: next((x[1] for x in e if x[0] == key and len(x) > 1), "")
         self.part = {value(c[1:], "ref"): value(c[1:], "value") for c in text["components"]}
-        self.net, self.called, self.rails = {}, {}, {"GND"}
+        self.net, self.called, self.rails, self.drives = {}, {}, {"GND"}, set()
         for n in text["nets"]:
             name, nodes = value(n[1:], "name"), [x[1:] for x in n[1:] if x[0] == "node"]
             for x in nodes:
@@ -67,6 +68,8 @@ class Circuit:
                 self.net[at], self.called[at] = name, value(x, "pinfunction").removesuffix(f"_{at[1]}")
                 if value(x, "pintype").startswith("power_"):
                     self.rails.add(name)
+                if value(x, "pintype").split("+")[0] in ("output", "tri_state", "open_collector", "open_emitter"):
+                    self.drives.add(at)
         self._sort()
 
     def _sort(self):
@@ -82,7 +85,7 @@ class Circuit:
     def changed_over(self, a, b):
         """The same board with the wires of two legs changed over."""
         other = object.__new__(Circuit)
-        other.part, other.called, other.rails, other.net = self.part, self.called, self.rails, {**self.net, a: self.net[b], b: self.net[a]}
+        other.part, other.called, other.rails, other.drives, other.net = self.part, self.called, self.rails, self.drives, {**self.net, a: self.net[b], b: self.net[a]}
         other._sort()
         return other
 
@@ -225,6 +228,36 @@ def check(text, its, circuit):
     return out
 
 
+def at_rest(text, circuit, ref, leg):
+    """V at a leg of a part while no processor runs, held by resistors to the part's own supply against the processors' pull-downs. 0 where another part drives it: that part decides then, not the resistor."""
+    net, supply, weak = circuit.net[ref, str(leg)], circuit.net[ref, str(text["logic"][circuit.part[ref]])], text["chip"]["pull_down"]
+    if net in circuit.rails:
+        return SUPPLY if net == supply else 0.0
+    near = {n: k for n, k in circuit.near(net).items() if k < weak}
+    legs = [at for n in near if n not in circuit.rails for at in circuit.legs[n]]
+    if circuit.drives & set(legs) or supply not in near:
+        return 0.0
+    down = sum(circuit.part[r] == text["module"]["name"] for r, _ in legs) / weak + sum(1 / k for n, k in near.items() if n in circuit.rails and n != supply)
+    return SUPPLY / (1 + down * near[supply])
+
+
+def quiet(text, circuit):
+    """How many CAN parts a board has, and [(which, what is wrong)]: each has to be kept quiet until a program runs, at its silent leg, at its sending one, or by a gate before that."""
+    out, parts = [], sorted({ref for (ref, _), name in circuit.called.items() if name.startswith("CANH")} | {ref for ref, value in circuit.part.items() if value in text["can"]})
+    for ref in parts:
+        if (its := text["can"].get(circuit.part[ref])) is None:
+            out.append((f"{circuit.part[ref]} ({ref})", "nobody has said by which of its legs this CAN part is kept quiet"))
+            continue
+        ways = [(f"its {name} leg", its["high"], ref, its[name]) for name in ("silent", "send") if name in its]
+        ways += [(f"leg {leg} of the gate {g}", gate["high"], g, leg) for g, value in circuit.part.items() if (gate := text["gate"].get(value)) and circuit.net[g, str(gate["gives"])] == circuit.net[ref, str(its["send"])]
+                 for leg in gate["takes"]]
+        rest = [(name, at_rest(text, circuit, r, leg), high) for name, high, r, leg in ways]
+        if not any(volt >= high for _, volt, high in rest):
+            out.append((f"{circuit.part[ref]} ({ref})", "nothing keeps this CAN part quiet while its processor starts, and it would hold the line. One of these has to be held high by a resistor: " +
+                        ", ".join(f"{name} ({volt:.1f} V, high from {high:.1f})" for name, volt, high in rest)))
+    return len(parts), out
+
+
 def asked(program):
     """Everything a program asks of the chip: the port_... that its sources call. What stands in for the chip on the PC does not count."""
     from build import PROGRAMS
@@ -256,7 +289,7 @@ def on_page(text, its):
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     text = tomllib.loads((HERE / "pins.toml").read_text(encoding="utf-8"))
-    names = sorted({its["board"] for its in text["processor"]})
+    names = sorted(p.parent.name for p in BOARDS.glob("*/*.kicad_pro"))
     with ThreadPoolExecutor() as pool:
         circuits = dict(zip(names, pool.map(Circuit, names)))
     if sys.argv[1:] == ["list"]:
@@ -268,8 +301,13 @@ def main() -> int:
             for m in its.get("measures", []):
                 print(f"  in {m['n']}      {word(m):52}{'':25}{m['way']}")
         return 0
-    bad = tried = 0
-    missed = []
+    found = {name: quiet(text, circuit) for name, circuit in circuits.items()}
+    bad, tried, missed = sum(len(wrong) for _, wrong in found.values()), 0, []
+    for name, (_, wrong) in found.items():
+        for at, what in wrong:
+            print(f"FAIL  {name}, {at}: {what}")
+    if not bad:
+        print(f"pass  all {sum(n for n, _ in found.values())} CAN parts are kept quiet while their processor starts. {len(names)} boards looked through")
     for its in text["processor"]:
         circuit = circuits[its["board"]]
         wrong = check(text, its, circuit) + ports(text, its) + on_page(text, its)
