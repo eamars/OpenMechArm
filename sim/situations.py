@@ -23,12 +23,21 @@ SHOULDER = 1
 GOES_IN = 0.3                   # degrees beside its zero at which a simulated pin still goes in: a real one fits its slot more closely, but no person moves the simulated link by hand
 
 
+def heard(arm, board):
+    """Both, once the board has said how the arm stands, and after its set-up whether the zeros can be right. Whoever gets the arm may ask that at once."""
+    began, link = arm.clock.now, board.link
+    while link.report is None or link.state != "asleep" and link.zero == "not known":
+        assert arm.clock.now - began < 2.0, "the board does not say how the arm stands"
+        arm.clock.run(0.005)
+    return arm, board
+
+
 def at_rest():
     from tool_change import REST_DEG
     arm = Arm(start=REST_DEG)
     board = Board(arm)
     arm.power(48.0)
-    return arm, board
+    return heard(arm, board)
 
 
 def with_a_wrong_zero(zero=-18.0, pose=(0.0, -40.0, 75.0, 0.0, 40.0, 0.0)):
@@ -39,7 +48,7 @@ def with_a_wrong_zero(zero=-18.0, pose=(0.0, -40.0, 75.0, 0.0, 40.0, 0.0)):
     arm.power(48.0)
     arm.clock.run(2.2)
     board.set_up()
-    return arm, board
+    return heard(arm, board)
 
 
 def taking(name="hotend", says="shutting the hotend's lock ring", after=1.1):

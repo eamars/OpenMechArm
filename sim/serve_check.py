@@ -40,10 +40,12 @@ def say(good, line):
 
 
 class Client:
-    """Somebody with the address and nothing else. The server runs beside it, as fast as the simulated arm goes."""
+    """Somebody with the address and nothing else. The server runs beside it, as fast as the simulated arm goes: how far that gets between two requests is chance, and no verdict may hang on it.
+    stands() = whether the arm's time stands still."""
 
     def __init__(self, server):
-        self.server = server
+        self.server, self.stands, turn = server, lambda: False, server.turn
+        server.turn = lambda: None if self.stands() else turn()
         self.runs = threading.Thread(target=server.run, daemon=True)
         self.runs.start()
 
@@ -59,14 +61,16 @@ class Client:
     def arm(self, wait=0):
         return self.sends("GET", f"{ARM}?wait={wait}")[1]
 
+    def ended(self):
+        """The arm's state as soon as nothing goes on any more."""
+        while (its := self.arm(30))["doing"]:
+            pass
+        return its
+
     def asks(self, what, **how):
         """Has it done and waits for the end: "" or why not."""
         status, got = self.sends("POST", f"{ARM}/{what}", how)
-        if status != 200:
-            return got["error"]["message"]
-        while (its := self.arm(30))["doing"]:
-            pass
-        return its["went_wrong"]
+        return got["error"]["message"] if status != 200 else self.ended()["went_wrong"]
 
     def ends(self):
         self.server.ends = True
@@ -141,17 +145,19 @@ def nothing_wrong_is_taken():
 def it_is_stopped():
     client = Client(serve.simulated(0))
     good = not client.asks("set-up", who="a check") and not client.asks("switch-on", who="a check")
+    client.stands = lambda: client.server.hand.link.report["moves"]     # on its way, for as long as it takes to ask for the next two things
     status, begun = client.sends("POST", f"{ARM}/move", {"joint": "J1", "by": -60, "who": "a check"})
     held = []
-    waits = threading.Thread(target=lambda: held.append(client.arm(30)))
+    waits = threading.Thread(target=lambda: held.append(client.ended()))
     waits.start()
-    while not client.arm()["moves"]:
+    while not (now := client.arm())["moves"] and now["doing"]:
         time.sleep(0.02)
     second = client.sends("POST", f"{ARM}/move", {"joint": "J2", "by": -5})
-    stopped = client.asks("stop", who="somebody else")
-    waits.join(30)
-    now = client.arm()
-    say(good and status == 200 and "turning J1" in begun["doing"] and second[0] == 409 and not stopped and now["arm"] == "stopped" and held and not held[0]["doing"],
+    stops = client.sends("POST", f"{ARM}/stop", {"who": "somebody else"})
+    client.stands = lambda: False
+    now = client.ended()
+    waits.join()
+    say(good and status == 200 and "turning J1" in begun["doing"] and second[0] == 409 and stops[0] == 200 and not now["went_wrong"] and now["arm"] == "stopped" and held and not held[0]["doing"],
         f"stopped on its way, while another one waits for the end of it: {now['arm']}, {now['why']}; what waited is answered")
     again = [client.asks("stop"), client.asks("stop")]
     log = client.sends("GET", serve.LOG)[1]
@@ -160,7 +166,7 @@ def it_is_stopped():
     fields = set(serve.ENTRY) >= {k for e in log["log"] for k in e}
     part = client.sends("GET", f"{serve.LOG}?after={numbers[-2]}")[1]["log"]
     early = [e for e in log["log"] if e.get("arm") == "ready" and e["why"]]
-    say(again == ["", ""] and not early and numbers == list(range(1, log["next"])) and ("somebody else", f"{ARM}/stop") in asked and any("cut short" in e["went_wrong"] for e in last) and fields and len(part) == 1,
+    say(again == ["", ""] and not early and numbers == list(range(1, log["next"])) and ("somebody else", f"{ARM}/stop") in asked and any("cut short" in e["went_wrong"] for e in last) and fields and part[:1] == log["log"][-1:],
         f"a stop may be said again; the log has {len(numbers)} entries without a gap and says who stopped it: {last[0]['went_wrong'] if last else 'nothing'}")
     client.ends()
 
@@ -194,8 +200,10 @@ def the_page():
     while sends("GET", serve.SIMULATED)[1]["being_made"]:
         time.sleep(0.1)
     there, pin = client.arm(), client.asks("take-zero", joint="J2", pin_is_in=True)
-    say(set(known) == set(situations.SITUATIONS) and no[0] == 400 and begun[0] == 200 and meanwhile[0] in (200, 503) and there["joints"]["J2"]["doubt"] == "in doubt" and "40° to go, down" in pin,
-        f"the simulated arm can be put into {len(known)} situations, and its zero pin goes in only where a real one would: {pin}")
+    doubt = there["joints"]["J2"]["doubt"]
+    say(set(known) == set(situations.SITUATIONS) and no[0] == 400 and begun[0] == 200 and meanwhile[0] in (200, 503) and doubt == "in doubt",
+        f"the simulated arm can be put into {len(known)} situations. Asked at once, one with a wrong zero says of J2: {doubt or 'nothing'}")
+    say("40° to go, down" in pin, f"its zero pin goes in only where a real one would: {pin}")
     client.ends()
 
 
