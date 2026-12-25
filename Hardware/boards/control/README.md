@@ -41,7 +41,7 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 - **CAN:** three ISO1042, each with a gate on its transmit wire.
 - **Power side of the three:** one isolated, regulated 5 to 5 V converter for 300 mA or more. The module hears whether it gives its 5 V.
 - **Gates:** one OR gate with three inputs a line (SN74LVC1G332): the data, the first processor's "no", the watch's "no". Pull-ups say "no" until told otherwise.
-- **The watch's "yes"** is a pin that keeps changing, every 0.125 ms, by its main loop and never by a timer. Two capacitors, a double diode, a resistor and a Schmitt inverter turn it into "open". It shuts 0.9 to 3.7 ms after the pin stops, at high or at low (`python Hardware/boards/control/watch.py`).
+- **The watch's "yes"** is a pin that keeps changing, every 0.125 ms, by its main loop and never by a timer. Two capacitors, a double diode, a resistor and a Schmitt inverter turn it into "open". It opens within 1 ms and shuts 0.9 to 3.7 ms after the pin stops, at high or at low (`python Hardware/boards/control/watch.py`). One pause of 0.5 ms does no harm; every one that long would.
 - **Once shut, it stays shut until a person resets.** The watch reads back how the gates stand and falls silent when they shut without its wish. No part does this: a latch could stick unseen.
 - **Signals:** optocouplers. A signal that is there means "go"; none means "stop".
 - **The gap:** no copper on any layer between the two sides, as wide as the isolating parts themselves. Only those parts and the three resistors of the check below cross it, and the board says so in print.
@@ -90,7 +90,7 @@ It has no way to send on any line.
 
 ## Tried at every start
 
-Before a joint is switched on, in this order. For steps 3 to 6 the first processor sends, on each line, a message that no joint listens to.
+Before a joint is switched on, in this order. For steps 3 to 6 the first processor sends, on each line, a message that asks nothing of a joint. The 48 V has to be on: a message that nobody acknowledges is not heard by the watch either.
 
 | Step | Done | Pass |
 |---|---|---|
