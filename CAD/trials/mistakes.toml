@@ -502,3 +502,159 @@ file = "Firmware/control/watch/watch.c"
 old = "more(j, back, may->back) && !down_agrees()"
 new = "false && !down_agrees()"
 says = "FAIL  J2's zero is wrong, and the leader gives it its 66 N·m all the same and stands"
+
+# --- sim/change_check.py: the arm changes its tools, and moves that end at a touch
+
+[[mistake]]
+check = "sim/change_check.py ends_at"
+what = "the control board does not mind the probe's touch"
+file = "Firmware/control/core/control.c"
+old = "return tool.touches;"
+new = "return false;"
+says = "FAIL  the probe goes down at 10 mm/s"
+
+[[mistake]]
+check = "sim/change_check.py ends_at"
+what = "a touch that was none ends the search"
+file = "Firmware/control/core/control.c"
+old = "now.sure = now.until != UNTIL_PROBE || tool.touches;"
+new = "now.sure = true;"
+says = "FAIL  its wire is misread for 3 ms"
+
+[[mistake]]
+check = "sim/change_check.py ends_at"
+what = "the forearm board does not tell of the probe's touch"
+file = "Firmware/forearm-board/forearm.c"
+old = "now.present = PRESENT_IS_TOUCHES;"
+new = "now.present = PRESENT_IS_SHUT;"
+says = "FAIL  the probe goes down at 10 mm/s"
+
+[[mistake]]
+check = "sim/change_check.py ends_at"
+what = "a search for a touch may be as fast as any path"
+file = "Firmware/control/core/control.c"
+old = "until == UNTIL_PROBE ? TOUCH_STEP : "
+new = ""
+says = "FAIL  a search at more than 20 mm/s"
+
+[[mistake]]
+check = "sim/change_check.py board_at"
+what = "J6 gets the lock ring's torque anywhere"
+file = "Firmware/control/core/control.c"
+old = " || !now.at_holder || path_moves()"
+new = " || path_moves()"
+says = "FAIL  away from a holder J6"
+
+[[mistake]]
+check = "sim/change_check.py board_at"
+what = "a path at a holder counts as tried"
+file = "Firmware/control/core/control.c"
+old = "tested && !now.at_holder ? ANY_STEP"
+new = "tested ? ANY_STEP"
+says = "FAIL  at a holder a path is too fast"
+
+[[mistake]]
+check = "sim/change_check.py not_a"
+what = "a computer can say again and again that the arm is at a holder"
+file = "Firmware/control/core/control.c"
+old = "if (tool.state == TOOL_LOOSE) {"
+new = "if (false) {"
+says = "FAIL  a tool with its ring open"
+
+[[mistake]]
+check = "sim/change_check.py not_a"
+what = "points of a quick path are still run once the arm is at a holder"
+file = "Firmware/control/core/link.c"
+old = "now.holds = false;                                  // points that wait"
+new = "// points that wait"
+says = "FAIL  points of a quick path"
+
+[[mistake]]
+check = "sim/change_check.py hangs_on"
+what = "the board takes the arm for being at a holder wherever it goes"
+file = "Firmware/control/core/rule.c"
+old = "<= HOLDER_NEAR;"
+new = "<= 1e6f;"
+says = "FAIL  a program that does not look"
+
+[[mistake]]
+check = "sim/change_check.py hangs_on"
+what = "the change does not look whether the tool stayed in its holder"
+file = "Software/change.py"
+old = 'if not (yield from self._until(lambda: self.state == "none", SOON)):'
+new = "if False:"
+says = "FAIL  the ring is open, and the tool comes along"
+
+[[mistake]]
+check = "sim/change_check.py in_the_way"
+what = "nobody minds what the bare flange comes down on"
+file = "Firmware/control/core/control.c"
+old = "if (IN_THE_WAY[j] != 0 && "
+new = "if (false && "
+says = "FAIL  the arm's own lock ring is shut"
+
+[[mistake]]
+check = "sim/change_check.py in_the_way"
+what = "the change does not mind how high the tool lies"
+file = "Software/change.py"
+old = "if abs(high) > BESIDE:"
+new = "if False:"
+says = "FAIL  the tool lies 4 mm too high"
+
+[[mistake]]
+check = "sim/change_check.py ring_jams"
+what = "the change does not mind how far the lock ring has turned"
+file = "Software/change.py"
+old = "if turned is not None and turned > TURN - EARLY + (PLAY if way > 0 else 0.0) and "
+new = "if turned is not None and "
+says = "FAIL  putting it back, the ring jams"
+
+[[mistake]]
+check = "sim/change_check.py ring_jams"
+what = "J6 turns back while it still presses at the ring"
+file = "Software/change.py"
+old = "if back:  "
+new = "if False: "
+says = "FAIL  taking it, the ring jams half way"
+
+[[mistake]]
+check = "sim/change_check.py too_hot"
+what = "the change does not mind how hot the tool is"
+file = "Software/change.py"
+old = "if its > most:"
+new = "if False:"
+says = "FAIL  a hot one stays on"
+
+[[mistake]]
+check = "sim/change_check.py too_hot"
+what = "the change asks for the heat only before it sets off"
+file = "Software/change.py"
+old = "why = (yield from self._is_cool(tool)) or (yield"
+new = "why = (yield"
+says = "FAIL  one that gets hot on the way"
+
+[[mistake]]
+check = "sim/change_check.py cut_off"
+what = "a change says it is done with the arm still in the holder"
+file = "Software/change.py"
+old = "if near:"
+new = "if False:"
+says = "FAIL  cut off as the ring's switch shut"
+
+# --- sim/bus_check.py: the computer's questions
+[[mistake]]
+check = "sim/bus_check.py"
+what = "the computer numbers its questions by what the board said last"
+file = "Software/link.py"
+old = "self._number = (self._number + 1) % 2**32"
+new = 'self._number = (self.report["asked"] + 1) % 2**32 if self.report else 1'
+says = "FAIL  a stop asked for right after something else"
+
+# --- sim/tool_check.py: the wire that tells of a tool
+[[mistake]]
+check = "sim/tool_check.py"
+what = "a tool is known as soon as the wire reads one in passing"
+file = "Firmware/forearm-board/forearm.c"
+old = "(comes ? PRESENT_KNOWN_MS : PRESENT_SETTLES_MS)"
+new = "(comes ? PRESENT_SETTLES_MS : PRESENT_SETTLES_MS)"
+says = "FAIL  with no tool on, the program tries whether the circuit refuses"
