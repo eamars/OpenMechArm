@@ -167,21 +167,21 @@ Page numbers are the PDF's, as in [`docs/joints.md`](../../joints.md). **U** = u
 | What a joint does when a safety input opens, 0x253B; reset by hand, 0x253C. No time is given for how long an input must be open | U 89, U 90 |
 | EC05, the same joint sizes: J1 ±175°, J2 ±120°, J3 ±150°, J4, J5, J6 ±175° | EC arms' sheet v1.1, page 2 |
 
-## The owner's turret
+## An earlier machine of the owner's
 
-Read only, in `C:\workspace\OpenAutoTurret`.
+Read only, in that project's own records.
 
-| Fact | File there |
+| Fact | Where it stands there |
 |---|---|
-| Yaw turns without end through a slip ring; CAN goes through it; the ring's drag budget is 0.3 N·m | `Hardware/HDP-001/HDP-001.md` |
+| Yaw turns without end through a slip ring; CAN goes through it; the ring's drag budget is 0.3 N·m | its hardware design page |
 | Camera links are not to cross the ring, which is to carry power, CAN and Ethernet; the computer goes onto the turning side | the same, "What crosses the slip ring" |
 | CAN FD through the ring only after a test | the same |
-| A yaw drive must command and report across more than one turn | `Hardware/HDP-001/servo-selection.md` |
-| The terminal block without names; labels, separate blocks, a fuse, a bus check before any command | `Firmware/docs/ADR-001/sources/SLIPRING_YAW_2026-09-28.md` |
-| Classic CAN at 1 Mbit/s to the yaw motor, feedback 1,000 a second | `Firmware/docs/ADR-001/sources/USER_HANDOFF.md`, and the note above |
-| Under-voltage on record, from the 5 V that came through the ring | `Firmware/docs/STATION_OPERATIONS.md` |
-| The ring makes the axis's resistance depend on the angle | `Firmware/config/turret_mixed.yaml`, a note at the yaw drive's limit |
-| Free turning, no counting of turns needed for the ring | `Firmware/docs/STATION_OPERATIONS.md` |
+| A yaw drive must command and report across more than one turn | its page on choosing the drive |
+| The terminal block without names; labels, separate blocks, a fuse, a bus check before any command | a record of the ring's wiring fault |
+| Classic CAN at 1 Mbit/s to the yaw motor, feedback 1,000 a second | its hand-over notes, and the record above |
+| Under-voltage on record, from the 5 V that came through the ring | its operating notes |
+| The ring makes the axis's resistance depend on the angle | its settings, a note at the yaw drive's limit |
+| Free turning, no counting of turns needed for the ring | its operating notes |
 | The name Moflon, or a part number | in none of its documents, lists or settings |
 
 ## Other arms

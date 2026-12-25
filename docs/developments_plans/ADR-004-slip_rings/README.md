@@ -115,7 +115,7 @@ The bore's tube turns with the output and ends just inside the joint's back ([`j
 
 | Signal | Rings it would pass | What is known | Not known |
 |---|---|---|---|
-| CAN, 1 Mbit/s | CAN tool: J6, and J4. CAN B: J4, and J1 | the turret ran classic CAN at 1 Mbit/s through its Moflon ring, 1,000 messages a second. Three rings add 0.4 Ω to each wire of a 60 Ω line (sum). A lost bit is sent again by CAN itself | how often a contact opens for an instant. Moflon gives noise as resistance only |
+| CAN, 1 Mbit/s | CAN tool: J6, and J4. CAN B: J4, and J1 | an earlier machine of the owner's ran classic CAN at 1 Mbit/s through its Moflon ring, 1,000 messages a second. Three rings add 0.4 Ω to each wire of a 60 Ω line (sum). A lost bit is sent again by CAN itself | how often a contact opens for an instant. Moflon gives noise as resistance only |
 | Safety line | J4, and J1. Not J6: it ends at J6's back | 0.12 A at most, as the wire list assumes. An open wire stops the joints behind it, and the fault waits for a reset by hand. So a contact that opens stops the arm: safe, but a stop for nothing | how short an opening EYOU's input ignores. On the first joint: open one wire for 0.1, 1 and 10 ms |
 | USB 2.0, 480 Mbit/s | J6, J4, J1 | Moflon gives no loss and no impedance, only an error rate, "10E-11". At the camera's 31 to 61 Mbit/s that is one damaged packet in 27 to 54 minutes if it means 1 in 10^11, and ten times as often if it means what it says (sum). The stack's test asks for no lost picture in an hour | whether the camera loses a picture for it |
 | The same, as a shape in the line | | with a guessed ring the signal stays at 297 to 307 mV with good parts and 184 to 235 with poor ones; 150 are asked (`python docs/developments_plans/ADR-004-slip_rings/usb-ring.py`). So the ring's shape does not decide; its contacts do | noise from the 24 V and 48 V rings beside the pair in one housing |
@@ -139,9 +139,9 @@ The bore's tube turns with the output and ends just inside the joint's back ([`j
 - **What would have to learn of a joint without a limit:** `limit` is read in `arm/kinematics.py`, `arm/buses.py`, `arm/wiring.py`, `sim/model.py`, `sim/bus_arm.py`, `sim/bus_check.py`, `sim/supply.py`, `sim/check.py`, `sim/apps/tool_change.py`, `toolpath/generate.py`, `toolpath/machine.py`, `CAD/travel.py` and `Firmware/control/describe.py`. `arm/kinematics.py` already takes a whole turn more or less as the same pose, where that brings a joint inside its limits; without a limit it would take the nearest. The controller would set no turning limit in that joint and count the turns itself. `arm/wiring.py` knows a ring at J1 only.
 - **J1 without its stop.** The stop is what keeps the arm out of the 45° behind the base. The stack puts the Jetson there, "where J1 never points", to keep the camera's line at 2.2 m. Without the stop nothing in the metal keeps the arm from sweeping round, and a runaway ends only with the emergency stop: within 0.65 s, which is 49° at J1's 75°/s (sum). So either the stop stays, and a ring at J1 buys only wire life it does not need, or the Jetson moves and the line grows to 3.4 m.
 
-## 7. The owner's turret
+## 7. An earlier machine of the owner's
 
-Its yaw axis turns without end through a Moflon ring. Read in `C:\workspace\OpenAutoTurret`; which Moflon part it is, is written nowhere there.
+Its yaw axis turns without end through a Moflon ring. Read in that project's own records; which Moflon part it is, is written nowhere there.
 
 - **It carried** the yaw motor's 24 V, classic CAN at 1 Mbit/s, and the computer's 5 V.
 - **CAN came through:** the motor's 1,000 messages a second. One fault is on record, both CAN controllers stopping in the same instant; the owner puts it down to a motor at its end stop, the record does not prove it, and both shared the weak 5 V ([ADR-001](../ADR-001-hardware_stack/)). CAN FD is kept for a test of its own.
@@ -183,6 +183,6 @@ Its yaw axis turns without end through a Moflon ring. Read in `C:\workspace\Open
 | Whether a joint keeps its count of turns with the power off, and what it does when the count is full | the first joint on the bench |
 | How often a ring's contact opens, at J4's and J6's speeds | one ring on the bench, with CAN and a camera through it for an hour |
 | How many of the long ways through the air J4's limit forces | the path generator run with J4's limit taken off: a change to its inputs, not done here |
-| Which Moflon part the turret has | the owner |
+| Which Moflon part that machine has | the owner |
 
 Every figure's source: [`facts.md`](facts.md).
