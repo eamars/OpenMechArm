@@ -29,7 +29,7 @@ import looked
 import mounts
 import order
 import solids
-from screws import SCREWS, SHORT, WASHER
+from screws import HOLDERS, SCREWS, SHORT, WASHER
 
 KEY_LONG = 90.0             # an ordinary hex key's long arm with the hand on it
 TAP = (28.0, 16.0)          # how far an ordinary short tap (M3: 56 mm in all) stands out of its hole, and the room its holder takes behind that
@@ -292,7 +292,7 @@ def loose(_):
     bolted, said = {n for m in mounts.MOUNTS for n in m[1]}, [n for h in listed for n in h["things"]]
     kinds = {s["name"]: s["kind"] for f in solids.bought_items.FITTINGS for s in solids.bought_items.shapes(f)}
     firm = [(n, s, _box(s, .3)) for n in [*solids.parts(), *solids.joints()] if not n.endswith("cover") for s in all_[n]]
-    wrong = order.faults(list(all_), [g[0] for g in SCREWS])
+    wrong = order.faults(list(all_), [*(g[0] for g in SCREWS), *HOLDERS])
     for name, kind in kinds.items():
         if kind not in ("box", "cylinder") or name in bolted or name in said:
             continue

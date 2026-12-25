@@ -4,7 +4,7 @@ Run:  python arm/bom.py
 
 One line of BOM.csv is one exact product under one SKU. Its last column, "drawn as", says which drawn part or which shapes of
 the simulation it stands for: a name counts for all that start with it. This checks that everything drawn has its line,
-every line's shapes exist, what is made or printed has a drawing or says that it has none, that the motors are those of arm/arm.toml, that the screws are as many as CAD/fasteners.py counts
+every line's shapes exist, what is made or printed has a drawing or says that it has none, that the motors are those of arm/arm.toml, that the screws are as many as CAD/fasteners.py counts and each in one step's bag
 with a quarter more to buy, and that the wires are as long as arm/wiring.py cuts them. Then it says what has no product yet.
 "to buy" is the number to type in the shop: where the unit is "pack of 100", it counts packs.
 """
@@ -99,6 +99,7 @@ def check(bom):
         bad.append(f"motors: the BOM has {listed}, arm/arm.toml has {dict(motors)}")
 
     # the screws
+    import fasteners
     count, grade = screws()
     have = {}
     for r in bom:
@@ -116,6 +117,7 @@ def check(bom):
         elif grade[size, long, head] != "any" and float(strong) < float(grade[size, long, head]):
             bad.append(f"{r['sku']}: class {grade[size, long, head]} is needed")
     bad += [f"{r['sku']} is on the BOM and nowhere on the arm" for r, _ in have.values()]
+    bad += fasteners.kits()[1]             # each is in the bag of one step
 
     # the wires
     need, wires = metres(), defaultdict(list)

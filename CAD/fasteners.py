@@ -29,18 +29,27 @@ import fit
 import mounts
 import order
 import solids
-from screws import HEAD_HIGH, SCREWS, STEEL, weight
+from screws import HEAD_HIGH, HOLDERS, SCREWS, STEEL, weight
 
 SOLD = [5, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40]        # lengths, mm
 HEADS = {5.5: "cap", 7.0: "cap", 10.0: "cap", 13.0: "cap"}      # by head Ø, as in screws.py: socket head cap screws throughout
 SETTLED = ("converter", "T board carrier", "wire clamp, shoulder bracket's foot", "base camera post", "camera bracket")        # things whose real size is in arm/bought.toml; every other small screw is a first value
 UNDER_HEAD = {"wire clamp": 4.0, "trunk T": 4.0, "earth lug": 0.8, "camera yoke": 4.0, "T board carrier": 4.0, "control board, standoff": 11.6}      # mm under the head where the outline says more (assumed)
 THROUGH = ("control board, standoff",)     # under these heads lies also the board that stands on it: 1.6 more than the thing itself is high
-HOLDER = [(25, 4, "tools' holders, plate and foot to the posts"), (50, 2, "tools' holders to the bench")]        # length, how many in each
-M3_MORE = [(10, 4, "T boards at shoulder and elbow, into their printed carriers"), (6, 24, "ring lugs onto the terminals of the T boards and the forearm board"),
-           (6, 4, "the gripper's motor onto its tool plate")]       # length, how many
-CAMERAS = (8, 4, "the cameras on their printed mounts, through the four inner holes of each")          # M2.5, as those holes are 2.8 wide: length, how many each
-PROBE_HOLDER = (25, 2, "the touch probe's holder, plate to its posts")
+OTHERS = [           # screws of neither list: (size, length, how many in each, what for, the things of arm/bought.toml that take so many each)
+    ("M3", 10, 2, "T boards at shoulder and elbow, into their printed carriers", ("T board, shoulder", "T board, elbow")),
+    ("M3", 10, 4, "forearm board onto its standoffs", ("forearm board",)),
+    ("M3", 6, 6, "ring lugs onto the terminals of the T boards and the forearm board", ("T board, base", "T board, shoulder", "T board, elbow", "forearm board")),
+    ("M3", 6, 4, "the gripper's motor onto its tool plate", ("gripper, motor",)),
+    ("M3", 10, 10, "the gripper's pinion, six, and its body, four, onto the motor", ("gripper, body",)),
+    ("M3", 20, 2, "the gripper's stops for its jaws", ("gripper, body",)),
+    ("M3", 10, 2, "the gripper's rails into its body", ("gripper, rail +", "gripper, rail -")),
+    ("M3", 10, 4, "the gripper's jaws onto their carriages", ("gripper, finger +", "gripper, finger -")),
+    ("M3", 20, 1, "the gripper's springs, in the jaw", ("gripper, spring +", "gripper, spring -")),
+    ("M3", 10, 1, "the gripper's springs, in the body", ("gripper, spring +", "gripper, spring -")),
+    ("M3", 10, 2, "the gripper's board onto its body", ("gripper, board",)),
+    ("M2.5", 8, 4, "the cameras on their printed mounts, through the four inner holes of each",         # those holes are 2.8 wide
+     ("camera, wired", "base camera, open side", "base camera, upper arm's side", "shoulder camera, open side", "shoulder camera, upper arm's side", "fixed camera"))]
 FINE = 0.05         # mm: how finely the thickness under a head is measured, and how far a drawn outline is trusted
 
 
@@ -97,15 +106,11 @@ def listed():
     for name, size, long, head, _, part, _, count, circle, *_ in SCREWS:
         yield size, long, HEADS[head], "any" if part.endswith("cover") else "12.9", count, name, name
     holders = len(tomllib.loads((Path(__file__).resolve().parents[1] / "sim" / "apps" / "tool_change.toml").read_text(encoding="utf-8"))["holders"]["at"])
-    for long, each, what in HOLDER:
-        yield "M8", long, "cap", "12.9", holders * each, what, what
-    long, each, what = PROBE_HOLDER
-    yield "M8", long, "cap", "12.9", each, what, what
-    for long, count, what in M3_MORE:
-        yield "M3", long, "cap", "any", count, what, what
-    long, each, what = CAMERAS
-    cameras = len(tomllib.loads((Path(__file__).resolve().parents[1] / "arm" / "bought.toml").read_text(encoding="utf-8"))["camera"])
-    yield "M2.5", long, "cap", "any", each * cameras, what, what
+    for what, (long, each, at_every) in HOLDERS.items():
+        yield "M8", long, "cap", "12.9", each * (holders if at_every else 1), what, what
+    for size, long, each, what, things in OTHERS:
+        for thing in things:
+            yield size, long, "cap", "any", each, what, thing
     held = defaultdict(int)
     for thing, _, size, sold, head, _, _, _, _, first in mount_screws():
         held[size, sold, head, thing.split(",")[0] + (" (first value)" if first else ""), thing] += 1
@@ -114,17 +119,19 @@ def listed():
 
 
 def kits():
-    """One bag for each step that takes screws: [(the step's number, what is done, {(size, length, head, class): how many})]."""
-    every = list(listed())
-    out = []
+    """One bag for each step that takes screws: [(the step's number, what is done, {(size, length, head, class): how many})]; and what is in no bag, or in two."""
+    every, known = list(listed()), list(fit.everything()[0])
+    out, bags = [], defaultdict(int)
     for i, step in enumerate(order.steps(), 1):
-        bag = defaultdict(int)
-        for size, long, head, grade, count, _, key in every:
-            if key in step.get("screws", []) or key in step.get("adds", []):
+        bag, now = defaultdict(int), {*step.get("screws", []), *order._names(step, known)}
+        for k, (size, long, head, grade, count, _, key) in enumerate(every):
+            if key in now:
                 bag[size, long, head, grade] += count
+                bags[k] += 1
         if bag:
             out.append((i, step["do"], dict(bag)))
-    return out
+    return out, [f"{count} x {size} x {long}, {what} ({key}): in {bags[k] or 'no'} bag{'s' * (bags[k] > 1)}, as {'that many steps fit' if bags[k] else 'no step of arm/order.toml fits'} it"
+                 for k, (size, long, _, _, count, what, key) in enumerate(every) if bags[k] != 1]
 
 
 def _by(row):
@@ -135,12 +142,13 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     every = list(listed())
     if sys.argv[1:] == ["kits"]:
-        bags = kits()
+        bags, astray = kits()
         for i, do, bag in bags:
             print(f"{i:>3}  {'; '.join(f'{n} x {size} x {long} {head} {grade}' for (size, long, head, grade), n in sorted(bag.items(), key=lambda b: _by(b[0])))}")
             print(f"     {do[:150]}")
         print(f"{sum(n for _, _, bag in bags for n in bag.values())} screws in {len(bags)} bags")
-        return 0
+        print(*(f"FAIL  {a}" for a in astray), sep="\n", end="")
+        return int(bool(astray))
     rows = defaultdict(list)
     for size, long, head, grade, count, what, _ in every:
         rows[size, long, head, grade].append((count, what))

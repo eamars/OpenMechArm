@@ -20,7 +20,7 @@ the wrist camera's bracket in that camera's (arm/bought.toml). A spacer stands o
   .. upper arm's side        Printed standing, with a brim
   camera bracket             on the ear of the tool flange, two screws: a plate behind the camera and a foot, one strip with a bend in it. Printed standing on
                              the plate's lower edge, the picture's height upright: so every wall stands, and the layers run along the bend. The camera's wires come up through
-                             the window beside the foot
+                             the slot in the foot
   board spacer 4, 10         round, under the board at the base and under the control board. Their chamfer goes to the metal: they may be no wider than 7
 
 The board's screws, M3 x 10, cut their own thread into the plastic, and so do a camera's four M2.5 x 8.
@@ -101,7 +101,8 @@ SHOULDERS, NECK = 23.0, 6.0                 # the plate goes down that far as wi
 WRIST_BACK, WRIST_ROOM = 4.4, 12.0          # the back of the wrist's camera; so much more behind it, over what is on its back, stays free for a board of our own
 STRIP = [(40.5, 11.0), (40.5, -11.0), (74.5, -20.8), (79.3, -15.2), (65.0, 10.0)]           # its foot and the slope down into the plate, in the frame "camera foot"
 STRIP_Z, EAR_SCREWS = (-0.3, 3.7), [(44.0, -7.5), (44.0, 7.5)]
-WINDOW = [(49.0, -5.0), (57.0, -5.0), (57.0, 2.6), (49.0, 5.0)]         # in the same frame; its upper side as it is printed leans by 45 degrees
+WIRES_OUT = [[(39.0, -2.6), (50.0, -2.6), (50.0, 0.9), (39.0, 4.0)], [(49.0, -5.0), (57.0, -5.0), (57.0, -1.1), (49.0, 1.2)]]      # in the same frame: a slot between
+# the two screws, open at the foot's end, and wider where the wires come up. So the bracket comes off with them in place. Its upper side as it is printed leans by 45 degrees
 
 
 def _place(name):
@@ -297,7 +298,8 @@ def bracket():
     s.add_box([CAMERA_HOLES - BOSS_IN, -SEAT, face - 1], [SEAT, SEAT, WRIST_BACK])          # on the foot's side the two bosses are one wall
     for a, b in holes:
         s.cut_cyl(a, b, TAP_CAMERA)
-    s.cut_solid(pf.prism([_at(foot, [x, y, STRIP_Z[0] - 3]) for x, y in WINDOW], foot[3], STRIP_Z[1] - STRIP_Z[0] + 3.5))
+    for outline in WIRES_OUT:
+        s.cut_solid(pf.prism([_at(foot, [x, y, STRIP_Z[0] - 3]) for x, y in outline], foot[3], STRIP_Z[1] - STRIP_Z[0] + 3.5))
     for x, y in EAR_SCREWS:
         _screw_hole(s, _at(foot, [x, y, STRIP_Z[0]]), [-v for v in foot[3]], 20.0)
     return s

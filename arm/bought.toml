@@ -1272,7 +1272,7 @@ box = [[40.5, -13.5, -0.3], [49.0, 11.0, 3.7]]
 printed = "camera bracket"
 mass = 0.001
 [[shape]]
-name = "camera bracket, slope"  # with a window past the ear's end, where the wires come up
+name = "camera bracket, slope"  # with a slot from the ear's side to past its end, through which the wires come up: so the bracket comes off without them
 on = "J6"
 fitted = "wired camera"
 frame = "camera foot"
@@ -1344,7 +1344,7 @@ name = "wires, through the bracket's window, to the camera"
 on = "J6"
 fitted = "wired camera"
 frame = "camera"
-wire = [[31.8, -17.8, -5.3], [28.8, -15.8, -7.0], [25.5, -14.7, -5.8], [22.8, -14.8, -1.6], [20.5, -19.8, -0.5], [9.0, -21.0, 1.5], [-5.0, -24.0, 2.4]]
+wire = [[31.8, -17.8, -5.3], [29.2, -14.8, -6.6], [26.6, -12.2, -5.0], [24.0, -12.3, -0.8], [20.5, -19.8, -0.5], [9.0, -21.0, 1.5], [-5.0, -24.0, 2.4]]
 thick = 2.1
 per_metre = 8.0
 [[shape]]
@@ -1352,7 +1352,7 @@ name = "wires, to the wrist camera's trigger"      # soldered into the camera's 
 on = "J6"
 fitted = "wired camera"
 frame = "camera"
-wire = [[22.8, -14.8, -1.6], [20.5, -20.5, -2.6], [0.0, -30.5, -1.0], [-14.0, -28.0, 1.0], [-20.8, -16.0, 2.0], [-20.8, -3.0, 3.0], [-17.0, 2.6, 3.0], [-15.0, 2.6, 3.4]]
+wire = [[24.0, -12.3, -0.8], [20.5, -20.5, -2.6], [0.0, -30.5, -1.0], [-14.0, -28.0, 1.0], [-20.8, -16.0, 2.0], [-20.8, -3.0, 3.0], [-17.0, 2.6, 3.0], [-15.0, 2.6, 3.4]]
 thick = 1.7
 per_metre = 4.0
 [[shape]]

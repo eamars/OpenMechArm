@@ -308,6 +308,14 @@ old = "speed_limit = 57.0"
 new = "speed_limit = 90.0"
 says = "FAIL  J3 into its stop"
 
+[[mistake]]
+check = "arm/bom.py"
+what = "screws that no step takes"
+file = "CAD/fasteners.py"
+old = '("forearm board",)'
+new = '("forearm bord",)'
+says = "in no bag"
+
 # --- the strength sums: CAD/loads.py, sim/dynamics.py, arm/sizing.py
 [[mistake]]
 check = "CAD/loads.py"
@@ -429,7 +437,7 @@ file = "CAD/screws.py"
 after = '"base joint to top plate"'
 old = "3.4, 12,"
 new = "3.4, 13,"
-says = "SCR-M3x10-CAP-12.9: 118 on the arm"
+says = "FAIL  SCR-M3x10-CAP-12.9: "
 [[mistake]]
 check = "arm/bom.py"
 what = "a thing that is drawn and not in the BOM"
