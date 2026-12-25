@@ -86,13 +86,30 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 
 ## 3. The wrist camera's way
 
-A whole USB cable fits through J1 to J3; from the forearm on only loose wires do. No arm we found sends USB inside through six joints: Kinova's Gen3 runs Ethernet inside, Universal Robots leads the cable outside and warns that turning the joints fully will damage it.
+**The camera's pair runs loose, without a screen, from the base to the wrist** (decided for the owner, 2026-12-26), and so do the shoulder cameras' through J1. No arm we found sends USB inside through six joints: Kinova's Gen3 runs Ethernet inside, Universal Robots leads the cable outside and warns that turning the joints fully will damage it.
 
-- **The wires fit.** The fullest bore is 35 % full; 45 % is allowed.
-- **The signal should get through, by our sum.** It arrives about 300 mV high; USB asks for 150 (`python docs/developments_plans/ADR-001-hardware_stack/usb-line.py`). With poor parts it is 200 to 240. A second reader put every assumption at its worst together and got 75 to 122, which fails. Noise from the motors is in none of these.
-- **So we stay on the good side:** a cable with 28 AWG data wires, and the Jetson right behind the base, where J1 never points. That is part of the design: it makes the line 2.2 m instead of 3.4.
+- **How:** the end of the camera's own cable comes from the Jetson, 0.3 m, to a plug behind the base. From there on it is four thin wires in a sleeve: the twisted pair and the camera's 5 V. The wrist's have one more plug beside the forearm board, so that the part that wears first comes out by itself.
+- **It has to be fast USB:** a camera sends 30 to 60 Mbit/s, and the slower kind carries 12.
+- **The wires fit.** The fullest bore is 38 % full; 45 % is allowed.
+- **The signal should get through, by our sum.** At worst it arrives 270 mV high, and 210 where the wires lie very unevenly; USB asks for 150 (`python docs/developments_plans/ADR-001-hardware_stack/usb-line.py`). With poor parts it is 190, but with poor parts and very uneven wires 138, which fails. For the earlier line, with a screen as far as the forearm, a second reader put every assumption at its worst together and got 75 to 122: that failed too.
+- **So we stay on the good side:** the Jetson stands right behind the base, where J1 never points. That makes the line 2.4 m instead of 3.6.
 - **Tried and dropped: a USB hub at the forearm,** to cut the line in two. The parts at the ends decide, not the length, so it would gain about 30 mV for one more board.
-- **What decides:** the wrist's wires are twisted 5,000 times on the bench anyway. A camera runs through them meanwhile, beside a loaded 48 V pair. Passed when it loses no picture in an hour before and after. Failed: car Ethernet, on the same wires. Its board goes behind the camera, on the camera's own four holes: 38 x 38 mm and 12 mm deep (estimate). The camera's holder keeps that room.
+
+**Why no screen**
+
+- **No part has to be found.** The pair is made of wires, sleeve and plugs that the arm has anyway. A thin cable whose screen is wound and not braided has not been found.
+- **The screen is the weak part of a cable that twists,** and once broken it protects no more without anyone seeing it. The CAN pairs on the arm have none for the same reason.
+- **The wires last about as long as such a cable if they slip in their sleeve, and far longer if they are gripped** ([`electrics.md`](../../electrics.md#wires)).
+
+**What it costs**
+
+- **Noise that hits both wires alike.** What hits them unequally the twist cancels: 8 mV are left of a jump of 1 V in 5 ns on the 48 V beside them. On both wires together the same jump puts 145 mV, so some 2 V would use up what the receiver allows (sum). What the joints really put on the 48 V is not known.
+- **Three more plugs made by hand,** behind the base.
+
+**What decides:** the bench. A camera runs through the bare pair at J1, beside a loaded 48 V pair and with the joints working, before and after 5,000 full swings. Passed when it loses no picture in an hour each time. If it does lose some:
+
+1. **A cable with a wound screen as far as the forearm.** The bores keep its room, so no metal changes.
+2. **Car Ethernet, on the same wires,** if the wrist's own part is to blame, which is bare either way. Its board goes behind the camera, on the camera's own four holes: 38 x 38 mm and 12 mm deep (estimate). The camera's holder keeps that room.
 
 ## 4. Cameras, lights, and what is recorded
 

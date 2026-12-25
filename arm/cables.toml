@@ -430,12 +430,19 @@ pins = ["Jetson's 3.3 V", "Jetson's 5 V", "Jetson's signal", "Jetson's 5 V", "Je
 used = [1, 6, 8, 10]                    # the pins that have a wire in our housing
 beside = "one row or one column beside, pins of the strip stand free, in plain sight; and the housing's pin 1 is marked. Looked at before the Jetson gets power"
 [[socket]]
-name = "wrist camera's plug, forearm"   # beside the forearm board, never on it: the USB cable from the Jetson ends here and the camera's four thin wires begin
+name = "wrist camera's plug, forearm"   # beside the forearm board, never on it: so that the wrist's wires, which wear first, come out by themselves
 side = "control"
 plug = "Micro-Fit 3.0, wire to wire"
 pins = ["camera's 5 V", "USB data", "USB data", "zero"]
 missed = "the wrist camera is not there"
 alike = "nothing: there is only one"
+[[socket]]
+name = "cameras' plugs, base"          # behind the base: the end of the camera's own cable comes here from the Jetson, and the four thin wires begin
+side = "control"
+plug = "Micro-Fit 3.0, wire to wire"
+pins = ["camera's 5 V", "USB data", "USB data", "zero"]
+missed = "that camera is not there"
+alike = "noticed: each picture shows the other camera's place"
 [[socket]]
 name = "lock switch"                    # C and NO; on NC the arm would take an open ring for a shut one
 plug = "soldered"
@@ -538,6 +545,9 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 "USB hub" = { up = "Jetson's USB-C", "5 V" = "hub's 5 V", "USB 1" = "computer's USB", "USB 2" = "computer's USB", "USB 3" = "computer's USB", "USB 4" = "computer's USB" }
 "hub's converter" = { in = "Jetson's supply, branched off", out = "hub's 5 V" }
 "UPS's isolator" = { up = "isolator's USB" }
+"plug behind the base, wrist camera" = { in = "cameras' plugs, base", on = "cameras' plugs, base" }
+"plug behind the base, shoulder camera, open side" = { in = "cameras' plugs, base", on = "cameras' plugs, base" }
+"plug behind the base, shoulder camera, upper arm's side" = { in = "cameras' plugs, base", on = "cameras' plugs, base" }
 "plug beside the forearm board" = { in = "wrist camera's plug, forearm", on = "wrist camera's plug, forearm" }     # its two halves
 "wrist camera" = { USB = "camera", trigger = "camera's trigger holes" }
 "shoulder camera, open side" = { USB = "camera", trigger = "camera's trigger holes" }
@@ -569,7 +579,7 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 
 # On which part of the arm each stands, or how its name begins or ends. A joint's sockets are on the part before it
 [stands]
-"base and bench" = ["control board", "power box", "joint on the bench lead", "joint on the service lead", "serial adapter", "Jetson", "USB hub", "hub's converter", "UPS's isolator", "base camera", "mast's camera", "J1", "base", "base plate"]
+"base and bench" = ["plug behind the base", "control board", "power box", "joint on the bench lead", "joint on the service lead", "serial adapter", "Jetson", "USB hub", "hub's converter", "UPS's isolator", "base camera", "mast's camera", "J1", "base", "base plate"]
 "shoulder" = ["J2", "shoulder camera", "shoulder", "shoulder bracket"]
 "upper arm" = ["J3", "upper arm"]
 "forearm" = ["J4", "forearm board", "converter board", "plug beside the forearm board", "forearm"]
@@ -870,10 +880,20 @@ ends = ["USB hub", "Jetson"]
 wires = [["up.1", "USB-C.1"], ["up.2", "USB-C.2"], ["up.3", "USB-C.3"], ["up.4", "USB-C.4"]]
 is = "the hub's own cable"
 [[cable]]
+name = "wrist camera's lead"
+ends = ["Jetson", "plug behind the base, wrist camera"]
+wires = [["USB 2.1", "in.1"], ["USB 2.2", "in.2"], ["USB 2.3", "in.3"], ["USB 2.4", "in.4"]]
+is = "the end with the USB A plug of the cable that comes with the camera, cut to 0.3 m"
+[[cable]]
 name = "wrist camera's USB, to the forearm"
 line = "wrist USB, to the forearm"
-ends = ["Jetson", "plug beside the forearm board"]
-wires = [["USB 2.1", "in.1"], ["USB 2.2", "in.2"], ["USB 2.3", "in.3"], ["USB 2.4", "in.4"]]
+ends = ["plug behind the base, wrist camera", "plug beside the forearm board"]
+wires = [["on.2", "in.2"], ["on.3", "in.3"]]
+[[cable]]
+name = "wrist camera's 5 V, to the forearm"
+line = "wrist camera's 5 V, to the forearm"
+ends = ["plug behind the base, wrist camera", "plug beside the forearm board"]
+wires = [["on.1", "in.1"], ["on.4", "in.4"]]
 [[cable]]
 name = "wrist camera's USB"
 line = "wrist USB, to the camera"
@@ -885,15 +905,35 @@ line = "wrist camera's 5 V"
 ends = ["plug beside the forearm board", "wrist camera"]
 wires = [["on.1", "USB.1"], ["on.4", "USB.4"]]
 [[cable]]
+name = "shoulder camera's lead, open side"
+ends = ["Jetson", "plug behind the base, shoulder camera, open side"]
+wires = [["USB 3.1", "in.1"], ["USB 3.2", "in.2"], ["USB 3.3", "in.3"], ["USB 3.4", "in.4"]]
+is = "the end with the USB A plug of the cable that comes with the camera, cut to 0.3 m"
+[[cable]]
 name = "shoulder camera's USB, open side"
 line = "shoulder cameras' USB"
-ends = ["Jetson", "shoulder camera, open side"]
-wires = [["USB 3.1", "USB.1"], ["USB 3.2", "USB.2"], ["USB 3.3", "USB.3"], ["USB 3.4", "USB.4"]]
+ends = ["plug behind the base, shoulder camera, open side", "shoulder camera, open side"]
+wires = [["on.2", "USB.2"], ["on.3", "USB.3"]]
+[[cable]]
+name = "shoulder camera's 5 V, open side"
+line = "shoulder camera's 5 V, open side"
+ends = ["plug behind the base, shoulder camera, open side", "shoulder camera, open side"]
+wires = [["on.1", "USB.1"], ["on.4", "USB.4"]]
+[[cable]]
+name = "shoulder camera's lead, upper arm's side"
+ends = ["USB hub", "plug behind the base, shoulder camera, upper arm's side"]
+wires = [["USB 1.1", "in.1"], ["USB 1.2", "in.2"], ["USB 1.3", "in.3"], ["USB 1.4", "in.4"]]
+is = "the end with the USB A plug of the cable that comes with the camera, cut to 0.3 m"
 [[cable]]
 name = "shoulder camera's USB, upper arm's side"
 line = "shoulder cameras' USB"
-ends = ["USB hub", "shoulder camera, upper arm's side"]
-wires = [["USB 1.1", "USB.1"], ["USB 1.2", "USB.2"], ["USB 1.3", "USB.3"], ["USB 1.4", "USB.4"]]
+ends = ["plug behind the base, shoulder camera, upper arm's side", "shoulder camera, upper arm's side"]
+wires = [["on.2", "USB.2"], ["on.3", "USB.3"]]
+[[cable]]
+name = "shoulder camera's 5 V, upper arm's side"
+line = "shoulder camera's 5 V, upper arm's side"
+ends = ["plug behind the base, shoulder camera, upper arm's side", "shoulder camera, upper arm's side"]
+wires = [["on.1", "USB.1"], ["on.4", "USB.4"]]
 [[cable]]
 name = "base camera's USB, open side"
 ends = ["Jetson", "base camera, open side"]

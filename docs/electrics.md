@@ -58,23 +58,24 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 - **Bends:** 6 to 8 mm radius where a bundle lies flat over a bore's mouth, 10 mm elsewhere.
 - **A bore may be 45 % full.** The common 40 % is for long pipes with bends.
 - **Life asked: 5,000 full swings,** in the sum and in the twist test alike. No cable maker found rates a cable for this much twist: the best, [igus' CFROBOT8.PLUS](https://www.igus.com/product/CFROBOT8_PLUS), stands 360° per metre each way, five million times. So the wires are loose and the test decides.
-- **The USB cables through J1 to J3 have a wound screen, not a braided one,** 2.5 mm across at most. A braid cannot give way when the cable twists: by the sum it lasts 500 to 800 full swings at J1 and J3. A wound screen keeps out less noise; past the forearm the camera's pair has none at all. **Proposed, not decided: no screen from the base on.** By sum the signal arrives as strong as through the cable, and the pair's twist cancels nearly all that the 48 V beside it throws in (`python docs/developments_plans/ADR-001-hardware_stack/usb-line.py`). No special cable would be needed. What the joints really put on the 48 V only the bench shows, so both go through the twist test.
+- **The cameras' USB runs without a screen from the base on,** as twisted pairs of the same thin wires, each with its 5 V in a sleeve (decided for the owner, 2026-12-26). The signal arrives about as strong as through a cable, by sum, and no special cable has to be found. Noise that hits both wires alike is the risk, and only the bench shows it ([why, with figures](developments_plans/ADR-001-hardware_stack/README.md#3-the-wrist-cameras-way)).
+- **The way back is a cable with a wound screen,** 2.5 mm across at most: a braid cannot give way when the cable twists. The bores keep its room, and `python arm/wiring.py` checks that.
 - **CAN pairs are twisted, not screened, on the arm.** A screen is the first thing to break when a cable twists. They start at the control board on the base plate, so none runs beside the mains.
 
 **Does a joint's turning twist its wires too much?** No, by sum, at none of the six. J4 comes nearest, in a print with something in the way. How far the joints turn: `python sim/turns.py`. How long wires last: `python arm/wiring.py` and [`jobs.py`](developments_plans/ADR-004-slip_rings/jobs.py), good to a factor of ten at best.
 
 | Joint | Free length | Twist at the end of travel | Full swings, 5,000 asked | Hardest everyday job, how often | Print with something in the way, how often | Verdict |
 |---|---|---|---|---|---|---|
-| J1 | 109 mm | 1,422° per metre | 5,310, the USB cables; 12,704 the others | 135,000 | 44,000 | enough, with the wound screen |
+| J1 | 109 mm | 1,422° per metre | 12,841 | 624,000 | 343,000 | enough |
 | J2 | 132 mm | 697° | 26,209 | 512,000 | 20,000 | enough |
-| J3 | 116 mm | 1,293° | 7,074, the USB cable; 18,362 the others | 313,000 | 23,000 | enough, with the wound screen |
+| J3 | 116 mm | 1,293° | 18,362 | 369,000 | 226,000 | enough |
 | J4 | 124 mm | 1,371° | 32,063 | 73,000 | 180 | enough, held before their bend |
 | J5 | 114 mm | 939° | 10,688 | 49,000 | 1,900 | enough |
 | J6 | 135 mm | 1,259° | 9,390 | 46,000 | 2,400 | enough |
 
 - **Why J4:** such a print turns it a whole turn back 234 times in three hours.
 - **A bend that turns wears wires more than the twist does.** So a printed clamp in wrist bracket 1's hole holds J4's before their 6 mm bend. Held only behind it they would last 7,600 full swings, and 40 such prints. The clamp has to grip: wires that turn in it bend as before.
-- **Thin wires in a sleeve may slip:** a clamp that holds only the sleeve lets them turn on past it, into the next bends. Gripped they last 18,000 full swings or more at every joint. Turning on for another 40 mm (assumed) they last 4,800 at J1, 6,800 at J4 and 7,500 or more at the others. That is the safety line, and the camera's wires past the forearm. So the safety line goes through J1's twist test in its sleeve.
+- **Every hold in `arm/wiring.toml`, `[bore]`, has to grip the wires themselves,** not only a sleeve over them. Those are the safety line's and the cameras'. Gripped, these thin wires last 18,000 full swings or more at every joint. If they turn on inside the sleeve, 40 mm past the clamps (assumed), they come into the next bends: 4,900 full swings at J1, 6,800 at J4 and 7,500 or more at the others. In everyday jobs that is still plenty. In a print with something in the way J4's would last some 40 prints instead of 180.
 
 ## Data
 
@@ -147,7 +148,7 @@ an unknown one. The joints' 48 V is never touched. If the line opens while the a
 - **Nothing brings a camera back to the same place.** Two screws hold it. Its place is measured after it is mounted, and again whenever it or its mount has been off.
 - **The yoke must be metal when it is made.** Printed, it shakes as slowly as the arm does.
 - **To train a policy** takes a wrist view and a fixed view, 15 to 30 pictures a second, on the same clock as the joints. A Wi-Fi camera cannot give that.
-- **A camera on the arm belongs to the computer, not to the arm:** it gets its 5 V and its data from there and touches neither the arm's metal nor its supply: a printed holder, and plastic between camera and screw on the metal yoke. So it needs no USB isolator. The wrist's wires pass the forearm in a plug of their own, off the board, and wear a sleeve from there on.
+- **A camera on the arm belongs to the computer, not to the arm:** it gets its 5 V and its data from there and touches neither the arm's metal nor its supply: a printed holder, and plastic between camera and screw on the metal yoke. So it needs no USB isolator. The wrist's wires pass the forearm in a plug of their own, off the board, and wear a sleeve all the way.
 - **While the 48 V is on, nothing earthed hangs on the computer:** no monitor, no bare debug probe. The network is the way in, and a USB isolator in the cable is the way for a probe. The control board looks for it, and the arm does not start while something is there. Why: ADR-001, section 1.
 
 ## Our own boards

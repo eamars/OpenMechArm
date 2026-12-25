@@ -28,7 +28,8 @@ def ring(ohm, long, farad):
 def high(parts, at, kind):
     """mV at the camera with rings at these joints. The cable is cut in two by a ring at J1, the loose pair in three by rings at J4 and J6."""
     wire, farad, sent = {"good": (0.32, 5e-12, 400.0), "poor": (0.255, 8e-12, 360.0)}[parts]
-    near, pair, _ = usb.lengths()
+    near, pair = usb.lengths()
+    near += usb.LEAD
     one = ring(*RINGS[kind])
     cable = lambda metres: usb.line(90, 2.3, wire, 1.5, 0.002, metres)
     loose = lambda metres: usb.line(95, 1.7, 0.42, 1.8, 0.001, metres)

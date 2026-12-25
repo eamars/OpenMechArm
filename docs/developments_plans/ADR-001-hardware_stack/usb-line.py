@@ -1,13 +1,14 @@
-"""Does USB 2.0 high speed reach the wrist camera? A sum over the way there: thin cable, plugs, and the loose pair of wires through the wrist.
+"""Does USB 2.0 high speed reach the wrist camera? A sum over the way there: the end of the camera's own cable, plugs, and the loose pair of wires through the arm.
 
-Run:  python docs/developments_plans/ADR-001-hardware_stack/usb-line.py          a second
+Run:  python docs/developments_plans/ADR-001-hardware_stack/usb-line.py          two seconds
 
 480 Mbit/s of random bits are sent through the line's own losses and echoes. Printed: how high the signal still stands in the middle of the
-worst bit, against the 150 mV that USB 2.0 asks at the receiver. Not in it: noise from the 48 V wires and the motors, and the camera's own faults.
-Good parts: a cable with 28 AWG data wires, 5 pF at each end, a full 400 mV sent. Poor parts: 30 AWG, 8 pF, 360 mV. Every plug 1 pF. All assumed.
-The verdict is for good parts; poor ones show how much there is in hand.
+worst bit, against the 150 mV that USB 2.0 asks at the receiver. The loose pair's impedance changes every 6 to 25 cm with what lies beside it: the worst
+of twelve such ways counts. Good parts: 5 pF at each end, a full 400 mV sent. Poor parts: 8 pF, 360 mV. Every plug 1 pF. All assumed.
+The verdict is for good parts and 90 to 110 ohm; the others show how much there is in hand.
 
-Then the same with the screened cable ending at the base and the loose pair running all the way, and what a step on the 48 V beside a bare pair does to it.
+Then the same with the way back, a cable with a screen as far as the forearm; and what a step on the 48 V beside a bare pair does to it. What the joints
+really put on the 48 V is not known, nor what a noise does that hits both wires alike.
 """
 
 import sys
@@ -20,6 +21,7 @@ import bought  # noqa: E402
 import wiring  # noqa: E402
 
 ASKED = 150.0                                       # mV, USB 2.0's receiver
+LEAD = 0.3                                          # m of the camera's own cable, from the Jetson to the plug behind the base (arm/cables.toml)
 BIT, STEPS, N = 1 / 480e6, 32, 2 ** 14
 LIGHT, MU, COPPER = 2.998e8, 4e-7 * np.pi, 5.8e7
 f = np.fft.rfftfreq(N, BIT / STEPS)
@@ -61,18 +63,18 @@ def eye(*way, end=90.0, sent_mv=400.0):
 
 
 def lengths():
-    """Metres of cable to the forearm and of loose pair to the camera, from arm/wiring.toml; and how much more with the Jetson beside the power box."""
+    """Metres of loose pair from the plug behind the base to the forearm, and on to the camera, from arm/wiring.toml."""
     text, items = wiring.load(), bought.shapes(())
     line = {w["name"]: w for w in text["line"]}
     cut = lambda name: sum(mm for *_, mm in wiring.pieces(line[name], text, items)) / 1000
-    return cut("wrist USB, to the forearm"), cut("wrist USB, to the camera"), (wiring.BENCH_TAIL - line["wrist USB, to the forearm"]["before"]) / 1000
+    return cut("wrist USB, to the forearm"), cut("wrist USB, to the camera")
 
 
-def bare(near, pair, stub, sent, wire, farad, low, high, tries=12):
-    """mV left, at worst and at best, when the pair runs loose from the base on and its impedance changes every 6 to 25 cm with what lies beside it."""
+def bare(near, pair, lead, sent, wire, farad, low, high, tries=12):
+    """mV left, at worst and at best: `lead` metres of the camera's own cable, a plug, and the loose pair with another plug at the forearm."""
     rng, plug, left = np.random.default_rng(3), across(1e-12), []
     for _ in range(tries if low != high else 1):
-        way, done, joined = [across(farad), line(90, 2.3, wire, 1.5, .002, stub), plug], stub, False
+        way, done, joined = [across(farad), line(90, 2.3, wire, 1.5, .002, lead), plug], 0.0, False
         while near + pair - done > .001:
             piece = min(near + pair - done, rng.uniform(.06, .25))
             way.append(line(rng.uniform(low, high), 1.7, .42, 1.8, .001, piece))
@@ -93,25 +95,26 @@ def beside(long, apart, rise):
 
 
 def main() -> int:
-    plug, failed = across(1e-12), False
-    near, pair, more = lengths()
-    for parts, wire, farad, sent in (("good", .32, 5e-12, 400.0), ("poor", .255, 8e-12, 360.0)):
-        ends = across(farad)
-        for where, cable in (("Jetson behind the base", near), ("Jetson beside the power box", near + more)):
-            for ohm in (80, 95, 110, 125):                              # the loose pair: 95 among other wires, 106 in free air
-                high = eye(ends, line(90, 2.3, wire, 1.5, .002, cable), plug, line(ohm, 1.7, .42, 1.8, .001, pair), plug, ends, sent_mv=sent)
-                failed |= parts == "good" and high <= ASKED
-                print(f"  {'pass' if high > ASKED else 'FAIL'}  {parts} parts, {where}, {cable + pair:.1f} m, loose pair of {ohm} ohm: {high:.0f} mV of {ASKED:.0f} asked")
-    stub = {w["name"]: w for w in wiring.load()["line"]}["wrist USB, to the forearm"]["before"] / 1000
-    print(f"Without a screen from the base on, {near + pair - stub:.1f} m of loose pair:")
-    for parts, wire, farad, sent in (("good", .32, 5e-12, 400.0), ("poor", .255, 8e-12, 360.0)):
-        for low, high in ((95, 95), (90, 110), (80, 125)):
-            worst, best = bare(near, pair, stub, sent, wire, farad, low, high)
-            print(f"        {parts} parts, {low} to {high} ohm along the way: {worst:.0f} to {best:.0f} mV of {ASKED:.0f} asked")
+    near, pair = lengths()
+    lead, more, plug, failed = LEAD, (wiring.BENCH_TAIL - 1000 * LEAD) / 1000, across(1e-12), False
+    good, poor = ("good", .32, 5e-12, 400.0), ("poor", .255, 8e-12, 360.0)
+    for parts, wire, farad, sent in (good, poor):
+        for where, cable in (("Jetson behind the base", lead), ("Jetson beside the power box", lead + more)):
+            for low, high in ((90, 110), (80, 125)):
+                worst, best = bare(near, pair, cable, sent, wire, farad, low, high)
+                counts = parts == "good" and high == 110
+                failed |= counts and worst <= ASKED
+                print(f"  {'pass' if worst > ASKED else 'FAIL' if counts else 'low '}  {parts} parts, {where}, {cable:.1f} m of cable and {near + pair:.1f} m of loose pair, "
+                      f"{low} to {high} ohm: {worst:.0f} to {best:.0f} mV of {ASKED:.0f} asked")
+    print("The way back, a cable with a screen as far as the forearm:")
+    for parts, wire, farad, sent in (good, poor):
+        high = [eye(across(farad), line(90, 2.3, wire, 1.5, .002, lead + near), plug, line(ohm, 1.7, .42, 1.8, .001, pair), plug, across(farad), sent_mv=sent) for ohm in (80, 95, 110, 125)]
+        print(f"        {parts} parts, Jetson behind the base: {min(high):.0f} to {max(high):.0f} mV")
+    print("Beside a 48 V wire that jumps by 1 V:")
     for apart in (2.2, 6.0):
         for rise in (5e-9, 20e-9):
-            two, both = beside(near + pair - stub, apart, rise)
-            print(f"        1 V in {rise * 1e9:.0f} ns on a 48 V wire {apart} mm beside it: {two:.1f} mV between the two wires, {both:.0f} mV on both")
+            two, both = beside(near + pair, apart, rise)
+            print(f"        in {rise * 1e9:.0f} ns, {apart} mm away: {two:.1f} mV between the two wires, {both:.0f} mV on both")
     print("Verdict:", "FAIL" if failed else "pass")
     return int(failed)
 

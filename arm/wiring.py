@@ -51,7 +51,7 @@ def load(folder=HERE):
 
 
 def lines(text, stretch=None, fitted=()):
-    return [w for w in text["line"] if w.get("fitted") in (None, *fitted) and (stretch is None or stretch in w.get("through", []))]
+    return [w for w in text["line"] if w.get("fitted") in (None, *fitted) and w.get("unless") not in fitted and (stretch is None or stretch in w.get("through", []))]
 
 
 def bundle(stretch, fitted=(), folder=HERE):
@@ -233,7 +233,7 @@ def whole(text, say):
 def check(fitted=(), folder=HERE):
     """[(passes, what was looked at, sentence)]"""
     import bought
-    text, items, out = load(folder), bought.shapes(fitted, folder), []
+    text, items, out = load(folder), bought.shapes(tuple(f for f in fitted if f in bought.OPTIONS), folder), []
     arm = tomllib.loads((Path(folder) / "arm.toml").read_text(encoding="utf-8"))
     catalogue = tomllib.loads((Path(folder) / "joints.toml").read_text(encoding="utf-8"))
     joints, kinds = {j["name"]: dict(j, spec=catalogue[j["model"]]) for j in arm["joint"]}, text["kind"]
@@ -375,14 +375,14 @@ def pieces(w, text, items):
 def table(fitted=()):
     import bought
     text, items = load(), bought.shapes(fitted)
-    print(f"{'line':<30}{'wire':<16}{'no.':>3}  {'fuse':<13}{'from':<22}{'to':<15}{'cut each':>8}")
+    print(f"{'line':<41}{'wire':<16}{'no.':>3}  {'fuse':<13}{'from':<22}{'to':<15}{'cut each':>8}")
     for w in lines(text, fitted=fitted):
         if w.get("on_board"):
-            print(f"{w['name']:<30}{'on the board':<16}{'':>3}  {w['fuse']:<13}")
+            print(f"{w['name']:<41}{'on the board':<16}{'':>3}  {w['fuse']:<13}")
             continue
         for i, (a, b, mm) in enumerate(pieces(w, text, items)):
             head = (w["name"], w["kind"], w["count"], w.get("fuse", "-")) if i == 0 else ("", "", "", "")
-            print(f"{head[0]:<30}{head[1]:<16}{head[2]:>3}  {head[3]:<13}{a:<22}{b:<15}{math.ceil(mm / 10) * 10:>5.0f} mm")
+            print(f"{head[0]:<41}{head[1]:<16}{head[2]:>3}  {head[3]:<13}{a:<22}{b:<15}{math.ceil(mm / 10) * 10:>5.0f} mm")
 
 
 def main() -> int:
@@ -391,7 +391,7 @@ def main() -> int:
         table(("wired camera",))
         return 0
     failed = 0
-    for fitted in ((), ("tool plate", "wired camera"), ("slip ring",)):
+    for fitted in ((), ("tool plate", "wired camera"), ("slip ring",), ("cable with a screen",)):
         print(" + ".join(fitted) or "nothing fitted")
         found = check(fitted)
         failed += sum(not ok for ok, *_ in found)

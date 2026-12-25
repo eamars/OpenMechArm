@@ -35,7 +35,7 @@ copper = 0.095
 outside = 0.84
 strand = 0.08
 skin = "teflon"
-[kind."USB cable"]          # thin USB 2.0 cable with 28 AWG data wires; its copper is not looked at
+[kind."USB cable"]          # thin USB 2.0 cable with 28 AWG data wires; its copper is not looked at. The way back only
 copper = 0.3
 outside = 3.2
 strand = 0.08
@@ -97,11 +97,13 @@ returns = ["control side's return"]
 "GH 1.25" = 1.0             # CAN, safety line (JST)
 "ZH 1.5" = 1.0              # the cameras' own socket: S4B-ZR, four pins (JST)
 "tool contact" = 1.0        # one small spring pin
+"Micro-Fit 3.0" = 2.0        # the cameras' plugs behind the base and beside the forearm board, for wires this thin (judged)
 "ring lug M3" = 15.0        # all 48 V on the T boards and the forearm board, under M3 x 6 (judged, for 16 AWG)
 "Mini-Fit 4.2, two side by side" = 12.0      # all 24 V on the forearm board, latching: 9 A a pin (the maker's listing), not counted twice. One wire forks into both
 "lever terminal" = 32.0     # WAGO 221-413, three ways: the T at J1, J2 and J3, one for plus and one for return
 
 # ---- the wires. steady and peak = A in each wire; peak may differ per stretch
+#   fitted = only with this option, unless = not with it ("cable with a screen": the cameras' way back);  in_sleeve = a clamp may hold the sleeve and not the wire
 #   feeds, calls = the joints it powers or talks to;  whole = not cut at the joints it passes;  signal = a pulse pair, neither power nor bus
 [[line]]
 name = "48 V trunk"
@@ -245,7 +247,49 @@ count = 1
 to_its_lug = true           # as long as plug and lug stand apart in arm/bought.toml, along the edges
 plugs = ["GH 1.25"]
 [[line]]
-name = "wrist USB, to the forearm"      # from the Jetson, right behind the base. It ends in a plug off the forearm board, never on it
+name = "wrist USB, to the forearm"      # the twisted pair alone. It starts at a plug behind the base, where the end of the camera's own
+                                        # cable comes from the Jetson, and ends in a plug beside the forearm board, never on it
+unless = "cable with a screen"
+side = "control"
+kind = "28 AWG Teflon"
+in_sleeve = true
+count = 2
+through = ["bench", "J1", "J2", "J3"]
+whole = true
+twist = 18.0
+from = "plug behind the base"
+before = 100.0
+[[line]]
+name = "wrist camera's 5 V, to the forearm"
+unless = "cable with a screen"
+side = "control"
+kind = "28 AWG Teflon"
+in_sleeve = true
+count = 2
+through = ["bench", "J1", "J2", "J3"]
+whole = true
+returns = "control side's return"
+fuse = "camera"
+steady = 0.2
+peak = 0.2
+from = "plug behind the base"
+before = 100.0
+plugs = ["Micro-Fit 3.0", "Micro-Fit 3.0"]
+[[line]]
+name = "wrist USB, sleeve to the forearm"   # over the pair and the 5 V
+unless = "cable with a screen"
+side = "control"
+kind = "sleeve"
+count = 1
+through = ["bench", "J1", "J2", "J3"]
+whole = true
+sheathed = true
+from = "plug behind the base"
+before = 100.0
+[[line]]
+name = "wrist USB, in a cable with a screen"      # the way back, should noise get into the bare pairs (docs/electrics.md): the bores keep its room.
+                                        # From the Jetson, right behind the base, to the plug beside the forearm board
+fitted = "cable with a screen"
 side = "control"
 kind = "USB cable"
 count = 1
@@ -255,7 +299,7 @@ sheathed = true
 from = "Jetson"
 before = 300.0
 [[line]]
-name = "wrist USB, to the camera"    # the twisted pair alone: a whole cable does not fit J4 and J5
+name = "wrist USB, to the camera"    # the same pair on: a whole cable does not fit J4 and J5
 side = "control"
 kind = "28 AWG Teflon"
 in_sleeve = true
@@ -265,7 +309,7 @@ whole = true
 twist = 18.0
 from = "plug at the forearm"
 [[line]]
-name = "wrist camera's 5 V"  # from that same cable
+name = "wrist camera's 5 V"
 side = "control"
 kind = "28 AWG Teflon"
 in_sleeve = true
@@ -277,7 +321,7 @@ fuse = "camera"
 steady = 0.2                # Arducam B0385, its sheet: 200 mA at most
 peak = 0.2
 from = "plug at the forearm"
-plugs = ["GH 1.25", "ZH 1.5"]
+plugs = ["Micro-Fit 3.0", "ZH 1.5"]
 [[line]]
 name = "wrist USB, sleeve"   # over the pair and the 5 V
 side = "control"
@@ -298,7 +342,63 @@ twist = 18.0
 signal = true
 plugs = ["GH 1.25"]
 [[line]]
-name = "shoulder cameras' USB"              # a cable each (docs/electrics.md); they leave the bundle on the shoulder bracket, past J1's bore
+name = "shoulder cameras' USB"              # a pair each; they leave the bundle on the shoulder bracket, past J1's bore
+unless = "cable with a screen"
+side = "control"
+kind = "28 AWG Teflon"
+in_sleeve = true
+count = 4
+through = ["bench", "J1"]
+whole = true
+twist = 18.0
+from = "plug behind the base"
+before = 100.0
+[[line]]
+name = "shoulder camera's 5 V, open side"
+unless = "cable with a screen"
+side = "control"
+kind = "28 AWG Teflon"
+in_sleeve = true
+count = 2
+through = ["bench", "J1"]
+whole = true
+returns = "control side's return"
+fuse = "camera"
+steady = 0.2
+peak = 0.2
+from = "plug behind the base"
+before = 100.0
+plugs = ["Micro-Fit 3.0", "ZH 1.5"]
+[[line]]
+name = "shoulder camera's 5 V, upper arm's side"
+unless = "cable with a screen"
+side = "control"
+kind = "28 AWG Teflon"
+in_sleeve = true
+count = 2
+through = ["bench", "J1"]
+whole = true
+returns = "control side's return"
+fuse = "camera"
+steady = 0.2
+peak = 0.2
+from = "plug behind the base"
+before = 100.0
+plugs = ["Micro-Fit 3.0", "ZH 1.5"]
+[[line]]
+name = "shoulder cameras' USB, sleeves"     # one for each camera
+unless = "cable with a screen"
+side = "control"
+kind = "sleeve"
+count = 2
+through = ["bench", "J1"]
+whole = true
+sheathed = true
+from = "plug behind the base"
+before = 100.0
+[[line]]
+name = "shoulder cameras' USB, in cables with a screen"      # the same way back
+fitted = "cable with a screen"
 side = "control"
 kind = "USB cable"
 count = 2

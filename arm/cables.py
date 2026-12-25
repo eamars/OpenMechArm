@@ -170,7 +170,7 @@ def check(folder=HERE):
 
     wires, items = wiring.load(folder), bought.shapes(())
     number = lambda c: min(len(set(side)) for side in zip(*c["wires"]))         # a wire that forks is one
-    for w in wires["line"]:
+    for w in wiring.lines(wires):
         if w.get("kind") == "sleeve":
             continue
         mine = runs.pop(w["name"], [])
