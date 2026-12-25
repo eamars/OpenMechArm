@@ -36,7 +36,7 @@ CARRIES, HOLDS = .75, 1.35          # a blade fuse: share of its rating for good
 ROOM, CLAMPS, SKINS = 60.0, 95.0, 180.0     # °C: under a warm cover (EYOU's limit for its joints); printed clamps for good; the wires' skins
                                             # until a fuse blows (both take 200)
 COOLS = 1e-5                        # W/mm²·K from a bundle to still air (assumed)
-TWIST, SLACK = 25.0, 5.0             # mm a turn, at most, for a CAN pair (assumed); more slack than this bunches up in a bore
+TURNS, SLACK = 4, 5.0                # turns in 100 mm, at least, for a twisted pair (assumed); more slack than this bunches up in a bore
 BENDS = 2.5                         # a wire bends no tighter than this many times its thickness
 WANTED = 5000                       # full swings, stop to stop and back: 14 a day for a year. Our jobs turn no joint through more than
                                     # half its travel, which lasts five to ten times as long
@@ -194,16 +194,16 @@ def whole(text, say):
                 if not ok:
                     say(False, "missing", f"{name} has not {what}")
         elif name.startswith("CAN"):
-            for ok, what in ((w["count"] == 2, "2 wires"), (w.get("twist"), "a twist"), (len(w.get("ends", [])) == 2, "a resistor at both ends"), (w.get("plugs"), "its plugs")):
+            for ok, what in ((w["count"] == 2, "2 wires"), (w.get("turns"), "a twist"), (len(w.get("ends", [])) == 2, "a resistor at both ends"), (w.get("plugs"), "its plugs")):
                 if not ok:
                     say(False, "missing", f"{name} has not {what}")
             first, last = w.get("from", STARTS[way[0]]), f"{w['calls'][-1]}'s" if w.get("calls") else ENDS[way[-1]]        # never in the tool: it may be off
             if len(w.get("ends", [])) == 2 and not (first in w["ends"][0] and last in w["ends"][1]):
                 say(False, "missing", f"{name}: its two resistors belong at the {first} and at {last.replace("'s", '') if w.get('calls') else 'the ' + last}")
-            if w.get("twist", 0) > TWIST:
-                say(False, "missing", f"{name}: a turn in {w['twist']:g} mm is no twisted pair; {TWIST:g} at most")
         elif not (w.get("earth") or w.get("signal") or "to_its_lug" in w or "USB" in name or w.get("kind") == "sleeve"):
             say(False, "missing", f"{name}: neither power with its return, nor CAN, nor earth")
+        if w.get("turns", TURNS) < TURNS or "USB, to" in name and "turns" not in w:
+            say(False, "missing", f"{name}: {w.get('turns', 0):g} turns in 100 mm make no twisted pair; {TURNS} at least")
         way = next(q for q in text["line"] if q["name"] == w["taps"]).get("through", []) if "taps" in w else way
         for j in w.get("feeds", []) + w.get("calls", []):
             if BACK[j] not in way:
@@ -383,7 +383,7 @@ def table(fitted=()):
             continue
         for i, (a, b, mm) in enumerate(pieces(w, text, items)):
             head = (w["name"], w["kind"], w["count"], w.get("fuse", "-")) if i == 0 else ("", "", "", "")
-            print(f"{head[0]:<41}{head[1]:<16}{head[2]:>3}  {head[3]:<13}{a:<34}{b:<37}{math.floor(mm) if 'between_holds' in w else math.ceil(mm / 10) * 10:>5.0f} mm")
+            print(f"{head[0]:<41}{head[1]:<16}{head[2]:>3}  {head[3]:<13}{a:<34}{b:<37}{math.floor(mm) if 'between_holds' in w else math.ceil(mm / 10) * 10:>5.0f} mm" + (f"   twisted in pairs, {w['turns']} turns in 100 mm" if i == 0 and "turns" in w else ""))
 
 
 def main() -> int:

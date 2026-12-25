@@ -86,10 +86,11 @@ def bare(near, pair, lead, sent, wire, farad, low, high, tries=12):
 
 
 def beside(long, apart, rise):
-    """mV between the two wires and on both of them, for a step of 1 V on a thick wire `apart` mm away. The pair goes round once in 18 mm."""
+    """mV between the two wires and on both of them, for a step of 1 V on a thick wire `apart` mm away. It is twisted as arm/wiring.toml says."""
+    turn = .1 / next(w["turns"] for w in wiring.load()["line"] if w["name"] == "wrist USB, to the forearm")
     half, thick, thin, farads = .42, .75, .21, lambda x: 2 * np.pi * 8.854e-12 * 1.6 / np.arccosh((x * x - thick ** 2 - thin ** 2) / (2 * thick * thin))
     near, far = farads(apart - half), farads(apart + half)
-    left = .009 * (1 + .2 * np.sqrt(long / .009))                       # what the twist does not cancel: half a turn, and a fifth of each at random
+    left = turn / 2 * (1 + .2 * np.sqrt(2 * long / turn))              # what the twist does not cancel: half a turn, and a fifth of each at random
     between = (near - far) * left / rise * 45 + MU / 2 / np.pi * np.log((apart + half) / (apart - half)) * left / rise / 100      # its field, and its current
     return 1000 * between, 1000 * (near + far) / 2 * min(long, rise * 2.3e8) / rise * 22.5
 
