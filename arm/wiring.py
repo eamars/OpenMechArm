@@ -110,24 +110,41 @@ def beside(p, hold):
     return float(np.linalg.norm(np.maximum(q, 0)))
 
 
-def between(shapes, a, b, near):
-    """The part of a run that lies free between two holds: (where it starts, where it ends), mm along the run."""
-    s, last, touched = 0.0, shapes[0]["points"][0], {0: [], 1: []}
+def grips(p, way, hold, near):
+    """Does a bundle through p, `near` mm in radius, touch the hold with the cross-section it has there? A hold that is still ahead along the wire does not count."""
+    if beside(p, hold) >= near:
+        return False
+    a = np.cross(way, np.eye(3)[np.argmin(np.abs(way))])
+    a /= np.linalg.norm(a)
+    b = np.cross(way, a)
+    return any(beside(p + r * (math.cos(w) * a + math.sin(w) * b), hold) < 1e-6 for r in np.linspace(0, near, 6) for w in np.linspace(0, 2 * math.pi, 24, endpoint=False))
+
+
+def free_way(shapes, a, b, near):
+    """The wires between two holds: (their length, [(a bend's radius, how far from the nearer hold its far end is)]), mm. The far end of a bend is
+    where a turning wire rolls most."""
+    s, last, touched = 0.0, shapes[0]["points"][0], ([], [])
     for shape in shapes:
         s, last = s + np.linalg.norm(shape["points"][0] - last), shape["points"][-1]      # as corners() counts
         for p, q in zip(shape["points"], shape["points"][1:]):
-            n = max(2, int(np.linalg.norm(q - p) / .5))
+            long = np.linalg.norm(q - p)
+            n = max(2, int(long / .5))
             for i in range(n):
-                here = p + (q - p) * i / n
                 for k, hold in enumerate((a, b)):
-                    if beside(here, hold) < near:
-                        touched[k].append(s + np.linalg.norm(here - p))
-            s += np.linalg.norm(q - p)
-    if not touched[0] or not touched[1]:
+                    if grips(p + (q - p) * i / n, (q - p) / long, hold, near):
+                        touched[k].append(s + long * i / n)
+            s += long
+    after = [t for t in touched[1] if t > max(touched[0], default=math.inf)]
+    if not after:
         return None
-    first = max(touched[0])
-    after = [t for t in touched[1] if t > first]
-    return (first, min(after)) if after else None
+    first, last, bends = max(touched[0]), min(after), []
+    long = last - first
+    for r, angle, s, _, _ in corners(shapes):
+        if first < s < last:
+            leg = r * math.tan(angle / 2)                   # drawn round the corner, laid along the arc
+            long -= 2 * leg - r * angle
+            bends.append((r, min(s - first, last - s) - leg + r * angle))
+    return long, bends
 
 
 def reach_of(n, fitted=(), folder=HERE):
@@ -326,13 +343,12 @@ def check(fitted=(), folder=HERE):
         if (found[0]["on"], found[1]["on"]) != links:
             say(False, "turning", f"{n}: its holds sit on {found[0]['on']} and {found[1]['on']}, not on {links[0]} and {links[1]}")
             continue
-        free = between(every, *found, reach_of(n, fitted, folder))
+        free = free_way(every, *found, reach_of(n, fitted, folder))
         if free is None:
             say(False, "turning", f"{n}: the wires do not run from {a} to {b}")
             continue
-        long, (low, high), laid = free[1] - free[0], joints[n]["limit"], text["laid"]["at"][n]
+        (long, bends), (low, high), laid = free, joints[n]["limit"], text["laid"]["at"][n]
         half = max(high - laid, laid - low)
-        bends = [(r, min(s - free[0], free[1] - s)) for r, _, s, _, _ in corners(every) if free[0] < s < free[1]]
         worst = max(((strain(kinds[w["kind"]], half, long, bends), w) for w in lines(text, n, fitted) if "screen" in kinds[w["kind"]] or not w.get("sheathed")),
                     key=lambda q: q[0])
         full, part = swings(worst[0]), swings(worst[0] / 2)
@@ -354,7 +370,7 @@ def pieces(w, text, items):
         return [(f"T at {j}", j, length([s for s in items if s["name"] == f"wires, tap to {j}"]) + tail) for j in w["feeds"]]
     if "between_holds" in w:
         names, every = {s["name"]: s for s in items}, [s for n in STRETCHES for s in runs(items).get(n, [])]
-        return [(a, b, (lambda free: free[1] - free[0] - SHORT)(between(every, names[a], names[b], reach_of(n)))) for n in way for a, b in [text["bore"][n]]]
+        return [(a, b, free_way(every, names[a], names[b], reach_of(n))[0] - SHORT) for n in way for a, b in [text["bore"][n]]]
     if "to_its_lug" in w:
         plugs, lugs = ({s["on"]: s for s in items if match(s["name"])} for match in (lambda n: re.fullmatch(r"J\d plug, CAN", n), lambda n: n.startswith("earth lug, ")))
         return [(s["name"][:2], lugs[on]["name"], float(np.abs(np.subtract(s["at"], lugs[on]["at"])).sum()) + text["tails"]) for on, s in plugs.items()]

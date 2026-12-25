@@ -40,7 +40,7 @@ skin = "teflon"
 copper = 0.3
 outside = 3.2
 strand = 0.08
-screen = 2.5                # mm across, at most: wound one way, as strands lie in a wire. A braid cannot give way and breaks about ten times sooner
+screen = 2.1                # mm across, at most, or it does not last at J1: wound one way, as strands lie in a wire. A braid cannot give way and breaks about ten times sooner
 skin = "teflon"
 
 # ---- what protects. amps = the fuse; a blade fuse carries 75 % of it for good and 135 % for up to half an hour; at 200 % it blows within 5 s (Littelfuse)
