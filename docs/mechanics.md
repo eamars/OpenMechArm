@@ -89,7 +89,7 @@ Two printed jaws slide apart on two short rails side by side, driven by a motor 
 | Opening | 0 to 86 mm, both jaws alike |
 | Force on each side, closing | 40 N as long as wanted, 50 N for seconds; 8 to 25 N from the springs alone |
 | Force outwards | 25 to 30 N, as the springs pull against it |
-| Part | up to 2 kg, with the arm stretched out: there J2 is at 96 % of its rating |
+| Part | up to 2 kg, with the arm stretched out: there J2 is at its rated torque, with nothing to spare |
 | Size | 136 mm long, 94 along the jaws, 75 across; 0.58 kg with its board, without the tool plate |
 
 - **It is small so that it gets to more places.** Of 1976 places and directions counted in the simulator it can hold a 30 mm part in 958. One long rail with both jaws on it, 184 mm wide, got to 615.

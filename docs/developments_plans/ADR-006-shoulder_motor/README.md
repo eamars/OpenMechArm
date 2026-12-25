@@ -2,51 +2,89 @@
 
 **Status:** open, for the owner to choose. **Closed** when the parts list and `arm/arm.toml` say what was chosen.
 
-**Recommended: the plain PHU25H-110, ratio 101, with brake. Not the F.** The shoulder is the weakest of the six joints, and the plain PHU25 ends that. The F adds a sensor that no planned job uses, and gives up a third of the bearing for it. If the shop sells only the F, take the F: it passes the same sums, and its sensor can stay unused.
+**The load stays at 2 kg (owner, 2026-12-26).** A stronger shoulder is judged by its margin there, not by what more it could lift.
 
-**The other five motors can be bought at once:** one PHU20 for the base, the PHU17 and the three PHU14. None of them carries more or less with another motor at the shoulder.
+**Recommended: the plain PHU25H-110, ratio 101, with brake. Not the F.**
 
-![The larger motor needs the shoulder 10 mm higher; and what each joint can hold](shoulder-motor.png)
+- **For the jobs on record the PHU20 is enough,** at about half of what EYOU allows.
+- **For the 2 kg the arm promises it has no margin left.** With a 2 kg part in the gripper and the arm stretched out, the shoulder stands at its rated torque. The skin's weight takes it to 107 %. The plain PHU25 stands there at 59 and 63 %.
+- **Margin at a joint cannot be added later** without a new motor and two milled parts. Today nothing is bought.
 
-## The three beside each other
+**The other five motors can be bought at once:** one PHU20 for the base, the PHU17 and the three PHU14. Which motor is at the shoulder changes nothing for them.
 
-With today's arm and 2 kg in the hand. Sums and simulation; nothing is measured.
+![The larger motor needs the shoulder 10 mm higher; and what the shoulder has to carry, against what the motors are rated for](shoulder-motor.png)
 
-| | PHU20, as drawn | **PHU25, plain** | PHU25-F |
+## What EYOU's figures mean
+
+| | What it is for | PHU20 | PHU25, both |
 |---|---|---|---|
-| Holding the stretched arm, of its rated torque | 45 of 50 N·m, **90 %** | 45 of 84, **54 %** | the same |
-| The same with all the weight the skin may have | 97 % | 58 % | 58 % |
-| Heaviest thing in the hand, by the shoulder's rated torque | 2.7 kg | 7.6 kg. The elbow ends it at 5.0 | the same |
-| Hitting something hard: from what speed on a limit is met. The shoulder is set to 50°/s | **36°/s, its own gear** | 62°/s, the elbow's gear | 63°/s, the elbow's gear |
-| Running into its hard stops, of what its gear stands | 87 % | 55 % | 55 % |
-| Its bearing against tilting, worst move | 14 of 141 N·m | 14 of 243 | 14 of 156 |
-| Holding stretched for good, under a skin: its housing over the room, 60 °C allowed | 55 °C. 116 if all goes badly | 38 °C. 73 if all goes badly | not summed, much the same |
+| Rated torque | turning without a pause at 20 turns a minute, for 10,000 hours | 50 N·m | 84 N·m |
+| Average load | the mean over a job. Above it the grease ages early and the teeth wear | 61 | 133 |
+| Start and stop | each time it speeds up or slows down | 102 | 194 |
+| Momentary | an unforeseen knock | 182 | 351 |
+
+**A joint that stands still does not wear its gear.** What counts then is how warm the motor gets.
+
+## The margin at 2 kg
+
+Sums and simulation; nothing is measured.
+
+| | PHU20 | **PHU25, plain** |
+|---|---|---|
+| **The jobs on record,** with 2 kg in the hand all the time | | |
+| Average for the gear: a print, ten shells, the hardest short job | 27, 25 and 33 of 61 N·m | the same, of 133 |
+| Most while moving | 41 of 102 N·m | 43 of 194 |
+| The gear's life in a print, by the usual formula for these gears | hundreds of times the 10,000 hours | more still |
+| **Stretched out, standing still** | | |
+| 2 kg on the flange | 45 N·m, 90 % of rated | 54 % |
+| The gripper with a part of 2 kg | 50 N·m, **100 %** | 59 % |
+| The same with all the weight the skin may add | 53 N·m, **107 %**, and 87 % of the average allowed | 63 and 40 % |
+| The motor inside, of its own rated torque: to hold that, and to lift it slowly | 62 and 89 % | 33 and 47 % |
+| **Warmth,** housing over the room, 60 °C allowed | | |
+| Working pose, 2 kg, for good, no skin | 28 °C | 22 |
+| Stretched, 2 kg on the flange, for good, under a skin | 55 °C, or 116 if all goes badly | 38, or 73 |
+| Stretched, gripper, 2 kg part and skin | **66 °C** | 43 |
+| **What the stretched arm may still gain,** 2 kg on the flange: on the upper arm, or on the forearm | | |
+| until the rated torque | 3.4 or 1.2 kg | 26 or 9 kg |
+| until 60 °C under a skin | 2.7 or 1.0 kg | 21 or 7 kg |
+
+- **The warmth is the least certain.** EYOU does not say what a winding loses. Taken: 40 W for the PHU20 and 55 W for the PHU25, each at the joint's rated torque.
+- **With the PHU20 a long stretched hold would go onto the brakes.** The housing is then only 13 °C over the room, without a skin.
+- **On the forearm the elbow ends the growth long before the shoulder:** it leaves 0.1 kg for forearm and wrist ([`mechanics.md`](../../mechanics.md)). A PHU25 does not change that.
+
+## What the jobs feel of it otherwise
+
+| | PHU20 | PHU25, plain | PHU25-F |
+|---|---|---|---|
 | The tool gives under 10 N, up and down / sideways | 0.10 / 0.170 mm | 0.08 / 0.168 | 0.08 / 0.172 |
-| Weight, with brake (EYOU's sheet) | 1.74 kg | 2.61 | 3.14 |
-| Size | Ø90 x 86 mm | Ø110 x 94 | Ø110 x 106, and screw heads 6 mm out of its front |
-| Bore for the wires | 13 mm | 13 | 13 |
-| Price | 2,480 CNY | not in our papers. About 1,000 more, as noted on 2026-12-24 | 3,180 CNY |
+| Slowest two vibrations, 2 kg, working pose | 16.5 and 17.3 a second | 16.6 and 19.0 | 16.4 and 19.0 |
+| Its bearing against tilting, worst move | 14 of 141 N·m | 14 of 243 | 14 of 156 |
+| Into its hard stops, of what its gear stands | 87 % | 55 % | 55 % |
+| The shoulder alone turning, the tool against something hard: from what speed on a limit is met | **36°/s, its own gear.** It is set to 50; the jobs turn it at up to 42 | 62°/s, the elbow's gear | 63°/s, the elbow's gear |
+| All three big joints at once against something hard | about 26°/s, the shoulder's gear | 30°/s, the elbow's gear | the same |
 
-**The warmth is the least certain line.** EYOU does not say what a motor's winding loses. Taken: 40 W for the PHU20 and 55 W for the PHU25, each at its rated torque.
+**Neither the stiffness nor the bearing is a reason.** The knock is half a one: with several joints turning at once the elbow is hardly better off than the shoulder was.
 
-## What it opens, and what comes next
+## Why not the F
 
-- **Today the PHU20 is enough** for the 2 kg asked. It passes every check. What it lacks is margin, in all three ways a joint can fail: load, warmth and a knock.
-- **With the PHU25 the next joint at its limit is the elbow:** by its rated torque at 5.0 kg. The wrist follows at 5.6.
-- **That is not yet a 5 kg arm.** Its hard stops hold at today's speeds with up to 3 kg. Above that the speed limits have to go down, or the stops be made anew.
-- **The base does not notice.** The heavier motor sits almost on the base's own axis: 59 of 141 N·m on its bearing, and 87 % at its hard stop, with all three.
-- **Sideways nothing is won.** That give is the base joint's.
-
-## What the F brings
-
-- **One number: the torque at the shoulder,** true to ±1.1 N·m. With the arm stretched out that is about 0.2 kg in the hand. It feels a push sooner than the motor's current does, but only one that turns the shoulder. With one such joint of six the arm cannot be led by hand.
+- **It brings one number: the torque at the shoulder,** true to ±1.1 N·m, about 0.2 kg in the hand with the arm stretched out. It feels a push sooner than the motor's current does, but only one that turns the shoulder. No planned job uses it, and with one such joint of six the arm cannot be led by hand.
 - **An "active brake" is not in EYOU's papers.** The brake is the same on all of them: a spring holds it, power opens it. It is for standing still.
-- **It costs:** a third less against tilting than the plain one, 0.5 kg, 12 mm, a pocket in the upper arm for its screw heads, a sensor to be zeroed without load, and one more fault that can stop the arm. EYOU warns that too much push along or across its axis breaks the sensor. Our hard stops stay at 44 % of that.
+- **It costs:** a third less against tilting than the plain one, 0.5 kg, 12 mm, a pocket in the upper arm for eight screw heads that stand 6 mm out of its front, a sensor to be zeroed without load, and one more fault that can stop the arm. EYOU warns that too much push along or across its axis breaks the sensor. Our hard stops stay at 44 % of that.
 - **What the papers do not say:** how far the sensor drifts with warmth, and how much a sideways load falsifies it. Both matter most at a shoulder.
+- **If the shop sells only the F, take the F.** It passes the same sums, and its sensor can stay unused.
 
-## What has to be drawn again for a PHU25
+## What a PHU25 costs
 
-Nothing of it is bought or ordered.
+| | PHU20 | PHU25, plain | PHU25-F |
+|---|---|---|---|
+| Price | 2,480 CNY | not in our papers. About 1,000 more, as noted on 2026-12-24 | 3,180 CNY |
+| Weight, with brake (EYOU's sheet) | 1.74 kg | 2.61 | 3.14 |
+| Size | Ø90 x 86 mm | Ø110 x 94 | Ø110 x 106 |
+
+- **It has to be ordered ahead.** The shop's lead time is asked for. If it held up the whole arm, the PHU20 would do the jobs on record.
+- **The base does not notice the weight.** It sits almost on the base's own axis: 59 of 141 N·m on the base's bearing, and 87 % at its hard stop, with all three.
+
+**What is drawn again,** none of it bought or ordered:
 
 | | |
 |---|---|
@@ -55,17 +93,18 @@ Nothing of it is bought or ordered.
 | Height | the shoulder's axis 10 mm higher, 201 mm. At today's height the motor would cut 5 mm into the bracket's foot. The print area stays in reach |
 | Screws | 28 x M4 instead of M3, a size the arm does not have yet. They grip about twice as hard, and are asked for about twice as much |
 | Limits in the drive | the lifting torque goes from 66 to about 80 N·m, as the larger rotor needs 4 of the 66 itself. The change-over at the rear stops is summed again |
-| Stays | base, elbow, forearm and wrist as they are; the board itself: both motors have their sockets where the PHU20 has them, only 8 mm further back (20 with the F); its wires, the fuse and the supply |
+| Stays | base, elbow, forearm and wrist as they are; the board itself: both motors have their sockets where the PHU20 has them, only 8 mm further back (20 with the F); its wires, the fuse and the supply; the 13 mm bore |
 
 The camera yoke hangs on that bracket. It is not finished, and follows the choice.
 
 ## What the other way costs
 
-**Staying with the PHU20** saves about 1,000 CNY and the redrawing. The shoulder then stays at 90 % and more, may need a fan for long holds, and its gear is what a knock at full speed can break. Changing later means another motor and the two milled parts bought a second time. So if it is to be changed at all, now is the cheapest moment.
+**Staying with the PHU20** saves about 1,000 CNY and the redrawing. It is a sound choice for the jobs on record. The arm then has nothing to spare at the shoulder when it holds 2 kg in the gripper far out, and every gram of skin and tool counts there. Changing later means another motor and both milled parts bought a second time.
 
 ## Where the figures are from
 
-- **Sums:** `arm/sizing.py`, and `sim/dynamics.py` with `loads`, `stiffness`, `stops` and `crash`; `sim/heat.py`. Run on a copy of the arm with [the two candidates](candidates.toml) at the shoulder, still at today's height.
-- **EYOU's papers** in [`Hardware/vendor/manuals`](../../../Hardware/vendor/manuals/): spec sheet v1.15, user manual v1.27.
+- **[`margin.py`](margin.py)** prints the margin at 2 kg and the jobs. The jobs' paths are those of `python sim/turns.py`.
+- **`sim/dynamics.py`** with `loads`, `stiffness`, `stops` and `crash`, and `sim/heat.py`: run on a copy of the arm with [the two candidates](candidates.toml) at the shoulder, still at today's height.
+- **EYOU's papers** in [`Hardware/vendor/manuals`](../../../Hardware/vendor/manuals/): spec sheet v1.15, user manual v1.27 (chapter 1.4 says what each torque means).
 - **Drawings and models of both PHU25,** fetched on 2026-12-26 from EYOU's public share, `PHU产品发布包/8、3D压缩模型` and `9、2D外形图`. They come into `Hardware/vendor` with the choice.
 - **Current, plugs and wires:** electronics. **Protocol and sensor:** software. Both on 2026-12-26.
