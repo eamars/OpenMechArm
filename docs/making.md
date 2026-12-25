@@ -53,11 +53,14 @@ Approved by the master coordinator for the owner, who may change any of them. Wr
 | **Tool holder, plate,** 165 x 124 x 30 | 1. Over the upper side: the studs, the tool's place, the holes, the outline | Vice, on the block's lowest 3 mm | mill 20, 10; drill 9; bevel | 15 | yes |
 | | 2. Over the underside: flat | Vice, on the straight sides at its closed end, so that it does not press the two arms together. It lies on its milled upper side | mill 20 | 4 | yes |
 | **Tool holder, foot,** 177 x 68 x 12 | 1. Over the underside: holes, then the outline | On a board on the table. Four straps, then its own two bench holes | mill 20, 10; drill 9 | 2 | yes |
-| **Lock ring,** 120 x 94 x 3, steel | 1. Over the back: the openings, then the ramps and the outline | On an aluminium plate. Four straps, then three M6 screws with washers through its own spring slots | mill 20, 10, 6, 4 | 65 | asked |
+| **Lock ring,** 120 x 94 x 3, steel | 1. Over the back: the openings, then the ramps and the outline | On an aluminium plate. Four straps, then three M6 screws with washers through its own spring slots | mill 20, 10, 6, 4 | 65 | yes |
 | **Tool flange,** 105 x 99 x 20 | 1. Over the front: the places of the rollers, the middle, all holes, the outline | Vice, on the block's lowest 3.5 mm | mill 20, 10, 6, 4, 3; drill 10, 9.5, 6.5, 3.4, 2.5; tap M3; bevel | 42 | asked |
 | | 2. Over the back: the seat on J6, the room for the lock ring, the three posts | Soft jaws bored to the rim's 82 mm, 4.9 mm high on it. It lies on its milled front | mill 20, 10, 4 | 28 | asked |
+| **Tool plate,** 98 x 98 x 8 | 1. Over the back: the middle, the balls' seats, all holes, then the outline | On an aluminium plate. Four straps, then three M3 screws through its own M4 threads | mill 10, 6, 4; drill 5, 3.3, 2.5; tap M6, M4, M3; cone 90° | 16 | asked |
 
-Twelve parts, 25 clampings, 357 minutes of cutting. The tool plate follows.
+Thirteen parts, 26 clampings, 373 minutes of cutting.
+
+**Not settled:** new hard stops for the base and the shoulder may change the base top, the shoulder bracket and the upper arm, and the base plate still gets threads. A part whose metal changes goes through CAM again.
 
 A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only metal that is cut away later.
 
@@ -72,7 +75,7 @@ A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only m
 | Shoulder bracket, upper arm, base top | The 9 mm holes over the M8 threads are drawn with a flat floor. They only let the screw pass. In the shoulder bracket they lie 66 mm down, where only a drill reaches | A note on the drawing: "drill point allowed". Then a common drill does it |
 | Upper arm | Twelve recesses 1 mm deep, round the elbow's screws on the inner face, are the only work there for the 4 mm end mill | They stay: with them 5 mm of each screw hold in the joint instead of 4 |
 | Upper arm | The zero pin's slot lies close beside the pad, so the 3 mm end mill has to stand 14 mm out; JLC's table says 12 | Nothing to change: the slot is 5 mm deep and the cut is light |
-| Wrist bracket 2 | J6's pocket lies 94 mm down, beside the plate for J5. The 20 mm end mill has to stand 98 mm out; JLC's table says 95 | 3 to 5 mm less depth would bring it inside the table. As drawn, the finishing cut bends the tool by about 0.005 mm, which the seat can take. What it risks is chatter, seen as marks on the pocket's wall, which our simulation cannot tell. Which tool to take is the shop's choice |
+| Wrist bracket 2 | J6's pocket lies 94 mm down, beside the plate for J5. The 20 mm end mill has to stand 98 mm out; JLC's table says 95 | Nothing to change: 3.5 mm less depth would cut open the rearmost screw recess on J5, which has 3.3 mm of metal behind it. The finishing cut bends the tool by about 0.005 mm, which the seat can take. What it risks is chatter, seen as marks on the pocket's wall, which our simulation cannot tell. Which tool to take is the shop's choice |
 | Lock ring | 65 minutes for a part 3 mm thick. The time goes into clearing the steel round it and through its openings with thin cutters | Nothing in its shape. A shop may cut the outline and the openings with a laser or a water jet and mill only the ramps and seats. That is its choice, if the slots stay within Ø0.1 of their places |
 | Tool flange | The rollers' places have corners of radius 1.5, and the zero pin's slot is 4 mm wide, so it needs a 3 mm end mill. Between the hub and the three posts there are 4.5 mm, where only the 4 mm one fits: a quarter of an hour | Nothing to change: the rollers need those corners, and the lock ring turns round the hub |
 
@@ -88,7 +91,7 @@ A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only m
 - **Wrist bracket 1:** never clamped across the pocket for J5.
 - **Wrist bracket 2:** J6's pocket and its screw holes come from two clampings. The pocket places the motor and the screw holes have 0.4 mm of play, so only the zero pin feels it: 0.05 mm off turns J6's zero by 0.1°, which calibration takes out.
 - **Tool flange:** its seat on J6 is cut while soft jaws press on a rim 5.6 mm thick. So they hold it lightly for the last cut, and the seat's 0.03 mm are measured with the part out of the jaws.
-- **Lock ring:** the end mill leaves its ramps as steps 0.05 mm high. The heads of the shoulder screws slide over them, so they are smoothed by hand along that way.
+- **Lock ring:** the end mill leaves its ramps as steps 0.05 mm high. The heads of the shoulder screws slide over them, so the drawing asks to smooth them along that way. It also says that outline and openings may be cut by laser or water jet.
 - **Lock ring:** between two places the cutter is lifted over the screws that hold it down, 8 mm high.
 
 ## The order of assembly: what still changes

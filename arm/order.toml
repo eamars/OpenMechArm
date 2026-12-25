@@ -202,8 +202,8 @@ do = "If a wrist camera is wanted: the contact block off, the camera's wires und
 adds = ["wires, flat in the tool flange's middle, to the camera", "wires, flat, up beside the contact block, to the camera", "wires, flat in the tool flange's slot, to the camera",
         "camera bracket", "camera bracket, foot", "camera bracket, web 1", "camera bracket, web 2"]
 [[step]]
-do = "The camera onto its bracket"
-adds = ["camera, Wi-Fi", "camera, wired", "camera, wired, USB plug"]
+do = "The camera onto its bracket, 12 mm in front of it: that room stays free for a board. Then its plug, which goes in sideways"
+adds = ["camera, wired, room for a board behind it", "camera, wired", "camera, wired, lens", "camera, wired, USB plug"]
 [[step]]
 do = "The four cameras onto the yoke and the posts, each with its own cable: the base's two along the plate, the shoulder's two down the yoke and through the base joint with the trunk. Then each camera's place is measured, and again whenever it or its mount has been off: nothing brings it back to the same place"
 adds = ["base camera, open side", "base camera, open side, lens", "base camera, open side, neck",
