@@ -94,7 +94,8 @@ returns = ["control side's return"]
 "GH 1.25" = 1.0             # CAN, safety line (JST)
 "ZH 1.5" = 1.0              # the cameras' own socket: S4B-ZR, four pins (JST)
 "tool contact" = 1.0        # one small spring pin
-"screw terminal" = 24.0     # on the forearm board (to be chosen: this much or more)
+"ring lug M3" = 15.0        # all 48 V on the T boards and the forearm board, under M3 x 6 (judged, for 16 AWG)
+"Mini-Fit 4.2, two side by side" = 12.0      # all 24 V on the forearm board, latching: 9 A a pin (the maker's listing), not counted twice
 "lever terminal" = 32.0     # WAGO 221-413, three ways: the T at J1, J2 and J3, one for plus and one for return
 
 # ---- the wires. steady and peak = A in each wire; peak may differ per stretch
@@ -108,7 +109,7 @@ fuse = "main"
 steady = 5.6                # holding still, and a tool at 200 W
 peak = { bench = 8.7, J1 = 8.2, J2 = 5.9, J3 = 5.2 }        # simulated, a second or less (docs/electrics.md)
 returns = "48 V return"
-plugs = ["lever terminal", "screw terminal"]
+plugs = ["lever terminal", "ring lug M3"]
 [[line]]
 name = "taps to J1, J2, J3"
 kind = "16 AWG soft"
@@ -137,7 +138,7 @@ returns = "48 V return"
 fuse = "wrist"
 steady = 5.1                # three joints at 1.7 A, a PHU14's rated current (EYOU's manual, table 4-1)
 peak = 5.1                  # our own limits ask for less: 2.8 A with all three at 10 N·m and 120 °/s, 70 % efficient, 10 W loss each
-plugs = ["screw terminal", "XT30"]
+plugs = ["ring lug M3", "XT30"]
 [[line]]
 name = "24 V tool"
 kind = "18 AWG soft"
@@ -148,7 +149,7 @@ returns = "24 V return"
 fuse = "tool"
 steady = 6.7                # 160 W for good
 peak = 8.3                  # 200 W while warming up
-plugs = ["screw terminal", "tool contacts, two side by side"]
+plugs = ["Mini-Fit 4.2, two side by side", "tool contacts, two side by side"]
 [[line]]
 name = "tool present"        # to a resistor in the tool that names it, over the switch at the lock ring; back by the 24 V return. The forearm board gives 24 V only
                             # while it reads such a resistor (docs/electrics.md)

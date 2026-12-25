@@ -1,6 +1,6 @@
 # Forearm board
 
-What it rests on is decided in [ADR-001](../../../docs/developments_plans/ADR-001-hardware_stack/README.md) and [ADR-003](../../../docs/developments_plans/ADR-003-who_controls_what/README.md); the tool mount and its contacts are in [`electrics.md`](../../../docs/electrics.md). **This page says what the board has to do. Its circuit is not drawn yet.**
+What it rests on is decided in [ADR-001](../../../docs/developments_plans/ADR-001-hardware_stack/README.md) and [ADR-003](../../../docs/developments_plans/ADR-003-who_controls_what/README.md); the tool mount and its contacts are in [`electrics.md`](../../../docs/electrics.md). The circuit is drawn, the copper is not.
 
 One, on the forearm over the converter. Every line to the wrist and the tool is broken here, so that those wires can be changed by themselves. It gives the wrist and the converter their 48 V, each behind a fuse; it gives the tool its 24 V, but only while a tool is on and locked; it passes messages on to the tool; and it senses and lights as a [T board](../t-board/README.md) does.
 
@@ -21,7 +21,7 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 
 - **48 V on lugs, 24 V on plugs.** So nobody puts 48 V on a tool by taking the wrong one of two screws.
 - **No two plugs have the same number of pins.**
-- **The converter gets a small board of its own,** soldered onto its nine pins from above, between its four screws. It carries the large capacitors the converter wants close by, and the part that keeps it off.
+- **The converter has a small board of its own,** soldered onto its nine pins: [`converter-board`](../converter-board/README.md). Its wires are fixed to it and end in two lugs and the 6-pin plug.
 
 ## What it must stand
 
@@ -32,14 +32,15 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 | A short in the wrist's 48 V | its fuse blows. The first three joints and CAN C go on |
 | A short in the converter | its fuse blows, the rest goes on |
 | A short in the tool or in its wires | the switch lets go before the fuse, and stays off |
-| The converter gives too much, or 48 V gets onto its output | the tool does not get it: over 28 V the switch stays off |
+| The converter gives too much, or 48 V gets onto its output | the tool does not get it: over 27.5 V the switch opens |
 | Ring not fully shut, no tool, a broken wire, a wire rubbed through to the metal | no 24 V on the tool's contacts, by circuit |
 | "Tool present" touches 24 or 48 V | no 24 V for the tool; nothing is broken |
 | A wire of the tool's line, or its zero, touches 24 or 48 V | that line is dead, nothing is broken, and it may stay so for good |
 | The same on CAN C | as on the T board |
 | One wire of either pair touches 24 or 48 V and the other the metal | the fuse beside that line's 120 Ω opens, as on the control board |
 | The wire that lets the converter run breaks | the converter is off |
-| The board is dead, its firmware hangs, or it starts anew | the wrist keeps its 48 V. The tool's 24 V stays as it was: a hot nozzle needs its fan. The tool hears nobody then, and its own board switches the heater off |
+| The processor is dead, hangs, or starts anew | the wrist keeps its 48 V. The tool's 24 V stays as it was: a hot nozzle needs its fan. The tool hears nobody then, and its own board switches the heater off |
+| The board's own 5 V is gone | the wrist keeps its 48 V. Converter and tool go off |
 | A light's or the fan's wires touch each other or metal | as on the T board |
 
 ## The tool's 24 V
@@ -48,22 +49,52 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 
 | What is there | What the wire reads | 24 V |
 |---|---|---|
-| a tool, ring shut | the tool's resistor, 2.2, 4.7 or 10 kΩ: inside the window of 1 to 30 kΩ. Its value names a tool without electronics | may go on |
+| a tool, ring shut | the tool's resistor, 2.2, 4.7 or 10 kΩ: inside the window of 1.5 to 32 kΩ. Its value names a tool without electronics | may go on |
 | a tool, ring not fully shut | 100 kΩ more, by the switch's resistor: above it | off |
 | no tool, or a broken wire | the full voltage: above it | off |
 | rubbed through to the metal | nothing: below it | off, and a fault |
 | touching 24 or 48 V | above it | off, and a fault |
 
 - **It never comes back by itself.** The window only allows. Then the firmware has to ask, and it has to ask anew after every loss. A part that remembers does this, not the program: "on" and "off" are a pin each, and while the processor starts anew neither says anything.
-- **It goes off before a contact parts.** The ring's switch opens within its first 5°, and the tool still sits firm for the other 25. In that time what is left in the tool's capacitors has to go too, so that no spark meets powder on the bench.
-- **It comes on softly,** so that a tool with a large capacitor does not look like a short.
-- **The firmware sees** what the wire reads, whether the 24 V are on, and volts and amps of both sides of the switch.
+- **It goes off twice:** one memory drives both the switch and the converter. Should the switch's transistor ever fail shut, the converter still stops.
+- **It goes off before a contact parts.** The ring's switch opens within its first 5°, and the tool still sits firm for the other 25. In that time two resistors empty the tool too, so that no spark meets powder on the bench: below 5 V within 0.13 s.
+- **It comes on softly,** so that a tool with a large capacitor does not look like a short. **1000 µF is the most a tool may have.**
+- **It holds 9 A at most.** Too much for 9 to 30 ms, and it is off until the firmware says "off" and "on" again.
+- **One thing it does by itself:** after the converter gave too much, it closes again once the voltage is right.
+- **The firmware sees** what the wire reads, whether the memory says "on", the volts on both sides of the switch, and the tool's amps.
+
+`python Hardware/boards/forearm-board/tool.py` runs all this through with every part at the bad end of its tolerance.
 
 ## What it takes from the boards already drawn
 
 - **From the T board:** 48 to 5 V, CAN part, motion sensor beside a mounting screw, eight inputs, lights, fan, trigger, and the current sensor, twice.
 - **From the control board:** the isolated CAN part, its isolated 5 V supply with the load it needs, and the resistors that let a signal wire stand 48 V for good.
 - **The CAN rule of both:** a board stops sending on a line where nothing is acknowledged, and goes on listening. It holds for each of the two lines by itself.
+
+## What the firmware has to keep
+
+The pins are those of the T board, with these five in place of its one "ready" and four free ones:
+
+| Pin | What |
+|---|---|
+| GP9, GP10 | the tool's CAN, out and in. On the T board GP9 is the motion sensor's "ready", which this board does without |
+| GP11 | "on": a high pulse of 10 µs or more |
+| GP12 | "off": the same |
+| GP13 | reads high while the memory says "on". Never drive it |
+
+| Input of the TLA2528 | What | How it reads |
+|---|---|---|
+| 0, 1 | trunk's volts and amps | as on the T board |
+| 2 | "tool present" | 0.60 to 0.94 V, 1.06 to 1.37 V, 1.65 to 1.91 V for a tool of 2.2, 4.7 and 10 kΩ; over 3.0 V ring not shut or nothing there; under 0.45 V the wire touches metal |
+| 3, 4 | the two temperatures | as on the T board |
+| 5, 6 | volts of the converter, volts at the tool | 24 V as 1.85 V |
+| 7 | tool's amps | as the trunk's |
+
+- **Before "on":** the wire has read the same tool for 50 ms.
+- **After "on":** the tool has its 24 V within 0.6 s. If not within 1 s, it is a short or a blown fuse: "off", and tell the computer.
+- **After a loss:** at least 1.5 s of "off" before the next "on". The switch forgets no sooner.
+- **At its own start** it leaves the 24 V as they are.
+- **The CAN rule holds for both lines,** each by itself.
 
 ## Room
 

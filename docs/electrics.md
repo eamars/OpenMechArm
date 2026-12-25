@@ -104,7 +104,7 @@ an unknown one. The joints' 48 V is never touched. If the line opens while the a
 |---|---|
 | Back half | the tool plate, the same for all, with its three balls, three shoulder screws and one board with pads. In its front four M6 of ISO 9409-1-50-4-M6, so that a bought tool screws on |
 | Weight | at most 3.3 N·m at the mount: 3 kg with its middle 100 mm out, 1.1 kg at 300 mm (`python arm/tool_limits.py`) |
-| Power | 24 V, 200 W. More only with a supply of its own |
+| Power | 24 V, 200 W, and 1000 µF at most across it: with more it does not come on, and it is not empty before the contacts part. More watts only with a supply of its own |
 | Data | CAN, 1 Mbit/s, no 120 Ω, silent when without power. A tool that needs USB would need the free contacts and a cable through three joints |
 | Identity | its own number on CAN, or a resistor |
 | Air | none through the mount: a suction tool carries its own small pump |
