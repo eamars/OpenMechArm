@@ -8,6 +8,7 @@ Used inside Fusion by parts_fusion.export(), by bought/write_steps.py, and by ma
 import hashlib
 import json
 import re
+import tomllib
 from pathlib import Path
 
 import dims
@@ -45,6 +46,12 @@ def board(name):
     return printed if printed.exists() else CAD.parent / "Hardware" / "boards" / name / f"{name}.step"
 
 
+def _cameras():
+    """Where the cameras stand and look, from bought.toml: their printed mounts are drawn from it."""
+    text = tomllib.loads((CAD.parent / "arm" / "bought.toml").read_text(encoding="utf-8"))
+    return repr((text["camera"], {n: f for n, f in text["frame"].items() if n in ("camera", "camera foot", "tool face")}))
+
+
 def _joints():
     """The part of joints.toml that parts are drawn from: each joint's model and shape, not its ratings or sockets."""
     keys = ("[", "fusion_model", "model_", "ring_", "out_d", "body_", "seat_", "bore_d", "rear_room")
@@ -70,7 +77,7 @@ def sources(step):
             texts += [hashlib.sha256(board(name).read_bytes()).hexdigest(), _text(place) if place.exists() else ""]
     else:
         texts = [_text(CAD / "parts_fusion.py"), _text(CAD / group / f"{group}_fusion.py"),
-                   _joints(), _places(group), repr(mounts.of(Path(step).stem.replace("-", " ")))]
+                   _joints(), _places(group), repr(mounts.of(Path(step).stem.replace("-", " ")))] + ([_cameras()] if group == "carriers" else [])
     return hashlib.sha256("\n".join([_sizes(texts), *texts]).encode()).hexdigest()[:16]
 
 

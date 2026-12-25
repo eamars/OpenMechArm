@@ -17,7 +17,8 @@ things = ["camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", 
           "camera yoke, boom, upper arm's side", "camera yoke, post, upper arm's side"]
 by = "one printed piece with the yoke's root, which has two screws"
 [[held]]
-things = ["base camera post, open side, column", "base camera post, upper arm's side, column"]
+things = ["base camera post, open side, column", "base camera post, open side, plate", "base camera post, open side, bosses 1", "base camera post, open side, bosses 2",
+          "base camera post, upper arm's side, column", "base camera post, upper arm's side, plate", "base camera post, upper arm's side, bosses 1", "base camera post, upper arm's side, bosses 2"]
 by = "one printed piece with the post's foot, which has two screws"
 [[held]]
 things = ["T board carrier, shoulder, foot 2", "T board carrier, shoulder, wall", "T board carrier, shoulder, mast", "wire clamp, shoulder joint's back", "T board carrier, elbow, column 1", "T board carrier, elbow, column 2", "T board carrier, elbow, bridge", "T board, shoulder", "T board, elbow"]
@@ -53,7 +54,7 @@ by = "their M4 threads in the tool plate, thread glue on them"
 things = ["lock switch", "lock switch, lever"]
 by = "glue in its pocket in the tool flange, until it is chosen (assumed)"
 [[held]]
-things = ["camera bracket"]
+things = ["camera bracket", "camera bracket, slope", "camera bracket, wall", "camera bracket, boss 1", "camera bracket, boss 2"]
 by = "one printed piece with its foot, which has two screws"
 [[held]]
 things = ["contact block", "contact block, ear 1, neck", "contact block, ear 2, neck"]

@@ -242,6 +242,18 @@ name = "hotend board holder"
 material = "ABS"
 step = "carriers/hotend-board-holder"
 [[tool_part]]
+name = "camera post open side"
+material = "ABS"
+step = "carriers/camera-post-open-side"
+[[tool_part]]
+name = "camera post upper arm side"
+material = "ABS"
+step = "carriers/camera-post-upper-arm-side"
+[[tool_part]]
+name = "camera bracket"
+material = "ABS"
+step = "carriers/camera-bracket"
+[[tool_part]]
 name = "board spacer 4"
 material = "ABS"
 step = "carriers/board-spacer-4"

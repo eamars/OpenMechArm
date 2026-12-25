@@ -47,7 +47,7 @@ HELD = .3               # mm: nearer than this counts as standing on it
 SHARP, TOUCHES = 70.0, .6       # an edge whose faces turn by more than this many degrees; nearer than this, mm, a wire may rub on it
 WAY_OUT, STEP = 16.0, 1.0       # mm a tool is drawn off, and how finely that is tried
 # what stands on or in one another by design
-TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater, lower", "nozzle"), ("camera bracket", "camera bracket, foot"), ("camera bracket, foot", "camera bracket, web 1"), ("camera bracket, foot", "camera bracket, web 2"), ("camera bracket", "camera bracket, web 1"), ("camera bracket", "camera bracket, web 2"), ("camera, wired", "camera bracket"), ("camera, wired", "camera, wired, USB plug"), ("hotend, frame", "hotend, frame, plate"),
+TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater, lower", "nozzle"), ("hotend, frame", "hotend, frame, plate"),
             *(("tool plate", f"tool plate, lobe {i}") for i in range(1, 10)),
             ("hotend, heater", "hotend, heater, lower"), ("hotend, heater", "hotend, heater's plug"), ("hotend, heater, lower", "hotend, heater's plug"),
             ("hotend", "hotend, fan tube"),
@@ -57,7 +57,6 @@ TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater, lower", "nozzle"), (
             *(("gripper, body, board's tongue", f"gripper, {n}") for n in ("motor", "board")), *(("gripper, plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")), ("gripper, board, plug in", "gripper, wires"), *(("converter", t) for t in ("converter board", "converter board, between the screws", *(f"converter board, standoff {i}" for i in range(1, 5)))),
             ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"),
             ("tool plate", "pad board"),            # it lies in a recess that the plate's outline does not show
-            *((f"base camera, {s}, neck", f"base camera post, {s}, column") for s in ("open side", "upper arm's side")),
             *((f"shoulder camera, {s}, neck", f"camera yoke, post, {s}") for s in ("open side", "upper arm's side"))]
 
 

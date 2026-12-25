@@ -1,4 +1,4 @@
-"""Checks the printed carriers and spacers (carriers_fusion.py) as they are drawn.
+"""Checks the printed carriers, camera mounts and spacers (carriers_fusion.py) as they are drawn.
 
 Run:  python CAD/carriers/try_carriers.py          (half a minute)
 
@@ -7,6 +7,7 @@ Run:  python CAD/carriers/try_carriers.py          (half a minute)
    lies on them alone.
 3. Shaking: how fast a board with its plugs shakes on its carrier by itself, and for the hotend's, what its motion sensor reads too much. A motion sensor sits on it, which is to see shaking up to 50 a second
    (docs/developments_plans/ADR-001-hardware_stack): the slower the carrier, the more it adds to that.
+   And how fast a camera shakes on its mount: well above the arm's own slowest shaking, so that the picture moves with what the mount stands on.
 
 Stiffness of the print and what hangs on a board are assumed, see below. The board counts as stiff, the metal too.
 """
@@ -17,9 +18,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
-sys.path[:0] = [str(HERE.parent), str(HERE), str(HERE.parent / "trials")]
+sys.path[:0] = [str(HERE.parent), str(HERE), str(HERE.parent / "trials"), str(REPO / "arm")]
 import numpy as np  # noqa: E402
 import outside  # noqa: E402  (first: it stands in for Fusion)
+import bought  # noqa: E402
 import carriers_fusion as cf  # noqa: E402
 import fea  # noqa: E402
 import mounts  # noqa: E402
@@ -33,6 +35,13 @@ OVER = 0.1              # mm a drawn part may stand out of its boxes
 SCREWS = {"T board carrier shoulder": ("shoulder bracket", ("wire clamp, shoulder bracket's foot", "T board carrier, shoulder, foot"), "T board, shoulder"),
           "T board carrier elbow": ("upper arm", ("T board carrier, elbow, side 1", "T board carrier, elbow, side 2"), "T board, elbow")}
 
+
+# a camera's mount: the part it is on, whose threads, the frame the camera is given in, z of the back of its board there
+CAMERAS = {"camera post open side": ("base plate", ("base camera post, open side",), "camera, base, open side", -cf.CAMERA_BOARD),
+           "camera post upper arm side": ("base plate", ("base camera post, upper arm's side",), "camera, base, upper arm's side", -cf.CAMERA_BOARD),
+           "camera bracket": ("tool flange", ("camera bracket, foot",), "camera", cf.WRIST_BACK)}
+CAMERA = dict(kg=0.025, size=(38.0, 38.0, 15.0), middle=5.0)        # with its lens and plug (assumed), as a plate; its middle in front of the board's back
+ARM_SHAKES, CAMERA_ADDS = 24.0, 0.10        # the arm's own shaking is 17 to 24 a second (ADR-001); the share of it that a camera's mount may add
 
 SCREWS_IN = {part: things for part, things, _ in SCREWS.values()}
 ON_FAN = "hotend board holder"
@@ -59,15 +68,15 @@ def outline(name, shape, there):
     return [f"{left:.1f} mm³ of it stand out of its boxes in arm/bought.toml"] if left > 0.05 else []
 
 
-def screws(shape, part, things, board):
-    """Its holes against the threads they lead to, and the board on it."""
+def threads(shape, part, things):
+    """Its holes against the threads they lead to."""
     wrong = []
     for m in mounts.of(part):
         if set(m[1]) & set(things):
             for at in m[6]:
                 if solids.common(shape, rod(at, m[5], -40.0, 1.0, 3.0)) > 0.01 or solids.common(shape, rod(at, m[5], -4.0, 0.0, 5.0)) < 20.0:
                     wrong.append(f"no hole at the thread {at} of the {part}")
-    return wrong + lies_on(shape, board, cf.HOLES_IN_BOARD)
+    return wrong
 
 
 def lies_on(shape, board, holes):
@@ -108,6 +117,47 @@ def shaking(name, part, things, board):
     return float(np.linalg.eigvalsh((give + give.T) / 2).max()) * HANGS * 9.81
 
 
+def plate(thing, axes):
+    """The mass of a flat thing, in tons and about its middle, against moving and turning; `axes` = its three directions."""
+    tons, (a, b, c) = thing["kg"] * 1e-3, np.array(thing["size"]) ** 2
+    turn = axes @ np.diag([b + c, a + c, a + b]) @ axes.T * tons / 12
+    return np.block([[np.eye(3) * tons, np.zeros((3, 3))], [np.zeros((3, 3)), turn]])
+
+
+def slowest(give, mass, soft):
+    """How often a second it shakes in the slowest way, with a print that gives `soft` times as much."""
+    return np.sqrt(np.linalg.eigvals(np.linalg.solve(mass, np.linalg.inv((give + give.T) / 2 * soft))).real.min()) / (2 * math.pi)
+
+
+def camera(name, shape, there):
+    """A camera's mount: list of what is wrong, and how often a second the camera shakes on it, also with a print a fifth softer. It is held where its screws press
+    it on the metal, 10 wide; the metal and the camera's board count as stiff."""
+    part, things, frame, back = CAMERAS[name]
+    _, at, axes = next(s for s, _ in there.values() if s.get("printed") == name)["board"]
+    o, r = bought.all_frames()[frame]
+    own = lambda p: axes.T @ (np.array(p, float) - at)
+    wrong = outline(name, shape, there) + threads(on_arm(shape, {"board": (name, at, axes)}), part, things)
+    look, holes = axes.T @ r[:, 2], [own(o + r @ [x, y, back]) for x in (-cf.CAMERA_HOLES, cf.CAMERA_HOLES) for y in (-cf.CAMERA_HOLES, cf.CAMERA_HOLES)]
+    for hole in holes:
+        if solids.common(shape, rod(hole, -look, 0.0, 6.9, cf.TAP_CAMERA - 0.1)) > 0.01:
+            wrong.append(f"no way for the camera's screw at {hole.round(1).tolist()}")
+        ring = solids.cut(rod(hole, -look, 0.15, 0.25, 5.0), rod(hole, -look, 0.0, 1.0, 3.0))
+        if solids.common(shape, ring) < 0.95 * solids.volume(ring):
+            wrong.append(f"the camera does not lie on it at {hole.round(1).tolist()}")
+    middle = np.mean(holes, axis=0)
+    board = solids.block(middle + 0.8 * look, axes.T @ r, np.array([38.0, 38.0, 1.6]))
+    if (v := solids.common(shape, board)) > 0.01:
+        wrong.append(f"the camera's board cuts into it by {v:.2f} mm³")
+    x, tets = fea.mesh([f"carriers/{name.replace(' ', '-')}.step"], 2.5, finest=3)
+    held = np.concatenate([fea.on_face(x, own(p), axes.T @ np.array(m[5], float), 0, 10.0, tol=0.35) for m in mounts.of(part) if set(m[1]) & set(things) for p in m[6]])
+    moved = np.concatenate([fea.on_face(x, h, look, cf.TAP_CAMERA, 5.4, tol=0.1) for h in holes])
+    if len(held) < 20 or len(moved) < 20:
+        raise RuntimeError(f"{name}: faces not found ({len(held)} and {len(moved)} nodes)")
+    give = fea.solve(x, tets, held, moved, middle + CAMERA["middle"] * look)[0] * fea.E / ABS_E
+    mass = plate(CAMERA, axes.T @ r)
+    return wrong, slowest(give, mass, 1.0), slowest(give, mass, 1.25)
+
+
 def on_the_fan(shape, holder, board):
     """The hotend's: how fast the slowest way is in which its board shakes, a second, and how much too much its motion sensor reads at SEEN a second, in the worst
     direction. The fan and what it is screwed to count as stiff; the holder is held where its two screws press it on the fan, 7 wide: the fan has
@@ -122,13 +172,11 @@ def on_the_fan(shape, holder, board):
     here = lambda p: r.T @ (o1 + r1 @ np.array(p, float) - o)           # from the board's frame to the holder's
     middle, sensor = here(HOTEND["middle"]), here(HOTEND["sensor"])
     give = fea.solve(x, tets, held, moved, middle)[0] * fea.E / ABS_E
-    tons, (a, b, c) = HOTEND["kg"] * 1e-3, np.array(HOTEND["size"]) ** 2
-    turn = r.T @ r1 @ np.diag([b + c, a + c, a + b]) @ r1.T @ r * tons / 12
-    mass = np.block([[np.eye(3) * tons, np.zeros((3, 3))], [np.zeros((3, 3)), turn]])
+    mass = plate(HOTEND, r.T @ r1)
 
     def shakes(soft):
         stiff, w = np.linalg.inv((give + give.T) / 2 * soft), 2 * math.pi * SEEN
-        own = np.sqrt(np.linalg.eigvals(np.linalg.solve(mass, stiff)).real.min()) / (2 * math.pi)
+        own = slowest(give, mass, soft)
         moves = np.linalg.solve(stiff - w ** 2 * mass, w ** 2 * mass[:, :3])            # against its foot, which moves by 1 in x, y or z
         reads = [np.linalg.norm(np.eye(3)[k] + moves[:3, k] + np.cross(moves[3:, k], sensor - middle)) for k in range(3)]
         return own, max(reads) - 1
@@ -143,7 +191,7 @@ def by_itself(sag):
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
-    there, bad = {s["name"]: (s, p) for s, p in solids.bought({"boards", "hotend"})}, 0
+    there, bad = {s["name"]: (s, p) for s, p in solids.bought({"boards", "hotend", "wired camera"})}, 0
     for name in cf.PARTS:
         shape = solids.step(HERE / f"{name.replace(' ', '-')}.step")
         wrong = [] if len(solids.pieces(shape)) == 1 else [f"it is in {len(solids.pieces(shape))} pieces"]
@@ -151,7 +199,7 @@ def main() -> int:
         if name in SCREWS:
             part, things, board = SCREWS[name]
             board = there[board][0]
-            wrong += outline(name, shape, there) + screws(shape, part, things, board)
+            wrong += outline(name, shape, there) + threads(shape, part, things) + lies_on(shape, board, cf.HOLES_IN_BOARD)
             sag = shaking(name, part, things, board)
             shakes, adds = by_itself(sag)
             line += f"; its board sags {1000 * sag:.1f} µm and shakes at {shakes:.0f} a second by itself, which adds {100 * adds:.1f} % to a shaking of {SEEN:.0f} a second. " \
@@ -168,6 +216,12 @@ def main() -> int:
                     f"With a print a fifth softer than reckoned: {soft:.0f} a second and {100 * soft_adds:.1f} %"
             if soft_adds > ADDS:
                 wrong.append(f"it is too soft: {100 * ADDS:.0f} % at most")
+        elif name in CAMERAS:
+            found, shakes, soft = camera(name, shape, there)
+            wrong += found
+            line += f"; its camera shakes at {shakes:.0f} a second by itself, with a print a fifth softer than reckoned at {soft:.0f}"
+            if (adds := 1 / (1 - (ARM_SHAKES / soft) ** 2) - 1) > CAMERA_ADDS or soft < 2 * ARM_SHAKES:
+                wrong.append(f"it is too soft: it adds {100 * adds:.0f} % to the arm's own shaking, {100 * CAMERA_ADDS:.0f} % at most")
         else:
             high = float(name.split()[-1])
             for s, _ in there.values():
@@ -175,7 +229,7 @@ def main() -> int:
                     wrong.append(f"{s['name']} is not {high:.0f} high")
         print(line + "".join(f"\nFAIL  {w}" for w in wrong))
         bad += len(wrong)
-    print("Verdict:", "FAIL" if bad else "pass, the boards sit where they should, and stiffly enough")
+    print("Verdict:", "FAIL" if bad else "pass, boards and cameras sit where they should, and stiffly enough")
     return int(bool(bad))
 
 

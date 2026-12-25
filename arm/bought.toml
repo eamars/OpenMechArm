@@ -485,14 +485,14 @@ up = [0.0, 0.0, 1.0]
 name = "wires, flat up the shoulder joint's back"      # under the T board, between its carrier's columns
 on = "J1"
 stretch = "J2"
-strip = [[28.0, -47.0, 147.0], [28.0, -46.6, 171.0]]
+strip = [[28.0, -47.0, 147.0], [28.0, -46.6, 186.0]]
 size = [18.0, 3.4]          # one layer: the two thick wires, earth, the wrist camera's and the thin ones side by side
 up = [0.0, -1.0, 0.0]
 [[shape]]
 name = "wires, over into the shoulder joint"
 on = "J1"
 stretch = "J2"
-wire = [[28.0, -46.6, 171.0], [28.0, -46.6, 185.0], [27.0, -53.0, 198.0], [0.0, -53.0, 191.0], [0.0, -42.8, 191.0]]
+wire = [[28.0, -46.6, 186.0], [27.0, -53.0, 200.0], [0.0, -53.0, 191.0], [0.0, -42.8, 191.0]]
 [[shape]]
 name = "wires, through the shoulder joint"
 on = "J1"
@@ -1031,65 +1031,151 @@ at = [960.0, 630.0, 820.0]
 looks_at = [330.0, 0.0, 110.0]
 front = 40.0                # its place is the middle of its box
 
-# A camera's mock-up: a 38 mm board camera with a wide lens (assumed; four holes 34 apart) on its printed head, 44 x 44 x 16 with
-# the board, the lens before it and a printed neck under it. A RealSense D405, 42 x 42 x 23, takes the same room. Posts and yoke
-# are printed too: their shapes here are the room they take, and the checks' proof that the arm passes them.
+# The camera is an Arducam B0385 with the lens M27210H08 (sizes: ADR-001, facts.md): a board of 38 x 38, 1.6 thick, 4 for the parts on its back, a lens 14 wide (the
+# first two assumed). It hangs on its head: its USB plug is on the upper edge, its trigger's holes at the edge beside it. The posts are drawn (CAD/carriers), one
+# printed piece each. The yoke and the shoulder's two cameras are outlines still, and so is their printed head: 44 x 44 x 16 with the board
 [[shape]]
-name = "base camera post, open side"      # its foot: two screws and a pin
+name = "base camera post, open side"      # its foot: two screws
 on = "bench"
 box = [[-12.0, -147.0, 12.0], [28.0, -135.0, 16.0]]
-mass = 0.003
+printed = "camera post open side"
+mass = 0.002
 [[shape]]
 name = "base camera post, open side, column"
 on = "bench"
-box = [[2.0, -147.0, 16.0], [14.0, -135.0, 51.5]]
-mass = 0.008
+box = [[2.0, -147.0, 16.0], [14.0, -135.0, 56.0]]
+printed = "camera post open side"
+mass = 0.005
+[[shape]]
+name = "base camera post, open side, plate"
+on = "bench"
+frame = "camera, base, open side"
+box = [[-18.0, -18.0, -10.6], [18.0, 35.0, -6.6]]
+printed = "camera post open side"
+mass = 0.006
+[[shape]]
+name = "base camera post, open side, bosses 1"
+on = "bench"
+frame = "camera, base, open side"
+box = [[11.3, -18.0, -6.6], [18.0, 23.0, -1.6]]
+printed = "camera post open side"
+mass = 0.001
+[[shape]]
+name = "base camera post, open side, bosses 2"
+on = "bench"
+frame = "camera, base, open side"
+box = [[-18.0, -18.0, -6.6], [-11.3, 23.0, -1.6]]
+printed = "camera post open side"
+mass = 0.001
 [[shape]]
 name = "base camera, open side"
 on = "bench"
 frame = "camera, base, open side"
-box = [[-22.0, -22.0, -16.0], [22.0, 22.0, 0.0]]
-mass = 0.03
+box = [[-19.0, -19.0, -1.6], [19.0, 19.0, 0.0]]
+mass = 0.012
+[[shape]]
+name = "base camera, open side, parts on its back"
+on = "bench"
+frame = "camera, base, open side"
+box = [[-11.2, -19.0, -5.6], [11.2, 18.0, -1.6]]
+mass = 0.003
 [[shape]]
 name = "base camera, open side, lens"
 on = "bench"
 frame = "camera, base, open side"
-cylinder = [[0.0, 0.0, 0.0], [0.0, 0.0, 16.0], 16.0]
+cylinder = [[0.0, 0.0, 0.0], [0.0, 0.0, 16.5], 17.0]
 mass = 0.008
 [[shape]]
-name = "base camera, open side, neck"
+name = "base camera, open side, USB plug"      # and its wires' first bend. Which way it opens is not published
 on = "bench"
 frame = "camera, base, open side"
-box = [[-6.0, 22.0, -14.0], [6.0, 36.0, -2.0]]
+box = [[-11.2, -29.0, -5.6], [-2.8, -19.0, -1.6]]
 mass = 0.002
 [[shape]]
-name = "base camera post, upper arm's side"      # its foot: two screws and a pin
+name = "base camera post, upper arm's side"      # its foot: two screws
 on = "bench"
 box = [[-20.0, 135.0, 12.0], [20.0, 147.0, 16.0]]
-mass = 0.003
+printed = "camera post upper arm side"
+mass = 0.002
 [[shape]]
 name = "base camera post, upper arm's side, column"
 on = "bench"
-box = [[-6.0, 135.0, 16.0], [6.0, 147.0, 51.5]]
-mass = 0.008
+box = [[-6.0, 135.0, 16.0], [6.0, 147.0, 56.0]]
+printed = "camera post upper arm side"
+mass = 0.005
+[[shape]]
+name = "base camera post, upper arm's side, plate"
+on = "bench"
+frame = "camera, base, upper arm's side"
+box = [[-18.0, -18.0, -10.6], [18.0, 35.0, -6.6]]
+printed = "camera post upper arm side"
+mass = 0.006
+[[shape]]
+name = "base camera post, upper arm's side, bosses 1"
+on = "bench"
+frame = "camera, base, upper arm's side"
+box = [[11.3, -18.0, -6.6], [18.0, 23.0, -1.6]]
+printed = "camera post upper arm side"
+mass = 0.001
+[[shape]]
+name = "base camera post, upper arm's side, bosses 2"
+on = "bench"
+frame = "camera, base, upper arm's side"
+box = [[-18.0, -18.0, -6.6], [-11.3, 23.0, -1.6]]
+printed = "camera post upper arm side"
+mass = 0.001
 [[shape]]
 name = "base camera, upper arm's side"
 on = "bench"
 frame = "camera, base, upper arm's side"
-box = [[-22.0, -22.0, -16.0], [22.0, 22.0, 0.0]]
-mass = 0.03
+box = [[-19.0, -19.0, -1.6], [19.0, 19.0, 0.0]]
+mass = 0.012
+[[shape]]
+name = "base camera, upper arm's side, parts on its back"
+on = "bench"
+frame = "camera, base, upper arm's side"
+box = [[-11.2, -19.0, -5.6], [11.2, 18.0, -1.6]]
+mass = 0.003
 [[shape]]
 name = "base camera, upper arm's side, lens"
 on = "bench"
 frame = "camera, base, upper arm's side"
-cylinder = [[0.0, 0.0, 0.0], [0.0, 0.0, 16.0], 16.0]
+cylinder = [[0.0, 0.0, 0.0], [0.0, 0.0, 16.5], 17.0]
 mass = 0.008
 [[shape]]
-name = "base camera, upper arm's side, neck"
+name = "base camera, upper arm's side, USB plug"      # and its wires' first bend. Which way it opens is not published
 on = "bench"
 frame = "camera, base, upper arm's side"
-box = [[-6.0, 22.0, -14.0], [6.0, 36.0, -2.0]]
+box = [[-11.2, -29.0, -5.6], [-2.8, -19.0, -1.6]]
 mass = 0.002
+[[shape]]
+name = "wires, USB of the base camera, open side"      # the camera's own cable (thickness assumed), tied to the post, then free on the bench to the Jetson
+on = "bench"
+fitted = "boards"
+wire = [[5.2, -134.7, 107.0], [2.5, -136.0, 115.5], [-2.5, -138.0, 113.0], [-3.5, -138.6, 100.0], [-1.2, -140.5, 64.0], [-0.2, -141.5, 50.0], [-0.2, -142.5, 24.0], [-1.0, -152.5, 19.0], [-3.0, -154.6, 8.0], [-10.0, -155.0, 2.3], [-150.0, -155.0, 2.3], [-215.0, -112.0, 2.3], [-215.0, -62.0, 13.0], [-215.0, -50.0, 14.0]]
+thick = 4.0
+per_metre = 25.0
+[[shape]]
+name = "wires, USB of the base camera, upper arm's side"      # to the hub
+on = "bench"
+fitted = "boards"
+wire = [[2.8, 147.4, 107.0], [-0.5, 149.0, 115.5], [-5.0, 151.0, 113.0], [-6.0, 151.8, 100.0], [-4.6, 151.2, 64.0], [-3.0, 149.4, 50.0], [-3.0, 149.4, 22.0], [-4.0, 152.4, 14.0], [-6.0, 154.0, 6.0], [-12.0, 154.0, 2.3], [-343.0, 154.0, 2.3], [-353.0, 144.0, 2.3], [-353.0, 112.0, 10.0], [-353.0, 100.0, 12.0]]
+thick = 4.0
+per_metre = 25.0
+[[shape]]
+name = "wires, trigger of the base camera, open side"      # two thin wires, soldered into the camera's board, to the control board's edge
+on = "bench"
+fitted = "boards"
+wire = [[4.8, -126.5, 82.2], [0.6, -121.5, 81.5], [-1.8, -122.5, 61.9], [1.5, -128.4, 53.3], [-0.6, -133.6, 46.0], [-1.2, -137.8, 40.0], [-1.2, -138.0, 24.0], [-4.0, -148.0, 19.5], [-8.0, -157.5, 8.0], [-14.0, -158.0, 1.3], [-156.0, -158.0, 1.3], [-157.0, 60.0, 1.3], [-155.0, 89.0, 4.0], [-151.0, 89.0, 15.5], [-141.0, 89.0, 20.0], [-125.0, 88.0, 22.0], [-101.0, 78.0, 26.0]]
+thick = 2.0
+per_metre = 4.0
+[[shape]]
+name = "wires, trigger of the base camera, upper arm's side"
+on = "bench"
+fitted = "boards"
+wire = [[8.4, 153.3, 82.2], [9.2, 159.8, 81.5], [6.8, 160.9, 61.9], [4.7, 154.5, 53.3], [3.0, 150.0, 46.0], [2.5, 148.1, 40.0], [2.5, 148.1, 20.0], [24.0, 148.0, 17.3], [24.0, 131.0, 13.1], [-100.0, 131.0, 13.1], [-112.0, 100.0, 13.6], [-110.0, 84.0, 22.0], [-101.0, 78.0, 26.0]]
+thick = 2.0
+per_metre = 4.0
 [[shape]]
 name = "camera yoke, root"       # on the foot's rear edge: two screws. One printed piece with all below
 on = "J1"
@@ -1170,76 +1256,105 @@ mass = 0.002
 # ================================================================ sensors
 
 [[shape]]
-name = "camera, wired"      # Arducam B0385: 38 x 38 with four holes of 2.6 mm, 34 apart (its data sheet). 4 for the parts behind it (assumed), 1.6 of board
+name = "camera bracket"     # printed in one piece (CAD/carriers): this behind the camera, the foot on the flange's ear, the slope between
 on = "J6"
 fitted = "wired camera"
 frame = "camera"
-box = [[-19.0, -19.0, 0.4], [19.0, 19.0, 6.0]]
-mass = 0.015
-[[shape]]
-name = "camera, wired, lens"            # an M12 lens in its holder: 17 over the board as sold (its data sheet, summed up), 18 for a wider one (assumed)
-on = "J6"
-fitted = "wired camera"
-frame = "camera"
-cylinder = [[0.0, 0.0, 6.0], [0.0, 0.0, 24.0], 17.0]
-mass = 0.008
-[[shape]]
-name = "camera, wired, room for a board behind it"      # kept free: car Ethernet, should USB not get through the wrist's wires (ADR-001). It goes on
-on = "J6"                                               # the camera's own four holes, in place of the spacers
-fitted = "wired camera"
-frame = "camera"
-box = [[-13.5, -19.0, -11.6], [13.5, 19.0, 0.4]]
-mass = 0.016
-[[shape]]
-name = "camera, wired, spacer 1"        # printed, one piece with the bracket: as high as that board would be, each under two of the camera's holes
-on = "J6"
-fitted = "wired camera"
-frame = "camera"
-box = [[13.5, -19.0, -11.6], [19.0, 19.0, 0.4]]
-mass = 0.002
-[[shape]]
-name = "camera, wired, spacer 2"
-on = "J6"
-fitted = "wired camera"
-frame = "camera"
-box = [[-19.0, -19.0, -11.6], [-13.5, 19.0, 0.4]]
-mass = 0.002
-[[shape]]
-name = "camera, wired, USB plug"         # four wires, JST ZH, comes out sideways behind the board (its data sheet), and the wires' first bend (assumed)
-on = "J6"
-fitted = "wired camera"
-frame = "camera"
-box = [[-6.0, -29.0, 0.4], [6.0, -19.0, 4.4]]
-mass = 0.002
-[[shape]]
-name = "camera bracket"     # printed in one piece, 4 thick: this behind the camera, the foot on the flange's ear, and two webs past
-on = "J6"                   # its end (assumed). The wires come out under the foot
-fitted = "wired camera"
-frame = "camera"
-box = [[-12.0, -21.0, -15.6], [23.0, 12.0, -11.6]]
-mass = 0.010
-
+box = [[-18.0, -18.0, -15.6], [18.0, 18.0, -11.6]]
+printed = "camera bracket"
+mass = 0.006
 [[shape]]
 name = "camera bracket, foot"   # on the flange's ear, over the slot its wires lie in
 on = "J6"
 fitted = "wired camera"
 frame = "camera foot"
-box = [[40.5, -11.0, -0.3], [48.0, 11.0, 3.7]]
+box = [[40.5, -13.5, -0.3], [49.0, 11.0, 3.7]]
+printed = "camera bracket"
+mass = 0.001
+[[shape]]
+name = "camera bracket, slope"  # with a window past the ear's end, where the wires come up
+on = "J6"
+fitted = "wired camera"
+frame = "camera foot"
+box = [[49.0, -20.8, -0.3], [79.3, 11.0, 3.7]]
+printed = "camera bracket"
+mass = 0.003
+[[shape]]
+name = "camera bracket, wall"   # two of the camera's holes are over it, as high as the board needs that may have to go behind
+on = "J6"
+fitted = "wired camera"
+frame = "camera"
+box = [[11.3, -18.0, -11.6], [18.0, 18.0, 4.4]]
+printed = "camera bracket"
+mass = 0.003
+[[shape]]
+name = "camera bracket, boss 1"
+on = "J6"
+fitted = "wired camera"
+frame = "camera"
+box = [[-18.0, 11.3, -11.6], [-11.3, 18.0, 4.4]]
+printed = "camera bracket"
+mass = 0.0005
+[[shape]]
+name = "camera bracket, boss 2"
+on = "J6"
+fitted = "wired camera"
+frame = "camera"
+box = [[-18.0, -18.0, -11.6], [-11.3, 4.7, 4.4]]
+printed = "camera bracket"
+mass = 0.0008
+[[shape]]
+name = "camera, wired"      # as the low ones
+on = "J6"
+fitted = "wired camera"
+frame = "camera"
+box = [[-19.0, -19.0, 4.4], [19.0, 19.0, 6.0]]
+mass = 0.012
+[[shape]]
+name = "camera, wired, parts on its back"
+on = "J6"
+fitted = "wired camera"
+frame = "camera"
+box = [[-11.2, -19.0, 0.4], [11.2, 18.0, 4.4]]
+mass = 0.003
+[[shape]]
+name = "camera, wired, lens"
+on = "J6"
+fitted = "wired camera"
+frame = "camera"
+cylinder = [[0.0, 0.0, 6.0], [0.0, 0.0, 23.5], 17.0]
+mass = 0.008
+[[shape]]
+name = "camera, wired, room for a board behind it"      # kept free: car Ethernet, should USB not get through the wrist's wires (ADR-001).
+                                                        # The bracket is then printed without its high bosses, and that board goes onto the camera's four inner holes
+on = "J6"
+fitted = "wired camera"
+frame = "camera"
+box = [[-11.2, -19.0, -11.6], [11.2, 19.0, 0.4]]
+mass = 0.016
+[[shape]]
+name = "camera, wired, USB plug"         # four wires, JST ZH, and their first bend (assumed)
+on = "J6"
+fitted = "wired camera"
+frame = "camera"
+box = [[-11.2, -29.0, 0.4], [-2.8, -19.0, 4.4]]
 mass = 0.002
 [[shape]]
-name = "camera bracket, web 1"
+name = "wires, through the bracket's window, to the camera"
 on = "J6"
 fitted = "wired camera"
-frame = "tool face"
-box = [[4.5, 47.0, 0.1], [12.5, 62.0, 3.7]]
-mass = 0.001
+frame = "camera"
+wire = [[31.8, -17.8, -5.3], [28.8, -15.8, -7.0], [25.5, -14.7, -5.8], [22.8, -14.8, -1.6], [20.5, -19.8, -0.5], [9.0, -21.0, 1.5], [-5.0, -24.0, 2.4]]
+thick = 2.1
+per_metre = 8.0
 [[shape]]
-name = "camera bracket, web 2"
+name = "wires, to the wrist camera's trigger"      # soldered into the camera's board
 on = "J6"
 fitted = "wired camera"
-frame = "tool face"
-box = [[13.0, 46.9, -5.3], [20.5, 57.0, 0.1]]
-mass = 0.001
+frame = "camera"
+wire = [[22.8, -14.8, -1.6], [20.5, -20.5, -2.6], [0.0, -30.5, -1.0], [-14.0, -28.0, 1.0], [-20.8, -16.0, 2.0], [-20.8, -3.0, 3.0], [-17.0, 2.6, 3.0], [-15.0, 2.6, 3.4]]
+thick = 1.7
+per_metre = 4.0
 [[shape]]
 name = "fixed camera"       # a USB camera (assumed)
 on = "bench"

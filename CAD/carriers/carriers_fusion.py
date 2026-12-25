@@ -1,9 +1,11 @@
-"""What carries our own boards on the arm, all printed: a carrier behind the shoulder joint, one on the upper arm, a holder on the hotend tool, and two kinds of spacer.
+"""What carries our own boards and the cameras, all printed: for the boards a carrier behind the shoulder joint, one on the upper arm, a holder on the hotend tool
+and two kinds of spacer; for the cameras the wrist's bracket and the two low ones' posts.
 
 Drawn without Fusion: python CAD/trials/trials.py draw writes the STEP files. python CAD/carriers/try_carriers.py checks them against the real boards,
 wires, screws and skin, and bends them. arm/bought.toml has a plain box for every limb of them, for whatever moves past.
 
-Frame, in mm: the carriers lie in the arm's own frame, zero pose; the hotend's holder in the nozzle's (arm/bought.toml). A spacer stands on z = 0.
+Frame, in mm: the carriers lie in the arm's own frame, zero pose; the hotend's holder in the nozzle's and
+the wrist camera's bracket in that camera's (arm/bought.toml). A spacer stands on z = 0.
 
   T board carrier shoulder   on the rear edge of the shoulder bracket's foot, three screws. A foot, on it a low wall that keeps the wires against the joint's
                              back, and a column behind each of the board's two screws; one of them goes on up to a fork at the joint's bore. A cable tie at
@@ -14,15 +16,24 @@ Frame, in mm: the carriers lie in the arm's own frame, zero pose; the hotend's h
   hotend board holder        on the cooling fan's face, under the heads of its two upper screws: a flat bar past the board's edge, which leaves the fan's inlet
                              open, and a leg behind each of the board's two screws. A tie goes through the groove below the bar and holds the wires that
                              cross on it. Printed lying on the face that touches the fan
+  camera post open side,     on the middle of the base plate's side edges, two screws each: foot, column, and a plate that looks where the camera is to look.
+  .. upper arm's side        Printed standing, with a brim
+  camera bracket             on the ear of the tool flange, two screws: a plate behind the camera and a foot, one strip with a bend in it. Printed standing on
+                             the plate's lower edge, the picture's height upright: so every wall stands, and the layers run along the bend. The camera's wires come up through
+                             the window beside the foot
   board spacer 4, 10         round, under the board at the base and under the control board. Their chamfer goes to the metal: they may be no wider than 7
 
-The board's screws, M3 x 10, cut their own thread into the plastic.
+The board's screws, M3 x 10, cut their own thread into the plastic, and so do a camera's four M2.5 x 8.
+
+A camera's seat is the same everywhere: four square bosses under its four inner holes, 5 high, so that nothing on its back is touched. The camera is mounted on
+its head, its USB plug up and away from what carries it: its picture has to be turned by software. What stands out leans on a slope of 45 degrees below it.
 Why the carriers are so stout: a motion sensor sits on each board (docs/developments_plans/ADR-001-hardware_stack).
 """
 
 import importlib
 import math
 import sys
+import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -31,7 +42,7 @@ import parts_fusion as pf  # noqa: E402
 
 importlib.reload(pf)
 
-PARTS = ["T board carrier shoulder", "T board carrier elbow", "hotend board holder", "board spacer 4", "board spacer 10"]
+PARTS = ["T board carrier shoulder", "T board carrier elbow", "hotend board holder", "camera post open side", "camera post upper arm side", "camera bracket", "board spacer 4", "board spacer 10"]
 CLEAR, TAP, HEAD = 3.4, 2.8, 6.0            # M3: free, cut straight into plastic, its head
 UNDER_HEAD = 4.0                            # plastic under a head that holds a carrier: 6 of an M3 x 10 is in the metal
 HOLES_IN_BOARD = [(-19.0, 6.7), (19.0, 6.7)]        # the T board's, in its own frame (Hardware/boards/t-board)
@@ -74,6 +85,60 @@ FAN_SCREWS = [(-20.7, -4.8), (14.3, -4.8)]          # x, z
 HOTEND_HOLES = [(-26.0, -11.95), (12.0, -11.95)]    # x, z
 LEG = 6.8                                   # wide, as what touches the board there may be. The coil begins 0.8 beside the left one
 GROOVE = dict(x=(-9.0, -6.0), deep=1.4)
+
+# ---------------------------------------------------------------- cameras: x to the picture's right, y down in it, z the way it looks; 0 = the board's front
+CAMERA_HOLES, CAMERA_BOARD = 14.0, 1.6      # Arducam B0385: its inner holes, either way of its middle; its thickness is assumed
+TAP_CAMERA = 2.3                            # M2.5, cut straight into plastic: 6.4 of an M2.5 x 8, the hole 8 deep
+SEAT, SEAT_HIGH, SEAT_BACK = 18.0, 5.0, 4.0         # half the plate's width; how high the bosses are; how thick the plate
+BOSS_IN, BOSS_OUT = 2.7, 4.0                # from a hole to its boss's sides: inwards it is narrow, as the USB plug sits 3 beside one
+USB_WAY = (-11.3, -1.5, -8.0)               # the plate is open here from its upper edge down to the last: whether the plug opens back or up is not published
+
+POSTS = {"open side": dict(foot=(-12.0, 28.0), y=(-147.0, -135.0), column=(2.0, 14.0), screws=[(-6.0, -141.0), (22.0, -141.0)]),
+         "upper arm's side": dict(foot=(-20.0, 20.0), y=(135.0, 147.0), column=(-6.0, 6.0), screws=[(-14.0, 141.0), (14.0, 141.0)])}
+POST_FLOOR, POST_FOOT, POST_TOP = 12.0, 4.0, 56.0   # z: the base plate's top; the foot's thickness; where the column ends, inside the plate's lower end
+SHOULDERS, NECK = 23.0, 6.0                 # the plate goes down that far as wide as it is, then in at 45 degrees to half this width and into the column
+
+WRIST_BACK, WRIST_ROOM = 4.4, 12.0          # the back of the wrist's camera; so much more behind it, over what is on its back, stays free for a board of our own
+STRIP = [(40.5, 11.0), (40.5, -11.0), (74.5, -20.8), (79.3, -15.2), (65.0, 10.0)]           # its foot and the slope down into the plate, in the frame "camera foot"
+STRIP_Z, EAR_SCREWS = (-0.3, 3.7), [(44.0, -7.5), (44.0, 7.5)]
+WINDOW = [(49.0, -5.0), (57.0, -5.0), (57.0, 2.6), (49.0, 5.0)]         # in the same frame; its upper side as it is printed leans by 45 degrees
+
+
+def _place(name):
+    """A frame of arm/bought.toml, in the arm's own: its origin and its three directions. The low cameras are given by where they stand and what they look at."""
+    text = tomllib.loads((pf.REPO / "arm" / "bought.toml").read_text(encoding="utf-8"))
+    if name in text["frame"]:
+        f = text["frame"][name]
+        at, x, z = f["origin"], f["x"], f["z"]
+        outer = _place(f["in"]) if "in" in f else ([0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0])
+        at, x, z = _at(outer, at), _along(outer, x), _along(outer, z)
+    else:
+        f = text["camera"][name]
+        at, z = f["at"], [q - p for p, q in zip(f["at"], f["looks_at"])]
+        x = [z[1], -z[0], 0.0]
+    z = [v / math.dist(z, [0, 0, 0]) for v in z]
+    off = sum(p * q for p, q in zip(x, z))
+    x = [p - off * q for p, q in zip(x, z)]
+    x = [v / math.dist(x, [0, 0, 0]) for v in x]
+    return at, x, [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]], z
+
+
+def _along(frame, v):
+    return [sum(v[k] * frame[k + 1][i] for k in range(3)) for i in range(3)]
+
+
+def _at(frame, p):
+    return pf.add(frame[0], _along(frame, p))
+
+
+def _blunt(corners, off=1.5):
+    """An outline with its corners cut off, so that nothing is pointed."""
+    out = []
+    for before, here, after in zip(corners[-1:] + corners[:-1], corners, corners[1:] + corners[:1]):
+        for other in (before, after):
+            k = off / math.dist(here, other)
+            out.append([p + k * (q - p) for p, q in zip(here, other)])
+    return out
 
 
 def _bed(solid, lo, hi, k):
@@ -178,6 +243,66 @@ def hotend():
     return s
 
 
+def _seat(frame, back, plate, low):
+    """A camera's four bosses, `back` = z of the board's back, `plate` = z of the face they stand on, `low` = y of the plate's lower end. Then the screws' holes."""
+    s, holes, high = pf.Solid(), [], back - plate
+    for x in (-CAMERA_HOLES, CAMERA_HOLES):
+        for y in (-CAMERA_HOLES, CAMERA_HOLES):
+            out = 1.0 if x > 0 else -1.0
+            a, b = sorted((x - out * BOSS_IN, x + out * BOSS_OUT))
+            top, end = (y - BOSS_OUT, y + BOSS_IN) if y < 0 else (y - BOSS_IN, y + BOSS_OUT)
+            slope = min(end + high, low)
+            side = [[a, top, plate - 1], [a, top, back], [a, end, back], [a, slope, plate + end + high - slope], [a, slope, plate - 1]]
+            side = [p for k, p in enumerate(side) if k == 0 or math.dist(p, side[k - 1]) > 1e-6]
+            s.add_solid(pf.prism([_at(frame, p) for p in side], frame[1], b - a))
+            holes.append((_at(frame, [x, y, back + 1]), _at(frame, [x, y, back - 8.0])))
+    return s, holes
+
+
+def post(side):
+    p, frame = POSTS[side], _place(side if side.startswith("base") else f"base, {side}")
+    lo, hi = [p["foot"][0], p["y"][0], POST_FLOOR], [p["foot"][1], p["y"][1], POST_FLOOR + POST_FOOT]
+    s = pf.rounded(lo, hi, 2, CORNER)
+    _bed(s, lo, hi, 2)
+    s.add_solid(pf.rounded([p["column"][0], p["y"][0], POST_FLOOR + 1], [p["column"][1], p["y"][1], POST_TOP], 2, CORNER))
+    back = -CAMERA_BOARD
+    face = back - SEAT_HIGH
+    lowest = SHOULDERS + SEAT - NECK
+    outline = [[-SEAT, -SEAT], [SEAT, -SEAT], [SEAT, SHOULDERS], [NECK, lowest], [-NECK, lowest], [-SEAT, SHOULDERS]]
+    plate = pf.prism([_at(frame, [x, y, face - SEAT_BACK]) for x, y in _blunt(outline)], frame[3], SEAT_BACK)
+    plate.cut_solid(pf.prism([_at(frame, [x, y, face - SEAT_BACK - 1]) for x, y in ((USB_WAY[0], -SEAT - 5), (USB_WAY[1], -SEAT - 5), (USB_WAY[1], USB_WAY[2]), (USB_WAY[0], USB_WAY[2]))], frame[3], SEAT_BACK + 2))
+    s.add_solid(plate)
+    bosses, holes = _seat(frame, back, face, SHOULDERS)
+    s.add_solid(bosses)
+    for a, b in holes:
+        s.cut_cyl(a, b, TAP_CAMERA)
+    for x, y in p["screws"]:
+        _screw_hole(s, [x, y, POST_FLOOR], [0.0, 0.0, -1.0], 0.0)
+    return s
+
+
+def bracket():
+    camera, foot = _place("camera"), _place("camera foot")
+    away = [q - p for p, q in zip(camera[0], foot[0])]
+    turn = lambda v: [sum(p * q for p, q in zip(v, camera[k])) for k in (1, 2, 3)]
+    foot = (turn(away), *(turn(v) for v in foot[1:]))       # the foot's frame in the camera's
+    own = ([0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0])
+    face = WRIST_BACK - WRIST_ROOM - SEAT_BACK
+    s = pf.prism([_at(foot, [x, y, STRIP_Z[0]]) for x, y in _blunt(STRIP)], foot[3], STRIP_Z[1] - STRIP_Z[0])
+    s.cut_box([-40, -40, face - SEAT_BACK - 40], [60, 40, face - SEAT_BACK])
+    s.cut_box([-40, -40, face], [CAMERA_HOLES - BOSS_IN, 40, 40])
+    s.add_solid(pf.prism([[x, y, face - SEAT_BACK] for x, y in _blunt([[-SEAT, -SEAT], [SEAT, -SEAT], [SEAT, SEAT], [-SEAT, SEAT]])], [0.0, 0.0, 1.0], SEAT_BACK))
+    bosses, holes = _seat(own, WRIST_BACK, face, SEAT)
+    s.add_solid(bosses)
+    s.add_box([CAMERA_HOLES - BOSS_IN, -SEAT, face - 1], [SEAT, SEAT, WRIST_BACK])          # on the foot's side the two bosses are one wall
+    for a, b in holes:
+        s.cut_cyl(a, b, TAP_CAMERA)
+    s.cut_solid(pf.prism([_at(foot, [x, y, STRIP_Z[0] - 3]) for x, y in WINDOW], foot[3], STRIP_Z[1] - STRIP_Z[0] + 3.5))
+    for x, y in EAR_SCREWS:
+        _screw_hole(s, _at(foot, [x, y, STRIP_Z[0]]), [-v for v in foot[3]], 20.0)
+    return s
+
+
 def spacer(high):
     """Chamfered below, where it stands on the metal: what is squeezed out of the first layer would come near a board's copper."""
     s = pf.Solid()
@@ -190,5 +315,6 @@ def spacer(high):
     return s
 
 
-MAKE = {"T board carrier shoulder": shoulder, "T board carrier elbow": elbow, "hotend board holder": hotend, "board spacer 4": lambda: spacer(4.0), "board spacer 10": lambda: spacer(10.0)}
+MAKE = {"T board carrier shoulder": shoulder, "T board carrier elbow": elbow, "hotend board holder": hotend, "camera post open side": lambda: post("open side"), "camera post upper arm side": lambda: post("upper arm's side"),
+        "camera bracket": bracket, "board spacer 4": lambda: spacer(4.0), "board spacer 10": lambda: spacer(10.0)}
 UNDER = {"board spacer 4": "T board, base", "board spacer 10": "control board"}         # which board stands on it
