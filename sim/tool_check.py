@@ -63,17 +63,26 @@ def tries(arm, board):
     return board.refused or ("not taken" if board.link.running else "")
 
 
-def by_hand(arm, mount, tool):
-    """Ring open, the old one off, the new one on, ring shut: quicker than any hand. Says whether the 24 V went as the ring opened."""
+def comes_off(arm, mount):
+    """By hand, and quickly: the ring turns in 0.2 s, and its switch opens within the first 5 of its 30 degrees. Says whether the 24 V went as the ring opened."""
     mount.ring = False
     cut = not mount.power
-    arm.clock.run(0.05)
+    arm.clock.run(0.16)
     mount.put_on(None)
-    arm.clock.run(0.05)
+    return cut
+
+
+def goes_on(arm, mount, tool):
     mount.put_on(tool, ring=False)
-    arm.clock.run(0.05)
+    arm.clock.run(0.16)
     mount.ring = True
     arm.clock.run(0.1)
+
+
+def by_hand(arm, mount, tool):
+    cut = comes_off(arm, mount)
+    arm.clock.run(0.05)
+    goes_on(arm, mount, tool)
     return cut
 
 
@@ -178,22 +187,65 @@ def creeps_past():
             if not seen or seen[-1] != is_on(board):
                 seen.append(is_on(board))
         arm.clock.every(0.001, look)
-        for shut in (True, False, True):
-            mount.put_on(name, ring=shut)
-            arm.clock.run(0.2)
-            mount.touching = name == "touch probe" and shut
+        for _ in range(3):
+            goes_on(arm, mount, name)
+            mount.touching = name == "touch probe"
             arm.clock.run(0.2)
             mount.touching = False
             arm.clock.run(0.2)
-        mount.put_on(None)
-        arm.clock.run(0.2)
-        named = {n for _, n in seen}
-        say(named <= {None, name} and name in named, f"the {name} put on, its ring opened, shut, and taken off{', touching in between' if name == 'touch probe' else ''}: never taken for another tool")
+            comes_off(arm, mount)
+            arm.clock.run(0.2)
+        named, states_ = {n for _, n in seen}, {s for s, _ in seen}
+        say(named <= {None, name} and name in named and "doubt" not in states_,
+            f"the {name} put on and taken off three times, as quickly as a hand can{', touching in between' if name == 'touch probe' else ''}: never taken for another tool, and no doubt about the ring's switch")
+
+
+def ring_switch_sticks():
+    arm, board = up("hotend")
+    mount = board.own.mount
+    assert board.ask("tool power", [1])
+    until(arm, lambda: is_on(board) == ("on", "hotend"))
+    mount.stuck = True
+    comes_off(arm, mount)
+    arm.clock.run(0.2)
+    bare = is_on(board)[0] == "doubt" and not mount.power and tries(arm, board) == "other tool"
+    say(bare, f"the ring's switch is stuck shut, and the tool comes off: no path, not even for the bare arm; {board.link.tool_words}")
+    goes_on(arm, mount, "gripper")
+    refused = not board.ask("tool power", [1])
+    arm.clock.run(2.0)
+    say(refused and is_on(board) == ("doubt", None) and not mount.power and not board.plan_for("gripper", TIP), "another tool is put on: it gets no 24 V, and no path is planned for it")
+    mount.stuck = False
+    arm.clock.run(1.0)
+    still = is_on(board)[0] == "doubt"
+    mount.ring = False
+    arm.clock.run(0.16)
+    loose = is_on(board)[0] == "loose"
+    mount.ring = True
+    arm.clock.run(0.2)
+    good = board.ask("tool power", [1]) and until(arm, lambda: is_on(board) == ("on", "gripper"), 3.0) < 3.0 and board.plan_for("gripper", TIP)
+    say(still and loose and good and tries(arm, board) == "", "mended, it goes on only when the ring has been opened and shut once more")
+    mount.stuck = True
+    comes_off(arm, mount)
+    arm.clock.run(0.2)
+    say(is_on(board)[0] == "doubt" and tries(arm, board) == "other tool", "it worked as the tool was put on, and sticks when it comes off: that is seen as well")
+    arm, board = up()
+    mount = board.own.mount
+    mount.stuck = True
+    goes_on(arm, mount, "hotend")
+    say(is_on(board)[0] == "doubt" and not board.ask("tool power", [1]) and not mount.power, "it was stuck before the first tool came: that one gets no 24 V either")
+    arm, board = up("hotend")
+    mount = board.own.mount
+    mount.wire = "broken"
+    arm.clock.run(0.3)
+    broken = is_on(board)[0] == "doubt" and tries(arm, board) == "other tool"
+    mount.wire = "good"
+    arm.clock.run(0.3)
+    say(broken and is_on(board)[0] == "doubt" and not board.ask("tool power", [1]), "the wire breaks with a tool on, and touches again later: the arm does not take itself for bare, and the tool gets no 24 V until its ring was opened once")
 
 
 def comes_loose():
     for name, breaks, cuts, words in (("the ring opens", lambda own: setattr(own.mount, "ring", False), True, "lock ring is not shut"),
-                                      ("the wire that names the tool breaks", lambda own: setattr(own.mount, "wire", "broken"), True, "no tool is on"),
+                                      ("the wire that names the tool breaks", lambda own: setattr(own.mount, "wire", "broken"), True, "the lock ring was not seen to open"),
                                       ("that wire touches metal", lambda own: setattr(own.mount, "wire", "metal"), True, "touches the arm's metal"),
                                       ("the tool's processor stops", lambda own: setattr(own.tool, "alive", False), False, "does not answer"),
                                       ("the tool's line is cut", lambda own: own.tool_line.cut("forearm board"), False, "does not answer")):
@@ -353,7 +405,7 @@ def an_old_wish():
 
 def the_circuit_breaks():
     """The part that keeps the 24 V off open contacts is dead. The forearm board's program is the second guard, and finds it out when no tool is on."""
-    for name, breaks, words in (("the ring opens", lambda own: setattr(own.mount, "ring", False), "lock ring is not shut"), ("the tool comes off", lambda own: own.mount.put_on(None), "no tool is on"),
+    for name, breaks, words in (("the ring opens", lambda own: setattr(own.mount, "ring", False), "lock ring is not shut"), ("the tool is torn off", lambda own: own.mount.put_on(None), "the lock ring was not seen to open"),
                                 ("its wire touches metal", lambda own: setattr(own.mount, "wire", "metal"), "touches the arm's metal")):
         arm, board = working()
         board.own.mount.guards = False
@@ -379,14 +431,14 @@ def tries_the_circuit():
     twice = mount.tested
     by_hand(arm, mount, "hotend")
     good = board.ask("tool power", [1]) and until(arm, lambda: is_on(board) == ("on", "hotend")) < 1.0
-    mount.put_on(None)
+    comes_off(arm, mount)
     del had[:]
     arm.clock.run(2.0)
     say((once, twice, mount.tested) == (1, 2, 3) and good and not any(had) and not mount.too_soon and board.link.tool["power"] == "off",
         f"with no tool on, the program tries whether the circuit refuses an \"on\": at its start, once a minute, and when a tool has gone, {mount.tested} times here. It does, no 24 V appear, and a tool gets its own as before")
     mount.guards = False
     by_hand(arm, mount, "hotend")
-    mount.put_on(None)
+    comes_off(arm, mount)
     arm.clock.run(1.7)
     found, words, moves = board.link.tool["power"], board.link.tool_words, tries(arm, board)
     mount.put_on("hotend")
@@ -431,12 +483,16 @@ def put_on_during_a_try():
     mount.put_on(None)
     until(arm, lambda: hit, 3.0)
     arm.clock.run(1.0)
-    left_off = not mount.power and is_on(board) == ("off", "hotend") and board.link.tool["power"] == "off"
+    left_off = not mount.power and is_on(board) == ("doubt", None) and board.link.tool["power"] == "off"        # it can only come so when the ring's switch is stuck
+    mount.ring = False
+    arm.clock.run(0.16)
+    mount.ring = True
+    arm.clock.run(0.2)
     good = board.ask("tool power", [1]) and until(arm, lambda: is_on(board) == ("on", "hotend"), 3.0) < 3.0
-    say(len(hit) == 1 and left_off and good, f"a tool is put on in the very millisecond of a try: the circuit is not taken for broken, the 24 V stays off until it is asked for{'' if good else ': ' + board.link.tool_words}")
+    say(len(hit) == 1 and left_off and good, f"a tool is put on in the very millisecond of a try: the circuit is not taken for broken, the 24 V stays off until its ring was opened once and it is asked for{'' if good else ': ' + board.link.tool_words}")
 
 
-CHECKS = (put_on_by_hand, wrong_tools, creeps_past, job_waits_for_its_tool, comes_loose, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, asked_at_once, an_old_wish, the_circuit_breaks, tries_the_circuit, put_on_during_a_try)
+CHECKS = (put_on_by_hand, wrong_tools, creeps_past, ring_switch_sticks, job_waits_for_its_tool, comes_loose, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, asked_at_once, an_old_wish, the_circuit_breaks, tries_the_circuit, put_on_during_a_try)
 
 
 def found(k):

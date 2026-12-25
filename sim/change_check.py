@@ -242,6 +242,19 @@ def ring_not_quite_open():
     say(("its lock ring stopped after" in its.failed or "hangs on the flange" in its.failed) and there.locked and there.board.state == "on" and not fell(there), f"the ring sticks 2 degrees before the heads are free: {its.failed}")
 
 
+def switch_sticks():
+    for wants, on in (("hotend", False), (None, True)):
+        there = ready("hotend", on=on)
+        there.board.own.mount.stuck = True
+        its, seen, _ = go(there, wants)
+        say("not seen to open" in its.failed and "over the hotend's holder" in its.failed and there.gap[0] > 14 and not there.locked and there.board.state == "on" and not fell(there),
+            f"the ring's switch is stuck shut, {'putting the hotend back' if on else 'taking the hotend'}: the tool is in its holder and the arm {there.gap[0]:.0f} mm over it; {its.failed}")
+        board, stands = there.board, its._stands()
+        board.link.run(changes.links.Path_(planner.pulses(changes.every_cycle(Motion(stands, 0).line([0, 0, 30.0], 20.0)))))
+        until_done(there)
+        say(there.gap[0] < 15 + 20 + 2 and not board.ask("at holder", [1]), f"a program that goes on all the same is stopped {there.gap[0]:.0f} mm over it, within the 20 from where the board was told of the holder; {board.refused or board.why}")
+
+
 def cut_off():
     """The program ends in the middle, and a new one begins: does that take the arm for free, or wait for ever?"""
     there = ready("hotend")
@@ -392,7 +405,7 @@ def until_done(there, most=20.0):
     there.arm.clock.run(0.05)
 
 
-CHECKS = [straight, off_sideways, off_and_turned, ring_jams, stays_jammed, ring_not_quite_open, no_end, nobody_in, something_in_the_way, hangs_on, too_hot, no_power, cut_off, stopped_on_the_way,
+CHECKS = [straight, off_sideways, off_and_turned, ring_jams, stays_jammed, ring_not_quite_open, no_end, nobody_in, something_in_the_way, hangs_on, switch_sticks, too_hot, no_power, cut_off, stopped_on_the_way,
           board_at_a_holder, not_a_holder, ends_at_the_probe]
 
 

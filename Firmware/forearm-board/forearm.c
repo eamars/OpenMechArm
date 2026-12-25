@@ -19,6 +19,8 @@ static struct {
     unsigned same, beside;                  // ms it has seemed so; and has not read the tool that has the 24 V
     uint32_t touched_at;                    // when the probe last read as one that touches
     bool read;                              // it has counted once: before that there is nothing to say
+    enum { NOBODY_KNOWS, A_TOOL, NOBODY } last;     // what was there before the ring was opened, or something else came in between
+    bool opened, doubt;                     // the ring was seen open since; and a tool came or went without that
     int32_t steady;                         // mV, and since when it has read this
     uint32_t steady_since;
     enum { NOTHING_SAID, WANTS_IT_OFF, WANTS_IT_ON } wish;     // of the leader's. Until it has said something the 24 V stay as they were
@@ -120,6 +122,21 @@ static void look_at_the_wire(uint32_t ms, int32_t reads) {
     }
 }
 
+// No tool comes or goes without its ring being open. If the wire says otherwise, the ring's switch is stuck shut or the wire is broken, and it cannot be believed until it
+// has said "open" again, which neither of the two can feign. The leader asks for no 24 V then
+static void look_at_the_ring(void) {
+    if (now.seems == PRESENT_IS_LOOSE && now.same >= PRESENT_OPENED_MS) {
+        now.opened = true;
+        now.doubt = false;
+    }
+    bool there = now.present == PRESENT_IS_SHUT || now.present == PRESENT_IS_TOUCHES;
+    if (now.read && (there || now.present == PRESENT_IS_NONE)) {
+        now.doubt = now.doubt || (!now.opened && now.last == (there ? NOBODY : A_TOOL));
+        now.last = there ? A_TOOL : NOBODY;
+        now.opened = false;
+    }
+}
+
 // With no tool on, the circuit has to refuse an "on". The converter needs far longer to start than the moment this takes, so no 24 V appear if it does not
 static void try_the_circuit(uint32_t ms, const mount_t *mount) {
     bool nobody = now.present == PRESENT_IS_NONE && mount->reads > PRESENT_NONE;       // also at this very moment: somebody may just be putting one on
@@ -186,9 +203,11 @@ static void look_at_the_power(uint32_t ms, const mount_t *mount) {
 void forearm_tick(uint32_t ms, const senses_said_t *senses, const mount_t *mount) {
     board_tick(ms, senses);
     look_at_the_wire(ms, mount->reads);
+    look_at_the_ring();
     try_the_circuit(ms, mount);
     look_at_the_power(ms, mount);
-    at_the_tool_said_t says = {.present = (uint8_t) now.present, .power = (uint8_t) now.power, .reads = (uint16_t) now.reads, .volts = mount->volts, .amps = mount->amps};
+    bool doubt = now.doubt && now.present != PRESENT_IS_LOOSE && now.present != PRESENT_IS_METAL;       // those two say more
+    at_the_tool_said_t says = {.present = (uint8_t) (doubt ? PRESENT_IS_DOUBT : now.present), .power = (uint8_t) now.power, .reads = (uint16_t) now.reads, .volts = mount->volts, .amps = mount->amps};
     if (now.read && (says.present != now.said.present || says.power != now.said.power || ms % (AT_THE_TOOL_EVERY * SYNC_MS) == 0)) {
         if (device_say(AT_THE_TOOL_SAID, &says, sizeof says)) {
             now.said = says;

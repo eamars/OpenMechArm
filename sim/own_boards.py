@@ -263,6 +263,7 @@ class Mount:
         self.tells = True                                       # False: the pin that says what the circuit remembers is dead, and reads low
         self.guards, self.tested = True, 0                      # tested: "on"s with no tool there, which the circuit has to refuse
         self._touching = False                                  # a probe's contact is open: it touches something
+        self.stuck = False                                      # the ring's switch is stuck shut
         self.misread = None                                     # mV the forearm board reads by mistake; the circuit does not
         self.present, self.tools = own.text["present"], {t["name"]: t for t in own.text["tool"]}
 
@@ -285,7 +286,7 @@ class Mount:
             return 0
         if self._wire == "broken" or self.name is None:
             return 10_000_000
-        return (self.tools[self.name]["touch_ohms"] if self._touching else self.itself) + (0 if self._ring else self.present["ring"])
+        return (self.tools[self.name]["touch_ohms"] if self._touching else self.itself) + (0 if self._ring or self.stuck else self.present["ring"])
 
     @property
     def reads(self):

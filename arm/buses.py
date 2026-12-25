@@ -226,6 +226,8 @@ def main() -> int:
     say(all(a[1] + 0.1 < b[0] for a, b in zip(edges, edges[1:])) and all(r[0] < volts(ohms) < r[1] and present["window"][0] < ohms < present["window"][1] for r, ohms in ranges) and len({t["kind"] for t in tools}) == len(tools)
         and all(present["open"] < volts(present["ring"] + ohms) < present["none"] - 0.1 for ohms in (0, *(t["ohms"] for t in tools))),
         "nor can those of the tools, nor a ring that is not shut, a broken wire or one that touches metal")
+    creeps = present["filter"] * math.log((present["supply"] - present["open"]) / (present["supply"] - present["none"]))
+    say(2 * creeps < present["opened"] < 100, f"as a tool goes, the wire creeps past \"ring not shut\" in {creeps:.0f} ms; {present['opened']} are asked for until the ring counts as seen open")
     say(all(t["reads"][1] < present["opens"] < t["touches"][0] < volts(t["touch_ohms"]) < t["touches"][1] and present["window"][0] < t["touch_ohms"] < present["window"][1] for t in probes) and len(probes) == 1
         and all(o["speaks"] for t in probes for o in tools if o["reads"][0] < t["touches"][1] and o["reads"][1] > t["touches"][0]),
         "a probe that touches is told from one at rest; put on while it touches it can only be taken for a tool that would have to say who it is")

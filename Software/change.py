@@ -193,7 +193,7 @@ class Change:
         self._began = self._stands()[J6]
         yield from self._ask("lock torque", 1)
         turned = yield from self._turn(way)
-        good = lambda: tool_shut() if way < 0 else self.state in ("loose", "none")
+        good = lambda: tool_shut() if way < 0 else self.state in ("loose", "none", "doubt")
         tool_shut = lambda: self.state in ("off", "coming", "silent", "on") and self.name == tool
         if turned is not None and turned > TURN - EARLY + (PLAY if way > 0 else 0.0) and (yield from self._until(good, SOON)):
             yield from self._free(self._began + way * TURN, way)
@@ -209,7 +209,7 @@ class Change:
 
     # ---- the change
     def _whole(self):
-        if self.state in ("unseen", "loose", "metal", "stranger", "other") or self.link.tool["power"] == "unsafe":
+        if self.state in ("unseen", "loose", "metal", "doubt", "stranger", "other") or self.link.tool["power"] == "unsafe":
             raise Stuck(self.link.tool_words)
         if self.name and self.name == self.wants:               # a change that was cut off may have left it so: at its holder, or without power
             yield from self._power(self.name)
@@ -274,10 +274,18 @@ class Change:
         self.says = f"leaving the {tool} in its holder"
         yield from self._plan_for(None)
         yield from self._go(Motion(self._stands(), 0).line([0, 0, LOOK], MOVE["seat"]))
+        if self.state == "doubt":
+            yield from self._over(tool, NEXT - LOOK)
         if not (yield from self._until(lambda: self.state == "none", SOON)):
             yield from self._go(Motion(self._stands(), 0).line([0, 0, -LOOK], MOVE["seat"]))
             raise Stuck(f"the {tool} hangs on the flange though its lock ring is open: {self.link.tool_words}. The arm holds it over its holder. Take it off by hand")
         yield from self._up(tool)
+
+    def _over(self, tool, up):
+        """What tells of a tool cannot be believed any more: the board lets the arm out of the holder, and no further."""
+        yield from self._go(Motion(self._stands(), 0).line([0, 0, up], MOVE["seat"]))
+        self._at = None
+        raise Stuck(f"{self.link.tool_words}. The arm stands over the {tool}'s holder. Look whether the tool lies in it")
 
     def _up(self, tool):
         """Away from a holder, without a tool."""
@@ -294,7 +302,10 @@ class Change:
             return f"there is no {self.wants} in its holder: {self.link.tool_words}"
         self._sits = height(self.link.touched) - WIRE
         high = self._sits - expected
-        if not (yield from self._until(lambda: self.state == "loose", SOON)):
+        felt = yield from self._until(lambda: self.state in ("loose", "doubt"), SOON)
+        if self.state == "doubt":
+            return self.link.tool_words
+        if not felt:
             return f"something is in the way {high + WIRE:.0f} mm over the {self.wants}'s place, and no tool is felt. Perhaps the arm's own lock ring is shut"
         if abs(high) > BESIDE:
             return f"the {self.wants} is felt {abs(high):.0f} mm too {'high' if high > 0 else 'low'}: it lies askew, or its holder has moved"
@@ -334,6 +345,8 @@ class Change:
         wrong = yield from self._down()
         if wrong:
             self.says = f"leaving the {tool}'s holder"
+            if self.state == "doubt":
+                yield from self._over(tool, NEXT)
             yield from self._up(tool)
             raise Stuck(f"{wrong}. The arm is at the rest pose without a tool")
         self.says = f"shutting the {tool}'s lock ring"

@@ -473,7 +473,7 @@ bool control_at_holder(bool yes) {
         return false;
     }
     if (yes && !now.at_holder) {
-        if (tool.state == TOOL_LOOSE) {
+        if (tool_hangs()) {
             return false;                       // said again and again, it would carry a tool with its ring open anywhere
         }
         rule_holder(now.target);

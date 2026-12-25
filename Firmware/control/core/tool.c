@@ -33,7 +33,7 @@ static tool_t looks(const at_the_tool_said_t *at) {
         return TOOL_UNSEEN;
     }
     if (!is_shut(at)) {
-        return at->present == PRESENT_IS_LOOSE ? TOOL_LOOSE : at->present == PRESENT_IS_METAL ? TOOL_METAL : TOOL_NONE;
+        return at->present == PRESENT_IS_DOUBT ? TOOL_DOUBT : at->present == PRESENT_IS_LOOSE ? TOOL_LOOSE : at->present == PRESENT_IS_METAL ? TOOL_METAL : TOOL_NONE;
     }
     for (int k = 0; k < TOOLS; k++) {
         bool touches = at->present == PRESENT_IS_TOUCHES;
@@ -82,7 +82,11 @@ bool tool_fits(void) {
 }
 
 bool tool_ring_open(void) {
-    return tool.state == TOOL_NONE || tool.state == TOOL_LOOSE;
+    return tool.state == TOOL_NONE || tool_hangs();
+}
+
+bool tool_hangs(void) {
+    return tool.state == TOOL_LOOSE || tool.state == TOOL_DOUBT;
 }
 
 bool tool_tell(int kind, bool at_holder) {

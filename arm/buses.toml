@@ -332,7 +332,10 @@ passes = 4                  # frames of the tool's between two syncs, at most: a
 metal = 0.45                # less: the wire touches the arm's metal
 open = 3.0                  # more: the ring is not shut, or there is no tool
 none = 3.16                 # more than this: no tool, or the wire is broken. With a tool whose ring is not shut it reads 3.02 to 3.04. Only for the words: neither gets any 24 V
-says = ["none", "loose", "metal", "shut", "touches"]       # what the forearm board makes of it. touches = shut, and it is a probe that touches something
+says = ["none", "loose", "metal", "shut", "touches", "doubt"]      # what the forearm board makes of it. touches = shut, and it is a probe that touches something.
+#                             doubt = a tool came or went and the ring was not seen to be open, which no tool can: its switch is stuck shut, or the wire is broken. It ends when
+#                             the ring is seen open, which neither of the two can feign
+opened = 20                 # ms it has to read "the ring is not shut" until that counts as seen. As a tool goes, the reading creeps through there within 8; a quick hand takes over 100
 settles = 5                 # ms it has to read the same
 known = 50                  # ms it has to read the same tool until that counts: as a tool comes on or goes, the reading creeps past the ranges of others
 opens = 1.0                 # V: a probe that was known at rest touches something from the first reading above this. The range in its `touches` comes only 18 to 34 ms after the
@@ -545,6 +548,7 @@ tool = [                    # at the tool mount
     "none",                 # no tool, or the wire "tool present" is broken
     "loose",                # a tool, and its ring is not shut
     "metal",                # the wire touches the arm's metal
+    "doubt",                # a tool came or went, and its ring was not seen open
     "stranger",             # a resistor that none of our tools has
     "off",                  # one of ours, firmly on, without its 24 V
     "coming",               # it has been given them, and they are on their way
@@ -580,6 +584,7 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "none" = "no tool is on, or the wire that tells is broken"
 "loose" = "the tool's lock ring is not shut"
 "metal" = "the wire that tells which tool is on touches the arm's metal"
+"doubt" = "nobody can tell whether a tool is on: one came or went, and the lock ring was not seen to open. No tool gets power and the arm goes nowhere until the ring of a tool that is on has been opened and shut. If that does not help, the ring's switch is stuck or the wire that tells is broken"
 "stranger" = "the tool that is on is none of ours"
 "off" = "the {tool} is on, without power"
 "coming" = "the {tool} is on, and gets its power"
