@@ -32,16 +32,18 @@ def header():
     for key, value in (("OWN_BOARDS", len(text["board"])), ("SYNC_MS", period), ("LEADER_NODE", text["controller"]["node"]),
                        ("BOARD_HEARTBEAT_MS", own["heartbeat"]), ("BOARD_SILENT_MS", own["silent_after"]), ("BEAT", own["beat"]), ("MEAN", own["mean"]),
                        ("KNOCK", round(own["knock"] / lost)), ("KNOCK_UNIT", f"{lost:.6f}f    // mm/s for one count in one sample"), ("NO_VALUE", f"({own['no_value']})"),
-                       ("HOT", round(own["hot"] * 10)), ("FAN_FROM", round(own["fan"] * 10)), ("BRIGHT", own["bright"]), ("SYNC_NUMBERS", 240)):
+                       ("HOT", round(own["hot"] * 10)), ("FAN_FROM", round(own["fan"] * 10)), ("BRIGHT", own["bright"]), ("SYNC_NUMBERS", 240),
+                       *((f"DEAD_LINE_{name(what)}_MS", ms) for what, ms in text["dead_line"].items())):
         out.append(f"#define {key} {value}")
     out += [f"#define ALARM_{name(what)} 0x{code:04X}" for what, code in text["alarm"].items()]
     present, kinds = text["present"], list(dict.fromkeys(b["kind"] for b in text["board"]))
     out += [f"#define KIND_{name(kind)} {k}" for k, kind in enumerate(kinds, 1) if kind != "tool"]
     out += [f"#define AT_{name(b['name'])} {k}" for k, b in enumerate(text["board"]) if b["kind"] == b["name"]]
-    for key, value in (("TOOL_PASSES", text["tool_line"]["passes"]), ("PRESENT_METAL_BELOW", present["metal"]), ("PRESENT_RING_ABOVE", present["ring"] * 3 // 4),
-                       ("PRESENT_OPEN_ABOVE", present["open"]), ("PRESENT_SETTLES_MS", present["settles"]), ("PLUG_NEAR", round(plug["near"] * 1000)), ("PLUG_AFTER_MS", plug["after"])):
+    for key, value in (("TOOL_PASSES", text["tool_line"]["passes"]), *((f"PRESENT_{name(what)}", round(present[what] * 1000)) for what in ("metal", "open", "none")),
+                       ("TOOL_THERE", round(text["tool_power"]["there"] * 100)), *((f"TOOL_{name(what)}_MS", text["tool_power"][what]) for what in ("steady", "comes", "off_for")), ("PRESENT_SETTLES_MS", present["settles"]), ("PLUG_NEAR", round(plug["near"] * 1000)), ("PLUG_AFTER_MS", plug["after"])):
         out.append(f"#define {key} {value}")
-    out.append(f"typedef enum {{ {', '.join('PRESENT_' + name(word) for word in present['says'])} }} present_t;")
+    out.append(f"typedef enum {{ {', '.join('PRESENT_IS_' + name(word) for word in present['says'])} }} present_t;")
+    out.append(f"typedef enum {{ {', '.join('POWER_' + name(word) for word in text['tool_power']['says'])} }} power_t;")
     for t in buses.own_telegrams(text):
         out += ["", f"#define {name(t['name'])}_SAID 0x{t['id']:03X}", f"#define {name(t['name'])}_EVERY {t['every']}", "typedef struct __attribute__((packed)) {", *packed(t["fields"]), f"}} {t['name'].replace(' ', '_')}_said_t;"]
     out += ["", f"typedef enum {{ {', '.join('LOOK_' + name(k['name']) for k in text['look'])}, LOOKS }} look_t;", f"typedef enum {{ {', '.join(name(how) for how in ('steady', 'breathes', 'blinks'))} }} look_how_t;",

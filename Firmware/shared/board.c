@@ -4,6 +4,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "lines.h"
+
 #define FULL_BRIGHT 15                      // of 31: 10 mA for each colour, what the board's fuse and supply are counted with
 #define FOLLOWS 16                          // samples: how fast it takes a new push for the usual one. 30 ms
 #define KNOCK_IN 4                          // samples
@@ -70,6 +72,7 @@ static void beat(void) {
 }
 
 void board_frame(const frame_t *frame) {
+    lines_heard(OUR_LINE);
     if (!now.known) {
         return;
     }
@@ -132,6 +135,7 @@ static void light(void) {
 
 void board_tick(uint32_t ms, const senses_said_t *senses) {
     now.ms = ms;
+    lines_tick(ms);
     int warmest = senses->warm[0] > senses->warm[1] ? senses->warm[0] : senses->warm[1];        // one without a value is below all others
     now.fan = senses->warm[0] == NO_VALUE || senses->warm[1] == NO_VALUE || warmest >= FAN_FROM || (now.fan && warmest > FAN_FROM - COOLER);
     port_fan(now.fan);

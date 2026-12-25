@@ -12,6 +12,7 @@ typedef struct {
     int32_t ahead, moves;                       // points of path in hand; whether it follows them now
     int32_t strangers;                          // frames nobody should have sent
     int32_t left_out;                           // cycles a line had no room for
+    int32_t dead;                               // the lines on which nothing gets through, one bit each (Firmware/shared/lines.h)
     int32_t cycle;                              // since it started; the sync on our own line carries it, from 1 to SYNC_NUMBERS and over again
     struct {
         int32_t angle, target;                  // pulses

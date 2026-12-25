@@ -104,8 +104,8 @@ def refusals():
 
 # ---- the whole arm
 board_text = buses.load()
-HOME = np.array([0.0, -120.0, -100.0, 0.0, 70.0, 0.0])
-SWING = np.array([26.0, 12.0, 14.0, 40.0, 18.0, 44.0])
+HOME = np.array([0.0, -95.0, -100.0, 0.0, 70.0, 0.0])
+SWING = np.array([20.0, 12.0, 14.0, 40.0, 18.0, 44.0])
 
 
 def swing(t):
@@ -415,8 +415,8 @@ def speed_rule():
     say(wrong == 0, f"the speed rule: at 3 % under 0.15 m/s an untested path is taken, at 3 % over it is not, a tested one always; {tries} poses, mixes of joints and tools, {wrong} wrong")
     arm, board, _ = ready()
     board.switch_on()
-    reach = np.linalg.norm(arm.data.site("tool_face").xpos - arm.data.body("link2").xpos)
-    slow = lambda t: HOME + np.array([0, 1, 0, 0, 0, 0]) * np.degrees(0.18 / reach) * eased(t - 0.2)      # the tool's face goes 0.18 m/s round J2
+    reach = np.linalg.norm(arm.data.site("tool_face").xpos[:2])
+    slow = lambda t: HOME + np.array([1, 0, 0, 0, 0, 0]) * np.degrees(0.18 / reach) * eased(t - 0.2)      # the tool's face goes 0.18 m/s round J1
     board.follow(slow, tested=False)
     until(arm, lambda: board.refused, 1.0)
     first = board.refused

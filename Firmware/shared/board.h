@@ -1,6 +1,6 @@
 // What every board of ours on the arm and in the tools does: it feels, lights, cools itself and gives a camera its pulse. arm/buses.toml, [own], is what it says.
 //
-// The chip's layer calls all of this from one task.
+// The chip's layer calls all of this from one task, and lines_sent() (lines.h) whenever a frame is through.
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>

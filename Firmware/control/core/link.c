@@ -145,7 +145,7 @@ void link_heard(const uint8_t *bytes, int size) {
 static void say_report(const report_t *arm) {
     report_message_t out = {.mark = MARK, .cycle = (uint32_t) arm->cycle, .state = (uint8_t) arm->state, .why = (uint8_t) arm->why, .joint = (int8_t) arm->joint, .detail = arm->detail,
                              .asked = now.asked, .answer = now.answer, .path = now.path, .holds = now.holds, .reached = now.reached, .next = now.next,
-                             .moves = arm->moves != 0, .refused = now.refused, .refused_joint = (int8_t) now.refused_joint};
+                             .moves = arm->moves != 0, .refused = now.refused, .refused_joint = (int8_t) now.refused_joint, .dead = (uint8_t) arm->dead};
     for (int j = 0; j < JOINTS; j++) {
         out.target[j] = arm->joint_is[j].target;
         out.angle[j] = arm->joint_is[j].angle;
@@ -173,7 +173,7 @@ static void say_tool(void) {
     const at_the_tool_said_t *at = &boards[AT_FOREARM_BOARD].at_the_tool;
     bool speaks = its->state != BOARD_SILENT;
     tool_message_t out = {.state = (uint8_t) tool.state, .kind = tool.kind, .said = speaks ? (uint8_t) its->kind : 0, .told = tool.told, .number = speaks ? its->number : 0,
-                           .ohms = at->ohms, .volts = at->volts, .amps = at->amps};
+                           .reads = at->reads, .volts = at->volts, .amps = at->amps};
     say(TOOL_KIND, &out, sizeof out);
 }
 

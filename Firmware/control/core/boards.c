@@ -44,8 +44,9 @@ static void say_the_look(unsigned cycle, look_t look) {
     look_said_t out = {.look = (uint8_t) look, .every = (uint8_t) now.every, .next = (uint8_t) now.next, .phase = (uint8_t) (cycle * PERIOD_MS / 10 % 200)};
     bool same = out.look == now.said.look && out.every == now.said.every;
     if (cycle % BEAT == BEAT / 2 && (!same || cycle % LOOK_EVERY < BEAT)) {     // between two beats, so that "next" means the same to all
-        now.said = out;
-        lines_say(OWN_LINE, LOOK_SAID, sizeof out, (const uint8_t *) &out);
+        if (lines_say(OWN_LINE, LOOK_SAID, sizeof out, (const uint8_t *) &out)) {
+            now.said = out;
+        }
     }
 }
 
@@ -70,8 +71,7 @@ void boards_cycle(unsigned cycle, look_t look) {
     say_the_look(cycle, look);
     if (now.power != UNKNOWN && (now.power != now.power_said || cycle % TOOL_POWER_EVERY == BEAT)) {
         const tool_power_said_t out = {.on = now.power == TOOL_ON_WANTED};
-        now.power_said = now.power;
-        lines_say(OWN_LINE, TOOL_POWER_SAID, sizeof out, (const uint8_t *) &out);
+        now.power_said = lines_say(OWN_LINE, TOOL_POWER_SAID, sizeof out, (const uint8_t *) &out) ? now.power : UNKNOWN;
     }
     for (int b = 0; b < OWN_BOARDS; b++) {
         bool heard = now.silent[b] < BOARD_SILENT_MS / PERIOD_MS;

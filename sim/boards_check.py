@@ -16,6 +16,7 @@ import mujoco
 import numpy as np
 
 from bus_arm import Arm, arm_model
+from can_bus import Frame
 from bus_check import HOME, eased, ready, standing, swing, until
 from control_board import Board, build, buses
 from watch_check import goes_wrong
@@ -202,7 +203,9 @@ def falls_silent():
         took = until(arm, lambda: standing(arm))
         arm.clock.run(0.02)
         beside, words = beside_the_path(arm), board.why
-        good = took < 1.2 and beside < 0.05 and not any(m.fell for m in arm.motors) and about in words and words.endswith("does not answer any more") and (about or NAMES[0] not in words or "control board" in name)
+        good = took < 1.2 and beside < 0.05 and not any(m.fell for m in arm.motors) and about in words and words.endswith("does not answer any more") and (about or NAMES[0] not in words)
+        if "control board" in name:
+            good = took < 1.2 and beside < 0.05 and words.startswith("nothing gets through on CAN C")
         without = board.set_up() and board.switch_on() and not board.why
         arm.clock.run(0.5)
         without = without and board.state == "on" and "silent" in states(board)
@@ -217,14 +220,71 @@ def falls_silent():
     say(standing(arm) and board.why.startswith(f"the {NAMES[1]} does not") and states(board) == ALL_THERE, f"one starts anew while the arm moves: the arm comes to a stand as well, and the board is there again{why(board)}")
 
 
+def dead_line():
+    """A wire of a line touches 48 V: nothing gets through whole. Whoever goes on sending then burns its CAN part."""
+    for name in ("CAN A", "CAN C"):
+        arm, board = swinging()
+        line = next(x for x in board.lines if x.name == name)
+        ours = [board.ports[board.names.index(name)], *(b.port for b in board.own.all if b.port.line is line)]
+        line.disturb = lambda frame: True
+        arm.clock.run(0.15)
+        spoke = [p.speaks for p in ours]
+        arm.clock.run(3.0)
+        share = max(p.speaks - was for p, was in zip(ours, spoke)) / 3.0
+        words, dead, stood = board.why, board.link.dead_lines, standing(arm)
+        good = board.set_up()
+        arm.clock.run(1.2)
+        goes = not good and name in board.why if name == "CAN A" else good and board.link.dead_lines == ["CAN C"]
+        line.disturb = lambda frame: False
+        arm.clock.run(2.1)
+        back = not board.link.dead_lines and board.set_up() and board.switch_on() and states(board) == ALL_THERE
+        say(stood and words.startswith(f"nothing gets through on {name}") and share < 0.0055, f"a wire of {name} touches 48 V: the arm stands, and after 0.15 s each of ours there sends {share * 1000:.0f} ms in a second at most; {words}")
+        say((name == "CAN A" or dead == [name]) and goes and back, f"the computer knows which line it is; {'the arm is not set up' if name == 'CAN A' else 'the arm can be set up without it'}, and mended the line comes back by itself{why(board)}")
+    arm, board = swinging()
+    line = board.own.line
+    line.held = True
+    arm.clock.run(1.5)
+    told, stood = board.link.dead_lines, standing(arm)
+    line.held = False
+    line.wake()
+    arm.clock.run(2.1)
+    say(told == ["CAN C"] and stood and board.why.startswith("nothing gets through on CAN C") and not board.link.dead_lines, "a wire holds the line at one level, so that nobody can even begin: the computer is told so, and that it is over")
+    arm, board = swinging()
+    line, port = board.own.line, board.ports[board.names.index("CAN C")]
+    line.disturb = lambda frame: frame.id in (0x000, 0x080, 0x201, 0x301, 0x77F) or frame.id & 0x780 == 0x600       # all that the control board says
+    arm.clock.run(1.5)
+    spoke = port.speaks
+    arm.clock.run(4.0)
+    say((port.speaks - spoke) / 4.0 < 0.12, f"it hears the others, and none of its own gets through: the control board sends {(port.speaks - spoke) / 4.0 * 100:.0f} % of the time at most")
+    arm, board = swinging()
+    line, chance = board.own.line, np.random.default_rng(5)
+    line.disturb = lambda frame: chance.random() < 0.7
+    arm.clock.run(1.0)
+    spoke = [b.port.speaks for b in board.own.all]
+    arm.clock.run(4.0)
+    share = max(b.port.speaks - was for b, was in zip(board.own.all, spoke)) / 4.0
+    say(share < 0.03 and standing(arm), f"seven of ten frames are broken there, by a wire that touches now and then: our boards send {share * 1000:.0f} ms in a second at most")
+    arm, board = swinging(0.3)
+    line, last = board.own.line, board.own.all[-1].port
+    other = line.join("somebody", lambda f: None)
+    board.own.line.ports.insert(0, line.ports.pop())
+    gone, spoke = [], arm.clock.now
+    arm.clock.every(0.0002, lambda: other.waiting or other.send(Frame(0x085, bytes(8))))        # more urgent than any board's
+    arm.clock.every(0.01, lambda: gone.extend(board.link.dead_lines))
+    said, tries = last.said, last.tries
+    arm.clock.run(3.0)
+    say(not gone and board.state == "on" and last.tries - said > 0 and last.tries - tries > 2 * (last.said - said),
+        f"a line full of more urgent frames: the forearm board has to let others go first {(last.tries - tries) / (last.said - said):.0f} times for each frame of its own, and is not silent for that{why(board)}")
+
+
 def not_ours():
     arm = Arm(start=HOME)
     board = Board(arm)
     old, lost, kinds = board.own[NAMES[0]], board.own[NAMES[2]], set()
     board.own.line.watch.append(lambda now, who, f: who == old.name and kinds.add(f.id & 0x780))
     send = old._send
-    old._send = lambda cob, size, data: send(cob, size, (type(data.contents) * 8)(*bytes(data[:4]), 1, 2, 3, 4)) if cob & 0x780 == 0x580 else send(cob, size, data)
-    old._keep = (type(old._keep[0])(old._send), old._keep[1])
+    old._send = lambda line, cob, size, data: send(line, cob, size, (type(data.contents) * 8)(*bytes(data[:4]), 1, 2, 3, 4)) if cob & 0x780 == 0x580 else send(line, cob, size, data)
+    old._keep = (type(old._keep[0])(old._send), *old._keep[1:])
     lost.ohms = 1_000_000
     arm.power(48.0)
     arm.clock.run(2.2)
@@ -347,7 +407,7 @@ def something_is_hit():
     say(standing(arm) and stood < 0.75 and "knock" in board.why, f"the leader drives on all the same: the watch shuts the gates, and the arm stands {stood:.2f} s after the hit; {board.why}")
 
 
-CHECKS = (what_they_feel, leans_over, in_step, lights, falls_silent, not_ours, too_hot, loses_a_sensor, touches, something_is_hit)
+CHECKS = (what_they_feel, leans_over, in_step, lights, falls_silent, dead_line, not_ours, too_hot, loses_a_sensor, touches, something_is_hit)
 
 
 def found(k):

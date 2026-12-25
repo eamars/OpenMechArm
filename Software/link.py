@@ -210,6 +210,14 @@ class Link:
         """Whether the computer's side is joined to the metal of the arm: "apart" is good."""
         return self.says["sides"][self.watch.report["sides"]] if self.watch and self.watch.report else "apart"
 
+    @property
+    def dead_lines(self):
+        """The control board's lines on which nothing gets through: a wire is broken, or touches 48 V. Nothing is said there until it is mended. While
+        the watch keeps the gates shut nobody can know."""
+        if self.watch and (self.watch.report is None or self.says["watch"][self.watch.report["state"]] != "yes"):
+            return []
+        return [line for k, line in enumerate(_arm()[1]) if self.report and self.report["dead"] >> k & 1]
+
     def _words(self, of, why, at, detail=0):
         (about, line), slow = _arm(), self.joints.get(at, {})
         joint = about[at] if 0 <= at < len(about) else None

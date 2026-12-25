@@ -1,15 +1,9 @@
-// What the core needs from the chip, or from the PC in its place. Everything that touches hardware is behind these four.
+// What the core needs from the chip, or from the PC in its place, besides the lines (Firmware/shared/lines.h).
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
 
 #include "frame.h"
-
-// Hands a frame to the line's CAN controller. False when it has no room; control_sent() says when there is some again
-bool port_send(int line, const frame_t *frame);
-
-// The CAN controller forgets every frame it has not got rid of
-void port_drop(int line);
 
 // Its own yes or no to the gates that let its frames out. The other yes is the watch's. At the start it is no
 void port_gates(bool yes);

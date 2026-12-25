@@ -29,7 +29,7 @@ import printer  # noqa: E402
 from bus_arm import Arm  # noqa: E402
 from control_board import Board  # noqa: E402
 
-REST = np.array([0.0, -120.0, -100.0, 0.0, 70.0, 0.0])         # where the arm waits
+REST = np.array([0.0, -95.0, -100.0, 0.0, 70.0, 0.0])         # where the arm waits
 LIFT = 30.0                                                     # mm the nozzle comes down onto the print, and goes up from it
 BESIDE = 0.15                                                   # mm the nozzle may be beside its line: a third of the line's width
 bad = 0

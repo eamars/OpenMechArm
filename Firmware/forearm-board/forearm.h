@@ -9,11 +9,13 @@
 
 #include "board.h"
 
+#define TOOL_LINE 1                                         // as lines.h counts them
+
 typedef struct {
-    int32_t ohms;                                           // of the wire "tool present"
+    int32_t reads;                                          // the wire "tool present", mV
     uint16_t volts;                                         // of the tool's 24 V, / 100
     int16_t amps;                                           // / 100
-    bool power;                                             // whether they are on, as the circuit says
+    bool power;                                             // whether the circuit remembers "on"
 } mount_t;
 
 void forearm_start(uint32_t number);
@@ -22,6 +24,4 @@ void forearm_tool_frame(const frame_t *frame);              // every frame heard
 void forearm_tick(uint32_t ms, const senses_said_t *senses, const mount_t *mount);      // every millisecond
 
 // What it needs from the chip, besides board.h
-bool port_tool_send(const frame_t *frame);
-void port_tool_drop(void);                                  // what has not got through on the tool's line is forgotten
-void port_tool_power(bool on);                               // asks the circuit once
+void port_tool_power(bool on);                               // asks the circuit once: a pulse on its "on" or its "off"

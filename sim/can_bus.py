@@ -103,6 +103,9 @@ class Port:
     said: int = 0
     refused: int = 0                                        # no room left
     unheard: int = 0                                        # nobody took it, or it was disturbed
+    broken: int = 0                                         # frames that came to nothing, as this node sees it: anybody's that was disturbed, its own that nobody took
+    tries: int = 0                                          # times it began a frame, or had to let a more urgent one go first
+    speaks: float = 0.0                                     # s it has spent sending
     done: object = lambda: None                             # called when a frame of its own is through: room for the next
 
     def send(self, frame) -> bool:
@@ -126,7 +129,8 @@ class Line:
         self.ports, self.cut_behind = [], None
         self.free_at = {0: 0.0, 1: 0.0}                     # each piece of the line, when it is quiet again
         self.asleep = {0: True, 1: True}
-        self.disturb = lambda frame: False                  # say True to spoil a frame
+        self.held = False                                   # a wire holds it at one level: nobody can begin
+        self.disturb = lambda frame: False                  # say True to spoil a frame. Always True: a wire on 48 V, or a short
         self.used = 0.0                                     # s in which the line was busy
         self.watch = []                                     # called with (time, port's name, frame) for every frame that came through
 
@@ -156,29 +160,34 @@ class Line:
 
     def wake(self):
         for k in (0, 1):
-            if self.asleep[k] and any(p.waiting and p.on and not p.shut for p in self._piece(k)):
+            if self.asleep[k] and not self.held and any(p.waiting and p.on and not p.shut for p in self._piece(k)):
                 self.asleep[k] = False
                 self.clock.at(self.free_at[k], lambda k=k: self._next(k))
 
     def _next(self, k):
         """The line is quiet: whoever has the lowest number speaks."""
-        want = [p for p in self._piece(k) if p.waiting and p.on and not p.shut]
+        want = [p for p in self._piece(k) if p.waiting and p.on and not p.shut and not self.held]
         if not want:
             self.asleep[k] = True
             return
         port = min(want, key=lambda p: p.waiting[0].id)
+        for p in want:
+            p.tries += 1
         frame = port.waiting[0]
         spoilt = self.disturb(frame)
         took = bits(frame) // 2 + 20 if spoilt else bits(frame)     # broken off halfway, and the marks that say so
         end = self.clock.now + took / self.rate
         self.free_at[k] = end
         self.used += took / self.rate
+        port.speaks += took / self.rate
         self.clock.at(end, lambda: self._through(k, port, frame, spoilt))
 
     def _through(self, k, port, frame, spoilt):
         others = [p for p in self._piece(k) if p is not port and p.on]
         if spoilt or all(p.listens or p.shut for p in others) or port not in self._piece(k) or not port.on or port.shut:
             port.unheard += 1
+            for p in (*others, port) if spoilt else (port,):
+                p.broken += 1
         else:
             if port.waiting and port.waiting[0] is frame:
                 port.waiting.popleft()

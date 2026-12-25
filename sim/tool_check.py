@@ -109,12 +109,13 @@ def put_on_by_hand():
     good = board.ask("tool power", [1]) and until(arm, lambda: is_on(board) == ("on", "gripper")) < 1.0 and board.plan_for("gripper", TIP)
     say(good and tries(arm, board) == "", "asked for once more, the gripper has its 24 V, and its paths are taken")
     by_hand(arm, mount, "touch probe")
-    good = board.ask("tool power", [1]) and until(arm, lambda: is_on(board) == ("on", "touch probe")) < 1.0 and board.plan_for("touch probe", TIP)
+    good = board.ask("tool power", [1]) and until(arm, lambda: is_on(board) == ("on", "touch probe"), 3.0) < 2.2 and board.plan_for("touch probe", TIP)
     say(good and tries(arm, board) == "", "a tool without a board of its own is known by its resistor alone")
+    say(mount.tries == 3 and not mount.too_soon, "each time the 24 V have been off for the 1.5 s that the switch needs, before they are asked for again")
 
 
 def wrong_tools():
-    arm, board = up("hotend", ohms=3300)
+    arm, board = up("hotend", ohms=22000)
     arm.clock.run(0.2)
     say(is_on(board)[0] == "stranger" and not board.ask("tool power", [1]) and not board.plan_for("hotend", TIP) and tries(arm, board) == "other tool" and not board.own.mount.power,
         f"a resistor none of ours has: no 24 V, no path; {board.link.tool_words}")
@@ -125,8 +126,8 @@ def wrong_tools():
     arm, board = up("hotend")
     tool = board.own.tool
     send = tool._send
-    old = lambda cob, size, data: send(cob, size, (type(data.contents) * 8)(*bytes(data[:4]), 1, 2, 3, 4)) if cob & 0x780 == 0x580 and data[3] == 3 else send(cob, size, data)
-    tool._keep = (type(tool._keep[0])(old), tool._keep[1])
+    old = lambda line, cob, size, data: send(line, cob, size, (type(data.contents) * 8)(*bytes(data[:4]), 1, 2, 3, 4)) if cob & 0x780 == 0x580 and data[3] == 3 else send(line, cob, size, data)
+    tool._keep = (type(tool._keep[0])(old), *tool._keep[1:])
     board.ask("tool power", [1])
     arm.clock.run(0.6)
     say(is_on(board)[0] == "other" and not board.plan_for("hotend", TIP) and board.link.boards["tool"]["state"] == "other", f"a tool with older firmware is not started: no path; {board.link.tool_words}")
@@ -173,7 +174,7 @@ def comes_loose():
 
 def misread_and_unseen():
     arm, board = working()
-    board.own.mount.misread = 50
+    board.own.mount.misread = 100
     arm.clock.run(0.003)
     board.own.mount.misread = None
     arm.clock.run(0.5)
@@ -222,9 +223,11 @@ def leaves_the_others_alone():
     board.own.tool_line.disturb = lambda frame: True
     until(arm, lambda: standing(arm))
     arm.clock.run(0.05)
-    good, refused = board.set_up() and board.switch_on(), None
-    arm.clock.run(0.2)
-    say(states(board) == ["there"] * len(NAMES) and good and "hotend" in board.link.tool_words, f"the tool's line is shorted: the arm comes to a stand, all other boards go on, and it can be switched on again; {board.link.tool_words}")
+    good = board.set_up() and board.switch_on()
+    port = board.own["forearm board"].tool_port
+    spoke = port.speaks
+    arm.clock.run(3.0)
+    say(port.speaks - spoke < 0.0165 and states(board) == ["there"] * len(NAMES) and good and "hotend" in board.link.tool_words, f"the tool's line is shorted: the arm comes to a stand, all other boards go on, it can be switched on again, and the forearm board sends {(port.speaks - spoke) / 3 * 1000:.0f} ms in a second there; {board.link.tool_words}")
 
 
 def works_like_the_others():
@@ -261,7 +264,7 @@ def a_short():
         jobs.Job.kept(folder, path, TIP, tool="hotend")
         runner = jobs.Runner(board.link, folder, lambda *_: None)
         arm.clock.every(0.005, lambda: runner.done or runner.tick())
-        arm.clock.run(2.0)
+        arm.clock.run(4.0)
         say(board.own.mount.tries == 1 and not board.tell().moves and "does not have them" in runner.says, f"a short in the tool: its 24 V are tried once and not again, and the job says so: {runner.says}")
         runner.done = True                                      # nobody asks but us from here on
     board.own.mount.shorted = False
@@ -269,6 +272,26 @@ def a_short():
     off = board.ask("tool power", [0]) and until(arm, lambda: board.link.tool["state"] == "off", 1.0) < 1.0
     arm.clock.run(1.2)
     say(again and off and not board.own.mount.power, "asked for again when the short is gone they come, and asked to go they go")
+
+
+def asked_at_once():
+    arm, board = up("hotend", ring=False)
+    mount = board.own.mount
+    mount.ring = True
+    arm.clock.run(0.02)
+    asked = board.ask("tool power", [1])
+    until(arm, lambda: is_on(board) == ("on", "hotend"))
+    say(asked and is_on(board) == ("on", "hotend") and mount.tries == 1 and not mount.too_soon, "asked for the moment the ring is shut, they are given only when the wire has read the same for 50 ms")
+    own = board.own
+    own.tool.alive = False                                      # it takes its frames, and says nothing by itself
+    own.tool.port.take_back()
+    own.tool_line.disturb = lambda frame: True
+    arm.clock.run(1.0)
+    own.tool_line.disturb = lambda frame: False
+    arm.clock.run(1.1)
+    said = own["forearm board"].tool_port.said
+    arm.clock.run(1.0)
+    say(own["forearm board"].tool_port.said - said > 400, "a tool that only listens: its line was dead for a second, and the forearm board finds out by itself that it is well again")
 
 
 def an_old_wish():
@@ -285,7 +308,7 @@ def an_old_wish():
     say(not mount.power and is_on(board) == ("off", "hotend"), "the forearm board starts anew after the ring was open, and first hears that the 24 V is wanted: it stays off all the same")
 
 
-CHECKS = (put_on_by_hand, wrong_tools, job_waits_for_its_tool, comes_loose, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, an_old_wish)
+CHECKS = (put_on_by_hand, wrong_tools, job_waits_for_its_tool, comes_loose, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, asked_at_once, an_old_wish)
 
 
 def found(k):

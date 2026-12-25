@@ -22,7 +22,7 @@ from __future__ import annotations
 import ctypes
 import math
 import sys
-from ctypes import CFUNCTYPE, POINTER, Structure, c_bool, c_char_p, c_int, c_int32, c_uint8, c_uint16, c_uint64
+from ctypes import CFUNCTYPE, POINTER, Structure, c_bool, c_char_p, c_int, c_int32, c_uint, c_uint8, c_uint16, c_uint64
 from functools import lru_cache
 from pathlib import Path
 
@@ -53,10 +53,11 @@ class _Joint(Structure):
 
 
 class Report(Structure):
-    _fields_ = [*((n, c_int32) for n in ("state", "why", "joint", "detail", "ahead", "moves", "strangers", "left_out", "cycle")), ("joint_is", _Joint * 6)]
+    _fields_ = [*((n, c_int32) for n in ("state", "why", "joint", "detail", "ahead", "moves", "strangers", "left_out", "dead", "cycle")), ("joint_is", _Joint * 6)]
 
 
 SEND, DROP, SAY = CFUNCTYPE(c_bool, c_int, c_int, c_int, POINTER(c_uint8)), CFUNCTYPE(None, c_int), CFUNCTYPE(c_bool, POINTER(c_uint8), c_int)
+BROKEN = CFUNCTYPE(c_uint, c_int)
 YES, OPEN, POINT = CFUNCTYPE(None, c_bool), CFUNCTYPE(c_bool), CFUNCTYPE(c_int)
 ZEROS = build.describe.zeros()                          # the circuit that shows whether the two sides are joined, as the board has it
 KNOWN = 7 * ZEROS.EACH      # s the board has had power before the arm gets its 48 V: by then the watch knows the sides to be apart
@@ -190,7 +191,7 @@ class Board:
             self.own.mount.put_on(tool)
         self.about = arm.about
         self.worst = np.zeros(len(self.about))
-        self._keep = SEND(self._send), DROP(self._drop), SAY(self._say), YES(self._gates)     # or Python would throw them away while the firmware still has them
+        self._keep = SEND(self._send), DROP(self._drop), BROKEN(lambda line: self.ports[line].broken), SAY(self._say), YES(self._gates)     # or Python would throw them away while the firmware still has them
         self.firmware.pc_lines(*self._keep)
         self.firmware.control_start()
         self.firmware.link_start()

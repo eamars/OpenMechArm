@@ -22,9 +22,11 @@ enum { WORD_RESET = 0x80, WORD_SHUT_DOWN = 0x06, WORD_OFF = 0x07, WORD_ON = 0x0F
 static const struct {
     uint8_t word, mask, status;
 } SWITCH_ON[] = {{WORD_RESET, 0x4F, 0x40}, {WORD_SHUT_DOWN, STATUS_MASK, 0x21}, {WORD_OFF, STATUS_MASK, 0x23}, {WORD_ON, STATUS_MASK, IS_ON}};
+#define GATES_TRIED_MS 1000                     // the watch looks whether anything comes through gates that are shut: so there has to be something. A step of it takes some 50 ms
 #define STEPS_ON (int) (sizeof SWITCH_ON / sizeof SWITCH_ON[0])
 
 _Static_assert(JOINTS == 6, "report_t has room for six joints");
+_Static_assert(LINES <= LINES_MOST, "lines.c has room for them");
 
 static struct {
     state_t state;
@@ -44,7 +46,7 @@ static struct {
 void control_start(void) {
     memset(&now, 0, sizeof now);
     now.joint = NOBODY;
-    lines_start();
+    lines_start(LINES);
     joints_start();
     boards_start();
     tool_start();
@@ -121,7 +123,9 @@ static void set_up_ends(void) {
 static void look_at_the_joints(void) {
     for (int j = 0; j < JOINTS; j++) {
         bool driven = now.state == ON || (now.state == SWITCHING_ON && now.step == STEPS_ON);
-        if (joints[j].missed > MISSES) {
+        if (joints[j].missed > MISSES && lines_stuck(JOINT[j].line) >= MISSES) {
+            stop(WHY_LINE, JOINT[j].line, 0);           // it is not the joint: nothing of ours gets through there either
+        } else if (joints[j].missed > MISSES) {
             stop(WHY_SILENT, j, 0);
         } else if (joints[j].fault && (driven || now.step > 1)) {
             stop(WHY_FAULT, j, joints[j].fault);
@@ -156,8 +160,8 @@ static void look_at_the_boards(void) {
             now.halts_for = b;
             now.halts_detail = gone;
         } else if (now.counted[b] && !there) {
-            now.halts = WHY_BOARD;
-            now.halts_for = b;
+            now.halts = lines_dead(OWN_LINE) ? WHY_LINE : WHY_BOARD;
+            now.halts_for = lines_dead(OWN_LINE) ? OWN_LINE : b;
             now.halts_detail = 0;
         }
     }
@@ -234,16 +238,17 @@ static look_t look(void) {
 
 void control_cycle(void) {
     now.cycle++;
-    lines_cycle();
+    lines_tick(now.cycle * PERIOD_MS);
     boards_cycle(now.cycle, look());
     tool_cycle();
     joints_cycle();
     for (int line = 0; line < LINES; line++) {
-        if (lines_stuck(line) >= STUCK_CYCLES) {
+        bool stuck = lines_stuck(line) >= STUCK_CYCLES;
+        if (stuck) {
             lines_drop(line);                   // or old targets would go out when it is whole again
-            if (now.state != ASLEEP && now.state != SETTING_UP && line != OWN_LINE) {
-                stop(WHY_LINE, line, 0);
-            }
+        }
+        if ((stuck || lines_dead(line)) && now.state != ASLEEP && now.state != SETTING_UP && line != OWN_LINE) {
+            stop(WHY_LINE, line, 0);
         }
     }
     if (now.cycle % HEARTBEAT_CYCLES == 0) {
@@ -290,6 +295,7 @@ void control_cycle(void) {
 }
 
 void control_frame(int line, const frame_t *frame) {
+    lines_heard(line);
     if (!(line == OWN_LINE ? boards_hear(frame) : joints_hear(frame))) {
         now.strangers++;
     }
@@ -344,6 +350,7 @@ bool control_gates(bool yes) {
         return false;
     }
     port_gates(yes);
+    lines_go_on(GATES_TRIED_MS);
     return true;
 }
 
@@ -375,6 +382,9 @@ bool control_forget_path(void) {
 void control_tell(report_t *report) {
     *report = (report_t) {.state = now.state, .why = now.why, .joint = now.joint, .detail = now.detail, .ahead = path_ahead(), .moves = path_moves(),
                           .strangers = now.strangers, .left_out = now.left_out, .cycle = (int32_t) now.cycle};
+    for (int line = 0; line < LINES; line++) {
+        report->dead |= lines_dead(line) << line;
+    }
     for (int j = 0; j < JOINTS; j++) {
         report->joint_is[j].angle = joints[j].angle;
         report->joint_is[j].target = now.target[j];

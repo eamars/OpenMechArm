@@ -22,7 +22,7 @@ import ctypes
 import math
 import os
 import shutil
-from ctypes import CFUNCTYPE, POINTER, c_bool, c_int, c_int16, c_int32, c_uint8, c_uint16, c_uint32
+from ctypes import CFUNCTYPE, POINTER, c_bool, c_int, c_int16, c_int32, c_uint, c_uint8, c_uint16, c_uint32
 from functools import lru_cache
 from pathlib import Path
 
@@ -40,8 +40,9 @@ SAMPLES = 0.002                 # s between two samples of the motion sensor
 ASKEW, OFF = 2.0, 0.012         # degrees and g: how a sensor sits, and what it reads at rest (ST: 12 mg), at most
 TOOL_AT = np.array([0.0, 0.0, 0.03])        # m from the tool face: where a tool's board sits (assumed)
 G = 9.81
-SEND, DOES = CFUNCTYPE(c_bool, c_int, c_int, POINTER(c_uint8)), CFUNCTYPE(None, c_int, c_int)
-DROP, POWER = CFUNCTYPE(None), CFUNCTYPE(None, c_bool)
+SEND, DROP, BROKEN, DOES = CFUNCTYPE(c_bool, c_int, c_int, c_int, POINTER(c_uint8)), CFUNCTYPE(None, c_int), CFUNCTYPE(c_uint, c_int), CFUNCTYPE(None, c_int, c_int)
+POWER = CFUNCTYPE(None, c_bool)
+COMES = 0.55                    # s from "on" until the tool has its 24 V: the converter starts only then (Hardware/boards/forearm-board/README.md)
 
 
 class Frame_(ctypes.Structure):
@@ -53,7 +54,7 @@ class Senses(ctypes.Structure):
 
 
 class MountSenses(ctypes.Structure):
-    _fields_ = [("ohms", c_int32), ("volts", c_uint16), ("amps", c_int16), ("power", c_bool)]
+    _fields_ = [("reads", c_int32), ("volts", c_uint16), ("amps", c_int16), ("power", c_bool)]
 
 
 @lru_cache(None)
@@ -109,7 +110,9 @@ class OwnBoard:
         self.alive, self.runs, self.warm, self.since = True, False, [25.0, 25.0], 0.0
         self.lights, self.fan, self.pictures, self.beats, self.restarts, self.hit = (0, 0, 0, 0), False, [], [], 0, np.zeros(3)
         self.port = (line or own.line).join(self.name, self._hear)
-        self._keep = SEND(self._send), DOES(self._does)
+        self.port.done = lambda: self._sent(0)
+        self.ports = [self.port]                                # as the firmware counts its lines
+        self._keep = SEND(self._send), DROP(lambda line: self.ports[line].take_back()), BROKEN(lambda line: self.ports[line].broken), DOES(self._does)
 
     # ---- power and program
     def power(self, on):
@@ -137,8 +140,13 @@ class OwnBoard:
         seen = plug["over"] * self.ohms / (plug["over"] + self.ohms)
         return round(1000 * plug["supply"] * seen / plug["over"] * (1 - math.exp((self.plugged - self.own.arm.clock.now) / (seen * 100e-9))))
 
-    def _send(self, cob, size, data):
-        return len(self.port.waiting) < self.port.room and self.port.send(Frame(cob, bytes(data[:size])))
+    def _send(self, line, cob, size, data):
+        port = self.ports[line]
+        return len(port.waiting) < port.room and port.send(Frame(cob, bytes(data[:size])))
+
+    def _sent(self, line):
+        if self.alive and self.runs:
+            self.firmware.lines_sent(line)
 
     def _hear(self, frame):
         if self.alive and self.runs:
@@ -196,7 +204,9 @@ class ForearmBoard(OwnBoard):
     def __init__(self, own, k, about, place, on, tool_line):
         super().__init__(own, k, about, place, on, program="forearm-board")
         self.tool_port = tool_line.join(self.name, self._hear_tool)
-        self._keep_too = SEND(self._send_tool), DROP(self.tool_port.take_back), POWER(own.mount.switch)
+        self.tool_port.done = lambda: self._sent(1)
+        self.ports.append(self.tool_port)
+        self._keep_too = POWER(own.mount.switch)
 
     def power(self, on):
         self.tool_port.on = on
@@ -205,7 +215,7 @@ class ForearmBoard(OwnBoard):
         super().power(on)
 
     def _start(self):
-        self.firmware.pc_forearm(*self._keep_too)
+        self.firmware.pc_forearm(self._keep_too)
         self.firmware.forearm_start(self.number)
 
     def _hear(self, frame):
@@ -216,12 +226,9 @@ class ForearmBoard(OwnBoard):
         if self.alive and self.runs:
             self.firmware.forearm_tool_frame(framed(frame))
 
-    def _send_tool(self, cob, size, data):
-        return len(self.tool_port.waiting) < self.tool_port.room and self.tool_port.send(Frame(cob, bytes(data[:size])))
-
     def _goes_on(self, ms, senses):
         mount = self.own.mount
-        self.firmware.forearm_tick(ms, senses, MountSenses(mount.misread or mount.ohms, 2400 * mount.power, 20 * mount.power, mount.power))
+        self.firmware.forearm_tick(ms, senses, MountSenses(mount.misread or mount.reads, 2400 * mount.power, 20 * mount.power, mount.remembers))
 
 
 class ToolBoard(OwnBoard):
@@ -245,8 +252,9 @@ class Mount:
 
     def __init__(self, own):
         self.own, self.name, self._ring, self._wire, self.power = own, None, True, "good", False
-        self.shorted, self.tries = False, 0                     # a short in the tool: the switch lets go at once. How often it was asked for
-        self.misread = None                                     # ohms the forearm board reads by mistake; the circuit does not
+        self.remembers, self.went, self.moved, self.asks = False, -9.0, -9.0, 0        # what the circuit was asked for last; when the 24 V went, and the ring moved; how often
+        self.shorted, self.tries, self.too_soon = False, 0, 0   # a short in the tool: the switch lets go at once. "on"s, and those that came before the switch had forgotten the last short, or while the ring was still moving
+        self.misread = None                                     # mV the forearm board reads by mistake; the circuit does not
         self.present, self.tools = own.text["present"], {t["name"]: t for t in own.text["tool"]}
 
     def put_on(self, name, ring=True, ohms=None, kind=None):
@@ -258,7 +266,7 @@ class Mount:
             self.own.tool = self.own.tool_board(kind or self.tools[name]["kind"])
         self._sees()
 
-    ring = property(lambda self: self._ring, lambda self, shut: (setattr(self, "_ring", shut), self._sees()))
+    ring = property(lambda self: self._ring, lambda self, shut: (setattr(self, "_ring", shut), setattr(self, "moved", self.own.arm.clock.now), self._sees()))
     wire = property(lambda self: self._wire, lambda self, how: (setattr(self, "_wire", how), self._sees()))
 
     @property
@@ -269,16 +277,37 @@ class Mount:
             return 10_000_000
         return self.itself + (0 if self._ring else self.present["ring"])
 
-    def switch(self, on):
-        self.tries += on
-        self._sees(asked=on and not self.shorted)
+    @property
+    def reads(self):
+        """mV on the wire."""
+        return round(1000 * self.present["supply"] * self.ohms / (self.ohms + self.present["over"]))
 
-    def _sees(self, tool=True, asked=None):
+    def switch(self, on):
+        now = self.own.arm.clock.now
+        if on and not self.remembers:
+            self.tries += 1
+            self.too_soon += now - self.moved < self.own.text["tool_power"]["steady"] / 1000 - 0.002
+            self.too_soon += now - self.went < self.own.text["tool_power"]["off_for"] / 1000 - 0.002
+            self.asks += 1
+            self.own.arm.clock.after(COMES, lambda asks=self.asks: self._come(asks))
+        self.remembers = on
+        self._sees()
+
+    def _come(self, asks):
+        if self.remembers and asks == self.asks and not self.shorted:
+            self._has(True)
+
+    def _sees(self, tool=True):
         """Within a moment, whatever any program says."""
-        ohms = self.ohms if tool else self.present["open"] + 1
-        power = (self.power if asked is None else asked) and self.present["metal"] < ohms < self.present["ring"] * 3 / 4
+        low, high = self.present["window"]
+        self.remembers = self.remembers and tool and low < self.ohms < high
+        if not self.remembers:
+            self._has(False)
+
+    def _has(self, power):
         if power != self.power:
             self.power = power
+            self.went = self.went if power else self.own.arm.clock.now
             if self.own.tool:
                 self.own.tool.power(power)
 

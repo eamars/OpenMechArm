@@ -26,6 +26,7 @@ sys.path[:0] = [p for p in (str(REPO / "Software"),) if p not in sys.path]
 
 import link as links  # noqa: E402
 
+SEES = 0.5                      # s: so long it may take until the board says that a tool's 24 V are on their way
 NEXT_TO = 0.02                  # degrees: nearer than this the arm counts as standing on a point
 EVERY = 1.0                     # s of path between two times it is written down
 
@@ -73,7 +74,7 @@ class Job:
 class Runner:
     def __init__(self, link, folder, lead_back):
         self.link, self.job, self.lead_back = link, Job(folder), lead_back
-        self.where, self.says, self.done, self._tip, self._doing, self._given, self._does = self.job.where, "", False, False, None, False, ""
+        self.where, self.says, self.done, self._tip, self._doing, self._given, self._does = self.job.where, "", False, False, None, None, ""
         self._written = self.where["first"]
         if self.job.mark != link.mark:
             raise ValueError("this job was planned for an arm with other numbers: plan it again")
@@ -135,14 +136,16 @@ class Runner:
         if self._doing:
             if link.answer is not None:
                 self._tip, self._doing = self._doing == "tool" and link.answer == "done", None
-        elif on != wants or state not in (("off", "on") if wants else ("none", "unseen")):
-            self._given = self._given and on == wants and state == "silent"
+        elif on != wants or state not in (("off", "on") if wants else ("none", "unseen")):              # "coming" and "silent" pass by themselves
+            self._given = self._given if on == wants and state in ("coming", "silent") else None
             self.says = f"waits for {'the ' + wants if wants else 'the tool to be taken off'}: {link.tool_words}"
-        elif state == "off" and self._given:                    # once and not again: there may be a short in it
+        elif state == "off" and self._given is not None and link.now - self._given < SEES:
+            self.says = f"waits for the {wants}: {link.tool_words}"
+        elif state == "off" and self._given is not None:        # once and not again: there may be a short in it
             self.says = f"the {wants} was given its 24 V and does not have them: take it off and put it on again, or another one"
         elif state == "off":
             link.ask("tool power", [1])
-            self._doing, self._given = "tool power", True
+            self._doing, self._given = "tool power", link.now
         else:
             link.plan_for(wants, self.job.tip)
             self._doing = "tool"

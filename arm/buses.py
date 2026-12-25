@@ -150,8 +150,10 @@ def main() -> int:
     say(all(a + 3 * plug["near"] < b for a, b in zip(reads, reads[1:])), "the resistors by which our boards know their place cannot be taken for each other, nor for a plug that is not in")
     own = text["own"]
     say(own["knock"] > 2.2 * own["touch"], f"a touch on purpose, at {own['touch']:.0f} mm/s at most, is no knock: that begins at {own['knock']:.0f} mm/s lost, and a touch gives twice its speed at most")
-    of_tools = [present["metal"], *(t["ohms"] for t in tools), present["ring"], present["open"]]
-    say(all(a * 1.5 < b for a, b in zip(of_tools, of_tools[1:])) and present["ring"] + tools[-1]["ohms"] * 1.5 < present["open"] and len({t["kind"] for t in tools}) == len(tools),
+    volts = lambda ohms: present["supply"] * ohms / (ohms + present["over"])
+    edges = [(0.0, present["metal"]), *(t["reads"] for t in tools), (present["open"], present["supply"])]
+    say(all(a[1] + 0.1 < b[0] for a, b in zip(edges, edges[1:])) and all(t["reads"][0] < volts(t["ohms"]) < t["reads"][1] for t in tools) and len({t["kind"] for t in tools}) == len(tools)
+        and all(present["open"] < volts(present["ring"] + ohms) < present["none"] - 0.1 for ohms in (0, *(t["ohms"] for t in tools))),
         "nor can those of the tools, nor a ring that is not shut, a broken wire or one that touches metal")
     say(all(t["size"] <= 8 for t in own_telegrams(text)) and messages(text)["felt"][1][-1][2] == 6 * len(text["board"]), "our boards' telegrams fit a frame, and \"felt\" has room for each board")
     say(all(j["line"] for j in all_joints), "every joint is on one of the lines in arm/wiring.toml")

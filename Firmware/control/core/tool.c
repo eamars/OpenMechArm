@@ -12,7 +12,7 @@ tool_is_t tool;
 static struct {
     bool heard;                                 // the forearm board has said how things are since it was last silent
     bool wants;                                 // the tool is to have its 24 V
-    int without;                                // cycles it has been wanted and was not there
+    int without;                                // cycles they have been wanted, and the forearm board does nothing about it
     bool had, lost;                             // it had them; and they went without being asked to, which no path goes on with
 } now;
 
@@ -26,15 +26,14 @@ static tool_t looks(const at_the_tool_said_t *at) {
     if (boards[AT_FOREARM_BOARD].state != BOARD_THERE || !boards[AT_FOREARM_BOARD].at_the_tool_known) {
         return TOOL_UNSEEN;
     }
-    if (at->present != PRESENT_SHUT) {
-        return at->present == PRESENT_LOOSE ? TOOL_LOOSE : at->present == PRESENT_METAL ? TOOL_METAL : TOOL_NONE;
+    if (at->present != PRESENT_IS_SHUT) {
+        return at->present == PRESENT_IS_LOOSE ? TOOL_LOOSE : at->present == PRESENT_IS_METAL ? TOOL_METAL : TOOL_NONE;
     }
-    int32_t ohms = at->ohms * 10;
     for (int k = 0; k < TOOLS; k++) {
-        if (ohms > OUR_TOOL[k].ohms / 5 * 4 && ohms < OUR_TOOL[k].ohms / 4 * 5) {
+        if (at->reads >= OUR_TOOL[k].low && at->reads <= OUR_TOOL[k].high) {
             tool.kind = OUR_TOOL[k].kind;
-            if (!at->power) {
-                return TOOL_OFF;
+            if (at->power != POWER_ON) {
+                return at->power == POWER_COMING ? TOOL_COMING : TOOL_OFF;
             }
             if (!OUR_TOOL[k].speaks) {
                 return TOOL_ON;
@@ -53,12 +52,12 @@ void tool_cycle(void) {
         now.heard = false;
     } else if (!now.heard) {
         now.heard = true;
-        now.wants = at->power != 0;             // when this program starts anew the tool keeps what it has: a hot one needs its fan
+        now.wants = at->power == POWER_ON || at->power == POWER_COMING;     // when this program starts anew the tool keeps what it has: a hot one needs its fan
     }
-    now.lost = now.lost || (now.had && now.wants && !at->power);
-    now.had = at->power != 0;
-    now.without = now.wants && !at->power ? now.without + 1 : 0;
-    if (at->present != PRESENT_SHUT || now.without > GIVES_UP) {
+    now.lost = now.lost || (now.had && now.wants && at->power != POWER_ON);
+    now.had = at->power == POWER_ON;
+    now.without = now.wants && at->power == POWER_OFF ? now.without + 1 : 0;
+    if (at->present != PRESENT_IS_SHUT || at->power == POWER_FAILED || now.without > GIVES_UP) {
         now.wants = false;                      // lost, or it never came: it has to be asked for anew
     }
     if (now.heard) {
@@ -70,7 +69,7 @@ bool tool_fits(void) {
     if (tool.told == 0) {
         return tool.state == TOOL_NONE || tool.state == TOOL_UNSEEN;        // the arm goes without the forearm board, as without any other
     }
-    return tool.kind == tool.told && (tool.state == TOOL_ON || (tool.state == TOOL_OFF && !now.lost));
+    return tool.kind == tool.told && (tool.state == TOOL_ON || ((tool.state == TOOL_OFF || tool.state == TOOL_COMING) && !now.lost));
 }
 
 bool tool_tell(int kind) {

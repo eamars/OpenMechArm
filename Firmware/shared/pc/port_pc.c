@@ -1,21 +1,34 @@
-// The PC in the chip's place: line, sensor, lights, fan and camera are Python's (sim/own_boards.py)
+// The PC in the chip's place: lines, sensor, lights, fan and camera are Python's (sim/own_boards.py)
 #include "board.h"
+#include "lines.h"
 
-static bool (*sends)(int id, int size, const uint8_t *data);
+static bool (*sends)(int line, int id, int size, const uint8_t *data);
+static void (*drops)(int line);
+static unsigned (*broke)(int line);
 static void (*does)(int what, int value);
 
 enum { RESTART, BEAT_EDGE, PICTURE, FAN, LIGHTS };
 
 static int fan, lights;                     // as Python last heard
 
-void pc_board(bool (*send)(int, int, const uint8_t *), void (*what)(int, int)) {
+void pc_board(bool (*send)(int, int, int, const uint8_t *), void (*drop)(int), unsigned (*broken)(int), void (*what)(int, int)) {
     sends = send;
+    drops = drop;
+    broke = broken;
     does = what;
     fan = lights = -1;
 }
 
-bool port_send(const frame_t *frame) {
-    return sends(frame->id, frame->size, frame->data);
+bool port_send(int line, const frame_t *frame) {
+    return sends(line, frame->id, frame->size, frame->data);
+}
+
+void port_drop(int line) {
+    drops(line);
+}
+
+uint32_t port_broken(int line) {
+    return broke(line);
 }
 
 void port_restart(void) {

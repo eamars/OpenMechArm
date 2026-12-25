@@ -2,11 +2,11 @@
 
 #include <string.h>
 
+#include "lines.h"
 #include "own.h"
 
 enum { NETWORK = 0x000, SYNC = 0x080, ANSWER = 0x580, QUESTION = 0x600, HEARTBEAT = 0x700 };
 enum { STARTED = 0x00, WAITS = 0x7F, RUNS = 0x05, STOPPED = 0x04 };                                         // what the heartbeat says
-#define QUEUE 16
 enum { GO = 0x01, STAND = 0x02, BACK_TO_WAITING = 0x80, START_ANEW = 0x81, START_LINE_ANEW = 0x82 };         // what the leader says to all or to one
 
 static struct {
@@ -15,32 +15,10 @@ static struct {
     uint32_t ms, said, leader;                              // now; its last heartbeat; the leader's last one
     bool heard;                                             // of the leader, ever
     uint16_t alarm;
-    frame_t queue[QUEUE];                                   // a CAN controller has room for four, and a board may have more to say in one moment
-    int first, count;
 } now;
 
-static void pump(void) {
-    while (now.count > 0 && port_send(&now.queue[now.first])) {
-        now.first = (now.first + 1) % QUEUE;
-        now.count--;
-    }
-}
-
-bool device_pass(const frame_t *frame) {
-    if (now.count == QUEUE) {
-        return false;
-    }
-    now.queue[(now.first + now.count++) % QUEUE] = *frame;
-    pump();
-    return true;
-}
-
 static bool say(uint16_t id, const void *what, int size) {
-    frame_t frame = {.id = id, .size = (uint8_t) size};
-    if (size > 0) {
-        memcpy(frame.data, what, (size_t) size);
-    }
-    return device_pass(&frame);
+    return lines_say(OUR_LINE, id, (uint8_t) size, what);
 }
 
 static void beat(void) {
@@ -60,10 +38,6 @@ void device_start(uint8_t node, uint8_t kind, uint32_t number) {
 
 void device_tick(uint32_t ms) {
     now.ms = ms;
-    pump();
-    if (!device_led()) {
-        now.count = 0;                                      // the line is dead, or nobody leads: what waits would only be old when it is whole again
-    }
     if (now.ms - now.said >= BOARD_HEARTBEAT_MS) {
         beat();
     }

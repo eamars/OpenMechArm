@@ -2,6 +2,8 @@
 
 #include <stdlib.h>
 
+#include "lines.h"
+
 #define AGAIN_MS 10                         // between the two readings, which have to agree
 
 static struct {
@@ -23,6 +25,7 @@ void t_board_start(uint32_t number) {
     plug.number = number;
     plug.first = OWN_BOARDS;
     plug.decided = false;
+    lines_start(1);
     board_waits();
 }
 

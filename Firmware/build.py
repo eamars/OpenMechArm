@@ -23,7 +23,7 @@ import describe  # noqa: E402
 ENDING = {"win32": ".dll", "darwin": ".dylib"}.get(sys.platform, ".so")
 FLAGS = ["-std=c11", "-Wl,--export-all-symbols", "-O2", "-Wall", "-Wextra", "-Werror", "-fsanitize=undefined", "-fsanitize-trap=undefined"]      # a slip in the arithmetic ends the run
 PROGRAMS = {        # sources, folders with headers, and the headers that are written for it
-    "control": (("control/core/*.c", "control/pc/port_pc.c"), ("shared", "control/core"), ("own.h", "said.h", "described.h")),
+    "control": (("control/core/*.c", "shared/lines.c", "control/pc/port_pc.c"), ("shared", "control/core"), ("own.h", "said.h", "described.h")),
     "watch": (("control/watch/*.c", "control/core/wire.c", "control/pc/port_pc_watch.c"), ("shared", "control/core", "control/watch"), ("own.h", "said.h", "described.h")),
     **{board: ((f"{board}/*.c", "shared/*.c", "shared/pc/port_pc.c", f"{board}/pc/*.c"), ("shared", board), ("own.h",)) for board in ("t-board", "forearm-board", "tool")},
 }

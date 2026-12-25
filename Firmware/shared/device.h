@@ -6,15 +6,15 @@
 
 #include "frame.h"
 
+#define OUR_LINE 0          // as lines.h counts them: the one all our boards sit on, or the tool's own for a tool
+
 void device_start(uint8_t node, uint8_t kind, uint32_t number);     // kind: arm/buses.toml. number: its own, from the chip
 void device_tick(uint32_t ms);                              // every millisecond, with the time since it started
 int device_frame(const frame_t *frame);                     // every frame heard. The number of a sync, 1 to 240, or 0 when it was none
 bool device_runs(void);                                     // the leader has started it: it may send its telegrams
 bool device_led(void);                                      // it hears the leader, or has a moment ago
 bool device_say(uint16_t said, const void *what, int size); // a telegram, by its ..._SAID. false: no room, it is lost
-bool device_pass(const frame_t *frame);                     // somebody else's frame, behind its own
 void device_alarm(uint16_t code, int16_t detail);           // 0 = it is over. The same one again says nothing
 
-// What it needs from the chip
-bool port_send(const frame_t *frame);
+// What it needs from the chip, besides the line (lines.h)
 void port_restart(void);
