@@ -85,15 +85,22 @@ A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only m
 - **Shoulder bracket and wrist bracket 1, third:** each has a joint on two faces at right angles, and the vice needs a third side to hold them by.
 - **Wrist bracket 2, fourth:** J6 goes in from the back, but its screws can only be drilled from the front, as the plate for J5 stands 7 mm beside them.
 
-**For the shop drawings**
+## For the shop drawings
 
-- **Forearm:** in the second clamping it lies on the bar's milled inner face, not on the fork's two supplied ones. The vice does not press on the fork's free ends: a normal vice force bends them by 0.05 mm or more.
-- **Wrist bracket 1:** never clamped across the pocket for J5.
-- **Wrist bracket 2:** J6's pocket and its screw holes come from two clampings. The pocket places the motor and the screw holes have 0.4 mm of play, so only the zero pin feels it: 0.05 mm off turns J6's zero by 0.1°, which calibration takes out.
-- **Tool flange:** its seat on J6 is cut while soft jaws press on a rim 5.6 mm thick. So they hold it lightly for the last cut, and the seat's 0.03 mm are measured with the part out of the jaws.
-- **Tool flange:** the edge where the camera's flat wires turn out of the middle into their slot faces the front, but the slot's mouth is 4.9 mm wide. The 8 mm bevel cutter does not fit in; a 3 mm one makes a bevel of 0.5 mm on the middle 2 mm only, and the wires cover 3.4. So that edge is broken by hand, 0.5 mm.
-- **Lock ring:** the end mill leaves its ramps as steps 0.05 mm high. The heads of the shoulder screws slide over them, so the drawing asks to smooth them along that way. It also says that outline and openings may be cut by laser or water jet.
-- **Lock ring:** between two places the cutter is lifted over the screws that hold it down, 8 mm high.
+What the runs of 2026-12-25 add, for the eight parts whose metal is settled. How tight each place has to be is in [`accuracy.md`](accuracy.md), and what holds for all parts in [`mechanics.md`](mechanics.md), "Notes for the shop drawings"; neither is repeated here. How a part is held stays the shop's business: the drawing asks for the result. A number in brackets is the clamping, in the table above, that showed the point.
+
+| Part | Cut last, and what it has to be true to | What else the drawing says |
+|---|---|---|
+| Forearm | The seat on the elbow joint (2): parallel to the bar's milled inner face, square to the fork's end (both 1). Not to the fork's two supplied faces | The zero pin's slot (2) points at the middle of the Ø11 bore (1), so that bore is found again after turning over. The fork's free ends are not pressed together: a normal vice force bends them by 0.05 mm or more (2). No marks on the finished seat: it stands against an angle plate while the end is drilled (3) |
+| Forearm end wall | Nothing. The front (2) only sets the thickness | J4's seat, the tongue and all holes come from one clamping (1), which is what keeps them true to each other. They are not split over two |
+| Wrist bracket 2 | J6's pocket (2) and the seat on J5 (4): square to each other. For each the part lies on a face from the first clamping, so it is these two faces that have to be square, and they are measured before going on (1) | J6's screw holes and pin hole (3) are placed from its pocket (2), which is found again. The screws have 0.4 mm of play; the pin hole 0.05 mm off turns J6's zero by 0.1°, which calibration takes out. The slot in the seat on J5 (4) points at the middle of the Ø11 bore (1). J6's pocket lies 94 mm down: the shop says which tool it takes (2) |
+| Tool holder, plate | Nothing. The underside (2) is only cut flat | Recess, studs and holes come from one clamping (1). The two arms are not pressed together while the underside is cut (2) |
+| Tool holder, foot | Nothing. Both faces stay as supplied | It is never turned over, so the edges of its upper side are broken by hand |
+| Lock ring | The ramps and the seats for the screws' heads. Their depth counts from the ring's own back face, which is not cut: so the zero for heights is taken there, not on the plate under it | The end mill leaves the ramps in steps of 0.05 mm: smoothed along the way of the heads. Outline and openings may be cut by laser or water jet, if the slots keep their places. The ring is never turned over, so the edges of its front are broken by hand |
+| Tool flange | The seat on J6 (2): parallel to the milled front it lies on (1). It is cut while jaws press on a rim 5.6 mm thick, so they hold it lightly for the last cut, and its flatness is measured with the part out of the jaws | Each of the three posts (2) stands round a thread cut from the front (1). So the middle is found again from the Ø11 bore, and the angle from one of the three Ø10.5 holes. The bevel at the mouth of the camera wires' slot is made by hand: the mouth is 4.9 mm wide, and even a 3 mm bevel cutter reaches only 2 of the 3.4 mm the wires cover (1) |
+| Tool plate | The balls' seats. Their depth counts from the plate's own back face, which is not cut: the zero for heights is taken there | Seats, threads and outline come from one clamping. It is never turned over, so the edges of its front are broken by hand. Four pockets for the gripper's motor are being added; then it runs again |
+
+Of a part not settled yet: wrist bracket 1 is never clamped across the pocket for J5.
 
 ## The order of assembly: what still changes
 
