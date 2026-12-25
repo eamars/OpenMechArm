@@ -954,3 +954,12 @@ file = "Firmware/pins.toml"
 old = 'out = "lights: clock", by = "SPI1 clock"'
 new = 'out = "lights: clock", by = "PIO"'
 says = "FAIL  control board, first processor, PIO: 3 CAN lines take a block each"
+[[mistake]]
+check = "Firmware/pins.py"
+what = "a CAN part that nothing keeps quiet at the start, and the list of pins does not ask for it"
+file = "Hardware/boards/forearm-board/power.kicad_sch"
+after = '"Reference" "R57"'
+old = '"Value" "4.7k"'
+new = '"Value" "1M"'
+also = [{ file = "Firmware/pins.toml", after = "the tool's CAN: send", old = 'rests = "high", ', new = "" }]
+says = "FAIL  forearm-board, ISO1042 (U7): nothing keeps this CAN part quiet while its processor starts"
