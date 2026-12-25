@@ -1,0 +1,11 @@
+(version 1)
+
+# The incoming 48 V and the 24 V side, one the converter's in, the other its out
+(rule "in and out"
+	(constraint clearance (min 0.6mm))
+	(condition "A.NetClass == '48 V' && (B.NetName == '/V24' || B.NetName == 'GND')"))
+
+# The metal of the forearm
+(rule "the case"
+	(constraint clearance (min 0.6mm))
+	(condition "A.NetName == '/CASE' && B.NetName != '/CASE'"))

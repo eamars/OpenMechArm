@@ -1,0 +1,7 @@
+# On the nine pins of the converter, parts towards the forearm board, wires leaving downwards. Its origin is the middle of the board, on its underside.
+[[place]]
+room = ["forearm board, at the converter's pins"]
+origin = [357.0, 9.8, 191.0]
+x = [1.0, 0.0, 0.0]
+z = [0.0, -1.0, 0.0]
+meant = ["converter"]
