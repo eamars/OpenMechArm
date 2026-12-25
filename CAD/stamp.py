@@ -41,9 +41,9 @@ def boards():
 
 
 def board(name):
-    """Its STEP file: a board's is written by Hardware/boards/check.py, a printed part's by trials/trials.py."""
-    printed = CAD / "carriers" / f"{name.replace(' ', '-')}.step"
-    return printed if printed.exists() else CAD.parent / "Hardware" / "boards" / name / f"{name}.step"
+    """Its STEP file: a board's is written by Hardware/boards/check.py, that of a part of ours, printed or of the tools' holders, by trials/trials.py."""
+    ours = (CAD / folder / f"{name.replace(' ', '-')}.step" for folder in ("carriers", "rack"))
+    return next((f for f in ours if f.exists()), CAD.parent / "Hardware" / "boards" / name / f"{name}.step")
 
 
 def _cameras():

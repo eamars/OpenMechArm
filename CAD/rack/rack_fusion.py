@@ -11,7 +11,7 @@ the other way round.
 
   holder plate  the recess in which the tool plate lies, and in one piece with it the four studs that hold the lock ring's lever ends. All of it from above
   holder post   two alike, turned
-  holder foot   under both posts. It stands on the bench wherever the arm reaches; the arm finds it with its touch probe
+  holder foot   under both posts. It stands on the bench wherever the arm reaches; the arm finds it with its touch probe. A third one carries the camera's mast
   probe post    two alike: they carry the touch probe's holder plate on the arm's base plate instead, drawn at their height over the bench
 
 Why it is like this: "Changing tools" in docs/mechanics.md.
@@ -86,7 +86,7 @@ def probe_post(at=PROBE_POSTS[0]):
 def holder_foot():
     x0, x1, y0, y1, thick = HOLDER_FOOT
     s = pf.rounded([x0, y0, 0.0], [x1, y1, thick], 2, HOLDER_CORNER)
-    for x, y in HOLDER_POSTS:
+    for x, y in (*HOLDER_POSTS, MAST_HOLE):
         s.cut_cyl([x, y, -1], [x, y, thick + 1], POST_SCREW_HOLE)
         s.cut_cyl([x, y, -1], [x, y, POST_HEAD_SINK], POST_HEAD_BORE)
     for x, y in HOLDER_BOLTS:
