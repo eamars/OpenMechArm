@@ -708,3 +708,53 @@ file = "Software/change.py"
 old = "yield from self._over(tool, NEXT - LOOK)"
 new = "pass"
 says = "FAIL  the ring's switch is stuck shut, putting the hotend back"
+
+# --- sim/limits_check.py: a person moves the arm by hand; sim/change_check.py: it leaves a tool slowly
+
+[[mistake]]
+check = "sim/limits_check.py"
+what = "moved by hand, nothing is tried first"
+file = "Software/by_hand.py"
+old = "verdict = None if blind else planner.tried(path, room, stands=stands)"
+new = "verdict = None"
+says = "FAIL  what it would run into is said"
+
+[[mistake]]
+check = "sim/limits_check.py"
+what = "by hand, the arm goes any distance though nobody can tell where it stands"
+file = "Software/by_hand.py"
+old = "if blind and abs(end[j] - stands[j]) > BLIND + 0.01:"
+new = "if False:"
+says = "FAIL  weak, it goes to its zero pin"
+
+[[mistake]]
+check = "sim/limits_check.py"
+what = "the arm is switched on weak though it sees a tool on"
+file = "Software/by_hand.py"
+old = 'return "" if self._bare() else'
+new = 'return "" if True else'
+says = "FAIL  it is not switched on as usual"
+
+[[mistake]]
+check = "sim/limits_check.py"
+what = "the arm is switched on weak without a person's word"
+file = "Software/by_hand.py"
+old = "if tool_is_off is not True:"
+new = "if False:"
+says = "FAIL  it is not switched on as usual"
+
+[[mistake]]
+check = "sim/limits_check.py"
+what = "after a stop the board says for ever that the arm moves"
+file = "Firmware/control/core/control.c"
+old = ".moves = now.state == ON && path_moves(),"
+new = ".moves = path_moves(),"
+says = "FAIL  asked to stop on its way"
+
+[[mistake]]
+check = "sim/change_check.py straight"
+what = "the arm leaves a tool it has let go at once and fast"
+file = "Software/change.py"
+old = "TIP[TOOLS.index(tool)][2, 3] - NEXT], CLEARS)"
+new = 'TIP[TOOLS.index(tool)][2, 3] - NEXT], MOVE["free"])'
+says = "FAIL  the hotend: taken in"
