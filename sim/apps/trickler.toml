@@ -22,10 +22,10 @@ handle_mass = 0.006     # kg, a guess for a printed handle. As a solid block (20
 
 [gripper]               # its shapes come from arm/bought.toml. The two jaws slide here: they close on the sides of the
                         # cup's handle and hold it by friction
-force = 13.0            # N on each side: the springs alone, as when the power goes. The motor adds up to 40
+force = 12.9            # N on each side: the springs alone, as when the power goes. With the motor 50, for seconds
 friction = 0.6          # rubber on a printed handle (a guess)
 opening = 8.0           # each finger stands this far off the handle when open
-hold = 10.0             # what carries the jaws stays this far off the handle's end: the jaws still lie on it with their whole length
+hold = 4.0              # what carries the jaws stays this far off the handle's end: the jaws still lie on it with their whole length
 retreat = 50.0          # the gripper backs off this far along the handle to let go
 above = 100.0           # and from there it goes this far straight up, or comes down, on its way from and to its resting place
 

@@ -37,12 +37,12 @@ One kind, wide M3. Three lie under the screws that stop the tool mount's lock ri
 
 Nowhere any more. The cameras' seats had a pin each; now two screws hold a camera, and its place is measured after it is mounted ([`electrics.md`](electrics.md)). The hotend's tip is treated the same way: it touches a ball.
 
-**Room for a printed part to sit a little off,** each joint turned alone from the zero pose, the first gripper and the wrist camera on: moving parts keep 3 mm or more from every printed one, but for one place. The wire clamp
+**Room for a printed part to sit a little off,** each joint turned alone from the zero pose, the gripper and the wrist camera on: moving parts keep 3 mm or more from every printed one, but for one place. The wire clamp
 on the shoulder bracket's foot passes 1.0 mm over the end of J1's stop screw. The shoulder bracket drawn anew (2026-12-24) leaves that as it is: the clamp's screws sit in the middle of the foot's 5 mm edge, so the clamp cannot go higher. The new skin has to keep clear there too. The wrist camera may point 5° off and still see its work (its lens is assumed).
 
 ## What it adds up to
 
-Screws, nuts, washers, pins and inserts take 12 lines of the BOM, three of them for the tool mount and two for the first gripper, which a smaller one replaces; before the first of these parts was done it was 28.
+Screws, nuts, washers, pins and inserts take 12 lines of the BOM, three of them for the tool mount and two for the gripper; before the first of these parts was done it was 28.
 
 Gone from the upper arm and the forearm (2026-12-24):
 
@@ -64,7 +64,7 @@ Gone from the tool flange:
 - the steel wire clip, then the plug and its printed holder
 - the gripper's two pins, and the hotend's
 
-New with the first gripper: four M3 x 6, because the threads in its motor's back are only 4 deep, and nine threaded inserts in its printed body. Its other screws are the arm's M3 x 10 and M3 x 20.
+New with the gripper: four M3 x 6, because the threads in its motor's back are only 4 deep, and four threaded inserts in its printed body, for its rails. Its other screws are the arm's M3 x 10 and M3 x 20.
 
 New with the tool mount: shoulder screws Ø5 x 10 with an M4 thread, three in every tool plate. They are the only special screws. The part around them could not change instead: the ring pulls at
 their heads, and only a shoulder sets a head's height closely.

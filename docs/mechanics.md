@@ -78,30 +78,32 @@ The shoulder screws are the one kind of special screw on the arm: their shoulder
 
 ## The gripper
 
-![The gripper half open, from both sides, and from below without its motor](pictures/gripper.png)
+![The gripper closed on a cup's handle, open, and from below. Without its plug and wires](pictures/gripper.png)
 
-A smaller one takes its place ([`todo.md`](todo.md)); until that is drawn, this section and the simulator have the present one.
-
-Two printed jaws slide on one rail, driven by a motor through a printed gear between two printed racks. Drawn by [`gripper_fusion.py`](../CAD/gripper/gripper_fusion.py); `python CAD/gripper/try_gripper.py` checks it.
+Two printed jaws slide apart on two short rails side by side, driven by a motor through a printed gear between their racks. Drawn by [`gripper_fusion.py`](../CAD/gripper/gripper_fusion.py); `python CAD/gripper/try_gripper.py` checks it.
 
 | | |
 |---|---|
 | Opening | 0 to 86 mm, both jaws alike |
-| Force on each side | 40 N as long as wanted, 80 N for seconds; 10 to 21 N from the springs alone |
+| Force on each side, closing | 40 N as long as wanted, 50 N for seconds; 8 to 25 N from the springs alone |
+| Force outwards | 25 to 30 N, as the springs pull against it |
 | Part | up to 2 kg, with the arm stretched out: there J2 is at 96 % of its rating |
-| Size | 148 mm long, 184 wide, 0.6 kg without the tool plate |
+| Size | 136 mm long, 94 along the jaws, 75 across; 0.58 kg with its board, without the tool plate |
 
-- **The motor is a joint of a small robot** (Damiao DM-J4310-2EC, [drawing and manual](https://github.com/dmBots/DM-J4310-2EC)). DM_Gripper, OpenArm and i2rt's grippers use the same size. It runs on the mount's 24 V and CAN as it is,
-  without a board of ours; the small bus servos looked at need 12 V and a converter for their data line.
-- **It feels how hard it grips** through the motor's current, with no sensor of its own. Friction in gear and rail blurs that by a few newtons, so it is an estimate, and it feels no light touch.
-- **A gear and racks, not cranks:** the same force at every opening, and no bearings or pivots. The teeth are large (module 2), as printed ones have to be: 11 MPa at 80 N.
-- **One long rail with two long carriages** (MGN9H) takes the tilt of the fingers. The short ones would be at more than 90 % of their rating with 80 N at the tips.
-- **Two springs close the jaws** when the power goes, or the lock ring opens. In the simulator they alone hold a full powder cup through the whole pouring job, also with half the friction that is expected.
-- **The fingers are flat, with a strip of rubber.** In the simulator they picked parts 3 to 80 mm wide off the bench, from a nut to a 2 kg block. For an odd part another pair is printed; four screws hold each.
-- **It stands on the tool plate by its back,** with four screws through the plate. For those the plate needs four more holes ([`todo.md`](todo.md)).
-- **Printed parts need no exact place here:** the rail guides the jaws, the springs take up the play between the teeth, and the tips are found again after a change of fingers.
+- **It is small so that it gets to more places.** Of 1976 places and directions counted in the simulator it can hold a 30 mm part in 958. One long rail with both jaws on it, 184 mm wide, got to 615.
+- **The motor is a joint of a small robot** (Damiao DM-J4310-2EC, [drawing and manual](https://github.com/dmBots/DM-J4310-2EC)). DM_Gripper, OpenArm and i2rt's grippers use the same size. It takes the mount's 24 V;
+  the small bus servos looked at need 12 V and a converter for their data line.
+- **A board of its own,** 25 x 40 mm, sits beside the motor on a tongue of the printed body, for a motion sensor and the jaws. Its room is kept; the board is not designed.
+- **It feels how hard it grips** through the motor's current. Friction in gear and rail blurs that by a few newtons, so it is an estimate, and it feels no light touch.
+- **A gear and racks, not cranks:** the same force at every opening, and no bearings or pivots. The teeth are large (module 2), as printed ones have to be.
+- **Finger, plate and rack are one printed piece,** alike for both jaws, printed lying on the rack's back: so finger and plate bend along the layers. The teeth bend across them, which sets the 50 N: 3.2 MPa there, of 5 allowed.
+- **A rail and a long carriage (MGN9H) for each jaw,** side by side: that halves the width.
+- **Two springs close the jaws** when the power goes, or the lock ring opens. On the powder cup's handle they press with 12.9 N; 8.5 are needed to hold it full. In the simulator they alone carry it through the whole pouring job.
+- **The fingers are flat, with a strip of rubber.** For an odd part another pair of jaws is printed; five screws hold each.
+- **It stands on the tool plate by its back,** with four M3 x 6 whose heads lie in the plate, under the pad board.
+- **Printed parts need no exact place here:** the rails guide the jaws, the springs take up the play between the teeth, and the tips are found again after a change of jaws.
 
-What is assumed: the strength of the prints, and the rubber's friction (0.5 to 0.6).
+What is assumed: the strength of the prints and of the threaded inserts, how tightly the springs are wound (2 N more or less), and the rubber's friction (0.6).
 
 ## How a joint is held, and how a part sits on its output
 

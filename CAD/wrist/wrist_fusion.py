@@ -317,6 +317,11 @@ def tool_plate(j6):
     s.cut_cyl(on_mount(j6, MOUNT_AT, TOOL_EARTH, low), on_mount(j6, MOUNT_AT, TOOL_EARTH, top), M3_TAP)
     angle, wide, deep = TOOL_WIRES
     s.cut_solid(spoke(j6, angle, 12.0, MOUNT_AT + 14, wide, low, back + deep))
+    r, seats = TOOL_MOTOR
+    for angle, deep in seats.items():
+        s.cut_solid(spoke(j6, angle, 10.0, r, M3_HEAD_BORE, low, back + deep))
+        s.cut_cyl(on_mount(j6, r, angle, low), on_mount(j6, r, angle, back + deep), M3_HEAD_BORE)
+        s.cut_cyl(on_mount(j6, r, angle, low), on_mount(j6, r, angle, top), M3_HOLE)
     tip = ball_centre() + BALL / 2 * math.sqrt(2)           # where the 90 degree bottom would end
     for angle in MOUNT_SEATS:
         r, wide, deep = PIN_ROOM

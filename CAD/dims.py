@@ -124,6 +124,9 @@ ISO_CIRCLE, ISO_CENTRE_D, ISO_M6_TAP, ISO_AT = 50.0, 31.5, 5.0, 45.0        # IS
 PAD_BOARD, PAD_BOARD_DEEP = 40.0, 2.0   # the contacts' board, glued on the ledge round that opening
 TOOL_WIRES = (270.0, 10.0, 5.0)         # the tool's wires leave under that board, over the rim: angle, how wide, how deep.
 TOOL_EARTH = 253.0          # a lobe with an M3 thread, for the earth lug, on the tool's side
+TOOL_MOTOR = (19.0, {15.0: 5.2, 105.0: 5.2, 195.0: 5.2, 285.0: 6.0})    # four M3 x 6 for the gripper's motor, which stands on the plate by its back: how far
+                            # out, and at which angle how deep the head lies. All under the pad board; deeper beside the wires' slot, where the gripper's earth lug goes
+                            # under the head, as the motor's plug is over that lobe. The heads' pockets are open to the middle: a wall there would be a sliver
 
 # ================================================================ a tool's holder on the bench (CAD/rack)
 

@@ -220,13 +220,9 @@ name = "gripper pinion"
 material = "ABS"
 step = "gripper/gripper-pinion"
 [[tool_part]]
-name = "gripper carrier"
+name = "gripper jaw"
 material = "ABS"
-step = "gripper/gripper-carrier"
-[[tool_part]]
-name = "gripper finger"
-material = "ABS"
-step = "gripper/gripper-finger"
+step = "gripper/gripper-jaw"
 # A tool's holder on the bench, in a frame of its own: the bench at 0, z up, the waiting tool's axis at x = y = 0. Where the holders stand: sim/apps/tool_change.toml, the touch probe's CAD/dims.py.
 [[tool_part]]
 name = "holder plate"

@@ -36,8 +36,8 @@ import tool_change  # noqa: E402
 
 # what the wrist camera has to see, in the frame of bought.toml: between the gripper's fingers and in front of them; and the line just printed, 3 mm from
 # the nozzle's middle on the camera's side
-SEE = {"gripper": ("gripper", [(0.0, 0.0, 105.0), (12.0, 0.0, 125.0), (0.0, 0.0, 165.0)]), "hotend": ("nozzle", [(2.1, 2.1, 52.5)])}
-VIEW = 25.0             # degrees off the middle of the picture; the narrower camera's picture is about 60 degrees wide (assumed)
+SEE = {"gripper": ("gripper", [(0.0, 0.0, 121.0), (8.0, 0.0, 116.0), (0.0, 0.0, 154.0)]), "hotend": ("nozzle", [(2.1, 2.1, 52.5)])}
+VIEW = .8               # of the way from the middle of the picture to its edge, sideways and upwards
 CUTS = .5               # mm³: less is a touch
 WIRES_ENTER = ("plug", "trunk T", "wire clamp", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "room for its lugs", "contact block",
                "slip ring", "wires")      # by their names
@@ -51,7 +51,7 @@ TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater, lower", "nozzle"), (
             ("hotend", "hotend, fan tube"),
             *(("hotend, power board", f"hotend, wires, {n}") for n in ("from the tool plate", "to the heater", "to the motor", "to the heatsink fan", "to the cooling fan")),
             ("hotend, cooling fan", "hotend, wires, to the cooling fan"),
-            ("gripper, plug", "gripper, wires"), ("converter", "forearm board, at the converter's pins"),
+            *(("gripper, body, board's tongue", f"gripper, {n}") for n in ("motor", "board")), *(("gripper, plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")), *((f"gripper, board, plug {p}", f"gripper, {w}") for p, w in (("in", "wires"), ("to the motor", "wires, to the motor"))), ("converter", "forearm board, at the converter's pins"),
             ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"),
             *((f"base camera, {s}, neck", f"base camera post, {s}, column") for s in ("open side", "upper arm's side")),
             *((f"shoulder camera, {s}, neck", f"camera yoke, post, {s}") for s in ("open side", "upper arm's side"))]
@@ -145,9 +145,10 @@ def sight(fitted, items, around):
         o, r = frames[frame]
         for p in points:
             to = o + r @ np.array(p) - lens
-            off = np.degrees(np.arccos(to @ camera["look"] / np.linalg.norm(to)))
+            up = np.tan(np.radians(camera["fovy"] / 2)) * (to @ camera["look"])
+            off = max(abs(to @ camera["up"]) / up, abs(to @ camera["right"]) / (up * camera["pixels"][0] / camera["pixels"][1])) if up > 0 else np.inf
             if off > VIEW:
-                wrong.append(f"the wrist camera sees a point of the {tool}'s work only {off:.0f}° off the middle of its picture")
+                wrong.append(f"the wrist camera has a point of the {tool}'s work {100 * off:.0f} % of the way to its picture's edge or beyond")
             ray = solids.cylinder(lens, lens + to * .98, 1.0)
             hit = cuts(ray, around + [(s["name"], o_, bound(o_)) for s, pieces in items for o_ in pieces], .01)
             if hit:
