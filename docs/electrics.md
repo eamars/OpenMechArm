@@ -156,7 +156,7 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 4. No board ties its circuit to the metal it is screwed to.
 5. A board without power must not load the CAN line it is on.
 6. Each camera's trigger is isolated.
-7. **Control and power are isolated from each other wherever they meet,** above all at a motor (owner, 2026-12-25). On the owner's turret both CAN controllers stopped at once; the owner puts it down to a motor hitting its end stop.
+7. **Control and power are isolated from each other wherever they meet,** above all at a motor (owner, 2026-12-25). On an earlier machine of the owner's both CAN controllers stopped at once; the owner puts it down to a motor hitting its end stop.
 8. **While the 48 V is on, USB and debug probes on any board only through a USB isolator,** one for each. On a board of the arm nothing notices a bare one.
 
 **What a friction plug needs:** on another open arm, plugs without a latch came loose after half a day. The joints' power plugs are of that kind, so each gets a holder or a clamp close by.

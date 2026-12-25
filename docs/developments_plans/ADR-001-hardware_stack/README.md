@@ -52,7 +52,7 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 - **If the converter of the three CAN lines dies,** all three are silent at once, and every joint stops by itself (ADR-002).
 - **The boards on the arm may trip and start again.** Nothing that keeps the arm safe hangs on them: the joints have two lines of their own, and the safety line goes through no board.
 - **The tool has a CAN line of its own.** The forearm board passes messages on, 0.14 ms later. A broken or half-seated tool then cannot stop the other boards.
-- **What the turret taught:** both its CAN controllers stopped in the same instant, and one came back only with a reboot. The owner puts it down to a motor hitting its end stop; the record does not prove it, and both also shared the computer's weak 5 V. Here the lines are isolated, and their board has a supply of its own.
+- **What an earlier machine of the owner's taught:** both its CAN controllers stopped in the same instant, and one came back only with a reboot. The owner puts it down to a motor hitting its end stop; the record does not prove it, and both also shared the computer's weak 5 V. Here the lines are isolated, and their board has a supply of its own.
 - **No bare USB plug or debug probe on the arm.** The control board does not see it there, as the arm's side is earthed anyway. Motor current would find a second way home through that computer, and if the 48 V return broke, the computer would get the 48 V. So: only through an isolator, one for each probe, as two probes on one hub behind one isolator would join the two sides. New firmware goes over CAN, and the debug pads lie under the module, out of reach in the arm; the board says it in print beside them.
 
 **Braking.** The motors may send back 285 W in the first instant; the bought braking module burns 290. That is enough, as the power falls while the joints slow down: even with a gear that loses 40 % the line stays under 57 V. It counts on the torque limit holding during a fault stop, which EYOU does not say. That is on the bench list.
@@ -132,7 +132,7 @@ All of it carries the control board's clock.
 
 ## 5. New ground, and how each piece is proven without hardware
 
-None of the owner's boards so far runs at 48 V, stops a motor, or speaks CAN from a microcontroller.
+There is no earlier board of ours to copy from that runs at 48 V, stops a motor, or speaks CAN from a microcontroller.
 
 | New | Shown before an order | Left for the bench |
 |---|---|---|
