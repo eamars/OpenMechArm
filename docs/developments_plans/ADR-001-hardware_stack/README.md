@@ -117,7 +117,7 @@ All of it carries the control board's clock.
 
 - **A motion sensor gives no position,** and its heading drifts. It adds what the angles cannot show: bending, shaking, knocks.
 - **On one beat with the pictures:** the same 40 ms beat that the cameras' pulses come from sets when the sensors sample. It is just the shortest beat this sensor takes.
-- **How it is held:** beside a screw that goes into metal, on every board. A board on its standoffs shakes at 300 a second or more (sum), far above the arm. The shoulder's board sits on a printed carrier: that may sag 0.01 mm at most under the board's weight.
+- **How it is held:** beside one of the board's screws, and what the board stands on shakes at 300 a second or more by itself. That is six times the fastest shaking we want to see, so it adds 3 % to a reading at most. Metal does that, and so does a short printed piece that sags 0.003 mm at most under the board's weight.
 - **How it sits on its link is found by the arm itself,** after assembly and after each repair: ten still poses, far apart, and gravity gives its direction and its offsets (`python docs/developments_plans/ADR-001-hardware_stack/still-poses.py`). Not on the base and the shoulder, as gravity never turns there: they show changes of tilt only. Which way the shoulder's faces comes from one swing of J1.
 - **The gripper needs a small board for it.** Today its motor hangs straight on the tool's plug, so the wrist, where it matters most, would have no sensor in just the jobs that are trained.
 - **The lights as marks:** at least four on each link that the mast's camera can see, not in one row, 30 mm or more apart. The angles already say within millimetres where each has to be, so none is mistaken for its neighbour.

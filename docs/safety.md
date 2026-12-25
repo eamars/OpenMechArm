@@ -61,10 +61,10 @@ The circuit is in [`electrics.md`](electrics.md). `python sim/stop.py` breaks ea
 | Layer | Today |
 |---|---|
 | Every job's path runs in the simulator with the true shapes | exists |
-| The test knows the growing print | exists for printing paths (`python toolpath/check.py`) |
+| The test knows the growing print | exists for whole jobs: each path is tried against the print as it stands by then, before it is sent (`python sim/job_check.py`) |
 | The test knows what else is on the bench today | missing |
-| The controller tests again while it runs, one stopping distance ahead | missing: there is no controller yet |
-| The speed rule | missing, the same |
+| The controller tests again while it runs, one stopping distance ahead | missing. The whole path is tried beforehand instead, and a second processor is to compare the arm with it as it moves ([ADR-003](developments_plans/ADR-003-who_controls_what/README.md)) |
+| The speed rule | exists in simulation: the control board refuses an untried path that moves the elbow, the tool's face or its tip faster than 0.15 m/s (`python sim/bus_check.py`). Slowing down for a person nearby is missing |
 | Turn, speed and torque limits in the joints, then the hard stops | in `arm/arm.toml` and in the metal |
 
 Senses worth trying on the first joint: position error, motor current, and the gap between a joint's two encoders, which shows a push as twist in the gear.
