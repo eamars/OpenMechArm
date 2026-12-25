@@ -58,7 +58,7 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 - **Bends:** 6 to 8 mm radius where a bundle lies flat over a bore's mouth, 10 mm elsewhere.
 - **A bore may be 45 % full.** The common 40 % is for long pipes with bends.
 - **Life asked: 5,000 full swings,** in the sum and in the twist test alike. No cable maker found rates a cable for this much twist: the best, [igus' CFROBOT8.PLUS](https://www.igus.com/product/CFROBOT8_PLUS), stands 360° per metre each way, five million times. So the wires are loose and the test decides.
-- **The USB cables through J1 to J3 have a wound screen, not a braided one,** 2.5 mm across at most. A braid cannot give way when the cable twists: by the sum it lasts 500 to 800 full swings at J1 and J3. A wound screen keeps out less noise; past the forearm the camera's pair has none at all.
+- **The USB cables through J1 to J3 have a wound screen, not a braided one,** 2.5 mm across at most. A braid cannot give way when the cable twists: by the sum it lasts 500 to 800 full swings at J1 and J3. A wound screen keeps out less noise; past the forearm the camera's pair has none at all. **Without a screen from the base on** the pair would last some fifteen times longer at J1, and no special cable would be needed. But the motors' noise is in none of our sums, so the screen stays and a bare pair goes along in the twist test.
 - **CAN pairs are twisted, not screened, on the arm.** A screen is the first thing to break when a cable twists. They start at the control board on the base plate, so none runs beside the mains.
 
 **Does a joint's turning twist its wires too much?** No, by sum, at none of the six. J4 comes nearest, in a print with something in the way. How far the joints turn: `python sim/turns.py`. How long wires last: `python arm/wiring.py` and [`jobs.py`](developments_plans/ADR-004-slip_rings/jobs.py), good to a factor of ten at best.
@@ -171,7 +171,7 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 | T board, base | 50 x 34 | 2 x Ø3.4, 38 apart | two printed spacers, 4 mm | base plate: 2 threads M3 | no |
 | T board, shoulder | the same | the same | a printed carrier, which also holds the arm's wires | shoulder bracket: 3 threads M3 in its foot's rear edge, one of them only for the carrier | **yes, the motor at the shoulder:** a larger one than the PHU20 has the carrier, the board's place and these three drawn again |
 | T board, elbow | the same | the same | a printed bridge over the wires | upper arm: 4 threads of its two rows of ten | no. 13 of the 20 are free, 19 mm apart, so it could move without a new one |
-| Control board | 120 x 75 | 4 x Ø3.4, 112 x 67 | four printed spacers, 10 mm | base plate: 4 threads M3 | **only if the skin does not give way:** see below |
+| Control board | 120 x 75 | 4 x Ø3.4, 112 x 67 | four printed spacers, 10 mm | base plate: 4 threads M3 | no: the base's skin opens there, see below |
 | Forearm board | 146 x 80 | 4 x Ø3.4, 95 x 69 | four metal standoffs, 30 mm | forearm: 4 threads M3 | no |
 | Converter's board | 58 x 61 | none | the converter's nine pins, soldered | forearm: 4 threads M3, for the converter itself, 48.3 x 50.8 | no, the converter's maker sets them |
 | Contact block | 47 x 28 with its ears | 2 x Ø3.2, 39 apart | two M3 x 6, straight onto the flange | tool flange: 2 threads M3, and the two seats | no |
@@ -180,8 +180,8 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 | Hotend's board | 46 x 44 | 2 x Ø3.4, 38 apart | a printed holder on the cooling fan | none | |
 | Light piece | 57 x 10 | 1 x Ø3.4 | the printed skin | none | |
 
-- **The lights move none of them,** as long as no lights go onto the boards ([why](developments_plans/ADR-001-hardware_stack/lights.md), proposed). With lights on it a T board would grow, and its three places with it.
-- **The control board stands 13 mm deep in the base's skin,** over 112 mm of its back wall and 54 mm up from the plate, plugs and all. It cannot go back: 3 mm behind it the base plate ends. So the skin gets an opening there, and the four threads stay.
+- **The lights move none of them:** none go onto the boards ([why](developments_plans/ADR-001-hardware_stack/lights.md)). With lights on it a T board would grow, and its three places with it.
+- **The control board stands 13 mm deep in the base's skin,** over 112 mm of its back wall and 54 mm up from the plate, plugs and all. It cannot go back: 3 mm behind it the base plate ends. So the board stays on its four threads and the skin opens there (decided for the owner, 2026-12-26). Its plugs and its USB have to be reached from behind anyway. How the opening looks is settled with the skin.
 - **The forearm board's elbow end touches the skin too,** with both corners and three plugs. That is the skin's to clear, or the board's outline; its four holes stay either way.
 - **The Jetson's tray** is no board of ours, but it takes two threads in the base plate, and it is not drawn yet.
 - `python Hardware/boards/check.py` fails when a hole of a board leaves its thread, and `python CAD/carriers/try_carriers.py` when a printed carrier does.

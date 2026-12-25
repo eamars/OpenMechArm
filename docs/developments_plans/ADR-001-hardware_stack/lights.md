@@ -2,7 +2,9 @@
 
 The owner's idea (2026-12-26): print the skin in a light colour, put lights on the boards that are there, perhaps with a deflector, and each part of the arm shows in a colour of its own, which helps a vision model to tell the parts apart. Weighed here against the [light pieces](../../../Hardware/boards/light-piece/README.md) seated in the skin.
 
-## The answer, proposed
+## The answer
+
+Decided by the master coordinator for the owner, 2026-12-26: points 1 and 2. Point 3 stays open and is decided with the skin.
 
 1. **No lights on the boards.** A board lights only the wall it looks at. The upper arm's bar and the boards themselves keep the rest dark, and the wrist has no board. A T board has no room for such lights either: it would grow, and with it move holes in metal.
 2. **The light pieces stay, as marks.** They show in a lit room and say where a point is. Lit in a colour for each link, they also say which part it is.
@@ -77,7 +79,3 @@ For 8 lights a link, and for 20. "Tinted" is the share of a link's white outside
 **The firmware's open point, for all three:** today the lights' colour says what the arm is doing, the same on every link (`look` in [`arm/buses.toml`](../../../arm/buses.toml)). If the colour names the part, blinking and breathing have to say the rest, or the arm shows its parts only while pictures are taken for a model.
 
 **Both on the board,** lights and the plug, costs what the second column says and gains what the first row of the picture shows. The plug alone already leaves the skin free to choose.
-
-## Closed when
-
-The master coordinator or the owner has taken or changed the answer above. Then it moves into [the page of this decision](README.md), section 4.
