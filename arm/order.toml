@@ -70,11 +70,11 @@ do = "The top plate onto the posts, its stop screw to the front. The plate fits 
 adds = []
 screws = ["top plate to posts"]
 [[step]]
-do = "J1's plugs and its tap; the wires up through its bore, plug housings clicked on only after that. The stop ring over the end of its screw, glued to the plate. With our own boards: the T board's plugs from the front, between the posts; the 6-pin one takes the sensor beside the joint and a second one that stays in the air beside the board"
+do = "J1's plugs and its tap; the wires up through its bore, plug housings clicked on only after that. The six stop rings are measured first: the outside, and the wall where it is thickest and thinnest. The two most alike are put aside for the shoulder, the thickest place marked on each. One of the others goes over the end of the base's stop screw, glued to the plate. With our own boards: the T board's plugs from the front, between the posts; the 6-pin one takes the sensor beside the joint and a second one that stays in the air beside the board"
 adds = ["J1 plug, power", "J1 plug, cap", "J1 plug, CAN", "J1 plug, CAN 2", "J1 plug, safety", "J1 plug, safety 2", "wires, tap to J1", "wires, through the base joint", "stop ring 1"]
 [[step]]
 apart = "shoulder bracket"
-do = "The shoulder's two stop screws, M8 x 25, into the bare shoulder bracket from behind, thread glue on them, 12 N·m. Their ends stand 8 mm out in front"
+do = "The shoulder's two stop screws, M8 x 25, into the bare shoulder bracket from behind, thread glue on them, 8 N·m and no more: a hit bends these two the most. Their ends stand 8 mm out in front"
 adds = ["shoulder bracket"]
 screws = ["shoulder's stops in the bracket"]
 [[step]]
@@ -91,21 +91,24 @@ do = "The shoulder joint into the upright from behind, screws from the front. It
 adds = ["J2"]
 screws = ["shoulder joint to bracket"]
 [[step]]
-do = "With our own boards first a temperature sensor, glued to the shoulder bracket beside the joint: the plugs hide the place. J2's plugs. The wires over the foot and flat up the joint's back. Over them the printed carrier with the foot's wire clamp in it, one piece: three screws into the foot's rear edge, gently, as only 1 mm of metal stands beside two of the threads. The T on the carrier, its tap, and the clamp on the joint's back, still open. The two stop rings onto their screws, glued to the bracket"
-adds = ["J2 plug, power", "J2 plug, cap", "J2 plug, CAN", "J2 plug, CAN 2", "J2 plug, safety", "J2 plug, safety 2", "trunk T, shoulder", "wires, tap to J2",
-        "wires, flat over the shoulder bracket's foot", "wires, flat up the shoulder joint's back", "wires, over into the shoulder joint", "wire clamp, shoulder bracket's foot",
-        "T board carrier, shoulder, foot", "T board carrier, shoulder", "T board carrier, shoulder, foot 2", "T board carrier, shoulder, column 2", "T board carrier, shoulder, standoff 1", "T board carrier, shoulder, standoff 2",
-        "wire clamp, shoulder joint's back", "stop ring 2", "stop ring 3"]
-[[step]]
 apart = "upper arm"
 do = "The elbow's stop screw, M8 x 40, into the upper arm from its outer face, thread glue on it, 12 N·m. Its head disappears in the recess, its end stands 18.5 mm out of the inner face"
 adds = ["upper arm"]
 screws = ["elbow's stop in the upper arm"]
 [[step]]
 takes = ["upper arm"]
-do = "The upper arm onto the shoulder joint: its pad on the joint's output, its key between the two stop rings, screws from outside. The thick end of the turned plug through both bores centres the arm while they are tightened; then it comes out, the wires go through and the clamp behind the joint is closed"
-adds = ["wires, through the shoulder joint"]
+do = "The two rings put aside go over the ends of the shoulder's stop screws, the mark of each towards the joint's axis, not glued yet. The upper arm onto the shoulder joint: its pad on the joint's output, each of its two keys between the two rings, screws from outside. The thick end of the turned plug through both bores centres the arm while they are tightened; then it comes out"
+adds = ["stop ring 2", "stop ring 3"]
 screws = ["upper arm to shoulder joint"]
+[[step]]
+do = "Are both rings met together? The shoulder joint on a bench lead, the arm held. It is driven gently towards one end of its travel, a strip of paper between each ring and its key, until one strip is held fast; a dummy joint is pushed by hand. Now the steel strip, 0.5 mm thick, must not go in at the other ring. The same at the other end, where the front ring has the base close below: the strip with the bent end. If it goes in, the ring that was met first is turned on its screw, or another one taken: its screw comes out to the rear, the ring sideways out of the gap, and the screw goes back with new thread glue. When both ends are right, glue under both rings from the side, and the lead off. All of this again whenever the upper arm has been off"
+adds = []
+[[step]]
+do = "With our own boards first a temperature sensor, glued to the shoulder bracket beside the joint: the plugs hide the place. J2's plugs. The wires over the foot and flat up the joint's back. Over them the printed carrier with the foot's wire clamp in it, one piece: three screws into the foot's rear edge, gently, as only 1 mm of metal stands beside two of the threads. The T on the carrier, its tap, and the clamp on the joint's back. The wires go through the joint and the arm, and the clamp is closed"
+adds = ["J2 plug, power", "J2 plug, cap", "J2 plug, CAN", "J2 plug, CAN 2", "J2 plug, safety", "J2 plug, safety 2", "trunk T, shoulder", "wires, tap to J2",
+        "wires, flat over the shoulder bracket's foot", "wires, flat up the shoulder joint's back", "wires, over into the shoulder joint", "wire clamp, shoulder bracket's foot",
+        "T board carrier, shoulder, foot", "T board carrier, shoulder", "T board carrier, shoulder, foot 2", "T board carrier, shoulder, column 2", "T board carrier, shoulder, standoff 1", "T board carrier, shoulder, standoff 2",
+        "wire clamp, shoulder joint's back", "wires, through the shoulder joint"]
 [[step]]
 do = "The camera yoke onto the rear edge of the shoulder bracket's foot: two screws, the key along the foot between the yoke's arms. Later the T board's plugs hide one of them"
 adds = ["camera yoke, root", "camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, open side", "camera yoke, post, open side",
