@@ -26,7 +26,7 @@ import solids  # noqa: E402
 
 ABS_E = 1800.0          # MPa, printed ABS (assumed; the moulded one has 2200)
 HANGS = 0.030           # kg: a T board, its plugs and lugs (arm/bought.toml); their wires hang elsewhere
-SEEN, ADDS = 50.0, 0.05         # a second, and the share of such a shaking that the carrier may add. Six times as fast adds 0.03
+SEEN, ADDS = 50.0, 0.05         # a second, and the share of such a shaking that the carrier may add (ADR-001, "How it is held"). It means 230 a second or more by itself
 OVER = 0.1              # mm a drawn part may stand out of its boxes
 SCREWS = {"T board carrier shoulder": ("shoulder bracket", ("wire clamp, shoulder bracket's foot", "T board carrier, shoulder, foot"), "T board, shoulder"),
           "T board carrier elbow": ("upper arm", ("T board carrier, elbow, side 1", "T board carrier, elbow, side 2"), "T board, elbow")}
