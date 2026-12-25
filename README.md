@@ -6,7 +6,7 @@ An open 6-axis robot arm for AI research and for small jobs on a bench. It is bu
 
 ![The arm as drawn, from both sides](docs/pictures/arm.png)
 
-Dark: metal and joints. Red and yellow: wires and what holds them. Green: boards; the large box on the forearm is the room kept for a board. Blue: cameras, as mock-ups. Orange: the hard stops' rubber rings. The printed skin is left out of this picture.
+Dark: metal and joints, and behind the base the computer as plain blocks. Red and yellow: wires and what holds them. Green: boards. Blue: cameras, as mock-ups. Orange: the hard stops' rubber rings, plugs and the room they need. The printed skin is left out of this picture.
 
 ## What it does
 
@@ -71,7 +71,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The check of the boards a
 | `arm/bom.py` | is the bill of materials complete, and what in it is not chosen yet |
 | `arm/wiring.py list` | the wires to cut |
 
-One check does not pass yet: the forearm board, the converter's board and the tool mount's contact block are not fitted into the arm's model ([`docs/todo.md`](docs/todo.md)). Each of the other scripts says at its top what it does. Pictures and films go to `out/`, which is not kept in git.
+One check does not pass yet: the tool mount's contact block is not fitted into the arm's model ([`docs/todo.md`](docs/todo.md)). Each of the other scripts says at its top what it does. Pictures and films go to `out/`, which is not kept in git.
 
 ## What is in this repository
 
