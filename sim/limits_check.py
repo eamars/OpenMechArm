@@ -312,10 +312,10 @@ LATER = 0.2             # s
 
 def crooked(board, way):
     """Both boards sit as badly as arm/buses.toml thinks they can, against each other: way = 1 or -1."""
-    for which, by in (("below", way), ("above", -way)):
+    for which, by, askew in zip(("below", "above"), (way, -way), GRAVITY["askew"]):
         one, lies = board.own[DOWN[which]["name"]], board.own.lies[DOWN[which]["name"]][1]
-        one.sits = turned(np.radians([0.0, by * GRAVITY["askew"], 0.0])) @ lies
-        up = turned(np.radians([0.0, by * GRAVITY["askew"], 0.0])).T @ one.own.arm.data.xmat[one.on].reshape(3, 3).T @ board.own.up
+        one.sits = turned(np.radians([0.0, by * askew, 0.0])) @ lies
+        up = turned(np.radians([0.0, by * askew, 0.0])).T @ one.own.arm.data.xmat[one.on].reshape(3, 3).T @ board.own.up
         one.off = lies.T @ np.cross([0.0, -by, 0.0], up) / np.abs(np.cross([0.0, 1.0, 0.0], up)).max() * GRAVITY["off"] / 1000
 
 
@@ -365,15 +365,15 @@ def gravity_agrees():
 
 
 def zero_is_wrong():
-    least, noticed = GRAVITY["agrees"] - 2 * (GRAVITY["askew"] + np.degrees(np.sqrt(2) * GRAVITY["off"] / 1000)), []
-    harm = PUSH[SHOULDER]["at_latest"] - planner.LIMITS[SHOULDER][0]
-    for zero in (harm, -harm, 90.0, 180.0):
+    beside, noticed = buses.gravity_beside(buses.load()), []
+    least, sure = GRAVITY["agrees"] - beside, np.ceil(GRAVITY["agrees"] + beside)
+    for zero in (sure, -sure, 90.0, 180.0):
         for way in (1, -1):
             arm, board = stands_at(HOME + [0, -50.0 - HOME[1], 0, 0, 0, 0], zero, way)
             noticed.append(board.link.zero == "in doubt" and about(may(arm, SHOULDER)[0], LOW))
     small = [stands_at(HOME, zero)[1].link.zero == "agrees" for zero in (least, -least)]
-    say(all(noticed) and all(small), f"a zero of J2 that is off by {harm:.0f} degrees, either way, by 90 or by half a turn is always noticed, however the boards sit; one by {least:.0f} never")
-    arm, board = stands_at(HOME, harm + 5.0)
+    say(all(noticed) and all(small), f"a zero of J2 that is off by {sure:.0f} degrees, either way, by 90 or by half a turn is always noticed, however the boards sit; one by {least:.0f} never")
+    arm, board = stands_at(HOME, sure + 5.0)
     rows, goes_on = seen(arm, SHOULDER), board.switch_on()
     goes(board, arm_now(board) + [0, 15.0, 0, 0, 0, 0], 0.3)
     moved = there(board)
@@ -386,7 +386,7 @@ def zero_is_wrong():
             runner.tick()
             arm.clock.run(0.005)
         say(not board.link.running and "J2's zero is in doubt" in runner.says, f"no job runs: {runner.says}")
-        slips(arm, harm + 5.0)                                  # now it stands where it says
+        slips(arm, sure + 5.0)                                  # now it stands where it says
         was = arm.angles()
         for _ in range(200):
             runner.tick()

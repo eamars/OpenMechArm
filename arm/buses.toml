@@ -37,12 +37,14 @@ told = 100                  # ms after which it has to say what it was told, or 
 same = 0.02                 # share by which what it says may be beside that
 lock_for = 10               # s the lock ring's torque is given for, at most. Opening or shutting the ring takes two
 
-[gravity]                   # does the shoulder stand where its joint says? A zero that is off by 15 degrees would leave it all its torque at the rear stops, which do not stand that. So it
+[gravity]                   # does the shoulder stand where its joint says? A zero that is off by 20 degrees would leave it all its torque at the rear stops, which do not stand that. So it
 #                             gets no more than the low limit until gravity has said the same: the boards on the two links that the joint joins feel which way is down, and the angle
 #                             between the two is the joint's, however the bench stands and wherever the base joint is turned to
 joint = "J2"
 over = 256                  # ms over which both are averaged, while the joint stands still
-askew = 2.0                 # degrees a board can sit askew on its link, about the joint's axis, by its printed carrier and its screws (assumed)
+askew = [3.0, 2.0]          # degrees the board below the joint and the one above it can sit askew on their links, about its axis: summed from the drawn places, with 0.2 mm of play at each
+#                             screw and 0.2 mm for each printed place (assumed)
+rear_stop = -115.0          # degrees at which the rear stop's rings can touch at the earliest. As drawn they do at -116.2 (CAD/travel.py)
 off = 12.0                  # thousandths of g a sensor reads beside the truth along each of its axes (LSM6DSV16X, datasheet, typical)
 agrees = 8.0                # degrees the joint may be beside what gravity says
 watch_agrees = 9.0          # the same for the watch, which looks for itself: a little more, so that it does not say no where the control board says yes

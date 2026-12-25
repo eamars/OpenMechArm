@@ -191,6 +191,11 @@ def gravity(folder=HERE):
     return {"joint": j, "below": out[0], "above": out[1]}
 
 
+def gravity_beside(text):
+    """Degrees by which the two boards can be beside the truth together, everything at its worst."""
+    return sum(text["gravity"]["askew"]) + 2 * math.degrees(math.sqrt(2) * text["gravity"]["off"] / 1000)
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     text, all_joints, bad = load(), joints(), 0
@@ -232,7 +237,7 @@ def main() -> int:
             f"{j['name']} at full speed says that it is back to {push['back']:.0f} N·m by {push['behind'] - j['speed_limit'] * told:.0f} degrees, or the arm stops: {left:.0f} degrees before that would be dangerous")
     holds, down = text["gravity"], gravity()
     j = all_joints[down["joint"]]
-    beside, harm = 2 * (holds["askew"] + math.degrees(math.sqrt(2) * holds["off"] / 1000)), j["push"]["at_latest"] - j["limit"][0]
+    beside, harm = gravity_beside(text), j["push"]["at_latest"] - holds["rear_stop"]
     say(beside < holds["agrees"] < holds["watch_agrees"] < harm - beside,
         f"{j['name']} is held against gravity by the {down['below']['name']} and the {down['above']['name']}: {holds['agrees']:.0f} degrees apart it is in doubt, for the watch {holds['watch_agrees']:.0f}. The two boards "
         f"can be {beside:.1f} off by themselves, and a wrong zero does harm from {harm:.0f} on, so the most that can go unnoticed, {holds['watch_agrees'] + beside:.1f}, does none")

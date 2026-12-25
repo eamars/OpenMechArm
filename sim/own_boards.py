@@ -39,7 +39,7 @@ from can_bus import Frame, Line
 REPO = Path(__file__).resolve().parents[1]
 STARTS = 0.002                  # s from its power until its firmware runs (assumed)
 SAMPLES = 0.002                 # s between two samples of the motion sensor
-ASKEW, OFF = buses.load()["gravity"]["askew"], buses.load()["gravity"]["off"] / 1000        # degrees and g: how a sensor sits, and what it reads at rest, at most
+ASKEW, OFF = max(buses.load()["gravity"]["askew"]), buses.load()["gravity"]["off"] / 1000        # degrees and g: how a sensor sits, and what it reads at rest, at most
 TOOL_AT = np.array([0.0, 0.0, 0.03])        # m from the tool face: where a tool's board sits (assumed)
 G = 9.81
 SEND, DROP, BROKEN, DOES = CFUNCTYPE(c_bool, c_int, c_int, c_int, POINTER(c_uint8)), CFUNCTYPE(None, c_int), CFUNCTYPE(c_uint, c_int), CFUNCTYPE(None, c_int, c_int)
