@@ -923,7 +923,7 @@ wires = [["on.1", "USB.1"], ["on.4", "USB.4"]]
 name = "shoulder camera's lead, upper arm's side"
 ends = ["USB hub", "plug behind the base, shoulder camera, upper arm's side"]
 wires = [["USB 1.1", "in.1"], ["USB 1.2", "in.2"], ["USB 1.3", "in.3"], ["USB 1.4", "in.4"]]
-is = "the end with the USB A plug of the cable that comes with the camera, cut to 0.3 m"
+is = "the end with the USB A plug of the cable that comes with the camera, cut to 0.6 m: it goes round to the hub's sockets"
 [[cable]]
 name = "shoulder camera's USB, upper arm's side"
 line = "shoulder camera's USB, upper arm's side"
