@@ -60,7 +60,7 @@ def plant(copy, mistake):
     """Makes the change; a sentence if it cannot be made."""
     for change in ([mistake] if "file" in mistake else []) + mistake.get("also", []):
         file = copy / change["file"]
-        text = file.read_bytes().decode("utf-8")
+        text = file.read_bytes().decode("utf-8").replace("\r\n", "\n")
         at = text.find(change["after"]) if "after" in change else 0
         at = text.find(change["old"], at) if at >= 0 else at
         if at < 0:
