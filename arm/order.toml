@@ -105,8 +105,8 @@ do = "The elbow joint into the upper arm from outside, its sockets towards the f
 adds = ["J3"]
 screws = ["elbow joint to upper arm"]
 [[step]]
-do = "The elbow's two stop rings over the end of its screw, one on the other, glued to the arm and to each other. The forearm onto the elbow joint, centred by the plug's thin end; no wire goes through the elbow before that"
-adds = ["stop ring 4", "stop ring 5", "forearm"]
+do = "The elbow's stop disc, 70 mm wide, over the end of its screw, glued to the arm. The forearm onto the elbow joint, centred by the plug's thin end; no wire goes through the elbow before that"
+adds = ["stop ring 4", "forearm"]
 screws = ["forearm to elbow joint"]
 [[step]]
 do = "On the forearm's bar: the converter on its heat pad, with what is soldered to its pins, its four screws without washers, the clamp, the earth lug"
