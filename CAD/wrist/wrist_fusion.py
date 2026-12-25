@@ -81,12 +81,15 @@ def bracket_1(j4, p4, j5, p5):
     corner.cut_cyl([x1 + FILLET, y_in + FILLET, lo - 1], [x1 + FILLET, y_in + FILLET, hi + 1], 2 * FILLET)
     s.add_solid(corner)
     # that leg's front edges, cut off along both lines and round the end
-    edge, long = J4_LEG_EDGE, math.hypot(start, LEG / 2) * math.sin(math.acos(r / math.hypot(start, LEG / 2))) + FILLET / 2
+    edge, mill = J4_LEG_EDGE, J4_LEG_MILL
+    long = math.hypot(start, LEG / 2) * math.sin(math.acos(r / math.hypot(start, LEG / 2))) - math.sqrt((mill + edge) ** 2 - mill ** 2) - 1.0
     rim = pf.Solid()
     rim.add_cyl([x1 - edge, c4[1], zc], [x1 + 1, c4[1], zc], 2 * r + 2)
     rim.cut_cone([x1 - edge, c4[1], zc], 2 * r, [x1 + 1, c4[1], zc], 2 * (r - edge - 1))
     for touch, n, along in lines:
         pf.chamfer_edge(s, pf.add(touch, along, long / 2), [-1, 0, 0], [-v for v in n], edge, long)
+        at = pf.add(pf.add(touch, along, long), n, mill)
+        s.cut_cone(pf.add(at, [-1, 0, 0], edge), 2 * mill, pf.add(at, [1, 0, 0], 1.0), 2 * (mill + edge + 1.0))
         rim.cut_slab(pf.add([x1, c4[1], zc], along, 50.0), n, [1, 0, 0], 200.0, 40.0, 100.0)
     s.cut_solid(rim)
     pf.chamfer_edge(s, [x0, y_out, zc], [1, 0, 0], [0, 1, 0], BLUNT, LEG + 2)       # the heel, where the two legs' outer faces meet

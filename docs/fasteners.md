@@ -72,7 +72,6 @@ their heads, and only a shoulder sets a head's height closely.
 Gone from the shoulder bracket (2026-12-24):
 
 - the two pressed pins of the shoulder's stops: M8 x 25 from behind, the rings on their thread
-- the base's own stop ring: it takes the shoulder's
 - the twelve M3 x 12 that hold the shoulder joint: M3 x 10, their heads sunk 2 mm
 - the camera yoke's pin and its two M3 x 16: M3 x 10, further apart
 

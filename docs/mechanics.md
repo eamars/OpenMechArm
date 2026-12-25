@@ -132,12 +132,15 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
 
 ## Hard stops and zero pins
 
-- **J1, J2 and J3 have hard stops** just outside their software limits: a thick polyurethane ring that a flat face runs into. At J1 it sits on an M8 x 25 screwed into the top plate from below; at J2 on two of them, from the bracket's back; at J3 it is a disc of Ø70 x 20 on an M8 x 40
+- **J1, J2 and J3 have hard stops** just outside their software limits: a thick polyurethane ring that a flat face runs into. At J1 it is Ø30 x 8, in 95 Shore A, on an M8 x 25 screwed into the top plate from below; at J2 there are two, 80 Shore A, from the bracket's back; at J3 it is a disc of Ø70 x 20 on an M8 x 40
   whose head is pulled tight in a recess on the upper arm's outer face.
 - **The shoulder's stop key is one piece with the upper arm:** no pins and no screws of its own.
 - **They are sized for a runaway,** with the motor still pushing. That only holds with the speed and torque limits of `arm/arm.toml` set in the drives.
   A drive limits its motor, before the gear, and what the gear loses is not known. So the stops are counted with a gear that loses only 10 %.
   The controller has to read the limits back before it lets a joint move.
+- **The shoulder's stop is not good enough and is being designed anew.** A runaway presses its rings right through and loads the joint's bearing past what EYOU allows (`python sim/dynamics.py stops`). The motor and the arm's weight press there together,
+  only 44 mm from the axis. The base's and the elbow's hold.
+- **The base's stop holds a runaway** with its bearing at 86 % and its gear at 42 % of what they take. For that its drive is held to 60°/s and 20 N·m; its jobs need 16.
 - **The elbow's disc is large to spare its gear,** which is the part a runaway would break first: 77 % of what it takes, and 81 % if the gear lost nothing. With a ring of Ø30 like the others it was 96 and 102 %.
   Rubber on a screw gets stiffer the further it is squeezed, so only more of it helps, and the disc needs room between the arm and the folded forearm: the elbow's limit is 150.5° for it instead of 155°.
   That costs about 1 % of the working poses, all within 300 mm of the base. The leaning print nearest the base needs 149.8°.

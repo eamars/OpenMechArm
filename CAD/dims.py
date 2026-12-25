@@ -20,7 +20,7 @@ WIRE_EDGE = 1.0             # bevel on the open mouth of a hole that wires pass;
 # Hard stops of the base, shoulder and elbow: a thick polyurethane ring on a hardened pin, at the elbow on an M8 screw,
 # which a flat face on the other part runs into. `python sim/dynamics.py stops` has the energy
 STOP_PIN = 8.0              # an M8 screw's thread
-STOP_RING = {"J1": (30.0, 7.5, "80A"), "J2": (30.0, 7.5, "80A"), "J3": (70.0, 20.0, "80A")}     # outside Ø, length, hardness. The elbow's is a large disc: it gives way further, which spares that gear
+STOP_RING = {"J1": (30.0, 8.0, "95A"), "J2": (30.0, 7.5, "80A"), "J3": (70.0, 20.0, "80A")}     # outside Ø, length, hardness. The elbow's is a large disc: it gives way further, which spares that gear
 STOP_RING_OFF = {"J1": 1.2, "J2": 1.2, "J3": 0.3}       # how far each ring stands off the face its pin stands on; at the shoulder over a screw head beside it
 
 # ================================================================ the wrist (docs/mechanics.md)
@@ -48,6 +48,7 @@ J4_LEG_END = 30.0           # from the other leg's height it narrows to a round 
 J4_LEG_EDGE = 3.0           # its front edges are cut off by this much: bracket 2's rear end passes there at J5's full bend. That leaves
                             # 1.7 mm of wall round the recesses of the outer screws' heads
 J5_POCKET = 7.0             # J5's ring sits deeper than the others', so that the leg holding it is 12 thick
+J4_LEG_MILL = 10.0          # towards the other leg that edge ends in the round a Ø20 cutter leaves, just before the inside corner begins
 FILLET = 8.0                # inside corner between the legs: a Ø16 ball cutter leaves it in one pass
 SLOT_W, SLOT_L = 10.0, 20.0  # the cable's slot beside J5
 
@@ -253,7 +254,7 @@ RIB = 5.5                   # how thick those walls are
 
 # The base turn's stop: the ring's screw stands in the top plate in front, a lug hangs under the foot behind
 TURN_PIN_AT = 55.0          # M8 x 25 from below, before the joint hangs there: its end stands 10 out on top, 1 mm under the foot
-TURN_LUG = (45.0, 55.0, 6.0)            # from, to (from the axis), half its width
+TURN_LUG = (48.0, 55.0, 6.0)            # from, to (from the axis), half its width. The groove between it and the rim is 10.5 wide, for a Ø10 cutter
 TURN_LUG_CLEAR = 1.0                    # above the top plate
 
 # The base: a plate on the bench, four posts, and a top plate that holds the base joint

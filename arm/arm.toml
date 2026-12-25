@@ -27,7 +27,7 @@
 #   speed_limit, torque_limit = what each joint's own drive is to be set to, deg/s and N·m, so that a runaway stays
 #           within what the hard stops take. The big joints' speed is a little more than the hardest job uses; the torque is more than
 #           the worst move needs. The torque is that at the output if the gear passes the share in arm/buses.toml. What it really passes is not known
-#           yet, so the stops are summed for a gear that loses only 10 % (arm/sizing.py). J3's two are set by that: its own gear is what a runaway loads most. J5 has no rubber: its brackets meet metal on metal, and its speed is set so that its gear and its bearing take that
+#           yet, so the stops are summed for a gear that loses only 10 % (arm/sizing.py). J1's and J3's two are set by that: J1's bearing and J3's gear are what a runaway loads most. J5 has no rubber: its brackets meet metal on metal, and its speed is set so that its gear and its bearing take that
 #           (CAD/travel.py).
 
 [arm]
@@ -46,8 +46,8 @@ brake = true
 axis = [0.0, 0.0, 1.0]
 output_face = [0.0, 0.0, 132.8]
 limit = [-155.0, 155.0]
-speed_limit = 75.0
-torque_limit = 30.0
+speed_limit = 60.0
+torque_limit = 20.0
 
 [[joint]]
 name = "J2"

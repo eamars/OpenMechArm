@@ -482,7 +482,7 @@ def crash():
 # Assumed, typical data sheet values, so every sum is done with them 30 % softer and harder too, until one ring
 # has been measured (docs/mechanics.md)
 SQUEEZE = [0.0, 0.1, 0.25, 0.5, 0.6]
-STRESS = {"90A": [0.0, 4.5, 10.0, 28.0, 48.0], "80A": [0.0, 2.1, 4.8, 13.8, 24.0], "70A": [0.0, 1.2, 2.9, 8.5, 15.0]}
+STRESS = {"95A": [0.0, 7.2, 16.0, 44.8, 76.8], "90A": [0.0, 4.5, 10.0, 28.0, 48.0], "80A": [0.0, 2.1, 4.8, 13.8, 24.0], "70A": [0.0, 1.2, 2.9, 8.5, 15.0]}
 SPREAD = (0.7, 1.0, 1.3)
 RING_LIMIT = 0.6
 
@@ -524,7 +524,8 @@ def stop_hits():
         for share in SPREAD:
             a = b = gear = most = force = back = 0.0
             va = vb = math.radians(joints[i]["speed_limit"])
-            for _ in range(6000):
+            stands = False
+            while not (stands and vb <= va) and most <= 1.0:        # until the arm stands and the gear is wound no further, or the ring is squeezed right through
                 x = max(a * lever, 0.0)
                 flat = outside / 2 - x / 2                      # the ring flattens on both sides
                 touch = 2 * math.sqrt(max((outside / 2) ** 2 - flat ** 2, 4.0))
@@ -533,7 +534,7 @@ def stop_hits():
                 wound = k * (b - a)
                 acc = (wound + weight - push * lever / 1000) / arm
                 va, vb = va + acc * dt, vb + (drive - wound) / rotor * dt
-                a, b = a + va * dt, b + vb * dt
+                a, b, stands = a + va * dt, b + vb * dt, stands or va <= 0
                 gear, most, force, back = max(gear, abs(wound)), max(most, x / thick), max(force, push), max(back, -acc)
             hits.append((gear, most, force, back))
         out[name] = dict(zip(("gear", "squeeze", "force", "back"), np.max(hits, axis=0)))
