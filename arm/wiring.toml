@@ -221,7 +221,7 @@ steady = 0.12               # 10 mA for each of twelve inputs (assumed)
 peak = 0.12
 plugs = ["GH 1.25"]
 [[line]]
-name = "earth"              # one wire, with a lug on every link; carries only a fault
+name = "earth"              # one wire, with a lug on every link; on the tool flange the contact block's two screwed ears instead. Carries only a fault
 kind = "20 AWG soft"
 count = 1
 through = ["bench", "J1", "J2", "J3", "J4", "J5", "J6"]

@@ -820,7 +820,7 @@
 		)
 		(uuid "8aff5933-40b7-4a64-aeac-7023486a712b")
 	)
-	(text "Soldered on from below, a cable tie takes the pull.\nEarth comes from the lug in the flange."
+	(text "Soldered on from below, a cable tie takes the pull.\nEarth goes on into the flange by the two ears."
 		(exclude_from_sim no)
 		(at 13.5 17.8 0)
 		(effects

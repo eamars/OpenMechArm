@@ -20,7 +20,7 @@ The computer, the set of boards, the cameras and where control and power are kep
 | 24 V for the safety line | a small supply of its own in the power box, behind the same main switch and UPS | when it falls, every joint lets go |
 | Second power socket on a joint | covered with an empty plug | its pins are bare, and live |
 | Returns and earth | the arm's are joined in one place, in the power box; the control side's zero is tied to none of them; at the forearm board the 24 V and 5 V returns are tied to the 48 V return | otherwise 48 V on the metal goes unnoticed |
-| Earth wire | from lug to lug, one on every link, no toothed washers | bare aluminium grows a skin, but a tightened screw's thread breaks it: lug, screw, metal. The same for each joint's housing. Measured at every lug as it is fitted |
+| Earth wire | from lug to lug, one on every link, no toothed washers. Each lug takes two wires, one in and one on. The tool flange has none: there the contact block's two ears, each under a screw, do the same | bare aluminium grows a skin, but a tightened screw's thread breaks it: lug, screw, metal. The same for each joint's housing. Measured at every lug as it is fitted |
 
 - **180°/s² is a limit set in the controller.** Faster starts cost current: 600°/s² takes 12 A through the base.
 - **The converter is on when its on/off pin is left open,** so its board has to hold the pin down until told otherwise.

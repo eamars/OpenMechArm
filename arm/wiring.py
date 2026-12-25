@@ -279,8 +279,8 @@ def check(fitted=(), folder=HERE):
         hottest = shorted(kinds[line["earth"]["kind"]], supply["into_short"], text["fuse"][feed["fuse"]]["amps"], thin)
         say(hottest < SKINS, "a short to the metal", f"{feed['name']}: the earth wire reaches {hottest:.0f} °C until the {feed['fuse']} fuse blows")
     for link in ("bench", *STRETCHES[1:]):
-        if not any(s["name"].startswith("earth lug") and s["on"] == link for s in items):
-            say(False, "a short to the metal", f"no earth lug on the metal that turns with {link}")
+        if not any(s["name"].startswith(("earth lug", "contact block, ear")) and s["on"] == link for s in items):
+            say(False, "a short to the metal", f"no earth lug, nor the contact block's ears, on the metal that turns with {link}")
 
     for n in STRETCHES[1:]:
         used = sum(w["count"] * kinds[w["kind"]]["outside"] ** 2 for w in lines(text, n, fitted)) / joints[n]["spec"]["bore_d"] ** 2

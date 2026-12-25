@@ -37,7 +37,7 @@ Only "earth first" is sure. The other three lengths lie closer together than the
 
 - **The maker solders the small parts and small pins.** The five large pins go in by hand, from the top, flat on their collar.
 - **Wires from below,** bared for 3 mm, bent up into their holes and soldered on top. Printed beside them: + and - twice, H, L, Z for the zero, P for "tool present". The two free contacts have holes marked 1 and 2, and no wire.
-- **E is the short wire from the earth lug** in the flange, crimped into that lug together with the wire that comes from the arm. The ears are a second way.
+- **E is the arm's earth wire,** soldered from below like the others. The flange has no lug: the board's two ears earth it, bare copper under two tightened screws. Measured from E to the flange when the screws are in, as at every lug.
 - **SW: two short thin wires to the switch,** to its legs C and NO, which is the middle one. With NC instead the arm would read "shut" while the ring is open.
 
 ## Before it is ordered
