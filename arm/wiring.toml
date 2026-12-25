@@ -403,9 +403,9 @@ at = { J1 = 0.0, J2 = -88.5, J3 = 0.0, J4 = 0.0, J5 = 0.0, J6 = 0.0 }
 
 # ---- each bore: what holds the wires on both sides of it. They twist only between the two
 [bore]
-J1 = ["wire clamp, base", "wire strap, shoulder bracket"]
+J1 = ["wire clamp, base", "wire saddle, shoulder bracket, tail"]
 J2 = ["wire clamp, shoulder joint's back", "wire clamp, upper arm's shoulder end"]
 J3 = ["wire clamp, elbow joint's back", "wire clamp, forearm"]
 J4 = ["wire clamp, forearm, wrist end", "wire clamp, wrist bracket 1's hole"]
-J5 = ["wire clamp, J5's back", "wire strap, wrist bracket 2"]
-J6 = ["wire strap, wrist bracket 2", "contact block"]
+J5 = ["wire clamp, J5's back", "wire cradle, wrist bracket 2"]
+J6 = ["wire cradle, wrist bracket 2", "contact block"]
