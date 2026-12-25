@@ -1,6 +1,6 @@
 # Working on this repository
 
-OpenMechArm: a 6-axis arm with its tools, its boards and its software, all in this one repo. [`README.md`](README.md) says what the arm is and how to run the checks. [`docs/todo.md`](docs/todo.md) is the one list of what is open. This page is for any agent about to change something here.
+OpenMechArm: a 6-axis arm with its tools, its boards and its software, all in this one repo. [`README.md`](README.md) says what the arm is and how to run the checks. [`docs/todo.md`](docs/todo.md) is the one list of what is open. This page is for any agent about to change something here. [`docs/team.md`](docs/team.md) says how a team of agents is started and how it works together.
 
 ## The stage (owner, 2026-12-25)
 
@@ -24,10 +24,11 @@ Four areas work here: **mechanical design**, **making and assembly** (DFM, DFA, 
 | `toolpath/` | the slicer for curved layers | mechanical |
 | `docs/` | one page per subject | the subject's area |
 | `docs/developments_plans/ADR-NNN-title/README.md` | one folder for each architecture decision the owner takes, with what closes it | whoever writes it |
+| `.claude/skills/team/` | what `/team` does in Claude Code: it makes a session the master coordinator and starts the others | the master coordinator |
 | `out/<area>/` | what scripts write. Not kept in git | each area its own |
 
 - **`arm/` by file:** `arm.toml`, `joints.toml`, `bought.toml`, `held.toml` and the sums beside them are mechanical's. `order.toml` is making and assembly's, with `CAD/mill.py`, `CAD/machining.py`, `CAD/cam.py`, `CAD/cam_fusion.py` and `CAD/clampings.toml`. `wiring.toml` and `wiring.py` are electronics'. `buses.toml` and `buses.py` are software's.
-- **`docs/` by page:** `electrics.md` and `safety.md` are electronics'. `joints.md` is software's. `making.md` is making and assembly's. The other pages are mechanical's. `todo.md` is shared.
+- **`docs/` by page:** `electrics.md` and `safety.md` are electronics'. `joints.md` is software's. `making.md` is making and assembly's. `team.md` is the master coordinator's. The other pages are mechanical's. `todo.md` is shared.
 - **Nothing is entered twice.** `arm/` and `CAD/dims.py` are the source; CAD, simulator, boards, firmware and checks read from there. A board's own STEP file takes the place of its placeholder block.
 - **A board is a folder, never a switch.**
 - **A new folder appears with its first file.**
