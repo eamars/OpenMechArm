@@ -41,7 +41,7 @@ strand = 0.08
 skin = "teflon"
 
 # ---- what protects. amps = the fuse; a blade fuse carries 75 % of it for good and 135 % for up to half an hour; at 200 % it blows within 5 s (Littelfuse)
-[kind."sleeve"]             # a thin Teflon tube, 2.1 inside and 2.7 outside, over the wrist camera's four thin wires: a second skin. Its outside here is what it
+[kind."sleeve"]             # a thin Teflon tube, 2.1 inside and 2.7 outside, over four thin wires: a second skin. Its outside here is what it
 copper = 0.01               # adds to theirs
 outside = 2.1
 strand = 0.08
@@ -221,6 +221,13 @@ fuse = "safety line"
 steady = 0.12               # 10 mA for each of twelve inputs (assumed)
 peak = 0.12
 plugs = ["GH 1.25"]
+[[line]]
+name = "sleeve over the safety line"   # wherever the 48 V moves beside it: from J1's bore to J6's plug
+kind = "sleeve"
+count = 1
+through = ["J1", "J2", "J3", "J4", "J5"]
+calls = ["J2", "J3", "J4", "J5", "J6"]
+sheathed = true
 [[line]]
 name = "earth"              # one wire, with a lug on every link; on the tool flange the contact block's two screwed ears instead. Carries only a fault
 kind = "20 AWG soft"
