@@ -11,6 +11,7 @@ Run:  python Hardware/boards/check.py                     every board, side by s
   room     every part of the board lies inside the room the arm keeps for it. The arm's own checks and the simulator use that room, so a
            board inside it meets nothing when the joints turn
   fit      the board cuts into nothing there: drawn parts, joints, screw heads, bought things
+  holes    each mounting hole (H1, H2 ...) stands over a thread in the metal, by CAD/mounts.py. On a printed carrier: CAD/carriers/try_carriers.py
   simulated    every .py in the board's folder: what its circuit has to show, run in ngspice (spice.py). It ends in pass or FAIL by its exit code.
            These run before the board is drawn, too
 
@@ -23,6 +24,7 @@ A board is a folder with <board>.kicad_pro and .kicad_sch, checked as far as it 
     x = [0.0, 1.0, 0.0]                     the way KiCad's x points
     z = [0.0, 0.0, 1.0]                     the way its top side looks
     meant = ["T board, base, standoff"]     what it may touch or go into: names in the arm's model, or how they begin
+    carried = "T board carrier elbow"       the printed part its screws go into. Left out: they go into the metal
 
 A part without a 3D model cannot be seen by `room` and `fit`: those are listed, and count as a failure unless the footprint says it is
 not a part (KiCad: "exclude from position files").
@@ -53,6 +55,7 @@ sys.path += [str(REPO / "CAD"), str(REPO / "arm")]
 
 OVER = 0.05             # mm a part may stand out of its room: rounding in STEP files, not a tolerance
 CUTS = 0.01             # mm³ shared: less is a touch
+BESIDE = 0.1            # mm a mounting hole's middle may lie beside its thread's: both are drawn, so this is rounding
 LOOKS = re.compile(r"#=\(?(STYLED_ITEM|PRESENTATION|SURFACE_STYLE|SURFACE_SIDE|FILL_AREA|COLOUR|CURVE_STYLE|DRAUGHTING|OVER_RIDING|MECHANICAL_DESIGN)")   # colours in a STEP file
 
 
@@ -170,6 +173,29 @@ def put(place, frames):
     return o + r @ np.array(place["origin"], float), r @ bought._axes(place["x"], place["z"])
 
 
+def beside(folder, name):
+    """For each place whose screws go into metal: (its room's name, how many holes it has, those that miss their thread)."""
+    import bought
+    import mounts
+    text, frames = (folder / f"{name}.kicad_pcb").read_text(encoding="utf-8"), bought.all_frames()
+    zero = np.array([float(v) for v in re.search(r"\(aux_axis_origin (\S+) (\S+)\)", text).groups()])
+    holes = {}
+    for block in re.split(r"\n\t\(footprint ", text)[1:]:
+        if ref := re.search(r'\(property "Reference" "(H\d+)"', block):
+            holes[ref[1]] = np.array([float(v) for v in re.search(r"\n\t\t\(at (\S+) ([^\s)]+)", block).groups()]) - zero
+    threads = [(part, np.array(at, float)) for part, _, _, _, _, _, spots in mounts.MOUNTS for at in spots]
+    for place in places(folder):
+        if not holes or "carried" in place:
+            continue
+        (origin, axes), wrong = put(place, frames), []
+        for ref, (x, y) in sorted(holes.items()):
+            here = origin + axes @ np.array([x, -y, 0.0])
+            off, part = min((np.linalg.norm(np.cross(at - here, axes[:, 2])), part) for part, at in threads)
+            if off > BESIDE:
+                wrong.append(f"{ref} lies {off:.1f} mm beside the nearest thread, in the {part}")
+        yield " and ".join(place["room"][:1]), len(holes), wrong
+
+
 def move(shape, origin, axes):
     from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform
     from OCP.gp import gp_Trsf
@@ -271,6 +297,8 @@ def check(folder, write=False):
     for where, stands_out, hits in fits(folder, name, fresh) if agreed else ():
         bad += say("room", stands_out, good=f"inside {where}")
         bad += say("fit", hits, good=f"cuts into nothing at {where}")
+    for where, count, wrong in beside(folder, name) if agreed else ():
+        bad += say("holes", wrong, good=f"{count} over their threads at {where}")
     if write and not bad:
         shutil.copyfile(fresh, kept)
     bad += say("step", [] if kept.exists() and same(fresh, kept) else [f"{kept.name} is not the board as it is now: run with `write` once the rest passes"], good="kept file is the board as it is")

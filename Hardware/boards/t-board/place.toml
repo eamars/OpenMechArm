@@ -9,12 +9,14 @@ z = [0.0, 0.0, 1.0]
 
 [[place]]                               # behind the shoulder joint: plugs down, parts backwards. The only way it fits under the skin
 room = ["T board, shoulder"]
+carried = "T board carrier shoulder"
 origin = [23.0, -55.2, 168.0]
 x = [-1.0, 0.0, 0.0]
 z = [0.0, -1.0, 0.0]
 
 [[place]]                               # across the upper arm: plugs to the shoulder, parts outwards
 room = ["T board, elbow"]
+carried = "T board carrier elbow"
 origin = [205.0, 102.7, 191.0]
 x = [0.0, 0.0, -1.0]
 z = [0.0, 1.0, 0.0]

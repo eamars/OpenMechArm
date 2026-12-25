@@ -164,6 +164,28 @@ Which boards there are, what each does and in which order they come: [ADR-001](d
 **The [forearm board](../Hardware/boards/forearm-board/README.md) uses all the room the forearm leaves it,** 131 x 92 x 40 mm, over the converter and the wires, 30 mm off the bar on four standoffs, 95 x 69 mm apart. The two at J4's side stand 10 mm outside that room, so the board has an ear at each of those corners. Its edges stand back where wires come round them from behind: at the upper edge all that comes from the elbow and goes to the tool, at the lower edge the converter's, and at J4's side the wrist's 48 V. The wires
 are clamped to the bar, not to the board. The converter's pins end below that room, so they have a [small board of their own](../Hardware/boards/converter-board/README.md).
 
+**What holds each board, and what could still move a hole in metal.** Inside its outline a board may change until it is ordered. Its holes may not, once the metal is.
+
+| Board | Outline, mm | Its holes | What holds it | Holes in metal | Can anything still move them? |
+|---|---|---|---|---|---|
+| T board, base | 50 x 34 | 2 x Ø3.4, 38 apart | two printed spacers, 4 mm | base plate: 2 threads M3 | no |
+| T board, shoulder | the same | the same | a printed carrier, which also holds the arm's wires | shoulder bracket: 3 threads M3 in its foot's rear edge, one of them only for the carrier | **yes, the motor at the shoulder:** a larger one than the PHU20 has the carrier, the board's place and these three drawn again |
+| T board, elbow | the same | the same | a printed bridge over the wires | upper arm: 4 threads of its two rows of ten | no. 13 of the 20 are free, 19 mm apart, so it could move without a new one |
+| Control board | 120 x 75 | 4 x Ø3.4, 112 x 67 | four printed spacers, 10 mm | base plate: 4 threads M3 | **only if the skin does not give way:** see below |
+| Forearm board | 146 x 80 | 4 x Ø3.4, 95 x 69 | four metal standoffs, 30 mm | forearm: 4 threads M3 | no |
+| Converter's board | 58 x 61 | none | the converter's nine pins, soldered | forearm: 4 threads M3, for the converter itself, 48.3 x 50.8 | no, the converter's maker sets them |
+| Contact block | 47 x 28 with its ears | 2 x Ø3.2, 39 apart | two M3 x 6, straight onto the flange | tool flange: 2 threads M3, and the two seats | no |
+| Pad board | Ø39.6 | none | glue | tool plate: the recess in its back | no |
+| Gripper's board | 48 x 26 | 2 x Ø3.4, 27 apart | the gripper's printed body | none | |
+| Hotend's board | 46 x 44 | 2 x Ø3.4, 38 apart | a printed holder on the cooling fan | none | |
+| Light piece | 57 x 10 | 1 x Ø3.4 | the printed skin | none | |
+
+- **The lights move none of them,** as long as no lights go onto the boards ([why](developments_plans/ADR-001-hardware_stack/lights.md), proposed). With lights on it a T board would grow, and its three places with it.
+- **The control board stands 13 mm deep in the base's skin,** over 112 mm of its back wall and 54 mm up from the plate, plugs and all. It cannot go back: 3 mm behind it the base plate ends. So the skin gets an opening there, and the four threads stay.
+- **The forearm board's elbow end touches the skin too,** with both corners and three plugs. That is the skin's to clear, or the board's outline; its four holes stay either way.
+- **The Jetson's tray** is no board of ours, but it takes two threads in the base plate, and it is not drawn yet.
+- `python Hardware/boards/check.py` fails when a hole of a board leaves its thread, and `python CAD/carriers/try_carriers.py` when a printed carrier does.
+
 **What a circuit must respect**
 
 1. Everything on the trunk sees up to 60 V when the arm brakes. Parts for 100 V on the 48 V line, ±70 V for CAN parts. Printer toolhead boards are 12 to 24 V parts.

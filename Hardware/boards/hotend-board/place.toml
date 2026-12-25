@@ -2,6 +2,7 @@
 [[place]]
 room = ["hotend, power board"]
 frame = "nozzle"
+carried = "hotend board holder"
 origin = [-7.0, -44.5, -29.95]
 x = [1.0, 0.0, 0.0]
 z = [0.0, -1.0, 0.0]
