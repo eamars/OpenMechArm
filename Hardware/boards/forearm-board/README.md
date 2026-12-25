@@ -78,7 +78,7 @@ The pins are those of the T board, with these five in place of its one "ready" a
 
 | Pin | What |
 |---|---|
-| GP9, GP10 | the tool's CAN, out and in. On the T board GP9 is the motion sensor's "ready", which this board does without |
+| GP9, GP10 | the tool's CAN, out and in; a resistor to 3.3 V keeps the line quiet until the program runs. On the T board GP9 is the motion sensor's "ready", which this board does without |
 | GP11 | "on": a high pulse of 10 µs or more |
 | GP12 | "off": the same |
 | GP13 | reads high while the memory says "on". Never drive it |
