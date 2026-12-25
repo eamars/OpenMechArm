@@ -25,10 +25,11 @@ from itertools import combinations
 import numpy as np
 
 import dims
+import looked
 import mounts
 import order
 import solids
-from screws import SCREWS, WASHER
+from screws import SCREWS, SHORT, WASHER
 
 KEY_LONG = 90.0             # an ordinary hex key's long arm with the hand on it
 TAP = (28.0, 16.0)          # how far an ordinary short tap (M3: 56 mm in all) stands out of its hole, and the room its holder takes behind that
@@ -138,6 +139,56 @@ def alone(i):
                 if any(0 < w @ into < long and np.linalg.norm(w - (w @ into) * into) < .3 for w in v):
                     held.add(other)
     return [f"{name}: its screws also hold the {other}, which then stands on creeping plastic" for other in sorted(held)]
+
+
+@lru_cache
+def holes(part):
+    """The whole round holes of one drawn part, and the part to ask about its metal."""
+    metal = solids.Probe(solids.parts()[part])
+    return [h for h in metal.rounds() if h["whole"]], metal
+
+
+NO_THREAD = {"base to bench": "into strips under the bench, which is not chosen yet"}
+
+
+def in_thread(i):
+    """How many mm of thread each screw of one group is in, the least of them, and what is wrong with the screw's length, in words."""
+    name, size, long, _, _, part, _, _, circle, _, *_ = SCREWS[i]
+    parts, joints, dia = solids.parts(), solids.joints(), float(size[1:])
+    at, into = screw_places(SCREWS[i], parts, joints)
+    j = joints.get(circle[0]) if circle and size == "M3" else None
+    side = "ring" if j and HOLDS[circle[0]][0] == part else "output" if j and HOLDS[circle[0]][1] == part else None
+    least, wrong, asked = long, set(), SHORT.get(name, IN_METAL * dia)
+    ours = {n: holes(n) for n in parts}
+    if name.startswith("probe's"):                          # into the posts of its holder, which is no part of the arm
+        import room                                         # here, as it reads this file itself
+        for n, s in room.holders():
+            if "touch probe" in n and "screw" not in n:
+                metal = solids.Probe(s)
+                ours[n] = [h for h in metal.rounds() if h["whole"]], metal
+    for p in at:
+        if side and into @ j["axis"] < 0:                   # EYOU's thread, whose end is taken as closed
+            sits = (j["face"] - p) @ j["axis"]
+            found = [(low - sits, high - sits, True) for low, high in [j["spec"]["threads"][side]]]
+        else:                                               # a thread in our own metal, in line with the screw
+            found = []
+            for drawn, metal in ours.values():
+                for h in drawn:
+                    v = h["at"] - p
+                    if abs(2 * h["r"] - {"M3": dims.M3_TAP, "M8": dims.M8_TAP}[size]) < .05 and abs(abs(h["axis"] @ into) - 1) < 1e-3 and np.linalg.norm(np.cross(v, into)) < .05:
+                        low, high = v @ into - h["height"] / 2, v @ into + h["height"] / 2
+                        if high > 0:
+                            found.append((low, high, metal.metal(p + (high + .5) * into)))
+        if not found:
+            return name, 0.0, [f"{name}: no thread in line with it"]
+        low, high, closed = min(found)
+        now = min(long, high) - max(low, 0.0)
+        least = min(least, now)
+        if now < asked - .05:
+            wrong.add(f"{name}: {size} x {long} is only {max(now, 0.0):.1f} mm in its thread")
+        if closed and long > high - .5:
+            wrong.add(f"{name}: {size} x {long} goes {long - low:.1f} mm in, and its thread ends after {high - low:.1f}")
+    return name, least, sorted(wrong)
 
 
 def centred(name):
@@ -326,6 +377,7 @@ def main() -> int:
         seats_ = pool.map(centred, HOLDS)
         bolted, free = pool.map(mounted, range(len(mounts.MOUNTS))), pool.submit(loose, 0)
         zeros = pool.map(zero_pin, HOLDS)
+        held, left = pool.map(in_thread, [i for i, g in enumerate(SCREWS) if g[0] not in NO_THREAD]), looked.Looked("a screw's length against its thread", [g[0] for g in SCREWS], NO_THREAD)
         shares = pool.map(alone, range(len(SCREWS)))
         shared = [o for part in overlaps for o in part]
         print("Overlaps in the zero pose:", "none" if not shared else "")
@@ -342,6 +394,13 @@ def main() -> int:
                 hit = [b for b in blocked if b[0] == what]
                 bad.append(f"{name}: {len(hit)} screws, {what}: {', '.join(hit[0][1])} in the way, at {[h[2] for h in hit]}")
         print(f"{total} screws in {len(SCREWS)} groups")
+        deep = []
+        for name, mm, wrong in held:
+            left.at(name)
+            deep.append(mm)
+            bad += wrong
+        bad += left.missing()
+        print(f"Each is {IN_METAL:g} of its diameters or more in its thread ({', '.join(f"{n}: {mm:g} mm" for n, mm in SHORT.items())}), {min(deep):.1f} mm at the least, and ends before the thread does")
         print("\nGap at each joint's edge, mm:", ", ".join(f"{n} {g:.1f}" for n, _, _, g in gaps))
         off = [w for ws in seats_ for w in ws]
         bad += off

@@ -211,3 +211,13 @@ It is drawn again from the owner's reference picture, one section at a time: [`C
 - Printed in ABS, outer face on the bed, no support.
 - Air slots 3 mm wide, low and high: warm air passes, a finger does not.
 - The look is the owner's to take up again: [`looks.md`](looks.md).
+
+## What the checks rest on
+
+Several faults were missed because a check passed by what it was meant to look at, or stopped before the thing it waited for had happened. Three things guard against that:
+
+- **A check says what it is meant to look at and ticks it off,** read from the arm's data and never from its own list: [`CAD/looked.py`](../CAD/looked.py). What is left fails by name. An exception is named, with its reason.
+- **What runs until something happens fails when it has not:** `until` in the same file. The powder is counted when every kernel lies still, and the arm's heat is given when it has settled.
+- **Each guard has seen its mistake.** `python CAD/trials/plant.py` plants one mistake after another in a copy, by the list [`CAD/trials/mistakes.toml`](../CAD/trials/mistakes.toml), and says which one its check does not notice. Run it when a check was changed. A new check brings its mistakes along.
+
+What they found at once: our own boards were never turned with the joints (nothing is in their way); no check compared a joint's screws with the depth of its threads (all have 4.5 mm or more); and the strength sums had the number of screws typed in by hand.

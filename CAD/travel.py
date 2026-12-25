@@ -127,17 +127,16 @@ def bodies(fitted=()):
 
 
 def without_a_tool():
-    """All that can meet and is no tool, whatever else is fitted: our own boards as well as what is there without them."""
+    """All that can meet and is no tool on J6, whatever else is fitted: our own boards as well as what is there without them, and what a tool has further down."""
     out, names = [], set()
     for fitted in solids.bought_items.FITTINGS:
-        if not TOOLS & set(fitted):
-            out += [b for b in bodies(fitted) if b[0] not in names]
-            names = {n for n, _, _ in out}
+        out += [b for b in bodies(fitted) if b[0] not in names and (b[1] < 6 or not TOOLS & set(fitted))]
+        names = {n for n, _, _ in out}
     return out
 
 
 def tool_turns(fitted):
-    """The least room between a tool, turned by J6, and what does not turn with it: (mm, which, angle), and the names of all of them."""
+    """The least room between a tool, turned by J6, and what does not turn with it: (mm, which, angle), and the names of what turned."""
     joint, all_, best = solids.joints()["J6"], bodies(fitted), (99.0, "", 0)
     bare = {n for n, _, _ in bodies()}
     still = [(n, s, bound(s, NEAR)) for n, link, s in all_ if link < 6 and n != "J6's body"]
@@ -151,7 +150,7 @@ def tool_turns(fitted):
                     d = BRepExtrema_DistShapeShape(t, f).Value()
                     if d < best[0]:
                         best = d, f"{m} and {n}", angle
-    return best, {n for n, *_ in still + tool}
+    return best, {n for n, _ in tool}
 
 
 def sweep(job):

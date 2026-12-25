@@ -21,6 +21,9 @@
 # What a part that bolts onto the output centres on: the ground step the maker marks "locate here".
 #   seat_d     = its diameter;  seat_from = how far behind the output face it starts (measured on EYOU's models)
 #
+# threads   = where the M3 threads for its screws lie, mm behind the output face, from and to: in the ring, and in the output
+#             (measured on EYOU's models, 2026-12-25; the shallowest of each circle)
+#
 # rotor_inertia  = the motor's rotor and the gear's input, felt at the output, kg·m² (EYOU's sheet, brake version)
 # bearing_static, bearing_pitch_d = the output bearing's static rating, N, and its rollers' circle, mm (EYOU's manual)
 # bearing_tilt   = the output bearing's tilt stiffness. EYOU does not publish it: a figure of the size class of
@@ -58,6 +61,7 @@ body_len = 73.3
 back_out = 3.8
 seat_d = 70.0
 seat_from = 4.41
+threads = {ring = [12.5, 20.3], output = [11.5, 20.0]}
 back_x = [1.0, 0.0, 0.0]
 board = 6.96
 plugs = [["power", 17.05, 0.37, 0], ["cap", 17.05, -5.43, 0], ["CAN", -4.25, 28.35, 0], ["CAN", -4.25, 34.95, 0], ["safety", 4.29, 28.35, 0], ["safety", 4.29, 34.95, 0]]
@@ -94,6 +98,7 @@ body_len = 67.5
 back_out = 3.3
 seat_d = 60.0
 seat_from = 3.4
+threads = {ring = [10.8, 19.0], output = [9.5, 18.0]}
 back_x = [0.0, 0.9063, 0.4226]
 board = 7.47
 plugs = [["power", 16.1, -2.82, 0], ["cap", 16.1, -8.62, 0], ["CAN", -4.48, 15.58, 90], ["CAN", -10.57, 15.58, 90], ["safety", 1.59, 16.23, 90], ["safety", 7.69, 16.23, 90]]
@@ -130,6 +135,7 @@ body_len = 65.4
 back_out = 3.2
 seat_d = 50.0
 seat_from = 3.5
+threads = {ring = [10.0, 17.0], output = [9.0, 16.0]}
 back_x = [0.0, 0.9845, 0.1754]
 board = 7.47
 plugs = [["power", 15.98, -2.8, 0], ["power", 15.98, -8.6, 0], ["CAN", -4.56, 15.77, 90], ["CAN", -10.66, 15.77, 90], ["safety", 1.52, 16.4, 90], ["safety", 7.6, 16.4, 90]]

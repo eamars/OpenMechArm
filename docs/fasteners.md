@@ -79,7 +79,7 @@ Gone from the base (2026-12-24):
 
 - the pressed pin of its stop: an M8 x 25 from below, the ring on its thread
 - the eight M6 x 16 at the posts: M8 x 25 as well, thread glue on them
-- the twelve M3 x 12 that hold the base joint: M3 x 10, as the wall under the ring is 5 mm now. The motion sensor takes M3 x 10 too
+- the twelve M3 x 12 that hold the base joint: M3 x 10, as the wall under the ring is 5 mm now
 - all five M4, their toothed washer and their earth lug: M3
 - the two pressed reference pins: two bored holes, in which a zero pin can stand
 - the pins of the low cameras and of the four empty camera seats
@@ -96,4 +96,4 @@ Gone from the whole arm (2026-12-24, last round):
 - one of the two centring plugs: one plug with two ends
 - the Ø8.4 holes for the posts' M8: Ø9, as at every other M8
 
-Every M8 is drawn to 12 N·m: the torque wrench goes no further, and the posts hold with x1.6. **No shims anywhere:** the four posts are made one length, as a set.
+Every M8 is drawn to 12 N·m: the torque wrench goes no further, and the posts hold with x1.6. Only the shoulder's two stop screws take 8 N·m, as a hit bends those the most and their own pull adds to it. Two kinds of M8 have 10 mm of thread, less than one and a half diameters: the top plate's into the posts, and the base's stop. Drawn to 12 N·m that holds with x2.7. **No shims anywhere:** the four posts are made one length, as a set.

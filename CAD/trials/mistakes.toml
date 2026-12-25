@@ -1,0 +1,422 @@
+# A mistake for each line that a check of the arm guards: CAD/trials/plant.py plants them one at a time in a copy and tells which the check does not see.
+#
+# check = the program, with its arguments          what = the mistake, in words          says = what the check has to print, and does not print without it
+# file, old, new = the change; after = where in the file to begin looking for `old`      also = more such changes
+# shape = a box put into arm/bought.toml by the name "planted", with the change or without one      draw = true: the parts are drawn anew with it
+
+# --- CAD/room.py
+[[mistake]]
+check = "CAD/room.py"
+what = "a board of ours pushed into the upper arm"
+file = "arm/bought.toml"
+after = 'name = "T board, elbow"'
+old = "[[188.0, 97.7, 166.0], [222.0, 114.3, 216.0]]"
+new = "[[188.0, 70.0, 166.0], [222.0, 86.6, 216.0]]"
+says = "T board, elbow cuts into"
+[[mistake]]
+check = "CAD/room.py"
+what = "a board of ours higher than what it stands on"
+file = "Hardware/boards/control/place.toml"
+old = "22.0"
+new = "25.0"
+says = "control board hangs in the air"
+[[mistake]]
+check = "CAD/room.py"
+what = "something in front of a plug"
+shape = { on = "J1", box = [[-8.0, -60.0, 200.0], [8.0, -55.0, 216.0]] }
+says = "J2 plug, power: cannot come out"
+[[mistake]]
+check = "CAD/room.py"
+what = "something where a plug's wires turn away"
+shape = { on = "J1", box = [[-8.0, -61.0, 200.0], [8.0, -57.0, 216.0]] }
+says = "J2 plug, power: no room for its wires"
+[[mistake]]
+check = "CAD/room.py"
+what = "the lock ring opens too little"
+file = "CAD/dims.py"
+old = "MOUNT_TURN = "
+new = "MOUNT_TURN = .3 * "
+says = "does not come off"
+[[mistake]]
+check = "CAD/room.py"
+what = "a shoulder screw whose head the lock ring does not hold"
+file = "arm/bought.toml"
+after = 'name = "tool plate, shoulder screw 1, head"'
+old = "], 9.0]"
+new = "], 5.0]"
+says = "the lock ring does not hold tool plate, shoulder screw 1, head"
+[[mistake]]
+check = "CAD/room.py"
+what = "a tool with two shoulder screws"
+file = "arm/bought.toml"
+old = 'name = "tool plate, shoulder screw 1, head"'
+new = 'name = "tool plate, screw 1, head"'
+says = "the tool has 2 shoulder screws"
+[[mistake]]
+check = "CAD/room.py"
+what = "something close to the hot end"
+shape = { on = "J6", fitted = "hotend", frame = "nozzle", box = [[-20.0, -2.0, 30.0], [-15.0, 2.0, 35.0]] }
+says = "hotend, heater gets hot and is"
+[[mistake]]
+check = "CAD/room.py"
+what = "something between the wrist camera and the gripper's work"
+shape = { on = "J6", fitted = "gripper", frame = "gripper", box = [[-30.0, -30.0, 100.0], [30.0, 30.0, 102.0]] }
+says = "the wrist camera cannot see the gripper's work"
+[[mistake]]
+check = "CAD/room.py"
+what = "a lens that sees too little of the work"
+file = "arm/bought.toml"
+old = "hfov = 90.0"
+new = "hfov = 50.0"
+says = "of the way to its picture's edge or beyond"
+[[mistake]]
+check = "CAD/room.py"
+what = "a wire over the mouth of a bolt's hole"
+shape = { on = "bench", name = "wires, planted", box = [[118.0, 120.0, 12.3], [123.0, 130.0, 13.3]] }
+says = "wires, planted lies against a sharp edge of the base plate"
+[[mistake]]
+check = "CAD/room.py"
+what = "our own boards are never fitted"
+file = "arm/bought.py"
+old = '("boards",), ("boards", "gripper", "wired camera"), ("boards", "hotend", "wired camera")'
+new = ""
+says = "has its place: never looked at control board"
+
+# --- CAD/fit.py
+[[mistake]]
+check = "CAD/fit.py"
+what = "a joint 3 mm out of its place"
+file = "arm/arm.toml"
+after = 'name = "J5"'
+old = "output_face = [552.0, -47.0, 191.0]"
+new = "output_face = [552.0, -44.0, 191.0]"
+says = "J5 share"
+[[mistake]]
+check = "CAD/fit.py"
+what = "a screw that has no hole"
+file = "CAD/screws.py"
+after = '"base joint to top plate"'
+old = "3.4, 12,"
+new = "3.4, 13,"
+says = "base joint to top plate: 12 holes drawn, 13 screws expected"
+[[mistake]]
+check = "CAD/fit.py"
+what = "a screw that something is in front of"
+file = "arm/order.toml"
+old = 'adds = ["base top"]'
+new = 'adds = ["base top", "planted"]'
+shape = { on = "bench", box = [[36.0, -25.0, 134.0], [48.0, 25.0, 139.0]] }
+says = "base joint to top plate: "
+[[mistake]]
+check = "CAD/fit.py"
+what = "a joint's screw longer than its thread is deep"
+file = "CAD/screws.py"
+after = '"J5 to wrist bracket 1"'
+old = '"M3", 10,'
+new = '"M3", 20,'
+says = "J5 to wrist bracket 1: M3 x 20 goes 15.0 mm in, and its thread ends after 7.0"
+[[mistake]]
+check = "CAD/fit.py"
+what = "a joint's screw that hardly reaches its thread"
+file = "CAD/screws.py"
+after = '"wrist bracket 2 to J5"'
+old = '"M3", 20,'
+new = '"M3", 16,'
+says = "wrist bracket 2 to J5: M3 x 16 is only 1.0 mm in its thread"
+[[mistake]]
+check = "CAD/fit.py"
+what = "a screw too long for the thread in our own metal"
+file = "CAD/screws.py"
+after = '"end wall to forearm"'
+old = '"M3", 20,'
+new = '"M3", 25,'
+says = "end wall to forearm: M3 x 25 goes 13.0 mm in, and its thread ends after 10.5"
+[[mistake]]
+check = "CAD/fit.py"
+what = "a thing that no step fits"
+file = "arm/order.toml"
+old = '"power box", '
+new = ""
+says = "power box: no step of arm/order.toml fits it"
+[[mistake]]
+check = "CAD/fit.py"
+what = "a thing whose hole was not drawn"
+file = "CAD/mounts.py"
+after = '["earth lug, base plate"]'
+old = "(-142.0, -70.0, 12.0)"
+new = "(-142.0, -72.0, 12.0)"
+says = "no such hole is drawn"
+[[mistake]]
+check = "CAD/fit.py"
+what = "a thing that does not stand over its hole"
+file = "arm/bought.toml"
+after = 'name = "Jetson tray, tongue"'
+old = "[[-152.0, 99.0, 12.0], [-133.0, 149.0, 16.0]]"
+new = "[[-152.0, 109.0, 12.0], [-133.0, 149.0, 16.0]]"
+says = "Jetson tray, tongue does not cover it"
+[[mistake]]
+check = "CAD/fit.py"
+what = "a screw with too little thread"
+file = "CAD/mounts.py"
+after = '["wire clamp, base plate"]'
+old = "BASE_M3, 6.0,"
+new = "BASE_M3, 4.0,"
+says = "only 4.0 mm of thread"
+[[mistake]]
+check = "CAD/fit.py"
+what = "no way in for a screw"
+file = "arm/order.toml"
+old = '"power box", '
+new = '"power box", "planted", '
+shape = { on = "bench", box = [[-146.0, -74.0, 40.0], [-138.0, -66.0, 45.0]] }
+says = "no way in for the screw of earth lug, base plate, planted in the way"
+[[mistake]]
+check = "CAD/fit.py"
+what = "a thing on our metal that nothing holds"
+shape = { on = "bench", box = [[120.0, 20.0, 12.0], [130.0, 30.0, 20.0]] }
+says = "planted stands on base plate, and nothing holds it"
+[[mistake]]
+check = "CAD/fit.py"
+what = "a zero pin whose holes are not in line"
+file = "CAD/dims.py"
+after = "ZERO_AT"
+old = '"J3": ('
+new = '"J3": (1.0 + '
+says = "J3: its two sides have no zero pin's hole in line"
+[[mistake]]
+check = "CAD/fit.py"
+what = "a joint's ring wider than its pocket"
+file = "arm/joints.toml"
+after = "[PHU17H-80-101]"
+old = "ring_d = 80.0"
+new = "ring_d = 80.2"
+says = "its pocket does not centre J3's ring"
+
+# --- CAD/travel.py
+[[mistake]]
+check = "CAD/travel.py"
+what = "the base's limit too near its stop"
+file = "arm/arm.toml"
+old = "limit = [-155.0, 155.0]"
+new = "limit = [-155.0, 156.5]"
+says = "J1 to +156°: stop met at +157.6°, after a runaway hits it +164.3°; its stop is less than"
+[[mistake]]
+check = "CAD/travel.py"
+what = "the shoulder's front limit too near its stops"
+file = "arm/arm.toml"
+old = "limit = [-110.0, 3.0]"
+new = "limit = [-110.0, 5.0]"
+says = "its stop is less than"
+[[mistake]]
+check = "CAD/travel.py"
+what = "the shoulder's rear limit too near its stops"
+file = "arm/arm.toml"
+old = "limit = [-110.0, 3.0]"
+new = "limit = [-115.0, 3.0]"
+says = "its stop is less than"
+[[mistake]]
+check = "CAD/travel.py"
+what = "the elbow's limit too near its stop"
+file = "arm/arm.toml"
+old = "limit = [-150.5, 150.5]"
+new = "limit = [-151.5, 150.5]"
+says = "its stop is less than"
+[[mistake]]
+check = "CAD/travel.py"
+what = "the wrist's limit where metal meets"
+file = "arm/arm.toml"
+old = "limit = [-107.0, 107.0]"
+new = "limit = [-110.0, 107.0]"
+says = "metal meets less than"
+[[mistake]]
+check = "CAD/travel.py"
+what = "the wrist too fast for metal on metal"
+file = "arm/arm.toml"
+after = 'name = "J5"'
+old = "speed_limit = 55.0"
+new = "speed_limit = 90.0"
+says = "a runaway into the metal is too much for the joint"
+[[mistake]]
+check = "CAD/travel.py"
+what = "one of the shoulder's rings thicker than the other"
+file = "arm/bought.py"
+old = "low, low + high, d, D.STOP_PIN"
+new = "low, low + high, d + .4 * (i == 2), D.STOP_PIN"
+says = "its two rings are met"
+[[mistake]]
+check = "CAD/travel.py"
+what = "a stop's screw where no thread is drawn"
+file = "CAD/dims.py"
+old = "KEY_PIN_R, KEY_PIN_ANGLE = 56.0"
+new = "KEY_PIN_R, KEY_PIN_ANGLE = 57.0"
+says = "the drawn part has no hole for its stop's pin"
+[[mistake]]
+check = "CAD/travel.py"
+what = "something in the elbow's way that is there only with our own boards"
+shape = { on = "J2", fitted = "boards", box = [[230.0, 20.0, 180.0], [240.0, 40.0, 200.0]] }
+says = "planted and "
+[[mistake]]
+check = "CAD/travel.py"
+what = "a tool that turns into the wrist"
+shape = { on = "J6", fitted = "gripper", box = [[590.0, 58.0, 185.0], [650.0, 62.0, 197.0]] }
+says = "and planted come within"
+[[mistake]]
+check = "CAD/travel.py"
+what = "our own boards are never turned"
+file = "CAD/travel.py"
+old = "out += [b for b in bodies(fitted) if"
+new = "out += [b for b in bodies() if"
+says = "turned with the joints: never looked at T board, elbow"
+
+# --- the hard stops: sim/dynamics.py stops
+[[mistake]]
+check = "sim/dynamics.py stops"
+what = "the base too fast for its stop"
+file = "arm/arm.toml"
+after = 'name = "J1"'
+old = "speed_limit = 55.0"
+new = "speed_limit = 80.0"
+says = "FAIL  J1 into its stop"
+[[mistake]]
+check = "sim/dynamics.py stops"
+what = "the shoulder too fast for its stops"
+file = "arm/arm.toml"
+after = 'name = "J2"'
+old = "speed_limit = 50.0"
+new = "speed_limit = 90.0"
+says = "J2's hit is not over"
+[[mistake]]
+check = "sim/dynamics.py stops"
+what = "the shoulder's full torque going down in front"
+file = "arm/arm.toml"
+old = "torque_limit_down = 33.0"
+new = "torque_limit_down = 66.0"
+says = "FAIL  J2 into its front stops"
+[[mistake]]
+check = "sim/dynamics.py stops"
+what = "the shoulder's full torque behind"
+file = "arm/arm.toml"
+old = "torque_limit_back = 33.0"
+new = "torque_limit_back = 66.0"
+says = "FAIL  J2 into its rear stops"
+[[mistake]]
+check = "sim/dynamics.py stops"
+what = "the elbow too fast for its stop"
+file = "arm/arm.toml"
+after = 'name = "J3"'
+old = "speed_limit = 57.0"
+new = "speed_limit = 90.0"
+says = "FAIL  J3 into its stop"
+
+# --- the strength sums: CAD/loads.py, sim/dynamics.py, arm/sizing.py
+[[mistake]]
+check = "CAD/loads.py"
+what = "too few screws on the base joint's output"
+file = "CAD/screws.py"
+after = '"shoulder bracket to base joint"'
+old = "3.4, 14,"
+new = "3.4, 10,"
+says = "Verdict: FAIL"
+[[mistake]]
+check = "CAD/loads.py"
+what = "a wrist bracket's leg a quarter as thick"
+file = "CAD/dims.py"
+old = "J4_LEG = "
+new = "J4_LEG = .25 * "
+says = "Verdict: FAIL"
+[[mistake]]
+check = "CAD/loads.py"
+what = "the shoulder's stop screws drawn as tight as every other M8"
+file = "CAD/dims.py"
+old = "KEY_PIN_TORQUE = 8.0"
+new = "KEY_PIN_TORQUE = 12.0"
+says = "Verdict: FAIL"
+[[mistake]]
+check = "sim/dynamics.py loads"
+what = "the base's drive too weak for its work"
+file = "arm/arm.toml"
+old = "torque_limit = 22.0"
+new = "torque_limit = 12.0"
+says = "Verdict: FAIL"
+[[mistake]]
+check = "sim/dynamics.py loads"
+what = "the shoulder's drive too weak to lift"
+file = "arm/arm.toml"
+old = "torque_limit = 66.0"
+new = "torque_limit = 50.0"
+says = "Verdict: FAIL"
+[[mistake]]
+check = "sim/dynamics.py loads"
+what = "the shoulder's drive too weak behind"
+file = "arm/arm.toml"
+old = "torque_limit_back = 33.0"
+new = "torque_limit_back = 20.0"
+says = "Verdict: FAIL"
+[[mistake]]
+check = "sim/dynamics.py loads"
+what = "the elbow's drive too weak for its work"
+file = "arm/arm.toml"
+old = "torque_limit = 27.0"
+new = "torque_limit = 22.0"
+says = "Verdict: FAIL"
+[[mistake]]
+check = "sim/dynamics.py stiffness"
+what = "a joint's gear half as stiff"
+file = "arm/joints.toml"
+after = "[PHU20H-90-101]"
+old = "stiffness = 23000.0"
+new = "stiffness = 11500.0"
+says = "FAIL  sideways give at work"
+[[mistake]]
+check = "arm/sizing.py"
+what = "twice the weight in the hand"
+file = "arm/arm.toml"
+after = "[payload]"
+old = "mass = 2.0"
+new = "mass = 4.0"
+says = "FAIL, over its rating"
+
+# --- the simulator has the arm that is drawn, and it touches nothing: sim/check.py, CAD/match.py
+[[mistake]]
+check = "sim/check.py"
+what = "something in the arm in the zero pose"
+shape = { on = "bench", box = [[400.0, -10.0, 150.0], [420.0, 10.0, 200.0]] }
+says = "/  planted  ("
+[[mistake]]
+check = "sim/check.py"
+what = "a stop's key that meets the base only with the base turned"
+file = "CAD/dims.py"
+old = "KEY = (40.0, 55.5, 12.0)"
+new = "KEY = (40.0, 60.0, 12.0)"
+draw = true
+says = "J2 at "
+[[mistake]]
+check = "CAD/match.py"
+what = "a size changed, and the part not drawn anew"
+file = "CAD/dims.py"
+old = "KEY = (40.0, 55.5, 12.0)"
+new = "KEY = (40.0, 55.0, 12.0)"
+says = "shoulder/upper-arm.step"
+[[mistake]]
+check = "CAD/match.py"
+what = "a drawn part that the arm does not list"
+file = "arm/arm.toml"
+after = 'name = "forearm end wall"'
+old = 'step = "forearm/forearm-end-wall"'
+new = 'step = "forearm/forearm"'
+says = "forearm/forearm-end-wall.step is drawn, but arm/arm.toml"
+
+# --- arm/bom.py
+[[mistake]]
+check = "arm/bom.py"
+what = "a screw more than the BOM counts"
+file = "CAD/screws.py"
+after = '"base joint to top plate"'
+old = "3.4, 12,"
+new = "3.4, 13,"
+says = "SCR-M3x10-CAP-12.9: 118 on the arm"
+[[mistake]]
+check = "arm/bom.py"
+what = "a thing that is drawn and not in the BOM"
+shape = { on = "bench", box = [[400.0, 400.0, 0.0], [410.0, 410.0, 10.0]] }
+says = "'planted' is drawn and has no line"

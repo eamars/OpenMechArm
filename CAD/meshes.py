@@ -94,9 +94,9 @@ def _into_place(new, to):
 
 
 @contextmanager
-def _alone():
-    """One program makes them at a time; the others wait and then find them there. The system lets go of the file by itself if that program dies."""
-    with open(KEPT / "lock", "a+b") as file:
+def alone(folder):
+    """One program works in a folder at a time; the others wait. The system lets go of the file by itself if that program dies."""
+    with open(folder / "lock", "a+b") as file:
         while True:
             try:
                 if os.name == "nt":
@@ -361,7 +361,7 @@ def _make(name, what):
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     KEPT.mkdir(exist_ok=True)
-    with _alone():
+    with alone(KEPT):
         return _all()
 
 

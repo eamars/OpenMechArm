@@ -36,6 +36,7 @@ import dims as D  # noqa: E402
 import dynamics  # noqa: E402
 import sizing  # noqa: E402
 import ring  # noqa: E402
+import screws  # noqa: E402
 import tool_mount  # noqa: E402
 
 YIELD = 275.0        # MPa, 6061-T6
@@ -44,11 +45,24 @@ FRICTION = 0.15
 PROOF = {"8.8": 580.0, "12.9": 970.0}   # MPa
 STRESS_AREA = {"M3": 5.03, "M8": 36.6}   # mm²
 HEAD_D = {"M3": 5.5, "M8": 13.0}
+# which screws of screws.py hold each joint's ring, and which hold what is on its output
+HOLD = {("J1", "ring"): "base joint to top plate", ("J1", "output"): "shoulder bracket to base joint",
+        ("J2", "ring"): "shoulder joint to bracket", ("J2", "output"): "upper arm to shoulder joint",
+        ("J3", "ring"): "elbow joint to upper arm", ("J3", "output"): "forearm to elbow joint",
+        ("J4", "ring"): "J4 to end wall", ("J4", "output"): "wrist bracket 1 to J4",
+        ("J5", "ring"): "J5 to wrist bracket 1", ("J5", "output"): "wrist bracket 2 to J5",
+        ("J6", "ring"): "J6 to wrist bracket 2", ("J6", "output"): "tool flange to J6"}
 SCREW_YIELD, M8_CORE = 1080.0, 6.47     # MPa, class 12.9; mm, an M8 thread's core
 
 
 def preload(size, grade="12.9"):
     return 0.75 * PROOF[grade] * STRESS_AREA[size]      # N
+
+
+def held_by(joint, side):
+    """How many M3 hold a joint's ring or what is on its output, and their circle's radius, m."""
+    count, circle = next((g[7], g[8]) for g in screws.SCREWS if g[0] == HOLD[joint, side] and g[1] == "M3")
+    return count, circle[1] / 1000
 
 
 def main() -> int:
@@ -61,11 +75,12 @@ def main() -> int:
     out = []                                        # (part, what, demand, capacity, unit)
 
     # --- screws, the same at every wrist joint
-    f3, r_ring, r_out = preload("M3"), D.WRIST_RING / 2000, D.WRIST_OUT / 2000
-    out.append(("ring screws", "slip about the axis, 8 x M3 on Ø64", LIMIT_TORQUE, 8 * f3 * FRICTION * r_ring, "N·m"))
-    out.append(("ring screws", "most-loaded screw under the bearing's limit", 2 * limit / (8 * r_ring), f3, "N"))
-    out.append(("output screws", "slip about the axis, 8 x M3 on Ø44", LIMIT_TORQUE, 8 * f3 * FRICTION * r_out, "N·m"))
-    out.append(("output screws", "most-loaded screw under the bearing's limit", 2 * limit / (8 * r_out), f3, "N"))
+    f3 = preload("M3")
+    slips = lambda joint, side: (lambda n, r: (f"slipping, {n} x M3 on Ø{2000 * r:.0f}", n * f3 * FRICTION * r))(*held_by(joint, side))
+    for side in ("ring", "output"):
+        n, r = min((held_by(j, side) for j in ("J4", "J5", "J6")), key=lambda nr: nr[0] * nr[1])
+        out.append((f"{side} screws", f"slip about the axis, {n} x M3 on Ø{2000 * r:.0f}", LIMIT_TORQUE, n * f3 * FRICTION * r, "N·m"))
+        out.append((f"{side} screws", "most-loaded screw under the bearing's limit", 2 * limit / (n * r), f3, "N"))
     # M3 as the joints' maker has them tightened; M8, between our own parts, as the sums here take them: as class 8.8
     for size, hole, grade in (("M3", D.M3_HOLE, "12.9"), ("M8", D.POST_SCREW_HOLE, "8.8")):
         area = math.pi / 4 * (HEAD_D[size] ** 2 - hole ** 2)
@@ -85,8 +100,9 @@ def main() -> int:
     # --- the forearm: a solid bar on the elbow joint's output, a fork round J4, and the end wall across it that holds J4
     j3 = by_name["J3"]["spec"]
     elbow_torque = j3["momentary_torque"]
-    out.append(("forearm", "elbow joint's output screws slipping, 16 x M3 on Ø54", elbow_torque, 16 * f3 * FRICTION * 0.027, "N·m"))
-    out.append(("forearm", "most-loaded elbow screw under the elbow bearing's limit", 2 * j3["bending_moment"] / (16 * 0.027), f3, "N"))
+    said, stands = slips("J3", "output")
+    out.append(("forearm", f"elbow joint's output screws {said}", elbow_torque, stands, "N·m"))
+    out.append(("forearm", "most-loaded elbow screw under the elbow bearing's limit", 2 * j3["bending_moment"] / math.prod(held_by("J3", "output")), f3, "N"))
     wide, thick = D.FOREARM_BAR, D.FOREARM_FLAT
     edge, across, twist = thick * wide ** 2 / 6, wide * thick ** 2 / 6, wide * thick ** 2 / (3 + 1.8 * thick / wide)
     out.append(("forearm", "bent on edge by the elbow's limit torque", elbow_torque * 1000 / edge, YIELD, "MPa"))
@@ -108,18 +124,21 @@ def main() -> int:
     # --- upper arm, shoulder bracket and base, at the elbow, shoulder and base joints' limits
     j2 = by_name["J2"]["spec"]                      # the base joint is the same model
     big_tilt, big_torque = j2["bending_moment"], j2["momentary_torque"]
-    out.append(("upper arm", "elbow joint's ring screws slipping, 12 x M3 on Ø74", elbow_torque, 12 * f3 * FRICTION * 0.037, "N·m"))
-    out.append(("upper arm", "shoulder joint's output screws slipping, 16 x M3 on Ø62", big_torque, 16 * f3 * FRICTION * 0.031, "N·m"))
+    for what, joint, side, torque in (("elbow joint's ring", "J3", "ring", elbow_torque), ("shoulder joint's output", "J2", "output", big_torque)):
+        said, stands = slips(joint, side)
+        out.append(("upper arm", f"{what} screws {said}", torque, stands, "N·m"))
     wide, thick = D.UPPER_WIDE, D.UPPER_THICK       # a solid bar
     edge, across, twist = thick * wide ** 2 / 6, wide * thick ** 2 / 6, wide * thick ** 2 / (3 + 1.8 * thick / wide)
     out.append(("upper arm", "bent on edge by the shoulder's limit torque", big_torque * 1000 / edge, YIELD, "MPa"))
     out.append(("upper arm", "bent across its thickness by the shoulder bearing's limit", big_tilt * 1000 / across, YIELD, "MPa"))
     out.append(("upper arm", "twisted by the elbow bearing's limit", j3["bending_moment"] * 1000 / twist, 0.58 * YIELD, "MPa"))
     upright = D.PHU20_SEAT + D.SHOULDER_COLLAR
-    out.append(("shoulder bracket", "shoulder joint's ring screws slipping, 12 x M3 on Ø84", big_torque, 12 * f3 * FRICTION * 0.042, "N·m"))
-    out.append(("shoulder bracket", "base joint's output screws slipping, 14 x M3 on Ø62", big_torque, 14 * f3 * FRICTION * 0.031, "N·m"))
+    for what, joint, side in (("shoulder joint's ring", "J2", "ring"), ("base joint's output", "J1", "output")):
+        said, stands = slips(joint, side)
+        out.append(("shoulder bracket", f"{what} screws {said}", big_torque, stands, "N·m"))
     out.append(("shoulder bracket", "upright bent across its thickness by the shoulder bearing's limit", big_tilt * 1000 / (D.SHOULDER_WIDE * upright ** 2 / 6), YIELD, "MPa"))
-    out.append(("base", "base joint's ring screws slipping, 12 x M3 on Ø84", big_torque, 12 * f3 * FRICTION * 0.042, "N·m"))
+    said, stands = slips("J1", "ring")
+    out.append(("base", f"base joint's ring screws {said}", big_torque, stands, "N·m"))
     post_r = D.POST_AT * math.sqrt(2) / 1000        # m, a post's distance from the axis
     post_len = (by_name["J1"]["output_face"][2] - j2["ring_to_output"] - D.TOP_POCKET - D.BASE_PLATE[2]) / 1000
     f8 = D.FOLD_TORQUE / (.2 * 8 / 1000)          # drawn to 12 N·m like the stops' screws: the wrench goes no further
@@ -148,8 +167,8 @@ def main() -> int:
 
     # --- the parts that lie on an output's plain face, without a rim (docs/mechanics.md): only the screws' clamping passes the tilt on.
     # The face is taken as a full disc, which lifts sooner than the ring it is
-    for joint, part, n in (("J2", "upper arm", 16), ("J3", "forearm", 16), ("J4", "wrist bracket 1", 8), ("J5", "wrist bracket 2", 8), ("J6", "tool flange", 8)):
-        own = by_name[joint]["spec"]
+    for joint, part in (("J2", "upper arm"), ("J3", "forearm"), ("J4", "wrist bracket 1"), ("J5", "wrist bracket 2"), ("J6", "tool flange")):
+        own, (n, _) = by_name[joint]["spec"], held_by(joint, "output")
         out.append((part, f"its face lifting off {joint}'s output at one edge, bearing's limit", own["bending_moment"], n * f3 * own["out_d"] / 8000, "N·m"))
 
     # --- the hard stops, hit by a runaway (sim/dynamics.py stops): the screw bent, and pressed into its hole.
@@ -158,8 +177,8 @@ def main() -> int:
         force, long = hit["force"], D.STOP_RING[name][1]
         # the ring's force goes on through the joint, and with the gear's torque through the screws on both sides of it
         joint = {"J1": "base", "J2": "shoulder", "J3": "elbow"}[name]
-        for what, n, circle in (("ring", 12, {"J1": 84, "J2": 84, "J3": 74}[name]), ("output", {"J1": 14, "J2": 16, "J3": 16}[name], {"J1": 62, "J2": 62, "J3": 54}[name])):
-            r = circle / 2000
+        for what in ("ring", "output"):
+            n, r = held_by(name, what)
             out.append(("hard stops", f"{joint} joint's {what} screws slipping, twisted and pushed sideways, {n} x M3", max(one["gear"] + one["bearing"] * r for one in hit["each"]), n * f3 * FRICTION * r, "N·m"))
         deep = {"J1": D.BASE_SEAT + D.TOP_POCKET - D.KEY_FREE, "J2": D.PHU20_SEAT + D.SHOULDER_COLLAR - D.KEY_FREE, "J3": D.FOLD_THREAD}[name]
         arm_ = D.STOP_RING_OFF[name] + long - dynamics.stop_places()[name][1] / 2
@@ -177,6 +196,9 @@ def main() -> int:
             wide = 2 * D.KEY_PIN_EAR                    # the ear round the upper screw, as a beam that leaves the upright's round there
             out.append(("hard stops", "the ear round the shoulder's upper stop screw, bent and twisted", 6 * force * (D.KEY_PIN_R - D.SHOULDER_WIDE / 2 + D.KEY_PIN_EAR) / (deep * (2 * wide) ** 2)
                         + force * (arm_ + deep / 2) / (2 * wide * deep ** 2 / 4.5), YIELD, "MPa"))
+
+    for name, deep in screws.SHORT.items():
+        out.append(("short threads", f"{name}: torn out, {deep:g} mm in, drawn tight", D.FOLD_TORQUE / (.2 * 8 / 1000) / (math.pi * 8 * deep * .5), 0.58 * YIELD, "MPa"))
 
     print("Strength at each joint's own limit\n")
     worst = float("inf")
