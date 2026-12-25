@@ -4,14 +4,17 @@
 things = ["stop ring 1", "stop ring 2", "stop ring 3", "stop ring 4"]
 by = "on their screws' threads, glued to the part"
 [[held]]
-things = ["bush in the base plate", "slip ring", "slip ring, holder", "wire clamp, base"]
-by = "their flange, which has two screws; the wire clamp stands on the bush"
+things = ["slip ring", "slip ring, holder"]
+by = "their flange, which has two screws"
+[[held]]
+things = ["wire clamp, base", "wire clamp, base, foot", "wire clamp, base, lip"]
+by = "its two ears, a screw each"
 [[held]]
 things = ["trunk T, shoulder"]
 by = "a cable tie to the T board's carrier"
 [[held]]
-things = ["wire clamp, elbow joint's back", "elbow bridge, post 1", "elbow bridge, post 2", "elbow bridge, arm 1", "elbow bridge, arm 2"]
-by = "one printed piece with the bridge's two feet on the upper arm, which have a screw each"
+things = ["wire clamp, elbow joint's back", "elbow bridge, post", "elbow bridge, arm"]
+by = "one printed piece with the bridge's foot on the upper arm, which has two screws"
 [[held]]
 things = ["camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, open side", "camera yoke, post, open side",
           "camera yoke, boom, upper arm's side", "camera yoke, post, upper arm's side"]
@@ -25,15 +28,15 @@ things = ["T board carrier, shoulder, foot 2", "T board carrier, shoulder, wall"
 by = "each carrier is one printed piece (CAD/carriers): the shoulder's on three screws in the bracket's foot, the elbow's on four in the bar; each board on two M3 x 10 that cut their thread into its carrier"
 [[held]]
 things = ["wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"]
-by = "the foot's slot it fills, and the strap over the wires on it"
+by = "the foot's slot it fills, and the strap that presses on it"
 [[held]]
-things = ["wire strap, wrist bracket 1", "wire strap, wrist bracket 2"]
-by = "its two ears, a screw each"
+things = ["wire strap, wrist bracket 1", "wire strap, wrist bracket 2", "wire cradle, wrist bracket 2"]
+by = "its two ears, a screw each; the cradle is one printed piece with the strap on bracket 2"
 [[held]]
-things = ["wire clamp, wrist bracket 1's hole"]
-by = "the hole: the slit bush is a little wider, so pushed in it closes on the wires and grips them, which it has to, or they bend again where they turn. Its lip lies on the bracket, and the strap over the same wires keeps it in"
+things = ["wire clamp, wrist bracket 1's hole", "wire clamp, wrist bracket 1's hole, wedge", "wire clamp, wrist bracket 1's hole, tab"]
+by = "the hole: the wedge, pushed in between it and the bush's leaf until it is tight, presses the leaf on the wires and the bush into the hole. It goes in 1 in 10, too flat to come out by itself. The wires have to be gripped, or they bend again where they turn"
 [[held]]
-things = ["wire clamp, J5's back"]
+things = ["wire clamp, J5's back", "wire clamp, wrist bracket 1, back"]
 by = "one printed piece with the post and the clamp on wrist bracket 1, which have a screw each"
 [[held]]
 things = ["J1 plug, power", "J1 plug, cap", "J1 plug, CAN", "J1 plug, CAN 2", "J1 plug, safety", "J1 plug, safety 2", "J1 plug, empty", "J1 plug, empty 2", "J2 plug, power", "J2 plug, cap", "J2 plug, CAN", "J2 plug, CAN 2", "J2 plug, safety", "J2 plug, safety 2", "J2 plug, empty", "J2 plug, empty 2", "J3 plug, power", "J3 plug, cap", "J3 plug, CAN", "J3 plug, CAN 2", "J3 plug, safety", "J3 plug, safety 2", "J3 plug, empty", "J3 plug, empty 2", "J4 plug, power", "J4 plug, power 2", "J4 plug, CAN", "J4 plug, CAN 2", "J4 plug, safety", "J4 plug, safety 2", "J4 plug, empty", "J4 plug, empty 2", "J5 plug, power", "J5 plug, power 2", "J5 plug, CAN", "J5 plug, CAN 2", "J5 plug, safety", "J5 plug, safety 2", "J5 plug, empty", "J5 plug, empty 2", "J6 plug, power", "J6 plug, cap", "J6 plug, CAN", "J6 plug, CAN 2", "J6 plug, safety", "J6 plug, safety 2", "J6 plug, empty", "J6 plug, empty 2"]
@@ -63,8 +66,8 @@ by = "one printed piece with its foot, which has two screws"
 things = ["contact block", "contact block, ear 1, neck", "contact block, ear 2, neck"]
 by = "its two ears, a screw each"
 [[held]]
-things = ["wire clamp, forearm, wrist end", "wire clamp, forearm, arm"]
-by = "one printed piece with the clamp at the elbow, which has two screws"
+things = ["wire clamp, forearm", "wire clamp, forearm, root", "wire clamp, forearm, arm", "wire clamp, forearm, wrist end"]
+by = "one printed piece with its foot on the forearm, which has two screws"
 [[held]]
 things = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4", "forearm board, ear 1", "forearm board, ear 2", "forearm board, pins at the elbow's end", "forearm board, pins at the fuses"]
 by = "their own M3 thread, in the bar's four threads for them; the ears are the board's own"

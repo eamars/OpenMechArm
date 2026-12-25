@@ -40,7 +40,7 @@ import tool_change  # noqa: E402
 SEE = {"gripper": ("gripper", [(0.0, 0.0, 121.0), (8.0, 0.0, 116.0), (0.0, 0.0, 154.0)]), "hotend": ("nozzle", [(2.1, 2.1, 52.5)])}
 VIEW = .8               # of the way from the middle of the picture to its edge, sideways and upwards
 CUTS = .5               # mm³: less is a touch
-WIRES_ENTER = ("plug", "trunk T", "wire clamp", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "room for its lugs", "contact block",
+WIRES_ENTER = ("plug", "trunk T", "wire clamp", "wire saddle", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "room for its lugs", "contact block",
                "slip ring", "wires")      # by their names
 FOOT, ROOM = ", standoff", ", room for "       # what a board stands on; what is only kept free
 HELD = .3               # mm: nearer than this counts as standing on it
@@ -55,7 +55,8 @@ TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater, lower", "nozzle"), (
               *((n, ", room for its plugs, left") for n in ("to the sensor", "to the motor", "to the heatsink fan", "to the cooling fan")))),
             ("hotend, cooling fan", "hotend, wires, to the cooling fan"),
             *(("gripper, body, board's tongue", f"gripper, {n}") for n in ("motor", "board")), *(("gripper, plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")), ("gripper, board, plug in", "gripper, wires"), *(("converter", t) for t in ("converter board", "converter board, between the screws", *(f"converter board, standoff {i}" for i in range(1, 5)))),
-            ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"),
+            ("wire clamp, wrist bracket 1's hole", "wire clamp, wrist bracket 1's hole, wedge"),
+            ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"), ("wire saddle, shoulder bracket, tail", "wire strap, shoulder bracket"),     # the strap presses on it
             ("tool plate", "pad board"),            # it lies in a recess that the plate's outline does not show
             *((f"shoulder camera, {s}, neck", f"camera yoke, post, {s}") for s in ("open side", "upper arm's side")),
             ("camera, wired, room for a board behind it", "camera, wired, USB plug, the other way")]          # with that board there is no USB

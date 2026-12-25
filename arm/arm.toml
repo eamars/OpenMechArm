@@ -262,6 +262,46 @@ name = "Jetson tray"
 material = "ABS"
 step = "carriers/Jetson-tray"
 [[tool_part]]
+name = "wire clamp base"
+material = "ABS"
+step = "carriers/wire-clamp-base"
+[[tool_part]]
+name = "wire saddle shoulder"
+material = "ABS"
+step = "carriers/wire-saddle-shoulder"
+[[tool_part]]
+name = "wire strap shoulder"
+material = "ABS"
+step = "carriers/wire-strap-shoulder"
+[[tool_part]]
+name = "wire clamp elbow"
+material = "ABS"
+step = "carriers/wire-clamp-elbow"
+[[tool_part]]
+name = "wire clamp forearm"
+material = "ABS"
+step = "carriers/wire-clamp-forearm"
+[[tool_part]]
+name = "wire clamp wrist"
+material = "ABS"
+step = "carriers/wire-clamp-wrist"
+[[tool_part]]
+name = "wire cradle wrist"
+material = "ABS"
+step = "carriers/wire-cradle-wrist"
+[[tool_part]]
+name = "wire bush"
+material = "ABS"
+step = "carriers/wire-bush"
+[[tool_part]]
+name = "wire wedge"
+material = "ABS"
+step = "carriers/wire-wedge"
+[[tool_part]]
+name = "wire strap wrist"
+material = "ABS"
+step = "carriers/wire-strap-wrist"
+[[tool_part]]
 name = "board spacer 4"
 material = "ABS"
 step = "carriers/board-spacer-4"

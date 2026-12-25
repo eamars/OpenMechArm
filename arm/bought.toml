@@ -471,13 +471,13 @@ name = "wires, bench to base joint"
 on = "bench"
 not_with = "boards"
 stretch = "bench"
-wire = [[-150.0, 0.0, 18.5], [-95.0, 0.0, 18.5], [0.0, 0.0, 18.5], [0.0, 0.0, 29.5], [0.0, 0.0, 47.0]]
+wire = [[-150.0, 0.0, 18.5], [-95.0, 0.0, 18.5], [-17.06, 0.0, 18.5], [-11.50, 0.0, 5.0], [6.70, 0.0, 5.0], [6.70, 0.0, 21.0], [0.0, 0.0, 47.0]]
 [[shape]]
 name = "wires, past the control board to the base joint"
 on = "bench"
 fitted = "boards"
 stretch = "bench"
-wire = [[-150.0, -67.0, 20.0], [-67.2, -67.0, 18.5], [-67.2, -20.0, 18.5], [-40.0, 0.0, 18.5], [0.0, 0.0, 18.5], [0.0, 0.0, 29.5], [0.0, 0.0, 47.0]]
+wire = [[-150.0, -67.0, 20.0], [-67.2, -67.0, 18.5], [-67.2, -20.0, 18.5], [-40.0, 0.0, 18.5], [-17.06, 0.0, 18.5], [-11.50, 0.0, 5.0], [6.70, 0.0, 5.0], [6.70, 0.0, 21.0], [0.0, 0.0, 47.0]]
 [[shape]]
 name = "wires, power box's signals to the control board"
 on = "bench"
@@ -494,7 +494,7 @@ wire = [[0.0, 0.0, 47.0], [0.0, 0.0, 140.1]]
 name = "wires, flat in the shoulder bracket's slot"
 on = "J1"
 stretch = "J1"
-strip = [[0.0, 0.0, 140.1], [14.0, 0.0, 140.1]]
+strip = [[0.0, 0.0, 140.1], [18.4, 0.0, 140.1]]
 size = [15.6, 5.0]          # two layers: the two thick wires and up to three USB cables side by side, 15.6 wide in a slot of 20;
                             # earth and the thin ones on them
 up = [0.0, 0.0, 1.0]
@@ -504,14 +504,14 @@ mouth = "J1"
 name = "wires, flat, up out of the slot"
 on = "J1"
 stretch = "J1"
-strip = [[14.0, 0.0, 140.1], [17.0, 0.0, 142.0]]
+strip = [[18.4, 0.0, 140.1], [20.83, 0.0, 142.48]]
 size = [15.6, 5.0]
 up = [0.0, 0.0, 1.0]
 [[shape]]
 name = "wires, base joint to shoulder joint"
 on = "J1"
 stretch = "J1"
-wire = [[17.0, 0.0, 142.0], [28.0, 0.0, 149.0], [28.0, -22.0, 149.0], [28.0, -33.0, 147.0]]
+wire = [[20.83, 0.0, 142.48], [29.5, 0.0, 151.0], [29.5, -22.0, 151.0], [28.0, -33.0, 147.0]]
 [[shape]]
 name = "wires, flat over the shoulder bracket's foot"      # through the clamp there
 on = "J1"
@@ -550,12 +550,12 @@ wire = [[300.0, 120.5, 191.0], [300.0, 50.0, 191.0]]
 name = "wires, elbow joint to forearm board"        # out of the clamp, up behind the board beside the capacitors, and round its upper edge
 on = "J3"
 stretch = "J3"
-wire = [[300.0, 50.0, 191.0], [300.0, 22.5, 191.0], [300.0, 3.0, 191.0], [325.5, 1.8, 191.0], [325.5, 1.8, 219.1], [327.0, -4.1, 225.0], [329.0, -12.3, 225.0], [330.0, -18.2, 219.1], [330.0, -18.2, 213.0]]
+wire = [[300.0, 50.0, 191.0], [300.0, 22.5, 191.0], [300.0, 2.2, 191.0], [325.5, 2.2, 191.0], [325.5, 1.8, 219.1], [327.0, -4.1, 225.0], [329.0, -12.3, 225.0], [330.0, -18.2, 219.1], [330.0, -18.2, 213.0]]
 [[shape]]
 name = "wires, forearm board to J4 and through it"       # the tool's: round the same edge, down beside the others, and over the clamp's arm
 on = "J3"
 stretch = "J4"
-wire = [[300.0, -17.0, 233.0], [332.8, -17.0, 233.0], [332.8, 0.0, 233.0], [332.8, 0.0, 191.0], [349.0, 0.0, 191.0], [414.6, 0.0, 191.0], [490.0, 0.7, 191.0]]
+wire = [[300.0, -17.0, 233.0], [332.8, -17.0, 233.0], [332.8, 0.0, 233.0], [332.8, 0.0, 191.0], [349.0, 0.0, 191.0], [414.6, 0.0, 191.0], [490.0, 0.0, 191.0]]
 [[shape]]
 name = "wires, converter to forearm board, 48 V"        # two of 16 AWG, round the board's lower edge to two lugs
 on = "J3"
@@ -569,16 +569,16 @@ thick = 6.0
 per_metre = 52.0
 wire = [[363.0, 3.0, 156.5], [356.0, -1.0, 149.5], [288.0, -1.0, 149.5], [281.0, -14.0, 151.0], [281.0, -14.0, 162.0]]
 [[shape]]
-name = "wires, J4 to J5"      # through the bracket's hole, on the side away from the way they turn: the clamp in that hole holds them there
+name = "wires, J4 to J5"      # through the bracket's hole: the clamp in it holds them there
 on = "J4"
 stretch = "J4"
-wire = [[490.0, 0.7, 191.0], [503.2, 0.7, 191.0]]
+wire = [[490.0, 0.0, 191.0], [503.2, 0.0, 191.0]]
 # Laid side by side: at 110 degrees J5 leaves 5 mm here
 [[shape]]
 name = "wires, J4 to J5, flat on the bracket"
 on = "J4"
 stretch = "J4"
-strip = [[503.2, 0.7, 191.0], [503.2, -41.0, 191.0]]
+strip = [[503.2, 0.0, 191.0], [503.2, -41.0, 191.0]]
 size = [16.0, 2.3]
 up = [1.0, 0.0, 0.0]
 turn = 6.0
@@ -625,7 +625,7 @@ up = [0.0, 1.0, 0.0]
 name = "wires, J5 to J6, up behind it"
 on = "J5"
 stretch = "J5"
-wire = [[533.0, -27.0, 191.0], [533.0, 0.0, 191.0], [553.5, 0.0, 191.0]]
+wire = [[533.0, -27.0, 191.0], [533.0, -18.6, 191.0], [533.0, 0.0, 191.0], [553.5, 0.0, 191.0]]
 [[shape]]
 name = "wires, through J6"
 on = "J5"
@@ -661,9 +661,17 @@ fitted = "wired camera"
 frame = "tool face"
 thick = 1.7
 per_metre = 8.0
-strip = [[1.43, 3.73, -10.45], [5.45, 14.19, -10.45]]
+strip = [[0.0, 0.0, -10.45], [-9.5, -2.12, -10.45]]      # under the tool's, and tied to the contact block with them
 size = [3.4, 1.7]
 up = [0.0, 0.0, 1.0]
+[[shape]]
+name = "wires, round under the contact block, to the camera"      # back along the middle's wall to their slot
+on = "J6"
+fitted = "wired camera"
+frame = "tool face"
+thick = 1.7
+per_metre = 8.0
+wire = [[-9.5, -2.12, -10.45], [-12.45, 1.09, -10.45], [-11.52, 6.65, -10.45], [-7.8, 11.14, -10.45], [-2.41, 13.69, -10.45], [2.52, 14.28, -10.45], [5.45, 14.19, -10.45]]
 [[shape]]
 name = "wires, flat, up beside the contact block, to the camera"
 on = "J6"
@@ -710,29 +718,58 @@ on = "bench"
 box = [[-103.0, -31.0, 12.0], [-87.0, 31.0, 24.0]]
 mass = 0.02
 [[shape]]
-name = "wire clamp, base"
+name = "wire clamp, base"         # printed, with its foot in the plate's hole (CAD/carriers): the wires dip through it and stand up at this column, two ties round both
 on = "bench"
 not_with = "slip ring"
-box = [[3.2, -10.0, 14.0], [16.0, 10.0, 30.0]]
-mass = 0.004
+box = [[7.5, -6.5, 12.0], [16.2, 6.5, 21.0]]
+printed = "wire clamp base"
+mass = 0.003
 [[shape]]
-name = "wire strap, shoulder bracket"
-on = "J1"
-box = [[8.0, -17.0, 141.3], [14.0, 17.0, 146.2]]
-mass = 0.002
+name = "wire clamp, base, foot"
+on = "bench"
+not_with = "slip ring"
+cylinder = [[0.0, 0.0, 0.0], [0.0, 0.0, 12.0], 39.6]
+printed = "wire clamp base"
+mass = 0.01
 [[shape]]
-name = "wire saddle, shoulder bracket"          # printed; fills the foot's open slot, so that the wires turn over its round mouth and
-                                                # not over the edge of the joint's bore. Drawn closed; the real one is open on the side
-                                                # away from the tail, to go in round wires that have their plugs on
+name = "wire clamp, base, lip"    # over the plate's edge, so that no wire lies on metal
+on = "bench"
+not_with = "slip ring"
+box = [[-28.0, -6.5, 12.0], [7.5, 6.5, 17.5]]
+printed = "wire clamp base"
+mass = 0.0015
+[[shape]]
+name = "wire clamp, base, ear 1"
+on = "bench"
+not_with = "slip ring"
+box = [[-6.0, -30.0, 12.0], [6.0, -6.5, 16.0]]
+printed = "wire clamp base"
+mass = 0.001
+[[shape]]
+name = "wire clamp, base, ear 2"
+on = "bench"
+not_with = "slip ring"
+box = [[-6.0, 6.5, 12.0], [6.0, 30.0, 16.0]]
+printed = "wire clamp base"
+mass = 0.001
+[[shape]]
+name = "wire strap, shoulder bracket"       # printed: keeps the saddle down, and is clear of the wires
 on = "J1"
-cylinder = [[0.0, 0.0, 132.9], [0.0, 0.0, 137.3], 19.6]
-bore = 13.5
+box = [[7.6, -17.4, 141.3], [14.4, 17.4, 146.2]]
+printed = "wire strap shoulder"
 mass = 0.0005
 [[shape]]
-name = "wire saddle, shoulder bracket, tail"
+name = "wire saddle, shoulder bracket"      # printed: the wires bend over its nose
 on = "J1"
-box = [[7.0, -9.5, 132.9], [20.0, 9.5, 137.3]]
-mass = 0.001
+box = [[3.6, -9.7, 132.9], [8.2, 9.7, 141.5]]
+printed = "wire saddle shoulder"
+mass = 0.0005
+[[shape]]
+name = "wire saddle, shoulder bracket, tail"      # and are tied down on it, twice
+on = "J1"
+box = [[8.2, -9.7, 132.9], [19.2, 9.7, 141.5]]
+printed = "wire saddle shoulder"
+mass = 0.0008
 [[shape]]
 name = "wire clamp, shoulder bracket's foot"        # the middle of the T board carrier's foot; the wires lie on it
 on = "J1"
@@ -751,108 +788,150 @@ on = "J2"
 box = [[10.0, 77.0, 179.0], [22.0, 95.0, 203.0]]
 mass = 0.005
 [[shape]]
-name = "elbow bridge, foot 1"      # printed, one piece with the clamp on the elbow joint's back: a foot and a post on each side of the wires
+name = "elbow bridge, foot 1"      # printed, one piece with the clamp on the elbow joint's back (CAD/carriers): a foot, a post beside the wires and an arm
 on = "J2"
-box = [[236.0, 77.0, 171.0], [248.0, 81.0, 181.0]]
-mass = 0.0005
+box = [[236.0, 77.0, 171.0], [258.0, 81.0, 191.0]]
+printed = "wire clamp elbow"
+mass = 0.0016
 [[shape]]
 name = "elbow bridge, foot 2"
 on = "J2"
-box = [[236.0, 77.0, 201.0], [248.0, 81.0, 211.0]]
-mass = 0.0005
+box = [[236.0, 77.0, 191.0], [258.0, 81.0, 211.0]]
+printed = "wire clamp elbow"
+mass = 0.0016
 [[shape]]
-name = "elbow bridge, post 1"
+name = "elbow bridge, post"
 on = "J2"
-box = [[248.0, 77.0, 171.0], [257.0, 128.5, 181.0]]
-mass = 0.005
+box = [[248.0, 77.0, 171.0], [258.0, 128.5, 181.0]]
+printed = "wire clamp elbow"
+mass = 0.004
 [[shape]]
-name = "elbow bridge, post 2"
+name = "elbow bridge, arm"
 on = "J2"
-box = [[248.0, 77.0, 201.0], [257.0, 128.5, 211.0]]
-mass = 0.005
+box = [[248.0, 120.5, 171.0], [292.2, 129.9, 183.0]]
+printed = "wire clamp elbow"
+mass = 0.0025
 [[shape]]
-name = "elbow bridge, arm 1"
+name = "wire clamp, elbow joint's back"        # the wires are tied to it twice, before they turn into the bore
 on = "J2"
-box = [[257.0, 120.5, 173.5], [280.5, 128.5, 181.0]]
-mass = 0.0015
+box = [[289.6, 120.5, 177.2], [299.6, 129.9, 197.5]]
+printed = "wire clamp elbow"
+mass = 0.0012
 [[shape]]
-name = "elbow bridge, arm 2"
-on = "J2"
-box = [[257.0, 120.5, 201.0], [280.5, 128.5, 205.9]]
-mass = 0.001
-[[shape]]
-name = "wire clamp, elbow joint's back"
-on = "J2"
-frame = "J3 rear"
-box = [[-16.0, -11.8, 0.0], [10.0, 11.8, 8.0]]
-mass = 0.005
-[[shape]]
-name = "wire clamp, forearm"
+name = "wire clamp, forearm"       # the elbow's wires are tied to it twice
 on = "J3"
-box = [[307.0, -5.5, 177.0], [320.0, 22.5, 205.0]]
-mass = 0.008
+box = [[307.0, 2.6, 185.8], [316.4, 22.5, 196.2]]
+printed = "wire clamp forearm"
+mass = 0.0013
+[[shape]]
+name = "wire clamp, forearm, foot"
+on = "J3"
+box = [[307.0, 18.5, 177.0], [323.0, 22.5, 205.0]]
+printed = "wire clamp forearm"
+mass = 0.0014
+[[shape]]
+name = "wire clamp, forearm, root"
+on = "J3"
+box = [[317.6, -4.8, 177.0], [323.0, 22.5, 186.0]]
+printed = "wire clamp forearm"
+mass = 0.0009
 [[shape]]
 name = "wire clamp, forearm, wrist end"         # holds the wires 50 behind J4, on its axis, so that they have length to twist over. An arm from the
 on = "J3"                               # clamp at the elbow carries it, over the converter and beside its middle: one printed piece
-box = [[353.0, -5.2, 177.0], [361.0, 5.0, 197.4]]
-mass = 0.002
+box = [[349.6, -4.8, 177.0], [361.0, 3.9, 189.4]]
+printed = "wire clamp forearm"
+mass = 0.0006
 [[shape]]
 name = "wire clamp, forearm, arm"
 on = "J3"
-box = [[320.0, -5.2, 177.0], [353.0, 3.9, 186.0]]      # 1 mm off the parts of the converter's board under it
-mass = 0.0035
+box = [[317.6, -4.8, 177.0], [351.6, 3.8, 186.0]]      # 1 mm off the parts of the converter's board under it
+printed = "wire clamp forearm"
+mass = 0.0018
 [[shape]]
-name = "wire clamp, wrist bracket 1's hole"       # printed: a slit bush with a small lip, thick on the side to which the wires turn and open on the other. It holds them before
-on = "J4"                                         # they bend, so that J4's turning stays in the straight wire of its bore. The box is its thick side
-box = [[492.0, -4.7, 188.2], [502.0, -3.2, 193.8]]
-mass = 0.0005
-[[shape]]
-name = "wire strap, wrist bracket 1"
+name = "wire clamp, wrist bracket 1's hole"       # printed: a bush with a leaf at its side, and a wedge pushed in behind the leaf until the wires are
+                                                  # tight. It holds them before they bend, so that J4's turning stays in the straight wire of its bore
 on = "J4"
-box = [[502.05, -27.0, 182.6], [505.0, -21.0, 199.4]]
-mass = 0.001
+cylinder = [[491.0, 0.0, 191.0], [501.6, 0.0, 191.0], 11.0]
+printed = "wire bush"
+mass = 0.0004
+[[shape]]
+name = "wire clamp, wrist bracket 1's hole, wedge"       # one side of this only, away from where the wires turn
+on = "J4"
+cylinder = [[492.7, 0.0, 191.0], [503.4, 0.0, 191.0], 11.0]
+printed = "wire wedge"
+mass = 0.0001
+[[shape]]
+name = "wire clamp, wrist bracket 1's hole, tab"       # to pull the wedge out by
+on = "J4"
+box = [[503.4, 2.4, 185.4], [504.6, 9.0, 196.6]]
+printed = "wire wedge"
+mass = 0.0001
+[[shape]]
+name = "wire strap, wrist bracket 1"       # thin: at 110 degrees J5 leaves 5 mm here. It only guides the wires
+on = "J4"
+box = [[502.0, -30.0, 182.6], [505.0, -18.0, 199.4]]
+printed = "wire strap wrist"
+mass = 0.0002
 [[shape]]
 name = "wire strap, wrist bracket 1, ear 1"
 on = "J4"
-box = [[502.05, -28.0, 175.0], [504.05, -20.0, 182.6]]
-mass = 0.0005
+box = [[502.0, -30.0, 175.0], [505.0, -18.0, 182.6]]
+printed = "wire strap wrist"
+mass = 0.0002
 [[shape]]
 name = "wire strap, wrist bracket 1, ear 2"
 on = "J4"
-box = [[502.05, -28.0, 199.4], [504.05, -20.0, 207.0]]
-mass = 0.0005
+box = [[502.0, -30.0, 199.4], [505.0, -18.0, 207.0]]
+printed = "wire strap wrist"
+mass = 0.0002
 [[shape]]
 name = "wire clamp, wrist bracket 1"
 on = "J4"
-box = [[503.0, -72.0, 177.5], [514.0, -64.0, 211.5]]
-mass = 0.003
+box = [[503.0, -68.0, 203.5], [514.0, -64.0, 211.5]]
+printed = "wire clamp wrist"
+mass = 0.0003
 [[shape]]
-name = "wire clamp, J5's back"
+name = "wire clamp, wrist bracket 1, back"       # beside the wires, which are laid in from the open side
 on = "J4"
-box = [[503.0, -137.5, 177.5], [533.0, -129.5, 182.6]]
-mass = 0.003
+box = [[503.0, -72.0, 167.5], [505.2, -64.0, 211.5]]
+printed = "wire clamp wrist"
+mass = 0.0006
+[[shape]]
+name = "wire clamp, J5's back"       # the wires are tied to it twice, before they turn into the bore
+on = "J4"
+box = [[514.0, -137.5, 167.5], [533.0, -129.5, 185.6]]
+printed = "wire clamp wrist"
+mass = 0.0025
 [[shape]]
 name = "wire clamp, post"       # one printed piece with the two above: its foot holds both on wrist bracket 1
 on = "J4"
 box = [[503.0, -137.5, 167.5], [514.0, -64.0, 177.5]]
-mass = 0.006
+printed = "wire clamp wrist"
+mass = 0.004
 [[shape]]
-name = "wire strap, wrist bracket 2"      # the same as on bracket 1
+name = "wire strap, wrist bracket 2"      # printed: guides the flat wires, and carries the cradle
 on = "J5"
-box = [[541.0, -37.95, 182.6], [547.0, -35.0, 199.4]]
-mass = 0.001
+box = [[541.0, -38.0, 182.1], [548.0, -32.0, 199.9]]
+printed = "wire cradle wrist"
+mass = 0.0004
+[[shape]]
+name = "wire cradle, wrist bracket 2"      # the wires are tied to it twice where they are round again: J5's turning ends here, and J6's begins
+on = "J5"
+box = [[533.4, -35.2, 184.5], [543.7, -18.6, 197.5]]
+printed = "wire cradle wrist"
+mass = 0.0009
 [[shape]]
 name = "wire strap, wrist bracket 2, ear 1"
 on = "J5"
-box = [[540.0, -37.95, 175.0], [548.0, -35.95, 182.6]]
-mass = 0.0005
+box = [[540.0, -38.0, 175.0], [548.0, -34.0, 183.0]]
+printed = "wire cradle wrist"
+mass = 0.0002
 [[shape]]
 name = "wire strap, wrist bracket 2, ear 2"
 on = "J5"
-box = [[540.0, -37.95, 199.4], [548.0, -35.95, 207.0]]
-mass = 0.0005
-# Earth: a ring lug under an M3 screw on a bare spot of every metal link; its wire runs with the others through each bore. The tool flange has none: the contact
-# block's two bare ears under their screws earth it
+box = [[540.0, -38.0, 199.0], [548.0, -34.0, 207.0]]
+printed = "wire cradle wrist"
+mass = 0.0002
 [[shape]]
 name = "earth lug, base plate"
 on = "bench"
@@ -1002,20 +1081,6 @@ on = "J3"
 box = [[392.25, -7.5, 222.75], [397.75, 22.5, 228.25]]
 mass = 0.002
 
-[[shape]]
-name = "bush in the base plate"         # printed; the slip ring's holder takes its place
-on = "bench"
-not_with = "slip ring"
-cylinder = [[0.0, 0.0, 0.0], [0.0, 0.0, 12.0], 39.6]
-bore = 32.0
-mass = 0.006
-[[shape]]
-name = "bush in the base plate, flange"
-on = "bench"
-not_with = "slip ring"
-cylinder = [[0.0, 0.0, 12.0], [0.0, 0.0, 14.0], 58.0]
-bore = 32.0
-mass = 0.004
 [[shape]]
 name = "slip ring"          # 22 mm, two circuits of 15 A and twelve small ones: a special order (length assumed)
 on = "bench"

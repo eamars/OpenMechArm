@@ -206,6 +206,10 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 Wires run through the bores, straight, held just outside on both sides. A cable on the axis only twists when the joint turns. Out of J5's bore
 the wires lie flat on the bracket, run backwards under J6 and come up behind it, where its plugs are. J6's own length then sets the wrist's length. Sizes, fuses and routes: [`electrics.md`](electrics.md) and [`arm/wiring.toml`](../arm/wiring.toml).
 
+**What holds the wires beside a joint has to grip every single one** (printed parts, `CAD/carriers`). A wire that can turn in its hold turns on into the next bend and breaks there. So the wires lie bare in a round groove, and two cable ties pull
+them into it. Two ties, each pulled with 30 to 50 N, hold the thin, slippery Teflon wires two to three times as firmly as the turning asks, by sum. In wrist bracket 1's hole no tie fits: there a wedge presses them, pushed in with about 100 N.
+A strap over wires that lie flat only guides them. It would press on the thickest and leave the others loose. J2's two holds are still a fork with one tie and an outline.
+
 The tight place is the way out of the base joint's bore: a right angle under the shoulder joint, with hardly more room than the wires need.
 
 ## The skin

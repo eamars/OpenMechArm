@@ -54,8 +54,8 @@ Gone from the upper arm and the forearm (2026-12-24):
 - the four washers under the converter: its sheet asks for none
 - the lid with its 17 screws and two nuts
 
-Gone from the bracket between J4 and J5: the countersunk M3 x 6 in its wire strap. Now M3 x 10 cap heads on ears 2 mm thick. The same strap sits on the next
-bracket, so the countersunk screws are gone from the arm.
+Gone from the bracket between J4 and J5: the countersunk M3 x 6 in its wire strap. Now M3 x 10 cap heads with 2 mm of plastic under them, and on the next
+bracket the same screws with 4 mm. So the countersunk screws are gone from the arm.
 
 Gone from the tool flange:
 

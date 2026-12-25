@@ -49,6 +49,24 @@ ARM_SHAKES, CAMERA_ADDS = 24.0, 0.10        # the arm's own shaking is 17 to 24 
 
 SCREWS_IN = {part: things for part, things, _ in SCREWS.values()}
 ON_FAN = "hotend board holder"
+# wire holds: whose threads (None = it lies loose in the metal under a strap), the things of arm/bought.toml that lie on them; the line the wires take through it
+# and their bundle; the ties, each as its middle, the way it goes through its slot, and the way the wires lie
+HOLDS = {"wire clamp base": ("base plate", ("wire clamp, base, ear 1", "wire clamp, base, ear 2"), [[-40.0, 0.0, 18.5], [-24.36, 0.0, 18.5], *cf._arc(cf.DIP["over"], cf.DIP["r"], 90.0, 90.0 - cf.DIP["angle"])[1:],
+                             *cf._arc(cf.DIP["under"], cf.DIP["r"], 270.0 - cf.DIP["angle"], 360.0)[1:], [cf.DIP["x"], 0.0, 26.0]], cf.BUNDLE["J1"], [((14.2, 0.0, z), (0, 1, 0), (0, 0, 1)) for z in cf.CLAMP_BASE["ties"]]),
+         "wire saddle shoulder": (None, (), [[0.0, 0.0, 128.0], *cf._arc((8.0, 131.9), 8.0, 180.0, 90.0), [22.0, 0.0, 139.9]], cf.BUNDLE["J1"],
+                                  [((x + 1.5, 0.0, 134.8), (0, 1, 0), (1, 0, 0)) for x, _ in cf.SADDLE_TIES]),
+         "wire strap shoulder": ("shoulder bracket", ("wire strap, shoulder bracket",), [[8.0, 0.0, 139.9], [18.0, 0.0, 139.9]], cf.BUNDLE["J1"] + 1.0, []),
+         "wire clamp elbow": ("upper arm", ("elbow bridge, foot 1", "elbow bridge, foot 2"), [[300.0, 100.0, 191.0], [300.0, 139.5, 191.0], [264.0, 139.5, 191.0]], cf.BUNDLE["J3"],
+                              [((293.0, y, 191.0), (0, 0, 1), (0, 1, 0)) for y in (123.0, 127.4)]),
+         "wire clamp forearm": ("forearm", ("wire clamp, forearm, foot",), [[305.0, 2.2, 191.0], [325.5, 2.2, 191.0], [325.5, 1.8, 215.0]], cf.BUNDLE["J3"],
+                                [((x, 9.2, 191.0), (0, 0, 1), (1, 0, 0)) for x in (309.5, 313.9)] + [((x, 0.0, 183.7), (0, 1, 0), (1, 0, 0)) for x in (354.1, 358.5)]),
+         "wire clamp wrist": ("wrist bracket 1", ("wire clamp, wrist bracket 1", "wire clamp, post"), [[508.5, -66.0, 190.0], [508.5, -133.5, 186.0], [545.0, -133.5, 186.0]], cf.BUNDLE["J5"],
+                              [((x, -133.5, 178.7), (0, 1, 0), (1, 0, 0)) for x in (526.1, 530.5)]),
+         "wire cradle wrist": ("wrist bracket 2", ("wire strap, wrist bracket 2, ear 1", "wire strap, wrist bracket 2, ear 2"), [[533.0, -27.0, 191.0], [533.0, -12.0, 191.0]], cf.BUNDLE["J5"],
+                               [((540.3, y, 191.0), (0, 0, 1), (0, 1, 0)) for y in (-25.5, -21.1)]),
+         "wire bush": (None, (), [[485.0, 0.0, 191.0], [497.2, 0.0, 191.0]], cf.BUNDLE["J4"], []),
+         "wire wedge": (None, (), [[485.0, -0.6, 191.0], [510.0, -0.6, 191.0]], 5.5, []),
+         "wire strap wrist": ("wrist bracket 1", ("wire strap, wrist bracket 1, ear 1", "wire strap, wrist bracket 1, ear 2"), [[503.2, -10.0, 191.0], [503.2, -41.0, 191.0]], 2.3, [])}
 TRAY, HUB = "Jetson tray", (110.0, 45.0, 20.0)      # and the largest hub it has to take, mm
 
 
@@ -217,6 +235,20 @@ def on_the_fan(shape, holder, board):
     return shakes(1.0), shakes(1.25)
 
 
+def hold(shape, part, things, line, wide, ties):
+    """A wire hold: its screws over their threads, a way for the wires and for each tie, and metal nowhere in it."""
+    wrong = threads(shape, part, things) if part else []
+    line = [np.array(p, float) for p in line]
+    if (v := sum(solids.common(shape, solids.cylinder(a, b, wide)) for a, b in zip(line, line[1:]))) > 0.05:
+        wrong.append(f"the wires cut into it by {v:.2f} mm³")
+    for at, through, along in ties:
+        at, through, along = (np.array(v, float) for v in (at, through, along))
+        band = solids.block(at, np.column_stack([through, along, np.cross(through, along)]), np.array([24.0, 2.6, 1.2]))
+        if (v := solids.common(shape, band)) > 0.01:
+            wrong.append(f"no way for the tie at {at.round(1).tolist()}: {v:.2f} mm³ are in it")
+    return wrong + [f"the {n} cuts into it by {v:.2f} mm³" for n, m in solids.parts().items() if (v := solids.common(shape, m)) > 0.01]
+
+
 def on_the_tray(shape, there):
     """What stands on it: does all of it lie flat on the floor and clear of the rims, is the room for the hub as large as promised, and does a tie go round it?"""
     wrong = []
@@ -265,6 +297,8 @@ def main() -> int:
                     "With a print a fifth softer than reckoned: {:.0f} a second and {:.1f} %".format(*(k * v for k, v in zip((1, 100), by_itself(sag / 0.8))))
             if adds > ADDS:
                 wrong.append(f"it is too soft: {100 * ADDS:.0f} % at most")
+        elif name in HOLDS:
+            wrong += outline(name, shape, there) + hold(shape, *HOLDS[name])
         elif name == TRAY:
             wrong += outline(name, shape, there) + threads(shape, "base plate", (f"{TRAY}, tongue",)) + on_the_tray(shape, there)
             if (v := solids.common(shape, solids.parts()["base plate"])) > 0.01:

@@ -40,7 +40,8 @@ MOUNTS = [
     ("base plate", ["earth lug, base plate"], "M3", BASE_M3, 9.2, DOWN, [(-142.0, -70.0, 12.0)]),
     ("base plate", ["trunk T, base", "T board, base", "T board, base, standoff 1"], "M3", BASE_M3, 6.0, DOWN, [(55.0, -19.0, 12.0)]),
     ("base plate", ["trunk T, base", "T board, base", "T board, base, standoff 2"], "M3", BASE_M3, 6.0, DOWN, [(55.0, 19.0, 12.0)]),
-    ("base plate", ["bush in the base plate, flange", "slip ring, holder's flange"], "M3", BASE_M3, 8.0, DOWN, [(0.0, -25.0, 12.0), (0.0, 25.0, 12.0)]),
+    ("base plate", ["wire clamp, base, ear 1", "slip ring, holder's flange"], "M3", BASE_M3, 6.0, DOWN, [(0.0, -25.0, 12.0)]),
+    ("base plate", ["wire clamp, base, ear 2", "slip ring, holder's flange"], "M3", BASE_M3, 6.0, DOWN, [(0.0, 25.0, 12.0)]),
     ("base plate", ["control board, standoff 1"], "M3", BASE_M3, 9.0, DOWN, [(-143.0, -56.0, 12.0)]),
     ("base plate", ["control board, standoff 2"], "M3", BASE_M3, 9.0, DOWN, [(-143.0, 56.0, 12.0)]),
     ("base plate", ["control board, standoff 3"], "M3", BASE_M3, 9.0, DOWN, [(-76.0, -56.0, 12.0)]),
@@ -70,7 +71,7 @@ MOUNTS = [
     ("upper arm", ["spare: wire clips and boards"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(k, 1) for k in (0, 1, 2, 3, 4, 5, 8)]),
     # the forearm: four posts for the board (dims.FOREARM_POSTS), and two on each side of the fork
     ("forearm", ["converter"], "M3", 9.5, 6.8, IN_Y, [(x, 22.5, z) for x in (332.85, 381.15) for z in (165.6, 216.4)]),      # M3 x 20
-    ("forearm", ["wire clamp, forearm"], "M3", 8.0, 6.0, IN_Y, [(313.5, 22.5, 182.5), (313.5, 22.5, 199.5)]),
+    ("forearm", ["wire clamp, forearm, foot"], "M3", 8.0, 6.0, IN_Y, [(313.5, 22.5, 182.5), (313.5, 22.5, 199.5)]),
     ("forearm", ["earth lug, forearm"], "M3", 10.5, 9.2, IN_Y, [(449.0, 12.5, AXIS_Z - 40.0)]),
     ("forearm", ["spare: the forearm board, post 1"], "M3", 8.0, 6.0, IN_Y, [(300.0 + dims.FOREARM_POSTS[0], 22.5, AXIS_Z - dims.FOREARM_POSTS_OFF)]),
     ("forearm", ["spare: the forearm board, post 2"], "M3", 8.0, 6.0, IN_Y, [(300.0 + dims.FOREARM_POSTS[0], 22.5, AXIS_Z + dims.FOREARM_POSTS_OFF)]),
@@ -83,8 +84,8 @@ MOUNTS = [
     ("wrist bracket 1", ["wire clamp, post"], "M3", 8.0, 6.0, IN_Y, [(508.5, -64.0, 172.5)]),
     ("wrist bracket 1", ["wire clamp, wrist bracket 1"], "M3", 8.0, 6.0, IN_Y, [(508.5, -64.0, 207.5)]),
     ("wrist bracket 1", ["earth lug, wrist bracket 1"], "M3", 10.5, 9.2, IN_Y, [(496.4, -64.0, 180.0)]),
-    ("wrist bracket 2", ["wire strap, wrist bracket 2, ear 1"], "M3", 9.5, 8.0, OUT_Y, [(544.0, -38.0, 179.0)]),      # the same strap
-    ("wrist bracket 2", ["wire strap, wrist bracket 2, ear 2"], "M3", 9.5, 8.0, OUT_Y, [(544.0, -38.0, 203.0)]),
+    ("wrist bracket 2", ["wire strap, wrist bracket 2, ear 1"], "M3", 9.5, 6.0, OUT_Y, [(544.0, -38.0, 179.0)]),
+    ("wrist bracket 2", ["wire strap, wrist bracket 2, ear 2"], "M3", 9.5, 6.0, OUT_Y, [(544.0, -38.0, 203.0)]),
     ("wrist bracket 2", ["earth lug, wrist bracket 2"], "M3", 10.5, 9.2, OUT_Y, [(534.5, -38.0, 216.0)]),
     ("tool flange", ["camera bracket, foot"], "M3", 6.5, 6.0, IN_X, [on_flange(44.0, dims.CAMERA_EAR[0], dims.FLANGE, off) for off in (-7.5, 7.5)]),
     ("tool flange", ["contact block, ear 1"], "M3", 8.5, 4.8, IN_X, [on_flange(dims.MIDDLE_EAR_AT, dims.MIDDLE_EARS[0], dims.MIDDLE_EAR_FLOOR)]),
