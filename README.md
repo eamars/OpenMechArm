@@ -71,7 +71,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The check of the boards a
 | `arm/bom.py` | is the bill of materials complete, and what in it is not chosen yet |
 | `arm/wiring.py list` | the wires to cut |
 
-One check does not pass yet: the tool mount's contact block is not fitted into the arm's model ([`docs/todo.md`](docs/todo.md)). Each of the other scripts says at its top what it does. Pictures and films go to `out/`, which is not kept in git.
+Each of the other scripts says at its top what it does. Pictures and films go to `out/`, which is not kept in git.
 
 ## What is in this repository
 
