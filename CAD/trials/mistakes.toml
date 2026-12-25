@@ -784,3 +784,53 @@ file = "Software/change.py"
 old = "self.state in (\"off\", \"coming\", \"silent\", \"on\")\n        if firm and"
 new = "False\n        if firm and"
 says = "FAIL  the gripper, stopped"
+
+# --- sim/serve_check.py: the arm over HTTP
+
+[[mistake]]
+check = "sim/limits_check.py"
+what = "as long as the computer tries a path it takes the board for silent"
+file = "Software/link.py"
+old = "if missed > GONE / 2:"
+new = "if False:"
+says = "FAIL  a move that took the computer 1.8 s to try"
+
+[[mistake]]
+check = "sim/serve_check.py nothing_wrong"
+what = "set up right after the power has come on, the arm does not wait for its joints"
+file = "Software/by_hand.py"
+old = "if self.link.now - began > AWAKE:"
+new = "if True:"
+says = "FAIL  set up right after the power has come on"
+
+[[mistake]]
+check = "sim/serve_check.py nothing_wrong"
+what = "a web page from elsewhere can move the arm"
+file = "Software/serve.py"
+old = 'if urlsplit("//" + host).hostname not in ("127.0.0.1", "localhost") or origin is not None and origin != f"http://{host}":'
+new = "if False:"
+says = "FAIL  a web page from elsewhere"
+
+[[mistake]]
+check = "sim/serve_check.py nothing_wrong"
+what = "what an action does not know is dropped without a word"
+file = "Software/serve.py"
+old = "        if its is None:\n            raise"
+new = "        if its is None:\n            continue\n            raise"
+says = "FAIL  15 requests with something wrong"
+
+[[mistake]]
+check = "sim/serve_check.py it_is"
+what = "a stop has to wait for what goes on"
+file = "Software/by_hand.py"
+old = 'if what == "stop":'
+new = 'if what == "stop" and not self.busy:'
+says = "FAIL  stopped on its way"
+
+[[mistake]]
+check = "sim/serve_check.py every_door"
+what = "the guide names a field that the arm does not send"
+file = "Software/guide.md"
+old = "ask again while `doing` is not empty"
+new = "ask again while `busy` is not empty"
+says = "not there: busy"
