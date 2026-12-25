@@ -485,11 +485,26 @@ def person_finds_the_pin():
     fastest = np.linalg.norm(np.diff(face, axis=0), axis=1).max() / 0.01
     say(good and "at a time" in far and abs(arm.angles()[SHOULDER]) < 0.1 and board.state == "on" and fastest < 100 and max(back for _, back, _ in rows) < 1.02 * LOW,
         f"weak, it goes to its zero pin in {steps} moves of {by_hand.BLIND:.0f} degrees at most, not further at a time, at up to {fastest:.0f} mm/s, and stands {abs(arm.angles()[SHOULDER]):.2f} degrees from it{'; ' + hand.failed if hand.failed else ''}")
-    arm, board, hand, asks = person_at(25.0, elbow_up)
-    good, no = not asks("set up") and not asks("switch on weak", tool_is_off=True), ""
-    while good and not no:
-        no = asks("move", joint="J2", by=by_hand.BLIND)
-    say(good and "EYOU's own program" in no and board.state == "on", f"out the other way, the pin lies past the joint's limit: {no}")
+
+
+def person_finds_the_pin_past_a_limit():
+    """The shoulder's own count puts it, or its pin, past a limit: that is no reason not to go there, as the limit counts from the wrong zero too."""
+    for name, zero, pose in (("whose pin lies 22 degrees past its limit", 25.0, [0.0, -60.0, 90.0, 0.0, 40.0, 0.0]), ("that takes itself to be 5 degrees past its limit", -35.0, [0.0, -80.0, 90.0, 0.0, 40.0, 0.0])):
+        arm, board, hand, asks = person_at(zero, np.array(pose))
+        went, steps = asks("set up") or asks("switch on weak", tool_is_off=True), 0
+        rows, says, limits = seen(arm, SHOULDER), hand.state()["joints"]["J2"], [hand.state()["joints"]["J2"][k] for k in ("from", "to")]
+        while not went and steps < 60 and abs(arm.angles()[SHOULDER]) > 0.1:
+            steps += 1
+            went = asks("move", joint="J2", by=float(np.clip(-arm.angles()[SHOULDER], -by_hand.BLIND, by_hand.BLIND)))
+        say(not went and abs(arm.angles()[SHOULDER]) < 0.1 and board.state == "on" and limits == [None, None] and max(max(back, forth) for _, back, forth in rows) < 1.02 * LOW,
+            f"a shoulder {name}, says {says['degrees']:.0f} and stands at {pose[1]:.0f}: weak, it goes to its zero pin all the same, in {steps} moves{'; ' + went if went else ''}")
+    on, pushed = 0, []                                          # the second one, which now believes that it has 35 degrees left where there are 3
+    arm.clock.every(0.001, lambda: pushed.append(abs(arm.motors[SHOULDER].torque)))
+    while on < 8 and not went:
+        on, went = on + 1, asks("move", joint="J2", by=by_hand.BLIND)
+    arm.clock.run(0.5)
+    say(went and arm.angles()[SHOULDER] < planner.LIMITS[SHOULDER][1] + 2.0 and max(pushed) < 1.1 * LOW and standing(arm),
+        f"sent on past its pin, it comes up against its stop with {max(pushed):.0f} N·m, no more than that stands, and stops by itself at {arm.angles()[SHOULDER]:.1f} degrees: {went}")
 
 
 def person_moves_a_good_arm():
@@ -598,7 +613,7 @@ def leader_minds_no_gravity():
             f"J2's zero is wrong, and the leader gives it its {HIGH:.0f} N·m all the same and {name}: the watch stops the arm after {took:.2f} s, {abs(was - here[SHOULDER] + 20.0):.1f} degrees on; {board.why}")
 
 
-CHECKS = (gravity_agrees, zero_is_wrong, first_command_refuses, weak_arm_holds, person_finds_the_pin, person_moves_a_good_arm, gravity_comes_late, nobody_feels, link_slips, leader_minds_no_gravity, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
+CHECKS = (gravity_agrees, zero_is_wrong, first_command_refuses, weak_arm_holds, person_finds_the_pin, person_finds_the_pin_past_a_limit, person_moves_a_good_arm, gravity_comes_late, nobody_feels, link_slips, leader_minds_no_gravity, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
 
 
 def found(k):

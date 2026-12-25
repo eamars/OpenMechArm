@@ -51,7 +51,8 @@ class ByHand(Steps):
                 "why": link.why if link.report else UNHEARD, "zero": link.zero_words, "tool": link.tool_words if link.report else UNHEARD,
                 "can_now": [what for what in WHAT if not may[what]], "not_now": {what: why for what, why in may.items() if why},
                 "place": place, "tool_face": None if face is None else {"up": round(float(face[2])), "out": round(float(np.hypot(face[0], face[1])))},
-                "joints": {name: {"degrees": round(float(a), 2) if known else None, "from": float(low), "to": float(high)} for name, a, (low, high) in zip(NAMES, at, planner.LIMITS)}}
+                "joints": {name: {"degrees": round(float(a), 2) if known else None, "from": None if self._lost(j) else float(low), "to": None if self._lost(j) else float(high)}
+                           for j, (name, a, (low, high)) in enumerate(zip(NAMES, at, planner.LIMITS))}}
 
     def may(self, what):
         """"" when it can be asked for now, else why not."""
@@ -73,6 +74,10 @@ class ByHand(Steps):
         if not link.zero_words:
             return "there is no need for it: the shoulder stands where it says. Switch it on as usual"
         return "" if self._bare() else f"take the tool off first: {link.tool_words}"
+
+    def _lost(self, j):
+        """Its limits count from a zero that is in doubt, so nobody knows where they are. It is weak then, and its stops stand that."""
+        return j == ZEROED and self.link.zero != "agrees"
 
     def _bare(self):
         return self.link.tool is None or self.link.tool["state"] in ("none", "unseen")
@@ -157,9 +162,8 @@ class ByHand(Steps):
         name, end = tool["name"] if tool else None, stands.copy()
         end[j] = float(to) if by is None else stands[j] + float(by)
         low, high = planner.LIMITS[j]
-        if not low <= end[j] <= high:
-            lost = ". Its zero is in doubt: if its pin lies beyond that, only EYOU's own program gets it there" if self.link.zero != "agrees" and j == ZEROED else ""
-            raise Stuck(f"{joint} goes from {low:g} to {high:g} degrees by its own count, and stands at {stands[j]:.1f}{lost}")
+        if not low <= end[j] <= high and not self._lost(j):
+            raise Stuck(f"{joint} goes from {low:g} to {high:g} degrees, and stands at {stands[j]:.1f}")
         path = planner.way(stands, end, SLOW / planner.SPEEDS[j])
         room = self._rooms.get(name) or self._rooms.setdefault(name, Room(name or "hotend", bool(name)))
         near = room.blocker(np.radians(stands))
@@ -226,5 +230,5 @@ STATE = {
     "not_now": "what cannot, each with why",
     "place": "where the arm stands, when that is a place it knows: the rest pose, or a tool's holder. Empty: elsewhere, or nobody can tell",
     "tool_face": "where the arm's end is that the tools are fixed to, in mm: up from the bench, and out from the axis that J1 turns round. null: nobody can tell",
-    "joints": "each joint's angle in degrees, and from where to where it goes. null: not known before the arm is set up",
+    "joints": "each joint's angle in degrees by its own count, and from where to where it goes. null: not known before the arm is set up, or, of J2, while its zero is in doubt",
 }

@@ -3,6 +3,7 @@
 #include <string.h>
 
 #include "described.h"
+#include "gravity.h"
 #include "rule.h"
 
 #define POINTS 256                          // half a second
@@ -27,6 +28,12 @@ void path_start(const int32_t *stands) {
     rule_start(stands);
 }
 
+// Past a limit by what the joint says itself. While gravity doubts that the shoulder stands where it says, its limits count from nowhere: its zero pin may lie past one, and what guards
+// its stops then is that it has no more torque than they stand, at any speed (limits.c)
+static bool past(int j, int32_t point) {
+    return (point < JOINT[j].low || point > JOINT[j].high) && (j != GRAVITY_JOINT || gravity_says() == ZERO_AGREES);
+}
+
 path_answer_t path_add(const int32_t *point, float step, bool last, int *joint) {
     if (path.ends || path.halts) {
         return PATH_NOT_NOW;                // the one before has to come to its end first
@@ -37,7 +44,7 @@ path_answer_t path_add(const int32_t *point, float step, bool last, int *joint) 
     for (int j = 0; j < JOINTS; j++) {
         int64_t way = (int64_t) point[j] - at(path.count - 1)[j];
         *joint = j;
-        if (point[j] < JOINT[j].low || point[j] > JOINT[j].high) {
+        if (past(j, point[j])) {
             return PATH_PAST_A_LIMIT;
         }
         if (way > JOINT[j].step || way < -JOINT[j].step) {

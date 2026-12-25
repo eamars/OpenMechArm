@@ -214,6 +214,12 @@ static void written(int j, const uint8_t *data) {
     }
 }
 
+// Past a limit by what the joint says itself. When its zero is in doubt that says nothing: then it has to be weak by its own word, which is what its stops stand
+static bool past_a_limit(int j, int32_t target) {
+    bool lost = j == GRAVITY_JOINT && down_doubts() && now.joints[j].rated > 0 && !more(j, now.joints[j].forth, PUSH[j].forth) && !more(j, now.joints[j].back, PUSH[j].back);
+    return (target < JOINT[j].low || target > JOINT[j].high) && !lost;
+}
+
 // The leader's beat: what it told this line's joints since the one before counts from now on
 static void beat(int line) {
     uint64_t since = now.clock - now.looked[line];
@@ -224,7 +230,7 @@ static void beat(int line) {
     int32_t target[JOINTS];
     targets(target);
     for (int j = 0; j < JOINTS; j++) {
-        if (JOINT[j].line == line && (target[j] < JOINT[j].low || target[j] > JOINT[j].high)) {
+        if (JOINT[j].line == line && past_a_limit(j, target[j])) {
             shut(NO_PAST_A_LIMIT, j);
             return;
         }

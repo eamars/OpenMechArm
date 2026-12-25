@@ -62,6 +62,7 @@ off = 12.0                  # thousandths of g a sensor reads beside the truth a
 enough = 0.9                # g it has to feel across the joint's axis. Less: the arm lies on its side, or something shakes it, and the angle would be worth little
 agrees = 8.0                # degrees the joint may be beside what gravity says
 watch_agrees = 9.0          # the same for the watch, which looks for itself: a little more, so that it does not say no where the control board says yes
+watch_close = 7.0           # nearer than this the watch holds the joint to its turning limits whatever its torque: a little less than `agrees`, so that it does not where the control board doubts the zero
 wait = 1000                 # ms after the joints first say where they stand: if gravity has not been heard by then, only a person can switch the arm on, and it stays weak
 
 [motor_torque]              # N·m each type's motor is rated for, before the gear (spec sheet v1.15, page 2). A joint counts its current and its torque in shares of this

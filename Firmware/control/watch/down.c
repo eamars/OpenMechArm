@@ -20,7 +20,7 @@ static struct {
     side_t of[2];
     uint64_t since;
     int32_t angle;
-    bool agrees;
+    bool agrees, close;
 } now;
 
 void down_start(void) {
@@ -68,6 +68,7 @@ static void look(void) {
     const float turn = 6.2831853f / PULSES, by = turn * (float) now.angle, c = cosf(by), s = sinf(by);
     float cosine = ((c * up[0] + s * side[0]) * up[1] + (c * side[0] - s * up[0]) * side[1]) / (long_[0] * long_[1]);
     now.agrees = cosine > cosf(GRAVITY_WATCH_AGREES * 6.2831853f / 360.0f);
+    now.close = cosine > cosf(GRAVITY_WATCH_CLOSE * 6.2831853f / 360.0f);
 }
 
 void down_round(uint64_t clock, int32_t angle) {
@@ -85,4 +86,8 @@ void down_round(uint64_t clock, int32_t angle) {
 
 bool down_agrees(void) {
     return now.agrees;
+}
+
+bool down_doubts(void) {
+    return !now.close;
 }

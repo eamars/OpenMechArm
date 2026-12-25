@@ -245,7 +245,7 @@ def main() -> int:
     j = all_joints[down["joint"]]
     beside, two = gravity_beside(text), j["push"]["at_latest"] - holds["late"] - holds["rear_stop"]
     one = j["push"]["behind"] - j["speed_limit"] * told - holds["rear_stop"]
-    say(beside < holds["agrees"] < holds["watch_agrees"] < min(two - beside, one - holds["worst"]),
+    say(holds["watch_close"] < holds["agrees"] and beside < holds["agrees"] < holds["watch_agrees"] < min(two - beside, one - holds["worst"]),
         f"{j['name']} is held against gravity by the {down['below']['name']} and the {down['above']['name']}: {holds['agrees']:.0f} degrees apart it is in doubt, for the watch {holds['watch_agrees']:.0f}. The two boards "
         f"are {beside:.1f} off by themselves at most, so {holds['watch_agrees'] + beside:.1f} can go unnoticed, and {holds['watch_agrees'] + holds['worst']:.1f} were everything at its worst. "
         f"A wrong zero does harm from {one:.0f} on, and from {two:.1f} if the joint also keeps its torque")

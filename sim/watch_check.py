@@ -140,13 +140,15 @@ def wrong_along_the_path():
     goes_wrong(board, "does not stop")
     board.stop()
     out.append(told("it is asked to stop, and goes on along the path", watched(board), "did not"))
-    arm, board, _ = ready()
-    board.switch_on()
-    board.follow(lambda t: HOME + np.array([1.0, 0, 0, 0, 0, 0]) * 0.8 * board.about[0]["speed_limit"] * max(0.0, t - 0.2))
-    until(arm, lambda: board.refused, 5.0)
-    goes_wrong(board, "does not stop")
-    limit, r = board.about[0]["limit"][1], watched(board)
-    out.append((r["stood"] and arm.angles()[0] < limit + 5.0 and "J1 was sent past" in r["says"], f"the path runs past J1's limit, and the leader takes it all the same: stands at {arm.angles()[0]:.1f} degrees, the limit is {limit:.0f}; {r['says']}"))
+    for j, way in ((0, 1.0), (1, -1.0)):                        # the shoulder has only its low torque back there, and is held to its limit all the same, as gravity bears out where it stands
+        arm, board, _ = ready()
+        board.switch_on()
+        board.follow(lambda t: HOME + way * np.eye(6)[j] * 0.8 * board.about[j]["speed_limit"] * max(0.0, t - 0.2))
+        until(arm, lambda: board.refused, 5.0)
+        goes_wrong(board, "does not stop")
+        limit, r = board.about[j]["limit"][way > 0], watched(board)
+        out.append((r["stood"] and way * (arm.angles()[j] - limit) < 5.0 and f"J{j + 1} was sent past" in r["says"],
+                    f"the path runs past J{j + 1}'s limit, and the leader takes it all the same: stands at {arm.angles()[j]:.1f} degrees, the limit is {limit:.0f}; {r['says']}"))
     arm, board = swinging()
     arm.joints[2].od[0x2301, 0] = 0
     out.append(told("J3 stands still by itself and says all is well", watched(board), "J3 is not where it is sent", 1.5))

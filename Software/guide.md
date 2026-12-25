@@ -43,7 +43,7 @@ The arm stands in a tool's holder, and may hang on to a tool by half. Do not mov
 5. Ask which way and about how far the upper arm is from level. J2 + tips it down in front. Go by smaller steps at the end.
 6. **Nobody puts a hand to the arm while it is on.** When the upper arm looks level, stop: the arm is on its brakes, and the person tries the pin. If it does not slide in, ask which way it is off, set up, switch on weak again, and go a degree or less.
 
-This interface cannot tell the joint yet that this is its zero. The joints' maker, EYOU, has a program that can. The same program is needed when the pin lies past where J2 goes by its own count.
+This interface cannot tell the joint yet that this is its zero. The joints' maker, EYOU, has a program that can.
 
 ## At the end
 
