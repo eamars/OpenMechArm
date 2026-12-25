@@ -1,0 +1,8 @@
+# On the tongue of the gripper's printed body, beside the motor. Its origin is the middle between its two screws, on its underside.
+[[place]]
+room = ["gripper, board", "gripper, board, plug in"]
+frame = "gripper"
+origin = [0.0, -35.3, 32.5]
+x = [1.0, 0.0, 0.0]
+z = [0.0, -1.0, 0.0]
+meant = ["gripper, body"]

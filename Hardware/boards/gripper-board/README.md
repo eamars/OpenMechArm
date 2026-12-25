@@ -1,0 +1,60 @@
+# Gripper's board
+
+One, on the gripper's printed body beside its motor. It says on the tool's CAN line that this tool is the gripper, and it carries a motion sensor where the wrist matters most. Circuit and copper are drawn, and somebody who did not draw them has read both.
+
+## What it does
+
+- **It says who the tool is.** The [pad board](../pad-board/README.md)'s resistor alone cannot tell a gripper from a pad board with a forgotten bridge.
+- **It measures the gripper's motion** 1000 times a second, on the same beat as the other boards.
+- **The motor does not run through it.** Motor and board each have a cable of their own from the pad board. The motor's amperes stay out of this board, and with this board dead the motor still has its power and its line.
+
+## Plug
+
+One, JST GH with 4 pins, at the edge. It latches.
+
+| Pin | Wire, 28 AWG | Hole in the pad board |
+|---|---|---|
+| 1 | 24 V | "+.2A", behind a fuse of 0.2 A that resets itself |
+| 2 | zero | the small "-" beside it |
+| 3 | CAN high | H |
+| 4 | CAN low | L |
+
+- **Looking into the socket with the board underneath,** the order from left to right is +, -, H, L. A plug wired backwards breaks nothing: the board is only silent.
+- **There is no fuse on this board:** it is on the pad board, where the thin wire begins.
+- **There is no 120 Ω here,** as in no tool.
+- **The motor's cable** comes with it: its XT30(2+2) goes into either of the motor's two sockets, the other end into the pad board, power to "+" and "-", CAN to H and L.
+
+## Pins
+
+The same as on the [T board](../t-board/README.md), so the firmware's code for CAN part and motion sensor serves both.
+
+| Pin | For |
+|---|---|
+| GP2, GP3, GP4 | CAN: send, receive, silent (high is silent, and a resistor holds it there) |
+| GP26, GP27, GP28, GP29 | motion sensor (SPI1): clock, data out, data in, select |
+| GP15, GP9 | motion sensor: the beat it samples on; "a sample is ready" |
+| GP14 | a test pad: text from the firmware (UART0, the pin's function 11) |
+
+All others are free.
+
+## What the software has to keep
+
+- **The jaws close at 43 mm/s each at most,** the whole way in a second or more. The springs close them and the motor holds back, so it works as a generator: 1.4 J from fully open. Quicker than that it feeds the 24 V faster than the tool uses it, and the forearm board switches the tool off, at the earliest above 25.9 V. Reckoned with 1 W used by board and motor and 30 % lost on the way, for the bench to settle.
+
+## Room
+
+- **48 x 26 x 1.6 mm, four layers of copper,** all parts on the outer side, none behind. The highest stands about 4 mm over the board.
+- **Two M3 holes, 27 apart.** Two M3 x 10 go into the ribs of the body's tongue.
+- **The motion sensor sits beside one of them.** The body is printed: its swinging is measured with it.
+- **The USB socket looks towards the tool plate.** The first firmware goes in by it on the bench, later ones over CAN. With the arm's 48 V on, only through a USB isolator.
+- Where it goes: [`place.toml`](place.toml).
+
+## Putting it together
+
+- **First the supply, then the module.** Before the module is soldered on, the board gets 24 V from a bench supply set to 0.1 A, and C3 has to show 5 V. A splash of solder at the supply's small parts could otherwise put 24 V on the module.
+- **Measure the motor once, unplugged:** ohms between CAN high and CAN low in its socket. Its manual does not say whether it has a 120 Ω of its own. If it has, the line would have three, one too many, and the one in the motor has to come off.
+
+## Done when
+
+- `python Hardware/boards/check.py gripper-board` passes, and its STEP file sits in the arm's model.
+- A reader who did not draw it has gone through circuit and copper with the data sheets.

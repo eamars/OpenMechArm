@@ -3,4 +3,4 @@
 # Bare metal at 24 V keeps its distance from all other bare metal, so that no crumb or splash of solder bridges it
 (rule "bare 24 V"
 	(constraint clearance (min 0.8mm))
-	(condition "A.Type == 'Pad' && B.Type == 'Pad' && A.NetName == '/TOOL_24V' && B.NetName != '/TOOL_24V'"))
+	(condition "A.Type == 'Pad' && B.Type == 'Pad' && A.NetClass == '24 V' && B.NetClass != '24 V'"))

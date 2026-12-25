@@ -341,6 +341,10 @@
         "pattern": "/TOOL_24V"
       },
       {
+        "netclass": "24 V",
+        "pattern": "/THIN_24V"
+      },
+      {
         "netclass": "earth",
         "pattern": "/EARTH"
       }

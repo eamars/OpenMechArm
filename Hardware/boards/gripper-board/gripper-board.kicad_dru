@@ -1,0 +1,16 @@
+(version 1)
+
+# A splash of solder must not reach the 3.3 V from bare metal at 24 V. The plug's own pins stand 0.65 mm apart
+(rule "bare 24 V"
+	(constraint clearance (min 0.4mm))
+	(condition "A.Type == 'Pad' && A.NetClass == '24 V' && B.Type == 'Pad' && B.NetClass != '24 V' && !A.memberOfFootprint('U2')"))
+
+# Nothing so thin that it burns before the fuse
+(rule "feeds"
+	(constraint track_width (min 0.3mm))
+	(condition "A.NetClass == '24 V' || A.NetName == '+5V'"))
+
+# No hole in a small pad: four layers have theirs open, and it would drink the solder
+(rule "no hole in a pad"
+	(constraint physical_hole_clearance (min 0.05mm))
+	(condition "A.Type == 'Pad' && A.Pad_Type == 'SMD' && B.Type == 'Via' && !A.memberOfFootprint('U2') && !A.memberOfFootprint('L1') && !A.memberOfFootprint('U1')"))

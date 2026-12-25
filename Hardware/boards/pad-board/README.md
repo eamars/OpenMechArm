@@ -16,6 +16,7 @@ The tool's half of the [tool mount](../../../docs/mechanics.md): one round board
 
 - **No bridge must mean a tool that speaks on CAN.** A forgotten or cracked bridge reads the same, and then only the tool's own word tells the two apart. Which tool has which: `arm/buses.toml`.
 
+- **The touch probe's contact takes the place of bridge B:** its two wires are soldered to the bridge's two halves, without closing it. At rest the contact is closed and the wire reads 2.2 kΩ; when the probe touches, or one of its wires breaks, it opens and reads 10 kΩ. So the probe needs a contact that is closed at rest, with no light or circuit of its own across it.
 - **It joins the zero of the tool's CAN line to the return,** by one part of 0 Ω. The arm's side of that line is isolated, so this is the only place where the two meet.
 - **Without this board's resistor there is no 24 V.** So a bare tool plate, or a board with a cracked joint there, stays dead.
 
@@ -26,8 +27,18 @@ The tool's half of the [tool mount](../../../docs/mechanics.md): one round board
 
 ## Putting it together
 
-- **Before it is glued in:** the bridge, then the wires, from the tool's side, soldered on the side of the pads and cut to 0.8 mm there. A cable tie through its two holes takes the pull, head on the tool's side. They leave through the slot.
-- **A tool uses the wires it needs:** 24 V and its return twice each with 18 AWG, earth with 20 AWG to the lug on the plate, CAN high and low. Z is for a tool that isolates its CAN line itself: then the 0 Ω part comes off.
+- **Before it is glued in:** the bridge, then the wires, from the tool's side, soldered on the side of the pads and cut to 0.8 mm there. A cable tie through its two holes takes the pull, head on the tool's side, at the hole beside "E": on the gripper an earth lug lies under the other one. They leave through the slot.
+- **Then three measurements with a meter,** as a bridge of solder at the small holes would not show in use:
+
+| From | To | Has to read |
+|---|---|---|
+| "+" | "+.2A" | 0.3 to 3 Ω. Zero: the fuse is bypassed |
+| "-" | "E" | no connection. Joined, the tool's current would find a way through the arm's metal |
+| "+" | "-" and "E" | no short |
+
+- **A tool uses the wires it needs:** 24 V and its return twice each with 18 AWG, earth with 20 AWG to the lug on the plate, CAN high and low twice each.
+- **A tool's own board gets four thin wires,** from the block of small holes in the middle: "+.2A", the "-" beside it, H and L. A fuse of 0.2 A sits behind that plus, as a thin wire would not stand the 8 A the forearm board lets through. It resets itself once the 24 V has been off, because nobody can change it on a glued-in board. Warm, at 60 °C, it still carries 0.14 A; a board like the gripper's takes about 0.04 (reckoned).
+- **Z is not a return.** It is for a tool that isolates its CAN line itself: then the 0 Ω part comes off.
 - **The pads must stay clean:** no glue, no solder.
 
 ## Before it is ordered

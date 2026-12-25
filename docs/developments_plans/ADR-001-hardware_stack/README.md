@@ -66,7 +66,7 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 | **Forearm board** | 1 | fuses; the tool's 24 V, given only while a tool is there and locked, by circuit; all that a T board senses | trunk; 48 V to the wrist; the converter; CAN C, which ends here; the tool's line; "tool present"; the wrist camera's trigger |
 | **Converter's board** | 1, soldered onto the converter's pins | the capacitors its maker asks for; keeps the converter off until the forearm board lets it run. No processor | 48 V from the forearm board; 24 V and its return back to it, and the wire that lets it run |
 | **Contact block, pad board** | 1, and 1 in each tool | spring pins against gold pads. No processor | as now. One of the three free contacts becomes the tool line's zero volts |
-| **Tool's board** | in each tool with electronics, the gripper too | heater, extruder, probe; says who the tool is; motion sensor | 24 V and the tool's line |
+| **Tool's board** | in each tool with electronics, the gripper too; not in the touch probe, whose contact shows on the wire "tool present" | heater, extruder; says who the tool is; motion sensor | 24 V and the tool's line |
 | **Light piece** | as many as the skin has seats, at known places | three or four lights on a strip | four thin wires, in and out |
 
 **No supply board of ours:** soft start, fuse, diode and braking module are bought parts in the power box, and their failures were tried one by one (`python sim/stop.py`). No board of ours has a part in the emergency stop.
@@ -127,7 +127,7 @@ All of it carries the control board's clock.
 - **On one beat with the pictures:** the same 40 ms beat that the cameras' pulses come from sets when the sensors sample. It is just the shortest beat this sensor takes.
 - **How it is held:** beside one of the board's screws, and what the board stands on shakes at 300 a second or more by itself. That is six times the fastest shaking we want to see, so it adds 3 % to a reading at most. Metal does that, and so does a short printed piece that sags 0.003 mm at most under the board's weight.
 - **How it sits on its link is found by the arm itself,** after assembly and after each repair: ten still poses, far apart, and gravity gives its direction and its offsets (`python docs/developments_plans/ADR-001-hardware_stack/still-poses.py`). Not on the base and the shoulder, as gravity never turns there: they show changes of tilt only. Which way the shoulder's faces comes from one swing of J1.
-- **The gripper needs a small board for it.** Today its motor hangs straight on the tool's plug, so the wrist, where it matters most, would have no sensor in just the jobs that are trained.
+- **The gripper has a small board for it** ([`gripper-board`](../../../Hardware/boards/gripper-board/README.md)). Its motor speaks on the tool's line by itself, but without the board the wrist, where it matters most, would have no sensor in just the jobs that are trained.
 - **The lights as marks:** at least four on each link that the mast's camera can see, not in one row, 30 mm or more apart. The angles already say within millimetres where each has to be, so none is mistaken for its neighbour.
 
 ## 5. New ground, and how each piece is proven without hardware
