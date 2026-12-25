@@ -3,7 +3,7 @@
 Run:  python CAD/bought/write_steps.py          (seconds). Then bought_fusion.py puts them into the arm's assembly.
 
 What is always on the arm goes into one file for each section it rides on, and the screws into another, so that Fusion takes each
-in within the five minutes its connection waits (some 8 seconds a shape; each of our own boards is one, with its parts' colours); then one for each tool, camera, the slip ring and our own boards. What would be longer than LONGEST goes on in a second file, "... more". What stands beside the arm (BENCH) is not
+in within the five minutes its connection waits (some 8 seconds a shape; each of our own boards is one, with its parts' colours); then one for each tool, camera and our own boards. What would be longer than LONGEST goes on in a second file, "... more". What stands beside the arm (BENCH) is not
 in the CAD, only in the simulator. All in the arm's own frame, zero pose. Each shape keeps its name; a wire is a chain of rods under one name.
 """
 
@@ -38,7 +38,7 @@ import solids  # noqa: E402
 import stamp  # noqa: E402
 
 # file -> what is fitted. What is there without it goes into one of ALWAYS. The hotend here is only an outline for the simulator
-FILES = {"tool plate": {"tool plate"}, "wired camera": {"wired camera"}, "slip ring": {"slip ring"},
+FILES = {"tool plate": {"tool plate"}, "wired camera": {"wired camera"},
          "boards": {"boards"}}
 BENCH = ("fixed camera", "power box", "emergency stop", "hold-to-run", "controller")
 ALWAYS = {"on the base": ("bench",), "on the shoulder": ("J1",), "on the upper arm": ("J2",), "on the forearm": ("J3",),

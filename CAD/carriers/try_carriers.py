@@ -51,7 +51,11 @@ SCREWS_IN = {part: things for part, things, _ in SCREWS.values()}
 ON_FAN = "hotend board holder"
 # wire holds: whose threads (None = it lies loose in the metal under a strap), the things of arm/bought.toml that lie on them; the line the wires take through it
 # and their bundle; the ties, each as its middle, the way it goes through its slot, and the way the wires lie
-HOLDS = {"wire clamp base": ("base plate", ("wire clamp, base, ear 1", "wire clamp, base, ear 2"), [[-40.0, 0.0, 18.5], [-24.36, 0.0, 18.5], *cf._arc(cf.DIP["over"], cf.DIP["r"], 90.0, 90.0 - cf.DIP["angle"])[1:],
+HOLDS = {"wire clamp bench trunk": ("base plate", ("wire clamp, trunk past the control board, foot",), [[-145.0, -67.0, 19.6], [-110.0, -67.0, 19.6]], cf.BUNDLE["J1"],
+                                    [leg for x in cf.TRUNK["ties"] for leg in (((x, -72.7, 24.2), (0, 0, 1), (1, 0, 0)), ((x, -61.4, 12.9), (0, 1, 0), (1, 0, 0)))]),
+         "wire clamp bench cables": ("base plate", ("wire clamp, control board",), [[-155.0, 89.0, 21.6], [-128.0, 89.0, 21.6]], 4.5,
+                                     [((x, 89.0, 17.1), (0, 1, 0), (1, 0, 0)) for x in cf.CABLES["ties"]]),
+         "wire clamp base": ("base plate", ("wire clamp, base, ear 1", "wire clamp, base, ear 2"), [[-40.0, 0.0, 18.5], [-24.36, 0.0, 18.5], *cf._arc(cf.DIP["over"], cf.DIP["r"], 90.0, 90.0 - cf.DIP["angle"])[1:],
                              *cf._arc(cf.DIP["under"], cf.DIP["r"], 270.0 - cf.DIP["angle"], 360.0)[1:], [cf.DIP["x"], 0.0, 26.0]], cf.BUNDLE["J1"], [((14.2, 0.0, z), (0, 1, 0), (0, 0, 1)) for z in cf.CLAMP_BASE["ties"]]),
          "wire saddle shoulder": (None, (), [[0.0, 0.0, 128.0], *cf._arc((8.0, 131.9), 8.0, 180.0, 90.0), [22.0, 0.0, 139.9]], cf.BUNDLE["J1"],
                                   [((x + 1.5, 0.0, 134.8), (0, 1, 0), (1, 0, 0)) for x, _ in cf.SADDLE_TIES]),

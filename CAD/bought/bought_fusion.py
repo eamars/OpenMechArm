@@ -23,7 +23,7 @@ import looks_fusion as looks  # noqa: E402
 import parts_fusion as pf  # noqa: E402
 
 ATTR = "bought"
-OPTIONS = ("tool plate", "wired camera", "slip ring", "boards")
+OPTIONS = ("tool plate", "wired camera", "boards")
 
 
 def _files():

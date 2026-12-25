@@ -3,7 +3,7 @@
 Run:  python CAD/room.py          (well under a minute)
 
   place    nothing bought cuts into a drawn part, a joint, a screw head or another bought thing, and nothing hangs in the air.
-           With each tool, camera and slip ring. Wires too: they may only run into plugs, clamps and boards
+           With each tool and camera. Wires too: they may only run into plugs, clamps and boards
   plugs    each plug on a joint's back comes straight out with the covers off, its neighbours still in; with the
            covers on, its wires have the room they need behind it to turn away. One without a latch has its wire held within 30 mm
   mount    with the lock ring turned open a tool comes straight off the flange; with it shut the ring holds all three screws
@@ -43,7 +43,7 @@ SEE = {"gripper": ("gripper", [(0.0, 0.0, 121.0), (8.0, 0.0, 116.0), (0.0, 0.0, 
 VIEW = .8               # of the way from the middle of the picture to its edge, sideways and upwards
 CUTS = .5               # mm³: less is a touch
 WIRES_ENTER = ("plug", "trunk T", "wire clamp", "wire saddle", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "room for its lugs", "contact block", "cable tie, ",
-               "slip ring", "wires")      # by their names
+               "wires")      # by their names
 FOOT, ROOM = ", standoff", ", room for "       # what a board stands on; what is only kept free
 HELD = .3               # mm: nearer than this counts as standing on it
 TIED = 30.0             # mm along its wire: a plug without a latch, hung on more wire than this, shakes loose

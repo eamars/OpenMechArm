@@ -34,11 +34,11 @@ import placing  # noqa: E402
 import screws  # noqa: E402
 import wiring  # noqa: E402
 
-OPTIONS = ("tool plate", "gripper", "moving fingers", "hotend", "wired camera", "slip ring", "boards")
+OPTIONS = ("tool plate", "gripper", "moving fingers", "hotend", "wired camera", "boards")
 AS_DRAWN = ("wired camera", "boards")
 HOLES = {"J1": dims.PHU20_CABLE_HOLE, "J2": dims.PHU20_CABLE_HOLE, "J3": dims.ELBOW_CABLE_HOLE} | dict.fromkeys(("J4", "J5", "J6"), dims.CABLE_HOLE)   # over each bore
 FITTINGS = ((), ("tool plate", "wired camera"), ("gripper", "wired camera"), ("hotend",), ("hotend", "wired camera"),
-            ("slip ring",), ("boards",), ("boards", "gripper", "wired camera"), ("boards", "hotend", "wired camera"))    # what is ever fitted together
+            ("boards",), ("boards", "gripper", "wired camera"), ("boards", "hotend", "wired camera"))    # what is ever fitted together
 
 # the first word that fits gives the colour, in Fusion and in the simulator
 COLOURS = [("carrier", (.95, .85, .2)), ("cap over", (.75, .75, .78)), ("camera", (.2, .45, .9)), ("sensor", (.3, .8, .3)), ("plug, cap", (.95, .85, .2)), ("plug", (.95, .55, .1)),

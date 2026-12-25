@@ -2,7 +2,7 @@
 
     xml = build_xml()            # the model as MuJoCo's XML text
     model, data = load_model()   # the same, loaded
-    load_model(fitted={"hotend"})    # with a tool, camera or slip ring of arm/bought.toml fitted
+    load_model(fitted={"hotend"})    # with a tool or camera of arm/bought.toml fitted
     load_model(skin="off")           # the printed skin: "seen" (left out, that is it), "touched" as well, or "off"
 
 What is in the model:

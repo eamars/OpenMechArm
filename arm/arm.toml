@@ -267,6 +267,14 @@ name = "plug plate"
 material = "ABS"
 step = "carriers/plug-plate"
 [[tool_part]]
+name = "wire clamp bench trunk"
+material = "ABS"
+step = "carriers/wire-clamp-bench-trunk"
+[[tool_part]]
+name = "wire clamp bench cables"
+material = "ABS"
+step = "carriers/wire-clamp-bench-cables"
+[[tool_part]]
 name = "wire clamp base"
 material = "ABS"
 step = "carriers/wire-clamp-base"

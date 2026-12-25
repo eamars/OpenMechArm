@@ -4,10 +4,7 @@
 things = ["stop ring 1", "stop ring 2", "stop ring 3", "stop ring 4"]
 by = "on their screws' threads, glued to the part"
 [[held]]
-things = ["slip ring", "slip ring, holder"]
-by = "their flange, which has two screws"
-[[held]]
-things = ["wire clamp, base", "wire clamp, base, foot", "wire clamp, base, lip"]
+things = ["wire clamp, base", "wire clamp, base, foot", "wire clamp, base, lip", "wire clamp, trunk past the control board"]
 by = "its two ears, a screw each"
 [[held]]
 things = ["trunk T, shoulder"]

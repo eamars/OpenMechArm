@@ -36,18 +36,18 @@ def on_upper_arm(step, side):
 
 MOUNTS = [
     # the base plate, 12 thick, on the bench: every hole goes right through, so that it is drilled and tapped from one side
-    ("base plate", ["wire clamp, base plate"], "M3", BASE_M3, 6.0, DOWN, [(-95.0, -25.0, 12.0), (-95.0, 25.0, 12.0)]),
+    ("base plate", ["spare: under the control board"], "M3", BASE_M3, 6.0, DOWN, [(-95.0, -25.0, 12.0), (-95.0, 25.0, 12.0)]),
     ("base plate", ["earth lug, base plate"], "M3", BASE_M3, 9.2, DOWN, [(-142.0, -70.0, 12.0)]),
     ("base plate", ["trunk T, base", "T board, base", "T board, base, standoff 1"], "M3", BASE_M3, 6.0, DOWN, [(55.0, -19.0, 12.0)]),
     ("base plate", ["trunk T, base", "T board, base", "T board, base, standoff 2"], "M3", BASE_M3, 6.0, DOWN, [(55.0, 19.0, 12.0)]),
-    ("base plate", ["wire clamp, base, ear 1", "slip ring, holder's flange"], "M3", BASE_M3, 6.0, DOWN, [(0.0, -25.0, 12.0)]),
-    ("base plate", ["wire clamp, base, ear 2", "slip ring, holder's flange"], "M3", BASE_M3, 6.0, DOWN, [(0.0, 25.0, 12.0)]),
+    ("base plate", ["wire clamp, base, ear 1"], "M3", BASE_M3, 6.0, DOWN, [(0.0, -25.0, 12.0)]),
+    ("base plate", ["wire clamp, base, ear 2"], "M3", BASE_M3, 6.0, DOWN, [(0.0, 25.0, 12.0)]),
     ("base plate", ["control board, standoff 1"], "M3", BASE_M3, 9.0, DOWN, [(-143.0, -56.0, 12.0)]),
     ("base plate", ["control board, standoff 2"], "M3", BASE_M3, 9.0, DOWN, [(-143.0, 56.0, 12.0)]),
     ("base plate", ["control board, standoff 3"], "M3", BASE_M3, 9.0, DOWN, [(-76.0, -56.0, 12.0)]),
     ("base plate", ["control board, standoff 4"], "M3", BASE_M3, 9.0, DOWN, [(-76.0, 56.0, 12.0)]),
     ("base plate", ["wire clamp, control board"], "M3", BASE_M3, 6.0, DOWN, [(-141.0, 85.0, 12.0), (-141.0, 93.0, 12.0)]),
-    ("base plate", ["wire clamp, trunk past the control board"], "M3", BASE_M3, 6.0, DOWN, [(-131.0, -76.5, 12.0), (-124.0, -76.5, 12.0)]),
+    ("base plate", ["wire clamp, trunk past the control board, foot"], "M3", BASE_M3, 6.0, DOWN, [(-131.0, -76.5, 12.0), (-124.0, -76.5, 12.0)]),
     ("base plate", ["base camera post, open side"], "M3", BASE_M3, 6.0, DOWN, [(-6.0, -141.0, 12.0), (22.0, -141.0, 12.0)]),
     ("base plate", ["base camera post, upper arm's side"], "M3", BASE_M3, 6.0, DOWN, [(-14.0, 141.0, 12.0), (14.0, 141.0, 12.0)]),
     ("base plate", ["spare: a camera seat, front or rear corner"], "M3", BASE_M3, 6.0, DOWN, [(x, y, 12.0) for x, y in ((141.0, -142.0), (141.0, -106.0), (141.0, 106.0), (141.0, 142.0))]),

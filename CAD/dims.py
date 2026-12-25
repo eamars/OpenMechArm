@@ -277,7 +277,7 @@ TOP_PLATE = 124.0           # square
 BASE_SEAT = 5.0             # wall under the base joint's ring: M3 x 10, their heads on the flat top
 TOP_POCKET = 10.0           # depth of the pocket that centres its ring. The plate is both together, 15 thick: all of it is cut from below
 TOP_CORNER, PLATE_CORNER = POST_D / 2, 15.0     # radius of the two plates' corners
-CABLE_ENTRY_D = 40.0        # hole in the base plate under the base joint: the cable's way in, and room for a slip ring
+CABLE_ENTRY_D = 40.0        # hole in the base plate under the base joint: the cable's way in, and the wire clamp's foot
 POST_SCREW_HOLE, POST_TAP_DEEP, POST_HEAD_BORE, POST_HEAD_SINK = 9.0, 25.0, 15.0, 8.5    # M8 x 25 at both ends of a post: 10 mm in it on
                             # top, their heads on the top plate; 21 in it below, their heads sunk under the base plate
 HOLD_DOWN_HOLE = 9.0        # M8 through the bench
