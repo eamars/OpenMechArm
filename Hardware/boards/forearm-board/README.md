@@ -57,7 +57,7 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 | touching 24 or 48 V | above it | off, and a fault |
 
 - **It never comes back by itself.** The window only allows. Then the firmware has to ask, and it has to ask anew after every loss. A part that remembers does this, not the program: "on" and "off" are a pin each, and while the processor starts anew neither says anything. When the board's own supply comes up, that memory starts at "off".
-- **It goes off twice:** switch and converter. The memory holds the switch; the converter asks the memory and the window, each by itself. So no single broken part among them leaves 24 V on open contacts.
+- **It goes off twice:** switch and converter. The memory holds the switch; the converter asks the memory and the window, each by itself. So a memory that is stuck, or a switch that fails shut, leaves no 24 V on open contacts. Should the window itself die while a tool is on, the firmware is the second guard: it reads the wire by a way of its own.
 - **It goes off before a contact parts.** The ring's switch opens within its first 5°, and the tool still sits firm for the other 25. In that time two resistors empty the tool too, so that no spark meets powder on the bench: below 5 V within 0.13 s.
 - **It comes on softly,** so that a tool with a large capacitor does not look like a short. **1000 µF is the most a tool may have.**
 - **It holds 11 A, 9.6 at least,** and a tool may take 8.3. Too much for 9 to 30 ms, and it is off until the firmware says "off" and "on" again.
@@ -93,6 +93,7 @@ The pins are those of the T board, with these five in place of its one "ready" a
 
 - **Before "on":** the wire has read the same tool for 50 ms.
 - **After "on":** the tool has its 24 V within 0.6 s. If not within 1 s, it is a short or a blown fuse: "off", and tell the computer.
+- **"Off" as soon as input 2 leaves the tool's range,** although the circuit does the same. This is what helps when the circuit's window is broken.
 - **After a loss:** at least 1.5 s of "off" before the next "on". The switch forgets no sooner.
 - **At its own start** it leaves the 24 V as they are.
 - **Now and then, with no tool on,** it asks for "on" for 1 ms and then "off". GP13 has to stay low: if not, the part that forbids it is broken, and the computer is told. The converter needs 120 ms to start, so no 24 V appear.
