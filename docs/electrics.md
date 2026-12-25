@@ -145,8 +145,8 @@ Which boards there are, what each does and in which order they come: [ADR-001](d
 
 ![The room kept for each board](pictures/board-budgets.svg)
 
-**The forearm board has no shape yet.** The forearm leaves it all the room there is, 131 x 92 x 40 mm, over the converter and the wires, 30 mm off the bar on four standoffs, 95 x 69 mm apart. The two at J4's side stand 10 mm outside that room, so the board has an ear at each of those corners. The wires
-are clamped to the bar, not to the board. The converter's pins end below that room, so they get a small board of their own or stiff wires up.
+**The [forearm board](../Hardware/boards/forearm-board/README.md) uses all the room the forearm leaves it,** 131 x 92 x 40 mm, over the converter and the wires, 30 mm off the bar on four standoffs, 95 x 69 mm apart. The two at J4's side stand 10 mm outside that room, so the board has an ear at each of those corners. Its edges stand back where wires come round them from behind: at the upper edge all that comes from the elbow and goes to the tool, at the lower edge the converter's, and at J4's side the wrist's 48 V. The wires
+are clamped to the bar, not to the board. The converter's pins end below that room, so they have a [small board of their own](../Hardware/boards/converter-board/README.md).
 
 **What a circuit must respect**
 

@@ -64,6 +64,7 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 | **Control board** | 1, behind the arm on the base plate | streams to the joints, stops the arm, keeps the clock. A second processor on it listens, and makes the first one mute when it goes wrong | USB and a serial line to the Jetson; its own feed from the Jetson's supply; CAN A, B, C; four signals from the power box; triggers of the low cameras and the mast's |
 | **T board** | 3 alike: J1, J2, J3 | branches the trunk to the joint; senses motion, warmth, volts and amps; lights | trunk in, on and to the joint; CAN C in and out; lights; two temperature sensors; a fan; a camera's trigger |
 | **Forearm board** | 1 | fuses; the tool's 24 V, given only while a tool is there and locked, by circuit; all that a T board senses | trunk; 48 V to the wrist; the converter; CAN C, which ends here; the tool's line; "tool present"; the wrist camera's trigger |
+| **Converter's board** | 1, soldered onto the converter's pins | the capacitors its maker asks for; keeps the converter off until the forearm board lets it run. No processor | 48 V from the forearm board; 24 V and its return back to it, and the wire that lets it run |
 | **Contact block, pad board** | 1, and 1 in each tool | spring pins against gold pads. No processor | as now. One of the three free contacts becomes the tool line's zero volts |
 | **Tool's board** | in each tool with electronics, the gripper too | heater, extruder, probe; says who the tool is; motion sensor | 24 V and the tool's line |
 | **Light piece** | as many as the skin has seats, at known places | three or four lights on a strip | four thin wires, in and out |
@@ -144,6 +145,6 @@ None of the owner's boards so far runs at 48 V, stops a motor, or speaks CAN fro
 
 ## In which order
 
-The [T board](../../../Hardware/boards/t-board/README.md) came first, as it is the simplest and we need three: it is laid out, reviewed and fits. Then the [control board](../../../Hardware/boards/control/README.md), laid out, reviewed and fitting as well. After them the forearm board with contact block and pads, the light piece, the tools' boards.
+The [T board](../../../Hardware/boards/t-board/README.md) came first, as it is the simplest and we need three: it is laid out, reviewed and fits. Then the [control board](../../../Hardware/boards/control/README.md), laid out, reviewed and fitting as well. After them the forearm board with the [converter's small board](../../../Hardware/boards/converter-board/README.md), contact block and pads, the light piece, the tools' boards.
 
 Every figure's source, and the pin table: [`facts.md`](facts.md).
