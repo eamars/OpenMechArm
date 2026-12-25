@@ -1,0 +1,68 @@
+# The two motors weighed against the PHU20 in this folder's README, as entries for arm/joints.toml.
+# To run the sums again: append both to a copy of arm/joints.toml, name one at J2 in arm/arm.toml, and run arm/sizing.py and sim/dynamics.py.
+# From EYOU's spec sheet v1.15, user manual v1.27 (tables 3-3, 3-4, 3-9), and its drawings A05 (plain) and A03 (F). The keys are explained in arm/joints.toml.
+# Guessed: bearing_tilt, scaled from the PHU20's own guess.
+
+[PHU25H-110-101]
+sku = "candidate"
+model_axis = [0.0, -1.0, 0.0]
+model_output_face = [0.0, -92.0, 0.0]
+threads = {ring = [16.0, 24.0], output = [14.0, 22.0]}
+ring_d = 110.0
+ring_long = 4.5
+out_d = 85.0
+body_d = 109.5              # for 53 mm behind the ring's face, then 89.5
+ring_to_output = 16.0
+body_len = 78.0
+back_out = 3.7
+seat_d = 85.0
+seat_from = 4.4
+bore_d = 13.0
+rear_room = 35.0
+mass_no_brake = 2.42
+mass_brake = 2.61
+rated_speed = 120.0
+peak_speed = 216.0
+rated_torque = 84.0
+peak_torque = 194.0
+momentary_torque = 351.0
+bending_moment = 243.0
+radial_load = 3909.0
+axial_load = 3909.0
+stiffness = 46000.0
+rotor_inertia = 2.570
+bearing_tilt = 440000.0
+bearing_static = 36500.0
+bearing_pitch_d = 85.0
+
+[PHU25H-110-F-100]
+sku = "candidate"
+model_axis = [0.0, -1.0, 0.0]
+model_output_face = [0.0, -104.0, 0.0]
+threads = {ring = [16.0, 24.0], output = [0.0, 8.0]}
+ring_d = 110.0
+ring_long = 4.5
+out_d = 85.0
+body_d = 109.5              # for 65 mm behind the ring's face, then 89.5
+ring_to_output = 16.0       # eight screw heads stand 6 mm further out
+body_len = 90.0
+back_out = 3.7
+seat_d = 85.0
+seat_from = 0.5
+bore_d = 13.0
+rear_room = 35.0
+mass_no_brake = 2.95
+mass_brake = 3.14
+rated_speed = 120.0
+peak_speed = 216.0
+rated_torque = 84.0
+peak_torque = 194.0
+momentary_torque = 351.0
+bending_moment = 156.0
+radial_load = 3535.0
+axial_load = 3535.0
+stiffness = 46000.0
+rotor_inertia = 2.520
+bearing_tilt = 170000.0
+bearing_static = 15100.0
+bearing_pitch_d = 62.0
