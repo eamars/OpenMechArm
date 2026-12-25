@@ -93,6 +93,12 @@ def shaking(name, part, things, board):
     return float(np.linalg.eigvalsh((give + give.T) / 2).max()) * HANGS * 9.81
 
 
+def by_itself(sag):
+    """How often a second a board shakes by itself that sags so many mm, and the share that adds to a shaking of SEEN a second."""
+    shakes = math.sqrt(9810.0 / sag) / (2 * math.pi)
+    return shakes, 1 / (1 - (SEEN / shakes) ** 2) - 1
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     there, bad = {s["name"]: (s, p) for s, p in solids.bought({"boards"})}, 0
@@ -105,9 +111,9 @@ def main() -> int:
             board = there[board][0]
             wrong += outline(name, shape, there) + screws(shape, part, things, board)
             sag = shaking(name, part, things, board)
-            shakes = math.sqrt(9810.0 / sag) / (2 * math.pi)
-            adds = 1 / (1 - (SEEN / shakes) ** 2) - 1
-            line += f"; its board sags {1000 * sag:.1f} µm and shakes at {shakes:.0f} a second by itself, which adds {100 * adds:.1f} % to a shaking of {SEEN:.0f} a second"
+            shakes, adds = by_itself(sag)
+            line += f"; its board sags {1000 * sag:.1f} µm and shakes at {shakes:.0f} a second by itself, which adds {100 * adds:.1f} % to a shaking of {SEEN:.0f} a second. " \
+                    "With a print a fifth softer than reckoned: {:.0f} a second and {:.1f} %".format(*(k * v for k, v in zip((1, 100), by_itself(sag / 0.8))))
             if adds > ADDS:
                 wrong.append(f"it is too soft: {100 * ADDS:.0f} % at most")
         else:

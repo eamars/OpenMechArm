@@ -3,8 +3,8 @@
 Run:  python arm/bom.py
 
 One line of BOM.csv is one exact product under one SKU. Its last column, "drawn as", says which drawn part or which shapes of
-the simulation it stands for: a name counts for all that start with it. This checks that everything drawn has its line and
-every line's shapes exist, that the motors are those of arm/arm.toml, that the screws are as many as CAD/fasteners.py counts
+the simulation it stands for: a name counts for all that start with it. This checks that everything drawn has its line,
+every line's shapes exist, what is made or printed has a drawing or says that it has none, that the motors are those of arm/arm.toml, that the screws are as many as CAD/fasteners.py counts
 with a quarter more to buy, and that the wires are as long as arm/wiring.py cuts them. Then it says what has no product yet.
 "to buy" is the number to type in the shop: where the unit is "pack of 100", it counts packs.
 """
@@ -86,6 +86,8 @@ def check(bom):
             bad.append(f"{r['sku']}: the state '{r['state']}' is none of: {', '.join(STATES)}")
         elif r["state"] not in ("later", "here") and comes(r) < float(r["on the arm"]):
             bad.append(f"{r['sku']}: {comes(r):g} to buy, {r['on the arm']} on the arm")
+        if r["how"] not in ("buy", "own board") and r["state"] in ("drawn", "drawing not released", "ordered") and not any(n.endswith(".step") for n in drawn_as(r)):
+            bad.append(f"{r['sku']} is made or printed and counts as drawn ('{r['state']}'), and has no STEP file")
         if r["state"] in ("picked", "in the cart", "ordered") and r["how"] == "buy" and not (r["listing or product"] and r["option to pick, in the shop's words"] and r["link"]):
             bad.append(f"{r['sku']} is {r['state']} without its listing, option and link")
 
