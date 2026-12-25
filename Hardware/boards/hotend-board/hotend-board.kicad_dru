@@ -1,0 +1,28 @@
+(version 1)
+
+# A splash of solder must not take 24 V to the 3.3 V. The parts' own legs stand nearer
+(rule "bare 24 V"
+	(constraint clearance (min 0.35mm))
+	(condition "A.Type == 'Pad' && B.Type == 'Pad' && (A.NetClass == '24 V' || A.NetClass == 'Heater') && B.NetClass != '24 V' && B.NetClass != 'Heater' && B.NetName != 'GND' && !A.memberOfFootprint('U2') && !A.memberOfFootprint('U7') && !A.memberOfFootprint('Q1')"))
+
+# The same for holes, which stand open under the mask's edge: near the supply's bare pads, and near the plugs' pins, which are soldered by hand
+(rule "holes near 24 V"
+	(constraint clearance (min 0.3mm))
+	(condition "A.Type == 'Pad' && B.Type == 'Via' && (A.NetClass == '24 V' || A.NetClass == 'Heater' || A.NetName == '/SW') && B.NetClass != '24 V' && B.NetClass != 'Heater' && B.NetName != 'GND' && B.NetName != '/SW' && !A.memberOfFootprint('U7')"))
+(rule "holes near the plugs' pins"
+	(constraint clearance (min 0.4mm))
+	(condition "A.Type == 'Pad' && B.Type == 'Via' && B.NetName != 'GND' && (A.memberOfFootprint('J1') || A.memberOfFootprint('J2') || A.memberOfFootprint('J3'))"))
+(rule "tracks near the plugs' pins"
+	(constraint clearance (min 0.4mm))
+	(condition "A.Type == 'Pad' && B.Type == 'Track' && B.NetClass == 'Default' && (B.Layer == 'F.Cu' || B.Layer == 'B.Cu') && (A.memberOfFootprint('J1') || A.memberOfFootprint('J2') || A.memberOfFootprint('J3'))"))
+(rule "holes near the motor's wires"
+	(constraint clearance (min 0.3mm))
+	(condition "A.NetClass == 'Coils' && A.Type != 'Pad' && B.Type == 'Via' && B.NetClass != 'Coils' && B.NetClass != '24 V' && B.NetName != 'GND'"))
+
+# Nothing so thin that it burns before the forearm board switches off, or gets warm for good
+(rule "feeds"
+	(constraint track_width (min 0.25mm))
+	(condition "A.NetClass == '24 V' || A.NetClass == 'Coils' || A.NetClass == 'Fans' || A.NetName == '+5V'"))
+(rule "heater"
+	(constraint track_width (min 0.8mm))
+	(condition "A.NetClass == 'Heater' && !A.intersectsArea('reading only')"))

@@ -194,6 +194,7 @@ def fits(folder, name, path):
         rooms = {s["name"]: pieces for f in fittings for s, pieces in solids.bought(f) if s["name"] in place["room"]}
         if set(place["room"]) - set(rooms):
             raise RuntimeError(f"arm/bought.toml has no {', '.join(sorted(set(place['room']) - set(rooms)))}")
+        fittings = [f for f in fittings if set(place["room"]) <= {s["name"] for s, _ in solids.bought(f)}]      # a tool's board never meets another tool
         for n, s in moved:
             left = s
             for pieces in rooms.values():

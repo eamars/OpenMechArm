@@ -1,0 +1,8 @@
+# Behind the extruder's motor, its outer side away from it. Its origin is the board's middle, on the side towards the motor.
+[[place]]
+room = ["hotend, power board"]
+frame = "nozzle"
+origin = [-7.0, -44.5, -29.95]
+x = [1.0, 0.0, 0.0]
+z = [0.0, -1.0, 0.0]
+meant = ["hotend, power board, holder"]

@@ -96,14 +96,14 @@ resistor across it. The forearm board allows 24 V only while it reads a resistor
 The switch opens within the ring's first 5°, while the tool still sits firm. So the power is off before any contact parts, and no spark meets powder on the bench. The 24 V never comes back by itself.
 
 **A change:** ring open, 24 V gone, tool off, next tool on, ring shut. The controller switches the 24 V on, softly; the tool gives its number on CAN; the controller loads its weight, tip and limits, and refuses
-an unknown one. The joints' 48 V is never touched. If the line opens while the arm works, the controller stops it. With the ring open or no tool on, the arm moves only at the slow speed of [`safety.md`](safety.md).
+an unknown one. The joints' 48 V is never touched. If the line opens while the arm works, the controller stops it. With the ring open or at a holder the arm moves only at the slow speed of [`safety.md`](safety.md). Without a tool it may go faster only on a path the simulator has tested, as always.
 
 **What every tool keeps to, now and later:**
 
 | | |
 |---|---|
 | Back half | the tool plate, the same for all, with its three balls, three shoulder screws and one board with pads. In its front four M6 of ISO 9409-1-50-4-M6, so that a bought tool screws on |
-| Weight | at most 3.3 N·m at the mount: 3 kg with its middle 100 mm out, 1.1 kg at 300 mm (`python arm/tool_limits.py`) |
+| Weight | at most 2.6 kg with its middle 100 mm out, which the shoulder sets, and 1.1 kg at 300 mm, which the mount sets with 3.3 N·m (`python arm/tool_limits.py`) |
 | Power | 24 V, 200 W, and 1000 µF at most across it: with more it does not come on, and it is not empty before the contacts part. More watts only with a supply of its own |
 | Data | CAN, 1 Mbit/s, no 120 Ω, silent when without power. A tool that needs USB would need the free contacts and a cable through three joints |
 | Identity | its own number on CAN, or a resistor |
@@ -114,6 +114,7 @@ an unknown one. The joints' 48 V is never touched. If the line opens while the a
 - **Opened with the arm in the air, the tool falls.** The ring has to be pressed over an edge first; a hand holds the tool.
 - **A hot hotend is not taken off:** its fan would stop with it. The controller calls it free only below 50 °C.
 - **Gripper first** (owner): our own ([`mechanics.md`](mechanics.md)). Its motor takes the tool's 24 V and speaks on the tool's CAN line, by a cable of its own from the pad board. Beside it sits a [small board](../Hardware/boards/gripper-board/README.md) that says who the tool is and carries the motion sensor. The jaws take a second or more to close: the springs push the motor, and what it gives back must not lift the 24 V. When the power goes, springs hold what it has, a filled cup too.
+- **The hotend has a board of its own** ([`hotend-board`](../Hardware/boards/hotend-board/README.md)) for heater, extruder, fans, sensor and motion sensor; one cable with 24 V and CAN goes to it. The heater has a switch in each wire. One of them opens by itself when the firmware hangs or the sensor reads over 320 °C, and both are tried before every heating.
 - **The hotend sits 65° off the flange's axis** (tried with the toolhead's outline, 2026-12-25). Between 62° and 72° the nozzle reaches the whole plate, upright and leaning up to 30°. At 90°, straight off a flat plate, only 6 or 7 of 20 leaning test rings can be printed; on the axis, turning J6 only spins the nozzle, and leaning asks J4 for impossible speeds. So a bracket tilts the toolhead by 25° against the tool plate. A nozzle leaning 30° needs 10 mm of print under it first, or its duct touches the plate.
 
 ## Cameras
@@ -139,7 +140,7 @@ Each board is a KiCad project in its own folder under `Hardware/boards/`, design
 Which boards there are, what each does and in which order they come: [ADR-001](developments_plans/ADR-001-hardware_stack/README.md), section 2.
 
 - **Every board that does something has a processor,** a small module soldered onto a base board that carries the CAN part, the supply and the plugs. None on the contact block and the pads. On the arm and in the tools each of them has a motion sensor too (owner, 2026-12-25), beside a screw that goes into metal.
-- **The room for each** is drawn as a block in `arm/bought.toml` (fitted = "boards"). The [T board](../Hardware/boards/t-board/README.md) is laid out and fits its room at all three joints. So is the [control board](../Hardware/boards/control/README.md), behind the arm. The others follow.
+- **The room for each** is drawn as a block in `arm/bought.toml` (fitted = "boards"). All are laid out and fit their rooms, the [T board](../Hardware/boards/t-board/README.md) at all three joints and the [control board](../Hardware/boards/control/README.md) behind the arm among them. Only the [light piece](../Hardware/boards/light-piece/README.md) has no place yet: the skin has no seats for it.
 - **Lights** sit in the skin and are wired to the board in that part of the arm.
 - **The bought braking module stays,** and with it the rest of the power box.
 

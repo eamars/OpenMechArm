@@ -410,6 +410,24 @@ supply = true
 nets = ["gripper-board TOOL_24V"]
 here = [0, 60]
 there = [24, 60]
+[carries."24 V, for the hotend"]        # its capacitors and its motor's driver
+nets = ["hotend-board TOOL_24V"]
+here = [0, 35]
+there = [24, 60]
+[carries."heater, fan or motor, fed"]   # what hangs on it takes the 24 V and gives nothing
+nets = ["HEATER_PLUS", "FAN1_PLUS", "FAN2_PLUS", "COIL_A1", "COIL_A2", "COIL_B1", "COIL_B2"]
+here = [24, 28]
+there = [0, 28]
+supply = true
+[carries."heater or fan, its return"]
+nets = ["HEATER_MINUS", "FAN1_MINUS", "FAN2_MINUS"]
+here = [24, 28]
+there = [0, 28]
+low = true
+[carries."hotend's sensor"]
+nets = ["SENSOR"]
+here = [3.3, 3.6]
+there = [0, 5]
 [carries."converter may run"]
 nets = ["CONV_RUN"]
 here = [5, 60]
@@ -514,6 +532,22 @@ missed = "no tool gets its 24 V"
 name = "gripper's board"
 on = ["gripper-board J1"]
 missed = "the gripper does not say who it is"
+[[socket]]
+name = "24 V and CAN, hotend"
+on = ["hotend-board J1"]
+missed = "the hotend does not say who it is, and stays cold"
+[[socket]]
+name = "hotend's heater"
+on = ["hotend-board J3"]
+missed = "the test before heating finds no heater"
+[[socket]]
+name = "extruder's motor"
+on = ["hotend-board J2"]
+missed = "the extruder stands still"
+[[socket]]
+name = "hotend's fans and sensor"
+on = ["hotend-board J4"]
+missed = "the sensor reads as a broken wire, and nothing is heated"
 [[socket]]
 name = "joint's safety line"
 plug = "GH 1.25"

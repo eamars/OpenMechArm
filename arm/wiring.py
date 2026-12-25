@@ -45,7 +45,7 @@ WANTED = 5000                       # full swings, stop to stop and back: 14 a d
 SOFT_COPPER = (3.5 * 220 / 115000, 1.2 ** .6)      # Manson's rule for fatigue: strength over stiffness, and how far it draws out
 LAY = 14.0                          # a conductor's strands go round once in this many thicknesses (assumed)
 BENCH_TAIL = 1500.0                 # mm from the arm's base to the supply box
-PLUGS = {"JST_GH_": "GH 1.25", "JST_SH_": "SH 1.0", "JST_ZH_": "ZH 1.5", "Molex_Mini-Fit_Jr_": "Mini-Fit 4.2"}     # KiCad's name for each kind
+PLUGS = {"JST_GH_": "GH 1.25", "JST_SH_": "SH 1.0", "JST_ZH_": "ZH 1.5", "JST_XH_": "XH 2.5", "Molex_Mini-Fit_Jr_": "Mini-Fit 4.2", "Molex_Micro-Fit_": "Micro-Fit 3.0"}     # KiCad's name for each kind
 
 
 def load(folder=HERE):
