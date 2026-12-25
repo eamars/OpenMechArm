@@ -159,4 +159,5 @@ Taken up again when the owner says so, one at a time.
 
 - **One decision:** the ball plate and the stick for measuring the arm ([`accuracy.md`](accuracy.md)).
 - **The printed trial build.** It needs a print set of the parts, dummy joints that turn by hand but stay where they are left, and the upper arm in two halves.
+- **An option, not a decision (owner, 2026-12-25): a PHU25H-F at the shoulder in place of the PHU20,** EYOU's model with force feedback and an active brake. To be weighed after the work of section 0; nothing is changed for it now. To start from: `python arm/sizing.py` has the shoulder at 85 % of the PHU20's rated torque in its worst pose, `python sim/dynamics.py stiffness` already prints the arm with a PHU25 there, and EYOU's manual and the EC arm's sheet in `Hardware/vendor/manuals/` name the F models.
 - **Not looked at yet:** how the arm is taught (gears of 100 to 1 do not follow a hand); how long joints and wires live in printing; lifting and moving the arm.
