@@ -590,7 +590,12 @@ wire = [[-150.0, -67.0, 27.2], [-67.2, -67.0, 25.7], [-67.2, -34.0, 25.7], [-60.
 name = "wires, through the base joint"
 on = "bench"
 stretch = "J1"
-wire = [[0.0, 0.0, 47.0], [0.0, 0.0, 140.1]]
+wire = [[0.0, 0.0, 47.0], [0.0, 0.0, 132.8]]        # as at every joint, up to its output's face: what is past that turns with it
+[[shape]]
+name = "wires, out of the base joint"        # up to the saddle's nose
+on = "J1"
+stretch = "J1"
+wire = [[0.0, 0.0, 132.8], [0.0, 0.0, 140.1]]
 [[shape]]
 name = "wires, flat in the shoulder bracket's slot"
 on = "J1"
