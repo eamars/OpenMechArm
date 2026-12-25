@@ -1,0 +1,24 @@
+(version 1)
+
+# The camera's two wires belong to the computer's side: 2 mm from all else, but for their own plug
+(rule "camera's side"
+	(constraint clearance (min 2mm))
+	(condition "A.NetClass == 'Camera' && B.NetClass != 'Camera' && !B.memberOfFootprint('J14')"))
+
+# Bare metal at 48 V: a bridge of solder must not reach the 3.3 V
+(rule "bare 48 V"
+	(constraint clearance (min 0.5mm))
+	(condition "A.Type == 'Pad' && A.NetClass == '48 V' && B.Type == 'Pad' && B.NetClass != '48 V'"))
+(rule "holes by bare 48 V"
+	(constraint clearance (min 0.3mm))
+	(condition "A.Type == 'Pad' && A.NetClass == '48 V' && B.Type == 'Via' && B.NetClass != '48 V'"))
+
+# A feed thinner than this burns before its fuse does
+(rule "feeds"
+	(constraint track_width (min 0.3mm))
+	(condition "A.NetClass == 'Power'"))
+
+# The holes are not filled: one in a small pad drinks its solder
+(rule "no open hole in a small pad"
+	(constraint physical_hole_clearance (min 0.1mm))
+	(condition "A.Type == 'Via' && B.Type == 'Pad' && B.Pad_Type == 'SMD' && (B.Size_X < 1.3mm || B.Size_Y < 1.3mm)"))
