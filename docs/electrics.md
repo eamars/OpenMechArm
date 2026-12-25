@@ -187,7 +187,7 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 - **The lights move none of them:** none go onto the boards ([why](developments_plans/ADR-001-hardware_stack/lights.md)). With lights on it a T board would grow, and its three places with it.
 - **The control board stands 13 mm deep in the base's skin,** over 112 mm of its back wall and 54 mm up from the plate, plugs and all. It cannot go back: 3 mm behind it the base plate ends. So the board stays on its four threads and the skin opens there (decided for the owner, 2026-12-26). Its plugs and its USB have to be reached from behind anyway. How the opening looks is settled with the skin.
 - **The forearm board's elbow end touches the skin too,** with both corners and three plugs. That is the skin's to clear, or the board's outline; its four holes stay either way.
-- **The Jetson's tray** is no board of ours, but it takes two threads in the base plate, and it is not drawn yet.
+- **The Jetson's tray** is no board of ours, but it is screwed to the base plate as well: two threads M3 in its rear corner on the upper arm's side, x = -141, y = 106 and 142, with an M3 x 10 from above in each. The plate has them anyway, so the tray moves no hole.
 - `python Hardware/boards/check.py` fails when a hole of a board leaves its thread, and `python CAD/carriers/try_carriers.py` when a printed carrier does.
 
 **What a circuit must respect**
