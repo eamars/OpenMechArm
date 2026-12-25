@@ -230,8 +230,8 @@ def not_ours():
     good = board.set_up() and board.switch_on()
     board.follow(swing)
     arm.clock.run(1.0)
-    say(good and board.state == "on" and states(board) == ["other", "there", "silent"] and board.link.felt["have"] == 2 and kinds == {0x700, 0x580} and not lost.port.said,
-        f"one with older firmware is not started, one without a resistor says nothing: the computer is told ({', '.join(states(board))}), and the arm goes without them{why(board)}")
+    say(good and board.state == "on" and states(board) == ["other", "there", "silent"] and board.link.felt["have"] == 2 and kinds == {0x700, 0x580} and not lost.port.said and lost.lights[:3] in (LOOKS["fault"], (0, 0, 0)),
+        f"one with older firmware is not started, one without a resistor says nothing on the line and blinks red: the computer is told ({', '.join(states(board))}), and the arm goes without them{why(board)}")
     arm = Arm(start=HOME)
     board = Board(arm, boards=False)
     arm.power(48.0)

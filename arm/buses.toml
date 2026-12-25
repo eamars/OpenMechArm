@@ -407,5 +407,5 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 [sides]                     # what a person has to know of the two sides
 "being tried" = "still finding out whether the computer's side is joined to the metal of the arm, 15 seconds at most"
 "apart" = ""
-"joined" = "the computer's side was found joined to the metal of the arm. Look first for something with an earth on the computer, a monitor or a charger, then for a camera's wire that has rubbed through, and set the arm up again. If nothing is there, the part that finds this out is broken"
+"joined" = "the computer's side was found joined to the metal of the arm. Look first for a debug probe without its isolator, then for something else with an earth on the computer, a monitor or a charger, then for a camera's wire that has rubbed through, and set the arm up again. If nothing is there, the part that finds this out is broken"
 "cannot tell" = "nobody can tell whether the computer's side is joined to the metal of the arm: a join made on purpose is not seen. The control board is broken there"

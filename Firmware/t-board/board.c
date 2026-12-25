@@ -104,9 +104,9 @@ void board_felt(const int16_t turn[3], const int16_t push[3]) {
     }
 }
 
-// What the lights show: the leader's wish, or by itself that it has lost the leader
+// What the lights show: the leader's wish, or by itself that it has lost the leader, or does not know where it is
 static void light(void) {
-    int look = device_led() && now.look.look < LOOKS ? now.look.look : now.was_led ? LOOK_ALONE : LOOK_RESTS, share = 100;
+    int look = !now.known ? LOOK_FAULT : device_led() && now.look.look < LOOKS ? now.look.look : now.was_led ? LOOK_ALONE : LOOK_RESTS, share = 100;
     uint32_t in = (now.ms - now.breath) % 2000;
     if (LOOK[look].how == BLINKS) {
         share = in % 1000 < 500 ? 100 : 0;
