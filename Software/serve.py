@@ -83,7 +83,7 @@ def checked(sent, takes, see, kind):
 def usage(path):
     """What an action takes, for its GET and for the schema."""
     its = by_hand.WHAT[ACTIONS[path]]
-    example = {"set up": {}, "move": {"joint": "J1", "by": 5}, "switch on weak": {"tool_is_off": True}}.get(ACTIONS[path], {})
+    example = {"set up": {}, "move": {"joint": "J1", "by": 5}, "switch on weak": {"tool_is_off": True}, "take zero": {"joint": "J2", "pin_is_in": True}}.get(ACTIONS[path], {})
     return {"method": "POST", "about": its.about, "takes": {**its.takes, "who": WHO}, "example": {**example, "who": "your name"}}
 
 

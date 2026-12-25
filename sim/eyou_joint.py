@@ -20,6 +20,7 @@ Assumed, because no paper says it (docs/todo.md, section 3, has what the bench m
 - it slows down at 0x2107 whichever setting made it slow down, and falls when the papers leave a doubt: arm/buses.toml sets them all alike
 - of its current limits, the one for both ways (0x2408) and the one for that way (0x2409, 0x240A), the lower one counts; forwards is where its angle rises
 - its own turning limits work only with 0x2532 at 1: whoever leads it must not count on them
+- where it stands becomes its zero (mode 6, C 4.7.4) with the drive off, on its brake, when nothing is wrong with it; saving takes it 0.1 s, and what was not saved is gone with the power
 - it is friendlier than a real one may be in two things: after the power was off it still knows its angle, and it counts the way the arm does. A pass
   here says nothing about either
 """
@@ -38,6 +39,7 @@ from can_bus import Frame
 EDS = Path(__file__).resolve().parents[1] / "Hardware" / "vendor" / "can" / "EYOU_ServoModule_261021_V0.66.eds"
 PULSES, GEAR = 2 ** 19, 101             # for a turn of the output (U 1.3); the gear (0x26A2)
 WAKES = 2.0                             # s from power to "I am there": more than 2 s (C, figure 4-1)
+SAVES = 0.1                             # s until its memory has everything (assumed)
 BITES = 0.15                            # s until a brake that is let go holds (U; as sim/dynamics.py)
 TICK = 0.001                            # s: the joint's own round
 LOW, HIGH = 24.0, 60.0                  # V: outside this it calls a fault (U 4.1.1)
@@ -120,7 +122,7 @@ class Joint:
         self.clock, self.node, self.motor, self.rated, self.geared, self.name = clock, node, motor, rated, geared, name or f"joint {node}"
         self.port = line.join(self.name, self._hear, room=16)
         self.volts, self.safety, self.frozen, self.log = 0.0, [True, True], False, []
-        self.saved = {}                 # what it keeps with the power off
+        self.saved, self.saved_zero = {}, 0     # what it keeps with the power off: its settings, and where it stands by the motor's count when it says 0
         self.ignores = set()
         self.alive = 0                  # counts its starts, so that nothing from an earlier one comes late
         self.steps_motor = steps_motor
@@ -169,6 +171,7 @@ class Joint:
         self.od |= {k: v for k, v in SHIPPED.items() if v is not None}
         self.od |= {(0x2007, 0): round(self.rated[0] * 1000), (0x6076, 0): round(self.rated[0] * 1000), (0x2008, 0): self.rated[1], (0x2408, 0): 3 * self.rated[1], (0x2409, 0): 3 * self.rated[1], (0x240A, 0): 3 * self.rated[1], (0x26A0, 0): self.node}
         self.od |= self.saved
+        self.zero = self.saved_zero
         self.state, self.net = "off", "off"
         self.word, self.fault, self.broken, self.warning = 0, None, None, False
         self.target = self.start = self.demand = None               # pulses
@@ -201,7 +204,7 @@ class Joint:
 
     # ---- where it stands
     def pulses(self, angle=None):
-        return round((self.motor.angle if angle is None else angle) / (2 * math.pi) * PULSES)
+        return round((self.motor.angle if angle is None else angle) / (2 * math.pi) * PULSES) - self.zero
 
     def _live(self, key):
         """An object that tells how things are, not what was set."""
@@ -355,16 +358,21 @@ class Joint:
             return no(why)
         if key == (0x2130, 0):
             if value == 1:
-                self.saved = {k: v for k, v in self.od.items() if 0x2000 <= k[0] < 0x2700 and k != key and objects()[k]["writes"]}
+                kept, zero, alive = {k: v for k, v in self.od.items() if 0x2000 <= k[0] < 0x2700 and k != key and objects()[k]["writes"]}, self.zero, self.alive
+                self.clock.after(SAVES, lambda: self._saves(kept, zero) if alive == self.alive else None)
         elif key not in self.ignores:
             self._put(key, value)
         return self._say(0x580 + self.node, bytes([0x60, *data[1:4], 0, 0, 0, 0]))
 
+    def _saves(self, settings, zero):
+        self.saved, self.saved_zero = settings, zero
+        self._note("has saved its settings and its zero")
+
     def _may(self, key, value):
         """A setting's own rules: 0, or why not."""
         index, sub = key
-        if index == 0x6060 and value not in (0, 8):
-            raise NotInTheModel(f"operating mode {value}")
+        if index == 0x6060 and (value not in (0, 6, 8) or value == 6 and self.state in ("enabled", "quick stop", "fault reaction")):
+            raise NotInTheModel(f"operating mode {value}{', switched on' if value == 6 else ''}")
         if index == 0x253B and value not in (0, 1, 3):
             raise NotInTheModel(f"safe stop mode {value}")
         if index == 0x2103 and value not in (0, 3):
@@ -399,6 +407,9 @@ class Joint:
             return
         if self.state in ("off", "fault reaction"):
             return
+        if rose & 0x10 and self.od[0x6060, 0] == 6:
+            self.zero += self.pulses()
+            self._note("takes where it stands for its zero")
         low = word & 0x0F
         if not low & 2:
             wanted = "switch on disabled"
@@ -576,8 +587,8 @@ class Joint:
             self.smooth.append(self.path)
             self.demand = sum(self.smooth) / len(self.smooth)
         self.way = self.demand - before
-        self.motor.follow(self.demand / PULSES * 2 * math.pi, self._most())
-        lag = abs(self.demand - self.motor.angle / (2 * math.pi) * PULSES)
+        self.motor.follow((self.demand + self.zero) / PULSES * 2 * math.pi, self._most())
+        lag = abs(self.demand + self.zero - self.motor.angle / (2 * math.pi) * PULSES)
         self.late = self.late + 1 if lag > self.od[0x6065, 0] else 0
         if self.late > self.od[0x224B, 0] and not self.ending:
             self._fault("E302")

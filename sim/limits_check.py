@@ -20,7 +20,7 @@ import numpy as np
 
 from bus_arm import Arm, arm_model, buses
 from bus_check import HOME, arm_now, ready, standing, until
-from control_board import Board, build, kinematics, link
+from control_board import NEW, Board, build, kinematics, link
 import traced
 from own_boards import turned
 from watch_check import goes_wrong
@@ -30,6 +30,7 @@ import job as jobs  # noqa: E402
 import planner  # noqa: E402
 
 SHOULDER, WRIST = 1, 5
+PULSES = buses.load()["joint"]["pulses"]
 PUSH = [j["push"] for j in buses.joints()]
 LOW, HIGH, FORTH = PUSH[SHOULDER]["back"], PUSH[SHOULDER]["strong"], PUSH[SHOULDER]["forth"]
 FRONT, BEHIND, AT_LATEST = (PUSH[SHOULDER][k] for k in ("front", "behind", "at_latest"))
@@ -61,6 +62,11 @@ def there(board, most=8.0):
 def may(arm, j):
     """How hard joint j may push at this moment, N·m: with its angle falling, and rising. From the joint itself."""
     return arm.joints[j]._most()
+
+
+def says(arm, j):
+    """Where joint j says that it stands, degrees."""
+    return arm.joints[j].pulses() / PULSES * 360
 
 
 def about(a, b):
@@ -443,22 +449,55 @@ def weak_arm_holds():
     say(good and board.state == "on" and np.abs(arm.angles() - stretched).max() < 0.2, f"weak as it is then, the arm holds itself stretched out with 0.35 kg on its flange{'; ' + board.why if board.why else ''}")
 
 
-def person_at(zero, pose=HOME):
-    """An arm that has just got its power, whose shoulder says that it stands `zero` degrees in front of where it does; and what a person asks of it, through Software/by_hand.py."""
+def asking(arm, hand):
+    def asks(what, **how):
+        """"" when it was done, else why not."""
+        no = hand.do(what, **how)
+        until(arm, lambda: no or not hand.busy, 30.0)
+        arm.clock.run(0.02)
+        return no or hand.failed
+    return asks
+
+
+def person_at(zero, pose=HOME, j=SHOULDER, past=0.0):
+    """An arm that has just got its power, whose joint j says that it stands `zero` degrees in front of where it does; and what a person asks of it, through Software/by_hand.py.
+    past = degrees from that joint's limits to its stops, which the simulated arm has right at the limits otherwise."""
     arm = Arm(start=pose)
-    arm.motors[SHOULDER].zero = np.radians(-zero)
+    arm.motors[j].zero = np.radians(-zero)
+    arm.model.jnt_range[j] += np.radians([-past, past])
     board = Board(arm)
     arm.power(48.0)
     arm.clock.run(2.2)
     hand = by_hand.ByHand(board.link)
     arm.clock.every(0.005, hand.tick)
+    return arm, board, hand, asking(arm, hand)
 
-    def asks(what, **how):
-        no = hand.do(what, **how)
-        until(arm, lambda: no or not hand.busy, 30.0)
-        arm.clock.run(0.02)
-        return no or hand.failed
-    return arm, board, hand, asks
+
+def to_the_pin(arm, asks, j=SHOULDER):
+    """The person sees how far the joint still has to go. How many moves it took, and why it did not get there."""
+    went, moves = "", 0
+    while not went and moves < 60 and abs(arm.angles()[j]) > 0.05:
+        moves, went = moves + 1, asks("move", joint=by_hand.NAMES[j], by=float(np.clip(-arm.angles()[j], -by_hand.BLIND, by_hand.BLIND)))
+    return moves, went
+
+
+def power_goes_and_comes(arm):
+    arm.power(0.0)
+    arm.clock.run(0.5)
+    arm.power(48.0)
+    arm.clock.run(2.2)
+
+
+def takes_its_zero(arm, board, hand, asks, name):
+    """The arm is on and weak, its shoulder at the pin. From there to full strength, with what a person can ask for and nothing else."""
+    early = asks("take zero", joint="J2", pin_is_in=True)
+    asks("stop")
+    alone, went = asks("take zero", joint="J2"), asks("take zero", joint="J2", pin_is_in=True)
+    says = hand.state()
+    good = "Stop it first" in early and "a person at the arm" in alone and not went and says["arm"] == "ready" and not says["zero"] and abs(says["joints"]["J2"]["degrees"]) < 0.1
+    good = good and not asks("switch on") and until(arm, lambda: about(may(arm, SHOULDER)[0], HIGH), 1.0) < 0.5
+    why = went or board.why
+    say(good, f"a shoulder {name}: its pin in and the arm on its brakes, it takes where it stands for its zero, and is switched on as usual with all its torque{'; ' + why if why else ''}")
 
 
 def person_finds_the_pin():
@@ -491,13 +530,13 @@ def person_finds_the_pin_past_a_limit():
     """The shoulder's own count puts it, or its pin, past a limit: that is no reason not to go there, as the limit counts from the wrong zero too."""
     for name, zero, pose in (("whose pin lies 22 degrees past its limit", 25.0, [0.0, -60.0, 90.0, 0.0, 40.0, 0.0]), ("that takes itself to be 5 degrees past its limit", -35.0, [0.0, -80.0, 90.0, 0.0, 40.0, 0.0])):
         arm, board, hand, asks = person_at(zero, np.array(pose))
-        went, steps = asks("set up") or asks("switch on weak", tool_is_off=True), 0
-        rows, says, limits = seen(arm, SHOULDER), hand.state()["joints"]["J2"], [hand.state()["joints"]["J2"][k] for k in ("from", "to")]
-        while not went and steps < 60 and abs(arm.angles()[SHOULDER]) > 0.1:
-            steps += 1
-            went = asks("move", joint="J2", by=float(np.clip(-arm.angles()[SHOULDER], -by_hand.BLIND, by_hand.BLIND)))
-        say(not went and abs(arm.angles()[SHOULDER]) < 0.1 and board.state == "on" and limits == [None, None] and max(max(back, forth) for _, back, forth in rows) < 1.02 * LOW,
-            f"a shoulder {name}, says {says['degrees']:.0f} and stands at {pose[1]:.0f}: weak, it goes to its zero pin all the same, in {steps} moves{'; ' + went if went else ''}")
+        no = asks("set up") or asks("switch on weak", tool_is_off=True)
+        rows, says = seen(arm, SHOULDER), hand.state()["joints"]["J2"]
+        moves, went = (0, no) if no else to_the_pin(arm, asks)
+        say(not went and abs(arm.angles()[SHOULDER]) < 0.1 and board.state == "on" and [says["from"], says["to"]] == [None, None] and max(max(back, forth) for _, back, forth in rows) < 1.02 * LOW,
+            f"a shoulder {name}, says {says['degrees']:.0f} and stands at {pose[1]:.0f}: weak, it goes to its zero pin all the same, in {moves} moves{'; ' + went if went else ''}")
+        if zero > 0:
+            takes_its_zero(arm, board, hand, asks, name)
     on, pushed = 0, []                                          # the second one, which now believes that it has 35 degrees left where there are 3
     arm.clock.every(0.001, lambda: pushed.append(abs(arm.motors[SHOULDER].torque)))
     while on < 8 and not went:
@@ -505,6 +544,99 @@ def person_finds_the_pin_past_a_limit():
     arm.clock.run(0.5)
     say(went and arm.angles()[SHOULDER] < planner.LIMITS[SHOULDER][1] + 2.0 and max(pushed) < 1.1 * LOW and standing(arm),
         f"sent on past its pin, it comes up against its stop with {max(pushed):.0f} N·m, no more than that stands, and stops by itself at {arm.angles()[SHOULDER]:.1f} degrees: {went}")
+    asks("set up")
+    asks("switch on weak", tool_is_off=True)
+    to_the_pin(arm, asks)
+    takes_its_zero(arm, board, hand, asks, "that took itself to be past its limit, and was driven into its stop")
+
+
+def zero_is_kept_weak():
+    """A joint saves all its settings together with its zero, and wakes with them, also when nobody of ours is there. In front the shoulder has all its torque: that must not be what it saves."""
+    arm, board, hand, asks = person_at(-4.0, np.array([0.0, 0.0, 90.0, 0.0, 40.0, 0.0]))
+    no = asks("set up")
+    arm.clock.run(0.3)
+    before = may(arm, SHOULDER)[0]
+    no = no or asks("take zero", joint="J2", pin_is_in=True)
+    arm.clock.run(0.3)
+    after = may(arm, SHOULDER)[0]
+    power_goes_and_comes(arm)
+    wakes, stands = may(arm, SHOULDER), says(arm, SHOULDER)
+    say(not no and about(before, HIGH) and about(wakes[0], LOW) and about(wakes[1], FORTH) and abs(stands) < 0.1,
+        f"a shoulder 4 degrees out, at its pin with its {before:.0f} N·m, takes its zero. When its power has gone and come it says {abs(stands):.1f} degrees and has {wakes[0]:.0f} N·m, before anybody has set it up{'; ' + no if no else ''}")
+    no = asks("set up") or asks("switch on")
+    say(not no and about(after, HIGH) and until(arm, lambda: about(may(arm, SHOULDER)[0], HIGH), 1.0) < 0.5, f"set up, it has its {HIGH:.0f} again")
+
+
+BENDS, BENT = WRIST - 1, planner.LIMITS[WRIST - 1][1]           # J5, which has no rubber at its stop
+
+
+def joint_was_past_its_travel():
+    """J5 has run into its brackets and turned 3 degrees in its seat. Nothing but its pin can tell."""
+    arm, board, hand, asks = person_at(3.0, np.array([0.0, -60.0, 90.0, 0.0, BENT, 0.0]), BENDS, past=6.0)
+    no, plain = asks("set up"), asks("switch on")
+    say(not no and "zero of J5 is in doubt" in hand.state()["zero"] and "past its travel" in plain and "zero pin" in plain,
+        f"a joint that is found {says(arm, BENDS) - BENT:.0f} degrees past its limit is in doubt, and the arm is not switched on as usual: {plain}")
+    no = asks("switch on weak", tool_is_off=True)
+    out, far = asks("move", joint="J5", by=1), asks("move", joint="J5", by=-20)
+    no = no or asks("move", joint="J5", by=-by_hand.BLIND)
+    say(not no and "goes from" in out and "at a time" in far and "J5 stands where it says" in far, f"weak, it may come back, a few degrees at a time, and not go further out{'; ' + no if no else ''}")
+    asks("stop")
+    power_goes_and_comes(arm)
+    board.restart()
+    board.restart_computer()
+    arm.clock.run(1.0)
+    hand = by_hand.ByHand(board.link)                           # the computer's program remembers nothing of it either
+    arm.clock.every(0.005, hand.tick)
+    asks = asking(arm, hand)
+    no, plain = asks("set up"), asks("switch on")
+    say(not no and says(arm, BENDS) < BENT and "past its travel" in plain and list(board.link.doubts) == ["J5"], "every power gone and come, it stands within its travel, and is in doubt all the same")
+    no = asks("switch on weak", tool_is_off=True)
+    moves, went = (0, no) if no else to_the_pin(arm, asks, BENDS)
+    asks("stop")
+    went = went or asks("take zero", joint="J5", pin_is_in=True) or asks("switch on") or asks("move", joint="J5", to=10)
+    say(not went and not board.link.doubts and abs(arm.angles()[BENDS] - 10) < 0.1, f"at its pin, {moves} moves on, it takes its zero. The arm is switched on as usual, and 10 degrees are 10 degrees{'; ' + went if went else ''}")
+    asks("stop")
+    board.restart()
+    arm.clock.run(1.0)
+    say(not asks("set up") and not hand.state()["zero"], "and when the board's power goes and comes the doubt does not")
+
+
+def pushed_past_its_travel():
+    """Something stronger than the joint's drive pushes it on past its limit."""
+    arm, board, hand, asks = person_at(0.0, np.array([0.0, -60.0, 90.0, 0.0, BENT - 1.0, 0.0]), BENDS, past=6.0)
+    no, body = asks("set up") or asks("switch on"), arm.model.jnt_bodyid[BENDS]
+    twist = 60 * arm.data.xaxis[BENDS]
+    arm.data.xfrc_applied[body, 3:], arm.data.xfrc_applied[arm.model.body_parentid[body], 3:] = twist, -twist
+    until(arm, lambda: board.state == "stopped", 2.0)
+    arm.data.xfrc_applied[:] = 0.0
+    arm.clock.run(0.3)
+    why, far = board.why, says(arm, BENDS) - BENT
+    say(not no and standing(arm) and why and far > 0.5 and not asks("set up") and "J5" in board.link.doubts, f"pushed {far:.1f} degrees past its limit while the arm is on, it stops the arm and is in doubt from then on: {why}")
+
+
+def zero_is_cut_short():
+    """The arm's power goes after the joint has taken its zero and before it has saved it: it wakes with the old one."""
+    arm, board, hand, asks = person_at(0.0, np.array([0.0, -60.0, 90.0, 0.0, 30.0, 0.0]))
+    its, no = arm.joints[BENDS], asks("set up")
+    hand.do("take zero", joint="J5", pin_is_in=True)
+    until(arm, lambda: "for its zero" in its.log[-1][1], 5.0)
+    arm.clock.run(0.01)
+    power_goes_and_comes(arm)
+    until(arm, lambda: not hand.busy, 20.0)
+    failed, no = hand.failed, no or asks("set up")
+    plain = asks("switch on")
+    say(not no and failed and abs(says(arm, BENDS) - 30) < 0.1 and "zero of J5 is in doubt" in plain, f"the power goes while a joint takes its zero: it has the old one again, and is in doubt. {failed}")
+
+
+def new_board():
+    arm, board, hand, asks = person_at(0.0, np.array([0.0, 0.0, 90.0, 0.0, 40.0, 0.0]))
+    board.memory = NEW
+    board.restart()
+    arm.clock.run(1.0)
+    no, plain = asks("set up"), asks("switch on")
+    good = not no and list(board.link.doubts) == by_hand.NAMES and "J1, J2, J3, J4, J5 and J6" in plain
+    no = asks("take zero", joint="J2", pin_is_in=True)
+    say(good and not no and list(board.link.doubts) == [n for n in by_hand.NAMES if n != "J2"], f"a new control board has been shown no joint's zero, and asks for each one's pin: {plain}{'; ' + no if no else ''}")
 
 
 def person_moves_a_good_arm():
@@ -613,7 +745,8 @@ def leader_minds_no_gravity():
             f"J2's zero is wrong, and the leader gives it its {HIGH:.0f} N·m all the same and {name}: the watch stops the arm after {took:.2f} s, {abs(was - here[SHOULDER] + 20.0):.1f} degrees on; {board.why}")
 
 
-CHECKS = (gravity_agrees, zero_is_wrong, first_command_refuses, weak_arm_holds, person_finds_the_pin, person_finds_the_pin_past_a_limit, person_moves_a_good_arm, gravity_comes_late, nobody_feels, link_slips, leader_minds_no_gravity, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
+CHECKS = (person_finds_the_pin_past_a_limit, joint_was_past_its_travel, gravity_agrees, zero_is_wrong, first_command_refuses, weak_arm_holds, person_finds_the_pin, zero_is_kept_weak,
+          pushed_past_its_travel, zero_is_cut_short, new_board, person_moves_a_good_arm, gravity_comes_late, nobody_feels, link_slips, leader_minds_no_gravity, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
 
 
 def found(k):

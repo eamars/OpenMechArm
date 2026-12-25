@@ -2,7 +2,7 @@
 
 Run:  python sim/serve_check.py       one line for each check; about a minute and a half
 
-A weak arm goes to its shoulder's zero pin, and an arm that was stopped in a tool's holder is led out of it, as in sim/limits_check.py and sim/change_check.py. The guide's
+A weak arm goes to its shoulder's zero pin, takes its zero there, and an arm that was stopped in a tool's holder is led out of it, as in sim/limits_check.py and sim/change_check.py. The guide's
 examples and the words it uses are held against what the arm really takes and says. And nothing that is wrong is taken, nor anything from elsewhere.
 """
 
@@ -193,8 +193,14 @@ def to_the_zero_pin():
         steps += 1
         good = not client.asks("move", joint="J2", by=round(float(np.clip(-arm.angles()[SHOULDER], -by_hand.BLIND, by_hand.BLIND)), 2))
     client.asks("stop")
-    client.ends()
     say(good and abs(arm.angles()[SHOULDER]) < 0.2 and board.state == "stopped", f"weak, it goes to its zero pin over HTTP in {steps} moves, stands {abs(arm.angles()[SHOULDER]):.2f} degrees from it, and is put onto its brakes")
+    alone = client.asks("take-zero", joint="J2")
+    went = client.asks("take-zero", joint="J2", pin_is_in=True)
+    says = client.arm()
+    went = went or client.asks("switch-on")
+    client.ends()
+    say("pin_is_in is needed" in alone and not went and not says["zero"] and "J2 stands at 0" in says["done"] and board.state == "on" and limits_check.about(limits_check.may(arm, SHOULDER)[0], limits_check.HIGH),
+        f"on a person's word that the pin is in it takes its zero there, and is switched on as usual with all its torque. It says: {says['done']}{'; ' + went if went else ''}")
 
 
 def out_of_a_holder():

@@ -186,6 +186,13 @@ def wrong_when_switched_on():
     out.append((standing(arm), f"the wrong leader sets the joints up and switches them on again, by itself: {'they stay on their brakes' if standing(arm) else 'THEY COME ON'}"))
     good_again = board.set_up() and board.switch_on()
     out.append((good_again, f"set up again on purpose, the leader being right again, the arm goes on{': ' + board.why if board.why else ''}"))
+    arm, board, _ = ready()
+    its = arm.joints[2]
+    was = its.pulses()
+    board.firmware.control_zero(2)                              # what only a person may ask for, the leader does by itself
+    arm.clock.run(5.0)
+    out.append((abs(its.pulses() - was) < 100 and not its.saved and "J3 was told to take another zero" in board.why,
+                f"the leader has J3 take where it stands for its zero, unasked: J3 says {its.pulses() / PULSES * 360:.1f} degrees as before; {board.why}"))
     return out
 
 

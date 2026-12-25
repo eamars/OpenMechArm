@@ -7,9 +7,10 @@
 
     link.ask("set up")                  one thing at a time. link.answer is None until the board has answered; link.answer "in doubt" to "switch on": link.why says what a person has to do
     link.switch_on_weak()               for a person at the arm, who has read that and taken the tool off. Never for a job or a program
+    link.take_zero("J2")                for a person as well, who has the joint's zero pin in: where it stands is its zero from now on. The arm has to be "ready", and is again some 4 s later
     link.plan_for("hotend", tip)        the tool the next paths are for, None = none, and where its tip is, seen from the tool face, mm. It has to be on the arm:
                                         link.tool says what is, link.tool_words the same for a person
-    link.zero_words                     whether gravity bears out where the shoulder says it stands, for a person. "" when it does; else the arm is weak, and no job should run
+    link.doubts, link.zero_words        the joints that may stand elsewhere than they say, and for a person what is to be done about it. "" when there is none; else no job runs
     link.run(path)                      sends the path; link.running until the arm stands at its end, or link.refused, or link.state is no longer "on"
                                         A path with until="ring", "probe" or "tool" ends at a touch: link.touched is where the joints stood when it was felt, in degrees. None: no touch came.
                                         Let such a path end by itself soon after where the touch should come: a contact that is stuck never tells, and the arm would press on
@@ -110,6 +111,12 @@ def read(packed: bytes):
                 out[field], flat = (list(flat[:count]) if count > 1 else flat[0]), flat[count:]
             return name, out
     return None
+
+
+def listed(names) -> str:
+    """For a person: J1, J2 and J3."""
+    *some, last = names
+    return f"{', '.join(some)} and {last}" if some else last
 
 
 class Path_:
@@ -251,16 +258,23 @@ class Link:
         return self._at_tool(self.tool["state"] if self.tool else "unseen")
 
     @property
+    def doubts(self):
+        """The joints that may stand elsewhere than they say, by name, each with why: a word of says["zero"]."""
+        words = {joint["name"]: self.says["zero"][self.joints[j]["zero"]] if j in self.joints else "not known" if j == _gravity()["joint"] else "agrees" for j, joint in enumerate(_arm()[0])}
+        return {name: word for name, word in words.items() if word not in ("agrees", "not looked at")}
+
+    @property
     def zero(self):
-        """Whether gravity says the same as the joint that is held against it."""
-        its = self.joints.get(_gravity()["joint"])
-        return self.says["zero"][its["zero"]] if its else "not known"
+        """Whether the arm stands where it says: "agrees", or why not. For the joint that is held against gravity first."""
+        doubts = self.doubts
+        return doubts.get(_arm()[0][_gravity()["joint"]]["name"]) or next(iter(doubts.values()), "agrees")
 
     @property
     def zero_words(self):
         """What a person has to know of that. "" when all is well."""
-        down = _gravity()
-        return self.text["zero"][self.zero].format(joint=_arm()[0][down["joint"]]["name"], below=down["below"]["name"], above=down["above"]["name"])
+        down, doubts = _gravity(), self.doubts
+        return ". ".join(self.text["zero"][word].format(joint=listed([name for name in doubts if doubts[name] == word]), below=down["below"]["name"], above=down["above"]["name"])
+                         for word in dict.fromkeys(doubts.values()))
 
     @property
     def why(self):
@@ -309,8 +323,8 @@ class Link:
 
     def ask(self, what, value=()):
         """"set up", "switch on", "stop", "tool power", "at holder" or "lock torque" with 1 or 0, or "pictures" with the beats between two."""
-        if what == "switch on weak":
-            raise ValueError("only a person switches the arm on weak: switch_on_weak()")
+        if what in ("switch on weak", "zero"):
+            raise ValueError("only a person at the arm can ask for that: switch_on_weak(), take_zero()")
         self._ask(what, value)
 
     def switch_on_weak(self):
@@ -318,11 +332,17 @@ class Link:
         stretched out with a load the arm sinks."""
         self._ask("switch on weak")
 
+    def take_zero(self, joint):
+        """Only when a person at the arm says that this joint's zero pin is in."""
+        self._ask("zero", [next(k for k, about in enumerate(_arm()[0]) if about["name"] == joint)])
+
     def _ask(self, what, value=()):
         self.says["ask"].index(what)
         self.answer, self._at = None, None
         if what == "set up" and self.watch:
             self._todo = [(getattr(self, who), step, [value]) for who, step, value in SET_UP]
+        elif what == "zero" and self.watch:                         # which lets no joint take a zero that it has not heard of first
+            self._todo = [(self.watch, what, value), (self.leader, what, value)]
         else:
             self._todo = [(self.leader, what, value)]
         if what == "stop":

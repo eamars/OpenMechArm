@@ -53,6 +53,8 @@ static asked_t do_it(const ask_message_t *ask) {
         return ASKED_DONE;
     case ASK_SET_UP:
         return control_set_up() ? ASKED_DONE : ASKED_NOT_NOW;
+    case ASK_ZERO:
+        return control_zero(value[0]) ? ASKED_DONE : ASKED_NOT_NOW;
     case ASK_SWITCH_ON:
         return control_switch_on(false);
     case ASK_SWITCH_ON_WEAK:

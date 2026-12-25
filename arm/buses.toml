@@ -65,6 +65,18 @@ watch_agrees = 9.0          # the same for the watch, which looks for itself: a 
 watch_close = 7.0           # nearer than this the watch holds the joint to its turning limits whatever its torque: a little less than `agrees`, so that it does not where the control board doubts the zero
 wait = 1000                 # ms after the joints first say where they stand: if gravity has not been heard by then, only a person can switch the arm on, and it stays weak
 
+[new_zero]                  # a joint's zero pin is in, and where the joint stands becomes its zero (communication manual, 4.7.4). A joint that was found past its travel needs that before a job runs again:
+#                             its stop may have turned it in its seat, and only of the [gravity] joint can anything else tell
+past = 0.5                  # degrees past its limit by its own count. A joint sent right to its limit reads less than 0.01 past it (simulated); the nearest stop, J3's, is met 2.1 past
+for = 6                     # ms it has to say so without a break
+near = 0.1                  # degrees beside 0 it may say it stands once it has taken its zero, and again when it has started anew
+mode = 6                    # what 0x6060 has to be for it
+looks = 20                  # ms from that mode to the zero itself: the watch shuts the gates within 4 when a person has not asked it for this joint's zero as well
+keep = 0x2130               # 1 written there, and it keeps its zero with the power off, and all its settings as they are at that moment
+answers = 1000              # ms it may take to say that it has. Not in the papers
+kept_after = 500            # ms after that until it is started anew: nor is it there how long its memory takes
+wakes_within = 5000         # ms until it says that it is there again. Its power on takes it more than 2000
+
 [motor_torque]              # N·m each type's motor is rated for, before the gear (spec sheet v1.15, page 2). A joint counts its current and its torque in shares of this
 PHU20H-90-101 = 0.85
 PHU17H-80-101 = 0.6
@@ -521,7 +533,7 @@ fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["ask
 # joint    which one `why` is about; one of our own boards, counted from 0, for "knock", "hot", "no warmth" and "board"; a line for "line"
 # holds    the board still has this path and goes on with `next`. Not after a stop: then the arm has to be led back to the path first
 # refused  why the board takes no more of this path, or "taken"
-# zero     whether gravity bears out where the joint says it stands. Only [gravity] joint is looked at
+# zero     whether the joint stands where it says, as far as anything can tell
 # dead     one bit for each of the control board's lines on which nothing gets through
 
 [says]                      # what the numbers in the messages stand for, counted from 0
@@ -535,14 +547,14 @@ state = [
     "stopping",             # each joint slows down and shuts its brake
     "stopped",              # nothing moves until the joints are set up again, on purpose
 ]
-why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool", "limit", "zero"]
-ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder"]
+why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool", "limit", "zero", "past its travel", "zero not taken"]
+ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder", "zero"]
 asked = ["done", "not now", "other arm", "unknown", "in doubt"]
 path = ["taken", "full", "past a limit", "too fast", "not now", "untested", "other tool", "touched", "touches already", "not at a holder"]
 until = ["nothing", "ring", "probe", "tool"]    # what a path ends at
 watch = ["shut", "trying", "yes"]       # the watch: its pin rests; the gates are being tried; its pin changes, and the gates are open
 no = ["nothing", "restarted", "asked", "off the path", "past a limit", "elsewhere", "left behind", "silent", "fault", "unwatched", "changed", "gates open", "gates shut",
-      "not heard", "joined", "knock", "too strong", "in doubt"]
+      "not heard", "joined", "knock", "too strong", "in doubt", "new zero"]
 board = ["silent", "other", "there"]    # one of our own: nothing heard of it; its firmware was made from another arm/buses.toml; all is well
 tool = [                    # at the tool mount
     "unseen",               # the forearm board does not say
@@ -557,7 +569,14 @@ tool = [                    # at the tool mount
     "other",                # it says it is another than its resistor says, or its firmware was made from another arm/buses.toml
     "on",
 ]
-zero = ["not looked at", "not known", "agrees", "in doubt"]     # does gravity say the same as the joint. Once in doubt it stays so until the arm is set up again
+zero = [                    # does the joint stand where it says
+    "not looked at",        # nothing speaks against it: only of the [gravity] joint can gravity tell
+    "not known",            # gravity has not been felt yet
+    "agrees",
+    "in doubt",             # gravity says another angle. It stays so until the arm is set up again
+    "past its travel",      # it was found there. This and the next stay, also with the power off, until its zero pin has shown its zero
+    "not shown",            # its zero pin never has, as long as this control board has been here, or it was being shown and that came to no end
+]
 sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: control side and arm. Once they were not apart, only a person who sets the arm up has it tried again
 
 [why]                       # the same for a person. joint, detail and setting are filled in
@@ -579,6 +598,8 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "tool" = "{tool}"
 "limit" = "{joint} does not have the torque limit it was told to have, or does not say which it has"
 "zero" = "{joint} does not stand where it says any more: the boards on its two links feel gravity {detail} degrees beside that. Either the link has slipped on the joint or a board has come loose. The joint's zero pin tells which"
+"past its travel" = "{joint} went past its travel, to {detail} degrees by its own count"
+"zero not taken" = "{joint} did not take the place where it stands for its zero, or did not keep it: it says that it stands at {detail} degrees"
 
 [at_tool]                   # what is at the tool mount, for a person. tool = its name, by its resistor
 "unseen" = "nobody can tell which tool is on, as the forearm board does not answer"
@@ -612,12 +633,16 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "knock" = "a board felt a knock, and the arm was driven on"
 "too strong" = "{joint} may push harder than it should where it stands, or does not say how hard it may"
 "in doubt" = "{joint} was given all its torque, and gravity does not bear out where it says it stands"
+"new zero" = "{joint} was told to take another zero, and nobody had asked for that"
 
-[zero]                      # what a person has to know of the joint that is looked at
+[zero]                      # what a person has to know of a joint
 "not looked at" = ""
 "not known" = "nobody can tell yet whether {joint} stands where it says, as the {below} and the {above} have not both felt which way is down. No job runs until they have. To move the arm meanwhile, take its tool off, then switch it on weak: stretched out it holds itself and hardly half a kilogram, and would sink with more"
 "agrees" = ""
 "in doubt" = "{joint}'s zero is in doubt: the {below} and the {above} feel that it stands elsewhere than it says. No job runs until its zero pin has shown where zero is. To move the arm there, take its tool off, then switch it on weak: stretched out it holds itself and hardly half a kilogram, and would sink with more"
+
+"past its travel" = "The zero of {joint} is in doubt: found past its travel, the joint may have been turned in its seat there. No job runs until its zero pin has shown where zero is. To move the arm there, take its tool off, then switch it on weak"
+"not shown" = "The zero of {joint} is in doubt: its zero pin has not shown yet where it is, or was cut short while it did. No job runs until it has. To move the arm there, take its tool off, then switch it on weak"
 
 [sides]                     # what a person has to know of the two sides
 "being tried" = "still finding out whether the computer's side is joined to the metal of the arm, 15 seconds at most"

@@ -11,6 +11,7 @@
 #include "lines.h"
 #include "rule.h"
 #include "tool.h"
+#include "zeros.h"
 
 #define STUCK_CYCLES 5                          // so long nothing gets through on a line, and it counts as broken
 #define STEP_CYCLES 100                         // so long all joints may take for each step of switching on
@@ -50,6 +51,8 @@ static struct {
     bool touched, sure;                         // it is there; the arm has come to a stand since, and it still is. And where the joints stood when it was first felt
     int32_t touched_at[JOINTS];
     int32_t rests[JOINTS];                      // how hard they pushed as the path began
+    enum { NO_ZERO, SETS_UP, TAKES, KEEPS, WAKES, SETS_UP_AGAIN } zero;     // how far a joint is with its new zero, while SETTING_UP; which one, and for how many cycles
+    int zero_of, zero_for;
 } now;
 
 // What is left of a path is forgotten, and the next one begins from here
@@ -65,6 +68,7 @@ void control_start(void) {
     lines_start(LINES);
     joints_start();
     gravity_start();
+    zeros_start();
     limits_start();
     boards_start();
     tool_start();
@@ -141,16 +145,78 @@ static void round_of_frames(void) {
     }
 }
 
+static int degrees(int32_t angle) {
+    return (int) (((int64_t) angle * 720 / PULSES + (angle < 0 ? -1 : 1)) / 2);
+}
+
+static void to_the_zero(int step) {
+    now.zero = step;
+    now.zero_for = 0;
+}
+
+// Where the joint stands becomes its zero. It keeps all its settings together with that, and wakes with them until it is set up: so it is given them first, which are the weak ones. Then it starts
+// anew, as nobody would know otherwise what it has really kept. True: it is through, and set up like the others
+static bool zero_further(void) {
+    now.zero_for++;
+    switch (now.zero) {
+    case SETS_UP:
+        zeros_forget(now.zero_of);
+        joints_take_zero(now.zero_of);
+        to_the_zero(TAKES);
+        return false;
+    case TAKES:
+        to_the_zero(KEEPS);
+        return false;
+    case KEEPS:
+        if (now.zero_for * PERIOD_MS >= KEPT_AFTER_MS) {
+            joints_wake(now.zero_of);
+            to_the_zero(WAKES);
+        }
+        return false;
+    case WAKES:
+        if (joints[now.zero_of].woke) {
+            joints_set_up();
+            to_the_zero(SETS_UP_AGAIN);
+        } else if (now.zero_for * PERIOD_MS > WAKES_WITHIN_MS) {
+            stop(WHY_NO_ANSWER, now.zero_of, 0);
+        }
+        return false;
+    default:
+        return true;
+    }
+}
+
 static void set_up_ends(void) {
     static const why_t WHY[] = {[SET_UP_SILENT] = WHY_NO_ANSWER, [SET_UP_REFUSED] = WHY_REFUSED, [SET_UP_WRONG] = WHY_WRONG};
     for (int j = 0; j < JOINTS; j++) {
+        if (joints[j].set_up == SET_UP_WRONG && now.zero == TAKES && joints[j].index == ITS_ANGLE) {
+            stop(WHY_ZERO_NOT_TAKEN, j, degrees((int32_t) joints[j].found));
+            return;
+        }
         if (joints[j].set_up != SET_UP_DONE) {
             stop(WHY[joints[j].set_up], j, joints[j].index);
             return;
         }
     }
+    if (!zero_further()) {
+        return;
+    }
     now.state = LOOKING;
     start_the_round();
+}
+
+// Before the arm is ready: a joint that has just started anew with a new zero has to say 0
+static void look_at_the_zero(void) {
+    const joint_t *its = &joints[now.zero_of];
+    if (now.zero == NO_ZERO) {
+        now.state = READY;
+    } else if (its->seen && abs(its->angle) <= ZERO_NEAR) {
+        zeros_shown(now.zero_of);
+        now.zero = NO_ZERO;
+        now.state = READY;
+    } else if (its->seen) {
+        stop(WHY_ZERO_NOT_TAKEN, now.zero_of, degrees(its->angle));
+    }
 }
 
 static void look_at_the_joints(void) {
@@ -169,9 +235,9 @@ static void look_at_the_joints(void) {
     if (limits_wrong() != NOBODY) {
         stop(WHY_LIMIT, limits_wrong(), 0);
     }
-    int degrees;
-    if (gravity_slipped(&degrees)) {
-        stop(WHY_ZERO, GRAVITY_JOINT, degrees);
+    int beside;
+    if (gravity_slipped(&beside)) {
+        stop(WHY_ZERO, GRAVITY_JOINT, beside);
     }
 }
 
@@ -350,6 +416,11 @@ void control_cycle(void) {
         gravity_cycle();
         limits_cycle(now.state == ON);
     }
+    bool driven = now.state == SWITCHING_ON || now.state == ON || now.state == STOPPING;
+    int past;
+    if (zeros_cycle(now.state != ASLEEP && now.state != SETTING_UP, driven, &past) && driven) {
+        stop(WHY_PAST_ITS_TRAVEL, past, degrees(joints[past].angle));
+    }
     switch (now.state) {
     case ASLEEP:
         return;
@@ -362,7 +433,7 @@ void control_cycle(void) {
     case READY:
         look_at_the_joints();
         if (now.state == LOOKING && !gravity_waits()) {
-            now.state = READY;
+            look_at_the_zero();
         }
         break;
     case SWITCHING_ON:
@@ -413,9 +484,20 @@ bool control_set_up(void) {
     now.why = WHY_NOTHING;
     now.joint = NOBODY;
     now.detail = now.step = now.word = 0;
+    now.zero = NO_ZERO;
     gravity_start();
     limits_start();
     joints_set_up();
+    return true;
+}
+
+bool control_zero(int j) {
+    if (now.state != READY || j < 0 || j >= JOINTS) {
+        return false;
+    }
+    control_set_up();
+    now.zero_of = j;
+    to_the_zero(SETS_UP);
     return true;
 }
 
@@ -423,13 +505,15 @@ asked_t control_switch_on(bool weak) {
     if (now.state != READY) {
         return ASKED_NOT_NOW;
     }
+    bool doubt = gravity_says() != ZERO_AGREES;     // the shoulder would be too weak to hold the arm in every pose
     for (int j = 0; j < JOINTS; j++) {
         if (!joints[j].seen) {
             return ASKED_NOT_NOW;
         }
+        doubt = doubt || zeros_doubt(j);
     }
-    if (gravity_says() != ZERO_AGREES && !weak) {
-        return ASKED_IN_DOUBT;                  // the shoulder would be too weak to hold the arm in every pose
+    if (doubt && !weak) {
+        return ASKED_IN_DOUBT;
     }
     for (int j = 0; j < JOINTS; j++) {
         now.target[j] = joints[j].angle;        // it is told to stand where it stands, or it would run to its last target
@@ -552,6 +636,6 @@ void control_tell(report_t *report) {
         report->joint_is[j].wanted = (int32_t) joints[j].wanted;
         report->joint_is[j].found = (int32_t) joints[j].found;
         report->joint_is[j].touched = now.touched_at[j];
-        report->joint_is[j].zero = j == GRAVITY_JOINT ? gravity_says() : ZERO_NOT_LOOKED_AT;
+        report->joint_is[j].zero = zeros_say(j);
     }
 }

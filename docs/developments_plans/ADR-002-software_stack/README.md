@@ -143,15 +143,34 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
 - **Three programs:** the link to the control board with the recorder, the planner, the interface. Each may restart without the others.
 - **What exists moves in, not again:** `arm/kinematics.py`, the simulator's shapes and `toolpath/` are the planner's core.
 - **A trained model,** wherever it runs, gives targets to the planner, like anyone else. It never speaks to a joint.
-- **A person moves the arm by hand** with [`by_hand.py`](../../../Software/by_hand.py), and an agent does it for one: set up, switch on, turn one joint slowly, lead the arm out of a holder, stop. It says how the arm stands, and for each of these whether it may be now, or why not.
-  - A move is tried in the simulator first. Where that cannot be, as nobody can tell where the shoulder stands or the arm is too near to something already, it goes 5° at a time, and the reply says that nobody has tried it.
+- **A joint that was found past its travel is in doubt until its zero pin has shown its zero.** Its stop may have turned it in its seat, and only the shoulder has a second opinion.
+  - Past its travel is 0.5° past its limit by its own count (`arm/buses.toml`, "new_zero"). In ordinary running a joint reads less than 0.01° past it, and the nearest stop is 2.1° away.
+  - No job runs then. On a person's word the arm is switched on weak: any joint may come back within its travel, none goes further out.
+  - The control board remembers it, not the computer: it reads the joints every 2 ms, it is what refuses to switch on, and it stays with the arm when the computer is changed. It writes that down once the arm is on its brakes, in a place of its own that new firmware leaves alone.
+  - A new control board has seen no zero pin yet, so it asks for all six. The same goes for a joint whose power went while it was taking its zero.
+  - Not covered: a joint that ran into its stop while the control board had no power, and was moved back before it had any.
+- **A person moves the arm by hand** with [`by_hand.py`](../../../Software/by_hand.py), and an agent does it for one: set up, switch on, turn one joint slowly, have a joint take its zero from its pin, lead the arm out of a holder, stop. It says how the arm stands, and for each of these whether it may be now, or why not.
+  - A move is tried in the simulator first. Where that cannot be, as nobody can tell where a joint stands or the arm is too near to something already, it goes 5° at a time, and the reply says that nobody has tried it.
   - Switched on weak it is only on a person's word that no tool is on the arm, and not when the arm sees one all the same.
   - While the shoulder's zero is in doubt its turning limits do not hold it: they count from that same zero, and its pin may lie past one. What guards its stops then is its low torque, which they stand at any speed ([ADR-005](../ADR-005-shoulder_stop/README.md)). The control board goes by its own doubt, the watch by its own and by the joint's word that it is weak.
+  - With a joint's zero pin in, and on a person's word that it is, where the joint stands becomes its zero. The arm is on its brakes for that. The joint keeps it, starts anew, and has to say 0 again; then gravity judges the shoulder's as always. What the joint keeps with it: [`joints.md`](../../joints.md).
+  - The watch has to be asked for a new zero as well, and for which joint. Otherwise it shuts the gates before the joint has taken it: a wrong zero is a fault that nothing but the pin would find.
 - **The same over HTTP** is [`serve.py`](../../../Software/serve.py), so far with the simulated arm behind it. An agent finds the [guide](../../../Software/guide.md), the index and the description of every field at the one address it is given; index and description come from the tables that `by_hand.py` runs on. Reading changes nothing, and what is refused is refused with the reason. The arm cannot see whether a hand is near, so the guide has the agent ask.
   - It answers on the arm's own computer only. A web page from elsewhere that is open in a browser there could send requests to it as well: those are refused by where the browser says they come from.
   - A log keeps who asked for what, what came of it, and each time the arm changed its state. It is kept as long as the program runs.
   - While a path is tried, up to two seconds, the program hears nobody. The arm stands then, and [`link.py`](../../../Software/link.py) does not take that time for a silence of the control board.
   - Proof: `python sim/serve_check.py`. And two agents that had nothing but the address and a person's sentence led an arm out of a tool's holder, and began to bring one with a wrong zero to its pin, the elbow first. What they could not tell the first time, where the tool had stayed and whether the arm was at rest, it says now.
+
+- **The page for a person at the arm** looks like this. The owner agreed to it on 2026-12-26, and the page is held against it.
+
+![The page in three situations: stopped in a tool's holder, on its way to the shoulder's zero pin, and at the pin](web-page.png)
+
+  - **One frame for every situation:** what the arm looks like now, what is the matter, the one thing to do next, the joints, Stop. The dot is amber when the arm needs somebody and green when it does not. Red is Stop and nothing else.
+  - **Which way a joint goes is seen before it is pressed.** Shoulder, elbow and wrist carry the word for what that part does as the arm stands: up, down, out, in. With the mouse on a button the arm is drawn in blue where it would stand after that step. The big picture turns with the base, so that out is always to the right; the small one from above stays with the bench, and shows which way the base will swing.
+  - **A word on a button does not change under the mouse:** only once the arm stands, and only when the old one would no longer be true. A button that has just changed its word takes no press until the mouse has left it.
+  - **A shoulder in doubt is drawn where the arm feels it by gravity,** with its own count and a question mark beside it. The page does not say that the count is wrong: a board that came loose looks the same. The pin settles it.
+  - **"Not yet"** leads back to the second situation: on again at half strength, the step at 1°.
+  - **"Lead the arm out"** sets the arm up, switches it on and leads it out, in one.
 
 ## 7. Proof without hardware
 

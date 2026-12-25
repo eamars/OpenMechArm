@@ -32,18 +32,18 @@ The arm stands in a tool's holder, and may hang on to a tool by half. Do not mov
 2. Set up, switch on, then `POST /api/v1/arm/lead-out`. It takes up to a minute.
 3. It ends at the rest pose. A tool that is firmly on comes along; one that is not stays in its holder. `done` says which it was. Tell the person.
 
-## The shoulder's zero is in doubt
+## A joint's zero is in doubt
 
-`zero` says so: the shoulder, J2, stands elsewhere than it says, and switching on as usual is refused. The arm has to be brought to where the shoulder's zero pin goes in: the upper arm really level. Only the person can see that, as the arm's own figures are what is wrong.
+`zero` says so, and names the joint: it may stand elsewhere than it says, and switching on as usual is refused. That joint has to be brought to where its zero pin goes in, its real 0. Only the person can see that, as the arm's own figures are what is wrong. For the shoulder, J2, it is the upper arm really level.
 
-1. Ask the person to take the tool off, and to say so when it is off. The shoulder gets half its torque, and with a tool on the arm sinks when stretched out.
+1. Ask the person to take the tool off, and to say so when it is off. A shoulder in doubt has half its torque, and with a tool on the arm sinks when stretched out.
 2. `POST /api/v1/arm/switch-on-weak` with `{"tool_is_off": true}`.
 3. Nothing is tried in the simulator now, so the arm goes 5 degrees at a time and no more, and the person has to look before each step.
-4. **The elbow first.** With the upper arm level the forearm has to point up, or it goes into the bench: turn J3 to about 90 while the upper arm still stands up.
-5. Ask which way and about how far the upper arm is from level. J2 + tips it down in front. Go by smaller steps at the end.
-6. **Nobody puts a hand to the arm while it is on.** When the upper arm looks level, stop: the arm is on its brakes, and the person tries the pin. If it does not slide in, ask which way it is off, set up, switch on weak again, and go a degree or less.
-
-This interface cannot tell the joint yet that this is its zero. The joints' maker, EYOU, has a program that can.
+4. **For J2 the elbow first.** With the upper arm level the forearm has to point up, or it goes into the bench: turn J3 to about 90 while the upper arm still stands up.
+5. Ask which way and about how far the joint is from its pin. J2 + tips the upper arm down in front. Go by smaller steps at the end.
+6. **Nobody puts a hand to the arm while it is on.** When it looks right, stop: the arm is on its brakes, and the person tries the pin. If it does not slide in, ask which way it is off, set up, switch on weak again, and go a degree or less.
+7. When the person says that the pin has gone in all the way: `POST /api/v1/arm/take-zero` with `{"joint": "J2", "pin_is_in": true}`. Where the joint stands is its zero from then on, for good, so name the right joint.
+8. **The pin has to come out** before the arm is switched on. Ask, then switch on as usual.
 
 ## At the end
 

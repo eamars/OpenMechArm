@@ -107,6 +107,9 @@ def described():
             raise ValueError(f"{ms} ms is no whole number of cycles of {period} ms")
         return ms // period
 
+    def turned(degrees):
+        return round(degrees / 360 * text["joint"]["pulses"])
+
     out = ["// Written by Firmware/control/describe.py from arm/ and EYOU's EDS file. Change it there.", "#pragma once", "#include <stdbool.h>", '#include "joints.h"', ""]
     for key, value in (("JOINTS", len(joints)), ("PULSES", text["joint"]["pulses"]), ("LINES", len(lines)), ("JOINT_LINES", len(lines) - 1), ("OWN_LINE", lines.index(text["own"]["line"])), ("PERIOD_MS", period), ("MISSES", text["cycle"]["misses"]), ("OUR_NODE", text["controller"]["node"]),
                        ("HEARTBEAT_CYCLES", cycles(text["controller"]["heartbeat"])), ("BRAKE_OPENS_CYCLES", cycles(text["joint"]["brake_opens"])),
@@ -117,6 +120,11 @@ def described():
                        ("LIMIT_TOLD_MS", text["push"]["told"]), ("LIMIT_SAME_PART", round(1 / text["push"]["same"])), ("LOCK_FOR_MS", text["push"]["lock_for"] * 1000),
                        ("GRAVITY_JOINT", down["joint"]), ("GRAVITY_OVER_MS", text["gravity"]["over"]), ("GRAVITY_WAIT_MS", text["gravity"]["wait"]), ("GRAVITY_AGREES", f"{text['gravity']['agrees']}f"), ("GRAVITY_ENOUGH", f"{text['gravity']['enough']}f"),
                        ("GRAVITY_WATCH_AGREES", f"{text['gravity']['watch_agrees']}f"), ("GRAVITY_WATCH_CLOSE", f"{text['gravity']['watch_close']}f"), ("ONE_G", f"{1000 / text['own']['push']:.1f}f    // counts"),
+                       ("GRAVITY_BESIDE", turned(text["gravity"]["agrees"])), ("GRAVITY_WATCH_BESIDE", turned(text["gravity"]["watch_agrees"])),
+                       ("ZERO_PAST", turned(text["new_zero"]["past"])), ("PAST_CYCLES", cycles(text["new_zero"]["for"])), ("ZERO_NEAR", turned(text["new_zero"]["near"])),
+                       ("MODE", "0x6060"), ("MODE_IN_USE", next(s["value"] for s in joints[0]["settings"] if tuple(s["at"]) == (0x6060, 0))), ("MODE_OF_THE_ZERO", text["new_zero"]["mode"]),
+                       ("KEEP_ALL", f"0x{text['new_zero']['keep']:04X}"), ("ITS_ANGLE", f"0x{text['value']['angle'][0]:04X}"), ("CONTROL_WORD", f"0x{text['value']['control word'][0]:04X}"),
+                       ("WATCH_LOOKS_MS", text["new_zero"]["looks"]), ("KEEP_MS", text["new_zero"]["answers"]), ("KEPT_AFTER_MS", text["new_zero"]["kept_after"]), ("WAKES_WITHIN_MS", text["new_zero"]["wakes_within"]),
                        ("PATH_KEEP_CYCLES", cycles(text["path"]["keep"])), ("AWAY_CYCLES", cycles(round(text["link"]["away"] * 1000))),
                        ("UNTESTED_STEP", f"{text['path']['untested'] * period:.6f}f        // mm the tool may move in one cycle"), ("TOUCH_STEP", f"{text['own']['touch'] * period / 1000:.6f}f        // and on its way to a touch"),
                        ("TOUCH_CYCLES", cycles(text["touch"]["lasts"])), ("HOLDER_NEAR", f"{text['holder']['near']}f")):

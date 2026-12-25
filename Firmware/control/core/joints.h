@@ -15,7 +15,8 @@ typedef struct {
     int32_t at_latest;          // and by here it has to be back
 } push_about_t;
 
-typedef enum { WRITE, CHECK, SHARE } how_t;     // SHARE: in millionths of the motor's rated current, which the joint is asked for
+// CHECK: read back as well. SHARE: that, in millionths of the motor's rated current, which the joint is asked for. NEAR: only read, and it may be so far from 0. KEEP: written, and may take long. PAUSE: nothing is said for so many ms
+typedef enum { WRITE, CHECK, SHARE, NEAR, KEEP, PAUSE } how_t;
 
 typedef struct {
     uint16_t index;
@@ -40,6 +41,7 @@ typedef struct {
     uint32_t rated;             // mA, what its motor is rated for
     int32_t may_forth, may_back;        // mA: how hard it may push, as it says itself
     bool said_limits;           // just now
+    bool woke;                  // it has started anew since it was last told to
 } joint_t;
 
 extern joint_t joints[];
@@ -47,6 +49,8 @@ extern joint_t joints[];
 void joints_start(void);
 void joints_set_up(void);       // begins with all of them at once
 bool joints_set_up_runs(void);
+void joints_take_zero(int j);   // where it stands on its brake is its zero, and it keeps that with all its settings as they are. Runs and ends as a set-up does
+void joints_wake(int j);        // it starts anew, as if its power had gone and come
 void joints_cycle(void);
 bool joints_hear(const frame_t *frame);     // false: nothing a joint should have said
 void joints_listen(void);       // from now on each has to say where it stands

@@ -7,15 +7,25 @@
 #include "lines.h"
 
 #define ANSWER_CYCLES 10        // how long a joint may take over a question
+#define KEEP_ANSWER_CYCLES (KEEP_MS / PERIOD_MS)
 #define TRIES 3
 #define RATED_CURRENT 0x2008
 #define NO_JOINT (-1)
 
+// EYOU's way to a new zero (communication manual, 4.7.4): in the mode for it, this bit rising in the control word makes 0 of where the joint stands. A fault would be in the way, so it is
+// reset first; no word here switches a drive on. In the pause the watch may shut the gates, when nobody has asked it for this. The mode goes back before everything is kept, and what it says of its angle has the last word
+static const step_t TAKE_ZERO[] = {
+    {CONTROL_WORD, 0, 2, WRITE, 0x00}, {CONTROL_WORD, 0, 2, WRITE, 0x80}, {CONTROL_WORD, 0, 2, WRITE, 0x00},
+    {MODE, 0, 1, CHECK, MODE_OF_THE_ZERO}, {0, 0, 0, PAUSE, WATCH_LOOKS_MS}, {CONTROL_WORD, 0, 2, WRITE, 0x10}, {ITS_ANGLE, 0, 4, NEAR, ZERO_NEAR},
+    {CONTROL_WORD, 0, 2, WRITE, 0x00}, {MODE, 0, 1, CHECK, MODE_IN_USE}, {KEEP_ALL, 0, 1, KEEP, 1},
+};
+
 joint_t joints[JOINTS];
 
 static struct {
-    int step, tries, waited;
-    enum { ASK_CURRENT, WRITING, READING } at;
+    const step_t *steps;
+    int count, step, tries, waited;
+    enum { ASK_CURRENT, WRITING, READING, PAUSING } at;
 } work[JOINTS];
 
 void joints_start(void) {
@@ -39,7 +49,7 @@ uint32_t joints_share(int j, uint32_t millionths) {
 }
 
 static uint32_t wanted(int j) {
-    const step_t *step = &SET_UP[j][work[j].step];
+    const step_t *step = &work[j].steps[work[j].step];
     if (step->how != SHARE) {
         return step->size == 4 ? step->value : step->value & ((1u << (8 * step->size)) - 1);
     }
@@ -48,8 +58,8 @@ static uint32_t wanted(int j) {
 
 // CANopen's SDO, the short form: up to four bytes in one frame, one question at a time
 static void ask(int j) {
-    const step_t *step = &SET_UP[j][work[j].step];
     bool current = work[j].at == ASK_CURRENT;
+    const step_t *step = &work[j].steps[current ? 0 : work[j].step];
     uint16_t index = current ? RATED_CURRENT : step->index;
     uint8_t sub = current ? 0 : step->sub;
     uint8_t data[8] = {0x40, (uint8_t) index, (uint8_t) (index >> 8), sub};
@@ -68,19 +78,27 @@ static void ask(int j) {
 
 static void next(int j) {
     work[j].tries = 0;
-    if (++work[j].step == STEPS) {
+    if (++work[j].step == work[j].count) {
         joints[j].set_up = SET_UP_DONE;
         return;
     }
-    work[j].at = WRITING;
-    ask(j);
+    how_t how = work[j].steps[work[j].step].how;
+    work[j].at = how == PAUSE ? PAUSING : how == NEAR ? READING : WRITING;
+    work[j].waited = 0;
+    if (how != PAUSE) {
+        ask(j);
+    }
+}
+
+static bool as_wanted(int j) {
+    return work[j].steps[work[j].step].how == NEAR ? abs((int32_t) joints[j].found) <= (int32_t) wanted(j) : joints[j].found == wanted(j);
 }
 
 static void answered(int j, const uint8_t *data) {
-    if (joints[j].set_up != SET_UP_RUNS || get(data + 1, 2) != joints[j].index || data[3] != joints[j].sub) {
+    if (joints[j].set_up != SET_UP_RUNS || work[j].at == PAUSING || get(data + 1, 2) != joints[j].index || data[3] != joints[j].sub) {
         return;
     }
-    const step_t *step = &SET_UP[j][work[j].step];
+    const step_t *step = &work[j].steps[work[j].at == ASK_CURRENT ? 0 : work[j].step];
     bool reading = work[j].at != WRITING;
     if (data[0] == 0x80) {
         joints[j].found = get(data + 4, 4);
@@ -91,25 +109,46 @@ static void answered(int j, const uint8_t *data) {
         joints[j].rated = get(data + 4, 4);
         work[j].step = -1;
         next(j);
-    } else if (!reading && step->how != WRITE) {
+    } else if (!reading && step->how != WRITE && step->how != KEEP) {
         work[j].at = READING;
         work[j].tries = 0;
         ask(j);
-    } else if (reading && (joints[j].found = get(data + 4, step->size)) != wanted(j)) {
-        joints[j].set_up = SET_UP_WRONG;
     } else {
-        next(j);
+        joints[j].found = reading ? get(data + 4, step->size) : 0;
+        if (reading && !as_wanted(j)) {
+            joints[j].set_up = SET_UP_WRONG;
+        } else {
+            next(j);
+        }
     }
+}
+
+static void begin(int j, const step_t *steps, int count) {
+    memset(&work[j], 0, sizeof work[j]);
+    work[j].steps = steps;
+    work[j].count = count;
+    joints[j].set_up = SET_UP_RUNS;
+    joints[j].fault = 0;
 }
 
 void joints_set_up(void) {
     for (int j = 0; j < JOINTS; j++) {
-        memset(&work[j], 0, sizeof work[j]);
-        joints[j].set_up = SET_UP_RUNS;
-        joints[j].fault = 0;
+        begin(j, SET_UP[j], STEPS);
         work[j].at = ASK_CURRENT;
         ask(j);
     }
+}
+
+void joints_take_zero(int j) {
+    begin(j, TAKE_ZERO, sizeof TAKE_ZERO / sizeof TAKE_ZERO[0]);
+    work[j].step = -1;
+    next(j);
+}
+
+void joints_wake(int j) {
+    const uint8_t anew[2] = {0x81, JOINT[j].node};      // CANopen's NMT, for this one alone
+    joints[j].woke = false;
+    lines_say(JOINT[j].line, 0x000, 2, anew);
 }
 
 bool joints_set_up_runs(void) {
@@ -121,11 +160,18 @@ bool joints_set_up_runs(void) {
     return false;
 }
 
+static int patience(int j) {
+    const step_t *step = &work[j].steps[work[j].step];
+    return work[j].at == PAUSING ? (int) step->value / PERIOD_MS : work[j].at == WRITING && step->how == KEEP ? KEEP_ANSWER_CYCLES : ANSWER_CYCLES;
+}
+
 void joints_cycle(void) {
     for (int j = 0; j < JOINTS; j++) {
         joints[j].missed++;
-        if (joints[j].set_up == SET_UP_RUNS && ++work[j].waited > ANSWER_CYCLES) {
-            if (++work[j].tries == TRIES) {
+        if (joints[j].set_up == SET_UP_RUNS && ++work[j].waited > patience(j)) {
+            if (work[j].at == PAUSING) {
+                next(j);
+            } else if (++work[j].tries == TRIES) {
                 joints[j].set_up = SET_UP_SILENT;
             } else {
                 ask(j);
@@ -174,8 +220,10 @@ bool joints_hear(const frame_t *frame) {
         if (fault != 0) {                       // that it is over the joint says by itself
             joints[j].fault = fault;
         }
+    } else if (kind == 0x700) {
+        joints[j].woke = joints[j].woke || (frame->size == 1 && frame->data[0] == 0);
     } else {
-        return kind == 0x700;
+        return false;
     }
     return true;
 }

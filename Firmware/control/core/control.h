@@ -20,7 +20,7 @@ typedef struct {
         int32_t torque, status, fault, motor_warm, drive_warm, volts;
         int32_t index, sub, wanted, found;      // the setting it was at when it failed
         int32_t touched;                        // pulses
-        int32_t zero;                           // a zero_t: does gravity bear out where it says it stands
+        int32_t zero;                           // a zero_t: whether it stands where it says
     } joint_is[6];
 } report_t;
 
@@ -30,7 +30,9 @@ void control_frame(int line, const frame_t *frame);
 void control_sent(int line);
 
 bool control_set_up(void);                      // from ASLEEP, READY or STOPPED: this is also how a fault is reset. false: not now
-asked_t control_switch_on(bool weak);           // from READY only. ASKED_IN_DOUBT: gravity does not bear out where the shoulder says it stands. weak: a person wants it all the same
+bool control_zero(int j);                       // from READY only: this joint's zero pin is in, so where it stands is its zero from now on. It keeps that, starts anew and is set up again: some 4 s, SETTING_UP. false: not now
+asked_t control_switch_on(bool weak);           // from READY only. ASKED_IN_DOUBT: gravity does not bear out where the shoulder says it stands, or a joint's zero pin has to show first where its zero is (zeros.h).
+                                                // weak: a person wants it all the same
 void control_stop(why_t why);                   // always
 bool control_gates(bool yes);                   // no: nothing of this board reaches the lines. The watch tries this at every start. false: the arm is on
 bool control_tool(const int32_t *tip, int kind);        // the tool the paths are for from now on, 0 = none, and where its tip is, for the speed rule. What is left of a path is

@@ -43,6 +43,7 @@ static struct {
         bool on;                                            // as the leader last told it
         bool told_to_watch, watches;                        // the leader's heartbeat
         int32_t target, angle;
+        int32_t was;                                        // its target at the beat before
         uint64_t moved, heard, fails, lags;                 // when its target last changed; its last answer; since when it has a fault, and is behind
         int32_t rated, forth, back;                         // mA: what its motor is rated for, and how hard it may push with its angle rising and falling. All by its own word
         uint64_t limits, strong, locks;                     // when it last said so; since when it may push harder than it ever should, and as hard as only the lock ring needs
@@ -54,6 +55,7 @@ static struct {
     uint64_t knocked;                                       // when a board of ours felt a knock while the arm moved
     sides_t sides;                                          // is the control side joined to the arm
     uint64_t joined;                                        // since when it is, while the arm is on
+    int zero_of;                                            // the joint that may take a new zero, as the computer has said
     uint32_t tried_for;                                     // the number of the question that had this tried again
     int way;                                                // the gates are being tried like this
     uint64_t from, until;
@@ -68,7 +70,7 @@ static struct {
 void watch_start(void) {
     memset(&now, 0, sizeof now);
     now.no = NO_RESTARTED;
-    now.joint = NOBODY;
+    now.joint = now.zero_of = NOBODY;
     now.stop_by = now.shut_since = now.joined = now.knocked = now.trusted = NOT_YET;
     down_start();
     for (int j = 0; j < JOINTS; j++) {
@@ -143,10 +145,12 @@ static void commanded(int j, const uint8_t *data) {
     }
     if (on && !any_on()) {
         now.knocked = NOT_YET;                              // what was hit before does not count any more
+        now.zero_of = NOBODY;
     }
     now.joints[j].target = target;
     now.joints[j].on = on;
     if (on && !before) {
+        now.joints[j].was = target;
         int32_t stands[JOINTS];
         targets(stands);
         follow_start(stands);
@@ -208,16 +212,22 @@ static void written(int j, const uint8_t *data) {
     if (any_on()) {
         shut(NO_CHANGED, NOBODY);
     }
-    if (get(data + 1, 2) == HEARTBEAT_SETTING) {
+    uint32_t what = get(data + 1, 2);
+    if (j != now.zero_of && ((what == MODE && data[4] != MODE_IN_USE) || what == KEEP_ALL)) {
+        shut(NO_NEW_ZERO, j);                               // it would stand somewhere else than it says from then on, and nothing but its zero pin could tell
+    }
+    if (what == HEARTBEAT_SETTING) {
         now.joints[j].watches = false;                      // until the joint has said that it took it
         now.joints[j].told_to_watch = data[3] == 1 && get(data + 4, 4) == HEARTBEAT_WATCH;
     }
 }
 
-// Past a limit by what the joint says itself. When its zero is in doubt that says nothing: then it has to be weak by its own word, which is what its stops stand
-static bool past_a_limit(int j, int32_t target) {
-    bool lost = j == GRAVITY_JOINT && down_doubts() && now.joints[j].rated > 0 && !more(j, now.joints[j].forth, PUSH[j].forth) && !more(j, now.joints[j].back, PUSH[j].back);
-    return (target < JOINT[j].low || target > JOINT[j].high) && !lost;
+// Past a limit by what the joint says itself, and further out than it was. When the shoulder's zero is in doubt that says nothing: then it has to be weak by its own word, which is what its
+// stops stand. In front it is weak only when the leader doubts it, for a reason that gravity may not know: its zero pin lies no further past the limit then than gravity can be wrong
+static bool past_a_limit(int j, int32_t from, int32_t target) {
+    bool weak = j == GRAVITY_JOINT && now.joints[j].rated > 0 && !more(j, now.joints[j].forth, PUSH[j].forth) && !more(j, now.joints[j].back, PUSH[j].back);
+    int32_t high = JOINT[j].high + (weak ? GRAVITY_WATCH_BESIDE : 0);
+    return ((target < JOINT[j].low && target < from) || (target > high && target > from)) && !(weak && down_doubts());
 }
 
 // The leader's beat: what it told this line's joints since the one before counts from now on
@@ -230,10 +240,11 @@ static void beat(int line) {
     int32_t target[JOINTS];
     targets(target);
     for (int j = 0; j < JOINTS; j++) {
-        if (JOINT[j].line == line && past_a_limit(j, target[j])) {
+        if (JOINT[j].line == line && past_a_limit(j, now.joints[j].was, target[j])) {
             shut(NO_PAST_A_LIMIT, j);
             return;
         }
+        now.joints[j].was = JOINT[j].line == line ? target[j] : now.joints[j].was;
     }
     if (!follow_line(line, target, since > UINT32_MAX ? UINT32_MAX : (uint32_t) since) || !follow_together()) {
         shut(NO_OFF_THE_PATH, line);
@@ -296,6 +307,15 @@ static asked_t do_it(const ask_message_t *ask) {
     if (ask->what == ASK_NOTHING) {
         return ASKED_DONE;
     }
+    if (ask->what == ASK_ZERO) {
+        int32_t joint;
+        memcpy(&joint, ask->value, sizeof joint);
+        if (any_on() || now.state != WATCH_YES || joint < 0 || joint >= JOINTS) {
+            return ASKED_NOT_NOW;
+        }
+        now.zero_of = joint;
+        return ASKED_DONE;
+    }
     if (ask->what != ASK_SET_UP) {
         return ASKED_UNKNOWN;
     }
@@ -304,7 +324,7 @@ static asked_t do_it(const ask_message_t *ask) {
     }
     now.state = WATCH_YES;
     now.no = NO_NOTHING;
-    now.joint = NOBODY;
+    now.joint = now.zero_of = NOBODY;
     now.tried = 0;                                          // the next time they are tried anew
     now.shut_since = NOT_YET;
     for (int j = 0; j < JOINTS; j++) {

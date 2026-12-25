@@ -5,6 +5,7 @@
 #include "described.h"
 #include "gravity.h"
 #include "rule.h"
+#include "zeros.h"
 
 #define POINTS 256                          // half a second
 #define ONE 65536                           // one point of the path
@@ -28,10 +29,15 @@ void path_start(const int32_t *stands) {
     rule_start(stands);
 }
 
-// Past a limit by what the joint says itself. While gravity doubts that the shoulder stands where it says, its limits count from nowhere: its zero pin may lie past one, and what guards
-// its stops then is that it has no more torque than they stand, at any speed (limits.c)
-static bool past(int j, int32_t point) {
-    return (point < JOINT[j].low || point > JOINT[j].high) && (j != GRAVITY_JOINT || gravity_says() == ZERO_AGREES);
+// Past a limit by what the joint says itself, and further out than it is: one that was found there may come back. While gravity doubts that the shoulder stands where it says, its limits
+// count from nowhere: its zero pin may lie past one, and what guards its stops then is that it has no more torque than they stand, at any speed (limits.c). When only its pin is still to show
+// where its zero is, that lies no further past the front one than gravity can be wrong
+static bool past(int j, int32_t from, int32_t to) {
+    if (j == GRAVITY_JOINT && gravity_says() != ZERO_AGREES) {
+        return false;
+    }
+    int32_t high = JOINT[j].high + (j == GRAVITY_JOINT && zeros_doubt(j) ? GRAVITY_BESIDE : 0);
+    return (to < JOINT[j].low && to < from) || (to > high && to > from);
 }
 
 path_answer_t path_add(const int32_t *point, float step, bool last, int *joint) {
@@ -44,7 +50,7 @@ path_answer_t path_add(const int32_t *point, float step, bool last, int *joint) 
     for (int j = 0; j < JOINTS; j++) {
         int64_t way = (int64_t) point[j] - at(path.count - 1)[j];
         *joint = j;
-        if (past(j, point[j])) {
+        if (past(j, at(path.count - 1)[j], point[j])) {
             return PATH_PAST_A_LIMIT;
         }
         if (way > JOINT[j].step || way < -JOINT[j].step) {

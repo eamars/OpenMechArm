@@ -1,0 +1,12 @@
+// Whose zero is in doubt until its zero pin has shown it. Gravity tells it of one joint only (gravity.h). Any other that was found past its travel may have been turned in its seat by
+// its stop, and nothing but its pin can tell: so that is remembered here, also with the power off.
+#pragma once
+#include "port.h"
+#include "said.h"
+
+void zeros_start(void);
+bool zeros_cycle(bool look, bool driven, int *joint);   // look: the joints say where they stand. True: this joint has just been found past its travel, and was not in doubt before
+void zeros_forget(int j);       // its zero is being taken: until that has come to a good end nobody knows it
+void zeros_shown(int j);        // its pin was in, and it says 0 since it started anew
+zero_t zeros_say(int j);
+bool zeros_doubt(int j);        // only what is remembered, without what gravity says
