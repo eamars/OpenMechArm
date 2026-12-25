@@ -60,7 +60,7 @@ Approved by the master coordinator for the owner, who may change any of them. Mi
 
 Thirteen parts, 26 clampings, 382 minutes of cutting.
 
-All as they are drawn now, but for the tool holder's foot. It has got a third sunk hole since, for the camera's mast: the same tools, the same clamping, clear of the straps. Its paths are made again when Fusion is next open for a part, the camera yoke's at the latest. When a part's metal changes, `python CAD/cam.py check` calls it out of date, and it goes through again.
+All as they are drawn now, but for two, which have changed a little since. The tool holder's foot has got a third sunk hole, for the camera's mast, clear of the straps. On the tool flange the three rests on the rim stand elsewhere, 2 mm or more clear of the soft jaws. Tools and clampings stay the same. Their paths are made again when Fusion is next open for a part, the camera yoke's at the latest. When a part's metal changes, `python CAD/cam.py check` calls it out of date, and it goes through again.
 
 A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only metal that is cut away later.
 
