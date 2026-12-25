@@ -37,7 +37,7 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 | "Tool present" touches 24 or 48 V | no 24 V for the tool; nothing is broken |
 | A wire of the tool's line, or its zero, touches 24 or 48 V | that line is dead, nothing is broken, and it may stay so for good |
 | The same on CAN C | as on the T board |
-| One wire of either pair touches 24 or 48 V and the other the metal | the fuse beside that line's 120 Ω opens, as on the control board |
+| One wire of either pair touches 48 V and the other the metal | the fuse beside that line's 120 Ω opens, as on the control board. At 24 V, which only the tool's line can meet, it may not: the 120 Ω then takes 4.5 W where 2 are allowed, and gets very hot |
 | The wire that lets the converter run breaks | the converter is off |
 | That wire touches 24 or 48 V | the converter runs, the switch stays open. Nothing is broken |
 | The processor is dead, hangs, or starts anew | the wrist keeps its 48 V. The tool's 24 V stays as it was: a hot nozzle needs its fan. The tool hears nobody then, and its own board switches the heater off |
@@ -93,6 +93,7 @@ The pins are those of the T board, with these five in place of its one "ready" a
 
 - **Before "on":** the wire has read the same tool for 50 ms.
 - **After "on":** the tool has its 24 V within 0.6 s. If not within 1 s, it is a short or a blown fuse: "off", and tell the computer.
+- **Between "a tool" and "nothing there" the wire has to read "ring not shut"** (3.0 to 3.16 V), as nobody gets a tool off without opening the ring. If it does not, the ring's switch is stuck shut or the wire broke: tell the computer, and no "on" until somebody has looked.
 - **"Off" as soon as input 2 leaves the tool's range,** although the circuit does the same. This is what helps when the circuit's window is broken.
 - **After a loss:** at least 1.5 s of "off" before the next "on". The switch forgets no sooner.
 - **At its own start** it leaves the 24 V as they are.

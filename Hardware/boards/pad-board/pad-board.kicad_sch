@@ -2,7 +2,7 @@
 	(version 20250114)
 	(generator "eeschema")
 	(generator_version "9.0")
-	(uuid "36f47dd1-885f-4b50-a1a5-3761066f9102")
+	(uuid "ef471c80-236b-4521-a966-a9c2c2be3d93")
 	(paper "A4")
 	(title_block
 		(title "Pad board, the tool's half of the tool mount")
@@ -710,7 +710,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "1d1c106c-e8f9-41ad-b12e-0a94fddb5a19")
+		(uuid "6e74697b-d827-4946-9d5c-cb4ceaeac2d0")
 	)
 	(text "Pads for the spring pins"
 		(exclude_from_sim no)
@@ -722,7 +722,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "44cb893f-fcf6-49b9-aae5-be1068302c88")
+		(uuid "da73ac7f-e641-438c-8f73-68b8206cd456")
 	)
 	(text "Bare gold, in the same places as the pins of the contact block."
 		(exclude_from_sim no)
@@ -733,7 +733,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "fd72a86f-a2dc-45d7-87e7-629f49a99bfe")
+		(uuid "b3428854-13a2-4c87-8cfe-699e60eedcc5")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -743,7 +743,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "bcdda749-5236-45d5-b3ec-f6de2a559052")
+		(uuid "bcce972b-490f-4666-b21b-fc3a0fdb4ab3")
 		(property "Reference" "P1"
 			(at 39.72 29.15 0)
 			(effects
@@ -790,11 +790,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "8148f6ad-d1bc-485a-8c81-2bf9714dea96")
+			(uuid "0f6f32b3-8446-49da-b3ef-4317d08a3d31")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "P1")
 					(unit 1)
 				)
@@ -810,7 +810,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e5a1c964-6e94-4b94-a745-cf810a5250ac")
+		(uuid "b4ed3f7a-4ceb-4424-96cd-cd295576de10")
 	)
 	(label "TOOL_24V"
 		(at 53.34 31.75 0)
@@ -820,7 +820,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "f5763f5f-5499-4a64-a798-d255955405f0")
+		(uuid "4724d9f1-4859-4004-b915-3be15cbd8724")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -830,7 +830,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "393095f5-11b0-472b-af60-20c39b3ecb76")
+		(uuid "12c7a684-1edb-4f47-a665-552826dc5315")
 		(property "Reference" "P2"
 			(at 39.72 41.85 0)
 			(effects
@@ -877,11 +877,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "8a018fc5-53f0-4aae-969b-67d99958e48b")
+			(uuid "55a1fba2-a65a-4e61-b3ea-3ac959f95400")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "P2")
 					(unit 1)
 				)
@@ -897,7 +897,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "691dada4-af94-41ef-a06d-5311185c6418")
+		(uuid "86fc6cba-b6cf-4ced-a2e9-38f643e00ae0")
 	)
 	(label "TOOL_24V"
 		(at 53.34 44.45 0)
@@ -907,7 +907,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "2081e3f1-9f96-43c8-af16-dbf7365fb739")
+		(uuid "3889973a-a988-45de-9c5d-cafa8d1a50ef")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -917,7 +917,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "f35e94e2-808b-4092-8d80-00c97ff5a949")
+		(uuid "285de9fc-cc3d-4249-bf7b-63a30c4a61b7")
 		(property "Reference" "P3"
 			(at 39.72 54.55 0)
 			(effects
@@ -964,11 +964,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "bb3fb7e9-9092-4753-8709-4d68eaa6a7ec")
+			(uuid "1a0c2a4f-9804-42bf-93d9-df3fbf232893")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "P3")
 					(unit 1)
 				)
@@ -984,7 +984,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e283bf6f-466f-49a5-8bb1-cc906d43ec31")
+		(uuid "a49c5f81-aef7-4617-9c31-befe93e4ba7c")
 	)
 	(global_label "GND"
 		(shape passive)
@@ -995,7 +995,7 @@
 			)
 			(justify left)
 		)
-		(uuid "53ebb0d1-a0c9-4955-a1b6-a755fce0781e")
+		(uuid "d63f1790-f72b-4f76-96a0-43c0aee3f6be")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -1005,7 +1005,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "31f4b67d-1fdd-4c4d-a3c3-0796c5cd250d")
+		(uuid "fe1b8506-4a4d-4f0f-a118-1841fec12cd5")
 		(property "Reference" "P4"
 			(at 39.72 67.25 0)
 			(effects
@@ -1052,11 +1052,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "8218a77e-7e1e-48dc-b8f9-8887ab47f0f7")
+			(uuid "62d128c4-fc73-402b-a6dd-ca1bf9eddd3c")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "P4")
 					(unit 1)
 				)
@@ -1072,7 +1072,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "af12f213-0624-49bf-adbd-e0549d591719")
+		(uuid "0e1c5e8c-6b79-44e5-a787-7889a6d1a2fb")
 	)
 	(global_label "GND"
 		(shape passive)
@@ -1083,7 +1083,7 @@
 			)
 			(justify left)
 		)
-		(uuid "ea691f83-6352-4f19-b259-4608bcdc7378")
+		(uuid "efd17d17-6854-42cb-b7c7-77b62e9c1840")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -1093,7 +1093,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "61b79fd8-afe2-45bf-be2a-0fb5efbea6a0")
+		(uuid "78eca1cd-8f5a-4de4-89ae-ff0fc859483c")
 		(property "Reference" "P5"
 			(at 39.72 79.95 0)
 			(effects
@@ -1140,11 +1140,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "6e59d430-fefd-4f2e-9854-2078f855252e")
+			(uuid "ae8ba086-67e9-4034-aa27-b5d33886ec34")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "P5")
 					(unit 1)
 				)
@@ -1160,7 +1160,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "e8732c8e-51ca-4f66-a94d-2d0a1c40a381")
+		(uuid "b18a11cc-d12b-46b2-83c8-42807bade887")
 	)
 	(label "EARTH"
 		(at 53.34 82.55 0)
@@ -1170,7 +1170,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "037a9949-dfc4-4d9b-b17b-386d42d03bdb")
+		(uuid "a7bb8927-99c6-4b10-b6f2-4ccfa5fdadd8")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -1180,7 +1180,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "bdb6e5de-8d21-4bf7-aa09-ec0b79a0393c")
+		(uuid "3b9ed4f7-9bc6-4817-86df-06adafd42f21")
 		(property "Reference" "P6"
 			(at 98.14 29.15 0)
 			(effects
@@ -1227,11 +1227,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "460bc728-3249-4b84-af86-b1c7ff5439fe")
+			(uuid "2c9a141c-0ede-4774-8174-66da99771e5b")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "P6")
 					(unit 1)
 				)
@@ -1247,7 +1247,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "b97a7afa-6326-4b1f-8d32-edad112b2900")
+		(uuid "2a0e3864-81a4-4ebc-975f-831c3d26ae51")
 	)
 	(label "CAN_H"
 		(at 111.76 31.75 0)
@@ -1257,7 +1257,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "2a2d9320-577e-472d-a078-b388e4132097")
+		(uuid "cc8f5db4-d501-49f5-986a-b0e8356c9a4e")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -1267,7 +1267,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "5d48e291-81c6-48c6-9664-7e1d4edcb422")
+		(uuid "ca43dc03-7fdd-43b8-9cbb-e99e0cacc5fb")
 		(property "Reference" "P7"
 			(at 98.14 41.85 0)
 			(effects
@@ -1314,11 +1314,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "369708a1-a04b-4ee6-8c64-4dd9473d7a6c")
+			(uuid "db110ffc-813e-4b77-8251-b1b7f96b37d3")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "P7")
 					(unit 1)
 				)
@@ -1334,7 +1334,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "dc6b644d-2b39-4c77-b264-7d4709f11e82")
+		(uuid "d0fc3237-3ec8-45cc-97af-be40ad266d31")
 	)
 	(label "CAN_L"
 		(at 111.76 44.45 0)
@@ -1344,7 +1344,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "d293c0da-9ae4-419f-9a34-8914bfec0974")
+		(uuid "2839b0a8-f2b6-4c51-8af6-63ab4cddfd56")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -1354,7 +1354,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "83ec5317-44a7-4963-956c-3d7857b14024")
+		(uuid "28b92b92-53f9-44de-95a9-f0190ea746ee")
 		(property "Reference" "P8"
 			(at 98.14 54.55 0)
 			(effects
@@ -1401,11 +1401,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "07eec9a9-9eb3-463d-9f5e-ea3d1f02edce")
+			(uuid "81f1e3f0-4e71-469c-af77-7f2d9a3c42a2")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "P8")
 					(unit 1)
 				)
@@ -1421,7 +1421,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "20b6d0a2-7840-4f68-af95-19df140e1395")
+		(uuid "3834c3fb-aab4-4056-a074-4c2c6c86f49a")
 	)
 	(label "CAN_ZERO"
 		(at 111.76 57.15 0)
@@ -1431,7 +1431,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "1d30e7b6-fe60-4b07-accf-55fe256ccf8e")
+		(uuid "69e0a2dd-68bb-46d2-8d4b-86d1d13063a7")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -1441,7 +1441,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "ebee15e1-1620-4f85-afac-2b4307dd5ce4")
+		(uuid "f27ffb8a-29b6-4dc4-baff-f4039e2eadb0")
 		(property "Reference" "P9"
 			(at 98.14 67.25 0)
 			(effects
@@ -1488,11 +1488,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "4196ca80-89d0-481b-8d22-135f79da549d")
+			(uuid "0f1633c4-e144-4a9b-8ba8-25f782500cfd")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "P9")
 					(unit 1)
 				)
@@ -1508,7 +1508,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "d057a0f6-c842-4cd2-a43a-8f96ad527a15")
+		(uuid "ed893d73-b9c6-4d35-9458-c7a988749eac")
 	)
 	(label "FREE_1"
 		(at 111.76 69.85 0)
@@ -1518,7 +1518,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "f03d3e6d-72f7-4142-a859-9603c755e4dc")
+		(uuid "80b86525-44e9-4155-b7f9-689796c67bb2")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -1528,7 +1528,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "e1009afc-b04b-4bee-8f7e-6246bba83594")
+		(uuid "d07909ea-68bc-4a8c-825e-658218460f2d")
 		(property "Reference" "P10"
 			(at 98.14 79.95 0)
 			(effects
@@ -1575,11 +1575,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "b36d04de-9bee-471d-a79f-0e0a6dda0f4c")
+			(uuid "d571e87f-7c91-4626-a5e1-24a1dccdbd6a")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "P10")
 					(unit 1)
 				)
@@ -1595,7 +1595,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "7aef5dbf-f4a1-4523-984c-72b4f0969b3e")
+		(uuid "ce716096-d681-4a2f-b6e7-9c54585e3208")
 	)
 	(label "FREE_2"
 		(at 111.76 82.55 0)
@@ -1605,7 +1605,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "48b27619-3218-48f6-8a38-51b8d6ca766a")
+		(uuid "cc4d1e8f-c2fd-49dd-bb22-fd3de4592598")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -1615,7 +1615,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "43563920-33e3-4737-89ae-78d3b88e9f60")
+		(uuid "2726a47d-0725-43f2-95a8-1d039c0aebe8")
 		(property "Reference" "P11"
 			(at 98.14 92.65 0)
 			(effects
@@ -1662,11 +1662,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "8eead375-5c42-42ce-9339-d088ef88246a")
+			(uuid "05128297-8668-4ea2-a38e-99db8b7bc868")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "P11")
 					(unit 1)
 				)
@@ -1682,7 +1682,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "9ac01f94-f59b-4f9c-b71b-63724b898a93")
+		(uuid "bfc42819-0364-4402-ac08-0a41c432e950")
 	)
 	(label "PRESENT"
 		(at 111.76 95.25 0)
@@ -1692,7 +1692,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "e1b196d7-c6f0-49a4-ac6f-ee8c85681576")
+		(uuid "0b014d68-ee48-49ca-900f-e017e3880e50")
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
@@ -1702,7 +1702,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "a7ba9ac6-169b-4cd9-b750-f1c208a0c5db")
+		(uuid "28301364-ae54-4e19-93fc-189c88b65e21")
 		(property "Reference" "#FLG1"
 			(at 38.1 106.68 0)
 			(hide yes)
@@ -1749,11 +1749,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "849a35e7-c66b-4364-839f-43f6944c7baf")
+			(uuid "1aa5469a-7d01-4b2f-b339-dfb5b2709d26")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "#FLG1")
 					(unit 1)
 				)
@@ -1769,7 +1769,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "6518fa5e-f3d2-445b-9f9e-dd6f6f88fa43")
+		(uuid "f00ea125-7d54-42d1-937d-1e0f0a3cb2ef")
 	)
 	(label "TOOL_24V"
 		(at 35.56 110.49 270)
@@ -1779,7 +1779,7 @@
 			)
 			(justify right bottom)
 		)
-		(uuid "da845aab-6aec-490f-b30d-f3a81f5db5cd")
+		(uuid "0f5d05d3-d737-47c3-b5e9-aa6e355a4e3b")
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
@@ -1789,7 +1789,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "716dbd24-d99b-4c40-9760-091056289627")
+		(uuid "0959383b-6a6d-4208-aba0-6f34e5e4c89e")
 		(property "Reference" "#FLG2"
 			(at 58.42 106.68 0)
 			(hide yes)
@@ -1836,11 +1836,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "67ab402b-0360-4dbc-8bc0-858b8bd60983")
+			(uuid "b27144c2-ec9d-42d9-92bd-c205fbffe72f")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "#FLG2")
 					(unit 1)
 				)
@@ -1855,7 +1855,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "4e6d99a5-e996-42d7-8059-60ddcf87577b")
+		(uuid "0bdac529-bd6c-4105-be96-1210b190d866")
 		(property "Reference" "#PWR1"
 			(at 58.42 106.68 0)
 			(hide yes)
@@ -1901,11 +1901,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "31d588f6-b3bb-4f86-a09d-1e87c4ea21d3")
+			(uuid "9b8a85ac-1f31-49a8-9bac-52b101864685")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "#PWR1")
 					(unit 1)
 				)
@@ -1922,7 +1922,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "60eb1d7f-6a9a-44bf-a1e1-127ec39d7364")
+		(uuid "2d69e225-b51e-403f-abf6-b755104d0dde")
 	)
 	(text "Wires into the tool"
 		(exclude_from_sim no)
@@ -1934,7 +1934,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "75f23bb2-e8e1-414f-896d-2fb90959b3b3")
+		(uuid "c99db413-8941-4040-a71d-54b3385139ce")
 	)
 	(text "Soldered on before the board is glued in, a cable tie takes the pull. A tool uses what it needs."
 		(exclude_from_sim no)
@@ -1945,7 +1945,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "23fb67b9-16fe-4f4a-a6f7-1e4f830de2e0")
+		(uuid "76e8939f-b939-4204-8e26-2b25f103dd26")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -1955,7 +1955,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "63ef4739-e1bb-419a-a5f9-eed6bbc9a826")
+		(uuid "c0fe100a-5e99-46a8-becf-61e465b86896")
 		(property "Reference" "J1"
 			(at 167.99 29.15 0)
 			(effects
@@ -2002,11 +2002,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "203d6af5-c4b6-41cd-bf0a-f0c60bd6fc69")
+			(uuid "ecc03381-fdf0-4d78-93b7-2d7214b7a61e")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "J1")
 					(unit 1)
 				)
@@ -2022,7 +2022,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "248f6566-ff9d-4568-9425-05829b34748a")
+		(uuid "493a1e28-0c39-49d7-b22d-3440cf9072f8")
 	)
 	(label "TOOL_24V"
 		(at 181.61 31.75 0)
@@ -2032,7 +2032,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "a38c888e-09d0-4e13-8ebb-334b7abd2d55")
+		(uuid "f48a09e9-597a-4e27-b22d-90956d18e420")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -2042,7 +2042,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "923c1b2d-22c5-4584-8119-238d7fd3c1f2")
+		(uuid "35ab3e90-34fb-4f4b-8d19-b9806de11ee9")
 		(property "Reference" "J2"
 			(at 167.99 41.85 0)
 			(effects
@@ -2089,11 +2089,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "d4923cbc-d6aa-42eb-8a84-ba9b12ad6190")
+			(uuid "61537cf1-b4d2-4a56-81b2-3e8ab4c4a77d")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "J2")
 					(unit 1)
 				)
@@ -2109,7 +2109,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "af105e0a-b70d-41e6-aa57-ea6780e6e1f8")
+		(uuid "c0368f90-7eb6-44a7-aa44-e8310c2f899a")
 	)
 	(label "TOOL_24V"
 		(at 181.61 44.45 0)
@@ -2119,7 +2119,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "91528649-b843-46b7-9300-83f0f5238f77")
+		(uuid "ef2c3d40-799e-434f-b017-ed91aa1fde3f")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -2129,7 +2129,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "6d726e20-30bf-4ec8-9fcf-b77e0e23724b")
+		(uuid "3bda2085-c8ca-466c-b36b-c08e4bf1f496")
 		(property "Reference" "J3"
 			(at 167.99 54.55 0)
 			(effects
@@ -2176,11 +2176,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "cdb91cc0-1b7a-4986-8b66-32849b828f24")
+			(uuid "45c3ef79-3fd4-4310-a24e-2d8be2d4d160")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "J3")
 					(unit 1)
 				)
@@ -2196,7 +2196,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4c0a8a70-8bbd-4b56-9462-8ad7b800abc9")
+		(uuid "47c9c0b4-83a1-4dc3-9312-5ec8833e52bd")
 	)
 	(global_label "GND"
 		(shape passive)
@@ -2207,7 +2207,7 @@
 			)
 			(justify left)
 		)
-		(uuid "e0d38886-8af8-463f-b858-a7893ad87bfb")
+		(uuid "6a8b8be0-617c-4f0b-943a-c24a0b80b6c2")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -2217,7 +2217,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "983ba933-516f-4683-a629-a4e25743b3dc")
+		(uuid "eeae5d0a-c171-4413-8d6b-3ef00c2e9e5e")
 		(property "Reference" "J4"
 			(at 167.99 67.25 0)
 			(effects
@@ -2264,11 +2264,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "47ef83ca-adc8-434e-9824-9b0493c22952")
+			(uuid "90ed9017-8442-41ee-9379-5a434be6cd9e")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "J4")
 					(unit 1)
 				)
@@ -2284,7 +2284,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5b460b08-91fb-44cb-a09d-99a27a72b92a")
+		(uuid "80daae91-ae76-45de-bfb5-b4935cad5820")
 	)
 	(global_label "GND"
 		(shape passive)
@@ -2295,7 +2295,7 @@
 			)
 			(justify left)
 		)
-		(uuid "b138ef39-8231-4228-a1f0-b05f1c07b482")
+		(uuid "3fcdece8-369f-4959-a65a-9ee140f046ad")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -2305,7 +2305,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "ad84dac8-e072-4a9f-94fd-3644bbe7e603")
+		(uuid "69b39782-1837-49b2-bb19-19d7f691dd3b")
 		(property "Reference" "J5"
 			(at 167.99 79.95 0)
 			(effects
@@ -2352,11 +2352,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "c2341f9d-3fa4-430a-937c-2f095f5fb144")
+			(uuid "ee95e99c-4735-4768-b932-422c1b61f0ab")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "J5")
 					(unit 1)
 				)
@@ -2372,7 +2372,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "736cd1ab-629d-4e05-956e-6788ab92e86d")
+		(uuid "f528e3ba-dbf0-465e-8479-b7f38fa3d2b1")
 	)
 	(label "EARTH"
 		(at 181.61 82.55 0)
@@ -2382,7 +2382,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "98ae02bd-19fb-49d3-b928-53b762fb7b4f")
+		(uuid "4c1636d4-d8e9-47bf-8837-c376085569d1")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -2392,7 +2392,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "64512f58-d1bd-4ed5-8bc0-5de816611dac")
+		(uuid "ff79da4f-6a6e-41ee-b2ea-007fcc3b7a3b")
 		(property "Reference" "J6"
 			(at 240.38 29.15 0)
 			(effects
@@ -2439,11 +2439,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "07bd95f0-38e6-4dcb-b58d-eb5eb36bc286")
+			(uuid "e4db0e8e-711c-41b3-80a2-0fbd9be27286")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "J6")
 					(unit 1)
 				)
@@ -2459,7 +2459,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "039cdb5c-b040-44ad-aa6b-ef9dda5e6460")
+		(uuid "2efbaaed-3c14-4672-b32b-d64537d8f093")
 	)
 	(label "CAN_H"
 		(at 254 31.75 0)
@@ -2469,7 +2469,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "4785ee67-44c0-40af-a0a0-7fe609450182")
+		(uuid "03ba48bc-c7ef-44b1-b13d-c0db58593124")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -2479,7 +2479,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "0b2d56ed-1010-4430-a2b0-34f358cd9bf9")
+		(uuid "14bfe28e-4421-41a8-a088-f25781fbb2cb")
 		(property "Reference" "J7"
 			(at 240.38 41.85 0)
 			(effects
@@ -2526,11 +2526,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "f40d1680-1224-4c3e-b639-1509e4b6641a")
+			(uuid "6ce27b7c-a84e-4e66-a1b4-2a2eb7386a15")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "J7")
 					(unit 1)
 				)
@@ -2546,7 +2546,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "058a8b7a-fdb3-40ae-a7de-7102ef481f8a")
+		(uuid "b323685d-6460-46be-a37b-7d5b7e0f19bb")
 	)
 	(label "CAN_L"
 		(at 254 44.45 0)
@@ -2556,7 +2556,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "14102a5a-0355-4952-862e-658252ead1a3")
+		(uuid "e240984e-4167-402b-9c74-71c280648840")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -2566,7 +2566,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "c12e03b6-a421-42ec-be72-feaa8fa4eeee")
+		(uuid "088bed0f-565a-41e2-a4a3-2a764895e7be")
 		(property "Reference" "J8"
 			(at 240.38 54.55 0)
 			(effects
@@ -2613,11 +2613,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "2b4da0bf-8975-4706-adf9-6e0691536574")
+			(uuid "ed9ff10a-3a12-47a9-b29c-62b15c1cf7c4")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "J8")
 					(unit 1)
 				)
@@ -2633,7 +2633,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "65eaba32-fe16-4123-b927-03a36ace53fb")
+		(uuid "867b8235-798a-4c19-8947-67ad2b93e152")
 	)
 	(label "CAN_ZERO"
 		(at 254 57.15 0)
@@ -2643,7 +2643,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "96e0a75f-ff35-4792-8240-eb00fb3fc0fa")
+		(uuid "4d226426-321b-4d9c-a4c1-9dbabf8fd205")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -2653,7 +2653,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "e40a37fd-16f0-4192-9ad0-de99a9bede71")
+		(uuid "f312dc32-7619-4ff9-983f-09c2d3b54bbc")
 		(property "Reference" "J9"
 			(at 240.38 67.25 0)
 			(effects
@@ -2700,11 +2700,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "cc6decd0-864a-4708-91e8-23241c5056bb")
+			(uuid "f112381d-7ecd-4efb-8025-9bfc220dd6b5")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "J9")
 					(unit 1)
 				)
@@ -2720,7 +2720,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "0ede3e14-28ca-432f-a377-047860ed11cd")
+		(uuid "10bdc94c-ea36-4702-85d8-b554b2cedd18")
 	)
 	(label "FREE_1"
 		(at 254 69.85 0)
@@ -2730,7 +2730,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "1bc904de-b2b9-4a47-89d6-4fb182289b25")
+		(uuid "6ad5eb2b-4aab-4bd5-ab67-784d3cb18120")
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
@@ -2740,7 +2740,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "d4520ce6-4b9d-4d33-873f-d85fd994c6f4")
+		(uuid "4f20f059-f5c9-4978-956a-e5632176bc5c")
 		(property "Reference" "J10"
 			(at 240.38 79.95 0)
 			(effects
@@ -2787,11 +2787,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "2e9ab81b-dc50-42bb-a8a4-0589fcfef0ed")
+			(uuid "88360ad2-52d9-4eaa-9481-559fd54e2fda")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "J10")
 					(unit 1)
 				)
@@ -2807,7 +2807,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "4ae2e2d6-2033-477b-ad7d-b55bf8047324")
+		(uuid "bf6b083a-6506-4523-9b12-4ae7ece47e06")
 	)
 	(label "FREE_2"
 		(at 254 82.55 0)
@@ -2817,7 +2817,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "5e23a217-9f0c-4942-8976-d8c7a527d342")
+		(uuid "19258a5a-fe79-40f1-9728-a7f72319f6df")
 	)
 	(rectangle
 		(start 12 125)
@@ -2829,7 +2829,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "a761e975-76b2-4c65-bf4f-ea8992732140")
+		(uuid "59e7cd4c-8ed6-416d-95cb-972b374b1c0a")
 	)
 	(text "Which tool it is"
 		(exclude_from_sim no)
@@ -2841,7 +2841,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "ba938eed-98aa-42e8-b4a7-e14a3ad86d0e")
+		(uuid "ec461a6d-ecd8-4b42-aa3e-ba0e8df58f48")
 	)
 	(text "10 k as it comes. Bridge A closed: 4.7 k. Bridge B closed: 2.2 k. Never both."
 		(exclude_from_sim no)
@@ -2852,7 +2852,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "f52ee211-8827-40ae-b227-be2ec736c95d")
+		(uuid "479ded39-6ffd-4360-b568-30226870fab6")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -2862,7 +2862,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "d85da31d-af92-4c41-9c37-8a43799044f1")
+		(uuid "e0a7bc02-e093-4cb0-b537-1945e42ec69b")
 		(property "Reference" "R1"
 			(at 36.83 147.32 0)
 			(effects
@@ -2918,14 +2918,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "5666b4ca-f989-41e0-b86c-588921fb059b")
+			(uuid "5671b9cf-75b3-4464-a3d6-223b82543af3")
 		)
 		(pin "2"
-			(uuid "36c679a2-1c5f-4c03-8e52-50e2988793b9")
+			(uuid "cbcab45d-f36c-49af-b807-1a168d782b57")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "R1")
 					(unit 1)
 				)
@@ -2941,7 +2941,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "ba4beeaf-0331-48d5-9fbb-0430d0231c70")
+		(uuid "06ad5f49-b306-4f50-b93a-9fefd8e90b2d")
 	)
 	(label "PRESENT"
 		(at 34.29 142.24 90)
@@ -2951,7 +2951,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "56673294-754f-4a7c-8744-628879609f35")
+		(uuid "b7569070-4e64-4ade-9484-70f9065012c3")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -2961,7 +2961,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "29d09d58-8949-4fea-8500-0c673d2a45d4")
+		(uuid "085a20e5-a793-4786-b04f-00d8d1d7df53")
 		(property "Reference" "#PWR2"
 			(at 36.83 151.13 0)
 			(hide yes)
@@ -3007,11 +3007,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "494b9750-abbc-42af-bcad-10d60d5c7b99")
+			(uuid "96112327-9bb5-4c13-9ab1-2bb0ba566bf8")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "#PWR2")
 					(unit 1)
 				)
@@ -3026,7 +3026,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "71bc9dd9-7673-47dc-989f-e7863ef0ae84")
+		(uuid "60c7b9ef-3e2a-4fda-a8ab-e1536a94f857")
 		(property "Reference" "R2"
 			(at 76.2 144.78 0)
 			(effects
@@ -3082,14 +3082,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "62f7cbb3-bd4b-41c1-91e3-51425bdbd511")
+			(uuid "d18c5faf-2451-4aa6-b592-b64eec5a945a")
 		)
 		(pin "2"
-			(uuid "d11d52ce-6965-4bfb-b30a-72d938a61a99")
+			(uuid "d8b81a52-2d10-4131-aca0-14803ac82901")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "R2")
 					(unit 1)
 				)
@@ -3105,7 +3105,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "42a1155c-0026-4cd3-a1c6-f82303129089")
+		(uuid "ac352e33-fb7f-4f51-b9ef-d5f19ef9f839")
 	)
 	(label "PRESENT"
 		(at 73.66 139.7 90)
@@ -3115,7 +3115,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "055c39c0-2864-4e2d-b47c-191fee4a8671")
+		(uuid "913aa52d-2c66-44ec-8c55-3ecd9e47b408")
 	)
 	(symbol
 		(lib_id "Jumper:SolderJumper_2_Open")
@@ -3125,7 +3125,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "b6750c8b-9a36-43a0-b9ed-0b5d744a1161")
+		(uuid "be617933-bdb2-40e1-b906-296d90a38389")
 		(property "Reference" "JP1"
 			(at 74.93 158.94 90)
 			(effects
@@ -3172,14 +3172,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "2261419e-8fb8-47f3-bcc0-08789873721a")
+			(uuid "67ed87cc-4d08-4548-8978-bbcf92246058")
 		)
 		(pin "2"
-			(uuid "6cdbbcc5-733b-4715-acf7-6aa7d0eeefa6")
+			(uuid "ede7d17b-ab6c-4949-9d52-b6b89848c116")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "JP1")
 					(unit 1)
 				)
@@ -3194,7 +3194,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "0f1d24bf-cc84-478c-b5d7-f6fd6c10f4e8")
+		(uuid "d9ceaee8-4a25-45b0-862a-8bb144eaacc6")
 		(property "Reference" "#PWR3"
 			(at 76.2 158.75 0)
 			(hide yes)
@@ -3240,11 +3240,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "efffd208-4ebe-44f8-9d24-3b46dbb735f7")
+			(uuid "9028382d-064a-4738-8eff-5ba2e1d7ab39")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "#PWR3")
 					(unit 1)
 				)
@@ -3259,7 +3259,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "80a0ccf9-0bfd-4248-8ad2-e4b82b541617")
+		(uuid "156ae886-053f-4a8a-b5a7-9a5c390af728")
 		(property "Reference" "R3"
 			(at 127 144.78 0)
 			(effects
@@ -3315,14 +3315,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "2f0aeee7-53b7-4e33-b326-eedeec5b5012")
+			(uuid "d42116df-bea5-45da-b8d1-a1324ab3f082")
 		)
 		(pin "2"
-			(uuid "5f0fb5d2-c0c6-4e4e-bae6-8acea1e6b883")
+			(uuid "4179ad5d-4310-4c66-900f-efa35b5c655d")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "R3")
 					(unit 1)
 				)
@@ -3338,7 +3338,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "5c741f3e-a45d-4218-93a5-f8462af01348")
+		(uuid "cc17349c-646e-4d46-b4b4-e8eb51bd876f")
 	)
 	(label "PRESENT"
 		(at 124.46 139.7 90)
@@ -3348,7 +3348,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "b241525a-e1a3-4a1b-a482-a9b111740667")
+		(uuid "fe704b54-c21d-4528-8bf4-e9c6d12da288")
 	)
 	(symbol
 		(lib_id "Jumper:SolderJumper_2_Open")
@@ -3358,7 +3358,7 @@
 		(in_bom no)
 		(on_board yes)
 		(dnp no)
-		(uuid "0c965021-c41b-49ab-9fe0-f52477212fa2")
+		(uuid "20049aed-89d6-4eaf-a6f0-8a3fe889494e")
 		(property "Reference" "JP2"
 			(at 125.73 158.94 90)
 			(effects
@@ -3405,14 +3405,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "eb7ae906-5a2d-4ea5-867c-789a9238841b")
+			(uuid "9a3026db-f6ee-4f37-a12a-723b2d5d8270")
 		)
 		(pin "2"
-			(uuid "8c963d4a-8d88-4a76-8250-bf24c0577400")
+			(uuid "3bd48138-78bf-460b-ba8c-a0d29db10b35")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "JP2")
 					(unit 1)
 				)
@@ -3427,7 +3427,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "f278b396-50ee-47da-8491-3de91470e205")
+		(uuid "9a95f4d1-ad86-48f4-9e68-761e3423d2b7")
 		(property "Reference" "#PWR4"
 			(at 127 158.75 0)
 			(hide yes)
@@ -3473,11 +3473,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "c1c440ef-b672-49e3-9dc6-343130cc5a08")
+			(uuid "043a2010-2166-4e36-929b-4e01de6ed54e")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "#PWR4")
 					(unit 1)
 				)
@@ -3494,7 +3494,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "92f08d47-261f-483b-9943-6733aa41fe18")
+		(uuid "2f823b37-cf68-41dc-a30f-e54c347b721c")
 	)
 	(text "The CAN's zero"
 		(exclude_from_sim no)
@@ -3506,7 +3506,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "a546d01e-80df-434e-98ac-0b12ea8aa9df")
+		(uuid "e2e1b06d-45fb-477d-808b-8cdfb6802e26")
 	)
 	(text "Joined to the return here, in the tool, and nowhere else:\nthe arm's side of this line is isolated."
 		(exclude_from_sim no)
@@ -3517,7 +3517,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "f8e97fd8-5608-4d12-a51d-4031200bb2ad")
+		(uuid "855320ef-474a-44bf-b1f0-71d466cec71c")
 	)
 	(symbol
 		(lib_id "Device:R")
@@ -3527,7 +3527,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "7c4a8e15-175c-4c9c-a5b1-0fa4103a9738")
+		(uuid "14967e88-4e42-459b-8021-b7756939f47c")
 		(property "Reference" "R4"
 			(at 238.76 148.59 0)
 			(effects
@@ -3583,14 +3583,14 @@
 			)
 		)
 		(pin "1"
-			(uuid "48727604-f340-4bc4-922a-f130e3f70b02")
+			(uuid "d1ae0672-c028-4d46-9de0-b4ce461269e0")
 		)
 		(pin "2"
-			(uuid "133af1c9-b02e-45ed-a7ac-ce6f547fd805")
+			(uuid "e92113c3-5758-4719-b289-3ccac043e7c6")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "R4")
 					(unit 1)
 				)
@@ -3606,7 +3606,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "965879f8-7855-48a4-86fc-7cddf50e6e42")
+		(uuid "c0284126-e676-4fd1-9c89-d75ee605a53b")
 	)
 	(label "CAN_ZERO"
 		(at 236.22 143.51 90)
@@ -3616,7 +3616,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "cb90eb33-21a2-43c4-8903-45cc40b6c3b6")
+		(uuid "141901d3-80fe-45e9-9dc1-26bf41952486")
 	)
 	(symbol
 		(lib_id "power:GND")
@@ -3626,7 +3626,7 @@
 		(in_bom yes)
 		(on_board yes)
 		(dnp no)
-		(uuid "2563089a-d9f6-4fd4-8f62-1a06ec575fc7")
+		(uuid "642848d3-fe9d-4eea-b29d-e799b99c58f3")
 		(property "Reference" "#PWR5"
 			(at 238.76 152.4 0)
 			(hide yes)
@@ -3672,11 +3672,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "85c30ce0-94a4-46f1-a814-7ab876c8e27f")
+			(uuid "c0be3f61-36d9-497a-b5d0-f9e7d85b7122")
 		)
 		(instances
 			(project "pad-board"
-				(path "/36f47dd1-885f-4b50-a1a5-3761066f9102"
+				(path "/ef471c80-236b-4521-a966-a9c2c2be3d93"
 					(reference "#PWR5")
 					(unit 1)
 				)

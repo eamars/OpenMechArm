@@ -82,7 +82,7 @@ How it is built and why: [`mechanics.md`](mechanics.md). How well it holds: `pyt
 | 2 + 2 large | 24 V and its return | 3.4 A each for good, 4.2 at most. Mill-Max lists such pins at 9 A, so one of the two could carry it alone |
 | 1 large | earth | the longest: touches first, parts last |
 | 2 small | CAN | the 120 Ω stays on the arm's side, no tool has one |
-| 1 small | tool present | the shortest: touches last, parts first |
+| 1 small | tool present | the shortest |
 | 1 small | zero volts of the tool's CAN line | the line is isolated from the arm, so it brings its own. The pad board joins it to the tool's return, and nothing else does |
 | 2 small | free | no wires yet. Room for a fast data pair, should a tool need one |
 
