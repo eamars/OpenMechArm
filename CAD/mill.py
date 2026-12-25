@@ -27,14 +27,15 @@ PLATES = [6, 8, 10, 12, 15, 16, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 
 DRILLED = 13.6                      # holes up to this are drilled
 TAP = {2.05: "M2.5", 2.5: "M3", 3.3: "M4", 5.0: "M6", 5.2: "M5 insert"}
 PIN = {2.0, 3.0, 4.0, 6.0, 8.0}
-TURNED = ("base/base-post-1.step", "rack/holder-post.step", "rack/probe-post.step")
+TURNED = ("base/base-post-1.step", "rack/holder-post.step", "rack/probe-post.step", "rack/centring-plug.step")
+SAWN = ("rack/bench-strip.step",)            # off a flat bar, with two threads right through
 
 
 def left_out(what, names):
     """A sentence for each metal part of the arm that is milled and not among `names`, the parts a check has looked at."""
     arm = tomllib.loads((solids.REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))
     step = {p["name"]: p["step"] + ".step" for p in arm["part"] + arm["tool_part"]}
-    left = looked.Looked(what, [s for s in looked.steps() if not s.startswith("skin/")], dict.fromkeys(TURNED, "turned, not milled"))
+    left = looked.Looked(what, [s for s in looked.steps() if not s.startswith("skin/")], dict.fromkeys(TURNED, "turned, not milled") | dict.fromkeys(SAWN, "sawn and tapped, not milled"))
     left.at(*(step[n] for n in names))
     return left.missing()
 
