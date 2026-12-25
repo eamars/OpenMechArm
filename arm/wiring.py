@@ -130,8 +130,8 @@ def between(shapes, a, b, near):
 
 
 def strain(kind, half, free, bends):
-    """% stretch each way of the finest strands when the wire turns `half` degrees each way over `free` mm."""
-    core = math.sqrt(kind["copper"] / .75 / math.pi)
+    """% stretch each way of the finest strands, a cable's screen or a wire's own, when it turns `half` degrees each way over `free` mm."""
+    core = kind["screen"] / 2 if "screen" in kind else math.sqrt(kind["copper"] / .75 / math.pi)
     turns = half / 360 / free
     lay = .5 * (2 * math.pi * core) ** 2 / (LAY * 2 * core) * turns         # its lay wound up and unwound
     own = kind["strand"] / 2 * 2 * math.pi * turns / math.sqrt(3)
@@ -328,7 +328,8 @@ def check(fitted=(), folder=HERE):
         long, (low, high), laid = free[1] - free[0], joints[n]["limit"], text["laid"]["at"][n]
         half = max(high - laid, laid - low)
         bends = [(r, min(s - free[0], free[1] - s)) for r, _, s, _, _ in corners(every) if free[0] < s < free[1]]
-        worst = max(((strain(kinds[w["kind"]], half, long, bends), w) for w in lines(text, n, fitted) if not w.get("sheathed")), key=lambda q: q[0])
+        worst = max(((strain(kinds[w["kind"]], half, long, bends), w) for w in lines(text, n, fitted) if "screen" in kinds[w["kind"]] or not w.get("sheathed")),
+                    key=lambda q: q[0])
         full, part = swings(worst[0]), swings(worst[0] / 2)
         say(full >= WANTED, "turning", f"{n}: {half:.0f}° each way over {long:.0f} mm; the {worst[1]['name']} "
             f"lasts about {full:,.0f} full swings, {part:,.0f} half ones")
