@@ -487,8 +487,8 @@ says = "FAIL  stretched out with 2 kg and a wrong zero"
 check = "sim/limits_check.py"
 what = "\"switch on\" does not mind that nobody has felt gravity"
 file = "Firmware/control/core/control.c"
-old = "gravity_says() != ZERO_AGREES && !weak"
-new = "gravity_says() == ZERO_IN_DOUBT && !weak"
+old = "bool doubt = gravity_says() != ZERO_AGREES;"
+new = "bool doubt = gravity_says() == ZERO_IN_DOUBT;"
 says = "FAIL  stretched out with 2 kg and a board that says nothing"
 [[mistake]]
 check = "sim/limits_check.py"
@@ -508,14 +508,14 @@ says = "FAIL  stretched out with 2 kg, and gravity is heard late"
 check = "sim/limits_check.py"
 what = "a job can switch the arm on weak"
 file = "Software/link.py"
-old = 'if what == "switch on weak":'
+old = 'if what in ("switch on weak", "zero"):'
 new = "if False:"
 says = "FAIL  a job leaves it at that and says the same"
 [[mistake]]
 check = "sim/limits_check.py"
 what = "the shoulder gets all its torque while its zero is in doubt"
 file = "Firmware/control/core/limits.c"
-old = " && (j != GRAVITY_JOINT || gravity_says() == ZERO_AGREES)"
+old = " && (j != GRAVITY_JOINT || zeros_say(j) == ZERO_AGREES)"
 new = ""
 says = "FAIL  a zero of J2 that is off by 15 degrees"
 [[mistake]]
@@ -738,8 +738,8 @@ says = "FAIL  the ring's switch is stuck shut, putting the hotend back"
 check = "sim/limits_check.py"
 what = "moved by hand, nothing is tried first"
 file = "Software/by_hand.py"
-old = "verdict = None if blind else planner.tried(path, room, stands=stands)"
-new = "verdict = None"
+old = "None if blind else planner.tried(path, self._room(name), stands=stands), self.way"
+new = "None, self.way"
 says = "FAIL  what it would run into is said"
 
 [[mistake]]
@@ -754,8 +754,8 @@ says = "FAIL  weak, it goes to its zero pin"
 check = "sim/limits_check.py"
 what = "the arm is switched on weak though it sees a tool on"
 file = "Software/by_hand.py"
-old = 'return "" if self._bare() else'
-new = 'return "" if True else'
+old = 'else "" if self._bare() else f"take the tool off first'
+new = 'else "" if True else f"take the tool off first'
 says = "FAIL  it is not switched on as usual"
 
 [[mistake]]
@@ -864,24 +864,24 @@ says = "not there: busy"
 check = "sim/limits_check.py"
 what = "the control board holds the shoulder to limits that count from a zero in doubt"
 file = "Firmware/control/core/path.c"
-old = " && (j != GRAVITY_JOINT || gravity_says() == ZERO_AGREES);"
-new = ";"
+old = "if (j == GRAVITY_JOINT && gravity_says() != ZERO_AGREES) {"
+new = "if (false) {"
 says = "FAIL  a shoulder whose pin lies 22 degrees past its limit"
 
 [[mistake]]
 check = "sim/limits_check.py"
 what = "the watch holds the shoulder to limits that count from a zero in doubt"
 file = "Firmware/control/watch/watch.c"
-old = "j == GRAVITY_JOINT && down_doubts() &&"
-new = "j == GRAVITY_JOINT && false &&"
+old = " && !(weak && down_doubts());"
+new = " && !(weak && false);"
 says = "FAIL  a shoulder whose pin lies 22 degrees past its limit"
 
 [[mistake]]
 check = "sim/watch_check.py"
 what = "the watch lets a good shoulder past its limit as long as it is weak"
 file = "Firmware/control/watch/watch.c"
-old = "j == GRAVITY_JOINT && down_doubts() &&"
-new = "j == GRAVITY_JOINT &&"
+old = " && !(weak && down_doubts());"
+new = " && !weak;"
 says = "FAIL  the path runs past J2's limit"
 
 [[mistake]]
