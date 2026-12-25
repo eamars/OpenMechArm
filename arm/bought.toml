@@ -2047,6 +2047,7 @@ fitted = "gripper"
 frame = "gripper"
 cylinder = [[-37.55, 46.0, 60.0], [-40.55, 46.0, 60.0], 5.5]
 mass = 0.0008
+# DISCARDED (owner, 2026-12-26): nothing is built on this toolhead. It stays in the simulator until the tool for two printheads takes its place (ADR-007).
 # The toolhead: outlines of the mock-up drawn from the makers' models (2026-12-25), 0.4 kg. Its nozzle is 9 mm beside the tool's axis, because the foot
 # stands behind the extruder's middle. Its board and the holder below it are drawn; the weights of the board and its plugs are assumed.
 # Nearer the bare plate than 25 mm it cannot lean 30 degrees: its duct touches at 25
