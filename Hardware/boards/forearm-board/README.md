@@ -1,0 +1,77 @@
+# Forearm board
+
+What it rests on is decided in [ADR-001](../../../docs/developments_plans/ADR-001-hardware_stack/README.md) and [ADR-003](../../../docs/developments_plans/ADR-003-who_controls_what/README.md); the tool mount and its contacts are in [`electrics.md`](../../../docs/electrics.md). **This page says what the board has to do. Its circuit is not drawn yet.**
+
+One, on the forearm over the converter. Every line to the wrist and the tool is broken here, so that those wires can be changed by themselves. It gives the wrist and the converter their 48 V, each behind a fuse; it gives the tool its 24 V, but only while a tool is on and locked; it passes messages on to the tool; and it senses and lights as a [T board](../t-board/README.md) does.
+
+**Nothing that moves or stops the arm hangs on its processor.** The wrist's 48 V goes through copper and a fuse only.
+
+## What meets it
+
+| Place | Wires |
+|---|---|
+| Six M3 terminals for ring lugs, all 48 V | plus and minus each: the trunk in, 16 AWG; on to the wrist, 18 AWG; to the converter, 16 AWG |
+| Latching power plug, 6 pins | from the converter: 24 V and its return on two pins each, and the wire that lets it run |
+| Latching power plug, 4 pins | to the tool: 24 V and its return on two pins each |
+| GH plug, 3 pins | CAN C, which ends here |
+| GH plug, 5 pins | the tool's line, its own zero, and "tool present" |
+| GH plug, 4 pins | lights, as on the T board |
+| GH plug, 6 pins | two temperature sensors and a fan, as on the T board. The sensors sit on the forearm, one at each end |
+| GH plug, 2 pins | the wrist camera's trigger, isolated |
+
+- **48 V on lugs, 24 V on plugs.** So nobody puts 48 V on a tool by taking the wrong one of two screws.
+- **No two plugs have the same number of pins.**
+- **The converter gets a small board of its own,** soldered onto its nine pins from above, between its four screws. It carries the large capacitors the converter wants close by, and the part that keeps it off.
+
+## What it must stand
+
+| Case | What has to happen |
+|---|---|
+| The line at 60 V, or at 76 V; plugged onto a live line | nothing is broken |
+| Plus and minus of the trunk changed over | nothing on this board is broken. The converter has no protection of its own, so this board gives it one |
+| A short in the wrist's 48 V | its fuse blows. The first three joints and CAN C go on |
+| A short in the converter | its fuse blows, the rest goes on |
+| A short in the tool or in its wires | the switch lets go before the fuse, and stays off |
+| The converter gives too much, or 48 V gets onto its output | the tool does not get it: over 28 V the switch stays off |
+| Ring not fully shut, no tool, a broken wire, a wire rubbed through to the metal | no 24 V on the tool's contacts, by circuit |
+| "Tool present" touches 24 or 48 V | no 24 V for the tool; nothing is broken |
+| A wire of the tool's line, or its zero, touches 24 or 48 V | that line is dead, nothing is broken, and it may stay so for good |
+| The same on CAN C | as on the T board |
+| The wire that lets the converter run breaks | the converter is off |
+| The board is dead, or its firmware hangs | the wrist keeps its 48 V. The tool's 24 V goes off when the processor starts anew |
+| A light's or the fan's wires touch each other or metal | as on the T board |
+
+## The tool's 24 V
+
+**A window decides, not the firmware.** The board sends a small current down the "tool present" wire. In the mount it passes the switch at the lock ring, which has a resistor across it, then the tool's own resistor, and comes back by the 24 V return.
+
+| What is there | What the wire reads | 24 V |
+|---|---|---|
+| a tool, ring shut | the tool's resistor: inside the window. Its value names a tool without electronics | may go on |
+| a tool, ring not fully shut | more by the switch's resistor: above it | off |
+| no tool, or a broken wire | the full voltage: above it | off |
+| rubbed through to the metal | nothing: below it | off, and a fault |
+| touching 24 or 48 V | above it | off, and a fault |
+
+- **It never comes back by itself.** The window only allows. Then the firmware has to ask, and it has to ask anew after every loss. A part that remembers does this, not the program.
+- **It goes off before a contact parts.** The ring's switch opens within its first 5°, and the tool still sits firm for the other 25. In that time what is left in the tool's capacitors has to go too, so that no spark meets powder on the bench.
+- **It comes on softly,** so that a tool with a large capacitor does not look like a short.
+- **The firmware sees** what the wire reads, whether the 24 V are on, and volts and amps of both sides of the switch.
+
+## What it takes from the boards already drawn
+
+- **From the T board:** 48 to 5 V, CAN part, motion sensor beside a mounting screw, eight inputs, lights, fan, trigger, and the current sensor, twice.
+- **From the control board:** the isolated CAN part, its isolated 5 V supply with the load it needs, and the resistors that let a signal wire stand 48 V for good.
+- **The CAN rule of both:** a board stops sending on a line where nothing is acknowledged, and goes on listening. It holds for each of the two lines by itself.
+
+## Room
+
+- **131 x 92 x 40 mm** over the converter, on four standoffs 95 x 69 mm apart, 30 mm high. The two at J4's side stand 10 mm outside that room, with an ear of the board at each.
+- **The wrist camera's USB wires pass it in a plug of their own,** off the board. Only the trigger's pair starts here, and it belongs to the computer's side: 2 mm from everything else, as on the T board.
+- **No copper near the screws,** and nothing of the board's zero on the forearm's metal.
+
+## Done when
+
+- `python Hardware/boards/check.py forearm-board` passes, and its STEP file sits in the arm's model. The same for the converter's small board.
+- Each case above has been gone through on the finished circuit, the tool's 24 V in each of its states by simulation.
+- A reader who did not draw it has gone through circuit and copper with the data sheets.
