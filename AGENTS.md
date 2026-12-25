@@ -58,7 +58,8 @@ A push is the owner's to ask for, each time. Before it:
 
 - **README and docs are up to date,** with no stale statement: checked against the latest decisions, against each other, and against what the repo holds.
 - **The README reads as a project page,** not as a record of the work: no dated status, no "next", no who-said-what. What is open belongs in `docs/todo.md`.
-- **The README's figures are those of `check.py -v`.**
+- **The whole `check.py` ran in a clean copy of the commit that is pushed,** `git clone . <somewhere else>`, and that commit is the one pushed. The working folder holds other sessions' unfinished files, so a run there says nothing about what goes out.
+- **The README's figures are those of that run,** with `-v`.
 - **Nothing in it identifies the owner or their devices.**
 - **A new check has joined `check.py`,** and a new folder or script has its line in the README.
 
