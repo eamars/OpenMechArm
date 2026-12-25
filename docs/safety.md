@@ -13,6 +13,7 @@ The figures behind the rules below are printed by `python sim/supply.py` and `py
 - The elbow is a pair of scissors: the forearm passes the upper arm 2.5 to 4.5 mm away, bare metal, and nearer still with the skin on. No finger goes in between, but one that lies on the edge of a bar is sheared off by the other.
 - Joint housings can get hot enough to burn.
 - **Hold the tool before you open the lock ring:** it comes off at once. The 24 V goes off by itself; the arm stays switched on, so stand clear of where it could move.
+- **When the arm says that its shoulder's zero is in doubt, take the load off before you switch it on weak.** It has only half the shoulder's torque then: stretched out it sinks by about 7° with 1 kg in hand and by 16° with 2 kg, some 180 mm at the tool, until the brake holds it. With half a kilogram it holds. The plain "switch on" is refused and leaves the brakes shut; "switch on weak" is a command of its own that only a person gives (`python sim/limits_check.py`).
 - **Powder and a hot hotend never share the bench.** The controller does not heat a hotend while the powder job is loaded. Sweep up spills, earth the arm and the trickler together.
 
 ## One speed rule
@@ -38,7 +39,7 @@ The circuit is in [`electrics.md`](electrics.md). `python sim/stop.py` breaks ea
   that is also why its two contacts have a cable each.
 - **After a stop, five seconds before reset.** The supply empties itself in that time.
 - **The controller stops all joints when any one reports a fault or goes silent.** A broken safety wire only stops the joints behind the break.
-- **Our own boards on the arm can ask for a stop too** (in simulation: `python sim/boards_check.py`). None of the stops above hangs on them, and the arm can be set up without one that is missing.
+- **Our own boards on the arm can ask for a stop too** (in simulation: `python sim/boards_check.py`). None of the stops above hangs on them, and the arm can be set up without the base's T board or the forearm board. Without the one behind the shoulder or the one on the upper arm nobody can tell whether the shoulder's zero is right: then only a person can switch it on, weak.
   - A knock while the arm moves, 50 mm/s of speed lost within 8 ms at one of the boards, stops it at once. Speed and not g: a hard thing touched slowly on purpose gives up to 1.6 g. If the controller's first processor drives on, the second shuts the joints' lines 50 ms later. **It is no protection for a person:** somebody who can give way is pushed aside without the arm noticing, and a pinned hand is noticed only when it is already squeezed with about 300 N. That protection is the hold-to-run grip and the emergency stop.
   - A sensor at 70 °C or more, a sensor that breaks, or a board silent for 0.3 s, brings the arm to a stand on its path, then onto its brakes. Set up again, the arm goes without a broken sensor, and the computer keeps showing it.
   - These limits are first values, for the bench to settle. They stand in `arm/buses.toml`, "own".
