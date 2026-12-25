@@ -22,7 +22,7 @@ Two coloured lights on a small board, seated in the printed skin. They show peop
 
 - **Four pieces on each link: shoulder, upper arm, forearm, and four on the base.** Two on either side of the link, so that a camera sees four lights whichever way the arm is turned.
 - **The two pieces of one side do not lie in one line,** and their lights stand 30 mm or more from each other. Four marks in a row would not show how the link is turned about that row.
-- **The base's four hang on the control board,** the others on the T board of their link or on the forearm board. The T board at J1 keeps its plug free.
+- **Each link's four hang on the board in it:** the base's on the T board at J1, the forearm's on the forearm board. The control board's plug for lights stays free.
 
 ## Room, for its seat in the skin
 

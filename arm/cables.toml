@@ -303,6 +303,11 @@ covered = "an empty plug, before any wire comes near the joint; off only while E
 missed = "EYOU's program finds no joint"
 alike = "nothing: it speaks with the other joint"
 [[socket]]
+name = "serial adapter's pins"         # RX, TX, GND. A bought one, behind a USB isolator, so it is on the arm's side
+plug = "bare pins"
+pins = ["joint's serial line", "joint's serial line", "zero"]
+single = "each of the lead's wires carries its pin's name"
+[[socket]]
 name = "joint's torque sensor socket"   # RS-485. We have no such sensor
 plug = "GH 1.25"
 pins = ["RS-485", "RS-485", "zero", "joint's 5 V"]
@@ -525,6 +530,8 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 "power box" = { out = "power box's terminals" }
 "power box, the arm off it" = { out = "power box's terminals" }
 "control board, the arm off it" = { J6 = "control J6" }
+"joint on the service lead" = { service = "joint's service socket" }
+"serial adapter" = { pins = "serial adapter's pins" }
 "joint on the bench lead" = { "power 1" = "joint's power", "CAN 1" = "joint's CAN", "safety 1" = "joint's safety line", lug = "earth lug" }
 "Jetson" = { supply = "Jetson's supply", pins = "Jetson's bare pins", "USB-C" = "Jetson's USB-C", "USB 1" = "computer's USB", "USB 2" = "computer's USB", "USB 3" = "computer's USB", "USB 4" = "computer's USB" }
 "Jetson's supply cable" = { plug = "Jetson's supply", branch = "Jetson's supply, branched off" }
@@ -562,7 +569,7 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 
 # On which part of the arm each stands, or how its name begins or ends. A joint's sockets are on the part before it
 [stands]
-"base and bench" = ["control board", "power box", "joint on the bench lead", "Jetson", "USB hub", "hub's converter", "UPS's isolator", "base camera", "mast's camera", "J1", "base", "base plate"]
+"base and bench" = ["control board", "power box", "joint on the bench lead", "joint on the service lead", "serial adapter", "Jetson", "USB hub", "hub's converter", "UPS's isolator", "base camera", "mast's camera", "J1", "base", "base plate"]
 "shoulder" = ["J2", "shoulder camera", "shoulder", "shoulder bracket"]
 "upper arm" = ["J3", "upper arm"]
 "forearm" = ["J4", "forearm board", "converter board", "plug beside the forearm board", "forearm"]
@@ -1122,7 +1129,7 @@ is = "4 x 28 AWG Teflon, 2 m"
 name = "bench lead, CAN"
 ends = ["control board, the arm off it", "joint on the bench lead"]
 wires = [["J6.1", "CAN 1.1"], ["J6.2", "CAN 1.2"]]
-is = "2 x 28 AWG Teflon, twisted, 2 m, the same plug at both ends. At the control board it goes into CAN A for J1 to J3, into CAN B for J4 to J6; in the last joint's second CAN socket the plug with 120 Ω"
+is = "2 x 28 AWG Teflon, twisted, 2 m, the same plug at both ends. For the questions to the first joint (docs/todo.md, section 3); it stays unplugged while EYOU's program turns the joint. At the control board it goes into CAN A for J1 to J3, into CAN B for J4 to J6; in the last joint's second CAN socket the plug with 120 Ω"
 [[cable]]
 name = "bench lead, earth"
 ends = ["power box, the arm off it", "joint on the bench lead"]
@@ -1133,6 +1140,12 @@ name = "bench lead, CAN reference"
 ends = ["joint on the bench lead", "joint on the bench lead"]
 wires = [["CAN 1.3", "lug"]]
 is = "28 AWG Teflon, under the same lug"
+# ---- the service lead: while the arm is built, single joints are turned with EYOU's own program, as our control board sets up all six or none
+[[cable]]
+name = "service lead"
+ends = ["joint on the service lead", "serial adapter"]
+wires = [["service.1", "pins.1"], ["service.2", "pins.2"], ["service.3", "pins.3"]]
+is = "3 x 28 AWG Teflon, 1 m. The joint's pin 1 to RX, 2 to TX, 3 to GND (user manual, page 78). In and out only with the 48 V off, and always with the USB isolator between adapter and computer"
 
 # What no wire goes to. why = what is in it instead, or why nothing is
 [[free]]
@@ -1143,6 +1156,10 @@ why = "an empty plug over its bare, live pins"
 at = ["J3", "J6"]
 places = ["CAN 2"]
 why = "a plug with 120 Ω and a fuse of 0.125 A between pins 1 and 2: the line ends here"
+[[free]]
+at = "joint on the service lead"
+places = ["service.4"]
+why = "the joint's own 5 V: nothing takes it"
 [[free]]
 at = ["J6"]
 places = ["safety 2"]
