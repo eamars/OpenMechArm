@@ -35045,7 +35045,7 @@
 				(justify right)
 			)
 		)
-		(property "Footprint" "Connector_JST:JST_GH_SM04B-GHS-TB_1x04-1MP_P1.25mm_Horizontal"
+		(property "Footprint" "Connector_JST:JST_SH_SM04B-SRSS-TB_1x04-1MP_P1.00mm_Horizontal"
 			(at 439.42 292.1 0)
 			(hide yes)
 			(effects
@@ -35072,7 +35072,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C189895"
+		(property "LCSC" "C160404"
 			(at 439.42 292.1 0)
 			(hide yes)
 			(effects
@@ -35081,7 +35081,7 @@
 				)
 			)
 		)
-		(property "MPN" "SM04B-GHS-TB(LF)(SN)"
+		(property "MPN" "SM04B-SRSS-TB(LF)(SN)"
 			(at 439.42 292.1 0)
 			(hide yes)
 			(effects

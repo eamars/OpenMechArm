@@ -15,12 +15,12 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 | Latching power plug, 4 pins | to the tool: 24 V and its return on two pins each |
 | GH plug, 3 pins | CAN C, which ends here |
 | GH plug, 5 pins | the tool's line, its own zero, and "tool present" |
-| GH plug, 4 pins | lights, as on the T board |
+| SH plug, 4 pins, smaller | lights, as on the T board |
 | GH plug, 6 pins | two temperature sensors and a fan, as on the T board. The sensors sit on the forearm, one at each end |
 | GH plug, 2 pins | the wrist camera's trigger, isolated |
 
 - **48 V on lugs, 24 V on plugs.** So nobody puts 48 V on a tool by taking the wrong one of two screws.
-- **No two plugs have the same number of pins.**
+- **No two plugs have the same number of pins,** and a joint's safety plug, 4 pins with 24 V, does not fit the lights' socket.
 - **The converter has a small board of its own,** soldered onto its nine pins: [`converter-board`](../converter-board/README.md). Its wires are fixed to it and end in two lugs and the 6-pin plug.
 
 ## What it must stand

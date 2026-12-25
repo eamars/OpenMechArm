@@ -67,7 +67,7 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 | **Converter's board** | 1, soldered onto the converter's pins | the capacitors its maker asks for; keeps the converter off until the forearm board lets it run. No processor | 48 V from the forearm board; 24 V and its return back to it, and the wire that lets it run |
 | **Contact block, pad board** | 1, and 1 in each tool | spring pins against gold pads. No processor | as now. One of the three free contacts becomes the tool line's zero volts |
 | **Tool's board** | in each tool with electronics, the gripper too; not in the touch probe, whose contact shows on the wire "tool present" | heater, extruder; says who the tool is; motion sensor | 24 V and the tool's line |
-| **Light piece** | as many as the skin has seats, at known places | three or four lights on a strip | four thin wires, in and out |
+| **Light piece** | 16, four each on the base, the shoulder, the upper arm and the forearm, at known places in the skin | two lights, 30 mm apart: two pieces on either side of a link show a camera four lights that are not in one row | four thin wires, in and out |
 
 **No supply board of ours:** soft start, fuse, diode and braking module are bought parts in the power box, and their failures were tried one by one (`python sim/stop.py`). No board of ours has a part in the emergency stop.
 
@@ -145,6 +145,6 @@ There is no earlier board of ours to copy from that runs at 48 V, stops a motor,
 
 ## In which order
 
-The [T board](../../../Hardware/boards/t-board/README.md) came first, as it is the simplest and we need three: it is laid out, reviewed and fits. Then the [control board](../../../Hardware/boards/control/README.md), laid out, reviewed and fitting as well. After them the forearm board with the [converter's small board](../../../Hardware/boards/converter-board/README.md), contact block and pads, the light piece, the tools' boards.
+The [T board](../../../Hardware/boards/t-board/README.md) came first, as it is the simplest and we need three: it is laid out, reviewed and fits. Then the [control board](../../../Hardware/boards/control/README.md), laid out, reviewed and fitting as well. After them the forearm board with the [converter's small board](../../../Hardware/boards/converter-board/README.md), contact block and pads, the gripper's board, the [light piece](../../../Hardware/boards/light-piece/README.md), the hotend's board.
 
 Every figure's source, and the pin table: [`facts.md`](facts.md).

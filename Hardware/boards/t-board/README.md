@@ -11,11 +11,12 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 | Six M3 terminals for ring lugs | plus in, on, to the joint; minus in, on, to the joint. 16 AWG, at one long edge |
 | Plug, 5 pins | CAN C in, a pair; and a resistor in the plug that says which joint this is: 22 kΩ at J1, 68 at J2, 220 at J3 |
 | Plug, 3 pins | CAN C on, a pair |
-| Plug, 4 pins | lights: 5 V, zero, clock, data |
+| Small plug, 4 pins | lights: 5 V, zero, clock, data |
 | Plug, 6 pins | two temperature sensors (100 kΩ NTC) and a 5 V fan, a pair each |
 | Plug, 2 pins | a camera's trigger: isolated, an open output |
 
-- **No two plugs have the same number of pins,** so none fits a wrong socket. All are JST GH, which latch, at the other long edge.
+- **No two plugs have the same number of pins,** so none fits a wrong socket. They stand at the other long edge. All are JST GH, which latch, but the lights'.
+- **The lights' plug is a smaller kind, JST SH.** The safety line at each joint has 4 pins in a GH plug, with 24 V on the first: in the lights' socket it would kill this board. An SH plug holds by friction alone; if it comes off, the lights go dark and nothing else happens.
 - **The temperature sensors,** glued on before plugs and skin hide the place. A joint reports its own warmth, so none goes on a joint:
 
   | Board | First sensor | Second sensor |
@@ -59,6 +60,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 | Trigger | LTV-217 optocoupler | ADR-001, "Two sides" |
 
 - **No washer under its two mounting screws:** the head alone leaves 1.7 mm to the camera's pads, a washer 0.9.
+- **Once the module is soldered on, look between it and the lights' plug:** 0.6 mm apart, and a splash there puts 5 V on the module.
 - **Ordered with its holes filled and plated over,** which the maker does by default from six layers up. Some stand in small pads and would drink their solder otherwise. Four layers have no room to avoid that.
 - **It has rules of its own** (`t-board.kicad_dru`), which the board check tries: 0.5 mm round bare 48 V, 2 mm round the camera's two wires, no feed so thin that it burns before its fuse.
 - **The board's zero does not touch its mounting screws:** the power side is tied to earth once, in the power box.

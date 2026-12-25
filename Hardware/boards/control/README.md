@@ -12,12 +12,12 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 | Jetson, to the watch | the second module's USB plug. The cable carries no 5 V. A cable tie through two holes in the board holds its plug down on a foam pad 2 mm thick, so that no common cable takes its place unnoticed | control |
 | Jetson, to the first processor, 5 pins | serial, 3.3 V: send, receive, zero, and the Jetson's own 3.3 V, which feeds the part in between | control |
 | Triggers, 6 pins | three pairs: two low cameras, the mast's. Open outputs that only pull down, for up to 5 V. They rest pulled down and let go for the pulse. The resistor that pulls up sits at the camera, on the camera's own voltage. Not isolated: both ends are on the control side | control |
-| Lights, 4 pins | 5 V, zero, clock, data | control |
+| Lights, 4 pins, a smaller plug (JST SH) | 5 V, zero, clock, data | control |
 | Debug probe, two plugs | clock, zero, data: one plug for the first processor, one for the watch | control |
 | Power box, 7 pins | three signals of 24 V: the safety relay's two quick contacts, and "48 V is there". A fourth is free. With them the power side's zero | power |
 | CAN A, B, C, 3 pins each | a pair each, to the arm. 120 Ω on this board for each | power |
 
-- **Every plug latches,** and no two that could be swapped with harm have the same number of pins.
+- **Every plug latches but the lights' and the debug probe's,** and no two that could be swapped with harm have the same number of pins.
 - **No 48 V comes to this board.**
 - **It stands on plastic,** and no copper lies round its four holes: the base plate is earthed.
 - **Nothing earthed is plugged in while the 48 V is on** (ADR-001, section 1). The watch looks for it, see "Are the two sides apart?". A debug probe goes through a USB isolator, see "Debugging".
@@ -97,7 +97,7 @@ It has no way to send on any line.
 ## Debugging
 
 - **With the arm on,** the probe's USB cable goes through an isolator, or the probe hangs on the Jetson and the computer comes in over the network. A bare probe on an earthed computer joins the two sides, and the watch stops the arm.
-- **Two plugs beside the modules,** opening upwards, JST SH with 3 pins, as the Raspberry Pi Debug Probe has them. The modules have their pads underneath, at the USB end. Three short straight wires are soldered to them first; they go into three holes of the board as the module goes down, and are soldered from below.
+- **Two plugs beside the modules,** opening upwards, JST SH with 3 pins, as the Raspberry Pi Debug Probe has them. The probe's plug may also go into the lights' wider socket of the same kind, at the board's edge: its 5 V can cost the probe. The modules have their pads underneath, at the USB end. Three short straight wires are soldered to them first; they go into three holes of the board as the module goes down, and are soldered from below.
 - **A breakpoint stops the arm.** Held in the first processor, the joints lose their heartbeat; held in the watch, the gates shut within 4 ms.
 
 ## What both programs have to keep
