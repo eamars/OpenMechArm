@@ -1530,7 +1530,7 @@ wire = [[-30.4, -21.3, 2.2], [-37.0, -24.9, 3.2], [-44.0, -26.0, 6.5], [-49.0, -
 thick = 3.0
 per_metre = 9.0
 [[shape]]
-name = "gripper, wires, to the motor"       # from the slot as well: 2 x 18 AWG and 2 thin ones. A tie on the body beside the slot holds both
+name = "gripper, wires, to the motor"       # from the slot as well: 2 x 18 AWG and 2 thin ones. The tie on the pad board holds both
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
