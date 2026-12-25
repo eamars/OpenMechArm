@@ -62,6 +62,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The check of the boards a
 | `toolpath/generate.py <part.stl or part.step>` | a printing path for a part: curved layers and the arm's motion. `toolpath/draw.py` makes a picture of it |
 | `sim/apps/film.py film.mp4 <motion> <motion>@200` | one film of several motions, with the print growing; `@200` shows one 200 times faster |
 | `sim/turns.py` | how far each joint turns in each job, to and fro: what its wires have to stand |
+| `Firmware/pins.py` | does each processor on our boards have the pins its firmware needs: the right pin of the chip, led to the right part and plug, at the right level before any program runs. `list` shows them all |
 | `sim/bus_check.py` | the control board's firmware on simulated EYOU joints: does the arm keep its rules when a joint, a wire, the computer or the board itself fails |
 | `sim/watch_check.py` | the second processor beside the control board's: does it stop an arm whose control board is alive but wrong, find a broken gate or something earthed on the computer, and leave a good arm alone |
 | `sim/limits_check.py` | does each joint push no harder than it should where it stands, whoever goes wrong: the job, the joint, its zero or the program that leads the arm |
