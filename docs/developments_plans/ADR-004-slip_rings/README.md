@@ -2,7 +2,7 @@
 
 **Status:** decided, 2026-12-25, by the master coordinator for the owner, who reviews it: no ring at any joint. It changes nothing in the design.
 **Closed** with that decision: no part changes, so nothing goes through DFM and DFA again. **Taken up again when** prints with something in the way become a regular job, the wrist's wires fail their 5,000 swings on the bench, or the owner has a job that needs a joint to turn without end. Then each part that section 4 names for the chosen line goes through DFM and DFA again.
-**Its figures are those of the arm when it was studied.** Since then the shoulder's travel was cut to -110° to 3° and the large joints were made slower ([ADR-005](../ADR-005-shoulder_stop/README.md), [`arm/arm.toml`](../../../arm/arm.toml)). Both make a ring less needed, not more, so the decision stands.
+**Its figures are those of the arm when it was studied.** Since then the shoulder's travel was cut to -110° to 3° and the large joints were made slower ([ADR-005](../ADR-005-shoulder_stop/README.md), [`arm/arm.toml`](../../../arm/arm.toml)). Both make a ring less needed, not more. So does a small clamp that since then holds J4's wires before they bend: they last about 32,000 full swings by sum instead of the 7,569 below, and some 180 of the hardest prints instead of 40. The decision stands.
 
 **Decided: no ring at any joint.** Only J1, J4 and J6 can turn without end at all. No planned job asks it of J1 or J6. J4 runs out of travel only in prints with something standing beside the part. No ring on Moflon's lists carries what passes J4 or J6. The special one that would is too wide for the room behind J4 and too long for the room behind J6. And every ring puts the wrist camera's USB line through sliding contacts.
 
