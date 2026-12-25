@@ -167,6 +167,10 @@ def bring_in(doc, job):
                 sketch.name = ring_name(r)
                 middle = sketch.modelToSketchSpace(C.Point3D.create(*[v / 10 for v in r["at"]]))
                 sketch.sketchCurves.sketchCircles.addByCenterRadius(C.Point3D.create(middle.x, middle.y, 0), r["d"] / 20)
+        for line in [line for s in c["steps"] for line in s.get("lines", [])]:      # and lines a bevel follows that end before the part's own edge does
+            sketch = comp.sketches.add(comp.xYConstructionPlane)
+            sketch.name = line_name(line)
+            sketch.sketchCurves.sketchLines.addByTwoPoints(*[sketch.modelToSketchSpace(C.Point3D.create(*[v / 10 for v in end])) for end in line["ends"]])
 
 
 def rod(temporary, at, up, low, high, d):
@@ -176,6 +180,10 @@ def rod(temporary, at, up, low, high, d):
 
 def ring_name(r):
     return "ring " + " ".join(f"{v:g}" for v in [*r["at"], r["d"]])
+
+
+def line_name(line):
+    return "line " + " ".join(f"{v:g}" for end in line["ends"] for v in end)
 
 
 def found(doc, what, name):
@@ -324,6 +332,13 @@ def add_step(s, job, part, around, up, step, numbers):
     elif strategy == "pocket2d":
         edge = loop_at(part, step["loops"][0], up)                                      # one edge: Fusion follows the rest
         chain(given.parameters.itemByName("pockets"), [edge], back=RIGHT_WAY != leftwards(edge, step["loops"][0], up))
+    elif strategy == "chamfer2d" and "lines" in step:
+        for line in step["lines"]:
+            (a, b), air = line["ends"], line["air"]
+            drawn = around.component.sketches.itemByName(line_name(line)).sketchCurves.sketchLines.item(0).createForAssemblyContext(around)
+            t = [q - p for p, q in zip(a, b)]
+            left = dot([up[1] * t[2] - up[2] * t[1], up[2] * t[0] - up[0] * t[2], up[0] * t[1] - up[1] * t[0]], air) > 0       # the tool's side lies to the left of the way
+            chain(given.parameters.itemByName("contours"), [drawn], back=RIGHT_WAY != left)
     elif strategy == "chamfer2d" and "loops" in step:
         edge = loop_at(part, step["loops"][0], up)
         chain(given.parameters.itemByName("contours"), [edge], back=RIGHT_WAY != leftwards(edge, step["loops"][0], up))

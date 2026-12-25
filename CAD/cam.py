@@ -54,6 +54,7 @@ MILLS = {20: dict(reach=95, flute=45, rpm=8000, feed=2400, wide=4.0, deep=16.0),
 STEEL = dict(vc=110.0, tooth=.0045, wide=.1)        # C45 with coated end mills: m/min, feed per tooth and width of a roughing pass as shares of the diameter (assumed)
 THREAD = {"M2.5": .45, "M3": .5, "M4": .7, "M5 insert": .8, "M6": 1.0, "M8": 1.25}
 TAP = mill.TAP | {6.8: "M8"}
+FLAT = 0.25                         # mm, the radius of a bevel cutter's tip, as cam_fusion.py describes it to Fusion
 CHUCK = {50: 60.0, 28: 100.0, 19: 100.0}    # how long a chuck is, by the diameter of its nut
 RELIEF = {(3.4, 2.5): "drill 3.4", (9.0, 6.8): "flat drill 9"}      # a wider hole that only lets the screw pass before its thread begins: one drill makes it
 
@@ -234,7 +235,10 @@ def plan(name):
                     topHeight_mode="'from surface top'", topHeight_offset=f"{level - high:.3f}mm",
                     bottomHeight_mode="'from surface bottom'", bottomHeight_offset=f"{to - low:.3f}mm")))
             elif what == "bevel":
-                steps.append(dict(name=f"bevel Ø{cut['d']:g}" if "d" in cut else "bevel", strategy="chamfer2d", tool=f"bevel {d}", **(dict(rim=dict(at=cut["at"], d=cut["d"])) if "d" in cut else dict(loops=[cut["at"]])), expr=dict(chamferWidth="0mm", chamferClearance="0mm")))
+                # along the lower edge of a drawn bevel: a circle, a small opening, or a straight line of our own, given by its two ends and the side the tool is on
+                edge = dict(rim=dict(at=cut["at"], d=cut["d"])) if "d" in cut else dict(loops=[cut["at"]]) if "at" in cut else dict(lines=[dict(ends=ends, air=unit(air).tolist()) for *ends, air in cut["lines"]])
+                steps.append(dict(name=f"bevel Ø{cut['d']:g}" if "d" in cut else "bevel", strategy="chamfer2d", tool=f"bevel {d}", **edge,
+                                  expr=dict(chamferWidth="0mm", chamferClearance="0mm") | (dict(chamferTipOffset=f"{cut['tip']}mm") if "tip" in cut else {})))
             elif what == "cone":
                 wide, small, faces = cut["d"], cut["small"], [dict(r=cut["d"] / 2, at=a) for a in cut["at"]]
                 steps += [dict(name="centre cones", strategy="drill", tool="spot 6", faces=faces, expr=dict(bottomHeight_mode="'from hole top'", bottomHeight_offset=f"-{.45 * small:.2f}mm")),
@@ -321,6 +325,7 @@ def cut_step(file, t, high, jaws, x0, y0, least, kept, swept=None, heads=()):
     `swept`: how deep a tool has been over each cell, metal or not. `heads`: the screws that hold the part, x, y, top and radius: a tool may pass close by them,
     so they are not looked for on the grid."""
     r, slope = (t["d"] - t.get("pitch", 0)) / 2, 1 / math.tan(math.radians(t["tip"] / 2)) if t["tip"] else 0.0
+    blunt = FLAT if t["kind"] == "chamfer mill" else 0.0
     p, feed, length = moves(file, .5 if r >= 3 else .25)
     found = dict(stopped=False, removed=0.0, jaw=0, holder=0, plunge=0, at={}, power=0.0, force=0.0, width=0.0, peak=0.0, thin=0.0, deep=float(high.max() - p[:, 2].min()))
     cell = lambda g: (np.clip(((p[:, 0] - x0) / g).astype(int), 0, None), np.clip(((p[:, 1] - y0) / g).astype(int), 0, None))
@@ -360,7 +365,7 @@ def cut_step(file, t, high, jaws, x0, y0, least, kept, swept=None, heads=()):
             continue
         far = (X[a:b, None] - x) ** 2 + (Y[None, c:d] - y) ** 2
         here = high[a:b, c:d]
-        tip = np.where(far <= r * r, low + slope * np.sqrt(far) if slope else low, 1e9)
+        tip = np.where(far <= r * r, low + slope * np.maximum(np.sqrt(far) - blunt, 0) if slope else low, 1e9)
         if swept is not None:
             np.minimum(swept[a:b, c:d], tip, out=swept[a:b, c:d])
         more = here - tip
@@ -499,7 +504,7 @@ def only_roughed(tri, job, folder):
             todo = np.flatnonzero(left & (mine[:, 2] >= z - .001))
             if len(todo):
                 far = cKDTree(p[level == z, :2]).query(mine[todo, :2], distance_upper_bound=r)[0]
-                left[todo[far <= (np.minimum(r, (mine[todo, 2] - z) / slope + .02) if slope else r)]] = False
+                left[todo[far <= (np.minimum(r, (mine[todo, 2] - z) / slope + .02 + (FLAT if t["kind"] == "chamfer mill" else 0)) if slope else r)]] = False
     left = left[:len(at)] & left[len(at):]
     at, each = at[left], each[left]
     if len(at) < 2:

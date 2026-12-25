@@ -40,9 +40,9 @@ Approved by the master coordinator for the owner, who may change any of them. Mi
 | | 2. Over the front: flat | Vice, on its two straight sides. It lies on its milled back | mill 20 | 2 | yes |
 | **Base plate,** 310 x 310 x 12 | 1. Over the underside: holes, then the outline | On a board on the table. Four straps, then its own eight M8 holes | mill 20, 10; drill 9, 3.8, 3.4, 2.5; ream 4; tap M3 | 10 | yes |
 | **Base top,** 130 x 130 x 15 | 1. Over the underside: where the base joint goes in, holes, then the outline | On a board on the table. Three straps, then its own four M8 holes | mill 20, 10; drill 9, 6.8, 3.8, 3.4; ream 4; tap M8 | 6 | yes |
-| **Shoulder bracket,** 127 x 116 x 85 | 1. Over the front: the upright's outline and front, its holes | Vice, on the block's lowest 23 mm | mill 20, 10, 4; drill 6.8, 3.8, 3.4; ream 4; tap M8 | 16 | yes |
+| **Shoulder bracket,** 127 x 116 x 85 | 1. Over the front: the upright's outline and front, its holes, the bevels on its two front edges | Vice, on the block's lowest 23 mm | mill 20, 10, 4; drill 6.8, 3.8, 3.4; ream 4; tap M8; bevel | 16 | yes |
 | | 2. Over the back: where the shoulder joint goes in, the inside | Vice, on the upright's two sides. It lies on its milled front | mill 20; drill 9, 2.5; tap M3 | 18 | yes |
-| | 3. Over the underside: the seat on the base joint, the opening for wires | Upside down in the vice by its upright, the milled front on the fixed jaw, two blocks under the foot | mill 20, 10, 6, 3; drill 3.4, 2.5; tap M3 | 18 | yes |
+| | 3. Over the underside: the seat on the base joint, the opening for wires | Upside down in the vice by its upright, the milled front on the fixed jaw, two blocks under the foot | mill 20, 10, 6, 3; drill 3.4, 2.5; tap M3; bevel | 18 | yes |
 | **Wrist bracket 1,** 108 x 100 x 81 | 1. Over the inside of the angle: both plates' inner faces, the screws to J4 | Vice, on the block's lowest 12 mm | mill 20, 6, 4; drill 10, 6.5, 3.4, 2.5; tap M3 | 20 | yes |
 | | 2. Over the underside: where J5 goes in, the opening for wires | Vice, on the plate for J4, its milled inner face on the fixed jaw, a block under the plate for J5 | mill 20, 10, 6; drill 3.8, 3.4, 2.5; ream 4; tap M3; bevel | 10 | yes |
 | | 3. Over the back: the seat on J4, the zero pin's slot | Vice, on the straight sides of the plate for J5. It lies on its milled inner face | mill 20, 10, 3 | 4 | yes |
@@ -58,7 +58,7 @@ Approved by the master coordinator for the owner, who may change any of them. Mi
 | | 2. Over the back: the seat on J6, the room for the lock ring, the three posts | Soft jaws bored to the rim's 82 mm, 4.9 mm high on it. It lies on its milled front | mill 20, 10, 4 | 28 | yes |
 | **Tool plate,** 98 x 98 x 8 | 1. Over the back: the middle, the balls' seats, the pockets for the gripper motor's screws, all holes, then the outline | On an aluminium plate. Four straps, then three M3 screws through its own M4 threads | mill 10, 6, 4; drill 5, 3.4, 3.3, 2.5; tap M6, M4, M3; cone 90° | 21 | yes |
 
-Thirteen parts, 26 clampings, 381 minutes of cutting.
+Thirteen parts, 26 clampings, 382 minutes of cutting.
 
 All thirteen as they are drawn now. When a part's metal changes, `python CAD/cam.py check` calls it out of date, and it goes through again.
 
@@ -101,7 +101,7 @@ What the runs of 2026-12-25 add, for each of the thirteen parts. How tight each 
 | Tool holder, plate | Nothing. The underside (2) is only cut flat | Recess, studs and holes come from one clamping (1). The two arms are not pressed together while the underside is cut (2) |
 | Tool holder, foot | Nothing. Both faces stay as supplied | It is never turned over, so the edges of its upper side are broken by hand |
 | Lock ring | The ramps and the seats for the screws' heads. Their depth counts from the ring's own back face, which is not cut: so the zero for heights is taken there, not on the plate under it | The end mill leaves the ramps in steps of 0.05 mm: smoothed along the way of the heads. Outline and openings may be cut by laser or water jet, if the slots keep their places. The ring is never turned over, so the edges of its front are broken by hand |
-| Tool flange | The seat on J6 (2): parallel to the milled front it lies on (1). It is cut while jaws press on a rim 5.6 mm thick, so they hold it lightly for the last cut, and its flatness is measured with the part out of the jaws | Each of the three posts (2) stands round a thread cut from the front (1). So the middle is found again from the Ø11 bore, and the angle from one of the three Ø10.5 holes. The bevel at the mouth of the camera wires' slot is made by hand: the mouth is 4.9 mm wide, and even a 3 mm bevel cutter reaches only 2 of the 3.4 mm the wires cover (1) |
+| Tool flange | The seat on J6 (2): parallel to the milled front it lies on (1). It is cut while jaws press on a rim 5.6 mm thick, so they hold it lightly for the last cut, and its flatness is measured with the part out of the jaws | Each of the three posts (2) stands round a thread cut from the front (1). So the middle is found again from the Ø11 bore, and the angle from one of the three Ø10.5 holes. Two bevels in the floor of the camera wires' slot are made by hand (1): 1 mm where it opens into the middle, 0.5 mm round the screw's recess it runs over. The mouth is 4.9 mm wide, and even a 3 mm bevel cutter reaches only 2 of the 3.4 mm the wires cover |
 | Tool plate | The balls' seats. Their depth counts from the plate's own back face, which is not cut: so the zero for heights is taken there | Seats, threads and outline come from one clamping. It is never turned over, so the edges of its front are broken by hand |
 
 ## The order of assembly: what still changes

@@ -20,7 +20,8 @@
 #               holes    every round hole that this side gets: centred, drilled, sunk, tapped
 #               slopes   finish the slanted faces, in steps of 0.5 mm
 #               slot     a small opening that goes round `at`, down to `to`
-#               bevel    the edge of the round hole at `at`, `d` across under its bevel, also where something breaks the circle; without `d`, of the small opening that goes round `at`
+#               bevel    the edge of the round hole at `at`, `d` across under its bevel, also where something breaks the circle; without `d`, of the small opening that goes round `at`;
+#                        with `lines`, straight: each is the two ends of the bevel's lower edge, and the side the tool is on. `tip`: how far the cutter's tip stands under that edge
 #               cone     round holes `d` across whose bottom is a 90 degree cone, at the places `at` (their middles), with a hole `small` across through it
 #             `slopes` with `step` and `flattest`: other steps than 0.5 mm, and faces that slant less than 15 degrees.
 #             With `start`, a step begins at that level: what stands higher is gone already. With `out`, the cutter stands that far out of its chuck, further than JLC's table. With `inside`, a step keeps to round openings: each is x, y, z of its middle on the face, and its diameter
@@ -163,7 +164,8 @@ right = "+x"
 held = "vice, on the block's lowest 23 mm"
 jaw = [[[-80.0, -80.0, 140.0], [-58.0, -23.5, 235.0]], [[58.0, -80.0, 140.0], [80.0, -23.5, 235.0]]]
 rest = [[[-50.0, -80.0, 140.0], [50.0, -46.5, 235.0]]]
-cut = ["face 20", { rough = 20, to = -20.0 }, { floors = 10, to = 20.0 }, "holes", { walls = 20, to = -20.0 }]
+cut = ["face 20", { rough = 20, to = -20.0 }, { floors = 10, to = 20.0 }, "holes", { walls = 20, to = -20.0 },
+       { bevel = 8, tip = 0.3, lines = [[[55.0, 34.5, 133.0], [55.0, 34.5, 187.4], "+x"], [[-55.0, 34.5, 133.0], [-55.0, 34.5, 187.4], "-x"]] }]
 
 [[shoulder-bracket.clamping]]
 up = "-y"
@@ -182,7 +184,7 @@ held = "upside down in the vice by its upright, the milled front on the fixed ja
 jaw = [[[-50.0, 37.5, 165.0], [50.0, 60.0, 250.0]], [[-50.0, 0.0, 165.0], [50.0, 20.5, 250.0]]]
 board = [[[-38.0, -38.0, 141.3], [-12.0, -2.0, 250.0]], [[28.0, -38.0, 141.3], [37.0, -2.0, 250.0]]]
 cut = [{ rough = 20, to = 136.3 }, { rough = 6, to = 136.3 }, { floors = 6, to = 136.3 }, "holes", { slot = 10, at = [8.5, 0.0, 132.8], to = 141.8 }, { slot = 3, at = [-45.48, -25.21, 136.3], to = 147.5 },
-       { walls = 6, to = 136.3 }, { walls = 10, to = 156.3 }]
+       { walls = 6, to = 136.3 }, { walls = 10, to = 156.3 }, { bevel = 8, at = [0.0, 0.0, 125.8], d = 70.0 }]
 
 [wrist-bracket-1]
 name = "wrist bracket 1"
