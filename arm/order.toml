@@ -36,7 +36,7 @@ screws = ["base to bench"]
 do = "On the base plate: the bush with its clamp, the wire clamp, the earth lug, the T, the motion sensor. Draw the bench wires in. Later the base joint hangs over the bush and the T"
 adds = ["bush in the base plate", "bush in the base plate, flange", "wire clamp, base", "wire clamp, base plate", "earth lug, base plate", "trunk T, base",
         "motion sensor on the base", "wires, bench to base joint", "slip ring", "slip ring, holder", "slip ring, holder's flange",
-        "T board, base", "supply board, standoff 1", "supply board, standoff 2", "supply board, standoff 3", "supply board, standoff 4",
+        "T board, base", "T board, base, room for its plugs", "T board, base, room for its lugs", "supply board, standoff 1", "supply board, standoff 2", "supply board, standoff 3", "supply board, standoff 4",
         "wire clamp, supply board", "braking resistor"]
 [[step]]
 do = "With our own boards: the control board onto its four standoffs, then its plugs: the bench's on its edge by the clamp, the arm's on its front edge between the posts"
@@ -70,17 +70,19 @@ do = "The shoulder bracket onto the base joint, fourteen screws. The shoulder jo
 adds = []
 screws = ["shoulder bracket to base joint"]
 [[step]]
-do = "Lift the wires: the printed saddle goes into the foot's slot round them, it is open on one side. The wires flat on it, the strap over them, up behind; the clamp and the earth lug on the foot's rear edge, screwed on gently: 1 mm of metal stands beside those threads. Once the shoulder joint is in, no key reaches the strap"
+do = "Lift the wires: the printed saddle goes into the foot's slot round them, it is open on one side. The wires flat on it, the strap over them, and out behind over the foot, where they hang until the joint is in. The earth lug on the foot's rear edge. Once the shoulder joint is in, no key reaches the strap"
 adds = ["wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail", "wires, flat in the shoulder bracket's slot", "wires, flat, up out of the slot", "wires, base joint to shoulder joint", "wire strap, shoulder bracket",
-        "wire clamp, shoulder bracket's foot", "earth lug, shoulder bracket"]
+        "earth lug, shoulder bracket"]
 [[step]]
-do = "The shoulder joint into the upright from behind, its sockets down, screws from the front"
+do = "The shoulder joint into the upright from behind, screws from the front. Its CAN and safety sockets to the rear of the arm, its two power sockets on top: the screws fit the other ways too, and only this one is right"
 adds = ["J2"]
 screws = ["shoulder joint to bracket"]
 [[step]]
-do = "J2's plugs, its T and tap, the clamp on its back, still open: one printed piece with the carrier on the foot's rear edge. The two stop rings onto their screws, glued to the bracket"
+do = "J2's plugs. The wires over the foot and flat up the joint's back. Over them the printed carrier with the foot's wire clamp in it, one piece: three screws into the foot's rear edge, gently, as only 1 mm of metal stands beside two of the threads. The T on the carrier, its tap, and the clamp on the joint's back, still open. The two stop rings onto their screws, glued to the bracket"
 adds = ["J2 plug, power", "J2 plug, cap", "J2 plug, CAN", "J2 plug, CAN 2", "J2 plug, safety", "J2 plug, safety 2", "trunk T, shoulder", "wires, tap to J2",
-        "wire clamp, shoulder joint's back", "stop ring 2", "stop ring 3", "T board, shoulder", "T board carrier, shoulder", "T board carrier, shoulder, foot"]
+        "wires, flat over the shoulder bracket's foot", "wires, flat up the shoulder joint's back", "wires, over into the shoulder joint", "wire clamp, shoulder bracket's foot",
+        "T board carrier, shoulder, foot", "T board carrier, shoulder", "T board carrier, shoulder, foot 2", "T board carrier, shoulder, column 2",
+        "wire clamp, shoulder joint's back", "stop ring 2", "stop ring 3"]
 [[step]]
 apart = "upper arm"
 do = "The elbow's stop screw, M8 x 40, into the upper arm from its outer face, thread glue on it, 12 N·m. Its head disappears in the recess, its end stands 18.5 mm out of the inner face"
@@ -91,6 +93,13 @@ takes = ["upper arm"]
 do = "The upper arm onto the shoulder joint: its pad on the joint's output, its key between the two stop rings, screws from outside. The thick end of the turned plug through both bores centres the arm while they are tightened; then it comes out, the wires go through and the clamp behind the joint is closed"
 adds = ["wires, through the shoulder joint"]
 screws = ["upper arm to shoulder joint"]
+[[step]]
+do = "The camera yoke onto the rear edge of the shoulder bracket's foot: two screws, the key along the foot between the yoke's arms. Later the T board's plugs hide one of them"
+adds = ["camera yoke, root", "camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, open side", "camera yoke, post, open side",
+        "camera yoke, boom, upper arm's side", "camera yoke, post, upper arm's side"]
+[[step]]
+do = "With our own boards: the shoulder's T board onto its carrier from behind, its plugs down, the 48 V lugs on top. Not before the clamp at the bore is closed: the lugs' wires lie over it"
+adds = ["T board, shoulder", "T board, shoulder, room for its plugs", "T board, shoulder, room for its lugs"]
 [[step]]
 do = "The elbow joint into the upper arm from outside, its sockets towards the forearm's end and about 40° down, as drawn. Screws from the inner face: the forearm will cover them"
 adds = ["J3"]
@@ -170,16 +179,20 @@ do = "The forearm board on its standoffs over all of it, with everything that en
 adds = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4", "forearm board", "forearm board, ear 1", "forearm board, ear 2"]
 [[step]]
 do = "On the upper arm's outer face: the clamp, the earth lug, the wires between the two rows of threads, the elbow's T beside them. J3's plugs and its tap, the clamp on its back: one printed piece with its bridge, two screws in the arm"
-adds = ["wire clamp, upper arm's shoulder end", "earth lug, upper arm", "wires, shoulder joint to elbow joint", "trunk T, elbow", "T board, elbow",
+adds = ["wire clamp, upper arm's shoulder end", "earth lug, upper arm", "wires, shoulder joint to elbow joint", "trunk T, elbow",
         "J3 plug, power", "J3 plug, cap", "J3 plug, CAN", "J3 plug, CAN 2", "J3 plug, safety", "J3 plug, safety 2", "wires, tap to J3", "wire clamp, elbow joint's back", "elbow bridge, foot 1", "elbow bridge, foot 2", "elbow bridge, post 1", "elbow bridge, post 2", "elbow bridge, arm 1", "elbow bridge, arm 2"]
+[[step]]
+do = "With our own boards: on the upper arm the printed bridge over the wires, instead of the T, four screws into the bar. The board will hide them"
+adds = ["T board carrier, elbow, side 1", "T board carrier, elbow, side 2"]
+[[step]]
+do = "The elbow's T board onto the bridge, its plugs towards the shoulder, the 48 V lugs towards the elbow"
+adds = ["T board, elbow", "T board, elbow, room for its plugs", "T board, elbow, room for its lugs"]
 [[step]]
 do = "Check every joint's zero with its zero pin once more, and store it. Then each joint from stop to stop: the printed dummies by hand; real joints slowly under power, or by hand with the brake opened by command and the arm held"
 adds = []
 [[step]]
-do = "The camera yoke onto the rear edge of the shoulder bracket's foot: two screws, the key along the foot between the yoke's arms. The two posts onto the middle of the base plate's side edges, two screws each"
-adds = ["camera yoke, root", "camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, open side", "camera yoke, post, open side",
-        "camera yoke, boom, upper arm's side", "camera yoke, post, upper arm's side",
-        "base camera post, open side", "base camera post, open side, column",
+do = "The two camera posts onto the middle of the base plate's side edges, two screws each"
+adds = ["base camera post, open side", "base camera post, open side, column",
         "base camera post, upper arm's side", "base camera post, upper arm's side, column"]
 [[step]]
 do = "If a wrist camera is wanted: the contact block off, the camera's wires under it and into their slot, the block back on, the bracket onto the flange's ear over them"
