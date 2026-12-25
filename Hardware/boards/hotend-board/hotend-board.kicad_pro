@@ -853,7 +853,45 @@
       "sort_asc": true,
       "sort_field": "Reference"
     },
-    "bus_aliases": {},
+    "bus_aliases": {
+      "HEATER": [
+        "HEAT_IN",
+        "HEAT_DEN",
+        "HEAT_SENSE",
+        "HEATER_PLUS",
+        "HEATER_MINUS",
+        "MAY_HEAT",
+        "BEAT_PULSE",
+        "ALIVE",
+        "ALIVE_LEAST",
+        "TOO_HOT",
+        "LIKE_HOT"
+      ],
+      "MOTOR": [
+        "VSUP",
+        "RON",
+        "BST",
+        "SW",
+        "RAMP",
+        "FB",
+        "MOTOR_WIRE",
+        "MOTOR_AWAKE",
+        "MOTOR_AMPS",
+        "PUMP_TOP",
+        "PUMP_A",
+        "PUMP_B",
+        "CORE_1V8",
+        "COIL_A1",
+        "COIL_A2",
+        "COIL_B1",
+        "COIL_B2",
+        "FAN1_PLUS",
+        "FAN1_MINUS",
+        "FAN2_PLUS",
+        "FAN2_MINUS",
+        "FAN_GATE"
+      ]
+    },
     "connection_grid_size": 50.0,
     "drawing": {
       "dashed_lines_dash_length_ratio": 12.0,
