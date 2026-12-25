@@ -4,6 +4,7 @@ the joints' backs from arm/joints.toml; the stops' pins and rings from CAD/dims.
     shapes()                                  what is on every arm and bench
     shapes({"hotend"})                        and with this fitted
     OPTIONS                                   what can be fitted
+    AS_DRAWN                                  what of that is on the arm as it is designed, whatever tool it holds: every sum of weights counts it
 
 Each shape is a dict:
     name, on ("bench" or the last joint that moves it), mass, hot (mm to keep clear, or None), kind:
@@ -34,6 +35,7 @@ import screws  # noqa: E402
 import wiring  # noqa: E402
 
 OPTIONS = ("tool plate", "gripper", "moving fingers", "hotend", "wired camera", "slip ring", "boards")
+AS_DRAWN = ("wired camera", "boards")
 HOLES = {"J1": dims.PHU20_CABLE_HOLE, "J2": dims.PHU20_CABLE_HOLE, "J3": dims.ELBOW_CABLE_HOLE} | dict.fromkeys(("J4", "J5", "J6"), dims.CABLE_HOLE)   # over each bore
 FITTINGS = ((), ("tool plate", "wired camera"), ("gripper", "wired camera"), ("hotend",), ("hotend", "wired camera"),
             ("slip ring",), ("boards",), ("boards", "gripper", "wired camera"), ("boards", "hotend", "wired camera"))    # what is ever fitted together

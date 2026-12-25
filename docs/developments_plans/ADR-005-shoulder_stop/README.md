@@ -40,20 +40,20 @@ The stop holds only with these set in the drive (`arm/arm.toml`, J2):
 
 ## What the stop takes
 
-With the corrected sum: the elbow at every angle, each hit followed until it is over, the worse of the two rings either way, rubber 30 % softer or harder than assumed.
+With the corrected sum: the elbow at every angle, each hit followed until it is over, the worse of the two rings either way, rubber 30 % softer or harder than assumed. The arm weighs what is on it as drawn, with our boards, the wrist camera and the printed skin.
 
 | | Rings squeezed, 60 % at most | Gear | Bearing |
 |---|---|---|---|
-| Front, with the limits above | 52 % | 85 % | 49 % |
-| Rear, with the limits above | 47 % | 82 % | 44 % |
-| Front, if the gear loses nothing | 54 % | 92 % | 52 % |
-| Front, rings met 1 mm apart instead of 0.5 | 55 % | 91 % | 70 % |
-| Front, 1.5 mm apart | 58 % | 97 % | 92 % |
-| Front, one ring missing | 74 % | 91 % | **228 %** |
+| Front, with the limits above | 53 % | 87 % | 50 % |
+| Rear, with the limits above | 48 % | 83 % | 45 % |
+| Front, if the gear loses nothing | 54 % | 94 % | 57 % |
+| Front, rings met 1 mm apart instead of 0.5 | 56 % | 93 % | 74 % |
+| Front, 1.5 mm apart | 59 % | 99 % | 97 % |
+| Front, one ring missing | 75 % | 94 % | **230 %** |
 
 - **The second reader** wrote a sum of their own and a hand sum of the energies, and came to the same figures for the stretched arm. They found that the bent elbow is worse for the rear stop, that the arm bounces and is pushed in again, and that the first limits (65°/s, 40 N·m behind) left almost nothing. All of that is in the sum now, and the limits came down.
 - **Left out, on the safe side:** what the arm itself gives, and all friction. **Assumed:** how stiff the rubber is and that it gives back at most 80 % of its push. One ring squeezed in a vice settles the first.
-- **Not known: a power cut on the way down.** The arm falls until the brake bites. Without any friction the shoulder's stop still holds that (94 %), but the elbow's gear would be wound to 155 %. How fast the joints really fall is measured on the bench ([`todo.md`](../../todo.md), section 3).
+- **Not known: a power cut on the way down.** The arm falls until the brake bites. Without any friction the shoulder's stop still holds that (96 %), but the elbow's gear would be wound to 158 %. How fast the joints really fall is measured on the bench ([`todo.md`](../../todo.md), section 3).
 
 ## What the rear key passes on its way
 

@@ -88,7 +88,7 @@ def torques(q, tool_kg):
     import sizing
     arm, joints, _ = sizing.load(REPO / "arm" / "arm.toml", REPO / "arm" / "joints.toml")
     out = np.array(arm["payload"]["centre"]) - np.array(arm["tool_face"]["centre"])
-    xml = arm_model.build_xml(f'<geom name="payload" type="sphere" size="0.03" pos="0 0 {out[0] / 1000}" mass="{tool_kg}"/>').replace('gravcomp="1"', 'gravcomp="0"')
+    xml = arm_model.build_xml(f'<geom name="payload" type="sphere" size="0.03" pos="0 0 {out[0] / 1000}" mass="{tool_kg}"/>', fitted=arm_model.bought.AS_DRAWN).replace('gravcomp="1"', 'gravcomp="0"')
     m = mujoco.MjModel.from_xml_string(xml)
     d = mujoco.MjData(m)
     dynamics.pose(m, d, q)

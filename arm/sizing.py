@@ -11,6 +11,7 @@ For every joint, in the zero pose (arm stretched out level), with the payload:
     bearing's allowable bending moment;
   - wind-up: the gear's twist under the gravity torque (torque / stiffness).
 
+The arm is weighed as it is designed: with our own boards, the wrist camera and the printed skin, the skin as solid as it is drawn.
 A joint's own mass is placed at the middle of its length. Its housing rides on the link before
 it, so it loads the joints before it, not itself.
 """
@@ -75,7 +76,9 @@ def load(arm_path: Path, joints_path: Path):
         if p["on"] not in order:
             raise KeyError(f"part {name!r}: moves_with {p['on']!r} is not a joint")
         masses.append((name, p["mass"], p["centre"], order[p["on"]]))
-    for s in bought.shapes((), arm_path.parent):
+    for name, p in meshes.skin().items():
+        masses.append((name, p["mass"], p["centre"], order[p["on"]]))
+    for s in bought.shapes(bought.AS_DRAWN, arm_path.parent):
         masses.append((s["name"], s["mass"], list(bought.centre(s)), order[s["on"]]))
     payload = arm["payload"]
     masses.append(("payload", payload["mass"], payload["centre"], len(joints) - 1))
@@ -155,7 +158,8 @@ def main() -> int:
     moving = sum(m for _, m, _, moved_by in masses if moved_by >= 0) + joints[0]["mass"] - arm["payload"]["mass"]
     print(f"{arm['arm']['name']}, wrist layout {arm['arm']['wrist_layout']}: zero pose, payload {arm['payload']['mass']:.1f} kg, "
           f"acceleration {ACCEL_DEG_S2:.0f} deg/s^2")
-    print(f"Arm mass without base and payload: {moving:.2f} kg\n")
+    skin = sum(p["mass"] for p in meshes.skin().values() if p["on"] != "bench")
+    print(f"Arm mass without base and payload: {moving:.2f} kg, {skin:.2f} kg of it printed skin\n")
     print(render(rows, args.markdown))
     over = [r["name"] for r in rows if r["drive"] > r["rated"] or r["with_accel"] > r["peak"] or r["tilt"] > r["tilt_allowed"]]
     print("\nVerdict:", "FAIL, over its rating: " + ", ".join(over) if over else "pass, every joint is inside its ratings")

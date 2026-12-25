@@ -138,11 +138,11 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
 - **They are sized for a runaway,** with the motor still pushing. That only holds with the speed and torque limits of `arm/arm.toml` set in the drives.
   A drive limits its motor, before the gear, and what the gear loses is not known. So the stops are counted with a gear that loses only 10 %.
   The controller has to read the limits back before it lets a joint move.
-- **The shoulder has a pair of stops,** on opposite sides of its axis and met at the same moment, so that its bearing gets only what the two differ by ([ADR-005](developments_plans/ADR-005-shoulder_stop/README.md)). A runaway loads the bearing to 49 % and the gear to 85 % of what they take.
+- **The shoulder has a pair of stops,** on opposite sides of its axis and met at the same moment, so that its bearing gets only what the two differ by ([ADR-005](developments_plans/ADR-005-shoulder_stop/README.md)). A runaway loads the bearing to 50 % and the gear to 87 % of what they take.
   It costs travel: 20° past upright is as far back as the shoulder goes. And its drive needs a second, lower torque limit: 33 N·m down, and both ways past upright. With the 66 N·m for lifting still on back there, a runaway would wind the gear to 150 %.
 - **The shoulder's two rings are matched before they are glued,** and checked again whenever the upper arm has been off: the two have to be met within 0.5 mm of each other. The two screws are drawn to 8 N·m, not 12 like every other M8, as a hit bends them the most.
-- **The base's stop holds a runaway** with its bearing at 86 % and its gear at 44 % of what they take. For that its drive is held to 55°/s and 22 N·m; its jobs need 51°/s and 16 N·m.
-- **The elbow's disc is large to spare its gear,** which is the part a runaway would break first: 85 % of what it takes, and 90 % if the gear lost nothing. A ring of Ø30 like the others did not hold.
+- **The base's stop holds a runaway** with its bearing at 87 % and its gear at 44 % of what they take. For that its drive is held to 55°/s and 22 N·m; its jobs need 51°/s and 16 N·m.
+- **The elbow's disc is large to spare its gear,** which is the part a runaway would break first: 85 % of what it takes, and 91 % if the gear lost nothing. A ring of Ø30 like the others did not hold.
   Rubber on a screw gets stiffer the further it is squeezed, so only more of it helps, and the disc needs room between the arm and the folded forearm: the elbow's limit is 150.5° for it instead of 155°.
   That costs about 1 % of the working poses, all within 300 mm of the base. The leaning print nearest the base needs 149.8°.
 - **What was looked at instead:** two rubber buffers on a block of their own come to about 74 % with nothing lost in the gear, for a milled part and two more kinds of small parts, and another 2° of travel.
@@ -206,7 +206,7 @@ The tight place is the way out of the base joint's bore: a right angle under the
 
 ## The skin
 
-It is drawn again from the owner's reference picture, one section at a time: [`CAD/skin/skin_fusion.py`](../CAD/skin/skin_fusion.py). All sections have their first shape, about 1.1 kg together. The simulator shows it and leaves it out of weight and touching, unless asked (`skin` in `sim/model.py`). Where two sections meet, the metal shows with its black screws, and at least 1.5 mm of air is left to turn in. Dark pieces are only there to hold white ones (owner, 2026-12-24). What is drawn is its shape. How it is held, printed and cooled is still to be designed. The covers taken out on 2026-12-24 are in git. What holds:
+It is drawn again from the owner's reference picture, one section at a time: [`CAD/skin/skin_fusion.py`](../CAD/skin/skin_fusion.py). All sections have their first shape, about 1.1 kg together. The simulator shows it and weighs it, as solid as it is drawn, but lets nothing touch it, unless asked (`skin` in `sim/model.py`). Where two sections meet, the metal shows with its black screws, and at least 1.5 mm of air is left to turn in. Dark pieces are only there to hold white ones (owner, 2026-12-24). What is drawn is its shape. How it is held, printed and cooled is still to be designed. The covers taken out on 2026-12-24 are in git. What holds:
 
 - It carries no load, and has screws and holes of its own (owner, 2026-12-23). In strength sums it is dead weight only (owner, 2026-12-24).
 - Printed in ABS, outer face on the bed, no support.

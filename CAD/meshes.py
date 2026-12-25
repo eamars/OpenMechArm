@@ -5,7 +5,7 @@
     screws()        every screw: dict(name, on, holds, rods, mass)
     tools()         what is drawn but not on every arm, the tool plate and a tool's holder: name -> dict(mass, seen, pieces), in the frame it is drawn in
     board(name)     one of our own boards, or a printed part that carries one: dict(seen), in the frame its STEP file is in
-    skin()          every piece of the printed skin: name -> dict(on, colour, seen, pieces). It has no weight here
+    skin()          every piece of the printed skin: name -> dict(on, colour, mass, centre, seen, pieces)
 
 Nothing here is typed in. Every part comes from its STEP file, and is made again by itself as soon as that file changes. That takes about
 half a minute, and the results are kept in CAD/.meshes. To do it by hand:  python CAD/meshes.py
@@ -72,7 +72,7 @@ def _wanted():
     for p in _tools_described():
         out[f"{p['name'].replace(' ', '-')}.{_key((HERE / (p['step'] + '.step')).read_bytes(), p['name'], p['material'])}"] = ("tool", p["name"])
     for p in _skin_described():
-        out[f"{p['step'].replace('/', '-')}.{_key((HERE / (p['step'] + '.step')).read_bytes())}"] = ("skin", p["name"])
+        out[f"{p['step'].replace('/', '-')}.{_key((HERE / (p['step'] + '.step')).read_bytes(), 'ABS')}"] = ("skin", p["name"])
     for model, s in tomllib.loads((REPO / "arm" / "joints.toml").read_text(encoding="utf-8")).items():
         file = VENDOR / s.get("vendor_file", "none")
         if file.is_file():
@@ -226,17 +226,20 @@ def pieces(part):
     return [np.round(v, 3).tolist() for v, _ in cut]
 
 
-def _part(name, to):
+def _weighed(shape, material):
     from OCP.BRepGProp import BRepGProp
     from OCP.GProp import GProp_GProps
-    import solids
-    shape = solids.parts()[name]
     g = GProp_GProps()
     BRepGProp.VolumeProperties_s(shape, g)
     c = g.CentreOfMass()
-    density = DENSITY[next(p["material"] for p in _described() if p["name"] == name)]
+    return dict(mass=g.Mass() * DENSITY[material], centre=[c.X(), c.Y(), c.Z()])
+
+
+def _part(name, to):
+    import solids
+    shape = solids.parts()[name]
     write_stl(to.with_name(to.name + ".stl"), triangles(shape))
-    return dict(mass=g.Mass() * density, centre=[c.X(), c.Y(), c.Z()], seen=to.name + ".stl", pieces=pieces(shape))
+    return dict(_weighed(shape, next(p["material"] for p in _described() if p["name"] == name)), seen=to.name + ".stl", pieces=pieces(shape))
 
 
 def layers(part, off=0.02):
@@ -292,7 +295,7 @@ def _skin(name, to):
     import solids
     shape = solids.step(HERE / (next(p["step"] for p in _skin_described() if p["name"] == name) + ".step"))
     write_stl(to.with_name(to.name + ".stl"), triangles(shape))
-    return dict(seen=to.name + ".stl", pieces=pieces(shape))
+    return dict(_weighed(shape, "ABS"), seen=to.name + ".stl", pieces=pieces(shape))
 
 
 def _joint(model, to):

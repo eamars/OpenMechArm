@@ -45,7 +45,7 @@ def loaded_model(payload=True):
     p, face = arm["payload"], arm["tool_face"]
     out = np.array(p["centre"]) - np.array(face["centre"])
     tool = (f'<geom name="payload" type="sphere" size="0.03" pos="0 0 {out[0] / 1000}" mass="{p["mass"]}"/>' if payload else "")
-    xml = arm_model.build_xml(tool).replace('gravcomp="1"', 'gravcomp="0"')
+    xml = arm_model.build_xml(tool, fitted=arm_model.bought.AS_DRAWN).replace('gravcomp="1"', 'gravcomp="0"')
     m = mujoco.MjModel.from_xml_string(xml)
     m.dof_armature[:] = [j["spec"]["rotor_inertia"] for j in joints]
     m.dof_damping[:] = 0.0

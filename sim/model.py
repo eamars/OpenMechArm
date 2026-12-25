@@ -11,7 +11,7 @@ What is in the model:
     model changes with the CAD by itself. What touches is tested on convex pieces cut from the same file, "upper arm, piece 3";
   - each EYOU joint: EYOU's own 3D model to look at, where its file is there, and cylinders of its outline to touch. Its body is on
     the link that holds it, its output stage on the link it turns;
-  - the printed skin (CAD/skin), to look at only: no weight, and nothing touches it unless asked for;
+  - the printed skin (CAD/skin), with its weight, as solid as it is drawn. Nothing touches it unless asked for;
   - every screw where it sits, and everything else that is bought, as plain shapes on the link that carries it, the same as in
     Fusion; wires are chains of round-ended rods;
   - the bench as a plane at z = 0;
@@ -81,11 +81,11 @@ def _parts():
 
 
 def _skin(touched):
-    """The printed skin, piece by piece: (the link it is on, its geoms, its meshes). It has no weight."""
+    """The printed skin, piece by piece: (the link it is on, its geoms, its meshes)."""
     for name, p in meshes.skin().items():
         slug, colour = name.replace(" ", "_").replace(",", ""), SKIN[p["colour"]]
-        geoms = [f'<geom name="{name}" type="mesh" mesh="{slug}" mass="0" rgba="{colour}" {SEEN}/>']
-        assets = [f'<mesh name="{slug}" file="{meshes.KEPT / p["seen"]}" scale="{MM} {MM} {MM}" inertia="shell"/>']
+        geoms = [f'<geom name="{name}" type="mesh" mesh="{slug}" mass="{p["mass"]:.6g}" rgba="{colour}" {SEEN}/>']
+        assets = [f'<mesh name="{slug}" file="{meshes.KEPT / p["seen"]}" scale="{MM} {MM} {MM}" inertia="exact"/>']
         for i, corners in enumerate(p["pieces"] if touched else (), 1):
             geoms.append(f'<geom name="{name}, piece {i}" type="mesh" mesh="{slug}_{i}" rgba="{colour}" {TOUCHED}/>')
             assets.append(f'<mesh name="{slug}_{i}" vertex="{_v(np.ravel(corners))}" inertia="convex"/>')

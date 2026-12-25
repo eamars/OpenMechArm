@@ -1,6 +1,6 @@
 # The printed skin's pieces, for the simulator. Drawn by skin_fusion.py, which also writes the STEP files beside this one.
 # name = its name in Fusion. on = the joint whose output carries it, "bench" for what stands still.
-# The simulator shows them and leaves them out of touching and weight: sim/model.py, "skin".
+# The simulator shows them and weighs them, and leaves them out of touching: sim/model.py, "skin".
 
 [[piece]]
 name = "skin, upper arm, band"
