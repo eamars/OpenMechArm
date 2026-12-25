@@ -29,6 +29,7 @@ CHECKS = [
     ("no joint pushes harder than it should where it stands", ["sim/limits_check.py"]),
     ("our own boards on their line: knocks, silence, pictures in step", ["sim/boards_check.py"]),
     ("tools: known, wrong, loose, broken", ["sim/tool_check.py"]),
+    ("the arm changes its tools, also when something is wrong", ["sim/change_check.py"]),
     ("a whole print through planner, computer, control board and joints", ["sim/job_check.py"]),
     ("the emergency stop, each part broken in turn", ["sim/stop.py"]),
     ("the simulator has the arm that is drawn", ["CAD/match.py"]),
