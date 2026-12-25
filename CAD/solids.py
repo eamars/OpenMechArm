@@ -8,6 +8,7 @@ from __future__ import annotations
 import math
 import sys
 import tomllib
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -285,6 +286,17 @@ def bought(fitted=()):
                 pieces = [cut(pieces[0], cylinder(a - (b - a), b + (b - a), s["bore"]))]
         out.append((s, pieces))
     return out
+
+
+@lru_cache
+def _own_board(name):
+    return step(REPO / "Hardware" / "boards" / name / f"{name}.step")
+
+
+def own_board(s):
+    """One of our own boards as drawn, where it lies on the arm, for a shape of bought() that is the room kept for it."""
+    name, at, axes = s["board"]
+    return placed(_own_board(name), np.column_stack([axes, at]))
 
 
 def tool_parts():

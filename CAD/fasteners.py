@@ -34,8 +34,10 @@ from screws import HEAD_HIGH, SCREWS, STEEL, weight
 SOLD = [5, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40]        # lengths, mm
 HEADS = {5.5: "cap", 7.0: "cap", 10.0: "cap", 13.0: "cap"}      # by head Ø, as in screws.py: socket head cap screws throughout
 SETTLED = ("converter",)        # bought things whose real size is in arm/bought.toml; every other small screw is a first value
-UNDER_HEAD = {"wire clamp": 4.0, "trunk T": 4.0, "earth lug": 0.8, "camera yoke": 4.0, "T board carrier": 4.0}      # mm under the head where the outline says more (assumed)
+UNDER_HEAD = {"wire clamp": 4.0, "trunk T": 4.0, "earth lug": 0.8, "camera yoke": 4.0, "T board carrier": 4.0, "control board, standoff": 11.6}      # mm under the head where the outline says more (assumed)
+THROUGH = ("control board, standoff",)     # under these heads lies also the board that stands on it: 1.6 more than the thing itself is high
 HOLDER = [(25, 4, "tools' holders, plate and foot to the posts"), (50, 2, "tools' holders to the bench")]        # length, how many in each
+T_BOARDS = (10, 4, "T boards at shoulder and elbow, into their printed carriers")
 PROBE_HOLDER = (25, 2, "the touch probe's holder, plate to its posts")
 FINE = 0.05         # mm: how finely the thickness under a head is measured, and how far a drawn outline is trusted
 
@@ -59,7 +61,8 @@ def mount_screws():
             inside = [d for d in np.arange(.25, 40, .25) if any(p.metal(at - d * into) for p in probes)]
             found = max(inside) if inside else 0.0
             found = max([found] + [d for d in np.arange(found + FINE, found + .25, FINE) if any(p.metal(at - d * into) for p in probes)])
-            thick = min(found, _starts(things[0], UNDER_HEAD) or 99.0)
+            thick = _starts(things[0], UNDER_HEAD) or 99.0
+            thick = thick if things[0].startswith(THROUGH) and found else min(found, thick)
             sold = max([s for s in SOLD if s - thick <= long + 2 * FINE] or SOLD[:1])
             out.append((things[0], part, thread.split()[0], sold, HEADS[mounts.HEAD[thread]], at - thick * into, into,
                         thick, sold - thick, not things[0].startswith(SETTLED)))
@@ -96,6 +99,8 @@ def listed():
         yield "M8", long, "cap", "12.9", holders * each, what, what
     long, each, what = PROBE_HOLDER
     yield "M8", long, "cap", "12.9", each, what, what
+    long, count, what = T_BOARDS
+    yield "M3", long, "cap", "any", count, what, what
     held = defaultdict(int)
     for thing, _, size, sold, head, _, _, _, _, first in mount_screws():
         held[size, sold, head, thing.split(",")[0] + (" (first value)" if first else ""), thing] += 1

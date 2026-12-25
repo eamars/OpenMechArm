@@ -160,6 +160,18 @@ box = [[31.3, -25.0, 12.0], [65.3, 25.0, 28.6]]
 board = "t-board"
 mass = 0.02
 [[shape]]
+name = "T board, base, standoff 1"      # printed, as every board's
+on = "bench"
+fitted = "boards"
+cylinder = [[55.0, -19.0, 12.0], [55.0, -19.0, 16.0], 7.0]
+mass = 0.0003
+[[shape]]
+name = "T board, base, standoff 2"
+on = "bench"
+fitted = "boards"
+cylinder = [[55.0, 19.0, 12.0], [55.0, 19.0, 16.0], 7.0]
+mass = 0.0003
+[[shape]]
 name = "T board, base, room for its plugs"
 on = "bench"
 fitted = "boards"
@@ -211,6 +223,18 @@ on = "J1"
 box = [[33.0, -49.0, 136.5], [42.3, -41.0, 145.0]]
 mass = 0.001
 [[shape]]
+name = "T board carrier, shoulder, standoff 1"     # on the two columns, one piece with them
+on = "J1"
+fitted = "boards"
+cylinder = [[4.0, -50.2, 161.3], [4.0, -55.2, 161.3], 7.0]
+mass = 0.0003
+[[shape]]
+name = "T board carrier, shoulder, standoff 2"
+on = "J1"
+fitted = "boards"
+cylinder = [[42.0, -50.2, 161.3], [42.0, -55.2, 161.3], 7.0]
+mass = 0.0003
+[[shape]]
 name = "T board, elbow"             # across the bar, plugs to the shoulder, lugs to the elbow; over the skin's frame, the trunk under it
 on = "J2"
 fitted = "boards"
@@ -241,7 +265,20 @@ on = "J2"
 fitted = "boards"
 box = [[178.0, 77.0, 167.5], [211.0, 97.7, 182.5]]
 mass = 0.008
-# Control board: 120 x 75 x 1.6 on four M3 standoffs 10 high, 4 in from its corners. Parts to 6 under it and to 30 over it.
+[[shape]]
+name = "T board carrier, elbow, standoff 1"
+on = "J2"
+fitted = "boards"
+cylinder = [[198.3, 97.7, 210.0], [198.3, 102.7, 210.0], 7.0]
+mass = 0.0003
+[[shape]]
+name = "T board carrier, elbow, standoff 2"
+on = "J2"
+fitted = "boards"
+cylinder = [[198.3, 97.7, 172.0], [198.3, 102.7, 172.0], 7.0]
+mass = 0.0003
+# Control board, drawn (Hardware/boards/control): 120 x 75 on four printed spacers 10 high, 4 in from its corners, an M3 x 20 through each. They are of plastic, as
+# the board's zero is tied to nothing and the base plate to earth. The box is the room it stays in.
 # Plugs to the arm on its front edge; to the bench on its +Y edge, away from the touch probe's posts. No 48 V comes to it: the trunk passes it on the -Y side,
 # and over the trunk the cable with the power box's signals, which belongs to the arm's side and so goes to the front edge
 [[shape]]
@@ -255,25 +292,25 @@ mass = 0.15
 name = "control board, standoff 1"
 on = "bench"
 fitted = "boards"
-cylinder = [[-143.0, -56.0, 12.0], [-143.0, -56.0, 16.0], 5.5]
+cylinder = [[-143.0, -56.0, 12.0], [-143.0, -56.0, 22.0], 7.0]
 mass = 0.001
 [[shape]]
 name = "control board, standoff 2"
 on = "bench"
 fitted = "boards"
-cylinder = [[-143.0, 56.0, 12.0], [-143.0, 56.0, 16.0], 5.5]
+cylinder = [[-143.0, 56.0, 12.0], [-143.0, 56.0, 22.0], 7.0]
 mass = 0.001
 [[shape]]
 name = "control board, standoff 3"
 on = "bench"
 fitted = "boards"
-cylinder = [[-76.0, -56.0, 12.0], [-76.0, -56.0, 16.0], 5.5]
+cylinder = [[-76.0, -56.0, 12.0], [-76.0, -56.0, 22.0], 7.0]
 mass = 0.001
 [[shape]]
 name = "control board, standoff 4"
 on = "bench"
 fitted = "boards"
-cylinder = [[-76.0, 56.0, 12.0], [-76.0, 56.0, 16.0], 5.5]
+cylinder = [[-76.0, 56.0, 12.0], [-76.0, 56.0, 22.0], 7.0]
 mass = 0.001
 [[shape]]
 name = "control board, room for the bench's plugs"       # what plugs in from the bench, and the first bend of its cables
@@ -985,11 +1022,25 @@ cylinder = [[0.0, 0.0, 6.0], [0.0, 0.0, 24.0], 17.0]
 mass = 0.008
 [[shape]]
 name = "camera, wired, room for a board behind it"      # kept free: car Ethernet, should USB not get through the wrist's wires (ADR-001). It goes on
-on = "J6"                                               # the camera's own four holes; until then four spacers stand here
+on = "J6"                                               # the camera's own four holes, in place of the spacers
 fitted = "wired camera"
 frame = "camera"
-box = [[-19.0, -19.0, -11.6], [19.0, 19.0, 0.4]]
-mass = 0.02
+box = [[-13.5, -19.0, -11.6], [13.5, 19.0, 0.4]]
+mass = 0.016
+[[shape]]
+name = "camera, wired, spacer 1"        # printed, one piece with the bracket: as high as that board would be, each under two of the camera's holes
+on = "J6"
+fitted = "wired camera"
+frame = "camera"
+box = [[13.5, -19.0, -11.6], [19.0, 19.0, 0.4]]
+mass = 0.002
+[[shape]]
+name = "camera, wired, spacer 2"
+on = "J6"
+fitted = "wired camera"
+frame = "camera"
+box = [[-19.0, -19.0, -11.6], [-13.5, 19.0, 0.4]]
+mass = 0.002
 [[shape]]
 name = "camera, wired, USB plug"         # four wires, JST ZH, comes out sideways behind the board (its data sheet), and the wires' first bend (assumed)
 on = "J6"

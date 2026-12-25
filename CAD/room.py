@@ -41,6 +41,7 @@ VIEW = .8               # of the way from the middle of the picture to its edge,
 CUTS = .5               # mm³: less is a touch
 WIRES_ENTER = ("plug", "trunk T", "wire clamp", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "room for its lugs", "contact block",
                "slip ring", "wires")      # by their names
+FOOT, ROOM = ", standoff", ", room for "       # what a board stands on; what is only kept free
 HELD = .3               # mm: nearer than this counts as standing on it
 SHARP, TOUCHES = 70.0, .6       # an edge whose faces turn by more than this many degrees; nearer than this, mm, a wire may rub on it
 WAY_OUT, STEP = 16.0, 1.0       # mm a tool is drawn off, and how finely that is tried
@@ -98,9 +99,10 @@ def cuts(solid, others, least=CUTS):
 
 
 def held(items, around):
-    """What stands on nothing: not on a drawn part, a joint, the bench or another thing that does. Wires hold nothing."""
+    """What stands on nothing: not on a drawn part, a joint, the bench or another thing that does. Wires hold nothing, nor does room
+    that is only kept free."""
     firm = [(o, bound(o, HELD)) for _, o, _ in around] + [(b, bound(b, HELD)) for b in [solids.box([-2000, -2000, -20], [2000, 2000, 0])]]
-    left = [(s["name"], pieces[0]) for s, pieces in items if not bought_items.is_wire(s["name"]) and s["kind"] != "wire"]
+    left = [(s["name"], solids.own_board(s) if "board" in s else pieces[0]) for s, pieces in items if not bought_items.is_wire(s["name"]) and s["kind"] != "wire" and ROOM not in s["name"]]
     while True:
         new = []
         for n, o in left:
@@ -195,8 +197,11 @@ def place(fitted):
             wires = [bought_items.is_wire(q["name"]) for q in (s, t)]
             if frozenset((s["name"], t["name"])) in together or (any(wires) and any(w in (s if wires[1] else t)["name"] for w in WIRES_ENTER)):
                 continue
+            mine = pieces
+            if FOOT in s["name"] + t["name"] and ("board" in s or "board" in t):        # what a board of ours stands on reaches into its room, up to the board
+                mine, others = ([solids.own_board(q)] if "board" in q else p for q, p in ((s, pieces), (t, others)))
             for o in others:
-                hit = next(filter(None, (cuts(piece, [(t["name"], o, bound(o))]) for piece in pieces)), None)
+                hit = next(filter(None, (cuts(piece, [(t["name"], o, bound(o))]) for piece in mine)), None)
                 if hit:
                     wrong.append(f"{s['name']} cuts into {hit}")
                     break
