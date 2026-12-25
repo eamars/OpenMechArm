@@ -35,6 +35,7 @@ CHECKS = [
     ("strength: hand sums, screws, stops", ["CAD/loads.py"]),
     ("strength: stress simulation", ["CAD/fea.py"]),
     ("the tool mount holds a tool, and opens", ["CAD/tool_mount.py"]),
+    ("the gripper: overlaps, keys, strength", ["CAD/gripper/try_gripper.py"]),
     ("stiffness at work", ["sim/dynamics.py", "stiffness"]),
     ("hard stops take a runaway", ["sim/dynamics.py", "stops"]),
     ("joints strong enough, stretched", ["arm/sizing.py"]),
