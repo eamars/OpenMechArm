@@ -13,13 +13,14 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 | Jetson, to the first processor | serial, 3.3 V: send, receive, zero, and the Jetson's own 3.3 V, which feeds the part in between | control |
 | Triggers | three pairs: two low cameras, the mast's. Open outputs that only pull down, for up to 5 V. They rest pulled down and let go for the pulse. The resistor that pulls up sits at the camera, on the camera's own voltage. Not isolated: both ends are on the control side | control |
 | Lights | 5 V, zero, clock, data | control |
+| Debug probe, two plugs | clock, zero, data: one plug for the first processor, one for the watch | control |
 | Power box | three signals of 24 V: the safety relay's two quick contacts, and "48 V is there". A fourth is free. With them the power side's zero | power |
 | CAN A, B, C | a pair each, to the arm. 120 Ω on this board for each | power |
 
 - **Every plug latches,** and no two that could be swapped with harm have the same number of pins.
 - **No 48 V comes to this board.**
 - **It stands on plastic,** and no copper lies round its four holes: the base plate is earthed.
-- **Nothing earthed is plugged in while the 48 V is on,** a debug probe least of all (ADR-001, section 1). The watch looks for it, see "Are the two sides apart?". The probe's pads are on the module's underside, reached from below through its window; the board says so in print beside it.
+- **Nothing earthed is plugged in while the 48 V is on** (ADR-001, section 1). The watch looks for it, see "Are the two sides apart?". A debug probe goes through a USB isolator, see "Debugging".
 
 ## What it must stand
 
@@ -87,6 +88,12 @@ Checked against the chip's datasheet: GP0/1 can be UART0, GP26/27 SPI1. Any pin 
 | GP13, GP14, GP26 | are the sides apart: swing, the test's relay, read |
 
 It has no way to send on any line.
+
+## Debugging
+
+- **With the arm on,** the probe's USB cable goes through an isolator, or the probe hangs on the Jetson and the computer comes in over the network. A bare probe on an earthed computer joins the two sides, and the watch stops the arm.
+- **Two plugs on the edge,** JST SH with 3 pins, as the Raspberry Pi Debug Probe has them. The pads are under the modules, so three short wires go from each module to its plug, soldered by hand.
+- **A breakpoint stops the arm.** Held in the first processor, the joints lose their heartbeat; held in the watch, the gates shut within 4 ms.
 
 ## Tried at every start
 
