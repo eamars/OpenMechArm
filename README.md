@@ -66,6 +66,7 @@ Everything below runs with `.venv\Scripts\python.exe`.
 | `sim/boards_check.py` | the firmware of the boards on the arm: do they say what they feel, give the cameras their pulses in step, and does the arm stop when one feels a knock, gets too hot or falls silent |
 | `sim/tool_check.py` | does the arm know which tool is on, refuse a wrong or loose one, and does a broken tool leave everything else alone |
 | `sim/job_check.py` | a small print through the whole chain, from the slicer to the simulated joints, with computer, board and a joint failing on the way |
+| `CAD/trials/plant.py` | plants one mistake after another in a copy and says which of them the checks do not notice. For when a check was changed |
 | `arm/bom.py` | is the bill of materials complete, and what in it is not chosen yet |
 | `arm/wiring.py list` | the wires to cut |
 
