@@ -77,7 +77,7 @@ def blacken():
 def show(options=("tool plate", "wired camera")):
     groups, there, hidden = pf.tagged(pf.design().rootComponent, ATTR), set(), set()
     for name, occ in groups.items():
-        occ.isLightBulbOn = name not in OPTIONS or name in options
+        occ.isLightBulbOn = (kind := name.removesuffix(" more")) not in OPTIONS or kind in options
         (there if occ.isLightBulbOn else hidden).update(c.component.name for c in occ.childOccurrences)
     for name, occ in groups.items():            # the screws of a hidden thing would stand there alone
         for c in occ.childOccurrences if name.startswith("screws") else ():

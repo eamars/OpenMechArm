@@ -3,7 +3,7 @@
 Run:  python CAD/bought/write_steps.py          (seconds). Then bought_fusion.py puts them into the arm's assembly.
 
 What is always on the arm goes into one file for each section it rides on, and the screws into another, so that Fusion takes each
-in within the five minutes its connection waits (some 8 seconds a shape; each of our own boards is one, with its parts' colours); then one for each tool, camera, the slip ring and our own boards. What stands beside the arm (BENCH) is not
+in within the five minutes its connection waits (some 8 seconds a shape; each of our own boards is one, with its parts' colours); then one for each tool, camera, the slip ring and our own boards. What would be longer than LONGEST goes on in a second file, "... more". What stands beside the arm (BENCH) is not
 in the CAD, only in the simulator. All in the arm's own frame, zero pose. Each shape keeps its name; a wire is a chain of rods under one name.
 """
 
@@ -44,6 +44,7 @@ BENCH = ("fixed camera", "power box", "emergency stop", "hold-to-run", "controll
 ALWAYS = {"on the base": ("bench",), "on the shoulder": ("J1",), "on the upper arm": ("J2",), "on the forearm": ("J3",),
           "on wrist bracket 1": ("J4",), "on wrist bracket 2 and the flange": ("J5", "J6")}     # file -> what its things ride on
 COLOURS = solids.bought_items.COLOURS
+LONGEST = 30        # shapes in a file; one of our own boards counts for two, as it comes with its place
 
 
 def compound(pieces):
@@ -168,6 +169,16 @@ def main() -> int:
     for name, fitted in FILES.items():
         boards[name] = [(s.get("printed", s["name"]), *s["board"]) for s, _ in solids.bought(fitted) if s.get("shown") and s["name"] not in known]
         out[name] = [(s["name"], pieces) for s, pieces in solids.bought(fitted) if s["name"] not in known and "board" not in s and s["name"] != "tool plate" and not s["name"].startswith("tool plate, lobe")]      # those are drawn
+    for name in list(out):
+        room = LONGEST - 2 * len(boards.get(name, ()))
+        if len(out[name]) > room:
+            out[name], out[f"{name} more"] = out[name][:room], out[name][room:]
+            if len(out[f"{name} more"]) > LONGEST:
+                raise ValueError(f"{name}: too much for two files")
+    for path in HERE.glob("*.step"):
+        if path.stem.replace("-", " ") not in out:
+            path.unlink()
+            print(f"{path.name} is no longer written: removed")
     for name, shapes in out.items():
         write(HERE / f"{name.replace(' ', '-')}.step", name, shapes, boards.get(name, ()))
         print(f"{name:14} {len(shapes):4} shapes, {sum(len(p) for _, p in shapes):4} solids" + (f", {len(boards[name])} of our own boards as drawn" if boards.get(name) else ""))
