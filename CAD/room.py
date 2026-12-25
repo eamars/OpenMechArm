@@ -204,8 +204,8 @@ def place(fitted):
             if "board" in s and "board" in t and s["board"][0] == t["board"][0] and np.allclose(s["board"][1], t["board"][1]):
                 continue                                    # two boxes of one board
             mine = pieces
-            if FOOT in s["name"] + t["name"] and ("board" in s or "board" in t):        # what a board of ours stands on reaches into its room, up to the board
-                mine, others = ([solids.own_board(q)] if "board" in q else p for q, p in ((s, pieces), (t, others)))
+            if (FOOT in s["name"] + t["name"] or "printed" in s or "printed" in t) and ("board" in s or "board" in t):     # what a board of ours stands on reaches into its room, up to the board
+                mine, others = ([solids.own_board(q)] if "board" in q and "printed" not in q else p for q, p in ((s, pieces), (t, others)))
             for o in others:
                 hit = next(filter(None, (cuts(piece, [(t["name"], o, bound(o))]) for piece in mine)), None)
                 if hit:

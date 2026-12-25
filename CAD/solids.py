@@ -273,7 +273,10 @@ def bought(fitted=()):
     """Everything bought (arm/bought.toml) with its solids: (shape, its pieces). Only a wire has more than one."""
     out = []
     for s in bought_items.shapes(fitted):
-        if s["kind"] in ("box", "strip"):
+        if "printed" in s:              # the drawn part as far as it lies in this box
+            limb = BRepAlgoAPI_Common(_printed(s["printed"]), block(s["at"], s["axes"], s["size"]) if s["kind"] == "box" else cylinder(*s["ends"], s["d"])).Shape()
+            pieces = [limb]
+        elif s["kind"] in ("box", "strip"):
             pieces = [block(s["at"], s["axes"], s["size"])]
         elif s["kind"] == "weight":
             continue
@@ -289,12 +292,20 @@ def bought(fitted=()):
 
 
 @lru_cache
+def _printed(name):
+    """A printed part that carries a board, where it lies on the arm, its round holes filled: a screw through it counts as metal in plastic."""
+    import meshes
+    return meshes.filled(_own_board(name))
+
+
+@lru_cache
 def _own_board(name):
-    return step(REPO / "Hardware" / "boards" / name / f"{name}.step")
+    import stamp
+    return step(stamp.board(name))
 
 
 def own_board(s):
-    """One of our own boards as drawn, where it lies on the arm, for a shape of bought() that is the room kept for it."""
+    """One of our own boards, or a printed part that carries one, as drawn, where it lies on the arm, for a shape of bought() that is the room kept for it."""
     name, at, axes = s["board"]
     return placed(_own_board(name), np.column_stack([axes, at]))
 

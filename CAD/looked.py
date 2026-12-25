@@ -66,9 +66,9 @@ def parts():
 
 
 def steps():
-    """The files that the drawing scripts write: parts and skin. The gripper's are not drawn by them."""
+    """The files that the drawing scripts write: parts and skin. Not the gripper's, which draws itself, nor what carries our boards: nobody mills or bends those."""
     listed = [*_toml("arm/arm.toml")["part"], *_toml("arm/arm.toml")["tool_part"], *_toml("CAD/skin/pieces.toml")["piece"]]
-    return sorted({p["step"] + ".step" for p in listed if not p["step"].startswith("gripper/")})
+    return sorted({p["step"] + ".step" for p in listed if not p["step"].startswith(("gripper/", "carriers/"))})
 
 
 def things(*words):

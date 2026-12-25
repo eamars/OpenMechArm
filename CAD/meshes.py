@@ -4,7 +4,7 @@
     looks(model)    a joint maker's own 3D model: dict(body, output), or None where its file is not there
     screws()        every screw: dict(name, on, holds, rods, mass)
     tools()         what is drawn but not on every arm, the tool plate and a tool's holder: name -> dict(mass, seen, pieces), in the frame it is drawn in
-    board(name)     one of our own boards: dict(seen), in the frame its STEP file is in
+    board(name)     one of our own boards, or a printed part that carries one: dict(seen), in the frame its STEP file is in
     skin()          every piece of the printed skin: name -> dict(on, colour, seen, pieces). It has no weight here
 
 Nothing here is typed in. Every part comes from its STEP file, and is made again by itself as soon as that file changes. That takes about
@@ -78,7 +78,7 @@ def _wanted():
         if file.is_file():
             out[f"joint-{model}.{_key(file.read_bytes(), s['model_axis'], s['model_output_face'], s['ring_to_output'], s['out_d'])}"] = ("joint", model)
     for name in stamp.boards():
-        out[f"board-{name}.{_key(stamp.board(name).read_bytes())}"] = ("board", name)
+        out[f"board-{name.replace(' ', '-')}.{_key(stamp.board(name).read_bytes())}"] = ("board", name)
     out[f"screws.{_key(stamp.sources('bought/'))}"] = ("screws", "")
     return out
 

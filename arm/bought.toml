@@ -15,6 +15,7 @@
 #               The other frames are below
 #   hot       = nothing that melts or burns, and no wire, may be nearer than this, mm
 #   A thing's outline takes in the heads of the screws that hold it: socket heads on lugs, sunk or countersunk ones in printed parts
+#   printed   = the part in CAD/carriers that this box is a limb of. It is shown as drawn, in the arm's own frame; the boxes are what can be touched
 #   mass in kg. A figure marked (assumed) is not from a maker's sheet, a drawing or a page that was read.
 
 # ================================================================ frames
@@ -132,7 +133,7 @@ mass = 0.012
 name = "trunk T, shoulder"
 not_with = "boards"
 on = "J1"
-box = [[-1.0, -58.9, 160.0], [47.0, -50.2, 179.0]]
+box = [[-1.0, -64.0, 160.0], [47.0, -55.3, 179.0]]
 mass = 0.012
 [[shape]]
 name = "trunk T, elbow"
@@ -197,37 +198,41 @@ fitted = "boards"
 box = [[-2.0, -64.2, 185.0], [48.0, -56.2, 200.0]]
 mass = 0.004
 [[shape]]
-name = "T board carrier, shoulder, foot"    # printed, one piece with the wire clamp on the foot beside it. A third screw beside the clamp's two, so that it does not rock
+name = "T board carrier, shoulder, foot"    # printed, all of it one piece (CAD/carriers), with the wire clamp between its two halves. A third screw beside the clamp's two, so that it does not rock
 on = "J1"
-box = [[6.0, -49.0, 135.0], [19.0, -41.0, 146.2]]
-mass = 0.001
+box = [[5.8, -54.4, 136.2], [19.0, -41.0, 146.2]]
+printed = "T board carrier shoulder"
+mass = 0.0014
 [[shape]]
-name = "T board carrier, shoulder"  # two short columns, one behind each of the board's holes; the wires go up between them, flat on the joint's back
+name = "T board carrier, shoulder, foot 2"
 on = "J1"
-box = [[-1.5, -50.2, 146.2], [10.5, -43.6, 185.0]]
-mass = 0.002
+box = [[33.0, -54.4, 136.2], [42.0, -41.0, 144.8]]
+printed = "T board carrier shoulder"
+mass = 0.0010
 [[shape]]
-name = "T board carrier, shoulder, column 2"
+name = "T board carrier, shoulder, wall"        # it keeps the wires against the joint's back; a cable tie through its two slots holds them
 on = "J1"
-box = [[37.6, -50.2, 145.0], [48.0, -43.6, 167.0]]
-mass = 0.002
+box = [[5.8, -51.6, 144.8], [42.0, -48.8, 150.6]]
+printed = "T board carrier shoulder"
+mass = 0.0005
 [[shape]]
-name = "T board carrier, shoulder, foot 2"      # from the wire clamp to the second column, under the wires
+name = "T board carrier, shoulder, standoff 1"      # a column behind each of the board's holes; the wires go up between them
 on = "J1"
-box = [[33.0, -49.0, 136.5], [42.3, -41.0, 145.0]]
-mass = 0.001
-[[shape]]
-name = "T board carrier, shoulder, standoff 1"     # on the two columns, one piece with them
-on = "J1"
-fitted = "boards"
-cylinder = [[4.0, -50.2, 161.3], [4.0, -55.2, 161.3], 7.0]
-mass = 0.0003
+box = [[0.4, -55.2, 146.2], [16.4, -43.6, 164.8]]
+printed = "T board carrier shoulder"
+mass = 0.0021
 [[shape]]
 name = "T board carrier, shoulder, standoff 2"
 on = "J1"
-fitted = "boards"
-cylinder = [[42.0, -50.2, 161.3], [42.0, -55.2, 161.3], 7.0]
-mass = 0.0003
+box = [[37.8, -55.2, 144.6], [48.0, -43.6, 164.8]]
+printed = "T board carrier shoulder"
+mass = 0.0015
+[[shape]]
+name = "T board carrier, shoulder, mast"        # behind the board, up to the clamp at the joint's bore
+on = "J1"
+box = [[0.4, -51.6, 164.8], [14.0, -43.6, 180.0]]
+printed = "T board carrier shoulder"
+mass = 0.0014
 [[shape]]
 name = "T board, elbow"             # across the bar, plugs to the shoulder, lugs to the elbow; over the skin's frame, the trunk under it
 on = "J2"
@@ -248,29 +253,54 @@ fitted = "boards"
 box = [[222.0, 103.7, 166.0], [237.0, 111.7, 216.0]]
 mass = 0.004
 [[shape]]
-name = "T board carrier, elbow, side 1"     # printed: a bridge on four of the bar's threads
+name = "T board carrier, elbow, side 1"     # printed, all of it one piece (CAD/carriers): a bridge over the wires, on four of the bar's threads
 on = "J2"
 fitted = "boards"
-box = [[178.0, 77.0, 199.5], [211.0, 97.7, 214.5]]
-mass = 0.008
+box = [[179.0, 77.0, 199.5], [210.0, 81.0, 214.5]]
+printed = "T board carrier elbow"
+mass = 0.0017
 [[shape]]
 name = "T board carrier, elbow, side 2"
 on = "J2"
 fitted = "boards"
-box = [[178.0, 77.0, 167.5], [211.0, 97.7, 182.5]]
-mass = 0.008
+box = [[179.0, 77.0, 167.5], [210.0, 81.0, 182.5]]
+printed = "T board carrier elbow"
+mass = 0.0017
 [[shape]]
-name = "T board carrier, elbow, standoff 1"
+name = "T board carrier, elbow, column 1"
 on = "J2"
 fitted = "boards"
-cylinder = [[198.3, 97.7, 210.0], [198.3, 102.7, 210.0], 7.0]
-mass = 0.0003
+box = [[188.4, 81.0, 199.5], [200.6, 97.6, 214.5]]
+printed = "T board carrier elbow"
+mass = 0.0025
+[[shape]]
+name = "T board carrier, elbow, column 2"
+on = "J2"
+fitted = "boards"
+box = [[188.4, 81.0, 167.5], [200.6, 97.6, 182.5]]
+printed = "T board carrier elbow"
+mass = 0.0025
+[[shape]]
+name = "T board carrier, elbow, bridge"
+on = "J2"
+fitted = "boards"
+box = [[188.4, 88.0, 182.5], [200.6, 91.0, 199.5]]
+printed = "T board carrier elbow"
+mass = 0.0005
+[[shape]]
+name = "T board carrier, elbow, standoff 1"     # all the way down beside its column, clear of the key to the screw beside it
+on = "J2"
+fitted = "boards"
+cylinder = [[198.3, 81.0, 210.0], [198.3, 102.6, 210.0], 7.0]
+printed = "T board carrier elbow"
+mass = 0.0002
 [[shape]]
 name = "T board carrier, elbow, standoff 2"
 on = "J2"
 fitted = "boards"
-cylinder = [[198.3, 97.7, 172.0], [198.3, 102.7, 172.0], 7.0]
-mass = 0.0003
+cylinder = [[198.3, 81.0, 172.0], [198.3, 102.6, 172.0], 7.0]
+printed = "T board carrier elbow"
+mass = 0.0002
 # Control board, drawn (Hardware/boards/control): 120 x 75 on four printed spacers 10 high, 4 in from its corners, an M3 x 20 through each. They are of plastic, as
 # the board's zero is tied to nothing and the base plate to earth, and no wider than 7, also at a foot: beside its holes the board has copper. The box is the
 # room it stays in.
@@ -660,16 +690,17 @@ on = "J1"
 box = [[7.0, -9.5, 132.9], [20.0, 9.5, 137.3]]
 mass = 0.001
 [[shape]]
-name = "wire clamp, shoulder bracket's foot"
+name = "wire clamp, shoulder bracket's foot"        # the middle of the T board carrier's foot; the wires lie on it
 on = "J1"
-box = [[19.0, -49.0, 136.3], [33.0, -41.0, 151.0]]
-mass = 0.004
+box = [[19.0, -54.4, 136.2], [33.0, -41.0, 144.8]]
+printed = "T board carrier shoulder"
+mass = 0.0013
 [[shape]]
 name = "wire clamp, shoulder joint's back"
-on = "J1"
-frame = "J2 rear"
-box = [[-6.0, -12.0, 0.0], [8.0, 12.0, 7.4]]
-mass = 0.005
+on = "J1"                                       # on the T board carrier's mast: a fork open at the top, a cable tie round it
+box = [[-9.0, -49.2, 170.6], [9.0, -43.6, 199.0]]
+printed = "T board carrier shoulder"
+mass = 0.0014
 [[shape]]
 name = "wire clamp, upper arm's shoulder end"
 on = "J2"

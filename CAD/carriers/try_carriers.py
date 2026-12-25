@@ -1,0 +1,125 @@
+"""Checks the printed carriers and spacers (carriers_fusion.py) as they are drawn.
+
+Run:  python CAD/carriers/try_carriers.py          (half a minute)
+
+1. Outlines: the boxes that arm/bought.toml has for them, against which everything else is checked, cover the drawn parts.
+2. Screws: their holes lie on the metal's threads (CAD/mounts.py) and under the holes of the real board, and the board lies on them alone.
+3. Shaking: how fast a board with its plugs shakes on its carrier by itself. A motion sensor sits on it, which is to see shaking up to 50 a second
+   (docs/developments_plans/ADR-001-hardware_stack): the slower the carrier, the more it adds to that.
+
+Stiffness of the print and what hangs on a board are assumed, see below. The board counts as stiff, the metal too.
+"""
+
+import math
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parents[1]
+sys.path[:0] = [str(HERE.parent), str(HERE), str(HERE.parent / "trials")]
+import numpy as np  # noqa: E402
+import outside  # noqa: E402  (first: it stands in for Fusion)
+import carriers_fusion as cf  # noqa: E402
+import fea  # noqa: E402
+import mounts  # noqa: E402
+import solids  # noqa: E402
+
+ABS_E = 1800.0          # MPa, printed ABS (assumed; the moulded one has 2200)
+HANGS = 0.030           # kg: a T board, its plugs and lugs (arm/bought.toml); their wires hang elsewhere
+SEEN, ADDS = 50.0, 0.05         # a second, and the share of such a shaking that the carrier may add. Six times as fast adds 0.03
+OVER = 0.1              # mm a drawn part may stand out of its boxes
+SCREWS = {"T board carrier shoulder": ("shoulder bracket", ("wire clamp, shoulder bracket's foot", "T board carrier, shoulder, foot"), "T board, shoulder"),
+          "T board carrier elbow": ("upper arm", ("T board carrier, elbow, side 1", "T board carrier, elbow, side 2"), "T board, elbow")}
+
+
+SCREWS_IN = {part: things for part, things, _ in SCREWS.values()}
+
+
+def rod(at, way, start, end, d):
+    at, way = np.array(at, float), np.array(way, float)
+    return solids.cylinder(at + start * way, at + end * way, d)
+
+
+def outline(name, shape, there):
+    """What stands out of its boxes, mm³."""
+    for s, _ in there.values():
+        if s.get("printed") == name:
+            shape = solids.cut(shape, solids.block(s["at"], s["axes"], s["size"] + 2 * OVER) if s["kind"] == "box" else solids.cylinder(*s["ends"], s["d"] + 2 * OVER))
+    left = solids.volume(shape)
+    return [f"{left:.1f} mm³ of it stand out of its boxes in arm/bought.toml"] if left > 0.05 else []
+
+
+def screws(shape, part, things, board):
+    """Its holes against the threads they lead to, and the board on it."""
+    wrong = []
+    for m in mounts.of(part):
+        if set(m[1]) & set(things):
+            for at in m[6]:
+                if solids.common(shape, rod(at, m[5], -40.0, 1.0, 3.0)) > 0.01 or solids.common(shape, rod(at, m[5], -4.0, 0.0, 5.0)) < 20.0:
+                    wrong.append(f"no hole at the thread {at} of the {part}")
+    lies = solids.own_board(board)
+    name, at, axes = board["board"]
+    for x, y in cf.HOLES_IN_BOARD:
+        hole, into = at + axes @ [x, y, 0.0], -axes[:, 2]
+        if solids.common(lies, rod(hole, into, -9.0, 1.0, 3.0)) > 0.01 or solids.common(lies, rod(hole, into, -1.0, 0.0, 5.0)) < 5.0:
+            wrong.append(f"the {name} has no hole at {hole.round(1).tolist()}")
+        if solids.common(shape, rod(hole, into, 0.0, 8.6, cf.TAP - 0.1)) > 0.01:
+            wrong.append(f"no way for the board's screw at {hole.round(1).tolist()}")
+        ring = solids.cut(rod(hole, into, 0.15, 0.25, 6.6), rod(hole, into, 0.0, 1.0, 3.4))
+        if solids.common(shape, ring) < 0.9 * solids.volume(ring):
+            wrong.append(f"the board does not lie on it at {hole.round(1).tolist()}")
+    if (v := solids.common(shape, lies)) > 0.01:
+        wrong.append(f"the board cuts into it by {v:.2f} mm³")
+    return wrong
+
+
+def solid_metal(part, points):
+    """Which of these points on a carrier's foot have the part's metal behind them: the bracket's edge is lower than the foot."""
+    metal = solids.Probe(solids.parts()[part])
+    into = np.array(next(m[5] for m in mounts.of(part) if any(t in m[1] for t in SCREWS_IN[part])), float)
+    return np.array([metal.metal(p + 0.2 * into) for p in points])
+
+
+def shaking(name, part, things, board):
+    """Sag of the board under its own weight in the worst direction, mm. Held where each screw presses it on the metal: a cone from under its head, 10 wide."""
+    x, tets = fea.mesh([f"carriers/{name.replace(' ', '-')}.step"], 3.0, finest=3)
+    _, at, axes = board["board"]
+    held = np.concatenate([fea.on_face(x, np.array(p, float), np.array(m[5], float), 0, 10.0, tol=0.05) for m in mounts.of(part) if set(m[1]) & set(things) for p in m[6]])
+    held = held[solid_metal(part, x[held])]
+    moved = np.concatenate([fea.on_face(x, at + axes @ [u, v, 0.0], axes[:, 2], cf.TAP, cf.BOSS, tol=0.15) for u, v in cf.HOLES_IN_BOARD])
+    if len(held) < 20 or len(moved) < 20:
+        raise RuntimeError(f"{name}: faces not found ({len(held)} and {len(moved)} nodes)")
+    give = fea.solve(x, tets, held, moved, at + axes @ [0.0, 0.0, 4.0])[0][:3, :3] * fea.E / ABS_E         # its weight pulls at its middle, 4 in front of its back
+    return float(np.linalg.eigvalsh((give + give.T) / 2).max()) * HANGS * 9.81
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    there, bad = {s["name"]: (s, p) for s, p in solids.bought({"boards"})}, 0
+    for name in cf.PARTS:
+        shape = solids.step(HERE / f"{name.replace(' ', '-')}.step")
+        wrong = [] if len(solids.pieces(shape)) == 1 else [f"it is in {len(solids.pieces(shape))} pieces"]
+        line = f"{name}: {solids.volume(shape) * 1.05e-3 * 0.8:.1f} g"
+        if name in SCREWS:
+            part, things, board = SCREWS[name]
+            board = there[board][0]
+            wrong += outline(name, shape, there) + screws(shape, part, things, board)
+            sag = shaking(name, part, things, board)
+            shakes = math.sqrt(9810.0 / sag) / (2 * math.pi)
+            adds = 1 / (1 - (SEEN / shakes) ** 2) - 1
+            line += f"; its board sags {1000 * sag:.1f} µm and shakes at {shakes:.0f} a second by itself, which adds {100 * adds:.1f} % to a shaking of {SEEN:.0f} a second"
+            if adds > ADDS:
+                wrong.append(f"it is too soft: {100 * ADDS:.0f} % at most")
+        else:
+            high = float(name.split()[-1])
+            for s, _ in there.values():
+                if ", standoff" in s["name"] and s["name"].startswith(cf.UNDER[name]) and abs(np.linalg.norm(s["ends"][1] - s["ends"][0]) - high) > 0.01:
+                    wrong.append(f"{s['name']} is not {high:.0f} high")
+        print(line + "".join(f"\nFAIL  {w}" for w in wrong))
+        bad += len(wrong)
+    print("Verdict:", "FAIL" if bad else "pass, the boards sit where they should, and stiffly enough")
+    return int(bool(bad))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

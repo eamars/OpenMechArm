@@ -228,6 +228,23 @@ step = "gripper/gripper-pinion"
 name = "gripper jaw"
 material = "ABS"
 step = "gripper/gripper-jaw"
+# What carries our own boards, printed. Where the carriers are: arm/bought.toml, "printed". The spacers stand under the boards at the base, in a frame of their own.
+[[tool_part]]
+name = "T board carrier shoulder"
+material = "ABS"
+step = "carriers/T-board-carrier-shoulder"
+[[tool_part]]
+name = "T board carrier elbow"
+material = "ABS"
+step = "carriers/T-board-carrier-elbow"
+[[tool_part]]
+name = "board spacer 4"
+material = "ABS"
+step = "carriers/board-spacer-4"
+[[tool_part]]
+name = "board spacer 10"
+material = "ABS"
+step = "carriers/board-spacer-10"
 # A tool's holder on the bench, in a frame of its own: the bench at 0, z up, the waiting tool's axis at x = y = 0. Where the holders stand: sim/apps/tool_change.toml, the touch probe's CAD/dims.py.
 [[tool_part]]
 name = "holder plate"

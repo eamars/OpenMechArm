@@ -12,7 +12,7 @@ import types
 from pathlib import Path
 
 CAD = Path(__file__).resolve().parents[1]
-for q in ("", "base", "shoulder", "forearm", "wrist", "rack", "skin"):
+for q in ("", "base", "shoulder", "forearm", "wrist", "rack", "skin", "carriers"):
     sys.path.insert(0, str(CAD / q))
 sys.path.insert(0, str(CAD.parent / "arm"))
 for n in ("adsk", "adsk.core", "adsk.fusion"):
@@ -74,7 +74,7 @@ class Solid:
 
 pf.Solid = Solid
 P = json.loads((Path(__file__).parent / "bolt-patterns.json").read_text())
-import base_fusion as bf, forearm_fusion as ff, rack_fusion as rf, shoulder_fusion as sf, skin_fusion as kf, wrist_fusion as wf  # noqa
+import base_fusion as bf, carriers_fusion as cf, forearm_fusion as ff, rack_fusion as rf, shoulder_fusion as sf, skin_fusion as kf, wrist_fusion as wf  # noqa
 MODS = (bf, sf, ff, wf, rf)
 for m in MODS:
     m.pf.Solid = Solid
@@ -99,7 +99,7 @@ def part(name):
         "base post 1": lambda: bf.base_post(a[0], (-45.0, -45.0)),
         "forearm": lambda: ff.forearm(a[2], P["J3"], a[3]), "forearm end wall": lambda: ff.end_wall(a[2], a[3], P["J4"]),
         "wrist bracket 1": lambda: wf.bracket_1(a[3], P["J4"], a[4], P["J5"]), "wrist bracket 2": lambda: wf.bracket_2(a[4], P["J5"], a[5], P["J6"]),
-        "tool flange": lambda: wf.tool_flange(a[5], P["J6"]), "lock ring": lambda: wf.lock_ring(a[5]), "tool plate": lambda: wf.tool_plate(a[5]), **rf.MAKE}
+        "tool flange": lambda: wf.tool_flange(a[5], P["J6"]), "lock ring": lambda: wf.lock_ring(a[5]), "tool plate": lambda: wf.tool_plate(a[5]), **rf.MAKE, **cf.MAKE}
     return make[name]()
 
 
@@ -113,7 +113,7 @@ def skin(section):
 
 FOLDER = {"base": ["base plate", "base top", "base post 1"], "shoulder": ["shoulder bracket", "upper arm"],
           "forearm": ["forearm", "forearm end wall"], "wrist": ["wrist bracket 1", "wrist bracket 2", "tool flange", "lock ring", "tool plate"],
-          "rack": rf.PARTS}
+          "rack": rf.PARTS, "carriers": cf.PARTS}
 NAMES = [n for names in FOLDER.values() for n in names]
 
 

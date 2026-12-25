@@ -91,6 +91,8 @@ def write(path, name, shapes, boards=()):
     for n, board, origin, axes in boards:
         if board not in kept:
             kept[board] = _taken_in(doc, tool, stamp.board(board))
+            if stamp.board(board).is_relative_to(HERE.parent):          # a printed part; our boards bring their colours along
+                colours.SetColor(kept[board], Quantity_Color(*next(c for w, c in COLOURS if w in n), Quantity_TOC_sRGB), XCAFDoc_ColorGen)
         place = tool.NewShape()
         TDataStd_Name.Set_s(place, TCollection_ExtendedString(n))
         TDataStd_Name.Set_s(tool.AddComponent(place, kept[board], TopLoc_Location(solids.move(np.column_stack([axes, origin])))), TCollection_ExtendedString(board))
@@ -124,9 +126,9 @@ def main() -> int:
     out |= {f"screws {name}": [(n, p) for n, p, on in screws if on in ons] for name, ons in ALWAYS.items()}
     if sum(len(v) for v in out.values()) + len(ours) != len(always) + len(screws):
         raise ValueError(f"things that ride on none of {sorted(o for ons in ALWAYS.values() for o in ons)}: {sorted({on for _, _, on in always + screws})}")
-    boards = {name: [(s["name"], *s["board"]) for s in ours if s.get("shown") and s["on"] in ons] for name, ons in ALWAYS.items()}
+    boards = {name: [(s.get("printed", s["name"]), *s["board"]) for s in ours if s.get("shown") and s["on"] in ons] for name, ons in ALWAYS.items()}
     for name, fitted in FILES.items():
-        boards[name] = [(s["name"], *s["board"]) for s, _ in solids.bought(fitted) if s.get("shown") and s["name"] not in known]
+        boards[name] = [(s.get("printed", s["name"]), *s["board"]) for s, _ in solids.bought(fitted) if s.get("shown") and s["name"] not in known]
         out[name] = [(s["name"], pieces) for s, pieces in solids.bought(fitted) if s["name"] not in known and "board" not in s and s["name"] != "tool plate" and not s["name"].startswith("tool plate, lobe")]      # those are drawn
     for name, shapes in out.items():
         write(HERE / f"{name.replace(' ', '-')}.step", name, shapes, boards.get(name, ()))

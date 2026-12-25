@@ -28,20 +28,21 @@ def _text(path):
 
 def _places(group):
     """The part of arm.toml that parts are drawn from: each joint's model, place and direction. How far a joint is rolled about its axis only
-    matters to the metal, whose holes follow the joint's screws: skins and gripper see its round outline."""
-    keys = ("name", "model", "output_face", "axis") + (() if group in ("skin", "gripper") else ("turn",))
+    matters to the metal, whose holes follow the joint's screws: what is printed sees its round outline."""
+    keys = ("name", "model", "output_face", "axis") + (() if group in ("skin", "gripper", "carriers") else ("turn",))
     text = _text(CAD.parent / "arm" / "arm.toml").split("[[part]]")[0]
     return "\n".join(line for line in text.splitlines() if line.startswith(keys))
 
 
 def boards():
-    """Our own boards that arm/bought.toml shows as drawn, by their folder's name in Hardware/boards."""
-    return sorted(set(re.findall(r'^board = "(.+)"', _text(CAD.parent / "arm" / "bought.toml"), re.M)))
+    """What arm/bought.toml shows as drawn: our own boards, by their folder's name in Hardware/boards, and the printed parts that carry them, by theirs."""
+    return sorted(set(re.findall(r'^(?:board|printed) = "(.+)"', _text(CAD.parent / "arm" / "bought.toml"), re.M)))
 
 
 def board(name):
-    """Its STEP file, written by Hardware/boards/check.py."""
-    return CAD.parent / "Hardware" / "boards" / name / f"{name}.step"
+    """Its STEP file: a board's is written by Hardware/boards/check.py, a printed part's by trials/trials.py."""
+    printed = CAD / "carriers" / f"{name.replace(' ', '-')}.step"
+    return printed if printed.exists() else CAD.parent / "Hardware" / "boards" / name / f"{name}.step"
 
 
 def _joints():
@@ -63,9 +64,10 @@ def sources(step):
         arm = CAD.parent / "arm"
         texts = [_text(p) for p in (arm / "bought.toml", arm / "bought.py", arm / "wiring.toml", arm / "wiring.py", arm / "arm.toml", arm / "joints.toml", CAD / "screws.py", CAD / "mounts.py", CAD / "fasteners.py",
                                       CAD / "bought" / "write_steps.py")]
-        texts += [hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(CAD.glob("*/*.step")) if p.parent.name not in ("bought", "skin", "gripper", "rack")]
+        texts += [hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(CAD.glob("*/*.step")) if p.parent.name not in ("bought", "skin", "gripper", "rack", "carriers")]
         for name in boards():
-            texts += [hashlib.sha256(board(name).read_bytes()).hexdigest(), _text(board(name).with_name("place.toml"))]
+            place = board(name).with_name("place.toml")
+            texts += [hashlib.sha256(board(name).read_bytes()).hexdigest(), _text(place) if place.exists() else ""]
     else:
         texts = [_text(CAD / "parts_fusion.py"), _text(CAD / group / f"{group}_fusion.py"),
                    _joints(), _places(group), repr(mounts.of(Path(step).stem.replace("-", " ")))]

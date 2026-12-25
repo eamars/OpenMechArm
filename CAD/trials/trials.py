@@ -3,7 +3,7 @@
 Run:  python CAD/trials/trials.py cut                            the drawn parts, cut out of their blocks: clampings, minutes, tools, metal
       python CAD/trials/trials.py bend "wrist bracket 1" J4_LEG=14     a part (or "base") with other sizes than dims.py has, bent beside the
                                                                  drawn one: strength, weight, and what it does at the tool (two minutes, 20 GB)
-      python CAD/trials/trials.py draw                           every part and every piece of the skin drawn from the scripts as they are now, without Fusion: the STEP files
+      python CAD/trials/trials.py draw                           every part, every piece of the skin and what carries our boards drawn from the scripts as they are now, without Fusion: the STEP files
                                                                  that the checks and the simulator read (half a minute). A part that came out as
                                                                  it was keeps its file. Fusion draws the same parts from the same scripts when it is next open
 
@@ -164,7 +164,7 @@ def draw():
     with ProcessPoolExecutor(8) as pool:
         done = list(pool.map(one, [*(("part", n) for n in outside.NAMES), *(("skin", n) for n in outside.kf.SECTIONS)]))
     new, all_ = ([f for d in done for f in d[k]] for k in (0, 1))
-    left = looked.Looked("drawn", looked.steps())
+    left = looked.Looked("drawn", [*looked.steps(), *(file(n) for n in outside.cf.PARTS)])
     left.at(*all_)
     if left.missing():
         raise SystemExit("\n".join(left.missing()))
