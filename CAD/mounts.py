@@ -49,7 +49,8 @@ MOUNTS = [
     ("base plate", ["wire clamp, trunk past the control board"], "M3", BASE_M3, 6.0, DOWN, [(-131.0, -76.5, 12.0), (-124.0, -76.5, 12.0)]),
     ("base plate", ["base camera post, open side"], "M3", BASE_M3, 6.0, DOWN, [(-6.0, -141.0, 12.0), (22.0, -141.0, 12.0)]),
     ("base plate", ["base camera post, upper arm's side"], "M3", BASE_M3, 6.0, DOWN, [(-14.0, 141.0, 12.0), (14.0, 141.0, 12.0)]),
-    ("base plate", ["spare: a camera seat, front or rear corner"], "M3", BASE_M3, 6.0, DOWN, [(x, y, 12.0) for x in (141.0, -141.0) for y in (-142.0, -106.0, 106.0, 142.0)]),
+    ("base plate", ["spare: a camera seat, front or rear corner"], "M3", BASE_M3, 6.0, DOWN, [(x, y, 12.0) for x, y in ((141.0, -142.0), (141.0, -106.0), (141.0, 106.0), (141.0, 142.0), (-141.0, -142.0), (-141.0, -106.0))]),
+    ("base plate", ["Jetson tray, tongue"], "M3", BASE_M3, 6.0, DOWN, [(-141.0, 106.0, 12.0), (-141.0, 142.0, 12.0)]),
     ("base plate", ["spare: a reference hole; a zero pin stands in it when the bench is measured"], "pin Ø4", 13.0, 12.0, DOWN, [(130.0, -50.0, 12.0), (130.0, 50.0, 12.0)]),
     # the shoulder bracket: the strap lies under the shoulder joint; its holes go right through, as only from below a drill gets past the
     # upright, and the base joint lies behind them. The rest is reached from behind

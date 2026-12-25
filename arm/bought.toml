@@ -338,6 +338,64 @@ fitted = "boards"
 box = [[-134.0, -81.0, 12.0], [-121.0, -61.5, 32.0]]
 mass = 0.004
 
+# The Jetson with what belongs to it stands behind the base plate, where J1 never points, on a printed tray on the bench. All of it is plastic on plastic: the
+# computer's zero may not touch the arm's metal. Its sockets look to -Y, where the arm's cables leave the plate, as the wrist camera's line has no length to spare. The
+# control board's cables go through the gap between tray and plate to its plugs on the +Y side. Open on top for the kit's own fan.
+[[shape]]
+name = "Jetson"             # the kit as sold, on its own stand: 103 x 90.5 x 34.8 (NVIDIA's specification). The drive hangs under its board
+on = "bench"
+fitted = "boards"
+box = [[-280.0, 0.0, 3.0], [-177.0, 90.5, 38.0]]
+mass = 0.25
+[[shape]]
+name = "Jetson, room for its plugs"      # from the plate outwards: USB C, network, four USB A, screen, supply; and the first bend of their cables (assumed)
+on = "bench"
+fitted = "boards"
+box = [[-280.0, -55.0, 3.0], [-177.0, 0.0, 32.0]]
+mass = 0.05
+[[shape]]
+name = "Jetson, hub"        # on the kit's USB C. None is chosen yet: a usual size (assumed)
+on = "bench"
+fitted = "boards"
+box = [[-333.0, -5.0, 3.0], [-288.0, 105.0, 23.0]]
+mass = 0.08
+[[shape]]
+name = "Jetson, hub, room for its plugs"
+on = "bench"
+fitted = "boards"
+box = [[-373.0, -5.0, 3.0], [-333.0, 105.0, 23.0]]
+mass = 0.03
+[[shape]]
+name = "Jetson, hub, room for its cable"
+on = "bench"
+fitted = "boards"
+box = [[-333.0, -45.0, 3.0], [-288.0, -5.0, 23.0]]
+mass = 0.01
+[[shape]]
+name = "Jetson, isolator"    # in the USB cable of the UPS (assumed size)
+on = "bench"
+fitted = "boards"
+box = [[-275.0, 98.0, 3.0], [-205.0, 128.0, 23.0]]
+mass = 0.03
+[[shape]]
+name = "Jetson tray"          # printed: a floor, with a rim round each thing that stands on it (the rims are not shown)
+on = "bench"
+fitted = "boards"
+box = [[-336.0, -8.0, 0.0], [-176.0, 149.0, 3.0]]
+mass = 0.075
+[[shape]]
+name = "Jetson tray, foot"    # one piece with the tray: up beside the base plate
+on = "bench"
+fitted = "boards"
+box = [[-176.0, 99.0, 0.0], [-152.0, 149.0, 16.0]]
+mass = 0.008
+[[shape]]
+name = "Jetson tray, tongue"  # and onto it, with two screws
+on = "bench"
+fitted = "boards"
+box = [[-152.0, 99.0, 12.0], [-133.0, 149.0, 16.0]]
+mass = 0.004
+
 # The bundles. What is in each, and so its thickness and weight, comes from arm/wiring.toml by its `stretch`. Straight through
 # every bore, with the bends just outside, held on both sides; they twist only between the two holds.
 [[shape]]
@@ -1954,7 +2012,8 @@ on = "bench"
 box = [[1040.0, -770.0, 0.0], [1130.0, -725.0, 35.0]]
 mass = 0.2
 [[shape]]
-name = "controller"         # a small computer with three CAN buses (assumed size)
+name = "controller"         # a small computer with three CAN buses, until our own boards and the Jetson take its place (assumed size)
 on = "bench"
+not_with = "boards"
 box = [[-60.0, -795.0, 0.0], [120.0, -675.0, 50.0]]
 mass = 0.8
