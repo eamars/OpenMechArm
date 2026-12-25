@@ -195,6 +195,7 @@ def plan(name):
         up = unit(c["up"])
         low, high = float((corners @ up).min()), float((corners @ up).max())
         steps = []
+        over = max([s[4] for s in c.get("screw", [])], default=0.0)
         for cut in c["cut"]:
             cut = dict([cut.split()]) if isinstance(cut, str) and " " in cut else {cut: 0} if isinstance(cut, str) else dict(cut)
             what = next(iter(cut))
@@ -244,6 +245,8 @@ def plan(name):
             else:
                 raise ValueError(f"{name}: no step called {what!r}")
             for step in steps[already:]:
+                if over:                                                    # from one place to the next above the screws' heads. Fusion's own 5 mm goes through them
+                    step["expr"] |= dict(retractHeight_mode="'from stock top'", retractHeight_offset=f"{over + 3:g}mm", clearanceHeight_mode="'from stock top'", clearanceHeight_offset=f"{over + 5:g}mm")
                 if "start" in cut:
                     step["expr"] |= dict(topHeight_mode="'from surface top'", topHeight_offset=f"{cut['start'] * float(up.sum()) - high:.3f}mm")
                 if "out" in cut:
@@ -312,13 +315,14 @@ def moves(file, least):
     return p[i, :3] + t[:, None] * (p[i + 1, :3] - p[i, :3]), p[i + 1, 3], d[i] / k[i]
 
 
-def cut_step(file, t, high, jaws, x0, y0, least, kept, swept=None):
+def cut_step(file, t, high, jaws, x0, y0, least, kept, swept=None, heads=()):
     """Moves one tool along its path through the block's top (`high`, changed in place). Returns what it met. It stops where the path is plainly
     wrong: more than 1 mm inside the part (`least`) over more than 200 mm2. `kept`: the jaws' outlines as each tool meets them, the same for a whole clamping.
-    `swept`: how deep a tool has been over each cell, metal or not."""
+    `swept`: how deep a tool has been over each cell, metal or not. `heads`: the screws that hold the part, x, y, top and radius: a tool may pass close by them,
+    so they are not looked for on the grid."""
     r, slope = (t["d"] - t.get("pitch", 0)) / 2, 1 / math.tan(math.radians(t["tip"] / 2)) if t["tip"] else 0.0
     p, feed, length = moves(file, .5 if r >= 3 else .25)
-    found = dict(stopped=False, removed=0.0, jaw=0, holder=0, plunge=0, at={}, power=0.0, force=0.0, width=0.0)
+    found = dict(stopped=False, removed=0.0, jaw=0, holder=0, plunge=0, at={}, power=0.0, force=0.0, width=0.0, peak=0.0, thin=0.0, deep=float(high.max() - p[:, 2].min()))
     cell = lambda g: (np.clip(((p[:, 0] - x0) / g).astype(int), 0, None), np.clip(((p[:, 1] - y0) / g).astype(int), 0, None))
     i1, j1 = cell(1.0)
 
@@ -334,12 +338,15 @@ def cut_step(file, t, high, jaws, x0, y0, least, kept, swept=None):
         return inside & (m[np.minimum(i1, m.shape[0] - 1), np.minimum(j1, m.shape[1] - 1)] > z)
     chuck, z = t["holder"] / 2, p[:, 2]
     hit = (over(jaws, r, z, kept) | over(jaws, chuck, z + t["reach"], kept) | over(jaws, 31.5, z + t["reach"] + CHUCK[t["holder"]], kept))
+    for x, y, top, radius in heads:
+        far = np.hypot(p[:, 0] - x, p[:, 1] - y) - radius
+        hit |= (far < r) & (z < top) | (far < chuck) & (z + t["reach"] < top)
     found["jaw"] = int(hit.sum())
     if hit.any():
         found["at"]["jaw"] = p[np.argmax(hit)]
     near = over(high, chuck, z + t["reach"]) | over(high, 31.5, z + t["reach"] + CHUCK[t["holder"]])         # with the metal as it stood before this step: to look at closely
     mills = "mill" in t["kind"] and t["kind"] != "chamfer mill"
-    taken, n = np.zeros(len(p)), high.shape
+    taken, spots, n = np.zeros(len(p)), np.zeros(len(p)), high.shape
     X, Y = x0 + (np.arange(n[0]) + .5) * G, y0 + (np.arange(n[1]) + .5) * G
     lowest = high.max()
     for count, k in enumerate(np.flatnonzero(z < lowest)):
@@ -358,7 +365,7 @@ def cut_step(file, t, high, jaws, x0, y0, least, kept, swept=None):
             np.minimum(swept[a:b, c:d], tip, out=swept[a:b, c:d])
         more = here - tip
         if (more > 0).any():
-            taken[k] = more[more > 0].sum() * G * G
+            taken[k], spots[k] = more[more > 0].sum() * G * G, (more > 0).sum() * G * G
             np.minimum(here, tip, out=here)
         if near[k]:
             for radius, up in ((chuck, t["reach"]), (31.5, t["reach"] + CHUCK[t["holder"]])):
@@ -382,7 +389,10 @@ def cut_step(file, t, high, jaws, x0, y0, least, kept, swept=None):
         rate = section * np.maximum(feed, 1.0) / 60                                 # mm3/s
         found["power"] = float((rate * t.get("kc", KC["6061"])).max() / 1000)
         found["force"] = float((rate * t.get("kc", KC["6061"])).max() / (math.pi * t["d"] * t["rpm"] / 60000))
-        found["width"] = float(section.max())
+        thin = smooth(taken) <= t["d"] / 4 * smooth(spots)                          # a cut no higher than a quarter of the tool, as in a spiral down and its last turn
+        found["peak"], found["thin"] = (float(section[m].max()) if m.any() else 0.0 for m in (~thin, thin))
+        order = np.argsort(-np.where(thin, 0, section))
+        found["width"] = float(np.where(thin, 0, section)[order][min(np.searchsorted(np.cumsum(length[order]), 10 * t["d"]), len(p) - 1)])      # what it takes for longer than ten times its own width
     return found
 
 
@@ -557,10 +567,10 @@ def check(name):
                     bad.append(f"{c['name']}: {kind} {i} lies {inside:.0f} mm3 deep in the metal")
                 if area < (60 if kind == "jaw" else 50):
                     bad.append(f"{c['name']}: {kind} {i} touches only {area:.0f} mm2")
+        heads = []
         for i, screw in enumerate(c.get("screw", []), 1):
-            X, Y = np.meshgrid(*[(np.arange(m) + .5) * G + w - edge for m, w in zip(jaws.shape, (x0, y0))], indexing="ij")
             middle = axes @ np.array(screw[:3])
-            jaws[np.hypot(X - middle[0], Y - middle[1]) <= screw[3] / 2] = middle[2] + screw[4]
+            heads.append((middle[0], middle[1], middle[2] + screw[4], screw[3] / 2))
             area, inside = pressed(block, lo, c, screw)
             rows.append(f"      screw {i} presses on {area:.0f} mm2 of metal")
             if inside > 5 or area < 10:
@@ -575,7 +585,7 @@ def check(name):
                 bad.append(f"{c['name']}, {step['name']}: no tool path")
                 continue
             before = np.maximum(least - wide[k:-k, k:-k], 0)
-            f = cut_step(folder / f"{key}.path", t, wide, jaws, x0 - edge, y0 - edge, floor, kept, swept)
+            f = cut_step(folder / f"{key}.path", t, wide, jaws, x0 - edge, y0 - edge, floor, kept, swept, heads)
             deep = least - wide[k:-k, k:-k]
             deep[deep <= before + .02] = 0
             took = times["steps"][key]["seconds"] + (CHANGE if step["tool"] != last else 0)
@@ -590,8 +600,12 @@ def check(name):
                 if f[what]:
                     bad.append(f"{c['name']}, {step['name']}: {words}, {f[what]} small moves, the first with the tip at {(f['at'][what] @ axes).round(1).tolist()}")
             m = milling(job.get("metal", "6061")).get(t["d"]) if t["kind"] == "flat end mill" else None
-            if step["strategy"] == "adaptive" and f["width"] > 1.6 * m["wide"] * m["deep"]:
-                bad.append(f"{c['name']}, {step['name']}: takes {f['width']:.0f} mm2 at once, planned {m['wide'] * m['deep']:.0f}")
+            if step["strategy"] == "adaptive":
+                planned, thin = m["wide"] * min(m["deep"], f["deep"]), t["d"] * t["d"] / 4          # a thin cut may take the tool's whole width
+                if f["width"] > 1.6 * planned or f["peak"] > 3 * planned:
+                    bad.append(f"{c['name']}, {step['name']}: takes {f['peak']:.1f} mm2 at once, planned {planned:.1f}")
+                if f["thin"] > thin:
+                    bad.append(f"{c['name']}, {step['name']}: takes {f['thin']:.1f} mm2 at once in a thin cut, at most {thin:.1f}")
         for skin in skins:                                                 # what an earlier clamping left, and this one took off from the side
             at = skin["points"] @ axes.T
             i, j = np.clip(((at[:, 0] - x0) / G).astype(int), 0, n[0] - 1), np.clip(((at[:, 1] - y0) / G).astype(int), 0, n[1] - 1)

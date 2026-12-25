@@ -13,7 +13,7 @@ How a part is cut stays the shop's business. What this page is for: can the part
    Tried on 2026-12-25, after two crashes that morning: the base top three times and the forearm's end wall once, without a crash and with the same tool paths to the last digit. Four clean runs say little by themselves, as about thirty had gone well that morning too. What counts is that neither thing that broke Fusion can happen any more: an error that undoes the script, and a part replaced in its document.
 3. `python CAD/cam.py check` cuts the blocks and ends in pass or fail for each part, all of them in about a quarter of a minute. The last line counts them, also those whose drawing or plan has changed since their paths were made. `python CAD/cam.py show` draws a picture of each: `out/making/base-top/base-top.png`.
 
-It fails when a tool cuts into the part, a tool or its holder meets a jaw, a holder meets the metal, an end mill is driven straight down, a pass takes far more than planned, a jaw hardly touches, metal is left standing, a thin skin is left on a flat face, or 50 mm² or more in one place were only roughed. Less than that is a note. It tries itself on four moves with a known answer first.
+It fails when a tool cuts into the part, a tool or its holder meets a jaw, a holder meets the metal, an end mill is driven straight down, a roughing cut takes far more than planned, a jaw hardly touches, metal is left standing, a thin skin is left on a flat face, or 50 mm² or more in one place were only roughed. Less than that is a note. It tries itself on four moves with a known answer first.
 
 **In a fresh copy of the repo** step 1 runs, and so does `python CAD/machining.py`, which checks sides, corners and drill reach from the drawings alone. Steps 2 and 3 do not: the tool paths are not in git, and only Fusion makes them (tried on Windows only). Until then the check says "without tool paths" for every part and does not pass.
 
@@ -53,23 +53,25 @@ Approved by the master coordinator for the owner, who may change any of them. Wr
 | **Tool holder, plate,** 165 x 124 x 30 | 1. Over the upper side: the studs, the tool's place, the holes, the outline | Vice, on the block's lowest 3 mm | mill 20, 10; drill 9; bevel | 15 | yes |
 | | 2. Over the underside: flat | Vice, on the straight sides at its closed end, so that it does not press the two arms together. It lies on its milled upper side | mill 20 | 4 | yes |
 | **Tool holder, foot,** 177 x 68 x 12 | 1. Over the underside: holes, then the outline | On a board on the table. Four straps, then its own two bench holes | mill 20, 10; drill 9 | 2 | asked |
+| **Lock ring,** 120 x 94 x 3, steel | 1. Over the back: the openings, then the ramps and the outline | On an aluminium plate. Four straps, then three M6 screws with washers through its own spring slots | mill 20, 10, 6, 4 | 65 | asked |
 
-Ten parts, 22 clampings, 222 minutes of cutting. The lock ring, the tool flange and the tool plate follow.
+Eleven parts, 23 clampings, 287 minutes of cutting. The tool flange and the tool plate follow.
 
 A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only metal that is cut away later.
 
 ## What it shows, part by part
 
-**Seven of the eight can be made as drawn; wrist bracket 1 has two small corners that cannot.** No clamping can be saved without giving something else up.
+**All of them can be made as drawn, but for two small corners of wrist bracket 1.** No clamping can be saved without giving something else up.
 
 | Part | What it shows | What would help |
 |---|---|---|
 | Wrist bracket 1 | The bevel round the plate for J4 runs into the rounding at the plate for J5 and ends in two sharp inner corners. No round cutter gets into them; 4 mm³ stay in each. | Let the bevel end as the 20 mm cutter leaves it, with a radius of 10 |
 | Shoulder bracket | The groove between the ring underneath and the stop block is 7.5 mm wide, so it needs a 6 mm end mill | At 10.5 mm the 10 mm one, which is there anyway, does it: one tool and a few minutes |
 | Shoulder bracket, upper arm, base top | The 9 mm holes over the M8 threads are drawn with a flat floor. They only let the screw pass. In the shoulder bracket they lie 66 mm down, where only a drill reaches | A note on the drawing: "drill point allowed". Then a common drill does it |
-| Upper arm | Twelve recesses 1 mm deep, round the elbow's screws on the inner face, are the only work there for the 4 mm end mill | Without them, one tool |
+| Upper arm | Twelve recesses 1 mm deep, round the elbow's screws on the inner face, are the only work there for the 4 mm end mill | They stay: with them 5 mm of each screw hold in the joint instead of 4 |
 | Upper arm | The zero pin's slot lies close beside the pad, so the 3 mm end mill has to stand 14 mm out; JLC's table says 12 | Nothing to change: the slot is 5 mm deep and the cut is light |
 | Wrist bracket 2 | J6's pocket lies 94 mm down, beside the plate for J5. The 20 mm end mill has to stand 98 mm out; JLC's table says 95 | 3 to 5 mm less depth would bring it inside the table. As drawn, the finishing cut bends the tool by about 0.005 mm, which the seat can take. What it risks is chatter, seen as marks on the pocket's wall, which our simulation cannot tell. Which tool to take is the shop's choice |
+| Lock ring | 65 minutes for a part 3 mm thick. The time goes into clearing the steel round it and through its openings with thin cutters | Nothing in its shape. A shop may cut the outline and the openings with a laser or a water jet and mill only the ramps and seats. That is its choice, if the slots stay within Ø0.1 of their places |
 
 **Why each third and fourth clamping stays**
 
@@ -82,6 +84,8 @@ A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only m
 - **Forearm:** in the second clamping it lies on the bar's milled inner face, not on the fork's two supplied ones. The vice does not press on the fork's free ends: a normal vice force bends them by 0.05 mm or more.
 - **Wrist bracket 1:** never clamped across the pocket for J5.
 - **Wrist bracket 2:** J6's pocket and its screw holes come from two clampings. The pocket places the motor and the screw holes have 0.4 mm of play, so only the zero pin feels it: 0.05 mm off turns J6's zero by 0.1°, which calibration takes out.
+- **Lock ring:** the end mill leaves its ramps as steps 0.05 mm high. The heads of the shoulder screws slide over them, so they are smoothed by hand along that way.
+- **Lock ring:** between two places the cutter is lifted over the screws that hold it down, 8 mm high.
 
 ## The order of assembly: what still changes
 
