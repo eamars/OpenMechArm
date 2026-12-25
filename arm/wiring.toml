@@ -12,7 +12,9 @@
 # Where each wire ends, from pin to pin, and the short cables: arm/cables.toml. A wire more here, or another way, wants its cables changed there:
 # arm/cables.py fails while the two do not say the same.
 
-tails = 50.0                # mm more at each end of each piece, to reach its plug
+spare = 25.0                # mm more at each end whose place on the arm is drawn: straight out of the plug, stripping, and one more try
+tails = 50.0                # and at an end whose place is not: the bench, the forearm board, the contact block, a camera, the lever terminals
+# Which places: `socket` = the joints' plugs of this sort, on from the second one; `boards` = our boards at the joints; an earth lug on each part. `lead` = a wire drawn as far as the bundle
 # A line that goes on past its last stretch says where to and along what, by names in arm/bought.toml: a wire's own length counts, or a box's longest side.
 
 # ---- wire. copper mm2, outside mm, strand = one strand's diameter, mm (decides how long it survives twisting)
@@ -114,6 +116,7 @@ through = ["bench", "J1", "J2", "J3"]
 fuse = "main"
 steady = 5.6                # holding still, and a tool at 200 W
 peak = { bench = 8.7, J1 = 8.2, J2 = 5.9, J3 = 5.2 }        # simulated, a second or less (docs/electrics.md)
+boards = { J1 = "T board, base, room for its lugs", J2 = "T board, shoulder, room for its lugs", J3 = "T board, elbow, room for its lugs" }
 returns = "48 V return"
 plugs = ["lever terminal", "ring lug M3"]
 [[line]]
@@ -140,6 +143,7 @@ kind = "18 AWG soft"
 count = 2
 through = ["J4", "J5"]
 feeds = ["J4", "J5", "J6"]
+socket = "power"
 returns = "48 V return"
 fuse = "wrist"
 steady = 5.1                # three joints at 1.7 A, a PHU14's rated current (EYOU's manual, table 4-1)
@@ -171,6 +175,7 @@ kind = "28 AWG Teflon"
 count = 2
 through = ["bench", "J1", "J2"]
 calls = ["J1", "J2", "J3"]
+socket = "CAN"
 turns = 6                   # twisted, in every 100 mm of its length, as every pair here: 5 to 7 anywhere, and the two wires touch all along
 from = "control board"      # behind the arm on the base plate
 before = 100.0              # mm of wire on the bench, instead of the way to the power box
@@ -182,6 +187,7 @@ kind = "28 AWG Teflon"
 count = 2
 through = ["bench", "J1", "J2", "J3", "J4", "J5"]
 calls = ["J4", "J5", "J6"]
+socket = "CAN"
 turns = 6
 from = "control board"
 before = 100.0
@@ -192,6 +198,7 @@ name = "CAN C"              # our own boards: in and out at each T board by a la
 kind = "28 AWG Teflon"
 count = 2
 through = ["bench", "J1", "J2", "J3"]
+boards = { J1 = "T board, base, room for its plugs", J2 = "T board, shoulder, room for its plugs", J3 = "T board, elbow, room for its plugs" }
 turns = 6
 from = "control board"
 before = 100.0
@@ -221,6 +228,7 @@ kind = "28 AWG Teflon"
 count = 4
 through = ["bench", "J1", "J2", "J3", "J4", "J5"]
 calls = ["J1", "J2", "J3", "J4", "J5", "J6"]
+socket = "safety"
 returns = "safety line return"
 fuse = "safety line"
 steady = 0.12               # 10 mA for each of twelve inputs (assumed)
