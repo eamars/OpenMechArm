@@ -184,7 +184,8 @@ BLD-IRON,"Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3
 BLD-SOLDER,"Solder with flux core, 0.8 mm, 100 g",power plugs,0,1,pcs,buy,,,,,,to choose,,-
 BLD-SHRINK,"Heat-shrink sleeve, Ø2 to 6, mixed",soldered plugs,0,1,set,buy,,,,,,to choose,,-
 BLD-HEAT,Hot-air gun,shrinks the sleeves,0,1,pcs,buy,,,,,,to choose,,-
-BLD-CLEANER,"Isopropanol, 250 ml or more, and lint-free cloth",joint faces,0,1,set,buy,,,,,,to choose,,-
+BLD-CLEANER,"Isopropanol, 250 ml or more, and lint-free cloth",joint faces,0,1,set,buy,,,,,,to choose,"Both faces wiped right before they meet: at a hard stop friction alone holds a joint in its seat",-
+BLD-MARKER,"Paint marker, fine tip, white or yellow","a dot on every tightened screw of a joint; marks on plugs that look alike and on their sockets, on the processor modules, on pin 1 of the Jetson's plug",0,1,pcs,buy,,,,,,to choose,"Paint, not ink: it has to show on black screws",-
 BLD-GLASSES,Safety glasses,"drilling, and first runs",0,1,pcs,buy,,,,,,to choose,,-
 BLD-ABS,"ABS filament, 1 kg",every printed part,0,1,pcs,buy,,,,,,to choose,Weight not summed yet: most printed parts are only outlines,-
 BRD-T,"T board, three alike","J1, J2, J3",3,3,pcs,own board,"JLCPCB or PCBWay, assembled",Hardware/boards/t-board,,,,drawing not released,"With a motion sensor each. Until they are made, the lever terminals do their work",T board
