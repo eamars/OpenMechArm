@@ -91,6 +91,7 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 | Does it slow down on a fault, or let go? Does its current limit hold meanwhile? | give it a fault while it turns, with 0x605E at 0 and at 1 | whether the arm falls until the brakes bite, and how much the braking module must burn |
 | Do its own turning limits work? | bare joint, nothing on it: 0x607D set and 0x2532 at 0, then at 1, targets sent past the limit slowly, then at full speed; how far it goes, and whether it holds there or lets go. What 0x2534 and 0x2535 count in | a second fence behind the controller's. If it holds the target at the limit, a wrong target no longer brings the elbow to its stop |
 | Does a torque limit take effect while it is on? | 0x2408 raised and lowered without 0x2130, a lever on a scale; power off and on: is the old one back? | J6's higher torque at the tool lock (`lock_torque` in `arm/arm.toml`) |
+| Does a limit for one direction do the same, and which counts beside 0x2408? | 0x2409 and 0x240A set apart, 0x2735 and 0x2736 read, the lever on the scale both ways. Which of them is our plus? | the shoulder's limits, lower towards its nearer stop |
 | Does the safe-stop input cut the drive at once? | set 0x253B = 3; pull the wire while the drive is busy | the emergency stop |
 | Is the turn count kept with the power off? | turn past 180°, power off and on | travel limits |
 | Holding torque of the brake | a known weight on a lever, well under the rating | long holds on the brakes |
@@ -136,6 +137,7 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 - [ ] Every joint's temperature read, long holds handed to the brakes, the two bars' lengths corrected for warmth.
 - [ ] The measuring of the arm, if the owner takes it.
 - [ ] Path and extruder driven by one program on one clock.
+- [ ] Text from both of the control board's programs that a debug probe reads without halting them (RTT or the like), so that one can look on while the joints move. A breakpoint stops the arm, and shall. Closed when it has been read from a bare module.
 - [ ] The arm changes its tools by itself, at the holders round its base (section 0). It measures each holder with the touch probe; a holder forgives 1 mm. Taking a tool, it presses down by a few tenths, so that the balls sit before J6 turns, and J6 turns until it feels the ring's end, with its higher torque limit (`lock_torque` in `arm/arm.toml`), which is set back and read back before the arm leaves. Closed after 100 changes in a row without a hand.
 
 ## 6. Parked by the owner, 2026-12-23
