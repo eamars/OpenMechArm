@@ -11,6 +11,8 @@ Each shape is a dict:
     "cylinder"   ends (two points), d, bore (or 0)
     "wire"       points, d;  stretch: which bundle of arm/wiring.toml it is, whose thickness and weight it then has
     "strip"      a bundle laid flat: points (its two ends), and at, axes, size as a box; turn = radius its wires bend with at its start, out of a mouth = (the joint's bore, the part's hole over it, its bevel)
+    a box may also have  board = (its folder's name in Hardware/boards, origin, axes): one of our own boards, drawn. The box is the room it stays inside (checked by
+                 Hardware/boards/check.py) and what the checks here use; the board itself is what is seen, in the simulator and in Fusion
     "weight"     at: carries its weight only. The screws, whose places the checks take from the drawn parts' holes
     plugs also have  joint, out (the way they come out), pull, bend;  stop rings  stops (the joint)
 """
@@ -121,6 +123,18 @@ def _stops(joints):
         yield rod(f"stop ring {i}", low, low + high, d, D.STOP_PIN, 1.2e-6, stops=name)
 
 
+def _board(name, room, places):
+    """Where one of our own boards lies in the room kept for it, from the place.toml beside it."""
+    home = HERE.parent / "Hardware" / "boards" / name
+    if not (home / f"{name}.step").is_file():
+        raise ValueError(f"arm/bought.toml has the board {name} in {room!r}, and there is no {name}.step in Hardware/boards/{name}")
+    found = [p for p in tomllib.loads((home / "place.toml").read_text(encoding="utf-8"))["place"] if room in p["room"]]
+    if len(found) != 1:
+        raise ValueError(f"Hardware/boards/{name}/place.toml has {len(found)} places for {room!r}")
+    o, r = places[found[0].get("frame")]
+    return name, o + r @ np.array(found[0]["origin"], float), r @ _axes(found[0]["x"], found[0]["z"])
+
+
 def _screws(joints):
     """Each group's weight, at its joint's face or at the middle of the part its heads sit on. Where each one is: CAD/fasteners.py."""
     drawn = meshes.parts()
@@ -163,6 +177,8 @@ def shapes(fitted=(), folder=HERE):
             if not (low < high).all():
                 raise ValueError(f"{s['name']}: its low corner is not below its high one")
             shape.update(kind="box", at=put((low + high) / 2), axes=r, size=high - low)
+            if "board" in s:
+                shape["board"] = _board(s["board"], s["name"], places)
         elif "cylinder" in s:
             a, b, d = s["cylinder"]
             shape.update(kind="cylinder", ends=(put(a), put(b)), d=d, bore=s.get("bore", 0.0))

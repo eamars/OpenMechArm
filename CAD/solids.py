@@ -88,9 +88,13 @@ def cut(a, b):
 
 def placed(shape, pose):
     """A shape drawn in a frame of its own, put where that frame lies: a 4 x 4 pose."""
+    return BRepBuilderAPI_Transform(shape, move(pose), True).Shape()
+
+
+def move(pose):
     t = gp_Trsf()
     t.SetValues(*(float(v) for v in pose[:3].ravel()))
-    return BRepBuilderAPI_Transform(shape, t, True).Shape()
+    return t
 
 
 def moved(shape, by):

@@ -34,6 +34,16 @@ def _places(group):
     return "\n".join(line for line in text.splitlines() if line.startswith(keys))
 
 
+def boards():
+    """Our own boards that arm/bought.toml shows as drawn, by their folder's name in Hardware/boards."""
+    return sorted(set(re.findall(r'^board = "(.+)"', _text(CAD.parent / "arm" / "bought.toml"), re.M)))
+
+
+def board(name):
+    """Its STEP file, written by Hardware/boards/check.py."""
+    return CAD.parent / "Hardware" / "boards" / name / f"{name}.step"
+
+
 def _joints():
     """The part of joints.toml that parts are drawn from: each joint's model and shape, not its ratings or sockets."""
     keys = ("[", "fusion_model", "model_", "ring_", "out_d", "body_", "seat_", "bore_d", "rear_room")
@@ -49,11 +59,13 @@ def _sizes(texts):
 def sources(step):
     """The fingerprint of everything a STEP file ("shoulder/upper-arm.step") is drawn from. All of bought/ share one."""
     group = step.split("/")[0]
-    if group == "bought":           # from the descriptions, and the screws from the holes of the drawn parts
+    if group == "bought":           # from the descriptions and our own boards, and the screws from the holes of the drawn parts
         arm = CAD.parent / "arm"
         texts = [_text(p) for p in (arm / "bought.toml", arm / "bought.py", arm / "wiring.toml", arm / "wiring.py", arm / "arm.toml", arm / "joints.toml", CAD / "screws.py", CAD / "mounts.py", CAD / "fasteners.py",
                                       CAD / "bought" / "write_steps.py")]
         texts += [hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(CAD.glob("*/*.step")) if p.parent.name not in ("bought", "skin", "gripper", "rack")]
+        for name in boards():
+            texts += [hashlib.sha256(board(name).read_bytes()).hexdigest(), _text(board(name).with_name("place.toml"))]
     else:
         texts = [_text(CAD / "parts_fusion.py"), _text(CAD / group / f"{group}_fusion.py"),
                    _joints(), _places(group), repr(mounts.of(Path(step).stem.replace("-", " ")))]

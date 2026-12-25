@@ -150,13 +150,14 @@ mass = 0.012
 # ================================================================ our own boards (docs/electrics.md): fitted = "boards"
 # Each is a size budget, not a drawn board: the room that the board, its parts, its wires' first bend and what carries it may
 # take. With them fitted, the lever terminals in their clips and the base's wire clamp are not.
-# T board, three alike (Hardware/boards/t-board): 50 x 34 x 1.6, two M3 holes 38 apart, 10.3 mm from the plugs' edge. 5 under it and 10 over it. In front of the
+# T board, three alike, drawn (Hardware/boards/t-board): 50 x 34, two M3 holes 38 apart, 10.3 mm from the plugs' edge. The boxes are the rooms it stays in. In front of the
 # plugs 15 mm are free for them and their wires' first bend, and as much behind the other long edge, where the 48 V wires leave in ring lugs.
 [[shape]]
 name = "T board, base"              # plugs forward, lugs to the wires in the middle. It comes out forwards between the two front posts
 on = "bench"
 fitted = "boards"
 box = [[31.3, -25.0, 12.0], [65.3, 25.0, 28.6]]
+board = "t-board"
 mass = 0.02
 [[shape]]
 name = "T board, base, room for its plugs"
@@ -175,6 +176,7 @@ name = "T board, shoulder"          # behind the shoulder joint, parts backwards
 on = "J1"
 fitted = "boards"
 box = [[-2.0, -66.8, 151.0], [48.0, -50.2, 185.0]]
+board = "t-board"
 mass = 0.02
 [[shape]]
 name = "T board, shoulder, room for its plugs"
@@ -213,6 +215,7 @@ name = "T board, elbow"             # across the bar, plugs to the shoulder, lug
 on = "J2"
 fitted = "boards"
 box = [[188.0, 97.7, 166.0], [222.0, 114.3, 216.0]]
+board = "t-board"
 mass = 0.02
 [[shape]]
 name = "T board, elbow, room for its plugs"
@@ -239,7 +242,8 @@ fitted = "boards"
 box = [[178.0, 77.0, 167.5], [211.0, 97.7, 182.5]]
 mass = 0.008
 # Control board: 120 x 75 x 1.6 on four M3 standoffs 10 high, 4 in from its corners. Parts to 6 under it and to 30 over it.
-# Plugs to the arm on its front edge; to the bench on its +Y edge, away from the touch probe's posts. No 48 V comes to it: the trunk passes it on the -Y side
+# Plugs to the arm on its front edge; to the bench on its +Y edge, away from the touch probe's posts. No 48 V comes to it: the trunk passes it on the -Y side,
+# and over the trunk the cable with the power box's signals, which belongs to the arm's side and so goes to the front edge
 [[shape]]
 name = "control board"
 on = "bench"
@@ -274,7 +278,7 @@ mass = 0.001
 name = "control board, room for the bench's plugs"       # what plugs in from the bench, and the first bend of its cables
 on = "bench"
 fitted = "boards"
-box = [[-134.0, 60.0, 23.6], [-94.0, 80.0, 34.0]]
+box = [[-139.0, 60.0, 23.6], [-84.0, 80.0, 34.0]]
 mass = 0.03
 [[shape]]
 name = "control board, room for the arm's plugs"
@@ -292,7 +296,7 @@ mass = 0.008
 name = "wire clamp, trunk past the control board"
 on = "bench"
 fitted = "boards"
-box = [[-134.0, -81.0, 12.0], [-121.0, -61.5, 27.0]]
+box = [[-134.0, -81.0, 12.0], [-121.0, -61.5, 32.0]]
 mass = 0.004
 
 # The bundles. What is in each, and so its thickness and weight, comes from arm/wiring.toml by its `stretch`. Straight through
@@ -309,6 +313,13 @@ on = "bench"
 fitted = "boards"
 stretch = "bench"
 wire = [[-150.0, -67.0, 20.0], [-67.2, -67.0, 18.5], [-67.2, -20.0, 18.5], [-40.0, 0.0, 18.5], [0.0, 0.0, 18.5], [0.0, 0.0, 29.5], [0.0, 0.0, 47.0]]
+[[shape]]
+name = "wires, power box's signals to the control board"
+on = "bench"
+fitted = "boards"
+thick = 4.5
+per_metre = 30.0
+wire = [[-150.0, -67.0, 27.2], [-67.2, -67.0, 25.7], [-67.2, -34.0, 25.7], [-60.0, -25.0, 28.8]]
 [[shape]]
 name = "wires, through the base joint"
 on = "bench"

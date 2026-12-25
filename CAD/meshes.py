@@ -4,6 +4,7 @@
     looks(model)    a joint maker's own 3D model: dict(body, output), or None where its file is not there
     screws()        every screw: dict(name, on, holds, rods, mass)
     tools()         what is drawn but not on every arm, the tool plate and a tool's holder: name -> dict(mass, seen, pieces), in the frame it is drawn in
+    board(name)     one of our own boards: dict(seen), in the frame its STEP file is in
     skin()          every piece of the printed skin: name -> dict(on, colour, seen, pieces). It has no weight here
 
 Nothing here is typed in. Every part comes from its STEP file, and is made again by itself as soon as that file changes. That takes about
@@ -75,6 +76,8 @@ def _wanted():
         file = VENDOR / s.get("vendor_file", "none")
         if file.is_file():
             out[f"joint-{model}.{_key(file.read_bytes(), s['model_axis'], s['model_output_face'], s['ring_to_output'], s['out_d'])}"] = ("joint", model)
+    for name in stamp.boards():
+        out[f"board-{name}.{_key(stamp.board(name).read_bytes())}"] = ("board", name)
     out[f"screws.{_key(stamp.sources('bought/'))}"] = ("screws", "")
     return out
 
@@ -134,6 +137,10 @@ def tools():
 
 def looks(model):
     return _made("joint").get(model)
+
+
+def board(name):
+    return _made("board")[name]
 
 
 @lru_cache
@@ -262,6 +269,12 @@ def _tool(name, to):
     return dict(mass=solids.volume(shape) * DENSITY[described["material"]], seen=to.name + ".stl", pieces=layers(shape) if described["step"].startswith("rack/") else [])
 
 
+def _board(name, to):
+    import solids
+    write_stl(to.with_name(to.name + ".stl"), triangles(solids.step(stamp.board(name))))
+    return dict(seen=to.name + ".stl")
+
+
 def _skin(name, to):
     import solids
     shape = solids.step(HERE / (next(p["step"] for p in _skin_described() if p["name"] == name) + ".step"))
@@ -325,7 +338,7 @@ def _screws(_, to):
 def _make(name, what):
     """Makes one thing: the files it needs, and last its own, so that it counts as there only when it is whole."""
     to = KEPT / name
-    text = json.dumps({"part": _part, "tool": _tool, "skin": _skin, "joint": _joint, "screws": _screws}[what[0]](what[1], to))
+    text = json.dumps({"part": _part, "tool": _tool, "skin": _skin, "joint": _joint, "board": _board, "screws": _screws}[what[0]](what[1], to))
     new = to.with_name(f"{name}.{os.getpid()}.new")
     new.write_text(text, encoding="utf-8")
     _into_place(new, to.with_name(f"{name}.json"))

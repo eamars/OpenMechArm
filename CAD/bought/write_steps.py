@@ -12,17 +12,20 @@ import sys
 import tomllib
 from pathlib import Path
 
+import numpy as np
 from OCP.BRep import BRep_Builder
+from OCP.IFSelect import IFSelect_RetDone
 from OCP.Interface import Interface_Static
 from OCP.Quantity import Quantity_Color, Quantity_TOC_sRGB
-from OCP.STEPCAFControl import STEPCAFControl_Writer
+from OCP.STEPCAFControl import STEPCAFControl_Reader, STEPCAFControl_Writer
 from OCP.STEPControl import STEPControl_AsIs
 from OCP.TCollection import TCollection_ExtendedString
 from OCP.TDataStd import TDataStd_Name
+from OCP.TDF import TDF_ChildIterator
 from OCP.TDocStd import TDocStd_Document
 from OCP.TopLoc import TopLoc_Location
 from OCP.TopoDS import TopoDS_Compound
-from OCP.XCAFDoc import XCAFDoc_ColorGen, XCAFDoc_DocumentTool
+from OCP.XCAFDoc import XCAFDoc_ColorGen, XCAFDoc_DocumentTool, XCAFDoc_ShapeTool
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -55,8 +58,26 @@ def _content(path):
     return text.split(b"MECHANICAL_DESIGN_GEOMETRIC")[0], sorted(re.findall(rb"COLOUR_RGB\(.*?\)", text))
 
 
-def write(path, name, shapes):
-    """One STEP file: an assembly of the named shapes."""
+def _taken_in(doc, tool, path):
+    """A STEP file read into this document with its own parts, names and colours. Returns its label."""
+    def free():
+        labels, out = TDF_ChildIterator(tool.Label()), {}
+        while labels.More():
+            if XCAFDoc_ShapeTool.IsFree_s(labels.Value()):
+                out[labels.Value().Tag()] = labels.Value()
+            labels.Next()
+        return out
+    before, reader = free(), STEPCAFControl_Reader()
+    if reader.ReadFile(str(path)) != IFSelect_RetDone or not reader.Transfer(doc):
+        raise ValueError(f"cannot read {path}")
+    new = [label for tag, label in free().items() if tag not in before]
+    if len(new) != 1:
+        raise ValueError(f"{path} holds {len(new)} things instead of one board")
+    return new[0]
+
+
+def write(path, name, shapes, boards=()):
+    """One STEP file: an assembly of the named shapes, and of our own boards: (name, which board, where). The file holds each board once, however often it is on the arm."""
     doc = TDocStd_Document(TCollection_ExtendedString("XmlOcaf"))
     tool, colours = XCAFDoc_DocumentTool.ShapeTool_s(doc.Main()), XCAFDoc_DocumentTool.ColorTool_s(doc.Main())
     whole = tool.NewShape()
@@ -66,8 +87,17 @@ def write(path, name, shapes):
         TDataStd_Name.Set_s(label, TCollection_ExtendedString(n))
         colours.SetColor(label, Quantity_Color(*next(c for w, c in COLOURS if w in n), Quantity_TOC_sRGB), XCAFDoc_ColorGen)
         TDataStd_Name.Set_s(tool.AddComponent(whole, label, TopLoc_Location()), TCollection_ExtendedString(n))
+    kept = {}
+    for n, board, origin, axes in boards:
+        if board not in kept:
+            kept[board] = _taken_in(doc, tool, stamp.board(board))
+        place = tool.NewShape()
+        TDataStd_Name.Set_s(place, TCollection_ExtendedString(n))
+        TDataStd_Name.Set_s(tool.AddComponent(place, kept[board], TopLoc_Location(solids.move(np.column_stack([axes, origin])))), TCollection_ExtendedString(board))
+        TDataStd_Name.Set_s(tool.AddComponent(whole, place, TopLoc_Location()), TCollection_ExtendedString(n))
     tool.UpdateAssemblies()
     Interface_Static.SetCVal_s("write.step.unit", "MM")
+    Interface_Static.SetIVal_s("write.surfacecurve.mode", 0 if boards else 1)      # a board's file is half as large without curves that a reader works out again
     writer = STEPCAFControl_Writer()
     writer.Transfer(doc, STEPControl_AsIs)
     new = path.with_suffix(".new")
@@ -93,11 +123,13 @@ def main() -> int:
     out |= {f"screws {name}": [(n, p) for n, p, on in screws if on in ons] for name, ons in ALWAYS.items()}
     if sum(len(v) for v in out.values()) != len(always) + len(screws):
         raise ValueError(f"things that ride on none of {sorted(o for ons in ALWAYS.values() for o in ons)}: {sorted({on for _, _, on in always + screws})}")
+    boards = {}
     for name, fitted in FILES.items():
-        out[name] = [(s["name"], pieces) for s, pieces in solids.bought(fitted) if s["name"] not in known and s["name"] != "tool plate" and not s["name"].startswith("tool plate, lobe")]      # those are drawn
+        boards[name] = [(s["name"], *s["board"]) for s, _ in solids.bought(fitted) if "board" in s]
+        out[name] = [(s["name"], pieces) for s, pieces in solids.bought(fitted) if s["name"] not in known and "board" not in s and s["name"] != "tool plate" and not s["name"].startswith("tool plate, lobe")]      # those are drawn
     for name, shapes in out.items():
-        write(HERE / f"{name.replace(' ', '-')}.step", name, shapes)
-        print(f"{name:14} {len(shapes):4} shapes, {sum(len(p) for _, p in shapes):4} solids")
+        write(HERE / f"{name.replace(' ', '-')}.step", name, shapes, boards.get(name, ()))
+        print(f"{name:14} {len(shapes):4} shapes, {sum(len(p) for _, p in shapes):4} solids" + (f", {len(boards[name])} of our own boards as drawn" if boards.get(name) else ""))
     stamp.write([f"bought/{name.replace(' ', '-')}.step" for name in out])
     return 0
 
