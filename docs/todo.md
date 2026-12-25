@@ -122,6 +122,7 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 - [ ] A meter between the Jetson's shell and the arm's metal: open, after assembly and after each repair of a wire. The control board looks for the same thing all the time; this is the first proof that it is right.
 - [ ] The three USB cables through J1's twist.
 - [ ] CAN an hour without an error, all joints speeding up and the heater switching.
+- [ ] The first control board, before it meets the arm: 48 V on one wire of a CAN line at work, then on the other, from a supply that gives 0.2 A at most. Does the board stop sending by itself, how warm does its CAN part get, and does the line work again afterwards? The sheets give these currents only up to 40 V.
 - [ ] What the T boards feel in the hardest motion of a job, when the brakes open, and when the arm runs slowly into something padded: is 1 g of knock right? And how warm they get in a long job: is 70 °C right? Both stand in `arm/buses.toml`, "own", as first values.
 - [ ] One wire pulled at a time while the arm holds a pose: all joints stop each time.
 - [ ] The UPS's plug pulled at the wall, holding 2 kg and moving. Then the emergency stop with the safety line left connected.
