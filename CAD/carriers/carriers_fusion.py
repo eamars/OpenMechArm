@@ -151,6 +151,7 @@ HOLD_TIE, HOLD_WEB, MOUTH = (3.0, 1.8), 3.0, 1.0    # a slot for a tie 2.5 wide:
 DIP = dict(over=(-24.36, 7.6), under=(-4.20, 15.9), r=10.9, angle=67.62, x=6.70)
 CLAMP_BASE = dict(d=39.6, floor=0.0, top=12.0, lip=-28.0, half=6.5, column=(7.5, 16.2), high=21.0, ties=(14.0, 18.8))      # as low as they go: what is free above them is what the joint turns
 CLAMP_EARS, EAR_HALF, EAR_OUT = [(0.0, -25.0), (0.0, 25.0)], 6.0, 30.0       # threads in the base plate (CAD/mounts.py)
+EAR_TIE = (3.0, -16.0, 2.6)     # through the first ear, x and y: the wire of J1's power plug lies on it; how far beside its middle a tie goes down
 # in the shoulder bracket's slot, 20.4 wide: x along the slot, away from the bore
 SADDLE = dict(floor=132.9, web=1.2, slot=1.4, groove=136.5, bend=8.0, end=19.2, keel=4.6, half=9.7, top=141.5)       # 0.1 higher than the strap leaves it: the strap presses it down
 SADDLE_TIES = [(8.2, 1.0), (15.4, -1.0)]    # where each begins, and on which side its head finds room
@@ -164,10 +165,12 @@ ELBOW = dict(x=300.0, z=191.0, y=120.5, face=77.0, screws=[(242.0, 176.0), (242.
 FOREARM = dict(x=307.0, y=2.2, z=191.0, face=22.5, screws=[(313.5, 182.5), (313.5, 199.5)], bed=177.0, high=205.0, half=5.2, root=(317.6, 323.0), arm=(-4.8, 3.8, 186.0),
                end=351.6, low=181.0, top=189.4, keel=(-2.8, 3.9))        # at its end it is narrow: the converter's board is on one side, the tie's head has to pass the forearm board on the other
 WRIST = dict(x=(503.0, 514.0), y=-133.5, z=186.0, face=-64.0, screws=[(508.5, 172.5), (508.5, 207.5)], bed=167.5, high=211.5, back=505.2, deep=-72.0, low=177.5, end=533.0, half=4.0)
-CRADLE = dict(x=533.0, z=191.0, face=-38.0, screws=[(544.0, 179.0), (544.0, 203.0)], arch=-35.2, top=-32.0, half=8.4, end=-18.6)
+CRADLE = dict(x=533.0, z=191.0, face=-38.0, screws=[(544.0, 179.0), (544.0, 203.0)], arch=-35.2, top=-32.0, half=8.4, end=-18.6,
+              finger=(546.0, 188.0, 195.6, 200.4, 0.0), plug_tie=-1.6)       # `finger`: the back wall made thicker, and on from there over the wires, which
+              # turn below it: the wire of J6's power plug lies beside it, with a tie round both. How far out, where the wall begins, its underside, its top, its end
 STRAP_WRIST = dict(x=502.0, y=(-30.0, -18.0), z=(175.0, 207.0), thick=3.0, under=2.0, way=2.4, half=8.4, middle=191.0, screws=[(-24.0, 179.0), (-24.0, 203.0)],
-                   arch=-25.0, root=-15.6, tip=-5.6, plate=2.2, band=1.2, tongue=(7.0, 7.5), ties=(-7.0, -11.4))      # the arch begins at `arch`. In front of it the wires lie
-                   # 2.2 higher, on the tongue: a tie's band runs under it, 1.2 deep. `tongue`: half its width under a tie and beside it. All 21 wires, the thin ones three high, make a row 15.3 to 16 wide
+                   arch=-25.0, root=(-20.0, -18.0), tip=-5.6, plate=2.2, band=1.2, tongue=(7.0, 7.5), ties=(-6.6, -10.2, -13.8))      # the arch begins at `arch`. In front of it the wires lie
+                   # 2.2 higher, on the tongue: three ties' bands run under it, 1.2 deep; closer to each other than TIE_PITCH, as their heads lie to one side and the other in turn. `tongue`: half its width under a tie and beside it. All 21 wires, the thin ones three high, make a row 15.3 to 16 wide
 
 
 def _place(name):
@@ -509,6 +512,11 @@ def clamp_base():
     x = c["x"] + d / 2 + HOLD_WEB
     for z in p["ties"]:
         s.cut_box([x, -p["half"] - 1, z - HOLD_TIE[0] / 2], [x + HOLD_TIE[1], p["half"] + 1, z + HOLD_TIE[0] / 2])
+    x, y, out = EAR_TIE
+    a, b = x - HOLD_TIE[0] / 2, x + HOLD_TIE[0] / 2
+    for lo, hi in ((y - out - HOLD_TIE[1], y - out), (y + out, y + out + HOLD_TIE[1])):
+        s.cut_box([a, lo, p["top"] - 1], [b, hi, p["top"] + UNDER_HEAD + 1])
+    s.cut_box([a, y - out - HOLD_TIE[1], p["top"] - 0.1], [b, y + out + HOLD_TIE[1], p["top"] + 1.2])
     for x, y in CLAMP_EARS:
         _screw_hole(s, [x, y, p["top"]], [0.0, 0.0, -1.0], 0.0)
     return s
@@ -636,6 +644,10 @@ def cradle_wrist():
     s.cut_solid(pf.prism([[x - 6, arch - 0.1, z - 9], [x + 8, arch - 0.1, z - 9], [x + d / 2, y0 + 0.5, z - 9], [x - 6, y0 + 0.5, z - 9]], [0.0, 0.0, 1.0], 18.0))    # they come off the metal on a slant, still half flat
     _groove(s, 1, y0, p["end"], [x, 0.0, z], d)
     _ties(s, 1, y0, 0, slot, slot + HOLD_TIE[1], z)
+    (out, low, under, over, tip), wall = p["finger"], slot + HOLD_TIE[1]
+    s.add_solid(pf.rounded([wall, y0, low], [out, p["end"], over], 1, 1.0))
+    s.add_solid(pf.rounded([wall, y0, under], [out, tip, over], 1, 1.0))
+    s.cut_box([wall - 1, p["plug_tie"] - HOLD_TIE[0], under - 1], [out + 1, p["plug_tie"], under + 1.2])       # for the tie's band, so that it stays off the wires below
     for sx, sz in p["screws"]:
         _screw_hole(s, [sx, face, sz], [0.0, -1.0, 0.0], 12.0)
     return s
@@ -644,18 +656,18 @@ def cradle_wrist():
 def strap_wrist():
     p = STRAP_WRIST
     x, (y0, y1), (z0, z1), m, top = p["x"], p["y"], p["z"], p["middle"], p["x"] + p["plate"]
-    thin, wide = p["tongue"]
+    (thin, wide), (back, root) = p["tongue"], p["root"]
     s = pf.rounded([x, y0, z0], [x + p["thick"], y1, z1], 0, 2.0)                                  # printed lying on the metal's side; three layers go over the wires
     s.cut_box([x - 1, y0 - 1, m - p["half"]], [x + p["way"], y1 + 1, m + p["half"]])
     s.cut_box([x - 1, p["arch"], m - p["half"]], [x + 9, y1 + 1, m + p["half"]])
-    s.add_solid(pf.rounded([x, y1 - 3.0, z0], [top, p["root"], z1], 0, 1.0))
     s.cut_box([x - 1, y1 - 9.0, m - p["half"]], [x + 9, y1, m + p["half"]])
-    s.add_solid(pf.rounded([x, p["root"] - 1.5, m - wide], [top, p["tip"], m + wide], 0, 0.5))
+    s.add_box([x, back, m - p["half"] - 1], [top, root, m + p["half"] + 1])
+    s.add_solid(pf.rounded([x, root - 1.0, m - wide], [top, p["tip"], m + wide], 0, 0.5))
     for y in p["ties"]:
         s.cut_box([x - 1, y - HOLD_TIE[0], m - 9], [x + p["band"], y, m + 9])
-        for a, b in ((m - 9, m - thin), (m + thin, m + 9)):
-            s.cut_box([x - 1, y - HOLD_TIE[0], a], [x + 9, y, b])
-    for y, way in ((p["tip"], -1.0), (y1, 1.0)):                                                 # no edge where the wires come onto it, nor where they leave
+    for a, b in ((m - 9, m - thin), (m + thin, m + 9)):
+        s.cut_box([x - 1, p["ties"][-1] - HOLD_TIE[0], a], [x + 9, p["ties"][0], b])
+    for y, way in ((p["tip"], -1.0), (back, 1.0)):                                                 # no edge where the wires come onto it, nor where they leave
         s.cut_solid(pf.prism([[top - 0.8, y - 0.1 * way, m - 10], [top + 0.1, y + 0.8 * way, m - 10], [top + 0.1, y - 0.1 * way, m - 10]], [0.0, 0.0, 1.0], 20.0))
     for sy, sz in p["screws"]:
         s.cut_cyl([x - 1, sy, sz], [x + 9, sy, sz], CLEAR)

@@ -5,7 +5,7 @@ Run:  python CAD/room.py          (well under a minute)
   place    nothing bought cuts into a drawn part, a joint, a screw head or another bought thing, and nothing hangs in the air.
            With each tool, camera and slip ring. Wires too: they may only run into plugs, clamps and boards
   plugs    each plug on a joint's back comes straight out with the covers off, its neighbours still in; with the
-           covers on, its wires have the room they need behind it to turn away
+           covers on, its wires have the room they need behind it to turn away. One without a latch has its wire held within 30 mm
   mount    with the lock ring turned open a tool comes straight off the flange; with it shut the ring holds all three screws
   heat     what gets hot keeps its distance from everything but its own mount
   sight    the wrist camera sees what the tool works on: nothing stands between, and it is well inside the picture
@@ -17,12 +17,14 @@ A plug may stand in its own joint's back, where its socket is.
 
 from __future__ import annotations
 
+import re
 import sys
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from OCP.Bnd import Bnd_Box
 from OCP.BRepBndLib import BRepBndLib
+from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeVertex
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 
 import dims
@@ -40,10 +42,11 @@ import tool_change  # noqa: E402
 SEE = {"gripper": ("gripper", [(0.0, 0.0, 121.0), (8.0, 0.0, 116.0), (0.0, 0.0, 154.0)]), "hotend": ("nozzle", [(2.1, 2.1, 52.5)])}
 VIEW = .8               # of the way from the middle of the picture to its edge, sideways and upwards
 CUTS = .5               # mm³: less is a touch
-WIRES_ENTER = ("plug", "trunk T", "wire clamp", "wire saddle", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "room for its lugs", "contact block",
+WIRES_ENTER = ("plug", "trunk T", "wire clamp", "wire saddle", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "room for its lugs", "contact block", "cable tie, ",
                "slip ring", "wires")      # by their names
 FOOT, ROOM = ", standoff", ", room for "       # what a board stands on; what is only kept free
 HELD = .3               # mm: nearer than this counts as standing on it
+TIED = 30.0             # mm along its wire: a plug without a latch, hung on more wire than this, shakes loose
 SHARP, TOUCHES = 70.0, .6       # an edge whose faces turn by more than this many degrees; nearer than this, mm, a wire may rub on it
 WAY_OUT, STEP = 16.0, 1.0       # mm a tool is drawn off, and how finely that is tried
 # what stands on or in one another by design
@@ -56,6 +59,8 @@ TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater, lower", "nozzle"), (
             ("hotend, cooling fan", "hotend, wires, to the cooling fan"),
             *(("gripper, body, board's tongue", f"gripper, {n}") for n in ("motor", "board")), *(("gripper, plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")), ("gripper, board, plug in", "gripper, wires"), *(("converter", t) for t in ("converter board", "converter board, between the screws", *(f"converter board, standoff {i}" for i in range(1, 5)))),
             ("wire strap, wrist bracket 1, tongue", "wire strap, wrist bracket 1, ties"),
+            ("wire clamp, base, ear 1", "cable tie, J1's plug"), ("wire cradle, wrist bracket 2, finger", "cable tie, J6's plug"),
+            *(("cable tie, gripper motor's plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")),
             ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"), ("wire saddle, shoulder bracket, tail", "wire strap, shoulder bracket"),     # the strap presses on it
             ("tool plate", "pad board"),            # it lies in a recess that the plate's outline does not show
             *((f"shoulder camera, {s}, neck", f"camera yoke, post, {s}") for s in ("open side", "upper arm's side")),
@@ -106,7 +111,8 @@ def held(items, around):
     """What stands on nothing: not on a drawn part, a joint, the bench or another thing that does. Wires hold nothing, nor does room
     that is only kept free."""
     firm = [(o, bound(o, HELD)) for _, o, _ in around] + [(b, bound(b, HELD)) for b in [solids.box([-2000, -2000, -20], [2000, 2000, 0])]]
-    left = [(s["name"], solids.own_board(s) if "board" in s else pieces[0]) for s, pieces in items if not bought_items.is_wire(s["name"]) and s["kind"] != "wire" and ROOM not in s["name"]]
+    left = [(s["name"], solids.own_board(s) if "board" in s else pieces[0]) for s, pieces in items if not bought_items.is_wire(s["name"]) and s["kind"] != "wire" and ROOM not in s["name"]
+            and not s["name"].startswith("cable tie, ")]        # they sit on wires
     while True:
         new = []
         for n, o in left:
@@ -248,6 +254,43 @@ def plugs():
         yield s["name"], wrong
 
 
+def friction(fitted):
+    """Every plug without a latch, and how far along its wire that is held: by a tie, or by what its other end is fixed in. [(plug, mm or None)]
+    A tie round the wires of a joint's two plugs holds the second one to the first, and not the first."""
+    items = solids.bought(fitted)
+    wires = [s for s, _ in items if s["kind"] == "wire"]
+    ties = [(s["name"], p) for s, pieces in items if s["name"].startswith("cable tie, ") for p in pieces]
+    ends = [p for s, pieces in items if s["name"].startswith(("trunk T", "T board", "forearm board")) for p in pieces]
+    off = lambda p, solid: BRepExtrema_DistShapeShape(BRepBuilderAPI_MakeVertex(solids.pnt(p)).Vertex(), solid).Value()
+    out = []
+    for s, _ in items:
+        if s["name"] == "gripper, plug":
+            start = next(w["points"][-1] for w in wires if w["name"] == "gripper, wires, to the motor")
+        elif re.fullmatch(r"J\d plug, power( 2)?", s["name"]):
+            start = s["at"] + s["out"] * s["size"][2] / 2
+        else:
+            continue
+        way = [p if np.linalg.norm(p[0] - start) < np.linalg.norm(p[-1] - start) else p[::-1] for p in (w["points"] for w in wires)]
+        mine = min(way, key=lambda p: np.linalg.norm(p[0] - start))
+        gone, found = 0.0, None
+        if np.linalg.norm(mine[0] - start) < 3.0:
+            for a, b in zip(mine, mine[1:]):
+                long = float(np.linalg.norm(b - a))
+                at = next((k for k in np.arange(0.0, long, 1.0) if any(off(a + (b - a) * k / long, t) < .1 for n, t in ties if s["name"].endswith("2") or "two plugs" not in n)), None)
+                if at is not None:
+                    found = gone + at
+                    break
+                gone += long
+            if found is None and any(off(mine[-1], e) < 3.0 for e in ends):
+                found = gone
+        out.append((s["name"], found))
+    return out
+
+
+def every_friction(_):
+    return [friction(("boards", "gripper", "wired camera"))]
+
+
 def plug_list(_):
     return list(plugs())
 
@@ -256,7 +299,7 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     bad = 0
     with ProcessPoolExecutor(6) as pool:
-        later, seen, sharp = pool.submit(plug_list, 0), set(), pool.submit(edges, 0)
+        later, seen, sharp, friction_of = pool.submit(plug_list, 0), set(), pool.submit(edges, 0), pool.submit(every_friction, 0)
         placed, out, along = (looked.Looked(what, wanted) for what, wanted in (("has its place", looked.things()), (
             "comes out of its socket", [n for n in looked.things(" plug, ") if n.split()[0] in looked.joints()]), ("lies on no sharp edge", looked.things("wires"))))
         sees = looked.Looked("the wrist camera sees its work", looked.tools(), {"touch probe": "it finds things by touch"})
@@ -275,13 +318,18 @@ def main() -> int:
         print(f"  {'FAIL' if faults else 'pass'}  {len(found)} plugs come out, and their wires have room")
         for n, w in faults:
             print(f"        FAIL  {n}: {w}")
+        far = {}
+        for n, mm in [f for one in friction_of.result() for f in one]:
+            far[n] = max(far.get(n, 0.0), 999.0 if mm is None else mm)
+        loose = [f"{n}: its wire is held {f'only after {mm:.0f} mm' if mm < 999 else 'nowhere near'}; {TIED:.0f} at most" for n, mm in far.items() if mm > TIED]
+        print(f"  {'FAIL' if loose or not far else 'pass'}  {len(far)} plugs without a latch have their wire held within {TIED:.0f} mm" + ("" if loose else f"; the furthest after {max(far.values(), default=0):.0f}"))
         on_edges, wires = sharp.result()
         print(f"  {'FAIL' if on_edges else 'pass'}  no wire lies against a sharp edge")
         out.at(*(n for n, _ in found))
         along.at(*wires)
         passed_by = [w for one in (placed, out, along, sees) for w in one.missing()]
-        bad += len(faults) + len(on_edges) + len(passed_by)
-        for w in on_edges + passed_by:
+        bad += len(faults) + len(on_edges) + len(passed_by) + len(loose) + (not far)
+        for w in loose + on_edges + passed_by:
             print(f"        FAIL  {w}")
     print("Verdict:", f"FAIL, {bad}" if bad else "pass")
     return 1 if bad else 0

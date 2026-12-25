@@ -64,8 +64,8 @@ HOLDS = {"wire clamp base": ("base plate", ("wire clamp, base, ear 1", "wire cla
                               [((x, -133.5, 178.7), (0, 1, 0), (1, 0, 0)) for x in (526.1, 530.5)]),
          "wire cradle wrist": ("wrist bracket 2", ("wire strap, wrist bracket 2, ear 1", "wire strap, wrist bracket 2, ear 2"), [[533.0, -27.0, 191.0], [533.0, -12.0, 191.0]], cf.BUNDLE["J5"],
                                [((540.3, y, 191.0), (0, 0, 1), (0, 1, 0)) for y in (-25.5, -21.1)]),
-         "wire strap wrist": ("wrist bracket 1", ("wire strap, wrist bracket 1, ear 1", "wire strap, wrist bracket 1, ear 2"), [[505.4, -5.0, 191.0], [505.4, -18.6, 191.0], [503.2, -25.0, 191.0], [503.2, -41.0, 191.0]], 2.3,
-                              [((502.6, y, 191.0), (0, 0, 1), (0, 1, 0)) for y in (-8.5, -12.9)])}
+         "wire strap wrist": ("wrist bracket 1", ("wire strap, wrist bracket 1, ear 1", "wire strap, wrist bracket 1, ear 2"), [[505.4, -5.0, 191.0], [505.4, -20.2, 191.0], [503.2, -25.0, 191.0], [503.2, -41.0, 191.0]], 2.3,
+                              [((502.6, y, 191.0), (0, 0, 1), (0, 1, 0)) for y in (-8.1, -11.7, -15.3)])}
 TRAY, HUB = "Jetson tray", (110.0, 45.0, 20.0)      # and the largest hub it has to take, mm
 
 

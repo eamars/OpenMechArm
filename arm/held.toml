@@ -36,7 +36,7 @@ by = "each carrier is one printed piece (CAD/carriers): the shoulder's on three 
 things = ["wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"]
 by = "the foot's slot it fills, and the strap that presses on it"
 [[held]]
-things = ["wire strap, wrist bracket 1", "wire strap, wrist bracket 1, root", "wire strap, wrist bracket 1, tongue", "wire strap, wrist bracket 1, ties", "cable tie's head 1, wrist bracket 1", "cable tie's head 2, wrist bracket 1", "wire strap, wrist bracket 2", "wire cradle, wrist bracket 2"]
+things = ["wire strap, wrist bracket 1", "wire strap, wrist bracket 1, root", "wire strap, wrist bracket 1, tongue", "wire strap, wrist bracket 1, ties", "cable tie's head 1, wrist bracket 1", "cable tie's head 2, wrist bracket 1", "cable tie's head 3, wrist bracket 1", "wire strap, wrist bracket 2", "wire cradle, wrist bracket 2"]
 by = "its two ears, a screw each; the tongue on bracket 1 and the cradle on bracket 2 are one printed piece with the strap there. The ties lie in the tongue's notches"
 [[held]]
 things = ["wire clamp, J5's back", "wire clamp, wrist bracket 1, back"]

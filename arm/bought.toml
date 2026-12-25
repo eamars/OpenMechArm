@@ -109,29 +109,49 @@ thick = 3.8
 per_metre = 24.0
 wire = [[383.0, -15.2, 180.0], [394.0, -15.2, 185.4], [404.9, -15.2, 185.4]]
 [[shape]]
-name = "wires, power on from J4"
+name = "wires, power on from J4"        # back beside the clamp, round, and in with the others from its far side
 on = "J3"
 thick = 3.8
 per_metre = 24.0
-wire = [[404.9, -14.2, 179.7], [396.0, -14.2, 179.7], [393.0, -10.0, 181.0], [400.0, -2.0, 187.0]]
+wire = [[404.9, -14.2, 179.7], [392.0, -14.2, 179.4], [386.0, -13.0, 179.6], [380.0, -6.0, 188.0], [370.0, -5.6, 190.5], [349.0, -3.0, 191.0]]
+[[shape]]
+name = "cable tie, J4's two plugs"       # the second one's wire to the first one's, which ends under the board's screws
+on = "J3"
+box = [[386.5, -17.8, 176.8], [389.0, -10.4, 185.6]]
+mass = 0.0002
 [[shape]]
 name = "wires, power to J5"
 on = "J4"
 thick = 3.8
 per_metre = 24.0
-wire = [[508.5, -125.0, 191.5], [512.0, -140.0, 196.6], [536.8, -140.0, 196.6], [536.8, -132.1, 196.6]]
+wire = [[508.5, -125.0, 191.5], [512.0, -133.5, 191.9], [520.0, -133.5, 191.9], [528.0, -140.0, 196.6], [536.8, -140.0, 196.6], [536.8, -132.1, 196.6]]
 [[shape]]
-name = "wires, power on from J5"
+name = "wires, power on from J5"        # back and round, so that the clamp behind J5 grips them with the others before they turn with it
 on = "J4"
 thick = 3.8
 per_metre = 24.0
-wire = [[537.8, -132.1, 202.3], [537.8, -140.0, 202.3], [548.0, -140.0, 196.0], [551.0, -135.0, 190.0]]
+wire = [[537.8, -132.1, 202.3], [537.8, -140.0, 202.3], [508.0, -140.0, 202.3], [502.0, -138.5, 199.5], [499.5, -136.5, 194.0], [502.0, -134.5, 188.5], [508.5, -133.5, 186.0]]
+[[shape]]
+name = "cable tie, J5's first plug"
+on = "J4"
+box = [[516.5, -137.8, 181.4], [519.0, -129.2, 194.7]]
+mass = 0.0002
+[[shape]]
+name = "cable tie, J5's two plugs"       # the second one's wire to the first one's
+on = "J4"
+box = [[523.5, -142.6, 193.0], [526.0, -135.0, 205.1]]
+mass = 0.0002
 [[shape]]
 name = "wires, power to J6"
 on = "J5"
 thick = 3.8
 per_metre = 24.0
-wire = [[533.0, -10.0, 191.0], [533.0, 8.0, 194.0], [536.0, 15.2, 196.6], [543.8, 15.2, 196.6]]
+wire = [[533.0, -18.6, 191.0], [536.0, -13.5, 197.0], [539.2, -8.0, 198.2], [539.2, 0.0, 198.2], [537.0, 9.0, 197.2], [536.0, 15.2, 196.6], [543.8, 15.2, 196.6]]
+[[shape]]
+name = "cable tie, J6's plug"       # round the finger over the wires that turn
+on = "J5"
+box = [[536.2, -4.4, 195.6], [547.2, -1.8, 201.6]]
+mass = 0.0002
 
 # The T for each big joint: two three-way lever terminals, 18.8 x 18.6 x 8.4 each (WAGO 221-413), in a printed clip with a screw at each end
 [[shape]]
@@ -659,7 +679,7 @@ wire = [[490.0, 0.0, 191.0], [505.4, 0.0, 191.0]]
 name = "wires, J4 to J5, flat on the strap's tongue"
 on = "J4"
 stretch = "J4"
-strip = [[505.4, 0.0, 191.0], [505.4, -18.6, 191.0]]
+strip = [[505.4, 0.0, 191.0], [505.4, -20.2, 191.0]]
 size = [16.0, 2.3]
 up = [1.0, 0.0, 0.0]
 turn = 6.0
@@ -668,7 +688,7 @@ mouth = "J4"
 name = "wires, J4 to J5, flat, down to the bracket"
 on = "J4"
 stretch = "J4"
-strip = [[505.4, -18.6, 191.0], [503.2, -25.0, 191.0]]
+strip = [[505.4, -20.2, 191.0], [503.2, -25.0, 191.0]]
 size = [16.0, 2.3]
 up = [1.0, 0.0, 0.0]
 [[shape]]
@@ -792,7 +812,13 @@ name = "wires, tap to J1"
 on = "bench"
 thick = 4.2
 per_metre = 36.0
-wire = [[29.5, -10.0, 23.8], [10.0, -17.0, 22.0], [-0.4, -17.1, 24.0], [-0.4, -17.1, 36.8]]
+wire = [[29.5, -10.0, 23.8], [16.0, -14.5, 19.5], [7.0, -16.0, 18.2], [0.0, -16.0, 18.2], [-0.4, -17.1, 23.0], [-0.4, -17.1, 36.8]]
+[[shape]]
+name = "cable tie, J1's plug"       # through the clamp's ear and under it
+on = "bench"
+not_with = "slip ring"
+box = [[1.7, -20.2, 12.4], [4.3, -11.8, 21.4]]
+mass = 0.0002
 [[shape]]
 name = "wires, tap to J2"
 on = "J1"
@@ -804,7 +830,13 @@ name = "wires, tap to J3"
 on = "J2"
 thick = 4.2
 per_metre = 36.0
-wire = [[224.0, 83.5, 211.0], [236.0, 90.0, 216.0], [262.0, 125.0, 215.0], [300.0, 141.0, 206.0], [313.4, 141.0, 200.4], [313.4, 130.2, 200.4]]
+wire = [[224.0, 83.5, 211.0], [236.0, 90.0, 216.0], [262.0, 125.0, 215.0], [282.0, 137.0, 200.0], [290.0, 139.5, 196.7], [298.0, 139.5, 196.7], [313.4, 138.0, 200.4], [313.4, 130.2, 200.4]]
+# The joints' power plugs have no latch: each one's wire is tied down within 30 mm of it (CAD/room.py). Where a bundle goes by that does not turn yet, to that
+[[shape]]
+name = "cable tie, J3's plug"
+on = "J2"
+box = [[291.5, 135.2, 186.7], [294.0, 143.8, 199.3]]
+mass = 0.0002
 # What holds the wires on both sides of each bore (named in wiring.toml): printed saddles and thin straps with small screws (assumed sizes)
 [[shape]]
 name = "wire clamp, base plate"
@@ -951,29 +983,34 @@ mass = 0.0001
 [[shape]]
 name = "wire strap, wrist bracket 1, root"
 on = "J4"
-box = [[502.0, -18.0, 175.0], [504.2, -15.6, 207.0]]
+box = [[502.0, -20.0, 182.6], [504.2, -18.0, 199.4]]
 printed = "wire strap wrist"
-mass = 0.0002
+mass = 0.0001
 [[shape]]
-name = "wire strap, wrist bracket 1, tongue"       # under the wires, which are tied to it twice: this holds them, right where they come round out of J4's bore
+name = "wire strap, wrist bracket 1, tongue"       # under the wires, which are tied to it three times: this holds them, right where they come round out of J4's bore
 on = "J4"
-box = [[502.0, -15.6, 183.5], [504.2, -5.6, 198.5]]
+box = [[502.0, -18.0, 183.5], [504.2, -5.6, 198.5]]
 printed = "wire strap wrist"
 mass = 0.0002
 [[shape]]
 name = "wire strap, wrist bracket 1, ties"         # round the tongue and the wires, up to 1 mm from what turns with J5
 on = "J4"
-box = [[502.0, -14.4, 182.4], [507.8, -7.0, 199.6]]
-mass = 0.0003
+box = [[502.0, -16.8, 182.4], [507.8, -6.6, 199.6]]
+mass = 0.0004
 [[shape]]
-name = "cable tie's head 1, wrist bracket 1"       # one to each side, beside the wires. Not named after the strap: CAD/room.py lets wires into that
+name = "cable tie's head 1, wrist bracket 1"       # one side and the other in turn, beside the wires. Not named after the strap: CAD/room.py lets wires into that
 on = "J4"
-box = [[502.0, -10.9, 199.6], [507.0, -6.1, 204.6]]
+box = [[502.0, -10.5, 199.6], [507.0, -5.7, 204.6]]
 mass = 0.0001
 [[shape]]
 name = "cable tie's head 2, wrist bracket 1"
 on = "J4"
-box = [[502.0, -15.3, 177.4], [507.0, -10.5, 182.4]]
+box = [[502.0, -14.1, 177.4], [507.0, -9.3, 182.4]]
+mass = 0.0001
+[[shape]]
+name = "cable tie's head 3, wrist bracket 1"
+on = "J4"
+box = [[502.0, -17.7, 199.6], [507.0, -12.9, 204.6]]
 mass = 0.0001
 [[shape]]
 name = "wire strap, wrist bracket 1, ear 1"
@@ -1020,9 +1057,15 @@ mass = 0.0004
 [[shape]]
 name = "wire cradle, wrist bracket 2"      # the wires are tied to it twice where they are round again: J5's turning ends here, and J6's begins
 on = "J5"
-box = [[533.4, -35.2, 184.5], [543.7, -18.6, 197.5]]
+box = [[533.4, -35.2, 184.5], [546.0, -18.6, 200.4]]
 printed = "wire cradle wrist"
 mass = 0.0009
+[[shape]]
+name = "wire cradle, wrist bracket 2, finger"     # for the wire of J6's power plug
+on = "J5"
+box = [[541.2, -18.6, 195.6], [546.0, 0.0, 200.4]]
+printed = "wire cradle wrist"
+mass = 0.0006
 [[shape]]
 name = "wire strap, wrist bracket 2, ear 1"
 on = "J5"
@@ -1963,6 +2006,13 @@ frame = "gripper"
 wire = [[-32.7, -17.4, 4.0], [-37.0, -20.0, 5.5], [-46.0, -20.5, 9.5], [-54.0, -13.5, 12.0], [-56.5, -5.0, 12.75], [-50.47, 0.0, 12.75]]
 thick = 6.0
 per_metre = 36.0
+[[shape]]
+name = "cable tie, gripper motor's plug"       # round both its wires and the board's
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+box = [[-50.0, -28.0, 5.5], [-47.5, -14.5, 14.5]]
+mass = 0.0002
 [[shape]]
 name = "gripper, body"      # with the pinion in it, its inserts and screws
 on = "J6"
