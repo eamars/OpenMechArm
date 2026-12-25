@@ -112,6 +112,7 @@ The pins are those of the T board, with these five in place of its one "ready" a
   | towards J4 | the wrist's 48 V, minus and plus |
 
 - **Pins poke through only where the gap behind is free:** not over the converter's capacitors and not over the wire clamp. They end 2 mm behind the board.
+- **No track passes between two bare pads at 24 or 48 V** that solder could bridge, and the wire that switches the tool on keeps 0.3 mm from every one: a splash of solder must not switch the tool on.
 - **Beside each fuse stands its size,** beside each lug its wire.
 - **The wrist camera's USB wires pass it in a plug of their own,** off the board. Only the trigger's pair starts here, and it belongs to the computer's side: 2 mm from everything else, as on the T board.
 - **No copper near the screws,** and nothing of the board's zero on the forearm's metal.

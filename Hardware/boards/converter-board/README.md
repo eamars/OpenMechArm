@@ -13,7 +13,7 @@ One, soldered onto the nine pins of the 48 to 24 V converter on the forearm (XP 
 
 - **58 x 61 mm, 1.6 thick, two layers of 35 µm.** A corner of 8.8 x 9.2 mm is left out at each of the converter's four screws, so it can be screwed down with the board on.
 - **It stands 1.5 mm over the converter's face,** held by the nine soldered pins alone. The gap is for the seven wires' soldered ends and the two cable ties, which stand out below: cut the ends to 1 mm. Two strips of 1.5 mm lie under the board while it is soldered on and are then drawn out, so nothing is left there to shake loose. The pins stand 4.6 mm out of the converter, so 1.5 mm of each come through.
-- **The tall capacitors stand at the upper end,** because the elbow's wire clamp and the wrist's wires take the middle. They end 1.7 mm under the forearm board; all else is lower than 3 mm.
+- **The tall capacitors stand at the upper end,** because the elbow's wire clamp and the wrist's wires take the middle. They end 1.2 mm under the forearm board, with the heat pad under the converter counted, and 0.7 mm if they are as tall as their sheet allows; all else is lower than 3 mm.
 - **The wires leave at the lower end.** On top all is plus, below all is minus; between the 48 V side and the 24 V side at least 0.6 mm stay free.
 
 ## Done when

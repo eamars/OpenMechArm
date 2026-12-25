@@ -12,6 +12,14 @@
 (rule "holes by bare 48 V"
 	(constraint clearance (min 0.3mm))
 	(condition "A.Type == 'Pad' && A.NetClass == '48 V' && B.Type == 'Via' && B.NetClass != '48 V'"))
+(rule "holes by bare 24 V"
+	(constraint clearance (min 0.3mm))
+	(condition "A.Type == 'Pad' && A.NetClass == '24 V' && B.Type == 'Via' && B.NetClass != '24 V'"))
+
+# A bridge of solder must not reach the one wire that switches the tool on
+(rule "the tool's on"
+	(constraint clearance (min 0.3mm))
+	(condition "A.Type == 'Pad' && A.NetClass == '24 V' && B.NetName == '/TOOL_ON'"))
 
 # A feed thinner than this burns before its fuse does
 (rule "feeds"
