@@ -91,7 +91,7 @@ adds = []
 screws = ["top plate to posts"]
 [[step]]
 do = "J1's plugs, those from the bench into its first sockets, those of the pieces that go on into its second ones, and its tap. The power plug's wire lies on the ear of the clamp in the base plate, and the tie that waits there closes round both, from outside. The wires up through the bore, plug housings clicked on only after that. The six stop rings are measured first: the outside, and the wall where it is thickest and thinnest. The two most alike are put aside for the shoulder, the thickest place marked on each. One of the others goes over the end of the base's stop screw, glued to the plate. With our own boards: the T board's plugs from the front, between the posts; the 6-pin one takes the sensor beside the joint and a second one that stays in the air beside the board"
-adds = ["J1 plug, power", "J1 plug, cap", "J1 plug, CAN", "J1 plug, CAN 2", "J1 plug, safety", "J1 plug, safety 2", "wires, tap to J1", "cable tie, J1's plug", "wires, through the base joint", "stop ring 1"]
+adds = ["J1 plug, power", "J1 plug, cap", "J1 plug, CAN", "J1 plug, CAN 2", "J1 plug, safety", "J1 plug, safety 2", "wires, tap to J1", "cable tie, J1's plug", "wires, through the base joint", "wires, out of the base joint", "stop ring 1"]
 [[step]]
 apart = "shoulder bracket"
 do = "The shoulder's two stop screws, M8 x 25, into the bare shoulder bracket from behind, thread glue on them, 8 N·m and no more: a hit bends these two the most. Their ends stand 8 mm out in front"
