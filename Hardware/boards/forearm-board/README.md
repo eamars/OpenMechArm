@@ -1,6 +1,6 @@
 # Forearm board
 
-What it rests on is decided in [ADR-001](../../../docs/developments_plans/ADR-001-hardware_stack/README.md) and [ADR-003](../../../docs/developments_plans/ADR-003-who_controls_what/README.md); the tool mount and its contacts are in [`electrics.md`](../../../docs/electrics.md). The circuit is drawn, the copper is not.
+What it rests on is decided in [ADR-001](../../../docs/developments_plans/ADR-001-hardware_stack/README.md) and [ADR-003](../../../docs/developments_plans/ADR-003-who_controls_what/README.md); the tool mount and its contacts are in [`electrics.md`](../../../docs/electrics.md). Circuit and copper are drawn. A reader who did not draw it has gone through the circuit; the copper is still to be read.
 
 One, on the forearm over the converter. Every line to the wrist and the tool is broken here, so that those wires can be changed by themselves. It gives the wrist and the converter their 48 V, each behind a fuse; it gives the tool its 24 V, but only while a tool is on and locked; it passes messages on to the tool; and it senses and lights as a [T board](../t-board/README.md) does.
 
@@ -102,6 +102,17 @@ The pins are those of the T board, with these five in place of its one "ready" a
 ## Room
 
 - **131 x 92 x 40 mm** over the converter, on four standoffs 95 x 69 mm apart, 30 mm high. The two at J4's side stand 10 mm outside that room, with an ear of the board at each.
+- **Four layers of copper,** the outer ones 35 µm; the one under the parts is the return, whole but for the tool's isolated corner.
+- **Its edges stand back where wires come round them from behind,** so that wires and plugs stay inside the room:
+
+  | Edge | What is there |
+  |---|---|
+  | upper, from the elbow's end | the tool's line; the camera's trigger; the tool's 24 V; CAN C; the trunk, minus and plus |
+  | lower, from the elbow's end | temperatures and fan; 24 V from the converter; lights; the converter's 48 V, minus and plus |
+  | towards J4 | the wrist's 48 V, minus and plus |
+
+- **Pins poke through only where the gap behind is free:** not over the converter's capacitors and not over the wire clamp. They end 2 mm behind the board.
+- **Beside each fuse stands its size,** beside each lug its wire.
 - **The wrist camera's USB wires pass it in a plug of their own,** off the board. Only the trigger's pair starts here, and it belongs to the computer's side: 2 mm from everything else, as on the T board.
 - **No copper near the screws,** and nothing of the board's zero on the forearm's metal.
 
