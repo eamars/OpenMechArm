@@ -313,11 +313,14 @@ ring = 100000
 window = [1500, 32000]
 
 [tool_power]                # the tool's 24 V, by the same page. The circuit remembers "on" and "off"; it forgets "on" when the ring opens
-says = ["off", "coming", "on", "failed"]        # failed: asked for, and they did not come, or went though the ring is shut: a short, or a fuse
+says = ["off", "coming", "on", "failed", "unsafe"]      # failed: asked for, and they did not come, or went though the ring is shut: a short, or a fuse. unsafe: the circuit
+#                             took an "on" with no tool there, so its own guard is broken. No tool gets them any more until the board has started anew
+unsafe = "no tool gets its 24 V: the part of the forearm board that has to keep them off when no tool is on is broken"
 there = 20.0                # V: from here on the tool has them
 steady = 50                 # ms the wire has to have read the same tool before they are asked for
 comes = 1000                # ms until they have to be there: the converter begins only then, and takes up to 600
 off_for = 1500              # ms from their going until they may be asked for again: the switch forgets a short no sooner
+tried = 60000               # ms between two tries whether the circuit refuses them with no tool on; and once whenever a tool has gone. Each takes 1 ms, and the converter needs 120 to start
 
 [[tool]]                    # speaks = it has a board of its own, and says who it is
 name = "hotend"
@@ -441,9 +444,9 @@ kind = 6
 fields = [["board", "u8"], ["state", "u8"], ["alarm", "u16"], ["detail", "i16"], ["warm", "i16", 2], ["volts", "u16"], ["amps", "i16"], ["mark", "u32"]]
 [[message]]
 name = "tool"               # board to computer, in turn with those: what is at the tool mount. state = one of [says]; kind = by its resistor, said = by its own word, 0 = nothing;
-#                             told = the one the computer plans for; number = the tool's own
+#                             told = the one the computer plans for; power = one of [tool_power]; number = the tool's own
 kind = 8
-fields = [["state", "u8"], ["kind", "u8"], ["said", "u8"], ["told", "u8"], ["number", "u32"], ["reads", "u16"], ["volts", "u16"], ["amps", "i16"]]
+fields = [["state", "u8"], ["kind", "u8"], ["said", "u8"], ["told", "u8"], ["power", "u8"], ["number", "u32"], ["reads", "u16"], ["volts", "u16"], ["amps", "i16"]]
 [[message]]
 name = "felt"               # board to computer, every fourth cycle: what the motion sensors felt up to the sync of `cycle`, in counts. have = one bit for each board that said something
 kind = 7

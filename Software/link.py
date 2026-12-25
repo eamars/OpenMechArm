@@ -193,7 +193,7 @@ class Link:
         self.ahead = int(2 * self.text["path"]["keep"] / self.text["cycle"]["period"] + 2 * self.text["link"]["points"])     # points to have on the board: it begins with twice what it keeps
         self.now, self.mark, self.spoilt, self.joints = 0.0, describe.mark(), 0, {}
         self.boards, self.felt = {}, None                               # our own boards as they last said, by name; what their motion sensors last felt
-        self.tool = None                                                # what is at the tool mount: its "state", and "name", "said", "told" as names of tools or None
+        self.tool = None                                                # what is at the tool mount: its "state", its "power", and "name", "said", "told" as names of tools or None
         self.leader, self.watch = _End(self, send), _End(self, to_watch) if to_watch else None
         self.answer, self._todo, self._at = None, [], None
         self.running, self.refused, self.path, self.number, self.first = False, None, None, None, 0
@@ -232,6 +232,8 @@ class Link:
     @property
     def tool_words(self):
         """What is at the tool mount, for a person."""
+        if self.tool and self.tool["power"] == "unsafe":
+            return self.text["tool_power"]["unsafe"]
         return self._at_tool(self.tool["state"] if self.tool else "unseen")
 
     @property
@@ -260,7 +262,7 @@ class Link:
                 self.boards[self.text["board"][got["board"]]["name"]] = {**got, "state": self.says["board"][got["state"]], "warm": warm}
             elif name == "tool":
                 names = {t["kind"]: t["name"] for t in self.text["tool"]}
-                self.tool = {**got, "state": self.says["tool"][got["state"]], "name": names.get(got["kind"]), "said": names.get(got["said"]), "told": names.get(got["told"])}
+                self.tool = {**got, "state": self.says["tool"][got["state"]], "name": names.get(got["kind"]), "said": names.get(got["said"]), "told": names.get(got["told"]), "power": self.text["tool_power"]["says"][got["power"]]}
             elif name == "felt":
                 self.felt = got
 

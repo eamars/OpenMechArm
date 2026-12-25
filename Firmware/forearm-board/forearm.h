@@ -1,8 +1,8 @@
 // The forearm board: all that every board does (Firmware/shared/board.h), and what lies at the tool mount. It reads the wire "tool present", gives the tool its 24 V, and passes
 // messages on between our line and the tool's own.
 //
-// That there is no 24 V without a tool whose ring is shut is the circuit's to see to. This program only asks for it. The circuit keeps what it has while the program starts anew, and
-// never switches on again by itself.
+// That there is no 24 V without a tool whose ring is shut is the circuit's to see to. This program asks for it, is a second guard beside the circuit, and tries now and then whether
+// that one still refuses. The circuit keeps what it has while the program starts anew, begins with "off" when it has been without power, and never switches on again by itself.
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>

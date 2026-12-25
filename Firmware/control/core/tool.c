@@ -83,7 +83,7 @@ bool tool_tell(int kind) {
 }
 
 bool tool_power(bool on) {
-    if (on && tool.kind == 0) {
+    if (on && (tool.kind == 0 || boards[AT_FOREARM_BOARD].at_the_tool.power == POWER_UNSAFE)) {
         return false;
     }
     now.wants = on;

@@ -174,7 +174,7 @@ static void say_tool(void) {
     const own_board_t *its = &boards[AT_TOOL];
     const at_the_tool_said_t *at = &boards[AT_FOREARM_BOARD].at_the_tool;
     bool speaks = its->state != BOARD_SILENT;
-    tool_message_t out = {.state = (uint8_t) tool.state, .kind = tool.kind, .said = speaks ? (uint8_t) its->kind : 0, .told = tool.told, .number = speaks ? its->number : 0,
+    tool_message_t out = {.state = (uint8_t) tool.state, .kind = tool.kind, .said = speaks ? (uint8_t) its->kind : 0, .told = tool.told, .power = at->power, .number = speaks ? its->number : 0,
                            .reads = at->reads, .volts = at->volts, .amps = at->amps};
     say(TOOL_KIND, &out, sizeof out);
 }

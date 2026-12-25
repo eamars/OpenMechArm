@@ -127,8 +127,6 @@ def described():
             out.append(f"#define {name(value)}_AT {at}")
             at += bits // 8
     steps = [pdo_steps(j["node"], telegrams) + [(*s["at"], round(s["of_rated"] * 1e6), SHARE) if s["value"] is None else (*s["at"], s["value"], CHECK) for s in j["settings"]] for j in joints]
-    out += [f"#define TOOLS {len(text['tool'])}", "// what a tool says it is; what the wire reads with it, mV; whether it has a board that says so too", "static const struct {", "    uint8_t kind;", "    int32_t low, high;", "    bool speaks;",
-            "} OUR_TOOL[TOOLS] = {" + ", ".join(f"{{{t['kind']}, {round(t['reads'][0] * 1000)}, {round(t['reads'][1] * 1000)}, {'true' if t['speaks'] else 'false'}}}" for t in text["tool"]) + "};", ""]
     out += [f"#define STEPS {len(steps[0])}", "", "// number, line, turning limits and the furthest way in one cycle, in pulses", "static const joint_about_t JOINT[JOINTS] = {"]
     for j in joints:
         low, high = (round(x / 360 * text["joint"]["pulses"]) for x in j["limit"])

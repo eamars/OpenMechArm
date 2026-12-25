@@ -9,6 +9,7 @@ warms up and shines as it would in the arm.
     own.mount.put_on("hotend")                  # a tool of arm/buses.toml on the flange, its ring shut. put_on(None) takes it off
     own.mount.ring = False                      # the ring is not shut any more
     own.mount.wire = "broken"                   # or "metal", of "tool present"
+    own.mount.guards = False                    # the circuit's part that watches that wire is dead, and lets every "on" pass
     own.mount.power                             # whether the 24 V is on. The circuit gives it only while a tool is there and its ring is shut
     own.tool                                    # the board in the tool, or None
 
@@ -228,7 +229,7 @@ class ForearmBoard(OwnBoard):
 
     def _goes_on(self, ms, senses):
         mount = self.own.mount
-        self.firmware.forearm_tick(ms, senses, MountSenses(mount.misread or mount.reads, 2400 * mount.power, 20 * mount.power, mount.remembers))
+        self.firmware.forearm_tick(ms, senses, MountSenses(mount.misread or mount.reads, 2400 * mount.power, 20 * mount.power, mount.remembers and mount.tells))
 
 
 class ToolBoard(OwnBoard):
@@ -254,6 +255,8 @@ class Mount:
         self.own, self.name, self._ring, self._wire, self.power = own, None, True, "good", False
         self.remembers, self.went, self.moved, self.asks = False, -9.0, -9.0, 0        # what the circuit was asked for last; when the 24 V went, and the ring moved; how often
         self.shorted, self.tries, self.too_soon = False, 0, 0   # a short in the tool: the switch lets go at once. "on"s, and those that came before the switch had forgotten the last short, or while the ring was still moving
+        self.tells = True                                       # False: the pin that says what the circuit remembers is dead, and reads low
+        self.guards, self.tested = True, 0                      # tested: "on"s with no tool there, which the circuit has to refuse
         self.misread = None                                     # mV the forearm board reads by mistake; the circuit does not
         self.present, self.tools = own.text["present"], {t["name"]: t for t in own.text["tool"]}
 
@@ -285,7 +288,8 @@ class Mount:
     def switch(self, on):
         now = self.own.arm.clock.now
         if on and not self.remembers:
-            self.tries += 1
+            low, high = self.present["window"]
+            self.tested, self.tries = (self.tested, self.tries + 1) if low < self.ohms < high else (self.tested + 1, self.tries)
             self.too_soon += now - self.moved < self.own.text["tool_power"]["steady"] / 1000 - 0.002
             self.too_soon += now - self.went < self.own.text["tool_power"]["off_for"] / 1000 - 0.002
             self.asks += 1
@@ -300,7 +304,7 @@ class Mount:
     def _sees(self, tool=True):
         """Within a moment, whatever any program says."""
         low, high = self.present["window"]
-        self.remembers = self.remembers and tool and low < self.ohms < high
+        self.remembers = self.remembers and (not self.guards or tool and low < self.ohms < high)
         if not self.remembers:
             self._has(False)
 
