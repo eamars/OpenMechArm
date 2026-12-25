@@ -4,3 +4,19 @@
 (rule "camera's side"
 	(constraint clearance (min 2mm))
 	(condition "A.NetClass == 'Camera' && B.NetClass != 'Camera' && !B.memberOfFootprint('J5')"))
+
+# Bare metal at 48 V: a bridge of solder must not reach the 3.3 V
+(rule "bare 48 V"
+	(constraint clearance (min 0.5mm))
+	(condition "A.Type == 'Pad' && A.NetClass == '48 V' && B.Type == 'Pad' && B.NetClass != '48 V'"))
+(rule "holes by bare 48 V"
+	(constraint clearance (min 0.3mm))
+	(condition "A.Type == 'Pad' && A.NetClass == '48 V' && B.Type == 'Via' && B.NetClass != '48 V'"))
+
+# A feed thinner than this burns before its fuse does
+(rule "feeds"
+	(constraint track_width (min 0.3mm))
+	(condition "A.NetClass == 'Power'"))
+(rule "48 V feeds"
+	(constraint track_width (min 0.5mm))
+	(condition "A.NetClass == '48 V'"))

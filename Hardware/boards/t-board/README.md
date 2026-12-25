@@ -9,7 +9,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 | Place | Wires |
 |---|---|
 | Six M3 terminals for ring lugs | plus in, on, to the joint; minus in, on, to the joint. 16 AWG, at one long edge |
-| Plug, 5 pins | CAN C in, a pair; and a resistor in the plug that says which joint this is |
+| Plug, 5 pins | CAN C in, a pair; and a resistor in the plug that says which joint this is: 22 kΩ at J1, 68 at J2, 220 at J3 |
 | Plug, 3 pins | CAN C on, a pair |
 | Plug, 4 pins | lights: 5 V, zero, clock, data |
 | Plug, 6 pins | two temperature sensors (100 kΩ NTC) and a 5 V fan, a pair each |
@@ -18,7 +18,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 - **No two plugs have the same number of pins,** so none fits a wrong socket. All are JST GH, which latch, at the other long edge.
 - **Everything here is on the power side** but the trigger's two wires, which belong to the camera and the Jetson.
 - **No 120 Ω:** CAN C ends at the control board and at the forearm board.
-- **The screws are M3 x 6,** as on the gripper's motor, with thread glue. The arm's usual M3 x 10 would come out below, live, on to the earthed metal.
+- **The screws are M3 x 6,** as on the gripper's motor, with thread glue. Their ends come out 0.7 mm below the board, live. The arm's usual M3 x 10 would reach the earthed metal.
 
 ## What it must stand
 
@@ -47,9 +47,12 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 | Motion | LSM6DSV16X beside a mounting screw, on the beat of CAN C | ADR-001 |
 | Lights | 74LVC2T45, for lights of the kind SK9822 | lifts 3.3 V to 5 V. The firmware keeps each colour at 10 mA or less: 0.24 A for eight |
 | Fan | AO3400A and a diode | |
-| Lights and fan | a fuse each that heals itself: 0.35 A and 0.25 A | |
+| Lights and fan | a fuse each that heals itself, 0.5 A | on a board at 70 °C it holds 0.31 A; the lights take 0.24, the fan 0.15 (assumed) |
 | Trigger | LTV-217 optocoupler | ADR-001, "Two sides" |
 
+- **No washer under its two mounting screws:** the head alone leaves 1.7 mm to the camera's pads, a washer 0.9.
+- **Ordered with its holes filled and plated over,** which the maker does by default from six layers up. Some stand in small pads and would drink their solder otherwise. Four layers have no room to avoid that.
+- **It has rules of its own** (`t-board.kicad_dru`), which the board check tries: 0.5 mm round bare 48 V, 2 mm round the camera's two wires, no feed so thin that it burns before its fuse.
 - **The board's zero does not touch its mounting screws:** the power side is tied to earth once, in the power box.
 - **An ESP32-S3-Zero or -C6-Zero fits in the same place.** They have every pin used here but GP9, the motion sensor's "ready", which can be read over its data line instead.
 
@@ -57,20 +60,20 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 
 | Pin | For |
 |---|---|
-| GP2, GP3, GP8 | CAN C: send, receive, silent |
-| GP4 to GP7 | motion sensor: data in, select, clock, data out |
-| GP1, GP9 | motion sensor: the beat it samples on; "a sample is ready" |
-| GP28, GP29 | I2C: data, clock |
-| GP26 | fan |
-| GP15 | trigger |
-| GP14, GP27 | lights: clock, data (SPI1) |
-| GP0 | a test pad: text from the firmware |
+| GP0, GP1 | the eight inputs (I2C0): data, clock |
+| GP2, GP3, GP4 | CAN C: send, receive, silent |
+| GP5, GP6 | lights: data, clock. By PIO, as these pins have no SPI that fits |
+| GP7 | fan |
+| GP8 | trigger |
+| GP26, GP27, GP28, GP29 | motion sensor (SPI1): clock, data out, data in, select |
+| GP15, GP9 | motion sensor: the beat it samples on; "a sample is ready" |
+| GP14 | a test pad: text from the firmware (UART0) |
 
-GP10 to GP13 are free.
+GP10 to GP13 are free. Each part has the pins that face it.
 
 ## Room
 
-- **50 x 34 x 1.6 mm,** four layers of copper, parts on both sides. It may not grow: behind the shoulder there are 2 mm to spare. Small plugs at one long edge, 15 mm free in front of them. Lugs at the other, their wires leave over it.
+- **50 x 34 x 1.6 mm,** six layers of copper, parts on both sides. It may not grow: behind the shoulder there are 2 mm to spare. Small plugs at one long edge, 15 mm free in front of them. Lugs at the other, their wires leave over it.
 - **Two M3 holes, 38 apart,** on a line 10.3 mm from the plugs' edge. The upper arm's threads are 19 apart, so that is two steps.
 - **10 mm above the board:** the highest part, a capacitor, has 7.7. **5 mm below:** parts to 2.6.
 - **Metal under it is earthed.** The terminals end flush with the underside.
