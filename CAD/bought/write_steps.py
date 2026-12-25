@@ -118,14 +118,15 @@ def all_screws():
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     everything = [(s["name"], pieces, s["on"]) for s, pieces in solids.bought()]
+    ours = [s for s, _ in solids.bought() if "board" in s]          # our own boards that are always on: as drawn, in the file of their link
     known, always, screws = {n for n, _, _ in everything}, [t for t in everything if not t[0].startswith(BENCH)], list(all_screws())
-    out = {name: [(n, p) for n, p, on in always if on in ons] for name, ons in ALWAYS.items()}
+    out = {name: [(n, p) for n, p, on in always if on in ons and n not in {s["name"] for s in ours}] for name, ons in ALWAYS.items()}
     out |= {f"screws {name}": [(n, p) for n, p, on in screws if on in ons] for name, ons in ALWAYS.items()}
-    if sum(len(v) for v in out.values()) != len(always) + len(screws):
+    if sum(len(v) for v in out.values()) + len(ours) != len(always) + len(screws):
         raise ValueError(f"things that ride on none of {sorted(o for ons in ALWAYS.values() for o in ons)}: {sorted({on for _, _, on in always + screws})}")
-    boards = {}
+    boards = {name: [(s["name"], *s["board"]) for s in ours if s.get("shown") and s["on"] in ons] for name, ons in ALWAYS.items()}
     for name, fitted in FILES.items():
-        boards[name] = [(s["name"], *s["board"]) for s, _ in solids.bought(fitted) if s.get("shown")]
+        boards[name] = [(s["name"], *s["board"]) for s, _ in solids.bought(fitted) if s.get("shown") and s["name"] not in known]
         out[name] = [(s["name"], pieces) for s, pieces in solids.bought(fitted) if s["name"] not in known and "board" not in s and s["name"] != "tool plate" and not s["name"].startswith("tool plate, lobe")]      # those are drawn
     for name, shapes in out.items():
         write(HERE / f"{name.replace(' ', '-')}.step", name, shapes, boards.get(name, ()))
