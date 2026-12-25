@@ -17,7 +17,7 @@ It fails when a tool cuts into the part, a tool or its holder meets a jaw, a hol
 
 **In a fresh copy of the repo** step 1 runs, and so does `python CAD/machining.py`, which checks sides, corners and drill reach from the drawings alone. Steps 2 and 3 do not: the tool paths are not in git, and only Fusion makes them (tried on Windows only). Until then the check says "without tool paths" for every part and does not pass.
 
-**What it does not tell:** chatter, how much a part springs when it is let go, the finish, and what a shop charges. Feeds are ours, for a small mill of 10 000 rpm. The time to clamp and find zero is not in the minutes; we count 10 min a clamping, a guess. Where a tool cuts over a hollow left by an earlier clamping, its force comes out too high, never too low.
+**What it does not tell:** chatter, how much a part springs when it is let go, the finish, and what a shop charges. Feeds are ours, for a small mill of 10 000 rpm. The time to clamp and find zero is not in the minutes; we count 10 min a clamping, a guess. Nor is tapping, which Fusion counts as almost nothing: about 6 s a thread at our speeds, 10 min for all 105. Where a tool cuts over a hollow left by an earlier clamping, its force comes out too high, never too low.
 
 ## Three rules it taught
 
