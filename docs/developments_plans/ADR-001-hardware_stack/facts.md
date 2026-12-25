@@ -43,7 +43,18 @@ Sources: [RP2350-Zero](https://www.waveshare.com/wiki/RP2350-Zero), [its circuit
 | ADM3053, ADM3055E, CA-IS2062A | yes | ±36 to 42 V | | | | not taken |
 
 - **Protection diodes on a CAN pair** have to stay quiet above 60 V, or are left out: the usual ones for CAN work at about 24 V (from memory) and would burn where our CAN parts do not.
-- **The 120 Ω of a line** takes 1.2 W if one wire touches 48 V and the far end is lost (sum).
+- **One wire of a line on 48 V** (sum). Current flows only while somebody pulls the line, 100 mA at most by the parts' own limit. A frame has at most three quarters of its bits like that, and a part whose firmware hangs lets go after 3.8 ms.
+
+  | Somebody sends without end | CAN part that sends | Each 120 Ω |
+  |---|---|---|
+  | the lower wire on 48 V | 3.6 W | 0 |
+  | the upper one, the line whole | 3.2 W | 0.23 W |
+  | the upper one, the far end lost | 2.7 W | 0.9 W |
+  | **nobody sends** | 0.29 W, a leak of 6 mA through both pins | 0 |
+
+  So a board stops sending on a line that does not answer. can2040 does not do that by itself: it has no "bus off". What a joint does, EYOU does not say.
+- **These figures reach beyond the parts' sheets:** those give the current up to 40 V and the leak up to 32. The pins themselves stand 70 V. So the first board gets 48 V on one wire and then on the other, from a supply that gives 0.2 A at most.
+- **One wire on 48 V and the other on the metal** put 19 W into each 120 Ω of the line. So each has a fuse beside it: 0.125 A, 125 V (Littelfuse 0466.125, its sheet), which opens within 0.2 s at three times its current. A wire on the metal alone may go unnoticed, as the line often works on.
 - **The ISO1042 has no pin to switch it off;** the TCAN1042HV has one. So each transmit wire gets a gate, shut at rest.
 - **The far side of three ISO1042** takes 220 mA at most and wants 4.5 to 5.5 V: a regulated isolated converter for 300 mA or more, 5 to 5 V. Part not chosen.
 - **Time (sum):** 215 ns for ours, 215 assumed for the joint's, 40 for 4 m of wire: 470 ns. can2040 reads a bit after 812.

@@ -505,6 +505,18 @@
         "pattern": "unconnected-(J8-*"
       },
       {
+        "netclass": "Arm",
+        "pattern": "Net-(F3-*"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "Net-(F4-*"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "Net-(F5-*"
+      },
+      {
         "netclass": "Arm power",
         "pattern": "/ARM_5V"
       },

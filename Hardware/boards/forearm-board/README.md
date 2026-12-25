@@ -37,6 +37,7 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 | "Tool present" touches 24 or 48 V | no 24 V for the tool; nothing is broken |
 | A wire of the tool's line, or its zero, touches 24 or 48 V | that line is dead, nothing is broken, and it may stay so for good |
 | The same on CAN C | as on the T board |
+| One wire of either pair touches 24 or 48 V and the other the metal | the fuse beside that line's 120 Ω opens, as on the control board |
 | The wire that lets the converter run breaks | the converter is off |
 | The board is dead, its firmware hangs, or it starts anew | the wrist keeps its 48 V. The tool's 24 V stays as it was: a hot nozzle needs its fan. The tool hears nobody then, and its own board switches the heater off |
 | A light's or the fan's wires touch each other or metal | as on the T board |

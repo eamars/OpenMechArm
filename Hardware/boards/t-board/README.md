@@ -39,7 +39,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 | The board is dead, or its firmware hangs | CAN C works for the others |
 | A light's or the fan's wires touch each other or metal | that output cuts itself off. Until it has, a second or so, the board may restart |
 | 48 V touches the lights' or the fan's plus | **this board is lost;** the joints and CAN C go on. Accepted: the lights' and the fan's wires run in a sleeve where they pass the 48 V |
-| A CAN wire touches 48 V | the line is dead, nothing is broken. So no protection diode that opens below 60 V |
+| A CAN wire touches 48 V | the line is dead, nothing is broken, and it may stay so for good: the firmware stops sending on it, see "What the firmware has to keep". So no protection diode that opens below 60 V |
 | A USB cable on the bench, without the 48 V | runs the module alone, feeds only the small 3.3 V parts |
 
 ## How it is built
@@ -96,6 +96,7 @@ GP10 to GP13 are free. Each part has the pins that face it.
 - **It reads which joint it is only 100 ms after the start,** twice, and the two must agree. The input has 100 nF behind 100 kΩ: a board at J2 or J3 passes through J1's voltage in its first milliseconds, and two boards would then answer to one number.
 - **Only within 0.15 V of one of the three voltages is it an answer.** Anything else is a plug that is missing or sits badly: the board stays silent and shows a fault with its lights.
 - **A temperature sensor near an end of its range is none.** Over 3.1 V the wire is broken, which would read as deep frost; under 0.05 V it is shorted. The board says "no value" then, not a temperature.
+- **When nothing is acknowledged for 100 ms, or fewer than half of the attempts in 100 ms succeed, it stops sending:** it drops the frames that wait and tries one a second, for 5 ms at most, starting can2040 anew each time, until one is acknowledged or it hears another. It goes on listening and acknowledging meanwhile. With a wire of CAN C on 48 V, sending without end would put up to 3.6 W into the CAN part.
 - **At most 10 mA for each colour of a light,** see above.
 
 ## Room

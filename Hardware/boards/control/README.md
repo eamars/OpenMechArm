@@ -27,7 +27,8 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 | Case | What has to happen |
 |---|---|
 | Any wire of the power side at 60 V against the control side, for good | nothing on the control side notices |
-| A CAN wire touches 48 V | that line is dead, the other two go on, nothing is broken. So no protection diode that opens below 60 V, and 120 Ω that stand 1.2 W. The 48 V has to go off soon all the same: that resistor heats the line's plug to some 100 °C (estimated), more than such plugs are made for |
+| A CAN wire touches 48 V | that line is dead, the other two go on, nothing on this board is broken, **and it may stay so for good:** the firmware stops sending on such a line, see "What both programs have to keep". So no protection diode that opens below 60 V, and 120 Ω for 2 W: while a joint goes on sending they get 0.9 W at first and about 0.45 W lastingly (estimate) |
+| One wire of a CAN pair touches 48 V and the other the metal, in a crushed cable | the fuse beside that line's 120 Ω opens within 0.2 s, and the other two lines go on. Without it the resistor would burn, at 19 W. After such a repair, with the power off, 60 Ω between the two wires show that both ends of the line are there; 120 mean that a fuse has gone |
 | The power side's zero wire breaks | CAN may fail, the joints stop by themselves. Nothing is broken |
 | A signal wire from the power box breaks | reads as "stop" |
 | One touches 24 or 48 V | nothing is broken, but it reads as "go". So the two quick contacts have to say the same: if they differ, it is "stop" |
@@ -41,7 +42,7 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 ## How it is built
 
 - **Modules:** two Waveshare RP2350-Zero. Three CAN lines need the three PIO blocks of one, so no ESP32 fits here.
-- **CAN:** three ISO1042, each with a gate on its transmit wire. Their 120 Ω are for 2 W.
+- **CAN:** three ISO1042, each with a gate on its transmit wire. Their 120 Ω are for 2 W, each with a fuse of 0.125 A beside it, which is not in the line itself.
 - **Power side of the three:** one isolated, regulated converter from 5 to 5 V (VRB0505S-5WR3, 1 A). It wants 50 mA of load at least, more than three idle lines take, so two resistors take it. Both modules hear whether it gives its 5 V.
 - **Gates:** one OR gate with three inputs a line (SN74LVC1G332): the data, the first processor's "no", the watch's "no". Pull-ups say "no" until told otherwise, the watch's too, beside the gates.
 - **The watch's "yes"** is a pin that keeps changing, every 0.125 ms, by its main loop and never by a timer. Two capacitors, a double diode, a resistor and a Schmitt inverter turn it into "open". The two capacitors are C0G: others change too much with warmth. It opens within 1 ms and shuts 0.9 to 3.7 ms after the pin stops, at high or at low (`python Hardware/boards/control/watch.py`). One pause of 0.5 ms does no harm; every one that long would.
@@ -104,6 +105,8 @@ It has no way to send on any line.
 - **Before anything is driven, each program finds out in which module it runs,** as the two debug plugs are alike: GP4's own pull-down on and its input off for 5 ms, then its input on, and read. High: the first processor's place, where a resistor of 10 kΩ holds it up. Low: the watch's. In the wrong one the program does nothing but say so. The input is off meanwhile because of E9.
 - **The first "go" since the board got its power counts only after both quick contacts have been seen at "stop".** One pin stuck at low would otherwise read as "go" for good, in both processors.
 - **The chip's own pull resistors stay off** on GP9 to GP13 of both, on the first processor's GP1 and on the watch's GP15.
+- **On a line where nothing is acknowledged for 100 ms, or fewer than half of the attempts in 100 ms succeed, the first processor stops sending.** It drops the frames that wait and tries one frame a second, for 5 ms at most, until one is acknowledged or it hears another. It starts can2040 anew at every try, as that gives up no single frame. It goes on listening and acknowledging meanwhile, or nobody could find out that the line is well again. The computer shows which line it is, and that a broken wire does this, or one that touches 48 V.
+  - Why: with a wire on 48 V it is the sending that heats. can2040 repeats a frame for ever. The CAN part would take up to 3.6 W and save itself only by switching off at 170 °C, again and again. With one try a second it takes 0.02 W on top of the 0.3 W that leak through it.
 - **When the first processor has no 3.3 V,** the watch reads every signal as "go". The gates are shut then by themselves.
 
 ## Tried at every start
@@ -125,7 +128,7 @@ Before a joint is switched on, in this order. For steps 3 to 6 the first process
 
 ## Copper
 
-Four layers, all parts on top. The first inner layer is the two grounds, the second the supplies: 3.3 V, and on the arm's side its own 5 V. The 5 V go to the converter and the lights by wide tracks. The holes are not filled, so the board's rules allow none in or at a small pad, where it would drink the solder. Small means under 1 mm; some pads of 1.15 mm and more have one. When the first board comes, look at the joints of C23 to C27, R18, R19, R27, R30, R39 and R42. Should the board ever be routed again, set that limit to 1.3 mm.
+Four layers, all parts on top. The first inner layer is the two grounds, the second the supplies: 3.3 V, and on the arm's side its own 5 V. The 5 V go to the converter and the lights by wide tracks. The holes are not filled, so the board's rules allow none in or at a small pad, where it would drink the solder. Small means under 1.3 mm.
 
 By hand come the converter and the two modules. The modules stand on pin strips no wider than 2.54 mm, 2.5 mm above the board, both alike, the strips' short ends down and the long ones cut off above: the ground runs through beneath them, a USB plug of any make clears the board, and the short row of pins lets each go in only one way round.
 

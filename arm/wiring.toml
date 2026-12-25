@@ -167,7 +167,7 @@ calls = ["J1", "J2", "J3"]
 twist = 18.0                # mm a turn, as every pair here
 from = "control board"      # behind the arm on the base plate
 before = 100.0              # mm of wire on the bench, instead of the way to the power box
-ends = ["120 Ω on the control board", "a plug with 120 Ω in J3's free CAN socket"]
+ends = ["120 Ω on the control board", "a plug with 120 Ω and a fuse in J3's free CAN socket"]
 plugs = ["GH 1.25"]
 [[line]]
 name = "CAN B"              # J4 to J6; passes the big joints by
@@ -178,7 +178,7 @@ calls = ["J4", "J5", "J6"]
 twist = 18.0
 from = "control board"
 before = 100.0
-ends = ["120 Ω on the control board", "a plug with 120 Ω in J6's free CAN socket"]
+ends = ["120 Ω on the control board", "a plug with 120 Ω and a fuse in J6's free CAN socket"]
 plugs = ["GH 1.25"]
 [[line]]
 name = "CAN C"              # our own boards: in and out at each T board by a latching plug, and it ends at the forearm board
