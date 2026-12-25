@@ -28,6 +28,7 @@ import planner  # noqa: E402
 import printer  # noqa: E402
 from bus_arm import Arm  # noqa: E402
 from bus_check import HOME as REST  # noqa: E402  (where the arm waits)
+import traced  # noqa: E402
 from control_board import Board  # noqa: E402
 
 LIFT = 30.0                                                     # mm the nozzle comes down onto the print, and goes up from it
@@ -217,4 +218,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    traced.run(main)

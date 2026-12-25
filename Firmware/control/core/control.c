@@ -134,7 +134,7 @@ static void set_up_ends(void) {
             return;
         }
     }
-    now.state = READY;
+    now.state = LOOKING;
     start_the_round();
 }
 
@@ -231,8 +231,8 @@ static void switch_on_further(void) {
             return;
         }
     }
-    if (gravity_waits() || !limits_in_force()) {
-        return;                                 // look_at_the_joints() knows how long the limits may take
+    if (!limits_in_force()) {
+        return;                                 // look_at_the_joints() knows how long that may take
     }
     now.waited = 0;
     if (++now.step < STEPS_ON) {
@@ -296,8 +296,12 @@ void control_cycle(void) {
             set_up_ends();
         }
         return;
+    case LOOKING:
     case READY:
         look_at_the_joints();
+        if (now.state == LOOKING && !gravity_waits()) {
+            now.state = READY;
+        }
         break;
     case SWITCHING_ON:
         look_at_the_joints();
@@ -352,14 +356,17 @@ bool control_set_up(void) {
     return true;
 }
 
-bool control_switch_on(void) {
+asked_t control_switch_on(bool weak) {
     if (now.state != READY) {
-        return false;
+        return ASKED_NOT_NOW;
     }
     for (int j = 0; j < JOINTS; j++) {
         if (!joints[j].seen) {
-            return false;
+            return ASKED_NOT_NOW;
         }
+    }
+    if (gravity_says() != ZERO_AGREES && !weak) {
+        return ASKED_IN_DOUBT;                  // the shoulder would be too weak to hold the arm in every pose
     }
     for (int j = 0; j < JOINTS; j++) {
         now.target[j] = joints[j].angle;        // it is told to stand where it stands, or it would run to its last target
@@ -373,7 +380,7 @@ bool control_switch_on(void) {
     now.state = SWITCHING_ON;
     now.step = now.waited = 0;
     now.word = SWITCH_ON[0].word;
-    return true;
+    return ASKED_DONE;
 }
 
 void control_stop(why_t why) {

@@ -18,6 +18,7 @@ import numpy as np
 from bus_arm import Arm, arm_model
 from bus_check import HOME, PULSES, ready, standing, swing, until
 from can_bus import Frame
+import traced
 from control_board import Board, Swing, build
 
 ON = 0x0F
@@ -178,7 +179,7 @@ def wrong_when_switched_on():
     for _ in range(3):
         board.firmware.control_set_up()
         arm.clock.run(1.0)
-        board.firmware.control_switch_on()
+        board.firmware.control_switch_on(False)
         arm.clock.run(1.0)
     out.append((standing(arm), f"the wrong leader sets the joints up and switches them on again, by itself: {'they stay on their brakes' if standing(arm) else 'THEY COME ON'}"))
     good_again = board.set_up() and board.switch_on()
@@ -329,4 +330,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    traced.run(main)

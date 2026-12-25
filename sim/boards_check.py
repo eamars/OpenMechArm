@@ -18,6 +18,7 @@ import numpy as np
 from bus_arm import Arm, arm_model
 from can_bus import Frame
 from bus_check import HOME, eased, ready, standing, swing, until
+import traced
 from control_board import Board, build, buses
 from watch_check import goes_wrong
 
@@ -47,6 +48,12 @@ def states(board):
 
 def why(board):
     return f"; the board: {board.why}" if board.why else ""
+
+
+def goes_without(board):
+    """Whether the arm can be switched on, and as it should: without one of the two boards that tell where the shoulder stands only weak, by a person's own command."""
+    told = all(s == "there" for s in states(board)[1:3])
+    return board.switch_on() if told else not board.switch_on() and board.state == "ready" and board.switch_on(weak=True)
 
 
 def beside_the_path(arm):
@@ -206,13 +213,14 @@ def falls_silent():
         good = took < 1.2 and beside < 0.05 and not any(m.fell for m in arm.motors) and about in words and words.endswith("does not answer any more") and (about or NAMES[0] not in words)
         if "control board" in name:
             good = took < 1.2 and beside < 0.05 and words.startswith("nothing gets through on CAN C")
-        without = board.set_up() and board.switch_on() and not board.why
+        without = board.set_up() and goes_without(board) and not board.why
+        weak = ", weak and only if a person asks for that," if "silent" in states(board)[1:3] else ""
         arm.clock.run(0.5)
         without = without and board.state == "on" and "silent" in states(board)
         mends(board)
         arm.clock.run(0.5)
         say(good and without and states(board) == ALL_THERE and board.state == "on",
-            f"{name}: the arm comes to a stand on its path, {beside:.3f} degrees beside it, and is on its brakes after {took:.2f} s; {words}. Set up again it goes without, and has it back when it answers")
+            f"{name}: the arm comes to a stand on its path, {beside:.3f} degrees beside it, and is on its brakes after {took:.2f} s; {words}. Set up again it goes without{weak} and has it back when it answers")
     arm, board = swinging()
     board.own[NAMES[1]]._does(0, 0)
     until(arm, lambda: standing(arm))
@@ -288,11 +296,11 @@ def not_ours():
     lost.ohms = 1_000_000
     arm.power(48.0)
     arm.clock.run(2.2)
-    good = board.set_up() and board.switch_on()
+    good = board.set_up() and goes_without(board)
     board.follow(swing)
     arm.clock.run(1.0)
     say(good and board.state == "on" and states(board) == ["other", "there", "silent", "there"] and board.link.felt["have"] == 0b1010 and kinds == {0x700, 0x580} and not lost.port.said and lost.lights[:3] in (LOOKS["fault"], (0, 0, 0)),
-        f"one with older firmware is not started, one without a resistor says nothing on the line and blinks red: the computer is told ({', '.join(states(board))}), and the arm goes without them{why(board)}")
+        f"one with older firmware is not started, one without a resistor says nothing on the line and blinks red: the computer is told ({', '.join(states(board))}), and a person can have the arm go without them, weak{why(board)}")
     arm = Arm(start=HOME)
     board = Board(arm)
     loose = board.own[NAMES[2]]
@@ -305,10 +313,10 @@ def not_ours():
     board = Board(arm, boards=False)
     arm.power(48.0)
     arm.clock.run(2.2)
-    good = board.set_up() and board.switch_on()
+    good = board.set_up() and not board.switch_on() and board.switch_on(weak=True)
     board.follow(swing)
     arm.clock.run(1.0)
-    say(good and board.state == "on" and board.tell().moves, f"with none of them on the line the arm goes as well{why(board)}")
+    say(good and board.state == "on" and board.tell().moves, f"with none of them on the line a person can switch the arm on, weak, and it goes{why(board)}")
 
 
 def too_hot():
@@ -432,4 +440,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    traced.run(main)

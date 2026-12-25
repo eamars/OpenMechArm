@@ -53,7 +53,9 @@ static asked_t do_it(const ask_message_t *ask) {
     case ASK_SET_UP:
         return control_set_up() ? ASKED_DONE : ASKED_NOT_NOW;
     case ASK_SWITCH_ON:
-        return control_switch_on() ? ASKED_DONE : ASKED_NOT_NOW;
+        return control_switch_on(false);
+    case ASK_SWITCH_ON_WEAK:
+        return control_switch_on(true);
     case ASK_TOOL:
         if (!control_tool(value, value[3])) {
             return ASKED_NOT_NOW;

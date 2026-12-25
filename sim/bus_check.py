@@ -20,6 +20,7 @@ from bus_arm import Arm, arm_model, buses
 from can_bus import Clock, Frame, Line
 from control_board import Board, build, c_int32, firmware, kinematics
 from eyou_joint import PULSES, Bench, Joint
+import traced
 
 # C, table 7-5, as printed: what is sent, what comes back. ".." = a figure that hangs on where the joint stands. Two of its answers are printed with a
 # slip (0x6061 read back as 60 60, an enabled PDO confirmed with a 01 too many); they stand here as the rest of the manual has them
@@ -453,4 +454,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    traced.run(main)

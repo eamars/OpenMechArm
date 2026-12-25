@@ -28,7 +28,7 @@ void control_frame(int line, const frame_t *frame);
 void control_sent(int line);
 
 bool control_set_up(void);                      // from ASLEEP, READY or STOPPED: this is also how a fault is reset. false: not now
-bool control_switch_on(void);                   // from READY only
+asked_t control_switch_on(bool weak);           // from READY only. ASKED_IN_DOUBT: gravity does not bear out where the shoulder says it stands. weak: a person wants it all the same
 void control_stop(why_t why);                   // always
 bool control_gates(bool yes);                   // no: nothing of this board reaches the lines. The watch tries this at every start. false: the arm is on
 bool control_tool(const int32_t *tip, int kind);        // the tool the paths are for from now on, 0 = none, and where its tip is, for the speed rule. What is left of a path is

@@ -5,7 +5,8 @@
     link.heard(bytes)                   with whatever comes in, whenever it comes; link.heard_watch(bytes) the same for the watch
     link.tick(now)                      every few milliseconds, with the time in seconds. Everything is sent from here
 
-    link.ask("set up")                  one thing at a time. link.answer is None until the board has answered
+    link.ask("set up")                  one thing at a time. link.answer is None until the board has answered; link.answer "in doubt" to "switch on": link.why says what a person has to do
+    link.switch_on_weak()               for a person at the arm, who has read that and taken the load off. Never for a job or a program
     link.plan_for("hotend", tip)        the tool the next paths are for, None = none, and where its tip is, seen from the tool face, mm. It has to be on the arm:
                                         link.tool says what is, link.tool_words the same for a person
     link.zero_words                     whether gravity bears out where the shoulder says it stands, for a person. "" when it does; else the arm is weak, and no job should run
@@ -264,7 +265,7 @@ class Link:
             no = self.says["no"][self.watch.report["no"]]
             if not (no == "nothing" or no == "restarted" and not own or no == "silent" and own):    # when a joint falls silent the leader says better why
                 return "the watch has shut the gates: " + self._words("no", no, self.watch.report["joint"])
-        return own
+        return own or (self.zero_words if self.state == "ready" else "")
 
     # ---- the wires
     def heard(self, data):
@@ -294,6 +295,16 @@ class Link:
 
     def ask(self, what, value=()):
         """"set up", "switch on", "stop", "tool power" with 1 or 0, or "pictures" with the beats between two."""
+        if what == "switch on weak":
+            raise ValueError("only a person switches the arm on weak: switch_on_weak()")
+        self._ask(what, value)
+
+    def switch_on_weak(self):
+        """Only when a person at the arm asks for it, after "switch on" was answered with "in doubt". The shoulder may have a wrong zero, so it gets half its torque, and
+        stretched out with a load the arm sinks."""
+        self._ask("switch on weak")
+
+    def _ask(self, what, value=()):
         self.says["ask"].index(what)
         self.answer, self._at = None, None
         if what == "set up" and self.watch:

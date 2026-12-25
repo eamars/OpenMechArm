@@ -19,6 +19,7 @@ from boards_check import NAMES, TEXT, beside_the_path, states, why
 from bus_arm import Arm, arm_model
 from bus_check import HOME, PULSES, standing, swing, until
 from can_bus import Frame
+import traced
 from control_board import Board, build, buses, link
 
 import job as jobs  # noqa: E402  (control_board.py knows the way to Software/)
@@ -418,4 +419,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    traced.run(main)

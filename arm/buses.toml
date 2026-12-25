@@ -48,7 +48,7 @@ rear_stop = -115.0          # degrees at which the rear stop's rings can touch a
 off = 12.0                  # thousandths of g a sensor reads beside the truth along each of its axes (LSM6DSV16X, datasheet, typical)
 agrees = 8.0                # degrees the joint may be beside what gravity says
 watch_agrees = 9.0          # the same for the watch, which looks for itself: a little more, so that it does not say no where the control board says yes
-wait = 1000                 # ms after the joints first say where they stand: if gravity has not been heard by then, the arm can be switched on without it, and stays weak
+wait = 1000                 # ms after the joints first say where they stand: if gravity has not been heard by then, only a person can switch the arm on, and it stays weak
 
 [motor_torque]              # N·m each type's motor is rated for, before the gear (spec sheet v1.15, page 2). A joint counts its current and its torque in shares of this
 PHU20H-90-101 = 0.85
@@ -475,7 +475,8 @@ fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["ask
 #          For the watch: how its pin tries them: 0 = stays low, 1 = stays high, 2 = changes, 3 = changes while the leader says no. It answers when it has seen what comes
 #          of it, and takes "set up" only after all four came out right. When it does not know the two sides to be apart, it finds that out first.
 #          Of "pictures": how many beats of [own] between two, 0 = none. Of "lock torque": 1 = J6 gets what the lock ring needs, for [push] lock_for at most and only
-#          while the arm stands; 0 = no more. As long as J6 has it, or still says so, only J6 can be sent anywhere: a path for the others waits
+#          while the arm stands; 0 = no more. "switch on weak" is for a person at the arm and nobody else, no job and no program: it is the only way to switch on an arm whose
+#          shoulder may have a wrong zero, and it may sink then ([zero]). As long as J6 has it, or still says so, only J6 can be sent anywhere: a path for the others waits
 # path     a number that belongs to this path alone, not 0. A path with a new number begins where the arm stands
 # reached  the point the arm is at, or has just passed. next = the one the board waits for
 # joint    which one `why` is about; one of our own boards, counted from 0, for "knock", "hot", "no warmth" and "board"; a line for "line"
@@ -488,15 +489,16 @@ fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["ask
 state = [
     "asleep",               # nothing is known of the joints
     "setting up",           # each joint's settings are written and read back
-    "ready",                # all six are as they have to be, on their brakes, and say where they stand
+    "looking",              # they say where they stand, and gravity is asked whether the shoulder is right: a quarter of a second, or [gravity] wait when a board does not answer
+    "ready",                # all six are as they have to be, on their brakes. With the shoulder's zero in doubt only "switch on weak" switches them on
     "switching on",
     "on",                   # the drives hold the arm, and follow a path when there is one
     "stopping",             # each joint slows down and shuts its brake
     "stopped",              # nothing moves until the joints are set up again, on purpose
 ]
 why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool", "limit", "zero"]
-ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque"]
-asked = ["done", "not now", "other arm", "unknown"]
+ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak"]
+asked = ["done", "not now", "other arm", "unknown", "in doubt"]
 path = ["taken", "full", "past a limit", "too fast", "not now", "untested", "other tool"]
 watch = ["shut", "trying", "yes"]       # the watch: its pin rests; the gates are being tried; its pin changes, and the gates are open
 no = ["nothing", "restarted", "asked", "off the path", "past a limit", "elsewhere", "left behind", "silent", "fault", "unwatched", "changed", "gates open", "gates shut",
@@ -571,9 +573,9 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 
 [zero]                      # what a person has to know of the joint that is looked at
 "not looked at" = ""
-"not known" = "nobody can tell yet whether {joint} stands where it says, as the {below} and the {above} have not both felt which way is down. Until then it stays weak: with a kilogram or more in hand the arm would sink when it is switched on stretched out, so take that off first"
+"not known" = "nobody can tell yet whether {joint} stands where it says, as the {below} and the {above} have not both felt which way is down. No job runs until they have. To move the arm meanwhile, take its load off, then switch it on weak: with a kilogram or more in hand and stretched out it would sink"
 "agrees" = ""
-"in doubt" = "{joint}'s zero is in doubt: the {below} and the {above} feel that it stands elsewhere than it says. No job runs until its zero pin has shown where zero is, and it stays weak: with a kilogram or more in hand the arm would sink when it is switched on stretched out, so take that off first"
+"in doubt" = "{joint}'s zero is in doubt: the {below} and the {above} feel that it stands elsewhere than it says. No job runs until its zero pin has shown where zero is. To move the arm there, take its load off, then switch it on weak: with a kilogram or more in hand and stretched out it would sink"
 
 [sides]                     # what a person has to know of the two sides
 "being tried" = "still finding out whether the computer's side is joined to the metal of the arm, 15 seconds at most"

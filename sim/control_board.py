@@ -302,9 +302,14 @@ class Board:
     def set_up(self):
         return self.ask("set up", most=KNOWN) and self._until(("ready", "stopped"), 5.0) == "ready"
 
-    def switch_on(self):
+    def switch_on(self, weak=False):
+        """weak: as a person at the arm would ask for it when the shoulder's zero is in doubt."""
         self.arm.clock.run(2 * self.period)                     # it has to have heard once where they stand
-        return self.ask("switch on") and self._until(("on", "stopped"), 5.0) == "on"
+        if weak:
+            self.link.switch_on_weak()
+        else:
+            self.link.ask("switch on")
+        return self._answered(2.0) and self._until(("on", "stopped"), 5.0) == "on"
 
     def stop(self):
         self.link.ask("stop")

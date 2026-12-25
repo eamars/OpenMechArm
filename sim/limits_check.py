@@ -14,12 +14,14 @@ import struct
 import sys
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 
 import numpy as np
 
 from bus_arm import Arm, arm_model, buses
 from bus_check import HOME, arm_now, ready, standing, until
 from control_board import Board, build, link
+import traced
 from own_boards import turned
 from watch_check import goes_wrong
 
@@ -374,11 +376,12 @@ def zero_is_wrong():
     small = [stands_at(HOME, zero)[1].link.zero == "agrees" for zero in (least, -least)]
     say(all(noticed) and all(small), f"a zero of J2 that is off by {sure:.0f} degrees, either way, by 90 or by half a turn is always noticed, however the boards sit; one by {least:.0f} never")
     arm, board = stands_at(HOME, sure + 5.0)
-    rows, goes_on = seen(arm, SHOULDER), board.switch_on()
+    rows, first = seen(arm, SHOULDER), board.switch_on()
+    goes_on = not first and board.state == "ready" and board.switch_on(weak=True)
     goes(board, arm_now(board) + [0, 15.0, 0, 0, 0, 0], 0.3)
     moved = there(board)
     in_front = arm_now(board)[SHOULDER] > FRONT
-    say(goes_on and moved and in_front and max(back for _, back, _ in rows) < 1.02 * LOW, f"with it J2 can be moved, to look for the zero pin, and never may lift with more than {max(back for _, back, _ in rows):.0f} N·m, also where it takes itself to be in front")
+    say(goes_on and moved and in_front and max(back for _, back, _ in rows) < 1.02 * LOW, f"with it a person can switch the arm on weak and move J2, to look for the zero pin. It never may lift with more than {max(back for _, back, _ in rows):.0f} N·m, also where it takes itself to be in front")
     with tempfile.TemporaryDirectory() as folder:
         jobs.Job.kept(folder, link.Path_(planner.pulses(planner.way(arm_now(board), HOME, 0.3)), tested=True))
         runner = jobs.Runner(board.link, folder, lambda *_: None)
@@ -398,10 +401,41 @@ def zero_is_wrong():
     say(board.set_up() and until(arm, lambda: board.link.zero == "agrees", 1.0) < 0.5 and not board.link.zero_words and board.switch_on(), "its zero put right and the arm set up again, all is well")
 
 
+def first_command_refuses():
+    stretched = np.array([0.0, -15.0, 0, 0, 0, 0])
+    load = '<geom name="load" type="sphere" size="0.03" pos="0 0 0.06" mass="2"/>'
+    for what in ("a wrong zero", "a board that says nothing"):
+        arm = Arm(start=stretched, tool=load)
+        arm.motors[SHOULDER].zero = np.radians(20.0 if what == "a wrong zero" else 0.0)
+        board = Board(arm)
+        board.own[DOWN["above"]["name"]].alive = what == "a wrong zero"
+        arm.power(48.0)
+        arm.clock.run(2.2)
+        good, how = board.set_up(), []
+        arm.clock.every(0.001, lambda: how.append(all(m.how == "held" for m in arm.motors)))
+        refused = not board.switch_on() and board.link.answer == "in doubt" and board.state == "ready"
+        arm.clock.run(1.0)
+        say(good and refused and all(how) and np.abs(arm.angles() - stretched).max() < 0.05 and "take its load off" in board.why,
+            f"stretched out with 2 kg and {what}: \"switch on\" leaves every brake shut, and nothing sinks; {board.why}")
+    with tempfile.TemporaryDirectory() as folder:
+        jobs.Job.kept(folder, link.Path_(np.array([planner.pulses(stretched)] * 100), tested=True))
+        runner = jobs.Runner(board.link, folder, lambda *_: None)
+        for _ in range(200):
+            runner.tick()
+            arm.clock.run(0.005)
+    try:
+        board.link.ask("switch on weak")
+        asks = True
+    except ValueError:
+        asks = False
+    say(board.state == "ready" and all(how) and not asks and "take its load off" in runner.says and "weak" not in Path(jobs.__file__).read_text(encoding="utf-8"),
+        "a job leaves it at that and says the same: it has no way to switch the arm on weak")
+
+
 def weak_arm_holds():
     stretched = np.array([0.0, -15.0, 0, 0, 0, 0])
     arm, board = stands_at(stretched, -20.0, tool='<geom name="load" type="sphere" size="0.03" pos="0 0 0.06" mass="0.5"/>')
-    good = board.link.zero == "in doubt" and board.switch_on()
+    good = board.link.zero == "in doubt" and board.switch_on(weak=True)
     arm.clock.run(1.0)
     say(good and board.state == "on" and np.abs(arm.angles() - stretched).max() < 0.2, f"weak as it is then, the arm holds itself stretched out with half a kilogram in hand{'; ' + board.why if board.why else ''}")
 
@@ -419,14 +453,13 @@ def gravity_comes_late():
     board = Board(arm)
     arm.power(48.0)
     arm.clock.run(2.2)
-    until_ = [np.inf]
-    loses(board, "controller", lambda: arm.clock.now < until_[0])
-    good = board.set_up()
-    until_[0] = arm.clock.now + 0.45
-    good = good and board.switch_on()
+    looks = []
+    arm.clock.every(0.001, lambda: looks.append(arm.clock.now) if not looks and board.state == "looking" else None)
+    loses(board, "controller", lambda: not looks or arm.clock.now < looks[0] + 0.45)
+    good = board.set_up() and board.switch_on()
     arm.clock.run(0.3)
     say(good and board.state == "on" and np.abs(arm.angles() - stretched).max() < 0.2,
-        f"stretched out with 2 kg, and gravity is heard late: the arm waits for that before it is switched on, and does not sink{'; ' + board.why if board.why else ''}")
+        f"stretched out with 2 kg, and gravity is heard late: it is not ready before that, and does not sink when it is switched on{'; ' + board.why if board.why else ''}")
 
 
 def nobody_feels():
@@ -436,11 +469,10 @@ def nobody_feels():
     one.alive = False
     arm.power(48.0)
     arm.clock.run(2.2)
-    board.set_up()
     began = arm.clock.now
-    on_ = board.switch_on()
-    say(on_ and arm.clock.now - began < 2.5 and about(may(arm, SHOULDER)[0], LOW) and "nobody can tell yet" in board.link.zero_words,
-        f"without one of the two boards the arm is switched on after {arm.clock.now - began:.1f} s, and J2 stays at {may(arm, SHOULDER)[0]:.0f} N·m: {board.link.zero_words}")
+    good = board.set_up()
+    took = arm.clock.now - began
+    say(good and took < 2.5 and board.switch_on(weak=True) and about(may(arm, SHOULDER)[0], LOW), f"without one of the two boards the arm is ready after {took:.1f} s. Switched on weak, J2 stays at {may(arm, SHOULDER)[0]:.0f} N·m")
     one.alive = True
     agreed = []
     arm.clock.every(0.001, lambda: agreed.append(arm.clock.now) if not agreed and board.link.zero == "agrees" else None)
@@ -467,7 +499,7 @@ def link_slips():
 def leader_minds_no_gravity():
     for moves, name in ((False, "stands"), (True, "sets off")):
         arm, board = stands_at(HOME, 20.0)
-        good = board.switch_on()
+        good = board.switch_on(weak=True)
         here = arm_now(board)
         follows(board, here + [0, 25.0 * moves, 0, 0, 0, 0], 0.95, after=0.5)
         arm.clock.run(0.45)
@@ -477,7 +509,7 @@ def leader_minds_no_gravity():
             f"J2's zero is wrong, and the leader gives it its {HIGH:.0f} N·m all the same and {name}: the watch stops the arm after {took:.2f} s, {abs(was - here[SHOULDER] + 20.0):.1f} degrees on; {board.why}")
 
 
-CHECKS = (gravity_agrees, zero_is_wrong, weak_arm_holds, gravity_comes_late, nobody_feels, link_slips, leader_minds_no_gravity, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
+CHECKS = (gravity_agrees, zero_is_wrong, first_command_refuses, weak_arm_holds, gravity_comes_late, nobody_feels, link_slips, leader_minds_no_gravity, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
 
 
 def found(k):
@@ -502,4 +534,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    traced.run(main)
