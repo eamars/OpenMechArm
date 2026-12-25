@@ -241,7 +241,7 @@ def scene_xml(extra_world="", skin="seen", tools=PRINTING, plate=True, extra="")
     assets = [a for a in dict.fromkeys(assets) if not a.startswith(('<mesh name="tool_plate"', '<mesh name="gripper_tool_plate"'))]        # the drawn one is shown instead
     stands = [*HOLDERS["at"], HOLDERS["on_base"]] if plate else tools
     world = (printer.world_xml() if plate else "") + "".join(map(holder_xml, stands)) + "\n".join(bench) + loose + extra_world
-    lines = arm_model.build_xml(world=world, extra=extra, skin=skin, fitted=(CAMERA,)).splitlines()
+    lines = arm_model.build_xml(world=world, extra=extra, skin=skin, fitted=arm_model.bought.AS_DRAWN).splitlines()
     # the lock ring turns by itself here
     of_ring = lambda line: line.lstrip().startswith(('<geom name="lock ring"', '<geom name="lock ring, piece'))
     ring, lines = [line.replace(f'rgba="{arm_model.METAL}"', f'rgba="{STEEL}"') for line in lines if of_ring(line)], [line for line in lines if not of_ring(line)]
