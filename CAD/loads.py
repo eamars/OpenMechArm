@@ -55,9 +55,9 @@ HOLD = {("J1", "ring"): "base joint to top plate", ("J1", "output"): "shoulder b
         ("J4", "ring"): "J4 to end wall", ("J4", "output"): "wrist bracket 1 to J4",
         ("J5", "ring"): "J5 to wrist bracket 1", ("J5", "output"): "wrist bracket 2 to J5",
         ("J6", "ring"): "J6 to wrist bracket 2", ("J6", "output"): "tool flange to J6"}
-ASKED = 1.3          # times stronger than the load, everywhere
+ASKED = 1.3          # times stronger than the load, everywhere; with a screw missing, a second fault beside the runaway, ASKED_MISSING
 # the ring at a hard stop, each case judged: how much less the screws of one half pull than on average, and the other half more; how many screws are missing
-MISSING = ", one screw missing"
+MISSING, ASKED_MISSING = ", one screw missing", 1.1
 HARD_CASES = {"": (0.0, 0), ", its screws' pull uneven by a quarter": (0.25, 0), MISSING: (0.0, 1)}
 SCREW_YIELD, M8_CORE = 1080.0, 6.47     # MPa, class 12.9; mm, an M8 thread's core
 
@@ -86,6 +86,10 @@ def ring_holds(n, r, grip, hits, uneven=0.0, missing=0):
     torque, push = np.array(hits, float).T[:, :, None]
     stands = (takes / (torque + push * off)).min(axis=1)
     return float(stands.min()), int(stands.argmin())
+
+
+def asked(what):
+    return ASKED_MISSING if MISSING in what else ASKED
 
 
 def at_a_stop(joint, hits):
@@ -237,8 +241,8 @@ def main() -> int:
         margin = margins[f"{part}, {what}"] = capacity / demand
         print(f"  {part:<18} {what:<68} {demand:7.1f} of {capacity:7.1f} {unit:<4} x{margin:.2f}")
 
-    weak = [what for what, margin in margins.items() if margin < ASKED]
-    print("\nVerdict:", "pass, every part carries its joint's limit" if not weak else f"FAIL, less than x{ASKED:g} left: {'; '.join(weak)}",
+    weak = [what for what, margin in margins.items() if margin < asked(what)]
+    print("\nVerdict:", "pass, every part carries its joint's limit" if not weak else f"FAIL, less than x{ASKED:g} left, or x{ASKED_MISSING:g} with a screw missing: {'; '.join(weak)}",
           f"(smallest margin x{min(margins.values()):.2f})")
     return int(bool(weak))
 

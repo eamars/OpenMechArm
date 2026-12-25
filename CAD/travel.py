@@ -11,7 +11,7 @@ how it moves in the bores, and wires against wires, is in arm/wiring.py.
 The other joints have to be free up to their limits, and nothing may come nearer than half a millimetre there. They have no ring. Where
 metal meets metal within 20 degrees past such a joint's limit (J5: its two brackets), that has to be 2 degrees or more past the limit too,
 and a runaway into it at the speed the drive is limited to may not overload the joint's gear or its bearing (sim/dynamics.py, metal_hit), nor move it under its
-screws (loads.py, at_a_stop; with a screw missing it is only said).
+screws (loads.py, at_a_stop).
 Inside the limits the arm can still touch itself in mixed poses: the simulator tests every pose it uses for that.
 """
 
@@ -288,10 +288,9 @@ def main() -> int:
                 hit = (f", but {what} meet at {sign * angle:+.1f}°, metal on metal, {lever:.0f} mm from the axis: a runaway at {joint['speed_limit']:.0f}°/s winds its "
                        f"gear to {gear:.0f} of {joint['spec']['momentary_torque']:.0f} N·m and presses its bearing sideways with {force:.0f} of {joint['spec']['radial_load']:.0f} N")
                 screws = {what: stands / twist for what, twist, stands in loads.at_a_stop(name, [(gear, force)])}
-                least = min((v, k) for k, v in screws.items() if loads.MISSING not in k)
-                hit += f"; {least[1]}: x{least[0]:.2f}; not judged, as no stop is there: one screw missing, x{min(v for k, v in screws.items() if loads.MISSING in k):.2f}"
-                if least[0] < loads.ASKED:
-                    wrong.append(f"a runaway into the metal is too much for its screws, less than x{loads.ASKED:g}")
+                hit += "".join(f"; {k}: x{v:.2f}" for v, k in sorted((v, k) for k, v in screws.items())[:2])
+                if weak := [k for k, v in screws.items() if v < loads.asked(k)]:
+                    wrong.append(f"a runaway into the metal is too much for its screws, less than x{loads.ASKED:g} or, with one missing, x{loads.ASKED_MISSING:g}: {'; '.join(weak)}")
                 if angle < limit + PAST:
                     wrong.append(f"metal meets less than {PAST:.0f}° past the limit")
                 if gear > joint["spec"]["momentary_torque"] or force > joint["spec"]["radial_load"]:
