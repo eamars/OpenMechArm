@@ -39,9 +39,9 @@ The circuit is in [`electrics.md`](electrics.md). `python sim/stop.py` breaks ea
 - **After a stop, five seconds before reset.** The supply empties itself in that time.
 - **The controller stops all joints when any one reports a fault or goes silent.** A broken safety wire only stops the joints behind the break.
 - **Our own boards on the arm can ask for a stop too** (in simulation: `python sim/boards_check.py`). None of the stops above hangs on them, and the arm can be set up without one that is missing.
-  - A knock of 1 g or more while the arm moves stops it at once. If the controller's first processor drives on, the second shuts the joints' lines 50 ms later.
-  - A sensor at 70 °C or more, or a board silent for 0.3 s, brings the arm to a stand on its path, then onto its brakes.
-  - Both limits are first values, for the bench to settle. They stand in `arm/buses.toml`, "own".
+  - A knock while the arm moves, 50 mm/s of speed lost within 8 ms at one of the boards, stops it at once. Speed and not g: a hard thing touched slowly on purpose gives up to 1.6 g. If the controller's first processor drives on, the second shuts the joints' lines 50 ms later.
+  - A sensor at 70 °C or more, a sensor that breaks, or a board silent for 0.3 s, brings the arm to a stand on its path, then onto its brakes. Set up again, the arm goes without a broken sensor, and the computer keeps showing it.
+  - These limits are first values, for the bench to settle. They stand in `arm/buses.toml`, "own".
 
 ## The 48 V line
 
