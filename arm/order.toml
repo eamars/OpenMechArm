@@ -30,6 +30,9 @@ adds = []
 [[step]]
 do = "With our own boards, the control board's handwork. Three short straight wires onto the debug pads under each module, at its USB end. The pin strips, 9, 9 and 5 pins for each module, into the board with their short ends down; the module onto the long ends, lowered so that its three wires find their holes. Soldered from below, the long ends cut off above. The converter upright on its one row of pins, soldered too. The foam pad under the place of the watching module's USB plug. Then the board is tried, here on the bench"
 adds = []
+[[step]]
+do = "With our own boards, the converter's small board. First its own wires onto it: two thick ones with ring lugs, and the cable with the 6-pin plug. Then the board from above onto the converter's nine pins, between the four screw holes, and soldered on. This is done here and not on the arm, whose metal would draw the heat out of the pins. Then converter and forearm board are tried together, here on the bench"
+adds = []
 
 [[step]]
 do = "Onto the base plate from below: the four posts, and at the rear corner the two thinner ones for the touch probe's holder, each with an M8 x 25, thread glue on it, 12 N·m. Once the plate is on the bench no key gets there"
@@ -119,7 +122,7 @@ do = "The elbow's stop disc, 70 mm wide, over the end of its screw, glued to the
 adds = ["stop ring 4", "forearm"]
 screws = ["forearm to elbow joint"]
 [[step]]
-do = "On the forearm's bar: the converter on its heat pad, with what is soldered to its pins, its four screws without washers, the clamp, the earth lug"
+do = "On the forearm's bar: the converter on its heat pad, its small board already on its pins, its four screws without washers beside that board, the clamp, the earth lug"
 adds = ["converter", "forearm board, at the converter's pins", "wire clamp, forearm", "wire clamp, forearm, arm", "wire clamp, forearm, wrist end", "earth lug, forearm"]
 [[step]]
 apart = "wrist"
@@ -186,7 +189,7 @@ do = "On the forearm: the plugs into J4's first sockets. The wires out of J4 and
 adds = ["J4 plug, power", "J4 plug, CAN", "J4 plug, safety", "wires, power to J4",
         "wires, through the elbow joint", "wires, elbow joint to forearm board", "wires, forearm board to J4 and through it"]
 [[step]]
-do = "The forearm board on its standoffs over all of it, with everything that ends on it"
+do = "The forearm board over all of it. Its four standoffs into the bar, thread glue on their studs; the board onto them with four M3 x 10. The wires from the converter's small board come up beside it. Then six ring lugs, all of them 48 V, each under an M3 x 6 with thread glue: the trunk that comes in, the wires on to the wrist, those to the converter, plus and minus each. All 24 V are on the two power plugs, which latch: 6 pins from the converter, 4 to the tool. Then the small plugs. The three fuses stay in reach on its upper side"
 adds = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4", "forearm board", "forearm board, ear 1", "forearm board, ear 2"]
 [[step]]
 do = "On the upper arm's outer face, with our own boards first two temperature sensors glued to the bar, one at each end: together they tell its length as it warms. Then the clamp, the earth lug, the wires between the two rows of threads, the elbow's T beside them. J3's plugs and its tap, the clamp on its back: one printed piece with its bridge, two screws in the arm"

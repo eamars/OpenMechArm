@@ -109,7 +109,7 @@ The order is in [`arm/order.toml`](../arm/order.toml); `python CAD/order.py` pri
 |---|---|---|
 | The base's T board stands on two printed spacers, 4 mm high | They go under it in the step at the base plate, two M3 x 10 through both | Their drawing (mechanical) |
 | A Jetson in a box behind the base | A step of its own after the control board, with its cables: power, network, one to the UPS, one to each of the six cameras, two to the control board. The small computer on the bench goes | Its place and how it is fixed (mechanical) |
-| The forearm board, with a processor and fuses | Programmed first, as the control board. How the converter's pins reach it decides whether the converter or the board goes on first | Its shape and that joint (electronics) |
+| The forearm board, with a processor and fuses | Its steps are written. The converter goes on first, its small board soldered on at the bench | Which edges its plugs are on, how its processor gets its first firmware (electronics) |
 | The gripper's board | Programmed first, as the others. Which of its plugs takes the tool plate's wires and which the motor's | The board (electronics) |
 | Lights and fans | Each T board drives a fan and a row of lights. Each lit piece of skin is plugged in before it closes | Their places, with the skin (mechanical) |
 | No slip ring at any joint | The three slip ring things leave the step at the base plate | Out of `arm/bought.toml` (mechanical) |
