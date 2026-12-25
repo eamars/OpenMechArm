@@ -1495,17 +1495,17 @@ name = "gripper, wires"      # from the tool plate's slot to the board. A holder
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-wire = [[-32.04, -18.5, 3.0], [-44.3, -23.27, 5.5], [-49.7, -22.92, 12.0], [-49.06, -26.02, 19.5], [-32.0, -40.9, 26.3]]
-thick = 5.5
-per_metre = 40.0
+wire = [[-30.4, -21.3, 2.2], [-37.0, -24.9, 3.2], [-44.0, -26.0, 6.5], [-49.0, -24.2, 12.0], [-48.5, -26.5, 19.5], [-37.0, -39.2, 24.9]]
+thick = 3.0
+per_metre = 9.0
 [[shape]]
-name = "gripper, wires, to the motor"
+name = "gripper, wires, to the motor"       # from the slot as well: 2 x 18 AWG and 2 thin ones. A tie on the body beside the slot holds both
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-wire = [[-50.47, 0.02, 12.75], [-56.0, 0.0, 12.75], [-56.53, -6.08, 21.0], [-53.63, -17.11, 30.0], [-32.0, -40.9, 38.7]]
-thick = 5.5
-per_metre = 40.0
+wire = [[-32.7, -17.4, 4.0], [-37.0, -20.0, 5.5], [-46.0, -20.5, 9.5], [-54.0, -13.5, 12.0], [-56.5, -5.0, 12.75], [-50.47, 0.0, 12.75]]
+thick = 6.0
+per_metre = 36.0
 [[shape]]
 name = "gripper, body"      # with the pinion in it, its inserts and screws
 on = "J6"
@@ -1591,25 +1591,20 @@ frame = "gripper"
 box = [[-15.0, -45.0, 65.94], [-6.0, 45.0, 72.44]]
 mass = 0.0342
 [[shape]]
-name = "gripper, board"      # with its parts, on two M3 x 10. Not drawn yet: 25 x 40 mm with 8 mm of parts is what is kept for it
+name = "gripper, board"      # drawn (Hardware/boards/gripper-board), on two M3 x 10; the box is the room it stays in
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-box = [[-20.0, -44.9, 20.0], [20.0, -32.3, 45.0]]
+box = [[-24.0, -43.0, 18.5], [24.0, -35.3, 45.0]]
+board = "gripper-board"
 mass = 0.012
 [[shape]]
-name = "gripper, board, plug in"      # room for it and the first bend of its wires, not a plug that is chosen
+name = "gripper, board, plug in"      # JST GH, 4 pins, with the first bend of its wires
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-box = [[-35.0, -44.9, 20.5], [-20.0, -35.3, 32.0]]
-mass = 0.002
-[[shape]]
-name = "gripper, board, plug to the motor"
-on = "J6"
-fitted = "gripper"
-frame = "gripper"
-box = [[-35.0, -44.9, 33.0], [-20.0, -35.3, 44.5]]
+box = [[-37.0, -42.0, 19.5], [-24.0, -36.5, 30.5]]
+board = "gripper-board"
 mass = 0.002
 [[shape]]
 name = "gripper, finger +"      # printed in one piece with all that follows down to its rack; with its rubber

@@ -95,8 +95,8 @@ SPRING_PLUG = BED - 7.0                 # the jaw's plastic round that screw beg
 SLIT = 1.6                          # in the post, for the spring's loop
 POST = (BED + 0.8, 37.55)           # the post that holds a spring's far end, outside the rack; the rack runs between it and the body
 BAR = (46.54, TOP - 12.0)           # what joins it to the body, under the rack: printed as a bridge of 11 mm
-BOARD = (40.0, 25.0, 1.6, 8.0, 3.0)         # the gripper's board: wide, high, thick, its parts in front and behind. Electronics has none drawn yet
-BOARD_LOW = 20.0                    # its lower edge, beside the motor. The holder's plate is out of the way from 13 on
+BOARD = (48.0, 26.0, 1.6, 5.0, 3.0)         # the gripper's board (Hardware/boards/gripper-board): wide, high, thick, its parts in front, and how far it stands off the tongue
+BOARD_LOW = 19.0                    # its lower edge, beside the motor. The holder's plate is out of the way from 13 on
 TONGUE = (MOTOR_D / 2 + 1.0, MOTOR_D / 2 + 3.8)     # the body's tongue that holds it, from the axis: 1 mm off the motor, 2.8 thick where it is thinnest
 TONGUE_END = TOP - 46.0
 BOARD_SCREWS = [(13.5, 32.5), (-13.5, 32.5)]        # M3 x 10 into two ribs that keep the board's back free: x, z
@@ -323,11 +323,10 @@ def spring(s_=0.0):
 
 
 def board():
-    """The gripper's board with its parts, as a block: electronics draws it."""
+    """The gripper's board with its parts, as a block."""
     s, back = pf.Solid(), -TONGUE[1] - BOARD[4]
     wide, high, thick, front, _ = BOARD
     s.add_box([-wide / 2, back - thick - front, BOARD_LOW], [wide / 2, back, BOARD_LOW + high])
-    s.add_box([-HALF + 6.6, back, BOARD_LOW + 1], [HALF - 6.6, back + 2.9, BOARD_LOW + high - 1])
     for x, z in BOARD_SCREWS:
         s.cut_cyl([x, back + 1, z], [x, back - 20, z], 3.2)
         s.cut_cyl([x, back - thick, z], [x, back - 20, z], 6.5)

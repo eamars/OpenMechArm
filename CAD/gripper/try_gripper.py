@@ -18,6 +18,7 @@ import outside  # noqa: E402
 import bought  # noqa: E402
 import gripper_fusion as g  # noqa: E402
 import numpy as np  # noqa: E402
+import order  # noqa: E402
 import stamp  # noqa: E402
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common, BRepAlgoAPI_Cut  # noqa: E402
 from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform  # noqa: E402
@@ -67,7 +68,9 @@ def tool_plate():
 def pieces(s):
     """Everything at one opening: name -> shape."""
     turn = math.degrees(s / g.PITCH_R)
-    out = {"tool plate": tool_plate(), "motor": g.motor(turn).shape(), "motor plug": g.motor_plug().shape(), "body": g.body().shape(), "pinion": g.pinion(turn).shape(),
+    pad = outside.Solid()
+    pad.add_cyl([0, 0, 1.0], [0, 0, 2.0], 39.6)             # as in arm/bought.toml
+    out = {"tool plate": tool_plate(), "pad board": pad.shape(), "motor": g.motor(turn).shape(), "motor plug": g.motor_plug().shape(), "body": g.body().shape(), "pinion": g.pinion(turn).shape(),
            "rail +": g.rail(1).shape(), "rail -": g.rail(-1).shape(), "board": g.board().shape()}
     jaw = {"jaw": g.jaw().shape(), "carriage": g.carriage().shape(), "rubber": g.rubber().shape()}
     for i, a in enumerate(g.jaw_screws()):
@@ -123,8 +126,9 @@ def key_ways():
     """For each screw: what stands in the way of its head and of a straight key (2.5 across its flats, so 2.9 round) at the step where it goes in.
     What is on already, and where the jaws stand then: (screws, what is on, each jaw's way from closed)."""
     f, p = g.fixed_screws(), g.pinion_screws()
+    first = ["tool plate"] + ["pad board"] * ("pad board" in order.there(("tool plate", "pad board", "gripper, motor"), "gripper, motor", before=True))      # it covers these screws
     on = ["tool plate", "motor", "motor plug"]
-    steps = [("motor to the tool plate", f[:4], ["tool plate"], 0.0), ("pinion", p, on, 0.0), ("body", f[4:8], on + ["pinion", "body"], 0.0), ("stops", f[12:14], on + ["body"], 0.0)]
+    steps = [("motor to the tool plate", f[:4], first, 0.0), ("pinion", p, on, 0.0), ("body", f[4:8], on + ["pinion", "body"], 0.0), ("stops", f[12:14], on + ["body"], 0.0)]
     on = on + ["pinion", "body"]
     steps += [("rails, one end", [f[8], f[11]], on + ["rail +", "rail -", "carriage +", "carriage -"], 0.0), ("rails, the other end", [f[9], f[10]], on + ["rail +", "rail -", "carriage +", "carriage -"], 43.0)]
     on = on + ["rail +", "rail -", "carriage +", "carriage -"]
