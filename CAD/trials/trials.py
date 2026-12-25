@@ -26,6 +26,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1] / "sim")]
 import outside  # noqa: E402
+import looked  # noqa: E402
 import machining  # noqa: E402
 import mill  # noqa: E402
 
@@ -163,6 +164,10 @@ def draw():
     with ProcessPoolExecutor(8) as pool:
         done = list(pool.map(one, [*(("part", n) for n in outside.NAMES), *(("skin", n) for n in outside.kf.SECTIONS)]))
     new, all_ = ([f for d in done for f in d[k]] for k in (0, 1))
+    left = looked.Looked("drawn", looked.steps())
+    left.at(*all_)
+    if left.missing():
+        raise SystemExit("\n".join(left.missing()))
     stamp.write(all_)
     print(f"\nnew: {', '.join(new) or 'none'}; the other {len(all_) - len(new)} files came out as they were. Now run python CAD/bought/write_steps.py and python check.py")
 

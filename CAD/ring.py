@@ -29,6 +29,7 @@ sys.path[:0] = [p for p in (str(HERE), str(HERE.parent / "arm")) if p not in sys
 import dims as D  # noqa: E402
 import fea  # noqa: E402
 import mounts  # noqa: E402
+from looked import until  # noqa: E402
 
 E, NU = 206000.0, 0.3           # steel
 FILE = HERE / "wrist" / "lock-ring.step"
@@ -95,7 +96,7 @@ class Ring:
         head, hub = np.concatenate(heads), np.where(self.away < D.RING_BORE / 2 + .02)[0]
         radial = (x[hub] - self.middle)[:, 1:] / self.away[hub][:, None]
         on_head, on_hub = np.ones(len(head), bool), np.ones(len(hub), bool) if push else np.zeros(len(hub), bool)
-        for _ in range(25):
+        for _ in until("the ring touches where it is pressed, and only there", 25):
             h, r = hub[on_hub], radial[on_hub]
             rows, cols, vals = [3 * head[on_head]], [3 * head[on_head]], [np.full(on_head.sum(), 1e7)]
             for i in range(2):

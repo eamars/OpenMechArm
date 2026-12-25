@@ -26,6 +26,7 @@ from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 
 import dims
+import looked
 import solids
 from screws import HEAD_HIGH
 import travel
@@ -115,11 +116,13 @@ def held(items, around):
         left = [q for q in left if q not in new]
 
 
-def mount(items):
+def mount(fitted, items):
     """Whether the lock ring lets a tool go when it is open, and holds it when it is shut."""
     own = [(s["name"], pieces[0]) for s, pieces in items if "shoulder screw" in s["name"]]
-    if not own:
+    if not travel.TOOLS & set(fitted):
         return []
+    if (heads := sum(n.endswith("head") for n, _ in own)) != 3:
+        return [f"the tool has {heads} shoulder screws for the lock ring, not three"]
     parts, j6 = solids.parts(), solids.joints()["J6"]
     flange, ring = parts["tool flange"], parts["lock ring"]
     metal = [(n, s, bound(s)) for n, s in (("the tool flange", flange), ("the open lock ring", travel.turned(ring, j6, -dims.MOUNT_TURN)))]
@@ -159,7 +162,7 @@ def sight(fitted, items, around):
 
 
 def edges(_):
-    """Sharp edges of the metal that a wire lies against: list of sentences."""
+    """Sharp edges of the metal that a wire lies against: list of sentences, and the names of the wires."""
     metal = [(n, e, bound(e), sharp) for n, s in solids.parts().items() if not n.endswith("cover") for e, _, sharp in solids.Probe(s).outside_edges(SHARP)]
     wrong, seen = [], set()
     for fitted in bought_items.FITTINGS:
@@ -179,11 +182,11 @@ def edges(_):
                                 near.append((x.Value(), f"{q.X():.0f}, {q.Y():.0f}, {q.Z():.0f}"))
                 if near:
                     wrong.append(f"{s['name']} lies against a sharp edge of the {n}, near {min(near)[1]}")
-    return wrong
+    return wrong, seen
 
 
 def place(fitted):
-    """Overlaps, the tool mount, heat and sight with this fitted: a list of sentences."""
+    """Overlaps, the tool mount, heat and sight with this fitted: a list of sentences, and the names of all that was looked at."""
     around, items, wrong = fixed(), solids.bought(fitted), []
     together = {frozenset(p) for p in TOGETHER}
     for i, (s, pieces) in enumerate(items):
@@ -213,7 +216,7 @@ def place(fitted):
                 d = s["hot"] if reach.IsOut(bound(o)) else BRepExtrema_DistShapeShape(solid, o).Value()
                 if d < s["hot"]:
                     wrong.append(f"{s['name']} gets hot and is {d:.1f} mm from {n}; it needs {s['hot']:.0f}")
-    return wrong + held(items, around) + mount(items) + sight(fitted, items, around)
+    return wrong + held(items, around) + mount(fitted, items) + sight(fitted, items, around), {s["name"] for s, _ in items}
 
 
 def plugs():
@@ -249,7 +252,13 @@ def main() -> int:
     bad = 0
     with ProcessPoolExecutor(6) as pool:
         later, seen, sharp = pool.submit(plug_list, 0), set(), pool.submit(edges, 0)
-        for fitted, wrong in zip(bought_items.FITTINGS, pool.map(place, bought_items.FITTINGS)):
+        placed, out, along = (looked.Looked(what, wanted) for what, wanted in (("has its place", looked.things()), (
+            "comes out of its socket", [n for n in looked.things(" plug, ") if n.split()[0] in looked.joints()]), ("lies on no sharp edge", looked.things("wires"))))
+        sees = looked.Looked("the wrist camera sees its work", looked.tools(), {"touch probe": "it finds things by touch"})
+        for fitted, (wrong, names) in zip(bought_items.FITTINGS, pool.map(place, bought_items.FITTINGS)):
+            placed.at(*names)
+            if "wired camera" in fitted:
+                sees.at(*set(SEE) & set(fitted))
             new = [w for w in wrong if w not in seen]       # each fault once, where it first shows
             seen |= set(wrong)
             bad += len(new)
@@ -261,9 +270,13 @@ def main() -> int:
         print(f"  {'FAIL' if faults else 'pass'}  {len(found)} plugs come out, and their wires have room")
         for n, w in faults:
             print(f"        FAIL  {n}: {w}")
-        bad += len(faults) + len(sharp.result())
-        print(f"  {'FAIL' if sharp.result() else 'pass'}  no wire lies against a sharp edge")
-        for w in sharp.result():
+        on_edges, wires = sharp.result()
+        print(f"  {'FAIL' if on_edges else 'pass'}  no wire lies against a sharp edge")
+        out.at(*(n for n, _ in found))
+        along.at(*wires)
+        passed_by = [w for one in (placed, out, along, sees) for w in one.missing()]
+        bad += len(faults) + len(on_edges) + len(passed_by)
+        for w in on_edges + passed_by:
             print(f"        FAIL  {w}")
     print("Verdict:", f"FAIL, {bad}" if bad else "pass")
     return 1 if bad else 0

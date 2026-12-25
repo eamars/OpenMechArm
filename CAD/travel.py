@@ -33,6 +33,7 @@ from OCP.TopoDS import TopoDS_Compound
 
 import dims as D
 import fit
+import looked
 import screws
 import solids
 
@@ -49,6 +50,9 @@ PAST = 2.0                  # degrees between a joint's limit and its stop
 SEARCH = 20.0               # degrees past the limit of a joint without a ring, in which metal is looked for
 TOGETHER = 0.1              # degrees apart that a joint's two rings may be met as drawn: 0.09 mm at the shoulder
 TOUCH = 0.02                # mm: nearer than this, two pieces of metal have met
+TOOLS = {"tool plate", "gripper", "hotend"}
+# what stands on the bench where only the arm's end comes: the simulator watches it in every job
+ON_THE_BENCH = ("fixed camera", "power box", "emergency stop button", "hold-to-run button", "controller")
 
 
 def rings(squeezed):
@@ -117,13 +121,23 @@ def bodies(fitted=()):
         shapes = solids.joint_shapes(j)
         out += [(f"{n}'s body", i - 1, s) for s in shapes["body"]] + [(f"{n}'s output", i, s) for s in shapes["output"]]
     for b, pieces in solids.bought(fitted):
-        if not b["name"].startswith(("stop ring", "fixed camera", "power box", "emergency", "hold-to-run", "controller")):
+        if not b["name"].startswith(("stop ring", *ON_THE_BENCH)):
             out += [(b["name"], 0 if b["on"] == "bench" else int(b["on"][1]), s) for s in pieces]
     return out + heads()
 
 
+def without_a_tool():
+    """All that can meet and is no tool, whatever else is fitted: our own boards as well as what is there without them."""
+    out, names = [], set()
+    for fitted in solids.bought_items.FITTINGS:
+        if not TOOLS & set(fitted):
+            out += [b for b in bodies(fitted) if b[0] not in names]
+            names = {n for n, _, _ in out}
+    return out
+
+
 def tool_turns(fitted):
-    """The least room between a tool, turned by J6, and what does not turn with it: (mm, which, angle)."""
+    """The least room between a tool, turned by J6, and what does not turn with it: (mm, which, angle), and the names of all of them."""
     joint, all_, best = solids.joints()["J6"], bodies(fitted), (99.0, "", 0)
     bare = {n for n, _, _ in bodies()}
     still = [(n, s, bound(s, NEAR)) for n, link, s in all_ if link < 6 and n != "J6's body"]
@@ -137,17 +151,18 @@ def tool_turns(fitted):
                     d = BRepExtrema_DistShapeShape(t, f).Value()
                     if d < best[0]:
                         best = d, f"{m} and {n}", angle
-    return best
+    return best, {n for n, *_ in still + tool}
 
 
 def sweep(job):
-    """One joint one way: the angles at which its stop is met and its ring squeezed, and the first other meeting."""
+    """One joint one way: the angles at which its stop is met and its ring squeezed, the first other meeting, and the names of all that was looked at."""
     name, sign, squeezed = job
     joint, number = solids.joints()[name], int(name[1])
     low, high = joint["limit"]
     limit = high if sign > 0 else -low
     stops = [(link, full, flat) for n, link, full, flat in rings(squeezed) if n == name]
-    everything = bodies()
+    everything = without_a_tool()
+    names = {n for n, _, _ in everything} | {s["name"] for s in solids.bought_items.shapes() if s.get("stops") == name}
     if name == "J3":            # the elbow folds with the upper arm upright: with it level the wrist reaches the base first
         shoulder = solids.joints()["J2"]
         up = lambda s: turned(s, shoulder, -90)
@@ -157,7 +172,7 @@ def sweep(job):
     all_ = [(n, link, s, bound(s)) for n, link, s in everything]
     fixed, moving = [b for b in all_ if b[1] < number], [b for b in all_ if b[1] >= number]
     own = {f"{name}'s body", f"{name}'s output"}
-    runs = {s["name"] for s in solids.bought_items.shapes() if s["kind"] == "wire"}
+    runs = {s["name"] for f in solids.bought_items.FITTINGS for s in solids.bought_items.shapes(f) if s["kind"] == "wire"}
 
     def meets(angle):
         for n, _, s, _ in moving:
@@ -234,26 +249,28 @@ def sweep(job):
             v = place - joint["face"]
             met = (angle, what, float(np.linalg.norm(v - (v @ joint["axis"]) * joint["axis"])))
     if stop and len(stops) > 1 and (off := apart(stop)) > TOGETHER:
-        return name, sign, limit, stop, flat, (stop, f"its two rings are met {off:.2f}° apart"), met
+        return name, sign, limit, stop, flat, (stop, f"its two rings are met {off:.2f}° apart"), met, names
     end = min(flat or limit, 180.0)
     # everything else: every 15 degrees on the way, then close steps at the end
     for a in [*np.arange(15.0, end, 15.0), limit, (limit + end) / 2, end]:
         by = meets(float(a))
         if by:
-            return name, sign, limit, stop, flat, (float(a), f"{by} meet"), met
+            return name, sign, limit, stop, flat, (float(a), f"{by} meet"), met, names
     by = too_near(limit)
-    return name, sign, limit, stop, flat, (limit, by) if by else None, met
+    return name, sign, limit, stop, flat, (limit, by) if by else None, met, names
 
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     hits = dynamics.stop_hits()
     jobs, bad = [(f"J{i}", s, hits.get(f"J{i}", {}).get("squeeze", 0)) for i in range(1, 7) for s in (1, -1)], 0
-    tools = [f for f in solids.bought_items.FITTINGS if {"tool plate", "gripper", "hotend"} & set(f)]
+    tools = [f for f in solids.bought_items.FITTINGS if TOOLS & set(f)]
+    left = looked.Looked("turned with the joints", looked.things(), {f"{n}*": "on the bench, watched by the simulator" for n in ON_THE_BENCH})
     with ProcessPoolExecutor(8) as pool:
         turning = pool.map(tool_turns, tools)
-        for name, sign, limit, stop, flat, other, met in pool.map(sweep, jobs):
+        for name, sign, limit, stop, flat, other, met, names in pool.map(sweep, jobs):
             wrong, hit = [], ""
+            left.at(*names)
             if name in D.STOP_RING:
                 if pin_missing(name):
                     wrong.append("the drawn part has no hole for its stop's pin")
@@ -276,10 +293,14 @@ def main() -> int:
             bad += bool(wrong)
             where = f"stop met at {sign * stop:+.1f}°, after a runaway hits it {sign * flat:+.1f}°" if stop and flat else f"no stop, free up to the limit{hit}" if not other else ""
             print(f"  {'FAIL' if wrong else 'pass'}  {name} to {sign * limit:+.0f}°: {'; '.join([where] * bool(where) + wrong)}")
-        for fitted, (d, which, angle) in zip(tools, turning):
+        for fitted, ((d, which, angle), names) in zip(tools, turning):
+            left.at(*names)
             bad += d < NEAR
             print(f"  {'FAIL' if d < NEAR else 'pass'}  J6 turns {' and '.join(fitted)} past everything" + (f": {which} come within {d:.1f} mm at {angle:+d}°" if d < NEAR else f" with {NEAR:.0f} mm to spare"))
-    print("Verdict:", f"FAIL, {bad} of {len(jobs) + len(tools)}" if bad else "pass")
+    for w in left.missing():
+        print(f"  FAIL  {w}")
+    bad += len(left.missing())
+    print("Verdict:", f"FAIL, {bad}" if bad else "pass")
     return 1 if bad else 0
 
 

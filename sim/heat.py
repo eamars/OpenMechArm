@@ -25,6 +25,7 @@ for folder in ("sim", "arm", "CAD"):
     sys.path.insert(0, str(REPO / folder))
 
 import dynamics  # noqa: E402
+from looked import until  # noqa: E402
 
 ROOM = 25.0                 # degrees C
 ALLOWED = 60.0              # a joint's housing above the air around it (EYOU's sheets: "housing temperature rise")
@@ -154,7 +155,7 @@ class Arm:
     def settled(self, heat, plate=False):
         """Each lump's temperature above the room once nothing changes any more."""
         air, rise = self.air(plate), np.full(len(self.names), 20.0)
-        for _ in range(60):
+        for _ in until("the heat has settled", 60):
             out = np.array([self.to_air(n, rise[i] - air[i], ROOM + rise[i]) for i, n in enumerate(self.names)])
             k = np.diag(out + self.links.sum(axis=1)) - self.links
             new = np.linalg.solve(k, heat + out * air)

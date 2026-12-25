@@ -44,6 +44,7 @@ sys.path[:0] = [p for p in (str(REPO / n) for n in ("sim/apps", "sim", "CAD", "a
 
 import bought  # noqa: E402
 import kinematics  # noqa: E402
+from looked import until  # noqa: E402
 import model as arm_model  # noqa: E402
 import motion  # noqa: E402
 import shapes  # noqa: E402
@@ -67,6 +68,7 @@ RIM = np.array([CUP["height"] / 2, 0.0, CUP_OUT])   # centre of the held cup's r
 HOPPER_RIM_Z = HOPPER["bottom_z"] + HOPPER["height"]
 SHELLS = {s.number: s for s in shell_tray.SHELLS}
 SIM_STEP = 0.001
+STILL = 0.2                         # mm: a kernel that moves less in a tenth of a second lies where it is counted
 AT_ONCE = 10                                # processes
 ROW = 0.02                                  # seconds from row to row in a path.npz
 DARK, ORANGE = "0.25 0.25 0.28 1", "0.85 0.5 0.1 1"
@@ -438,6 +440,13 @@ def run(target, path, marks, view=False):
     while viewer and viewer.is_running():
         viewer.sync()
         time.sleep(0.05)
+    lay = powder()
+    for _ in until("every kernel lies still, so that it can be counted", 100):      # tenths of a second after the arm is at rest
+        for _ in range(round(0.1 / SIM_STEP)):
+            mujoco.mj_step(model, data)
+        moved, lay = float(np.linalg.norm(powder() - lay, axis=1).max()), powder()
+        if moved < STILL:
+            break
     rim_end, axis_end = rim()
     rows = {n: np.array(v) for n, v in rows.items()}
     rows["t_s"] = np.minimum(np.arange(len(rows["q"])) * ROW, (len(path) - 1) * motion.DT)

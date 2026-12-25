@@ -35,10 +35,11 @@ import mujoco
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(REPO / "arm"), str(REPO / "sim"), str(REPO / "sim" / "apps")]
+sys.path[:0] = [str(REPO / "arm"), str(REPO / "sim"), str(REPO / "sim" / "apps"), str(REPO / "CAD")]
 
 import dynamics  # noqa: E402
 import kinematics  # noqa: E402
+from looked import until  # noqa: E402
 import model as arm_model  # noqa: E402
 import motion  # noqa: E402
 import printer  # noqa: E402
@@ -82,9 +83,10 @@ def layer_of(points):
     """The layer height t on whose bent layer each point lies: t + bend(t) * wave = z."""
     f, _ = wave(points[:, :2])
     t = points[:, 2].copy()
-    for _ in range(60):
-        t = points[:, 2] - bend(t) * f
-    return t
+    for _ in until("each point has found its layer", 200):
+        before, t = t, points[:, 2] - bend(t) * f
+        if np.abs(t - before).max(initial=0.0) < 1e-6:
+            return t
 
 
 def loops_at(tri, t, level):

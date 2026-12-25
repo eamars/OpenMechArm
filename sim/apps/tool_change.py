@@ -48,6 +48,7 @@ sys.path[:0] = [str(REPO / p) for p in ("sim/apps", "sim", "CAD", "arm")]
 import bought  # noqa: E402
 import dims  # noqa: E402
 import kinematics  # noqa: E402
+import looked  # noqa: E402
 import meshes  # noqa: E402
 import model as arm_model  # noqa: E402
 import motion  # noqa: E402
@@ -614,7 +615,11 @@ def main() -> int:
         return 0
     from concurrent.futures import ProcessPoolExecutor
     scene_xml()                         # whatever has to be taken in from the CAD is taken in once, before the others ask for it
-    names, bad = names or [n for n in MOTIONS if n not in JOINING or PRINTED.exists()], 0
+    left = looked.Looked("moved by the arm", [f"{way} {t}" for t in looked.tools() for way in ("take", "put back")])
+    left.at(*MOTIONS)
+    bad = len(left.missing())
+    print("\n".join(left.missing()), end="\n" * bool(bad))
+    names = names or [n for n in MOTIONS if n not in JOINING or PRINTED.exists()]
     with ProcessPoolExecutor(min(4, len(names))) as pool:
         for name, wrong, facts, file in pool.map(work, names, [PRINTED.parent] * len(names), ["touched" if "--skin" in sys.argv else "seen"] * len(names), [out] * len(names)):
             bad += bool(wrong)

@@ -36,6 +36,7 @@ REPO = HERE.parent
 sys.path.insert(0, str(HERE))
 
 import dims as D  # noqa: E402
+import looked  # noqa: E402
 
 E, NU, YIELD = 69000.0, 0.33, 275.0     # MPa, 6061-T6
 
@@ -271,8 +272,19 @@ def inputs():
     return hashlib.sha256(b"".join(f.read_bytes() for f in files)).hexdigest()
 
 
+def left_out():
+    """Metal that is neither bent here nor said to be summed elsewhere."""
+    left = looked.Looked("bent under its loads", [s for s in looked.steps() if not s.startswith("skin/")], {
+        "wrist/lock-ring.step": "CAD/ring.py", "wrist/tool-plate.step": "CAD/tool_mount.py", "rack/*": "CAD/loads.py: the holders carry a waiting tool"})
+    left.at("base/base-plate.step", "base/base-top.step", "base/base-post-1.step", *(s for steps, _, _ in LINKS.values() for s in steps))
+    return left.missing()
+
+
 def verdict(worst):
-    """Metal must be twice as strong as needed (docs/mechanics.md)."""
+    """Metal must be twice as strong as needed (docs/mechanics.md), and none of it left out."""
+    if missing := left_out():
+        print("\n".join(f"FAIL  {w}" for w in missing))
+        return 1
     print("Verdict:", "pass" if worst >= 2 else "FAIL", f"(smallest margin against yield x{worst:.1f}, x2 asked)")
     return 0 if worst >= 2 else 1
 
