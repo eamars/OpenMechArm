@@ -1,0 +1,61 @@
+# ADR-007: how the hotend tool is fed
+
+**Status:** open, for the owner to choose. **Closed** when the owner has chosen, and the hotend tool is drawn with every bought unit held by all the fixing points it has, or with the reason beside it.
+
+**What started it (owner, 2026-12-26):** in the mock-up of 2026-12-25 the extruder, a Bondtech LGX Lite, is held by two screws. It offers four on that face. No reason is on record, so it was not considered. The owner is open to a one-piece unit of extruder and hotend, the Orbiter v3.5 by name, to another extruder, or to an extruder away from the tool, which then carries only hotend and fans.
+
+**Where it stands:** the options below were collected from the makers' pages on 2026-12-26. Mechanical still has to hold the first two against the arm: the wrist's weight, the lean of 30 degrees, and the tool plate at 65 degrees. Nothing of the hotend tool is bought.
+
+## What the arm asks
+
+- **Weight:** forearm and wrist together may gain about 0.1 kg ([`mechanics.md`](../../mechanics.md)). Today's mock-up weighs 0.45 kg.
+- **Slender at the nozzle:** the arm leans the nozzle by up to 30 degrees over the print.
+- **What the tool's board gives** ([`hotend-board`](../../../Hardware/boards/hotend-board/README.md)): 24 V, a heater up to 115 W, one motor up to 0.69 A, two fans, a Semitec 104NT sensor.
+- **What is printed:** 1.75 mm, the ABS family. No soft filament.
+
+## The options
+
+Figures are the makers' own unless marked (r): then they come from a shop or a forum.
+
+### One piece: extruder and hotend together
+
+| | Weight | Size, mm | How it is fixed | Motor | Hotend | Price |
+|---|---|---|---|---|---|---|
+| [Orbiter v3.5](https://www.orbiterprojects.com/orbiter-v3-5/), sold as LDO Smart Orbiter v3.5 | 175 g with motor and hotend | 36.5 x 58.6 x 66, from the v3.0's drawing | 4 x M3 on one side face (16.5 x 23), 2 x M3 on the other, 2 x M2.5 below | its own, 0.55 A | LDO, 72 W, 104NT; also takes E3D's Revo | 99.90 USD (r) |
+| [BIQU H2 V2S Lite](https://biqu.equipment/products/h2-v2s-lite) | 175 g with heater, sensor and fan | 72.1 x 37.9 x 80.6 | 10 x M3 on several faces | its own, 0.8 A recommended | 70 W (r), another sensor than ours | 88.95 USD (r) |
+| [E3D Revo Roto](https://e3d-online.com/pages/revo-support-roto-standard-sensored) | 157 g with hotend | 38.5 wide, about 57 x 78 | only 2 holes | its own, 0.42 A | Revo, 40 or 60 W (r) | sold out; shops call it ended (r) |
+| [E3D Revo Hemera XS](https://e3d-online.com/pages/revo-support-hemera-xs) | 256 g (r) | 44 wide, 85.5 tall | 4 slots on each side | its own, about 1.0 A | Revo | sold out (r) |
+
+Left out: Creality Sprite Pro and Micro Swiss NG (far heavier), Bondtech INDX (345 g (r), and needs its own board).
+
+### An extruder on a separate hotend, as today
+
+| | Weight | How it is fixed | Price |
+|---|---|---|---|
+| [Bondtech LGX Lite V2](https://www.bondtech.se/downloads/TDS/Bondtech_EXT01LGX41003.pdf), today's | 147 g with motor | 10 x M3: **4 below** (19 x 10; two 5 deep, two 10), 2 right, 1 left, 2 at the motor, 1 on top | 69.90 USD |
+| [Bondtech LGX Lite PRO](https://www.bondtech.se/downloads/TDS/Bondtech_EXT01LGX41012.pdf) | 187 g with motor | the same faces and count | 119.90 USD |
+| [Orbiter v2.5](https://www.orbiterprojects.com/orbiter-v2-5/) | about 135 g | 2 screws from below, by the v2.0's drawing | 55 to 65 USD (r) |
+
+With today's hotend, a Phaetus Rapido HF of about 47 g (r), the LGX Lite V2 comes to 194 g before its heatsink's fan.
+
+### The extruder away from the tool
+
+The tool then carries a hotend and its fans only. The lightest hotend found is [E3D's Revo Voron](https://e3d-online.com/pages/revo-support-voron): 25 g, 40 W, 4 x M3.
+
+- **What it saves:** 110 to 150 g at the wrist, estimated.
+- **What it costs at a tool change:** a tube is a fixed line to a tool that is set down. Either tube and extruder stay with the print tool and the tube is long enough for the whole reach, or the extruder rides on the forearm and the tool cannot be left in its holder without parting the filament.
+- **What it costs in the print:** more pull-back, 5 to 7 mm against 1 to 2 (r). And as the arm bends the tube, the filament moves in it: with a 2.0 mm tube and a half turn of bend about 0.8 mm, some 24 mm of a 0.4 x 0.2 line, estimated. No setting can foresee that.
+- **What others do:** tool changers carry a whole extruder on each tool (Prusa XL), or offered both (E3D's ToolChanger). On robot arms both exist. A student build on an ABB arm put the extruder on the arm, and gave up a feed tube from the spool because its friction stopped the filament.
+
+## Where it points, before mechanical has held it against the arm
+
+1. **Orbiter v3.5.** One piece with a face of four M3, 36.5 mm wide, slender at the nozzle, at least 20 g lighter than today's pair and with its heatsink's fan and a filament sensor in it. Its motor and its sensor suit the tool's board as it is. Against it: 72 W instead of 115. A line of 0.4 x 0.2 mm at 60 mm/s is under 5 mm³/s, and it is rated for 30 to 40, so that is no loss for this arm. To be checked: its motor stands 42 mm beside the nozzle and about 23 mm up, which is close under a lean of 30 degrees; it has to point away from the lean.
+2. **Stay with the LGX Lite and the Rapido, held by all four holes below.** Those four carry the way to the hotend. Nothing else changes, and the 115 W stay. No weight is saved.
+3. **The extruder away from the tool** only if the wrist cannot carry 175 to 195 g. It is not the first choice here, for the tool change above all.
+
+## Not found
+
+- A hobby arm with six joints whose builder measured one way against the other.
+- How long a feed tube may be.
+- A drawing of the v3.5 itself; a notice from E3D that the Roto and the Hemera XS are ended; the Rapido's holes from Phaetus.
+- A one-piece unit with a heater of 115 W at this weight.
