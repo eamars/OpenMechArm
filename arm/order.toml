@@ -277,16 +277,16 @@ takes = ["tool"]
 do = "A tool: the lock ring open, the tool pushed on, where it fits in one position only, and the ring turned until its heads drop into their seats. No key and no plug"
 adds = ["hotend", "hotend, frame*", "hotend, heat*", "hotend, fan tube", "hotend, cooling fan", "hotend, duct*", "hotend, power board*", "hotend, wires*", "nozzle", "extruder", "extruder, motor", "filament path, tube at the extruder"]
 [[step]]
-do = "On the bench: the fixed camera's mast, its upper end tapped M8 in the middle. The printed head onto it, an M8 x 25 from above, without thread glue, about 2 N·m, and once more after the first weeks. The camera onto the head, held like the others, four M2.5 x 8. Then the spool"
+do = "On the bench: the fixed camera's mast, a profile with an M8 thread in the middle of both ends, on a foot like those of the tools' holders. First the bare foot at its place, its two bench holes on the side towards the arm: two Ø9 holes through the bench top, the foot as the template. Then the foot onto the profile's lower end, through the sunk hole in its middle, the two for the posts stay empty: the profile in the vice between soft jaws, one M8 x 25 from below, thread glue on it, 12 N·m, the profile's sides in line with the foot's. The mast onto the bench: a steel strip under the holes, two M8 x 50 from above, 12 N·m, no glue yet, and the same second round after the first weeks as under the base plate. The printed head onto it, an M8 x 25 from above, without thread glue, about 2 N·m, and once more after the first weeks. The camera onto the head, held like the others, four M2.5 x 8. Then the spool"
 adds = ["fixed camera*",
         "filament path, spool holder", "filament path, spool"]
-screws = ["mast's camera head to the mast"]
+screws = ["mast to its foot", "mast's foot to the bench", "mast's camera head to the mast"]
 [[step]]
 do = "The touch probe's holder: the plate every holder has, onto the two thin posts on the base plate, its open side away from the arm. Two M8 x 25 from above, thread glue on them, 12 N·m. It may stand 1 mm off"
 adds = []
 screws = ["touch probe's holder, plate to its posts"]
 [[step]]
-do = "A holder for each tool that waits on the bench, beside the arm. Two M8 x 25 up through the foot into its posts, thread glue on them, only finger-tight. The plate onto the posts with two more, its open side away from the two bench holes of the foot. Set it down on the flat bench top, so that foot and plate line up, then tighten all four, 12 N·m. The four screws are alike, and each head sits down on metal: 17 mm of screw in the post under the plate, 21 over the foot"
+do = "A holder for each tool that waits on the bench, beside the arm. Two M8 x 25 up through the foot into its posts, thread glue on them, only finger-tight; the third sunk hole, in the middle between them, is for the camera's mast and stays empty. The plate onto the posts with two more, its open side away from the two bench holes of the foot. Set it down on the flat bench top, so that foot and plate line up, then tighten all four, 12 N·m. The four screws are alike, and each head sits down on metal: 17 mm of screw in the post under the plate, 21 over the foot"
 adds = []
 screws = ["tools' holders, plate and foot to the posts"]
 [[step]]

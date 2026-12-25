@@ -60,7 +60,7 @@ Approved by the master coordinator for the owner, who may change any of them. Mi
 
 Thirteen parts, 26 clampings, 382 minutes of cutting.
 
-All thirteen as they are drawn now. When a part's metal changes, `python CAD/cam.py check` calls it out of date, and it goes through again.
+All as they are drawn now, but for the tool holder's foot. It has got a third sunk hole since, for the camera's mast: the same tools, the same clamping, clear of the straps. Its paths are made again when Fusion is next open for a part, the camera yoke's at the latest. When a part's metal changes, `python CAD/cam.py check` calls it out of date, and it goes through again.
 
 A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only metal that is cut away later.
 
@@ -112,7 +112,6 @@ The order is in [`arm/order.toml`](../arm/order.toml); `python CAD/order.py` pri
 |---|---|---|
 | Lights and fans | On the base, the shoulder, the upper arm and the forearm a fan and four light pieces each. A piece goes into the skin from inside, one M3 in its middle. The cables come ready-made, a small 4-pin plug (JST SH) at both ends: each is tried with the meter first, pin 1 to pin 1, and by the pin, not by the colour. They run from the link's board to the first piece, then from "out" to "in"; the last "out" stays empty. These plugs have no latch: once the lights have been seen to work, a drop of silicone at the board's end; at the pieces the skin's seat holds them, or a drop too. The first cable of each four goes from the metal to the skin: it is plugged in before that piece of skin closes, and is long enough for that | Their places, with the skin (mechanical) |
 | The hotend tool, new, for two printheads ([ADR-007](developments_plans/ADR-007-hotend_feed/README.md)), later than the first arm | It gets steps of its own as a tool; so far the order only pushes it on, finished. What holds for any printhead: its cables are made here, by [its board's page](../Hardware/boards/hotend-board/README.md), which also says what to try before the board's module is soldered on. Its pad board gets no bridge. **The cable from the pad board is measured before it is plugged in,** plus and minus above all. **The heater sensor's two wires are tied down close to the hotend:** if the sensor slips out of the heater's block, nothing limits the heat. Before the first heat: no connection between the heater's two wires and the sensor's, nor from either to the heater's block | The new tool drawn, with its board's place (mechanical). What stands in the simulator now is the old one, which is not built |
-| The fixed camera on a mast, 760 mm tall | The step puts the head and the camera onto the mast, but not the mast onto the bench | The mast's foot drawn, with its screws (mechanical) |
 | No slip ring at any joint | The three slip ring things leave the step at the base plate | Out of `arm/bought.toml` (mechanical) |
 
 ## Against the quick estimate
