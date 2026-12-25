@@ -96,6 +96,8 @@ class Port:
     name: str
     hear: object
     on: bool = True                                         # without power it neither hears nor answers
+    listens: bool = False                                   # it has no way to say anything, so it takes no frame for the others either
+    shut: bool = False                                      # its send wire is held at rest: the same, for now
     room: int = 4                                           # frames that may wait; can2040 has room for four
     waiting: deque = field(default_factory=deque)
     said: int = 0
@@ -128,9 +130,9 @@ class Line:
         self.used = 0.0                                     # s in which the line was busy
         self.watch = []                                     # called with (time, port's name, frame) for every frame that came through
 
-    def join(self, name, hear, room=4):
+    def join(self, name, hear, room=4, listens=False):
         """Nodes join in the order in which they sit along the wire."""
-        port = Port(self, name, hear, room=room)
+        port = Port(self, name, hear, room=room, listens=listens)
         self.ports.append(port)
         return port
 
@@ -154,13 +156,13 @@ class Line:
 
     def wake(self):
         for k in (0, 1):
-            if self.asleep[k] and any(p.waiting and p.on for p in self._piece(k)):
+            if self.asleep[k] and any(p.waiting and p.on and not p.shut for p in self._piece(k)):
                 self.asleep[k] = False
                 self.clock.at(self.free_at[k], lambda k=k: self._next(k))
 
     def _next(self, k):
         """The line is quiet: whoever has the lowest number speaks."""
-        want = [p for p in self._piece(k) if p.waiting and p.on]
+        want = [p for p in self._piece(k) if p.waiting and p.on and not p.shut]
         if not want:
             self.asleep[k] = True
             return
@@ -175,7 +177,7 @@ class Line:
 
     def _through(self, k, port, frame, spoilt):
         others = [p for p in self._piece(k) if p is not port and p.on]
-        if spoilt or not others or port not in self._piece(k) or not port.on:
+        if spoilt or all(p.listens or p.shut for p in others) or port not in self._piece(k) or not port.on or port.shut:
             port.unheard += 1
         else:
             if port.waiting and port.waiting[0] is frame:

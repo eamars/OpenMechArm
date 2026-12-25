@@ -72,7 +72,7 @@ class Job:
 class Runner:
     def __init__(self, link, folder, lead_back):
         self.link, self.job, self.lead_back = link, Job(folder), lead_back
-        self.where, self.says, self.done, self._tip, self._doing = self.job.where, "", False, False, None
+        self.where, self.says, self.done, self._tip, self._doing, self._does = self.job.where, "", False, False, None, ""
         self._written = self.where["first"]
         if self.job.mark != link.mark:
             raise ValueError("this job was planned for an arm with other numbers: plan it again")
@@ -96,6 +96,8 @@ class Runner:
             self.says = f"the board refuses the path: {link.refused}"
         elif not link.running:
             self._go_on(report)
+        else:
+            self.says = f"the arm waits on its path: {link.why}" if link.why else self._does
 
     def _go_on(self, report):
         link, path, first = self.link, self.job.path, self.where["first"]
@@ -132,4 +134,4 @@ class Runner:
 
     def _run(self, path, number, first, says):
         self.link.run(path, first=first, number=number)
-        self.says = says
+        self.says = self._does = says

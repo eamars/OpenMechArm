@@ -1,0 +1,408 @@
+#include "watch.h"
+
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "described.h"
+#include "follow.h"
+#include "said.h"
+#include "wire.h"
+
+#define MS 1000u
+#define PATIENCE (PATIENCE_MS * MS)
+#define STANDS_FOR (5 * PERIOD_MS * MS)                     // no target changes for so long, and the arm stands
+#define NEXT_TO (PULSES / 1800)                             // 0.2 degrees: a joint is switched on where it stands
+#define SETTLES (10 * MS)                                   // the gates take 4 ms at most to shut
+#define LISTENS (4 * HEARTBEAT_CYCLES * PERIOD_MS * MS)     // the leader's heartbeat would come several times
+#define HEARTBEAT_SETTING 0x1016
+#define MAY_LAG(j) (2 * (int64_t) LAG[j])                   // a joint itself allows LAG, counted from its smoothed way there, which comes later than the target
+#define NOBODY (-1)
+#define NOT_YET UINT64_MAX
+
+#define DRIVES(word) (((word) & 0x0F) == 0x0F)              // CiA 402: only this one switches a drive on
+#define PREPARES(word) (((word) & 0x07) == 0x06)            // and only after this one
+#define HAS_FAULT(status) (((status) & 0x08) != 0)
+
+enum { STAYS_LOW, STAYS_HIGH, CHANGES, CHANGES_ALONE, WAYS };       // of the pin, while the gates are tried
+
+static struct {
+    uint64_t clock;                                         // us
+    wire_in_t in;
+    watch_t state;
+    no_t no;
+    int joint;                                              // which one it is about, or which line
+    bool pin;
+    struct {
+        bool on;                                            // as the leader last told it
+        bool told_to_watch, watches;                        // the leader's heartbeat
+        int32_t target, angle;
+        uint64_t moved, heard, fails, lags;                 // when its target last changed; its last answer; since when it has a fault, and is behind
+    } joints[JOINTS];
+    uint64_t looked[LINES], leader[LINES];                  // when the line's targets were last looked at; when the leader was last heard there
+    uint64_t stop_by, shut_since, said;
+    int way;                                                // the gates are being tried like this
+    uint64_t from, until;
+    uint32_t trial;                                         // the number it was asked for with
+    unsigned tried;                                         // one bit for each way that came out right
+    uint32_t asked, path;
+    asked_t answer;
+    bool holds;
+    int32_t next;
+} now;
+
+void watch_start(void) {
+    memset(&now, 0, sizeof now);
+    now.no = NO_RESTARTED;
+    now.joint = NOBODY;
+    now.stop_by = now.shut_since = NOT_YET;
+    for (int j = 0; j < JOINTS; j++) {
+        now.joints[j].fails = now.joints[j].lags = NOT_YET;
+    }
+}
+
+static bool any_on(void) {
+    for (int j = 0; j < JOINTS; j++) {
+        if (now.joints[j].on) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// From now on nothing of the leader comes through, so nothing is known of what it wants either
+static void shut(no_t no, int joint) {
+    if (now.state == WATCH_SHUT) {
+        return;
+    }
+    if (now.state == WATCH_TRYING) {
+        now.asked = now.trial;
+        now.answer = ASKED_NOT_NOW;
+    }
+    now.state = WATCH_SHUT;
+    now.no = no;
+    now.joint = joint;
+    now.holds = false;
+    now.tried = 0;
+    now.stop_by = now.shut_since = NOT_YET;
+    for (int j = 0; j < JOINTS; j++) {
+        now.joints[j].on = false;
+    }
+}
+
+static void targets(int32_t *target) {
+    for (int j = 0; j < JOINTS; j++) {
+        target[j] = now.joints[j].target;
+    }
+}
+
+// ---- what is said on the lines
+static uint32_t get(const uint8_t *from, int size) {
+    uint32_t value = 0;
+    for (int i = 0; i < size; i++) {
+        value |= (uint32_t) from[i] << (8 * i);
+    }
+    return value;
+}
+
+static int64_t apart(int32_t a, int32_t b) {
+    return llabs((int64_t) a - b);
+}
+
+static void commanded(int j, const uint8_t *data) {
+    uint32_t word = get(data + CONTROL_WORD_AT, 2);
+    bool on = DRIVES(word) && now.state != WATCH_SHUT, before = now.joints[j].on;       // the gates take a moment to shut: what still comes through does not count
+    int32_t target = (int32_t) get(data + TARGET_ANGLE_AT, 4);
+    if (target != now.joints[j].target) {
+        now.joints[j].moved = now.clock;
+    }
+    now.joints[j].target = target;
+    now.joints[j].on = on;
+    if (on && !before) {
+        int32_t stands[JOINTS];
+        targets(stands);
+        follow_start(stands);
+        now.holds = false;
+    } else if (before && !any_on()) {
+        now.holds = false;
+        now.stop_by = NOT_YET;
+    }
+    if (!before && (on || PREPARES(word))) {
+        if (!now.joints[j].watches) {
+            shut(NO_UNWATCHED, j);                          // it would not stop when the gates shut
+        } else if (apart(target, now.joints[j].angle) > NEXT_TO) {
+            shut(NO_ELSEWHERE, j);
+        }
+    }
+}
+
+static void answered(int j, const uint8_t *data) {
+    now.joints[j].angle = (int32_t) get(data + ANGLE_AT, 4);
+    now.joints[j].heard = now.clock;
+    if (!HAS_FAULT(get(data + STATUS_WORD_AT, 2))) {
+        now.joints[j].fails = NOT_YET;
+    } else if (now.joints[j].fails == NOT_YET) {
+        now.joints[j].fails = now.clock;
+    }
+    if (apart(now.joints[j].angle, now.joints[j].target) <= MAY_LAG(j)) {
+        now.joints[j].lags = NOT_YET;
+    } else if (now.joints[j].lags == NOT_YET) {
+        now.joints[j].lags = now.clock;
+    }
+}
+
+static void written(int j, const uint8_t *data) {
+    if (data[0] == 0x40) {
+        return;                                             // it only asks
+    }
+    if (any_on()) {
+        shut(NO_CHANGED, NOBODY);
+    }
+    if (get(data + 1, 2) == HEARTBEAT_SETTING) {
+        now.joints[j].watches = false;                      // until the joint has said that it took it
+        now.joints[j].told_to_watch = data[3] == 1 && get(data + 4, 4) == HEARTBEAT_WATCH;
+    }
+}
+
+// The leader's beat: what it told this line's joints since the one before counts from now on
+static void beat(int line) {
+    uint64_t since = now.clock - now.looked[line];
+    now.looked[line] = now.clock;
+    if (now.state != WATCH_YES || !any_on()) {
+        return;
+    }
+    int32_t target[JOINTS];
+    targets(target);
+    for (int j = 0; j < JOINTS; j++) {
+        if (JOINT[j].line == line && (target[j] < JOINT[j].low || target[j] > JOINT[j].high)) {
+            shut(NO_PAST_A_LIMIT, j);
+            return;
+        }
+    }
+    if (!follow_line(line, target, since > UINT32_MAX ? UINT32_MAX : (uint32_t) since) || !follow_together()) {
+        shut(NO_OFF_THE_PATH, line);
+    }
+}
+
+void watch_frame(int line, const frame_t *frame) {
+    int j = NOBODY, kind = frame->id & 0x780, node = frame->id & 0x7F;
+    for (int k = 0; k < JOINTS; k++) {
+        if (JOINT[k].node == node) {
+            j = k;
+        }
+    }
+    if (frame->id == 0x000 || frame->id == 0x080 || kind == COMMAND_ID || kind == 0x600 || frame->id == 0x700 + OUR_NODE) {
+        now.leader[line] = now.clock;
+    }
+    if (frame->id == 0x080) {
+        beat(line);
+    } else if (frame->id == 0x000) {
+        if (any_on()) {
+            shut(NO_CHANGED, NOBODY);
+        }
+    } else if (j == NOBODY) {
+        return;
+    } else if (kind == COMMAND_ID && frame->size >= COMMAND_SIZE) {
+        commanded(j, frame->data);
+    } else if (kind == ANSWER_ID && frame->size == ANSWER_SIZE) {
+        answered(j, frame->data);
+    } else if (kind == 0x600 && frame->size == 8) {
+        written(j, frame->data);
+    } else if (kind == 0x580 && frame->size == 8 && frame->data[0] == 0x60 && get(frame->data + 1, 2) == HEARTBEAT_SETTING && frame->data[3] == 1) {
+        now.joints[j].watches = now.joints[j].told_to_watch;
+    } else if (kind == 0x700 && frame->size == 1 && frame->data[0] == 0) {
+        now.joints[j].watches = now.joints[j].told_to_watch = false;    // it has started anew, and forgotten this
+    }
+}
+
+// ---- what the computer says
+static asked_t do_it(const ask_message_t *ask) {
+    if (ask->what == ASK_STOP) {
+        if (any_on() && now.stop_by == NOT_YET) {
+            now.stop_by = now.clock + PATIENCE;             // the leader is asked as well, and does it more gently
+        }
+        return ASKED_DONE;
+    }
+    if (ask->mark != MARK) {
+        return ASKED_OTHER_ARM;
+    }
+    if (ask->what == ASK_NOTHING) {
+        return ASKED_DONE;
+    }
+    if (ask->what != ASK_SET_UP) {
+        return ASKED_UNKNOWN;
+    }
+    if (any_on() || now.tried != (1u << WAYS) - 1) {
+        return ASKED_NOT_NOW;
+    }
+    now.state = WATCH_YES;
+    now.no = NO_NOTHING;
+    now.joint = NOBODY;
+    now.tried = 0;                                          // the next time they are tried anew
+    now.shut_since = NOT_YET;
+    for (int j = 0; j < JOINTS; j++) {
+        now.joints[j].watches = now.joints[j].told_to_watch = false;
+    }
+    return ASKED_DONE;
+}
+
+static void take_ask(const ask_message_t *ask) {
+    if (ask->number == now.asked || (now.state == WATCH_TRYING && ask->number == now.trial)) {
+        return;
+    }
+    int32_t way;
+    memcpy(&way, ask->value, sizeof way);
+    if (ask->what == ASK_GATES && ask->mark == MARK && way >= 0 && way < WAYS && !any_on()) {
+        now.state = WATCH_TRYING;
+        now.way = way;
+        now.trial = ask->number;
+        now.from = now.clock + SETTLES;
+        now.until = now.from + LISTENS;
+        return;                                             // the answer comes when it has listened
+    }
+    now.answer = ask->what == ASK_GATES && ask->mark == MARK ? ASKED_NOT_NOW : do_it(ask);
+    now.asked = ask->number;
+}
+
+static bool stands(void) {
+    for (int j = 0; j < JOINTS; j++) {
+        if (now.clock - now.joints[j].moved < STANDS_FOR) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// The leader gets no point that is not here first: the computer sees to that
+static void take_points(const points_message_t *points) {
+    if (points->path == 0 || now.state != WATCH_YES || !any_on()) {
+        return;
+    }
+    if (points->path != now.path || !now.holds) {
+        if (!stands()) {
+            return;
+        }
+        int32_t from[JOINTS];
+        targets(from);
+        follow_start(from);
+        now.path = points->path;
+        now.holds = true;
+        now.next = points->first;
+    }
+    for (int i = 0; i < points->count; i++) {
+        int32_t number = points->first + i, point[JOINTS];
+        if (number > now.next) {
+            return;                                         // some before it were lost
+        }
+        memcpy(point, (const uint8_t *) points + offsetof(points_message_t, angle) + (size_t) i * sizeof point, sizeof point);
+        if (number == now.next) {
+            if (!follow_add(point)) {
+                return;
+            }
+            now.next++;
+        }
+    }
+}
+
+void watch_told(const uint8_t *bytes, int size) {
+    for (int i = 0; i < size; i++) {
+        int body = wire_take(&now.in, bytes[i]) - 1;
+        if (body == sizeof(ask_message_t) && now.in.bytes[0] == ASK_KIND) {
+            ask_message_t ask;
+            memcpy(&ask, now.in.bytes + 1, sizeof ask);
+            take_ask(&ask);
+        } else if (body >= (int) offsetof(points_message_t, angle) && now.in.bytes[0] == POINTS_KIND) {
+            static points_message_t points;
+            memcpy(&points, now.in.bytes + 1, (size_t) body);
+            if (body == (int) (offsetof(points_message_t, angle) + points.count * JOINTS * sizeof(int32_t))) {
+                take_points(&points);
+            }
+        }
+    }
+}
+
+// ---- its own round
+static void try_the_gates(void) {
+    if (now.clock < now.from) {
+        return;
+    }
+    if (now.way != CHANGES) {
+        for (int line = 0; line < LINES; line++) {
+            if (now.leader[line] >= now.from) {
+                shut(NO_GATES_OPEN, line);
+                return;
+            }
+        }
+    }
+    if (now.clock < now.until) {
+        return;
+    }
+    if (port_open() != (now.way >= CHANGES)) {
+        shut(now.way >= CHANGES ? NO_GATES_SHUT : NO_GATES_OPEN, NOBODY);
+        return;
+    }
+    for (int line = 0; now.way == CHANGES && line < LINES; line++) {
+        if (now.leader[line] < now.from) {
+            shut(NO_NOT_HEARD, line);
+            return;
+        }
+    }
+    now.tried |= 1u << now.way;
+    now.state = WATCH_SHUT;
+    now.asked = now.trial;
+    now.answer = ASKED_DONE;
+}
+
+static bool too_long(uint64_t since) {
+    return since != NOT_YET && now.clock - since > PATIENCE;
+}
+
+static void look_at_the_joints(void) {
+    for (int j = 0; j < JOINTS; j++) {
+        if (too_long(now.joints[j].heard)) {
+            shut(NO_SILENT, j);
+        } else if (too_long(now.joints[j].fails)) {
+            shut(NO_FAULT, j);
+        } else if (too_long(now.joints[j].lags)) {
+            shut(NO_LEFT_BEHIND, j);
+        }
+    }
+    if (now.stop_by != NOT_YET && now.clock > now.stop_by) {
+        shut(NO_ASKED, NOBODY);
+    }
+}
+
+static void say(void) {
+    watch_message_t out = {.mark = MARK, .state = (uint8_t) now.state, .no = (uint8_t) now.no, .joint = (int8_t) now.joint, .asked = now.asked, .answer = (uint8_t) now.answer,
+                            .path = now.path, .holds = now.holds, .next = now.next};
+    uint8_t packed[WIRE_ROOM + 1];
+    port_say(packed, wire_pack(packed, WATCH_KIND, &out, sizeof out));
+}
+
+void watch_round(uint64_t clock) {
+    now.clock = clock;
+    if (now.state == WATCH_TRYING) {
+        try_the_gates();
+    } else if (now.state == WATCH_YES && any_on()) {
+        look_at_the_joints();
+    }
+    if (now.state == WATCH_YES) {
+        if (port_open()) {
+            now.shut_since = NOT_YET;
+        } else if (now.shut_since == NOT_YET) {
+            now.shut_since = now.clock;
+        } else if (now.clock - now.shut_since > 2 * SETTLES) {     // before the joints count as silent, which they are because of this
+            shut(NO_GATES_SHUT, NOBODY);
+        }
+    }
+    if (now.state == WATCH_YES || (now.state == WATCH_TRYING && now.way >= CHANGES)) {
+        now.pin = !now.pin;
+    } else if (now.state == WATCH_TRYING) {
+        now.pin = now.way == STAYS_HIGH;
+    }
+    port_pin(now.pin);
+    if (now.clock - now.said >= WATCH_SAYS_MS * MS) {
+        now.said = now.clock;
+        say();
+    }
+}

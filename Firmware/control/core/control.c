@@ -42,6 +42,7 @@ void control_start(void) {
     joints_start();
     rule_tool((const int32_t[3]) {0});
     path_start(now.target);
+    port_gates(true);
 }
 
 // The first reason stays. Before the drives are on there is nothing to slow down
@@ -242,6 +243,14 @@ bool control_switch_on(void) {
 
 void control_stop(why_t why) {
     stop(why, NOBODY, 0);
+}
+
+bool control_gates(bool yes) {
+    if (now.state == SWITCHING_ON || now.state == ON || now.state == STOPPING) {
+        return false;
+    }
+    port_gates(yes);
+    return true;
 }
 
 bool control_tool(const int32_t *tip) {

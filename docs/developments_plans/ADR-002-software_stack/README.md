@@ -127,7 +127,7 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
 | 1. Simulated joints and lines | done: `sim/bus_check.py` passes |
 | 2. The control board's firmware, on the PC | done: it passes `sim/bus_check.py` |
 | 3. Path from the computer, the planner's test, the speed rule | done: `sim/job_check.py` passes. A small print runs through it whole, though computer, board and a joint fail on the way |
-| 4. The watch beside the control board's processor | [ADR-003](../ADR-003-who_controls_what/) is closed: its failures pass with the watch's own firmware |
+| 4. The watch beside the control board's processor | done: `sim/watch_check.py` passes with the watch's own firmware, and [ADR-003](../ADR-003-who_controls_what/) is closed |
 | 5. Our own line: T boards, forearm board, tool | a tool change and a wrong tool, in simulation. The arm finds how each motion sensor sits on its link: from ten still poses, and the shoulder's from one swing of J1 |
 | 6. Recorder, and the way into the training format | a recorded job is read back by LeRobot on the workstation |
 | 7. Interface and web page | an agent that knows nothing but the address runs a job on the simulated arm |

@@ -6,18 +6,15 @@
 #include "control.h"
 #include "described.h"
 #include "port.h"
+#include "wire.h"
 
-#define BIGGEST ((int) sizeof(points_message_t))
-#define ROOM (1 + BIGGEST + 2 + 2)                          // its kind, the message, the CRC, and what COBS adds
 #define POINTS_AT offsetof(points_message_t, angle)
 #define POINT ((int) sizeof(int32_t) * JOINTS)
 
-_Static_assert(sizeof(report_message_t) <= sizeof(points_message_t) && sizeof(ask_message_t) <= sizeof(points_message_t), "ROOM is for the biggest message");
-_Static_assert(ROOM < 2 * 254, "what COBS adds is counted for this size");
+_Static_assert(sizeof(report_message_t) <= sizeof(points_message_t) && sizeof(ask_message_t) <= sizeof(points_message_t), "WIRE_ROOM is for the biggest message");
 
 static struct {
-    uint8_t in[ROOM];
-    int size;
+    wire_in_t in;
     uint32_t cycle, asked, path;
     asked_t answer;
     bool holds;                                             // the path is still in hand: `next` goes on with it
@@ -33,55 +30,9 @@ void link_start(void) {
     now.reached = now.refused_joint = -1;
 }
 
-static uint16_t crc(const uint8_t *bytes, int size) {
-    uint16_t sum = 0xFFFF;
-    for (int i = 0; i < size; i++) {
-        sum ^= (uint16_t) (bytes[i] << 8);
-        for (int bit = 0; bit < 8; bit++) {
-            sum = (uint16_t) (sum & 0x8000 ? sum << 1 ^ 0x1021 : sum << 1);
-        }
-    }
-    return sum;
-}
-
 static void say(uint8_t kind, const void *message, int size) {
-    uint8_t plain[ROOM], packed[ROOM + 1];
-    plain[0] = kind;
-    memcpy(plain + 1, message, (size_t) size);
-    uint16_t sum = crc(plain, 1 + size);
-    plain[1 + size] = (uint8_t) sum;
-    plain[2 + size] = (uint8_t) (sum >> 8);
-    int code = 0, out = 1;
-    for (int i = 0; i < 3 + size; i++) {
-        if (plain[i] != 0) {
-            packed[out++] = plain[i];
-        }
-        if (plain[i] == 0 || out - code == 255) {
-            packed[code] = (uint8_t) (out - code);
-            code = out++;
-        }
-    }
-    packed[code] = (uint8_t) (out - code);
-    packed[out++] = 0;
-    port_say(packed, out);                                  // no room: the next report says it all again
-}
-
-// The packed bytes in now.in become the message. Its size, or 0 when they are none
-static int unpacked(void) {
-    int in = 0, out = 0;
-    while (in < now.size) {
-        int code = now.in[in++];
-        if (in + code - 1 > now.size) {
-            return 0;
-        }
-        for (int i = 1; i < code; i++) {
-            now.in[out++] = now.in[in++];
-        }
-        if (code < 255 && in < now.size) {
-            now.in[out++] = 0;
-        }
-    }
-    return out >= 3 && crc(now.in, out - 2) == (now.in[out - 2] | now.in[out - 1] << 8) ? out - 2 : 0;
+    uint8_t packed[WIRE_ROOM + 1];
+    port_say(packed, wire_pack(packed, kind, message, size));       // no room: the next report says it all again
 }
 
 static asked_t do_it(const ask_message_t *ask) {
@@ -107,6 +58,8 @@ static asked_t do_it(const ask_message_t *ask) {
         }
         now.holds = false;
         return ASKED_DONE;
+    case ASK_GATES:
+        return control_gates(value[0] != 0) ? ASKED_DONE : ASKED_NOT_NOW;
     default:
         return ASKED_UNKNOWN;
     }
@@ -160,15 +113,15 @@ static void take(int size) {
         return;
     }
     int body = size - 1;
-    uint8_t kind = now.in[0];
+    uint8_t kind = now.in.bytes[0];
     if (kind == ASK_KIND && body == sizeof(ask_message_t)) {
         ask_message_t ask;
-        memcpy(&ask, now.in + 1, sizeof ask);
+        memcpy(&ask, now.in.bytes + 1, sizeof ask);
         now.silent = 0;
         take_ask(&ask);
     } else if (kind == POINTS_KIND && body >= (int) POINTS_AT) {
         static points_message_t points;
-        memcpy(&points, now.in + 1, (size_t) body);
+        memcpy(&points, now.in.bytes + 1, (size_t) body);
         if (body == (int) POINTS_AT + points.count * POINT) {
             now.silent = 0;
             take_points(&points, points.count);
@@ -178,17 +131,7 @@ static void take(int size) {
 
 void link_heard(const uint8_t *bytes, int size) {
     for (int i = 0; i < size; i++) {
-        if (bytes[i] != 0) {
-            if (now.size < ROOM) {
-                now.in[now.size] = bytes[i];
-            }
-            now.size += now.size <= ROOM;                   // one too many says that it was no message of ours
-        } else {
-            if (now.size > 0 && now.size <= ROOM) {
-                take(unpacked());
-            }
-            now.size = 0;
-        }
+        take(wire_take(&now.in, bytes[i]));
     }
 }
 

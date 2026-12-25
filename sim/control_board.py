@@ -1,5 +1,5 @@
 """The control board on the simulated joints' lines: its own firmware (Firmware/control), built for the PC and fed frame by frame, and the arm's computer at
-the other end of the wire, with its own program (Software/link.py).
+the other end of the wire, with its own program (Software/link.py). Beside the leader sits the watch, with a firmware of its own, and holds the leader's gates open.
 
     arm = Arm(start)
     board = Board(arm)                          # before the power: it sits at the head of both lines
@@ -8,6 +8,8 @@ the other end of the wire, with its own program (Software/link.py).
     board.set_up() and board.switch_on()        # each waits until it is done, and says whether it went well
     board.follow(path)                          # path(seconds) gives six angles in degrees
     board.link                                  # the computer's end: run() takes a whole path
+    board.wrong = lambda line, cob, data: data  # a leader that is alive but wrong: what it makes of its own frames
+    board.watch.broken.add("watch's no")        # a gate that no longer shuts; Board(arm, watched=False) has neither watch nor gates
 
 One board at a time in a program: the firmware keeps its memory where a chip does, once.
 """
@@ -16,7 +18,7 @@ from __future__ import annotations
 
 import ctypes
 import sys
-from ctypes import CFUNCTYPE, POINTER, Structure, c_bool, c_char_p, c_int, c_int32, c_uint8, c_uint16
+from ctypes import CFUNCTYPE, POINTER, Structure, c_bool, c_char_p, c_int, c_int32, c_uint8, c_uint16, c_uint64
 from functools import lru_cache
 from pathlib import Path
 
@@ -33,6 +35,8 @@ from can_bus import Frame  # noqa: E402
 
 STATES = buses.load()["says"]["state"]
 WAKES = 0.005               # s: how often the computer's program looks. Not in step with the board
+ROUND = 0.0005              # s: the longest pause of the watch's main loop that the gates must bear (Hardware/boards/control/watch.py). Here every one is as long
+SHUTS, OPENS = 0.0037, 0.002    # s from the pin's last change until the gates are shut, at most (same place), and from its first until they are open
 
 
 class _Frame(Structure):
@@ -48,6 +52,7 @@ class Report(Structure):
 
 
 SEND, DROP, SAY = CFUNCTYPE(c_bool, c_int, c_int, c_int, POINTER(c_uint8)), CFUNCTYPE(None, c_int), CFUNCTYPE(c_bool, POINTER(c_uint8), c_int)
+YES, OPEN = CFUNCTYPE(None, c_bool), CFUNCTYPE(c_bool)
 
 
 @lru_cache(1)
@@ -58,6 +63,65 @@ def firmware():
     lib.rule_allows.argtypes, lib.rule_allows.restype = [POINTER(c_int32), c_bool], c_bool
     lib.control_tell.argtypes = [POINTER(Report)]
     return lib
+
+
+@lru_cache(1)
+def watch_firmware():
+    lib = ctypes.CDLL(str(build.pc("watch")))
+    lib.watch_frame.argtypes, lib.watch_told.argtypes, lib.watch_round.argtypes = [c_int, POINTER(_Frame)], [c_char_p, c_int], [c_uint64]
+    return lib
+
+
+class Watch:
+    """The second processor, the pin that shows it is alive, and the gates behind the leader's three send wires."""
+
+    def __init__(self, board):
+        self.board, self.firmware, self.alive, self.broken = board, watch_firmware(), True, set()
+        self.high, self.changed, self.began, self.open, self.leader_says = False, -1.0, -1.0, False, False
+        self.runs, self.started, self.wire = 1.0, board.arm.clock.now, bytearray()      # runs: how fast its clock goes
+        self._keep = YES(self._pin), OPEN(self._reads), SAY(board._watch_says)
+        self.firmware.pc_watch(*self._keep)
+        self.firmware.watch_start()
+        for k, name in enumerate(board.names):
+            board.arm.lines[name].join("watch", lambda f, k=k: self._hear(k, f), listens=True)
+        board.arm.clock.every(ROUND, self._round)
+
+    def _hear(self, line, frame):
+        if self.alive:
+            self.firmware.watch_frame(line, _Frame(frame.id, len(frame.data), (c_uint8 * 8)(*frame.data)))
+
+    def _pin(self, high):
+        now = self.board.arm.clock.now
+        if high != self.high:
+            if now - self.changed > SHUTS:
+                self.began = now
+            self.high, self.changed = high, now
+
+    def _reads(self):
+        return self.open or "watch's no" in self.broken
+
+    def _round(self):
+        now = self.board.arm.clock.now
+        if self.alive:
+            if self.wire:
+                came, self.wire = bytes(self.wire), bytearray()
+                self.firmware.watch_told(came, len(came))
+            self.firmware.watch_round(int((now - self.started) * 1e6 * self.runs))
+        self.open = now - self.changed < SHUTS and now - self.began >= OPENS and "never opens" not in self.broken
+        self.gates()
+
+    def gates(self):
+        """broken: "watch's no" or "leader's no" = that one is not heard any more; a line's name = the gate there lets everything through; "never opens"."""
+        both = (self.leader_says or "leader's no" in self.broken) and self._reads()
+        for name, port in zip(self.board.names, self.board.ports):
+            shut = not (both or name in self.broken)
+            if shut != port.shut:
+                port.shut = shut
+                port.line.wake()
+
+    def restart(self):
+        self.wire, self.started = bytearray(), self.board.arm.clock.now
+        self.firmware.watch_start()
 
 
 class Swing:
@@ -73,33 +137,35 @@ class Swing:
 
 
 class Board:
-    def __init__(self, arm):
-        self.arm, self.firmware, self.text = arm, firmware(), buses.load()
+    def __init__(self, arm, watched=True):
+        self.arm, self.firmware, self.text, self.wrong, self.watch = arm, firmware(), buses.load(), None, None
         self.period, self.keep = self.text["cycle"]["period"] / 1000, self.text["path"]["keep"] / 1000
         self.names = sorted(arm.lines)                          # the order the firmware counts them in (describe.py)
-        self.ports, self.alive = [], True
+        self.ports, self.alive, self.slip = [], True, None
+        self.spoils, self.computer = None, True                 # spoils(bytes) = what a bad wire to the computer makes of them, both ways; computer False: its program hangs, or is not there
+        self.link = link.Link(self._to_board, self._to_watch if watched else None)
+        if watched:
+            self.watch = Watch(self)
         for k, name in enumerate(self.names):
             port = arm.lines[name].join("controller", lambda f, k=k: self._hear(k, f))
             port.done = lambda k=k: self.alive and self.firmware.control_sent(k)
             self.ports.append(port)
         arm.fit_joints()
-        self.about, self.slip = arm.about, None
+        self.about = arm.about
         self.worst = np.zeros(len(self.about))
-        self._keep = SEND(self._send), DROP(self._drop), SAY(self._say)      # or Python would throw them away while the firmware still has them
+        self._keep = SEND(self._send), DROP(self._drop), SAY(self._say), YES(self._gates)     # or Python would throw them away while the firmware still has them
         self.firmware.pc_lines(*self._keep)
         self.firmware.control_start()
         self.firmware.link_start()
-        self.wire, self.spoils = bytearray(), None              # on its way to the board; spoils(bytes) = what a bad wire makes of them, both ways
-        self.computer = True                                    # False: its program hangs, or is not there
-        self.link = link.Link(self._to_board)
+        self.wire = bytearray()                                 # on its way to the board
         arm.clock.every(self.period, self._cycle)
         arm.clock.every(WAKES, self._computer)
 
     # ---- the chip's part
     def _send(self, line, cob, size, data):
         try:
-            port = self.ports[line]
-            return len(port.waiting) < port.room and port.send(Frame(cob, bytes(data[:size])))
+            port, data = self.ports[line], bytes(data[:size])
+            return len(port.waiting) < port.room and port.send(Frame(cob, self.wrong(line, cob, data) if self.wrong else data))
         except Exception as slip:                               # ctypes would only print it
             self.slip = slip
             return False
@@ -107,15 +173,26 @@ class Board:
     def _drop(self, line):
         self.ports[line].take_back()
 
-    def _say(self, data, size):
+    def _gates(self, yes):
+        if self.watch:
+            self.watch.leader_says = yes
+            self.watch.gates()
+
+    def _to_computer(self, data, size, takes):
         try:
             if self.computer:
                 data = bytes(data[:size])
-                self.link.heard(self.spoils(data) if self.spoils else data)
+                takes(self.spoils(data) if self.spoils else data)
             return True
         except Exception as slip:
             self.slip = slip
             return False
+
+    def _say(self, data, size):
+        return self._to_computer(data, size, self.link.heard)
+
+    def _watch_says(self, data, size):
+        return self._to_computer(data, size, self.link.heard_watch)
 
     def _hear(self, line, frame):
         if self.alive:
@@ -140,19 +217,24 @@ class Board:
     def _to_board(self, data):
         self.wire += self.spoils(data) if self.spoils else data
 
+    def _to_watch(self, data):
+        self.watch.wire += self.spoils(data) if self.spoils else data
+
     def _computer(self):
         if self.computer:
             self.link.tick(self.arm.clock.now)
 
     def restart(self):
-        """The board's power goes and comes: its firmware begins anew."""
+        """The board's power goes and comes: both its programs begin anew."""
         self.wire = bytearray()
+        if self.watch:
+            self.watch.restart()
         self.firmware.control_start()
         self.firmware.link_start()
 
     def restart_computer(self):
         """Its program begins anew and remembers nothing."""
-        self.link, self.computer = link.Link(self._to_board), True
+        self.link, self.computer = link.Link(self._to_board, self._to_watch if self.watch else None), True
 
     def follow(self, path, seconds=None, tested=True):
         """path(t) from now on; it comes to a stand by itself at `seconds`, or never."""
@@ -162,7 +244,7 @@ class Board:
         """Whether the board did it."""
         self.link.ask(what, value)
         began = self.arm.clock.now
-        while self.link.answer is None and self.arm.clock.now - began < 0.5:
+        while self.link.answer is None and self.arm.clock.now - began < 2.0:
             self.arm.clock.run(self.period)
         return self.link.answer == "done"
 

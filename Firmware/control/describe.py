@@ -48,7 +48,7 @@ def said():
     """The messages as C has them in memory, which is also how they go over the line, and the words behind their numbers."""
     text = buses.load()
     out = ["// Written by Firmware/control/describe.py from arm/buses.toml. Change it there.", "#pragma once", "#include <stdint.h>", ""]
-    for of, start in (("state", ""), ("why", "WHY_"), ("ask", "ASK_"), ("asked", "ASKED_"), ("path", "PATH_")):
+    for of, start in (("state", ""), ("why", "WHY_"), ("ask", "ASK_"), ("asked", "ASKED_"), ("path", "PATH_"), ("watch", "WATCH_"), ("no", "NO_")):
         out.append(f"typedef enum {{ {', '.join(start + name(word) for word in text['says'][of])} }} {'path_answer' if of == 'path' else of}_t;")
     for message, (kind, fields) in buses.messages(text).items():
         out += ["", f"#define {name(message)}_KIND {kind}", "typedef struct __attribute__((packed)) {"]
@@ -92,6 +92,8 @@ def described():
     out = ["// Written by Firmware/control/describe.py from arm/ and EYOU's EDS file. Change it there.", "#pragma once", '#include "joints.h"', ""]
     for key, value in (("JOINTS", len(joints)), ("PULSES", text["joint"]["pulses"]), ("LINES", len(lines)), ("PERIOD_MS", period), ("MISSES", text["cycle"]["misses"]), ("OUR_NODE", text["controller"]["node"]),
                        ("HEARTBEAT_CYCLES", cycles(text["controller"]["heartbeat"])), ("BRAKE_OPENS_CYCLES", cycles(text["joint"]["brake_opens"])),
+                       ("HEARTBEAT_WATCH", f"0x{next(s['value'] for s in joints[0]['settings'] if s['is'] == 'watch'):X}"),
+                       ("PATIENCE_MS", text["watch"]["patience"]), ("WATCH_SAYS_MS", text["watch"]["says"]),
                        ("PATH_KEEP_CYCLES", cycles(text["path"]["keep"])), ("AWAY_CYCLES", cycles(round(text["link"]["away"] * 1000))),
                        ("UNTESTED_STEP", f"{text['path']['untested'] * period:.6f}f        // mm the tool may move in one cycle")):
         out.append(f"#define {key} {value}")
@@ -107,7 +109,8 @@ def described():
     for j in joints:
         low, high = (round(x / 360 * text["joint"]["pulses"]) for x in j["limit"])
         out.append(f"    {{{j['node']}, {lines.index(j['line'])}, {low}, {high}, {int(j['speed_limit'] / 360 * text['joint']['pulses'] * period / 1000)}}},     // {j['name']}, {j['line']}")
-    out += ["};", "", "// what each joint has to be set to, in this order: index, sub, bytes, how, value", "static const step_t SET_UP[JOINTS][STEPS] = {"]
+    out += ["};", "", "// how far each may lag its target, in pulses", "static const int32_t LAG[JOINTS] = {" + ", ".join(str(next(s["value"] for s in j["settings"] if s["is"] == "lag")) for j in joints) + "};"]
+    out += ["", "// what each joint has to be set to, in this order: index, sub, bytes, how, value", "static const step_t SET_UP[JOINTS][STEPS] = {"]
     for j, own in zip(joints, steps):
         out.append(f"    {{   // {j['name']}")
         out += [f"        {{0x{index:04X}, {sub}, {SIZE[FORMAT[objects()[index, sub]['kind']]]}, {how}, {value & 0xFFFFFFFF}u}}," for index, sub, value, how in own]

@@ -240,7 +240,7 @@ def computer_goes():
     going = board.tell().moves
     took = 0.09 + until(arm, lambda: not board.tell().moves)
     arm.clock.run(0.5)
-    beside = np.abs(np.array([swing(t) for t in np.arange(board.link.sent - 60, board.link.sent) * board.period]) - arm.angles()).max(axis=1).min()
+    beside = np.abs(np.array([swing(t) for t in np.arange(board.link.leader.sent - 60, board.link.leader.sent) * board.period]) - arm.angles()).max(axis=1).min()
     say(going and 0.25 < took < 0.5 and board.state == "on" and beside < 0.1, f"the computer goes silent: the arm slows down on its path, stands after {took:.2f} s, {beside:.3f}° beside it, and holds")
     board.computer = True
     arm.clock.run(2.0)

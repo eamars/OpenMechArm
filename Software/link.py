@@ -1,7 +1,8 @@
-"""The computer's end of the wire to the control board: asks it things, sends a path ahead of the arm, and knows how the arm stands.
+"""The computer's end of the wires to the control board: asks it things, sends a path ahead of the arm, and knows how the arm stands.
 
-    link = Link(send)                   send(bytes) puts them on the wire, whatever that is
-    link.heard(bytes)                   with whatever comes in, whenever it comes
+    link = Link(send, to_watch)         each puts bytes on a wire, whatever that is: to the processor that leads the arm, and to the one that watches it.
+                                        Without to_watch there is no watch
+    link.heard(bytes)                   with whatever comes in, whenever it comes; link.heard_watch(bytes) the same for the watch
     link.tick(now)                      every few milliseconds, with the time in seconds. Everything is sent from here
 
     link.ask("set up")                  one thing at a time. link.answer is None until the board has answered
@@ -9,6 +10,9 @@
 
 What the messages are, and why nothing is confirmed: arm/buses.toml, "link". A program that starts anew finds out from the first report what the board is doing:
 link.report["path"] and ["next"] say which path to go on with, and where.
+
+The watch gets the path as well, and first: the leader gets no point that the watch has not confirmed, or it would take the arm for one that has left its path.
+"set up" tries the gates between leader and joints before anything else, each time.
 """
 
 from __future__ import annotations
@@ -29,6 +33,12 @@ import describe  # noqa: E402
 
 PULSES = buses.load()["joint"]["pulses"]
 AGAIN = 0.03                # s without an answer, and it is said again
+GONE = 0.5                  # s without a word from the watch, and it counts as gone
+FIRST = 40                  # points the watch gets further ahead than the leader
+# what "set up" is: who is asked, for what, with which value. The gates have to hold with the watch's pin low, then high, then with the leader's own no; at last
+# both say yes, and the leader has to be heard. arm/buses.toml, "value"
+SET_UP = [("leader", "gates", 1), ("watch", "gates", 0), ("watch", "gates", 1), ("leader", "gates", 0), ("watch", "gates", 3), ("leader", "gates", 1), ("watch", "gates", 2),
+          ("watch", "set up", 0), ("leader", "set up", 0)]
 
 
 def pack(plain: bytes) -> bytes:
@@ -96,109 +106,189 @@ class Path_:
         return self.pulses[first:first + count]
 
 
-class Link:
-    def __init__(self, send):
-        self.text = _messages()[0]
-        self.period, self.says = self.text["cycle"]["period"] / 1000, self.text["says"]
-        self.ahead = 2 * self.text["path"]["keep"] / self.text["cycle"]["period"] + 2 * self.text["link"]["points"]      # points to have on the board: it begins with twice what it keeps
-        self._send, self._in, self.spoilt = send, bytearray(), 0
-        self.report, self.joints = None, {}
-        self.answer, self._asking, self._said = None, None, -1.0
-        self.running, self.refused, self.path, self.number, self.first, self.sent = False, None, None, 0, 0, 0
-        self._now, self._moved, self._next, self.mark = 0.0, 0.0, None, describe.mark()
+class _End:
+    """One of the two processors at the other end: what it was asked, and which of the path's points it has."""
 
-    # ---- how things stand
-    @property
-    def state(self):
-        return self.says["state"][self.report["state"]] if self.report else "unknown"
+    def __init__(self, link, send):
+        self.link, self._send, self._in = link, send, bytearray()
+        self.report, self.heard_at, self.answer, self._asking, self._said = None, None, None, None, -1.0
+        self.sent, self._next, self._moved = 0, None, 0.0
 
-    @property
-    def why(self):
-        """Why the arm stopped, in words. "" when it did not."""
-        r = self.report
-        if not r:
-            return ""
-        about, slow = buses.joints(), self.joints.get(r["joint"], {})
-        why, line = self.says["why"][r["why"]], sorted({j["line"] for j in about})
-        joint = about[r["joint"]] if 0 <= r["joint"] < len(about) and why != "line" else None
-        setting = next((s["name"] for s in joint["settings"] if tuple(s["at"]) == (slow.get("index"), slow.get("sub"))), f"0x{r['detail']:04X}") if joint else ""
-        return self.text["why"][why].format(joint=joint["name"] if joint else "", detail=r["detail"], setting=f'"{setting}"', line=line[r["joint"]] if why == "line" else "")
-
-    # ---- the wire
     def heard(self, data):
+        """The messages in it, with the ones that began before."""
         self._in += data
         *whole, rest = bytes(self._in).split(b"\0")
         self._in = bytearray(rest)
         for packed in whole:
             got = read(packed)
             if got is None:
-                self.spoilt += 1
-            elif got[0] == "report":
-                self._take(got[1])
-            elif got[0] == "joint":
-                self.joints[got[1]["joint"]] = got[1]
+                self.link.spoilt += 1
+            else:
+                yield got
 
-    def _say(self, name, **values):
+    def takes(self, report):
+        self.report, self.heard_at = report, self.link.now
+        if self._asking and self._asking[0] == report["asked"]:
+            self.answer, self._asking = self.link.says["asked"][report["answer"]], None
+
+    def say(self, name, **values):
         self._send(message(name, **values))
-        self._said = self._now
+        self._said = self.link.now
 
-    def _ask(self, number, what, value=(0, 0, 0)):
-        self._say("ask", mark=self.mark, number=number, what=self.says["ask"].index(what), value=value)
+    def _say_ask(self, number, what, value=(0, 0, 0)):
+        self.say("ask", mark=self.link.mark, number=number, what=self.link.says["ask"].index(what), value=value)
+
+    def ask(self, what, value=(0, 0, 0)):
+        self.answer, self._asking = None, [None, what, tuple(value), -1.0]
+
+    def begins(self, first):
+        self.sent, self._next, self._moved = first, None, self.link.now
+
+    def tick(self):
+        if self.report is None:
+            return
+        if self._asking and self.link.now - self._asking[3] >= AGAIN:
+            if self._asking[0] is None:
+                self._asking[0] = (self.report["asked"] + 1) % 2**32
+            self._asking[3] = self.link.now
+            self._say_ask(*self._asking[:3])
+        if self.link.now - self._said >= self.link.text["link"]["beat"] / 1000:
+            self._say_ask(self.report["asked"], "nothing")
+
+    def has(self, number):
+        """The point it waits for next, or None when it does not have this path."""
+        return self.report["next"] if self.report and self.report["path"] == number and self.report["holds"] else None
+
+    def feed(self, path, number, first, before):
+        """Sends it what it does not have yet, up to the point `before`."""
+        now, wanted, most = self.link.now, self.has(number), self.link.text["link"]["points"]
+        if wanted is None:
+            wanted = first
+        elif wanted != self._next:
+            self._next, self._moved = wanted, now
+        if self.sent > wanted and now - self._moved > AGAIN:
+            self.sent, self._moved = wanted, now                        # what was sent since has not got there
+        self.sent = max(self.sent, wanted)
+        end = path.length
+        before = before if end is None else min(before, end)
+        while self.sent < before:
+            rows = path.rows(self.sent, min(most, before - self.sent))
+            self.say("points", tail=rows.size, path=number, first=self.sent, tested=path.tested, ends=end is not None and self.sent + len(rows) >= end,
+                     count=len(rows), angle=np.asarray(rows).ravel().tolist())
+            self.sent += len(rows)
+
+
+class Link:
+    def __init__(self, send, to_watch=None):
+        self.text = _messages()[0]
+        self.period, self.says = self.text["cycle"]["period"] / 1000, self.text["says"]
+        self.ahead = int(2 * self.text["path"]["keep"] / self.text["cycle"]["period"] + 2 * self.text["link"]["points"])     # points to have on the board: it begins with twice what it keeps
+        self.now, self.mark, self.spoilt, self.joints = 0.0, describe.mark(), 0, {}
+        self.leader, self.watch = _End(self, send), _End(self, to_watch) if to_watch else None
+        self.answer, self._todo, self._at = None, [], None
+        self.running, self.refused, self.path, self.number, self.first = False, None, None, None, 0
+
+    # ---- how things stand
+    report = property(lambda self: self.leader.report)
+
+    @property
+    def state(self):
+        return self.says["state"][self.report["state"]] if self.report else "unknown"
+
+    def _words(self, of, why, at, detail=0):
+        about, slow = buses.joints(), self.joints.get(at, {})
+        joint, line = about[at] if 0 <= at < len(about) else None, sorted({j["line"] for j in about})
+        setting = next((s["name"] for s in joint["settings"] if tuple(s["at"]) == (slow.get("index"), slow.get("sub"))), f"0x{detail:04X}") if joint else ""
+        return self.text[of][why].format(joint=joint["name"] if joint else "", detail=detail, setting=f'"{setting}"', line=line[at] if 0 <= at < len(line) else "")
+
+    @property
+    def why(self):
+        """Why the arm stopped, or does not go on, in words. "" when all is well."""
+        if self.watch and self.watch.report is not None and self.now - self.watch.heard_at > GONE:
+            return "the watch does not answer any more"
+        own = self._words("why", self.says["why"][self.report["why"]], self.report["joint"], self.report["detail"]) if self.report else ""
+        if self.watch and self.watch.report and self.says["watch"][self.watch.report["state"]] == "shut":
+            no = self.says["no"][self.watch.report["no"]]
+            if not (no == "nothing" or no == "restarted" and not own or no == "silent" and own):    # when a joint falls silent the leader says better why
+                return "the watch has shut the gates: " + self._words("no", no, self.watch.report["joint"])
+        return own
+
+    # ---- the wires
+    def heard(self, data):
+        for name, got in self.leader.heard(data):
+            if name == "report":
+                self._take(got)
+            elif name == "joint":
+                self.joints[got["joint"]] = got
+
+    def heard_watch(self, data):
+        for name, got in self.watch.heard(data):
+            if name == "watch":
+                self.watch.takes(got)
 
     # ---- what the computer wants
     def ask(self, what, value=(0, 0, 0)):
         """"set up", "switch on", "stop", or "tool" with its tip in thousandths of a millimetre, seen from the tool face."""
         self.says["ask"].index(what)
-        self.answer, self._asking = None, [None, what, tuple(value), -1.0]
+        self.answer, self._at = None, None
+        if what == "set up" and self.watch:
+            self._todo = [(getattr(self, who), step, (value, 0, 0)) for who, step, value in SET_UP]
+        else:
+            self._todo = [(self.leader, what, value)]
         if what == "stop":
             self.running = False
+            if self.watch:
+                self.watch.ask("stop")
+
+    def _further(self):
+        """One thing after the other, each when the one before it is done."""
+        if self._at and self._at.answer is not None:
+            done, self._at = self._at.answer, None
+            if done != "done" or not self._todo:
+                self.answer, self._todo = done, []
+        if self._todo and self._at is None:
+            self._at, what, value = self._todo.pop(0)
+            self._at.ask(what, value)
 
     def run(self, path, first=0, number=None):
         """Sends the path from its point `first` on: the arm has to stand there. number = the path's own, to find it again after a restart; without it, a new one."""
         self.path, self.first, self.number, self.running, self.refused = path, first, number, True, None
-        self.sent, self._next, self._moved = first, None, self._now
+        self.leader.begins(first)
+        if self.watch:
+            self.watch.begins(first)
 
     def _take(self, report):
-        self.report = report
-        if self._asking and self._asking[0] == report["asked"]:
-            self.answer, self._asking = self.says["asked"][report["answer"]], None
+        self.leader.takes(report)
         if self.running and self.number is not None and report["path"] == self.number:
             if report["refused"]:
                 joint = report["refused_joint"]
                 self.refused, self.running = (f"J{joint + 1} " if joint >= 0 else "") + self.says["path"][report["refused"]], False
-            elif report["next"] != self._next:
-                self._next, self._moved = report["next"], self._now
             if self.path.length is not None and report["reached"] >= self.path.length - 1 and not report["moves"]:
                 self.running = False
 
     def tick(self, now):
-        self._now = now
+        self.now = now
         if self.report is None:
             return
-        if self._asking and now - self._asking[3] >= AGAIN:
-            if self._asking[0] is None:
-                self._asking[0] = (self.report["asked"] + 1) % 2**32
-            self._asking[3] = now
-            self._ask(*self._asking[:3])
+        self._further()
         if self.running and self.state != "on":
             self.running = False
         if self.running:
             self._feed()
-        if now - self._said >= self.text["link"]["beat"] / 1000:
-            self._ask(self.report["asked"], "nothing")
+        self.leader.tick()
+        if self.watch:
+            self.watch.tick()
 
     def _feed(self):
         r = self.report
         if self.number is None:
             self.number = r["path"] % (2**32 - 1) + 1
-        held = r["path"] == self.number and r["holds"]
-        reached, wanted = (r["reached"], r["next"]) if held else (self.first - 1, self.first)
-        if self.sent > wanted and self._now - self._moved > AGAIN:
-            self.sent, self._moved = wanted, self._now                  # what was sent since has not got there
-        self.sent = max(self.sent, wanted)
-        end = self.path.length
-        while self.sent - reached <= self.ahead and (end is None or self.sent < end):
-            rows = self.path.rows(self.sent, self.text["link"]["points"])
-            self._say("points", tail=rows.size, path=self.number, first=self.sent, tested=self.path.tested, ends=end is not None and self.sent + len(rows) >= end,
-                      count=len(rows), angle=np.asarray(rows).ravel().tolist())
-            self.sent += len(rows)
+        begun = self.leader.has(self.number) is not None
+        until = (r["reached"] if begun else self.first - 1) + self.ahead + 1
+        if self.watch:
+            if self.watch.report is None or r["moves"] and self.watch.has(self.number) is None:
+                return                                                  # it takes a new path only when the arm stands
+            self.watch.feed(self.path, self.number, self.first, until + FIRST)
+            there = self.watch.has(self.number)
+            until = min(until, self.first if there is None else there)
+        self.leader.feed(self.path, self.number, self.first, until)
