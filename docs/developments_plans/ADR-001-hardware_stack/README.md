@@ -73,7 +73,7 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 | CAN | a part for ±70 V, and a gate on its transmit wire that is shut until the firmware opens it | the RP2350's CAN never leaves a line by itself. A restart shuts the gate |
 | Lights, motion sensor, fan, trigger | the same circuit everywhere | drawn once, checked once |
 
-- **The T boards have to grow,** from 46 x 22 to about 50 x 34 mm: the processor alone takes half of today's room. In the zero pose all three places have that room; turning the joints is not checked yet.
+- **The T boards grew** from 46 x 22 to 50 x 34 mm, as the processor alone takes half of the first figure. All three places have that room, through the joints' whole travel and under the skin; behind the shoulder there are 2 mm to spare.
 - **Two ways from the control board to the Jetson:** USB, and a plain serial line to the Jetson's pins, on a plug of its own. The serial line shares nothing with the cameras; there is one unexplained report of USB replies lost on this Jetson while a model runs. It goes through a part that lets go when either side has no power. The USB cable carries no 5 V, as that pin is joined to the board's own supply.
 
 ## 3. The wrist camera's way
@@ -101,7 +101,7 @@ A whole USB cable fits through J1 to J3; from the forearm on only loose wires do
 | Motion of bench, shoulder, upper arm, forearm | one sensor on each T board and the forearm board: one per link | that board |
 | Motion of the tool, force of the gripper | in the tool | the tool's line |
 | Warmth of the two long bars | two sensors on each | T board at J3, forearm board |
-| Volts and amps of the trunk and of the tool | T board at J1, forearm board | that board |
+| Volts and amps of the trunk and of the tool | each T board, forearm board | that board. The difference between two T boards is what the joint between them takes |
 | Pictures | six cameras | Jetson |
 | **Kept free: force at the wrist** | between flange and tool, or in the tool | the tool's line. 24 V and CAN are there already, so it needs no new wire |
 
@@ -137,6 +137,6 @@ None of the owner's boards so far runs at 48 V, stops a motor, or speaks CAN fro
 
 ## In which order
 
-The T board first, as it is the simplest and we need three: it proves the whole way from requirements to a reviewed, fitted board. After it the control board, whose requirements are [written](../../../Hardware/boards/control/README.md), the forearm board with contact block and pads, the light piece, the tools' boards.
+The [T board](../../../Hardware/boards/t-board/README.md) came first, as it is the simplest and we need three: it is laid out, reviewed and fits. After it the control board, whose requirements are [written](../../../Hardware/boards/control/README.md), the forearm board with contact block and pads, the light piece, the tools' boards.
 
 Every figure's source, and the pin table: [`facts.md`](facts.md).

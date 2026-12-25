@@ -139,7 +139,7 @@ Each board is a KiCad project in its own folder under `Hardware/boards/`, design
 Which boards there are, what each does and in which order they come: [ADR-001](developments_plans/ADR-001-hardware_stack/README.md), section 2.
 
 - **Every board that does something has a processor,** a small module soldered onto a base board that carries the CAN part, the supply and the plugs. None on the contact block and the pads. On the arm and in the tools each of them has a motion sensor too (owner, 2026-12-25), beside a screw that goes into metal.
-- **The room for each** is drawn as a block in `arm/bought.toml` (fitted = "boards"). The T boards ask for more than they have today, about 50 x 34 mm. The control board takes the room that was kept for a "supply board" behind the arm.
+- **The room for each** is drawn as a block in `arm/bought.toml` (fitted = "boards"). The [T board](../Hardware/boards/t-board/README.md) is laid out and fits its room at all three joints. The [control board](../Hardware/boards/control/README.md) has its requirements; the others follow.
 - **Lights** sit in the skin and are wired to the board in that part of the arm.
 - **The bought braking module stays,** and with it the rest of the power box.
 
