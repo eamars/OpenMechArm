@@ -130,7 +130,7 @@ class Lead:
                         wrong.append(f"{j['name']}: {here['name']}")
             rated = self.sdo(node, 0x2008, 0)
             for s in j["settings"]:
-                value = round(j["of_rated"] * rated) if s["value"] is None else s["value"]
+                value = round(s["of_rated"] * rated) if s["value"] is None else s["value"]
                 if s["name"] not in self.leave_out:
                     self.sdo(node, *s["at"], value)
                 if self.sdo(node, *s["at"]) != value:

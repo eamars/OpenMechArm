@@ -6,7 +6,7 @@
 
 What is looked at, along the whole path:
   - every joint stays inside its turning limits and under its speed limit, which the board looks at again;
-  - no joint is asked for more than SHARE of its torque limit, the tool's weight counted, but not that of a part in it;
+  - no joint is asked for more than SHARE of its torque limit where it stands and the way it pushes, the tool's weight counted, but not that of a part in it;
   - nothing comes nearer than NEAR to anything it does not belong to: the arm, its tool, the bench, what stands on it, the print as it grows. Between two
     postures that are looked at nothing moves farther than STEP, and STEP is less than twice NEAR, so nothing slips through between them.
 Not looked at: where the arm goes while it stops on a fault, as each joint then slows down for itself.
@@ -40,7 +40,7 @@ WINDOW = 5                      # cycles over which an acceleration is measured:
 TEXT, JOINTS = buses.load(), buses.joints()
 PERIOD, PULSES = TEXT["cycle"]["period"] / 1000, TEXT["joint"]["pulses"]
 LIMITS, SPEEDS = np.array([j["limit"] for j in JOINTS]), np.array([j["speed_limit"] for j in JOINTS])
-TORQUES = np.array([j["of_rated"] * j["motor_torque"] * j["geared"] for j in JOINTS])
+PUSHES = [j["push"] for j in JOINTS]
 
 
 def pulses(degrees):
@@ -129,7 +129,7 @@ class Verdict:
 
 
 def _torques(path, model):
-    """What every joint has to give along the path, N·m, one row for each window."""
+    """What every joint has to give along the path, as a share of what it may give there and that way, one row for each window."""
     data, rows = mujoco.MjData(model), np.radians(path[::WINDOW])
     step, flags, out = WINDOW * PERIOD, model.opt.disableflags, []
     model.opt.disableflags = flags | mujoco.mjtDisableBit.mjDSBL_CONSTRAINT
@@ -139,7 +139,13 @@ def _torques(path, model):
         mujoco.mj_inverse(model, data)
         out.append(data.qfrc_inverse[:6] + data.qfrc_gravcomp[:6])                      # the model takes the arm's weight off the joints
     model.opt.disableflags = flags
-    return np.abs(np.array(out)) if out else np.zeros((1, 6))
+    if not out:
+        return np.zeros((1, 6))
+    gives, share = np.array(out), np.zeros((len(out), 6))
+    for j, push in enumerate(PUSHES):
+        back = push["strong"] if push["front"] is None else np.where(path[::WINDOW][1:-1, j] > push["front"], push["strong"], push["back"])
+        share[:, j] = np.where(gives[:, j] > 0, gives[:, j] / push["forth"], -gives[:, j] / back)
+    return share
 
 
 def tried(path, scene, stages=(), stands=None):
@@ -155,7 +161,7 @@ def tried(path, scene, stages=(), stands=None):
         if bad.any():
             at, joint = np.argwhere(bad)[0]
             return said(at, f"{JOINTS[joint]['name']} {words}")
-    pull = _torques(path, scene.model) / TORQUES
+    pull = _torques(path, scene.model)
     if pull.max() > SHARE:
         at, joint = np.unravel_index(pull.argmax(), pull.shape)
         return said((at + 1) * WINDOW, f"{JOINTS[joint]['name']} would need {100 * pull.max():.0f} % of its torque limit, {100 * SHARE:.0f} allowed")

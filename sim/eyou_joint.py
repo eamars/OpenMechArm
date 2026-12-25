@@ -18,6 +18,7 @@ Assumed, because no paper says it (docs/todo.md, section 3, has what the bench m
 - it answers a question about a setting within a millisecond
 - its gear passes the same share of the torque both ways
 - it slows down at 0x2107 whichever setting made it slow down, and falls when the papers leave a doubt: arm/buses.toml sets them all alike
+- of its current limits, the one for both ways (0x2408) and the one for that way (0x2409, 0x240A), the lower one counts; forwards is where its angle rises
 - its own turning limits work only with 0x2532 at 1: whoever leads it must not count on them
 - it is friendlier than a real one may be in two things: after the power was off it still knows its angle, and it counts the way the arm does. A pass
   here says nothing about either
@@ -150,7 +151,7 @@ class Joint:
         self._fault(code, stays=True)
 
     def ignore(self, index, sub=0):
-        """From now on it says yes to this setting and does not take it."""
+        """From now on it says yes to this setting and does not take it, in a telegram neither."""
         self.ignores.add((index, sub))
 
     def heal(self):
@@ -166,7 +167,7 @@ class Joint:
     def _start_over(self):
         self.od = {k: o["value"] + (self.node if o["node"] else 0) for k, o in objects().items()}
         self.od |= {k: v for k, v in SHIPPED.items() if v is not None}
-        self.od |= {(0x2007, 0): round(self.rated[0] * 1000), (0x6076, 0): round(self.rated[0] * 1000), (0x2008, 0): self.rated[1], (0x2408, 0): 3 * self.rated[1], (0x26A0, 0): self.node}
+        self.od |= {(0x2007, 0): round(self.rated[0] * 1000), (0x6076, 0): round(self.rated[0] * 1000), (0x2008, 0): self.rated[1], (0x2408, 0): 3 * self.rated[1], (0x2409, 0): 3 * self.rated[1], (0x240A, 0): 3 * self.rated[1], (0x26A0, 0): self.node}
         self.od |= self.saved
         self.state, self.net = "off", "off"
         self.word, self.fault, self.broken, self.warning = 0, None, None, False
@@ -221,6 +222,10 @@ class Joint:
             return self.od[0x6060, 0]
         if index in (0x2777, 0x6079):
             return round(self.volts * 1000)
+        if index == 0x2735:
+            return self._current(0x2409)
+        if index == 0x2736:
+            return -self._current(0x240A)                           # C allows it a minus sign, and does not say whether it has one
         if index == 0x2779:
             return round(self.motor.warm[0])
         if index == 0x277A:
@@ -308,7 +313,8 @@ class Joint:
             return
         for key, size in sizes.items():
             form = "<" + FORMAT[objects()[key]["kind"]]
-            self._put(key, struct.unpack(form, data[:size])[0])
+            if key not in self.ignores:
+                self._put(key, struct.unpack(form, data[:size])[0])
             data = data[size:]
 
     def _put(self, key, value):
@@ -456,9 +462,13 @@ class Joint:
         ramp = {1: 0x6084, 2: 0x6085}.get(self.od[asks, 0])
         return ramp is not None and self.od[ramp, 0] > 0
 
+    def _current(self, way):
+        """The current limit in force one way, mA: the lower of the one for both ways and that way's own."""
+        return min(self.od[0x2408, 0], self.od[way, 0])
+
     def _most(self):
-        """The torque it can give at the output, by its current limit."""
-        return self.od[0x2408, 0] / self.rated[1] * self.rated[0] * self.geared
+        """The torque it can give at the output with its angle falling, and rising, by its current limits."""
+        return tuple(self._current(way) / self.rated[1] * self.rated[0] * self.geared for way in (0x240A, 0x2409))
 
     def _end(self, how, then="switch on disabled"):
         """The drive goes off. how = "off": slow down, brake, off;  "stay": slow down and stand under power;  "loose": off at once, the brake bites later."""

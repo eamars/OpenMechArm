@@ -5,6 +5,7 @@
 #include "boards.h"
 #include "described.h"
 #include "joints.h"
+#include "limits.h"
 #include "lines.h"
 #include "rule.h"
 #include "tool.h"
@@ -48,6 +49,7 @@ void control_start(void) {
     now.joint = NOBODY;
     lines_start(LINES);
     joints_start();
+    limits_start();
     boards_start();
     tool_start();
     rule_tool((const int32_t[3]) {0});
@@ -74,6 +76,12 @@ static void say_to_all(uint16_t id, uint8_t size, const uint8_t *data) {
     }
 }
 
+static void put(uint8_t *to, int32_t value) {
+    for (int i = 0; i < 4; i++) {
+        to[i] = (uint8_t) ((uint32_t) value >> (8 * i));
+    }
+}
+
 static void start_the_round(void) {
     const uint8_t start[2] = {0x01, 0x00};      // CANopen's NMT: every node goes operational
     for (int line = 0; line < LINES; line++) {
@@ -95,13 +103,21 @@ static void round_of_frames(void) {
             continue;
         }
         lines_say(line, 0x080, 0, NULL);
+        for (int j = 0; j < JOINTS; j++) {
+            if (JOINT[j].line == line && (now.cycle + (unsigned) j) % LIMITS_EVERY == 0) {
+                int32_t forth, back;
+                uint8_t data[LIMITS_SIZE] = {0};
+                limits_told(j, &forth, &back);
+                put(data + MOST_FORWARDS_AT, forth);
+                put(data + MOST_BACKWARDS_AT, back);
+                lines_say(line, LIMITS_ID + JOINT[j].node, LIMITS_SIZE, data);
+            }
+        }
         for (int j = 0; now.word != 0 && j < JOINTS; j++) {
             if (JOINT[j].line == line) {
                 uint8_t data[COMMAND_SIZE] = {0};
                 data[CONTROL_WORD_AT] = now.word;
-                for (int i = 0; i < 4; i++) {
-                    data[TARGET_ANGLE_AT + i] = (uint8_t) ((uint32_t) now.target[j] >> (8 * i));
-                }
+                put(data + TARGET_ANGLE_AT, now.target[j]);
                 lines_say(line, COMMAND_ID + JOINT[j].node, COMMAND_SIZE, data);
             }
         }
@@ -132,6 +148,9 @@ static void look_at_the_joints(void) {
         } else if (driven && joints[j].seen && (joints[j].status & STATUS_MASK) != IS_ON) {
             stop(WHY_LET_GO, j, joints[j].status);
         }
+    }
+    if (limits_wrong() != NOBODY) {
+        stop(WHY_LIMIT, limits_wrong(), 0);
     }
 }
 
@@ -167,9 +186,10 @@ static void look_at_the_boards(void) {
     }
 }
 
-// A tool that comes loose, or is another one than the path was made for, brings the arm to a stand on its path as well. While the arm stands it may be changed
+// A tool that comes loose, or is another one than the path was made for, brings the arm to a stand on its path as well. While the arm stands it may be changed, and
+// while its lock ring is turned it has to come loose
 static void look_at_the_tool(void) {
-    if (now.state == ON && now.halts == WHY_NOTHING && path_moves() && !tool_fits()) {
+    if (!limits_locked() && now.state == ON && now.halts == WHY_NOTHING && path_moves() && !tool_fits()) {
         now.halts = WHY_TOOL;
         now.halts_for = NOBODY;
         now.halts_detail = tool.state;
@@ -204,6 +224,9 @@ static void switch_on_further(void) {
             }
             return;
         }
+    }
+    if (!limits_in_force()) {
+        return;                                 // look_at_the_joints() knows how long that may take
     }
     now.waited = 0;
     if (++now.step < STEPS_ON) {
@@ -254,6 +277,9 @@ void control_cycle(void) {
     if (now.cycle % HEARTBEAT_CYCLES == 0) {
         const uint8_t operational = 0x05;
         say_to_all(0x700 + OUR_NODE, 1, &operational);
+    }
+    if (now.state != ASLEEP && now.state != SETTING_UP) {
+        limits_cycle(now.state == ON);
     }
     switch (now.state) {
     case ASLEEP:
@@ -313,6 +339,7 @@ bool control_set_up(void) {
     now.why = WHY_NOTHING;
     now.joint = NOBODY;
     now.detail = now.step = now.word = 0;
+    limits_start();
     joints_set_up();
     return true;
 }
@@ -363,10 +390,26 @@ bool control_tool(const int32_t *tip, int kind) {
     return true;
 }
 
+bool control_lock(bool yes) {
+    if (yes && (now.state != ON || path_moves() || path_ahead() > 0)) {
+        return false;
+    }
+    limits_lock(yes);
+    return true;
+}
+
 path_answer_t control_path(const int32_t *point, bool tested, bool last, int *joint) {
     *joint = NOBODY;
     if (now.state != ON) {
         return PATH_NOT_NOW;
+    }
+    if (limits_locked()) {
+        for (int j = 0; j < JOINTS; j++) {
+            if (j != LOCK_JOINT && point[j] != now.target[j]) {
+                return PATH_NOT_NOW;            // a tool that is stuck would be twisted off its balls: first the lock's joint has to say that it is weak again
+            }
+        }
+        return path_add(point, tested, last, joint);
     }
     return tool_fits() ? path_add(point, tested, last, joint) : PATH_OTHER_TOOL;
 }

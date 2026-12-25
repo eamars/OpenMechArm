@@ -52,11 +52,13 @@ EYOU's library is not used: it comes compiled, for Linux and Windows, not for th
 
 | Rule (`todo.md`, section 5) | How it is kept | Shown in simulation |
 |---|---|---|
-| Refuse a joint with wrong settings | 25 settings, written and read back at each start (`python arm/buses.py settings`) | yes: a joint as shipped is found out |
+| Refuse a joint with wrong settings | 27 settings, written and read back at each start (`python arm/buses.py settings`) | yes: a joint as shipped is found out |
 | Joints stop when the controller hangs or a wire breaks | heartbeat every 10 ms; a joint waits 50 ms | yes: 0.35 s, and 0.45 s for a broken wire |
 | Stop on any fault | the board stops the other five | yes: 0.45 s, slowing down under power |
 | Nothing starts by itself after a stop | the board switches nothing on until the joints are set up again, on purpose | yes |
 | No joint is sent past its turning limit, or faster than its speed limit | the board refuses such a path before it moves | yes, each joint both ways |
+| No joint pushes harder than its hard stops stand ([ADR-005](../ADR-005-shoulder_stop/)) | the board tells each joint every 20 ms how hard it may push, each way, by where it stands, and each joint says which limits are in force. Another answer, or none for 0.1 s: the arm stops. The watch goes by the joints' own word too | yes: `python sim/limits_check.py`, with a joint, the board and a job that do it wrong |
+| J6 has the lock ring's torque only at a holder | a job may ask for it while the arm stands, for 10 s at most. Until J6 has said that it is gone, no other joint is sent anywhere. That does not hang on the job remembering it | yes |
 | Speed rule | the board works out itself how fast elbow, tool face and tool tip go, and refuses an untried path that is faster | yes, against the arm's geometry in 400 poses with as many tools |
 | A path is tried before it runs | the planner looks at every 1.5 mm of motion: nothing nearer than 1 mm, the print as it grows, each joint's torque | yes, with a print 8 mm too high, a post, a wire in the way |
 | UPS, warmth, tools | control board and Jetson, as above | comes with them |

@@ -57,9 +57,20 @@ def format_of(fields):
     return "<" + "".join((str(count) if count > 1 else "") + FORMAT[kind] for _, kind, count in fields)
 
 
+def pushes(joint):
+    """How hard a joint of arm/arm.toml may push, N·m. forth: with its angle rising; back: falling, which is also what it wakes with; strong: falling, while it
+    is in front of `front` and until it passes `behind`; by `at_latest` it has to have said that it is back to the low one. lock: for the lock ring, None = never.
+    ever: the most of all of them."""
+    most = joint["torque_limit"]
+    out = {"forth": joint.get("torque_limit_down", most), "back": joint.get("torque_limit_back", most), "strong": most, "lock": joint.get("lock_torque"),
+           "front": joint.get("front"), "behind": joint.get("behind"), "at_latest": joint.get("behind_at_latest")}
+    return {**out, "ever": max(most, out["forth"], out["back"], out["lock"] or 0.0)}
+
+
 def joints(folder=HERE):
     """Each joint as the lines see it: number, line, pulses for a radian, and what it has to be set to. motor_torque = what its motor is rated for, N·m before
-    the gear; geared = what comes out for each N·m of that; of_rated = its torque limit as a share of the motor's rating, and so of its rated current."""
+    the gear; geared = what comes out for each N·m of that; push = its torque limits, see pushes(). A setting that is a torque limit has no value but `of_rated`,
+    its share of the motor's rating, and so of its rated current."""
     text, arm, types = load(folder), _read("arm.toml", folder), _read("joints.toml", folder)
     line_of = {j: w["name"] for w in _read("wiring.toml", folder)["line"] if w["name"].startswith("CAN") for j in w.get("calls", [])}
     shared, out = text["joint"], []
@@ -79,15 +90,17 @@ def joints(folder=HERE):
             "watch": text["controller"]["node"] << 16 | text["controller"]["silent_after"],
             "own heartbeat": shared["own_heartbeat"],
         }
-        motor_torque, geared = text["motor_torque"][j["model"]], shared["gear"] * shared["passes"]
+        motor_torque, geared, push = text["motor_torque"][j["model"]], shared["gear"] * shared["passes"], pushes(j)
+        torques = {"current limit": push["ever"], "current limit forwards": push["forth"], "current limit backwards": push["back"]}
         settings = []
         for s in text["setting"]:
             value = s["is"]
-            if value == "current limit":                # the joint says its rated current itself (0x2008), so this one is worked out from that
-                value = None
+            if value in torques:                        # the joint says its rated current itself (0x2008), so this one is worked out from that
+                settings.append({**s, "value": None, "of_rated": torques[value] / geared / motor_torque})
+                continue
             settings.append({**s, "value": worked_out.get(value, value)})
         out.append({"name": j["name"], "node": text["node"].get(j["name"]), "line": line_of.get(j["name"]), "pulses": shared["pulses"] / (2 * math.pi),
-                    "limit": j["limit"], "speed_limit": speed, "of_rated": j["torque_limit"] / geared / motor_torque,
+                    "limit": j["limit"], "speed_limit": speed, "push": push,
                     "motor_torque": motor_torque, "geared": geared, "spec": spec, "settings": settings})
     return out
 
@@ -138,7 +151,7 @@ def main() -> int:
     if "settings" in sys.argv[1:]:
         for s in range(len(text["setting"])):
             of = [j["settings"][s] for j in all_joints]
-            shown = [f"{j['of_rated']:.3f} x its rated current" if of[i]["value"] is None else f"{of[i]['value']}" for i, j in enumerate(all_joints)]
+            shown = [f"{of[i]['of_rated']:.3f} x its rated current" if of[i]["value"] is None else f"{of[i]['value']}" for i, j in enumerate(all_joints)]
             print(f"0x{of[0]['at'][0]:04X}:{of[0]['at'][1]:02X}  {of[0]['name']:<42}{'all: ' + shown[0] if len(set(shown)) == 1 else '  '.join(shown)}")
         return 0
     nodes = [j["node"] for j in all_joints]
@@ -159,6 +172,13 @@ def main() -> int:
     say(all(j["line"] for j in all_joints), "every joint is on one of the lines in arm/wiring.toml")
     for t in telegrams(text):
         say(t["size"] <= 8 and 1 <= t["every"] <= 240, f"\"{t['name']}\": {t['size']} bytes of 8, every {t['every'] * text['cycle']['period']} ms")
+    told = text["push"]["told"] / 1000
+    for j in (j for j in all_joints if j["push"]["front"] is not None):
+        push = j["push"]
+        left = push["behind"] - push["at_latest"] - j["speed_limit"] * told
+        say(j["limit"][0] < push["at_latest"] < push["behind"] < push["front"] < j["limit"][1] and left > 0,
+            f"{j['name']} at full speed says that it is back to {push['back']:.0f} N·m by {push['behind'] - j['speed_limit'] * told:.0f} degrees, or the arm stops: {left:.0f} degrees before that would be dangerous")
+    say(text["push"]["told"] > 3 * max(t["every"] for t in telegrams(text) if t["name"] in ("limits", "in force")) * text["cycle"]["period"], "a joint tells its torque limits often enough: two lost in a row stop nothing")
     say(text["controller"]["silent_after"] >= 3 * text["controller"]["heartbeat"], f"a joint waits for {text['controller']['silent_after'] // text['controller']['heartbeat']} heartbeats before it stops")
     sizes = {name: struct.calcsize(format_of(fields)) + 6 for name, (_, fields) in messages(text).items()}      # its kind, two of CRC, two of COBS, the 0
     kilobytes = (sizes["report"] + max(sizes["joint"], sizes["board"], sizes["tool"]) + sizes["felt"] / text["own"]["mean"]) / text["cycle"]["period"]

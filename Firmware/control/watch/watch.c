@@ -18,6 +18,8 @@
 #define SETTLES (10 * MS)                                   // the gates take 4 ms at most to shut
 #define LISTENS (4 * HEARTBEAT_CYCLES * PERIOD_MS * MS)     // the leader's heartbeat would come several times
 #define HEARTBEAT_SETTING 0x1016
+#define RATED_CURRENT 0x2008
+#define LIMITS_PATIENCE (LIMIT_TOLD_MS * MS + PATIENCE)     // the leader finds out for itself that a joint has other limits than it was told, or does not say
 #define MAY_LAG(j) (2 * (int64_t) LAG[j])                   // a joint itself allows LAG, counted from its smoothed way there, which comes later than the target
 #define NOBODY (-1)
 #define NOT_YET UINT64_MAX
@@ -40,6 +42,8 @@ static struct {
         bool told_to_watch, watches;                        // the leader's heartbeat
         int32_t target, angle;
         uint64_t moved, heard, fails, lags;                 // when its target last changed; its last answer; since when it has a fault, and is behind
+        int32_t rated, forth, back;                         // mA: what its motor is rated for, and how hard it may push with its angle rising and falling. All by its own word
+        uint64_t limits, strong, locks;                     // when it last said so; since when it may push harder than it ever should, and as hard as only the lock ring needs
     } joints[JOINTS];
     uint64_t looked[LINES], leader[LINES];                  // when the line's targets were last looked at; when the leader was last heard there
     uint64_t stop_by, shut_since, said;
@@ -63,7 +67,7 @@ void watch_start(void) {
     now.joint = NOBODY;
     now.stop_by = now.shut_since = now.joined = now.knocked = NOT_YET;
     for (int j = 0; j < JOINTS; j++) {
-        now.joints[j].fails = now.joints[j].lags = NOT_YET;
+        now.joints[j].fails = now.joints[j].lags = now.joints[j].strong = now.joints[j].locks = NOT_YET;
     }
     sides_start(0);
 }
@@ -170,6 +174,24 @@ static void answered(int j, const uint8_t *data) {
     }
 }
 
+static bool more(int j, int32_t says, uint32_t share) {
+    int64_t may = (int64_t) share * now.joints[j].rated / 1000000;
+    return says > may + may / LIMIT_SAME_PART + 1;
+}
+
+static void since(uint64_t *when, bool so) {
+    *when = !so ? NOT_YET : *when == NOT_YET ? now.clock : *when;
+}
+
+static void limits(int j, const uint8_t *data) {
+    const push_about_t *may = &PUSH[j];
+    int32_t forth = now.joints[j].forth = abs((int32_t) get(data + MAY_FORWARDS_AT, 4)), back = now.joints[j].back = abs((int32_t) get(data + MAY_BACKWARDS_AT, 4));
+    bool over = more(j, forth, may->forth) || more(j, back, may->strong);
+    now.joints[j].limits = now.clock;
+    since(&now.joints[j].locks, over && may->lock != 0);
+    since(&now.joints[j].strong, over && (may->lock == 0 || more(j, forth, may->lock) || more(j, back, may->lock)));
+}
+
 static void written(int j, const uint8_t *data) {
     if (data[0] == 0x40) {
         return;                                             // it only asks
@@ -210,7 +232,7 @@ void watch_frame(int line, const frame_t *frame) {
             j = k;
         }
     }
-    if (frame->id == 0x000 || frame->id == 0x080 || kind == COMMAND_ID || kind == 0x600 || frame->id == 0x700 + OUR_NODE) {
+    if (frame->id == 0x000 || frame->id == 0x080 || kind == COMMAND_ID || kind == LIMITS_ID || kind == 0x600 || frame->id == 0x700 + OUR_NODE) {
         now.leader[line] = now.clock;
     }
     if (line == OWN_LINE) {
@@ -231,6 +253,10 @@ void watch_frame(int line, const frame_t *frame) {
         commanded(j, frame->data);
     } else if (kind == ANSWER_ID && frame->size == ANSWER_SIZE) {
         answered(j, frame->data);
+    } else if (kind == IN_FORCE_ID && frame->size == IN_FORCE_SIZE) {
+        limits(j, frame->data);
+    } else if (kind == 0x580 && frame->size == 8 && frame->data[0] == 0x43 && get(frame->data + 1, 2) == RATED_CURRENT) {
+        now.joints[j].rated = (int32_t) get(frame->data + 4, 4);
     } else if (kind == 0x600 && frame->size == 8) {
         written(j, frame->data);
     } else if (kind == 0x580 && frame->size == 8 && frame->data[0] == 0x60 && get(frame->data + 1, 2) == HEARTBEAT_SETTING && frame->data[3] == 1) {
@@ -385,6 +411,25 @@ static bool too_long(uint64_t since) {
     return since != NOT_YET && now.clock - since > PATIENCE;
 }
 
+// Nobody knows how hard it may push; or it may lift with all it has although it stands too far back for that (docs/developments_plans/ADR-005-shoulder_stop); or it
+// has the lock ring's torque and another joint is moved, which would twist a tool that is stuck off its balls, or has it for too long
+static bool too_strong(int j) {
+    const push_about_t *may = &PUSH[j];
+    if (now.joints[j].rated <= 0 || now.clock - now.joints[j].limits > LIMITS_PATIENCE) {
+        return true;
+    }
+    if (now.joints[j].angle < may->at_latest && more(j, now.joints[j].back, may->back)) {
+        return true;
+    }
+    uint64_t locks = now.joints[j].locks;
+    for (int k = 0; locks != NOT_YET && k < JOINTS; k++) {
+        if (k != j && now.joints[k].moved > locks) {
+            return true;
+        }
+    }
+    return (locks != NOT_YET && now.clock - locks > LOCK_FOR_MS * MS + LIMITS_PATIENCE) || (now.joints[j].strong != NOT_YET && now.clock - now.joints[j].strong > LIMITS_PATIENCE);
+}
+
 static void look_at_the_joints(void) {
     for (int j = 0; j < JOINTS; j++) {
         if (too_long(now.joints[j].heard)) {
@@ -393,6 +438,8 @@ static void look_at_the_joints(void) {
             shut(NO_FAULT, j);
         } else if (too_long(now.joints[j].lags)) {
             shut(NO_LEFT_BEHIND, j);
+        } else if (too_strong(j)) {
+            shut(NO_TOO_STRONG, j);
         }
     }
     if (too_long(now.knocked)) {

@@ -8,6 +8,13 @@ typedef struct {
     int32_t step;               // the furthest it may be sent in one cycle, pulses
 } joint_about_t;
 
+typedef struct {
+    uint32_t forth, back;       // how hard it may push with its angle rising, and falling. This is what it wakes with
+    uint32_t strong, lock;      // falling, in front of `front`; and while it turns the tool's lock ring, 0 = it never does
+    int32_t front, behind;      // pulses: from `front` on it is given `strong`, and at `behind` it is taken back
+    int32_t at_latest;          // and by here it has to be back
+} push_about_t;
+
 typedef enum { WRITE, CHECK, SHARE } how_t;     // SHARE: in millionths of the motor's rated current, which the joint is asked for
 
 typedef struct {
@@ -30,6 +37,9 @@ typedef struct {
     int16_t torque;             // thousandths of what its motor is rated for
     int32_t motor_warm, drive_warm;     // °C
     int32_t volts;              // mV
+    uint32_t rated;             // mA, what its motor is rated for
+    int32_t may_forth, may_back;        // mA: how hard it may push, as it says itself
+    bool said_limits;           // just now
 } joint_t;
 
 extern joint_t joints[];
@@ -40,3 +50,4 @@ bool joints_set_up_runs(void);
 void joints_cycle(void);
 bool joints_hear(const frame_t *frame);     // false: nothing a joint should have said
 void joints_listen(void);       // from now on each has to say where it stands
+uint32_t joints_share(int j, uint32_t millionths);          // of its motor's rated current, mA

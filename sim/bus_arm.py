@@ -40,7 +40,7 @@ class _InArm:
     def __init__(self, arm, i, inertia):
         self.arm, self.i, self.warm = arm, i, (25.0, 25.0)
         self.drive = (inertia * SPEED_LOOP * ANGLE_LOOP, inertia * SPEED_LOOP)
-        self.most, self.how, self.fell = np.inf, "", False
+        self.most, self.how, self.fell = (np.inf, np.inf), "", False                            # N·m: with its angle falling, and rising
         self.hold()
 
     angle = property(lambda self: float(self.arm.data.qpos[self.i]))
@@ -52,7 +52,8 @@ class _InArm:
         m.actuator_gainprm[self.i, 0], m.actuator_biasprm[self.i, 1], m.actuator_biasprm[self.i, 2] = stiff, -stiff, -damp
 
     def follow(self, angle, most):
-        self.arm.data.ctrl[self.i], self.most = angle, most
+        """most = N·m, one figure, or two: with the angle falling, and rising."""
+        self.arm.data.ctrl[self.i], self.most = angle, most if isinstance(most, tuple) else (most, most)
         if self.how != "driven":
             self.how = "driven"
             self._gains(*self.drive)
@@ -62,7 +63,7 @@ class _InArm:
         self._gains(0.0, 0.0)
 
     def hold(self):
-        self.how, self.most = "held", np.inf
+        self.how, self.most = "held", (np.inf, np.inf)
         self.arm.data.ctrl[self.i] = self.angle
         self._gains(BRAKE, self.drive[1])
 
@@ -113,7 +114,7 @@ class Arm:
         m, d = self.model, self.data
         for i, motor in enumerate(self.motors):
             weight = d.qfrc_gravcomp[i]                                     # the model takes the arm's weight off the joints: count it as the drive's, or let it act
-            m.actuator_forcerange[i] = (-motor.most - weight, motor.most - weight) if np.isfinite(motor.most) else (-1e6, 1e6)
+            m.actuator_forcerange[i] = np.clip((-motor.most[0] - weight, motor.most[1] - weight), -1e6, 1e6)
             d.qfrc_applied[i] = -weight if motor.how == "loose" else 0.0
         mujoco.mj_step(m, d)
         for c in d.contact[: d.ncon]:

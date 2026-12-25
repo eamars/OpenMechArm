@@ -31,6 +31,12 @@ own_heartbeat = 100         # ms between two heartbeats of a joint
 brake_opens = 500           # ms from the drive being on until its brake is open (0x2113 as shipped)
 passes = 0.7                # share of the motor's torque that comes out of the gear. Assumed: EYOU gives no figure, the bench has to
 
+[push]                      # how hard a joint may push. The figures are arm/arm.toml's, torque_limit and those beside it. Which of them counts is a fixed rule of the control board, by where
+#                             the joint stands; a job can only ask for the lock ring's torque, for J6. Each joint is told every time, and says itself which limits are in force
+told = 100                  # ms after which it has to say what it was told, or the arm stops
+same = 0.02                 # share by which what it says may be beside that
+lock_for = 10               # s the lock ring's torque is given for, at most. Opening or shutting the ring takes two
+
 [motor_torque]              # N·m each type's motor is rated for, before the gear (spec sheet v1.15, page 2). A joint counts its current and its torque in shares of this
 PHU20H-90-101 = 0.85
 PHU17H-80-101 = 0.6
@@ -66,6 +72,17 @@ pdo = "Tx3"
 every = 50
 carries = ["fault code", "line voltage"]
 
+[[telegram]]
+name = "limits"             # controller to joint
+pdo = "Rx2"
+every = 10
+carries = ["most forwards", "most backwards"]
+[[telegram]]
+name = "in force"           # joint to controller: which limits count at this moment
+pdo = "Tx4"
+every = 10
+carries = ["may forwards", "may backwards"]
+
 [value]                     # index, bits
 "control word" = [0x6040, 16]
 "target angle" = [0x607A, 32]
@@ -76,6 +93,10 @@ carries = ["fault code", "line voltage"]
 "drive temperature" = [0x277A, 32]  # °C
 "fault code" = [0x603F, 16]
 "line voltage" = [0x2777, 32]       # mV
+"most forwards" = [0x2409, 32]      # mA, peak, as the motor's rated current. Forwards = the angle rises
+"most backwards" = [0x240A, 32]
+"may forwards" = [0x2735, 32]
+"may backwards" = [0x2736, 32]      # the papers allow it a minus sign: only its size counts
 
 # ---- what every joint has to be set to. The controller writes them at each start, reads each one back, and moves no joint with a wrong one.
 #   is = the value, or the name of one that arm/buses.py works out for each joint;  kept = the joint keeps it with the power off, once saved (0x2130)
@@ -155,9 +176,19 @@ at = [0x2301, 0]
 is = "motor speed limit"
 kept = true
 [[setting]]
-name = "most current"       # the torque limit. 0x6072 is forgotten with the power off, and EYOU's EDS file lets it go no higher than the motor's rating: too little for J2
+name = "most current"       # the highest torque limit it ever has. 0x6072 is forgotten with the power off, and EYOU's EDS file lets it go no higher than the motor's rating: too little for J2
 at = [0x2408, 0]
 is = "current limit"
+kept = true
+[[setting]]
+name = "most current forwards"      # these two are what it wakes with once they are kept: the low ones, as nobody knows its angle yet. The telegram "limits" changes them
+at = [0x2409, 0]
+is = "current limit forwards"
+kept = true
+[[setting]]
+name = "most current backwards"
+at = [0x240A, 0]
+is = "current limit backwards"
 kept = true
 [[setting]]
 name = "learns no load by itself"   # as shipped it may move a little when it is switched on, to feel the weight on it (user manual, 6.5.1)
@@ -427,7 +458,8 @@ fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["ask
 #          taken, and only while it is on the arm and its ring is shut. Of "tool power": 1 = the tool gets its 24 V. Of "gates", for the leader: 1 = it says yes to its gates, 0 = no.
 #          For the watch: how its pin tries them: 0 = stays low, 1 = stays high, 2 = changes, 3 = changes while the leader says no. It answers when it has seen what comes
 #          of it, and takes "set up" only after all four came out right. When it does not know the two sides to be apart, it finds that out first.
-#          Of "pictures": how many beats of [own] between two, 0 = none
+#          Of "pictures": how many beats of [own] between two, 0 = none. Of "lock torque": 1 = J6 gets what the lock ring needs, for [push] lock_for at most and only
+#          while the arm stands; 0 = no more. As long as J6 has it, or still says so, only J6 can be sent anywhere: a path for the others waits
 # path     a number that belongs to this path alone, not 0. A path with a new number begins where the arm stands
 # reached  the point the arm is at, or has just passed. next = the one the board waits for
 # joint    which one `why` is about; one of our own boards, counted from 0, for "knock", "hot", "no warmth" and "board"; a line for "line"
@@ -445,13 +477,13 @@ state = [
     "stopping",             # each joint slows down and shuts its brake
     "stopped",              # nothing moves until the joints are set up again, on purpose
 ]
-why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool"]
-ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power"]
+why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool", "limit"]
+ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque"]
 asked = ["done", "not now", "other arm", "unknown"]
 path = ["taken", "full", "past a limit", "too fast", "not now", "untested", "other tool"]
 watch = ["shut", "trying", "yes"]       # the watch: its pin rests; the gates are being tried; its pin changes, and the gates are open
 no = ["nothing", "restarted", "asked", "off the path", "past a limit", "elsewhere", "left behind", "silent", "fault", "unwatched", "changed", "gates open", "gates shut",
-      "not heard", "joined", "knock"]
+      "not heard", "joined", "knock", "too strong"]
 board = ["silent", "other", "there"]    # one of our own: nothing heard of it; its firmware was made from another arm/buses.toml; all is well
 tool = [                    # at the tool mount
     "unseen",               # the forearm board does not say
@@ -484,6 +516,7 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "no warmth" = "the {board} cannot tell any more how warm it is: a temperature sensor or its wire is broken"
 "board" = "the {board} does not answer any more"
 "tool" = "{tool}"
+"limit" = "{joint} does not have the torque limit it was told to have, or does not say which it has"
 
 [at_tool]                   # what is at the tool mount, for a person. tool = its name, by its resistor
 "unseen" = "nobody can tell which tool is on, as the forearm board does not answer"
@@ -514,6 +547,7 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "not heard" = "nothing of the control board gets through on {line}"
 "joined" = "the computer's side was joined to the metal of the arm"
 "knock" = "a board felt a knock, and the arm was driven on"
+"too strong" = "{joint} may push harder than it should where it stands, or does not say how hard it may"
 
 [sides]                     # what a person has to know of the two sides
 "being tried" = "still finding out whether the computer's side is joined to the metal of the arm, 15 seconds at most"

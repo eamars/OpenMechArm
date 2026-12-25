@@ -1,5 +1,6 @@
 #include "joints.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 #include "described.h"
@@ -15,7 +16,6 @@ joint_t joints[JOINTS];
 static struct {
     int step, tries, waited;
     enum { ASK_CURRENT, WRITING, READING } at;
-    uint32_t rated;             // mA
 } work[JOINTS];
 
 void joints_start(void) {
@@ -34,12 +34,16 @@ static uint32_t get(const uint8_t *from, int size) {
     return value;
 }
 
+uint32_t joints_share(int j, uint32_t millionths) {
+    return (uint32_t) (((uint64_t) millionths * joints[j].rated + 500000) / 1000000);
+}
+
 static uint32_t wanted(int j) {
     const step_t *step = &SET_UP[j][work[j].step];
     if (step->how != SHARE) {
         return step->size == 4 ? step->value : step->value & ((1u << (8 * step->size)) - 1);
     }
-    return (uint32_t) (((uint64_t) step->value * work[j].rated + 500000) / 1000000);
+    return joints_share(j, step->value);
 }
 
 // CANopen's SDO, the short form: up to four bytes in one frame, one question at a time
@@ -84,7 +88,7 @@ static void answered(int j, const uint8_t *data) {
     } else if ((data[0] == 0x60) == reading) {
         return;                                 // a late answer to the question before
     } else if (work[j].at == ASK_CURRENT) {
-        work[j].rated = get(data + 4, 4);
+        joints[j].rated = get(data + 4, 4);
         work[j].step = -1;
         next(j);
     } else if (!reading && step->how != WRITE) {
@@ -132,7 +136,7 @@ void joints_cycle(void) {
 
 void joints_listen(void) {
     for (int j = 0; j < JOINTS; j++) {
-        joints[j].seen = false;
+        joints[j].seen = joints[j].said_limits = false;
         joints[j].missed = 0;
     }
 }
@@ -157,6 +161,10 @@ bool joints_hear(const frame_t *frame) {
         joints[j].torque = (int16_t) get(frame->data + TORQUE_AT, 2);
         joints[j].seen = true;
         joints[j].missed = 0;
+    } else if (kind == IN_FORCE_ID && frame->size == IN_FORCE_SIZE) {
+        joints[j].may_forth = abs((int32_t) get(frame->data + MAY_FORWARDS_AT, 4));
+        joints[j].may_back = abs((int32_t) get(frame->data + MAY_BACKWARDS_AT, 4));
+        joints[j].said_limits = true;
     } else if (kind == WARMTH_ID && frame->size == WARMTH_SIZE) {
         joints[j].motor_warm = (int32_t) get(frame->data + MOTOR_TEMPERATURE_AT, 4);
         joints[j].drive_warm = (int32_t) get(frame->data + DRIVE_TEMPERATURE_AT, 4);

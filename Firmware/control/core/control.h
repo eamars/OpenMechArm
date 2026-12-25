@@ -32,6 +32,8 @@ void control_stop(why_t why);                   // always
 bool control_gates(bool yes);                   // no: nothing of this board reaches the lines. The watch tries this at every start. false: the arm is on
 bool control_tool(const int32_t *tip, int kind);        // the tool the paths are for from now on, 0 = none, and where its tip is, for the speed rule. What is left of a path is
                                                         // forgotten. false: the arm moves, or another tool is on
+bool control_lock(bool yes);                    // yes: J6 gets the torque that the lock ring needs, for a while, and no other joint goes anywhere until it says that it is gone.
+                                                // false: the arm moves, or has a path in hand
 path_answer_t control_path(const int32_t *point, bool tested, bool last, int *joint);     // the next point, one for each cycle. The first one is where the arm stands, or next to it
 bool control_forget_path(void);                 // once the arm stands: the next path begins from here
 void control_tell(report_t *report);

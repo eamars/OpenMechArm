@@ -51,7 +51,7 @@ def pdo_steps(node, telegrams):
             steps.append((base + n, 1, 1 << 31 | cob, CHECK))
             here = next((t for t in telegrams if t["pdo"] == f"{way}{n + 1}"), None)
             if here:
-                steps += [(base + n, 2, here["every"], WRITE), (at + n, 0, 0, WRITE)]
+                steps += [(base + n, 2, 1 if way == "Rx" else here["every"], WRITE), (at + n, 0, 0, WRITE)]         # what it hears counts from the next sync on
                 steps += [(at + n, k, index << 16 | width, WRITE) for k, (index, width) in enumerate(here["objects"], 1)]
                 steps += [(at + n, 0, len(here["objects"]), CHECK), (base + n, 1, cob, CHECK)]
     return steps
@@ -114,17 +114,19 @@ def described():
                        ("PATIENCE_MS", text["watch"]["patience"]), ("WATCH_SAYS_MS", text["watch"]["says"]),
                        ("JOINED_MS", text["watch"]["joined"] * 1000), ("SIDES_EACH_MS", round(sides.EACH * 1000)), ("SIDES_LOOK_MS", round(sides.LOOK * 1000)),
                        ("SIDES_LEAST", f"{sides.FREE[0]}f"), ("SIDES_MOST", f"{sides.FREE[1]}f"),
+                       ("LIMIT_TOLD_MS", text["push"]["told"]), ("LIMIT_SAME_PART", round(1 / text["push"]["same"])), ("LOCK_FOR_MS", text["push"]["lock_for"] * 1000),
                        ("PATH_KEEP_CYCLES", cycles(text["path"]["keep"])), ("AWAY_CYCLES", cycles(round(text["link"]["away"] * 1000))),
                        ("UNTESTED_STEP", f"{text['path']['untested'] * period:.6f}f        // mm the tool may move in one cycle")):
         out.append(f"#define {key} {value}")
     for t in telegrams:
         out.append(f"#define {name(t['name'])}_ID 0x{t['id']:03X}")
         out.append(f"#define {name(t['name'])}_SIZE {t['size']}")
+        out.append(f"#define {name(t['name'])}_EVERY {t['every']}")
         at = 0
         for value, (_, bits) in zip(t["carries"], t["objects"]):
             out.append(f"#define {name(value)}_AT {at}")
             at += bits // 8
-    steps = [pdo_steps(j["node"], telegrams) + [(*s["at"], round(j["of_rated"] * 1e6), SHARE) if s["value"] is None else (*s["at"], s["value"], CHECK) for s in j["settings"]] for j in joints]
+    steps = [pdo_steps(j["node"], telegrams) + [(*s["at"], round(s["of_rated"] * 1e6), SHARE) if s["value"] is None else (*s["at"], s["value"], CHECK) for s in j["settings"]] for j in joints]
     out += [f"#define TOOLS {len(text['tool'])}", "// what a tool says it is; what the wire reads with it, mV; whether it has a board that says so too", "static const struct {", "    uint8_t kind;", "    int32_t low, high;", "    bool speaks;",
             "} OUR_TOOL[TOOLS] = {" + ", ".join(f"{{{t['kind']}, {round(t['reads'][0] * 1000)}, {round(t['reads'][1] * 1000)}, {'true' if t['speaks'] else 'false'}}}" for t in text["tool"]) + "};", ""]
     out += [f"#define STEPS {len(steps[0])}", "", "// number, line, turning limits and the furthest way in one cycle, in pulses", "static const joint_about_t JOINT[JOINTS] = {"]
@@ -132,6 +134,11 @@ def described():
         low, high = (round(x / 360 * text["joint"]["pulses"]) for x in j["limit"])
         out.append(f"    {{{j['node']}, {lines.index(j['line'])}, {low}, {high}, {int(j['speed_limit'] / 360 * text['joint']['pulses'] * period / 1000)}}},     // {j['name']}, {j['line']}")
     out += ["};", "", "// how far each may lag its target, in pulses", "static const int32_t LAG[JOINTS] = {" + ", ".join(str(next(s["value"] for s in j["settings"] if s["is"] == "lag")) for j in joints) + "};"]
+    never, at = 2 ** 31 - 1, lambda degrees, else_: else_ if degrees is None else round(degrees / 360 * text["joint"]["pulses"])
+    part = lambda j, newtonmetres: round((newtonmetres or 0.0) / j["geared"] / j["motor_torque"] * 1e6)
+    out += ["", "// how hard each may push, in millionths of its motor's rated current: with its angle rising; falling; falling in front of `front`; for the lock ring, 0 = never", "static const push_about_t PUSH[JOINTS] = {"]
+    out += [f"    {{{', '.join(str(part(j, p[k])) for k in ('forth', 'back', 'strong', 'lock'))}, {at(p['front'], never)}, {at(p['behind'], never)}, {at(p['at_latest'], -never)}}},     // {j['name']}" for j in joints for p in [j["push"]]]
+    out += ["};", f"#define LOCK_JOINT {next(k for k, j in enumerate(joints) if j['push']['lock'])}"]
     out += ["", "// what each joint has to be set to, in this order: index, sub, bytes, how, value", "static const step_t SET_UP[JOINTS][STEPS] = {"]
     for j, own in zip(joints, steps):
         out.append(f"    {{   // {j['name']}")
