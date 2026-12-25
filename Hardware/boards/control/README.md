@@ -19,7 +19,7 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 - **Every plug latches,** and no two that could be swapped with harm have the same number of pins.
 - **No 48 V comes to this board.**
 - **It stands on plastic,** and no copper lies round its four holes: the base plate is earthed.
-- **Nothing earthed is plugged in while the 48 V is on,** a debug probe least of all (ADR-001, section 1). The probe's pads are on the module's underside, reached from below through its window; the board says so in print beside it.
+- **Nothing earthed is plugged in while the 48 V is on,** a debug probe least of all (ADR-001, section 1). The watch looks for it, see "Are the two sides apart?". The probe's pads are on the module's underside, reached from below through its window; the board says so in print beside it.
 
 ## What it must stand
 
@@ -33,6 +33,7 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 | The Jetson is off and this board on, or the other way round | neither feeds the other through a signal pin. USB is started only once the Jetson's serial line shows that it is on |
 | A common USB cable, with its 5 V | nothing is broken |
 | Its supply plugged in the wrong way round, or live | nothing is broken |
+| The control side gets joined to earth or to the arm's metal | the watch says so within ten seconds, and the arm does not start |
 
 ## How it is built
 
@@ -43,8 +44,19 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 - **The watch's "yes"** is a pin that keeps changing, every 0.125 ms, by its main loop and never by a timer. Two capacitors, a double diode, a resistor and a Schmitt inverter turn it into "open". It shuts 0.9 to 3.7 ms after the pin stops, at high or at low (`python Hardware/boards/control/watch.py`).
 - **Once shut, it stays shut until a person resets.** The watch reads back how the gates stand and falls silent when they shut without its wish. No part does this: a latch could stick unseen.
 - **Signals:** optocouplers. A signal that is there means "go"; none means "stop".
-- **The gap:** no copper on any layer between the two sides, as wide as the isolating parts themselves. Only those parts cross it, and the board says so in print.
+- **The gap:** no copper on any layer between the two sides, as wide as the isolating parts themselves. Only those parts and the three resistors of the check below cross it, and the board says so in print.
 - **5 V needed (sum):** each module 100 mA (assumed), converter 315 (three lines at their most, 70 % efficient, assumed), eight lights 288, the rest 30: 0.85 A. A supply part for 2 A, from up to 20 V. Not chosen.
+
+## Are the two sides apart?
+
+An earthed monitor on the Jetson, or a camera wire rubbed through to the metal, joins the control side to the arm. That alone harms nothing and shows nothing. The next fault, 48 V on a camera wire, then drives up to 19 A through that wire and the Jetson. So the watch looks for the first one, all the time (`python Hardware/boards/control/zeros.py`):
+
+- **How:** a pin of the watch swings a point between 0.8 and 2.5 V, 2.5 s each. From it three resistors, 1.5 MΩ together, lead to the power side's zero. Sides apart: the whole swing is there. Joined: a quarter of it or more is missing. That is no tie: 60 V send 40 µA across.
+- **Parts:** the watch's pin through 1 MΩ, 2 MΩ up and 2 MΩ down, 1 µF, a follower (TLV9001), three 499 kΩ of size 1206 across the gap; and for its test a relay switched by light (KAQY214A, 400 V) that joins the sides through 100 kΩ.
+- **It sees** a join by the zero, the 3.3 V, the 5 V or the Jetson's supply, up to a poor contact of 6 MΩ, and in spite of the mains' hum that a power brick without an earth pin lets through.
+- **It does not see** a join shorter than five seconds, two faults at the same moment, or a wire that touches metal without an earth wire of its own.
+- **What follows:** before a start, no joint is switched on. While the arm moves, the watch tells the Jetson, which brings the arm to a stand; ten seconds later the watch shuts the gates in any case. Either way the screen says what to look for: something with an earth on the computer first, then a camera's wire.
+- **It cannot hold back the 48 V:** a person switches that on in the power box. So the check runs as soon as the computer is on, before anyone gets there.
 
 ## Pins
 
@@ -72,10 +84,24 @@ Checked against the chip's datasheet: GP0/1 can be UART0, GP26/27 SPI1. Any pin 
 | GP4 | its sign of life |
 | GP3 | reads how the gates stand |
 | GP9 to GP12 | the converter's 5 V, and the three signals from the power box |
+| GP13, GP14, GP26 | are the sides apart: swing, the test's relay, read |
 
 It has no way to send on any line.
 
-**Tried at every start,** before a joint is switched on: the watch's pin held high, then low; then the first processor says no; each time the watch may hear nothing of it. Then both say yes, and it is heard on all three lines.
+## Tried at every start
+
+Before a joint is switched on, in this order. For steps 3 to 6 the first processor sends, on each line, a message that no joint listens to.
+
+| Step | Done | Pass |
+|---|---|---|
+| 1 | the sides, as they are | the swing is 0.93 to 1.05 of the full one |
+| 2 | the test's relay on, then off | under 0.93, then as in step 1 |
+| 3 | the watch's pin stands still at high; the first processor says yes | shut within 4 ms by the read-back pin, and the watch hears nothing on A, B or C |
+| 4 | the same, the pin still at low | the same |
+| 5 | the watch says yes, the first processor says no | the watch hears nothing on A, B or C |
+| 6 | both say yes | the read-back says open, and the watch hears the message on all three |
+
+**Fail, in any step:** the gates stay shut, no joint is switched on, and the Jetson shows the step and the line. Nothing is tried again by itself; a person starts it anew.
 
 ## Room
 
