@@ -60,7 +60,7 @@ Approved by the master coordinator for the owner, who may change any of them. Mi
 
 Thirteen parts, 26 clampings, 381 minutes of cutting.
 
-**Not settled:** the base plate may still get threads for the box behind it.
+All thirteen as they are drawn now. When a part's metal changes, `python CAD/cam.py check` calls it out of date, and it goes through again.
 
 A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only metal that is cut away later.
 
@@ -86,10 +86,11 @@ A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only m
 
 ## For the shop drawings
 
-What the runs of 2026-12-25 add, for the twelve parts whose metal is settled. How tight each place has to be is in [`accuracy.md`](accuracy.md), and what holds for all parts in [`mechanics.md`](mechanics.md), "Notes for the shop drawings"; neither is repeated here. How a part is held stays the shop's business: the drawing asks for the result. A number in brackets is the clamping, in the table above, that showed the point.
+What the runs of 2026-12-25 add, for each of the thirteen parts. How tight each place has to be is in [`accuracy.md`](accuracy.md), and what holds for all parts in [`mechanics.md`](mechanics.md), "Notes for the shop drawings"; neither is repeated here. How a part is held stays the shop's business: the drawing asks for the result. A number in brackets is the clamping, in the table above, that showed the point.
 
 | Part | Cut last, and what it has to be true to | What else the drawing says |
 |---|---|---|
+| Base plate | Nothing. Both faces stay as supplied | All holes and the outline come from one side, the two reamed reference holes among them, which keeps them true to each other. The 27 M3 threads are only 7 mm deep, at the upper side; below them the hole is Ø3.4. It is never turned over, so the edges of its upper side are broken by hand |
 | Base top | Nothing. Both faces stay as supplied | The base joint's pocket, all holes and the outline come from one clamping, which keeps them true to each other. It is never turned over, so the edges of its upper side are broken by hand |
 | Upper arm | The pad on the shoulder joint (2): parallel to the elbow joint's seat (1). Both come from the outer face: it is milled together with that seat, and then the part lies on it. So it is clean for the second clamping | The four stop faces of the two keys (2) are measured from the hole for the centring plug, and the zero pin's slot (2) points at that hole's middle. It was bored in the first clamping, so it is found again after turning over. "Drill point allowed" in the 9 mm hole in the arm's middle |
 | Forearm | The seat on the elbow joint (2): parallel to the bar's milled inner face, square to the fork's end (both 1). Not to the fork's two supplied faces | The zero pin's slot (2) points at the middle of the Ø11 bore (1), so that bore is found again after turning over. The fork's free ends are not pressed together: a normal vice force bends them by 0.05 mm or more (2). No marks on the finished seat: it stands against an angle plate while the end is drilled (3) |
