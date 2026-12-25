@@ -54,8 +54,8 @@ Approved by the master coordinator for the owner, who may change any of them. Wr
 | | 2. Over the underside: flat | Vice, on the straight sides at its closed end, so that it does not press the two arms together. It lies on its milled upper side | mill 20 | 4 | yes |
 | **Tool holder, foot,** 177 x 68 x 12 | 1. Over the underside: holes, then the outline | On a board on the table. Four straps, then its own two bench holes | mill 20, 10; drill 9 | 2 | yes |
 | **Lock ring,** 120 x 94 x 3, steel | 1. Over the back: the openings, then the ramps and the outline | On an aluminium plate. Four straps, then three M6 screws with washers through its own spring slots | mill 20, 10, 6, 4 | 65 | yes |
-| **Tool flange,** 105 x 99 x 20 | 1. Over the front: the places of the rollers, the middle, all holes, the outline | Vice, on the block's lowest 3.5 mm | mill 20, 10, 6, 4, 3; drill 10, 9.5, 6.5, 3.4, 2.5; tap M3; bevel | 42 | asked |
-| | 2. Over the back: the seat on J6, the room for the lock ring, the three posts | Soft jaws bored to the rim's 82 mm, 4.9 mm high on it. It lies on its milled front | mill 20, 10, 4 | 28 | asked |
+| **Tool flange,** 105 x 99 x 20 | 1. Over the front: the places of the rollers, the middle, all holes, the outline | Vice, on the block's lowest 3.5 mm | mill 20, 10, 6, 4, 3; drill 10, 9.5, 6.5, 3.4, 2.5; tap M3; bevel | 42 | yes |
+| | 2. Over the back: the seat on J6, the room for the lock ring, the three posts | Soft jaws bored to the rim's 82 mm, 4.9 mm high on it. It lies on its milled front | mill 20, 10, 4 | 28 | yes |
 | **Tool plate,** 98 x 98 x 8 | 1. Over the back: the middle, the balls' seats, all holes, then the outline | On an aluminium plate. Four straps, then three M3 screws through its own M4 threads | mill 10, 6, 4; drill 5, 3.3, 2.5; tap M6, M4, M3; cone 90° | 16 | asked |
 
 Thirteen parts, 26 clampings, 373 minutes of cutting.
@@ -91,6 +91,7 @@ A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only m
 - **Wrist bracket 1:** never clamped across the pocket for J5.
 - **Wrist bracket 2:** J6's pocket and its screw holes come from two clampings. The pocket places the motor and the screw holes have 0.4 mm of play, so only the zero pin feels it: 0.05 mm off turns J6's zero by 0.1°, which calibration takes out.
 - **Tool flange:** its seat on J6 is cut while soft jaws press on a rim 5.6 mm thick. So they hold it lightly for the last cut, and the seat's 0.03 mm are measured with the part out of the jaws.
+- **Tool flange:** the edge where the camera's flat wires turn out of the middle into their slot faces the front, but the slot's mouth is 4.9 mm wide. The 8 mm bevel cutter does not fit in; a 3 mm one makes a bevel of 0.5 mm on the middle 2 mm only, and the wires cover 3.4. So that edge is broken by hand, 0.5 mm.
 - **Lock ring:** the end mill leaves its ramps as steps 0.05 mm high. The heads of the shoulder screws slide over them, so the drawing asks to smooth them along that way. It also says that outline and openings may be cut by laser or water jet.
 - **Lock ring:** between two places the cutter is lifted over the screws that hold it down, 8 mm high.
 
@@ -100,13 +101,10 @@ The order is in [`arm/order.toml`](../arm/order.toml); `python CAD/order.py` pri
 
 | Decided | What it changes in the order | What has to be there first |
 |---|---|---|
-| The control board has two processors | Both are programmed and tried on the bench before the board goes on. | The board's STEP file, and by which plug it is programmed (electronics) |
-| A Jetson in a box behind the base | A step of its own after the control board, with its cables. The small computer on the bench goes | Its place and how it is fixed (mechanical), its cables (electronics) |
+| A Jetson in a box behind the base | A step of its own after the control board, with its cables: power, network, one to the UPS, one to each of the six cameras, two to the control board. The small computer on the bench goes | Its place and how it is fixed (mechanical) |
 | The forearm board, with a processor and fuses | Programmed first, as the control board. How the converter's pins reach it decides whether the converter or the board goes on first | Its shape and that joint (electronics) |
 | A smaller gripper, with a board of its own | Its step is written anew | Its parts and screws (mechanical), its board's place and plugs (electronics) |
-| The wrist camera on USB, through the joints | Its wires go through J4, J5 and J6 together with the others, also when no camera is fitted. To add them later, the wrist has to be opened again. Today the order speaks of them only on the flange | The wires with their final plugs (electronics) |
-| A zero volt wire for the tool's CAN line | One more wire through J4, J5 and J6, soldered to the contact block with the others | The same |
-| Lights, fans and temperature sensors | The sensors go onto the joints before plugs and skin hide the place. Each lit piece of skin is plugged in before it closes | Their places (electronics), the skin's pieces (mechanical) |
+| Lights and fans | Each T board drives a fan and a row of lights. Each lit piece of skin is plugged in before it closes | Their places, with the skin (mechanical) |
 | No slip ring at any joint | The three slip ring things leave the step at the base plate | Out of `arm/bought.toml` (mechanical) |
 
 ## Against the quick estimate
