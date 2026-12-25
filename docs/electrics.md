@@ -58,7 +58,7 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 - **Bends:** 6 to 8 mm radius where a bundle lies flat over a bore's mouth, 10 mm elsewhere.
 - **A bore may be 45 % full.** The common 40 % is for long pipes with bends.
 - **Life asked: 5,000 full swings,** in the sum and in the twist test alike. No cable maker found rates a cable for this much twist: the best, [igus' CFROBOT8.PLUS](https://www.igus.com/product/CFROBOT8_PLUS), stands 360° per metre each way, five million times. So the wires are loose and the test decides.
-- **The cameras' USB runs without a screen from the base on,** as twisted pairs of the same thin wires, each with its 5 V in a sleeve (decided for the owner, 2026-12-26). The signal arrives about as strong as through a cable, by sum, and no special cable has to be found. Noise that hits both wires alike is the risk, and only the bench shows it ([why, with figures](developments_plans/ADR-001-hardware_stack/README.md#3-the-wrist-cameras-way)).
+- **The cameras' USB runs without a screen from the base on,** as twisted pairs of the same thin wires, each with its 5 V (decided for the owner, 2026-12-26). The signal arrives about as strong as through a cable, by sum, and no special cable has to be found. Noise that hits both wires alike is the risk, and only the bench shows it ([why, with figures](developments_plans/ADR-001-hardware_stack/README.md#3-the-wrist-cameras-way)).
 - **The way back is a cable with a wound screen,** 2.5 mm across at most: a braid cannot give way when the cable twists. The bores keep its room, and `python arm/wiring.py` checks that.
 - **CAN pairs are twisted, not screened, on the arm.** A screen is the first thing to break when a cable twists. They start at the control board on the base plate, so none runs beside the mains.
 
@@ -75,7 +75,8 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 
 - **Why J4:** such a print turns it a whole turn back 234 times in three hours.
 - **A bend that turns wears wires more than the twist does.** So a printed clamp in wrist bracket 1's hole holds J4's before their 6 mm bend. Held only behind it they would last 7,600 full swings, and 40 such prints. The clamp has to grip: wires that turn in it bend as before.
-- **Every hold in `arm/wiring.toml`, `[bore]`, has to grip the wires themselves,** not only a sleeve over them. Those are the safety line's and the cameras'. Gripped, these thin wires last 18,000 full swings or more at every joint. If they turn on inside the sleeve, 40 mm past the clamps (assumed), they come into the next bends: 4,900 full swings at J1, 6,800 at J4 and 7,500 or more at the others. In everyday jobs that is still plenty. In a print with something in the way J4's would last some 40 prints instead of 180.
+- **A sleeve covers thin wires only between the two holds of a joint,** a piece for each joint: the safety line's and the cameras'. There the 48 V moves beside them. In the holds they lie bare, so that the hold grips the wires. A hold on the sleeve would let them turn on inside it, into the next bend: at J4 they would last some 40 of the hardest prints instead of 180, by sum. Gripped they last 18,000 full swings or more at every joint.
+- **Beyond the holds nothing rubs:** the front hold of each joint and the back hold of the next sit on the same link, and `python arm/wiring.py` fails if they do not.
 
 ## Data
 
@@ -148,7 +149,7 @@ an unknown one. The joints' 48 V is never touched. If the line opens while the a
 - **Nothing brings a camera back to the same place.** Two screws hold it. Its place is measured after it is mounted, and again whenever it or its mount has been off.
 - **The yoke must be metal when it is made.** Printed, it shakes as slowly as the arm does.
 - **To train a policy** takes a wrist view and a fixed view, 15 to 30 pictures a second, on the same clock as the joints. A Wi-Fi camera cannot give that.
-- **A camera on the arm belongs to the computer, not to the arm:** it gets its 5 V and its data from there and touches neither the arm's metal nor its supply: a printed holder, and plastic between camera and screw on the metal yoke. So it needs no USB isolator. The wrist's wires pass the forearm in a plug of their own, off the board, and wear a sleeve all the way.
+- **A camera on the arm belongs to the computer, not to the arm:** it gets its 5 V and its data from there and touches neither the arm's metal nor its supply: a printed holder, and plastic between camera and screw on the metal yoke. So it needs no USB isolator. The wrist's wires pass the forearm in a plug of their own, off the board, and wear a sleeve where a joint turns them.
 - **While the 48 V is on, nothing earthed hangs on the computer:** no monitor, no bare debug probe. The network is the way in, and a USB isolator in the cable is the way for a probe. The control board looks for it, and the arm does not start while something is there. Why: ADR-001, section 1.
 
 ## Our own boards

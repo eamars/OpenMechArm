@@ -32,7 +32,7 @@ strand = 0.08
 skin = "silicone"
 [kind."28 AWG Teflon"]      # 19 fine strands. EYOU's sockets take 26 to 30 AWG
 copper = 0.095
-outside = 0.84
+outside = 0.84              # the wire on the parts list has 0.71 (the shop's figure): counted thicker, so that another one fits as well
 strand = 0.08
 skin = "teflon"
 [kind."USB cable"]          # thin USB 2.0 cable with 28 AWG data wires; its copper is not looked at. The way back only
@@ -103,8 +103,8 @@ returns = ["control side's return"]
 "lever terminal" = 32.0     # WAGO 221-413, three ways: the T at J1, J2 and J3, one for plus and one for return
 
 # ---- the wires. steady and peak = A in each wire; peak may differ per stretch
-#   fitted = only with this option, unless = not with it ("cable with a screen": the cameras' way back);  in_sleeve = a clamp may hold the sleeve and not the wire
-#   feeds, calls = the joints it powers or talks to;  whole = not cut at the joints it passes;  signal = a pulse pair, neither power nor bus
+#   fitted = only with this option, unless = not with it ("cable with a screen": the cameras' way back)
+#   feeds, calls = the joints it powers or talks to;  whole = not cut at the joints it passes;  between_holds = a piece for each joint, from hold to hold;  signal = a pulse pair, neither power nor bus
 [[line]]
 name = "48 V trunk"
 kind = "16 AWG soft"
@@ -217,7 +217,6 @@ plugs = ["GH 1.25", "tool contact"]
 [[line]]
 name = "safety line"        # two channels with their returns, joint to joint (EYOU STO1+, STO1-, STO2+, STO2-)
 kind = "28 AWG Teflon"
-in_sleeve = true
 count = 4
 through = ["bench", "J1", "J2", "J3", "J4", "J5"]
 calls = ["J1", "J2", "J3", "J4", "J5", "J6"]
@@ -227,11 +226,11 @@ steady = 0.12               # 10 mA for each of twelve inputs (assumed)
 peak = 0.12
 plugs = ["GH 1.25"]
 [[line]]
-name = "sleeve over the safety line"   # wherever the 48 V moves beside it: from J1's bore to J6's plug
-kind = "sleeve"
+name = "sleeve over the safety line"   # the 48 V moves beside it where a joint turns, and only there: a piece for each joint, between its two holds. In the holds the wires lie
+kind = "sleeve"                        # bare, so that the holds grip them and not a sleeve in which they could turn on
 count = 1
 through = ["J1", "J2", "J3", "J4", "J5"]
-calls = ["J2", "J3", "J4", "J5", "J6"]
+between_holds = true
 sheathed = true
 [[line]]
 name = "earth"              # one wire, with a lug on every link; on the tool flange the contact block's two screwed ears instead. Carries only a fault
@@ -252,7 +251,6 @@ name = "wrist USB, to the forearm"      # the twisted pair alone. It starts at a
 unless = "cable with a screen"
 side = "control"
 kind = "28 AWG Teflon"
-in_sleeve = true
 count = 2
 through = ["bench", "J1", "J2", "J3"]
 whole = true
@@ -264,7 +262,6 @@ name = "wrist camera's 5 V, to the forearm"
 unless = "cable with a screen"
 side = "control"
 kind = "28 AWG Teflon"
-in_sleeve = true
 count = 2
 through = ["bench", "J1", "J2", "J3"]
 whole = true
@@ -276,16 +273,14 @@ from = "plug behind the base"
 before = 100.0
 plugs = ["Micro-Fit 3.0", "Micro-Fit 3.0"]
 [[line]]
-name = "wrist USB, sleeve to the forearm"   # over the pair and the 5 V
+name = "wrist USB, sleeve as far as the forearm"   # over the pair and the 5 V, in the same way
 unless = "cable with a screen"
 side = "control"
 kind = "sleeve"
 count = 1
-through = ["bench", "J1", "J2", "J3"]
-whole = true
+through = ["J1", "J2", "J3"]
+between_holds = true
 sheathed = true
-from = "plug behind the base"
-before = 100.0
 [[line]]
 name = "wrist USB, in a cable with a screen"      # the way back, should noise get into the bare pairs (docs/electrics.md): the bores keep its room.
                                         # From the Jetson, right behind the base, to the plug beside the forearm board
@@ -302,7 +297,6 @@ before = 300.0
 name = "wrist USB, to the camera"    # the same pair on: a whole cable does not fit J4 and J5
 side = "control"
 kind = "28 AWG Teflon"
-in_sleeve = true
 count = 2
 through = ["J4", "J5", "J6"]
 whole = true
@@ -312,7 +306,6 @@ from = "plug at the forearm"
 name = "wrist camera's 5 V"
 side = "control"
 kind = "28 AWG Teflon"
-in_sleeve = true
 count = 2
 through = ["J4", "J5", "J6"]
 whole = true
@@ -323,14 +316,13 @@ peak = 0.2
 from = "plug at the forearm"
 plugs = ["Micro-Fit 3.0", "ZH 1.5"]
 [[line]]
-name = "wrist USB, sleeve"   # over the pair and the 5 V
+name = "wrist USB, sleeve in the wrist"   # over the pair and the 5 V, in the same way
 side = "control"
 kind = "sleeve"
 count = 1
 through = ["J4", "J5", "J6"]
-whole = true
+between_holds = true
 sheathed = true
-from = "plug at the forearm"
 [[line]]
 name = "wrist camera's trigger"      # a pulse and its return from the forearm board, isolated there: the camera is on the control side
 side = "control"
@@ -346,7 +338,6 @@ name = "shoulder cameras' USB"              # a pair each; they leave the bundle
 unless = "cable with a screen"
 side = "control"
 kind = "28 AWG Teflon"
-in_sleeve = true
 count = 4
 through = ["bench", "J1"]
 whole = true
@@ -358,7 +349,6 @@ name = "shoulder camera's 5 V, open side"
 unless = "cable with a screen"
 side = "control"
 kind = "28 AWG Teflon"
-in_sleeve = true
 count = 2
 through = ["bench", "J1"]
 whole = true
@@ -374,7 +364,6 @@ name = "shoulder camera's 5 V, upper arm's side"
 unless = "cable with a screen"
 side = "control"
 kind = "28 AWG Teflon"
-in_sleeve = true
 count = 2
 through = ["bench", "J1"]
 whole = true
@@ -386,16 +375,14 @@ from = "plug behind the base"
 before = 100.0
 plugs = ["Micro-Fit 3.0", "ZH 1.5"]
 [[line]]
-name = "shoulder cameras' USB, sleeves"     # one for each camera
+name = "shoulder cameras' USB, sleeves"     # one for each camera, in the same way
 unless = "cable with a screen"
 side = "control"
 kind = "sleeve"
 count = 2
-through = ["bench", "J1"]
-whole = true
+through = ["J1"]
+between_holds = true
 sheathed = true
-from = "plug behind the base"
-before = 100.0
 [[line]]
 name = "shoulder cameras' USB, in cables with a screen"      # the same way back
 fitted = "cable with a screen"

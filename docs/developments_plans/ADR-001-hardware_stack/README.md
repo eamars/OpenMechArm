@@ -88,7 +88,7 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 
 **The camera's pair runs loose, without a screen, from the base to the wrist** (decided for the owner, 2026-12-26), and so do the shoulder cameras' through J1. No arm we found sends USB inside through six joints: Kinova's Gen3 runs Ethernet inside, Universal Robots leads the cable outside and warns that turning the joints fully will damage it.
 
-- **How:** the end of the camera's own cable comes from the Jetson, 0.3 m, to a plug behind the base. From there on it is four thin wires in a sleeve: the twisted pair and the camera's 5 V. The wrist's have one more plug beside the forearm board, so that the part that wears first comes out by itself.
+- **How:** the end of the camera's own cable comes from the Jetson, 0.3 m, to a plug behind the base. From there on it is four thin wires: the twisted pair and the camera's 5 V, with a piece of sleeve over them in each joint, between its two holds. The wrist's have one more plug beside the forearm board, so that the part that wears first comes out by itself.
 - **It has to be fast USB:** a camera sends 30 to 60 Mbit/s, and the slower kind carries 12.
 - **The wires fit.** The fullest bore is 38 % full; 45 % is allowed.
 - **The signal should get through, by our sum.** At worst it arrives 270 mV high, and 210 where the wires lie very unevenly; USB asks for 150 (`python docs/developments_plans/ADR-001-hardware_stack/usb-line.py`). With poor parts it is 190, but with poor parts and very uneven wires 138, which fails. For the earlier line, with a screen as far as the forearm, a second reader put every assumption at its worst together and got 75 to 122: that failed too.
@@ -99,7 +99,7 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 
 - **No part has to be found.** The pair is made of wires, sleeve and plugs that the arm has anyway. A thin cable whose screen is wound and not braided has not been found.
 - **The screen is the weak part of a cable that twists,** and once broken it protects no more without anyone seeing it. The CAN pairs on the arm have none for the same reason.
-- **The wires last about as long as such a cable if they slip in their sleeve, and far longer if they are gripped** ([`electrics.md`](../../electrics.md#wires)).
+- **The wires last far longer than such a cable,** as the holds grip them bare ([`electrics.md`](../../electrics.md#wires)).
 
 **What it costs**
 

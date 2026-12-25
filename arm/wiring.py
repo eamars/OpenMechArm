@@ -42,7 +42,7 @@ WANTED = 5000                       # full swings, stop to stop and back: 14 a d
                                     # half its travel, which lasts five to ten times as long
 SOFT_COPPER = (3.5 * 220 / 115000, 1.2 ** .6)      # Manson's rule for fatigue: strength over stiffness, and how far it draws out
 LAY = 14.0                          # a conductor's strands go round once in this many thicknesses (assumed)
-SLIPS = 40.0                        # mm that a wire in a sleeve may turn on past a clamp, if that holds the sleeve only (assumed)
+SHORT = 4.0                         # mm that a sleeve is shorter than the way between two holds, so that no hold closes on it
 BENCH_TAIL = 1500.0                 # mm from the arm's base to the supply box
 
 
@@ -128,6 +128,11 @@ def between(shapes, a, b, near):
     first = max(touched[0])
     after = [t for t in touched[1] if t > first]
     return (first, min(after)) if after else None
+
+
+def reach_of(n, fitted=(), folder=HERE):
+    """How far from the middle of a joint's bundle a hold still touches it, mm."""
+    return bundle(n, fitted, folder)[0] / 2 + 1.0
 
 
 def strain(kind, half, free, bends):
@@ -313,7 +318,6 @@ def check(fitted=(), folder=HERE):
     for n, (a, b) in text["bore"].items():
         if n == "J1" and "slip ring" in fitted:
             continue                                        # the ring turns instead of the wires
-        near = bundle(n, fitted, folder)[0] / 2 + 1.0
         found = [names.get(x) for x in (a, b)]
         if None in found:
             say(False, "turning", f"{n}: there is no {a if found[0] is None else b}")
@@ -322,7 +326,7 @@ def check(fitted=(), folder=HERE):
         if (found[0]["on"], found[1]["on"]) != links:
             say(False, "turning", f"{n}: its holds sit on {found[0]['on']} and {found[1]['on']}, not on {links[0]} and {links[1]}")
             continue
-        free = between(every, *found, near)
+        free = between(every, *found, reach_of(n, fitted, folder))
         if free is None:
             say(False, "turning", f"{n}: the wires do not run from {a} to {b}")
             continue
@@ -334,13 +338,7 @@ def check(fitted=(), folder=HERE):
         full, part = swings(worst[0]), swings(worst[0] / 2)
         say(full >= WANTED, "turning", f"{n}: {half:.0f}° each way over {long:.0f} mm; the {worst[1]['name']} "
             f"lasts about {full:,.0f} full swings, {part:,.0f} half ones")
-        for kind in {w["kind"] for w in lines(text, n, fitted) if w.get("in_sleeve")}:
-            def lasts(back, front):
-                a, b = free[0] - back, free[1] + front
-                return swings(strain(kinds[kind], half, b - a, [(r, min(s - a, b - s)) for r, _, s, _, _ in corners(every) if a < s < b]))
-            held, loose = lasts(0, 0), min(lasts(x, y) for x in np.arange(0, SLIPS + 1, 5) for y in np.arange(0, SLIPS + 1, 5))
-            say(held >= WANTED, "in a sleeve", f"{n}: the thin wires last about {held:,.0f} full swings, or {loose:,.0f} at worst if the clamps hold only their sleeve")
-        longer = math.sqrt(long ** 2 + (math.radians(half) * near) ** 2) - long
+        longer = math.sqrt(long ** 2 + (math.radians(half) * reach_of(n, fitted, folder)) ** 2) - long
         if longer > text["laid"]["slack"]:
             say(False, "turning", f"{n}: turning takes up {longer:.1f} mm; the slack is {text['laid']['slack']:g}")
         if text["laid"]["slack"] > SLACK:
@@ -354,6 +352,9 @@ def pieces(w, text, items):
     far["bench"] += BENCH_TAIL
     if "taps" in w:
         return [(f"T at {j}", j, length([s for s in items if s["name"] == f"wires, tap to {j}"]) + tail) for j in w["feeds"]]
+    if "between_holds" in w:
+        names, every = {s["name"]: s for s in items}, [s for n in STRETCHES for s in runs(items).get(n, [])]
+        return [(a, b, (lambda free: free[1] - free[0] - SHORT)(between(every, names[a], names[b], reach_of(n)))) for n in way for a, b in [text["bore"][n]]]
     if "to_its_lug" in w:
         plugs, lugs = ({s["on"]: s for s in items if match(s["name"])} for match in (lambda n: re.fullmatch(r"J\d plug, CAN", n), lambda n: n.startswith("earth lug, ")))
         return [(s["name"][:2], lugs[on]["name"], float(np.abs(np.subtract(s["at"], lugs[on]["at"])).sum()) + text["tails"]) for on, s in plugs.items()]
@@ -375,14 +376,14 @@ def pieces(w, text, items):
 def table(fitted=()):
     import bought
     text, items = load(), bought.shapes(fitted)
-    print(f"{'line':<41}{'wire':<16}{'no.':>3}  {'fuse':<13}{'from':<22}{'to':<15}{'cut each':>8}")
+    print(f"{'line':<41}{'wire':<16}{'no.':>3}  {'fuse':<13}{'from':<34}{'to':<37}{'cut each':>8}")
     for w in lines(text, fitted=fitted):
         if w.get("on_board"):
             print(f"{w['name']:<41}{'on the board':<16}{'':>3}  {w['fuse']:<13}")
             continue
         for i, (a, b, mm) in enumerate(pieces(w, text, items)):
             head = (w["name"], w["kind"], w["count"], w.get("fuse", "-")) if i == 0 else ("", "", "", "")
-            print(f"{head[0]:<41}{head[1]:<16}{head[2]:>3}  {head[3]:<13}{a:<22}{b:<15}{math.ceil(mm / 10) * 10:>5.0f} mm")
+            print(f"{head[0]:<41}{head[1]:<16}{head[2]:>3}  {head[3]:<13}{a:<34}{b:<37}{math.floor(mm) if 'between_holds' in w else math.ceil(mm / 10) * 10:>5.0f} mm")
 
 
 def main() -> int:
