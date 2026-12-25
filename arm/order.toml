@@ -25,13 +25,13 @@ adds = ["power box", "emergency stop button", "emergency stop button, head", "ho
 do = "With real joints, before anything is screwed together: each joint alone on the bench with the controller. Give it its own CAN address, as six with one address cannot be told apart once they share a bus. Turn it both ways, open and close its brake by command"
 adds = []
 [[step]]
-do = "With our own boards, before any of them goes onto the arm: each processor module, still loose, gets its first firmware through its own USB socket. They all look alike, so mark which is which: three for the T boards, and for the control board one that streams and one that watches. On a T board the module is soldered on last. The three T boards are alike: the resistor in the 5-pin plug says which joint a board serves, 22 kΩ at J1, 68 at J2, 220 at J3. Mark the three plugs"
+do = "With our own boards, before any of them goes onto the arm: each processor module, still loose, gets its first firmware through its own USB socket. They all look alike, so mark which is which: three for the T boards, one for the forearm board, and for the control board one that streams and one that watches. On the T boards and the forearm board the module is soldered on last. The three T boards are alike: the resistor in the 5-pin plug says which joint a board serves, 22 kΩ at J1, 68 at J2, 220 at J3. Mark the three plugs"
 adds = []
 [[step]]
 do = "With our own boards, the control board's handwork. Three short straight wires onto the debug pads under each module, at its USB end. The pin strips, 9, 9 and 5 pins for each module, into the board with their short ends down; the module onto the long ends, lowered so that its three wires find their holes. Soldered from below, the long ends cut off above. The converter upright on its one row of pins, soldered too. The foam pad under the place of the watching module's USB plug. Then the board is tried, here on the bench"
 adds = []
 [[step]]
-do = "With our own boards, the converter's small board. First its own wires onto it: two thick ones with ring lugs, and the cable with the 6-pin plug. Then the board from above onto the converter's nine pins, between the four screw holes, and soldered on. This is done here and not on the arm, whose metal would draw the heat out of the pins. Then converter and forearm board are tried together, here on the bench"
+do = "With our own boards, the converter's small board. First its own wires onto it: two thick ones with ring lugs, and the cable with the 6-pin plug. Then the board from above onto the converter's nine pins, between the four screw holes, and soldered on. This is done here and not on the arm, whose metal would draw the heat out of the pins. Then converter and forearm board are tried together, here on the bench, with the forearm board's three fuses in; afterwards they come out again"
 adds = []
 
 [[step]]
@@ -52,7 +52,7 @@ adds = ["bush in the base plate", "bush in the base plate, flange", "wire clamp,
 do = "With our own boards: the thick wires past the control board's place, on the side of the touch probe's posts, in a clamp of their own. They lie over the earth lug, so pull at the lug once more before. On top of them, through the same clamp and round the same corner, the cable with the power box's signals; its plug hangs free until the board is on"
 adds = ["wires, past the control board to the base joint", "wires, power box's signals to the control board", "wire clamp, trunk past the control board"]
 [[step]]
-do = "With our own boards: the control board onto its four printed spacers, an M3 x 20 down through board and spacer into the plate, lightly, and without thread glue, which cracks the plastic: so tighten them once more after the first weeks. Then its plugs: the bench's on its edge by the clamp, away from the touch probe's posts, the arm's on its front edge between the posts, and on that edge, at the end beside the thick wires' clamp, the power box's signals. Last a cable tie through the board's two holes, over the watching module's USB plug, which it holds down on the foam pad"
+do = "With our own boards: the control board onto its four printed spacers, an M3 x 20 down through board and spacer into the plate, lightly, and without thread glue, which cracks the plastic: so tighten them once more after the first weeks. Then its plugs: the bench's on its edge by the clamp, away from the touch probe's posts, the arm's on its front edge between the posts, and on that edge, at the end beside the thick wires' clamp, the power box's signals. Its supply comes from the cable of the Jetson's own brick, before the Jetson: a fuse of 2 A in the plus wire, where it branches off. Last a cable tie through the board's two holes, over the watching module's USB plug, which it holds down on the foam pad"
 adds = ["control board", "control board, room for the bench's plugs", "control board, room for the arm's plugs"]
 [[step]]
 apart = "top plate"
@@ -160,7 +160,7 @@ adds = ["wire strap, wrist bracket 2", "wire strap, wrist bracket 2, ear 1", "wi
         "earth lug, wrist bracket 2", "wires, J5 to J6", "wires, J5 to J6, flat on the bracket", "wires, J5 to J6, flat, up off the bracket", "wires, J5 to J6, up behind it"]
 [[step]]
 apart = "wrist"
-do = "J6 into wrist bracket 2, its power sockets away from the bracket's floor, screws from the front; its plugs, with an empty one over the free power socket. Its bore stays free for the plug"
+do = "J6 into wrist bracket 2, its power sockets away from the bracket's floor, screws from the front; its plugs, with an empty one over the free power socket. Into its free CAN socket a plug with a resistor of 120 Ω and, beside it, a fuse of 0.125 A, both under one shrink tube: this CAN line ends here. Its bore stays free for the plug"
 adds = ["J6", "J6 plug, power", "J6 plug, cap", "J6 plug, CAN", "J6 plug, CAN 2", "J6 plug, safety", "J6 plug, safety 2", "wires, power to J6"]
 screws = ["J6 to wrist bracket 2"]
 [[step]]
@@ -189,10 +189,10 @@ do = "On the forearm: the plugs into J4's first sockets. The wires out of J4 and
 adds = ["J4 plug, power", "J4 plug, CAN", "J4 plug, safety", "wires, power to J4",
         "wires, through the elbow joint", "wires, elbow joint to forearm board", "wires, forearm board to J4 and through it"]
 [[step]]
-do = "The forearm board over all of it. Its four standoffs into the bar, thread glue on their studs; the board onto them with four M3 x 10. The wires from the converter's small board come up beside it. Then six ring lugs, all of them 48 V, each under an M3 x 6 with thread glue: the trunk that comes in, the wires on to the wrist, those to the converter, plus and minus each. All 24 V are on the two power plugs, which latch: 6 pins from the converter, 4 to the tool. Then the small plugs. The three fuses stay in reach on its upper side"
+do = "The forearm board over all of it. Its four standoffs into the bar, thread glue on their studs; the board onto them with four M3 x 10. The wires from the converter's small board come up beside it. Then six ring lugs, all of them 48 V, each under an M3 x 6 with thread glue: the trunk that comes in, the wires on to the wrist, those to the converter, plus and minus each. All 24 V are on the two power plugs, which latch: 6 pins from the converter, 4 to the tool. Then the small plugs. Last the three fuses, into the holders on its upper side, by the figures printed beside them: 7.5 A for the wrist, 7.5 A for the converter, 10 A for the tool. Never 10 A in place of 7.5: it does not blow before the one in the power box, and then the whole arm is without power"
 adds = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4", "forearm board", "forearm board, ear 1", "forearm board, ear 2"]
 [[step]]
-do = "On the upper arm's outer face, with our own boards first two temperature sensors glued to the bar, one at each end: together they tell its length as it warms. Then the clamp, the earth lug, the wires between the two rows of threads, the elbow's T beside them. J3's plugs and its tap, the clamp on its back: one printed piece with its bridge, two screws in the arm"
+do = "On the upper arm's outer face, with our own boards first two temperature sensors glued to the bar, one at each end: together they tell its length as it warms. Then the clamp, the earth lug, the wires between the two rows of threads, the elbow's T beside them. J3's plugs and its tap; into its free CAN socket the second plug with a resistor of 120 Ω and its fuse, as at J6; the clamp on its back: one printed piece with its bridge, two screws in the arm"
 adds = ["wire clamp, upper arm's shoulder end", "earth lug, upper arm", "wires, shoulder joint to elbow joint", "trunk T, elbow",
         "J3 plug, power", "J3 plug, cap", "J3 plug, CAN", "J3 plug, CAN 2", "J3 plug, safety", "J3 plug, safety 2", "wires, tap to J3", "wire clamp, elbow joint's back", "elbow bridge, foot 1", "elbow bridge, foot 2", "elbow bridge, post 1", "elbow bridge, post 2", "elbow bridge, arm 1", "elbow bridge, arm 2"]
 [[step]]
@@ -201,6 +201,9 @@ adds = ["T board carrier, elbow, side 1", "T board carrier, elbow, side 2", "T b
 [[step]]
 do = "The elbow's T board onto the bridge, its parts outwards, its plugs towards the shoulder, the 48 V lugs towards the elbow"
 adds = ["T board, elbow", "T board, elbow, room for its plugs", "T board, elbow, room for its lugs"]
+[[step]]
+do = "With our own boards, before the whole arm gets power for the first time: the meter between the two wires of each of the three CAN lines. 60 Ω: both its ends are there. 120 Ω: a resistor or its fuse is missing at one end"
+adds = []
 [[step]]
 do = "Check every joint's zero with its zero pin once more, and store it. Then each joint from stop to stop: the printed dummies by hand; real joints slowly under power, or by hand with the brake opened by command and the arm held"
 adds = []
