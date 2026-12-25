@@ -110,7 +110,6 @@ The order is in [`arm/order.toml`](../arm/order.toml); `python CAD/order.py` pri
 
 | Decided | What it changes in the order | What has to be there first |
 |---|---|---|
-| The forearm board, with a processor and fuses | Its steps are written. The converter goes on first, its small board soldered on at the bench | Which edges its plugs are on (electronics) |
 | The gripper's board | Programmed first, as the others. Which of its plugs takes the tool plate's wires and which the motor's | The board (electronics) |
 | Lights and fans | Each T board drives a fan and a row of lights. Each lit piece of skin is plugged in before it closes | Their places, with the skin (mechanical) |
 | No slip ring at any joint | The three slip ring things leave the step at the base plate | Out of `arm/bought.toml` (mechanical) |
