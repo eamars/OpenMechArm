@@ -79,7 +79,9 @@ Senses worth trying on the first joint: position error, motor current, and the g
 1. A crash at speed costs a joint, which takes two months to replace.
 2. One 48 V line for everything.
 3. Stiffness. It also makes a slow crash cheap.
-4. Screwed joints hold by friction alone. After a hard knock the zero is found again with the zero pins.
+4. Screwed joints hold by friction alone. After a hard knock a joint's zero is found again with its zero pin: the pin in, the arm on its brakes, then the command "take zero" ([`by_hand.py`](../Software/by_hand.py)). **The pin comes out again before the arm is switched on.** The arm cannot tell that it is in.
+   - A joint that was found past its travel may have been turned in its seat by its stop. No job runs then until its zero pin has shown its zero, also after the power was off. A new control board asks for all six pins. Simulated only (`python sim/limits_check.py`).
+   - **Not noticed:** a joint that met its stop while the control board had no power, unless it still stands past its limit when the arm is next set up. That is far-fetched, as the brakes are shut then: it takes something stronger than a brake, or a fall in the 0.15 s before the brakes bite.
 5. Wires that turn with the joints. The wrist's are made to be changed.
 6. The arm cannot feel a push: there is no force sensor. Its boards feel only a hard knock.
 7. Everything rests on one maker's figures and firmware.
