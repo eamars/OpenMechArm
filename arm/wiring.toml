@@ -92,6 +92,7 @@ returns = ["control side's return"]
 "XT30" = 15.0               # joints' power
 "tool contacts, two side by side" = 12.0     # two spring pins for one wire. Such pins are listed at 9 A each (Mill-Max); not counted twice, as two never share evenly
 "GH 1.25" = 1.0             # CAN, safety line (JST)
+"ZH 1.5" = 1.0              # the cameras' own socket: S4B-ZR, four pins (JST)
 "tool contact" = 1.0        # one small spring pin
 "screw terminal" = 24.0     # on the forearm board (to be chosen: this much or more)
 "lever terminal" = 32.0     # WAGO 221-413, three ways: the T at J1, J2 and J3, one for plus and one for return
@@ -262,7 +263,7 @@ fuse = "camera"
 steady = 0.2                # Arducam B0385, its sheet: 200 mA at most
 peak = 0.2
 from = "plug at the forearm"
-plugs = ["GH 1.25"]
+plugs = ["GH 1.25", "ZH 1.5"]
 [[line]]
 name = "wrist USB, sleeve"   # over the pair and the 5 V
 side = "control"
