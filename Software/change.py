@@ -321,6 +321,13 @@ class Change(Steps):
             raise Stuck(f"{words}. It is back in its holder, and the arm at the rest pose without a tool")
 
 
+def holder_at(face):
+    """The tool in or over whose holder the tool face is, or None."""
+    beside = {tool: np.hypot(*(face - tool_change.held(tool)[:3, 3])[:2]) for tool in TOOLS[1:]}
+    tool = min(beside, key=beside.get)
+    return tool if beside[tool] < MOVE["draw"] + 10.0 and -5.0 < face[2] - tool_change.held(tool)[2, 3] < MOVE["above"] + 5.0 else None
+
+
 class LeadOut(Change):
     """Out of a holder after a stop there, and to the rest pose. Where the arm stands, how far J6 is turned and the wire that tells of a tool say all there is to know, so it does
     not matter what was going on, nor whether this program has run all the while. A tool that is firmly on comes along; one whose ring is not shut stays in its holder."""
@@ -328,17 +335,10 @@ class LeadOut(Change):
     def __init__(self, link):
         super().__init__(link, None)
 
-    def _which(self):
-        """The tool at whose holder the arm stands, or None."""
-        face, near = ARM.fk(np.radians(self._stands()))[:3, 3], MOVE["draw"] + 10.0
-        beside = {tool: np.hypot(*(face - tool_change.held(tool)[:3, 3])[:2]) for tool in TOOLS[1:]}
-        tool = min(beside, key=beside.get)
-        return tool if beside[tool] < near and -5.0 < face[2] - tool_change.held(tool)[2, 3] < MOVE["above"] + 5.0 else None
-
     def _whole(self):
         if self.link.zero != "agrees":
             raise Stuck(f"nobody can tell where the arm stands: {self.link.zero_words}")
-        tool = self._which()
+        tool = holder_at(ARM.fk(np.radians(self._stands()))[:3, 3])
         if tool is None:
             raise Stuck("the arm stands at no tool's holder")
         self._at, self.says = tool, f"finding the way out of the {tool}'s holder"
@@ -355,7 +355,9 @@ class LeadOut(Change):
                 self.says = f"opening the {tool}'s lock ring"
                 firm = bool((yield from self._lock(1, tool, began=shut)))
         if not firm:
+            was = self.state
             yield from self._leave(tool)
+            self.came = f"the {tool} stays in its holder: it was felt to come off the arm there" if was == "loose" else f"the arm had no tool on, at the {tool}'s holder"
             return
         yield from self._plan_for(tool)
         if abs(self._stands()[J6] - shut) > EARLY + PLAY:
@@ -363,3 +365,4 @@ class LeadOut(Change):
         if abs(self._stands()[J6] - shut) > 0.3:
             yield from self._free(shut, -1)
         yield from self._out(tool)
+        self.came = f"the {tool} came along, and is firmly on"

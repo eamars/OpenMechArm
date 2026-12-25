@@ -359,7 +359,10 @@ class Link:
                 self.running = False
 
     def tick(self, now):
-        self.now = now
+        missed, self.now = now - self.now, now
+        if missed > GONE / 2:                                   # this program did not listen meanwhile, as trying a path keeps it busy: that is no silence of theirs
+            for end in filter(None, (self.leader, self.watch)):
+                end.heard_at = None if end.heard_at is None else end.heard_at + missed
         if self.report is None:
             return
         self._further()

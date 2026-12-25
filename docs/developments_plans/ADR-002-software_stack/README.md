@@ -147,7 +147,11 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
   - A move is tried in the simulator first. Where that cannot be, as nobody can tell where the shoulder stands or the arm is too near to something already, it goes 5° at a time, and the reply says that nobody has tried it.
   - Switched on weak it is only on a person's word that no tool is on the arm, and not when the arm sees one all the same.
   - Not possible yet: getting a joint to its zero pin that by its own count stands past its limit, or would have to go there (`docs/todo.md`, section 5).
-- **An agent** finds the guide, the index and the description of every field at the one address it is given. Reading changes nothing. Each motion is tried in the simulator first, and the reply says what would be hit. The arm cannot see whether a hand is near, so the guide has the agent ask.
+- **The same over HTTP** is [`serve.py`](../../../Software/serve.py), so far with the simulated arm behind it. An agent finds the [guide](../../../Software/guide.md), the index and the description of every field at the one address it is given; index and description come from the tables that `by_hand.py` runs on. Reading changes nothing, and what is refused is refused with the reason. The arm cannot see whether a hand is near, so the guide has the agent ask.
+  - It answers on the arm's own computer only. A web page from elsewhere that is open in a browser there could send requests to it as well: those are refused by where the browser says they come from.
+  - A log keeps who asked for what, what came of it, and each time the arm changed its state. It is kept as long as the program runs.
+  - While a path is tried, up to two seconds, the program hears nobody. The arm stands then, and [`link.py`](../../../Software/link.py) does not take that time for a silence of the control board.
+  - Proof: `python sim/serve_check.py`. And two agents that had nothing but the address and a person's sentence led an arm out of a tool's holder, and began to bring one with a wrong zero to its pin, the elbow first. What they could not tell the first time, where the tool had stayed and whether the arm was at rest, it says now.
 
 ## 7. Proof without hardware
 
@@ -168,6 +172,6 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
 | 4. The watch beside the control board's processor | done: `sim/watch_check.py` passes with the watch's own firmware, and [ADR-003](../ADR-003-who_controls_what/) is closed |
 | 5. Our own line: T boards, forearm board, tool | T boards, forearm board and the way to the tool are done, a wrong tool with them: `sim/boards_check.py` and `sim/tool_check.py` pass. The arm changes its tools at their holders, with its forces, also with a holder 1 mm off, a ring that jams, an empty holder: `sim/change_check.py` passes. Left: what each tool does. The arm finds how each motion sensor sits on its link: from ten still poses, and the shoulder's from one swing of J1 |
 | 6. Recorder, and the way into the training format | a recorded job is read back by LeRobot on the workstation |
-| 7. Interface and web page | an agent that knows nothing but the address runs a job on the simulated arm |
+| 7. Interface and web page | an agent that knows nothing but the address runs a job on the simulated arm. Done so far: it sets the arm up, moves it and leads it out of a holder, `sim/serve_check.py` passes |
 
 Then each firmware is also built for the chip, which needs no board either.

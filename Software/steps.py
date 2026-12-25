@@ -4,6 +4,7 @@
     it.tick()                   every few milliseconds, after link.tick()
     it.says                     what goes on, in words
     it.done, it.failed          at its end: done, or why not, for a person
+    it.came                     what came of it, where that is not plain
 
 One that is built on it gives `_steps`, a generator: it yields as long as it has to wait, and raises Stuck where it cannot go on.
 """
@@ -32,7 +33,7 @@ class Steps:
     where = ""                                                  # what a person has to know besides, of where the arm stands: goes behind every reason
 
     def __init__(self, link):
-        self.link, self.says, self.done, self.failed, self._steps = link, "", False, "", iter(())
+        self.link, self.says, self.done, self.failed, self.came, self._steps = link, "", False, "", "", iter(())
 
     def tick(self):
         if self.done or self.failed or self.link.report is None:
@@ -58,8 +59,8 @@ class Steps:
         self.link.ask(what, value)
         yield from self._answer(what)
 
-    def _answer(self, what, most=STILL):
-        yield from self._until(lambda: self.link.answer is not None, most)
+    def _answer(self, what):
+        yield from self._until(lambda: self.link.answer is not None, STILL)
         if self.link.answer != "done":
             raise Stuck(f'the board does not do "{what}": {self.link.answer or "no answer"}{self.where}')
 

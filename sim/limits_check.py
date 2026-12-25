@@ -494,11 +494,28 @@ def person_finds_the_pin():
 
 def person_moves_a_good_arm():
     arm, board, hand, asks = person_at(0.0)
+    arm.lines["CAN A"].cut("controller")
+    no = asks("set up")
+    arm.lines["CAN A"].mend()
+    say("CAN A" in no and not hand.busy, f"what keeps it from being set up is said: {no}")
     good = not asks("set up")
     weak = asks("switch on weak", tool_is_off=True)
     good = good and not asks("switch on")
     was = arm.angles()
     say(good and "no need" in weak and not asks("move", joint="J1", by=30) and abs(arm.angles()[0] - was[0] - 30) < 0.1, "a good arm is switched on as usual and not weak, and turns a joint 30 degrees at once")
+    tried, silent = planner.tried, []
+
+    def takes_its_time(*what, **how):
+        """Trying a path takes this computer up to two seconds, in which it hears nobody. The arm's time goes on meanwhile."""
+        board.computer, verdict = False, tried(*what, **how)
+        arm.clock.run(1.8)
+        board.computer = True
+        board.link.tick(arm.clock.now)                          # the first thing it does then, before it has heard anybody
+        silent.append(board.link.gone)
+        return verdict
+    planner.tried = takes_its_time
+    slow, planner.tried = asks("move", joint="J1", by=-5), tried
+    say(not slow and silent == [False] and abs(arm.angles()[0] - was[0] - 25) < 0.1, f"a move that took the computer 1.8 s to try goes like any other, and the board does not count as silent{': ' + slow if slow else ''}")
     down, past, none = asks("move", joint="J2", to=0), asks("move", joint="J3", to=170), asks("move", joint="J7", by=1)
     say("cannot go there" in down and "goes from" in past and "no joint" in none and board.state == "on", f"what it would run into is said, and it does not set off: {down}; {past}")
     hand.do("move", joint="J1", by=-30)
