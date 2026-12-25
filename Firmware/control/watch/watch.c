@@ -7,6 +7,7 @@
 #include "described.h"
 #include "follow.h"
 #include "said.h"
+#include "sides.h"
 #include "wire.h"
 
 #define MS 1000u
@@ -41,6 +42,9 @@ static struct {
     } joints[JOINTS];
     uint64_t looked[LINES], leader[LINES];                  // when the line's targets were last looked at; when the leader was last heard there
     uint64_t stop_by, shut_since, said;
+    sides_t sides;                                          // is the control side joined to the arm
+    uint64_t joined;                                        // since when it is, while the arm is on
+    uint32_t tried_for;                                     // the number of the question that had this tried again
     int way;                                                // the gates are being tried like this
     uint64_t from, until;
     uint32_t trial;                                         // the number it was asked for with
@@ -55,10 +59,11 @@ void watch_start(void) {
     memset(&now, 0, sizeof now);
     now.no = NO_RESTARTED;
     now.joint = NOBODY;
-    now.stop_by = now.shut_since = NOT_YET;
+    now.stop_by = now.shut_since = now.joined = NOT_YET;
     for (int j = 0; j < JOINTS; j++) {
         now.joints[j].fails = now.joints[j].lags = NOT_YET;
     }
+    sides_start(0);
 }
 
 static bool any_on(void) {
@@ -84,7 +89,7 @@ static void shut(no_t no, int joint) {
     now.joint = joint;
     now.holds = false;
     now.tried = 0;
-    now.stop_by = now.shut_since = NOT_YET;
+    now.stop_by = now.shut_since = now.joined = NOT_YET;
     for (int j = 0; j < JOINTS; j++) {
         now.joints[j].on = false;
     }
@@ -232,7 +237,7 @@ static asked_t do_it(const ask_message_t *ask) {
     if (ask->what != ASK_SET_UP) {
         return ASKED_UNKNOWN;
     }
-    if (any_on() || now.tried != (1u << WAYS) - 1) {
+    if (any_on() || now.tried != (1u << WAYS) - 1 || now.sides != SIDES_APART) {
         return ASKED_NOT_NOW;
     }
     now.state = WATCH_YES;
@@ -252,7 +257,19 @@ static void take_ask(const ask_message_t *ask) {
     }
     int32_t way;
     memcpy(&way, ask->value, sizeof way);
-    if (ask->what == ASK_GATES && ask->mark == MARK && way >= 0 && way < WAYS && !any_on()) {
+    bool gates = ask->what == ASK_GATES && ask->mark == MARK && way >= 0 && way < WAYS && !any_on();
+    if (gates && now.sides != SIDES_APART) {
+        if (now.sides != SIDES_BEING_TRIED && now.tried_for != ask->number) {
+            now.sides = SIDES_BEING_TRIED;
+            sides_start(now.clock);
+        }
+        now.tried_for = ask->number;
+        if (now.sides == SIDES_BEING_TRIED) {
+            return;                                         // the computer asks again until this is known
+        }
+        gates = false;
+    }
+    if (gates) {
         now.state = WATCH_TRYING;
         now.way = way;
         now.trial = ask->number;
@@ -372,19 +389,35 @@ static void look_at_the_joints(void) {
     }
 }
 
+static void look_at_the_sides(void) {
+    if (now.sides == SIDES_APART) {
+        return;
+    }
+    if (now.joined == NOT_YET) {
+        now.joined = now.clock;
+    }
+    if (!any_on() || now.clock - now.joined > (uint64_t) JOINED_MS * MS) {
+        shut(NO_JOINED, NOBODY);
+    }
+}
+
 static void say(void) {
     watch_message_t out = {.mark = MARK, .state = (uint8_t) now.state, .no = (uint8_t) now.no, .joint = (int8_t) now.joint, .asked = now.asked, .answer = (uint8_t) now.answer,
-                            .path = now.path, .holds = now.holds, .next = now.next};
+                            .path = now.path, .holds = now.holds, .next = now.next, .sides = (uint8_t) now.sides};
     uint8_t packed[WIRE_ROOM + 1];
     port_say(packed, wire_pack(packed, WATCH_KIND, &out, sizeof out));
 }
 
 void watch_round(uint64_t clock) {
     now.clock = clock;
+    now.sides = sides_round(clock);
     if (now.state == WATCH_TRYING) {
         try_the_gates();
     } else if (now.state == WATCH_YES && any_on()) {
         look_at_the_joints();
+    }
+    if (now.state == WATCH_YES) {
+        look_at_the_sides();
     }
     if (now.state == WATCH_YES) {
         if (port_open()) {

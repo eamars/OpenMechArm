@@ -195,6 +195,11 @@ class Link:
     def state(self):
         return self.says["state"][self.report["state"]] if self.report else "unknown"
 
+    @property
+    def sides(self):
+        """Whether the computer's side is joined to the metal of the arm: "apart" is good."""
+        return self.says["sides"][self.watch.report["sides"]] if self.watch and self.watch.report else "apart"
+
     def _words(self, of, why, at, detail=0):
         about, slow = buses.joints(), self.joints.get(at, {})
         joint, line = about[at] if 0 <= at < len(about) else None, sorted({j["line"] for j in about})
@@ -206,6 +211,8 @@ class Link:
         """Why the arm stopped, or does not go on, in words. "" when all is well."""
         if self.watch and self.watch.report is not None and self.now - self.watch.heard_at > GONE:
             return "the watch does not answer any more"
+        if self.sides != "apart":
+            return self.text["sides"][self.sides]
         own = self._words("why", self.says["why"][self.report["why"]], self.report["joint"], self.report["detail"]) if self.report else ""
         if self.watch and self.watch.report and self.says["watch"][self.watch.report["state"]] == "shut":
             no = self.says["no"][self.watch.report["no"]]
@@ -286,8 +293,10 @@ class Link:
         begun = self.leader.has(self.number) is not None
         until = (r["reached"] if begun else self.first - 1) + self.ahead + 1
         if self.watch:
-            if self.watch.report is None or r["moves"] and self.watch.has(self.number) is None:
-                return                                                  # it takes a new path only when the arm stands
+            if self.watch.report is None or self.sides != "apart":
+                return                                                  # the arm comes to a stand on its path
+            if r["moves"] and self.watch.has(self.number) is None:
+                return                                                  # the watch takes a new path only when the arm stands
             self.watch.feed(self.path, self.number, self.first, until + FIRST)
             there = self.watch.has(self.number)
             until = min(until, self.first if there is None else there)

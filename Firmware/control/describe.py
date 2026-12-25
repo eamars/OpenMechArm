@@ -1,4 +1,4 @@
-"""Writes what the control board's firmware has to know as two C headers, from arm/ and EYOU's EDS file. Nothing of it is entered a second time.
+"""Writes what the control board's firmware has to know as two C headers, from arm/, EYOU's EDS file and the board's own figures (zeros.py). Nothing of it is entered a second time.
 
 said.h is what it says to the computer and hears from it; described.h is the arm.
 
@@ -8,6 +8,7 @@ Run:  python Firmware/control/describe.py        prints them. Firmware/control/b
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import sys
 from functools import lru_cache
 from pathlib import Path
@@ -23,6 +24,14 @@ from eyou_joint import FORMAT, objects  # noqa: E402
 
 SIZE = {"b": 1, "B": 1, "h": 2, "H": 2, "i": 4, "I": 4}
 WRITE, CHECK, SHARE = "WRITE", "CHECK", "SHARE"         # write it; write it and read it back; the same with a share of the motor's rated current
+
+
+def zeros():
+    """The board's own figures for finding out whether its two sides are joined."""
+    file = REPO / "Hardware" / "boards" / "control" / "zeros.py"
+    its = importlib.util.module_from_spec(spec := importlib.util.spec_from_file_location("zeros", file))
+    spec.loader.exec_module(its)
+    return its
 
 
 def name(text):
@@ -48,7 +57,7 @@ def said():
     """The messages as C has them in memory, which is also how they go over the line, and the words behind their numbers."""
     text = buses.load()
     out = ["// Written by Firmware/control/describe.py from arm/buses.toml. Change it there.", "#pragma once", "#include <stdint.h>", ""]
-    for of, start in (("state", ""), ("why", "WHY_"), ("ask", "ASK_"), ("asked", "ASKED_"), ("path", "PATH_"), ("watch", "WATCH_"), ("no", "NO_")):
+    for of, start in (("state", ""), ("why", "WHY_"), ("ask", "ASK_"), ("asked", "ASKED_"), ("path", "PATH_"), ("watch", "WATCH_"), ("no", "NO_"), ("sides", "SIDES_")):
         out.append(f"typedef enum {{ {', '.join(start + name(word) for word in text['says'][of])} }} {'path_answer' if of == 'path' else of}_t;")
     for message, (kind, fields) in buses.messages(text).items():
         out += ["", f"#define {name(message)}_KIND {kind}", "typedef struct __attribute__((packed)) {"]
@@ -82,7 +91,7 @@ def mark():
 
 def described():
     text, joints, telegrams = buses.load(), buses.joints(), buses.telegrams(buses.load())
-    lines, period = sorted({j["line"] for j in joints}), text["cycle"]["period"]
+    lines, period, sides = sorted({j["line"] for j in joints}), text["cycle"]["period"], zeros()
 
     def cycles(ms):
         if ms % period:
@@ -94,6 +103,8 @@ def described():
                        ("HEARTBEAT_CYCLES", cycles(text["controller"]["heartbeat"])), ("BRAKE_OPENS_CYCLES", cycles(text["joint"]["brake_opens"])),
                        ("HEARTBEAT_WATCH", f"0x{next(s['value'] for s in joints[0]['settings'] if s['is'] == 'watch'):X}"),
                        ("PATIENCE_MS", text["watch"]["patience"]), ("WATCH_SAYS_MS", text["watch"]["says"]),
+                       ("JOINED_MS", text["watch"]["joined"] * 1000), ("SIDES_EACH_MS", round(sides.EACH * 1000)), ("SIDES_LOOK_MS", round(sides.LOOK * 1000)),
+                       ("SIDES_LEAST", f"{sides.FREE[0]}f"), ("SIDES_MOST", f"{sides.FREE[1]}f"),
                        ("PATH_KEEP_CYCLES", cycles(text["path"]["keep"])), ("AWAY_CYCLES", cycles(round(text["link"]["away"] * 1000))),
                        ("UNTESTED_STEP", f"{text['path']['untested'] * period:.6f}f        // mm the tool may move in one cycle")):
         out.append(f"#define {key} {value}")

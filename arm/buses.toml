@@ -211,6 +211,8 @@ kept = false
 [watch]
 patience = 50               # ms the leader has to stop the arm by itself when a joint fails or falls silent. After that the watch does it
 says = 10                   # ms between two of its messages to the computer
+joined = 10                 # s from when it finds the control side joined to the arm until it shuts the gates: the computer brings the arm to a stand on its path meanwhile.
+#                             How it finds out: Hardware/boards/control/README.md, "Are the two sides apart?". Its numbers are in zeros.py beside it
 
 # ---- between the arm's computer and the control board: a line of bytes, by USB or by the serial line.
 # A message is its kind, its fields one behind the other with the lowest byte first, and a CRC-16 (CCITT, from 0xFFFF) of all that. It is packed by COBS, so that a 0
@@ -242,11 +244,12 @@ fields = [["joint", "u8"], ["status", "u16"], ["fault", "u16"], ["motor_warm", "
 [[message]]
 name = "watch"              # the watch to computer, on a wire of its own. It takes "ask" and "points" as the board does
 kind = 5
-fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["asked", "u32"], ["answer", "u8"], ["path", "u32"], ["holds", "u8"], ["next", "i32"]]
+fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["asked", "u32"], ["answer", "u8"], ["path", "u32"], ["holds", "u8"], ["next", "i32"],
+          ["sides", "u8"]]
 # mark     says that both were made from the same arm/: the board does nothing for a computer with another one
 # value    of "tool": where its tip is, seen from the tool face, in thousandths of a millimetre. Of "gates", for the leader: 1 = it says yes to its gates, 0 = no.
 #          For the watch: how its pin tries them: 0 = stays low, 1 = stays high, 2 = changes, 3 = changes while the leader says no. It answers when it has seen what comes
-#          of it, and takes "set up" only after all four came out right
+#          of it, and takes "set up" only after all four came out right. When it does not know the two sides to be apart, it finds that out first
 # path     a number that belongs to this path alone, not 0. A path with a new number begins where the arm stands
 # reached  the point the arm is at, or has just passed. next = the one the board waits for
 # holds    the board still has this path and goes on with `next`. Not after a stop: then the arm has to be led back to the path first
@@ -268,7 +271,8 @@ asked = ["done", "not now", "other arm", "unknown"]
 path = ["taken", "full", "past a limit", "too fast", "not now", "untested"]
 watch = ["shut", "trying", "yes"]       # the watch: its pin rests; the gates are being tried; its pin changes, and the gates are open
 no = ["nothing", "restarted", "asked", "off the path", "past a limit", "elsewhere", "left behind", "silent", "fault", "unwatched", "changed", "gates open", "gates shut",
-      "not heard"]
+      "not heard", "joined"]
+sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: control side and arm. Once they were not apart, only a person who sets the arm up has it tried again
 
 [why]                       # the same for a person. joint, detail and setting are filled in
 "nothing" = ""
@@ -298,3 +302,10 @@ no = ["nothing", "restarted", "asked", "off the path", "past a limit", "elsewher
 "gates open" = "the gates let something through when they should be shut"
 "gates shut" = "the gates are shut, and it did not shut them"
 "not heard" = "nothing of the control board gets through on {line}"
+"joined" = "the computer's side was joined to the metal of the arm"
+
+[sides]                     # what a person has to know of the two sides
+"being tried" = "still finding out whether the computer's side is joined to the metal of the arm, 15 seconds at most"
+"apart" = ""
+"joined" = "the computer's side was found joined to the metal of the arm. Look first for something with an earth on the computer, a monitor or a charger, then for a camera's wire that has rubbed through, and set the arm up again. If nothing is there, the part that finds this out is broken"
+"cannot tell" = "nobody can tell whether the computer's side is joined to the metal of the arm: a join made on purpose is not seen. The control board is broken there"

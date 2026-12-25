@@ -37,6 +37,7 @@ Its program is `Firmware/control/watch/`. It says yes only while all of this hol
 | **Every joint goes where it is sent** | it may lag twice what the joint itself allows. The joint counts from its own smoothed way, which comes later than the target |
 | **The leader stops the arm when it should** | a joint that fails or falls silent, or the Jetson asks for a stop: the leader has 50 ms, then the watch does it |
 | **Nothing is changed in a joint while the arm is on** | no setting, no restart |
+| **The computer's side and the arm are apart** | no monitor's earth and no rubbed-through wire joins them ([how it sees that](../../../Hardware/boards/control/README.md)). Tried with a join made on purpose when the board gets its power, 15 s, then looked at every 5 s. Found while the arm moves: the Jetson brings it to a stand on its path, and ten seconds later the gates shut. That stays so until a person sets the arm up again, or a wire that touches now and then would stop the arm and start it again |
 
 **What the watch does not catch:** a path that is wrong already when the Jetson sends it, as both get the same one. Against that stand the planner's test, the limits in both processors, and the speed rule. Nor a mistake in what both take from `arm/`. So the watch has its own small program, and shares with the leader only the numbers and the packing of the Jetson's messages. Nor does it know the speed rule: that is the leader's.
 

@@ -1,4 +1,4 @@
-"""Does the watch stop an arm whose leader is alive but wrong, does it find broken gates, and does it leave a good arm alone?
+"""Does the watch stop an arm whose leader is alive but wrong, does it find broken gates and a join between the board's two sides, and does it leave a good arm alone?
 
 Run:  python sim/watch_check.py        one line for each check; about a minute
 
@@ -18,7 +18,7 @@ import numpy as np
 from bus_arm import Arm, arm_model
 from bus_check import HOME, PULSES, ready, standing, swing, until
 from can_bus import Frame
-from control_board import Board, build
+from control_board import Board, Swing, build
 
 ON = 0x0F
 WHEN = (0.9, 1.3, 1.7, 2.2, 2.6, 3.1, 3.7, 4.4)      # s into the swing
@@ -225,6 +225,47 @@ def broken_watch():
     return out
 
 
+def two_sides():
+    """Something earthed on the computer, or a camera's wire rubbed through, joins the control side to the arm."""
+    out = []
+    for name, spoil, says in (("the sides are joined before the start", lambda w: setattr(w, "joined", 0.0), "joined to the metal"), ("joined by a poor contact of 5 MOhm", lambda w: setattr(w, "joined", 5e6), "joined to the metal"),
+                              ("the part that reads it is dead", lambda w: w.broken.add("follower"), "joined to the metal"), ("the test's relay is stuck", lambda w: w.broken.add("relay stuck"), "joined to the metal"),
+                              ("it closes and does not open again", lambda w: w.broken.add("relay sticks"), "joined to the metal"),
+                              ("the test's relay does not close", lambda w: w.broken.add("relay"), "nobody can tell")):
+        arm = Arm(start=HOME)
+        board = Board(arm)
+        spoil(board.watch)
+        board.watch.restart()                                   # it has power for the first time with this
+        arm.power(48.0)
+        arm.clock.run(2.2)
+        up, said = board.set_up(), board.why
+        out.append((not up and not board.switch_on() and standing(arm) and says in said, f"{name}: the arm stays off; {said}"))
+        if board.watch.joined == 0.0:
+            arm.clock.run(1.0)
+            board.watch.joined = None
+            arm.clock.run(12.0)
+            out.append((standing(arm) and board.state == "asleep", f"it is found and taken away: nothing starts by itself; {board.why}"))
+            began = arm.clock.now
+            out.append((board.set_up() and board.switch_on() and not board.why, f"set up on purpose, the arm goes on, {arm.clock.now - began:.0f} s later{'; ' + board.why if board.why else ''}"))
+    for name, heeds, for_good in (("the sides are joined while the arm moves", True, True), ("the same, only for six seconds", True, False), ("the same, and the computer sends the path all the same", False, True)):
+        arm, board = swinging()
+        if not heeds:
+            board.restart_computer()
+            arm.clock.run(0.02)
+            board.link.__class__ = type("Deaf", (type(board.link),), {"sides": "apart"})
+            board.link.run(Swing(swing, None, board.period, PULSES, True), number=board.link.report["path"])
+        board.watch.joined = 0.0
+        seen = until(arm, lambda: board.link.says["sides"][board.link.watch.report["sides"]] == "joined", 8.0)
+        slows = until(arm, lambda: not board.tell().moves, 1.0)
+        holds, said = board.state == "on" and not standing(arm) and (not board.tell().moves) == heeds, board.why
+        if not for_good:
+            board.watch.joined = None
+        braked = slows + until(arm, lambda: standing(arm), 15.0)
+        fine = holds and seen < 7.6 and 9.9 < braked < 11 and not arm.hit and not any(m.fell for m in arm.motors) and (not heeds or "joined to the metal" in said)
+        out.append((fine, f"{name}: noticed after {seen:.1f} s, " + (f"the arm stands on its path {slows:.2f} s later and holds, " if heeds else "the arm moves on, ") + f"and is on its brakes after {braked:.1f} s; {board.why}"))
+    return out
+
+
 def calm():
     """Nothing is wrong with the arm: the watch has to be quiet."""
     out = []
@@ -235,7 +276,7 @@ def calm():
         line.disturb = lambda frame: clock.now % 0.7 < 0.005 or chance.random() < 0.01
     for runs, name in ((0.999, "slower"), (1.001, "faster")):
         arm, board, _ = ready()
-        board.watch.runs = runs
+        board.watch.runs, board.watch.hum = runs, 0.5
         board.switch_on()
         rng = np.random.default_rng(3)
 
@@ -247,7 +288,7 @@ def calm():
         board.follow(swing)
         arm.clock.run(20.0)
         moves, watch, left_out = board.tell().moves, board.link.watch.report["state"], board.tell().left_out
-        out.append((board.state == "on" and moves and watch == 2, f"20 s of swinging, one frame and one message in a hundred lost, now and then all of them for 5 ms ({left_out} rounds left out), the watch's clock 0.1 % {name}: it says nothing{'; ' + board.why if board.why else ''}"))
+        out.append((board.state == "on" and moves and watch == 2, f"20 s of swinging, one frame and one message in a hundred lost, now and then all of them for 5 ms ({left_out} rounds left out), half a volt of the mains' hum between the sides, the watch's clock 0.1 % {name}: it says nothing{'; ' + board.why if board.why else ''}"))
     board.computer = False
     arm.clock.run(1.5)
     stood = not board.tell().moves
@@ -257,7 +298,7 @@ def calm():
     return out
 
 
-CHECKS = (calm, broken_gates, broken_watch, wrong_when_switched_on, wrong_along_the_path)
+CHECKS = (calm, two_sides, broken_gates, broken_watch, wrong_when_switched_on, wrong_along_the_path)
 
 
 def main() -> int:

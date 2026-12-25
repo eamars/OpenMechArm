@@ -124,7 +124,7 @@ def main() -> int:
     sizes = {name: struct.calcsize(format_of(fields)) + 6 for name, (_, fields) in messages(text).items()}      # its kind, two of CRC, two of COBS, the 0
     kilobytes = (sizes["report"] + sizes["joint"]) / text["cycle"]["period"]
     say(kilobytes < 80, f"computer and control board: {kilobytes:.0f} kB a second up, {sizes['points'] / text['link']['points'] / text['cycle']['period']:.0f} down; a serial line of 1 Mbit/s carries 100 each way")
-    say(set(text["says"]["why"]) == set(text["why"]) and set(text["says"]["no"]) == set(text["no"]), "every reason for a stop has its words")
+    say(set(text["says"]["why"]) == set(text["why"]) and set(text["says"]["no"]) == set(text["no"]) and set(text["says"]["sides"]) == set(text["sides"]), "every reason for a stop has its words")
     for line in sorted({j["line"] for j in all_joints if j["line"]}):
         share = busy(text, sum(j["line"] == line for j in all_joints))
         say(share <= BUSY, f"{line}: busy {share * 100:.0f} % of the time at worst, {BUSY * 100:.0f} allowed")

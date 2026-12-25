@@ -19,3 +19,6 @@ void watch_round(uint64_t now);                             // microseconds sinc
 // What it needs from the chip besides port_say()
 void port_pin(bool high);                                   // its sign of life
 bool port_open(void);                                       // how its side of the gates stands, read back
+void port_swing(bool high);                                 // the pin that swings the point between the two sides
+void port_join(bool on);                                    // the relay that joins the two sides, for the test
+int port_point(void);                                       // where the point is: 0 to 4095, 4096 = as high as the pin

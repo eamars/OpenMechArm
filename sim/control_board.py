@@ -10,6 +10,7 @@ the other end of the wire, with its own program (Software/link.py). Beside the l
     board.link                                  # the computer's end: run() takes a whole path
     board.wrong = lambda line, cob, data: data  # a leader that is alive but wrong: what it makes of its own frames
     board.watch.broken.add("watch's no")        # a gate that no longer shuts; Board(arm, watched=False) has neither watch nor gates
+    board.watch.joined = 0.0                    # ohms between the control side's zero and the arm's metal; None = apart
 
 One board at a time in a program: the firmware keeps its memory where a chip does, once.
 """
@@ -17,6 +18,7 @@ One board at a time in a program: the firmware keeps its memory where a chip doe
 from __future__ import annotations
 
 import ctypes
+import math
 import sys
 from ctypes import CFUNCTYPE, POINTER, Structure, c_bool, c_char_p, c_int, c_int32, c_uint8, c_uint16, c_uint64
 from functools import lru_cache
@@ -52,7 +54,9 @@ class Report(Structure):
 
 
 SEND, DROP, SAY = CFUNCTYPE(c_bool, c_int, c_int, c_int, POINTER(c_uint8)), CFUNCTYPE(None, c_int), CFUNCTYPE(c_bool, POINTER(c_uint8), c_int)
-YES, OPEN = CFUNCTYPE(None, c_bool), CFUNCTYPE(c_bool)
+YES, OPEN, POINT = CFUNCTYPE(None, c_bool), CFUNCTYPE(c_bool), CFUNCTYPE(c_int)
+ZEROS = build.describe.zeros()                          # the circuit that shows whether the two sides are joined, as the board has it
+KNOWN = 7 * ZEROS.EACH      # s the board has had power before the arm gets its 48 V: by then the watch knows the sides to be apart
 
 
 @lru_cache(1)
@@ -78,12 +82,15 @@ class Watch:
     def __init__(self, board):
         self.board, self.firmware, self.alive, self.broken = board, watch_firmware(), True, set()
         self.high, self.changed, self.began, self.open, self.leader_says = False, -1.0, -1.0, False, False
-        self.runs, self.started, self.wire = 1.0, board.arm.clock.now, bytearray()      # runs: how fast its clock goes
-        self._keep = YES(self._pin), OPEN(self._reads), SAY(board._watch_says)
+        self.runs, self.clock, self.wire = 1.0, 0.0, bytearray()                       # runs: how fast its clock goes; clock: s it has had power
+        self.joined, self.test, self.swing, self.hum, self.point = None, False, 0.0, 0.0, 0.0      # hum: V of the mains at the point
+        self._keep = YES(self._pin), OPEN(self._reads), SAY(board._watch_says), YES(self._swings), YES(self._joins), POINT(self._point)
         self.firmware.pc_watch(*self._keep)
         self.firmware.watch_start()
         for k, name in enumerate(board.names):
             board.arm.lines[name].join("watch", lambda f, k=k: self._hear(k, f), listens=True)
+        for _ in range(round(KNOWN / 0.005)):
+            self._goes_on(0.005)
         board.arm.clock.every(ROUND, self._round)
 
     def _hear(self, line, frame):
@@ -100,13 +107,36 @@ class Watch:
     def _reads(self):
         return self.open or "watch's no" in self.broken
 
+    def _swings(self, high):
+        self.swing = 3.3 * high
+
+    def _joins(self, on):
+        self.test = on or self.test and "relay sticks" in self.broken
+
+    def _goes_on(self, seconds):
+        self._sides(seconds)
+        self.clock += seconds * self.runs
+        if self.alive:
+            self.firmware.watch_round(round(self.clock * 1e6))
+
+    def _sides(self, seconds):
+        """The point between the two sides, a moment later. Where it goes: ZEROS, whose own simulation has the mains and every part broken in turn."""
+        ohms = [ohm for ohm in (self.joined, ZEROS.TEST if self.test and "relay" not in self.broken or "relay stuck" in self.broken else None) if ohm is not None]
+        ways = [(self.swing, ZEROS.PIN), (3.3, ZEROS.BIAS), (0.0, ZEROS.BIAS), *((0.0, ZEROS.ACROSS + ohm) for ohm in ohms)]
+        lets = sum(1 / ohm for _, ohm in ways)
+        aim = sum(volts / ohm for volts, ohm in ways) / lets
+        self.point += (aim - self.point) * (1 - math.exp(-seconds * lets / ZEROS.HOLD))
+
+    def _point(self):
+        volts = 0.0 if "follower" in self.broken else self.point + self.hum * math.sin(2 * math.pi * 50 * self.clock)
+        return min(4095, max(0, int(volts / 3.3 * 4096)))
+
     def _round(self):
         now = self.board.arm.clock.now
-        if self.alive:
-            if self.wire:
-                came, self.wire = bytes(self.wire), bytearray()
-                self.firmware.watch_told(came, len(came))
-            self.firmware.watch_round(int((now - self.started) * 1e6 * self.runs))
+        if self.alive and self.wire:
+            came, self.wire = bytes(self.wire), bytearray()
+            self.firmware.watch_told(came, len(came))
+        self._goes_on(ROUND)
         self.open = now - self.changed < SHUTS and now - self.began >= OPENS and "never opens" not in self.broken
         self.gates()
 
@@ -120,7 +150,7 @@ class Watch:
                 port.line.wake()
 
     def restart(self):
-        self.wire, self.started = bytearray(), self.board.arm.clock.now
+        self.wire, self.clock = bytearray(), 0.0
         self.firmware.watch_start()
 
 
@@ -240,11 +270,11 @@ class Board:
         """path(t) from now on; it comes to a stand by itself at `seconds`, or never."""
         self.link.run(Swing(path, seconds, self.period, self.text["joint"]["pulses"], tested))
 
-    def ask(self, what, value=(0, 0, 0)):
-        """Whether the board did it."""
+    def ask(self, what, value=(0, 0, 0), most=2.0):
+        """Whether the board did it, in `most` seconds."""
         self.link.ask(what, value)
         began = self.arm.clock.now
-        while self.link.answer is None and self.arm.clock.now - began < 2.0:
+        while self.link.answer is None and self.arm.clock.now - began < most:
             self.arm.clock.run(self.period)
         return self.link.answer == "done"
 
@@ -255,7 +285,7 @@ class Board:
         return self.state
 
     def set_up(self):
-        return self.ask("set up") and self._until(("ready", "stopped"), 5.0) == "ready"
+        return self.ask("set up", most=KNOWN) and self._until(("ready", "stopped"), 5.0) == "ready"
 
     def switch_on(self):
         self.arm.clock.run(2 * self.period)                     # it has to have heard once where they stand
