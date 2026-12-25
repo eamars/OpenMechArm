@@ -112,7 +112,7 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
       Otherwise its wires become car Ethernet, with a small board behind the camera ([ADR-001](developments_plans/ADR-001-hardware_stack/README.md), section 3).
 - [ ] The first camera: the voltage on its trigger pad, how long after the pulse it takes its picture, and what it reserves on the USB line (`lsusb -v`).
 - [ ] The Jetson's power brick and the UPS's USB socket, with a meter: is their minus joined to earth? The brick's must not be; the UPS's cable has an isolator for that.
-- [ ] A meter between the Jetson's shell and the arm's metal: open, after assembly and after each repair of a wire. A camera wire rubbed through to the metal shows in no other way.
+- [ ] A meter between the Jetson's shell and the arm's metal: open, after assembly and after each repair of a wire. The control board looks for the same thing all the time; this is the first proof that it is right.
 - [ ] The three USB cables through J1's twist.
 - [ ] CAN an hour without an error, all joints speeding up and the heater switching.
 - [ ] One wire pulled at a time while the arm holds a pose: all joints stop each time.
