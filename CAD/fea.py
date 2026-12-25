@@ -51,6 +51,7 @@ LINKS = {
     "wrist bracket 2": (["wrist/wrist-bracket-2.step"], "J5", "J6"),
     "tool flange": (["wrist/tool-flange.step"], "J6", "tool"),      # loaded where the tool's seat pins lie
 }
+READ = ("ring_to_output", "out_d", "ring_d", "seat_d", "bending_moment", "momentary_torque")      # of joints.toml. Nothing else there makes a result out of date
 BENT = ["base/base-plate.step", "base/base-top.step", "base/base-post-1.step", *(s for steps, _, _ in LINKS.values() for s in steps)]
 
 
@@ -59,7 +60,7 @@ def joints():
     cat = tomllib.loads((REPO / "arm" / "joints.toml").read_text(encoding="utf-8"))
     out = {}
     for j in arm["joint"]:
-        spec = cat[j["model"]]
+        spec = {k: cat[j["model"]][k] for k in READ}
         axis, face = np.array(j["axis"], float), np.array(j["output_face"], float)
         out[j["name"]] = {"spec": spec, "axis": axis, "face": face, "model": j["model"],
                           "ring": face - axis * spec["ring_to_output"]}
