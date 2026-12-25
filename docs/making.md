@@ -48,8 +48,10 @@ Approved by the master coordinator for the owner, who may change any of them. Wr
 | | 2. Over the back: where J6 goes in | Vice, on the sides of the plate for J6. It lies on that plate's milled front | mill 20, standing 98 mm out | 1 | yes |
 | | 3. Over the front: J6's screws, the opening | Vice, on the plate for J5 and the stock under it | mill 20, 10; drill 3.8, 3.4; ream 4 | 5 | yes |
 | | 4. Over the underside: the seat on J5, the zero pin's slot | Vice, on the straight sides of the plate for J5. It lies on that plate's milled upper face | mill 20, 10, 3 | 5 | yes |
+| **Tool holder, plate,** 165 x 124 x 30 | 1. Over the upper side: the studs, the tool's place, the holes, the outline | Vice, on the block's lowest 3 mm | mill 20, 10; drill 9; bevel | 15 | asked |
+| | 2. Over the underside: flat | Vice, on the straight sides at its closed end, so that it does not press the two arms together. It lies on its milled upper side | mill 20 | 4 | asked |
 
-Eight parts, 19 clampings, 201 minutes of cutting. The lock ring, the tool flange and the tool plate follow.
+Nine parts, 21 clampings, 220 minutes of cutting. The holder's foot, the lock ring, the tool flange and the tool plate follow.
 
 A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only metal that is cut away later.
 

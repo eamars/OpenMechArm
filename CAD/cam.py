@@ -690,7 +690,7 @@ def show(name):
         axis.set_title(textwrap.fill(f"{k + 1}. Tool over {c['side']}", 44) + "\n" + (f"{minutes[k]:.0f} min" if minutes[k] >= 1 else "under a minute"), fontsize=14)
         axis.text(.5, -.02, textwrap.fill("Held: " + c["held"], 62), transform=axis.transAxes, ha="center", va="top", fontsize=11)
     figure.suptitle(textwrap.fill(f"{name[0].upper() + name[1:]}: orange is what this clamping cuts, blue are the jaws, dark grey what it lies on"
-                    + (", sand-coloured what a drill may enter" if any(c["board"] for c in job["clampings"]) else ""), 45 * len(job["clampings"])), fontsize=15)
+                    + (", sand-coloured what a drill may enter" if any(c["board"] for c in job["clampings"]) else ""), 52 * len(job["clampings"])), fontsize=15)
     figure.subplots_adjust(left=.01, right=.99, top=1 - 1.3 / (high + 2.3), bottom=1 / (high + 2.3), wspace=.02)
     figure.savefig(folder / f"{slug(name)}.png", dpi=100)
     print(f"{name}: {(folder / (slug(name) + '.png')).relative_to(solids.REPO)}")

@@ -276,12 +276,12 @@ def under_bevel(face, edge, up):
     return next(e for e in side.edges if not ends & {e.startVertex.tempId, e.endVertex.tempId})
 
 
-def rims_at(part, at, d):
-    """The lower edge of a bevel: the circle of this diameter about `at`, up to 3 mm under it. Several arcs where something breaks the circle."""
-    rims = []
+def rims_at(part, at, d, broken=False):
+    """The lower edge of a bevel: the circle of this diameter about `at`, up to 3 mm under it. With `broken`, also the arcs where something breaks the circle."""
+    rims, kinds = [], (C.Curve3DTypes.Circle3DCurveType, *([C.Curve3DTypes.Arc3DCurveType] if broken else []))
     for e in part.edges:
         g = e.geometry
-        if g.curveType == C.Curve3DTypes.Circle3DCurveType and abs(g.radius * 20 - d) < .02:
+        if g.curveType in kinds and abs(g.radius * 20 - d) < .02:
             far = math.dist([g.center.x * 10, g.center.y * 10, g.center.z * 10], at)
             if far < 3.0:
                 rims.append((far, e))
@@ -328,11 +328,11 @@ def add_step(s, job, part, around, up, step, numbers):
         edge = loop_at(part, step["loops"][0], up)
         chain(given.parameters.itemByName("contours"), [edge], back=RIGHT_WAY != leftwards(edge, step["loops"][0], up))
     elif strategy == "chamfer2d":
-        rims, middle = rims_at(part, step["rim"]["at"], step["rim"]["d"]), step["rim"]["at"]
+        rims, middle = rims_at(part, step["rim"]["at"], step["rim"]["d"], broken=True), step["rim"]["at"]
         if not rims:
             raise RuntimeError(f"no edge Ø{step['rim']['d']} at {middle}")
         for e in rims:                                                                  # a whole circle has an inside; an arc has to run the right way
-            chain(given.parameters.itemByName("contours"), [e], back=len(rims) > 1 and RIGHT_WAY != leftwards(e, middle, up))
+            chain(given.parameters.itemByName("contours"), [e], back=e.geometry.curveType == C.Curve3DTypes.Arc3DCurveType and RIGHT_WAY != leftwards(e, middle, up))
     first = [k for k in expr if k.startswith(("use", "do", "cycle", "boundaryMode"))]
     put(given.parameters, **{k: expr[k] for k in first})
     put(given.parameters, **{k: v for k, v in expr.items() if k not in first})
