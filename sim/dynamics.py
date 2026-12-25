@@ -20,6 +20,7 @@ import itertools
 import json
 import math
 import sys
+import tomllib
 from pathlib import Path
 
 import mujoco
@@ -404,7 +405,7 @@ def crash_rows(poses=None):
     return rows
 
 
-SLOW = 0.15             # m/s at the tool face: the speed rule of docs/safety.md
+SLOW = tomllib.loads((REPO / "arm" / "buses.toml").read_text(encoding="utf-8"))["path"]["untested"]       # m/s at the tool face: the speed rule of docs/safety.md
 
 
 def crash_together(poses, mixes=250):

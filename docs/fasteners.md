@@ -92,7 +92,6 @@ Gone from the whole arm (2026-12-24, last round):
 
 - M3 x 6 and M3 x 8: M3 x 10, as every place has the metal for it. M3 comes in 10, 20 and 25
 - the thirteen toothed washers: the metal is bare, and a tightened screw's thread joins lug, housing and metal. A meter shows it at every lug
-- the elbow's own stop ring: two of the same Ø30 x 7.5 rings on each other. One kind for all three stops, so one squeezed in a vice stands for all
 - the gauge block for the elbow's stop: the screw's length sets it
 - the M2 screws or foam tape behind J2 and J3: each clamp is one printed piece with a bridge to our own metal
 - one of the two centring plugs: one plug with two ends

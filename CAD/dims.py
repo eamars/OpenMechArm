@@ -20,8 +20,7 @@ WIRE_EDGE = 1.0             # bevel on the open mouth of a hole that wires pass;
 # Hard stops of the base, shoulder and elbow: a thick polyurethane ring on a hardened pin, at the elbow on an M8 screw,
 # which a flat face on the other part runs into. `python sim/dynamics.py stops` has the energy
 STOP_PIN = 8.0              # an M8 screw's thread
-STOP_RING = {"J1": (30.0, 7.5, "80A"), "J2": (30.0, 7.5, "80A"), "J3": (30.0, 15.0, "80A")}     # outside Ø, length, hardness
-STOP_RING_HIGH = 7.5        # one ring; at the elbow two lie on each other
+STOP_RING = {"J1": (30.0, 7.5, "80A"), "J2": (30.0, 7.5, "80A"), "J3": (70.0, 20.0, "80A")}     # outside Ø, length, hardness. The elbow's is a large disc: it gives way further, which spares that gear
 STOP_RING_OFF = {"J1": 1.2, "J2": 1.2, "J3": 0.3}       # how far each ring stands off the face its pin stands on; at the shoulder over a screw head beside it
 
 # ================================================================ the wrist (docs/mechanics.md)
@@ -228,7 +227,7 @@ KEY_THICK, KEY_CLEAR = 8.0, 1.5     # what is left between it and the bracket's 
 KEY_CORNER = 6.0                    # radius of the two corners where the web leaves the pad's round
 KEY_PIN_R, KEY_PIN_ANGLE = 56.0, 44.0       # the two stop screws, M8 x 25 from behind: degrees below level, on both sides. The head lies on the back, clear of the foot's wall
 KEY_FREE = 5.0              # so far in from the back the hole is wide, that the head can pull; then 12 of thread. The end stands 8 out in front
-FOLD_AT = 168.0             # from the elbow's axis
+FOLD_AT = 176.0             # from the elbow's axis: there the straight edge of the forearm's fork meets the disc
 FOLD_LONG, FOLD_SINK, FOLD_THREAD = 40.0, 8.5, 13.0     # the screw; how deep its head's recess is; the tapped end of its hole. Before that it is wide
 FOLD_HEAD_BORE, FOLD_HOLE = 15.0, 9.0
 FOLD_TORQUE = 12.0          # N·m

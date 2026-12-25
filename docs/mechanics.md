@@ -130,14 +130,17 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
 
 ## Hard stops and zero pins
 
-- **J1, J2 and J3 have hard stops** just outside their software limits: a thick polyurethane ring that a flat face runs into. At J1 it sits on an M8 x 25 screwed into the top plate from below; at J2 on two of them, from the bracket's back; at J3 on an M8 x 40
+- **J1, J2 and J3 have hard stops** just outside their software limits: a thick polyurethane ring that a flat face runs into. At J1 it sits on an M8 x 25 screwed into the top plate from below; at J2 on two of them, from the bracket's back; at J3 it is a disc of Ø70 x 20 on an M8 x 40
   whose head is pulled tight in a recess on the upper arm's outer face.
 - **The shoulder's stop key is one piece with the upper arm:** no pins and no screws of its own.
 - **They are sized for a runaway,** with the motor still pushing. That only holds with the speed and torque limits of `arm/arm.toml` set in the drives.
-  A drive limits its motor, before the gear, and what the gear loses is not known. So the stops are counted with a gear that loses only 10 %, and the elbow's limits (57°/s, 27 N·m)
-  are the ones that its own gear sets: 96 % of what that takes. A gear that lost nothing would reach 102 %.
-  The controller has to read them back before it lets a joint move.
-- **How stiff the rubber is, is assumed.** One ring squeezed in a vice on a scale settles it.
+  A drive limits its motor, before the gear, and what the gear loses is not known. So the stops are counted with a gear that loses only 10 %.
+  The controller has to read the limits back before it lets a joint move.
+- **The elbow's disc is large to spare its gear,** which is the part a runaway would break first: 77 % of what it takes, and 81 % if the gear lost nothing. With a ring of Ø30 like the others it was 96 and 102 %.
+  Rubber on a screw gets stiffer the further it is squeezed, so only more of it helps, and the disc needs room between the arm and the folded forearm: the elbow's limit is 150.5° for it instead of 155°.
+  That costs about 1 % of the working poses, all within 300 mm of the base. The leaning print nearest the base needs 149.8°.
+- **What was looked at instead:** two rubber buffers on a block of their own come to about 74 % with nothing lost in the gear, for a milled part and two more kinds of small parts, and another 2° of travel.
+- **How stiff the rubber is, is assumed.** One ring and one disc squeezed in a vice on a scale settle it.
 - **J1's and J2's stop screws go into the bare parts.** Once the joint is in, no key reaches J1's.
 - **J4 and J6 have no stop.** They are held to ±170° in software. More than ±180° is not safe: after a power cut the output encoder only knows the angle within one turn.
 - **J5 has no rubber.** Its limit is ±107° (owner, 2026-12-24): the wrist's skin has 2 mm of air there, and 0.3 mm at 110°. Its two brackets meet at 112.5°, metal on metal.

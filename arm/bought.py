@@ -117,9 +117,8 @@ def _stops(joints):
         rod = lambda n, a, b, d, bore, density, **more: dict(
             name=n, on=on, hot=None, kind="cylinder", ends=(foot + a * along, foot + b * along), d=d, bore=bore,
             mass=density * np.pi / 4 * (d ** 2 - bore ** 2) * (b - a), **more)
-        for k in range(round(high / D.STOP_RING_HIGH)):
-            low = D.STOP_RING_OFF[name] + k * D.STOP_RING_HIGH
-            yield rod(f"stop ring {i + k}", low, low + D.STOP_RING_HIGH, d, D.STOP_PIN, 1.2e-6, stops=name)
+        low = D.STOP_RING_OFF[name]
+        yield rod(f"stop ring {i}", low, low + high, d, D.STOP_PIN, 1.2e-6, stops=name)
 
 
 def _screws(joints):
