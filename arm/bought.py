@@ -95,7 +95,7 @@ def _plugs(kinds, joint, spec, frame):
         count[what] = count.get(what, 0) + 1
         kind, called = kinds[what], what + (f" {count[what]}" if count[what] > 1 else "")
         if called in joint.get("caps", []):
-            kind, called = kinds["cap"], "cap"
+            kind, called = (kinds["cap"], "cap") if what == "power" else (kinds["empty"], called)
         a, b, c = kind["size"]
         size = np.array([b, a, c] if turned else [a, b, c], float)
         yield dict(name=f"{joint['name']} plug, {called}", on=link, mass=kind["mass"],

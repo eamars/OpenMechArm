@@ -88,6 +88,12 @@ pull = 4.5
 bend = 5.0
 mass = 0.001
 
+[plug.empty]                # the same JST GHR-04V-S without wires: it keeps a safety plug out of a socket where that would do harm
+size = [8.3, 5.0, 7.3]
+pull = 4.5
+bend = 0.0
+mass = 0.0005
+
 # ================================================================ power and wires on the arm
 
 # The wrist's power goes in at one socket of a joint and on from the other, to the next joint through its bore

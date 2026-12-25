@@ -34,7 +34,8 @@
 #   board = how deep behind the rear the sockets stand
 #   plugs = each plug the arm uses: [what, x, y, turned]; its longer side lies along x, or along y when turned is 90.
 #           The kinds are in bought.toml. The two power sockets are one line, in and on: "cap" covers a second one that is not used, whose
-#           pins are live. The safety line is the 4-pin pair in line with the CAN sockets, as EYOU's manual draws it
+#           pins are live. The safety line is the 4-pin pair in line with the CAN sockets, as EYOU's manual draws it.
+#           "empty" are the two other 4-pin sockets, for the maker's service and a torque sensor: a safety plug in one would destroy the joint
 #
 # To try another maker's joint, add an entry with these keys and name it in arm.toml. The sockets may be left out.
 
@@ -64,7 +65,7 @@ seat_from = 4.41
 threads = {ring = [12.5, 20.3], output = [11.5, 20.0]}
 back_x = [1.0, 0.0, 0.0]
 board = 6.96
-plugs = [["power", 17.05, 0.37, 0], ["cap", 17.05, -5.43, 0], ["CAN", -4.25, 28.35, 0], ["CAN", -4.25, 34.95, 0], ["safety", 4.29, 28.35, 0], ["safety", 4.29, 34.95, 0]]
+plugs = [["power", 17.05, 0.37, 0], ["cap", 17.05, -5.43, 0], ["CAN", -4.25, 28.35, 0], ["CAN", -4.25, 34.95, 0], ["safety", 4.29, 28.35, 0], ["safety", 4.29, 34.95, 0], ["empty", 13.4, 28.35, 0], ["empty", 13.4, 34.95, 0]]
 bore_d = 13.0
 rear_room = 35.0
 mass_no_brake = 1.58
@@ -101,7 +102,7 @@ seat_from = 3.4
 threads = {ring = [10.8, 19.0], output = [9.5, 18.0]}
 back_x = [0.0, 0.9063, 0.4226]
 board = 7.47
-plugs = [["power", 16.1, -2.82, 0], ["cap", 16.1, -8.62, 0], ["CAN", -4.48, 15.58, 90], ["CAN", -10.57, 15.58, 90], ["safety", 1.59, 16.23, 90], ["safety", 7.69, 16.23, 90]]
+plugs = [["power", 16.1, -2.82, 0], ["cap", 16.1, -8.62, 0], ["CAN", -4.48, 15.58, 90], ["CAN", -10.57, 15.58, 90], ["safety", 1.59, 16.23, 90], ["safety", 7.69, 16.23, 90], ["empty", 1.59, 25.11, 90], ["empty", 7.69, 25.11, 90]]
 bore_d = 10.8
 rear_room = 35.0
 mass_no_brake = 1.14
@@ -138,7 +139,7 @@ seat_from = 3.5
 threads = {ring = [10.0, 17.0], output = [9.0, 16.0]}
 back_x = [0.0, 0.9845, 0.1754]
 board = 7.47
-plugs = [["power", 15.98, -2.8, 0], ["power", 15.98, -8.6, 0], ["CAN", -4.56, 15.77, 90], ["CAN", -10.66, 15.77, 90], ["safety", 1.52, 16.4, 90], ["safety", 7.6, 16.4, 90]]
+plugs = [["power", 15.98, -2.8, 0], ["power", 15.98, -8.6, 0], ["CAN", -4.56, 15.77, 90], ["CAN", -10.66, 15.77, 90], ["safety", 1.52, 16.4, 90], ["safety", 7.6, 16.4, 90], ["empty", 1.75, 25.14, 90], ["empty", 7.85, 25.14, 90]]
 bore_d = 10.8
 rear_room = 30.0
 mass_no_brake = 0.81
