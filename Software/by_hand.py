@@ -11,6 +11,7 @@ What can be asked for:
     "switch on"                         the drives hold the arm
     "switch on weak", tool_is_off=True  the same with half the shoulder's torque, when nobody can tell where the shoulder stands. A person at the arm has to say that no tool is on it
     "move", joint="J2", by=5 or to=-30  degrees. One joint, slowly
+    "lead out"                          out of a tool's holder after a stop there, and to the rest pose: with the tool if it is firmly on, else without
     "stop"                              onto the brakes, at once, whatever goes on
 
 A move is tried first against everything the arm could touch, as every path is (planner.py). When that cannot be, as the shoulder may stand elsewhere than it says or the arm
@@ -22,12 +23,12 @@ from __future__ import annotations
 import numpy as np
 
 import planner
-from change import Room
+from change import LeadOut, Room
 from steps import Steps, Stuck, links
 
 SLOW = 5.0                      # degrees/s, any joint: 60 mm/s at the tool of the arm stretched out
 BLIND = 5.0                     # degrees at a time where nobody has tried it: 60 mm there
-READY, KNOWN, ON = 5.0, 1.5, 3.0        # s: until the joints have their settings; until gravity has been asked as well; until they are switched on
+APART, READY, KNOWN, ON = 20.0, 5.0, 1.5, 3.0       # s: until the watch knows that the computer's side and the arm's are not joined, which it tries first of all; until the joints have their settings; until gravity has been asked as well; until they are switched on
 NAMES = [j["name"] for j in planner.JOINTS]
 
 
@@ -61,7 +62,7 @@ class ByHand(Steps):
             return f"the arm is busy{': ' + self.says if self.busy and self.says else ''}. It can be stopped"
         if what == "set up":
             return "the arm is on. Stop it first" if state == "on" else "" if state in ("asleep", "ready", "stopped") else f"the arm is {state}"
-        if what == "move":
+        if what in ("move", "lead out"):
             return "" if state == "on" else f"the arm is not switched on, it is {state}"
         if state != "ready":
             return "the arm is on already" if state == "on" else f"the arm has to be set up first, it is {state}"
@@ -88,7 +89,7 @@ class ByHand(Steps):
             return f'"{what}" takes {HOW[what]}'
         except Stuck as why:
             return str(why)
-        self.says, self.done, self.failed, self._moving, self._steps = "", False, "", what == "move", steps
+        self.says, self.done, self.failed, self._moving, self._steps = "", False, "", what in ("move", "lead out"), steps
         return ""
 
     def _still_well(self):
@@ -107,8 +108,10 @@ class ByHand(Steps):
 
     def _set_up(self):
         def steps():
+            self.says = "setting the joints up" if self.link.sides != "being tried" else self.link.text["sides"]["being tried"]
+            self.link.ask("set up")
+            yield from self._answer("set up", APART)
             self.says = "setting the joints up"
-            yield from self._ask("set up")
             yield from self._comes(("ready", "stopped"), READY)
             if self.link.state == "stopped":
                 raise Stuck(self.link.why)
@@ -163,7 +166,17 @@ class ByHand(Steps):
             yield from self._run(verdict.path if verdict else links.Path_(planner.pulses(path)))
         return steps()
 
+    def _lead_out(self):
+        def steps(way):
+            while not (way.done or way.failed):
+                way.tick()
+                self.says = way.says
+                yield
+            if way.failed:
+                raise Stuck(way.failed)
+        return steps(LeadOut(self.link))
+
 
 ZEROED = NAMES.index(planner.TEXT["gravity"]["joint"])
-WHAT = {"set up": ByHand._set_up, "switch on": ByHand._switch_on, "switch on weak": ByHand._switch_on_weak, "move": ByHand._move, "stop": ByHand._stop}
-HOW = {"set up": "nothing", "switch on": "nothing", "switch on weak": "tool_is_off = true", "move": "joint, and by or to in degrees", "stop": "nothing"}
+WHAT = {"set up": ByHand._set_up, "switch on": ByHand._switch_on, "switch on weak": ByHand._switch_on_weak, "move": ByHand._move, "lead out": ByHand._lead_out, "stop": ByHand._stop}
+HOW = {"set up": "nothing", "switch on": "nothing", "switch on weak": "tool_is_off = true", "move": "joint, and by or to in degrees", "lead out": "nothing", "stop": "nothing"}

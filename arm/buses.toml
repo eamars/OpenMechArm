@@ -46,7 +46,7 @@ pushes = 10.0               # N·m by which J2 or J3 push otherwise than when th
 
 [holder]                    # what may be done at a tool's holder and nowhere else: moving with the lock ring open, and giving J6 the lock ring's torque
 near = 20.0                 # mm the tool face may go from where the board was first told that it is at one. A tool whose ring is open and that hangs on all the same is carried no further,
-#                             and with its ring open the board does not take a new place for a holder
+#                             and with its ring open the board takes no new place for a holder, but the same one again after a stop
 
 [gravity]                   # does the shoulder stand where its joint says? With a zero far off it would have all its torque at the rear stops, which do not stand that. So it gets no
 #                             more than the low limit until gravity has said the same: the boards on the two links that the joint joins feel which way is down, and the angle between

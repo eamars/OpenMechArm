@@ -44,7 +44,7 @@ static struct {
     int warmth[OWN_BOARDS];                     // and their temperature sensors that have given a value since
     why_t halts;                                // the arm comes to a stand on its path because of this, and because of that board
     int halts_for, halts_detail;
-    bool at_holder;                             // the arm is at a tool's holder, as the computer says
+    bool at_holder, placed;                     // the arm is at a tool's holder, as the computer says; and it has said so once: where that was is kept, also over a stop
     until_t until;                              // what the path ends at
     int feels;                                  // cycles it has felt that
     bool touched, sure;                         // it is there; the arm has come to a stand since, and it still is. And where the joints stood when it was first felt
@@ -473,10 +473,12 @@ bool control_at_holder(bool yes) {
         return false;
     }
     if (yes && !now.at_holder) {
-        if (tool_hangs()) {
-            return false;                       // said again and again, it would carry a tool with its ring open anywhere
+        if (!tool_hangs() || !now.placed) {
+            rule_holder(now.target);
+        } else if (!rule_at_holder(now.target)) {
+            return false;                       // said again and again, it would carry a tool with its ring open anywhere. After a stop it is still the holder of before
         }
-        rule_holder(now.target);
+        now.placed = true;
     }
     now.at_holder = yes;
     return true;

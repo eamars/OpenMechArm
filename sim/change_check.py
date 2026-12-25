@@ -1,6 +1,6 @@
 """Does the arm change its tools by itself, and what becomes of the tool and the arm when something is not as it should be?
 
-Run:  python sim/change_check.py        one line for each check; about four minutes
+Run:  python sim/change_check.py        one line for each check; five to six minutes
 
 The whole chain: the change program (Software/change.py), the wire, the control board's firmware with its watch, the forearm board's, the joints on their lines, and under them
 the arm at the drawn holder, with weight, contact and the lock ring's friction (sim/holders.py). Not in it: how far the metal bends, the wires, and anything measured.
@@ -18,6 +18,7 @@ import traced
 from holders import AtHolder, tool_change
 
 import change as changes  # noqa: E402  (control_board.py knows the way to Software/)
+import by_hand  # noqa: E402
 import planner  # noqa: E402
 import steps  # noqa: E402
 from tool_change import MOVE, TIP, TOOLS, Motion  # noqa: E402
@@ -25,6 +26,10 @@ from tool_change import MOVE, TIP, TOOLS, Motion  # noqa: E402
 LAG = [j["speed_limit"] * holders.buses.load()["joint"]["behind"] for j in holders.buses.joints()]         # degrees a joint may be behind before it calls a fault
 MOST = holders.tool_mount.lock_ring.studs(holders.STRONGEST, holders.tool_mount.SLOPE, holders.MOST_RUB)[0]     # N on the holder: with so much CAD/loads.py finds its posts and studs three times
 #                                 as strong as they have to be
+LED = [("hotend", False, "going down onto the hotend", 1.0), ("hotend", False, "going down onto the hotend", 2.4), ("hotend", False, "shutting the hotend's lock ring", 0.6),
+       ("hotend", False, "shutting the hotend's lock ring", 1.1), ("hotend", False, "shutting the hotend's lock ring", 1.8), ("gripper", False, "taking the gripper out of its holder", 0.8),
+       ("hotend", True, "putting the hotend into its holder", 1.2), ("touch probe", True, "opening the touch probe's lock ring", 1.0), ("hotend", True, "opening the hotend's lock ring", 1.4),
+       ("hotend", True, "leaving the hotend in its holder", 0.3)]       # where a change is stopped: the tool, whether it was on, what the change was at, and for how many seconds
 said = []
 
 
@@ -308,6 +313,74 @@ def stopped_on_the_way():
         say(good and first.startswith("the arm has stopped while ") and ("lock ring is not shut" in again or "too near" in again or "no way" in again) and board.state == "on", f"stopped {what}: {first}. Set up again, a new change leaves it so: {again}")
 
 
+def asked_by_hand(there):
+    """What a person asks of the arm, through Software/by_hand.py: asks("lead out") gives "" when it is done, else why not. asks(.., most) = for so many seconds only."""
+    hand = by_hand.ByHand(there.board.link)
+
+    def asks(what, most=60.0):
+        no, began = hand.do(what), there.arm.clock.now
+        while not no and hand.busy and there.arm.clock.now - began < most:
+            hand.tick()
+            there.arm.clock.run(0.005)
+        return no or hand.failed or ("not done yet" if hand.busy else "")
+    return asks
+
+
+def power_fails():
+    """As the arm is being led out with its ring half turned. The board has forgotten where the holder was, and so has the program."""
+    there = ready("hotend")
+
+    def cuts(change, since=[None]):
+        since[0] = there.arm.clock.now if change.says == "shutting the hotend's lock ring" and since[0] is None else since[0]
+        if since[0] is not None and there.arm.clock.now - since[0] >= 1.1 and there.board.state == "on":
+            there.board.stop()
+    go(there, "hotend", meanwhile=cuts)
+    there.arm.clock.run(1.0)
+    asks = asked_by_hand(there)
+    begun = asks("set up") or asks("switch on") or asks("lead out", 0.6)
+    before = there.ring
+    there.arm.power(0.0)
+    there.board.restart()
+    there.arm.clock.run(1.0)
+    there.arm.power(48.0)
+    there.arm.clock.run(2.5)
+    asks = asked_by_hand(there)
+    went = asks("set up") or asks("switch on") or asks("lead out")
+    say(begun == "not done yet" and -29 < before < -1 and not went and at_rest(there) and not there.locked and not fell(there), f"the power fails as the arm is led out, its ring at {abs(before):.0f} of 30 degrees: led out all the same afterwards{'; ' + went if went else ''}")
+
+
+def led_out(stops):
+    """Stopped anywhere at a holder, with a program that knows nothing of what was going on: a person has the arm led out, and the next change goes as if nothing had been."""
+    for name, on, says, after in stops:
+        there, since = ready(name, on=on), [None]
+
+        def stop(change):
+            since[0] = there.arm.clock.now if change.says == says and since[0] is None else since[0]
+            if since[0] is not None and there.arm.clock.now - since[0] >= after and there.board.state == "on":
+                there.board.stop()
+        go(there, None if on else name, meanwhile=stop)
+        there.arm.clock.run(1.0)
+        board, ring, over = there.board, there.ring, there.gap[0] if not there.locked else 0.0
+        asks, stopped = asked_by_hand(there), board.state == "stopped"
+        went = asks("set up") or asks("switch on") or asks("lead out")
+        well = stopped and not went and at_rest(there) and not fell(there) and board.state == "on"
+        with_it = there.locked
+        again, _, _ = go(there, name)
+        say(well and again.done and there.locked, f"the {name}, stopped {after} s into {says} (its ring at {abs(ring):.0f} of 30 degrees, {over:.0f} mm over it): led out {'with it' if with_it else 'without it'}, and the next change goes well"
+            f"{'; ' + went if went else ''}{'; ' + again.failed if again.failed else ''}")
+
+
+def led_out_taking():
+    led_out([stop for stop in LED if not stop[1]])
+
+
+def led_out_putting_back():
+    led_out([stop for stop in LED if stop[1]])
+    there = ready("hotend")
+    no = asked_by_hand(there)("lead out")
+    say("at no tool's holder" in no and at_rest(there), f"where there is no holder it goes nowhere: {no}")
+
+
 # ---- what the board sees to, whatever the program wants
 def board_at_a_holder():
     there = ready("hotend", on=True)
@@ -413,7 +486,7 @@ def until_done(there, most=20.0):
 
 
 CHECKS = [straight, off_sideways, off_and_turned, ring_jams, stays_jammed, ring_not_quite_open, no_end, nobody_in, something_in_the_way, hangs_on, switch_sticks, too_hot, no_power, cut_off, stopped_on_the_way,
-          board_at_a_holder, not_a_holder, ends_at_the_probe]
+          led_out_taking, led_out_putting_back, power_fails, board_at_a_holder, not_a_holder, ends_at_the_probe]
 
 
 def found(k):

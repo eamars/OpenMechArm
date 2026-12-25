@@ -140,9 +140,9 @@ class Change(Steps):
             yield from self._go(Motion(self._stands(), 0).joints(to, seconds=1.875 * abs(to[J6] - self._stands()[J6]) / MOVE["ring"]))
         yield from self._ask("lock torque", 0)
 
-    def _lock(self, way, tool):
-        """Opens or shuts the ring, or leaves it as it was and says why not: "" when all is well."""
-        self._began = self._stands()[J6]
+    def _lock(self, way, tool, began=None):
+        """Opens or shuts the ring, or leaves it as it was and says why not: "" when all is well. began = where J6 stood before anything was turned, if that is not now."""
+        self._began = self._stands()[J6] if began is None else began
         yield from self._ask("lock torque", 1)
         turned = yield from self._turn(way)
         good = lambda: tool_shut() if way < 0 else self.state in ("loose", "none", "doubt")
@@ -271,10 +271,11 @@ class Change(Steps):
         return ""
 
     def _out(self, tool):
-        """Away from the holder with the tool on."""
+        """Away from the holder with the tool on, from wherever it is on its way in or out."""
         yield from self._power(tool)
         self.says = f"taking the {tool} out of its holder"
-        out = -MOVE["draw"] * tool_change.into(TOOLS.index(tool))
+        into = tool_change.into(TOOLS.index(tool))
+        out = -(MOVE["draw"] + into @ (ARM.fk(np.radians(self._stands()))[:3, 3] - tool_change.held(tool)[:3, 3])) * into
         yield from self._go(Motion(self._stands(), TOOLS.index(tool)).line([0, 0, self._sits + MOVE["lift"] - height(self._stands())], MOVE["seat"]).line(out, MOVE["slide"]))
         yield from self._to_rest(tool, True)
 
@@ -318,3 +319,47 @@ class Change(Steps):
                 raise Stuck(f"{words}. It cannot be put back either: {why}. The arm holds it in its holder")
             yield from self._leave(tool)
             raise Stuck(f"{words}. It is back in its holder, and the arm at the rest pose without a tool")
+
+
+class LeadOut(Change):
+    """Out of a holder after a stop there, and to the rest pose. Where the arm stands, how far J6 is turned and the wire that tells of a tool say all there is to know, so it does
+    not matter what was going on, nor whether this program has run all the while. A tool that is firmly on comes along; one whose ring is not shut stays in its holder."""
+
+    def __init__(self, link):
+        super().__init__(link, None)
+
+    def _which(self):
+        """The tool at whose holder the arm stands, or None."""
+        face, near = ARM.fk(np.radians(self._stands()))[:3, 3], MOVE["draw"] + 10.0
+        beside = {tool: np.hypot(*(face - tool_change.held(tool)[:3, 3])[:2]) for tool in TOOLS[1:]}
+        tool = min(beside, key=beside.get)
+        return tool if beside[tool] < near and -5.0 < face[2] - tool_change.held(tool)[2, 3] < MOVE["above"] + 5.0 else None
+
+    def _whole(self):
+        if self.link.zero != "agrees":
+            raise Stuck(f"nobody can tell where the arm stands: {self.link.zero_words}")
+        tool = self._which()
+        if tool is None:
+            raise Stuck("the arm stands at no tool's holder")
+        self._at, self.says = tool, f"finding the way out of the {tool}'s holder"
+        self._sits, shut = tool_change.held(tool)[2, 3], np.degrees(tool_change.solve(tool_change.held(tool)))[J6]
+        turned, firm = self._stands()[J6] - shut, self.state in ("off", "coming", "silent", "on")
+        if firm and self.name != tool:
+            raise Stuck(f"the {self.name} is on, and the arm stands at the {tool}'s holder. Somebody has to look")
+        if not firm and self.state not in ("none", "loose", "doubt"):
+            raise Stuck(self.link.tool_words)
+        if not firm:
+            yield from self._ask("at holder", 1)
+            yield from self._plan_for(None)
+            if self.state == "loose" and turned < TURN - EARLY:                         # it may have stopped half way. Either way of the ring lets the arm out, and a tool belongs in its holder
+                self.says = f"opening the {tool}'s lock ring"
+                firm = bool((yield from self._lock(1, tool, began=shut)))
+        if not firm:
+            yield from self._leave(tool)
+            return
+        yield from self._plan_for(tool)
+        if abs(self._stands()[J6] - shut) > EARLY + PLAY:
+            raise Stuck(f"the wire says that the {tool}'s lock ring is shut, and J6 stands {abs(self._stands()[J6] - shut):.0f} degrees from where it would be. Somebody has to look")
+        if abs(self._stands()[J6] - shut) > 0.3:
+            yield from self._free(shut, -1)
+        yield from self._out(tool)

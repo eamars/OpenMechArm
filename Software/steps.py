@@ -58,8 +58,8 @@ class Steps:
         self.link.ask(what, value)
         yield from self._answer(what)
 
-    def _answer(self, what):
-        yield from self._until(lambda: self.link.answer is not None, STILL)
+    def _answer(self, what, most=STILL):
+        yield from self._until(lambda: self.link.answer is not None, most)
         if self.link.answer != "done":
             raise Stuck(f'the board does not do "{what}": {self.link.answer or "no answer"}{self.where}')
 
