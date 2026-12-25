@@ -159,4 +159,6 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 7. **Control and power are isolated from each other wherever they meet,** above all at a motor (owner, 2026-12-25). On an earlier machine of the owner's both CAN controllers stopped at once; the owner puts it down to a motor hitting its end stop.
 8. **While the 48 V is on, USB and debug probes on any board only through a USB isolator,** one for each. On a board of the arm nothing notices a bare one.
 
+**No plug may do harm in a socket it fits.** `python arm/wiring.py plugs` puts each into every other and says what happens. Two rules come from it: **every free 4-pin socket of a joint gets an empty plug before any wire comes near the joint,** as a safety plug in EYOU's service socket would destroy the joint; and a new plug on a board of ours gets a number of pins, or a kind, that is not taken.
+
 **What a friction plug needs:** on another open arm, plugs without a latch came loose after half a day. The joints' power plugs are of that kind, so each gets a holder or a clamp close by.

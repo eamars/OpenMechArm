@@ -8,16 +8,16 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 
 | Plug | Wires | Side |
 |---|---|---|
-| Its own supply, 2 pins | 9 to 20 V from the Jetson's power brick, branched off before the Jetson, so that a Jetson restart does not touch it | control |
+| Its own supply, 8 pins: 1 and 2 zero, 7 and 8 plus, the rest empty | 9 to 20 V from the Jetson's power brick, branched off before the Jetson, so that a Jetson restart does not touch it | control |
 | Jetson, to the watch | the second module's USB plug. The cable carries no 5 V. A cable tie through two holes in the board holds its plug down on a foam pad 2 mm thick, so that no common cable takes its place unnoticed | control |
 | Jetson, to the first processor, 5 pins | serial, 3.3 V: send, receive, zero, and the Jetson's own 3.3 V, which feeds the part in between | control |
-| Triggers, 6 pins | three pairs: two low cameras, the mast's. Open outputs that only pull down, for up to 5 V. They rest pulled down and let go for the pulse. The resistor that pulls up sits at the camera, on the camera's own voltage. Not isolated: both ends are on the control side | control |
+| Triggers, 6 pins | 1 a low camera, 2 its zero, 3 the other low camera, 4 its zero, 5 empty, 6 the mast's camera, whose zero is joined to pin 4's wire. Pin 5 stays empty on purpose: in a T board's socket for the fan it would meet that fan's 5 V. Open outputs that only pull down, for up to 5 V. They rest pulled down and let go for the pulse. The resistor that pulls up sits at the camera, on the camera's own voltage. Not isolated: both ends are on the control side | control |
 | Lights, 4 pins, a smaller plug (JST SH) | 5 V, zero, clock, data | control |
 | Debug probe, two plugs | clock, zero, data: one plug for the first processor, one for the watch | control |
 | Power box, 7 pins | three signals of 24 V: the safety relay's two quick contacts, and "48 V is there". A fourth is free. With them the power side's zero | power |
 | CAN A, B, C, 3 pins each | a pair each, to the arm. 120 Ω on this board for each | power |
 
-- **Every plug latches but the lights' and the debug probe's,** and no two that could be swapped with harm have the same number of pins.
+- **Every plug latches but the lights' and the debug probe's,** and none of the arm's does harm in another's socket, here or on another board (`python arm/wiring.py plugs`). So the supply has 8 pins, as nothing else has: with 2 it would fit a camera trigger's socket and burn the part behind it.
 - **No 48 V comes to this board.**
 - **It stands on plastic,** and no copper lies round its four holes: the base plate is earthed.
 - **Nothing earthed is plugged in while the 48 V is on** (ADR-001, section 1). The watch looks for it, see "Are the two sides apart?". A debug probe goes through a USB isolator, see "Debugging".
