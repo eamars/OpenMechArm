@@ -27,7 +27,7 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 | Case | What has to happen |
 |---|---|
 | Any wire of the power side at 60 V against the control side, for good | nothing on the control side notices |
-| A CAN wire touches 48 V | that line is dead, the other two go on, nothing is broken. So no protection diode that opens below 60 V, and 120 Ω that stand 1.2 W |
+| A CAN wire touches 48 V | that line is dead, the other two go on, nothing is broken. So no protection diode that opens below 60 V, and 120 Ω that stand 1.2 W. The 48 V has to go off soon all the same: that resistor heats the line's plug to some 100 °C (estimated), more than such plugs are made for |
 | The power side's zero wire breaks | CAN may fail, the joints stop by themselves. Nothing is broken |
 | A signal wire from the power box breaks | reads as "stop" |
 | One touches 24 or 48 V | nothing is broken, but it reads as "go". So the two quick contacts have to say the same: if they differ, it is "stop" |
@@ -125,9 +125,9 @@ Before a joint is switched on, in this order. For steps 3 to 6 the first process
 
 ## Copper
 
-Four layers, all parts on top. The first inner layer is the two grounds, the second the supplies: 3.3 V, and on the arm's side its own 5 V. The 5 V go to the converter and the lights by wide tracks. The holes are not filled, so the board's rules allow none in or at a small pad, where it would drink the solder.
+Four layers, all parts on top. The first inner layer is the two grounds, the second the supplies: 3.3 V, and on the arm's side its own 5 V. The 5 V go to the converter and the lights by wide tracks. The holes are not filled, so the board's rules allow none in or at a small pad, where it would drink the solder. Small means under 1 mm; some pads of 1.15 mm and more have one. When the first board comes, look at the joints of C23 to C27, R18, R19, R27, R30, R39 and R42. Should the board ever be routed again, set that limit to 1.3 mm.
 
-By hand come the converter and the two modules. The modules stand on pin strips, 2.5 mm above the board, both alike: the ground runs through beneath them, a USB plug of any make clears the board, and the short row of pins lets each go in only one way round.
+By hand come the converter and the two modules. The modules stand on pin strips no wider than 2.54 mm, 2.5 mm above the board, both alike, the strips' short ends down and the long ones cut off above: the ground runs through beneath them, a USB plug of any make clears the board, and the short row of pins lets each go in only one way round.
 
 ## Room
 

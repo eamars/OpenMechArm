@@ -144,6 +144,6 @@ None of the owner's boards so far runs at 48 V, stops a motor, or speaks CAN fro
 
 ## In which order
 
-The [T board](../../../Hardware/boards/t-board/README.md) came first, as it is the simplest and we need three: it is laid out, reviewed and fits. After it the control board, whose requirements are [written](../../../Hardware/boards/control/README.md), the forearm board with contact block and pads, the light piece, the tools' boards.
+The [T board](../../../Hardware/boards/t-board/README.md) came first, as it is the simplest and we need three: it is laid out, reviewed and fits. Then the [control board](../../../Hardware/boards/control/README.md), laid out, reviewed and fitting as well. After them the forearm board with contact block and pads, the light piece, the tools' boards.
 
 Every figure's source, and the pin table: [`facts.md`](facts.md).
