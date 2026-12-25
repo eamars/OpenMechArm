@@ -209,6 +209,7 @@ the wires lie flat on the bracket, run backwards under J6 and come up behind it,
 **What holds the wires beside a joint has to grip every single one** (printed parts, `CAD/carriers`). A wire that can turn in its hold turns on into the next bend and breaks there. So the wires lie bare in a round groove, and two cable ties pull
 them into it. Two ties, each pulled with 30 to 50 N, hold the thin, slippery Teflon wires two to three times as firmly as the turning asks, by sum. In wrist bracket 1's hole no tie fits: there a wedge presses them, pushed in with about 100 N.
 A strap over wires that lie flat only guides them. It would press on the thickest and leave the others loose. J2's two holds are still a fork with one tie and an outline.
+J6's front hold is the contact block's own cable tie, for the wrist camera's wires too. It has to stay if the flange's middle is ever changed: without it they would last about 300 full swings instead of 14,000, by sum.
 
 The tight place is the way out of the base joint's bore: a right angle under the shoulder joint, with hardly more room than the wires need.
 
