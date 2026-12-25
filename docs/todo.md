@@ -85,7 +85,6 @@ Decided with it (owner, 2026-12-25):
 - [ ] The tool mount's small parts chosen: disc springs, shoulder screws, rollers, balls, switch, epoxy. The shop's own tolerance on the shoulder's length is asked for.
 - [ ] Small pieces that have no line in `BOM.csv` yet (found 2026-12-24). Each gets one, or a reason why not:
   - the cameras: the screws that hold each to its mount, now that the camera is chosen
-- [ ] A thin sleeve over the four safety wires through the bores of J1 to J3, so that the trunk cannot rub through to them. It fits: J1 would be 38 % full.
 
 ## 3. With the first joint on the bench
 
