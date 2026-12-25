@@ -557,8 +557,8 @@ says = "FAIL  at a holder a path is too fast"
 check = "sim/change_check.py not_a"
 what = "a computer can say again and again that the arm is at a holder"
 file = "Firmware/control/core/control.c"
-old = "if (tool_hangs()) {"
-new = "if (false) {"
+old = "if (!tool_hangs() || !now.placed) {"
+new = "if (true) {"
 says = "FAIL  a tool with its ring open"
 
 [[mistake]]
@@ -758,3 +758,29 @@ file = "Software/change.py"
 old = "TIP[TOOLS.index(tool)][2, 3] - NEXT], CLEARS)"
 new = 'TIP[TOOLS.index(tool)][2, 3] - NEXT], MOVE["free"])'
 says = "FAIL  the hotend: taken in"
+
+# --- sim/change_check.py: led out of a holder after a stop
+
+[[mistake]]
+check = "sim/change_check.py led_out"
+what = "after a stop the board lets no tool with its ring open out of its holder"
+file = "Firmware/control/core/control.c"
+old = "} else if (!rule_at_holder(now.target)) {"
+new = "} else {"
+says = "FAIL  the hotend, stopped 1.1 s into shutting"
+
+[[mistake]]
+check = "sim/change_check.py led_out"
+what = "the way out does not mind that the ring is half turned"
+file = "Software/change.py"
+old = 'if self.state == "loose" and turned < TURN - EARLY:'
+new = "if False:"
+says = "FAIL  the hotend, stopped 1.1 s into shutting"
+
+[[mistake]]
+check = "sim/change_check.py led_out"
+what = "the way out leaves a tool behind that is firmly on"
+file = "Software/change.py"
+old = "self.state in (\"off\", \"coming\", \"silent\", \"on\")\n        if firm and"
+new = "False\n        if firm and"
+says = "FAIL  the gripper, stopped"
