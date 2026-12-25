@@ -149,7 +149,7 @@ mass = 0.012
 
 # ================================================================ our own boards (docs/electrics.md): fitted = "boards"
 # Each is a size budget, not a drawn board: the room that the board, its parts, its wires' first bend and what carries it may
-# take. With them fitted, the lever terminals in their clips, the base's bought motion sensor and wire clamp are not.
+# take. With them fitted, the lever terminals in their clips and the base's wire clamp are not.
 # T board, three alike (Hardware/boards/t-board): 50 x 34 x 1.6, two M3 holes 38 apart, 10.3 mm from the plugs' edge. 5 under it and 10 over it. In front of the
 # plugs 15 mm are free for them and their wires' first bend, and as much behind the other long edge, where the 48 V wires leave in ring lugs.
 [[shape]]
@@ -238,70 +238,77 @@ on = "J2"
 fitted = "boards"
 box = [[178.0, 77.0, 167.5], [211.0, 97.7, 182.5]]
 mass = 0.008
-# Supply board: 120 x 75 x 1.6 on four M3 standoffs 10 high, 4 in from its corners. Parts to 6 under it and to 30 over it.
-# Plugs to the arm on its front edge, through the rear panel's door; to the bench on its -Y edge; to the braking resistor on its +Y edge
+# Control board: 120 x 75 x 1.6 on four M3 standoffs 10 high, 4 in from its corners. Parts to 6 under it and to 30 over it.
+# Plugs to the arm on its front edge; to the bench on its +Y edge, away from the touch probe's posts. No 48 V comes to it: the trunk passes it on the -Y side
 [[shape]]
-name = "supply board"
+name = "control board"
 on = "bench"
 fitted = "boards"
 box = [[-147.0, -60.0, 16.0], [-72.0, 60.0, 53.6]]
 mass = 0.15
 [[shape]]
-name = "supply board, standoff 1"
+name = "control board, standoff 1"
 on = "bench"
 fitted = "boards"
 cylinder = [[-143.0, -56.0, 12.0], [-143.0, -56.0, 16.0], 5.5]
 mass = 0.001
 [[shape]]
-name = "supply board, standoff 2"
+name = "control board, standoff 2"
 on = "bench"
 fitted = "boards"
 cylinder = [[-143.0, 56.0, 12.0], [-143.0, 56.0, 16.0], 5.5]
 mass = 0.001
 [[shape]]
-name = "supply board, standoff 3"
+name = "control board, standoff 3"
 on = "bench"
 fitted = "boards"
 cylinder = [[-76.0, -56.0, 12.0], [-76.0, -56.0, 16.0], 5.5]
 mass = 0.001
 [[shape]]
-name = "supply board, standoff 4"
+name = "control board, standoff 4"
 on = "bench"
 fitted = "boards"
 cylinder = [[-76.0, 56.0, 12.0], [-76.0, 56.0, 16.0], 5.5]
 mass = 0.001
 [[shape]]
-name = "supply board, room for the bench's plugs"       # what plugs in from the bench, and the first bend of its cables
+name = "control board, room for the bench's plugs"       # what plugs in from the bench, and the first bend of its cables
 on = "bench"
 fitted = "boards"
-box = [[-134.0, -80.0, 23.6], [-94.0, -60.0, 34.0]]
+box = [[-134.0, 60.0, 23.6], [-94.0, 80.0, 34.0]]
 mass = 0.03
 [[shape]]
-name = "supply board, room for the arm's plugs"
+name = "control board, room for the arm's plugs"
 on = "bench"
 fitted = "boards"
 box = [[-72.0, -25.0, 23.6], [-52.0, 25.0, 34.0]]
 mass = 0.02
 [[shape]]
-name = "wire clamp, supply board"   # printed saddle: the bench's cables are held here before they turn into their plugs
+name = "wire clamp, control board"   # printed saddle: the bench's cables are held here before they turn into their plugs
 on = "bench"
 fitted = "boards"
-box = [[-147.0, -98.0, 12.0], [-135.0, -80.0, 34.0]]
+box = [[-147.0, 80.0, 12.0], [-135.0, 98.0, 34.0]]
 mass = 0.008
 [[shape]]
-name = "braking resistor"           # 50 W in an aluminium case, 50 x 28 x 16 (assumed): the base plate carries off its heat
+name = "wire clamp, trunk past the control board"
 on = "bench"
 fitted = "boards"
-box = [[-120.0, 80.0, 12.0], [-70.0, 108.0, 28.0]]
-mass = 0.06
+box = [[-134.0, -81.0, 12.0], [-121.0, -61.5, 27.0]]
+mass = 0.004
 
 # The bundles. What is in each, and so its thickness and weight, comes from arm/wiring.toml by its `stretch`. Straight through
 # every bore, with the bends just outside, held on both sides; they twist only between the two holds.
 [[shape]]
 name = "wires, bench to base joint"
 on = "bench"
+not_with = "boards"
 stretch = "bench"
 wire = [[-150.0, 0.0, 18.5], [-95.0, 0.0, 18.5], [0.0, 0.0, 18.5], [0.0, 0.0, 29.5], [0.0, 0.0, 47.0]]
+[[shape]]
+name = "wires, past the control board to the base joint"
+on = "bench"
+fitted = "boards"
+stretch = "bench"
+wire = [[-150.0, -67.0, 20.0], [-67.2, -67.0, 18.5], [-67.2, -20.0, 18.5], [-40.0, 0.0, 18.5], [0.0, 0.0, 18.5], [0.0, 0.0, 29.5], [0.0, 0.0, 47.0]]
 [[shape]]
 name = "wires, through the base joint"
 on = "bench"
@@ -347,7 +354,7 @@ up = [0.0, -1.0, 0.0]
 name = "wires, over into the shoulder joint"
 on = "J1"
 stretch = "J2"
-wire = [[28.0, -46.6, 171.0], [28.0, -46.6, 182.0], [27.0, -53.0, 194.0], [0.0, -53.0, 191.0], [0.0, -42.8, 191.0]]
+wire = [[28.0, -46.6, 171.0], [28.0, -46.6, 185.0], [27.0, -53.0, 198.0], [0.0, -53.0, 191.0], [0.0, -42.8, 191.0]]
 [[shape]]
 name = "wires, through the shoulder joint"
 on = "J1"
@@ -495,7 +502,7 @@ name = "wires, tap to J1"
 on = "bench"
 thick = 4.2
 per_metre = 36.0
-wire = [[45.0, -8.0, 20.0], [31.0, -8.0, 21.0], [10.0, -17.0, 21.0], [-0.4, -17.1, 24.0], [-0.4, -17.1, 36.8]]
+wire = [[29.5, -10.0, 23.8], [10.0, -17.0, 22.0], [-0.4, -17.1, 24.0], [-0.4, -17.1, 36.8]]
 [[shape]]
 name = "wires, tap to J2"
 on = "J1"
@@ -795,7 +802,7 @@ at = [-60.0, 190.0, 300.0]
 looks_at = [330.0, 0.0, 110.0]
 [camera."base, open side"]              # low, at the middle of the base plate's side edge: further forward the wrist passes while it prints
 on = "bench"
-at = [5.0, -138.9, 85.0]
+at = [13.0, -138.9, 85.0]
 looks_at = [330.0, 0.0, 110.0]
 [camera."base, upper arm's side"]
 on = "bench"
@@ -817,12 +824,12 @@ front = 40.0                # its place is the middle of its box
 [[shape]]
 name = "base camera post, open side"      # its foot: two screws and a pin
 on = "bench"
-box = [[-20.0, -147.0, 12.0], [20.0, -135.0, 16.0]]
+box = [[-12.0, -147.0, 12.0], [28.0, -135.0, 16.0]]
 mass = 0.003
 [[shape]]
 name = "base camera post, open side, column"
 on = "bench"
-box = [[-6.0, -147.0, 16.0], [6.0, -135.0, 51.5]]
+box = [[2.0, -147.0, 16.0], [14.0, -135.0, 51.5]]
 mass = 0.008
 [[shape]]
 name = "base camera, open side"
@@ -883,7 +890,7 @@ mass = 0.006
 [[shape]]
 name = "camera yoke, crossbar"   # behind the shoulder joint
 on = "J1"
-box = [[-68.0, -88.0, 143.0], [0.0, -76.0, 160.0]]
+box = [[-68.0, -88.0, 143.0], [-3.0, -76.0, 160.0]]
 mass = 0.02
 [[shape]]
 name = "camera yoke, corner"
@@ -948,13 +955,6 @@ box = [[-6.0, 22.0, -14.0], [6.0, 36.0, -2.0]]
 mass = 0.002
 
 # ================================================================ sensors
-
-[[shape]]
-name = "motion sensor on the base"      # a small USB board (assumed)
-not_with = "boards"
-on = "bench"
-box = [[-120.0, 50.0, 12.0], [-95.0, 70.0, 18.0]]
-mass = 0.006
 
 [[shape]]
 name = "camera, Wi-Fi"      # Waveshare ESP32-S3-CAM-OV5640: 37 x 37 (its drawing), 10 thick with the lens (assumed)

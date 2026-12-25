@@ -27,15 +27,19 @@ from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 
 import dims
 import solids
+from screws import HEAD_HIGH
 import travel
 from solids import bought_items
+
+sys.path.append(str(solids.REPO / "sim" / "apps"))
+import tool_change  # noqa: E402
 
 # what the wrist camera has to see, in the frame of bought.toml: between the gripper's fingers and in front of them; and the line just printed, 3 mm from
 # the nozzle's middle on the camera's side
 SEE = {"gripper": ("gripper", [(0.0, 0.0, 105.0), (12.0, 0.0, 125.0), (0.0, 0.0, 165.0)]), "hotend": ("nozzle", [(2.1, 2.1, 52.5)])}
 VIEW = 25.0             # degrees off the middle of the picture; the narrower camera's picture is about 60 degrees wide (assumed)
 CUTS = .5               # mm³: less is a touch
-WIRES_ENTER = ("plug", "trunk T", "wire clamp", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "T board", "supply board", "contact block",
+WIRES_ENTER = ("plug", "trunk T", "wire clamp", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "room for its lugs", "contact block",
                "slip ring", "wires")      # by their names
 HELD = .3               # mm: nearer than this counts as standing on it
 SHARP, TOUCHES = 70.0, .6       # an edge whose faces turn by more than this many degrees; nearer than this, mm, a wire may rub on it
@@ -60,12 +64,24 @@ def bound(shape, more=0.0):
     return b
 
 
+def holders():
+    """Every tool's holder where it stands, on the bench and on the base plate: (name, solid)."""
+    drawn = solids.tool_parts()
+    for tool in (*tool_change.HOLDERS["at"], tool_change.HOLDERS["on_base"]):
+        (made, posts, top), at = tool_change.holder_parts(tool), tool_change.holder_at(tool)
+        for what, part, by in made:
+            yield f"holder of the {tool}, {what}", solids.placed(solids.moved(drawn[part], by), at)
+        for i, (x, y) in enumerate(posts, 1):
+            yield f"holder of the {tool}, screw {i}", solids.placed(solids.cylinder([x, y, top], [x, y, top + HEAD_HIGH[13.0]], 13.0), at)
+
+
 def fixed():
-    """The drawn parts and the joints: (name, solid, box)."""
+    """The drawn parts, the joints and the tools' holders: (name, solid, box)."""
     out = list(solids.parts().items())
     for n, j in solids.joints().items():
         out += [(n, s) for group in solids.joint_shapes(j).values() for s in group]
     out += [(n, one) for n, _, group in travel.heads() for one in solids.pieces(group)]
+    out += list(holders())
     return [(n, s, bound(s)) for n, s in out]
 
 

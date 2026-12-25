@@ -116,31 +116,35 @@ def _at(p):
     return f'pos="{_v(p[:3, 3])}" xyaxes="{_v(p[:3, 0], 1)} {_v(p[:3, 1], 1)}"'
 
 
-def _holder_parts(base):
-    """What a holder is made of: (name, the drawn part, how far that is moved), and where its posts' screws are."""
+def holder_parts(place_):
+    """What this tool's holder is made of, in its own frame: (name, the drawn part, how far that is moved), where its posts' screws are, and how high their
+    heads lie."""
+    base = place_ == HOLDERS["on_base"]
     posts, post = (dims.PROBE_POSTS, "probe post") if base else (dims.HOLDER_POSTS, "holder post")
     (x0, y0), (x1, y1) = posts
     parts = [("plate", "holder plate", (0, 0, 0)), ("post 1", post, (0, 0, dims.HOLDER_FACE - dims.PROBE_HOLDER_FACE if base else 0)),
              ("post 2", post, (x1 - x0, y1 - y0, dims.HOLDER_FACE - dims.PROBE_HOLDER_FACE if base else 0))]
-    return parts + ([] if base else [("foot", "holder foot", (0, 0, 0))]), posts
+    return parts + ([] if base else [("foot", "holder foot", (0, 0, 0))]), posts, dims.HOLDER_FACE - dims.TOOL_PLATE + dims.HOLDER_WALL
+
+
+def holder_at(place_):
+    """Where this holder's own frame lies: x across, y towards its open side, z up, the waiting tool's face as high as in a holder on the bench."""
+    tool, stands = held(place_), np.eye(4)
+    stands[:3, 0], stands[:3, 1], stands[:3, 2], stands[:3, 3] = -tool[:3, 0], tool[:3, 1], -tool[:3, 2], tool[:3, 3] - [0, 0, dims.HOLDER_FACE]
+    return stands
 
 
 def holder_xml(place_):
-    """One holder, as drawn, with the heads of the screws in its top. Its frame: x across, y towards its open side, z up, the waiting tool's face as high as
-    in a holder on the bench."""
+    """One holder, as drawn, with the heads of the screws in its top."""
     name, geoms = f"holder, {place_}", []
-    parts, posts = _holder_parts(place_ == HOLDERS["on_base"])
+    parts, posts, top = holder_parts(place_)
     for what, part, by in parts:
         slug = part.replace(" ", "_")
         geoms.append(f'<geom name="{name}, {what}" type="mesh" mesh="{slug}" pos="{_v(by)}" rgba="{HOLD}" mass="0" {arm_model.SEEN}/>')
         geoms += [f'<geom name="{name}, {what}, piece {i}" type="mesh" mesh="{slug}_{i}" pos="{_v(by)}" rgba="{HOLD}" {arm_model.TOUCHED}/>'
                   for i in range(1, len(meshes.tools()[part]["pieces"]) + 1)]
-    top = dims.HOLDER_FACE - dims.TOOL_PLATE + dims.HOLDER_WALL
     geoms += [f'<geom name="{name}, screw {i}" type="cylinder" fromto="{_v([*p, top])} {_v([*p, top + 8.0])}" size="0.0065" rgba="{DARK}" mass="0"/>' for i, p in enumerate(posts, 1)]
-    tool = held(place_)
-    stands = np.eye(4)
-    stands[:3, 0], stands[:3, 1], stands[:3, 2], stands[:3, 3] = -tool[:3, 0], tool[:3, 1], -tool[:3, 2], tool[:3, 3] - [0, 0, dims.HOLDER_FACE]
-    return f'<body name="{name}" {_at(stands)}>' + "\n".join(geoms) + "</body>\n"
+    return f'<body name="{name}" {_at(holder_at(place_))}>' + "\n".join(geoms) + "</body>\n"
 
 
 def _foot(name, colour, thick, mass):

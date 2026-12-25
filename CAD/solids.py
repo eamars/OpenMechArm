@@ -86,6 +86,13 @@ def cut(a, b):
     return BRepAlgoAPI_Cut(a, b).Shape()
 
 
+def placed(shape, pose):
+    """A shape drawn in a frame of its own, put where that frame lies: a 4 x 4 pose."""
+    t = gp_Trsf()
+    t.SetValues(*(float(v) for v in pose[:3].ravel()))
+    return BRepBuilderAPI_Transform(shape, t, True).Shape()
+
+
 def moved(shape, by):
     t = gp_Trsf()
     t.SetTranslation(gp_Vec(*(float(x) for x in by)))

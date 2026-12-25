@@ -180,7 +180,7 @@ def jobs():
     hold, _ = torques(np.zeros(6), 2.0)
     work, _ = torques(dynamics.work_pose(), 0.45)
     carry, _ = torques(dynamics.work_pose(), 2.0)
-    boards = {"base": 8.0, "forearm": 2.0}                                  # supply board with its diode, and the boards' own needs (assumed)
+    boards = {"base": 8.0, "forearm": 2.0}                                  # the control board, and the boards' own needs (assumed)
     return {"holding 2 kg stretched, for good": (hold, boards, False),
             "holding 2 kg in the working pose": (carry, boards, False),
             "printing over a 100 degree plate": (work, boards | {"forearm": 6.0, "tool flange": 3.0}, True)}   # converter loss, heat up the hotend's mount (assumed)
