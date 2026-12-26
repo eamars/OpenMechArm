@@ -38,8 +38,11 @@ SCREWS = [
 HOLDERS = {"tools' holders, plate and foot to the posts": (25, 4, True), "tools' holders to the bench": (50, 2, True), "touch probe's holder, plate to its posts": (25, 2, False),
            "mast's camera head to the mast": (25, 1, False), "mast to its foot": (25, 1, False), "mast's foot to the bench": (50, 2, False)}
 # what stands on wood or clamps plastic is tightened once more after the first weeks (arm/order.toml), so a key has to reach it on the finished arm too. By the names here, or of the
-# thing in mounts.py. True: the screw comes right out for it, to get its glue
-AGAIN = {"base to bench": True, "tools' holders to the bench": True, "mast's foot to the bench": True, "mast's camera head to the mast": False, "plug plate": False, "Jetson tray": False, "control board": False}
+# thing in mounts.py. True: the screw comes right out for it, to get its glue. AGAIN_BEFORE: not after weeks, but while the arm is put together, before this thing
+# comes, the first that gets in the way
+AGAIN = {"base to bench": True, "tools' holders to the bench": True, "mast's foot to the bench": True, "mast's camera head to the mast": False, "plug plate": False, "Jetson tray": False, "control board": False,
+         "converter": True}         # its heat pad gives
+AGAIN_BEFORE = {"converter": "wires, through the elbow joint"}
 SHORT = {"base turn's stop in the top plate": 10.0, "top plate to posts": 10.0}       # mm in the thread, less than one and a half diameters: CAD/loads.py has the sum
 WASHER = {"lock ring's stops": 0.8}     # mm of washer under these heads (arm/bought.toml has the washers)
 HEAD_HIGH = {5.5: 3.0, 7.0: 4.0, 10.0: 6.0, 13.0: 8.0}     # by head Ø: M3, M4, M6, M8. All socket head cap screws
