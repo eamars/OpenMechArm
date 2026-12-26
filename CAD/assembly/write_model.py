@@ -8,6 +8,7 @@ looks.json has each file's mark and how each part in it is painted.
 """
 import hashlib
 import json
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -42,6 +43,12 @@ def files():
     return out
 
 
+def mark(path):
+    """The same for the same shapes: the writer numbers its lines and orders its colours anew each time."""
+    lines = re.sub(r"\s+|#\d+", "", path.read_text(encoding="utf-8")).split(";")
+    return hashlib.sha256("\n".join(sorted(x for x in lines if not x.startswith("FILE_NAME"))).encode("utf-8")).hexdigest()[:16]
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     OUT.mkdir(parents=True, exist_ok=True)
@@ -49,7 +56,7 @@ def main() -> int:
     for name, parts in files().items():
         path = OUT / f"{name}.step"
         write_steps.write(path, name, [(n, solids.pieces(s)) for n, s, _ in parts])
-        looks[name] = {"mark": hashlib.sha256(path.read_bytes()).hexdigest()[:16], "looks": {n: look for n, _, look in parts}}
+        looks[name] = {"mark": mark(path), "looks": {n: look for n, _, look in parts}}
         print(f"{name:50} {len(parts):3} parts")
     for path in OUT.glob("*.step"):
         if path.stem not in looks:
