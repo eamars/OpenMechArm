@@ -72,9 +72,9 @@ def plan(ax):
     for a in (0, 90, 180, 270):
         ax.text(*at(72 if a in (0, 180) else 86, a), f"{a}°", ha="center", va="center", fontsize=8, color="#555")
     stud, seat, spring = D.MOUNT_STUDS[2], D.MOUNT_SEATS[0], D.MOUNT_SPRINGS[1]
-    tag(ax, at(74, stud - 14), "4 5 6 11 13 17", at(AT + 4, stud))
+    tag(ax, at(74, stud - 14), "4 5 6 13 17", at(AT + 4, stud))
     tag(ax, at(72, seat + 2), "1 2 3", at(AT + 3, seat))
-    tag(ax, at(74, spring + 8), "7 8 10 12 22", at(AT + 5, spring))
+    tag(ax, at(74, spring + 8), "7 8 10 11 12 22", at(AT + 5, spring))
     tag(ax, at(12, 135), "9", at(D.FLANGE_HUB / 2, 135))
     tag(ax, at(70, 24), "14", at(D.HOLDER_STUDS[0], 12))
     tag(ax, at(70, 204), "14", at(D.HOLDER_STUDS[0], 192))
@@ -109,7 +109,6 @@ def cuts(ax):
                           (20, floor + D.HOLDER_FLOOR)], fc=HOLDER, ec="black", lw=0.5))
     box(D.HOLDER_STUDS[0] + 1.6, face - D.HOLDER_STUD_TOP, D.HOLDER_STUD, floor - D.HOLDER_WALL, HOLDER, ls="--")
     tag(ax, (47, 1.5), "4 5 6", (AT + D.STUD_HEAD / 2 - 0.8, back + D.RING_SEAT))
-    tag(ax, (24, 9.5), "11", (AT - D.STUD / 2, back + D.RING / 2 + 0.3))
     tag(ax, (26, 17.0), "13", (AT - D.STUD / 2 + 0.2, face))
     tag(ax, (47, 11.0), "17", (AT + D.STUD_WAY / 2, front - 0.3))
     tag(ax, (64, 2.0), "14", (D.HOLDER_STUDS[0] + 1.6, back + D.RING / 2))
@@ -134,7 +133,7 @@ def cuts(ax):
             ax.plot([o + AT + side * inside, o + AT + side * out], [a, b], color="black", lw=1.6)
     tag(ax, (o + 46, 2.0), "7", (o + AT + out, back + D.RING))
     tag(ax, (o + 46, 11.5), "8", (o + AT + inside, wall - 0.1))
-    tag(ax, (o + 22.5, 3.0), "10", (o + AT - D.SPRING_POST / 2, back + D.RING / 2))
+    tag(ax, (o + 22.5, 3.0), "10 11", (o + AT - D.SPRING_POST / 2, back + D.RING / 2))
     tag(ax, (o + 40, -1.5), "12", (o + AT + C.WASHER / 2 - 0.4, D.SPRING_POST_END))
     tag(ax, (o + 22.5, 9.5), "22", (o + AT - 4.5, wall - T.LOCKED / 2))
 

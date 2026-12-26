@@ -48,21 +48,21 @@ KG = 9.80665                    # a Brinell or Vickers number, kgf/mm², as MPa
 MATERIAL = {
     "6061-T651": (68900.0, 0.33, loads.YIELD, 95 * KG, "95 HB",
                   "the Aluminum Association's typical values, as on ASM's data sheet for 6061-T6 and T651: E 68.9 GPa, 95 HB. The yield is CAD/loads.py's"),
-    "C45": (lock_ring.E, lock_ring.NU, T.RING_YIELD, 190 * KG, "about 190 HB",
-            "yield: CAD/tool_mount.py (45# of GB/T 699, normalised: 355 MPa, tensile 600). Hardness assumed from the tensile strength, HB = tensile / 3.2; "
-            "GB/T 699 allows up to 229 HB as rolled"),
+    "42CrMo4": (lock_ring.E, lock_ring.NU, T.RING_YIELD, 300 * KG, "about 30 HRC under its skin",
+                "the lock ring, bought quenched and tempered: EN 10083-3, 42CrMo4+QT, 16 to 40 mm: yield 750, tensile 1000 to 1200 MPa. From memory"),
+    "ring's skin": (lock_ring.E, lock_ring.NU, None, 690 * KG, "about 700 HV",
+                    "the same steel nitrocarburised and oxidised after milling (QPQ): 685 to 711 HV0.2 at the surface, where the bare steel had 344, in a layer 9 to 24 µm thick: "
+                    "'The effect of QPQ treatment on the wear and corrosion resistance of 42CrMo bearing steel', PMC12624107"),
     "screw 12.9": (lock_ring.E, lock_ring.NU, 1100.0, 410 * KG, "39 to 44 HRC (385 to 435 HV)", "ISO 898-1, class 12.9: proof 970 MPa, yield 1100 MPa. From memory"),
     "bearing steel": (208e3, 0.3, None, 700 * KG, "58 HRC or more (about 700 HV)", "the BOM asks HRC 58 or more of the rollers; E as in CAD/tool_mount.py's Hertz sum"),
     "disc spring": (lock_ring.E, lock_ring.NU, 1400.0, 460 * KG, "42 to 52 HRC", "DIN EN 16983 (was DIN 2093), group 1, 51CrV4 or C67S: yield 1400 to 1600 MPa. From memory"),
     "washer": (lock_ring.E, lock_ring.NU, None, 140 * KG, "140 HV", "ISO 7093-1, hardness class 140 HV: assumed, the BOM names none"),
 }
-# what the ring could be made of: yield MPa, the pressure a dent needs at its surface MPa, the source
+# what the ring could be made of: yield MPa, and the source
 RING_OF = {
-    "C45, normalised, blackened (as drawn)": (T.RING_YIELD, MATERIAL["C45"][3], "as above"),
-    "C45, bought quenched and tempered": (490.0, 235 * KG, "EN 10083-2, C45+QT up to 16 mm: yield 490, tensile 700 to 850 MPa. From memory"),
-    "42CrMo4 (4140), bought quenched and tempered, about 30 HRC": (750.0, 300 * KG, "EN 10083-3, 42CrMo4+QT, 16 to 40 mm: yield 750, tensile 1000 to 1200 MPa. From memory"),
-    "the same, nitrocarburised and oxidised after milling (QPQ)": (750.0, 690 * KG, "685 to 711 HV0.2 at the surface, where the bare steel had 344, in a layer 9 to 24 µm thick: "
-                                                                                "'The effect of QPQ treatment on the wear and corrosion resistance of 42CrMo bearing steel', PMC12624107"),
+    "42CrMo4 (4140), bought quenched and tempered, with or without the skin (as drawn: with it)": (MATERIAL["42CrMo4"][2], "as above"),
+    "C45, bought quenched and tempered": (490.0, "EN 10083-2, C45+QT up to 16 mm: yield 490, tensile 700 to 850 MPa. From memory"),
+    "C45, normalised": (355.0, "45# of GB/T 699: yield 355, tensile 600 MPa"),
 }
 FIRST = 1.79                    # x yield: the highest pressure along a line contact at which the metal under it first yields (Johnson, Contact Mechanics, 1985, chapter 6. From memory)
 BALL_RATED = T.RATED            # GPa: ISO 76, the pressure that leaves a dent of 1/10,000 of the ball's diameter in a ball bearing
@@ -103,7 +103,7 @@ PIN_PRESSED = {"earth": 2.0, "24 V and its return": 1.2}      # mm with a tool o
 PIN_TIP = 1.27 / 2              # mm: the plunger's round end, taken as half a ball of its own diameter (the catalogue draws 1.27 DIA; its end's radius is assumed)
 PIN_WIPE = 0.3                  # mm that a pin slides across its pad as a tool is taken (assumed: by as much as the holder stands off)
 SWITCH_LIFE, SWITCH_FORCE = 1_000_000, 0.8      # operations, mechanical (Omron D2F, by distributors' copies of its sheet; not read on Omron's own); N at the lever (assumed)
-SWITCH_OUT = (0.75, 4.0, -2.5)  # mm the lever's tip comes out, within so many degrees of the ring's turn; and the angle at which it stands (dims.py, the note at RING_PRESSES)
+SWITCH_OUT = (0.88, 3.0, -2.5)  # mm the lever's tip comes out, within so many degrees of the ring's turn; and the angle at which it stands (dims.py, the note at RING_PRESSES)
 SPRING_LIFE = (10.29085532, 0.00542096)         # a disc spring thinner than 1.25 mm lasts 10^(a - b x (highest - half the lowest tensile stress, MPa)) strokes: Machinery's Handbook, 31st edition
 SPRING_EDGE = 0.05              # mm: the radius of a disc spring's edges (assumed; DIN asks them rounded)
 
@@ -133,7 +133,7 @@ RIDGE_LINE = 2 * (HEAD - SLOT)                          # mm of ridge under a he
 SEAT_AREA = 2 * (HEAD ** 2 * math.acos(SLOT / HEAD) - SLOT * math.sqrt(HEAD ** 2 - SLOT ** 2))         # mm² of a head on the flat of its seat: two slices of a circle
 ACROSS = SLOT / math.sqrt(HEAD ** 2 - SLOT ** 2)        # how fast a head's rim runs back as one goes outwards from the slot: mm for each mm
 RING_EDGE = D.RING - 2 * RING_BROKEN                    # mm of the ring's 3 that bear where its edge meets a post, a stud or the hub
-NECK_ARM = D.STUD_LONG - (D.RING - D.RING_SEAT) / 2     # mm from the tool plate's face to the middle of the ring, where the end of its slot pushes at a screw's neck
+NECK_ARM = D.STUD_LONG - (D.RING - D.RING_SEAT) / 2     # mm from the tool plate's face to the middle of the ring, where something jammed between them would push at a screw's neck
 SOLID = D.SPRINGS * T.SPRING[2]                         # a stack pressed flat
 TO_WALL = T.LOCKED                                      # mm the locked ring can be drawn towards the flange's wall before it lies against it
 
@@ -150,8 +150,8 @@ PLACES = {
     7: ("A spring's rim on the ring's front", "three places: the last spring of each stack presses on the ring with its outer rim, beside the slot its post stands in"),
     8: ("The springs on their post and on the flange's wall", "three stacks: the springs' inner edges round a post of the flange, and the first spring's inner rim on the wall at the post's foot"),
     9: ("The ring's bore on the flange's hub", f"one place: the ring turns round the hub with {(D.RING_BORE - D.FLANGE_HUB) / 2:.1f} mm of air, and leans on it when one stud pushes more than the other"),
-    10: ("The ends of the ring's slots on the spring posts", "three places: where the open ring stops. J6 turns until it feels this"),
-    11: ("The ends of the ring's slots on the screws' necks", f"three places: where the locked ring stops, {(D.RING_NECK - D.STUD) / 2:.1f} mm past locked. J6 turns until it feels this, each time a tool is taken"),
+    10: ("The ends of the ring's slots on the spring posts, open", "three places: where the open ring stops. J6 turns until it feels this"),
+    11: ("The other ends of those slots on the same posts, locked", f"three places: where the locked ring stops, {math.radians(D.RING_PAST) * D.MOUNT_AT:.1f} mm past locked. J6 turns until it feels this, each time a tool is taken"),
     12: ("The ring's back on its three washers", "three places: the wide washers on the posts' ends, on which the open ring rests when no tool is on"),
     13: ("A shoulder screw on the tool plate", "three places: the end of each screw's shoulder stands on a narrow ring of aluminium round its M4 thread"),
     14: ("The ring's lever ends on the holder's studs", "two lever ends, each between two studs that are one piece with the holder's plate"),
@@ -217,7 +217,7 @@ def rub_at(torque, pull):
     """The friction, the same under the heads and under the springs, at which the ring takes this torque to pass the edge of its seats."""
     low, high = 0.0, 1.0
     for _ in range(50):
-        low, high = ((low + high) / 2, high) if T.turning(pull, (low + high) / 2) < torque else (low, (low + high) / 2)
+        low, high = ((low + high) / 2, high) if T.turning(pull, (low + high) / 2, T.STEP) < torque else (low, (low + high) / 2)
     return low
 
 
@@ -323,7 +323,7 @@ def knocks(j6):
               f"drawn to the wall ({TO_WALL:.1f} mm) by {curve[-1][0]:.0f} N·m, with {curve[-1][2]:.0f} MPa")
     limit = max(c[-1][2] for c in curves)
     print(f"  The most the ring can be bent before it lies against the wall: {limit:.0f} MPa.")
-    for name, (yields, _, source) in RING_OF.items():
+    for name, (yields, source) in RING_OF.items():
         first = next((m for m in np.arange(5.0, 100.0, 0.5) if worst(m) >= yields), None)
         print(f"  {name}: yields at {yields:.0f} MPa ({source}). " + (f"Bent for good by a knock of {first:.0f} N·m or more; x{yields / worst(moments[1]):.2f} at J6's {moments[1]:.0f}" if first
               else f"No knock bends it for good: x{yields / limit:.2f} with the ring against the wall"))
@@ -344,7 +344,8 @@ def rows(j6, passes, felt, hit, bends, still):
     """One for each of PLACES: its number and what is to be said of it."""
     now, ridge, open_, solid = T.spring(T.LOCKED), T.spring(T.RIDGE), T.spring(T.OPEN), T.spring(SOLID)
     strong, strong_ridge = T.SPREAD[1] * now, T.SPREAD[1] * ridge
-    al, steel, hard, screw = MATERIAL["6061-T651"], MATERIAL["C45"], MATERIAL["bearing steel"], MATERIAL["screw 12.9"]
+    al, steel, hard, screw = MATERIAL["6061-T651"], MATERIAL["42CrMo4"], MATERIAL["bearing steel"], MATERIAL["screw 12.9"]
+    skin = MATERIAL["ring's skin"]
     first_al, first_steel = FIRST * al[2], FIRST * steel[2]
     lock = j6["lock_torque"]
     end_least, end_felt, end_most = felt * lock * (1 - T.LOSES) / passes, felt * lock, sizing.STRONG_GEAR * lock      # N·m at the ring's end: weakest gear, the gear as counted, strongest
@@ -420,40 +421,41 @@ def rows(j6, passes, felt, hit, bends, still):
     sinks = lambda slope, f: math.sqrt(f / (2 * patch(slope) * ring_hard))     # mm a rim sinks in before two such places carry the head
     groove = lambda slope: 0.5 / (slope * ACROSS)                              # mm² of groove for each mm² of depth
     ramp_way = 2 * ON_RAMP * CHANGES / 1000
-    ramp = lambda k: math.sqrt(sinks(SLOPE_RAMP, strong_ridge) ** 2 + worn(k, (open_ + ridge) / 2, ramp_way, "C45") / (2 * groove(SLOPE_RAMP) * ON_RAMP))
-    add(4, pair=f"the rim of a shoulder screw's head, {screw[4]} (n), on the milled ramp of the ring, C45, {steel[4]} (n, a)",
+    ramp = lambda k: math.sqrt(sinks(SLOPE_RAMP, strong_ridge) ** 2 + worn(k, (open_ + ridge) / 2, ramp_way, "42CrMo4") / (2 * groove(SLOPE_RAMP) * ON_RAMP))
+    add(4, pair=f"the rim of a shoulder screw's head, {screw[4]} (n), on the milled ramp of the ring, 42CrMo4, {steel[4]}, {skin[4]} in it (n)",
         force=f"{open_:.0f} to {ridge:.0f} N on each head as it goes along the ramp, {strong_ridge:.0f} with the strongest springs (s)",
-        stress=f"a corner on a slope of {SLOPE_RAMP:.3f}: it presses itself a track at once. It stops sinking when the track bears with the ring's own hardness, {ring_hard:.0f} MPa (n): "
+        stress=f"a corner on a slope of {SLOPE_RAMP:.3f}: it presses itself a track at once, as the skin is far thinner than the track is deep. It stops sinking when the track bears with the hardness of the steel under it, {ring_hard:.0f} MPa (n): "
                f"{1000 * sinks(SLOPE_RAMP, ridge):.0f} to {1000 * sinks(SLOPE_RAMP, strong_ridge):.0f} µm deep at the slot's edge and {sinks(SLOPE_RAMP, strong_ridge) / (SLOPE_RAMP * ACROSS):.1f} mm wide (s)",
         slides=f"{ON_RAMP:.1f} mm each way, {2 * ON_RAMP:.0f} mm in a change, under that pressure",
-        damage="a track pressed and then rubbed into the ring, on both sides of each slot. The screw's head is twice as hard and hardly changes",
+        damage="a track pressed and then rubbed into the ring, on both sides of each slot. The hard skin may crack along it: then its crumbs rub too. The first test shows it",
         function="none on the ramp itself: it only moves the angle at which the springs begin to pull, by a fraction of a degree. The track's dust goes where the grease takes it",
-        after=f"{1000 * ramp(grease[1]):.0f} µm deep after {CHANGES} changes greased, {1000 * ramp(grease[2]):.0f} at the worst grease figure, {1000 * ramp(dry[1]):.0f} dry (s, with n: WEAR)",
+        after=f"{1000 * ramp(grease[1]):.0f} µm deep after {CHANGES} changes greased, {1000 * ramp(grease[2]):.0f} at the worst grease figure, {1000 * ramp(dry[1]):.0f} dry, all as if the skin were not there (s, with n: WEAR)",
         noticed="not by the arm. Seen when the flange is off",
-        done="grease, as planned. The wearing side is the ring, and a new ring means the flange off J6 and every tool's tip measured again: see 5",
+        done="grease, as planned. A new ring means the flange off J6 and every tool's tip measured again: see 5",
         verdict="gets there: the ramp may wear, it only leads the heads")
 
     ridge_way = 2 * ON_RIDGE * CHANGES / 1000
     wedge = 0.5 * (1 / SLOPE_EDGE + 1 / SLOPE_RAMP) * RIDGE_LINE              # mm³ off the ridge for each mm² of depth: both its sides are slopes
-    low = lambda k: math.sqrt(worn(k, ridge, ridge_way, ring_hard) / wedge)
-    half = lambda k: CHANGES * (D.RING_SEAT / 2 / low(k)) ** 2
+    low = lambda k, hard_=ring_hard: math.sqrt(worn(k, ridge, ridge_way, hard_) / wedge)            # mm off the ridge: of the bare steel, or of its skin
+    half = lambda k, hard_=ring_hard: CHANGES * (D.RING_SEAT / 2 / low(k, hard_)) ** 2
     crush = ridge / RIDGE_LINE / ring_hard
     face = lambda k: 1000 * worn(k, ridge, ON_RIDGE * CHANGES / 1000, "screw 12.9") / (RIDGE_LINE * ON_RIDGE)      # µm off a head's face, if the ring is the harder side
-    add(5, pair="as 4: the flat under a hard head on a ridge of soft steel",
+    add(5, pair=f"the flat under a head, {screw[4]}, on a ridge whose skin is harder, {skin[4]} (n)",
         force=f"{ridge:.0f} N on each head, {strong_ridge:.0f} with the strongest springs (s): the most the springs give, as they are nearly flat here",
         stress=f"the ridge is a blunt edge, {RIDGE_LINE:.1f} mm of it under a head (s). It is pressed flat to a land {1000 * crush:.0f} µm wide, which costs {1000 * crush / (1 / SLOPE_EDGE + 1 / SLOPE_RAMP):.0f} µm of its height "
                f"(s, with n: hardness). On the seat's edge the rim runs in a track like 4's, {1000 * sinks(SLOPE_EDGE, strong_ridge):.0f} µm deep",
         slides=f"{ON_RIDGE:.1f} mm with the ridge under the head and {ON_EDGE:.1f} mm on the seat's edge, each way: {2 * (ON_RIDGE + ON_EDGE):.0f} mm in a change, always over the same line of the ring",
-        damage="the ridge is rubbed down to a flat land. It is one line of soft steel that every head of every tool crosses twice in each change",
+        damage="the heads' flat faces are rubbed, as they are the softer side, and the ridge less. It is one line of the ring that every head of every tool crosses twice in each change",
         function=f"the latch. Each µm off the ridge is a µm off its {1000 * D.RING_SEAT:.0f}. The torque to open hardly changes while any slope is left, so J6 does not feel it going. "
                  f"The pull does not change: the springs lose {(now - T.spring(T.LOCKED + 0.1)):.0f} N for 0.1 mm (s). With the latch gone only friction keeps the ring shut",
-        after=f"off the ridge after {CHANGES} changes: {1000 * low(grease[0]):.0f} µm with the best grease figure, {1000 * low(grease[1]):.0f} at the middle one, {1000 * low(grease[2]):.0f} with the worst, "
-              f"{1000 * low(dry[1]):.0f} dry, which is more than there is (s, with n: WEAR). Half the latch is gone after {half(grease[1]):,.0f} changes at the middle figure, {half(grease[2]):,.0f} at the worst, "
-              f"{half(dry[1]):,.0f} dry. With a ring harder than the heads the same rubbing goes into the heads' flat faces instead, spread over {RIDGE_LINE * ON_RIDGE:.0f} mm² of each: "
-              f"{face(grease[1]):.1f} µm at the middle figure, {face(grease[2]):.0f} at the worst, and the ridge keeps its height",
-        noticed="not by the arm as it is. J6's torque over the first 5° of every opening shows the step, and its torque from 5 to 16° the friction: both can be written down at every change, for nothing",
-        done="grease, and a ring harder than the heads: see the materials. As drawn the ring is the wearing side, and it is not the cheap one to change",
-        verdict=f"not sure, even greased: half the latch lasts {lasts(half(grease[0]), half(grease[1]), half(grease[2]))}. Not dry: x{half(dry[1]) / CHANGES:.2f}. K is a handbook band; a test settles it")
+        after=f"after {CHANGES} changes, off the heads of the one tool that saw half of them {face(grease[1]) / 2:.1f} µm at the middle grease figure and {face(grease[2]) / 2:.0f} at the worst, spread over {RIDGE_LINE * ON_RIDGE:.0f} mm² of each. "
+              f"Off the ridge, as long as its skin holds, {1000 * low(grease[1], skin[3]):.0f} µm at the middle figure and {1000 * low(grease[2], skin[3]):.0f} at the worst; {1000 * low(dry[1], skin[3]):.0f} dry (s, with n: WEAR). "
+              f"The skin is 9 to 24 µm thick. If it broke, or a shop could not make it, the bare steel would lose {1000 * low(grease[1]):.0f} and {1000 * low(grease[2]):.0f} µm, and half the latch would be gone after "
+              f"{half(grease[1]):,.0f} changes at the middle figure, {half(grease[2]):,.0f} at the worst, {half(dry[1]):,.0f} dry",
+        noticed="not by the arm as it is. J6's torque from 3 to 6° of every opening shows the step, and its torque from 6 to 17° the friction: both can be written down at every change, for nothing",
+        done="grease. The skin is the ring's last step at the shop: nothing on ramps, ridges and seats is cut after it",
+        verdict=f"gets there greased if the skin holds: half the latch lasts {lasts(half(grease[0], skin[3]), half(grease[1], skin[3]), half(grease[2], skin[3]))}. Without the skin "
+                f"{lasts(half(grease[0]), half(grease[1]), half(grease[2]))}. Dry, not: x{half(dry[1], skin[3]) / CHANGES:.2f}. K is a handbook band, and whether the skin holds is not known; a test settles both")
 
     held = [f / SEAT_AREA for f in (now, strong, head1, head2)]
     add(6, pair="as 4, flat on flat",
@@ -471,19 +473,20 @@ def rows(j6, passes, felt, hit, bends, still):
     rim = T.SPRING[0] / 2
     arcs = 4 * rim * math.acos(D.SPRING_SLOT / 2 / rim)
     swept = 2 * rim * TURN + math.pi * rim ** 2 - D.SPRING_SLOT * TURN
-    band = lambda k: 1000 * worn(k, now, 2 * TURN * CHANGES / 1000, "C45") / swept
-    add(7, pair=f"the edge of a disc spring, {MATERIAL['disc spring'][4]} (n), on the plate face of the ring, C45, {steel[4]}",
+    lean = T.SPRING[3] / ((T.SPRING[0] - T.SPRING[1]) / 2)                   # how steep the cone of a free spring is: what is rubbed off its rim is a wedge between that and the rim
+    blunt = lambda k: 1000 * math.sqrt(2 * lean * worn(k, now, 2 * TURN * CHANGES / 1000, "disc spring") / arcs)
+    band = lambda k: 1000 * worn(k, now, 2 * TURN * CHANGES / 1000, "ring's skin") / swept
+    add(7, pair=f"the edge of a disc spring, {MATERIAL['disc spring'][4]} (n), on the plate face of the ring, 42CrMo4, whose skin is harder, {skin[4]} (n)",
         force=f"{open_:.0f} N with the ring open, {now:.0f} locked, {ridge:.0f} on the ridge; {strong_ridge:.0f} with the strongest springs (s). In a knock the stack is pressed flat and then stands "
               f"like a post: it carries what the knock brings",
-        stress=f"a line of {arcs:.0f} mm (s). With an edge of radius {SPRING_EDGE:g} (a): {line(ridge / arcs, SPRING_EDGE, 'disc spring', 'C45'):.0f} MPa on the ridge by Hertz, more than the {first_steel:.0f} MPa "
-               f"at which the ring first yields: the edge beds in by {1000 * flat_on(ridge / arcs, SPRING_EDGE, 'C45')[1]:.2f} µm and then bears (s)",
+        stress=f"a line of {arcs:.0f} mm (s). With an edge of radius {SPRING_EDGE:g} (a): {line(ridge / arcs, SPRING_EDGE, 'disc spring', '42CrMo4'):.0f} MPa on the ridge by Hertz, where the steel under the skin first yields at {first_steel:.0f} (s)",
         slides=f"{TURN:.1f} mm each way, {2 * TURN:.0f} mm in a change: the ring turns under it",
         damage="a polished band on the ring's front",
         function="half of the ring's friction comes from here. Its wear lets the stack stand a hair taller, which the springs do not feel",
-        after=f"{band(grease[1]):.1f} µm off the band after {CHANGES} changes greased, {band(grease[2]):.0f} at the worst, {band(dry[1]):.0f} µm dry (s, with n: WEAR)",
+        after=f"after {CHANGES} changes greased the spring's rim, the softer side, is {blunt(grease[1]):.0f} µm lower, {blunt(grease[2]):.0f} at the worst, {blunt(dry[1]):.0f} dry; and {band(grease[1]):.1f} µm are off the band, {band(grease[2]):.0f} at the worst, {band(dry[1]):.0f} dry (s, with n: WEAR)",
         noticed="-",
         done="grease on the ring's front as well as on its ramps",
-        verdict="gets there, greased or not; dry it raises J6's torque")
+        verdict="gets there greased; dry the spring's rim goes, and J6's torque is higher")
 
     drag = [T.RUB[0] * open_, T.RUB[1] * strong_ridge]
     wall = [f / (math.pi * T.SPRING[1]) for f in (now, head2)]
@@ -510,23 +513,23 @@ def rows(j6, passes, felt, hit, bends, still):
     in_bore = D.FLANGE_HUB / 2 * D.RING_BORE / (D.RING_BORE - D.FLANGE_HUB)
     hub_way = 2 * math.radians(D.MOUNT_TURN) * D.FLANGE_HUB / 2 * CHANGES / 1000
     hub_wear = lambda k: 1000 * worn(k, both, hub_way, "6061-T651") / (RING_EDGE * 25.0)
-    add(9, pair=f"the edge of the ring's bore, C45, {steel[4]}, as cut, on the milled hub, 6061-T651, {al[4]} (n)",
+    add(9, pair=f"the edge of the ring's bore, 42CrMo4, {skin[4]}, milled, on the milled hub, 6061-T651, {al[4]} (n)",
         force=f"nothing when both studs push alike. As much as one stud pushes more than the other: up to {alone:.0f} N if one stands alone (s); with a holder 1 mm off the arm gives way, "
               f"and {ARM_GIVES[0]:.0f} to {ARM_GIVES[1]:.0f} N are left (n: docs/mechanics.md)",
-        stress=f"{line(alone / RING_EDGE, in_bore, 'C45', '6061-T651'):.0f} MPa at {alone:.0f} N: a hollow round on a round nearly as large (s). Stands {first_al:.0f} MPa",
+        stress=f"{line(alone / RING_EDGE, in_bore, '42CrMo4', '6061-T651'):.0f} MPa at {alone:.0f} N: a hollow round on a round nearly as large (s). Stands {first_al:.0f} MPa",
         slides=f"{math.radians(D.MOUNT_TURN) * D.FLANGE_HUB / 2:.1f} mm each way",
         damage="aluminium smeared onto the bore's edge, then aluminium rubbing on aluminium: a rough band on the hub. A bore cut by laser has a hard, ridged edge that files the hub",
         function=f"the ring's air on the hub grows, so an open ring lies less true to the heads' ways. They have {(D.STUD_WAY - D.STUD_HEAD) / 2:g} mm to spare",
         after=f"{hub_wear(on_al[1]):.0f} µm off the hub after {CHANGES} changes greased, {hub_wear(on_al_dry[1]):.0f} dry, with {both:.0f} N each time (s, a: a band of 25 mm bears)",
         noticed="not by the arm",
-        done="grease on the hub; the bore milled, not left as a laser cut it",
+        done="grease on the hub; the bore milled, not left as a laser cut it: a note on the drawing",
         verdict="gets there greased. Dry it grinds the hub, slowly")
 
     post = (D.SPRING_POST / 2) * (D.SPRING_SLOT / 2) / ((D.SPRING_SLOT - D.SPRING_POST) / 2)
     ends = [1000 * t / AT for t in (end_least, end_felt, end_most)]
     post_bend = ends[2] * (D.FLANGE_WALL - D.SPRING_POST_END - D.RING / 2) / (math.pi * (D.SPRING_POST ** 4 - D.M3_TAP ** 4) / (32 * D.SPRING_POST))
-    shared, lone = line(ends[2] / 3 / RING_EDGE, post, "C45", "6061-T651"), line(ends[2] / RING_EDGE, post, "C45", "6061-T651")
-    add(10, pair=f"the round end of a slot in the ring, C45, on a post of the flange, Ø{D.SPRING_POST:g}, 6061-T651, {al[4]} (n)",
+    shared, lone = line(ends[2] / 3 / RING_EDGE, post, "42CrMo4", "6061-T651"), line(ends[2] / RING_EDGE, post, "42CrMo4", "6061-T651")
+    add(10, pair=f"the round end of a slot in the ring, 42CrMo4, on a post of the flange, Ø{D.SPRING_POST:g}, 6061-T651, {al[4]} (n)",
         force=f"J6 pushes until its drive counts {100 * felt:.0f} % of {lock:g} N·m (arm/buses.toml): {end_least:.1f} N·m at the ring if its gear loses {100 * T.LOSES:.0f} %, {end_felt:.1f} as the drive counts, "
               f"up to {end_most:.1f} at its limit with a gear that loses 10 % (s). That is {ends[0]:.0f} to {ends[2]:.0f} N on the three posts together, at every opening. The rotor's own swing adds up to {rotor:.0f} N·m "
               "against a stop that does not give, at the ring's full speed (s, from arm/joints.toml); the program has slowed to about 0.7 of that there, and the arm gives",
@@ -539,25 +542,24 @@ def rows(j6, passes, felt, hit, bends, still):
         done="nothing",
         verdict=f"gets there: x{first_al / lone:.1f} on one post alone, at J6's most")
 
-    neck = (D.STUD / 2) * (D.RING_NECK / 2) / ((D.RING_NECK - D.STUD) / 2)
+    add(11, pair="as 10",
+        force=f"as 10, from J6 the other way round, at every taking: {ends[0]:.0f} to {ends[2]:.0f} N on the three posts together (s)",
+        stress=f"as 10: {shared:.0f} MPa if the three share, {lone:.0f} on one post alone, of {first_al:.0f} (s)",
+        slides="not at all: a push",
+        damage="none by sum",
+        function=f"the ring stops {math.radians(D.RING_PAST) * AT:.2f} mm past locked, and there the necks of the tool's screws still have {(D.RING_NECK - D.STUD) / 2 + math.radians(1.0 - D.RING_PAST) * AT:.1f} mm "
+                 "of air to the ends of their own slots (s): J6's push never reaches the tool's screws",
+        after="-",
+        noticed="-",
+        done="nothing",
+        verdict=f"gets there: x{first_al / lone:.1f} on one post alone, at J6's most")
+
     area, modulus = math.pi / 4 * (D.STUD ** 2 - M4 ** 2), math.pi * (D.STUD ** 4 - M4 ** 4) / (32 * D.STUD)
     pull_in = SCREW_TIGHT / (0.2 * M4 / 1000)
-    side = [ends[0] / 3, ends[2] / 3, ends[2] / 3 + 2 / 3 * ARM_GIVES[1]]
-    tips = [pull_in / area + f * NECK_ARM / modulus for f in side]
-    add(11, pair=f"the round end of a slot in the ring, C45, on the shoulder of a screw, Ø{D.STUD:g}, {screw[4]} (n)",
-        force=f"as 10: {side[0]:.0f} to {side[1]:.0f} N sideways on each screw if the three share, up to {side[2]:.0f} N on one with the holder 1 mm off (s). It pushes {NECK_ARM:.1f} mm from the tool plate's face",
-        stress=f"on the neck itself {line(side[2] / (D.RING - D.RING_SEAT - 2 * RING_BROKEN), neck, 'C45', 'screw 12.9'):.0f} MPa, of the {first_steel:.0f} at which the ring first yields (s). But the push tips the screw on its seat, see 13: "
-               f"there it makes {tips[0]:.0f} to {tips[1]:.0f} MPa, {tips[2]:.0f} on one, where CAD/loads.py allows the aluminium {loads.BEARING:.0f} (s)",
-        slides="not at all: a push",
-        damage="the screw's narrow seat in the tool plate is squeezed at one edge, each time a tool is taken. See 13",
-        function="see 13",
-        after="from the first takings on",
-        noticed="not by the arm",
-        done="for the designer to weigh: the spring posts could be the stop at this end too, as they are at the other. That changes two angles of the ring's slots and nothing else",
-        verdict="the ring and the neck get there. What the push does to the screw's seat is the open point: 13")
-
+    side = [lock_ring.studs(1.0, T.STEP, T.RUB[0])[1] * ridge, lock_ring.studs(1.0, T.SLOPE, T.RUB[1])[1] * strong_ridge]          # N: what a head is dragged with as it passes the ridge
+    tips = [pull_in / area + f * D.STUD_LONG / modulus for f in side]
     washer = MATERIAL["washer"]
-    add(12, pair=f"the ring's back, C45, on a wide M3 washer, {washer[4]} (a)",
+    add(12, pair=f"the ring's back, 42CrMo4, {skin[4]}, on a wide M3 washer, {washer[4]} (a)",
         force=f"{open_:.0f} N on each, as long as no tool is on (s)",
         stress=f"over the washer's {(WASHER - D.SPRING_SLOT) / 2:.1f} mm on each side of the slot: about {open_ / (2 * (WASHER - D.SPRING_SLOT) / 2 * 5.0):.0f} MPa (s, a: 5 mm of it bear)",
         slides=f"{TURN - holders.MEETS - REACH:.1f} mm at the open end of each turn, before the heads take the ring off the washers",
@@ -572,27 +574,27 @@ def rows(j6, passes, felt, hit, bends, still):
     stretch = 1000 * pull_in * 3.5 / (lock_ring.E * M4_AREA)
     add(13, pair=f"the shoulder of a screw, {screw[4]}, on milled 6061-T651, {al[4]} (n)",
         force=f"drawn tight with {SCREW_TIGHT:g} N·m (arm/order.toml): about {pull_in:.0f} N (a: a screw factor of 0.2). The springs pull it off with {now:.0f} N, the hardest knock with {head2:.0f} (s). "
-              f"Sideways as 11. A hand that drops the tool on a head: see the hits",
+              f"Sideways {side[0]:.0f} to {side[1]:.0f} N at the head as it passes the ridge (s: CAD/ring.py). A hand that drops the tool on a head: see the hits",
         stress=f"docs/mechanics.md calls the seat 1 mm wide, which counts from the tap drill's {D.STUD_TAP:g}. Once the M4 is cut, the solid ring outside the thread is {(D.STUD - M4) / 2:.1f} mm wide, {area:.1f} mm² (s). "
                f"From the tightening alone it carries {pull_in / area:.0f} MPa, where CAD/loads.py allows {loads.BEARING:.0f} and VDI 2230 gives {UNDER_HEAD[0]:.0f} for the sister alloy, "
-               f"{UNDER_HEAD[0] * UNDER_HEAD[1]:.0f} where no dent is allowed (n). With J6's push at the ring's end {tips[0]:.0f} to {tips[2]:.0f} MPa at one edge (s). "
+               f"{UNDER_HEAD[0] * UNDER_HEAD[1]:.0f} where no dent is allowed (n). With the heads' drag on the ridge {tips[0]:.0f} to {tips[1]:.0f} MPa at one edge (s). "
                f"The screw itself: {head2:.0f} of {proof:.0f} N in a knock; its thread's neck bends for good at {neck_bends:.1f} N·m, which is {1000 * neck_bends / (D.STUD_LONG + D.STUD_HEAD_HIGH / 2):.0f} N sideways at the head (s, with n: ISO 898-1)",
         slides="not at all, as long as it is tight",
         damage=f"the seat settles. The screw is stretched by only about {stretch:.0f} µm (s, a: 3.5 mm of it stretch), so a few µm of settling take all its pull. Then the thread glue alone holds it, and it rocks a little at every taking",
         function=f"how high the head stands, which is asked to {T.EXACT:g} mm: a head that has sunk makes its stack flatter on the ridge. And a loose screw leans, so its head meets its way off the middle",
         after="in the first hundreds of takings, if at all: a matter of the first settling, not of slow wear",
         noticed="not by the arm. By a key on the screw; by the head's height over the plate, with a calliper",
-        done="the screws are the cheap side, five in a pack; the thread they sit in is the tool plate's. To weigh: the stop moved to the posts (11); a hard washer under the shoulder",
-        verdict="not shown. The seat is near its limit from the tightening alone, and J6 leans on it at every taking. A test settles it: see the tests")
+        done="the screws are the cheap side, five in a pack; the thread they sit in is the tool plate's. The ring's stop is on the posts (11), so that J6 does not lean on them",
+        verdict=f"not shown. By sum the seat holds, x{loads.BEARING / tips[1]:.2f}, but it is near its limit from the tightening alone. A test settles it: see the tests")
 
     # ---- 14 to 18: at the holder
     stud = D.RING_LEVER[1] / 2 * D.HOLDER_STUD / 2 / (D.RING_LEVER[1] / 2 + D.HOLDER_STUD / 2)
     pushes = [both, alone, per_nm * end_most / 2, per_nm * end_most]
-    marks = [line(f / RING_EDGE, stud, "C45", "6061-T651") for f in pushes]
+    marks = [line(f / RING_EDGE, stud, "42CrMo4", "6061-T651") for f in pushes]
     mark = flat_on(pushes[3] / RING_EDGE, stud, "6061-T651")
     stud_flat = lambda k: (12 * D.HOLDER_STUD / 2 * worn(k, both, CHANGES / 2 * 1.5 / 1000, "6061-T651") / RING_EDGE) ** (1 / 3)
     deep = lambda k: 1000 * stud_flat(k) ** 2 / (8 * D.HOLDER_STUD / 2)
-    add(14, pair=f"the round end of a lever, C45, {steel[4]}, {RING_EDGE:.1f} mm of its edge bearing, on a round stud Ø{D.HOLDER_STUD:g}, 6061-T651, {al[4]} (n)",
+    add(14, pair=f"the round end of a lever, 42CrMo4, {skin[4]}, {RING_EDGE:.1f} mm of its edge bearing, on a round stud Ø{D.HOLDER_STUD:g}, 6061-T651, {al[4]} (n)",
         force=f"{both:.0f} N on each as the ring passes the edge, {alone:.0f} N on one alone at worst (s: CAD/ring.py). At the end of every turn {pushes[2]:.0f} N on each, {pushes[3]:.0f} N if one stands alone, at J6's most (s)",
         stress=f"{marks[0]:.0f} MPa at {both:.0f} N, {marks[1]:.0f} at {alone:.0f}, {marks[2]:.0f} and {marks[3]:.0f} at the turn's end (s). The stud first yields at {first_al:.0f} MPa and takes a flat one can see from {al[3]:.0f} (n): "
                f"at the worst a line {mark[0]:.2f} mm wide and {1000 * mark[1]:.0f} µm deep",
@@ -680,7 +682,7 @@ def rows(j6, passes, felt, hit, bends, still):
               f"ENIG alone, {PAD_GOLD[0]:g} to {PAD_GOLD[1]:g} µm (n: IPC-4552A), would be through after {PAD_GOLD[1] / pad(gold[1], GOLD_HARD[0]):.0f}. "
               "Without any wipe a pin on a pad lasts far longer: these figures stand and fall with the wipe",
         noticed="by the arm: no 24 V, or \"no tool\" in the middle of a job, which ends a print. Before that: the forearm board reads the tool's resistor at every change, and its reading begins to wander",
-        done="a drop of contact lubricant on the pads. The pad board is glued into its tool plate, the pins are soldered into the contact block: neither is quick to change",
+        done="nothing on the pads: a contact lubricant would make the gold last longer, but they lie open with the tool in its holder, face up, and powder would stick to it (electronics' advice). A look with a loupe after 100, 300 and 1,000 takings decides (Hardware/boards/pad-board). The pad board is glued into its tool plate, the pins are soldered into the contact block: neither is quick to change",
         verdict=f"not shown, by these sums: the pads' gold lasts x{HARD_GOLD / pad(gold[1], GOLD_HARD[1]) / (CHANGES / 2):.2f} of a tool's matings at the middle figure. "
                 "Gold rubbed through is not yet a bad contact: what it means needs a test")
 
@@ -699,17 +701,17 @@ def rows(j6, passes, felt, hit, bends, still):
     rides = math.radians(D.RING_PRESSES[0] - SWITCH_OUT[2]) * D.RING_BORE / 2          # mm of the bore's edge that pass under the lever's end before the bore widens
     bore_way = 2 * rides * CHANGES / 1000
     lever = lambda k: 1000 * worn(k, SWITCH_FORCE, bore_way, 400 * KG) / 0.6
-    add(21, pair="a lever of thin spring steel with a round bent end (n: Omron D2F-01L3) on the edge of the ring's bore, C45, as cut",
+    add(21, pair="a lever of thin spring steel with a round bent end (n: Omron D2F-01L3) on the edge of the ring's bore, harder than it, milled",
         force=f"up to {SWITCH_FORCE:g} N (a)",
         stress="no matter of strength",
         slides=f"{rides:.1f} mm each way, until the bore widens and lets the lever out: {bore_way:.0f} m in {CHANGES} changes",
-        damage="the lever's bent end is rubbed thin. A bore cut by laser is a file to it",
+        damage="the lever's bent end is rubbed thin. A bore cut by laser would be a file to it",
         function=f"the angle at which the switch tells moves: the lever comes out {SWITCH_OUT[0]:g} mm within {SWITCH_OUT[1]:g}° (dims.py), so each 0.1 mm off its end is {0.1 * SWITCH_OUT[1] / SWITCH_OUT[0]:.1f}° later (s)",
         after=f"{lever(grease[1]):.1f} µm off the lever's end greased, {lever(grease[2]):.0f} at the worst, {lever(dry[1]):.0f} µm on a dry milled bore, {lever(dry[2]):.0f} µm on a rough one "
               f"(s, a: the lever 400 HV, 0.6 mm² of it bearing). The switch itself: {SWITCH_LIFE:,} operations (n), one in each change: x{SWITCH_LIFE / CHANGES:.0f}",
         noticed="by the arm, at the next change: the ring turned all the way but does not read as shut, or was never seen to open",
-        done="the bore milled where the lever rides, and greased. The switch is cheap, but it sits under the flange",
-        verdict="gets there on a milled, greased bore; not on a dry rough one")
+        done="the bore milled, as the drawing asks, and greased. The switch is cheap, but it sits under the flange",
+        verdict="gets there on the milled, greased bore; it would not on a dry rough one")
 
     # ---- 22, 23: the two parts that carry all of it
     as_drawn, stiff_ring, quite_flat = spring_lasts(T.RIDGE + bends[1], T.LOCKED + bends[0]), spring_lasts(T.RIDGE), spring_lasts(SOLID)
@@ -728,17 +730,17 @@ def rows(j6, passes, felt, hit, bends, still):
         done="springs from a maker who states DIN EN 16983, not unnamed ones. They are cheap, but changing them means the flange off J6",
         verdict=f"gets there as drawn, x{as_drawn / CHANGES:.1f}; x{stiff_ring / CHANGES:.1f} to x{quite_flat / CHANGES:.1f} at the bad end of the tolerances. Not sure: the springs' make is not chosen")
 
-    add(23, pair=f"C45, normalised, {steel[4]}, yield {steel[2]:.0f} MPa (n: CAD/tool_mount.py)",
+    add(23, pair=f"42CrMo4, quenched and tempered, {steel[4]}, yield {steel[2]:.0f} MPa (n: CAD/tool_mount.py)",
         force=f"three heads and three stacks, {now:.0f} N each, {strong_ridge:.0f} with the strongest springs on the ridge; the studs' push; in a knock up to {head2:.0f} N on one head against flat stacks (s)",
         stress=f"{hit[0][1]:.0f} MPa in a knock of {knock1:.0f} N·m, {hit[1][1]:.0f} in one of {knock2:.0f} (s: above). At every change {still:.0f} MPa with the strongest springs (s: CAD/ring.py's own case)",
         slides="-",
-        damage=f"bent for good by a hard knock on the tool: see the hits. From bending at every change: nothing, {still:.0f} MPa from nought and back is well under what such steel stands for ever "
-               "(about 270 MPa each way, 0.45 of its tensile strength: rule of thumb)",
+        damage=f"none by sum. From bending at every change: nothing, {still:.0f} MPa from nought and back is well under what such steel stands for ever "
+               "(about 450 MPa each way, 0.45 of its tensile strength: rule of thumb)",
         function="a bent ring holds the three heads at three heights: one stack pulls less, and one ball sits lighter than the sums say",
-        after="at the first knock that is hard enough",
-        noticed="not by the arm. By a feeler gauge between ring and washers with no tool on; by J6's torque record, which shows three bumps of different height",
-        done="a ring of stronger steel: see the materials",
-        verdict=f"gets there in use. Through the hardest knock: x{steel[2] / hit[1][1]:.2f} at J6's {knock2:.0f} N·m")
+        after="-",
+        noticed="not by the arm, if it ever were bent. By a feeler gauge between ring and washers with no tool on; by J6's torque record, which shows three bumps of different height",
+        done="nothing. In C45, normalised, the hardest knock could have bent it: see the materials",
+        verdict=f"gets there, through the hardest knock too: x{steel[2] / hit[1][1]:.2f} at J6's {knock2:.0f} N·m")
     return out
 
 
@@ -753,8 +755,8 @@ def friction(j6, passes, felt):
           f"{rub_at(counted, ridge):.2f} with springs as meant and the gear as counted (s). CAD/tool_mount.py takes {T.RUB[0]:g} to {T.RUB[1]:g}.")
     print(f"  {'friction':>8}  {'over the edge, N·m':>19}  {'strongest springs':>17}  {'on the ridge, N·m':>17}  {'left on a ramp':<22}  {'left on a seat edge':<20}  J6 opens it, at worst")
     for rub in (0.04, 0.06, 0.08, 0.10, 0.12, 0.15, 0.20, 0.25, 0.30, 0.40):
-        most = T.turning(T.SPREAD[1] * ridge, rub)
-        print(f"  {rub:8.2f}  {T.turning(ridge, rub):19.1f}  {most:17.1f}  {3 * ridge * AT / 1000 * 2 * rub:17.1f}  {'stays' if rub > stays else 'runs open to the stud':<22}  {'stays there' if rub > falls else 'slides home':<20}  "
+        most = T.turning(T.SPREAD[1] * ridge, rub, T.STEP)
+        print(f"  {rub:8.2f}  {T.turning(ridge, rub, T.STEP):19.1f}  {most:17.1f}  {3 * ridge * AT / 1000 * 2 * rub:17.1f}  {'stays' if rub > stays else 'runs open to the stud':<22}  {'stays there' if rub > falls else 'slides home':<20}  "
               f"{'yes' if most <= weak else 'no: it calls a jam'}, x{weak / most:.2f}")
     print("What the pairs slide with (n):")
     for name, (low, high, source) in FRICTION.items():
@@ -763,7 +765,7 @@ def friction(j6, passes, felt):
 
 def hits(j6, hit):
     """Each hard hit, through the contacts in the order they take it."""
-    now, al, steel, screw = T.spring(T.LOCKED), MATERIAL["6061-T651"], MATERIAL["C45"], MATERIAL["screw 12.9"]
+    now, al, steel, screw = T.spring(T.LOCKED), MATERIAL["6061-T651"], MATERIAL["42CrMo4"], MATERIAL["screw 12.9"]
     first_al = FIRST * al[2]
     lock, most = j6["lock_torque"], sizing.STRONG_GEAR * j6["lock_torque"]
     per_nm = lock_ring.studs(1.0, T.SLOPE, 0.1)[0] / T.turning(1.0, 0.1)
@@ -782,9 +784,8 @@ def hits(j6, hit):
         print(f"    13 that screw: {head:.0f} of {loads.PROOF['12.9'] * M4_AREA:.0f} N. 6, its head on the seat: {head / SEAT_AREA:.0f} of {steel[2]:.0f} MPa")
         print(f"    1  the ball the tool tips over, on its rollers: {pin:.0f} N, {T.hertz(pin)[0]:.1f} of {BALL_RATED:g} GPa, a dent of {1000 * dent(pin):.1f} µm")
         print(f"    2  those rollers on the flange's aluminium: {on_floor(ball):.0f} of {first_al:.0f} MPa. 3, the ball in the tool plate's cone: {in_cone(ball):.0f} of {first_al:.0f} MPa")
-    print("  At J6's own limit three places are past the point where their metal first yields: the ball's cone in the tool plate, the lock ring, and the rollers' seats in the flange. None breaks. "
-          "Cone and seats settle by micrometres, which moves the tool's tip. The ring may stay bent a little, and then holds the three heads at three heights: the lock still shuts and holds, "
-          "but pulls unevenly. Nothing tells the arm. No part is made to give first. And where the tool tips over two balls, the tool plate's rim comes down on the flange's face "
+    print("  At J6's own limit two places are past the point where their metal first yields: the ball's cone in the tool plate, and the rollers' seats in the flange. Neither breaks. "
+          "They settle by micrometres, which moves the tool's tip. The ring springs back. Nothing tells the arm. No part is made to give first. And where the tool tips over two balls, the tool plate's rim comes down on the flange's face "
           "with all of the heads' pull: a nick there, as at 18.")
     press = lock_ring.studs(holders.STRONGEST, T.SLOPE, holders.MOST_RUB)[0]
     one_pin = T.contacts(now).max() + press / math.sqrt(2)
@@ -794,8 +795,8 @@ def hits(j6, hit):
     mark = flat_on(one / RING_EDGE, stud, "6061-T651")
     in_bore = D.FLANGE_HUB / 2 * D.RING_BORE / (D.RING_BORE - D.FLANGE_HUB)
     print(f"  J6 turns a jammed ring with its raised limit: {most:.1f} N·m at the ring with a gear that loses 10 % ({lock:g} as the drive counts). 14: {one:.0f} N on one stud, "
-          f"{line(one / RING_EDGE, stud, 'C45', '6061-T651'):.0f} MPa, a flat {mark[0]:.2f} mm wide and {1000 * mark[1]:.0f} µm deep; the stud itself is bent to a fraction of its strength (CAD/loads.py). "
-          f"23: the ring stays under its yield (python CAD/tool_mount.py: x1.25). 9: the hub takes the same {one:.0f} N, at {line(one / RING_EDGE, in_bore, 'C45', '6061-T651'):.0f} MPa.")
+          f"{line(one / RING_EDGE, stud, '42CrMo4', '6061-T651'):.0f} MPa, a flat {mark[0]:.2f} mm wide and {1000 * mark[1]:.0f} µm deep; the stud itself is bent to a fraction of its strength (CAD/loads.py). "
+          f"23: the ring stays under its yield (python CAD/tool_mount.py). 9: the hub takes the same {one:.0f} N, at {line(one / RING_EDGE, in_bore, '42CrMo4', '6061-T651'):.0f} MPa.")
     for share, name in ((3, "the three screws alike"), (1, "one screw alone")):
         f = 1000 * most / AT / share
         print(f"    If what jams sits at the heads, on {name}: {f:.0f} N sideways, {NECK_ARM:.1f} mm from the plate. 13: the seat's edge {pull_in / area + f * NECK_ARM / modulus:.0f} of {loads.BEARING:.0f} MPa; "

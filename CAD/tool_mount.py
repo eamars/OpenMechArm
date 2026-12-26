@@ -34,9 +34,13 @@ SPREAD = (0.925, 1.25)          # a disc spring's force may be this much off (DI
 RUB = (0.08, 0.15)              # greased steel on steel (assumed)
 ENDS = tomllib.loads((HERE.parent / "arm" / "buses.toml").read_text(encoding="utf-8"))["touch"]["ring"]      # J6 takes a push of this share of its torque for the end of the ring's way
 LOSES = 0.4                     # what J6's gear may lose at worst (assumed: EYOU gives no figure). Its limits in arm/arm.toml count with the share in arm/buses.toml
-SLOPE = 8.0                     # degrees: the edge of the heads' seats in the ring, the steepest thing on it (CAD/wrist, RING_WAY)
+STEP, RAMP = (math.degrees(math.atan2(up, along)) for up, along in ((D.RING_SEAT, D.RING_WAY[1] - D.RING_WAY[0]), (D.RING_DROP, D.RING_WAY[2] - D.RING_WAY[1])))
+#                                 degrees: what the heads climb out of their seats as the ring opens, and up the ramp as it shuts
+SLOPE = max(STEP, RAMP)         # the steepest thing on the ring: what a sum takes that does not ask which way it turns
 RATED = 4.2                     # GPa a ball bearing's balls may press at rest (ISO 76)
-RING_YIELD = 355.0              # MPa, C45 steel (45#), the ring's
+SWITCH = (1.3, -2.5, 0.5)       # the small switch under the ring: radius of its lever's round end, mm; the angle at which that stands; mm it has to come back until it clicks open (assumed)
+SWITCH_SET = (0.15, 0.45)       # mm past its click that the switch may end up as it is set by hand: 0.3 is asked, with the locked ring pushed outwards on that side (arm/order.toml)
+RING_YIELD = 750.0              # MPa, 42CrMo4 bought quenched and tempered, the ring's: EN 10083-3's figure for 16 to 40 mm, from memory; thinner plate has more
 # What the drawings ask, mm, each to both sides (docs/accuracy.md), and what is bought
 EXACT = 0.05                    # the flange's wall, its posts' length, the pins' pockets (deep, wide), the ball holes' depth, the ring's seats
 PLATE = 0.10                    # the lock ring's thickness
@@ -111,9 +115,41 @@ def give():
     return np.linalg.inv(ROWS.T @ ROWS * 1.5 * force / hertz(force)[1])
 
 
-def turning(pull, rub):
-    """N·m at the ring to press it over the edges of the heads' seats."""
-    return 3 * pull * D.MOUNT_AT / 1000 * (math.tan(math.radians(SLOPE) + math.atan(rub)) + rub)
+def turning(pull, rub, slope=SLOPE):
+    """N·m at the ring to press it over the edges of the heads' seats (slope=STEP), or up the last of the ramps (RAMP)."""
+    return 3 * pull * D.MOUNT_AT / 1000 * (math.tan(math.radians(slope) + math.atan(rub)) + rub)
+
+
+def lever(opened, off):
+    """mm the lever of the switch stands further out than on the ring's round bore, with the ring this many degrees open and off its middle by so many mm: + pushes the lever in."""
+    (tip, at, _), (first, r, wide), bore = SWITCH, D.RING_PRESSES, D.RING_BORE / 2
+    rim, edge = np.radians(np.linspace(-90, 90, 181)), math.radians(first - opened - at)       # where the wide part of the bore begins, seen from the lever
+    middle, end = (r - wide / 2) * np.array([math.cos(edge), math.sin(edge)]), wide / 2 + 1e-9
+
+    def fits(out):
+        x, y = out + tip * np.cos(rim) + off, tip * np.sin(rim)
+        far = np.hypot(x, y)
+        return ((far <= bore + 1e-9) | (np.hypot(x - middle[0], y - middle[1]) <= end) | ((np.arctan2(y, x) >= edge) & (far <= r + 1e-9))).all()
+    low, high = bore - tip - 2, r
+    for _ in range(30):
+        low, high = ((low + high) / 2, high) if fits((low + high) / 2) else (low, (low + high) / 2)
+    return low - (bore - tip)
+
+
+def switch_tells():
+    """Degrees from locked at which the switch tells the ring shut as it closes, earliest and latest, and tells it open as it opens: over every way the ring may lie on its hub
+    and the switch be set. A locked ring that reads as open is an error."""
+    play, ways = (D.RING_BORE - D.FLANGE_HUB) / 2, np.arange(0, 8, 0.05)
+    outs = {off: np.array([lever(a, off) for a in ways]) for off in (-play, 0.0, play)}
+    shut, opened = [], []
+    for by in SWITCH_SET:
+        clicks = outs[-play][0] + by
+        for out in outs.values():
+            shut.append(ways[np.argmax(out >= clicks)] if out[0] < clicks else -1.0)
+            opened.append(ways[np.argmax(out >= clicks + SWITCH[2])])
+    if min(shut) < 0:
+        raise ValueError("the switch may tell a locked ring open: CAD/dims.py, RING_PRESSES")
+    return min(shut), max(shut), min(opened), max(opened)
 
 
 def heights(bends, count=200_000):
@@ -157,17 +193,22 @@ def main() -> int:
     c = give()
     print(f"A push of 10 N across, 100 mm out from the tool face, moves the tool in its seat by {1000 * 10 * (c[2, 2] + 2 * far * abs(c[2, 4]) + far ** 2 * c[4, 4]):.1f} µm")
     for rub in RUB:
-        t = turning(spring(RIDGE), rub)
-        print(f"Turning the ring over the edge, friction {rub}: {t:.1f} N·m, {1000 * t / D.RING_LEVER[0]:.0f} N at one lever end")
+        t = turning(spring(RIDGE), rub, STEP)
+        print(f"Turning the ring over the edge, friction {rub}: {t:.1f} N·m, {1000 * t / D.RING_LEVER[0]:.0f} N at one lever end; up the ramp as it shuts {turning(spring(RIDGE), rub, RAMP):.1f} N·m")
     for knock in (17.0, j6["spec"]["bending_moment"]):
         ball = 1000 * knock / (2 * D.MOUNT_AT) + now
         print(f"A knock of {knock:.0f} N·m tips the tool over one ball: about {ball:.0f} N there, {hertz(ball / math.sqrt(2))[0]:.1f} GPa, and as much on one shoulder screw (M4 of class 12.9 stands 8500), "
               "if the lock ring did not bend. What it does to the ring: CAD/lock_contacts.py")
-    out = [("a ball lifting: the heaviest tool, held level as the arm speeds up; weakest springs", quick * HOLDS, HOLDS * until_lift(low, **heavy), "N·m", 1.3),
+    first, shut, soon, late = switch_tells()
+    seats = math.degrees((D.RING_WAY[0] - math.sqrt(D.STUD_HEAD ** 2 - D.RING_NECK ** 2) / 2) / D.MOUNT_AT)         # degrees from locked at which a head begins to climb out of its seat
+    print(f"The switch under the ring tells it shut from {first:.1f} to {shut:.1f} degrees on, as it closes, and open from {soon:.1f} to {late:.1f}, as it opens: by how it was set and how the ring lies on its hub")
+    out = [("the switch tells the ring shut: are the heads in their seats by then?", shut, seats, "deg", 1.0),
+           ("a ball lifting: the heaviest tool, held level as the arm speeds up; weakest springs", quick * HOLDS, HOLDS * until_lift(low, **heavy), "N·m", 1.3),
            ("a ball lifting: J6 twisting at its drive's limit, its gear losing only 10 %, no tool's weight; weakest springs", sizing.STRONG_GEAR * j6["torque_limit"], until_lift(low, twist=1.0), "N·m", 1.0),
            ("a ball pressing its pin, heaviest tool, strongest springs", hertz(most(high, **heavy))[0], RATED, "GPa", 1.0),
-           (f"opening the ring by J6, its gear losing {100 * LOSES:.0f} %, most friction, strongest springs", turning(SPREAD[1] * spring(RIDGE), RUB[1]), (1 - LOSES) / sizing.BEST_GEAR * most6, "N·m", 1.5),
-           ("the same, before J6 pushes so hard that it takes it for the end of the ring's way", turning(SPREAD[1] * spring(RIDGE), RUB[1]), ENDS * (1 - LOSES) / sizing.BEST_GEAR * most6, "N·m", 1.2),
+           (f"opening the ring by J6, its gear losing {100 * LOSES:.0f} %, most friction, strongest springs", turning(SPREAD[1] * spring(RIDGE), RUB[1], STEP), (1 - LOSES) / sizing.BEST_GEAR * most6, "N·m", 1.5),
+           ("the same, before J6 pushes so hard that it takes it for the end of the ring's way", turning(SPREAD[1] * spring(RIDGE), RUB[1], STEP), ENDS * (1 - LOSES) / sizing.BEST_GEAR * most6, "N·m", 1.2),
+           ("shutting it, up the top of the ramps, before J6 takes that for the end", turning(SPREAD[1] * spring(RIDGE), RUB[1], RAMP), ENDS * (1 - LOSES) / sizing.BEST_GEAR * most6, "N·m", 1.2),
            ("the ring bent between springs and screws, strongest springs", max(mpa for mpa, _ in found[:3]), RING_YIELD, "MPa", 1.5),
            (f"the same, and a holder's studs turn it with {lock_ring.studs(strong, SLOPE, RUB[1])[0]:.0f} N, at worst on one lever end alone", max(mpa for mpa, _ in found[5:11]), RING_YIELD, "MPa", 1.5),
            (f"the ring jammed, J6 pushing with {most6:.0f} N·m, its gear losing only 10 %", max(mpa for mpa, _ in found[11:]), RING_YIELD, "MPa", 1.0)]

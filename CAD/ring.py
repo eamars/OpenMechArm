@@ -5,7 +5,7 @@ Run:  python CAD/ring.py                    every case, on a mesh of 2 mm (a qua
 
 Three stacks of springs press on the ring's front, three screw heads hold its back, and nothing else touches it as long as it stands still.
 To open or shut it, the studs of a tool's holder push at its lever ends while the flange turns with the springs and the heads. The heads and the springs
-rub against that, and the heads have to climb over the edges of their seats, or up the ramps, which are as steep. Both studs push alike only if everything
+rub against that, and the heads have to climb over the edges of their seats, or up the ramps, which are a little steeper. Both studs push alike only if everything
 is true: with one stud alone the hub in the ring's bore takes the other half.
 
 CAD/tool_mount.py asks this file. The way of counting is that of CAD/fea.py: the level that all but the worst 0.05 % of the ring stays under, and what
@@ -34,7 +34,7 @@ from looked import until  # noqa: E402
 E, NU = 206000.0, 0.3           # steel
 FILE = HERE / "wrist" / "lock-ring.step"
 BACK = D.FLANGE + D.MOUNT_GAP - D.STUD_LONG - D.RING_SEAT       # the locked ring's back, over J6's output
-LOCKED, RIDGE, PAST = 0.0, 8.0, 14.0            # degrees from locked: the heads in their seats, on the edge, and just past it, where they pull the ring's thinnest places
+LOCKED, RIDGE, PAST = 0.0, *(math.degrees(way / D.MOUNT_AT) for way in (D.RING_WAY[0], D.RING_WAY[1] + 2.1))      # degrees from locked: the heads in their seats, on the edge, and just past it, where they pull the ring's thinnest places
 SPRING_EDGE = (5.6, 6.35)       # a disc spring presses with its rim: from and to this far from its middle
 END, BOTH = D.RING_LEVER[1] / 2, (D.RING_LEVER[1] + D.HOLDER_STUD) / 2         # radius of a lever end; its middle to a stud's when they touch
 LEAN = math.asin((D.HOLDER_STUDS[0] - D.RING_LEVER[0] + END) / BOTH)          # how far a stud's push leans inwards

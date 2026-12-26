@@ -284,13 +284,14 @@ def lock_ring(j6, turn=0.0):
     first, r, wide = RING_PRESSES
     curved_slot(s, j6, r - wide / 2, wide, first + turn, angle - 90 + turn, low, high)
     for angle in MOUNT_SPRINGS:
-        curved_slot(s, j6, MOUNT_AT, SPRING_SLOT, angle - 1 + turn, angle + MOUNT_TURN - 0.5 + turn, low, high)      # the post's own air is the other half a degree
+        air = math.degrees((SPRING_SLOT - SPRING_POST) / 2 / MOUNT_AT)
+        curved_slot(s, j6, MOUNT_AT, SPRING_SLOT, angle - RING_PAST + air + turn, angle + MOUNT_TURN - 0.5 + turn, low, high)       # the ring stops at the posts both ways
     edge, ridge, foot = RING_WAY
     middle = (ridge + foot) / 2
     r, wide = (20.0 + 57.0) / 2, 37.0               # across: from inside the bore to past the lever ends, as a step at a lever's root would raise the stress
     for angle in MOUNT_STUDS:
         angle += turn
-        curved_slot(s, j6, MOUNT_AT, RING_NECK, angle, angle + MOUNT_TURN, low, high)
+        curved_slot(s, j6, MOUNT_AT, RING_NECK, angle - 1, angle + MOUNT_TURN, low, high)            # a degree more than the ring turns: it never comes to the screws' necks
         s.cut_cyl(on_mount(j6, MOUNT_AT, angle + MOUNT_TURN, low), on_mount(j6, MOUNT_AT, angle + MOUNT_TURN, high), STUD_WAY)
         # on its back: the head's seat, the slope up to the ridge, the ramp down from there, and the thin place where the head comes in
         at = lambda way, frame: [q - p for p, q in zip(on_mount(j6, 0, 0, 0), on_mount(j6, way, frame, 0))]

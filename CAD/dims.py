@@ -91,8 +91,11 @@ RING_D = 84.0               # a little wider than the wall: the rim outside the 
 RING_BORE, RING_NECK = 53.4, 5.8
 RING_SEAT = 0.2             # how deep the head's seat is: to open, the ring has to be pressed over its edge
 RING_DROP = 0.9             # how much thinner the ring is where the heads come in
-RING_WAY = (4.8, 6.2, 12.9)     # along the way of the head, from its middle when locked: the seat's edge, the ridge, the ramp's foot. A flat ridge, 1 mm wide,
-                            # would raise the ring's stress by a quarter
+RING_WAY = (5.5, 6.9, 12.9)     # along the way of the head, from its middle when locked: the seat's edge, the ridge, the ramp's foot. The seats end at 3.5 degrees, so that
+                            # the switch tells the ring shut only with the heads in them. Two degrees longer, the ramp ran into the keyhole, and one lock in
+                            # eight did not let the heads in. A flat ridge, 1 mm wide, would raise the ring's stress by a quarter
+RING_PAST = 0.6             # degrees past locked, where the ring stops: on the flange's spring posts, as at its other end, and not on the tool's screws, whose seats
+                            # in the tool plate are near their limit from tightening alone
 RING_LEVER = (55.0, 11.0)   # its two lever ends: how far out, how wide
 RING_LEVERS = [0.0, 180.0]  # square to the way a tool slides into its holder on the bench, so that the holder's studs stand beside its mouth (CAD/rack)
 # Disc springs 12.5 x 6.2 x 0.35, three in a row at each place, round a post on the flange's wall. An M3 x 10 with a wide washer on the post's end keeps
@@ -106,10 +109,10 @@ MIDDLE, MIDDLE_FLOOR = 33.0, 3.0
 MIDDLE_EARS, MIDDLE_EAR_AT, MIDDLE_EAR, MIDDLE_EAR_FLOOR = [102.6, 282.6], 19.5, 9.0, 8.0
 EARTH_AT, EARTH_POCKET, EARTH_FLOOR = (20.0, 192.6), 10.0, 10.0
 SWITCH_AT, SWITCH_BAY = 10.0, (27.0, 13.4)         # its angle; how far out the bay goes, through the hub's rim, and how wide
-RING_PRESSES = (5.6, 28.2, 8.4)     # from this angle on, up to the zero pin's slot, the ring's bore is wider, this far out, with a round end of the last
-                            # figure. The tip of the switch's lever stands at -2.5: it comes out 0.75, which switches it for sure, before the ring has opened by
-                            # 4 degrees. The springs pull at the heads with all they have until 16, and with less until 25. But as the ring shuts, the switch says so from 2 to
-                            # 3.5 degrees on, by how it was set, and the heads lie in their seats only from 2.3: it does not tell a latched ring from one that is not
+RING_PRESSES = (4.6, 28.2, 8.4)     # from this angle on, up to the zero pin's slot, the ring's bore is wider, this far out, with a round end of the last
+                            # figure. The tip of the switch's lever stands at -2.5 and comes out there. Set as arm/order.toml says, the switch tells the ring shut from 1.2 to
+                            # 3 degrees on, whichever way the ring lies on its hub, and the heads are in their seats from 3.5: shut means latched (CAD/tool_mount.py). As the ring opens, the 24 V
+                            # are off by 5 degrees; the springs pull at the heads with all they have until 17, and with less until 25
 # What the wrist camera stands on, and the slot for its wires, out over the ear's end; and the rests beside the lever ends
 CAMERA_EAR = (69.0, 48.0, 22.0)         # angle, how far out, how wide
 CAMERA_SLOT, CAMERA_SLOT_DEEP = 5.0, 3.2
@@ -143,15 +146,15 @@ HOLDER_CORNER = 10.0        # radius of its outside corners
 HOLDER_MOUTH = (-32.5, 36.0, -66.0)     # from and to along x, and how far back it goes. Any tool goes through that keeps inside a circle of 64 for the first
                             # 11 mm in front of its plate; plug and wires may stand out further, backwards
 HOLDER_MOUTH_CORNER = 8.0
-HOLDER_FLOOR, HOLDER_WALL = 4.0, 4.0    # thickness under the tool plate; and the recess is so deep: with 0.5 to spare the tool slides in 4.5 high
+HOLDER_FLOOR, HOLDER_WALL = 4.0, 4.0    # thickness under the tool plate; and the recess is so deep: a tool slides in 1.5 over its edge (sim/apps/tool_change.toml)
 HOLDER_AIR = 0.3            # round the tool plate's lobes at the recess's floor. More would let a knocked tool creep by twice as much more
 HOLDER_LEAD = 3.0           # bevel on the recess's edge, over most of its depth: a tool let go a little high slides home by its weight, though the holder stands 1 mm off
-HOLDER_STUDS = (54.2, 11.05, 62.0)      # beside each lever end, on both sides: how far out their inner round ends are, how far to the side, and the outer ends.
-                            # 1.5 of air to the lever end. A holder 1 mm off and turned by 0.6 degrees uses it up, or 0.85 mm and 0.8 degrees; and the studs' own places and
-                            # the ring's play on its hub may take 0.4 of it. J6 turns until the
+HOLDER_STUDS = (54.2, 11.6, 62.0)       # beside each lever end, on both sides: how far out their inner round ends are, how far to the side, and the outer ends.
+                            # 2 of air to the lever end. A holder 1 mm off and turned by 0.8 degrees at once just leaves room for the studs' own places and
+                            # the ring's play on its hub, which may take 0.4 of it. J6 turns until the
                             # ring is at its end, so how much it is does not matter otherwise
-HOLDER_STUD, HOLDER_STUD_TOP = 10.0, 10.5   # how thick; how high over the tool face: they cover 1.1 of the open ring's edge as a tool is let go, and with
-                            # a tool 4.5 high its lever ends pass over them. A holder 1 mm lower than the arm thinks leaves 0.1 of that edge
+HOLDER_STUD, HOLDER_STUD_TOP = 10.0, 11.5   # how thick; how high over the tool face: they cover 2.1 of the open ring's edge as a tool is let go. A tool
+                            # slides in 5.5 high (sim/apps/tool_change.toml), its lever ends 1.2 over them. A holder 1 mm lower than the arm thinks leaves 1.1 of that edge
 HOLDER_POSTS = [(-64.0, -78.0), (71.0, -78.0)]      # Ø20, an M8 x 25 at both ends: from above through the plate, 17 deep in the post, from below out of the foot, 21.5 deep
 HOLDER_POST = 20.0
 HOLDER_FOOT = (-80.0, 87.0, -107.0, -49.0, 12.0)    # from and to along x and along y, and how thick
