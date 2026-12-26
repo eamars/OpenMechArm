@@ -429,8 +429,8 @@ def holder_at(face):
 
 
 class LeadOut(Change):
-    """Out of a holder after a stop there, and to the rest pose. Where the arm stands, how far J6 is turned and the wire that tells of a tool say all there is to know, so it does
-    not matter what was going on, nor whether this program has run all the while. A tool whose ring shuts to its end comes along; any other stays in its holder."""
+    """Out of a holder after a stop there, and to the rest pose. It does not matter what was going on, nor whether this program has run all the while. Where the lock ring can be turned it is what
+    J6 feels it to be, and not what J6's angle would say: J6 presses it to its end. A tool whose ring is felt shut comes along; any other stays in its holder, once its ring is felt open."""
 
     jammed = "Somebody has to hold the tool and take its holder away"
 
@@ -456,9 +456,7 @@ class LeadOut(Change):
             was, high = self.state, height(self._stands()) - self._sits
             if high < TURNS and (abs(turned - TURN) > 0.5 or high > MOVE["drop"] / 2):       # J6 was turning the ring, or is about to, and the last degree may be missing. Either way of the
                 self.says = f"opening the {tool}'s lock ring"                               # ring lets the arm out, and a tool belongs in its holder
-                behind = self._is_at()[J6] - self._stands()[J6]
-                if abs(behind) > 0.2:                           # it still presses against something
-                    yield from self._ease(self._is_at()[J6] + np.sign(behind) * PLAY)
+                yield from self._let_be()
                 yield from self._to(0.0)
                 firm = bool((yield from self._lock(1, tool, began=shut)))
         if not firm:
@@ -466,29 +464,37 @@ class LeadOut(Change):
             self.came = f"the {tool} stays in its holder: it was felt to come off the arm there" if was == "loose" else f"the arm had no tool on, at the {tool}'s holder"
             return
         yield from self._plan_for(tool)
-        if abs(self._stands()[J6] - shut) > EARLY + PLAY:
-            raise Stuck(f"the wire says that the {tool}'s lock ring is shut, and J6 stands {abs(self._stands()[J6] - shut):.0f} degrees from where it would be. Somebody has to look")
-        if self.link.locked != tool and height(self._stands()) - self._sits < TURNS:
+        turns = height(self._stands()) - self._sits < TURNS     # else J6 has not turned the ring here, and cannot
+        if not turns and abs(turned) > EARLY + PLAY:
+            raise Stuck(f"the {tool} is on, and stands over its holder turned by {abs(turned):.0f} degrees: like that it does not go out. Turn J6 back first, a few degrees at a time")
+        if turns and self.link.locked != tool:
             if not (yield from self._press_shut(tool, shut)):
                 self.came = f"the {tool} stays in its holder: its lock ring does not shut to its end"
                 return
-        elif abs(self._stands()[J6] - shut) > 0.3:              # its ring has not been turned here
+        elif abs(turned) > 0.3:
             yield from self._free(shut, -1)
         yield from self._out(tool)
         self.came = f"the {tool} came along, and is firmly on" if self.link.locked == tool else \
             f"the {tool} came along. Nobody has felt whether its lock is shut to its end: have the arm change to the {tool} before it works with it"
+
+    def _let_be(self):
+        """J6 lets go of what it pressed against as the arm was stopped, or it would feel an end at once."""
+        behind = self._is_at()[J6] - self._stands()[J6]
+        if abs(behind) > 0.2:
+            yield from self._ease(self._is_at()[J6] + np.sign(behind) * PLAY)
 
     def _press_shut(self, tool, shut):
         """The switch says that the tool is on. J6 presses its ring to its end, wherever it stands, and if that does not come, the tool is left in its holder. Whether it is on, and
         firmly. shut = where J6 stands when the ring is."""
         self.says, self._began = f"pressing the {tool}'s lock ring shut", shut
         yield from self._ask("at holder", 1)
+        yield from self._let_be()
         down = MOVE["drop"] + self._sits - height(self._stands())
         if down < -0.1:                                         # to where the studs reach as far over the lever ends as they are meant to
             yield from self._go(Motion(self._stands(), TOOLS.index(tool)).line([0, 0, down], MOVE["seat"]))
         stood = self._stands()
         yield from self._ask("lock torque", 1)
-        if (yield from self._is_shut(tool, (yield from self._turn(-1)))):
+        if (yield from self._is_shut(tool, (yield from self._turn(-1)))) and self.link.locked == tool:
             yield from self._free(shut, -1)
             return True
         yield from self._go(Motion(self._stands(), 0).joints(stood))        # there the lever ends were free. Where a shut ring would stand they press

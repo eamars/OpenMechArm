@@ -235,6 +235,21 @@ class AtHolder:
             ends[int(self.ring < at)] = at
         self.model.jnt_range[self.model.joint("lock ring").id] = np.radians(ends)
 
+    def takes_away(self):
+        """Somebody has taken the tool away: it hangs a metre lower and touches nothing, as at an empty holder."""
+        m, d = self.model, self.data
+        self.locked = False
+        d.eq_active[self.lock] = d.eq_active[self.one] = False
+        for g in range(m.ngeom):
+            if m.body(m.geom_bodyid[g]).name.startswith(self.name):
+                m.geom_contype[g] = m.geom_conaffinity[g] = 0
+        for b in range(m.nbody):
+            if m.body(b).name.startswith(self.name):
+                m.body_gravcomp[b] = 1.0
+        at = m.jnt_dofadr[m.joint(self.name).id]
+        d.qpos[self.at[self.name] + 2] -= 1.0
+        d.qvel[at:at + 6] = 0
+
     def studs(self, hold):
         for g in range(self.model.ngeom):
             if self.model.geom(g).name.startswith("lock ring"):

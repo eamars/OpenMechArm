@@ -839,21 +839,101 @@ def led_out_putting_back():
     say("at no tool's holder" in no and at_rest(there), f"where there is no holder it goes nowhere: {no}")
 
 
-def just_opening_is_refused():
-    """What "lead out" cannot do: the ring has begun to open and its switch still says shut, so by the wire the tool is on, and J6 stands where it would not be with a shut ring."""
-    there, since = ready("touch probe", on=True), [None]
-    there.shuts, there.opens = holders.TELLS[1], holders.TELLS[3]                   # says so as late as it can
+def stopped_with_its_ring(there, short, on):
+    """The arm is stopped as its ring is so many degrees from locked, on its way open, or shut, and the drives are off. The switch under the ring says shut as long as it can."""
+    there.shuts, there.opens = holders.TELLS[1], holders.TELLS[3]
 
     def stop(change):
-        since[0] = there.arm.clock.now if change.says == "opening the touch probe's lock ring" and since[0] is None else since[0]
-        if since[0] is not None and there.arm.clock.now - since[0] >= 1.85 and there.board.state == "on":
+        passed = there.ring < -short if on else there.ring > -short
+        if passed and change.says == f"{'opening' if on else 'shutting'} the {there.name}'s lock ring" and there.board.state == "on":
             there.board.stop()
-    go(there, None, meanwhile=stop)
+    go(there, None if on else there.name, meanwhile=stop)
     there.arm.clock.run(1.0)
-    ring, stood, asks = there.ring, np.array(there.arm.angles()), asked_by_hand(there)
+    return -there.ring, there.board.own.mount.ring
+
+
+def leads_out_from_each_degree(name, turned, opens=(0.2, 1.0, 2.0, 3.0, 3.6, 5.0), shuts=(5.0, 3.5, 2.0)):
+    """From locked to past the ridge: J6 feels what the ring is. A tool whose ring it feels shut comes along, one whose switch says open stays in its holder, and nobody has to help."""
+    along, left, wrong = [], [], []
+    for on, stops in ((True, opens), (False, shuts)):
+        for short in stops:
+            there = ready(name, on=on, turned=turned)
+            ring, said_shut = stopped_with_its_ring(there, short, on)
+            asks = asked_by_hand(there)
+            went = there.board.state == "stopped" and (asks("set up") or asks("switch on") or asks("lead out"))
+            well = went == "" and at_rest(there) and (seated(there) and there.board.link.locked == name if said_shut else left_there(there))
+            (along if said_shut else left).append(ring)
+            wrong += [] if well else [f"{ring:.1f} as it {'opened' if on else 'shut'}: {went or 'the tool is neither firmly on nor left in its holder'}"]
+    say(not wrong and min(along) < 1.5 and max(along) > 3.5 and max(left) > 5, f"the {name}, its holder turned by {turned:+.1f}, stopped with its ring open by {', '.join(f'{r:.1f}' for r in sorted(along))} degrees, where its switch says shut: led out "
+        f"with it, its ring felt shut. By {', '.join(f'{r:.1f}' for r in sorted(left))}, where it says open: led out without it{'. NOT: ' + '; '.join(wrong) if wrong else ''}")
+
+
+def out_from_each_degree_straight():
+    leads_out_from_each_degree("hotend", 0.0)
+
+
+def out_from_each_degree_turned():
+    leads_out_from_each_degree("hotend", 0.8)
+
+
+def out_from_each_degree_turned_back():
+    leads_out_from_each_degree("hotend", -0.8, (0.2, 3.0, 5.0), ())
+
+
+def out_from_each_degree_at_the_probe():
+    leads_out_from_each_degree("touch probe", 0.8, (0.2, 3.0, 5.0), ())
+
+
+def out_with_no_tool_seated():
+    """The same rings on a bare flange, as a hand has left them. The arm goes down for a tool and is stopped at the bottom: there is none in the holder, or its heads stand on the ring that is not open."""
+    for empty, stops_at, what in ((True, 0.3, "its holder is empty"), (False, holders.HEADS_MEET + 0.1, "the tool's heads stand on the ring")):
+        for turned in (0.0, 0.8):
+            wrong, rings = [], (0.0, 3.0, 6.0) if turned else (0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0)
+            for ring in rings:
+                there = ready("hotend", empty=empty, turned=turned)
+                there.data.qpos[there.at["lock ring"]] = np.radians(-ring)
+                low = tool_change.held("hotend")[2, 3] + stops_at
+
+                def stop(change):
+                    if change.says == "going down onto the hotend" and changes.height(change._is_at()) < low and there.board.state == "on":
+                        there.board.stop()
+                go(there, "hotend", meanwhile=stop)
+                there.arm.clock.run(1.0)
+                stopped = there.board.state == "stopped"
+                asks = asked_by_hand(there)
+                went = asks("set up") or asks("switch on") or asks("lead out")
+                wrong += [] if stopped and went == "" and at_rest(there) and not there.locked and (empty or not fell(there)) else [f"{ring:.0f}: {went or 'not at the rest pose, or not stopped'}"]
+            say(not wrong, f"no tool sits on the flange as {what}, the holder turned by {turned:+.1f}, the ring open by {', '.join(f'{r:.0f}' for r in rings)} degrees: led out each time{'. NOT: ' + '; '.join(wrong) if wrong else ''}")
+
+
+def out_when_the_tool_vanished():
+    """What cannot be while a lock is whole: its ring was never open, and the tool is gone. The arm goes up from the holder and no further, and asks."""
+    there = ready("hotend", on=True)
+    ring, _ = stopped_with_its_ring(there, 2.0, True)
+    there.takes_away()
+    asks = asked_by_hand(there)
     went = asks("set up") or asks("switch on") or asks("lead out")
-    say(there.opens < ring < -2.0 and "J6 stands" in went and there.locked and not fell(there) and np.abs(np.degrees(there.arm.angles() - stood)).max() < 0.5,
-        f"stopped with its ring open by {-ring:.0f} degrees, where the switch still says shut, the touch probe is not led out: {went}. It stays on, and the arm where it is")
+    say("nobody can tell whether a tool is on" in went and "Look whether the tool lies in it" in went and there.board.state == "on" and not at_rest(there),
+        f"the tool is gone from the flange with the ring open by {ring:.1f} degrees, which only a broken lock allows: {went}")
+
+
+def trusts_where_the_switch_is():
+    """A planted mistake: "lead out" takes the switch's word and does not feel the ring. What the checks above look at has to see that."""
+    real = changes.LeadOut._press_shut
+
+    def planted(self, tool, shut):
+        yield from self._free(shut, -1)
+        self.link.locked = tool
+        return True
+    changes.LeadOut._press_shut = planted
+    try:
+        there = ready("hotend", on=True)
+        ring, said_shut = stopped_with_its_ring(there, 3.0, True)
+        asks = asked_by_hand(there)
+        went = asks("set up") or asks("switch on") or asks("lead out")
+    finally:
+        changes.LeadOut._press_shut = real
+    say(said_shut and not (went == "" and at_rest(there) and seated(there)), f"planted: a \"lead out\" that takes the switch's word with the ring open by {ring:.1f} degrees ends with it {-there.ring:.1f} short of locked, and the checks see it")
 
 
 # ---- what the board sees to, whatever the program wants
@@ -961,7 +1041,8 @@ def until_done(there, most=20.0):
 
 
 CHECKS = [straight, off_sideways, off_and_turned, up_to_the_studs, ring_jams, shut_means_latched, reads_the_switch, set_blindly, slips_later, only_the_band, heads_on_the_edge, jams_at_a_turned_holder, shuts_at_any_holder, leads_out_only_shut, leads_out_without_it, on_and_in_its_seats, on_and_on_the_edge, on_and_on_the_edge_said_right, felt_once_is_enough, trusts_the_switch, stays_jammed, ring_not_quite_open, caught_head, ends_hardly_short, caught_and_stopped, caught_and_jammed, takes_any_end, no_end, nobody_in, something_in_the_way, ring_half_shut, lever_on_a_stud, too_far_off, knocked_as_it_waits, chip_in_the_recess, another_lies_there, wrong_tool, hangs_on, switch_sticks, switch_never_shuts, too_hot, no_power, cut_off, stopped_on_the_way,
-          led_out_taking, led_out_putting_back, just_opening_is_refused, power_dies_taking, power_dies_putting_back, power_fails, board_at_a_holder, not_a_holder, ends_at_the_probe]
+          led_out_taking, led_out_putting_back, out_from_each_degree_straight, out_from_each_degree_turned, out_from_each_degree_turned_back, out_from_each_degree_at_the_probe, out_with_no_tool_seated, out_when_the_tool_vanished,
+          trusts_where_the_switch_is, power_dies_taking, power_dies_putting_back, power_fails, board_at_a_holder, not_a_holder, ends_at_the_probe]
 
 
 def found(k):
