@@ -20,6 +20,18 @@ def steps():
     return _order()["step"]
 
 
+def like(name, table):
+    """What a table says of a name: under the name itself, or under a beginning that ends in *. The longest counts."""
+    keys = [k for k in table if (name.startswith(k[:-1]) if k.endswith("*") else name == k)]
+    return max(keys, key=len) if keys else None
+
+
+def tight(group):
+    """How hard a group of screws is tightened, in words; None where the table does not say it yet."""
+    t = _order()["tight"].get(like(group, _order()["tight"]))
+    return t and (f"{t['nm']:g} N·m" if "nm" in t else "by hand until the head sits") + (", thread glue on its end" if t["glue"] else ", no thread glue") + (f": {t['why']}" if "why" in t else "")
+
+
 def _names(step, known):
     """What a step adds; a * at the end stands for every known name that starts so."""
     return [n for a in step["adds"] for n in ([k for k in known if k.startswith(a[:-1])] if a.endswith("*") else [a])]
@@ -56,7 +68,7 @@ def faults(known, groups):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     print("At every step:")
-    for rule in _order()["always"]:
-        print(f"  - {rule}.")
+    for name, rule in _order()["always"].items():
+        print(f"  - {name}. {rule}.")
     for i, s in enumerate(steps(), 1):
-        print(f"{i:>2}. {'(' + s['apart'] + ', beside the arm) ' if 'apart' in s else ''}{s['do']}." + (f" Screws: {', '.join(s['screws'])}." if s.get("screws") else ""))
+        print(f"{i:>2}. {'(' + s['apart'] + ', beside the arm) ' if 'apart' in s else ''}{s['do']}." + (f" {s['note']}." if s.get("note") else "") + (f" Screws: {', '.join(n + (f' ({t})' if (t := tight(n)) else '') for n in s['screws'])}." if s.get("screws") else ""))
