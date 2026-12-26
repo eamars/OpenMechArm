@@ -930,7 +930,9 @@ def texts():
         out["rules.md"] += [f"## {n}", "", f"{order.words(t)}.", ""]
     whole = next(p for p in reversed(pictures()) if p["page"] == titles[1])
     out["README.md"] = ["# OpenMechArm assembly manual", "", f"<!-- written by CAD/manual.py from arm/order.toml: change it there. Its pictures are of the model {mark()} -->", "",
-                        f"![The base with its joint]({whole['name']}.png)", "", *(f"{q}\n" for q in FRONT),
+                        f"![The base with its joint]({whole['name']}.png)", "",
+                        *([f"**Being redrawn: every step that lays, holds or plugs a wire,** and the page [Cables](cables.md). These are steps {ranges(redrawn())}.", "", f"{order._order()['redrawn']['say']}.", ""] if redrawn() else []),
+                        *(f"{q}\n" for q in FRONT),
                         *table(["Page", "Steps"], [(f"[{t}]({file(t)})", f"{each[t][0]['number']} to {each[t][-1]['number']}") for t in titles]),
                         "- [Cables](cables.md): how each is made and measured, before the arm is begun", "- [Rules](rules.md): what holds at every step", "",
                         *(["## Not there yet", "", "These steps rest on something that does not exist yet. The rest of the manual does not wait for it.", "", *(f"- **[Step {n}]({file(t)}#step-{n}):** {what}." for n, t, what in still_open()), ""] if still_open() else [])]
@@ -1063,6 +1065,8 @@ def chapter(title, steps):
         for what in step.get("bag", []):
             n, (size, long, _, many, _, how) = next((n, row) for n, rows in kits.items() for row in rows if row[4] == what and n < i)
             out += [f"**From bag {n}:** {many}x {size} x {long}: {order.tight(how['of'])}.", ""]
+        if i in redrawn():
+            out += ["**Its wires are being redrawn:** see [the first page](README.md).", ""]
         if step.get("open"):
             out += [f"**Not there yet:** {order.words(step['open'])}.", ""]
         if step.get("mind"):
@@ -1086,6 +1090,27 @@ def quoted(at):
     here = lambda m: m[0] if re.match(r"\w+:", m[1]) else f"](../../{file}{m[1]})" if m[1].startswith("#") else f"](../../{(solids.REPO / file).parent.joinpath(m[1].partition('#')[0]).resolve().relative_to(solids.REPO).as_posix()}{''.join(m[1].partition('#')[1:])})"
     text = re.sub(r"\]\(([^)\s]+)\)", here, "\n".join(lines_[first + 1:last]).strip())
     return [f"#### {lines_[first].lstrip('# ')}", "", *text.splitlines(), "", f"*This section stands in [{file}](../../{at}).*", ""]
+
+
+@lru_cache
+def redrawn():
+    """The steps that lay, hold or plug a wire, as long as arm/order.toml says that these are being redrawn."""
+    its = order._order().get("redrawn")
+    if not its:
+        return []
+    for begins in its["too"]:
+        order.words("{step: " + begins + "}")         # stops at a beginning that no step has
+    wires = lambda s: bool({"cables", "plugs", "holds"} & {k for k, v in s.items() if v}) or "BRD-TIE" in s.get("uses", {}) or any(a.startswith("wires") for a in s.get("adds", []))
+    return [p["number"] for p in records() if wires(p["step"]) or p["step"]["do"].startswith(tuple(its["too"]))]
+
+
+def ranges(numbers):
+    """1, 2, 3, 5 as "1 to 3 and 5"."""
+    runs = []
+    for n in numbers:
+        runs[-1:] = [[*runs[-1], n]] if runs and runs[-1][-1] == n - 1 else [*runs[-1:], [n]]
+    said = [f"{r[0]} to {r[-1]}" if len(r) > 2 else " and ".join(map(str, r)) if len(runs) == 1 else ", ".join(map(str, r)) for r in runs]
+    return " and ".join([", ".join(said[:-1]), said[-1]] if len(said) > 1 else said)
 
 
 def still_open():

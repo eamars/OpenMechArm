@@ -185,6 +185,10 @@
 "CTL-PROBE" = "for whoever writes the boards' programs"
 "WIR-CLIP-BENCH" = "it holds the arm's wires under the bench: its step comes when the cables are drawn as they lie"
 
+[redrawn]     # as long as this stands here, the manual says at its start which steps lay, hold or plug a wire, and at each of them that its wires are not final. It finds them by their cables, plugs, holds, wires and cable ties
+say = "They are written and drawn again once every cable is drawn in the model as it really lies. Until then nothing they say or show of a wire, or of what holds one, is final. Their other parts and their screws are as the arm is now"
+too = ["Two small printed clamps, one on each side of the control board's place", "The camera's plug goes onto its four wires", "Each camera first alone on the bench", "The two printed camera posts"]     # steps that have none of those and handle a wire too
+
 [plugs]     # small plugs that belong to no cable: how each is made, after the cables on their page
 "Plug that ends a CAN line" = ["Two are made: for J6 and for J3", "The resistor of 120 Ω and the fuse of 0.125 A are soldered one behind the other, end to end, so that what flows through one flows through the other", "A piece of wire, 28 AWG, 40 mm, onto each free end; one shrink sleeve over all of it", "A contact on each wire, then into a 3-pin GH housing: pins 1 and 2, whichever way round. Pin 3 stays empty", "The meter from pin 1 to pin 2 shows 120 Ω"]
 "Test plug for a joint" = ["Two are made, for the first tests with a real joint", "Four pieces of 28 AWG wire, 100 mm each: a contact on one end of each, the other end bared for 5 mm", "Into a 4-pin GH housing, and the bare ends marked 1 to 4 by their pins", "The bare ends are taped apart whenever the plug sits in a joint"]
@@ -502,7 +506,7 @@ adds = ["trunk T, shoulder", "wires, flat over the shoulder bracket's foot", "wi
 way = { "T board carrier, shoulder*" = [0, -60, 0] }
 mind = ["Gripping the wires", "The pull test"]
 see = [-0.45, -1, 0.45]
-uses = { "BRD-TIE" = 2 }
+uses = { "BRD-TIE" = 3 }
 aside = ["wires, on from J2's second plugs", "wires, tap to J2"]
 [[step]]
 do = "The camera yoke. First on the bench its two posts, both alike, each by an M8 x 25 from below, the side of the yoke with the milled pockets; the adjustable spanner on the post's two flats holds it against the torque wrench. Then onto the shoulder bracket, by three M3 from behind, two M3 x 25 into the bracket's rear edge and one M3 x 20 into the ear on its upright. The yoke's three slots are open below, so these screws go in first, each with a wide washer under its head and only four turns deep. The yoke comes from behind, high enough to pass over the T board's carrier, down between bracket and washers onto the three screws, and forward against the bracket, where a hand keeps it while they are tightened: to 1.2 N·m and no more, as beside two of the threads stands only 1 mm of metal. Later the T board's plugs hide one of them"
@@ -797,6 +801,7 @@ mind = ["Before it is hidden"]
 tools = ["BLD-CRIMP-GH", "BLD-CRIMP-POWER", "BLD-IRON", "BLD-SOLDER", "BLD-SHRINK"]
 [[step]]
 do = "The forearm board over all of it. Its four standoffs into the bar, thread glue on their studs; the board onto them with four M3 x 10, each standoff held with the 5.5 mm spanner meanwhile, so that it does not turn in the bar. The wires come round its edges from behind"
+uses = { "BRD-TIE" = 1 }
 adds = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4", "forearm board", "forearm board, ear 1", "forearm board, ear 2", "forearm board, pins at the elbow's end", "forearm board, pins at the fuses"]
 way = { "forearm board, standoff*" = [0, -40, 0], "forearm board*" = [0, -60, 0] }
 aside = ["wires, 48 V to J5, from its lugs", "wires, elbow joint to forearm board", "wires, tap to J4", "wires, forearm board to J4 and through it"]
