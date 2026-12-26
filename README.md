@@ -62,6 +62,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `toolpath/generate.py <part.stl or part.step>` | a printing path for a part: curved layers and the arm's motion. `toolpath/draw.py` makes a picture of it |
 | `sim/apps/film.py film.mp4 <motion> <motion>@200` | one film of several motions, with the print growing; `@200` shows one 200 times faster |
 | `film/scene.py <motion>` | the scene of a film out of Fusion, from the real solids, as seen from outside and by each of the arm's six cameras: [`film/`](film/README.md) says how it goes on |
+| `film/lock.py` | the pictures of [`docs/tool-change.md`](docs/tool-change.md), and two films of a tool being locked in and out, close by and cut open |
 | `sim/turns.py` | how far each joint turns in each job, to and fro: what its wires have to stand |
 | `CAD/bench.py` | draws the bench from above: what stands on it, how far the arm reaches, and how large a top it takes |
 | `Firmware/pins.py` | does each processor on our boards have the pins its firmware needs: the right pin of the chip, led to the right part and plug, at the right level before any program runs. `list` shows them all |
@@ -105,6 +106,7 @@ A check fails while a board or a part is drawn but not yet fitted into the arm, 
 | Page | Subject |
 |---|---|
 | [`docs/mechanics.md`](docs/mechanics.md) | the metal, the tool mount, how tools are changed, the gripper, the skin, and the rules for machining |
+| [`docs/tool-change.md`](docs/tool-change.md) | how a tool is locked in and out at its holder, step by step in pictures, and what happens when something is not as it should be |
 | [`docs/making.md`](docs/making.md) | how each milled part is held and cut, and what its shop drawing has to say |
 | [`docs/electrics.md`](docs/electrics.md) | power, wires, data, tools, cameras, the arm's own boards |
 | [`docs/joints.md`](docs/joints.md) | what EYOU's papers settle about the joints, and the settings that follow |
