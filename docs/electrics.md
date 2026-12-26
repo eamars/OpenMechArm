@@ -168,7 +168,7 @@ resistor across it. The forearm board allows 24 V only while it reads a resistor
 - a tool, ring not fully shut; no tool; a broken wire: no 24 V;
 - the wire rubbed through to the metal: no 24 V, and a fault.
 
-The switch says "shut" only when the lock has latched. As the ring opens, it says "open" by 5.1° at the latest, while the tool still sits firm: the springs pull with all their force until 17°. So the power is off before any contact parts, and no spark meets powder on the bench. The 24 V never comes back by itself.
+The switch says "shut" only when the lock has latched. As the ring opens, it says "open" by 4.6° in 99 of 100 locks, while the tool still sits firm: the springs pull with all their force until 17°. So the power is off before any contact parts, and no spark meets powder on the bench. The 24 V never comes back by itself.
 
 **A change:** ring open, 24 V gone, tool off, next tool on, ring shut. The controller switches the 24 V on, softly; the tool gives its number on CAN; the controller loads its weight, tip and limits, and refuses
 an unknown one. The joints' 48 V is never touched. If the line opens while the arm works, the controller stops it. With the ring open or at a holder the arm moves only at the slow speed of [`safety.md`](safety.md). Without a tool it may go faster only on a path the simulator has tested, as always.
@@ -201,10 +201,10 @@ an unknown one. The joints' 48 V is never touched. If the line opens while the a
 | Two on a yoke on the shoulder, turning with the base joint | see the thing held in nearly every place, also with the arm turned aside |
 | Two low at the middle of the base plate's side edges, and four empty seats at its corners | see the nozzle and the first layers |
 
-- **The camera is chosen:** six Arducam B0385, with colour, a global shutter and a trigger input, so that all see the same instant; with the maker's lens M27210H08, about 94° across. The wrist's and the two low ones sit on drawn mounts, the shoulder's two and the mast's are mock-ups in the model. **All hang on their heads, USB plug up, so software turns each picture by 180°** ([why](mechanics.md)). Each is held by its four inner holes, 28 mm apart, never by its outer ones or its edges: that frame is made to be broken off ([sizes](developments_plans/ADR-001-hardware_stack/facts.md#cameras)). No more than four send at a time.
+- **The camera is chosen:** six Arducam B0385, with colour, a global shutter and a trigger input, so that all see the same instant; with the maker's lens M27210H08, about 94° across. All six sit on drawn mounts. **All hang on their heads, USB plug up, so software turns each picture by 180°** ([why](mechanics.md)). Each is held by its four inner holes, 28 mm apart, never by its outer ones or its edges: that frame is made to be broken off ([sizes](developments_plans/ADR-001-hardware_stack/facts.md#cameras)). No more than four send at a time.
 - **Not on the base plate's front corners:** there the wrist touches them while printing.
 - **Nothing brings a camera back to the same place.** Two screws hold it. Its place is measured after it is mounted, and again whenever it or its mount has been off.
-- **The yoke must be metal when it is made.** Printed, it shakes as slowly as the arm does.
+- **The yoke is metal,** and with its cameras shakes 104 times a second, the arm 17 to 24 (`python CAD/camera_yoke.py`). Printed, it would shake as slowly as the arm does.
 - **To train a policy** takes a wrist view and a fixed view, 15 to 30 pictures a second, on the same clock as the joints. A Wi-Fi camera cannot give that.
 - **A camera on the arm belongs to the computer, not to the arm:** it gets its 5 V and its data from there and touches neither the arm's metal nor its supply: a printed holder, and plastic between camera and screw on the metal yoke. So it needs no USB isolator. The wrist's wires pass the forearm in a plug of their own, off the board, and wear a sleeve where a joint turns them.
 - **While the 48 V is on, nothing earthed hangs on the computer:** no monitor, no bare debug probe. The network is the way in, and a USB isolator in the cable is the way for a probe. The control board looks for it, and the arm does not start while something is there. Why: ADR-001, section 1.

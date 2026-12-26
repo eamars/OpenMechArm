@@ -486,7 +486,7 @@ to = "wrist camera"
 along = ["wires, flat in the tool flange's middle, to the camera", "wires, round under the contact block, to the camera", "wires, flat, up beside the contact block, to the camera",
          "wires, flat in the tool flange's slot, to the camera", "wires, to the wrist camera's trigger"]
 [[line]]
-name = "shoulder camera's USB, open side"    # they leave the bundle on the shoulder bracket, past J1's bore, and go up the yoke
+name = "shoulder camera's USB, open side"    # they leave the bundle on the shoulder bracket, past J1's bore, and go along the yoke and up its posts
 unless = "cable with a screen"
 side = "control"
 kind = "28 AWG Teflon"
@@ -498,7 +498,7 @@ turns = 6
 from = "plug behind the base"
 before = 100.0
 to = "shoulder camera, open side"
-along = ["camera yoke, root", "camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, open side", "camera yoke, post, open side", "shoulder camera, open side, neck"]
+along = ["wires, to both shoulder cameras", "wires, to the shoulder camera, open side"]
 [[line]]
 name = "shoulder camera's USB, upper arm's side"
 unless = "cable with a screen"
@@ -512,7 +512,7 @@ turns = 6
 from = "plug behind the base"
 before = 100.0
 to = "shoulder camera, upper arm's side"
-along = ["camera yoke, root", "camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, upper arm's side", "camera yoke, post, upper arm's side", "shoulder camera, upper arm's side, neck"]
+along = ["wires, to both shoulder cameras", "wires, to the shoulder camera, upper arm's side"]
 [[line]]
 name = "shoulder camera's 5 V, open side"
 unless = "cable with a screen"
@@ -531,7 +531,7 @@ from = "plug behind the base"
 before = 100.0
 plugs = ["Micro-Fit 3.0", "ZH 1.5"]
 to = "shoulder camera, open side"
-along = ["camera yoke, root", "camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, open side", "camera yoke, post, open side", "shoulder camera, open side, neck"]
+along = ["wires, to both shoulder cameras", "wires, to the shoulder camera, open side"]
 [[line]]
 name = "shoulder camera's 5 V, upper arm's side"
 unless = "cable with a screen"
@@ -550,7 +550,7 @@ from = "plug behind the base"
 before = 100.0
 plugs = ["Micro-Fit 3.0", "ZH 1.5"]
 to = "shoulder camera, upper arm's side"
-along = ["camera yoke, root", "camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, upper arm's side", "camera yoke, post, upper arm's side", "shoulder camera, upper arm's side, neck"]
+along = ["wires, to both shoulder cameras", "wires, to the shoulder camera, upper arm's side"]
 [[line]]
 name = "shoulder cameras' USB, sleeves"     # one for each camera, in the same way
 unless = "cable with a screen"
