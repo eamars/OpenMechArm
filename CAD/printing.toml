@@ -80,6 +80,10 @@ up = "+z"
 name = "camera post upper arm side"
 up = "+z"
 
+[camera-head]
+name = "camera head"
+up = "+z"
+
 [camera-head-mast]
 name = "camera head mast"
 up = "+z"
