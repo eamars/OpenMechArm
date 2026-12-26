@@ -106,6 +106,7 @@ A check fails while a board or a part is drawn but not yet fitted into the arm, 
 | Page | Subject |
 |---|---|
 | [`docs/mechanics.md`](docs/mechanics.md) | the metal, the tool mount, how tools are changed, the gripper, the skin, and the rules for machining |
+| [`docs/skin.md`](docs/skin.md) | how the printed skin is held, split, printed and cooled, and the threads it needs in the metal |
 | [`docs/tool-change.md`](docs/tool-change.md) | how a tool is locked in and out at its holder, step by step in pictures, and what happens when something is not as it should be |
 | [`docs/making.md`](docs/making.md) | how each milled part is held and cut, and what its shop drawing has to say |
 | [`docs/electrics.md`](docs/electrics.md) | power, wires, data, tools, cameras, the arm's own boards |
