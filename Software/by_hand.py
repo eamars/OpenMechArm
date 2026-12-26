@@ -20,6 +20,7 @@ from typing import Callable
 
 import numpy as np
 
+import lock_switch
 import planner
 from change import Change, LeadOut, Room, holder_at
 from steps import Steps, Stuck, links
@@ -379,7 +380,7 @@ WHAT = {
         "pin_is_in": {"type": "boolean", "needed": True, "about": "true when a person at the arm says that this joint's zero pin has gone in all the way"}}),
     "lead out": Action(ByHand._lead_out, "After a stop in the middle of a tool change: out of the tool's holder and to the rest pose, with the tool if it is firmly on, else without it. "
                        "The arm is set up and switched on for it if it is not. Goes slowly near the holder and at full speed after that"),
-    "lock switch set": Action(ByHand._lock_switch_set, "The switch under the lock ring was set again, or there is another one, or another flange: the arm forgets how it stood before. At each tool that it takes it reads "
+    "lock switch set": Action(ByHand._lock_switch_set, f"A person says: \"{lock_switch.SAID}\". The switch under the lock ring was set again, or there is another one, or another flange: the arm forgets how it stood before. At each tool that it takes it reads "
                               "whether the switch stands right, and takes none when it does not. The arm has to be on its brakes", {
         "by_its_gauge": {"type": "boolean", "needed": True, "about": "true when a person at the arm says that the switch was set by its gauge and that its two screws are tight"}}),
     "stop": Action(ByHand._stop, "The arm comes to a stand and onto its brakes, whatever goes on. Never refused, and may be said again"),

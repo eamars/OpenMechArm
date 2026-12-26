@@ -88,11 +88,13 @@ async function press(what, how = {}) {
   await look();
 }
 async function look() {
+  const was = lost;
   try {
     arm = await ask("/arm");
     log = (await ask("/log")).log;
     lost = "";
   } catch (no) { lost = no.code === "not_there" ? "making" : "gone"; }
+  if (lost !== was) menu();                                    // a program or another page may have put the simulated arm somewhere else
   show();
 }
 

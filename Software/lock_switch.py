@@ -18,6 +18,7 @@ FROM, TO = 1.2, 3.1             # degrees before locked: between these it has to
 MIDDLE, OUT = 2.1, 0.45         # what it is set to; and mm the switch stands further out for each degree more
 MOVED = 0.5                     # degrees from its own first readings: one that slips by 0.3 mm moves by 0.65, and mostly stays between the two above
 FIRST = 10
+SAID = "I have set the lock switch"             # what a person then tells the arm, as the page's button has it
 
 
 class LockSwitch:
@@ -55,4 +56,4 @@ class LockSwitch:
             wrong = f"{says}, and at its first changes {its:.1f}: it has slipped, and stands {stands(before - its)}. Look at its screws"
         else:
             return ""
-        return f'{wrong}. Somebody has to set it again by its gauge, and then tell the arm: "lock switch set"'
+        return f'{wrong}. Somebody has to set it again by its gauge, and then tell the arm: "{SAID}"'

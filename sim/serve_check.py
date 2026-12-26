@@ -285,6 +285,9 @@ def sets_the_lock_switch():
     says = [e["says"] for e in client.sends("GET", serve.LOG)[1]["log"] if "too far out" in e.get("says", "") and not e.get("refused")]
     say(good and "too far out" in no and after["lock_switch"] == "out of place" and after["at_rest"] and not there.locked and not offered_by(after, "take-tool") and "too far out" in twice and "brakes" in on and len(says) == 1,
         f"a lock switch set without its gauge: no tool is taken, nor offered again, and the log says it once. {no}")
+    words = re.findall(r'"([^"]+)"', no)[-1:]
+    say(bool(words) and f">{words[0]}</button>" in serve.PAGE.read_text(encoding="utf-8") and words[0] in by_hand.WHAT["lock switch set"].about,
+        f"what it asks to be told then is on a button of the page, and in the description of the call: {words}")
     client.asks("stop")
     alone, unsure = client.asks("lock-switch-set"), client.asks("lock-switch-set", by_its_gauge=False)
     there.sets_switch()                                         # a person does
