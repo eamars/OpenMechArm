@@ -476,6 +476,9 @@ def pieces(w, text, items):
     if "to_its_lug" in w:
         plugs, lugs = ({s["on"]: s for s in items if match(s["name"])} for match in (lambda n: re.fullmatch(r"J\d plug, CAN", n), lambda n: n.startswith("earth lug, ")))
         return [(s["name"][:2], lugs[on]["name"], float(np.abs(np.subtract(s["at"], lugs[on]["at"])).sum()) + text["tails"]) for on, s in plugs.items()]
+    beyond = sum(length([names[n]]) if "points" in names[n] else max(names[n]["size"]) for n in w.get("along", []))
+    if not way and "along" in w:                            # passes no joint: along its own drawn way on the base plate
+        return [(w["from"], w["to"], w.get("before", BENCH_TAIL) + beyond + 2 * text["tails"])]
     walk = track(every)
     grip = {n: [held(walk, names[h], reach_of(n)) for h in pair] for n, pair in text["bore"].items()}
     begins, ends = ({n: f(s for s, _, _, m in walk if m == n) for n in STRETCHES if n in ways} for f in (min, max))
@@ -504,8 +507,7 @@ def pieces(w, text, items):
 
     out = [cut(*c) for c in cuts(w)]
     if "along" in w:
-        more = sum(length([names[n]]) if "points" in names[n] else max(names[n]["size"]) for n in w["along"])
-        out[-1] = (out[-1][0], w["to"], out[-1][2] + more)
+        out[-1] = (out[-1][0], w["to"], out[-1][2] + beyond)
     return out
 
 

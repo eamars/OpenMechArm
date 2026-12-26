@@ -15,7 +15,7 @@
 spare = 25.0                # mm more at each end whose place on the arm is drawn: straight out of the plug, stripping, and one more try
 tails = 50.0                # and at an end whose place is not: the bench, the forearm board, the contact block, a camera, the lever terminals
 # Which places: `socket` = the joints' plugs of this sort, on from the second one; `boards` = our boards at the joints; an earth lug on each part.
-# A line that goes on past its last stretch says where to and along what, by names in arm/bought.toml: a wire's own length counts, or a box's longest side.
+# A line that goes on past its last stretch, or passes no joint at all, says where to and along what, by names in arm/bought.toml: a wire's own length counts, or a box's longest side.
 
 # ---- wire. copper mm2, outside mm, strand = one strand's diameter, mm (decides how long it survives twisting)
 [kind."16 AWG soft"]        # silicone, 252 strands (sellers' lists)
@@ -328,6 +328,17 @@ returns = "safety line return"
 fuse = "safety line"
 steady = 0.12               # 10 mA for each of twelve inputs (assumed)
 peak = 0.12
+plugs = ["GH 1.25"]
+[[line]]
+name = "power box's signals"      # passes no joint: over the trunk to the control board. Thin wires too, as the contacts of its plug take nothing thicker than 26 AWG
+kind = "28 AWG Teflon"
+signal = "other"
+colours = ["brown", "orange", "yellow", "black", "grey"]        # the last two are its return
+count = 5
+weak = true                 # a few mA each, behind one fuse of 0.25 A in the box
+from = "power box"
+to = "control board"
+along = ["wires, power box's signals to the control board"]
 plugs = ["GH 1.25"]
 [[line]]
 name = "sleeve over the safety line"   # the 48 V moves beside it where a joint turns, and only there: a piece for each joint, between its two holds. In the holds the wires lie

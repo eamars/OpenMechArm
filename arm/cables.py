@@ -3,11 +3,13 @@ own boards read from their KiCad files.
 
 Run:  python arm/cables.py          the checks, one line each
       python arm/cables.py list     every cable, from pin to pin, with what each wire carries and its colour
-      python arm/cables.py colours  the sorts of signal with their colours, and every cable with its sort: what the assembly manual draws it in
+      python arm/cables.py colours  the sorts of signal with their colours, and every cable with its sort: what the assembly manual draws it in,
+                                    and where its wires go on one by one, which colour goes on what
       python arm/cables.py plugs    every plug in every socket it fits, and what happens then
 
 Looked at: that both ends of every wire exist, on a pin that nobody else has; that it joins like to like, and never the Jetson's side to the arm's;
-that every socket and every pin of our boards and of the joints has its wire, or a word on why it has none; that
+that a person can tell its wires' places apart by what is written there; that every socket and every pin of our boards and of the joints has its wire,
+or a word on why it has none; that
 arm/wiring.toml, which has the wires that pass a joint, says the same: the same number, between the same parts of the arm, the
 same sort of signal; and that BOM.csv has each of those wires in its colour, as many metres as are cut.
 Then every plug in every socket it fits, as if all of them lay side by side, for on the bench they do: does something die there, and if not, how
@@ -37,7 +39,7 @@ def load(folder=HERE):
 
 @lru_cache
 def on_boards():
-    """Every place for a wire on our own boards: {"t-board J1": (kind, [the net on each pin])}."""
+    """Every place for a wire on our own boards: {"t-board J1": (kind, [the net on each pin], what is printed beside it)}."""
     out = {}
     for path in sorted((HERE.parent / "Hardware" / "boards").glob("*/*.kicad_pcb")):
         for name, body in re.findall(r'\n\t\(footprint "([^"]+)"(.*?)\n\t\)', path.read_text(encoding="utf-8"), re.S):
@@ -45,7 +47,7 @@ def on_boards():
             pins = dict(re.findall(r'\(pad "(\d+)" .*?\(net "([^"]*)"\)', body, re.S))
             kind = next((k for start, k in KINDS.items() if name.split(":")[-1].startswith(start)), None)
             if pins and (kind or re.fullmatch(r"J\d+", label)):
-                out[f"{path.stem} {label}"] = (kind, [pins[str(i + 1)].lstrip("/") for i in range(len(pins))])
+                out[f"{path.stem} {label}"] = (kind, [pins[str(i + 1)].lstrip("/") for i in range(len(pins))], re.search(r'"Value" "([^"]*)"', body)[1])
     return out
 
 
@@ -55,7 +57,7 @@ def sorts(text, say):
     net = {n: name for name, c in text["carries"].items() for n in c.get("nets", [])}
     for s in text["socket"]:
         for at in s.get("on", []):
-            kind, nets = found.pop(at, (None, []))
+            kind, nets, _ = found.pop(at, (None, [], ""))
             if not kind:
                 say(False, "missing", f"{s['name']}: there is no {at} on our boards, or it is of a kind that nobody has named")
                 continue
@@ -66,6 +68,8 @@ def sorts(text, say):
             out[at] = (s["name"], kind, [p or "" for p in pins])
         if "plug" in s:
             out[s["name"]] = (s["name"], s["plug"], s["pins"])
+            if len(s.get("labels", s["pins"])) != len(s["pins"]):
+                say(False, "missing", f"{s['name']}: {len(s['pins'])} pins and {len(s['labels'])} labels")
     for at in found:
         if not re.search(r" JP\d", at):
             say(False, "missing", f"{at}: nobody has said what this plug is for")
@@ -110,6 +114,36 @@ def pin(there, thing, at):
     return place, int(number or 1), pins[int(number or 1) - 1]
 
 
+def reads(text, there, thing, at):
+    """What a person reads where a wire ends: (at which plug, or "" where the wires go on one by one, what tells this wire's place there)"""
+    (place, number, _), board = pin(there, thing, at), text["thing"].get(thing, {}).get("board")
+    s, printed = next(s for s in text["socket"] if s["name"] == there[thing][place][0]), on_boards().get(f"{board} {place}", ("", [], ""))[2]
+    if "single" in s:
+        return "", printed or dict(enumerate(s.get("labels", s["pins"]), 1)).get(number, "")
+    return printed or place, f"pin {number}"
+
+
+def alike(text, c, there):
+    """[(thing, what is written there, the two places)]: where two wires of a cable end on places that read the same, and it matters which goes where. It does not where our board joins the
+    two, or where the wires' other ends, or these, may go either way round (`either` in cables.toml)."""
+    ends = [(i, thing, pin(there, thing, w[side])[:2], reads(text, there, thing, w[side])) for side, thing in enumerate(c["ends"]) for i, w in enumerate(c["wires"])]
+
+    def joined(thing, spots):
+        nets = {on_boards()[at][1][n - 1] if (at := f"{text['thing'].get(thing, {}).get('board')} {place}") in on_boards() else (place, n) for place, n in spots}
+        return len(nets) == 1
+
+    def either(i, j):
+        for side, thing in enumerate(c["ends"]):
+            (p, m, _), (q, n, _) = (pin(there, thing, c["wires"][k][side]) for k in (i, j))
+            s = next(s for s in text["socket"] if s["name"] == there[thing][p][0])
+            if p == q and sorted((m, n)) in s.get("either", []):
+                return True
+        return False
+
+    return [(thing, " ".join(filter(None, seen)), sorted({f"{p[0]}.{p[1]}", f"{q[0]}.{q[1]}"})) for (i, thing, p, seen), (j, other, q, sees) in combinations(ends, 2)
+            if thing == other and p != q and seen == sees and not joined(thing, (p, q)) and not (i != j and either(i, j))]
+
+
 def sort_by_pins(c, there, sorts):
     """The sort of signal that a cable's own pins tell: the first of arm/wiring.toml's of which a wire has both its ends, or None."""
     a, b = c["ends"]
@@ -126,8 +160,9 @@ def looks(text, wires, there):
         w = line.get(c.get("line"))
         sort = w["signal"] if w else c.get("signal") or sort_by_pins(c, there, sorts) or "other"
         side = min(zip(*c["wires"]), key=lambda s: len(set(s)))                 # a wire that forks is one
-        order = list(dict.fromkeys(side))
         have = c.get("colours") or (wiring.colours(wires, w) if w else sorts[sort].get("colours", []))
+        side = range(len(side)) if len(have) == len(side) else side             # two in one terminal, each with its colour, are two
+        order = list(dict.fromkeys(side))
         out[c["name"]] = sort, sorts[sort]["drawn"], [have[order.index(p)] for p in side] if len(have) == len(order) else [None] * len(side)
     return out
 
@@ -144,11 +179,12 @@ def check(folder=HERE):
     side = {s["name"]: s.get("side") for s in text["socket"]}
     taken, runs = {}, {}
     for c in text["cable"]:
-        (a, b), ends = c["ends"], []
+        (a, b), lost = c["ends"], False
         for x, y in c["wires"]:
             p, q = pin(there, a, x), pin(there, b, y)
             for wrong in (p, q):
                 if isinstance(wrong, str):
+                    lost = True
                     say(False, "ends on nothing", f"{c['name']}: {wrong}")
             if isinstance(p, str) or isinstance(q, str):
                 continue
@@ -160,6 +196,8 @@ def check(folder=HERE):
                 say(False, "joins the sides", f"{c['name']}: of {a} {x} and {b} {y} one is the Jetson's side, the other the arm's")
             for thing, (place, number, _) in ((a, p), (b, q)):
                 taken.setdefault((thing, place, number), []).append(c)
+        for thing, what, spots in alike(text, c, there) if not lost else ():
+            say(False, "reads the same", f"{c['name']}: at the {thing}, {' and '.join(spots)} both read \"{what}\", and nobody can tell which wire goes where")
         parts = [stands(text, n) for n in (a, b)]
         for thing, part in zip((a, b), parts):
             if not part:
@@ -198,7 +236,7 @@ def check(folder=HERE):
         w, told = next((w for w in wires["line"] if w["name"] == c.get("line")), None), sort_by_pins(c, there, wires["signal"])
         if w and told and told != w["signal"]:
             say(False, "colours", f"{c['name']}: by its pins it is {told}, by wiring.toml {w['signal']}")
-    number = lambda c: min(len(set(side)) for side in zip(*c["wires"]))         # a wire that forks is one
+    number = lambda c, w: len(c["wires"]) if len(wiring.colours(wires, w)) == len(c["wires"]) else min(len(set(side)) for side in zip(*c["wires"]))         # a wire that forks is one
     for w in wiring.lines(wires):
         if w.get("kind") == "sleeve":
             continue
@@ -207,7 +245,7 @@ def check(folder=HERE):
         want = w["count"] * len(pieces) if "count" in w else 2
         for colour in wiring.colours(wires, w) if pieces else ():
             metres[w["kind"], colour] = metres.get((w["kind"], colour), 0) + sum(mm for *_, mm in pieces) / 1000
-        have = len(mine) if w.get("sheathed") else sum(map(number, mine))
+        have = len(mine) if w.get("sheathed") else sum(number(c, w) for c in mine)
         for n in sorted({n for c in mine for n in c["ends"] if "camera" in n and "plug" not in n} - {w.get("to")}):
             say(False, "wiring.toml", f"{w['name']} goes on to the {n}, and its length does not: it needs `to` and `along`")
         if have != want:
@@ -302,14 +340,20 @@ def swapped(folder=HERE):
 def colour_table():
     import wiring
     text, wires = load(), wiring.load()
-    look = looks(text, wires, places(text, sorts(text, lambda *_: None)))
+    there = places(text, sorts(text, lambda *_: None))
+    look = looks(text, wires, there)
     print(f"{'signal':<16}{'drawn in':<10}{'its wires':<30}")
     for name, s in wires["signal"].items():
         print(f"{name:<16}{s['drawn']:<10}{', '.join(s.get('colours', [])) or '-':<30}")
-    print(f"\n{'cable':<44}{'signal':<16}{'drawn in':<10}{'its wires':<30}{'from':<54}to")
+    print(f"\n{'cable':<44}{'signal':<16}{'drawn in':<10}{'its wires':<38}{'from':<62}to")
     for c in text["cable"]:
         sort, drawn, each = look[c["name"]]
-        print(f"{c['name']:<44}{sort:<16}{drawn:<10}{', '.join(dict.fromkeys(filter(None, each))) or '-':<30}{c['ends'][0]:<54}{c['ends'][1]}")
+        ends = [[reads(text, there, thing, w[side]) for w in c["wires"]] for side, thing in enumerate(c["ends"])]
+        said = [thing + "".join(f', "{plug}"' for plug in dict.fromkeys(p for p, _ in end) if plug) for thing, end in zip(c["ends"], ends)]
+        print(f"{c['name']:<44}{sort:<16}{drawn:<10}{', '.join(dict.fromkeys(filter(None, each))) or '-':<38}{said[0]:<62}{said[1]}")
+        if any(not plug for end in ends for plug, _ in end):
+            for colour, (_, a), (_, b) in zip(each, *ends):
+                print(f"{'':<70}{colour or '-':<38}{a:<62}{b}")
 
 
 def table():

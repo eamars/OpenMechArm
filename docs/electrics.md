@@ -51,6 +51,7 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
   The 24 V supply is set to 24.7 V to make up for what the diodes lose.
 - **The emergency stop button is wired in for good.** Only the hold-to-run grip has a plug, and a plug with two bridges takes its place. On one plug, the bridges would switch off the button too.
 - **The supply's small plug (CN50) needs four bridges:** 1-2, 3-4, 5-6 and 7-8. Only 13 and 14 go to K2. The plug it comes with bridges those too, and then the supply always runs.
+- **Eleven terminals lead out of the box, and each gets its own label.** `python arm/cables.py colours` prints them, with the colour of the wire that goes on each and the pin at its other end. The three signals for the control board are the safety relay's contacts 13-14 and 23-24, as printed on it, and "48 V is there". Their wires are as thin as the safety line's, as the board's plug takes nothing thicker, and leave the box together with the arm's.
 
 ## Wires
 
@@ -207,7 +208,7 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 
 **No wire ends on nothing, and no socket is left without a word.** `python arm/cables.py` fails when a cable ends at a pin that does not exist, joins two things that do not belong together or the computer's side to the arm's, and when a socket or pin of ours has neither a wire nor a reason for having none.
 
-**When a wire changes,** its ends are changed in `arm/cables.toml`. If it passes a joint, its kind, number, way and colours are changed in `arm/wiring.toml`. `arm/cables.py` fails while only one of the two was changed: another number of wires, another part of the arm at an end, another sort of signal than its pins carry, or a cable through a joint that has no line there. It fails too while `BOM.csv` has not each wire in its colour, as long as it is cut. Not found: another thickness, as only the wire list has it.
+**When a wire changes,** its ends are changed in `arm/cables.toml`. If it is cut from a line of `arm/wiring.toml`, as every wire through a joint is, its kind, number, way and colours are changed there. `arm/cables.py` fails while only one of the two was changed: another number of wires, another part of the arm at an end, another sort of signal than its pins carry, or a cable through a joint that has no line there. It fails too while `BOM.csv` has not each wire in its colour, as long as it is cut, and where two wires of a cable end on places that read the same although it matters which goes where. Not found: another thickness, as only the wire list has it.
 
 **No plug may do harm in a socket it fits.** `python arm/cables.py plugs` puts each into every other and says what happens. Two rules come from it: **every free 4-pin socket of a joint gets an empty plug before any wire comes near the joint,** as a safety plug in EYOU's service socket would destroy the joint; and a new plug on a board of ours gets a number of pins, or a kind, that is not taken.
 

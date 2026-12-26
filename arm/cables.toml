@@ -2,7 +2,9 @@
 # nothing, a socket nobody has thought of, two pins joined that do not belong together, and what a plug does in a wrong socket.
 # The pins of our own boards come from their KiCad files; the joints', the tools' and the bench's stand here.
 #
-#   [[socket]]  every sort of socket: what its pins carry, and what happens when a plug is missing or in the wrong one
+#   [[socket]]  every sort of socket: what its pins carry, and what happens when a plug is missing or in the wrong one.
+#               single = its wires go on one by one, and what keeps them from being changed over. labels = what a person reads at each place, where that is
+#               more than what it carries. either = pairs that read the same because it does not matter which wire goes on which
 #   [thing]     what stands in the arm and on the bench, and which sockets it has
 #   [stands]    on which part of the arm each of them stands
 #   [[cable]]   from which pin of what to which pin of what
@@ -96,8 +98,20 @@ there = [3.3, 3.6]
 nets = ["JETSON_HEARS"]
 here = [3.3, 5.5]
 there = [0, 3.6]
-[carries."power box's signal"]
-nets = ["BOX_1", "BOX_2", "BOX_3", "BOX_4"]
+[carries."safety relay, contact 13-14"]  # 24 V while the arm may move. The numbers are printed on the relay (docs/pictures/power-box.svg)
+nets = ["BOX_1"]
+here = [0, 60]
+there = [24, 99]
+[carries."safety relay, contact 23-24"]  # the same again, by a second contact: the control board stops the arm if the two differ
+nets = ["BOX_2"]
+here = [0, 60]
+there = [24, 99]
+[carries."48 V is there"]               # the diode module's DC OK contact
+nets = ["BOX_3"]
+here = [0, 60]
+there = [24, 99]
+[carries."a fourth signal"]
+nets = ["BOX_4"]
 here = [0, 60]
 there = [24, 99]
 [carries."debug clock or data"]
@@ -303,9 +317,10 @@ covered = "an empty plug, before any wire comes near the joint; off only while E
 missed = "EYOU's program finds no joint"
 alike = "nothing: it speaks with the other joint"
 [[socket]]
-name = "serial adapter's pins"         # RX, TX, GND. A bought one, behind a USB isolator, so it is on the arm's side
+name = "serial adapter's pins"         # a bought one, behind a USB isolator, so it is on the arm's side
 plug = "bare pins"
 pins = ["joint's serial line", "joint's serial line", "zero"]
+labels = ["RX", "TX", "GND"]
 single = "each of the lead's wires carries its pin's name"
 [[socket]]
 name = "joint's torque sensor socket"   # RS-485. We have no such sensor
@@ -338,6 +353,7 @@ name = "camera's trigger holes"         # F, S and G on the camera's board, sold
 side = "control"
 plug = "soldered"
 pins = ["trigger", "", "trigger's return"]
+labels = ["F", "S", "G"]
 single = "the names are printed beside the holes. Changed over, that camera sends no pictures"
 [[socket]]
 name = "48 V lugs"
@@ -356,9 +372,10 @@ name = "converter board's wires"
 on = ["converter-board J1", "converter-board J2", "converter-board J3", "converter-board J4", "converter-board J5", "converter-board J6", "converter-board J7"]
 single = "each hole's name is printed beside it; and before the converter gets power, a meter from each hole to its lug or its pin in the 6-pin plug"
 [[socket]]
-name = "power box's terminals"          # what leaves the box. Two wires share the 24 V return of the signals
+name = "power box's terminals"          # what leaves the box, in the order of its terminals. Two wires share the 24 V return of the signals
 plug = "terminal"
-pins = ["48 V", "zero", "earth", "safety line, plus", "zero", "safety line, plus", "zero", "power box's signal", "power box's signal", "power box's signal", "zero"]
+pins = ["48 V", "zero", "earth", "safety line, plus", "zero", "safety line, plus", "zero", "safety relay, contact 13-14", "safety relay, contact 23-24", "48 V is there", "zero"]
+labels = ["48 V, plus", "48 V, return", "earth", "safety line 1, plus", "safety line 1, return", "safety line 2, plus", "safety line 2, return", "safety relay, contact 13-14", "safety relay, contact 23-24", "48 V is there", "signals, return"]
 single = "each terminal has its label, each wire its colour; and before the box is switched on with the arm on it, a meter from each terminal to its pin in J1's plugs and in the control board's"
 [[socket]]
 name = "computer's USB"                 # USB A: the kit's four and the hub's
@@ -447,16 +464,21 @@ alike = "noticed: each picture shows the other camera's place"
 name = "lock switch"                    # C and NO; on NC the arm would take an open ring for a shut one
 plug = "soldered"
 pins = ["tool present", "lock switch, behind it"]
+labels = ["C", "NO"]
 single = "changed over nothing happens. A wire on NC instead shows as soon as the ring is opened: the meter tries it, open and shut"
 [[socket]]
 name = "temperature sensors and fan"    # a pair each, their own wires crimped into the board's plug
 plug = "crimped"
 pins = ["temperature sensor", "zero", "temperature sensor", "zero", "fan", "fan's return"]
+labels = ["first sensor", "first sensor", "second sensor", "second sensor", "fan, red", "fan, black"]
+either = [[1, 2], [3, 4]]
 single = "the sensors go either way round. A fan the wrong way round stands still"
 [[socket]]
 name = "extruder motor's wires"
 plug = "crimped"
 pins = ["heater, fan or motor, fed", "heater, fan or motor, fed", "heater, fan or motor, fed", "heater, fan or motor, fed"]
+labels = ["one coil", "one coil", "the other coil", "the other coil"]
+either = [[1, 2], [3, 4]]
 single = "the meter finds the two coils first. Turned round, the motor runs backwards"
 [[socket]]
 name = "heater's wires"
@@ -467,6 +489,7 @@ single = "either way round"
 name = "tool's fan"
 plug = "crimped"
 pins = ["heater, fan or motor, fed", "heater or fan, its return"]
+labels = ["red", "black"]
 single = "red and black. The wrong way round it stands still, and the heatsink's is missed before anything is heated"
 [[socket]]
 name = "hotend's sensor wires"
@@ -477,6 +500,7 @@ single = "either way round"
 name = "touch probe's wires"            # soldered to the two halves of the pad board's bridge B
 plug = "soldered"
 pins = ["zero", "touch probe's contact"]
+either = [[1, 2]]
 single = "either way round"
 [[socket]]
 name = "earth lug"                      # one on every link and on every tool plate, under a screw in bare metal
@@ -841,10 +865,10 @@ wires = [["lug", "J5"]]
 # ---- the control board's other plugs
 [[cable]]
 name = "power box's signals"
+line = "power box's signals"
 ends = ["power box", "control board"]
 wires = [["out.8", "J5.1"], ["out.9", "J5.2"], ["out.10", "J5.3"], ["out.11", "J5.5"], ["out.11", "J5.6"]]
-is = "5 x 0.25 mm², sheathed"
-forks = "one terminal for both zeros"
+forks = "one terminal for both returns"
 [[cable]]
 name = "Jetson's serial line"
 ends = ["Jetson", "control board"]
