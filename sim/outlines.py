@@ -3,8 +3,9 @@
     pieces("wrist/lock-ring")       the corners of each piece, mm, in the file's own frame. Kept in out/software until the file changes
 
 CAD/meshes.py cuts the arm's parts coarsely, up to 3 mm beside them, which is right for a look at what is near. Where a tool is changed tenths of a millimetre count. These follow
-the outline to OFF where it bulges and to HOLLOW in its hollow corners, where nothing reaches. Holes, pockets and the MIDDLE count as filled. sim/shapes_check.py holds them against
-the drawn metal.
+the outline to OFF where it bulges and to HOLLOW in its hollow corners, where nothing reaches. Holes, pockets and the MIDDLE count as filled. The rims of the two outer faces are BROKEN
+as the notes on the drawings ask, which the STEP files do not show: a tool plate with a sharp rim would catch where the recess's floor begins. sim/shapes_check.py holds them against the
+drawn metal.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ import kept  # noqa: E402
 import tool_change  # noqa: E402
 
 OFF, HOLLOW = 0.03, 0.2         # mm
+BROKEN = 0.2                    # mm: every edge is broken, 0.2 to 0.5 (docs/mechanics.md, the notes on the drawings)
 MIDDLE = 26.0                   # mm round the axis: there the flange's hub, the contacts and the wires are, and no part of a holder
 
 
@@ -65,8 +67,12 @@ def _cut(file):
     out = []
     for low, high, area in slabs:
         for part in shapely.get_parts(area.simplify(OFF)):
+            inside = part.buffer(-BROKEN)
             for flat in _joined(part):
-                corners = np.array([[x, y, z, 1.0] for z in (low, high) for x, y in flat])
+                rim = shapely.get_coordinates(shapely.intersection(shapely.Polygon(flat), inside))
+                ends = [(low, rim), (low + BROKEN, flat)] if low == slabs[0][0] and len(rim) else [(low, flat)]
+                ends += [(high - BROKEN, flat), (high, rim)] if high == slabs[-1][1] and len(rim) else [(high, flat)]
+                corners = np.array([[x, y, z, 1.0] for z, points in ends for x, y in points])
                 out.append((corners @ lies.T)[:, :3].round(4).tolist())
     return out
 

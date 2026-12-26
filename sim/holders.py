@@ -83,7 +83,7 @@ STRONGEST, MOST_RUB = tool_mount.SPREAD[1] * tool_mount.spring(tool_mount.RIDGE)
 GEAR = buses.load()["joint"]["passes"] / (1 - tool_mount.LOSES)         # what J6 has to push with for each N·m at the ring, as it counts itself
 RUBS = GEAR * 2 * MOST_RUB * 3 * STRONGEST * dims.MOUNT_AT / 1000       # N·m: the heads on one side of the ring, the springs on the other
 CLIMBS = GEAR * tool_mount.turning(STRONGEST, MOST_RUB)
-BROKEN = 0.2                    # mm: every edge is broken, 0.2 to 0.5 (docs/mechanics.md, the notes on the drawings)
+BROKEN = outlines.BROKEN
 SLIDES = 0.2                    # friction of the tool in its recess, and of the ring at the studs. Assumed, and in the recess it matters: up to 0.4 nearly all changes go well, from 0.6 on many
 #                                 stop half way, at 1.0 all of them, and bare dry aluminium on itself has 1 and more (docs/mechanics.md, "Changing tools")
 AWAY = (0.0, 0.0, -5.0)         # m: where something is that is not there now
