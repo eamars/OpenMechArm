@@ -93,7 +93,7 @@ A check fails while a board or a part is drawn but not yet fitted into the arm, 
 
 | Where | What |
 |---|---|
-| [`arm/`](arm/) | the arm as data: [`arm.toml`](arm/arm.toml) the joints' places and limits, [`joints.toml`](arm/joints.toml) each joint type, [`wiring.toml`](arm/wiring.toml) every wire, [`bought.toml`](arm/bought.toml) the shape and place of everything bought, [`order.toml`](arm/order.toml) the order of assembly, [`held.toml`](arm/held.toml) how things without a screw are held, [`buses.toml`](arm/buses.toml) what is said on the CAN lines and between computer and control board. Beside them the sums that need no CAD |
+| [`arm/`](arm/) | the arm as data: [`arm.toml`](arm/arm.toml) the joints' places and limits, [`joints.toml`](arm/joints.toml) each joint type, [`wiring.toml`](arm/wiring.toml) every wire, [`bought.toml`](arm/bought.toml) the shape and place of everything bought, [`order.toml`](arm/order.toml) the order of assembly, [`held.toml`](arm/held.toml) how things without a screw are held, [`ready.toml`](arm/ready.toml) what is ready to be shown in a film, [`buses.toml`](arm/buses.toml) what is said on the CAN lines and between computer and control board. Beside them the sums that need no CAD |
 | [`CAD/`](CAD/) | the arm's own parts: sizes in [`dims.py`](CAD/dims.py), the scripts that draw them, their STEP files, and the checks on them |
 | [`sim/`](sim/) | the simulator, built from the two above, the jobs in [`sim/apps/`](sim/apps/), and EYOU's joints simulated on their CAN lines |
 | [`film/`](film/) | films of the simulated jobs, drawn by Fusion |
