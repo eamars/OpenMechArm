@@ -28,6 +28,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 - **Everything here is on the power side** but the trigger's two wires, which belong to the camera and the Jetson.
 - **No 120 Ω:** CAN C ends at the control board and at the forearm board.
 - **The screws are M3 x 6,** as on the gripper's motor, with thread glue. Their ends come out 0.7 mm below the board, live. The arm's usual M3 x 10 would reach the earthed metal.
+- **A lug that turns with its screw does no harm:** plus and minus stand 10 mm apart where they meet, the lugs' plastic sleeves touch after 18 to 27°, and the bare metal is still 3.2 mm apart then. With both askew the same way as far as they go it is 0.7 to 1 mm. How that was reckoned, and for which lugs: [forearm board](../forearm-board/README.md). So only lugs with a sleeve, never bare ones.
 - **All six are alike,** where the [forearm board](../forearm-board/README.md) has M4 for the trunk, so that nothing else fits there. Here an M4 nut has no room: it is 8.7 mm wide, the lugs stand 7.8 apart, and the board may not grow. And a wrong plus costs only a wrong reading, as there is no fuse behind it.
 
 ## What it must stand

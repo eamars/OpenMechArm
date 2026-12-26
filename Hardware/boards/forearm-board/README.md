@@ -21,7 +21,8 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 
 - **The wrist's two screws hold two lugs each,** back to back: one towards J4 for its plug, one towards the elbow for the pair that runs whole through J4 to J5. An M3 x 6 still fills the terminal's thread.
 - **48 V on lugs, 24 V on plugs.** So nobody puts 48 V on a tool by taking the wrong one of two screws.
-- **The trunk's two are M4, the other four M3,** so that no other wire fits on them: see "The 48 V on a wrong lug". All screws are 6 long, never longer: their ends stand 0.7 mm out behind the board, live. The nuts hang on their solder: 0.45 N·m on M3, 0.7 on M4, where the maker allows 0.49 and 0.78.
+- **The trunk's two are M4, the other four M3,** so that no other wire fits on them: see "The 48 V on a wrong lug". All screws are 6 long, never longer: their ends stand 0.7 mm out behind the board, live. The nuts hang on their solder: 0.45 N·m on M3, 0.7 on M4, where the maker allows 0.49 and 0.78. Behind "+ trunk" stands one of the converter's capacitors, whose can counts as bare metal: 2.6 mm from the end of an M4 x 6, 0.8 from that of an M4 x 8, 0.1 from that of an M4 x 10.
+- **A lug that turns with its screw does no harm:** its plastic sleeve meets its neighbour's after 20 to 30°, and the bare metal of plus and minus is still 1.9 mm apart then at the trunk, 3.5 at the converter's and the wrist's. With both lugs askew the same way as far as they go, 0.5 to 0.7 mm are left at the trunk and more than 1 at the others, if the sleeve begins 6 to 6.5 mm from the hole's middle; 0.2 mm at the trunk if it begins at 8. This is reckoned, for lugs of the usual shape: the maker's drawing was not to be had. So only lugs with a sleeve, never bare ones.
 - **No two plugs have the same number of pins,** and a joint's safety plug, 4 pins with 24 V, does not fit the lights' socket.
 - **The converter has a small board of its own,** soldered onto its nine pins: [`converter-board`](../converter-board/README.md). Its wires are fixed to it and end in two lugs and the 6-pin plug.
 
@@ -158,6 +159,7 @@ The amps are measured behind "+ trunk", and behind that the wrist and the conver
 - **No track passes between two bare pads at 24 or 48 V** that stand less than 1.4 mm apart, and the wire that switches the tool on keeps 0.3 mm from every one: a splash of solder must not switch the tool on. For the same reason no track behind a fuse comes nearer than 0.5 mm to a bare pad before it.
 - **The tool's isolated side keeps 0.4 mm from the board's own** on every layer. Only "tool present" crosses it.
 - **Beside each fuse stands its size,** beside each lug its wire.
+- **At the trunk's two terminals bare 48 V end 0.4 mm from the board's upper edge.** So the outline is milled all round, never scored and broken: that stands in the board's line in `BOM.csv`. On the arm only wires pass that edge, each in its insulation. The nearest metal is the can of the capacitor behind "+ trunk", 5.8 mm away.
 - **The wrist camera's USB wires pass it in a plug of their own,** off the board. Only the trigger's pair starts here, and it belongs to the computer's side: 2 mm from everything else, as on the T board.
 - **No copper near the screws,** and nothing of the board's zero on the forearm's metal.
 
