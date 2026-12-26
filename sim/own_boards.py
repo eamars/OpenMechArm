@@ -6,6 +6,8 @@ warms up and shines as it would in the arm.
     own["T board at J2"].warm = [75.0, 25.0]    # °C at its two sensors
     own["T board at J2"].lights                 # (red, green, blue, how bright of 31), as its lights show it now
     own["T board at J2"].pictures               # when it gave its camera a pulse, s
+    own["T board at J2"].on_in = "next board"   # the wire on its lug "in" is the one that goes on to the next board, or "its joint"'s, and what brings the 48 V is where that belongs
+    own["T board at J2"].measures = False       # the part that measures the amps is dead
     own.mount.put_on("hotend")                  # a tool of arm/buses.toml on the flange, its ring shut. put_on(None) takes it off
     own.mount.ring = False                      # the ring is not shut any more
     own.mount.wire = "broken"                   # or "metal", of "tool present"
@@ -35,6 +37,7 @@ import bus_arm  # noqa: F401  (it knows the way to arm/)
 import bought
 import buses
 from can_bus import Frame, Line
+from supply import BACK, COPPER, FORTH
 
 REPO = Path(__file__).resolve().parents[1]
 STARTS = 0.002                  # s from its power until its firmware runs (assumed)
@@ -44,6 +47,10 @@ TOOL_AT = np.array([0.0, 0.0, 0.03])        # m from the tool face: where a tool
 G = 9.81
 SEND, DROP, BROKEN, DOES = CFUNCTYPE(c_bool, c_int, c_int, c_int, POINTER(c_uint8)), CFUNCTYPE(None, c_int), CFUNCTYPE(c_uint, c_int), CFUNCTYPE(None, c_int, c_int)
 POWER = CFUNCTYPE(None, c_bool)
+WAITS, DRIVEN = 4.0, 2.5         # W a joint takes while it waits, a guess between 3 and 5, and more with its drive on, a guess at the least of it (Hardware/boards/t-board/README.md)
+ITSELF, TOOL = 0.6, 0.2         # W one of our boards takes; A the tool does, of its 24 V (both assumed)
+ZERO = 0.3                      # A a board may read with nothing flowing (the same page)
+READS = 0.01                    # s between two looks at the amps; what a board says is the mean of the last few
 COMES = 0.55                    # s from "on" until the tool has its 24 V: the converter starts only then (Hardware/boards/forearm-board/README.md)
 
 
@@ -110,6 +117,7 @@ class OwnBoard:
         chance = np.random.default_rng(k)
         self.sits = turned(np.radians(chance.uniform(-ASKEW, ASKEW, 3))) @ lies  # the sensor on its link
         self.off = chance.uniform(-OFF, OFF, 3)
+        self.on_in, self.measures, self.zero, self.amps = "48 V", True, chance.uniform(-ZERO, ZERO), 0.0
         self.alive, self.runs, self.warm, self.since = True, False, [25.0, 25.0], 0.0
         self.lights, self.fan, self.pictures, self.beats, self.restarts, self.hit = (0, 0, 0, 0), False, [], [], 0, np.zeros(3)
         self.port = (line or own.line).join(self.name, self._hear)
@@ -189,15 +197,19 @@ class OwnBoard:
             both = [np.clip(np.round(v / one), -32768, 32767).astype(int) for v, one in ((turn, counts[0]), (push, counts[1]))]
             self.firmware.board_felt(*((c_int16 * 3)(*v) for v in both))
 
-    def _amps(self):
-        """What goes to the joint beside it for what that does to the arm, or from the forearm board to the three of the wrist: no losses in it."""
-        fed = self.own.arm.joints[self.k:self.k + 1] if self.k < 3 else self.own.arm.joints[3:]
-        return sum(abs(j.motor.torque * j.motor.speed) for j in fed) / max(self.own.volts, 1.0)
+    def reads_amps(self):
+        self.amps += (self._flows() - self.amps) / 5
+
+    def _flows(self):
+        """What flows in by the lug "in": all that is fed from here on, and with another wire on it only what that one carries, backwards."""
+        own, k = self.own, self.k
+        watts = own.takes(k) if self.on_in == "48 V" else -own.takes(k + 1) if self.on_in == "next board" else -own.joint_takes(k)
+        return watts / max(own.volts, 1.0) + self.zero if self.measures else 0.0
 
     def _tick(self):
         if self.alive and self.runs:
             self._goes_on(round((self.own.arm.clock.now - self.since) * 1000),
-                          Senses((c_int16 * 2)(*(self.own.text["own"]["no_value"] if w is None else round(w * 10) for w in self.warm)), round(self.own.volts * 100), round(self._amps() * 100)))
+                          Senses((c_int16 * 2)(*(self.own.text["own"]["no_value"] if w is None else round(w * 10) for w in self.warm)), round(self.own.volts * 100), round(self.amps * 100)))
 
     def _goes_on(self, ms, senses):
         self.firmware.t_board_tick(ms, senses, self._reads_plug())
@@ -233,7 +245,7 @@ class ForearmBoard(OwnBoard):
     def _goes_on(self, ms, senses):
         mount = self.own.mount
         self.sees += (mount.reads - self.sees) * (1 - math.exp(-1 / mount.present["filter"]))
-        self.firmware.forearm_tick(ms, senses, MountSenses(mount.misread or round(self.sees), 2400 * mount.power, 20 * mount.power, mount.remembers and mount.tells))
+        self.firmware.forearm_tick(ms, senses, MountSenses(mount.misread or round(self.sees), 2400 * mount.power, round(100 * TOOL) * mount.power, mount.remembers and mount.tells))
 
 
 class ToolBoard(OwnBoard):
@@ -248,7 +260,7 @@ class ToolBoard(OwnBoard):
     def _goes_on(self, ms, senses):
         self.firmware.tool_tick(ms, senses, self.own.text["own"]["no_value"] if self.nozzle is None else round(self.nozzle * 10))
 
-    def _amps(self):
+    def _flows(self):
         return 0.0
 
 
@@ -347,6 +359,7 @@ class OwnBoards:
         self.counts = own["turn"], own["push"] / 1000
         arm.beside.append(self)
         arm.clock.every(0.001, self._tick)
+        arm.clock.every(READS, lambda: [b.reads_amps() for b in self.all])
         arm.clock.every(SAMPLES, self._sample, first=SAMPLES * 0.75)        # between two syncs: the edge of the beat sets it
 
     def tool_board(self, kind):
@@ -360,6 +373,18 @@ class OwnBoards:
 
     def __getitem__(self, name):
         return next(b for b in self.all if b.name == name)
+
+    def joint_takes(self, i):
+        """W: what it lives on, what its winding loses, and what it does to the arm. A joint that lowers something gives some of that back."""
+        motor = self.arm.motors[i]
+        if motor.how != "driven":
+            return WAITS
+        work = motor.torque * motor.speed
+        return WAITS + DRIVEN + COPPER[i] * (motor.torque / self.arm.about[i]["spec"]["rated_torque"]) ** 2 + (work / FORTH if work > 0 else work * BACK)
+
+    def takes(self, k):
+        """W: all that the 48 V feed from the board k on. The forearm board feeds the three joints of the wrist, and the tool."""
+        return sum(self.joint_takes(i) for i in range(k, len(self.arm.motors))) + ITSELF * (len(self.all) - k) + 24.0 * TOOL * self.mount.power
 
     def power(self, volts):
         was, self.volts = self.volts, volts

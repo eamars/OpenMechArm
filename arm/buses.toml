@@ -307,7 +307,15 @@ supply = 3.3
 near = 0.15
 after = 100
 
-[[board]]                   # ohms = the resistor in its plug, by which it knows where it sits; shape = its place in arm/bought.toml
+[amps]                      # what one of our boards measures of the 48 V: all that flows in by its "in" lug, which feeds the joint beside it, every joint and board beyond, and itself. What one joint
+#                             takes is the difference between two boards. On a T board whose "in" lug has another wire than the one that brings the 48 V only that wire's current is measured, backwards:
+#                             it falls as the drives go on. The computer looks for that (Software/link.py; Hardware/boards/t-board/README.md, "What the firmware has to keep")
+more = 0.05                 # A more that a joint takes with its drive on, 2.5 W: a guess, and at the least. The first joint on the bench shows it. Half of it for each joint behind a board is the limit
+settles = 200               # ms from when the drives are off, or on and the arm stands, until the amps count;
+mean = 300                  # ms, and over so long
+flat = "The amps of {boards} did not rise as the drives went on. That harms nothing, and the arm may go on. When the 48 V are off, look: is the wire that brings them there on the + with \"in\" beside it? If it is, the part that measures the amps is broken"
+
+[[board]]                   # in the order in which the 48 V come to them. ohms = the resistor in its plug, by which it knows where it sits; shape = its place in arm/bought.toml
 name = "T board at J1"
 kind = "T board"
 node = 11
@@ -402,7 +410,7 @@ pdo = "Tx2"
 every = 4
 fields = [["push_yz", "i16", 2]]
 [[own_telegram]]
-name = "senses"             # °C / 10, or `no_value`; V / 100; A / 100, what goes to the joint beside it
+name = "senses"             # °C / 10, or `no_value`; V / 100; A / 100, see [amps]
 pdo = "Tx3"
 every = 50
 fields = [["warm", "i16", 2], ["volts", "u16"], ["amps", "i16"]]

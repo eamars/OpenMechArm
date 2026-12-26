@@ -58,7 +58,7 @@ class ByHand(Steps):
         face = ARM.fk(np.radians(at))[:3, 3] if known and link.zero == "agrees" else None
         rests = bool(known and link.zero == "agrees" and np.abs(at - REST_DEG).max() < 0.5)
         return {"arm": link.state, "went_wrong": self.failed, "done": self.came if self.done else "", "doing": self.doing, "asked_for": self._asked, "moves": bool(link.report and link.report["moves"]),
-                "why": link.why if link.report else UNHEARD, "asked_to_stop": link.asked_to_stop, "zero": link.zero_words, "tool": link.tool_words if link.report else UNHEARD, "tool_on": not self._bare(),
+                "why": link.why if link.report else UNHEARD, "asked_to_stop": link.asked_to_stop, "zero": link.zero_words, "look_at": link.look_at, "tool": link.tool_words if link.report else UNHEARD, "tool_on": not self._bare(),
                 "can_now": [what for what in WHAT if not may[what]], "not_now": {what: why for what, why in may.items() if why},
                 "untried": self._untried(at) if link.state == "on" and not self.busy else "", "at_rest": rests, "holder": known and self._holder() or "", "tool_face": None if face is None else {"up": round(float(face[2])), "out": round(float(np.hypot(face[0], face[1])))},
                 "joints": {name: {"part": PARTS[j], "degrees": round(float(a), 2) if known else None, "from": None if self._lost(j) else float(low), "to": None if self._lost(j) else float(high),
@@ -342,6 +342,7 @@ STATE = {
     "asked_to_stop": "true when it stands because somebody asked for that, and for no other reason",
     "zero": "which joints may stand elsewhere than they say, and what is to be done. The shoulder, J2, is held against what the arm feels of gravity when it is set up; any joint that was found past its travel "
             "stays in doubt until its zero pin has been in. Empty: none, or it has not looked yet",
+    "look_at": "what a person should look at when the arm is off. Nothing stops for it: the arm may go on. Empty: nothing",
     "tool": "which tool is on",
     "tool_on": "whether the arm sees a tool on it, firmly on or not. false: none, or the wire that tells is broken",
     "can_now": "what can be asked for now",

@@ -1,6 +1,6 @@
 """Do our own boards say what they feel, do they keep in step, and does the arm stop as it should when one of them calls out or falls silent?
 
-Run:  python sim/boards_check.py        one line for each check; about ten seconds
+Run:  python sim/boards_check.py        one line for each check; about half a minute
 
 The boards run their own firmware (Firmware/t-board, with Firmware/shared), the control board and the computer theirs; line, sensors and arm are the simulator's
 (sim/own_boards.py). What is said on the line: arm/buses.toml, "own". What it is all for: docs/developments_plans/ADR-002-software_stack, 3.
@@ -18,8 +18,9 @@ import numpy as np
 from bus_arm import Arm, arm_model
 from can_bus import Frame
 from bus_check import HOME, eased, ready, standing, swing, until
+import own_boards
 import traced
-from control_board import Board, build, buses
+from control_board import Board, build, buses, link
 from watch_check import goes_wrong
 
 TEXT = buses.load()
@@ -415,7 +416,110 @@ def something_is_hit():
     say(standing(arm) and stood < 0.75 and "knock" in board.why, f"the leader drives on all the same: the watch shuts the gates, and the arm stands {stood:.2f} s after the hit; {board.why}")
 
 
-CHECKS = (what_they_feel, leans_over, in_step, lights, falls_silent, dead_line, not_ours, too_hot, loses_a_sensor, touches, something_is_hit)
+# ---- the 48 V on the lug that is meant for them
+SHAKES = 0.075                  # A by which a board's amps may change by themselves from one look to the next: its sensor at its worst (Hardware/boards/t-board/README.md)
+
+
+def drives_on(arm, board, shift=lambda b: 0.0):
+    """Stopped, set up and switched on. shift(board) = A by which its sensor goes off meanwhile. Whether that went well, and what a person is told to look at."""
+    if board.state != "ready":
+        board.stop()
+        until(arm, lambda: board.state == "stopped")
+    good = board.state == "ready" or board.set_up()
+    arm.clock.run(0.6)
+    good = board.switch_on() and good
+    for b in board.own.all:
+        b.zero += shift(b)
+    arm.clock.run(1.0)
+    return good and board.state == "on", board.link.look_at
+
+
+def names_only(told, name):
+    return [n for n in NAMES if n in told] == [name]
+
+
+def amps_add_up():
+    arm, board, _ = ready()
+    good, told = drives_on(arm, board)
+    boards = board.own.all
+    for b in boards:
+        b.zero = 0.0
+    arm.clock.run(0.6)
+    amps = [board.link.boards[n]["amps"] / 100 for n in NAMES]
+    for k in range(3):
+        one = (board.own.joint_takes(k) + own_boards.ITSELF) / board.own.volts
+        say(abs(amps[k] - amps[k + 1] - one) < 0.03, f"the {NAMES[k]} measures {amps[k]:.2f} A, the board after it {amps[k + 1]:.2f}: the difference is what {arm.about[k]['name']} and the board take, {one:.2f}")
+    say(good and not told, f"all wired right: nobody is told to look at anything{': ' + told if told else ''}")
+
+
+def on_a_wrong_lug():
+    for k in range(3):
+        arm, board, _ = ready()
+        one, seen = board.own[NAMES[k]], []
+        for wire, words in (("next board", "the wire that goes on to the next board on its \"in\""), ("its joint", "its joint's wire on its \"in\""), (None, "the part that measures its amps dead")):
+            one.on_in, one.measures = wire or "48 V", wire is not None
+            good, told = drives_on(arm, board)
+            say(good and names_only(told, one.name), f"the {one.name}, {words}: the drives go on all the same, and that board is named{'' if names_only(told, one.name) else ': ' + (told or 'not')}")
+            seen.append(told)
+        board.follow(swing)
+        arm.clock.run(1.7)
+        goes = board.state == "on" and board.tell().moves and board.link.look_at == seen[-1]
+        one.on_in, one.measures = "48 V", True
+        good, told = drives_on(arm, board)
+        say(goes and good and not told, f"the arm moves meanwhile as ever. Put right, the next time the drives go on nothing is said any more{': ' + told if told else ''}")
+        if k == 1:
+            first = seen[0]
+    say("48 V" in first and '"in"' in first, f"in words: {first}")
+
+
+def with_the_worst_sensor():
+    """The joints take no more with their drives on than the page counts on at the least, and each board's sensor goes off by the most, the bad way."""
+    was, own_boards.COPPER = own_boards.COPPER, [0.0] * 6
+    arm, board, _ = ready()
+    good, told = drives_on(arm, board, lambda b: -SHAKES)
+    say(good and not told, f"the sensors at their worst, all wired right: nothing is said{': ' + told if told else ''}")
+    for wire in ("next board", "its joint"):
+        for b in board.own.all[:3]:
+            b.on_in = wire
+        good, told = drives_on(arm, board, lambda b: SHAKES)
+        say(good and [n for n in NAMES if n in told] == NAMES[:3], f"the same with the wire of {'the next board' if wire == 'next board' else 'its joint'} on \"in\" at each T board: all three are named{'' if told else ': not'}")
+    own_boards.COPPER = was
+
+
+def tool_goes_off():
+    """A tool with its 24 V takes more than the joints do. When it goes off as the drives go on, a board that is wired right measures less than before."""
+    def fell(program=None):
+        was = link._Rises._is
+        link._Rises._is = program or was
+        arm = Arm(start=HOME)
+        board = Board(arm, tool="hotend")
+        arm.power(48.0)
+        arm.clock.run(2.2)
+        good = board.set_up() and board.ask("tool power", [1])
+        until(arm, lambda: board.own.mount.power, 3.0)
+        own_boards.TOOL, takes = 4.8, own_boards.TOOL           # A: a hotend that heats
+        arm.clock.run(0.6)
+        good = board.switch_on() and good
+        own_boards.TOOL = takes
+        arm.clock.run(1.0)
+        link._Rises._is = was
+        return good, board.link.look_at
+    good, told = fell()
+    say(good and not told, f"a hotend that heats and stops as the drives go on: nothing is said, as nobody can tell then{': ' + told if told else ''}")
+    good, told = fell(lambda its: "off" if its.link.state in link.OFF else "on" if its.link.state == "on" else None)
+    say(good and "T board at J1" in told, "planted: a program that does not ask whether the tool had its 24 V takes that for a wrong lug, and the check sees it")
+
+
+def goes_out():
+    arm, board, _ = ready()
+    board.own[NAMES[1]].on_in = "next board"
+    good, told = drives_on(arm, board)
+    arm.power(0.0)
+    arm.clock.run(1.0)
+    say(good and names_only(told, NAMES[1]) and not board.link.look_at, "the 48 V go off: nothing is said any more, as somebody may be putting it right")
+
+
+CHECKS = (amps_add_up, on_a_wrong_lug, with_the_worst_sensor, tool_goes_off, goes_out, what_they_feel, leans_over, in_step, lights, falls_silent, dead_line, not_ours, too_hot, loses_a_sensor, touches, something_is_hit)
 
 
 def found(k):

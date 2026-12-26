@@ -117,7 +117,7 @@ class Server:
         self.http.arm, self.port = self, self.http.server_address[1]
 
     def takes(self, link, turn, refuses=lambda what, how: ""):
-        self.hand, self.turn, self.refuses, self._asked, self._was = by_hand.ByHand(link), turn, refuses, None, link.state
+        self.hand, self.turn, self.refuses, self._asked, self._was, self._look_at = by_hand.ByHand(link), turn, refuses, None, link.state, ""
 
     def run(self):
         threading.Thread(target=self.http.serve_forever, daemon=True).start()
@@ -147,6 +147,10 @@ class Server:
         if self._asked and not self.hand.busy:
             self._note(ended=self._asked, went_wrong=self.hand.failed, done="" if self.hand.failed else self.hand.came, says=self.hand.failed or self.hand.came)
             self._asked = None
+        if self.hand.link.look_at != self._look_at:
+            self._look_at = self.hand.link.look_at
+            if self._look_at:
+                self._note(says=self._look_at)
         state = self.hand.link.state
         if state != self._was and not (state == "ready" and self.hand.busy):       # gravity has not been asked yet: a word on the shoulder's zero would be too early
             self._was = state

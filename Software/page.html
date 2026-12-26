@@ -139,7 +139,7 @@ function show() {
   $("dot").className = its.well ? "well" : "";
   $("title").textContent = its.title;
   const bad = !lost && !arm.doing && (refused || arm.went_wrong);                 // what went wrong last takes the place of the reason, until something else is asked for
-  $("why").textContent = bad ? plain(bad) : its.why;
+  $("why").textContent = bad ? plain(bad) : its.why + (its.well && !arm.doing && arm.look_at ? ` ${plain(arm.look_at)}.` : "");
   $("why").classList.toggle("bad", Boolean(bad));
   if (html !== card) $("next").innerHTML = card = html;
   $("next").hidden = !its.card;
