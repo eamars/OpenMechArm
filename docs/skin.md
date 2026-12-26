@@ -18,7 +18,7 @@
 | Forearm, elbow end | the deep shell reaches 14 mm further past the elbow, as high as today, and a narrow rim stands back from it | a smaller forearm board, with other corners |
 | Upper arm, white band | in two, with a fine joint in the middle of each long side | none: it is 406 mm long, the printer's bed 256 |
 | Screw heads that show | three in the shoulder's back wall, two on top of the wrist's last shell, four at the base's back | none without glue or clips |
-| Lights | marks: four pieces a link, two lights on each | **the whole arm glows:** some 20 lights a link on the same plug. That needs 8 mm of air behind the skin and something to hold them, so it has to be decided before the sections are drawn ([figures](developments_plans/ADR-001-hardware_stack/lights.md)). Recommended: marks |
+| Lights | **decided: marks,** four pieces a link, two lights on each | the whole arm glows: some 20 lights a link on the same plug, 8 mm of air behind the skin and something to hold them ([figures](developments_plans/ADR-001-hardware_stack/lights.md)). Still possible later, with a new print |
 
 ## For all sections
 
