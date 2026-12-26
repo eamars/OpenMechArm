@@ -1,0 +1,129 @@
+"""Makes the laid cables solids: one STEP file for each section of the arm, in the arm's place at zero, each wire in the colour the manual has for it and with its cable's name.
+
+    draw.py                              all sections
+    draw.py <picture.png> x y z tall fx fy fz    a picture of the wires in the pale arm: where it looks, how much of the arm it shows from top to bottom in mm, and from which side
+"""
+from __future__ import annotations
+import hashlib, json, math, re, sys
+import numpy as np
+import lay
+
+# the sections, each up to the middle of the next joint's bore: its file, what it stands on in arm/bought.toml, and where a wire leaves it: a place in that bore and the bore's direction
+SECTIONS = [("base", "bench", (0, 0, 134), (0, 0, 1)), ("shoulder-bracket", "J1", (0, 41.5, 191), (0, 1, 0)), ("upper-arm", "J2", (300, 48.5, 191), (0, -1, 0)), ("forearm", "J3", (491.5, 0, 191), (1, 0, 0)),
+            ("wrist-bracket-1", "J4", (552, -45.5, 191), (0, 1, 0)), ("wrist-bracket-2", "J5", (630, 0, 191), (1, 0, 0)), ("tool-flange", "J6", None, None)]
+
+
+EVERY = (25.0, 15.0)                    # one circle of a wire after so many degrees of bend, or so many mm
+
+
+def cut(line):
+    """A wire's line in pieces, by section: [(section, its points)]."""
+    out, here, start = [], None, 0; at = []
+    for k, (_, _, p, e) in enumerate(SECTIONS[:-1]):
+        d = (line - p) @ np.array(e, float); near = np.linalg.norm(line - p - d[:, None] * e, axis=1) < 12
+        at += [(i, k, d[i] < 0) for i in np.flatnonzero((d[:-1] < 0) != (d[1:] < 0)) if near[i]]
+    for i, k, on in sorted(at):
+        here = k if on else k + 1; out.append((here, line[start:i + 1])); start = i; here = k + 1 if on else k
+    return out + [(here, line[start:])]
+
+
+def begins(on):
+    """The section of a cable that passes no joint."""
+    return next(k for k, s in enumerate(SECTIONS) if s[1] == on)
+
+
+def solid(points, thick):
+    """A round wire along these points: one smooth face of circles, close together where it bends, and its two ends. (The kernel's own sweep, OCP 7.9, crashes on some of these lines.)"""
+    from scipy.interpolate import CubicSpline, make_interp_spline
+    from scipy.ndimage import gaussian_filter1d, maximum_filter1d
+    from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeEdge, BRepBuilderAPI_MakeFace, BRepBuilderAPI_MakeSolid, BRepBuilderAPI_MakeWire, BRepBuilderAPI_Sewing
+    from OCP.collections import Array1_double, Array1_int, Array2_double, Array2_gp_Pnt
+    from OCP.Geom import Geom_BSplineSurface
+    from OCP.gp import gp_Ax2, gp_Circ, gp_Dir, gp_Pnt
+    from OCP.TopoDS import TopoDS
+    points = np.asarray(points, float); far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(points, axis=0), axis=1))]
+    line = CubicSpline(far, points); fine = np.linspace(0, far[-1], max(20, int(far[-1] * 2))); e = line(fine, 1)
+    e /= np.linalg.norm(e, axis=1)[:, None]
+    # circles for each mm
+    turn = np.arccos(np.clip((e[1:] * e[:-1]).sum(1), -1, 1)) / np.diff(fine)
+    dense = gaussian_filter1d(maximum_filter1d(turn, 9), 8, mode="nearest") / math.radians(EVERY[0]) + 1 / EVERY[1]
+    count = np.r_[0, np.cumsum(dense * np.diff(fine))]; n = max(5, int(math.ceil(count[-1])) + 1)
+    at = np.interp(np.linspace(0, count[-1], n), count, fine)
+    p, e = line(at), line(at, 1); e /= np.linalg.norm(e, axis=1)[:, None]
+    u = lay.unit(np.cross(e[0], np.eye(3)[np.abs(e[0]).argmin()])); rows = []
+    for q, w in zip(p, e):                  # each circle is turned as little as can be against the one before
+        u = lay.unit(u - (u @ w) * w); v = np.cross(w, u)
+        rows.append([q + thick / 2 * (math.cos(a) * u + math.sin(a) * v) * (1 if i % 2 == 0 else math.sqrt(2)) for i, a in enumerate(np.arange(9) * math.pi / 4)])
+    k = 3; net = make_interp_spline(at, np.array(rows).reshape(n, -1), k=k); knots, net = net.t, net.c.reshape(n, 9, 3)
+    P, W = Array2_gp_Pnt(1, n, 1, 9), Array2_double(1, n, 1, 9)
+    for i in range(n):
+        for j in range(9): P.SetValue(i + 1, j + 1, gp_Pnt(*map(float, net[i, j]))); W.SetValue(i + 1, j + 1, 1.0 if j % 2 == 0 else math.sqrt(.5))
+    def filled(kind, values):
+        out = kind(1, len(values)); [out.SetValue(i + 1, x) for i, x in enumerate(values)]; return out
+    ks, times = np.unique(knots, return_counts=True)
+    around = Geom_BSplineSurface(P, W, filled(Array1_double, [float(x) for x in ks]), filled(Array1_double, [0.0, .25, .5, .75, 1.0]), filled(Array1_int, [int(x) for x in times]), filled(Array1_int, [3, 2, 2, 2, 3]), k, 2, False, False)
+    sew = BRepBuilderAPI_Sewing(.01); side = BRepBuilderAPI_MakeFace(around, 1e-6); sew.Add(side.Face()); keep = []
+    for q, w in ((p[0], -e[0]), (p[-1], e[-1])):
+        edge = BRepBuilderAPI_MakeEdge(gp_Circ(gp_Ax2(gp_Pnt(*map(float, q)), gp_Dir(*map(float, w))), thick / 2))
+        wire = BRepBuilderAPI_MakeWire(edge.Edge()); end = BRepBuilderAPI_MakeFace(wire.Wire()); sew.Add(end.Face())
+        keep += [edge, wire, end]
+    sew.Perform(); made = BRepBuilderAPI_MakeSolid(TopoDS.Shell(sew.SewedShape())); out = made.Solid()
+    out = out if volume(out) > 0 else TopoDS.Solid(out.Reversed())
+    want = math.pi * thick ** 2 / 4 * np.linalg.norm(np.diff(points, axis=0), axis=1).sum()
+    if abs(volume(out) / want - 1) > .01: raise SystemExit(f"the wire of {thick} mm from {points[0].round()} to {points[-1].round()} holds {want:.1f} mm3, its solid {volume(out):.1f}")
+    return out
+
+
+def volume(shape):
+    """mm3; less than nothing where a solid is inside out."""
+    from OCP.BRepGProp import BRepGProp
+    from OCP.GProp import GProp_GProps
+    g = GProp_GProps(); BRepGProp.VolumeProperties_s(shape, g, 1e-5); return g.Mass()
+
+
+def write(name, solids):
+    """[(name, colour, solid)] as one STEP file."""
+    from OCP.Interface import Interface_Static
+    from OCP.Quantity import Quantity_Color, Quantity_TOC_sRGB
+    from OCP.STEPCAFControl import STEPCAFControl_Writer
+    from OCP.STEPControl import STEPControl_AsIs
+    from OCP.TCollection import TCollection_ExtendedString
+    from OCP.TDataStd import TDataStd_Name
+    from OCP.TDocStd import TDocStd_Document
+    from OCP.XCAFDoc import XCAFDoc_ColorSurf, XCAFDoc_DocumentTool
+    doc = TDocStd_Document(TCollection_ExtendedString("XmlOcaf"))
+    shapes, colours = XCAFDoc_DocumentTool.ShapeTool_s(doc.Main()), XCAFDoc_DocumentTool.ColorTool_s(doc.Main())
+    for title, colour, s in solids:
+        label = shapes.AddShape(s, False); TDataStd_Name.Set_s(label, TCollection_ExtendedString(title))
+        colours.SetColor(label, Quantity_Color(*(c / 255 for c in colour), Quantity_TOC_sRGB), XCAFDoc_ColorSurf)
+    to = lay.HERE / f"{name}.step"; w = STEPCAFControl_Writer(); w.SetColorMode(True); w.SetNameMode(True)
+    w.Transfer(doc, STEPControl_AsIs); w.Write(str(to))
+    # no date, and which wires it is of
+    text = to.read_bytes().decode("utf-8", "replace")
+    text = re.sub(r"FILE_NAME\([^;]*;", f"FILE_NAME('{name}','{of_these()}',(''),(''),'','','');", text, count=1)
+    to.write_bytes(text.encode("utf-8"))
+
+
+def of_these():
+    """Says in a STEP file which wires it was made of: a sum over laid.json."""
+    return hashlib.sha256((lay.HERE / "laid.json").read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:16]
+
+
+def stale():
+    return [f"{n}.step is not of the wires in laid.json: run Hardware/cables/draw.py" for n, *_ in SECTIONS if not (f := lay.HERE / f"{n}.step").exists() or of_these().encode() not in f.read_bytes()[:2000]]
+
+
+def main():
+    laid, by = json.loads((lay.HERE / "laid.json").read_text(encoding="utf-8")), {k: [] for k in range(len(SECTIONS))}
+    first = {s["cable"]: s["way"][0][1] for s in lay.ropes()}
+    for n, c in laid.items():
+        colour = lay.H.SHADE[lay.H.harness()[n]["drawn"]]
+        for w in c["wires"]:
+            for k, line in cut(lay.curve(w["way"])[0][::2]):
+                k = begins(first[n]) if k is None else k
+                by[k].append((n + (", way not final" if "not final" in c else ""), colour, solid(line, w["thick"])))
+    for (name, *_), k in zip(SECTIONS, by): write(name, by[k]); print(f"{name}.step: {len(by[k])} wires, {(lay.HERE / f'{name}.step').stat().st_size / 1e6:.1f} MB")
+
+
+if __name__ == "__main__":
+    main()

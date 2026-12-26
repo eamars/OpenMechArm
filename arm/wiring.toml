@@ -17,6 +17,17 @@ tails = 50.0                # and at an end whose place is not: the bench, the f
 # Which places: `socket` = the joints' plugs of this sort, on from the second one; `boards` = our boards at the joints; an earth lug on each part.
 # A line that goes on past its last stretch, or passes no joint at all, says where to and along what, by names in arm/bought.toml: a wire's own length counts, or a box's longest side.
 
+# ---- how tightly a wire may bend where it is laid for good and does not move, by its skin: the radius of its middle line in times its own thickness. `asks` is what a maker of such
+# wire asks for: it is laid so wherever there is room. `least`: tighter than this the check of the laid cables fails (Hardware/cables/check.py)
+[bend.silicone]                         # asks: Lapp, OELFLEX HEAT 180 SiF, single core laid for good. least: NASA-STD-8739.4A, table 7-1, a harness of wires of 10 AWG or thinner
+asks = 6.0
+least = 3.0
+[bend.teflon]                           # asks: Alpha Wire 5852, 28 AWG. least: as above
+asks = 10.0
+least = 3.0
+[bend.USB]                              # a camera's own cable. Lynxeo, USB 2.0 cable of 3.5 mm, laid for good
+asks = 5.0
+least = 5.0
 # ---- wire. copper mm2, outside mm, strand = one strand's diameter, mm (decides how long it survives twisting)
 [kind."16 AWG soft"]        # silicone, 252 strands (sellers' lists)
 copper = 1.27
