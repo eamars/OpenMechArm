@@ -152,6 +152,12 @@ def off_and_turned():
     there_and_back("touch probe", off=(0.7, -0.7, 0.3), turned=0.8)
 
 
+def off_and_too_low():
+    """Where J6's press on the shut ring moves the wrist the furthest: the flange's rests have to pass the studs, and the gripper's plug the mouth's side."""
+    for name, off in (("hotend", (-0.7, -0.7, -0.5)), ("hotend", (0, -1, -0.5)), ("hotend", (0.7, 0.7, 0.7)), ("gripper", (1, 0, -0.5)), ("gripper", (0, -1, -0.5))):
+        there_and_back(name, off=off)
+
+
 # ---- when something is wrong
 def begins_again(there, name):
     """What a new change says to how the arm was left."""
@@ -507,8 +513,8 @@ def lever_on_a_stud():
     """A little further, and a lever end comes down on a stud."""
     there, its, seen, lands = at_the_studs(True, 1.75, 0.8)
     say(lands > 0 and its.done and lies_there(there) and at_rest(there), f"its holder 1.75 mm off that way and turned by 0.8 degrees: a lever end comes down on a stud with {lands:.0f} N, J6's first press takes it off there, and the hotend is left in its holder{'' if its.done else '. ' + its.failed}")
-    there, its, seen, lands = at_the_studs(False, 1.75, 0.8)
-    say(lands > 0 and "something is in the way 4 mm over" in its.failed and at_rest(there) and lies_there(there), f"taking it from there, a lever end comes down on a stud with {lands:.0f} N: {its.failed}")
+    there, its, seen, lands = at_the_studs(False, 2.0, 0.8)
+    say(lands > 0 and "something is in the way 4 mm over" in its.failed and at_rest(there) and lies_there(there), f"taking it with its holder 2 mm off that way, a lever end comes down on a stud with {lands:.0f} N: {its.failed}")
 
 
 def too_far_off():
@@ -1046,7 +1052,7 @@ def until_done(there, most=20.0):
     there.arm.clock.run(0.05)
 
 
-CHECKS = [straight, off_sideways, off_and_turned, up_to_the_studs, ring_jams, shut_means_latched, reads_the_switch, set_blindly, slips_later, only_the_band, heads_on_the_edge, jams_at_a_turned_holder, shuts_at_any_holder, leads_out_only_shut, leads_out_without_it, on_and_in_its_seats, on_and_on_the_edge, on_and_on_the_edge_said_right, felt_once_is_enough, trusts_the_switch, stays_jammed, ring_not_quite_open, caught_head, ends_hardly_short, caught_and_stopped, caught_and_jammed, takes_any_end, no_end, nobody_in, something_in_the_way, ring_half_shut, lever_on_a_stud, too_far_off, knocked_as_it_waits, chip_in_the_recess, another_lies_there, wrong_tool, hangs_on, switch_sticks, switch_never_shuts, too_hot, no_power, cut_off, stopped_on_the_way,
+CHECKS = [straight, off_sideways, off_and_turned, off_and_too_low, up_to_the_studs, ring_jams, shut_means_latched, reads_the_switch, set_blindly, slips_later, only_the_band, heads_on_the_edge, jams_at_a_turned_holder, shuts_at_any_holder, leads_out_only_shut, leads_out_without_it, on_and_in_its_seats, on_and_on_the_edge, on_and_on_the_edge_said_right, felt_once_is_enough, trusts_the_switch, stays_jammed, ring_not_quite_open, caught_head, ends_hardly_short, caught_and_stopped, caught_and_jammed, takes_any_end, no_end, nobody_in, something_in_the_way, ring_half_shut, lever_on_a_stud, too_far_off, knocked_as_it_waits, chip_in_the_recess, another_lies_there, wrong_tool, hangs_on, switch_sticks, switch_never_shuts, too_hot, no_power, cut_off, stopped_on_the_way,
           led_out_taking, led_out_putting_back, out_from_each_degree_straight, out_from_each_degree_turned, out_from_each_degree_turned_back, out_from_each_degree_at_the_probe, out_with_no_tool_seated, out_when_the_tool_vanished,
           trusts_where_the_switch_is, power_dies_taking, power_dies_putting_back, power_fails, board_at_a_holder, not_a_holder, ends_at_the_probe]
 
