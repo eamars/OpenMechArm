@@ -5,6 +5,7 @@
 #   [[socket]]  every sort of socket: what its pins carry, and what happens when a plug is missing or in the wrong one.
 #               single = its wires go on one by one, and what keeps them from being changed over. labels = what a person reads at each place, where that is
 #               more than what it carries. either = pairs that read the same because it does not matter which wire goes on which
+#   [printed]   the words beside each socket, lug and hole of our boards
 #   [thing]     what stands in the arm and on the bench, and which sockets it has
 #   [stands]    on which part of the arm each of them stands
 #   [[cable]]   from which pin of what to which pin of what
@@ -358,15 +359,15 @@ single = "the names are printed beside the holes. Changed over, that camera send
 [[socket]]
 name = "48 V lugs"
 on = ["t-board J6", "t-board J7", "t-board J8", "t-board J9", "t-board J10", "t-board J11", "forearm-board J1", "forearm-board J2", "forearm-board J3", "forearm-board J4", "forearm-board J5", "forearm-board J6"]
-single = "red on the three marked +, black on the three marked -; and before the first 48 V a meter from the trunk's two ends at the power box to the two pins of every joint's power plug"
+single = "red on those marked +, black on those marked -. On a T board the wire that brings the 48 V goes on the + that also says in: on another + nothing breaks, but the board counts the amps wrongly. And before the first 48 V a meter from the trunk's two ends at the power box to the two pins of every joint's power plug"
 [[socket]]
 name = "contact block's wires"
 on = ["contact-block J1", "contact-block J2", "contact-block J3", "contact-block J4", "contact-block J5", "contact-block J6", "contact-block J7", "contact-block J8", "contact-block J9", "contact-block J10", "contact-block J11", "contact-block J12", "contact-block J13"]
-single = "each hole's name is printed beside it, and each wire has its colour; and before the first tool goes on, a meter from each contact to its pin in the plugs at the forearm board"
+single = "each hole's letter is printed beside it, and each wire has its colour; and before the first tool goes on, a meter from each contact to its pin in the plugs at the forearm board"
 [[socket]]
 name = "pad board's wires"
 on = ["pad-board J1", "pad-board J2", "pad-board J3", "pad-board J4", "pad-board J5", "pad-board J6", "pad-board J7", "pad-board J8", "pad-board J9", "pad-board J10", "pad-board J11", "pad-board J12", "pad-board J13", "pad-board J14", "pad-board JP2"]
-single = "each hole's name is printed beside it; and before the tool is used, a meter from each pad to its pin in the plugs on the tool"
+single = "each hole's letter is printed beside it; and before the tool is used, a meter from each pad to its pin in the plugs on the tool"
 [[socket]]
 name = "converter board's wires"
 on = ["converter-board J1", "converter-board J2", "converter-board J3", "converter-board J4", "converter-board J5", "converter-board J6", "converter-board J7"]
@@ -465,6 +466,7 @@ name = "lock switch"                    # C and NO; on NC the arm would take an 
 plug = "soldered"
 pins = ["tool present", "lock switch, behind it"]
 labels = ["C", "NO"]
+either = [[1, 2]]
 single = "changed over nothing happens. A wire on NC instead shows as soon as the ring is opened: the meter tries it, open and shut"
 [[socket]]
 name = "temperature sensors and fan"    # a pair each, their own wires crimped into the board's plug
@@ -507,6 +509,20 @@ name = "earth lug"                      # one on every link and on every tool pl
 plug = "lug in metal"
 pins = ["earth"]
 single = "green, and measured to the bare metal"
+
+# What is printed on our boards beside each place for a wire, or for a module's USB plug. Two words in brackets stand apart. The names in the KiCad files are hidden on the board and say
+# more than the print. arm/cables.py looks each word up on its board. An arrow in the print (^ < >) is left out here: it points to the socket.
+# On the T board each name stands to the right of its socket, seen with the plugs at the top
+[printed]
+"t-board" = { J1 = "CAN in", J2 = "CAN on", J3 = "LEDs", J4 = "fan, NTC", J5 = "camera", J6 = ["+", "in"], J7 = "+", J8 = "+", J9 = "-", J10 = "-", J11 = "-" }
+"forearm-board" = { J1 = "+ trunk", J2 = "+ wrist, 2 lugs", J3 = "+ converter", J4 = "- trunk", J5 = "- wrist, 2 lugs", J6 = "- converter", J8 = "converter 24 V", J9 = "tool 24 V", J10 = "CAN C", J11 = "tool", J12 = "fan, heat", J13 = "lights", J14 = "camera" }
+"control" = { J1 = "9 to 20 V", J2 = "Jetson, serial", J3 = "lights", J4 = "triggers", J5 = "power box", J6 = "CAN A", J7 = "CAN B", J8 = "CAN C", J9 = "debug first", J10 = "debug watch", "watch's USB" = "watch, USB to the Jetson", "first processor's USB" = "first" }
+"converter-board" = { J1 = "48 V +", J2 = "48 V 0", J3 = "24 V +", J4 = "24 V +", J5 = "24 V 0", J6 = "24 V 0", J7 = "run" }
+"contact-block" = { J1 = "+", J2 = "+", J3 = "-", J4 = "-", J5 = "E", J6 = "H", J7 = "L", J8 = "Z", J9 = "P", J10 = "1", J11 = "2", J12 = "SW", J13 = "SW" }
+"pad-board" = { J1 = "+", J2 = "+", J3 = "-", J4 = "-", J5 = "E", J6 = "H", J7 = "L", J8 = "Z", J9 = "1", J10 = "2", J11 = "H", J12 = "L", J13 = "+.2A", J14 = "-", JP1 = "A", JP2 = "B" }
+"gripper-board" = { J1 = ["+", "-", "H", "L"] }
+"hotend-board" = { J1 = "24 V, CAN", J2 = "motor", J3 = "heater", J4 = "fans, sensor" }
+"light-piece" = { J1 = "in", J2 = "out" }
 
 # Would do harm, and is left as it is. why = what keeps the two from meeting, or why the harm is small
 [[excused]]

@@ -8,7 +8,7 @@ Run:  python arm/cables.py          the checks, one line each
       python arm/cables.py plugs    every plug in every socket it fits, and what happens then
 
 Looked at: that both ends of every wire exist, on a pin that nobody else has; that it joins like to like, and never the Jetson's side to the arm's;
-that a person can tell its wires' places apart by what is written there; that every socket and every pin of our boards and of the joints has its wire,
+that a person can tell the places on each thing apart by what is written there, and that the words are really printed on our boards; that every socket and every pin of our boards and of the joints has its wire,
 or a word on why it has none; that
 arm/wiring.toml, which has the wires that pass a joint, says the same: the same number, between the same parts of the arm, the
 same sort of signal; and that BOM.csv has each of those wires in its colour, as many metres as are cut.
@@ -23,6 +23,7 @@ import sys
 import tomllib
 from functools import lru_cache
 from itertools import combinations
+from math import dist
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -39,7 +40,7 @@ def load(folder=HERE):
 
 @lru_cache
 def on_boards():
-    """Every place for a wire on our own boards: {"t-board J1": (kind, [the net on each pin], what is printed beside it)}."""
+    """Every place for a wire on our own boards: {"t-board J1": (kind, [the net on each pin], (x, y))}."""
     out = {}
     for path in sorted((HERE.parent / "Hardware" / "boards").glob("*/*.kicad_pcb")):
         for name, body in re.findall(r'\n\t\(footprint "([^"]+)"(.*?)\n\t\)', path.read_text(encoding="utf-8"), re.S):
@@ -47,8 +48,44 @@ def on_boards():
             pins = dict(re.findall(r'\(pad "(\d+)" .*?\(net "([^"]*)"\)', body, re.S))
             kind = next((k for start, k in KINDS.items() if name.split(":")[-1].startswith(start)), None)
             if pins and (kind or re.fullmatch(r"J\d+", label)):
-                out[f"{path.stem} {label}"] = (kind, [pins[str(i + 1)].lstrip("/") for i in range(len(pins))], re.search(r'"Value" "([^"]*)"', body)[1])
+                out[f"{path.stem} {label}"] = (kind, [pins[str(i + 1)].lstrip("/") for i in range(len(pins))], tuple(map(float, re.search(r"\n\t\t\(at ([-\d.]+) ([-\d.]+)", body).groups())))
     return out
+
+
+@lru_cache
+def on_print():
+    """What is printed on each of our own boards, without arrows: {"t-board": {"CAN in": [(x, y), ...]}}."""
+    out = {}
+    for path in sorted((HERE.parent / "Hardware" / "boards").glob("*/*.kicad_pcb")):
+        for words, x, y in re.findall(r'\n\t\(gr_text "([^"]*)"\n\t\t\(at ([-\d.]+) ([-\d.]+)[^\n]*\n\t\t\(layer "[FB]\.SilkS', path.read_text(encoding="utf-8")):
+            out.setdefault(path.stem, {}).setdefault(words.strip(" ^<>"), []).append((float(x), float(y)))
+    return out
+
+
+def printed(text, board, place):
+    """The words printed beside a place for a wire on one of our boards; [] where there are none."""
+    words = text["printed"].get(board, {}).get(place, [])
+    return [words] if isinstance(words, str) else words
+
+
+def print_fits(text, say):
+    """Is every word there, and beside the right socket? The nearest word may be the next socket's, so: no two sockets may lie closer to each other's words than to their own."""
+    for board, places_ in text["printed"].items():
+        there, far = on_print().get(board, {}), {}
+        for place in places_:
+            words, at = printed(text, board, place), on_boards().get(f"{board} {place}")
+            for w in words:
+                if w not in there:
+                    say(False, "print", f"{board} {place}: \"{w}\" is not printed on that board")
+            if at and all(w in there for w in words):
+                far[place] = lambda words, at=at[2]: sum(min(dist(at, p) for p in there[w]) for w in words) / len(words)
+        for p, q in combinations(far, 2):
+            a, b = printed(text, board, p), printed(text, board, q)
+            if a != b and far[p](b) + far[q](a) < far[p](a) + far[q](b):
+                say(False, "print", f"{board}: {p} and {q} lie closer to each other's words than to their own, \"{' '.join(a)}\" and \"{' '.join(b)}\"")
+    for at in on_boards():
+        if re.search(r" J\d", at) and not printed(text, *at.split()):
+            say(False, "print", f"{at}: nobody has said what is printed beside it")
 
 
 def sorts(text, say):
@@ -117,31 +154,40 @@ def pin(there, thing, at):
 def reads(text, there, thing, at):
     """What a person reads where a wire ends: (at which plug, or "" where the wires go on one by one, what tells this wire's place there)"""
     (place, number, _), board = pin(there, thing, at), text["thing"].get(thing, {}).get("board")
-    s, printed = next(s for s in text["socket"] if s["name"] == there[thing][place][0]), on_boards().get(f"{board} {place}", ("", [], ""))[2]
+    s, words = next(s for s in text["socket"] if s["name"] == there[thing][place][0]), " ".join(printed(text, board, place))
     if "single" in s:
-        return "", printed or dict(enumerate(s.get("labels", s["pins"]), 1)).get(number, "")
-    return printed or place, f"pin {number}"
+        return "", words or dict(enumerate(s.get("labels", s.get("pins", [])), 1)).get(number, "")
+    return words or place, f"pin {number}"
 
 
-def alike(text, c, there):
-    """[(thing, what is written there, the two places)]: where two wires of a cable end on places that read the same, and it matters which goes where. It does not where our board joins the
-    two, or where the wires' other ends, or these, may go either way round (`either` in cables.toml)."""
-    ends = [(i, thing, pin(there, thing, w[side])[:2], reads(text, there, thing, w[side])) for side, thing in enumerate(c["ends"]) for i, w in enumerate(c["wires"])]
+def alike(text, there):
+    """[(thing, what is written there, the two places, the cables there)]: where two wires end on places of a thing that read the same, and it matters which goes where. It does not where our
+    board joins the two, or where the two wires of a cable may go either way round at one of its ends (`either` in cables.toml)."""
+    ends, out = {}, []
+    for c in text["cable"]:
+        for side, thing in enumerate(c["ends"]):
+            for i, w in enumerate(c["wires"]):
+                if not isinstance(p := pin(there, thing, w[side]), str):
+                    ends.setdefault((thing, reads(text, there, thing, w[side])), {}).setdefault(p[:2], (c, i))
 
     def joined(thing, spots):
-        nets = {on_boards()[at][1][n - 1] if (at := f"{text['thing'].get(thing, {}).get('board')} {place}") in on_boards() else (place, n) for place, n in spots}
-        return len(nets) == 1
+        copper = [on_boards().get(f"{text['thing'].get(thing, {}).get('board')} {place}") for place, _ in spots]
+        return all(copper) and len({nets[1][n - 1] for nets, (_, n) in zip(copper, spots)}) == 1
 
-    def either(i, j):
+    def either(c, i, j):
         for side, thing in enumerate(c["ends"]):
-            (p, m, _), (q, n, _) = (pin(there, thing, c["wires"][k][side]) for k in (i, j))
-            s = next(s for s in text["socket"] if s["name"] == there[thing][p][0])
-            if p == q and sorted((m, n)) in s.get("either", []):
-                return True
+            p, q = (pin(there, thing, c["wires"][k][side]) for k in (i, j))
+            if not isinstance(p, str) and not isinstance(q, str) and p[0] == q[0]:
+                s = next(s for s in text["socket"] if s["name"] == there[thing][p[0]][0])
+                if sorted((p[1], q[1])) in s.get("either", []):
+                    return True
         return False
 
-    return [(thing, " ".join(filter(None, seen)), sorted({f"{p[0]}.{p[1]}", f"{q[0]}.{q[1]}"})) for (i, thing, p, seen), (j, other, q, sees) in combinations(ends, 2)
-            if thing == other and p != q and seen == sees and not joined(thing, (p, q)) and not (i != j and either(i, j))]
+    for (thing, seen), spots in ends.items():
+        for (p, (c, i)), (q, (d, j)) in combinations(spots.items(), 2):
+            if not joined(thing, (p, q)) and not (c is d and either(c, i, j)):
+                out.append((thing, " ".join(filter(None, seen)), [f"{at}.{n}" for at, n in (p, q)], list(dict.fromkeys((c["name"], d["name"])))))
+    return out
 
 
 def sort_by_pins(c, there, sorts):
@@ -179,12 +225,11 @@ def check(folder=HERE):
     side = {s["name"]: s.get("side") for s in text["socket"]}
     taken, runs = {}, {}
     for c in text["cable"]:
-        (a, b), lost = c["ends"], False
+        a, b = c["ends"]
         for x, y in c["wires"]:
             p, q = pin(there, a, x), pin(there, b, y)
             for wrong in (p, q):
                 if isinstance(wrong, str):
-                    lost = True
                     say(False, "ends on nothing", f"{c['name']}: {wrong}")
             if isinstance(p, str) or isinstance(q, str):
                 continue
@@ -196,8 +241,6 @@ def check(folder=HERE):
                 say(False, "joins the sides", f"{c['name']}: of {a} {x} and {b} {y} one is the Jetson's side, the other the arm's")
             for thing, (place, number, _) in ((a, p), (b, q)):
                 taken.setdefault((thing, place, number), []).append(c)
-        for thing, what, spots in alike(text, c, there) if not lost else ():
-            say(False, "reads the same", f"{c['name']}: at the {thing}, {' and '.join(spots)} both read \"{what}\", and nobody can tell which wire goes where")
         parts = [stands(text, n) for n in (a, b)]
         for thing, part in zip((a, b), parts):
             if not part:
@@ -212,6 +255,9 @@ def check(folder=HERE):
         if len(cables) > 1 and not all("forks" in c for c in cables) and there[thing][place][0] != "earth lug":
             say(False, "two on one pin", f"{thing}, {place}, pin {number}: {', '.join(dict.fromkeys(c['name'] for c in cables))}")
 
+    print_fits(text, say)
+    for thing, what, spots, names in alike(text, there):
+        say(False, "reads the same", f"{thing}: {' and '.join(spots)} both read \"{what}\", and nobody can tell which wire goes where: {', '.join(names)}")
     free = set()
     for f in text["free"]:
         for thing in [f["at"]] if isinstance(f["at"], str) else f["at"]:

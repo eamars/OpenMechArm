@@ -8,7 +8,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 
 | Place | Wires |
 |---|---|
-| Six M3 terminals for ring lugs | plus in, on, to the joint; minus in, on, to the joint. 16 AWG, at one long edge |
+| Six M3 terminals for ring lugs | plus in, on, to the joint; minus in, on, to the joint. 16 AWG, at one long edge. **The wire that brings the 48 V goes on the outermost plus, with "in" printed beside it,** as the amps are measured behind it. The other two plus are one copper, and so are the three minus: any of them |
 | Plug, 5 pins | CAN C in, a pair; and a resistor in the plug that says which joint this is: 22 kΩ at J1, 68 at J2, 220 at J3 |
 | Plug, 3 pins | CAN C on, a pair |
 | Small plug, 4 pins | lights: 5 V, zero, clock, data |
