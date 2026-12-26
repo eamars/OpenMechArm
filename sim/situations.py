@@ -51,7 +51,7 @@ def with_a_wrong_zero(zero=-18.0, pose=(0.0, -40.0, 75.0, 0.0, 40.0, 0.0)):
     return heard(arm, board)
 
 
-def taking(name="hotend", says="shutting the hotend's lock ring", after=1.1):
+def taking(name="hotend", says="shutting the hotend's lock ring", after=2.05):
     """The arm, the holder and the tool (holders.AtHolder) after somebody has stopped it on its way to take the tool, its lock ring half turned."""
     import change
     from holders import AtHolder

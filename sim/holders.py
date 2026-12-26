@@ -10,7 +10,7 @@
     there.jam(-15.0)                            something in the ring's way: it turns no further than this, degrees from locked, from where it is now; None = it is free again
     there.studs(False)                          the holder's studs do not hold the ring any more
     there.sticks = True                         the tool stays on the flange although its ring is open
-    there.catches = 0                           one of its three heads does, and it hangs there
+    there.catches = 0                           this one of its three heads stays caught in a ring that is not quite open, and the tool hangs there
     there.calls = "gripper"                     the wire that tells names another tool than this one
     there.switch = False                        the switch under the ring never shuts. One that is stuck shut: board.own.mount.stuck
     there.lies                                  mm over the bench: the tool's place when it is in its holder, by its own frame
@@ -47,6 +47,7 @@ from control_board import Board  # noqa: E402
 
 HEADS_IN = -22.0                # degrees from locked: there the ring's ramps begin, and it pulls at the heads (CAD/dims.py, RING_WAY)
 HEADS_FREE = -dims.MOUNT_TURN + math.degrees((dims.STUD_WAY - dims.STUD_HEAD) / 2 / dims.MOUNT_AT)       # as it opens, the heads can leave it only from here on
+ALL_FREE = -dims.MOUNT_TURN + 0.6       # from here on none of the three is held, however the parts came out within their tolerances (docs/mechanics.md, "Changing tools")
 HEADS_SEAT = dims.FLANGE + dims.MOUNT_GAP - dims.STUD_LONG             # mm over J6's output, where they bear on the ring
 FACE_UP = dims.FLANGE + dims.MOUNT_GAP          # mm over J6's output: the tool face
 HEADS_MEET = dims.STUD_HEAD_HIGH + dims.RING - dims.RING_SEAT           # mm over its seat a tool's heads meet a ring that is not open
@@ -256,7 +257,7 @@ class AtHolder:
         elif not self.locked and ring > HEADS_IN and gap < WIRE and beside < 1.0:
             self.locked = True
         self.data.eq_active[self.lock] = self.locked
-        self.data.eq_active[self.one] = caught = self.catches is not None and not self.locked and (gap < WIRE or bool(self.data.eq_active[self.one]))
+        self.data.eq_active[self.one] = caught = self.catches is not None and not self.locked and ring > ALL_FREE and (gap < WIRE or bool(self.data.eq_active[self.one]))
         if caught:                                              # both bodies have the arm's own frame, so the head has one place in both
             self.model.eq_data[self.one, :6] = np.tile(np.array(mounts.on_flange(dims.MOUNT_AT, dims.MOUNT_STUDS[self.catches], HEADS_SEAT)) / 1000, 2)
         self.model.geom_pos[self.shut] = AWAY if self.locked or ring < HEADS_FREE or gap < HEADS_MEET - 2.0 else self.front

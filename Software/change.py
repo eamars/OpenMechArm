@@ -37,6 +37,10 @@ J6 = 5
 TURN, PLAY = dims.MOUNT_TURN, tool_change.play()        # degrees of the ring from open to locked; and of J6 until a lever end has reached its stud
 ASKEW = 0.8                     # degrees a holder may stand turned, and so much sooner or later J6 feels the ring's end there. Where it stands sideways does not matter: a lever end on each side
 EARLY, LATE = 2.0, 5.0          # degrees the ring's end may come earlier as it opens, and later both ways, than as drawn: a holder stands up to that askew, and all of it gives
+WAY = TURN + np.degrees((dims.RING_NECK - dims.STUD) / 2 / dims.MOUNT_AT) + 2 * PLAY + 0.7      # degrees J6 goes from the one felt end of the ring to the other. However a holder stands, it moves both alike.
+#                                 The ring goes a little past locked, until its slots' ends meet the screws' necks; and 0.7 is what arm, holder and ring give (sim/change_check.py), to be measured
+CLEAR = 0.5                     # degrees short of its end an open ring may stop: up to 0.6 all three heads are free, and from 1 on it may hold one of them (docs/mechanics.md)
+DROPS = 5.0                     # degrees before the ring is open its ramps end (CAD/dims.py, RING_WAY): from there on a head may be free, and the tool have dropped on that side
 NEXT, LOOK = 15.0, 3.0          # mm over a waiting tool: down to here the arm goes fast, and from here on it feels for the tool; and so far up it looks whether the tool stayed
 FEELS, BESIDE = 8.0, 1.5        # mm/s as it feels for the tool, and how far above and below its place it may be: a holder stands up to 1 mm off
 WIRE = 0.9                      # mm before the tool sits, the pin that tells of it touches (Hardware/boards/contact-block)
@@ -86,7 +90,7 @@ def every_cycle(motion):
 class Change(Steps):
     def __init__(self, link, wants):
         super().__init__(link)
-        self.wants, self._rooms, self._at = wants, {}, None     # _at: the tool at whose holder the arm stands, once it touches there
+        self.wants, self._rooms, self._at, self._sure = wants, {}, None, True     # _at: the tool at whose holder the arm stands, once it touches there. _sure: that an opened ring is quite open
         self._steps = self._whole()
 
     # ---- one thing at a time
@@ -124,14 +128,28 @@ class Change(Steps):
         """J6 turns the flange against the ring until it feels the ring's end: way = 1 opens it, -1 shuts it. Says how much further than `far` that was from self._began, or None when
         no end came. stuck: it got stuck on its way the other way round."""
         if stuck:                                               # it may still press, and would feel an end at once
-            easy = self._stands()
-            easy[J6] += way * PLAY + self._is_at()[J6] - easy[J6]
-            yield from self._go(Motion(self._stands(), 0).joints(easy))
+            yield from self._ease(self._is_at()[J6] + way * PLAY)
         begins = self._stands()
         to = begins.copy()
         to[J6] = self._began + way * (2 * PLAY + LATE + far)
         yield from self._go(Motion(begins, 0).joints(to, seconds=1.875 * abs(to[J6] - begins[J6]) / MOVE["ring"]), until="ring")
         return None if self.link.touched is None else way * (self.link.touched[J6] - self._began) - far
+
+    def _ease(self, to):
+        """J6 alone, away from what it presses against, to where the lever ends are free."""
+        easy = self._stands()
+        easy[J6] = to
+        yield from self._go(Motion(self._stands(), 0).joints(easy))
+
+    def _first(self, way):
+        """The end the ring stands at already, by J6 pressing it there: as _turn. Afterwards J6 is free."""
+        far = yield from self._turn(way)
+        yield from self._back(way, self._began)
+        return far
+
+    def _back(self, way, free):
+        """J6 back from an end, after a turn this way, to where it is known to be free; or by the air, if the ring stopped before that."""
+        yield from self._ease(way * min(way * self._is_at()[J6] - PLAY, way * free))
 
     def _is_shut(self, tool, turned):
         """The one test for a shut ring, for whoever is about to carry a tool away: its end was felt, and so far on that the screws' heads are in their seats. Those are 2 degrees long, and
@@ -154,26 +172,74 @@ class Change(Steps):
 
     def _lock(self, way, tool, began=None):
         """Opens or shuts the ring, or leaves it as it was and says why not: "" when all is well. began = where J6 stood before anything was turned, if that is not now."""
-        self._began, self.link.locked = self._stands()[J6] if began is None else began, None
+        self._began, self.link.locked, self._sure = self._stands()[J6] if began is None else began, None, True
         yield from self._ask("lock torque", 1)
-        turned = yield from self._turn(way, TURN)
-        if way < 0:
-            whole = yield from self._is_shut(tool, turned)
-            good = whole and self.link.locked == tool
-        else:
-            whole = turned is not None and turned > PLAY - EARLY
-            good = whole and (yield from self._until(lambda: self.state in ("loose", "none", "doubt"), SOON))
-        if good:
-            yield from self._free(self._began + way * TURN, way)
-            return ""
-        why = "its lock ring turned, and no end of its way was felt" if turned is None else f"its lock ring stopped after {max(TURN + turned - PLAY, 0):.0f} of {TURN:.0f} degrees" if not whole \
-            else f"its lock ring turned all the way, but {self.link.tool_words}"
-        self.says = f"turning the {tool}'s lock ring back"
-        turned = yield from self._turn(-way, stuck=True)
-        if not ((yield from self._is_shut(tool, turned)) if way > 0 else turned is not None and turned >= -EARLY):
-            raise Stuck(f"the {tool}: {why}, and it does not turn back either. The arm holds it in its holder, where nobody can turn the ring by hand. {self.jammed}")
-        yield from self._free(self._began, -way)
+        why = yield from (self._open(tool) if way > 0 else self._shut(tool))
+        if bool(why) == (way < 0) and height(self._stands()) - self._sits < MOVE["drop"] - 0.1:
+            # it is open, and the flange still lies on the tool. The studs of a turned holder take the ring half a degree back as J6 goes free, and that could catch a head again. So the arm
+            # goes up first, to where the heads are out of the ring
+            yield from self._back(1, self._began if way < 0 else self._began + TURN)
+            yield from self._to(MOVE["drop"])
+        yield from self._free(self._began + (0 if why else way * TURN), -way if why else way)
         return why
+
+    def _shut(self, tool):
+        first = yield from self._first(1)                       # only so can be told whether it is open again, should it have to go back
+        turned = yield from self._turn(-1, TURN)
+        whole = yield from self._is_shut(tool, turned)
+        if whole and self.link.locked == tool:
+            return ""
+        why = self._why(whole, turned and TURN + turned - PLAY)
+        self.says = f"turning the {tool}'s lock ring back"
+        back = yield from self._turn(1, stuck=True)
+        if first is None or back is None or back < first - CLEAR:
+            raise Stuck(self._neither(tool, why))
+        return why
+
+    def _open(self, tool):
+        """How a holder stands turned moves both ends of the ring alike. So the way from one felt end to the other tells an open ring from one that stopped a degree short and still holds
+        one of the three heads; where the end was felt does not."""
+        opened = lambda shut, turned: None if shut is None or turned is None else TURN + shut + TURN + turned - WAY      # degrees of TURN
+        first = yield from self._first(-1)
+        for again in range(3):
+            self.says = f"opening the {tool}'s lock ring"
+            turned = yield from self._turn(1, TURN, stuck=again > 0)
+            whole = (opened(first, turned) or 0) > TURN - CLEAR
+            if whole and (yield from self._until(lambda: self.state in ("loose", "none", "doubt"), SOON)):
+                return ""
+            self.says = f"turning the {tool}'s lock ring back"
+            dropped = turned is not None and turned > PLAY - DROPS
+            if dropped:
+                yield from self._back(1, self._began + TURN)
+                yield from self._to(0.0)
+            back = yield from self._turn(-1, stuck=not dropped)
+            if not (yield from self._is_shut(tool, back)):
+                break
+            why = self._why(whole, opened(back, turned))
+            if whole or (opened(back, turned) or 0) <= TURN - CLEAR:
+                return why
+            first = back                                        # it had opened: the first end was the one that came too early
+        else:
+            return why
+        # it does not shut any more, so nothing is there to measure from. If it opens about as far as drawn the tool is left, and somebody has to look
+        if turned is None or turned < PLAY - EARLY or ((yield from self._turn(1, TURN, stuck=True)) or 0) < PLAY - EARLY:
+            raise Stuck(self._neither(tool, self._why(whole, turned and TURN + turned - PLAY)))
+        self._sure = False
+        return ""
+
+    def _why(self, whole, far):
+        """Why the ring is not where it was to go. far = how many degrees it went, None = no end came."""
+        return f"its lock ring turned all the way, but {self.link.tool_words}" if whole else "its lock ring turned, and no end of its way was felt" if far is None else \
+            f"its lock ring stopped after {max(far, 0):.0f} of {TURN:.0f} degrees"
+
+    def _neither(self, tool, why):
+        return f"the {tool}: {why}, and it does not turn back either. The arm holds it in its holder, where nobody can turn the ring by hand. {self.jammed}"
+
+    def _to(self, high):
+        """So many mm over the tool's place, while the ring is being turned. 0 = onto the tool, as when it is taken: only there do the ring's ramps catch heads that are free, or may be."""
+        yield from self._ask("lock torque", 0)
+        yield from self._go(Motion(self._stands(), 0).line([0, 0, self._sits + high - height(self._stands())], MOVE["seat"]))
+        yield from self._ask("lock torque", 1)
 
     # ---- the change
     def _whole(self):
@@ -245,16 +311,18 @@ class Change(Steps):
         yield from self._go(Motion(self._stands(), 0).line([0, 0, LOOK], MOVE["seat"]))
         if self.state == "doubt":
             yield from self._over(tool, NEXT - LOOK)
+        if not self._sure and self.state == "none":
+            yield from self._over(tool, NEXT - LOOK, f"the {tool}'s lock ring does not shut to its end, so nobody can tell whether it is quite open, and it may still hold one of the three heads")
         if not (yield from self._until(lambda: self.state == "none", SOON)):
             yield from self._go(Motion(self._stands(), 0).line([0, 0, -LOOK], MOVE["seat"]))
             raise Stuck(f"the {tool} hangs on the flange though its lock ring is open: {self.link.tool_words}. The arm holds it over its holder. Take it off by hand")
         yield from self._up(tool)
 
-    def _over(self, tool, up):
+    def _over(self, tool, up, why=None):
         """What tells of a tool cannot be believed any more: the board lets the arm out of the holder, and no further."""
         yield from self._go(Motion(self._stands(), 0).line([0, 0, up], MOVE["seat"]))
         self._at = None
-        raise Stuck(f"{self.link.tool_words}. The arm stands over the {tool}'s holder. Look whether the tool lies in it")
+        raise Stuck(f"{why or self.link.tool_words}. The arm stands over the {tool}'s holder. Look whether the tool lies in it")
 
     def _up(self, tool):
         """Away from a holder, without a tool."""
@@ -370,11 +438,15 @@ class LeadOut(Change):
         if not firm:
             yield from self._ask("at holder", 1)
             yield from self._plan_for(None)
-            if self.state == "loose" and turned < TURN - EARLY:                         # it may have stopped half way. Either way of the ring lets the arm out, and a tool belongs in its holder
-                self.says = f"opening the {tool}'s lock ring"
+            was, high = self.state, height(self._stands()) - self._sits
+            if high < OVER and (abs(turned - TURN) > 0.5 or high > MOVE["drop"] / 2):       # J6 was turning the ring, or is about to, and the last degree may be missing. Either way of the
+                self.says = f"opening the {tool}'s lock ring"                               # ring lets the arm out, and a tool belongs in its holder
+                behind = self._is_at()[J6] - self._stands()[J6]
+                if abs(behind) > 0.2:                           # it still presses against something
+                    yield from self._ease(self._is_at()[J6] + np.sign(behind) * PLAY)
+                yield from self._to(0.0)
                 firm = bool((yield from self._lock(1, tool, began=shut)))
         if not firm:
-            was = self.state
             yield from self._leave(tool)
             self.came = f"the {tool} stays in its holder: it was felt to come off the arm there" if was == "loose" else f"the arm had no tool on, at the {tool}'s holder"
             return
