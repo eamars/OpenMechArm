@@ -44,8 +44,8 @@ def files():
 
 
 def mark(path):
-    """The same for the same shapes: the writer numbers its lines and orders its colours anew each time."""
-    lines = re.sub(r"\s+|#\d+", "", path.read_text(encoding="utf-8")).split(";")
+    """The same for the same shapes: the writer numbers its lines and the pieces of a file, and orders its colours, anew each time."""
+    lines = re.sub(r"\s+|#\d+|(?<=OCCURRENCE\()\s*'\d+'", "", path.read_text(encoding="utf-8")).split(";")
     return hashlib.sha256("\n".join(sorted(x for x in lines if not x.startswith("FILE_NAME"))).encode("utf-8")).hexdigest()[:16]
 
 

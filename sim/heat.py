@@ -273,7 +273,7 @@ def main() -> int:
     job = "holding 2 kg stretched, for good"
     held, extra, plate = jobs()[job]
     print(f"\nWhat would change it ({job}; J2's housing over the room, expected / unkind):")
-    for label, kw in (("as drawn: no skin, bare metal, no fan", {}), ("under a printed skin", dict(covers=True)), ("the metal anodised black", dict(anodised=True)),
+    for label, kw in (("as drawn: no skin, bare metal, no fan", {}), ("under a printed skin", dict(covers=True)), ("under a printed skin, a fan on J2", dict(covers=True, fan=("J2",))), ("the metal anodised black", dict(anodised=True)),
                       ("a fan on J2", dict(fan=("J2",))), ("a fan on J2 and the metal anodised", dict(fan=("J2",), anodised=True)),
                       ("the joint on a paste or pad instead of dry metal (contact x 3)", None)):
         row = []

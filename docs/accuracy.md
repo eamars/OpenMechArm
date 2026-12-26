@@ -38,10 +38,15 @@ Everything else stays in the general class (ISO 2768-m). That keeps risk and pri
 
 ## Heat
 
-- **No fan.** EYOU allows a housing 60 degrees over the air round it. The sum expects at most 42 as drawn, without a skin, and about 51 under a printed one: at
-  the shoulder joint, holding 2 kg stretched for good; at work much less. With every assumption unkind it goes over there, and under a skin at the elbow too, so the new skin
-  keeps a place for a fan over the shoulder joint and over the wrist's second joint.
-- **Holding a load at full stretch for hours is the one case that can need it.** The cheaper cure is to hand a long hold to the brakes.
+- **One fan from the start, on the shoulder's motor.** EYOU allows a housing 60 degrees over the air round it. Holding 2 kg stretched out for good, that motor is the one that comes near it:
+
+  | Shoulder's motor over the room, expected | Bare | Under the skin | Under the skin, with its fan |
+  |---|---|---|---|
+  | The load on the flange | 46 | 55 | 38 |
+  | The same load in the gripper, further out | 55 | **66, too warm** | 46 |
+
+- **With every assumption unkind** it passes 60 even with the fan, at 74 and 91, and the elbow's reaches 64 and 67 under a skin. At work both hold much less: in the working pose the shoulder's comes to 28 bare. A long hold can still be handed to the brakes; the fan does not count on that.
+- **The other sections keep a fan's place in the skin, without a fan,** until a board's sensor asks for one.
 - **Heat spoils a print more than it endangers a joint.** A 300 mm bar grows 0.007 mm for each degree. With a temperature sensor on each bar the controller corrects the two lengths.
   Without it, the arm stands enabled for two hours before a print that has to be true.
 - **Printed parts at the wrist are of the ABS family, not PLA.** Over a 100 °C plate the tool flange may pass 80 °C.

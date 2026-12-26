@@ -1,11 +1,11 @@
 # How the skin is held, split, printed and cooled
 
-**Agreed by the owner, 2026-12-26.** The skin has its first shape ([`mechanics.md`](mechanics.md#the-skin)). This page settles what is behind it, one section at a time, and ends with [the threads it has in the metal](#threads-the-metal-has-for-it). **Drawn like this so far: all but the shoulder,** which follows.
+**Agreed by the owner, 2026-12-26.** The skin has its first shape ([`mechanics.md`](mechanics.md#the-skin)). This page settles what is behind it, one section at a time, and ends with [the threads it has in the metal](#threads-the-metal-has-for-it). **All five sections are drawn like this.**
 
 **In short:**
 
 - **Eight new threads in metal,** three of them in the shoulder's bracket. The base plate and the upper arm need none.
-- **Once drawn like this, every piece comes off with the arm together,** with the long 2.5 mm key of the parts list. Today the shoulder's does not even fit.
+- **Every piece comes off with the arm together,** with the long 2.5 mm key of the parts list.
 - **Two sections change their shape:** the base, now in two pieces with a flat top, and the forearm's shell, which reaches 14 mm further past the elbow. The others change in small places.
 - **Each of the four links gets four light pieces and a seat for one fan.** On the shoulder that takes a slightly longer shell.
 
@@ -49,12 +49,18 @@
 
 **Drawn for the PHU20** (owner, 2026-12-26). If a PHU25 comes after all, this section is drawn again ([ADR-006](developments_plans/ADR-006-shoulder_motor/README.md)).
 
-- **One piece,** as today. Three screws from behind, through holes in its back wall, into the bracket's upright.
-- **Off:** straight up. Two things stand in the way today: the end of the upper stop's screw, which gets a pocket open downwards, and the camera yoke, whose foot on the bracket's rear edge and whose tongue beside the upright get a notch each. The shell comes off before a shoulder camera's holder does.
-- **Lights:** four pieces fit on its sides, but with 6 mm for each plug where 12 are needed. The new shell has to be that much longer there.
-- **Fan:** at the back, blowing on the shoulder's motor, the warmest place of the arm.
-- **Key:** 90 mm deep through the shell's back wall, so the long one.
-- **Printed** on its back wall; 2 cm² need support.
+**Drawn** (`shoulder_body` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): one piece, 82 g with solid walls, 1 more than before.
+
+![The shoulder's skin from inside](pictures/skin/shoulder-inside.png)
+
+- **Held** by three M3 x 10 from behind, through holes in its back wall, into the bracket's upright. The key goes 90 mm deep, so the long one.
+- **What keeps a part from turning on a single screw:** only the four light pieces hang on one, and each lies along a ledge, as in the upper arm.
+- **Off,** the upper arm level: 40 mm up, 9 mm back, then up. Straight up it would catch the head of the upper stop's screw with its lowest foot. J2's thin wires are held in with a finger as the fan passes them. The shell comes off before a shoulder camera's holder does.
+- **Room for what stands in its way:** a bulge over the head of the stop's screw, open downwards, and on the open side the lower edge goes round the camera yoke and the cameras' wires.
+- **Lights:** two pieces on each side, askew, with the 12 mm for each plug. The shell did not have to grow for them.
+- **Fan: fitted from the start,** in the back wall beside the T board, blowing on the shoulder's motor, the warmest place of the arm. It hangs on the T board's own fan plug. The air leaves through slots in both sides beside the motor's front, and below.
+- **Cables:** four eyes for ties, on the lights' way from the T board over the top to the other side.
+- **Printed** standing on its back wall, without support.
 
 | | PHU20, as drawn | PHU25 |
 |---|---|---|
@@ -150,8 +156,8 @@ M3, 8 mm deep; in wrist bracket 2 right through its 9 mm. Places in millimetres,
 - **The upper arm, as it is drawn now:** nothing touched at rest, nor with a joint turned. With all joints turned at random, bare, with the hotend and with the gripper, 470,000 poses that the bare arm can stand in: the skin takes away 5 in 1,000, all with the elbow folded by 120° or more, bare by 135°, mostly where the wires at J5's back come to the white band. Each piece was moved off in steps of 2 mm, with the elbow at 0 and at 90° both ways. The light piece's own model, room for its plugs and a fan's block sit in their seats, 2 mm or more from anything else on the arm.
 - **The forearm, as it is drawn now:** nothing touched at rest, nor with J3 and J4 turned. In the same 470,000 poses with all joints turned at random the skin takes none away. The nearest thing that passes is the lock ring. Each piece was moved off in steps of 2 mm. Lights, room for their plugs and a fan's block sit in their seats, 1.6 mm or more from anything else.
 - **The wrist, as it is drawn now:** nothing touched at rest, nor with J4, J5 and J6 turned. In the same poses the skin takes away 7 to 9 in 1,000, as it did before: mostly the cap at the shoulder's bracket, at J2's motor and at the bench. Each piece was moved off in steps of 2 mm.
-- **The shoulder** was measured as it was first drawn, without the changes named here.
+- **The shoulder, as it is drawn now:** nothing touched at rest, nor with J1 and J2 turned. In the same poses the skin takes away 4 in 1,000, as it did before: where the wires at J5's back come to it. It was moved off in steps of 2 mm, with a fan and the lights in it. Lights and fan sit in their seats, 1.2 mm or more from anything else, and the room for the lights' plugs is free.
 - **Every new thread** has solid metal all round it, 1.8 mm at the thinnest, and a straight free way for screw and key past all that is fitted. A second reader measured all of them anew.
 - **Every light and fan seat** is 1.5 mm clear of the arm.
 - **Strength:** bent with ADR-008's threads and these cut in, the two wrist brackets and the forearm stay 5.3, 3.4 and 8.9 times stronger than needed; two is asked. The shoulder's bracket was not bent.
-- **Not yet:** for the shoulder, poses with several joints turned, slots, clips and screw seats; they follow with its drawing. How warm it gets under the skin, once four are drawn.
+- **Not yet:** how warm it gets under the skin, now that all five are drawn.
