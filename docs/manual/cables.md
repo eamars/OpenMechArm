@@ -182,13 +182,13 @@ Used in step 2. 2 x 16 AWG, 2 m. For J5 and J6 it goes into J6's second power so
 
 ### earth, to the base plate
 
-Used in step 14. 20 AWG soft, 1600 mm.
+Used in step 14. 20 AWG soft, 1900 mm.
 
 | Wire | Carries | At the power box | At the earth lug on the base plate |
 | --- | --- | --- | --- |
 | green | earth | earth | earth |
 
-1. Cut a green wire, 1600 mm.
+1. Cut a green wire, 1900 mm.
 2. At the power box: bare. The ferrules come on inside the box, behind its gland.
 3. At the earth lug on the base plate: bare. It is crimped into the earth lug on the base plate together with that lug's other wires.
 4. [Measure it](rules.md#measuring-a-cable), from end to end.
@@ -225,14 +225,14 @@ Used in step 14. 28 AWG Teflon, 280 mm.
 
 ### trunk, to J1
 
-Used in step 15. 16 AWG soft, 1820 mm.
+Used in step 15. 16 AWG soft, 2120 mm.
 
 | Wire | Carries | At the power box | At the T board at J1 |
 | --- | --- | --- | --- |
 | red | 48 V | 48 V, plus | + in |
 | black | zero | 48 V, return | - |
 
-1. Cut a red and a black wire, 1820 mm each.
+1. Cut a red and a black wire, 2120 mm each.
 2. At the power box: bare. The ferrules come on inside the box, behind its gland.
 3. At the T board at J1: an M3 ring lug on each wire.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
@@ -240,7 +240,7 @@ Used in step 15. 16 AWG soft, 1820 mm.
 
 ### safety line, to J1
 
-Used in step 15. 28 AWG Teflon, 1790 mm.
+Used in step 15. 28 AWG Teflon, 2090 mm.
 
 | Wire | Carries | At the power box | At J1, its first safety socket |
 | --- | --- | --- | --- |
@@ -249,7 +249,7 @@ Used in step 15. 28 AWG Teflon, 1790 mm.
 | blue | safety line, plus | safety line 2, plus | pin 3 |
 | purple | zero | safety line 2, return | pin 4 |
 
-1. Cut a white, a grey, a blue and a purple wire, 1790 mm each.
+1. Cut a white, a grey, a blue and a purple wire, 2090 mm each.
 2. At the power box: bare. The ferrules come on inside the box, behind its gland.
 3. At J1: a contact on each wire, then into a 4-pin GH housing, until each one clicks.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
@@ -328,7 +328,7 @@ Used in step 17. 28 AWG Teflon, 1470 mm.
 
 ### shoulder camera's USB and 5 V, open side
 
-Used in step 17. 28 AWG Teflon, 1110 mm.
+Used in step 17. 28 AWG Teflon, 1200 mm.
 
 | Wire | Carries | At its plug behind the base | At the camera |
 | --- | --- | --- | --- |
@@ -337,9 +337,9 @@ Used in step 17. 28 AWG Teflon, 1110 mm.
 | red | camera's 5 V | pin 1 | pin 1 |
 | black | zero | pin 4 | pin 4 |
 
-1. Cut a white and an orange wire, 1170 mm each: 5 % longer than they will be, as twisting takes some.
-2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 1110 mm.
-3. Cut a red and a black wire, 1110 mm each. They are not twisted in with the others.
+1. Cut a white and an orange wire, 1260 mm each: 5 % longer than they will be, as twisting takes some.
+2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 1200 mm.
+3. Cut a red and a black wire, 1200 mm each. They are not twisted in with the others.
 4. Slide its [Teflon sleeve](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: 120 mm for J1's bore.
 5. At its plug behind the base: a pin contact on each wire, then into the half of the latching 2 x 2 plug that takes pin contacts.
 6. At the camera: a contact on each wire. Not yet into a 4-pin ZH housing, the camera's own size: that comes once the wires are through J1.
@@ -348,7 +348,7 @@ Used in step 17. 28 AWG Teflon, 1110 mm.
 
 ### shoulder camera's USB and 5 V, upper arm's side
 
-Used in step 17. 28 AWG Teflon, 1300 mm.
+Used in step 17. 28 AWG Teflon, 1320 mm.
 
 | Wire | Carries | At its plug behind the base | At the camera |
 | --- | --- | --- | --- |
@@ -357,9 +357,9 @@ Used in step 17. 28 AWG Teflon, 1300 mm.
 | red | camera's 5 V | pin 1 | pin 1 |
 | black | zero | pin 4 | pin 4 |
 
-1. Cut a white and an orange wire, 1370 mm each: 5 % longer than they will be, as twisting takes some.
-2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 1300 mm.
-3. Cut a red and a black wire, 1300 mm each. They are not twisted in with the others.
+1. Cut a white and an orange wire, 1390 mm each: 5 % longer than they will be, as twisting takes some.
+2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 1320 mm.
+3. Cut a red and a black wire, 1320 mm each. They are not twisted in with the others.
 4. Slide its [Teflon sleeve](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: 120 mm for J1's bore.
 5. At its plug behind the base: a pin contact on each wire, then into the half of the latching 2 x 2 plug that takes pin contacts.
 6. At the camera: a contact on each wire. Not yet into a 4-pin ZH housing, the camera's own size: that comes once the wires are through J1.
@@ -435,7 +435,7 @@ Used in step 18. 28 AWG Teflon, 440 mm.
 
 ### power box's signals
 
-Used in step 20. 28 AWG Teflon, 1820 mm.
+Used in step 20. 28 AWG Teflon, 2120 mm.
 
 | Wire | Carries | At the power box | At the control board, its socket "power box" |
 | --- | --- | --- | --- |
@@ -445,7 +445,7 @@ Used in step 20. 28 AWG Teflon, 1820 mm.
 | black | zero | signals, return | pin 5 |
 | grey | zero | signals, return | pin 6 |
 
-1. Cut a brown, an orange, a yellow, a black and a grey wire, 1820 mm each.
+1. Cut a brown, an orange, a yellow, a black and a grey wire, 2120 mm each.
 2. At the power box: bare. The ferrules come on inside the box, behind its gland.
 3. At the control board: a contact on each wire, then into a 7-pin GH housing, until each one clicks.
 4. Mind: one terminal for both returns.
@@ -1045,7 +1045,7 @@ Used in step 58. 28 AWG Teflon, 150 mm.
 
 ### lock ring's switch
 
-Used in step 62. Two short wires, 28 AWG Teflon.
+Used in step 63. Two short wires, 28 AWG Teflon.
 
 | Carries | At the contact block | At lock ring's switch |
 | --- | --- | --- |
@@ -1062,7 +1062,7 @@ Used in step 62. Two short wires, 28 AWG Teflon.
 
 ### trunk, J3 to the forearm
 
-Used in step 67. 16 AWG soft, 400 mm.
+Used in step 69. 16 AWG soft, 400 mm.
 
 | Wire | Carries | At the T board at J3 | At the forearm board |
 | --- | --- | --- | --- |
@@ -1077,7 +1077,7 @@ Used in step 67. 16 AWG soft, 400 mm.
 
 ### CAN C, J3 to the forearm
 
-Used in step 67. 28 AWG Teflon, 480 mm.
+Used in step 69. 28 AWG Teflon, 480 mm.
 
 | Wire | Carries | At the T board at J3, its socket "CAN on" | At the forearm board, its socket "CAN C" |
 | --- | --- | --- | --- |
@@ -1093,7 +1093,7 @@ Used in step 67. 28 AWG Teflon, 480 mm.
 
 ### safety line, J3 to J4
 
-Used in step 67. 28 AWG Teflon, 370 mm.
+Used in step 69. 28 AWG Teflon, 370 mm.
 
 | Wire | Carries | At J3, its second safety socket | At J4, its first safety socket |
 | --- | --- | --- | --- |
@@ -1111,7 +1111,7 @@ Used in step 67. 28 AWG Teflon, 370 mm.
 
 ### earth, to the forearm
 
-Used in step 67. 20 AWG soft, 660 mm.
+Used in step 69. 20 AWG soft, 660 mm.
 
 | Wire | Carries | At the earth lug on the upper arm | At the earth lug on the forearm |
 | --- | --- | --- | --- |
@@ -1125,7 +1125,7 @@ Used in step 67. 20 AWG soft, 660 mm.
 
 ### 48 V, to J4
 
-Used in step 68. 18 AWG soft, 130 mm.
+Used in step 70. 18 AWG soft, 130 mm.
 
 | Wire | Carries | At the forearm board | At J4, its first power socket |
 | --- | --- | --- | --- |
@@ -1141,7 +1141,7 @@ Used in step 68. 18 AWG soft, 130 mm.
 
 ### J4's CAN reference
 
-Used in step 68. 28 AWG Teflon, 150 mm.
+Used in step 70. 28 AWG Teflon, 150 mm.
 
 | Wire | Carries | At J4, its first CAN socket | At the earth lug on the forearm |
 | --- | --- | --- | --- |
@@ -1158,7 +1158,7 @@ Used in step 68. 28 AWG Teflon, 150 mm.
 
 ### J3's CAN reference
 
-Used in step 75. 28 AWG Teflon, 320 mm.
+Used in step 77. 28 AWG Teflon, 320 mm.
 
 | Wire | Carries | At J3, its first CAN socket | At the earth lug on the upper arm |
 | --- | --- | --- | --- |
@@ -1173,7 +1173,7 @@ Used in step 75. 28 AWG Teflon, 320 mm.
 
 ### sensors and fan, upper arm
 
-Used in step 75. The sensors' and the fan's own wires. The first sensor is the one at the bar's shoulder end, the second the one at its elbow end.
+Used in step 77. The sensors' and the fan's own wires. The first sensor is the one at the bar's shoulder end, the second the one at its elbow end.
 
 | Carries | At the two temperature sensors | At the T board at J3, its socket "fan, NTC" |
 | --- | --- | --- |
@@ -1191,7 +1191,7 @@ Used in step 75. The sensors' and the fan's own wires. The first sensor is the o
 
 ### tap to J3
 
-Used in step 76. 16 AWG soft, 230 mm.
+Used in step 78. 16 AWG soft, 230 mm.
 
 | Wire | Carries | At the T board at J3 | At J3, its first power socket |
 | --- | --- | --- | --- |
@@ -1208,19 +1208,19 @@ Used in step 76. 16 AWG soft, 230 mm.
 
 ### base camera's USB, open side
 
-Used in step 90. The camera's own cable.
+Used in step 92. The camera's own cable.
 
 Nothing to make: it is bought as it is.
 
 ### base camera's USB, upper arm's side
 
-Used in step 90. The camera's own cable.
+Used in step 92. The camera's own cable.
 
 Nothing to make: it is bought as it is.
 
 ### base camera's trigger, open side
 
-Used in step 90. 2 x 28 AWG Teflon.
+Used in step 92. 2 x 28 AWG Teflon.
 
 | Wire | Carries | At the control board, its socket "triggers" | At the camera |
 | --- | --- | --- | --- |
@@ -1236,7 +1236,7 @@ Used in step 90. 2 x 28 AWG Teflon.
 
 ### base camera's trigger, upper arm's side
 
-Used in step 90. 2 x 28 AWG Teflon.
+Used in step 92. 2 x 28 AWG Teflon.
 
 | Wire | Carries | At the control board, its socket "triggers" | At the camera |
 | --- | --- | --- | --- |
@@ -1253,7 +1253,7 @@ Used in step 90. 2 x 28 AWG Teflon.
 
 ### shoulder camera's trigger, open side
 
-Used in step 91. 2 x 28 AWG Teflon.
+Used in step 93. 2 x 28 AWG Teflon.
 
 | Wire | Carries | At the T board at J2, its socket "camera" | At the camera |
 | --- | --- | --- | --- |
@@ -1270,7 +1270,7 @@ Used in step 91. 2 x 28 AWG Teflon.
 
 ### shoulder camera's trigger, upper arm's side
 
-Used in step 91. 2 x 28 AWG Teflon.
+Used in step 93. 2 x 28 AWG Teflon.
 
 | Wire | Carries | At the T board at J2, its socket "camera" | At the camera |
 | --- | --- | --- | --- |
@@ -1289,7 +1289,7 @@ Used in step 91. 2 x 28 AWG Teflon.
 
 ### gripper motor's cable
 
-Used in step 93. The motor's own: 2 x 18 AWG and 2 thin ones.
+Used in step 95. The motor's own: 2 x 18 AWG and 2 thin ones.
 
 | Carries | At the gripper's pad board | At gripper's motor |
 | --- | --- | --- |
@@ -1306,7 +1306,7 @@ Used in step 93. The motor's own: 2 x 18 AWG and 2 thin ones.
 
 ### gripper board's cable
 
-Used in step 93. 4 x 28 AWG Teflon.
+Used in step 95. 4 x 28 AWG Teflon.
 
 | Carries | At the gripper's pad board | At the gripper's board, its socket "+ - H L" |
 | --- | --- | --- |
@@ -1323,7 +1323,7 @@ Used in step 93. 4 x 28 AWG Teflon.
 
 ### gripper's earth
 
-Used in step 93. 20 AWG.
+Used in step 95. 20 AWG.
 
 | Wire | Carries | At the gripper's pad board | At the gripper, earth lug |
 | --- | --- | --- | --- |
@@ -1339,13 +1339,13 @@ Used in step 93. 20 AWG.
 
 ### mast's camera's USB
 
-Used in step 98. The camera's own cable, a longer one.
+Used in step 100. The camera's own cable, a longer one.
 
 Nothing to make: it is bought as it is.
 
 ### mast's camera's trigger
 
-Used in step 98. 2 x 28 AWG Teflon.
+Used in step 100. 2 x 28 AWG Teflon.
 
 | Wire | Carries | At the control board, its socket "triggers" | At the camera |
 | --- | --- | --- | --- |

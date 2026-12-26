@@ -18,7 +18,9 @@
 | Joint motor, 90 mm, gear ratio 101, with brake | 1 | bought |
 | Upper arm, 404 x 96 x 38, with its pad and two stop keys | 1 | CNC, 6061-T651, as machined |
 | Polyurethane ring Ø30 x 7.5, hole Ø8, 95 Shore A | 2 | bought |
-| Camera yoke | 1 | aluminium |
+| Camera yoke, 16 thick | 1 | CNC from 16 mm plate, 6061-T651, as machined |
+| Washer M3, wide: 3.2 x 9 x 0.8 mm | 3 | bought |
+| Post, Ø20 x 84, M8 in both ends, two flats 17 across | 2 | turned, 6061 |
 | T board, three alike | 1 | own board |
 
 ## Hardware
@@ -27,13 +29,17 @@
 | --- | --- |
 | M3 x 6 socket head cap screw | 6 |
 | M3 x 10 socket head cap screw, class 12.9 | 12 |
-| M3 x 10 socket head cap screw | 10 |
+| M3 x 10 socket head cap screw | 8 |
+| M3 x 20 socket head cap screw | 1 |
 | M3 x 25 socket head cap screw, class 12.9 | 30 |
-| M8 x 25 socket head cap screw, class 12.9 | 2 |
+| M3 x 25 socket head cap screw | 2 |
+| M8 x 25 socket head cap screw, class 12.9 | 4 |
 | M8 x 40 socket head cap screw, class 12.9 | 1 |
 | Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 4 |
 | Temperature sensor NTC 100 kΩ (B 3950), 1 %, small bead on two wires, 0.3 m | 2 |
 | Power plug, two pins | 2 |
+
+The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [the cables' page](cables.md#hardware).
 
 ## Tools
 
@@ -55,17 +61,18 @@
 - Crimping tool for ring lugs of 0.5 to 1.5 mm²
 - Wire stripper for 0.08 to 2.5 mm², and a side cutter
 - Cloth tape for wire looms, polyester, 9 to 19 mm wide, for 125 °C or more
+- Adjustable spanner, 200 mm, opens to 22 mm or wider, jaws 8 to 14 mm thick
 
 ## Cables
 
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
 | [tap to J1](cables.md#tap-to-j1) | 48 V | the T board at J1 (red on "+", black on "-") | J1 (its first power socket) | 150 mm |
-| [sensors and fan, base](cables.md#sensors-and-fan-base) | other | the two temperature sensors | the T board at J1 (its socket "fan, NTC") | bought as it is |
+| [sensors and fan, base](cables.md#sensors-and-fan-base) | other | the two temperature sensors | the T board at J1 (its socket "fan, NTC") | as its entry says |
 | [earth, to the upper arm](cables.md#earth-to-the-upper-arm) | earth | the earth lug on the shoulder bracket | the earth lug on the upper arm | 390 mm |
 | [J2's CAN reference](cables.md#j2s-can-reference) | CAN reference | J2 (its first CAN socket) | the earth lug on the shoulder bracket | 180 mm |
 | [tap to J2](cables.md#tap-to-j2) | 48 V | the T board at J2 (red on "+", black on "-") | J2 (its first power socket) | 130 mm |
-| [sensors and fan, shoulder](cables.md#sensors-and-fan-shoulder) | other | the two temperature sensors | the T board at J2 (its socket "fan, NTC") | bought as it is |
+| [sensors and fan, shoulder](cables.md#sensors-and-fan-shoulder) | other | the two temperature sensors | the T board at J2 (its socket "fan, NTC") | as its entry says |
 | [trunk, J2 to J3](cables.md#trunk-j2-to-j3) | 48 V | the T board at J2 (red on "+", black on "-") | the T board at J3 (red on "+ in", black on "-") | 480 mm |
 | [CAN C, J2 to J3](cables.md#can-c-j2-to-j3) | CAN | the T board at J2 (its socket "CAN on") | the T board at J3 (its socket "CAN in") | 500 mm |
 | [CAN A, J2 to J3](cables.md#can-a-j2-to-j3) | CAN | J2 (its second CAN socket) | J3 (its first CAN socket) | 610 mm |
@@ -251,13 +258,15 @@ Mind: [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.m
 
 ### Step 41
 
-The camera yoke onto the rear edge of the shoulder bracket's foot: two screws, the key along the foot between the yoke's arms. Later the T board's plugs hide one of them.
+The camera yoke. First on the bench its two posts, both alike, each by an M8 x 25 from below, the side of the yoke with the milled pockets; the adjustable spanner on the post's two flats holds it against the torque wrench. Then onto the shoulder bracket, by three M3 from behind, two M3 x 25 into the bracket's rear edge and one M3 x 20 into the ear on its upright. The yoke's three slots are open below, so these screws go in first, each with a wide washer under its head and only four turns deep. The yoke comes from behind, high enough to pass over the T board's carrier, down between bracket and washers onto the three screws, and forward against the bracket, where a hand keeps it while they are tightened: to 1.2 N·m and no more, as beside two of the threads stands only 1 mm of metal. Later the T board's plugs hide one of them.
 
 **Bag 41**
 
-- 2x M3 x 10: how tight, and whether with thread glue, is not settled yet: the yoke is on hold, and only 1 mm of metal stands beside two threads of that edge.
+- 1x M3 x 20: 1.2 N·m, thread glue on its end.
+- 2x M3 x 25: 1.2 N·m, thread glue on its end.
+- 2x M8 x 25: 12 N·m, thread glue on its end.
 
-![Step 41](41-the-camera-yoke-onto-the.png)
+![Step 41](41-the-camera-yoke-first-on.png)
 
 *Seen from the rear and the right.*
 

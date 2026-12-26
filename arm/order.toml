@@ -45,7 +45,7 @@
 "Screws into a joint" = "Every screw that goes into a joint: class 12.9, medium thread glue on its end only, no more than stays in the thread, tightened crosswise in three rounds to 30 %, 60 % and all of its torque, 2 N·m for M3 (the joint maker's manual, 3.3). After the last round each head gets a dot of paint, and the dots are counted: every hole has its screw, as with one missing little is left in hand at a stop"
 "The step's own bag" = "Each step's screws come out of that step's own bag (python CAD/fasteners.py kits). A screw one length too long stops at the end of the joint's thread before it clamps anything, and still feels tight; one too short holds by 2 or 3 mm. After the first round every head sits on its seat; where heads lie sunk in a recess, as on the wrist, a wrong one stands 1 mm higher than its neighbours"
 "Turning a joint" = "A real joint turns only under power, its brake opened by command: with the power off the brake holds it where it is. While the arm is built, both are done with the joint maker's own program, one joint at a time through its service socket, as in the step of each joint's first power. The brake then stays open until it is told to shut: before J2's or J3's is opened the arm is propped or held, and nobody walks away. Each time it ends the same way: the brake shut (P01.11), then back to automatic (P01.10). NEVER SAVE while a brake is on manual: the joint would wake with its brake open each time the power comes on, and the arm would fall. The printed dummies of the trial build turn by hand"
-"At its zero" = "The wires through a joint are clamped while it stands at its zero. That is where the zero pin, a loose steel pin of Ø4 x 60, goes by hand through the round hole in the part that holds the joint and on into the slot of the part on its output. The steps say when a joint is brought there: soon after the part on its output is screwed on, on the bench lead and the service lead, with the maker's program, turned slowly by its jog buttons until the slot stands behind the hole and the pin goes in without force. It is never turned with the pin in it. The first time, a real joint is told that this is its zero, as a new one may show any angle there: the brake shut and back on automatic, the pin in, P02.62 left at 35, a double click on P02.63, then Save; the pin out, the power off and on again, and now the program has to show about 0 (the joints' user manual, page 87). A joint that was never told so cannot get its exact zero from the arm's own page later. At the end the pin is out, the brake shut and on automatic, the power off: the brake keeps the joint where it is. Before a hold is closed the pin goes in once more, as a check, and comes out again. On the finished arm J4's pin is reached only with J5 turned 45° aside"
+"At its zero" = "The wires through a joint are clamped while it stands at its zero. That is where the zero pin, a loose steel pin of Ø4 x 60, goes by hand through the round hole in the part that holds the joint and on into the slot of the part on its output. The steps say when a joint is brought there: soon after the part on its output is screwed on, on the bench lead and the service lead, with the maker's program, turned slowly by its jog buttons until the slot stands behind the hole and the pin goes in without force. It is never turned with the pin in it. The first time, a real joint is told that this is its zero, as a new one may show any angle there: the brake shut and back on automatic, the pin in, P02.62 left at 35, a double click on P02.63, then Save; the pin out, the power off and on again, and now the program has to show about 0. This way is the maker's, from the joints' user manual, page 87; nobody has tried it on a real joint yet. A joint that was never told so cannot get its exact zero from the arm's own page later. At the end the pin is out, the brake shut and on automatic, the power off: the brake keeps the joint where it is. Before a hold is closed the pin goes in once more, as a check, and comes out again. On the finished arm J4's pin is reached only with J5 turned 45° aside"
 "Before it is hidden" = "A step that says something will be hidden is the last chance: pull each wire by hand, and measure with a meter from the earth lug to the bare metal and to the joint's housing, before going on: well under 1 Ω"
 "The T board's lugs" = "With our own boards, on each T board: no washer under its two screws, as one would come too near the camera's plug. Six ring lugs, each under an M3 x 6 with thread glue, never a longer one: its end already stands 0.7 mm out below the board, at 48 V. The plus that comes in goes to the terminal marked in; the other two plus are alike, and so are the three minus. No two of its plugs have the same number of pins"
 "Temperature sensors" = "With our own boards, on each T board and the forearm board: of its two temperature sensors the nearer one has 100 mm of wire at most, from the glue to the plug. So the plug does not reach another board's socket; nobody would notice that swap"
@@ -810,19 +810,20 @@ adds = []
 uses = { "PWR-FUSE-10A" = 1, "BRD-FUSE-7A5" = 2 }
 tools = ["BLD-METER"]
 [[step]]
-do = "The wires on the upper arm's outer face, out of the shoulder joint and on towards the elbow: into the clamp at the shoulder's end, two ties, the pull test, then between the two rows of threads. The earth lug beside them"
-note = "With our own boards two temperature sensors first, glued to the bar, one at each end: together they tell its length as it warms"
+do = "The wires on the upper arm's outer face, as they come out of the shoulder joint and go on towards the elbow. The printed clamp at the shoulder's end, by two M3 x 10; two ties through its slots, still open. Into its groove go all the wires that come out of the joint, those named here; the two ties, the pull test. From there they run between the two rows of threads to the elbow, where they hang until the next step. Beside them the earth lug: its three wires are crimped into it together only now, then it goes under its screw"
+note = "With our own boards two temperature sensors first, on one plug, glued to the bar: the one with its whole wire at the shoulder's end, the one cut to 100 mm at the elbow's, close to where the T board will sit. Together they tell the bar's length as it warms"
 cables = ["J3's CAN reference", "sensors and fan, upper arm"]
 plugs = ["earth lug, upper arm"]
-adds = ["wire clamp, upper arm's shoulder end", "earth lug, upper arm", "wires, shoulder joint to elbow joint", "trunk T, elbow"]
 way = { "wire clamp, upper arm's shoulder end" = [0, 40, 0], "earth lug, upper arm" = [0, 40, 0] }
 see = [0, 1, 0.2]
 links = ["J2"]
 page = "The upper arm's wires"
 uses = { "BRD-TIE" = 2 }
 mind = ["Gripping the wires", "The pull test", "An earth lug", "At its zero", "Temperature sensors"]
+adds = ["wire clamp, upper arm's shoulder end", "earth lug, upper arm", "wires, shoulder joint to elbow joint"]
+holds = ["trunk, J2 to J3", "CAN C, J2 to J3", "CAN A, J2 to J3", "safety line, J2 to J3", "earth, to the upper arm", "CAN B, to J4", ["wrist camera's USB, to the forearm", "wrist camera's 5 V, to the forearm"]]
 [[step]]
-do = "J3's plugs and its tap. J3's second power socket gets an empty plug, as its pins are live. A tie round the tap and the thick bundle, just before this turns into the clamp behind the bore. Into the free CAN socket the second [plug that ends a CAN line](cables.md#plug-that-ends-a-can-line), as at J6: CAN A ends here"
+do = "J3's plugs and its tap. The wires that came along the arm for J3 have had only their contacts until now, as they had to go through the shoulder's bore: here they get their housings, each wire in the pin that its entry on the cables' page gives, then they go in. J3's second power socket gets an empty plug, as its pins are live. Into the free CAN socket goes the second [plug that ends a CAN line](cables.md#plug-that-ends-a-can-line), made like J6's: CAN A ends here. Last one tie round the tap's two wires and the bundle that lies along the arm, where the picture shows it: it keeps the power plug, which has no latch, in its socket"
 cables = ["tap to J3"]
 plugs = ["J3"]
 adds = ["J3 plug, power", "J3 plug, cap", "J3 plug, CAN", "J3 plug, CAN 2", "J3 plug, safety", "J3 plug, safety 2", "wires, tap to J3", "wires, on from J3's second plug", "cable tie, J3's plug"]
@@ -830,21 +831,24 @@ way = { "J3 plug*" = [0, 40, 0] }
 see = [0, 1, 0.2]
 mind = ["Power plugs"]
 uses = { "BRD-TIE" = 1, "PLG-GH-3" = 1, "PLG-GH-PIN" = 2, "RES-120" = 1, "RES-120-FUSE" = 1 }
+label = { "cable tie, J3's plug" = "the tie", "J3 plug, cap" = "the empty power plug", "J3 plug, CAN 2" = "the plug that ends CAN A" }
 [[step]]
-do = "The hold behind the elbow joint: the printed clamp behind its bore, two M3 x 10 into the arm, without thread glue, the wires into its groove, the safety line's from J3's second plug round and in with them, two ties, and the pull test"
+do = "The hold behind the elbow joint: the printed clamp behind its bore, two M3 x 10 into the arm, without thread glue; two ties through its slots, still open. Into its groove go all the wires that go through the elbow, those named here. The safety line from J3's second plug, the trunk and CAN C from the T board's place come from outside, round and in with the others. The zero pin goes in once more, as a check, and comes out; the two ties, and the pull test"
 adds = ["wire clamp, elbow joint's back", "elbow bridge, foot 1", "elbow bridge, foot 2", "elbow bridge, post", "elbow bridge, arm"]
 way = { "elbow bridge*" = [0, 60, 0] }
-mind = ["Gripping the wires", "The pull test"]
 see = [0.4, 1, 0.45]
 uses = { "BRD-TIE" = 2 }
 aside = ["wires, shoulder joint to elbow joint", "cable tie, J3's plug", "wires, tap to J3", "wires, on from J3's second plug"]
+mind = ["Gripping the wires", "The pull test", "At its zero"]
+holds = ["trunk, J3 to the forearm", "CAN C, J3 to the forearm", "safety line, J3 to J4", "earth, to the forearm", "CAN B, to J4", ["wrist camera's USB, to the forearm", "wrist camera's 5 V, to the forearm"]]
 [[step]]
-do = "With our own boards: on the upper arm the printed bridge, one piece, over the wires that are already there, instead of the T: four M3 x 10 into the bar, without thread glue. The board will hide them"
-adds = ["T board carrier, elbow*"]
+do = "With our own boards: the printed carrier of the elbow's T board, one piece, like a bridge over the wires on the upper arm: four M3 x 10 into the bar, without thread glue. The board will hide the wires, so before it each is pulled and measured once more. Without our boards the T that parts the trunk sits there instead, on two of the four threads"
 way = { "T board carrier, elbow*" = [0, 60, 0] }
 see = [0.4, 1, 0.45]
+adds = ["trunk T, elbow", "T board carrier, elbow*"]
+mind = ["Before it is hidden"]
 [[step]]
-do = "The elbow's T board onto the bridge, its parts outwards, its plugs towards the shoulder, the 48 V lugs towards the elbow: two M3 x 10 into the plastic, as at the shoulder"
+do = "The elbow's T board onto its carrier, its parts outwards, its plugs towards the shoulder, the 48 V lugs towards the elbow: two M3 x 10 into the plastic, as at the shoulder"
 adds = ["T board, elbow", "T board, elbow, room for its plugs", "T board, elbow, room for its lugs"]
 way = { "T board, elbow*" = [0, 60, 0] }
 plugs = ["T board at J3"]
@@ -1002,6 +1006,6 @@ screws = ["tools' holders to the bench"]
 shows = { "bench strip, holder*" = [0, 0, -60] }
 see = [0.75, -1, 0.55]
 [[step]]
-do = "The first tool, taken by the arm: only this proves that the lock switch stands right. It is asked for after {step: The lock switch is set}, and again whenever the tool flange was off or the switch was touched. The arm on its brakes, on its page 'I have set the lock switch'; the page asks whether it was set by its gauge and its two screws are tight. Then 'Switch on, to take a tool' and 'Take the hotend' or 'Take the touch probe', the grip held, nobody within 1.2 m. Right is: 'The hotend is on, and its lock was felt to be shut. The lock switch stands right', in the list 'What happened'. If not, the tool stays in its holder, and the page says by how many mm the switch stands too far out or in: it is set once more, or the spare one goes in"
+do = "The first tool, taken by the arm: only this proves that the lock switch stands right. It is asked for after {step: The lock switch is set}, and again whenever the tool flange was off or the switch was touched. The arm on its brakes, on its page 'I have set the lock switch'; the page asks whether it was set by its gauge and its screw is tight. Then 'Switch on, to take a tool' and 'Take the hotend' or 'Take the touch probe', the grip held, nobody within 1.2 m. Right is: 'The hotend is on, and its lock was felt to be shut. The lock switch stands right', in the list 'What happened'. If not, the tool stays in its holder, and the page says by how many mm the switch stands too far out or in: it is set once more, or the spare one goes in"
 adds = []
 open = "The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs')"

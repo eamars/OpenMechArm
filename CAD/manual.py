@@ -928,9 +928,9 @@ def texts():
 
 
 def page():
-    """docs/manual, pictures and text."""
-    draw_pictures()
+    """docs/manual, pictures and text. The text first: it takes a minute or two, the pictures up to half an hour, and a part without its line in BOM.csv stops it."""
     said = texts()
+    draw_pictures()
     every = "\n".join(said.values())
     for old in [*DOCS.glob("*.png"), *DOCS.glob("*.md")]:
         if f"({old.name})" not in every and old.name != "README.md":
@@ -975,7 +975,9 @@ def chapter(title, steps):
     """One page: what to print, the parts, the hardware and the tools of these steps, their cables, then step by step."""
     import bom
     list_, all_, kits = {r["sku"]: r for r in bom.lines()}, order._order(), bags()
-    files = {q["name"]: q["step"] for q in tomllib.loads((solids.REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))["part"]}
+    drawn, there = (tomllib.loads((solids.REPO / "arm" / f"{n}.toml").read_text(encoding="utf-8")) for n in ("arm", "bought"))
+    files = {q["name"]: q["step"] for q in drawn["part"] + drawn["tool_part"]}
+    files |= {s["name"]: files[s["printed"]] for s in there["shape"] if s.get("printed") in files}      # arm/bought.toml says itself which drawn part a shape is
     fresh = [n for p in steps for n in dict.fromkeys([*(m for m in p["adds"] if m in things()), *(n for n in p["new"] if n not in solids.joints() and order.like(n, p["step"].get("shows", {})))])]
     named, uses, tools, hard = {}, Counter(), [], Counter()
     for n in dict.fromkeys(n for n in fresh if not n.startswith(("screws", "bench top", "wires"))):
@@ -1015,12 +1017,14 @@ def chapter(title, steps):
         out += ["## Parts", "", *table(["Part", "Quantity", "How"], [(what, n, how) for (what, how), n in alike.items()])]
     if hard or uses:
         out += ["## Hardware", "", *table(["Name", "Quantity"], [(f"{size} x {long} socket head cap screw" + (f", class {grade}" if grade != "any" else ""), n) for (size, long, grade), n in sorted(hard.items())] + [(line(k), f"{n:g} m" if list_[k]["unit"] == "m" else n) for k, n in uses.items()])]
+        if any(p["lines"] for p in steps):
+            out += ["The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [the cables' page](cables.md#hardware).", ""]
     if tools:
         out += ["## Tools", "", *(f"- {line(k)}" for k in dict.fromkeys(tools)), ""]
     if laid := [n for p in steps for x in p["lines"] if x["laid"] for n in x["names"] if not x.get("held")]:
         own = [harness.harness()[n] | dict(said=[harness.words([n], side) for side in (0, 1)], at=anchor(harness.title(next(x["names"] for p in steps for x in p["lines"] if x["laid"] and n in x["names"])))) for n in laid]
         out += ["## Cables", "", *table(["Cable", "Signal", "From", "To", "Cut to"],
-                [(f"[{k['name']}](cables.md#{k['at']})", k["signal"], *(said + (f" ({at})" if at else "") for said, at in k["said"]), f"{k['mm']} mm" if k["mm"] else m[1] if (m := re.search(r"cut to ([\d.]+ m)", k.get("is", ""))) else "bought as it is" if re.search(r"\bown\b", k.get("is", "")) else "measured in place") for k in own])]
+                [(f"[{k['name']}](cables.md#{k['at']})", k["signal"], *(said + (f" ({at})" if at else "") for said, at in k["said"]), f"{k['mm']} mm" if k["mm"] else m[1] if (m := re.search(r"cut to ([\d.]+ m)", k.get("is", ""))) else "as its entry says" if k["name"] in order._order()["made"] else "bought as it is" if re.search(r"\bown\b", k.get("is", "")) else "measured in place") for k in own])]
     if any(p["lines"] for p in steps):
         out += [WIRES, "", "![What the colours mean](wire-colours.png)", ""]
     section, later = None, {}
@@ -1095,7 +1099,7 @@ def bags():
                 t = order._order()["tight"].get(order.like(of, order._order()["tight"]))
                 if t is None:
                     raise SystemExit(f"arm/order.toml says under [tight] nothing for: {of}")
-                out.setdefault(p["number"], []).append((size, long, grade, count, what, t | dict(of=of)))
+                out.setdefault(p["number"], []).append((size, long, grade, count, what.replace("(first value)", "(its length is not settled yet)"), t | dict(of=of)))
     return out
 
 

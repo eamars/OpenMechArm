@@ -30,6 +30,8 @@
 | Temperature sensor NTC 100 kΩ (B 3950), 1 %, small bead on two wires, 0.3 m | 2 |
 | Heat pad 61 x 58, 0.5 mm | 1 |
 
+The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [the cables' page](cables.md#hardware).
+
 ## Tools
 
 - Isopropanol, 250 ml or more, and lint-free cloth
@@ -49,8 +51,8 @@
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
 | [48 V, to the converter](cables.md#48-v-to-the-converter) | 48 V | the forearm board (red on "+ converter", black on "- converter") | the converter board (red on "48 V +", black on "48 V 0") | measured in place |
-| [24 V, from the converter](cables.md#24-v-from-the-converter) | 24 V | the converter board (blue on "24 V +", white on "24 V 0", blue on "run") | the forearm board (its socket "converter 24 V") | measured in place |
-| [sensors and fan, forearm](cables.md#sensors-and-fan-forearm) | other | the two temperature sensors | the forearm board (its socket "fan, heat") | bought as it is |
+| [24 V, from the converter](cables.md#24-v-from-the-converter) | 24 V | the converter board (blue on "24 V +", white on "24 V 0", blue on "run") | the forearm board (its socket "converter 24 V") | as its entry says |
+| [sensors and fan, forearm](cables.md#sensors-and-fan-forearm) | other | the two temperature sensors | the forearm board (its socket "fan, heat") | as its entry says |
 
 In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. The lines are a map, not a measure: they show between which places a cable runs and round which side, side by side where they lie in one bundle, not in which order. Where a line is dashed, the cable is hidden there, behind or inside what is drawn. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
 

@@ -21,7 +21,7 @@
 | Base plate, 300 x 300 x 12 | 1 | CNC, 6061-T651, as machined |
 | Base post, Ø34 x 101.3, one end flat on two sides, 22 across | 4 | turned, 6061 |
 | Base top plate, 124 x 124 x 15 | 1 | CNC, 6061-T651, as machined |
-| Touch probe's holder, post, Ø20 x 84, M8 in both ends, two flats 17 across | 2 | turned, 6061 |
+| Post, Ø20 x 84, M8 in both ends, two flats 17 across | 2 | turned, 6061 |
 | Steel strip 200 x 40 x 10, two M8 threads right through, 140 apart | 2 | steel, as cut and tapped |
 | T board, three alike | 1 | own board |
 | Control board: streams to the joints, stops the arm, keeps the clock. Three isolated CAN lines | 1 | own board |
@@ -52,6 +52,8 @@
 | UPS, 1350 VA / 810 W, true sine, USB | 1 |
 | Temperature sensor NTC 100 kΩ (B 3950), 1 %, small bead on two wires, 0.3 m | 2 |
 
+The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [the cables' page](cables.md#hardware).
+
 ## Tools
 
 - Hex keys 1.5 to 8 mm, long, ball end at one side
@@ -76,30 +78,30 @@
 
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
-| [earth, to the base plate](cables.md#earth-to-the-base-plate) | earth | the power box (green on "earth") | the earth lug on the base plate | 1600 mm |
+| [earth, to the base plate](cables.md#earth-to-the-base-plate) | earth | the power box (green on "earth") | the earth lug on the base plate | 1900 mm |
 | [earth, to the shoulder bracket](cables.md#earth-to-the-shoulder-bracket) | earth | the earth lug on the base plate | the earth lug on the shoulder bracket | 550 mm |
 | [J1's CAN reference](cables.md#j1s-can-reference) | CAN reference | J1 (its first CAN socket) | the earth lug on the base plate | 280 mm |
-| [trunk, to J1](cables.md#trunk-to-j1) | 48 V | the power box (red on "48 V, plus", black on "48 V, return") | the T board at J1 (red on "+ in", black on "-") | 1820 mm |
-| [safety line, to J1](cables.md#safety-line-to-j1) | safety line | the power box (white on "safety line 1, plus", grey on "safety line 1, return", blue on "safety line 2, plus", purple on "safety line 2, return") | J1 (its first safety socket) | 1790 mm |
+| [trunk, to J1](cables.md#trunk-to-j1) | 48 V | the power box (red on "48 V, plus", black on "48 V, return") | the T board at J1 (red on "+ in", black on "-") | 2120 mm |
+| [safety line, to J1](cables.md#safety-line-to-j1) | safety line | the power box (white on "safety line 1, plus", grey on "safety line 1, return", blue on "safety line 2, plus", purple on "safety line 2, return") | J1 (its first safety socket) | 2090 mm |
 | [CAN A, to J1](cables.md#can-a-to-j1) | CAN | the control board (its socket "CAN A") | J1 (its first CAN socket) | 400 mm |
 | [CAN B, to J4](cables.md#can-b-to-j4) | CAN | the control board (its socket "CAN B") | J4 (its first CAN socket) | 1490 mm |
 | [CAN C, to J1](cables.md#can-c-to-j1) | CAN | the control board (its socket "CAN C") | the T board at J1 (its socket "CAN in") | 470 mm |
 | [wrist camera's USB, to the forearm](cables.md#wrist-cameras-usb-and-5-v-to-the-forearm) | USB | its plug behind the base | the plug beside the forearm board | 1470 mm |
 | [wrist camera's 5 V, to the forearm](cables.md#wrist-cameras-usb-and-5-v-to-the-forearm) | USB | its plug behind the base | the plug beside the forearm board | 1470 mm |
-| [shoulder camera's USB, open side](cables.md#shoulder-cameras-usb-and-5-v-open-side) | USB | its plug behind the base | the camera | 1110 mm |
-| [shoulder camera's 5 V, open side](cables.md#shoulder-cameras-usb-and-5-v-open-side) | USB | its plug behind the base | the camera | 1110 mm |
-| [shoulder camera's USB, upper arm's side](cables.md#shoulder-cameras-usb-and-5-v-upper-arms-side) | USB | its plug behind the base | the camera | 1300 mm |
-| [shoulder camera's 5 V, upper arm's side](cables.md#shoulder-cameras-usb-and-5-v-upper-arms-side) | USB | its plug behind the base | the camera | 1300 mm |
+| [shoulder camera's USB, open side](cables.md#shoulder-cameras-usb-and-5-v-open-side) | USB | its plug behind the base | the camera | 1200 mm |
+| [shoulder camera's 5 V, open side](cables.md#shoulder-cameras-usb-and-5-v-open-side) | USB | its plug behind the base | the camera | 1200 mm |
+| [shoulder camera's USB, upper arm's side](cables.md#shoulder-cameras-usb-and-5-v-upper-arms-side) | USB | its plug behind the base | the camera | 1320 mm |
+| [shoulder camera's 5 V, upper arm's side](cables.md#shoulder-cameras-usb-and-5-v-upper-arms-side) | USB | its plug behind the base | the camera | 1320 mm |
 | [trunk, J1 to J2](cables.md#trunk-j1-to-j2) | 48 V | the T board at J1 (red on "+", black on "-") | the T board at J2 (red on "+ in", black on "-") | 440 mm |
 | [CAN C, J1 to J2](cables.md#can-c-j1-to-j2) | CAN | the T board at J1 (its socket "CAN on") | the T board at J2 (its socket "CAN in") | 460 mm |
 | [CAN A, J1 to J2](cables.md#can-a-j1-to-j2) | CAN | J1 (its second CAN socket) | J2 (its first CAN socket) | 430 mm |
 | [safety line, J1 to J2](cables.md#safety-line-j1-to-j2) | safety line | J1 (its second safety socket) | J2 (its first safety socket) | 440 mm |
-| [power box's signals](cables.md#power-boxs-signals) | other | the power box (brown on "safety relay, contact 13-14", orange on "safety relay, contact 23-24", yellow on "48 V is there", black and grey on "signals, return") | the control board (its socket "power box") | 1820 mm |
+| [power box's signals](cables.md#power-boxs-signals) | other | the power box (brown on "safety relay, contact 13-14", orange on "safety relay, contact 23-24", yellow on "48 V is there", black and grey on "signals, return") | the control board (its socket "power box") | 2120 mm |
 | [Jetson's serial line](cables.md#jetsons-serial-line) | other | the Jetson | the control board (its socket "Jetson, serial") | measured in place |
-| [Jetson to the watch](cables.md#jetson-to-the-watch) | USB | the Jetson | the control board (its socket "watch, USB to the Jetson") | measured in place |
-| [control board's supply](cables.md#control-boards-supply) | other | Jetson's supply cable | the control board (its socket "9 to 20 V") | measured in place |
+| [Jetson to the watch](cables.md#jetson-to-the-watch) | USB | the Jetson | the control board (its socket "watch, USB to the Jetson") | as its entry says |
+| [control board's supply](cables.md#control-boards-supply) | other | Jetson's supply cable | the control board (its socket "9 to 20 V") | as its entry says |
 | [Jetson's supply](cables.md#jetsons-supply) | other | Jetson's supply cable | the Jetson | bought as it is |
-| [hub's converter, its supply](cables.md#hubs-converter-its-supply) | other | Jetson's supply cable | hub's converter | bought as it is |
+| [hub's converter, its supply](cables.md#hubs-converter-its-supply) | other | Jetson's supply cable | hub's converter | as its entry says |
 | [hub's 5 V](cables.md#hubs-5-v) | other | hub's converter | the USB hub | bought as it is |
 | [hub, to the Jetson](cables.md#hub-to-the-jetson) | USB | the USB hub | the Jetson | bought as it is |
 | [UPS's USB](cables.md#upss-usb) | USB | the USB hub | UPS's isolator | bought as it is |
