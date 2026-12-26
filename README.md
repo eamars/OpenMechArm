@@ -54,7 +54,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 |---|---|
 | `check.py` | every check of the arm in one go; `-v` prints all figures. About three minutes; longer in a fresh copy, which makes the simulator's shapes first, and after a part has changed, as the strength simulation then runs again |
 | `sim/view.py` | the arm in MuJoCo's viewer, with a slider for each joint |
-| `Software/serve.py --open` | the page for a person at the arm, in the browser, with the simulated arm behind it: turn a joint, lead the arm out of a tool's holder, bring its shoulder to the zero pin |
+| `Software/serve.py --open` | the page for a person at the arm, in the browser, with the simulated arm behind it: have it take a tool and put it back, turn a joint, lead it out of a tool's holder, bring its shoulder to the zero pin |
 | `sim/apps/trickler.py ten` or `hopper` | the powder job: charges ten shells, or pours back into the hopper, and says where every kernel went. `hopper --view`, or a shell's number with `--view`, shows it |
 | `sim/apps/printer.py` | the printing job. `--view` shows it |
 | `sim/apps/tool_change.py` | the arm changes its tools and touches the bed with its probe. `--view` shows it |
@@ -75,7 +75,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `sim/boards_check.py` | the firmware of the boards on the arm: do they say what they feel, give the cameras their pulses in step, and does the arm stop when one feels a knock, gets too hot or falls silent; and is a board named whose 48 V come in on the wrong lug |
 | `sim/tool_check.py` | does the arm know which tool is on, refuse a wrong or loose one, and does a broken tool leave everything else alone |
 | `sim/change_check.py` | does the arm take each tool from its holder and put it back, and what becomes of both when the holder is off its place or empty, the ring jams, the tool is hot or somebody stops the arm in the middle |
-| `sim/serve_check.py` | the arm led by somebody who has nothing but its address: to a joint's zero pin and out of a tool's holder, with every wrong request refused by name; and the page that a person does it with |
+| `sim/serve_check.py` | the arm led by somebody who has nothing but its address: to a tool and back, to a joint's zero pin and out of a tool's holder, with every wrong request refused by name; and the page that a person does it with |
 | `sim/job_check.py` | a small print through the whole chain, from the slicer to the simulated joints, with computer, board and a joint failing on the way |
 | `CAD/cam.py check` | cuts each milled part in a simulation, along the tool paths that `CAD/cam_fusion.py` makes in Autodesk Fusion. The paths are not kept in git |
 | `CAD/sheet.py` | writes a page for a part on how it is best made: for a milled one the block, the clampings and the tools, for a printed one how it lies and what needs support. After the check above |
