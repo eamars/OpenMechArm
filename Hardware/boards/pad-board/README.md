@@ -43,15 +43,17 @@ The tool's half of the [tool mount](../../../docs/mechanics.md): one round board
 
 ## Before it is ordered
 
-- **The finish is open: the owner decides.** ENIG was asked for so far, and it is too thin. The pins slide on the pads each time a tool is taken, and [Mill-Max](https://www.mill-max.com/sites/default/files/external/catalog/2021-02/004-022.pdf) asks for hard gold there, as on the fingers of a plug-in card.
+- **Finish: hard gold on the eleven pads, 1.27 µm, and ENIG on the rest, from PCBWay.** Plain ENIG is too thin. The pins slide on the pads each time a tool is taken, and [Mill-Max](https://www.mill-max.com/sites/default/files/external/catalog/2021-02/004-022.pdf) asks for hard gold there, as on the fingers of a plug-in card.
 
 | Finish | Gold | Five bare boards, without shipping (order forms, 2026-12-26) | |
 |---|---|---|---|
 | ENIG, JLCPCB | 0.025 or 0.05 µm | US$18.80 or 35.47 | through after some tens of takings. JLCPCB [has no hard gold](https://jlcpcb.com/blog/pcb-gold-plating-hard-gold-vs-enig) |
-| **ENIG, and hard gold on the eleven pads, PCBWay** | 1.27 µm on the pads | US$48.82, the same as its plain ENIG. The form does not count the thickness, so the price after their review is higher | **proposed.** No copper changes: "leadless" plating, and a drawing layer that names the pads. Solder stays on ENIG, as thick gold makes it brittle |
+| **ENIG, and hard gold on the eleven pads, PCBWay** | 1.27 µm on the pads | US$48.82, the same as its plain ENIG. The form does not count the thickness, so the price after their review is higher | **decided.** Solder stays on ENIG, as thick gold makes it brittle |
 | Hard gold all over, PCBWay | 0.13 µm | US$246.80, more for thicker gold | no: dearer, and everything would be soldered onto hard gold |
 
-- **How the pins slide:** in the last 0.3 mm of the way down the balls slide in between their rollers and draw the tool to the middle, with all pins pressed by then. So a pin slides as far as the tool lay off: 0.3 mm as a rule, 1 mm at a holder that stands 1 mm off. While J6 turns the ring it is a few hundredths, and nothing once the heads hold. The long earth pin also scrapes 0.6 to 0.9 mm as a tool is put back, as J6 turns back with that pin still touching. From the simulated arm.
+- **What to choose in PCBWay's form:** "Immersion gold + Selective Hard gold", gold 50 and nickel 120 µin, and "Leadless partially plated hard gold", which needs no extra copper. The areas are the drawing's layer `Hard_gold`, handed over with the others. It is part of the pads' footprints, so it moves with them.
+- **How the pins slide:** in the last 0.3 mm of the way down the balls slide in between their rollers and draw the tool to the middle, with all pins pressed by then. So a pin slides as far as the tool lay off: 0.3 mm as a rule, 1 mm at a holder that stands 1 mm off. While J6 turns the ring it is a few hundredths, and nothing once the heads hold. From the simulated arm.
+- **The long earth pin scrapes once more as a tool is put back:** the tool has dropped into its holder, the pin still touches by 0.3 mm, and J6 turns back, 0.6 to 0.9 mm under the pin. It presses with 0.5 N then, not 1.9. By the sum below that costs the earth pad 40 % more gold where the two tracks cross: 380 takings, not 540. No job ends by it, as the earth carries no current at work.
 - **How long the gold lasts** does not hang on how far the pins slide, as each spot of the pad is passed once either way. Handbook wear gives 540 to 740 takings for 1.27 µm, and may be wrong by ten times. [One plater](https://advancedplatingtech.com/?p=4966) names 10,000 and more for over 1.27 µm, and only "moderate to good" for 0.76 to 1.27. So it is not shown for the 10,000 takings a tool may see.
 - **What bare nickel does:** it grows a skin that insulates, and wants about 5 N to be a sure contact ([AMP](https://patents.google.com/patent/US4934968A/en)). The pins press with 1 to 2.
 

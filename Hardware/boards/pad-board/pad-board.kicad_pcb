@@ -28,7 +28,7 @@
 		(29 "B.CrtYd" user "B.Courtyard")
 		(35 "F.Fab" user)
 		(33 "B.Fab" user)
-		(39 "User.1" user)
+		(39 "User.1" user "Hard_gold")
 		(41 "User.2" user)
 		(43 "User.3" user)
 		(45 "User.4" user)
@@ -167,6 +167,17 @@
 			(layer "F.Fab")
 			(uuid "5e3d88ea-094f-4713-a686-43b18e1a7d51")
 		)
+		(fp_circle
+			(center 0 0)
+			(end 1.5 0)
+			(stroke
+				(width 0)
+				(type solid)
+			)
+			(fill yes)
+			(layer "User.1")
+			(uuid "73c138b1-e109-522b-b9b7-a4cbc03f294b")
+		)
 		(pad "1" smd circle
 			(at 0 0)
 			(size 3 3)
@@ -253,6 +264,17 @@
 			(fill no)
 			(layer "F.Fab")
 			(uuid "c7f0b1e5-3279-460d-9293-a7d03e6ca73c")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 2 0)
+			(stroke
+				(width 0)
+				(type solid)
+			)
+			(fill yes)
+			(layer "User.1")
+			(uuid "ce6698a7-6645-5ac7-afbb-2e407f92ee10")
 		)
 		(pad "1" smd circle
 			(at 0 0)
@@ -341,6 +363,17 @@
 			(layer "F.Fab")
 			(uuid "f5ee1669-753a-47a8-b8f7-38f108847514")
 		)
+		(fp_circle
+			(center 0 0)
+			(end 1.5 0)
+			(stroke
+				(width 0)
+				(type solid)
+			)
+			(fill yes)
+			(layer "User.1")
+			(uuid "5f53ad20-1738-5ab0-a193-8458789b5811")
+		)
 		(pad "1" smd circle
 			(at 0 0)
 			(size 3 3)
@@ -428,6 +461,17 @@
 			(layer "F.Fab")
 			(uuid "258635fa-cecc-4f86-a4b4-7e77b16b8c3c")
 		)
+		(fp_circle
+			(center 0 0)
+			(end 2 0)
+			(stroke
+				(width 0)
+				(type solid)
+			)
+			(fill yes)
+			(layer "User.1")
+			(uuid "754c373e-594f-5565-becc-ad39ab5fccf6")
+		)
 		(pad "1" smd circle
 			(at 0 0)
 			(size 4 4)
@@ -514,6 +558,17 @@
 			(fill no)
 			(layer "F.Fab")
 			(uuid "165c4d3f-f9f5-44aa-b51b-56a94f95df3c")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 1.5 0)
+			(stroke
+				(width 0)
+				(type solid)
+			)
+			(fill yes)
+			(layer "User.1")
+			(uuid "c213e5fc-b497-55ec-8df2-6c2c51659dc2")
 		)
 		(pad "1" smd circle
 			(at 0 0)
@@ -661,6 +716,17 @@
 			(layer "F.Fab")
 			(uuid "ba8828f8-28a1-4bf3-9751-31b150efe99f")
 		)
+		(fp_circle
+			(center 0 0)
+			(end 2 0)
+			(stroke
+				(width 0)
+				(type solid)
+			)
+			(fill yes)
+			(layer "User.1")
+			(uuid "7ad6d0ca-c368-5009-856f-1ae48777932d")
+		)
 		(pad "1" smd circle
 			(at 0 0)
 			(size 4 4)
@@ -748,6 +814,17 @@
 			(layer "F.Fab")
 			(uuid "4d922387-fca2-4440-b69e-0775275065cc")
 		)
+		(fp_circle
+			(center 0 0)
+			(end 1.5 0)
+			(stroke
+				(width 0)
+				(type solid)
+			)
+			(fill yes)
+			(layer "User.1")
+			(uuid "e8ca4683-c08d-52d4-b2dc-d868011a391b")
+		)
 		(pad "1" smd circle
 			(at 0 0)
 			(size 3 3)
@@ -834,6 +911,17 @@
 			(fill no)
 			(layer "F.Fab")
 			(uuid "59231d9a-f39c-412c-a376-603601e881d0")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 1.5 0)
+			(stroke
+				(width 0)
+				(type solid)
+			)
+			(fill yes)
+			(layer "User.1")
+			(uuid "f9402c03-5dcb-5ef2-bb65-8899487a1970")
 		)
 		(pad "1" smd circle
 			(at 0 0)
@@ -981,6 +1069,17 @@
 			(layer "F.Fab")
 			(uuid "680ce7ed-0427-484a-ba57-eb8e5f277d9a")
 		)
+		(fp_circle
+			(center 0 0)
+			(end 2 0)
+			(stroke
+				(width 0)
+				(type solid)
+			)
+			(fill yes)
+			(layer "User.1")
+			(uuid "4abfbaee-4be3-5463-a0ac-8944b7d69d34")
+		)
 		(pad "1" smd circle
 			(at 0 0)
 			(size 4 4)
@@ -1068,6 +1167,17 @@
 			(layer "F.Fab")
 			(uuid "fa9e545c-3061-49a8-bf63-39d81f7a6a9f")
 		)
+		(fp_circle
+			(center 0 0)
+			(end 2 0)
+			(stroke
+				(width 0)
+				(type solid)
+			)
+			(fill yes)
+			(layer "User.1")
+			(uuid "44861ec3-1529-5484-95f2-66ba8c5ab7a4")
+		)
 		(pad "1" smd circle
 			(at 0 0)
 			(size 4 4)
@@ -1154,6 +1264,17 @@
 			(fill no)
 			(layer "F.Fab")
 			(uuid "9b9ba77d-eda3-4baf-b3d0-10f64bcbe3c1")
+		)
+		(fp_circle
+			(center 0 0)
+			(end 1.5 0)
+			(stroke
+				(width 0)
+				(type solid)
+			)
+			(fill yes)
+			(layer "User.1")
+			(uuid "8e2f8e01-7ac3-59ac-a070-c3a1307feb66")
 		)
 		(pad "1" smd circle
 			(at 0 0)

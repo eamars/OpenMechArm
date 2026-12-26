@@ -73,6 +73,17 @@
 		(layer "F.Fab")
 		(uuid "67914aa2-0a1f-487a-b31f-bc5ec3e178f6")
 	)
+	(fp_circle
+		(center 0 0)
+		(end 1.5 0)
+		(stroke
+			(width 0)
+			(type solid)
+		)
+		(fill yes)
+		(layer "User.1")
+		(uuid "2ab4e1c9-fcbf-5d13-af71-77bbc74217ff")
+	)
 	(pad "1" smd circle
 		(at 0 0)
 		(size 3.0 3.0)
