@@ -65,7 +65,7 @@ WIRE_HOLES = {"upper arm": dims.PHU20_CABLE_HOLE,
               "tool flange": dims.CABLE_HOLE}
 THIN = 0.8                          # mm, the least metal between two holes (JLC: 0.8 advised, 0.5 the limit)
 SLIT = 0.5                          # mm that two holes have to lie in each other, to open cleanly
-HOLDER = 12.5                       # a drill's holder is this much wider than a Ø3 drill, all round: an ER16 collet chuck, 28 mm across
+HOLDER = 13.5                       # a drill's holder needs this much room beside a Ø3 drill, all round: an ER16 collet chuck, 28 mm across, and 1 mm of air, as CAD/cam.py counts just touching as a fault
 
 
 def drill_reach(d):
