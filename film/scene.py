@@ -414,7 +414,7 @@ def square(turn):
 
 def views(m):
     """From where the pictures are taken: the folder of each, the angle from the picture's top to its bottom, and its size."""
-    out = {OUTSIDE: {"folder": OUTSIDE, "angle": float(np.radians(VIEW[4])), "size": [1920, 1080]}}
+    out = {OUTSIDE: {"folder": OUTSIDE, "angle": float(np.radians(VIEW[4])), "size": [1920, 1080], "without": [MAST]}}
     for c in bought.cameras(bought.AS_DRAWN):
         out[c["name"]] = {"folder": re.sub(r"\W+", "-", c["name"].replace("'", "")), "angle": float(np.radians(m.cam(c["name"]).fovy[0])), "size": list(c["pixels"])}
     return out

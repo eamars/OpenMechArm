@@ -1,8 +1,9 @@
 """Draws a film's pictures in Fusion. Runs inside Fusion (its own Python), in a document of its own that is never saved; the arm's assembly is not touched.
 
-Before the first call: python film/scene.py writes the blocks, and Fusion is taken as AGENTS.md says; without that nothing happens here.
+Before the first call: python film/scene.py or film/lock.py writes the blocks, and Fusion is taken as AGENTS.md says; without that nothing happens here.
 One short call at a time, and its result read before the next: what each call did is in <scene>/fusion.txt.
 
+    use("out/software/lock/scene")      another scene than the powder job's, from now on
     new()               an empty document in which a thing stays where it is put: no history, no joints, nothing linked
     bring("link1")      one block from its STEP file. One block a call
     dress()             appearances, and the kernels
@@ -30,6 +31,13 @@ MARK = ("OpenMechArm", "film")
 CLEAR = {"lid": 0.35, "brass": 0.55, "cup": 0.45}         # how much of a thing is seen that the powder has to be seen through
 
 _kept = {}                      # scene.json, read once a session
+
+
+def use(folder):
+    global SCENE
+    SCENE = REPO / folder
+    _kept.clear()
+    return str(SCENE)
 
 
 def _app():
@@ -164,7 +172,7 @@ def pose(design, things, k):
     """Everything where the simulator has it in picture k, in one step."""
     (blocks, kernels_), frame = things, _told()["frames"][k]
     turns = [_matrix(frame["places"][n]) for n in blocks]
-    for at in frame["powder"]:
+    for at in frame.get("powder", ()):
         m = C.Matrix3D.create()
         m.translation = C.Vector3D.create(*(v / 10 for v in at))
         turns.append(m)
@@ -188,24 +196,29 @@ def look(viewport, view, k):
 
 
 def shots(first=0, last=10 ** 6, step=1, views=None):
-    """Goes on where the last call stopped: what is written is not drawn again. The view from outside on its own, as it is taken without the mast."""
+    """Goes on where the last call stopped: what is written is not drawn again. Views that leave out the same blocks are taken together."""
     design, began, told = _design(), time.time(), _told()
-    things, viewport = _things(design), _app().activeViewport
+    things, viewport, placed, lit = _things(design), _app().activeViewport, _placed(design), {}
     viewport.visualStyle = C.VisualStyles.ShadedWithVisibleEdgesOnlyVisualStyle
     asked, file = list(views or told["views"]), lambda v, k: SCENE / "pictures" / told["views"][v]["folder"] / f"{k:04d}.png"
+    without = {v: tuple(told["views"][v].get("without", ())) for v in asked}
     for v in asked:
         file(v, 0).parent.mkdir(parents=True, exist_ok=True)
-    left = {k: missing for k in range(first, min(last, len(told["frames"])), step) if (missing := [v for v in asked if not file(v, k).exists()])}
+    frames = {k: told["frames"][k] for k in range(first, min(last, len(told["frames"])), step)}
+    left = {k: missing for k, f in frames.items() if (missing := [v for v in asked if v in f["eyes"] and not file(v, k).exists()])}
     drawn, posed, spent = 0, 0, [0.0, 0.0]
-    for outside in (True, False):
-        _placed(design)["mast"].isLightBulbOn = not outside
+    for out in dict.fromkeys(without.values()):
         for k in list(left):
-            now = [v for v in left[k] if (v == "outside") == outside]
+            now = [v for v in left[k] if without[v] == out]
             if not now:
                 continue
             if time.time() - began > SECONDS:
                 break
             a = time.time()
+            for name, block in placed.items():
+                on = name not in out and name not in frames[k].get("without", ())
+                if lit.get(name) != on:
+                    block.isLightBulbOn = lit[name] = on
             pose(design, things, k)
             b = time.time()
             for v in now:
@@ -232,7 +245,7 @@ def held():
                 a.transformBy(want)
                 b.transformBy(have)
                 worst[n] = max(worst.get(n, 0.0), a.distanceTo(b) * 10)
-        for o, at in zip(kernels_, _told()["frames"][k]["powder"]):
+        for o, at in zip(kernels_, _told()["frames"][k].get("powder", ())):
             t = o.transform2.translation
             worst["kernels"] = max(worst.get("kernels", 0.0), max(abs(v * 10 - w) for v, w in zip(t.asArray(), at)))
     return "off by, mm: " + ", ".join(f"{n} {v:.4f}" for n, v in worst.items())
