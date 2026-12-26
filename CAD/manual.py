@@ -3,8 +3,8 @@
   python CAD/manual.py model      writes what Fusion needs: the arm as it is drawn now in one STEP file, each thing under its name, and the list of views (out/making/manual)
   (in Fusion)                     CAD/cam_fusion.py, run("pictures", "manual") until it says "finished", then run("close", "manual")
   python CAD/manual.py page       labels the pictures and writes docs/manual/README.md with them. The text: arm/order.toml, what to buy and print: BOM.csv, the cables: arm/cables.toml
-  python CAD/manual.py check 20 21      only whether the parts of these steps get to their place, and which have no way yet
-  python CAD/manual.py check      can each part be brought to its place past what is already there, does each bench screw meet a thread, and are the pictures those of the arm as it is drawn now?
+  python CAD/manual.py ways       can each part be brought to its place past what is already there? With numbers behind it, only these steps
+  python CAD/manual.py check      can each part be brought to its place past what is already there, and are the pictures those of the arm as it is drawn now?
 
 A picture shows what is there at a step, what the step adds in blue and drawn apart along the way it comes in (`way` in arm/order.toml), and its screws. The check moves
 each part along that same way, from 300 mm off to its place, past everything that is there by then, wires that are laid already too. The arm stands in its zero pose. What it
@@ -34,6 +34,7 @@ import fasteners
 import fit
 import order
 import solids
+from dims import BENCH_TOP
 from screws import HEAD_HIGH
 
 sys.path[:0] = [str(solids.CAD / "bought"), str(solids.REPO / "arm"), str(solids.REPO / "tools")]
@@ -42,11 +43,11 @@ import write_steps
 
 OUT = solids.REPO / "out" / "making" / "manual"
 DOCS = solids.REPO / "docs" / "manual"
-FITTED = ("boards",)                    # the arm as it is to be built: with our own boards
+FITTED = ("boards", "gripper", "wired camera")      # the arm as it is to be built: with our own boards
+OTHER = ("boards", "hotend", "wired camera")        # and with its other tool
 SIZE = [1920, 1440]                     # as in the OpenTrickler manual
 KEYS = {2.5: 2.0, 3.0: 2.5, 8.0: 6.0}   # mm, the hex key by the screw's thread
 AWAY = 300.0                            # mm: from so far off a part is brought in
-BENCH = 30.0                            # mm, the bench top's thickness (assumed, BOM.csv)
 CLOSE = 2.6                             # a picture is at most so many times as wide as what the step adds ...
 LEAST = 150.0                           # ... but shows this much, mm
 NOT_BY_NAME = {"holder of the touch probe, post": "MET-PROBE-POST", "bench strip": "MET-BENCH-STRIP"}      # drawn here under names BOM.csv does not know
@@ -95,30 +96,18 @@ def joint_model(j):
 
 
 @lru_cache
-def strips():
-    """The steel strips under the bench, each where its two threads meet two of the base plate's screws: [solid], and the screws that meet none."""
-    from dims import BENCH_STRIP, HOLD_DOWN_NEAR
-    drawn, left, out = solids.step(solids.CAD / "rack" / "bench-strip.step"), [tuple(np.round(r[0][:2], 1)) for r in screws()["base to bench"]["rods"][::2]], []
-    for x, y in sorted(left):
-        if (x, y) in left and (other := (x + 2 * HOLD_DOWN_NEAR, y)) in left:
-            left = [p for p in left if p not in ((x, y), other)]
-            out.append(solids.moved(drawn, (x + HOLD_DOWN_NEAR, y, -BENCH - BENCH_STRIP[2])))
-    return out, left
-
-
-@lru_cache
 def things():
     """All that can be drawn: name -> its solids, or for one of our own boards and printed parts (which, where, how it lies). A printed part that arm/bought.toml knows as
     several boxes has the name of the one that shows it. Rooms that are only kept free are not there."""
     import room
     out = {n: [s] for n, s in solids.parts().items()} | {n: joint_model(j) for n, j in solids.joints().items() if n == "J1"}
-    for s, pieces in solids.bought(FITTED):
+    for s, pieces in [*solids.bought(OTHER), *solids.bought(FITTED)]:
         if ", room for" in s["name"] or "board" in s and not s.get("shown"):
             continue
         out[s["name"]] = tuple(s["board"]) if "board" in s else pieces
     out |= {f"screws, {n}": [screw(g["rods"][i], g["rods"][i + 1]) for i in range(0, len(g["rods"]), 2)] for n, g in screws().items()}
-    out |= {n: [s] for n, s in room.holders() if "screw" not in n} | {f"bench strip {i}": [s] for i, s in enumerate(strips()[0], 1)}
-    return out | {"bench top": [solids.box([-165, -165, -BENCH], [165, 165, 0])]}      # a piece of it
+    out |= {n: [s] for n, s in room.holders() if "screw" not in n} | {n: [s] for n, s in room.strips()}
+    return out | {"bench top": [solids.box([-165, -165, -BENCH_TOP], [165, 165, 0])]}      # a piece of it
 
 
 @lru_cache
@@ -407,7 +396,7 @@ def page():
         found = [(len(w), sku) for sku, r in list_.items() for w in bom.drawn_as(r) if (w == f"{key}.step" if key else n.startswith(w))]
         if key and not found:                       # four alike share the first one's file
             found = [(1, sku) for sku, r in list_.items() if any(w.rsplit("-", 1)[0] == key.rsplit("-", 1)[0] for w in bom.drawn_as(r))]
-        sku = solids.joints()[n]["spec"]["sku"] if n in solids.joints() else max(found)[1] if found else NOT_BY_NAME.get(re.sub(r" \d+$", "", n))
+        sku = solids.joints()[n]["spec"]["sku"] if n in solids.joints() else max(found)[1] if found else next((sku for begins, sku in NOT_BY_NAME.items() if n.startswith(begins)), None)
         if sku is None:
             raise SystemExit(f"{n}: no line of BOM.csv has it")
         parts[sku] += 1
@@ -500,19 +489,17 @@ def legs(way):
     return [np.array(leg, float) for leg in (way if way and isinstance(way[0], list) else [way])]
 
 
-@lru_cache
+@lru_cache(maxsize=None)
 def solid(name):
-    """A thing's solids for the check: our own boards and printed parts as they are drawn, the joints as their maker drew them. Nothing for a name that is only one of the
-    boxes a printed part has in arm/bought.toml. A room that is kept free for plugs stands for them."""
-    if name in solids.joints():
-        return joint_model(solids.joints()[name])
-    if ", room for" in name:
+    """A thing's solids for the check: our own boards and printed parts as they are drawn, the joints as plain cylinders, as their maker's model takes minutes for every
+    part that lies against it. Nothing for a name that is only one of the boxes a printed part has in arm/bought.toml. A room that is kept free for plugs stands for them."""
+    if name in solids.joints() or ", room for" in name:
         return fit.everything()[0][name]
     shape = things().get(name, [])
     return solids.pieces(solids.own_board(dict(board=shape))) if isinstance(shape, tuple) else shape
 
 
-@lru_cache
+@lru_cache(maxsize=None)
 def boxes(name):
     """The boxes round a thing's solids: a row for each, its low and its high corner."""
     out = []
@@ -544,22 +531,22 @@ def way_in(name, way, others):
 
 
 def bends(name):
-    return solids.bought_items.is_wire(name) or name.startswith("cable tie")
+    return solids.bought_items.is_wire(name) or name.startswith("cable tie") or ", wires" in name
 
 
-def check(only=()):
-    """Every part moved in along its way, past what is there then. And the parts that have no way yet. `only`: just these steps, while the ways are being written."""
+def check(only=(), pictures_too=True):
+    """Every part moved in along its way, past what is there then. A part without a way fails too, or a new one would be passed over. `only`: just these steps."""
     known, bad, done, open_ = tuple(fit.everything()[0]), [], 0, []
     units, drawn = {}, set(solids.parts())
     moves = lambda n: solid(n) and ", room for" not in n and not bends(n)
-    fits = {s["name"] for s, _ in solids.bought(FITTED)} | drawn | set(solids.joints())
+    fits = {s["name"] for f in (FITTED, OTHER) for s, _ in solids.bought(f)} | drawn | set(solids.joints())
     for number, step in enumerate(order.steps(), 1):
         unit, look = units.setdefault(step.get("apart", "arm"), []), not only or number in only
         way = step.get("way", {}) | step.get("shows", {})
         now, aside = [n for n in order._names(step, known) if n in fits], order._names(dict(adds=step.get("aside", [])), known)
-        if lost := [n for n in aside if not solids.bought_items.is_wire(n)]:
-            raise SystemExit(f"arm/order.toml, step {number}: only wires can be held aside, not {', '.join(lost)}")
-        held = [n for n in things() if n.startswith("holder of") and order.like(n, step.get("shows", {}))]
+        if lost := [n for n in aside if n not in fits]:
+            raise SystemExit(f"arm/order.toml, step {number}, aside: nothing is called {', '.join(lost)}")
+        held = [n for n in things() if n.startswith(("holder of", "bench strip")) and order.like(n, step.get("shows", {}))]
         comes = {n: [n] for n in now + held if moves(n)} | {t: units.pop(t) for t in step.get("takes", [])}
         later = lambda n: list(way).index(k) if (k := order.like(n, way)) else -1
         there = unit + [n for n in now if n not in comes and not bends(n) and ", room for" not in n]
@@ -572,12 +559,11 @@ def check(only=()):
                 open_.append(f"{number} {n}")
         unit += [m for n in comes for m in comes[n]] + [n for n in now if n not in comes]
     print(f"Brought to their place past what is there: {done} parts and units" + (f", {len(bad)} of them cannot" if bad else ", all free"))
-    print(f"No way written for {len(open_)} yet" + (f": {'; '.join(open_)}" if "-v" in sys.argv or only else ""))
-    if not only:
+    bad += [f"step {n}: no way written for it in arm/order.toml" for n in open_]
+    if pictures_too:
         page_ = DOCS / "README.md"
         if not page_.is_file() or mark() not in page_.read_text(encoding="utf-8"):
             bad.append("docs/manual shows an older model: draw its pictures again (docs/making.md)")
-        bad += [f"screw of the base to the bench at {x:g}, {y:g}: no thread of a steel strip under it" for x, y in strips()[1]]
     for b in bad:
         print("FAIL ", b)
     print("Verdict:", "FAIL" if bad else "pass")
@@ -587,9 +573,8 @@ def check(only=()):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     what = sys.argv[1] if len(sys.argv) > 1 else "check"
-    if only := [int(a) for a in sys.argv[2:] if a.isdigit()]:
-        return check(only)
-    return dict(model=model, page=page, check=check)[what]() or 0
+    ways = lambda: check([int(a) for a in sys.argv[2:] if a.isdigit()], pictures_too=False)
+    return dict(model=model, page=page, ways=ways, check=check)[what]() or 0
 
 
 if __name__ == "__main__":

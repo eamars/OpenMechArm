@@ -10,7 +10,7 @@
 #   way     by name (or a unit's name): from where it comes to its place, mm. It moves straight along that; or a list of such lines, the last bit of its way first. The
 #           manual's picture draws it so far apart, and CAD/manual.py checks that nothing already there is in its way, one after the other as they stand here. Screws come
 #           the way they are driven, wires and cable ties have none
-#   aside   wires that are there but still loose: they are held aside while this step's parts come in, so the check does not count them. All others it does
+#   aside   what is there but stands elsewhere while this step's parts come in, so that the check does not count it: wires still loose, the lock ring when it is open
 #   turned  the part lies turned over in this step: by what a stranger sees that. Stands in the picture
 #   see     the side the manual's picture is seen from: from the arm towards the eye. From below, the picture stands upside down, as the part does on the bench
 #   shows   things drawn in the picture that are not on the arm by a name of arm/bought.toml, with their way
@@ -100,7 +100,7 @@ do = "The base plate stands the right way up on the bench, as the template for f
 note = "After the first weeks, as the wood shrinks: one screw at a time out, thread glue on it, back in, as tight as before"
 adds = []
 screws = ["base to bench"]
-shows = { "bench strip*" = [0, 0, -130], "bench top" = [0, 0, 0] }
+shows = { "bench strip, base plate*" = [0, 0, -130], "bench top" = [0, 0, 0] }
 see = [0.75, -1, 0.55]
 tools = ["BLD-DRILL", "BLD-GLASSES"]
 [[step]]
@@ -203,6 +203,8 @@ see = [0.75, -1, 0.55]
 do = "J1's plugs, those from the bench into its first sockets, those of the pieces that go on into its second ones, and its tap. The power plug's wire lies on the ear of the clamp in the base plate, and the tie that waits there closes round both, from outside. The wires up through the bore, plug housings clicked on only after that. The six stop rings are measured first: the outside, and the wall where it is thickest and thinnest. The two most alike are put aside for the shoulder, the thickest place marked on each. One of the others goes over the end of the base's stop screw, glued to the plate. With our own boards: the T board's plugs from the front, between the posts; the 6-pin one takes the sensor beside the joint and a second one that stays in the air beside the board"
 adds = ["J1 plug, power", "J1 plug, cap", "J1 plug, CAN", "J1 plug, CAN 2", "J1 plug, safety", "J1 plug, safety 2", "wires, tap to J1", "cable tie, J1's plug", "wires, through the base joint", "wires, out of the base joint", "stop ring 1"]
 way = { "J1 plug, power" = [[0, 0, -10], [0, -40, 0]], "J1 plug, cap" = [[0, 0, -10], [0, -40, 0]], "J1 plug*" = [[0, 0, -8], [-40, 0, 0]], "stop ring 1" = [0, 0, 40] }
+# The shoulder's motor is not chosen yet, and the camera yoke's shape is not final. With another motor or yoke the ways of the steps from here to the shoulder's T board are looked at again,
+# and the yoke's once more at the touch probe's holder, which goes in under it.
 [[step]]
 apart = "shoulder bracket"
 do = "The shoulder's two stop screws, M8 x 25, into the bare shoulder bracket from behind, thread glue on them, 8 N·m and no more: a hit bends these two the most. Their ends stand 8 mm out in front"
@@ -213,14 +215,17 @@ takes = ["shoulder bracket"]
 do = "The shoulder bracket onto the base joint, fourteen screws. The shoulder joint will lie over them. Four stand under the upright, two of them with only 89 mm above their heads: the low torque wrench with its short 2.5 mm bit for those four, set to 2 N·m; the driver for the other ten"
 adds = []
 screws = ["shoulder bracket to base joint"]
+way = { "shoulder bracket" = [0, 0, 60] }
 [[step]]
 do = "The printed saddle: first two ties through its slots, still open, one head on each side, where the block is cut wider. Lift the wires, and set it down into the foot's slot beside them. They bend over its nose into its groove, the two thick ones side by side on the outside of the bend, the thin ones under them. Both ties, the pull test. Then the strap over it, two M3 x 10, which only presses the saddle down. The wires go out behind over the foot, where they hang until the joint is in. The shoulder cameras' two fours go no further: they stay coiled beside the foot, without plugs, until the cameras are on. The earth lug on the foot's rear edge. Once the shoulder joint is in, nobody gets to strap or ties"
 adds = ["wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail", "wires, flat in the shoulder bracket's slot", "wires, flat, up out of the slot", "wires, base joint to shoulder joint", "wire strap, shoulder bracket",
         "earth lug, shoulder bracket"]
+way = { "wire saddle, shoulder bracket*" = [0, 0, 40], "wire strap, shoulder bracket" = [0, 0, 40], "earth lug, shoulder bracket" = [0, -40, 0] }
 [[step]]
 do = "The shoulder joint into the upright from behind, screws from the front. Its CAN and safety sockets to the rear of the arm, its two power sockets on top: the screws fit the other ways too, and only this one is right"
 adds = ["J2", "J2 plug, empty*"]
 screws = ["shoulder joint to bracket"]
+way = { "J2*" = [0, -90, 0] }
 [[step]]
 apart = "upper arm"
 do = "The elbow's stop screw, M8 x 40, into the upper arm from its outer face, thread glue on it, 12 N·m. Its head disappears in the recess, its end stands 18.5 mm out of the inner face"
@@ -241,13 +246,16 @@ adds = ["J2 plug, power", "J2 plug, cap", "J2 plug, CAN", "J2 plug, CAN 2", "J2 
         "wires, flat over the shoulder bracket's foot", "wires, flat up the shoulder joint's back", "wires, over into the shoulder joint", "wire clamp, shoulder bracket's foot",
         "T board carrier, shoulder*",
         "wire clamp, shoulder joint's back", "wires, through the shoulder joint"]
+way = { "J2 plug*" = [0, -40, 0], "T board carrier, shoulder*" = [0, -60, 0] }
 [[step]]
 do = "The camera yoke onto the rear edge of the shoulder bracket's foot: two screws, the key along the foot between the yoke's arms. Later the T board's plugs hide one of them"
 adds = ["camera yoke, root", "camera yoke, spine", "camera yoke, crossbar", "camera yoke, corner", "camera yoke, boom, open side", "camera yoke, post, open side",
         "camera yoke, boom, upper arm's side", "camera yoke, post, upper arm's side"]
+way = { "camera yoke*" = [0, -60, 0] }
 [[step]]
 do = "With our own boards: the shoulder's T board onto its carrier from behind, its parts to the rear, its plugs down, the 48 V lugs on top beside the bore. Two M3 x 10, which cut their own thread into the plastic: no thread glue, and only until the board lies firm. A second temperature sensor stays in the air beside it. Not before the clamp at the bore is closed: the lugs' wires lie over it"
 adds = ["T board, shoulder", "T board, shoulder, room for its plugs", "T board, shoulder, room for its lugs"]
+way = { "T board, shoulder*" = [0, -60, 0] }
 [[step]]
 do = "The elbow joint into the upper arm from outside, its sockets towards the forearm's end and about 40° down, as drawn. Screws from the inner face: the forearm will cover them"
 adds = ["J3", "J3 plug, empty*"]
@@ -316,17 +324,20 @@ apart = "mount"
 do = "The tool mount, beside the arm. The six short rollers into the tool flange's three pockets, in epoxy. Before it sets, a loose Ø8 ball is pressed between each pair, so that they lie on the floor and against the pocket's sides, and stays there a day under a weight, greased so that it comes off again. The flange face down: three disc springs onto each of its three posts, a little grease on them: the first with its wide rim away from the flange, the next the other way round, the last like the first. The lock ring over the posts, its ramps up, greased. On each post a wide washer and an M3 x 10, thread glue on it, 1.2 N·m: washer and post are metal on metal, and the ring turns by hand and springs back when pressed"
 adds = ["tool flange", "lock ring", "tool mount, seat pin*", "tool mount, disc springs*", "tool mount, washer*"]
 screws = ["lock ring's stops"]
+way = { "tool mount, seat pin*" = [30, 0, 0], "tool mount, disc springs*" = [-30, 0, 0], "lock ring" = [-50, 0, 0], "tool mount, washer*" = [-60, 0, 0] }
 [[step]]
 apart = "wrist"
 takes = ["mount"]
 do = "The tool flange onto J6, centred by the plug: eight screws. Its back is wiped last of all, as the lock ring on its front is greased. The plug out, the wires through J6 and flat into the flange's middle. The earth wire gets no lug here, it goes to the contact block with the others: the lug's pocket beside the middle stays empty. Two short thin wires soldered onto the lock switch, to its legs C and NO, which is the middle one: on NC the arm would take an open ring for a shut one. The switch into its pocket. It is set with the ring shut: moved outwards until it clicks, then 0.3 mm more. It has to click back before the ring has opened by 5 degrees. The meter between its two wires tells: with the ring shut it beeps, with the ring open it must not"
 adds = ["wires, through J6", "lock switch", "lock switch, lever", "wires, flat in the tool flange's middle", "wires, J6 to the tool flange"]
 screws = ["tool flange to J6"]
+way = { "mount" = [80, 0, 0], "lock switch*" = [40, 0, 0] }
 [[step]]
 apart = "wrist"
 do = "The wires up into the contact block, a bare board. Its five large pins are soldered in before, by hand, from the top, each flat on its collar. The arm's wires are pulled 40 mm forward through the wrist, bared for 3 mm, bent up into their holes from below and soldered on top, by the names printed there: one wire for + and one for -, each into either of its two holes, as the board joins them, and the other hole stays empty; E for earth, H, L, Z for the zero of the tool's CAN line, P for 'tool present'. 1 and 2 stay empty. Under the board the two 24 V wires lie outermost and the thin ones between them; into that hollow go the wrist camera's six thin wires, its four and the trigger's pair, or it all gets too thick for the 5 mm there. Behind J4 their ends are level with the tool's, so that enough is left in front to reach the camera. A cable tie through the board's two holes round all of them, its head on top: it is J6's hold. The wires pulled back. From the tie the camera's go back along the wall of the flange's middle to their slot, not straight across the bore, and nothing sharp may be left there; then the block straight onto its two seats, an M3 x 6 through each ear, never a longer one: an M3 x 10 comes out behind the metal and presses on J6. The pull test, at the camera's six above all: gripped they last thousands of turns there, loose a few hundred. The two ears are what earths the flange: measure from E to its bare metal, as at every lug. Last, over the board's edge from above, the switch's two wires into SW. The camera's plug goes onto its four wires only now, behind the last bore, by the pattern kept from its own cable. The camera's data sheet says 1 red for 5 V, 2 white and 3 green for the data, 4 black for zero; where the pattern differs, the pattern counts. With no camera yet, tape over the ends. Then the three wrist joints run once, one after the other, here on the bench, on the bench lead. Its safety plug sits in J4's first socket all the while. Its power plug goes into J4's first power socket for J4 alone; J5 and J6 get theirs from the other end, as J4 passes none on to them: power off, the plug over into J6's free power socket, whose empty one is off meanwhile, power on. Then J5's two lugs behind J4 are live, so each stays taped by itself. Before all this the meter from those two lugs through to J6's free power socket: plus to plus, minus to minus; and 120 Ω between pins 1 and 2 of J4's first CAN socket, which is J6's resistor: so the line passes all three. The arm's own plugs for those come later, in the forearm. Leave J4 and J6 at their zeros and J5 a quarter turn aside"
 adds = ["contact block", "contact block, ear 1", "contact block, ear 1, neck", "contact block, ear 2", "contact block, ear 2, neck", "wires, earth, on under the contact block",
         "wires, flat in the tool flange's middle, to the camera", "wires, round under the contact block, to the camera", "wires, flat, up beside the contact block, to the camera", "wires, flat in the tool flange's slot, to the camera"]
+way = { "contact block*" = [40, 0, 0] }
 [[step]]
 takes = ["wrist"]
 do = "The wrist onto the forearm as one piece: its wires over the bar first, then the wall's tongue between the fork's two sides, where it carries the wrist, and six screws, thread glue on them, 2 N·m. Prop the forearm from below while pushing. Afterwards the wrist is measured again, as after every time it was off. With J5 a quarter turn aside a driver with a 100 mm bit reaches three of them. For the other three J5 is driven to the other side, the bench lead still on as for J5 before, in J6's power socket, and J5's two lugs still taped. The prop stays until all six are in. Then the power off, the lead out, the empty plug back onto J6. A dummy joint is turned by hand"
@@ -380,43 +391,53 @@ way = { "base camera post*" = [0, 0, 50] }
 [[step]]
 do = "If a wrist camera is wanted: its printed bracket onto the flange's ear, over the camera's wires in their slot. It slides on from outside: the wires come up through the slot between its two screws, which is open at the foot's end. Two M3 x 10, without thread glue"
 adds = ["camera bracket*", "wires, through the bracket's window, to the camera", "wires, to the wrist camera's trigger"]
+way = { "camera bracket*" = [0, -60, 0] }
 [[step]]
 do = "The camera's trigger first: its two wires soldered to F and G on the camera's board. The bracket still comes off later without unsoldering them, outwards, as it went on. Then the camera onto the bracket's seat, on its head, its USB plug up and away from the bracket; the software turns the picture. Four M2.5 x 8 through its inner four holes, 28 mm apart: they cut their own thread into the plastic, so no thread glue, and only until the board lies firm. The outer four carry nothing: the frame they sit in is made to break off, and it stays on. The room behind the camera stays free for a board. Last its plug"
 adds = ["camera, wired*"]
+way = { "camera, wired*" = [51, 31, 6] }
 [[step]]
 do = "The four other cameras: the base's two onto their posts, held like the wrist camera, on their heads, four M2.5 x 8 each; the shoulder's two onto the yoke. The base's two keep their own cables. At the base a cable tie round each post's column holds that camera's USB cable and its trigger's two wires. Both USB cables and the open side's trigger go down over the base plate's edge and lie on the bench; that trigger goes round behind the plate and up over its rear edge to the control board, the other side's stays on the plate. The shoulder's two fours of thin wires, coiled beside the foot since the base joint, go up the yoke, each to the camera it is marked for, the longer one to the upper arm's side, and only now get their small plug with 4 pins, by the pattern, as the wrist camera's. The meter from each pin to the latching plug behind the base before it goes in: red and black changed over cost the camera. Their triggers: the shoulder's two share one plug with 2 pins, on the T board there, two wires in each contact; the base's two go into the control board's plug with 6. Then each camera's place is measured, and again whenever it or its mount has been off: nothing brings it back to the same place"
 adds = ["base camera, *", "shoulder camera, *", "wires, USB of the base camera*", "wires, trigger of the base camera*"]
-way = { "base camera, open side*" = [37, 16, 3], "base camera, upper arm's side*" = [37, -16, 3] }
+way = { "base camera, open side*" = [37, 16, 3], "base camera, upper arm's side*" = [37, -16, 3], "shoulder camera*" = [0, 0, 60] }
 [[step]]
 apart = "tool"
 do = "A tool plate, made up once for each tool. Holes clean and free of oil. Three balls into their holes in epoxy, each pressed to the bottom. Three shoulder screws, thread glue on them, 1.5 N·m and no more: the shoulder stands on a narrow ring of aluminium, and its height counts. The pad board is made ready first: the drop of solder that names the tool, on bridge A for the gripper, for other tools by the pad board's page; then its wires, put in from the tool's side, soldered on the side of the pads and cut to 0.8 mm there; a cable tie through its two holes round them, its head on the tool's side at the hole beside E. Now the meter, as later nobody gets there: the three measurements on the pad board's page (Hardware/boards/pad-board/README.md), and from each pad to its pin in the plugs at the wires' other end. Then it is glued onto its ledge, the two printed lines at its edge over the edges of the slot, its wires out through the slot. No glue and no solder on the gold pads. For the gripper it is not glued in yet, as the motor's screws lie under it. The tool's earth lug onto the thread in the lobe beside the slot, on the tool's side: M3 x 10 with two wide washers under its head"
 adds = ["tool plate*"]
+way = { "tool plate, shoulder screw*" = [-30, 0, 0], "tool plate, lobe*" = [30, 0, 0] }
 [[step]]
 apart = "tool"
 do = "First the motor alone, unplugged: the meter between CAN high and CAN low in its socket. If it shows 120 Ω, that resistor in the motor has to come off, as the line has its two already. The gripper's pad board, made ready like any other, gets two cables and an earth wire. The motor's own cable, which comes with it: its plug stays on, the other end is cut to about 100 mm, power into the big + and -, CAN high into H, low into L. The cable to the gripper's board: four thin wires of about 110 mm in the block of small holes in the middle, 24 V in '+.2A', zero in the small - beside it, CAN in the other H and the other L; at its end a 4-pin plug, from pin 1 on 24 V, zero, CAN high, CAN low. Z stays empty. One tie round both, its head beside E: under the other hole the lug will lie. The short earth wire ends in a ring lug. Then the motor onto a tool plate of its own, by its back, its socket beside the slot: four M3 x 6 through the plate, never longer, thread glue on them. The pad board still hangs loose meanwhile, as its earth lug goes under the head beside the slot, where the pocket is deeper; not onto the lobe, where the motor's plug is in the way. Only now the pad board is glued onto its ledge over the four heads, both cables laid into the slot from behind. The motor's plug goes in at once"
 adds = ["gripper, motor", "pad board*"]
+way = { "gripper, motor" = [60, 0, 0], "pad board*" = [-30, 0, 0] }
 [[step]]
 apart = "tool"
 do = "From here on no thread glue: it cracks printed parts. The pinion onto the motor's output, six M3 x 10: the body will hide them. Four threaded inserts into the body's front with a soldering iron. The body over the pinion, four M3 x 10 into the motor: the rails will hide them. The two rails, each with its carriage in the middle, two M3 x 10 at the ends of each. The carriages stay on their rails, as their balls may fall out. The two M3 x 20 that stop the jaws, up through the body from the motor's side"
 adds = ["gripper, body*", "gripper, rail*"]
+way = { "gripper, body*" = [60, 0, 0], "gripper, rail*" = [60, 0, 0] }
 [[step]]
 apart = "tool"
-do = "The rubber onto the fingers. The first jaw set down onto its carriage from the front: its rack slides in beside the pinion, which is turned until the teeth meet; four M3 x 10, which have 2.6 mm in the carriage. Push it closed, its finger in the middle. The second jaw the same way, its finger against the first. One tooth wrong shows as 6 mm. Then the springs, with the jaws closed, where they pull least: one loop on an M3 x 20 in the jaw, the other in the slit of the body's post, an M3 x 10 through it"
+do = "The rubber onto the fingers. The jaws go on along their rails, from the two outer ends: never from the front, as each rack lies partly under its own carriage. Each carriage pushed outwards to its stop. Both jaws slid in at once, each plate over its carriage and each rack beside the pinion, which turns by hand and takes the two racks with it, until their holes stand over the carriages' threads: four M3 x 10 each, which have 2.6 mm in the carriage. Then closed: the two fingers meet in the middle. One tooth wrong on one of them shows as 6 mm: its screws out, back out, and in again. Then the springs, with the jaws closed, where they pull least: one loop on an M3 x 20 in the jaw, the other in the slit of the body's post, an M3 x 10 through it"
 adds = ["gripper, finger*", "gripper, spring*"]
+way = { "gripper, finger +, carriage*" = [60, 0, 0], "gripper, finger -, carriage*" = [60, 0, 0], "gripper, finger +*" = [0, -40, -69.3], "gripper, finger -*" = [0, 40, 69.3], "gripper, spring*" = [60, 0, 0] }
 [[step]]
 apart = "tool"
 do = "The gripper's board onto the body's tongue beside the motor, two M3 x 10, then its one small plug, until it latches. A tie round both cables, 23 mm before the motor's plug. Pull the jaws open by hand and let go: the springs close them"
 adds = ["gripper, board*", "gripper, plug", "gripper, wires*", "cable tie, gripper motor's plug"]
+way = { "gripper, board*" = [0, 0, 40], "gripper, plug" = [[8, 0, 0], [0, 40, 0]] }
 [[step]]
 takes = ["tool"]
 do = "A tool: the lock ring open, the tool pushed on, where it fits in one position only, and the ring turned until its heads drop into their seats. No key and no plug"
 adds = ["hotend", "hotend, frame*", "hotend, heat*", "hotend, fan tube", "hotend, cooling fan", "hotend, duct*", "hotend, power board*", "hotend, wires*", "nozzle", "extruder", "extruder, motor", "filament path, tube at the extruder"]
+way = { "hotend*" = [60, 0, 0], "nozzle" = [60, 0, 0], "extruder*" = [60, 0, 0], "filament path*" = [60, 0, 0], "tool" = [60, 0, 0] }
+aside = ["lock ring", "hotend*", "nozzle", "extruder*", "filament path, tube at the extruder"]
 [[step]]
 do = "On the bench: the fixed camera's mast, a profile with an M8 thread in the middle of both ends, on a foot like those of the tools' holders. First the bare foot at its place, its two bench holes on the side towards the arm: two Ø9 holes through the bench top, the foot as the template. Then the foot onto the profile's lower end, through the sunk hole in its middle, the two for the posts stay empty: the profile in the vice between soft jaws, one M8 x 25 from below, thread glue on it, 12 N·m, the profile's sides in line with the foot's. The mast onto the bench: a steel strip under the holes, two M8 x 50 from above, 12 N·m, no glue yet, and the same second round after the first weeks as under the base plate. The printed head onto it, an M8 x 25 from above, without thread glue, about 2 N·m, and once more after the first weeks. The camera onto the head, held like the others, four M2.5 x 8. Then the spool"
 adds = ["fixed camera*",
         "filament path, spool holder", "filament path, spool"]
 screws = ["mast to its foot", "mast's foot to the bench", "mast's camera head to the mast"]
-way = { "fixed camera, foot" = [0, 0, 40], "fixed camera, mast" = [0, 0, 100], "fixed camera, head*" = [0, 0, 60], "fixed camera*" = [-23, -25, -20] }
+way = { "fixed camera, foot" = [0, 0, 40], "fixed camera, mast" = [0, 0, 100], "fixed camera, head*" = [0, 0, 60], "fixed camera*" = [-23, -25, -20], "filament path, spool holder" = [60, 0, 0], "filament path, spool" = [120, 0, 0] }
+shows = { "bench strip, mast" = [0, 0, -60] }
 [[step]]
 do = "The touch probe's holder: the plate every holder has, onto the two thin posts on the base plate, its open side away from the arm. It comes in from outside, just above the posts, as the camera yoke passes low over it. Two M8 x 25 from above, thread glue on them, 12 N·m. It may stand 1 mm off"
 adds = []
@@ -431,6 +452,7 @@ shows = { "holder of the hotend, foot" = [0, 0, 40], "holder of the gripper, foo
 do = "Each holder in its place, open side towards the arm (the angles are in sim/apps/tool_change.toml). Two Ø9 holes through the bench top, the foot as the template, a steel strip under them, two M8 x 50 from above, 12 N·m, no glue yet: the same strip, the same screws and the same second round after the first weeks as under the base plate. Then the touch probe measures where the holder stands, and again whenever it has been moved. The first change of each tool is driven slowly, a hand on the stop button"
 adds = []
 screws = ["tools' holders to the bench"]
+shows = { "bench strip, holder*" = [0, 0, -60] }
 
 # ---------------------------------------------------------------- the cables, how each is made: the manual's first chapter
 #
