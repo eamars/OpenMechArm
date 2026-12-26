@@ -20,7 +20,7 @@ The whole lock is this one line, three times round the ring. J6 turns the flange
 
 - **The latch is 0.2 mm.** To open, the heads have to climb out of their seats, against 463 N. That takes 90 to 132 N at a lever end.
 - **The 24 V go off by 4°,** while the tool is still held as firmly as before.
-- **On the ramps, between 16° and 25°, friction alone keeps the ring where it is.** The least that is assumed, 0.08 on each side of the ring, is just enough. Below 0.07 the springs would push the ring open from there.
+- **On the ramps, between 16° and 25°, friction alone keeps the ring where it is.** The least that is assumed, 0.08 on each side of the ring, is just enough. Below 0.07 the springs would push the ring open from there. How friction changes as ring and heads wear in: **waits** for the look at every contact, as said under "What if".
 
 ## Putting a tool back
 
@@ -91,6 +91,7 @@ It draws the tool out over the studs.
 Each case was tried in the simulator with the arm's own program, or calculated. The last column says what stands behind the line: a check that `check.py` repeats, a sum, or **one try** that nothing repeats.
 
 - Checks without a file are in `python sim/change_check.py`. One alone: `python sim/change_check.py wrong_tool`.
+- **Waits** stands where it matters how much a contact bears or how it wears. Every contact of the lock is being gone through one by one, its stress, its wear and its materials; until then this page gives no figure for it.
 - "Lead out" is the command for a person after a stop in the middle of a change: it brings the arm out of the holder, with the tool if it is firmly on, else without it.
 
 ### Not noticed, or not proven
@@ -100,20 +101,20 @@ Each case was tried in the simulator with the arm's own program, or calculated. 
 | **One head stays caught as a tool is put back,** the other two are free | the tool hangs askew on one screw | **not noticed.** The "tool present" pin loses touch at 0.9 mm, as if the tool were gone | depends on which head. With one of them it **carries the tool off, hanging**, and calls the change done. With the other two a joint falls behind and the arm stops at the holder | one try for each head |
 | **The ring stops 3 to 4° short of locked** | the tool is held with full force, but the heads stand on the edge of their seats: 0.12 mm of the latch are left at 3°, next to nothing at 4° | **not noticed.** The program allows for a holder that stands askew, and the switch has closed | goes to work with it. Should the ring creep open later, the 24 V go off and the arm stands within 0.51 s, the tool still held | one try each at 3 and 3.8°; the later stop: `sim/tool_check.py`, `comes_loose` |
 | **A holder stands 1 mm too low** | an open ring lies 0.5 mm further back, and the studs then cover 0.1 mm of its edge instead of 1.1. A lever end may slip over its stud | nothing before it slips. Then J6 feels no end | in the simulator the change goes well, but there the ring does not move back. **Not proven,** and `mechanics.md` promises 1 mm in every direction | the drawing's heights only |
-| **A spring stack is broken** | one ball is hardly pressed any more. It lifts at 0 to 0.7 N·m; the heaviest tool asks for 3.3 | **not noticed** | works on with a tool that is not firm | `film/lock.py sums` |
+| **A spring stack is broken** (after how many changes that may happen: **waits**) | one ball is hardly pressed any more. It lifts at 0 to 0.7 N·m; the heaviest tool asks for 3.3 | **not noticed** | works on with a tool that is not firm | `film/lock.py sums` |
 | A spring stack is a third weaker | a ball lifts at 4.8 N·m, still enough | not noticed | works on, rightly | `film/lock.py sums` |
-| **A grain lies under a ball** | up to 0.3 mm thick the lock shuts over it. The tool's end, 100 mm out, is then up to 0.5 mm off | **not noticed.** Thicker, the springs are flat, the ring stops short, and that is noticed | works on, that much off | `film/lock.py sums` |
+| **A grain lies under a ball** | up to 0.3 mm thick the lock shuts over it. The tool's end, 100 mm out, is then up to 0.5 mm off. Whether it leaves a dent in ball or roller: **waits** | **not noticed.** Thicker, the springs are flat, the ring stops short, and that is noticed | works on, that much off | `film/lock.py sums` |
 | **A chip lies in the recess, on the one side** | the tool lies askew in its holder | **not noticed when it is put back.** The next time it is felt as a knock | next time it stops in the middle of locking, and "lead out" fails as well: somebody has to free it | one try, 1 mm and 2 mm |
-| **The 48 V die as the tool slides in,** before it is over its recess | the arm sinks by 28 mm until its brakes hold, and the wrist lands on the holder's plate with about 800 N. The lock stays shut. What the blow does to the holder is **not calculated** | the control board, once there is power again | "lead out" refuses, as the arm no longer stands where a tool belongs. Moving it joint by joint is **not tried** | one try |
+| **The 48 V die as the tool slides in,** before it is over its recess | the arm sinks by 28 mm until its brakes hold, and the wrist lands on the holder's plate with about 800 N. The lock stays shut. What the blow does to plate and wrist: **waits** | the control board, once there is power again | "lead out" refuses, as the arm no longer stands where a tool belongs. Moving it joint by joint is **not tried** | one try |
 
 ### Noticed, but somebody has to help
 
 | What if | In the metal | What tells the arm | What the arm does | Rests on |
 |---|---|---|---|---|
-| **A lever end comes down on a stud:** the holder is 1 mm nearer to the arm and turned by 0.8° as well, or it is 2 mm off | together that uses up the 1.6 mm of air. The ring lies on the stud and turns with J6, so nothing opens. The tool stays firmly locked | J6 feels no end | stays at the holder and holds the tool. **"Lead out" refuses too.** With the holder 2 mm off to some sides it brings the tool back instead, or does not find it the next time | `lever_on_a_stud`, `too_far_off`; "lead out": one try |
-| The holder is 2 mm too high or too low | the tool meets the plate as it slides in or goes down | a joint falls behind, or the tool's sensor feels a knock | stops there, the tool on. "Lead out" works | `too_far_off`; "lead out": one try |
+| **A lever end comes down on a stud:** the holder is 1 mm nearer to the arm and turned by 0.8° as well, or it is 2 mm off | together that uses up the 1.6 mm of air. The ring lies on the stud and turns with J6, so nothing opens. The tool stays firmly locked. What the edges take from it, pressed with up to 164 N: **waits** | J6 feels no end | stays at the holder and holds the tool. **"Lead out" refuses too.** With the holder 2 mm off to some sides it brings the tool back instead, or does not find it the next time | `lever_on_a_stud`, `too_far_off`; "lead out": one try |
+| The holder is 2 mm too high or too low | the tool meets the plate as it slides in or goes down, with up to 160 N. The marks it leaves: **waits** | a joint falls behind, or the tool's sensor feels a knock | stops there, the tool on. "Lead out" works | `too_far_off`; "lead out": one try |
 | **The holder is full** | the tool meets the one that lies there, 5 mm over its place | the tool's sensor feels a knock | stops there, the tool on. "Lead out" works | `another_lies_there` |
-| The ring jams and does not turn back | J6 pushes with all it has. The ring takes it: 285 of 355 MPa | the end comes too early, both ways | stays at the holder and holds the tool | `stays_jammed`; `CAD/tool_mount.py` |
+| The ring jams and does not turn back | J6 pushes with all it has. The ring takes it: 285 of 355 MPa in bending. The heads on their ramps, the lever ends on the studs: **waits** | the end comes too early, both ways | stays at the holder and holds the tool | `stays_jammed`; `CAD/tool_mount.py` |
 | A chip lies in the recess, on the other side | the tool cannot turn with J6 the whole way, and the ring jams at 24° | the end comes too early, both ways | stays at the holder. **"Lead out" refuses** | `chip_in_the_recess`; "lead out": one try |
 | The studs do not hold the ring | the ring turns with J6 | J6 feels no end | stays at the holder and holds the tool | `no_end` |
 | **The lock is open, but the tool sticks to the flange** | it comes along as the arm rises | the pin still feels it after 3 mm | lowers it again and waits over the holder. A program that does not look is stopped by the control board after 28 mm | `hangs_on` |
@@ -152,4 +153,4 @@ In all of these the tool ends up safe, on the arm or in its holder, and the arm 
 
 - **The ring's own way along the screws,** 0.5 mm. So it cannot show a lever end slipping over a stud.
 - **The bevelled mouths** for the heads, and every wire.
-- **Real friction and wear.** 0.08 to 0.15 is assumed. The heads will rub a track into the ring, and nobody knows yet what that does to the 0.2 mm.
+- **Real friction and wear.** 0.08 to 0.15 is assumed. The heads will rub a track into the ring. How deep, and what is left of the 0.2 mm after many changes: **waits**.
