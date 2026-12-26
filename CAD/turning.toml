@@ -14,40 +14,52 @@ name = "base post 1"
 called = "base post"
 axis = "z"
 stock = "round bar Ø35"
-last = "The length: all four within 0.05 mm of each other. They are faced one after the other against the same stop. Both ends flat, and square to the axis: no pip left in the middle."
-more = "The four stay together as a set. Nothing touches the outside, so it needs no particular size or finish."
+last = "The length: all four within 0.05 mm of each other. So the end with the flats is faced last, after the flats are milled, one post after the other against the same stop. Both ends flat, and square to the axis: no pip left in the middle."
+more = "The four stay together as a set. The two flats stand in a groove 22.4 wide, with the thread in the middle between them: no burr along them. The round outside touches nothing, so it needs no particular size or finish."
 [[base-post.clamping]]
 held = "in the chuck, 25 mm standing out"
 steps = ["face", "turn the outside", "centre, drill 6.8, tap M8", "break the edges"]
 [[base-post.clamping]]
 held = "turned round, against a stop in the chuck"
-steps = ["turn the rest of the outside", "face to length", "centre, drill 6.8, tap M8", "break the edges"]
+steps = ["turn the rest of the outside", "face, a little over length", "centre, drill 6.8, tap M8"]
+[[base-post.clamping]]
+held = "lying in a vice or a dividing head"
+steps = ["mill the two flats at this end"]
+[[base-post.clamping]]
+held = "in the chuck again, against the same stop"
+steps = ["face to length", "break the edges"]
 
 [holder-post]
 name = "holder post"
 axis = "z"
 stock = "round bar Ø20: the outside may stay as the bar is supplied"
 last = "Nothing. Both ends flat, and square to the axis."
-more = "The two under one holder should come out alike, so all are cut to length against the same stop."
+more = "The two under one holder should come out alike, so all are cut to length against the same stop. The two flats are for a spanner only: ±0.2."
 [[holder-post.clamping]]
 held = "in the chuck, short, the bar through the spindle"
 steps = ["face", "centre, drill 6.8, tap M8", "break the edge"]
 [[holder-post.clamping]]
 held = "turned round, against a stop in the chuck"
 steps = ["face to length", "centre, drill 6.8, tap M8", "break the edge"]
+[[holder-post.clamping]]
+held = "lying in a vice"
+steps = ["mill the two flats near one end", "break their edges"]
 
 [probe-post]
 name = "probe post"
 axis = "z"
 stock = "round bar Ø20: the outside may stay as the bar is supplied"
 last = "Nothing. Both ends flat, and square to the axis."
-more = "As the longer posts of the other holders, and best cut together with them."
+more = "As the longer posts of the other holders, and best cut together with them. The two flats are for a spanner only: ±0.2."
 [[probe-post.clamping]]
 held = "in the chuck, short, the bar through the spindle"
 steps = ["face", "centre, drill 6.8, tap M8", "break the edge"]
 [[probe-post.clamping]]
 held = "turned round, against a stop in the chuck"
 steps = ["face to length", "centre, drill 6.8, tap M8", "break the edge"]
+[[probe-post.clamping]]
+held = "lying in a vice"
+steps = ["mill the two flats near one end", "break their edges"]
 
 [centring-plug]
 name = "centring plug"

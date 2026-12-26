@@ -533,6 +533,17 @@ def turned(name):
     rows = [("Place", line["where it goes"]), ("Pieces", pieces(line)), ("Material", line["how"].removeprefix("turned, ")), ("Cut from", how["stock"]), ("Weighs", weighs(grams))]
     if holes:
         rows.append(("Threads", "; ".join(f"{len(v)} x {k}, drilled 6.8" + (" right through" if not round_ and deep >= through - .1 else f", {deep:.3g} deep") for (k, deep), v in kinds.items())))
+    if round_:                                                              # flats beside the axis: how far across, and where along the part
+        flats = {}
+        for face in solids.faces(shape):
+            surface = solids.BRepAdaptor_Surface(face)
+            if str(surface.GetType()).endswith("Plane"):
+                p = mill.triangles(face).reshape(-1, 3) - middle
+                if np.ptp(p @ along) > .1:
+                    away = np.array([getattr(surface.Plane().Axis().Direction(), k)() for k in "XYZ"])
+                    t = p @ along + long / 2
+                    flats.setdefault((round(2 * abs(float(p[0] @ away)), 2), round(float(np.ptp(t)), 1), round(min(float(t.min()), long - float(t.max())), 1)), []).append(face)
+        rows += [("Flats", f"{len(f)}, {a:g} across, {b:g} long, " + ("from one end" if c < .05 else f"beginning {c:g} from one end")) for (a, b, c), f in flats.items()]
     y = page.pairs(EDGE, y, rows, PAGE[0] - 2 * EDGE) + 3
     n = len(how["clamping"])
     wide, tops = (PAGE[0] - 2 * EDGE - 8 * (n - 1)) / n, []
