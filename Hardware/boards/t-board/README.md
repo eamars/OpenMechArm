@@ -28,6 +28,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 - **Everything here is on the power side** but the trigger's two wires, which belong to the camera and the Jetson.
 - **No 120 Ω:** CAN C ends at the control board and at the forearm board.
 - **The screws are M3 x 6,** as on the gripper's motor, with thread glue. Their ends come out 0.7 mm below the board, live. The arm's usual M3 x 10 would reach the earthed metal.
+- **All six are alike,** where the [forearm board](../forearm-board/README.md) has M4 for the trunk, so that nothing else fits there. Here an M4 nut has no room: it is 8.7 mm wide, the lugs stand 7.8 apart, and the board may not grow. And a wrong plus costs only a wrong reading, as there is no fuse behind it.
 
 ## What it must stand
 

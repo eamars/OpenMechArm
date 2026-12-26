@@ -358,8 +358,12 @@ labels = ["F", "S", "G"]
 single = "the names are printed beside the holes. Changed over, that camera sends no pictures"
 [[socket]]
 name = "48 V lugs"
-on = ["t-board J6", "t-board J7", "t-board J8", "t-board J9", "t-board J10", "t-board J11", "forearm-board J1", "forearm-board J2", "forearm-board J3", "forearm-board J4", "forearm-board J5", "forearm-board J6"]
+on = ["t-board J6", "t-board J7", "t-board J8", "t-board J9", "t-board J10", "t-board J11", "forearm-board J2", "forearm-board J3", "forearm-board J5", "forearm-board J6"]
 single = "red on those marked +, black on those marked -. On a T board the wire that brings the 48 V goes on the + that also says in: on another + nothing breaks, but the board counts the amps wrongly. And before the first 48 V a meter from the trunk's two ends at the power box to the two pins of every joint's power plug"
+[[socket]]
+name = "48 V lugs, trunk at the forearm board"    # M4, so that no other wire's lug goes over its screw: Hardware/boards/forearm-board/README.md, "The 48 V on a wrong lug"
+on = ["forearm-board J1", "forearm-board J4"]
+single = "red on +, black on -. No other lug goes over these two screws. The trunk's own could still be clamped under a smaller one: so at the end no screw on the board is empty"
 [[socket]]
 name = "contact block's wires"
 on = ["contact-block J1", "contact-block J2", "contact-block J3", "contact-block J4", "contact-block J5", "contact-block J6", "contact-block J7", "contact-block J8", "contact-block J9", "contact-block J10", "contact-block J11", "contact-block J12", "contact-block J13"]

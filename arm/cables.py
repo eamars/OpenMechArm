@@ -29,7 +29,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.append(str(HERE))
 KINDS = {"JST_GH_": "GH 1.25", "JST_SH_": "SH 1.0", "JST_ZH_": "ZH 1.5", "JST_XH_": "XH 2.5", "Molex_Mini-Fit_Jr_": "Mini-Fit 4.2", "Molex_Micro-Fit_": "Micro-Fit 3.0",
-         "Terminal_M3": "lug M3", "Wire_": "soldered", "SolderWire-": "soldered", "SolderJumper": "soldered"}       # KiCad's name for each kind
+         "Terminal_M3": "lug M3", "Terminal_M4": "lug M4", "Wire_": "soldered", "SolderWire-": "soldered", "SolderJumper": "soldered"}       # KiCad's name for each kind
 JOINT = {"power": ("power", "joint's power"), "cap": ("power", "joint's power"), "CAN": ("CAN", "joint's CAN"), "safety": ("safety", "joint's safety line"),
          "empty": ("empty", None)}                     # joints.toml's name for a socket -> ours, and its sort
 

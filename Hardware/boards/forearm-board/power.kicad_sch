@@ -3803,7 +3803,7 @@
 		)
 		(uuid "5033ca92-3d5d-5994-a6f8-e6c180110b7d")
 	)
-	(text "Ring lugs under M3 x 6. The wrist gets copper and a fuse only."
+	(text "Ring lugs under M3 x 6, the trunk's two under M4 x 6: so no other fits there. The wrist gets copper and a fuse only."
 		(exclude_from_sim no)
 		(at 16.002 20.828 0)
 		(effects
@@ -7287,7 +7287,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "openmecharm:Terminal_M3"
+		(property "Footprint" "openmecharm:Terminal_M4"
 			(at 35.56 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -7320,7 +7320,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5221843"
+		(property "LCSC" "C5301791"
 			(at 35.56 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -7331,7 +7331,7 @@
 				)
 			)
 		)
-		(property "MPN" "SMTSOM330BTR"
+		(property "MPN" "SMTSOM430BTR"
 			(at 35.56 71.12 0)
 			(hide yes)
 			(show_name no)
@@ -13121,7 +13121,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "openmecharm:Terminal_M3"
+		(property "Footprint" "openmecharm:Terminal_M4"
 			(at 35.56 96.52 0)
 			(hide yes)
 			(show_name no)
@@ -13154,7 +13154,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C5221843"
+		(property "LCSC" "C5301791"
 			(at 35.56 96.52 0)
 			(hide yes)
 			(show_name no)
@@ -13165,7 +13165,7 @@
 				)
 			)
 		)
-		(property "MPN" "SMTSOM330BTR"
+		(property "MPN" "SMTSOM430BTR"
 			(at 35.56 96.52 0)
 			(hide yes)
 			(show_name no)

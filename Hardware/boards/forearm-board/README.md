@@ -10,7 +10,7 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 
 | Place | Wires |
 |---|---|
-| Six M3 terminals for ring lugs, all 48 V | plus and minus each: the trunk in, 16 AWG; on to the wrist, 18 AWG, two lugs under each screw; to the converter, 16 AWG |
+| Six terminals for ring lugs, all 48 V | plus and minus each: the trunk in, 16 AWG, **M4**; on to the wrist, 18 AWG, two lugs under each screw, and to the converter, 16 AWG, both M3 |
 | Latching power plug, 6 pins | from the converter: 24 V and its return on two pins each, and the wire that lets it run |
 | Latching power plug, 4 pins | to the tool: 24 V and its return on two pins each |
 | GH plug, 3 pins | CAN C, which ends here |
@@ -21,7 +21,7 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 
 - **The wrist's two screws hold two lugs each,** back to back: one towards J4 for its plug, one towards the elbow for the pair that runs whole through J4 to J5. An M3 x 6 still fills the terminal's thread.
 - **48 V on lugs, 24 V on plugs.** So nobody puts 48 V on a tool by taking the wrong one of two screws.
-- **The three plus are not alike:** the amps are measured behind "+ trunk", and the wrist and the converter each have a fuse behind that. On a wrong one nothing breaks at once: see "The 48 V on a wrong lug".
+- **The trunk's two are M4, the other four M3,** so that no other wire fits on them: see "The 48 V on a wrong lug". All screws are 6 long, never longer: their ends stand 0.7 mm out behind the board, live. The nuts hang on their solder: 0.45 N·m on M3, 0.7 on M4, where the maker allows 0.49 and 0.78.
 - **No two plugs have the same number of pins,** and a joint's safety plug, 4 pins with 24 V, does not fit the lights' socket.
 - **The converter has a small board of its own,** soldered onto its nine pins: [`converter-board`](../converter-board/README.md). Its wires are fixed to it and end in two lugs and the 6-pin plug.
 
@@ -105,26 +105,21 @@ The pins are those of the T board, with these five in place of its one "ready" a
 
 ## The 48 V on a wrong lug
 
-Each lug has its wire's name beside it, but the wires' lengths do not rule a mistake out: with what it has to spare the trunk's plus reaches "+ converter" and just about "+ wrist", and the pair to J5 passes "+ trunk" on its way. And the wrist's wires wear first, so these lugs are opened again.
+The amps are measured behind "+ trunk", and behind that the wrist and the converter each have a fuse. With the trunk on another plus, one fuse of 7.5 A would carry all, where it carries 5.6 for good and up to 7.9 may flow. With J4's wire under the trunk's screw, only the main fuse would stand before it, and a short would heat it to 182 °C, more than the 180 we allow. The wires are long enough to reach a wrong place, and the wrist's wear first, so these lugs are opened again.
 
-| What lies on "+ trunk" | What it does | The amps as the drives go on |
+**So the trunk's two terminals are M4 and the other four M3:** no M3 lug goes over an M4 screw, and nothing but the trunk fits there. The four red wires can be put wrong on the three plus in 35 ways that leave no screw empty; 5 of them are left, and in those every wire has its fuse.
+
+| What can still go wrong | What it does | What finds it |
 |---|---|---|
-| the trunk, as it should | | at least 0.10 A up |
-| the wrist's two lugs, and the trunk on one of the other two | wrist, converter and this board all hang on one fuse of 7.5 A. It carries 5.6 A for good, and a tool at 200 W with the wrist at work takes up to 7.9. When it blows, or a short behind it blows it, all of them are dark | down |
-| the converter's lug, and the trunk on one of the other two | the same | as before, 0.04 A up at most |
-| the trunk, and one of the wrist's two lugs with it | that wire has only the main fuse before it. A short there stops the whole arm, and J4's wire then gets 182 °C hot until the fuse blows, more than the 180 we allow | up by the other lug's joints alone: this may go unnoticed |
-| the trunk, but wrist and converter changed over | nothing while both fuses are whole, as they are alike. The names beside them are then the wrong way round | up, as it should: not noticed |
+| the trunk's lug clamped under an M3 head elsewhere, "+ trunk" empty | one fuse carries all, or a wire of the wrist has only the main fuse before it | **no screw on the board is empty:** looked at when the last lug is on, and after each repair. And the arm, see below |
+| the same with the minus, on "- converter" | all works until the converter's fuse blows; then the wrist and this board lose their zero | the same look; and the meter before the first power: from the trunk's minus to a joint's minus it finds a diode, not 0 Ω |
+| wires of the wrist and of the converter changed over | each still has a fuse, but the names beside the two are wrong, and one may blow in heavy work | nothing |
 
-**The minus:** those of the trunk and the wrist are one copper. With the trunk's on "- converter" all works, until the converter's fuse blows: then the wrist and this board lose their zero. The amps do not show it. The meter does before the first power: from the trunk's minus to a joint's minus it then finds a diode, not 0 Ω.
+**The arm finds an empty "+ trunk", or a dead sensor, as on the [T boards](../t-board/README.md)** ("What the firmware has to keep"): this board's amps have to rise as the drives go on. A message, not a stop: "Is the trunk's wire on '+ trunk'?" It says nothing on which wire lies where.
 
-**The arm finds it as on the [T boards](../t-board/README.md)** ("What the firmware has to keep"): this board's amps have to rise as the drives go on. A message, not a stop, and it asks for the wire on "+ trunk".
-
-- **The limit is 0.075 A,** half of what three joints take more, at 2.5 W each.
-- **It takes the mean over 0.3 s,** before and after. The sensor's noise then shakes the difference by 0.035 A at most, and the board's own fan, should it stop just then, takes off 0.02. So 0.02 A are to spare on the right lug, and 0.04 on a wrong one. One mean of 50 readings would shake by 0.085, more than the limit.
+- **By sum** they rise by 0.10 A at least, and by 0.04 at most with nothing on "+ trunk". The limit is 0.075 A, half of what three joints take more, at 2.5 W each.
+- **It takes the mean over 0.3 s,** before and after. The sensor's noise then shakes the difference by 0.035 A at most, and the board's own fan, should it stop just then, takes off 0.02. One mean of 50 readings would shake by 0.085, more than the limit.
 - **Not known yet:** what these joints take. They are the arm's smallest, and 2.5 W is a guess for all six. The rule holds down to 1.7 W each, with its limit at half of what is measured.
-
-**A meter finds each of these mistakes on the plus side for certain,** before any power and after each repair, with the three fuses out: from the trunk's plus to the clip of the wrist's or the converter's fuse that is nearer the elbow it has to ring; to the plus of J4, of J6 and of the converter it must not. Then with only the wrist's fuse in, it rings at J4 and J6 as well.
-
 ## Room
 
 - **131 x 92 x 40 mm** over the converter, on four standoffs 95 x 69 mm apart, 30 mm high. The two at J4's side stand 10 mm outside that room, with an ear of the board at each.
