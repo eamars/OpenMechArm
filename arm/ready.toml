@@ -1,0 +1,88 @@
+# What may be shown in a film or a picture for others, and what not yet. The owner, 2026-12-27: "only show the ready hardware and electronics. If not ready then don't show."
+# Ready is what is drawn the way it is made, or its maker's own model. A plain box that stands in for a bought thing is not.
+#
+# Left: the names the parts have in arm/arm.toml, arm/bought.toml and CAD/skin/pieces.toml, * for any ending or beginning. Right: why, in a word. A name that is in both lists is not
+# ready. python arm/ready.py says what is ready, and fails on a part that is in neither. Whoever makes a part ready moves its line. Our own boards: electronics.
+
+[ready]
+# ---- metal, each in the shape of its STEP file
+"base *" = "drawn"                  # plate, top, posts
+"shoulder bracket" = "drawn"
+"upper arm" = "drawn"
+"forearm" = "drawn"
+"forearm end wall" = "drawn"
+"wrist bracket ?" = "drawn"
+"tool flange" = "drawn"
+"lock ring" = "drawn"
+"switch bridge" = "drawn"
+"camera yoke*" = "drawn"            # with its two posts and washers
+"tool plate*" = "drawn"             # the hotend's and the touch probe's too, without what they carry
+"tool mount, *" = "drawn"           # pins, springs, washers
+"holder *" = "drawn"                # a tool's holder on the bench: plate, posts, foot
+"probe post" = "drawn"              # the touch probe's holder
+"bench strip" = "drawn"
+"screws*" = "drawn"                 # plain, in their real sizes at their places
+"*standoff ?" = "drawn"
+"J?" = "maker's"                    # the six joints
+# ---- printed, each in the shape of its STEP file
+"T board carrier*" = "drawn"
+"wire clamp*" = "drawn"
+"wire strap*" = "drawn"
+"wire saddle*" = "drawn"
+"wire cradle*" = "drawn"
+"elbow bridge*" = "drawn"
+"plug plate*" = "drawn"
+"Jetson tray*" = "drawn"
+"camera post *" = "drawn"
+"base camera post*" = "drawn"
+"camera bracket*" = "drawn"
+"camera head*" = "drawn"
+"shoulder camera, *, head*" = "drawn"
+"board spacer *" = "drawn"
+"centring plug" = "drawn"
+# ---- the gripper: its shapes from CAD/gripper, as film/scene.py has them. The boxes of the same names in bought.toml are the simulator's
+"gripper, motor*" = "maker's"       # only with its maker's own model, which film/README.md says where to fetch
+"gripper *" = "drawn"               # body, pinion and jaws, as the parts are called in arm.toml
+"gripper, *" = "drawn"              # rails, carriages, springs and rubbers from their makers' sheets
+# ---- our own boards, each in the shape of its STEP file
+"T board, *" = "drawn"
+"control board*" = "drawn"
+"forearm board*" = "drawn"
+"converter board*" = "drawn"
+"contact block*" = "drawn"
+"pad board*" = "drawn"
+
+[not_ready]
+"skin, *" = "redrawn"               # only the base's two pieces are drawn as they are made; the other four sections still touch the arm
+"hotend*" = "redrawn"               # ADR-007, its board and the board's holder too
+"extruder*" = "redrawn"
+"nozzle" = "redrawn"
+"filament path*" = "redrawn"
+"*wires*" = "loose"                 # until they are drawn as they lie
+"touch probe" = "stand-in"          # its tool plate and its holder are ready
+"base camera, *" = "stand-in"       # all six cameras are plain boxes. What a camera sees is ready: that needs only its place
+"shoulder camera, open side" = "stand-in"
+"shoulder camera, upper arm's side" = "stand-in"
+"shoulder camera, *, parts on its back" = "stand-in"
+"shoulder camera, *, USB plug*" = "stand-in"
+"shoulder camera, *, lens" = "stand-in"
+"camera, wired*" = "stand-in"
+"fixed camera*" = "moves"           # with its mast: the bench is being laid out for a top of 1500 x 900
+"bench top" = "moves"
+"camera plugs, *" = "stand-in"
+"converter" = "stand-in"
+"trunk T, *" = "replaced"           # by our own T boards
+"Jetson" = "stand-in"
+"Jetson, *" = "stand-in"
+"lock switch*" = "stand-in"
+"earth lug*" = "stand-in"
+"cable tie*" = "stand-in"
+"wire clamp, upper arm's shoulder end" = "stand-in"         # a block without its channel
+"wire strap, wrist bracket 1, ties" = "stand-in"
+"gripper, plug" = "stand-in"
+"gripper, finger*" = "stand-in"     # the simulator's boxes; the jaws are drawn
+"power box" = "stand-in"
+"emergency stop button*" = "stand-in"
+"hold-to-run button" = "stand-in"
+"controller" = "stand-in"
+"*room for *" = "room"              # kept free for plugs, nothing stands there
