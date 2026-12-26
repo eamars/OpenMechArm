@@ -3,8 +3,14 @@
 # The simulator shows them and weighs them, and leaves them out of touching: sim/model.py, "skin".
 
 [[piece]]
-name = "skin, upper arm, band"
-step = "skin/upper-arm-band"
+name = "skin, upper arm, band, shoulder end"
+step = "skin/upper-arm-band-shoulder"
+on = "J2"
+colour = "white"
+
+[[piece]]
+name = "skin, upper arm, band, elbow end"
+step = "skin/upper-arm-band-elbow"
 on = "J2"
 colour = "white"
 
@@ -27,8 +33,14 @@ on = "J2"
 colour = "white"
 
 [[piece]]
-name = "skin, upper arm, frame"
-step = "skin/upper-arm-frame"
+name = "skin, upper arm, frame, shoulder end"
+step = "skin/upper-arm-frame-shoulder"
+on = "J2"
+colour = "black"
+
+[[piece]]
+name = "skin, upper arm, frame, elbow end"
+step = "skin/upper-arm-frame-elbow"
 on = "J2"
 colour = "black"
 

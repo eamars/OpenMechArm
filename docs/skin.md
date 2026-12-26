@@ -1,11 +1,11 @@
 # How the skin is held, split, printed and cooled
 
-**Agreed by the owner, 2026-12-26.** The skin has its first shape ([`mechanics.md`](mechanics.md#the-skin)). This page settles what is behind it, one section at a time, and ends with [the threads it has in the metal](#threads-the-metal-has-for-it). **Drawn like this so far: the base.** The other four follow one by one.
+**Agreed by the owner, 2026-12-26.** The skin has its first shape ([`mechanics.md`](mechanics.md#the-skin)). This page settles what is behind it, one section at a time, and ends with [the threads it has in the metal](#threads-the-metal-has-for-it). **Drawn like this so far: the base and the upper arm.** The other three follow one by one.
 
 **In short:**
 
 - **Eight new threads in metal,** three of them in the shoulder's bracket. The base plate and the upper arm need none.
-- **Once drawn like this, every piece comes off with the arm together,** with the long 2.5 mm key of the parts list. Today seven of the fifteen do not even fit.
+- **Once drawn like this, every piece comes off with the arm together,** with the long 2.5 mm key of the parts list. Today seven of those not drawn anew do not even fit.
 - **Two sections change their shape:** the base, now in two pieces with a flat top, and the forearm's shell, which reaches 14 mm further past the elbow. The others change in small places.
 - **Each of the four links gets four light pieces and a seat for one fan.** On the shoulder that takes a slightly longer shell.
 
@@ -24,7 +24,7 @@
 
 - **Screws:** M3 x 10 throughout. 4 mm of plastic under the head and 6 mm in the metal; plastic to plastic into a heat-set insert where it comes off often.
 - **Light piece:** a small board with two lights. It goes in from inside, one M3 in its middle, each light behind a 6 mm hole. A clip in the skin holds its cable within 30 mm of each plug, as these plugs have no latch.
-- **Fan:** one size for all, 25 x 25 x 10 mm, 5 V, held by two M3 beside it with their heads over its edge. **The skin gets the seats only; no fan is bought** until a board's sensor asks for one.
+- **Fan:** one size for all, 25 x 25 x 10 mm, 5 V, held by two M3 beside it with their heads over its edge. **The skin gets the seats only; no fan is bought** until a board's sensor asks for one. The shoulder is the exception: its motor needs one from the start.
 - **Air:** in through slots in the wall before the fan's seat, out through slots on the other side. They are 3 mm wide, with or without a fan, so no finger gets in. None is in a face that looks up over the work, where powder could fall in. How well this cools without a fan is not summed yet.
 - **Printing:** ABS on the X2D, wall 2 mm. Four pieces need a little support or a steeper wall; it says so at each.
 
@@ -66,11 +66,19 @@
 
 ![The upper arm's skin apart](pictures/skin/upper-arm.png)
 
-- **Held** as drawn: the dark frame on the bar's two rows of threads, all white pieces into the frame. No new thread. Three screws for each half of the frame are enough, six in all.
+**Drawn** (`bands`, `frames`, `cap`, `body`, `drum` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): seven pieces, 504 g with solid walls, as much as before.
+
+![The body of the upper arm's skin from inside](pictures/skin/upper-arm-inside.png)
+
+- **Held:** the dark frame on the bar's two rows of threads, all white pieces into the frame. No new thread. Three screws for each half of the frame, six in all.
 - **Split:** band and frame are both too long for the bed. The band is cut at x 152 and the frame at x 137, so that each bridges the other's joint.
-- **Off:** everything outwards. Today the frame is caught under the elbow's T board after 12 mm. It loses the one foot that sits under that board, and its long edges move out by 1.5 mm there. None of it shows.
+- **Off:** everything outwards: body, cap, drum, frame, band. Beside the elbow's T board the frame has no foot, and its long edges stand 1.5 mm further out, so it comes off past the board. None of it shows. Only J3's thin tap wire has to be held aside at the elbow's half.
 - **Lights:** one piece on top, one on the slanted face above, one on the main face, one below. From above and from outside a camera sees four lights, from below two. [ADR-001](developments_plans/ADR-001-hardware_stack/README.md) asks for two pieces on either side; the inner side is bare metal, along which the forearm passes.
-- **Fan** near the elbow, over the T board.
+- **Each light piece hangs on one screw and lies along a ledge,** 48 mm of its 57 mm length: whichever way the screw turns it, one of its ends meets the ledge after about half a degree. No other piece of base or upper arm hangs on a single screw.
+- **Marks:** no two pieces lie in line. The one on the main face lies 20° askew, the one on the slanted face 15°.
+- **Fan** near the elbow, over the T board, behind four slots. The air runs along the bar and leaves through four slots in the lower side, near the shoulder.
+- **It cools the elbow and the bar, not the shoulder's motor.** With 2 kg in the gripper held stretched out for good, by the sum of [`accuracy.md`](accuracy.md#heat): the elbow's housing 38 °C over the room and not 44, the shoulder's 64 and not 66, where 60 are allowed. A fan on the shoulder's motor itself brings that to 46. So the shoulder's motor gets a fan of its own from the start.
+- **Cables:** five eyes for ties, on the lights' way round from the T board.
 - **Printed:** band, frame, cap and drum lying flat. The faceted body stands on its shoulder end, 204 mm high; 3 to 4 cm² need support.
 
 With a PHU25 the bar's round end and with it cap, band and frame grow at the shoulder. How they are held stays.
@@ -129,6 +137,7 @@ M3, 8 mm deep; in wrist bracket 2 right through its 9 mm. Places in millimetres,
 ## What was measured
 
 - **The base, as it is drawn now:** the skin's own check (`CAD/skin/try_skin.py`) finds nothing touched at rest, nor with J1 turned. With all joints turned at random, bare, with the hotend and with the gripper, 470,000 poses that the bare arm can stand in: the covers take away 6 to 9 in 10,000, all with the elbow bent by 110° or more and the wrist down beside the base. The recorded tool changes, the levelling and the search for the shells run with the covers on, and nothing touches. Each cover was moved off in steps of 2 mm along its way. The light piece's own model and a fan's block sit in their seats, 6 mm or more from anything else on the base.
+- **The upper arm, as it is drawn now:** nothing touched at rest, nor with a joint turned. With all joints turned at random, bare, with the hotend and with the gripper, 470,000 poses that the bare arm can stand in: the skin takes away 5 in 1,000, all with the elbow folded by 120° or more, bare by 135°, mostly where the wires at J5's back come to the white band. Each piece was moved off in steps of 2 mm, with the elbow at 0 and at 90° both ways. The light piece's own model, room for its plugs and a fan's block sit in their seats, 2 mm or more from anything else on the arm.
 - **The forearm was drawn as a trial** and held against everything on the arm in the same way: nothing is touched at rest, nor with J3 and J4 turned, and its pieces were pulled off.
 - **The other sections** were measured as they were first drawn, without the changes named here.
 - **Every new thread** has solid metal all round it, 1.8 mm at the thinnest, and a straight free way for screw and key past all that is fitted. A second reader measured all of them anew.
