@@ -3,10 +3,11 @@
 #
 #   block     the piece of plate it starts from: two opposite corners
 #   metal     6061 unless it says steel, which gets slower speeds and thinner cuts
+#   leaves    what no cutter gets out, said on purpose: x, y, z, no more than so many mm3, and why it does no harm
 #   clamping  one after the other. `up` is the side the tool comes from, `right` the direction that lies to the right on the machine
 #     from    that side in plain words, for the picture and the table
 #     held    how, in plain words, for the table in docs/making.md
-#     jaw     what presses on the part: a box (two corners). The simulation keeps every tool and holder off it and measures how much metal it touches
+#     jaw     what presses on the part, or on a packer that does and is a jaw too: a box (two corners). The simulation keeps every tool and holder off it and measures how much metal it touches
 #     rest    what the part lies on: a box
 #     board   a board under the part that a drill may go into (BOARD in cam.py): a box
 #     screw   what holds it down through its own holes: each is x, y, z where the head presses, the head's (or washer's) diameter, and how high it stands
@@ -22,7 +23,9 @@
 #               slot     a small opening that goes round `at`, down to `to`
 #               bevel    the edge of the round hole at `at`, `d` across under its bevel, also where something breaks the circle; without `d`, of the small opening that goes round `at`;
 #                        with `lines`, straight: each is the two ends of the bevel's lower edge, and the side the tool is on. `tip`: how far the cutter's tip stands under that edge
+#               bore     round recesses `d` across, wider than what "holes" drills, at the places `at` (their middles), in one spiral each
 #               cone     round holes `d` across whose bottom is a 90 degree cone, at the places `at` (their middles), with a hole `small` across through it
+#             `walls` with `step`: no deeper than this in one pass, where the cutter fills a slot from side to side
 #             `slopes` with `step` and `flattest`: other steps than 0.5 mm, and faces that slant less than 15 degrees.
 #             With `start`, a step begins at that level: what stands higher is gone already. With `out`, the cutter stands that far out of its chuck, further than JLC's table. With `inside`, a step keeps to round openings: each is x, y, z of its middle on the face, and its diameter
 
@@ -47,7 +50,7 @@ held = "vice, on the fork's two sides near its root and, with a 16 mm packer on 
 jaw = [[[414.0, -20.0, 125.0], [434.0, 37.0, 145.0]], [[414.0, -20.0, 237.0], [434.0, 37.0, 257.0]],
        [[340.0, -20.0, 141.0], [365.0, 37.0, 161.0]], [[340.0, -20.0, 221.0], [365.0, 37.0, 241.0]]]
 rest = [[[262.0, -20.0, 176.0], [340.0, 22.5, 206.0]], [[368.0, -20.0, 163.0], [408.0, 22.5, 219.0]]]
-cut = ["face 20", { slot = 3, at = [342.5, 42.5, 202.39], to = 36.3 }]
+cut = ["face 20", "holes", { slot = 3, at = [342.5, 42.5, 202.39], to = 36.3 }]
 
 [[forearm.clamping]]
 up = "+x"
@@ -112,8 +115,8 @@ block = [[-155.0, -155.0, 0.0], [155.0, 155.0, 12.0]]
 up = "-z"
 from = "the underside"
 right = "+x"
-held = "flat on a board on the machine's table, four straps near the edges"
-jaw = [[[126.0, -12.0, -15.0], [156.0, 12.0, 0.0]], [[-156.0, -12.0, -15.0], [-126.0, 12.0, 0.0]], [[48.0, 126.0, -15.0], [72.0, 156.0, 0.0]], [[60.0, -156.0, -15.0], [84.0, -126.0, 0.0]]]
+held = "flat on a board on the machine's table, four straps at the edges, between the threads"
+jaw = [[[141.0, -84.0, -15.0], [155.0, -68.0, 0.0]], [[-155.0, -8.0, -15.0], [-141.0, 8.0, 0.0]], [[107.0, 141.0, -15.0], [123.0, 155.0, 0.0]], [[-102.0, -155.0, -15.0], [-86.0, -141.0, 0.0]]]
 board = [[[-155.0, -155.0, 12.0], [155.0, 155.0, 30.0]]]
 cut = ["holes", { rough = 10, inside = [[0.0, 0.0, 0.0, 40.0], [45.0, 45.0, 0.0, 15.0], [45.0, -45.0, 0.0, 15.0], [-45.0, 45.0, 0.0, 15.0], [-45.0, -45.0, 0.0, 15.0], [-107.3, -83.5, 0.0, 15.0], [-41.8, -129.4, 0.0, 15.0]] },
        { floors = 10, inside = [[45.0, 45.0, 0.0, 15.0], [45.0, -45.0, 0.0, 15.0], [-45.0, 45.0, 0.0, 15.0], [-45.0, -45.0, 0.0, 15.0], [-107.3, -83.5, 0.0, 15.0], [-41.8, -129.4, 0.0, 15.0]] },
@@ -139,40 +142,44 @@ up = "-z"
 from = "the underside, where the base joint goes in"
 right = "+x"
 held = "flat on a board on the machine's table, three straps on the rim"
-jaw = [[[-66.0, -10.0, 95.3], [-51.0, 10.0, 110.3]], [[-10.0, 51.0, 95.3], [10.0, 66.0, 110.3]], [[-10.0, -66.0, 95.3], [10.0, -51.0, 110.3]]]
+jaw = [[[-66.0, -7.0, 95.3], [-51.0, 7.0, 110.3]], [[-7.0, 51.0, 95.3], [7.0, 66.0, 110.3]], [[-7.0, -66.0, 95.3], [7.0, -51.0, 110.3]]]
 board = [[[-65.0, -65.0, 125.3], [65.0, 65.0, 143.3]]]
-cut = [{ rough = 20, inside = [[0.0, 0.0, 110.3, 90.0]] }, { floors = 10, inside = [[0.0, 0.0, 110.3, 90.0]] }, { walls = 10, inside = [[0.0, 0.0, 110.3, 90.0]] }, "holes"]
+cut = [{ rough = 20, inside = [[0.0, 0.0, 110.3, 90.0]] }, { floors = 10, inside = [[0.0, 0.0, 110.3, 90.0]] }, { walls = 10, inside = [[0.0, 0.0, 110.3, 90.0]] },
+       { rough = 10, to = 113.3, inside = [[45.0, 45.0, 110.3, 84.0], [45.0, -45.0, 110.3, 84.0], [-45.0, 45.0, 110.3, 84.0], [-45.0, -45.0, 110.3, 84.0]] },
+       { floors = 10, to = 113.3, inside = [[45.0, 45.0, 110.3, 84.0], [45.0, -45.0, 110.3, 84.0], [-45.0, 45.0, 110.3, 84.0], [-45.0, -45.0, 110.3, 84.0]] },
+       { walls = 10, to = 113.3, inside = [[45.0, 45.0, 110.3, 84.0], [45.0, -45.0, 110.3, 84.0], [-45.0, 45.0, 110.3, 84.0], [-45.0, -45.0, 110.3, 84.0]] }, "holes"]      # the grooves across the corners, before screws stand in them
 
 [[base-top.clamping]]
 up = "-z"
 stays = true
 from = "the underside, still in its place"
 right = "+x"
-held = "the straps off, screwed down through its own four M8 holes"
-jaw = [[[37.0, 37.0, 101.3], [53.0, 53.0, 110.3]], [[37.0, -53.0, 101.3], [53.0, -37.0, 110.3]], [[-53.0, 37.0, 101.3], [-37.0, 53.0, 110.3]], [[-53.0, -53.0, 101.3], [-37.0, -37.0, 110.3]]]
+held = "the straps off, screwed down through its own four M8 holes, the heads in the grooves"
+screw = [[45.0, 45.0, 113.3, 13.0, 8.0], [45.0, -45.0, 113.3, 13.0, 8.0], [-45.0, 45.0, 113.3, 13.0, 8.0], [-45.0, -45.0, 113.3, 13.0, 8.0]]
 board = [[[-65.0, -65.0, 125.3], [65.0, 65.0, 143.3]]]
 cut = ["rough 20", "walls 20"]
 
 [shoulder-bracket]
 name = "shoulder bracket"
-block = [[-58.0, -46.5, 122.0], [58.0, 38.5, 249.0]]
+block = [[-68.0, -46.5, 122.0], [58.0, 38.5, 249.0]]
+leaves = [[-54.0, 36.0, 157.0, 5.0, "the lower end of the bevel over the ear is drawn square, and the cutter ends it round. Nothing lies against it"]]
 
 [[shoulder-bracket.clamping]]
 up = "+y"
 from = "the front, towards the upper arm"
 right = "+x"
 held = "vice, on the block's lowest 23 mm"
-jaw = [[[-80.0, -80.0, 140.0], [-58.0, -23.5, 235.0]], [[58.0, -80.0, 140.0], [80.0, -23.5, 235.0]]]
+jaw = [[[-90.0, -80.0, 140.0], [-68.0, -23.5, 235.0]], [[58.0, -80.0, 140.0], [80.0, -23.5, 235.0]]]
 rest = [[[-50.0, -80.0, 140.0], [50.0, -46.5, 235.0]]]
-cut = ["face 20", { rough = 20, to = -20.0 }, { floors = 10, to = 20.0 }, "holes", { walls = 20, to = -20.0 },
+cut = ["face 20", { rough = 20, to = -20.0 }, { floors = 10, to = 20.0 }, "holes", { walls = 20, to = -20.0 }, { walls = 10, to = 19.5, inside = [[-57.0, 38.5, 153.0, 30.0]] },      # the last: the corner over the ear, too tight for 20
        { bevel = 8, tip = 0.3, lines = [[[55.0, 34.5, 133.0], [55.0, 34.5, 187.4], "+x"], [[-55.0, 34.5, 133.0], [-55.0, 34.5, 187.4], "-x"]] }]
 
 [[shoulder-bracket.clamping]]
 up = "-y"
 from = "the back, where the shoulder joint goes in"
 right = "+x"
-held = "vice, on the upright's two sides. It lies on its front, milled in the first clamping"
-jaw = [[[-80.0, 22.0, 135.0], [-55.0, 70.0, 188.0]], [[55.0, 22.0, 135.0], [80.0, 70.0, 188.0]]]
+held = "vice, on the upright's two sides, on the ear's side with a 12 mm packer above the ear, so that the jaw clears it. It lies on its front, milled in the first clamping"
+jaw = [[[-67.0, 22.0, 158.0], [-55.0, 70.0, 187.0]], [[-90.0, 22.0, 135.0], [-67.0, 70.0, 188.0]], [[55.0, 22.0, 135.0], [80.0, 70.0, 188.0]]]
 rest = [[[-50.0, 37.5, 128.0], [50.0, 70.0, 148.0]], [[-45.0, 37.5, 234.0], [45.0, 70.0, 246.0]]]
 cut = [{ rough = 20, to = 30.5 }, { floors = 20, to = 30.5 }, "holes", { walls = 20, to = 30.5 }]
 
@@ -185,6 +192,31 @@ jaw = [[[-50.0, 37.5, 165.0], [50.0, 60.0, 250.0]], [[-50.0, 0.0, 165.0], [50.0,
 board = [[[-38.0, -38.0, 141.3], [-12.0, -2.0, 250.0]], [[28.0, -38.0, 141.3], [37.0, -2.0, 250.0]]]
 cut = [{ rough = 20, to = 136.3 }, { rough = 6, to = 136.3 }, { floors = 6, to = 136.3 }, "holes", { slot = 10, at = [8.5, 0.0, 132.8], to = 141.8 }, { slot = 3, at = [-45.48, -25.21, 136.3], to = 147.5 },
        { walls = 6, to = 136.3 }, { walls = 10, to = 156.3 }, { bevel = 8, at = [0.0, 0.0, 125.8], d = 70.0 }]
+
+[camera-yoke]
+name = "camera yoke"
+block = [[-101.0, -202.5, 130.0], [-3.5, 217.5, 146.0]]
+
+[[camera-yoke.clamping]]
+up = "-z"
+from = "the underside"
+right = "+x"
+held = "flat on a board on the machine's table, four straps"
+jaw = [[[-101.0, -108.0, 115.0], [-87.0, -92.0, 130.0]], [[-101.0, 92.0, 115.0], [-87.0, 108.0, 130.0]], [[-17.5, -108.0, 115.0], [-3.5, -92.0, 130.0]], [[-17.5, 92.0, 115.0], [-3.5, 108.0, 130.0]]]
+board = [[[-101.0, -202.5, 146.0], [-3.5, 217.5, 164.0]]]
+cut = ["holes", { bore = 10, d = 15.0, at = [[-85.52, -187.52, 134.0], [-85.17, 202.26, 134.0]] }]
+
+[[camera-yoke.clamping]]
+up = "-z"
+stays = true
+from = "the underside, still in its place"
+right = "+x"
+held = "the straps off, screwed down through the holes for its two posts, two M8, their heads sunk"
+screw = [[-85.52, -187.52, 138.0, 13.0, 8.0], [-85.17, 202.26, 138.0, 13.0, 8.0]]
+board = [[[-101.0, -202.5, 146.0], [-3.5, 217.5, 164.0]]]
+cut = ["rough 20", "rough 10", "floors 10", "walls 10",
+       { walls = 4, step = 1.0, start = 136.0, to = 143.2, inside = [[-60.5, 14.15, 136.0, 27.0], [-46.5, -50.1, 136.0, 27.0], [-12.0, -50.1, 136.0, 27.0]] },
+       { floors = 4, start = 136.2, inside = [[-60.5, 14.15, 136.0, 27.0], [-46.5, -50.1, 136.0, 27.0], [-12.0, -50.1, 136.0, 27.0]] }]
 
 [wrist-bracket-1]
 name = "wrist bracket 1"
@@ -292,7 +324,7 @@ right = "+x"
 held = "flat on a board on the machine's table, four straps on the long edges"
 jaw = [[[-30.0, -112.0, -15.0], [-14.0, -98.0, 0.0]], [[21.0, -112.0, -15.0], [37.0, -98.0, 0.0]], [[-30.0, -58.0, -15.0], [-14.0, -44.0, 0.0]], [[21.0, -58.0, -15.0], [37.0, -44.0, 0.0]]]
 board = [[[-85.0, -112.0, 12.0], [92.0, -44.0, 30.0]]]
-cut = ["holes", { rough = 10, inside = [[-64.0, -78.0, 0.0, 15.0], [71.0, -78.0, 0.0, 15.0], [3.5, -78.0, 0.0, 15.0]] }, { floors = 10, inside = [[-64.0, -78.0, 0.0, 15.0], [71.0, -78.0, 0.0, 15.0], [3.5, -78.0, 0.0, 15.0]] }]
+cut = ["holes", { bore = 10, d = 15.0, at = [[-64.0, -78.0, 4.25], [71.0, -78.0, 4.25], [3.5, -78.0, 4.25]] }]
 
 [[holder-foot.clamping]]
 up = "-z"
@@ -353,6 +385,19 @@ bored = [642.9, 0.0, 191.0, 82.0]
 jaw = [[[638.0, -80.0, 158.0], [665.0, -25.0, 188.0]], [[638.0, 25.0, 158.0], [665.0, 80.0, 206.0]]]
 rest = [[[642.9, -40.0, 160.0], [660.0, -24.0, 188.0]], [[642.9, 24.0, 160.0], [660.0, 40.0, 204.0]]]
 cut = ["face 20", { rough = 10, to = 637.3 }, { rough = 4, to = 637.3 }, { floors = 4, start = 629.3, to = 637.3 }, { walls = 4, to = 637.3 }]
+
+[switch-bridge]
+name = "switch bridge"
+block = [[638.1, -40.0, 190.0], [639.6, 45.0, 225.0]]
+
+[[switch-bridge.clamping]]
+up = "+x"
+from = "the front"
+right = "+y"
+held = "a strip of plate on double-sided tape on an aluminium board, a strap over each end"
+jaw = [[[639.6, -40.0, 190.0], [654.6, -26.0, 225.0]], [[639.6, 31.0, 190.0], [654.6, 45.0, 225.0]]]
+board = [[[620.1, -40.0, 190.0], [638.1, 45.0, 225.0]]]
+cut = ["holes", { slot = 3, at = [639.6, 10.75, 207.87], to = 638.0 }, "rough 4", "walls 4", { bevel = 8, at = [639.3, 0.0, 191.0], d = 32.8 }]
 
 [tool-plate]
 name = "tool plate"
