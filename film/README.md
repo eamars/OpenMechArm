@@ -2,30 +2,25 @@
 
 A film shows a job as the simulator ran it, drawn by Fusion from the real solids: the milled parts, EYOU's joints, our boards, the powder machine. The simulator says where everything stands, 25 times a second; nothing in between is made up, and nothing is posed by hand.
 
+The same moments are drawn from outside and from each of the arm's six cameras: from where the camera is at that moment, with its angle of view and its 1280 x 800 pixels.
+
 ## Making one
 
-Fusion is taken first, as [`AGENTS.md`](../AGENTS.md) says, and given back afterwards. The arm's own assembly in Fusion is neither opened nor changed: the film has a document of its own, which is thrown away.
+Fusion is taken first, as [`AGENTS.md`](../AGENTS.md) says, and given back every few minutes. The arm's own assembly in Fusion is neither opened nor changed: the film has a document of its own, which is thrown away.
 
-1. `python film/scene.py <the job's path.npz> --from=11.5 --to=16.5` writes the scene for these seconds of the job. The job's own script writes the `path.npz`.
-2. In Fusion, one short call after the other: `new`, `bring` for each block, `dress`, `held`, then the pictures, then `close`. The top of [`film_fusion.py`](film_fusion.py) says what each does.
-3. `python film/compose.py <film.mp4> canvas` makes the film, and `python film/compose.py check canvas` tells whether its arm stands where the simulator had it.
+1. `python film/scene.py <the job's path.npz> --machine=<the powder machine's STEP file>` writes the scene. The job's own script writes the `path.npz`: `python sim/apps/trickler.py 8 --out=out/software/film` is one charge, 29.5 seconds.
+2. In Fusion, one short call after the other: `new`, `bring` for the blocks, `dress`, `held`, then `shots` until none are left, then `close`. The top of [`film_fusion.py`](film_fusion.py) says what each does. After a `close` the same begins again, and `shots` goes on where it stopped.
+3. `python film/compose.py check` tells whether the arm stands in every view where the simulator has it, `python film/compose.py beside <file.png>` puts each camera's picture beside the simulator's own, and `python film/compose.py films <folder>` makes the films.
 
-## Which way
+## The way they are drawn
 
-Measured on this scene, about 2,700 shapes, with the computer shared with other work.
+**The viewport's own picture,** shaded with drawn edges as in the assembly manual. From outside, at 1920 x 1080, a picture takes 0.4 s; from the six cameras, all of one moment, 1.1 s. So one charge of 29.5 s in all seven views takes 22 minutes of Fusion, bringing the scene in four times included. The owner chose it over ray tracing after seeing both (2026-12-26). It is sharp, and lids and cup can be seen through, so the powder shows.
 
-| | A picture | A minute of film | What it looks like |
-|---|---|---|---|
-| **Ray tracer in Fusion's window** (`canvas`): **for the films** | 6 to 7 s with the computer to itself, 9 on average while others worked | 2.5 to 4 hours | metal, shadows and reflections. As large as Fusion's window, about 1500 x 830, made into 1280 x 720; its grain is taken out afterwards |
-| Viewport (`shots`): for rehearsals, and to see into things | 0.3 s | 8 minutes | shaded with drawn edges, like the assembly manual, 1920 x 1080. Lids and cup can be seen through |
-| Ray tracer beside Fusion (`render`): for a single large picture | 40 to 55 s | 16 hours | as the first, in any size. 15 s of each picture go into handing the scene over, whatever its quality |
-
-- **`render` is given a file name, always.** Without one Fusion sends the picture to Autodesk's cloud. The code does so; a call by hand has to.
-- **Neither ray tracer lets the powder be seen through the cup or a lid.** Where that matters, the viewport shows it, or the lid stays off.
+Fusion's ray tracer was tried on the same scene. In Fusion's own window it takes 6 to 9 s a picture, 2.5 to 4 hours for a minute of film; as a program beside Fusion, 40 to 55 s a picture. Neither lets the powder be seen through the cup.
 
 ## Real models and stand-ins
 
-`python film/scene.py list` names every single thing in the reloading scene. In short, for both films:
+`python film/scene.py list --machine=<...>` names every single thing in the reloading scene. In short, for both films:
 
 | Reloading | Today | A real model |
 |---|---|---|
@@ -35,17 +30,18 @@ Measured on this scene, about 2,700 shapes, with the computer shared with other 
 | Powder machine and its shield, controller and display | real | the OpenTrickler project, `A&D FX Shield v3.step`. The shield's front cover is off |
 | Powder cup | real, 3 mm too high | the job uses the lower one, of which there is only a print file |
 | Shells, their block and the funnels | real, a proposal | `sim/apps/shell_tray.py` |
-| **Scale**, A&D FX-120i | a box, its size assumed | A&D's [product page](https://aandd.jp/products/weighing/balance/toploader/fz-i_fx-i.htm) offers "Download 3D CAD". It gives the size as 193 x 262.5 x 85.5 mm |
+| **Scale**, A&D FX-120i | a box, its size assumed | A&D's [product page](https://aandd.jp/products/weighing/balance/toploader/fz-i_fx-i.htm) gives one only to who fills in a form about themselves. It names the size, 193 x 262.5 x 85.5 mm |
 | **Computer**, its USB hub and isolator | boxes | the kit: [NVIDIA's download centre](https://developer.nvidia.com/embedded/downloads). Hub and isolator are not chosen as products |
-| **Cameras** and their lenses | boxes and rods | Arducam's page of the B0385 lists a 3D drawing |
-| **Gripper's motor**, DM-J4310-2EC | drawn from its sheet | its maker's [repository](https://github.com/dmBots/DM-J4310-2EC), `models/3d`, no licence stated |
-| **Gripper's rails**, MGN9H | drawn from their sheet | HIWIN's configurator. The springs and the pinion are real enough, but do not move |
+| **Cameras** and their lenses | boxes and rods | Arducam's page of the B0385 is said to list a 3D drawing; it opens only by hand in a browser |
+| Gripper's motor, DM-J4310-2EC | real, where the file was fetched | [`DM-J4310-2EC-3D-20261130.stp`](https://github.com/dmBots/DM-J4310-2EC/tree/master/models/3d) from its maker's repository, no licence stated. It goes to `out/software/film/makers/motor/`; without it the motor is a stand-in |
+| **Gripper's rails**, MGN9H | drawn from their sheet | the parts list names no maker. The springs and the pinion do not move |
 | **Converter** 48 to 24 V | a box | parts libraries have the series; XP Power's own page shows none |
 | Joints' plugs, cable ties, standoffs, lugs, switch, spring stacks | boxes, rods and rings of the right size | not needed at this distance |
 | Wires, screws | round rods along their real ways; plain heads and shanks | not needed at this distance |
 | Bench | a slab | the owner chooses the bench |
 | Printed skin | left out | when it fits the arm again |
-| Power box, stop buttons, mast with its camera | left out, no part in this job | the box is a mock-up; the mast's head is drawn |
+| Mast of the bench camera | a bar with the real head, the camera on it a stand-in | `CAD/carriers/`. Left out of the view from outside, where it would stand right before the eye |
+| Power box, stop buttons | left out, no part in this job | mock-ups |
 
 | Printing, besides the arm | Today | A real model |
 |---|---|---|

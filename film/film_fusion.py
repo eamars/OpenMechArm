@@ -5,10 +5,9 @@ One short call at a time, and its result read before the next: what each call di
 
     new()               an empty document in which a thing stays where it is put: no history, no joints, nothing linked
     bring("link1")      one block from its STEP file. One block a call
-    dress()             appearances, the kernels, the camera
-    shots(0, 125)       the viewport's own picture of these pictures, to <scene>/viewport/0000.png and so on; stops by itself after SECONDS and says how far it came
-    canvas(0, 125)      Fusion's ray tracer in its own window, the same way, to <scene>/canvas: as large as the window
-    render(0, 125)      the ray tracer as a program of its own beside Fusion, any size, to <scene>/render: far slower, as each picture takes the whole scene over
+    dress()             appearances, and the kernels
+    shots()             the viewport's own pictures, each view's to <scene>/pictures/<view>/0000.png and so on; stops by itself after SECONDS, says how many
+                        are left, and goes on from there in the next call. shots(100, 101) is one moment, in all views
     held()              where Fusion says that every block stands, against the simulator
     close()             throws the document away
 
@@ -16,24 +15,21 @@ One rule, as in CAD/cam_fusion.py: no error leaves run(), as Fusion would undo t
 """
 
 import json
-import math
 import time
 import traceback
 from pathlib import Path
 
-import adsk
 import adsk.core as C
 import adsk.fusion as F
 
 REPO = Path(__file__).resolve().parents[1]
 CLAIM = REPO / "out" / "fusion-in-use.txt"
 SCENE = REPO / "out" / "software" / "film" / "scene"
-SECONDS = 40
-SIZE = (1920, 1080)
+SECONDS = 80
 MARK = ("OpenMechArm", "film")
 CLEAR = {"lid": 0.35, "brass": 0.55, "cup": 0.45}         # how much of a thing is seen that the powder has to be seen through
 
-_kept = {}
+_kept = {}                      # scene.json, read once a session
 
 
 def _app():
@@ -159,7 +155,7 @@ def _matrix(p):
 
 def _things(design):
     """What moves, looked up once a call: the blocks' names with their occurrences, and the kernels' in order."""
-    blocks = {n: o for n, o in _placed(design).items() if n != "world"}
+    blocks = {n: o for n, o in _placed(design).items() if n in _told()["frames"][0]["places"]}
     kernels_ = sorted((int(a.value), o) for o in design.rootComponent.occurrences if (a := o.attributes.itemByName(MARK[0], "kernel")))
     return blocks, [o for _, o in kernels_]
 
@@ -176,128 +172,50 @@ def pose(design, things, k):
         raise RuntimeError(f"picture {k}: Fusion did not move the blocks")
 
 
-def look(viewport, size=None):
-    """The camera of scene.json. A ray-traced picture keeps the window's width and cuts or adds above and below: with `size` the angle makes up for it."""
-    v, camera = _told()["view"], viewport.camera
-    wider = (size[0] / size[1]) / (viewport.width / viewport.height) if size else 1.0
+def look(viewport, view, k):
+    """What this view sees in picture k. The angle is set on its own and first: when it changes, Fusion moves the eye along its line of sight."""
+    angle, (eye, target, up), camera = _told()["views"][view]["angle"], _told()["frames"][k]["eyes"][view], viewport.camera
+    if abs(camera.perspectiveAngle - angle) > 1e-6 or camera.cameraType != C.CameraTypes.PerspectiveCameraType:
+        camera.isSmoothTransition = False
+        camera.cameraType = C.CameraTypes.PerspectiveCameraType
+        camera.perspectiveAngle = angle
+        viewport.camera = camera
+        camera = viewport.camera
     camera.isSmoothTransition = False
-    camera.cameraType = C.CameraTypes.PerspectiveCameraType
-    camera.perspectiveAngle = 2 * math.atan(math.tan(v["angle"] / 2) * wider)
-    viewport.camera = camera                # the angle on its own first: Fusion moves the eye along its line of sight when the angle changes
-    camera = viewport.camera
-    camera.isSmoothTransition = False
-    camera.eye, camera.target = (C.Point3D.create(*(q / 10 for q in v[n])) for n in ("eye", "target"))
-    camera.upVector = C.Vector3D.create(0, 0, 1)
+    camera.eye, camera.target = (C.Point3D.create(*(q / 10 for q in p)) for p in (eye, target))
+    camera.upVector = C.Vector3D.create(*up)
     viewport.camera = camera
 
 
-def shots(first, last, folder="viewport", edges=True, size=SIZE):
-    design, out, began = _design(), SCENE / folder, time.time()
-    out.mkdir(exist_ok=True)
-    _app().userInterface.workspaces.itemById("FusionSolidEnvironment").activate()
-    things, viewport = _things(design), _app().activeViewport           # a change of workspace gives a new one
-    styles = C.VisualStyles
-    viewport.visualStyle = styles.ShadedWithVisibleEdgesOnlyVisualStyle if edges else styles.ShadedVisualStyle
-    look(viewport)
-    k, moved, drawn = first, 0.0, 0.0
-    while k < min(last, len(_told()["frames"])) and time.time() - began < SECONDS:
-        a = time.time()
-        pose(design, things, k)
-        b = time.time()
-        viewport.refresh()
-        if not viewport.saveAsImageFile(str(out / f"{k:04d}.png"), *size):
-            raise RuntimeError(f"picture {k} was not written")
-        k, moved, drawn = k + 1, moved + b - a, drawn + time.time() - b
-    n = max(1, k - first)
-    return f"next {k}; {n} pictures, {moved / n:.2f} s to pose and {drawn / n:.2f} s to draw each"
-
-
-def scene_settings(design):
-    """A plain light background, no floor of Fusion's own: the bench is ours."""
-    settings = design.renderManager.sceneSettings
-    settings.backgroundSolidColor = C.Color.create(236, 239, 243, 255)
-    settings.isGroundDisplayed = False
-    return settings
-
-
-def render(first, last, quality=75, size=SIZE, folder="render", at_once=1):
-    """Goes on where the last call stopped: a picture that is being drawn stays in _kept between two calls, and what is written is not drawn again.
-    The file's name must always be given: without one Fusion sends the picture to Autodesk's cloud."""
-    design, out, began = _design(), SCENE / folder, time.time()
-    out.mkdir(exist_ok=True)
-    waiting, times = _kept.setdefault("futures", []), _kept.setdefault("times", {})
-    things, drawing = _things(design), design.renderManager.rendering
-    scene_settings(design)
-    look(_app().activeViewport, size)
-    drawing.aspectRatio = F.RenderAspectRatios.CustomRenderAspectRatio
-    drawing.resolutionWidth, drawing.resolutionHeight, drawing.renderQuality = *size, quality
-    said, states = [], F.LocalRenderStates
-    left = [k for k in range(first, min(last, len(_told()["frames"]))) if not (out / f"{k:04d}.png").exists() and k not in [w[0] for w in waiting]]
-    while time.time() - began < SECONDS:
-        for w in list(waiting):
-            k, future, since = w
-            if future.renderState == states.FinishedLocalRenderState:
-                times[k] = time.time() - since
-                waiting.remove(w)
-            elif future.renderState == states.FailedLocalRenderState:
-                waiting.remove(w)
-                raise RuntimeError(f"picture {k}: Fusion says that the render failed")
-        if left and len(waiting) < at_once:
-            k, a = left.pop(0), time.time()
-            pose(design, things, k)
-            adsk.doEvents()
-            future = drawing.startLocalRender(str(out / f"{k:04d}.png"), _app().activeViewport.camera)
-            if not future:
-                raise RuntimeError(f"picture {k}: Fusion did not start a render")
-            waiting.append((k, future, a))
-            said.append(f"{k} handed over in {time.time() - a:.1f} s")
-        if not waiting and not left:
-            break
-        adsk.doEvents()
-        time.sleep(0.1)
-    said += [f"{k} at {f.progress:.2f} after {time.time() - since:.0f} s" for k, f, since in waiting]
-    return f"{len(left)} to begin, {len(waiting)} being drawn; " + "; ".join(said) + "; done, s each: " + ", ".join(f"{k}: {t:.0f}" for k, t in times.items())
-
-
-def canvas(first, last, quality=0.5, seconds=40.0, folder="canvas", at_most=SECONDS):
-    """The ray tracer inside Fusion's own window: the picture is as large as the window. Goes on where the last call stopped."""
-    design, out, began = _design(), SCENE / folder, time.time()
-    out.mkdir(exist_ok=True)
-    things, manager = _things(design), design.renderManager
-    if not manager.isRenderWorkspaceActive:
-        manager.activateRenderWorkspace()
-        scene_settings(design)
-    look(_app().activeViewport)
-    inside, said = manager.inCanvasRendering, []
-    inside.isAdvanced = True
-    done = []
-
-    class Done(F.RenderEventHandler):
-        def notify(self, args):
-            done.append(time.time())
-    handler = Done()
-    inside.renderComplete.add(handler)
-    try:
-        left = [k for k in range(first, min(last, len(_told()["frames"]))) if not (out / f"{k:04d}.png").exists()]
-        while left and time.time() - began < at_most:
-            k = left.pop(0)
-            done.clear()
+def shots(first=0, last=10 ** 6, step=1, views=None):
+    """Goes on where the last call stopped: what is written is not drawn again. The view from outside on its own, as it is taken without the mast."""
+    design, began, told = _design(), time.time(), _told()
+    things, viewport = _things(design), _app().activeViewport
+    viewport.visualStyle = C.VisualStyles.ShadedWithVisibleEdgesOnlyVisualStyle
+    asked, file = list(views or told["views"]), lambda v, k: SCENE / "pictures" / told["views"][v]["folder"] / f"{k:04d}.png"
+    for v in asked:
+        file(v, 0).parent.mkdir(parents=True, exist_ok=True)
+    left = {k: missing for k in range(first, min(last, len(told["frames"])), step) if (missing := [v for v in asked if not file(v, k).exists()])}
+    drawn, posed, spent = 0, 0, [0.0, 0.0]
+    for outside in (True, False):
+        _placed(design)["mast"].isLightBulbOn = not outside
+        for k in list(left):
+            now = [v for v in left[k] if (v == "outside") == outside]
+            if not now:
+                continue
+            if time.time() - began > SECONDS:
+                break
             a = time.time()
             pose(design, things, k)
-            started = inside.start(quality)
             b = time.time()
-            while not done and time.time() - b < seconds:
-                adsk.doEvents()
-                time.sleep(0.02)
-            c = time.time()
-            if not started or not done or not inside.saveImage(str(out / f"{k:04d}.png")):
-                raise RuntimeError(f"picture {k}: started {started}, complete {bool(done)} after {c - b:.0f} s")
-            said.append((time.time() - a, inside.iterations))
-            inside.stop()
-    finally:
-        inside.renderComplete.remove(handler)
-    n = max(1, len(said))
-    return f"{len(left)} left; {len(said)} pictures, {sum(s for s, _ in said) / n:.1f} s and {sum(r for _, r in said) / n:.0f} rounds each ({' '.join(f'{s:.0f}' for s, _ in said)}), {time.time() - began:.0f} s in all"
+            for v in now:
+                look(viewport, v, k)
+                viewport.refresh()
+                if not viewport.saveAsImageFile(str(file(v, k)), *told["views"][v]["size"]):
+                    raise RuntimeError(f"picture {k}, {v}, was not written")
+                left[k].remove(v)
+            drawn, posed, spent = drawn + len(now), posed + 1, [spent[0] + b - a, spent[1] + time.time() - b]
+    return f"{sum(map(len, left.values()))} left; {drawn} pictures of {posed} moments: {spent[0] / max(1, posed):.2f} s to pose, {spent[1] / max(1, drawn):.2f} s to draw each"
 
 
 def held():
@@ -324,8 +242,6 @@ def close():
     doc = _doc()
     if doc is None:
         return "nothing of ours is open"
-    if any(f.renderState in (F.LocalRenderStates.QueuedLocalRenderState, F.LocalRenderStates.ProcessingLocalRenderState) for f in _kept.get("futures", ())):
-        return "WAIT: a picture is still being drawn"
     _kept.clear()
     doc.close(False)
     return "closed, nothing saved"

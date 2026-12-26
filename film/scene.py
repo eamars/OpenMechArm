@@ -1,12 +1,15 @@
 """Makes the scene of a film for Fusion: the real models as a few rigid blocks, and where each block stands in every picture, as the simulator runs the job.
 
-    python film/scene.py <path.npz> --from=11.5 --to=16.5 [--out=out/software/film/scene]
+    python film/scene.py <path.npz> --machine=<the powder machine's STEP file> [--from=11.5 --to=16.5] [--out=out/software/film/scene]
+    python film/scene.py list --machine=<...>          every thing in the scene: the real model of it or a stand-in, and where it comes from
 
 <path.npz> is what a job writes with --out=, today the powder job: python sim/apps/trickler.py 8 --out=out/software/film
-Into the folder go one STEP file for each block, in the frame the simulator gives its body, and scene.json: the pictures with each block's place, the
-kernels, and the camera. With --again only scene.json, for other pictures of the same things. film/film_fusion.py takes it from there. At FPS pictures a second each picture is a row of the simulator's, nothing made up between.
+The powder machine is the OpenTrickler project's "A&D FX Shield v3.step", which is not in this repository.
 
-Where a thing is only a plain shape here, there is no real model of it: `python film/scene.py list` says which is which.
+Into the folder go one STEP file for each block, in the frame the simulator gives its body, and scene.json: the pictures with each block's place, the
+kernels, and from where each picture is seen: from outside, and by each of the arm's cameras, where the simulator has it at that moment. With --again only
+scene.json, for other pictures of the same things. film/film_fusion.py takes it from there. At FPS pictures a second each picture is a row of the
+simulator's, nothing made up between.
 The makers' models stay out of git: the folder lies under out/.
 """
 
@@ -54,16 +57,20 @@ import tool_change  # noqa: E402
 import trickler  # noqa: E402
 
 FPS = 25
-MACHINE = REPO.parent / "OpenTrickler" / "CAD" / "A&D FX Shield v3.step"      # the whole powder machine with its cup, the owner's own project
 MACHINE_AT = np.array([[0, -1, 0, 66.0], [1, 0, 0, -80.0], [0, 0, 1, 167.0], [0, 0, 0, 1.0]])         # its file's frame in the machine's frame of trickler.toml
 CUP_BEYOND = 200.0              # in that file the cup stands beside the machine, further out than this
 # of the machine: what no eye reaches, and what is in the file twice, in the same place
 UNSEEN = re.compile(r"Threaded Insert|Bearing|NSK|Rotary_?Tube|gt2_|front_body_led_mod|front_shutter_blank|RaspBerryPi|TMC2209", re.I)
 OFF = re.compile(r"pan_cover_assembly")         # the shield's front cover with its lid: the arm takes the cup out through that window, so the job has it off
 ELECTRONICS, SMALL = re.compile(r"pico_expansion_board_v2|Mini12864 V|fly-mini"), 10.0      # and of its circuit boards the parts smaller than this, mm
-# what stands on the bench but plays no part. The forearm board is laid out and has its solid, so here it is on the arm
-LEFT_OUT = tuple(n for n in drawn_film.NOT_IN_IT if n != "forearm board")
-TOP = ((-520.0, -620.0), (900.0, 760.0), 25.0)         # the bench's top: two corners and how thick. Only as large as the picture needs
+# what stands on the bench but plays no part. The simulator's film leaves out two more, which are drawn by now: the forearm board, and the mast with its camera
+LEFT_OUT = tuple(n for n in drawn_film.NOT_IN_IT if n not in ("forearm board", "fixed camera"))
+MAST = "mast"                   # a block of its own: it would stand in the middle of the picture from outside, which is taken without it
+TOP = ((-520.0, -620.0), (1010.0, 810.0), 25.0)        # the bench's top: two corners and how thick. Large enough for all that stands on it
+OUTSIDE = "outside"
+# a maker's own model, where one was fetched (film/README.md says from where): its file, and its frame in the gripper's. Without the file the stand-in stays
+MAKERS = REPO / "out" / "software" / "film" / "makers"
+MOTOR = MAKERS / "motor" / "DM-J4310-2EC-3D-20261130.stp", np.array([[-1, 0, 0, 0], [0, 0, -1, 0], [0, -1, 0, 53.5]])         # its sockets to the plug, its output to the pinion
 VIEW = ((285.0, 95.0, 125.0), 1400.0, 233.0, -20.0, 32.0)      # what the camera looks at, from how far, MuJoCo's azimuth and elevation, the angle from the picture's top to its bottom
 METAL, SCREW, JOINT = (0.78, 0.79, 0.81), (0.06, 0.06, 0.065), (0.13, 0.13, 0.15)
 LOOKS = (("metal", METAL), ("screws", SCREW))       # painted in Fusion as its assembly is (CAD/looks_fusion.py); every other shape keeps the colour given here
@@ -229,12 +236,12 @@ def arm(blocks, order):
         if name.startswith(LEFT_OUT) or "room for" in name:
             continue
         there.add(name)
-        colour = look_of(name)
+        colour, body = look_of(name), MAST if name.startswith("fixed camera") else of[s["on"]]
         if "board" in s:
             if s.get("shown"):
-                board(blocks, of[s["on"]], s, colour)
+                board(blocks, body, s, colour)
             continue
-        blocks.add(of[s["on"]], colour, pieces, None if bought.is_wire(name) else name, False, "arm/bought.toml")
+        blocks.add(body, colour, pieces, None if bought.is_wire(name) else name, False, "arm/bought.toml")
     blocks.told.append(("all wires on the arm", "stand-in", "arm/bought.toml, their real ways and thicknesses as round rods"))
     for g in fasteners.rods():
         if g["holds"] is None or g["holds"] in there:
@@ -274,6 +281,10 @@ def gripper(blocks):
             continue                                                        # below, as drawn
         moves = base in ("jaw", "carriage", "rubber") or base.startswith("jaw screw")
         body = f"gripper, finger {name[-1]}, itself" if moves else "gripper"
+        if base == "motor" and MOTOR[0].exists():
+            whole = place @ np.vstack([MOTOR[1], [0, 0, 0, 1]])
+            blocks.add(body, dark, [solids.placed(p, whole) for _, p, _ in leaves(MOTOR[0])], f"gripper, {name}", True, f"its maker's {MOTOR[0].name}, fetched to {MOTOR[0].parent.relative_to(REPO).as_posix()}")
+            continue
         blocks.add(body, "screws" if "screw" in base else looks[base], [solids.placed(shape, place)], None if "screw" in base else f"gripper, {name}",
                    base in drawn or base == "tool plate", f"CAD/gripper/{drawn[base]}.step" if base in drawn else "CAD/wrist/tool-plate.step" if base == "tool plate" else
                    "CAD/gripper/gripper_fusion.py, from its maker's sheet")
@@ -288,13 +299,13 @@ def gripper(blocks):
             blocks.add("gripper", colour, pieces)
 
 
-def bench(blocks, m, d):
+def bench(blocks, m, d, machine):
     """What stands beside the arm. The powder machine and its cup are the owner's own model."""
     in_machine = np.eye(4)
     in_machine[:3, 0], in_machine[:3, 1], in_machine[:3, 3] = trickler.AWAY, trickler.LEFT, [*trickler.PAN["centre"], 0.0]
     place, cup = (in_machine @ MACHINE_AT)[:3], np.array([[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0.0]])
     left, off, inside = 0, 0, []
-    for name, piece, faces in leaves(MACHINE):
+    for name, piece, faces in leaves(machine):
         p = corners(piece)
         if not len(p):
             continue
@@ -309,14 +320,14 @@ def bench(blocks, m, d):
         else:
             blocks.add("world", colour, [solids.placed(piece, place)])
     if not off:
-        raise SystemExit(f"the front cover that has to be off is not found in {MACHINE.name}: has it got another name?")
+        raise SystemExit(f"the front cover that has to be off is not found in {machine.name}: has it got another name?")
     body = max(inside, key=lambda i: np.ptp(i[3][:, 1]))[3]
     middle = (body[:, 1].min() + body[:, 1].max()) / 2
     axis = body[:, 0].max() - np.ptp(body[:, 1]) / 2                          # a ring of the same width both ways; its handle's side may stand out
     cup[:, 3] = [-axis, -middle, trickler.CUP["height"] - body[:, 2].max()]          # by its rim: the simulator's cup is 3 lower in its foot
     for _, piece, colour, _ in inside:
         blocks.add("cup", colour, [solids.placed(piece, cup)])
-    where = "OpenTrickler/CAD/A&D FX Shield v3.step"
+    where = f"the OpenTrickler project, {machine.name}"
     blocks.told += [("powder machine on its shield, with controller and display", "real", f"{where}; its front cover is off, as in the job, and {left} parts inside it that nobody sees are left out"),
                     ("powder cup with handle", "real", f"{where}: 50 high. The job uses the one 3 lower, of which there is only a print file (cup_base_3mm_Shorter.3mf)")]
     scale = next(s for s in trickler.CFG["machine"] if s["name"] == "scale")
@@ -401,20 +412,32 @@ def square(turn):
     return u @ v
 
 
-def camera():
-    at, far, azimuth, elevation, angle = VIEW
-    a, e = np.radians((azimuth, elevation))
-    ahead = np.array([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)])
-    return {"eye": (np.array(at) - far * ahead).tolist(), "target": list(at), "angle": float(np.radians(angle))}
+def views(m):
+    """From where the pictures are taken: the folder of each, the angle from the picture's top to its bottom, and its size."""
+    out = {OUTSIDE: {"folder": OUTSIDE, "angle": float(np.radians(VIEW[4])), "size": [1920, 1080]}}
+    for c in bought.cameras(bought.AS_DRAWN):
+        out[c["name"]] = {"folder": re.sub(r"\W+", "-", c["name"].replace("'", "")), "angle": float(np.radians(m.cam(c["name"]).fovy[0])), "size": list(c["pixels"])}
+    return out
 
 
-def made(m, d):
+def seen_from(d, view):
+    """Where that view's eye is in this moment, what it looks at, and which way is up in its picture: mm."""
+    if view == OUTSIDE:
+        at, far, azimuth, elevation, _ = VIEW
+        a, e = np.radians((azimuth, elevation))
+        ahead = np.array([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)])
+        return [(np.array(at) - far * ahead).tolist(), list(at), [0.0, 0.0, 1.0]]
+    eye, turn = d.cam(view).xpos * 1000, d.cam(view).xmat.reshape(3, 3)       # MuJoCo's cameras look along their own -Z
+    return [eye.tolist(), (eye - 300.0 * turn[:, 2]).tolist(), turn[:, 1].tolist()]
+
+
+def made(m, d, machine):
     order = ["world", *(f"link{k}" for k in range(1, 7))]
     blocks = Blocks()
     arm(blocks, order)
     joints(blocks, order)
     gripper(blocks)
-    bench(blocks, m, d)
+    bench(blocks, m, d, machine)
     return blocks
 
 
@@ -431,7 +454,11 @@ def main() -> int:
     if "again" in options:              # the same blocks, other pictures
         write_frames(m, d, words[0], options, out, json.loads((out / "scene.json").read_text(encoding="utf-8"))["blocks"])
         return 0
-    blocks = made(m, d)
+    machine = Path(options.get("machine", ""))
+    if not machine.is_file():
+        print(f"the powder machine's model is not there: '{machine}'. Say where it lies, --machine=<file>; the top of this file says which it is")
+        return 2
+    blocks = made(m, d, machine)
     if words[0] == "list":
         for what, kind, source in dict.fromkeys(blocks.told):
             print(f"{kind:9} {what}: {source}")
@@ -450,14 +477,16 @@ def write_frames(m, d, motion, options, out, files):
     rows = np.load(motion)
     first, last = (float(options.get(k, v)) for k, v in (("from", 0), ("to", rows["t_s"][-1])))
     columns = {k: rows[k] for k in rows.files if rows[k].ndim and len(rows[k]) == len(rows["t_s"]) and k != "powder_mm"}
-    frames = []
+    from_where, frames = views(m), []
     for t in np.arange(first, last - 1e-9, 1 / FPS):
         i = int(np.abs(rows["t_s"] - t).argmin())
         trickler.place(m, d, {k: v[i] for k, v in columns.items()})
-        places = {b: np.column_stack([square(d.xmat[m.body(b).id].reshape(3, 3)), d.xpos[m.body(b).id] * 1000]).tolist() for b in files if b != "world"}
-        frames.append({"t": float(rows["t_s"][i]), "places": places, "powder": rows["powder_mm"][i].round(3).tolist()})
+        mujoco.mj_comPos(m, d)
+        mujoco.mj_camlight(m, d)            # place() moves the bodies only, and the cameras hang on them
+        places = {b: np.column_stack([square(d.xmat[m.body(b).id].reshape(3, 3)), d.xpos[m.body(b).id] * 1000]).tolist() for b in files if b not in ("world", MAST)}
+        frames.append({"t": float(rows["t_s"][i]), "places": places, "eyes": {v: seen_from(d, v) for v in from_where}, "powder": rows["powder_mm"][i].round(3).tolist()})
     told = {"fps": FPS, "motion": str(motion), "blocks": files,
-            "kernel": float(rows["kernel_mm"]), "view": camera(), "frames": frames}
+            "kernel": float(rows["kernel_mm"]), "views": from_where, "frames": frames}
     (out / "scene.json").write_text(json.dumps(told), encoding="utf-8")
     print(f"{len(frames)} pictures, {frames[0]['t']:.2f} to {frames[-1]['t']:.2f} s of the job")
 

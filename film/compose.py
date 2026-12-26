@@ -1,11 +1,14 @@
-"""Puts the pictures Fusion drew together to a film, and holds them against the simulator's.
+"""Puts the pictures Fusion drew together to films, and holds them against the simulator's.
 
-    python film/compose.py <film.mp4> [viewport | canvas | render]     the film from <scene>/<that folder>, the grain of the ray tracer taken out
-    python film/compose.py check [viewport | canvas | render]          whether every thing stands in Fusion's pictures where the simulator has it
+    python film/compose.py films <folder>             one film for each view, with its name
+    python film/compose.py check [view]               whether every view shows the arm where the simulator has it
+    python film/compose.py beside <file.png> [t]      each camera's picture out of Fusion beside the simulator's own, at t seconds of the job
 
-The check draws the simulator's own arm from the same place and lays the outlines of its milled parts, which are the same files there and here, over
-Fusion's picture. Of the simulator's poses from half a second before to half a second after, the one of this very moment has to fit best, and it has to
-fit best where it lies, not a few pixels beside it. Five pictures of the film.
+The check lets the simulator look from the same place, with its own camera, and lays outlines of what is the same solid there and here over the lines
+that Fusion draws along every edge: the milled parts, the scale, the shells' block, without what moves along with the camera. Five moments, at each of
+which the arm is on its way. Of the simulator's poses from half a second before to half a second after, the one of this very moment has to fit best; and
+it has to fit best where it lies and as large as it is, not a few pixels beside it or a hundredth larger. A moment at which every pose fits nearly as
+well says nothing and is passed over; a view needs three that say something.
 """
 
 from __future__ import annotations
@@ -15,100 +18,183 @@ import subprocess
 import sys
 from pathlib import Path
 
+import mujoco
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+from scipy.ndimage import binary_dilation, black_tophat, gaussian_filter, map_coordinates
 
 REPO = Path(__file__).resolve().parents[1]
-SCENE = REPO / "out" / "software" / "film" / "scene"
-GRAIN = "nlmeans=s=3:p=5:r=11,hqdn3d=0:0:3:3"           # each picture for itself, then a little from one to the next
-HIGH = {"viewport": 1080, "canvas": 720, "render": 1080}
+sys.path[:0] = [str(REPO / "film")]
 
+import scene  # noqa: E402
+from scene import OUTSIDE, drawn_film, trickler  # noqa: E402
+
+SCENE = REPO / "out" / "software" / "film" / "scene"
 
 AROUND = (-12, -6, -3, -2, -1, 0, 1, 2, 3, 6, 12)       # pictures before and after that are tried
-SHIFTS = 4                      # pixels to each side that are tried
+SHIFTS = np.arange(-4, 4.1, 0.5)                        # pixels to each side that are tried
+SIZES = (0.97, 0.98, 0.99, 1.01, 1.02, 1.03)            # and other sizes
 OFF = 1                         # what the best may be off, in pictures and in pixels
+SAME = 0.03                     # two fits that differ by less say the same: a long straight edge may be shifted along itself and still fits
+ON_THE_WAY = 1.0                # degrees that a joint turns in the three pictures before such a moment, and again in the three after it
+ENOUGH = 100                    # points an outline must have to say anything
 
 
-def outlines(m, d, renderer, camera, row, names):
-    """The outlines of the milled parts as the simulator sees them: a picture, true where one ends."""
-    import mujoco
-    import trickler
-    trickler.place(m, d, row)
-    renderer.update_scene(d, camera)
-    ids = renderer.render()
-    milled = np.isin(ids[..., 0], names) & (ids[..., 1] == mujoco.mjtObj.mjOBJ_GEOM)
-    edge = np.zeros(milled.shape, bool)
-    edge[:, 1:] |= milled[:, 1:] != milled[:, :-1]
-    edge[1:] |= milled[1:] != milled[:-1]
-    edge[[0, -1]] = edge[:, [0, -1]] = False
-    return edge
+class Simulator:
+    """The same job as the simulator has it, seen from the same places."""
+
+    def __init__(self, outlines):
+        self.told = json.loads((SCENE / "scene.json").read_text(encoding="utf-8"))
+        rows = np.load(self.told["motion"])
+        t = rows["t_s"]
+        self.columns = {k: rows[k] for k in rows.files if rows[k].ndim and len(rows[k]) == len(t) and k != "powder_mm"}
+        self.at = [int(np.abs(t - f["t"]).argmin()) for f in self.told["frames"]]
+        self.angles = np.column_stack([rows[f"J{j}_deg"] for j in range(1, 7)])[self.at]
+        self.stage = drawn_film.Stage([drawn_film.Motion(self.told["motion"])], (1920, 1080))
+        self.m, self.d = self.stage.m, self.stage.d
+        for g in range(self.m.ngeom):
+            if self.m.geom(g).name.startswith("skin"):
+                self.m.geom_rgba[g, 3] = 0.0
+            elif self.m.geom(g).name.startswith("forearm board"):       # Fusion's scene has it (film/scene.py)
+                self.m.geom_rgba[g, 3] = 1.0
+        self.m.vis.global_.fovy, self.renderers, self.outlines_only = scene.VIEW[4], {}, outlines
+        if outlines:
+            self.m.vis.quality.offsamples = 0
+        same = scene.meshes.parts()
+        self.same = [g for g in range(self.m.ngeom) if (n := self.m.geom(g).name) in same or n in ("scale", "fixed camera, mast") or n.startswith("shell tray")]
+        self.mast = [g for g in range(self.m.ngeom) if self.m.geom(g).name.startswith("fixed camera")]
+        self.bench = self.m.geom("bench").id
+
+    def body(self, view):
+        return 0 if view == OUTSIDE else int(self.m.cam(view).bodyid[0])
+
+    def camera(self, view):
+        if view != OUTSIDE:
+            return view
+        at, far, azimuth, elevation, _ = scene.VIEW
+        return drawn_film.camera(at, far, azimuth, elevation)
+
+    def seen(self, view, k):
+        """The simulator's picture, or with `outlines` which shape is seen where."""
+        size = self.told["views"][view]["size"]
+        if tuple(size) not in self.renderers:
+            r = self.renderers[tuple(size)] = mujoco.Renderer(self.m, size[1], size[0], max_geom=20000)
+            if self.outlines_only:
+                r.enable_segmentation_rendering()
+        r = self.renderers[tuple(size)]
+        trickler.place(self.m, self.d, {n: v[self.at[k]] for n, v in self.columns.items()})
+        mujoco.mj_comPos(self.m, self.d)
+        mujoco.mj_camlight(self.m, self.d)
+        self.m.geom_rgba[self.mast, 3] = 0.0 if view == OUTSIDE else 1.0            # as in Fusion
+        r.update_scene(self.d, self.camera(view))
+        if not self.outlines_only:
+            for at in self.told["frames"][k]["powder"]:
+                g = r.scene.geoms[r.scene.ngeom]
+                mujoco.mjv_initGeom(g, mujoco.mjtGeom.mjGEOM_SPHERE, np.full(3, self.told["kernel"] / 2000), np.array(at) / 1000, np.eye(3).ravel(), np.array([.1, .1, .11, 1], np.float32))
+                r.scene.ngeom += 1
+        return r.render().copy()
+
+    def outline(self, view, k):
+        """Where a shape ends that is the same here and there, and does not move along with this camera: the points' rows and columns. Only against
+        another such shape, the bench or the empty background: where the gripper's boxes cover it, it ends elsewhere than in Fusion."""
+        ids = self.seen(view, k)
+        names = [g for g in self.same if self.m.body_weldid[self.m.geom_bodyid[g]] != self.m.body_weldid[self.body(view)]]
+        shape = np.isin(ids[..., 0], names) & (ids[..., 1] == mujoco.mjtObj.mjOBJ_GEOM)
+        other = ~(shape | (ids[..., 0] < 0) | (ids[..., 0] == self.bench) & (ids[..., 1] == mujoco.mjtObj.mjOBJ_GEOM))
+        clear = ~binary_dilation(other, iterations=2)
+        across = np.nonzero((shape[:, 1:] != shape[:, :-1]) & clear[:, 1:] & clear[:, :-1])
+        down = np.nonzero((shape[1:] != shape[:-1]) & clear[1:] & clear[:-1])
+        return np.r_[across[0], down[0] + 0.5], np.r_[across[1] + 0.5, down[1]]         # an edge lies between two pixels
 
 
-def check(folder):
-    import mujoco
-    from PIL import Image
-    from scipy.ndimage import gaussian_filter
-    sys.path[:0] = [str(REPO / "film")]
-    import scene
-    import trickler
-    told = json.loads((SCENE / "scene.json").read_text(encoding="utf-8"))
-    rows = np.load(told["motion"])
-    columns = {k: rows[k] for k in rows.files if rows[k].ndim and len(rows[k]) == len(rows["t_s"]) and k != "powder_mm"}
-    row = lambda k: {n: v[int(np.abs(rows["t_s"] - told["frames"][k]["t"]).argmin())] for n, v in columns.items()}
-    there = [k for k in range(len(told["frames"])) if (SCENE / folder / f"{k:04d}.png").exists()]
-    picked = [there[i] for i in np.linspace(0, len(there) - 1, 5).round().astype(int)]
-    wide, high = Image.open(SCENE / folder / f"{picked[0]:04d}.png").size
-    m, d = trickler.scene("off")
-    m.vis.global_.fovy, m.vis.global_.offwidth, m.vis.global_.offheight, m.vis.quality.offsamples = scene.VIEW[4], wide, high, 0
-    milled = set(scene.meshes.parts())
-    names = [g for g in range(m.ngeom) if m.geom(g).name in milled and m.geom_bodyid[g]]           # what stands on the bench would always fit
-    camera = mujoco.MjvCamera()
-    camera.lookat[:], camera.distance, camera.azimuth, camera.elevation = np.array(scene.VIEW[0]) / 1000, scene.VIEW[1] / 1000, scene.VIEW[2], scene.VIEW[3]
-    renderer, bad = mujoco.Renderer(m, high, wide), 0
-    renderer.enable_segmentation_rendering()
-    ways = [(x, y) for x in range(-SHIFTS, SHIFTS + 1) for y in range(-SHIFTS, SHIFTS + 1)]
-    for k in picked:
-        steep = np.hypot(*np.gradient(gaussian_filter(np.asarray(Image.open(SCENE / folder / f"{k:04d}.png").convert("L"), float), 1.0)))
-        steep = np.minimum(steep, np.percentile(steep, 98))
-        fit = lambda edge: float(steep[edge].mean())
-        near = [k + a for a in AROUND if 0 <= k + a < len(told["frames"])]
-        fits = {i: fit(outlines(m, d, renderer, camera, row(i), names)) for i in near}
-        own = outlines(m, d, renderer, camera, row(k), names)
-        shifted = {w: fit(np.roll(own, w, (1, 0))) for w in ways}
-        when = max(fits, key=fits.get)
-        still = fits[k] > 0.99 * fits[when]             # as good as the best: the best itself, or the arm hardly moves
-        where = max(shifted, key=shifted.get)
-        wrong = abs(when - k) > OFF and not still or max(map(abs, where)) > OFF
-        bad += wrong
-        print(f"picture {k}: {'FAIL' if wrong else 'pass'}: the simulator's pose of picture {when} fits best, {fits[when]:.1f}; its own {fits[k]:.1f}, the worst of {len(near)} {min(fits.values()):.1f}; "
-              f"{where[0]:+d} and {where[1]:+d} pixels beside where it lies")
-    print(f"Verdict: {'FAIL' if bad else 'pass'}: {folder}, {len(picked)} pictures of {len(there)}")
+def picture(told, view, k):
+    return SCENE / "pictures" / told["views"][view]["folder"] / f"{k:04d}.png"
+
+
+def check(only=None):
+    s = Simulator(outlines=True)
+    n, bad = len(s.told["frames"]), 0
+    turned = [min(np.abs(s.angles[k] - s.angles[max(0, k - 3)]).max(), np.abs(s.angles[min(n - 1, k + 3)] - s.angles[k]).max()) for k in range(n)]
+    for view in [only] if only else s.told["views"]:
+        there = [k for k in range(n) if turned[k] > ON_THE_WAY and picture(s.told, view, k).exists()]
+        judged, worst = 0, []
+        for k in [there[i] for i in np.unique(np.linspace(0, len(there) - 1, 9).round().astype(int))] if there else []:
+            own = s.outline(view, k)
+            if judged == 5 or len(own[0]) < ENOUGH:
+                continue
+            grey = np.asarray(Image.open(picture(s.told, view, k)).convert("L"), float)
+            lines = gaussian_filter(np.minimum(black_tophat(grey, size=(7, 7)), 120), 0.7)         # thin and darker than both sides, however dark these are
+            middle = np.array([[lines.shape[0] - 1], [lines.shape[1] - 1]]) / 2
+
+            def fit(points, x=0.0, y=0.0, size=1.0):
+                return float(map_coordinates(lines, (np.array(points) - middle) * size + middle + [[y], [x]], order=1).mean())
+
+            def best(points, size=1.0):
+                return max(fit(points, x, y, size) for x in (-0.5, 0, 0.5) for y in (-0.5, 0, 0.5))
+            fits = {i: best(p) for i in (k + a for a in AROUND) if 0 <= i < n and len((p := s.outline(view, i))[0]) >= ENOUGH}
+            if min(fits.values()) > 0.8 * fits[k]:
+                worst.append(f"{k}: says nothing, {fits[k]:.0f} against {min(fits.values()):.0f} at the worst moment")
+                continue
+            judged += 1
+            places = {(x, y): fit(own, x, y) for x in SHIFTS for y in SHIFTS}
+            sizes = {z: best(own, size=z) for z in SIZES}
+            when = min((i for i in fits if fits[i] >= (1 - SAME) * max(fits.values())), key=lambda i: abs(i - k))
+            where = min((w for w in places if places[w] >= (1 - SAME) * max(places.values())), key=lambda w: max(map(abs, w)))
+            larger = max(sizes, key=sizes.get)
+            wrong = abs(when - k) > OFF or max(map(abs, where)) > OFF or sizes[larger] >= fits[k]
+            bad += wrong
+            worst.append(f"{'FAIL ' if wrong else ''}{k}: {when - k:+d} pictures, {where[0]:+.1f} {where[1]:+.1f} pixels, {fits[k]:.0f} against {min(fits.values()):.0f} at the worst moment and {sizes[larger]:.0f} at size {larger}")
+        bad += judged < 3
+        print(f"{view}: {judged} moments judged{'' if judged >= 3 else ', FAIL: too few to tell'}\n    " + "\n    ".join(worst), flush=True)
+    print(f"Verdict: {'FAIL' if bad else 'pass'}")
     return 1 if bad else 0
 
 
-def film(out, folder):
+def beside(out, t=None):
+    s = Simulator(outlines=False)
+    views = [v for v in s.told["views"] if v != OUTSIDE]
+    there = [k for k in range(len(s.told["frames"])) if all(picture(s.told, v, k).exists() for v in views)]
+    k = min(there, key=lambda k: abs(s.told["frames"][k]["t"] - float(t))) if t else there[len(there) // 2]
+    wide, high, line = 800, 500, 34
+    sheet = Image.new("RGB", (2 * wide + 10, len(views) * (high + line)), "white")
+    pen, font = ImageDraw.Draw(sheet), ImageFont.load_default(size=22)
+    for i, v in enumerate(views):
+        y = i * (high + line)
+        for x, words, im in ((0, f"{v}: Fusion", Image.open(picture(s.told, v, k)).convert("RGB")), (wide + 10, f"{v}: simulator", Image.fromarray(s.seen(v, k)))):
+            pen.text((x + 6, y + 4), words, fill="black", font=font)
+            sheet.paste(im.resize((wide, high), Image.LANCZOS), (x, y + line))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(out)
+    print(f"{out}: picture {k}, {s.told['frames'][k]['t']:.2f} s of the job")
+    return 0
+
+
+def films(out):
     import imageio_ffmpeg
     told = json.loads((SCENE / "scene.json").read_text(encoding="utf-8"))
-    there = sorted((SCENE / folder).glob("*.png"))
-    if len(there) != len(told["frames"]):
-        raise SystemExit(f"{folder} has {len(there)} pictures of {len(told['frames'])}: go on in Fusion first")
-    high = HIGH[folder]
-    steps = ([] if folder == "viewport" else [GRAIN]) + ["crop='min(iw,ih*16/9)':'min(ih,iw*9/16)'", f"scale={high * 16 // 9}:{high}:flags=lanczos", "format=yuv420p"]
-    out.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-y", "-framerate", str(told["fps"]), "-i", str(SCENE / folder / "%04d.png"), "-vf", ",".join(steps),
-                    "-c:v", "libx264", "-crf", "16", "-preset", "slow", "-movflags", "+faststart", str(out)], check=True)
-    print(f"{out}: {len(there) / told['fps']:.1f} s, {out.stat().st_size / 1e6:.1f} MB")
+    short = {v: n for v in told["views"] if (n := sum(not picture(told, v, k).exists() for k in range(len(told["frames"]))))}
+    if short:
+        print("pictures are missing, go on in Fusion first: " + ", ".join(f"{v} {n}" for v, n in short.items()))
+        return 1
+    out.mkdir(parents=True, exist_ok=True)
+    for v in told["views"]:
+        folder = picture(told, v, 0).parent
+        file = out / f"{folder.name}.mp4"
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-y", "-framerate", str(told["fps"]), "-i", str(folder / "%04d.png"), "-vf", "format=yuv420p",
+                        "-c:v", "libx264", "-crf", "18", "-preset", "slow", "-movflags", "+faststart", str(file)], check=True)
+        print(f"{file}: {len(told['frames']) / told['fps']:.1f} s, {file.stat().st_size / 1e6:.1f} MB", flush=True)
+    return 0
 
 
 def main() -> int:
-    words = sys.argv[1:]
-    if not words:
-        print(__doc__)
-        return 2
-    folder = words[1] if len(words) > 1 else "canvas"
-    if words[0] == "check":
-        return check(folder)
-    film(Path(words[0]).resolve(), folder)
-    return 0
+    sys.stdout.reconfigure(encoding="utf-8")
+    what, more = (sys.argv[1], sys.argv[2:]) if len(sys.argv) > 1 else ("", [])
+    if what == "check":
+        return check(*more[:1])
+    if what in ("films", "beside") and more:
+        return films(Path(more[0]).resolve()) if what == "films" else beside(Path(more[0]).resolve(), *more[1:2])
+    print(__doc__)
+    return 2
 
 
 if __name__ == "__main__":
