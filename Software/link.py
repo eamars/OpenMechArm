@@ -216,7 +216,7 @@ class _End:
 
 
 class _Rises:
-    """Whether the amps of each T board rise when the drives go on, as they do when the 48 V come in by the lug that is meant for them: arm/buses.toml, "amps". flat = those whose amps did not.
+    """Whether the amps of each board on the arm rise when the drives go on, as they do when the 48 V come in by the lug that is meant for them: arm/buses.toml, "amps". flat = those whose amps did not.
     From just before the drives go on until the arm first stands still with them on. A tool that has its 24 V before that takes more than a joint and changes it as it likes, so then nobody can
     tell; one that gets them afterwards only makes the rise larger."""
 
@@ -224,7 +224,7 @@ class _Rises:
         self.link, self.flat, self._before, self._after, self._how, self._since = link, [], {}, {}, None, 0.0
         about, joints = link.text["amps"], len(_arm()[0])
         self.settles, self.mean = about["settles"] / 1000, about["mean"] / 1000
-        self.limits = {b["name"]: about["more"] / 2 * (joints - k) for k, b in enumerate(link.text["board"]) if b["kind"] == "T board"}
+        self.limits = {b["name"]: about["more"] / 2 * (joints - k) for k, b in enumerate(link.text["board"]) if b["kind"] in about["flat"]}
 
     def _is(self):
         link = self.link
@@ -312,9 +312,9 @@ class Link:
 
     @property
     def look_at(self):
-        flat = self._rises.flat
-        switch = self.switch.wrong
-        return ". ".join(filter(None, (switch[:1].upper() + switch[1:], self.text["amps"]["flat"].format(boards=listed([f"the {name}" for name in flat])) if flat else "")))
+        switch, kinds = self.switch.wrong, {b["name"]: b["kind"] for b in self.text["board"]}
+        flat = [(words, [f"the {name}" for name in self._rises.flat if kinds[name] == kind]) for kind, words in self.text["amps"]["flat"].items()]
+        return ". ".join(filter(None, (switch[:1].upper() + switch[1:], *(words.format(boards=listed(boards)) for words, boards in flat if boards))))
 
     @property
     def doubts(self):

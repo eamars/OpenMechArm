@@ -7,6 +7,7 @@ warms up and shines as it would in the arm.
     own["T board at J2"].lights                 # (red, green, blue, how bright of 31), as its lights show it now
     own["T board at J2"].pictures               # when it gave its camera a pulse, s
     own["T board at J2"].on_in = "next board"   # the wire on its lug "in" is the one that goes on to the next board, or "its joint"'s, and what brings the 48 V is where that belongs
+    own["forearm board"].on_in = "nothing"      # nobody has put a wire there: the 48 V come in by another plus
     own["T board at J2"].measures = False       # the part that measures the amps is dead
     own.mount.put_on("hotend")                  # a tool of arm/buses.toml on the flange, its ring shut. put_on(None) takes it off
     own.mount.ring = False                      # the ring is not shut any more
@@ -201,9 +202,9 @@ class OwnBoard:
         self.amps += (self._flows() - self.amps) / 5
 
     def _flows(self):
-        """What flows in by the lug "in": all that is fed from here on, and with another wire on it only what that one carries, backwards."""
+        """What flows in by the lug "in", or "+ trunk": all that is fed from here on, and with another wire on it only what that one carries, backwards."""
         own, k = self.own, self.k
-        watts = own.takes(k) if self.on_in == "48 V" else -own.takes(k + 1) if self.on_in == "next board" else -own.joint_takes(k)
+        watts = {"48 V": lambda: own.takes(k), "next board": lambda: -own.takes(k + 1), "its joint": lambda: -own.joint_takes(k), "nothing": lambda: 0.0}[self.on_in]()
         return watts / max(own.volts, 1.0) + self.zero if self.measures else 0.0
 
     def _tick(self):

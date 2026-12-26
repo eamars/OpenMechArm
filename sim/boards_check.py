@@ -417,7 +417,8 @@ def something_is_hit():
 
 
 # ---- the 48 V on the lug that is meant for them
-SHAKES = 0.075                  # A by which a board's amps may change by themselves from one look to the next: its sensor at its worst (Hardware/boards/t-board/README.md)
+SHAKES, FAN = 0.035, 0.02       # A by which what a board measures may change by itself from before to after, at most: the sensor's noise, each time in the mean over 0.3 s; and the board's own
+#                                 fan, should it stop just then (Hardware/boards/forearm-board/README.md, "The 48 V on a wrong lug")
 
 
 def drives_on(arm, board, shift=lambda b: 0.0):
@@ -472,17 +473,39 @@ def on_a_wrong_lug():
     say("48 V" in first and '"in"' in first, f"in words: {first}")
 
 
+def on_no_lug():
+    """The forearm board. Only the trunk's lug fits "+ trunk", so it lies there, or nothing does and the 48 V come in by another plus: past the sensor. The wrist and the converter are fed all the same."""
+    seen = []
+    for wire, words in (("nothing", "nothing on its \"+ trunk\""), (None, "the part that measures its amps dead")):
+        arm, board, _ = ready()
+        one = board.own[NAMES[3]]
+        one.on_in, one.measures = wire or "48 V", wire is not None
+        good, told = drives_on(arm, board)
+        seen.append(told)
+        board.follow(swing)
+        arm.clock.run(1.7)
+        goes = board.state == "on" and board.tell().moves and board.link.look_at == told
+        one.on_in, one.measures = "48 V", True
+        put_right, unsaid = drives_on(arm, board)
+        say(good and names_only(told, one.name) and goes and put_right and not unsaid,
+            f"the {one.name}, {words}: the drives go on, the arm moves as ever, and that board alone is named{'' if names_only(told, one.name) else ': ' + (told or 'not')}. Put right, nothing is said any more")
+    say("+ trunk" in seen[0] and '"in"' not in seen[0] and "cannot tell" in seen[0], f"in words: {seen[0]}")
+
+
 def with_the_worst_sensor():
-    """The joints take no more with their drives on than the page counts on at the least, and each board's sensor goes off by the most, the bad way."""
+    """The joints take no more with their drives on than the pages count on at the least, and what each board measures goes off by the most, the bad way."""
     was, own_boards.COPPER = own_boards.COPPER, [0.0] * 6
     arm, board, _ = ready()
-    good, told = drives_on(arm, board, lambda b: -SHAKES)
-    say(good and not told, f"the sensors at their worst, all wired right: nothing is said{': ' + told if told else ''}")
+    good, told = drives_on(arm, board, lambda b: -SHAKES - FAN)
+    say(good and not told, f"the sensors at their worst and the fans just stopped, all wired right: nothing is said{': ' + told if told else ''}")
     for wire in ("next board", "its joint"):
         for b in board.own.all[:3]:
             b.on_in = wire
+        board.own.all[3].on_in = "nothing"
         good, told = drives_on(arm, board, lambda b: SHAKES)
-        say(good and [n for n in NAMES if n in told] == NAMES[:3], f"the same with the wire of {'the next board' if wire == 'next board' else 'its joint'} on \"in\" at each T board: all three are named{'' if told else ': not'}")
+        named = [n for n in NAMES if n in told]
+        say(good and named == NAMES, f"the same with the wire of {'the next board' if wire == 'next board' else 'its joint'} on \"in\" at each T board, and nothing on the forearm board's \"+ trunk\": all four are named"
+            f"{'' if named == NAMES else '. NOT: only ' + (', '.join(named) or 'none')}")
     own_boards.COPPER = was
 
 
@@ -519,7 +542,7 @@ def goes_out():
     say(good and names_only(told, NAMES[1]) and not board.link.look_at, "the 48 V go off: nothing is said any more, as somebody may be putting it right")
 
 
-CHECKS = (amps_add_up, on_a_wrong_lug, with_the_worst_sensor, tool_goes_off, goes_out, what_they_feel, leans_over, in_step, lights, falls_silent, dead_line, not_ours, too_hot, loses_a_sensor, touches, something_is_hit)
+CHECKS = (amps_add_up, on_a_wrong_lug, on_no_lug, with_the_worst_sensor, tool_goes_off, goes_out, what_they_feel, leans_over, in_step, lights, falls_silent, dead_line, not_ours, too_hot, loses_a_sensor, touches, something_is_hit)
 
 
 def found(k):
