@@ -60,13 +60,46 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 | Diode, Mean Well DRDN20-48 | Loses 0.25 V, so it needs no heatsink. Its DC OK contact tells the computer that the supply gives 48 V |
 
 - **Nothing sparks when the arm is switched on.** The contactor closes first, on a dead line. Only then can its own spare contact pull in K2, which tells the supply to run.
-  A resistor empties the supply within five seconds of a stop.
+  A resistor on either side of the contactor empties what a stop leaves charged: the supply's side within five seconds, the arm's side, where the braking module has a capacitor, within three.
+- **Two mains fuses, one in each wire, ceramic and marked H.** In a short the wall gives hundreds of amperes, through the UPS too. A ceramic one breaks 1500, a glass one, marked L, only 63, and may burst.
+- **The mains earth goes from the inlet's pin to a screw of its own on the case,** and from there to the door, the mounting plate, the 48 V supply, the diode module and the one joint of all returns. Without it the supply's filter puts some 115 V on box and arm, too weak to harm; but the first fault then puts 230 V on the whole arm, and no fuse blows. So before the first power: under 1 Ω from the earth pin of the lead's plug to the arm's last earth lug.
+- **230 V stays in the box with the main switch off:** at the inlet's lugs, as far as the switch. The same with the wall plug out, from the UPS. So those lugs are insulated, and the lid says: "First pull the lead out of this box, not the wall plug." If only one of the two fuses has blown, the box looks dead and is not.
 - **A diode in each safety wire, inside the box.** Without them, 48 V that touches both wires in the arm holds K1 and K2 in, and the button does nothing.
   The 24 V supply is set to 24.7 V to make up for what the diodes lose.
 - **The emergency stop button is wired in for good.** Only the hold-to-run grip has a plug, and a plug with two bridges takes its place. On one plug, the bridges would switch off the button too.
 - **The supply's small plug (CN50) needs four bridges:** 1-2, 3-4, 5-6 and 7-8. Only 13 and 14 go to K2. The plug it comes with bridges those too, and then the supply always runs.
 - **Eleven terminals lead out of the box, and each gets its own label.** `python arm/cables.py colours` prints them, with the colour of the wire that goes on each and the pin at its other end. The three signals for the control board are the safety relay's contacts 13-14 and 23-24, as printed on it, and "48 V is there". Their wires are as thin as the safety line's, as the board's plug takes nothing thicker, and leave the box together with the arm's.
 - **Everything from the box to the base plate runs in one woven sleeve, through one gland:** the trunk, the earth, the safety line and the three signals, twelve wires, about 7 mm with the sleeve. The sleeve keeps them together and takes the rubbing; the gland (M16) grips it with the wires inside. Behind the gland each thin wire keeps a small loop, so that no pull reaches its terminal. At the base plate's edge the sleeve ends, and the printed clamp there grips the wires bare: it takes every pull at the bench's side, for the plug at the control board too. The sleeve does not stop a hard blow, but the emergency stop works all the same, as its contacts are in the box and cut the 48 V there.
+
+### What its terminals have to show
+
+Before any cable of the arm, or the bench lead, goes on. The stop button and the grip are connected, the meter's black tip is on "48 V, return". **Five terminals are one point, 0 V in every state:** the 48 V return, the earth, the returns of both safety lines and that of the signals.
+
+First with the main switch off, on ohms:
+
+| Between | Has to show | If not |
+|---|---|---|
+| those five, the case, the door and the earth pin of the mains lead's plug | under 1 Ω, each to each | an earth or the joint is open: no mains before it is found |
+| "48 V, plus" and "48 V, return" | climbs, and stays near 470 Ω or somewhat below | about 10 Ω: the braking module is stuck on. Near 0: a short |
+
+Then on volts, in this order:
+
+| State | 48 V, plus | both safety lines, plus | contacts 13-14 and 23-24 | 48 V is there |
+|---|---|---|---|---|
+| Main switch on, reset not pressed | 0 | 0 | 0 | 0 |
+| Grip held in its middle, reset pressed and let go: the lamp in it is lit | 47.5 to 48.3 within two seconds | 24.0 to 24.6 | 24.5 to 24.9 | 24.5 to 24.9 |
+| Stop button pressed, at once | still 48 | still 24 | **0** | still 24.7 |
+| half a second later | falls, 0 after three seconds | **0** | 0 | 0 after about a second |
+| Stop button let go, reset not pressed | 0 | 0 | 0 | 0 |
+| Reset again, then the grip let go; the same once more with the grip squeezed hard | as with the button | as with the button | as with the button | as with the button |
+| The grip back in its middle, reset not pressed | 0 | 0 | 0 | 0 |
+| Reset again, then the UPS alone: the **switch** at the wall off, its plug stays in | as before, without a flicker | as before | as before | as before |
+| Main switch off | falls, 0 after three seconds | 0 within a second | 0 within a second | 0 within a second |
+
+- **Any other value: the main switch off, the lead out of the box, and no cable of the arm before it is found.**
+- **The safety lines read a little less than the contacts,** because of the diode in each. With the arm on it is about 0.8 V.
+- **"48 V is there" speaks of the supply,** not of the terminal: when it is off, the terminal may still be falling.
+- **Reckoned from the makers' sheets, not measured.** The braking module's sheet was not found; its 1100 µF and 10 Ω are the figures its choice rested on.
 
 ## Wires
 

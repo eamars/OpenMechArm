@@ -9733,7 +9733,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "2.7k"
 			(at 0 1.83 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -9779,7 +9779,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17936"
+		(property "LCSC" "C17950"
 			(at 0 0 180)
 			(layer "F.SilkS")
 			(hide yes)
@@ -10216,7 +10216,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "2.7k"
 			(at 0 1.83 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -10262,7 +10262,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17936"
+		(property "LCSC" "C17950"
 			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
@@ -12284,7 +12284,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "2.7k"
 			(at 0 1.83 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -12330,7 +12330,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17936"
+		(property "LCSC" "C17950"
 			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
@@ -15785,7 +15785,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "2.7k"
 			(at 0 1.83 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -15831,7 +15831,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17936"
+		(property "LCSC" "C17950"
 			(at 0 0 180)
 			(layer "F.SilkS")
 			(hide yes)
@@ -16268,7 +16268,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "2.7k"
 			(at 0 1.83 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -16314,7 +16314,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17936"
+		(property "LCSC" "C17950"
 			(at 0 0 180)
 			(layer "F.SilkS")
 			(hide yes)
@@ -18819,7 +18819,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "2.7k"
 			(at 0 1.83 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -18865,7 +18865,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17936"
+		(property "LCSC" "C17950"
 			(at 0 0 180)
 			(layer "F.SilkS")
 			(hide yes)
@@ -19302,7 +19302,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "2.7k"
 			(at 0 1.83 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -19348,7 +19348,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17936"
+		(property "LCSC" "C17950"
 			(at 0 0 180)
 			(layer "F.SilkS")
 			(hide yes)
@@ -26934,7 +26934,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "2.7k"
 			(at 0 1.83 180)
 			(layer "F.Fab")
 			(hide yes)
@@ -26980,7 +26980,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17936"
+		(property "LCSC" "C17950"
 			(at 0 0 180)
 			(layer "F.SilkS")
 			(hide yes)

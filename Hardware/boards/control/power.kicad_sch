@@ -5591,7 +5591,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "2.7k"
 			(at 90.17 213.487 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5634,7 +5634,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17936"
+		(property "LCSC" "C17950"
 			(at 90.17 210.82 0)
 			(hide yes)
 			(show_name no)
@@ -8063,7 +8063,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "2.7k"
 			(at 72.39 129.667 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8106,7 +8106,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17936"
+		(property "LCSC" "C17950"
 			(at 72.39 127 0)
 			(hide yes)
 			(show_name no)
@@ -8408,7 +8408,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "2.7k"
 			(at 90.17 185.547 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8451,7 +8451,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17936"
+		(property "LCSC" "C17950"
 			(at 90.17 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -9588,7 +9588,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "2.7k"
 			(at 72.39 213.487 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9631,7 +9631,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17936"
+		(property "LCSC" "C17950"
 			(at 72.39 210.82 0)
 			(hide yes)
 			(show_name no)
@@ -9770,7 +9770,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "2.7k"
 			(at 90.17 157.607 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9813,7 +9813,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17936"
+		(property "LCSC" "C17950"
 			(at 90.17 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -11496,7 +11496,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "2.7k"
 			(at 72.39 157.607 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11539,7 +11539,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17936"
+		(property "LCSC" "C17950"
 			(at 72.39 154.94 0)
 			(hide yes)
 			(show_name no)
@@ -12222,7 +12222,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "2.7k"
 			(at 72.39 185.547 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -12265,7 +12265,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17936"
+		(property "LCSC" "C17950"
 			(at 72.39 182.88 0)
 			(hide yes)
 			(show_name no)
@@ -13044,7 +13044,7 @@
 				)
 			)
 		)
-		(property "Value" "4.7k"
+		(property "Value" "2.7k"
 			(at 90.17 129.667 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -13087,7 +13087,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C17936"
+		(property "LCSC" "C17950"
 			(at 90.17 127 0)
 			(hide yes)
 			(show_name no)

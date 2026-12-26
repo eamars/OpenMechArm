@@ -31,13 +31,13 @@ The figures behind the rules below are printed by `python sim/supply.py` and `py
 1. The button tells the controller to brake to a halt under power.
 2. Half a second later a safety relay cuts the safety line and the 48 V, whatever the software does.
 
-The circuit is in [`electrics.md`](electrics.md). `python sim/stop.py` breaks each of its parts in turn: within 0.65 s of the button the arm has lost its drive, every time, and it never starts again by itself.
+The circuit is in [`electrics.md`](electrics.md). `python sim/stop.py` breaks each of its parts in turn: within 0.7 s of the button the arm has lost its drive, every time, and it never starts again by itself.
 
 - **A plain cut lets the arm fall** until the brakes bite, about 0.15 s: some 45 to 115 mm at the tool, and 145 mm if the base was turning fast.
 - **The safe-stop input of the joints (STO) is not trusted alone.** A setting can switch it off, and EYOU's manuals disagree on whether it ships switched on ([`joints.md`](joints.md)). The controller refuses to start unless it is on and wants a reset by hand. The 48 V is cut besides.
 - **At the start of each session the button is pressed once,** and both input lights on the safety relay have to go out. A crushed button cable switches the button off without a sign;
   that is also why its two contacts have a cable each.
-- **After a stop, five seconds before reset.** The supply empties itself in that time.
+- **After a stop, five seconds before reset.** Two resistors empty both sides of the stop contactor in that time.
 - **The controller stops all joints when any one reports a fault or goes silent.** A broken safety wire only stops the joints behind the break.
 - **Our own boards on the arm can ask for a stop too** (in simulation: `python sim/boards_check.py`). None of the stops above hangs on them, and the arm can be set up without the base's T board or the forearm board. Without the one behind the shoulder or the one on the upper arm nobody can tell whether the shoulder's zero is right: then only a person can switch it on, weak.
   - A knock while the arm moves, 50 mm/s of speed lost within 8 ms at one of the boards, stops it at once. Speed and not g: a hard thing touched slowly on purpose gives up to 1.6 g. If the controller's first processor drives on, the second shuts the joints' lines 50 ms later. **It is no protection for a person:** somebody who can give way is pushed aside without the arm noticing, and a pinned hand is noticed only when it is already squeezed with about 300 N. That protection is the hold-to-run grip and the emergency stop.
@@ -56,6 +56,7 @@ The circuit is in [`electrics.md`](electrics.md). `python sim/stop.py` breaks ea
 
 - **On the UPS as well:** the 24 V supply of the safety line, and the computer. **Not on it:** a hot plate, lights, screens.
 - **Pulling the wall plug no longer makes the arm dead.** The main switch behind the UPS does.
+- **The UPS is tried with the switch at the wall, never by pulling the plug.** The plug is also the earth of UPS, box and arm. With it out and the UPS running, a first fault to the metal shows nothing, and a second one can put 230 V on a person.
 - **The controller watches the line in every stop.** Above 55 V the braking module does not work, and the arm is not started again until someone has looked. The module itself is tried once,
   on the bench, with the supply's knob.
 - **Two heat switches on the braking module stop the arm.** A module stuck on burns 230 W for as long as the supply is on, and no fuse blows at that.

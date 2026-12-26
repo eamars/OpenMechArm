@@ -15,7 +15,7 @@
 <rect x="235" y="96" width="110" height="84" rx="6" fill="#ffffff" stroke="#4a5563" stroke-width="1.5"/>
 <text x="290" y="118" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">Main switch</text>
 <text x="290" y="136" font-size="12" fill="#6b7480" text-anchor="middle">cuts both wires,</text>
-<text x="290" y="152" font-size="12" fill="#6b7480" text-anchor="middle">slow fuse 6.3 A,</text>
+<text x="290" y="152" font-size="12" fill="#6b7480" text-anchor="middle">2 slow fuses 6.3 A,</text>
 <text x="290" y="168" font-size="12" fill="#6b7480" text-anchor="middle">all in its socket</text>
 <rect x="405" y="96" width="150" height="213" rx="6" fill="#ffffff" stroke="#4a5563" stroke-width="1.5"/>
 <text x="480" y="122" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="600">48 V supply</text>
@@ -60,6 +60,16 @@
 <path d="M1130 130 L1130 285" fill="none" stroke="#d1343f" stroke-width="3"/>
 <circle cx="1130" cy="130" r="4.5" fill="#d1343f"/>
 <circle cx="1130" cy="285" r="4.5" fill="#1f2933"/>
+<path d="M1236 130 L1236 285" fill="none" stroke="#d1343f" stroke-width="2"/>
+<rect x="1226" y="181" width="20" height="52" fill="#fff" stroke="#d1343f" stroke-width="2"/>
+<circle cx="1236" cy="130" r="4.5" fill="#d1343f"/>
+<circle cx="1236" cy="285" r="4.5" fill="#1f2933"/>
+<text x="1266" y="303" font-size="12" fill="#6b7480" text-anchor="end">470 Ω: empties</text>
+<text x="1266" y="318" font-size="12" fill="#6b7480" text-anchor="end">the arm's side</text>
+<path d="M345 160 L375 160 L375 400 L800 400 L800 311" fill="none" stroke="#2e8b4a" stroke-width="2.5"/>
+<path d="M375 295 L405 295" fill="none" stroke="#2e8b4a" stroke-width="2.5"/>
+<circle cx="375" cy="295" r="4.5" fill="#2e8b4a"/>
+<text x="385" y="417" font-size="12" fill="#2e8b4a" text-anchor="start">mains earth: from the inlet's pin to case, door, mounting plate, supply and diode</text>
 <rect x="1062" y="168" width="136" height="78" rx="6" fill="#ffffff" stroke="#4a5563" stroke-width="1.5"/>
 <text x="1130" y="187" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">Braking module</text>
 <text x="1130" y="204" font-size="12" fill="#6b7480" text-anchor="middle">burns what lifts the</text>
