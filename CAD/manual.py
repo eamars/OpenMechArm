@@ -34,7 +34,7 @@ import fit
 import harness
 import order
 import solids
-from dims import BENCH_TOP
+from dims import BENCH_TOP, SPRINGS
 from screws import HEAD_HIGH
 
 sys.path[:0] = [str(solids.CAD / "bought"), str(solids.REPO / "arm"), str(solids.REPO / "tools")]
@@ -48,10 +48,11 @@ OTHER = ("boards", "hotend", "wired camera")        # and with its other tool
 SIZE = [1920, 1440]                     # as in the OpenTrickler manual
 KEYS = {2.5: 2.0, 3.0: 2.5, 4.0: 3.0, 8.0: 6.0}   # mm, the hex key by the screw's thread
 AWAY = 300.0                            # mm: from so far off a part is brought in
+STACKED = {"SPR-DISC-12.5": SPRINGS}      # drawn as one piece for each stack
 CLOSE = 2.6                             # a picture is at most so many times as wide as what the step adds ...
 LEAST = 150.0                           # ... but shows this much, mm
 NOT_BY_NAME = {"holder of the touch probe, post": "MET-PROBE-POST", "holder of .*, post": "MET-HOLDER-POST", "holder of .*, plate": "MET-HOLDER-PLATE", "holder of .*, foot": "MET-HOLDER-FOOT",
-               "bench strip": "MET-BENCH-STRIP", "tool plate": "MET-TOOL-PLATE"}      # drawn here under names BOM.csv does not know
+               "bench strip": "MET-BENCH-STRIP", "gripper, pinion": "PRT-GRIPPER-PINION", "tool plate": "MET-TOOL-PLATE"}      # drawn here under names BOM.csv does not know
 
 
 # ---------------------------------------------------------------- what is there
@@ -83,7 +84,34 @@ def screws():
         a, b, d = g["rods"][0]
         size, long = lengths.get(g["name"], (f"M{d:g}", round(float(np.linalg.norm(b - a)))))
         out[g["name"]] = dict(g, size=size, long=long, into=(b - a) / np.linalg.norm(b - a))
+    for name, (holds, group) in gripper()[1].items():
+        rods = [r for at, into, long in group for r in ((at, at + long * into, 3.0), (at, at - 3.0 * into, 5.5))]
+        out[name] = dict(name=name, part=holds, holds=holds, rods=rods, size="M3", long=group[0][2], into=group[0][1])
     return out
+
+
+@lru_cache
+def gripper():
+    """The gripper as it is drawn (CAD/gripper), closed: its things in place of the outlines arm/bought.toml has of them, and its screws: name -> (the thing they come with, [(under the head, the way in, length)])."""
+    sys.path.insert(0, str(solids.CAD / "gripper"))
+    import try_gripper                       # first: with it the drawing scripts run without Fusion
+    import gripper_fusion as g
+    from bought import all_frames, on_tool_face
+    foot, on = np.eye(4), on_tool_face("gripper")
+    foot[:3, 3], foot[:3, :3] = all_frames()["tool face"]
+    place = (foot @ on)[:3]
+    drawn = {n: solids.pieces(solids.placed(s, place)) for n, s in try_gripper.pieces(0.0).items()}
+    out = {"motor": drawn["motor"], "plug": drawn["motor plug"], "body": drawn["body"], "pinion": drawn["pinion"]}
+    for k in "+-":
+        out |= {f"rail {k}": drawn[f"rail {k}"], f"finger {k}": drawn[f"jaw {k}"] + drawn[f"rubber {k}"], f"finger {k}, carriage": drawn[f"carriage {k}"], f"spring {k}": drawn[f"spring {k}"]}
+    put = lambda rows: [(place @ [*at, 1.0], place[:, :3] @ np.array(into, float), long) for at, into, long in rows]
+    round_ = lambda rows: rows + [([-at[0], -at[1], at[2]], [-into[0], -into[1], into[2]], long) for at, into, long in rows]     # the other jaw's
+    f, j = g.fixed_screws(), round_(g.jaw_screws())
+    groups = {"the gripper's motor onto its tool plate": ("motor", f[:4]), "the gripper's pinion": ("body", g.pinion_screws()), "the gripper's body": ("body", f[4:8]), "the gripper's rails into its body": ("rail +", f[8:12]),
+              "the gripper's stops for its jaws": ("body", f[12:14]), "the gripper's jaws onto their carriages": ("finger +", [r for r in j if r[2] == 10]),
+              "the gripper's springs, in the jaw +": ("spring +", j[4:5]), "the gripper's springs, in the jaw -": ("spring -", j[9:10]),
+              "the gripper's springs, in the body +": ("spring +", f[14:15]), "the gripper's springs, in the body -": ("spring -", f[15:16]), "the gripper's board onto its body": ("board", f[16:18])}
+    return {f"gripper, {n}": x for n, x in out.items()}, {n: (f"gripper, {holds}", put(rows)) for n, (holds, rows) in groups.items()}
 
 
 def joint_model(j):
@@ -107,7 +135,7 @@ def things():
             continue
         out[s["name"]] = tuple(s["board"]) if "board" in s else pieces
     out |= {f"screws, {n}": [screw(g["rods"][i], g["rods"][i + 1]) for i in range(0, len(g["rods"]), 2)] for n, g in screws().items()}
-    out = {n: s for n, s in out.items() if not n.startswith("tool plate, lobe")} | {"tool plate": [solids.tool_parts()["tool plate"]]}
+    out = {n: s for n, s in out.items() if not n.startswith(("tool plate, lobe", "gripper, body", "gripper, finger", "gripper, spring"))} | gripper()[0] | {"tool plate": [solids.tool_parts()["tool plate"]]}
     out |= {n: [s] for n, s in room.holders() if "screw" not in n} | {n: [s] for n, s in room.strips()}
     return out | {"bench top": [solids.box([-165, -165, -BENCH_TOP], [165, 165, 0])]}      # a piece of it
 
@@ -128,6 +156,9 @@ def records():
         held = [n for n, g in screws().items() if n in step.get("screws", []) or g["holds"] in now and g["holds"] is not None]
         for n in held:                                                      # outside whatever comes from the same side
             g, back = screws()[n], -screws()[n]["into"]
+            if k := order.like(f"screws, {n}", way):
+                new[f"screws, {n}"] = way[k]
+                continue
             new[f"screws, {n}"] = back * (max([0.0, *(float(w @ back) for m, w in new.items() if not m.startswith("screws"))]) + g["long"] + HEAD_HIGH.get(g["rods"][1][2], 3.0) + 12.0)
         shows = {n: sum(legs(step["shows"][k])) for n in draw if (k := order.like(n, step.get("shows", {})))}
         page_, section = step.get("page", page_), step.get("section", None if "page" in step else section)
@@ -540,7 +571,7 @@ def told(p):
     out, there = [], lambda e: e["said"] + (f" ({e['at']})" if e["at"] else "")
     held = [x for x in p["lines"] if x.get("held")]
     if held:
-        out += [f"What lies in this hold, {len(held)} cables:", "", *(f"- **{x['title']}**, {harness.harness()[x['names'][0]]['signal']}, {harness.harness()[x['names'][0]]['drawn']}" for x in held)]
+        out += [f"{'What lies in this hold' if all(x.get('held') for x in p['lines']) else 'Held here with the rest'}, {len(held)} cables:", "", *(f"- **{x['title']}**, {harness.harness()[x['names'][0]]['signal']}, {harness.harness()[x['names'][0]]['drawn']}" for x in held)]
     for x in p["lines"]:
         if x["laid"] and not x.get("held"):
             c = harness.harness()[x["names"][0]]
@@ -692,6 +723,8 @@ def recipe(names, number, said, late):
             how = ENDS[kind].format(n=first[1], at=said[side], half="socket" if first[4][1] == "in" else "pin")      # the side that brings the 5 V has the sockets: nothing bare is live
             if side in late and kind in LATE:
                 how = how.replace(", then into", ". Not yet into", 1) + f": that comes once the wires are through {' and '.join(passes(names[0])) if len(passes(names[0])) < 3 else passes(names[0])[0] + ' to ' + passes(names[0])[-1]}"
+            if side in late and kind == "Mini-Fit 4.2" and c.get("forks"):
+                how = "bare for now. Once the wires are through their last bore, each gets a second leg: 40 mm of the same wire, soldered on 40 mm before its end, under a shrink sleeve. Then a contact on each of the ends, and into the housing"
             elif side in late and kind.startswith("XT30"):
                 how = "not yet its power plug, which does not pass a bore: it is soldered on once the wires are through"
             steps.append(f"At {said[side]}: {how}".replace("into a 8-", "into an 8-"))
@@ -754,6 +787,9 @@ def cable_chapter():
             page_ = records()[number - 1]["page"]
             out += [f"## {page_}", ""]
         out += recipe(names, number, said, late)
+    out += ["## Plugs without a cable", ""]
+    for name, how in all_["plugs"].items():
+        out += [f"### {name}", "", *(f"{i}. {t}." for i, t in enumerate(how, 1)), ""]
     return out
 
 
@@ -833,9 +869,22 @@ def page():
     print(f"docs/manual: {len(records())} steps on {len(said)} pages, {len(pictures())} pictures, {sum(f.stat().st_size for f in DOCS.iterdir()) / 1e6:.1f} MB")
 
 
-def stale():
+def unlisted(said):
+    """What BOM.csv has on the arm and the pages' lists have not, or too few of. Screws are counted by their bags, wire by its length."""
+    import bom
+    has, arm, reasons = Counter(), Counter(), order._order()["not_in_a_step"]
+    for page_ in said.values():
+        for part in re.split(r"\n## ", page_):
+            if part.startswith(("What to print", "Parts", "Hardware")):
+                has.update({what: float(n) for what, n in re.findall(r"^\| (.+?) \| ([\d.]+)", part, re.M)})      # one page has a name once
+    for r in bom.lines():
+        if not r["sku"].startswith(("SCR", "WIR")) and not order.like(r["sku"], reasons):
+            arm[r["what it is"]] += float(r["on the arm"])
+    return [f"{what}: {n:g} on the arm in BOM.csv, {has[what]:g} in the manual's lists" for what, n in arm.items() if has[what] < n]
+
+
+def stale(said):
     """What of docs/manual is not what the data and the drawn arm give now."""
-    said = texts()
     old = [n for n, t in said.items() if not (DOCS / n).is_file() or (DOCS / n).read_text(encoding="utf-8") != t]
     old += [n for n in sorted(set(re.findall(r"\]\(([\w-]+\.png)\)", "\n".join(said.values())))) if not (DOCS / n).is_file()]
     return [f"docs/manual is not that of the arm as it is now ({', '.join(old[:4])}{' ...' if len(old) > 4 else ''}): python CAD/manual.py page"] if old else []
@@ -847,7 +896,7 @@ FRONT = ["In the pictures, blue is what a step adds, drawn apart along the way i
          "**Sides:** the arm looks to the front in its zero pose, stretched out forward. Left and right are the arm's own. The right is also called the open side, the left the upper arm's side. On the base plate the front edge is the one with two smooth 4 mm holes beside it.",
          "**The steps have one numbering** through all pages. Each step's screws lie ready in a bag with its number. Read a step to its end before you begin it, and first of all [the rules](rules.md).",
          "**Cables:** each kind of signal has its colour, in the pictures and, where it can be bought, on the wire."]
-WIRES = ("In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. "
+WIRES = ("In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "
          "\"Comes later\" stands at what a later step fits, \"connected later\" at what is there already: until then the cable's end waits.")
 
 
@@ -856,7 +905,7 @@ def chapter(title, steps):
     import bom
     list_, all_, kits = {r["sku"]: r for r in bom.lines()}, order._order(), bags()
     files = {q["name"]: q["step"] for q in tomllib.loads((solids.REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))["part"]}
-    fresh = [n for p in steps for n in dict.fromkeys([*(m for m in p["adds"] if m in things()), *(n for n in p["new"] if order.like(n, p["step"].get("shows", {})))])]
+    fresh = [n for p in steps for n in dict.fromkeys([*(m for m in p["adds"] if m in things()), *(n for n in p["new"] if n not in solids.joints() and order.like(n, p["step"].get("shows", {})))])]
     named, uses, tools, hard = {}, Counter(), [], Counter()
     for n in dict.fromkeys(n for n in fresh if not n.startswith(("screws", "bench top", "wires"))):
         key = files.get(n)
@@ -882,7 +931,7 @@ def chapter(title, steps):
     parts.pop("BRD-TIE", None)                      # few of them are drawn: the steps count them
     for sku in [k for k in parts if k.startswith("PLG")]:                   # a cable's own plugs come with it: the page on cables has them
         parts[sku] = sum(1 for n in named[sku] if re.fullmatch(r"J\d plug, cap", n))
-    parts = {sku: n for sku, n in parts.items() if n}
+    parts = {sku: n * STACKED.get(sku, 1) for sku, n in parts.items() if n}
     uses.update({k: n for k, n in parts.items() if k.startswith("PLG")})
     made = {k: n for k, n in parts.items() if k not in printed and k not in uses}
     out = [f"# {title}", "", "[All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)", ""]
@@ -1046,7 +1095,8 @@ def check(only=()):
     print(f"Brought to their place past what is there: {done} parts and units" + (f", {len(bad)} of them cannot" if bad else ", all free"))
     bad += [f"step {n}: no way written for it in arm/order.toml" for n in open_]
     if not only:
-        bad += stale()
+        said = texts()
+        bad += stale(said) + unlisted(said)
         bad += [] if harness.check() else ["not every cable is laid and plugged in"]
     for b in bad:
         print("FAIL ", b)

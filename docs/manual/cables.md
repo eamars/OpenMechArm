@@ -794,7 +794,7 @@ Used in step 48. 18 AWG soft, 810 mm.
 | white | zero | pin 4 | - |
 
 1. Cut a blue and a white wire, 810 mm each.
-2. At the forearm board: a contact on each wire. Not yet into a 4-pin power housing of 4.2 mm: that comes once the wires are through J4 to J6.
+2. At the forearm board: bare for now. Once the wires are through their last bore, each gets a second leg: 40 mm of the same wire, soldered on 40 mm before its end, under a shrink sleeve. Then a contact on each of the ends, and into the housing.
 3. At the contact block: bare, stripped and tinned: it is soldered on there.
 4. Mind: one wire each way: behind the forearm's plug it forks into two contacts, soldered under shrink tube. In the contact block one hole is enough, as the board joins its two pins.
 5. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
@@ -1022,7 +1022,7 @@ Used in step 62. Two short wires, 28 AWG Teflon.
 | tool present | SW | C |
 | lock switch, behind it | SW | NO |
 
-1. Cut its wires once both the things it joins are in their place: laid along their way, and 20 mm more.
+1. Cut two wires, 40 mm each, of any colour. What is too much is cut off when they are soldered into the contact block.
 2. At the contact block: bare, stripped and tinned: it is soldered on there.
 3. At lock ring's switch: bare, stripped and tinned: it is soldered on there.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
@@ -1329,3 +1329,20 @@ Used in step 97. 2 x 28 AWG Teflon.
 5. Mind: pin 4 takes the mast's zero as well: pin 5 has to stay empty.
 6. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 7. Mark both ends with its name on a small flag of cloth tape: mast's camera's trigger.
+
+## Plugs without a cable
+
+### Plug that ends a CAN line
+
+1. Two are made: for J6 and for J3.
+2. The resistor of 120 Ω and the fuse of 0.125 A are soldered one behind the other, end to end, so that what flows through one flows through the other.
+3. A piece of wire, 28 AWG, 40 mm, onto each free end; one shrink sleeve over all of it.
+4. A contact on each wire, then into a 3-pin GH housing: pins 1 and 2, whichever way round. Pin 3 stays empty.
+5. The meter from pin 1 to pin 2 shows 120 Ω.
+
+### Test plug for a joint
+
+1. Two are made, for the first tests with a real joint.
+2. Four pieces of 28 AWG wire, 100 mm each: a contact on one end of each, the other end bared for 5 mm.
+3. Into a 4-pin GH housing, and the bare ends marked 1 to 4 by their pins.
+4. The bare ends are taped apart whenever the plug sits in a joint.

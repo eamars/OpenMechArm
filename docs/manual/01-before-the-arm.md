@@ -9,7 +9,6 @@
 | Rail terminals 2.5 mm² | 1 | bought |
 | Emergency stop button in a yellow case, two opening contacts | 1 | bought |
 | Hold-to-run grip, three positions, two contacts | 1 | bought |
-| Joint motor, 90 mm, gear ratio 101, with brake | 1 | bought |
 
 ## Hardware
 
@@ -19,6 +18,7 @@
 | Crimp contact for GH 1.25 | 8 |
 | USB serial adapter, its signals at 3.3 V and switchable to 5 V, with TX, RX and GND on pins | 1 |
 | USB isolator, full speed (12 Mbit/s), that feeds 5 V and 200 mA or more to what hangs behind it | 1 |
+| Processor module Waveshare RP2350-Zero, without pins | 7 |
 | Pin strip 2.54 mm, one row, 40 pins, plastic 2.5 mm high | 2 |
 | Foam pad 2 mm, self-adhesive, about 10 x 12 mm | 1 |
 | Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 2 |
@@ -38,7 +38,7 @@ On the bench, before any joint gets power: the power box under the front edge, t
 
 ### Step 2
 
-With real joints, before any wire comes near one: find its safety sockets. A joint has four 4-pin sockets, all alike. Two are for the safety line; the other two are the maker's service socket and one for a torque sensor, and a safety plug in one of them puts 24 V on the joint's own electronics and most likely destroys it. The test, on every joint: it lies alone on the bench, nothing connected, no power. Two 4-pin plugs, made for this, with four bare-ended pieces of any of the thin wires each, 100 mm long, marked 1 to 4. They go into two of the four sockets, and the meter on its beeper from 1 to 1, 2 to 2, 3 to 3 and 4 to 4; then into the next two, until all six pairs were tried. The one pair in which all four beep is the safety line, as its two sockets are joined inside. If no pair does so, or more than one, no 4-pin plug with wires goes into that joint until the maker has said which is which. A second look: from the power's minus to pin 3 the other two should beep. Those two get an empty 4-pin plug each, at once, and keep it when the joint is screwed on. For the maker's own program the service socket's comes out, and goes back in afterwards. The picture shows J1's underside, as it is on J2 too, with the safety plugs in the pair of sockets next to the CAN sockets, and the empty ones in the pair beside it, 9 mm further from them. The test may find it the other way round: then the safety plugs and their wires sit those 9 mm further, and the empty ones take their place. Two more measurements on each joint, to bare metal in one of its screw holes: from pin 3 of a CAN socket it has to beep, from the power's minus it must not. If the minus does beep, the thin wires from the CAN plugs to the earth lugs are left out: a broken trunk would send its current through them..
+With real joints, before any wire comes near one: find its safety sockets. A joint has four 4-pin sockets, all alike. Two are for the safety line; the other two are the maker's service socket and one for a torque sensor, and a safety plug in one of them puts 24 V on the joint's own electronics and most likely destroys it. The test, on every joint: it lies alone on the bench, nothing connected, no power. Two [test plugs](cables.md#test-plug-for-a-joint), 4-pin, with four short bare wires each, marked 1 to 4. They go into two of the four sockets, and the meter on its beeper from 1 to 1, 2 to 2, 3 to 3 and 4 to 4; then into the next two, until all six pairs were tried. The one pair in which all four beep is the safety line, as its two sockets are joined inside. If no pair does so, or more than one, no 4-pin plug with wires goes into that joint until the maker has said which is which. A second look: from the power's minus to pin 3 the other two should beep. Those two get an empty 4-pin plug each, at once, and keep it when the joint is screwed on. For the maker's own program the service socket's comes out, and goes back in afterwards. The picture shows J1's underside, as it is on J2 too, with the safety plugs in the pair of sockets next to the CAN sockets, and the empty ones in the pair beside it, 9 mm further from them. The test may find it the other way round: then the safety plugs and their wires sit those 9 mm further, and the empty ones take their place. Two more measurements on each joint, to bare metal in one of its screw holes: from pin 3 of a CAN socket it has to beep, from the power's minus it must not. If the minus does beep, the thin wires from the CAN plugs to the earth lugs are left out: a broken trunk would send its current through them..
 
 ![Step 2](02-with-real-joints-before-any.png)
 

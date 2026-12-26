@@ -27,6 +27,7 @@
 | Crimp contact for GH 1.25 | 2 |
 | Resistor 120 Ω, 1 W, with wires | 1 |
 | Fuse with wires, 0.125 A quick, for 60 V or more | 1 |
+| Temperature sensor NTC 100 kΩ (B 3950), 1 %, small bead on two wires, 0.3 m | 2 |
 | Power plug, two pins | 1 |
 
 ## Tools
@@ -35,6 +36,7 @@
 - Cloth tape for wire looms, polyester, 9 to 19 mm wide, for 125 °C or more
 - Crimping tool for ring lugs of 0.5 to 1.5 mm²
 - Multimeter with a beeper, for 230 V mains (CAT II or better)
+- Zero pin Ø4 x 60, needle roller, bearing steel
 - Hex keys 1.5 to 8 mm, long, ball end at one side
 - Thread glue, medium strength, 10 ml
 - Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
@@ -51,7 +53,7 @@
 | [sensors and fan, upper arm](cables.md#sensors-and-fan-upper-arm) | other | the two temperature sensors | the T board at J3 (its socket "fan, NTC") | bought as it is |
 | [tap to J3](cables.md#tap-to-j3) | 48 V | the T board at J3 (red on "+", black on "-") | J3 (its first power socket) | 230 mm |
 
-In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
 
 ![What the colours mean](wire-colours.png)
 
@@ -91,7 +93,7 @@ Plugged in now, laid before:
 - **safety line, J3 to J4** into J3 (its second safety socket); its other end is at J4.
 - **J3's CAN reference** into J3 (its first CAN socket); its other end is at the earth lug on the upper arm.
 
-J3's plugs and its tap; a tie round the tap and the thick bundle, just before this turns into the clamp behind the bore. Into the free CAN socket the second plug with a resistor of 120 Ω and its fuse, as at J6: CAN A ends here.
+J3's plugs and its tap; a tie round the tap and the thick bundle, just before this turns into the clamp behind the bore. Into the free CAN socket the second [plug that ends a CAN line](cables.md#plug-that-ends-a-can-line), as at J6: CAN A ends here.
 
 Mind: [Power plugs](rules.md#power-plugs).
 

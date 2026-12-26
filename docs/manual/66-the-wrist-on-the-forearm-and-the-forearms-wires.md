@@ -18,6 +18,8 @@
 | M3 x 20 socket head cap screw, class 12.9 | 6 |
 | M4 x 6 socket head cap screw | 2 |
 | Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 2 |
+| Blade fuse MINI, 10 A, 58 V | 1 |
+| Blade fuse MINI, 7.5 A, 58 V | 2 |
 
 ## Tools
 
@@ -32,6 +34,7 @@
 - Hot-air gun
 - Wire stripper for 0.08 to 2.5 mm², and a side cutter
 - Cloth tape for wire looms, polyester, 9 to 19 mm wide, for 125 °C or more
+- Zero pin Ø4 x 60, needle roller, bearing steel
 - Open spanner 5.5 mm
 
 ## Cables
@@ -45,7 +48,7 @@
 | [48 V, to J4](cables.md#48-v-to-j4) | 48 V | the forearm board (red on "+ wrist, 2 lugs", black on "- wrist, 2 lugs") | J4 (its first power socket) | 130 mm |
 | [J4's CAN reference](cables.md#j4s-can-reference) | CAN reference | J4 (its first CAN socket) | the earth lug on the forearm | 150 mm |
 
-In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
 
 ![What the colours mean](wire-colours.png)
 

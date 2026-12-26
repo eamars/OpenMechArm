@@ -22,6 +22,8 @@
 | --- | --- |
 | M2.5 x 8 socket head cap screw | 20 |
 | M3 x 10 socket head cap screw | 6 |
+| Lens M12, 2.1 mm, with a filter for infrared | 6 |
+| Resistor 4.7 kΩ, 5 %, 0.125 W, with wires | 6 |
 | Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 2 |
 
 ## Tools
@@ -39,7 +41,7 @@
 | [shoulder camera's trigger, open side](cables.md#shoulder-cameras-trigger-open-side) | trigger | the T board at J2 (its socket "camera") | the camera | measured in place |
 | [shoulder camera's trigger, upper arm's side](cables.md#shoulder-cameras-trigger-upper-arms-side) | trigger | the T board at J2 (its socket "camera") | the camera | measured in place |
 
-In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
 
 ![What the colours mean](wire-colours.png)
 

@@ -26,7 +26,7 @@ A real joint turns only under power, its brake opened by command: with the power
 
 ## At its zero
 
-Before the wires through a joint are clamped on its far side, the joint is turned to its zero, until its zero pin goes in: a real joint is driven there. For J4, J5 is first turned 45° aside.
+The wires through a joint are clamped while it stands at its zero. That is where the zero pin, a loose steel pin of Ø4 x 60, goes by hand through the round hole in the part that holds the joint and on into the slot of the part on its output. The steps say when a joint is brought there: soon after the part on its output is screwed on, on the bench lead and the service lead, with the maker's program, turned slowly by its jog buttons until the slot stands behind the hole and the pin goes in without force. It is never turned with the pin in it. Then the pin out, the brake shut and back on automatic, the power off: the brake keeps the joint where it is. Before a hold is closed the pin goes in once more, as a check, and comes out again. On the finished arm J4's pin is reached only with J5 turned 45° aside.
 
 ## Before it is hidden
 

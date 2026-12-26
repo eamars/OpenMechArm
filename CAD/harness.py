@@ -203,12 +203,21 @@ def _shortest(runs, a, b, begins, ends):
         to[i].append((j, cost))
         to[j].append((i, cost))
 
+    along = sorted((run[2], first, last) for (first, last), run in zip(near, runs) if run[2] is not None)      # the bundle's pieces follow each other: from J4's bore no wire leaps into J5's, though that is near
+    beside = set()                                                          # but at the forearm board one piece ends and the next begins beside it: what goes on changes over between them
+    for (_, one, end), (_, start, _) in zip(along, along[1:]):
+        gap = float(np.linalg.norm(at[end] - at[start]))
+        if gap > FINE:
+            beside |= {(one, start), (start, one)}
+        else:
+            join(end, start, LEAP * gap + .01)
+    whole = {first for _, first, _ in along}
     for first, last in near:
         for i in range(first, last):
             join(i, i + 1, float(np.linalg.norm(at[i + 1] - at[i])))
         for tip in (first, last):
             for other, end in near:
-                if other != first:
+                if other != first and ((first, other) in beside or not {first, other} <= whole):
                     off = np.linalg.norm(at[other:end + 1] - at[tip], axis=1)
                     if off.min() < REACH or other == last + 1 or end == first - 1:
                         join(tip, other + int(off.argmin()), LEAP * float(off.min()) + .01)

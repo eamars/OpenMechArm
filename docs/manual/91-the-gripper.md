@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | Gripper's body: carries both rails, the springs' far ends and the gripper's board | 1 | Printed with the rails' face on the bed, no support |
 | Jaw of the gripper: finger, plate and rack in one piece | 2 | Printed lying on the rack's back, support from the bed under the finger. For an odd part, print another pair |
+| Gripper's pinion, module 2, 18 teeth | 1 | Printed flat |
 
 ## Parts
 
@@ -29,6 +30,10 @@
 | M3 x 10 socket head cap screw | 26 |
 | M3 x 20 socket head cap screw | 4 |
 | Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 2 |
+| Bearing ball Ø8, bearing steel (GCr15), G20 or better | 3 |
+| Washer M3, wide: 3.2 x 9 x 0.8 mm | 2 |
+| Threaded insert M3, for a soldering iron: outside Ø5, 4 long | 4 |
+| Rubber sheet 1.5 mm, about 60 Shore A, with glue on its back, 100 x 100 mm or more | 1 |
 
 ## Tools
 
@@ -48,7 +53,7 @@
 | [gripper board's cable](cables.md#gripper-boards-cable) | 24 V | the gripper's pad board ("+.2A", "-", "H", "L") | the gripper's board (its socket "+ - H L") | measured in place |
 | [gripper's earth](cables.md#grippers-earth) | earth | the gripper's pad board (green on "E") | the gripper, earth lug | measured in place |
 
-In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
 
 ![What the colours mean](wire-colours.png)
 
@@ -72,6 +77,10 @@ First the motor alone, unplugged: the meter between CAN high and CAN low in its 
 
 - 4x M3 x 6, the gripper's motor onto its tool plate: 0.45 N·m, thread glue on its end: its threads are only 4 mm deep, and one small drop goes on the screw, none into the hole.
 
+![Step 92](92-first-the-motor-alone-unplugged.png)
+
+*Seen from the front and the right.*
+
 ### Step 93
 
 From here on no thread glue: it cracks printed parts. The pinion onto the motor's output, six M3 x 10: the body will hide them. Four threaded inserts into the body's front with a soldering iron. The body over the pinion, four M3 x 10 into the motor: the rails will hide them. The two rails, each with its carriage in the middle, two M3 x 10 at the ends of each. The carriages stay on their rails, as their balls may fall out. The two M3 x 20 that stop the jaws, up through the body from the motor's side.
@@ -81,6 +90,10 @@ From here on no thread glue: it cracks printed parts. The pinion onto the motor'
 - 14x M3 x 10, the gripper's pinion, six, and its body, four, onto the motor, the gripper's rails into its body: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 - 2x M3 x 20, the gripper's stops for its jaws: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
+![Step 93](93-from-here-on-no-thread.png)
+
+*Seen from the front and the right.*
+
 ### Step 94
 
 The rubber onto the fingers. The jaws go on along their rails, from the two outer ends: never from the front, as each rack lies partly under its own carriage. Each carriage pushed outwards to its stop. Both jaws slid in at once, each plate over its carriage and each rack beside the pinion, which turns by hand and takes the two racks with it, until their holes stand over the carriages' threads: four M3 x 10 each, which have 2.6 mm in the carriage. Then closed: the two fingers meet in the middle. One tooth wrong on one of them shows as 6 mm: its screws out, back out, and in again. Then the springs, with the jaws closed, where they pull least: one loop on an M3 x 20 in the jaw, the other in the slit of the body's post, an M3 x 10 through it.
@@ -89,6 +102,10 @@ The rubber onto the fingers. The jaws go on along their rails, from the two oute
 
 - 10x M3 x 10, the gripper's jaws onto their carriages, the gripper's springs, in the body: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 - 2x M3 x 20, the gripper's springs, in the jaw: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+![Step 94](94-the-rubber-onto-the-fingers.png)
+
+*Seen from the front and the right.*
 
 ### Step 95
 
@@ -104,3 +121,7 @@ The gripper's board onto the body's tongue beside the motor, two M3 x 10, then i
 - 2x M3 x 10, the gripper's board onto its body: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
 Mind: [Power plugs](rules.md#power-plugs).
+
+![Step 95](95-the-gripper-s-board-onto.png)
+
+*Seen from the left.*

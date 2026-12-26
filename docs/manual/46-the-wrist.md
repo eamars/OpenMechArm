@@ -6,9 +6,9 @@
 
 | Part | Quantity | How |
 | --- | --- | --- |
-| Wire strap on wrist bracket 1: holds J4's wires | 1 | Printed lying, no support. Two cable ties round its tongue hold the wires just where they come out of J4; the arch, 0.6 mm thin as J5 turns past it, only guides them |
+| Wire strap on wrist bracket 1: holds J4's wires | 1 | Printed lying, no support. Three cable ties round its tongue hold the wires just where they come out of J4; the arch, 0.6 mm thin as J5 turns past it, only guides them |
 | Wire clamp behind J5 | 1 | Printed lying on its side, no support. Two cable ties. The lower screw's key goes through its whole length |
-| Wire cradle between J5 and J6 | 1 | Printed standing on its two ears, no support. Two cable ties |
+| Wire cradle between J5 and J6 | 1 | Printed standing on its two ears, no support. Three cable ties: two in its groove, one at the finger |
 
 ## Parts
 
@@ -21,7 +21,7 @@
 | Tool flange, Ø82 x 14: the arm's half of the quick tool mount | 1 | CNC, 6061-T651, as machined |
 | Lock ring of the quick tool mount, Ø84 with two levers, 3 thick | 1 | from 3 mm plate, C45 steel (45#), blackened. Ramps and seats milled; outline and openings milled or cut by laser or water jet, as the shop likes |
 | Bearing roller Ø6 x 10, flat ends, bearing steel (GCr15), HRC 58 or more | 6 | bought |
-| Disc spring 12.5 x 6.2 x 0.35 mm, 0.8 high, spring steel | 3 | bought |
+| Disc spring 12.5 x 6.2 x 0.35 mm, 0.8 high, spring steel | 9 | bought |
 | Washer M3, wide: 3.2 x 9 x 0.8 mm | 3 | bought |
 | Small switch, 12.8 x 6.5 x 5.8 mm, with a lever whose bent end is round | 1 | bought |
 | Contact block: round board Ø28 with eleven spring pins and the 120 Ω of the tool's CAN line | 1 | own board |
@@ -40,16 +40,22 @@
 | Crimp contact for GH 1.25 | 2 |
 | Resistor 120 Ω, 1 W, with wires | 1 |
 | Fuse with wires, 0.125 A quick, for 60 V or more | 1 |
+| Spring pin 9 A, 7.3 mm over the board, 2.3 mm of stroke | 4 |
+| Spring pin 9 A, 8.1 mm over the board, 2.3 mm of stroke | 1 |
 | Power plug, two pins | 2 |
 
 ## Tools
 
+- Bench vice with jaws 100 mm wide, and soft jaws
 - Isopropanol, 250 ml or more, and lint-free cloth
 - Paint marker, fine tip, white or yellow
 - Hex keys 1.5 to 8 mm, long, ball end at one side
 - Thread glue, medium strength, 10 ml
 - Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
 - Centring plug with two ends, for bores of Ø13.0 then Ø13.5, and of Ø10.8 then Ø11.0
+- Zero pin Ø4 x 60, needle roller, bearing steel
+- USB serial adapter, its signals at 3.3 V and switchable to 5 V, with TX, RX and GND on pins
+- USB isolator, full speed (12 Mbit/s), that feeds 5 V and 200 mA or more to what hangs behind it
 - Multimeter with a beeper, for 230 V mains (CAT II or better)
 - Wire stripper for 0.08 to 2.5 mm², and a side cutter
 - Cloth tape for wire looms, polyester, 9 to 19 mm wide, for 125 °C or more
@@ -58,6 +64,8 @@
 - Solder with flux core, 0.8 mm, 100 g
 - Heat-shrink sleeve, Ø2 to 6, mixed
 - Hot-air gun
+- Epoxy for metal, two parts, holds at 100 °C
+- Bearing ball Ø8, bearing steel (GCr15), G20 or better
 
 ## Cables
 
@@ -83,13 +91,13 @@
 | [J6's CAN reference](cables.md#j6s-can-reference) | CAN reference | J6 (its first CAN socket) | the earth lug on the wrist bracket 2 | 150 mm |
 | [lock ring's switch](cables.md#lock-rings-switch) | other | the contact block ("SW") | lock ring's switch | measured in place |
 
-In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
 
 ![What the colours mean](wire-colours.png)
 
 ### Step 46
 
-The wrist is built on the bench, the end wall held in a vice by its edges. J4 into it from behind, its power sockets on the open side, away from the forearm, screws from the front.
+The wrist is built on the bench, the end wall held upright in a vice by its edges. Which way up: round its middle are nine small holes, eight for screws and between two of them a ninth, for J4's zero pin. That one belongs in the upper half. The ledge on its straight edge stands out to the rear. J4 into it from the rear, its two power sockets in the lower half, on the side away from the ledge: the screws fit other ways too, and only this one is right. They go in from the front.
 
 **Bag 46**
 
@@ -103,13 +111,13 @@ Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules
 
 ### Step 47
 
-Wrist bracket 1 onto J4, centred by the same end of the plug while its screws are tightened, as every part on a wrist joint: it hides J4's screws.
+Wrist bracket 1 onto J4: it hides J4's screws. The thin end of the centring plug goes through the bracket's middle hole into J4's bore while they are tightened, then the plug comes out. Now J4 to its zero, while all its sockets are still free: on the bench lead and the service lead, until the zero pin goes through end wall and bracket.
 
 **Bag 47**
 
 - 8x M3 x 20: 2 N·m, thread glue on its end.
 
-Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint).
+Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint), [At its zero](rules.md#at-its-zero), [Turning a joint](rules.md#turning-a-joint).
 
 ![Step 47](47-wrist-bracket-1-onto-j4.png)
 
@@ -122,7 +130,7 @@ Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules
 - **CAN, to the tool**, CAN, drawn yellow: from the forearm board (its socket "tool") to the contact block (yellow on "H", green on "L", white on "Z", grey on "P"), on through J5.
 - **earth, to the wrist bracket 1**, earth, drawn green: from the earth lug on the forearm to the earth lug on the wrist bracket 1.
 
-The wires for J5, J6 and the tool through J4. From the front, their bare ends first towards the forearm: the tool's. From behind, as their other end stays on the forearm: J5's 48 V, a pair of its own with its two ring lugs already on, each lug taped by itself, and the earth that goes on from the forearm's lug.
+The wires for J5, J6 and the tool through J4. The tool's go in from the front, the ends for the forearm board first: the thin ones have their contacts on but no plug yet, the two of the 24 V are still bare. The other two go in from the rear, their front ends first, as their rear ends have lugs and stay behind J4: J5's 48 V, whose two ring lugs are each taped by itself, and the earth that goes on from the forearm's lug.
 
 A power plug does not pass a bore: it is soldered on behind it.
 
@@ -150,7 +158,7 @@ Mind: [Measuring a cable](rules.md#measuring-a-cable), [Sleeves in a bore](rules
 - **CAN B, J4 to J5**, CAN, drawn yellow: from J4 (its second CAN socket) to J5 (its first CAN socket).
 - **safety line, J4 to J5**, safety line, drawn purple: from J4 (its second safety socket) to J5 (its first safety socket).
 
-CAN B and the safety line go on to J5 from plugs in J4's second sockets, through J4 from behind. These thin ones hang in loops behind J4, as long as the wire list makes them, for their way round into the clamp on the forearm. J4's second power socket gets an empty plug, as its pins are live.
+CAN B and the safety line go on to J5 from plugs in J4's second sockets, through J4 from behind. These thin ones hang in loops behind J4 for now: all the length that is left over belongs there, for their way round into the clamp on the forearm. J4's second power socket gets an empty plug, as its pins are live.
 
 Mind: [Measuring a cable](rules.md#measuring-a-cable), [Sleeves in a bore](rules.md#sleeves-in-a-bore).
 
@@ -160,7 +168,18 @@ Mind: [Measuring a cable](rules.md#measuring-a-cable), [Sleeves in a bore](rules
 
 ### Step 51
 
-The hold on wrist bracket 1. The printed strap, still in the hand: three ties through the notch under its tongue, open, the middle one's head to one side, the other two's to the other. The wires' front ends, before they get a plug, come out of the bracket's hole, over the tongue and through under the strap's arch; then the strap onto the bracket, two M3 x 10, without thread glue. On the tongue, right where they come round out of J4's bore, the wires lie side by side in one row, the thick ones in the middle, the thin ones at both edges, two high if the row then still goes through under the arch, three high at the most, as the ties grip them less the higher they lie. The row has to stick out over the tongue on both sides, or the ties press on plastic and not on the wires. The three ties, their heads beside the row and not on it, as J5 passes 1 mm over the bands. The pull test, here above all: it is the joint that wears them most.
+What lies in this hold, 8 cables:
+
+- **48 V, to J5**, 48 V, red
+- **24 V, to the tool**, 24 V, blue
+- **CAN B, J4 to J5**, CAN, yellow
+- **safety line, J4 to J5**, safety line, purple
+- **earth, to the wrist bracket 1**, earth, green
+- **CAN, to the tool**, CAN, yellow
+- **wrist camera's USB and 5 V**, USB, orange
+- **wrist camera's trigger**, trigger, brown
+
+The hold on wrist bracket 1, for all wires that came through J4. The printed strap, still in the hand: three ties through the notch under its tongue, open, the middle one's head to one side, the other two's to the other. The wires' front ends, before they get a plug, come out of the bracket's hole, over the tongue and through under the strap's arch; then the strap onto the bracket, two M3 x 10, without thread glue. On the tongue, right where they come round out of J4's bore, the wires lie side by side in one row, the thick ones in the middle, the thin ones at both edges, two high if the row then still goes through under the arch, three high at the most, as the ties grip them less the higher they lie. The row has to stick out over the tongue on both sides, or the ties press on plastic and not on the wires. The three ties, their heads beside the row and not on it, as J5 passes 1 mm over the bands. The pull test, here above all: it is the joint that wears them most.
 
 The arch only guides the wires. Later a key gets to the strap's two screws only with the cradle on wrist bracket 2 taken off: to one with J5 turned 70° or more to one side, to the other with J5 turned to the other side.
 
@@ -183,7 +202,7 @@ Plugged in now, laid before:
 
 - **earth, to the wrist bracket 1** into the earth lug on the wrist bracket 1; its other end is at the earth lug on the forearm.
 
-The earth lug onto wrist bracket 1. Its three wires are in its sleeve already.
+The earth lug of wrist bracket 1. Three wires are crimped together into its sleeve only now: the earth that came through J4, the earth that goes on to wrist bracket 2, and the thin one for J5's CAN plug. Then its screw, into the thread it stands before in the picture.
 
 **Bag 52**
 
@@ -191,7 +210,7 @@ The earth lug onto wrist bracket 1. Its three wires are in its sleeve already.
 
 Mind: [An earth lug](rules.md#an-earth-lug).
 
-![Step 52](52-the-earth-lug-onto-wrist.png)
+![Step 52](52-the-earth-lug-of-wrist.png)
 
 *Seen from the right.*
 
@@ -211,13 +230,13 @@ Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules
 
 ### Step 54
 
-Wrist bracket 2 onto J5, centred by the plug, screws from inside the angle, then the plug out. Before any wire: the wires need the bore. J6 will lie over some of the screws.
+Wrist bracket 2 onto J5, screws from inside the angle, centred by the thin end of the plug as before, then the plug out. Before any wire: the wires need the bore. J6 will lie over some of the screws. Now J5 to its zero, while all its sockets are still free: on the bench lead and the service lead, until the zero pin goes through both brackets.
 
 **Bag 54**
 
 - 8x M3 x 20: 2 N·m, thread glue on its end.
 
-Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint).
+Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint), [At its zero](rules.md#at-its-zero), [Turning a joint](rules.md#turning-a-joint).
 
 ![Step 54](54-wrist-bracket-2-onto-j5.png)
 
@@ -236,17 +255,28 @@ Plugged in now, laid before:
 - **safety line, J4 to J5** into J5 (its first safety socket); its other end is at J4.
 - **J5's CAN reference** into J5 (its first CAN socket); its other end is at the earth lug on the wrist bracket 1.
 
-J5's plugs, those that arrive into its first sockets, those that go on into its second ones. The wires go round behind the joint and through its bore, those from its second plugs too, first back past the place of the clamp.
+J5's plugs. First the power plug that had to wait is soldered onto J5's 48 V. Then those that arrive into its first sockets, those that go on into its second ones. All wires that go on, those from its second plugs too, run round behind the joint, first back past the place of the clamp, and through its bore: besides the three cables from its second plugs these are the ones that came through J4 for the tool and the camera, and the earth from wrist bracket 1's lug. The next step lists all eight, as it grips them.
 
 Mind: [Measuring a cable](rules.md#measuring-a-cable), [Power plugs](rules.md#power-plugs), [Sleeves in a bore](rules.md#sleeves-in-a-bore).
 
-![Step 55](55-j5-s-plugs-those-that.png)
+![Step 55](55-j5-s-plugs-first-the.png)
 
 *Seen from the right.*
 
 ### Step 56
 
-The hold behind J5: the printed clamp beside the wires, two M3 x 10, without thread glue; the key for the lower one goes through the whole post. The wires into it from its open side, two ties where they turn into the bore, and the pull test there. Two more ties for the power plugs: one round the wires of both, one round the first one's wire and the bundle, before this reaches the clamp's groove.
+What lies in this hold, 8 cables:
+
+- **48 V, J5 to J6**, 48 V, red
+- **24 V, to the tool**, 24 V, blue
+- **CAN B, J5 to J6**, CAN, yellow
+- **safety line, J5 to J6**, safety line, purple
+- **earth, to the wrist bracket 2**, earth, green
+- **CAN, to the tool**, CAN, yellow
+- **wrist camera's USB and 5 V**, USB, orange
+- **wrist camera's trigger**, trigger, brown
+
+The hold behind J5: the printed clamp beside the wires, two M3 x 10, without thread glue; the key for the lower one goes through the whole post. The wires into its groove from the open side, two ties through its two pairs of slots, where they turn into the bore, and the pull test there. Two more ties for the power plugs, where the picture shows them: one round the wires of both plugs, one round the wire of the plug in the first socket and the bundle, before this reaches the clamp's groove.
 
 **Bag 56**
 
@@ -260,7 +290,7 @@ Mind: [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.m
 
 ### Step 57
 
-The wires flat on wrist bracket 2, backwards out of J5's bore, side by side, a strip of tape over them, their ends hanging out behind. Over them J6 into the bracket, its power sockets away from the bracket's floor: in from the open side, its back 14 mm further behind than it will be, so that its output clears the plate, then forwards into the pocket. No wire may lie under it. Screws from the front.
+All that came through J5 lies flat on wrist bracket 2, backwards out of J5's bore, side by side, a strip of tape over it, the ends hanging out behind. J6 then stands over these wires, clear of them, and its ring sits in the bracket's pocket: its power sockets away from the bracket's floor, in from the open side, its back 14 mm further behind than it will be, so that its output clears the plate, then forwards into the pocket. None of the wires may be caught between its ring and the pocket. Screws from the front.
 
 J6 goes in before the strap behind it, which stands in its way. If J6 ever has to come out, that strap comes off first.
 
@@ -270,7 +300,7 @@ J6 goes in before the strap behind it, which stands in its way. If J6 ever has t
 
 Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint).
 
-![Step 57](57-the-wires-flat-on-wrist.png)
+![Step 57](57-all-that-came-through-j5.png)
 
 *Seen from the front and the left.*
 
@@ -283,7 +313,7 @@ Plugged in now, laid before:
 
 - **earth, to the wrist bracket 2** into the earth lug on the wrist bracket 2; its other end is at the earth lug on the wrist bracket 1.
 
-The earth lug onto wrist bracket 2, before the strap goes on. Its first wire will leave the bundle above the cradle and come back down behind it; the one that goes on joins the wires where they lie flat, and goes through the cradle with them. Both lie flat against the bracket, clear of the hole for J4's zero pin.
+The earth lug of wrist bracket 2, before the printed cradle goes on. Again three wires are crimped together into its sleeve only now: the earth that came through J5, the earth that goes on to the tool flange, and the thin one for J6's CAN plug. Its screw goes into the thread it stands before in the picture. The wire that came will leave the bundle above the cradle and come back down behind it; the one that goes on joins the wires where they lie flat, and goes through the cradle with them. Both lie flat against the bracket and leave its small round hole beside them free: through that J4's zero pin is reached later.
 
 **Bag 58**
 
@@ -291,13 +321,25 @@ The earth lug onto wrist bracket 2, before the strap goes on. Its first wire wil
 
 Mind: [An earth lug](rules.md#an-earth-lug).
 
-![Step 58](58-the-earth-lug-onto-wrist.png)
+![Step 58](58-the-earth-lug-of-wrist.png)
 
 *Seen from the rear and the left.*
 
 ### Step 59
 
-The hold behind J6: the strap, one printed piece with the cradle behind it and a finger that reaches forwards over them. Still in the hand it gets its three cable ties, open: one through each of the cradle's two slots, one into the notch under the finger. The tape off, and the strap down over the flat wires, two M3 x 10, without thread glue. In the cradle, where the wires are round again, its two ties and the pull test: here J5's turning ends and J6's begins.
+What lies in this hold, 9 cables:
+
+- **48 V, J5 to J6**, 48 V, red
+- **24 V, to the tool**, 24 V, blue
+- **CAN B, J5 to J6**, CAN, yellow
+- **safety line, J5 to J6**, safety line, purple
+- **earth, to the wrist bracket 2**, earth, green
+- **earth, to the tool flange**, earth, green
+- **CAN, to the tool**, CAN, yellow
+- **wrist camera's USB and 5 V**, USB, orange
+- **wrist camera's trigger**, trigger, brown
+
+The hold behind J6: the printed wire cradle, one piece. At its front a strap with two ears goes over the flat wires, behind that is the cradle's groove, and a finger reaches forwards over both. Still in the hand it gets its three cable ties, open: one through each of the cradle's two slots, one into the notch under the finger. The tape off, and the strap down over the flat wires, two M3 x 10, without thread glue. In the cradle, where the wires are round again, its two ties and the pull test: here J5's turning ends and J6's begins.
 
 This piece and its ties are never left out or moved: it holds the wires of J6's 48 V plug back from the gripper motor's socket, which that plug fits and which takes 28 V at most. A key still reaches the strap's screws later, the upper one only when the tie at the finger is cut.
 
@@ -321,19 +363,19 @@ Plugged in now, laid before:
 - **safety line, J5 to J6** into J6 (its first safety socket); its other end is at J5.
 - **J6's CAN reference** into J6 (its first CAN socket); its other end is at the earth lug on the wrist bracket 2.
 
-J6's plugs, with an empty one over the free power socket. The power plug's wire goes beside the finger of the cradle, and the tie that waits in the notch closes round both: never round the wires below, which turn with J6. Into its free CAN socket a plug with a resistor of 120 Ω and, beside it, a fuse of 0.125 A, both under one shrink tube: this CAN line ends here. The safety line ends here too: an empty 4-pin plug into its second socket. J6's bore stays free for the plug that centres the tool flange.
+J6's plugs. First the power plug that had to wait is soldered onto its 48 V wires. The power plug's wire goes beside the finger of the cradle, and the tie that waits in the notch closes round both: never round the wires below, which turn with J6. Into its free CAN socket the [plug that ends a CAN line](cables.md#plug-that-ends-a-can-line). The safety line ends here too: an empty 4-pin plug into its second socket. Now the meter, before these joints get power together: from J5's two lugs behind J4 through to J6's free power socket, plus to plus, minus to minus; and between pins 1 and 2 of J4's first CAN socket it shows 120 Ω, so the line passes all three. Then an empty plug over that free power socket. J6's bore stays free for the plug that centres the tool flange.
 
-The 48 V wire is cut no longer than the wire list says: past the strap it may have 30 mm to spare at most, or its plug reaches the gripper motor's socket.
+The 48 V wire is no longer than the page on cables says: past the strap it may have 30 mm to spare at most, or its plug reaches the gripper motor's socket.
 
 Mind: [Power plugs](rules.md#power-plugs).
 
-![Step 60](60-j6-s-plugs-with-an.png)
+![Step 60](60-j6-s-plugs-first-the.png)
 
 *Seen from the rear and the left.*
 
 ### Step 61
 
-The tool mount, beside the arm. The six short rollers into the tool flange's three pockets, in epoxy. Before it sets, a loose Ø8 ball is pressed between each pair, so that they lie on the floor and against the pocket's sides, and stays there a day under a weight, greased so that it comes off again. The flange face down: three disc springs onto each of its three posts, a little grease on them: the first with its wide rim away from the flange, the next the other way round, the last like the first. The lock ring over the posts, its ramps up, greased. On each post a wide washer and an M3 x 10, thread glue on it, 1.2 N·m: washer and post are metal on metal, and the ring turns by hand and springs back when pressed.
+The tool mount, beside the arm. The six short rollers into the tool flange's three pockets, in epoxy. Before it sets, a loose Ø8 ball is pressed between each pair, so that they lie on the floor and against the pocket's sides, and stays there a day under a weight, greased so that it comes off again. The flange face down: three disc springs onto each of its three posts, a little grease on them: nine in all, each a shallow cone: the first with its wide rim away from the flange, the next the other way round, so that the two rims meet, the last like the first. The lock ring over the posts, its ramps up, greased. On each post a wide washer and an M3 x 10, thread glue on it, 1.2 N·m: washer and post are metal on metal, and the ring turns by hand and springs back when pressed.
 
 **Bag 61**
 
@@ -347,13 +389,13 @@ The tool mount, beside the arm. The six short rollers into the tool flange's thr
 
 - **lock ring's switch**, other, drawn grey: from the contact block ("SW") to lock ring's switch.
 
-The tool flange onto J6, centred by the plug: eight screws. Its back is wiped last of all, as the lock ring on its front is greased. The plug out, the wires through J6 and flat into the flange's middle. The earth wire gets no lug here, it goes to the contact block with the others: the lug's pocket beside the middle stays empty. Two short thin wires soldered onto the lock switch, to its legs C and NO, which is the middle one: on NC the arm would take an open ring for a shut one. The switch into its pocket. It is set with the ring shut: moved outwards until it clicks, then 0.3 mm more. It has to click back before the ring has opened by 5 degrees. The meter between its two wires tells: with the ring shut it beeps, with the ring open it must not.
+The tool flange onto J6, eight screws, centred by the thin end of the plug. Its back is wiped last of all, as the lock ring on its front is greased. The plug out. J6 to its zero: the service lead in J6, the bench lead's safety plug in J4's first socket, its power plug in J6's free power socket, whose empty one is off meanwhile. J5's two lugs behind J4 are live then, so each stays taped by itself. When the zero pin goes through wrist bracket 2 and the flange, the power off and the empty plug back on. Then the wires through J6 and flat into the flange's middle. The earth wire gets no lug here, it goes to the contact block with the others: the lug's pocket beside the middle stays empty. Two short thin wires soldered onto the lock switch, to its legs C and NO, which is the middle one: on NC the arm would take an open ring for a shut one. The switch into its pocket, its lever towards the ring. It is set with the ring shut, its two lever ends straight up and straight down: moved outwards until it clicks, then 0.3 mm more. A drop of epoxy at each end of its case holds it there, none near the lever, and a strip of tape until that has set. The meter between its two wires tells whether it is right, before the epoxy and once more after it: with the ring shut it beeps, and it has to stop before a lever end has moved 5 mm, clockwise as seen from the front, which opens the ring.
 
 **Bag 62**
 
 - 8x M3 x 20: 2 N·m, thread glue on its end.
 
-Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint).
+Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint), [At its zero](rules.md#at-its-zero), [Turning a joint](rules.md#turning-a-joint).
 
 ![Step 62](62-the-tool-flange-onto-j6.png)
 
@@ -361,6 +403,10 @@ Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules
 
 ### Step 63
 
+Held here with the rest, 2 cables:
+
+- **wrist camera's USB and 5 V**, USB, orange
+- **wrist camera's trigger**, trigger, brown
 
 Plugged in now, laid before:
 
@@ -369,13 +415,13 @@ Plugged in now, laid before:
 - **earth, to the tool flange** into the contact block (green on "E"); its other end is at the earth lug on the wrist bracket 2.
 - **lock ring's switch** into the contact block ("SW"); its other end is at lock ring's switch.
 
-The wires up into the contact block, a bare board. Its five large pins are soldered in before, by hand, from the top, each flat on its collar. The arm's wires are pulled 40 mm forward through the wrist, bared for 3 mm, bent up into their holes from below and soldered on top, by the names printed there: one wire for + and one for -, each into either of its two holes, as the board joins them, and the other hole stays empty; E for earth, H, L, Z for the zero of the tool's CAN line, P for 'tool present'. 1 and 2 stay empty. Under the board the two 24 V wires lie outermost and the thin ones between them; into that hollow go the wrist camera's six thin wires, its four and the trigger's pair, or it all gets too thick for the 5 mm there. Behind J4 their ends are level with the tool's, so that enough is left in front to reach the camera. A cable tie through the board's two holes round all of them, its head on top: it is J6's hold. The wires pulled back. From the tie the camera's go back along the wall of the flange's middle to their slot, not straight across the bore, and nothing sharp may be left there; then the block straight onto its two seats, an M3 x 6 through each ear, thread glue on its end only and none under the ears, which are the flange's earth, and never a longer one: an M3 x 10 comes out behind the metal and presses on J6. The pull test, at the camera's six above all: gripped they last thousands of turns there, loose a few hundred. The two ears are what earths the flange: measure from E to its bare metal, as at every lug. Last, over the board's edge from above, the switch's two wires into SW..
+The wires up into the contact block, a bare board, which sits as in the picture: its two holes marked SW beside the switch. Its five large pins are soldered in before, by hand, from the top, each flat on its collar. The arm's wires are pulled 40 mm forward through the wrist, bared for 3 mm, bent up into their holes from below and soldered on top, by the names printed there: one wire for + and one for -, each into either of its two holes, as the board joins them, and the other hole stays empty; E for earth, H, L, Z for the zero of the tool's CAN line, P for 'tool present'. 1 and 2 stay empty. Under the board the two 24 V wires lie outermost and the thin ones between them; into that hollow go the wrist camera's six thin wires, its four and the trigger's pair, or it all gets too thick for the 5 mm there. Behind J4 their ends are level with the tool's, so that enough is left in front to reach the camera. A cable tie through the board's two holes round all of them, its head on top: it is J6's hold. The wires pulled back. From the tie the camera's go back along the wall of the flange's middle to their slot, not straight across the bore, and nothing sharp may be left there; then the block straight onto its two seats, an M3 x 6 through each ear, thread glue on its end only and none under the ears, which are the flange's earth, and never a longer one: an M3 x 10 comes out behind the metal and presses on J6. The pull test, at the camera's six above all: gripped they last thousands of turns there, loose a few hundred. The two ears are what earths the flange: measure from E to its bare metal, as at every lug. Last, over the board's edge from above, the switch's two wires into SW.
 
 **Bag 63**
 
 - 2x M3 x 6: 0.45 N·m, thread glue on its end.
 
-Mind: [At its zero](rules.md#at-its-zero).
+Mind: [At its zero](rules.md#at-its-zero), [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.md#the-pull-test).
 
 ![Step 63](63-the-wires-up-into-the.png)
 
@@ -387,4 +433,6 @@ The camera's plug goes onto its four wires only now, behind the last bore, by th
 
 ### Step 65
 
-The three wrist joints run once, one after the other, here on the bench, on the bench lead. Its safety plug sits in J4's first socket all the while. Its power plug goes into J4's first power socket for J4 alone; J5 and J6 get theirs from the other end, as J4 passes none on to them: power off, the plug over into J6's free power socket, whose empty one is off meanwhile, power on. Then J5's two lugs behind J4 are live, so each stays taped by itself. Before all this the meter from those two lugs through to J6's free power socket: plus to plus, minus to minus; and 120 Ω between pins 1 and 2 of J4's first CAN socket, which is J6's resistor: so the line passes all three. The arm's own plugs for those come later, in the forearm. Leave J4 and J6 at their zeros and J5 a quarter turn aside.
+The three wrist joints run once, one after the other, here on the bench, on the bench lead and the service lead, as at each one's first power. The bench lead's safety plug sits in J4's first socket all the while, its power plug in J4's first power socket for J4, and in J6's free one, its empty plug off meanwhile, for J5 and J6: J4 passes no 48 V on to them. The power is off whenever a plug changes over, and J5's two lugs behind J4 stay taped, each by itself, as they are live with J6's socket. Each joint goes slowly 10° one way, 20° back and 10° home, by hand on the jog buttons. It passes if it turns evenly both ways, nothing knocks or scrapes, no wire is pulled, and the program shows no fault. The arm's own plugs for those come later, in the forearm. Leave J4 and J6 at their zeros and J5 a quarter turn aside.
+
+Mind: [Turning a joint](rules.md#turning-a-joint).

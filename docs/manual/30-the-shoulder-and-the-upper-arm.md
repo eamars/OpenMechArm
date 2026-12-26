@@ -32,6 +32,7 @@
 | M8 x 25 socket head cap screw, class 12.9 | 2 |
 | M8 x 40 socket head cap screw, class 12.9 | 1 |
 | Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 4 |
+| Temperature sensor NTC 100 kΩ (B 3950), 1 %, small bead on two wires, 0.3 m | 2 |
 | Power plug, two pins | 1 |
 
 ## Tools
@@ -42,6 +43,7 @@
 - Isopropanol, 250 ml or more, and lint-free cloth
 - Paint marker, fine tip, white or yellow
 - Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
+- Zero pin Ø4 x 60, needle roller, bearing steel
 - Multimeter with a beeper, for 230 V mains (CAT II or better)
 - Crimping tool for ring lugs of 0.5 to 1.5 mm²
 - Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm
@@ -64,7 +66,7 @@
 | [CAN A, J2 to J3](cables.md#can-a-j2-to-j3) | CAN | J2 (its second CAN socket) | J3 (its first CAN socket) | 610 mm |
 | [safety line, J2 to J3](cables.md#safety-line-j2-to-j3) | safety line | J2 (its second safety socket) | J3 (its first safety socket) | 610 mm |
 
-In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
 
 ![What the colours mean](wire-colours.png)
 
@@ -117,7 +119,7 @@ Plugged in now, laid before:
 
 - **earth, to the shoulder bracket** into the earth lug on the shoulder bracket; its other end is at the earth lug on the base plate.
 
-The earth lug onto the rear edge of the shoulder bracket's foot. Its three wires are in its sleeve already.
+The earth lug onto the rear edge of the shoulder bracket's foot. Three wires are crimped together into its sleeve only now: the earth that came through the base joint, the earth that goes on to the upper arm, and the thin one for J2's CAN plug.
 
 **Bag 33**
 
