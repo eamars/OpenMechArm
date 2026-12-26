@@ -13,6 +13,7 @@
     there.catches = 0                           this one of its three heads stays caught in a ring that is not quite open, and the tool hangs there
     there.calls = "gripper"                     the wire that tells names another tool than this one
     there.switch = False                        the switch under the ring never shuts. One that is stuck shut: board.own.mount.stuck
+    there.shuts, there.opens = -5.0, -7.0       it was set wrong by hand: degrees from locked at which it says shut as the ring shuts, and open as it opens
     there.lies                                  mm over the bench: the tool's place when it is in its holder, by its own frame
     there.press                                 N: how hard the tool and the ring push at the holder at this moment, all together
     there.ring, there.gap, there.locked         degrees from locked, 0 to -30; mm between tool and flange, None = far apart; whether the screws' heads hold it
@@ -51,14 +52,13 @@ ALL_FREE = -dims.MOUNT_TURN + 0.6       # from here on none of the three is held
 HEADS_SEAT = dims.FLANGE + dims.MOUNT_GAP - dims.STUD_LONG             # mm over J6's output, where they bear on the ring
 FACE_UP = dims.FLANGE + dims.MOUNT_GAP          # mm over J6's output: the tool face
 HEADS_MEET = dims.STUD_HEAD_HIGH + dims.RING - dims.RING_SEAT           # mm over its seat a tool's heads meet a ring that is not open
-SWITCH = -4.0                   # the switch under the ring opens within its first 5 degrees (docs/electrics.md)
+SHUTS, OPENS = (-float(at) for at in tool_mount.switch_tells()[1::2])   # degrees from locked at which the switch under the ring says shut as the ring shuts, and open as it opens: as early as
+#                                 the one and as late as the other can be, if it is set as arm/order.toml says
 REACH = math.sqrt(dims.STUD_HEAD ** 2 - dims.RING_NECK ** 2) / 2         # mm: so far ahead of its middle, and behind it, a head still bears on the ring, beside the slot for its neck
 SEAT_EDGE, RIDGE, FOOT = dims.RING_WAY
 MEETS = RIDGE + (FOOT - RIDGE) * (HEADS_SEAT - dims.SPRING_POST_END) / dims.RING_DROP       # where on the ramp a head meets a ring that rests on its washers
 CLIMBS_AT = [tuple(-math.degrees(way / dims.MOUNT_AT) for way in ends) for ends in ((RIDGE - REACH, SEAT_EDGE - REACH), (MEETS + REACH, RIDGE + REACH))]
 #                                 degrees from locked where the heads climb: out of their seats as the ring opens, and up the ramps as it shuts. Here they rub as much on the way down
-PAST = math.degrees((dims.RING_NECK - 5.0) / 2 / dims.MOUNT_AT)         # degrees the ring goes further than locked, until its slots' ends meet the screws' necks, 5 mm thick. When it is
-#                                 open the springs' posts stop it at 30 (CAD/wrist/wrist_fusion.py)
 WIRE = 0.9                      # mm the pin of "tool present" is pressed in when the tool sits (Hardware/boards/contact-block): so far apart it still touches
 STRONGEST, MOST_RUB = tool_mount.SPREAD[1] * tool_mount.spring(tool_mount.RIDGE), tool_mount.RUB[1]
 GEAR = buses.load()["joint"]["passes"] / (1 - tool_mount.LOSES)         # what J6 has to push with for each N·m at the ring, as it counts itself
@@ -173,7 +173,7 @@ def drawn(name, off, turned, empty, full=False, chip=None):
         if model.geom(g).name.startswith((f"holder, {name}", "lock ring")) or model.body(model.geom_bodyid[g]).name.startswith(name):
             model.geom_solref[g], model.geom_solimp[g], model.geom_friction[g, 0], model.geom_priority[g] = STIFF, HARD, SLIDES, 1
     ring = model.joint("lock ring").id
-    model.jnt_limited[ring], model.jnt_range[ring] = 1, np.radians([-dims.MOUNT_TURN, PAST])
+    model.jnt_limited[ring], model.jnt_range[ring] = 1, np.radians([-dims.MOUNT_TURN, dims.RING_PAST])     # the flange's spring posts stop it at both ends
     model.jnt_solref[ring], model.jnt_solimp[ring] = STIFF, HARD
     turns = model.jnt_dofadr[ring]
     model.dof_armature[turns] = 0.01                            # a light ring between hard contacts would rattle; and MuJoCo's friction holds nothing light:
@@ -190,6 +190,7 @@ def drawn(name, off, turned, empty, full=False, chip=None):
 class AtHolder:
     def __init__(self, name, on=False, off=(0.0, 0.0, 0.0), turned=0.0, empty=False, full=False, chip=None, start=None):
         self.name, self.kind, self.sticks, self.catches, self.calls, self.switch, self.locked = name, tool_change.TOOLS.index(name), False, None, name, True, on
+        self.shuts, self.opens, self.tells = SHUTS, OPENS, on
         self.arm = arm = Arm(start=tool_change.REST_DEG if start is None else start, made=drawn(name, off, turned, empty, full, chip))
         self.model, self.data = m, d = arm.model, arm.data
         self.at = {what: m.jnt_qposadr[m.joint(what).id] for what in ("lock ring", name)}
@@ -228,7 +229,7 @@ class AtHolder:
         return along, float(np.linalg.norm(away - along * out))
 
     def jam(self, at):
-        ends = [-dims.MOUNT_TURN, PAST]
+        ends = [-dims.MOUNT_TURN, dims.RING_PAST]
         if at is not None:
             ends[int(self.ring < at)] = at
         self.model.jnt_range[self.model.joint("lock ring").id] = np.radians(ends)
@@ -262,7 +263,8 @@ class AtHolder:
             self.model.eq_data[self.one, :6] = np.tile(np.array(mounts.on_flange(dims.MOUNT_AT, dims.MOUNT_STUDS[self.catches], HEADS_SEAT)) / 1000, 2)
         self.model.geom_pos[self.shut] = AWAY if self.locked or ring < HEADS_FREE or gap < HEADS_MEET - 2.0 else self.front
         self.model.dof_frictionloss[self.turns] = CLIMBS if self.locked and any(low < ring < high for low, high in CLIMBS_AT) else RUBS
-        mount, touches, shut = self.board.own.mount, gap < WIRE and beside < 1.0, self.switch and ring > SWITCH
+        self.tells = ring > (self.opens if self.tells else self.shuts)
+        mount, touches, shut = self.board.own.mount, gap < WIRE and beside < 1.0, self.switch and self.tells
         if touches != (mount.name is not None):
             mount.put_on(self.calls if touches else None, ring=shut)
         elif touches and mount.ring != shut:

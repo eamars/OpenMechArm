@@ -37,8 +37,8 @@ J6 = 5
 TURN, PLAY = dims.MOUNT_TURN, tool_change.play()        # degrees of the ring from open to locked; and of J6 until a lever end has reached its stud
 ASKEW = 0.8                     # degrees a holder may stand turned, and so much sooner or later J6 feels the ring's end there. Where it stands sideways does not matter: a lever end on each side
 EARLY, LATE = 2.0, 5.0          # degrees the ring's end may come earlier as it opens, and later both ways, than as drawn: a holder stands up to that askew, and all of it gives
-WAY = TURN + np.degrees((dims.RING_NECK - dims.STUD) / 2 / dims.MOUNT_AT) + 2 * PLAY + 0.7      # degrees J6 goes from the one felt end of the ring to the other. However a holder stands, it moves both alike.
-#                                 The ring goes a little past locked, until its slots' ends meet the screws' necks; and 0.7 is what arm, holder and ring give (sim/change_check.py), to be measured
+WAY = TURN + dims.RING_PAST + 2 * PLAY + 0.7       # degrees J6 goes from the one felt end of the ring to the other. However a holder stands, it moves both alike.
+#                                 The ring goes a little past locked; and 0.7 is what arm, holder and ring give (sim/change_check.py), to be measured
 CLEAR = 0.5                     # degrees short of its end an open ring may stop: up to 0.6 all three heads are free, and from 1 on it may hold one of them (docs/mechanics.md)
 DROPS = 5.0                     # degrees before the ring is open its ramps end (CAD/dims.py, RING_WAY): from there on a head may be free, and the tool have dropped on that side
 NEXT, LOOK = 15.0, 3.0          # mm over a waiting tool: down to here the arm goes fast, and from here on it feels for the tool; and so far up it looks whether the tool stayed
@@ -47,7 +47,7 @@ WIRE = 0.9                      # mm before the tool sits, the pin that tells of
 PRESS = 0.2                     # mm the flange goes further than that, so that the balls lie in their seats before J6 turns
 CLEARS = 50.0                   # mm/s up from a tool that was let go, until the flange is as high over it as the tool is long: should it hang on after all, it comes off beside its holder
 SOON, POWER = 0.5, 3.0          # s until the board has seen what has changed at the mount; until a tool has its 24 V and has said who it is
-OVER = dims.HOLDER_STUD_TOP - (dims.STUD_LONG + dims.RING_SEAT - dims.RING)        # mm over a tool's place in its holder: from here on up its lever ends are over the studs, and J6 has nothing to turn the ring against
+TURNS = MOVE["drop"] + BESIDE   # mm over a tool's place in its holder: up to here J6 turns the lock ring, wherever the holder stands. An arm that stands higher has not turned it there
 FITTED = {"hotend": ("hotend",), "gripper": ("gripper",), "touch probe": ("tool plate",)}      # what the arm carries with it, for the torques
 
 
@@ -152,8 +152,8 @@ class Change(Steps):
         yield from self._ease(way * min(way * self._is_at()[J6] - PLAY, way * free))
 
     def _is_shut(self, tool, turned):
-        """The one test for a shut ring, for whoever is about to carry a tool away: its end was felt, and so far on that the screws' heads are in their seats. Those are 2 degrees long, and
-        the switch under the ring shuts 2 degrees before them, so it cannot tell. turned = how far J6 went from where it stands when the ring is shut. link.locked remembers it."""
+        """The one test for a shut ring, for whoever is about to carry a tool away: its end was felt, and so far on that the screws' heads are in their seats. The switch under the ring
+        says so too, but only if it was set right by hand. turned = how far J6 went from where it stands when the ring is shut. link.locked remembers it."""
         if turned is None or turned < PLAY - ASKEW:
             return False
         if (yield from self._until(lambda: self.state in links.FIRM and self.name == tool, SOON)):
@@ -439,7 +439,7 @@ class LeadOut(Change):
             yield from self._ask("at holder", 1)
             yield from self._plan_for(None)
             was, high = self.state, height(self._stands()) - self._sits
-            if high < OVER and (abs(turned - TURN) > 0.5 or high > MOVE["drop"] / 2):       # J6 was turning the ring, or is about to, and the last degree may be missing. Either way of the
+            if high < TURNS and (abs(turned - TURN) > 0.5 or high > MOVE["drop"] / 2):       # J6 was turning the ring, or is about to, and the last degree may be missing. Either way of the
                 self.says = f"opening the {tool}'s lock ring"                               # ring lets the arm out, and a tool belongs in its holder
                 behind = self._is_at()[J6] - self._stands()[J6]
                 if abs(behind) > 0.2:                           # it still presses against something
@@ -453,7 +453,7 @@ class LeadOut(Change):
         yield from self._plan_for(tool)
         if abs(self._stands()[J6] - shut) > EARLY + PLAY:
             raise Stuck(f"the wire says that the {tool}'s lock ring is shut, and J6 stands {abs(self._stands()[J6] - shut):.0f} degrees from where it would be. Somebody has to look")
-        if self.link.locked != tool and height(self._stands()) - self._sits < OVER:
+        if self.link.locked != tool and height(self._stands()) - self._sits < TURNS:
             if not (yield from self._press_shut(tool, shut)):
                 self.came = f"the {tool} stays in its holder: its lock ring does not shut to its end"
                 return

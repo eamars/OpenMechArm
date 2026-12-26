@@ -273,14 +273,14 @@ def places(rows, i):
 
 def moments(run):
     """The steps of a change by name: at which time of the run each is shown."""
-    r, back = run, run.way == "back"
+    r, back, over = run, run.way == "back", holds()[0] + 1.1                 # degrees: there the heads are on the edge of their seats
     if back:
         down = r.when(~r.rows["power"])                                     # the first thing it does there
         gone = r.when(~r.rows["locked"])
-        return {"in": r.when(r.at[:, 1] < 42.0), "down": down, "latch": r.when(r.ring < -3.4), "ramp": r.when(r.ring < -21.0), "drop": r.when(r.ring < -29.3, gone), "free": r.when(r.up > 4.7, gone), "up": r.when(r.up > 22.0, gone)}
+        return {"in": r.when(r.at[:, 1] < 42.0), "down": down, "latch": r.when(r.ring < -over), "ramp": r.when(r.ring < -21.0), "drop": r.when(r.ring < -29.3, gone), "free": r.when(r.up > 4.7, gone), "up": r.when(r.up > 22.0, gone)}
     sits = r.when(r.up < 0.0)
     shut = r.when(r.ring > 0.3)
-    return {"over": r.when(r.up < 22.0), "sits": sits, "ramp": r.when(r.ring > -21.0), "latch": r.when(r.ring > -3.4), "shut": shut, "up": r.when(r.up > 5.3, shut), "out": r.when(r.at[:, 1] > 42.0, shut)}
+    return {"over": r.when(r.up < 22.0), "sits": sits, "ramp": r.when(r.ring > -21.0), "latch": r.when(r.ring > -over), "shut": shut, "up": r.when(r.up > 5.3, shut), "out": r.when(r.at[:, 1] > 42.0, shut)}
 
 
 def film_times(run):
@@ -349,7 +349,14 @@ def frames(files=None):
 
 INK, SOFT, PAPER = (28, 30, 34), (105, 110, 118), (255, 255, 255)
 LATCHED, HELD, LOOSE, FREE = (70, 160, 90), (170, 210, 150), (246, 190, 70), (215, 219, 225)
-SWITCH_OPENS = 4.0                                  # degrees: from here on the 24 V are off (CAD/dims.py, RING_PRESSES)
+
+def play():
+    """mm of air between a lever end and a stud, degrees J6 turns through it, and mm the lever ends pass over the studs as a tool slides in."""
+    import tool_change
+    middle = D.RING_LEVER[0] - D.RING_LEVER[1] / 2
+    air = math.hypot(D.HOLDER_STUDS[0] - middle, D.HOLDER_STUDS[1]) - (D.RING_LEVER[1] + D.HOLDER_STUD) / 2
+    return air, tool_change.play(), tool_change.MOVE["lift"] - (D.HOLDER_STUD_TOP - (FACE_UP - BACK - D.RING))
+
 
 
 @lru_cache
@@ -547,6 +554,7 @@ def pin(x, y):
 
 def way():
     """What holds the tool at each angle of the ring, with the figures."""
+    import tool_mount
     from PIL import Image, ImageDraw
     wide, over, scale = 1800, 200, 1800 / 34.0
     first, rests, leaves = holds()
@@ -562,7 +570,7 @@ def way():
     arrow(pen, (x(6.2), y(2.6)), (x(9.6), y(2.6)))
     words(pen, (x(7.9), y(2.0)), "opens", 30, anchor="mm")
     rows = [(LATCHED, f"0 to {first:.0f}°", f"The head lies in its seat. {pull(0):.0f} N hold the tool. To open, the ring has to be pressed over the edge: that is the latch."),
-            (HELD, f"{first:.0f} to {rests:.0f}°", f"Held with {pull(-rests + 0.2):.0f} to {pull(-10):.0f} N, but nothing keeps the ring from turning but friction. Past {SWITCH_OPENS:.0f}° the 24 V are off."),
+            (HELD, f"{first:.0f} to {rests:.0f}°", f"Held with {pull(-rests + 0.2):.0f} to {pull(-10):.0f} N, but nothing keeps the ring from turning but friction. Past {tool_mount.switch_tells()[3]:.0f}° the 24 V are off."),
             (LOOSE, f"{rests:.0f} to {leaves:.0f}°", "The springs reach the heads no more. The tool hangs on them, 0.2 mm loose."),
             (FREE, f"from {leaves:.0f}° on", "The head goes through the keyhole. The tool is free.")]
     for i, (colour, angle, text) in enumerate(rows):
@@ -609,10 +617,10 @@ def step(scene_, way_, name):
     floor = D.HOLDER_FACE - D.TOOL_PLATE
     if name in ("in", "out"):
         named(pen, f"5.5 mm higher than it {'will lie' if name == 'in' else 'lay'}", (1980, 540), b(*on(D.MOUNT_AT, 74, FACE_UP + 7.5), block="tool"), anchor="rm")
-        named(pen, "the lever ends pass 2.2 mm over the studs", (1980, 100), b(-52, 4, D.HOLDER_FACE + up + FACE_UP - BACK - D.RING), anchor="rm")
+        named(pen, f"the lever ends pass {play()[2]:.1f} mm over the studs", (1980, 100), b(-52, 4, D.HOLDER_FACE + up + FACE_UP - BACK - D.RING), anchor="rm")
         arrow(pen, *[a(0, y, D.HOLDER_FACE + 8) for y in ((-12, -52) if name == "in" else (-52, -12))], width=8, tip=26)
     if name == "down":
-        named(pen, "1.6 mm of air to each stud", (948, 100), [a(-51, 5.8, D.HOLDER_FACE + up + 9), a(-51, -5.8, D.HOLDER_FACE + up + 9)], anchor="rm")
+        named(pen, f"{play()[0]:.1f} mm of air to each stud", (948, 100), [a(-51, 5.8, D.HOLDER_FACE + up + 9), a(-51, -5.8, D.HOLDER_FACE + up + 9)], anchor="rm")
         named(pen, "1.7 mm to go", (1980, 540), b(-37.5, 6, floor + 0.8), anchor="rm")
     if name in ("latch", "ramp"):
         turns(way_ == "back")
@@ -625,7 +633,7 @@ def step(scene_, way_, name):
         named(pen, "1.7 mm down, by its own weight", (1980, 540), b(*on(D.MOUNT_AT, 74, FACE_UP + 2), block="tool"), anchor="rm")
         named(pen, "the heads leave through the keyholes", (1980, 100), b(*on(D.MOUNT_AT, D.MOUNT_STUDS[0], SEAT - 3), block="tool"), anchor="rm")
     if name == "free":
-        named(pen, "back by 1.9°: free of the studs", (948, 100), [a(-51, 5.8, D.HOLDER_FACE + up + 9), a(-51, -5.8, D.HOLDER_FACE + up + 9)], anchor="rm")
+        named(pen, f"back by {play()[1]:.1f}°: free of the studs", (948, 100), [a(-51, 5.8, D.HOLDER_FACE + up + 9), a(-51, -5.8, D.HOLDER_FACE + up + 9)], anchor="rm")
         named(pen, "3 mm up. More than 0.9 mm apart, the wire says: no tool", (1980, 540), b(*on(20, 90, FACE_UP), block="tool"), anchor="rm")
     if name == "over":
         named(pen, "ways with bevelled mouths: they find heads up to 1.75 mm off", (1980, 90), b(*on(D.MOUNT_AT, D.MOUNT_STUDS[0], D.FLANGE), block="flange"), anchor="rm")
@@ -635,7 +643,7 @@ def step(scene_, way_, name):
         named(pen, "felt 0.9 mm before it sits", (1980, 100), b(*on(16, 60, 12), block="flange"), anchor="rm")
     if name == "shut":
         named(pen, "0.2 mm down into the seats", (1980, 100), b(*on(D.MOUNT_AT, D.MOUNT_STUDS[0], SEAT - 0.3), block="tool"), anchor="rm")
-        named(pen, "J6 feels the end, then goes back by 1.9°", (948, 800), a(*on(17, 60, 0.0), block="flange"), anchor="rm")
+        named(pen, f"J6 feels the end, then goes back by {play()[1]:.1f}°", (948, 800), a(*on(17, 60, 0.0), block="flange"), anchor="rm")
     if name == "up" and way_ == "take":
         named(pen, "first the 24 V, then 5.5 mm up", (1980, 540), b(*on(D.MOUNT_AT, 74, FACE_UP + 5), block="tool"), anchor="rm")
     return sheet
@@ -659,7 +667,7 @@ def begins(run):
         turns = r.when(r.ring < -0.05, m["down"] + 0.05)
         ends = r.when(r.ring < -29.9)
         return dict(zip(m, (0.0, r.when(r.up < 5.3, m["in"]), turns, r.when(r.ring < -16.0), m["drop"] - 0.03, ends + 0.25, m["free"] + 0.6)))
-    return dict(zip(m, (0.0, r.when(r.up < 0.9), r.when(r.ring > -29.9, m["sits"] + 0.1), r.when(r.ring > -16.0), r.when(r.ring > -2.2), r.when(r.up > 0.1, m["shut"]), r.when(r.at[:, 1] > 0.5, m["up"]))))
+    return dict(zip(m, (0.0, r.when(r.up < 0.9), r.when(r.ring > -29.9, m["sits"] + 0.1), r.when(r.ring > -16.0), r.when(r.ring > -holds()[0]), r.when(r.up > 0.1, m["shut"]), r.when(r.at[:, 1] > 0.5, m["up"]))))
 
 
 def film_picture(job):
