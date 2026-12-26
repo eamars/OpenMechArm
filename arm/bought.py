@@ -42,7 +42,7 @@ FITTINGS = ((), ("tool plate", "wired camera"), ("gripper", "wired camera"), ("h
             ("boards",), ("boards", "gripper", "wired camera"), ("boards", "hotend", "wired camera"))    # what is ever fitted together
 
 # the first word that fits gives the colour, in Fusion and in the simulator
-COLOURS = [("carrier", (.95, .85, .2)), ("cap over", (.75, .75, .78)), ("camera", (.2, .45, .9)), ("sensor", (.3, .8, .3)), ("plug, cap", (.95, .85, .2)), ("plug", (.95, .55, .1)),
+COLOURS = [("carrier", (.95, .85, .2)), ("cap over", (.75, .75, .78)), ("camera yoke", (.75, .75, .78)), ("camera", (.2, .45, .9)), ("sensor", (.3, .8, .3)), ("plug, cap", (.95, .85, .2)), ("plug", (.95, .55, .1)),
            ("earth", (.3, .8, .3)), ("clamp", (.95, .85, .2)), ("strap", (.95, .85, .2)), ("saddle", (.95, .85, .2)), ("wire clip", (.95, .85, .2)), ("cradle", (.95, .85, .2)), ("bridge", (.95, .85, .2)), ("trunk", (.95, .85, .2)), ("lead", (.85, .1, .1)), ("wires", (.85, .1, .1)),
            ("stop ring", (.9, .4, .1)), ("heater", (.9, .3, .1)), ("nozzle", (.85, .65, .2)), ("board", (.1, .55, .3)), ("contact block", (.1, .55, .3)), ("converter", (.1, .55, .3)),
            ("screw", (.6, .62, .66)), ("pin", (.6, .62, .66)), ("", (.35, .36, .4))]
@@ -81,7 +81,10 @@ def frames(text, arm, catalogue):
             out[f"camera, {name}"] = (at, _axes(level, look))
             if "head" in c:                                 # its printed head stands on a post, whose top is so far behind the camera's middle, level, and below it
                 ahead, up = np.array([look[0], look[1], 0.0]) / np.hypot(*look[:2]), np.array([0.0, 0.0, 1.0])
-                out[f"camera head, {name}"] = (at - c["head"][0] * ahead - c["head"][1] * up, _axes(ahead, up))
+                top, axes = at - c["head"][0] * ahead - c["head"][1] * up, _axes(ahead, up)
+                out[f"camera head, {name}"] = (top, axes)
+                foot = [*dims.PROBE_POSTS[0], dims.BASE_PLATE[2] + dims.PROBE_POST_LONG]       # the post's top, where it is drawn: the touch probe's
+                out[f"camera post, {name}"] = (top - axes @ foot, axes)
     return out
 
 
@@ -199,8 +202,9 @@ def shapes(fitted=(), folder=HERE):
                              mouth=(joints[s["mouth"]]["spec"]["bore_d"], HOLES[s["mouth"]], dims.WIRE_EDGE) if "mouth" in s else None)
         if "board" in s:
             *shape["board"], shape["shown"] = _board(s["board"], s["name"], places)
-        if "printed" in s:              # drawn in the frame its first box is given in, and shown with that one
-            first = next((q for q in out if q.get("printed") == s["printed"]), None)
+        if "printed" in s:              # drawn in the frame its first box is given in, and shown with that one. `copy`: which one, if there are several
+            shape["copy"] = s.get("copy", 1)
+            first = next((q for q in out if (q.get("printed"), q.get("copy")) == (s["printed"], shape["copy"])), None)
             shape["printed"], shape["board"], shape["shown"] = s["printed"], first["board"] if first else (s["printed"], o, r), first is None
         out.append(shape)
     return out

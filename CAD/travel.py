@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import math
 import sys
+import tomllib
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -43,9 +44,8 @@ sys.path.append(str(solids.REPO / "sim"))
 import dynamics  # noqa: E402
 
 # which joint each part turns with (0 = the bench)
-LINK = {"base plate": 0, "base top": 0, "base post 1": 0, "base post 2": 0, "base post 3": 0, "base post 4": 0,
-        "shoulder bracket": 1, "upper arm": 2,
-        "forearm": 3, "forearm end wall": 3, "wrist bracket 1": 4, "wrist bracket 2": 5, "tool flange": 6, "lock ring": 6}
+LINK = {p["name"]: 0 if p["moves_with"] == "bench" else int(p["moves_with"][1])
+        for p in tomllib.loads((solids.REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))["part"]}
 NEAR = 2.0                  # mm a tool has to keep from everything it is turned past
 CLEAR = 0.5                 # mm everything else has to keep at a joint's limit
 PAST = 2.0                  # degrees between a joint's limit and its stop

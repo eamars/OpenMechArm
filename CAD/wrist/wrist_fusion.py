@@ -41,7 +41,7 @@ importlib.reload(dims)      # Fusion keeps modules loaded between runs
 importlib.reload(pf)
 from dims import *  # noqa: E402,F401,F403
 
-PARTS = ["wrist bracket 1", "wrist bracket 2", "tool flange", "lock ring", "tool plate"]
+PARTS = ["wrist bracket 1", "wrist bracket 2", "tool flange", "lock ring", "switch bridge", "tool plate"]
 JOINTS = ["J4", "J5", "J6"]
 
 
@@ -234,6 +234,44 @@ def slot_edge(solid, j6, at, d, leg):
     solid.cut_solid(tool)
 
 
+def beside_switch(j6, out, side, high):
+    """A place in the frame of the lock's switch: outwards along its angle, to the side, and over J6's output."""
+    return pf.add(on_mount(j6, out, SWITCH_AT, high), [q - p for p, q in zip(on_mount(j6, 0, 0, 0), on_mount(j6, 1, SWITCH_AT + 90, 0))], side)
+
+
+def bridge_outline(j6, slides, more, low, high):
+    """The bridge's outer shape, moved outwards and inwards by `slides` and larger by `more` all round: straight sides round four corners."""
+    turn, r = math.radians(BRIDGE_SCREW[1] - SWITCH_AT), BRIDGE_ROUND + more
+    x, y = BRIDGE_SCREW[0] * math.cos(turn), BRIDGE_SCREW[0] * math.sin(turn)
+    (hx, hy), far = SWITCH_HOLES[1], x + BRIDGE_SLIDE
+    corners = [(12.0 - slides, y), (far + slides, y), (hx + slides, hy - .4), (12.0 - slides, hy - .4)]
+    s, k = pf.Solid(), len(corners)
+    outline = []
+    for i, p in enumerate(corners):
+        s.add_cyl(beside_switch(j6, *p, low), beside_switch(j6, *p, high), 2 * r)
+        q = corners[(i + 1) % k]
+        long = math.dist(p, q)
+        off = ((q[1] - p[1]) / long * r, (p[0] - q[0]) / long * r)
+        outline += [(p[0] + off[0], p[1] + off[1]), (q[0] + off[0], q[1] + off[1])]
+    s.add_solid(pf.prism([beside_switch(j6, *p, low) for p in outline], j6["axis"], high - low))
+    return s, (x, y)
+
+
+def switch_bridge(j6):
+    low, high = BRIDGE_AT, BRIDGE_AT + BRIDGE
+    s, (x, y) = bridge_outline(j6, 0.0, 0.0, low, high)
+    s.cut_cyl(on_mount(j6, 0, 0, low - 1), on_mount(j6, 0, 0, high + 1), 2 * BRIDGE_INNER)
+    pf.bevel(s, on_mount(j6, 0, 0, high), j6["axis"], 2 * BRIDGE_INNER, BRIDGE_EDGE)          # the switch's two wires pass here
+    ends = [(x + k * BRIDGE_SLIDE, y) for k in (-1, 1)]
+    for p in ends:
+        s.cut_cyl(beside_switch(j6, *p, low - 1), beside_switch(j6, *p, high + 1), M3_HOLE)
+    side = [M3_HOLE / 2 * k for k in (-1, 1)]
+    s.cut_solid(pf.prism([beside_switch(j6, ends[a][0], y + side[b], low - 1) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))], j6["axis"], BRIDGE + 2))
+    for p in SWITCH_HOLES:                                  # the switch's own screws, cut through: they hang down into its case and hold it where it is
+        s.cut_cyl(beside_switch(j6, *p, low - 1), beside_switch(j6, *p, high + 1), M2_TAP)
+    return s
+
+
 def tool_flange(j6, p6):
     c, a = j6["output_face"], j6["axis"]
     top, s = FLANGE + 1, pf.Solid()
@@ -251,7 +289,14 @@ def tool_flange(j6, p6):
     pf.bevel(s, pf.add(c, a, MIDDLE_FLOOR), a, CABLE_HOLE)
     for (r, angle), wide, floor in [((MIDDLE_EAR_AT, q), MIDDLE_EAR, MIDDLE_EAR_FLOOR) for q in MIDDLE_EARS] + [(EARTH_AT, EARTH_POCKET, EARTH_FLOOR)]:
         s.cut_solid(finger(j6, angle, 10.0, r + wide / 2, wide, floor, top))
-    pocket(s, j6, SWITCH_AT, 5.0, *SWITCH_BAY, MIDDLE_FLOOR, top, SEAT_CORNER)
+    pocket(s, j6, SWITCH_AT, 5.0, *SWITCH_BAY, SWITCH_FLOOR, top, SEAT_CORNER)
+    for angle in p6["output"]:                              # its side just touches the recess of a screw: that runs out into it, or the wall between them would end in two feather edges
+        at = [q - p for p, q in zip(c, pf.around(c, a, WRIST_OUT / 2, angle))]
+        out, side = (sum(v * (q - p) for v, p, q in zip(at, on_mount(j6, 0, 0, 0), on_mount(j6, 1, SWITCH_AT + k, 0))) for k in (0, 90))
+        if out > 0 and 0 < abs(side) - SWITCH_BAY[1] / 2 < M3_HEAD_BORE / 2:
+            corners = [(out + i * M3_HEAD_BORE / 2, side if j else math.copysign(SWITCH_BAY[1] / 2 - 1, side)) for i, j in ((-1, 0), (1, 0), (1, 1), (-1, 1))]
+            s.cut_solid(pf.prism([beside_switch(j6, *p, M3_UNDER_HEAD) for p in corners], a, top - M3_UNDER_HEAD))
+    s.cut_solid(bridge_outline(j6, BRIDGE_SLIDE, BRIDGE_AIR, BRIDGE_AT, top)[0])         # the bridge's shelf
     s.cut_solid(spoke(j6, CAMERA_EAR[0], 10.0, CAMERA_EAR[1] + 2, CAMERA_SLOT, FLANGE - CAMERA_SLOT_DEEP, top))
     slot_edge(s, j6, c, MIDDLE, WIRE_EDGE)                  # the wires bend over it, down into the middle
     for angle in p6["output"]:                              # and lie across the recess of a screw
@@ -295,8 +340,9 @@ def lock_ring(j6, turn=0.0):
         s.cut_cyl(on_mount(j6, MOUNT_AT, angle + MOUNT_TURN, low), on_mount(j6, MOUNT_AT, angle + MOUNT_TURN, high), STUD_WAY)
         # on its back: the head's seat, the slope up to the ridge, the ramp down from there, and the thin place where the head comes in
         at = lambda way, frame: [q - p for p, q in zip(on_mount(j6, 0, 0, 0), on_mount(j6, way, frame, 0))]
-        side, out = at(1, angle + 90), at(1, angle)
-        face = lambda t, z: pf.add(on_mount(j6, r, angle, z), side, t)
+        turned = angle + RING_SEAT_TILT
+        side, out = at(1, turned + 90), at(1, turned)
+        face = lambda t, z: pf.add(on_mount(j6, r, turned, z), side, t - math.radians(RING_SEAT_TILT) * MOUNT_AT)
         s.cut_slab(face((edge - 5.2) / 2, seat - 2), side, j6["axis"], edge + 5.2, 4.0, wide)
         _facet(s, j6, face(edge, seat), face(ridge, back), out, wide)
         turned = angle + math.degrees(middle / MOUNT_AT)
@@ -366,6 +412,7 @@ def build():
         "wrist bracket 2": bracket_2(j5, p5, j6, p6),
         "tool flange": tool_flange(j6, p6),
         "lock ring": lock_ring(j6),
+        "switch bridge": switch_bridge(j6),
         "tool plate": tool_plate(j6),
     })
 

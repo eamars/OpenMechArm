@@ -45,6 +45,8 @@ import tool_mount  # noqa: E402
 YIELD = 275.0        # MPa, 6061-T6
 BEARING = 386.0      # MPa, 6061-T6 under a screw head
 FRICTION = 0.15
+PRESSES = 380.0      # N, straight down: how hard the arm presses a waiting tool into its recess as it comes down on it, or the ring as it turns. From the simulator, as a mean over 20 ms: 320 at the
+#                      touch probe's holder, 1 mm off its place and turned by 0.8 degrees; 375 with 1.5 mm. sim/change_check.py holds every change against it
 WRIST_LANDS, LANDS_AT = 600.0, (38.8, 21.9)    # N on a holder's plate as the 48 V die while a tool slides in, and where, from the waiting tool's axis. From the simulator, as a mean over 10 ms: 530 at a holder on
 #                                         the bench whose plate and posts give, 600 at the touch probe's, taken as stiff; 680 at the first if it did not give
 NEAR_POST = 0.9         # of what tips the plate forwards then goes into the nearer post, as the plate's back edge twists (finite elements: 0.86 on the bench, 0.90 at the probe's)
@@ -213,21 +215,31 @@ def main() -> int:
     out.append(("tool flange", "its wall bent by one ball, under J6's bearing limit", ball * (D.MOUNT_AT - D.FLANGE_HUB / 2) / strips, YIELD, "MPa"))
     out.append(("tool plate", "a shoulder screw's M4 thread torn out, the same knock", ball / (math.pi * 4 * D.TOOL_PLATE * .5), 0.58 * YIELD, "MPa"))
 
-    # --- a tool's holder, as J6 turns the lock ring against it: strongest springs, most friction. Everything on one stud is the worst for it; the hub then
-    # pushes the arm the other way. The posts are one M8 at each end, drawn to 12 N·m
-    push, _ = ring.studs(tool_mount.SPREAD[1] * tool_mount.spring(tool_mount.RIDGE), tool_mount.SLOPE, tool_mount.RUB[1])
+    # the ring ends its way at three posts of the flange. It floats on its hub, so it lies against two of them at least, but for 2 rings in 1000 (places off by 0.15, hub's air 0.1 to 0.18).
+    # J6 with all it has, all at once, on two of them. Finite elements: 110 MPa at a post's foot at that load
+    foot = 1000 * tool_mount.hardest() / D.MOUNT_AT * (D.FLANGE_WALL - ring.BACK - D.RING / 2)
+    out.append(("tool flange", "a post that ends the lock ring's way bent at its foot, J6 pushing with all it has", foot / (math.pi * (D.SPRING_POST ** 4 - D.M3_TAP ** 4) / (32 * D.SPRING_POST)), YIELD, "MPa"))
+
+    # --- a tool's holder, as J6 turns the lock ring against it. At the end of the ring's way J6 pushes with all it has there, in every change: tool_mount.hardest(). As that comes all at
+    # once, with J6's rotor still running, it counts twice for what may bend or tip; what only opens an edge for a moment and closes again is held against the push that stays.
+    # One lever end that pushes alone does it only until the tool lies against its recess, after half a millimetre. Everything on one stud is the worst for it; the hub then pushes the arm the other way. The posts are one M8 at each end, drawn to 12 N·m
+    push = ring.pushed(tool_mount.hardest())
     top = D.HOLDER_FACE - D.TOOL_PLATE + D.HOLDER_WALL
     high = ring.BACK + D.RING / 2 - D.FLANGE - D.MOUNT_GAP         # the ring's middle, behind the tool face
-    out.append(("holder plate", "a stud bent by the lock ring", push * (D.HOLDER_FACE - high - top) / (math.pi * D.HOLDER_STUD ** 3 / 32), YIELD, "MPa"))
+    root, across = D.HOLDER_MOUTH[2], D.HOLDER_PLATE[1] - (D.MOUNT_AT + D.TOOL_LOBE + D.HOLDER_AIR)      # one of the plate's two arms, counted without its thin part under the recess
+    bent = 2 * push * (D.HOLDER_FACE - high - top)
+    out.append(("holder plate", "a stud bent by the lock ring, J6 pushing with all it has", bent / (math.pi * D.HOLDER_STUD ** 3 / 32), YIELD, "MPa"))
+    out.append(("holder plate", "its arm bent where that stud stands", bent / (across * (D.HOLDER_FLOOR + D.HOLDER_WALL) ** 2 / 6), YIELD, "MPa"))
+    out.append(("holder plate", "the floor of its recess, the arm coming down on the tool", PRESSES / 2 * (D.TOOL_LOBE + D.HOLDER_AIR) / (2 * D.TOOL_LOBE * D.HOLDER_FLOOR ** 2 / 6), YIELD, "MPa"))
     # the 48 V die while a tool slides in: the arm sinks until its brakes hold, and J6's bracket lands on the front end of one of the plate's two arms
-    root, across = D.HOLDER_MOUTH[2], D.HOLDER_PLATE[1] - (D.MOUNT_AT + D.TOOL_LOBE + D.HOLDER_AIR)      # the arm counted without its thin part under the recess
     out.append(("holder plate", "one of its arms, the wrist landing on it as the 48 V die", WRIST_LANDS * (LANDS_AT[1] - root) / (across * (D.HOLDER_FLOOR + D.HOLDER_WALL) ** 2 / 6), YIELD, "MPa"))
     for post, places in (("holder post", D.HOLDER_POSTS), ("probe post", D.PROBE_POSTS)):
         out.append((post, "its end tipping over, the same", NEAR_POST * WRIST_LANDS * (LANDS_AT[1] - places[0][1]) / 1000, f8 * D.HOLDER_POST / 2000, "N·m"))
     for post, places, face, foot in (("holder post", D.HOLDER_POSTS, D.HOLDER_FACE, D.HOLDER_FOOT[4]), ("probe post", D.PROBE_POSTS, D.PROBE_HOLDER_FACE, D.BASE_PLATE[2])):
         apart, tall = places[1][0] - places[0][0], face - D.TOOL_PLATE - D.HOLDER_FLOOR - foot
         out.append((post, "its end lifting at one edge, both lever ends pushing alike", push * D.HOLDER_STUDS[0] / apart * tall / 2000, f8 * D.HOLDER_POST / 8000, "N·m"))
-        out.append((post, "its foot tipping over, one lever end pushing alone", push / 2 * (face - high - foot) / 1000, f8 * D.HOLDER_POST / 2000, "N·m"))
+        out.append((post, "its end tipping over, the same as it comes, all at once", push * D.HOLDER_STUDS[0] / apart * tall / 1000, f8 * D.HOLDER_POST / 2000, "N·m"))
+        out.append((post, "its end tipping over, the same, and the arm still pressing down", push * D.HOLDER_STUDS[0] / apart * tall / 1000 + PRESSES / 2 * max(abs(y) for _, y in places) / 1000, f8 * D.HOLDER_POST / 2000, "N·m"))
 
     # --- the parts that lie on an output's plain face, without a rim (docs/mechanics.md): only the screws' clamping passes the tilt on.
     # The face is taken as a full disc, which lifts sooner than the ring it is

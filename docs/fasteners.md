@@ -1,6 +1,6 @@
 # Fasteners and small parts: the review
 
-**Done on every part of our own metal (owner, 2026-12-24).** Open: the tools' screws, and the camera yoke's.
+**Done on every part of our own metal (owner, 2026-12-24), the camera yoke among them since 2026-12-26.** Open: the tools' screws.
 When a point is decided, it goes into the drawing, the BOM and [`mechanics.md`](mechanics.md). When all are, this page is deleted.
 
 ## What the owner asks
@@ -31,7 +31,7 @@ A thread holds but does not locate: there is about 0.2 mm of play round a screw.
 
 ## Washers
 
-One kind, wide M3. Three lie under the screws that stop the tool mount's lock ring, whose slots are wider than those screws' heads. Two lie under each tool's earth lug screw: there the usual M3 x 10 would otherwise come out behind and touch the flange.
+One kind, wide M3. Three lie under the screws that stop the tool mount's lock ring, whose slots are wider than those screws' heads. Two lie under each tool's earth lug screw: there the usual M3 x 10 would otherwise come out behind and touch the flange. Three lie under the camera yoke's screws, whose slots are 4.4 wide. One is a gauge as well, for the lock's switch.
 
 ## Where the design trusts a printed part's position
 
@@ -73,6 +73,8 @@ have spared the size, but they hold a board loosely, and a camera must not move 
 
 The trunk's two terminals on the forearm board take M4 x 6 instead (2026-12-26), the arm's only M4 cap screws. They are one kind more on purpose: no M3 lug goes over an M4 screw, so no other wire can end up on the trunk's terminals.
 
+The lock's switch has the arm's only two M2, M2 x 6 (2026-12-26): its own two holes take no other. They hold it to a small milled bridge, in place of glue: a switch that is glued in cannot be set again.
+
 New with the tool mount: shoulder screws Ø5 x 10 with an M4 thread, three in every tool plate. They are the only special screws. The part around them could not change instead: the ring pulls at
 their heads, and only a shoulder sets a head's height closely.
 
@@ -80,7 +82,7 @@ Gone from the shoulder bracket (2026-12-24):
 
 - the two pressed pins of the shoulder's stops: M8 x 25 from behind, the rings on their thread
 - the twelve M3 x 12 that hold the shoulder joint: M3 x 10, their heads sunk 2 mm
-- the camera yoke's pin and its two M3 x 16: M3 x 10, further apart
+- the camera yoke's pin and its two M3 x 16: M3 x 25, further apart, and an M3 x 20 beside the bracket
 
 Gone from the base (2026-12-24):
 
@@ -114,7 +116,11 @@ A screw in a post's end also turns the post. Tightened to 12 N·m, 5 to 8 N·m o
 | The base's four, Ø34 | their upper ends, flat on two sides, 22 mm across, stand in a groove 22.4 wide and 3 deep, straight across each corner of the top plate's underside. So the posts go onto the top plate first. Of each flat 15 mm stay free below the plate, for a 22 mm spanner | no tool and no third hand. A groove along the plate's side leaves too thin a lip, as the plate's corner is as round as the post |
 | The tool holders' four and the touch probe's two, Ø20 | two flats near the upper end, 17 mm across and 15 long, for a spanner | their plate ends 10 mm from the post's middle: outside a groove there would be too little metal, however it is cut. Near the foot, boards and cables are in the spanner's way at the touch probe's posts |
 
-`python CAD/posts.py` has the sums. The top plate's corner, bent by a post that turns in its groove with 42 N·m, sees 241 of 275 MPa. What that stands on:
+![The base's posts in their grooves, and a holder's post held by a spanner](pictures/round-posts.png)
+
+The camera yoke stands two more of the touch probe's posts under the shoulder's cameras. A spanner holds them as they are screwed to the yoke; after that this screw, glued and six times as tight, keeps them still under the cameras' heads.
+
+`python CAD/posts.py` has the sums, `python CAD/part_pictures.py` the picture. The top plate's corner, bent by a post that turns in its groove with 42 N·m, sees 241 of 275 MPa. What that stands on:
 
 - **The 42 N·m** are from Henkel's sheet for Loctite 243 (November 2020): what breaks a nut loose that nobody had tightened, 3 N·m for an M6, 26 for an M10, 44 for an M16. The highest of the three is taken, by area of thread, for an M8 glued along all of its 21 mm. The manual asks for glue on the screw's end only, which is a fraction of that.
 - **The sheet is for steel.** It gives nothing for aluminium.

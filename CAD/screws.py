@@ -20,6 +20,7 @@ SCREWS = [
     ("top plate to posts", "M8", 25, 13.0, 8.0, "base top", 9.0, 4, POSTS, (0, 0, -1)),
     ("shoulder bracket to base joint", "M3", 25, 5.5, 3.0, "shoulder bracket", 3.4, 14, ("J1", 31.0), (0, 0, -1)),
     ("shoulder's stops in the bracket", "M8", 25, 13.0, 8.0, "shoulder bracket", 9.0, 2, None, (0, 1, 0)),
+    ("camera posts to yoke", "M8", 25, 13.0, 8.0, "camera yoke", 9.0, 2, None, (0, 0, 1)),
     ("shoulder joint to bracket", "M3", 10, 5.5, 3.0, "shoulder bracket", 3.4, 12, ("J2", 42.0), (0, -1, 0)),
     ("upper arm to shoulder joint", "M3", 25, 5.5, 3.0, "upper arm", 3.4, 16, ("J2", 31.0), (0, -1, 0)),
     ("elbow's stop in the upper arm", "M8", 40, 13.0, 8.0, "upper arm", 9.0, 1, None, (0, -1, 0)),
@@ -34,13 +35,13 @@ SCREWS = [
     ("lock ring's stops", "M3", 10, 5.5, 3.0, "tool flange", 2.5, 3, ("J6", 34.0), (1, 0, 0)),
     ("tool flange to J6", "M3", 20, 5.5, 3.0, "tool flange", 3.4, 8, ("J6", 22.0), (-1, 0, 0)),
 ]
-# more M8, on parts that are not the arm's own metal: the tools' holders (CAD/rack/rack_fusion.py) and the mast's camera: length, how many in each, whether one stands for every tool or once
+# more M8, on parts that are not the arm's own metal: the tools' holders (CAD/rack/rack_fusion.py) and the cameras' printed heads: length, how many in each, whether one stands for every tool or once
 HOLDERS = {"tools' holders, plate and foot to the posts": (25, 4, True), "tools' holders to the bench": (50, 2, True), "touch probe's holder, plate to its posts": (25, 2, False),
-           "mast's camera head to the mast": (25, 1, False), "mast to its foot": (25, 1, False), "mast's foot to the bench": (50, 2, False)}
+           "camera heads to their posts": (25, 2, False), "mast's camera head to the mast": (25, 1, False), "mast to its foot": (25, 1, False), "mast's foot to the bench": (50, 2, False)}
 # what stands on wood or clamps plastic is tightened once more after the first weeks (arm/order.toml), so a key has to reach it on the finished arm too. By the names here, or of the
 # thing in mounts.py. True: the screw comes right out for it, to get its glue. AGAIN_BEFORE: not after weeks, but while the arm is put together, before this thing
 # comes, the first that gets in the way
-AGAIN = {"base to bench": True, "tools' holders to the bench": True, "mast's foot to the bench": True, "mast's camera head to the mast": False, "plug plate": False, "Jetson tray": False, "control board": False,
+AGAIN = {"base to bench": True, "tools' holders to the bench": True, "mast's foot to the bench": True, "mast's camera head to the mast": False, "camera heads to their posts": False, "plug plate": False, "Jetson tray": False, "control board": False,
          "converter": True}         # its heat pad gives
 AGAIN_BEFORE = {"converter": "wires, through the elbow joint"}
 SHORT = {"base turn's stop in the top plate": 10.0}       # mm in the thread, less than one and a half diameters: CAD/loads.py has the sum

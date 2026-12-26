@@ -1,6 +1,6 @@
 # How the skin is held, split, printed and cooled
 
-**Agreed by the owner, 2026-12-26.** The skin has its first shape ([`mechanics.md`](mechanics.md#the-skin)). This page settles what is behind it, one section at a time, and ends with what the metal waits for: [the list of threads](#threads-the-metal-needs). **Drawn like this so far: the base.** The other four follow one by one.
+**Agreed by the owner, 2026-12-26.** The skin has its first shape ([`mechanics.md`](mechanics.md#the-skin)). This page settles what is behind it, one section at a time, and ends with [the threads it has in the metal](#threads-the-metal-has-for-it). **Drawn like this so far: the base.** The other four follow one by one.
 
 **In short:**
 
@@ -37,7 +37,7 @@
 - **Split:** a large front piece with three sides and the top, and a small cover over the control board. In one piece it could never come off, as the arm stands on it. On the two slanted walls beside the opening the joint runs down at 45°: level, the front's rear corners would begin in the air as it is printed. So the cover has a blunt tongue on either side of the opening, seen from behind only.
 - **Held:** the front piece by four feet on the base plate, on ADR-008's threads at x 93, y ±19 and x 17, y ±95. The cover by four screws from behind, into inserts in the front piece. All eight M3 x 10.
 - **Off,** with the arm's base turned to -135°: the cover first, 50 mm backwards, then up. Behind it stands the touch probe's holder, and at most other angles a camera's bar or the upper arm is over it. Then the front piece forwards; its lights' and fan's plugs are pulled first.
-- **Top at 128.4 mm over the bench.** The camera yoke, the metal arch that carries the shoulder's two cameras, sweeps all the way round just above, its lowest bar at 130 mm. **The yoke is still an outline:** when it is drawn as a part, that bar stays at 130 mm or higher.
+- **Top at 128.4 mm over the bench.** The camera yoke, the metal arch that carries the shoulder's two cameras, sweeps all the way round just above, its underside at 130 mm.
 - **Stays open:** the back, for the control board; the lower rear corner on the open side, for the wires from the bench.
 - **Lights and fan:** two light pieces on each side, 42 and 108 mm over the bench, each on one M3 x 6 from inside, a ledge against turning. The fan between those on the upper arm's side, behind four slots. Air leaves round the turning shoulder and at the back.
 - **Cables:** ten small eyes for ties along the walls, one within 20 mm of each light's plug.
@@ -50,7 +50,7 @@
 **Drawn for the PHU20** (owner, 2026-12-26). If a PHU25 comes after all, this section is drawn again ([ADR-006](developments_plans/ADR-006-shoulder_motor/README.md)).
 
 - **One piece,** as today. Three screws from behind, through holes in its back wall, into the bracket's upright.
-- **Off:** straight up. Two things stand in the way today: the end of the upper stop's screw, which gets a pocket open downwards, and the camera yoke's upright, which gets a notch. The shell comes off before a shoulder camera's holder does.
+- **Off:** straight up. Two things stand in the way today: the end of the upper stop's screw, which gets a pocket open downwards, and the camera yoke, whose foot on the bracket's rear edge and whose tongue beside the upright get a notch each. The shell comes off before a shoulder camera's holder does.
 - **Lights:** four pieces fit on its sides, but with 6 mm for each plug where 12 are needed. The new shell has to be that much longer there.
 - **Fan:** at the back, blowing on the shoulder's motor, the warmest place of the arm.
 - **Key:** 90 mm deep through the shell's back wall, so the long one.
@@ -98,7 +98,7 @@ With a PHU25 the bar's round end and with it cap, band and frame grow at the sho
 - **No lights and no board here.** One place for a fan over J5's motor is kept, in the body's rear wall, as [`accuracy.md`](accuracy.md#heat) asks. The gap to the forearm behind it is 9 mm, through which it would draw its air.
 - **Printed:** the first half's three pieces flat, without support. The shell's two slanted walls lean a degree or two too far to print without support: they are drawn that much steeper.
 
-## Threads the metal needs
+## Threads the metal has for it
 
 M3, 8 mm deep; in wrist bracket 2 right through its 9 mm. Places in millimetres, with the arm in its zero pose.
 

@@ -1,6 +1,6 @@
 # ADR-008: spare mounting points in the metal
 
-**Status:** decided, 2026-12-26, by the master coordinator for the owner, who reviews it: the rule as proposed. Making and assembly has held each of the 40 places first proposed against the finished arm (owner, 2026-12-26): 33 stay and seven are left out, see "What the review left out". No part is changed yet: they are drawn in one pass over the metal, with the threads the skin needs. **Closed** when the threads are drawn on the parts below and have been through CAM with them.
+**Status:** decided, 2026-12-26, by the master coordinator for the owner, who reviews it: the rule as proposed. Making and assembly has held each of the 40 places first proposed against the finished arm (owner, 2026-12-26): 33 stay and seven are left out, see "What the review left out". **They are drawn** (2026-12-26), in one pass over the metal with the skin's threads and the camera yoke. **Closed** when the parts have been through CAM with them.
 
 **What started it (owner, 2026-12-26):** "A good design practise is to add some backup mounting points in case something went wrong, or we are planning to run upgrades in the future [...]. With some spare features we should at least be able to 3d print some fixtures before the new parts arrives."
 
@@ -35,7 +35,7 @@
 | Tool flange | full |
 | Tool plate | has the standard pattern for tools already, four M6 (ISO 9409-1-50-4-M6) |
 
-**The shoulder bracket's rear edge** is the one place left on that part. It is decided when the camera yoke is drawn as a part.
+**The shoulder bracket's rear edge** gets none: the camera yoke's foot, the T board's carrier, a wire clamp and the earth lug take all of it. Another camera or a fixture there can hang on the yoke's posts or its beam.
 
 **The tools' own plates** get the same rule when they are drawn, the one for two printheads first ([ADR-007](../ADR-007-hotend_feed/README.md)).
 
@@ -73,7 +73,7 @@ Asked of each place on the finished arm: nothing lies over it, a screw and its k
 | Forearm, the wires' side, x 468, z 151 | the earth lug sits between it and its partner |
 | Forearm, the wires' side, x 468, z 231 | it would run into the end wall's screw, which lies across it 4 mm down |
 
-Two on the base plate, x -97 and -59, y 133, stay because a camera's thin wire now runs along the plate's edge instead of over them. **When the threads are drawn, the review runs again.** **The forearm's four towards the upper arm moved 12 mm towards the elbow** when the skin's screws were laid out: at x 468 two of them would have run into the end wall's screws. The first review had looked at what lies over a thread and not at what lies in the metal. All 33 have been held against that too, and the four at their new places once more against the finished arm. Which piece of the skin comes off for a thread: [`docs/skin.md`](../../skin.md#spare-threads-under-the-skin).
+Two on the base plate, x -97 and -59, y 133, stay because a camera's thin wire now runs along the plate's edge instead of over them. The review ran again on the drawn parts, with the same result. Over one, x -59 and y -95, two thin camera wires now run; they are loose there and move aside. **The forearm's four towards the upper arm moved 12 mm towards the elbow** when the skin's screws were laid out: at x 468 two of them would have run into the end wall's screws. The first review had looked at what lies over a thread and not at what lies in the metal. All 33 have been held against that too, and the four at their new places once more against the finished arm. Which piece of the skin comes off for a thread: [`docs/skin.md`](../../skin.md#spare-threads-under-the-skin).
 
 ## What follows
 

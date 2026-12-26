@@ -63,7 +63,6 @@ TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater, lower", "nozzle"), (
             *(("cable tie, gripper motor's plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")),
             ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"), ("wire saddle, shoulder bracket, tail", "wire strap, shoulder bracket"),     # the strap presses on it
             ("tool plate", "pad board"),            # it lies in a recess that the plate's outline does not show
-            *((f"shoulder camera, {s}, neck", f"camera yoke, post, {s}") for s in ("open side", "upper arm's side")),
             ("camera, wired, room for a board behind it", "camera, wired, USB plug, the other way")]          # with that board there is no USB
 
 
@@ -118,9 +117,11 @@ def holder_screws():
     at = dict(feet())["mast"]
     add("mast to its foot", at, [dims.MAST_HOLE], dims.POST_HEAD_SINK, 1)
     add("mast's foot to the bench", at, dims.HOLDER_BOLTS, thick, -1)
-    head = next(s for s in bought_items.shapes() if s["name"] == "fixed camera, head")
-    hole = next(h for h in solids.Probe(solids.own_board(head)).rounds() if h["whole"] and abs(2 * h["r"] - dims.POST_SCREW_HOLE) < .05)
-    out["mast's camera head to the mast"].append((hole["at"] + [0, 0, hole["height"] / 2], np.array([0.0, 0.0, -1.0])))
+    for head in bought_items.shapes():
+        if head.get("printed", "").startswith("camera head") and head["name"].endswith(", head"):
+            hole = next(h for h in solids.Probe(solids.own_board(head)).rounds() if h["whole"] and abs(2 * h["r"] - dims.POST_SCREW_HOLE) < .05)
+            name = "mast's camera head to the mast" if head["on"] == "bench" else "camera heads to their posts"
+            out[name].append((hole["at"] + [0, 0, hole["height"] / 2], np.array([0.0, 0.0, -1.0])))
     return out
 
 

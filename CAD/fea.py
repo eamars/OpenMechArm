@@ -170,15 +170,19 @@ def rigid(x, centre):
     return t
 
 
-def solve(x, tets, held, moved, centre):
-    """Compliance (6 x 6, N and N.mm in, mm and rad out) and each unit load's node movements."""
+def stiffness(x, tets, share=1.0):
+    """The body's stiffness, N per mm; and the strain matrices, their weights and the metal's elasticity. `share` = each element's part of that elasticity, for a softer stuff."""
     b, w = b_matrices(x, tets)
     d = elasticity()
-    ke = np.einsum("egji,jk,egkl,eg->eil", b, d, b, w, optimize=True)
+    ke = np.einsum("egji,jk,egkl,eg->eil", b, d, b, w * np.reshape(share, (-1, 1)), optimize=True)
     dof = (3 * tets[:, :, None] + np.arange(3)).reshape(len(tets), 30).astype(np.int32)
     rows, cols = np.repeat(dof, 30, 1).ravel(), np.tile(dof, (1, 30)).ravel()
-    k = sp.csr_matrix((ke.ravel(), (rows, cols)), shape=(3 * len(x),) * 2)
-    del ke, rows, cols
+    return sp.csr_matrix((ke.ravel(), (rows, cols)), shape=(3 * len(x),) * 2), b, w, d
+
+
+def solve(x, tets, held, moved, centre):
+    """Compliance (6 x 6, N and N.mm in, mm and rad out) and each unit load's node movements."""
+    k, b, w, d = stiffness(x, tets)
     fixed = np.zeros(3 * len(x), bool)
     fixed[(3 * held[:, None] + np.arange(3)).ravel()] = True
     tied = np.zeros(3 * len(x), bool)
@@ -281,7 +285,8 @@ def inputs():
 def left_out():
     """Metal that is neither bent here nor said to be summed elsewhere."""
     left = looked.Looked("bent under its loads", [s for s in looked.steps() if not s.startswith("skin/")], {
-        "wrist/lock-ring.step": "CAD/ring.py", "wrist/tool-plate.step": "CAD/tool_mount.py", "rack/*": "CAD/loads.py: the holders carry a waiting tool"})
+        "wrist/lock-ring.step": "CAD/ring.py", "shoulder/camera-yoke.step": "CAD/camera_yoke.py", "wrist/switch-bridge.step": "it carries a switch of one gram",
+        "wrist/tool-plate.step": "CAD/tool_mount.py", "rack/*": "CAD/loads.py: the holders carry a waiting tool"})
     left.at(*BENT)
     return left.missing()
 

@@ -23,7 +23,7 @@ Where two parts of the lock touch: how hard they press, how they wear over the y
 |---|---|---|---|
 | **The latch wore unseen** (5). It is a step of 0.2 mm, it was in soft steel, and the harder screw heads cross it twice in each change | **a lock ring of 42CrMo4, bought quenched and tempered, and nitrocarburised after milling:** a salt bath that leaves a hard black skin | the skin is harder than the heads, so the wear goes to the heads, which are cheap and changed with a key. Half the latch lasts x9 at the middle estimate | a dearer steel, slower to mill, and one more step at the shop. Nothing is cut after it |
 | **A hard knock could bend the ring** (23) at the most J6 stands, 42 N·m, and nothing would have told the arm | the same steel yields at 750 MPa | x2.0 instead of x0.88 | none beyond the line above |
-| **"Shut" from the switch did not mean latched** | **the ring's seats 1.2° longer, and the step the switch feels 1° earlier** | the switch says "shut" when 3° are left at most, and from 3.5° on the heads are in their seats. No second switch, no wire | the switch is set by hand with the ring pushed outwards on its side, or a latched ring may read as open |
+| **"Shut" from the switch did not mean latched** | **the ring's seats longer, their edges turned by 6° so that a head's two sides leave together, and the switch on a bridge that is set with a key** | the switch says "shut" when 1.5 to 3.1° are left, and by then the heads are in their seats, but for one lock in 1,400. No second switch, no wire | the switch is set again, with an 8 mm key, a washer and a meter, whenever the flange or the switch was off |
 | **The locked ring stopped against the tool's screws** (11, 13), whose narrow seat in the tool plate is near its limit from tightening alone | **the ring stops on the spring posts** at both ends | J6's push no longer reaches the screws | nothing |
 | **A tool may jam in its holder** (15, 16). In the simulator nearly every change goes well up to a friction of 0.4, many stop at 0.6 and all at 1.0. Bare aluminium on itself has 1 and more by the handbook. The tool stays held each time | **a dry film of PTFE from a can** on the recess | such films are said to have 0.1 to 0.2; not looked up, so the fourth test decides | somebody has to renew it. If that is a nuisance: the holder's plate hard anodised with PTFE in it, or milled from POM, a slippery plastic, 25 times softer and so thicker |
 | **A holder off its place both ways** brought a lever end down on a stud; one 1 mm too low let it slip over | each stud 0.55 mm further to the side, and 1 mm higher | 1 mm off and 0.8° turned at once, just, and 1 mm too low, by sum | the ring passes 1.2 mm over the studs, not 2.2 |
@@ -33,7 +33,7 @@ Where two parts of the lock touch: how hard they press, how they wear over the y
 **The gold on the pads may wear through** (19), and nothing is changed there. They have hard gold already: by the handbook 540 to 740 changes of the 10,000 one tool sees ([its page](../Hardware/boards/pad-board/README.md)). A drop of contact lubricant would make that up to ten times as many. But a tool in its holder lies with its pads open and face up, and powder would stick to the lubricant. So the pads stay dry.
 What decides is a look with a loupe after 100, 300 and 1,000 takings, the second test below.
 
-**If a shop has no such bath:** the same steel without the skin. The ring is then as strong, and black no longer. What is lost is the latch: the heads are the harder side again, half of the 0.2 mm lasts x4 at the middle estimate instead of x9 and x0.4 at the worst instead of x0.9, and a worn ring means the flange off J6. The grease matters more, and the ridge's bright land is looked at once a year.
+**If a shop has no such bath,** the same skin made in gas does as well, and more shops have it. **If neither can be had:** the same steel without the skin, and two rings are ordered, as it then wears. The ring is then as strong, and black no longer. What is lost is the latch: the heads are the harder side again, half of the 0.2 mm lasts x4 at the middle estimate instead of x9 and x0.4 at the worst instead of x0.9, and a worn ring means the flange off J6. The grease matters more, and the ridge's bright land is looked at once a year.
 
 **Tried and dropped:** seats 2° longer, where the ramp runs into the keyhole and one lock in eight would not let the heads in; and a flat on the latch's ridge, which makes the ramp too steep.
 
@@ -55,16 +55,16 @@ Loads and stresses stand in this order: at rest or in use, the most in a change,
 | 6 | head in its seat | ring | 154, 193, 509 N | 14, 17, 45 of 750 MPa | lasts | – |
 | 7 | spring on the ring | spring | 122 to 159, 199 N | beds in by less than 0.001 mm | lasts greased: 0.03 mm off the spring's rim. Dry 0.3 | – |
 | 8 | springs on post and wall | flange | 10 to 30 N sideways | sinks by less than 0.001 mm | lasts greased | J6's torque turns ragged |
-| 9 | ring's bore on the hub | flange | 0, 100, 210 N | 21 of 492 MPa | lasts greased: 0.02 mm. Dry 0.17 | nobody |
+| 9 | ring's bore on the hub | flange | 0, 330, 465 N | 31 of 492 MPa | lasts greased: 0.02 mm. Dry 0.17 | nobody |
 | 10 | ring's stop, open: the posts | flange | up to 605 N on three | 216, one alone 374, of 492 MPa | lasts | – |
 | 11 | ring's stop, locked: the same posts | flange | the same | the same | lasts | – |
 | 12 | open ring on its washers | washer | 122 N | 10 MPa | lasts | – |
 | 13 | **shoulder screw on the tool plate** | tool plate | 1,875 N from tightening | 265 from tightening, 350 as the head is dragged over the ridge, of 386 MPa | **not shown:** by sum it holds, x1.1, but the screw may lose its pull as its seat settles | nobody |
-| 14 | lever end on a stud | stud | 57, 210, 465 N | 409, 782, 1,165 of 932 MPa | lasts. A flat on the stud, 1 mm wide | seen from outside |
+| 14 | lever end on a stud | stud | 230 at every turn's end, 465 N | 820, 1,165 of 932 MPa | lasts. A flat on the stud, 1 mm wide | seen from outside |
 | 15 | **tool on the recess's floor** | both aluminium | 10 to 30 N | under 1 MPa | **not shown:** it may jam, and its dust lies under balls and pads | the arm, at the change |
 | 16 | **lobes on the recess's wall** | both aluminium | 0, 160 N with the holder 1 mm off | 564 of 492 MPa | **not shown,** as 15 | the arm, at the change |
 | 17 | head in the mouth of its way | flange | 0, 90 N | scores the bevel | lasts | seen |
-| 18 | what lands on the holder in a fault | both aluminium | 210, 420, 600 N | a nick of under 1 mm² | – | the fault is noticed, the nick only by looking |
+| 18 | what lands on the holder in a fault | both aluminium | 380, 420, 600 N | a nick of under 1 mm² | – | the fault is noticed, the nick only by looking |
 | 19 | **spring pins on the gold pads** | the pads | 1.2 N | 903 MPa on a spot of 0.04 mm | **not shown** | the tool's resistor reads unsteady |
 | 20 | spring pin in its sleeve | – | 0.3 to 1.2 N | – | **not sure:** its maker's million strokes are straight ones; here it is also pushed sideways | as 19 |
 | 21 | switch's lever on the ring's bore | the lever | 0.8 N | – | lasts on a milled, greased bore | the arm, at the next change |
@@ -74,8 +74,10 @@ Loads and stresses stand in this order: at rest or in use, the most in a change,
 ## Hard hits
 
 - **A knock on the tool.** From about 7 N·m a ball begins to lift. At 17 N·m everything holds, the ring with x2.8. At 42 N·m, the most J6's bearing stands, the ring holds with x2.0, and balls and rollers settle by about 0.001 mm. The lock stays shut.
-- **The arm comes down on a holder that is full or off its place:** 210 N at most. A nick; the arm notices and stops.
+- **The arm comes down on a holder that is full or off its place:** 380 N at most, straight down. A nick; the arm notices and stops.
 - **The 48 V die as a tool slides in:** over its place the tool lands with up to 420 N, a press that the lock's ring and screws do not feel. A little earlier the wrist lands on the holder's plate with 500 to 600 N. Nothing of that goes through the lock, but the base joint's bearing is a fifth over its limit for some hundredths of a second.
+- **J6 pushes with all it has at the end of the ring's way,** in every change: 465 N at the studs, both together, and twice that for a moment as it comes. That is J6's limit in `arm/arm.toml` with a gear that loses 10 %, over the ring's lever (`hardest()` in `CAD/tool_mount.py`, `pushed()` in `CAD/ring.py`). The simulator has 17 N·m there for as long as it pushes and 28 to 32 for a millisecond, against 21 and 41 counted here. The holder's plate stands it x2.3 and more, its posts x1.8 with the arm pressing down as well; at that moment a post's end may lift at one edge, and it closes again (`CAD/loads.py`).
+- **How hard the arm presses down on a waiting tool** is another load, and is counted by itself: 380 N, the simulator's highest with a holder 1.5 mm off its place (`PRESSES` in `CAD/loads.py`).
 - **The ring jams and J6 pushes with all it has:** the studs take it, with a flat of 0.2 mm. If it jams at a screw's head, that screw bends.
 - **A tool dropped from 0.3 m onto a screw's head** bends the screw or sinks its seat. After any fall: the three heads' heights with a calliper, a new screw where one leans, the tip measured again.
 - **A grain under a ball:** up to 0.3 mm thick the lock shuts over it, and the tip is up to 0.5 mm off. A soft one leaves no mark, sand leaves pits. So oil on the balls, not grease.

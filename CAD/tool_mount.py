@@ -12,6 +12,7 @@ The contacts are taken without friction, which would only help. Nothing here has
 
 from __future__ import annotations
 
+import functools
 import math
 import os
 import sys
@@ -20,6 +21,7 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
+from scipy.interpolate import RegularGridInterpolator
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [p for p in (str(HERE), str(HERE.parent / "arm")) if p not in sys.path]
@@ -38,8 +40,19 @@ STEP, RAMP = (math.degrees(math.atan2(up, along)) for up, along in ((D.RING_SEAT
 #                                 degrees: what the heads climb out of their seats as the ring opens, and up the ramp as it shuts
 SLOPE = max(STEP, RAMP)         # the steepest thing on the ring: what a sum takes that does not ask which way it turns
 RATED = 4.2                     # GPa a ball bearing's balls may press at rest (ISO 76)
-SWITCH = (1.3, -2.5, 0.5)       # the small switch under the ring: radius of its lever's round end, mm; the angle at which that stands; mm it has to come back until it clicks open (assumed)
-SWITCH_SET = (0.15, 0.45)       # mm past its click that the switch may end up as it is set by hand: 0.3 is asked, with the locked ring pushed outwards on that side (arm/order.toml)
+SWITCH = (1.3, -4.25, 0.2)      # the small switch under the ring (Omron D2F-01L3, its sheet's page 4): radius of its lever's round end, mm; how far that stands to the side of the
+                                # switch's middle as it clicks, towards smaller angles; and how much it goes back towards the middle for each mm it comes out
+CLICKS_BACK = (0.15, 0.45)      # mm it comes out until it clicks open: the least assumed, the most from its sheet
+PROVEN, READS = (1.2, 3.1), 0.15        # degrees from locked at which the switch has to say shut, as the arm reads it at every tool it takes, and how well it reads. The first three say
+                                # whether it was set right (docs/tool-change.md)
+KEY = 8.0                       # mm: the hex key between a lever end and the rest beside it, with which the switch is set (arm/order.toml). With it the switch has to say shut
+WASHER, WASHERS = 0.8, 0.1      # mm: a wide M3 washer laid beside the key, and how much its thickness varies (DIN 9021). With both the switch has to say open
+DRAGGED = (0.0, 0.9)            # mm that the lever comes further out as the bridge's screw is tightened and turns it: from not at all to as far as the bay lets it
+TRIES = 6                       # so often it is set again until both are right
+RING_AIR = (0.10, 0.175)        # mm to each side between the ring and its hub, as made: CAD/dims.py, at RING_BORE
+SET_OFF = dict(side=0.15, key=0.10, push=0.06, slip=0.05, click=0.02, lever=0.30)      # mm that may be off as the switch is set: lever end and rest; the key; how hard it is squeezed (one way);
+                                # how exactly the bridge is pushed; where the switch clicks from one time to the next; and its lever's end to the side (all assumed)
+SEAT_OFF = 0.1                  # mm that a seat may lie off along the ring, and a head on the tool plate
 RING_YIELD = 750.0              # MPa, 42CrMo4 bought quenched and tempered, the ring's: EN 10083-3's figure for 16 to 40 mm, from memory; thinner plate has more
 # What the drawings ask, mm, each to both sides (docs/accuracy.md), and what is bought
 EXACT = 0.05                    # the flange's wall, its posts' length, the pins' pockets (deep, wide), the ball holes' depth, the ring's seats
@@ -120,36 +133,106 @@ def turning(pull, rub, slope=SLOPE):
     return 3 * pull * D.MOUNT_AT / 1000 * (math.tan(math.radians(slope) + math.atan(rub)) + rub)
 
 
-def lever(opened, off):
-    """mm the lever of the switch stands further out than on the ring's round bore, with the ring this many degrees open and off its middle by so many mm: + pushes the lever in."""
-    (tip, at, _), (first, r, wide), bore = SWITCH, D.RING_PRESSES, D.RING_BORE / 2
-    rim, edge = np.radians(np.linspace(-90, 90, 181)), math.radians(first - opened - at)       # where the wide part of the bore begins, seen from the lever
+def lever(opened, off, side=0.0):
+    """mm the lever of the switch stands further out than on the ring's round bore, with the ring this many degrees open and off its middle by so many mm: + pushes the lever in; its own
+    end off to the side by so many mm. In the switch's frame: out along its angle, and to the side."""
+    (tip, beside, sways), (first, r, wide), bore = SWITCH, D.RING_PRESSES, D.RING_BORE / 2
+    rim, edge = np.radians(np.linspace(-100, 100, 201)), math.radians(first - opened - D.SWITCH_AT)     # where the wide part of the bore begins
     middle, end = (r - wide / 2) * np.array([math.cos(edge), math.sin(edge)]), wide / 2 + 1e-9
+    shut = math.sqrt((bore - tip) ** 2 - beside ** 2)
 
     def fits(out):
-        x, y = out + tip * np.cos(rim) + off, tip * np.sin(rim)
+        x, y = shut + out + off + tip * np.cos(rim), beside + side + sways * (out - 0.5) + tip * np.sin(rim)
         far = np.hypot(x, y)
         return ((far <= bore + 1e-9) | (np.hypot(x - middle[0], y - middle[1]) <= end) | ((np.arctan2(y, x) >= edge) & (far <= r + 1e-9))).all()
-    low, high = bore - tip - 2, r
+    low, high = -2.0, r - bore + 1.0
     for _ in range(30):
         low, high = ((low + high) / 2, high) if fits((low + high) / 2) else (low, (low + high) / 2)
-    return low - (bore - tip)
+    return low
+
+
+def set_at(washer=0.0):
+    """Degrees from locked at which the key holds the ring: lever end and rest are both round there."""
+    a, b = D.RING_LEVER[0] - D.RING_LEVER[1] / 2, D.REST[0] - D.REST[1] / 2
+    return math.degrees(math.acos((a * a + b * b - (KEY + washer + (D.RING_LEVER[1] + D.REST[1]) / 2) ** 2) / (2 * a * b))) - (D.RESTS[0] - D.RING_LEVERS[0])
+
+
+def leaves(out, along, edge=None):
+    """Degrees from locked at which a head's rim meets the edge of its seat and begins to climb: for each head that stands so far off its place, outwards and along the ring's way, mm."""
+    turn, edge = math.radians(D.RING_SEAT_TILT), D.RING_WAY[0] if edge is None else edge
+    rim = np.radians(np.arange(30, 151, 1.0))
+    x, y = D.STUD_HEAD / 2 * np.cos(rim), D.STUD_HEAD / 2 * np.sin(rim)
+    low, high = np.zeros(len(out)), np.full(len(out), 8.0)
+    for _ in range(13):
+        middle = (low + high) / 2
+        a = np.radians(middle)
+        px, py = (D.MOUNT_AT * np.cos(a) + out)[:, None] + x, (D.MOUNT_AT * np.sin(a) + along)[:, None] + y
+        over = -px * math.sin(turn) + py * math.cos(turn) > edge - D.MOUNT_AT * turn               # past the edge, and beside the neck's slot, where the ring has metal
+        meets = (over & (abs(np.hypot(px, py) - D.MOUNT_AT) > D.RING_NECK / 2)).any(1)
+        low, high = np.where(meets, low, middle), np.where(meets, middle, high)
+    return low
+
+
+@functools.lru_cache
+def latch(count=20_000):
+    """Switches set by key and washer, everything somewhere inside its tolerance and the ring anywhere on its hub, mostly against it: which of them pass the arm's first three readings, and of one
+    more lock with each: degrees from locked at which it tells the ring shut; at which the first head leaves its seat; at which it tells the ring open; how many mm past its click a
+    locked ring holds it; and how many mm further than it needs an open one lets it out."""
+    luck = np.random.default_rng(1)
+    off = lambda by: luck.uniform(-by, by, count)
+    by, air = SET_OFF, luck.uniform(*RING_AIR, count)
+    ways, offs, sides, beside = np.arange(-1, 14, 0.1), np.linspace(-0.2, 0.2, 5), np.linspace(-0.3, 0.3, 5), off(by["lever"])
+    table = RegularGridInterpolator((ways, offs, sides), np.array([[[lever(a, o, b) for b in sides] for o in offs] for a in ways]))
+    out = lambda at, lies: table(np.column_stack([np.clip(at, ways[0], ways[-1]), np.clip(lies, -0.2, 0.2), beside]))        # lever(), read from its table
+
+    def lies():                                              # where the ring's middle is: three in ten lie free
+        far = np.where(luck.uniform(0, 1, count) < .7, air, air * np.sqrt(luck.uniform(0, 1, count)))
+        way = luck.uniform(0, 2 * np.pi, count)
+        return lambda angle: far * np.cos(way - math.radians(angle))
+
+    def clicks(level, there):
+        low, high = np.full(count, ways[0]), np.full(count, ways[-1])
+        for _ in range(13):
+            middle = (low + high) / 2
+            pressed = out(middle, there) <= level
+            low, high = np.where(pressed, middle, low), np.where(pressed, high, middle)
+        return low
+    # set: the ring lies as it likes, the key holds it by a lever end, whose way along the key counts, and the bridge's screw drags the switch along. Then key and washer say whether it is right
+    per, ends, key, washer = 1 / (D.RING_LEVER[0] - D.RING_LEVER[1] / 2), off(by["side"]), off(by["key"]), WASHER + off(WASHERS)
+
+    def gauged(more):
+        there = lies()
+        return out(set_at() + np.degrees((more + ends + key + luck.uniform(0, by["push"], count) - there(90 - set_at())) * per), there(D.SWITCH_AT)) + off(by["click"])
+    level, wrong = np.zeros(count), np.ones(count, bool)
+    for _ in range(TRIES):
+        level = np.where(wrong, gauged(0.0) + off(by["slip"]) + luck.uniform(*DRAGGED, count), level)
+        wrong &= ~((gauged(0.0) <= level) & (gauged(washer) > level))
+    back = luck.uniform(*CLICKS_BACK, count)
+    seats_off = [(off(SEAT_OFF), off(SEAT_OFF) + off(EXACT)) for _ in D.MOUNT_STUDS]
+
+    def lock():                                              # and used, the ring lying some other way each time
+        now, later = lies(), lies()
+        shut = clicks(level + off(by["click"]), now(D.SWITCH_AT))
+        seats = np.min([leaves(now(a) + there, now(a + 90) + along) for a, (there, along) in zip(D.MOUNT_STUDS, seats_off)], 0)
+        return shut, seats, clicks(level + back, later(D.SWITCH_AT)), level - out(np.zeros(count), now(D.SWITCH_AT)), out(np.full(count, ways[-1]), later(D.SWITCH_AT)) - level - back
+    passes = ~wrong
+    for _ in range(3):
+        shut, _, _, held_in, let_out = lock()
+        reads = shut + off(READS)
+        passes &= (reads > PROVEN[0]) & (reads < PROVEN[1]) & (held_in > 0) & (let_out > 0)
+    return passes, *lock()
 
 
 def switch_tells():
-    """Degrees from locked at which the switch tells the ring shut as it closes, earliest and latest, and tells it open as it opens: over every way the ring may lie on its hub
-    and the switch be set. A locked ring that reads as open is an error."""
-    play, ways = (D.RING_BORE - D.FLANGE_HUB) / 2, np.arange(0, 8, 0.05)
-    outs = {off: np.array([lever(a, off) for a in ways]) for off in (-play, 0.0, play)}
-    shut, opened = [], []
-    for by in SWITCH_SET:
-        clicks = outs[-play][0] + by
-        for out in outs.values():
-            shut.append(ways[np.argmax(out >= clicks)] if out[0] < clicks else -1.0)
-            opened.append(ways[np.argmax(out >= clicks + SWITCH[2])])
-    if min(shut) < 0:
-        raise ValueError("the switch may tell a locked ring open: CAD/dims.py, RING_PRESSES")
-    return min(shut), max(shut), min(opened), max(opened)
+    """Degrees from locked at which a switch that the arm has proven tells the ring shut as it closes, earliest and latest, and tells it open as it opens: all but one lock in a hundred
+    at either end."""
+    passes, shut, _, opened, _, _ = latch()
+    return tuple(float(v) for v in (*np.percentile(shut[passes], (1, 99)), *np.percentile(opened[passes], (1, 99))))
+
+
+def climbs():
+    """Degrees from locked at which the first of the three heads begins to climb out of its seat as the ring opens: earliest and in the middle of what the tolerances give, and latest."""
+    return tuple(float(v) for v in np.percentile(latch()[2], (0.1, 50, 99.9)))
 
 
 def heights(bends, count=200_000):
@@ -171,6 +254,20 @@ def heights(bends, count=200_000):
             ("it touches them when bent: less pull", share(air < bends[0]), 5.0)]
 
 
+def told_wrong():
+    """How many switches do not pass as they are set, and of the locks with those that do, how many the switch tells wrong: in %."""
+    passes, shut, seats, _, held_in, let_out = latch()
+    share = lambda bad: 100 * float(bad[passes].mean())
+    return [("a switch is set by key and washer and does not pass the arm's proof", 100 * float((~passes).mean()), 15.0), ("proven: it says shut, a head is still out", share(shut > seats), 0.1),
+            ("proven: it says of a locked ring that it is open, lever worn 0.05", share(held_in < 0.05), 1.0), ("proven: it says of an open ring that it is shut", share(let_out < 0), 1.0)]
+
+
+def hardest(j6=None):
+    """N·m: the most that J6 turns the lock ring with, at its limit there and with a gear that loses only 10 %. At the end of the ring's way it pushes so hard in every change."""
+    j6 = j6 or next(j for j in sizing.load(HERE.parent / "arm" / "arm.toml", HERE.parent / "arm" / "joints.toml")[1] if j["name"] == "J6")
+    return sizing.STRONG_GEAR * j6["lock_torque"]
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     arm, joints, _ = sizing.load(HERE.parent / "arm" / "arm.toml", HERE.parent / "arm" / "joints.toml")
@@ -178,8 +275,8 @@ def main() -> int:
     now, low, high = spring(LOCKED), *(f * spring(LOCKED) for f in SPREAD)
     strong = SPREAD[1] * spring(RIDGE)
     still = [(lock_ring.LOCKED, strong), (lock_ring.RIDGE, strong), (lock_ring.PAST, strong), (lock_ring.LOCKED, now), (lock_ring.RIDGE, spring(RIDGE))]
-    most6 = sizing.STRONG_GEAR * j6["lock_torque"]           # N·m, if the gear loses only 10 %
-    turned = lock_ring.turnings(strong, SLOPE, RUB[1]) + lock_ring.jammed(strong, most6, RUB[1])
+    most6 = hardest(j6)
+    turned = lock_ring.turnings(strong, SLOPE, RUB[1]) + lock_ring.jammed(strong, most6, RUB[1]) + lock_ring.jammed(strong, 2 * most6, RUB[1])
     os.environ.setdefault("MKL_NUM_THREADS", "4")
     with ProcessPoolExecutor(4) as pool:
         found = list(pool.map(lock_ring.one, still + turned))
@@ -200,25 +297,26 @@ def main() -> int:
         print(f"A knock of {knock:.0f} N·m tips the tool over one ball: about {ball:.0f} N there, {hertz(ball / math.sqrt(2))[0]:.1f} GPa, and as much on one shoulder screw (M4 of class 12.9 stands 8500), "
               "if the lock ring did not bend. What it does to the ring: CAD/lock_contacts.py")
     first, shut, soon, late = switch_tells()
-    seats = math.degrees((D.RING_WAY[0] - math.sqrt(D.STUD_HEAD ** 2 - D.RING_NECK ** 2) / 2) / D.MOUNT_AT)         # degrees from locked at which a head begins to climb out of its seat
-    print(f"The switch under the ring tells it shut from {first:.1f} to {shut:.1f} degrees on, as it closes, and open from {soon:.1f} to {late:.1f}, as it opens: by how it was set and how the ring lies on its hub")
-    out = [("the switch tells the ring shut: are the heads in their seats by then?", shut, seats, "deg", 1.0),
-           ("a ball lifting: the heaviest tool, held level as the arm speeds up; weakest springs", quick * HOLDS, HOLDS * until_lift(low, **heavy), "N·m", 1.3),
+    seats = latch()[2]
+    print(f"The switch under the ring, set with the {KEY:g} mm key at {set_at():.1f} degrees and still open with a washer beside it at {set_at(WASHER):.1f}, tells it shut from {first:.1f} to {shut:.1f} degrees on, as it closes, and open from {soon:.1f} to {late:.1f}, as it opens: "
+          f"by how it was set and how the ring lies on its hub. The heads are in their seats from {np.percentile(seats, 0.1):.1f} to {np.percentile(seats, 99.9):.1f}")
+    out = [("a ball lifting: the heaviest tool, held level as the arm speeds up; weakest springs", quick * HOLDS, HOLDS * until_lift(low, **heavy), "N·m", 1.3),
            ("a ball lifting: J6 twisting at its drive's limit, its gear losing only 10 %, no tool's weight; weakest springs", sizing.STRONG_GEAR * j6["torque_limit"], until_lift(low, twist=1.0), "N·m", 1.0),
            ("a ball pressing its pin, heaviest tool, strongest springs", hertz(most(high, **heavy))[0], RATED, "GPa", 1.0),
            (f"opening the ring by J6, its gear losing {100 * LOSES:.0f} %, most friction, strongest springs", turning(SPREAD[1] * spring(RIDGE), RUB[1], STEP), (1 - LOSES) / sizing.BEST_GEAR * most6, "N·m", 1.5),
            ("the same, before J6 pushes so hard that it takes it for the end of the ring's way", turning(SPREAD[1] * spring(RIDGE), RUB[1], STEP), ENDS * (1 - LOSES) / sizing.BEST_GEAR * most6, "N·m", 1.2),
            ("shutting it, up the top of the ramps, before J6 takes that for the end", turning(SPREAD[1] * spring(RIDGE), RUB[1], RAMP), ENDS * (1 - LOSES) / sizing.BEST_GEAR * most6, "N·m", 1.2),
            ("the ring bent between springs and screws, strongest springs", max(mpa for mpa, _ in found[:3]), RING_YIELD, "MPa", 1.5),
-           (f"the same, and a holder's studs turn it with {lock_ring.studs(strong, SLOPE, RUB[1])[0]:.0f} N, at worst on one lever end alone", max(mpa for mpa, _ in found[5:11]), RING_YIELD, "MPa", 1.5),
-           (f"the ring jammed, J6 pushing with {most6:.0f} N·m, its gear losing only 10 %", max(mpa for mpa, _ in found[11:]), RING_YIELD, "MPa", 1.0)]
+           (f"the same, and a holder's studs turn it over the edge with {lock_ring.studs(strong, SLOPE, RUB[1])[0]:.0f} N, at worst on one lever end alone", max(mpa for mpa, _ in found[5:11]), RING_YIELD, "MPa", 1.5),
+           (f"at the end of its way or jammed, J6 pushing with all it has, {lock_ring.pushed(most6):.0f} N at the studs", max(mpa for mpa, _ in found[11:23]), RING_YIELD, "MPa", 1.5),
+           ("the same as it comes, all at once: counted twice", max(mpa for mpa, _ in found[23:]), RING_YIELD, "MPa", 1.3)]
     print("\nOf mounts made as the drawings ask, with shoulder screws of the usual tolerance:")
     bad = 0
     bends = [float(np.mean(at_springs)) for _, at_springs in found[3:5]]
     print(f"  (the springs bend the ring back by {bends[0]:.2f} mm locked, {bends[1]:.2f} on the ridge)")
-    for what, part, most_ in heights(bends):
+    for what, part, most_ in heights(bends) + told_wrong():
         bad += part > most_
-        print(f"  {'pass' if part <= most_ else 'FAIL'}  {what:<52} {part:4.1f} %, at most {most_:g} asked")
+        print(f"  {'pass' if part <= most_ else 'FAIL'}  {what:<52} {part:5.2f} %, at most {most_:g} asked")
     print()
     for what, asked, stands, unit, wanted in out:
         ok = stands / asked >= wanted

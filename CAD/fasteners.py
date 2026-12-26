@@ -33,8 +33,8 @@ from screws import HEAD_HIGH, HOLDERS, SCREWS, STEEL, weight
 
 SOLD = [5, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40]        # lengths, mm
 HEADS = {5.5: "cap", 7.0: "cap", 10.0: "cap", 13.0: "cap"}      # by head Ø, as in screws.py: socket head cap screws throughout
-SETTLED = ("converter", "T board carrier", "wire clamp, shoulder bracket's foot", "wire clamp, base", "wire strap", "elbow bridge", "wire clamp, forearm", "wire clamp, post", "wire clamp, wrist bracket 1", "base camera post", "camera bracket", "plug plate")        # things whose real size is in arm/bought.toml; every other small screw is a first value
-UNDER_HEAD = {"wire clamp": 4.0, "wire strap, shoulder bracket": 4.0, "wire strap, wrist bracket 1": 2.0, "trunk T": 4.0, "earth lug": 0.8, "camera yoke": 4.0, "T board carrier": 4.0, "control board, standoff": 11.6}      # mm under the head where the outline says more (assumed)
+SETTLED = ("converter", "T board carrier", "wire clamp, shoulder bracket's foot", "wire clamp, base", "wire strap", "elbow bridge", "wire clamp, forearm", "wire clamp, post", "wire clamp, wrist bracket 1", "base camera post", "camera bracket", "camera yoke", "plug plate")        # things whose real size is in arm/bought.toml; every other small screw is a first value
+UNDER_HEAD = {"wire clamp": 4.0, "wire strap, shoulder bracket": 4.0, "wire strap, wrist bracket 1": 2.0, "trunk T": 4.0, "earth lug": 0.8, "T board carrier": 4.0, "control board, standoff": 11.6}      # mm under the head where the outline says more (assumed)
 THROUGH = ("control board, standoff",)     # under these heads lies also the board that stands on it: 1.6 more than the thing itself is high
 OTHERS = [           # screws of neither list: (size, length, how many in each, what for, the things of arm/bought.toml that take so many each)
     ("M3", 10, 2, "T boards at shoulder and elbow, into their printed carriers", ("T board, shoulder", "T board, elbow")),
@@ -50,6 +50,7 @@ OTHERS = [           # screws of neither list: (size, length, how many in each, 
     ("M3", 20, 1, "the gripper's springs, in the jaw", ("gripper, spring +", "gripper, spring -")),
     ("M3", 10, 1, "the gripper's springs, in the body", ("gripper, spring +", "gripper, spring -")),
     ("M3", 10, 2, "the gripper's board onto its body", ("gripper, board",)),
+    ("M2", 6, 2, "the lock's switch under its bridge", ("lock switch",)),
     ("M2.5", 8, 4, "the cameras on their printed mounts, through the four inner holes of each",         # those holes are 2.8 wide
      ("camera, wired", "base camera, open side", "base camera, upper arm's side", "shoulder camera, open side", "shoulder camera, upper arm's side", "fixed camera"))]
 FINE = 0.05         # mm: how finely the thickness under a head is measured, and how far a drawn outline is trusted
@@ -70,10 +71,12 @@ def mount_screws():
             continue
         into = np.array(into, float)
         probes = [solids.Probe(s) for t in things for s in everything[t]]
+        beside = fit.under_the_head(into, mounts.HEAD[thread]) if things[0] in solids.parts() else np.zeros((1, 3))          # our own metal has its screws' holes, an outline has not
         for at in (np.array(p, float) for p in places):
-            inside = [d for d in np.arange(.25, 40, .25) if any(p.metal(at - d * into) for p in probes)]
+            there = lambda d: any(p.metal(at - d * into + b) for p in probes for b in beside)
+            inside = [d for d in np.arange(.25, 40, .25) if there(d)]
             found = max(inside) if inside else 0.0
-            found = max([found] + [d for d in np.arange(found + FINE, found + .25, FINE) if any(p.metal(at - d * into) for p in probes)])
+            found = max([found] + [d for d in np.arange(found + FINE, found + .25, FINE) if there(d)])
             thick = _starts(things[0], UNDER_HEAD) or 99.0
             thick = thick if things[0].startswith(THROUGH) and found else min(found, thick)
             sold = max([s for s in SOLD if s - thick <= long + 2 * FINE] or SOLD[:1])

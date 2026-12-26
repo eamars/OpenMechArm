@@ -137,9 +137,14 @@ def turnings(spring, slope, rub):
     return [(RIDGE, spring, way * push, share, climb, rub) for way in (-1, 1) for share in (0.5, 1.0, 0.0)]
 
 
+def pushed(torque):
+    """What a holder's studs push together, N, as J6 turns the ring with so many N·m."""
+    return 1000 * torque / (STUD_AT[0] * math.cos(LEAN) - STUD_AT[1] * math.sin(LEAN))
+
+
 def jammed(spring, torque, rub):
     """The same with a ring that does not turn, in its seats or on the edge, while J6 pushes with so many N·m: what holds it is taken to sit at the heads."""
-    push = 1000 * torque / (STUD_AT[0] * math.cos(LEAN) - STUD_AT[1] * math.sin(LEAN))
+    push = pushed(torque)
     return [(at, spring, way * push, share, 1000 * torque / (3 * spring * D.MOUNT_AT) - rub, rub) for at in (LOCKED, RIDGE) for way in (-1, 1) for share in (0.5, 1.0, 0.0)]
 
 

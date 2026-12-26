@@ -1,0 +1,191 @@
+"""Pictures of the drawn metal for the pages in docs/, with a few words in them. All from the STEP files, so that they follow the parts.
+
+Run:  python CAD/part_pictures.py [round-posts] [camera-yoke] [lock-switch]          writes docs/pictures/<name>.png
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+from pathlib import Path
+
+import mujoco
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path += [str(ROOT / p) for p in ("CAD", "arm", "sim", "sim/apps")]
+
+import dims as D  # noqa: E402
+import fit  # noqa: E402
+import meshes  # noqa: E402
+import mounts  # noqa: E402
+import room  # noqa: E402
+import solids  # noqa: E402
+import tool_mount  # noqa: E402
+
+METAL, POST, SCREW, TOOL, RED = ".72 .74 .78 1", ".93 .78 .5 1", ".2 .21 .24 1", ".45 .62 .85 1", ".85 .2 .14 1"
+WIDE, HIGH, ABOVE, SEES = 860, 700, 90, 30.0        # one half of the picture, the room for its words, the camera's angle
+BIG, SMALL = (ImageFont.truetype("arial.ttf", s) for s in (28, 22))
+
+
+def seen(items, turn, lean, far, at):
+    """These solids, [(solid, colour)], from there: the picture, and where in it a place is."""
+    mesh, geom = [], []
+    for i, (solid, colour) in enumerate(items):
+        v, f = np.unique(meshes.triangles(solid, .05, .15).reshape(-1, 3).round(4), axis=0, return_inverse=True)
+        f = f.reshape(-1, 3)
+        f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
+        mesh.append(f'<mesh name="m{i}" inertia="shell" vertex="{" ".join(f"{x:.3f}" for x in v.ravel())}" face="{" ".join(map(str, f.ravel()))}"/>')
+        geom.append(f'<geom type="mesh" mesh="m{i}" rgba="{colour}" contype="0" conaffinity="0"/>')
+    model = mujoco.MjModel.from_xml_string(f"""<mujoco><statistic extent="400"/><visual><global offwidth="{WIDE}" offheight="{HIGH}" fovy="{SEES}"/><quality offsamples="8"/>
+        <headlight ambient=".5 .5 .5" diffuse=".5 .5 .5" specular=".05 .05 .05"/></visual>
+        <asset><texture type="skybox" builtin="flat" rgb1="1 1 1" rgb2="1 1 1" width="8" height="8"/>{"".join(mesh)}</asset><worldbody>{"".join(geom)}</worldbody></mujoco>""")
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+    camera = mujoco.MjvCamera()
+    camera.azimuth, camera.elevation, camera.distance, camera.lookat[:] = turn, lean, far, at
+    with mujoco.Renderer(model, HIGH, WIDE) as r:
+        r.update_scene(data, camera)
+        picture, eyes = Image.fromarray(r.render()), r.scene.camera
+        eye, ahead, up = (np.array(eyes[0].pos) + np.array(eyes[1].pos)) / 2, np.array(eyes[0].forward), np.array(eyes[0].up)
+
+    def where(p):
+        v = np.array(p, float) - eye
+        k = HIGH / 2 / math.tan(math.radians(SEES / 2)) / (v @ ahead)
+        return WIDE / 2 + k * (v @ np.cross(ahead, up)), HIGH / 2 - k * (v @ up)
+    return picture, where
+
+
+def ends(solid):
+    """The lowest and the highest corner of the box round a solid."""
+    v = meshes.triangles(solid, .3, .5).reshape(-1, 3)
+    return v.min(0), v.max(0)
+
+
+def base():
+    """The top plate upside down on the bench, as its posts are put in, one of them still above its groove."""
+    over = np.diag([1.0, -1.0, -1.0, 1.0])
+    made = {n: solids.placed(s, over) for n, s in solids.parts().items() if n == "base top" or n.startswith("base post")}
+    up = max((n for n in made if n != "base top"), key=lambda n: sum(ends(made[n])) @ [1, 0, 0] - sum(ends(made[n])) @ [0, 1, 0])
+    made[up] = solids.moved(made[up], (0, 0, 34))
+    (low, high), face = ends(made[up]), ends(made["base top"])[1][2]
+    x, y = (low + high)[:2] / 2
+    out = np.array([x, y, 0]) / math.hypot(x, y)            # away from the plate's middle: one of the post's flats looks there
+    picture, where = seen([(s, METAL if n == "base top" else POST) for n, s in made.items()], math.degrees(math.atan2(-y, -x)) + 24, -20, 520, (0, 0, face + 45))
+    return picture, [((40, 620), "the groove across the corner holds\nthe post's flat end: no tool, no third hand", where((x, y, face - D.POST_GROOVE[1]))),
+                     ((40, 30), f"two flats, {D.POST_FLATS[0]:.0f} mm across", where(np.array([x, y, low[2] + 9]) + out * D.POST_FLATS[0] / 2))], (where(np.array([x, y, low[2] - 1]) + out * 9), where(np.array([x, y, face + 1]) + out * 9))
+
+
+def holder():
+    """A tool's holder with the spanner on one post's flats, the key from above."""
+    made = {n: s for n, s in room.holders() if n.startswith("holder of the hotend, ")}
+    at = ends(solids.pieces(made["holder of the hotend, screw 2"])[0])
+    (x, y, top), post = (at[0] + at[1]) / 2, next(s for n, s in made.items() if "post" in n and fit.round_about(s, np.array([*(at[0] + at[1])[:2] / 2, at[0][2]]), np.array([0, 0, -1.0])))
+    across, out, low, high = next(f for f in fit.flats(post, np.array([x, y, ends(post)[1][2]]), np.array([0, 0, -1.0])) if abs(f[0] - D.HOLDER_POST_FLATS[0]) < .1)
+    z = ends(post)[1][2] - (low + high) / 2
+    along = np.cross(out, (0, 0, 1.0))
+    middle, axes, thick = np.array([x, y, z]), np.column_stack([along, out, (0, 0, 1.0)]), 6.0
+    spanner = solids.cylinder(middle - (0, 0, thick / 2), middle + (0, 0, thick / 2), 40.0)
+    spanner = solids.cut(spanner, solids.block(middle - 14 * along, axes, (46.0, across, 20.0)))        # its mouth, open away from the handle
+    handle = solids.block(middle + 78 * along, axes, (124.0, 15.0, thick - 1))
+    items = [(s, POST if "post" in n else SCREW if "screw" in n else METAL) for n, s in made.items()] + [(spanner, TOOL), (handle, TOOL)]
+    turn = math.degrees(math.atan2(out[1], out[0]))
+    picture, where = seen(items, turn + 180 - 35, -16, 425, middle + 22 * along - (0, 0, 32))
+    return picture, [((40, 30), f"two flats near the upper end,\n{across:.0f} mm across", where(middle + (0, 0, (high - low) / 2 - 2) + out * across / 2)),
+                     ((40, 370), "a spanner holds the post\nwhile its screw turns", where(middle + 90 * along))], None
+
+
+def yoke(lifted):
+    """The camera yoke behind the shoulder bracket, as it stands or as it is set down."""
+    parts, up = solids.parts(), 45.0 if lifted else 0.0
+    drawn = {s["name"]: p for s, p in solids.bought(("boards",))}
+    items = [(parts["shoulder bracket"], METAL)] + ([] if lifted else [(p, SCREW) for p in solids.joint_shapes(solids.joints()["J2"]).get("body", [])])
+    back = (0, -14.0, up) if lifted else (0, 0, 0)
+    items += [(solids.moved(parts["camera yoke"], back), TOOL)] + [(solids.moved(p, back), POST) for n, ps in drawn.items() if n.startswith("camera yoke, post") for p in ps]
+    items += [(p, SCREW) for n, ps in drawn.items() if not lifted and n.startswith("shoulder camera") and "wires" not in n and "other way" not in n for p in ps]
+    places = [p for m in mounts.MOUNTS if "camera yoke" in m[1] for p in m[6]]
+    rear, side = sorted((p for p in places if p[1] < 0), key=lambda p: p[0]), next(p for p in places if p[1] > 0)
+    for p in places:
+        head = np.array([p[0], p[1] - D.YOKE_ROOT if p[1] < 0 else p[1] - D.YOKE_TONGUE[0], p[2]])
+        items += [(solids.cylinder(head - (0, .8, 0), head, 9.0), SCREW), (solids.cylinder(head - (0, 3.8, 0), head - (0, .8, 0), 5.5), RED), (solids.cylinder(head, p, 3.0), RED)]
+    if lifted:
+        picture, where = seen(items, 38, -34, 720, (-50, 0, 170))
+        a = np.array([-85.0, -60.0, 130.0])
+        return picture, [((30, 600), "set down over the three screws from behind,\nthen pushed against the bracket", where(a + back)), ((560, 30), "an ear on the upright\nfor the third screw", where(np.array(side) + (0, 4, 0)))], (where(a + (73, -14, up - 2)), where(a + (73, -14, 14)))
+    picture, where = seen(items, 48, -20, 900, (-50, 0, 205))
+    return picture, [((30, 30), "each camera on a post of the touch\nprobe's kind, with a printed head", where((-85, 202, 240))), ((30, 610), "one flat plate, milled from below:\n16 thick, 440 g", where((-85, -120, 138))),
+                     ((560, 610), "two M3 into the bracket's edge", where((rear[-1][0], rear[-1][1] - D.YOKE_ROOT - 3, rear[-1][2])))], None
+
+
+def switch(front):
+    """The switch that feels the lock ring: on its bridge in the flange, and as it is set."""
+    parts, out = solids.parts(), np.array(mounts.on_flange(1, D.SWITCH_AT, 0.0)) - mounts.on_flange(0, 0, 0.0)
+    here = lambda r, angle, high: np.array(mounts.on_flange(r, angle, high))
+    items = [(parts["tool flange"], METAL), (parts["lock ring"], POST), (parts["switch bridge"], TOOL)]
+    items += [(p, SCREW) for s, ps in solids.bought() if s["name"].startswith("lock switch") for p in ps]
+    side = here(1, D.SWITCH_AT + 90, 0.0) - here(0, 0, 0.0)
+    top = here(0, 0, D.BRIDGE_AT + D.BRIDGE)
+    items += [(solids.cylinder(top + a * out + b * side, top + a * out + b * side + (1.9, 0, 0), 3.8), RED) for a, b in D.SWITCH_HOLES]
+    m3 = here(*D.BRIDGE_SCREW, D.BRIDGE_AT + D.BRIDGE)
+    items += [(solids.cylinder(m3, m3 + (3.0, 0, 0), 5.5), RED)]
+    if front:
+        picture, where = seen(items, 180 + 28, -24, 190, here(12, -2, 12.0))
+        return picture, [((30, 30), "the switch hangs under its bridge\nby two M2 x 6", where(top + D.SWITCH_HOLES[1][0] * out + D.SWITCH_HOLES[1][1] * side + (2, 0, 0))),
+                         ((30, 610), "one M3 in a slot: loosened,\nthe bridge slides out and in", where(m3 + (3, 0, 0))), ((520, 30), "the ring's bore presses the lever\nonly when the ring is shut", where(here(D.RING_BORE / 2 - 1.5, 1.0, D.SWITCH_FLOOR + 5)))], None
+    turned = tool_mount.set_at()
+    items[1] = (solids.placed(parts["lock ring"], spun(here(0, 0, 0.0), turned)), POST)
+    lever, rest = (here(r - w / 2, a, 5.0) for (r, w), a in ((D.RING_LEVER, D.RING_LEVERS[0] - turned), (D.REST, D.RESTS[0])))
+    lever, rest = np.array(lever), np.array(rest)
+    middle, across = (lever + rest) / 2, (rest - lever) / np.linalg.norm(rest - lever)
+    axes = np.column_stack([np.cross(across, (1, 0, 0)), across, (1, 0, 0)])
+    key = solids.block(middle + (14, 0, 0), axes, (9.2, 8.0, 44.0))
+    items += [(key, TOOL)]
+    picture, where = seen(items, 180 + 24, -20, 270, here(6, -20, 14.0))
+    return picture, [((30, 30), f"an 8 mm hex key between a lever end\nof the ring and the rest beside it:\nthe ring stands {tool_mount.set_at():.1f} degrees before locked", where(middle + (24, 0, 0))),
+                     ((30, 600), "now the bridge is pushed outwards\nuntil the meter beeps, and tightened", where(m3 + (3, 0, 0)))], None
+
+
+def spun(middle, degrees):
+    """A turn about J6's axis towards smaller angles, as the ring opens."""
+    a, t = math.radians(degrees), np.eye(4)
+    far, near = np.array(mounts.on_flange(1, -degrees, 0.0)) - middle, np.array(mounts.on_flange(1, 0, 0.0)) - middle
+    way = np.sign(np.cross(near, far)[0])
+    t[1:3, 1:3] = [[math.cos(a), -way * math.sin(a)], [way * math.sin(a), math.cos(a)]]
+    t[:3, 3] = middle - t[:3, :3] @ middle
+    return t
+
+
+PICTURES = {"round-posts": (("The base's four: the top plate lies upside down", base), ("A tool holder's two, and the touch probe's", holder)),
+            "camera-yoke": (("The yoke with the shoulder's two cameras, from behind", lambda: yoke(False)), ("How it goes on", lambda: yoke(True))),
+            "lock-switch": (("The switch under the lock ring, on its bridge", lambda: switch(True)), ("How it is set", lambda: switch(False)))}
+
+
+def main() -> int:
+    for name in sys.argv[1:] or PICTURES:
+        whole = Image.new("RGB", (2 * WIDE, HIGH + ABOVE), "white")
+        draw = ImageDraw.Draw(whole)
+        for i, (title, half) in enumerate(PICTURES[name]):
+            picture, words, way = half()
+            whole.paste(picture, (i * WIDE, ABOVE))
+            draw.text((i * WIDE + 20, 20), title, font=BIG, fill="black")
+            for (x, y), text, (tx, ty) in words:
+                x, y, tx, ty = x + i * WIDE, y + ABOVE, tx + i * WIDE, ty + ABOVE
+                left, top, right, bottom = draw.multiline_textbbox((x, y), text, font=SMALL)
+                start = min(max(tx, left), right), (bottom + 6 if ty > bottom else top - 6)
+                draw.line((*start, tx, ty), fill="#222", width=2)
+                draw.ellipse((tx - 5, ty - 5, tx + 5, ty + 5), fill="#222")
+                draw.multiline_text((x, y), text, font=SMALL, fill="black")
+            if way:                                         # which way a lifted part goes down
+                (x, y), (tx, ty) = ((x + i * WIDE, y + ABOVE) for x, y in way)
+                draw.line((x, y, tx, ty - 12), fill="#c0392b", width=5)
+                draw.polygon([(tx, ty), (tx - 11, ty - 18), (tx + 11, ty - 18)], fill="#c0392b")
+        file = ROOT / "docs" / "pictures" / f"{name}.png"
+        whole.save(file)
+        print(f"{file.relative_to(ROOT)}: {whole.size[0]} x {whole.size[1]}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    raise SystemExit(main())

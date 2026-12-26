@@ -42,7 +42,7 @@ CAMERAS = {"camera post open side": ("base plate", ("base camera post, open side
            "camera post upper arm side": ("base plate", ("base camera post, upper arm's side",), "camera, base, upper arm's side", -cf.CAMERA_BOARD),
            "camera bracket": ("tool flange", ("camera bracket, foot",), "camera", cf.WRIST_BACK)}
 # a camera's head on a post: the cameras that have one, each with a copy of it
-HEADS = {"camera head mast": ("bench mast",)}
+HEADS = {"camera head": ("shoulder, open side", "shoulder, upper arm's side"), "camera head mast": ("bench mast",)}
 POST_WIDE = 20.0            # what a head stands on, round
 CAMERA = dict(kg=0.025, size=(38.0, 38.0, 15.0), middle=5.0)        # with its lens and plug (assumed), as a plate; its middle in front of the board's back
 ARM_SHAKES, CAMERA_ADDS = 24.0, 0.10        # the arm's own shaking is 17 to 24 a second (ADR-001); the share of it that a camera's mount may add
@@ -84,9 +84,9 @@ def on_arm(shape, s):
     return solids.placed(shape, np.column_stack([axes, at]))
 
 
-def outline(name, shape, there):
+def outline(name, shape, there, copy=1):
     """What stands out of its boxes, mm³."""
-    boxes = [s for s, _ in there.values() if s.get("printed") == name]
+    boxes = [s for s, _ in there.values() if s.get("printed") == name and s.get("copy", 1) == copy]
     shape = on_arm(shape, boxes[0])
     for s in boxes:
         shape = solids.cut(shape, solids.block(s["at"], s["axes"], s["size"] + 2 * OVER) if s["kind"] == "box" else solids.cylinder(*s["ends"], s["d"] + 2 * OVER))
@@ -190,14 +190,14 @@ def camera(name, shape, there):
 
 
 def head(name, shape, there):
-    """A camera's printed head: as camera(), for each of its copies; the list has their names. What it stands on counts as stiff."""
+    """A camera's printed head: as camera(), for each of its copies; the list has their names. What it stands on counts as stiff; for the two on the camera yoke CAD/camera_yoke.py has the whole."""
     frames, wrong, found, places = bought.all_frames(), [], [], {}
     x, tets = fea.mesh([f"carriers/{name.replace(' ', '-')}.step"], 2.5, finest=3)
     held = fea.on_face(x, np.zeros(3), np.array([0.0, 0.0, 1.0]), 0, POST_WIDE, tol=0.05)
-    for whose in HEADS[name]:
+    for copy, whose in enumerate(HEADS[name], 1):
         (at, axes), (o, r) = frames[f"camera head, {whose}"], frames[f"camera, {whose}"]
         bad, holes, look = seat(shape, axes.T @ r, lambda p: axes.T @ (o + r @ p - at), -cf.CAMERA_BOARD)
-        wrong += [f"{w}, {whose}" for w in bad + outline(name, shape, there)]
+        wrong += [f"{w}, {whose}" for w in bad + outline(name, shape, there, copy)]
         places[whose] = at, axes, r, holes, np.mean(holes, axis=0) + CAMERA["middle"] * look, look
     for what, a, b, d in (("its screw", -1.0, 100.0, 8.0), ("the screw's head", cf.HEAD_FOOT, 100.0, 13.0), ("a key", cf.HEAD_FOOT, 100.0, 8.0)):
         if (v := solids.common(shape, solids.cylinder(np.array([0.0, 0.0, a]), np.array([0.0, 0.0, b]), d))) > 0.01:

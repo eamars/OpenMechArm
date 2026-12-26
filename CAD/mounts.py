@@ -53,6 +53,13 @@ MOUNTS = [
     ("base plate", ["spare: a camera seat, front or rear corner"], "M3", BASE_M3, 6.0, DOWN, [(x, y, 12.0) for x, y in ((141.0, -142.0), (141.0, -106.0), (141.0, 106.0), (141.0, 142.0))]),
     ("base plate", ["plug plate"], "M3", BASE_M3, 6.0, DOWN, [(-141.0, -142.0, 12.0), (-141.0, -106.0, 12.0)]),
     ("base plate", ["Jetson tray, tongue"], "M3", BASE_M3, 6.0, DOWN, [(-141.0, 106.0, 12.0), (-141.0, 142.0, 12.0)]),
+    # M3 threads 38 mm apart, for whatever has to hang there one day (docs/developments_plans/ADR-008-spare_mounting_points); four of them hold the base's skin
+    ("base plate", ["spare: the pattern"], "M3", BASE_M3, 6.0, DOWN, [(x, y, 12.0) for x in (-97.0,) for y in (95.0, 133.0)]),
+    ("base plate", ["spare: the pattern"], "M3", BASE_M3, 6.0, DOWN, [(x, y, 12.0) for x in (-59.0, 55.0) for y in (-133.0, -95.0, 95.0, 133.0)]),
+    ("base plate", ["spare: the pattern"], "M3", BASE_M3, 6.0, DOWN, [(x, y, 12.0) for x in (-21.0,) for y in (-133.0, -95.0, 95.0)]),
+    ("base plate", ["spare: the pattern"], "M3", BASE_M3, 6.0, DOWN, [(x, y, 12.0) for x in (17.0,) for y in (-95.0, 95.0)]),
+    ("base plate", ["spare: the pattern"], "M3", BASE_M3, 6.0, DOWN, [(x, y, 12.0) for x in (93.0,) for y in (-133.0, -95.0, -57.0, -19.0, 19.0, 57.0, 95.0, 133.0)]),
+    ("base plate", ["spare: the pattern"], "M3", BASE_M3, 6.0, DOWN, [(x, y, 12.0) for x in (131.0,) for y in (-19.0, 19.0)]),
     ("base plate", ["spare: a reference hole; a zero pin stands in it when the bench is measured"], "pin Ø4", 13.0, 12.0, DOWN, [(130.0, -50.0, 12.0), (130.0, 50.0, 12.0)]),
     # the shoulder bracket: the strap lies under the shoulder joint; its holes go right through, as only from below a drill gets past the
     # upright, and the base joint lies behind them. The rest is reached from behind
@@ -60,8 +67,10 @@ MOUNTS = [
     ("shoulder bracket", ["wire clamp, shoulder bracket's foot"], "M3", 8.0, 6.0, IN_Y, [(22.0, -41.0, 138.8), (30.0, -41.0, 138.8)]),
     ("shoulder bracket", ["earth lug, shoulder bracket"], "M3", 10.5, 9.2, IN_Y, [(46.5, -41.0, 141.0)]),
     ("shoulder bracket", ["T board carrier, shoulder, foot"], "M3", 8.0, 6.0, IN_Y, [(13.0, -41.0, 138.8)]),
-    ("shoulder bracket", ["camera yoke, root"], "M3", 8.0, 6.0, IN_Y, [(-46.5, -41.0, 141.0), (0.0, -41.0, 138.8)]),      # clear of the two foot screws at x = ±6
+    ("shoulder bracket", ["camera yoke", "camera yoke, washer 1", "camera yoke, washer 2"], "M3", 8.0, 6.0, IN_Y, [(-46.5, -41.0, 141.0), (-12.0, -41.0, 138.8)]),      # clear of the screws in the foot, and beside the T board
+    ("shoulder bracket", ["camera yoke", "camera yoke, washer 3"], "M3", 8.5, 6.5, IN_Y, [(-60.5, 20.5, 141.0)]),        # in the ear on its upright
     # the upper arm's outer face: two rows of ten, 19 apart along the bar and 30 across it (dims.UPPER_ROW)
+    ("shoulder bracket", ["spare: the skin"], "M3", 8.0, 6.0, IN_Y, [(-19.0, 20.5, 238.0), (19.0, 20.5, 238.0), (-48.0, 20.5, 172.0)]),
     ("upper arm", ["wire clamp, upper arm's shoulder end"], "M3", 8.0, 6.0, OUT_Y, [(16.0, 77.0, 182.5), (16.0, 77.0, 199.5)]),
     ("upper arm", ["earth lug, upper arm"], "M3", 10.5, 9.2, OUT_Y, [on_upper_arm(0, -1)]),
     ("upper arm", ["trunk T, elbow", "T board carrier, elbow, side 1"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(6, 1), on_upper_arm(7, 1)]),
@@ -80,15 +89,22 @@ MOUNTS = [
     ("forearm", ["spare: the forearm board, post 4"], "M3", 8.0, 6.0, IN_Y, [(300.0 + dims.FOREARM_POSTS[1], 22.5, AXIS_Z + dims.FOREARM_POSTS_OFF)]),
     ("forearm", ["spare: the skin"], "M3", 8.0, 6.0, IN_Y, [(430.0, 12.5, AXIS_Z - 40.0), (430.0, 12.5, AXIS_Z + 40.0), (449.0, 12.5, AXIS_Z + 40.0)]),
     # the wrist
+    ("forearm", ["spare: the skin"], "M3", 8.0, 6.0, IN_Y, [(405.0, 22.5, 160.0)]),
+    ("forearm", ["spare: the pattern"], "M3", 8.0, 6.0, OUT_Y, [(x, 42.5, z) for x in (418.0, 456.0) for z in (151.0, 231.0)]),
     ("wrist bracket 1", ["wire strap, wrist bracket 1, ear 1"], "M3", 9.5, 8.0, IN_X, [(502.0, -24.0, 179.0)]),
     ("wrist bracket 1", ["wire strap, wrist bracket 1, ear 2"], "M3", 9.5, 8.0, IN_X, [(502.0, -24.0, 203.0)]),
     ("wrist bracket 1", ["wire clamp, post"], "M3", 8.0, 6.0, IN_Y, [(508.5, -64.0, 172.5)]),
     ("wrist bracket 1", ["wire clamp, wrist bracket 1"], "M3", 8.0, 6.0, IN_Y, [(508.5, -64.0, 207.5)]),
     ("wrist bracket 1", ["earth lug, wrist bracket 1"], "M3", 10.5, 9.2, IN_Y, [(496.4, -64.0, 180.0)]),
+    ("wrist bracket 1", ["spare: the pattern"], "M3", 8.0, 6.0, IN_X, [(502.0, -38.0, z) for z in (172.0, 210.0)]),
+    ("wrist bracket 1", ["spare: the skin"], "M3", 8.0, 6.0, IN_Y, [(518.0, -64.0, z) for z in (160.0, 220.0)]),
     ("wrist bracket 2", ["wire strap, wrist bracket 2, ear 1"], "M3", 9.5, 6.0, OUT_Y, [(544.0, -38.0, 179.0)]),
     ("wrist bracket 2", ["wire strap, wrist bracket 2, ear 2"], "M3", 9.5, 6.0, OUT_Y, [(544.0, -38.0, 203.0)]),
     ("wrist bracket 2", ["earth lug, wrist bracket 2"], "M3", 10.5, 9.2, OUT_Y, [(534.5, -38.0, 216.0)]),
+    ("wrist bracket 2", ["spare: the pattern"], "M3", 9.0, 6.0, IN_Y, [(604.0, -47.0, z) for z in (172.0, 210.0)]),
+    ("wrist bracket 2", ["spare: the skin"], "M3", 9.0, 6.0, OUT_Y, [(546.0, -38.0, z) for z in (166.0, 219.0)]),
     ("tool flange", ["camera bracket, foot"], "M3", 6.5, 6.0, IN_X, [on_flange(44.0, dims.CAMERA_EAR[0], dims.FLANGE, off) for off in (-7.5, 7.5)]),
+    ("tool flange", ["switch bridge"], "M3", 9.2, 8.5, IN_X, [on_flange(*dims.BRIDGE_SCREW, dims.BRIDGE_AT)]),
     ("tool flange", ["contact block, ear 1"], "M3", 8.5, 4.8, IN_X, [on_flange(dims.MIDDLE_EAR_AT, dims.MIDDLE_EARS[0], dims.MIDDLE_EAR_FLOOR)]),
     ("tool flange", ["contact block, ear 2"], "M3", 8.5, 4.8, IN_X, [on_flange(dims.MIDDLE_EAR_AT, dims.MIDDLE_EARS[1], dims.MIDDLE_EAR_FLOOR)]),
     ("tool flange", ["spare: an earth lug, but the contact block's ears earth the flange"], "M3", 10.5, 9.2, IN_X, [on_flange(*dims.EARTH_AT, dims.EARTH_FLOOR)]),
