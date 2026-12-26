@@ -28,7 +28,7 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 |---|---|
 | Any wire of the power side at 60 V against the control side, for good | nothing on the control side notices |
 | A CAN wire touches 48 V | that line is dead, the other two go on, nothing on this board is broken, **and it may stay so for good:** the firmware stops sending on such a line, see "What both programs have to keep". So no protection diode that opens below 60 V, and 120 Ω for 2 W: while a joint goes on sending they get 0.9 W at first and about 0.45 W lastingly (estimate) |
-| One wire of a CAN pair touches 48 V and the other the metal, in a crushed cable | the fuse beside that line's 120 Ω opens within 0.2 s, and the other two lines go on. Without it the resistor would burn, at 19 W. After such a repair, with the power off, 60 Ω between the two wires show that both ends of the line are there; 120 mean that a fuse has gone |
+| One wire of a CAN pair touches 48 V and the other the metal, in a crushed cable | the fuse beside that line's 120 Ω opens within 0.2 s, and the other two lines go on. Without it the resistor would burn, at 19 W. After such a repair, with the power off and all plugs in, 60 Ω between the two wires show that both ends of the line are there; 120 mean that a fuse has gone. The place for the tips: the legs behind that line's socket on this board, the left one and the middle one as seen with the plugs towards you |
 | The power side's zero wire breaks | CAN may fail, the joints stop by themselves. Nothing is broken |
 | A signal wire from the power box breaks | reads as "stop" |
 | One touches 24 or 48 V | nothing is broken, but it reads as "go". So the two quick contacts have to say the same: if they differ, it is "stop" |
