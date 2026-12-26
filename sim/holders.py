@@ -4,10 +4,15 @@
     there = AtHolder("hotend", on=True)         the arm at rest, the tool on the flange, its ring shut
     AtHolder(name, off=(1, 0, 0), turned=0.8)   the holder stands beside its place, mm and degrees
     AtHolder(name, empty=True)                  nobody is in it
+    AtHolder(name, on=True, full=True)          another tool lies in it already: its plate and its three screws
+    AtHolder(name, chip=(90, 1.0))              a chip lies in the recess, at this angle round the waiting tool's axis and so many mm thick: a tool lies askew on it
     there.arm, there.board                      sim/bus_arm.py's and sim/control_board.py's, as ever
     there.jam(-15.0)                            something in the ring's way: it turns no further than this, degrees from locked, from where it is now; None = it is free again
     there.studs(False)                          the holder's studs do not hold the ring any more
     there.sticks = True                         the tool stays on the flange although its ring is open
+    there.catches = 0                           one of its three heads does, and it hangs there
+    there.calls = "gripper"                     the wire that tells names another tool than this one
+    there.switch = False                        the switch under the ring never shuts. One that is stuck shut: board.own.mount.stuck
     there.lies                                  mm over the bench: the tool's place when it is in its holder, by its own frame
     there.press                                 N: how hard the tool and the ring push at the holder at this moment, all together
     there.ring, there.gap, there.locked         degrees from locked, 0 to -30; mm between tool and flange, None = far apart; whether the screws' heads hold it
@@ -42,9 +47,15 @@ from control_board import Board  # noqa: E402
 
 HEADS_IN = -22.0                # degrees from locked: there the ring's ramps begin, and it pulls at the heads (CAD/dims.py, RING_WAY)
 HEADS_FREE = -dims.MOUNT_TURN + math.degrees((dims.STUD_WAY - dims.STUD_HEAD) / 2 / dims.MOUNT_AT)       # as it opens, the heads can leave it only from here on
+HEADS_SEAT = dims.FLANGE + dims.MOUNT_GAP - dims.STUD_LONG             # mm over J6's output, where they bear on the ring
+FACE_UP = dims.FLANGE + dims.MOUNT_GAP          # mm over J6's output: the tool face
 HEADS_MEET = dims.STUD_HEAD_HIGH + dims.RING - dims.RING_SEAT           # mm over its seat a tool's heads meet a ring that is not open
 SWITCH = -4.0                   # the switch under the ring opens within its first 5 degrees (docs/electrics.md)
-EDGE = (-13.0, -6.0)            # where the heads climb over the edge of their seats, and what is left of it on both sides
+REACH = math.sqrt(dims.STUD_HEAD ** 2 - dims.RING_NECK ** 2) / 2         # mm: so far ahead of its middle, and behind it, a head still bears on the ring, beside the slot for its neck
+SEAT_EDGE, RIDGE, FOOT = dims.RING_WAY
+MEETS = RIDGE + (FOOT - RIDGE) * (HEADS_SEAT - dims.SPRING_POST_END) / dims.RING_DROP       # where on the ramp a head meets a ring that rests on its washers
+CLIMBS_AT = [tuple(-math.degrees(way / dims.MOUNT_AT) for way in ends) for ends in ((RIDGE - REACH, SEAT_EDGE - REACH), (MEETS + REACH, RIDGE + REACH))]
+#                                 degrees from locked where the heads climb: out of their seats as the ring opens, and up the ramps as it shuts. Here they rub as much on the way down
 PAST = math.degrees((dims.RING_NECK - 5.0) / 2 / dims.MOUNT_AT)         # degrees the ring goes further than locked, until its slots' ends meet the screws' necks, 5 mm thick. When it is
 #                                 open the springs' posts stop it at 30 (CAD/wrist/wrist_fusion.py)
 WIRE = 0.9                      # mm the pin of "tool present" is pressed in when the tool sits (Hardware/boards/contact-block): so far apart it still touches
@@ -103,15 +114,29 @@ def bevelled(spec):
         raise ValueError("the holder's touching shapes have no edges round the recess and along the mouth where dims.py puts them")
 
 
-def drawn(name, off, turned, empty):
+def another(name):
+    """What a tool that lies in this holder already has in the way of a second one: its plate and its screws, as MuJoCo's XML."""
+    place = tool_change.waiting(tool_change.TOOLS.index(name))
+    at = lambda angle, along, high: (place @ np.linalg.inv(tool_change.FACE) @ [*mounts.on_flange(along, angle, FACE_UP + high), 1.0])[:3]
+    rods = [("plate", 0.0, 0.0, 0.0, dims.TOOL_PLATE, dims.MOUNT_AT + dims.TOOL_LOBE)] + [(f"screw {k}", angle, dims.MOUNT_AT, -dims.STUD_LONG - dims.STUD_HEAD_HIGH, 0.0, dims.STUD_HEAD / 2)
+                                                                                      for k, angle in enumerate(dims.MOUNT_STUDS, 1)]
+    return "".join(f'<geom name="another tool, {what}" type="cylinder" fromto="{tool_change._v([*at(angle, along, low), *at(angle, along, high)])}" size="{r / 1000}" mass="0"/>'
+                   for what, angle, along, low, high, r in rods)
+
+
+def drawn(name, off, turned, empty, full=False, chip=None):
     """The arm with this tool and the holders, as a MuJoCo model with the mount's balls, pins and lock."""
-    spec = mujoco.MjSpec.from_string(tool_change.scene_xml(tools=(name,), plate=name != "gripper"))
+    spec = mujoco.MjSpec.from_string(tool_change.scene_xml(another(name) if full else "", tools=(name,), plate=name != "gripper"))
     bevelled(spec)
     stands, holder = tool_change.holder_at(name)[:3, :3], spec.body(f"holder, {name}")
     holder.mass, holder.inertia, holder.ipos, holder.explicitinertial, holder.gravcomp = GIVES, [.012] * 3, [0, 0, .165], True, 1.0
     for k, (way, more) in enumerate(zip(*gives(name))):         # what the arm does not give, the holder does
         holder.add_joint(name=f"holder gives {k}", type=mujoco.mjtJoint.mjJNT_SLIDE, axis=stands.T @ way, stiffness=1 / more, damping=0.6 * math.sqrt(GIVES / more))
     spec.add_exclude(bodyname1="world", bodyname2=holder.name)  # it is screwed to the bench
+    if chip:
+        angle, thick, floor = math.radians(chip[0]), chip[1], dims.HOLDER_FACE - dims.TOOL_PLATE
+        x, y = -(dims.MOUNT_AT + 3) * math.cos(angle), (dims.MOUNT_AT + 3) * math.sin(angle)
+        holder.add_geom(name=f"{holder.name}, plate, chip", type=mujoco.mjtGeom.mjGEOM_CYLINDER, size=[.002, 0, 0], fromto=np.array([x, y, floor - 1, x, y, floor + thick]) / 1000, mass=0)
     face = lambda angle, along, high: np.array(mounts.on_flange(along, angle, high)) / 1000
     flange, tool, pushes = spec.body("link6"), spec.body(name), list(tool_mount.pairs())
     for k, angle in enumerate(dims.MOUNT_SEATS):
@@ -129,6 +154,7 @@ def drawn(name, off, turned, empty):
         spec.add_pair(geomname1="shut ring", geomname2=f"head {k}", solref=STIFF, solimp=HARD, condim=1)
     spec.add_equality(name="heads", type=mujoco.mjtEq.mjEQ_WELD, objtype=mujoco.mjtObj.mjOBJ_BODY, name1="link6", name2=name, active=False,
                       data=[0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 0], solref=STIFF, solimp=HARD)
+    spec.add_equality(name="one head", type=mujoco.mjtEq.mjEQ_CONNECT, objtype=mujoco.mjtObj.mjOBJ_BODY, name1="link6", name2=name, active=False, solref=STIFF, solimp=HARD)
     model = spec.compile()
     moved = {f"holder, {name}"}
     for b in range(model.nbody):
@@ -160,12 +186,12 @@ def drawn(name, off, turned, empty):
 
 
 class AtHolder:
-    def __init__(self, name, on=False, off=(0.0, 0.0, 0.0), turned=0.0, empty=False, start=None):
-        self.name, self.kind, self.sticks, self.locked = name, tool_change.TOOLS.index(name), False, on
-        self.arm = arm = Arm(start=tool_change.REST_DEG if start is None else start, made=drawn(name, off, turned, empty))
+    def __init__(self, name, on=False, off=(0.0, 0.0, 0.0), turned=0.0, empty=False, full=False, chip=None, start=None):
+        self.name, self.kind, self.sticks, self.catches, self.calls, self.switch, self.locked = name, tool_change.TOOLS.index(name), False, None, name, True, on
+        self.arm = arm = Arm(start=tool_change.REST_DEG if start is None else start, made=drawn(name, off, turned, empty, full, chip))
         self.model, self.data = m, d = arm.model, arm.data
         self.at = {what: m.jnt_qposadr[m.joint(what).id] for what in ("lock ring", name)}
-        self.turns, self.lock = m.jnt_dofadr[m.joint("lock ring").id], m.equality("heads").id
+        self.turns, self.lock, self.one = m.jnt_dofadr[m.joint("lock ring").id], m.equality("heads").id, m.equality("one head").id
         self.tip = m.geom("touch probe, tip").id if name == "touch probe" else None
         self.holder, self.shut = m.body(f"holder, {name}").id, m.geom("shut ring").id
         self.front = np.array(mounts.on_flange(0.0, 0.0, 0.0)) / 1000 - 0.004 * tool_change.FACE[:3, 2]        # its face is where a head's end is as they meet
@@ -229,13 +255,16 @@ class AtHolder:
         elif not self.locked and ring > HEADS_IN and gap < WIRE and beside < 1.0:
             self.locked = True
         self.data.eq_active[self.lock] = self.locked
+        self.data.eq_active[self.one] = caught = self.catches is not None and not self.locked and (gap < WIRE or bool(self.data.eq_active[self.one]))
+        if caught:                                              # both bodies have the arm's own frame, so the head has one place in both
+            self.model.eq_data[self.one, :6] = np.tile(np.array(mounts.on_flange(dims.MOUNT_AT, dims.MOUNT_STUDS[self.catches], HEADS_SEAT)) / 1000, 2)
         self.model.geom_pos[self.shut] = AWAY if self.locked or ring < HEADS_FREE or gap < HEADS_MEET - 2.0 else self.front
-        self.model.dof_frictionloss[self.turns] = CLIMBS if self.locked and EDGE[0] < ring < EDGE[1] else RUBS
-        mount, touches = self.board.own.mount, gap < WIRE and beside < 1.0
+        self.model.dof_frictionloss[self.turns] = CLIMBS if self.locked and any(low < ring < high for low, high in CLIMBS_AT) else RUBS
+        mount, touches, shut = self.board.own.mount, gap < WIRE and beside < 1.0, self.switch and ring > SWITCH
         if touches != (mount.name is not None):
-            mount.put_on(self.name if touches else None, ring=ring > SWITCH)
-        elif touches and mount.ring != (ring > SWITCH):
-            mount.ring = ring > SWITCH
+            mount.put_on(self.calls if touches else None, ring=shut)
+        elif touches and mount.ring != shut:
+            mount.ring = shut
         if self.tip is not None and mount.name:
             touches = any(self.tip in c.geom for c in self.data.contact[: self.data.ncon])
             if touches != mount.touching:

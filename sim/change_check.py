@@ -1,6 +1,7 @@
 """Does the arm change its tools by itself, and what becomes of the tool and the arm when something is not as it should be?
 
-Run:  python sim/change_check.py        one line for each check; five to six minutes
+Run:  python sim/change_check.py                    one line for each check; five to six minutes
+      python sim/change_check.py wrong_tool         only those with this in their name (CHECKS)
 
 The whole chain: the change program (Software/change.py), the wire, the control board's firmware with its watch, the forearm board's, the joints on their lines, and under them
 the arm at the drawn holder, with weight, contact and the lock ring's friction (sim/holders.py). Not in it: how far the metal bends, the wires, and anything measured.
@@ -202,6 +203,68 @@ def something_in_the_way():
         f"the arm's own lock ring is shut, and the heads meet it: {its.failed}; pressed with {seen.press:.0f} N at most")
 
 
+def ring_half_shut():
+    for at in (-20.0, -28.0):
+        there = ready("hotend")
+        there.data.qpos[there.at["lock ring"]] = np.radians(at)                    # so far a hand, or a knock, has left it from open
+        its, seen, _ = go(there, "hotend")
+        say("something is in the way" in its.failed and at_rest(there) and not fell(there) and there.board.state == "on" and seen.press < MOST,
+            f"the arm comes with its ring at {-at:.0f} of 30 degrees, and the heads meet it before a lever end can meet a stud: {its.failed}; pressed with {seen.press:.0f} N at most")
+
+
+def lever_on_a_stud():
+    """More than a holder forgives: 1 mm aside and turned as well."""
+    there = ready("hotend", on=True, off=(0, -1.0, 0), turned=0.8)
+    its, seen, _ = go(there, None)
+    say("no end of its way was felt" in its.failed and there.locked and there.ring > -1 and there.board.state == "on" and seen.press < MOST,
+        f"its holder 1 mm off and turned by 0.8 degrees: a lever end comes down on a stud and the ring turns with J6. The tool stays firmly on, and the arm at the holder: {its.failed}")
+
+
+def too_far_off():
+    for off in ((2.0, 0, 0), (0, 2.0, 0), (0, 0, 2.0), (0, 0, -2.0)):
+        there = ready("hotend", on=True, off=off)
+        its, seen, _ = go(there, None)
+        say(bool(its.failed) and there.locked and not fell(there), f"its holder {' '.join(f'{x:+.0f}' for x in off)} mm off: the tool stays on. {its.failed}; pressed with {seen.press:.0f} N at most")
+
+
+def knocked_as_it_waits():
+    there = ready("hotend")
+    at = there.at[there.name]
+    there.data.qpos[at:at + 2] += np.array([0.6, 0.4]) / 1000                       # as far as it creeps in its recess (CAD/rack)
+    there.arm.clock.run(0.3)
+    its, seen, _ = go(there, "hotend")
+    say(its.done and there.locked and at_rest(there) and np.hypot(*there.gap) < 0.05, f"knocked 0.7 mm aside as it waited, the hotend is taken all the same{'' if its.done else ': ' + its.failed}")
+
+
+def chip_in_the_recess():
+    there = ready("hotend", chip=(0, 1.0))
+    its, seen, _ = go(there, "hotend")
+    say(bool(its.failed) and not fell(there) and abs(there.data.xpos[there.body][2] * 1000 - there.lies) < 3, f"a chip 1 mm thick is stuck under the waiting tool: {its.failed}; pressed with {seen.press:.0f} N at most")
+
+
+def another_lies_there():
+    there = ready("hotend", on=True, full=True)
+    its, seen, _ = go(there, None)
+    there.arm.clock.run(1.0)
+    asks = asked_by_hand(there)
+    went = asks("set up") or asks("switch on") or asks("lead out")
+    say("felt a knock" in its.failed and not went and there.locked and at_rest(there), f"another tool lies in its holder: {its.failed}. Led out afterwards, with the tool{'; ' + went if went else ''}")
+
+
+def wrong_tool():
+    there = ready("hotend")
+    there.calls = "gripper"
+    its, seen, _ = go(there, "hotend")
+    say("the gripper is on" in its.failed and at_rest(there) and not there.locked and not fell(there) and not there.board.own.mount.power, f"the gripper lies in the hotend's holder: {its.failed}")
+
+
+def switch_never_shuts():
+    there = ready("hotend")
+    there.switch = False
+    its, seen, _ = go(there, "hotend")
+    say("ring is not shut" in its.failed and at_rest(there) and not there.locked and not fell(there) and not there.board.own.mount.power, f"the ring's switch does not shut any more: {its.failed}")
+
+
 def hangs_on():
     there = ready("hotend", on=True)
     there.sticks = True
@@ -324,6 +387,37 @@ def asked_by_hand(there):
             there.arm.clock.run(0.005)
         return no or hand.failed or ("not done yet" if hand.busy else "")
     return asks
+
+
+def power_dies(*cases):
+    """The 48 V are gone from one moment to the next, as when the supply dies: nothing brakes, and the arm sinks until its brakes hold."""
+    for on, says, after in cases:
+        there = ready("hotend", on=on)
+        its, seen, since = changes.Change(there.board.link, None if on else "hotend"), Seen(there), None
+        while since is None or there.arm.clock.now - since < after:
+            its.tick()
+            since = there.arm.clock.now if since is None and its.says == says else since
+            there.arm.clock.run(0.005)
+        stood, ring, before = changes.height(there.arm.angles()), there.ring, len(seen.last)
+        there.arm.power(0.0)
+        there.board.restart()
+        there.arm.clock.run(1.5)
+        press = np.convolve(seen.last[before:], np.ones(20) / 20, "valid").max()
+        sank, stays = stood - changes.height(there.arm.angles()), abs(there.ring - ring) < 2
+        there.arm.power(48.0)
+        there.arm.clock.run(2.5)
+        asks = asked_by_hand(there)
+        went = asks("set up") or asks("switch on") or asks("lead out")
+        say(not went and stays and not fell(there) and not there.locked and press < 2 * MOST,
+            f"the 48 V die {after} s into {says} (its ring at {-ring:.0f} of 30 degrees): the arm comes to stand {abs(sank):.0f} mm {'lower' if sank > 0 else 'higher'} and presses with {press:.0f} N at most, the ring stays where it is; led out without it{'; ' + went if went else ''}")
+
+
+def power_dies_taking():
+    power_dies((False, "going down onto the hotend", 1.5), (False, "shutting the hotend's lock ring", 1.1))
+
+
+def power_dies_putting_back():
+    power_dies((True, "opening the hotend's lock ring", 1.5))
 
 
 def power_fails():
@@ -485,8 +579,8 @@ def until_done(there, most=20.0):
     there.arm.clock.run(0.05)
 
 
-CHECKS = [straight, off_sideways, off_and_turned, ring_jams, stays_jammed, ring_not_quite_open, no_end, nobody_in, something_in_the_way, hangs_on, switch_sticks, too_hot, no_power, cut_off, stopped_on_the_way,
-          led_out_taking, led_out_putting_back, power_fails, board_at_a_holder, not_a_holder, ends_at_the_probe]
+CHECKS = [straight, off_sideways, off_and_turned, ring_jams, stays_jammed, ring_not_quite_open, no_end, nobody_in, something_in_the_way, ring_half_shut, lever_on_a_stud, too_far_off, knocked_as_it_waits, chip_in_the_recess, another_lies_there, wrong_tool, hangs_on, switch_sticks, switch_never_shuts, too_hot, no_power, cut_off, stopped_on_the_way,
+          led_out_taking, led_out_putting_back, power_dies_taking, power_dies_putting_back, power_fails, board_at_a_holder, not_a_holder, ends_at_the_probe]
 
 
 def found(k):
