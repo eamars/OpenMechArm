@@ -17,6 +17,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parent
 CHECKS = [
     ("the BOM has everything that is drawn, and counts right", ["arm/bom.py"]),
+    ("every part is said to be ready to show, or why not", ["arm/ready.py"]),
     ("machining: sides, corners, drill reach", ["CAD/machining.py"]),
     ("goes together: overlaps, screws, keys", ["CAD/fit.py"]),
     ("no round post turns along with its screw", ["CAD/posts.py"]),
