@@ -167,6 +167,7 @@ def records():
         if drawn and "see" in step:                                         # its wires are drawn over the picture, in their colours; what a cable ends at stands in its place
             holds = tuple(harness.owner(e["thing"]) for x in drawn for e in x["ends"] if e["now"])
             put = {n: np.zeros(3) if n.startswith(holds) or order.like(n, step.get("still", [])) or re.fullmatch(r"J\d plug, (?!cap|empty).*", n) else w for n, w in new.items() if not solids.bought_items.is_wire(n)}
+            put |= {n: -screws()[n[8:]]["into"] * (screws()[n[8:]]["long"] + 4.0) for n in put if n.startswith("screws, earth lug")}     # close before its thread, which the lug hides
         blue = [n for n in (put | shows) if n != "bench top" and (unit or order.like(n, way) or n.startswith("screws"))]           # what a unit begins with comes to nothing
         out.append(dict(number=number, step=step, page=page_, section=section, lines=drawn, links=harness.linked()[number - 1], old=[n for n in dict.fromkeys(unit) if n not in bare], new=put | shows, blue=blue,
                         screws=held, adds=now, name=f"{number:02d}-" + "-".join("".join(c if c.isalnum() else " " for c in step["do"].lower()).split()[:5])))
@@ -576,7 +577,7 @@ def told(p):
         if x["laid"] and not x.get("held"):
             c = harness.harness()[x["names"][0]]
             through = next((heading((e["state"], 1)) for e in x["ends"][1:] if e["state"].startswith("through")), "")
-            out.append(f"- **{x['title']}**, {c['signal']}, drawn {c['drawn']}: from {there(x['ends'][0])} to {there(x['ends'][1])}{', ' + through if through else ''}.")
+            out.append(f"- **{x['title']}**, {c['signal']}, {'drawn ' + c['drawn'] if x['strands'] else 'not drawn'}: from {there(x['ends'][0])} to {there(x['ends'][1])}{', ' + through if through else ''}.")
     into = [(e, x, x["ends"][1 - i]) for x in p["lines"] if not x["laid"] and not x.get("held") for i, e in enumerate(x["ends"]) if e["now"]]
     if into:
         out += ["", "Plugged in now, laid before:", ""]
@@ -896,7 +897,7 @@ FRONT = ["In the pictures, blue is what a step adds, drawn apart along the way i
          "**Sides:** the arm looks to the front in its zero pose, stretched out forward. Left and right are the arm's own. The right is also called the open side, the left the upper arm's side. On the base plate the front edge is the one with two smooth 4 mm holes beside it.",
          "**The steps have one numbering** through all pages. Each step's screws lie ready in a bag with its number. Read a step to its end before you begin it, and first of all [the rules](rules.md).",
          "**Cables:** each kind of signal has its colour, in the pictures and, where it can be bought, on the wire."]
-WIRES = ("In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "
+WIRES = ("In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. Lines side by side say which cables lie there, not in which order. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "
          "\"Comes later\" stands at what a later step fits, \"connected later\" at what is there already: until then the cable's end waits.")
 
 

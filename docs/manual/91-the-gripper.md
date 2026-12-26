@@ -53,7 +53,7 @@
 | [gripper board's cable](cables.md#gripper-boards-cable) | 24 V | the gripper's pad board ("+.2A", "-", "H", "L") | the gripper's board (its socket "+ - H L") | measured in place |
 | [gripper's earth](cables.md#grippers-earth) | earth | the gripper's pad board (green on "E") | the gripper, earth lug | measured in place |
 
-In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. Lines side by side say which cables lie there, not in which order. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
 
 ![What the colours mean](wire-colours.png)
 
@@ -67,9 +67,9 @@ A tool plate, made up once for each tool. Holes clean and free of oil. Three bal
 
 ### Step 92
 
-- **gripper motor's cable**, 24 V, drawn blue: from the gripper's pad board ("+", "-", "H", "L") to gripper's motor.
-- **gripper board's cable**, 24 V, drawn blue: from the gripper's pad board ("+.2A", "-", "H", "L") to the gripper's board (its socket "+ - H L").
-- **gripper's earth**, earth, drawn green: from the gripper's pad board (green on "E") to the gripper, earth lug.
+- **gripper motor's cable**, 24 V, not drawn: from the gripper's pad board ("+", "-", "H", "L") to gripper's motor.
+- **gripper board's cable**, 24 V, not drawn: from the gripper's pad board ("+.2A", "-", "H", "L") to the gripper's board (its socket "+ - H L").
+- **gripper's earth**, earth, not drawn: from the gripper's pad board (green on "E") to the gripper, earth lug.
 
 First the motor alone, unplugged: the meter between CAN high and CAN low in its socket. If it shows 120 Ω, that resistor in the motor has to come off, as the line has its two already. The gripper's pad board, made ready like any other, gets two cables and an earth wire. The motor's own cable, which comes with it: its plug stays on, the other end is cut to about 100 mm, power into the big + and -, CAN high into H, low into L. The cable to the gripper's board: four thin wires of about 110 mm in the block of small holes in the middle, 24 V in '+.2A', zero in the small - beside it, CAN in the other H and the other L; at its end a 4-pin plug, from pin 1 on 24 V, zero, CAN high, CAN low. Z stays empty. One tie round both, its head beside E: under the other hole the lug will lie. The short earth wire ends in a ring lug. Then the motor onto a tool plate of its own, by its back, its socket beside the slot: four M3 x 6 through the plate, never longer, thread glue on them. The pad board still hangs loose meanwhile, as its earth lug goes under the head beside the slot, where the pocket is deeper; not onto the lobe, where the motor's plug is in the way. Only now the pad board is glued onto its ledge over the four heads, both cables laid into the slot from behind. The motor's plug goes in at once.
 

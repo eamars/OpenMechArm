@@ -66,7 +66,7 @@
 | [CAN A, J2 to J3](cables.md#can-a-j2-to-j3) | CAN | J2 (its second CAN socket) | J3 (its first CAN socket) | 610 mm |
 | [safety line, J2 to J3](cables.md#safety-line-j2-to-j3) | safety line | J2 (its second safety socket) | J3 (its first safety socket) | 610 mm |
 
-In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. Lines side by side say which cables lie there, not in which order. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
 
 ![What the colours mean](wire-colours.png)
 
@@ -178,7 +178,7 @@ Are both rings met together? The shoulder joint on the bench lead, its brake ope
 ### Step 38
 
 - **tap to J2**, 48 V, drawn red: from the T board at J2 (red on "+", black on "-") to J2 (its first power socket).
-- **sensors and fan, shoulder**, other, drawn grey: from the two temperature sensors to the T board at J2 (its socket "fan, NTC").
+- **sensors and fan, shoulder**, other, not drawn: from the two temperature sensors to the T board at J2 (its socket "fan, NTC").
 
 Plugged in now, laid before:
 

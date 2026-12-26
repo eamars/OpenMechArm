@@ -53,14 +53,14 @@
 | [sensors and fan, upper arm](cables.md#sensors-and-fan-upper-arm) | other | the two temperature sensors | the T board at J3 (its socket "fan, NTC") | bought as it is |
 | [tap to J3](cables.md#tap-to-j3) | 48 V | the T board at J3 (red on "+", black on "-") | J3 (its first power socket) | 230 mm |
 
-In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. Lines side by side say which cables lie there, not in which order. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
 
 ![What the colours mean](wire-colours.png)
 
 ### Step 75
 
 - **J3's CAN reference**, CAN reference, drawn black: from J3 (its first CAN socket) to the earth lug on the upper arm.
-- **sensors and fan, upper arm**, other, drawn grey: from the two temperature sensors to the T board at J3 (its socket "fan, NTC").
+- **sensors and fan, upper arm**, other, not drawn: from the two temperature sensors to the T board at J3 (its socket "fan, NTC").
 
 Plugged in now, laid before:
 

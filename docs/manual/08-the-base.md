@@ -113,7 +113,7 @@
 | [tap to J1](cables.md#tap-to-j1) | 48 V | the T board at J1 (red on "+", black on "-") | J1 (its first power socket) | 150 mm |
 | [sensors and fan, base](cables.md#sensors-and-fan-base) | other | the two temperature sensors | the T board at J1 (its socket "fan, NTC") | bought as it is |
 
-In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. Lines side by side say which cables lie there, not in which order. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
 
 ![What the colours mean](wire-colours.png)
 
@@ -340,14 +340,14 @@ With our own boards: the control board on four printed spacers, 10 mm high, thei
 
 ### Step 22
 
-- **Jetson's serial line**, other, drawn grey: from the Jetson to the control board (its socket "Jetson, serial").
-- **Jetson to the watch**, USB, drawn orange: from the Jetson to the control board (its socket "watch, USB to the Jetson").
-- **control board's supply**, other, drawn grey: from Jetson's supply cable to the control board (its socket "9 to 20 V").
-- **Jetson's supply**, other, drawn grey: from Jetson's supply cable to the Jetson.
-- **hub's converter, its supply**, other, drawn grey: from Jetson's supply cable to hub's converter.
-- **hub's 5 V**, other, drawn grey: from hub's converter to the USB hub.
-- **hub, to the Jetson**, USB, drawn orange: from the USB hub to the Jetson.
-- **UPS's USB**, USB, drawn orange: from the USB hub to UPS's isolator.
+- **Jetson's serial line**, other, not drawn: from the Jetson to the control board (its socket "Jetson, serial").
+- **Jetson to the watch**, USB, not drawn: from the Jetson to the control board (its socket "watch, USB to the Jetson").
+- **control board's supply**, other, not drawn: from Jetson's supply cable to the control board (its socket "9 to 20 V").
+- **Jetson's supply**, other, not drawn: from Jetson's supply cable to the Jetson.
+- **hub's converter, its supply**, other, not drawn: from Jetson's supply cable to hub's converter.
+- **hub's 5 V**, other, not drawn: from hub's converter to the USB hub.
+- **hub, to the Jetson**, USB, not drawn: from the USB hub to the Jetson.
+- **UPS's USB**, USB, not drawn: from the USB hub to UPS's isolator.
 
 With our own boards, the Jetson behind the base plate. Its power brick first, by itself: the meter between the minus of its plug and the earth pin of the mains plug. If they are joined, another brick. The printed tray gets its cable ties first, through its slots and the grooves below: two loops for the hub, in the two of its three rows that suit the hub's length, and one for the isolator, each of two 100 mm ties joined end to end. Then it lies flat on the bench, its tongue on the plate, two M3 x 10 from above, lightly and without thread glue, tightened once more after the first weeks. Before anything stands on it, the control board's cables from this side: through the gap between tray and plate, round to its plugs, side by side over the clamp there; two ties round them, pushed through the clamp from this side, just above the tray's tongue. A third through the board's two holes, over the plug marked 'watch, USB to the Jetson', which it holds down on the foam pad. The meter at the control board's supply plug before that goes in: plus on pins 7 and 8, zero on 1 and 2. The NVMe drive into its slot under the kit's board. Then the kit as it is sold, on its own stand, between the tray's low rims, its sockets to the side where the arm's cables leave the plate; beside it the hub, on the kit's USB-C, and the isolator, in the cable of the UPS; the loops round them, pulled tight. The hub's own 5 V come from a small step-down converter on the branch that feeds the control board, behind the same fuse: the meter at its plug before that goes into the hub, which may not stand plus and minus changed over. The control board's serial line ends in a housing over all 40 bare pins of the Jetson, with contacts in 1, 6, 8 and 10 only and pin 1 marked. Look at it before the Jetson gets power: if a bare pin sticks out beside it, it sits one row off, and 5 V meet our signals. The USB sockets are all alike, but which device goes where matters, as no more than two cameras can send on one line. Into the Jetson's own: the wrist camera, the shoulder's and the base's on the open side, and the control board's watch. Into the hub's: the shoulder's and the base's on the upper arm's side, the mast's, and the UPS. The cameras come later: each socket gets its mark now, and each plug the same one. No metal of the computer may touch the arm.
 
@@ -449,7 +449,7 @@ Mind: [Sleeves in a bore](rules.md#sleeves-in-a-bore).
 ### Step 28
 
 - **tap to J1**, 48 V, drawn red: from the T board at J1 (red on "+", black on "-") to J1 (its first power socket).
-- **sensors and fan, base**, other, drawn grey: from the two temperature sensors to the T board at J1 (its socket "fan, NTC").
+- **sensors and fan, base**, other, not drawn: from the two temperature sensors to the T board at J1 (its socket "fan, NTC").
 
 J1's 48 V: its tap from the T board, its two lugs under the last two M3 x 6 of that bag, into J1's first power socket, the one nearer the rear. The plug's wire lies on the ear of the clamp in the base plate, and the tie that waits there closes round both, from outside. J1's second power socket gets an empty plug, as its pins are live.
 

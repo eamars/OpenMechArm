@@ -40,6 +40,7 @@
 | Crimp contact for GH 1.25 | 2 |
 | Resistor 120 Ω, 1 W, with wires | 1 |
 | Fuse with wires, 0.125 A quick, for 60 V or more | 1 |
+| Bearing ball Ø8, bearing steel (GCr15), G20 or better | 3 |
 | Spring pin 9 A, 7.3 mm over the board, 2.3 mm of stroke | 4 |
 | Spring pin 9 A, 8.1 mm over the board, 2.3 mm of stroke | 1 |
 | Power plug, two pins | 2 |
@@ -65,7 +66,6 @@
 - Heat-shrink sleeve, Ø2 to 6, mixed
 - Hot-air gun
 - Epoxy for metal, two parts, holds at 100 °C
-- Bearing ball Ø8, bearing steel (GCr15), G20 or better
 
 ## Cables
 
@@ -91,7 +91,7 @@
 | [J6's CAN reference](cables.md#j6s-can-reference) | CAN reference | J6 (its first CAN socket) | the earth lug on the wrist bracket 2 | 150 mm |
 | [lock ring's switch](cables.md#lock-rings-switch) | other | the contact block ("SW") | lock ring's switch | measured in place |
 
-In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. Lines side by side say which cables lie there, not in which order. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
 
 ![What the colours mean](wire-colours.png)
 
@@ -202,7 +202,7 @@ Plugged in now, laid before:
 
 - **earth, to the wrist bracket 1** into the earth lug on the wrist bracket 1; its other end is at the earth lug on the forearm.
 
-The earth lug of wrist bracket 1. Three wires are crimped together into its sleeve only now: the earth that came through J4, the earth that goes on to wrist bracket 2, and the thin one for J5's CAN plug. Then its screw, into the thread it stands before in the picture.
+The earth lug of wrist bracket 1. Three wires are crimped together into its sleeve only now: the earth that came through J4, the earth that goes on to wrist bracket 2, and the thin one for J5's CAN plug. Its screw goes through it into the thread that lies under the lug in the picture, right in line with the screw drawn there.
 
 **Bag 52**
 
@@ -313,7 +313,7 @@ Plugged in now, laid before:
 
 - **earth, to the wrist bracket 2** into the earth lug on the wrist bracket 2; its other end is at the earth lug on the wrist bracket 1.
 
-The earth lug of wrist bracket 2, before the printed cradle goes on. Again three wires are crimped together into its sleeve only now: the earth that came through J5, the earth that goes on to the tool flange, and the thin one for J6's CAN plug. Its screw goes into the thread it stands before in the picture. The wire that came will leave the bundle above the cradle and come back down behind it; the one that goes on joins the wires where they lie flat, and goes through the cradle with them. Both lie flat against the bracket and leave its small round hole beside them free: through that J4's zero pin is reached later.
+The earth lug of wrist bracket 2, before the printed cradle goes on. Again three wires are crimped together into its sleeve only now: the earth that came through J5, the earth that goes on to the tool flange, and the thin one for J6's CAN plug. Its screw goes through it into the thread that lies under the lug in the picture, right in line with the screw drawn there, in the bracket and not in J6. The wire that came will leave the bundle above the cradle and come back down behind it; the one that goes on joins the wires where they lie flat, and goes through the cradle with them. Both lie flat against the bracket and leave its small round hole beside them free: through that J4's zero pin is reached later.
 
 **Bag 58**
 
@@ -339,7 +339,7 @@ What lies in this hold, 9 cables:
 - **wrist camera's USB and 5 V**, USB, orange
 - **wrist camera's trigger**, trigger, brown
 
-The hold behind J6: the printed wire cradle, one piece. At its front a strap with two ears goes over the flat wires, behind that is the cradle's groove, and a finger reaches forwards over both. Still in the hand it gets its three cable ties, open: one through each of the cradle's two slots, one into the notch under the finger. The tape off, and the strap down over the flat wires, two M3 x 10, without thread glue. In the cradle, where the wires are round again, its two ties and the pull test: here J5's turning ends and J6's begins.
+The hold behind J6: the printed wire cradle, one piece. At its front a strap with two ears goes over the flat wires, behind that is the cradle's groove, and a finger reaches forwards over both. Still in the hand it gets its three cable ties, open: one through each of the cradle's two slots, one into the notch under the finger. The tape off, and the strap down over the flat wires, two M3 x 10, without thread glue. In the cradle, where the wires are round again, its two ties and the pull test: this is J5's far hold, so J5 is the one that stands at its zero now. The same hold is J6's near one, whose zero comes with the flange.
 
 This piece and its ties are never left out or moved: it holds the wires of J6's 48 V plug back from the gripper motor's socket, which that plug fits and which takes 28 V at most. A key still reaches the strap's screws later, the upper one only when the tie at the finger is cut.
 
@@ -375,7 +375,7 @@ Mind: [Power plugs](rules.md#power-plugs).
 
 ### Step 61
 
-The tool mount, beside the arm. The six short rollers into the tool flange's three pockets, in epoxy. Before it sets, a loose Ø8 ball is pressed between each pair, so that they lie on the floor and against the pocket's sides, and stays there a day under a weight, greased so that it comes off again. The flange face down: three disc springs onto each of its three posts, a little grease on them: nine in all, each a shallow cone: the first with its wide rim away from the flange, the next the other way round, so that the two rims meet, the last like the first. The lock ring over the posts, its ramps up, greased. On each post a wide washer and an M3 x 10, thread glue on it, 1.2 N·m: washer and post are metal on metal, and the ring turns by hand and springs back when pressed.
+The tool mount, beside the arm. The six short rollers into the tool flange's three pockets, in epoxy. Before it sets, a loose Ø8 ball is pressed between each pair, one of the three that the tool plate gets later, so that they lie on the floor and against the pocket's sides, and stays there a day under a weight, greased so that it comes off again. The flange face down: three disc springs onto each of its three posts, a little grease on them: nine in all, each a shallow cone: the first with its wide rim away from the flange, the next the other way round, so that the two rims meet, the last like the first. The lock ring over the posts, its ramps up, greased. On each post a wide washer and an M3 x 10, thread glue on it, 1.2 N·m: washer and post are metal on metal, and the ring turns by hand and springs back when pressed.
 
 **Bag 61**
 
@@ -387,9 +387,9 @@ The tool mount, beside the arm. The six short rollers into the tool flange's thr
 
 ### Step 62
 
-- **lock ring's switch**, other, drawn grey: from the contact block ("SW") to lock ring's switch.
+- **lock ring's switch**, other, not drawn: from the contact block ("SW") to lock ring's switch.
 
-The tool flange onto J6, eight screws, centred by the thin end of the plug. Its back is wiped last of all, as the lock ring on its front is greased. The plug out. J6 to its zero: the service lead in J6, the bench lead's safety plug in J4's first socket, its power plug in J6's free power socket, whose empty one is off meanwhile. J5's two lugs behind J4 are live then, so each stays taped by itself. When the zero pin goes through wrist bracket 2 and the flange, the power off and the empty plug back on. Then the wires through J6 and flat into the flange's middle. The earth wire gets no lug here, it goes to the contact block with the others: the lug's pocket beside the middle stays empty. Two short thin wires soldered onto the lock switch, to its legs C and NO, which is the middle one: on NC the arm would take an open ring for a shut one. The switch into its pocket, its lever towards the ring. It is set with the ring shut, its two lever ends straight up and straight down: moved outwards until it clicks, then 0.3 mm more. A drop of epoxy at each end of its case holds it there, none near the lever, and a strip of tape until that has set. The meter between its two wires tells whether it is right, before the epoxy and once more after it: with the ring shut it beeps, and it has to stop before a lever end has moved 5 mm, clockwise as seen from the front, which opens the ring.
+The tool flange onto J6, eight screws, centred by the thin end of the plug. Its back is wiped last of all, just where it meets J6: the lock ring that lies round there is greased. The plug out. J6 to its zero: the service lead in J6, the bench lead's safety plug in J4's first socket, its power plug in J6's free power socket, whose empty one is off meanwhile. J5's two lugs behind J4 are live then, so each stays taped by itself. When the zero pin goes through wrist bracket 2 and the flange, the power off and the empty plug back on. Then the wires through J6 and flat into the flange's middle. The earth wire gets no lug here, it goes to the contact block with the others: the lug's pocket beside the middle stays empty. Two short thin wires soldered onto the lock switch, to its legs C and NO, which is the middle one: on NC the arm would take an open ring for a shut one. The switch into its pocket, its lever towards the ring. It is set with the ring shut, its two lever ends straight up and straight down: moved outwards until it clicks, then 0.3 mm more. A drop of epoxy at each end of its case holds it there, none near the lever, and a strip of tape until that has set. The meter between its two wires tells whether it is right, before the epoxy and once more after it: with the ring shut it beeps, and it has to stop before a lever end has moved 5 mm, clockwise as seen from the front, which opens the ring.
 
 **Bag 62**
 
@@ -415,7 +415,7 @@ Plugged in now, laid before:
 - **earth, to the tool flange** into the contact block (green on "E"); its other end is at the earth lug on the wrist bracket 2.
 - **lock ring's switch** into the contact block ("SW"); its other end is at lock ring's switch.
 
-The wires up into the contact block, a bare board, which sits as in the picture: its two holes marked SW beside the switch. Its five large pins are soldered in before, by hand, from the top, each flat on its collar. The arm's wires are pulled 40 mm forward through the wrist, bared for 3 mm, bent up into their holes from below and soldered on top, by the names printed there: one wire for + and one for -, each into either of its two holes, as the board joins them, and the other hole stays empty; E for earth, H, L, Z for the zero of the tool's CAN line, P for 'tool present'. 1 and 2 stay empty. Under the board the two 24 V wires lie outermost and the thin ones between them; into that hollow go the wrist camera's six thin wires, its four and the trigger's pair, or it all gets too thick for the 5 mm there. Behind J4 their ends are level with the tool's, so that enough is left in front to reach the camera. A cable tie through the board's two holes round all of them, its head on top: it is J6's hold. The wires pulled back. From the tie the camera's go back along the wall of the flange's middle to their slot, not straight across the bore, and nothing sharp may be left there; then the block straight onto its two seats, an M3 x 6 through each ear, thread glue on its end only and none under the ears, which are the flange's earth, and never a longer one: an M3 x 10 comes out behind the metal and presses on J6. The pull test, at the camera's six above all: gripped they last thousands of turns there, loose a few hundred. The two ears are what earths the flange: measure from E to its bare metal, as at every lug. Last, over the board's edge from above, the switch's two wires into SW.
+The wires up into the contact block, a bare board, which sits as in the picture: its two holes marked SW beside the switch. Its five large pins are soldered in before, by hand, from the top, each flat on its collar: the four of 7.3 mm in two pairs, left and right, the longest one, 8.1 mm, alone into the large hole beside E, as the earth has to touch first. The arm's wires are pulled 40 mm forward through the wrist, bared for 3 mm, bent up into their holes from below and soldered on top, by the names printed on its underside: one wire for + and one for -, each into either of its two holes, as the board joins them, and the other hole stays empty; E for earth, H, L, Z for the zero of the tool's CAN line, P for 'tool present'. 1 and 2 stay empty. Under the board the two 24 V wires lie outermost and the thin ones between them; into that hollow go the wrist camera's six thin wires, its four and the trigger's pair, or it all gets too thick for the 5 mm there. Behind J4 their ends are level with the tool's, so that enough is left in front to reach the camera. A cable tie through the board's two holes round all of them, its head on top: it is J6's hold. The wires pulled back. From the tie the camera's go back along the wall of the flange's middle to their slot, not straight across the bore, and nothing sharp may be left there; then the block straight onto its two seats, an M3 x 6 through each ear, thread glue on its end only and none under the ears, which are the flange's earth, and never a longer one: an M3 x 10 comes out behind the metal and presses on J6. The pull test, at the camera's six above all: gripped they last thousands of turns there, loose a few hundred. The two ears are what earths the flange: measure from E to its bare metal, as at every lug. Last, over the board's edge from above, the switch's two wires into SW.
 
 **Bag 63**
 
