@@ -69,7 +69,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `sim/bus_check.py` | the control board's firmware on simulated EYOU joints: does the arm keep its rules when a joint, a wire, the computer or the board itself fails |
 | `sim/watch_check.py` | the second processor beside the control board's: does it stop an arm whose control board is alive but wrong, find a broken gate or something earthed on the computer, and leave a good arm alone |
 | `sim/limits_check.py` | does each joint push no harder than it should where it stands, whoever goes wrong: the job, the joint, its zero or the program that leads the arm |
-| `sim/boards_check.py` | the firmware of the boards on the arm: do they say what they feel, give the cameras their pulses in step, and does the arm stop when one feels a knock, gets too hot or falls silent |
+| `sim/boards_check.py` | the firmware of the boards on the arm: do they say what they feel, give the cameras their pulses in step, and does the arm stop when one feels a knock, gets too hot or falls silent; and is a T board named whose 48 V come in on the wrong lug |
 | `sim/tool_check.py` | does the arm know which tool is on, refuse a wrong or loose one, and does a broken tool leave everything else alone |
 | `sim/change_check.py` | does the arm take each tool from its holder and put it back, and what becomes of both when the holder is off its place or empty, the ring jams, the tool is hot or somebody stops the arm in the middle |
 | `sim/serve_check.py` | the arm led by somebody who has nothing but its address: to a joint's zero pin and out of a tool's holder, with every wrong request refused by name; and the page that a person does it with |
