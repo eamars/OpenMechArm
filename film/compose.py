@@ -1,6 +1,7 @@
 """Puts the pictures Fusion drew together to films, and holds them against the simulator's.
 
     python film/compose.py films <folder>             one film for each view, with its name
+    python film/compose.py together <film.mp4>        all views in one film: the one from outside, and each camera's as a small picture in it
     python film/compose.py check [view]               whether every view shows the arm where the simulator has it
     python film/compose.py beside <file.png> [t]      each camera's picture out of Fusion beside the simulator's own, at t seconds of the job
 
@@ -169,20 +170,49 @@ def beside(out, t=None):
     return 0
 
 
-def films(out):
+def encoded(told, inputs, more, out):
+    """One film out of the pictures of these views, each a stream of its own for ffmpeg."""
     import imageio_ffmpeg
-    told = json.loads((SCENE / "scene.json").read_text(encoding="utf-8"))
-    short = {v: n for v in told["views"] if (n := sum(not picture(told, v, k).exists() for k in range(len(told["frames"]))))}
+    short = {v: n for v in inputs if (n := sum(not picture(told, v, k).exists() for k in range(len(told["frames"]))))}
     if short:
-        print("pictures are missing, go on in Fusion first: " + ", ".join(f"{v} {n}" for v, n in short.items()))
-        return 1
-    out.mkdir(parents=True, exist_ok=True)
+        raise SystemExit("pictures are missing, go on in Fusion first: " + ", ".join(f"{v} {n}" for v, n in short.items()))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    read = [w for v in inputs for w in ("-framerate", str(told["fps"]), "-i", str(picture(told, v, 0).parent / "%04d.png"))]
+    subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-y", *read, *more, "-frames:v", str(len(told["frames"])),
+                    "-c:v", "libx264", "-crf", "18", "-preset", "slow", "-movflags", "+faststart", str(out)], check=True)
+    print(f"{out}: {len(told['frames']) / told['fps']:.1f} s, {out.stat().st_size / 1e6:.1f} MB", flush=True)
+
+
+def films(out):
+    told = json.loads((SCENE / "scene.json").read_text(encoding="utf-8"))
     for v in told["views"]:
-        folder = picture(told, v, 0).parent
-        file = out / f"{folder.name}.mp4"
-        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-y", "-framerate", str(told["fps"]), "-i", str(folder / "%04d.png"), "-vf", "format=yuv420p",
-                        "-c:v", "libx264", "-crf", "18", "-preset", "slow", "-movflags", "+faststart", str(file)], check=True)
-        print(f"{file}: {len(told['frames']) / told['fps']:.1f} s, {file.stat().st_size / 1e6:.1f} MB", flush=True)
+        encoded(told, [v], ["-vf", "format=yuv420p"], out / f"{told['views'][v]['folder']}.mp4")
+    return 0
+
+
+def together(out):
+    """The view from outside goes up a little, as there is nothing but bench below; the cameras' pictures stand in a row on that bench and hide nothing."""
+    told = json.loads((SCENE / "scene.json").read_text(encoding="utf-8"))
+    cameras = [v for v in told["views"] if v != OUTSIDE]
+    wide, high, gap, up = 2560, 1440, 8, 80
+    w = (wide - gap * (len(cameras) + 1)) // len(cameras) // 2 * 2
+    h = w * 800 // 1280 // 2 * 2
+    left, top = [(wide - len(cameras) * (w + gap) + gap) // 2 + i * (w + gap) for i in range(len(cameras))], high - h - gap
+    names = Image.new("RGBA", (wide, high))
+    pen, font = ImageDraw.Draw(names), ImageFont.load_default(size=24)
+    for x, v in zip(left, cameras):
+        pen.rectangle((x - 2, top - 2, x + w + 1, top + h + 1), outline=(40, 40, 45, 255), width=2)
+        box = pen.textbbox((x + 10, top + 6), v, font=font)
+        pen.rectangle((x, top, box[2] + 10, box[3] + 7), fill=(40, 40, 45, 215))
+        pen.text((x + 10, top + 6), v, font=font, fill="white")
+    sheet = SCENE / "names.png"
+    names.save(sheet)
+    n = len(cameras) + 1
+    steps = [f"[0]scale={wide}:{high}:flags=lanczos,crop={wide}:{high - up}:0:{up},pad={wide}:{high}:0:0,fillborders=bottom={up}:mode=smear[m0]"]
+    for i, x in enumerate(left, 1):
+        steps += [f"[{i}]scale={w}:{h}:flags=lanczos[c{i}]", f"[m{i - 1}][c{i}]overlay={x}:{top}[m{i}]"]
+    steps.append(f"[m{n - 1}][{n}]overlay=0:0,format=yuv420p[all]")
+    encoded(told, [OUTSIDE, *cameras], ["-loop", "1", "-framerate", str(told["fps"]), "-i", str(sheet), "-filter_complex", ";".join(steps), "-map", "[all]"], out)
     return 0
 
 
@@ -191,8 +221,8 @@ def main() -> int:
     what, more = (sys.argv[1], sys.argv[2:]) if len(sys.argv) > 1 else ("", [])
     if what == "check":
         return check(*more[:1])
-    if what in ("films", "beside") and more:
-        return films(Path(more[0]).resolve()) if what == "films" else beside(Path(more[0]).resolve(), *more[1:2])
+    if what in ("films", "together", "beside") and more:
+        return {"films": films, "together": together, "beside": beside}[what](Path(more[0]).resolve(), *more[1:2 if what == "beside" else 1])
     print(__doc__)
     return 2
 
