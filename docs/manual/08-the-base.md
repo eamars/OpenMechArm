@@ -43,7 +43,6 @@
 | M8 x 50 socket head cap screw, class 12.9 | 4 |
 | Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 20 |
 | Woven sleeve of polyester (PET), sold as 8 mm, opens and closes round the wires | 1.5 m |
-| Foam pad 2 mm, self-adhesive, about 10 x 12 mm | 1 |
 | NVMe drive M.2 2280, 2 TB | 1 |
 | Branch in the Jetson's supply cable: socket and plug 5.5 x 2.5 mm, as on the Jetson's own brick, and two bare wires of 0.5 mm² or more | 1 |
 | Blade fuse MINI, 2 A, 58 V | 1 |
@@ -196,7 +195,7 @@ The six M3 x 6 in this step's bag are for the ring lugs on its terminals: they w
 
 **Bag 13**
 
-- 6x M3 x 6, ring lugs onto the terminals of the T boards and the forearm board: 0.45 N·m, thread glue on its end.
+- 6x M3 x 6, ring lugs onto the terminals of the T boards: 0.45 N·m, thread glue on its end.
 - 2x M3 x 10: by hand until the head sits, no thread glue: it presses on a plastic spacer, which gives, and which thread glue cracks.
 
 ![Step 13](13-with-our-own-boards-the.png)
@@ -329,7 +328,7 @@ Plugged in now, laid before:
 - **CAN C, to J1** into the control board (its socket "CAN C"); its other end is at the T board at J1.
 - **power box's signals** into the control board (its socket "power box"); its other end is at the power box.
 
-With our own boards: the control board on four printed spacers, 10 mm high, their chamfered end on the metal, over their threads in the plate. An M3 x 20 down through board and spacer into the plate at each, lightly, and without thread glue, which cracks the plastic: so tighten them once more after the first weeks. The foam pad goes on before it: onto the board, under the USB socket marked 'watch, USB to the Jetson'. Then its plugs from the list above, each into the socket with that name printed beside it. The others stay empty for now: the computer's and its supply's come in the next step, the cameras' triggers with the cameras.
+With our own boards: the control board on four printed spacers, 10 mm high, their chamfered end on the metal, over their threads in the plate. An M3 x 20 down through board and spacer into the plate at each, lightly, and without thread glue, which cracks the plastic: so tighten them once more after the first weeks. Then its plugs from the list above, each into the socket with that name printed beside it. The others stay empty for now: the computer's and its supply's come in the next step, the cameras' triggers with the cameras.
 
 **Bag 21**
 

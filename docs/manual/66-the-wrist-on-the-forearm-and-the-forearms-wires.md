@@ -13,9 +13,10 @@
 
 | Name | Quantity |
 | --- | --- |
-| M3 x 6 socket head cap screw | 6 |
+| M3 x 6 socket head cap screw | 4 |
 | M3 x 10 socket head cap screw | 5 |
 | M3 x 20 socket head cap screw, class 12.9 | 6 |
+| M4 x 6 socket head cap screw | 2 |
 | Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 2 |
 
 ## Tools
@@ -133,8 +134,9 @@ The forearm board over all of it. Its four standoffs into the bar, thread glue o
 
 **Bag 71**
 
-- 6x M3 x 6, ring lugs onto the terminals of the T boards and the forearm board: 0.45 N·m, thread glue on its end.
+- 4x M3 x 6, ring lugs onto the terminals of the forearm board: 0.45 N·m, thread glue on its end.
 - 4x M3 x 10, forearm board onto its standoffs: 0.45 N·m, thread glue on its end.
+- 2x M4 x 6, the trunk's ring lugs onto the forearm board: 0.7 N·m, thread glue on its end.
 
 ![Step 71](71-the-forearm-board-over-all.png)
 
@@ -151,7 +153,7 @@ Plugged in now, laid before:
 - **trunk, J3 to the forearm** into the forearm board (red on "+ trunk", black on "- trunk"); its other end is at the T board at J3.
 - **CAN C, J3 to the forearm** into the forearm board (its socket "CAN C"); its other end is at the T board at J3.
 
-What comes round the forearm board's upper edge, in the board's own order from the elbow towards the wrist: 5 pins, the tool's line; 2 pins, the camera's trigger; the power plug with 4 pins, 24 V to the tool; 3 pins, CAN C; the trunk's two lugs, minus, then plus. The lugs carry 48 V: each under an M3 x 6 with thread glue, never a longer one, flat on the board, its sleeve outwards.
+What comes round the forearm board's upper edge, in the board's own order from the elbow towards the wrist: 5 pins, the tool's line; 2 pins, the camera's trigger; the power plug with 4 pins, 24 V to the tool; 3 pins, CAN C; the trunk's two lugs, minus, then plus. The lugs carry 48 V: they are M4, the only ones on the arm, so that no other wire's lug fits there. Each under an M4 x 6 with thread glue, never a longer one, flat on the board, its sleeve outwards.
 
 Mind: [The T board's lugs](rules.md#the-t-boards-lugs).
 
@@ -180,6 +182,6 @@ Mind: [The T board's lugs](rules.md#the-t-boards-lugs).
 
 ### Step 74
 
-Before the forearm board's three fuses go in, the meter, as with them in everything rings to everything: is each red wire on its own lug? The empty plugs come off the free power sockets of J4 and J6. From the trunk's plus, at the free end of the wire on '+ trunk', to the clip of the wrist's fuse holder nearer the elbow: it rings. To the plus of J4, to that of J6 and to the converter's red wire at its lug: it does not. Then the wrist's fuse alone goes in, and from the trunk's plus to the plus of J4 and of J6 it rings now, to the converter's still not. If one of these is otherwise, a red wire lies on a wrong lug: the names beside the lugs say which. Then the other two fuses, and the empty plugs back on. The fuses go in from the front, into the holders in the board's lower half, by the figures printed beside them: 7.5 A for the wrist, 7.5 A for the converter, 10 A for the tool. Never 10 A in place of 7.5: it does not blow before the one in the power box, and then the whole arm is without power.
+First a look at the forearm board's six lugs: no screw is empty, and only the trunk's two sit under the larger M4 screws. Then its three fuses. They go in from the front, into the holders in the board's lower half, by the figures printed beside them: 7.5 A for the wrist, 7.5 A for the converter, 10 A for the tool. Never 10 A in place of 7.5: it does not blow before the one in the power box, and then the whole arm is without power.
 
-The same test after every repair in which one of these lugs was opened.
+The same look after every repair in which one of these lugs was opened: a lug under a wrong screw breaks nothing at once, but one fuse then carries what three should.

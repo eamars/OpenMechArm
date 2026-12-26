@@ -93,7 +93,7 @@ A holder for each tool that waits on the bench, beside the arm. Two M8 x 25 up t
 
 ### Step 100
 
-Each holder in its place, open side towards the arm (the angles are in sim/apps/tool_change.toml). Two Ø9 holes through the bench top, the foot as the template, a steel strip under them, two M8 x 50 from above, 12 N·m, no glue yet: the same strip, the same screws and the same second round after the first weeks as under the base plate. Then the touch probe measures where the holder stands, and again whenever it has been moved. The first change of each tool is driven slowly, a hand on the stop button.
+Each holder in its place, open side towards the arm (the angles are in [sim/apps/tool_change.toml](../../sim/apps/tool_change.toml)). Two Ø9 holes through the bench top, the foot as the template, a steel strip under them, two M8 x 50 from above, 12 N·m, no glue yet: the same strip, the same screws and the same second round after the first weeks as under the base plate. Then the touch probe measures where the holder stands, and again whenever it has been moved. The first change of each tool is driven slowly, a hand on the stop button.
 
 **Bag 100**
 

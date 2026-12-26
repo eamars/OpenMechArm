@@ -123,6 +123,8 @@ def words(names, side):
         return name, ", ".join(dict.fromkeys(f"{goes[p]} on {marked[p]}" if goes.get(p) else marked[p] for p in there))
     if thing.startswith("earth lug, "):
         return f"the earth lug on the {thing[11:]}", ""
+    if thing == "joint on the bench lead" and there == ["lug"]:
+        return "the lead's ring lug, on the joint's bare metal", ""
     if thing.startswith("plug behind the base, "):
         return "its plug behind the base", ""
     if " camera" in thing:

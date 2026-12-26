@@ -49,6 +49,7 @@
 - Hex keys 1.5 to 8 mm, long, ball end at one side
 - Thread glue, medium strength, 10 ml
 - Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
+- Centring plug with two ends, for bores of Ø13.0 then Ø13.5, and of Ø10.8 then Ø11.0
 - Multimeter with a beeper, for 230 V mains (CAT II or better)
 - Wire stripper for 0.08 to 2.5 mm², and a side cutter
 - Cloth tape for wire looms, polyester, 9 to 19 mm wide, for 125 °C or more

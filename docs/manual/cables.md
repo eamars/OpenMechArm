@@ -6,7 +6,7 @@ All cables are made and measured before the arm is begun, except where an end ha
 
 ![How the pins of a plug are counted](plug-pins.png)
 
-**Plugs with two rows.** The latching 2 x 2 plugs of the cameras: 1 and 2 are one row, 3 and 4 the other. The second half is made while it is plugged into the first, each wire opposite the one with the same number, and a dot of paint on both marks where 1 is. The housing of 2 x 20 for the Jetson counts across its two rows, 1 and 2 side by side, then 3 and 4: so 1 is the first of one row, 6, 8 and 10 the third, fourth and fifth of the other. A dot of paint marks 1 here too.
+**Plugs with two rows.** The latching 2 x 2 plugs of the cameras: 1 and 2 are one row, 3 and 4 the other. The second half is made while it is plugged into the first, each wire opposite the one with the same number, and a dot of paint on both marks where 1 is. The housing of 2 x 20 for the Jetson counts across its two rows, 1 and 2 side by side, then 3 and 4: so 1 is the first of one row, 6, 8 and 10 the third, fourth and fifth of the other. A dot of paint marks 1 here too. The 4.2 mm power plugs count along one row and then along the other: 1 to 3 and 4 to 6 in the one with six pins, 1 and 2 and 3 and 4 in the one with four. Which corner is 1, the board says: plugged on empty, the hole at the small triangle beside the socket.
 
 **A USB A plug** has its contacts 1 to 4 in a row: the two outer, longer ones are 5 V and zero, the two inner ones data. Which end is 1, the meter says: the plug in a USB charger, the bare wires at the other end kept apart, plus is 1.
 
@@ -26,7 +26,8 @@ The plugs and sleeves of these cables. The empty ones that only cover a socket a
 | Plug housing GH 1.25, 8 pins | 1 |
 | Crimp contact for GH 1.25 | 154 |
 | Plug housing 2.54 mm, two rows of 20, with crimp contacts for 28 AWG | 1 |
-| Ring lug M3 for wires of 0.25 to 1.65 mm² (22 to 16 AWG), with a sleeve, 5.5 mm wide, 6 at most | 34 |
+| Ring lug M4 for wires of 0.25 to 1.65 mm² (22 to 16 AWG), with a sleeve, 8 mm wide at most | 2 |
+| Ring lug M3 for wires of 0.25 to 1.65 mm² (22 to 16 AWG), with a sleeve, 5.5 mm wide, 6 at most | 32 |
 | Power plug housing 4.2 mm, two rows of two, latching | 1 |
 | Power plug housing 4.2 mm, two rows of three, latching | 1 |
 | Crimp contact for the 4.2 mm power plugs, 18 to 24 AWG | 9 |
@@ -68,7 +69,7 @@ Used in step 3. 3 x 28 AWG Teflon, 1 m. The joint's pin 1 to RX, 2 to TX, 3 to G
 | zero | pin 3 | GND |
 
 1. At the joint on the service lead: a contact on each wire, then into a 4-pin GH housing, until each one clicks.
-2. At the serial adapter: a contact on each wire that fits a single pin.
+2. At the serial adapter: a 2.54 mm contact on each wire, as in the Jetson's housing, a shrink sleeve over each.
 3. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 4. Mark both ends with its name on a small flag of cloth tape: service lead.
 
@@ -76,26 +77,28 @@ Used in step 3. 3 x 28 AWG Teflon, 1 m. The joint's pin 1 to RX, 2 to TX, 3 to G
 
 Used in step 3. 28 AWG Teflon, under the same lug.
 
-| Wire | Carries | At the joint on the bench lead | At the joint on the bench lead |
+| Wire | Carries | At the joint on the bench lead | At the lead's ring lug, on the joint's bare metal |
 | --- | --- | --- | --- |
 | black | CAN reference | pin 3 | earth |
 
-1. Cut its wires once both the things it joins are in their place: laid along their way, and 20 mm more.
-2. At the joint on the bench lead: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
-3. At the joint on the bench lead: bare. It is crimped into the joint on the bench lead together with that lug's other wires.
-4. [Measure it](rules.md#measuring-a-cable), from end to end.
-5. Mark both ends with its name on a small flag of cloth tape: bench lead, CAN reference.
+1. Cut it to 2 m, like the rest of the bench lead.
+2. It shares the CAN pair's 3-pin plug at the joint, on pin 3. Its other end goes into the ring lug of the lead's earth wire, crimped together with it.
+3. At the joint on the bench lead: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
+4. The housing at the joint on the bench lead also takes bench lead, CAN: make them together.
+5. At the lead's ring lug, on the joint's bare metal: bare. It is crimped into the lead's ring lug, on the joint's bare metal together with that lug's other wires.
+6. [Measure it](rules.md#measuring-a-cable), from end to end.
+7. Mark both ends with its name on a small flag of cloth tape: bench lead, CAN reference.
 
 ### bench lead, earth
 
 Used in step 3. 20 AWG, 2 m, a ring lug under a screw in the joint's bare metal.
 
-| Wire | Carries | At the power box, the arm off it | At the joint on the bench lead |
+| Wire | Carries | At the power box, the arm off it | At the lead's ring lug, on the joint's bare metal |
 | --- | --- | --- | --- |
 | green | earth | earth | earth |
 
 1. At the power box, the arm off it: bare. The ferrules come on inside the box, behind its gland.
-2. At the joint on the bench lead: bare. It is crimped into the joint on the bench lead together with that lug's other wires.
+2. At the lead's ring lug, on the joint's bare metal: bare. It is crimped into the lead's ring lug, on the joint's bare metal together with that lug's other wires.
 3. [Measure it](rules.md#measuring-a-cable), from end to end.
 4. Mark both ends with its name on a small flag of cloth tape: bench lead, earth.
 
@@ -108,10 +111,12 @@ Used in step 3. 2 x 28 AWG Teflon, twisted, 2 m, the same plug at both ends. For
 | yellow | CAN high | pin 1 | pin 1 |
 | green | CAN low | pin 2 | pin 2 |
 
-1. At the control board, the arm off it: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
-2. At the joint on the bench lead: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
-3. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
-4. Mark both ends with its name on a small flag of cloth tape: bench lead, CAN.
+1. Its plug at the joint has a third wire, the CAN reference: make both together.
+2. At the control board, the arm off it: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
+3. At the joint on the bench lead: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
+4. The housing at the joint on the bench lead also takes bench lead, CAN reference: make them together.
+5. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
+6. Mark both ends with its name on a small flag of cloth tape: bench lead, CAN.
 
 ### bench lead, safety line
 
@@ -199,7 +204,7 @@ Used in step 15. 16 AWG soft, 1820 mm.
 
 1. Cut a red and a black wire, 1820 mm each.
 2. At the power box: bare. The ferrules come on inside the box, behind its gland.
-3. At the T board at J1: a ring lug on each wire.
+3. At the T board at J1: an M3 ring lug on each wire.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 5. Mark both ends with its name on a small flag of cloth tape: trunk, to J1.
 
@@ -341,8 +346,8 @@ Used in step 18. 16 AWG soft, 440 mm.
 | black | zero | - | - |
 
 1. Cut a red and a black wire, 440 mm each.
-2. At the T board at J1: a ring lug on each wire.
-3. At the T board at J2: a ring lug on each wire.
+2. At the T board at J1: an M3 ring lug on each wire.
+3. At the T board at J2: an M3 ring lug on each wire.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 5. Mark both ends with its name on a small flag of cloth tape: trunk, J1 to J2.
 
@@ -551,7 +556,7 @@ Used in step 28. 16 AWG soft, 150 mm.
 | black | zero | - | - |
 
 1. Cut a red and a black wire, 150 mm each.
-2. At the T board at J1: a ring lug on each wire.
+2. At the T board at J1: an M3 ring lug on each wire.
 3. At J1: the power plug, soldered on, a shrink sleeve over each wire's cup.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 5. Mark both ends with its name on a small flag of cloth tape: tap to J1.
@@ -615,7 +620,7 @@ Used in step 38. 16 AWG soft, 130 mm.
 | black | zero | - | - |
 
 1. Cut a red and a black wire, 130 mm each.
-2. At the T board at J2: a ring lug on each wire.
+2. At the T board at J2: an M3 ring lug on each wire.
 3. At J2: the power plug, soldered on, a shrink sleeve over each wire's cup.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 5. Mark both ends with its name on a small flag of cloth tape: tap to J2.
@@ -648,8 +653,8 @@ Used in step 39. 16 AWG soft, 480 mm.
 | black | zero | - | - |
 
 1. Cut a red and a black wire, 480 mm each.
-2. At the T board at J2: a ring lug on each wire.
-3. At the T board at J3: a ring lug on each wire.
+2. At the T board at J2: an M3 ring lug on each wire.
+3. At the T board at J3: an M3 ring lug on each wire.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 5. Mark both ends with its name on a small flag of cloth tape: trunk, J2 to J3.
 
@@ -716,8 +721,8 @@ Used in step 45. 2 x 16 AWG.
 | red | 48 V | + converter | 48 V + |
 | black | converter's minus | - converter | 48 V 0 |
 
-1. Cut its wires once both the things it joins are in their place: laid along their way, and 20 mm more.
-2. At the forearm board: a ring lug on each wire.
+1. Cut a red and a black wire, 80 mm each: the way drawn for them, and 30 mm to spare.
+2. At the forearm board: an M3 ring lug on each wire.
 3. At the converter board: bare, stripped and tinned: it is soldered on there.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 5. Mark both ends with its name on a small flag of cloth tape: 48 V, to the converter.
@@ -734,11 +739,12 @@ Used in step 45. 4 x 18 AWG and one of 24 AWG.
 | white | zero | 24 V 0 | pin 5 |
 | blue | converter may run | run | pin 3 |
 
-1. Cut its wires once both the things it joins are in their place: laid along their way, and 20 mm more.
-2. At the converter board: bare, stripped and tinned: it is soldered on there.
-3. At the forearm board: a contact on each wire, then into a 6-pin power housing of 4.2 mm.
-4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
-5. Mark both ends with its name on a small flag of cloth tape: 24 V, from the converter.
+1. The thin wire, 24 AWG, is the one on 'run'. The other four are 18 AWG.
+2. Cut its 5 wires, 170 mm each: the way drawn for them, and 30 mm to spare.
+3. At the converter board: bare, stripped and tinned: it is soldered on there.
+4. At the forearm board: a contact on each wire, then into a 6-pin power housing of 4.2 mm.
+5. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
+6. Mark both ends with its name on a small flag of cloth tape: 24 V, from the converter.
 
 ### sensors and fan, forearm
 
@@ -770,7 +776,7 @@ Used in step 48. 18 AWG soft, 540 mm.
 | black | zero | - wrist, 2 lugs | - |
 
 1. Cut a red and a black wire, 540 mm each.
-2. At the forearm board: a ring lug on each wire.
+2. At the forearm board: an M3 ring lug on each wire.
 3. At J5: not yet its power plug, which does not pass a bore: it is soldered on once the wires are through.
 4. Mind: two lugs lie back to back under each of the board's two screws, this pair's and J4's.
 5. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
@@ -1034,8 +1040,8 @@ Used in step 67. 16 AWG soft, 400 mm.
 | black | zero | - | - trunk |
 
 1. Cut a red and a black wire, 400 mm each.
-2. At the T board at J3: a ring lug on each wire.
-3. At the forearm board: a ring lug on each wire.
+2. At the T board at J3: an M3 ring lug on each wire.
+3. At the forearm board: an M4 ring lug on each wire, for the larger screws.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 5. Mark both ends with its name on a small flag of cloth tape: trunk, J3 to the forearm.
 
@@ -1097,7 +1103,7 @@ Used in step 68. 18 AWG soft, 130 mm.
 | black | zero | - wrist, 2 lugs | - |
 
 1. Cut a red and a black wire, 130 mm each.
-2. At the forearm board: a ring lug on each wire.
+2. At the forearm board: an M3 ring lug on each wire.
 3. At J4: the power plug, soldered on, a shrink sleeve over each wire's cup.
 4. Mind: two lugs lie back to back under each of the board's two screws, this pair's and J5's.
 5. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
@@ -1163,7 +1169,7 @@ Used in step 76. 16 AWG soft, 230 mm.
 | black | zero | - | - |
 
 1. Cut a red and a black wire, 230 mm each.
-2. At the T board at J3: a ring lug on each wire.
+2. At the T board at J3: an M3 ring lug on each wire.
 3. At J3: the power plug, soldered on, a shrink sleeve over each wire's cup.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 5. Mark both ends with its name on a small flag of cloth tape: tap to J3.
@@ -1191,7 +1197,7 @@ Used in step 89. 2 x 28 AWG Teflon.
 | brown | trigger | pin 1 | F |
 | grey | zero | pin 2 | G |
 
-1. Cut its wires once both the things it joins are in their place: laid along their way, and 20 mm more.
+1. Cut a brown and a grey wire, 630 mm each: the way drawn for them, and 30 mm to spare.
 2. At the control board: a contact on each wire, then into a 6-pin GH housing, until each one clicks.
 3. The housing at the control board also takes base camera's trigger, upper arm's side and mast's camera's trigger: make them together.
 4. At the camera: bare, stripped and tinned: it is soldered on there.
@@ -1207,7 +1213,7 @@ Used in step 89. 2 x 28 AWG Teflon.
 | brown | trigger | pin 3 | F |
 | grey | zero | pin 4 | G |
 
-1. Cut its wires once both the things it joins are in their place: laid along their way, and 20 mm more.
+1. Cut a brown and a grey wire, 350 mm each: the way drawn for them, and 30 mm to spare.
 2. At the control board: a contact on each wire, then into a 6-pin GH housing, until each one clicks.
 3. The housing at the control board also takes base camera's trigger, open side and mast's camera's trigger: make them together.
 4. At the camera: bare, stripped and tinned: it is soldered on there.

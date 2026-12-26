@@ -27,6 +27,8 @@
 | M3 x 20 socket head cap screw, class 12.9 | 16 |
 | M3 x 20 socket head cap screw | 4 |
 | Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 2 |
+| Temperature sensor NTC 100 kΩ (B 3950), 1 %, small bead on two wires, 0.3 m | 2 |
+| Heat pad 61 x 58, 0.5 mm | 1 |
 
 ## Tools
 
@@ -35,6 +37,9 @@
 - Hex keys 1.5 to 8 mm, long, ball end at one side
 - Thread glue, medium strength, 10 ml
 - Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
+- Centring plug with two ends, for bores of Ø13.0 then Ø13.5, and of Ø10.8 then Ø11.0
+- Files, flat and half-round, second cut
+- Epoxy for metal, two parts, holds at 100 °C
 
 ## Cables
 
@@ -64,7 +69,7 @@ Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules
 
 ### Step 44
 
-The elbow's stop disc, 70 mm wide, over the end of its screw, glued to the arm. The forearm onto the elbow joint, centred by the plug's thin end; no wire goes through the elbow before that.
+The elbow's stop disc, 70 mm wide, over the end of its screw, which stands out of the upper arm near the shoulder, and glued to the arm with epoxy, both faces roughened with the file and wiped. Then the forearm onto the elbow joint. The centring plug, a turned pin with a thick and a thin end, goes with its thin end through the forearm's middle hole into the joint's bore and stays there until all screws are tight; no wire goes through the elbow before that.
 
 **Bag 44**
 
@@ -82,7 +87,7 @@ Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules
 - **24 V, from the converter**, 24 V, drawn blue: from the converter board (blue on "24 V +", white on "24 V 0", blue on "run") to the forearm board (its socket "converter 24 V").
 - **sensors and fan, forearm**, other, drawn grey: from the two temperature sensors to the forearm board (its socket "fan, heat").
 
-On the forearm's bar, with our own boards first two temperature sensors glued to it, one at each end. Then the converter on its heat pad, its small board already on its pins, four screws without washers in that board's cut-out corners, dry for now: crosswise, all four to about half first, then to their full torque. The printed wire clamp, two M3 x 10, without thread glue: before it goes on, two ties through the slots at the end of its long arm, still open, their heads on the side away from the converter, as beside the converter none can be pushed through any more.
+On the forearm's bar, its long flat part between the elbow and the fork, with our own boards first two temperature sensors glued to it with epoxy, one at each end. Then the converter on its heat pad, its small board already on its pins and facing outwards, four screws without washers in that board's cut-out corners: crosswise, all four to about half first, then to their full torque, and dry. They get their thread glue in a second round, when the wrist comes onto the forearm. The printed wire clamp, two M3 x 10, without thread glue: before it goes on, two ties through the slots at the end of its long arm, still open, their heads on the side away from the converter, as beside the converter none can be pushed through any more.
 
 **Bag 45**
 

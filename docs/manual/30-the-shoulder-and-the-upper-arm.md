@@ -253,7 +253,7 @@ With our own boards: the shoulder's T board onto its carrier from behind, its pa
 
 **Bag 42**
 
-- 6x M3 x 6, ring lugs onto the terminals of the T boards and the forearm board: 0.45 N·m, thread glue on its end.
+- 6x M3 x 6, ring lugs onto the terminals of the T boards: 0.45 N·m, thread glue on its end.
 - 2x M3 x 10, T boards at shoulder and elbow, into their printed carriers: by hand until the head sits, no thread glue: it sits in plastic, which gives, and which thread glue cracks.
 
 Mind: [The T board's lugs](rules.md#the-t-boards-lugs).

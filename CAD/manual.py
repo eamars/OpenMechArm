@@ -46,7 +46,7 @@ DOCS = solids.REPO / "docs" / "manual"
 FITTED = harness.FITTED
 OTHER = ("boards", "hotend", "wired camera")        # and with its other tool
 SIZE = [1920, 1440]                     # as in the OpenTrickler manual
-KEYS = {2.5: 2.0, 3.0: 2.5, 8.0: 6.0}   # mm, the hex key by the screw's thread
+KEYS = {2.5: 2.0, 3.0: 2.5, 4.0: 3.0, 8.0: 6.0}   # mm, the hex key by the screw's thread
 AWAY = 300.0                            # mm: from so far off a part is brought in
 CLOSE = 2.6                             # a picture is at most so many times as wide as what the step adds ...
 LEAST = 150.0                           # ... but shows this much, mm
@@ -572,11 +572,11 @@ def plug_picture(to):
 
 
 # what stands at a cable's end: how that end is made. {n}: its pins, {at}: what it sits on
-ENDS = {"GH 1.25": "a contact on each wire, then into a {n}-pin GH housing, until each one clicks", "lug M3": "a ring lug on each wire", "XT30": "the power plug, soldered on, a shrink sleeve over each wire's cup",
+ENDS = {"GH 1.25": "a contact on each wire, then into a {n}-pin GH housing, until each one clicks", "lug M3": "an M3 ring lug on each wire", "lug M4": "an M4 ring lug on each wire, for the larger screws", "XT30": "the power plug, soldered on, a shrink sleeve over each wire's cup",
         "lug in metal": "bare. It is crimped into {at} together with that lug's other wires", "terminal": "bare. The ferrules come on inside the box, behind its gland", "soldered": "bare, stripped and tinned: it is soldered on there",
         "Micro-Fit 3.0, wire to wire": "a {half} contact on each wire, then into the half of the latching 2 x 2 plug that takes {half} contacts", "ZH 1.5": "a contact on each wire, then into a {n}-pin ZH housing, the camera's own size",
         "Mini-Fit 4.2": "a contact on each wire, then into a {n}-pin power housing of 4.2 mm", "pin strip, two rows": "a contact on each wire, then into the housing of 2 x 20",
-        "crimped": "as it comes, nothing to fit", **dict.fromkeys(("USB A", "USB C", "XT30(2+2)", "round 5.5 x 2.5", "round, not 5.5"), "its own plug stays on"), "bare pins": "a contact on each wire that fits a single pin"}
+        "crimped": "as it comes, nothing to fit", **dict.fromkeys(("USB A", "USB C", "XT30(2+2)", "round 5.5 x 2.5", "round, not 5.5"), "its own plug stays on"), "bare pins": "a 2.54 mm contact on each wire, as in the Jetson's housing, a shrink sleeve over each"}
 LATE = {"GH 1.25", "Micro-Fit 3.0, wire to wire", "ZH 1.5", "Mini-Fit 4.2"}            # contacts pass a joint's bore, their housing does not
 SKUS = {("Micro-Fit 3.0, wire to wire", 4): "PLG-CAMERA", ("ZH 1.5", 4): "PLG-ZH-4", ("Mini-Fit 4.2", 6): "PLG-POWER-6", ("Mini-Fit 4.2", 4): "PLG-POWER-4", ("pin strip, two rows", 40): "PLG-JETSON", ("XT30", 2): "PLG-XT30-F"}
 
@@ -629,6 +629,14 @@ def passes(name):
     return harness.LINKS[min(links) + 1:max(links) + 1] if links else ()
 
 
+def drawn_length(name):
+    """What to cut a cable to that arm/wiring.toml does not count, mm: its drawn way and 30 more. None where the way is not drawn from end to end."""
+    c, ways = harness.harness()[name], harness.route(name)
+    if not ways or any(harness.spot(t, p) is None for side, t in enumerate(c["ends"]) for p in harness.places([name], side)):
+        return None
+    return math.ceil((max(sum(np.linalg.norm(np.diff(np.array([q for q, *_ in w]), axis=0), axis=1)) for w in ways) + 30) / 10) * 10
+
+
 def made():
     """The cables in the order in which they are laid, each with those it shares a plug with at both ends: [(names, step, its ends in words, for each side whether its housing waits until it is through a bore)]."""
     out, laid = [], harness.history()[0]
@@ -669,8 +677,11 @@ def recipe(names, number, said, late):
                       f"[Twist the two together](rules.md#twisting-a-pair), {own['turns']} turns in every 100 mm, then cut the pair to {k['mm']} mm"]
         elif k["mm"]:
             steps.append(f"Cut {many(colours)} wire, {k['mm']} mm{' each' if len(colours) > 1 else ''}" + (f". {'They are' if len(colours) > 1 else 'It is'} not twisted in with the others" if n != names[0] else ""))
-        elif re.search(r"\d (m|mm)\b", k.get("is", "")):
+        elif re.search(r"\d (m|mm)\b", k.get("is", "")) or any(t.startswith("Cut ") for t in extra):
             pass
+        elif long := drawn_length(n):
+            what = f"its {len(k['wires'])} wires" if len(k["wires"]) > len(colours) else f"{many(colours)} wire"
+            steps.append(f"Cut {what}, {long} mm{' each' if len(k['wires']) > 1 else ''}: the way drawn for them, and 30 mm to spare")
         elif {q[0] for q in ends()[n][0]} != {"crimped"}:
             steps.append("Cut its wires once both the things it joins are in their place: laid along their way, and 20 mm more")
     if worn := [w for n in names[:1] for w in sleeves().get(n, [])]:
@@ -684,7 +695,7 @@ def recipe(names, number, said, late):
             elif side in late and kind.startswith("XT30"):
                 how = "not yet its power plug, which does not pass a bore: it is soldered on once the wires are through"
             steps.append(f"At {said[side]}: {how}".replace("into a 8-", "into an 8-"))
-        shared = sorted({harness.title([m]) for m, (a, b) in ends().items() if m not in names and m in all_ and m in harness.history()[0] for q in (a, b) for e in q
+        shared = sorted({harness.title([m]) for m, (a, b) in ends().items() if m not in names and (m in harness.history()[0] or m.startswith("bench lead")) and m.startswith("bench") == names[0].startswith("bench") for q in (a, b) for e in q
                          if e[0] in LATE and e[4][:2] in {r[2 + side][4][:2] for r in rows}})
         if shared:
             steps.append(f"The housing at {said[side]} also takes {' and '.join(shared)}: make them together")
@@ -712,7 +723,8 @@ def cable_chapter():
     out = ["# Cables", "", "[All pages](README.md) · [Rules](rules.md)", "", "All cables are made and measured before the arm is begun, except where an end has to wait: that is said at the cable. In the tables stands what is printed beside each place; "
            "at a power plug + and - are moulded into it.", "", "![How the pins of a plug are counted](plug-pins.png)", "",
            "**Plugs with two rows.** The latching 2 x 2 plugs of the cameras: 1 and 2 are one row, 3 and 4 the other. The second half is made while it is plugged into the first, each wire opposite the one with the same number, and a dot of paint on both marks where 1 is. "
-           "The housing of 2 x 20 for the Jetson counts across its two rows, 1 and 2 side by side, then 3 and 4: so 1 is the first of one row, 6, 8 and 10 the third, fourth and fifth of the other. A dot of paint marks 1 here too.", "",
+           "The housing of 2 x 20 for the Jetson counts across its two rows, 1 and 2 side by side, then 3 and 4: so 1 is the first of one row, 6, 8 and 10 the third, fourth and fifth of the other. A dot of paint marks 1 here too. "
+           "The 4.2 mm power plugs count along one row and then along the other: 1 to 3 and 4 to 6 in the one with six pins, 1 and 2 and 3 and 4 in the one with four. Which corner is 1, the board says: plugged on empty, the hole at the small triangle beside the socket.", "",
            "**A USB A plug** has its contacts 1 to 4 in a row: the two outer, longer ones are 5 V and zero, the two inner ones data. Which end is 1, the meter says: the plug in a USB charger, the bare wires at the other end kept apart, plus is 1.", ""]
     housings, uses = set(), Counter()
     pins = {kind: set() for kind in ("GH 1.25", "Mini-Fit 4.2", "lug in metal")}
@@ -721,6 +733,7 @@ def cable_chapter():
             housings.add((kind, many, *place[:2]))
             if kind in pins and not what.startswith("fan"):
                 pins[kind].add(place)
+            uses["PLG-LUG-M4"] += kind == "lug M4"
             uses["PLG-LUG-TRUNK"] += kind == "lug M3"                       # two of them may lie under one screw
     for kind, many, thing, place in housings:
         if kind == "GH 1.25":
@@ -803,7 +816,8 @@ def texts():
                         f"![The base with its joint]({whole['name']}.png)", "", *(f"{q}\n" for q in FRONT),
                         *table(["Page", "Steps"], [(f"[{t}]({file(t)})", f"{each[t][0]['number']} to {each[t][-1]['number']}") for t in titles]),
                         "- [Cables](cables.md): how each is made and measured, before the arm is begun", "- [Rules](rules.md): what holds at every step", ""]
-    return {name: "\n".join(t).rstrip("\n") + "\n" for name, t in out.items()}
+    link = lambda t: re.sub(r"(?<![\[(/\w])((?:Hardware|docs|sim|arm)/[\w./-]+\.(?:md|toml))", r"[\1](../../\1)", t)       # what stands elsewhere in the repo is one click away
+    return {name: link("\n".join(t).rstrip("\n") + "\n") for name, t in out.items()}
 
 
 def page():
