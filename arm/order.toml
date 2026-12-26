@@ -267,40 +267,50 @@ apart = "wrist"
 do = "The wrist is built on the bench, the end wall held in a vice by its edges. J4 into it from behind, its power sockets on the open side, away from the forearm, screws from the front"
 adds = ["forearm end wall", "J4", "J4 plug, empty*"]
 screws = ["J4 to end wall"]
+way = { "J4*" = [-90, 0, 0] }
 [[step]]
 apart = "wrist"
 do = "Wrist bracket 1 onto J4, centred by the same end of the plug while its screws are tightened, as every part on a wrist joint: it hides J4's screws"
 adds = ["wrist bracket 1"]
 screws = ["wrist bracket 1 to J4"]
+way = { "wrist bracket 1" = [80, 0, 0] }
 [[step]]
 apart = "wrist"
 do = "The wires for J5, J6 and the tool through J4. From the front, their bare ends first towards the forearm: the tool's, its CAN zero among them, and the wrist camera's, its four thin wires and the trigger's pair. The camera's go in even if none is planned, as later the whole wrist would have to be opened for them. From behind, as their other end stays on the forearm: J5's 48 V, a pair of its own with its two ring lugs already on, each lug taped by itself, and the earth that goes on from the forearm's lug. CAN and safety from plugs in J4's second sockets: these thin ones hang in loops behind J4, as long as the wire list makes them, for their way round into the clamp on the forearm. J4's second power socket gets an empty plug, as its pins are live. A power plug does not pass a bore: it is soldered on behind it. The printed strap, still in the hand: three ties through the notch under its tongue, open, the middle one's head to one side, the other two's to the other. The wires' front ends, before they get a plug, come out of the bracket's hole, over the tongue and through under the strap's arch; then the strap onto the bracket, two M3 x 10, without thread glue. On the tongue, right where they come round out of J4's bore, the wires lie side by side in one row, the thick ones in the middle, the thin ones at both edges, two high if the row then still goes through under the arch, three high at the most, as the ties grip them less the higher they lie. The row has to stick out over the tongue on both sides, or the ties press on plastic and not on the wires. The three ties, their heads beside the row and not on it, as J5 passes 1 mm over the bands. The pull test, here above all: it is the joint that wears them most. The arch only guides them. Later a key gets to the strap's two screws only with the cradle on wrist bracket 2 taken off: to one with J5 turned 70° or more to one side, to the other with J5 turned to the other side. The earth lug"
 adds = ["J4 plug, cap", "wires, on from J4's second plugs", "J4 plug, CAN 2", "J4 plug, safety 2", "wires, J4 to J5, flat on the strap's tongue", "wires, J4 to J5, flat, down to the bracket", "wires, J4 to J5, flat on the bracket", "wires, J4 to J5, flat, into the bracket's slot", "wire strap, wrist bracket 1", "wire strap, wrist bracket 1, root", "wire strap, wrist bracket 1, tongue", "wire strap, wrist bracket 1, ties", "cable tie's head 1, wrist bracket 1", "cable tie's head 2, wrist bracket 1", "cable tie's head 3, wrist bracket 1", "wire strap, wrist bracket 1, ear 1", "wire strap, wrist bracket 1, ear 2", "earth lug, wrist bracket 1"]
+way = { "J4 plug*" = [-40, 0, 0], "wire strap, wrist bracket 1*" = [40, 0, 0], "earth lug, wrist bracket 1" = [0, -40, 0] }
 [[step]]
 apart = "wrist"
 do = "J5 into wrist bracket 1 from outside, its power sockets towards J4, screws from inside the angle"
 adds = ["J5", "J5 plug, empty*"]
 screws = ["J5 to wrist bracket 1"]
+way = { "J5*" = [0, -90, 0] }
 [[step]]
 apart = "wrist"
 do = "Wrist bracket 2 onto J5, centred by the plug, screws from inside the angle, then the plug out. Before any wire: the wires need the bore. J6 will lie over some of the screws"
 adds = ["wrist bracket 2"]
 screws = ["wrist bracket 2 to J5"]
+way = { "wrist bracket 2" = [0, 80, 0] }
 [[step]]
 apart = "wrist"
 do = "J5's plugs; the wires round behind it and through its bore, those from its second plugs too, first back past the place of the clamp. The printed clamp beside them, two M3 x 10, without thread glue; the key for the lower one goes through the whole post. The wires into it from its open side, two ties where they turn into the bore, and the pull test there. Two more for the power plugs: one round the wires of both, one round the first one's wire and the bundle, before this reaches the clamp's groove"
 adds = ["J5 plug, power", "J5 plug, power 2", "J5 plug, CAN", "J5 plug, CAN 2", "J5 plug, safety", "J5 plug, safety 2", "wires, power to J5", "wires, power on from J5", "wires, on from J5's second plugs", "cable tie, J5's first plug", "cable tie, J5's two plugs", "wires, J4 to J5", "wires, J4 to J5, on to its back",
         "wires, through J5", "wire clamp, post", "wire clamp, wrist bracket 1", "wire clamp, wrist bracket 1, back", "wire clamp, J5's back"]
+way = { "J5 plug*" = [0, -40, 0], "wire clamp, wrist bracket 1*" = [0, -40, 0] }
 [[step]]
 apart = "wrist"
-do = "The wires flat on wrist bracket 2, backwards out of J5's bore. Over them the strap, one printed piece with the cradle behind it and a finger that reaches forwards over them, two M3 x 10, without thread glue. In the cradle, where they are round again, two ties and the pull test: here J5's turning ends and J6's begins. The earth lug: its first wire leaves the bundle above the cradle and comes back down behind it, the one that goes on joins the wires where they lie flat, before the strap, and goes through the cradle with them. Both flat against the bracket, clear of the hole for J4's zero pin. This piece and its ties are never left out or moved: it holds the wires of J6's 48 V plug back from the gripper motor's socket, which that plug fits and which takes 28 V at most. For the same reason that wire is cut no longer than the wire list says: past the strap it may have 30 mm to spare at most. Last, an open tie into the notch under the finger, for J6's power plug: with J6 there it is hard to get in. Behind J6 a key still reaches all three screws later; the strap's upper one comes out only when that tie is cut"
-adds = ["wire strap, wrist bracket 2", "wire cradle, wrist bracket 2", "wire cradle, wrist bracket 2, finger", "wire strap, wrist bracket 2, ear 1", "wire strap, wrist bracket 2, ear 2",
-        "earth lug, wrist bracket 2", "wires, earth to wrist bracket 2's lug", "wires, earth on from wrist bracket 2's lug", "wires, J5 to J6", "wires, J5 to J6, flat on the bracket", "wires, J5 to J6, flat, up off the bracket", "wires, J5 to J6, up behind it"]
-[[step]]
-apart = "wrist"
-do = "J6 into wrist bracket 2, its power sockets away from the bracket's floor, screws from the front; its plugs, with an empty one over the free power socket. The power plug's wire beside the finger of the cradle, and the tie that waits in the notch closed round both: never round the wires below, which turn with J6. Into its free CAN socket a plug with a resistor of 120 Ω and, beside it, a fuse of 0.125 A, both under one shrink tube: this CAN line ends here. The safety line ends here too: an empty 4-pin plug into its second socket. Its bore stays free for the plug"
-adds = ["J6", "J6 plug, empty*", "J6 plug, power", "J6 plug, cap", "J6 plug, CAN", "J6 plug, CAN 2", "J6 plug, safety", "J6 plug, safety 2", "wires, power to J6", "cable tie, J6's plug"]
+do = "The wires flat on wrist bracket 2, backwards out of J5's bore, side by side, a strip of tape over them, their ends hanging out behind. Over them J6 into the bracket, its power sockets away from the bracket's floor: in from the open side, its back 14 mm further behind than it will be, so that its output clears the plate, then forwards into the pocket. No wire may lie under it. Screws from the front"
+note = "J6 goes in before the strap behind it, which stands in its way. If J6 ever has to come out, that strap comes off first"
+adds = ["wires, J5 to J6", "wires, J5 to J6, flat on the bracket", "J6", "J6 plug, empty*"]
 screws = ["J6 to wrist bracket 2"]
+way = { "J6*" = [[-14, 0, 0], [0, 90, 0]] }
+[[step]]
+apart = "wrist"
+do = "Behind J6 the strap, one printed piece with the cradle behind it and a finger that reaches forwards over them. Still in the hand it gets its three cable ties, open: one through each of the cradle's two slots, one into the notch under the finger. The tape off, and the strap down over the flat wires, two M3 x 10, without thread glue. In the cradle, where the wires are round again, its two ties and the pull test: here J5's turning ends and J6's begins. The earth lug: its first wire leaves the bundle above the cradle and comes back down behind it, the one that goes on joins the wires where they lie flat, before the strap, and goes through the cradle with them: so it is laid in before the strap goes on. Both flat against the bracket, clear of the hole for J4's zero pin. This piece and its ties are never left out or moved: it holds the wires of J6's 48 V plug back from the gripper motor's socket, which that plug fits and which takes 28 V at most. For the same reason that wire is cut no longer than the wire list says: past the strap it may have 30 mm to spare at most. Then J6's plugs, with an empty one over the free power socket. The power plug's wire beside the finger of the cradle, and the tie that waits in the notch closed round both: never round the wires below, which turn with J6. Into its free CAN socket a plug with a resistor of 120 Ω and, beside it, a fuse of 0.125 A, both under one shrink tube: this CAN line ends here. The safety line ends here too: an empty 4-pin plug into its second socket. Its bore stays free for the plug. A key still reaches the strap's screws later, the upper one only when the tie at the finger is cut"
+adds = ["wire strap, wrist bracket 2", "wire cradle, wrist bracket 2", "wire cradle, wrist bracket 2, finger", "wire strap, wrist bracket 2, ear 1", "wire strap, wrist bracket 2, ear 2",
+        "earth lug, wrist bracket 2", "wires, earth to wrist bracket 2's lug", "wires, earth on from wrist bracket 2's lug", "wires, J5 to J6, flat, up off the bracket", "wires, J5 to J6, up behind it",
+        "J6 plug, power", "J6 plug, cap", "J6 plug, CAN", "J6 plug, CAN 2", "J6 plug, safety", "J6 plug, safety 2", "wires, power to J6", "cable tie, J6's plug"]
+way = { "wire strap, wrist bracket 2*" = [0, 50, 0], "earth lug, wrist bracket 2" = [0, 40, 0], "J6 plug*" = [[-8, 0, 0], [0, 50, 0]] }
 [[step]]
 apart = "mount"
 do = "The tool mount, beside the arm. The six short rollers into the tool flange's three pockets, in epoxy. Before it sets, a loose Ø8 ball is pressed between each pair, so that they lie on the floor and against the pocket's sides, and stays there a day under a weight, greased so that it comes off again. The flange face down: three disc springs onto each of its three posts, a little grease on them: the first with its wide rim away from the flange, the next the other way round, the last like the first. The lock ring over the posts, its ramps up, greased. On each post a wide washer and an M3 x 10, thread glue on it, 1.2 N·m: washer and post are metal on metal, and the ring turns by hand and springs back when pressed"

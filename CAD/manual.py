@@ -502,9 +502,11 @@ def legs(way):
 
 @lru_cache
 def solid(name):
-    """A thing's solids for the check: our own boards and printed parts as they are drawn, the joints as plain cylinders with their sockets. Nothing for a name that is
-    only one of the boxes a printed part has in arm/bought.toml. A room that is kept free for plugs stands for them."""
-    if name in solids.joints() or ", room for" in name:
+    """A thing's solids for the check: our own boards and printed parts as they are drawn, the joints as their maker drew them. Nothing for a name that is only one of the
+    boxes a printed part has in arm/bought.toml. A room that is kept free for plugs stands for them."""
+    if name in solids.joints():
+        return joint_model(solids.joints()[name])
+    if ", room for" in name:
         return fit.everything()[0][name]
     shape = things().get(name, [])
     return solids.pieces(solids.own_board(dict(board=shape))) if isinstance(shape, tuple) else shape
