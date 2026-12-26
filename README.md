@@ -77,7 +77,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `sim/job_check.py` | a small print through the whole chain, from the slicer to the simulated joints, with computer, board and a joint failing on the way |
 | `CAD/cam.py check` | cuts each milled part in a simulation, along the tool paths that `CAD/cam_fusion.py` makes in Autodesk Fusion. The paths are not kept in git |
 | `CAD/sheet.py` | writes a page for a part on how it is best made: for a milled one the block, the clampings and the tools, for a printed one how it lies and what needs support. After the check above |
-| `CAD/manual.py` | writes the [assembly manual](docs/manual/README.md) from the order of assembly, with its pictures out of Fusion, and checks that each part gets to its place past what is already there |
+| `CAD/manual.py` | writes the [assembly manual](docs/manual/README.md) from the order of assembly, draws its pictures, and checks that each part gets to its place past what is already there, that every cable is laid and plugged in, and that the manual is that of the arm as drawn |
 | `CAD/trials/plant.py` | plants one mistake after another in a copy and says which of them the checks do not notice. For when a check was changed |
 | `arm/bom.py` | is the bill of materials complete, and what in it is not chosen yet |
 | `arm/wiring.py list` | the wires to cut |
