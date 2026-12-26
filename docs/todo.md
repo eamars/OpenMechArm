@@ -132,6 +132,7 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 - [ ] The main switch, with a meter: it has to cut both wires.
 - [ ] The braking module, the arm still unplugged: its knob set so that it starts burning at 54 V, seen by turning the supply's knob up slowly. Then back to 48.0 V, and the knob sealed.
 - [ ] One stop ring and the elbow's disc, each squeezed in a vice on a scale.
+- [ ] The base on the bench: a pencil line across the plate's edge and the bench top, drawn after the four bolts' second tightening. If the two halves have parted after the first weeks of work, or after a knock, four more bolts go into the plate's corner holes, with strips made for them. That four are enough rests on two figures that are assumed: a friction of 0.2 on wood, and half of the bolts' pull lost in it (`python CAD/loads.py`).
 - [ ] The wrist's wires twisted in a printed copy of the path: 5,000 full swings must hold, then on until the first breaks. A camera runs through them beside a loaded 48 V pair, an hour before and an hour after the 5,000: not one picture lost.
       Otherwise its wires become car Ethernet, with a small board behind the camera ([ADR-001](developments_plans/ADR-001-hardware_stack/README.md), section 3).
 - [ ] The first camera: the voltage on its trigger pad, how long after the pulse it takes its picture, and what it reserves on the USB line (`lsusb -v`).
