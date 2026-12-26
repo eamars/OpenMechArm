@@ -35,7 +35,7 @@
 | Tool flange | full |
 | Tool plate | has the standard pattern for tools already, four M6 (ISO 9409-1-50-4-M6) |
 
-**The shoulder bracket's rear edge** is the one place left on that part. It is decided when the bracket is drawn again for the shoulder's motor and the camera yoke.
+**The shoulder bracket's rear edge** is the one place left on that part. It is decided when the camera yoke is drawn as a part.
 
 **The tools' own plates** get the same rule when they are drawn, the one for two printheads first ([ADR-007](../ADR-007-hotend_feed/README.md)).
 
@@ -58,7 +58,7 @@
 | | New threads | For | Against |
 |---|---|---|---|
 | **Leave it** | 0 | nothing to change | on the forearm, the wrist and most of the base plate a mistake waits weeks for a new part |
-| **The rule above** (decided) | 33 | one distance to remember, on every face where a fixture has room | the parts it touches go through CAM again, which they do anyway with the shoulder's motor and the yoke |
+| **The rule above** (decided) | 33 | one distance to remember, on every face where a fixture has room | the parts it touches go through CAM again, which they do anyway with the camera yoke |
 | **A thread every 19 mm on every free face** | some 200 | a fixture fits anywhere | half an hour of tapping, and most of them on faces where nothing taller than 4 to 8 mm has room |
 
 ## What the review left out
@@ -77,6 +77,6 @@ Two on the base plate, x -97 and -59, y 133, stay because a camera's thin wire n
 
 ## What follows
 
-1. The threads go into `CAD/mounts.py` as spares, in one pass with those the skin needs and with what changes anyway for the shoulder's motor and the camera yoke. The drawings, the drawing notes and the checks follow from there.
+1. The threads go into `CAD/mounts.py` as spares, in one pass with those the skin needs and with what the camera yoke changes. The drawings, the drawing notes and the checks follow from there.
 2. Making runs the changed parts through CAM once.
 3. The rule has its line in [`docs/mechanics.md`](../../mechanics.md), so that whoever draws a fixture finds it.

@@ -1,6 +1,6 @@
 # ADR-006: the motor at the shoulder
 
-**Status:** open, for the owner to choose. **Closed** when the parts list and `arm/arm.toml` say what was chosen.
+**Status:** the arm goes on with the PHU20 as drawn (owner, 2026-12-26: "Don't be blocked by shoulder motor. Let's proceed with PHU20, and a redesign might be needed if we got a realistic date on PHU25."). Nothing waits for this page. The PHU25 stays weighed below and in the simulator; the shoulder is drawn again if a date for it comes. **Closed** when the motors are bought, and the parts list and `arm/arm.toml` say which.
 
 **The load stays at 2 kg (owner, 2026-12-26).** A stronger shoulder is judged by its margin there, not by what more it could lift.
 
