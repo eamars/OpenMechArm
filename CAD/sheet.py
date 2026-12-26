@@ -153,7 +153,7 @@ def begin(name, what):
     y = page.text(EDGE, 9, name[0].upper() + name[1:], 19, weight="bold")
     page.text(PAGE[0] - EDGE, 10.5, what, 11, colour=GREY, across="right")
     if line["what it is"].lower() != name:
-        y = page.text(EDGE, y, line["what it is"], 10)
+        y = page.text(EDGE, y, line["what it is"], 10, PAGE[0] - 2 * EDGE)
     return page, line, y
 
 
@@ -167,6 +167,11 @@ def finish(page, name, words):
 
 
 # ---------------------------------------------------------------- milled
+
+def pieces(line):
+    """How many are made: those on the arm, or for what stands beside it what is to buy."""
+    return line["on the arm"] if line["on the arm"] != "0" else line["to buy"]
+
 
 def count(n, what):
     return f"{NUMBER[n - 1]} {what}{'s' * (n > 1)}"
@@ -189,7 +194,7 @@ def in_words(c, minutes):
             tool = "mill {}, {} out".format(*re.findall(r"\d+", step["tool"]))
         what, n = SAYS.get(step["strategy"]), len(step.get("faces", []))
         if what is None:
-            what = {"centre": "centre", "drill": "drill", "sink": "sink", "floor": "flat floor in", "bore": "bore", "ream": "ream", "tap": "tap"}.get(step["name"].split()[0], step["name"])
+            what = {"centre": "centre", "drill": "drill", "sink": "sink", "floor": "floor of", "bore": "bore", "ream": "ream", "tap": "tap"}.get(step["name"].split()[0], step["name"])
             what += f" {n} hole{'s' * (n > 1)}"
         if step["name"].startswith("centre") and rows and rows[-1][1] == tool:
             n += int(rows[-1][0].split()[1])
@@ -211,8 +216,10 @@ def finished(shape, job):
     actors, big = [draw.actor(part, (.84, .85, .87)), draw.lines(edges)], np.linalg.norm(hi - lo) / 130
     for side in dict.fromkeys(c["up"] for c in job["clampings"]):
         way = cam.unit(side)
-        aside = 0 if abs(way @ up) < .9 else .5 * abs((hi - lo) @ right) + 38 * big         # beside the part, so that it hides nothing
-        tip = middle + aside * right + way * (abs((hi - lo) @ way) / 2 * (1 if not aside else .3) + 3 * big)
+        aside = 0 if abs(way @ up) < .9 else .5 * abs((hi - lo) @ right) + 46 * big         # beside the part, so that it hides nothing
+        behind = way @ (.45 * right + .80 * np.cross(right, up)) < 0
+        over = .5 * abs((hi - lo) @ up) + 8 * big if behind and not aside else 0             # what comes from behind the picture goes over the part
+        tip = middle + aside * right + over * up + way * (abs((hi - lo) @ way) / 2 * (1 if not aside else .3) + 3 * big)
         actors.append(draw.actor(draw.rod(tip + 24 * big * way, tip, 3.0 * big, 8.0 * big), (.72, .33, .10)))
         marks.append((" and ".join(str(i) for i, c in enumerate(job["clampings"], 1) if c["up"] == side), tip + 31 * big * way))
     image, places, _ = draw.shot(actors, up, right, middle, lean=(.45, .80, .62), marks=[at for _, at in marks])
@@ -245,10 +252,10 @@ def milled(name, tall=82.0):
     used = sorted({(kind, float(size.split(" ")[0].strip("M"))) for t in job["tools"] for kind, size in [t.split(" ", 1) if not t.startswith("flat") else ("drill", t.split()[-1])]})
     names = dict(mill="end mills", drill="drills", ream="reamer", tap="taps", spot="centre drill", bevel="bevel cutter")
     tools = "; ".join(f"{names[k]} {', '.join(f"{'M' * (k == 'tap')}{d:g}" for kind, d in sorted(used, reverse=True) if kind == k)}" for k in names if any(kind == k for kind, _ in used))
-    rows = [("Place", line["where it goes"]), ("Pieces", line["on the arm"]), ("Material", line["how"].removeprefix("CNC, ")), ("Block", f"{by(block[1] - block[0])}, {weighs(np.prod(block[1] - block[0]) / 1000 * DENSITY[metal])}"),
+    rows = [("Place", line["where it goes"]), ("Pieces", pieces(line)), ("Material", re.sub(r"^CNC( from [^,]*)?, ", "", line["how"])), ("Block", f"{by(block[1] - block[0])}, {weighs(np.prod(block[1] - block[0]) / 1000 * DENSITY[metal])}"),
             ("Finished", f"{by(hi - lo)}, {weighs(grams)}"), ("Process", f"3-axis mill, {count(sum(not c['stays'] for c in job['clampings']), 'clamping')}{', held in two ways one after the other' * any(c['stays'] for c in job['clampings'])}. The arrows show where the tool comes from"),
             ("Cutting", f"about {result['minutes']:.0f} minutes, tool changes counted, clamping not"), ("Tools", tools),
-            ("As supplied", " and ".join(sorted(kept, reverse=True)) if kept else "no face: all are cut")]
+            ("As supplied", "no face: all are cut" if not kept else kept[0] if len(kept) == 1 else "both faces")]
     if name in machining.REASONS:
         rows.append((f"Why {NUMBER[n - 1]}", sentence(machining.REASONS[name])))
     below = page.pairs(EDGE + 90, y + 1, rows, PAGE[0] - 2 * EDGE - 90, 23)
@@ -257,7 +264,7 @@ def milled(name, tall=82.0):
     gap = 5.0
     wide = (PAGE[0] - 2 * EDGE - (n - 1) * gap) / n
     high = min(tall, wide * pictures[0].shape[0] / pictures[0].shape[1])
-    y = page.key(EDGE, y, [(tone(cam.FRESH), "cut in this clamping"), (tone(cam.THERE), "the part from before"), (tone(cam.STOCK), "metal that a later clamping takes away"), ((.55, .66, .86), "jaws, screws"), ((.62, .63, .66), "what it lies on")] + [((.86, .78, .64), "board")] * any(c["board"] for c in job["clampings"])) + 1
+    y = page.key(EDGE, y, [(tone(cam.FRESH), "cut in this clamping"), (tone(cam.THERE), "the part from before"), (tone(cam.STOCK), "still to be cut away"), ((.55, .66, .86), "jaws, screws"), ((.62, .63, .66), "what it lies on")] + [((.86, .78, .64), "board")] * any(c["board"] for c in job["clampings"])) + 1
     tops, ends = [], []
     for k, c in enumerate(job["clampings"]):
         tops.append(page.title(EDGE + k * (wide + gap), y, f"{k + 1}. Tool over {c['side'] if n < 3 else c['side'].split(',')[0]}", wide))

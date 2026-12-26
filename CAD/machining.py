@@ -44,8 +44,8 @@ FOUR_SIDES = {"wrist bracket 2": "the owner keeps all eight of J6's screws, and 
 LUMP, INSIDE = 150.0, 10.0          # mm³: the most that may stay standing in one place, and in the way of another part or a joint
 REASONS = {
     "shoulder bracket": "behind: the shoulder joint's seat, the foot and its walls. Below: the rim that centres it on the base joint, the "
-                        "stop's lug, the wires' slot and the foot's screws. The front, third: two screw holes that lie 78 mm down from "
-                        "behind, the other holes, the heads' recesses, bore and outline with short tools",
+                        "stop's lug, the wires' slot and the foot's screws. The front: two screw holes that would lie 78 mm down from "
+                        "behind, and with them the other holes, the heads' recesses, bore and outline with short tools",
     "upper arm": "the inner side, second: the pad on the shoulder joint's output, cut flat, the stop's key beside it and the elbow screws' recesses. "
                  "All else from the outer face",
     "forearm": "the fork's steps, the threads and the elbow screws' heads are cut from the inner face. The outer face, second: the seat on the "
