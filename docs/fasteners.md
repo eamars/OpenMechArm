@@ -66,10 +66,12 @@ Gone from the tool flange:
 
 New with the gripper: four M3 x 6, because the threads in its motor's back are only 4 deep, and four threaded inserts in its printed body, for its rails. Its other screws are the arm's M3 x 10 and M3 x 20.
 
-New with our own boards, the same M3 x 6 again: 24 on the 48 V terminals of the T boards and the forearm board, where a longer one would come out below, live; and two through the contact block's ears, where the metal is 8 thick and an M3 x 10 would press on J6.
+New with our own boards, the same M3 x 6 again: 22 on the 48 V terminals of the T boards and the forearm board, where a longer one would come out below, live; and two through the contact block's ears, where the metal is 8 thick and an M3 x 10 would press on J6.
 
 New with the cameras: M2.5 x 8, four for each of the six, straight into its printed mount. The camera is bought and its four inner holes are 2.8 wide, so no M3 goes through. Pegs and a clamp would
 have spared the size, but they hold a board loosely, and a camera must not move on its mount.
+
+The trunk's two terminals on the forearm board take M4 x 6 instead (2026-12-26), the arm's only M4 cap screws. They are one kind more on purpose: no M3 lug goes over an M4 screw, so no other wire can end up on the trunk's terminals.
 
 New with the tool mount: shoulder screws Ø5 x 10 with an M4 thread, three in every tool plate. They are the only special screws. The part around them could not change instead: the ring pulls at
 their heads, and only a shoulder sets a head's height closely.
