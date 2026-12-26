@@ -5,7 +5,8 @@
     runner.tick()                                   every few milliseconds, after link.tick(). runner.says = what goes on, in words; runner.done
 
 The runner never sets the joints up and never switches them on: after a stop that is a person's to do. Once they are on again it leads the arm back to where the
-path was left and goes on from there. The tool the job was planned for has to be on the arm; the runner gives it its 24 V, and waits when another one is on. lead_back(from, to, heights) has to give a tried path between two postures in degrees, past the print as it is by then, or
+path was left and goes on from there. The tool the job was planned for has to be on the arm; the runner gives it its 24 V, and waits when another one is on, or, before
+it begins, when the arm has not felt that tool's lock shut (link.locked). lead_back(from, to, heights) has to give a tried path between two postures in degrees, past the print as it is by then, or
 None when it finds none.
 
 What is kept: path.npz, written once; where.json, which path number on the board is this job's, and the point it has got to, once a second. The board knows that
@@ -143,6 +144,8 @@ class Runner:
         elif on != wants or state not in (("off", "on") if wants else ("none", "unseen")):              # "coming" and "silent" pass by themselves
             self._given = self._given if on == wants and state in ("coming", "silent") else None
             self.says = f"waits for {'the ' + wants if wants else 'the tool to be taken off'}: {link.tool_words}"
+        elif wants and self.where == {"number": None, "first": 0} and link.locked != wants:
+            self.says = f"waits: nobody has felt whether the {wants}'s lock is shut to its end. Have the arm change to the {wants}: it puts it into its holder and takes it anew"
         elif state == "off" and self._given is not None and link.now - self._given < SEES:
             self.says = f"waits for the {wants}: {link.tool_words}"
         elif state == "off" and self._given is not None:        # once and not again: there may be a short in it

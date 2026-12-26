@@ -171,9 +171,16 @@ def job_waits_for_its_tool():
         waits, still = runner.says, not board.own.mount.power and not board.tell().moves
         by_hand(arm, board.own.mount, "hotend")
         arm.clock.run(1.8)
+        asks, stands = runner.says, not board.own.mount.power and not board.tell().moves
+        board.link.locked = "hotend"                            # as change.py says it, once it has pressed the ring shut at the holder
+        arm.clock.run(1.8)
         goes = board.own.mount.power and board.tell().moves
         until(arm, lambda: runner.done, 5.0)
-    say(still and waits.startswith("waits for the hotend") and goes and runner.done, f"a job for the hotend finds the gripper: it {waits}. With the hotend on it gives it its 24 V and goes to its end")
+    say(still and waits.startswith("waits for the hotend") and goes and runner.done, f"a job for the hotend finds the gripper: it {waits}. With the hotend on, and felt shut, it gives it its 24 V and goes to its end")
+    say(stands and "nobody has felt" in asks, f"put on by hand, the job does not begin with it as it is, and it gets no 24 V: it {asks}")
+    by_hand(arm, board.own.mount, "hotend")
+    arm.clock.run(0.3)
+    say(board.link.locked is None, "a ring that was open once more has to be felt anew")
 
 
 # ---- while the arm works
@@ -357,6 +364,7 @@ def a_short():
         jobs.Job.kept(folder, path, TIP, tool="hotend")
         runner = jobs.Runner(board.link, folder, lambda *_: None)
         arm.clock.every(0.005, lambda: runner.done or runner.tick())
+        board.link.locked = "hotend"                            # as change.py says it, once it has taken the tool from its holder
         arm.clock.run(4.0)
         say(board.own.mount.tries == 1 and not board.tell().moves and "does not have them" in runner.says, f"a short in the tool: its 24 V are tried once and not again, and the job says so: {runner.says}")
         runner.done = True                                      # nobody asks but us from here on

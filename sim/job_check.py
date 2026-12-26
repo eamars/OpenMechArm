@@ -143,6 +143,10 @@ def through_the_chain(folder, scene, wanted, printing, breaks):
     waits = chain.runner.says
     say(waits.startswith("waits for a person") and board.state == "asleep", f"the job program does not switch the arm on by itself: it {waits}")
     chain.person()
+    arm.clock.run(0.3)
+    asks, still = chain.runner.says, not board.tell().moves
+    say("nobody has felt" in asks and still, f"nor does it begin with a tool that is on the arm already: it {asks}")
+    board.link.locked = "hotend"                                # as change.py says it, once it has taken the tool from its holder
     for at, what, words in sorted(breaks, key=lambda b: b[0]):
         while (board.link.report["reached"] if board.link.report["path"] == chain.runner.where["number"] else 0) < at and arm.clock.now < 300:
             arm.clock.run(0.02)
