@@ -554,14 +554,16 @@ def check(only=()):
     for number, step in enumerate(order.steps(), 1):
         unit, look = units.setdefault(step.get("apart", "arm"), []), not only or number in only
         way = step.get("way", {}) | step.get("shows", {})
-        now = [n for n in order._names(step, known) if n in fits]
+        now, aside = [n for n in order._names(step, known) if n in fits], order._names(dict(adds=step.get("aside", [])), known)
+        if lost := [n for n in aside if not solids.bought_items.is_wire(n)]:
+            raise SystemExit(f"arm/order.toml, step {number}: only wires can be held aside, not {', '.join(lost)}")
         held = [n for n in things() if n.startswith("holder of") and order.like(n, step.get("shows", {}))]
         comes = {n: [n] for n in now + held if moves(n)} | {t: units.pop(t) for t in step.get("takes", [])}
         later = lambda n: list(way).index(k) if (k := order.like(n, way)) else -1
         there = unit + [n for n in now if n not in comes and not bends(n) and ", room for" not in n]
         for n in sorted(comes, key=later):                                  # one after the other, as the step lists their ways
             if look and (k := order.like(n, way)):
-                before = there + [m for t in comes if later(t) < later(n) for m in comes[t]]
+                before = [m for m in there + [m for t in comes if later(t) < later(n) for m in comes[t]] if m not in aside]
                 bad += [f"step {number}, {w}" for m in comes[n] if moves(m) and (w := way_in(m, way[k], before))]
                 done += 1
             elif look and (n not in now[:1] or drawn & set(unit)):           # what a unit begins with comes to nothing
