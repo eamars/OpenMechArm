@@ -275,7 +275,10 @@ def bought(fitted=()):
     for s in bought_items.shapes(fitted):
         if "printed" in s:              # the drawn part as far as it lies in this box
             _, at, axes = s["board"]
-            limb = BRepAlgoAPI_Common(placed(_printed(s["printed"]), np.column_stack([axes, at])), block(s["at"], s["axes"], s["size"]) if s["kind"] == "box" else cylinder(*s["ends"], s["d"])).Shape()
+            around = block(s["at"], s["axes"], np.array(s["size"]) + .002) if s["kind"] == "box" else cylinder(*s["ends"], s["d"])     # a hair more: with a side in the plane of the part's own the common can come out empty
+            limb = BRepAlgoAPI_Common(placed(_printed(s["printed"]), np.column_stack([axes, at])), around).Shape()
+            if volume(limb) < 1.0:
+                raise ValueError(f"arm/bought.toml: nothing of the printed part {s['printed']} lies in the box of {s['name']}")
             pieces = [limb]
         elif s["kind"] in ("box", "strip"):
             pieces = [block(s["at"], s["axes"], s["size"])]
@@ -308,7 +311,12 @@ def _own_board(name):
 def own_board(s):
     """One of our own boards, or a printed part that carries one, as drawn, where it lies on the arm, for a shape of bought() that is the room kept for it."""
     name, at, axes = s["board"]
-    return placed(_own_board(name), np.column_stack([axes, at]))
+    return _where_it_lies(name, *np.column_stack([axes, at]).ravel().tolist())
+
+
+@lru_cache
+def _where_it_lies(name, *pose):
+    return placed(_own_board(name), np.array(pose).reshape(3, 4))         # a board has thousands of faces, and is asked for once for each thing beside it
 
 
 def tool_parts():

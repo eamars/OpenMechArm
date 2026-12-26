@@ -198,6 +198,7 @@ def place(fitted):
     """Overlaps, the tool mount, heat and sight with this fitted: a list of sentences, and the names of all that was looked at."""
     around, items, wrong = fixed(), solids.bought(fitted), []
     together = {frozenset(p) for p in TOGETHER}
+    boxes = {s["name"]: [bound(p) for p in pieces] for s, pieces in items}
     for i, (s, pieces) in enumerate(items):
         own, solid = s.get("joint"), pieces[0]
         for piece in pieces:
@@ -206,6 +207,8 @@ def place(fitted):
                 wrong.append(f"{s['name']} cuts into {hit}")
                 break
         for t, others in items[i + 1:]:
+            if all(a.IsOut(b) for a in boxes[s["name"]] for b in boxes[t["name"]]):
+                continue
             wires = [bought_items.is_wire(q["name"]) for q in (s, t)]
             if frozenset((s["name"], t["name"])) in together or (any(wires) and any(w in (s if wires[1] else t)["name"] for w in WIRES_ENTER)):
                 continue
@@ -230,6 +233,11 @@ def place(fitted):
     return wrong + held(items, around) + mount(fitted, items) + sight(fitted, items, around), {s["name"] for s, _ in items}
 
 
+def turns_away(s):
+    """The room behind a plug in which its wires turn away."""
+    return solids.block(s["at"] + s["out"] * (s["size"][2] + s["bend"]) / 2, s["axes"], [s["size"][0], s["size"][1], s["bend"]])
+
+
 def plugs():
     """Whether each plug comes out, and its wires' room: (plug, list of sentences)."""
     around, items = fixed(), [(s, pieces[0]) for s, pieces in solids.bought() if not bought_items.is_wire(s["name"])]
@@ -246,7 +254,7 @@ def plugs():
         if not s["bend"]:           # an empty plug has no wires
             yield s["name"], wrong
             continue
-        room = solids.block(s["at"] + s["out"] * (s["size"][2] + s["bend"]) / 2, s["axes"], [s["size"][0], s["size"][1], s["bend"]])
+        room = turns_away(s)
         caps = [(t["name"], o, bound(o)) for t, o in items if t["name"].startswith("cap over")]
         hit = cuts(room, [f for f in around if f[0] != s["joint"]] + others + caps)
         if hit:

@@ -76,6 +76,14 @@ shape = { on = "bench", name = "wires, planted", box = [[118.0, 120.0, 12.3], [1
 says = "wires, planted lies against a sharp edge of the base plate"
 [[mistake]]
 check = "CAD/room.py"
+what = "a box round part of a printed part, with nothing of it inside"
+file = "arm/bought.toml"
+after = 'name = "fixed camera, head, plate"'
+old = "[[-18.0, -18.0, -10.6], [18.0, 34.0, -6.6]]"
+new = "[[-18.0, 130.0, -10.6], [18.0, 164.0, -6.6]]"
+says = "nothing of the printed part camera head mast lies in the box of fixed camera, head, plate"
+[[mistake]]
+check = "CAD/room.py"
 what = "our own boards are never fitted"
 file = "arm/bought.py"
 old = '("boards",), ("boards", "gripper", "wired camera"), ("boards", "hotend", "wired camera")'
@@ -475,6 +483,69 @@ old = 'adds = ["tool plate*"]'
 new = 'adds = ["tool plate*", "pad board*"]'
 also = [{ file = "arm/order.toml", old = 'adds = ["gripper, motor", "pad board*"]', new = 'adds = ["gripper, motor"]' }]
 says = "motor to the tool plate: pad board is in the way of a key"
+# --- CAD/skin/try_skin.py
+[[mistake]]
+check = "CAD/skin/try_skin.py body"
+what = "a wire that lies in the skin's wall with a corner"
+shape = { name = "wires, planted", on = "J2", wire = [[150.0, 125.0, 191.0], [150.0, 140.0, 191.0], [170.0, 140.0, 191.0]], thick = 3.0 }
+says = "mm³ of wires, planted in it"
+[[mistake]]
+check = "CAD/skin/try_skin.py body"
+what = "a board of ours a millimetre from the skin"
+file = "Hardware/boards/t-board/place.toml"
+old = "102.7, 191.0]"
+new = "102.7, 195.6]"
+says = "T board, elbow is "
+[[mistake]]
+check = "CAD/skin/try_skin.py body"
+what = "something the skin passes through only in the middle of a joint's travel"
+shape = { on = "J1", box = [[91.0, 139.0, 309.5], [92.0, 150.0, 310.5]] }
+says = "J2 turns planted into it"
+[[mistake]]
+check = "CAD/skin/try_skin.py wrist"
+what = "a wrist that bends further than its skin was drawn for"
+file = "arm/arm.toml"
+after = 'name = "J5"'
+old = "107.0]"
+new = "111.0]"
+says = "J5 turns wrist bracket 1 into it"
+[[mistake]]
+check = "CAD/skin/try_skin.py frame"
+what = "something hot that needs more room than the skin leaves it"
+file = "arm/bought.toml"
+old = "hot = 1.0 "
+new = "hot = 2.0 "
+says = "converter is 1.00 mm from it"
+[[mistake]]
+check = "CAD/skin/try_skin.py wrist"
+what = "wires that need more room behind a plug than the skin leaves them"
+file = "arm/bought.toml"
+after = "[plug.power]"
+old = "bend = 8.0"
+new = "bend = 16.0"
+says = "J5 plug, power, its wires turning away in it"
+[[mistake]]
+check = "CAD/skin/try_skin.py wrist"
+what = "a piece of the skin on the wrong link"
+file = "CAD/skin/pieces.toml"
+after = 'name = "skin, wrist 2, shell"'
+old = 'on = "J5"'
+new = 'on = "J4"'
+says = "skin, wrist 2, shell: J5 turns wrist bracket 2"
+[[mistake]]
+check = "CAD/skin/try_skin.py wrist"
+what = "two pieces of the skin in one place"
+file = "CAD/skin/pieces.toml"
+old = 'step = "skin/wrist-1-cap"'
+new = 'step = "skin/wrist-1-body"'
+says = "mm³ of skin, wrist 1, cap in it"
+[[mistake]]
+check = "CAD/skin/try_skin.py wrist"
+what = "the skin is held against an arm without our boards"
+file = "CAD/skin/try_skin.py"
+old = 'FITTINGS if "boards" in f]'
+new = 'FITTINGS if "boards" not in f]'
+says = "held against it: never looked at control board"
 # --- sim/limits_check.py: the shoulder held against gravity
 [[mistake]]
 check = "sim/limits_check.py"

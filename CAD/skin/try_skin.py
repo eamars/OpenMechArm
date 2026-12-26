@@ -1,0 +1,295 @@
+"""Does the printed skin keep clear of the arm it covers? Every piece (pieces.toml, their STEP files) against everything that is drawn: metal, joints,
+screw heads, boards, plugs, wires, holds, cameras, tools and their holders. The arm as it is designed, with our own boards on it and each tool in turn.
+
+Run:  python CAD/skin/try_skin.py                    (two minutes)
+      python CAD/skin/try_skin.py "wrist 1" base     only the pieces with one of these words in their names
+
+  still     what sits on the same link as a piece: nothing cuts into it, nor into the room a plug's wires need to turn away; 1.5 mm of air to our own boards;
+            what gets hot keeps its distance
+  turning   what a joint turns past a piece: 1.5 mm of air through the whole travel. One joint turns, the others stay in the zero pose (the elbow with
+            the upper arm upright, as in CAD/travel.py). Each step is as long as the room that is left allows, so nothing slips through between two angles
+
+Each place is given in the arm's frame and zero pose, as the piece is drawn. Not looked at: poses in which several joints are turned, where links that are not
+neighbours can meet, nor the bench where only the arm's outer end comes to it. That is for the simulator, with load_model(skin="touched").
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+import tomllib
+from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
+from pathlib import Path
+
+import numpy as np
+from OCP.Bnd import Bnd_Box
+from OCP.BRep import BRep_Builder
+from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
+from OCP.BRepBndLib import BRepBndLib
+from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+from OCP.TopLoc import TopLoc_Location
+from OCP.TopoDS import TopoDS_Compound
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import looked  # noqa: E402
+import room  # noqa: E402
+import solids  # noqa: E402
+import travel  # noqa: E402
+
+AIR = 1.5                   # mm to what turns past, and to our own boards (docs/mechanics.md, "The skin")
+CUTS = room.CUTS            # mm³: less is a touch
+ROUNDING = .01              # mm: a gap drawn as 1.5 is one
+FINE = 1.0                  # mm that anything moves between two looks where the room is nearly used up: a corner between them is at most 0.1 mm nearer
+COARSE = 5.0                # degrees between two looks where it is too near already
+# what stands on the bench where only the arm's outer end comes, in poses with several joints turned: the bare metal can meet it as well
+SIMULATED = (*travel.ON_THE_BENCH, *(f"holder of the {tool}" for tool in room.tool_change.HOLDERS["at"]))
+FITTINGS = [f for f in solids.bought_items.FITTINGS if "boards" in f]
+
+
+joints = lru_cache(solids.joints)            # read once
+
+
+@lru_cache
+def pieces():
+    """The skin: name -> (link, solid)."""
+    listed = tomllib.loads((solids.CAD / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]
+    return {p["name"]: (link(p["on"]), solids.step(solids.CAD / f"{p['step']}.step")) for p in listed}
+
+
+def link(on):
+    return 0 if on == "bench" else int(on[1])
+
+
+def _same(s):
+    """What tells two shapes of one name apart: a wire is thicker with a tool on."""
+    return s["name"], s["kind"], *(np.round(s[k], 2).tobytes() for k in ("at", "size", "ends", "points", "d") if k in s)
+
+
+@lru_cache
+def things():
+    """Everything the skin has to keep clear of: [(name, link, its solids, the board as drawn or None, mm it is hot for)]."""
+    out, seen = [(n, travel.LINK[n], [s], None, 0.0) for n, s in solids.parts().items()], set()
+    for i, (n, j) in enumerate(joints().items(), 1):
+        shapes = solids.joint_shapes(j)
+        out += [(f"{n}'s body", i - 1, shapes["body"], None, 0.0), (f"{n}'s output", i, shapes["output"], None, 0.0)]
+    out += [(n, on, solids.pieces(group), None, 0.0) for n, on, group in travel.heads()]
+    out += [(n, 0, [s], None, 0.0) for n, s in room.holders()]
+    for fitted in FITTINGS:
+        for s, own in solids.bought(fitted):
+            if (key := _same(s)) in seen:
+                continue
+            seen.add(key)
+            drawn = s if "board" in s and "printed" not in s and room.ROOM not in s["name"] else None        # what stands in its plugs is not on the drawn board: that room counts itself
+            out.append((s["name"], link(s["on"]), own, drawn, s["hot"] or 0.0))
+            if s.get("bend"):
+                out.append((f"{s['name']}, its wires turning away", link(s["on"]), [room.turns_away(s)], None, 0.0))
+    return out
+
+
+def one_shape(solids_):
+    """Several as one, to measure how near they are. Not for a volume: the pieces of a wire lie in one another, and what they share with a third then comes out wrong."""
+    if len(solids_) == 1:
+        return solids_[0]
+    out, build = TopoDS_Compound(), BRep_Builder()
+    build.MakeCompound(out)
+    for s in solids_:
+        build.Add(out, s)
+    return out
+
+
+def box(shape):
+    b = Bnd_Box()
+    BRepBndLib.Add_s(shape, b)
+    low, high = b.CornerMin(), b.CornerMax()
+    return np.array([[low.X(), low.Y(), low.Z()], [high.X(), high.Y(), high.Z()]])
+
+
+def corners(b):
+    return np.array([[b[i][0], b[j][1], b[k][2], 1.0] for i in (0, 1) for j in (0, 1) for k in (0, 1)])
+
+
+def between(a, b):
+    """The room between two boxes: no two things in them are nearer."""
+    return float(np.linalg.norm(np.maximum(0.0, np.maximum(a[0] - b[1], b[0] - a[1]))))
+
+
+def reach(a, b):
+    """How near two solids are, and the place of it on the first. Nought if one cuts into the other."""
+    near = BRepExtrema_DistShapeShape(a, b)
+    p = near.PointOnShape1(1)
+    return near.Value(), np.array([p.X(), p.Y(), p.Z()])
+
+
+def place(p):
+    return ", ".join(f"{v:.0f}" for v in p)
+
+
+def span(b):
+    return ", ".join(f"{axis} {low:.0f} to {high:.0f}" for axis, low, high in zip("xyz", *b))
+
+
+def still(name):
+    """What is wrong with a piece where it sits: sentences. And the names of what was looked at."""
+    on, skin = pieces()[name]
+    mine, cut, close, names = box(skin), {}, {}, set()
+    for what, other, own, board, hot in things():
+        if other != on:
+            continue
+        names.add(what)
+        ask = max(hot, AIR if board else 0.0)
+        for one in own:
+            if between(mine, box(one)) >= max(ask, 1e-6):
+                continue
+            if board:
+                one = solids.own_board(board)
+            shared = BRepAlgoAPI_Common(skin, one).Shape()
+            if (v := solids.volume(shared)) > CUTS:
+                cut.setdefault(what, []).append((v, box(shared)))
+            elif ask:
+                d, p = reach(skin, one)
+                if d < ask - ROUNDING:
+                    close.setdefault(what, []).append((d, tuple(p), ask))
+    for other, (at, s) in pieces().items():
+        if at == on:
+            names.add(other)
+            if other > name and (v := solids.volume(shared := BRepAlgoAPI_Common(skin, s).Shape())) > CUTS:
+                cut[other] = [(v, box(shared))]
+    wrong = {}
+    for what, found in close.items():
+        d, p, ask = min(found)
+        wrong[what] = f"{what} is {d:.2f} mm from it near {place(p)}; it needs {ask:g}"
+    for what, found in cut.items():
+        both = np.array([np.min([b[0] for _, b in found], 0), np.max([b[1] for _, b in found], 0)])
+        wrong[what] = f"{sum(v for v, _ in found):.0f} mm³ of {what} in it: {span(both)}"
+    return _once(wrong), names
+
+
+def _once(found):
+    """The blocks that keep a board's room all show the same board: one sentence for it."""
+    out = {}
+    for what, sentence in found.items():
+        out.setdefault(sentence.replace(what, "it"), sentence)
+    return list(out.values())
+
+
+def turn(joint, degrees):
+    """The 4 x 4 pose of a turn about a joint's axis, as it stands in the zero pose."""
+    a, c = math.radians(degrees), np.array(joint["face"], float)
+    x, y, z = np.array(joint["axis"], float)
+    k = np.array([[0, -z, y], [z, 0, -x], [-y, x, 0]])
+    out = np.eye(4)
+    out[:3, :3] = np.eye(3) + math.sin(a) * k + (1 - math.cos(a)) * k @ k
+    out[:3, 3] = c - out[:3, :3] @ c
+    return out
+
+
+def seen_from(on, other, angles):
+    """The pose of a link as one sees it who sits on another, with these joints turned."""
+    out = np.eye(4)
+    for n in range(min(on, other) + 1, max(on, other) + 1):
+        out = out @ turn(joints()[f"J{n}"], angles.get(n, 0.0))
+    return out if other > on else np.linalg.inv(out)
+
+
+def rings(shape, pose, joint):
+    """Each face of a solid, placed so, with the ring it sweeps round a joint's axis: (face, nearest and furthest from the axis, lowest and highest along it)."""
+    along = int(np.argmax(np.abs(joint["axis"])))
+    if abs(joint["axis"][along]) < 1 - 1e-9:
+        raise ValueError(f"{joint['name']}'s axis lies along none of the arm's own")
+    out, across = [], [i for i in range(3) if i != along]
+    for face in solids.faces(shape):
+        low, high = box(face.Moved(TopLoc_Location(solids.move(pose)))) - np.array(joint["face"], float)
+        out.append((face, math.hypot(*(max(0.0, low[i], -high[i]) for i in across)), math.hypot(*(max(-low[i], high[i]) for i in across)), low[along], high[along]))
+    return out
+
+
+def facing(mine, theirs):
+    """Of two solids' faces those that come near one of the other's somewhere in a turn, and how far from the axis the outermost of either is; None if none does."""
+    ring = lambda faces: np.array([f[1:] for f in faces]).T[:, :, None]
+    a, b = ring(mine), ring(theirs).transpose(0, 2, 1)
+    gap = np.hypot(np.maximum(0, np.maximum(a[0] - b[1], b[0] - a[1])), np.maximum(0, np.maximum(a[2] - b[3], b[2] - a[3])))
+    near = gap < AIR + FINE
+    if not near.any():
+        return None
+    a, b = ([f for f, any_ in zip(faces, near.any(k)) if any_] for faces, k in ((mine, 1), (theirs, 0)))
+    return one_shape([f[0] for f in a]), one_shape([f[0] for f in b]), max(1.0, min(max(f[2] for f in a), max(f[2] for f in b)))
+
+
+def turning(job):
+    """What comes too near a piece as one joint turns: sentences. And the names of what was looked at."""
+    name, n = job
+    on, skin = pieces()[name]
+    joint, wrong, names = joints()[f"J{n}"], {}, set()
+    low, high = joint["limit"]
+    also = {2: -90.0} if n == 3 else {}
+    mine = rings(skin, seen_from(n - 1, on, also), joint)
+    others = [(w, at, own, board) for w, at, own, board, _ in things()] + [(w, at, [s], None) for w, (at, s) in pieces().items()]
+    for what, other, own, board in others:
+        if (on < n) == (other < n) or (on and what.startswith(SIMULATED)):
+            continue
+        names.add(what)
+        if what in pieces() and what < name:
+            continue                                        # looked at from the other piece
+        one = one_shape(own)
+        if met := facing(mine, rings(one, seen_from(n - 1, other, also), joint)):
+            a, b, far = met
+            skin_box, edge = box(a), corners(box(b))
+            angle, before, bad = low, False, []             # bad: stretches of the travel, each with its nearest look
+            while True:
+                pose = seen_from(on, other, {**also, n: angle})
+                there, put = edge @ pose.T, TopLoc_Location(solids.move(pose))
+                d = between(skin_box, np.array([there[:, :3].min(0), there[:, :3].max(0)]))
+                if d < AIR + FINE or angle == low:          # at the start whole: whatever gets inside later goes through a face
+                    d, p = reach(skin, one.Moved(put)) if angle == low else reach(a, b.Moved(put))
+                    if board and d < AIR - ROUNDING:        # its room is touched: is the board itself?
+                        d, p = reach(skin, solids.own_board(board).Moved(put))
+                near = d < AIR - ROUNDING
+                if near:
+                    look = (d, angle, tuple(p))
+                    bad = [*bad[:-1], (bad[-1][0], angle, min(bad[-1][2], look))] if before else [*bad, (angle, angle, look)]
+                before = near
+                if angle >= high:
+                    break
+                angle = min(high, angle + (COARSE if near else math.degrees(max(d - AIR, FINE) / far)))
+            if bad:
+                wrong[what] = bad
+    out = []
+    for what, found in wrong.items():
+        d, at, p = min(f[2] for f in found)
+        where = " and ".join(f"at {a:+.0f}°" if b - a < .5 else f"from {a:+.0f}° to {b:+.0f}°" for a, b, _ in found)
+        out.append(f"J{n} turns {what} {'into it' if d < 1e-6 else f'past it at {d:.2f} mm'} at {at:+.0f}°, near {place(p)}; it needs {AIR:g} and has less {where}")
+    return out, names
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    words, bad = sys.argv[1:], 0
+    listed = [n for n in pieces() if not words or any(w in n for w in words)]
+    there = lambda boards: {s["name"] for f in solids.bought_items.FITTINGS if ("boards" in f) == boards for s in solids.bought_items.shapes(f)}
+    without = {n: "only there without our boards" for n in (there(False) - there(True)) & set(looked.things())}
+    numbers = range(1, len(joints()) + 1)
+    with ProcessPoolExecutor(8) as pool:
+        sits = {n: pool.submit(still, n) for n in listed}
+        turns = {(n, j): pool.submit(turning, (n, j)) for j in numbers for n in listed}
+        for n in listed:
+            bench = {m for m in SIMULATED if pieces()[n][0] and any(w.startswith(m) for w in looked.things()) and not any(w.startswith(m) for w in without)}
+            but = without | {f"{m}*": "on the bench, for the simulator" for m in bench}
+            left = looked.Looked("held against it", {*looked.things(), *looked.parts(), *(f"{j}'s {k}" for j in looked.joints() for k in ("body", "output")), *(m for m in pieces() if m != n)}, but)
+            wrong, names = sits[n].result()
+            left.at(*names)
+            for j in numbers:
+                more, names = turns[n, j].result()
+                wrong = wrong + more
+                left.at(*names)
+            wrong = wrong + left.missing()
+            bad += len(wrong)
+            print(f"  {'FAIL' if wrong else 'pass'}  {n}" + ("" if wrong else ": clear of everything, still and turning"), flush=True)
+            for w in wrong:
+                print(f"        FAIL  {n}: {w}")
+    print("Verdict:", f"FAIL, {bad}" if bad else "pass")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
