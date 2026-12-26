@@ -96,6 +96,7 @@ Then on volts, in this order:
 | Reset again, then the UPS alone: the **switch** at the wall off, its plug stays in | as before, without a flicker | as before | as before | as before |
 | Main switch off | falls, 0 after three seconds | 0 within a second | 0 within a second | 0 within a second |
 
+- **The button is pressed once for each column,** as only half a second lies between its two rows and there is one meter: the red tip on that column's terminal first, then the button; then let go, reset, and the next. The meter cannot time the half second. It shows what counts: the contacts fall with the button, the safety lines and the 48 V a moment after it. The same with the grip.
 - **Any other value: the main switch off, the lead out of the box, and no cable of the arm before it is found.**
 - **The safety lines read a little less than the contacts,** because of the diode in each. With the arm on it is about 0.8 V.
 - **"48 V is there" speaks of the supply,** not of the terminal: when it is off, the terminal may still be falling.

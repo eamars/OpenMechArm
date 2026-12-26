@@ -153,8 +153,9 @@ def pin(there, thing, at):
 
 def reads(text, there, thing, at):
     """What a person reads where a wire ends: (at which plug, or "" where the wires go on one by one, what tells this wire's place there)"""
-    (place, number, _), board = pin(there, thing, at), text["thing"].get(thing, {}).get("board")
-    s, words = next(s for s in text["socket"] if s["name"] == there[thing][place][0]), " ".join(printed(text, board, place))
+    (place, number, _), has = pin(there, thing, at), text["thing"].get(thing, {})
+    where = has[place].split() if re.search(r" J\d+$", has.get(place, "")) else (has.get("board"), place)        # a board of which only some places are named here has its print all the same
+    s, words = next(s for s in text["socket"] if s["name"] == there[thing][place][0]), " ".join(printed(text, *where))
     if "single" in s:
         return "", words or dict(enumerate(s.get("labels", s.get("pins", [])), 1)).get(number, "")
     return words or place, f"pin {number}"

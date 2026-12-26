@@ -96,18 +96,18 @@ It has no way to send on any line.
 
 ## First try, on the bench
 
-**Needs no firmware.** The bench supply goes on the board's own supply cable: plus on pins 7 and 8 of the 8-pin plug, zero on 1 and 2. No other plug is in, no Jetson, nothing of the arm. The board lies on wood. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one.
+**Needs no firmware.** The bench supply goes on the board's own supply cable, whose other end is still bare: the two red wires, pins 7 and 8 of its plug, on plus, the two black ones, pins 1 and 2, on zero. No other plug is in, no Jetson, nothing of the arm. The board lies on wood. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one. It names the pins of the two modules as well: once they are on, each has its pins in the same places.
 
 ![Where the meter goes](first-try.png)
 
 | | Do | Has to show |
 |---|---|---|
 | 1 | No power, the modules not on yet. The beeper from plus to zero of the supply cable, and at 1, 2 and 3 | no beep that stays |
-| 2 | The same, on ohms: from zero of the supply cable to pin 5 of the socket "power box" | 1 MΩ or more: the two sides are apart |
+| 2 | The same, on ohms: from zero of the supply cable to the black dot at 3 | 1 MΩ or more: the two sides are apart |
 | 3 | 12 V, limit 0.3 A | 0.03 to 0.07 A. At 1 and 2: 4.7 to 5.2 V. At 3: 4.7 to 5.3 V |
 | 4 | Off. The modules on. 12 V again, limit 0.3 A | under 0.2 A. On each module, from its pin GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
 | 5 | The same, black tip on GND of the module meant | first module, pin 9: under 0.5 V, the arm's side has its 5 V. Watch, pin 3: over 2.5 V, all three CAN lines are shut, as they have to be while no program has opened them |
-| 6 | Off. The cable of the power box's signals into its socket, the box on, then the board | first module, pins 10, 11 and 12: over 2.5 V before the box's reset, under 0.5 V after it, over 2.5 V again once the stop button is pressed. Low means "go" |
+| 6 | Off. The power box's main switch off and its mains lead out of the box: then the cable of its signals onto its terminals, and into the board's socket "power box". The box shut and on, then the board | first module, pins 10, 11 and 12: over 2.5 V before the box's reset, under 0.5 V after it, over 2.5 V again once the stop button is pressed. Low means "go" |
 
 **Off at once** when the supply sits at its limit for longer than a second, when a voltage is outside its figures, or when a part gets too hot to touch or smells. Then look for a splash of solder; nothing is tried a second time before it is found.
 
@@ -151,7 +151,7 @@ Before a joint is switched on, in this order. For steps 3 to 6 the first process
 
 Four layers, all parts on top. The first inner layer is the two grounds, the second the supplies: 3.3 V, and on the arm's side its own 5 V. The 5 V go to the converter and the lights by wide tracks. The holes are not filled, so the board's rules allow none in or at a small pad, where it would drink the solder. Small means under 1.3 mm.
 
-By hand come the converter and the two modules. The modules stand on pin strips no wider than 2.54 mm, 2.5 mm above the board, both alike, the strips' short ends down and the long ones cut off above: the ground runs through beneath them, a USB plug of any make clears the board, and the short row of pins lets each go in only one way round.
+By hand come only the two modules. The converter is on the maker's list like every other part, as on the forearm board. It goes in one way round only: seven pins in a row with a gap after the third, and the board has no hole where a turned one would need it. The modules stand on pin strips no wider than 2.54 mm, 2.5 mm above the board, both alike, the strips' short ends down and the long ones cut off above: the ground runs through beneath them, a USB plug of any make clears the board, and the short row of pins lets each go in only one way round.
 
 ## Room
 

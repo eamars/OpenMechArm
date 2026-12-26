@@ -56,7 +56,7 @@ All others are free.
 
 ## First try, on the bench
 
-**Needs no firmware.** The bench supply goes on the board's 4-pin plug: plus on pin 1, zero on pin 2; 3 and 4 stay free. The board lies on wood. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one.
+**Needs no firmware.** The bench supply goes on the board's 4-pin plug: plus on pin 1, zero on pin 2; 3 and 4 stay free. The board lies on wood. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one. It also shows to which side the module's USB socket points, and names those of its pins that are measured: once it is on, they are in the same places.
 
 ![Where the meter goes](first-try.png)
 
@@ -64,7 +64,7 @@ All others are free.
 |---|---|---|
 | 1 | No power, the module not on yet. The beeper from plus to zero, and at 1 | no beep that stays |
 | 2 | 24 V, limit 0.1 A | 0.01 A at most. At 1: 4.7 to 5.2 V |
-| 3 | Off. The module soldered on. 24 V again, limit 0.1 A | 0.01 to 0.05 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
+| 3 | Off. The module soldered on, its USB socket up. 24 V again, limit 0.1 A | 0.01 to 0.05 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
 
 **Off at once** when the supply sits at its limit for longer than a second, when a voltage is outside its figures, or when a part gets too hot to touch or smells. Then look for a splash of solder; nothing is tried a second time before it is found.
 

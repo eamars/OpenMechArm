@@ -71,7 +71,7 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 
 ## First try, on the bench, with the converter
 
-**Needs no firmware.** The bench supply goes on two ring lugs: plus on "+ trunk", minus on "- trunk". 30 V are enough for the converter too, which runs from 18 V on. Nothing else is in. Both boards lie on wood, as the screws' ends are live underneath. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one.
+**Needs no firmware.** The bench supply goes on by its lead with the two M4 ring lugs: red on "+ trunk", black on "- trunk". 30 V are enough for the converter too, which runs from 18 V on. Nothing else is in. Both boards lie on wood, as the screws' ends are live underneath. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one. It also shows to which side the module's USB socket points, and names those of its pins that are measured: once it is on, they are in the same places.
 
 ![Where the meter goes](first-try.png)
 
@@ -79,10 +79,10 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 |---|---|---|
 | 1 | No power, the module not on yet, the three fuses in, the converter not connected. The beeper from "+ trunk" to "- trunk", at 1 and at 2; and between the converter's own two lugs | no beep that stays |
 | 2 | 30 V, limit 0.1 A | 0.01 to 0.03 A. At 1: 4.7 to 5.2 V. At 2: 4.7 to 5.3 V. "+ wrist" and "+ converter" against "- trunk": 30 V |
-| 3 | Off. The module soldered on. 30 V again, limit 0.1 A | 0.02 to 0.05 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
+| 3 | Off. The module soldered on, its USB socket up and towards the two big white plugs. 30 V again, limit 0.1 A | 0.02 to 0.05 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
 | 4 | Off. The converter's two lugs on "+ converter" and "- converter", its 6-pin plug free. 30 V, limit 0.5 A | as in 3 once its capacitors are full. In the free plug, pins 1 and 2 against 4 and 5: no 24 V. It is off by itself |
 | 5 | A wire from "+ trunk" to pin 3 of the free plug, which is "may run" | pins 1 and 2 against 4 and 5: 23.5 to 24.5 V, and about 0.15 A more. The wire away: the 24 V sink. Not for longer than a few minutes, as the converter has no metal under it yet and gets warm |
-| 6 | Off. The 6-pin plug into the board. 30 V again | at 3, and at both plus of the socket "tool 24 V": no 24 V, as nobody has asked for them |
+| 6 | Off. The 6-pin plug into the board. 30 V again | at 3 and at 4: no 24 V, as nobody has asked for them |
 
 **Off at once** when the supply sits at its limit for longer than a second, when a voltage is outside its figures, or when a part gets too hot to touch or smells. Then look for a splash of solder; nothing is tried a second time before it is found.
 
@@ -137,7 +137,7 @@ The amps are measured behind "+ trunk", and behind that the wrist and the conver
 | the same with the minus, on "- converter" | all works until the converter's fuse blows; then the wrist and this board lose their zero | the same look; and the meter before the first power: from the trunk's minus to a joint's minus it finds a diode, not 0 Ω |
 | wires of the wrist and of the converter changed over | each still has a fuse, but the names beside the two are wrong, and one may blow in heavy work | nothing |
 
-**The arm finds an empty "+ trunk", or a dead sensor, as on the [T boards](../t-board/README.md)** ("What the firmware has to keep"): this board's amps have to rise as the drives go on. A message, not a stop: "Is the trunk's wire on '+ trunk'?" It says nothing on which wire lies where.
+**The arm finds an empty "+ trunk", or a dead sensor, as on the [T boards](../t-board/README.md)** ("What the firmware has to keep"): this board's amps have to rise as the drives go on. A message, not a stop: is the trunk's wire on "+ trunk", and is no screw on the board empty? It says too what it cannot tell: whether the wrist's and the converter's wires lie right. In full it stands in [`arm/buses.toml`](../../../arm/buses.toml), under `[amps.flat]`.
 
 - **By sum** they rise by 0.10 A at least, and by 0.04 at most with nothing on "+ trunk". The limit is 0.075 A, half of what three joints take more, at 2.5 W each.
 - **It takes the mean over 0.3 s,** before and after. The sensor's noise then shakes the difference by 0.035 A at most, and the board's own fan, should it stop just then, takes off 0.02. One mean of 50 readings would shake by 0.085, more than the limit.

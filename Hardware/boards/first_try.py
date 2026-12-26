@@ -1,4 +1,4 @@
-"""The pictures for each board's "First try, on the bench": the board without its module, with the places where the meter goes.
+"""The pictures for each board's "First try, on the bench": the board without its module, with the places where the meter goes, the module's pins that are measured, and where its USB socket points.
 
 Run:  python Hardware/boards/first_try.py                 all of them, some seconds
       python Hardware/boards/first_try.py t-board         one
@@ -23,16 +23,21 @@ KICAD = Path(r"C:\Program Files\KiCad\10.0\bin\kicad-cli.exe")
 FONT = "C:/Windows/Fonts/segoeui.ttf"
 WIDE, HIGH, MARGIN = 2000, 1400, 190        # pixels: the picture as KiCad draws it, and the room for the words round the board
 
-# what is measured: (part, pin of the red tip, of the black one, words, side of the board where the words stand). "P3.1" is a pin of another part
+# what is measured: (part, pin of the red tip, of the black one, words, side of the board where the words stand). None where there is no such tip. "P3.1" is a pin of another part
 PLACES = {
     "control": [("U2", "L1", "L2", "1  5 V for the first module", "above"), ("U3", "L1", "L2", "2  5 V for the watch", "above"),
                 ("C26", "1", "2", "3  5 V of the arm's side", "below")],
-    "t-board": [("U1", "L1", "L2", "1  5 V for the module", "below"), ("J6", "1", None, "bench supply, plus", "below"), ("J11", "1", None, "bench supply, minus", "below")],
+    "t-board": [("U1", "L1", "L2", "1  5 V for the module", "below"), ("J6", "1", None, "bench supply, plus", "below"), ("J11", None, "1", "bench supply, minus", "below")],
     "gripper-board": [("U1", "L1", "L2", "1  5 V for the module", "below")],
-    "forearm-board": [("U3", "L1", "L2", "1  5 V for the module", "above"), ("C18", "1", "2", "2  5 V of the tool's side", "above"), ("F3", "1", None, "3  24 V from the converter, against '- trunk'", "below"),
-                      ("J1", "1", None, "bench supply, plus", "above"), ("J4", "1", None, "bench supply, minus", "above")],
+    "forearm-board": [("U3", "L1", "L2", "1  5 V for the module", "below"), ("C18", "1", "2", "2  5 V of the tool's side", "above"), ("F3", "1", None, "3  24 V from the converter, against '- trunk'", "below"),
+                      ("J9", "1", None, "4  24 V for the tool, against '- trunk'", "above"), ("J1", "1", None, "bench supply, plus", "above"), ("J4", None, "1", "bench supply, minus", "above")],
     "pad-board": [("P11", "1", "P3.1", "'tool present', against the return", "below")],
 }
+# the modules' pins that are measured once they are on, and whether the board itself says where the USB socket is
+MODULES = {"control": {"U2": ("L1", "L2", "L3", "B5", "B4", "B3", "B2"), "U3": ("L1", "L2", "L3", "R4")}, "t-board": {"U1": ("L1", "L2", "L3")}, "gripper-board": {"U1": ("L1", "L2", "L3")},
+           "forearm-board": {"U3": ("L1", "L2", "L3")}}
+SAYS_USB = "control",
+PINS = {"L": ("5V", "GND", "3V3", "29", "28", "27", "26", "15", "14"), "B": ("13", "12", "11", "10", "9"), "R": tuple("012345678")}        # as Waveshare names them, by our footprint's pads
 
 
 def blocks(text, word):
@@ -84,23 +89,56 @@ def draw(board):
     scale = (right - left) / (x1 - x0)
     page = Image.new("RGB", (right - left + 80, low - top + 2 * MARGIN), "white")
     page.paste(seen.crop((left, top, right, low)), (40, MARGIN), seen.crop((left, top, right, low)))
-    pen, font = ImageDraw.Draw(page), ImageFont.truetype(FONT, 27)
+    pen, font, small = ImageDraw.Draw(page), ImageFont.truetype(FONT, 27), ImageFont.truetype(FONT, 18 if scale < 15 else 24)
 
     def at(part, pin):
         x, y = where[part][pin][0]
         return 40 + (x - x0) * scale, MARGIN + (y - y0) * scale
 
+    def tag(words, x, y, upright):
+        """Words on a white label with its middle at x, y."""
+        wide, high = int(pen.textlength(words, font=small)) + 6, small.size + 4
+        label = Image.new("RGB", (wide, high), "white")
+        ImageDraw.Draw(label).text((3, -small.size // 7), words, fill="black", font=small)
+        label = label.rotate(90, expand=True) if upright else label
+        page.paste(label, (round(x - label.width / 2), round(y - label.height / 2)))
+        return label.size
+
+    for part, pins in MODULES.get(board, {}).items():
+        (ax, ay), (bx, by) = at(part, "L1"), at(part, "R1")                                  # the two corners at its USB end
+        middle = [sum(at(part, p)[k] for p in ("L1", "L9", "R1", "R9")) / 4 for k in (0, 1)]
+        for row in "LBR":
+            named = [p for p in pins if p[0] == row]
+            if not named:
+                continue
+            (px, py), (qx, qy) = at(part, row + "1"), at(part, row + "2")
+            pitch, flat = math.dist((px, py), (qx, qy)), abs(qx - px) > abs(qy - py)
+            texts = {p: PINS[row][int(p[1]) - 1] for p in named}
+            upright = flat and max(pen.textlength(t, font=small) for t in texts.values()) + 6 > pitch
+            for p, t in texts.items():
+                x, y = at(part, p)
+                off = max(15, scale) + (pen.textlength(t, font=small) + 6 if upright or not flat else small.size + 4) / 2
+                tag(t, x + (0 if flat else math.copysign(off, middle[0] - x)), y + (math.copysign(off, middle[1] - y) if flat else 0), upright)
+        if board not in SAYS_USB:
+            ux, uy, much = (ax + bx) / 2, (ay + by) / 2, math.dist(((ax + bx) / 2, (ay + by) / 2), middle)
+            nx, ny = (ux - middle[0]) / much, (uy - middle[1]) / much                        # outwards
+            tx, ty = ux - nx * .5 * much, uy - ny * .5 * much
+            wide, high = tag("USB", tx, ty, False)
+            sx, sy = tx + nx * (wide / 2 + 2), ty + ny * (high / 2 + 2)
+            pen.polygon([(sx + nx * 16, sy + ny * 16), (sx - ny * 9, sy + nx * 9), (sx + ny * 9, sy - nx * 9)], fill="black")
+
     for side in ("above", "below"):
-        rows = sorted((p for p in PLACES[board] if p[4] == side), key=lambda p: at(p[0], p[1])[0])
+        rows = sorted((p for p in PLACES[board] if p[4] == side), key=lambda p: at(p[0], p[1] or p[2])[0])
         for k, (part, red, black, words, _) in enumerate(rows):
-            x, y = at(part, red)
+            x, y = at(part, red or black)
+            colour = "#e00000" if red else "black"
             line = 14 + 44 * k if side == "above" else page.height - 48 - 44 * k         # the leftmost farthest out, so that no line crosses another's words
             long = pen.textlength(words, font=font)
             start = min(max(x - 20, 10), page.width - long - 14)
-            pen.line([(x, y), (x, line + (36 if side == "above" else -2))], fill="#d00000", width=4)
+            pen.line([(x, y), (x, line + (36 if side == "above" else -2))], fill="#d00000" if red else "black", width=4)
             pen.text((start, line), words, fill="black", font=font)
-            pen.ellipse([x - 13, y - 13, x + 13, y + 13], fill="#e00000", outline="white", width=3)
-            if black:
+            pen.ellipse([x - 13, y - 13, x + 13, y + 13], fill=colour, outline="white", width=3)
+            if red and black:
                 bx, by = at(*(black.split(".") if "." in black else (part, black)))
                 pen.ellipse([bx - 13, by - 13, bx + 13, by + 13], fill="black", outline="white", width=3)
     page.save(HERE / board / "first-try.png", optimize=True)

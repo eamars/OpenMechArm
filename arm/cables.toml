@@ -383,6 +383,12 @@ pins = ["48 V", "zero", "earth", "safety line, plus", "zero", "safety line, plus
 labels = ["48 V, plus", "48 V, return", "earth", "safety line 1, plus", "safety line 1, return", "safety line 2, plus", "safety line 2, return", "safety relay, contact 13-14", "safety relay, contact 23-24", "48 V is there", "signals, return"]
 single = "each terminal has its label, each wire its colour; and before the box is switched on with the arm on it, a meter from each terminal to its pin in J1's plugs and in the control board's"
 [[socket]]
+name = "bench supply's posts"           # 30 V at most, held at 0.1 to 0.5 A: it feeds a board of ours before 48 V ever do
+plug = "terminal"
+pins = ["48 V", "zero"]
+labels = ["+", "-"]
+single = "red on +, black on -, at the posts and on the board. The wrong way round a board takes nothing, as a diode holds it back"
+[[socket]]
 name = "computer's USB"                 # USB A: the kit's four and the hub's
 side = "control"
 plug = "USB A"
@@ -583,6 +589,9 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 "control board, the arm off it" = { J6 = "control J6" }
 "joint on the service lead" = { service = "joint's service socket" }
 "serial adapter" = { pins = "serial adapter's pins" }
+"bench supply" = { posts = "bench supply's posts" }
+"T board on the bench" = { J6 = "t-board J6", J11 = "t-board J11" }
+"forearm board on the bench" = { J1 = "forearm-board J1", J4 = "forearm-board J4" }
 "joint on the bench lead" = { "power 1" = "joint's power", "CAN 1" = "joint's CAN", "safety 1" = "joint's safety line", lug = "earth lug" }
 "Jetson" = { supply = "Jetson's supply", pins = "Jetson's bare pins", "USB-C" = "Jetson's USB-C", "USB 1" = "computer's USB", "USB 2" = "computer's USB", "USB 3" = "computer's USB", "USB 4" = "computer's USB" }
 "Jetson's supply cable" = { plug = "Jetson's supply", branch = "Jetson's supply, branched off" }
@@ -623,7 +632,7 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 
 # On which part of the arm each stands, or how its name begins or ends. A joint's sockets are on the part before it
 [stands]
-"base and bench" = ["plug behind the base", "control board", "power box", "joint on the bench lead", "joint on the service lead", "serial adapter", "Jetson", "USB hub", "hub's converter", "UPS's isolator", "base camera", "mast's camera", "J1", "base", "base plate"]
+"base and bench" = ["plug behind the base", "control board", "power box", "joint on the bench lead", "joint on the service lead", "serial adapter", "bench supply", "T board on the bench", "forearm board on the bench", "Jetson", "USB hub", "hub's converter", "UPS's isolator", "base camera", "mast's camera", "J1", "base", "base plate"]
 "shoulder" = ["J2", "shoulder camera", "shoulder", "shoulder bracket"]
 "upper arm" = ["J3", "upper arm"]
 "forearm" = ["J4", "forearm board", "converter board", "plug beside the forearm board", "forearm"]
@@ -903,8 +912,9 @@ is = "USB A to USB C, without its 5 V"
 name = "control board's supply"
 ends = ["Jetson's supply cable", "control board"]
 wires = [["branch.1", "J1.7"], ["branch.1", "J1.8"], ["branch.2", "J1.1"], ["branch.2", "J1.2"]]
-is = "4 x 28 AWG Teflon, a fuse of 2 A in the plus"
+is = "4 x 28 AWG Teflon, a fuse of 2 A in the plus. Its plug's end is made first, on wires of 0.6 m: the bare ends bring the bench supply to the board at its first try. They are cut to length and soldered on once the Jetson is there"
 forks = "two thin wires to each, as the plug's contacts take no thicker ones"
+colours = ["red", "black"]
 [[cable]]
 name = "Jetson's supply"
 ends = ["Jetson's supply cable", "Jetson"]
@@ -1236,6 +1246,19 @@ name = "service lead"
 ends = ["joint on the service lead", "serial adapter"]
 wires = [["service.1", "pins.1"], ["service.2", "pins.2"], ["service.3", "pins.3"]]
 is = "3 x 28 AWG Teflon, 1 m. The joint's pin 1 to RX, 2 to TX, 3 to GND (user manual, page 78). In and out only with the 48 V off, and always with the USB isolator between adapter and computer"
+# ---- the bench supply's two leads: for the first try of a board that takes its supply by ring lugs. The control board has its own supply cable for that, the gripper's board a test plug
+[[cable]]
+name = "bench supply's lead, M3 lugs"
+ends = ["bench supply", "T board on the bench"]
+wires = [["posts.1", "J6"], ["posts.2", "J11"]]
+is = "2 x 16 AWG, 0.5 m. For the three T boards, one after the other"
+forks = "only one of the bench supply's two leads is on it at a time"
+[[cable]]
+name = "bench supply's lead, M4 lugs"
+ends = ["bench supply", "forearm board on the bench"]
+wires = [["posts.1", "J1"], ["posts.2", "J4"]]
+is = "2 x 16 AWG, 0.5 m. For the forearm board, whose trunk terminals are M4"
+forks = "only one of the bench supply's two leads is on it at a time"
 
 # What no wire goes to. why = what is in it instead, or why nothing is
 [[free]]

@@ -70,7 +70,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 
 ## First try, on the bench
 
-**Needs no firmware.** The bench supply goes on two ring lugs: plus on the outermost plus, with "in" beside it, minus on any minus. Nothing else is in. The board lies on wood, as the screws' ends are live underneath. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one.
+**Needs no firmware.** The bench supply goes on by its lead with the two M3 ring lugs: red on the outermost plus, with "in" beside it, black on any minus. Nothing else is in. The board lies on wood, as the screws' ends are live underneath. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one. It also shows to which side the module's USB socket points, and names those of its pins that are measured: once it is on, they are in the same places.
 
 ![Where the meter goes](first-try.png)
 
@@ -78,7 +78,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 |---|---|---|
 | 1 | No power, the module not on yet. The beeper from plus to minus, and at 1 | no beep that stays |
 | 2 | 30 V, limit 0.1 A | 0.01 A at most. At 1: 4.7 to 5.2 V. The other two plus: 30 V |
-| 3 | Off. The module soldered on, and the look between it and the lights' plug. 30 V again, limit 0.1 A | 0.01 to 0.04 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
+| 3 | Off. The module soldered on, its USB socket up and towards the capacitor, and the look between it and the lights' plug. 30 V again, limit 0.1 A | 0.01 to 0.04 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
 
 **Off at once** when the supply sits at its limit for longer than a second, when a voltage is outside its figures, or when a part gets too hot to touch or smells. Then look for a splash of solder; nothing is tried a second time before it is found.
 
@@ -124,8 +124,8 @@ GP10 to GP13 are free. Each part has the pins that face it.
 
 **The 48 V on a wrong plus lug is found when the drives are switched on.** The control board or the computer looks for it, as this board does not know when that is:
 
-- **Each T board's amps have to rise as the drives go on,** from the mean just before to the mean once the brakes are open and the arm stands. If they do not, the arm says which board and what to look at: "The amps of the T board at J2 did not rise. Is the wire that brings the 48 V on the + with 'in' beside it?" It is a message, not a stop: nothing is at risk. A dead sensor shows in the same way.
-- **Why this works:** on the right lug everything flows through the sensor one way. On a wrong one only the wire on "in" does, and the other way, so the amps fall. By sum, with the sensor at its worst and only 2.5 W more for each joint: at least 0.13 A up on the right lug, 0.02 A up at most on a wrong one.
+- **Each T board's amps have to rise as the drives go on,** from the mean over 0.3 s just before to the same once the brakes are open and the arm stands. If they do not, the arm says which board and what to look at: "The amps of the T board at J2 did not rise. Is the wire that brings the 48 V on the + with 'in' beside it?" It is a message, not a stop: nothing is at risk. A dead sensor shows in the same way.
+- **Why this works:** on the right lug everything flows through the sensor one way. On a wrong one only the wire on "in" does, and the other way, so the amps fall. By sum, with the sensor at its worst and only 2.5 W more for each joint: at least 0.15 A up on the right lug, and at least 0.01 A down on a wrong one.
 - **Why not at the first power-up:** joints that only wait take 3 to 5 W each (a guess), no more than the sensor's zero may be off. A right board could then read -0.04 A and a wrong one +0.3 A.
 - **Not known yet:** how much more a joint takes with its drive on. The first one on the bench shows it, and half of that is the limit.
 
