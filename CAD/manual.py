@@ -552,29 +552,21 @@ def check(only=()):
     moves = lambda n: solid(n) and ", room for" not in n and not bends(n)
     fits = {s["name"] for s, _ in solids.bought(FITTED)} | drawn | set(solids.joints())
     for number, step in enumerate(order.steps(), 1):
-        unit, way, look = units.setdefault(step.get("apart", "arm"), []), step.get("way", {}), not only or number in only
-        for t in step.get("takes", []):
-            moving = units.pop(t)
-            if t in way:
-                bad += [f"step {number}, {w}" for n in moving if look and moves(n) and (w := way_in(n, way[t], unit))]
-                done += look
-            elif look:
-                open_.append(t)
-            unit += moving
+        unit, look = units.setdefault(step.get("apart", "arm"), []), not only or number in only
+        way = step.get("way", {}) | step.get("shows", {})
         now = [n for n in order._names(step, known) if n in fits]
-        rigid = [n for n in now if moves(n)] + [n for n in things() if n.startswith("holder of") and order.like(n, step.get("shows", {}))]
-        way = way | step.get("shows", {})
+        held = [n for n in things() if n.startswith("holder of") and order.like(n, step.get("shows", {}))]
+        comes = {n: [n] for n in now + held if moves(n)} | {t: units.pop(t) for t in step.get("takes", [])}
         later = lambda n: list(way).index(k) if (k := order.like(n, way)) else -1
-        for n in sorted(rigid, key=later) if look else []:                  # one after the other, as the step lists their ways
-            if k := order.like(n, way):
-                there = [m for m in now if later(m) < later(n) and m not in rigid or m in rigid and later(m) < later(n)]
-                there = [m for m in there if not bends(m) and ", room for" not in m]
-                if w := way_in(n, way[k], unit + there):
-                    bad.append(f"step {number}, {w}")
+        there = unit + [n for n in now if n not in comes and not bends(n) and ", room for" not in n]
+        for n in sorted(comes, key=later):                                  # one after the other, as the step lists their ways
+            if look and (k := order.like(n, way)):
+                before = there + [m for t in comes if later(t) < later(n) for m in comes[t]]
+                bad += [f"step {number}, {w}" for m in comes[n] if moves(m) and (w := way_in(m, way[k], before))]
                 done += 1
-            elif n != now[0] or drawn & set(unit):                          # what a unit begins with comes to nothing
+            elif look and (n not in now[:1] or drawn & set(unit)):           # what a unit begins with comes to nothing
                 open_.append(f"{number} {n}")
-        unit += now + [n for n in rigid if n not in now]
+        unit += [m for n in comes for m in comes[n]] + [n for n in now if n not in comes]
     print(f"Brought to their place past what is there: {done} parts and units" + (f", {len(bad)} of them cannot" if bad else ", all free"))
     print(f"No way written for {len(open_)} yet" + (f": {'; '.join(open_)}" if "-v" in sys.argv or only else ""))
     if not only:

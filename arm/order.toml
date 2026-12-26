@@ -230,6 +230,7 @@ takes = ["upper arm"]
 do = "The two rings put aside go over the ends of the shoulder's stop screws, the mark of each towards the joint's axis, not glued yet. The upper arm onto the shoulder joint: its pad on the joint's output, each of its two keys between the two rings, screws from outside. The thick end of the turned plug through both bores centres the arm while they are tightened; then it comes out"
 adds = ["stop ring 2", "stop ring 3"]
 screws = ["upper arm to shoulder joint"]
+way = { "stop ring*" = [0, 40, 0], "upper arm" = [0, 80, 0] }
 [[step]]
 do = "Are both rings met together? The shoulder joint on the bench lead, its brake opened by command, somebody holding the arm. It is pushed gently by hand towards one end of its travel, a strip of paper between each ring and its key, until one strip is held fast; a dummy joint has no brake to open. Now the steel strip, 0.5 mm thick, must not go in at the other ring. The same at the other end, where the front ring has the base close below: the strip with the bent end. If it goes in, the ring that was met first is turned on its screw, or another one taken: its screw comes out to the rear, the ring sideways out of the gap, and the screw goes back with new thread glue. When both ends are right, the brake shut and back to automatic, nothing saved; glue under both rings from the side, and the lead off. All of this again whenever the upper arm has been off"
 adds = []
@@ -250,6 +251,7 @@ adds = ["T board, shoulder", "T board, shoulder, room for its plugs", "T board, 
 do = "The elbow joint into the upper arm from outside, its sockets towards the forearm's end and about 40° down, as drawn. Screws from the inner face: the forearm will cover them"
 adds = ["J3", "J3 plug, empty*"]
 screws = ["elbow joint to upper arm"]
+way = { "J3*" = [0, 90, 0] }
 [[step]]
 do = "The elbow's stop disc, 70 mm wide, over the end of its screw, glued to the arm. The forearm onto the elbow joint, centred by the plug's thin end; no wire goes through the elbow before that"
 adds = ["stop ring 4", "forearm"]
@@ -329,12 +331,15 @@ adds = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board
 do = "On the upper arm's outer face, with our own boards first two temperature sensors glued to the bar, one at each end: together they tell its length as it warms. Then the clamp, the earth lug, the wires between the two rows of threads, the elbow's T beside them. J3's plugs and its tap; a tie round the tap and the thick bundle, just before this turns into the clamp behind the bore. Into the free CAN socket the second plug with a resistor of 120 Ω and its fuse, as at J6; the printed clamp behind its bore, two M3 x 10 into the arm, without thread glue, the wires into its groove, the safety line's from J3's second plug round and in with them, two ties. The pull test at both, the arm's clamp and this one"
 adds = ["wire clamp, upper arm's shoulder end", "earth lug, upper arm", "wires, shoulder joint to elbow joint", "trunk T, elbow",
         "J3 plug, power", "J3 plug, cap", "J3 plug, CAN", "J3 plug, CAN 2", "J3 plug, safety", "J3 plug, safety 2", "wires, tap to J3", "wires, on from J3's second plug", "cable tie, J3's plug", "wire clamp, elbow joint's back", "elbow bridge, foot 1", "elbow bridge, foot 2", "elbow bridge, post", "elbow bridge, arm"]
+way = { "wire clamp, upper arm's shoulder end" = [0, 40, 0], "earth lug, upper arm" = [0, 40, 0], "J3 plug*" = [0, 40, 0], "elbow bridge*" = [0, 60, 0] }
 [[step]]
 do = "With our own boards: on the upper arm the printed bridge, one piece, over the wires that are already there, instead of the T: four M3 x 10 into the bar, without thread glue. The board will hide them"
 adds = ["T board carrier, elbow*"]
+way = { "T board carrier, elbow*" = [0, 60, 0] }
 [[step]]
 do = "The elbow's T board onto the bridge, its parts outwards, its plugs towards the shoulder, the 48 V lugs towards the elbow: two M3 x 10 into the plastic, as at the shoulder"
 adds = ["T board, elbow", "T board, elbow, room for its plugs", "T board, elbow, room for its lugs"]
+way = { "T board, elbow*" = [0, 60, 0] }
 [[step]]
 do = "Before the whole arm gets power for the first time, the trunk's two wires still off the power box, the forearm board's fuses in. The empty plugs come off the free power sockets of J1, J2, J3, J4 and J6, and the meter goes from the trunk's plus to the plus of each, from its minus to the minus of each; J5 lies on the way to J6. Between plus and minus it may chirp once, as capacitors fill, but not go on. On every board red lies on the three lugs marked +, black on the three marked -. The empty plugs go back on: those pins are live. With our own boards then the meter between the two wires of each of the three CAN lines. 60 Ω: both its ends are there. 120 Ω: a resistor or its fuse is missing at one end"
 adds = []
