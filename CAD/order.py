@@ -5,6 +5,7 @@ Run:  python CAD/order.py          prints what holds at every step, then the ste
 
 from __future__ import annotations
 
+import re
 import sys
 import tomllib
 from functools import lru_cache
@@ -20,6 +21,25 @@ def steps():
     return _order()["step"]
 
 
+@lru_cache
+def _colours():
+    """The colours of a signal's or a line's wires, by its name in arm/wiring.toml."""
+    text = tomllib.loads((Path(__file__).resolve().parents[1] / "arm" / "wiring.toml").read_text(encoding="utf-8"))
+    return {n: s["colours"] for n, s in text["signal"].items() if "colours" in s} | {w["name"]: w["colours"] for w in text["line"] if "colours" in w}
+
+
+def words(text, **own):
+    """A sentence of arm/order.toml with the colours of its wires in it: {CAN} for all of a signal's or a line's, {CAN, 1} for one. `own`: what else may stand in brackets."""
+    def said(m):
+        name, _, one = m[1].rpartition(", ") if re.search(r", \d$", m[1]) else (m[1], "", "")
+        if name in own:
+            return str(own[name])
+        if name not in _colours():
+            raise SystemExit(f"arm/order.toml: neither a signal nor a line of arm/wiring.toml with colours: {m[0]}")
+        return _colours()[name][int(one) - 1] if one else " and ".join(_colours()[name])
+    return re.sub(r"\{([^{}]+)\}", said, text)
+
+
 def like(name, table):
     """What a table says of a name: under the name itself, or under a beginning that ends in *. The longest counts."""
     keys = [k for k in table if (name.startswith(k[:-1]) if k.endswith("*") else name == k)]
@@ -29,6 +49,8 @@ def like(name, table):
 def tight(group):
     """How hard a group of screws is tightened, in words; None where the table does not say it yet."""
     t = _order()["tight"].get(like(group, _order()["tight"]))
+    if t and "open" in t:
+        return f"how tight, and whether with thread glue, is not settled yet: {t['open']}"
     return t and (f"{t['nm']:g} N·m" if "nm" in t else "by hand until the head sits") + (", thread glue on its end" if t["glue"] else ", no thread glue") + (f": {t['why']}" if "why" in t else "")
 
 
@@ -69,6 +91,6 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     print("At every step:")
     for name, rule in _order()["always"].items():
-        print(f"  - {name}. {rule}.")
+        print(f"  - {name}. {words(rule)}.")
     for i, s in enumerate(steps(), 1):
-        print(f"{i:>2}. {'(' + s['apart'] + ', beside the arm) ' if 'apart' in s else ''}{s['do']}." + (f" {s['note']}." if s.get("note") else "") + (f" Screws: {', '.join(n + (f' ({t})' if (t := tight(n)) else '') for n in s['screws'])}." if s.get("screws") else ""))
+        print(f"{i:>2}. {'(' + s['apart'] + ', beside the arm) ' if 'apart' in s else ''}{words(s['do'])}." + (f" {words(s['note'])}." if s.get("note") else "") + (f" Screws: {', '.join(n + (f' ({t})' if (t := tight(n)) else '') for n in s['screws'])}." if s.get("screws") else ""))
