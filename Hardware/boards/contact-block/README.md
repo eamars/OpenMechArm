@@ -14,6 +14,7 @@ The arm's half of the [tool mount](../../../docs/mechanics.md): one round board 
 Only "earth first" is sure. The other three lengths lie closer together than their tolerances, and nothing depends on their order.
 
 - **The large pins are listed at 9 A each** (Mill-Max 0853, and 0851 for earth, [their catalogue, page 28](https://www.mill-max.com/sites/default/files/external/catalog/2020-03/028M.pdf)), and carry 4.2 at most. So one of a pair could do it alone. The small ones are listed at 1.5 A and only 12 V (YTC1P-5025-01 and -5020-01) and carry milliamperes: no 24 V on the two free ones.
+- **The small pins are the first to wear out:** their maker lists 10,000 strokes and 0.25 µm of gold, where the large ones have up to 1,000,000 and 0.5 µm. The pins meet every tool, so an arm that changes its tools 20,000 times needs a second contact block: two screws, and its wires soldered anew.
 - **The end of the tool's CAN line** is here, 120 Ω with a fuse of 0.125 A, so that no tool needs one.
 - **The lock ring's switch** sits in the line "tool present", with 100 kΩ across it. While the ring is not fully shut the [forearm board](../forearm-board/README.md) reads the 100 kΩ and allows no 24 V.
 

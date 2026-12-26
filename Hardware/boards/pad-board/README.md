@@ -43,7 +43,25 @@ The tool's half of the [tool mount](../../../docs/mechanics.md): one round board
 
 ## Before it is ordered
 
-- **Finish: gold over nickel (ENIG),** as the pins slide on it. The maker's default is tin.
+- **The finish is open: the owner decides.** ENIG was asked for so far, and it is too thin. The pins slide on the pads each time a tool is taken, and [Mill-Max](https://www.mill-max.com/sites/default/files/external/catalog/2021-02/004-022.pdf) asks for hard gold there, as on the fingers of a plug-in card.
+
+| Finish | Gold | Five bare boards, without shipping (order forms, 2026-12-26) | |
+|---|---|---|---|
+| ENIG, JLCPCB | 0.025 or 0.05 µm | US$18.80 or 35.47 | through after some tens of takings. JLCPCB [has no hard gold](https://jlcpcb.com/blog/pcb-gold-plating-hard-gold-vs-enig) |
+| **ENIG, and hard gold on the eleven pads, PCBWay** | 1.27 µm on the pads | US$48.82, the same as its plain ENIG. The form does not count the thickness, so the price after their review is higher | **proposed.** No copper changes: "leadless" plating, and a drawing layer that names the pads. Solder stays on ENIG, as thick gold makes it brittle |
+| Hard gold all over, PCBWay | 0.13 µm | US$246.80, more for thicker gold | no: dearer, and everything would be soldered onto hard gold |
+
+- **How the pins slide:** in the last 0.3 mm of the way down the balls slide in between their rollers and draw the tool to the middle, with all pins pressed by then. So a pin slides as far as the tool lay off: 0.3 mm as a rule, 1 mm at a holder that stands 1 mm off. While J6 turns the ring it is a few hundredths, and nothing once the heads hold. The long earth pin also scrapes 0.6 to 0.9 mm as a tool is put back, as J6 turns back with that pin still touching. From the simulated arm.
+- **How long the gold lasts** does not hang on how far the pins slide, as each spot of the pad is passed once either way. Handbook wear gives 540 to 740 takings for 1.27 µm, and may be wrong by ten times. [One plater](https://advancedplatingtech.com/?p=4966) names 10,000 and more for over 1.27 µm, and only "moderate to good" for 0.76 to 1.27. So it is not shown for the 10,000 takings a tool may see.
+- **What bare nickel does:** it grows a skin that insulates, and wants about 5 N to be a sure contact ([AMP](https://patents.google.com/patent/US4934968A/en)). The pins press with 1 to 2.
+
+| Line | Bears in the contacts | Beyond that |
+|---|---|---|
+| "tool present" | 1,500 Ω: the arm still reads the right tool | "no tool", the 24 V go off, and a job ends |
+| CAN | about 20 Ω in each wire | the tool falls silent |
+| 24 V | breaks through the skin by itself | the pins get warm: 0.8 W at 4 A and 0.05 Ω. Nobody is told |
+
+- **The first hard gold board is looked at with a loupe** after 100, 300 and 1,000 takings: grey is nickel. It passes when there is none, and "tool present" reads as on the first day.
 
 ## Done when
 

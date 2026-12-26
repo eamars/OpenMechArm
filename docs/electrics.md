@@ -100,7 +100,7 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 switched on. It goes on in one position only. By hand, or by the arm itself at the tool's own holder on the bench ([`mechanics.md`](mechanics.md), "Changing tools").
 How it is built and why: [`mechanics.md`](mechanics.md). How well it holds: `python CAD/tool_mount.py`.
 
-**Contacts:** spring pins on a round board in the arm's half ([contact block](../Hardware/boards/contact-block/README.md)), flat gold pads on another in the tool's half ([pad board](../Hardware/boards/pad-board/README.md)). What wears sits on the arm.
+**Contacts:** spring pins on a round board in the arm's half ([contact block](../Hardware/boards/contact-block/README.md)), flat gold pads on another in the tool's half ([pad board](../Hardware/boards/pad-board/README.md)). Both sides wear.
 
 | Contacts | For | Remark |
 |---|---|---|
