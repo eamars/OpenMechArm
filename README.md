@@ -64,6 +64,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `film/scene.py <motion>` | the scene of a film out of Fusion, from the real solids, as seen from outside and by each of the arm's six cameras: [`film/`](film/README.md) says how it goes on |
 | `film/lock.py` | the pictures of [`docs/tool-change.md`](docs/tool-change.md), and two films of a tool being locked in and out, close by and cut open |
 | `sim/turns.py` | how far each joint turns in each job, to and fro: what its wires have to stand |
+| `CAD/lock_contacts.py` | every place where two parts of the tool lock touch: what presses there, what it stands, and how it wears over 20,000 changes. `CAD/lock_picture.py` draws where each is |
 | `CAD/bench.py` | draws the bench from above: what stands on it, how far the arm reaches, and how large a top it takes |
 | `Firmware/pins.py` | does each processor on our boards have the pins its firmware needs: the right pin of the chip, led to the right part and plug, at the right level before any program runs. `list` shows them all |
 | `sim/bus_check.py` | the control board's firmware on simulated EYOU joints: does the arm keep its rules when a joint, a wire, the computer or the board itself fails |
@@ -108,6 +109,7 @@ A check fails while a board or a part is drawn but not yet fitted into the arm, 
 | [`docs/mechanics.md`](docs/mechanics.md) | the metal, the tool mount, how tools are changed, the gripper, the skin, and the rules for machining |
 | [`docs/skin.md`](docs/skin.md) | how the printed skin is held, split, printed and cooled, and the threads it needs in the metal |
 | [`docs/tool-change.md`](docs/tool-change.md) | how a tool is locked in and out at its holder, step by step in pictures, and what happens when something is not as it should be |
+| [`docs/lock-contacts.md`](docs/lock-contacts.md) | the tool lock contact by contact: stress, wear, hard hits and materials, what could change, and the tests that settle it |
 | [`docs/making.md`](docs/making.md) | how each milled part is held and cut, and what its shop drawing has to say |
 | [`docs/electrics.md`](docs/electrics.md) | power, wires, data, tools, cameras, the arm's own boards |
 | [`docs/joints.md`](docs/joints.md) | what EYOU's papers settle about the joints, and the settings that follow |
