@@ -66,6 +66,7 @@ A push is the owner's to ask for, each time. Before it:
 - **The README reads as a project page,** not as a record of the work: no dated status, no "next", no who-said-what. What is open belongs in `docs/todo.md`.
 - **The whole `check.py` ran in a clean copy of the commit that is pushed,** `git clone . <somewhere else>`, and that commit is the one pushed. The working folder holds other sessions' unfinished files, so a run there says nothing about what goes out.
 - **The README's figures are those of that run,** with `-v`.
+- **The assembly manual shows the arm that is pushed:** making and assembly makes its pages and pictures again from that commit (`CAD/manual.py`) and commits them once. Between pushes a manual older than the arm is no fault, and nobody else has to make it again.
 - **Nothing in it identifies the owner or their devices.**
 - **A new check has joined `check.py`,** and a new folder or script has its line in the README.
 
