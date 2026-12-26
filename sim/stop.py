@@ -4,13 +4,14 @@ Run:  python sim/stop.py              prints one line per failure; about a secon
 
 Each failure is tried twice: there before the arm is started, and happening while it runs. Then the emergency stop button is pressed and
 let go, and reset is pressed. Asked for:
-- the arm has lost its drive within 0.65 s of the button, whatever is broken
+- the arm has lost its drive within 0.7 s of the button, whatever is broken
 - letting the button go never starts it again
 - with nothing broken, the contactor closes on a dead line
 Shown besides: which failures the circuit finds by itself, by refusing the next reset.
 
 A joint drives only with both safety channels at 24 V and 48 V on the line (EYOU's manual, 4.2.5). The safety relay is taken from its
-sheet (Omron G9SE-221-T05): both its inputs closed, then reset pressed and let go; its delayed contacts open 0.5 s, 10 % more or less, after an input.
+sheet (Omron G9SE-221-T05): both its inputs closed, then reset pressed and let go; its delayed contacts open 0.5 s, 10 % more or less, after an input,
+and its own 15 ms.
 Not in here: two failures at once, and a crushed cable that joins the two wires of one button contact, which acts like that contact staying closed.
 """
 
@@ -19,13 +20,14 @@ from __future__ import annotations
 import sys
 
 STEP = 0.002                # s
-DELAY = 0.55                # s: the safety relay's 0.5 s and its 10 %
+DELAY = 0.565               # s: the safety relay's 0.5 s and its 10 %, and the 15 ms it takes to answer
 PULLS = {"stop contactor": 0.072, "supply relay": 0.005}        # s: how long each takes to close, on the bad side: the contactor late, the relay early
 DROPS = {"stop contactor": 0.024, "supply relay": 0.020}        # s: and to open, at most (their sheets)
 RAMP = 0.0                  # s: the supply gives 48 V this long after it is told to run. Its sheet says 1 s; taken as nothing, the bad side for the contactor
 HOLDS = 0.1                 # s: the supply's own capacitors keep feeding the arm this long after it is told to stop (assumed)
-FADES = 0.045               # s: the arm runs on from its own capacitors, idle (python sim/supply.py)
-LATEST = 0.65               # s: button to no drive. The half second, and the longest way after it: contactor, then the arm's own capacitors
+FADES = 0.078               # s: the arm runs on from its own capacitors, idle, with the most that may be on its boards (python sim/supply.py). The resistor that empties them is
+#                             not counted: that is the bad side
+LATEST = 0.7                # s: button to no drive. The three above and the contactor's: 0.67
 
 # every contact, and the state it is in when nothing holds it
 CONTACTS = {

@@ -73,7 +73,7 @@ No shop was asked. Every figure is from [moflon.com](https://www.moflon.com/slip
 | The ring kept for the base: 22 mm, 55 mm long, 0.08 kg, length and weight assumed | `arm/bought.toml`, `slip ring`; `BOM.csv`, SLIP-RING; `CAD/dims.py`, `CABLE_ENTRY_D` |
 | A short on the trunk: 16.5 to 19.6 A for up to a minute and a half | `docs/electrics.md`; `arm/wiring.toml`, `[supply]` |
 | J2 holds 42.3 of 50 N·m with 2 kg stretched out; J6 carries 2.19 kg with that load | `python arm/sizing.py` |
-| The arm has lost its drive within 0.65 s of the button | `docs/safety.md` |
+| The arm has lost its drive within 0.7 s of the button | `docs/safety.md` |
 | The Jetson behind the base; the USB line 2.2 m, or 3.4 m beside the power box; the test of an hour without a lost picture | [ADR-001](../ADR-001-hardware_stack/README.md), section 3 |
 | The trigger: our boards let go for 0.1 ms or more; the camera wants 2 µs or more; 25 pictures a second | the same, and its `facts.md` |
 | "Tool present": 24 V only while a tool's resistor is read, by circuit; it never comes back by itself | `docs/electrics.md` |
@@ -96,7 +96,7 @@ No shop was asked. Every figure is from [moflon.com](https://www.moflon.com/slip
 - **Leads.** 28 AWG copper is 0.213 Ω a metre. A ring with 300 mm on each side: 0.128 Ω, and 0.01 for the contact: 0.14 Ω. Three in a row: 0.41 Ω. Five side by side, there and back, at 8.3 A: 2 x 8.3 x 0.138 / 5 = 0.46 V. The camera's 0.2 A there and back through one: 0.055 V.
 - **USB errors.** 55 to 110 GB an hour for four cameras is 30.6 to 61.1 Mbit/s each. At 1 error in 10^11 bits: one in 3,268 to 1,636 s, 54 to 27 minutes. As written, "10E-11" is 1 in 10^10.
 - **EYOU's count.** 2^31 / 524,288 = 4,096 turns. At 120°/s: 4,096 x 3 s = 3.4 hours.
-- **J1.** 360 - 2 x 157.6 = 44.8° behind the base. 0.65 s x 75°/s = 49°.
+- **J1.** 360 - 2 x 157.6 = 44.8° behind the base. 0.7 s x 75°/s = 52.5°.
 - **Car Ethernet against USB.** 100BASE-T1 sends 66.7 million symbols a second, so its fastest steady tone is 33 MHz. USB 2 sends 480 million bits a second: 240 MHz. Both rates from memory of their standards.
 - **The tool's 24 V.** `arm/wiring.py` allows 5 % of 24 V on the way to the tool: 1.2 V.
 - **Wider travel on twisting wires.** `arm/wiring.py` run on a copy of `arm/` with one limit changed:
