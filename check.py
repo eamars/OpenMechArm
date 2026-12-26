@@ -19,6 +19,7 @@ CHECKS = [
     ("the BOM has everything that is drawn, and counts right", ["arm/bom.py"]),
     ("machining: sides, corners, drill reach", ["CAD/machining.py"]),
     ("goes together: overlaps, screws, keys", ["CAD/fit.py"]),
+    ("every part gets to its place, step by step", ["CAD/manual.py", "ways"]),
     ("everything bought has its place, plugs come out", ["CAD/room.py"]),
     ("every joint turns to its limit and its stop", ["CAD/travel.py"]),
     ("the printed skin clears the arm, still and turning", ["CAD/skin/try_skin.py"]),
