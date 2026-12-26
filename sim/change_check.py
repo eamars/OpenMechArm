@@ -1,6 +1,6 @@
 """Does the arm change its tools by itself, and what becomes of the tool and the arm when something is not as it should be?
 
-Run:  python sim/change_check.py                    one line for each check; five to six minutes
+Run:  python sim/change_check.py                    one line for each check; seven to eight minutes
       python sim/change_check.py wrong_tool         only those with this in their name (CHECKS)
 
 The whole chain: the change program (Software/change.py), the wire, the control board's firmware with its watch, the forearm board's, the joints on their lines, and under them
@@ -189,8 +189,94 @@ def jams_at_a_turned_holder():
         there = ready("hotend", on=True, turned=turned)
         there.jam(-15.0)
         its, seen, _ = go(there, None)
-        say("is still on: its lock ring stopped after" in its.failed and at_rest(there) and there.locked and there.ring > max(holders.CLIMBS_AT[0]) + 1.0,
+        say("is still on: its lock ring stopped after" in its.failed and at_rest(there) and seated(there),
             f"putting it back, the ring jams at a holder turned by {turned:+.1f}, and is shut again, {abs(there.ring):.1f} degrees from locked: {its.failed}")
+
+
+def seated(there):
+    """The tool hangs on its three heads, and they are in their seats: a degree inside them, as the studs of a turned holder take the ring a little way along."""
+    return there.locked and there.ring > max(holders.CLIMBS_AT[0]) + 1.0
+
+
+def led_out_just_before_shut(turned, blocked=False):
+    """Stopped as the switch under the ring has shut and the heads are not in their seats yet, then led out. blocked: the ring stops there for good."""
+    there = ready("hotend", turned=turned)
+    if blocked:
+        there.jam(-3.0)
+
+    def stops(change):
+        if there.ring > -5.0 and change.says == "shutting the hotend's lock ring" and there.board.state == "on":
+            there.board.stop()
+    go(there, "hotend", meanwhile=stops)
+    there.arm.clock.run(1.0)
+    stood, hand = there.ring, by_hand.ByHand(there.board.link)
+    asks = asked_by_hand(there, hand)
+    return there, stood, asks("set up") or asks("switch on") or asks("lead out"), hand.came
+
+
+def leads_out_only_shut():
+    for turned in (0.0, 0.8, -0.8):
+        there, stood, went, _ = led_out_just_before_shut(turned)
+        say(not went and stood < max(holders.CLIMBS_AT[0]) and seated(there) and at_rest(there) and there.board.link.locked == "hotend",
+            f"stopped with its ring {-stood:.1f} degrees short, at a holder turned by {turned:+.1f}, and led out: the ring is pressed shut first, and is {abs(there.ring):.1f} from locked afterwards{'; ' + went if went else ''}")
+
+
+def leads_out_without_it():
+    for turned in (0.0, 0.8, -0.8):
+        there, stood, went, came = led_out_just_before_shut(turned, blocked=True)
+        say(not went and "stays in its holder: its lock ring does not shut to its end" in came and at_rest(there) and not there.locked and not fell(there),
+            f"the same, and the ring does not get further than {-stood:.1f} degrees short, at a holder turned by {turned:+.1f}: {came}")
+
+
+def on_but_not_felt(ring):
+    """The hotend is on, and nobody has felt its ring: put on by hand, or the program has started anew. Asked for again it is put back and taken anew."""
+    for turned in (0.0, 0.8, -0.8):
+        there = ready("hotend", on=True, turned=turned)
+        there.data.qpos[there.at["lock ring"]] = np.radians(ring)
+        there.arm.clock.run(0.1)
+        its, seen, _ = go(there, "hotend")
+        felt = there.board.link.locked == "hotend"
+        good = its.done and felt and seated(there) and at_rest(there) or ring < 0 and its.failed and not felt and (there.locked or not fell(there))
+        say(good and seen.press < MOST, f"the hotend is on, its ring {abs(ring)} degrees {'short of' if ring < 0 else 'past'} locked, its holder turned by {turned:+.1f}, and is asked for again: "
+            + (its.failed or f"put back, and taken with its ring {abs(there.ring):.1f} from locked"))
+
+
+def on_and_in_its_seats():
+    on_but_not_felt(0.5)
+
+
+def on_and_on_the_edge():
+    on_but_not_felt(-3.0)
+
+
+def felt_once_is_enough():
+    there = ready("hotend")
+    its, _, _ = go(there, "hotend")
+    again, _, took = go(there, "hotend")
+    there.board.restart_computer()
+    there.arm.clock.run(0.3)
+    forgot = there.board.link.locked is None
+    after, _, took_after = go(there, "hotend")
+    say(its.done and again.done and took < 2 and forgot and after.done and took_after > 5 and seated(there),
+        f"asked for the tool that is on and was felt shut, the arm stays where it is; when the program has started anew it feels for it once more, which takes {took_after:.0f} s")
+
+
+def trusts_the_switch():
+    """A planted mistake: the program takes the switch's word, as it once did. What the checks above look at has to see that."""
+    real = changes.Change._is_shut
+
+    def planted(self, tool, turned):
+        self.link.locked = tool
+        return True
+        yield
+    changes.Change._is_shut = planted
+    try:
+        there = ready("hotend", turned=0.8)
+        there.jam(-3.0)
+        its, _, _ = go(there, "hotend")
+    finally:
+        changes.Change._is_shut = real
+    say(its.done and there.locked and not seated(there), f"planted: a program that trusts the switch alone takes the hotend away with its ring {-there.ring:.1f} degrees short, and the checks see it")
 
 
 def shuts_at_any_holder():
@@ -199,7 +285,7 @@ def shuts_at_any_holder():
     for off, turned in (((0, 0, 0), 0.8), ((0, 0, 0), -0.8), ((0, 1.0, 0), -0.8), ((1.0, 0, 0), 0.8)):
         there = ready("hotend", off=off, turned=turned)
         its, seen, _ = go(there, "hotend")
-        say(its.done and there.locked and there.ring > max(holders.CLIMBS_AT[0]) + 1.0 and at_rest(there) and seen.press < MOST, f"its holder {' '.join(f'{x:+.0f}' for x in off)} mm off and turned by {turned:+.1f}: taken, the ring {abs(there.ring):.1f} degrees from locked, of the {-max(holders.CLIMBS_AT[0]):.1f} its seats are long{'' if its.done else ': ' + its.failed}")
+        say(its.done and seated(there) and at_rest(there) and seen.press < MOST, f"its holder {' '.join(f'{x:+.0f}' for x in off)} mm off and turned by {turned:+.1f}: taken, the ring {abs(there.ring):.1f} degrees from locked, of the {-max(holders.CLIMBS_AT[0]):.1f} its seats are long{'' if its.done else ': ' + its.failed}")
 
 
 def stays_jammed():
@@ -285,9 +371,10 @@ def another_lies_there():
     there = ready("hotend", on=True, full=True)
     its, seen, _ = go(there, None)
     there.arm.clock.run(1.0)
-    asks = asked_by_hand(there)
+    hand = by_hand.ByHand(there.board.link)
+    asks = asked_by_hand(there, hand)
     went = asks("set up") or asks("switch on") or asks("lead out")
-    say("felt a knock" in its.failed and not went and there.locked and at_rest(there), f"another tool lies in its holder: {its.failed}. Led out afterwards, with the tool{'; ' + went if went else ''}")
+    say("felt a knock" in its.failed and not went and there.locked and at_rest(there) and "Nobody has felt" in hand.came, f"another tool lies in its holder: {its.failed}. Led out afterwards: {went or hand.came}")
 
 
 def wrong_tool():
@@ -415,9 +502,9 @@ def stopped_on_the_way():
         say(good and first.startswith("the arm has stopped while ") and ("lock ring is not shut" in again or "too near" in again or "no way" in again) and board.state == "on", f"stopped {what}: {first}. Set up again, a new change leaves it so: {again}")
 
 
-def asked_by_hand(there):
+def asked_by_hand(there, hand=None):
     """What a person asks of the arm, through Software/by_hand.py: asks("lead out") gives "" when it is done, else why not. asks(.., most) = for so many seconds only."""
-    hand = by_hand.ByHand(there.board.link)
+    hand = hand or by_hand.ByHand(there.board.link)
 
     def asks(what, most=60.0):
         no, began = hand.do(what), there.arm.clock.now
@@ -618,7 +705,7 @@ def until_done(there, most=20.0):
     there.arm.clock.run(0.05)
 
 
-CHECKS = [straight, off_sideways, off_and_turned, ring_jams, heads_on_the_edge, jams_at_a_turned_holder, shuts_at_any_holder, stays_jammed, ring_not_quite_open, no_end, nobody_in, something_in_the_way, ring_half_shut, lever_on_a_stud, too_far_off, knocked_as_it_waits, chip_in_the_recess, another_lies_there, wrong_tool, hangs_on, switch_sticks, switch_never_shuts, too_hot, no_power, cut_off, stopped_on_the_way,
+CHECKS = [straight, off_sideways, off_and_turned, ring_jams, heads_on_the_edge, jams_at_a_turned_holder, shuts_at_any_holder, leads_out_only_shut, leads_out_without_it, on_and_in_its_seats, on_and_on_the_edge, felt_once_is_enough, trusts_the_switch, stays_jammed, ring_not_quite_open, no_end, nobody_in, something_in_the_way, ring_half_shut, lever_on_a_stud, too_far_off, knocked_as_it_waits, chip_in_the_recess, another_lies_there, wrong_tool, hangs_on, switch_sticks, switch_never_shuts, too_hot, no_power, cut_off, stopped_on_the_way,
           led_out_taking, led_out_putting_back, power_dies_taking, power_dies_putting_back, power_fails, board_at_a_holder, not_a_holder, ends_at_the_probe]
 
 

@@ -10,6 +10,8 @@
     link.take_zero("J2")                for a person as well, who has the joint's zero pin in: where it stands is its zero from now on. The arm has to be "ready", and is again some 4 s later
     link.plan_for("hotend", tip)        the tool the next paths are for, None = none, and where its tip is, seen from the tool face, mm. It has to be on the arm:
                                         link.tool says what is, link.tool_words the same for a person
+    link.locked                         the tool whose lock ring has been felt shut to its end, at its holder (change.py), and has not been seen open since. None: nobody can say more than that
+                                        the switch under the ring has shut, and that shuts before the screws' heads are in their seats
     link.doubts, link.zero_words        the joints that may stand elsewhere than they say, and for a person what is to be done about it. "" when there is none; else no job runs
     link.run(path)                      sends the path; link.running until the arm stands at its end, or link.refused, or link.state is no longer "on"
                                         A path with until="ring", "probe" or "tool" ends at a touch: link.touched is where the joints stood when it was felt, in degrees. None: no touch came.
@@ -41,6 +43,7 @@ import describe  # noqa: E402
 
 PULSES = buses.load()["joint"]["pulses"]
 AGAIN = 0.03                # s without an answer, and it is said again
+FIRM = ("off", "coming", "silent", "on")        # what link.tool["state"] is while the switch under the lock ring is shut
 GONE = 0.5                  # s without a word from the control board or the watch, and it counts as gone
 FAR, EASES = 5.0, 0.05       # degrees at once, and what gravity says of a joint is taken as it comes; else this share of each new value counts, as a sensor's reading is never quite still
 FIRST = 40                  # points the watch gets further ahead than the leader
@@ -212,6 +215,7 @@ class Link:
         self.boards, self.felt = {}, None                               # our own boards as they last said, by name; what their motion sensors last felt
         self.beside = None                                              # degrees by which gravity has the joint that is held against it stand beside where it says. None: not felt yet
         self.tool = None                                                # what is at the tool mount: its "state", its "power", its "nozzle" in °C or None, and "name", "said", "told" as names of tools or None
+        self.locked = None
         self.leader, self.watch = _End(self, send), _End(self, to_watch) if to_watch else None
         self.answer, self._todo, self._at = None, [], None
         self.running, self.refused, self.touched, self.path, self.number, self.first = False, None, None, None, None, 0
@@ -312,6 +316,8 @@ class Link:
             elif name == "tool":
                 names = {t["kind"]: t["name"] for t in self.text["tool"]}
                 self.tool = {**got, "state": self.says["tool"][got["state"]], "nozzle": None if got["nozzle"] == self.text["own"]["no_value"] else got["nozzle"] / 10, "name": names.get(got["kind"]), "said": names.get(got["said"]), "told": names.get(got["told"]), "power": self.text["tool_power"]["says"][got["power"]]}
+                if self.tool["state"] not in FIRM or self.tool["name"] != self.locked:
+                    self.locked = None
             elif name == "touch":
                 if got["path"] == self.number:
                     self.touched = np.array(got["touched"]) / PULSES * 360
@@ -404,6 +410,8 @@ class Link:
         if self.report is None:
             return
         self._further()
+        if self.gone:                                           # nobody sees what becomes of the ring
+            self.locked = None
         if self.running and self.state not in ("on", "gone"):   # a board that is heard again may have the path still, and the arm goes on
             self.running = False
         if self.running:
