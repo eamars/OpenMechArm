@@ -3,10 +3,12 @@
   python CAD/manual.py model      writes what Fusion needs: the arm as it is drawn now in one STEP file, each thing under its name, and the list of views (out/making/manual)
   (in Fusion)                     CAD/cam_fusion.py, run("pictures", "manual") until it says "finished", then run("close", "manual")
   python CAD/manual.py page       labels the pictures and writes docs/manual/README.md with them. The text: arm/order.toml, what to buy and print: BOM.csv, the cables: arm/cables.toml
+  python CAD/manual.py check 20 21      only whether the parts of these steps get to their place, and which have no way yet
   python CAD/manual.py check      can each part be brought to its place past what is already there, does each bench screw meet a thread, and are the pictures those of the arm as it is drawn now?
 
 A picture shows what is there at a step, what the step adds in blue and drawn apart along the way it comes in (`way` in arm/order.toml), and its screws. The check moves
-each part along that same way, from 300 mm off to its place. What it does not see: hands, wires (they bend), and whether somebody can hold the part.
+each part along that same way, from 300 mm off to its place, past everything that is there by then, wires that are laid already too. The arm stands in its zero pose. What it
+does not see: hands and whether somebody can hold the part, how wires and ties come in, as they bend, and a joint's sockets, as a joint is a few plain cylinders here.
 
 Drawn and labelled by the two scripts in tools/.
 """
@@ -23,6 +25,10 @@ from collections import Counter
 from functools import lru_cache
 
 import numpy as np
+from OCP.BRep import BRep_Tool
+from OCP.TopAbs import TopAbs_FACE, TopAbs_VERTEX
+from OCP.TopExp import TopExp_Explorer
+from OCP.TopoDS import TopoDS
 
 import fasteners
 import fit
@@ -122,7 +128,7 @@ def pictures():
     draw = things()
     for number, step in enumerate(order.steps(), 1):
         name = step.get("apart", "arm")
-        unit, way = units.setdefault(name, []), {k: np.array(v, float) for k, v in step.get("way", {}).items()}
+        unit, way = units.setdefault(name, []), {k: sum(legs(v)) for k, v in step.get("way", {}).items()}
         new = {}
         for t in step.get("takes", []):
             new |= dict.fromkeys(units.pop(t), way.get(t, np.zeros(3)))
@@ -132,7 +138,7 @@ def pictures():
         for n in held:                                                      # outside whatever comes from the same side
             g, back = screws()[n], -screws()[n]["into"]
             new[f"screws, {n}"] = back * (max([0.0, *(float(w @ back) for m, w in new.items() if not m.startswith("screws"))]) + g["long"] + HEAD_HIGH.get(g["rods"][1][2], 3.0) + 12.0)
-        shows = {n: np.array(step["shows"][k], float) for n in draw if (k := order.like(n, step.get("shows", {})))}
+        shows = {n: sum(legs(step["shows"][k])) for n in draw if (k := order.like(n, step.get("shows", {})))}
         section = step.get("section", section if "see" in step else None)
         if "see" in step:
             blue = [n for n in (new | shows) if n != "bench top" and (unit or order.like(n, way) or n.startswith("screws"))]       # what a unit begins with comes to nothing
@@ -173,9 +179,46 @@ def camera(p):
     return dict(direction=d.tolist(), up=z.tolist(), target_mm=(at[0] * right + at[1] * up).tolist(), extents=float(min(whole, near)) / 10)
 
 
+def views():
+    """What Fusion draws: for each picture what is shown, what is drawn apart and how far, what is blue, and the camera."""
+    named, out = lambda n: f"^arm:1+{as_named(n)}:1+", []
+    for p in pictures():
+        out.append(dict(name=p["name"], show=[named(n) for n in dict.fromkeys([*p["old"], *p["new"]])], explode=[dict(match=named(n), offset_mm=w.tolist()) for n, w in p["new"].items() if w.any()],
+                        highlight=[named(n) for n in p["blue"]], camera=camera(p)))
+    return out
+
+
+def outline(shape):
+    """A drawn shape in numbers that do not depend on who wrote its file or when: how many faces it has, and its corner points to 0.01 mm."""
+    faces, points, e = 0, [], TopExp_Explorer(shape, TopAbs_FACE)
+    while e.More():
+        faces += 1
+        e.Next()
+    e.Init(shape, TopAbs_VERTEX)
+    while e.More():
+        p = BRep_Tool.Pnt_s(TopoDS.Vertex(e.Current()))
+        points.append((p.X(), p.Y(), p.Z()))
+        e.Next()
+    return faces, sorted({tuple(p) for p in steady(points)})
+
+
+def steady(x, step=.01):
+    """Numbers in whole steps, so that a last digit that comes out differently does not count. The odd bit keeps round sizes off the edge between two steps."""
+    return np.floor(np.asarray(x, float) / step + .3217).astype(int).tolist()
+
+
+@lru_cache
 def mark():
-    """Changes with every drawn thing and every view."""
-    return hashlib.md5((OUT / "arm.step").read_bytes().split(b"DATA;", 1)[1] + (OUT / "views.json").read_bytes()).hexdigest()
+    """Changes with every drawn shape that is in a picture and with every view, and with nothing else: not with the program that wrote the STEP file, the folder or the day."""
+    said, draw = hashlib.md5(), things()
+    for n in sorted({n for p in pictures() for n in [*p["old"], *p["new"]]}):
+        shape = draw[n]
+        said.update(repr((n, [outline(s) for s in ([solids.own_board(dict(board=shape))] if isinstance(shape, tuple) else shape)])).encode())
+    for v in views():
+        cam = v["camera"]
+        said.update(repr((v["name"], v["show"], v["highlight"], [(e["match"], steady(e["offset_mm"])) for e in v["explode"]],
+                          steady(cam["direction"], .001), steady(cam["up"], .001), steady(cam["target_mm"], .1), steady(cam["extents"], .1))).encode())
+    return said.hexdigest()
 
 
 def as_named(n):
@@ -187,13 +230,8 @@ def model():
     wanted, draw = {n for p in pictures() for n in [*p["old"], *p["new"]]}, things()
     OUT.mkdir(parents=True, exist_ok=True)
     write_steps.write(OUT / "arm.step", "arm", [(n, draw[n]) for n in sorted(wanted) if not isinstance(draw[n], tuple)], [(as_named(n), *draw[n]) for n in sorted(wanted) if isinstance(draw[n], tuple)])
-    named = lambda n: f"^arm:1+{as_named(n)}:1+"
-    views = []
-    for p in pictures():
-        views.append(dict(name=p["name"], show=[named(n) for n in dict.fromkeys([*p["old"], *p["new"]])], explode=[dict(match=named(n), offset_mm=w.tolist()) for n, w in p["new"].items() if w.any()],
-                          highlight=[named(n) for n in p["blue"]], camera=camera(p)))
-    (OUT / "views.json").write_text(json.dumps(dict(size=SIZE, views=views), indent=1), encoding="utf-8")
-    print(f"{len(wanted)} things, {len(views)} pictures: {(OUT / 'arm.step').stat().st_size / 1e6:.0f} MB")
+    (OUT / "views.json").write_text(json.dumps(dict(mark=mark(), size=SIZE, views=views()), indent=1), encoding="utf-8")
+    print(f"{len(wanted)} things, {len(views())} pictures: {(OUT / 'arm.step').stat().st_size / 1e6:.0f} MB")
 
 
 # ---------------------------------------------------------------- the page
@@ -351,10 +389,10 @@ def page():
     list_, all_ = {r["sku"]: r for r in bom.lines()}, order._order()
     DOCS.mkdir(parents=True, exist_ok=True)
     shown, chapters = pictures(), []
-    views = json.loads((OUT / "views.json").read_text(encoding="utf-8"))
-    for p, v in zip(shown, views["views"]):
+    drawn = json.loads((OUT / "views.json").read_text(encoding="utf-8"))
+    for p, v in zip(shown, drawn["views"]):
         v["labels"] = labels(p, OUT / (p["name"] + ".png"))
-    (OUT / "labelled.json").write_text(json.dumps(views, indent=1), encoding="utf-8")
+    (OUT / "labelled.json").write_text(json.dumps(drawn, indent=1), encoding="utf-8")
     ready = OUT / "ready.png"
     for p in shown:
         manual_annotate.main(OUT / "labelled.json", p["name"], OUT / (p["name"] + ".png"), ready)
@@ -457,56 +495,93 @@ def anchor(title):
 
 # ---------------------------------------------------------------- the check
 
+def legs(way):
+    """A way as arm/order.toml has it, one straight line or several one after the other, the last bit of it first: a list of vectors."""
+    return [np.array(leg, float) for leg in (way if way and isinstance(way[0], list) else [way])]
+
+
+@lru_cache
+def solid(name):
+    """A thing's solids for the check: our own boards and printed parts as they are drawn, the joints as plain cylinders with their sockets. Nothing for a name that is
+    only one of the boxes a printed part has in arm/bought.toml. A room that is kept free for plugs stands for them."""
+    if name in solids.joints() or ", room for" in name:
+        return fit.everything()[0][name]
+    shape = things().get(name, [])
+    return solids.pieces(solids.own_board(dict(board=shape))) if isinstance(shape, tuple) else shape
+
+
+@lru_cache
+def boxes(name):
+    """The boxes round a thing's solids: a row for each, its low and its high corner."""
+    out = []
+    for piece in solid(name):
+        b = fit._box(piece)
+        lo, hi = (None, None) if b.IsVoid() else (b.CornerMin(), b.CornerMax())
+        out.append([np.inf] * 3 + [-np.inf] * 3 if lo is None else [lo.X(), lo.Y(), lo.Z(), hi.X(), hi.Y(), hi.Z()])
+    return np.array(out).reshape(-1, 6)
+
+
 def way_in(name, way, others):
-    """What a thing meets on its last 300 mm, in words."""
-    shape = things()[name]
-    shape = [solids.own_board(dict(board=shape))] if isinstance(shape, tuple) else shape
-    out = way / np.linalg.norm(way)
-    for far in [*np.arange(1, 40, 1.5), *np.arange(40, AWAY + 1, 5)]:
-        for piece in shape:
-            if found := fit.hits(solids.moved(piece, tuple(far * out)), others):
-                return f"{name}: {far:.0f} mm before its place it meets {', '.join(found)}"
+    """What a thing meets on its last 300 mm, in words. `others`: names."""
+    pieces, mine = solid(name), boxes(name)
+    theirs, whose = np.concatenate([np.empty((0, 6)), *[boxes(n) for n in others]]), [(n, s) for n in others for s in solid(n)]
+
+    def shared(off):
+        """What it shares with what is there when it is so far off its place: (its piece, the other) -> mm³."""
+        low, high = (mine[:, None, :3] + off < theirs[None, :, 3:]).all(2), (mine[:, None, 3:] + off > theirs[None, :, :3]).all(2)
+        return {(i, k): solids.common(solids.moved(pieces[i], tuple(off)) if off.any() else pieces[i], whose[k][1]) for i, k in zip(*np.nonzero(low & high))}
+    sits, off, gone = shared(np.zeros(3)), np.zeros(3), 0.0             # a plug is in its socket: what it shares with it there does not count, but may not grow
+    for i, leg in enumerate(legs(way), 1):
+        long = np.linalg.norm(leg)
+        end = max(long, AWAY - gone) if i == len(legs(way)) else long
+        for far in [*np.arange(1, min(end, 40), 1.5), *np.arange(40, end + 1, 5)]:
+            if found := sorted({whose[k][0] for (p, k), v in shared(off + far * leg / long).items() if v > sits.get((p, k), 0) + .3}):
+                return f"{name}: {gone + far:.0f} mm before its place it meets {', '.join(found)}"
+        off, gone = off + leg, gone + long
     return None
 
 
-def check():
-    """Every part that has a way, moved in past what is there then. And the parts that have none yet."""
+def bends(name):
+    return solids.bought_items.is_wire(name) or name.startswith("cable tie")
+
+
+def check(only=()):
+    """Every part moved in along its way, past what is there then. And the parts that have no way yet. `only`: just these steps, while the ways are being written."""
     known, bad, done, open_ = tuple(fit.everything()[0]), [], 0, []
-    everything, units = fit.everything()[0], {}
-    solid = lambda names: [(n, s, fit._box(s)) for n in names for s in everything.get(n, [])]
-    wires = solids.bought_items.is_wire
-    fits = {s["name"] for s, _ in solids.bought(FITTED)} | set(solids.parts()) | set(solids.joints())
+    units, drawn = {}, set(solids.parts())
+    moves = lambda n: solid(n) and ", room for" not in n and not bends(n)
+    fits = {s["name"] for s, _ in solids.bought(FITTED)} | drawn | set(solids.joints())
     for number, step in enumerate(order.steps(), 1):
-        unit, way = units.setdefault(step.get("apart", "arm"), []), step.get("way", {})
+        unit, way, look = units.setdefault(step.get("apart", "arm"), []), step.get("way", {}), not only or number in only
         for t in step.get("takes", []):
             moving = units.pop(t)
             if t in way:
-                bad += [f"step {number}, {w}" for n in moving if n in things() and not wires(n) and (w := way_in(n, np.array(way[t], float), solid(unit)))]
-                done += 1
-            else:
+                bad += [f"step {number}, {w}" for n in moving if look and moves(n) and (w := way_in(n, way[t], unit))]
+                done += look
+            elif look:
                 open_.append(t)
             unit += moving
         now = [n for n in order._names(step, known) if n in fits]
-        rigid = [n for n in now if n in things() and not wires(n)]
+        rigid = [n for n in now if moves(n)] + [n for n in things() if n.startswith("holder of") and order.like(n, step.get("shows", {}))]
+        way = way | step.get("shows", {})
         later = lambda n: list(way).index(k) if (k := order.like(n, way)) else -1
-        for n in sorted(rigid, key=later):                                  # one after the other, as the step lists their ways
+        for n in sorted(rigid, key=later) if look else []:                  # one after the other, as the step lists their ways
             if k := order.like(n, way):
                 there = [m for m in now if later(m) < later(n) and m not in rigid or m in rigid and later(m) < later(n)]
-                own = things()[n][0] if isinstance(things()[n], tuple) else None      # a printed part is several boxes there
-                there = [m for m in there if not wires(m) and (own is None or not m.startswith(n))]
-                if w := way_in(n, np.array(way[k], float), solid(unit + there)):
+                there = [m for m in there if not bends(m) and ", room for" not in m]
+                if w := way_in(n, way[k], unit + there):
                     bad.append(f"step {number}, {w}")
                 done += 1
-            elif unit:                                                      # the first thing of a unit comes to nothing
-                open_.append(n)
-        unit += now
+            elif n != now[0] or drawn & set(unit):                          # what a unit begins with comes to nothing
+                open_.append(f"{number} {n}")
+        unit += now + [n for n in rigid if n not in now]
     print(f"Brought to their place past what is there: {done} parts and units" + (f", {len(bad)} of them cannot" if bad else ", all free"))
-    model()
-    page_ = DOCS / "README.md"
-    if not page_.is_file() or mark() not in page_.read_text(encoding="utf-8"):
-        bad.append("docs/manual shows an older model: draw its pictures again (docs/making.md)")
-    print(f"No way written for {len(open_)} yet" + (f": {'; '.join(open_)}" if "-v" in sys.argv else ""))
-    bad += [f"screw of the base to the bench at {x:g}, {y:g}: no thread of a steel strip under it" for x, y in strips()[1]]
+    print(f"No way written for {len(open_)} yet" + (f": {'; '.join(open_)}" if "-v" in sys.argv or only else ""))
+    if not only:
+        page_ = DOCS / "README.md"
+        if not page_.is_file() or mark() not in page_.read_text(encoding="utf-8"):
+            bad.append("docs/manual shows an older model: draw its pictures again (docs/making.md)")
+        bad += [f"screw of the base to the bench at {x:g}, {y:g}: no thread of a steel strip under it" for x, y in strips()[1]]
     for b in bad:
         print("FAIL ", b)
     print("Verdict:", "FAIL" if bad else "pass")
@@ -516,6 +591,8 @@ def check():
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     what = sys.argv[1] if len(sys.argv) > 1 else "check"
+    if only := [int(a) for a in sys.argv[2:] if a.isdigit()]:
+        return check(only)
     return dict(model=model, page=page, check=check)[what]() or 0
 
 

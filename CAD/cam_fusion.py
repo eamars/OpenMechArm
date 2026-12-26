@@ -486,8 +486,7 @@ def prints(name, log):
 def pictures(name, log):
     """The assembly manual's pictures (CAD/manual.py): its model once, then one picture after the other, until the time of this call is over."""
     folder, began = OUT / name, time.time()
-    data = (folder / "arm.step").read_bytes().split(b"DATA;", 1)[1] + (folder / "views.json").read_bytes()
-    mark = hashlib.md5(data).hexdigest()
+    mark = json.loads((folder / "views.json").read_text(encoding="utf-8"))["mark"]
     doc = document(name)
     root, app = F.Design.cast(doc.products.itemByProductType("DesignProductType")).rootComponent, C.Application.get()
     if not root.occurrences.count:

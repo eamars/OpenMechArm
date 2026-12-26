@@ -1,6 +1,6 @@
 # OpenMechArm assembly manual
 
-<!-- written by CAD/manual.py from arm/order.toml: change it there. Its pictures are of the model 88564bfade779bb600d12b2c5ab74ec8 -->
+<!-- written by CAD/manual.py from arm/order.toml: change it there. Its pictures are of the model 7de5dcd49b58d0fd27e7906ae8e1b8ba -->
 
 ![The base with its joint](25-the-top-plate-onto-the.png)
 
