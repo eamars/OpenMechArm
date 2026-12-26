@@ -474,7 +474,7 @@ alike = "noticed: each picture shows the other camera's place"
 [[socket]]
 name = "lock switch"                    # C and NO; on NC the arm would take an open ring for a shut one
 plug = "soldered"
-pins = ["tool present", "lock switch, behind it"]
+pins = ["lock switch, behind it", "tool present"]
 labels = ["C", "NO"]
 either = [[1, 2]]
 single = "changed over nothing happens. A wire on NC instead shows as soon as the ring is opened: the meter tries it, open and shut"
@@ -822,7 +822,7 @@ wires = [["J11.5", "J9"]]
 [[cable]]
 name = "lock ring's switch"
 ends = ["contact block", "lock ring's switch"]
-wires = [["J12", "legs.1"], ["J13", "legs.2"]]
+wires = [["J13", "legs.1"], ["J12", "legs.2"]]           # so the two do not cross: the holes and the legs lie a few mm apart
 is = "two short wires, 28 AWG Teflon"
 # ---- safety line: two channels, each with its return
 [[cable]]

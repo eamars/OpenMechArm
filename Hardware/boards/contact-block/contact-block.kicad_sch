@@ -1948,7 +1948,7 @@
 				)
 			)
 		)
-		(property "Value" "switch, leg C"
+		(property "Value" "switch, leg NO"
 			(at 121.666 154.94 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2692,7 +2692,7 @@
 				)
 			)
 		)
-		(property "Value" "switch, leg NO"
+		(property "Value" "switch, leg C"
 			(at 157.226 154.94 0)
 			(show_name no)
 			(do_not_autoplace no)
