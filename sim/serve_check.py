@@ -209,7 +209,8 @@ def the_page():
 
 # ---- what a person needs it for
 def to_the_zero_pin():
-    arm, board = situations.with_a_wrong_zero(-25.0, (0.0, -60.0, 90.0, 0.0, 40.0, 0.0))
+    there = situations.with_a_wrong_zero(-25.0, (0.0, -60.0, 90.0, 0.0, 40.0, 0.0))
+    arm, board = there.arm, there.board
     client = serves(arm, board)
     set_up = client.asks("set-up")
     zero, face = client.arm()["zero"], client.arm()["tool_face"]
@@ -246,7 +247,57 @@ def out_of_a_holder():
     say(well and again.done and there.locked, f"stopped with the lock ring at {abs(ring):.0f} of 30 degrees: led out over HTTP in {took:.0f} s with nothing else asked for, and the next change goes well. It says: {last['done']}{'; ' + went if went else ''}{'; ' + again.failed if again.failed else ''}")
 
 
-CHECKS = [every_door_leads_in, nothing_wrong_is_taken, it_is_stopped, the_page, to_the_zero_pin, out_of_a_holder]
+def takes_a_tool():
+    """And puts it back, with nothing but what its state offers."""
+    there = situations.at_rest()
+    client = Client(serve.Server(there.board.link, lambda: there.arm.clock.run(0.005), True, 0, 0.0005, tools=there.names))
+    offered = lambda what: f"{ARM}/{what}" in client.arm()["can_now"]
+    early = offered("take-tool"), offered("put-tool-back")
+    good = not client.asks("switch-on")
+    none_on = offered("take-tool"), offered("put-tool-back")
+    missing = client.asks("take-tool", tool="gripper")
+    went = client.asks("take-tool", tool="hotend")
+    on, held = client.arm(), there.locked and there.board.own.mount.name == "hotend"
+    say(good and not went and held and on["done"].startswith("the hotend is on") and on["lock_switch"] == "right" and on["at_rest"] and early == (False, False) and none_on == (True, False) and offered("put-tool-back"),
+        f"switched on, it takes the hotend: {on['done']}. Not offered before it is on, nor putting back before a tool is{'; ' + went if went else ''}")
+    say("no gripper on this bench" in missing, f"a tool that is not there: {missing}")
+    went = client.asks("take-tool", tool="touch probe")
+    other = client.arm()
+    swapped = there.name == "touch probe" and there.locked and there.high["hotend"] - 1 < 1000 * there.data.xpos[there.model.body("hotend").id][2] < there.high["hotend"] + 1
+    back = client.asks("put-tool-back")
+    last = client.arm()
+    client.ends()
+    say(not went and swapped and not back and not there.locked and last["at_rest"] and not last["tool_on"] and not offered_by(last, "put-tool-back"),
+        f"the other one: the hotend goes into its holder first. {other['done']}. Then: {last['done']}{'; ' + (went or back) if went or back else ''}")
+
+
+def offered_by(state, what):
+    return f"{ARM}/{what}" in state["can_now"]
+
+
+def sets_the_lock_switch():
+    """The switch was set without its gauge. Whoever has only the address finds out, has a person set it, and proves it."""
+    there = situations.with_a_wrong_switch()
+    client = Client(serve.Server(there.board.link, lambda: there.arm.clock.run(0.005), True, 0, 0.0005, tools=there.names))
+    good = not client.asks("switch-on")
+    no = client.asks("take-tool", tool="hotend")
+    after, twice, on = client.arm(), client.asks("take-tool", tool="hotend"), client.asks("lock-switch-set", by_its_gauge=True)
+    says = [e["says"] for e in client.sends("GET", serve.LOG)[1]["log"] if "too far out" in e.get("says", "") and not e.get("refused")]
+    say(good and "too far out" in no and after["lock_switch"] == "out of place" and after["at_rest"] and not there.locked and not offered_by(after, "take-tool") and "too far out" in twice and "brakes" in on and len(says) == 1,
+        f"a lock switch set without its gauge: no tool is taken, nor offered again, and the log says it once. {no}")
+    client.asks("stop")
+    alone, unsure = client.asks("lock-switch-set"), client.asks("lock-switch-set", by_its_gauge=False)
+    there.sets_switch()                                         # a person does
+    went = client.asks("lock-switch-set", by_its_gauge=True)
+    unread = client.arm()["lock_switch"]
+    went = went or client.asks("switch-on") or client.asks("take-tool", tool="hotend")
+    last = client.arm()
+    client.ends()
+    say("by_its_gauge is needed" in alone and "a person at the arm" in unsure and unread == "not read yet" and not went and there.locked and last["lock_switch"] == "right" and "The lock switch stands right" in last["done"],
+        f"set, and only on a person's word, it counts once a tool was taken: {last['done']}{'; ' + went if went else ''}")
+
+
+CHECKS = [every_door_leads_in, nothing_wrong_is_taken, it_is_stopped, the_page, to_the_zero_pin, out_of_a_holder, takes_a_tool, sets_the_lock_switch]
 
 
 def found(k):

@@ -174,7 +174,7 @@ def set_wrong(there):
 
 def set_to(there, before):
     """The switch under the ring says shut so many degrees before the ring is locked."""
-    there.shuts, there.opens = -before, -before - (holders.SHUTS - holders.OPENS)
+    there.sets_switch(before)
 
 
 def says_shut(turned, wrong=False):

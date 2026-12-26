@@ -26,7 +26,7 @@ h2{font-size:13px;font-weight:600;color:#5b636c}
 h1{display:flex;align-items:center;gap:11px;font-size:25px;line-height:1.3;font-weight:600} h1 i{flex:none;width:15px;height:15px;border-radius:50%;background:#e09b1a} h1 i.well{background:#2f8f4e}
 .why{margin:5px 0 16px;color:#3d454d} .why.bad{border-left:3px solid #e09b1a;padding-left:10px;color:#1d2126}
 .next{border:1px solid #c5ccd3;border-radius:10px;padding:14px 16px;margin-bottom:18px} .next p+*,.next ol+*{margin-top:10px} .next ol{padding-left:20px} .next li{padding:2px 0} .next .now{font-weight:600} .next .was{color:#7b848d}
-.go{width:100%;height:46px;border:0;border-radius:8px;background:#1f5fae;color:#fff;font-weight:600;font-size:16px} .go:hover{background:#184e91} .two{display:flex;gap:10px} .two .go{flex:2}
+.go{width:100%;height:46px;border:0;border-radius:8px;background:#1f5fae;color:#fff;font-weight:600;font-size:16px} .go:hover{background:#184e91} .two{display:flex;gap:10px} .two .go{flex:2} .tools{flex-wrap:wrap} .tools .plain{flex:1 1 45%} .tools+p{margin-top:10px} .next .less{height:34px;margin-top:10px;font-size:14px}
 .plain{flex:1;width:100%;height:46px;border:1px solid #aab3bc;border-radius:8px;background:#fff;font-size:16px} .plain:hover{background:#f3f6f9}
 .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px} .by{display:flex;gap:5px} .by button{padding:3px 11px;border-radius:6px;border:1px solid #c5ccd3;background:#fff} .by .on{background:#1d2126;color:#fff;border-color:#1d2126}
 .joint{display:grid;grid-template-columns:82px minmax(70px,86px) minmax(70px,86px) minmax(92px,1fr);align-items:center;gap:8px;height:43px;border-top:1px solid #e8ebee} .joint.hot{background:#f3f6f9;margin:0 -10px;padding:0 10px;border-radius:7px}
@@ -59,9 +59,10 @@ h1{display:flex;align-items:center;gap:11px;font-size:25px;line-height:1.3;font-
 "use strict";
 const UNTRIED = "The arm cannot check these moves for you. Look before each one.";
 const HALF = `<button class="go" data-do="switch-on-weak" data-bare="1">No tool is on: switch on at half strength</button>`;
+const SURE = `<p>Was the lock switch, under the lock ring, set by its gauge, and are its two screws tight?</p><div class="two"><button class="go" data-do="lock-switch-set" data-gauge="1">Yes, both</button><button class="plain" data-ask="">No</button></div>`;
 const API = "/api/v1", WHO = "this page", NEAR = 10, ROUND = {counterclockwise: "↺", clockwise: "↻"}, $ = id => document.getElementById(id);
-const DOING = {"lead out": "Leading the arm out", "switch on": "Switching on", "switch on weak": "Switching on", "set up": "Setting up", "take zero": "Taking the zero", "stop": "Stopping"};
-let arm = null, log = [], lost = "", refused = "", step = 5, over = null, last = "", rows = {}, card = "", turns = "", sent = false;
+const DOING = {"lead out": "Leading the arm out", "switch on": "Switching on", "switch on weak": "Switching on", "set up": "Setting up", "take zero": "Taking the zero", "put tool back": "Putting the tool back", "stop": "Stopping"};
+let arm = null, log = [], lost = "", refused = "", step = 5, over = null, last = "", rows = {}, card = "", turns = "", sent = false, asking = false;
 
 // ---- words
 const big = text => text ? text[0].toUpperCase() + text.slice(1) : "";
@@ -69,6 +70,7 @@ const partOf = name => arm?.joints[name]?.part ?? name;
 const plain = text => big(text.replace(/(^|[ (])-(?=\d)/g, "$1−").replace("the watch has shut the gates: ", "").replace(/T board at (J\d)/g, (_, j) => `board at the ${partOf(j)}`).replace(/\bJ(\d)\b/g, name => `the ${partOf(name)}`));
 const degrees = a => `${Math.round(a)}`.replace("-", "−").replace("−0", "0") + "°";
 const listed = names => names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names.at(-1);
+const may = what => arm.can_now.includes(`${API}/arm/${what}`);
 const esc = text => text.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
 // ---- to and from the arm
@@ -100,7 +102,8 @@ function situation() {
   if (lost) return {title: "No word from the arm’s program", why: "Nothing on this page can be trusted now. The red button at the arm stops it.", card: ""};
   const off = ["asleep", "ready", "stopped"].includes(arm.arm), what = arm.doing ? arm.asked_for.what : "", holder = arm.holder;
   const doubts = Object.entries(arm.joints).filter(([, j]) => j.doubt && j.doubt !== "not known"), asked = arm.asked_to_stop;
-  if (what && what !== "move") return {well: true, title: DOING[what], why: `${plain(arm.doing)}.`, card: ""};
+  asking = asking && off;
+  if (what && what !== "move") return {well: true, title: DOING[what] ?? `Taking the ${arm.asked_for.tool}`, why: `${plain(arm.doing)}.`, card: ""};
   if (!off && arm.arm !== "on") return {title: arm.arm === "gone" || arm.arm === "unknown" ? "No word from the arm" : big(arm.arm), why: plain(arm.why), card: ""};
   if (holder) return {title: off ? `Stopped in the ${holder}’s holder` : `In the ${holder}’s holder`, note: "Not while it stands in a holder.",
     why: asked ? "Someone asked for the stop, in the middle of a tool change." : plain(arm.why) || "It is switched on.",
@@ -112,9 +115,14 @@ function situation() {
     card: "<p>One of the boards on the arm, or its wire, does not answer. No job runs until it does.</p>" + (off ? HALF : `<button class="go" data-do="stop">Brakes on</button>`)};
   if (off && arm.done && arm.asked_for.what === "take zero") return {title: `The ${partOf(arm.asked_for.joint)} has its zero`, why: "It keeps it with the power off.", note: "Not while the arm is on its brakes.",
     card: `<p><b>Take the zero pin out</b> before the arm is switched on.</p><button class="go" data-do="switch-on">The pin is out: switch on</button>`};
-  if (off) return {well: arm.arm === "ready" || asked, title: arm.arm === "ready" ? "Ready, on its brakes" : "Stopped, on its brakes", why: asked ? "Someone asked for the stop." : plain(arm.why) || "The arm stands where it says.", note: "Not while the arm is on its brakes.",
-    card: `<button class="go" data-do="switch-on">Switch on</button>`};
-  return {well: true, on: true, steps: arm.untried ? [1, 5] : [1, 5, 20], title: "On", why: arm.untried ? "The drives hold the arm. It stands so close to something that its moves cannot be tried first." : "The drives hold the arm where it is.", note: arm.untried ? UNTRIED : "Each move is tried first, and refused if the arm would touch something.", card: "<p><b>Nobody within 1.2 m</b> while it moves.</p>"};
+  const wrong = arm.lock_switch === "out of place", set = arm.done && arm.asked_for.what === "lock switch set";
+  if (off) return {well: !wrong && (arm.arm === "ready" || asked), title: arm.arm === "ready" ? "Ready, on its brakes" : "Stopped, on its brakes", note: "Not while the arm is on its brakes.",
+    why: set ? "The lock switch is set. That counts once the arm has taken a tool." : wrong ? `${plain(arm.look_at)}.` : asked ? "Someone asked for the stop." : plain(arm.why) || "The arm stands where it says.",
+    card: asking ? SURE : wrong ? `<div class="two"><button class="go" data-ask="1">I have set the lock switch</button><button class="plain" data-do="switch-on">Switch on</button></div>`
+      : set ? `<button class="go" data-do="switch-on">Switch on, to take a tool</button>` : `<button class="go" data-do="switch-on">Switch on</button><button class="plain less" data-ask="1">I have set the lock switch</button>`};
+  return {well: !wrong, on: true, steps: arm.untried ? [1, 5] : [1, 5, 20], title: "On", why: wrong ? `${plain(arm.look_at)}.` : arm.untried ? "The drives hold the arm. It stands so close to something that its moves cannot be tried first." : "The drives hold the arm where it is.", note: arm.untried ? UNTRIED : "Each move is tried first, and refused if the arm would touch something.",
+    card: wrong && !arm.tool_on ? `<p>The lock switch can be set once the arm is on its brakes.</p><button class="go" data-do="stop">Brakes on</button>` : "<p><b>Nobody within 1.2 m</b> while it moves.</p>" + (may("put-tool-back") ? `<button class="plain" data-do="put-tool-back">Put the tool back</button>`
+      : may("take-tool") ? `<div class="two tools">${arm.tools.map(t => `<button class="plain" data-do="take-tool" data-tool="${t}">Take the ${t}</button>`).join("")}</div>${arm.lock_switch === "not read yet" ? "<p>The first tool shows whether the lock switch stands right.</p>" : ""}` : "")};
 }
 function doubtful(doubts, off) {
   const [name, joint] = doubts.find(([n]) => n === "J2") ?? doubts[0], shoulder = name === "J2", part = joint.part, at = joint.by_gravity ?? joint.degrees;
@@ -199,12 +207,16 @@ function made(name) {
   return {line, part, angle, buttons};
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-do],[data-step]");
+  const b = e.target.closest("[data-do],[data-step],[data-ask]");
   if (!b) return;
+  if (b.dataset.ask !== undefined || b.dataset.gauge) {
+    asking = Boolean(b.dataset.ask);
+    refused = "";
+  }
   if (b.dataset.step) step = +b.dataset.step;
   if (!b.dataset.do) return show();
   b.disabled = true;
-  press(b.dataset.do, {...(b.dataset.bare && {tool_is_off: true}), ...(b.dataset.pin && {joint: b.dataset.joint, pin_is_in: true})}).finally(() => { card = ""; show(); });
+  press(b.dataset.do, {...(b.dataset.bare && {tool_is_off: true}), ...(b.dataset.pin && {joint: b.dataset.joint, pin_is_in: true}), ...(b.dataset.tool && {tool: b.dataset.tool}), ...(b.dataset.gauge && {by_its_gauge: true})}).finally(() => { card = ""; show(); });
 });
 $("stop").onclick = () => press("stop");
 

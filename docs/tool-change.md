@@ -4,6 +4,8 @@ What the lock does at a tool's holder, step by step, and what happens when somet
 
 **Nothing here has been built or measured.** The pictures are the drawn parts, standing where the simulator had them while the arm's own program changed the hotend. Forces come from sums, with a friction that is assumed.
 
+**To try it on the simulated arm:** `python Software/serve.py --open`, "Set the arm up", "Switch on", "Take the hotend". Press Stop in the middle, and "Lead the arm out". The menu at the top also has an arm whose lock switch was set without its gauge.
+
 ## The parts
 
 ![The lock in its holder, cut open; its ring, the arm's half, the tool's half and the holder's plate, each alone](pictures/tool-change/parts.png)

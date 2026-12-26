@@ -170,9 +170,14 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
   - **A word on a button does not change under the mouse:** only once the arm stands, and only when the old one would no longer be true. A button that has just changed its word takes no press until the mouse has left it.
   - **A shoulder in doubt is drawn where the arm feels it by gravity,** with its own count and a question mark beside it. The page does not say that the count is wrong: a board that came loose looks the same. The pin settles it.
   - **"Not yet"** leads back to the second situation: on again at half strength, the step at 1°.
+  - **The arm takes a tool and puts it back** from the page once it is on. It offers the tools that are on the bench while none is on, and "Put the tool back" while one is. What it says is what [`change.py`](../../../Software/change.py) says, refusals too.
+  - **"I have set the lock switch"** is offered while the arm is on its brakes, and asks whether it was done by the gauge. That counts only once the arm has taken a tool, so the page leads there. As long as the arm has read that switch out of place it offers no tool, and what comes next instead:
+
+![Six more situations: no tool on, taking one, one on; the lock switch out of place, the question, and set](tool-and-lock-switch.png)
+
   - **"Lead the arm out"** sets the arm up, switches it on and leads it out, in one. Switching on sets it up as well.
   - **It knows no more than an agent does:** the arm's state, the log and the picture, over the same interface. What it goes by is a fact there, never read out of a sentence. When the program does not answer, the picture turns grey and the page says that nothing on it can be trusted.
-  - **The simulated arm can be put into three situations,** from a menu at the top: at rest, stopped in the hotend's holder, its shoulder's zero wrong by 18°. The picture shows the second and the third. The simulated zero pin goes in only where a real one would, and otherwise says how far the joint has to go: the drawn arm alone does not show it, as the simulated motion sensors sit a few degrees askew, like real ones.
+  - **The simulated arm can be put into four situations,** from a menu at the top: at rest, stopped in the hotend's holder, its lock switch set without the gauge, its shoulder's zero wrong by 18°. On its bench lie the hotend and the touch probe; the gripper has a bench of its own, without the hot plate. Whoever says there that the lock switch is set has set it. The simulated zero pin goes in only where a real one would, and otherwise says how far the joint has to go: the drawn arm alone does not show it, as the simulated motion sensors sit a few degrees askew, like real ones.
 
 ## 7. Proof without hardware
 
@@ -193,6 +198,6 @@ The control board's. Its sync goes out on all lines every 2 ms, numbered. On eve
 | 4. The watch beside the control board's processor | done: `sim/watch_check.py` passes with the watch's own firmware, and [ADR-003](../ADR-003-who_controls_what/) is closed |
 | 5. Our own line: T boards, forearm board, tool | T boards, forearm board and the way to the tool are done, a wrong tool with them: `sim/boards_check.py` and `sim/tool_check.py` pass. A T board whose 48 V come in on the wrong plus lug is named to the person when the drives go on. The arm changes its tools at their holders, with its forces, also with a holder 1 mm off, a ring that jams, an empty holder: `sim/change_check.py` passes. Left: what each tool does. The arm finds how each motion sensor sits on its link: from ten still poses, and the shoulder's from one swing of J1 |
 | 6. Recorder, and the way into the training format | a recorded job is read back by LeRobot on the workstation |
-| 7. Interface and web page | an agent that knows nothing but the address runs a job on the simulated arm. Done so far: it sets the arm up, moves it, brings a joint to its zero pin and leads the arm out of a holder, and a person does the same on the page; `sim/serve_check.py` passes |
+| 7. Interface and web page | an agent that knows nothing but the address runs a job on the simulated arm. Done so far: it sets the arm up, moves it, has it take a tool and put it back, brings a joint to its zero pin and leads the arm out of a holder, and a person does the same on the page; `sim/serve_check.py` passes |
 
 Then each firmware is also built for the chip, which needs no board either.

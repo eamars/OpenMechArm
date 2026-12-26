@@ -1,4 +1,4 @@
-"""The arm over HTTP, for a person's program or an agent that helps a person: see how it stands, set it up, switch it on, turn one joint slowly, lead it out of a holder, stop it.
+"""The arm over HTTP, for a person's program or an agent that helps a person: see how it stands, set it up, switch it on, turn one joint slowly, have it take a tool and put it back, lead it out of a holder, stop it.
 
 Run:  python Software/serve.py [--open] [--port 8765]        with the simulated arm. --open: and the page in the browser. Ctrl+C ends it
 
@@ -93,7 +93,7 @@ def checked(sent, takes, see, kind):
 def usage(path):
     """What an action takes, for its GET and for the schema."""
     its = by_hand.WHAT[ACTIONS[path]]
-    example = {"set up": {}, "move": {"joint": "J1", "by": 5}, "switch on weak": {"tool_is_off": True}, "take zero": {"joint": "J2", "pin_is_in": True}}.get(ACTIONS[path], {})
+    example = {"set up": {}, "move": {"joint": "J1", "by": 5}, "switch on weak": {"tool_is_off": True}, "take zero": {"joint": "J2", "pin_is_in": True}, "take tool": {"tool": "hotend"}, "lock switch set": {"by_its_gauge": True}}.get(ACTIONS[path], {})
     return {"method": "POST", "about": its.about, "takes": {**its.takes, "who": WHO}, "example": {**example, "who": "your name"}}
 
 
@@ -106,18 +106,18 @@ def described(path):
 
 class Server:
     """turn() lets time go on for the arm and its link, by a few milliseconds each time; run() calls it for ever. pause = s between two. refuses(what, how) = why the world the arm is in
-    does not let that happen, or "": a simulated zero pin that does not go in. With `situations` the arm is a simulated one that can be put into each of them."""
+    does not let that happen, or "": a simulated zero pin that does not go in. tools = those on the bench. With `situations` the arm is a simulated one that can be put into each of them."""
 
-    def __init__(self, link, turn, simulated, port=PORT, pause=0.003, refuses=lambda what, how: ""):
+    def __init__(self, link, turn, simulated, port=PORT, pause=0.003, refuses=lambda what, how: "", tools=None):
         self.simulated, self.pause = simulated, pause
         self.lock, self.log, self.count, self.ends = threading.RLock(), [], 0, False
         self.situations, self.situation, self._wanted, self._painter = {}, "", None, None
-        self.takes(link, turn, refuses)
+        self.takes(link, turn, refuses, tools)
         self.http = Http((HERE, port), Request)
         self.http.arm, self.port = self, self.http.server_address[1]
 
-    def takes(self, link, turn, refuses=lambda what, how: ""):
-        self.hand, self.turn, self.refuses, self._asked, self._was, self._look_at = by_hand.ByHand(link), turn, refuses, None, link.state, ""
+    def takes(self, link, turn, refuses=lambda what, how: "", tools=None):
+        self.hand, self.turn, self.refuses, self._asked, self._was, self._look_at = by_hand.ByHand(link, tools), turn, refuses, None, link.state, ""
 
     def run(self):
         threading.Thread(target=self.http.serve_forever, daemon=True).start()
@@ -147,9 +147,9 @@ class Server:
         if self._asked and not self.hand.busy:
             self._note(ended=self._asked, went_wrong=self.hand.failed, done="" if self.hand.failed else self.hand.came, says=self.hand.failed or self.hand.came)
             self._asked = None
-        if self.hand.link.look_at != self._look_at:
+        if self.hand.link.look_at != self._look_at and not self.hand.busy:
             self._look_at = self.hand.link.look_at
-            if self._look_at:
+            if self._look_at and self._look_at[1:] not in self.hand.failed:     # what went wrong may have said it already
                 self._note(says=self._look_at)
         state = self.hand.link.state
         if state != self._was and not (state == "ready" and self.hand.busy):       # gravity has not been asked yet: a word on the shoulder's zero would be too early
@@ -341,7 +341,8 @@ def simulated(port, pause=0.0005, paced=False):
     from situations import SITUATIONS, to_the_pin
 
     def made(name):
-        arm, board = SITUATIONS[name].makes()
+        there = SITUATIONS[name].makes()
+        arm, board = there.arm, there.board
         began = [time.monotonic() - arm.clock.now]
 
         def turn():
@@ -352,13 +353,15 @@ def simulated(port, pause=0.0005, paced=False):
                 arm.clock.run(0.005)
 
         def refuses(what, how):
+            if what == "lock switch set" and how.get("by_its_gauge"):
+                there.sets_switch()                             # whoever says so has done it
             if what != "take zero" or not how.get("pin_is_in"):
                 return ""
             rest = to_the_pin(arm, how["joint"])
             return rest and f"the simulated pin does not go in yet: {how['joint']} really has {'less than 1' if abs(rest) < 0.95 else f'{abs(rest):.0f}'}° to go, {server.hand.way(how['joint'], rest)}"
-        return board.link, turn, refuses
-    link, turn, refuses = made("at rest")
-    server = Server(link, turn, True, port, pause, refuses)
+        return board.link, turn, refuses, there.names
+    link, turn, refuses, tools = made("at rest")
+    server = Server(link, turn, True, port, pause, refuses, tools)
     server.situations, server.situation = {name: (its.about, lambda name=name: made(name)) for name, its in SITUATIONS.items()}, "at rest"
     return server
 

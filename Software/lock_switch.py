@@ -4,6 +4,7 @@ where the next one does. So only the arm can tell whether it was set right, and 
     switch = LockSwitch(file)       what it has read is kept in this file, on the arm's computer. Without one it is forgotten when the program ends
     switch.reads(2.1)               at every tool that is taken: so many degrees before the ring was locked. None = it did not say "shut" at all. "" when that is well, or what is wrong
     switch.wrong                    what was wrong the last time, for a person; "" = nothing. As long as there is something the arm takes no tool on the switch's word
+    switch.stands                   "out of place", "right", or "not read yet": no tool was taken since its memory began
     switch.set_anew()               a person has set it, or put in another one, or another flange: its memory begins anew
 
 What is remembered are its own first readings. They begin after set_anew(), are full after FIRST changes, and every later reading is held against them.
@@ -27,6 +28,7 @@ class LockSwitch:
 
     wrong = property(lambda self: self._kept["wrong"])
     first = property(lambda self: self._kept["first"])
+    stands = property(lambda self: "out of place" if self.wrong else "right" if self.first else "not read yet")
 
     def _keep(self, first, wrong):
         self._kept = {"first": first, "wrong": wrong}

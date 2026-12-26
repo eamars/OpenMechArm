@@ -1,6 +1,6 @@
-"""A person moves the arm, or an agent for one: set it up, switch it on, turn one joint slowly, stop it. For the first set-up, for a joint's zero pin, for a look.
+"""A person moves the arm, or an agent for one: set it up, switch it on, turn one joint slowly, have it take a tool and put it back, stop it. For the first set-up, for a joint's zero pin, for a look.
 
-    arm = ByHand(link)
+    arm = ByHand(link)                  tools = those whose holders are on the bench, when they are not all there
     arm.state()                         how the arm stands, all of it in words, and for each thing that can be asked for whether it may be now, or why not. STATE says what is what
     arm.do("move", joint="J2", by=-5)   begins it. "" when it has begun, else why not, and then nothing has happened
     arm.tick()                          every few milliseconds, after link.tick()
@@ -21,7 +21,7 @@ from typing import Callable
 import numpy as np
 
 import planner
-from change import LeadOut, Room, holder_at
+from change import Change, LeadOut, Room, holder_at
 from steps import Steps, Stuck, links
 from tool_change import ARM, REST_DEG
 
@@ -37,8 +37,9 @@ TRUE = 0.5                      # so much of its end's way has to be along the w
 
 
 class ByHand(Steps):
-    def __init__(self, link):
+    def __init__(self, link, tools=None):
         super().__init__(link)
+        self.tools = [t for t in TOOLS if tools is None or t in tools]
         self.done, self._rooms, self._moving, self._words, self._near, self._asked = True, {}, False, {}, (None, ""), {}
 
     # ---- how it stands
@@ -58,7 +59,7 @@ class ByHand(Steps):
         face = ARM.fk(np.radians(at))[:3, 3] if known and link.zero == "agrees" else None
         rests = bool(known and link.zero == "agrees" and np.abs(at - REST_DEG).max() < 0.5)
         return {"arm": link.state, "went_wrong": self.failed, "done": self.came if self.done else "", "doing": self.doing, "asked_for": self._asked, "moves": bool(link.report and link.report["moves"]),
-                "why": link.why if link.report else UNHEARD, "asked_to_stop": link.asked_to_stop, "zero": link.zero_words, "look_at": link.look_at, "tool": link.tool_words if link.report else UNHEARD, "tool_on": not self._bare(),
+                "why": link.why if link.report else UNHEARD, "asked_to_stop": link.asked_to_stop, "zero": link.zero_words, "look_at": link.look_at, "lock_switch": link.switch.stands, "tool": link.tool_words if link.report else UNHEARD, "tool_on": not self._bare(), "tools": self.tools,
                 "can_now": [what for what in WHAT if not may[what]], "not_now": {what: why for what, why in may.items() if why},
                 "untried": self._untried(at) if link.state == "on" and not self.busy else "", "at_rest": rests, "holder": known and self._holder() or "", "tool_face": None if face is None else {"up": round(float(face[2])), "out": round(float(np.hypot(face[0], face[1])))},
                 "joints": {name: {"part": PARTS[j], "degrees": round(float(a), 2) if known else None, "from": None if self._lost(j) else float(low), "to": None if self._lost(j) else float(high),
@@ -116,6 +117,8 @@ class ByHand(Steps):
         doubt = "" if state == "asleep" else link.zero_words        # asleep nobody has looked yet
         if what == "lead out":
             return doubt or ("" if state == "asleep" or self._holder() else "the arm stands at no tool's holder")
+        if what in ("take tool", "put tool back"):
+            return doubt or self._no_change(what == "take tool")
         if state == "on":
             return "the arm is on already" if what in ("switch on", "switch on weak") else "the arm is on. Stop it first, so that it stands on its brakes"
         if what == "switch on":
@@ -123,6 +126,20 @@ class ByHand(Steps):
         if what == "switch on weak":
             return NO_NEED if not doubt and state != "asleep" else "" if self._bare() else f"take the tool off first: {link.tool_words}"
         return ""
+
+    def _no_change(self, takes):
+        """Why the arm can take no tool now, or put none back. "" = it can."""
+        link = self.link
+        if link.state != "on":
+            return f"the arm is not switched on, it is {link.state}"
+        if self._holder():
+            return f"the arm stands in the {self._holder()}'s holder. Lead it out first"
+        if link.tool is None or link.tool["state"] not in ("none", *links.FIRM):
+            return link.tool_words
+        if self._bare() and not takes:
+            return "no tool is on"
+        near = self._untried(self._is_at())
+        return takes and link.switch.wrong or near and f"its way cannot be tried first: {near}"
 
     def _holder(self):
         """The tool in or over whose holder the arm stands, or None."""
@@ -287,17 +304,39 @@ class ByHand(Steps):
         self.link.switch.set_anew()
         return iter(())
 
+    def _goes(self, way):
+        """A tool change, or what leads out of one, to its end."""
+        self._moving = True
+        while not (way.done or way.failed):
+            way.tick()
+            self.says = way.says
+            yield
+        if way.failed:
+            raise Stuck(way.failed)
+
+    def _take_tool(self, tool):
+        if tool not in self.tools:
+            raise Stuck(f"there is no {tool} on this bench. There is {links.listed([f"the {t}" for t in self.tools])}")
+
+        def steps():
+            new = self.link.switch.stands == "not read yet"
+            yield from self._goes(Change(self.link, tool))
+            self.came = f"the {tool} is on, and its lock was felt to be shut{'. The lock switch stands right' if new and self.link.switch.stands == 'right' else ''}"
+        return steps()
+
+    def _put_tool_back(self):
+        def steps():
+            tool = self._on()
+            yield from self._goes(Change(self.link, None))
+            self.came = f"the {tool} lies in its holder, and no tool is on"
+        return steps()
+
     def _lead_out(self):
         def steps():
             if self.link.state != "on":
                 yield from self._switch_on()
-            self._moving, way = True, LeadOut(self.link)
-            while not (way.done or way.failed):
-                way.tick()
-                self.says = way.says
-                yield
-            if way.failed:
-                raise Stuck(way.failed)
+            way = LeadOut(self.link)
+            yield from self._goes(way)
             self.came = f"{way.came}. The arm stands at its rest pose"
         return steps()
 
@@ -314,6 +353,7 @@ class Action:
     takes: dict = field(default_factory=dict)       # each value by name: its type, whether it is needed, what it is
 
 
+TOOLS = [t["name"] for t in planner.TEXT["tool"]]
 ZEROED = NAMES.index(planner.TEXT["gravity"]["joint"])
 UNHEARD = "the control board has not been heard yet"
 NO_NEED = "there is no need for it: nothing speaks against where the joints say they stand. Switch it on as usual"
@@ -329,6 +369,10 @@ WHAT = {
         "joint": {"type": "string", "needed": True, "choices": NAMES, "about": "which one turns"},
         "by": {"type": "number", "unit": "degrees", "about": "how far from where it stands, + or -. Either this or to"},
         "to": {"type": "number", "unit": "degrees", "about": "the angle it turns to. Either this or by"}}),
+    "take tool": Action(ByHand._take_tool, "The arm takes a tool out of its holder and brings it to its rest pose, by ways that are tried first. If another one is on, that goes into its own holder before. Takes up to a "
+                        "minute, slowly at the holder and at full speed elsewhere", {
+        "tool": {"type": "string", "needed": True, "choices": TOOLS, "about": "which one. Those that are on this bench: tools, in the arm's state"}}),
+    "put tool back": Action(ByHand._put_tool_back, "The arm puts the tool that is on into its holder, and goes to its rest pose without one"),
     "take zero": Action(ByHand._take_zero, "A joint's zero pin is in: where the joint stands is its zero from now on, and it keeps that with the power off. The arm has to be on its brakes. "
                         "It is set up as part of this, which takes some 10 seconds", {
         "joint": {"type": "string", "needed": True, "choices": NAMES, "about": "whose pin is in"},
@@ -353,8 +397,11 @@ STATE = {
     "zero": "which joints may stand elsewhere than they say, and what is to be done. The shoulder, J2, is held against what the arm feels of gravity when it is set up; any joint that was found past its travel "
             "stays in doubt until its zero pin has been in. Empty: none, or it has not looked yet",
     "look_at": "what a person should see to when the arm is off. Nothing stops for it, but with the lock ring's switch out of place the arm takes no tool. Empty: nothing",
+    "lock_switch": "whether the switch that says that a tool is locked stands right, as the arm read it at the last tool it took. right. out of place: a person has to set it, and the arm takes no tool until then. "
+                   "not read yet: it has taken none since that switch was set",
     "tool": "which tool is on",
     "tool_on": "whether the arm sees a tool on it, firmly on or not. false: none, or the wire that tells is broken",
+    "tools": "those on the bench that the arm can take",
     "can_now": "what can be asked for now",
     "not_now": "what cannot, each with why",
     "untried": "why the moves of an arm that is on cannot be tried first now, so that a person has to look. Empty: they are",
