@@ -33,6 +33,7 @@ from scipy import ndimage
 from scipy.cluster.hierarchy import fcluster, linkage
 from scipy.spatial import cKDTree
 
+import machining
 import mill
 import solids
 
@@ -117,12 +118,14 @@ def tool(name, metal="6061"):
 # ---------------------------------------------------------------- the plan
 
 def holes_by_side(shape, sides, drills=None):
-    """The holes each clamping gets: from the first side that looks into the whole width of the hole. `drills`: which of the clampings drill at all."""
+    """The holes each clamping gets: from the first side that looks into the whole width of the hole and leaves room beside it for a drill's chuck, or if none does, the first that looks in.
+    `drills`: which of the clampings drill at all."""
     probe, out = solids.Probe(shape), [[] for _ in sides]
     every = [h for h in mill.holes(shape) if 2 * h["r"] <= mill.DRILLED]
     for h in every:
         h["inner"] = next((o for o in every if o is not h and o["r"] < h["r"] - .1 and np.linalg.norm(np.cross(o["at"] - h["at"], h["axis"])) < .05
                            and abs(np.dot(o["at"] - h["at"], h["axis"])) < (o["height"] + h["height"]) / 2 + .1), None)
+        looks = []
         for i, s in enumerate(sides):
             a = unit(s)
             if abs(h["axis"] @ a) < .99 or (drills and not drills[i]):
@@ -130,15 +133,17 @@ def holes_by_side(shape, sides, drills=None):
             u = np.roll(a, 1)
             round_it = [.9 * h["r"] * (math.cos(t) * u + math.sin(t) * np.cross(a, u)) for t in np.radians(range(0, 360, 30))]
             if all(probe.free(h["at"] + a * .01 + q, a) for q in [0 * a, *round_it]):
-                below = h["at"] - a * (h["height"] / 2 + .1)
-                ring = [below + q for q in round_it]
-                h["through"] = not probe.metal(below) and not any(probe.metal(q) for q in ring)
-                h["seat"] = not probe.metal(below) and not h["through"]         # a flat floor with a smaller hole or slot in it
-                h["clamping"] = i
-                out[i].append(h)
-                break
-        else:
+                looks.append((i, a, round_it))
+        if not looks:
             raise ValueError(f"no clamping reaches the hole Ø{2 * h['r']:.1f} at {h['at'].round(1)}")
+        room = lambda a: machining.stick_out(probe, h, a, machining.HOLDER) <= machining.drill_reach(2 * h["r"])
+        i, a, round_it = next((l for l in looks if room(l[1])), looks[0])
+        below = h["at"] - a * (h["height"] / 2 + .1)
+        ring = [below + q for q in round_it]
+        h["through"] = not probe.metal(below) and not any(probe.metal(q) for q in ring)
+        h["seat"] = not probe.metal(below) and not h["through"]         # a flat floor with a smaller hole or slot in it
+        h["clamping"] = i
+        out[i].append(h)
     return out
 
 

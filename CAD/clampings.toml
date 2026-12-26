@@ -288,7 +288,7 @@ from = "the underside, the seat on J5"
 right = "+x"
 held = "vice, on the two straight sides of the plate for J5. It lies on that plate's upper face"
 jaw = [[[545.0, -45.0, 135.0], [605.0, 0.0, 158.5]], [[545.0, -45.0, 223.5], [605.0, 0.0, 247.0]]]
-rest = [[[545.0, -38.0, 163.0], [605.0, 0.0, 219.0]]]
+rest = [[[545.0, -38.0, 163.0], [602.0, 0.0, 219.0]]]          # not under the two threads at 604, which go through
 cut = ["face 20", "holes", { slot = 3, at = [534.46, -47.0, 166.05], to = -37.8 }, { slopes = 10, to = -41.0 }, { walls = 10, to = -37.9 }]
 
 [holder-plate]
@@ -394,7 +394,7 @@ block = [[638.1, -40.0, 190.0], [639.6, 45.0, 225.0]]
 up = "+x"
 from = "the front"
 right = "+y"
-held = "a strip of plate on double-sided tape on an aluminium board, a strap over each end"
+held = "a strip of plate on double-sided tape on an aluminium board, a strap over each end. The straps stay on to the end, as they hold what is cut off"
 jaw = [[[639.6, -40.0, 190.0], [654.6, -26.0, 225.0]], [[639.6, 31.0, 190.0], [654.6, 45.0, 225.0]]]
 board = [[[620.1, -40.0, 190.0], [638.1, 45.0, 225.0]]]
 cut = ["holes", { slot = 3, at = [639.6, 10.75, 207.87], to = 638.0 }, "rough 4", "walls 4", { bevel = 8, at = [639.3, 0.0, 191.0], d = 32.8 }]

@@ -189,7 +189,7 @@ def for_the_drawing(name):
 
 
 def in_words(c, minutes):
-    """A clamping's steps as rows: what, with which tool, minutes. All centre drilling is one row."""
+    """A clamping's steps as rows: what, with which tool, minutes. All centre drilling is one row, and so is the same work with the same tool in several steps."""
     rows = []
     for step, took in zip(c["steps"], minutes):
         kind, _, size = step["tool"].rpartition(" ")
@@ -203,6 +203,8 @@ def in_words(c, minutes):
         if step["name"].startswith("centre") and rows and rows[-1][1] == tool:
             n += int(rows[-1][0].split()[1])
             rows[-1] = [f"centre {n} holes", tool, rows[-1][2] + took]
+        elif rows and rows[-1][:2] == [what, tool]:
+            rows[-1][2] += took
         else:
             rows.append([what, tool, took])
     return rows
@@ -278,7 +280,7 @@ def milled(name, tall=82.0):
         page.picture(image, x, y, wide, high)
         at = page.text(x, y + high + 2, "Held: " + c["held"] + ".", 8.5, wide) + 2
         rows = in_words(c, [times["steps"][f"{k + 1}-{i}"]["seconds"] for i in range(1, len(c["steps"]) + 1)])
-        small = 8.0 if n < 3 and len(rows) < 13 else 7.2 if n < 4 else 6.4
+        small = 8.0 if n < 3 and len(rows) < 13 else 7.2 if n < 4 and len(rows) < 17 else 6.4
         for what, tool, took in rows:
             page.text(x, at, what, small)
             page.text(x + wide * (.52 if n < 3 else .47), at, tool, small, colour=GREY)
