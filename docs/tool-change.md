@@ -6,7 +6,7 @@ What the lock does at a tool's holder, step by step, and what happens when somet
 
 ## The parts
 
-![The lock in its holder, cut open, its ring alone, and the arm's half turned over](pictures/tool-change/parts.png)
+![The lock in its holder, cut open; its ring, the arm's half, the tool's half and the holder's plate, each alone](pictures/tool-change/parts.png)
 
 - **The tool's half** is a plate with three balls and three shoulder screws. The arm's half is the flange with six rollers, the lock ring and its springs.
 - **The balls place the tool, the ring holds it.** The springs push the ring away from the tool, and the ring takes the three screw heads with it.
@@ -99,7 +99,7 @@ Each case was tried in the simulator with the arm's own program, or calculated. 
 | What if | In the metal | What tells the arm | What the arm does | Rests on |
 |---|---|---|---|---|
 | **One head stays caught as a tool is put back,** the other two are free | the tool hangs askew on one screw | **not noticed.** The "tool present" pin loses touch at 0.9 mm, as if the tool were gone | depends on which head. With one of them it **carries the tool off, hanging**, and calls the change done. With the other two a joint falls behind and the arm stops at the holder | one try for each head |
-| **The ring stops 3 to 4° short of locked** | the tool is held with full force, but the heads stand on the edge of their seats: 0.12 mm of the latch are left at 3°, next to nothing at 4° | **not noticed.** The program allows for a holder that stands askew, and the switch has closed | goes to work with it. Should the ring creep open later, the 24 V go off and the arm stands within 0.51 s, the tool still held | one try each at 3 and 3.8°; the later stop: `sim/tool_check.py`, `comes_loose` |
+| **The arm is stopped just before the ring is shut,** and then led out | the tool is held with full force. As J6 turns free, the studs push the ring on to 2° short of locked, and at a holder turned by 0.8° to 2.8°: there the heads stand on the edge of their seats, almost without a latch | **not noticed.** The switch under the ring has shut from 4° on | "lead out" takes the tool along. Should the ring creep open later, the 24 V go off and the arm stands within 0.51 s, the tool still held | one try each at 0 and at 0.8° either way; the later stop: `sim/tool_check.py`, `comes_loose` |
 | **A holder stands 1 mm too low** | an open ring lies 0.5 mm further back, and the studs then cover 0.1 mm of its edge instead of 1.1. A lever end may slip over its stud | nothing before it slips. Then J6 feels no end | in the simulator the change goes well, but there the ring does not move back. **Not proven,** and `mechanics.md` promises 1 mm in every direction | the drawing's heights only |
 | **A spring stack is broken** (after how many changes that may happen: **waits**) | one ball is hardly pressed any more. It lifts at 0 to 0.7 N·m; the heaviest tool asks for 3.3 | **not noticed** | works on with a tool that is not firm | `film/lock.py sums` |
 | A spring stack is a third weaker | a ball lifts at 4.8 N·m, still enough | not noticed | works on, rightly | `film/lock.py sums` |
@@ -132,7 +132,7 @@ In all of these the tool ends up safe, on the arm or in its holder, and the arm 
 | The holder is 1 mm off to any side, or 0.7 mm high | the recess and the bevelled mouths draw tool and arm together | nothing, and nothing has to | changes the tool as usual | `off_sideways`, `off_and_turned` |
 | A waiting tool was knocked | it creeps by 0.7 mm at most in its recess | nothing, and nothing has to | takes it as usual | `knocked_as_it_waits`; further than that is not tried |
 | **The ring jams half way** and turns back | the heads stand on the ramps, still pulled by the springs | the end comes too early | turns the ring back, and says at how many degrees it stopped | `ring_jams` |
-| **J6 stops with the heads not over the edge,** more than 4° short of locked | the tool is held, without a latch | the end comes too early, and the switch is open | turns the ring back and leaves the tool | `ring_jams`; at 4.5°: one try |
+| **J6 stops with the heads not over the edge,** 2.5° short of locked or more | the tool is held with full force, but without a latch: the heads stand on the edge of their seats or on the ramps | the end comes too early. The switch under the ring cannot tell: it has shut from 4° on | turns the ring back and leaves the tool. If the ring was being shut again after a jam, it stays at the holder and says so | `heads_on_the_edge`, `ring_jams`. That a ring which does shut is taken for shut, at turned holders too: `shuts_at_any_holder`, `jams_at_a_turned_holder` |
 | The ring opens 3° too little | the heads are still caught | the end comes too early | turns the ring back and keeps the tool | `ring_not_quite_open` |
 | **The tool does not lie down in its recess** | the flange meets it too soon | it is felt 4 mm too high | goes up again without it | `something_in_the_way` |
 | The arm comes with its ring shut, or half shut | the ring meets the heads 7 mm over the tool's place, before a lever end can meet a stud | something is in the way, and no tool is felt | goes up again, having pressed with 125 N | `something_in_the_way`, `ring_half_shut` |
@@ -145,7 +145,7 @@ In all of these the tool ends up safe, on the arm or in its holder, and the arm 
 ## Getting a tool out by hand
 
 - **With power:** "lead out", for every case above where it works.
-- **The ring cannot be turned by hand at a holder.** The lever ends stand between the studs, lower than their tops, and J6 or its brake holds the flange. The arm's own message asks for just that, "turn the ring by hand": it is wrong there.
+- **The ring cannot be turned by hand at a holder.** The lever ends stand between the studs, lower than their tops, and J6 or its brake holds the flange. The arm's message says so, and asks for "lead out" first (`stays_jammed`).
 - **Without power, or when "lead out" refuses,** the holder has to go, not the tool. By the drawing, and **not tried:** hold the tool. Undo the two M8 on top of the holder's plate and the foot's bolts in the bench, and take the foot away with its posts. Lower the plate until the studs are clear of the ring, and draw it away from the arm.
   Now the ring is free: squeeze a lever end against its rest on the flange. The tool comes off at once.
 

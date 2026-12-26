@@ -163,6 +163,45 @@ def ring_jams():
     say(its.failed.startswith("the hotend is still on: its lock ring stopped after") and at_rest(there) and there.locked and there.ring > -1 and mount.power and not seen.touched, f"putting it back, the ring jams: {its.failed}")
 
 
+def heads_on_the_edge():
+    """The ring stops short of locked, where its switch has shut already: the heads are held with full force, but stand on the edge of their seats and not in them."""
+    for turned, at in ((0.0, -3.0), (0.8, -3.0), (-0.8, -2.5)):
+        there = ready("hotend", turned=turned)
+        there.jam(at)
+        its, seen, _ = go(there, "hotend")
+        say("is still in its holder: its lock ring stopped after" in its.failed and at_rest(there) and not there.locked and not fell(there) and seen.press < MOST,
+            f"taking it, the ring stops {-at} degrees short, at a holder turned by {turned:+.1f}: {its.failed}")
+    for turned in (0.0, 0.8, -0.8):
+        there = ready("hotend", on=True, turned=turned)
+        ring = there.model.joint("lock ring").id
+
+        def between(change):
+            if there.ring < -10:
+                there.model.jnt_range[ring] = np.radians([-15.0, -3.0])
+        its, seen, _ = go(there, None, meanwhile=between)
+        say("stopped after" in its.failed and "does not turn back either" in its.failed and not at_rest(there) and there.locked and not fell(there) and seen.press < MOST,
+            f"putting it back, the ring jams, and stops 3 degrees short as it is turned back, at a holder turned by {turned:+.1f}: {its.failed}")
+
+
+def jams_at_a_turned_holder():
+    """A ring that jams as a tool is put back and does shut again: the tool is brought back, however its holder stands."""
+    for turned in (0.8, -0.8):
+        there = ready("hotend", on=True, turned=turned)
+        there.jam(-15.0)
+        its, seen, _ = go(there, None)
+        say("is still on: its lock ring stopped after" in its.failed and at_rest(there) and there.locked and there.ring > max(holders.CLIMBS_AT[0]) + 1.0,
+            f"putting it back, the ring jams at a holder turned by {turned:+.1f}, and is shut again, {abs(there.ring):.1f} degrees from locked: {its.failed}")
+
+
+def shuts_at_any_holder():
+    """And a ring that does shut is not taken for one that stopped, however its holder stands. As J6 goes back, the studs of a turned holder take the ring a little way along: the
+    heads have to stay in their seats."""
+    for off, turned in (((0, 0, 0), 0.8), ((0, 0, 0), -0.8), ((0, 1.0, 0), -0.8), ((1.0, 0, 0), 0.8)):
+        there = ready("hotend", off=off, turned=turned)
+        its, seen, _ = go(there, "hotend")
+        say(its.done and there.locked and there.ring > max(holders.CLIMBS_AT[0]) + 1.0 and at_rest(there) and seen.press < MOST, f"its holder {' '.join(f'{x:+.0f}' for x in off)} mm off and turned by {turned:+.1f}: taken, the ring {abs(there.ring):.1f} degrees from locked, of the {-max(holders.CLIMBS_AT[0]):.1f} its seats are long{'' if its.done else ': ' + its.failed}")
+
+
 def stays_jammed():
     there = ready("hotend", on=True)
     there.jam(-15.0)
@@ -173,7 +212,7 @@ def stays_jammed():
             caught.append(1)
             there.model.jnt_range[there.model.joint("lock ring").id] = np.radians([there.ring - 0.1, there.ring + 0.1])      # and now it does not go back either
     its, seen, _ = go(there, None, meanwhile=then)
-    say("does not turn back either" in its.failed and there.board.state == "on" and not fell(there) and there.board.own.mount.power is False, f"it jams and does not turn back: {its.failed}")
+    say("does not turn back either" in its.failed and "nobody can turn the ring by hand" in its.failed and there.board.state == "on" and not fell(there) and there.board.own.mount.power is False, f"it jams and does not turn back: {its.failed}")
     again = begins_again(there, None)
     say("ring is not shut" in again, f"asked again, it leaves everything as it is: {again}")
 
@@ -579,7 +618,7 @@ def until_done(there, most=20.0):
     there.arm.clock.run(0.05)
 
 
-CHECKS = [straight, off_sideways, off_and_turned, ring_jams, stays_jammed, ring_not_quite_open, no_end, nobody_in, something_in_the_way, ring_half_shut, lever_on_a_stud, too_far_off, knocked_as_it_waits, chip_in_the_recess, another_lies_there, wrong_tool, hangs_on, switch_sticks, switch_never_shuts, too_hot, no_power, cut_off, stopped_on_the_way,
+CHECKS = [straight, off_sideways, off_and_turned, ring_jams, heads_on_the_edge, jams_at_a_turned_holder, shuts_at_any_holder, stays_jammed, ring_not_quite_open, no_end, nobody_in, something_in_the_way, ring_half_shut, lever_on_a_stud, too_far_off, knocked_as_it_waits, chip_in_the_recess, another_lies_there, wrong_tool, hangs_on, switch_sticks, switch_never_shuts, too_hot, no_power, cut_off, stopped_on_the_way,
           led_out_taking, led_out_putting_back, power_dies_taking, power_dies_putting_back, power_fails, board_at_a_holder, not_a_holder, ends_at_the_probe]
 
 

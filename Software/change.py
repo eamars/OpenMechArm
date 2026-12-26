@@ -35,7 +35,8 @@ from tool_change import ARM, MOVE, REST_DEG, TIP, TOOLS, Motion  # noqa: E402
 
 J6 = 5
 TURN, PLAY = dims.MOUNT_TURN, tool_change.play()        # degrees of the ring from open to locked; and of J6 until a lever end has reached its stud
-EARLY, LATE = 2.0, 5.0          # degrees the ring's end may come earlier and later than as drawn: a holder stands up to 0.8 askew and 1 mm off, and all of it gives
+ASKEW = 0.8                     # degrees a holder may stand turned, and so much sooner or later J6 feels the ring's end there. Where it stands sideways does not matter: a lever end on each side
+EARLY, LATE = 2.0, 5.0          # degrees the ring's end may come earlier as it opens, and later both ways, than as drawn: a holder stands up to that askew, and all of it gives
 NEXT, LOOK = 15.0, 3.0          # mm over a waiting tool: down to here the arm goes fast, and from here on it feels for the tool; and so far up it looks whether the tool stayed
 FEELS, BESIDE = 8.0, 1.5        # mm/s as it feels for the tool, and how far above and below its place it may be: a holder stands up to 1 mm off
 WIRE = 0.9                      # mm before the tool sits, the pin that tells of it touches (Hardware/boards/contact-block)
@@ -145,17 +146,19 @@ class Change(Steps):
         self._began = self._stands()[J6] if began is None else began
         yield from self._ask("lock torque", 1)
         turned = yield from self._turn(way)
+        enough = TURN + PLAY - (ASKEW if way < 0 else EARLY)            # shut is where the heads are in their seats, and those are 2 degrees long; the switch under the ring shuts sooner
         good = lambda: tool_shut() if way < 0 else self.state in ("loose", "none", "doubt")
         tool_shut = lambda: self.state in ("off", "coming", "silent", "on") and self.name == tool
-        if turned is not None and turned > TURN - EARLY + (PLAY if way > 0 else 0.0) and (yield from self._until(good, SOON)):
+        if turned is not None and turned > enough and (yield from self._until(good, SOON)):
             yield from self._free(self._began + way * TURN, way)
             return ""
-        why = "its lock ring turned, and no end of its way was felt" if turned is None else f"its lock ring stopped after {max(turned - PLAY, 0):.0f} of {TURN:.0f} degrees" if turned <= TURN - EARLY + (PLAY if way > 0 else 0.0) \
+        why = "its lock ring turned, and no end of its way was felt" if turned is None else f"its lock ring stopped after {max(turned - PLAY, 0):.0f} of {TURN:.0f} degrees" if turned <= enough \
             else f"its lock ring turned all the way, but {self.link.tool_words}"
         self.says = f"turning the {tool}'s lock ring back"
         turned = yield from self._turn(-way, back=True)
-        if turned is None or turned < -EARLY:
-            raise Stuck(f"the {tool}: {why}, and it does not turn back either. The arm holds it in its holder. Hold the tool, and turn the ring by hand")
+        if turned is None or turned < (PLAY - ASKEW if way > 0 else -EARLY):            # shut again, as above, or open again
+            raise Stuck(f"the {tool}: {why}, and it does not turn back either. The arm holds it in its holder, where nobody can turn the ring by hand. "
+                        "Lead the arm out. If it refuses, somebody has to hold the tool and take its holder away")
         yield from self._free(self._began, -way)
         return why
 
