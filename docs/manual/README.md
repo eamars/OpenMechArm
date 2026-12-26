@@ -37,3 +37,4 @@ These steps rest on something that does not exist yet. The rest of the manual do
 
 - **[Step 5](01-before-the-arm.md#step-5):** The modules' programs run on a PC only so far, not on the module itself (docs/todo.md, 'The chip's own layer of all our programs'). The boards can be soldered, tried and built in without them; what the arm then does under its own control waits for them.
 - **[Step 41](30-the-shoulder-and-the-upper-arm.md#step-41):** camera yoke, root: how tight is not settled, the yoke is on hold, and only 1 mm of metal stands beside two threads of that edge.
+- **[Step 62](46-the-wrist.md#step-62):** How the lock switch is held and set is being drawn anew: a small bridge with two screws holds it, and a key between lever end and rest sets it, in place of the epoxy and the 0.3 mm. This step still tells the old way.

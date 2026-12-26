@@ -397,7 +397,19 @@ def over(picture, p, cam):
         on.rectangle((ma.pill_box if label["type"] == "pill" else ma.note_box)(ImageDraw.Draw(img), label)[0], fill=1)
 
     cuts, lines_ = wire_lines(p, cam)
-    drawn = iter(laid_out(lines_))
+    laid = laid_out(lines_)
+
+    def over_the_rim(points, behind, ends):
+        """A line that leaves the picture, on to the picture's very edge."""
+        for side, (kind, _) in enumerate(ends):
+            if kind == "edge":
+                p = points[-side].copy()
+                rim = int(np.argmin([p[0], p[1], img.width - p[0], img.height - p[1]]))
+                p[rim % 2] = (0, 0, img.width, img.height)[rim]
+                points, behind = (np.vstack([points, p]), np.append(behind, behind[-1])) if side else (np.vstack([p, points]), np.append(behind[0], behind))
+        return points, behind
+    longer = {id(q): over_the_rim(q, behind, x["ends"]) for (q, behind), x in zip(laid, lines_)}
+    drawn = iter(laid)
     cuts = [[([next(drawn) for _ in bits], ends) for bits, ends in strands] for strands in cuts]
     best = [[piece for bits, _ in strands for piece, _ in bits] for strands in cuts]
     many = len(p["lines"])
@@ -428,7 +440,7 @@ def over(picture, p, cam):
     pale = lambda c, much: tuple(int(v + (w - v) * much) for v, w in zip(ImageColor.getrgb(c) if isinstance(c, str) else c, ma.BG))
     for hides in (True, False):                                             # what lies open is drawn over what is hidden
         for x, strands in sorted(zip(p["lines"], cuts), key=lambda e: -sum(len(q) for lot, _ in e[1] for q, _ in lot)):      # the shorter one passes over the longer
-            bits = [r for lot, _ in strands for q, behind in lot for r in runs(q, behind) if r[1] == hides]
+            bits = [r for lot, _ in strands for q, _ in lot for r in runs(*longer[id(q)]) if r[1] == hides]
             for wide, colour in ((WIRE + 4, pale(edge, .55)), (WIRE, pale(x["colour"], .15))) if hides else ((WIRE + 11, ma.BG), (WIRE + 5, edge), (WIRE, x["colour"])):
                 for q, _ in bits:
                     stroke(q if wide <= WIRE + 5 or len(q) < 12 else q[4:-4], colour, wide)
@@ -464,10 +476,13 @@ def over(picture, p, cam):
             t = t.replace(whole, whole.replace(" ", "\u00a0"))
         return [r.replace("\u00a0", " ") for r in textwrap.wrap(t, n)]
 
-    signs, groups = [], {}
+    signs, groups, held = [], {}, {}
     for x, side, tips in marks:                                             # ends that leave the picture as one bundle, or sit in one lug, have one label
         end = x["ends"][side]
-        if x.get("held"):
+        if x.get("held"):                                                   # what was laid before and is only gripped here gets its name where it leaves the picture with others
+            away = (x["title"], side) in off
+            rim = int(np.argmin([tips[0][0], tips[0][1], img.width - tips[0][0], img.height - tips[0][1]])) if away else None
+            held.setdefault((end["state"], side) if end["state"].startswith("through") and not away else ("rim", rim) if away else ("end", x["title"], side), []).append((x, side, tips))
             continue
         if x["laid"] or end["now"] and (x["title"], side) not in off:       # of a cable that was there before, only the end that is plugged now
             through = end["state"].startswith("through")
@@ -475,11 +490,27 @@ def over(picture, p, cam):
                 groups[x["title"], side] = [(x, side, tips)]
             else:
                 groups.setdefault((end["state"], side) if through else (end["said"], *(round(v / 8) for v in tips[0])), []).append((x, side, tips))
+    named = set()
+    for key, group in sorted(held.items(), key=lambda e: -len(e[1])):       # the largest bundles first, until each has its name once
+        if {x["title"] for x, *_ in group} - named:
+            named |= {x["title"] for x, *_ in group}
+            groups[key] = group
     for key, group in groups.items():
-        rows, single, through = [], len(group) == 1, str(key[0]).startswith("through")
-        if not single:
-            rows.append(((heading(key) if through else key[0]) + ":", True, None, True))
-        for x, side, _ in group:
+        rows, through, row = [], str(key[0]).startswith("through"), str(key[0]).startswith(("through", "rim"))
+        lie = sorted([(t, x, side) for x, side, tips in group for t in tips], key=lambda e: e[0]) if row else []
+        single = len(lie or group) == 1
+        if len(lie) > 1:                                                    # named in the order in which they lie side by side, a pair's two wires each by itself
+            flat = np.ptp([t[0] for t, *_ in lie]) > np.ptp([t[1] for t, *_ in lie])
+            lie.sort(key=lambda e: e[0][0 if flat else 1])
+            rows.append((", ".join(([heading(key)] if through else []) + ["left to right" if flat else "top to bottom"]) + ":", True, None, True))
+        elif not single:
+            rows.append((key[0] + ":", True, None, True))
+        said = set()
+        for x, side in [(x, side) for _, x, side in lie] or [(x, side) for x, side, _ in group]:
+            if x.get("held") or x["title"] in said:
+                rows += [(r, True, x["colour"], k == 0) for k, r in enumerate(wrap(x["title"], 26 if single else 38))]
+                continue
+            said.add(x["title"])
             end, name = x["ends"][side], wrap(x["title"], 26 if single else 38)
             way = ("to " if side else "from ") + end["said"]
             at = "" if end["thing"] == "power box" else end["at"]           # it stands outside the picture: its terminals are in the text
@@ -491,8 +522,7 @@ def over(picture, p, cam):
             else:
                 more = wrap(way + (f", {at}" if at else ""), 38) if through else []
             rows += [(r, k < len(name), x["colour"], k == 0) for k, r in enumerate([*name, *more])]
-        tips = sorted(m[2][0] for m in group)
-        signs.append(dict(rows=rows) | (dict(tips=group[0][2]) if single or not through else dict(outer=(tips[0], tips[-1]))))
+        signs.append(dict(rows=rows) | (dict(tips=group[0][2]) if single or not row else dict(outer=(lie[0][0], lie[-1][0]))))
     for name, said in p["step"].get("label", {}).items():                   # a thing's name, at its middle
         middle = np.mean([corners(name).min(0), corners(name).max(0)], axis=0) + p["new"].get(name, np.zeros(3))
         signs.append(dict(rows=[(r, True, None, k == 0) for k, r in enumerate(wrap(said, 26))], tips=[tuple(px(middle))]))
@@ -1138,19 +1168,22 @@ def bends(name):
     return solids.bought_items.is_wire(name) or name.startswith("cable tie") or ", wires" in name
 
 
+THERE = "bench top", "power box"                                           # stands there before the first step
+
+
 def check(only=()):
     """Every part moved in along its way, past what is there then. A part without a way fails too, or a new one would be passed over. `only`: just these steps."""
     known, bad, done, open_ = tuple(fit.everything()[0]), [], 0, []
-    units, drawn = {}, set(solids.parts())
+    units, drawn, came = {}, set(solids.parts()), set()
     moves = lambda n: solid(n) and ", room for" not in n and not bends(n)
     fits = {s["name"] for f in (FITTED, OTHER) for s, _ in solids.bought(f)} | drawn | set(solids.joints())
     for number, step in enumerate(order.steps(), 1):
         unit, look = units.setdefault(step.get("apart", "arm"), []), not only or number in only
-        way = step.get("way", {}) | step.get("shows", {})
+        way = step.get("shows", {}) | step.get("way", {})         # what a step only shows comes first, as the gripper's pinion does, before the body over it
         now, aside = [n for n in order._names(step, known) if n in fits], order._names(dict(adds=step.get("aside", [])), known)
-        if lost := [n for n in aside if n not in fits]:
+        if lost := [n for n in aside if n not in fits and n not in things()]:
             raise SystemExit(f"arm/order.toml, step {number}, aside: nothing is called {', '.join(lost)}")
-        held = [n for n in things() if n.startswith(("holder of", "bench strip")) and order.like(n, step.get("shows", {}))]
+        held = [n for n in things() if n not in known and n not in THERE and not n.startswith("screws, ") and order.like(n, step.get("shows", {}))]
         comes = {n: [n] for n in now + held if moves(n)} | {t: units.pop(t) for t in step.get("takes", [])}
         later = lambda n: list(way).index(k) if (k := order.like(n, way)) else -1
         there = unit + [n for n in now if n not in comes and not bends(n) and ", room for" not in n]
@@ -1161,10 +1194,12 @@ def check(only=()):
                 done += 1
             elif look and (n not in now[:1] or drawn & set(unit)):           # what a unit begins with comes to nothing
                 open_.append(f"{number} {n}")
+        came.update(m for n in comes for m in comes[n])
         unit += [m for n in comes for m in comes[n]] + [n for n in now if n not in comes]
     print(f"Brought to their place past what is there: {done} parts and units" + (f", {len(bad)} of them cannot" if bad else ", all free"))
     bad += [f"step {n}: no way written for it in arm/order.toml" for n in open_]
     if not only:
+        bad += [f"{n}: drawn, but no step of arm/order.toml brings it, so nothing proves its way in" for n in sorted(set(things()) - came - set(THERE)) if moves(n) and not n.startswith("screws, ")]
         bad += [] if harness.check() else ["not every cable is laid and plugged in"]
     return verdict(bad)
 

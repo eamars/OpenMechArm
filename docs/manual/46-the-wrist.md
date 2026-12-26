@@ -396,6 +396,8 @@ The tool flange onto J6, eight screws, centred by the thin end of the plug. Its 
 
 - 8x M3 x 20: 2 N·m, thread glue on its end.
 
+**Not there yet:** How the lock switch is held and set is being drawn anew: a small bridge with two screws holds it, and a key between lever end and rest sets it, in place of the epoxy and the 0.3 mm. This step still tells the old way.
+
 Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint), [At its zero](rules.md#at-its-zero), [Turning a joint](rules.md#turning-a-joint).
 
 ![Step 62](62-the-tool-flange-onto-j6.png)

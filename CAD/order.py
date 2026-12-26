@@ -29,11 +29,13 @@ def _colours():
 
 
 def words(text, **own):
-    """A sentence of arm/order.toml with the colours of its wires in it: {CAN} for all of a signal's or a line's, {CAN, 1} for one. `own`: what else may stand in brackets."""
+    """A sentence of arm/order.toml with the colours of its wires in it: {CAN} for all of a signal's or a line's, {CAN, 1} for one; {torque: converter} for how hard a group of screws is tightened. `own`: what else may stand in brackets."""
     def said(m):
         name, _, one = m[1].rpartition(", ") if re.search(r", \d$", m[1]) else (m[1], "", "")
         if name in own:
             return str(own[name])
+        if name.startswith("torque: "):
+            return f"{_order()['tight'][name[8:]]['nm']:g} N·m"
         if name not in _colours():
             raise SystemExit(f"arm/order.toml: neither a signal nor a line of arm/wiring.toml with colours: {m[0]}")
         return _colours()[name][int(one) - 1] if one else " and ".join(_colours()[name])

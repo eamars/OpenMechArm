@@ -124,8 +124,13 @@ class Sheet:
                 out[(w + turn) % 8, at[:, 0], at[:, 1]] = np.maximum(out[(w + turn) % 8, at[:, 0], at[:, 1]], much)
         return out
 
+    def straight_out(self, rim):
+        """The ways of the grid that lead straight out of the picture over its rim 0 to 3: left, top, right, bottom."""
+        out = np.array([(-1, 0), (0, -1), (1, 0), (0, 1)][rim]) @ self.turned
+        return [w for w, s in enumerate(STEPS) if s @ out > .85 * np.linalg.norm(s)]
+
     def find(self, corners, wide, starts, ends, more, was=None):
-        """The cheapest line along these corners: its cells, and which leg each belongs to. `starts` and `ends`: masks of the cells where it may begin and end. `was`: its way in the round before."""
+        """The cheapest line along these corners: its cells, and which leg each belongs to. `starts` and `ends`: masks of the cells where it may begin and end, and in which of the grid's ways. `was`: its way in the round before."""
         source, rows, cols, costs, legs, base = 0, [], [], [], [], 1
         ahead = np.diff(corners, axis=0) / np.maximum(np.linalg.norm(np.diff(corners, axis=0), axis=1), 1e-9)[:, None]
         for k, (a, b) in enumerate(zip(corners, corners[1:])):
@@ -155,9 +160,9 @@ class Sheet:
                 rows.append(one + close[to >= 0] * 8 + w)
                 cols.append(two + to[to >= 0] * 8 + w)
                 costs.append(np.full((to >= 0).sum(), .01))
-        for mask, (first, cells, _, off), begin in ((starts, legs[0], True), (ends, legs[-1], False)):
+        for (mask, ways), (first, cells, _, off), begin in ((starts, legs[0], True), (ends, legs[-1], False)):
             ok = np.flatnonzero(mask[cells[:, 0], cells[:, 1]])
-            for w in range(8):
+            for w in ways:
                 nodes, zero = first + ok * 8 + w, np.full(len(ok), source if begin else base)
                 rows.append(zero if begin else nodes)
                 cols.append(nodes if begin else zero)
@@ -282,13 +287,14 @@ def lay_at(lines, size, lane, calm, clear):
         """One line past all the others that lie there: what it costs. `free`: it may end in any place of its row."""
         x, masks = lines[n], []
         for side, (kind, at) in enumerate(x["ends"]):
-            mask = np.zeros(sheet.shape, bool)
-            if kind == "edge":                                              # anywhere along the picture's edge near there
+            mask, ways = np.zeros(sheet.shape, bool), range(8)
+            if kind == "edge":                                              # anywhere along the picture's edge near there, straight over it
                 rim = int(np.argmin([at[0], at[1], size[0] - at[0], size[1] - at[1]]))
                 mask = (np.linalg.norm(sheet.at - at, axis=-1) < wide) & (np.abs(sheet.at[..., rim % 2] - at[rim % 2]) < PITCH)
+                ways = [w if side else (w + 4) % 8 for w in sheet.straight_out(rim)]
             for p in rows[at]["places"] if free and kind == "row" else [x["tips"][side]]:
                 mask[cell(p)] = True
-            masks.append(mask)
+            masks.append((mask, ways))
         firm = [x["tips"][side] for side, (kind, _) in enumerate(x["ends"]) if kind != "edge"]
         others = [(o["tips"][side], 20 if kind == "row" else clear) for m, o in enumerate(lines) if m != n for side, (kind, _) in enumerate(o["ends"]) if kind != "edge" and all(np.linalg.norm(o["tips"][side] - t) > 24 for t in firm)]
         more = sheet.cost(n, x["colour"], firm, others)
