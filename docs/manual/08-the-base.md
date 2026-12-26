@@ -70,7 +70,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - Bench vice with jaws 100 mm wide, and soft jaws
 - Isopropanol, 250 ml or more, and lint-free cloth
 - Paint marker, fine tip, white or yellow
-- Epoxy for metal, two parts, holds at 100 °C
+- Epoxy for metal, two parts, without solvent, holds at 100 °C
 - Calliper 150 mm, reads 0.01 mm
 - Files, flat and half-round, second cut
 

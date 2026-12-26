@@ -41,7 +41,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
 - Centring plug with two ends, for bores of Ø13.0 then Ø13.5, and of Ø10.8 then Ø11.0
 - Files, flat and half-round, second cut
-- Epoxy for metal, two parts, holds at 100 °C
+- Epoxy for metal, two parts, without solvent, holds at 100 °C
 - Zero pin Ø4 x 60, needle roller, bearing steel
 - USB serial adapter, its signals at 3.3 V and switchable to 5 V, with TX, RX and GND on pins
 - USB isolator, full speed (12 Mbit/s), that feeds 5 V and 200 mA or more to what hangs behind it

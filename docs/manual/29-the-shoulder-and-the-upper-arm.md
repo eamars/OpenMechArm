@@ -64,7 +64,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - Metal strip, 0.5 mm thick, 8 mm wide, 0.1 m or longer, brass or soft steel
 - Wire stripper for 0.08 to 2.5 mm², and a side cutter
 - Cloth tape for wire looms, polyester, 9 to 19 mm wide, for 125 °C or more
-- Epoxy for metal, two parts, holds at 100 °C
+- Epoxy for metal, two parts, without solvent, holds at 100 °C
 - Adjustable spanner, 200 mm, opens to 22 mm or wider, jaws 8 to 14 mm thick
 
 ## Cables

@@ -69,7 +69,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - Solder with flux core, 0.8 mm, 100 g
 - Heat-shrink sleeve, Ø2 to 6, mixed
 - Hot-air gun
-- Epoxy for metal, two parts, holds at 100 °C
+- Epoxy for metal, two parts, without solvent, holds at 100 °C
 - Grease with MoS2, small tube
 - Washer M3, wide: 3.2 x 9 x 0.8 mm
 
@@ -448,7 +448,7 @@ Mind: [At its zero](rules.md#at-its-zero), [Gripping the wires](rules.md#grippin
 
 ### Step 65
 
-The lock switch is set. No tool is on and the arm has no power; the meter on its beeper, its tips on the two solder points SW on the block. [This picture](../pictures/lock-switch.png) shows where key and screw are; the block is left out there. Its gauges are the 8 mm hex key and one wide M3 washer, as under the camera yoke's screws. 1. The ring open, the key laid between one of its lever ends and the rest beside it, and the ring turned towards shut until it holds the key fast: now it stands a little before locked. Held so, the bridge is pushed outwards until the meter just beeps, and its screw is tightened. 2. As the screw may have dragged the bridge along: the ring opened, the key in again, the ring turned onto it. It has to beep. 3. The same with the washer laid beside the key, both between lever end and rest. It has to stay silent. If one of the two is wrong, the screw is loosened and all three are done again. Of fourteen switches one cannot be set, as they differ: then the spare one. The proof comes with the first tool, step 105. Whoever takes the flange off sets the switch again.
+The lock switch is set. No tool is on and the arm has no power; the meter on its beeper, its tips on the two solder points SW on the block. [This picture](../pictures/lock-switch.png) shows where key and screw are; the block is left out there. Its gauges are the 8 mm hex key and one wide M3 washer, as under the camera yoke's screws. 1. The ring open, the key laid between one of its lever ends and the rest beside it, and the ring turned towards shut until it holds the key fast: now it stands a little before locked. No finger gets to the bridge past the block, so the 1.5 mm hex key is its handle: straight down in the head of the farther one of the switch's two small screws, 17 mm from the bridge's own. With it the bridge is slid outwards until the meter just beeps, and held there, so that it does not turn along, while its screw is tightened. 2. As the screw may have dragged the bridge along: the ring opened, the key in again, the ring turned onto it. It has to beep. 3. The same with the washer laid beside the key, both between lever end and rest. It has to stay silent. If one of the two is wrong, the screw is loosened and all three are done again. Of fourteen switches one cannot be set, as they differ: then the spare one. The proof comes with the first tool, step 105. Whoever takes the flange off sets the switch again.
 
 ### Step 66
 

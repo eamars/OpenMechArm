@@ -39,7 +39,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 ## Tools
 
 - Isopropanol, 250 ml or more, and lint-free cloth
-- Epoxy for metal, two parts, holds at 100 °C
+- Epoxy for metal, two parts, without solvent, holds at 100 °C
 - Thread glue, medium strength, 10 ml
 - Hex keys 1.5 to 8 mm, long, ball end at one side
 - Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
@@ -78,14 +78,14 @@ A tool plate, made up once for each tool. The side on which its middle opening h
 | "+" | "+.2A" | 0.3 to 3 Ω. Zero: the fuse is bypassed |
 | "-" | "E" | no connection. Joined, the tool's current would find a way through the arm's metal |
 | "+" | "-" and "E" | no short |
-| the pad for "tool present", on the gold side: red in the picture | "-" | the resistor that names the tool, by the bridges in the table above: 10, 4.7 or 2.2 kΩ, 5 % more or less |
+| the pad for "tool present", on the gold side: red in the picture | "-" | the resistor that names the tool: 10 kΩ with no bridge, 4.7 with bridge A, 2.2 with bridge B, 5 % more or less. The touch probe's board has its contact in place of bridge B: 2.2 at rest, 10 when it touches |
 
 ![The pad for "tool present", and one of the return](../../Hardware/boards/pad-board/first-try.png)
 
 - **A tool uses the wires it needs:** 24 V and its return twice each with 18 AWG, earth with 20 AWG to the lug on the plate, CAN high and low twice each.
 - **A tool's own board gets four thin wires,** from the block of small holes in the middle: "+.2A", the "-" beside it, H and L. A fuse of 0.2 A sits behind that plus, as a thin wire would not stand the 8 A the forearm board lets through. It resets itself once the 24 V has been off, because nobody can change it on a glued-in board. Warm, at 60 °C, it still carries 0.14 A; a board like the gripper's takes about 0.04 (reckoned).
 - **Z is not a return.** It is for a tool that isolates its CAN line itself: then the 0 Ω part comes off.
-- **The pads must stay clean:** no glue, no solder.
+- **The glue is a thin film of epoxy without solvent, on the ledge alone.** The pads must stay clean: no glue, no solder. None on the fuse either, the part beside "+.2A", 4 mm in from the ledge: liquids soak into such a fuse and change it, so it must not be covered ([Vishay](https://www.vishay.com/docs/29264/handlmount-smdpolypptc.pdf), for its own of this kind).
 
 *This section stands in [Hardware/boards/pad-board/README.md](../../Hardware/boards/pad-board/README.md#putting-it-together).*
 
