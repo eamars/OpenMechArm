@@ -677,7 +677,7 @@ name = "wires, converter to forearm board, 24 V"        # four of 18 AWG and a t
 on = "J3"
 thick = 6.0
 per_metre = 52.0
-wire = [[363.0, 3.0, 156.5], [356.0, -1.0, 149.5], [288.0, -1.0, 149.5], [281.0, -14.0, 151.0], [281.0, -14.0, 162.0]]
+wire = [[363.0, 3.0, 156.5], [356.0, -1.0, 147.0], [288.0, -1.0, 147.0], [281.0, -14.0, 149.5], [281.0, -14.0, 162.0]]      # as low as the skin lets it: the 48 V wires turn round above it
 [[shape]]
 name = "wires, J4 to J5"
 on = "J4"
@@ -2837,11 +2837,11 @@ thick = 4.1
 per_metre = 9.0
 wire = [[410.0, -1.0, 207.0], [397.0, -4.0, 203.0], [384.0, -5.4, 196.6], [378.3, -5.4, 195.4], [374.9, -5.4, 194.9], [345.0, -5.4, 194.9], [336.0, -5.0, 194.6], [333.5, -2.0, 193.0], [336.0, 0.0, 191.0], [345.0, 0.0, 191.0]]
 [[shape]]
-name = "wires, down to J4's first plugs"        # from the forearm board, round its upper edge, to the ones above
+name = "wires, down to J4's first plugs"        # out of the elbow's clamp, behind the forearm board, to the ones above: plugged before the board is on
 on = "J3"
 thick = 2.6
 per_metre = 9.0
-wire = [[331.0, -17.0, 233.0], [332.8, -6.0, 233.0], [332.8, -1.0, 226.0], [332.8, -3.0, 206.0], [336.0, -5.0, 194.6]]
+wire = [[325.5, 2.2, 191.0], [331.0, -4.0, 193.2], [336.0, -5.4, 194.6], [345.0, -5.4, 194.9], [374.9, -5.4, 194.9], [378.3, -5.4, 195.4], [384.0, -5.4, 196.6], [397.0, -4.0, 203.0], [410.0, -1.0, 207.0]]
 [[shape]]
 name = "wires, J4's CAN reference to the forearm's lug"
 on = "J3"
@@ -2849,11 +2849,11 @@ thick = 0.84
 per_metre = 2.0
 wire = [[413.0, 0.8, 207.3], [404.0, 3.0, 203.0], [401.0, 9.0, 192.0], [401.0, 9.5, 158.0], [409.0, 9.5, 151.0], [424.0, 9.5, 151.0], [443.0, 10.5, 151.0]]
 [[shape]]
-name = "wires, earth to the forearm's lug"      # off the elbow's bundle behind its clamp, down between clamp and converter to the one that goes on from the lug
+name = "wires, earth to the forearm's lug"      # off the elbow's bundle behind its clamp, down between clamp and converter, then on to the lug beside the one that goes on from it
 on = "J3"
 thick = 1.8
 per_metre = 8.0
-wire = [[325.5, 2.2, 191.0], [325.5, 5.0, 188.5], [325.5, 6.2, 184.0], [325.5, 8.0, 175.0], [325.5, 12.0, 156.0]]
+wire = [[325.5, 2.2, 191.0], [325.5, 5.0, 188.5], [325.5, 6.2, 184.0], [325.5, 8.0, 175.0], [325.5, 12.0, 156.0], [330.0, 13.0, 149.5], [392.0, 12.5, 149.5], [402.0, 9.5, 151.0], [424.0, 9.5, 151.0], [443.0, 10.5, 151.0]]
 # The wrist camera's second pair of plugs: never on the forearm board, so that the wrist's wires, which wear first, come out by themselves. It lies across the board's upper standoff
 # beside J4, held to it by a cable tie laid crosswise; no thread, no part of its own
 [[shape]]
