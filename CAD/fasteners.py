@@ -39,7 +39,9 @@ THROUGH = ("control board, standoff",)     # under these heads lies also the boa
 OTHERS = [           # screws of neither list: (size, length, how many in each, what for, the things of arm/bought.toml that take so many each)
     ("M3", 10, 2, "T boards at shoulder and elbow, into their printed carriers", ("T board, shoulder", "T board, elbow")),
     ("M3", 10, 4, "forearm board onto its standoffs", ("forearm board",)),
-    ("M3", 6, 6, "ring lugs onto the terminals of the T boards and the forearm board", ("T board, base", "T board, shoulder", "T board, elbow", "forearm board")),
+    ("M3", 6, 6, "ring lugs onto the terminals of the T boards", ("T board, base", "T board, shoulder", "T board, elbow")),
+    ("M3", 6, 4, "ring lugs onto the terminals of the forearm board", ("forearm board",)),
+    ("M4", 6, 2, "the trunk's ring lugs onto the forearm board", ("forearm board",)),         # no other wire's lug fits on them
     ("M3", 6, 4, "the gripper's motor onto its tool plate", ("gripper, motor",)),
     ("M3", 10, 10, "the gripper's pinion, six, and its body, four, onto the motor", ("gripper, body",)),
     ("M3", 20, 2, "the gripper's stops for its jaws", ("gripper, body",)),
