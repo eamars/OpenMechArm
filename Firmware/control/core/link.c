@@ -25,7 +25,8 @@ static struct {
     path_answer_t refused;
     int refused_joint, turn;                                // turn: which joint, which board or what else is said next
     unsigned silent;                                        // cycles without a word from the computer
-    int why;                                                // as last said
+    int why;                                                // as last said,
+    tool_t tool;                                            // and what is at the tool mount
 } now;
 
 void link_start(void) {
@@ -188,6 +189,7 @@ static void say_tool(void) {
     tool_message_t out = {.state = (uint8_t) tool.state, .kind = tool.kind, .said = speaks ? (uint8_t) its->kind : 0, .told = tool.told, .power = at->power, .number = speaks ? its->number : 0,
                            .reads = at->reads, .volts = at->volts, .amps = at->amps, .nozzle = its->nozzle};
     say(TOOL_KIND, &out, sizeof out);
+    now.tool = tool.state;
 }
 
 static void say_touch(const report_t *arm) {
@@ -228,6 +230,9 @@ void link_cycle(void) {
     if (now.silent > AWAY_CYCLES && arm.state == ON && !arm.moves) {
         control_stop(WHY_COMPUTER);
         control_tell(&arm);
+    }
+    if (tool.state != now.tool) {
+        now.turn = JOINTS + OWN_BOARDS;                     // the computer reads from the moment it hears of this how the switch under the lock ring stands
     }
     if (arm.state != ON) {
         now.holds = false;                                  // the joints have slowed down each for itself: the arm may stand beside its path

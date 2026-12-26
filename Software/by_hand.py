@@ -281,6 +281,12 @@ class ByHand(Steps):
             self.came = f"{joint} stands at 0 and keeps that. Before, it said {was:.1f}° there{still}. The pin has to come out before the arm is switched on"
         return steps()
 
+    def _lock_switch_set(self, by_its_gauge=False):
+        if by_its_gauge is not True:
+            raise Stuck("a person at the arm has to say first that the switch under the lock ring was set by its gauge and its screws are tight. Ask one, and say by_its_gauge = true when it is so")
+        self.link.switch.set_anew()
+        return iter(())
+
     def _lead_out(self):
         def steps():
             if self.link.state != "on":
@@ -311,7 +317,8 @@ class Action:
 ZEROED = NAMES.index(planner.TEXT["gravity"]["joint"])
 UNHEARD = "the control board has not been heard yet"
 NO_NEED = "there is no need for it: nothing speaks against where the joints say they stand. Switch it on as usual"
-DONE = {"set up": "the joints are set up, and the arm stands on its brakes", "switch on": "the drives hold the arm", "switch on weak": "the drives hold the arm, weak", "stop": "the arm stands on its brakes"}
+DONE = {"set up": "the joints are set up, and the arm stands on its brakes", "switch on": "the drives hold the arm", "switch on weak": "the drives hold the arm, weak", "stop": "the arm stands on its brakes",
+        "lock switch set": "the arm has forgotten how the lock ring's switch stood before, and learns it anew from the next tools it takes"}
 WHAT = {
     "set up": Action(ByHand._set_up, "The joints get their settings and stay on their brakes, and it is found out whether they stand where they say. Whatever needs it does it by itself: switching on, taking a zero, leading out"),
     "switch on": Action(ByHand._switch_on, "The arm is set up if it is not, the brakes open and the drives hold it where it is"),
@@ -328,6 +335,9 @@ WHAT = {
         "pin_is_in": {"type": "boolean", "needed": True, "about": "true when a person at the arm says that this joint's zero pin has gone in all the way"}}),
     "lead out": Action(ByHand._lead_out, "After a stop in the middle of a tool change: out of the tool's holder and to the rest pose, with the tool if it is firmly on, else without it. "
                        "The arm is set up and switched on for it if it is not. Goes slowly near the holder and at full speed after that"),
+    "lock switch set": Action(ByHand._lock_switch_set, "The switch under the lock ring was set again, or there is another one, or another flange: the arm forgets how it stood before. At each tool that it takes it reads "
+                              "whether the switch stands right, and takes none when it does not. The arm has to be on its brakes", {
+        "by_its_gauge": {"type": "boolean", "needed": True, "about": "true when a person at the arm says that the switch was set by its gauge and that its two screws are tight"}}),
     "stop": Action(ByHand._stop, "The arm comes to a stand and onto its brakes, whatever goes on. Never refused, and may be said again"),
 }
 STATE = {
@@ -342,7 +352,7 @@ STATE = {
     "asked_to_stop": "true when it stands because somebody asked for that, and for no other reason",
     "zero": "which joints may stand elsewhere than they say, and what is to be done. The shoulder, J2, is held against what the arm feels of gravity when it is set up; any joint that was found past its travel "
             "stays in doubt until its zero pin has been in. Empty: none, or it has not looked yet",
-    "look_at": "what a person should look at when the arm is off. Nothing stops for it: the arm may go on. Empty: nothing",
+    "look_at": "what a person should see to when the arm is off. Nothing stops for it, but with the lock ring's switch out of place the arm takes no tool. Empty: nothing",
     "tool": "which tool is on",
     "tool_on": "whether the arm sees a tool on it, firmly on or not. false: none, or the wire that tells is broken",
     "can_now": "what can be asked for now",

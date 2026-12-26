@@ -37,8 +37,8 @@ J6 = 5
 TURN, PLAY = dims.MOUNT_TURN, tool_change.play()        # degrees of the ring from open to locked; and of J6 until a lever end has reached its stud
 ASKEW = 0.8                     # degrees a holder may stand turned, and so much sooner or later J6 feels the ring's end there. Where it stands sideways does not matter: a lever end on each side
 EARLY, LATE = 2.0, 5.0          # degrees the ring's end may come earlier as it opens, and later both ways, than as drawn: a holder stands up to that askew, and all of it gives
-WAY = TURN + dims.RING_PAST + 2 * PLAY + 0.7       # degrees J6 goes from the one felt end of the ring to the other. However a holder stands, it moves both alike.
-#                                 The ring goes a little past locked; and 0.7 is what arm, holder and ring give (sim/change_check.py), to be measured
+WAY = TURN + dims.RING_PAST + 2 * PLAY + 0.45      # degrees the flange turns from the one felt end of the ring to the other. However a holder stands, it moves both alike.
+#                                 The ring goes a little past locked; and 0.45 is what holder and ring give, 0.3 to 0.6 in the simulator, to be measured
 CLEAR = 0.5                     # degrees short of its end an open ring may stop: up to 0.6 all three heads are free, and from 1 on it may hold one of them (docs/mechanics.md)
 DROPS = 5.0                     # degrees before the ring is open its ramps end (CAD/dims.py, RING_WAY): from there on a head may be free, and the tool have dropped on that side
 NEXT, LOOK = 15.0, 3.0          # mm over a waiting tool: down to here the arm goes fast, and from here on it feels for the tool; and so far up it looks whether the tool stayed
@@ -47,6 +47,7 @@ WIRE = 0.9                      # mm before the tool sits, the pin that tells of
 PRESS = 0.2                     # mm the flange goes further than that, so that the balls lie in their seats before J6 turns
 CLEARS = 50.0                   # mm/s up from a tool that was let go, until the flange is as high over it as the tool is long: should it hang on after all, it comes off beside its holder
 SOON, POWER = 0.5, 3.0          # s until the board has seen what has changed at the mount; until a tool has its 24 V and has said who it is
+FEELS_END = 0.15                # degrees the flange goes on when the ring stands at its end, until J6 has felt that. In the simulator; to be measured
 TURNS = MOVE["drop"] + BESIDE   # mm over a tool's place in its holder: up to here J6 turns the lock ring, wherever the holder stands. An arm that stands higher has not turned it there
 FITTED = {"hotend": ("hotend",), "gripper": ("gripper",), "touch probe": ("tool plate",)}      # what the arm carries with it, for the torques
 
@@ -133,7 +134,15 @@ class Change(Steps):
         to = begins.copy()
         to[J6] = self._began + way * (2 * PLAY + LATE + far)
         yield from self._go(Motion(begins, 0).joints(to, seconds=1.875 * abs(to[J6] - begins[J6]) / MOVE["ring"]), until="ring")
-        return None if self.link.touched is None else way * (self.link.touched[J6] - self._began) - far
+        return None if self.link.touched is None else way * (self._flange(self.link.touched) - self._began) - far
+
+    def _flange(self, angles):
+        """How far the flange was turned as the joints stood like this, counted as J6 counts. The others give under its push: at the touch probe's holder J4 by some degrees."""
+        meant, further = self._stands(), np.eye(6)[J6]
+        meant[J6] = angles[J6]
+        heads = lambda q: np.arctan2(*ARM.fk(np.radians(q))[[1, 0], 0])
+        beside, one = ((np.degrees(heads(q) - heads(meant)) + 180) % 360 - 180 for q in (angles, meant + further))
+        return angles[J6] + beside / one
 
     def _ease(self, to):
         """J6 alone, away from what it presses against, to where the lever ends are free."""
@@ -183,13 +192,19 @@ class Change(Steps):
         yield from self._free(self._began + (0 if why else way * TURN), -way if why else way)
         return why
 
+    def _reads(self, turned):
+        """How many degrees before the ring was locked the switch under it said so, or None when it did not: from how far the flange was turned then to where J6 felt the end."""
+        shut_at, end = self.link.shut_at, self.link.touched
+        return None if turned is None or shut_at is None else self._flange(shut_at) - self._flange(end) - dims.RING_PAST - FEELS_END
+
     def _shut(self, tool):
         first = yield from self._first(1)                       # only so can be told whether it is open again, should it have to go back
         turned = yield from self._turn(-1, TURN)
         whole = yield from self._is_shut(tool, turned)
-        if whole and self.link.locked == tool:
+        wrong = self.link.switch.reads(self._reads(turned)) if whole and (self.link.locked == tool or self.state == "loose") else ""
+        if whole and self.link.locked == tool and not wrong:
             return ""
-        why = self._why(whole, turned and TURN + turned - PLAY)
+        why = wrong or self._why(whole, turned and TURN + turned - PLAY)
         self.says = f"turning the {tool}'s lock ring back"
         back = yield from self._turn(1, stuck=True)
         if first is None or back is None or back < first - CLEAR:

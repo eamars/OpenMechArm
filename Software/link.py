@@ -13,7 +13,10 @@
     link.locked                         the tool whose lock ring has been felt shut to its end, at its holder (change.py), and has not been seen open since. None: nobody can say more than that
                                         the switch under the ring has shut, and that shuts before the screws' heads are in their seats
     link.doubts, link.zero_words        the joints that may stand elsewhere than they say, and for a person what is to be done about it. "" when there is none; else no job runs
-    link.look_at                        what a person should look at when the arm is off, in words, though nothing stops for it: a board whose 48 V may be on the wrong lug. "" when there is nothing
+    link.switch                         what is known of the switch under the lock ring, whose word says that a tool is locked: a LockSwitch (lock_switch.py). A program that is to know it after a restart
+                                        gives it a file
+    link.shut_at                        where the joints stood as that switch last changed to "shut", in degrees; None: it says "open"
+    link.look_at                        what a person should see to when the arm is off, in words, though the arm itself may go on: a board whose 48 V may be on the wrong lug, or that switch. "" when there is nothing
     link.run(path)                      sends the path; link.running until the arm stands at its end, or link.refused, or link.state is no longer "on"
                                         A path with until="ring", "probe" or "tool" ends at a touch: link.touched is where the joints stood when it was felt, in degrees. None: no touch came.
                                         Let such a path end by itself soon after where the touch should come: a contact that is stuck never tells, and the arm would press on
@@ -31,21 +34,25 @@ import binascii
 import random
 import struct
 import sys
+from collections import deque
 from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path[:0] = [p for p in (str(REPO / n) for n in ("arm", "sim", "Firmware/control")) if p not in sys.path]
+sys.path[:0] = [p for p in (str(REPO / n) for n in ("Software", "arm", "sim", "Firmware/control")) if p not in sys.path]
 
 import buses  # noqa: E402
 import describe  # noqa: E402
+from lock_switch import LockSwitch  # noqa: E402
 
 PULSES = buses.load()["joint"]["pulses"]
 AGAIN = 0.03                # s without an answer, and it is said again
 FIRM = ("off", "coming", "silent", "on")        # what link.tool["state"] is while the switch under the lock ring is shut
 GONE = 0.5                  # s without a word from the control board or the watch, and it counts as gone
+TOLD = 0.070                # s until it is heard that the switch under the lock ring has changed: the forearm board's filter, and the 50 ms it wants to read the same tool (arm/buses.toml). In the
+#                             simulator; to be measured
 FAR, EASES = 5.0, 0.05       # degrees at once, and what gravity says of a joint is taken as it comes; else this share of each new value counts, as a sensor's reading is never quite still
 OFF = ("asleep", "setting up", "looking", "ready", "stopped")       # link.state while no drive is on
 FIRST = 40                  # points the watch gets further ahead than the leader
@@ -254,7 +261,8 @@ class Link:
         self.boards, self.felt = {}, None                               # our own boards as they last said, by name; what their motion sensors last felt
         self.beside = None                                              # degrees by which gravity has the joint that is held against it stand beside where it says. None: not felt yet
         self.tool = None                                                # what is at the tool mount: its "state", its "power", its "nozzle" in °C or None, and "name", "said", "told" as names of tools or None
-        self.locked, self._rises = None, _Rises(self)
+        self.locked, self.switch, self._rises = None, LockSwitch(), _Rises(self)
+        self.shut_at, self._went = None, deque(maxlen=1 + round(TOLD / self.period))        # where the joints stood in the board's last cycles
         self.leader, self.watch = _End(self, send), _End(self, to_watch) if to_watch else None
         self.answer, self._todo, self._at = None, [], None
         self.running, self.refused, self.touched, self.path, self.number, self.first = False, None, None, None, None, 0
@@ -305,7 +313,8 @@ class Link:
     @property
     def look_at(self):
         flat = self._rises.flat
-        return self.text["amps"]["flat"].format(boards=listed([f"the {name}" for name in flat])) if flat else ""
+        switch = self.switch.wrong
+        return ". ".join(filter(None, (switch[:1].upper() + switch[1:], self.text["amps"]["flat"].format(boards=listed([f"the {name}" for name in flat])) if flat else "")))
 
     @property
     def doubts(self):
@@ -351,6 +360,7 @@ class Link:
     def heard(self, data):
         for name, got in self.leader.heard(data):
             if name == "report":
+                self._went.append(got["angle"])
                 self._take(got)
             elif name == "joint":
                 self.joints[got["joint"]] = got
@@ -364,6 +374,10 @@ class Link:
                 self.tool = {**got, "state": self.says["tool"][got["state"]], "nozzle": None if got["nozzle"] == self.text["own"]["no_value"] else got["nozzle"] / 10, "name": names.get(got["kind"]), "said": names.get(got["said"]), "told": names.get(got["told"]), "power": self.text["tool_power"]["says"][got["power"]]}
                 if self.tool["state"] not in FIRM or self.tool["name"] != self.locked:
                     self.locked = None
+                if self.tool["state"] not in FIRM:
+                    self.shut_at = None
+                elif self.shut_at is None and self._went:
+                    self.shut_at = np.array(self._went[0]) / PULSES * 360
             elif name == "touch":
                 if got["path"] == self.number:
                     self.touched = np.array(got["touched"]) / PULSES * 360

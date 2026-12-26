@@ -10,7 +10,9 @@ the arm at the drawn holder, with weight, contact and the lock ring's friction (
 from __future__ import annotations
 
 import sys
+import tempfile
 from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 
 import numpy as np
 
@@ -20,6 +22,7 @@ from holders import AtHolder, dims, tool_change
 
 import change as changes  # noqa: E402  (control_board.py knows the way to Software/)
 import by_hand  # noqa: E402
+import lock_switch  # noqa: E402
 import planner  # noqa: E402
 import steps  # noqa: E402
 from tool_change import MOVE, TIP, TOOLS, Motion  # noqa: E402
@@ -169,9 +172,15 @@ def set_wrong(there):
     there.shuts, there.opens = SET_WRONG, SET_WRONG - 2.0
 
 
+def set_to(there, before):
+    """The switch under the ring says shut so many degrees before the ring is locked."""
+    there.shuts, there.opens = -before, -before - (holders.SHUTS - holders.OPENS)
+
+
 def says_shut(turned, wrong=False):
     """Taking the hotend: how far from locked its ring stands as the switch says shut for the first time, and whether the change goes well."""
     there, at = ready("hotend", turned=turned), []
+    there.shuts, there.opens = holders.TELLS[1], holders.TELLS[3]                   # as early as it can
     if wrong:
         set_wrong(there)
     there.arm.clock.every(0.001, lambda: at.append(there.ring) if not at and there.board.own.mount.name and there.board.own.mount.ring else None)
@@ -186,6 +195,88 @@ def shut_means_latched():
         say(good and SEATS < at < -1.0, f"the switch says shut with the ring {-at:.1f} degrees from locked, at a holder turned by {turned:+.1f}: the heads are in their seats from {-SEATS:.1f} on")
     at, _ = says_shut(0.0, wrong=True)
     say(-6.0 < at < SEATS, f"planted: a switch set wrong says shut {-at:.1f} degrees from locked, before the heads are in their seats, and the check sees it")
+
+
+def taken(there, name="hotend"):
+    """The tool is fetched, and what the arm reads of the switch as it shuts the ring is written down. Whether it came along; what was read, one for each time; what the arm said."""
+    switch, got = there.board.link.switch, []
+    judge = type(switch).reads
+    switch.reads = lambda before: got.append(before) or judge(switch, before)
+    its, _, _ = go(there, name)
+    del switch.reads
+    return its.done and seated(there), got, its.failed
+
+
+def left_there(there):
+    return not there.locked and lies_there(there) and at_rest(there) and not fell(there)
+
+
+def reads_the_switch():
+    """Set right, at each edge of the band and in the middle, at each tool and at holders that stand off: how near the arm reads where it changes."""
+    beside = []
+    for name, before, off, turned in (("hotend", 1.4, (0, 0, 0), 0), ("hotend", 2.1, (0.7, 0.7, 0), 0.8), ("hotend", 2.9, (0, 0, 0), -0.8), ("gripper", 2.1, (0, 0, 0), 0), ("touch probe", 2.1, (0, 0, 0), 0.8), ("touch probe", 2.9, (0, 0, 0), 0)):
+        there = ready(name, off=off, turned=turned)
+        set_to(there, before)
+        came, got, words = taken(there, name)
+        beside += [abs(got[0] - before) if came and len(got) == 1 else 9.0]
+    say(max(beside) < 0.15, f"a switch that is set right: the arm reads where it changes to within {max(beside):.2f} degrees, at {len(beside)} holders that stand true or off, and takes each tool")
+
+
+def set_blindly():
+    """Set without a gauge: too far out, too far in, and so far in that it never says shut. The tool stays, and the arm says what to do. Set again, and told so, it takes the tool."""
+    for before, words in ((4.2, "too far out"), (0.6, "too far in"), (None, 'did not say "shut"')):
+        there = ready("hotend")
+        set_to(there, before or 2.1)
+        there.switch = before is not None
+        came, got, no = taken(there)
+        stays = left_there(there)
+        there.switch, link = True, there.board.link
+        set_to(there, 2.1)
+        looks = link.look_at
+        its = by_hand.ByHand(link)
+        asks = asked_by_hand(there, its)
+        early, _ = asks("stop"), there.arm.clock.run(1.0)
+        unsaid = its.do("lock switch set")
+        told = its.do("lock switch set", by_its_gauge=True)
+        its.tick()
+        went = asks("switch on")
+        again, _, _ = taken(there)
+        say(not came and words in no and "by its gauge" in no and stays and "lock ring" in looks and unsaid and not (early or told or went or link.look_at) and again,
+            f"a switch set blindly, {f'{before} degrees before locked' if before else 'so far in that it never says shut'}: {no}. Set by its gauge, and the arm told: it takes the hotend{'' if again else ', but did not'}")
+
+
+def slips_later():
+    """Set right and used, with its memory in a file. It slips by 0.3 mm, stays between the two edges, and the program has started anew in between."""
+    file = Path(tempfile.mkdtemp()) / "lock-switch.json"
+    there = ready("hotend")
+    there.board.link.switch = lock_switch.LockSwitch(file)
+    set_to(there, 1.8)
+    good = [taken(there)[0] and not go(there, None)[0].failed for _ in range(3)]
+    first = list(there.board.link.switch.first)
+    there.board.link.switch = lock_switch.LockSwitch(file)                          # what a program finds that starts anew
+    set_to(there, 1.8 + 0.65)
+    came, got, no = taken(there)
+    band = lock_switch.FROM < got[0] < lock_switch.TO
+    kept = lock_switch.LockSwitch(file)
+    say(all(good) and len(first) == 3 and np.ptp(first) < 0.15 and not came and band and "has slipped" in no and left_there(there) and kept.wrong and kept.first == first,
+        f"a switch that slips by 0.3 mm after three tools, and the program has started anew since: {no}")
+    file.unlink()
+    file.parent.rmdir()
+
+
+def only_the_band():
+    """A planted mistake: a program that asks only whether the reading lies between the two edges. What the check above looks at has to see that."""
+    there, moved = ready("hotend"), lock_switch.MOVED
+    lock_switch.MOVED = 9.0
+    try:
+        set_to(there, 1.8)
+        first = taken(there)[0]
+        go(there, None)
+        set_to(there, 1.8 + 0.65)
+        came, got, _ = taken(there)
+    finally:
+        lock_switch.MOVED = moved
+    say(first and came and lock_switch.FROM < got[0] < lock_switch.TO, f"planted: a program that looks only at the band takes the hotend with a switch that has slipped, read at {got[0]:.1f}, and the checks see it")
 
 
 def heads_on_the_edge():
@@ -266,8 +357,8 @@ def on_but_not_felt(ring):
         there.arm.clock.run(0.1)
         its, seen, _ = go(there, "hotend")
         felt = there.board.link.locked == "hotend"
-        good = its.done and felt and seated(there) and at_rest(there) or ring < 0 and its.failed and not felt and (there.locked or not fell(there))
-        say(good and seen.press < MOST, f"the hotend is on, its ring {abs(ring)} degrees {'short of' if ring < 0 else 'past'} locked, its holder turned by {turned:+.1f}, and is asked for again: "
+        good = its.done and felt and seated(there) and at_rest(there) if ring > 0 else "set it again" in its.failed and not felt and left_there(there)
+        say(good and seen.press < MOST, f"the hotend is on, its ring {abs(ring)} degrees {'short of locked by a switch that was set wrong' if ring < 0 else 'past locked'}, its holder turned by {turned:+.1f}, and is asked for again: "
             + (its.failed or f"put back, and taken with its ring {abs(there.ring):.1f} from locked"))
 
 
@@ -300,7 +391,7 @@ def felt_once_is_enough():
 
 
 def trusts_the_switch():
-    """A planted mistake: the program takes the switch's word, and the switch was set wrong. What the checks above look at has to see that."""
+    """A planted mistake: the program takes the switch's word, the switch was set wrong, and nobody reads where it changes. What the checks above look at has to see that."""
     real = changes.Change._is_shut
 
     def planted(self, tool, turned):
@@ -312,6 +403,7 @@ def trusts_the_switch():
         there = ready("hotend", turned=0.8)
         set_wrong(there)
         there.jam(-4.2)
+        there.board.link.switch.reads = lambda before: ""
         its, _, _ = go(there, "hotend")
     finally:
         changes.Change._is_shut = real
@@ -457,7 +549,7 @@ def switch_never_shuts():
     there = ready("hotend")
     there.switch = False
     its, seen, _ = go(there, "hotend")
-    say("ring is not shut" in its.failed and at_rest(there) and not there.locked and not fell(there) and not there.board.own.mount.power, f"the ring's switch does not shut any more: {its.failed}")
+    say('did not say "shut"' in its.failed and at_rest(there) and not there.locked and not fell(there) and not there.board.own.mount.power, f"the ring's switch does not shut any more: {its.failed}")
 
 
 def hangs_on():
@@ -750,6 +842,7 @@ def led_out_putting_back():
 def just_opening_is_refused():
     """What "lead out" cannot do: the ring has begun to open and its switch still says shut, so by the wire the tool is on, and J6 stands where it would not be with a shut ring."""
     there, since = ready("touch probe", on=True), [None]
+    there.shuts, there.opens = holders.TELLS[1], holders.TELLS[3]                   # says so as late as it can
 
     def stop(change):
         since[0] = there.arm.clock.now if change.says == "opening the touch probe's lock ring" and since[0] is None else since[0]
@@ -867,7 +960,7 @@ def until_done(there, most=20.0):
     there.arm.clock.run(0.05)
 
 
-CHECKS = [straight, off_sideways, off_and_turned, up_to_the_studs, ring_jams, shut_means_latched, heads_on_the_edge, jams_at_a_turned_holder, shuts_at_any_holder, leads_out_only_shut, leads_out_without_it, on_and_in_its_seats, on_and_on_the_edge, on_and_on_the_edge_said_right, felt_once_is_enough, trusts_the_switch, stays_jammed, ring_not_quite_open, caught_head, ends_hardly_short, caught_and_stopped, caught_and_jammed, takes_any_end, no_end, nobody_in, something_in_the_way, ring_half_shut, lever_on_a_stud, too_far_off, knocked_as_it_waits, chip_in_the_recess, another_lies_there, wrong_tool, hangs_on, switch_sticks, switch_never_shuts, too_hot, no_power, cut_off, stopped_on_the_way,
+CHECKS = [straight, off_sideways, off_and_turned, up_to_the_studs, ring_jams, shut_means_latched, reads_the_switch, set_blindly, slips_later, only_the_band, heads_on_the_edge, jams_at_a_turned_holder, shuts_at_any_holder, leads_out_only_shut, leads_out_without_it, on_and_in_its_seats, on_and_on_the_edge, on_and_on_the_edge_said_right, felt_once_is_enough, trusts_the_switch, stays_jammed, ring_not_quite_open, caught_head, ends_hardly_short, caught_and_stopped, caught_and_jammed, takes_any_end, no_end, nobody_in, something_in_the_way, ring_half_shut, lever_on_a_stud, too_far_off, knocked_as_it_waits, chip_in_the_recess, another_lies_there, wrong_tool, hangs_on, switch_sticks, switch_never_shuts, too_hot, no_power, cut_off, stopped_on_the_way,
           led_out_taking, led_out_putting_back, just_opening_is_refused, power_dies_taking, power_dies_putting_back, power_fails, board_at_a_holder, not_a_holder, ends_at_the_probe]
 
 

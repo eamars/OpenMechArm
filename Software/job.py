@@ -14,8 +14,6 @@ better, and is asked first; the file is for the case that both lost their power.
 
 from __future__ import annotations
 
-import json
-import os
 import sys
 from pathlib import Path
 
@@ -24,6 +22,7 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [p for p in (str(REPO / "Software"),) if p not in sys.path]
 
+import kept  # noqa: E402
 import link as links  # noqa: E402
 
 SEES = 0.5                      # s: so long it may take until the board says that a tool's 24 V are on their way
@@ -34,10 +33,10 @@ EVERY = 1.0                     # s of path between two times it is written down
 class Job:
     def __init__(self, folder):
         self.folder = Path(folder)
-        with np.load(self.folder / "path.npz") as kept:
-            self.path, self.tip, self.mark = links.Path_(kept["pulses"], bool(kept["tested"])), kept["tip"].tolist(), int(kept["mark"])
-            self.tool = str(kept["tool"]) or None
-            self._begins, self._heights = kept["begins"], kept["heights"]
+        with np.load(self.folder / "path.npz") as its:
+            self.path, self.tip, self.mark = links.Path_(its["pulses"], bool(its["tested"])), its["tip"].tolist(), int(its["mark"])
+            self.tool = str(its["tool"]) or None
+            self._begins, self._heights = its["begins"], its["heights"]
 
     @classmethod
     def kept(cls, folder, path, tip=(0.0, 0.0, 0.0), stages=(), tool=None):
@@ -57,8 +56,7 @@ class Job:
     @property
     def where(self):
         """{"number": the path's on the board, or None, "first": the point it goes on from}"""
-        file = self.folder / "where.json"
-        return json.loads(file.read_text(encoding="utf-8")) if file.exists() else {"number": None, "first": 0}
+        return kept.read(self.folder / "where.json", {"number": None, "first": 0})
 
     @where.setter
     def where(self, value):
@@ -66,9 +64,7 @@ class Job:
         if value is None:
             file.unlink(missing_ok=True)
             return
-        fresh = file.with_suffix(".new")
-        fresh.write_text(json.dumps(value), encoding="utf-8")
-        os.replace(fresh, file)                                 # whole or not at all, also when the power goes
+        kept.write(file, value)
 
 
 class Runner:
@@ -140,6 +136,8 @@ class Runner:
                 self._tip, self._doing = self._doing == "tool" and link.answer == "done", None
         elif wants and link.tool and link.tool["power"] == "unsafe":
             self.says = f"waits for a person: {link.tool_words}"
+        elif wants and link.switch.wrong and link.locked != wants:              # put on by hand, and only the switch says that it is locked
+            self.says = f"waits for a person: {link.switch.wrong}"
         elif on != wants or state not in (("off", "on") if wants else ("none", "unseen")):              # "coming" and "silent" pass by themselves
             self._given = self._given if on == wants and state in ("coming", "silent") else None
             self.says = f"waits for {'the ' + wants if wants else 'the tool to be taken off'}: {link.tool_words}"

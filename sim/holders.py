@@ -52,8 +52,9 @@ ALL_FREE = -dims.MOUNT_TURN + 0.6       # from here on none of the three is held
 HEADS_SEAT = dims.FLANGE + dims.MOUNT_GAP - dims.STUD_LONG             # mm over J6's output, where they bear on the ring
 FACE_UP = dims.FLANGE + dims.MOUNT_GAP          # mm over J6's output: the tool face
 HEADS_MEET = dims.STUD_HEAD_HIGH + dims.RING - dims.RING_SEAT           # mm over its seat a tool's heads meet a ring that is not open
-SHUTS, OPENS = (-float(at) for at in tool_mount.switch_tells()[1::2])   # degrees from locked at which the switch under the ring says shut as the ring shuts, and open as it opens: as early as
-#                                 the one and as late as the other can be, if it is set as arm/order.toml says
+TELLS = [-float(at) for at in tool_mount.switch_tells()]        # degrees from locked at which the switch under the ring says shut as the ring shuts, latest and earliest, and open as it opens,
+#                                 earliest and latest, if it is set as arm/order.toml says
+SHUTS, OPENS = (TELLS[0] + TELLS[1]) / 2, (TELLS[2] + TELLS[3]) / 2     # one that is set to the middle
 REACH = math.sqrt(dims.STUD_HEAD ** 2 - dims.RING_NECK ** 2) / 2         # mm: so far ahead of its middle, and behind it, a head still bears on the ring, beside the slot for its neck
 SEAT_EDGE, RIDGE, FOOT = dims.RING_WAY
 MEETS = RIDGE + (FOOT - RIDGE) * (HEADS_SEAT - dims.SPRING_POST_END) / dims.RING_DROP       # where on the ramp a head meets a ring that rests on its washers
