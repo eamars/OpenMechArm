@@ -15,6 +15,7 @@ Each shape is a dict:
     a box may also have  board = (its folder's name in Hardware/boards, origin, axes): one of our own boards, drawn. The box is the room it stays inside (checked by
                  Hardware/boards/check.py) and what the checks here use; the board itself is what is seen, in the simulator and in Fusion
     "weight"     at: carries its weight only. The screws, whose places the checks take from the drawn parts' holes
+    a box may also have  tapped = {thread: how deep}: in the middle of both ends of its longest side
     plugs also have  joint, out (the way they come out), pull, bend;  stop rings  stops (the joint)
 """
 
@@ -180,7 +181,7 @@ def shapes(fitted=(), folder=HERE):
             low, high = (np.array(v, float) for v in s["box"])
             if not (low < high).all():
                 raise ValueError(f"{s['name']}: its low corner is not below its high one")
-            shape.update(kind="box", at=put((low + high) / 2), axes=r, size=high - low)
+            shape.update(kind="box", at=put((low + high) / 2), axes=r, size=high - low, **({"tapped": s["tapped"]} if "tapped" in s else {}))
         elif "cylinder" in s:
             a, b, d = s["cylinder"]
             shape.update(kind="cylinder", ends=(put(a), put(b)), d=d, bore=s.get("bore", 0.0))

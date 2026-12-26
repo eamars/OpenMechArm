@@ -141,6 +141,50 @@ new = '"M3", 25,'
 says = "end wall to forearm: M3 x 25 goes 13.0 mm in, and its thread ends after 10.5"
 [[mistake]]
 check = "CAD/fit.py"
+what = "more screws through the bench than its steel strips have threads for"
+file = "CAD/screws.py"
+old = '9.0, 4, HOLD, (0, 0, -1)'
+new = '9.0, 8, None, (0, 0, -1)'
+says = "have no M8 thread in line with them"
+[[mistake]]
+check = "CAD/fit.py"
+what = "a steel strip whose two threads are not as far apart as the holes over it"
+file = "CAD/rack/rack_fusion.py"
+old = "for x in (-HOLD_DOWN_NEAR, HOLD_DOWN_NEAR):"
+new = "for x in (-60.0, 60.0):"
+draw = true
+says = "tools' holders to the bench: 4 of 4 have no M8 thread in line with them"
+[[mistake]]
+check = "CAD/fit.py"
+what = "a screw through the bench too short for its strip"
+file = "CAD/screws.py"
+old = '''"mast's foot to the bench": (50,'''
+new = '''"mast's foot to the bench": (45,'''
+says = "mast's foot to the bench: M8 x 45 is only 3.0 mm in its thread"
+[[mistake]]
+check = "CAD/fit.py"
+what = "a thread in the camera's mast too shallow for its screw"
+file = "arm/bought.toml"
+old = "tapped = { M8 = 25.0 }"
+new = "tapped = { M8 = 20.0 }"
+says = "mast to its foot: M8 x 25 goes 21.5 mm in, and its thread ends after 20.0"
+[[mistake]]
+check = "arm/bom.py"
+what = "a clamp so thick that no screw that is sold holds it"
+file = "CAD/mounts.py"
+after = '["wire clamp, forearm, foot"]'
+old = "8.0, 6.0,"
+new = "8.0, 4.0,"
+says = "no screw that is sold is right for wire clamp, forearm, foot"
+[[mistake]]
+check = "CAD/loads.py"
+what = "the bolts through the bench hardly tightened"
+file = "arm/order.toml"
+old = '"base to bench" = { nm = 12,'
+new = '"base to bench" = { nm = 6,'
+says = "base, sliding round on the bench"
+[[mistake]]
+check = "CAD/fit.py"
 what = "a thing that no step fits"
 file = "arm/order.toml"
 old = '"power box", '

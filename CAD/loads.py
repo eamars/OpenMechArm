@@ -45,6 +45,7 @@ import tool_mount  # noqa: E402
 YIELD = 275.0        # MPa, 6061-T6
 BEARING = 386.0      # MPa, 6061-T6 under a screw head
 FRICTION = 0.15
+ON_WOOD, WOOD_GIVES = 0.2, 0.5          # friction of the base plate on the bench top, the low end for metal on wood; how much of its pull a bolt through wood is taken to lose until it is tightened again
 PROOF = {"8.8": 580.0, "12.9": 970.0}   # MPa
 STRESS_AREA = {"M3": 5.03, "M8": 36.6}   # mm²
 HEAD_D = {"M3": 5.5, "M8": 13.0}
@@ -184,6 +185,13 @@ def main() -> int:
     out.append(("base", "a post pulled by the base bearing's limit, one M8 each end", big_tilt / (2 * 2 * D.POST_AT / 1000), f8, "N"))
     out.append(("base", "a post's end lifting at one edge, base joint driving at its peak", post_end(j2["peak_torque"]), f8 * D.POST_D / 8000, "N·m"))
     out.append(("base", "a post's end tipping over, base joint knocked to its limit", post_end(big_torque), f8 * D.POST_D / 2000, "N·m"))
+
+    # --- the base on the bench: its bolts go through the wooden top into steel strips
+    drawn_to = tomllib.loads((REPO / "arm" / "order.toml").read_text(encoding="utf-8"))["tight"]["base to bench"]["nm"]
+    n, r = next((g[7], g[8][1] / 1000) for g in screws.SCREWS if g[0] == "base to bench")
+    left = drawn_to / (.2 * 8 / 1000) * (1 - WOOD_GIVES)
+    out.append(("base", f"one of its {n} bolts pulled by the base bearing's limit, half its own pull lost", 2 * by_name["J1"]["spec"]["bending_moment"] / (n * r), left, "N"))
+    out.append(("base", "sliding round on the bench, base joint knocked to its limit, the same", by_name["J1"]["spec"]["momentary_torque"], n * left * ON_WOOD * r, "N·m"))
 
     # --- the tool flange: a knock tips the tool over one ball, whose two pins bend the wall past the hub. Taken as the two strips beside the pins'
     # pocket, as wide together as the pocket is. How well the mount holds a tool at work: tool_mount.py

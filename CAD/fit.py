@@ -5,6 +5,8 @@ Run:  python CAD/fit.py          (well under a minute)
   overlaps   no two parts, or a part and a joint, share space in the zero pose
   order      every part, joint, wire and bought thing is fitted in one step of arm/order.toml. The next three go by it
   screws     every screw's hole is there, the screw can be put in, and a straight key reaches its head past everything already fitted
+  threads    every one ends in a thread that is drawn, in line with it, of its size and deep enough: in a joint, in our metal, in a holder's post, in a steel
+             strip under the bench or in the mast
   covers     a printed cover's screw holds the cover and nothing else: where it passes a metal part, that part's hole is wider than a screw's
   seats      every part is centred by the ground seats of the joints it touches, not by their end caps; the two bars by a plug that fits both bores
   gaps       how wide the gap is at each turning joint's edge, where a finger could go
@@ -34,6 +36,7 @@ from screws import HOLDERS, SCREWS, SHORT, WASHER
 KEY_LONG = 90.0             # an ordinary hex key's long arm with the hand on it
 TAP = (28.0, 16.0)          # how far an ordinary short tap (M3: 56 mm in all) stands out of its hole, and the room its holder takes behind that
 IN_METAL = 1.5              # a screw goes at least this many of its diameters into metal
+IN_STEEL = 1.0              # and into a steel strip
 ZERO_PIN_LONG = 60.0
 ASIDE = {"J4": 45.0}         # degrees J5 is turned for J4's zero pin: with J5 at zero, J6's back is in the pin's way
 # each joint: the part its ring sits in, and the part on its output
@@ -148,47 +151,82 @@ def holes(part):
     return [h for h in metal.rounds() if h["whole"]], metal
 
 
-NO_THREAD = {"base to bench": "into strips under the bench, which is not chosen yet"}
+@lru_cache
+def beside_the_arm():
+    """The same for what is no part of the arm and has threads for our M8: the holders' posts, the strips under the bench, the camera's mast."""
+    import room                                             # here, as it reads this file itself
+    out = {}
+    for n, s in (*room.holders(), *room.strips()):
+        if ", screw " not in n:
+            metal = solids.Probe(s)
+            out[n] = [h for h in metal.rounds() if h["whole"]], metal
+    for s in solids.bought_items.shapes():
+        for thread, deep in s.get("tapped", {}).items():
+            along = s["axes"][:, int(np.argmax(s["size"]))]
+            out[s["name"]] = [dict(r=TAPPED[thread] / 2, at=s["at"] + way * (max(s["size"]) - deep) / 2 * along, axis=along, height=deep) for way in (1, -1)], solids.Probe(solids.block(s["at"], s["axes"], s["size"]))
+    return out
 
 
-def in_thread(i):
-    """How many mm of thread each screw of one group is in, the least of them, and what is wrong with the screw's length, in words."""
-    name, size, long, _, _, part, _, _, circle, _, *_ = SCREWS[i]
-    parts, joints, dia = solids.parts(), solids.joints(), float(size[1:])
-    at, into = screw_places(SCREWS[i], parts, joints)
-    j = joints.get(circle[0]) if circle and size == "M3" else None
-    side = "ring" if j and HOLDS[circle[0]][0] == part else "output" if j and HOLDS[circle[0]][1] == part else None
-    least, wrong, asked = long, set(), SHORT.get(name, IN_METAL * dia)
-    ours = {n: holes(n) for n in parts}
-    if name.startswith("probe's"):                          # into the posts of its holder, which is no part of the arm
-        import room                                         # here, as it reads this file itself
-        for n, s in room.holders():
-            if "touch probe" in n and "screw" not in n:
-                metal = solids.Probe(s)
-                ours[n] = [h for h in metal.rounds() if h["whole"]], metal
-    for p in at:
-        if side and into @ j["axis"] < 0:                   # EYOU's thread, whose end is taken as closed
-            sits = (j["face"] - p) @ j["axis"]
-            found = [(low - sits, high - sits, True) for low, high in [j["spec"]["threads"][side]]]
-        else:                                               # a thread in our own metal, in line with the screw
-            found = []
-            for drawn, metal in ours.values():
-                for h in drawn:
-                    v = h["at"] - p
-                    if abs(2 * h["r"] - {"M3": dims.M3_TAP, "M8": dims.M8_TAP}[size]) < .05 and abs(abs(h["axis"] @ into) - 1) < 1e-3 and np.linalg.norm(np.cross(v, into)) < .05:
-                        low, high = v @ into - h["height"] / 2, v @ into + h["height"] / 2
-                        if high > 0:
-                            found.append((low, high, metal.metal(p + (high + .5) * into)))
+TAPPED = {"M3": dims.M3_TAP, "M8": dims.M8_TAP}
+
+
+def threads(p, into, size, ours):
+    """The threads of this size in line with a screw whose head sits at p: [(where it begins, where it ends, mm from the head; whether it is closed there; how many diameters are asked)]."""
+    found = []
+    for name, (drawn, metal) in ours.items():
+        for h in drawn:
+            v = h["at"] - p
+            if abs(2 * h["r"] - TAPPED[size]) < .05 and abs(abs(h["axis"] @ into) - 1) < 1e-3 and np.linalg.norm(np.cross(v, into)) < .05:
+                low, high = v @ into - h["height"] / 2, v @ into + h["height"] / 2
+                if high > 0:
+                    found.append((low, high, metal.metal(p + (high + .5) * into), IN_STEEL if name.startswith("bench strip") else IN_METAL))
+    return found
+
+
+def grip(name, size, long, places, find):
+    """How many mm of thread each screw of one group is in, the least of them, and what is wrong, in words. `find` gives the threads in line with one."""
+    least, wrong, none = long, set(), []
+    for p, into in places:
+        found = find(p, into)
         if not found:
-            return name, 0.0, [f"{name}: no thread in line with it"]
-        low, high, closed = min(found)
-        now = min(long, high) - max(low, 0.0)
+            none.append(", ".join(f"{c:.0f}" for c in p))
+            continue
+        low, high, closed, diameters = min(found)
+        now, asked = min(long, high) - max(low, 0.0), SHORT.get(name, diameters * float(size[1:]))
         least = min(least, now)
         if now < asked - .05:
             wrong.add(f"{name}: {size} x {long} is only {max(now, 0.0):.1f} mm in its thread")
         if closed and long > high - .5:
             wrong.add(f"{name}: {size} x {long} goes {long - low:.1f} mm in, and its thread ends after {high - low:.1f}")
-    return name, least, sorted(wrong)
+    if none:
+        wrong.add(f"{name}: {len(none)} of {len(places)} have no {size} thread in line with them, at {'; '.join(none)}")
+    return name, 0.0 if none else least, sorted(wrong)
+
+
+def in_thread(i):
+    """One group of screws.SCREWS against its threads, as grip() says it."""
+    name, size, long, _, _, part, _, _, circle, *_ = SCREWS[i]
+    joints = solids.joints()
+    at, into = screw_places(SCREWS[i], solids.parts(), joints)
+    j = joints.get(circle[0]) if circle and size == "M3" else None
+    side = "ring" if j and HOLDS[circle[0]][0] == part else "output" if j and HOLDS[circle[0]][1] == part else None
+    if side and into @ j["axis"] < 0:                       # EYOU's thread, whose end is taken as closed
+        low, high = j["spec"]["threads"][side]
+        return grip(name, size, long, [(p, into) for p in at], lambda p, _: [(low - (sits := (j["face"] - p) @ j["axis"]), high - sits, True, IN_METAL)])
+    ours = {n: holes(n) for n in solids.parts()} | (beside_the_arm() if part == "base plate" else {})
+    return grip(name, size, long, [(p, into) for p in at], lambda p, way: threads(p, way, size, ours))
+
+
+def in_holders(_):
+    """The groups of screws.HOLDERS the same way, and whether there are as many as are bought."""
+    import room
+    tools = len(room.tool_change.HOLDERS["at"])
+    out = []
+    for name, places in room.holder_screws().items():
+        long, each, at_every = HOLDERS[name]
+        _, least, wrong = grip(name, "M8", long, places, lambda p, way: threads(p, way, "M8", beside_the_arm()))
+        out.append((name, least, wrong + ([] if len(places) == each * (tools if at_every else 1) else [f"{name}: {len(places)} places, {each * (tools if at_every else 1)} screws"])))
+    return out
 
 
 def centred(name):
@@ -377,7 +415,7 @@ def main() -> int:
         seats_ = pool.map(centred, HOLDS)
         bolted, free = pool.map(mounted, range(len(mounts.MOUNTS))), pool.submit(loose, 0)
         zeros = pool.map(zero_pin, HOLDS)
-        held, left = pool.map(in_thread, [i for i, g in enumerate(SCREWS) if g[0] not in NO_THREAD]), looked.Looked("a screw's length against its thread", [g[0] for g in SCREWS], NO_THREAD)
+        held, more, left = pool.map(in_thread, range(len(SCREWS))), pool.submit(in_holders, 0), looked.Looked("a screw's length against its thread", [*(g[0] for g in SCREWS), *HOLDERS])
         shares = pool.map(alone, range(len(SCREWS)))
         shared = [o for part in overlaps for o in part]
         print("Overlaps in the zero pose:", "none" if not shared else "")
@@ -395,12 +433,12 @@ def main() -> int:
                 bad.append(f"{name}: {len(hit)} screws, {what}: {', '.join(hit[0][1])} in the way, at {[h[2] for h in hit]}")
         print(f"{total} screws in {len(SCREWS)} groups")
         deep = []
-        for name, mm, wrong in held:
+        for name, mm, wrong in (*held, *more.result()):
             left.at(name)
             deep.append(mm)
             bad += wrong
         bad += left.missing()
-        print(f"Each is {IN_METAL:g} of its diameters or more in its thread ({', '.join(f"{n}: {mm:g} mm" for n, mm in SHORT.items())}), {min(deep):.1f} mm at the least, and ends before the thread does")
+        print(f"Each, the {len(HOLDERS)} groups at the holders and the mast too, is {IN_METAL:g} of its diameters or more in its thread, {IN_STEEL:g} in steel ({', '.join(f"{n}: {mm:g} mm" for n, mm in SHORT.items())}), {min(deep):.1f} mm at the least, and ends before the thread does")
         print("\nGap at each joint's edge, mm:", ", ".join(f"{n} {g:.1f}" for n, _, _, g in gaps))
         off = [w for ws in seats_ for w in ws]
         bad += off

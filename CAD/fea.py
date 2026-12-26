@@ -202,7 +202,7 @@ def solve(x, tets, held, moved, centre):
 
 
 def base(size):
-    """The base as one body (plate, posts, top), held under its eight hold-down bolts only: a
+    """The base as one body (plate, posts, top), held under its four hold-down bolts only: a
     wooden bench is too soft to count on between them. Loaded at the base joint's ring."""
     gmsh.initialize()
     gmsh.option.setNumber("General.Terminal", 0)
@@ -222,7 +222,7 @@ def base(size):
     ring = joints()["J1"]
     moved = on_face(x, ring["ring"], ring["axis"], ring["spec"]["out_d"], ring["spec"]["ring_d"])
     held = np.concatenate([on_face(x, np.array([sx * d, sy * d, 0.0]), np.array([0, 0, 1.0]), 0, 24.0)
-                           for d in (D.HOLD_DOWN_NEAR, D.HOLD_DOWN_FAR) for sx in (1, -1) for sy in (1, -1)])
+                           for d in (D.HOLD_DOWN_NEAR,) for sx in (1, -1) for sy in (1, -1)])
     c, *_ = solve(x, tets, held, moved, ring["ring"])
     line = (f"{'base':<17} {len(x):>7}  tilt stiffness at the base joint's ring {1e-3 / c[3, 3] / 1000:.0f} kN·m/rad, "
             f"twist {1e-3 / c[5, 5] / 1000:.0f} kN·m/rad")

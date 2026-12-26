@@ -1,6 +1,6 @@
 # ADR-008: spare mounting points in the metal
 
-**Status:** decided, 2026-12-26, by the master coordinator for the owner, who reviews it: the rule as proposed. No part is changed yet. **Closed** when the threads are drawn on the parts below and have been through CAM with them.
+**Status:** decided, 2026-12-26, by the master coordinator for the owner, who reviews it: the rule as proposed. The 40 places are final only when making and assembly has held each one against the order of assembly (owner, 2026-12-26): one that fails is moved or left out. No part is changed yet, and the one pass over the metal waits for that review. **Closed** when the threads are drawn on the parts below and have been through CAM with them.
 
 **What started it (owner, 2026-12-26):** "A good design practise is to add some backup mounting points in case something went wrong, or we are planning to run upgrades in the future [...]. With some spare features we should at least be able to 3d print some fixtures before the new parts arrives."
 
@@ -64,7 +64,7 @@
 
 ## What follows
 
-Before a thread is drawn, making and assembly holds it against the order of assembly: a key reaches it with the arm together, and nothing lies over it. One that fails is moved or left out.
+What the review asks of each: a key reaches it with the arm together, nothing lies over it, a fixture has room beside it, and it is said which piece of the skin comes off for it.
 
 1. The threads go into `CAD/mounts.py` as spares, in one pass with those the skin needs and with what changes anyway for the shoulder's motor and the camera yoke. The drawings, the drawing notes and the checks follow from there.
 2. Making runs the changed parts through CAM once.

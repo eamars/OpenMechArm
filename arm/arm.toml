@@ -331,7 +331,7 @@ step = "rack/holder-foot"
 name = "probe post"
 material = "aluminium"
 step = "rack/probe-post"
-[[tool_part]]          # seven, under the bench top
+[[tool_part]]          # five, under the bench top
 name = "bench strip"
 material = "steel"
 step = "rack/bench-strip"

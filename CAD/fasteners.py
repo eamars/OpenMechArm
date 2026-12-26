@@ -134,6 +134,13 @@ def kits():
                  for k, (size, long, _, _, count, what, key) in enumerate(every) if bags[k] != 1]
 
 
+def short():
+    """The screws of mounts.py that, at a length that is sold, hold by less than one and a half diameters, or have nothing found under the head: sentences.
+    The thing held has to be drawn for a screw that fits."""
+    return [f"{thing}, on the {part}: {size} x {sold}, {held:.1f} mm in the metal" for thing, part, size, sold, held in
+            sorted({(thing, part, size, sold, round(held, 1)) for thing, part, size, sold, _, _, _, thick, held, _ in mount_screws() if held < fit.IN_METAL * float(size[1:]) - .01 or thick < .5})]
+
+
 def _by(row):
     return ["cap", "low cap", "button", "sunk"].index(row[2]), float(row[0][1:]), row[1], ["12.9", "10.9", "any"].index(row[3])
 
@@ -168,12 +175,11 @@ def main() -> int:
     for key in sorted(best, key=lambda k: _by((*k, "any"))):
         count, grade = best[key]
         print(f"{key[0] + ' x ' + str(key[1]):<12}{key[2]:<9}{grade:<7}{count:>10}{math.ceil(count * 1.25 / 10) * 10:>6}")
-    short = {(thing, part, size, sold, round(held, 1)) for thing, part, size, sold, _, _, _, thick, held, _ in mount_screws() if held < 1.5 * float(size[1:]) - .01 or thick < .5}
-    if short:
+    wrong = short()
+    if wrong:
         print("\nHolding by less than one and a half diameters, or nothing found under the head. The thing held has to be drawn for a screw that fits:")
-        for thing, part, size, sold, held in sorted(short):
-            print(f"  {thing}, on the {part}: {size} x {sold}, {held:.1f} mm in the metal")
-    return 0
+        print(*(f"  FAIL  {w}" for w in wrong), sep="\n")
+    return int(bool(wrong))
 
 
 if __name__ == "__main__":

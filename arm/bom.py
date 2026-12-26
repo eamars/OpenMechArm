@@ -118,6 +118,7 @@ def check(bom):
             bad.append(f"{r['sku']}: class {grade[size, long, head]} is needed")
     bad += [f"{r['sku']} is on the BOM and nowhere on the arm" for r, _ in have.values()]
     bad += fasteners.kits()[1]             # each is in the bag of one step
+    bad += [f"no screw that is sold is right for {w}" for w in fasteners.short()]
 
     # the wires
     need, wires = metres(), defaultdict(list)

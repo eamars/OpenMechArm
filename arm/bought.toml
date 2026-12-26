@@ -1679,6 +1679,7 @@ name = "fixed camera, mast" # 30 mm profile, at the front corner, out of the arm
 on = "bench"
 box = [[935.0, 650.0, 12.0], [965.0, 680.0, 760.0]]
 mass = 0.7
+tapped = { M8 = 25.0 }      # in the middle of both ends, so deep
 
 # ================================================================ the quick mount, on the arm's side. Tool flange and lock ring are our own metal
 

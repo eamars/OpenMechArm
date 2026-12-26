@@ -281,6 +281,7 @@ CABLE_ENTRY_D = 40.0        # hole in the base plate under the base joint: the c
 POST_SCREW_HOLE, POST_TAP_DEEP, POST_HEAD_BORE, POST_HEAD_SINK = 9.0, 25.0, 15.0, 8.5    # M8 x 25 at both ends of a post: 10 mm in it on
                             # top, their heads on the top plate; 21 in it below, their heads sunk under the base plate
 HOLD_DOWN_HOLE = 9.0        # M8 through the bench
+BENCH_TOP = 30.0            # its wooden top (assumed: no bench is bought yet)
 BENCH_STRIP = (200.0, 40.0, 10.0)   # steel, under the bench: two of those M8 end in it, 140 apart
-HOLD_DOWN_NEAR = 70.0       # four hold-downs just outside the posts, this far from the axis along X and along Y
-HOLD_DOWN_FAR = 125.0       # and four at the plate's corners, the same way
+HOLD_DOWN_NEAR = 70.0       # the four hold-downs just outside the posts, this far from the axis along X and along Y
+HOLD_DOWN_FAR = 125.0       # four more holes at the plate's corners, the same way: spare, for a bench that proves too soft (docs/mechanics.md, "Base")

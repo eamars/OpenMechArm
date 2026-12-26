@@ -15,7 +15,7 @@ When a point is decided, it goes into the drawing, the BOM and [`mechanics.md`](
 
 | Now | Finding | Proposal |
 |---|---|---|
-| 8 M8 nuts and washers under the bench | nothing locks them, and wood shrinks | gone (2026-12-24): there is no bench yet, so it is chosen to suit. M8 x 50 through a 30 mm top into threads in four steel strips, 10 thick. The threads are glued when the screws are tightened again after the first weeks |
+| 8 M8 nuts and washers under the bench | nothing locks them, and wood shrinks | gone (2026-12-24): there is no bench yet, so it is chosen to suit. M8 x 50 through a 30 mm top into threads in steel strips, 10 thick; under the base four in two strips. The threads are glued when the screws are tightened again after the first weeks |
 
 ## Pins
 

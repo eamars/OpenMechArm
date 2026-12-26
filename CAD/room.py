@@ -30,7 +30,7 @@ from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 import dims
 import looked
 import solids
-from screws import HEAD_HIGH
+from screws import HEAD_HIGH, HOLDERS
 import travel
 from solids import bought_items
 
@@ -83,6 +83,45 @@ def holders():
             yield f"holder of the {tool}, {what}", solids.placed(solids.moved(drawn[part], by), at)
         for i, (x, y) in enumerate(posts, 1):
             yield f"holder of the {tool}, screw {i}", solids.placed(solids.cylinder([x, y, top], [x, y, top + HEAD_HIGH[13.0]], 13.0), at)
+
+
+def strips():
+    """The steel strips under the bench top, where they lie: (name, solid). Two under the base plate, one under the foot of each holder and under the mast's."""
+    drawn, low = solids.tool_parts()["bench strip"], -dims.BENCH_TOP - dims.BENCH_STRIP[2]
+    for side in (-1, 1):
+        yield f"bench strip, base plate, {'open side' if side < 0 else "upper arm's side"}", solids.moved(drawn, (0, side * dims.HOLD_DOWN_NEAR, low))
+    under = solids.moved(drawn, (*np.mean(dims.HOLDER_BOLTS, axis=0), low))
+    for what, at in feet():
+        yield f"bench strip, {what}", solids.placed(under, at)
+
+
+def feet():
+    """Where each foot of a holder stands on the bench: (what stands on it, its frame)."""
+    yield from ((f"holder of the {tool}", tool_change.holder_at(tool)) for tool in tool_change.HOLDERS["at"])
+    at, axes = bought_items.all_frames()["mast's foot"]
+    yield "mast", np.block([[axes, at[:, None]], [0, 0, 0, 1]])
+
+
+def holder_screws():
+    """The M8 of screws.HOLDERS where they sit: name -> [(the point under its head, the way it goes in)]."""
+    out, (_, _, _, _, thick) = {n: [] for n in HOLDERS}, dims.HOLDER_FOOT
+
+    def add(name, at, places, high, way):
+        out[name] += [(at[:3, :3] @ [x, y, high] + at[:3, 3], at[:3, :3] @ [0.0, 0.0, way]) for x, y in places]
+    for tool in (*tool_change.HOLDERS["at"], tool_change.HOLDERS["on_base"]):
+        (_, posts, top), at = tool_change.holder_parts(tool), tool_change.holder_at(tool)
+        on_base = tool == tool_change.HOLDERS["on_base"]
+        add("touch probe's holder, plate to its posts" if on_base else "tools' holders, plate and foot to the posts", at, posts, top, -1)
+        if not on_base:
+            add("tools' holders, plate and foot to the posts", at, posts, dims.POST_HEAD_SINK, 1)
+            add("tools' holders to the bench", at, dims.HOLDER_BOLTS, thick, -1)
+    at = dict(feet())["mast"]
+    add("mast to its foot", at, [dims.MAST_HOLE], dims.POST_HEAD_SINK, 1)
+    add("mast's foot to the bench", at, dims.HOLDER_BOLTS, thick, -1)
+    head = next(s for s in bought_items.shapes() if s["name"] == "fixed camera, head")
+    hole = next(h for h in solids.Probe(solids.own_board(head)).rounds() if h["whole"] and abs(2 * h["r"] - dims.POST_SCREW_HOLE) < .05)
+    out["mast's camera head to the mast"].append((hole["at"] + [0, 0, hole["height"] / 2], np.array([0.0, 0.0, -1.0])))
+    return out
 
 
 def fixed():
