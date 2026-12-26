@@ -155,7 +155,7 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 - [ ] The shell block and its funnel lid printed (`python sim/apps/shell_tray.py write`), once you have agreed to them. With real powder: does all of it run down, does a kernel cling to the cup's outside, does the block stay put when the probe touches it (rubber feet, or a weight)? The simulation used 200 balls of 2 mm a shell; a real charge is over a thousand kernels.
 - [ ] The gripper with the power cut: a full cup stays held, upright, for a minute. Then its force on a kitchen scale against what the motor reports, at 10, 20 and 40 N, opening and closing.
 - [ ] The gripper's jaws let shut by their springs, the motor holding back, from fully open: in two seconds, in one, then quicker, a meter or scope on the tool's 24 V. How far does it rise? Until then a second or more is the rule ([`gripper-board`](../Hardware/boards/gripper-board/README.md)). Before that, its motor unplugged, ohms between CAN high and CAN low: with a 120 Ω of its own the line would have one too many.
-- [ ] A tool taken off and put back ten times: the tip returns within 0.06 mm. The ring turned by hand 200 times: how deep is the heads' track?
+- [ ] A tool taken off and put back ten times: the tip returns within 0.06 mm. The tool lock's five tests, each with what passes: [`lock-contacts.md`](lock-contacts.md), "The tests that settle it"; the arm runs four of them by itself in about two hours.
 
 ## 5. When the controller is written
 
