@@ -6,6 +6,26 @@ The arm is designed by several agents at once: one coordinator for each of four 
 
 [`AGENTS.md`](../AGENTS.md) has the rules for anyone who changes this repo: which file belongs to which area, who decides what, and how several sessions share one folder. Read it first. Nothing of it is repeated here.
 
+## The idea
+
+This way of working is the core of the project, as much as the arm is. The owner's words (2026-12-27): "The core concept for this project is the iterative design workflow with paralleled working agents on distinct discipline, the communication between each discipline coordinator and master coordinator, with the project owner, allowing the dynamic shifting, iteration, peer reviews and DFM/DFA to happen."
+
+In other words:
+
+- **Disciplines side by side.** Mechanical design, making and assembly, electronics and software each have a coordinator of their own, who works at the same time as the others and owns their own files.
+- **One loop, run again and again.** Nothing is designed once and handed on. A change in one discipline goes round the others: a part that is redrawn is cut again in simulation, gets its step in the assembly manual again, its wires laid again and its place in the simulator again. A design is as good as its last trip round.
+- **Making and assembling it is part of designing it.** Whether a part can be cut and how it is put together is asked while it is drawn, on every change, not at the end.
+- **A second pair of eyes on everything.** Every result is looked at again by somebody who did not make it: the master coordinator runs the check that was named, another discipline finds what the first could not see, a reader who knows nothing tries to follow the page.
+- **The plan moves.** The owner can change what matters most at any moment, and the master coordinator shifts the work without stopping what is sound. An open choice does not block: the work goes on with what is drawn and accepts a redesign.
+- **Three levels talk.** A coordinator reports to the master coordinator and speaks to the other coordinators directly about what they share. The master coordinator decides details for the owner and writes down what was decided. The owner decides architecture, and reviews by reading what a builder would read: the making page and the assembly manual.
+
+What gets in its way, as it runs today:
+
+- **A message waits until the other session's turn ends.** A yes can lie unread for an hour. So turns are kept short, and a coordinator who waits for an answer says so in its report.
+- **A find that is not passed on at once.** Whoever finds a fault in another discipline's work tells that discipline and the master coordinator first, and looks for cures after.
+- **One Fusion for all,** one session at a time; calls are kept short, and whoever has the short job goes first.
+- **The same thing held twice.** A shape typed into the simulator, or a length summed in a second place, lets two disciplines agree with themselves and not with each other. One source, and a check that holds a copy to it.
+
 ## Who is in it
 
 | Session's title | Does |
