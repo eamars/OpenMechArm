@@ -62,7 +62,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `toolpath/generate.py <part.stl or part.step>` | a printing path for a part: curved layers and the arm's motion. `toolpath/draw.py` makes a picture of it |
 | `sim/apps/film.py film.mp4 <motion> <motion>@200` | one film of several motions, with the print growing; `@200` shows one 200 times faster |
 | `film/scene.py <motion>` | the scene of a film out of Fusion, from the real solids, as seen from outside and by each of the arm's six cameras: [`film/`](film/README.md) says how it goes on |
-| `film/lock.py` | the pictures of [`docs/tool-change.md`](docs/tool-change.md), and two films of a tool being locked in and out, close by and cut open |
+| `film/lock.py`, `film/what_if.py` | the pictures of [`docs/tool-change.md`](docs/tool-change.md): each step of a tool change, and each what-if. And two films of a tool being locked in and out, close by and cut open |
 | `sim/turns.py` | how far each joint turns in each job, to and fro: what its wires have to stand |
 | `CAD/posts.py` | what keeps the round posts from turning along with their screws, and whether it holds when a glued screw is undone |
 | `CAD/camera_yoke.py` | how slowly the shoulder's cameras shake on their yoke, and how hard a hand may push at one before it moves |
