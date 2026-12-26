@@ -37,6 +37,7 @@ from screws import AGAIN, HEAD_HIGH, HOLDERS, SCREWS, SHORT, WASHER
 KEY_LONG = 90.0             # an ordinary hex key's long arm with the hand on it
 KEY_ARM = {5.5: 56.0, 13.0: 90.0}   # mm, that arm by the screw's head: M3's key is 2.5 mm, M8's 6 (ISO 2936)
 TAP = (28.0, 16.0)          # how far an ordinary short tap (M3: 56 mm in all) stands out of its hole, and the room its holder takes behind that
+STACK = 30.0                # how far out from the metal a thing may lie that such a screw still holds: a board on a spacer
 IN_METAL = 1.5              # a screw goes at least this many of its diameters into metal
 IN_STEEL = 1.0              # and into a steel strip
 ZERO_PIN_LONG = 60.0
@@ -343,10 +344,12 @@ def mounted(i):
         if size and hits(solids.cylinder(at - TAP[0] * into, at - KEY_LONG * into, TAP[1]), own_metal):
             wrong.append(f"{where}: no room for a tap's holder")
         if not spare:
-            for t in things:
-                pad = solids.cylinder(at - .1 * into, at - .6 * into, mounts.THREAD[thread] + (0 if pin else 1))
-                if sum(solids.common(pad, s) for s in all_[t]) < .95 * solids.volume(pad):
-                    wrong.append(f"{where}: {t} does not cover it")
+            left, up = list(things), 0.0
+            while left and up < STACK:                              # from the metal outwards: each lies on it or on another that this screw holds
+                pad = solids.cylinder(at - (up + .1) * into, at - (up + .6) * into, mounts.THREAD[thread] + (0 if pin else 1))
+                over = [t for t in things if sum(solids.common(pad, s) for s in all_[t]) >= .95 * solids.volume(pad)]
+                left, up = [t for t in left if t not in over], up + .5 if over else STACK
+            wrong += [f"{where}: {t} does not cover it" for t in left]
         if pin:
             continue
         head = solids.cylinder(at - .5 * into, at - 12 * into, mounts.HEAD[thread])

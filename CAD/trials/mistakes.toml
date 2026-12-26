@@ -215,6 +215,14 @@ new = "[[-152.0, 109.0, 12.0], [-133.0, 149.0, 16.0]]"
 says = "Jetson tray, tongue does not cover it"
 [[mistake]]
 check = "CAD/fit.py"
+what = "a board that hangs in the air over a spacer too short for it"
+file = "arm/bought.toml"
+after = 'name = "control board, standoff 1"'
+old = "[-143.0, -56.0, 22.0]"
+new = "[-143.0, -56.0, 15.0]"
+says = "control board does not cover it"
+[[mistake]]
+check = "CAD/fit.py"
 what = "a screw with too little thread"
 file = "CAD/mounts.py"
 after = '["wire clamp, control board"]'
