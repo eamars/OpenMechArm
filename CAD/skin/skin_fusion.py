@@ -400,14 +400,24 @@ def drum():
 F_HALF, F_END = 49.5, 484.7         # half the skin's width, and where it ends: flush with the metal's end wall
 F_FACE, F_TOP = 42.5, 44.6          # y: the metal's face towards the upper arm, and the front shell's. The upper arm's metal begins at 47
 F_BACK = -51.0                      # y of the back shell's outer face
-F_LOW, F_LIP = 25.5, 29.5           # y: the back shell's upper edge and the front shell's lower one, the groove between them
+F_LOW, F_LIP = 25.4, 29.4           # y: the back shell's upper edge and the front shell's lower one, the groove between them
 F_RIM = 41.0                        # the back shell's edge round the elbow
 F_ELBOW, F_ARC = 52.6, 57.0         # radii about the elbow: where the back shell ends, where the front one begins
 F_FORK = 411.0                      # x where the metal widens to hold the motor and gets deeper
 F_LAND = ((434.0, F_HALF), (446.0, 37.0))       # the front shell's edge turns in here, clear of the rubber
 F_FRONT_X, F_FRONT_Y = [340.0, 376.0], 33.6     # the front shell's screws, on both sides
-F_BACK_AT, F_FOOT_AT = (406.0, 42.9), (430.0, 40.0)     # the back shell's screws, and the frame's into the metal
-F_RAIL = 7.5                        # y of the frame's underside
+F_WIDE, F_LEDGE, F_NECK = 64.5, 8.0, 336.0      # the back shell reaches so far round the elbow, past the forearm board's corners, but only up to this y; from this x on it goes up to the groove
+F_EDGES = ((180, 39.5), (126, 45.0), (-120, 42.0))      # its slanted faces round the elbow: which way each looks, and how far out it begins
+F_POSTS = [(406.4, 31.0, 18.5, 18.2, 12.0), (406.4, -23.0, 18.5, 18.2, 12.0), (246.5, 12.0, 2.2, 2.0, -2.6), (246.5, -12.0, 2.2, 2.0, -2.6)]       # its four screws, long posts from behind: x, how far from the middle, y of what
+                                    # they screw into, y of the post's end and of the seat of its screw's head. The
+                                    # first two hold on the frame, the others on the rim. All run straight past the forearm board, as the shell comes off that way
+F_RAIL = {1: 18.6, -1: 14.3}        # y of the frame's underside: over the plug and its thin wires on one side, over the earth wire on the other
+F_RIM_X, F_RIM_Y = [311.0, 327.0], 18.3         # the rim's screws into the frame's ends, on both sides
+F_FEET = {1: [(430.0, 40.0), (449.0, 40.0)], -1: [(405.0, 31.0)]}       # the frame's screws into the metal, whose face is at 12.5 there above and at 22.5 below
+F_LIGHTS = [(428.0, -3.0, 1), (428.0, -13.0, -1)]       # the light pieces in the back shell's sides: x, y, side. Nearer to the elbow the board's edge would catch them as the shell comes off
+F_SLANTED = [(360.0, 17.0, 1), (396.0, 17.0, -1)]       # those in its slanted faces: x, and how far up the face
+F_FAN, F_SLOTS = (352.0, 192.0), ([280.0, 285.6, 291.2, 296.8], -22.0, 10.0)      # the fan's middle over the board; the air's way out, in the lower side: x of each slot, y of their middle, half their length
+F_EYES = [(316.0, 15.0, 1), (420.0, 14.0, 1), (456.0, 14.0, 1), (456.0, 14.0, -1), (436.0, 10.0, -1)]       # eyes for the lights' cables, in the slanted faces as well
 F_STRIP = (62.0, 27.0, F_FACE + 1.0)        # the frame's strip across the face reaches under the front shell: to this radius, this far to the sides, this high
 
 
@@ -433,55 +443,147 @@ def fore_metal(by):
     return s
 
 
-def fore_back():
-    middle = [390.0, 0.0, Z]
-    faces = []
-    for angle, edge in ((180, 25.0), (126, 33.0), (-120, 29.0)):                # round the elbow, at 45 degrees
+def fore_block(by, ledge, top):
+    """The back shell's body, `by` smaller: round the elbow up to one y, along the forearm up to another."""
+    middle, s, wide = [390.0, 0.0, Z], disc(X1, F_WIDE - by, F_BACK + by, ledge), pf.Solid()
+    wide.add_box([200.0, F_BACK + by, Z - F_HALF + by], [X1 + 40.0, ledge, Z + F_HALF - by])
+    s.keep_inside(wide)
+    far = F_END + (5.0 if by else 0.0)
+    s.add_box([X1, F_BACK + by, Z - F_HALF + by], [far, ledge, Z + F_HALF - by])
+    s.add_box([F_NECK, 0.0, Z - F_HALF + by], [far, top, Z + F_HALF - by])
+    for angle, edge in F_EDGES:                                                 # round the elbow, at 45 degrees
         out = [math.cos(math.radians(angle)), 0.0, math.sin(math.radians(angle))]
         q = pf.add([X1, F_BACK, Z], out, edge)
-        faces.append((q, pf.add(q, [-out[2], 0.0, out[0]], 10.0), pf.add(pf.add(q, out, 10.0), [0.0, 10.0, 0.0])))
-    for side, a, b in ((1, 33.0, 17.0), (-1, 37.0, 17.0)):                      # along both edges, wider towards the wrist
-        faces.append(((300.0, F_BACK, Z + side * a), (F_END, F_BACK, Z + side * b), (F_END, F_BACK + 31.5, Z + side * (b + 31.5))))
+        beyond(s, (q, pf.add(q, [-out[2], 0.0, out[0]], 10.0), pf.add(pf.add(q, out, 10.0), [0.0, 10.0, 0.0])), middle, by)
+    for side in (1, -1):                                                        # along both edges, wider towards the wrist
+        beyond(s, fore_slant(side), middle, by)
+    return s
 
-    def block(by, top):
-        s = disc(X1, 50.0 - by, F_BACK + by, top)
-        s.add_box([X1, F_BACK + by, Z - F_HALF + by], [F_END + (5.0 if by else 0.0), top, Z + F_HALF - by])
-        for f in faces:
-            beyond(s, f, middle, by)
-        return s
-    s = block(0.0, F_RIM)
+
+def fore_slant(side):
+    """Three corners of the slanted face along one edge of the back shell."""
+    a, b = {1: (33.0, 17.0), -1: (37.0, 17.0)}[side]
+    return (300.0, F_BACK, Z + side * a), (F_END, F_BACK, Z + side * b), (F_END, F_BACK + 31.5, Z + side * (b + 31.5))
+
+
+# The back shell is printed lying on its back, the rim on the ring that lies in the shell: "up" on a wall, in the sense of Wall, is away from the upper arm
+
+def fore_side(x, y, side):
+    """A place on one of the forearm's two sides."""
+    return Wall([x, y, Z + side * F_HALF], [0.0, 0.0, float(side)], [0.0, -1.0, 0.0])
+
+
+def fore_slanted(x, up, side):
+    """A place on the slanted face along one edge, `up` mm up the face from the back."""
+    a, b, c = (list(q) for q in fore_slant(side))
+    along, _ = pf._unit(a, b)
+    out, _ = pf._unit([0.0, 0.0, 0.0], pf._cross(along, pf._unit(a, c)[0]))
+    if out[1] > 0:
+        out = [-v for v in out]
+    down, _ = pf._unit([0.0, 0.0, 0.0], pf._cross(along, out))
+    if down[1] > 0:
+        down = [-v for v in down]
+    return Wall(pf.add(pf.add(a, along, (x - a[0]) / along[0]), down, -up), out, down)
+
+
+def fore_lights():
+    return [*(fore_side(*q) for q in F_LIGHTS), *(fore_slanted(*q) for q in F_SLANTED)]
+
+
+def fore_fan():
+    return Wall([F_FAN[0], F_BACK, F_FAN[1]], [0.0, -1.0, 0.0], [-1.0, 0.0, 0.0])
+
+
+def fore_ties():
+    return [fore_slanted(*q) for q in F_EYES]
+
+
+def fore_back():
+    s = fore_block(0.0, F_LEDGE, F_LOW)
+    s.cut_solid(fore_block(WALL, F_LEDGE + 3.0, 31.0))
+    for wall in fore_lights():
+        wall.light(s)
+    fore_fan().fan(s)
+    row, y, long = F_SLOTS
+    for x in row:
+        fore_side(x, y, -1).slot(s, 0.0, long)
+    for wall in fore_ties():
+        wall.tie(s)
+    inside = fore_block(0.5, F_LEDGE, F_LOW)
+    for x, z, _, end, seat in F_POSTS:
+        post = pf.Solid()
+        post.add_cyl([x, F_BACK, Z + z], [x, end, Z + z], 9.6)
+        post.keep_inside(inside)
+        s.add_solid(post)
+        s.cut_cyl([x, -100.0, Z + z], [x, end + 1, Z + z], HOLE)
+        s.cut_cyl([x, -100.0, Z + z], [x, seat, Z + z], HEAD)
+        s.cut_box([x - HOLE / 2, seat, Z + z - HEAD / 2], [x + HOLE / 2, seat + 0.2, Z + z + HEAD / 2])         # the seat closes over nothing in the print: two layers of bridges, crosswise
+        s.cut_box([x - HOLE / 2, seat, Z + z - HOLE / 2], [x + HOLE / 2, seat + 0.4, Z + z + HOLE / 2])
+    s.keep_inside(fore_block(0.0, F_LEDGE, F_LOW))
+    return {"skin, forearm, back": s}
+
+
+def fore_rim():
+    """What closes the shell round the elbow, between the back shell and the metal's face, in two halves."""
+    low, end, half_ = F_LEDGE + 0.2, F_NECK - 0.4, F_HALF - WALL
+    s = disc(X1, 50.0, low, F_RIM)
+    s.add_box([X1, low, Z - F_HALF], [end, F_RIM, Z + F_HALF])
     away = pf.Solid()                               # past the elbow it ends lower, at the groove
     away.add_box([200.0, F_LOW, Z - 60.0], [500.0, 60.0, Z + 60.0])
     away.cut_solid(disc(X1, F_ELBOW, 0.0, 100.0))
     s.cut_solid(away)
-    s.cut_solid(block(WALL, 31.0))
-    rim = cone([X1, 30.9, Z], 96.0, [X1, 38.3, Z], 2 * 40.6)                    # leaning inwards over the metal's round end
-    s.cut_solid(rim)
+    s.cut_solid(disc(X1, 50.0 - WALL, 0.0, 31.0))
+    s.cut_box([X1, 0.0, Z - half_], [400.0, 31.0, Z + half_])
+    s.cut_solid(cone([X1, 30.9, Z], 96.0, [X1, 38.3, Z], 2 * 40.6))             # leaning inwards over the metal's round end
     s.cut_box([X1, 30.0, Z - 40.6], [400.0, 60.0, Z + 40.6])
-    s.cut_solid(disc(X1, 40.6, 30.0, 60.0))
-    hook, keep = disc(X1, 42.0, 36.0, F_FACE + 1.7), pf.Solid()                 # a lip over the face, on the far side of the elbow
-    hook.cut_solid(disc(X1, 40.6, 30.0, F_FACE + 0.2))
-    hook.cut_solid(disc(X1, 36.5, 30.0, 60.0))
-    keep.add_box([200.0, 30.0, Z - 18.0], [290.0, 60.0, Z + 18.0])
-    hook.keep_inside(keep)
-    s.add_solid(hook)
-    x, z = F_BACK_AT
-    inside = block(0.5, F_LOW)
     for side in (1, -1):
-        post = pf.Solid()
-        post.add_cyl([x, F_BACK, Z + side * z], [x, F_RAIL - 0.2, Z + side * z], 9.6)
-        post.keep_inside(inside)
-        s.add_solid(post)
-        s.cut_cyl([x, -100.0, Z + side * z], [x, F_RAIL, Z + side * z], HOLE)
-        s.cut_cyl([x, -100.0, Z + side * z], [x, F_RAIL - 0.2 - SEAT, Z + side * z], HEAD)
-    return {"skin, forearm, back": s}
+        s.cut_solid(pf.prism([[X1, 30.9, Z + side * 48.0], [X1, 30.9, Z + side * 40.5], [X1, 38.4, Z + side * 40.5]], [1.0, 0.0, 0.0], 100.0))
+    s.cut_solid(disc(X1, 40.6, 30.0, 60.0))
+    bed, far = F_POSTS[2][2], F_WIDE - WALL - 0.4
+    ring, keep = disc(X1, far, bed, low + 0.2), pf.Solid()                      # a ring under it that lies in the back shell's edge and closes the ledge: a channel, open to the bed
+    ring.cut_solid(disc(X1, 48.0, 0.0, 20.0))
+    channel, core = disc(X1, far - 2.0, bed - 1.0, low - 2.2), pf.Solid()
+    channel.cut_solid(disc(X1, 50.0, 0.0, 20.0))
+    core.add_box([200.0, 0.0, Z - half_ + 2.4], [X1 - 2.0, 20.0, Z + half_ - 2.4])
+    channel.keep_inside(core)
+    for x, z, *_ in F_POSTS[2:]:                    # what the back shell's elbow end screws into
+        channel.cut_cyl([x, 0.0, Z + z], [x, 20.0, Z + z], 9.0)
+    ring.cut_solid(channel)
+    keep.add_box([200.0, 0.0, Z - half_ + 0.4], [X1, 20.0, Z + half_ - 0.4])
+    ring.keep_inside(keep)
+    s.add_solid(ring)
+    for side in (1, -1):
+        box = lambda to, x0, x1, y0, y1, a, b: to.add_box([x0, y0, Z + side * a], [x1, y1, Z + side * b])
+        box(s, X1 - 1.0, end, bed, low + 2.0, half_ - 2.4, half_ - 0.4)                      # the same along both sides
+        box(s, X1 - 1.0, end, low, low + 2.0, half_ - 2.4, half_ + 1.0)
+        for x in F_RIM_X:                           # pockets round the screws' heads
+            fore_side(x, F_RIM_Y, side).stands(s, (-4.9, 4.9), (-4.9, 4.9), 5.4)
+    for x, z, y, *_ in F_POSTS[2:]:
+        s.cut_cyl([x, y - 1, Z + z], [x, y + 4.4, Z + z], INSERT)
+        s.cut_cyl([x, y - 1, Z + z], [x, y + 5.4, Z + z], HOLE)
+    for side in (1, -1):
+        for x in F_RIM_X:
+            s.cut_cyl([x, F_RIM_Y, Z + side * 35.0], [x, F_RIM_Y, Z + side * 60.0], HOLE)
+            s.cut_cyl([x, F_RIM_Y, Z + side * (F_HALF - 3.4)], [x, F_RIM_Y, Z + side * 60.0], HEAD)
+    return fore_halves("skin, forearm, rim", s)
+
+
+def fore_halves(name, s):
+    out = {}
+    for which, a, b in (("upper", Z + 0.1, 400.0), ("lower", 0.0, Z - 0.1)):
+        piece, keep = pf.Solid(), pf.Solid()
+        keep.add_box([200.0, -20.0, a], [600.0, 200.0, b])
+        piece.add_solid(s)
+        piece.keep_inside(keep)
+        out[f"{name}, {which}"] = piece
+    return out
 
 
 def fore_front():
     middle = [440.0, F_LIP, Z]
     faces = []
-    for side, a in ((1, 34.0), (-1, 28.0)):         # one large face on each edge, where the metal is narrow, and a small bevel after it
-        faces.append(((335.0, F_TOP, Z + side * a), (410.0, F_TOP, Z + side * 48.0), (335.0, 37.4, Z + side * F_HALF)))
+    for side in (1, -1):                            # a face on each edge, where the metal is narrow, as steep as it prints with the large face on the bed, and a small bevel after it
+        faces.append(((335.0, F_TOP, Z + side * 41.5), (410.0, F_TOP, Z + side * 48.0), (335.0, F_TOP - 8.6, Z + side * F_HALF)))
         faces.append(((300.0, F_TOP, Z + side * 48.1), (400.0, F_TOP, Z + side * 48.1), (300.0, F_TOP - 1.4, Z + side * F_HALF)))
 
     def block(by):
@@ -493,13 +595,12 @@ def fore_front():
     s = block(0.0)
     s.cut_solid(block(WALL))
     inside, low = block(0.5), pf.Solid()
-    low.add_box([300.0, 0.0, 0.0], [500.0, F_LIP + 0.6, 400.0])                 # the frame's edge lies there
+    low.add_box([300.0, 0.0, 0.0], [500.0, F_LIP + 0.8, 400.0])                 # the frame's edge lies there
     inside.cut_solid(low)
     for x in F_FRONT_X:                             # pockets for the screws' heads
         for side in (1, -1):
-            a, b = Z + side * (F_HALF - 5.4), Z + side * (F_HALF - 1.0)
             pocket = pf.Solid()
-            pocket.add_cyl([x, F_FRONT_Y, a], [x, F_FRONT_Y, b], 9.8)
+            Wall([x, F_FRONT_Y, Z + side * F_HALF], [0.0, 0.0, float(side)], [0.0, 1.0, 0.0]).stands(pocket, (-4.9, 4.9), (-4.9, 4.9), 5.4)
             pocket.keep_inside(inside)
             s.add_solid(pocket)
             s.cut_cyl([x, F_FRONT_Y, Z + side * 35.0], [x, F_FRONT_Y, Z + side * 60.0], HOLE)
@@ -511,7 +612,7 @@ def fore_front():
         beyond(land, ((xa, 0.0, Z + side * za), (xb, 0.0, Z + side * zb), (xa, 50.0, Z + side * za)), [480.0, 50.0, Z + side * 58.0])
         s.cut_solid(land)
     s.cut_solid(disc(X1, F_ARC, 0.0, 100.0))
-    under, keep = disc(X1, F_STRIP[0] + 0.4, 0.0, F_STRIP[2] + 0.2), pf.Solid()                  # room for the frame's strip
+    under, keep = disc(X1, F_STRIP[0] + 0.4, 0.0, F_STRIP[2] + 0.3), pf.Solid()                  # room for the frame's strip
     keep.add_box([X1, F_FACE - 5.0, Z - F_STRIP[1] - 0.4], [400.0, 100.0, Z + F_STRIP[1] + 0.4])
     under.keep_inside(keep)
     s.cut_solid(under)
@@ -522,11 +623,13 @@ def fore_frame():
     s = pf.Solid()
     for side in (1, -1):
         span = lambda x0, x1, y0, y1, a, b: s.add_box([x0, y0, Z + side * a], [x1, y1, Z + side * b])
-        span(330.0, 436.0, F_RAIL, F_LIP + 0.4, 38.6, F_HALF - WALL - 0.2)      # the rail, inside the back shell's edge
-        span(424.0, 436.0, F_RAIL, 14.0, 35.8, 40.0)
+        out_ = F_HALF - WALL - 0.2
+        span(F_NECK - 2.4, F_FORK - 0.8, F_RAIL[side], F_LIP + 0.4, 38.7, out_)     # the rail, inside the back shell's edge
+        span(F_RIM_X[0] - 5.0, F_NECK - 2.0, F_RIM_Y + 5.5, F_LIP + 0.4, 38.7, out_)     # and on inside the rim, narrower where its screws' heads sit
+        span(F_RIM_X[0] - 5.0, F_NECK - 2.0, F_RIM_Y - 4.0, F_LIP + 0.4, 33.0, F_HALF - 5.8)
         for x in F_FRONT_X:
             span(x - 6.0, x + 6.0, 23.5, 36.9, 31.0, F_HALF - 5.8)
-    arc = disc(X1, F_ARC - 0.4, F_LOW - 2.0, F_STRIP[2])                      # the groove round the elbow, right across the face
+    arc = disc(X1, F_ARC - 0.4, F_LOW - 1.8, F_STRIP[2])                      # the groove round the elbow, right across the face
     arc.cut_solid(disc(X1, F_ELBOW + 0.4, 0.0, 100.0))
     keep = pf.Solid()
     keep.add_box([X1, 0.0, Z - F_HALF + WALL + 0.2], [400.0, 100.0, Z + F_HALF - WALL - 0.2])
@@ -541,32 +644,33 @@ def fore_frame():
     over.add_box([200.0, F_FACE + 0.1, 0.0], [600.0, 200.0, 400.0])
     metal.cut_solid(over)
     s.cut_solid(metal)
-    for side in (1, -1):
-        x, z = F_FOOT_AT
-        s.cut_cyl([x, 0.0, Z + side * z], [x, 20.0, Z + side * z], HOLE)
-        x, z = F_BACK_AT
-        s.cut_cyl([x, 0.0, Z + side * z], [x, F_RAIL + 5.0, Z + side * z], INSERT)
-        s.cut_cyl([x, 0.0, Z + side * z], [x, F_RAIL + 9.0, Z + side * z], HOLE)
-        for x in F_FRONT_X:
-            s.cut_cyl([x, F_FRONT_Y, Z + side * F_HALF], [x, F_FRONT_Y, Z + side * (F_HALF - 11.0)], INSERT)
-            s.cut_cyl([x, F_FRONT_Y, Z + side * F_HALF], [x, F_FRONT_Y, Z + side * (F_HALF - 15.0)], HOLE)
-    out = {}
-    for name, a, b in (("upper", Z + 0.1, 400.0), ("lower", 0.0, Z - 0.1)):
-        piece, keep = pf.Solid(), pf.Solid()
-        keep.add_box([200.0, 0.0, a], [600.0, 200.0, b])
-        piece.add_solid(s)
-        piece.keep_inside(keep)
-        out[f"skin, forearm, frame, {name}"] = piece
-    return out
+    box = lambda x0, x1, y0, y1, a, b: s.add_box([x0, y0, Z + a], [x1, y1, Z + b])
+    face = 12.5                                     # above: past the plug a web goes down to the metal's other level, outside the thin wires' loop, and on to its two feet
+    box(F_FORK - 8.2, F_FORK - 0.8, face - UNDER, 22.0, 44.0, F_HALF - WALL - 0.2)
+    box(F_FORK - 8.2, F_FEET[1][1][0] + 6.0, face - UNDER, face, 44.0, F_HALF - WALL - 0.2)
+    box(F_FORK + 0.6, F_FEET[1][1][0] + 6.0, face - UNDER, face, 36.0, 44.5)
+    box(F_FORK - 10.6, F_FORK - 0.8, face + 10.0 - UNDER, face + 10.0, 26.6, 40.0)                                   # and a tongue inwards, for the back shell's screw
+    face = 22.5                                     # below: one foot, and the same
+    box(F_FORK - 11.5, F_FORK - 0.8, face - UNDER, face, -40.0, -18.6)
+    for x, z, y, *_ in F_POSTS[:2]:                  # its insert is as long as the tongue is thick, 4 mm
+        s.cut_cyl([x, y - 1, Z + z], [x, 23.0, Z + z], INSERT)
+    for side, feet in F_FEET.items():
+        for x, z in feet:
+            s.cut_cyl([x, 0.0, Z + side * z], [x, 30.0, Z + side * z], HOLE)
+        for x, y in [*((x, F_FRONT_Y) for x in F_FRONT_X), *((x, F_RIM_Y) for x in F_RIM_X)]:
+            top_ = F_HALF - 5.8
+            s.cut_cyl([x, y, Z + side * F_HALF], [x, y, Z + side * (top_ - 5.2)], INSERT)
+            s.cut_cyl([x, y, Z + side * F_HALF], [x, y, Z + side * (top_ - 9.2)], HOLE)
+    return fore_halves("skin, forearm, frame", s)
 
 
 def fore_screws():
-    out = []
-    for side in (1, -1):
-        out.append(([F_FOOT_AT[0], F_RAIL, Z + side * F_FOOT_AT[1]], [0.0, 1.0, 0.0]))
-        out.append(([F_BACK_AT[0], F_RAIL - 0.2 - SEAT, Z + side * F_BACK_AT[1]], [0.0, 1.0, 0.0]))
+    out, inwards = [], [0.0, 1.0, 0.0]
+    for side, feet in F_FEET.items():
+        out += [([x, (12.5 if side > 0 else 22.5) - UNDER, Z + side * z], inwards) for x, z in feet]
         out += [([x, F_FRONT_Y, Z + side * (F_HALF - 3.4)], [0.0, 0.0, -float(side)]) for x in F_FRONT_X]
-    return out
+        out += [([x, F_RIM_Y, Z + side * (F_HALF - 3.4)], [0.0, 0.0, -float(side)]) for x in F_RIM_X]
+    return out + [([x, seat, Z + z], inwards) for x, z, _, _, seat in F_POSTS]
 
 
 # ---------------------------------------------------------------- the wrist's first half
@@ -1007,7 +1111,7 @@ def screws():
 
 SECTIONS = {        # what each section's skin is drawn by: the white parts, the dark ones, the screws
     "upper arm": (lambda: {**bands(), **cap(), **body(), **drum()}, frames, screws),
-    "forearm": (lambda: {**fore_front(), **fore_back()}, fore_frame, fore_screws),
+    "forearm": (lambda: {**fore_front(), **fore_back(), **fore_rim()}, fore_frame, fore_screws),
     "wrist 1": (lambda: {**wrist_body(), **wrist_cap()}, wrist_seam, wrist_screws),
     "wrist 2": (tip_shell, dict, list),
     "shoulder": (shoulder_body, dict, list),

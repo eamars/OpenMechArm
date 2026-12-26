@@ -57,6 +57,18 @@ on = "J3"
 colour = "white"
 
 [[piece]]
+name = "skin, forearm, rim, upper"
+step = "skin/forearm-rim-upper"
+on = "J3"
+colour = "white"
+
+[[piece]]
+name = "skin, forearm, rim, lower"
+step = "skin/forearm-rim-lower"
+on = "J3"
+colour = "white"
+
+[[piece]]
 name = "skin, forearm, frame, upper"
 step = "skin/forearm-frame-upper"
 on = "J3"
