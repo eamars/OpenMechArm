@@ -282,7 +282,6 @@ calls = ["J1", "J2", "J3"]
 socket = "CAN"
 turns = 6                   # twisted, in every 100 mm of its length, as every pair here: 5 to 7 anywhere, and the two wires touch all along
 from = "control board"      # behind the arm on the base plate
-before = 100.0              # mm of wire on the bench, instead of the way to the power box
 ends = ["120 Ω on the control board", "a plug with 120 Ω and a fuse in J3's free CAN socket"]
 plugs = ["GH 1.25"]
 [[line]]
@@ -295,7 +294,6 @@ calls = ["J4", "J5", "J6"]
 socket = "CAN"
 turns = 6
 from = "control board"
-before = 100.0
 ends = ["120 Ω on the control board", "a plug with 120 Ω and a fuse in J6's free CAN socket"]
 plugs = ["GH 1.25"]
 [[line]]
@@ -307,7 +305,6 @@ through = ["bench", "J1", "J2", "J3"]
 boards = { J1 = "T board, base, room for its plugs", J2 = "T board, shoulder, room for its plugs", J3 = "T board, elbow, room for its plugs" }
 turns = 6
 from = "control board"
-before = 100.0
 ends = ["120 Ω on the control board", "120 Ω on the forearm board"]
 plugs = ["GH 1.25"]
 [[line]]
@@ -401,7 +398,6 @@ through = ["bench", "J1", "J2", "J3"]
 whole = true
 turns = 6
 from = "plug behind the base"
-before = 100.0
 [[line]]
 name = "wrist camera's 5 V, to the forearm"
 unless = "cable with a screen"
@@ -417,7 +413,6 @@ fuse = "camera"
 steady = 0.2
 peak = 0.2
 from = "plug behind the base"
-before = 100.0
 plugs = ["Micro-Fit 3.0", "Micro-Fit 3.0"]
 [[line]]
 name = "wrist USB, sleeve as far as the forearm"   # over the pair and the 5 V, in the same way
@@ -441,7 +436,6 @@ through = ["bench", "J1", "J2", "J3"]
 whole = true
 sheathed = true
 from = "Jetson"
-before = 300.0
 [[line]]
 name = "wrist USB, to the camera"    # the same pair on: a whole cable does not fit J4 and J5
 side = "control"
@@ -507,7 +501,6 @@ through = ["bench", "J1"]
 whole = true
 turns = 6
 from = "plug behind the base"
-before = 100.0
 to = "shoulder camera, open side"
 along = ["wires, to both shoulder cameras", "wires, to the shoulder camera, open side"]
 [[line]]
@@ -521,7 +514,6 @@ through = ["bench", "J1"]
 whole = true
 turns = 6
 from = "plug behind the base"
-before = 100.0
 to = "shoulder camera, upper arm's side"
 along = ["wires, to both shoulder cameras", "wires, to the shoulder camera, upper arm's side"]
 [[line]]
@@ -539,7 +531,6 @@ fuse = "camera"
 steady = 0.2
 peak = 0.2
 from = "plug behind the base"
-before = 100.0
 plugs = ["Micro-Fit 3.0", "ZH 1.5"]
 to = "shoulder camera, open side"
 along = ["wires, to both shoulder cameras", "wires, to the shoulder camera, open side"]
@@ -558,7 +549,6 @@ fuse = "camera"
 steady = 0.2
 peak = 0.2
 from = "plug behind the base"
-before = 100.0
 plugs = ["Micro-Fit 3.0", "ZH 1.5"]
 to = "shoulder camera, upper arm's side"
 along = ["wires, to both shoulder cameras", "wires, to the shoulder camera, upper arm's side"]
@@ -583,7 +573,6 @@ through = ["bench", "J1"]
 whole = true
 sheathed = true
 from = "Jetson"
-before = 300.0
 
 # ---- how they are laid: with each joint at this angle, the middle of its travel, so that they wind up as far each way; and with
 # this much slack between the two holds of each bore, mm

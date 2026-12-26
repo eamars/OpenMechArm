@@ -100,8 +100,20 @@ def ways(n):
         if n.startswith("wrist camera's") and n.endswith("to the forearm"):
             thin = WIRES["wires, thin, to the camera plugs, wrist"]["points"]
             w = [w[0], *[(np.array(q, float), "bench", True) for q in thin[::-1]], *w[near(w, (-54, -84, 18.5)):]]
-        out.append(w)
+        out.append(to_the_plug(w, H.harness()[n]["ends"][1]))
     return out
+
+
+def to_the_plug(way, end):
+    """A camera's cable goes on to the plug, where the wire that is drawn there ends. The manual's way leaves that wire at the camera's mount, for the camera's middle."""
+    if "camera" not in end or end.startswith("plug"): return way
+    last, middle, tips = way[-2][0], way[-1][0], []
+    for w in WIRES.values():
+        points = np.array(w["points"], float); a, e = points[:-1], np.diff(points, axis=0)
+        on = a + np.clip(((last - a) * e).sum(1) / np.maximum((e * e).sum(1), 1e-9), 0, 1)[:, None] * e
+        if np.linalg.norm(on - last, axis=1).min() < 2: tips += [points[0], points[-1]]
+    tip = min(tips, key=lambda q: np.linalg.norm(q - middle))
+    return way if np.linalg.norm(tip - last) < 2 else [*way[:-1], (tip, way[-1][1], False), way[-1]]
 
 
 @lru_cache
@@ -120,7 +132,7 @@ def ropes():
             sets = [(KINDS[k]["outside"], KINDS[k]["outside"], KINDS[k]["skin"], wires[j * len(wires) // len(of):(j + 1) * len(wires) // len(of)] or wires) for j, k in enumerate(thick)]
             if own: sets.append((CAMERA, CAMERA, "USB", c["wires"]))
             elif thin: d = KINDS[thin[0]]["outside"]; sets.append((d * (1 if len(thin) == 1 else math.sqrt(len(thin) / .75)), d, KINDS[thin[0]]["skin"], wires[len(thick):] or wires))
-            for d, wire, skin, mine in sets: out.append(dict(cable=n, d=d, wire=wire, skin=skin, wires=mine, way=[(np.array(p, float), on, many) for p, on, many in way], ends=c["ends"]))
+            for d, wire, skin, mine in sets: out.append(dict(cable=n, d=d, wire=wire, skin=skin, turns=line.get("turns", 0) if line else 0, wires=mine, way=[(np.array(p, float), on, many) for p, on, many in way], ends=c["ends"]))
     for k, s in enumerate(out): s["i"] = k; begin(s)
     return out
 
@@ -167,7 +179,7 @@ def drawn_way(points):
 
 
 # ---------------------------------------------------------------- the parts, as a field of distances
-SKIP = ("cable tie", ", room for", "tool plate", "gripper", "hotend", "powder", "power box", "filament", "controller", "fixed camera", "emergency", "hold-to-run", "earth lug", "contact block, room", ", ties", "cable tie's head")
+SKIP = ("cable tie", ", room for", "tool plate", "gripper", "hotend", "powder", "power box", "filament", "controller", "fixed camera", "emergency", "hold-to-run", "earth lug", "contact block, room", ", ties", ", the other way")          # of the two places kept for a camera's plug only one is used
 def things():
     out = [(n, s, None) for n, s in solids.parts().items()] + [(n, s, None) for n, j in solids.joints().items() for g in solids.joint_shapes(j).values() for s in g]
     for s, pieces in solids.bought(("boards", "wired camera")):
@@ -568,10 +580,23 @@ def tight(L):
     return np.array([r["tight"] < BENDS[r["s"]["skin"]][1] * 1.02 for r in judge(points(L))[0]])
 
 
-def allowance(s):
-    """mm that a wire is cut longer than it is drawn: its two ends, and what lies between the edge of the picture and the power box."""
+def to_cut(s, long):
+    """mm that this rope's wires are cut to when it is drawn so long: a wire that is twisted goes round, then come its two ends, and what lies between the edge of the picture and the power box."""
     text = wiring.load(); loose = lambda e, held: held < 0 or any(k in e for k in ("camera", "contact block", "converter"))
-    return sum(text["tails"] if loose(e, h) else text["spare"] for e, h in zip(s["ends"], s["held"])) + (wiring.BENCH_TAIL - H.OUTSIDE if s["ends"][0] == "power box" else 0.0)
+    ends = sum(text["tails"] if loose(e, h) else text["spare"] for e, h in zip(s["ends"], s["held"]))
+    return (long + (wiring.BENCH_TAIL - H.OUTSIDE if s["ends"][0] == "power box" else 0.0)) * math.hypot(1, math.pi * s["wire"] * s["turns"] / 100) + ends
+
+
+def write(lines):
+    """laid.json, from every rope's points."""
+    out = {}
+    for s, p in zip(ropes(), lines):
+        y = curve(p)[0]; long = float(np.linalg.norm(np.diff(y, axis=0), axis=1).sum())
+        one = out.setdefault(s["cable"], dict(cut=0, **({"not final": NOT_FINAL[s["cable"]]} if s["cable"] in NOT_FINAL else {}), wires=[]))
+        one["cut"] = max(one["cut"], math.ceil(to_cut(s, long) / 10) * 10)
+        one["wires"].append(dict(thick=round(s["d"], 2), way=p.tolist()))
+    text = json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace('},"', '},\n"')
+    (HERE / "laid.json").write_text(text + "\n", encoding="utf-8", newline="\n"); return out
 
 
 if __name__ == "__main__":
@@ -580,12 +605,5 @@ if __name__ == "__main__":
     clear(); L = lay(900); want = 1.03 * np.array(lengths(L)) + 5
     for more in range(3):               # each takes up its slack, 3 % and 5 mm; what still bends too tightly has a little more
         want = want + 7 * tight(L); L = lay(500, begun=L["x"], longer=want, say=None, give=more == 2)
-    out = {}
-    for s, p in zip(ropes(), points(L)):
-        y = curve(p)[0]; long = float(np.linalg.norm(np.diff(y, axis=0), axis=1).sum())
-        one = out.setdefault(s["cable"], dict(cut=0, **({"not final": NOT_FINAL[s["cable"]]} if s["cable"] in NOT_FINAL else {}), wires=[]))
-        one["cut"] = max(one["cut"], math.ceil((long + allowance(s)) / 10) * 10)
-        one["wires"].append(dict(thick=round(s["d"], 2), way=p.tolist()))
-    text = json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace('},"', '},\n"')
-    (HERE / "laid.json").write_text(text + "\n", encoding="utf-8", newline="\n")
+    out = write(points(L))
     print(f"{len(out)} cables, {len(ropes())} ropes: laid.json, {time.time() - t:.0f} s")

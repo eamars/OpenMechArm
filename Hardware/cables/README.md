@@ -16,7 +16,7 @@ After a part, a plug or a way has changed: `lay.py`, `draw.py`, `check.py`.
 
 Each wire is a rope between its two pins. It leaves a plug straight, a lug along its barrel, and lies flat on the board beside a soldered hole. In between it lies in its strand and goes through the holds beside the joints. It keeps off the parts and off the other wires. Thick wires lie singly. A pair or four of thin ones, which are twisted, is one round.
 
-It is 3 % and 5 mm longer than its taut way, and that slack is drawn where it lies. The length to cut is the drawn length, the two ends (`spare` and `tails` in [`arm/wiring.toml`](../../arm/wiring.toml)), and up to the next 10 mm.
+It is 3 % and 5 mm longer than its taut way, and that slack is drawn where it lies. The length to cut is the drawn length, 1 % more for a twisted pair, the two ends (`spare` and `tails` in [`arm/wiring.toml`](../../arm/wiring.toml)), and up to the next 10 mm. `arm/wiring.py list` and the parts list take it from here.
 
 ## How tightly it may bend
 
@@ -27,6 +27,10 @@ The figures are the radius of the wire's middle line in times its own thickness.
 | Silicone, 16 to 20 AWG | 6 (Lapp, ÖLFLEX HEAT 180 SiF, laid for good) | 3 |
 | Teflon, 28 AWG | 10 (Alpha Wire 5852) | 3 |
 | A camera's own USB cable | 5 (Lynxeo, USB 2.0 of 3.5 mm, laid for good) | 5 |
+
+**Only the cameras' own USB cables are held to a maker's figure.** The silicone and Teflon wires are held to the least alone: 3 times is the limit below which no harness may go, not good practice. `lay.py` aims for the maker's figure and gives way where there is no room, mostly within 60 mm of a wire's end; `check.py` prints how much of each wire lies tighter than its maker asks. It is about a fifth of the silicone wire's length.
+
+**Where a wire turns with a joint,** between that joint's two holds, the check also reckons how many full swings its finest strands last with the bends it has there: 5,000 at least, by the sum in `arm/wiring.py`, which is good to a factor of ten.
 
 The least for single wires is that of NASA-STD-8739.4A, table 7-1, for a harness of wires of 10 AWG or thinner. The makers' figures are for other makers' wire of the same kind: the shops that sell ours give none.
 

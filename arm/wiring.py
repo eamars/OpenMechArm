@@ -14,10 +14,12 @@ What each cable joins, and what a plug does in a wrong socket: arm/cables.py.
 
 from __future__ import annotations
 
+import json
 import math
 import re
 import sys
 import tomllib
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -37,7 +39,7 @@ ROOM, CLAMPS, SKINS = 60.0, 95.0, 180.0     # °C: under a warm cover (EYOU's li
                                             # until a fuse blows (both take 200)
 COOLS = 1e-5                        # W/mm²·K from a bundle to still air (assumed)
 TURNS, SLACK = 4, 5.0                # turns in 100 mm, at least, for a twisted pair (assumed); more slack than this bunches up in a bore
-BENDS = 2.5                         # a wire bends no tighter than this many times its thickness
+BENDS = 2.5                         # a drawn run bends no tighter than this many times a wire's thickness. The wires as they lie are held to [bend] in wiring.toml, by Hardware/cables/check.py
 WANTED = 5000                       # full swings, stop to stop and back: 14 a day for a year. Our jobs turn no joint through more than
                                     # half its travel, which lasts five to ten times as long
 SOFT_COPPER = (3.5 * 220 / 115000, 1.2 ** .6)      # Manson's rule for fatigue: strength over stiffness, and how far it draws out
@@ -469,54 +471,36 @@ def beside_a_hold(text, every, names, folder=HERE):
                     for table in ("enters", "leaves") for n, ways in text[table].items() for x, many in ways.items() for who in many if (table, n, x, who) not in used]
 
 
+@lru_cache
+def laid():
+    """{line: [mm to cut, one for each of its cables]}, from the cables as they lie in the arm: Hardware/cables/. 0 for one that is not laid."""
+    cut = json.loads((HERE.parent / "Hardware" / "cables" / "laid.json").read_text(encoding="utf-8")); out = {}
+    for c in tomllib.loads((HERE / "cables.toml").read_text(encoding="utf-8"))["cable"]:
+        if "line" in c: out.setdefault(c["line"], []).append(cut.get(c["name"], {"cut": 0})["cut"])
+    return out
+
+
 def pieces(w, text, items):
-    """The wires to cut for one line: [(from, to, mm)]. Where the place of an end is drawn, the way from there is counted square, along the arm's three axes. A wire that goes on from a joint
-    goes into that joint's hold by its way in `enters`; one that arrives leaves the bundle before the next hold."""
-    import bought
-    names, ways, way = {s["name"]: s for s in bought.shapes(("wired camera", "boards"))}, runs(items), w.get("through", [])
-    if "taps" in w:
-        return [(w.get("from", f"T at {j}"), j, length([names[f"wires, tap to {j}"]]) + 2 * text["tails"]) for j in w["feeds"]]
-    every = [s for n in STRETCHES for s in ways.get(n, [])]
+    """The wires to cut for one line: [(from, to, mm)]. Each is as long as its cable is laid; only a sleeve is reckoned here."""
+    way = w.get("through", [])
+    if w.get("on_board"):
+        return []
     if "between_holds" in w:
+        import bought
+        names, ways = {s["name"]: s for s in bought.shapes(("wired camera", "boards"))}, runs(items); every = [s for n in STRETCHES for s in ways.get(n, [])]
         return [(a, b, free_way(every, names[a], names[b], reach_of(n))[0] - SHORT) for n in way for a, b in [text["bore"][n]]]
-    if "to_its_lug" in w:
-        plugs, lugs = ({s["on"]: s for s in items if match(s["name"])} for match in (lambda n: re.fullmatch(r"J\d plug, CAN", n), lambda n: n.startswith("earth lug, ")))
-        return [(s["name"][:2], lugs[on]["name"], float(np.abs(np.subtract(s["at"], lugs[on]["at"])).sum()) + text["tails"]) for on, s in plugs.items()]
-    beyond = sum(length([names[n]]) if "points" in names[n] else max(names[n]["size"]) for n in w.get("along", []))
     if "over" in w:                                         # it ends before the clamp behind the base, from where on the wires are drawn
         return [(w["from"], w["to"], BENCH_TAIL)]
-    if not way and "along" in w:                            # passes no joint: along its own drawn way on the base plate
-        return [(w["from"], w["to"], w.get("before", BENCH_TAIL) + beyond + 2 * text["tails"])]
-    walk = track(every)
-    grip = {n: [held(walk, names[h], reach_of(n)) for h in pair] for n, pair in text["bore"].items()}
-    begins, ends = ({n: f(s for s, _, _, m in walk if m == n) for n in STRETCHES if n in ways} for f in (min, max))
-
-    def cut(name, first, end, last):
-        a = place_of(w, name, STRETCHES[STRETCHES.index(first) - 1], names, True) if first != "bench" else None
-        drawn = [names[x] for x, who in text["enters"].get(first, {}).items() if w["name"] in who and x in names]
-        if drawn:
-            s = nearest(walk, drawn[0]["points"][-1])[0]
-            mm = max(length([d]) for d in drawn) + (0 if a is None else min(np.abs(a - d["points"][0]).sum() for d in drawn)) + text["spare"]
-        elif a is None:
-            s, mm = begins[first], text["tails"] + (w.get("before", BENCH_TAIL) if first == "bench" else 0)
-        else:
-            s = min(nearest(walk, a)[0], min(grip[first][0]))
-            mm = np.abs(a - next(p for q, p, _, _ in walk if q == s)).sum() + text["spare"]
-        b = place_of(w, end, last, names, False)
-        if b is None:
-            return name, end, mm + ends[last] - s + text["tails"]
-        through = passes(w, first, end, last)
-        out = [names[x] for x, who in text["leaves"].get(through[-1] if through else "", {}).items() if w["name"] in who and x in names]
-        if out:
-            return name, end, mm + nearest(walk, out[0]["points"][0])[0] - s + length(out[:1]) + np.abs(b - out[0]["points"][-1]).sum() + text["spare"]
-        low = max(grip[through[-1]][1]) if through else s
-        high = min(grip["J1" if last == "bench" else last if last == end else f"J{int(last[1]) + 1}"][0])
-        return name, end, mm + min(q - s + np.abs(p - b).sum() for q, p, _, _ in walk if low <= q <= max(high, low + 1)) + text["spare"]
-
-    out = [cut(*c) for c in cuts(w)]
-    if "along" in w:
-        out[-1] = (out[-1][0], w["to"], out[-1][2] + beyond)
-    return out
+    if "taps" in w:
+        ends = [(w.get("from", f"T at {j}"), j) for j in w["feeds"]]
+    elif "to_its_lug" in w:
+        plugs, lugs = ({s["on"]: s["name"] for s in items if match(s["name"])} for match in (lambda n: re.fullmatch(r"J\d plug, CAN", n), lambda n: n.startswith("earth lug, ")))
+        ends = [(n[:2], lugs[on]) for on, n in plugs.items()]
+    else:
+        ends = [(a, b) for a, _, b, _ in cuts(w)] or [(w["from"], None)]
+        ends[-1] = ends[-1][0], w.get("to", ends[-1][1])
+    mm = laid().get(w["name"], [])
+    return [(a, b, mm[i] if i < len(mm) else 0) for i, (a, b) in enumerate(ends)]
 
 
 def table(fitted=()):
@@ -529,7 +513,7 @@ def table(fitted=()):
             continue
         for i, (a, b, mm) in enumerate(pieces(w, text, items)):
             head = (w["name"], w["kind"], w["count"], w.get("fuse", "-")) if i == 0 else ("", "", "", "")
-            print(f"{head[0]:<41}{head[1]:<16}{head[2]:>3}  {head[3]:<13}{a:<34}{b:<37}{math.floor(mm) if 'between_holds' in w else math.ceil(mm / 10) * 10:>5.0f} mm" + (f"   twisted in pairs, {w['turns']} turns in 100 mm" if i == 0 and "turns" in w else ""))
+            print(f"{head[0]:<41}{head[1]:<16}{head[2]:>3}  {head[3]:<13}{a:<34}{b:<37}{math.floor(mm):>5} mm" + (f"   twisted in pairs, {w['turns']} turns in 100 mm" if i == 0 and "turns" in w else ""))
 
 
 def main() -> int:
