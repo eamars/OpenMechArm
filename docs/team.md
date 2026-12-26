@@ -94,6 +94,7 @@ Which files are whose is in `AGENTS.md`. Here is what each area delivers and how
 - **Delivers:** every part as a drawing script and a STEP file; the arm as data in `arm/`; the simulator and the jobs in it; the room each board and wire may fill, before these are designed; strength, travel and hard stops.
 - **Proves it with:** the checks in `check.py` that read `CAD/`, `sim/`, `arm/` and `toolpath/`, apart from those named under the other areas. `CAD/trials/plant.py` plants mistakes to see whether those checks notice.
 - **Uses:** the drawing scripts, which need no CAD program; MuJoCo; Fusion only to bring the owner's own model up to date.
+- **The owner's model in Fusion follows the arm:** it is made again from the STEP files whenever a change to the metal or the skin has landed and its checks pass, and the report of that change says that it was done, or why not yet. The owner opens that model to follow the work, so an old one shows them an arm that no longer exists.
 - **Owes the others:** the room a board may fill, before the board is laid out; and word when a part's metal has stopped changing.
 
 ### Making and assembly
