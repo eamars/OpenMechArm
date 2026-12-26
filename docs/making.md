@@ -78,7 +78,7 @@ Approved by the master coordinator for the owner, who may change any of them. Mi
 | | 2. Over the back: where J6 goes in | Vice, on the sides of the plate for J6. It lies on that plate's milled front | mill 20, standing 98 mm out | 1 | yes |
 | | 3. Over the front: J6's screws, the opening | Vice, on the plate for J5 and the stock under it | mill 20, 10; drill 3.8, 3.4; ream 4 | 5 | yes |
 | | 4. Over the underside: the seat on J5, the zero pin's slot | Vice, on the straight sides of the plate for J5. It lies on that plate's milled upper face | mill 20, 10, 3 | 5 | yes |
-| **Tool holder, plate,** 165 x 124 x 30 | 1. Over the upper side: the studs, the tool's place, the holes, the outline | Vice, on the block's lowest 3 mm | mill 20, 10; drill 9; bevel | 15 | yes |
+| **Tool holder, plate,** 165 x 124 x 30 | 1. Over the upper side: the studs, the tool's place, the holes, the outline | Vice, on the block's lowest 3 mm | mill 20, 10; drill 9; bevel | 14 | yes |
 | | 2. Over the underside: flat | Vice, on the straight sides at its closed end, so that it does not press the two arms together. It lies on its milled upper side | mill 20 | 4 | yes |
 | **Tool holder, foot,** 177 x 68 x 12 | 1. Over the underside: holes, then the outline | On a board on the table. Four straps, then its own two bench holes | mill 20, 10; drill 9 | 2 | yes |
 | **Lock ring,** 120 x 94 x 3, steel | 1. Over the back: the openings, then the ramps and the outline | On an aluminium plate. Four straps, then three M6 screws with washers through its own spring slots | mill 20, 10, 6, 4 | 86 | yes |
@@ -86,15 +86,22 @@ Approved by the master coordinator for the owner, who may change any of them. Mi
 | | 2. Over the back: the seat on J6, the room for the lock ring, the three posts | Soft jaws bored to the rim's 82 mm, 4.9 mm high on it. It lies on its milled front | mill 20, 10, 4 | 28 | yes |
 | **Tool plate,** 98 x 98 x 8 | 1. Over the back: the middle, the balls' seats, the pockets for the gripper motor's screws, all holes, then the outline | On an aluminium plate. Four straps, then three M3 screws through its own M4 threads | mill 10, 6, 4; drill 5, 3.4, 3.3, 2.5; tap M6, M4, M3; cone 90° | 21 | yes |
 
-Fifteen parts, 28 clampings, 443 minutes of cutting.
+Fifteen parts, 28 clampings, 442 minutes of cutting.
 
-Ten of them are as they are drawn now (2026-12-27). Five go through again as soon as their shape is settled: both wrist brackets and the tool flange, where the laid cables may need more room; the switch bridge, which gets a guide in the flange; and the plate of the tool holder, whose studs may become a little shorter. Their minutes here are those of the shape before. When a part's metal changes, `python CAD/cam.py check` calls it out of date.
+Eleven of them pass as they are drawn now (2026-12-27). Four are cut again when their shape is settled:
+
+- **Wrist bracket 1:** two of its spare threads stand so close to the plate for J5 that the usual drill chuck scrapes along it. With 1 mm more room it passes.
+- **Wrist bracket 2:** a wider bevel at its middle bore, if the wires need it.
+- **Tool flange:** its three rests become 2 mm shorter, and it gets a guide for the switch bridge.
+- **Switch bridge:** its new shape, guided in the flange.
+
+The minutes of the last three are those of the shape before. When a part's metal changes, `python CAD/cam.py check` calls it out of date.
 
 A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only metal that is cut away later.
 
 ## What it shows, part by part
 
-**All of them can be made as drawn,** but for a crumb of 4 mm³ on the shoulder bracket. No clamping can be saved without giving something else up.
+**All of them can be made as drawn,** but for the two threads of wrist bracket 1 above and a crumb of 4 mm³ on the shoulder bracket. No clamping can be saved without giving something else up.
 
 | Part | What it shows | What would help |
 |---|---|---|
