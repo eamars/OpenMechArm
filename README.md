@@ -8,6 +8,8 @@ An open 6-axis robot arm for AI research and for small jobs on a bench. It is bu
 
 Dark: metal and joints, and behind the base the computer as plain blocks. Red and yellow: wires and what holds them. Green: boards. Blue: cameras, as mock-ups. Orange: the hard stops' rubber rings, plugs and the room they need. The printed skin is left out of this picture.
 
+**How it is designed is half of the project.** A team of agents works on the arm side by side, one coordinator each for mechanical design, making and assembly, electronics and software, under a master coordinator who answers to the owner. A change in one discipline goes round the others, again and again: a part that is redrawn is cut again in simulation, gets its step in the assembly manual again, its wires laid again and its place in the simulator again, and every result is looked at a second time by somebody who did not make it. [`docs/team.md`](docs/team.md) says how that works and how to start such a team.
+
 ## What it does
 
 All of this runs in the simulator, with 2 kg on the flange unless it says otherwise.
