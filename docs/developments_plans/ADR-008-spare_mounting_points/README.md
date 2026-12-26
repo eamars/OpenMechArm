@@ -1,6 +1,6 @@
 # ADR-008: spare mounting points in the metal
 
-**Status:** decided, 2026-12-26, by the master coordinator for the owner, who reviews it: the rule as proposed. The 40 places are final only when making and assembly has held each one against the order of assembly (owner, 2026-12-26): one that fails is moved or left out. No part is changed yet, and the one pass over the metal waits for that review. **Closed** when the threads are drawn on the parts below and have been through CAM with them.
+**Status:** decided, 2026-12-26, by the master coordinator for the owner, who reviews it: the rule as proposed. Making and assembly has held each of the 40 places first proposed against the finished arm (owner, 2026-12-26): 34 stay and six are left out, see "What the review left out". No part is changed yet: they are drawn in one pass over the metal, with the threads the skin needs. **Closed** when the threads are drawn on the parts below and have been through CAM with them.
 
 **What started it (owner, 2026-12-26):** "A good design practise is to add some backup mounting points in case something went wrong, or we are planning to run upgrades in the future [...]. With some spare features we should at least be able to 3d print some fixtures before the new parts arrives."
 
@@ -9,17 +9,17 @@
 **One rule for every part: M3 threads, 38 mm apart.** A printed fixture with two holes at that distance fits the base plate, both bars and the wrist. It is also what our T board has between its own two holes, so that board can go straight onto any such pair.
 
 - **The screw** is the one the arm uses everywhere for printed parts: M3 x 10, through 4 mm of plastic, 6 mm into the metal.
-- **40 new threads** on four parts. Free today are 23: 13 in the upper arm's two rows, which were drawn with this in mind; six at the base plate's corners, 36 mm apart for a camera's post; three on the forearm for the skin; one on the tool flange. Along the upper arm's rows a thread comes every 19 mm, so every second one fits the rule.
+- **34 new threads** on four parts. 17 of those drawn today are free and can be reached with the arm together: 11 in the upper arm's two rows, which were drawn with this in mind; four at the base plate's corners, 36 mm apart for a camera's post; two on the forearm for the skin. Six more are free but covered: two under the control board, two under the elbow's T board, one under the forearm's earth wire, and the tool flange's while a tool is on. Along the upper arm's rows a thread comes every 19 mm, so every second one fits the rule.
 
 ![The base plate and the two bars with the pattern](spare-mounting-points.png)
 
 | Part | New | Where | What could hang there | Room above it |
 |---|---|---|---|---|
-| **Base plate** | 28 | a band along three sides, 38 mm in both directions | a board that has to move, cable clamps, the base's skin, a camera, a sensor | open |
-| **Upper arm,** outer face | none | the two rows are there, 13 threads free | a board, a wire clamp, the skin | open |
-| **Forearm,** towards the upper arm | 6 | three on each arm of the fork | the skin's other half, a light | open; one of the six has only 4.5 mm in the last degrees of folding |
-| **Forearm,** the wires' side | 2 | beside the three that wait for the skin | the skin, a clamp | open |
-| **Wrist bracket 1,** front | 2 | beside the wires' strap | something flat: a clamp, a light | 9 mm, then wrist bracket 2 passes |
+| **Base plate** | 25 | a band along three sides, 38 mm in both directions | a board that has to move, cable clamps, the base's skin, a camera, a sensor | open; over two of them the touch probe's holder, 84 mm up |
+| **Upper arm,** outer face | none | the two rows are there, 11 threads free | a board, a wire clamp, the skin | open |
+| **Forearm,** towards the upper arm | 4 | two on each arm of the fork | the skin's other half, a light | open; one of the four has only 4.5 mm in the last two degrees of folding |
+| **Forearm,** the wires' side | 1 | beside the three that wait for the skin | the skin, a clamp | open |
+| **Wrist bracket 1,** front | 2 | beside the wires' strap | something flat: a clamp, a light | 9 mm, then wrist bracket 2 passes. The wires to J5 run between the two, 2.4 high. A key gets there with J5 turned 45° away, and only by its short arm |
 | **Wrist bracket 2,** underneath | 2 | at the end below J6 | the skin, a light | open |
 
 "Room above it" is measured on the drawn parts, through the whole travel of the joints on both sides of the part.
@@ -51,7 +51,7 @@
 | Forearm | 8.9 | 9.2, the difference is the sum's own scatter |
 
   Two is asked. The base plate was not bent: it lies on the bench, and the band is outside the four posts that carry the arm.
-- **Time:** about 10 seconds a thread, 7 minutes for all 40, and some 6 USD if a machine hour costs 60 (making's estimate; no shop publishes a rate). No shop was found that charges from a certain number of holes on.
+- **Time:** about 10 seconds a thread, 6 minutes for all 34, and some 5 USD if a machine hour costs 60 (making's estimate; no shop publishes a rate). No shop was found that charges from a certain number of holes on.
 - **Clampings:** none more. In five of the six places the M3 drill and tap are in the machine already; wrist bracket 2's two threads go right through its 9 mm, from the side where the tap is. Only the forearm's side towards the upper arm has nothing drilled today: three more tools there, half a minute.
 
 ## The other ways
@@ -59,12 +59,23 @@
 | | New threads | For | Against |
 |---|---|---|---|
 | **Leave it** | 0 | nothing to change | on the forearm, the wrist and most of the base plate a mistake waits weeks for a new part |
-| **The rule above** (decided) | 40 | one distance to remember, on every face where a fixture has room | the parts it touches go through CAM again, which they do anyway with the shoulder's motor and the yoke |
+| **The rule above** (decided) | 34 | one distance to remember, on every face where a fixture has room | the parts it touches go through CAM again, which they do anyway with the shoulder's motor and the yoke |
 | **A thread every 19 mm on every free face** | some 200 | a fixture fits anywhere | half an hour of tapping, and most of them on faces where nothing taller than 4 to 8 mm has room |
 
-## What follows
+## What the review left out
 
-What the review asks of each: a key reaches it with the arm together, nothing lies over it, a fixture has room beside it, and it is said which piece of the skin comes off for it.
+Asked of each place on the finished arm: nothing lies over it, a screw and its key get there, and it has a partner 38 mm away with room between the two for a bar 48 x 10 mm.
+
+| Left out | Why |
+|---|---|
+| Base plate, x -97, y -133 and -95 | the camera plugs' plate lies over them |
+| Base plate, x -21, y 133 | under the foot of a low camera's post |
+| Forearm towards the upper arm, x 449, both | 19 mm from their neighbours, so without a partner |
+| Forearm, the wires' side, x 468, z 151 | the earth lug sits between it and its partner |
+
+Two on the base plate, x -97 and -59, y 133, stay because a camera's thin wire now runs along the plate's edge instead of over them. **When the threads are drawn, the review runs again.** Which piece of the skin has to come off for a thread is said where the skin's pieces are.
+
+## What follows
 
 1. The threads go into `CAD/mounts.py` as spares, in one pass with those the skin needs and with what changes anyway for the shoulder's motor and the camera yoke. The drawings, the drawing notes and the checks follow from there.
 2. Making runs the changed parts through CAM once.

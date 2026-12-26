@@ -185,6 +185,13 @@ new = '"base to bench" = { nm = 6,'
 says = "base, sliding round on the bench"
 [[mistake]]
 check = "CAD/fit.py"
+what = "wires over a bench screw that is tightened again after the first weeks"
+file = "arm/bought.toml"
+old = "[-83.0, -84.0, 18.5], [-54.0, -84.0, 18.5]"
+new = "[-83.0, -70.0, 18.5], [-54.0, -70.0, 18.5]"
+says = "base to bench, tightened again on the finished arm: no key reaches it"
+[[mistake]]
+check = "CAD/fit.py"
 what = "a thing that no step fits"
 file = "arm/order.toml"
 old = '"power box", '

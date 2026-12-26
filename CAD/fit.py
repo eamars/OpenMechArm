@@ -9,6 +9,7 @@ Run:  python CAD/fit.py          (well under a minute)
              strip under the bench or in the mast
   covers     a printed cover's screw holds the cover and nothing else: where it passes a metal part, that part's hole is wider than a screw's
   seats      every part is centred by the ground seats of the joints it touches, not by their end caps; the two bars by a plug that fits both bores
+  again      what is tightened once more after the first weeks (screws.AGAIN) is still reached by a key then, on the finished arm
   gaps       how wide the gap is at each turning joint's edge, where a finger could go
   mounts     what stands on the metal is bolted to it: every hole of mounts.py is drawn, with metal round it, a tap gets to it, the
              thing it is for covers it, a key gets to its screw, enough of the screw is in metal and its end meets nothing; and nothing
@@ -31,9 +32,10 @@ import looked
 import mounts
 import order
 import solids
-from screws import HOLDERS, SCREWS, SHORT, WASHER
+from screws import AGAIN, HEAD_HIGH, HOLDERS, SCREWS, SHORT, WASHER
 
 KEY_LONG = 90.0             # an ordinary hex key's long arm with the hand on it
+KEY_ARM = {5.5: 56.0, 13.0: 90.0}   # mm, that arm by the screw's head: M3's key is 2.5 mm, M8's 6 (ISO 2936)
 TAP = (28.0, 16.0)          # how far an ordinary short tap (M3: 56 mm in all) stands out of its hole, and the room its holder takes behind that
 IN_METAL = 1.5              # a screw goes at least this many of its diameters into metal
 IN_STEEL = 1.0              # and into a steel strip
@@ -90,9 +92,14 @@ def everything():
 
 
 def in_the_way(thing=None, screws=None, before=False):
-    """What is already fitted then, by arm/order.toml: [(name, solid, box)]. Of the options only those that can be on with the thing."""
+    """What is already fitted then, by arm/order.toml: [(name, solid, box)]. Of the options only those that can be on with the thing.
+    Without a thing and without screws: the finished arm with its boards, and the tools' holders on the bench."""
     all_, fits = everything()
     fixed = [*solids.parts(), *solids.joints()]
+    if thing is None and screws is None:
+        import room                                         # here, as it reads this file itself
+        there = set(fixed).union(*(on for fitted, on in zip(solids.bought_items.FITTINGS, fits) if "boards" in fitted))
+        return [(n, s, _box(s)) for n in sorted(there) if room.ROOM not in n for s in all_[n]] + [(n, s, _box(s)) for n, s in room.holders() if ", screw " not in n]
     names = order.there(tuple(all_), thing, screws, before) or set()
     together = set(fixed).union(*[f for f in fits if thing in f or thing in fixed or thing is None and not (f - fits[0])])
     return [(n, s, _box(s)) for n in sorted(names & together) for s in all_[n]]
@@ -121,6 +128,34 @@ def screw_group(i):
                 blocked.append((what, by, [round(float(c)) for c in p]))
                 break
     return name, f"{size} x {long}", count, len(at), blocked
+
+
+def again(name):
+    """Whether a key still reaches the screws of one line of screws.AGAIN on the finished arm, and where the screw has to come out, whether it can: what is wrong, in words."""
+    import fasteners
+    import room
+    group = next((g for g in SCREWS if g[0] == name), None)
+    if group:
+        at, into = screw_places(group, solids.parts(), solids.joints())
+        places, long, head, own = [(p, into) for p in at], group[2], group[3], {group[5]}
+    elif name in HOLDERS:
+        places, long, head, own = room.holder_screws()[name], HOLDERS[name][0], 13.0, set()
+    else:
+        held = [m for m in fasteners.mount_screws() if m[0].startswith(name)]
+        places, long, head, own = [(m[5], m[6]) for m in held], held[0][3] if held else 0, mounts.HEAD["M3"], {m[0] for m in held} | {name}
+    if not places:
+        return [f"{name}: to be tightened again, but there is no such screw"]
+    key = {g[3]: g[4] for g in SCREWS}[head]
+    wrong, obstacles = [], [q for q in in_the_way() if q[0] not in own]
+    for p, into in places:
+        out = -np.array(into, float)
+        tools = [("no key reaches it", solids.cylinder(p + (HEAD_HIGH[head] + .05) * out, p + (HEAD_HIGH[head] + KEY_ARM[head]) * out, key))]
+        if AGAIN[name]:
+            tools.append(("it does not come out", solids.cylinder(p + .05 * out, p + (long + .6 * head) * out, head)))
+        for what, tool in tools:
+            if by := hits(tool, obstacles):
+                wrong.append(f"{name}, tightened again on the finished arm: {what} at {', '.join(f'{c:.0f}' for c in p)}: {', '.join(by)} in the way")
+    return wrong
 
 
 def alone(i):
@@ -417,6 +452,7 @@ def main() -> int:
         zeros = pool.map(zero_pin, HOLDS)
         held, more, left = pool.map(in_thread, range(len(SCREWS))), pool.submit(in_holders, 0), looked.Looked("a screw's length against its thread", [*(g[0] for g in SCREWS), *HOLDERS])
         shares = pool.map(alone, range(len(SCREWS)))
+        later = pool.map(again, AGAIN)
         shared = [o for part in overlaps for o in part]
         print("Overlaps in the zero pose:", "none" if not shared else "")
         for a, b, v in shared:
@@ -450,6 +486,9 @@ def main() -> int:
         bad += both
         if any(g[5].endswith("cover") for g in SCREWS):
             print("Covers' screws:", "with faults" if both else "each holds its cover and nothing else")
+        late = [w for ws in later for w in ws]
+        bad += late
+        print(f"Tightened again after the first weeks: {len(AGAIN)} groups,", "with faults" if late else "a key reaches every screw on the finished arm")
         shut = [z for z in zeros if z]
         bad += shut
         print("Zero pins:", "with faults" if shut else "all six go in with only the tool and its camera taken off")
