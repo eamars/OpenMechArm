@@ -8,6 +8,10 @@ What holds at every step. Each step names those it needs most.
 
 Up, down, front and rear are as the arm stands in its zero pose: stretched out forward, over the two reference holes. Left and right are those of somebody who stands behind it and looks the way it reaches.
 
+## Places on the bench
+
+Every hole in the bench top is measured from two edges of the base plate: from its rear edge, to the front of it or behind it, and from its side edge beside the touch probe's two posts straight across, towards the other side. [The bench from above](../pictures/bench.svg) shows them all with the same figures. There that side edge is the left one, as the drawing is made for a person who stands at the front and faces the arm. The base plate and each foot are the template for their own holes, and 3 mm off do no harm. Before drilling, look below: no hole may meet a beam of the bench's frame.
+
 ## Faces at a joint
 
 Where one of our parts meets a joint, on its ring or on its output, both faces are wiped with alcohol right before they meet, every time: clean and dry, with no oil, no grease and no thread glue between them. At a hard stop friction alone keeps the joint in its seat, and with it its zero.

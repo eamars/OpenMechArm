@@ -51,9 +51,9 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
-| [J3's CAN reference](cables.md#j3s-can-reference) | CAN reference | J3 (its first CAN socket) | the earth lug on the upper arm | 320 mm |
+| [J3's CAN reference](cables.md#j3s-can-reference) | CAN reference | J3 (its first CAN socket) | the earth lug on the upper arm | 360 mm |
 | [sensors and fan, upper arm](cables.md#sensors-and-fan-upper-arm) | other | the two temperature sensors | the T board at J3 (its socket "fan, NTC") | as its entry says |
-| [tap to J3](cables.md#tap-to-j3) | 48 V | the T board at J3 (red on "+", black on "-") | J3 (its first power socket) | 230 mm |
+| [tap to J3](cables.md#tap-to-j3) | 48 V | the T board at J3 (red on "+", black on "-") | J3 (its first power socket) | 240 mm |
 
 In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. The lines are a map, not a measure: they show between which places a cable runs and round which side, side by side where they lie in one bundle, not in which order. Where a line is dashed, the cable is hidden there, behind or inside what is drawn. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
 

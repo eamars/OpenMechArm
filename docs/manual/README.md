@@ -1,6 +1,6 @@
 # OpenMechArm assembly manual
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model ccf17f291d01360c2505e399aa40b847 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 42833a3785d47b6ffe602ec8c8e89597 -->
 
 ![The base with its joint](28-all-six-stop-rings-of.png)
 
@@ -37,7 +37,5 @@ These steps rest on something that does not exist yet. The rest of the manual do
 
 - **[Step 5](01-before-the-arm.md#step-5):** The modules' programs do not exist for the module itself yet, only on a PC (docs/todo.md, 'The chip's own layer of all our programs'). Nothing in this step or the next two needs them. When they are there, each module gets its own before its board goes onto the arm: the USB socket points up on every board, so on the bench a cable reaches it, and nobody has checked yet whether one does inside the arm. What the makers' papers say of it: the BOOT button held down while the USB cable goes into the computer, then let go; a drive named RP2350 appears, and the program's file is copied onto it.
 - **[Step 86](82-the-first-power.md#step-86):** The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'). Nor does anything open its page on the real arm yet. Real joints wait for both in this step and in the next; the dummies do not.
-- **[Step 101](100-tools-their-holders-and-the-mast.md#step-101):** where on the bench the mast stands. The bench's plan (docs/mechanics.md, 'The bench') is being drawn for a larger top, and will give its two holes.
-- **[Step 103](100-tools-their-holders-and-the-mast.md#step-103):** where on the bench each holder stands. The bench's plan (docs/mechanics.md, 'The bench') is being drawn for a larger top, and will give their holes.
 - **[Step 104](100-tools-their-holders-and-the-mast.md#step-104):** how the touch probe is built and measures. It is a tool of its own and has no steps yet (docs/todo.md, 'Each tool analysed'). Until it has, tools go on by hand, as the gripper did.
 - **[Step 105](100-tools-their-holders-and-the-mast.md#step-105):** The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'), and the touch probe that measures the holder first has no steps yet.

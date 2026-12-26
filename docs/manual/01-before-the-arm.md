@@ -6,7 +6,6 @@
 
 | Part | Quantity | How |
 | --- | --- | --- |
-| Rail terminals 2.5 mm² | 1 | bought |
 | Emergency stop button in a yellow case, two opening contacts | 1 | bought |
 | Hold-to-run grip, three positions, two contacts | 1 | bought |
 | Converter 48 to 24 V, 300 W half-brick | 1 | bought |

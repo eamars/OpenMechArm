@@ -31,7 +31,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 
 ## Tools
 
-- Cordless drill, a 9 mm bit for wood and 100 mm deep, a step drill 4 to 32 mm for sheet steel
+- Cordless drill, a 9 mm bit for wood and 100 mm deep, a 30 mm one, a step drill 4 to 32 mm for sheet steel
 - Bench vice with jaws 100 mm wide, and soft jaws
 - Hex keys 1.5 to 8 mm, long, ball end at one side
 - Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
@@ -64,7 +64,7 @@ The gripper onto the arm, by hand, the power off: the lock ring turned by its tw
 - **mast's camera's USB**, USB, not drawn: from the USB hub to the camera.
 - **mast's camera's trigger**, trigger, not drawn: from the control board (its socket "triggers") to the camera.
 
-On the bench: the fixed camera's mast, a profile with an M8 thread in the middle of both ends, on a foot like those of the tools' holders. First the bare foot at its place, its two bench holes on the side towards the arm: two Ø9 holes through the bench top, the foot as the template. Then the foot onto the profile's lower end, through the sunk hole in its middle, the two for the posts stay empty: the profile in the vice between soft jaws, one M8 x 25 from below, thread glue on it, 12 N·m, the profile's sides in line with the foot's. The mast onto the bench: a steel strip under the holes, two M8 x 50 from above, 12 N·m, no glue yet, and the same second round after the first weeks as under the base plate. The printed head onto it, an M8 x 25 from above, without thread glue, about 2 N·m, and once more after the first weeks. The camera onto the head, held like the others, four M2.5 x 8.
+On the bench: the fixed camera's mast, a profile with an M8 thread in the middle of both ends, on a foot like those of the tools' holders. First two Ø9 holes through the bench top, for the two holes of the bare foot that are not sunk: 1080 mm in front of the base plate's rear edge and 551 mm across, and 1220 mm in front of that edge and 551 mm across. The first is measured, the foot is the template for the second, its three sunk holes on the side away from the middle of the bench. Then the foot onto the profile's lower end, through the sunk hole in its middle, the two for the posts stay empty: the profile in the vice between soft jaws, one M8 x 25 from below, thread glue on it, 12 N·m, the profile's sides in line with the foot's. The mast onto the bench: a steel strip under the holes, two M8 x 50 from above, 12 N·m, no glue yet, and the same second round after the first weeks as under the base plate. The printed head onto it, an M8 x 25 from above, without thread glue, about 2 N·m, and once more after the first weeks. The camera onto the head, held like the others, four M2.5 x 8.
 
 **Bag 101**
 
@@ -73,7 +73,7 @@ On the bench: the fixed camera's mast, a profile with an M8 thread in the middle
 - 1x M8 x 25, mast to its foot: 12 N·m, thread glue on its end.
 - 2x M8 x 50: 12 N·m, no thread glue.
 
-**Not there yet:** where on the bench the mast stands. The bench's plan (docs/mechanics.md, 'The bench') is being drawn for a larger top, and will give its two holes.
+Mind: [Places on the bench](rules.md#places-on-the-bench).
 
 ![Step 101](101-on-the-bench-the-fixed.png)
 
@@ -93,13 +93,13 @@ The touch probe's holder. First the round recess of its plate, and of the plates
 
 ### Step 103
 
-A holder for each tool that waits on the bench, beside the arm. First each bare foot at its place, as the template for two Ø9 holes through the bench top: its two bench holes, those that are not sunk, on the side away from the arm. Then the holder is put together beside it. Two M8 x 25 up through the foot into its posts, thread glue on them, only finger-tight; the third sunk hole, in the middle between them, is for the camera's mast and stays empty. The plate onto the posts with two more, through the outer two of its four holes, its open side away from the two bench holes of the foot. Set it down on the flat bench top, so that foot and plate line up, and tighten the upper two; then lay it on its side and tighten the lower two: 12 N·m each, the adjustable spanner on the two flats of the post whose screw it is. The four screws are alike, and each head sits down on metal: 17 mm of screw in the post under the plate, 21 over the foot.
+A holder for each tool that waits on the bench, beside the arm. First two Ø9 holes through the bench top for each, for the two holes of the bare foot that are not sunk, which lie on its side away from the arm. For the gripper's holder: 13 mm behind the base plate's rear edge and 582 mm across, and 136 mm behind that edge and 514 mm across. For the hotend's: 403 mm in front of the base plate's rear edge and 536 mm across, and 277 mm in front of that edge and 595 mm across. The first is measured, the foot is the template for the second. Then the holder is put together beside them. Two M8 x 25 up through the foot into its posts, thread glue on them, only finger-tight; the third sunk hole, in the middle between them, is for the camera's mast and stays empty. The plate onto the posts with two more, through the outer two of its four holes, its open side away from the two bench holes of the foot. Set it down on the flat bench top, so that foot and plate line up, and tighten the upper two; then lay it on its side and tighten the lower two: 12 N·m each, the adjustable spanner on the two flats of the post whose screw it is. The four screws are alike, and each head sits down on metal: 17 mm of screw in the post under the plate, 21 over the foot.
 
 **Bag 103**
 
 - 8x M8 x 25: 12 N·m, thread glue on its end.
 
-**Not there yet:** where on the bench each holder stands. The bench's plan (docs/mechanics.md, 'The bench') is being drawn for a larger top, and will give their holes.
+Mind: [Places on the bench](rules.md#places-on-the-bench).
 
 ![Step 103](103-a-holder-for-each-tool.png)
 

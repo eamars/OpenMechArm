@@ -41,6 +41,7 @@
 
 [always]
 "Up and front" = "Up, down, front and rear are as the arm stands in its zero pose: stretched out forward, over the two reference holes. Left and right are those of somebody who stands behind it and looks the way it reaches"
+"Places on the bench" = "Every hole in the bench top is measured from two edges of the base plate: from its rear edge, to the front of it or behind it, and from its side edge beside the touch probe's two posts straight across, towards the other side. [The bench from above](../pictures/bench.svg) shows them all with the same figures. There that side edge is the left one, as the drawing is made for a person who stands at the front and faces the arm. The base plate and each foot are the template for their own holes, and 3 mm off do no harm. Before drilling, look below: no hole may meet a beam of the bench's frame"
 "Faces at a joint" = "Where one of our parts meets a joint, on its ring or on its output, both faces are wiped with alcohol right before they meet, every time: clean and dry, with no oil, no grease and no thread glue between them. At a hard stop friction alone keeps the joint in its seat, and with it its zero"
 "Screws into a joint" = "Every screw that goes into a joint: class 12.9, medium thread glue on its end only, no more than stays in the thread, tightened crosswise in three rounds to 30 %, 60 % and all of its torque, 2 N·m for M3 (the joint maker's manual, 3.3). After the last round each head gets a dot of paint, and the dots are counted: every hole has its screw, as with one missing little is left in hand at a stop"
 "The step's own bag" = "Each step's screws come out of that step's own bag (python CAD/fasteners.py kits). A screw one length too long stops at the end of the joint's thread before it clamps anything, and still feels tight; one too short holds by 2 or 3 mm. After the first round every head sits on its seat; where heads lie sunk in a recess, as on the wrist, a wrong one stands 1 mm higher than its neighbours"
@@ -177,6 +178,7 @@
 "PRT-T-CLIP" = "only for an arm built before our own T boards are there"
 "PLG-LEVER" = "the same"
 "CTL-PROBE" = "for whoever writes the boards' programs"
+"WIR-CLIP-BENCH" = "it holds the arm's wires under the bench: its step comes when the cables are drawn as they lie"
 
 [plugs]     # small plugs that belong to no cable: how each is made, after the cables on their page
 "Plug that ends a CAN line" = ["Two are made: for J6 and for J3", "The resistor of 120 Ω and the fuse of 0.125 A are soldered one behind the other, end to end, so that what flows through one flows through the other", "A piece of wire, 28 AWG, 40 mm, onto each free end; one shrink sleeve over all of it", "A contact on each wire, then into a 3-pin GH housing: pins 1 and 2, whichever way round. Pin 3 stays empty", "The meter from pin 1 to pin 2 shows 120 Ω"]
@@ -251,13 +253,14 @@ see = [0.75, -1, -0.6]
 turned = "The six sunk holes are up"
 tools = ["BLD-ADJUSTABLE"]
 [[step]]
-do = "The base plate stands the right way up on the bench, its front edge towards the bench's, as the template for four Ø9 holes through the bench top: drill through its four holes beside the posts. Those at its corners stay empty. Two steel strips under the bench top, one along each side, each below a front hole and the rear one behind it, and four M8 x 50 from above into them. That is for a top 30 mm thick; for another the screws are 20 mm longer than it is thick"
+do = "The base plate stands the right way up on the bench, whose top is {bench: size}, a short side to the front. Its front edge is towards the bench's front, its rear edge {bench: rear} from the bench's rear edge, its side edge beside the touch probe's two posts {bench: side} from the bench's edge on that side. There it is the template for four Ø9 holes through the bench top: drill through its four holes beside the posts. Those at its corners stay empty. A fifth hole, Ø30, is for the arm's wires, its middle {holes: the arm's wires}; both its edges are rounded by 3 mm with the half-round file. Two steel strips under the bench top, one along each side, each below a front hole and the rear one behind it, and four M8 x 50 from above into them. That is for a top 30 mm thick; for another the screws are 20 mm longer than it is thick"
 note = "After the first weeks, as the wood shrinks: one screw at a time out, thread glue on it, back in, as tight as before"
 adds = []
 screws = ["base to bench"]
-shows = { "bench strip, base plate*" = [0, 0, -130], "bench top" = [0, 0, 0] }
+shows = { "bench strip, base plate*" = [0, 0, -130], "bench top" = [0, 0, 0], "wide hole through the bench top" = [0, 0, 0] }
 see = [0.75, -1, 0.55]
-tools = ["BLD-DRILL", "BLD-GLASSES"]
+tools = ["BLD-DRILL", "BLD-GLASSES", "BLD-FILE"]
+mind = ["Places on the bench"]
 [[step]]
 do = "The printed clamp for the wires below the base joint. First an open cable tie down through one slot in its ear, under the ear and up through the other, its ends laid outwards: it waits for J1's power plug. Then the clamp's foot into the hole in the plate's middle, two M3 x 10 through its ears"
 note = "Once the ear is screwed down no tie goes under it any more"
@@ -989,16 +992,16 @@ aside = ["lock ring"]
 see = [0.75, -1, 0.55]
 page = "Tools, their holders and the mast"
 [[step]]
-do = "On the bench: the fixed camera's mast, a profile with an M8 thread in the middle of both ends, on a foot like those of the tools' holders. First the bare foot at its place, its two bench holes on the side towards the arm: two Ø9 holes through the bench top, the foot as the template. Then the foot onto the profile's lower end, through the sunk hole in its middle, the two for the posts stay empty: the profile in the vice between soft jaws, one M8 x 25 from below, thread glue on it, 12 N·m, the profile's sides in line with the foot's. The mast onto the bench: a steel strip under the holes, two M8 x 50 from above, 12 N·m, no glue yet, and the same second round after the first weeks as under the base plate. The printed head onto it, an M8 x 25 from above, without thread glue, about 2 N·m, and once more after the first weeks. The camera onto the head, held like the others, four M2.5 x 8"
+do = "On the bench: the fixed camera's mast, a profile with an M8 thread in the middle of both ends, on a foot like those of the tools' holders. First two Ø9 holes through the bench top, for the two holes of the bare foot that are not sunk: {holes: the camera's mast}. The first is measured, the foot is the template for the second, its three sunk holes on the side away from the middle of the bench. Then the foot onto the profile's lower end, through the sunk hole in its middle, the two for the posts stay empty: the profile in the vice between soft jaws, one M8 x 25 from below, thread glue on it, 12 N·m, the profile's sides in line with the foot's. The mast onto the bench: a steel strip under the holes, two M8 x 50 from above, 12 N·m, no glue yet, and the same second round after the first weeks as under the base plate. The printed head onto it, an M8 x 25 from above, without thread glue, about 2 N·m, and once more after the first weeks. The camera onto the head, held like the others, four M2.5 x 8"
 adds = ["fixed camera*"]
 screws = ["mast to its foot", "mast's foot to the bench", "mast's camera head to the mast"]
-way = { "fixed camera, foot" = [0, 0, 40], "fixed camera, mast" = [0, 0, 100], "fixed camera, head*" = [0, 0, 60], "fixed camera*" = [-23, -25, -20] }
+way = { "fixed camera, foot" = [0, 0, 40], "fixed camera, mast" = [0, 0, 100], "fixed camera, head*" = [0, 0, 60], "fixed camera*" = [-28, -17, -19] }
 shows = { "bench strip, mast" = [0, 0, -60] }
 cables = ["mast's camera's USB", "mast's camera's trigger"]
 see = [0.75, -1, 0.55]
 near = ["fixed camera*"]
 tools = ["BLD-DRILL", "BLD-VICE"]
-open = "where on the bench the mast stands. The bench's plan (docs/mechanics.md, 'The bench') is being drawn for a larger top, and will give its two holes"
+mind = ["Places on the bench"]
 [[step]]
 do = "The touch probe's holder. First the round recess of its plate, and of the plates in the next step, gets its dry film of PTFE from the can, on which the tool will turn, and dries. Then the plate, the same that every holder has, onto the two thin posts on the base plate, through the inner two of its four holes, its open side away from the arm. It comes in from outside, just above the posts, as the camera yoke passes low over it. Two M8 x 25 from above, thread glue on them, 12 N·m, the adjustable spanner on the two flats of the post below. Nothing has to be measured: the arm forgives 1 mm here"
 adds = []
@@ -1007,7 +1010,7 @@ shows = { "holder of the touch probe, plate" = [[0, 0, 4], [-40, -40, 0]] }
 see = [0.75, -1, 0.55]
 tools = ["BLD-PTFE", "BLD-ADJUSTABLE"]
 [[step]]
-do = "A holder for each tool that waits on the bench, beside the arm. First each bare foot at its place, as the template for two Ø9 holes through the bench top: its two bench holes, those that are not sunk, on the side away from the arm. Then the holder is put together beside it. Two M8 x 25 up through the foot into its posts, thread glue on them, only finger-tight; the third sunk hole, in the middle between them, is for the camera's mast and stays empty. The plate onto the posts with two more, through the outer two of its four holes, its open side away from the two bench holes of the foot. Set it down on the flat bench top, so that foot and plate line up, and tighten the upper two; then lay it on its side and tighten the lower two: 12 N·m each, the adjustable spanner on the two flats of the post whose screw it is. The four screws are alike, and each head sits down on metal: 17 mm of screw in the post under the plate, 21 over the foot"
+do = "A holder for each tool that waits on the bench, beside the arm. First two Ø9 holes through the bench top for each, for the two holes of the bare foot that are not sunk, which lie on its side away from the arm. For the gripper's holder: {holes: the holder of the gripper}. For the hotend's: {holes: the holder of the hotend}. The first is measured, the foot is the template for the second. Then the holder is put together beside them. Two M8 x 25 up through the foot into its posts, thread glue on them, only finger-tight; the third sunk hole, in the middle between them, is for the camera's mast and stays empty. The plate onto the posts with two more, through the outer two of its four holes, its open side away from the two bench holes of the foot. Set it down on the flat bench top, so that foot and plate line up, and tighten the upper two; then lay it on its side and tighten the lower two: 12 N·m each, the adjustable spanner on the two flats of the post whose screw it is. The four screws are alike, and each head sits down on metal: 17 mm of screw in the post under the plate, 21 over the foot"
 adds = []
 screws = ["tools' holders, plate and foot to the posts"]
 shows = { "holder of the hotend, foot" = [0, 0, 40], "holder of the gripper, foot" = [0, 0, 40], "holder of the hotend, post*" = [0, 0, 60], "holder of the gripper, post*" = [0, 0, 60], "holder of the hotend, plate" = [0, 0, 80], "holder of the gripper, plate" = [0, 0, 80] }
@@ -1015,7 +1018,7 @@ way = { "screws, tools' holders, plate and foot to the posts, from above" = [0, 
 near = ["holder of the gripper*", "screws, tools' holders, plate and foot*"]
 see = [-0.6, 1, 0.55]
 tools = ["BLD-DRILL", "BLD-ADJUSTABLE"]
-open = "where on the bench each holder stands. The bench's plan (docs/mechanics.md, 'The bench') is being drawn for a larger top, and will give their holes"
+mind = ["Places on the bench"]
 [[step]]
 do = "Each holder over its two holes, open side towards the arm, a steel strip under the bench top, two M8 x 50 from above, 12 N·m, no glue yet: the same strip, the same screws and the same second round after the first weeks as under the base plate. Before the arm takes a tool from it, the touch probe has to have measured where the holder stands, and again whenever it has been moved: holes drilled by hand are not true enough for the 1 mm that the arm forgives"
 adds = []

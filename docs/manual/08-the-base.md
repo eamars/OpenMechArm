@@ -60,8 +60,9 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - Thread glue, medium strength, 10 ml
 - Low torque wrench, 2 to 12 N·m or wider, its head no more than 30 mm wide, with a 6 mm hex bit, and a 2.5 bit that stands 35 to 40 mm out of the head
 - Adjustable spanner, 200 mm, opens to 22 mm or wider, jaws 8 to 14 mm thick
-- Cordless drill, a 9 mm bit for wood and 100 mm deep, a step drill 4 to 32 mm for sheet steel
+- Cordless drill, a 9 mm bit for wood and 100 mm deep, a 30 mm one, a step drill 4 to 32 mm for sheet steel
 - Safety glasses
+- Files, flat and half-round, second cut
 - Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
 - Crimping tool for ring lugs of 0.5 to 1.5 mm²
 - Multimeter with a beeper, for 230 V mains (CAT II or better)
@@ -72,29 +73,28 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - Paint marker, fine tip, white or yellow
 - Epoxy for metal, two parts, without solvent, holds at 100 °C
 - Calliper 150 mm, reads 0.01 mm
-- Files, flat and half-round, second cut
 
 ## Cables
 
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
 | [earth, to the base plate](cables.md#earth-to-the-base-plate) | earth | the power box (green on "earth") | the earth lug on the base plate | 1900 mm |
-| [earth, to the shoulder bracket](cables.md#earth-to-the-shoulder-bracket) | earth | the earth lug on the base plate | the earth lug on the shoulder bracket | 550 mm |
-| [J1's CAN reference](cables.md#j1s-can-reference) | CAN reference | J1 (its first CAN socket) | the earth lug on the base plate | 280 mm |
-| [trunk, to J1](cables.md#trunk-to-j1) | 48 V | the power box (red on "48 V, plus", black on "48 V, return") | the T board at J1 (red on "+ in", black on "-") | 2120 mm |
-| [safety line, to J1](cables.md#safety-line-to-j1) | safety line | the power box (white on "safety line 1, plus", grey on "safety line 1, return", blue on "safety line 2, plus", purple on "safety line 2, return") | J1 (its first safety socket) | 2090 mm |
-| [CAN A, to J1](cables.md#can-a-to-j1) | CAN | the control board (its socket "CAN A") | J1 (its first CAN socket) | 400 mm |
-| [CAN B, to J4](cables.md#can-b-to-j4) | CAN | the control board (its socket "CAN B") | J4 (its first CAN socket) | 1490 mm |
-| [CAN C, to J1](cables.md#can-c-to-j1) | CAN | the control board (its socket "CAN C") | the T board at J1 (its socket "CAN in") | 470 mm |
-| [wrist camera's USB, to the forearm](cables.md#wrist-cameras-usb-and-5-v-to-the-forearm) | USB | its plug behind the base | the plug beside the forearm board | 1470 mm |
-| [wrist camera's 5 V, to the forearm](cables.md#wrist-cameras-usb-and-5-v-to-the-forearm) | USB | its plug behind the base | the plug beside the forearm board | 1470 mm |
-| [shoulder camera's USB, open side](cables.md#shoulder-cameras-usb-and-5-v-open-side) | USB | its plug behind the base | the camera | 1200 mm |
-| [shoulder camera's 5 V, open side](cables.md#shoulder-cameras-usb-and-5-v-open-side) | USB | its plug behind the base | the camera | 1200 mm |
-| [shoulder camera's USB, upper arm's side](cables.md#shoulder-cameras-usb-and-5-v-upper-arms-side) | USB | its plug behind the base | the camera | 1320 mm |
-| [shoulder camera's 5 V, upper arm's side](cables.md#shoulder-cameras-usb-and-5-v-upper-arms-side) | USB | its plug behind the base | the camera | 1320 mm |
-| [trunk, J1 to J2](cables.md#trunk-j1-to-j2) | 48 V | the T board at J1 (red on "+", black on "-") | the T board at J2 (red on "+ in", black on "-") | 440 mm |
-| [CAN C, J1 to J2](cables.md#can-c-j1-to-j2) | CAN | the T board at J1 (its socket "CAN on") | the T board at J2 (its socket "CAN in") | 460 mm |
-| [CAN A, J1 to J2](cables.md#can-a-j1-to-j2) | CAN | J1 (its second CAN socket) | J2 (its first CAN socket) | 430 mm |
+| [earth, to the shoulder bracket](cables.md#earth-to-the-shoulder-bracket) | earth | the earth lug on the base plate | the earth lug on the shoulder bracket | 500 mm |
+| [J1's CAN reference](cables.md#j1s-can-reference) | CAN reference | J1 (its first CAN socket) | the earth lug on the base plate | 300 mm |
+| [trunk, to J1](cables.md#trunk-to-j1) | 48 V | the power box (red on "48 V, plus", black on "48 V, return") | the T board at J1 (red on "+ in", black on "-") | 2170 mm |
+| [safety line, to J1](cables.md#safety-line-to-j1) | safety line | the power box (white on "safety line 1, plus", grey on "safety line 1, return", blue on "safety line 2, plus", purple on "safety line 2, return") | J1 (its first safety socket) | 2130 mm |
+| [CAN A, to J1](cables.md#can-a-to-j1) | CAN | the control board (its socket "CAN A") | J1 (its first CAN socket) | 130 mm |
+| [CAN B, to J4](cables.md#can-b-to-j4) | CAN | the control board (its socket "CAN B") | J4 (its first CAN socket) | 1200 mm |
+| [CAN C, to J1](cables.md#can-c-to-j1) | CAN | the control board (its socket "CAN C") | the T board at J1 (its socket "CAN in") | 260 mm |
+| [wrist camera's USB, to the forearm](cables.md#wrist-cameras-usb-and-5-v-to-the-forearm) | USB | its plug behind the base | the plug beside the forearm board | 1310 mm |
+| [wrist camera's 5 V, to the forearm](cables.md#wrist-cameras-usb-and-5-v-to-the-forearm) | USB | its plug behind the base | the plug beside the forearm board | 1280 mm |
+| [shoulder camera's USB, open side](cables.md#shoulder-cameras-usb-and-5-v-open-side) | USB | its plug behind the base | the camera | 950 mm |
+| [shoulder camera's 5 V, open side](cables.md#shoulder-cameras-usb-and-5-v-open-side) | USB | its plug behind the base | the camera | 970 mm |
+| [shoulder camera's USB, upper arm's side](cables.md#shoulder-cameras-usb-and-5-v-upper-arms-side) | USB | its plug behind the base | the camera | 1100 mm |
+| [shoulder camera's 5 V, upper arm's side](cables.md#shoulder-cameras-usb-and-5-v-upper-arms-side) | USB | its plug behind the base | the camera | 1050 mm |
+| [trunk, J1 to J2](cables.md#trunk-j1-to-j2) | 48 V | the T board at J1 (red on "+", black on "-") | the T board at J2 (red on "+ in", black on "-") | 420 mm |
+| [CAN C, J1 to J2](cables.md#can-c-j1-to-j2) | CAN | the T board at J1 (its socket "CAN on") | the T board at J2 (its socket "CAN in") | 480 mm |
+| [CAN A, J1 to J2](cables.md#can-a-j1-to-j2) | CAN | J1 (its second CAN socket) | J2 (its first CAN socket) | 440 mm |
 | [safety line, J1 to J2](cables.md#safety-line-j1-to-j2) | safety line | J1 (its second safety socket) | J2 (its first safety socket) | 440 mm |
 | [power box's signals](cables.md#power-boxs-signals) | other | the power box (brown on "safety relay, contact 13-14", orange on "safety relay, contact 23-24", yellow on "48 V is there", black and grey on "signals, return") | the control board (its socket "power box") | 2120 mm |
 | [Jetson's serial line](cables.md#jetsons-serial-line) | other | the Jetson | the control board (its socket "Jetson, serial") | measured in place |
@@ -145,13 +145,15 @@ These heads too are out of reach once the plate is on the bench.
 
 ### Step 10
 
-The base plate stands the right way up on the bench, its front edge towards the bench's, as the template for four Ø9 holes through the bench top: drill through its four holes beside the posts. Those at its corners stay empty. Two steel strips under the bench top, one along each side, each below a front hole and the rear one behind it, and four M8 x 50 from above into them. That is for a top 30 mm thick; for another the screws are 20 mm longer than it is thick.
+The base plate stands the right way up on the bench, whose top is 1500 x 900 mm, a short side to the front. Its front edge is towards the bench's front, its rear edge 230 mm from the bench's rear edge, its side edge beside the touch probe's two posts 263 mm from the bench's edge on that side. There it is the template for four Ø9 holes through the bench top: drill through its four holes beside the posts. Those at its corners stay empty. A fifth hole, Ø30, is for the arm's wires, its middle 40 mm behind the base plate's rear edge and 75 mm across; both its edges are rounded by 3 mm with the half-round file. Two steel strips under the bench top, one along each side, each below a front hole and the rear one behind it, and four M8 x 50 from above into them. That is for a top 30 mm thick; for another the screws are 20 mm longer than it is thick.
 
 After the first weeks, as the wood shrinks: one screw at a time out, thread glue on it, back in, as tight as before.
 
 **Bag 10**
 
 - 4x M8 x 50: 12 N·m, no thread glue.
+
+Mind: [Places on the bench](rules.md#places-on-the-bench).
 
 ![Step 10](10-the-base-plate-stands-the.png)
 

@@ -11,6 +11,8 @@ import tomllib
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
+
 
 @lru_cache
 def _order():
@@ -28,8 +30,21 @@ def _colours():
     return {n: s["colours"] for n, s in text["signal"].items() if "colours" in s} | {w["name"]: w["colours"] for w in text["line"] if "colours" in w}
 
 
+@lru_cache
+def _bench():
+    """What CAD/bench.py knows of the bench top: every hole, and where the base plate stands on it."""
+    import bench
+    import dims
+    half = np.array(dims.BASE_PLATE[:2]) / 2
+    holes = {}
+    for what, _, x, y in bench.holes():
+        its = holes.setdefault(what, [])
+        its.append(f"{abs(x):.0f} mm {'behind' if x < 0 else 'in front of'} {'that' if its else "the base plate's rear"} edge and {y:.0f} mm across")
+    return holes, dict(size=f"{bench.FRONT - bench.REAR:.0f} x {bench.RIGHT - bench.LEFT:.0f} mm", rear=f"{-half[0] - bench.REAR:.0f} mm", side=f"{-half[1] - bench.LEFT:.0f} mm")
+
+
 def words(text, **own):
-    """A sentence of arm/order.toml with the colours of its wires in it: {CAN} for all of a signal's or a line's, {CAN, 1} for one; {torque: converter} for how hard a group of screws is tightened. {step: Beginning of its text} for a step's number, {limit: J1} for how far a joint goes. `own`: what else may stand in brackets."""
+    """A sentence of arm/order.toml with the colours of its wires in it: {CAN} for all of a signal's or a line's, {CAN, 1} for one; {torque: converter} for how hard a group of screws is tightened. {step: Beginning of its text} for a step's number, {limit: J1} for how far a joint goes, {holes: the camera's mast} for where those go through the bench top, {bench: size}, {bench: rear}, {bench: side} for the top and where the base plate stands on it. `own`: what else may stand in brackets."""
     def said(m):
         name, _, one = m[1].rpartition(", ") if re.search(r", \d$", m[1]) else (m[1], "", "")
         if name in own:
@@ -41,6 +56,10 @@ def words(text, **own):
             if len(at) != 1:
                 raise SystemExit(f"arm/order.toml: {m[0]} is the beginning of {len(at)} steps")
             return f"step {at[0]}"
+        if name.startswith("holes: "):
+            return ", and ".join(_bench()[0][name[7:]])
+        if name.startswith("bench: "):
+            return _bench()[1][name[7:]]
         if name.startswith("limit: "):
             low, high = next(j["limit"] for j in tomllib.loads((Path(__file__).parents[1] / "arm" / "arm.toml").read_text(encoding="utf-8"))["joint"] if j["name"] == name[7:])
             return f"±{high:g}°" if low == -high else f"{low:g}° to {high:+g}°"

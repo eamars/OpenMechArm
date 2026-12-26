@@ -150,7 +150,9 @@ def things():
     out |= {f"screws, {n}": [screw(g["rods"][i], g["rods"][i + 1]) for i in range(0, len(g["rods"]), 2)] for n, g in screws().items()}
     out = {n: s for n, s in out.items() if not n.startswith(("tool plate, lobe", "gripper, body", "gripper, finger", "gripper, spring"))} | gripper()[0] | {"tool plate": [solids.tool_parts()["tool plate"]]}
     out |= {n: [s] for n, s in room.holders() if "screw" not in n} | {n: [s] for n, s in room.strips()}
-    return out | {"bench top": [solids.box([-165, -165, -BENCH_TOP], [165, 165, 0])]}      # a piece of it
+    (x, y), d = tomllib.loads((solids.REPO / "arm" / "bought.toml").read_text(encoding="utf-8"))["bench"]["hole"]                      # the arm's wires come up there: the piece of the top round it
+    wide = solids.cut(solids.box([x - 35, y - 45, -BENCH_TOP], [-165, y + 45, 0]), solids.cylinder(np.array([x, y, -BENCH_TOP - 1.0]), np.array([x, y, 1.0]), d))
+    return out | {"bench top": [solids.box([-165, -165, -BENCH_TOP], [165, 165, 0])], "wide hole through the bench top": [wide]}      # pieces of it
 
 
 @lru_cache
@@ -989,7 +991,7 @@ def chapter(title, steps):
     files |= {s["name"]: files[s["printed"]] for s in there["shape"] if s.get("printed") in files}      # arm/bought.toml says itself which drawn part a shape is
     fresh = [n for p in steps for n in dict.fromkeys([*(m for m in p["adds"] if m in things()), *(n for n in p["new"] if n not in solids.joints() and order.like(n, p["step"].get("shows", {})))])]
     named, uses, tools, hard = {}, Counter(), [], Counter()
-    for n in dict.fromkeys(n for n in fresh if not n.startswith(("screws", "bench top", "wires"))):
+    for n in dict.fromkeys(n for n in fresh if not n.startswith(("screws", "wires", *THERE))):
         key = files.get(n)
         found = [(len(w), sku) for sku, r in list_.items() for w in bom.drawn_as(r) if (w == f"{key}.step" if key else n.startswith(w))]
         if key and not found:                       # four alike share the first one's file
@@ -1216,7 +1218,7 @@ def held_fast(only=()):
     return bad
 
 
-THERE = "bench top", "power box"                                           # stands there before the first step
+THERE = "bench top", "wide hole through the bench top", "power box"                                           # stands there before the first step
 
 
 def check(only=()):
