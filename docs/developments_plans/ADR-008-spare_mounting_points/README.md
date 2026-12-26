@@ -1,10 +1,10 @@
 # ADR-008: spare mounting points in the metal
 
-**Status:** proposed on 2026-12-26, for the master coordinator and the owner. No part is changed yet. **Closed** when the pattern is agreed, drawn on the parts below, and has been through CAM with them; or when it is turned down.
+**Status:** decided, 2026-12-26, by the master coordinator for the owner, who reviews it: the rule as proposed. No part is changed yet. **Closed** when the threads are drawn on the parts below and have been through CAM with them.
 
 **What started it (owner, 2026-12-26):** "A good design practise is to add some backup mounting points in case something went wrong, or we are planning to run upgrades in the future [...]. With some spare features we should at least be able to 3d print some fixtures before the new parts arrives."
 
-## The proposal
+## The rule
 
 **One rule for every part: M3 threads, 38 mm apart.** A printed fixture with two holes at that distance fits the base plate, both bars and the wrist. It is also what our T board has between its own two holes, so that board can go straight onto any such pair.
 
@@ -59,11 +59,13 @@
 | | New threads | For | Against |
 |---|---|---|---|
 | **Leave it** | 0 | nothing to change | on the forearm, the wrist and most of the base plate a mistake waits weeks for a new part |
-| **The rule above** (recommended) | 40 | one distance to remember, on every face where a fixture has room | the parts it touches go through CAM again, which they do anyway with the shoulder's motor and the yoke |
+| **The rule above** (decided) | 40 | one distance to remember, on every face where a fixture has room | the parts it touches go through CAM again, which they do anyway with the shoulder's motor and the yoke |
 | **A thread every 19 mm on every free face** | some 200 | a fixture fits anywhere | half an hour of tapping, and most of them on faces where nothing taller than 4 to 8 mm has room |
 
-## If it is agreed
+## What follows
 
-1. The threads go into `CAD/mounts.py` as spares, in one pass with what changes anyway for the shoulder's motor and the camera yoke. The drawings, the drawing notes and the checks follow from there.
+Before a thread is drawn, making and assembly holds it against the order of assembly: a key reaches it with the arm together, and nothing lies over it. One that fails is moved or left out.
+
+1. The threads go into `CAD/mounts.py` as spares, in one pass with those the skin needs and with what changes anyway for the shoulder's motor and the camera yoke. The drawings, the drawing notes and the checks follow from there.
 2. Making runs the changed parts through CAM once.
-3. The rule gets one line in [`docs/mechanics.md`](../../mechanics.md), so that whoever draws a fixture finds it.
+3. The rule has its line in [`docs/mechanics.md`](../../mechanics.md), so that whoever draws a fixture finds it.
