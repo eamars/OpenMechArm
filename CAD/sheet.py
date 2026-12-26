@@ -40,6 +40,7 @@ import bom
 SHEETS = cam.OUT / "sheets"
 DENSITY = {"6061": 2.70, "steel": 7.85}                 # g/cm3
 ABS, FILL = 1.05, .8                                    # g/cm3, and what is left of a solid print at the owner's walls and infill (assumed)
+NUMBER = ["one", "two", "three", "four"]
 SHORT = 20.0                                            # mm, the widest gap a print bridges without a closer look (the checker's own limit)
 PAGE, EDGE = (210.0, 297.0), 12.0                       # mm
 DARK, GREY, RED, GREEN = "#23272e", "#6b727d", "#b3261e", "#2e7d32"
@@ -167,6 +168,10 @@ def finish(page, name, words):
 
 # ---------------------------------------------------------------- milled
 
+def count(n, what):
+    return f"{NUMBER[n - 1]} {what}{'s' * (n > 1)}"
+
+
 def for_the_drawing(name):
     """The part's row in docs/making.md, "For the shop drawings": what is cut last, and what else counts."""
     text = (solids.REPO / "docs" / "making.md").read_text(encoding="utf-8").split("## For the shop drawings")[1].split("\n## ")[0]
@@ -241,11 +246,11 @@ def milled(name, tall=82.0):
     names = dict(mill="end mills", drill="drills", ream="reamer", tap="taps", spot="centre drill", bevel="bevel cutter")
     tools = "; ".join(f"{names[k]} {', '.join(f"{'M' * (k == 'tap')}{d:g}" for kind, d in sorted(used, reverse=True) if kind == k)}" for k in names if any(kind == k for kind, _ in used))
     rows = [("Place", line["where it goes"]), ("Pieces", line["on the arm"]), ("Material", line["how"].removeprefix("CNC, ")), ("Block", f"{by(block[1] - block[0])}, {weighs(np.prod(block[1] - block[0]) / 1000 * DENSITY[metal])}"),
-            ("Finished", f"{by(hi - lo)}, {weighs(grams)}"), ("Clampings", f"{sum(not c['stays'] for c in job['clampings'])}{', held in two ways one after the other' * any(c['stays'] for c in job['clampings'])}. The arrows show where the tool comes from"),
+            ("Finished", f"{by(hi - lo)}, {weighs(grams)}"), ("Process", f"3-axis mill, {count(sum(not c['stays'] for c in job['clampings']), 'clamping')}{', held in two ways one after the other' * any(c['stays'] for c in job['clampings'])}. The arrows show where the tool comes from"),
             ("Cutting", f"about {result['minutes']:.0f} minutes, tool changes counted, clamping not"), ("Tools", tools),
             ("As supplied", " and ".join(sorted(kept, reverse=True)) if kept else "no face: all are cut")]
     if name in machining.REASONS:
-        rows.append((f"Why {['one', 'two', 'three', 'four'][n - 1]}", sentence(machining.REASONS[name])))
+        rows.append((f"Why {NUMBER[n - 1]}", sentence(machining.REASONS[name])))
     below = page.pairs(EDGE + 90, y + 1, rows, PAGE[0] - 2 * EDGE - 90, 23)
     y = max(y + 72, below + 2)
     # the clampings side by side
