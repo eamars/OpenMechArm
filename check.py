@@ -21,6 +21,7 @@ CHECKS = [
     ("goes together: overlaps, screws, keys", ["CAD/fit.py"]),
     ("everything bought has its place, plugs come out", ["CAD/room.py"]),
     ("every joint turns to its limit and its stop", ["CAD/travel.py"]),
+    ("the printed skin clears the arm, still and turning", ["CAD/skin/try_skin.py"]),
     ("wiring: fuses, heat, bores, bends, wear", ["arm/wiring.py"]),
     ("every cable from pin to pin, and no plug does harm in a wrong socket", ["arm/cables.py"]),
     ("our own boards: circuit, copper, room in the arm", ["Hardware/boards/check.py"]),
