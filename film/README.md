@@ -20,6 +20,12 @@ The pictures of [`tool-change.md`](../docs/tool-change.md) and two films, puttin
 2. In Fusion `use("out/software/lock/scene")`, then `new`, `bring`, `shots` until none are left, `close`. Nearly 1,900 pictures take three and a half minutes; `shots(0, 18)` takes only what the page's own pictures need, in seconds.
 3. `python film/lock.py pictures` and `python film/lock.py films`.
 
+The page's what-ifs, one picture each, come from [`what_if.py`](what_if.py). [`what_if_cases.py`](what_if_cases.py) is the list: what is wrong, the moment that is shown, and the words beside it.
+
+1. `python film/what_if.py run`, or `run <case>` for one alone, then `python film/what_if.py scene`. `try` draws them coarsely without Fusion, to see whether the eye stands well.
+2. In Fusion the same calls with `use("out/software/lock/what-if")`. Its scene uses the blocks of the lock's own as well: bring those first, then its own. 58 pictures take 11 seconds, bringing the blocks a minute.
+3. `python film/what_if.py pictures`. A change of words alone needs only this.
+
 ## The way they are drawn
 
 **The viewport's own picture,** shaded with drawn edges as in the assembly manual. From outside, at 1920 x 1080, a picture takes 0.4 s; from the six cameras, all of one moment, 1.1 s. So one charge of 29.5 s in all seven views takes 22 minutes of Fusion, bringing the scene in four times included. The owner chose it over ray tracing after seeing both (2026-12-26). It is sharp, and lids and cup can be seen through, so the powder shows.
