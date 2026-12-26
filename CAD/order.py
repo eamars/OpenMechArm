@@ -61,7 +61,7 @@ def tight(group):
     t = _order()["tight"].get(like(group, _order()["tight"]))
     if t and "open" in t:
         return f"how tight, and whether with thread glue, is not settled yet: {t['open']}"
-    return t and (f"{t['nm']:g} N·m" if "nm" in t else "by hand until the head sits") + (", thread glue on its end" if t["glue"] else ", no thread glue") + (f": {t['why']}" if "why" in t else "")
+    return t and (f"{t['nm']:g} N·m" if "nm" in t else f"by hand until {t.get('until', 'the head sits')}") + (", thread glue on its end" if t["glue"] else ", no thread glue") + (f": {t['why']}" if "why" in t else "")
 
 
 def _names(step, known):

@@ -1,6 +1,6 @@
 # OpenMechArm assembly manual
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model e4c7e5d327fb60b6d6976cd278b53a68 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 5df18eb05e08bfa4b0fd348719b58e12 -->
 
 ![The base with its joint](28-all-six-stop-rings-of.png)
 
@@ -25,8 +25,8 @@ In the pictures, blue is what a step adds, drawn apart along the way it goes in.
 | [The upper arm's wires](77-the-upper-arms-wires.md) | 77 to 81 |
 | [The first power](82-the-first-power.md) | 82 to 87 |
 | [The cameras](88-the-cameras.md) | 88 to 93 |
-| [The gripper](94-the-gripper.md) | 94 to 98 |
-| [Tools, their holders and the mast](99-tools-their-holders-and-the-mast.md) | 99 to 104 |
+| [The gripper](94-the-gripper.md) | 94 to 99 |
+| [Tools, their holders and the mast](100-tools-their-holders-and-the-mast.md) | 100 to 105 |
 
 - [Cables](cables.md): how each is made and measured, before the arm is begun
 - [Rules](rules.md): what holds at every step
@@ -37,4 +37,4 @@ These steps rest on something that does not exist yet. The rest of the manual do
 
 - **[Step 5](01-before-the-arm.md#step-5):** The modules' programs do not exist for the module itself yet, only on a PC (docs/todo.md, 'The chip's own layer of all our programs'). Nothing in this step or the next two needs them. When they are there, each module gets its own before its board goes onto the arm: the USB socket points up on every board, so on the bench a cable reaches it, and nobody has checked yet whether one does inside the arm. What the makers' papers say of it: the BOOT button held down while the USB cable goes into the computer, then let go; a drive named RP2350 appears, and the program's file is copied onto it.
 - **[Step 86](82-the-first-power.md#step-86):** The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'). Nor does anything open its page on the real arm yet. Real joints wait for both in this step and in the next; the dummies do not.
-- **[Step 104](99-tools-their-holders-and-the-mast.md#step-104):** The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs').
+- **[Step 105](100-tools-their-holders-and-the-mast.md#step-105):** The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs').

@@ -1339,13 +1339,13 @@ Used in step 95. 20 AWG.
 
 ### mast's camera's USB
 
-Used in step 100. The camera's own cable, a longer one.
+Used in step 101. The camera's own cable, a longer one.
 
 Nothing to make: it is bought as it is.
 
 ### mast's camera's trigger
 
-Used in step 100. 2 x 28 AWG Teflon.
+Used in step 101. 2 x 28 AWG Teflon.
 
 | Wire | Carries | At the control board, its socket "triggers" | At the camera |
 | --- | --- | --- | --- |

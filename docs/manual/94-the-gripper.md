@@ -31,7 +31,6 @@
 | M3 x 20 socket head cap screw | 4 |
 | Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 2 |
 | Bearing ball Ø8, bearing steel (GCr15), G20 or better | 3 |
-| Washer M3, wide: 3.2 x 9 x 0.8 mm | 2 |
 | Threaded insert M3, for a soldering iron: outside Ø5, 4 long | 4 |
 | Rubber sheet 1.5 mm, about 60 Shore A, with glue on its back, 100 x 100 mm or more | 1 |
 
@@ -39,13 +38,17 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 
 ## Tools
 
-- Hex keys 1.5 to 8 mm, long, ball end at one side
+- Isopropanol, 250 ml or more, and lint-free cloth
+- Epoxy for metal, two parts, holds at 100 °C
 - Thread glue, medium strength, 10 ml
+- Hex keys 1.5 to 8 mm, long, ball end at one side
 - Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
-- Bench supply, 0 to 30 V, with a limit for the current that can be set down to 0.1 A
-- Multimeter with a beeper, for 230 V mains (CAT II or better)
 - Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm
 - Solder with flux core, 0.8 mm, 100 g
+- Wire stripper for 0.08 to 2.5 mm², and a side cutter
+- Multimeter with a beeper, for 230 V mains (CAT II or better)
+- Utility knife, and a steel ruler to cut along
+- Bench supply, 0 to 30 V, with a limit for the current that can be set down to 0.1 A
 - Heat-shrink sleeve, Ø2 to 6, mixed
 - Hot-air gun
 
@@ -63,7 +66,7 @@ In the pictures each cable is a line in the colour of its signal, from a dot to 
 
 ### Step 94
 
-A tool plate, made up once for each tool. Holes clean and free of oil. Three balls into their holes in epoxy, each pressed to the bottom. Three shoulder screws, thread glue on them, 1.5 N·m and no more: the shoulder stands on a narrow ring of aluminium, and its height counts. The pad board is made ready first: the drop of solder that names the tool, on bridge A for the gripper, for other tools by the pad board's page; then its wires, put in from the tool's side, soldered on the side of the pads and cut to 0.8 mm there; a cable tie through its two holes round them, its head on the tool's side at the hole beside E. Now the meter, as later nobody gets there: what the table below says, and from each pad to its pin in the plugs at the wires' other end. Then it is glued onto its ledge, the two printed lines at its edge over the edges of the slot, its wires out through the slot. No glue and no solder on the gold pads. For the gripper it is not glued in yet, as the motor's screws lie under it. The tool's earth lug onto the thread in the lobe beside the slot, on the tool's side: M3 x 10 with two wide washers under its head.
+A tool plate, made up once for each tool. The side on which its middle opening has a step faces the arm: balls, shoulder screws and pad board belong there, the motor and the earth lug on the other, the tool's side. Holes clean and free of oil. Three balls into the three wide holes, 8 mm, in epoxy, each pressed to the bottom. Three shoulder screws into the M4 threads in the lobes between them, thread glue on them, 1.5 N·m and no more: the shoulder stands on a narrow ring of aluminium, and its height counts. The pad board is made ready first: the drop of solder that names the tool, on the side with the printed names, for the gripper on the bridge 'A 4.7k', for other tools by the pad board's page; then its wires, put in from the tool's side, soldered on the side of the pads and cut to 0.8 mm there; a cable tie through its two holes round them, its head on the tool's side at the hole beside E. Now the meter, as later nobody gets there: what the table below says, in its last row 4.7 kΩ for the gripper, and from each pad to its pin in the plugs at the wires' other end. Then it is glued onto its ledge with a thin film of epoxy, the two printed lines at its edge over the edges of the slot, its wires out through the slot. No glue and no solder on the gold pads. For the gripper it is not glued in yet, as the motor's screws lie under it. On every tool but the gripper the earth lug now goes onto the thread in the lobe beside the slot, on the tool's side: M3 x 10 with two wide washers under its head. The gripper's has another place, in the next step.
 
 #### Putting it together
 
@@ -88,7 +91,7 @@ A tool plate, made up once for each tool. Holes clean and free of oil. Three bal
 
 ![Step 94](94-a-tool-plate-made-up.png)
 
-*Seen from the front and the right.*
+*Seen from the rear and the right.*
 
 ### Step 95
 
@@ -108,7 +111,7 @@ First the motor alone, unplugged: the meter between CAN high and CAN low in its 
 
 ### Step 96
 
-From here on no thread glue: it cracks printed parts. The pinion onto the motor's output, six M3 x 10: the body will hide them. Four threaded inserts into the body's front with a soldering iron. The body over the pinion, four M3 x 10 into the motor: the rails will hide them. The two rails, each with its carriage in the middle, two M3 x 10 at the ends of each. The carriages stay on their rails, as their balls may fall out. The two M3 x 20 that stop the jaws, up through the body from the motor's side.
+From here on no thread glue: it cracks printed parts. The pinion onto the motor's output, six M3 x 10: the body will hide them. Four threaded inserts with a soldering iron into the body's front, the flat face on which the rails will lie: into the wide holes near its two ends, two at each, where the rails' screws will hold. The thin hole between each two stays free, for a stop. The body over the pinion, its long tongue on the side where the two cables leave the plate, four M3 x 10 into the motor: the rails will hide them. The two rails, each with its carriage in the middle, two M3 x 10 at the ends of each. The carriages stay on their rails, as their balls may fall out. The two M3 x 20 that stop the carriages, up through the two thin holes from the motor's side, beside the motor: each then stands 7 mm out of the body's front, beside the end of a rail.
 
 **Bag 96**
 
@@ -121,18 +124,30 @@ From here on no thread glue: it cracks printed parts. The pinion onto the motor'
 
 ### Step 97
 
-The rubber onto the fingers. The jaws go on along their rails, from the two outer ends: never from the front, as each rack lies partly under its own carriage. Each carriage pushed outwards to its stop. Both jaws slid in at once, each plate over its carriage and each rack beside the pinion, which turns by hand and takes the two racks with it, until their holes stand over the carriages' threads: four M3 x 10 each, which have 2.6 mm in the carriage. Then closed: the two fingers meet in the middle. One tooth wrong on one of them shows as 6 mm: its screws out, back out, and in again. Then the springs, with the jaws closed, where they pull least: one loop on an M3 x 20 in the jaw, the other in the slit of the body's post, an M3 x 10 through it.
+The rubber onto the fingers: a piece of 21 x 43 mm on the flat side of each with which it grips, wiped clean first, 5 mm away from the jaw's plate and in the middle between the finger's edges. Now each carriage is pushed along its rail until it meets the M3 x 20 that stands up beside that rail, one to the one end, the other to the other. At a rail's other end nothing stops it: never push it there. The jaws go on along their rails, from the two outer ends: never from the front, as each rack lies partly under its own carriage. Both are slid in at once, each plate over its carriage, each rack between the body and the post outside it and beside the pinion, which turns by hand and takes the two racks with it, until their holes stand over the carriages' threads, both carriages still at their stops. If one jaw's holes are 6 mm off by then, it sits one tooth wrong: both back out, and in again. Only then four M3 x 10 each, which have 2.6 mm in the carriage. Pushed together, the two fingers meet; pulled open, both carriages reach their stops at the same moment.
 
 **Bag 97**
 
-- 10x M3 x 10, the gripper's jaws onto their carriages, the gripper's springs, in the body: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
-- 2x M3 x 20, the gripper's springs, in the jaw: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+- 8x M3 x 10, the gripper's jaws onto their carriages: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
 ![Step 97](97-the-rubber-onto-the-fingers.png)
 
 *Seen from the front and the right.*
 
 ### Step 98
+
+The springs, with the jaws closed, where they pull least: one along the outside of each jaw, from the jaw to the post at the far end of its rack, as in [this picture](../pictures/gripper.png), where they are red. At the jaw an M3 x 20 goes through the spring's loop into the hole in the jaw's outer side, and the loop hangs on what stands out of it. At the post the other loop goes into the slit, and an M3 x 10 across through both. Now by hand: pulled open, both jaws move alike, 43 mm each, and let go, the springs close them.
+
+**Bag 98**
+
+- 2x M3 x 10, the gripper's springs, in the body: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+- 2x M3 x 20, the gripper's springs, in the jaw: by hand until 12 mm of its shank still stand out, no thread glue: the spring hangs on that, and further in the screw's end runs into the pinion.
+
+![Step 98](98-the-springs-with-the-jaws.png)
+
+*Seen from the front and the right.*
+
+### Step 99
 
 
 Plugged in now, laid before:
@@ -141,7 +156,7 @@ Plugged in now, laid before:
 
 First the gripper's board by itself, on the bench, as the table below says: its module is soldered on only after the second row. One of the two [test plugs](cables.md#test-plug-for-a-joint) brings the bench supply to it, by its wires 1 and 2. Then the board onto the body's tongue beside the motor, two M3 x 10, and its one small plug, until it latches. A tie round both cables, 23 mm before the motor's plug. Pull the jaws open by hand and let go: the springs close them.
 
-**Bag 98**
+**Bag 99**
 
 - 2x M3 x 10, the gripper's board onto its body: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
@@ -165,6 +180,6 @@ Mind: [Power plugs](rules.md#power-plugs).
 
 *This section stands in [Hardware/boards/gripper-board/README.md](../../Hardware/boards/gripper-board/README.md#first-try-on-the-bench).*
 
-![Step 98](98-first-the-gripper-s-board.png)
+![Step 99](99-first-the-gripper-s-board.png)
 
 *Seen from the left.*

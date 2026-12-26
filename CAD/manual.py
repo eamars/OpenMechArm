@@ -202,8 +202,8 @@ ALONG = 8                               # what a mm of pointer over a cable cost
 # ---------------------------------------------------------------- the pictures
 
 def shapes_of(name):
-    """A thing's solids where it is on the arm."""
-    shape = things()[name]
+    """A thing's solids where it is on the arm. A place on a drawn part, as a lobe of the tool plate, is known by its outline in arm/bought.toml: a label may point there."""
+    shape = things()[name] if name in things() else fit.everything()[0][name]
     return [solids.own_board(dict(board=shape))] if isinstance(shape, tuple) else shape
 
 
