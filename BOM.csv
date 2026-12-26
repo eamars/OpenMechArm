@@ -193,6 +193,7 @@ BLD-SCALE,Bathroom scale to 150 kg,one stop ring squeezed in the vice,0,1,pcs,bu
 BLD-STRIPPER,"Wire stripper for 0.08 to 2.5 mm², and a side cutter",all wires,0,1,set,buy,,,,,,to choose,,-
 BLD-CRIMP-GH,"Crimping tool for JST GH contacts, 26 to 30 AWG",plugs,0,1,pcs,buy,,,,,,to choose,"One that presses the front and the rear wings separately: our wire is 0.05 mm thinner than the contact asks for, so its rear wings have to be closed further. JST's own hand tool, YRS-1590, is for contacts still on their strip",-
 BLD-CRIMP-POWER,"Crimping tool for 4.2 mm power contacts (Mini-Fit Jr, 5556), 18 to 24 AWG",the forearm board's two power plugs,0,1,pcs,buy,,,,,,to choose,"The tool for GH contacts ends at 26 AWG, the one for ring lugs has the wrong jaws",-
+BLD-CRIMP-SMALL,"Crimping tool for small open contacts, jaws from 1.0 to 1.9 mm, 20 to 32 AWG","the 3.0 mm latching plugs, the cameras' ZH plugs, the Jetson's 2.54 mm housing",0,1,pcs,buy,,,,,,to choose,"One tool with several jaws for three kinds of contact, a few of each. Which jaw fits which is tried on scrap wire first, and each has to hold a firm pull",-
 BLD-CRIMP-LUG,"Crimping tool for ring lugs of 0.5 to 1.5 mm²","earth lugs, the T boards' lugs",0,1,pcs,buy,,,,,,to choose,,-
 BLD-CRIMP-FERRULE,Crimping tool for ferrules of 0.25 to 6 mm²,wires into the power box's terminals,0,1,pcs,buy,,,,,,to choose,,-
 BLD-IRON,"Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm","power plugs, the converter's pins",0,1,pcs,buy,,,,,,to choose,,-
