@@ -301,7 +301,7 @@ class ByHand(Steps):
 
     def _lock_switch_set(self, by_its_gauge=False):
         if by_its_gauge is not True:
-            raise Stuck("a person at the arm has to say first that the switch under the lock ring was set by its gauge and its screws are tight. Ask one, and say by_its_gauge = true when it is so")
+            raise Stuck("a person at the arm has to say first that the switch under the lock ring was set by its gauge and its screw is tight. Ask one, and say by_its_gauge = true when it is so")
         self.link.switch.set_anew()
         return iter(())
 
@@ -382,7 +382,7 @@ WHAT = {
                        "The arm is set up and switched on for it if it is not. Goes slowly near the holder and at full speed after that"),
     "lock switch set": Action(ByHand._lock_switch_set, f"A person says: \"{lock_switch.SAID}\". The switch under the lock ring was set again, or there is another one, or another flange: the arm forgets how it stood before. At each tool that it takes it reads "
                               "whether the switch stands right, and takes none when it does not. The arm has to be on its brakes", {
-        "by_its_gauge": {"type": "boolean", "needed": True, "about": "true when a person at the arm says that the switch was set by its gauge and that its two screws are tight"}}),
+        "by_its_gauge": {"type": "boolean", "needed": True, "about": "true when a person at the arm says that the switch was set by its gauge and that its screw is tight"}}),
     "stop": Action(ByHand._stop, "The arm comes to a stand and onto its brakes, whatever goes on. Never refused, and may be said again"),
 }
 STATE = {

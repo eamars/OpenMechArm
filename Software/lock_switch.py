@@ -59,7 +59,7 @@ class LockSwitch:
         elif not FROM <= before <= TO:
             wrong = f"{says}. That has to be between {FROM} and {TO}: it stands {stands(before - FROM)}"
         elif abs(before - its) > MOVED:
-            wrong = f"{says}, and at its first changes {its:.1f}: it has slipped, and stands {stands(before - its)}. Look at its screws"
+            wrong = f"{says}, and at its first changes {its:.1f}: it has slipped, and stands {stands(before - its)}. Look at its screw"
         else:
             return ""
         return f'{wrong}. Somebody has to set it again by its gauge, and then tell the arm: "{SAID}"'

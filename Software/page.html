@@ -59,7 +59,7 @@ h1{display:flex;align-items:center;gap:11px;font-size:25px;line-height:1.3;font-
 "use strict";
 const UNTRIED = "The arm cannot check these moves for you. Look before each one.";
 const HALF = `<button class="go" data-do="switch-on-weak" data-bare="1">No tool is on: switch on at half strength</button>`;
-const SURE = `<p>Was the lock switch, under the lock ring, set by its gauge, and are its two screws tight?</p><div class="two"><button class="go" data-do="lock-switch-set" data-gauge="1">Yes, both</button><button class="plain" data-ask="">No</button></div>`;
+const SURE = `<p>Was the lock switch, under the lock ring, set by its gauge, and is its screw tight?</p><div class="two"><button class="go" data-do="lock-switch-set" data-gauge="1">Yes, both</button><button class="plain" data-ask="">No</button></div>`;
 const API = "/api/v1", WHO = "this page", NEAR = 10, ROUND = {counterclockwise: "↺", clockwise: "↻"}, $ = id => document.getElementById(id);
 const DOING = {"lead out": "Leading the arm out", "switch on": "Switching on", "switch on weak": "Switching on", "set up": "Setting up", "take zero": "Taking the zero", "put tool back": "Putting the tool back", "stop": "Stopping"};
 let arm = null, log = [], lost = "", refused = "", step = 5, over = null, last = "", rows = {}, card = "", turns = "", sent = false, asking = false;
