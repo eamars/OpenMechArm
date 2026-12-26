@@ -27,6 +27,7 @@ sim/dynamics.py. The heads' bevelled mouths are not in it, nor the wires.
 
 from __future__ import annotations
 
+import hashlib
 import math
 import sys
 from functools import lru_cache
@@ -46,6 +47,7 @@ import tool_change  # noqa: E402
 import tool_mount  # noqa: E402
 from bus_arm import TICK, Arm  # noqa: E402
 from control_board import Board  # noqa: E402
+import kept  # noqa: E402  (control_board knows where it is)
 
 HEADS_IN = -22.0                # degrees from locked: there the ring's ramps begin, and it pulls at the heads (CAD/dims.py, RING_WAY)
 HEADS_FREE = -dims.MOUNT_TURN + math.degrees((dims.STUD_WAY - dims.STUD_HEAD) / 2 / dims.MOUNT_AT)       # as it opens, the heads can leave it only from here on
@@ -53,13 +55,24 @@ ALL_FREE = -dims.MOUNT_TURN + 0.6       # from here on none of the three is held
 HEADS_SEAT = dims.FLANGE + dims.MOUNT_GAP - dims.STUD_LONG             # mm over J6's output, where they bear on the ring
 FACE_UP = dims.FLANGE + dims.MOUNT_GAP          # mm over J6's output: the tool face
 HEADS_MEET = dims.STUD_HEAD_HIGH + dims.RING - dims.RING_SEAT           # mm over its seat a tool's heads meet a ring that is not open
-TELLS = [-float(at) for at in tool_mount.switch_tells()]        # degrees from locked at which the switch under the ring says shut as the ring shuts, latest and earliest, and open as it opens,
+def _lock():
+    """What CAD/tool_mount.py works out of the ring's switch and seats. That takes it seconds and every process asks, so it is kept until one of the files it comes from changes."""
+    file, mark = REPO / "out" / "software" / "lock-sums.json", hashlib.md5(b"".join((REPO / "CAD" / name).read_bytes() for name in ("dims.py", "ring.py", "tool_mount.py"))).hexdigest()
+    was = kept.read(file, {})
+    if was.get("of") != mark:
+        was = {"of": mark, "tells": tool_mount.switch_tells(), "climbs": tool_mount.climbs()}
+        file.parent.mkdir(parents=True, exist_ok=True)
+        kept.write(file, was)
+    return [-float(at) for at in was["tells"]], [-float(at) for at in was["climbs"]]
+
+
+TELLS, LEAVE_SEATS = _lock()    # TELLS:        # degrees from locked at which the switch under the ring says shut as the ring shuts, latest and earliest, and open as it opens,
 #                                 earliest and latest, if it is set as arm/order.toml says
 SHUTS, OPENS = (TELLS[0] + TELLS[1]) / 2, (TELLS[2] + TELLS[3]) / 2     # one that is set to the middle
 REACH = math.sqrt(dims.STUD_HEAD ** 2 - dims.RING_NECK ** 2) / 2         # mm: so far ahead of its middle, and behind it, a head still bears on the ring, beside the slot for its neck
-SEAT_EDGE, RIDGE, FOOT = dims.RING_WAY
+RIDGE, FOOT = dims.RING_WAY[1:]
 MEETS = RIDGE + (FOOT - RIDGE) * (HEADS_SEAT - dims.SPRING_POST_END) / dims.RING_DROP       # where on the ramp a head meets a ring that rests on its washers
-CLIMBS_AT = [tuple(-math.degrees(way / dims.MOUNT_AT) for way in ends) for ends in ((RIDGE - REACH, SEAT_EDGE - REACH), (MEETS + REACH, RIDGE + REACH))]
+CLIMBS_AT = [(-math.degrees((RIDGE - REACH) / dims.MOUNT_AT), LEAVE_SEATS[1]), tuple(-math.degrees(way / dims.MOUNT_AT) for way in (MEETS + REACH, RIDGE + REACH))]
 #                                 degrees from locked where the heads climb: out of their seats as the ring opens, and up the ramps as it shuts. Here they rub as much on the way down
 WIRE = 0.9                      # mm the pin of "tool present" is pressed in when the tool sits (Hardware/boards/contact-block): so far apart it still touches
 STRONGEST, MOST_RUB = tool_mount.SPREAD[1] * tool_mount.spring(tool_mount.RIDGE), tool_mount.RUB[1]

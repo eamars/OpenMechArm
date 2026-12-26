@@ -31,13 +31,14 @@ from tool_change import MOVE, TIP, TOOLS, Motion  # noqa: E402
 
 LAG = [j["speed_limit"] * holders.buses.load()["joint"]["behind"] for j in holders.buses.joints()]         # degrees a joint may be behind before it calls a fault
 # N on a holder, everything together as a mean over 20 ms, and at its studs, by the ring, as it comes: CAD/loads.py holds the holder's plate, posts and studs against these two
-MOST = getattr(loads, "PRESSES", 380.0)
-AT_STUDS = 2 * tool_mount.lock_ring.pushed(tool_mount.hardest()) if hasattr(tool_mount, "hardest") else 930.0
+MOST, AT_STUDS = loads.PRESSES, 2 * tool_mount.lock_ring.pushed(tool_mount.hardest())
 LED = [("hotend", False, "going down onto the hotend", 1.0), ("hotend", False, "going down onto the hotend", 2.4), ("hotend", False, "shutting the hotend's lock ring", 0.6),
        ("hotend", False, "shutting the hotend's lock ring", 1.55), ("hotend", False, "shutting the hotend's lock ring", 2.05), ("hotend", False, "shutting the hotend's lock ring", 2.75), ("gripper", False, "taking the gripper out of its holder", 0.8),
        ("hotend", True, "putting the hotend into its holder", 1.2), ("hotend", True, "opening the hotend's lock ring", 0.4), ("touch probe", True, "opening the touch probe's lock ring", 1.95), ("hotend", True, "opening the hotend's lock ring", 2.25),
        ("hotend", True, "leaving the hotend in its holder", 0.3)]       # where a change is stopped: the tool, whether it was on, what the change was at, and for how many seconds
-SEATS = max(holders.CLIMBS_AT[0])          # degrees from locked: from here on all three heads are in their seats, as the ring shuts
+SEATS = holders.LEAVE_SEATS[0]             # degrees from locked: from here on all three heads are in their seats as the ring shuts, however the parts came out within their tolerances
+SET = tool_mount.set_at()                  # degrees from locked at which the switch under the ring says shut, set by its key
+SLIPS = 0.65                               # and so much further when it slips out by half a millimetre
 SET_WRONG = -5.0                # degrees from locked at which a switch says shut that was set 0.7 mm too near by hand: the heads stand on the edge of their seats then, or before it
 said = []
 
@@ -190,7 +191,7 @@ def says_shut(turned, wrong=False):
         set_wrong(there)
     there.arm.clock.every(0.001, lambda: at.append(there.ring) if not at and there.board.own.mount.name and there.board.own.mount.ring else None)
     its, _, _ = go(there, "hotend")
-    return at[0] if at else -30.0, its.done and seated(there)
+    return at[0] if at else -30.0, its.done and seated(there) or "has to be between" in its.failed and left_there(there)       # at the very edge the arm may say no to it
 
 
 def shut_means_latched():
@@ -219,24 +220,24 @@ def left_there(there):
 def reads_the_switch():
     """Set right, at each edge of the band and in the middle, at each tool and at holders that stand off: how near the arm reads where it changes."""
     beside = []
-    for name, before, off, turned in (("hotend", 1.4, (0, 0, 0), 0), ("hotend", 2.1, (0.7, 0.7, 0), 0.8), ("hotend", 2.9, (0, 0, 0), -0.8), ("gripper", 2.1, (0, 0, 0), 0), ("touch probe", 2.1, (0, 0, 0), 0.8), ("touch probe", 2.9, (0, 0, 0), 0)):
+    for name, before, off, turned in (("hotend", 1.4, (0, 0, 0), 0), ("hotend", SET, (0.7, 0.7, 0), 0.8), ("hotend", 2.9, (0, 0, 0), -0.8), ("gripper", SET, (0, 0, 0), 0), ("touch probe", SET, (0, 0, 0), 0.8), ("touch probe", 2.9, (0, 0, 0), 0)):
         there = ready(name, off=off, turned=turned)
         set_to(there, before)
         came, got, words = taken(there, name)
         beside += [abs(got[0] - before) if came and len(got) == 1 else 9.0]
-    say(max(beside) < 0.15, f"a switch that is set right: the arm reads where it changes to within {max(beside):.2f} degrees, at {len(beside)} holders that stand true or off, and takes each tool")
+    say(max(beside) < tool_mount.READS, f"a switch that is set right: the arm reads where it changes to within {max(beside):.2f} degrees, at {len(beside)} holders that stand true or off, and takes each tool")
 
 
 def set_blindly():
     """Set without a gauge: too far out, too far in, and so far in that it never says shut. The tool stays, and the arm says what to do. Set again, and told so, it takes the tool."""
     for before, words in ((4.2, "too far out"), (0.6, "too far in"), (None, 'did not say "shut"')):
         there = ready("hotend")
-        set_to(there, before or 2.1)
+        set_to(there, before or SET)
         there.switch = before is not None
         came, got, no = taken(there)
         stays = left_there(there)
         there.switch, link = True, there.board.link
-        set_to(there, 2.1)
+        set_to(there, SET)
         looks = link.look_at
         its = by_hand.ByHand(link)
         asks = asked_by_hand(there, its)
@@ -251,20 +252,20 @@ def set_blindly():
 
 
 def slips_later():
-    """Set right and used, with its memory in a file. It slips by 0.3 mm, stays between the two edges, and the program has started anew in between."""
+    """Set right and used, with its memory in a file. It slips by half a millimetre, stays between the two edges, and the program has started anew in between."""
     file = Path(tempfile.mkdtemp()) / "lock-switch.json"
     there = ready("hotend")
     there.board.link.switch = lock_switch.LockSwitch(file)
-    set_to(there, 1.8)
+    set_to(there, SET)
     good = [taken(there)[0] and not go(there, None)[0].failed for _ in range(3)]
     first = list(there.board.link.switch.first)
     there.board.link.switch = lock_switch.LockSwitch(file)                          # what a program finds that starts anew
-    set_to(there, 1.8 + 0.65)
+    set_to(there, SET + SLIPS)
     came, got, no = taken(there)
     band = lock_switch.FROM < got[0] < lock_switch.TO
     kept = lock_switch.LockSwitch(file)
     say(all(good) and len(first) == 3 and np.ptp(first) < 0.15 and not came and band and "has slipped" in no and left_there(there) and kept.wrong and kept.first == first,
-        f"a switch that slips by 0.3 mm after three tools, and the program has started anew since: {no}")
+        f"a switch that slips by half a millimetre after three tools, and the program has started anew since: {no}")
     file.unlink()
     file.parent.rmdir()
 
@@ -274,10 +275,10 @@ def only_the_band():
     there, moved = ready("hotend"), lock_switch.MOVED
     lock_switch.MOVED = 9.0
     try:
-        set_to(there, 1.8)
+        set_to(there, SET)
         first = taken(there)[0]
         go(there, None)
-        set_to(there, 1.8 + 0.65)
+        set_to(there, SET + SLIPS)
         came, got, _ = taken(there)
     finally:
         lock_switch.MOVED = moved
