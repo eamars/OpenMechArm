@@ -31,7 +31,7 @@
 "Before it is hidden" = "A step that says something will be hidden is the last chance: pull each wire by hand, and measure with a meter from the earth lug to the bare metal and to the joint's housing, before going on: well under 1 Ω"
 "The T board's lugs" = "With our own boards, on each T board: no washer under its two screws, as one would come too near the camera's plug. Six ring lugs, each under an M3 x 6 with thread glue, never a longer one: its end already stands 0.7 mm out below the board, at 48 V. The plus that comes in goes to the terminal marked in; the other two plus are alike, and so are the three minus. No two of its plugs have the same number of pins"
 "Temperature sensors" = "With our own boards, on each T board and the forearm board: of its two temperature sensors the nearer one has 100 mm of wire at most, from the glue to the plug. So the plug does not reach another board's socket; nobody would notice that swap"
-"Crimping a GH contact" = "Strip 1.5 mm. The front wings close round the bare strands and carry the pull: pressed, they stand 0.50 to 0.54 mm high. The rear wings are pressed by themselves and further than the tool does it at once, as our wire is 0.05 mm thinner than the contact asks for: until they touch the insulation all round without cutting it. The first three contacts go on scrap wire, and each has to hold 1 kg hanging from it, before one goes on a cable"
+"Crimping a GH contact" = "Strip 1.5 mm. The front wings close round the bare strands and carry the pull: pressed, they stand 0.50 to 0.54 mm high. The rear wings are pressed separately, and tighter than usual, as our wire is 0.05 mm thinner than the contact asks for: until they touch the insulation all round without cutting it. A good one has every strand inside the front wings, none cut off, and the insulation ends between the two pairs. A bad one is cut off and made anew, never pressed a second time: the wire is long enough for that. If a contact does not click into its housing, turn it over; do not force it, as it has a small tongue on one side only. The first three contacts go on scrap wire, and each has to hold 1 kg hanging from it, before one goes on a cable"
 "Measuring a cable" = "Every cable made here is measured once both its ends are on, before they go in: the meter from each pin, lug or bare end to the one it belongs to. `python arm/cables.py list` names them all, pin by pin. If one end had to go in first, as before a bore, it comes out again for that. A swapped pair shows nowhere else before the power is on"
 "Twisting a pair" = "A twisted pair, for CAN, the cameras' USB and the wrist camera's trigger: 6 turns in every 100 mm, 5 to 7 at any place, the same all along; snug here and loose there costs a camera part of its signal. Only the two wires of the pair, both cut 5 % longer than `python arm/wiring.py list` says. One end of both between the vice's soft jaws, the other in the chuck of the cordless drill, pulled just straight, and the drill turned slowly. Thin Teflon springs back: a short piece first shows how many turns more it takes. Then let go, and count along a ruler at both ends and in the middle. The two wires touch all along, with no loop, above all where they bend. Only now it is cut to its length, as twisting makes it about 1 % shorter. At a plug no more is untwisted than its contacts need"
 "Sleeves in a bore" = "In each joint's bore the thin wires turn beside the 48 V and might rub through: there, and only there, each four of them wear a piece of thin Teflon sleeve, the safety line's four, the wrist camera's and each shoulder camera's. J1 takes four pieces, J2 to J5 two each, for safety line and wrist camera, J6 one, for the wrist camera. `python arm/wiring.py list` gives each one's length, 4 mm shorter than the way between the joint's two holds. Never longer: a hold that closes on a sleeve does not grip the wires in it. One piece is cut and tried first, with a camera's four, which need the most room: they have to slide through. Each lies in the middle, close to both holds. In the holds on both sides of each bore the wires lie bare. A camera's four are the USB pair, green and white, twisted, through the holds too, with red and black beside it, not twisted in. The pieces go on before the second end gets its contacts, as crimped ones do not pass: all four wires at once on a thread, their ends tied to it one behind the other"
@@ -44,11 +44,11 @@
 "posts to base plate" = { nm = 12, glue = true }
 "probe's posts to base plate" = { nm = 12, glue = true }
 "base to bench" = { nm = 12, glue = false }
-"earth lug, base plate" = { why = "no figure is set for it yet; pull at the lug afterwards", glue = true }
+"earth lug, *" = { nm = 0.45, glue = true }          # as on a T board, so that nobody takes a higher figure there
 "wire clamp, *" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
 "T board, base*" = { why = "it presses on a plastic spacer, which gives, and which thread glue cracks", glue = false }
 "trunk T, base" = { why = "it presses on a plastic spacer, which gives, and which thread glue cracks", glue = false }
-"ring lugs onto the terminals*" = { why = "no figure is set for it yet; pull at the lug afterwards", glue = true }
+"ring lugs onto the terminals*" = { nm = 0.45, glue = true }        # never above 0.5: the nut hangs on its solder (yiyuan's data sheet for SMTSO M3: 5 kgf·cm)
 "base turn's stop in the top plate" = { nm = 12, glue = true }
 "base joint to top plate" = { nm = 2, glue = true }
 "top plate to posts" = { nm = 12, glue = true }
@@ -409,12 +409,12 @@ do = [
     "Cut a yellow and a green wire, {more} mm each: 5 % longer than the finished {cut} mm, as twisting takes some and the ends are cut off",
     "Twist the two together: 6 turns in every 100 mm",
     "Now cut the pair to {cut} mm",
-    "Cut a black wire, {with} mm: J1's CAN reference. It is not twisted in, and shares only the plug at J1",
+    "Cut a black wire, {with} mm: J1's CAN reference. It is not twisted in, and shares only the plug at J1. It is left out if the bench test finds the joint's housing joined to the power's minus",
     "Crimp a contact on each end: two at the control board's end, three at J1's. The black wire's other end stays bare: it goes into the earth lug later, together with the two earth wires",
     "Push the contacts into a 3-pin housing at either end, until each one clicks. Held with the wires towards you and the latch up, pin 1 is on the left. No more is untwisted than the contacts need. A light pull at every wire",
-    "Measure it, both plugs out: pin 1 to pin 1 and pin 2 to pin 2 joined, pin 3 at J1 joined to the black wire's bare end. Yellow to green open, and each of them to black. The meter shows whether the right pins are joined, not whether a contact is pressed well: that only the pull tells",
-    "Mark both ends: CAN A, J1. The bench lead and the cable from J1 to J2 have the same plugs",
+    "Measure it, both plugs out: pin 1 to pin 1 and pin 2 to pin 2 joined, pin 3 at J1 joined to the black wire's bare end. Yellow to green open, and each of them to black. The meter's tips only touch the contacts' front edge, lightly: pushed in, they would spread them. The meter shows whether the right pins are joined, not whether a contact is pressed well: that only the pull tells",
+    "Mark both ends, on a small flag of cloth tape round the wire right behind the plug: CAN A, J1. The bench lead and the cable from J1 to J2 have the same plugs",
 ]
 uses = { "PLG-GH-3" = 2, "PLG-GH-PIN" = 5 }
-tools = ["BLD-STRIPPER", "BLD-CRIMP-GH", "BLD-VICE", "BLD-DRILL", "BLD-METER", "BLD-MARKER"]
+tools = ["BLD-STRIPPER", "BLD-CRIMP-GH", "BLD-CALLIPER", "BLD-VICE", "BLD-DRILL", "BLD-METER", "BLD-TAPE", "BLD-MARKER"]
 mind = ["Twisting a pair", "Crimping a GH contact"]
