@@ -17,12 +17,14 @@ Only "earth first" is sure. The other three lengths lie closer together than the
 - **The small pins are the first to wear out:** their maker lists 10,000 strokes and 0.25 µm of gold, where the large ones have up to 1,000,000 and 0.5 µm. The pins meet every tool, so in 20,000 changes the contact block is replaced once, after 10,000: the main switch off, no tool on, the cable tie cut, the two M3 x 6 out. Then the eleven wires go over to the new block one at a time, each into the hole with the same print. A new tie, the two screws, and E measured to the flange as at the first time.
 - **Longer-lived small pins, not taken:** Mill-Max's series 807 for holes ([catalogue, page 19.6](https://www.mill-max.com/sites/default/files/external/catalog/2021-02/004-022.pdf)), up to 1,000,000 strokes and 0.5 µm of gold, 7.7 and 7.0 mm high. They are 2.8 mm thick, not 2.0, and stand in a hole, so the board would be drawn anew. They press with 0.6 N instead of 1, and "tool present" would have no more than 0.01 mm to spare with all tolerances at their bad end.
 - **The end of the tool's CAN line** is here, 120 Ω with a fuse of 0.125 A, so that no tool needs one.
-- **The lock ring's switch** sits in the line "tool present", with 100 kΩ across it. While the ring is not fully shut the [forearm board](../forearm-board/README.md) reads the 100 kΩ and allows no 24 V.
+- **The lock ring's switch** sits in the line "tool present", with 100 kΩ across it. While it is open the [forearm board](../forearm-board/README.md) reads the 100 kΩ and allows no 24 V. As the ring shuts, the switch closes when 3.0° are left at most, and from 3.5° on the screws' heads are in their seats: "shut" means latched. As the ring opens, the switch opens by 5.1° at the latest, and the heads are over the ridge only at 5.8° (`python CAD/tool_mount.py`; the ridge from `RING_WAY` in `CAD/dims.py`). Both hold for a switch set as the assembly manual says: 0.1 mm beside that moves the angle by 0.3°.
 
 | When this breaks | Then |
 |---|---|
-| "tool present" does not touch, or a wire of the switch breaks | no 24 V |
-| The switch stays closed for good, or its two wires touch each other | the resistor in the tool still has to be there. A tool with its ring open would keep its 24 V, as long as its pins touch. The forearm board can see it at the next change: "ring not shut" never comes between "tool" and "nothing" |
+| "tool present" does not touch, or its wire breaks | no 24 V. It reads as if no tool were on; with one on, the arm stands and goes nowhere until its ring was opened and shut once |
+| The switch stays open for good, a wire of it breaks, or it has slipped towards the middle | no 24 V, as with an open ring. A tool that is on loses them and the arm stops, the tool still locked; a new one is left in its holder |
+| The switch stays closed for good, or its two wires touch each other | the resistor in the tool still has to be there. A tool with its ring open keeps its 24 V as long as its pins touch, so they may part under load, with a spark. The arm sees it at that same change, as "ring not shut" never came between "tool" and "nothing": no tool gets its 24 V any more, and the arm goes nowhere until somebody has looked. By itself the arm never carries a tool off on the switch's word alone: J6 has to feel the ring's end |
+| A wire of the switch is on NC instead of NO | the wrong way round: a locked tool never gets its 24 V, and one with its ring open reads as locked and may get them, until the ring is shut. The meter finds it as the switch is set, and the first tool would |
 | One of the two 24 V pins does not touch, or one of the two for its return | the other carries all of it, and nobody is told |
 | Both return pins do not touch | "tool present" has no way back either: no 24 V |
 | 24 V reaches a CAN pin | the parts on the forearm board stand it. If the other wire of the pair touches zero as well, the 120 Ω gets very hot, with 4.5 W where 2 are allowed: its fuse opens for sure only from 31 V up |
@@ -40,7 +42,7 @@ Only "earth first" is sure. The other three lengths lie closer together than the
 - **The maker solders the small parts and small pins.** The five large pins go in by hand, from the top, flat on their collar.
 - **Wires from below,** bared for 3 mm, bent up into their holes and soldered on top. Printed beside them: + and - twice, each for one wire into either of its two holes, as the board joins them; H, L, Z for the zero, P for "tool present". The two free contacts have holes marked 1 and 2, and no wire.
 - **E is the arm's earth wire,** soldered from below like the others. The flange has no lug: the board's two ears earth it, bare copper under two tightened screws. Measured from E to the flange when the screws are in, as at every lug.
-- **SW: two short thin wires to the switch,** to its legs C and NO, which is the middle one. With NC instead the arm would read "shut" while the ring is open.
+- **SW: two short thin wires to the switch,** to its legs C and NO, which is the middle one. With NC instead the arm would read "shut" while the ring is open, and "open" while it is shut.
 
 ## Before it is ordered
 

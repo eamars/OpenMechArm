@@ -165,7 +165,7 @@ resistor across it. The forearm board allows 24 V only while it reads a resistor
 - a tool, ring not fully shut; no tool; a broken wire: no 24 V;
 - the wire rubbed through to the metal: no 24 V, and a fault.
 
-The switch opens within the ring's first 5°, while the tool still sits firm. So the power is off before any contact parts, and no spark meets powder on the bench. The 24 V never comes back by itself.
+The switch says "shut" only when the lock has latched. As the ring opens, it says "open" by 5.1° at the latest, while the tool still sits firm: the springs pull with all their force until 17°. So the power is off before any contact parts, and no spark meets powder on the bench. The 24 V never comes back by itself.
 
 **A change:** ring open, 24 V gone, tool off, next tool on, ring shut. The controller switches the 24 V on, softly; the tool gives its number on CAN; the controller loads its weight, tip and limits, and refuses
 an unknown one. The joints' 48 V is never touched. If the line opens while the arm works, the controller stops it. With the ring open or at a holder the arm moves only at the slow speed of [`safety.md`](safety.md). Without a tool it may go faster only on a path the simulator has tested, as always.
