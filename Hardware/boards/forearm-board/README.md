@@ -16,7 +16,7 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 | GH plug, 3 pins | CAN C, which ends here |
 | GH plug, 5 pins | the tool's line, its own zero, and "tool present" |
 | SH plug, 4 pins, smaller | lights, as on the T board |
-| GH plug, 6 pins | two temperature sensors and a fan, as on the T board. The sensors sit on the forearm, one at each end |
+| GH plug, 6 pins | two temperature sensors and a fan, as on the T board. The sensors sit on the forearm: the first at its elbow end, the second at J4's |
 | GH plug, 2 pins | the wrist camera's trigger, isolated |
 
 - **The wrist's two screws hold two lugs each,** back to back: one towards J4 for its plug, one towards the elbow for the pair that runs whole through J4 to J5. An M3 x 6 still fills the terminal's thread.
@@ -89,7 +89,7 @@ The pins are those of the T board, with these five in place of its one "ready" a
 |---|---|---|
 | 0, 1 | trunk's volts and amps | as on the T board. The amps are all that comes in by "+ trunk": the wrist's three joints, the converter and this board |
 | 2 | "tool present" | 0.60 to 0.94 V, 1.06 to 1.37 V, 1.65 to 1.91 V for a tool of 2.2, 4.7 and 10 kΩ; over 3.0 V ring not shut or nothing there; under 0.45 V the wire touches metal |
-| 3, 4 | the two temperatures | as on the T board |
+| 3, 4 | the first and the second temperature sensor | as on the T board |
 | 5, 6 | volts of the converter, volts at the tool | 24 V as 1.85 V |
 | 7 | tool's amps | as the trunk's |
 

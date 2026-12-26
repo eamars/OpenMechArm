@@ -998,7 +998,7 @@ is = "the camera's own cable, a longer one"
 name = "UPS's USB"
 ends = ["USB hub", "UPS's isolator"]
 wires = [["USB 4.1", "up.1"], ["USB 4.2", "up.2"], ["USB 4.3", "up.3"], ["USB 4.4", "up.4"]]
-is = "the UPS's own cable, cut in two by the isolator"
+is = "the UPS's own cable, plugged into the isolator, and the isolator's own plug. Nothing is cut"
 [[cable]]
 name = "wrist camera's trigger"
 line = "wrist camera's trigger"
@@ -1038,22 +1038,22 @@ forks = "pin 4 takes the mast's zero as well: pin 5 has to stay empty"
 name = "sensors and fan, base"
 ends = ["sensors and fan, base", "T board at J1"]
 wires = [["wires.1", "J4.1"], ["wires.2", "J4.2"], ["wires.3", "J4.3"], ["wires.4", "J4.4"], ["wires.5", "J4.5"], ["wires.6", "J4.6"]]
-is = "the sensors' and the fan's own wires"
+is = "the sensors' and the fan's own wires. The first sensor is the one in the air beside the board, the second the one on the base top, beside the joint"
 [[cable]]
 name = "sensors and fan, shoulder"
 ends = ["sensors and fan, shoulder", "T board at J2"]
 wires = [["wires.1", "J4.1"], ["wires.2", "J4.2"], ["wires.3", "J4.3"], ["wires.4", "J4.4"], ["wires.5", "J4.5"], ["wires.6", "J4.6"]]
-is = "the sensors' and the fan's own wires"
+is = "the sensors' and the fan's own wires. The first sensor is the one in the air beside the board, the second the one on the shoulder bracket, beside the joint"
 [[cable]]
 name = "sensors and fan, upper arm"
 ends = ["sensors and fan, upper arm", "T board at J3"]
 wires = [["wires.1", "J4.1"], ["wires.2", "J4.2"], ["wires.3", "J4.3"], ["wires.4", "J4.4"], ["wires.5", "J4.5"], ["wires.6", "J4.6"]]
-is = "the sensors' and the fan's own wires"
+is = "the sensors' and the fan's own wires. The first sensor is the one at the bar's shoulder end, the second the one at its elbow end"
 [[cable]]
 name = "sensors and fan, forearm"
 ends = ["sensors and fan, forearm", "forearm board"]
 wires = [["wires.1", "J12.1"], ["wires.2", "J12.2"], ["wires.3", "J12.3"], ["wires.4", "J12.4"], ["wires.5", "J12.5"], ["wires.6", "J12.6"]]
-is = "the sensors' and the fan's own wires"
+is = "the sensors' and the fan's own wires. The first sensor is the one at the bar's elbow end, the second the one at J4's end"
 [[cable]]
 name = "lights, base, to the first"
 ends = ["T board at J1", "light 1, base"]
