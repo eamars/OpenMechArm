@@ -306,7 +306,8 @@ def labels(p, raw):
     groups = {}
     for n in p["screws"]:
         g = screws()[n]
-        groups.setdefault((g["size"], g["long"], order.tight(n)), []).append(n)
+        for a, b, _ in g["rods"][::2]:                                      # each screw by its own length: what holds one thing may be of two
+            groups.setdefault((g["size"], round(float(np.linalg.norm(np.subtract(b, a)))), order.tight(n)), []).append((n, (np.add(a, b)) / 2))
 
     def put(label, near):
         x0, y0, x1, y1 = (ma.pill_box if label["type"] == "pill" else ma.note_box)(draw, label)[0]
@@ -320,11 +321,10 @@ def labels(p, raw):
         return at
 
     for (size, long, how), names in groups.items():
-        middle = np.mean([corners(f"screws, {n}").mean(0) + p["new"][f"screws, {n}"] for n in names], axis=0)
-        count = sum(len(screws()[n]["rods"]) // 2 for n in names)
-        at = put(dict(type="pill", text=f"{count}x {size}x{long} SHCS", at=[0, 0]), ma.to_px(cam, middle))
+        middle = np.mean([at + p["new"][f"screws, {n}"] for n, at in names], axis=0)
+        at = put(dict(type="pill", text=f"{len(names)}x {size}x{long} SHCS", at=[0, 0]), ma.to_px(cam, middle))
         title = (how.split(",")[0] if "N·m" in how else "BY HAND") + (", NO THREAD GLUE" if "no thread glue" in how else ", THREAD GLUE")
-        at = put(dict(type="note", title=title, lines=[f"{KEYS[screws()[names[0]]['rods'][0][2]]:g} mm hex key"], at=[0, 0]), at)
+        at = put(dict(type="note", title=title, lines=[f"{KEYS[screws()[names[0][0]]['rods'][0][2]]:g} mm hex key"], at=[0, 0]), at)
     if "turned" in p["step"]:
         put(dict(type="note", title="TURNED OVER", lines=[p["step"]["turned"]], at=[0, 0]), (260, 120))
     return out
