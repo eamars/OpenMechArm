@@ -64,6 +64,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `film/scene.py <motion>` | the scene of a film out of Fusion, from the real solids, as seen from outside and by each of the arm's six cameras: [`film/`](film/README.md) says how it goes on |
 | `film/lock.py` | the pictures of [`docs/tool-change.md`](docs/tool-change.md), and two films of a tool being locked in and out, close by and cut open |
 | `sim/turns.py` | how far each joint turns in each job, to and fro: what its wires have to stand |
+| `CAD/posts.py` | what keeps the round posts from turning along with their screws, and whether it holds when a glued screw is undone |
 | `CAD/lock_contacts.py` | every place where two parts of the tool lock touch: what presses there, what it stands, and how it wears over 20,000 changes. `CAD/lock_picture.py` draws where each is |
 | `CAD/bench.py` | draws the bench from above: what stands on it, how far the arm reaches, and how large a top it takes |
 | `Hardware/boards/first_try.py` | the picture on each board's page that shows where the meter goes when the board is tried on the bench for the first time |
