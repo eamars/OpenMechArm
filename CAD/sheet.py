@@ -42,6 +42,7 @@ DENSITY = {"6061": 2.70, "steel": 7.85}                 # g/cm3
 ABS, FILL = 1.05, .8                                    # g/cm3, and what is left of a solid print at the owner's walls and infill (assumed)
 NUMBER = ["one", "two", "three", "four"]
 SHORT = 20.0                                            # mm, the widest gap a print bridges without a closer look (the checker's own limit)
+FREE = 5.0                                              # mm²: what hangs free in one place and is smaller only curls a little (assumed)
 PAGE, EDGE = (210.0, 297.0), 12.0                       # mm
 DARK, GREY, RED, GREEN = "#23272e", "#6b727d", "#b3261e", "#2e7d32"
 SAYS = {"face": "mill flat", "adaptive": "rough out", "flat": "finish the floors", "contour3d": "finish the walls", "pocket2d": "slot", "chamfer2d": "bevel"}
@@ -127,7 +128,7 @@ def by(sizes):
 
 
 def weighs(grams):
-    return f"{grams / 1000:.2f} kg" if grams >= 100 else f"{grams:.0f} g"
+    return f"{grams / 1000:.2f} kg" if grams >= 100 else f"{grams:.0f} g" if grams >= 1 else f"{grams:.1f} g"
 
 
 def line_of(name):
@@ -170,7 +171,7 @@ def finish(page, name, words):
 
 def pieces(line):
     """How many are made: those on the arm, or for what stands beside it what is to buy."""
-    return line["on the arm"] if line["on the arm"] != "0" else line["to buy"]
+    return next((n for n in (line["on the arm"], line["to buy"]) if n != "0"), "none yet: " + line["state"])
 
 
 def count(n, what):
@@ -332,6 +333,53 @@ def hanging(tri, up, steepest, layer):
     return out
 
 
+def reach(tri, at, ways, flat):
+    """How far each point sees along each of the ways, all of them level, before it meets the part's skin: a row for each way. `flat`: two level directions and the
+    upright one. The part is cut at the point's height, to a twentieth of a mm, and what is left is lines in a plane."""
+    tri, at, ways = tri @ flat.T, at @ flat.T, ways @ flat.T[:, :2]
+    far, highs = np.full((len(ways), len(at)), np.inf), np.round(at[:, 2] * 20) / 20 + .003
+    for high in np.unique(highs):
+        near = tri[(tri[..., 2].min(1) < high) & (tri[..., 2].max(1) > high)]
+        if not len(near):
+            continue
+        ends = []
+        for i in range(3):
+            p, q = near[:, i], near[:, (i + 1) % 3]
+            cut = (p[:, 2] < high) != (q[:, 2] < high)
+            k = np.where(cut, (high - p[:, 2]) / np.where(cut, q[:, 2] - p[:, 2], 1), 0)
+            ends.append((cut, p[:, :2] + k[:, None] * (q - p)[:, :2]))
+        a = np.where(ends[0][0][:, None], ends[0][1], ends[1][1])
+        b = np.where(ends[2][0][:, None], ends[2][1], ends[1][1])
+        mine, e = np.flatnonzero(highs == high), b - a
+        s = a[None] - at[mine, None, :2]
+        for w, d in enumerate(ways):
+            det = d[1] * e[:, 0] - d[0] * e[:, 1]
+            det = np.where(np.abs(det) < 1e-9, np.nan, det)
+            t = (s[..., 1] * e[:, 0] - s[..., 0] * e[:, 1]) / det
+            on = (d[0] * s[..., 1] - d[1] * s[..., 0]) / det
+            far[w, mine] = np.where((t > 0) & (on > -1e-6) & (on < 1 + 1e-6), t, np.inf).min(1)
+    return far
+
+
+def bridged(tri, patch, up, layer, line):
+    """Which of a hanging patch's triangles the print carries by itself: with something under the ceiling's two ends, all in one direction and no further apart than a
+    bridge reaches, or no further than half a line away from what holds them. And the widest such bridge. "Under" is one layer below; and the ceiling has to run on
+    until there, not end in the air before it, unless it is the round roof of a hole or a groove, which closes a little with each layer."""
+    at, first = patch.mean(1), np.roll(np.abs(up), 1)
+    flat = np.array([first, np.cross(up, first), up])
+    ways = np.array([s * (first * np.cos(w) + flat[1] * np.sin(w)) for w in np.radians(range(0, 180, 15)) for s in (1, -1)])
+    cross = np.cross(patch[:, 1] - patch[:, 0], patch[:, 2] - patch[:, 0])
+    area = np.linalg.norm(cross, axis=1) / 2
+    lean = (-(cross @ up) / np.maximum(2 * area, 1e-12)).round(3)
+    round_ = (lean < .999) & (len(np.unique(lean[lean < .999])) > 3)
+    under, over = reach(tri, at - .9 * layer * up, ways, flat), reach(tri, at + layer / 4 * up, ways, flat)
+    sides = np.where(round_ | (under <= over + line), under, np.inf)
+    beside, wide = sides.min(0) <= line / 2, sides[0::2] + sides[1::2]
+    best = np.argmax([area[w <= SHORT].sum() for w in wide])
+    held = wide[best] <= SHORT
+    return held | beside, float(wide[best][held].max()) if held.any() else 0.0
+
+
 def printed(name):
     lies = tomllib.loads((solids.CAD / "printing.toml").read_text(encoding="utf-8"))
     printer, up = lies["printer"], cam.unit(lies[cam.slug(name)]["up"])
@@ -344,24 +392,29 @@ def printed(name):
     shape = solids.step(cam.step_file(name))
     tri, probe, draw = mill.triangles(shape), solids.Probe(shape), cam.scene_tools()
     lo, hi = tri.reshape(-1, 3).min(0), tri.reshape(-1, 3).max(0)
-    edges, tri = draw.lines(draw.mesh(tri)[1]), finer(tri, 1.5)
+    whole, edges, tri = tri, draw.lines(draw.mesh(tri)[1]), finer(tri, 1.5)
     floor, high = min(lo @ up, hi @ up), abs((hi - lo) @ up)
     page, line, y = begin(name, "making sheet, printed")
     y = page.text(EDGE, y + .5, "How it lies on the bed, what hangs, and what the checker of the owner's rules for printed parts says.", 8.5, PAGE[0] - 2 * EDGE, GREY) + 3
-    # what hangs: over the bed it gets support, over the part itself none
-    bed, gaps, posts, warm = 0.0, [], [], np.zeros(len(tri), int)
+    # what hangs: a bridge carries itself; what is held at one end only gets support where the bed is below it, and where the part itself is, nothing
+    bed, gaps, lost, posts, warm = 0.0, [], 0.0, [], np.zeros(len(tri), int)
     for patch in hanging(tri, up, printer["steepest"], printer["layer"]):
         t = tri[patch["tri"]]
         area = np.linalg.norm(np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]), axis=1) / 2
-        sees = np.array([probe.free(q.mean(0) - .05 * up, -up) for q in t])
-        bed += area[sees].sum()
-        warm[patch["tri"]] = np.where(sees, 1, 2)
+        carried, wide = bridged(whole, t, up, printer["layer"], printer["line"])
+        if patch["narrow"] < printer["line"]:
+            continue
+        if area[~carried].sum() < FREE:
+            carried[:] = True
+        sees = ~carried & np.array([probe.free(q.mean(0) - .05 * up, -up) for q in t])
+        bed, lost = bed + area[sees].sum(), lost + area[~sees & ~carried].sum()
+        warm[patch["tri"]] = np.where(carried, 2, np.where(sees, 1, 3))
         posts += list(t[sees])
-        if (~sees).any() and area[~sees].sum() > 1:
-            gaps.append((float(area[~sees].sum()), patch["narrow"]))
+        if area[carried].sum() > 1:
+            gaps.append((float(area[carried].sum()), wide))
     first = np.roll(np.abs(up), 1)
     right = first if abs((hi - lo) @ first) >= abs((hi - lo) @ np.cross(up, first)) else np.cross(up, first)
-    middle, colours = (lo + hi) / 2, {0: (.84, .85, .87), 1: (.95, .57, .24), 2: (.98, .82, .35)}
+    middle, colours = (lo + hi) / 2, {0: (.84, .85, .87), 1: (.95, .57, .24), 2: (.98, .82, .35), 3: (.80, .12, .10)}
     actors = [draw.actor(draw.mesh(tri[warm == k])[0], colours[k]) for k in colours if (warm == k).any()] + [edges]
     plate = [np.minimum(lo, hi) - 12, np.maximum(lo, hi) + 12]
     axis = int(np.argmax(np.abs(up)))
@@ -387,25 +440,25 @@ def printed(name):
     page.picture(below, EDGE + 124, y, PAGE[0] - 2 * EDGE - 124, tall)
     page.text(EDGE, y + tall + 1, "On the bed, as it is printed. One square is 10 mm", 8, colour=GREY)
     page.text(EDGE + 124, y + tall + 1, "The same seen from below", 8, colour=GREY)
-    y = page.key(EDGE, y + tall + 7, [(colours[1], "hangs over the bed: gets support"), (colours[2], "hangs over the part itself: the printer bridges it")]) + 3
+    y = page.key(EDGE, y + tall + 7, [(colours[1], "held at one end: gets support from the bed"), (colours[2], "held on both sides: the printer bridges it"), (colours[3], "nothing holds it")]) + 3
     half = (PAGE[0] - 2 * EDGE - 8) / 2
     top = y
     y = page.title(EDGE, top, "The print", half)
     base = [t for t in tri if ((t @ up) < floor + 1e-3).all()]
     foot = sum(np.linalg.norm(np.cross(t[1] - t[0], t[2] - t[0])) / 2 for t in base)
-    rows = [("Place", line["where it goes"]), ("Pieces", line["on the arm"]), ("Material", line["how"].split(", ")[-1]), ("Size", by(hi - lo)), ("Height", f"{high:.4g} mm, {round(high / printer['layer'])} layers of {printer['layer']} mm"),
+    rows = [("Place", line["where it goes"]), ("Pieces", pieces(line)), ("Material", line["how"].split(", ")[-1]), ("Size", by(hi - lo)), ("Height", f"{high:.4g} mm, {round(high / printer['layer'])} layers of {printer['layer']} mm"),
             ("On the bed", f"{foot / 100:.1f} cm²"), ("Weighs", f"about {weighs(solids.volume(shape) / 1000 * ABS * FILL)}, without support"),
             ("Profile", f"{printer['walls']} walls, {printer['top_and_bottom']} layers above and below, {printer['infill']}")]
     left = page.pairs(EDGE, y, rows, half, 21)
     x = EDGE + half + 8
     y = page.title(x, top, "How it lies, and what needs support", half)
     y = page.text(x, y, sentence(line["note"]), 8.5, half) + 1.5
-    words = f"Measured: {bed / 100:.1f} cm² hang over the bed, flatter than {printer['steepest']} degrees, and get support from it." if bed > 1 else "Measured: nothing hangs over the bed, so it needs no support."
-    y = page.text(x, y, words, 8.5, half) + 1.5
+    flat = f"flatter than {printer['steepest']} degrees"
+    y = page.text(x, y, f"Measured: {bed:.0f} mm² hang over the bed, {flat}, and need support from it." if bed else f"Measured: nothing larger than {FREE:.0f} mm² hangs over the bed, so it needs no support.", 8.5, half) + 1.5
     if gaps:
-        widest = max(g for _, g in gaps)
-        y = page.text(x, y, f"{sum(a for a, _ in gaps) / 100:.1f} cm² hang over the part itself, in {len(gaps)} place{'s' * (len(gaps) > 1)}, the widest {widest:.0f} mm across: "
-                      + ("the printer bridges that." if widest <= SHORT else f"more than the {SHORT:.0f} mm it bridges well."), 8.5, half, DARK if widest <= SHORT else RED)
+        y = page.text(x, y, f"The printer bridges {sum(a for a, _ in gaps):.0f} mm² in {len(gaps)} place{'s' * (len(gaps) > 1)}, at most {max(g for _, g in gaps):.0f} mm from side to side.", 8.5, half) + 1.5
+    if lost:
+        y = page.text(x, y, f"{lost:.0f} mm² hang over the part itself, {flat}, and nothing holds them: support grows from the bed only. To be drawn differently.", 8.5, half, RED)
     y = max(y, left) + 3
     y = page.title(EDGE, y, "What the checker says", PAGE[0] - 2 * EDGE)
     verdict = next(s.split()[1] for s in checked["said"] if s.strip().startswith("VERDICT"))
@@ -414,6 +467,8 @@ def printed(name):
         kind, _, words = said.strip().partition(" ")
         if kind in ("FAIL", "WARN"):
             page.text(EDGE, y, {"FAIL": "fault", "WARN": "look at"}[kind], 8.5, colour=RED if kind == "FAIL" else GREY, weight="bold")
+            if words.startswith("overhangs"):                    # without its third figure: that counts from upright, not from level as it says
+                words = "slopes flatter than 45 degrees, which the slicer will support: " + "; ".join(f"{a} mm² at {h} mm height" for h, a in re.findall(r"\(([\d.]+), (\d+), \d+\)", words))
             words = re.sub(r"\(([\d.]+(?:, [\d.]+)+)\)", lambda m: m[1].replace(", ", " / "), words)          # its lists, readable
             y = page.text(EDGE + 16, y, sentence(re.sub(r" -- (\w)", lambda m: ". " + m[1].upper(), re.sub(r"[\[\]]", "", words))), 8.5, PAGE[0] - 2 * EDGE - 16) + .9
     finish(page, name, "Written by script from the drawn part.")

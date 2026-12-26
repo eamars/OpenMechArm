@@ -15,3 +15,95 @@ steepest = 45               # degrees from level: what hangs flatter gets suppor
 [wire-clamp-base]
 name = "wire clamp base"
 up = "+z"
+
+[wire-saddle-shoulder]
+name = "wire saddle shoulder"
+up = "+z"
+
+[wire-strap-shoulder]
+name = "wire strap shoulder"
+up = "-x"
+
+[wire-clamp-elbow]
+name = "wire clamp elbow"
+up = "+z"
+
+[wire-clamp-forearm]
+name = "wire clamp forearm"
+up = "+z"
+
+[wire-clamp-wrist]
+name = "wire clamp wrist"
+up = "+z"
+
+[wire-cradle-wrist]
+name = "wire cradle wrist"
+up = "+y"
+
+[wire-strap-wrist]
+name = "wire strap wrist"
+up = "+x"
+
+[wire-clamp-bench-trunk]
+name = "wire clamp bench trunk"
+up = "+z"
+
+[wire-clamp-bench-cables]
+name = "wire clamp bench cables"
+up = "+z"
+
+[T-board-carrier-shoulder]
+name = "T board carrier shoulder"
+up = "+z"
+
+[T-board-carrier-elbow]
+name = "T board carrier elbow"
+up = "+y"
+
+[board-spacer-4]
+name = "board spacer 4"
+up = "+z"
+
+[board-spacer-10]
+name = "board spacer 10"
+up = "+z"
+
+[camera-bracket]
+name = "camera bracket"
+up = "-y"
+
+[camera-post-open-side]
+name = "camera post open side"
+up = "+z"
+
+[camera-post-upper-arm-side]
+name = "camera post upper arm side"
+up = "+z"
+
+[camera-head-mast]
+name = "camera head mast"
+up = "+z"
+
+[plug-plate]
+name = "plug plate"
+up = "+z"
+
+[Jetson-tray]
+name = "Jetson tray"
+up = "+z"
+
+[hotend-board-holder]
+name = "hotend board holder"
+up = "-y"
+
+[gripper-body]
+name = "gripper body"
+up = "-z"
+
+[gripper-pinion]
+name = "gripper pinion"
+up = "+z"
+
+[gripper-jaw]
+name = "gripper jaw"
+up = "-x"

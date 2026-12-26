@@ -4,8 +4,8 @@ Runs inside Fusion (its own Python). It works on the parts' STEP files, as a sho
 
   run("work", name)     does the next pieces of work on one part and comes back within about half a minute: sets it up, makes the tool paths, writes
                         them out as numbers (out/making/<part>/<clamping>-<step>.path) with Fusion's own times (times.json). Again until it says "finished"
-  run("print", name)    brings a printed part in and runs the checker of the owner's skill design-for-3dp on it, lying as CAD/printing.toml says; its words go to
-                        out/making/<part>/print.json. Then "close", as for a milled one
+  run("print", "prints")      brings each printed part of CAD/printing.toml in that has changed since, runs the checker of the owner's skill design-for-3dp on it as it
+                        lies there, and takes it out again; the checker's words go to out/making/<part>/print.json. Again until it says "finished", then "close"
   run("pictures", "manual")   the assembly manual's pictures, from what CAD/manual.py model wrote. Again until it says "finished", then "close"
   run("close", name)    throws the part's document away. Again as long as it says "WAIT". Then the next part: one document at a time
 
@@ -380,7 +380,7 @@ def run(what, name):
         if not ours:
             log("not started: Fusion is not taken for making (AGENTS.md)")
         while ours and not (said.startswith(("NEW CALL", "STOP", "finished")) or "going on" in said or time.time() - began > SECONDS or (said and what != "work")):
-            said = dict(work=work, print=printed, pictures=pictures, close=close)[what](name, log)
+            said = dict(work=work, print=prints, pictures=pictures, close=close)[what](name, log)
             log(f"{name}: {said} ({time.time() - began:.0f} s)")
     except Exception:
         log(f"{name}: ERROR\n{traceback.format_exc()}")
@@ -453,24 +453,33 @@ def work(name, log):
     return write_out(cam, job, folder, began, log)
 
 
-def printed(name, log):
-    """The checker's words on a printed part, kept with the mark of the STEP file they are about."""
-    lies = tomllib.loads((Path(__file__).resolve().parent / "printing.toml").read_text(encoding="utf-8"))[slug(name)]
+def prints(name, log):
+    """The checker's words on each printed part, kept with the mark of the STEP file they are about."""
+    here, began = Path(__file__).resolve().parent, time.time()
+    parts = [p for p in tomllib.loads((here / "printing.toml").read_text(encoding="utf-8")).values() if "name" in p]
     arm = tomllib.loads((OUT.parents[1] / "arm" / "arm.toml").read_text(encoding="utf-8"))
-    file = Path(__file__).resolve().parent / (next(p["step"] for p in arm["part"] + arm["tool_part"] if p["name"] == name) + ".step")
-    root = F.Design.cast(document(name).products.itemByProductType("DesignProductType")).rootComponent
-    if root.occurrences.count:
-        return "STOP  the part is in already: close this document, then start again"
-    app = C.Application.get()
-    app.importManager.importToTarget(app.importManager.createSTEPImportOptions(str(file)), root)
-    said = io.StringIO()
-    with contextlib.redirect_stdout(said):
-        checker = {"__name__": "dfm_check", "UP": tuple(unit(lies["up"])), "INCLUDE_COMPONENTS": True}
-        exec(CHECKER.read_text(encoding="utf-8"), checker)
-        checker["run"]("")
-    (OUT / slug(name)).mkdir(parents=True, exist_ok=True)
-    (OUT / slug(name) / "print.json").write_text(json.dumps(dict(print=hashlib.md5(file.read_bytes()).hexdigest(), up=lies["up"], said=said.getvalue().splitlines()), indent=1), encoding="utf-8")
-    log(said.getvalue())
+    files = {p["name"]: here / (p["step"] + ".step") for p in arm["part"] + arm["tool_part"]}
+    root, app = F.Design.cast(document(name).products.itemByProductType("DesignProductType")).rootComponent, C.Application.get()
+    for part in parts:
+        file, kept = files[part["name"]], OUT / slug(part["name"]) / "print.json"
+        now = dict(print=hashlib.md5(file.read_bytes()).hexdigest(), up=part["up"])
+        if kept.exists() and {k: v for k, v in json.loads(kept.read_text(encoding="utf-8")).items() if k != "said"} == now:
+            continue
+        if time.time() - began > SECONDS:
+            return "NEW CALL  more parts to check"
+        while root.occurrences.count:                       # one part at a time: the checker looks at all that is in
+            root.occurrences.item(0).deleteMe()
+        app.importManager.importToTarget(app.importManager.createSTEPImportOptions(str(file)), root)
+        said = io.StringIO()
+        with contextlib.redirect_stdout(said):
+            checker = {"__name__": "dfm_check", "UP": tuple(unit(part["up"])), "INCLUDE_COMPONENTS": True}
+            exec(CHECKER.read_text(encoding="utf-8"), checker)
+            checker["run"]("")
+        if said.getvalue().count("VERDICT") != 1:
+            return f"STOP  {part['name']}: the checker should see one body, and says: {said.getvalue()}"
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        kept.write_text(json.dumps(now | {"said": said.getvalue().splitlines()}, indent=1), encoding="utf-8")
+        log(part["name"], next(line for line in said.getvalue().splitlines() if "VERDICT" in line))
     return "finished"
 
 
