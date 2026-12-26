@@ -105,14 +105,14 @@ The pins are those of the T board, with these five in place of its one "ready" a
 
 ## The 48 V on a wrong lug
 
-Each lug has its wire's name beside it, but the wires' lengths do not rule a mistake out: with what they have to spare the trunk's plus just reaches "+ converter", and the pair to J5 passes "+ trunk" on its way. And the wrist's wires wear first, so these lugs are opened again.
+Each lug has its wire's name beside it, but the wires' lengths do not rule a mistake out: with what it has to spare the trunk's plus reaches "+ converter" and just about "+ wrist", and the pair to J5 passes "+ trunk" on its way. And the wrist's wires wear first, so these lugs are opened again.
 
 | What lies on "+ trunk" | What it does | The amps as the drives go on |
 |---|---|---|
 | the trunk, as it should | | at least 0.10 A up |
 | the wrist's two lugs, and the trunk on one of the other two | wrist, converter and this board all hang on one fuse of 7.5 A. It carries 5.6 A for good, and a tool at 200 W with the wrist at work takes up to 7.9. When it blows, or a short behind it blows it, all of them are dark | down |
 | the converter's lug, and the trunk on one of the other two | the same | as before, 0.04 A up at most |
-| the trunk, and one of the wrist's two lugs with it | that wire has only the main fuse before it: a short there stops the whole arm | up by the other lug's joints alone: this may go unnoticed |
+| the trunk, and one of the wrist's two lugs with it | that wire has only the main fuse before it. A short there stops the whole arm, and J4's wire then gets 182 °C hot until the fuse blows, more than the 180 we allow | up by the other lug's joints alone: this may go unnoticed |
 | the trunk, but wrist and converter changed over | nothing while both fuses are whole, as they are alike. The names beside them are then the wrong way round | up, as it should: not noticed |
 
 **The minus:** those of the trunk and the wrist are one copper. With the trunk's on "- converter" all works, until the converter's fuse blows: then the wrist and this board lose their zero. The amps do not show it. The meter does before the first power: from the trunk's minus to a joint's minus it then finds a diode, not 0 Ω.
