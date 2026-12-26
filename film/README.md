@@ -17,7 +17,7 @@ Fusion is taken first, as [`AGENTS.md`](../AGENTS.md) says, and given back every
 The pictures of [`tool-change.md`](../docs/tool-change.md) and two films, putting a tool back and taking it, are made the same way by [`lock.py`](lock.py), from the lock's own parts, whole and cut open:
 
 1. `python film/lock.py run`, then `python film/lock.py scene`.
-2. In Fusion `use("out/software/lock/scene")`, then `new`, `bring`, `shots` until none are left, `close`. Nearly 1,900 pictures take under three minutes.
+2. In Fusion `use("out/software/lock/scene")`, then `new`, `bring`, `shots` until none are left, `close`. Nearly 1,900 pictures take three and a half minutes.
 3. `python film/lock.py pictures` and `python film/lock.py films`.
 
 ## The way they are drawn

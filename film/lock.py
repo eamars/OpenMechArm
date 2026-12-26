@@ -43,6 +43,7 @@ LOCKED_SPRINGS = D.FLANGE_WALL - BACK - D.RING
 SPRINGS = (1.8, 1.55, 1.3, 1.1)                     # mm: how high a stack of three is drawn; each picture takes the nearest
 STEEL, RING, TOOL_BLUE, HEAD, POST, SPRING = (0.80, 0.81, 0.83), (0.95, 0.57, 0.12), (0.36, 0.56, 0.80), (0.20, 0.21, 0.24), (0.70, 0.71, 0.74), (0.25, 0.68, 0.32)
 ROLLER, BALL, DARK, SWITCH, HOLDER = (0.62, 0.64, 0.68), (0.86, 0.20, 0.20), (0.34, 0.35, 0.40), (0.66, 0.30, 0.78), (0.52, 0.54, 0.57)
+GOLD, BOARD = (0.83, 0.68, 0.30), (0.31, 0.49, 0.41)
 FRONT = (14.0, 166.0)                               # degrees in the frame of the locked tool at its holder, the arm's side in the middle: here it is cut open
 
 
@@ -179,6 +180,26 @@ def disc_springs(angle, high):
     return out
 
 
+def our_board(name):
+    """One of the mount's two boards as it is drawn, at its place: colour -> shapes. The pad board's STEP file has no copper, so its pads come from its layout."""
+    import re
+    import scene as films
+    import stamp
+    s = next(s for s, _ in solids.bought({"tool plate"}) if s.get("shown") and s["board"][0] == name)
+    _, at, axes = s["board"]
+    out = {}
+    for _, piece, faces in films.leaves(stamp.board(name)):
+        out.setdefault(films.main_colour(faces, DARK), []).append(piece)
+    if name == "pad-board":
+        text = (REPO / "Hardware" / "boards" / name / f"{name}.kicad_pcb").read_text(encoding="utf-8")
+        zero = [float(v) for v in re.search(r"\(aux_axis_origin (\S+) (\S+)\)", text).groups()]
+        front = max(films.corners(p)[:, 2].max() for pieces in out.values() for p in pieces)
+        for wide, x, y in re.findall(r'\(footprint "openmecharm:Contact_(\d+)mm".*?\n\t\t\(at (\S+) (\S+?)\)', text, re.S):
+            middle = np.array([float(x) - zero[0], zero[1] - float(y), front])
+            out.setdefault(GOLD, []).append(solids.cylinder(middle, middle + [0, 0, 0.05], float(wide)))
+    return {colour: [_here(solids.placed(p, np.column_stack([axes, at]))) for p in pieces] for colour, pieces in out.items()}
+
+
 def made():
     """The blocks: name -> colour -> shapes. Those cut open have ", cut" in their name."""
     import tool_mount
@@ -186,10 +207,10 @@ def made():
     drawn = solids.parts()
     of = {s["name"]: [_here(p) for p in pieces] for s, pieces in solids.bought({"tool plate"})}
     named = lambda *starts: [p for n, pieces in of.items() if n.startswith(starts) for p in pieces]
-    flange = {STEEL: [_here(drawn["tool flange"])], ROLLER: named("tool mount, seat pin"), DARK: named("contact block"), SWITCH: named("lock switch"),
-              POST: named("tool mount, washer") + [solids.cylinder(on(D.MOUNT_AT, a, D.SPRING_POST_END - 0.5), on(D.MOUNT_AT, a, D.SPRING_POST_END - 3.0), 5.5) for a in D.MOUNT_SPRINGS]}
+    flange = {STEEL: [_here(drawn["tool flange"])], ROLLER: named("tool mount, seat pin"), SWITCH: named("lock switch"),
+              POST: named("tool mount, washer") + [solids.cylinder(on(D.MOUNT_AT, a, D.SPRING_POST_END - 0.5), on(D.MOUNT_AT, a, D.SPRING_POST_END - 3.0), 5.5) for a in D.MOUNT_SPRINGS], **our_board("contact-block")}
     tool = {TOOL_BLUE: [_here(solids.tool_parts()["tool plate"])], HEAD: named("tool plate, shoulder screw"),
-            BALL: [BRepPrimAPI_MakeSphere(solids.pnt(on(D.MOUNT_AT, a, tool_mount.BALL_UP)), D.BALL / 2).Shape() for a in D.MOUNT_SEATS]}
+            BALL: [BRepPrimAPI_MakeSphere(solids.pnt(on(D.MOUNT_AT, a, tool_mount.BALL_UP)), D.BALL / 2).Shape() for a in D.MOUNT_SEATS], **our_board("pad-board")}
     whole = {"flange": flange, "ring": {RING: [_here(drawn["lock ring"])]}, "tool": tool,
              "holder": {HOLDER: [solids.step(REPO / "CAD" / "rack" / "holder-plate.step")]}}
     for high in SPRINGS:
@@ -205,12 +226,14 @@ def made():
 
 # ---- the pictures: from where they are seen, and what stands where in each
 
-ABOVE, OPEN, RING_BACK, FLANGE_FRONT = "above", "cut open", "the ring's back", "the flange's front"
+ABOVE, OPEN, RING_BACK, FLANGE_FRONT, TOOL_BACK, HOLDER_ALONE = "above", "cut open", "the ring's back", "the flange's front", "the tool's back", "the holder alone"
 VIEWS = {       # what is looked at, from how far, degrees: round the holder from the arm's side on, and up; the angle from the picture's top to its bottom, its size
     ABOVE: ((0.0, 0.0, 176.0), 520.0, 0.0, 52.0, 17.0, (1200, 900)),
     OPEN: ((0.0, 0.0, 192.0), 520.0, 0.0, 7.0, 10.4, (1200, 760)),
     RING_BACK: ((0.0, 0.0, 180.0), 520.0, 0.0, 58.0, 11.5, (1200, 900)),
     FLANGE_FRONT: ((0.0, 0.0, 180.0), 520.0, 0.0, 58.0, 11.5, (1200, 900)),
+    TOOL_BACK: ((0.0, 0.0, 184.0), 520.0, 0.0, 52.0, 11.5, (1200, 900)),
+    HOLDER_ALONE: ((0.0, -28.0, 170.0), 520.0, 0.0, 52.0, 14.5, (1200, 900)),
 }
 
 
@@ -307,11 +330,11 @@ def frames(files=None):
     parts["named"] = len(out)
     sits = moments(run)["up"]                                               # locked, and up out of the recess
     lies = {n: np.eye(4)[:3].tolist() for n in files}
-    for only, view in (("ring", RING_BACK), ("flange", FLANGE_FRONT)):
+    for only, view in (("ring", RING_BACK), ("flange", FLANGE_FRONT), ("tool", TOOL_BACK), ("holder", HOLDER_ALONE)):
         add(run, sits, (view,), [n for n in uncut if n != only], step=only)
-        up = np.eye(4)                                                      # the ring as it lies in the holder, its back up; the flange turned over
-        up[:3, :3], up[:3, 3] = np.diag([-1.0, 1.0, -1.0] if only == "ring" else [-1.0, -1.0, 1.0]), [0, 0, 180.0 - (FACE_UP - BACK if only == "ring" else 0)]
-        out[-1]["places"] = {**lies, only: up[:3].tolist()}
+        up = np.eye(4)                                                      # ring and tool as they lie in the holder, their backs up; the flange turned over
+        up[:3, :3], up[:3, 3] = np.diag([-1.0, -1.0, 1.0] if only == "flange" else [-1.0, 1.0, -1.0]), [0, 0, 180.0 - (FACE_UP - BACK if only == "ring" else 0)]
+        out[-1]["places"] = lies if only == "holder" else {**lies, only: up[:3].tolist()}
     for way, run in runs.items():
         parts[f"{way}, film"] = len(out)
         for t, slower in film_times(run):
@@ -428,7 +451,7 @@ def few(sheet):
     most = sheet.resize((800, 800 * sheet.height // sheet.width))
     with_own = Image.new("RGB", (800, most.height + 200))
     with_own.paste(most, (0, 0))
-    own = [tuple(int(255 * c * light) for c in part) for part in (RING, TOOL_BLUE, HEAD, SPRING, BALL, SWITCH) for light in (1.0, 0.8, 0.55)] + [LATCHED, HELD, LOOSE, FREE, INK, SOFT]
+    own = [tuple(int(255 * c * light) for c in part) for part in (RING, TOOL_BLUE, HEAD, SPRING, BALL, SWITCH, GOLD, BOARD) for light in (1.0, 0.8, 0.55)] + [LATCHED, HELD, LOOSE, FREE, INK, SOFT]
     for i, colour in enumerate(own):
         ImageDraw.Draw(with_own).rectangle((i * 800 // len(own), most.height, (i + 1) * 800 // len(own), with_own.height), fill=colour)
     return sheet.quantize(palette=with_own.quantize(256), dither=Image.Dither.NONE)
@@ -448,20 +471,21 @@ def parts_named(scene_):
     from PIL import Image, ImageDraw
     k = scene_["parts"]["take"] + list(STEPS["take"]).index("shut")
     f, n = scene_["frames"][k], scene_["parts"]["named"]
-    sheet = Image.new("RGB", (2400, 1830), PAPER)
+    sheet = Image.new("RGB", (2400, 2750), PAPER)
     pen = ImageDraw.Draw(sheet)
-    corners = {ABOVE: (0, 60), OPEN: (1200, 60), RING_BACK: (0, 980), FLANGE_FRONT: (1200, 980)}
+    corners = {ABOVE: (0, 60), OPEN: (1200, 60), RING_BACK: (0, 980), FLANGE_FRONT: (1200, 980), TOOL_BACK: (0, 1900), HOLDER_ALONE: (1200, 1900)}
     sheet.paste(seen(ABOVE, k), corners[ABOVE])
     sheet.paste(seen(OPEN, k).crop((0, 60, 1200, 760)), corners[OPEN])
-    sheet.paste(seen(RING_BACK, n).crop((0, 30, 1200, 880)), corners[RING_BACK])
-    sheet.paste(seen(FLANGE_FRONT, n + 1).crop((0, 30, 1200, 880)), corners[FLANGE_FRONT])
-    down = {ABOVE: 0, OPEN: 60, RING_BACK: 30, FLANGE_FRONT: 30}
+    alone = (RING_BACK, FLANGE_FRONT, TOOL_BACK, HOLDER_ALONE)
+    for k_, view in enumerate(alone):
+        sheet.paste(seen(view, n + k_).crop((0, 30, 1200, 880)), corners[view])
+    down = {ABOVE: 0, OPEN: 60, **dict.fromkeys(alone, 30)}
 
     def to(view, frame, block, *points):
         px = pixels(view, [where(frame, block, p) for p in points]) + corners[view] - [0, down[view]]
         return [tuple(q) for q in px]
     for view, text in ((ABOVE, "Locked, in its holder. J6 is taken away"), (OPEN, "The same from the arm's side, cut open"), (RING_BACK, "The lock ring alone, from J6's side"),
-                       (FLANGE_FRONT, "The arm's half turned over: here the tool sits")):
+                       (FLANGE_FRONT, "The arm's half turned over: here the tool sits"), (TOOL_BACK, "The tool's half alone, from the arm's side"), (HOLDER_ALONE, "The holder's plate alone")):
         words(pen, (corners[view][0] + 24, corners[view][1] - 46), text, 38, bold=True)
     s1, s2, s3 = D.MOUNT_STUDS
     x, top = corners[ABOVE]
@@ -496,9 +520,29 @@ def parts_named(scene_):
     named(pen, "six hard rollers, two for each ball", (x + 24, top + 30), to(FLANGE_FRONT, f, "flange", on(33, 209, 14), on(33, 97, 14)), anchor="lm")
     named(pen, "switch", (x + 1180, top + 30), to(FLANGE_FRONT, f, "flange", on(19, 9, 8.5)), anchor="rm")
     named(pen, "way for a head, its mouth bevelled", (x + 1180, top + 820), to(FLANGE_FRONT, f, "flange", on(38.7, s3, 14)), anchor="rm")
-    named(pen, "contacts", (x + 420, top + 820), to(FLANGE_FRONT, f, "flange", on(9, 235, 14)), anchor="lm")
+    named(pen, "eleven spring pins", (x + 340, top + 820), to(FLANGE_FRONT, f, "flange", pin(-9.2, -6.4)), anchor="lm")
     named(pen, "rest for a hand", (x + 24, top + 820), to(FLANGE_FRONT, f, "flange", on(47, 200, 14)), anchor="lm")
+    x, top = corners[TOOL_BACK]
+    f = scene_["frames"][n + 2]
+    named(pen, "under each head: here it bears on the ring", (x + 1180, top + 30), to(TOOL_BACK, f, "tool", on(D.MOUNT_AT + 3.6, s1, SEAT)), anchor="rm")
+    named(pen, "ball, one of three", (x + 24, top + 820), to(TOOL_BACK, f, "tool", on(D.MOUNT_AT + 2.5, D.MOUNT_SEATS[0], 12.5)), anchor="lm")
+    named(pen, "gold pads, for the spring pins", (x + 24, top + 30), to(TOOL_BACK, f, "tool", pin(9.2, -6.4)), anchor="lm")
+    named(pen, "lobe: its rim lies in the recess", (x + 1180, top + 820), to(TOOL_BACK, f, "tool", on(D.MOUNT_AT + 5.5, s1, FACE_UP + 1)), anchor="rm")
+    x, top = corners[HOLDER_ALONE]
+    f = scene_["frames"][n + 3]
+    studs, wall = D.HOLDER_STUDS[0], D.MOUNT_AT + D.TOOL_LOBE + D.HOLDER_AIR
+    named(pen, "the lever ends press on these sides", (x + 1180, top + 30), to(HOLDER_ALONE, f, "holder", (-studs - 3, -6.2, 177), (-studs - 3, 6.2, 180)), anchor="rm")
+    named(pen, "recess: its floor carries the tool", (x + 24, top + 820), to(HOLDER_ALONE, f, "holder", (wall - 2.0, 0, D.HOLDER_FACE - D.TOOL_PLATE)), anchor="lm")
+    named(pen, "its wall, bevelled 45°", (x + 1180, top + 820), to(HOLDER_ALONE, f, "holder", (-wall - 1.5, 0, D.HOLDER_FACE - D.TOOL_PLATE + 2.5)), anchor="rm")
     return sheet
+
+
+def pin(x, y):
+    """Where a contact of the mount's boards is, in the tool face's frame; x and y as the contact block's layout has them."""
+    import bought
+    from holders import tool_change
+    middle, axes = bought.all_frames()["contact block"]
+    return (np.linalg.inv(tool_change.FACE) @ [*(middle + axes @ [x, y, 1.0]), 1.0])[:3]
 
 
 def way():
