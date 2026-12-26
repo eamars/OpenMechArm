@@ -1,9 +1,7 @@
-"""What every part-drawing script shares: building solids, finding the placed joints and their
-bolt holes, putting parts into the assembly, checking and exporting them.
+"""What every part-drawing script shares: building solids from boxes, cylinders and prisms, and where the joints and their bolt holes are.
 
-Runs inside Fusion (its own Python), with `OpenMechArm assembly` open and active. The scripts
-that use it are one per group of parts, in CAD/wrist, CAD/forearm, CAD/shoulder and CAD/base.
-Each has build(), report() and export().
+The scripts that use it are one per group of parts: CAD/base, shoulder, forearm, wrist, rack, skin, carriers and gripper. CAD/trials/outside.py runs them without Fusion, with solids of
+its own in place of the class Solid here. Inside Fusion it still serves the gripper's design, and phu_patterns() reads a new joint model's bolt holes there.
 """
 
 import importlib
@@ -247,14 +245,6 @@ def lobe(solid, foot, axis, thick, r, at, wide, root):
     solid.add_cyl(at, add(at, axis, thick), 2 * wide)
 
 
-def quarter_turns(p, k):
-    """A point of the XY plane, turned k quarter turns about Z."""
-    x, y = p[0], p[1]
-    for _ in range(k % 4):
-        x, y = -y, x
-    return [x, y, *p[2:]]
-
-
 def mounts(solid, part):
     """Drill every hole that mounts.py lists for this part."""
     for _, _, thread, deep, _, into, places in mounted.of(part):
@@ -416,40 +406,6 @@ def carry(solid, joint, output_angles, circle, thickness, hole, head_bore, under
 
 # ---------------------------------------------------------------- putting parts into the assembly
 
-def remove(names):
-    """Take drawn parts of these names out of the assembly: parts a redesign no longer has."""
-    for name, occ in tagged(design().rootComponent, ATTR_PART).items():
-        if name in names:
-            occ.deleteMe()
-            print("removed", name)
-
-
-def draw(solids, colour=looks.METAL):
-    """Put each solid into the assembly as a component of its name, replacing one drawn before."""
-    dsn = design()
-    root = dsn.rootComponent
-    for name, occ in tagged(root, ATTR_PART).items():
-        if name in solids:
-            occ.deleteMe()
-    parametric = dsn.designType == adsk.fusion.DesignTypes.ParametricDesignType
-    for name, solid in solids.items():
-        occ = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
-        occ.component.name = name
-        occ.attributes.add(ATTR_GROUP, ATTR_PART, name)
-        if parametric:
-            base = occ.component.features.baseFeatures.add()
-            base.startEdit()
-            occ.component.bRepBodies.add(solid.body, base)
-            base.finishEdit()
-        else:
-            occ.component.bRepBodies.add(solid.body)
-        body = occ.component.bRepBodies.item(0)
-        body.name = name
-        looks.paint(dsn, body, colour)
-        occ.isGroundToParent = True
-        print("drew", name)
-    adsk.core.Application.get().activeViewport.fit()
-
 
 def put(parent, name, make, colour):
     """A component of these bodies in the component `parent`, for a design of its own (own_design). `make` = the functions that build them."""
@@ -470,82 +426,3 @@ def clear(dsn):
     """Everything out of a design of its own. Deleting the parts one by one would leave their names taken."""
     dsn.timeline.moveToBeginning()
     dsn.timeline.deleteAllAfterMarker()
-
-
-def report(names, joint_names, density=DENSITY):
-    """Each part's mass, centre of mass and size; then whether any of them cuts into one of the
-    named joints or into another drawn part."""
-    dsn = design()
-    root = dsn.rootComponent
-    parts = tagged(root, ATTR_PART)
-    for name in names:
-        body = parts[name].component.bRepBodies.item(0)
-        box = body.boundingBox
-        lo = [v / MM for v in box.minPoint.asArray()]
-        hi = [v / MM for v in box.maxPoint.asArray()]
-        com = [v / MM for v in body.physicalProperties.centerOfMass.asArray()]
-        mass = body.volume / MM ** 3 * STEEL.get(name, density)
-        print(f"{name}: {mass:.3f} kg, centre of mass [{com[0]:.1f}, {com[1]:.1f}, {com[2]:.1f}], "
-              f"from [{lo[0]:.1f}, {lo[1]:.1f}, {lo[2]:.1f}] to [{hi[0]:.1f}, {hi[1]:.1f}, {hi[2]:.1f}]")
-    things = adsk.core.ObjectCollection.create()
-    for occ in parts.values():
-        things.add(occ)
-    for jname, occ in tagged(root, ATTR_JOINT).items():
-        if jname in joint_names:
-            things.add(occ)
-    found = dsn.analyzeInterference(dsn.createInterferenceInput(things))
-    # The analysis names the two bodies by their components. A vendor model overlaps itself in
-    # many places (its screws are drawn solid in their holes); only overlaps with the
-    # named parts count.
-    worst = {}
-    for r in found:
-        a, b = (e.parentComponent.name for e in (r.entityOne, r.entityTwo))
-        if not (a in names or b in names):
-            continue
-        key = tuple(sorted((a, b), key=lambda n: n not in names))
-        worst[key] = max(worst.get(key, 0.0), r.interferenceBody.volume / MM ** 3)
-    print(f"overlap check: {found.count} overlaps in all, {len(worst)} of them with these parts")
-    clean = True
-    for (a, b), vol in sorted(worst.items()):
-        if vol < 0.1:
-            print(f"  size for size: {a} / {b} ({vol:.2f} mm³)")
-        else:
-            clean = False
-            print(f"  OVERLAP {a} / {b}: {vol:.2f} mm³")
-    if clean:
-        print("no part cuts into a joint or another part")
-
-
-def export(names, folder):
-    dsn = design()
-    parts = tagged(dsn.rootComponent, ATTR_PART)
-    for name in names:
-        path = Path(folder) / (name.replace(" ", "-") + ".step")
-        dsn.exportManager.execute(dsn.exportManager.createSTEPExportOptions(str(path), parts[name].component))
-        print("wrote", path.name)
-    importlib.reload(stamp)
-    stamp.write([f"{Path(folder).name}/{name.replace(' ', '-')}.step" for name in names])
-
-
-def swing(moving, joint, angle_list, against):
-    """Turn the named drawn parts about a joint's axis and report, for each angle in degrees, how
-    much of them then lies inside the parts named in `against`. Nothing in the design is changed."""
-    dsn = design()
-    parts = tagged(dsn.rootComponent, ATTR_PART)
-    tm = adsk.fusion.TemporaryBRepManager.get()
-    axis_point = pt(joint["output_face"])
-    axis = adsk.core.Vector3D.create(*joint["axis"])
-    for angle in angle_list:
-        turn = adsk.core.Matrix3D.create()
-        turn.setToRotation(math.radians(angle), axis, axis_point)
-        hits = []
-        for m in moving:
-            for a in against:
-                moved = tm.copy(parts[m].bRepBodies.item(0))
-                tm.transform(moved, turn)
-                fixed = tm.copy(parts[a].bRepBodies.item(0))
-                tm.booleanOperation(moved, fixed, adsk.fusion.BooleanTypes.IntersectionBooleanType)
-                vol = moved.volume / MM ** 3 if moved.faces.count else 0.0
-                if vol > 0.01:
-                    hits.append(f"{m} in {a}: {vol:.0f} mm³")
-        print(f"{joint['name']} at {angle:+.0f} deg:", "; ".join(hits) if hits else "clear")

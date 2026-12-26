@@ -1,10 +1,9 @@
 """A tool's holder on the bench: the plate a tool waits in, its two posts and its foot. Every tool has the same.
 
-Runs inside Fusion (its own Python); draws into a design of its own, "OpenMechArm tool holder", not into the arm's assembly.
+Drawn by python CAD/trials/trials.py draw, which needs no Fusion and writes each part's STEP file beside its script. CAD/bought/bought_fusion.py takes the files into the
+arm's model in Fusion.
 
-  build()   draws it all into the active design, in place of what was drawn before
-
-The STEP files: python CAD/trials/trials.py draw, without Fusion. python sim/apps/tool_change.py runs the arm with them.
+python sim/apps/tool_change.py runs the arm with them.
 
 Frame, in mm: the bench is z = 0, the waiting tool's axis stands on x = y = 0, and the arm is on the side of +y. So the tool face looks down: seen from it, x is
 the other way round.
@@ -34,7 +33,6 @@ importlib.reload(dims)
 importlib.reload(pf)
 from dims import *  # noqa: E402,F401,F403
 
-DESIGN = "OpenMechArm tool holder"
 PARTS = ["holder plate", "holder post", "holder foot", "probe post", "bench strip", "centring plug"]
 
 
@@ -126,31 +124,3 @@ def centring_plug():
 
 MAKE = {"holder plate": holder_plate, "holder post": holder_post, "holder foot": holder_foot, "probe post": probe_post, "bench strip": bench_strip,
         "centring plug": centring_plug}
-
-
-def screws():
-    """Where each M8 x 25's head sits, and the way it points."""
-    top = levels()[2]
-    return [([x, y, z], way) for x, y in HOLDER_POSTS for z, way in ((top, [0, 0, -1]), (POST_HEAD_SINK, [0, 0, 1]))]
-
-
-def screw(at, way):
-    s = pf.Solid()
-    s.add_cyl(at, pf.add(at, way, 25.0), 8.0)
-    s.add_cyl(at, pf.add(at, way, -8.0), 13.0)
-    s.cut_cyl(pf.add(at, way, -9.0), pf.add(at, way, -4.0), 6.9)
-    return s
-
-
-def build():
-    dsn = pf.own_design(DESIGN)
-    pf.clear(dsn)
-    root = dsn.rootComponent
-    metal = pf.looks.METAL
-    pf.put(root, "holder plate", [holder_plate], metal)
-    pf.put(root, "holder post", [holder_post], metal)
-    pf.put(root, "holder post 2", [lambda: holder_post(HOLDER_POSTS[1])], metal)
-    pf.put(root, "holder foot", [holder_foot], metal)
-    pf.put(root, "screws", [lambda a=a: screw(*a) for a in screws()], pf.looks.SCREW)
-    for occ in root.occurrences:
-        occ.isGroundToParent = True

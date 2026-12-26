@@ -1,15 +1,19 @@
-"""The mock-ups of everything bought, and every screw, in the arm's assembly in Fusion.
+"""The arm's model in Fusion, brought up to date from STEP files: our own metal, the printed skin, the mock-ups of everything bought, and every screw. EYOU's joints are placed by
+CAD/assembly/assembly_fusion.py.
 
-Runs inside Fusion with the assembly open. write_steps.py has written the STEP files next to this one.
+Before it, outside Fusion: python CAD/assembly/write_model.py. It writes our own metal and skin; the bought things' files are next to this one, from write_steps.py.
+Runs inside Fusion with the arm's assembly open, "OpenMechArm assembly".
 
-  sync()    takes in each file that is new or has changed since it was last taken in, in place of the old one,
-            and takes out what no longer has a file. Each becomes one component; the shapes inside keep their names from
-            arm/bought.toml. One to four minutes for each; only=(names) takes in just those
-  show()    shows what is always on the arm and the options named, and hides the other options with their screws, and what a shown option takes the place of
+  sync()    takes in each file that is new or has changed since it was last taken in, in place of the old one, and takes out what no longer has a file. Each becomes one component; the
+            shapes inside keep their names. Each shape takes some 9 seconds, as the design is one that is saved in the cloud: everything takes an hour. The connection gives
+            up after minutes and Fusion works on, so let it write its progress into a file, and call nothing until it is done. only=(names) takes in just those
+  show()    shows what is always on the arm and the options named, and hides the other options with their screws, and what a shown option takes the place of. skin=False hides the skin
+  holder()  with the design "OpenMechArm tool holder" open: draws it anew from its file
   check()   looks for overlaps with EYOU's real joint models. CAD/room.py knows the joints only as plain cylinders
 """
 
 import json
+import re
 import sys
 import tomllib
 from pathlib import Path
@@ -23,17 +27,53 @@ import looks_fusion as looks  # noqa: E402
 import parts_fusion as pf  # noqa: E402
 
 ATTR = "bought"
+MODEL = HERE.parents[1] / "out" / "model"          # written by CAD/assembly/write_model.py
+HOLDER = "tool holder"
 OPTIONS = ("tool plate", "wired camera", "boards")
 
 
+def _ours():
+    """file -> its mark, and how each of its parts is painted."""
+    return json.loads((MODEL / "looks.json").read_text(encoding="utf-8"))
+
+
 def _files():
+    """Every file that belongs on the arm: name -> (where it is, its mark)."""
     known = json.loads((HERE.parent / "drawn.json").read_text(encoding="utf-8"))
-    return {p.stem.replace("-", " "): (p, known[f"bought/{p.name}"]["file"]) for p in sorted(HERE.glob("*.step"))}
+    return {p.stem.replace("-", " "): (p, known[f"bought/{p.name}"]["file"]) for p in sorted(HERE.glob("*.step"))} | {n: (MODEL / f"{n}.step", f["mark"]) for n, f in _ours().items() if n != HOLDER}
+
+
+def _take_in(root, path):
+    """One file as one new component, or as several if it is a design of its own."""
+    app, before = adsk.core.Application.get(), {o.entityToken for o in root.occurrences}
+    options = app.importManager.createSTEPImportOptions(str(path))
+    options.isViewFit = False
+    app.importManager.importToTarget(options, root)
+    new = [o for o in root.occurrences if o.entityToken not in before]
+    if len(new) != 1:
+        raise RuntimeError(f"{path.name} came in as {len(new)} components")
+    new[0].isGroundToParent = True
+    return new[0]
+
+
+def _name(occ):
+    """What a shape is called in its file. Fusion adds a number when an older one had that name."""
+    return re.sub(r" \(\d+\)$", "", occ.component.name)
+
+
+def _paint(dsn, occ, colours):
+    for part in occ.childOccurrences:
+        for body in part.component.bRepBodies:
+            body.name = _name(part)
+            looks.paint(dsn, body, colours[_name(part)])
 
 
 def sync(only=None):
-    app = adsk.core.Application.get()
-    root = pf.design().rootComponent
+    dsn = pf.design()
+    root, ours = dsn.rootComponent, _ours()
+    for name, occ in pf.tagged(root, pf.ATTR_PART).items():        # drawn inside Fusion, as it was done until 2026-12-25
+        occ.deleteMe()
+        print(name, "comes from its file now: the old one taken out")
     placed, files = pf.tagged(root, ATTR), _files()
     for name in placed.keys() - files.keys():
         placed[name].deleteMe()
@@ -47,50 +87,46 @@ def sync(only=None):
                 print(name, "is up to date")
                 continue
             old.deleteMe()
-        before = {o.entityToken for o in root.occurrences}
-        options = app.importManager.createSTEPImportOptions(str(path))
-        options.isViewFit = False
-        app.importManager.importToTarget(options, root)
-        new = [o for o in root.occurrences if o.entityToken not in before]
-        if len(new) != 1:
-            raise RuntimeError(f"{path.name} came in as {len(new)} components")
-        new[0].component.name = f"bought, {name}"
-        new[0].attributes.add(pf.ATTR_GROUP, ATTR, name)
-        new[0].attributes.add(pf.ATTR_GROUP, "file", mark)
-        new[0].isGroundToParent = True
-        print(name, "taken in:", new[0].childOccurrences.count, "shapes")
-    blacken()
+        new = _take_in(root, path)
+        new.component.name = name if name in ours else f"bought, {name}"
+        new.attributes.add(pf.ATTR_GROUP, ATTR, name)
+        new.attributes.add(pf.ATTR_GROUP, "file", mark)
+        if name in ours:
+            _paint(dsn, new, ours[name]["looks"])
+        else:
+            _blacken(dsn, new)
+        print(name, "taken in:", new.childOccurrences.count, "shapes")
 
 
-def blacken():
+def holder():
+    dsn = pf.own_design("OpenMechArm tool holder")
+    pf.clear(dsn)
+    _paint(dsn, _take_in(dsn.rootComponent, MODEL / f"{HOLDER}.step"), _ours()[HOLDER]["looks"])
+
+
+def _blacken(dsn, group):
     """Every screw in black: the STEP files give a screw the colour of what it holds."""
-    dsn, seen = pf.design(), set()
-    for group in pf.tagged(dsn.rootComponent, ATTR).values():
-        for occ in group.childOccurrences:
-            name = occ.component.name
-            if name.startswith("screws, ") or "shoulder screw" in name:
-                for body in occ.component.bRepBodies:
-                    looks.paint(dsn, body, looks.SCREW)
-                seen.add(name)
-    print(len(seen), "kinds of place with black screws")
+    for occ in group.childOccurrences:
+        name = _name(occ)
+        if name.startswith("screws, ") or "shoulder screw" in name:
+            for body in occ.component.bRepBodies:
+                looks.paint(dsn, body, looks.SCREW)
 
 
-def show(options=("tool plate", "wired camera")):
+def show(options=("tool plate", "wired camera"), skin=True):
     groups, there, hidden = pf.tagged(pf.design().rootComponent, ATTR), set(), set()
     for name, occ in groups.items():
-        occ.isLightBulbOn = (kind := name.removesuffix(" more")) not in OPTIONS or kind in options
-        (there if occ.isLightBulbOn else hidden).update(c.component.name for c in occ.childOccurrences)
+        kind = name.removesuffix(" more").removeprefix("metal, ")
+        occ.isLightBulbOn = (kind not in OPTIONS or kind in options) and (skin or not name.startswith("skin, "))
+        (there if occ.isLightBulbOn else hidden).update(_name(c) for c in occ.childOccurrences)
     instead = {s["name"] for s in tomllib.loads((HERE.parents[1] / "arm" / "bought.toml").read_text(encoding="utf-8"))["shape"] if s.get("not_with") in options}
     for occ in groups.values():
         for c in occ.childOccurrences:
-            c.isLightBulbOn = c.component.name not in instead
+            c.isLightBulbOn = _name(c) not in instead
     there, hidden = there - instead, hidden | instead
     for name, occ in groups.items():            # the screws of a hidden thing would stand there alone
         for c in occ.childOccurrences if name.startswith("screws") else ():
-            c.isLightBulbOn = c.component.name.removeprefix("screws, ") not in hidden - there
-    for name, occ in pf.tagged(pf.design().rootComponent, pf.ATTR_PART).items():
-        if name == "tool plate":                # drawn once, on the arm only with a tool
-            occ.isLightBulbOn = name in options
+            c.isLightBulbOn = _name(c).removeprefix("screws, ") not in hidden - there
 
 
 def _boxed(occ):

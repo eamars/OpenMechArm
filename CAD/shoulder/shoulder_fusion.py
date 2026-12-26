@@ -1,12 +1,8 @@
-"""The shoulder bracket and the upper arm, drawn into the Fusion assembly around EYOU's real
+"""The shoulder bracket and the upper arm, drawn around EYOU's real
 base, shoulder and elbow joint models.
 
-Runs inside Fusion (its own Python), with `OpenMechArm assembly` open and active.
-
-  build()   draws the parts as components of the assembly, replacing any drawn before
-  report()  each part's mass, centre of mass and size, whether any part cuts into a joint or
-            into another part, and how far the elbow folds before the forearm meets the upper arm
-  export()  writes one STEP file per part beside this script
+Drawn by python CAD/trials/trials.py draw, which needs no Fusion and writes each part's STEP file beside its script. CAD/bought/bought_fusion.py takes the files into the
+arm's model in Fusion.
 
 The parts (docs/mechanics.md):
   shoulder bracket  one piece: a foot on the base joint's output, an upright that holds the shoulder
@@ -17,8 +13,6 @@ The parts (docs/mechanics.md):
   camera yoke       a flat plate behind and beside the bracket, with a post for a camera at each end (the posts are those of the touch probe's
                     holder, CAD/rack). It hangs on two screws in the bracket's rear edge and one in the ear of its upright: its three slots are
                     open below, so it is set down onto them
-
-To run one through the Fusion MCP, send a script whose run() loads this file and calls it.
 """
 
 import importlib
@@ -36,14 +30,6 @@ import parts_fusion as pf  # noqa: E402
 importlib.reload(dims)      # Fusion keeps modules loaded between runs
 importlib.reload(pf)
 from dims import *  # noqa: E402,F401,F403
-
-PARTS = ["shoulder bracket", "upper arm", "camera yoke"]
-JOINTS = ["J1", "J2", "J3"]
-
-
-def _check_axes(j1, j2, j3):
-    if (j1["axis"], j2["axis"], j3["axis"]) != ([0.0, 0.0, 1.0], [0.0, 1.0, 0.0], [0.0, -1.0, 0.0]):
-        raise RuntimeError("these parts are drawn for J1 along +Z, J2 along +Y and J3 along -Y; arm.toml has changed")
 
 
 def _stop_screws(c):
@@ -266,29 +252,3 @@ def camera_yoke(j1):
     s.cut_box([first - .1, rear - 1, z0 - 1], [first + 9.0, -math.sqrt(near ** 2 - first ** 2) + .5, z1 - thick])
     s.cut_box([sx - half, sy - long_ - 1, z0 - 1], [sx + half, sy + 1, side[2] + half])
     return s
-
-
-def build():
-    joints = pf.joints()
-    placed = pf.tagged(pf.design().rootComponent, pf.ATTR_JOINT)
-    j1, j2, j3 = (joints[n] for n in JOINTS)
-    _check_axes(j1, j2, j3)
-    p1 = pf.phu_patterns(placed["J1"], j1, 62.0, 84.0)
-    p2 = pf.phu_patterns(placed["J2"], j2, 62.0, 84.0)
-    p3 = pf.phu_patterns(placed["J3"], j3, 54.0, 74.0)
-    pf.draw({
-        "shoulder bracket": shoulder_bracket(j1, p1, j2, p2),
-        "upper arm": upper_arm(j2, p2, j3, p3),
-        "camera yoke": camera_yoke(j1),
-    })
-
-
-def report():
-    pf.report(PARTS, JOINTS)
-    drawn = pf.tagged(pf.design().rootComponent, pf.ATTR_PART)
-    if "forearm" in drawn:
-        pf.swing(["forearm", "forearm end wall"], pf.joints()["J3"], [150, 158, 165, -150, -158, -165], ["upper arm", "shoulder bracket"])
-
-
-def export():
-    pf.export(PARTS, HERE)

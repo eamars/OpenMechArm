@@ -1,13 +1,7 @@
-"""The wrist's parts and the quick mount for tools, drawn into the Fusion assembly around EYOU's real joint models.
+"""The wrist's parts and the quick mount for tools, drawn around EYOU's real joint models.
 
-Runs inside Fusion (its own Python), with `OpenMechArm assembly` open and active. It reads
-arm/arm.toml and arm/joints.toml for where the joints are, and reads every bolt pattern from the
-placed joint models themselves, so a hole is where the model's hole is.
-
-  build()   draws the parts as components of the assembly, replacing any drawn before
-  report()  each part's mass, centre of mass and size, and whether any part cuts into a joint
-            or into another part
-  export()  writes one STEP file per part beside this script
+Drawn by python CAD/trials/trials.py draw, which needs no Fusion and writes each part's STEP file beside its script. CAD/bought/bought_fusion.py takes the files into the
+arm's model in Fusion.
 
 The parts (docs/mechanics.md):
   wrist bracket 1  an L on J4's output; its second leg holds J5
@@ -23,8 +17,6 @@ How a joint is held and what bolts onto it (the same on all three wrist joints):
            M3 screws go through the wall into the ring; the output stage passes through a bore
   carries: the next part sits flat on the output, centred by a turned plug through both bores while it is
            screwed on, and clamped by eight M3 screws whose heads are sunk
-
-To run one through the Fusion MCP, send a script whose run() loads this file and calls it.
 """
 
 import importlib
@@ -40,9 +32,6 @@ import parts_fusion as pf  # noqa: E402
 importlib.reload(dims)      # Fusion keeps modules loaded between runs
 importlib.reload(pf)
 from dims import *  # noqa: E402,F401,F403
-
-PARTS = ["wrist bracket 1", "wrist bracket 2", "tool flange", "lock ring", "switch bridge", "tool plate"]
-JOINTS = ["J4", "J5", "J6"]
 
 
 def hold(solid, joint, pattern, pocket=POCKET):
@@ -400,29 +389,3 @@ def tool_plate(j6):
 def ball_centre():
     """How high the seated balls' middles are over J6's output."""
     return FLANGE - SEAT_DEEP + SEAT_PIN / 2 + (BALL + SEAT_PIN) / 2 * math.cos(math.radians(45))
-
-
-def build():
-    joints = pf.joints()
-    placed = pf.tagged(pf.design().rootComponent, pf.ATTR_JOINT)
-    j4, j5, j6 = (joints[n] for n in JOINTS)
-    p4, p5, p6 = (pf.phu_patterns(placed[n], joints[n], WRIST_OUT, WRIST_RING, 8, 8) for n in JOINTS)
-    pf.draw({
-        "wrist bracket 1": bracket_1(j4, p4, j5, p5),
-        "wrist bracket 2": bracket_2(j5, p5, j6, p6),
-        "tool flange": tool_flange(j6, p6),
-        "lock ring": lock_ring(j6),
-        "switch bridge": switch_bridge(j6),
-        "tool plate": tool_plate(j6),
-    })
-
-
-def report():
-    pf.report(PARTS, JOINTS)
-    # how far the wrist pitches before bracket 2 or the tool flange meets what J5 hangs from
-    pf.swing(["wrist bracket 2", "tool flange", "lock ring"], pf.joints()["J5"], [105, 110, 114, 116, -110, -114, -116],
-             ["wrist bracket 1", "forearm end wall"])
-
-
-def export():
-    pf.export(PARTS, HERE)

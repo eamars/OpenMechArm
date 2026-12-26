@@ -1,10 +1,8 @@
-"""The printed skin, drawn into the Fusion assembly round the metal: the base's, the shoulder's, the upper arm's,
+"""The printed skin, drawn round the metal: the base's, the shoulder's, the upper arm's,
 the forearm's and the wrist's.
 
-Runs inside Fusion (its own Python), with `OpenMechArm assembly` open and active.
-
-  build()   draws the parts as components of the assembly, replacing any drawn before; build("forearm") only that section
-  export("skin, forearm, back")   writes that piece's STEP file beside this script, for the simulator (pieces.toml). One piece a call
+Drawn by python CAD/trials/trials.py draw, which needs no Fusion and writes each part's STEP file beside its script. CAD/bought/bought_fusion.py takes the files into the
+arm's model in Fusion.
 
 The look follows the owner's reference picture: closed bodies with a few large flat faces, round at the joints, one dark groove where
 two bodies meet. Nothing here carries load (docs/mechanics.md, "The skin"). How it is held, split, printed and cooled: docs/skin.md.
@@ -910,15 +908,6 @@ def screws():
     return out
 
 
-def screw_bodies(places):
-    s = {}
-    for i, (at, into) in enumerate(places, 1):
-        s[i] = pf.Solid()
-        s[i].add_cyl(pf.add(at, into, -3.0), at, 5.5)
-        s[i].add_cyl(at, pf.add(at, into, 10.0), 3.0)
-    return s
-
-
 SECTIONS = {        # what each section's skin is drawn by: the white parts, the dark ones, the screws
     "upper arm": (lambda: {**bands(), **cap(), **body(), **drum()}, frames, screws),
     "forearm": (lambda: {**fore_front(), **fore_back()}, fore_frame, fore_screws),
@@ -927,20 +916,3 @@ SECTIONS = {        # what each section's skin is drawn by: the white parts, the
     "shoulder": (shoulder_body, dict, list),
     "base": (base_pieces, dict, base_screws),
 }
-
-
-def build(*sections):
-    """Draw the named sections, or all of them."""
-    for name in sections or SECTIONS:
-        light, dark, _ = SECTIONS[name]
-        pf.draw(light(), "White")
-        pf.draw(dark(), "Black")
-
-
-def export(name):
-    """Write one piece's STEP file."""
-    dsn = pf.design()
-    step = next(p["step"] for p in tomllib.loads((HERE / "pieces.toml").read_text(encoding="utf-8"))["piece"] if p["name"] == name) + ".step"
-    part = pf.tagged(dsn.rootComponent, pf.ATTR_PART)[name].component
-    dsn.exportManager.execute(dsn.exportManager.createSTEPExportOptions(str(HERE.parent / step), part))
-    pf.stamp.write([step])

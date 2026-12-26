@@ -1,18 +1,12 @@
-"""The base, drawn into the Fusion assembly around EYOU's real base joint model.
+"""The base, drawn around EYOU's real base joint model.
 
-Runs inside Fusion (its own Python), with `OpenMechArm assembly` open and active.
-
-  build()   draws the parts as components of the assembly, replacing any drawn before
-  report()  each part's mass, centre of mass and size, and whether any part cuts into a joint
-            or into another part
-  export()  writes one STEP file per part beside this script (one post; the four are alike)
+Drawn by python CAD/trials/trials.py draw, which needs no Fusion and writes each part's STEP file beside its script. CAD/bought/bought_fusion.py takes the files into the
+arm's model in Fusion.
 
 The parts (docs/mechanics.md):
   base plate    lies on the bench and is bolted through it
   base post     four of them, between the base plate and the top plate, around the joint's body. Its upper end is flat on two sides
   base top      holds the base joint, which hangs between the posts. A groove across each corner of its underside keeps a post from turning
-
-To run one through the Fusion MCP, send a script whose run() loads this file and calls it.
 """
 
 import importlib
@@ -28,10 +22,6 @@ import parts_fusion as pf  # noqa: E402
 importlib.reload(dims)      # Fusion keeps modules loaded between runs
 importlib.reload(pf)
 from dims import *  # noqa: E402,F401,F403
-
-POSTS = [f"base post {i}" for i in (1, 2, 3, 4)]
-PARTS = ["base plate", "base top"] + POSTS
-JOINTS = ["J1"]
 
 
 def _levels(j1):
@@ -113,20 +103,3 @@ def base_top(j1, p1):
     at = pf.zero_at(j1, top)
     s.cut_cyl(pf.add(at, [0, 0, 1], 1), pf.add(at, [0, 0, -1], top - under + 1), ZERO_PIN)
     return s
-
-
-def build():
-    j1 = pf.joints()["J1"]
-    p1 = pf.phu_patterns(pf.tagged(pf.design().rootComponent, pf.ATTR_JOINT)["J1"], j1, 62.0, 84.0)
-    solids = {"base plate": base_plate(j1), "base top": base_top(j1, p1)}
-    for name, place in zip(POSTS, _post_places(j1)):
-        solids[name] = base_post(j1, place)
-    pf.draw(solids)
-
-
-def report():
-    pf.report(PARTS, JOINTS)
-
-
-def export():
-    pf.export(PARTS[:3], HERE)

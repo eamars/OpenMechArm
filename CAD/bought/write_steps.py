@@ -1,6 +1,6 @@
 """Writes the mock-ups of everything bought (arm/bought.toml) and every screw as STEP files, for Fusion to take in.
 
-Run:  python CAD/bought/write_steps.py          (seconds). Then bought_fusion.py puts them into the arm's assembly.
+Run:  python CAD/bought/write_steps.py          (seconds). Then bought_fusion.py takes them into the arm's model in Fusion.
 
 What is always on the arm goes into one file for each section it rides on, and the screws into another, so that Fusion takes each
 in within the five minutes its connection waits (some 8 seconds a shape; each of our own boards is one, with its parts' colours); then one for each tool, camera and our own boards. What would be longer than LONGEST goes on in a second file, "... more". What stands beside the arm (BENCH) is not

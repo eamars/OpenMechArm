@@ -2,7 +2,7 @@
 
 The other checks read some sizes from dims.py and some from the STEP files. That is only sound while the two agree:
 a size changed without drawing and exporting again, or a STEP file changed by hand, would go unnoticed.
-Used inside Fusion by parts_fusion.export(), by bought/write_steps.py, and by match.py.
+Used by trials/trials.py, by bought/write_steps.py and by match.py.
 """
 
 import hashlib
@@ -100,10 +100,10 @@ def stale():
         step = path.relative_to(CAD).as_posix()
         now, then = of(step), known.get(step)
         if then is None:
-            out.append(f"CAD/{step} was not written by its drawing script's export()")
+            out.append(f"CAD/{step} was not written by the drawing scripts: run python CAD/trials/trials.py draw")
         elif then["file"] != now["file"]:
             out.append(f"CAD/{step} was changed after it was exported")
         elif then["drawn from"] != now["drawn from"]:
             out.append(f"CAD/{step} is older than the sizes or the script it is drawn from: "
-                       + {"bought": "run python CAD/bought/write_steps.py", "gripper": "run python CAD/gripper/try_gripper.py write"}.get(step.split("/")[0], "draw and export it again in Fusion"))
+                       + {"bought": "run python CAD/bought/write_steps.py", "gripper": "run python CAD/gripper/try_gripper.py write"}.get(step.split("/")[0], "run python CAD/trials/trials.py draw"))
     return out

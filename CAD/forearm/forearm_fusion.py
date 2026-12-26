@@ -1,18 +1,12 @@
-"""The forearm, drawn into the Fusion assembly around EYOU's real elbow and J4 joint models.
+"""The forearm, drawn around EYOU's real elbow and J4 joint models.
 
-Runs inside Fusion (its own Python), with `OpenMechArm assembly` open and active.
-
-  build()   draws the parts as components of the assembly, replacing any drawn before
-  report()  each part's mass, centre of mass and size, and whether any part cuts into a joint or
-            into another part
-  export()  writes one STEP file per part beside this script
+Drawn by python CAD/trials/trials.py draw, which needs no Fusion and writes each part's STEP file beside its script. CAD/bought/bought_fusion.py takes the files into the
+arm's model in Fusion.
 
 The parts (docs/mechanics.md):
   forearm           one flat solid bar. One end bolts onto the elbow joint's output; the other opens into a
                     fork round J4. The room over the bar is the board's
   forearm end wall  a flat plate bolted across the fork, with a tongue between the fork's sides. It holds J4
-
-To run one through the Fusion MCP, send a script whose run() loads this file and calls it.
 """
 
 import importlib
@@ -28,9 +22,6 @@ import parts_fusion as pf  # noqa: E402
 importlib.reload(dims)      # Fusion keeps modules loaded between runs
 importlib.reload(pf)
 from dims import *  # noqa: E402,F401,F403
-
-PARTS = ["forearm", "forearm end wall"]
-JOINTS = ["J3", "J4"]
 
 
 def _levels(j3, j4):
@@ -110,19 +101,3 @@ def end_wall(j3, j4, p4):
     p = pf.zero_at(j4, front)                           # J4's zero pin comes through wrist bracket 1 and ends at the joint's ring
     s.cut_cyl(pf.add(p, [1, 0, 0], 1), pf.add(p, [-1, 0, 0], SEAT + 1), ZERO_PIN)
     return s
-
-
-def build():
-    joints = pf.joints()
-    placed = pf.tagged(pf.design().rootComponent, pf.ATTR_JOINT)
-    j3, j4 = joints["J3"], joints["J4"]
-    pf.draw({"forearm": forearm(j3, pf.phu_patterns(placed["J3"], j3, 54.0, 74.0), j4),
-             "forearm end wall": end_wall(j3, j4, pf.phu_patterns(placed["J4"], j4, WRIST_OUT, WRIST_RING, 8, 8))})
-
-
-def report():
-    pf.report(PARTS, JOINTS)
-
-
-def export():
-    pf.export(PARTS, HERE)

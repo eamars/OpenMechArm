@@ -12,8 +12,8 @@ Runs inside Fusion (its own Python). It reads arm/arm.toml and arm/joints.toml.
 
 Each joint's occurrence carries two attributes in the group "OpenMechArm": "joint" holds the
 joint's name, so the scripts find it whatever else is added to the assembly, and "placed" holds
-the position it was inserted at, so sync() can tell when arm.toml has moved on. The parts we make
-are designed into this assembly afterwards.
+the position it was inserted at, so sync() can tell when arm.toml has moved on. Everything else comes
+in from STEP files: CAD/bought/bought_fusion.py.
 
 To run one through the Fusion MCP, send a script whose run() loads this file and calls it.
 """
