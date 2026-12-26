@@ -59,8 +59,12 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - Hot-air gun
 - Multimeter with a beeper, for 230 V mains (CAT II or better)
 - Crimping tool for ring lugs of 0.5 to 1.5 mm²
+- Centring plug with two ends, for bores of Ø13.0 then Ø13.5, and of Ø10.8 then Ø11.0
+- Files, flat and half-round, second cut
+- Metal strip, 0.5 mm thick, 8 mm wide, 0.1 m or longer, brass or soft steel
 - Wire stripper for 0.08 to 2.5 mm², and a side cutter
 - Cloth tape for wire looms, polyester, 9 to 19 mm wide, for 125 °C or more
+- Epoxy for metal, two parts, holds at 100 °C
 - Adjustable spanner, 200 mm, opens to 22 mm or wider, jaws 8 to 14 mm thick
 
 ## Cables
@@ -84,7 +88,7 @@ In the pictures each cable is a line in the colour of its signal, from a dot to 
 
 ### Step 29
 
-The shoulder's two stop screws, M8 x 25, into the bare shoulder bracket from behind, its foot in the vice between soft jaws. Their ends stand 8 mm out in front.
+The shoulder's two stop screws, M8 x 25, into the bare shoulder bracket from the side its foot is on, that foot in the vice between soft jaws. Their ends stand 8 mm out on the other side, where the upper arm comes.
 
 **Bag 29**
 
@@ -96,7 +100,7 @@ The shoulder's two stop screws, M8 x 25, into the bare shoulder bracket from beh
 
 ### Step 30
 
-The shoulder bracket onto the base joint, fourteen screws. The shoulder joint will lie over them. Four stand under the upright, two of them with only 89 mm above their heads: the low torque wrench with its short 2.5 mm bit for those four; the driver for the other ten. Now the base joint to its zero, before its own 48 V plug is on, so that nothing else on the arm is live. The bench lead's safety plug goes into J1's first safety socket, for which the plug of the line from the power box comes out meanwhile; its power plug into J1's first power socket, with the empty plug on the second; the service lead into the service socket, whose empty plug is off meanwhile. The zero pin goes in from above, through the bracket's foot into the top plate. Then the power off, the leads out, and the two plugs back where they were.
+The shoulder bracket onto the base joint, fourteen screws. It fits on in sixteen ways: right is the one that brings its upright nearest to the arm's left side, its foot reaching to the right, so that the base joint has only a few degrees to turn to its zero. The shoulder joint will lie over the screws. Four stand under the upright, two of them with only 89 mm above their heads: the low torque wrench with its short 2.5 mm bit for those four; the driver for the other ten. The wrench cannot be set below 2 N·m, so in the first two rounds it draws the four only lightly, well before it clicks. Now the base joint to its zero, before its own 48 V plug is on, so that nothing else on the arm is live. The bench lead's safety plug goes into J1's first safety socket, for which the plug of the line from the power box comes out meanwhile; its power plug into J1's first power socket, with the empty plug on the second; the service lead into the service socket, whose empty plug is off meanwhile. The zero pin goes in from above, through the only small slot in the bracket's foot, in its rear corner on the right, into the round hole of the top plate. Then the power off, the leads out, and the two plugs back where they were.
 
 **Bag 30**
 
@@ -160,7 +164,7 @@ Mind: [An earth lug](rules.md#an-earth-lug).
 
 ### Step 34
 
-The shoulder joint into the upright from behind, screws from the front. Its CAN and safety sockets to the rear of the arm, its two power sockets on top: the screws fit the other ways too, and only this one is right.
+The shoulder joint into the upright from the arm's right, where it lies over the foot, screws from the left. Its CAN and safety sockets to the rear of the arm, its two power sockets on top: the screws fit the other ways too, and only this one is right.
 
 **Bag 34**
 
@@ -186,7 +190,7 @@ The elbow's stop screw, M8 x 40, into the upper arm from its outer face, the arm
 
 ### Step 36
 
-The two rings put aside go over the ends of the shoulder's stop screws, the mark of each towards the joint's axis, not glued yet. The upper arm onto the shoulder joint: its pad on the joint's output, each of its two keys between the two rings, screws from outside. The thick end of the turned plug through both bores centres the arm while they are tightened; then it comes out.
+The two rings put aside, and the two places on the bracket where they will sit, are roughened with the file and wiped. The rings go over the ends of the shoulder's stop screws, the mark of each towards the joint's axis, not glued yet. The upper arm onto the shoulder joint: its pad on the joint's output, each of its two keys between the two rings, screws from outside. The centring plug, a turned pin with a thick and a thin end, goes with its thick end through the arm's hole into the joint's bore and centres the arm until all screws are tight; then it comes out.
 
 **Bag 36**
 
@@ -200,7 +204,7 @@ Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules
 
 ### Step 37
 
-Are both rings met together? The shoulder joint on the bench lead, its brake opened by command, somebody holding the arm. It is pushed gently by hand towards one end of its travel, a strip of paper between each ring and its key, until one strip is held fast; a dummy joint has no brake to open. Now the steel strip, 0.5 mm thick, must not go in at the other ring. The same at the other end, where the front ring has the base close below: the strip with the bent end. If it goes in, the ring that was met first is turned on its screw, or another one taken: its screw comes out to the rear, the ring sideways out of the gap, and the screw goes back with new thread glue. When both ends are right, glue under both rings from the side. Then the shoulder joint to its zero, while all its sockets are still free, somebody holding the arm, until the zero pin goes through shoulder bracket and upper arm; and the leads off. All of this again whenever the upper arm has been off.
+Are both rings met together? That is felt with a piece of the 0.5 mm strip, cut 20 mm long, and a piece of paper as large, each with a tail of tape to hold it by. The shoulder joint on the bench lead, its brake opened by command, somebody holding the arm all the time; a dummy joint has no brake to open. The arm is turned to a hand's breadth before one end of its travel. The metal piece is laid on the flat of the one key, where that will meet its ring, half of it standing out; the paper on the other key in the same way. Then the arm is pushed gently by hand until it stops. Right is: the metal is held fast. Now metal and paper change places, and again it has to be the metal that is held. The same two tries at the other end of the travel. If once the metal is loose and the paper held, the ring at the paper is met too early. It is turned on its screw, or another one taken: the screw comes out to the right, the ring sideways out of the gap, and the screw goes back with new thread glue. When all four tries are right, the arm is turned away from both rings, each ring is pushed 1 mm off the bracket, epoxy goes under it from the side, and it is pushed back. Then the shoulder joint to its zero, while all its sockets are still free, somebody holding the arm, until the zero pin goes through shoulder bracket and upper arm; and the leads off. All of this again whenever the upper arm has been off.
 
 Mind: [At its zero](rules.md#at-its-zero), [Turning a joint](rules.md#turning-a-joint).
 

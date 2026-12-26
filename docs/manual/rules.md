@@ -6,7 +6,7 @@ What holds at every step. Each step names those it needs most.
 
 ## Up and front
 
-Up, down, front and rear are as the arm stands in its zero pose: stretched out forward, over the two reference holes.
+Up, down, front and rear are as the arm stands in its zero pose: stretched out forward, over the two reference holes. Left and right are those of somebody who stands behind it and looks the way it reaches.
 
 ## Faces at a joint
 
@@ -22,7 +22,7 @@ Each step's screws come out of that step's own bag (python CAD/fasteners.py kits
 
 ## Turning a joint
 
-A real joint turns only under power, its brake opened by command: with the power off the brake holds it where it is. While the arm is built, both are done with the joint maker's own program, one joint at a time through its service socket, as in the step of each joint's first power. The brake then stays open until it is told to shut: before J2's or J3's is opened the arm is propped or held, and nobody walks away. Each time it ends the same way: the brake shut (P01.11), then back to automatic (P01.10). NEVER SAVE while a brake is on manual: the joint would wake with its brake open each time the power comes on, and the arm would fall. The printed dummies of the trial build turn by hand.
+A real joint turns only under power, its brake opened by command: with the power off the brake holds it where it is. While the arm is built, both are done with the joint maker's own program, one joint at a time through its service socket, as in the step of each joint's first power. Before the bench lead's power plug goes in, the joint's other power socket has its empty plug: its pins are bare and carry the 48 V too. The brake then stays open until it is told to shut: before J2's or J3's is opened the arm is propped or held, and nobody walks away. Each time it ends the same way: the brake shut (P01.11), then back to automatic (P01.10). NEVER SAVE while a brake is on manual: the joint would wake with its brake open each time the power comes on, and the arm would fall. The printed dummies of the trial build turn by hand.
 
 ## At its zero
 
