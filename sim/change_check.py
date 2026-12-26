@@ -22,14 +22,17 @@ from holders import AtHolder, dims, tool_change
 
 import change as changes  # noqa: E402  (control_board.py knows the way to Software/)
 import by_hand  # noqa: E402
+import loads  # noqa: E402
 import lock_switch  # noqa: E402
 import planner  # noqa: E402
 import steps  # noqa: E402
+import tool_mount  # noqa: E402
 from tool_change import MOVE, TIP, TOOLS, Motion  # noqa: E402
 
 LAG = [j["speed_limit"] * holders.buses.load()["joint"]["behind"] for j in holders.buses.joints()]         # degrees a joint may be behind before it calls a fault
-MOST = holders.tool_mount.lock_ring.studs(holders.STRONGEST, holders.tool_mount.SLOPE, holders.MOST_RUB)[0]     # N on the holder: with so much CAD/loads.py finds its posts and studs three times
-#                                 as strong as they have to be
+# N on a holder, everything together as a mean over 20 ms, and at its studs, by the ring, as it comes: CAD/loads.py holds the holder's plate, posts and studs against these two
+MOST = getattr(loads, "PRESSES", 380.0)
+AT_STUDS = 2 * tool_mount.lock_ring.pushed(tool_mount.hardest()) if hasattr(tool_mount, "hardest") else 930.0
 LED = [("hotend", False, "going down onto the hotend", 1.0), ("hotend", False, "going down onto the hotend", 2.4), ("hotend", False, "shutting the hotend's lock ring", 0.6),
        ("hotend", False, "shutting the hotend's lock ring", 1.55), ("hotend", False, "shutting the hotend's lock ring", 2.05), ("hotend", False, "shutting the hotend's lock ring", 2.75), ("gripper", False, "taking the gripper out of its holder", 0.8),
        ("hotend", True, "putting the hotend into its holder", 1.2), ("hotend", True, "opening the hotend's lock ring", 0.4), ("touch probe", True, "opening the touch probe's lock ring", 1.95), ("hotend", True, "opening the hotend's lock ring", 2.25),
@@ -44,17 +47,17 @@ def say(good, line):
 
 
 class Seen:
-    """What the arm went through at the holder: the hardest press, over 20 ms; the furthest a joint was behind as a share of what it may; what touched that should not."""
+    """What the arm went through at the holder: the hardest press, over 20 ms; the hardest push at its studs; the furthest a joint was behind as a share of what it may; what touched that should not."""
 
     def __init__(self, there):
-        self.there, self.press, self.behind, self.says, self.last = there, 0.0, 0.0, [], []
+        self.there, self.press, self.studs, self.behind, self.says, self.last = there, 0.0, 0.0, 0.0, [], []
         self.leaves, self.face, self.close = 0.0, None, False                      # mm/s, the fastest it went up over a tool it had let go, before it was clear of it by the tool's own height
         self.rubs, self.flange = 0.0, {g for g in range(there.model.ngeom) if there.model.geom(g).name.startswith("tool flange")}
         there.arm.clock.every(0.001, self._feel)
 
     def _feel(self):
         self.last.append(self.there.press)
-        self.rubs = max(self.rubs, self.there.pressed_by(self.flange))
+        self.rubs, self.studs = max(self.rubs, self.there.pressed_by(self.flange)), max(self.studs, self.there.at_studs())
 
     def look(self):
         there = self.there
@@ -66,6 +69,8 @@ class Seen:
             self.leaves = max(self.leaves, float(np.linalg.norm(face - self.face)) / 0.005)
         self.face = face
         self.behind = max(self.behind, *(abs(j.target - j.angle) / changes.links.PULSES * 360 / lag for j, lag in zip(there.board.tell().joint_is, LAG)))
+
+    holds = property(lambda self: self.press < MOST and self.studs < AT_STUDS, doc="Whether the holder stands all of that.")
 
     @property
     def touched(self):
@@ -123,8 +128,8 @@ def there_and_back(name, **how):
     back, seen, took_back = go(there, None, seen)
     good = good and back.done and not there.locked and there.ring < -29 and there.gap[0] > 50 and at_rest(there) and there.board.link.tool["told"] is None
     where = "" if not how else f", its holder {' '.join(f'{x:+.1f}' for x in how.get('off', (0, 0, 0)))} mm off" + (f" and turned by {how['turned']:+.1f} degrees" if "turned" in how else "")
-    say(good and beside < 0.05 and not seen.touched and not seen.rubs and seen.press < MOST and seen.behind < 0.9 and mount.too_soon == 0 and 0 < seen.leaves < 1.2 * changes.CLEARS,
-        f"the {name}{where}: taken in {took:.0f} s and put back in {took_back:.0f}; pressed with {seen.press:.0f} N at most, left at {seen.leaves:.0f} mm/s at most, no joint further behind than {100 * seen.behind:.0f} % of what it may; "
+    say(good and beside < 0.05 and not seen.touched and not seen.rubs and seen.holds and seen.behind < 0.9 and mount.too_soon == 0 and 0 < seen.leaves < 1.2 * changes.CLEARS,
+        f"the {name}{where}: taken in {took:.0f} s and put back in {took_back:.0f}; pressed with {seen.press:.0f} N at most, its studs with {seen.studs:.0f}, left at {seen.leaves:.0f} mm/s at most, no joint further behind than {100 * seen.behind:.0f} % of what it may; "
         f"touched besides: {', '.join(seen.touched + ([f'the flange a stud, with {seen.rubs:.0f} N'] if seen.rubs else [])) or 'nothing'}{'' if its.done and back.done else '. ' + its.failed + back.failed}")
 
 
@@ -286,7 +291,7 @@ def heads_on_the_edge():
         set_wrong(there)
         there.jam(at)
         its, seen, _ = go(there, "hotend")
-        say("is still in its holder: its lock ring stopped after" in its.failed and at_rest(there) and not there.locked and not fell(there) and seen.press < MOST,
+        say("is still in its holder: its lock ring stopped after" in its.failed and at_rest(there) and not there.locked and not fell(there) and seen.holds,
             f"taking it, the ring stops {-at} degrees short, at a holder turned by {turned:+.1f}: {its.failed}")
     for turned in (0.0, 0.8, -0.8):
         there = ready("hotend", on=True, turned=turned)
@@ -297,7 +302,7 @@ def heads_on_the_edge():
             if there.ring < -10:
                 there.model.jnt_range[ring] = np.radians([-15.0, -4.2])
         its, seen, _ = go(there, None, meanwhile=between)
-        say("stopped after" in its.failed and "does not turn back either" in its.failed and not at_rest(there) and there.locked and not fell(there) and seen.press < MOST,
+        say("stopped after" in its.failed and "does not turn back either" in its.failed and not at_rest(there) and there.locked and not fell(there) and seen.holds,
             f"putting it back, the ring jams, and stops 4.2 degrees short as it is turned back, at a holder turned by {turned:+.1f}: {its.failed}")
 
 
@@ -358,7 +363,7 @@ def on_but_not_felt(ring):
         its, seen, _ = go(there, "hotend")
         felt = there.board.link.locked == "hotend"
         good = its.done and felt and seated(there) and at_rest(there) if ring > 0 else "set it again" in its.failed and not felt and left_there(there)
-        say(good and seen.press < MOST, f"the hotend is on, its ring {abs(ring)} degrees {'short of locked by a switch that was set wrong' if ring < 0 else 'past locked'}, its holder turned by {turned:+.1f}, and is asked for again: "
+        say(good and seen.holds, f"the hotend is on, its ring {abs(ring)} degrees {'short of locked by a switch that was set wrong' if ring < 0 else 'past locked'}, its holder turned by {turned:+.1f}, and is asked for again: "
             + (its.failed or f"put back, and taken with its ring {abs(there.ring):.1f} from locked"))
 
 
@@ -416,7 +421,7 @@ def shuts_at_any_holder():
     for off, turned in (((0, 0, 0), 0.8), ((0, 0, 0), -0.8), ((0, 1.0, 0), -0.8), ((1.0, 0, 0), 0.8)):
         there = ready("hotend", off=off, turned=turned)
         its, seen, _ = go(there, "hotend")
-        say(its.done and seated(there) and at_rest(there) and seen.press < MOST, f"its holder {' '.join(f'{x:+.0f}' for x in off)} mm off and turned by {turned:+.1f}: taken, the ring {abs(there.ring):.1f} degrees from locked, of the {-SEATS:.1f} its seats are long{'' if its.done else ': ' + its.failed}")
+        say(its.done and seated(there) and at_rest(there) and seen.holds, f"its holder {' '.join(f'{x:+.0f}' for x in off)} mm off and turned by {turned:+.1f}: taken, the ring {abs(there.ring):.1f} degrees from locked, of the {-SEATS:.1f} its seats are long{'' if its.done else ': ' + its.failed}")
 
 
 def stays_jammed():
@@ -452,12 +457,12 @@ def nobody_in():
 def something_in_the_way():
     there = ready("hotend", off=(0, 0, 4.0))
     its, seen, _ = go(there, "hotend")
-    say("4 mm too high" in its.failed and at_rest(there) and not there.locked and not fell(there) and there.board.state == "on" and seen.press < MOST, f"the tool lies 4 mm too high: {its.failed}; pressed with {seen.press:.0f} N at most")
+    say("4 mm too high" in its.failed and at_rest(there) and not there.locked and not fell(there) and there.board.state == "on" and seen.holds, f"the tool lies 4 mm too high: {its.failed}; pressed with {seen.press:.0f} N at most")
     there = ready("hotend")
     there.data.qpos[there.at["lock ring"]] = 0.0                # somebody has turned it shut on the bare flange
     there.arm.clock.run(0.1)
     its, seen, _ = go(there, "hotend")
-    say("something is in the way" in its.failed and at_rest(there) and not there.locked and not fell(there) and there.board.state == "on" and seen.press < MOST,
+    say("something is in the way" in its.failed and at_rest(there) and not there.locked and not fell(there) and there.board.state == "on" and seen.holds,
         f"the arm's own lock ring is shut, and the heads meet it: {its.failed}; pressed with {seen.press:.0f} N at most")
 
 
@@ -466,7 +471,7 @@ def ring_half_shut():
         there = ready("hotend")
         there.data.qpos[there.at["lock ring"]] = np.radians(at)                    # so far a hand, or a knock, has left it from open
         its, seen, _ = go(there, "hotend")
-        say("something is in the way" in its.failed and at_rest(there) and not fell(there) and there.board.state == "on" and seen.press < MOST,
+        say("something is in the way" in its.failed and at_rest(there) and not fell(there) and there.board.state == "on" and seen.holds,
             f"the arm comes with its ring at {-at:.0f} of 30 degrees, and the heads meet it before a lever end can meet a stud: {its.failed}; pressed with {seen.press:.0f} N at most")
 
 
@@ -622,7 +627,7 @@ def caught_head():
             there = ready("hotend", on=True, turned=turned)
             ends_short(there, 1.0, head)
             its, seen, _ = go(there, None)
-            say("is still on: its lock ring stopped after 29 of 30" in its.failed and at_rest(there) and seated(there) and there.board.own.mount.power and not seen.touched and seen.press < MOST,
+            say("is still on: its lock ring stopped after 29 of 30" in its.failed and at_rest(there) and seated(there) and there.board.own.mount.power and not seen.touched and seen.holds,
                 f"putting it back, the ring ends a degree short of open and holds head {head + 1}, at a holder turned by {turned:+.1f}: {its.failed}")
 
 
@@ -772,7 +777,7 @@ def power_dies(*cases):
         there.arm.clock.run(2.5)
         asks = asked_by_hand(there)
         went = asks("set up") or asks("switch on") or asks("lead out")
-        say(not went and stays and not fell(there) and not there.locked and press < 2 * MOST,
+        say(not went and stays and not fell(there) and not there.locked and press < MOST and seen.studs < AT_STUDS,
             f"the 48 V die {after} s into {says} (its ring at {-ring:.0f} of 30 degrees): the arm comes to stand {abs(sank):.0f} mm {'lower' if sank > 0 else 'higher'} and presses with {press:.0f} N at most, the ring stays where it is; led out without it{'; ' + went if went else ''}")
 
 

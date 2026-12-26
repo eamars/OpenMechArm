@@ -16,7 +16,7 @@
     there.switch = False                        the switch under the ring never shuts. One that is stuck shut: board.own.mount.stuck
     there.shuts, there.opens = -5.0, -7.0       it was set wrong by hand: degrees from locked at which it says shut as the ring shuts, and open as it opens
     there.lies                                  mm over the bench: the tool's place when it is in its holder, by its own frame
-    there.press                                 N: how hard the tool and the ring push at the holder at this moment, all together
+    there.press                                 N: how hard the tool and the ring push at the holder at this moment, all together. there.at_studs(): the lever ends alone, at its studs
     there.ring, there.gap, there.locked         degrees from locked, 0 to -30; mm between tool and flange, None = far apart; whether the screws' heads hold it
 
 What touches is MuJoCo's: tool in recess, ring against studs, three balls on six pins, all where the CAD has them. What the screws' heads and the disc springs do is said
@@ -305,6 +305,16 @@ class AtHolder:
                 mujoco.mj_contactForce(m, d, k, force)
                 whole += c.frame.reshape(3, 3).T @ force[:3] * (1 if on[0] else -1)
         return float(np.linalg.norm(whole))
+
+    def at_studs(self):
+        """N that the ring's two lever ends push the holder's studs with, sideways, the one and the other added up."""
+        m, d, force, sides, turned = self.model, self.data, np.zeros(6), np.zeros((2, 3)), self.data.xmat[self.holder].reshape(3, 3).T
+        for k, c in enumerate(d.contact[: d.ncon]):
+            on = [m.geom_bodyid[g] == self.holder for g in c.geom]
+            if any(on) and m.geom(c.geom[1 if on[0] else 0]).name.startswith("lock ring"):
+                mujoco.mj_contactForce(m, d, k, force)
+                sides[int((turned @ (c.pos - d.xpos[self.holder]))[0] > 0)] += c.frame.reshape(3, 3).T @ force[:3]
+        return float(np.hypot(sides[:, 0], sides[:, 1]).sum())
 
     def _look(self):
         ring, (gap, beside) = self.ring, self.gap
