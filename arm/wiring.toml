@@ -384,7 +384,7 @@ name = "each joint's CAN reference"          # pin 3 of its CAN plug to the lug 
 kind = "28 AWG Teflon"
 signal = "CAN reference"
 count = 1
-to_its_lug = true           # as long as plug and lug stand apart in arm/bought.toml, along the edges
+to_its_lug = true           # from the CAN plug to the earth lug on the same part of the arm
 plugs = ["GH 1.25"]
 [[line]]
 name = "wrist USB, to the forearm"      # the twisted pair alone. It starts at a plug behind the base, where the end of the camera's own
