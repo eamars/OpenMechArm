@@ -135,7 +135,7 @@ Nothing is entered twice. A joint moved in `arm/arm.toml`, or a size changed in 
 3. `python CAD/bought/write_steps.py` does the same for bought things and screws.
 4. `python check.py`.
 
-The parts can also be built in Autodesk Fusion from the same scripts: [`CAD/assembly/assembly_fusion.py`](CAD/assembly/assembly_fusion.py) and each part's `*_fusion.py`.
+A model of the whole arm in Autodesk Fusion is made from the same STEP files: [`CAD/assembly/assembly_fusion.py`](CAD/assembly/assembly_fusion.py) places EYOU's joints, `python CAD/assembly/write_model.py` writes the metal and the skin in their places, and [`CAD/bought/bought_fusion.py`](CAD/bought/bought_fusion.py) takes in whatever has changed.
 
 [`AGENTS.md`](AGENTS.md) has the conventions of this repo: where things go, and how several people or agents work in it side by side. [`docs/team.md`](docs/team.md) says how a team of agents is set up for it, a coordinator for each area under a master coordinator. In Claude Code, `/team` starts one.
 
