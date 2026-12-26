@@ -20,6 +20,7 @@ CHECKS = [
     ("machining: sides, corners, drill reach", ["CAD/machining.py"]),
     ("goes together: overlaps, screws, keys", ["CAD/fit.py"]),
     ("no round post turns along with its screw", ["CAD/posts.py"]),
+    ("the shoulder's cameras stand firm on their yoke", ["CAD/camera_yoke.py"]),
     ("every part gets to its place, step by step", ["CAD/manual.py", "ways"]),
     ("everything bought has its place, plugs come out", ["CAD/room.py"]),
     ("every joint turns to its limit and its stop", ["CAD/travel.py"]),
