@@ -132,8 +132,8 @@ EYOU is not asked; the joint is. The arm is not put together before one runs. Wh
 
 ## 4. Other bench tests
 
-- [ ] The power box alone, the arm unplugged. The mains side is looked over by someone who may work on 230 V. Then: supplies set to 48.0 and 24.7 V, both delay switches of the safety relay to 0.5 s. The button,
-      the grip and each heat switch, one at a time: both safety wires and the 48 V are gone half a second later, and nothing comes back without reset.
+- [ ] The power box alone, the arm unplugged. The mains side is looked over by someone who may work on 230 V; they also measure the UPS's output against earth while it runs on its battery, as no paper says whether a first fault shows then. Then: supplies set to 48.0 and 24.7 V, both delay switches of the safety relay to 0.5 s. The button,
+      the grip and each heat switch, one at a time: half a second later both safety wires are gone and the 48 V are cut off, at nothing three seconds on, and nothing comes back without reset. What each terminal has to show: [`electrics.md`](electrics.md#what-its-terminals-have-to-show).
 - [ ] The stop contactor: does it have a spark suppressor inside? The sheet read is that of the LC1D09BD, and ours is the BDC. If not, one is clipped on.
 - [ ] The main switch, with a meter: it has to cut both wires.
 - [ ] The braking module, the arm still unplugged: its knob set so that it starts burning at 54 V, seen by turning the supply's knob up slowly. Then back to 48.0 V, and the knob sealed.
