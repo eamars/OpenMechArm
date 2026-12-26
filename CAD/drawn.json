@@ -241,47 +241,47 @@
  },
  "skin/base-back.step": {
   "file": "a8d1215b3ac8b274",
-  "drawn from": "47c5d1c9964c9d9e"
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/base-front.step": {
   "file": "761233d7240d19db",
-  "drawn from": "47c5d1c9964c9d9e"
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/forearm-back.step": {
   "file": "ec6eb610d773abc8",
-  "drawn from": "47c5d1c9964c9d9e"
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/forearm-frame-lower.step": {
   "file": "d945b8c824f502a4",
-  "drawn from": "47c5d1c9964c9d9e"
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/forearm-frame-upper.step": {
   "file": "62a1e0745a80eff9",
-  "drawn from": "47c5d1c9964c9d9e"
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/forearm-front.step": {
   "file": "077802709e07d342",
-  "drawn from": "47c5d1c9964c9d9e"
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/forearm-rim-lower.step": {
   "file": "30b9f2671a9c785a",
-  "drawn from": "47c5d1c9964c9d9e"
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/forearm-rim-upper.step": {
   "file": "d1fa9982f00beb1a",
-  "drawn from": "47c5d1c9964c9d9e"
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/shoulder-body.step": {
   "file": "060e1444b03351ca",
-  "drawn from": "47c5d1c9964c9d9e"
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/upper-arm-band-elbow.step": {
   "file": "4d1eb85f9e28f6a0",
-  "drawn from": "47c5d1c9964c9d9e"
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/upper-arm-band-shoulder.step": {
   "file": "1d7c034e90aee574",
-  "drawn from": "47c5d1c9964c9d9e"
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/upper-arm-band.step": {
   "file": "67a42f8e20dc2368",
@@ -289,43 +289,43 @@
  },
  "skin/upper-arm-body.step": {
   "file": "77cd10b30b0fb1bd",
-  "drawn from": "47c5d1c9964c9d9e"
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/upper-arm-cap.step": {
   "file": "0c121f439c2883b9",
-  "drawn from": "47c5d1c9964c9d9e"
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/upper-arm-drum.step": {
   "file": "f40ec7389bea5079",
-  "drawn from": "47c5d1c9964c9d9e"
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/upper-arm-frame-elbow.step": {
   "file": "2dcc783731ac5ca6",
-  "drawn from": "47c5d1c9964c9d9e"
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/upper-arm-frame-shoulder.step": {
   "file": "8a781bb003205ddc",
-  "drawn from": "47c5d1c9964c9d9e"
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/upper-arm-frame.step": {
   "file": "3b0249784ce3741c",
   "drawn from": "86cb50b0b6ceeb1c"
  },
  "skin/wrist-1-body.step": {
-  "file": "1ed1b260fc558d3b",
-  "drawn from": "47c5d1c9964c9d9e"
+  "file": "78ed7c9a52bc4bfc",
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/wrist-1-cap.step": {
-  "file": "789499fb1f0bbf60",
-  "drawn from": "47c5d1c9964c9d9e"
+  "file": "c8c5494123881938",
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/wrist-1-seam.step": {
-  "file": "d2e51b7ee9551f2a",
-  "drawn from": "47c5d1c9964c9d9e"
+  "file": "ba4504eabed2aa97",
+  "drawn from": "c8d319ba100a0b8d"
  },
  "skin/wrist-2-shell.step": {
-  "file": "11e362f26619aa4e",
-  "drawn from": "47c5d1c9964c9d9e"
+  "file": "050fbd43dc7bc535",
+  "drawn from": "c8d319ba100a0b8d"
  },
  "wrist/lock-ring.step": {
   "file": "6e9d2c600f2149e7",

@@ -1,11 +1,11 @@
 # How the skin is held, split, printed and cooled
 
-**Agreed by the owner, 2026-12-26.** The skin has its first shape ([`mechanics.md`](mechanics.md#the-skin)). This page settles what is behind it, one section at a time, and ends with [the threads it has in the metal](#threads-the-metal-has-for-it). **Drawn like this so far: the base, the upper arm and the forearm.** Wrist and shoulder follow.
+**Agreed by the owner, 2026-12-26.** The skin has its first shape ([`mechanics.md`](mechanics.md#the-skin)). This page settles what is behind it, one section at a time, and ends with [the threads it has in the metal](#threads-the-metal-has-for-it). **Drawn like this so far: all but the shoulder,** which follows.
 
 **In short:**
 
 - **Eight new threads in metal,** three of them in the shoulder's bracket. The base plate and the upper arm need none.
-- **Once drawn like this, every piece comes off with the arm together,** with the long 2.5 mm key of the parts list. Today four of those not drawn anew do not even fit.
+- **Once drawn like this, every piece comes off with the arm together,** with the long 2.5 mm key of the parts list. Today the shoulder's does not even fit.
 - **Two sections change their shape:** the base, now in two pieces with a flat top, and the forearm's shell, which reaches 14 mm further past the elbow. The others change in small places.
 - **Each of the four links gets four light pieces and a seat for one fan.** On the shoulder that takes a slightly longer shell.
 
@@ -105,11 +105,16 @@ With a PHU25 the bar's round end and with it cap, band and frame grow at the sho
 
 ![The wrist's skin apart](pictures/skin/wrist.png)
 
-- **First half:** the body on two new threads in wrist bracket 1, reached with the cap off. The dark ring and the cap behind it screw into it as drawn. Both get room for J5's power wire and its clamp, which they touch today.
-- **Second half:** one shell on two new threads in wrist bracket 2, the key through its top. It is cut back 0.4 mm where the heads of the wires' ties pass it.
-- **Off:** cap, seam and body to one side, the shell to the other.
-- **No lights and no board here.** One place for a fan over J5's motor is kept, in the body's rear wall, as [`accuracy.md`](accuracy.md#heat) asks. The gap to the forearm behind it is 9 mm, through which it would draw its air.
-- **Printed:** the first half's three pieces flat, without support. The shell's two slanted walls lean a degree or two too far to print without support: they are drawn that much steeper.
+**Drawn** (`wrist_body`, `wrist_cap`, `wrist_seam`, `tip_shell` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): four pieces, 127 g with solid walls, 4 more than before.
+
+![The body of the wrist's first half from inside](pictures/skin/wrist-inside.png)
+
+- **First half:** the body on two threads in wrist bracket 1, reached with the cap off, past the motor. Four screws go through the cap and the dark ring into the body's corners behind the motor and press the ring between the two. Cap and rear wall leave room for J5's power wire.
+- **Second half:** one shell on two threads in wrist bracket 2, the key through its top. It is cut back 0.5 mm on both sides where the heads of the wires' ties pass it at the full bend.
+- **What keeps a part from turning on a single screw:** nothing here hangs on one.
+- **Off:** cap, ring and body to one side, the shell to the other.
+- **No lights and no board here.** One place for a fan over J5's motor is kept, in the body's rear wall behind four slots, as [`accuracy.md`](accuracy.md#heat) asks; the air leaves through four slots in the round end. It draws its air from the gap to the forearm, 6 mm. **With a fan in it,** J5's power wires have to be pushed in by some 6 mm while the body comes off: they bow out past the fan there.
+- **Printed:** the first half's three pieces standing on their outer ends, the shell on its top, all without support. The shell's slanted faces are a degree or two steeper for it.
 
 ## Threads the metal has for it
 
@@ -144,8 +149,9 @@ M3, 8 mm deep; in wrist bracket 2 right through its 9 mm. Places in millimetres,
 - **The base, as it is drawn now:** the skin's own check (`CAD/skin/try_skin.py`) finds nothing touched at rest, nor with J1 turned. With all joints turned at random, bare, with the hotend and with the gripper, 470,000 poses that the bare arm can stand in: the covers take away 6 to 9 in 10,000, all with the elbow bent by 110° or more and the wrist down beside the base. The recorded tool changes, the levelling and the search for the shells run with the covers on, and nothing touches. Each cover was moved off in steps of 2 mm along its way. The light piece's own model and a fan's block sit in their seats, 6 mm or more from anything else on the base.
 - **The upper arm, as it is drawn now:** nothing touched at rest, nor with a joint turned. With all joints turned at random, bare, with the hotend and with the gripper, 470,000 poses that the bare arm can stand in: the skin takes away 5 in 1,000, all with the elbow folded by 120° or more, bare by 135°, mostly where the wires at J5's back come to the white band. Each piece was moved off in steps of 2 mm, with the elbow at 0 and at 90° both ways. The light piece's own model, room for its plugs and a fan's block sit in their seats, 2 mm or more from anything else on the arm.
 - **The forearm, as it is drawn now:** nothing touched at rest, nor with J3 and J4 turned. In the same 470,000 poses with all joints turned at random the skin takes none away. The nearest thing that passes is the lock ring. Each piece was moved off in steps of 2 mm. Lights, room for their plugs and a fan's block sit in their seats, 1.6 mm or more from anything else.
-- **The other sections** were measured as they were first drawn, without the changes named here.
+- **The wrist, as it is drawn now:** nothing touched at rest, nor with J4, J5 and J6 turned. In the same poses the skin takes away 7 to 9 in 1,000, as it did before: mostly the cap at the shoulder's bracket, at J2's motor and at the bench. Each piece was moved off in steps of 2 mm.
+- **The shoulder** was measured as it was first drawn, without the changes named here.
 - **Every new thread** has solid metal all round it, 1.8 mm at the thinnest, and a straight free way for screw and key past all that is fitted. A second reader measured all of them anew.
 - **Every light and fan seat** is 1.5 mm clear of the arm.
 - **Strength:** bent with ADR-008's threads and these cut in, the two wrist brackets and the forearm stay 5.3, 3.4 and 8.9 times stronger than needed; two is asked. The shoulder's bracket was not bent.
-- **Not yet:** for the other sections, poses with several joints turned, slots, clips and screw seats; they follow with each one's drawing. How warm it gets under the skin, once four are drawn.
+- **Not yet:** for the shoulder, poses with several joints turned, slots, clips and screw seats; they follow with its drawing. How warm it gets under the skin, once four are drawn.

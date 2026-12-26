@@ -443,6 +443,13 @@ def fore_metal(by):
     return s
 
 
+def seat(s, x, y, z, end, way):
+    """A screw's way in from `end`, its head's seat at `y`. The seat closes over nothing in the print: two layers of bridges, crosswise. `way` is +1 or -1, the way the screw goes in along y."""
+    s.cut_cyl([x, end, z], [x, y, z], HEAD)
+    for thick, half_ in ((0.2, HEAD / 2), (0.4, HOLE / 2)):
+        s.cut_box([x - HOLE / 2, min(y, y + way * thick), z - half_], [x + HOLE / 2, max(y, y + way * thick), z + half_])
+
+
 def fore_block(by, ledge, top):
     """The back shell's body, `by` smaller: round the elbow up to one y, along the forearm up to another."""
     middle, s, wide = [390.0, 0.0, Z], disc(X1, F_WIDE - by, F_BACK + by, ledge), pf.Solid()
@@ -510,15 +517,13 @@ def fore_back():
     for wall in fore_ties():
         wall.tie(s)
     inside = fore_block(0.5, F_LEDGE, F_LOW)
-    for x, z, _, end, seat in F_POSTS:
+    for x, z, _, end, at in F_POSTS:
         post = pf.Solid()
         post.add_cyl([x, F_BACK, Z + z], [x, end, Z + z], 9.6)
         post.keep_inside(inside)
         s.add_solid(post)
         s.cut_cyl([x, -100.0, Z + z], [x, end + 1, Z + z], HOLE)
-        s.cut_cyl([x, -100.0, Z + z], [x, seat, Z + z], HEAD)
-        s.cut_box([x - HOLE / 2, seat, Z + z - HEAD / 2], [x + HOLE / 2, seat + 0.2, Z + z + HEAD / 2])         # the seat closes over nothing in the print: two layers of bridges, crosswise
-        s.cut_box([x - HOLE / 2, seat, Z + z - HOLE / 2], [x + HOLE / 2, seat + 0.4, Z + z + HOLE / 2])
+        seat(s, x, at, Z + z, -100.0, 1)
     s.keep_inside(fore_block(0.0, F_LEDGE, F_LOW))
     return {"skin, forearm, back": s}
 
@@ -670,7 +675,7 @@ def fore_screws():
         out += [([x, (12.5 if side > 0 else 22.5) - UNDER, Z + side * z], inwards) for x, z in feet]
         out += [([x, F_FRONT_Y, Z + side * (F_HALF - 3.4)], [0.0, 0.0, -float(side)]) for x in F_FRONT_X]
         out += [([x, F_RIM_Y, Z + side * (F_HALF - 3.4)], [0.0, 0.0, -float(side)]) for x in F_RIM_X]
-    return out + [([x, seat, Z + z], inwards) for x, z, _, _, seat in F_POSTS]
+    return out + [([x, at, Z + z], inwards) for x, z, _, _, at in F_POSTS]
 
 
 # ---------------------------------------------------------------- the wrist's first half
@@ -678,9 +683,15 @@ def fore_screws():
 W_X, W_BACK = 552.0, 490.4          # the bend's axis, and where the wrist's skin begins
 W_ROUND, W_HALF = 43.0, 41.5        # the body's radius round that axis, and half its width
 W_TOP = -55.0                       # y where the body begins
-W_SEAM, W_CAP, W_END = -126.0, -130.0, -147.0       # y: the body's outer end, the cap's beginning, its face
+W_SEAM, W_CAP, W_END = -130.0, -134.0, -147.0       # y: the body's outer end, the cap's beginning, its face
 W_LEAN = 0.035                      # how much the flat sides lean in, for each mm outwards
-W_CAP_SCREWS = [(571.0, 23.0), (524.0, 27.0)]       # x, and how far to both sides
+W_CORNERS = [(571.0, 23.0, 566.4, 575.6), (571.0, -23.0, 566.4, 575.6), (507.0, 23.5, 480.0, 511.6), (508.0, -28.8, 480.0, 512.6)]       # the cap's screws, behind the motor: x, how far from the
+                                    # middle, and from where to where along x the body's corner is filled for each
+W_CORNER = -124.0                   # y: so far in the corners go, 1.6 mm from the motor's back
+W_FEET = [(518.0, 29.0), (518.0, -31.0)]        # the body's screws into the bracket, beside the motor, reached with the cap off
+W_FACE = -64.0                      # y of the metal they stand on
+W_FAN = (-99.9, 6.5)               # a place for a fan over the motor, in the wall towards the forearm: y, and how far from the middle, clear of the wires' post
+W_SLOTS = (-84.0, 10.0)             # the way out for the air, in the round end: y of the slots' middle, half their length
 
 
 def wrist_block(by, y0, y1, lean=W_LEAN):
@@ -689,7 +700,7 @@ def wrist_block(by, y0, y1, lean=W_LEAN):
     s.add_cyl([W_X, y0, Z], [W_X, y1, Z], 2 * (W_ROUND - by))
     s.add_box([W_BACK + by, y0, Z - W_HALF + by], [W_X, y1, Z + W_HALF - by])
     middle = [W_X - 10.0, -60.0, Z]
-    for angle, far, more in ((90, W_HALF, 1.0), (-90, W_HALF, 1.0), (32, 41.6, 1.3), (-32, 41.6, 1.3), (180, W_X - W_BACK, 2.6)):
+    for angle, far, more in ((90, W_HALF, 1.0), (-90, W_HALF, 1.0), (32, 41.6, 1.3), (-32, 41.6, 1.3), (180, W_X - W_BACK, 1.0)):
         out = [math.cos(math.radians(angle)), 0.0, math.sin(math.radians(angle))]
         p = pf.add([W_X, W_TOP, Z], out, far)
         beyond(s, (p, pf.add(p, [-out[2], 0.0, out[0]], 10.0), pf.add(pf.add(p, out, -50.0 * lean * more), [0.0, -50.0, 0.0])), middle, by)
@@ -707,17 +718,52 @@ def wrist_metal():
     return s
 
 
+def wrist_corners(y0, y1, more=0.0):
+    """What fills the body's corners round the cap's four screws, `more` larger."""
+    s = pf.Solid()
+    for x, z, x0, x1 in W_CORNERS:
+        side = math.copysign(1.0, z)
+        s.add_cyl([x, y0, Z + z], [x, y1, Z + z], 2 * (4.6 + more))
+        s.add_box([x0 - more, y0, Z + z - (side * (4.6 + more) if x0 < 500.0 else 0.0)], [x1 + more, y1, Z + side * 60.0])
+    return s
+
+
+def wrist_fan():
+    y, z = W_FAN
+    (up, _), (out, _) = pf._unit([0.0, 0.0, 0.0], [W_LEAN, -1.0, 0.0]), pf._unit([0.0, 0.0, 0.0], [-1.0, -W_LEAN, 0.0])        # the wall leans in
+    return Wall([W_BACK + W_LEAN * (W_TOP - y), y, Z + z], out, up)
+
+
 def wrist_body():
     s = wrist_block(0.0, W_SEAM, W_TOP)
     s.cut_solid(wrist_block(WALL, W_SEAM - 1.0, W_TOP + 1.0))
+    corners, feet, inside = wrist_corners(W_SEAM, W_CORNER), pf.Solid(), wrist_block(0.5, W_SEAM, W_TOP)
+    corners.keep_inside(inside)
+    s.add_solid(corners)
+    wrist_fan().fan(s)
+    y, high = W_SLOTS
+    end = Wall([W_X + W_ROUND, y, Z], [1.0, 0.0, 0.0], [0.0, -1.0, 0.0])
+    for z in (-8.4, -2.8, 2.8, 8.4):
+        end.slot(s, z, high)
     s.cut_solid(wrist_metal())
     s.cut_box([491.7, -69.0, Z - 15.6], [501.0, -64.0, Z - 6.4])        # the earth lug
+    for x, z in W_FEET:                                                 # its feet, printed on the slope below them
+        side = math.copysign(1.0, z)
+        Wall([x, W_FACE - UNDER / 2, Z + side * W_HALF], [0.0, 0.0, side], [0.0, -1.0, 0.0], 1.1).stands(feet, (-5.5, 5.5), (-UNDER / 2, UNDER / 2), W_HALF - abs(z) + 4.7)
+    feet.keep_inside(inside)
+    s.add_solid(feet)
+    for x, z in W_FEET:
+        seat(s, x, W_FACE - UNDER, Z + z, -200.0, 1)
+        s.cut_cyl([x, -200.0, Z + z], [x, W_FACE + 1, Z + z], HOLE)
+    for x, z, *_ in W_CORNERS:
+        s.cut_cyl([x, W_SEAM - 1, Z + z], [x, W_SEAM + 5.0, Z + z], INSERT)
+        s.cut_cyl([x, W_SEAM - 1, Z + z], [x, W_CORNER + 1, Z + z], HOLE)
     return {"skin, wrist 1, body": s}
 
 
 def wrist_cap():
     middle, faces = [W_X - 10.0, W_CAP, Z], []
-    for angle, edge in ((180, 49.0), (0, 27.0), (62, 31.0), (-62, 28.0), (118, 36.0), (-118, 41.0)):
+    for angle, edge in ((180, 54.0), (0, 27.0), (62, 31.0), (-62, 28.0), (118, 39.0), (-118, 41.0)):
         out = [math.cos(math.radians(angle)), 0.0, math.sin(math.radians(angle))]
         p = pf.add([W_X, W_END, Z], out, edge)
         faces.append((p, pf.add(p, [-out[2], 0.0, out[0]], 10.0), pf.add(pf.add(p, out, 10.0), [0.0, 10.0, 0.0])))
@@ -729,34 +775,27 @@ def wrist_cap():
         return s
     s = shape(0.0, W_END, W_CAP)
     s.cut_solid(shape(WALL, W_END + WALL, W_CAP + 1.0))
-    inside = shape(0.5, W_END + 0.5, W_CAP)
-    for x, z in W_CAP_SCREWS:
-        for side in (1, -1):
-            post = pf.Solid()
-            post.add_cyl([x, W_END, Z + side * z], [x, W_CAP - 0.2, Z + side * z], 9.6)
-            post.keep_inside(inside)
-            s.add_solid(post)
-            s.cut_cyl([x, W_END - 1, Z + side * z], [x, W_CAP, Z + side * z], HOLE)
-            s.cut_cyl([x, W_END - 1, Z + side * z], [x, W_CAP - 1.0 - SEAT, Z + side * z], HEAD)
+    inside, end = shape(0.5, W_END + 0.5, W_CAP), W_SEAM - 0.2          # its posts go through the ring to the body's corners
+    for x, z, *_ in W_CORNERS:
+        post = pf.Solid()
+        post.add_cyl([x, W_END, Z + z], [x, W_CAP, Z + z], 9.2)
+        post.keep_inside(inside)
+        post.add_cyl([x, W_CAP - 0.5, Z + z], [x, end, Z + z], 6.8)     # slimmer there, so that the ring stays whole
+        s.add_solid(post)
+        s.cut_cyl([x, W_END - 1, Z + z], [x, end + 1, Z + z], HOLE)
+        seat(s, x, end - UNDER, Z + z, W_END - 1, 1)
     return {"skin, wrist 1, cap": s}
 
 
 def wrist_seam():
+    """The dark ring between body and cap. The cap's screws press it between their edges; its lip inside the body keeps it in place."""
     s = wrist_block(1.4, W_CAP, W_SEAM)
-    s.add_solid(wrist_block(WALL + 0.2, W_SEAM - 0.1, W_SEAM + 2.6))                # goes up inside the body
-    s.cut_solid(wrist_block(6.0, W_CAP - 1.0, W_SEAM + 4.0))
-    keep = wrist_block(WALL + 0.2, W_CAP, W_SEAM + 2.6)
-    for x, z in W_CAP_SCREWS:
-        for side in (1, -1):
-            boss = pf.Solid()
-            boss.add_cyl([x, W_CAP, Z + side * z], [x, W_SEAM + 2.6, Z + side * z], 9.0)
-            boss.add_box([x - 4.5, W_CAP, Z + side * z], [x + 4.5, W_SEAM + 2.6, Z + side * 45.0])
-            boss.keep_inside(keep)
-            s.add_solid(boss)
-    for x, z in W_CAP_SCREWS:
-        for side in (1, -1):
-            s.cut_cyl([x, W_CAP - 1.0, Z + side * z], [x, W_SEAM + 4.0, Z + side * z], TAP)
-    s.cut_box([502.0, W_CAP - 1.0, Z - 24.5], [515.0, 0.0, Z + 21.5])               # the wires' clamp
+    lip = wrist_block(WALL + 0.4, W_SEAM - 0.1, W_SEAM + 2.6)
+    lip.cut_solid(wrist_corners(W_SEAM, W_SEAM + 5.0, 0.4))
+    s.add_solid(lip)
+    s.cut_solid(wrist_block(4.4, W_CAP - 1.0, W_SEAM + 4.0))
+    for x, z, *_ in W_CORNERS:
+        s.cut_cyl([x, W_CAP - 1.0, Z + z], [x, W_SEAM + 4.0, Z + z], 7.6)
     return {"skin, wrist 1, seam": s}
 
 
@@ -774,7 +813,8 @@ def tongue(r, wide, start, x0, x1):
 
 
 def wrist_screws():
-    return [([x, W_CAP - 1.0 - SEAT, Z + side * z], [0.0, 1.0, 0.0]) for x, z in W_CAP_SCREWS for side in (1, -1)]
+    inwards = [0.0, 1.0, 0.0]
+    return [([x, W_SEAM - 0.2 - UNDER, Z + z], inwards) for x, z, *_ in W_CORNERS] + [([x, W_FACE - UNDER, Z + z], inwards) for x, z in W_FEET]
 
 
 # ---------------------------------------------------------------- the wrist's second half
@@ -784,6 +824,9 @@ V_FRONT = 600.0                                 # x where the shell ends, agains
 V_WAIST = ((568.0, 38.6), (600.0, 36.5))        # half its width: x, and the width there. At the full bend the first half passes the front end
 V_MOTOR = 35.0                                  # the motor's radius
 V_FLOOR = ((524.2, 23.5), (536.3, 32.8))        # the bevelled corners of the bracket's floor: x, and half its width there
+V_FEET = [(546.0, -25.0, 4.1), (546.0, 28.0, 3.7)]       # its screws into the bracket's floor: x, how far from the middle, and how far each foot reaches past them, clear of the motor's plugs and of the earth wire
+V_FACE = -38.0                                  # y of the metal they stand on
+V_HEADS = ((566.0, 588.0), (-21.0, -3.0), 0.5)  # here the heads of the wires' ties pass at the full bend: from and to along x and y, and so much is cut back
 
 
 def tip_shell():
@@ -792,7 +835,7 @@ def tip_shell():
     for side in (1, -1):
         faces.append(((xa, V_LOW, Z + side * wa), (xb, V_LOW, Z + side * wb), (xa, V_TOP, Z + side * wa)))
         faces.append(((580.0, V_LOW, Z + side * 37.4), (xb, V_LOW, Z + side * 34.0), (xb, -22.0, Z + side * wb)))           # and slimmer still low down
-    for side, a, b, c, d in ((1, 26.0, 27.0, 19.0, 16.0), (-1, 20.0, 21.0, 23.0, 14.0)):                                    # large faces along the top
+    for side, a, b, d in ((1, 26.0, 25.7, 16.0), (-1, 20.0, 19.6, 14.0)):                                                   # large faces along the top, just steep enough to print lying on it
         faces.append(((530.0, V_TOP, Z + side * a), (530.0, b, Z + side * 38.6), (xb, V_TOP, Z + side * d)))
     for angle, edge, drop in ((180, 17.0, 26.0), (128, 27.0, 14.0), (-128, 24.0, 17.0)):                                    # and round the back
         out = [math.cos(math.radians(angle)), 0.0, math.sin(math.radians(angle))]
@@ -816,7 +859,25 @@ def tip_shell():
     for side in (1, -1):
         beyond(floor, ((xa, -40.0, Z + side * wa), (xb, -40.0, Z + side * wb), (xa, -50.0, Z + side * wa)), middle)
     s.cut_solid(floor)
+    (x0, x1), (y0, y1), deep = V_HEADS
+    for side in (1, -1):
+        at = lambda x: Z + side * (wa + (wb - wa) * (x - xa) / (xb - xa) - deep)
+        (xa, wa), (xb, wb) = V_WAIST
+        s.cut_solid(pf.prism([[x0, y0, at(x0)], [x1, y0, at(x1)], [x1, y0, at(x1) + side * 5.0], [x0, y0, at(x0) + side * 5.0]], [0.0, 1.0, 0.0], y1 - y0))
+    feet = pf.Solid()                                                                                                       # its feet, printed on the slope above them
+    for x, z, more in V_FEET:
+        side = math.copysign(1.0, z)
+        Wall([x, V_FACE + UNDER / 2, Z + side * 39.0], [0.0, 0.0, side], [0.0, 1.0, 0.0]).stands(feet, (-4.6, 4.6), (-UNDER / 2, UNDER / 2), 39.0 - abs(z) + more)
+    feet.keep_inside(block(0.5))
+    s.add_solid(feet)
+    for x, z, _ in V_FEET:
+        seat(s, x, V_FACE + UNDER, Z + z, 60.0, -1)
+        s.cut_cyl([x, V_FACE - 1, Z + z], [x, 60.0, Z + z], HOLE)
     return {"skin, wrist 2, shell": s}
+
+
+def tip_screws():
+    return [([x, V_FACE + UNDER, Z + z], [0.0, -1.0, 0.0]) for x, z, _ in V_FEET]
 
 
 # ---------------------------------------------------------------- the shoulder
@@ -1113,7 +1174,7 @@ SECTIONS = {        # what each section's skin is drawn by: the white parts, the
     "upper arm": (lambda: {**bands(), **cap(), **body(), **drum()}, frames, screws),
     "forearm": (lambda: {**fore_front(), **fore_back(), **fore_rim()}, fore_frame, fore_screws),
     "wrist 1": (lambda: {**wrist_body(), **wrist_cap()}, wrist_seam, wrist_screws),
-    "wrist 2": (tip_shell, dict, list),
+    "wrist 2": (tip_shell, dict, tip_screws),
     "shoulder": (shoulder_body, dict, list),
     "base": (base_pieces, dict, base_screws),
 }
