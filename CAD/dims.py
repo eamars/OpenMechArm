@@ -108,7 +108,8 @@ EARTH_AT, EARTH_POCKET, EARTH_FLOOR = (20.0, 192.6), 10.0, 10.0
 SWITCH_AT, SWITCH_BAY = 10.0, (27.0, 13.4)         # its angle; how far out the bay goes, through the hub's rim, and how wide
 RING_PRESSES = (5.6, 28.2, 8.4)     # from this angle on, up to the zero pin's slot, the ring's bore is wider, this far out, with a round end of the last
                             # figure. The tip of the switch's lever stands at -2.5: it comes out 0.75, which switches it for sure, before the ring has opened by
-                            # 4 degrees. The heads have hardly left their seats then, and the springs pull at them until 16
+                            # 4 degrees. The springs pull at the heads with all they have until 16, and with less until 25. But as the ring shuts, the switch says so from 2 to
+                            # 3.5 degrees on, by how it was set, and the heads lie in their seats only from 2.3: it does not tell a latched ring from one that is not
 # What the wrist camera stands on, and the slot for its wires, out over the ear's end; and the rests beside the lever ends
 CAMERA_EAR = (69.0, 48.0, 22.0)         # angle, how far out, how wide
 CAMERA_SLOT, CAMERA_SLOT_DEEP = 5.0, 3.2
@@ -146,8 +147,11 @@ HOLDER_FLOOR, HOLDER_WALL = 4.0, 4.0    # thickness under the tool plate; and th
 HOLDER_AIR = 0.3            # round the tool plate's lobes at the recess's floor. More would let a knocked tool creep by twice as much more
 HOLDER_LEAD = 3.0           # bevel on the recess's edge, over most of its depth: a tool let go a little high slides home by its weight, though the holder stands 1 mm off
 HOLDER_STUDS = (54.2, 11.05, 62.0)      # beside each lever end, on both sides: how far out their inner round ends are, how far to the side, and the outer ends.
-                            # 1.6 of air to the lever end; J6 turns until the ring is at its end, so how much it is does not matter
-HOLDER_STUD, HOLDER_STUD_TOP = 10.0, 10.5   # how thick; how high over the tool face: they cover the ring's whole edge, and with a tool 4.5 high its lever ends pass over them
+                            # 1.5 of air to the lever end. A holder 1 mm off and turned by 0.6 degrees uses it up, or 0.85 mm and 0.8 degrees; and the studs' own places and
+                            # the ring's play on its hub may take 0.4 of it. J6 turns until the
+                            # ring is at its end, so how much it is does not matter otherwise
+HOLDER_STUD, HOLDER_STUD_TOP = 10.0, 10.5   # how thick; how high over the tool face: they cover 1.1 of the open ring's edge as a tool is let go, and with
+                            # a tool 4.5 high its lever ends pass over them. A holder 1 mm lower than the arm thinks leaves 0.1 of that edge
 HOLDER_POSTS = [(-64.0, -78.0), (71.0, -78.0)]      # Ø20, an M8 x 25 at both ends: from above through the plate, 17 deep in the post, from below out of the foot, 21.5 deep
 HOLDER_POST = 20.0
 HOLDER_FOOT = (-80.0, 87.0, -107.0, -49.0, 12.0)    # from and to along x and along y, and how thick

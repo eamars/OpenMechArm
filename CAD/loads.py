@@ -45,6 +45,9 @@ import tool_mount  # noqa: E402
 YIELD = 275.0        # MPa, 6061-T6
 BEARING = 386.0      # MPa, 6061-T6 under a screw head
 FRICTION = 0.15
+WRIST_LANDS, LANDS_AT = 600.0, (38.8, 21.9)    # N on a holder's plate as the 48 V die while a tool slides in, and where, from the waiting tool's axis. From the simulator, as a mean over 10 ms: 530 at a holder on
+#                                         the bench whose plate and posts give, 600 at the touch probe's, taken as stiff; 680 at the first if it did not give
+NEAR_POST = 0.9         # of what tips the plate forwards then goes into the nearer post, as the plate's back edge twists (finite elements: 0.86 on the bench, 0.90 at the probe's)
 ON_WOOD, WOOD_GIVES = 0.2, 0.5          # friction of the base plate on the bench top, the low end for metal on wood; how much of its pull a bolt through wood is taken to lose until it is tightened again
 PROOF = {"8.8": 580.0, "12.9": 970.0}   # MPa
 STRESS_AREA = {"M3": 5.03, "M8": 36.6}   # mm²
@@ -206,6 +209,11 @@ def main() -> int:
     top = D.HOLDER_FACE - D.TOOL_PLATE + D.HOLDER_WALL
     high = ring.BACK + D.RING / 2 - D.FLANGE - D.MOUNT_GAP         # the ring's middle, behind the tool face
     out.append(("holder plate", "a stud bent by the lock ring", push * (D.HOLDER_FACE - high - top) / (math.pi * D.HOLDER_STUD ** 3 / 32), YIELD, "MPa"))
+    # the 48 V die while a tool slides in: the arm sinks until its brakes hold, and J6's bracket lands on the front end of one of the plate's two arms
+    root, across = D.HOLDER_MOUTH[2], D.HOLDER_PLATE[1] - (D.MOUNT_AT + D.TOOL_LOBE + D.HOLDER_AIR)      # the arm counted without its thin part under the recess
+    out.append(("holder plate", "one of its arms, the wrist landing on it as the 48 V die", WRIST_LANDS * (LANDS_AT[1] - root) / (across * (D.HOLDER_FLOOR + D.HOLDER_WALL) ** 2 / 6), YIELD, "MPa"))
+    for post, places in (("holder post", D.HOLDER_POSTS), ("probe post", D.PROBE_POSTS)):
+        out.append((post, "its end tipping over, the same", NEAR_POST * WRIST_LANDS * (LANDS_AT[1] - places[0][1]) / 1000, f8 * D.HOLDER_POST / 2000, "N·m"))
     for post, places, face, foot in (("holder post", D.HOLDER_POSTS, D.HOLDER_FACE, D.HOLDER_FOOT[4]), ("probe post", D.PROBE_POSTS, D.PROBE_HOLDER_FACE, D.BASE_PLATE[2])):
         apart, tall = places[1][0] - places[0][0], face - D.TOOL_PLATE - D.HOLDER_FLOOR - foot
         out.append((post, "its end lifting at one edge, both lever ends pushing alike", push * D.HOLDER_STUDS[0] / apart * tall / 2000, f8 * D.HOLDER_POST / 8000, "N·m"))

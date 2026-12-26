@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 import os
 import sys
+import tomllib
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -31,6 +32,7 @@ HOLDS = 3.3                     # N·m: what a tool's weight may ask of the moun
 SPRING = (12.5, 6.2, 0.35, 0.45)        # mm: outside, inside, thick, cone's height (DIN 2093; GB/T 1972)
 SPREAD = (0.925, 1.25)          # a disc spring's force may be this much off (DIN 2093, thinner than 1.25 mm)
 RUB = (0.08, 0.15)              # greased steel on steel (assumed)
+ENDS = tomllib.loads((HERE.parent / "arm" / "buses.toml").read_text(encoding="utf-8"))["touch"]["ring"]      # J6 takes a push of this share of its torque for the end of the ring's way
 LOSES = 0.4                     # what J6's gear may lose at worst (assumed: EYOU gives no figure). Its limits in arm/arm.toml count with the share in arm/buses.toml
 SLOPE = 8.0                     # degrees: the edge of the heads' seats in the ring, the steepest thing on it (CAD/wrist, RING_WAY)
 RATED = 4.2                     # GPa a ball bearing's balls may press at rest (ISO 76)
@@ -159,11 +161,13 @@ def main() -> int:
         print(f"Turning the ring over the edge, friction {rub}: {t:.1f} N·m, {1000 * t / D.RING_LEVER[0]:.0f} N at one lever end")
     for knock in (17.0, j6["spec"]["bending_moment"]):
         ball = 1000 * knock / (2 * D.MOUNT_AT) + now
-        print(f"A knock of {knock:.0f} N·m tips the tool over one ball: about {ball:.0f} N there, {hertz(ball / math.sqrt(2))[0]:.1f} GPa, and as much on one shoulder screw (M4 of class 12.9 stands 8500)")
+        print(f"A knock of {knock:.0f} N·m tips the tool over one ball: about {ball:.0f} N there, {hertz(ball / math.sqrt(2))[0]:.1f} GPa, and as much on one shoulder screw (M4 of class 12.9 stands 8500), "
+              "if the lock ring did not bend. What it does to the ring: CAD/lock_contacts.py")
     out = [("a ball lifting: the heaviest tool, held level as the arm speeds up; weakest springs", quick * HOLDS, HOLDS * until_lift(low, **heavy), "N·m", 1.3),
            ("a ball lifting: J6 twisting at its drive's limit, its gear losing only 10 %, no tool's weight; weakest springs", sizing.STRONG_GEAR * j6["torque_limit"], until_lift(low, twist=1.0), "N·m", 1.0),
            ("a ball pressing its pin, heaviest tool, strongest springs", hertz(most(high, **heavy))[0], RATED, "GPa", 1.0),
            (f"opening the ring by J6, its gear losing {100 * LOSES:.0f} %, most friction, strongest springs", turning(SPREAD[1] * spring(RIDGE), RUB[1]), (1 - LOSES) / sizing.BEST_GEAR * most6, "N·m", 1.5),
+           ("the same, before J6 pushes so hard that it takes it for the end of the ring's way", turning(SPREAD[1] * spring(RIDGE), RUB[1]), ENDS * (1 - LOSES) / sizing.BEST_GEAR * most6, "N·m", 1.2),
            ("the ring bent between springs and screws, strongest springs", max(mpa for mpa, _ in found[:3]), RING_YIELD, "MPa", 1.5),
            (f"the same, and a holder's studs turn it with {lock_ring.studs(strong, SLOPE, RUB[1])[0]:.0f} N, at worst on one lever end alone", max(mpa for mpa, _ in found[5:11]), RING_YIELD, "MPa", 1.5),
            (f"the ring jammed, J6 pushing with {most6:.0f} N·m, its gear losing only 10 %", max(mpa for mpa, _ in found[11:]), RING_YIELD, "MPa", 1.0)]

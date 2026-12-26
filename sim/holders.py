@@ -64,7 +64,8 @@ GEAR = buses.load()["joint"]["passes"] / (1 - tool_mount.LOSES)         # what J
 RUBS = GEAR * 2 * MOST_RUB * 3 * STRONGEST * dims.MOUNT_AT / 1000       # N·m: the heads on one side of the ring, the springs on the other
 CLIMBS = GEAR * tool_mount.turning(STRONGEST, MOST_RUB)
 BROKEN = 0.2                    # mm: every edge is broken, 0.2 to 0.5 (docs/mechanics.md, the notes on the drawings)
-SLIDES = 0.2                    # friction of the tool in its recess, and of the ring at the studs (assumed: aluminium on aluminium with a trace of grease)
+SLIDES = 0.2                    # friction of the tool in its recess, and of the ring at the studs. Assumed, and in the recess it matters: up to 0.4 nearly all changes go well, from 0.6 on many
+#                                 stop half way, at 1.0 all of them, and bare dry aluminium on itself has 1 and more (docs/mechanics.md, "Changing tools")
 AWAY = (0.0, 0.0, -5.0)         # m: where something is that is not there now
 GIVES = 3.0                     # kg that swing on the springs a holder stands on here, instead of the arm's end (assumed: they only have to be heavy enough for steps of 1 ms)
 STIFF, HARD = (0.004, 1.0), (0.99, 0.999, 0.0005, 0.5, 2.0)             # MuJoCo's contacts, as hard as a step of 1 ms allows
