@@ -68,6 +68,8 @@ In the pictures each cable is a line in the colour of its signal, from a dot to 
 
 A tool plate, made up once for each tool. The side on which its middle opening has a step faces the arm: balls, shoulder screws and pad board belong there, the motor and the earth lug on the other, the tool's side. Holes clean and free of oil. Three balls into the three wide holes, 8 mm, in epoxy, each pressed to the bottom. Three shoulder screws into the M4 threads in the lobes between them, thread glue on them, 1.5 N·m and no more: the shoulder stands on a narrow ring of aluminium, and its height counts. The pad board is made ready first: the drop of solder that names the tool, on the side with the printed names, for the gripper on the bridge 'A 4.7k', for other tools by the pad board's page; then its wires, put in from the tool's side, soldered on the side of the pads and cut to 0.8 mm there; a cable tie through its two holes round them, its head on the tool's side at the hole beside E. Now the meter, as later nobody gets there: what the table below says, in its last row 4.7 kΩ for the gripper, and from each pad to its pin in the plugs at the wires' other end. Then it is glued onto its ledge with a thin film of epoxy, the two printed lines at its edge over the edges of the slot, its wires out through the slot. No glue and no solder on the gold pads. For the gripper it is not glued in yet, as the motor's screws lie under it. On every tool but the gripper the earth lug now goes onto the thread in the lobe beside the slot, on the tool's side: M3 x 10 with two wide washers under its head. The gripper's has another place, in the next step.
 
+**Its wires are being redrawn:** see [the first page](README.md).
+
 #### Putting it together
 
 - **Before it is glued in:** the bridge, then the wires, from the tool's side, soldered on the side of the pads and cut to 0.8 mm there. A cable tie through its two holes takes the pull, head on the tool's side, at the hole beside "E": on the gripper an earth lug lies under the other one. They leave through the slot.
@@ -104,6 +106,8 @@ First the motor alone, unplugged: the meter between CAN high and CAN low in its 
 **Bag 95**
 
 - 4x M3 x 6, the gripper's motor onto its tool plate: 0.45 N·m, thread glue on its end: its threads are only 4 mm deep, and one small drop goes on the screw, none into the hole.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 ![Step 95](95-first-the-motor-alone-unplugged.png)
 
@@ -159,6 +163,8 @@ First the gripper's board by itself, on the bench, as the table below says: its 
 **Bag 99**
 
 - 2x M3 x 10, the gripper's board onto its body: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [Power plugs](rules.md#power-plugs).
 

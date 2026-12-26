@@ -6,7 +6,7 @@
 
 | Part | Quantity | How |
 | --- | --- | --- |
-| Wire clamp at the upper arm's shoulder end | 1 | drawn with the shoulder's new metal |
+| Wire clamp at the upper arm's shoulder end | 1 | Printed standing on its foot, no support. Two cable ties |
 | Wire clamp behind the elbow joint | 1 | Printed lying on its side, no support. Two cable ties |
 | Carrier of the elbow's T board | 1 | Printed lying on its feet, no support. The board's two M3 x 10 cut their thread into it |
 
@@ -53,7 +53,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 | --- | --- | --- | --- | --- |
 | [J3's CAN reference](cables.md#j3s-can-reference) | CAN reference | J3 (its first CAN socket) | the earth lug on the upper arm | 360 mm |
 | [sensors and fan, upper arm](cables.md#sensors-and-fan-upper-arm) | other | the two temperature sensors | the T board at J3 (its socket "fan, NTC") | as its entry says |
-| [tap to J3](cables.md#tap-to-j3) | 48 V | the T board at J3 (red on "+", black on "-") | J3 (its first power socket) | 240 mm |
+| [tap to J3](cables.md#tap-to-j3) | 48 V | the T board at J3 (red on "+", black on "-") | J3 (its first power socket) | 230 mm |
 
 In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. The lines are a map, not a measure: they show between which places a cable runs and round which side, side by side where they lie in one bundle, not in which order. Where a line is dashed, the cable is hidden there, behind or inside what is drawn. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
 
@@ -87,6 +87,8 @@ With our own boards two temperature sensors first, on one plug, glued to the bar
 - 2x M3 x 10, wire clamp (its length is not settled yet): by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 - 1x M3 x 10, earth lug (its length is not settled yet): 0.45 N·m, thread glue on its end.
 
+**Its wires are being redrawn:** see [the first page](README.md).
+
 Mind: [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.md#the-pull-test), [An earth lug](rules.md#an-earth-lug), [At its zero](rules.md#at-its-zero), [Temperature sensors](rules.md#temperature-sensors).
 
 ![Step 77](77-the-wires-on-the-upper.png)
@@ -105,6 +107,8 @@ Plugged in now, laid before:
 - **J3's CAN reference** into J3 (its first CAN socket); its other end is at the earth lug on the upper arm.
 
 J3's plugs and its tap. The wires that came along the arm for J3 have had only their contacts until now, as they had to go through the shoulder's bore: here they get their housings, each wire in the pin that its entry on the cables' page gives, then they go in. J3's second power socket gets an empty plug, as its pins are live. Into the free CAN socket goes the second [plug that ends a CAN line](cables.md#plug-that-ends-a-can-line), made like J6's: CAN A ends here. Last one tie round the tap's two wires and the bundle that lies along the arm, where the picture shows it: it keeps the power plug, which has no latch, in its socket.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [Power plugs](rules.md#power-plugs).
 
@@ -128,6 +132,8 @@ The hold behind the elbow joint: the printed clamp behind its bore, two M3 x 10 
 **Bag 79**
 
 - 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.md#the-pull-test), [At its zero](rules.md#at-its-zero).
 
@@ -167,6 +173,8 @@ The elbow's T board onto its carrier, its parts outwards, its plugs towards the 
 
 - 6x M3 x 6, ring lugs onto the terminals of the T boards: 0.45 N·m, thread glue on its end.
 - 2x M3 x 10, T boards at shoulder and elbow, into their printed carriers: by hand until the head sits, no thread glue: it sits in plastic, which gives, and which thread glue cracks.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [The T board's lugs](rules.md#the-t-boards-lugs).
 

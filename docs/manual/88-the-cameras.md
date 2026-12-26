@@ -54,6 +54,8 @@ In the pictures each cable is a line in the colour of its signal, from a dot to 
 
 Each camera first alone on the bench, at a computer, all with the same uncut cable, one of the low cameras'. The wider lens in place of its own, turned until the picture is sharp at the distance it will look at: the wrist's at about 130 mm, the others' at about 0.8 m. Then, soldered to its board, two thin wires for the trigger, to F and G, while S between them stays empty, and the resistor that pulls F up to the camera's own voltage: where on the board that is fetched, the first camera shows. The wrist camera gets its two wires on the arm, where they already lie.
 
+**Its wires are being redrawn:** see [the first page](README.md).
+
 ### Step 89
 
 The two printed camera posts onto the middle of the base plate's side edges, two M3 x 10 each, without thread glue, which cracks the plastic. The two are not alike, each belongs to its side.
@@ -61,6 +63,8 @@ The two printed camera posts onto the middle of the base plate's side edges, two
 **Bag 89**
 
 - 4x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 ![Step 89](89-the-two-printed-camera-posts.png)
 
@@ -73,6 +77,8 @@ If a wrist camera is wanted: its printed bracket onto the flange's ear, over the
 **Bag 90**
 
 - 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 ![Step 90](90-if-a-wrist-camera-is.png)
 
@@ -92,6 +98,8 @@ The camera's trigger first: its two wires soldered to F and G on the camera's bo
 
 - 4x M2.5 x 8, the cameras on their printed mounts, through the four inner holes of each: by hand until the head sits, no thread glue: it cuts its own thread into the plastic: only until the board lies firm.
 
+**Its wires are being redrawn:** see [the first page](README.md).
+
 ![Step 91](91-the-camera-s-trigger-first.png)
 
 *Seen from the front and the right.*
@@ -109,14 +117,16 @@ The base's two cameras onto their posts, held like the wrist camera, on their he
 
 - 8x M2.5 x 8, the cameras on their printed mounts, through the four inner holes of each: by hand until the head sits, no thread glue: it cuts its own thread into the plastic: only until the board lies firm.
 
+**Its wires are being redrawn:** see [the first page](README.md).
+
 ![Step 92](92-the-base-s-two-cameras.png)
 
 *Seen from the front and the right.*
 
 ### Step 93
 
-- **shoulder camera's trigger, open side**, trigger, not drawn: from the T board at J2 (its socket "camera") to the camera.
-- **shoulder camera's trigger, upper arm's side**, trigger, not drawn: from the T board at J2 (its socket "camera") to the camera.
+- **shoulder camera's trigger, open side**, trigger, drawn brown: from the T board at J2 (its socket "camera") to the camera.
+- **shoulder camera's trigger, upper arm's side**, trigger, drawn brown: from the T board at J2 (its socket "camera") to the camera.
 
 Plugged in now, laid before:
 
@@ -131,6 +141,8 @@ Then each camera's place is measured, and again whenever it or its mount has bee
 
 - 8x M2.5 x 8, the cameras on their printed mounts, through the four inner holes of each: by hand until the head sits, no thread glue: it cuts its own thread into the plastic: only until the board lies firm.
 - 2x M8 x 25: 2 N·m, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 ![Step 93](93-the-shoulder-s-two-cameras.png)
 

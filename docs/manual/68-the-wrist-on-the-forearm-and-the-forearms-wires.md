@@ -17,7 +17,7 @@
 | M3 x 10 socket head cap screw | 5 |
 | M3 x 20 socket head cap screw, class 12.9 | 6 |
 | M4 x 6 socket head cap screw | 2 |
-| Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 2 |
+| Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 3 |
 | Blade fuse MINI, 10 A, 58 V | 1 |
 | Blade fuse MINI, 7.5 A, 58 V | 2 |
 
@@ -47,7 +47,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
-| [trunk, J3 to the forearm](cables.md#trunk-j3-to-the-forearm) | 48 V | the T board at J3 (red on "+", black on "-") | the forearm board (red on "+ trunk", black on "- trunk") | 380 mm |
+| [trunk, J3 to the forearm](cables.md#trunk-j3-to-the-forearm) | 48 V | the T board at J3 (red on "+", black on "-") | the forearm board (red on "+ trunk", black on "- trunk") | 400 mm |
 | [CAN C, J3 to the forearm](cables.md#can-c-j3-to-the-forearm) | CAN | the T board at J3 (its socket "CAN on") | the forearm board (its socket "CAN C") | 460 mm |
 | [safety line, J3 to J4](cables.md#safety-line-j3-to-j4) | safety line | J3 (its second safety socket) | J4 (its first safety socket) | 370 mm |
 | [earth, to the forearm](cables.md#earth-to-the-forearm) | earth | the earth lug on the upper arm | the earth lug on the forearm | 650 mm |
@@ -81,6 +81,8 @@ Mind: [Turning a joint](rules.md#turning-a-joint).
 
 The wires through the elbow and over the bar towards J4. Until now none could go through it, as the plug that centres the forearm was in its bore. The four above go in from the forearm's side, their ends for the upper arm first, as those have no housing yet; there they hang free until the elbow joint gets its plugs. CAN B and the wrist camera's four thin wires, which the picture does not show, have come all the way from the base and hang out of the shoulder joint: they go in from the upper arm's side, their front ends first.
 
+**Its wires are being redrawn:** see [the first page](README.md).
+
 Mind: [Measuring a cable](rules.md#measuring-a-cable), [Sleeves in a bore](rules.md#sleeves-in-a-bore).
 
 ![Step 69](69-the-wires-through-the-elbow.png)
@@ -104,6 +106,8 @@ J4's first sockets, and the earth lug with its wires onto its screw. J4's own 48
 **Bag 70**
 
 - 1x M3 x 10: 0.45 N·m, thread glue on its end.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [An earth lug](rules.md#an-earth-lug), [Power plugs](rules.md#power-plugs).
 
@@ -135,6 +139,8 @@ In the hold at J4's end, 8 cables:
 
 The holds on the forearm, one at each end of the printed clamp. Into the groove at the elbow's end goes what comes out of the elbow. Into the one at the end of its long arm goes what comes out of J4, one by one from its open side, and each has to come to it from the elbow's side: the earth from the lug goes under the converter and up between it and the clamp; the thin loops from J4's second plugs turn round in front of the clamp; J5's 48 V, the tool's and the trigger's come down from where the board's upper edge will be. Two ties at each end, and the pull test at both. At J4's end they are the two that wait in their slots; their heads end low beside the groove, as the forearm board comes close there. The outer half of the thin loops stays outside the ties and is laid along the clamp afterwards, where the board's back holds it. J3 stands at its zero for the first hold, J4 for the second.
 
+**Its wires are being redrawn:** see [the first page](README.md).
+
 Mind: [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.md#the-pull-test), [At its zero](rules.md#at-its-zero).
 
 ![Step 71](71-the-holds-on-the-forearm.png)
@@ -153,6 +159,8 @@ The last plugs on the forearm. The wrist camera's four thin wires from the base 
 
 The board will hide all this, and its wires come round its edges from behind. So until it is on they hang out: upwards the trunk, CAN C, the tool's, the trigger's and J5's 48 V; downwards the converter's and the sensors'; towards J4 its own 48 V.
 
+**Its wires are being redrawn:** see [the first page](README.md).
+
 Mind: [Before it is hidden](rules.md#before-it-is-hidden).
 
 ![Step 72](72-the-last-plugs-on-the.png)
@@ -168,6 +176,8 @@ The forearm board over all of it. Its four standoffs into the bar, thread glue o
 - 4x M3 x 6, ring lugs onto the terminals of the forearm board, for step 75: 0.45 N·m, thread glue on its end.
 - 4x M3 x 10, forearm board onto its standoffs: 0.45 N·m, thread glue on its end.
 - 2x M4 x 6, the trunk's ring lugs onto the forearm board, for step 74: 0.7 N·m, thread glue on its end.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 ![Step 73](73-the-forearm-board-over-all.png)
 
@@ -188,6 +198,8 @@ What comes round the forearm board's upper edge, in the board's own order from t
 
 **From bag 73:** 2x M4 x 6: 0.7 N·m, thread glue on its end.
 
+**Its wires are being redrawn:** see [the first page](README.md).
+
 ![Step 74](74-what-comes-round-the-forearm.png)
 
 *Seen from the right.*
@@ -206,6 +218,8 @@ Plugged in now, laid before:
 What comes round its lower edge, from the elbow towards the wrist: 6 pins, the sensors and the fan; the power plug with 6 pins, 24 V from the converter; the socket with 4 smaller pins stays empty, it is for the lights, which come with the skin; the converter's two lugs, minus, then plus. Then, towards J4, the wrist's two screws, plus below, minus above, two lugs under each, back to back: J4's with its sleeve towards J4, J5's with its sleeve towards the elbow. J5's pair comes over the upper edge with the tool's wires and down over the board's face; the tape comes off its lugs only now. An M3 x 6 with thread glue on every lug, never a longer one, the sleeves of all but J5's outwards.
 
 **From bag 73:** 4x M3 x 6: 0.45 N·m, thread glue on its end.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 ![Step 75](75-what-comes-round-its-lower.png)
 

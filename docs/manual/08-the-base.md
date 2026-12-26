@@ -79,20 +79,20 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
 | [earth, to the base plate](cables.md#earth-to-the-base-plate) | earth | the power box (green on "earth") | the earth lug on the base plate | 1900 mm |
-| [earth, to the shoulder bracket](cables.md#earth-to-the-shoulder-bracket) | earth | the earth lug on the base plate | the earth lug on the shoulder bracket | 500 mm |
+| [earth, to the shoulder bracket](cables.md#earth-to-the-shoulder-bracket) | earth | the earth lug on the base plate | the earth lug on the shoulder bracket | 510 mm |
 | [J1's CAN reference](cables.md#j1s-can-reference) | CAN reference | J1 (its first CAN socket) | the earth lug on the base plate | 300 mm |
 | [trunk, to J1](cables.md#trunk-to-j1) | 48 V | the power box (red on "48 V, plus", black on "48 V, return") | the T board at J1 (red on "+ in", black on "-") | 2170 mm |
 | [safety line, to J1](cables.md#safety-line-to-j1) | safety line | the power box (white on "safety line 1, plus", grey on "safety line 1, return", blue on "safety line 2, plus", purple on "safety line 2, return") | J1 (its first safety socket) | 2130 mm |
 | [CAN A, to J1](cables.md#can-a-to-j1) | CAN | the control board (its socket "CAN A") | J1 (its first CAN socket) | 130 mm |
-| [CAN B, to J4](cables.md#can-b-to-j4) | CAN | the control board (its socket "CAN B") | J4 (its first CAN socket) | 1200 mm |
+| [CAN B, to J4](cables.md#can-b-to-j4) | CAN | the control board (its socket "CAN B") | J4 (its first CAN socket) | 1210 mm |
 | [CAN C, to J1](cables.md#can-c-to-j1) | CAN | the control board (its socket "CAN C") | the T board at J1 (its socket "CAN in") | 260 mm |
 | [wrist camera's USB, to the forearm](cables.md#wrist-cameras-usb-and-5-v-to-the-forearm) | USB | its plug behind the base | the plug beside the forearm board | 1310 mm |
-| [wrist camera's 5 V, to the forearm](cables.md#wrist-cameras-usb-and-5-v-to-the-forearm) | USB | its plug behind the base | the plug beside the forearm board | 1280 mm |
+| [wrist camera's 5 V, to the forearm](cables.md#wrist-cameras-usb-and-5-v-to-the-forearm) | USB | its plug behind the base | the plug beside the forearm board | 1290 mm |
 | [shoulder camera's USB, open side](cables.md#shoulder-cameras-usb-and-5-v-open-side) | USB | its plug behind the base | the camera | 950 mm |
 | [shoulder camera's 5 V, open side](cables.md#shoulder-cameras-usb-and-5-v-open-side) | USB | its plug behind the base | the camera | 970 mm |
 | [shoulder camera's USB, upper arm's side](cables.md#shoulder-cameras-usb-and-5-v-upper-arms-side) | USB | its plug behind the base | the camera | 1100 mm |
-| [shoulder camera's 5 V, upper arm's side](cables.md#shoulder-cameras-usb-and-5-v-upper-arms-side) | USB | its plug behind the base | the camera | 1050 mm |
-| [trunk, J1 to J2](cables.md#trunk-j1-to-j2) | 48 V | the T board at J1 (red on "+", black on "-") | the T board at J2 (red on "+ in", black on "-") | 420 mm |
+| [shoulder camera's 5 V, upper arm's side](cables.md#shoulder-cameras-usb-and-5-v-upper-arms-side) | USB | its plug behind the base | the camera | 1040 mm |
+| [trunk, J1 to J2](cables.md#trunk-j1-to-j2) | 48 V | the T board at J1 (red on "+", black on "-") | the T board at J2 (red on "+ in", black on "-") | 440 mm |
 | [CAN C, J1 to J2](cables.md#can-c-j1-to-j2) | CAN | the T board at J1 (its socket "CAN on") | the T board at J2 (its socket "CAN in") | 480 mm |
 | [CAN A, J1 to J2](cables.md#can-a-j1-to-j2) | CAN | J1 (its second CAN socket) | J2 (its first CAN socket) | 440 mm |
 | [safety line, J1 to J2](cables.md#safety-line-j1-to-j2) | safety line | J1 (its second safety socket) | J2 (its first safety socket) | 440 mm |
@@ -169,6 +169,8 @@ Once the ear is screwed down no tie goes under it any more.
 
 - 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
+**Its wires are being redrawn:** see [the first page](README.md).
+
 ![Step 11](11-the-printed-clamp-for-the.png)
 
 *Seen from the right.*
@@ -180,6 +182,8 @@ Two small printed clamps, one on each side of the control board's place, each wi
 **Bag 12**
 
 - 4x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 ![Step 12](12-two-small-printed-clamps-one.png)
 
@@ -214,6 +218,8 @@ It goes on before the other wires, as they will lie over it.
 
 - 1x M3 x 10: 0.45 N·m, thread glue on its end.
 
+**Its wires are being redrawn:** see [the first page](README.md).
+
 Mind: [An earth lug](rules.md#an-earth-lug).
 
 ![Step 14](14-the-earth-lug-onto-the.png)
@@ -226,6 +232,8 @@ Mind: [An earth lug](rules.md#an-earth-lug).
 - **safety line, to J1**, safety line, drawn purple: from the power box (white on "safety line 1, plus", grey on "safety line 1, return", blue on "safety line 2, plus", purple on "safety line 2, return") to J1 (its first safety socket).
 
 The wires that end at this joint and come from the power box: along the side of the touch probe's posts, past the control board's place, round the outside of the bench screw there, then in between the two posts on that side. The trunk's two lugs go onto the T board, the plus to the + with 'in' beside it, each under an M3 x 6 from the T board's bag; the safety line's plug waits beside the hole until the base joint is there.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [The T board's lugs](rules.md#the-t-boards-lugs), [Measuring a cable](rules.md#measuring-a-cable).
 
@@ -240,6 +248,8 @@ Mind: [The T board's lugs](rules.md#the-t-boards-lugs), [Measuring a cable](rule
 - **CAN C, to J1**, CAN, drawn yellow: from the control board (its socket "CAN C") to the T board at J1 (its socket "CAN in").
 
 The three CAN lines from the control board. The board itself comes later: until then their plugs for it lie on its place, each marked with its line. CAN A's other plug, with J1's CAN reference in it, waits beside the hole, as the safety line's does; CAN C's goes into the T board; CAN B goes on up through the joint.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [Measuring a cable](rules.md#measuring-a-cable).
 
@@ -257,6 +267,8 @@ The cameras' wires, three times four thin ones, each four with its half of a lat
 
 Each four is marked at both ends with its camera: the shoulder's two are not alike, the one for the upper arm's side is longer. They go in even if no camera is planned, as later the arm would have to come apart for them.
 
+**Its wires are being redrawn:** see [the first page](README.md).
+
 Mind: [Measuring a cable](rules.md#measuring-a-cable).
 
 ![Step 17](17-the-cameras-wires-three-times.png)
@@ -271,6 +283,8 @@ Mind: [Measuring a cable](rules.md#measuring-a-cable).
 - **safety line, J1 to J2**, safety line, drawn purple: from J1 (its second safety socket) to J2 (its first safety socket), on through the base joint.
 
 The pieces for the next stretch, to the shoulder. The trunk and CAN C start at the T board, the trunk's two lugs each under an M3 x 6 from its bag. CAN A and the safety line start at the base joint's second sockets: their plugs for it are on already and wait beside the hole too.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [The T board's lugs](rules.md#the-t-boards-lugs), [Measuring a cable](rules.md#measuring-a-cable).
 
@@ -296,6 +310,8 @@ The hold below the joint. All that goes up is laid from above into the groove of
 
 Later the base joint hangs over all this.
 
+**Its wires are being redrawn:** see [the first page](README.md).
+
 Mind: [Gripping the wires](rules.md#gripping-the-wires), [Sleeves in a bore](rules.md#sleeves-in-a-bore), [The pull test](rules.md#the-pull-test).
 
 ![Step 19](19-the-hold-below-the-joint.png)
@@ -309,6 +325,8 @@ Mind: [Gripping the wires](rules.md#gripping-the-wires), [Sleeves in a bore](rul
 The hold behind the base: the trunk, the earth and the safety line from the power box into the groove of their clamp. They lie over the earth lug, so pull at the lug once more before. On top of them the power box's five signal wires, round the same corner; between the posts they turn back, and their plug hangs free until the control board is on. Two ties round all of it, as hard as in the holds beside the joints: each goes down through the slot beside the wires, and a slope below turns its tip out on the control board's side. Pull at the wires from outside, each one by itself, the five thin ones on top too: none may move, as this clamp keeps every pull from the bench away from the arm. Outside the plate's edge all twelve wires then go into one woven sleeve, 1.5 m long, which opens along its side to let them in. Cut it with a hot tip, or its ends come apart. In the clamp the wires stay bare.
 
 The five signal wires go in now even if our own boards come later, as sleeve and clamp would have to come open again for them. And all this before the control board is on: afterwards its edge stands 2 mm beside the clamp, and a new tie's tip has to be fetched up through that gap with a hook of thin wire.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [Gripping the wires](rules.md#gripping-the-wires).
 
@@ -332,6 +350,8 @@ With our own boards: the control board on four printed spacers, 10 mm high, thei
 
 - 4x M3 x 20: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
+**Its wires are being redrawn:** see [the first page](README.md).
+
 ![Step 21](21-with-our-own-boards-the.png)
 
 *Seen from above, the front of the arm at the top.*
@@ -352,6 +372,8 @@ With our own boards, the Jetson behind the base plate. Its power brick first, by
 **Bag 22**
 
 - 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 ![Step 22](22-with-our-own-boards-the.png)
 
@@ -374,6 +396,8 @@ The plugs of the wrist's and the shoulder's two cameras, behind the base. Of the
 **Bag 23**
 
 - 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 ![Step 23](23-the-plugs-of-the-wrist.png)
 
@@ -437,6 +461,8 @@ Plugged in now, laid before:
 - **safety line, J1 to J2** into J1 (its second safety socket); its other end is at J2.
 
 The wires up through the base joint's bore, from below, the top plate sitting on its posts; the picture leaves posts and base plate out. The four Teflon sleeves stay inside the bore, close to the clamp below. Only after that are the plug housings for the shoulder's end clicked on, each wire into the pin that the page on cables gives. Then J1's CAN and safety plugs: those from the bench into its first sockets, nearer the middle, those that go on to the shoulder into its second ones, nearer the rim: from there these two run down to the clamp, to the rings in the picture, and up through the bore with the rest. The two of a pair are joined inside the joint: changed over they do no harm, only the wires do not lie as drawn.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [Sleeves in a bore](rules.md#sleeves-in-a-bore).
 

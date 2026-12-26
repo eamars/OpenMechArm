@@ -6,7 +6,7 @@
 
 | Part | Quantity | How |
 | --- | --- | --- |
-| Wire clamp in the forearm for the elbow and J4 | 1 | Printed lying on its side, no support. Two cable ties for the elbow's wires, two at the end of its arm for J4's |
+| Wire clamp in the forearm for the elbow and J4 | 1 | Printed lying on its side, with support from the bed under the block for the elbow's wires. Two cable ties for the elbow's wires, two at the end of its arm for J4's |
 
 ## Parts
 
@@ -98,6 +98,8 @@ On the forearm's bar, its long flat part between the elbow and the fork, with ou
 
 - 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 - 4x M3 x 20: 0.45 N·m, thread glue on its end: the first time dry, as the heat pad still gives; the thread glue goes on in the second round.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [Temperature sensors](rules.md#temperature-sensors).
 

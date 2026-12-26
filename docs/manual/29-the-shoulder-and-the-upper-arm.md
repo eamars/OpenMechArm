@@ -35,7 +35,7 @@
 | M3 x 25 socket head cap screw | 2 |
 | M8 x 25 socket head cap screw, class 12.9 | 4 |
 | M8 x 40 socket head cap screw, class 12.9 | 1 |
-| Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 4 |
+| Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 5 |
 | Temperature sensor NTC 100 kΩ (B 3950), 1 %, small bead on two wires, 0.3 m | 2 |
 | Power plug, two pins | 2 |
 
@@ -71,14 +71,14 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
-| [tap to J1](cables.md#tap-to-j1) | 48 V | the T board at J1 (red on "+", black on "-") | J1 (its first power socket) | 130 mm |
+| [tap to J1](cables.md#tap-to-j1) | 48 V | the T board at J1 (red on "+", black on "-") | J1 (its first power socket) | 160 mm |
 | [sensors and fan, base](cables.md#sensors-and-fan-base) | other | the two temperature sensors | the T board at J1 (its socket "fan, NTC") | as its entry says |
 | [earth, to the upper arm](cables.md#earth-to-the-upper-arm) | earth | the earth lug on the shoulder bracket | the earth lug on the upper arm | 370 mm |
-| [J2's CAN reference](cables.md#j2s-can-reference) | CAN reference | J2 (its first CAN socket) | the earth lug on the shoulder bracket | 190 mm |
+| [J2's CAN reference](cables.md#j2s-can-reference) | CAN reference | J2 (its first CAN socket) | the earth lug on the shoulder bracket | 200 mm |
 | [tap to J2](cables.md#tap-to-j2) | 48 V | the T board at J2 (red on "+", black on "-") | J2 (its first power socket) | 120 mm |
 | [sensors and fan, shoulder](cables.md#sensors-and-fan-shoulder) | other | the two temperature sensors | the T board at J2 (its socket "fan, NTC") | as its entry says |
-| [trunk, J2 to J3](cables.md#trunk-j2-to-j3) | 48 V | the T board at J2 (red on "+", black on "-") | the T board at J3 (red on "+ in", black on "-") | 530 mm |
-| [CAN C, J2 to J3](cables.md#can-c-j2-to-j3) | CAN | the T board at J2 (its socket "CAN on") | the T board at J3 (its socket "CAN in") | 530 mm |
+| [trunk, J2 to J3](cables.md#trunk-j2-to-j3) | 48 V | the T board at J2 (red on "+", black on "-") | the T board at J3 (red on "+ in", black on "-") | 520 mm |
+| [CAN C, J2 to J3](cables.md#can-c-j2-to-j3) | CAN | the T board at J2 (its socket "CAN on") | the T board at J3 (its socket "CAN in") | 540 mm |
 | [CAN A, J2 to J3](cables.md#can-a-j2-to-j3) | CAN | J2 (its second CAN socket) | J3 (its first CAN socket) | 640 mm |
 | [safety line, J2 to J3](cables.md#safety-line-j2-to-j3) | safety line | J2 (its second safety socket) | J3 (its first safety socket) | 610 mm |
 
@@ -121,6 +121,8 @@ J1's 48 V: its tap from the T board, its two lugs under the last two M3 x 6 of t
 
 With our own boards the 6-pin plug with the two temperature sensors goes into the T board from the front, between the posts: one of them is glued beside the joint already, the other, on its short wire, stays in the air beside the board. The plug's two pins for a fan stay empty, as none is fitted.
 
+**Its wires are being redrawn:** see [the first page](README.md).
+
 Mind: [Power plugs](rules.md#power-plugs), [Temperature sensors](rules.md#temperature-sensors).
 
 ![Step 31](31-j1-s-48-v-its.png)
@@ -134,6 +136,8 @@ The printed saddle: first two ties through its slots, still open, one head on ea
 **Bag 32**
 
 - 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [At its zero](rules.md#at-its-zero), [Before it is hidden](rules.md#before-it-is-hidden).
 
@@ -155,6 +159,8 @@ The earth lug onto the rear edge of the shoulder bracket's foot. Three wires are
 **Bag 33**
 
 - 1x M3 x 10: 0.45 N·m, thread glue on its end.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [An earth lug](rules.md#an-earth-lug).
 
@@ -223,6 +229,8 @@ J2's first sockets, and its tap. The tap's lugs hang free until the T board is t
 
 With our own boards a temperature sensor first, glued to the shoulder bracket beside the joint: the plugs hide the place.
 
+**Its wires are being redrawn:** see [the first page](README.md).
+
 Mind: [Power plugs](rules.md#power-plugs), [Temperature sensors](rules.md#temperature-sensors).
 
 ![Step 38](38-j2-s-first-sockets-and.png)
@@ -237,6 +245,8 @@ Mind: [Power plugs](rules.md#power-plugs), [Temperature sensors](rules.md#temper
 - **safety line, J2 to J3**, safety line, drawn purple: from J2 (its second safety socket) to J3 (its first safety socket), on through the shoulder joint.
 
 The pieces for the next stretch, to the elbow. CAN A and the safety line start at J2's second sockets. The trunk and CAN C start at the T board, which comes later: until then their lugs and their plug hang free behind the joint.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [Measuring a cable](rules.md#measuring-a-cable), [Sleeves in a bore](rules.md#sleeves-in-a-bore).
 
@@ -253,6 +263,8 @@ Without our boards the T sits on the carrier, with its tap.
 **Bag 40**
 
 - 3x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.md#the-pull-test).
 
@@ -292,6 +304,8 @@ With our own boards: the shoulder's T board onto its carrier from behind, its pa
 
 - 6x M3 x 6, ring lugs onto the terminals of the T boards: 0.45 N·m, thread glue on its end.
 - 2x M3 x 10, T boards at shoulder and elbow, into their printed carriers: by hand until the head sits, no thread glue: it sits in plastic, which gives, and which thread glue cracks.
+
+**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [The T board's lugs](rules.md#the-t-boards-lugs).
 

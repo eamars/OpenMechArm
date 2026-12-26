@@ -1,8 +1,12 @@
 # OpenMechArm assembly manual
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 42833a3785d47b6ffe602ec8c8e89597 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 617bc631e800cdb2666527bd1a9db552 -->
 
 ![The base with its joint](28-all-six-stop-rings-of.png)
+
+**Being redrawn: every step that lays, holds or plugs a wire,** and the page [Cables](cables.md). These are steps 7, 11, 12, 14 to 23, 27, 31 to 33, 38 to 40, 42, 45, 48 to 52, 55 to 60, 62 to 64, 66, 69 to 75, 77 to 79, 81, 83, 88 to 95, 99 and 101.
+
+They are written and drawn again once every cable is drawn in the model as it really lies. Until then nothing they say or show of a wire, or of what holds one, is final. Their other parts and their screws are as the arm is now.
 
 In the pictures, blue is what a step adds, drawn apart along the way it goes in. What is there already is drawn in outline only.
 

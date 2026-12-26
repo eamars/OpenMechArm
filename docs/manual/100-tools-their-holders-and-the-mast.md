@@ -73,6 +73,8 @@ On the bench: the fixed camera's mast, a profile with an M8 thread in the middle
 - 1x M8 x 25, mast to its foot: 12 N·m, thread glue on its end.
 - 2x M8 x 50: 12 N·m, no thread glue.
 
+**Its wires are being redrawn:** see [the first page](README.md).
+
 Mind: [Places on the bench](rules.md#places-on-the-bench).
 
 ![Step 101](101-on-the-bench-the-fixed.png)
