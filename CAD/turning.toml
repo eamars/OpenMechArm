@@ -1,0 +1,73 @@
+# How the turned parts and the sawn strip are made. CAD/sheet.py draws their making sheets from it; the sizes it measures on the drawn part.
+#
+#   name      as in arm/arm.toml
+#   called    what the sheet calls it, where that name is one of several alike
+#   axis      the line a turned part spins about, in the frame of its STEP file; for the strip, along it
+#   stock     what it is cut from
+#   clamping  one after the other: how it is held, and what is cut then
+#   last      what it has to be true to
+#   more      what else the shop should know
+# No tool paths are made for these: no cut here goes deeper than a shop's ordinary tools reach.
+
+[base-post]
+name = "base post 1"
+called = "base post"
+axis = "z"
+stock = "round bar Ø35"
+last = "The length: all four within 0.05 mm of each other. They are faced one after the other against the same stop. Both ends flat, and square to the axis: no pip left in the middle."
+more = "The four stay together as a set. Nothing touches the outside, so it needs no particular size or finish."
+[[base-post.clamping]]
+held = "in the chuck, 25 mm standing out"
+steps = ["face", "turn the outside", "centre, drill 6.8, tap M8", "break the edges"]
+[[base-post.clamping]]
+held = "turned round, against a stop in the chuck"
+steps = ["turn the rest of the outside", "face to length", "centre, drill 6.8, tap M8", "break the edges"]
+
+[holder-post]
+name = "holder post"
+axis = "z"
+stock = "round bar Ø20: the outside may stay as the bar is supplied"
+last = "Nothing. Both ends flat, and square to the axis."
+more = "The two under one holder should come out alike, so all are cut to length against the same stop."
+[[holder-post.clamping]]
+held = "in the chuck, short, the bar through the spindle"
+steps = ["face", "centre, drill 6.8, tap M8", "break the edge"]
+[[holder-post.clamping]]
+held = "turned round, against a stop in the chuck"
+steps = ["face to length", "centre, drill 6.8, tap M8", "break the edge"]
+
+[probe-post]
+name = "probe post"
+axis = "z"
+stock = "round bar Ø20: the outside may stay as the bar is supplied"
+last = "Nothing. Both ends flat, and square to the axis."
+more = "As the longer posts of the other holders, and best cut together with them."
+[[probe-post.clamping]]
+held = "in the chuck, short, the bar through the spindle"
+steps = ["face", "centre, drill 6.8, tap M8", "break the edge"]
+[[probe-post.clamping]]
+held = "turned round, against a stop in the chuck"
+steps = ["face to length", "centre, drill 6.8, tap M8", "break the edge"]
+
+[centring-plug]
+name = "centring plug"
+axis = "z"
+stock = "round bar Ø16"
+last = "The two sizes of one end to each other: they are cut in the same clamping. The two ends need not be true to each other."
+more = "Every size is 0.02 to 0.05 mm under its bore, so it slides in by hand: that is the drawn size ±0.015. It is not made in one clamping, 88 mm out of the chuck: it would bend away from the tool by more than that."
+[[centring-plug.clamping]]
+held = "in the chuck, 55 mm standing out"
+steps = ["face", "turn both sizes of the thick end", "bevel the end"]
+[[centring-plug.clamping]]
+held = "turned round, soft jaws on the thick end's larger size"
+steps = ["face to length", "turn both sizes of the thin end", "bevel the end"]
+
+[bench-strip]
+name = "bench strip"
+axis = "x"
+stock = "flat steel bar 40 x 10, any common kind, as rolled"
+last = "The distance between the two threads, within 0.3 mm: the holes the screws come through are 9 wide."
+more = "Sides and faces stay as rolled. It lies under a wooden bench top, against the wood."
+[[bench-strip.clamping]]
+held = "in a vice"
+steps = ["saw to length", "drill 6.8 right through, twice", "tap M8 right through", "break all edges"]

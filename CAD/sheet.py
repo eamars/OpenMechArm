@@ -7,6 +7,8 @@ cut (CAD/cam.py check) and docs/making.md, "For the shop drawings".
 Printed: how it lies on the bed (CAD/printing.toml), what hangs and needs support, measured here; the material and the note from BOM.csv; the verdict of the checker of the
 owner's skill design-for-3dp, which runs in Fusion (CAD/cam_fusion.py, "print").
 
+Turned, and the sawn strip: from what bar, how it is held and what is cut then (CAD/turning.toml), and its sizes, measured on a cut through it.
+
 Nothing is typed here. A part whose simulated cut or whose check in Fusion is not of the part as drawn now gets no sheet, and its old one is taken away.
 """
 
@@ -149,9 +151,10 @@ def drawn_on(name):
     return (lambda d: f"{d.day} {d:%B %Y}")(date.fromisoformat(day))
 
 
-def begin(name, what):
+def begin(name, what, called=None):
     page, line = Page(), line_of(name)
-    y = page.text(EDGE, 9, name[0].upper() + name[1:], 19, weight="bold")
+    called = called or name
+    y = page.text(EDGE, 9, called[0].upper() + called[1:], 19, weight="bold")
     page.text(PAGE[0] - EDGE, 10.5, what, 11, colour=GREY, across="right")
     if line["what it is"].lower() != name:
         y = page.text(EDGE, y, line["what it is"], 10, PAGE[0] - 2 * EDGE)
@@ -474,16 +477,89 @@ def printed(name):
     finish(page, name, "Written by script from the drawn part.")
 
 
+# ---------------------------------------------------------------- turned
+
+def turned(name):
+    how = next(p for p in tomllib.loads((solids.CAD / "turning.toml").read_text(encoding="utf-8")).values() if p["name"] == name)
+    shape, draw, along = solids.step(cam.step_file(name)), cam.scene_tools(), cam.unit("+" + how["axis"])
+    tri = mill.triangles(shape)
+    lo, hi = tri.reshape(-1, 3).min(0), tri.reshape(-1, 3).max(0)
+    middle, long, round_ = (lo + hi) / 2, float((hi - lo) @ along), how["axis"] == "z"
+    up = np.array([0, 1, 0]) if round_ else np.array([0, 0, 1])
+    front = np.cross(along, up)
+    page, line, y = begin(name, "making sheet, turned" if round_ else "making sheet, sawn", how.get("called"))
+    y = page.text(EDGE, y + .5, "A recommendation. How it is cut is the shop's choice. Tolerances: on the drawing.", 8.5, PAGE[0] - 2 * EDGE, GREY) + 4
+    part, edges = draw.mesh(tri)
+    whole = cropped(draw.shot([draw.actor(part, (.84, .85, .87)), draw.lines(edges)], up, along, middle, lean=(-.55, .75, .5))[0])[0]
+    # cut in half along its middle, the front half taken away
+    far = 2 * float(np.linalg.norm(hi - lo))
+    half = mill.triangles(solids.cut(shape, solids.block(middle + far / 2 * front, np.eye(3), [far] * 3)))
+    level = np.abs((half - middle) @ front).max(1) < 1e-3
+    marks = [middle + s * long / 2 * along + q * up * float((hi - lo) @ up) / 2 for s in (-1, 1) for q in (-1, 1)]
+    actors = [draw.actor(draw.mesh(half[k])[0], c) for k, c in ((level, (.98, .82, .60)), (~level, (.84, .85, .87)))] + [draw.lines(draw.mesh(half)[1])]
+    cut, places, _ = draw.shot(actors, up, along, middle, lean=(0, 1, 0), marks=marks)
+    cut, places = cropped(cut, places)
+    page.picture(whole, EDGE, y, 62, 62)
+    at = page.picture(cut, EDGE + 74, y + 8, PAGE[0] - 2 * EDGE - 82, 40)
+    (left, low), (_, high), (right, _), _ = [at(p) for p in places]
+    x_of = lambda t: left + (right - left) * (t / long)                       # t counts along the part from its lower end
+    def size(a, b, y, words):
+        page.axes.annotate("", (x_of(b), y), (x_of(a), y), arrowprops=dict(arrowstyle="<->", color=GREY, lw=.8, shrinkA=0, shrinkB=0))
+        for t in (a, b):
+            page.axes.plot([x_of(t)] * 2, [min(y - 1, low), max(y + 1, low)] if y > low else [y - 1, high], color=GREY, lw=.4)
+        page.text((x_of(a) + x_of(b)) / 2, y + (1 if y > low else -4.2), words, 8, across="center")
+    size(0, long, high - 5, f"{long:.4g}")
+    holes = [h for h in solids.Probe(shape).rounds() if h["whole"]]
+    if round_:
+        bores, bodies = [round(2 * h["r"], 3) for h in holes], {}
+        for face in solids.faces(shape):                                    # from the surfaces themselves: a mesh is some hundredths off
+            surface = solids.BRepAdaptor_Surface(face)
+            if str(surface.GetType()).endswith("Cylinder") and (d := round(2 * surface.Cylinder().Radius(), 3)) not in bores:
+                t = (mill.triangles(face).reshape(-1, 3) - middle) @ along + long / 2
+                bodies[round(float(t.min()), 1), round(float(t.max()), 1)] = d
+        for (a, b), d in sorted(bodies.items()):
+            size(a, b, low + 5, f"Ø{d:.5g}" + (f", {b - a:.4g} long" if len(bodies) > 1 and b - a > 20 else ""))
+    else:
+        a, b = sorted(float((h["at"] - lo) @ along) for h in holes)
+        size(a, b, low + 5, f"{b - a:.4g}")
+    kinds = {}
+    for h in holes:
+        kinds.setdefault((cam.TAP.get(round(2 * h["r"], 1), f"Ø{2 * h['r']:.3g}"), round(float(h["height"]), 1)), []).append(h)
+    page.text(EDGE + 74, y + 62, "Cut through the middle", 8, colour=GREY)
+    page.text(EDGE, y + 62, "The part", 8, colour=GREY)
+    y += 72
+    grams = solids.volume(shape) / 1000 * DENSITY["6061" if "6061" in line["how"] else "steel"]
+    through = float((hi - lo) @ up)
+    rows = [("Place", line["where it goes"]), ("Pieces", pieces(line)), ("Material", line["how"].removeprefix("turned, ")), ("Cut from", how["stock"]), ("Weighs", weighs(grams))]
+    if holes:
+        rows.append(("Threads", "; ".join(f"{len(v)} x {k}, drilled 6.8" + (" right through" if not round_ and deep >= through - .1 else f", {deep:.3g} deep") for (k, deep), v in kinds.items())))
+    y = page.pairs(EDGE, y, rows, PAGE[0] - 2 * EDGE) + 3
+    n = len(how["clamping"])
+    wide, tops = (PAGE[0] - 2 * EDGE - 8 * (n - 1)) / n, []
+    for k, c in enumerate(how["clamping"]):
+        x = EDGE + k * (wide + 8)
+        q = page.title(x, y, f"{k + 1}. {sentence(c['held'])[:-1]}", wide)
+        for step in c["steps"]:
+            q = page.text(x, q, step, 8.5, wide) + .5
+        tops.append(q)
+    y = page.title(EDGE, max(tops) + 3, "What it has to be true to", PAGE[0] - 2 * EDGE)
+    y = page.text(EDGE, y, sentence(how["last"]), 8.5, PAGE[0] - 2 * EDGE) + 2.5
+    y = page.title(EDGE, y, "What else the shop should know", PAGE[0] - 2 * EDGE)
+    page.text(EDGE, y, sentence(how["more"]), 8.5, PAGE[0] - 2 * EDGE)
+    finish(page, name, "Written by script from the drawn part.")
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     cut = {p["name"] for p in tomllib.loads((solids.CAD / "clampings.toml").read_text(encoding="utf-8")).values()}
     prints = {p["name"] for p in tomllib.loads((solids.CAD / "printing.toml").read_text(encoding="utf-8")).values() if "name" in p}
+    spun = {p["name"] for p in tomllib.loads((solids.CAD / "turning.toml").read_text(encoding="utf-8")).values()}
     bad = 0
-    for name in sys.argv[1:] or sorted(cut) + sorted(prints):
+    for name in sys.argv[1:] or sorted(cut) + sorted(prints) + sorted(spun):
         try:
-            if name not in cut | prints:
-                raise cam.NotNow("unknown", "neither CAD/clampings.toml nor CAD/printing.toml has it")
-            (milled if name in cut else printed)(name)
+            if name not in cut | prints | spun:
+                raise cam.NotNow("unknown", "neither CAD/clampings.toml, CAD/printing.toml nor CAD/turning.toml has it")
+            (milled if name in cut else printed if name in prints else turned)(name)
         except cam.NotNow as e:
             bad += 1
             for kind in ("pdf", "png"):

@@ -23,6 +23,8 @@ It fails when a tool cuts into the part, a tool or its holder meets a jaw, a hol
 
 `python CAD/sheet.py "forearm end wall"` writes one page, `out/making/sheets/forearm-end-wall.pdf`: the block, each clamping with its picture, tools and minutes, what is cut last and what that has to be true to. It takes everything from the plan, the simulated cut and the table "For the shop drawings" below, so it is there only after `python CAD/cam.py check` has passed the part as it is drawn now.
 
+The turned parts and the sawn strip have theirs from [`CAD/turning.toml`](../CAD/turning.toml): from what bar, how it is held, what is cut then. They have no tool paths, as nothing in them needs trying out.
+
 A printed part gets one too: how it lies on the bed ([`CAD/printing.toml`](../CAD/printing.toml)), what hangs and whether a bridge, the bed or nothing holds it, and the verdict of the checker in the skill [`design-for-3dp`](../.claude/skills/design-for-3dp/SKILL.md). It runs in Fusion only: `run("print", "prints")` checks every part that has changed since, then `run("close", "prints")`, as in step 2 above.
 
 ## The assembly manual
