@@ -22,6 +22,7 @@
 | Lock ring of the quick tool mount, Ø84 with two levers, 3 thick | 1 | 42CrMo4 steel (4140) bought quenched and tempered, about 30 HRC, cut from thicker stock and ground on both faces to 3.0. Ramps, seats, bore and lever ends milled; the other openings and the outline milled or cut by laser or water jet, as the shop likes. Nitrocarburised as the last step, in a salt bath (QPQ) or in gas |
 | Bearing roller Ø6 x 10, flat ends, bearing steel (GCr15), HRC 58 or more | 6 | bought |
 | Disc spring 12.5 x 6.2 x 0.35 mm, 0.8 high, spring steel | 9 | bought |
+| Washer M3, wide: 3.2 x 9 x 0.8 mm | 3 | bought |
 | Bridge of the lock ring's switch, 27 x 13 x 1.5 | 1 | CNC from 1.5 mm plate, 6061-T651, as machined |
 | Small switch, 12.8 x 6.5 x 5.8 mm, with a lever whose bent end is round | 1 | bought |
 | Contact block: round board Ø28 with eleven spring pins and the 120 Ω of the tool's CAN line | 1 | own board |
@@ -44,7 +45,6 @@
 | Bearing ball Ø8, bearing steel (GCr15), G20 or better | 3 |
 | Spring pin 9 A, 7.3 mm over the board, 2.3 mm of stroke | 4 |
 | Spring pin 9 A, 8.1 mm over the board, 2.3 mm of stroke | 1 |
-| Washer M3, wide: 3.2 x 9 x 0.8 mm | 1 |
 | Power plug, two pins | 2 |
 
 The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [the cables' page](cables.md#hardware).
@@ -71,6 +71,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - Hot-air gun
 - Epoxy for metal, two parts, holds at 100 °C
 - Grease with MoS2, small tube
+- Washer M3, wide: 3.2 x 9 x 0.8 mm
 
 ## Cables
 

@@ -732,8 +732,7 @@ uses = { "BRD-TIE" = 1, "BRD-PIN-9A" = 4, "BRD-PIN-EARTH" = 1 }
 apart = "wrist"
 do = "The lock switch is set. No tool is on and the arm has no power; the meter on its beeper, its tips on the two solder points SW on the block. [This picture](../pictures/lock-switch.png) shows where key and screw are; the block is left out there. Its gauges are the 8 mm hex key and one wide M3 washer, as under the camera yoke's screws. 1. The ring open, the key laid between one of its lever ends and the rest beside it, and the ring turned towards shut until it holds the key fast: now it stands a little before locked. Held so, the bridge is pushed outwards until the meter just beeps, and its screw is tightened. 2. As the screw may have dragged the bridge along: the ring opened, the key in again, the ring turned onto it. It has to beep. 3. The same with the washer laid beside the key, both between lever end and rest. It has to stay silent. If one of the two is wrong, the screw is loosened and all three are done again. Of fourteen switches one cannot be set, as they differ: then the spare one. The proof comes with the first tool, {step: The first tool, taken by the arm}. Whoever takes the flange off sets the switch again"
 adds = []
-tools = ["BLD-METER", "BLD-KEYS"]
-uses = { "WAS-M3-WIDE" = 1 }
+tools = ["BLD-METER", "BLD-KEYS", "WAS-M3-WIDE"]
 [[step]]
 apart = "wrist"
 do = "The camera's plug goes onto its four wires only now, behind the last bore, by the pattern kept from its own cable. Our four, by the plug's pins: 1 and 4, the 5 V and its zero, {wrist camera's 5 V}; 2 and 3, the data, {USB}. In the camera's own cable, by its data sheet, 1 is red, 2 white, 3 green and 4 black; where the pattern differs, the pattern counts. With no camera yet, tape over the ends"
