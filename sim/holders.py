@@ -19,7 +19,8 @@
     there.press                                 N: how hard the tool and the ring push at the holder at this moment, all together. there.at_studs(): the lever ends alone, at its studs
     there.ring, there.gap, there.locked         degrees from locked, 0 to -30; mm between tool and flange, None = far apart; whether the screws' heads hold it
 
-What touches is MuJoCo's: tool in recess, ring against studs, three balls on six pins, all where the CAD has them. What the screws' heads and the disc springs do is said
+What touches is MuJoCo's: tool in recess, ring against studs, three balls on six pins. Holder, tool plate, lock ring and flange have their outlines from their STEP files
+(outlines.py); sim/shapes_check.py holds all of it against the files, and says what is not drawn. What the screws' heads and the disc springs do is said
 here: from HEADS_IN on they hold the tool, until HEADS_FREE as the ring opens, and the ring rubs, most at the edge of the heads' seats. They stand on a ring that is not open. How hard, CAD/tool_mount.py says, at worst: strongest springs, most friction,
 and a gear that loses 40 %, which costs J6 so much more. The simulated arm's gears and metal are stiff, so the holder stands on springs that give what the real ones would, by
 sim/dynamics.py. The heads' bevelled mouths are not in it, nor the wires.
@@ -43,6 +44,7 @@ import buses  # noqa: E402
 import dims  # noqa: E402
 import dynamics  # noqa: E402
 import mounts  # noqa: E402
+import outlines  # noqa: E402
 import tool_change  # noqa: E402
 import tool_mount  # noqa: E402
 from bus_arm import TICK, Arm  # noqa: E402
@@ -55,6 +57,8 @@ ALL_FREE = -dims.MOUNT_TURN + 0.6       # from here on none of the three is held
 HEADS_SEAT = dims.FLANGE + dims.MOUNT_GAP - dims.STUD_LONG             # mm over J6's output, where they bear on the ring
 FACE_UP = dims.FLANGE + dims.MOUNT_GAP          # mm over J6's output: the tool face
 HEADS_MEET = dims.STUD_HEAD_HIGH + dims.RING - dims.RING_SEAT           # mm over its seat a tool's heads meet a ring that is not open
+
+
 def _lock():
     """What CAD/tool_mount.py works out of the ring's switch and seats. That takes it seconds and every process asks, so it is kept until one of the files it comes from changes."""
     file, mark = REPO / "out" / "software" / "lock-sums.json", hashlib.md5(b"".join((REPO / "CAD" / name).read_bytes() for name in ("dims.py", "ring.py", "tool_mount.py"))).hexdigest()
@@ -66,8 +70,8 @@ def _lock():
     return [-float(at) for at in was["tells"]], [-float(at) for at in was["climbs"]]
 
 
-TELLS, LEAVE_SEATS = _lock()    # TELLS:        # degrees from locked at which the switch under the ring says shut as the ring shuts, latest and earliest, and open as it opens,
-#                                 earliest and latest, if it is set as arm/order.toml says
+TELLS, LEAVE_SEATS = _lock()    # degrees from locked at which the switch under the ring says shut as the ring shuts, latest and earliest, and open as it opens, earliest and latest, if it is
+#                                 set as arm/order.toml says; and at which a head begins to climb out of its seat as the ring opens: earliest, mostly, latest
 SHUTS, OPENS = (TELLS[0] + TELLS[1]) / 2, (TELLS[2] + TELLS[3]) / 2     # one that is set to the middle
 REACH = math.sqrt(dims.STUD_HEAD ** 2 - dims.RING_NECK ** 2) / 2         # mm: so far ahead of its middle, and behind it, a head still bears on the ring, beside the slot for its neck
 RIDGE, FOOT = dims.RING_WAY[1:]
@@ -116,12 +120,15 @@ def bevelled(spec):
             continue
         corners = np.array(mesh.uservert).reshape(-1, 3) * 1000
         out = np.hypot(corners[:, 0], corners[:, 1])
-        edge = (np.abs(corners[:, 2] - top) < 0.01) & (np.abs(out - round_) < 0.3)
+        edge = (np.abs(corners[:, 2] - top) < 0.01) & (out > round_ - 0.3) & (out < round_ + dims.HOLDER_LEAD - 0.01)       # also where the bevel runs out through the mouth's sides
         if edge.any():
             low, high = corners[edge].copy(), corners[edge].copy()
-            low[:, 2] = top - dims.HOLDER_LEAD
-            high[:, :2] *= ((out[edge] + dims.HOLDER_LEAD) / out[edge])[:, None]
-            mesh.uservert, cut = np.concatenate([corners[~edge], low, high]).ravel() / 1000, cut + 1
+            low[:, 2] = top - dims.HOLDER_LEAD + np.maximum(out[edge] - round_, 0.0)
+            high[:, :2] *= ((round_ + dims.HOLDER_LEAD) / out[edge])[:, None]
+            runs_out = [[side, y, top] for side in dims.HOLDER_MOUTH[:2] for y in np.array([-1, 1]) * math.sqrt((round_ + dims.HOLDER_LEAD) ** 2 - side ** 2)
+                        if (along := corners[(np.abs(corners[:, 0] - side) < 0.01) & (np.abs(corners[:, 2] - top) < 0.01), 1]).size and along.min() < y < along.max()]
+            corners = np.concatenate([corners[~edge], low, high, *([runs_out] if runs_out else [])])
+            mesh.uservert, cut = corners.ravel() / 1000, cut + 1
         for side, out in zip(dims.HOLDER_MOUTH[:2], (-1, 1)):
             edge = (np.abs(corners[:, 2] - floor) < 0.01) & (np.abs(corners[:, 0] - side) < 0.01)
             if edge.any():
@@ -130,6 +137,23 @@ def bevelled(spec):
                 mesh.uservert, broken = corners.ravel() / 1000, broken + 1
     if not cut or not broken:
         raise ValueError("the holder's touching shapes have no edges round the recess and along the mouth where dims.py puts them")
+
+
+def outlined(spec, tools):
+    """The outlines of ring, flange and tool plates as they are drawn, in the place of those that are good enough for a look at what is near: arm.toml's coarse pieces, and for the
+    tool plate a round plate with its lobes, which keeps its weight but touches nothing."""
+    plate = {"hotend": "tool plate", "touch probe": "touch probe, tool plate", "gripper": "gripper, tool plate"}
+    for part, step, body in [("lock ring", "wrist/lock-ring", "lock ring, turning"), ("tool flange", "wrist/tool-flange", "link6"), *((plate[t], "wrist/tool-plate", t) for t in tools)]:
+        for geom in list(spec.body(body).geoms):
+            if geom.name.startswith(f"{part}, piece "):
+                spec.delete(geom)
+            elif geom.name == part and geom.type != mujoco.mjtGeom.mjGEOM_MESH or geom.name.startswith(f"{part}, lobe "):
+                geom.contype = geom.conaffinity = 0
+        for k, corners in enumerate(outlines.pieces(step), 1):
+            mesh = f"{step}, piece {k}"
+            if spec.mesh(mesh) is None:
+                spec.add_mesh(name=mesh, uservert=(corners / 1000).ravel(), inertia=mujoco.mjtMeshInertia.mjMESH_INERTIA_CONVEX)
+            spec.body(body).add_geom(name=f"{part}, piece {k}", type=mujoco.mjtGeom.mjGEOM_MESH, meshname=mesh, mass=0, group=3)
 
 
 def another(name):
@@ -147,6 +171,7 @@ def drawn(name, off, turned, empty, full=False, chip=None, beside=()):
     tools = (name, *beside)
     spec = mujoco.MjSpec.from_string(tool_change.scene_xml(another(name) if full else "", tools=tools, plate=name != "gripper"))
     bevelled(spec)
+    outlined(spec, tools)
     for tool in tools:
         stands, holder = tool_change.holder_at(tool)[:3, :3], spec.body(f"holder, {tool}")
         holder.mass, holder.inertia, holder.ipos, holder.explicitinertial, holder.gravcomp = GIVES, [.012] * 3, [0, 0, .165], True, 1.0
