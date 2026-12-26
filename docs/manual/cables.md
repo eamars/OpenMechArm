@@ -75,7 +75,7 @@ Used in step 3. 3 x 28 AWG Teflon, 1 m. The joint's pin 1 to RX, 2 to TX, 3 to G
 
 ### bench lead, CAN reference
 
-Used in step 3. 28 AWG Teflon, under the same lug.
+Used in step 2. 28 AWG Teflon, under the same lug.
 
 | Wire | Carries | At the joint on the bench lead | At the lead's ring lug, on the joint's bare metal |
 | --- | --- | --- | --- |
@@ -91,7 +91,7 @@ Used in step 3. 28 AWG Teflon, under the same lug.
 
 ### bench lead, earth
 
-Used in step 3. 20 AWG, 2 m, a ring lug under a screw in the joint's bare metal.
+Used in step 2. 20 AWG, 2 m, a ring lug under a screw in the joint's bare metal.
 
 | Wire | Carries | At the power box, the arm off it | At the lead's ring lug, on the joint's bare metal |
 | --- | --- | --- | --- |
@@ -104,7 +104,7 @@ Used in step 3. 20 AWG, 2 m, a ring lug under a screw in the joint's bare metal.
 
 ### bench lead, CAN
 
-Used in step 3. 2 x 28 AWG Teflon, twisted, 2 m, the same plug at both ends. For the questions to the first joint (docs/todo.md, section 3); it stays unplugged while EYOU's program turns the joint. At the control board it goes into CAN A for J1 to J3, into CAN B for J4 to J6; in the last joint's second CAN socket the plug with 120 Ω.
+Used in step 2. 2 x 28 AWG Teflon, twisted, 2 m, the same plug at both ends. For the questions to the first joint (docs/todo.md, section 3); it stays unplugged while EYOU's program turns the joint. At the control board it goes into CAN A for J1 to J3, into CAN B for J4 to J6; in the last joint's second CAN socket the plug with 120 Ω.
 
 | Wire | Carries | At the control board, the arm off it | At the joint on the bench lead |
 | --- | --- | --- | --- |
@@ -120,7 +120,7 @@ Used in step 3. 2 x 28 AWG Teflon, twisted, 2 m, the same plug at both ends. For
 
 ### bench lead, safety line
 
-Used in step 3. 4 x 28 AWG Teflon, 2 m.
+Used in step 2. 4 x 28 AWG Teflon, 2 m.
 
 | Wire | Carries | At the power box, the arm off it | At the joint on the bench lead |
 | --- | --- | --- | --- |
@@ -136,7 +136,7 @@ Used in step 3. 4 x 28 AWG Teflon, 2 m.
 
 ### bench lead, 48 V
 
-Used in step 3. 2 x 16 AWG, 2 m. For J5 and J6 it goes into J6's second power socket, as J4 passes no 48 V on to them; the two lugs of J5's pair are live then, each taped by itself.
+Used in step 2. 2 x 16 AWG, 2 m. For J5 and J6 it goes into J6's second power socket, as J4 passes no 48 V on to them; the two lugs of J5's pair are live then, each taped by itself.
 
 | Wire | Carries | At the power box, the arm off it | At the joint on the bench lead |
 | --- | --- | --- | --- |

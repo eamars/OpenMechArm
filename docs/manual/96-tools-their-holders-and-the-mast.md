@@ -29,6 +29,7 @@
 
 ## Tools
 
+- Bench vice with jaws 100 mm wide, and soft jaws
 - Hex keys 1.5 to 8 mm, long, ball end at one side
 - Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
 - Thread glue, medium strength, 10 ml

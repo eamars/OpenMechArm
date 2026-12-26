@@ -230,7 +230,7 @@ def camera(p):
         at = (new.min(0) + new.max(0)) / 2
         return dict(direction=d.tolist(), up=z.tolist(), target_mm=(at[0] * right + at[1] * up).tolist(), extents=float(tall(new) / .7) / 10)
     if "near" in p["step"]:
-        new = np.concatenate([flat(corners(n)) for n in (*p["old"], *p["new"]) if order.like(n, p["step"]["near"])])
+        new = np.concatenate([flat(corners(n)) for n in dict.fromkeys((*p["old"], *p["new"], *p["step"].get("label", {}))) if order.like(n, p["step"]["near"])])
     whole, near = tall(every) / .7, max((1.5 if "near" in p["step"] else CLOSE) * tall(new), LEAST * (.7 if "near" in p["step"] else 1))
     middle = (every if whole <= near else new)
     at = (middle.min(0) + middle.max(0)) / 2
@@ -741,7 +741,7 @@ def made():
                 out.append((x["names"], p["number"], [e["said"] for e in x["ends"]], (on or {1}) if through else set()))
     for n in harness.harness():
         if n not in laid and n.startswith(("bench lead", "service lead")):
-            out.insert(0, ((n,), 3, [harness.words([n], side)[0] for side in (0, 1)], set()))
+            out.insert(0, ((n,), 2 if n.startswith("bench") else 3, [harness.words([n], side)[0] for side in (0, 1)], set()))
     return out
 
 
