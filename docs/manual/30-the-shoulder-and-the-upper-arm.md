@@ -1,0 +1,263 @@
+# The shoulder and the upper arm
+
+[All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
+
+## What to print
+
+| Part | Quantity | How |
+| --- | --- | --- |
+| Wire saddle above the base joint | 1 | Printed as it lies, no support. The bare wires bend over its nose and are tied down on it, twice |
+| Strap over the wire saddle | 1 | Printed lying on its flat side, no support. It keeps the saddle down and does not touch the wires |
+| Carrier of the shoulder's T board, with the wire clamp at the joint's bore | 1 | Printed standing on its foot with a brim, no support. The board's two M3 x 10 cut their thread into it |
+
+## Parts
+
+| Part | Quantity | How |
+| --- | --- | --- |
+| Shoulder bracket | 1 | CNC, 6061-T651, as machined |
+| Joint motor, 90 mm, gear ratio 101, with brake | 1 | bought |
+| Upper arm, 404 x 96 x 38, with its pad and two stop keys | 1 | CNC, 6061-T651, as machined |
+| Polyurethane ring Ø30 x 7.5, hole Ø8, 95 Shore A | 2 | bought |
+| Camera yoke | 1 | aluminium |
+| T board, three alike | 1 | own board |
+
+## Hardware
+
+| Name | Quantity |
+| --- | --- |
+| M3 x 6 socket head cap screw | 6 |
+| M3 x 10 socket head cap screw, class 12.9 | 12 |
+| M3 x 10 socket head cap screw | 10 |
+| M3 x 25 socket head cap screw, class 12.9 | 30 |
+| M8 x 25 socket head cap screw, class 12.9 | 2 |
+| M8 x 40 socket head cap screw, class 12.9 | 1 |
+| Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 4 |
+| Power plug, two pins | 1 |
+
+## Tools
+
+- Hex keys 1.5 to 8 mm, long, ball end at one side
+- Thread glue, medium strength, 10 ml
+- Low torque wrench, 2 to 12 N·m or wider, its head no more than 30 mm wide, with a 6 mm hex bit, and a 2.5 bit that stands 35 to 40 mm out of the head
+- Isopropanol, 250 ml or more, and lint-free cloth
+- Paint marker, fine tip, white or yellow
+- Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
+- Multimeter with a beeper, for 230 V mains (CAT II or better)
+- Crimping tool for ring lugs of 0.5 to 1.5 mm²
+- Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm
+- Solder with flux core, 0.8 mm, 100 g
+- Heat-shrink sleeve, Ø2 to 6, mixed
+- Hot-air gun
+- Wire stripper for 0.08 to 2.5 mm², and a side cutter
+- Cloth tape for wire looms, polyester, 9 to 19 mm wide, for 125 °C or more
+
+## Cables
+
+| Cable | Signal | From | To | Cut to |
+| --- | --- | --- | --- | --- |
+| [earth, to the upper arm](cables.md#earth-to-the-upper-arm) | earth | the earth lug on the shoulder bracket | the earth lug on the upper arm | 390 mm |
+| [J2's CAN reference](cables.md#j2s-can-reference) | CAN reference | J2 (its first CAN socket) | the earth lug on the shoulder bracket | 180 mm |
+| [tap to J2](cables.md#tap-to-j2) | 48 V | the T board at J2 (red on "+", black on "-") | J2 (its first power socket) | 130 mm |
+| [sensors and fan, shoulder](cables.md#sensors-and-fan-shoulder) | other | the two temperature sensors | the T board at J2 (its socket "fan, NTC") | bought as it is |
+| [trunk, J2 to J3](cables.md#trunk-j2-to-j3) | 48 V | the T board at J2 (red on "+", black on "-") | the T board at J3 (red on "+ in", black on "-") | 480 mm |
+| [CAN C, J2 to J3](cables.md#can-c-j2-to-j3) | CAN | the T board at J2 (its socket "CAN on") | the T board at J3 (its socket "CAN in") | 500 mm |
+| [CAN A, J2 to J3](cables.md#can-a-j2-to-j3) | CAN | J2 (its second CAN socket) | J3 (its first CAN socket) | 610 mm |
+| [safety line, J2 to J3](cables.md#safety-line-j2-to-j3) | safety line | J2 (its second safety socket) | J3 (its first safety socket) | 610 mm |
+
+In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+
+![What the colours mean](wire-colours.png)
+
+### Step 30
+
+The shoulder's two stop screws, M8 x 25, into the bare shoulder bracket from behind. Their ends stand 8 mm out in front.
+
+**Bag 30**
+
+- 2x M8 x 25: 8 N·m, thread glue on its end: less than every other M8, as a hit bends these two the most.
+
+![Step 30](30-the-shoulder-s-two-stop.png)
+
+*Seen from the front and the left.*
+
+### Step 31
+
+The shoulder bracket onto the base joint, fourteen screws. The shoulder joint will lie over them. Four stand under the upright, two of them with only 89 mm above their heads: the low torque wrench with its short 2.5 mm bit for those four; the driver for the other ten.
+
+**Bag 31**
+
+- 14x M3 x 25: 2 N·m, thread glue on its end.
+
+Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint).
+
+![Step 31](31-the-shoulder-bracket-onto-the.png)
+
+*Seen from the front and the right.*
+
+### Step 32
+
+The printed saddle: first two ties through its slots, still open, one head on each side, where the block is cut wider. Lift the wires, and set it down into the foot's slot beside them. They bend over its nose into its groove, the two thick ones side by side on the outside of the bend, the thin ones under them. Both ties, the pull test. Then the strap over it, two M3 x 10, which only presses the saddle down. The wires go out behind over the foot, where they hang until the joint is in. The shoulder cameras' two fours go no further: they stay coiled beside the foot, without plugs, until the cameras are on. Once the shoulder joint is in, nobody gets to strap or ties.
+
+**Bag 32**
+
+- 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+Mind: [At its zero](rules.md#at-its-zero), [Before it is hidden](rules.md#before-it-is-hidden).
+
+![Step 32](32-the-printed-saddle-first-two.png)
+
+*Seen from the front and the right.*
+
+### Step 33
+
+- **earth, to the upper arm**, earth, drawn green: from the earth lug on the shoulder bracket to the earth lug on the upper arm, on through the shoulder joint.
+- **J2's CAN reference**, CAN reference, drawn black: from J2 (its first CAN socket) to the earth lug on the shoulder bracket.
+
+Plugged in now, laid before:
+
+- **earth, to the shoulder bracket** into the earth lug on the shoulder bracket; its other end is at the earth lug on the base plate.
+
+The earth lug onto the rear edge of the shoulder bracket's foot. Its three wires are in its sleeve already.
+
+**Bag 33**
+
+- 1x M3 x 10: 0.45 N·m, thread glue on its end.
+
+Mind: [An earth lug](rules.md#an-earth-lug).
+
+![Step 33](33-the-earth-lug-onto-the.png)
+
+*Seen from the right.*
+
+### Step 34
+
+The shoulder joint into the upright from behind, screws from the front. Its CAN and safety sockets to the rear of the arm, its two power sockets on top: the screws fit the other ways too, and only this one is right.
+
+**Bag 34**
+
+- 12x M3 x 10: 2 N·m, thread glue on its end.
+
+Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint).
+
+![Step 34](34-the-shoulder-joint-into-the.png)
+
+*Seen from the front and the right.*
+
+### Step 35
+
+The elbow's stop screw, M8 x 40, into the upper arm from its outer face. Its head disappears in the recess, its end stands 18.5 mm out of the inner face.
+
+**Bag 35**
+
+- 1x M8 x 40: 12 N·m, thread glue on its end.
+
+![Step 35](35-the-elbow-s-stop-screw.png)
+
+*Seen from the front and the left.*
+
+### Step 36
+
+The two rings put aside go over the ends of the shoulder's stop screws, the mark of each towards the joint's axis, not glued yet. The upper arm onto the shoulder joint: its pad on the joint's output, each of its two keys between the two rings, screws from outside. The thick end of the turned plug through both bores centres the arm while they are tightened; then it comes out.
+
+**Bag 36**
+
+- 16x M3 x 25: 2 N·m, thread glue on its end.
+
+Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint).
+
+![Step 36](36-the-two-rings-put-aside.png)
+
+*Seen from the front and the left.*
+
+### Step 37
+
+Are both rings met together? The shoulder joint on the bench lead, its brake opened by command, somebody holding the arm. It is pushed gently by hand towards one end of its travel, a strip of paper between each ring and its key, until one strip is held fast; a dummy joint has no brake to open. Now the steel strip, 0.5 mm thick, must not go in at the other ring. The same at the other end, where the front ring has the base close below: the strip with the bent end. If it goes in, the ring that was met first is turned on its screw, or another one taken: its screw comes out to the rear, the ring sideways out of the gap, and the screw goes back with new thread glue. When both ends are right, the brake shut and back to automatic, nothing saved; glue under both rings from the side, and the lead off. All of this again whenever the upper arm has been off.
+
+### Step 38
+
+- **tap to J2**, 48 V, drawn red: from the T board at J2 (red on "+", black on "-") to J2 (its first power socket).
+- **sensors and fan, shoulder**, other, drawn grey: from the two temperature sensors to the T board at J2 (its socket "fan, NTC").
+
+Plugged in now, laid before:
+
+- **CAN A, J1 to J2** into J2 (its first CAN socket); its other end is at J1.
+- **safety line, J1 to J2** into J2 (its first safety socket); its other end is at J1.
+- **J2's CAN reference** into J2 (its first CAN socket); its other end is at the earth lug on the shoulder bracket.
+
+J2's first sockets, and its tap. The tap's lugs hang free until the T board is there. J2's second power socket gets an empty plug, as its pins are live.
+
+With our own boards a temperature sensor first, glued to the shoulder bracket beside the joint: the plugs hide the place.
+
+Mind: [Power plugs](rules.md#power-plugs), [Temperature sensors](rules.md#temperature-sensors).
+
+![Step 38](38-j2-s-first-sockets-and.png)
+
+*Seen from the rear and the right.*
+
+### Step 39
+
+- **trunk, J2 to J3**, 48 V, drawn red: from the T board at J2 (red on "+", black on "-") to the T board at J3 (red on "+ in", black on "-"), on through the shoulder joint.
+- **CAN C, J2 to J3**, CAN, drawn yellow: from the T board at J2 (its socket "CAN on") to the T board at J3 (its socket "CAN in"), on through the shoulder joint.
+- **CAN A, J2 to J3**, CAN, drawn yellow: from J2 (its second CAN socket) to J3 (its first CAN socket), on through the shoulder joint.
+- **safety line, J2 to J3**, safety line, drawn purple: from J2 (its second safety socket) to J3 (its first safety socket), on through the shoulder joint.
+
+The pieces for the next stretch, to the elbow. CAN A and the safety line start at J2's second sockets. The trunk and CAN C start at the T board, which comes later: until then their lugs and their plug hang free behind the joint.
+
+Mind: [Measuring a cable](rules.md#measuring-a-cable), [Sleeves in a bore](rules.md#sleeves-in-a-bore).
+
+![Step 39](39-the-pieces-for-the-next.png)
+
+*Seen from the rear and the right.*
+
+### Step 40
+
+The hold behind the shoulder joint. The wires go over the foot and flat up the joint's back, side by side in one layer until they are past the T board's upper edge, about 186 mm above the bench: as a round bundle they do not fit between board and joint. Over them, from behind, the printed carrier with both wire clamps in it, one piece: three M3 x 10 into the foot's rear edge, without thread glue and gently, as only 1 mm of metal stands beside two of the threads. Its low wall keeps the wires against the joint, and a cable tie through the wall's two slots holds them there. The clamp at the bore is a fork, open at the top: the wires are laid in from above, those from J2's second plugs too, round and in with the others, and go through the joint and the arm; a second tie, through the slot below them and round the fork, closes it. The pull test there.
+
+Without our boards the T sits on the carrier, with its tap.
+
+**Bag 40**
+
+- 3x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+Mind: [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.md#the-pull-test).
+
+![Step 40](40-the-hold-behind-the-shoulder.png)
+
+*Seen from the rear and the right.*
+
+### Step 41
+
+The camera yoke onto the rear edge of the shoulder bracket's foot: two screws, the key along the foot between the yoke's arms. Later the T board's plugs hide one of them.
+
+**Bag 41**
+
+- 2x M3 x 10: how tight, and whether with thread glue, is not settled yet: the yoke is on hold, and only 1 mm of metal stands beside two threads of that edge.
+
+![Step 41](41-the-camera-yoke-onto-the.png)
+
+*Seen from the rear and the right.*
+
+### Step 42
+
+
+Plugged in now, laid before:
+
+- **trunk, J1 to J2** into the T board at J2 (red on "+ in", black on "-"); its other end is at the T board at J1.
+- **CAN C, J1 to J2** into the T board at J2 (its socket "CAN in"); its other end is at the T board at J1.
+- **tap to J2** into the T board at J2 (red on "+", black on "-"); its other end is at J2.
+- **sensors and fan, shoulder** into the T board at J2 (its socket "fan, NTC"); its other end is at the two temperature sensors.
+- **trunk, J2 to J3** into the T board at J2 (red on "+", black on "-"); its other end is at the T board at J3.
+- **CAN C, J2 to J3** into the T board at J2 (its socket "CAN on"); its other end is at the T board at J3.
+
+With our own boards: the shoulder's T board onto its carrier from behind, its parts to the rear, its plugs down, the 48 V lugs on top beside the bore. Two M3 x 10, which cut their own thread into the plastic: no thread glue, and only until the board lies firm. A second temperature sensor stays in the air beside it. Not before the clamp at the bore is closed: the lugs' wires lie over it.
+
+**Bag 42**
+
+- 6x M3 x 6, ring lugs onto the terminals of the T boards and the forearm board: 0.45 N·m, thread glue on its end.
+- 2x M3 x 10, T boards at shoulder and elbow, into their printed carriers: by hand until the head sits, no thread glue: it sits in plastic, which gives, and which thread glue cracks.
+
+Mind: [The T board's lugs](rules.md#the-t-boards-lugs).
+
+![Step 42](42-with-our-own-boards-the.png)
+
+*Seen from the right. Some of what is there already is left out.*

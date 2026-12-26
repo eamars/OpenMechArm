@@ -1,0 +1,73 @@
+# Rules
+
+[All pages](README.md)
+
+What holds at every step. Each step names those it needs most.
+
+## Up and front
+
+Up, down, front and rear are as the arm stands in its zero pose: stretched out forward, over the two reference holes.
+
+## Faces at a joint
+
+Where one of our parts meets a joint, on its ring or on its output, both faces are wiped with alcohol right before they meet, every time: clean and dry, with no oil, no grease and no thread glue between them. At a hard stop friction alone keeps the joint in its seat, and with it its zero.
+
+## Screws into a joint
+
+Every screw that goes into a joint: class 12.9, medium thread glue on its end only, no more than stays in the thread, tightened crosswise in three rounds to 30 %, 60 % and all of its torque, 2 N·m for M3 (the joint maker's manual, 3.3). After the last round each head gets a dot of paint, and the dots are counted: every hole has its screw, as with one missing little is left in hand at a stop.
+
+## The step's own bag
+
+Each step's screws come out of that step's own bag (python CAD/fasteners.py kits). A screw one length too long stops at the end of the joint's thread before it clamps anything, and still feels tight; one too short holds by 2 or 3 mm. After the first round every head sits on its seat; where heads lie sunk in a recess, as on the wrist, a wrong one stands 1 mm higher than its neighbours.
+
+## Turning a joint
+
+A real joint turns only under power, its brake opened by command: with the power off the brake holds it where it is. While the arm is built, both are done with the joint maker's own program, one joint at a time through its service socket, as in the step of each joint's first power. The brake then stays open until it is told to shut: before J2's or J3's is opened the arm is propped or held, and nobody walks away. Each time it ends the same way: the brake shut (P01.11), then back to automatic (P01.10). NEVER SAVE while a brake is on manual: the joint would wake with its brake open each time the power comes on, and the arm would fall. The printed dummies of the trial build turn by hand.
+
+## At its zero
+
+Before the wires through a joint are clamped on its far side, the joint is turned to its zero, until its zero pin goes in: a real joint is driven there. For J4, J5 is first turned 45° aside.
+
+## Before it is hidden
+
+A step that says something will be hidden is the last chance: pull each wire by hand, and measure with a meter from the earth lug to the bare metal and to the joint's housing, before going on: well under 1 Ω.
+
+## The T board's lugs
+
+With our own boards, on each T board: no washer under its two screws, as one would come too near the camera's plug. Six ring lugs, each under an M3 x 6 with thread glue, never a longer one: its end already stands 0.7 mm out below the board, at 48 V. The plus that comes in goes to the terminal marked in; the other two plus are alike, and so are the three minus. No two of its plugs have the same number of pins.
+
+## Temperature sensors
+
+With our own boards, on each T board and the forearm board: of its two temperature sensors the nearer one has 100 mm of wire at most, from the glue to the plug. So the plug does not reach another board's socket; nobody would notice that swap.
+
+## Crimping a GH contact
+
+Strip 1.5 mm. The front wings close round the bare strands and carry the pull: pressed, they stand 0.50 to 0.54 mm high. The rear wings are pressed separately, and tighter than usual, as our wire is 0.05 mm thinner than the contact asks for: until they touch the insulation all round without cutting it. A good one has every strand inside the front wings, none cut off, and the insulation ends between the two pairs. A bad one is cut off and made anew, never pressed a second time: the wire is long enough for that. If a contact does not click into its housing, turn it over; do not force it, as it has a small tongue on one side only. The first three contacts go on scrap wire, and each has to hold 1 kg hanging from it, before one goes on a cable.
+
+## Measuring a cable
+
+Every cable made here is measured once both its ends are on, before they go in: the meter from each pin, lug or bare end to the one it belongs to. `python arm/cables.py list` names them all, pin by pin. If one end had to go in first, as before a bore, it comes out again for that. A swapped pair shows nowhere else before the power is on.
+
+## Twisting a pair
+
+A twisted pair, for CAN, the cameras' USB and the wrist camera's trigger: 6 turns in every 100 mm, 5 to 7 at any place, the same all along; snug here and loose there costs a camera part of its signal. Only the two wires of the pair, both cut 5 % longer than `python arm/wiring.py list` says. One end of both between the vice's soft jaws, the other in the chuck of the cordless drill, pulled just straight, and the drill turned slowly. Thin Teflon springs back: a short piece first shows how many turns more it takes. Then let go, and count along a ruler at both ends and in the middle. The two wires touch all along, with no loop, above all where they bend. Only now it is cut to its length, as twisting makes it about 1 % shorter. At a plug no more is untwisted than its contacts need.
+
+## Sleeves in a bore
+
+In each joint's bore the thin wires turn beside the 48 V and might rub through: there, and only there, each four of them wear a piece of thin Teflon sleeve, the safety line's four, the wrist camera's and each shoulder camera's. J1 takes four pieces, J2 to J5 two each, for safety line and wrist camera, J6 one, for the wrist camera. `python arm/wiring.py list` gives each one's length, 4 mm shorter than the way between the joint's two holds. Never longer: a hold that closes on a sleeve does not grip the wires in it. One piece is cut and tried first, with a camera's four, which need the most room: they have to slide through. Each lies in the middle, close to both holds. In the holds on both sides of each bore the wires lie bare. A camera's four are the USB pair, white and orange, twisted, through the holds too, with red and black beside it, not twisted in. The pieces go on before the second end gets its contacts, as crimped ones do not pass: all four wires at once on a thread, their ends tied to it one behind the other.
+
+## Gripping the wires
+
+Beside a joint's bore each wire is gripped, the thin ones too: one that turns on past its hold bends where it turns, and breaks long before its time. So the wires lie bare in the round groove of a printed hold, its ends rubbed smooth before, and two cable ties pull them into it; on wrist bracket 1, where there is no depth for that, they lie in a row on a tongue, under three ties. Each tie is pulled as hard as if 3 to 5 kg hung on its end; its head lies beside the wires, not on them, and what is left over is cut off flush. J2's two holds are a clamp and a fork. An arch over flat wires holds nothing, it only guides. All that goes through a bore goes through the hold behind it, from the hold's far side: also a wire that comes from the joint's own second plug, from a T or from an earth lug. It runs back beside the hold, round, and in with the others; straight from the plug into the bore nothing would hold it. `python arm/wiring.py list` counts its length that way.
+
+## Power plugs
+
+A power plug has no latch, neither at the joints nor at the gripper's motor. So its wire is held by a tie within 30 mm of it, or it shakes loose; the steps name each one. First the plug is pushed home, then the tie: snug, but not as hard as those in the holds, as most of these have nothing firm under the wires. Between tie and plug the wire stays a little slack. Then a gentle pull at the wire behind the tie: the plug must not move. J2 and J4 need none, their wires end less than 30 mm on, under the screws of the T board and of the forearm board.
+
+## The pull test
+
+At each hold on either side of a joint's bore, as soon as it is closed: every wire is pulled and turned gently by hand, one after the other. None may move in it. If one does, the ties are cut, or the hold is opened again, a turn of cloth tape goes round the wires there, and it is closed anew; on wrist bracket 1 only new ties, no tape, as J5 passes close over them. Teflon slowly gives way where it is pressed: after the first weeks the same test once more behind the elbow, behind J5, and on wrist bracket 1, where fingers and small pliers get to the ties with J5 turned 45°. There the test counts most: if a wire moves, a new tie goes on at once, with the wrist closed, pushed through under the tongue.
+
+## An earth lug
+
+An earth lug takes three wires in its sleeve: the earth wire that comes, the one that goes on, and a thin one from pin 3 of the CAN plug of the joint that is screwed to this link, J1's on the base plate. The thin ones are left out if the bench test finds a joint's housing joined to the power's minus.

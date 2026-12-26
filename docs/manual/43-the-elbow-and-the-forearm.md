@@ -1,0 +1,96 @@
+# The elbow and the forearm
+
+[All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
+
+## What to print
+
+| Part | Quantity | How |
+| --- | --- | --- |
+| Wire clamp in the forearm for the elbow and J4 | 1 | Printed lying on its side, no support. Two cable ties for the elbow's wires, two at the end of its arm for J4's |
+
+## Parts
+
+| Part | Quantity | How |
+| --- | --- | --- |
+| Joint motor, 80 mm, gear ratio 101, with brake | 1 | bought |
+| Polyurethane disc Ø70 x 20, hole Ø8, 80 Shore A | 1 | bought |
+| Forearm | 1 | CNC, 6061-T651, as machined |
+| Converter 48 to 24 V, 300 W half-brick | 1 | bought |
+| Converter's board: its large capacitors, and what keeps it off | 1 | own board |
+
+## Hardware
+
+| Name | Quantity |
+| --- | --- |
+| M3 x 10 socket head cap screw, class 12.9 | 12 |
+| M3 x 10 socket head cap screw | 2 |
+| M3 x 20 socket head cap screw, class 12.9 | 16 |
+| M3 x 20 socket head cap screw | 4 |
+| Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 2 |
+
+## Tools
+
+- Isopropanol, 250 ml or more, and lint-free cloth
+- Paint marker, fine tip, white or yellow
+- Hex keys 1.5 to 8 mm, long, ball end at one side
+- Thread glue, medium strength, 10 ml
+- Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
+
+## Cables
+
+| Cable | Signal | From | To | Cut to |
+| --- | --- | --- | --- | --- |
+| [48 V, to the converter](cables.md#48-v-to-the-converter) | 48 V | the forearm board (red on "+ converter", black on "- converter") | the converter board (red on "48 V +", black on "48 V 0") | measured in place |
+| [24 V, from the converter](cables.md#24-v-from-the-converter) | 24 V | the converter board (blue on "24 V +", white on "24 V 0", blue on "run") | the forearm board (its socket "converter 24 V") | measured in place |
+| [sensors and fan, forearm](cables.md#sensors-and-fan-forearm) | other | the two temperature sensors | the forearm board (its socket "fan, heat") | bought as it is |
+
+In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+
+![What the colours mean](wire-colours.png)
+
+### Step 43
+
+The elbow joint into the upper arm from outside, its sockets towards the forearm's end and about 40° down, as drawn. Screws from the inner face: the forearm will cover them.
+
+**Bag 43**
+
+- 12x M3 x 10: 2 N·m, thread glue on its end.
+
+Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint).
+
+![Step 43](43-the-elbow-joint-into-the.png)
+
+*Seen from the front and the left.*
+
+### Step 44
+
+The elbow's stop disc, 70 mm wide, over the end of its screw, glued to the arm. The forearm onto the elbow joint, centred by the plug's thin end; no wire goes through the elbow before that.
+
+**Bag 44**
+
+- 16x M3 x 20: 2 N·m, thread glue on its end.
+
+Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint).
+
+![Step 44](44-the-elbow-s-stop-disc.png)
+
+*Seen from the front and the right.*
+
+### Step 45
+
+- **48 V, to the converter**, 48 V, drawn red: from the forearm board (red on "+ converter", black on "- converter") to the converter board (red on "48 V +", black on "48 V 0").
+- **24 V, from the converter**, 24 V, drawn blue: from the converter board (blue on "24 V +", white on "24 V 0", blue on "run") to the forearm board (its socket "converter 24 V").
+- **sensors and fan, forearm**, other, drawn grey: from the two temperature sensors to the forearm board (its socket "fan, heat").
+
+On the forearm's bar, with our own boards first two temperature sensors glued to it, one at each end. Then the converter on its heat pad, its small board already on its pins, four screws without washers in that board's cut-out corners, dry for now: crosswise, all four to about half first, then to their full torque. The printed wire clamp, two M3 x 10, without thread glue: before it goes on, two ties through the slots at the end of its long arm, still open, their heads on the side away from the converter, as beside the converter none can be pushed through any more.
+
+**Bag 45**
+
+- 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+- 4x M3 x 20: 0.45 N·m, thread glue on its end: the first time dry, as the heat pad still gives; the thread glue goes on in the second round.
+
+Mind: [Temperature sensors](rules.md#temperature-sensors).
+
+![Step 45](45-on-the-forearm-s-bar.png)
+
+*Seen from the right.*

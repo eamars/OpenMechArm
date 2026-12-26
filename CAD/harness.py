@@ -101,10 +101,11 @@ def words(names, side):
     """One end of a cable in words: what it ends at, and where on it."""
     c = harness()[names[0]]
     thing, there = c["ends"][side], places(names, side)
-    goes = {}                                                               # where its wires part: which colour goes where
+    goes = {}                                                               # where its wires part: which colours go where
     for n in names:
         for w, colour in zip(harness()[n]["wires"], harness()[n]["colours"]):
-            goes.setdefault(re.sub(r"\.\d+$", "", w[side]) if thing != "power box" else w[side], colour)
+            goes.setdefault(re.sub(r"\.\d+$", "", w[side]) if thing != "power box" else w[side], {}).setdefault(colour)
+    goes = {p: " and ".join(filter(None, colours)) for p, colours in goes.items()}
     if thing == "power box":
         import cables
         label = next(x["labels"] for x in cables.load()["socket"] if x["name"] == "power box's terminals")
@@ -127,7 +128,7 @@ def words(names, side):
     if " camera" in thing:
         return "the camera", ""
     if thing.startswith("sensors and fan, "):
-        return "the two temperature sensors and the fan", ""
+        return "the two temperature sensors", ""
     return (thing if "'s " in thing else f"the {thing}"), ""
 
 
@@ -350,6 +351,10 @@ def lines(number):
     (all_, _, there), step, out = history(), order.steps()[number - 1], []
     links = linked()[number - 1]
     entries = [(tuple(e) if isinstance(e, list) else (e,), True) for e in step.get("cables", [])]
+    held = [tuple(e) if isinstance(e, list) else (e,) for e in step.get("holds", [])]       # laid before, and gripped here
+    if lost := [e[0] for e in held if e[0] not in all_ or all_[e[0]][0] >= number - 1]:
+        raise SystemExit(f"arm/order.toml, step {number}, holds: not laid before it: {', '.join(lost)}")
+    entries += [(e, True) for e in held]
     second = {n for group in pairs().values() for n in group[1:]}
     for n, (i, plugged) in all_.items():
         if i != number - 1 and number - 1 in plugged and n not in second:
@@ -374,7 +379,7 @@ def lines(number):
             open_ = when is None or when > number - 1
             state = f"through {joint}" if joint else ("waits" if owner(c["ends"][side]) in there[number - 1] else "later") if open_ else "here"
             told.append(dict(said=said, at=at, points=[p for p, _ in ends[side]], state=state, now=when == number - 1, thing=c["ends"][side]))
-        out.append(dict(names=names, title=title(names), colour=SHADE[c["drawn"]], laid=laid, strands=strands, ends=told))
+        out.append(dict(names=names, title=title(names), colour=SHADE[c["drawn"]], laid=laid, held=names in held, strands=strands, ends=told))
     return out
 
 

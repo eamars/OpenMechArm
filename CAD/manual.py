@@ -1,22 +1,19 @@
-"""The assembly manual, made from the order of assembly (arm/order.toml): the model for its pictures, the pictures' views, and the page.
+"""The assembly manual, made from the order of assembly (arm/order.toml): its pictures and its pages.
 
-  python CAD/manual.py model      writes what Fusion needs: the arm as it is drawn now in one STEP file, each thing under its name, and the list of views (out/making/manual)
-  (in Fusion)                     CAD/cam_fusion.py, run("pictures", "manual") until it says "finished", then run("close", "manual")
-  python CAD/manual.py page       labels the pictures and writes docs/manual/README.md with them. The text: arm/order.toml, what to buy and print: BOM.csv, the cables: arm/cables.toml
-  python CAD/manual.py draft      the same pages in out/making/draft, with pictures drawn by CAD/manual_draw.py in place of Fusion's
-  python CAD/manual.py ways       can each part be brought to its place past what is already there? With numbers behind it, only these steps
-  python CAD/manual.py check      can each part be brought to its place past what is already there, and are the pictures those of the arm as it is drawn now?
+  python CAD/manual.py page       draws the pictures (CAD/manual_draw.py), puts the screws' and the cables' labels on them and writes docs/manual. The text: arm/order.toml, what to buy and
+                                  print: BOM.csv, the cables: arm/cables.toml. Ten minutes the first time; afterwards only what has changed is drawn again
+  python CAD/manual.py ways       can each part be brought to its place past what is already there, is every cable laid and plugged in, and is docs/manual that of the arm as it is drawn now?
+                                  With numbers behind it, only the first, for these steps
 
 A picture shows what is there at a step, what the step adds in blue and drawn apart along the way it comes in (`way` in arm/order.toml), and its screws. The check moves
 each part along that same way, from 300 mm off to its place, past everything that is there by then, wires that are laid already too. The arm stands in its zero pose. What it
 does not see: hands and whether somebody can hold the part, how wires and ties come in, as they bend, and a joint's sockets, as a joint is a few plain cylinders here.
-
-Drawn and labelled by the two scripts in tools/.
 """
 
 from __future__ import annotations
 
 import hashlib
+import inspect
 import json
 import math
 import re
@@ -138,7 +135,7 @@ def records():
         put = dict(new)
         if drawn and "see" in step:                                         # its wires are drawn over the picture, in their colours; what a cable ends at stands in its place
             holds = tuple(harness.owner(e["thing"]) for x in drawn for e in x["ends"] if e["now"])
-            put = {n: np.zeros(3) if n.startswith(holds) or re.fullmatch(r"J\d plug, (?!cap|empty).*", n) else w for n, w in new.items() if not solids.bought_items.is_wire(n)}
+            put = {n: np.zeros(3) if n.startswith(holds) or order.like(n, step.get("still", [])) or re.fullmatch(r"J\d plug, (?!cap|empty).*", n) else w for n, w in new.items() if not solids.bought_items.is_wire(n)}
         blue = [n for n in (put | shows) if n != "bench top" and (unit or order.like(n, way) or n.startswith("screws"))]           # what a unit begins with comes to nothing
         out.append(dict(number=number, step=step, page=page_, section=section, lines=drawn, links=harness.linked()[number - 1], old=[n for n in dict.fromkeys(unit) if n not in bare], new=put | shows, blue=blue,
                         screws=held, adds=now, name=f"{number:02d}-" + "-".join("".join(c if c.isalnum() else " " for c in step["do"].lower()).split()[:5])))
@@ -164,7 +161,7 @@ RIM = 30                                # px: a cable that leaves the picture en
 ALONG = 8                               # what a mm of pointer over a cable costs, against one over anything else
 
 
-# ---------------------------------------------------------------- for Fusion
+# ---------------------------------------------------------------- the pictures
 
 def shapes_of(name):
     """A thing's solids where it is on the arm."""
@@ -203,15 +200,6 @@ def camera(p):
     return dict(direction=d.tolist(), up=z.tolist(), target_mm=(at[0] * right + at[1] * up).tolist(), extents=float(min(whole, near)) / 10)
 
 
-def views():
-    """What Fusion draws: for each picture what is shown, what is drawn apart and how far, what is blue, and the camera."""
-    named, out = lambda n: f"^arm:1+{as_named(n)}:1+", []
-    for p in pictures():
-        out.append(dict(name=p["name"], show=[named(n) for n in dict.fromkeys([*p["old"], *p["new"]])], explode=[dict(match=named(n), offset_mm=w.tolist()) for n, w in p["new"].items() if w.any()],
-                        highlight=[named(n) for n in p["blue"]], camera=camera(p)))
-    return out
-
-
 @lru_cache(maxsize=None)
 def outlines(name):
     return [outline(s) for s in shapes_of(name)]
@@ -236,30 +224,17 @@ def steady(x, step=.01):
     return np.floor(np.asarray(x, float) / step + .3217).astype(int).tolist()
 
 
-@lru_cache
+@lru_cache(maxsize=None)
+def seen(name):
+    """Changes with a picture's shapes and view, and with nothing else: not with the program that wrote a STEP file, the folder or the day."""
+    p = next(p for p in pictures() if p["name"] == name)
+    cam = camera(p)
+    return hashlib.md5(repr((steady(cam["direction"], .001), steady(cam["up"], .001), steady(cam["target_mm"], .1), steady(cam["extents"], .1), sorted(p["blue"]),
+                             [(n, steady(p["new"].get(n, np.zeros(3))), outlines(n)) for n in sorted({*p["old"], *p["new"]})])).encode()).hexdigest()
+
+
 def mark():
-    """Changes with every drawn shape that is in a picture and with every view, and with nothing else: not with the program that wrote the STEP file, the folder or the day."""
-    said = hashlib.md5()
-    for n in sorted({n for p in pictures() for n in [*p["old"], *p["new"]]}):
-        said.update(repr((n, outlines(n))).encode())
-    for v in views():
-        cam = v["camera"]
-        said.update(repr((v["name"], v["show"], v["highlight"], [(e["match"], steady(e["offset_mm"])) for e in v["explode"]],
-                          steady(cam["direction"], .001), steady(cam["up"], .001), steady(cam["target_mm"], .1), steady(cam["extents"], .1))).encode())
-    return said.hexdigest()
-
-
-def as_named(n):
-    """A thing's name in Fusion, which renames a printed part or board that is called as its own file is."""
-    return f"{n}, on the arm" if isinstance(things()[n], tuple) and things()[n][0] == n else n
-
-
-def model():
-    wanted, draw = {n for p in pictures() for n in [*p["old"], *p["new"]]}, things()
-    OUT.mkdir(parents=True, exist_ok=True)
-    write_steps.write(OUT / "arm.step", "arm", [(n, draw[n]) for n in sorted(wanted) if not isinstance(draw[n], tuple)], [(as_named(n), *draw[n]) for n in sorted(wanted) if isinstance(draw[n], tuple)])
-    (OUT / "views.json").write_text(json.dumps(dict(mark=mark(), size=SIZE, views=views()), indent=1), encoding="utf-8")
-    print(f"{len(wanted)} things, {len(views())} pictures: {(OUT / 'arm.step').stat().st_size / 1e6:.0f} MB")
+    return hashlib.md5(repr([(p["name"], seen(p["name"])) for p in pictures()]).encode()).hexdigest()
 
 
 # ---------------------------------------------------------------- the page
@@ -287,6 +262,9 @@ def labels(p, raw):
         return []
     img = Image.open(raw).convert("RGB")
     ink, draw, cam, out = ma.recolour(img), ImageDraw.Draw(img), json.loads((raw.parent / (raw.name + ".json")).read_text(encoding="utf-8")), []
+    for x in p["lines"]:                                                    # the cables come over the picture afterwards
+        for points, _ in x["strands"]:
+            ImageDraw.Draw(ink).line([tuple(ma.to_px(cam, q)) for q in points], fill=1, width=4 * LANE)
     groups = {}
     for n in p["screws"]:
         g = screws()[n]
@@ -365,8 +343,9 @@ def over(picture, p, cam):
         return count
 
     many = len(p["lines"])
-    orders = [[laid(x, (lane - (many - 1) / 2) * LANE) for x, lane in zip(p["lines"], lanes)] for lanes in permutations(range(many))]
-    best = [[ma.smooth([tuple(v) for v in q], 10) for q in strands] for strands in min(orders, key=crossings)]
+    lanes_ = permutations(range(many)) if many < 7 else [range(many)]        # nine at once: as the step lists them
+    orders = [[laid(x, (lane - (many - 1) / 2) * LANE) for x, lane in zip(p["lines"], lanes)] for lanes in lanes_]
+    best = [[ma.smooth([tuple(v) for v in q], 10) for q in strands] for strands in (min(orders, key=crossings) if len(orders) > 1 else orders[0])]
     fine, twice = Image.new("RGBA", (img.width * 2, img.height * 2)), lambda *v: tuple(2 * e for e in v)
     d = ImageDraw.Draw(fine)
 
@@ -427,6 +406,8 @@ def over(picture, p, cam):
     signs, groups = [], {}
     for x, side, tips in marks:                                             # ends that leave the picture as one bundle, or sit in one lug, have one label
         end = x["ends"][side]
+        if x.get("held"):
+            continue
         if x["laid"] or end["now"] and (x["title"], side) not in off:       # of a cable that was there before, only the end that is plugged now
             through = end["state"].startswith("through")
             if (x["title"], side) in off:
@@ -451,6 +432,11 @@ def over(picture, p, cam):
             rows += [(r, k < len(name), x["colour"], k == 0) for k, r in enumerate([*name, *more])]
         tips = sorted(m[2][0] for m in group)
         signs.append(dict(rows=rows) | (dict(tips=group[0][2]) if single or not through else dict(outer=(tips[0], tips[-1]))))
+    for name, said in p["step"].get("label", {}).items():                   # a thing's name, at its middle
+        middle = np.mean([corners(name).min(0), corners(name).max(0)], axis=0) + p["new"].get(name, np.zeros(3))
+        signs.append(dict(rows=[(r, True, None, k == 0) for k, r in enumerate(wrap(said, 26))], tips=[tuple(px(middle))]))
+        x, y = px(middle)
+        on.ellipse((x - AROUND / 2, y - AROUND / 2, x + AROUND / 2, y + AROUND / 2), fill=1)
     for g in signs:
         g["size"] = int(max(d.textlength(r, font=text) for r, *_ in g["rows"])) + 44, 34 * len(g["rows"]) + 20
         if "outer" in g:                                                    # its pointer starts at the outer ring that has the shorter way
@@ -552,95 +538,210 @@ def colour_key(to):
 def told(p):
     """The cables of a step in words, a line for each: what it lays, from where to where; then what goes into the sockets it is about."""
     out, there = [], lambda e: e["said"] + (f" ({e['at']})" if e["at"] else "")
+    held = [x for x in p["lines"] if x.get("held")]
+    if held:
+        out += [f"What lies in this hold, {len(held)} cables:", "", *(f"- **{x['title']}**, {harness.harness()[x['names'][0]]['signal']}, {harness.harness()[x['names'][0]]['drawn']}" for x in held)]
     for x in p["lines"]:
-        if x["laid"]:
+        if x["laid"] and not x.get("held"):
             c = harness.harness()[x["names"][0]]
             through = next((heading((e["state"], 1)) for e in x["ends"][1:] if e["state"].startswith("through")), "")
             out.append(f"- **{x['title']}**, {c['signal']}, drawn {c['drawn']}: from {there(x['ends'][0])} to {there(x['ends'][1])}{', ' + through if through else ''}.")
-    into = [(e, x, x["ends"][1 - i]) for x in p["lines"] if not x["laid"] for i, e in enumerate(x["ends"]) if e["now"]]
+    into = [(e, x, x["ends"][1 - i]) for x in p["lines"] if not x["laid"] and not x.get("held") for i, e in enumerate(x["ends"]) if e["now"]]
     if into:
         out += ["", "Plugged in now, laid before:", ""]
         out += [f"- **{x['title']}** into {there(e)}; its other end is at {o['said']}." for e, x, o in into]
     return out
 
 
-def cable(c):
-    """What a cable is made of: its ends, its pins with the colour of each wire, its lengths."""
-    import wiring
-    text, pins = wiring.load(), {}
-    turns = {w["name"]: w.get("turns") for w in text["line"]}
-
-    def one(name):
-        k = harness.harness()[name]
-        rows = [(what, colour, a, b) for (a, b), colour, what in zip(k["wires"], k["colours"], carried(name))]
-        return dict(ends=k["ends"], rows=rows, mm=k["mm"], turns=turns[k["line"]], kind=next(w["kind"] for w in text["line"] if w["name"] == k["line"]))
-
-    own = one(c["name"])
-    beside = one(c["with"]) if "with" in c else None
-    pins = {f"pin {i}": r[1] for i, r in enumerate(own["rows"], 1)} | ({"beside": beside["rows"][0][1], "with": beside["mm"]} if beside else {})
-    return own, beside, dict(cut=own["mm"], more=math.ceil(own["mm"] * 1.05 / 10) * 10, **pins)
-
-
-def carried(name):
-    """What each wire of a cable carries, in words."""
-    import cables
-    text, c = cables.load(), harness.harness()[name]
-    there = cables.places(text, cables.sorts(text, lambda *_: None))
-    return ["CAN reference" if c["signal"] == "CAN reference" else cables.pin(there, c["ends"][0], a)[2] for a, _ in c["wires"]]
-
-
-def cable_picture(c, to):
-    """Which pin goes to which: drawn as a plan, with the wires' colours. Below, each plug as the builder holds it: wires towards the eye, latch up."""
+def plug_picture(to):
+    """How the pins of a thin wire's plug are counted, drawn once: the plug as the builder holds it, wires towards the eye, latch up."""
     import manual_annotate as ma
     from PIL import Image, ImageDraw
-    own, beside, _ = cable(c)
-    img = Image.new("RGB", (1920, 960), ma.BG)
-    d, big, small, ink = ImageDraw.Draw(img), ma.font(38), ma.font(30), (45, 48, 52)
-    shade = harness.SHADE
-    rows = own["rows"] + (beside["rows"] if beside else [])
-    at = lambda pin: 210 + 110 * (int(pin.rsplit(".", 1)[1]) - 1)
-    most = max(int(x.rsplit(".", 1)[1]) for r in rows for x in r[2:] if "." in x)
-    for x, name, place in ((330, own["ends"][0], rows[0][2].split(".")[0]), (1500, own["ends"][1], rows[0][3].split(".")[0])):
-        d.rounded_rectangle((x, 160, x + 90, 210 + 110 * (most - 1) + 50), 12, outline=ink, width=4)
-        d.text((x + 45, 90), f"{name}: {place}", font=big, fill=ink, anchor="mm")
-        for k in range(most):
-            d.text((x + 45, 210 + 110 * k), str(k + 1), font=big, fill=ink, anchor="mm")
-    pair = [r for r in own["rows"]]
-    for i, (what, colour, a, b) in enumerate(pair):
-        y, z, mid = at(a), at(b), (at(pair[0][2]) + at(pair[-1][2])) / 2
-        points, half = [(420, y), (520, y)], (at(pair[-1][2]) - at(pair[0][2])) / 2
-        for t in np.linspace(0, 1, 400):
-            x = 520 + 880 * t
-            swing = half * math.cos(math.pi * 10 * t) * min(1, .35 + .65 * abs(2 * t - 1) ** 6) if own["turns"] else y - mid
-            points.append((x, mid + (-swing if y < mid else swing)))
-        d.line(points + [(1400, z), (1500, z)], fill=shade[colour], width=9, joint="curve")
-        d.text((300, y), f"{what}, {colour}", font=small, fill=ink, anchor="rm")
-        d.text((1610, z), f"{what}, {colour}", font=small, fill=ink, anchor="lm")
-    if beside:
-        what, colour, a, b = beside["rows"][0]
-        y = at(a)
-        d.line([(1500, y), (1180, y), (1180, y + 110)], fill=shade[colour], width=9, joint="curve")
-        d.text((1610, y), f"{what}, {colour}", font=small, fill=ink, anchor="lm")
-        d.text((1150, y + 110), f"to the {beside['ends'][1].split(',')[0]}, {beside['mm']} mm", font=small, fill=ink, anchor="rm")
-        d.text((300, y), "stays empty", font=small, fill=(156, 149, 158), anchor="rm")
-    d.text((960, 100), f"{own['mm']} mm" + (f", {own['turns']} turns in 100 mm" if own["turns"] else ""), font=big, fill=(45, 110, 200), anchor="mm")
-    for x, side in ((375, 2), (1545, 3)):               # the plug from behind: housing, latch, a hole for each contact, pin 1 on the left
-        colour, pitch = {int(r[side].rsplit(".", 1)[1]): r[1] for r in rows if "." in r[side] and (side == 3 or r in own["rows"])}, 90
-        if beside and side == 3:
-            colour |= {int(r[2].rsplit(".", 1)[1]): r[1] for r in beside["rows"]}
-        half = pitch * most / 2 + 25
-        d.rounded_rectangle((x - half, 730, x + half, 850), 8, outline=ink, width=4)
-        d.rounded_rectangle((x - half * .45, 700, x + half * .45, 730), 6, outline=ink, width=4)
-        for k in range(1, most + 1):
-            y0 = x + pitch * (k - (most + 1) / 2)
-            d.rectangle((y0 - 30, 755, y0 + 30, 825), outline=ink, width=3)
-            if k in colour:
-                d.ellipse((y0 - 22, 768, y0 + 22, 812), fill=shade[colour[k]])
-            d.text((y0, 885), str(k), font=small, fill=ink, anchor="mm")
-        d.text((x, 670), "latch", font=small, fill=(156, 149, 158), anchor="mm")
-    d.text((960, 775), "Each plug as you hold it:", font=small, fill=ink, anchor="mm")
-    d.text((960, 815), "wires towards you, latch up", font=small, fill=ink, anchor="mm")
+    img = Image.new("RGB", (1920, 420), ma.BG)
+    d, big, small, ink, pale = ImageDraw.Draw(img), ma.font(38), ma.font(30), (45, 48, 52), (156, 149, 158)
+    d.rounded_rectangle((560, 130, 1360, 290), 8, outline=ink, width=5)
+    d.rounded_rectangle((760, 90, 1160, 130), 6, outline=ink, width=5)
+    d.text((960, 60), "latch", font=small, fill=pale, anchor="mm")
+    for k in range(4):
+        x = 675 + 190 * k
+        d.rectangle((x - 50, 160, x + 50, 260), outline=ink, width=4)
+        d.ellipse((x - 30, 180, x + 30, 240), fill=(196, 199, 204), outline=ink, width=3)
+        d.text((x, 335), str(k + 1), font=big, fill=ink, anchor="mm")
+    d.text((960, 390), "wires towards you, latch up: pin 1 is on the left, whatever the number of pins", font=small, fill=ink, anchor="mm")
     img.save(to)
+
+
+# what stands at a cable's end: how that end is made. {n}: its pins, {at}: what it sits on
+ENDS = {"GH 1.25": "a contact on each wire, then into a {n}-pin GH housing, until each one clicks", "lug M3": "a ring lug on each wire", "XT30": "the power plug, soldered on, a shrink sleeve over each wire's cup",
+        "lug in metal": "bare. It is crimped into {at} together with that lug's other wires", "terminal": "bare. The ferrules come on inside the box, behind its gland", "soldered": "bare, stripped and tinned: it is soldered on there",
+        "Micro-Fit 3.0, wire to wire": "a {half} contact on each wire, then into the half of the latching 2 x 2 plug that takes {half} contacts", "ZH 1.5": "a contact on each wire, then into a {n}-pin ZH housing, the camera's own size",
+        "Mini-Fit 4.2": "a contact on each wire, then into a {n}-pin power housing of 4.2 mm", "pin strip, two rows": "a contact on each wire, then into the housing of 2 x 20",
+        "crimped": "as it comes, nothing to fit", **dict.fromkeys(("USB A", "USB C", "XT30(2+2)", "round 5.5 x 2.5", "round, not 5.5"), "its own plug stays on"), "bare pins": "a contact on each wire that fits a single pin"}
+LATE = {"GH 1.25", "Micro-Fit 3.0, wire to wire", "ZH 1.5", "Mini-Fit 4.2"}            # contacts pass a joint's bore, their housing does not
+SKUS = {("Micro-Fit 3.0, wire to wire", 4): "PLG-CAMERA", ("ZH 1.5", 4): "PLG-ZH-4", ("Mini-Fit 4.2", 6): "PLG-POWER-6", ("Mini-Fit 4.2", 4): "PLG-POWER-4", ("pin strip, two rows", 40): "PLG-JETSON", ("XT30", 2): "PLG-XT30-F"}
+
+
+@lru_cache
+def ends():
+    """Each wire's two ends as the data has them: {cable: [[(kind, pins, what a person reads there, what it carries, its place)], [...]]}."""
+    import cables
+    text = cables.load()
+    there = cables.places(text, cables.sorts(text, lambda *_: None))
+    out = {}
+    for name, c in harness.harness().items():
+        out[name] = [[], []]
+        for side, thing in enumerate(c["ends"]):
+            for w in c["wires"]:
+                place, number, what = cables.pin(there, thing, w[side])
+                _, kind, pins = there[thing][place]
+                plug, at = cables.reads(text, there, thing, w[side])
+                at = {"pin 1": "+", "pin 2": "-"}.get(at, at) if kind.startswith("XT30") else at
+                out[name][side].append((kind, len(pins), at, "CAN reference" if c["signal"] == "CAN reference" else what, (thing, place, number)))
+    return out
+
+
+@lru_cache
+def sleeves():
+    """The thin Teflon sleeves a cable wears: {cable: [(joint, mm)]}."""
+    import bought
+    import wiring
+    text, items, out = wiring.load(), bought.shapes(("boards", "wired camera")), {}
+    for w in wiring.lines(text, fitted=("boards", "wired camera")):
+        if w.get("kind") == "sleeve":
+            whose = {"sleeve over the safety line": "safety line", "wrist USB": "wrist camera's USB", "shoulder cameras'": "shoulder camera's USB"}
+            of = next(v for k, v in whose.items() if w["name"].startswith(k))
+            for joint, (_, _, mm) in zip(w["through"], wiring.pieces(w, text, items)):
+                for n in harness.harness():
+                    if n.startswith(of) and joint in passes(n):
+                        out.setdefault(n, []).append((joint, math.floor(mm) - 1))
+    return out
+
+
+def bought(name):
+    """Whether a cable comes with the thing it belongs to, or ready-made."""
+    c = harness.harness()[name]
+    return "line" not in c and "AWG" not in c.get("is", "") and "cut to" not in c.get("is", "") and not {e[0] for side in ends()[name] for e in side} & {"crimped"}
+
+
+def passes(name):
+    """The joints through whose bore a cable goes."""
+    links = [harness.LINKS.index(on) for way in harness.route(name) for _, on, _ in way]
+    return harness.LINKS[min(links) + 1:max(links) + 1] if links else ()
+
+
+def made():
+    """The cables in the order in which they are laid, each with those it shares a plug with at both ends: [(names, step, its ends in words, for each side whether its housing waits until it is through a bore)]."""
+    out, laid = [], harness.history()[0]
+    for p in records():
+        for x in p["lines"]:
+            if x["laid"] and not x.get("held"):
+                through, on = passes(x["names"][0]), {side for side in (0, 1) if x["ends"][side]["state"].startswith("through")}
+                if through and on and f"through {through[0]}" not in {x["ends"][side]["state"] for side in on} and f"through {through[-1]}" not in {x["ends"][side]["state"] for side in on}:
+                    on = {0, 1}
+                out.append((x["names"], p["number"], [e["said"] for e in x["ends"]], (on or {1}) if through else set()))
+    for n in harness.harness():
+        if n not in laid and n.startswith(("bench lead", "service lead")):
+            out.insert(0, ((n,), 3, [harness.words([n], side)[0] for side in (0, 1)], set()))
+    return out
+
+
+def recipe(names, number, said, late):
+    """How one cable is made: a table of its wires, pin by pin, and the steps."""
+    import wiring
+    all_, lines = harness.harness(), {w["name"]: w for w in wiring.load()["line"]}
+    c, line = all_[names[0]], lines.get(all_[names[0]].get("line"), {})
+    rows = [(all_[n]["colours"][i] or "", a[3], a, b) for n in names for i, (a, b) in enumerate(zip(*ends()[n]))]
+    fan = [r for r in rows if r[1] in ("fan", "fan's return") and r[2][0] == "crimped"]       # none is fitted yet
+    rows = [r for r in rows if r not in fan]
+    kinds = [{r[2 + side][0] for r in rows} for side in (0, 1)]
+    out = [f"### {harness.title(names)}", "", f"Used in step {number}. " + (f"{line['kind']}, {c['mm']} mm." if c["mm"] else f"{c['is'][0].upper()}{c['is'][1:]}." if "is" in c else ""), ""]
+    extra = order._order()["made"].get(names[0], [])
+    if bought(names[0]):
+        return out + ([*(f"{i}. {t}." for i, t in enumerate(extra, 1)), ""] if extra else ["Nothing to make: it is bought as it is.", ""])
+    out += table([*(["Wire"] if any(r[0] for r in rows) else []), "Carries", *(f"At {t}" + (f", {at}" if (at := harness.words(names, side)[1]).startswith("its") else "") for side, t in enumerate(said))], [(*([r[0]] if any(q[0] for q in rows) else []), r[1], r[2][2], r[3][2]) for r in rows])
+    steps, many = [], lambda colours: " and ".join(filter(None, [", ".join(f"a{'n' * (q[0] == 'o')} {q}" for q in colours[:-1]), f"a{'n' * (colours[-1][0] == 'o')} {colours[-1]}"]))
+    steps += extra
+    for n in names:
+        k, own = all_[n], lines.get(all_[n].get("line"), {})
+        colours = list(dict.fromkeys(q for q in k["colours"] if q))
+        if own.get("turns"):
+            steps += [f"Cut {many(colours)} wire, {math.ceil(k['mm'] * 1.05 / 10) * 10} mm each: 5 % longer than they will be, as twisting takes some",
+                      f"[Twist the two together](rules.md#twisting-a-pair), {own['turns']} turns in every 100 mm, then cut the pair to {k['mm']} mm"]
+        elif k["mm"]:
+            steps.append(f"Cut {many(colours)} wire, {k['mm']} mm{' each' if len(colours) > 1 else ''}" + (f". {'They are' if len(colours) > 1 else 'It is'} not twisted in with the others" if n != names[0] else ""))
+        elif re.search(r"\d (m|mm)\b", k.get("is", "")):
+            pass
+        elif {q[0] for q in ends()[n][0]} != {"crimped"}:
+            steps.append("Cut its wires once both the things it joins are in their place: laid along their way, and 20 mm more")
+    if worn := [w for n in names[:1] for w in sleeves().get(n, [])]:
+        steps.append(f"Slide its [Teflon sleeve{'s' if len(worn) > 1 else ''}](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: " + ", ".join(f"{mm} mm for {j}'s bore" for j, mm in worn))
+    for side in (0, 1):
+        for kind in sorted(kinds[side]):
+            first = next(r[2 + side] for r in rows if r[2 + side][0] == kind)
+            how = ENDS[kind].format(n=first[1], at=said[side], half="socket" if first[4][1] == "in" else "pin")      # the side that brings the 5 V has the sockets: nothing bare is live
+            if side in late and kind in LATE:
+                how = how.replace(", then into", ". Not yet into", 1) + f": that comes once the wires are through {' and '.join(passes(names[0])) if len(passes(names[0])) < 3 else passes(names[0])[0] + ' to ' + passes(names[0])[-1]}"
+            elif side in late and kind.startswith("XT30"):
+                how = "not yet its power plug, which does not pass a bore: it is soldered on once the wires are through"
+            steps.append(f"At {said[side]}: {how}".replace("into a 8-", "into an 8-"))
+        shared = sorted({harness.title([m]) for m, (a, b) in ends().items() if m not in names and m in all_ and m in harness.history()[0] for q in (a, b) for e in q
+                         if e[0] in LATE and e[4][:2] in {r[2 + side][4][:2] for r in rows}})
+        if shared:
+            steps.append(f"The housing at {said[side]} also takes {' and '.join(shared)}: make them together")
+    if fan:
+        steps.append("The two pins for a fan stay empty, as none is fitted")
+    if c.get("forks"):
+        steps.append(f"Mind: {c['forks']}")
+    import bom
+    import cables
+    sort = cables.sorts(cables.load(), lambda *_: None)["t-board J1"][2]     # the plug with which CAN C comes in says at which joint the board is
+    for side, thing in enumerate(c["ends"]):
+        if thing.startswith("T board at ") and any(r[2 + side][4][1] == "J1" for r in rows):
+            ohm = dict(re.findall(r"(J\d)=(\d+)", re.sub(r"(\d+) at (J\d)", r"\2=\1", next(r["where it goes"] for r in bom.lines() if r["sku"] == "RES-WHICH"))))[thing[-2:]]
+            free = [k for k, what in enumerate(sort, 1) if what == "which joint"] + [k for k, what in enumerate(sort, 1) if what == "zero"]
+            steps.append(f"In that housing a resistor of {ohm} kΩ as well, a contact on each leg, between pins {free[0]} and {free[1]}: by it the board knows that it is the one at {thing[-2:]}")
+    steps.append("[Measure it](rules.md#measuring-a-cable), " + ("wire by wire, as the table says, and each wire against its neighbours, which has to stay open" if len(rows) > 1 else "from end to end"))
+    steps.append(f"Mark both ends with its name on a small flag of cloth tape: {harness.title(names)}")
+    return out + [*(f"{i}. {t}." for i, t in enumerate(steps, 1)), ""]
+
+
+def cable_chapter():
+    """How each cable is made, one after the other, in the order in which the steps lay them."""
+    import bom
+    list_, all_, all_made = {r["sku"]: r for r in bom.lines()}, order._order(), made()
+    out = ["# Cables", "", "[All pages](README.md) · [Rules](rules.md)", "", "All cables are made and measured before the arm is begun, except where an end has to wait: that is said at the cable. In the tables stands what is printed beside each place; "
+           "at a power plug + and - are moulded into it.", "", "![How the pins of a plug are counted](plug-pins.png)", "",
+           "**Plugs with two rows.** The latching 2 x 2 plugs of the cameras: 1 and 2 are one row, 3 and 4 the other. The second half is made while it is plugged into the first, each wire opposite the one with the same number, and a dot of paint on both marks where 1 is. "
+           "The housing of 2 x 20 for the Jetson counts across its two rows, 1 and 2 side by side, then 3 and 4: so 1 is the first of one row, 6, 8 and 10 the third, fourth and fifth of the other. A dot of paint marks 1 here too.", "",
+           "**A USB A plug** has its contacts 1 to 4 in a row: the two outer, longer ones are 5 V and zero, the two inner ones data. Which end is 1, the meter says: the plug in a USB charger, the bare wires at the other end kept apart, plus is 1.", ""]
+    housings, uses = set(), Counter()
+    pins = {kind: set() for kind in ("GH 1.25", "Mini-Fit 4.2", "lug in metal")}
+    for n in (n for names, *_ in all_made for n in names if not bought(n)):
+        for kind, many, _, what, place in (e for side in ends()[n] for e in side):
+            housings.add((kind, many, *place[:2]))
+            if kind in pins and not what.startswith("fan"):
+                pins[kind].add(place)
+            uses["PLG-LUG-TRUNK"] += kind == "lug M3"                       # two of them may lie under one screw
+    for kind, many, thing, place in housings:
+        if kind == "GH 1.25":
+            uses[f"PLG-GH-{many}"] += 1
+        elif (kind, many) in SKUS:
+            uses[SKUS[kind, many]] += .5 if kind.startswith("Micro") else 1
+    says = sum(thing.startswith("T board at ") and place == "J1" for _, _, thing, place in housings)      # each with a resistor on two contacts
+    uses.update({"PLG-GH-PIN": len(pins["GH 1.25"]) + 2 * says, "RES-WHICH": says, "PLG-POWER-PIN": len(pins["Mini-Fit 4.2"]), "PLG-LUG-TRUNK": len(pins["lug in metal"])})
+    worn = [mm for n in (n for names, *_ in all_made for n in names) for _, mm in sleeves().get(n, [])]
+    uses["WIR-SLEEVE"] = math.ceil(sum(worn) / 100) / 10
+    out += ["## Hardware", "", "The plugs and sleeves of these cables. The empty ones that only cover a socket are on the pages where they go in.", "",
+            *table(["Name", "Quantity"], [(list_[k]["what it is"], f"{n:g}" + (f" m, {len(worn)} pieces" if k == "WIR-SLEEVE" else "")) for k, n in sorted(uses.items())])]
+    tools = [t for r in ("Crimping a GH contact", "Twisting a pair", "Power plugs", "An earth lug", "Measuring a cable") for t in all_["rule_tools"].get(r, [])] + ["BLD-CRIMP-POWER", "BLD-CRIMP-SMALL", "BLD-CALLIPER", "BLD-TAPE", "BLD-MARKER"]
+    out += ["## Tools", "", *(f"- {list_[k]['what it is']}" for k in dict.fromkeys(tools)), "", rule(["Crimping a GH contact", "Twisting a pair", "Sleeves in a bore", "Measuring a cable"]), ""]
+    page_ = None
+    for names, number, said, late in all_made:
+        if records()[number - 1]["page"] != page_:
+            page_ = records()[number - 1]["page"]
+            out += [f"## {page_}", ""]
+        out += recipe(names, number, said, late)
+    return out
 
 
 def keep(new, to):
@@ -657,67 +758,79 @@ def table(head, rows):
     return ["| " + " | ".join(head) + " |", "|" + " --- |" * len(head), *("| " + " | ".join(str(c) for c in r) + " |" for r in rows), ""]
 
 
-def drawn_here(shown, folder):
-    """The pictures drawn by CAD/manual_draw.py: those again of which a shape or the view changed."""
-    import manual_draw
-    folder.mkdir(parents=True, exist_ok=True)
-    for p in shown:
-        to, cam = folder / (p["name"] + ".png"), camera(p)
-        key = hashlib.md5(repr((steady(cam["direction"], .001), steady(cam["target_mm"], .1), steady(cam["extents"], .1), sorted(p["blue"]), [(n, steady(p["new"].get(n, np.zeros(3))), outlines(n)) for n in [*p["old"], *p["new"]]])).encode()).hexdigest()
-        said = folder / (p["name"] + ".key")
-        if not to.is_file() or not said.is_file() or said.read_text(encoding="utf-8") != key:
-            manual_draw.draw(p, cam, SIZE, to)
-            said.write_text(key, encoding="utf-8")
-
-
-def page(draft=None):
-    """docs/manual: a page for each sub-assembly, the cables, the rules, and a front page. A draft has its pictures from CAD/manual_draw.py and goes to out/making/draft."""
+def draw_pictures():
+    """Every picture into docs/manual, with its labels. A picture is drawn again when a shape or its view has changed, its labels when their text, the cables' ways or this file's way of drawing has."""
     import manual_annotate
-    raw, to = (OUT / "drawn", solids.REPO / "out" / "making" / "draft") if draft else (OUT, DOCS)
-    if not draft and (not (OUT / "drawn.json").is_file() or json.loads((OUT / "drawn.json").read_text(encoding="utf-8")) != mark()):
-        raise SystemExit("the pictures are not those of the model as it is now: python CAD/manual.py model, then Fusion (the head of this file says how)")
-    to.mkdir(parents=True, exist_ok=True)
-    shown, ready = pictures(), OUT / "ready.png"
-    if draft:
-        drawn_here(shown, raw)
-    drawn = dict(size=SIZE, views=[dict(name=p["name"], camera=camera(p)) for p in shown]) if draft else json.loads((OUT / "views.json").read_text(encoding="utf-8"))
-    for p, v in zip(shown, drawn["views"]):
-        v["labels"] = p["labels"] = labels(p, raw / (p["name"] + ".png"))
-    (OUT / "labelled.json").write_text(json.dumps(drawn, indent=1), encoding="utf-8")
-    for p in shown:
-        manual_annotate.main(OUT / "labelled.json", p["name"], raw / (p["name"] + ".png"), ready)
-        if p["lines"]:
-            over(ready, p, json.loads((raw / (p["name"] + ".png.json")).read_text(encoding="utf-8")))
-        keep(ready, to / (p["name"] + ".png"))
+    import manual_draw
+    OUT.mkdir(parents=True, exist_ok=True)
+    DOCS.mkdir(parents=True, exist_ok=True)
+    how = hashlib.md5(b"".join(open(m.__file__, "rb").read() for m in (manual_annotate, manual_draw)) + "".join(inspect.getsource(f) for f in (over, clear_place, free_place, labels, heading)).encode()).hexdigest()
+    ready = OUT / "ready.png"
+    for p in pictures():
+        cam, plain, done, same = camera(p), OUT / (p["name"] + ".png"), OUT / (p["name"] + "-labelled.png"), OUT / (p["name"] + ".txt")
+        wires = [(x["title"], x["colour"], x["laid"], [(steady(q, .1), list(map(bool, w))) for q, w in x["strands"]], [(e["said"], e["at"], e["state"], e["now"]) for e in x["ends"]]) for x in p["lines"]]
+        tells = [seen(p["name"]), hashlib.md5((how + repr((wires, [(n, order.tight(n)) for n in p["screws"]], p["step"].get("turned"), p["step"].get("label")))).encode()).hexdigest()]
+        was = same.read_text(encoding="utf-8").split() if same.is_file() else []
+        if not plain.is_file() or was[:1] != tells[:1]:
+            manual_draw.draw(p, cam, SIZE, plain)
+            was = []
+        if not done.is_file() or was != tells:
+            view = dict(name=p["name"], camera=cam, labels=labels(p, plain))
+            p["labels"] = view["labels"]
+            (OUT / "labelled.json").write_text(json.dumps(dict(size=SIZE, views=[view]), indent=1), encoding="utf-8")
+            manual_annotate.main(OUT / "labelled.json", p["name"], plain, done)
+            if p["lines"] or "label" in p["step"]:
+                over(done, p, json.loads((OUT / (p["name"] + ".png.json")).read_text(encoding="utf-8")))
+            same.write_text("\n".join(tells), encoding="utf-8")
+        keep(done, DOCS / (p["name"] + ".png"))
     colour_key(ready)
-    keep(ready, to / "wire-colours.png")
+    keep(ready, DOCS / "wire-colours.png")
+    plug_picture(ready)
+    keep(ready, DOCS / "plug-pins.png")
 
+
+def texts():
+    """Every page of the manual: {its file: what it says}. A page for each sub-assembly, the cables, the rules, and a front page."""
     titles = list(dict.fromkeys(p["page"] for p in records()))
     each = {t: [p for p in records() if p["page"] == t] for t in titles}
     file = lambda t: f"{each[t][0]['number']:02d}-{anchor(t)}.md"
-    texts = {file(t): chapter(t, each[t]) for t in titles}
-    texts["cables.md"] = cable_chapter(to, ready)
-    texts["rules.md"] = ["# Rules", "", "[All pages](README.md)", "", "What holds at every step. Each step names those it needs most.", ""]
+    out = {file(t): chapter(t, each[t]) for t in titles} | {"cables.md": cable_chapter()}
+    out["rules.md"] = ["# Rules", "", "[All pages](README.md)", "", "What holds at every step. Each step names those it needs most.", ""]
     for n, t in order._order()["always"].items():
-        texts["rules.md"] += [f"## {n}", "", f"{order.words(t)}.", ""]
-    whole = next(p for p in reversed(shown) if p["page"] == titles[1])
-    texts["README.md"] = ["# OpenMechArm assembly manual", "", f"<!-- written by CAD/manual.py from arm/order.toml: change it there. Its pictures are of the model {mark()} -->", "",
-                          f"![The base with its joint]({whole['name']}.png)", "", *(f"{q}\n" for q in FRONT),
-                          *table(["Page", "Steps"], [(f"[{t}]({file(t)})", f"{each[t][0]['number']} to {each[t][-1]['number']}") for t in titles]),
-                          "- [Cables](cables.md): how each is made and measured, before the arm is begun", "- [Rules](rules.md): what holds at every step", ""]
-    every = "\n".join("\n".join(t) for t in texts.values())
-    for old in [*to.glob("*.png"), *to.glob("*.md")]:
+        out["rules.md"] += [f"## {n}", "", f"{order.words(t)}.", ""]
+    whole = next(p for p in reversed(pictures()) if p["page"] == titles[1])
+    out["README.md"] = ["# OpenMechArm assembly manual", "", f"<!-- written by CAD/manual.py from arm/order.toml: change it there. Its pictures are of the model {mark()} -->", "",
+                        f"![The base with its joint]({whole['name']}.png)", "", *(f"{q}\n" for q in FRONT),
+                        *table(["Page", "Steps"], [(f"[{t}]({file(t)})", f"{each[t][0]['number']} to {each[t][-1]['number']}") for t in titles]),
+                        "- [Cables](cables.md): how each is made and measured, before the arm is begun", "- [Rules](rules.md): what holds at every step", ""]
+    return {name: "\n".join(t).rstrip("\n") + "\n" for name, t in out.items()}
+
+
+def page():
+    """docs/manual, pictures and text."""
+    draw_pictures()
+    said = texts()
+    every = "\n".join(said.values())
+    for old in [*DOCS.glob("*.png"), *DOCS.glob("*.md")]:
         if f"({old.name})" not in every and old.name != "README.md":
             old.unlink()
-    for name, t in texts.items():
-        (to / name).write_text("\n".join(t).rstrip("\n") + "\n", encoding="utf-8")
-    print(f"{to.relative_to(solids.REPO).as_posix()}: {len(records())} steps on {len(titles)} pages, {len(shown)} pictures, {sum(f.stat().st_size for f in to.iterdir()) / 1e6:.1f} MB")
+    for name, t in said.items():
+        (DOCS / name).write_text(t, encoding="utf-8")
+    print(f"docs/manual: {len(records())} steps on {len(said)} pages, {len(pictures())} pictures, {sum(f.stat().st_size for f in DOCS.iterdir()) / 1e6:.1f} MB")
 
 
-FRONT = ["In the pictures, blue is what a step adds, drawn apart along the way it goes in. Grey is there already.",
+def stale():
+    """What of docs/manual is not what the data and the drawn arm give now."""
+    said = texts()
+    old = [n for n, t in said.items() if not (DOCS / n).is_file() or (DOCS / n).read_text(encoding="utf-8") != t]
+    old += [n for n in sorted(set(re.findall(r"\]\(([\w-]+\.png)\)", "\n".join(said.values())))) if not (DOCS / n).is_file()]
+    return [f"docs/manual is not that of the arm as it is now ({', '.join(old[:4])}{' ...' if len(old) > 4 else ''}): python CAD/manual.py page"] if old else []
+
+
+FRONT = ["In the pictures, blue is what a step adds, drawn apart along the way it goes in. What is there already is drawn in outline only.",
          "**The joints** are J1 at the base, J2 the shoulder, J3 the elbow, and J4, J5 and J6 in the wrist. J1 is the first from the bench. What a joint turns belongs to the next: J1 turns the shoulder bracket, J2 the upper arm, J3 the forearm, "
          "J4 wrist bracket 1, J5 wrist bracket 2, J6 the tool flange.",
-         "**Sides:** the arm looks to the front in its zero pose, stretched out forward. Left and right are the arm's own.",
+         "**Sides:** the arm looks to the front in its zero pose, stretched out forward. Left and right are the arm's own. The right is also called the open side, the left the upper arm's side. On the base plate the front edge is the one with two smooth 4 mm holes beside it.",
          "**The steps have one numbering** through all pages. Each step's screws lie ready in a bag with its number. Read a step to its end before you begin it, and first of all [the rules](rules.md).",
          "**Cables:** each kind of signal has its colour, in the pictures and, where it can be bought, on the wire."]
 WIRES = ("In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. "
@@ -753,6 +866,9 @@ def chapter(title, steps):
     parts = {sku: n for sku, n in parts.items() if n}                       # the hotend's tool is not on the parts list any more
     printed = {k: n for k, n in parts.items() if k.startswith("PRT")}
     parts.pop("BRD-TIE", None)                      # few of them are drawn: the steps count them
+    for sku in [k for k in parts if k.startswith("PLG")]:                   # a cable's own plugs come with it: the page on cables has them
+        parts[sku] = sum(1 for n in named[sku] if re.fullmatch(r"J\d plug, cap", n))
+    parts = {sku: n for sku, n in parts.items() if n}
     uses.update({k: n for k, n in parts.items() if k.startswith("PLG")})
     made = {k: n for k, n in parts.items() if k not in printed and k not in uses}
     out = [f"# {title}", "", "[All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)", ""]
@@ -764,13 +880,13 @@ def chapter(title, steps):
     if made:
         out += ["## Parts", "", *table(["Part", "Quantity", "How"], [(what, n, how) for (what, how), n in alike.items()])]
     if hard or uses:
-        out += ["## Hardware", "", *table(["Name", "Quantity"], [(f"{size} x {long} socket head cap screw" + (f", class {grade}" if grade != "any" else ""), n) for (size, long, grade), n in sorted(hard.items())] + [(line(k), n) for k, n in uses.items()])]
+        out += ["## Hardware", "", *table(["Name", "Quantity"], [(f"{size} x {long} socket head cap screw" + (f", class {grade}" if grade != "any" else ""), n) for (size, long, grade), n in sorted(hard.items())] + [(line(k), f"{n:g} m" if list_[k]["unit"] == "m" else n) for k, n in uses.items()])]
     if tools:
         out += ["## Tools", "", *(f"- {line(k)}" for k in dict.fromkeys(tools)), ""]
-    if laid := [n for p in steps for x in p["lines"] if x["laid"] for n in x["names"]]:
-        own = [harness.harness()[n] | dict(said=[harness.words([n], side) for side in (0, 1)]) for n in laid]
+    if laid := [n for p in steps for x in p["lines"] if x["laid"] for n in x["names"] if not x.get("held")]:
+        own = [harness.harness()[n] | dict(said=[harness.words([n], side) for side in (0, 1)], at=anchor(harness.title(next(x["names"] for p in steps for x in p["lines"] if x["laid"] and n in x["names"])))) for n in laid]
         out += ["## Cables", "", *table(["Cable", "Signal", "From", "To", "Cut to"],
-                [(k["name"], k["signal"], *(said + (f" ({at})" if at else "") for said, at in k["said"]), f"{k['mm']} mm" if k["mm"] else "measured in place") for k in own])]
+                [(f"[{k['name']}](cables.md#{k['at']})", k["signal"], *(said + (f" ({at})" if at else "") for said, at in k["said"]), f"{k['mm']} mm" if k["mm"] else m[1] if (m := re.search(r"cut to ([\d.]+ m)", k.get("is", ""))) else "bought as it is" if re.search(r"\bown\b", k.get("is", "")) else "measured in place") for k in own])]
     if any(p["lines"] for p in steps):
         out += [WIRES, "", "![What the colours mean](wire-colours.png)", ""]
     section = None
@@ -820,25 +936,6 @@ def bags():
 
 def rule(names):
     return "Mind: " + ", ".join(f"[{n}](rules.md#{anchor(n)})" for n in names) + "." if names else ""
-
-
-def cable_chapter(to, ready):
-    """How each cable is made, one after the other."""
-    import bom
-    list_, all_, out = {r["sku"]: r for r in bom.lines()}, order._order(), ["# Cables", "", "[All pages](README.md) · [Rules](rules.md)", ""]
-    uses, tools = Counter(), []
-    for c in all_["cable"]:
-        uses.update(c.get("uses", {}))
-        tools += c.get("tools", [])
-    out += ["## Hardware", "", *table(["Name", "Quantity"], [(list_[k]["what it is"], n) for k, n in uses.items()]), "## Tools", "", *(f"- {list_[k]['what it is']}" for k in dict.fromkeys(tools)), ""]
-    for c in all_["cable"]:
-        own, _, numbers_ = cable(c)
-        file = "cable-" + "-".join(re.sub(r"[^a-z0-9]+", " ", c["name"].lower()).split()) + ".png"
-        cable_picture(c, ready)
-        keep(ready, to / file)
-        out += [f"## {c['name']}", "", f"From the {own['ends'][0]} to {own['ends'][1]}, {own['kind']}.", "", f"![{c['name']}, pin by pin]({file})", "",
-                *(f"{i}. {order.words(t, **numbers_)}." for i, t in enumerate(c["do"], 1)), "", rule(c.get("mind")), ""]
-    return out
 
 
 def side(step):
@@ -908,7 +1005,7 @@ def bends(name):
     return solids.bought_items.is_wire(name) or name.startswith("cable tie") or ", wires" in name
 
 
-def check(only=(), pictures_too=True):
+def check(only=()):
     """Every part moved in along its way, past what is there then. A part without a way fails too, or a new one would be passed over. `only`: just these steps."""
     known, bad, done, open_ = tuple(fit.everything()[0]), [], 0, []
     units, drawn = {}, set(solids.parts())
@@ -934,10 +1031,9 @@ def check(only=(), pictures_too=True):
         unit += [m for n in comes for m in comes[n]] + [n for n in now if n not in comes]
     print(f"Brought to their place past what is there: {done} parts and units" + (f", {len(bad)} of them cannot" if bad else ", all free"))
     bad += [f"step {n}: no way written for it in arm/order.toml" for n in open_]
-    if pictures_too:
-        page_ = DOCS / "README.md"
-        if not page_.is_file() or mark() not in page_.read_text(encoding="utf-8"):
-            bad.append("docs/manual shows an older model: draw its pictures again (docs/making.md)")
+    if not only:
+        bad += stale()
+        bad += [] if harness.check() else ["not every cable is laid and plugged in"]
     for b in bad:
         print("FAIL ", b)
     print("Verdict:", "FAIL" if bad else "pass")
@@ -946,9 +1042,8 @@ def check(only=(), pictures_too=True):
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    what = sys.argv[1] if len(sys.argv) > 1 else "check"
-    ways = lambda: (0 if harness.check() else 1) | check([int(a) for a in sys.argv[2:] if a.isdigit()], pictures_too=False)
-    return dict(model=model, page=page, draft=lambda: page(draft=True), ways=ways, check=check)[what]() or 0
+    what = sys.argv[1] if len(sys.argv) > 1 else "ways"
+    return dict(page=page, ways=lambda: check([int(a) for a in sys.argv[2:] if a.isdigit()]))[what]() or 0
 
 
 if __name__ == "__main__":
