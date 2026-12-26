@@ -39,7 +39,7 @@ import harness
 import order
 import solids
 from dims import BENCH_TOP, SPRINGS
-from screws import HEAD_HIGH
+from screws import HEAD_HIGH, HOLDERS
 
 sys.path[:0] = [str(solids.CAD / "bought"), str(solids.REPO / "arm"), str(solids.REPO / "tools")]
 import placing
@@ -82,6 +82,7 @@ def screw(thread, head):
 @lru_cache
 def screws():
     """Every group of screws: name -> dict(what it holds or sits on, size, length, the way it goes in, its rods)."""
+    import room
     lengths = {key: (size, long) for size, long, _, _, _, _, key in fasteners.listed()}
     out = {}
     for g in fasteners.rods():
@@ -91,6 +92,14 @@ def screws():
     for name, (holds, group) in gripper()[1].items():
         rods = [r for at, into, long in group for r in ((at, at + long * into, 3.0), (at, at - 3.0 * into, 5.5))]
         out[name] = dict(name=name, part=holds, holds=holds, rods=rods, size="M3", long=group[0][2], into=group[0][1])
+    for name, places in room.holder_screws().items():
+        if name == "camera heads to their posts":                           # drawn when the cameras' page is made again, with its cables
+            continue
+        ways = {tuple(np.round(into)): [at for at, w in places if w @ into > .9] for _, into in places}
+        for into, group in ways.items():                                    # those from above and those from below are drawn apart each on their own side
+            into, long = np.array(into), HOLDERS[name][0]
+            whole = name if len(ways) == 1 else f"{name}, {'from above' if into[2] < 0 else 'from below'}"
+            out[whole] = dict(name=whole, part=None, holds=None, rods=[r for at in group for r in ((at, at + long * into, 8.0), (at, at - 8.0 * into, 13.0))], size="M8", long=long, into=into)
     return out
 
 
@@ -157,7 +166,7 @@ def records():
             new |= dict.fromkeys(units.pop(t), way.get(t, np.zeros(3)))
         now = order._names(step, known)
         new |= {n: way.get(order.like(n, way), np.zeros(3)) for n in now if n in draw}
-        held = [n for n, g in screws().items() if n in step.get("screws", []) or g["holds"] in now and g["holds"] is not None]
+        held = [n for n, g in screws().items() if n.removesuffix(", from above").removesuffix(", from below") in step.get("screws", []) or g["holds"] in now and g["holds"] is not None]
         for n in held:                                                      # outside whatever comes from the same side
             g, back = screws()[n], -screws()[n]["into"]
             if k := order.like(f"screws, {n}", way):
