@@ -78,7 +78,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `sim/job_check.py` | a small print through the whole chain, from the slicer to the simulated joints, with computer, board and a joint failing on the way |
 | `CAD/cam.py check` | cuts each milled part in a simulation, along the tool paths that `CAD/cam_fusion.py` makes in Autodesk Fusion. The paths are not kept in git |
 | `CAD/sheet.py` | writes a page for a part on how it is best made: for a milled one the block, the clampings and the tools, for a printed one how it lies and what needs support. After the check above |
-| `CAD/manual.py` | writes the [assembly manual](docs/manual/README.md) from the order of assembly, draws its pictures, and checks that each part gets to its place past what is already there, that every cable is laid and plugged in, and that the manual is that of the arm as drawn |
+| `CAD/manual.py` | writes the [assembly manual](docs/manual/README.md) from the order of assembly, draws its pictures, and checks that each part gets to its place past what is already there and that every cable is laid and plugged in. `CAD/manual.py current` says whether the manual is still that of the arm as drawn |
 | `CAD/trials/plant.py` | plants one mistake after another in a copy and says which of them the checks do not notice. For when a check was changed |
 | `arm/bom.py` | is the bill of materials complete, and what in it is not chosen yet |
 | `arm/wiring.py list` | the wires to cut |
@@ -99,7 +99,7 @@ A check fails while a board or a part is drawn but not yet fitted into the arm, 
 | [`Software/`](Software/) | what runs on the arm's computer: [`planner.py`](Software/planner.py) makes paths and tries each one against everything it could touch, [`job.py`](Software/job.py) carries a job to its end, [`change.py`](Software/change.py) changes the tool, [`by_hand.py`](Software/by_hand.py) lets a person set the arm up and turn one joint at a time, [`serve.py`](Software/serve.py) offers the same over HTTP, to programs and AI agents with [a guide](Software/guide.md) and to a person as [a page](Software/page.html), [`link.py`](Software/link.py) speaks to the control board |
 | [`Hardware/vendor/`](Hardware/vendor/README.md) | EYOU's own files for the joints: models, drawings, manuals, CAN library and firmware |
 | [`Hardware/boards/`](Hardware/boards/) | the arm's own circuit boards as KiCad projects, one folder a board: the control board behind the arm, the T board that stands at each of the three big joints, the forearm board, the small board on the 48 to 24 V converter, the two halves of the tool mount's contacts, the gripper's and the hotend's board, and the light piece for the skin. With them their check: KiCad's rules, simulations of the circuit, and whether a board fits the room the arm keeps for it |
-| [`tools/`](tools/) | the two scripts that draw and label the pictures of the assembly manual, taken from the OpenTrickler project |
+| [`tools/`](tools/) | the script and the font that put the labels on the assembly manual's pictures, taken from the OpenTrickler project |
 | [`BOM.csv`](BOM.csv) | what to buy, print and have made, one line for each part, as far as the design is settled |
 | [`docs/`](docs/) | why the arm is the way it is, one page per subject |
 
