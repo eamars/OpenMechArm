@@ -28,6 +28,20 @@ The computer, the set of boards, the cameras and where control and power are kep
 - **The board that drives a 115 W heater must switch at least 6 A, better 10.** The common BTT EBB36 gives 4.
 - **In a short the supply does not switch off.** It keeps giving 16.5 to 19.6 A until the fuse blows, a minute and a half at worst. Every wire stands that.
 
+### Pin 3 of a joint's CAN socket
+
+**It is the joint's metal shell,** by EYOU's user manual: "Metal Shell Ground" (page 43), a "low-impedance" way out for interference and static (page 77). So from pin 3 to bare metal it has to beep. What to do when it does not, no paper of theirs says.
+
+**The arm does not need it for CAN.** The lines have their zero on the 48 V return: the control board gets it with the power box's signals, each joint with its 48 V. That a joint's CAN part hangs on that return inside is what we assume; no paper says it. The thin wire from pin 3 to the earth lug only gives the shell a second way to earth, beside the screws that hold the joint.
+
+| Pin 3 to bare metal | Pin 3, or the metal, to the power's minus | What to do |
+|---|---|---|
+| beeps | silent | as planned, with the thin wire |
+| silent | silent | Again, on the other CAN socket and on another spot, scraped bare: anodised metal does not conduct. Still silent, and the other joints are the same: build it in, with the thin wire, and write it down. Only this one is silent: put it aside and ask EYOU, as something inside it is not as in the others |
+| either | beeps | no thin wire at any joint: a broken trunk would send its current through it |
+
+Between pin 3 and the power's **plus** it never beeps. If it does, that joint gets no power and EYOU is asked.
+
 ### The power box
 
 ![The circuit of the power box](pictures/power-box.svg)
