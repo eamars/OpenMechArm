@@ -576,9 +576,11 @@ Used in step 23. The end with the USB A plug of the cable that comes with the ca
 3. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 4. Mark both ends with its name on a small flag of cloth tape: shoulder camera's lead, upper arm's side.
 
+## The shoulder and the upper arm
+
 ### tap to J1
 
-Used in step 28. 16 AWG soft, 150 mm.
+Used in step 31. 16 AWG soft, 150 mm.
 
 | Wire | Carries | At the T board at J1 | At J1, its first power socket |
 | --- | --- | --- | --- |
@@ -593,7 +595,7 @@ Used in step 28. 16 AWG soft, 150 mm.
 
 ### sensors and fan, base
 
-Used in step 28. The sensors' and the fan's own wires. The first sensor is the one in the air beside the board, the second the one on the base top, beside the joint.
+Used in step 31. The sensors' and the fan's own wires. The first sensor is the one in the air beside the board, the second the one on the base top, beside the joint.
 
 | Carries | At the two temperature sensors | At the T board at J1, its socket "fan, NTC" |
 | --- | --- | --- |
@@ -608,8 +610,6 @@ Used in step 28. The sensors' and the fan's own wires. The first sensor is the o
 4. The two pins for a fan stay empty, as none is fitted.
 5. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 6. Mark both ends with its name on a small flag of cloth tape: sensors and fan, base.
-
-## The shoulder and the upper arm
 
 ### earth, to the upper arm
 

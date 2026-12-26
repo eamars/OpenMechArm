@@ -51,7 +51,6 @@
 | USB 2.0 cable, A to C, 0.3 to 0.5 m, its 5 V wire cut | 1 |
 | UPS, 1350 VA / 810 W, true sine, USB | 1 |
 | Temperature sensor NTC 100 kΩ (B 3950), 1 %, small bead on two wires, 0.3 m | 2 |
-| Power plug, two pins | 1 |
 
 ## Tools
 
@@ -70,10 +69,6 @@
 - Isopropanol, 250 ml or more, and lint-free cloth
 - Paint marker, fine tip, white or yellow
 - Epoxy for metal, two parts, holds at 100 °C
-- Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm
-- Solder with flux core, 0.8 mm, 100 g
-- Heat-shrink sleeve, Ø2 to 6, mixed
-- Hot-air gun
 - Calliper 150 mm, reads 0.01 mm
 - Files, flat and half-round, second cut
 
@@ -111,8 +106,6 @@
 | [wrist camera's lead](cables.md#wrist-cameras-lead) | USB | the Jetson | its plug behind the base | 0.3 m |
 | [shoulder camera's lead, open side](cables.md#shoulder-cameras-lead-open-side) | USB | the Jetson | its plug behind the base | 0.3 m |
 | [shoulder camera's lead, upper arm's side](cables.md#shoulder-cameras-lead-upper-arms-side) | USB | the USB hub | its plug behind the base | 0.6 m |
-| [tap to J1](cables.md#tap-to-j1) | 48 V | the T board at J1 (red on "+", black on "-") | J1 (its first power socket) | 150 mm |
-| [sensors and fan, base](cables.md#sensors-and-fan-base) | other | the two temperature sensors | the T board at J1 (its socket "fan, NTC") | bought as it is |
 
 In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. The lines are a map, not a measure: they show between which places a cable runs and round which side, side by side where they lie in one bundle, not in which order. Where a line is dashed, the cable is hidden there, behind or inside what is drawn. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
 
@@ -449,23 +442,8 @@ Mind: [Sleeves in a bore](rules.md#sleeves-in-a-bore).
 
 ### Step 28
 
-- **tap to J1**, 48 V, drawn red: from the T board at J1 (red on "+", black on "-") to J1 (its first power socket).
-- **sensors and fan, base**, other, not drawn: from the two temperature sensors to the T board at J1 (its socket "fan, NTC").
-
-J1's 48 V: its tap from the T board, its two lugs under the last two M3 x 6 of that bag, into J1's first power socket, the one nearer the rear. The plug's wire lies on the ear of the clamp in the base plate, and the tie that waits there closes round both, from outside. J1's second power socket gets an empty plug, as its pins are live.
-
-With our own boards the 6-pin plug with the two temperature sensors goes into the T board from the front, between the posts: one of them is glued beside the joint already, the other, on its short wire, stays in the air beside the board. The plug's two pins for a fan stay empty, as none is fitted.
-
-Mind: [Power plugs](rules.md#power-plugs), [Temperature sensors](rules.md#temperature-sensors).
-
-![Step 28](28-j1-s-48-v-its.png)
-
-*Seen from the front and the right. Some of what is there already is left out.*
-
-### Step 29
-
 All six stop rings of the pack are measured first, though only one goes on here: the outside, and the wall where it is thickest and thinnest. The two most alike are put aside for the shoulder, the thickest place marked on each. One of the others goes over the end of the base's stop screw and is glued to the plate with epoxy, both faces roughened with the file and wiped.
 
-![Step 29](29-all-six-stop-rings-of.png)
+![Step 28](28-all-six-stop-rings-of.png)
 
 *Seen from the front and the right.*

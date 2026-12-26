@@ -33,7 +33,7 @@
 | M8 x 40 socket head cap screw, class 12.9 | 1 |
 | Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 4 |
 | Temperature sensor NTC 100 kΩ (B 3950), 1 %, small bead on two wires, 0.3 m | 2 |
-| Power plug, two pins | 1 |
+| Power plug, two pins | 2 |
 
 ## Tools
 
@@ -43,14 +43,16 @@
 - Low torque wrench, 2 to 12 N·m or wider, its head no more than 30 mm wide, with a 6 mm hex bit, and a 2.5 bit that stands 35 to 40 mm out of the head
 - Isopropanol, 250 ml or more, and lint-free cloth
 - Paint marker, fine tip, white or yellow
-- Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
 - Zero pin Ø4 x 60, needle roller, bearing steel
-- Multimeter with a beeper, for 230 V mains (CAT II or better)
-- Crimping tool for ring lugs of 0.5 to 1.5 mm²
+- USB serial adapter, its signals at 3.3 V and switchable to 5 V, with TX, RX and GND on pins
+- USB isolator, full speed (12 Mbit/s), that feeds 5 V and 200 mA or more to what hangs behind it
+- Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
 - Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm
 - Solder with flux core, 0.8 mm, 100 g
 - Heat-shrink sleeve, Ø2 to 6, mixed
 - Hot-air gun
+- Multimeter with a beeper, for 230 V mains (CAT II or better)
+- Crimping tool for ring lugs of 0.5 to 1.5 mm²
 - Wire stripper for 0.08 to 2.5 mm², and a side cutter
 - Cloth tape for wire looms, polyester, 9 to 19 mm wide, for 125 °C or more
 
@@ -58,6 +60,8 @@
 
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
+| [tap to J1](cables.md#tap-to-j1) | 48 V | the T board at J1 (red on "+", black on "-") | J1 (its first power socket) | 150 mm |
+| [sensors and fan, base](cables.md#sensors-and-fan-base) | other | the two temperature sensors | the T board at J1 (its socket "fan, NTC") | bought as it is |
 | [earth, to the upper arm](cables.md#earth-to-the-upper-arm) | earth | the earth lug on the shoulder bracket | the earth lug on the upper arm | 390 mm |
 | [J2's CAN reference](cables.md#j2s-can-reference) | CAN reference | J2 (its first CAN socket) | the earth lug on the shoulder bracket | 180 mm |
 | [tap to J2](cables.md#tap-to-j2) | 48 V | the T board at J2 (red on "+", black on "-") | J2 (its first power socket) | 130 mm |
@@ -71,31 +75,46 @@ In the pictures each cable is a line in the colour of its signal, from a dot to 
 
 ![What the colours mean](wire-colours.png)
 
-### Step 30
+### Step 29
 
 The shoulder's two stop screws, M8 x 25, into the bare shoulder bracket from behind, its foot in the vice between soft jaws. Their ends stand 8 mm out in front.
 
-**Bag 30**
+**Bag 29**
 
 - 2x M8 x 25: 8 N·m, thread glue on its end: less than every other M8, as a hit bends these two the most.
 
-![Step 30](30-the-shoulder-s-two-stop.png)
+![Step 29](29-the-shoulder-s-two-stop.png)
 
 *Seen from the front and the left.*
 
-### Step 31
+### Step 30
 
-The shoulder bracket onto the base joint, fourteen screws. The shoulder joint will lie over them. Four stand under the upright, two of them with only 89 mm above their heads: the low torque wrench with its short 2.5 mm bit for those four; the driver for the other ten.
+The shoulder bracket onto the base joint, fourteen screws. The shoulder joint will lie over them. Four stand under the upright, two of them with only 89 mm above their heads: the low torque wrench with its short 2.5 mm bit for those four; the driver for the other ten. Now the base joint to its zero, before its own 48 V plug is on, so that nothing else on the arm is live. The bench lead's safety plug goes into J1's first safety socket, for which the plug of the line from the power box comes out meanwhile; its power plug into J1's first power socket, with the empty plug on the second; the service lead into the service socket, whose empty plug is off meanwhile. The zero pin goes in from above, through the bracket's foot into the top plate. Then the power off, the leads out, and the two plugs back where they were.
 
-**Bag 31**
+**Bag 30**
 
 - 14x M3 x 25: 2 N·m, thread glue on its end.
 
-Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint).
+Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint), [At its zero](rules.md#at-its-zero), [Turning a joint](rules.md#turning-a-joint).
 
-![Step 31](31-the-shoulder-bracket-onto-the.png)
+![Step 30](30-the-shoulder-bracket-onto-the.png)
 
 *Seen from the front and the right.*
+
+### Step 31
+
+- **tap to J1**, 48 V, drawn red: from the T board at J1 (red on "+", black on "-") to J1 (its first power socket).
+- **sensors and fan, base**, other, not drawn: from the two temperature sensors to the T board at J1 (its socket "fan, NTC").
+
+J1's 48 V: its tap from the T board, its two lugs under the last two M3 x 6 of that bag, into J1's first power socket, the one nearer the rear. The plug's wire lies on the ear of the clamp in the base plate, and the tie that waits there closes round both, from outside. J1's second power socket keeps its empty plug, as its pins are live from now on.
+
+With our own boards the 6-pin plug with the two temperature sensors goes into the T board from the front, between the posts: one of them is glued beside the joint already, the other, on its short wire, stays in the air beside the board. The plug's two pins for a fan stay empty, as none is fitted.
+
+Mind: [Power plugs](rules.md#power-plugs), [Temperature sensors](rules.md#temperature-sensors).
+
+![Step 31](31-j1-s-48-v-its.png)
+
+*Seen from the front and the right. Some of what is there already is left out.*
 
 ### Step 32
 
@@ -174,7 +193,9 @@ Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules
 
 ### Step 37
 
-Are both rings met together? The shoulder joint on the bench lead, its brake opened by command, somebody holding the arm. It is pushed gently by hand towards one end of its travel, a strip of paper between each ring and its key, until one strip is held fast; a dummy joint has no brake to open. Now the steel strip, 0.5 mm thick, must not go in at the other ring. The same at the other end, where the front ring has the base close below: the strip with the bent end. If it goes in, the ring that was met first is turned on its screw, or another one taken: its screw comes out to the rear, the ring sideways out of the gap, and the screw goes back with new thread glue. When both ends are right, the brake shut and back to automatic, nothing saved; glue under both rings from the side, and the lead off. All of this again whenever the upper arm has been off.
+Are both rings met together? The shoulder joint on the bench lead, its brake opened by command, somebody holding the arm. It is pushed gently by hand towards one end of its travel, a strip of paper between each ring and its key, until one strip is held fast; a dummy joint has no brake to open. Now the steel strip, 0.5 mm thick, must not go in at the other ring. The same at the other end, where the front ring has the base close below: the strip with the bent end. If it goes in, the ring that was met first is turned on its screw, or another one taken: its screw comes out to the rear, the ring sideways out of the gap, and the screw goes back with new thread glue. When both ends are right, glue under both rings from the side. Then the shoulder joint to its zero, while all its sockets are still free, somebody holding the arm, until the zero pin goes through shoulder bracket and upper arm; and the leads off. All of this again whenever the upper arm has been off.
+
+Mind: [At its zero](rules.md#at-its-zero), [Turning a joint](rules.md#turning-a-joint).
 
 ### Step 38
 
