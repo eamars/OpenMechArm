@@ -138,7 +138,12 @@
 "wrist camera's lead" = "wires, a camera's own cable, from the camera plugs, wrist"
 "shoulder camera's lead, open side" = "wires, a camera's own cable, from the camera plugs, shoulder, open side"
 "shoulder camera's lead, upper arm's side" = "wires, a camera's own cable, from the camera plugs, shoulder, upper arm's side"
-"wrist camera's USB, to the forearm" = "wires, thin, to the camera plugs, wrist"
+"wrist camera's USB, to the forearm" = ["wires, thin, to the camera plugs, wrist", "wires, thin, to the plug beside the forearm board"]
+"wrist camera's 5 V, to the forearm" = ["wires, thin, to the camera plugs, wrist", "wires, thin, to the plug beside the forearm board"]
+"wrist camera's USB" = "wires, thin, on from the plug beside the forearm board"
+"wrist camera's 5 V" = "wires, thin, on from the plug beside the forearm board"
+"shoulder camera's trigger, open side" = ["wires, triggers of both shoulder cameras", "wires, to both shoulder cameras", "wires, to the shoulder camera, open side"]
+"shoulder camera's trigger, upper arm's side" = ["wires, triggers of both shoulder cameras", "wires, to both shoulder cameras", "wires, to the shoulder camera, upper arm's side"]
 "shoulder camera's USB, open side" = "wires, thin, to the camera plugs, shoulder, open side"
 "shoulder camera's USB, upper arm's side" = "wires, thin, to the camera plugs, shoulder, upper arm's side"
 "base camera's USB, open side" = "wires, USB of the base camera, open side"
@@ -493,7 +498,7 @@ mind = ["Measuring a cable", "Sleeves in a bore"]
 [[step]]
 do = "The hold behind the shoulder joint. The wires go over the foot and flat up the joint's back, side by side in one layer until they are past the T board's upper edge, about 186 mm above the bench: as a round bundle they do not fit between board and joint. Over them, from behind, the printed carrier with both wire clamps in it, one piece: three M3 x 10 into the foot's rear edge, without thread glue and gently, as only 1 mm of metal stands beside two of the threads. Its low wall keeps the wires against the joint, and a cable tie through the wall's two slots holds them there. The clamp at the bore is a fork, open at the top: the wires are laid in from above, those from J2's second plugs too, round and in with the others, and go through the joint and the arm; a second tie, through the slot below them and round the fork, closes it. The pull test there"
 note = "Without our boards the T sits on the carrier, with its tap"
-adds = ["trunk T, shoulder", "wires, flat over the shoulder bracket's foot", "wires, flat up the shoulder joint's back", "wires, over into the shoulder joint", "wire clamp, shoulder bracket's foot", "T board carrier, shoulder*", "wire clamp, shoulder joint's back", "wires, through the shoulder joint"]
+adds = ["trunk T, shoulder", "wires, flat over the shoulder bracket's foot", "wires, flat up the shoulder joint's back", "wires, over into the shoulder joint", "wire clamp, shoulder bracket's foot", "T board carrier, shoulder*", "wire clamp, shoulder joint's back*", "wires, through the shoulder joint"]
 way = { "T board carrier, shoulder*" = [0, -60, 0] }
 mind = ["Gripping the wires", "The pull test"]
 see = [-0.45, -1, 0.45]
@@ -736,7 +741,7 @@ mind = ["At its zero", "Gripping the wires", "The pull test"]
 uses = { "BRD-TIE" = 1, "BRD-PIN-9A" = 4, "BRD-PIN-EARTH" = 1 }
 [[step]]
 apart = "wrist"
-do = "The lock switch is set. No tool is on and the arm has no power; the meter on its beeper, its tips on the two solder points SW on the block. [This picture](../pictures/lock-switch.png) shows where key and screw are; the block is left out there. Its gauges are the 8 mm hex key and one wide M3 washer, as under the camera yoke's screws. 1. The ring open, the key laid between one of its lever ends and the rest beside it, and the ring turned towards shut until it holds the key fast: now it stands a little before locked. No finger gets to the bridge past the block, so the 1.5 mm hex key is its handle: straight down in the head of the farther one of the switch's two small screws, 17 mm from the bridge's own. With it the bridge is slid outwards until the meter just beeps, and held there, so that it does not turn along, while its screw is tightened. 2. As the screw may have dragged the bridge along: the ring opened, the key in again, the ring turned onto it. It has to beep. 3. The same with the washer laid beside the key, both between lever end and rest. It has to stay silent. If one of the two is wrong, the screw is loosened and all three are done again. Of fourteen switches one cannot be set, as they differ: then the spare one. The proof comes with the first tool, {step: The first tool, taken by the arm}. Whoever takes the flange off sets the switch again"
+do = "The lock switch is set. No tool is on and the arm has no power; the meter on its beeper, its tips on the two solder points SW on the block. [This picture](../pictures/lock-switch.png) shows where key and screw are; the block is left out there. Its gauges are the 8 mm hex key and one wide M3 washer, as under the camera yoke's screws. 1. The ring open, the key laid between one of its lever ends and the rest beside it, and the ring turned towards shut until it holds the key fast: now it stands a little before locked. No finger gets to the bridge past the block, so the 1.5 mm hex key is its handle: straight down in the head of the farther one of the switch's two small screws, 17 mm from the bridge's own. With it the bridge is slid outwards until the meter just beeps. Then its screw is tightened: the bridge slides between two walls of the flange, so the key need not keep it from turning. 2. As the screw may have dragged the bridge along: the ring opened, the key in again, the ring turned onto it. It has to beep. 3. The same with the washer laid beside the key, both between lever end and rest. It has to stay silent. If one of the two is wrong, the screw is loosened and all three are done again. The proof comes with the first tool, {step: The first tool, taken by the arm}: about one switch in twenty does not pass it, as they differ. That one is set again, or the spare one takes its place. Whoever takes the flange off sets the switch again"
 adds = []
 tools = ["BLD-METER", "BLD-KEYS", "WAS-M3-WIDE"]
 [[step]]
@@ -768,7 +773,7 @@ mind = ["Measuring a cable", "Sleeves in a bore"]
 do = "J4's first sockets, and the earth lug with its wires onto its screw. J4's own 48 V hangs out towards J4 until the forearm board is on"
 cables = ["48 V, to J4", "J4's CAN reference"]
 plugs = ["J4, its first sockets", "earth lug, forearm"]
-adds = ["J4 plug, power", "J4 plug, CAN", "J4 plug, safety", "wires, tap to J4", "earth lug, forearm"]
+adds = ["J4 plug, power", "J4 plug, CAN", "J4 plug, safety", "wires, tap to J4", "wires, down to J4's first plugs", "wires, J4's CAN reference to the forearm's lug", "wires, earth to the forearm's lug", "earth lug, forearm"]
 way = { "J4 plug*" = [[-8, 0, 0], [0, -40, 0]], "earth lug, forearm" = [0, -40, 0] }
 aside = ["wires, on from J4's second plugs"]
 see = [0.1, -1, 0.25]
@@ -785,7 +790,8 @@ label = { "wire clamp, forearm" = "the printed clamp, a hold at each end" }
 do = "The last plugs on the forearm. The wrist camera's four thin wires from the base get their plug here, behind the last bore on their way, beside the forearm board and never on it; the four that go on to the camera begin there with the other half. Without a camera the two stay apart. The camera's trigger and the tool's line get plugs for the board, and so do the tool's 24 V: behind that plug each of the two wires forks into two contacts, soldered, under shrink tube. The housings and contacts are those in the lists of [these cables](cables.md). Then the meter from each contact of the contact block, at the wrist's other end, to its pin: in the plug with 4 pins 1 and 2 are +, 3 and 4 -; in the one with 5 pins 1 is H, 2 L, 3 Z, 5 P, and 4 stays empty"
 note = "The board will hide all this, and its wires come round its edges from behind. So until it is on they hang out: upwards the trunk, CAN C, the tool's, the trigger's and J5's 48 V; downwards the converter's and the sensors'; towards J4 its own 48 V"
 plugs = ["plug beside the forearm board"]
-adds = []
+adds = ["plug beside the forearm board", "wires, thin, to the plug beside the forearm board", "wires, thin, on from the plug beside the forearm board"]
+way = { "plug beside the forearm board" = [0, -40, 0] }
 see = [0.1, -1, 0.25]
 mind = ["Before it is hidden"]
 tools = ["BLD-CRIMP-GH", "BLD-CRIMP-POWER", "BLD-IRON", "BLD-SOLDER", "BLD-SHRINK"]
@@ -819,13 +825,13 @@ do = "The wires on the upper arm's outer face, as they come out of the shoulder 
 note = "With our own boards two temperature sensors first, on one plug, glued to the bar: the one with its whole wire at the shoulder's end, the one cut to 100 mm at the elbow's, close to where the T board will sit. Together they tell the bar's length as it warms"
 cables = ["J3's CAN reference", "sensors and fan, upper arm"]
 plugs = ["earth lug, upper arm"]
-way = { "wire clamp, upper arm's shoulder end" = [0, 40, 0], "earth lug, upper arm" = [0, 40, 0] }
+way = { "wire clamp, upper arm's shoulder end*" = [0, 40, 0], "earth lug, upper arm" = [0, 40, 0] }
 see = [0, 1, 0.2]
 links = ["J2"]
 page = "The upper arm's wires"
 uses = { "BRD-TIE" = 2 }
 mind = ["Gripping the wires", "The pull test", "An earth lug", "At its zero", "Temperature sensors"]
-adds = ["wire clamp, upper arm's shoulder end", "earth lug, upper arm", "wires, shoulder joint to elbow joint"]
+adds = ["wire clamp, upper arm's shoulder end*", "earth lug, upper arm", "wires, shoulder joint to elbow joint"]
 holds = ["trunk, J2 to J3", "CAN C, J2 to J3", "CAN A, J2 to J3", "safety line, J2 to J3", "earth, to the upper arm", "CAN B, to J4", ["wrist camera's USB, to the forearm", "wrist camera's 5 V, to the forearm"]]
 [[step]]
 do = "J3's plugs and its tap. The wires that came along the arm for J3 have had only their contacts until now, as they had to go through the shoulder's bore: here they get their housings, each wire in the pin that its entry on the cables' page gives, then they go in. J3's second power socket gets an empty plug, as its pins are live. Into the free CAN socket goes the second [plug that ends a CAN line](cables.md#plug-that-ends-a-can-line), made like J6's: CAN A ends here. Last one tie round the tap's two wires and the bundle that lies along the arm, where the picture shows it: it keeps the power plug, which has no latch, in its socket"
@@ -927,7 +933,7 @@ plugs = ["shoulder camera, open side", "shoulder camera, upper arm's side"]
 way = { "shoulder camera*" = [0, 0, 60] }
 see = [-0.75, -1, 0.55]
 links = ["J1"]
-adds = ["shoulder camera, *", "wires, to both shoulder cameras", "wires, to the shoulder camera, *"]
+adds = ["shoulder camera, *", "wires, to both shoulder cameras", "wires, triggers of both shoulder cameras", "wires, to the shoulder camera, *"]
 screws = ["camera heads to their posts"]
 [[step]]
 apart = "tool"

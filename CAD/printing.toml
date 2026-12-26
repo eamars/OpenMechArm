@@ -28,6 +28,10 @@ up = "-x"
 name = "wire clamp elbow"
 up = "+z"
 
+[wire-clamp-upper-arm]
+name = "wire clamp upper arm"
+up = "+y"
+
 [wire-clamp-forearm]
 name = "wire clamp forearm"
 up = "+z"
