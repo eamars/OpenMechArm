@@ -47,6 +47,8 @@ BEARING = 386.0      # MPa, 6061-T6 under a screw head
 FRICTION = 0.15
 PRESSES = 380.0      # N, straight down: how hard the arm presses a waiting tool into its recess as it comes down on it, or the ring as it turns. From the simulator, as a mean over 20 ms: 320 at the
 #                      touch probe's holder, 1 mm off its place and turned by 0.8 degrees; 375 with 1.5 mm. sim/change_check.py holds every change against it
+STUDS = 1130.0       # N on a holder's studs, both together, for 2 ms as J6 brings the lock ring to the end of its way. From the simulator, where ring and stud do not give: 1122 at the touch probe's
+#                      holder, 1 mm off its place and turned by 0.8 degrees; 959 at the hotend's. More than twice the push that stays, 929
 WRIST_LANDS, LANDS_AT = 600.0, (38.8, 21.9)    # N on a holder's plate as the 48 V die while a tool slides in, and where, from the waiting tool's axis. From the simulator, as a mean over 10 ms: 530 at a holder on
 #                                         the bench whose plate and posts give, 600 at the touch probe's, taken as stiff; 680 at the first if it did not give
 NEAR_POST = 0.9         # of what tips the plate forwards then goes into the nearer post, as the plate's back edge twists (finite elements: 0.86 on the bench, 0.90 at the probe's)
@@ -221,13 +223,14 @@ def main() -> int:
     out.append(("tool flange", "a post that ends the lock ring's way bent at its foot, J6 pushing with all it has", foot / (math.pi * (D.SPRING_POST ** 4 - D.M3_TAP ** 4) / (32 * D.SPRING_POST)), YIELD, "MPa"))
 
     # --- a tool's holder, as J6 turns the lock ring against it. At the end of the ring's way J6 pushes with all it has there, in every change: tool_mount.hardest(). As that comes all at
-    # once, with J6's rotor still running, it counts twice for what may bend or tip; what only opens an edge for a moment and closes again is held against the push that stays.
+    # once, with J6's rotor still running, STUDS counts for what may bend or tip; what only opens an edge for a moment and closes again is held against the push that stays.
     # One lever end that pushes alone does it only until the tool lies against its recess, after half a millimetre. Everything on one stud is the worst for it; the hub then pushes the arm the other way. The posts are one M8 at each end, drawn to 12 N·m
     push = ring.pushed(tool_mount.hardest())
     top = D.HOLDER_FACE - D.TOOL_PLATE + D.HOLDER_WALL
     high = ring.BACK + D.RING / 2 - D.FLANGE - D.MOUNT_GAP         # the ring's middle, behind the tool face
     root, across = D.HOLDER_MOUTH[2], D.HOLDER_PLATE[1] - (D.MOUNT_AT + D.TOOL_LOBE + D.HOLDER_AIR)      # one of the plate's two arms, counted without its thin part under the recess
-    bent = 2 * push * (D.HOLDER_FACE - high - top)
+    most = max(2 * push, STUDS)
+    bent = most * (D.HOLDER_FACE - high - top)
     out.append(("holder plate", "a stud bent by the lock ring, J6 pushing with all it has", bent / (math.pi * D.HOLDER_STUD ** 3 / 32), YIELD, "MPa"))
     out.append(("holder plate", "its arm bent where that stud stands", bent / (across * (D.HOLDER_FLOOR + D.HOLDER_WALL) ** 2 / 6), YIELD, "MPa"))
     out.append(("holder plate", "the floor of its recess, the arm coming down on the tool", PRESSES / 2 * (D.TOOL_LOBE + D.HOLDER_AIR) / (2 * D.TOOL_LOBE * D.HOLDER_FLOOR ** 2 / 6), YIELD, "MPa"))
@@ -238,8 +241,8 @@ def main() -> int:
     for post, places, face, foot in (("holder post", D.HOLDER_POSTS, D.HOLDER_FACE, D.HOLDER_FOOT[4]), ("probe post", D.PROBE_POSTS, D.PROBE_HOLDER_FACE, D.BASE_PLATE[2])):
         apart, tall = places[1][0] - places[0][0], face - D.TOOL_PLATE - D.HOLDER_FLOOR - foot
         out.append((post, "its end lifting at one edge, both lever ends pushing alike", push * D.HOLDER_STUDS[0] / apart * tall / 2000, f8 * D.HOLDER_POST / 8000, "N·m"))
-        out.append((post, "its end tipping over, the same as it comes, all at once", push * D.HOLDER_STUDS[0] / apart * tall / 1000, f8 * D.HOLDER_POST / 2000, "N·m"))
-        out.append((post, "its end tipping over, the same, and the arm still pressing down", push * D.HOLDER_STUDS[0] / apart * tall / 1000 + PRESSES / 2 * max(abs(y) for _, y in places) / 1000, f8 * D.HOLDER_POST / 2000, "N·m"))
+        out.append((post, "its end tipping over, the same as it comes, all at once", most * D.HOLDER_STUDS[0] / apart * tall / 2000, f8 * D.HOLDER_POST / 2000, "N·m"))
+        out.append((post, "its end tipping over, the same, and the arm still pressing down", most * D.HOLDER_STUDS[0] / apart * tall / 2000 + PRESSES / 2 * max(abs(y) for _, y in places) / 1000, f8 * D.HOLDER_POST / 2000, "N·m"))
 
     # --- the parts that lie on an output's plain face, without a rim (docs/mechanics.md): only the screws' clamping passes the tilt on.
     # The face is taken as a full disc, which lifts sooner than the ring it is
