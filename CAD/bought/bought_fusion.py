@@ -5,8 +5,8 @@ Before it, outside Fusion: python CAD/assembly/write_model.py. It writes our own
 Runs inside Fusion with the arm's assembly open, "OpenMechArm assembly".
 
   sync()    takes in each file that is new or has changed since it was last taken in, in place of the old one, and takes out what no longer has a file. Each becomes one component; the
-            shapes inside keep their names. Each shape takes some 9 seconds, as the design is one that is saved in the cloud: everything takes an hour. The connection gives
-            up after minutes and Fusion works on, so let it write its progress into a file, and call nothing until it is done. only=(names) takes in just those
+            shapes inside keep their names. A shape takes some 9 seconds to come in, as the design is one that is saved in the cloud, and a call has to be done
+            within five minutes: so one file a call, only=(name,), an hour for the whole arm. left() names those still to be taken in
   show()    shows what is always on the arm and the options named, and hides the other options with their screws, and what a shown option takes the place of. skin=False hides the skin
   holder()  with the design "OpenMechArm tool holder" open: draws it anew from its file
   check()   looks for overlaps with EYOU's real joint models. CAD/room.py knows the joints only as plain cylinders
@@ -96,6 +96,11 @@ def sync(only=None):
         else:
             _blacken(dsn, new)
         print(name, "taken in:", new.childOccurrences.count, "shapes")
+
+
+def left():
+    there = pf.tagged(pf.design().rootComponent, ATTR)
+    return [n for n, (_, mark) in _files().items() if n not in there or there[n].attributes.itemByName(pf.ATTR_GROUP, "file").value != mark]
 
 
 def holder():
