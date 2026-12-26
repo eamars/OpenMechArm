@@ -65,7 +65,8 @@ def _back(joint, spec):
 
 
 def frames(text, arm, catalogue):
-    out = {None: (np.zeros(3), np.eye(3))}
+    (_, left), (front, right) = text["bench"]["top"]
+    out = {None: (np.zeros(3), np.eye(3)), "bench, front edge": (np.array([front, (left + right) / 2, 0.0]), np.eye(3))}
     for j in arm["joint"]:
         if "back_x" in catalogue[j["model"]]:
             out[f"{j['name']} rear"] = _back(j, catalogue[j["model"]])
@@ -73,6 +74,13 @@ def frames(text, arm, catalogue):
         o, r = out[f.get("in")]
         out[name] = (o + r @ np.array(f["origin"], float), r @ _axes(f["x"], f["z"]))
     for name, c in text.get("camera", {}).items():          # a camera that is given by where it stands and what it looks at
+        if "stands_on" in c:                                # or by the top of its post, whereto it looks from above, and how far down
+            (o, r), (back, below) = out[c["in"]], c["head"]
+            top = o + r @ np.array(c["stands_on"], float)
+            way = np.array(c["towards"], float) - top[:2]
+            way /= np.linalg.norm(way)
+            at = top + [*(back * way), below]
+            c = c | {"at": at, "looks_at": at + [*way, -np.tan(np.radians(c["down"]))]}
         if "at" in c:
             at, look = np.array(c["at"], float), np.array(c["looks_at"], float) - np.array(c["at"], float)
             level = np.cross(look, [0.0, 0.0, 1.0])
@@ -86,6 +94,11 @@ def frames(text, arm, catalogue):
                 foot = [*dims.PROBE_POSTS[0], dims.BASE_PLATE[2] + dims.PROBE_POST_LONG]       # the post's top, where it is drawn: the touch probe's
                 out[f"camera post, {name}"] = (top - axes @ foot, axes)
     return out
+
+
+def bench(folder=HERE):
+    """The bench's top from above: its two corners, in the arm's own frame."""
+    return tomllib.loads((Path(folder) / "bought.toml").read_text(encoding="utf-8"))["bench"]["top"]
 
 
 def all_frames(folder=HERE):

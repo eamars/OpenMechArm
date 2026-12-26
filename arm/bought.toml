@@ -12,11 +12,18 @@
 #               its wires bend with where it begins, mouth = the joint whose bore it comes out of there
 #   frame     = what the places are measured in. None = the arm's own frame, zero pose, as in arm.toml.
 #               "J1 rear" .. "J6 rear" = a joint's back: origin on its axis, z out of the back, x and y as its sockets lie
+#               "bench, front edge" = the middle of the bench top's front edge: origin on the top, x away from the arm, y to the right as the person stands
 #               The other frames are below
 #   hot       = nothing that melts or burns, and no wire, may be nearer than this, mm
 #   A thing's outline takes in the heads of the screws that hold it: socket heads on lugs, sunk or countersunk ones in printed parts
 #   printed   = the part in CAD/carriers that this box is a limb of. It is shown as drawn, in the arm's own frame; the boxes are what can be touched
 #   mass in kg. A figure marked (assumed) is not from a maker's sheet, a drawing or a page that was read.
+
+# ================================================================ the bench
+
+[bench]                     # its wooden top: two corners, seen from above, as the arm stands on it. What stands at the front is measured from the front edge, so another size
+top = [[-380.0, -413.0], [1120.0, 487.0]]       # moves that and nothing else. How thick it is: CAD/dims.py, BENCH_TOP. python CAD/bench.py says whether all has its place on it
+hole = [[-190.0, -75.0], 30.0]                  # through it, for the arm's wires from the power box (docs/electrics.md): its middle, 40 behind the base plate's edge, and how wide
 
 # ================================================================ frames
 
@@ -46,7 +53,8 @@ x = [0.98481, 0.17365, 0.0]
 z = [0.0, 0.0, 1.0]
 
 [frame."mast's foot"]       # the foot of a tool's holder, under the fixed camera's mast (CAD/dims.py, MAST_HOLE). Its two bench screws are on the side away from the bench's corner
-origin = [946.5, 743.0, 0.0]
+in = "bench, front edge"
+origin = [-123.5, 461.0, 0.0]
 x = [1.0, 0.0, 0.0]
 z = [0.0, 0.0, 1.0]
 
@@ -1249,8 +1257,10 @@ fitted = "wired camera"
 front = 24.0                # its lens stands out further: behind this camera room is kept for a board
 [camera."bench mast"]
 on = "bench"
-at = [926.8, 640.1, 820.0]
-looks_at = [330.0, 0.0, 314.7]        # 30 degrees down: so it sees from the bench's near corner to the arm stretched upwards
+in = "bench, front edge"
+stands_on = [-120.0, 383.0, 760.0]      # the top of its mast
+towards = [330.0, 0.0]      # the middle of the printing plate, in the arm's frame
+down = 30.0                 # degrees: so it sees from the bench's near corner to the arm stretched upwards
 head = [34.0, 60.0]         # the top of what its printed head stands on: so far behind its middle, level, and so far below
 
 # The camera is an Arducam B0385 with the lens M27210H08 (sizes: ADR-001, facts.md): a board of 38 x 38, 1.6 thick, 4 for the parts on its back, a lens 14 wide (the
@@ -1807,7 +1817,8 @@ mass = 0.294
 [[shape]]
 name = "fixed camera, mast" # 30 mm profile, at the front corner, out of the arm's reach
 on = "bench"
-box = [[935.0, 650.0, 12.0], [965.0, 680.0, 760.0]]
+frame = "bench, front edge"
+box = [[-135.0, 368.0, 12.0], [-105.0, 398.0, 760.0]]
 mass = 0.7
 tapped = { M8 = 25.0 }      # in the middle of both ends, so deep
 
@@ -2719,43 +2730,49 @@ per_metre = 20.0
 name = "filament path, spool holder"     # on the mast (assumed)
 on = "bench"
 fitted = "hotend"
-cylinder = [[940.0, 700.0, 500.0], [1045.0, 700.0, 500.0], 40.0]
+frame = "bench, front edge"
+cylinder = [[-130.0, 348.0, 500.0], [-25.0, 348.0, 500.0], 40.0]
 mass = 0.1
 [[shape]]
 name = "filament path, spool"           # beside the camera's mast; the tube hangs free from there to the tool
 on = "bench"
 fitted = "hotend"
-cylinder = [[970.0, 700.0, 500.0], [1040.0, 700.0, 500.0], 200.0]
+frame = "bench, front edge"
+cylinder = [[-100.0, 348.0, 500.0], [-30.0, 348.0, 500.0], 200.0]
 bore = 40.4
 mass = 1.2
 
 # ================================================================ on the bench
 
 [[shape]]
-name = "power box"          # both supplies and the stop circuit (docs/pictures/power-box.svg). A steel case 500 x 400 x 150 mm, hung under the bench's
-on = "bench"                # front edge: its reset button is where the person stands, out of the arm's reach
-box = [[650.0, -790.0, -170.0], [1150.0, -390.0, -20.0]]
+name = "power box"          # both supplies and the stop circuit (docs/pictures/power-box.svg). A steel case 500 x 400 x 150 mm, hung upright under the
+on = "bench"                # bench's front edge: its door, with the reset button and its lamp, faces the person, out of the arm's reach. Clear of the bench's corner, where a leg stands
+frame = "bench, front edge"
+box = [[-160.0, -357.0, -530.0], [-10.0, 43.0, -30.0]]
 mass = 14.0
 [[shape]]
 name = "emergency stop button"          # (assumed size)
 on = "bench"
-box = [[1050.0, -640.0, 0.0], [1122.0, -568.0, 58.0]]
+frame = "bench, front edge"
+box = [[-80.0, 113.0, 0.0], [-8.0, 185.0, 58.0]]
 mass = 0.3
 [[shape]]
 name = "emergency stop button, head"
 on = "bench"
-cylinder = [[1086.0, -604.0, 58.0], [1086.0, -604.0, 85.0], 40.0]
+frame = "bench, front edge"
+cylinder = [[-44.0, 149.0, 58.0], [-44.0, 149.0, 85.0], 40.0]
 mass = 0.05
 [[shape]]
 name = "hold-to-run button" # on a cable, in the hand; shown where it lies (assumed size)
 on = "bench"
-box = [[1040.0, -770.0, 0.0], [1130.0, -725.0, 35.0]]
+frame = "bench, front edge"
+box = [[-100.0, -202.0, 0.0], [-10.0, -157.0, 35.0]]
 mass = 0.2
 [[shape]]
 name = "controller"         # a small computer with three CAN buses, until our own boards and the Jetson take its place (assumed size)
 on = "bench"
 not_with = "boards"
-box = [[-60.0, -795.0, 0.0], [120.0, -675.0, 50.0]]
+box = [[-350.0, -330.0, 0.0], [-170.0, -210.0, 50.0]]
 mass = 0.8
 [[shape]]
 name = "wires, 48 V on from the base's T board, plus"

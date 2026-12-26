@@ -14,7 +14,7 @@ What is in the model:
   - the printed skin (CAD/skin), with its weight, as solid as it is drawn. Nothing touches it unless asked for;
   - every screw where it sits, and everything else that is bought, as plain shapes on the link that carries it, the same as in
     Fusion; wires are chains of round-ended rods;
-  - the bench as a plane at z = 0;
+  - the bench as a plane at z = 0, seen as large as its top is (arm/bought.toml), though nothing falls off its edge;
   - a body "tool" fixed on the tool face, in the tool face's own frame (x = up, z = out), with a
     site "tool_face" at its origin;
   - a position motor per joint: it takes a target angle, as the real joints will. Gravity is
@@ -186,6 +186,7 @@ def build_xml(tool: str = "", world: str = "", extra: str = "", fitted=(), skin=
         geoms[order[i]] += body
         geoms[order[i + 1]] += output
         assets += seen
+    (rear, left), (front, right) = bought.bench(REPO / "arm")
     things = bought.shapes(fitted, REPO / "arm")
     for s in things:
         geoms[s["on"]] += _bought(s, assets)
@@ -213,7 +214,7 @@ def build_xml(tool: str = "", world: str = "", extra: str = "", fitted=(), skin=
         "  <asset>", *("    " + a for a in dict.fromkeys(assets)), "  </asset>",
         '  <worldbody>',
         '    <light pos="0.4 -0.6 1.5" dir="-0.2 0.3 -1"/>',
-        '    <geom name="bench" type="plane" size="1.2 1.2 0.01" rgba="0.86 0.82 0.74 1"/>',
+        f'    <geom name="bench" type="plane" pos="{(rear + front) / 2000:g} {(left + right) / 2000:g} 0" size="{(front - rear) / 2000:g} {(right - left) / 2000:g} 0.01" rgba="0.86 0.82 0.74 1"/>',
     ]
     for g in geoms["bench"]:
         lines.append("    " + g)

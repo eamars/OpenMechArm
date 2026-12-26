@@ -21,6 +21,7 @@
 "holder *" = "drawn"                # a tool's holder on the bench: plate, posts, foot
 "probe post" = "drawn"              # the touch probe's holder
 "bench strip" = "drawn"
+"bench top" = "drawn"               # as large and thick as it is laid out, arm/bought.toml "bench"; its frame is not chosen
 "screws*" = "drawn"                 # plain, in their real sizes at their places
 "*standoff ?" = "drawn"
 "J?" = "maker's"                    # the six joints
@@ -67,8 +68,7 @@
 "shoulder camera, *, USB plug*" = "stand-in"
 "shoulder camera, *, lens" = "stand-in"
 "camera, wired*" = "stand-in"
-"fixed camera*" = "moves"           # with its mast: the bench is being laid out for a top of 1500 x 900
-"bench top" = "moves"
+"fixed camera*" = "stand-in"        # a box on a plain bar; its foot and its head are drawn, but would stand there alone
 "camera plugs, *" = "stand-in"
 "converter" = "stand-in"
 "trunk T, *" = "replaced"           # by our own T boards

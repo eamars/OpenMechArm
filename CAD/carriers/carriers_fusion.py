@@ -384,8 +384,12 @@ def head(name):
     """On a post: `name` = whose, of arm/bought.toml. The two at the shoulder have to come out alike. It is printed standing on its foot, so what stands out in front
     leans on a slope that is 45 degrees then, not against the plate."""
     c = tomllib.loads((pf.REPO / "arm" / "bought.toml").read_text(encoding="utf-8"))["camera"][name]
-    (back, high), (x, y, z) = c["head"], [q - p for p, q in zip(c["at"], c["looks_at"])]
-    lean = round(math.atan2(-z, math.hypot(x, y)), 6)
+    back, high = c["head"]
+    if "down" in c:
+        lean = math.radians(c["down"])
+    else:
+        x, y, z = (q - p for p, q in zip(c["at"], c["looks_at"]))
+        lean = round(math.atan2(-z, math.hypot(x, y)), 6)
     down, out = math.sin(lean), math.cos(lean)
     frame = ([back, 0.0, high], [0.0, -1.0, 0.0], [-down, 0.0, -out], [out, 0.0, -down])         # the camera's
     at = lambda y, z: (lambda p: [p[0], p[2]])(_at(frame, [0.0, y, z]))                          # x and z in the head's frame

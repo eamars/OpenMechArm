@@ -150,7 +150,8 @@ def cuts(solid, others, least=CUTS):
 def held(items, around):
     """What stands on nothing: not on a drawn part, a joint, the bench or another thing that does. Wires hold nothing, nor does room
     that is only kept free."""
-    firm = [(o, bound(o, HELD)) for _, o, _ in around] + [(b, bound(b, HELD)) for b in [solids.box([-2000, -2000, -20], [2000, 2000, 0])]]
+    rear, front = bought_items.bench()
+    firm = [(o, bound(o, HELD)) for _, o, _ in around] + [(b, bound(b, HELD)) for b in [solids.box([*rear, -dims.BENCH_TOP], [*front, 0])]]
     left = [(s["name"], solids.own_board(s) if "board" in s else pieces[0]) for s, pieces in items if not bought_items.is_wire(s["name"]) and s["kind"] != "wire" and ROOM not in s["name"]
             and not s["name"].startswith("cable tie, ")]        # they sit on wires
     while True:

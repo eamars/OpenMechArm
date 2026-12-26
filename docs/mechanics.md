@@ -35,21 +35,21 @@ print them from the drawn parts (`python check.py -v`). The main ones are in the
 
 ## The bench
 
-![The bench from above: what stands on it, how far the arm reaches, and three tops to choose from](pictures/bench.svg)
+![The bench from above: its top, what stands on it, and how far the arm reaches](pictures/bench.svg)
 
-`python CAD/bench.py` draws this from the model. On and under the bench things spread over 1520 x 1590 mm, which no single top has. What stands inside the arm's reach stays where it is; the camera's mast, the spool, the buttons and the power box can move closer. They are not laid out for any of the three tops yet.
+**The top is 1500 x 900 mm,** with a short side to the front, the arm looking along the long side. `python CAD/bench.py` draws this from the model and says whether everything stands inside the top, and where its eleven holes are.
 
-| Top | What it means |
-|---|---|
-| 1200 x 700, the parts list | too narrow: the powder machine and the hotend's holder each stand out by 70 mm |
-| 1200 x 900 | all the work fits. The arm's reach ends 20 mm before the front edge, so the buttons and the person are right at it. The mast only fits at a corner |
-| **1500 x 900, proposed** | all the work fits, and 320 mm are left between the reach and the front edge, for the buttons, the mast and the spool |
+- **320 mm are left between the arm's reach and the front edge.** There the camera's mast, the spool and the buttons stand, and the person beyond them has the reach before them, not over them.
+- **The power box hangs upright under the front edge,** its door with the reset button and its lamp towards the person. So the frame leaves a space 400 wide, 500 high and 160 deep free there, 90 mm from the left corner on.
+- **The wires from the box to the arm run under the top** and come up through a hole of Ø30, its middle 40 mm behind the base plate's edge and 75 to the left of the arm's middle, both its edges rounded by 3 mm ([`electrics.md`](electrics.md), "The power box"). A clip every 350 mm holds them up.
 
-All three lie with a short side to the front, the arm looking along the long side. What the room needs, the same for the last two but for the length:
+**Another top** is one line in `arm/bought.toml`, `[bench]`. What stands at the front is measured from the front edge and moves with it; the arm, the holders and the powder machine stay. 1200 x 900 has all the work on it too, but the reach then ends 20 mm before the edge, where the buttons and the person are. 1200 x 700 is too narrow: the powder machine and the hotend's holder stand out by 70 mm.
+
+What the room needs:
 
 - **Round the bench:** the arm reaches 0.3 to 0.4 m past the long sides and 0.4 m past the rear edge, at some height or other. A wall, a shelf or a passage nearer than that is within its reach.
 - **In front:** a person stands at the short side and looks at the arm. 1 m to stand and step back is assumed.
-- **Together:** 1.6 m wide and 2.9 m long for the 1500 top, 2.6 m long for the 1200 one. Where people pass beside it, more.
+- **Together:** 1.6 m wide and 2.9 m long. Where people pass beside it, more.
 - **On the floor:** only the UPS, a small tower, beside the power box at the front, with one lead to a wall socket. Nothing else of the arm stands there.
 
 ## The tool mount
