@@ -152,6 +152,10 @@
 "base camera's trigger, upper arm's side" = "wires, trigger of the base camera, upper arm's side"
 "48 V, to the converter" = "wires, converter to forearm board, 48 V"
 "24 V, from the converter" = "wires, converter to forearm board, 24 V"
+"CAN B, to J4" = "wires, down to J4's first plugs"
+"safety line, J3 to J4" = "wires, down to J4's first plugs"
+"J4's CAN reference" = "wires, J4's CAN reference to the forearm's lug"
+"earth, to the forearm" = "wires, earth to the forearm's lug"
 "earth, to the tool flange" = "wires, earth, on under the contact block"
 
 # Cables of arm/cables.toml that no step lays, and why
