@@ -243,7 +243,7 @@ The tight place is the way out of the base joint's bore: a right angle under the
 
 ## The skin
 
-It is drawn again from the owner's reference picture, one section at a time: [`CAD/skin/skin_fusion.py`](../CAD/skin/skin_fusion.py). All sections have their first shape, about 1.1 kg together. The simulator shows it and weighs it, as solid as it is drawn, but lets nothing touch it, unless asked (`skin` in `sim/model.py`). Where two sections meet, the metal shows with its black screws, and at least 1.5 mm of air is left to turn in. Dark pieces are only there to hold white ones (owner, 2026-12-24). What is drawn is its shape. How it is held, printed and cooled is still to be designed. The covers taken out on 2026-12-24 are in git.
+It is drawn again from the owner's reference picture, one section at a time: [`CAD/skin/skin_fusion.py`](../CAD/skin/skin_fusion.py). All sections have their first shape, about 1.1 kg together. The simulator shows it and weighs it, as solid as it is drawn, but lets nothing touch it, unless asked (`skin` in `sim/model.py`). Where two sections meet, the metal shows with its black screws, and at least 1.5 mm of air is left to turn in. Dark pieces are only there to hold white ones (owner, 2026-12-24). What is drawn is its shape. How it is held, split, printed and cooled is proposed, with the threads it needs in the metal: [`skin.md`](skin.md). The covers taken out on 2026-12-24 are in git.
 
 **Whether it still fits the arm** says `python CAD/skin/try_skin.py`: every piece against everything drawn, as it sits and with each joint turned through its travel. It names each place by its coordinates, and fails as long as there is one. Poses with several joints turned are the simulator's; of the jobs, `check.py` runs only the finding of the shells with the skin counted.
 
@@ -251,7 +251,7 @@ What holds:
 
 - It carries no load, and has screws and holes of its own (owner, 2026-12-23). In strength sums it is dead weight only (owner, 2026-12-24).
 - At least 1.5 mm of air to what turns past it, and to our own boards.
-- Printed in ABS, outer face on the bed, no support.
+- Printed in ABS, lying on a large face where it has one, without support where the shape allows it. Piece by piece: [`skin.md`](skin.md).
 - Air slots 3 mm wide, low and high: warm air passes, a finger does not.
 - The look is the owner's to take up again: [`looks.md`](looks.md).
 
