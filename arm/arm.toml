@@ -307,6 +307,10 @@ name = "wire clamp elbow"
 material = "ABS"
 step = "carriers/wire-clamp-elbow"
 [[tool_part]]
+name = "wire clamp upper arm"
+material = "ABS"
+step = "carriers/wire-clamp-upper-arm"
+[[tool_part]]
 name = "wire clamp forearm"
 material = "ABS"
 step = "carriers/wire-clamp-forearm"

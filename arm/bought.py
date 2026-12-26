@@ -197,7 +197,8 @@ def shapes(fitted=(), folder=HERE):
             low, high = (np.array(v, float) for v in s["box"])
             if not (low < high).all():
                 raise ValueError(f"{s['name']}: its low corner is not below its high one")
-            shape.update(kind="box", at=put((low + high) / 2), axes=r, size=high - low, **({"tapped": s["tapped"]} if "tapped" in s else {}))
+            shape.update(kind="box", at=put((low + high) / 2), axes=r, size=high - low, **({"tapped": s["tapped"]} if "tapped" in s else {}),
+                         **({"legs": {n: put(p) for n, p in s["legs"].items()}, "legs_look": r @ np.array(s["legs_look"])} if "legs" in s else {}))
         elif "cylinder" in s:
             a, b, d = s["cylinder"]
             shape.update(kind="cylinder", ends=(put(a), put(b)), d=d, bore=s.get("bore", 0.0))

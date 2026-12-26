@@ -47,7 +47,9 @@ PROVEN, READS = (1.2, 3.1), 0.15        # degrees from locked at which the switc
                                 # whether it was set right (docs/tool-change.md)
 KEY = 8.0                       # mm: the hex key between a lever end and the rest beside it, with which the switch is set (arm/order.toml). With it the switch has to say shut
 WASHER, WASHERS = 0.8, 0.1      # mm: a wide M3 washer laid beside the key, and how much its thickness varies (DIN 9021). With both the switch has to say open
-DRAGGED = (0.0, 0.9)            # mm that the lever comes further out as the bridge's screw is tightened and turns it: from not at all to as far as the bay lets it
+_LONG = D.BRIDGE_TONGUE[0] - D.BRIDGE_TONGUE[1] - math.sqrt(D.BRIDGE_INNER ** 2 - (D.SWITCH_BAY[1] / 2) ** 2)       # mm along the slide between the two places where the bay's walls stop the bridge
+_BESIDE = SWITCH[1] - D.BRIDGE_SCREW[0] * math.sin(math.radians(D.BRIDGE_SCREW[1] - D.SWITCH_AT))      # mm to the side from the bridge's screw to the lever's end
+DRAGGED = (0.0, D.BRIDGE_PLAY[1] / _LONG * _BESIDE)      # mm that the lever comes further out as the bridge's screw is tightened and turns it: from not at all to as far as the bay's walls let it
 TRIES = 6                       # so often it is set again until both are right
 RING_AIR = (0.10, 0.175)        # mm to each side between the ring and its hub, as made: CAD/dims.py, at RING_BORE
 SET_OFF = dict(side=0.15, key=0.10, push=0.06, slip=0.05, click=0.02, lever=0.30)      # mm that may be off as the switch is set: lever end and rest; the key; how hard it is squeezed (one way);

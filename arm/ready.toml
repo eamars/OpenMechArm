@@ -70,6 +70,7 @@
 "camera, wired*" = "stand-in"
 "fixed camera*" = "stand-in"        # a box on a plain bar; its foot and its head are drawn, but would stand there alone
 "camera plugs, *" = "stand-in"
+"plug beside the forearm board" = "stand-in"
 "converter" = "stand-in"
 "trunk T, *" = "replaced"           # by our own T boards
 "Jetson" = "stand-in"
@@ -77,7 +78,6 @@
 "lock switch*" = "stand-in"
 "earth lug*" = "stand-in"
 "cable tie*" = "stand-in"
-"wire clamp, upper arm's shoulder end" = "stand-in"         # a block without its channel
 "wire strap, wrist bracket 1, ties" = "stand-in"
 "gripper, plug" = "stand-in"
 "gripper, finger*" = "stand-in"     # the simulator's boxes; the jaws are drawn

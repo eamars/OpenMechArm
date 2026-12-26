@@ -232,8 +232,8 @@ def bridge_outline(j6, slides, more, low, high):
     """The bridge's outer shape, moved outwards and inwards by `slides` and larger by `more` all round: straight sides round four corners."""
     turn, r = math.radians(BRIDGE_SCREW[1] - SWITCH_AT), BRIDGE_ROUND + more
     x, y = BRIDGE_SCREW[0] * math.cos(turn), BRIDGE_SCREW[0] * math.sin(turn)
-    (hx, hy), far = SWITCH_HOLES[1], x + BRIDGE_SLIDE
-    corners = [(12.0 - slides, y), (far + slides, y), (hx + slides, hy - .4), (12.0 - slides, hy - .4)]
+    far = x + BRIDGE_SLIDE
+    corners = [(12.0 - slides, y), (far + slides, y), (far + slides, 0.0), (12.0 - slides, 0.0)]
     s, k = pf.Solid(), len(corners)
     outline = []
     for i, p in enumerate(corners):
@@ -249,6 +249,16 @@ def bridge_outline(j6, slides, more, low, high):
 def switch_bridge(j6):
     low, high = BRIDGE_AT, BRIDGE_AT + BRIDGE
     s, (x, y) = bridge_outline(j6, 0.0, 0.0, low, high)
+    (end, r), half, side, mill = BRIDGE_TONGUE, (SWITCH_BAY[1] - BRIDGE_PLAY[0]) / 2, x + BRIDGE_SLIDE + BRIDGE_ROUND, 2.0
+    at = lambda *p: beside_switch(j6, *p)
+    block = lambda x0, x1, y0, y1: pf.prism([at(x0, y0, low), at(x1, y0, low), at(x1, y1, low), at(x0, y1, low)], j6["axis"], BRIDGE)
+    s.add_solid(block(12.0, end - r, -half, half))                                             # the tongue, between the bay's walls
+    s.add_solid(block(12.0, end, r - half, half - r))
+    for k in (-1, 1):
+        s.add_cyl(at(end - r, k * (half - r), low), at(end - r, k * (half - r), high), 2 * r)
+    corner = block(side - 1, side + mill, -half - mill, 1 - half)                              # as round as the cutter where it leaves the bridge
+    corner.cut_cyl(at(side + mill, -half - mill, low - 1), at(side + mill, -half - mill, high + 1), 2 * mill)
+    s.add_solid(corner)
     s.cut_cyl(on_mount(j6, 0, 0, low - 1), on_mount(j6, 0, 0, high + 1), 2 * BRIDGE_INNER)
     pf.bevel(s, on_mount(j6, 0, 0, high), j6["axis"], 2 * BRIDGE_INNER, BRIDGE_EDGE)          # the switch's two wires pass here
     ends = [(x + k * BRIDGE_SLIDE, y) for k in (-1, 1)]
@@ -270,6 +280,10 @@ def tool_flange(j6, p6):
     camera_ear(s, j6, wall)
     for angle in RESTS:
         pf.lobe(s, wall, a, FLANGE - FLANGE_WALL, FLANGE_D / 2, on_mount(j6, REST[0] - REST[1] / 2, angle, FLANGE_WALL), REST[1] / 2, MOUNT_ROOT)
+        tip = pf.Solid()
+        tip.add_cyl(on_mount(j6, REST[0], angle, FLANGE_WALL - 1), on_mount(j6, REST[0], angle, top), 2 * REST[1])
+        tip.cut_cyl(on_mount(j6, 0, 0, FLANGE_WALL - 2), on_mount(j6, 0, 0, top + 1), 2 * REST_END)
+        s.cut_solid(tip)
     for angle in MOUNT_SPRINGS:
         s.add_cyl(on_mount(j6, MOUNT_AT, angle, SPRING_POST_END), on_mount(j6, MOUNT_AT, angle, FLANGE), SPRING_POST)
     carry(s, j6, p6["output"], FLANGE)

@@ -71,7 +71,7 @@ MOUNTS = [
     ("shoulder bracket", ["camera yoke", "camera yoke, washer 3"], "M3", 8.5, 6.5, IN_Y, [(-60.5, 20.5, 141.0)]),        # in the ear on its upright
     # the upper arm's outer face: two rows of ten, 19 apart along the bar and 30 across it (dims.UPPER_ROW)
     ("shoulder bracket", ["spare: the skin"], "M3", 8.0, 6.0, IN_Y, [(-19.0, 20.5, 238.0), (19.0, 20.5, 238.0), (-48.0, 20.5, 172.0)]),
-    ("upper arm", ["wire clamp, upper arm's shoulder end"], "M3", 8.0, 6.0, OUT_Y, [(16.0, 77.0, 182.5), (16.0, 77.0, 199.5)]),
+    ("upper arm", ["wire clamp, upper arm's shoulder end, foot"], "M3", 8.0, 6.0, OUT_Y, [(16.0, 77.0, 182.5), (16.0, 77.0, 199.5)]),
     ("upper arm", ["earth lug, upper arm"], "M3", 10.5, 9.2, OUT_Y, [on_upper_arm(0, -1)]),
     ("upper arm", ["trunk T, elbow", "T board carrier, elbow, side 1"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(6, 1), on_upper_arm(7, 1)]),
     ("upper arm", ["T board carrier, elbow, side 2"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(6, -1), on_upper_arm(7, -1)]),
@@ -96,7 +96,7 @@ MOUNTS = [
     ("wrist bracket 1", ["wire clamp, post"], "M3", 8.0, 6.0, IN_Y, [(508.5, -64.0, 172.5)]),
     ("wrist bracket 1", ["wire clamp, wrist bracket 1"], "M3", 8.0, 6.0, IN_Y, [(508.5, -64.0, 207.5)]),
     ("wrist bracket 1", ["earth lug, wrist bracket 1"], "M3", 10.5, 9.2, IN_Y, [(496.4, -64.0, 180.0)]),
-    ("wrist bracket 1", ["spare: the pattern"], "M3", 8.0, 6.0, IN_X, [(502.0, -38.0, z) for z in (172.0, 210.0)]),
+    ("wrist bracket 1", ["spare: the pattern"], "M3", 8.0, 6.0, IN_X, [(502.0, -37.0, z) for z in (172.0, 210.0)]),      # no nearer to the plate for J5: a drill chuck of 28 mm has 1 mm to it
     ("wrist bracket 1", ["spare: the skin"], "M3", 8.0, 6.0, IN_Y, [(518.0, -64.0, z) for z in (160.0, 220.0)]),
     ("wrist bracket 2", ["wire strap, wrist bracket 2, ear 1"], "M3", 9.5, 6.0, OUT_Y, [(544.0, -38.0, 179.0)]),
     ("wrist bracket 2", ["wire strap, wrist bracket 2, ear 2"], "M3", 9.5, 6.0, OUT_Y, [(544.0, -38.0, 203.0)]),

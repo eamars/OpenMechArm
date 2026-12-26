@@ -4,7 +4,7 @@ Run:  python CAD/bought/write_steps.py          (seconds). Then bought_fusion.py
 
 What is always on the arm goes into one file for each section it rides on, and the screws into another, so that Fusion takes each
 in within the five minutes its connection waits (some 8 seconds a shape; each of our own boards is one, with its parts' colours); then one for each tool, camera and our own boards. What would be longer than LONGEST goes on in a second file, "... more". What stands beside the arm (BENCH) is not
-in the CAD, only in the simulator. All in the arm's own frame, zero pose. Each shape keeps its name; a wire is a chain of rods under one name.
+in the CAD, only in the simulator. The arm's cables are not here: electronics lays them as they lie, one file for each section (Hardware/cables). All in the arm's own frame, zero pose. Each shape keeps its name; a wire is a chain of rods under one name.
 """
 
 import re
@@ -40,6 +40,7 @@ import stamp  # noqa: E402
 # file -> what is fitted. What is there without it goes into one of ALWAYS. The hotend here is only an outline for the simulator
 FILES = {"tool plate": {"tool plate"}, "wired camera": {"wired camera"},
          "boards": {"boards"}}
+LAID = "wires, "       # the arm's own wires: here only the ways that Hardware/cables lays the cables along
 BENCH = ("fixed camera", "power box", "emergency stop", "hold-to-run", "controller")
 ALWAYS = {"on the base": ("bench",), "on the shoulder": ("J1",), "on the upper arm": ("J2",), "on the forearm": ("J3",),
           "on wrist bracket 1": ("J4",), "on wrist bracket 2 and the flange": ("J5", "J6")}     # file -> what its things ride on
@@ -158,7 +159,7 @@ def all_screws():
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
-    everything = [(s["name"], pieces, s["on"]) for s, pieces in solids.bought()]
+    everything = [(s["name"], pieces, s["on"]) for s, pieces in solids.bought() if not s["name"].startswith(LAID)]
     ours = [s for s, _ in solids.bought() if "board" in s and not s["name"].startswith(BENCH)]          # our own boards that are always on: as drawn, in the file of their link
     known, always, screws = {n for n, _, _ in everything}, [t for t in everything if not t[0].startswith(BENCH)], list(all_screws())
     out = {name: [(n, p) for n, p, on in always if on in ons and n not in {s["name"] for s in ours}] for name, ons in ALWAYS.items()}
@@ -168,7 +169,7 @@ def main() -> int:
     boards = {name: [(s.get("printed", s["name"]), *s["board"]) for s in ours if s.get("shown") and s["on"] in ons] for name, ons in ALWAYS.items()}
     for name, fitted in FILES.items():
         boards[name] = [(s.get("printed", s["name"]), *s["board"]) for s, _ in solids.bought(fitted) if s.get("shown") and s["name"] not in known]
-        out[name] = [(s["name"], pieces) for s, pieces in solids.bought(fitted) if s["name"] not in known and "board" not in s and s["name"] != "tool plate" and not s["name"].startswith("tool plate, lobe")]      # those are drawn
+        out[name] = [(s["name"], pieces) for s, pieces in solids.bought(fitted) if s["name"] not in known and not s["name"].startswith(LAID) and "board" not in s and s["name"] != "tool plate" and not s["name"].startswith("tool plate, lobe")]      # those are drawn
     for name in list(out):
         room = LONGEST - 2 * len(boards.get(name, ()))
         if len(out[name]) > room:

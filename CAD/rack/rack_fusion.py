@@ -61,6 +61,7 @@ def holder_plate():
     s.cut_cone([0, 0, top - HOLDER_LEAD], 2 * recess(), [0, 0, top + .5], 2 * (recess() + HOLDER_LEAD + .5))
     left, right, back = HOLDER_MOUTH
     s.cut_solid(pf.rounded([left, back, under - 1], [right, y1 + 40.0, top + 1], 2, HOLDER_MOUTH_CORNER))
+    s.cut_solid(pf.rounded([left, back, under - 1], [HOLDER_PLUG[0], HOLDER_PLUG[1], top + 1], 2, HOLDER_MOUTH_CORNER))
     for x, inwards in ((left, -1), (right, 1)):
         pf.round_edge(s, [x, y1, (under + top) / 2], [inwards, 0, 0], [0, -1, 0], HOLDER_MOUTH_CORNER, 20.0)
     for x, y in HOLDER_POSTS + PROBE_POSTS:         # one plate for both places

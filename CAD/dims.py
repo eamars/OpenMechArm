@@ -109,7 +109,7 @@ SPRINGS = 3
 MIDDLE, MIDDLE_FLOOR = 33.0, 3.0
 MIDDLE_EARS, MIDDLE_EAR_AT, MIDDLE_EAR, MIDDLE_EAR_FLOOR = [102.6, 282.6], 19.5, 9.0, 8.0
 EARTH_AT, EARTH_POCKET, EARTH_FLOOR = (20.0, 192.6), 10.0, 10.0
-SWITCH_AT, SWITCH_BAY, SWITCH_FLOOR = 10.0, (27.0, 14.2), 3.2         # its angle; how far out the bay goes, through the hub's rim, and how wide; its floor
+SWITCH_AT, SWITCH_BAY, SWITCH_FLOOR = 10.0, (28.5, 14.2), 3.2         # its angle; how far out the bay goes, through the hub's rim, and how wide; its floor
 # The switch hangs on a bridge by two M2 x 6 through its own two holes, and the bridge lies on a shelf beside the bay, on one M3 x 10 in a slot. So the switch
 # slides 1.5 mm outwards or inwards as it is set, and nothing presses on its case. All in the frame of its angle: outwards, and to the side
 SWITCH_HOLES = [(18.4, -3.25), (18.4, 3.25)]        # where the switch's holes come to stand if it clicks just where its maker says; 1.2 mm more or less
@@ -119,6 +119,8 @@ BRIDGE_AT, BRIDGE_SLIDE = 9.2, 1.5                  # its underside over J6's ou
 BRIDGE_SCREW = (20.0, -32.5)                        # distance and angle, as on the mount. Between two of J6's screws
 BRIDGE_ROUND, BRIDGE_INNER = 2.9, 16.4              # its corners' radius; its side towards the contact block, on a circle about J6's axis
 BRIDGE_AIR, BRIDGE_EDGE = 0.3, 0.3                  # round it on its shelf; its broken edge, where the switch's two wires pass
+BRIDGE_TONGUE, BRIDGE_PLAY = (26.7, 2.2), (0.05, 0.15)      # it reaches out over the switch between the bay's two walls, so far and with corners so round, and is narrower than the bay by so
+                            # much, least and most (both drawings give the width to 0.05). So it can only slide: a screw that is tightened cannot turn it
 RING_PRESSES = (7.8, 28.4, 8.4)     # from this angle on, up to the zero pin's slot, the ring's bore is wider, this far out, with a round end of the last
                             # figure. The round end of the switch's lever stands 4.25 to the side of the switch's middle, at 0.5 degrees, and comes out there. The switch
                             # is set at 1.8 degrees, and one that the arm has proven tells the ring shut before it is locked and after the heads are in their seats: shut means
@@ -126,8 +128,8 @@ RING_PRESSES = (7.8, 28.4, 8.4)     # from this angle on, up to the zero pin's s
 # What the wrist camera stands on, and the slot for its wires, out over the ear's end; and the rests beside the lever ends
 CAMERA_EAR = (69.0, 48.0, 22.0)         # angle, how far out, how wide
 CAMERA_SLOT, CAMERA_SLOT_DEEP = 5.0, 3.2
-RESTS, REST = [19.43, 199.43, 304.0], (49.0, 9.0)           # for a hand that turns the ring. This far round, they stay clear of the studs of a tool's holder
-                            # while J6 turns, also at a holder that stands 1 mm off, where the ring draws the arm over by up to 2.7 mm (sim/change_check.py).
+RESTS, REST, REST_END = [19.43, 199.43, 304.0], (49.0, 9.0), 47.0      # for a hand that turns the ring. This far round, and cut off square so far out, they pass the studs of a
+                            # tool's holder with 3.4 mm of air wherever J6 stands, also at a holder that stands 1 mm off, where the ring draws the arm over by up to 2.7 mm (sim/change_check.py).
                             # An 8 mm key between a lever end and the first two holds the ring 2.1 degrees before locked: there the switch is set
 # The tool plate: round, with a lobe round each ball and shoulder screw. All from its back
 TOOL_PLATE, TOOL_PLATE_D = 8.0, 58.0
@@ -157,6 +159,8 @@ HOLDER_CORNER = 10.0        # radius of its outside corners
 HOLDER_MOUTH = (-32.5, 36.0, -66.0)     # from and to along x, and how far back it goes. Any tool goes through that keeps inside a circle of 64 for the first
                             # 11 mm in front of its plate; plug and wires may stand out further, backwards
 HOLDER_MOUTH_CORNER = 8.0
+HOLDER_PLUG = (40.0, -28.0)                # behind the tool's lobe the mouth is wider on this side, so far out and from here back: as J6 presses the ring shut, the plug
+                            # of the gripper's motor swings to 34.7 out here, and a holder 1 mm off and the wrist's way sideways take 3 more (sim/change_check.py)
 HOLDER_FLOOR, HOLDER_WALL = 4.0, 4.0    # thickness under the tool plate; and the recess is so deep: a tool slides in 1.5 over its edge (sim/apps/tool_change.toml)
 HOLDER_AIR = 0.3            # round the tool plate's lobes at the recess's floor. More would let a knocked tool creep by twice as much more
 HOLDER_LEAD = 3.0           # bevel on the recess's edge, over most of its depth: a tool let go a little high slides home by its weight, though the holder stands 1 mm off
@@ -164,8 +168,8 @@ HOLDER_STUDS = (54.2, 11.6, 62.0)       # beside each lever end, on both sides: 
                             # 2 of air to the lever end. A holder 1 mm off and turned by 0.8 degrees at once just leaves room for the studs' own places and
                             # the ring's play on its hub, which may take 0.4 of it. J6 turns until the
                             # ring is at its end, so how much it is does not matter otherwise
-HOLDER_STUD, HOLDER_STUD_TOP = 10.0, 11.5   # how thick; how high over the tool face: they cover 2.1 of the open ring's edge as a tool is let go. A tool
-                            # slides in 5.5 high (sim/apps/tool_change.toml), its lever ends 1.2 over them. A holder 1 mm lower than the arm thinks leaves 1.1 of that edge
+HOLDER_STUD, HOLDER_STUD_TOP = 10.0, 11.5   # how thick; how high over the tool face: they cover 2.8 of the open ring's edge as a tool is let go. A tool
+                            # slides in 5.5 high (sim/apps/tool_change.toml), its lever ends 1.2 over them. A holder 1 mm lower than the arm thinks leaves 1.8 of that edge
 HOLDER_POSTS = [(-64.0, -78.0), (71.0, -78.0)]      # Ø20, an M8 x 25 at both ends: from above through the plate, 17 deep in the post, from below out of the foot, 21.5 deep
 HOLDER_POST = 20.0
 HOLDER_POST_FLATS = (17.0, 4.0, 15.0)   # two flats near the upper end, for a spanner: how far across, how far under the plate they begin, how long. The end itself stays

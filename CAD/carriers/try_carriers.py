@@ -62,6 +62,8 @@ HOLDS = {"wire clamp bench trunk": ("base plate", ("wire clamp, trunk past the c
          "wire strap shoulder": ("shoulder bracket", ("wire strap, shoulder bracket",), [[8.0, 0.0, 139.9], [18.0, 0.0, 139.9]], cf.BUNDLE["J1"] + 1.0, []),
          "wire clamp elbow": ("upper arm", ("elbow bridge, foot 1", "elbow bridge, foot 2"), [[300.0, 100.0, 191.0], [300.0, 139.5, 191.0], [264.0, 139.5, 191.0]], cf.BUNDLE["J3"],
                               [((293.0, y, 191.0), (0, 0, 1), (0, 1, 0)) for y in (123.0, 127.4)]),
+         "wire clamp upper arm": ("upper arm", ("wire clamp, upper arm's shoulder end, foot",), [[0.0, 70.0, 191.0], [0.0, 89.0, 191.0], [31.0, 89.0, 191.0]], cf.BUNDLE["J2"],
+                                  [((x, 81.95, 191.0), (0, 0, 1), (1, 0, 0)) for x in (20.7, 25.1)]),
          "wire clamp forearm": ("forearm", ("wire clamp, forearm, foot",), [[305.0, 2.2, 191.0], [325.5, 2.2, 191.0], [325.5, 1.8, 215.0]], cf.BUNDLE["J3"],
                                 [((x, 9.2, 191.0), (0, 0, 1), (1, 0, 0)) for x in (309.5, 313.9)] + [((x, 0.0, 183.7), (0, 1, 0), (1, 0, 0)) for x in (354.1, 358.5)]),
          "wire clamp wrist": ("wrist bracket 1", ("wire clamp, wrist bracket 1", "wire clamp, post"), [[508.5, -66.0, 190.0], [508.5, -133.5, 186.0], [545.0, -133.5, 186.0]], cf.BUNDLE["J5"],

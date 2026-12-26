@@ -17,6 +17,7 @@
 #   hot       = nothing that melts or burns, and no wire, may be nearer than this, mm
 #   A thing's outline takes in the heads of the screws that hold it: socket heads on lugs, sunk or countersunk ones in printed parts
 #   printed   = the part in CAD/carriers that this box is a limb of. It is shown as drawn, in the arm's own frame; the boxes are what can be touched
+#   legs      = a switch's solder legs: the free end of each by its name on the case, in the same frame as its box; legs_look = the way they stick out
 #   mass in kg. A figure marked (assumed) is not from a maker's sheet, a drawing or a page that was read.
 
 # ================================================================ the bench
@@ -639,7 +640,7 @@ up = [0.0, -1.0, 0.0]
 name = "wires, over into the shoulder joint"
 on = "J1"
 stretch = "J2"
-wire = [[28.0, -46.6, 186.0], [27.0, -53.0, 200.0], [0.0, -53.0, 191.0], [0.0, -42.8, 191.0]]
+wire = [[28.0, -46.6, 186.0], [27.0, -60.0, 199.0], [0.0, -60.0, 191.0], [0.0, -42.8, 191.0]]
 [[shape]]
 name = "wires, through the shoulder joint"
 on = "J1"
@@ -649,7 +650,7 @@ wire = [[0.0, -42.8, 191.0], [0.0, 40.0, 191.0]]
 name = "wires, shoulder joint to elbow joint"
 on = "J2"
 stretch = "J2"
-wire = [[0.0, 40.0, 191.0], [0.0, 76.5, 191.0], [0.0, 87.0, 191.0], [27.0, 87.0, 191.0], [60.0, 82.0, 188.0], [210.0, 82.0, 188.0], [224.0, 86.0, 190.0], [236.0, 98.0, 191.0], [262.0, 139.5, 191.0], [300.0, 139.5, 191.0], [300.0, 128.5, 191.0], [300.0, 120.5, 191.0]]
+wire = [[0.0, 40.0, 191.0], [0.0, 76.5, 191.0], [0.0, 89.0, 191.0], [31.0, 89.0, 191.0], [60.0, 82.0, 188.0], [210.0, 82.0, 188.0], [224.0, 86.0, 190.0], [236.0, 98.0, 191.0], [262.0, 139.5, 191.0], [300.0, 139.5, 191.0], [300.0, 128.5, 191.0], [300.0, 120.5, 191.0]]
 [[shape]]
 name = "wires, through the elbow joint"
 on = "J2"
@@ -900,16 +901,29 @@ box = [[19.0, -54.4, 136.2], [33.0, -41.0, 144.8]]
 printed = "T board carrier shoulder"
 mass = 0.0013
 [[shape]]
-name = "wire clamp, shoulder joint's back"
-on = "J1"                                       # on the T board carrier's mast: a fork open at the top, a cable tie round it
-box = [[-9.0, -49.2, 170.6], [9.0, -43.6, 199.0]]
+name = "wire clamp, shoulder joint's back"       # on the T board carrier's mast: the wires are tied to it twice, before they go into the shoulder joint
+on = "J1"
+box = [[-6.5, -53.0, 178.0], [6.5, -43.6, 190.6]]
 printed = "T board carrier shoulder"
-mass = 0.0014
+mass = 0.0011
 [[shape]]
-name = "wire clamp, upper arm's shoulder end"
+name = "wire clamp, shoulder joint's back, neck"
+on = "J1"
+box = [[-6.5, -49.2, 164.0], [6.5, -43.6, 178.0]]
+printed = "T board carrier shoulder"
+mass = 0.0006
+[[shape]]
+name = "wire clamp, upper arm's shoulder end"       # the wires are tied to it twice, where they come out of the shoulder joint
 on = "J2"
-box = [[10.0, 77.0, 179.0], [22.0, 95.0, 203.0]]
-mass = 0.005
+box = [[18.2, 77.0, 186.6], [27.6, 88.6, 195.4]]
+printed = "wire clamp upper arm"
+mass = 0.0006
+[[shape]]
+name = "wire clamp, upper arm's shoulder end, foot"
+on = "J2"
+box = [[12.0, 77.0, 179.0], [27.6, 81.0, 203.0]]
+printed = "wire clamp upper arm"
+mass = 0.0015
 [[shape]]
 name = "elbow bridge, foot 1"      # printed, one piece with the clamp on the elbow joint's back (CAD/carriers): a foot, a post beside the wires and an arm
 on = "J2"
@@ -1023,7 +1037,7 @@ mass = 0.0002
 [[shape]]
 name = "wire clamp, wrist bracket 1"
 on = "J4"
-box = [[503.0, -68.0, 203.5], [514.0, -64.0, 211.5]]
+box = [[503.0, -68.0, 194.7], [514.0, -64.0, 211.5]]
 printed = "wire clamp wrist"
 mass = 0.0003
 [[shape]]
@@ -1401,6 +1415,13 @@ wire = [[27.0, -10.0, 150.4], [21.0, -12.0, 146.8], [12.0, -18.0, 145.0], [10.3,
 thick = 3.2
 per_metre = 20.0
 [[shape]]
+name = "wires, triggers of both shoulder cameras"      # out of the T board, down round under it and up over the yoke's foot, to the ones above
+on = "J1"
+fitted = "boards"
+wire = [[2.4, -58.2, 151.0], [2.4, -58.2, 144.5], [1.2, -58.2, 141.6], [-1.2, -57.8, 141.6], [-3.6, -57.0, 144.8], [-6.0, -56.0, 148.2], [-10.0, -54.5, 149.2], [-16.0, -53.0, 148.8], [-30.0, -51.0, 148.0]]
+thick = 1.8
+per_metre = 5.0
+[[shape]]
 name = "wires, to the shoulder camera, open side"      # along the yoke's outer side with ties round it, up behind the post, and beside the way of the key to the post's upper screw
 on = "J1"
 fitted = "boards"
@@ -1506,7 +1527,7 @@ mass = 0.001
 name = "shoulder camera, open side, head, shelf"
 on = "J1"
 frame = "camera head, shoulder, open side"
-box = [[5.0, -18.0, 41.0], [15.0, 18.0, 50.6]]
+box = [[5.0, -18.0, 40.8], [15.0, 18.0, 50.6]]
 printed = "camera head"
 mass = 0.003
 [[shape]]
@@ -1591,7 +1612,7 @@ mass = 0.001
 name = "shoulder camera, upper arm's side, head, shelf"
 on = "J1"
 frame = "camera head, shoulder, upper arm's side"
-box = [[5.0, -18.0, 41.0], [15.0, 18.0, 50.6]]
+box = [[5.0, -18.0, 40.8], [15.0, 18.0, 50.6]]
 printed = "camera head"
 copy = 2
 mass = 0.003
@@ -1804,7 +1825,7 @@ mass = 0.001
 name = "fixed camera, head, shelf"
 on = "bench"
 frame = "camera head, bench mast"
-box = [[5.0, -18.0, 28], [15.0, 18.0, 37.0]]
+box = [[5.0, -18.0, 27.0], [15.0, 18.0, 37.0]]
 printed = "camera head mast"
 mass = 0.003
 [[shape]]
@@ -1942,6 +1963,8 @@ name = "lock switch"      # 12.8 x 6.5 x 5.8, with a lever whose bent end is rou
 on = "J6"
 frame = "lock switch"
 box = [[16.9, -6.4, -10.95], [23.4, 6.4, -5.15]]
+legs = { C = [13.4, 5.08, -8.05], NO = [13.4, 0.0, -8.05], NC = [13.4, -5.08, -8.05] }     # each 3.5 long, 0.9 wide along y, 0.4 thick (its sheet, page 3). C is on the lever's hinge side
+legs_look = [-1.0, 0.0, 0.0]
 mass = 0.001
 [[shape]]
 name = "lock switch, lever"      # pressed by the ring's bore only when the ring is all the way round
@@ -2800,7 +2823,7 @@ name = "wires, on from J2's second plugs"
 on = "J1"
 thick = 2.6
 per_metre = 9.0
-wire = [[-31.5, -47.0, 191.0], [-31.5, -54.0, 191.0], [-10.0, -56.0, 192.0], [4.0, -55.0, 192.0], [10.0, -54.0, 194.0]]
+wire = [[-31.5, -47.0, 191.0], [-31.5, -55.0, 191.0], [-10.0, -59.0, 192.0], [2.0, -60.0, 192.0], [10.0, -60.0, 194.0]]
 [[shape]]
 name = "wires, on from J3's second plug"
 on = "J2"
@@ -2808,11 +2831,51 @@ thick = 2.0
 per_metre = 6.0
 wire = [[313.8, 124.0, 179.5], [313.8, 134.0, 181.0], [306.0, 140.0, 188.0], [301.0, 138.5, 190.0]]
 [[shape]]
-name = "wires, on from J4's second plugs"
+name = "wires, on from J4's second plugs"         # and, as far as they lie together, those that come to its first: four cables
+on = "J3"
+thick = 4.1
+per_metre = 9.0
+wire = [[410.0, -1.0, 207.0], [397.0, -4.0, 203.0], [384.0, -5.4, 196.6], [378.3, -5.4, 195.4], [374.9, -5.4, 194.9], [345.0, -5.4, 194.9], [336.0, -5.0, 194.6], [333.5, -2.0, 193.0], [336.0, 0.0, 191.0], [345.0, 0.0, 191.0]]
+[[shape]]
+name = "wires, down to J4's first plugs"        # from the forearm board, round its upper edge, to the ones above
 on = "J3"
 thick = 2.6
 per_metre = 9.0
-wire = [[410.0, -1.0, 207.0], [397.0, -4.0, 203.0], [384.0, -5.9, 197.6], [378.3, -5.9, 197.4], [374.9, -5.9, 195.7], [345.0, -5.9, 195.7], [336.0, -5.0, 195.0], [333.5, -2.0, 193.0], [336.0, 0.0, 191.0], [345.0, 0.0, 191.0]]
+wire = [[331.0, -17.0, 233.0], [332.8, -6.0, 233.0], [332.8, -1.0, 226.0], [332.8, -3.0, 206.0], [336.0, -5.0, 194.6]]
+[[shape]]
+name = "wires, J4's CAN reference to the forearm's lug"
+on = "J3"
+thick = 0.84
+per_metre = 2.0
+wire = [[413.0, 0.8, 207.3], [404.0, 3.0, 203.0], [401.0, 9.0, 192.0], [401.0, 9.5, 158.0], [409.0, 9.5, 151.0], [424.0, 9.5, 151.0], [443.0, 10.5, 151.0]]
+[[shape]]
+name = "wires, earth to the forearm's lug"      # off the elbow's bundle behind its clamp, down between clamp and converter to the one that goes on from the lug
+on = "J3"
+thick = 1.8
+per_metre = 8.0
+wire = [[325.5, 2.2, 191.0], [325.5, 5.0, 188.5], [325.5, 6.2, 184.0], [325.5, 8.0, 175.0], [325.5, 12.0, 156.0]]
+# The wrist camera's second pair of plugs: never on the forearm board, so that the wrist's wires, which wear first, come out by themselves. It lies across the board's upper standoff
+# beside J4, held to it by a cable tie laid crosswise; no thread, no part of its own
+[[shape]]
+name = "plug beside the forearm board"
+on = "J3"
+fitted = "boards"
+box = [[372.0, 9.0, 228.4], [402.0, 18.0, 237.4]]
+mass = 0.003
+[[shape]]
+name = "wires, thin, to the plug beside the forearm board"      # behind the board's edge, past the plug, and round into its far end
+on = "J3"
+fitted = "boards"
+thick = 2.1
+per_metre = 7.0
+wire = [[325.5, 1.8, 219.1], [329.0, 1.8, 228.0], [338.0, 3.5, 232.9], [350.0, 4.5, 232.9], [402.0, 4.5, 232.9], [407.5, 6.0, 232.9], [409.5, 9.0, 232.9], [407.5, 12.0, 232.9], [402.0, 13.5, 232.9]]
+[[shape]]
+name = "wires, thin, on from the plug beside the forearm board"      # back round the board's edge into the bundle, so that they too twist from the clamp before J4
+on = "J3"
+fitted = "boards"
+thick = 2.1
+per_metre = 7.0
+wire = [[372.0, 13.5, 232.9], [360.0, 13.5, 232.6], [348.0, 10.0, 231.0], [338.0, 5.0, 227.5], [335.6, 2.6, 221.0], [335.6, 1.0, 206.0], [337.0, 0.3, 197.5], [340.5, 0.0, 192.5], [345.0, 0.0, 191.0]]
 [[shape]]
 name = "wires, earth on from the forearm's lug"
 on = "J3"

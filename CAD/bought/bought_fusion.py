@@ -1,7 +1,8 @@
-"""The arm's model in Fusion, brought up to date from STEP files: our own metal, the printed skin, the mock-ups of everything bought, and every screw. EYOU's joints are placed by
+"""The arm's model in Fusion, brought up to date from STEP files: our own metal, the printed skin, the mock-ups of everything bought, every screw, and the cables as they lie. EYOU's joints are placed by
 CAD/assembly/assembly_fusion.py.
 
-Before it, outside Fusion: python CAD/assembly/write_model.py. It writes our own metal and skin; the bought things' files are next to this one, from write_steps.py.
+Before it, outside Fusion: python CAD/assembly/write_model.py. It writes our own metal and skin; the bought things' files are next to this one, from write_steps.py,
+and the cables' in Hardware/cables.
 Runs inside Fusion with the arm's assembly open, "OpenMechArm assembly".
 
   sync()    takes in each file that is new or has changed since it was last taken in, in place of the old one, and takes out what no longer has a file. Each becomes one component; the
@@ -12,6 +13,7 @@ Runs inside Fusion with the arm's assembly open, "OpenMechArm assembly".
   check()   looks for overlaps with EYOU's real joint models. CAD/room.py knows the joints only as plain cylinders
 """
 
+import hashlib
 import json
 import re
 import sys
@@ -28,6 +30,7 @@ import parts_fusion as pf  # noqa: E402
 
 ATTR = "bought"
 MODEL = HERE.parents[1] / "out" / "model"          # written by CAD/assembly/write_model.py
+CABLES = HERE.parents[1] / "Hardware" / "cables"   # electronics'
 HOLDER = "tool holder"
 OPTIONS = ("tool plate", "wired camera", "boards")
 
@@ -40,7 +43,8 @@ def _ours():
 def _files():
     """Every file that belongs on the arm: name -> (where it is, its mark)."""
     known = json.loads((HERE.parent / "drawn.json").read_text(encoding="utf-8"))
-    return {p.stem.replace("-", " "): (p, known[f"bought/{p.name}"]["file"]) for p in sorted(HERE.glob("*.step"))} | {n: (MODEL / f"{n}.step", f["mark"]) for n, f in _ours().items() if n != HOLDER}
+    cables = {f"cables, {p.stem.replace('-', ' ')}": (p, hashlib.sha256(p.read_bytes()).hexdigest()[:16]) for p in sorted(CABLES.glob("*.step"))}
+    return cables | {p.stem.replace("-", " "): (p, known[f"bought/{p.name}"]["file"]) for p in sorted(HERE.glob("*.step"))} | {n: (MODEL / f"{n}.step", f["mark"]) for n, f in _ours().items() if n != HOLDER}
 
 
 def _take_in(root, path):
@@ -88,12 +92,12 @@ def sync(only=None):
                 continue
             old.deleteMe()
         new = _take_in(root, path)
-        new.component.name = name if name in ours else f"bought, {name}"
+        new.component.name = name if name in ours or name.startswith("cables, ") else f"bought, {name}"
         new.attributes.add(pf.ATTR_GROUP, ATTR, name)
         new.attributes.add(pf.ATTR_GROUP, "file", mark)
         if name in ours:
             _paint(dsn, new, ours[name]["looks"])
-        else:
+        elif not name.startswith("cables, "):       # those have the colours of the assembly manual
             _blacken(dsn, new)
         print(name, "taken in:", new.childOccurrences.count, "shapes")
 
