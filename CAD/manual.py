@@ -3,6 +3,7 @@
   python CAD/manual.py page       draws the pictures (CAD/manual_draw.py), puts the screws' and the cables' labels on them and writes docs/manual. The text: arm/order.toml, what to buy and
                                   print: BOM.csv, the cables: arm/cables.toml. Ten minutes the first time; afterwards only what has changed is drawn again
   python CAD/manual.py ways       can each part be brought to its place past what is already there, and is every cable laid and plugged in? With numbers behind it, only the first, for these steps
+  python CAD/manual.py lines 54   draws these steps' pictures and looks whether every border of a part that can be seen has its line; `page` does the same with each picture it draws, and stops at one that lacks one
   python CAD/manual.py current    is docs/manual that of the arm and the parts list as they are now, with every part in a page's list? Asked before a push and when a page is reported: in between, a manual
                                   that is a day old is no fault
 
@@ -740,8 +741,8 @@ def made():
                     on = {0, 1}
                 out.append((x["names"], p["number"], [e["said"] for e in x["ends"]], (on or {1}) if through else set()))
     for n in harness.harness():
-        if n not in laid and n.startswith(("bench lead", "service lead")):
-            out.insert(0, ((n,), 2 if n.startswith("bench") else 3, [harness.words([n], side)[0] for side in (0, 1)], set()))
+        if n not in laid and (at := next((k for start, k in {"bench lead": 2, "service lead": 3, "bench supply's lead, M3": 5, "bench supply's lead, M4": 7}.items() if n.startswith(start)), 0)):
+            out.insert(0, ((n,), at, [harness.words([n], side)[0] for side in (0, 1)], set()))
     return out
 
 
@@ -781,7 +782,7 @@ def recipe(names, number, said, late):
     for side in (0, 1):
         for kind in sorted(kinds[side]):
             first = next(r[2 + side] for r in rows if r[2 + side][0] == kind)
-            how = ENDS[kind].format(n=first[1], at=said[side], half="socket" if first[4][1] == "in" else "pin")      # the side that brings the 5 V has the sockets: nothing bare is live
+            how = "bare for 10 mm, under its post" if said[side].startswith("bench supply") else ENDS[kind].format(n=first[1], at=said[side], half="socket" if first[4][1] == "in" else "pin")      # the side that brings the 5 V has the sockets: nothing bare is live
             if side in late and kind in LATE:
                 how = how.replace(", then into", ". Not yet into", 1) + f": that comes once the wires are through {' and '.join(passes(names[0])) if len(passes(names[0])) < 3 else passes(names[0])[0] + ' to ' + passes(names[0])[-1]}"
             if side in late and kind == "Mini-Fit 4.2" and c.get("forks"):
@@ -869,18 +870,19 @@ def table(head, rows):
 
 
 def draw_pictures():
-    """Every picture into docs/manual, with its labels. A picture is drawn again when a shape or its view has changed, its labels when their text, the cables' ways or this file's way of drawing has."""
+    """Every picture into docs/manual, with its labels. A picture is drawn again when a shape, its view or the way of drawing has changed, its labels when their text, the cables' ways or this file's way of drawing has."""
     import manual_annotate
     import manual_draw
     import manual_wires
     OUT.mkdir(parents=True, exist_ok=True)
     DOCS.mkdir(parents=True, exist_ok=True)
     how = hashlib.md5(b"".join(open(m.__file__, "rb").read() for m in (manual_annotate, manual_draw, manual_wires)) + "".join(inspect.getsource(f) for f in (over, wire_lines, clear_place, free_place, labels, heading)).encode()).hexdigest()
+    drawn_how = open(manual_draw.__file__, encoding="utf-8").read()
     ready, again, camera_of = OUT / "ready.png", [], lambda p: json.loads((OUT / (p["name"] + ".png.json")).read_text(encoding="utf-8"))
     for p in pictures():
         cam, plain, done, same = camera(p), OUT / (p["name"] + ".png"), OUT / (p["name"] + "-labelled.png"), OUT / (p["name"] + ".txt")
         wires = [(x["title"], x["colour"], x["laid"], [(steady(q, .1), list(map(bool, w))) for q, w in x["strands"]], [(e["said"], e["at"], e["state"], e["now"]) for e in x["ends"]]) for x in p["lines"]]
-        tells = [seen(p["name"]), hashlib.md5((how + repr((wires, [(n, order.tight(n)) for n in p["screws"]], p["step"].get("turned"), p["step"].get("label")))).encode()).hexdigest()]
+        tells = [hashlib.md5((drawn_how + seen(p["name"])).encode()).hexdigest(), hashlib.md5((how + repr((wires, [(n, order.tight(n)) for n in p["screws"]], p["step"].get("turned"), p["step"].get("label")))).encode()).hexdigest()]
         was = same.read_text(encoding="utf-8").split() if same.is_file() else []
         if not plain.is_file() or was[:1] != tells[:1] or p["lines"] and not plain.with_name(plain.name + ".npz").is_file():
             manual_draw.draw(p, cam, SIZE, plain)
@@ -1250,10 +1252,21 @@ def verdict(bad):
     return 1 if bad else 0
 
 
+def lines(only):
+    """Has every border that can be seen its line, in these steps' pictures or in all?"""
+    import manual_draw
+    OUT.mkdir(parents=True, exist_ok=True)
+    some = [p for p in pictures() if not only or p["number"] in only]
+    for p in some:
+        manual_draw.draw(p, camera(p), SIZE, OUT / "lines.png")
+    print(f"Every border that can be seen has its line in {len(some)} pictures\nVerdict: pass")
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     what = sys.argv[1] if len(sys.argv) > 1 else "ways"
-    return dict(page=page, current=current, ways=lambda: check([int(a) for a in sys.argv[2:] if a.isdigit()]))[what]() or 0
+    some = [int(a) for a in sys.argv[2:] if a.isdigit()]
+    return dict(page=page, current=current, ways=lambda: check(some), lines=lambda: lines(some))[what]() or 0
 
 
 if __name__ == "__main__":

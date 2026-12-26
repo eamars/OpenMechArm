@@ -26,8 +26,8 @@ The plugs and sleeves of these cables. The empty ones that only cover a socket a
 | Plug housing GH 1.25, 8 pins | 1 |
 | Crimp contact for GH 1.25 | 154 |
 | Plug housing 2.54 mm, two rows of 20, with crimp contacts for 28 AWG | 1 |
-| Ring lug M4 for wires of 0.25 to 1.65 mm² (22 to 16 AWG), with a sleeve, 8 mm wide at most | 2 |
-| Ring lug M3 for wires of 0.25 to 1.65 mm² (22 to 16 AWG), with a sleeve, 5.5 mm wide, 6 at most | 32 |
+| Ring lug M4 for wires of 0.25 to 1.65 mm² (22 to 16 AWG), with a sleeve, 8 mm wide at most | 4 |
+| Ring lug M3 for wires of 0.25 to 1.65 mm² (22 to 16 AWG), with a sleeve, 5.5 mm wide, 6 at most | 34 |
 | Power plug housing 4.2 mm, two rows of two, latching | 1 |
 | Power plug housing 4.2 mm, two rows of three, latching | 1 |
 | Crimp contact for the 4.2 mm power plugs, 18 to 24 AWG | 9 |
@@ -57,6 +57,36 @@ The plugs and sleeves of these cables. The empty ones that only cover a socket a
 Mind: [Crimping a GH contact](rules.md#crimping-a-gh-contact), [Twisting a pair](rules.md#twisting-a-pair), [Sleeves in a bore](rules.md#sleeves-in-a-bore), [Measuring a cable](rules.md#measuring-a-cable).
 
 ## Before the arm
+
+### bench supply's lead, M4 lugs
+
+Used in step 7. 2 x 16 AWG, 0.5 m. For the forearm board, whose trunk terminals are M4.
+
+| Wire | Carries | At the bench supply | At the forearm board on the bench |
+| --- | --- | --- | --- |
+| red | 48 V | + | + trunk |
+| black | zero | - | - trunk |
+
+1. At the bench supply: bare. The ferrules come on inside the box, behind its gland.
+2. At the forearm board on the bench: an M4 ring lug on each wire, for the larger screws.
+3. Mind: only one of the bench supply's two leads is on it at a time.
+4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
+5. Mark both ends with its name on a small flag of cloth tape: bench supply's lead, M4 lugs.
+
+### bench supply's lead, M3 lugs
+
+Used in step 5. 2 x 16 AWG, 0.5 m. For the three T boards, one after the other.
+
+| Wire | Carries | At the bench supply | At the T board on the bench |
+| --- | --- | --- | --- |
+| red | 48 V | + | + in |
+| black | zero | - | - |
+
+1. At the bench supply: bare. The ferrules come on inside the box, behind its gland.
+2. At the T board on the bench: an M3 ring lug on each wire.
+3. Mind: only one of the bench supply's two leads is on it at a time.
+4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
+5. Mark both ends with its name on a small flag of cloth tape: bench supply's lead, M3 lugs.
 
 ### service lead
 
@@ -448,20 +478,20 @@ Used in step 22. USB A to USB C, without its 5 V.
 
 ### control board's supply
 
-Used in step 22. 4 x 28 AWG Teflon, a fuse of 2 A in the plus.
+Used in step 22. 4 x 28 AWG Teflon, a fuse of 2 A in the plus. Its plug's end is made first, on wires of 0.6 m: the bare ends bring the bench supply to the board at its first try. They are cut to length and soldered on once the Jetson is there.
 
-| Carries | At Jetson's supply cable | At the control board, its socket "9 to 20 V" |
-| --- | --- | --- |
-| Jetson's supply | Jetson's supply | pin 7 |
-| Jetson's supply | Jetson's supply | pin 8 |
-| zero | zero | pin 1 |
-| zero | zero | pin 2 |
+| Wire | Carries | At Jetson's supply cable | At the control board, its socket "9 to 20 V" |
+| --- | --- | --- | --- |
+| red | Jetson's supply | Jetson's supply | pin 7 |
+| red | Jetson's supply | Jetson's supply | pin 8 |
+| black | zero | zero | pin 1 |
+| black | zero | zero | pin 2 |
 
-1. The Jetson's supply cable has a branch for it, two bare wires between the brick's plug and the Jetson's. The brick on, the Jetson not yet plugged in: the meter on these two says which is plus. The brick off again.
-2. The branch's plus goes into one end of the fuse holder. Onto the holder's other end three wires together: the two for pins 7 and 8, and the plus of the hub's converter.
-3. Onto the branch's minus three wires together as well: the two for pins 1 and 2, and the converter's minus.
-4. Each of these places is soldered and gets its own shrink sleeve. The fuse of 2 A goes in last.
-5. Cut its wires once both the things it joins are in their place: laid along their way, and 20 mm more.
+1. Its plug's end first, on wires of 0.6 m: with their other ends bare they bring the bench supply to the board at its first try. In the arm, once the Jetson stands there, they are laid along their way, cut 20 mm longer than that, and soldered on.
+2. The Jetson's supply cable has a branch for it, two bare wires between the brick's plug and the Jetson's. The brick on, the Jetson not yet plugged in: the meter on these two says which is plus. The brick off again.
+3. The branch's plus goes into one end of the fuse holder. Onto the holder's other end three wires together: the two for pins 7 and 8, and the plus of the hub's converter.
+4. Onto the branch's minus three wires together as well: the two for pins 1 and 2, and the converter's minus.
+5. Each of these places is soldered and gets its own shrink sleeve. The fuse of 2 A goes in last.
 6. At Jetson's supply cable: bare, stripped and tinned: it is soldered on there.
 7. At the control board: a contact on each wire, then into an 8-pin GH housing, until each one clicks.
 8. Mind: two thin wires to each, as the plug's contacts take no thicker ones.
@@ -1178,19 +1208,19 @@ Used in step 76. 16 AWG soft, 230 mm.
 
 ### base camera's USB, open side
 
-Used in step 89. The camera's own cable.
+Used in step 90. The camera's own cable.
 
 Nothing to make: it is bought as it is.
 
 ### base camera's USB, upper arm's side
 
-Used in step 89. The camera's own cable.
+Used in step 90. The camera's own cable.
 
 Nothing to make: it is bought as it is.
 
 ### base camera's trigger, open side
 
-Used in step 89. 2 x 28 AWG Teflon.
+Used in step 90. 2 x 28 AWG Teflon.
 
 | Wire | Carries | At the control board, its socket "triggers" | At the camera |
 | --- | --- | --- | --- |
@@ -1206,7 +1236,7 @@ Used in step 89. 2 x 28 AWG Teflon.
 
 ### base camera's trigger, upper arm's side
 
-Used in step 89. 2 x 28 AWG Teflon.
+Used in step 90. 2 x 28 AWG Teflon.
 
 | Wire | Carries | At the control board, its socket "triggers" | At the camera |
 | --- | --- | --- | --- |
@@ -1223,7 +1253,7 @@ Used in step 89. 2 x 28 AWG Teflon.
 
 ### shoulder camera's trigger, open side
 
-Used in step 90. 2 x 28 AWG Teflon.
+Used in step 91. 2 x 28 AWG Teflon.
 
 | Wire | Carries | At the T board at J2, its socket "camera" | At the camera |
 | --- | --- | --- | --- |
@@ -1240,7 +1270,7 @@ Used in step 90. 2 x 28 AWG Teflon.
 
 ### shoulder camera's trigger, upper arm's side
 
-Used in step 90. 2 x 28 AWG Teflon.
+Used in step 91. 2 x 28 AWG Teflon.
 
 | Wire | Carries | At the T board at J2, its socket "camera" | At the camera |
 | --- | --- | --- | --- |
@@ -1259,7 +1289,7 @@ Used in step 90. 2 x 28 AWG Teflon.
 
 ### gripper motor's cable
 
-Used in step 92. The motor's own: 2 x 18 AWG and 2 thin ones.
+Used in step 93. The motor's own: 2 x 18 AWG and 2 thin ones.
 
 | Carries | At the gripper's pad board | At gripper's motor |
 | --- | --- | --- |
@@ -1276,7 +1306,7 @@ Used in step 92. The motor's own: 2 x 18 AWG and 2 thin ones.
 
 ### gripper board's cable
 
-Used in step 92. 4 x 28 AWG Teflon.
+Used in step 93. 4 x 28 AWG Teflon.
 
 | Carries | At the gripper's pad board | At the gripper's board, its socket "+ - H L" |
 | --- | --- | --- |
@@ -1293,7 +1323,7 @@ Used in step 92. 4 x 28 AWG Teflon.
 
 ### gripper's earth
 
-Used in step 92. 20 AWG.
+Used in step 93. 20 AWG.
 
 | Wire | Carries | At the gripper's pad board | At the gripper, earth lug |
 | --- | --- | --- | --- |
@@ -1309,13 +1339,13 @@ Used in step 92. 20 AWG.
 
 ### mast's camera's USB
 
-Used in step 97. The camera's own cable, a longer one.
+Used in step 98. The camera's own cable, a longer one.
 
 Nothing to make: it is bought as it is.
 
 ### mast's camera's trigger
 
-Used in step 97. 2 x 28 AWG Teflon.
+Used in step 98. 2 x 28 AWG Teflon.
 
 | Wire | Carries | At the control board, its socket "triggers" | At the camera |
 | --- | --- | --- | --- |

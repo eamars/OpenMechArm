@@ -93,7 +93,7 @@ Plugged in now, laid before:
 - **safety line, J3 to J4** into J3 (its second safety socket); its other end is at J4.
 - **J3's CAN reference** into J3 (its first CAN socket); its other end is at the earth lug on the upper arm.
 
-J3's plugs and its tap; a tie round the tap and the thick bundle, just before this turns into the clamp behind the bore. Into the free CAN socket the second [plug that ends a CAN line](cables.md#plug-that-ends-a-can-line), as at J6: CAN A ends here.
+J3's plugs and its tap. J3's second power socket gets an empty plug, as its pins are live. A tie round the tap and the thick bundle, just before this turns into the clamp behind the bore. Into the free CAN socket the second [plug that ends a CAN line](cables.md#plug-that-ends-a-can-line), as at J6: CAN A ends here.
 
 Mind: [Power plugs](rules.md#power-plugs).
 

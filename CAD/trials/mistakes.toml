@@ -1128,3 +1128,10 @@ file = "arm/order.toml"
 old = '''"base turn's stop in the top plate" = { nm = 12, held = "BLD-VICE"'''
 new = '''"base turn's stop in the top plate" = { nm = 12, held = "hand"'''
 says = "turn it out of a hand"
+[[mistake]]
+check = "CAD/manual.py lines 54"
+what = "a picture of the manual without the lines where two faces pass smoothly into each other: the joint's bore was half a circle"
+file = "CAD/manual_draw.py"
+old = '''np.minimum(shot("face", "ink")[0], shot("face", "grey")[0])'''
+new = '''shot("face", "ink")[0]'''
+says = "a border that can be seen has no line: "

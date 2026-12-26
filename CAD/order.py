@@ -29,13 +29,21 @@ def _colours():
 
 
 def words(text, **own):
-    """A sentence of arm/order.toml with the colours of its wires in it: {CAN} for all of a signal's or a line's, {CAN, 1} for one; {torque: converter} for how hard a group of screws is tightened. `own`: what else may stand in brackets."""
+    """A sentence of arm/order.toml with the colours of its wires in it: {CAN} for all of a signal's or a line's, {CAN, 1} for one; {torque: converter} for how hard a group of screws is tightened. {step: Beginning of its text} for a step's number, {limit: J1} for how far a joint goes. `own`: what else may stand in brackets."""
     def said(m):
         name, _, one = m[1].rpartition(", ") if re.search(r", \d$", m[1]) else (m[1], "", "")
         if name in own:
             return str(own[name])
         if name.startswith("torque: "):
             return f"{_order()['tight'][name[8:]]['nm']:g} N·m"
+        if name.startswith("step: "):
+            at = [i for i, step in enumerate(steps(), 1) if step["do"].startswith(name[6:])]
+            if len(at) != 1:
+                raise SystemExit(f"arm/order.toml: {m[0]} is the beginning of {len(at)} steps")
+            return f"step {at[0]}"
+        if name.startswith("limit: "):
+            low, high = next(j["limit"] for j in tomllib.loads((Path(__file__).parents[1] / "arm" / "arm.toml").read_text(encoding="utf-8"))["joint"] if j["name"] == name[7:])
+            return f"±{high:g}°" if low == -high else f"{low:g}° to {high:+g}°"
         if name not in _colours():
             raise SystemExit(f"arm/order.toml: neither a signal nor a line of arm/wiring.toml with colours: {m[0]}")
         return _colours()[name][int(one) - 1] if one else " and ".join(_colours()[name])
