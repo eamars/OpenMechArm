@@ -44,7 +44,7 @@ SOFT_COPPER = (3.5 * 220 / 115000, 1.2 ** .6)      # Manson's rule for fatigue: 
 LAY = 14.0                          # a conductor's strands go round once in this many thicknesses (assumed)
 AWAY = 40.0                         # mm from the middle of a plug, or of a board's lugs, to where a drawn wire from there may start
 SHORT = 4.0                         # mm that a sleeve is shorter than the way between two holds, so that no hold closes on it
-BENCH_TAIL = 1500.0                 # mm from the arm's base to the supply box
+BENCH_TAIL = 1800.0                 # mm from the arm's base to the terminals in the power box: 1.4 m under the bench's top to the gland in its side, the rest for the frame's beams and inside the box
 
 
 def load(folder=HERE):
