@@ -7,8 +7,8 @@ Runs inside Fusion (its own Python), with `OpenMechArm assembly` open and active
   export("skin, forearm, back")   writes that piece's STEP file beside this script, for the simulator (pieces.toml). One piece a call
 
 The look follows the owner's reference picture: closed bodies with a few large flat faces, round at the joints, one dark groove where
-two bodies meet. Nothing here carries load (docs/mechanics.md, "The skin"). This is the shape only: how it is
-held, printed and cooled is not in it yet.
+two bodies meet. Nothing here carries load (docs/mechanics.md, "The skin"). How it is held, split, printed and cooled: docs/skin.md.
+The base has all of that; the other sections have their shape only.
 
 The upper arm's skin, from the bar outwards:
   band      white, round the bar's edge, in one unbroken line
@@ -36,9 +36,9 @@ The wrist's second half, round the last joint's motor:
             when the wrist is bent: 2 mm of air at 107 degrees, none left at 110
 
 The base's skin, round the four posts:
-  body      white, eight-sided, steep above and wider below. It stays inside the bolts to the bench and the clamp on the cable, which comes
-            in through a notch at the back. Its top closes the gap to the shoulder: it covers the top plate's screw heads and leaves a round hole
-            for the shoulder's stop, and a bay for the rubber it runs into
+  front     white, three sides and the top, eight-sided, steep above and wider below. Four feet on the base plate; seats for four light pieces and a fan.
+            It stays inside the bolts to the bench. The bench's wires come in at its rear corner on the open side
+  back      white, the cover over the control board, with an opening under it. Four screws from behind, into the front
 
 The shoulder's skin, over the bracket and the motor from behind:
   body      white, one closed arch. Round where it meets the upper arm, it turns into large flat faces towards the back. The metal's face
@@ -692,50 +692,208 @@ def shoulder_body():
 
 # ---------------------------------------------------------------- the base
 
-G_SHAPE = [(12.0, 83.2, 90.0), (36.0, 85.0, 91.2), (84.0, 76.4, 85.4), (131.8, 74.0, 84.0), (134.8, 62.0, 72.5)]      # z, half the width, and from the axis to a
-                                                # corner's face. The upper arm passes the top at 136.4
-G_HEADS = 133.6                                 # the top's underside over the screw heads
+G_SHAPE = [(12.4, 85.6, 91.2), (36.0, 86.0, 91.2), (84.0, 76.4, 85.4), (128.4, 74.2, 84.1)]       # z, half the width, and from the axis to a corner's face. The bar of the shoulder's
+                                                # cameras passes the top at 130
 G_HOLE, G_BAY = 57.5, (55.0, 16.0)              # radius of the hole for the stop's key; the bay round the rubber: x and radius
-G_WIRE = (18.5, 5.6)                            # the cable: z, and the notch's radius
+G_HEADS = 15.0                                  # the holes round the top plate's four screw heads
+G_BACK, G_OPEN = -44.5, (63.0, 70.0)            # x where the two pieces meet, along two edges of the shape; the opening for the control board: half its width, its height
+G_JOIN = 0.1                                    # half the gap between them
+G_BENCH = ((-75.0, -34.0), -60.0, 31.0)         # the bench wires' way in: x from and to, inwards to this y, so high
+G_FEET = [(0, 19.0, 93.0), (0, -19.0, 93.0), (90, -17.0, 95.0), (-90, 17.0, 95.0)]        # on the base plate's threads: the side it stands on, how far along it, how far out
+G_LUGS = (67.0, (80.0, 119.0), -47.7)           # the back cover's four screws: how far to either side, how high, and x under their heads
+G_LIGHTS, G_FAN = (42.0, 108.0), 68.0           # heights of the light pieces on both sides, and of the fan on the upper arm's side
+G_TIES = [(a, x, z) for a in (90, -90) for x in (33.0, -33.0) for z in (60.0, 92.0)] + [(45, 14.0, 60.0), (-45, -14.0, 60.0)]         # eyes for the cables' ties
+LAMP = (57.0, 10.0, 1.6, 15.0, 3.2)             # a light piece (Hardware/boards/light-piece): long, wide, thick; its lights from its middle; how far it stands off the wall for its plugs
+FAN, FAN_SCREW = (25.0, 10.0), 15.8             # a fan: wide, thick; its two screws from its middle, a wide washer under each head reaches over its edge
 
 
 def tower(shape, by):
-    """Eight-sided, from one height to the next; `by` inside the shape, and then open below."""
+    """Eight-sided, from one height to the next; `by` inside the shape, level across, so that its slopes meet without a ledge, and then open below."""
     s = pf.Solid()
     for k, ((z0, w0, c0), (z1, w1, c1)) in enumerate(zip(shape, shape[1:])):
         low, high = z0 - (1.0 if by and not k else 0.0), z1 - (by if k == len(shape) - 2 else 0.0)
         part = pf.Solid()
         part.add_box([-100.0, -100.0, low], [100.0, 100.0, high])
         for i in range(8):
-            a, b = (c0, c1) if i % 2 else (w0, w1)
+            a, b = (c0 - by, c1 - by) if i % 2 else (w0 - by, w1 - by)
             out = [math.cos(math.pi * i / 4), math.sin(math.pi * i / 4), 0.0]
             q = pf.add([0.0, 0.0, z0], out, a)
-            beyond(part, (q, pf.add(q, [-out[1], out[0], 0.0], 10.0), pf.add([0.0, 0.0, z1], out, b)), [0.0, 0.0, (z0 + z1) / 2], by)
+            beyond(part, (q, pf.add(q, [-out[1], out[0], 0.0], 10.0), pf.add([0.0, 0.0, z1], out, b)), [0.0, 0.0, (z0 + z1) / 2])
         s.add_solid(part)
     return s
 
 
-def notch(s):
-    z, r = G_WIRE
-    s.cut_cyl([-110.0, 0.0, z], [-60.0, 0.0, z], 2 * r)
-    s.cut_box([-110.0, -r, 0.0], [-60.0, r, z])
+class Wall:
+    """A place on one of the base's eight sides, and what stands on its inside there. Both pieces are printed upside down: whatever stands out has a slope of 45
+    degrees on its upper side, on which it is printed."""
+
+    def __init__(self, angle, z):
+        k = next(i for i in range(len(G_SHAPE) - 1) if z <= G_SHAPE[i + 1][0])
+        (z0, *low), (z1, *high) = G_SHAPE[k:k + 2]
+        a, b = (low[1], high[1]) if angle % 90 else (low[0], high[0])
+        lean, e = (b - a) / (z1 - z0), [math.cos(math.radians(angle)), math.sin(math.radians(angle))]
+        n = math.hypot(1.0, lean)
+        self.at = [(a + lean * (z - z0)) * e[0], (a + lean * (z - z0)) * e[1], z]
+        self.out, self.up, self.along = [e[0] / n, e[1] / n, -lean / n], [e[0] * lean / n, e[1] * lean / n, 1.0 / n], [-e[1], e[0], 0.0]
+
+    def point(self, along, up, deep):
+        """`deep` from the outer face inwards."""
+        return pf.add(pf.add(pf.add(self.at, self.along, along), self.up, up), self.out, -deep)
+
+    def slab(self, along, up, deep):
+        """A block, from and to in each of the three ways."""
+        s = pf.Solid()
+        s.add_slab(self.point(*(sum(v) / 2 for v in (along, up, deep))), self.along, self.up, *(v[1] - v[0] for v in (along, up, deep)))
+        return s
+
+    def stands(self, s, along, up, deep):
+        """A block on the wall, `deep` from the outer face, with the slope over it."""
+        block = self.slab(along, (up[0], up[1] + deep - 1.0), (1.0, deep))
+        a = self.point(0.0, up[1], deep)
+        beyond(block, (a, pf.add(a, self.along, 10.0), self.point(0.0, up[1] + deep - 1.0, 1.0)), self.point(0.0, up[0], 1.0))
+        s.add_solid(block)
+
+    def hole(self, s, along, up, deep, d):
+        s.cut_cyl(self.point(along, up, deep[0]), self.point(along, up, deep[1]), d)
+
+    def light(self, s):
+        """A light piece's seat: one M3 x 6 in its middle, a ledge along its upper edge that keeps it from turning, a hole before each light."""
+        long, wide, thick, lights, off = LAMP
+        self.stands(s, (-4.0, 4.0), (-3.4, 3.4), WALL + off)
+        self.stands(s, (-24.0, 24.0), (wide / 2 + 0.2, wide / 2 + 2.2), WALL + off + thick + 1.4)
+        self.hole(s, 0.0, 0.0, (0.6, WALL + off + 1.0), TAP)
+        for x in (-lights, lights):
+            self.hole(s, x, 0.0, (-1.0, WALL + 1.0), 6.0)
+
+    def fan(self, s):
+        """A fan's seat against the wall, with the slots it draws through: 3 mm wide, so that no finger gets in."""
+        half_, thick = FAN[0] / 2 + 0.2, FAN[1]
+        for side in (-1, 1):
+            self.stands(s, tuple(sorted((side * half_, side * (FAN_SCREW + 3.3)))), (-3.3, 3.3), WALL + thick - 0.2)
+            self.hole(s, side * FAN_SCREW, 0.0, (WALL + 0.4, WALL + thick + 1.0), TAP)
+        self.stands(s, (-half_, half_), (half_, half_ + 2.0), WALL + 4.0)
+        for x in (-8.4, -2.8, 2.8, 8.4):
+            high = math.sqrt(11.0 ** 2 - x * x)
+            s.cut_solid(self.slab((x - 1.5, x + 1.5), (-high, high), (-1.0, WALL + 0.5)))
+            for end in (-high, high):                       # pointed, as they close over nothing in the print
+                a, b = pf.add([0.0, 0.0, 0.0], self.along, math.sqrt(0.5)), pf.add([0.0, 0.0, 0.0], self.up, math.sqrt(0.5))
+                s.cut_slab(self.point(x, end, WALL / 2 - 0.25), pf.add(a, b), pf.add(a, b, -1.0), 1.5 * math.sqrt(2), 1.5 * math.sqrt(2), WALL + 1.5)
+
+    def tie(self, s):
+        """An eye for a cable tie."""
+        near, far = WALL + 1.4, WALL + 3.6
+        self.stands(s, (-1.3, 1.3), (-5.0, 4.0), WALL + 6.0)
+        eye, a = self.slab((-5.0, 5.0), (-3.2, 1.8), (near, far)), self.point(0.0, -1.0, near)
+        beyond(eye, (a, pf.add(a, self.along, 10.0), self.point(0.0, -1.0 - (far - near), far)), self.point(0.0, 1.0, near))
+        s.cut_solid(eye)
 
 
-def base_top(s):
-    """What the top leaves free: the screw heads under it, the hole, the bay."""
-    for x in (-1, 1):
-        for y in (-1, 1):
-            s.cut_cyl([45.0 * x, 45.0 * y, 120.0], [45.0 * x, 45.0 * y, G_HEADS], 15.0)
-    s.cut_cyl([G_BAY[0], 0.0, 120.0], [G_BAY[0], 0.0, 140.0], 2 * G_BAY[1])
+def base_foot(s, angle, along, far):
+    """A foot outside the wall, on the base plate: 4 mm under the screw's head, and a rib on either side of it, on whose slope it is printed."""
+    e, t = [math.cos(math.radians(angle)), math.sin(math.radians(angle)), 0.0], [-math.sin(math.radians(angle)), math.cos(math.radians(angle)), 0.0]
+    at = lambda out, side, z: pf.add(pf.add([0.0, 0.0, z], e, out), t, along + side)
+    z, end, root = dims.BASE_PLATE[2], far + 6.0, G_SHAPE[0][1] - 1.0
+    foot = pf.Solid()
+    foot.add_slab(at((root + end) / 2, 0.0, z + 2.0), e, t, end - root, 12.0, 4.0)
+    for side in (-1, 1):
+        rib = pf.Solid()
+        high = end - root + 2.0
+        rib.add_slab(at((root + end) / 2, side * 4.7, z + 4.0 + high / 2), e, t, end - root, 2.6, high)
+        beyond(rib, (at(end, 0.0, z + 4.0), at(end, 10.0, z + 4.0), at(root, 0.0, z + 4.0 + end - root)), at(root, 0.0, z + 4.0))
+        foot.add_solid(rib)
+    round_ = pf.Solid()
+    round_.add_slab(at((root + far) / 2, 0.0, z + 20.0), e, t, far - root, 12.0, 40.0)
+    round_.add_cyl(at(far, 0.0, z), at(far, 0.0, z + 40.0), 12.0)
+    foot.keep_inside(round_)
+    s.add_solid(foot)
+    s.cut_cyl(at(far, 0.0, z - 1.0), at(far, 0.0, z + 3.7), HOLE)
+    s.cut_slab(at(far, 0.0, z + 3.7), e, t, HOLE, HOLE, 0.2)                # it is printed over the gap between the ribs, upside down: two layers of bridges, crosswise
+    s.cut_slab(at(far, 0.0, z + 3.9), e, t, HOLE, 6.8, 0.2)
 
 
-def base_body():
-    s = tower(G_SHAPE, 0.0)
-    s.cut_solid(tower(G_SHAPE, WALL))
-    s.cut_cyl([0.0, 0.0, 120.0], [0.0, 0.0, 140.0], 2 * G_HOLE)
-    base_top(s)
-    notch(s)
-    return {"skin, base, body": s}
+def base_pieces():
+    """The front with three sides and the top, and the cover over the control board. The arm stands on the base, so neither can come off upwards: the cover goes backwards, the front
+    forwards, past the posts. So nothing of the front reaches further in than the posts' outside."""
+    z, w, c = G_SHAPE[-1]
+    shell = tower([*G_SHAPE[:-1], (z - 0.4, w, c), (z, w - 0.4, c - 0.4)], 0.0)          # the edge on the printer's bed
+    shell.cut_solid(tower(G_SHAPE, WALL))
+    shell.cut_cyl([0.0, 0.0, 120.0], [0.0, 0.0, 140.0], 2 * G_HOLE)
+    shell.cut_cyl([G_BAY[0], 0.0, 120.0], [G_BAY[0], 0.0, 140.0], 2 * G_BAY[1])
+    for y in (-45.0, 45.0):
+        for x in (-45.0, 45.0):
+            shell.cut_cyl([x, y, 120.0], [x, y, 140.0], G_HEADS)
+        for x in (-45.0, 21.0):                                 # and open towards the middle: the front slides forwards past the heads in front
+            shell.cut_box([x, y - G_HEADS / 2, 120.0], [x + 24.0, y + G_HEADS / 2, 140.0])
+    wide, high = G_OPEN
+    front, back = pf.Solid(), pf.Solid()
+    for piece, gap in ((front, -G_JOIN), (back, G_JOIN)):       # `behind` the joint is the cover's. On the slanted sides the joint runs down at 45 degrees to the opening, or the
+        behind = pf.Solid()                                     # front's two rear corners would begin in the air as it is printed
+        behind.add_box([-120.0, -120.0, 0.0], [G_BACK - gap, 120.0, 200.0])
+        for way in (-1, 1):
+            corner = [G_BACK, way * (G_SHAPE[2][2] * math.sqrt(2) + G_BACK), high]
+            low = pf.Solid()
+            low.add_box([-120.0, min(way * (wide - G_JOIN + gap), way * 120.0), 0.0], [G_BACK - gap, max(way * (wide - G_JOIN + gap), way * 120.0), high + 20.0])
+            beyond(low, (corner, pf.add(corner, [-1.0, way, 0.0], 10.0), pf.add(corner, [-1.0, -way, -math.sqrt(2)], 10.0)), [0.0, 0.0, -1e4], -gap)
+            behind.cut_solid(low)
+        behind.cut_box([-120.0, -wide, 0.0], [G_BACK + 10.0, wide, high]) if piece is back else None
+        piece.add_solid(shell)
+        piece.keep_inside(behind) if piece is back else piece.cut_solid(behind)
+    front.cut_box([-120.0, -wide, 0.0], [G_BACK + 10.0, wide, high])
+    (x0, x1), y, z = G_BENCH
+    front.cut_box([x0, -120.0, 0.0], [x1, y, z])
+    for piece in (front, back):                                         # the joint's edges on the printer's bed
+        piece.cut_slab([G_BACK, 0.0, G_SHAPE[-1][0]], [0.0, 1.0, 0.0], [math.sqrt(0.5), 0.0, math.sqrt(0.5)], 200.0, 0.5 * math.sqrt(2), 0.5 * math.sqrt(2))
+    front.cut_box([G_BACK, -45.0, 120.0], [-40.0, 45.0, 140.0])         # no thin tips between the holes
+    back.cut_box([-48.0, -45.0, 120.0], [-40.0, 45.0, 140.0])
+    back.cut_box([-120.0, -120.0, 0.0], [0.0, 120.0, 52.0])             # nor a point at the cover's two lower ends
+
+    for foot in G_FEET:
+        base_foot(front, *foot)
+    for angle in (90, -90):
+        for z in G_LIGHTS:
+            Wall(angle, z).light(front)
+    Wall(90, G_FAN).fan(front)
+    for angle, along, z in G_TIES:
+        w = Wall(angle, z)
+        w.at = pf.add(w.at, w.along, along)
+        w.tie(front)
+
+    # the cover's screws: from behind, 4 mm of the cover under each head, then the front's lug with its insert. The upper lugs hang from the top, the lower ones have the slope
+    side_, heights, seat = G_LUGS
+    inside, floor = tower(G_SHAPE, 1.0), seat + 4.0
+    for y in (-side_, side_):
+        way = 1 if y > 0 else -1
+        for z in heights:
+            top = 200.0 if z > 100 else z + 4.4
+            lug, boss = pf.Solid(), pf.Solid()
+            lug.add_box([floor + 0.2, min(way * 62.6, way * 90.0), z - 4.4], [floor + 6.2, max(way * 62.6, way * 90.0), min(top + 14.0, 200.0)])
+            boss.add_box([-90.0, min(way * 62.6, way * 71.4), z - 4.4], [floor, max(way * 62.6, way * 71.4), min(top + 14.0, 200.0)])
+            if top < 200.0:
+                a, b = [0.0, way * 62.6, top], [floor, way * 62.6, top]
+                beyond(lug, (a, pf.add(a, [10.0, 0.0, 0.0]), [0.0, way * 72.6, top + 10.0]), [0.0, way * 62.6, z])
+                beyond(boss, (b, pf.add(b, [1.0, way * 1.0, 0.0], 5.0), pf.add(b, [-1.0 / math.sqrt(2), way / math.sqrt(2), 1.0], 5.0)), [floor, way * 62.6, z])
+            else:
+                a = [G_BACK - G_JOIN, 0.0, G_SHAPE[-1][0] - WALL - 0.2]
+                over = pf.Solid()
+                over.add_box([a[0], -90.0, a[2] - 5.0], [0.0, 90.0, 200.0])
+                beyond(over, (a, pf.add(a, [0.0, 1.0, 0.0]), pf.add(a, [1.0, 0.0, -1.0])), [0.0, 0.0, 1e4])
+                boss.cut_solid(over)                            # under the front's top there
+            for piece, block in ((front, lug), (back, boss)):
+                block.keep_inside(inside)
+                piece.add_solid(block)
+            front.cut_cyl([floor, y, z], [floor + 5.4, y, z], INSERT)
+            front.cut_cyl([floor, y, z], [floor + 8.0, y, z], HOLE)
+            back.cut_cyl([seat, y, z], [floor + 1.0, y, z], HOLE)
+            back.cut_cyl([-100.0, y, z], [seat, y, z], HEAD)
+    return {"skin, base, front": front, "skin, base, back": back}
+
+
+def base_screws():
+    """The base's own, M3 x 10: (the point under its head, the way it goes in)."""
+    out = [(pf.add([far * math.cos(math.radians(a)) - along * math.sin(math.radians(a)), far * math.sin(math.radians(a)) + along * math.cos(math.radians(a)), dims.BASE_PLATE[2]], [0.0, 0.0, 4.0]), [0.0, 0.0, -1.0])
+           for a, along, far in G_FEET]
+    side_, heights, seat = G_LUGS
+    return out + [([seat, y, z], [1.0, 0.0, 0.0]) for y in (-side_, side_) for z in heights]
 
 
 # ---------------------------------------------------------------- all of it
@@ -767,7 +925,7 @@ SECTIONS = {        # what each section's skin is drawn by: the white parts, the
     "wrist 1": (lambda: {**wrist_body(), **wrist_cap()}, wrist_seam, wrist_screws),
     "wrist 2": (tip_shell, dict, list),
     "shoulder": (shoulder_body, dict, list),
-    "base": (base_body, dict, list),
+    "base": (base_pieces, dict, base_screws),
 }
 
 

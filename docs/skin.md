@@ -1,10 +1,10 @@
 # How the skin is held, split, printed and cooled
 
-**A proposal, 2026-12-26.** The skin has its first shape ([`mechanics.md`](mechanics.md#the-skin)). This page settles what is behind it, one section at a time, and ends with what the metal waits for: [the list of threads](#threads-the-metal-needs). No section is drawn again until the owner has seen the page: the look is theirs.
+**Agreed by the owner, 2026-12-26.** The skin has its first shape ([`mechanics.md`](mechanics.md#the-skin)). This page settles what is behind it, one section at a time, and ends with what the metal waits for: [the list of threads](#threads-the-metal-needs). **Drawn like this so far: the base.** The other four follow one by one.
 
 **In short:**
 
-- **Eight new threads in metal,** three of them in the shoulder's bracket, which waits for its motor. The base plate and the upper arm need none.
+- **Eight new threads in metal,** three of them in the shoulder's bracket. The base plate and the upper arm need none.
 - **Once drawn like this, every piece comes off with the arm together,** with the long 2.5 mm key of the parts list. Today seven of the fifteen do not even fit.
 - **Two sections change their shape:** the base, now in two pieces with a flat top, and the forearm's shell, which reaches 14 mm further past the elbow. The others change in small places.
 - **Each of the four links gets four light pieces and a seat for one fan.** On the shoulder that takes a slightly longer shell.
@@ -32,19 +32,22 @@
 
 ![The base's skin apart](pictures/skin/base.png)
 
-- **Split:** a large front piece with three sides and the top, and a small cover over the control board. In one piece it could never come off, as the arm stands on it.
-- **Held:** the front piece by four feet on the base plate, on ADR-008's threads at x 93, y ±19 and x 17, y ±95. The cover by four screws from behind, into the front piece.
-- **Off:** the cover backwards, then up; the front piece forwards.
-- **Top at 128.4 mm over the bench.** The camera yoke, the metal arch that carries the shoulder's two cameras, sweeps all the way round just above, its lowest bar at 130 mm. **The yoke is drawn again with the shoulder's motor:** that bar then stays at 130 mm or higher, or the base's top is lowered with it.
+**Drawn** (`base_pieces` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)), 121 and 29 g with solid walls.
+
+- **Split:** a large front piece with three sides and the top, and a small cover over the control board. In one piece it could never come off, as the arm stands on it. On the two slanted walls beside the opening the joint runs down at 45°: level, the front's rear corners would begin in the air as it is printed. So the cover has a blunt tongue on either side of the opening, seen from behind only.
+- **Held:** the front piece by four feet on the base plate, on ADR-008's threads at x 93, y ±19 and x 17, y ±95. The cover by four screws from behind, into inserts in the front piece. All eight M3 x 10.
+- **Off,** with the arm's base turned to -135°: the cover first, 50 mm backwards, then up. Behind it stands the touch probe's holder, and at most other angles a camera's bar or the upper arm is over it. Then the front piece forwards; its lights' and fan's plugs are pulled first.
+- **Top at 128.4 mm over the bench.** The camera yoke, the metal arch that carries the shoulder's two cameras, sweeps all the way round just above, its lowest bar at 130 mm. **The yoke is still an outline:** when it is drawn as a part, that bar stays at 130 mm or higher.
 - **Stays open:** the back, for the control board; the lower rear corner on the open side, for the wires from the bench.
-- **Lights and fan:** two light pieces on each side, 42 and 108 mm over the bench. The fan between those on the upper arm's side. Air leaves round the turning shoulder and at the back.
-- **Printed** upside down, both pieces. The feet are braced at 45°.
+- **Lights and fan:** two light pieces on each side, 42 and 108 mm over the bench, each on one M3 x 6 from inside, a ledge against turning. The fan between those on the upper arm's side, behind four slots. Air leaves round the turning shoulder and at the back.
+- **Cables:** ten small eyes for ties along the walls, one within 20 mm of each light's plug.
+- **Printed** upside down, both pieces, without support: every slope is 45° or steeper, and the widest bridge is 7 mm, in the feet. The checker for printed parts finds no fault. It warns of two things that stay: the sharp upright edges, which are the skin's look, and the edges of the holes in the top without a bevel, where nothing has to fit.
 
 ## Shoulder
 
 ![The shoulder's skin apart](pictures/skin/shoulder.png)
 
-**Drawn again only after the motor is chosen** ([ADR-006](developments_plans/ADR-006-shoulder_motor/README.md)).
+**Drawn for the PHU20** (owner, 2026-12-26). If a PHU25 comes after all, this section is drawn again ([ADR-006](developments_plans/ADR-006-shoulder_motor/README.md)).
 
 - **One piece,** as today. Three screws from behind, through holes in its back wall, into the bracket's upright.
 - **Off:** straight up. Two things stand in the way today: the end of the upper stop's screw, which gets a pocket open downwards, and the camera yoke's upright, which gets a notch. The shell comes off before a shoulder camera's holder does.
@@ -101,7 +104,7 @@ M3, 8 mm deep; in wrist bracket 2 right through its 9 mm. Places in millimetres,
 
 | Part | New | Where (x, y, z) | Cut from | Holds |
 |---|---|---|---|---|
-| Shoulder bracket | 3 | -19, 20.5, 238 · 19, 20.5, 238 · -48, 20.5, 172 | behind | the shoulder's shell. **Waits for ADR-006** |
+| Shoulder bracket | 3 | -19, 20.5, 238 · 19, 20.5, 238 · -48, 20.5, 172 | behind | the shoulder's shell |
 | Forearm | 1 | 405, 22.5, 160 | the wires' side | the frame's lower half |
 | Wrist bracket 1 | 2 | 518, -64, 160 · 518, -64, 220 | J5's side | the first half's body |
 | Wrist bracket 2 | 2 | 546, -38, 166 · 546, -38, 219 | J6's side | the second half's shell |
@@ -125,9 +128,10 @@ M3, 8 mm deep; in wrist bracket 2 right through its 9 mm. Places in millimetres,
 
 ## What was measured
 
-- **Base and forearm were drawn as a trial** and held against everything on the arm by the skin's own check (`CAD/skin/try_skin.py`): nothing is touched at rest, nor with J1 turned for the base and J3 and J4 for the forearm. Each of their pieces was pulled off along its way.
-- **The other sections** were measured as they are drawn today, without the changes named here.
+- **The base, as it is drawn now:** the skin's own check (`CAD/skin/try_skin.py`) finds nothing touched at rest, nor with J1 turned. With all joints turned at random, bare, with the hotend and with the gripper, 470,000 poses that the bare arm can stand in: the covers take away 6 to 9 in 10,000, all with the elbow bent by 110° or more and the wrist down beside the base. The recorded tool changes, the levelling and the search for the shells run with the covers on, and nothing touches. Each cover was moved off in steps of 2 mm along its way. The light piece's own model and a fan's block sit in their seats, 6 mm or more from anything else on the base.
+- **The forearm was drawn as a trial** and held against everything on the arm in the same way: nothing is touched at rest, nor with J3 and J4 turned, and its pieces were pulled off.
+- **The other sections** were measured as they were first drawn, without the changes named here.
 - **Every new thread** has solid metal all round it, 1.8 mm at the thinnest, and a straight free way for screw and key past all that is fitted. A second reader measured all of them anew.
 - **Every light and fan seat** is 1.5 mm clear of the arm.
 - **Strength:** bent with ADR-008's threads and these cut in, the two wrist brackets and the forearm stay 5.3, 3.4 and 8.9 times stronger than needed; two is asked. The shoulder's bracket was not bent.
-- **Not yet:** poses with several joints turned, slots, clips and screw seats, and how warm it gets. They follow with each section's drawing.
+- **Not yet:** for the other sections, poses with several joints turned, slots, clips and screw seats; they follow with each one's drawing. How warm it gets under the skin, once four are drawn.

@@ -87,7 +87,13 @@ on = "J1"
 colour = "white"
 
 [[piece]]
-name = "skin, base, body"
-step = "skin/base-body"
+name = "skin, base, front"
+step = "skin/base-front"
+on = "bench"
+colour = "white"
+
+[[piece]]
+name = "skin, base, back"
+step = "skin/base-back"
 on = "bench"
 colour = "white"
