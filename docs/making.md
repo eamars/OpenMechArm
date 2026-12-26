@@ -23,7 +23,17 @@ It fails when a tool cuts into the part, a tool or its holder meets a jaw, a hol
 
 `python CAD/sheet.py "forearm end wall"` writes one page, `out/making/sheets/forearm-end-wall.pdf`: the block, each clamping with its picture, tools and minutes, what is cut last and what that has to be true to. It takes everything from the plan, the simulated cut and the table "For the shop drawings" below, so it is there only after `python CAD/cam.py check` has passed the part as it is drawn now.
 
-A printed part gets one too: how it lies on the bed ([`CAD/printing.toml`](../CAD/printing.toml)), what hangs and gets support, and the verdict of the checker in the owner's skill `design-for-3dp`. That checker runs in Fusion only: `run("print", "wire clamp base")`, then `run("close", "wire clamp base")`, as in step 2 above.
+A printed part gets one too: how it lies on the bed ([`CAD/printing.toml`](../CAD/printing.toml)), what hangs and gets support, and the verdict of the checker in the skill [`design-for-3dp`](../.claude/skills/design-for-3dp/SKILL.md). It runs in Fusion only: `run("print", "wire clamp base")`, then `run("close", "wire clamp base")`, as in step 2 above.
+
+## The assembly manual
+
+[`docs/manual/`](manual/README.md) is written by a script, text and pictures, so it is changed where its facts stand: the steps, the torques and the rules in [`arm/order.toml`](../arm/order.toml), what to buy and print in [`BOM.csv`](../BOM.csv), the cables in [`arm/cables.toml`](../arm/cables.toml).
+
+1. `python CAD/manual.py model` writes the arm as it is drawn now, and which picture shows what from which side.
+2. In Fusion, taken first as above: `run("pictures", "manual")` in [`CAD/cam_fusion.py`](../CAD/cam_fusion.py) until it says "finished", then `run("close", "manual")`.
+3. `python CAD/manual.py page` labels the pictures and writes the page. It refuses pictures of an older model.
+
+A step gets a picture when it says from where it is seen (`see`). From where a part comes in (`way`) is written once and used twice: the picture draws the part that far off, and `python CAD/manual.py check` moves it along that way past everything that is already there. It does not know hands, and wires are not moved, as they bend. The same check says when the pictures are older than the arm as drawn; it stays out of `check.py`, as only Fusion can draw them again, and is run before a push. That a key reaches each screw is checked by `python CAD/fit.py`; nothing checks yet that a cable tie or a plug can be reached.
 
 ## Three rules it taught
 

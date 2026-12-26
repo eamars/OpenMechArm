@@ -97,7 +97,7 @@ do = "The base plate stands the right way up on the bench, as the template for e
 note = "After the first weeks, as the wood shrinks: one screw at a time out, thread glue on it, back in, as tight as before"
 adds = []
 screws = ["base to bench"]
-shows = { "bench strip*" = [0, 0, -60], "bench top" = [0, 0, 0] }
+shows = { "bench strip*" = [0, 0, -130], "bench top" = [0, 0, 0] }
 see = [0.75, -1, 0.55]
 tools = ["BLD-DRILL", "BLD-GLASSES"]
 [[step]]
@@ -105,7 +105,7 @@ do = "The printed clamp for the wires below the base joint. First an open cable 
 note = "Once the ear is screwed down no tie goes under it any more"
 adds = ["wire clamp, base", "wire clamp, base, foot", "wire clamp, base, lip", "wire clamp, base, ear 1", "wire clamp, base, ear 2"]
 way = { "wire clamp, base*" = [0, 0, 45] }
-see = [-0.75, -1, 0.55]
+see = [0.04, -1.25, 0.8]
 uses = { "BRD-TIE" = 1 }
 [[step]]
 do = "Two small printed clamps, one on each side of the control board's place, each with two M3 x 10 from above. The one away from the touch probe's posts is for the thin cables at that board's plugs, which will lie over its screws: so it goes on now. The other is for the power box's wires"
@@ -116,7 +116,7 @@ see = [-0.75, -1, 0.55]
 do = "With our own boards: the T board on its two printed spacers, 4 mm high, their chamfered end on the metal, an M3 x 10 through each. Its parts are up, its plugs forwards between the two front posts, its lugs to the wires in the middle. Without our boards the T goes in the same place"
 adds = ["trunk T, base", "T board, base, standoff 1", "T board, base, standoff 2", "T board, base", "T board, base, room for its plugs", "T board, base, room for its lugs"]
 way = { "T board, base, standoff*" = [0, 0, 30], "T board, base*" = [0, 0, 60] }
-see = [0.75, -1, 0.55]
+see = [1.2, -0.32, 0.7]
 uses = { "PLG-LUG-TRUNK" = 6 }
 [[step]]
 do = "The earth lug, its three wires in it, onto the bare metal of the plate, an M3 x 10. It goes on before the other wires, as they will lie over it"
@@ -129,19 +129,19 @@ mind = ["An earth lug"]
 do = "Draw the bench wires in, along the side of the touch probe's posts, past the control board's place, and with them three times four thin wires, for the wrist camera and the shoulder's two, each four with their half of a latching plug on the end that stays behind the base"
 note = "Each four is marked at both ends with its camera: the shoulder's two are not alike, the one for the upper arm's side is longer. They go in even if no camera is planned, as later the arm would have to come apart for them"
 adds = ["wires, past the control board to the base joint"]
-see = [-0.75, -1, 0.55]
+see = [-1.25, -0.07, 0.8]
 mind = ["Measuring a cable"]
 [[step]]
 do = "What ends at this joint leaves the others here: the trunk at the T; with our own boards CAN C too; CAN A and the safety line with their plugs for the joint's first sockets, which wait beside until it is there"
 adds = []
 shows = { "T board, base" = [0, 0, 0] }
-see = [-0.75, -1, 0.55]
+see = [1.2, -0.32, 0.7]
 mind = ["The T board's lugs"]
 [[step]]
 do = "What goes up through the joint is laid from above into the groove of the clamp in the hole, all from its rear side: it dips through the hole and stands up at the column. That is what comes from the bench and does not end here, CAN B and the cameras' three fours, and the pieces for the next stretch, to the shoulder: the trunk and CAN C from the T, the earth from the lug, CAN A and the safety line, their plugs for the joint's second sockets already on and waiting beside as well. Two ties round wires and column, and the pull test"
 note = "Later the base joint hangs over all this"
 adds = ["wires, 48 V on from the base's T board, plus", "wires, 48 V on from the base's T board, minus", "wires, CAN C on from the base's T board"]
-see = [-0.75, -1, 0.55]
+see = [-1.25, -0.07, 0.8]
 uses = { "BRD-TIE" = 2 }
 tools = ["BLD-STRIPPER"]
 mind = ["Gripping the wires", "The pull test"]
@@ -149,7 +149,7 @@ mind = ["Gripping the wires", "The pull test"]
 do = "The power box's wires into the groove of their clamp: trunk, earth and safety line. They lie over the earth lug, so pull at the lug once more before. With our own boards on top of them, round the same corner, the cable with the power box's signals; its plug hangs free until the board is on. Two ties round all of it, as hard as in the holds beside the joints: each goes down through the slot beside the wires, and a slope below turns its tip out on the control board's side. Pull at the wires from outside: none may move, as this clamp keeps every pull at the bench's cables away from the arm"
 note = "All this before the control board is on. Afterwards its edge stands 2 mm beside the clamp, and a new tie's tip has to be fetched up through that gap with a hook of thin wire. The cameras' three fours do not go through this clamp: they turn off before it, to the base plate's rear corner on this side, and hang there until their plugs are joined"
 adds = ["wires, power box's signals to the control board"]
-see = [-0.75, -1, 0.55]
+see = [-1.24, 0.17, 0.8]
 uses = { "BRD-TIE" = 2 }
 tools = ["BLD-STRIPPER"]
 [[step]]
@@ -180,7 +180,7 @@ note = "With our own boards: a temperature sensor glued to the plate's underside
 apart = "top plate"
 adds = ["J1", "J1 plug, empty*"]
 screws = ["base joint to top plate"]
-way = { "J1*" = [0, 0, -130] }
+way = { "J1*" = [0, 0, -100] }
 see = [0.75, -1, 0.55]
 tools = ["BLD-CLEANER", "BLD-MARKER"]
 mind = ["Faces at a joint", "Screws into a joint"]
