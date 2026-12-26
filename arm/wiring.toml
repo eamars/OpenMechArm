@@ -45,6 +45,9 @@ strand = 0.08
 screen = 2.1                # mm across, at most, or it does not last at J1: wound one way, as strands lie in a wire. A braid cannot give way and breaks about ten times sooner
 skin = "teflon"
 
+[kind."woven sleeve"]       # polyester, sold as 8 mm: it opens to let the wires in and lies close round them. Good for 125 °C
+wall = 0.5                  # (judged)
+
 # ---- what sort of signal a line carries, and its colours. A sort is what goes into the same plugs, so that a colour says where a cable goes.
 #   colours = its wires, in the order of their pins in arm/cables.toml. A line of the sort whose wires differ says so itself
 #   drawn   = the colour in which the assembly manual draws the whole line: always one of its real wires, and never another sort's
@@ -340,6 +343,17 @@ from = "power box"
 to = "control board"
 along = ["wires, power box's signals to the control board"]
 plugs = ["GH 1.25"]
+[[line]]
+name = "sleeve from the power box to the base"      # one, over every line that begins in the box: the bench is where things fall on them and are pulled. It ends at the base plate's
+                            # edge, before the clamp, which grips the wires bare and takes every pull, also for the plug at the control board
+kind = "woven sleeve"
+signal = "other"
+count = 1
+sheathed = true
+over = "power box"          # every line that begins there
+gland = [4.0, 8.0]          # mm that the gland in the box's wall grips (M16): one for all of them, with the sleeve
+from = "power box"
+to = "wire clamp, trunk past the control board"
 [[line]]
 name = "sleeve over the safety line"   # the 48 V moves beside it where a joint turns, and only there: a piece for each joint, between its two holds. In the holds the wires lie
 kind = "sleeve"                        # bare, so that the holds grip them and not a sleeve in which they could turn on

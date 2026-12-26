@@ -238,7 +238,7 @@ def whole(text, say):
             first, last = w.get("from", STARTS[way[0]]), f"{w['calls'][-1]}'s" if w.get("calls") else ENDS[way[-1]]        # never in the tool: it may be off
             if len(w.get("ends", [])) == 2 and not (first in w["ends"][0] and last in w["ends"][1]):
                 say(False, "missing", f"{name}: its two resistors belong at the {first} and at {last.replace("'s", '') if w.get('calls') else 'the ' + last}")
-        elif not (w.get("earth") or w.get("weak") or "to_its_lug" in w or "USB" in name or w.get("kind") == "sleeve"):
+        elif not (w.get("earth") or w.get("weak") or "to_its_lug" in w or "USB" in name or "sleeve" in w.get("kind", "")):
             say(False, "missing", f"{name}: neither power with its return, nor CAN, nor earth")
         if w.get("turns", TURNS) < TURNS or "USB" in name and w.get("kind") == "28 AWG Teflon" and "turns" not in w:
             say(False, "missing", f"{name}: {w.get('turns', 0):g} turns in 100 mm make no twisted pair; {TURNS} at least")
@@ -296,6 +296,12 @@ def check(fitted=(), folder=HERE):
             peak = max(w["peak"].values()) if isinstance(w["peak"], dict) else w["peak"]
             say(w["steady"] <= CARRIES * f and peak <= f and (weakest is None or weakest >= f), "fuses",
                 f"{w['name']}: {w['steady']:g} A for good, {peak:g} at most, fuse {f:g}" + (f", plug {weakest:g}" if weakest else ""))
+
+    for w in lines(text, fitted=fitted):
+        if "over" in w:
+            inside = [v for v in lines(text, fitted=fitted) if v is not w and v.get("from", STARTS.get(v.get("through", [""])[0])) == w["over"]]
+            d = PACKED * math.sqrt(sum(v["count"] * kinds[v["kind"]]["outside"] ** 2 for v in inside)) + 2 * kinds[w["kind"]]["wall"]
+            say(w["gland"][0] <= d <= w["gland"][1], "gland", f"{w['name']}: {', '.join(v['name'] for v in inside)}; {d:.1f} mm together, the gland grips {w['gland'][0]:g} to {w['gland'][1]:g}")
 
     def hot(label, wires, d):
         steady = [(kinds[w["kind"]], w.get("steady", 0.0), w["count"]) for w in wires]
@@ -477,6 +483,8 @@ def pieces(w, text, items):
         plugs, lugs = ({s["on"]: s for s in items if match(s["name"])} for match in (lambda n: re.fullmatch(r"J\d plug, CAN", n), lambda n: n.startswith("earth lug, ")))
         return [(s["name"][:2], lugs[on]["name"], float(np.abs(np.subtract(s["at"], lugs[on]["at"])).sum()) + text["tails"]) for on, s in plugs.items()]
     beyond = sum(length([names[n]]) if "points" in names[n] else max(names[n]["size"]) for n in w.get("along", []))
+    if "over" in w:                                         # it ends before the clamp behind the base, from where on the wires are drawn
+        return [(w["from"], w["to"], BENCH_TAIL)]
     if not way and "along" in w:                            # passes no joint: along its own drawn way on the base plate
         return [(w["from"], w["to"], w.get("before", BENCH_TAIL) + beyond + 2 * text["tails"])]
     walk = track(every)

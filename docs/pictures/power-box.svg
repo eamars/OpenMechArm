@@ -89,7 +89,7 @@
 <path d="M790 305 L810 305" fill="none" stroke="#1f2933" stroke-width="2"/>
 <path d="M796 311 L804 311" fill="none" stroke="#1f2933" stroke-width="2"/>
 <text x="826" y="304" font-size="12" fill="#1f2933" text-anchor="start">The one point where mains earth, the metal of box and arm,</text>
-<text x="826" y="319" font-size="12" fill="#1f2933" text-anchor="start">the 48 V and 24 V returns and the CAN adapter's return are joined</text>
+<text x="826" y="319" font-size="12" fill="#1f2933" text-anchor="start">the 48 V return and the 24 V return are joined</text>
 <rect x="640" y="455" width="265" height="392" rx="8" fill="#fff4dd" stroke="#4a5563" stroke-width="1.5"/>
 <text x="735" y="560" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="600">Safety relay</text>
 <text x="735" y="580" font-size="12" fill="#6b7480" text-anchor="middle">Omron G9SE-221-T05</text>

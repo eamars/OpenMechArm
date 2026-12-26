@@ -284,7 +284,7 @@ def check(folder=HERE):
             say(False, "colours", f"{c['name']}: by its pins it is {told}, by wiring.toml {w['signal']}")
     number = lambda c, w: len(c["wires"]) if len(wiring.colours(wires, w)) == len(c["wires"]) else min(len(set(side)) for side in zip(*c["wires"]))         # a wire that forks is one
     for w in wiring.lines(wires):
-        if w.get("kind") == "sleeve":
+        if "sleeve" in w.get("kind", ""):
             continue
         mine = runs.pop(w["name"], [])
         pieces = wiring.pieces(w, wires, items)
