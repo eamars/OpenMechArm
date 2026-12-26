@@ -68,6 +68,27 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 
 `python Hardware/boards/forearm-board/tool.py` runs all this through with every part at the bad end of its tolerance.
 
+## First try, on the bench, with the converter
+
+**Needs no firmware.** The bench supply goes on two ring lugs: plus on "+ trunk", minus on "- trunk". 30 V are enough for the converter too, which runs from 18 V on. Nothing else is in. Both boards lie on wood, as the screws' ends are live underneath. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one.
+
+![Where the meter goes](first-try.png)
+
+| | Do | Has to show |
+|---|---|---|
+| 1 | No power, the module not on yet, the three fuses in, the converter not connected. The beeper from "+ trunk" to "- trunk", at 1 and at 2; and between the converter's own two lugs | no beep that stays |
+| 2 | 30 V, limit 0.1 A | 0.01 to 0.03 A. At 1: 4.7 to 5.2 V. At 2: 4.7 to 5.3 V. "+ wrist" and "+ converter" against "- trunk": 30 V |
+| 3 | Off. The module soldered on. 30 V again, limit 0.1 A | 0.02 to 0.05 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
+| 4 | Off. The converter's two lugs on "+ converter" and "- converter", its 6-pin plug free. 30 V, limit 0.5 A | as in 3 once its capacitors are full. In the free plug, pins 1 and 2 against 4 and 5: no 24 V. It is off by itself |
+| 5 | A wire from "+ trunk" to pin 3 of the free plug, which is "may run" | pins 1 and 2 against 4 and 5: 23.5 to 24.5 V, and about 0.15 A more. The wire away: the 24 V sink. Not for longer than a few minutes, as the converter has no metal under it yet and gets warm |
+| 6 | Off. The 6-pin plug into the board. 30 V again | at 3, and at both plus of the socket "tool 24 V": no 24 V, as nobody has asked for them |
+
+**Off at once** when the supply sits at its limit for longer than a second, when a voltage is outside its figures, or when a part gets too hot to touch or smells. Then look for a splash of solder; nothing is tried a second time before it is found.
+
+**48 V come for the first time on the arm,** behind the fuses: a bench supply gives 30, and every part before the 5 V stands 100, the converter 75.
+
+**Waits for the firmware,** which runs on a PC only today: the 24 V for the tool, which only the program can ask for, with a tool's resistor in its place, with the ring open and without; both CAN lines; volts, amps, motion, warmth, lights, fan and trigger.
+
 ## What it takes from the boards already drawn
 
 - **From the T board:** 48 to 5 V, CAN part, motion sensor beside a mounting screw, eight inputs, lights, fan, trigger, and the current sensor, twice.
@@ -120,6 +141,7 @@ The amps are measured behind "+ trunk", and behind that the wrist and the conver
 - **By sum** they rise by 0.10 A at least, and by 0.04 at most with nothing on "+ trunk". The limit is 0.075 A, half of what three joints take more, at 2.5 W each.
 - **It takes the mean over 0.3 s,** before and after. The sensor's noise then shakes the difference by 0.035 A at most, and the board's own fan, should it stop just then, takes off 0.02. One mean of 50 readings would shake by 0.085, more than the limit.
 - **Not known yet:** what these joints take. They are the arm's smallest, and 2.5 W is a guess for all six. The rule holds down to 1.7 W each, with its limit at half of what is measured.
+
 ## Room
 
 - **131 x 92 x 40 mm** over the converter, on four standoffs 95 x 69 mm apart, 30 mm high. The two at J4's side stand 10 mm outside that room, with an ear of the board at each.

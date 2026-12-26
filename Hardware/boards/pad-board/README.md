@@ -28,13 +28,16 @@ The tool's half of the [tool mount](../../../docs/mechanics.md): one round board
 ## Putting it together
 
 - **Before it is glued in:** the bridge, then the wires, from the tool's side, soldered on the side of the pads and cut to 0.8 mm there. A cable tie through its two holes takes the pull, head on the tool's side, at the hole beside "E": on the gripper an earth lug lies under the other one. They leave through the slot.
-- **Then three measurements with a meter,** as a bridge of solder at the small holes would not show in use:
+- **Then its first try, with a meter alone:** it needs neither power nor firmware, and a bridge of solder at the small holes would not show in use:
 
 | From | To | Has to read |
 |---|---|---|
 | "+" | "+.2A" | 0.3 to 3 Ω. Zero: the fuse is bypassed |
 | "-" | "E" | no connection. Joined, the tool's current would find a way through the arm's metal |
 | "+" | "-" and "E" | no short |
+| the pad for "tool present", on the gold side: red in the picture | "-" | the resistor that names the tool, by the bridges in the table above: 10, 4.7 or 2.2 kΩ, 5 % more or less |
+
+![The pad for "tool present", and one of the return](first-try.png)
 
 - **A tool uses the wires it needs:** 24 V and its return twice each with 18 AWG, earth with 20 AWG to the lug on the plate, CAN high and low twice each.
 - **A tool's own board gets four thin wires,** from the block of small holes in the middle: "+.2A", the "-" beside it, H and L. A fuse of 0.2 A sits behind that plus, as a thin wire would not stand the 8 A the forearm board lets through. It resets itself once the 24 V has been off, because nobody can change it on a glued-in board. Warm, at 60 °C, it still carries 0.14 A; a board like the gripper's takes about 0.04 (reckoned).

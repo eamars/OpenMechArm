@@ -51,8 +51,24 @@ All others are free.
 
 ## Putting it together
 
-- **First the supply, then the module.** Before the module is soldered on, the board gets 24 V from a bench supply set to 0.1 A, and C3 has to show 5 V. A splash of solder at the supply's small parts could otherwise put 24 V on the module.
+- **First the supply, then the module:** see "First try, on the bench". A splash of solder at the supply's small parts could otherwise put 24 V on the module.
 - **Measure the motor once, unplugged:** ohms between CAN high and CAN low in its socket. Its manual does not say whether it has a 120 Ω of its own. If it has, the line would have three, one too many, and the one in the motor has to come off.
+
+## First try, on the bench
+
+**Needs no firmware.** The bench supply goes on the board's 4-pin plug: plus on pin 1, zero on pin 2; 3 and 4 stay free. The board lies on wood. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one.
+
+![Where the meter goes](first-try.png)
+
+| | Do | Has to show |
+|---|---|---|
+| 1 | No power, the module not on yet. The beeper from plus to zero, and at 1 | no beep that stays |
+| 2 | 24 V, limit 0.1 A | 0.01 A at most. At 1: 4.7 to 5.2 V |
+| 3 | Off. The module soldered on. 24 V again, limit 0.1 A | 0.01 to 0.05 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
+
+**Off at once** when the supply sits at its limit for longer than a second, when a voltage is outside its figures, or when a part gets too hot to touch or smells. Then look for a splash of solder; nothing is tried a second time before it is found.
+
+**Waits for the firmware,** which runs on a PC only today: that it says "gripper" on the tool's line, and that it feels motion.
 
 ## Done when
 

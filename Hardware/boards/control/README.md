@@ -94,6 +94,25 @@ Checked against the chip's datasheet: GP0/1 can be UART0, GP26/27 SPI1. Any pin 
 
 It has no way to send on any line.
 
+## First try, on the bench
+
+**Needs no firmware.** The bench supply goes on the board's own supply cable: plus on pins 7 and 8 of the 8-pin plug, zero on 1 and 2. No other plug is in, no Jetson, nothing of the arm. The board lies on wood. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one.
+
+![Where the meter goes](first-try.png)
+
+| | Do | Has to show |
+|---|---|---|
+| 1 | No power, the modules not on yet. The beeper from plus to zero of the supply cable, and at 1, 2 and 3 | no beep that stays |
+| 2 | The same, on ohms: from zero of the supply cable to pin 5 of the socket "power box" | 1 MΩ or more: the two sides are apart |
+| 3 | 12 V, limit 0.3 A | 0.03 to 0.07 A. At 1 and 2: 4.7 to 5.2 V. At 3: 4.7 to 5.3 V |
+| 4 | Off. The modules on. 12 V again, limit 0.3 A | under 0.2 A. On each module, from its pin GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
+| 5 | The same, black tip on GND of the module meant | first module, pin 9: under 0.5 V, the arm's side has its 5 V. Watch, pin 3: over 2.5 V, all three CAN lines are shut, as they have to be while no program has opened them |
+| 6 | Off. The cable of the power box's signals into its socket, the box on, then the board | first module, pins 10, 11 and 12: over 2.5 V before the box's reset, under 0.5 V after it, over 2.5 V again once the stop button is pressed. Low means "go" |
+
+**Off at once** when the supply sits at its limit for longer than a second, when a voltage is outside its figures, or when a part gets too hot to touch or smells. Then look for a splash of solder; nothing is tried a second time before it is found.
+
+**Waits for the firmware,** which runs on a PC only today: the six steps of "Tried at every start", for which a joint and the 48 V are needed too, both lines to the Jetson, the lights and the triggers. What to see there is written when the program is on the module.
+
 ## Debugging
 
 - **With the arm on,** the probe's USB cable goes through an isolator, or the probe hangs on the Jetson and the computer comes in over the network. A bare probe on an earthed computer joins the two sides, and the watch stops the arm.

@@ -22,6 +22,7 @@ One, soldered onto the nine pins of the 48 to 24 V converter on the forearm (XP 
 
 ## On the bench
 
+- **The first try is made together with the forearm board:** see [there](../forearm-board/README.md), "First try, on the bench, with the converter".
 - **How warm the four get.** Together they stand 0.93 A of ripple at 105 °C. How much comes out of the converter its maker does not say, and it cannot be worked out without knowing the coil inside. So at 200 W their tops are measured: no more than 15 °C above the board beside them. Warmer, and they need company from types with less resistance.
 
 ## Done when
