@@ -28,7 +28,7 @@ Four areas work here: **mechanical design**, **making and assembly** (DFM, DFA, 
 | `docs/developments_plans/ADR-NNN-title/README.md` | one folder for each architecture decision the owner takes, with what closes it | whoever writes it |
 | `.claude/skills/team/` | what `/team` does in Claude Code: it makes a session the master coordinator and starts the others | the master coordinator |
 | `.claude/skills/design-for-cnc/`, `design-for-assembly/`, `design-for-3dp/` | the owner's rules for milled parts, joints and printed parts, the last with its checker for printed parts; copies of the owner's own | nobody changes them but the owner |
-| `tools/` | the two scripts and the font that draw and label the assembly manual's pictures, taken from the owner's OpenTrickler | making and assembly |
+| `tools/` | the script and the font that label the assembly manual's pictures, taken from the owner's OpenTrickler | making and assembly |
 | `out/<area>/` | what scripts write. Not kept in git | each area its own |
 
 - **`arm/` by file:** `arm.toml`, `joints.toml`, `bought.toml`, `held.toml` and the sums beside them are mechanical's. `order.toml` is making and assembly's, with `CAD/mill.py`, `CAD/machining.py`, `CAD/cam.py`, `CAD/cam_fusion.py`, `CAD/clampings.toml`, `CAD/sheet.py` and `CAD/printing.toml`. `wiring.toml`, `wiring.py`, `cables.toml` and `cables.py` are electronics'. `buses.toml` and `buses.py` are software's.
