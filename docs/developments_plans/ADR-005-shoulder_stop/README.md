@@ -65,4 +65,4 @@ They have to be met within 0.5 mm of each other. Nothing is made to fit for that
 
 1. The outside and the wall of six rings are measured. The two most alike are used, and the thickest place of each points to the shoulder's axis. The design is the same after half a turn, so then both ends match.
 2. The threads and the keys' faces have their own tolerance ([`accuracy.md`](../../accuracy.md)): together at most about 0.25 mm of the 0.5.
-3. Checked with the upper arm on, at both ends: once one ring is met, a strip 0.5 mm thick must not go in at the other. If it does, the ring is turned or another one taken. Only then are they glued. The check is done again whenever the upper arm has been off.
+3. Checked with the upper arm on, at both ends: a loose piece of metal 0.5 mm thick lies on one key, a piece of paper on the other, and the arm is pushed gently until it stops. The metal has to be the one that is held fast. Then the two change places. If the metal stays loose once, the ring is turned or another one taken. Only then are they glued. The check is done again whenever the upper arm has been off.

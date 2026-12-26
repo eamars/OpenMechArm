@@ -131,7 +131,7 @@ Two printed jaws slide apart on two short rails side by side, driven by a motor 
 - **It is small so that it gets to more places.** Of 1976 places and directions counted in the simulator it can hold a 30 mm part in 958. One long rail with both jaws on it, 184 mm wide, got to 615.
 - **The motor is a joint of a small robot** (Damiao DM-J4310-2EC, [drawing and manual](https://github.com/dmBots/DM-J4310-2EC)). DM_Gripper, OpenArm and i2rt's grippers use the same size. It takes the mount's 24 V;
   the small bus servos looked at need 12 V and a converter for their data line.
-- **A board of its own,** 25 x 40 mm, sits beside the motor on a tongue of the printed body, for a motion sensor and the jaws. Its room is kept; the board is not designed.
+- **A board of its own,** 48 x 26 mm, sits beside the motor on a tongue of the printed body, for a motion sensor and the jaws ([`gripper-board`](../Hardware/boards/gripper-board/README.md)).
 - **It feels how hard it grips** through the motor's current. Friction in gear and rail blurs that by a few newtons, so it is an estimate, and it feels no light touch.
 - **A gear and racks, not cranks:** the same force at every opening, and no bearings or pivots. The teeth are large (module 2), as printed ones have to be.
 - **Finger, plate and rack are one printed piece,** alike for both jaws, printed lying on the rack's back: so finger and plate bend along the layers. The teeth bend across them, which sets the 50 N: 3.2 MPa there, of 5 allowed.
@@ -229,7 +229,7 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - Tool holders' and touch probe's posts: the two flats are for a spanner only, ±0.2.
 - Base plate: M3 threads 7 mm deep and no deeper. Shoulder bracket's rear edge: a cutting tap, only 1 mm of metal is left at four of the threads. The thread in the ear on its upright is cut from the front, through the wider hole: from behind there is no room for the tap's holder.
 - Camera yoke: all of it from below; its top stays as supplied. The three slots are 4.4 wide, a Ø4 cutter's.
-- The switch's bridge: from 1.5 mm plate, both faces as supplied. The edge on its inner curve is broken 0.3 mm, no burr: two thin wires pass there.
+- The switch's bridge: from 1.5 mm plate, both faces as supplied. The edge on its inner curve is broken 0.3 mm, no burr: the switch's two thin wires are near it.
 - Wrist bracket 1: stock for the vice is left under J4's face and faced off last. Never gripped across J5's pocket.
 - Upper arm: 16 screw holes are sunk 25 mm deep from the outer face, Ø6.5, flat at the bottom. That is all a Ø6 cutter reaches.
 - Slopes may be left in steps.
