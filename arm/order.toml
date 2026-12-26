@@ -36,6 +36,8 @@
 #
 # tight: how hard each group of screws is tightened, and with thread glue or without: by its name in CAD/screws.py, or by the thing it holds (CAD/mounts.py, OTHERS in CAD/fasteners.py), a * for
 # any end. `nm` in N·m; or by hand until the head sits, and `why`. The one place for it: the steps' sentences do not repeat it. What only that step can say stays in its sentence.
+# `held`: what keeps the part from turning along with the screw, asked for each group with a torque: "hand", a tool of the step by its line in BOM.csv, or a thing that is there by then, a joint or a post, by its name in the
+# order (a * for any end). By hand: 50 N at most, at half the part's length across the screws, or at `grip` mm from the screw. CAD/manual.py ways asks it.
 
 [always]
 "Up and front" = "Up, down, front and rear are as the arm stands in its zero pose: stretched out forward, over the two reference holes"
@@ -73,43 +75,43 @@
 "An earth lug" = ["BLD-CRIMP-LUG", "BLD-METER"]
 
 [tight]
-"posts to base plate" = { nm = 12, glue = true }
-"probe's posts to base plate" = { nm = 12, glue = true }
-"base to bench" = { nm = 12, glue = false }
-"earth lug, *" = { nm = 0.45, glue = true }          # as on a T board, so that nobody takes a higher figure there
+"posts to base plate" = { nm = 12, held = "base top", glue = true }
+"probe's posts to base plate" = { nm = 12, held = "BLD-ADJUSTABLE", glue = true }
+"base to bench" = { nm = 12, held = "bench strip, base plate*", glue = false }
+"earth lug, *" = { nm = 0.45, held = "hand", grip = 20, glue = true }          # as on a T board, so that nobody takes a higher figure there
 "wire clamp, *" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
 "T board, base*" = { why = "it presses on a plastic spacer, which gives, and which thread glue cracks", glue = false }
 "trunk T, base" = { why = "it presses on a plastic spacer, which gives, and which thread glue cracks", glue = false }
-"ring lugs onto the terminals*" = { nm = 0.45, glue = true }        # never above 0.5: the nut hangs on its solder (yiyuan's data sheet for SMTSO M3: 5 kgf·cm)
-"the trunk's ring lugs onto the forearm board*" = { nm = 0.7, glue = true }        # never above 0.78, the maker's limit for its soldered nut (Hardware/boards/forearm-board/README.md)
-"base turn's stop in the top plate" = { nm = 12, glue = true }
-"base joint to top plate" = { nm = 2, glue = true }
-"top plate to posts" = { nm = 12, glue = true }
-"shoulder bracket to base joint" = { nm = 2, glue = true }
-"shoulder joint to bracket" = { nm = 2, glue = true }
-"upper arm to shoulder joint" = { nm = 2, glue = true }
-"elbow joint to upper arm" = { nm = 2, glue = true }
-"forearm to elbow joint" = { nm = 2, glue = true }
-"J4 to end wall" = { nm = 2, glue = true }
-"wrist bracket 1 to J4" = { nm = 2, glue = true }
-"J5 to wrist bracket 1" = { nm = 2, glue = true }
-"wrist bracket 2 to J5" = { nm = 2, glue = true }
-"J6 to wrist bracket 2" = { nm = 2, glue = true }
-"tool flange to J6" = { nm = 2, glue = true }
-"end wall to forearm" = { nm = 2, glue = true }
-"shoulder's stops in the bracket" = { nm = 8, glue = true, why = "less than every other M8, as a hit bends these two the most" }
-"elbow's stop in the upper arm" = { nm = 12, glue = true }
-"lock ring's stops" = { nm = 1.2, glue = true }
-"mast to its foot" = { nm = 12, glue = true }
-"mast's foot to the bench" = { nm = 12, glue = false }
-"mast's camera head to the mast" = { nm = 2, glue = false, why = "it presses on plastic, which gives, and which thread glue cracks" }
-"touch probe's holder, plate to its posts" = { nm = 12, glue = true }
-"tools' holders, plate and foot to the posts" = { nm = 12, glue = true }
-"tools' holders to the bench" = { nm = 12, glue = false }
-"contact block, *" = { nm = 0.45, glue = true }      # on a bare board, as a T board's lugs
-"forearm board onto its standoffs" = { nm = 0.45, glue = true }
-"converter" = { nm = 0.45, glue = true, why = "the first time dry, as the heat pad still gives; the thread glue goes on in the second round" }     # mechanical's sum: 0.85 MPa on the pad; the pad's own sheet has the last word
-"the gripper's motor onto its tool plate" = { nm = 0.45, glue = true, why = "its threads are only 4 mm deep, and one small drop goes on the screw, none into the hole" }     # mechanical's sum
+"ring lugs onto the terminals*" = { nm = 0.45, held = "hand", grip = 20, glue = true }        # never above 0.5: the nut hangs on its solder (yiyuan's data sheet for SMTSO M3: 5 kgf·cm)
+"the trunk's ring lugs onto the forearm board*" = { nm = 0.7, held = "hand", grip = 20, glue = true }        # never above 0.78, the maker's limit for its soldered nut (Hardware/boards/forearm-board/README.md)
+"base turn's stop in the top plate" = { nm = 12, held = "BLD-VICE", glue = true }
+"base joint to top plate" = { nm = 2, held = "hand", glue = true }
+"top plate to posts" = { nm = 12, held = "base post*", glue = true }
+"shoulder bracket to base joint" = { nm = 2, held = "J1", glue = true }
+"shoulder joint to bracket" = { nm = 2, held = "hand", glue = true }
+"upper arm to shoulder joint" = { nm = 2, held = "J2", glue = true }
+"elbow joint to upper arm" = { nm = 2, held = "hand", glue = true }
+"forearm to elbow joint" = { nm = 2, held = "J3", glue = true }
+"J4 to end wall" = { nm = 2, held = "BLD-VICE", glue = true }
+"wrist bracket 1 to J4" = { nm = 2, held = "J4", glue = true }
+"J5 to wrist bracket 1" = { nm = 2, held = "hand", glue = true }
+"wrist bracket 2 to J5" = { nm = 2, held = "J5", glue = true }
+"J6 to wrist bracket 2" = { nm = 2, held = "hand", glue = true }
+"tool flange to J6" = { nm = 2, held = "J6", glue = true }
+"end wall to forearm" = { nm = 2, held = "forearm", glue = true }
+"shoulder's stops in the bracket" = { nm = 8, held = "BLD-VICE", glue = true, why = "less than every other M8, as a hit bends these two the most" }
+"elbow's stop in the upper arm" = { nm = 12, held = "BLD-VICE", glue = true }
+"lock ring's stops" = { nm = 1.2, held = "hand", glue = true }
+"mast to its foot" = { nm = 12, held = "BLD-VICE", glue = true }
+"mast's foot to the bench" = { nm = 12, held = "bench strip, mast*", glue = false }
+"mast's camera head to the mast" = { nm = 2, held = "hand", grip = 45, glue = false, why = "it presses on plastic, which gives, and which thread glue cracks" }
+"touch probe's holder, plate to its posts" = { nm = 12, held = "BLD-ADJUSTABLE", glue = true }
+"tools' holders, plate and foot to the posts" = { nm = 12, held = "BLD-ADJUSTABLE", glue = true }
+"tools' holders to the bench" = { nm = 12, held = "bench strip, holder*", glue = false }
+"contact block, *" = { nm = 0.45, held = "hand", grip = 20, glue = true }      # on a bare board, as a T board's lugs
+"forearm board onto its standoffs" = { nm = 0.45, held = "BLD-SPANNER", glue = true }
+"converter" = { nm = 0.45, held = "hand", glue = true, why = "the first time dry, as the heat pad still gives; the thread glue goes on in the second round" }     # mechanical's sum: 0.85 MPa on the pad; the pad's own sheet has the last word
+"the gripper's motor onto its tool plate" = { nm = 0.45, held = "hand", glue = true, why = "its threads are only 4 mm deep, and one small drop goes on the screw, none into the hole" }     # mechanical's sum
 "T boards at shoulder and elbow*" = { why = "it sits in plastic, which gives, and which thread glue cracks", glue = false }
 "the cameras on their printed mounts*" = { why = "it cuts its own thread into the plastic: only until the board lies firm", glue = false }
 "control board, standoff *" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
@@ -947,6 +949,7 @@ shows = { "bench strip, mast" = [0, 0, -60] }
 cables = ["mast's camera's USB", "mast's camera's trigger"]
 see = [0.75, -1, 0.55]
 near = ["fixed camera*"]
+tools = ["BLD-VICE"]
 [[step]]
 do = "The touch probe's holder. First the round recess of its plate, and of the plates in the next step, gets its dry film of PTFE from the can, on which the tool will turn, and dries. Then the plate, the same that every holder has, onto the two thin posts on the base plate, its open side away from the arm. It comes in from outside, just above the posts, as the camera yoke passes low over it. Two M8 x 25 from above, thread glue on them, 12 N·m, the adjustable spanner on the two flats of the post below. It may stand 1 mm off"
 adds = []

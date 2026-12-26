@@ -1119,3 +1119,12 @@ old = '"Value" "4.7k"'
 new = '"Value" "1M"'
 also = [{ file = "Firmware/pins.toml", after = "the tool's CAN: send", old = 'rests = "high", ', new = "" }]
 says = "FAIL  forearm-board, ISO1042 (U7): nothing keeps this CAN part quiet while its processor starts"
+
+# --- CAD/manual.py
+[[mistake]]
+check = "CAD/manual.py ways 24"
+what = "a stop's screw, 12 N·m, tightened into a part that only a hand holds"
+file = "arm/order.toml"
+old = '''"base turn's stop in the top plate" = { nm = 12, held = "BLD-VICE"'''
+new = '''"base turn's stop in the top plate" = { nm = 12, held = "hand"'''
+says = "turn it out of a hand"

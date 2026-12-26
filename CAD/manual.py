@@ -1168,6 +1168,39 @@ def bends(name):
     return solids.bought_items.is_wire(name) or name.startswith("cable tie") or ", wires" in name
 
 
+BY_HAND = 50.0                          # N that a hand holds against a screw, no more
+
+
+def held_fast(only=()):
+    """What keeps a part from turning along while its screws are tightened, by the word `held` that arm/order.toml has for each group with a torque: a hand, a tool or a part that is there. In words, what is wrong."""
+    tight, bad, hands, count = order._order()["tight"], [], [], 0
+    for p in records():
+        for name in dict.fromkeys([*p["step"].get("screws", []), *p["screws"], *p["step"].get("bag", [])]):
+            t = tight.get(order.like(name, tight), {})
+            if "nm" not in t or only and p["number"] not in only:
+                continue
+            by, g, where = t.get("held"), screws().get(name), f"step {p['number']}, {name}: "
+            count += 1
+            if by is None:
+                bad.append(where + f"{t['nm']:g} N·m, and arm/order.toml does not say what holds the part (`held`)")
+            elif by == "hand":
+                part = g and (g.get("holds") or g["part"])
+                if "grip" not in t and part not in things():
+                    bad.append(where + "held by hand, but how far from the screw? It is not drawn, so `grip` has to say it")
+                    continue
+                arm = t.get("grip") or np.ptp(corners(part) - np.outer(corners(part) @ g["into"], g["into"]), axis=0).max() / 2
+                hands.append((t["nm"] / arm * 1000, name))
+                if hands[-1][0] > BY_HAND:
+                    bad.append(where + f"{t['nm']:g} N·m turn it out of a hand, which would have to hold {hands[-1][0]:.0f} N at {arm:.0f} mm")
+            elif re.fullmatch(r"[A-Z]{3}-[A-Z0-9-]+", by):
+                if by not in p["step"].get("tools", []):
+                    bad.append(where + f"{by} holds the part, and is not among the step's tools")
+            elif not any(order.like(n, {by: 0}) for n in (*p["old"], *p["new"])):
+                bad.append(where + f"nothing called {by} is there yet to hold the part")
+    print(f"Held while they are tightened: the parts of {count} groups of screws" + (f"; the most a hand holds is {max(hands)[0]:.0f} N, {max(hands)[1]}" if hands else ""))
+    return bad
+
+
 THERE = "bench top", "power box"                                           # stands there before the first step
 
 
@@ -1198,6 +1231,7 @@ def check(only=()):
         unit += [m for n in comes for m in comes[n]] + [n for n in now if n not in comes]
     print(f"Brought to their place past what is there: {done} parts and units" + (f", {len(bad)} of them cannot" if bad else ", all free"))
     bad += [f"step {n}: no way written for it in arm/order.toml" for n in open_]
+    bad += held_fast(only)
     if not only:
         bad += [f"{n}: drawn, but no step of arm/order.toml brings it, so nothing proves its way in" for n in sorted(set(things()) - came - set(THERE)) if moves(n) and not n.startswith("screws, ")]
         bad += [] if harness.check() else ["not every cable is laid and plugged in"]
