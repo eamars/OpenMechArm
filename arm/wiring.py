@@ -55,6 +55,11 @@ def lines(text, stretch=None, fitted=()):
     return [w for w in text["line"] if w.get("fitted") in (None, *fitted) and w.get("unless") not in fitted and (stretch is None or stretch in w.get("through", []))]
 
 
+def colours(text, w):
+    """The colours of a line's wires, in the order of their pins; none for a sleeve or a bought cable, which have their own."""
+    return [] if w.get("sheathed") else w.get("colours", text["signal"][w["signal"]].get("colours", []))
+
+
 def bundle(stretch, fitted=(), folder=HERE):
     """A stretch's thickness, mm, and weight, g per metre."""
     text = load(folder)
@@ -206,6 +211,15 @@ def shorted(earth, amps, fuse, d):
 def whole(text, say):
     """Is anything missing from the list itself?"""
     fed, talked, ties = [], {"CAN": [], "safety": []}, text.get("bond", [])
+    sorts = text["signal"]
+    for name, s in sorts.items():
+        if s.get("colours") and s["drawn"] not in s["colours"] or [t["drawn"] for t in sorts.values()].count(s["drawn"]) > 1:
+            say(False, "colours", f"{name} is drawn {s['drawn']}, which is " + ("another sort's colour too" if s["drawn"] in s.get("colours", [s["drawn"]]) else "none of its wires'"))
+    for w in text["line"]:
+        if w.get("signal") not in sorts:
+            say(False, "colours", f"{w['name']}: nobody has said what sort of signal it carries")
+        elif "count" in w and not w.get("sheathed") and (len(colours(text, w)) != w["count"] or len(set(colours(text, w))) < w["count"]):
+            say(False, "colours", f"{w['name']}: {w['count']} wires, and their colours are {', '.join(colours(text, w)) or 'not said'}")
     for w in text["line"]:
         name, way = w["name"], w.get("through", [])
         at = [STRETCHES.index(n) for n in way]
@@ -224,7 +238,7 @@ def whole(text, say):
             first, last = w.get("from", STARTS[way[0]]), f"{w['calls'][-1]}'s" if w.get("calls") else ENDS[way[-1]]        # never in the tool: it may be off
             if len(w.get("ends", [])) == 2 and not (first in w["ends"][0] and last in w["ends"][1]):
                 say(False, "missing", f"{name}: its two resistors belong at the {first} and at {last.replace("'s", '') if w.get('calls') else 'the ' + last}")
-        elif not (w.get("earth") or w.get("signal") or "to_its_lug" in w or "USB" in name or w.get("kind") == "sleeve"):
+        elif not (w.get("earth") or w.get("weak") or "to_its_lug" in w or "USB" in name or w.get("kind") == "sleeve"):
             say(False, "missing", f"{name}: neither power with its return, nor CAN, nor earth")
         if w.get("turns", TURNS) < TURNS or "USB" in name and w.get("kind") == "28 AWG Teflon" and "turns" not in w:
             say(False, "missing", f"{name}: {w.get('turns', 0):g} turns in 100 mm make no twisted pair; {TURNS} at least")

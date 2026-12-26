@@ -2,12 +2,14 @@
 own boards read from their KiCad files.
 
 Run:  python arm/cables.py          the checks, one line each
-      python arm/cables.py list     every cable, from pin to pin, with what each wire carries
+      python arm/cables.py list     every cable, from pin to pin, with what each wire carries and its colour
+      python arm/cables.py colours  the sorts of signal with their colours, and every cable with its sort: what the assembly manual draws it in
       python arm/cables.py plugs    every plug in every socket it fits, and what happens then
 
 Looked at: that both ends of every wire exist, on a pin that nobody else has; that it joins like to like, and never the Jetson's side to the arm's;
-that every socket and every pin of our boards and of the joints has its wire, or a word on why it has none; and that
-arm/wiring.toml, which has the wires that pass a joint, says the same: the same number, between the same parts of the arm.
+that every socket and every pin of our boards and of the joints has its wire, or a word on why it has none; that
+arm/wiring.toml, which has the wires that pass a joint, says the same: the same number, between the same parts of the arm, the
+same sort of signal; and that BOM.csv has each of those wires in its colour, as many metres as are cut.
 Then every plug in every socket it fits, as if all of them lay side by side, for on the bench they do: does something die there, and if not, how
 does it show? And single wires, under a screw or soldered, changed over among themselves.
 """
@@ -108,8 +110,31 @@ def pin(there, thing, at):
     return place, int(number or 1), pins[int(number or 1) - 1]
 
 
+def sort_by_pins(c, there, sorts):
+    """The sort of signal that a cable's own pins tell: the first of arm/wiring.toml's of which a wire has both its ends, or None."""
+    a, b = c["ends"]
+    ends = [(pin(there, a, x), pin(there, b, y)) for x, y in c["wires"]]
+    joins = [{p[2], q[2]} for p, q in ends if not isinstance(p, str) and not isinstance(q, str)]
+    return next((n for n, s in sorts.items() if any(both <= set(s.get("carries", [])) for both in joins)), None)
+
+
+def looks(text, wires, there):
+    """What each cable looks like: {its name: (its sort of signal, the colour the manual draws it in, [the colour of each wire, or None where it does not matter])}"""
+    import wiring
+    sorts, line, out = wires["signal"], {w["name"]: w for w in wires["line"]}, {}
+    for c in text["cable"]:
+        w = line.get(c.get("line"))
+        sort = w["signal"] if w else c.get("signal") or sort_by_pins(c, there, sorts) or "other"
+        side = min(zip(*c["wires"]), key=lambda s: len(set(s)))                 # a wire that forks is one
+        order = list(dict.fromkeys(side))
+        have = c.get("colours") or (wiring.colours(wires, w) if w else sorts[sort].get("colours", []))
+        out[c["name"]] = sort, sorts[sort]["drawn"], [have[order.index(p)] for p in side] if len(have) == len(order) else [None] * len(side)
+    return out
+
+
 def check(folder=HERE):
     """[(passes, what was looked at, sentence)]"""
+    import bom
     import bought
     import wiring
     text, out = load(folder), []
@@ -168,7 +193,11 @@ def check(folder=HERE):
             if bare:
                 say(False, "no wire", f"{thing}, {place}" + (f", pin {', '.join(map(str, bare))}" if len(bare) < len(pins) else "") + ": no wire goes there, and nobody says that it is free")
 
-    wires, items = wiring.load(folder), bought.shapes(())
+    wires, items, metres = wiring.load(folder), bought.shapes(()), {}
+    for c in text["cable"]:
+        w, told = next((w for w in wires["line"] if w["name"] == c.get("line")), None), sort_by_pins(c, there, wires["signal"])
+        if w and told and told != w["signal"]:
+            say(False, "colours", f"{c['name']}: by its pins it is {told}, by wiring.toml {w['signal']}")
     number = lambda c: min(len(set(side)) for side in zip(*c["wires"]))         # a wire that forks is one
     for w in wiring.lines(wires):
         if w.get("kind") == "sleeve":
@@ -176,6 +205,8 @@ def check(folder=HERE):
         mine = runs.pop(w["name"], [])
         pieces = wiring.pieces(w, wires, items)
         want = w["count"] * len(pieces) if "count" in w else 2
+        for colour in wiring.colours(wires, w) if pieces else ():
+            metres[w["kind"], colour] = metres.get((w["kind"], colour), 0) + sum(mm for *_, mm in pieces) / 1000
         have = len(mine) if w.get("sheathed") else sum(map(number, mine))
         for n in sorted({n for c in mine for n in c["ends"] if "camera" in n and "plug" not in n} - {w.get("to")}):
             say(False, "wiring.toml", f"{w['name']} goes on to the {n}, and its length does not: it needs `to` and `along`")
@@ -188,6 +219,13 @@ def check(folder=HERE):
                 say(False, "wiring.toml", f"{w['name']}: in it " + ", ".join(f"{p} to {q}" for p, q in asked) + "; in the cables " + ", ".join(f"{p} to {q}" for p, q in drawn))
     for name in runs:
         say(False, "wiring.toml", f"there is no line {name}")
+    stock = {(n[6:], r["what it is"].rsplit(", ", 1)[1]): r for r in bom.lines() for n in bom.drawn_as(r) if n.startswith("wire: ") and n[6:] in {k for k, _ in metres}}
+    for (kind, colour), m in metres.items():
+        r = stock.pop((kind, colour), None)
+        if r is None or not m - .05 <= float(r["on the arm"]) <= m + .15 or bom.comes(r) < bom.SPARE * m:
+            say(False, "BOM.csv", f"{kind}, {colour}: {m:.1f} m on the arm, " + (f"the BOM says {r['on the arm']} and {bom.comes(r):g} to buy" if r else "and the BOM has none"))
+    for kind, colour in stock:
+        say(False, "BOM.csv", f"{kind}, {colour}, is on the BOM, and no line has it")
     if all(ok for ok, *_ in out):
         say(True, "every cable", f"{len(text['cable'])} cables, {sum(len(c['wires']) for c in text['cable'])} wires, each from a pin to one it belongs to")
         say(True, "every socket", f"of our boards and of the joints has its cable, or stands among the free ones: {len(free)} pins")
@@ -261,14 +299,29 @@ def swapped(folder=HERE):
     return out + [("missing", *pair, "is excused, but does no harm or does not fit") for pair in excuse]
 
 
+def colour_table():
+    import wiring
+    text, wires = load(), wiring.load()
+    look = looks(text, wires, places(text, sorts(text, lambda *_: None)))
+    print(f"{'signal':<16}{'drawn in':<10}{'its wires':<30}")
+    for name, s in wires["signal"].items():
+        print(f"{name:<16}{s['drawn']:<10}{', '.join(s.get('colours', [])) or '-':<30}")
+    print(f"\n{'cable':<44}{'signal':<16}{'drawn in':<10}{'its wires':<30}{'from':<54}to")
+    for c in text["cable"]:
+        sort, drawn, each = look[c["name"]]
+        print(f"{c['name']:<44}{sort:<16}{drawn:<10}{', '.join(dict.fromkeys(filter(None, each))) or '-':<30}{c['ends'][0]:<54}{c['ends'][1]}")
+
+
 def table():
+    import wiring
     text = load()
     there = places(text, sorts(text, lambda *_: None))
+    look = looks(text, wiring.load(), there)
     for c in text["cable"]:
         a, b = c["ends"]
         print(f"{c['name']}: {a} to {b}. {c.get('is') or 'cut from: ' + c['line'] + ' (python arm/wiring.py list)'}" + (f". {c['forks'][0].upper()}{c['forks'][1:]}" if "forks" in c else ""))
-        for x, y in c["wires"]:
-            print(f"    {x:<18} {y:<18} {pin(there, a, x)[2]}")
+        for (x, y), colour in zip(c["wires"], look[c["name"]][2]):
+            print(f"    {x:<18} {y:<18} {pin(there, a, x)[2]:<28}{colour or ''}".rstrip())
     for f in text["free"]:
         print(f"free: {f['at'] if isinstance(f['at'], str) else ', '.join(f['at'])}: {', '.join(f['places'])}. {f['why'][0].upper()}{f['why'][1:]}")
 
@@ -277,6 +330,9 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     if "list" in sys.argv[1:]:
         table()
+        return 0
+    if "colours" in sys.argv[1:]:
+        colour_table()
         return 0
     if "plugs" in sys.argv[1:]:
         for what, plug, socket, more in sorted(swapped()):

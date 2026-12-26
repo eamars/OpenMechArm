@@ -45,6 +45,45 @@ strand = 0.08
 screen = 2.1                # mm across, at most, or it does not last at J1: wound one way, as strands lie in a wire. A braid cannot give way and breaks about ten times sooner
 skin = "teflon"
 
+# ---- what sort of signal a line carries, and its colours. A sort is what goes into the same plugs, so that a colour says where a cable goes.
+#   colours = its wires, in the order of their pins in arm/cables.toml. A line of the sort whose wires differ says so itself
+#   drawn   = the colour in which the assembly manual draws the whole line: always one of its real wires, and never another sort's
+#   carries = what tells the sort by the pins of a cable (names from arm/cables.toml)
+# Colour is never the only sign: every line keeps its name. Blue and white for 24 V, so that nobody takes them for the 48 V beside them, which are as thick
+[signal."48 V"]
+colours = ["red", "black"]
+drawn = "red"
+carries = ["48 V"]
+[signal."24 V"]
+colours = ["blue", "white"]
+drawn = "blue"
+carries = ["24 V", "24 V, for a tool's board", "24 V, for the hotend", "gripper motor's 24 V"]
+[signal.earth]              # the one thick green wire; CAN's green one is thin, and twisted with a yellow one
+colours = ["green"]
+drawn = "green"
+carries = ["earth"]
+[signal.CAN]                # high, low
+colours = ["yellow", "green"]
+drawn = "yellow"
+carries = ["CAN high", "CAN low"]
+[signal."CAN reference"]    # out of a joint's CAN plug to the earth lug
+colours = ["black"]
+drawn = "black"
+[signal."safety line"]      # channel 1 and its return, channel 2 and its return
+colours = ["white", "grey", "blue", "purple"]
+drawn = "purple"
+carries = ["safety line, plus"]
+[signal.USB]                # its data pair and its 5 V, which share every plug. As in the camera's own cable, but orange where that one has green
+colours = ["white", "orange"]
+drawn = "orange"
+carries = ["USB data", "camera's 5 V"]
+[signal.trigger]            # a camera's; soldered to its board, away from its USB plug
+colours = ["brown", "grey"]
+drawn = "brown"
+carries = ["trigger", "trigger's return"]
+[signal.other]              # none of these: it goes by its name alone
+drawn = "grey"
+
 # ---- what protects. amps = the fuse; a blade fuse carries 75 % of it for good and 135 % for up to half an hour; at 200 % it blows within 5 s (Littelfuse)
 [kind."sleeve"]             # a thin Teflon tube, at least 2.2 inside and at most 2.7 outside, over four thin wires: a second skin. Its outside here is what it
 copper = 0.01               # adds to theirs
@@ -135,10 +174,12 @@ returns = ["control side's return"]
 
 # ---- the wires. steady and peak = A in each wire; peak may differ per stretch
 #   fitted = only with this option, unless = not with it ("cable with a screen": the cameras' way back)
-#   feeds, calls = the joints it powers or talks to;  whole = not cut at the joints it passes;  between_holds = a piece for each joint, from hold to hold;  signal = a pulse pair, neither power nor bus
+#   signal = its sort, colours = its wires', where they are not that sort's
+#   feeds, calls = the joints it powers or talks to;  whole = not cut at the joints it passes;  between_holds = a piece for each joint, from hold to hold;  weak = a signal by itself, neither power nor bus
 [[line]]
 name = "48 V trunk"
 kind = "16 AWG soft"
+signal = "48 V"
 count = 2
 through = ["bench", "J1", "J2", "J3"]
 fuse = "main"
@@ -150,6 +191,7 @@ plugs = ["lever terminal", "ring lug M3"]
 [[line]]
 name = "taps to J1, J2, J3"
 kind = "16 AWG soft"
+signal = "48 V"
 count = 2
 taps = "48 V trunk"         # runs beside the bundle, in no bore: "wires, tap to ..." in bought.toml
 feeds = ["J1", "J2", "J3"]
@@ -161,6 +203,7 @@ plugs = ["lever terminal", "XT30"]
 [[line]]
 name = "converter's feed"
 on_board = true
+signal = "48 V"
 fuse = "converter"
 returns = "48 V return"
 steady = 5.1                # 200 W through a 91 % converter at 43 V
@@ -168,6 +211,7 @@ peak = 5.1
 [[line]]
 name = "tap to J4"          # a pair of its own from the forearm board: what went on from J4's second plug could not get into the clamp behind J4's bore
 kind = "18 AWG soft"
+signal = "48 V"
 count = 2
 taps = "48 V wrist"
 from = "forearm board"
@@ -180,6 +224,7 @@ plugs = ["ring lug M3", "XT30"]
 [[line]]
 name = "48 V wrist"         # whole through J4, in at one socket of J5 and on to J6 from the other
 kind = "18 AWG soft"
+signal = "48 V"
 count = 2
 through = ["J4", "J5"]
 feeds = ["J5", "J6"]
@@ -192,6 +237,7 @@ plugs = ["ring lug M3", "XT30"]
 [[line]]
 name = "24 V tool"
 kind = "18 AWG soft"
+signal = "24 V"
 count = 2
 through = ["J4", "J5", "J6"]
 whole = true
@@ -204,14 +250,17 @@ plugs = ["Mini-Fit 4.2, two side by side", "tool contacts, two side by side"]
 name = "tool present"        # to a resistor in the tool that names it, over the switch at the lock ring; back by the 24 V return. The forearm board gives 24 V only
                             # while it reads such a resistor (docs/electrics.md)
 kind = "28 AWG Teflon"
+signal = "other"
+colours = ["grey"]
 count = 1
 through = ["J4", "J5", "J6"]
 whole = true
-signal = true
+weak = true
 plugs = ["tool contact"]
 [[line]]
 name = "CAN A"              # J1 to J3, in one socket and out of the next
 kind = "28 AWG Teflon"
+signal = "CAN"
 count = 2
 through = ["bench", "J1", "J2"]
 calls = ["J1", "J2", "J3"]
@@ -224,6 +273,7 @@ plugs = ["GH 1.25"]
 [[line]]
 name = "CAN B"              # J4 to J6; passes the big joints by
 kind = "28 AWG Teflon"
+signal = "CAN"
 count = 2
 through = ["bench", "J1", "J2", "J3", "J4", "J5"]
 calls = ["J4", "J5", "J6"]
@@ -236,6 +286,7 @@ plugs = ["GH 1.25"]
 [[line]]
 name = "CAN C"              # our own boards: in and out at each T board by a latching plug, and it ends at the forearm board
 kind = "28 AWG Teflon"
+signal = "CAN"
 count = 2
 through = ["bench", "J1", "J2", "J3"]
 boards = { J1 = "T board, base, room for its plugs", J2 = "T board, shoulder, room for its plugs", J3 = "T board, elbow, room for its plugs" }
@@ -247,6 +298,7 @@ plugs = ["GH 1.25"]
 [[line]]
 name = "CAN tool"           # the tool's own line: isolated on the forearm board, which passes messages on
 kind = "28 AWG Teflon"
+signal = "CAN"
 count = 2
 through = ["J4", "J5", "J6"]
 whole = true
@@ -257,14 +309,17 @@ plugs = ["GH 1.25", "tool contact"]
 [[line]]
 name = "tool's zero for its CAN"     # the zero volts of the isolated part on the forearm board, through one of the mount's three free contacts
 kind = "28 AWG Teflon"
+signal = "CAN"
+colours = ["white"]
 count = 1
 through = ["J4", "J5", "J6"]
 whole = true
-signal = true
+weak = true
 plugs = ["GH 1.25", "tool contact"]
 [[line]]
 name = "safety line"        # two channels with their returns, joint to joint (EYOU STO1+, STO1-, STO2+, STO2-)
 kind = "28 AWG Teflon"
+signal = "safety line"
 count = 4
 through = ["bench", "J1", "J2", "J3", "J4", "J5"]
 calls = ["J1", "J2", "J3", "J4", "J5", "J6"]
@@ -277,6 +332,7 @@ plugs = ["GH 1.25"]
 [[line]]
 name = "sleeve over the safety line"   # the 48 V moves beside it where a joint turns, and only there: a piece for each joint, between its two holds. In the holds the wires lie
 kind = "sleeve"                        # bare, so that the holds grip them and not a sleeve in which they could turn on
+signal = "safety line"
 count = 1
 through = ["J1", "J2", "J3", "J4", "J5"]
 between_holds = true
@@ -284,6 +340,7 @@ sheathed = true
 [[line]]
 name = "earth"              # one wire, with a lug on every link; on the tool flange the contact block's two screwed ears instead. Carries only a fault
 kind = "20 AWG soft"
+signal = "earth"
 count = 1
 through = ["bench", "J1", "J2", "J3", "J4", "J5", "J6"]
 earth = true
@@ -291,6 +348,7 @@ earth = true
 name = "each joint's CAN reference"          # pin 3 of its CAN plug to the lug on its link. Too thin for a short: the shell itself is
                                               # earthed through the threads of the screws that hold the joint. Along the earth wire
 kind = "28 AWG Teflon"
+signal = "CAN reference"
 count = 1
 to_its_lug = true           # as long as plug and lug stand apart in arm/bought.toml, along the edges
 plugs = ["GH 1.25"]
@@ -300,6 +358,7 @@ name = "wrist USB, to the forearm"      # the twisted pair alone. It starts at a
 unless = "cable with a screen"
 side = "control"
 kind = "28 AWG Teflon"
+signal = "USB"
 count = 2
 through = ["bench", "J1", "J2", "J3"]
 whole = true
@@ -311,6 +370,8 @@ name = "wrist camera's 5 V, to the forearm"
 unless = "cable with a screen"
 side = "control"
 kind = "28 AWG Teflon"
+signal = "USB"
+colours = ["red", "black"]
 count = 2
 through = ["bench", "J1", "J2", "J3"]
 whole = true
@@ -326,6 +387,7 @@ name = "wrist USB, sleeve as far as the forearm"   # over the pair and the 5 V, 
 unless = "cable with a screen"
 side = "control"
 kind = "sleeve"
+signal = "USB"
 count = 1
 through = ["J1", "J2", "J3"]
 between_holds = true
@@ -336,6 +398,7 @@ name = "wrist USB, in a cable with a screen"      # the way back, should noise g
 fitted = "cable with a screen"
 side = "control"
 kind = "USB cable"
+signal = "USB"
 count = 1
 through = ["bench", "J1", "J2", "J3"]
 whole = true
@@ -346,6 +409,7 @@ before = 300.0
 name = "wrist USB, to the camera"    # the same pair on: a whole cable does not fit J4 and J5
 side = "control"
 kind = "28 AWG Teflon"
+signal = "USB"
 count = 2
 through = ["J4", "J5", "J6"]
 whole = true
@@ -358,6 +422,8 @@ along = ["wires, flat in the tool flange's middle, to the camera", "wires, round
 name = "wrist camera's 5 V"
 side = "control"
 kind = "28 AWG Teflon"
+signal = "USB"
+colours = ["red", "black"]
 count = 2
 through = ["J4", "J5", "J6"]
 whole = true
@@ -374,6 +440,7 @@ along = ["wires, flat in the tool flange's middle, to the camera", "wires, round
 name = "wrist USB, sleeve in the wrist"   # over the pair and the 5 V, in the same way
 side = "control"
 kind = "sleeve"
+signal = "USB"
 count = 1
 through = ["J4", "J5", "J6"]
 between_holds = true
@@ -382,11 +449,12 @@ sheathed = true
 name = "wrist camera's trigger"      # a pulse and its return from the forearm board, isolated there: the camera is on the control side
 side = "control"
 kind = "28 AWG Teflon"
+signal = "trigger"
 count = 2
 through = ["J4", "J5", "J6"]
 whole = true
 turns = 6
-signal = true
+weak = true
 plugs = ["GH 1.25"]
 to = "wrist camera"
 along = ["wires, flat in the tool flange's middle, to the camera", "wires, round under the contact block, to the camera", "wires, flat, up beside the contact block, to the camera",
@@ -396,6 +464,7 @@ name = "shoulder camera's USB, open side"    # they leave the bundle on the shou
 unless = "cable with a screen"
 side = "control"
 kind = "28 AWG Teflon"
+signal = "USB"
 count = 2
 through = ["bench", "J1"]
 whole = true
@@ -409,6 +478,7 @@ name = "shoulder camera's USB, upper arm's side"
 unless = "cable with a screen"
 side = "control"
 kind = "28 AWG Teflon"
+signal = "USB"
 count = 2
 through = ["bench", "J1"]
 whole = true
@@ -422,6 +492,8 @@ name = "shoulder camera's 5 V, open side"
 unless = "cable with a screen"
 side = "control"
 kind = "28 AWG Teflon"
+signal = "USB"
+colours = ["red", "black"]
 count = 2
 through = ["bench", "J1"]
 whole = true
@@ -439,6 +511,8 @@ name = "shoulder camera's 5 V, upper arm's side"
 unless = "cable with a screen"
 side = "control"
 kind = "28 AWG Teflon"
+signal = "USB"
+colours = ["red", "black"]
 count = 2
 through = ["bench", "J1"]
 whole = true
@@ -456,6 +530,7 @@ name = "shoulder cameras' USB, sleeves"     # one for each camera, in the same w
 unless = "cable with a screen"
 side = "control"
 kind = "sleeve"
+signal = "USB"
 count = 2
 through = ["J1"]
 between_holds = true
@@ -465,6 +540,7 @@ name = "shoulder cameras' USB, in cables with a screen"      # the same way back
 fitted = "cable with a screen"
 side = "control"
 kind = "USB cable"
+signal = "USB"
 count = 2
 through = ["bench", "J1"]
 whole = true
