@@ -148,6 +148,32 @@ new = '9.0, 8, None, (0, 0, -1)'
 says = "have no M8 thread in line with them"
 [[mistake]]
 check = "CAD/fit.py"
+what = "a round post with nothing to hold it by as its screws are tightened"
+file = "CAD/dims.py"
+old = "HOLDER_POST_FLATS = (17.0,"
+new = "HOLDER_POST_FLATS = (20.0,"
+draw = true
+says = "post 1 is round, and nothing keeps it from turning with its screws (tools' holders, plate and foot to the posts)"
+[[mistake]]
+check = "CAD/fit.py"
+what = "a groove so wide that a post turns in it, and flats too short for a spanner"
+file = "CAD/dims.py"
+old = "POST_GROOVE = (22.4,"
+new = "POST_GROOVE = (34.5,"
+also = [{ file = "CAD/dims.py", old = "POST_FLATS = (22.0, 18.0)", new = "POST_FLATS = (22.0, 5.0)" }]
+draw = true
+says = "base post 1 is round, and nothing keeps it from turning with its screws (top plate to posts)"
+[[mistake]]
+check = "CAD/posts.py"
+what = "a post's end so wide that the plate's round corner is too thin outside its groove"
+file = "CAD/dims.py"
+old = "POST_GROOVE = (22.4,"
+new = "POST_GROOVE = (27.4,"
+also = [{ file = "CAD/dims.py", old = "POST_FLATS = (22.0,", new = "POST_FLATS = (27.0," }]
+draw = true
+says = "FAIL: the top plate's corner"
+[[mistake]]
+check = "CAD/fit.py"
 what = "a steel strip whose two threads are not as far apart as the holes over it"
 file = "CAD/rack/rack_fusion.py"
 old = "for x in (-HOLD_DOWN_NEAR, HOLD_DOWN_NEAR):"

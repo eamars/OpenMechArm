@@ -214,6 +214,8 @@ def base(size):
     for sx in (1, -1):
         for sy in (1, -1):
             post = occ.importShapes(str(HERE / "base/base-post-1.step"))
+            if sx != sy:                    # its flats lie across the plate's corner
+                occ.rotate(post, -D.POST_AT, -D.POST_AT, 0, 0, 0, 1, np.pi / 2)
             occ.translate(post, (sx + 1) * D.POST_AT, (sy + 1) * D.POST_AT, 0)
             posts += post
     occ.fuse(plate, top + posts)

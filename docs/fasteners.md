@@ -103,4 +103,21 @@ Gone from the whole arm (2026-12-24, last round):
 - one of the two centring plugs: one plug with two ends
 - the Ø8.4 holes for the posts' M8: Ø9, as at every other M8
 
-Every M8 is drawn to 12 N·m: the torque wrench goes no further, and the posts hold with x1.6. Only the shoulder's two stop screws take 8 N·m, as a hit bends those the most and their own pull adds to it. Two kinds of M8 have 10 mm of thread, less than one and a half diameters: the top plate's into the posts, and the base's stop. Drawn to 12 N·m that holds with x2.7. **No shims anywhere:** the four posts are made one length, as a set.
+Every M8 is drawn to 12 N·m: the torque wrench goes no further, and the posts hold with x1.6. Only the shoulder's two stop screws take 8 N·m, as a hit bends those the most and their own pull adds to it. One M8 has only 10 mm of thread, less than one and a half diameters: the base's stop. Drawn to 12 N·m that holds with x2.7. **No shims anywhere:** the four posts are made one length, as a set.
+
+## Round posts, and what keeps them from turning
+
+A screw in a post's end also turns the post. Tightened to 12 N·m, 5 to 8 N·m of that go through the thread into the post, and only friction under its end holds against them; before the screw bites, nothing does. Undoing asks for more, as cured thread glue has to break first: up to 42 N·m.
+
+| Post | Held by | Why this way |
+|---|---|---|
+| The base's four, Ø34 | their upper ends, flat on two sides, 22 mm across, stand in a groove 22.4 wide and 3 deep, straight across each corner of the top plate's underside. So the posts go onto the top plate first. Of each flat 15 mm stay free below the plate, for a 22 mm spanner | no tool and no third hand. A groove along the plate's side leaves too thin a lip, as the plate's corner is as round as the post |
+| The tool holders' four and the touch probe's two, Ø20 | two flats near the upper end, 17 mm across and 15 long, for a spanner | their plate ends 10 mm from the post's middle: outside a groove there would be too little metal, however it is cut. Near the foot, boards and cables are in the spanner's way at the touch probe's posts |
+
+`python CAD/posts.py` has the sums. The top plate's corner, bent by a post that turns in its groove with 42 N·m, sees 241 of 275 MPa. What that stands on:
+
+- **The 42 N·m** are from Henkel's sheet for Loctite 243 (November 2020): what breaks a nut loose that nobody had tightened, 3 N·m for an M6, 26 for an M10, 44 for an M16. The highest of the three is taken, by area of thread, for an M8 glued along all of its 21 mm. The manual asks for glue on the screw's end only, which is a fraction of that.
+- **The sheet is for steel.** It gives nothing for aluminium.
+- **In the plate** the post is taken as rigid, with all its play to one side and no friction. 5 mm³ of metal may be over the limit, a dent where the post's edge presses.
+
+`python CAD/fit.py` looks at every round part that a screw goes into along its axis: something it stands in has to stop it within 4°, or a spanner has to reach two flats on it past everything already fitted.

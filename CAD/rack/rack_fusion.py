@@ -10,7 +10,7 @@ Frame, in mm: the bench is z = 0, the waiting tool's axis stands on x = y = 0, a
 the other way round.
 
   holder plate  the recess in which the tool plate lies, and in one piece with it the four studs that hold the lock ring's lever ends. All of it from above
-  holder post   two alike, turned
+  holder post   two alike, turned, with two flats near the upper end for a spanner
   holder foot   under both posts. It stands on the bench wherever the arm reaches; the arm finds it with its touch probe. A third one carries the camera's mast
   probe post    two alike: they carry the touch probe's holder plate on the arm's base plate instead, drawn at their height over the bench
   bench strip   steel, under the bench top: the M8 that hold a holder, the camera's mast or one side of the arm's base plate end in it. Lies flat on z = 0
@@ -73,6 +73,10 @@ def holder_plate():
 def _post(at, low, high):
     s = pf.Solid()
     s.add_cyl([*at, low], [*at, high], HOLDER_POST)
+    wide, under, long = HOLDER_POST_FLATS
+    for side in (-1, 1):                                # for a spanner that holds it while a screw is tightened, at either end
+        x = at[0] + side * (wide / 2 + 5)
+        s.cut_box([x - 5, at[1] - HOLDER_POST, high - under - long], [x + 5, at[1] + HOLDER_POST, high - under])
     for z, way in ((low, 1), (high, -1)):
         s.cut_cyl([*at, z - way], [*at, z + way * POST_TAP_DEEP], M8_TAP)
     return s

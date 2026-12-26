@@ -87,7 +87,7 @@ The shoulder screws are the one kind of special screw on the arm: their shoulder
   J6 turns by 30° and the ring stands still, so it opens. The tool turns along, drops the last 1.7 mm into its recess and stays there as the arm goes up. Taking it is the same backwards.
 - **A holder may stand 1 mm off to any side, or 0.7 mm and be turned by 0.8°, and 0.7 mm too high or 0.5 too low.** Three things take that up: the recess is a tight nest only for its lowest millimetre and widens at 45° above it, so the tool slides home by its weight; a lever end has 2 mm of air
   to each stud, by sum enough for 1 mm and 0.8° at once with the parts' own tolerances, and the studs are high enough for a holder 1 mm too low; and the flange's holes for the screw heads have a bevelled mouth, so they find a tool that lies up to 1.75 mm off and draw it to the middle.
-- **J6 turns until the ring is at its end,** which it feels: the flange's spring posts stop the ring at both ends, just past locked and when it is open. J6's push never reaches the tool's screws. So the air at the lever ends need not be known. Then J6 goes back, and the ring stands free before the arm moves on.
+- **J6 turns until the ring is at its end,** which it feels: the flange's spring posts stop the ring at both ends, just past locked and when it is open. J6's push never reaches the tool's screws. How much air the lever ends have to their studs need not be known to lock. To open it counts: the way from the shut end to the open one is measured, and an opening that ends more than half a degree short of it is not taken for open ([`tool-change.md`](tool-change.md)). Then J6 goes back, and the ring stands free before the arm moves on.
 - **The tool has to slide in its recess.** In the simulator nearly every change goes well up to a friction of 0.4 there; from 0.6 on many stop half way, with the tool still held. Bare, dry aluminium on itself has 1 and more. So the recess gets a dry film of PTFE from a can, renewed when it is worn; whether that is enough, a test shows ([`lock-contacts.md`](lock-contacts.md)).
 - **An open ring that stops about 1 to 2° short of its end can hold one screw's head** while the other two are free, and the tool then hangs from it. Up to 0.6° short all three are free, from some 2° on all three are held.
 - **If the 48 V die as a tool slides in,** the arm sinks until its brakes hold, and in a short stretch of the way the wrist lands on the holder's plate with 500 to 600 N. The holder stands that (`python CAD/loads.py`), and the lock carries none of it. But for some hundredths of a second the base joint's bearing is about a fifth over its limit and the shoulder's gear just under: the zeros are checked afterwards.
@@ -215,7 +215,9 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - No burr where a hole comes out on a seat. On five of the six seats every hole does.
 - Each zero pin's slot: 4.00 to 4.03 wide, 5 long, its long side pointing at the joint's axis.
 - Which pin holes are pressed and which slide: the table in `accuracy.md`.
-- The four posts: one length, as a set, within 0.05 mm.
+- The base's four posts: one length, as a set, within 0.05 mm. Their two flats are milled before the end is faced for the last time.
+- Base top plate: the floors of its four grooves within 0.05 mm of each other, cut in one clamping with J1's seat. The posts stand on them.
+- Tool holders' and touch probe's posts: the two flats are for a spanner only, ±0.2.
 - Base plate: M3 threads 7 mm deep and no deeper. Shoulder bracket's rear edge: a cutting tap, only 1 mm of metal is left at four of the six threads.
 - Wrist bracket 1: stock for the vice is left under J4's face and faced off last. Never gripped across J5's pocket.
 - Upper arm: 16 screw holes are sunk 25 mm deep from the outer face, Ø6.5, flat at the bottom. That is all a Ø6 cutter reaches.

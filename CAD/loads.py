@@ -70,6 +70,14 @@ def preload(size, grade="12.9"):
     return 0.75 * PROOF[grade] * STRESS_AREA[size]      # N
 
 
+def _core(r, half):
+    """How far off the middle of a round face, flat on two sides at `half` from its middle, a pull may stand along those flats before the face lifts at that end, mm.
+    The hole in it is left out."""
+    along = ((np.arange(2000) + .5) / 1000 - 1) * r
+    wide = np.minimum(np.sqrt(r * r - along * along), half)
+    return float((wide * along * along).sum() / wide.sum() / r)
+
+
 def held_by(joint, side):
     """How many M3 hold a joint's ring or what is on its output, and their circle's radius, m."""
     count, circle = next((g[7], g[8]) for g in screws.SCREWS if g[0] == HOLD[joint, side] and g[1] == "M3")
@@ -182,11 +190,13 @@ def main() -> int:
     said, stands = slips("J1", "ring")
     out.append(("base", f"base joint's ring screws {said}", big_torque, stands, "N·m"))
     post_r = D.POST_AT * math.sqrt(2) / 1000        # m, a post's distance from the axis
-    post_len = (by_name["J1"]["output_face"][2] - j2["ring_to_output"] - D.TOP_POCKET - D.BASE_PLATE[2]) / 1000
+    post_len = (by_name["J1"]["output_face"][2] - j2["ring_to_output"] - D.TOP_POCKET + D.POST_GROOVE[1] - D.BASE_PLATE[2]) / 1000
+    lifts = min(D.POST_D / 8, _core(D.POST_D / 2, D.POST_FLATS[0] / 2))       # its lower end is round, its upper one flat on two sides; the joint's torque bends it along them, as
+    #                                                                         the groove runs round the joint's axis
     f8 = D.FOLD_TORQUE / (.2 * 8 / 1000)          # drawn to 12 N·m like the stops' screws: the wrench goes no further
     post_end = lambda torque: torque / (4 * post_r) * post_len / 2      # N·m at each end of a post
     out.append(("base", "a post pulled by the base bearing's limit, one M8 each end", big_tilt / (2 * 2 * D.POST_AT / 1000), f8, "N"))
-    out.append(("base", "a post's end lifting at one edge, base joint driving at its peak", post_end(j2["peak_torque"]), f8 * D.POST_D / 8000, "N·m"))
+    out.append(("base", "a post's end lifting at one edge, base joint driving at its peak", post_end(j2["peak_torque"]), f8 * lifts / 1000, "N·m"))
     out.append(("base", "a post's end tipping over, base joint knocked to its limit", post_end(big_torque), f8 * D.POST_D / 2000, "N·m"))
 
     # --- the base on the bench: its bolts go through the wooden top into steel strips

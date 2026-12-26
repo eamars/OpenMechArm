@@ -7,6 +7,8 @@ Run:  python CAD/fit.py          (well under a minute)
   screws     every screw's hole is there, the screw can be put in, and a straight key reaches its head past everything already fitted
   threads    every one ends in a thread that is drawn, in line with it, of its size and deep enough: in a joint, in our metal, in a holder's post, in a steel
              strip under the bench or in the mast
+  turning    a part that is round about its screw, as a post is, turns along with it as it is tightened. So it stands in something that keeps it from turning, or it has two
+             flats, and a spanner gets to them past everything already fitted
   covers     a printed cover's screw holds the cover and nothing else: where it passes a metal part, that part's hole is wider than a screw's
   seats      every part is centred by the ground seats of the joints it touches, not by their end caps; the two bars by a plug that fits both bores
   again      what is tightened once more (screws.AGAIN) is still reached by a key then: after the first weeks, on the finished arm, or before something comes that covers it
@@ -40,6 +42,8 @@ TAP = (28.0, 16.0)          # how far an ordinary short tap (M3: 56 mm in all) s
 STACK = 30.0                # how far out from the metal a thing may lie that such a screw still holds: a board on a spacer
 IN_METAL = 1.5              # a screw goes at least this many of its diameters into metal
 IN_STEEL = 1.0              # and into a steel strip
+SPANNER, OPENS = (14.0, 58.0, 24.0, 200.0), 24.0     # the adjustable spanner on the parts list at its largest: how thick, its head's and its handle's width, how long; how far it opens
+LOOSE = 4.0                 # degrees a part may turn before what it stands in stops it
 ZERO_PIN_LONG = 60.0
 ASIDE = {"J4": 45.0}         # degrees J5 is turned for J4's zero pin: with J5 at zero, J6's back is in the pin's way
 # each joint: the part its ring sits in, and the part on its output
@@ -210,7 +214,7 @@ TAPPED = {"M3": dims.M3_TAP, "M8": dims.M8_TAP}
 
 
 def threads(p, into, size, ours):
-    """The threads of this size in line with a screw whose head sits at p: [(where it begins, where it ends, mm from the head; whether it is closed there; how many diameters are asked)]."""
+    """The threads of this size in line with a screw whose head sits at p: [(where it begins, where it ends, mm from the head; whether it is closed there; how many diameters are asked; in which part)]."""
     found = []
     for name, (drawn, metal) in ours.items():
         for h in drawn:
@@ -218,7 +222,7 @@ def threads(p, into, size, ours):
             if abs(2 * h["r"] - TAPPED[size]) < .05 and abs(abs(h["axis"] @ into) - 1) < 1e-3 and np.linalg.norm(np.cross(v, into)) < .05:
                 low, high = v @ into - h["height"] / 2, v @ into + h["height"] / 2
                 if high > 0:
-                    found.append((low, high, metal.metal(p + (high + .5) * into), IN_STEEL if name.startswith("bench strip") else IN_METAL))
+                    found.append((low, high, metal.metal(p + (high + .5) * into), IN_STEEL if name.startswith("bench strip") else IN_METAL, name))
     return found
 
 
@@ -230,7 +234,7 @@ def grip(name, size, long, places, find):
         if not found:
             none.append(", ".join(f"{c:.0f}" for c in p))
             continue
-        low, high, closed, diameters = min(found)
+        low, high, closed, diameters, *_ = min(found)
         now, asked = min(long, high) - max(low, 0.0), SHORT.get(name, diameters * float(size[1:]))
         least = min(least, now)
         if now < asked - .05:
@@ -266,6 +270,86 @@ def in_holders(_):
         _, least, wrong = grip(name, "M8", long, places, lambda p, way: threads(p, way, "M8", beside_the_arm()))
         out.append((name, least, wrong + ([] if len(places) == each * (tools if at_every else 1) else [f"{name}: {len(places)} places, {each * (tools if at_every else 1)} screws"])))
     return out
+
+
+def turned(shape, p, into, degrees):
+    """A solid turned about a screw's axis."""
+    a, t = np.radians(degrees), np.eye(4)
+    k = np.cross(np.eye(3), into) * -1
+    t[:3, :3] = np.eye(3) + np.sin(a) * k + (1 - np.cos(a)) * k @ k
+    t[:3, 3] = p - t[:3, :3] @ p
+    return solids.placed(shape, t)
+
+
+def round_about(shape, p, into):
+    """Whether a solid is round about this axis, so that no hand or vice finds a corner on it: turned, it still fills the same space, but for a flat or two."""
+    middle = np.mean([_box(shape).CornerMin().Coord(), _box(shape).CornerMax().Coord()], axis=0) - p
+    if np.linalg.norm(middle - (middle @ into) * into) > 1.0:
+        return False
+    return min(solids.common(shape, turned(shape, p, into, by)) for by in (30.0, 45.0)) > .95 * solids.volume(shape)
+
+
+def flats(shape, p, into):
+    """Pairs of flats on both sides of an axis: (how far across, the direction out of one of them, from where to where along the axis)."""
+    from OCP.BRepAdaptor import BRepAdaptor_Surface
+    one = []
+    for f in solids.faces(shape):
+        s = BRepAdaptor_Surface(f)
+        if not str(s.GetType()).endswith("Plane"):
+            continue
+        n = np.array(s.Plane().Axis().Direction().Coord())
+        if abs(n @ into) < 1e-3:
+            box, at = _box(f), np.array(s.Plane().Location().Coord()) - p
+            ends = sorted(np.array(c.Coord()) @ into - p @ into for c in (box.CornerMin(), box.CornerMax()))
+            one.append((n * np.sign(at @ n), abs(at @ n), *ends))
+    return [(a[1] + b[1], a[0], max(a[2], b[2]), min(a[3], b[3])) for a, b in combinations(one, 2) if a[0] @ b[0] < -.999 and min(a[3], b[3]) > max(a[2], b[2])]
+
+
+def keeps_still(name, size, places, ours, there):
+    """How each round part that these screws go into is kept from turning with them: ({part: by what}, what is wrong, in words). `there` = what a spanner has to get past."""
+    by, wrong, (thick, head, wide, long) = {}, set(), SPANNER
+    for p, into in places:
+        found = threads(p, into, size, ours)
+        part = min(found)[4] if found else None
+        if part is None or not round_about(shape := ours[part][1].shape, p, into):
+            continue
+        near = [(n, s, b) for n, s, b in there if n != part]
+        stops = [set(hits(turned(shape, p, into, way * LOOSE), near)) - set(hits(shape, near)) for way in (1, -1)]
+        if all(stops):
+            by[part] = " and ".join(sorted(stops[0] & stops[1])) or "what it stands in"
+            continue
+        reached = False
+        for across, out, low, high in flats(shape, p, into):
+            if across > OPENS + .01 or abs(across - round(across)) > .05:
+                continue
+            for at in np.arange(low, high - thick + .01, 1.0):
+                for along in (np.cross(into, out), np.cross(out, into)):
+                    q, axes = p + at * into, np.column_stack([along, np.cross(into, along), into])
+                    tool = solids.cylinder(q + .05 * into, q + (thick - .05) * into, head)
+                    arm = solids.block(q + long / 2 * along + thick / 2 * into, axes, (long, wide, thick - .1))
+                    reached = reached or not hits(tool, near) and not hits(arm, near)
+        if reached:
+            by[part] = "a spanner"
+        else:
+            wrong.add(f"{part} is round, and nothing keeps it from turning with its screws ({name})")
+    return by, sorted(wrong)
+
+
+def still(i):
+    """keeps_still() for one group of screws.SCREWS, or for all of screws.HOLDERS."""
+    if i is None:
+        import room
+        there, out = in_the_way(), ({}, [])
+        for name, places in room.holder_screws().items():
+            by, wrong = keeps_still(name, "M8", places, beside_the_arm(), there)
+            out[0].update(by)
+            out[1].extend(wrong)
+        return out
+    name, size, _, _, _, part, _, _, circle, *_ = SCREWS[i]
+    at, into = screw_places(SCREWS[i], solids.parts(), solids.joints())
+    ours = {n: holes(n) for n in solids.parts() if n != part} | (beside_the_arm() if part == "base plate" else {})
+    # a part may also be laid there for this step alone, as the top plate under the base's posts
+    return keeps_still(name, size, [(p, into) for p in at], ours, [*in_the_way(screws=name), *((n, s, _box(s)) for n, s in solids.parts().items() if n == "base top")])
 
 
 def centred(name):
@@ -458,6 +542,7 @@ def main() -> int:
         zeros = pool.map(zero_pin, HOLDS)
         held, more, left = pool.map(in_thread, range(len(SCREWS))), pool.submit(in_holders, 0), looked.Looked("a screw's length against its thread", [*(g[0] for g in SCREWS), *HOLDERS])
         shares = pool.map(alone, range(len(SCREWS)))
+        firm = pool.map(still, [*range(len(SCREWS)), None])
         later = pool.map(again, AGAIN)
         shared = [o for part in overlaps for o in part]
         print("Overlaps in the zero pose:", "none" if not shared else "")
@@ -488,6 +573,13 @@ def main() -> int:
         wrong = [w for ws in bolted for w in ws] + free.result()
         bad += wrong
         print(f"What stands on the metal: {sum(len(m[6]) for m in mounts.MOUNTS)} holes in {len(mounts.MOUNTS)} groups,", "with faults" if wrong else "all drawn, each under its thing and in reach of tap and key; nothing else stands loose")
+        kept = list(firm)
+        bad += [w for _, ws in kept for w in ws]
+        what = {}
+        for by, _ in kept:
+            for part, how in by.items():
+                what.setdefault(how, set()).add(part.split(", ")[-1].rstrip(" 1234"))
+        print("Round parts that would turn with their screws:", "; ".join(f"{', '.join(sorted(p))}: kept still by {how}" for how, p in what.items()) or "none is kept still")
         both = [w for ws in shares for w in ws]
         bad += both
         if any(g[5].endswith("cover") for g in SCREWS):

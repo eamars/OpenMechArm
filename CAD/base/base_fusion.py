@@ -9,8 +9,8 @@ Runs inside Fusion (its own Python), with `OpenMechArm assembly` open and active
 
 The parts (docs/mechanics.md):
   base plate    lies on the bench and is bolted through it
-  base post     four of them, between the base plate and the top plate, around the joint's body
-  base top      holds the base joint, which hangs between the posts
+  base post     four of them, between the base plate and the top plate, around the joint's body. Its upper end is flat on two sides
+  base top      holds the base joint, which hangs between the posts. A groove across each corner of its underside keeps a post from turning
 
 To run one through the Fusion MCP, send a script whose run() loads this file and calls it.
 """
@@ -78,13 +78,22 @@ def base_plate(j1):
     return s
 
 
+def _corner(j1, place):
+    """The directions across the top plate's corner over a post, as its groove runs, and out over that corner."""
+    x, y = [(p - q) / POST_AT / math.sqrt(2) for p, q in zip(place, j1["output_face"])]
+    return [-y, x, 0.0], [x, y, 0.0]
+
+
 def base_post(j1, place):
     plate_top, top_under, _ = _levels(j1)
-    px, py = place
+    (px, py), end, (wide, long) = place, top_under + POST_GROOVE[1], POST_FLATS
     s = pf.Solid()
-    s.add_cyl([px, py, plate_top], [px, py, top_under], POST_D)
+    s.add_cyl([px, py, plate_top], [px, py, end], POST_D)
+    along, out = _corner(j1, place)
+    for side in (-1, 1):                                # its flat end, which stands in the top plate's groove
+        s.cut_slab(pf.add([px, py, end - long / 2 + 5], out, side * (wide / 2 + 10)), along, out, 2 * POST_D, 20.0, long + 10)
     s.cut_cyl([px, py, plate_top - 1], [px, py, plate_top + POST_TAP_DEEP], M8_TAP)
-    s.cut_cyl([px, py, top_under - POST_TAP_DEEP], [px, py, top_under + 1], M8_TAP)
+    s.cut_cyl([px, py, end - POST_TAP_DEEP], [px, py, end + 1], M8_TAP)
     return s
 
 
@@ -94,7 +103,9 @@ def base_top(j1, p1):
     half = TOP_PLATE / 2
     s = pf.rounded([x - half, y - half, under], [x + half, y + half, top], 2, TOP_CORNER)
     pf.hold(s, j1, p1["ring"], 84.0, BASE_SEAT, TOP_POCKET, M3_HOLE, RIM_BORE_EXTRA)
+    wide, deep = POST_GROOVE
     for px, py in _post_places(j1):
+        s.cut_slab([px, py, under + (deep - 5) / 2], *_corner(j1, (px, py)), 2 * TOP_PLATE, wide, deep + 5)
         s.cut_cyl([px, py, under - 1], [px, py, top + 1], POST_SCREW_HOLE)
     # the screw of the base turn's stop, from below, opposite the lug under the foot; the zero pin's hole
     s.cut_cyl([x + TURN_PIN_AT, y, under - 1], [x + TURN_PIN_AT, y, top + 1], M8_TAP)

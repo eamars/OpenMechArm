@@ -326,7 +326,7 @@ def tool_parts():
 
 
 def parts():
-    """Every drawn part on the arm by name, as arm.toml lists them, the base post copied to its four places."""
+    """Every drawn part on the arm by name, as arm.toml lists them, the base post copied to its four places, each turned so that its flats lie across the plate's corner."""
     import dims
     arm = tomllib.loads((REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))
     out = {p["name"]: step(CAD / f"{p['step']}.step") for p in arm["part"] if not p["name"].startswith("base post")}
@@ -335,7 +335,10 @@ def parts():
     BRepGProp.VolumeProperties_s(post, g)
     c = g.CentreOfMass()
     for i, (x, y) in enumerate(((-1, -1), (-1, 1), (1, -1), (1, 1)), 1):
-        out[f"base post {i}"] = moved(post, (x * dims.POST_AT - c.X(), y * dims.POST_AT - c.Y(), 0))
+        turned = np.eye(4)
+        if x != y:
+            turned[:2, :2] = [[0, -1], [1, 0]]
+        out[f"base post {i}"] = moved(placed(moved(post, (-c.X(), -c.Y(), 0)), turned), (x * dims.POST_AT, y * dims.POST_AT, 0))
     return out
 
 

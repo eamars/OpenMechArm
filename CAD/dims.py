@@ -157,6 +157,9 @@ HOLDER_STUD, HOLDER_STUD_TOP = 10.0, 11.5   # how thick; how high over the tool 
                             # slides in 5.5 high (sim/apps/tool_change.toml), its lever ends 1.2 over them. A holder 1 mm lower than the arm thinks leaves 1.1 of that edge
 HOLDER_POSTS = [(-64.0, -78.0), (71.0, -78.0)]      # Ø20, an M8 x 25 at both ends: from above through the plate, 17 deep in the post, from below out of the foot, 21.5 deep
 HOLDER_POST = 20.0
+HOLDER_POST_FLATS = (17.0, 4.0, 15.0)   # two flats near the upper end, for a spanner: how far across, how far under the plate they begin, how long. The end itself stays
+                            # round, as a post may stand any way round. Lower down, cables and boards keep a spanner from the touch probe's (CAD/fit.py). No
+                            # groove here: the plate ends 10 from the posts' middle (CAD/posts.py)
 HOLDER_FOOT = (-80.0, 87.0, -107.0, -49.0, 12.0)    # from and to along x and along y, and how thick
 MAST_HOLE = (3.5, -78.0)    # the same foot also carries the fixed camera's mast, a 30 mm profile, in the middle between the two posts' holes: an M8 x 25 from below into its end
 # The touch probe's holder stands on the base plate, at the back where nobody works, so that the probe is always there to find the others. The same plate on
@@ -284,8 +287,11 @@ TOP_PLATE = 124.0           # square
 BASE_SEAT = 5.0             # wall under the base joint's ring: M3 x 10, their heads on the flat top
 TOP_POCKET = 10.0           # depth of the pocket that centres its ring. The plate is both together, 15 thick: all of it is cut from below
 TOP_CORNER, PLATE_CORNER = POST_D / 2, 15.0     # radius of the two plates' corners
+POST_GROOVE = (22.4, 3.0)   # straight across each corner of the top plate, from below: how wide, how deep. The posts' flat upper ends stand in them, so that no post turns
+                            # with its screw. Wider, the plate's round corner leaves too little metal outside it (CAD/posts.py)
+POST_FLATS = (22.0, 18.0)   # a post's upper end: how far across its two flats, how long they are. What stands out of the groove takes a spanner
 CABLE_ENTRY_D = 40.0        # hole in the base plate under the base joint: the cable's way in, and the wire clamp's foot
-POST_SCREW_HOLE, POST_TAP_DEEP, POST_HEAD_BORE, POST_HEAD_SINK = 9.0, 25.0, 15.0, 8.5    # M8 x 25 at both ends of a post: 10 mm in it on
+POST_SCREW_HOLE, POST_TAP_DEEP, POST_HEAD_BORE, POST_HEAD_SINK = 9.0, 25.0, 15.0, 8.5    # M8 x 25 at both ends of a post: 13 mm in it on
                             # top, their heads on the top plate; 21 in it below, their heads sunk under the base plate
 HOLD_DOWN_HOLE = 9.0        # M8 through the bench
 BENCH_TOP = 30.0            # its wooden top (assumed: no bench is bought yet)
