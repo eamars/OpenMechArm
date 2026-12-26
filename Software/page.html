@@ -132,13 +132,14 @@ function doubtful(doubts, off) {
     : joint.doubt === "past its travel" ? `The ${part} was found past its travel, and may have been turned in its seat there. The zero pin settles it.`
     : `The zero of the ${listed(doubts.map(([, j]) => j.part))} is not known to the arm. The ${part}’s zero pin comes first.`;
   const elbow = !shoulder || arm.joints.J3.degrees > 60 && arm.joints.J3.degrees < 120, pin = off && !arm.tool_on && Math.abs(at) < NEAR;
-  const items = [off && !pin ? ["Take the tool off"] : ["Tool taken off", 1], ...(shoulder ? [elbow || pin ? ["Elbow up", 1] : ["Turn the elbow until the forearm points up"]] : []),
+  const still = off && arm.done && arm.asked_for.what === "take zero" && arm.asked_for.joint !== name;       // the pin of the one before is still in
+  const items = [...(still ? [[`Take the zero pin out of the ${partOf(arm.asked_for.joint)}`]] : []), off && !pin ? ["Take the tool off"] : ["Tool taken off", 1], ...(shoulder ? [elbow || pin ? ["Elbow up", 1] : ["Turn the elbow until the forearm points up"]] : []),
     pin ? [shoulder ? "Upper arm about level" : `The ${part} close to its zero`, 1] : [shoulder ? "Bring the upper arm level" : `Bring the ${part} to where its zero pin goes in`],
     [pin ? "Put the zero pin in. It has to slide in all the way" : "Put the zero pin in, with the arm on its brakes"]];
   const now = items.findIndex(([, done]) => !done), list = `<ol>${items.map(([t, done], k) => `<li class="${done ? "was" : k === now ? "now" : ""}">${t}</li>`).join("")}</ol>`;
   const zero = `<div class="two"><button class="go" data-do="take-zero" data-joint="${name}" data-pin="1">It is in: this is zero</button><button class="plain" data-do="switch-on-weak" data-bare="1" data-step="1">Not yet</button></div>`;
   return pin ? {title: "On its brakes, for the pin", why, hot: name, note: "Not while the arm is on its brakes.", card: `${list}${zero}`}
-    : off ? {title: "On its brakes", why, hot: name, note: "Not while the arm is on its brakes.", card: list + (shoulder ? HALF : HALF.replace(" at half strength", ""))}
+    : off ? {title: "On its brakes", why, hot: name, note: "Not while the arm is on its brakes.", card: list + (shoulder ? HALF : HALF.replace(" at half strength", "")).replace("No tool is on", still ? "The pin is out, no tool is on" : "No tool is on")}
     : {on: true, steps: [1, 5], title: shoulder ? "On, at half strength" : "On, to find the zero pin", why, hot: shoulder && !elbow ? "J3" : name, note: UNTRIED,
        card: `${list}<button class="${shoulder && !elbow ? "plain" : "go"}" data-do="stop">${shoulder ? "It is level: brakes on" : "It is there: brakes on"}</button>`};
 }
