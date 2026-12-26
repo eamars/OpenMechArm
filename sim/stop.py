@@ -3,7 +3,7 @@
 Run:  python sim/stop.py              prints one line per failure; about a second
 
 Each failure is tried twice: there before the arm is started, and happening while it runs. Then the emergency stop button is pressed and
-let go, and reset is pressed. Asked for:
+let go, and reset is pressed. With a broken contact of the grip or of the heat switch, it is that one that opens and closes again, not the button. Asked for:
 - the arm has lost its drive within 0.7 s of the button, whatever is broken
 - letting the button go never starts it again
 - with nothing broken, the contactor closes on a dead line
@@ -11,7 +11,7 @@ Shown besides: which failures the circuit finds by itself, by refusing the next 
 
 A joint drives only with both safety channels at 24 V and 48 V on the line (EYOU's manual, 4.2.5). The safety relay is taken from its
 sheet (Omron G9SE-221-T05): both its inputs closed, then reset pressed and let go; its delayed contacts open 0.5 s, 10 % more or less, after an input,
-and its own 15 ms.
+and its own 15 ms. If one input goes off and the other does not, it starts again only after both have been off (its instruction sheet, "Fault Detection").
 Not in here: two failures at once, and a crushed cable that joins the two wires of one button contact, which acts like that contact staying closed.
 """
 
@@ -53,6 +53,9 @@ BREAKS = 3.0                # s: when it breaks, if it breaks while the arm runs
 COOLS = 0.5                 # s: a supply that got too hot comes back after this long
 
 
+STOPS = ("button", "hold-to-run grip", "heat switch on the braking module")      # what opens both inputs of the safety relay, each with two contacts
+
+
 def run(failure, since, diodes=True):
     """One go, with the failure there from a time on. Returns [(time, driving, told)] and whether the contactor ever closed on a live line.
     told = the computer hears 'you may drive' on all its inputs. diodes = one in each safety wire, so that nothing flows back from the arm."""
@@ -60,6 +63,8 @@ def run(failure, since, diodes=True):
     relay = armed = line = False                # the safety relay is on; it has seen the reset loop close; the arm has 48 V
     loop = True                                 # so a loop that is closed from the start does not count as a press
     opened, last48, told_run, gives = None, -1.0, None, -1.0    # when the safety relay went off; when the arm last had 48 V; since when the supply is told to run; when it last gave
+    odd = False                                 # one of its inputs went off without the other, and they have not both been off since
+    by = next((n for n in STOPS if failure[0].startswith(n)), STOPS[0])                      # what stops the arm
     names = ("stop contactor", "supply relay")
     on, off, shut = dict.fromkeys(names), dict.fromkeys(names, -1.0), dict.fromkeys(names, False)       # since when each coil has power; when it last had; is its main contact closed
 
@@ -72,8 +77,10 @@ def run(failure, since, diodes=True):
             what, state = failure
         volts24 = what != "24 V"
         pressed = PRESSED[0] <= t < PRESSED[1]
-        ways = volts24 and all(closed(f"button, contact {i}", pressed) and closed(f"hold-to-run grip, contact {i}", True)
-                               and closed(f"heat switch on the braking module, {i}", False) for i in (1, 2))
+        inputs = [volts24 and closed(f"button, contact {i}", pressed and by == STOPS[0]) and closed(f"hold-to-run grip, contact {i}", not (pressed and by == STOPS[1]))
+                  and closed(f"heat switch on the braking module, {i}", pressed and by == STOPS[2]) for i in (1, 2)]
+        odd = any(inputs) and (odd or not all(inputs))
+        ways = all(inputs) and not odd
         moved = {n: (on[n] is not None and t - on[n] >= PULLS[n]) or (on[n] is None and 0 <= off[n] and t - off[n] < DROPS[n] and shut[n]) for n in names}
         # a telltale is forced to follow its main contact: with that one welded shut it cannot close
         telltales = all(closed(f"{n}, its telltale contact", moved[n] or shut[n]) for n in names)
