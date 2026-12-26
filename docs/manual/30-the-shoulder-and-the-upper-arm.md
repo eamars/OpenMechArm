@@ -37,6 +37,7 @@
 
 ## Tools
 
+- Bench vice with jaws 100 mm wide, and soft jaws
 - Hex keys 1.5 to 8 mm, long, ball end at one side
 - Thread glue, medium strength, 10 ml
 - Low torque wrench, 2 to 12 N·m or wider, its head no more than 30 mm wide, with a 6 mm hex bit, and a 2.5 bit that stands 35 to 40 mm out of the head
@@ -66,13 +67,13 @@
 | [CAN A, J2 to J3](cables.md#can-a-j2-to-j3) | CAN | J2 (its second CAN socket) | J3 (its first CAN socket) | 610 mm |
 | [safety line, J2 to J3](cables.md#safety-line-j2-to-j3) | safety line | J2 (its second safety socket) | J3 (its first safety socket) | 610 mm |
 
-In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. Lines side by side say which cables lie there, not in which order. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. The lines are a map, not a measure: they show between which places a cable runs and round which side, side by side where they lie in one bundle, not in which order. Where a line is dashed, the cable is hidden there, behind or inside what is drawn. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
 
 ![What the colours mean](wire-colours.png)
 
 ### Step 30
 
-The shoulder's two stop screws, M8 x 25, into the bare shoulder bracket from behind. Their ends stand 8 mm out in front.
+The shoulder's two stop screws, M8 x 25, into the bare shoulder bracket from behind, its foot in the vice between soft jaws. Their ends stand 8 mm out in front.
 
 **Bag 30**
 
@@ -147,7 +148,7 @@ Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules
 
 ### Step 35
 
-The elbow's stop screw, M8 x 40, into the upper arm from its outer face. Its head disappears in the recess, its end stands 18.5 mm out of the inner face.
+The elbow's stop screw, M8 x 40, into the upper arm from its outer face, the arm in the vice between soft jaws. Its head disappears in the recess, its end stands 18.5 mm out of the inner face.
 
 **Bag 35**
 

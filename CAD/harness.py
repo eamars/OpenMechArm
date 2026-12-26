@@ -28,6 +28,7 @@ OUTSIDE = 60.0                          # mm: so far off the base plate a cable 
 FINE = 3.0                              # mm between two points of a wire when a way is looked for
 REACH = 60.0                            # mm: so far a wire goes through the air from a socket, or from one drawn wire to the next, where a nearer one is drawn
 TWINS = 15.0                            # mm: wires whose ends lie nearer together than this at both ends are one line
+AT_IT = 20.0                            # mm: a wire whose end is drawn so near a socket is the one that goes into it
 LEAP = 3.0                              # what a mm through the air costs, from a socket to the wires or from one wire to the next, against one along a wire
 
 
@@ -209,13 +210,18 @@ def _shortest(runs, a, b, begins, ends):
         i, j = np.unravel_index(int(off.argmin()), off.shape) if off[-1, 0] > FINE else (end - one, 0)      # at the forearm board one piece ends and the next begins beside it: what goes on changes over where they are nearest
         join(one + int(i), start + int(j), LEAP * float(off[i, j]) + .01)
     whole = {first for _, first, _ in along}
-    for first, last in near:
+    private = {node: [(first, last, tip) for (first, last), run in zip(near, runs) if run[2] is None and last - first > 3 for tip in (first, last) if np.linalg.norm(at[tip] - place[0]) < AT_IT]
+               for node, place in ((A, a), (B, b)) if place is not None}      # a wire drawn from this very socket is this cable's: it is followed from there, never left at once for a nearer one
+    begun = {tip for them in private.values() for *_, tip in them}
+    for (first, last), run in zip(near, runs):
         for i in range(first, last):
             join(i, i + 1, float(np.linalg.norm(at[i + 1] - at[i])))
-        for tip in (first, last):
-            for other, end in near:
-                if other != first and not {first, other} <= whole:
+        for tip in {first, last} - begun:
+            for (other, end), beside in zip(near, runs):
+                if other != first and not {first, other} <= whole and (run[3] is beside[3] is None or beside[1] == run[1]):      # one that enters a joint or leaves one meets the others on its own side of it
                     off = np.linalg.norm(at[other:end + 1] - at[tip], axis=1)
+                    if begun & {other, end}:                                # such a wire is met at its other end only
+                        off[[k for k in range(len(off)) if other + k in begun or other + k not in (other, end)]] = np.inf
                     if off.min() < REACH or other == last + 1 or end == first - 1:
                         join(tip, other + int(off.argmin()), LEAP * float(off.min()) + .01)
     for node, place, tip in ((A, a, begins), (B, b, ends)):
@@ -224,8 +230,12 @@ def _shortest(runs, a, b, begins, ends):
             off = np.linalg.norm(at - place[0], axis=1) + np.where((far < low - 1) | (far > high + 1), np.inf, 0)
             i = LINKS.index(place[1])                                       # by its own way into the next joint, or out of the last one, where one is drawn
             own = ("enters", LINKS[i + 1]) if node == A and i + 1 < len(LINKS) else ("leaves", place[1]) if node == B else None
+            if private[node]:
+                for *_, tip in private[node]:
+                    join(node, tip, LEAP * float(off[tip]))
+                continue
             must = [n for n, run in zip(near, runs) if run[3] and run[3] == own]
-            each = [(float(off[first:last + 1].min()), first + int(off[first:last + 1].argmin())) for first, last in must or near]
+            each = [(float(off[first:last + 1].min()), first + int(off[first:last + 1].argmin())) for first, last in must or [n for n, run in zip(near, runs) if run[3] is None or run[1] == place[1]]]
             for mm, i in each:
                 if mm <= max(REACH, min(each)[0]) and mm < np.inf:
                     join(node, i, LEAP * mm)
@@ -359,7 +369,8 @@ def lines(number):
     (all_, _, there), step, out = history(), order.steps()[number - 1], []
     links = linked()[number - 1]
     entries = [(tuple(e) if isinstance(e, list) else (e,), True) for e in step.get("cables", [])]
-    held = [tuple(e) if isinstance(e, list) else (e,) for e in step.get("holds", [])]       # laid before, and gripped here
+    lie = step.get("holds", {})                                             # laid before, and gripped here: {cable or cables: in which hold}
+    held = {tuple(e) if isinstance(e, list) else (e,): where for where, those in (lie if isinstance(lie, dict) else {"In this hold": lie}).items() for e in those}
     if lost := [e[0] for e in held if e[0] not in all_ or all_[e[0]][0] >= number - 1]:
         raise SystemExit(f"arm/order.toml, step {number}, holds: not laid before it: {', '.join(lost)}")
     entries += [(e, True) for e in held]
@@ -387,7 +398,7 @@ def lines(number):
             open_ = when is None or when > number - 1
             state = f"through {joint}" if joint else ("waits" if owner(c["ends"][side]) in there[number - 1] else "later") if open_ else "here"
             told.append(dict(said=said, at=at, points=[p for p, _ in ends[side]], state=state, now=when == number - 1, thing=c["ends"][side]))
-        out.append(dict(names=names, title=title(names), colour=SHADE[c["drawn"]], laid=laid, held=names in held, strands=strands, ends=told))
+        out.append(dict(names=names, title=title(names), colour=SHADE[c["drawn"]], laid=laid, held=held.get(names), strands=strands, ends=told))
     return out
 
 

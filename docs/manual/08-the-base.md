@@ -19,15 +19,15 @@
 | Part | Quantity | How |
 | --- | --- | --- |
 | Base plate, 300 x 300 x 12 | 1 | CNC, 6061-T651, as machined |
-| Base post, Ø34 x 98.3 | 4 | turned, 6061 |
-| Touch probe's holder, post, Ø20 x 84, M8 in both ends | 2 | turned, 6061 |
+| Base post, Ø34 x 101.3, one end flat on two sides, 22 across | 4 | turned, 6061 |
+| Base top plate, 124 x 124 x 15 | 1 | CNC, 6061-T651, as machined |
+| Touch probe's holder, post, Ø20 x 84, M8 in both ends, two flats 17 across | 2 | turned, 6061 |
 | Steel strip 200 x 40 x 10, two M8 threads right through, 140 apart | 2 | steel, as cut and tapped |
 | T board, three alike | 1 | own board |
 | Control board: streams to the joints, stops the arm, keeps the clock. Three isolated CAN lines | 1 | own board |
 | NVIDIA Jetson Orin Nano Super, developer kit with its supply | 1 | bought |
 | USB hub, 5 Gbit/s, with a USB-C plug, four sockets or more and an input for 5 V of its own | 1 | bought |
 | USB isolator, full speed (12 Mbit/s), that feeds 5 V and 200 mA or more to what hangs behind it | 1 | bought |
-| Base top plate, 124 x 124 x 15 | 1 | CNC, 6061-T651, as machined |
 | Joint motor, 90 mm, gear ratio 101, with brake | 1 | bought |
 | Polyurethane ring Ø30 x 7.5, hole Ø8, 95 Shore A | 1 | bought |
 
@@ -55,10 +55,10 @@
 
 ## Tools
 
-- Strap wrench with a rubber strap, for Ø20 to 60 or wider
 - Hex keys 1.5 to 8 mm, long, ball end at one side
 - Thread glue, medium strength, 10 ml
 - Low torque wrench, 2 to 12 N·m or wider, its head no more than 30 mm wide, with a 6 mm hex bit, and a 2.5 bit that stands 35 to 40 mm out of the head
+- Adjustable spanner, 200 mm, opens to 22 mm or wider, jaws 8 to 14 mm thick
 - Cordless drill, a 9 mm bit for wood and 100 mm deep, a step drill 4 to 32 mm for sheet steel
 - Safety glasses
 - Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
@@ -66,7 +66,7 @@
 - Multimeter with a beeper, for 230 V mains (CAT II or better)
 - Wire stripper for 0.08 to 2.5 mm², and a side cutter
 - Cloth tape for wire looms, polyester, 9 to 19 mm wide, for 125 °C or more
-- Calliper 150 mm, reads 0.01 mm
+- Bench vice with jaws 100 mm wide, and soft jaws
 - Isopropanol, 250 ml or more, and lint-free cloth
 - Paint marker, fine tip, white or yellow
 - Epoxy for metal, two parts, holds at 100 °C
@@ -74,6 +74,7 @@
 - Solder with flux core, 0.8 mm, 100 g
 - Heat-shrink sleeve, Ø2 to 6, mixed
 - Hot-air gun
+- Calliper 150 mm, reads 0.01 mm
 - Files, flat and half-round, second cut
 
 ## Cables
@@ -113,7 +114,7 @@
 | [tap to J1](cables.md#tap-to-j1) | 48 V | the T board at J1 (red on "+", black on "-") | J1 (its first power socket) | 150 mm |
 | [sensors and fan, base](cables.md#sensors-and-fan-base) | other | the two temperature sensors | the T board at J1 (its socket "fan, NTC") | bought as it is |
 
-In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. Lines side by side say which cables lie there, not in which order. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. The lines are a map, not a measure: they show between which places a cable runs and round which side, side by side where they lie in one bundle, not in which order. Where a line is dashed, the cable is hidden there, behind or inside what is drawn. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
 
 ![What the colours mean](wire-colours.png)
 
@@ -121,7 +122,7 @@ In the pictures each cable is a line in the colour of its signal, from a dot to 
 
 ### Step 8
 
-The base plate lies turned over on the bench: the side with the six holes sunk for screw heads is up. Its front edge, now and later, is the one with the two smooth 4 mm holes beside it. Four posts below it, an M8 x 25 from above through each of the four holes round the middle. A post turns along with its screw: the strap wrench holds it.
+The base is screwed together upside down, and the top plate helps, though it is not screwed on yet. Lay it on the bench with its four grooves up, one across each corner, and stand a post in each, the flat end down: the groove keeps the post from turning along with its screw. The base plate on top of them, turned over, so that the six holes sunk for screw heads face up and the four round the middle lie over the posts. An M8 x 25 through each of those four. The base plate's front edge, now and later, is the one with the two smooth 4 mm holes beside it.
 
 Once the plate is on the bench no key gets to these heads.
 
@@ -129,13 +130,13 @@ Once the plate is on the bench no key gets to these heads.
 
 - 4x M8 x 25: 12 N·m, thread glue on its end.
 
-![Step 8](08-the-base-plate-lies-turned.png)
+![Step 8](08-the-base-is-screwed-together.png)
 
 *Seen from below: the part lies turned over.*
 
 ### Step 9
 
-In the same way, strap wrench and all, the two thinner posts for the touch probe's holder, into the last two of the six holes, at one corner.
+While it still stands there, the two thinner posts for the touch probe's holder, below the last two of the six holes, at one corner. Their two flats are away from the base plate, and the adjustable spanner holds each by them as its screw is tightened. Then lift the base plate with its six posts off the top plate, which comes back later with the base joint in it.
 
 These heads too are out of reach once the plate is on the bench.
 
@@ -143,7 +144,7 @@ These heads too are out of reach once the plate is on the bench.
 
 - 2x M8 x 25: 12 N·m, thread glue on its end.
 
-![Step 9](09-in-the-same-way-strap.png)
+![Step 9](09-while-it-still-stands-there.png)
 
 *Seen from below: the part lies turned over.*
 
@@ -282,7 +283,7 @@ Mind: [The T board's lugs](rules.md#the-t-boards-lugs), [Measuring a cable](rule
 
 ### Step 19
 
-What lies in this hold, 9 cables:
+In this hold, 9 cables:
 
 - **trunk, J1 to J2**, 48 V, red
 - **earth, to the shoulder bracket**, earth, green
@@ -385,7 +386,7 @@ The plugs of the wrist's and the shoulder's two cameras, behind the base. Of the
 
 ### Step 24
 
-The base turn's stop screw, M8 x 25, into the bare top plate from below. The plate lies turned over: the side with the round pocket is up.
+The base turn's stop screw, M8 x 25, into the bare top plate from below, the side with the round pocket and the grooves. The plate stands with one edge in the vice, between soft jaws: 12 N·m turn a loose plate in the hand.
 
 Its end stands 10 mm out on top, and the shoulder bracket's foot turns 1 mm over it: measure it, and if it stands more than 10.3 mm out take a shorter screw from the pack. Once the joint hangs there no key reaches its head.
 
@@ -415,7 +416,7 @@ Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules
 
 ### Step 26
 
-The top plate onto the posts, its stop screw to the front, four M8 x 25.
+The top plate onto the posts, its stop screw to the front, each post's flat end in its groove, four M8 x 25.
 
 The plate fits four ways and only this one is right.
 

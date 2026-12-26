@@ -19,7 +19,7 @@
 | Wrist bracket 1 | 1 | CNC, 6061-T651, as machined |
 | Wrist bracket 2 | 1 | CNC, 6061-T651, as machined |
 | Tool flange, Ø82 x 14: the arm's half of the quick tool mount | 1 | CNC, 6061-T651, as machined |
-| Lock ring of the quick tool mount, Ø84 with two levers, 3 thick | 1 | from 3 mm plate, C45 steel (45#), blackened. Ramps and seats milled; outline and openings milled or cut by laser or water jet, as the shop likes |
+| Lock ring of the quick tool mount, Ø84 with two levers, 3 thick | 1 | from 3 mm plate, 42CrMo4 steel (4140) bought quenched and tempered, about 30 HRC. Ramps, seats, bore and lever ends milled; the other openings and the outline milled or cut by laser or water jet, as the shop likes. Nitrocarburised (salt bath, QPQ) as the last step |
 | Bearing roller Ø6 x 10, flat ends, bearing steel (GCr15), HRC 58 or more | 6 | bought |
 | Disc spring 12.5 x 6.2 x 0.35 mm, 0.8 high, spring steel | 9 | bought |
 | Washer M3, wide: 3.2 x 9 x 0.8 mm | 3 | bought |
@@ -66,6 +66,7 @@
 - Heat-shrink sleeve, Ø2 to 6, mixed
 - Hot-air gun
 - Epoxy for metal, two parts, holds at 100 °C
+- Grease with MoS2, small tube
 
 ## Cables
 
@@ -91,7 +92,7 @@
 | [J6's CAN reference](cables.md#j6s-can-reference) | CAN reference | J6 (its first CAN socket) | the earth lug on the wrist bracket 2 | 150 mm |
 | [lock ring's switch](cables.md#lock-rings-switch) | other | the contact block ("SW") | lock ring's switch | measured in place |
 
-In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. Lines side by side say which cables lie there, not in which order. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. The lines are a map, not a measure: they show between which places a cable runs and round which side, side by side where they lie in one bundle, not in which order. Where a line is dashed, the cable is hidden there, behind or inside what is drawn. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
 
 ![What the colours mean](wire-colours.png)
 
@@ -168,7 +169,7 @@ Mind: [Measuring a cable](rules.md#measuring-a-cable), [Sleeves in a bore](rules
 
 ### Step 51
 
-What lies in this hold, 8 cables:
+In this hold, 8 cables:
 
 - **48 V, to J5**, 48 V, red
 - **24 V, to the tool**, 24 V, blue
@@ -265,7 +266,7 @@ Mind: [Measuring a cable](rules.md#measuring-a-cable), [Power plugs](rules.md#po
 
 ### Step 56
 
-What lies in this hold, 8 cables:
+In this hold, 8 cables:
 
 - **48 V, J5 to J6**, 48 V, red
 - **24 V, to the tool**, 24 V, blue
@@ -327,7 +328,7 @@ Mind: [An earth lug](rules.md#an-earth-lug).
 
 ### Step 59
 
-What lies in this hold, 9 cables:
+In this hold, 9 cables:
 
 - **48 V, J5 to J6**, 48 V, red
 - **24 V, to the tool**, 24 V, blue

@@ -121,6 +121,14 @@ def draw(p, view, size, to):
     grab.Update()
     image = grab.GetOutput()
     wide, high, _ = image.GetDimensions()
+    deep = vtk.vtkWindowToImageFilter()                                     # how high above the point it looks at the foremost face stands, mm, at every other px
+    deep.SetInput(window)
+    deep.SetInputBufferTypeToZBuffer()
+    deep.ReadFrontBufferOff()
+    deep.Update()
+    near, far = camera.GetClippingRange()
+    z = vtk_to_numpy(deep.GetOutput().GetPointData().GetScalars()).reshape(high, wide)[::-1][::2, ::2]
+    np.savez_compressed(to.with_name(to.name + ".npz"), above=np.where(z < 1, 3000 - near - z * (far - near), -9999).astype(np.float32))
     from PIL import Image
     Image.fromarray(vtk_to_numpy(image.GetPointData().GetScalars()).reshape(high, wide, -1)[::-1, :, :3]).save(to)
     window.Finalize()

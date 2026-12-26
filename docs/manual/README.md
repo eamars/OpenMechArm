@@ -1,6 +1,6 @@
 # OpenMechArm assembly manual
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 968a4de43e0fed8d02ac815dee8cbee1 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model bfb2945444c9298c24486deb06a5ce75 -->
 
 ![The base with its joint](29-all-six-stop-rings-of.png)
 
@@ -30,3 +30,10 @@ In the pictures, blue is what a step adds, drawn apart along the way it goes in.
 
 - [Cables](cables.md): how each is made and measured, before the arm is begun
 - [Rules](rules.md): what holds at every step
+
+## Not there yet
+
+These steps rest on something that does not exist yet. The rest of the manual does not wait for it.
+
+- **[Step 5](01-before-the-arm.md#step-5):** The modules' programs run on a PC only so far, not on the module itself (docs/todo.md, 'The chip's own layer of all our programs'). The boards can be soldered, tried and built in without them; what the arm then does under its own control waits for them.
+- **[Step 41](30-the-shoulder-and-the-upper-arm.md#step-41):** camera yoke, root: how tight is not settled, the yoke is on hold, and only 1 mm of metal stands beside two threads of that edge.

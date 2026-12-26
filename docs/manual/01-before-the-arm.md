@@ -34,11 +34,61 @@
 
 ### Step 1
 
-On the bench, before any joint gets power: the power box under the front edge, the emergency stop button, the hold-to-run grip and the controller. With no joint on the 48 V, try both: the button pressed, then the grip let go. Each time the 48 V is gone within five seconds, by the meter, and stays away until the reset button is pressed.
+The power box under the bench's front edge, the emergency stop button, the hold-to-run grip and the controller. The box is built from the circuit in [docs/electrics.md](../../docs/electrics.md); this manual begins at its terminals. Before any cable of the arm, or the bench lead, goes onto them, each terminal has to show what stands below: first on ohms, with the main switch off, then on volts, state by state.
+
+With the main switch off, and with the wall plug out as well, there are still 230 V inside the box, from the UPS. Before it is opened its mains lead comes out of the box itself.
+
+#### What its terminals have to show
+
+Before any cable of the arm, or the bench lead, goes on. The stop button and the grip are connected, the meter's black tip is on "48 V, return". **Five terminals are one point, 0 V in every state:** the 48 V return, the earth, the returns of both safety lines and that of the signals.
+
+First with the main switch off, on ohms:
+
+| Between | Has to show | If not |
+|---|---|---|
+| those five, the case, the door and the earth pin of the mains lead's plug | under 1 Ω, each to each | an earth or the joint is open: no mains before it is found |
+| "48 V, plus" and "48 V, return" | climbs, and stays near 470 Ω or somewhat below | about 10 Ω: the braking module is stuck on. Near 0: a short |
+
+Then on volts, in this order:
+
+| State | 48 V, plus | both safety lines, plus | contacts 13-14 and 23-24 | 48 V is there |
+|---|---|---|---|---|
+| Main switch on, reset not pressed | 0 | 0 | 0 | 0 |
+| Grip held in its middle, reset pressed and let go: the lamp in it is lit | 47.5 to 48.3 within two seconds | 24.0 to 24.6 | 24.5 to 24.9 | 24.5 to 24.9 |
+| Stop button pressed, at once | still 48 | still 24 | **0** | still 24.7 |
+| half a second later | falls, 0 after three seconds | **0** | 0 | 0 after about a second |
+| Stop button let go, reset not pressed | 0 | 0 | 0 | 0 |
+| Reset again, then the grip let go; the same once more with the grip squeezed hard | as with the button | as with the button | as with the button | as with the button |
+| The grip back in its middle, reset not pressed | 0 | 0 | 0 | 0 |
+| Reset again, then the UPS alone: the **switch** at the wall off, its plug stays in | as before, without a flicker | as before | as before | as before |
+| Main switch off | falls, 0 after three seconds | 0 within a second | 0 within a second | 0 within a second |
+
+- **Any other value: the main switch off, the lead out of the box, and no cable of the arm before it is found.**
+- **The safety lines read a little less than the contacts,** because of the diode in each. With the arm on it is about 0.8 V.
+- **"48 V is there" speaks of the supply,** not of the terminal: when it is off, the terminal may still be falling.
+- **Reckoned from the makers' sheets, not measured.** The braking module's sheet was not found; its 1100 µF and 10 Ω are the figures its choice rested on.
+
+*This section stands in [docs/electrics.md](../../docs/electrics.md#what-its-terminals-have-to-show).*
 
 ### Step 2
 
-With real joints, before any wire comes near one: find its safety sockets. A joint has four 4-pin sockets, all alike. Two are for the safety line; the other two are the maker's service socket and one for a torque sensor, and a safety plug in one of them puts 24 V on the joint's own electronics and most likely destroys it. The test, on every joint: it lies alone on the bench, nothing connected, no power. Two [test plugs](cables.md#test-plug-for-a-joint), 4-pin, with four short bare wires each, marked 1 to 4. They go into two of the four sockets, and the meter on its beeper from 1 to 1, 2 to 2, 3 to 3 and 4 to 4; then into the next two, until all six pairs were tried. The one pair in which all four beep is the safety line, as its two sockets are joined inside. If no pair does so, or more than one, no 4-pin plug with wires goes into that joint until the maker has said which is which. A second look: from the power's minus to pin 3 the other two should beep. Those two get an empty 4-pin plug each, at once, and keep it when the joint is screwed on. For the maker's own program the service socket's comes out, and goes back in afterwards. The picture shows J1's underside, as it is on J2 too, with the safety plugs in the pair of sockets next to the CAN sockets, and the empty ones in the pair beside it, 9 mm further from them. The test may find it the other way round: then the safety plugs and their wires sit those 9 mm further, and the empty ones take their place. Two more measurements on each joint, to bare metal in one of its screw holes: from pin 3 of a CAN socket it has to beep, from the power's minus it must not. If the minus does beep, the thin wires from the CAN plugs to the earth lugs are left out: a broken trunk would send its current through them..
+With real joints, before any wire comes near one: find its safety sockets. A joint has four 4-pin sockets, all alike. Two are for the safety line; the other two are the maker's service socket and one for a torque sensor, and a safety plug in one of them puts 24 V on the joint's own electronics and most likely destroys it. The test, on every joint: it lies alone on the bench, nothing connected, no power. Two [test plugs](cables.md#test-plug-for-a-joint), 4-pin, with four short bare wires each, marked 1 to 4. They go into two of the four sockets, and the meter on its beeper from 1 to 1, 2 to 2, 3 to 3 and 4 to 4; then into the next two, until all six pairs were tried. The one pair in which all four beep is the safety line, as its two sockets are joined inside. If no pair does so, or more than one, no 4-pin plug with wires goes into that joint until the maker has said which is which. A second look: from the power's minus to pin 3 the other two should beep. Those two get an empty 4-pin plug each, at once, and keep it when the joint is screwed on. For the maker's own program the service socket's comes out, and goes back in afterwards. The picture shows J1's underside, as it is on J2 too, with the safety plugs in the pair of sockets next to the CAN sockets, and the empty ones in the pair beside it, 9 mm further from them. The test may find it the other way round: then the safety plugs and their wires sit those 9 mm further, and the empty ones take their place. Two more measurements on each joint, to bare metal in one of its screw holes: from pin 3 of a CAN socket it has to beep, from the power's minus it must not. What to do when it is otherwise stands below..
+
+#### Pin 3 of a joint's CAN socket
+
+**It is the joint's metal shell,** by EYOU's user manual: "Metal Shell Ground" (page 43), a "low-impedance" way out for interference and static (page 77). So from pin 3 to bare metal it has to beep. What to do when it does not, no paper of theirs says.
+
+**The arm does not need it for CAN.** The lines have their zero on the 48 V return: the control board gets it with the power box's signals, each joint with its 48 V. That a joint's CAN part hangs on that return inside is what we assume; no paper says it. The thin wire from pin 3 to the earth lug only gives the shell a second way to earth, beside the screws that hold the joint.
+
+| Pin 3 to bare metal | Pin 3, or the metal, to the power's minus | What to do |
+|---|---|---|
+| beeps | silent | as planned, with the thin wire |
+| silent | silent | Again, on the other CAN socket and on another spot, scraped bare: anodised metal does not conduct. Still silent, and the other joints are the same: build it in, with the thin wire, and write it down. Only this one is silent: put it aside and ask EYOU, as something inside it is not as in the others |
+| either | beeps | no thin wire at any joint: a broken trunk would send its current through it |
+
+Between pin 3 and the power's **plus** it never beeps. If it does, that joint gets no power and EYOU is asked.
+
+*This section stands in [docs/electrics.md](../../docs/electrics.md#pin-3-of-a-joints-can-socket).*
 
 ![Step 2](02-with-real-joints-before-any.png)
 
@@ -54,12 +104,78 @@ With real joints, that program on each joint. First each gets its name in paint:
 
 ### Step 5
 
-With our own boards, before any of them goes onto the arm: each processor module, still loose, gets its first firmware through its own USB socket. They all look alike, so mark which is which: three for the T boards, one for the forearm board, one for the gripper's board, and for the control board one that streams and one that watches. On the T boards, the forearm board and the gripper's board the module is soldered on last. The gripper's board is tried before that: 24 V from a bench supply set to 0.1 A, and C3 has to show 5 V. On each T board then look between the module and the lights' plug, 0.6 mm apart: a splash of solder there puts 5 V on the module. The three T boards are alike: the resistor in the 5-pin plug says which joint a board serves, 22 kΩ at J1, 68 at J2, 220 at J3. Mark the three plugs.
+With our own boards, before any of them goes onto the arm: the seven processor modules, still loose. They all look alike, so mark which is which: three for the T boards, one for the forearm board, one for the gripper's board, and for the control board one that streams and one that watches. Each gets its first program through its own USB socket. Then the three T boards, one after the other, as the table below says: first the board's own supply alone, and only when that is right its module is soldered on. The three are alike: the resistor in the 5-pin plug says which joint a board serves, 22 kΩ at J1, 68 at J2, 220 at J3. Mark the three plugs.
+
+**Not there yet:** The modules' programs run on a PC only so far, not on the module itself (docs/todo.md, 'The chip's own layer of all our programs'). The boards can be soldered, tried and built in without them; what the arm then does under its own control waits for them.
+
+#### First try, on the bench
+
+**Needs no firmware.** The bench supply goes on two ring lugs: plus on the outermost plus, with "in" beside it, minus on any minus. Nothing else is in. The board lies on wood, as the screws' ends are live underneath. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one.
+
+![Where the meter goes](../../Hardware/boards/t-board/first-try.png)
+
+| | Do | Has to show |
+|---|---|---|
+| 1 | No power, the module not on yet. The beeper from plus to minus, and at 1 | no beep that stays |
+| 2 | 30 V, limit 0.1 A | 0.01 A at most. At 1: 4.7 to 5.2 V. The other two plus: 30 V |
+| 3 | Off. The module soldered on, and the look between it and the lights' plug. 30 V again, limit 0.1 A | 0.01 to 0.04 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
+
+**Off at once** when the supply sits at its limit for longer than a second, when a voltage is outside its figures, or when a part gets too hot to touch or smells. Then look for a splash of solder; nothing is tried a second time before it is found.
+
+**48 V come for the first time on the arm,** behind the board's own fuse of 1 A: a bench supply gives 30, and every part before the 5 V stands 100.
+
+**Waits for the firmware,** which runs on a PC only today: which joint it is, CAN C, volts and amps, motion, warmth, lights, fan and trigger.
+
+*This section stands in [Hardware/boards/t-board/README.md](../../Hardware/boards/t-board/README.md#first-try-on-the-bench).*
 
 ### Step 6
 
-With our own boards, the control board's handwork. Three short straight wires onto the debug pads under each module, at its USB end. The pin strips, 9, 9 and 5 pins for each module, into the board with their short ends down; the module onto the long ends, lowered so that its three wires find their holes. Soldered from below, the long ends cut off above. The small black converter that feeds the CAN side, VRB0505S, upright on its one row of pins, soldered too. The foam pad under the place of the watching module's USB plug. The red wire in that plug's cable is cut, as the board feeds this module itself: between the 5 V of its two plugs the meter must find nothing. Then the board is tried, here on the bench.
+With our own boards, the control board. The small black converter that feeds the CAN side, VRB0505S, upright on its one row of pins, soldered. Then the first three rows of the table below: the two modules are not on it yet. When all three are right, the modules. Three short straight wires onto the debug pads under each, at its USB end. The pin strips, 9, 9 and 5 pins for each module, into the board with their short ends down; the module onto the long ends, lowered so that its three wires find their holes. Soldered from below, the long ends cut off above. The foam pad under the place of the watching module's USB plug. The red wire in that plug's cable is cut, as the board feeds this module itself: between the 5 V of its two plugs the meter must find nothing. Then the last three rows. For the sixth the cable of the power box's signals goes onto the box's terminals, for this once by itself.
+
+#### First try, on the bench
+
+**Needs no firmware.** The bench supply goes on the board's own supply cable: plus on pins 7 and 8 of the 8-pin plug, zero on 1 and 2. No other plug is in, no Jetson, nothing of the arm. The board lies on wood. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one.
+
+![Where the meter goes](../../Hardware/boards/control/first-try.png)
+
+| | Do | Has to show |
+|---|---|---|
+| 1 | No power, the modules not on yet. The beeper from plus to zero of the supply cable, and at 1, 2 and 3 | no beep that stays |
+| 2 | The same, on ohms: from zero of the supply cable to pin 5 of the socket "power box" | 1 MΩ or more: the two sides are apart |
+| 3 | 12 V, limit 0.3 A | 0.03 to 0.07 A. At 1 and 2: 4.7 to 5.2 V. At 3: 4.7 to 5.3 V |
+| 4 | Off. The modules on. 12 V again, limit 0.3 A | under 0.2 A. On each module, from its pin GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
+| 5 | The same, black tip on GND of the module meant | first module, pin 9: under 0.5 V, the arm's side has its 5 V. Watch, pin 3: over 2.5 V, all three CAN lines are shut, as they have to be while no program has opened them |
+| 6 | Off. The cable of the power box's signals into its socket, the box on, then the board | first module, pins 10, 11 and 12: over 2.5 V before the box's reset, under 0.5 V after it, over 2.5 V again once the stop button is pressed. Low means "go" |
+
+**Off at once** when the supply sits at its limit for longer than a second, when a voltage is outside its figures, or when a part gets too hot to touch or smells. Then look for a splash of solder; nothing is tried a second time before it is found.
+
+**Waits for the firmware,** which runs on a PC only today: the six steps of "Tried at every start", for which a joint and the 48 V are needed too, both lines to the Jetson, the lights and the triggers. What to see there is written when the program is on the module.
+
+*This section stands in [Hardware/boards/control/README.md](../../Hardware/boards/control/README.md#first-try-on-the-bench).*
 
 ### Step 7
 
-With our own boards, the converter's small board. First its seven wires onto it, their ends below cut to 1 mm: two thick ones with ring lugs, and five that end in the 6-pin plug. Two cable ties through its holes hold them, heads on top. Now the meter, from each hole to its lug or its pin in the 6-pin plug: 1 and 2 are 24 V, 3 is 'may run', 4 and 5 zero, 6 stays empty. Two strips 1.5 mm thick onto the converter's face, clear of its pins and of the wires' end; two pieces of bare circuit board do. Then the board from above onto the nine pins, its cut-out corners over the four screw holes, down onto the strips: the ends of the wires and the ties need that room below. About 1.5 mm of each pin comes through. Solder, then draw the strips out sideways: nothing stays under the board. This is done here and not on the arm, whose metal would draw the heat out of the pins. Then converter and forearm board are tried together, here on the bench, with the forearm board's three fuses in; afterwards they come out again.
+With our own boards, the converter's small board. First its seven wires onto it, their ends below cut to 1 mm: two thick ones with ring lugs, and five that end in the 6-pin plug. Two cable ties through its holes hold them, heads on top. Now the meter, from each hole to its lug or its pin in the 6-pin plug: 1 and 2 are 24 V, 3 is 'may run', 4 and 5 zero, 6 stays empty. Two strips 1.5 mm thick onto the converter's face, clear of its pins and of the wires' end; two pieces of bare circuit board do. Then the board from above onto the nine pins, its cut-out corners over the four screw holes, down onto the strips: the ends of the wires and the ties need that room below. About 1.5 mm of each pin comes through. Solder, then draw the strips out sideways: nothing stays under the board. This is done here and not on the arm, whose metal would draw the heat out of the pins. Then converter and forearm board are tried together, as the table below says: the forearm board's module is soldered on only after the second row. Afterwards its three fuses come out again.
+
+#### First try, on the bench, with the converter
+
+**Needs no firmware.** The bench supply goes on two ring lugs: plus on "+ trunk", minus on "- trunk". 30 V are enough for the converter too, which runs from 18 V on. Nothing else is in. Both boards lie on wood, as the screws' ends are live underneath. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one.
+
+![Where the meter goes](../../Hardware/boards/forearm-board/first-try.png)
+
+| | Do | Has to show |
+|---|---|---|
+| 1 | No power, the module not on yet, the three fuses in, the converter not connected. The beeper from "+ trunk" to "- trunk", at 1 and at 2; and between the converter's own two lugs | no beep that stays |
+| 2 | 30 V, limit 0.1 A | 0.01 to 0.03 A. At 1: 4.7 to 5.2 V. At 2: 4.7 to 5.3 V. "+ wrist" and "+ converter" against "- trunk": 30 V |
+| 3 | Off. The module soldered on. 30 V again, limit 0.1 A | 0.02 to 0.05 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
+| 4 | Off. The converter's two lugs on "+ converter" and "- converter", its 6-pin plug free. 30 V, limit 0.5 A | as in 3 once its capacitors are full. In the free plug, pins 1 and 2 against 4 and 5: no 24 V. It is off by itself |
+| 5 | A wire from "+ trunk" to pin 3 of the free plug, which is "may run" | pins 1 and 2 against 4 and 5: 23.5 to 24.5 V, and about 0.15 A more. The wire away: the 24 V sink. Not for longer than a few minutes, as the converter has no metal under it yet and gets warm |
+| 6 | Off. The 6-pin plug into the board. 30 V again | at 3, and at both plus of the socket "tool 24 V": no 24 V, as nobody has asked for them |
+
+**Off at once** when the supply sits at its limit for longer than a second, when a voltage is outside its figures, or when a part gets too hot to touch or smells. Then look for a splash of solder; nothing is tried a second time before it is found.
+
+**48 V come for the first time on the arm,** behind the fuses: a bench supply gives 30, and every part before the 5 V stands 100, the converter 75.
+
+**Waits for the firmware,** which runs on a PC only today: the 24 V for the tool, which only the program can ask for, with a tool's resistor in its place, with the ring open and without; both CAN lines; volts, amps, motion, warmth, lights, fan and trigger.
+
+*This section stands in [Hardware/boards/forearm-board/README.md](../../Hardware/boards/forearm-board/README.md#first-try-on-the-bench-with-the-converter).*
