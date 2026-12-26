@@ -8,7 +8,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 
 | Place | Wires |
 |---|---|
-| Six M3 terminals for ring lugs | plus in, on, to the joint; minus in, on, to the joint. 16 AWG, at one long edge. **The wire that brings the 48 V goes on the outermost plus, with "in" printed beside it,** as the amps are measured behind it. The other two plus are one copper, and so are the three minus: any of them |
+| Six M3 terminals for ring lugs | plus in, on, to the joint; minus in, on, to the joint. 16 AWG, at one long edge. **The wire that brings the 48 V goes on the outermost plus, with "in" printed beside it,** as the amps are measured behind it. The other two plus are one copper, and so are the three minus: any of them. On a wrong plus nothing breaks, and the arm can tell: see "What the firmware has to keep" |
 | Plug, 5 pins | CAN C in, a pair; and a resistor in the plug that says which joint this is: 22 kΩ at J1, 68 at J2, 220 at J3 |
 | Plug, 3 pins | CAN C on, a pair |
 | Small plug, 4 pins | lights: 5 V, zero, clock, data |
@@ -86,7 +86,7 @@ GP10 to GP13 are free. Each part has the pins that face it.
 | Input | For |
 |---|---|
 | AIN0 | the 48 V, which reads as 1.92 V |
-| AIN1 | the amps: 1.65 V at none, 66 mV less for each ampere that goes on |
+| AIN1 | the amps: 1.65 V at none, 66 mV less for each ampere that goes on. All that hangs behind the "in" lug: this board, the joint beside it and every joint beyond. Its zero may be off by 17 mV, 0.26 A, and wanders by half of that as it warms by 40 °C |
 | AIN3, AIN4 | first and second temperature sensor: 100 kΩ up to 3.3 V, the NTC down to zero |
 | AIN5 | which joint: 100 kΩ up, the plug's resistor down. 0.60 V at J1, 1.34 at J2, 2.27 at J3; 0 or 3.3 V is no answer |
 | AIN2, AIN6, AIN7 | tied to zero |
@@ -100,6 +100,14 @@ GP10 to GP13 are free. Each part has the pins that face it.
 - **A temperature sensor near an end of its range is none.** Over 3.1 V the wire is broken, which would read as deep frost; under 0.05 V it is shorted. The board says "no value" then, not a temperature.
 - **When nothing is acknowledged for 100 ms, or more frames were broken than whole in 100 ms, it stops sending:** it drops the frames that wait and tries one a second, for 5 ms at most, starting can2040 anew each time, until one is acknowledged or it hears another. It goes on listening and acknowledging meanwhile. Broken frames are can2040's `parse_error`, whole ones those sent and heard. With a wire of CAN C on 48 V, sending without end would put up to 3.6 W into the CAN part.
 - **At most 10 mA for each colour of a light,** see above.
+- **The amps are the mean of at least 50 readings,** as one alone is noisy by 0.1 A.
+
+**The 48 V on a wrong plus lug is found when the drives are switched on.** The control board or the computer looks for it, as this board does not know when that is:
+
+- **Each T board's amps have to rise as the drives go on,** from the mean just before to the mean once the brakes are open and the arm stands. If they do not, the arm says which board and what to look at: "The amps of the T board at J2 did not rise. Is the wire that brings the 48 V on the + with 'in' beside it?" It is a message, not a stop: nothing is at risk. A dead sensor shows in the same way.
+- **Why this works:** on the right lug everything flows through the sensor one way. On a wrong one only the wire on "in" does, and the other way, so the amps fall. By sum, with the sensor at its worst and only 2.5 W more for each joint: at least 0.13 A up on the right lug, 0.02 A up at most on a wrong one.
+- **Why not at the first power-up:** joints that only wait take 3 to 5 W each (a guess), no more than the sensor's zero may be off. A right board could then read -0.04 A and a wrong one +0.3 A.
+- **Not known yet:** how much more a joint takes with its drive on. The first one on the bench shows it, and half of that is the limit.
 
 ## Room
 
