@@ -77,8 +77,10 @@ def firmware(which, program="t-board"):
         fresh = own.with_name(f"{own.name}.{os.getpid()}")
         shutil.copyfile(whole, fresh)
         try:
-            fresh.replace(own)
-        except PermissionError:                 # another program has just made it, and uses it
+            fresh.rename(own)                   # never over one that is there, as in Firmware/build.py
+        except OSError:                         # another program has just made it
+            if not own.exists():
+                raise
             fresh.unlink()
     lib = ctypes.CDLL(str(own))
     lib.board_frame.argtypes, lib.board_felt.argtypes, lib.board_tick.argtypes = [POINTER(Frame_)], [c_int16 * 3, c_int16 * 3], [c_uint32, POINTER(Senses)]

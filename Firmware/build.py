@@ -47,8 +47,8 @@ def pc(program="control") -> Path:
         if done.returncode:
             raise SystemExit(f"The firmware does not build:\n{done.stderr}")
         try:
-            fresh.replace(library)
-        except PermissionError:                         # another program has built the same meanwhile, and uses it
+            fresh.rename(library)                       # never over one that is there: another program may be reading it at this moment
+        except OSError:                                 # another program has built the same meanwhile
             if not library.exists():
                 raise
         for file in made.iterdir():
