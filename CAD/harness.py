@@ -337,18 +337,21 @@ def shown(names, number):
     return out
 
 
+def _middle(hold):
+    s = outlines()[hold]
+    return np.array(s["at"], float) if "at" in s else np.mean(s["ends"], axis=0)
+
+
 @lru_cache
 def groove(hold, open_):
     """What lies in a hold's groove: ({(cable, which of its wires): (thickness, points there)}, {(a wire, a wire that lies on it)}). `hold` is its name in arm/bought.toml, `open_` the side to which its
     groove is open. One wire lies on another if it is nearer to that side, both at the same place along the groove, and less than their two halves aside."""
-    laid()
-    import lay
-    at, up = np.array(lay.HOLDS[hold]), np.array(open_, float)
+    at, up = _middle(hold), np.array(open_, float)
     flat, near = [k for k in range(3) if abs(up[k]) < .5], {}
     for n, c in laid().items():
         for i, (thick, parts) in enumerate(c):
             p = np.concatenate([line for _, line in parts])
-            p = p[((p - at) @ up > 0) & ((p - at) @ up < 19) & (np.abs((p - at)[:, flat]) < 9).all(axis=1)]
+            p = p[((p - at) @ up > -3) & ((p - at) @ up < 19) & (np.abs((p - at)[:, flat]) < 9).all(axis=1)]
             if len(p) > 2:
                 near[n, i] = (thick, p)
     along = np.eye(3)[max(flat, key=lambda k: sum(abs(p[-1, k] - p[0, k]) for _, p in near.values()))]
@@ -381,25 +384,27 @@ def in_order(entries, hold, open_):
 
 
 @lru_cache
-def strand(number):
+def strand(through):
     """The cables that go through a joint together, laid out flat (`strand` in arm/order.toml: the holds before and behind the joint): (mm between the two holds, [dict(name, the step that lays it, wires:
     [(thickness, mm from its first end to the first hold, mm from the second hold to its second end)])]), in the order in which they go into the second hold."""
-    step, laid_ = order.steps()[number - 1], laid()
-    import lay
-    at, out, between = [np.array(lay.HOLDS[h]) for h in step["strand"]], [], []
+    laid_, holds = laid(), next(s["strand"]["holds"] for s in order.steps() if s.get("strand", {}).get("through") == through)
+    at, out, between = [_middle(h) for h in holds], [], []
+    before, behind = LINKS[LINKS.index(through) - 1], through
     for n, c in laid_.items():
         wires = []
         for thick, parts in c:
+            on = np.concatenate([[link] * len(line) for link, line in parts])
+            if not {before, behind} <= set(on):
+                continue
             p = np.concatenate([line for _, line in parts])
-            far, near = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]), [np.linalg.norm(p - a, axis=1) for a in at]
-            if all(q.min() < 20 for q in near):
-                a, b = (far[q.argmin()] for q in near)
-                wires.append((thick, float(a), float(far[-1] - b)))
-                between.append(b - a)
+            far = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))])
+            a, b = (far[np.where(on == link, np.linalg.norm(p - q, axis=1), np.inf).argmin()] for link, q in zip((before, behind), at))
+            wires.append((thick, float(a), float(far[-1] - b)))
+            between.append(b - a)
         if wires:
             out.append(dict(name=n, step=history()[0][n][0] + 1, wires=wires))
-    _, on = groove(step["strand"][1], next(tuple(o) for s in order.steps() for h, o in s.get("groove", {}).values() if h == step["strand"][1]))
-    out.sort(key=lambda c: sum(1 for a, b in on if b[0] == c["name"]))
+    if open_ := next((tuple(o) for s in order.steps() for h, o in s.get("groove", {}).values() if h == holds[1]), None):
+        out.sort(key=lambda c: sum(1 for a, b in groove(holds[1], open_)[1] if b[0] == c["name"]))
     return float(np.mean(between)), out
 
 
@@ -474,7 +479,7 @@ def lines(number):
     entries = [(tuple(e) if isinstance(e, list) else (e,), True) for e in step.get("cables", [])]
     lie = step.get("holds", {})                                             # laid before, and gripped here: {cable or cables: in which hold}
     held = {tuple(e) if isinstance(e, list) else (e,): where for where, those in (lie if isinstance(lie, dict) else {"In this hold": lie}).items() for e in those}
-    for where, (hold, open_) in step.get("groove", {}).items():
+    for where, (hold, open_) in step.get("groove", {}).items() if as_laid(number) else ():
         its = in_order([e for e, w in held.items() if w == where], hold, open_)[0]
         held = {e: w for e, w in held.items() if w != where} | dict.fromkeys(its, where)
     held = {e: w for title_ in (lie if isinstance(lie, dict) else ["In this hold"]) for e, w in held.items() if w == title_}
@@ -540,8 +545,8 @@ def check():
         print(f"FAIL  {w}")
     for number, step in enumerate(order.steps(), 1):
         for where, (hold, open_) in step.get("groove", {}).items():
-            its, either = in_order([tuple(e) if isinstance(e, list) else (e,) for e in step["holds"][where]], hold, open_)
-            print(f"Step {number}, {where[0].lower() + where[1:]}: {len(its)} cables, their order from how they lie" + (f"; open between {' and '.join(', '.join(a) + ' / ' + ', '.join(b) for a, b in either)}" if either else ""))
+            its, either = in_order([tuple(e) if isinstance(e, list) else (e,) for e in (step["holds"][where] if isinstance(step["holds"], dict) else step["holds"])], hold, open_)
+            print(f"Step {number}, the {hold}: {len(its)} cables, their order from how they lie" + (f"; open between {' and '.join(', '.join(a) + ' / ' + ', '.join(b) for a, b in either)}" if either else ""))
     return not wrong
 
 

@@ -295,7 +295,7 @@ def seen(name):
 
 def mark(steps):
     """Changes with what the pictures of some steps show."""
-    return hashlib.md5(repr([(p["name"], seen(p["name"]), *([steady([x for c in harness.strand(p["number"])[1] for w in c["wires"] for x in w], 1)] if "strand" in p["step"] else [])) for p in steps if "see" in p["step"]]).encode()).hexdigest()
+    return hashlib.md5(repr([(p["name"], seen(p["name"]), *([steady([x for c in harness.strand(p["step"]["strand"]["through"])[1] for w in c["wires"] for x in w], 1)] if "strand" in p["step"] and harness.as_laid(p["number"]) else [])) for p in steps if "see" in p["step"]]).encode()).hexdigest()
 
 
 # ---------------------------------------------------------------- the page
@@ -482,7 +482,7 @@ def over(picture, p, cam):
     for strands in best:
         for q in strands:
             ImageDraw.Draw(under).line([tuple(v) for v in q], fill=1, width=WIRE + 9)
-    if p["wires"]:                                                          # as they lie: drawn with the parts, and here laid over the picture
+    if any(colour for colour, *_ in p["wires"]):                            # as they lie: drawn with the parts, and here laid over the picture
         layer = Image.open(OUT / (p["name"] + ".png.wires.png"))
         img.paste(layer, (0, 0), layer)
         there = np.asarray(layer)[..., 3]
@@ -677,7 +677,7 @@ def told(p):
     held = [x for x in p["lines"] if x.get("held")]
     for where in dict.fromkeys(x["held"] for x in held):
         these = [x for x in held if x["held"] == where]
-        out += [""] * bool(out) + [f"{where if len(held) == len(p['lines']) else 'Held here with the rest'}, {len(these)} cables:", "", *(f"{f'{k}.' if where in p['step'].get('groove', {}) else '-'} **{x['title']}**{', with it ' + ' and '.join(x['names'][1:]) if x['title'] == x['names'][0] and x['names'][1:] else ''}, {harness.harness()[x['names'][0]]['signal']}, {harness.harness()[x['names'][0]]['drawn']}" for k, x in enumerate(these, 1))]
+        out += [""] * bool(out) + [f"{where if len(held) == len(p['lines']) else 'Held here with the rest'}, {len(these)} cables:", "", *(f"{f'{k}.' if where in p['step'].get('groove', {}) and harness.as_laid(p['number']) else '-'} **{x['title']}**{', with it ' + ' and '.join(x['names'][1:]) if x['title'] == x['names'][0] and x['names'][1:] else ''}, {harness.harness()[x['names'][0]]['signal']}, {harness.harness()[x['names'][0]]['drawn']}" for k, x in enumerate(these, 1))]
     for x in p["lines"]:
         if x["laid"] and not x.get("held"):
             c = harness.harness()[x["names"][0]]
@@ -691,41 +691,48 @@ def told(p):
 
 
 def strand_name(p):
-    return f"{p['name'].split('-')[0]}-strand.png"
+    return f"strand-{p['step']['strand']['through'].lower()}.png"
 
 
 def strand_picture(p, to):
     """The wires that go through a joint together, flat on the bench at their true lengths: a row for each cable, the two holds and the joint's bore between them."""
     import manual_annotate as ma
     from PIL import Image, ImageDraw
-    gap, its = harness.strand(p["number"])
-    here = [c for c in its if c["step"] == p["number"]]                      # the others come from further away and only pass
-    ROW, MM, LEFT, TOP = 92, 2.0, 60, 170
-    x0 = LEFT + 150 + MM * max(a for c in here for _, a, _ in c["wires"])
-    x1, high = x0 + MM * gap, TOP + ROW * len(its)
-    img = Image.new("RGB", (1920 * 2, (high + 80) * 2), ma.BG)
+    gap, its = harness.strand(p["step"]["strand"]["through"])
+    here = [c for c in its if records()[c["step"] - 1]["page"] == p["page"]]  # the others come from an earlier page and only pass
+    its.sort(key=lambda c: c["name"] in p["step"]["strand"].get("free", ()))  # what the second hold leaves out comes last, past the end of its bar
+    ROW, MM, TOP, FAR, x0 = 92, 2.0, 170, 200.0, 1000                        # FAR, mm: a longer end is drawn cut off, with an arrow
+    LEFT, x1, high = x0 - MM * FAR, x0 + MM * gap, TOP + ROW * len(its)
+    img = Image.new("RGB", (3000 * 2, (high + 80) * 2), ma.BG)
     d, big, small, ink, pale = ImageDraw.Draw(img), ma.font(27 * 2), ma.font(23 * 2), (45, 48, 52), (110, 112, 118)
     put = lambda x, y, text, font=small, fill=ink, anchor="lm": d.text((2 * x, 2 * y), text, font=font, fill=fill, anchor=anchor)
     mid, lanes = (TOP + high) / 2 - ROW / 2, [w for c in its for w in c["wires"]]
     pitch = 9.0
     d.rectangle((2 * (x0 + 40), 2 * (mid - pitch * len(lanes) / 2 - 16), 2 * (x1 - 40), 2 * (mid + pitch * len(lanes) / 2 + 16)), fill=(226, 228, 232))
-    put((x0 + x1) / 2, mid - pitch * len(lanes) / 2 - 36, f"{p['step']['through']}'s bore", fill=pale, anchor="mm")
+    put((x0 + x1) / 2, mid - pitch * len(lanes) / 2 - 36, f"{p['step']['strand']['through']}'s bore", fill=pale, anchor="mm")
     k, five = 0, lambda mm: f"{5 * round(mm / 5)}"
     def both(c, k):
         """How far the wires of a cable go on: one figure, or with two wires apart, one for each colour."""
         far, colours = [five(w[k]) for w in c["wires"]], harness.harness()[c["name"]]["colours"]
+        if len(set(colours)) == 1 and len(set(far)) > 1:
+            return " and ".join(sorted(far, key=int)) + " mm"
         return f"{far[0]} mm" if len(set(far)) == 1 else ", ".join(f"{colour} {mm} mm" for colour, mm in zip(colours, far))
     for i, c in enumerate(its):
         cable, y = harness.harness()[c["name"]], TOP + ROW * i
         colour = harness.SHADE[cable["drawn"]]
         for j, (thick, before, after) in enumerate(c["wires"]):
             own, lane = y + 12 * (j - (len(c["wires"]) - 1) / 2), mid + pitch * (k - (len(lanes) - 1) / 2)
-            a, b = max(x0 - MM * before, LEFT), x1 + MM * after
+            a, b = max(x0 - MM * before, LEFT), x1 + MM * min(after, FAR)
             way = [(a, own), (max(a, x0 - 70), own), (x0 - 12, lane), (x1 + 12, lane), (min(b, x1 + 70), own), (b, own)]
             for wide, fill in ((3.2 * thick + 3, ink), (3.2 * thick, colour)):
                 d.line([(2 * q[0], 2 * q[1]) for q in way], fill=fill, width=round(2 * wide), joint="curve")
             k += 1
-        a, b = (w for w in (max(LEFT, x0 - MM * max(w[1] for w in c["wires"])), x1 + MM * max(w[2] for w in c["wires"])))
+        a, b = max(LEFT, x0 - MM * max(w[1] for w in c["wires"])), x1 + MM * min(FAR, max(w[2] for w in c["wires"]))
+        if max(w[2] for w in c["wires"]) > FAR:
+            d.polygon([(2 * (b + 26), 2 * y), (2 * b, 2 * (y - 9)), (2 * b, 2 * (y + 9))], fill=ink)
+            b += 20
+        if c in here and a == LEFT:
+            d.polygon([(2 * (LEFT - 26), 2 * y), (2 * LEFT, 2 * (y - 9)), (2 * LEFT, 2 * (y + 9))], fill=ink)
         ends = [harness.words([c["name"]], side)[0] for side in (0, 1)]
         ends = ["the " + e if e.startswith("plug") else e for e in ends]
         if c in here:
@@ -738,14 +745,17 @@ def strand_picture(p, to):
             d.polygon([(2 * (LEFT - 26), 2 * y), (2 * LEFT, 2 * (y - 9)), (2 * LEFT, 2 * (y + 9))], fill=ink)
             put(b + 22, y - 14, c["name"], big, pale)
             put(b + 22, y + 17, f"{both(c, 2)} on to {ends[1]}", fill=pale)
-            put(LEFT + 8, y - 22, f"from {ends[0]}, since step {c['step']}", fill=pale)
-    for x, said, side in ((x0, p["step"]["strand_said"][0], "rm"), (x1, p["step"]["strand_said"][1], "lm")):
-        d.rounded_rectangle((2 * (x - 6), 2 * (mid - pitch * len(lanes) / 2 - 8), 2 * (x + 6), 2 * (mid + pitch * len(lanes) / 2 + 8)), 8, fill=ink)
+            put(x0 - 78, y - 22, f"from {ends[0]}, since step {c['step']}", fill=pale, anchor="rm")
+    free = sum(len(c["wires"]) for c in its if c["name"] in p["step"]["strand"].get("free", ()))
+    for x, said, side, out in ((x0, p["step"]["strand"]["said"][0], "rm", 0), (x1, p["step"]["strand"]["said"][1], "lm", free)):
+        d.rounded_rectangle((2 * (x - 6), 2 * (mid - pitch * len(lanes) / 2 - 8), 2 * (x + 6), 2 * (mid + pitch * (len(lanes) / 2 - out) + (0 if out else 8))), 8, fill=ink)
         d.line((2 * x, 2 * 88, 2 * x, 2 * (mid - pitch * len(lanes) / 2 - 8)), fill=pale, width=3)
         put(x + (12 if side == "lm" else -12), 88, said, big, anchor=side)
     d.line((2 * x0, 2 * 100, 2 * x1, 2 * 100), fill=pale, width=3)
     put((x0 + x1) / 2, 118, f"{five(gap)} mm", fill=pale, anchor="mm")
-    img.resize((1920, high + 80), Image.LANCZOS).save(to)
+    x = np.flatnonzero((np.asarray(img) != ma.BG).any(axis=(0, 2)))         # as wide as what is drawn
+    img = img.crop((x[0] - 80, 0, x[-1] + 80, img.height))
+    img.resize((img.width // 2, img.height // 2), Image.LANCZOS).save(to)
 
 
 def plug_picture(to):
@@ -1008,7 +1018,7 @@ def draw_pictures():
     plug_picture(ready)
     keep(ready, DOCS / "plug-pins.png")
     for p in records():
-        if "strand" in p["step"]:
+        if "strand" in p["step"] and harness.as_laid(p["number"]):
             strand_picture(p, ready)
             keep(ready, DOCS / strand_name(p))
 
@@ -1102,7 +1112,7 @@ WIRES = ("In the pictures each cable is a line in the colour of its signal, from
          "\"Comes later\" stands at what a later step fits, \"connected later\" at what is there already: until then the cable's end waits.")
 
 
-STRAND = ("The wires that go through the joint together, laid out flat and at one scale, each as thick as it is beside the others. Those with a length to cut are made now, the others came with earlier steps. Mark each with a strip of tape where its ties will sit: that shows later whether it lies as it should. The distances are along the wire from its finished end, to the nearest 5 mm. "
+STRAND = ("What goes through one joint together is drawn here laid out flat, at one scale, each wire as thick as it is beside the others. Those with a length to cut are made for this page, the others came with an earlier one. Mark each with a strip of tape where its ties will sit: that shows later whether it lies as it should. What the bar of a hold does not cover goes by that hold. The distances are along the wire from its finished end, to the nearest 5 mm. "
           "What a length to cut has over them goes into its two ends and its twist. No tie goes on here: a strand tied together cannot twist in the joint.")
 
 LONG = "The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with its two ends, up to the next 10 mm."
@@ -1168,6 +1178,10 @@ def chapter(title, steps):
                 [(f"[{k['name']}](cables.md#{k['at']})", k["signal"], *(said + (f" ({at})" if at else "") for said, at in k["said"]), f"{k['mm']} mm" if k["mm"] else m[1] if (m := re.search(r"cut to ([\d.]+ m)", k.get("is", ""))) else "as its entry says" if k["name"] in order._order()["made"] else "bought as it is" if re.search(r"\bown\b", k.get("is", "")) else "measured in place") for k in own])]
     if any(p["lines"] for p in steps):
         out += [LIE if harness.as_laid(steps[0]["number"]) else WIRES, "", "![What the colours mean](wire-colours.png)", ""]
+    if strands := [p for p in steps if "strand" in p["step"] and harness.as_laid(p["number"])]:
+        out += [STRAND, ""]
+        for p in strands:
+            out += [f"![The strand through {p['step']['strand']['through']}, laid out flat]({strand_name(p)})", "", f"*The strand through {p['step']['strand']['through']}: all of it is in at step {p['number']}.*", ""]
     section, later = None, {}
     for p in records():
         for what in p["step"].get("bag", []):
@@ -1195,8 +1209,6 @@ def chapter(title, steps):
             out += [f"**From bag {n}:** {many}x {size} x {long}: {order.tight(how['of'])}.", ""]
         if i in redrawn():
             out += ["**Its wires are being redrawn:** see [the first page](README.md).", ""]
-        if "strand" in step:
-            out += [f"![The strand of step {i}, laid out flat]({strand_name(p)})", "", f"*{STRAND}*", ""]
         if step.get("open"):
             out += [f"**Not there yet:** {order.words(step['open'])}.", ""]
         if step.get("mind"):
