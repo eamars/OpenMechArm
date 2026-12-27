@@ -18,6 +18,7 @@ The tool's half of the [tool mount](../../../docs/mechanics.md): one round board
 
 - **The touch probe's contact takes the place of bridge B:** its two wires are soldered to the bridge's two halves, without closing it. At rest the contact is closed and the wire reads 2.2 kΩ; when the probe touches, or one of its wires breaks, it opens and reads 10 kΩ. So the probe needs a contact that is closed at rest, with no light or circuit of its own across it.
 - **How good the probe's contact has to be:** it carries 0.22 mA at rest and sees 1.7 V when open. Up to 2.8 kΩ in it the wire still reads "at rest", with every part at its worst; more reads as a touch, and the arm stops.
+  The wire tells how good it is before it fails: 0.63 V with a clean contact, 0.76 V with 1 kΩ in it, 0.92 V with 2.8. No stronger current is sent through it: a film on a contact gives way to voltage, and more current would not raise the 1.7 V.
 - **Neither of the probe's wires may be joined to its body.** The body sits in the arm's metal, and that must not meet the return ("E" and "-" in the table below) or the wire "tool present". A meter shows it before the wires are soldered on.
 - **The probe's own cable, cut to about 0.15 m, serves for the pair.** Its jacket ends outside the plate's slot. A screen, if it has one, is cut off there, covered, and joined to nothing.
 - **It joins the zero of the tool's CAN line to the return,** by one part of 0 Ω. The arm's side of that line is isolated, so this is the only place where the two meet.
