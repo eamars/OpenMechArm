@@ -534,7 +534,7 @@ def turned(name):
         size(a, b, low + 5, f"{b - a:.4g}")
     kinds = {}
     for h in holes:
-        kinds.setdefault((cam.TAP.get(round(2 * h["r"], 1), f"Ø{2 * h['r']:.3g}"), round(float(h["height"]), 1)), []).append(h)
+        kinds.setdefault((cam.TAP.get(round(2 * h["r"], 1), f"Ø{2 * h['r']:.3g}"), round(2 * h["r"], 1), round(float(h["height"]), 1)), []).append(h)
     page.text(EDGE + 74, y + 62, "Cut through the middle", 8, colour=GREY)
     page.text(EDGE, y + 62, "The part", 8, colour=GREY)
     y += 72
@@ -542,7 +542,7 @@ def turned(name):
     through = float((hi - lo) @ up)
     rows = [("Place", line["where it goes"]), ("Pieces", pieces(line)), ("Material", line["how"].removeprefix("turned, ")), ("Cut from", how["stock"]), ("Weighs", weighs(grams))]
     if holes:
-        rows.append(("Threads", "; ".join(f"{len(v)} x {k}, drilled 6.8" + (" right through" if not round_ and deep >= through - .1 else f", {deep:.3g} deep") for (k, deep), v in kinds.items())))
+        rows.append(("Threads", "; ".join(f"{len(v)} x {k}, drilled {d:g}" + (" right through" if not round_ and deep >= through - .1 else f", {deep:.3g} deep") for (k, d, deep), v in kinds.items())))
     if round_:                                                              # flats beside the axis: how far across, and where along the part
         flats = {}
         for face in solids.faces(shape):
