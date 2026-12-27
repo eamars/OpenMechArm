@@ -82,6 +82,7 @@ CAP_SCREWS = [(43.0, a) for a in (90, 210, 330)]    # radius and angle about the
 DRUM_SCREWS = [(44.7, a) for a in (60, 120, 240, 300)]
 MOTOR = 40.9                # radius that stays clear of the elbow joint's body
 FRAME_ROWS = [(1, 1), (1, -1), (3, 1), (4, -1), (5, 1), (5, -1)]        # steps along the bar's rows of threads, and which row: three for each half
+PIN_ROOM = 4.0              # all round the middle of a zero pin
 UNDER = 4.0                 # plastic under the heads that hold the frame on the bar: 6 mm of the screw are in the metal
 SIDE = [103.0, 157.0]       # x of the body's screws, on both sides
 SIDE_Y = 95.0
@@ -233,6 +234,14 @@ def frames():
     s.cut_box([30.0, 0.0, Z - 10.0], [70.0, TUNNEL, Z + 7.0])           # the wires' way out from under the cap, and in under the drum
     s.cut_box([235.0, 0.0, Z - 22.5], [264.0, 200.0, Z + 24.4])
     s.cut_box([224.0, FLOOR, Z + 20.0], [266.0, 200.0, Z + 30.0])
+    past = disc(0.0, dims.ZERO_AT["J2"][0] + PIN_ROOM, 0.0, 200.0)       # the zero pins of shoulder and elbow go in past the frame, with only cap or drum off
+    past.cut_solid(disc(0.0, 47.4, 0.0, 200.0))
+    for x, joint, notch in ((0.0, "J2", past), (X1, "J3", None)):
+        at, way = spot(x, dims.ZERO_AT[joint]), pf.Solid()
+        way.add_cyl([at[0], FACE - 1, at[1]], [at[0], OPEN + 1, at[1]], 2 * PIN_ROOM)
+        if notch:
+            way.keep_inside(notch)          # the ring under the cap stays whole
+        s.cut_solid(way)
     return halves("skin, upper arm, frame", s, SPLIT[0])
 
 

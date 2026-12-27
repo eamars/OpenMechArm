@@ -6,6 +6,8 @@
 
 - **Eight new threads in metal,** three of them in the shoulder's bracket. The base plate and the upper arm need none.
 - **Every piece comes off with the arm together,** with the long 2.5 mm key of the parts list.
+- **A joint's zero pin asks for one piece at most:** J1 the base's small cover, four screws; J2 the upper arm's cap, three; J3 its drum, four; J4 the shell of the wrist's second half, two; J5 and J6 none. Cap, drum and shell come off alone, straight
+  outwards. The upper arm's dark frame has a notch for J2's and for J3's pin.
 - **Two sections change their shape:** the base, now in two pieces with a flat top, and the forearm's shell, which reaches 14 mm further past the elbow. The others change in small places.
 - **Each of the four links gets four light pieces and a seat for one fan.** On the shoulder that takes a slightly longer shell.
 

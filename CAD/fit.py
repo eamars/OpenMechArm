@@ -16,7 +16,8 @@ Run:  python CAD/fit.py          (well under a minute)
   mounts     what stands on the metal is bolted to it: every hole of mounts.py is drawn, with metal round it, a tap gets to it, the
              thing it is for covers it, a key gets to its screw, enough of the screw is in metal and its end meets nothing; and nothing
              stands on metal, or on a joint, that neither mounts.py nor arm/held.toml says how it is held
-  zero pins  a pin finds its way through both sides of every joint, with only the tool and its camera taken off
+  zero pins  a pin finds its way through both sides of every joint, with only the tool and its camera taken off; and on the finished arm in its skin, with nothing more
+             taken off than the one piece that COVERS names
 """
 
 from __future__ import annotations
@@ -35,6 +36,8 @@ import mounts
 import order
 import solids
 from screws import AGAIN, AGAIN_BEFORE, HEAD_HIGH, HOLDERS, SCREWS, SHORT, WASHER
+
+sys.path.append(str(solids.CAD / "skin"))
 
 KEY_LONG = 90.0             # an ordinary hex key's long arm with the hand on it
 KEY_ARM = {5.5: 56.0, 13.0: 90.0}   # mm, that arm by the screw's head: M3's key is 2.5 mm, M8's 6 (ISO 2936)
@@ -500,6 +503,10 @@ def loose(_):
     return wrong + [f"{n} is held by arm/held.toml, but " + ("CAD/mounts.py has its screws" if n in bolted else "arm/bought.toml has no such thing") for n in said if n in bolted or n not in kinds]
 
 
+COVERS = {"J1": "skin, base, back", "J2": "skin, upper arm, cap", "J3": "skin, upper arm, drum", "J4": "skin, wrist 2, shell"}
+# the piece of the skin that comes off before a joint's zero pin goes in. The base's is not in the pin's way: behind it a hand gets to the hole
+
+
 def zero_pin(name):
     """What keeps a joint's zero pin out, in words: "" if one side is free."""
     parts, j = solids.parts(), solids.joints()[name]
@@ -532,7 +539,21 @@ def zero_pin(name):
         import travel                                       # here, as it reads this file itself
         things = [(n, s, _box(s)) for n, s in ((n, travel.turned(s, solids.joints()["J5"], ASIDE[name]) if link >= 5 else s) for n, link, s in travel.bodies())]
     ways = [hits(solids.cylinder(foot + p * a, foot + q * a, d - .1), things) for p, q in ((low + .2, high + ZERO_PIN_LONG), (low - ZERO_PIN_LONG, high - .2))]
-    return "" if not all(ways) else f"{name}: its zero pin cannot be put in: {', '.join(ways[0])} on one side, {', '.join(ways[1])} on the other"
+    if all(ways):
+        return f"{name}: its zero pin cannot be put in: {', '.join(ways[0])} on one side, {', '.join(ways[1])} on the other"
+    side = 0 if not ways[0] else 1
+    way = solids.cylinder(*((foot + (low + .2) * a, foot + (high + ZERO_PIN_LONG) * a) if side == 0 else (foot + (low - ZERO_PIN_LONG) * a, foot + (high - .2) * a)), d - .1)
+    import room                                             # here, as they read this file themselves
+    import travel
+    import try_skin
+    finished = [(n, link, s) for n, link, pieces, *_ in try_skin.things() if room.ROOM not in n and not n.endswith("turning away") and n.split(", ")[0] not in travel.TOOLS
+                for s in pieces]
+    finished += [(n, link, s) for n, (link, s) in try_skin.pieces().items()]
+    in_it = hits(way, [(n, s, _box(s)) for n, s in ((n, travel.turned(s, solids.joints()["J5"], ASIDE[name]) if name in ASIDE and link >= 5 else s) for n, link, s in finished)])
+    off, more = COVERS.get(name), [n for n in in_it if n != COVERS.get(name)]
+    if more:
+        return f"{name}: on the finished arm its zero pin meets {', '.join(more)}" + (f" with {off} taken off" if off else "")
+    return "" if off in in_it or name in ("J1", "J5", "J6") else f"{name}: {off} is not in its zero pin's way any more: COVERS names it for nothing"
 
 
 def overlap(names):
@@ -624,7 +645,8 @@ def main() -> int:
         print(f"Tightened again: {len(AGAIN)} groups,", "with faults" if late else "a key reaches every screw then, on the finished arm" + "".join(f"; {n}: before this comes: {c}" for n, c in AGAIN_BEFORE.items()))
         shut = [z for z in zeros if z]
         bad += shut
-        print("Zero pins:", "with faults" if shut else "all six go in with only the tool and its camera taken off")
+        print("Zero pins:", "with faults" if shut else "all six go in with only the tool and its camera taken off; in the skin, after "
+              + ", ".join(f"{n}: {c.removeprefix('skin, ')}" for n, c in COVERS.items()))
     for b in bad:
         print("FAIL ", b)
     print("Verdict:", f"FAIL, {len(bad)} faults" if bad else "pass")
