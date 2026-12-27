@@ -164,13 +164,18 @@ def drawn_on(name):
     return (lambda d: f"{d.day} {d:%B %Y}")(date.fromisoformat(day))
 
 
+def called_(name, line):
+    """Its name on its page: a piece of the skin has the one of the parts list."""
+    return line["what it is"] if name.startswith("skin, ") else name
+
+
 def begin(name, what, called=None):
     page, line = Page(), line_of(name)
-    called = called or name
+    called = called or called_(name, line)
     y = page.text(EDGE, 9, called[0].upper() + called[1:], 19, weight="bold")
     page.text(PAGE[0] - EDGE, 10.5, what, 11, colour=GREY, across="right")
     page.said = [f"# {called[0].upper() + called[1:]}", f"{what[0].upper() + what[1:]}. [All sheets](README.md) · [the part as a STEP file](../../{cam.step_file(name).relative_to(solids.REPO).as_posix()})"]
-    if line["what it is"].lower() != name:
+    if line["what it is"].lower() not in (name, called.lower()):
         y = page.text(EDGE, y, line["what it is"], 10, PAGE[0] - 2 * EDGE)
         page.said.append(f"**{sentence(line['what it is'])}**")
     return page, line, y
@@ -274,7 +279,7 @@ def without():
         if its and cam.slug(its[0]) in pages:
             continue
         skin = any(f.startswith("skin/") for f in bom.drawn_as(line))
-        out.append((line["what it is"], "it has changed since its last check, and the check is still to be run" if its else SKIN if skin else
+        out.append((line["what it is"], SKIN if skin else "it has changed since its last check, and the check is still to be run" if its else
                     "not for the first arm" if line["state"] == "later" else "only an outline so far" if line["state"] == "only an outline" else None))
     return out
 
@@ -283,18 +288,18 @@ def first_page():
     """README.md of the pages: every made part, the milled ones in the order of docs/making.md."""
     pages, table_ = made(), (solids.REPO / "docs" / "making.md").read_text(encoding="utf-8").split("## Clampings")[1]
     place = {n: table_.lower().find(f"**{n.replace('holder ', 'tool holder, ') if n.startswith('holder ') else n},**") for n in described()}
-    groups = {"clampings": [], "turning": [], "printing": []}
+    groups = {"clampings": [], "turning": [], "printing": [], "skin": []}
     for name in sorted(described(), key=lambda n: (place[n] if described()[n][0] == "clampings" else 0, list(described()).index(n))):
         if row := pages.get(cam.slug(name), {}).get("row"):
-            groups[described()[name][0]].append(row)
+            groups["skin" if name.startswith("skin, ") else described()[name][0]].append(row)
     head = {"clampings": ("Milled", ["", "Part", "Where it goes", "Block", "Clampings", "Cutting"]), "turning": ("Turned and sawn", ["", "Part", "Where it goes", "Cut from", "Clampings"]),
-            "printing": ("Printed", ["", "Part", "Where it goes", "Height", "Support", "The checker"])}
+            "printing": ("Printed", ["", "Part", "Where it goes", "Height", "Support", "The checker"]), "skin": ("The printed skin", ["", "Piece", "Where it goes", "Height", "Support", "The checker"])}
     out = ["# How each part is made", "One page for each part we have made or print ourselves: from what it is cut, how it is held in each clamping, with which tools, and what is cut last; or how it lies on the "
            "printer's bed and what needs support. Each is a recommendation: how a part is cut stays the shop's business. What the milled parts have in common and what they taught is in [Making the milled parts](../making.md).",
            "The pages are written by [`CAD/sheet.py`](../../CAD/sheet.py) from the drawn parts, so nothing is changed here by hand. `python CAD/sheet.py current` tells which page is older than its part."]
     for kind, rows in groups.items():
         title, names = head[kind]
-        out += [f"## {title}", beside(names, *rows)]
+        out += [f"## {title}"] + ["Still being worked on, so a piece may change: each page is of the piece as drawn on the day it names."] * (kind == "skin") + [beside(names, *rows)] if rows else []
     if left := without():
         reasons = {}
         for part, why in left:
@@ -565,6 +570,10 @@ def printed(name):
     floor, high = min(lo @ up, hi @ up), abs((hi - lo) @ up)
     page, line, y = begin(name, "making sheet, printed")
     y = page.text(EDGE, y + .5, "How it lies on the bed, what hangs, and what the checker of the owner's rules for printed parts says.", 8.5, PAGE[0] - 2 * EDGE, GREY) + 3
+    if name.startswith("skin, "):
+        open_ = f"The skin is still being worked on: this is the piece as drawn on {drawn_on(name)}, and it may change."
+        page.said.append(open_)
+        y = page.text(EDGE, y - 2.5, open_, 8.5, PAGE[0] - 2 * EDGE, GREY) + 3
     # what hangs: a bridge carries itself; what is held at one end only gets support where the bed is below it, and where the part itself is, nothing
     bed, gaps, lost, posts, warm = 0.0, [], 0.0, [], np.zeros(len(tri), int)
     for patch in hanging(tri, up, printer["steepest"], printer["layer"]):
@@ -616,7 +625,7 @@ def printed(name):
     y = page.title(EDGE, top, "The print", half)
     base = [t for t in tri if ((t @ up) < floor + 1e-3).all()]
     foot = sum(np.linalg.norm(np.cross(t[1] - t[0], t[2] - t[0])) / 2 for t in base)
-    rows = [("Place", line["where it goes"]), ("Pieces", pieces(line)), ("Material", line["how"].split(", ")[-1]), ("Size", by(hi - lo)), ("Height", f"{high:.4g} mm, {round(high / printer['layer'])} layers of {printer['layer']} mm"),
+    rows = [("Place", line["where it goes"]), ("Pieces", pieces(line)), ("Material", line["how"].removeprefix("printed here, ")), ("Size", by(hi - lo)), ("Height", f"{high:.4g} mm, {round(high / printer['layer'])} layers of {printer['layer']} mm"),
             ("On the bed", f"{foot / 100:.1f} cm²"), ("Weighs", f"about {weighs(solids.volume(shape) / 1000 * ABS * FILL)}, without support"),
             ("Profile", f"{printer['walls']} walls, {printer['top_and_bottom']} layers above and below, {printer['infill']}")]
     left = page.pairs(EDGE, y, rows, half, 21)
@@ -640,7 +649,7 @@ def printed(name):
     verdict = next(s.split()[1] for s in checked["said"] if s.strip().startswith("VERDICT"))
     says = {"FAIL": "Fails: it would not come out as drawn.", "WARN": "Prints. Look at these on purpose:", "PASS": "Passes."}[verdict]
     page.said += ["## What the checker says", says]
-    page.row = [shots[0].replace("520", "140"), f"[{name[0].upper() + name[1:]}]({{slug}}.md)", line["where it goes"], f"{round(float(high), 1):g} mm", f"{bed:.0f} mm²" if bed else "none", {"FAIL": "fails", "WARN": "passes, with notes", "PASS": "passes"}[verdict]]
+    page.row = [shots[0].replace("520", "140"), f"[{(called := called_(name, line))[0].upper() + called[1:]}]({{slug}}.md)", line["where it goes"], f"{round(float(high), 1):g} mm", f"{bed:.0f} mm²" if bed else "none", {"FAIL": "fails", "WARN": "passes, with notes", "PASS": "passes"}[verdict]]
     listed = []
     y = page.text(EDGE, y, says, 10, colour=GREEN if verdict == "PASS" else RED if verdict == "FAIL" else DARK, weight="bold") + 1
     for said in checked["said"]:

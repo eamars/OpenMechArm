@@ -67,7 +67,21 @@ The pages are written by [`CAD/sheet.py`](../../CAD/sheet.py) from the drawn par
 | <img src="gripper-pinion-on-the-bed.png" alt="on the bed" width="140"> | [Gripper pinion](gripper-pinion.md) | on the gripper motor's output | 9.6 mm | none | passes, with notes |
 | <img src="gripper-jaw-on-the-bed.png" alt="on the bed" width="140"> | [Gripper jaw](gripper-jaw.md) | one on each carriage | 38 mm | 333 mm² | passes, with notes |
 
+## The printed skin
+
+Still being worked on, so a piece may change: each page is of the piece as drawn on the day it names.
+
+|  | Piece | Where it goes | Height | Support | The checker |
+| --- | --- | --- | --- | --- | --- |
+| <img src="skin-upper-arm-band-shoulder-end-on-the-bed.png" alt="on the bed" width="140"> | [Skin, upper arm: band, shoulder end](skin-upper-arm-band-shoulder-end.md) | round the upper arm's shoulder end, held by the frame's screws from inside | 28.4 mm | none | passes, with notes |
+| <img src="skin-upper-arm-band-elbow-end-on-the-bed.png" alt="on the bed" width="140"> | [Skin, upper arm: band, elbow end](skin-upper-arm-band-elbow-end.md) | round the upper arm's elbow end, held by the frame's screws from inside | 28.4 mm | none | passes, with notes |
+| <img src="skin-upper-arm-cap-on-the-bed.png" alt="on the bed" width="140"> | [Skin, upper arm: cap](skin-upper-arm-cap.md) | over the shoulder joint's end, three M3 x 10 into the frame | 42 mm | none | passes, with notes |
+| <img src="skin-upper-arm-body-on-the-bed.png" alt="on the bed" width="140"> | [Skin, upper arm: body](skin-upper-arm-body.md) | along the upper arm's outer side, four M3 x 10 into the frame; carries four light pieces | 204 mm | 173 mm² | passes, with notes |
+| <img src="skin-upper-arm-drum-on-the-bed.png" alt="on the bed" width="140"> | [Skin, upper arm: drum](skin-upper-arm-drum.md) | over the elbow joint's back, four M3 x 10 into the frame | 60 mm | none | passes, with notes |
+| <img src="skin-upper-arm-frame-shoulder-end-on-the-bed.png" alt="on the bed" width="140"> | [Skin, upper arm: frame, shoulder end](skin-upper-arm-frame-shoulder-end.md) | on the upper arm's rows of threads, three M3 x 10; four more go through it into the band | 22.6 mm | none | passes, with notes |
+| <img src="skin-upper-arm-frame-elbow-end-on-the-bed.png" alt="on the bed" width="140"> | [Skin, upper arm: frame, elbow end](skin-upper-arm-frame-elbow-end.md) | on the upper arm's rows of threads, three M3 x 10; six more go through it into the bands | 22.6 mm | none | passes, with notes |
+
 ## Without a page so far
 
 - **Clip for two lever terminals:** only an outline so far.
-- **21 pieces of the printed skin:** their pages are still to be made.
+- **14 pieces of the printed skin:** their pages are still to be made.

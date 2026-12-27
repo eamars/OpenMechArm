@@ -63,12 +63,13 @@ RELIEF = {(3.4, 2.5): "drill 3.4", (4.2, 2.5): "drill 4.2", (9.0, 6.8): "flat dr
 
 
 def slug(name):
-    return name.replace(" ", "-")
+    return name.replace(",", "").replace(" ", "-")
 
 
 def step_file(name):
     arm = tomllib.loads((solids.REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))
-    return HERE / (next(p["step"] for p in arm["part"] + arm["tool_part"] if p["name"] == name) + ".step")
+    skin = tomllib.loads((HERE / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]
+    return HERE / (next(p["step"] for p in arm["part"] + arm["tool_part"] + skin if p["name"] == name) + ".step")
 
 
 def unit(side):

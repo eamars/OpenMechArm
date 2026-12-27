@@ -343,6 +343,90 @@
   ],
   "of": "0f1318311e9812c92ee45a67a597fe7f"
  },
+ "skin-upper-arm-band-elbow-end": {
+  "name": "skin, upper arm, band, elbow end",
+  "row": [
+   "<img src=\"skin-upper-arm-band-elbow-end-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, upper arm: band, elbow end](skin-upper-arm-band-elbow-end.md)",
+   "round the upper arm's elbow end, held by the frame's screws from inside",
+   "28.4 mm",
+   "none",
+   "passes, with notes"
+  ],
+  "of": "93b349d7c7abaee8ff81538c1eeb98f9"
+ },
+ "skin-upper-arm-band-shoulder-end": {
+  "name": "skin, upper arm, band, shoulder end",
+  "row": [
+   "<img src=\"skin-upper-arm-band-shoulder-end-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, upper arm: band, shoulder end](skin-upper-arm-band-shoulder-end.md)",
+   "round the upper arm's shoulder end, held by the frame's screws from inside",
+   "28.4 mm",
+   "none",
+   "passes, with notes"
+  ],
+  "of": "af95734ccbeb92c3e6986149b9af909c"
+ },
+ "skin-upper-arm-body": {
+  "name": "skin, upper arm, body",
+  "row": [
+   "<img src=\"skin-upper-arm-body-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, upper arm: body](skin-upper-arm-body.md)",
+   "along the upper arm's outer side, four M3 x 10 into the frame; carries four light pieces",
+   "204 mm",
+   "173 mm²",
+   "passes, with notes"
+  ],
+  "of": "0336e2a8073afd3b4e14f67b6c77e3d8"
+ },
+ "skin-upper-arm-cap": {
+  "name": "skin, upper arm, cap",
+  "row": [
+   "<img src=\"skin-upper-arm-cap-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, upper arm: cap](skin-upper-arm-cap.md)",
+   "over the shoulder joint's end, three M3 x 10 into the frame",
+   "42 mm",
+   "none",
+   "passes, with notes"
+  ],
+  "of": "5677235d06424a03550c6be80f71e405"
+ },
+ "skin-upper-arm-drum": {
+  "name": "skin, upper arm, drum",
+  "row": [
+   "<img src=\"skin-upper-arm-drum-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, upper arm: drum](skin-upper-arm-drum.md)",
+   "over the elbow joint's back, four M3 x 10 into the frame",
+   "60 mm",
+   "none",
+   "passes, with notes"
+  ],
+  "of": "01538d1bbcfe04113e20a5579e9a42b3"
+ },
+ "skin-upper-arm-frame-elbow-end": {
+  "name": "skin, upper arm, frame, elbow end",
+  "row": [
+   "<img src=\"skin-upper-arm-frame-elbow-end-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, upper arm: frame, elbow end](skin-upper-arm-frame-elbow-end.md)",
+   "on the upper arm's rows of threads, three M3 x 10; six more go through it into the bands",
+   "22.6 mm",
+   "none",
+   "passes, with notes"
+  ],
+  "of": "fc2daf4412af7df1b755e385097124e7"
+ },
+ "skin-upper-arm-frame-shoulder-end": {
+  "name": "skin, upper arm, frame, shoulder end",
+  "row": [
+   "<img src=\"skin-upper-arm-frame-shoulder-end-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, upper arm: frame, shoulder end](skin-upper-arm-frame-shoulder-end.md)",
+   "on the upper arm's rows of threads, three M3 x 10; four more go through it into the band",
+   "22.6 mm",
+   "none",
+   "passes, with notes"
+  ],
+  "of": "0530673d645af7fa73ebb45c214c9a5c"
+ },
  "switch-bridge": {
   "name": "switch bridge",
   "row": [

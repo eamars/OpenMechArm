@@ -59,7 +59,7 @@ function onCyclePoint(x, y, z) {
 
 
 def slug(name):
-    return name.replace(" ", "-")
+    return name.replace(",", "").replace(" ", "-")
 
 
 def unit(side):
@@ -457,7 +457,8 @@ def prints(name, log):
     here, began = Path(__file__).resolve().parent, time.time()
     parts = [p for p in tomllib.loads((here / "printing.toml").read_text(encoding="utf-8")).values() if "name" in p]
     arm = tomllib.loads((OUT.parents[1] / "arm" / "arm.toml").read_text(encoding="utf-8"))
-    files = {p["name"]: here / (p["step"] + ".step") for p in arm["part"] + arm["tool_part"]}
+    skin = tomllib.loads((here / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]
+    files = {p["name"]: here / (p["step"] + ".step") for p in arm["part"] + arm["tool_part"] + skin}
     root, app = F.Design.cast(document(name).products.itemByProductType("DesignProductType")).rootComponent, C.Application.get()
     for part in parts:
         file, kept = files[part["name"]], OUT / slug(part["name"]) / "print.json"

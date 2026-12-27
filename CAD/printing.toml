@@ -115,3 +115,89 @@ up = "+z"
 [gripper-jaw]
 name = "gripper jaw"
 up = "-x"
+
+# The skin's pieces, in the arm's own frame. Which way each lies: docs/skin.md, "Printed", and its line in BOM.csv
+
+[skin-upper-arm-band-shoulder-end]
+name = "skin, upper arm, band, shoulder end"
+up = "+y"
+
+[skin-upper-arm-band-elbow-end]
+name = "skin, upper arm, band, elbow end"
+up = "+y"
+
+[skin-upper-arm-cap]
+name = "skin, upper arm, cap"
+up = "-y"
+
+[skin-upper-arm-body]
+name = "skin, upper arm, body"
+up = "+x"
+
+[skin-upper-arm-drum]
+name = "skin, upper arm, drum"
+up = "-y"
+
+[skin-upper-arm-frame-shoulder-end]
+name = "skin, upper arm, frame, shoulder end"
+up = "+y"
+
+[skin-upper-arm-frame-elbow-end]
+name = "skin, upper arm, frame, elbow end"
+up = "+y"
+
+[skin-forearm-front]
+name = "skin, forearm, front"
+up = "-y"
+
+[skin-forearm-back]
+name = "skin, forearm, back"
+up = "+y"
+
+[skin-forearm-rim-upper]
+name = "skin, forearm, rim, upper"
+up = "+y"
+
+[skin-forearm-rim-lower]
+name = "skin, forearm, rim, lower"
+up = "+y"
+
+[skin-forearm-frame-upper]
+name = "skin, forearm, frame, upper"
+up = "-z"
+
+[skin-forearm-frame-lower]
+name = "skin, forearm, frame, lower"
+up = "+z"
+
+[skin-wrist-1-body]
+name = "skin, wrist 1, body"
+up = "+y"
+
+[skin-wrist-1-cap]
+name = "skin, wrist 1, cap"
+up = "+y"
+
+[skin-wrist-1-seam]
+name = "skin, wrist 1, seam"
+up = "+y"
+
+[skin-wrist-2-shell]
+name = "skin, wrist 2, shell"
+up = "-y"
+
+[skin-shoulder-body]
+name = "skin, shoulder, body"
+up = "+y"
+
+[skin-base-front]
+name = "skin, base, front"
+up = "-z"
+
+[skin-base-back]
+name = "skin, base, back"
+up = "-z"
+
+[skin-base-corner]
+name = "skin, base, corner"
+up = "-z"
