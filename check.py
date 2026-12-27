@@ -71,8 +71,8 @@ CHECKS = [
 
 # Four threads for the equation solver of the strength sums. Left alone it takes one for every core in each of them, while up to seven checks run side by side, and they wait for each other: the
 # posts take 76 s with four and 145 with all. The verdicts are the same. It saves no memory, 19 GB either way for the posts. A check that is started by hand does not get this setting
-# With starts() no check asks Windows what machine this is, of which programs die when it is as full as this makes it: arm/start/sitecustomize.py
-ENVIRONMENT = starts({**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONFAULTHANDLER": "1", "MKL_NUM_THREADS": "4"})
+# With starts() no check asks Windows what machine this is, of which programs die when it is as full as this makes it, and one that dies says where it stood: arm/workers.py
+ENVIRONMENT = starts({**os.environ, "PYTHONIOENCODING": "utf-8", "MKL_NUM_THREADS": "4"})
 LEFT = []                                                       # (time, GB) while the checks run
 
 

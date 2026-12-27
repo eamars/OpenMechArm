@@ -17,11 +17,15 @@ reserves 0.03 GB. The script that starts them keeps the threads it has: numpy an
 Nor does a worker ask Windows' WMI service what machine this is. Python does that by itself as numpy, scipy or mujoco are loaded, and on a full machine it ended some of them without a word.
 What stops it is a file that Python looks for as it starts, arm/start/sitecustomize.py, which also says how such a program dies. A script that is started by hand, and not by check.py, still asks
 once itself; those in sim/ that run through traced.py do not.
+
+A worker that dies says where it stood, by Python's own fault handler, and side_by_side() says how it ended: some ends pass that handler by. Python itself says only that a process "was terminated abruptly".
 """
 
 from __future__ import annotations
 
 import ast
+import faulthandler
+import multiprocessing
 import os
 import platform
 import subprocess
@@ -35,7 +39,8 @@ STARTS = {"concurrent.futures": {"ProcessPoolExecutor"}, "concurrent.futures.pro
 
 
 def starts(env):
-    """This environment, and with it what keeps a program from asking."""
+    """This environment, and with it what keeps a program from asking, and lets it say where it stood if it dies."""
+    env.setdefault("PYTHONFAULTHANDLER", "1")
     path = env.get("PYTHONPATH", "").split(os.pathsep)
     if str(START) not in path:
         env["PYTHONPATH"] = os.pathsep.join([str(START), *filter(None, path)])
@@ -47,15 +52,36 @@ def asks(_=None):
     return getattr(platform, "_wmi_query", asks).__module__ == "platform"
 
 
+class Worker(multiprocessing.get_context("spawn").Process):
+    dropped = False
+
+    def terminate(self):                                        # when one of them is gone, Python calls this for all
+        if self.exitcode is None:
+            super().terminate()
+        elif self.exitcode and not self.dropped:
+            print(f"a program that worked beside others is gone: exit code 0x{self.exitcode & 0xFFFFFFFF:08X}. Where it stood is said above, if Python saw it", file=sys.stderr, flush=True)
+        self.dropped = True                                     # it calls twice
+
+
+class Side(type(multiprocessing.get_context("spawn"))):
+    Process = Worker
+
+
+def silent(_=None):
+    """Whether this program would die without a word."""
+    return not faulthandler.is_enabled()
+
+
 def side_by_side(count, **more):
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")          # a worker gets what stands here as it starts
     starts(os.environ)
-    return ProcessPoolExecutor(count, **more)
+    return ProcessPoolExecutor(count, **{"mp_context": Side(), **more})
 
 
 def enough(pool):
     """For a search that has found what it wants: what the others are still doing is dropped, not waited for."""
     for p in list((pool._processes or {}).values()):
+        p.dropped = True
         p.kill()
     pool.shutdown(wait=True, cancel_futures=True)
 
@@ -83,12 +109,16 @@ def main() -> int:
     for f, lines in bad.items():
         print(f"FAIL  {f}, line {', '.join(map(str, lines))}: starts programs side by side without side_by_side() from arm/workers.py")
     from check import ENVIRONMENT                               # at the root
+    worker, check = "a worker of side_by_side()", "a check that check.py starts"
     with side_by_side(1) as pool:
-        still = [name for name, does in (("a worker of side_by_side()", pool.submit(asks).result()), ("a check that check.py starts", str(START) not in ENVIRONMENT.get("PYTHONPATH", "").split(os.pathsep)))
-                 if does]
+        still = [name for name, does in ((worker, pool.submit(asks).result()), (check, str(START) not in ENVIRONMENT.get("PYTHONPATH", "").split(os.pathsep))) if does]
+        mute = [name for name, does in ((worker, pool.submit(silent).result()), (check, not ENVIRONMENT.get("PYTHONFAULTHANDLER"))) if does]
     for name in still:
         print(f"FAIL  {name} still asks Windows what machine this is, of which programs die on a full machine: arm/start/sitecustomize.py does not reach it")
-    print(f"Verdict: {'FAIL' if bad or still else 'pass'}: {len(bad)} of {len(scripts)} scripts start programs their own way{'' if still else ', and none that is started asks Windows what machine this is'}")
+    for name in mute:
+        print(f"FAIL  {name} would die without saying where it stood: starts() does not reach it")
+    still += mute
+    print(f"Verdict: {'FAIL' if bad or still else 'pass'}: {len(bad)} of {len(scripts)} scripts start programs their own way{'' if still else ', and none that is started asks Windows what machine this is or dies without a word'}")
     return 1 if bad or still else 0
 
 
