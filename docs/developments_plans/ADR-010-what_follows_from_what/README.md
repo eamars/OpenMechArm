@@ -1,6 +1,6 @@
 # ADR-010: what follows from a design, and how it follows by itself
 
-**Status:** open. Options with a recommendation; nothing is built.
+**Status:** decided (master coordinator, 2026-12-28): our own records, pictures with 256 colours, and each area makes its own things again. Who does it for all before a push is asked of the owner. Nothing is built yet.
 **Closed when** a part names all that follows from it, one command brings what can follow, and a change planted in one part is found in each kind of made thing.
 
 **What started it (owner, 2026-12-28):** "when one design is changed, I want agents to be able to track its downstream items, update the artifacts automatically if possible."
@@ -33,11 +33,49 @@ Python tells a program of every file that is opened. So a small program runs the
 - **It cannot get out of date:** a script that begins to read another file has itself changed, and it is in its own record.
 - **It is too careful by itself.** Of the last 150 commits, 26 and 24 touched something that the two scripts had read, but only 5 a STEP file. Most would have been false alarms. Two things mend that. Where an area has its own finer mark, that one counts. Otherwise the picture is made again, 12 to 21 seconds, and when it looks the same, the old one stays and only the note is renewed.
 
+## What an agent types, and what it reads back
+
+Before it changes a part, a board or a cable, by the name everybody uses: `python behind.py "wrist bracket 2"`. How it is to read, a sketch with things and commands that exist today:
+
+```
+wrist bracket 2, drawn from CAD/dims.py and its script. When it changes, this follows:
+
+by itself, or with python behind.py make
+  its STEP file                              python CAD/trials/trials.py draw
+  its shape in the simulator                 taken in when the simulator next starts
+  the assembly manual, pages that show it    python CAD/manual.py page
+
+in Fusion, one session at a time
+  its place in the arm's model               python CAD/assembly/write_model.py, then CAD/bought/bought_fusion.py
+  its tool paths, four clampings             python CAD/cam.py plan "wrist bracket 2", CAD/cam_fusion.py, python CAD/cam.py check "wrist bracket 2"
+  then its page for the shop                 python CAD/sheet.py "wrist bracket 2"
+
+wants a look
+  the cables through J5 and J6               python Hardware/cables/lay.py
+  pages to read again                        docs/mechanics.md, docs/skin.md
+```
+
+Without a name it says what is behind, as today.
+
+## What cannot follow by a command, and why
+
+| What | Why not |
+|---|---|
+| The arm's model in Fusion, the films, the pictures of the tool change | Fusion draws them. It is one program for all sessions, and has to be taken and given back; a film takes it for an hour and more |
+| Tool paths, and what comes after them: the simulated cut, the part's page for the shop | only Fusion makes the paths. How a changed part is held and cut is a judgement besides |
+| The verdict on a printed part | its checker runs in Fusion |
+| Cables whose way has changed | the script lays them, but does not always lay them well: electronics looks |
+| A board, when a plug or a hole has to move | its tracks are a design of their own |
+| Whether a picture that changed is still a good one | a part may have moved in front of what the picture is to show |
+| Sentences and the figures in them | see "The figures in the pages" |
+
+**By a command, without a look:** the STEP files of our own parts, the simulator's shapes, the parts list's check, and every page and picture that came out the same to the eye. **By a command, then a look at what changed:** the assembly manual and the pages' pictures that Python draws.
+
 ## 1. Where the links come from
 
 | | What it gives | What it costs |
 |---|---|---|
-| **A. Our own records, noted while the scripts run** (recommended) | nothing is kept by hand; the seven records there are stay in use; both ways can be asked | a small program of our own; the scripts that run inside Fusion need a line each to say what they wrote |
+| **A. Our own records, noted while the scripts run** (taken) | nothing is kept by hand; the seven records there are stay in use; both ways can be asked | a small program of our own; the scripts that run inside Fusion need a line each to say what they wrote |
 | B. [doit](https://pydoit.org/dependencies.html), a tool in Python for such work | the right order, and only what has changed is run | what each thing is made from is written down for each, some 90 times by hand, or taken from A's records after all. It knows nothing of Fusion or of a picture that wants a look |
 | C. [DVC](https://dvc.org/doc/user-guide/pipelines/defining-pipelines), made for data and models | the same, and it can keep large files outside git | the same lists by hand; a store of its own beside git, and the pages on GitHub show no picture that lies there |
 
@@ -60,14 +98,14 @@ Git's store holds 461 MB. 217 of them are the assembly manual's pictures: 826 ve
 
 | | What it gives | What it costs |
 |---|---|---|
-| **a. PNG with 256 colours** (recommended) | 37 % of the weight; the names stay, and every page shows them as before | one line where the manual's pictures are written, which is making's |
+| **a. PNG with 256 colours** (taken) | 37 % of the weight; the names stay, and every page shows them as before | one line where the manual's pictures are written, which is making's |
 | b. As it is | nothing to do | some 27 MB each time |
 | c. [Git LFS](https://docs.github.com/billing/managing-billing-for-git-large-file-storage/about-billing-for-git-large-file-storage) | git's store stays small | a program that everybody who copies the repo has to have; GitHub gives 10 GB of downloads a month, then the pictures are blocked until the next |
 | d. Pictures outside git, put up with each version | git's store stays small | between two versions the manual has none, or the wrong ones |
 
 With it stays the rule there is: the manual is made again once before a push, not in between. What lies in the store already stays; to take it out would write the whole history anew.
 
-## The order of building, if A is taken
+## The order of building
 
 1. The program that notes, and the pictures that Python makes. A picture without a note fails the check.
 2. The question forward, for a part, a board or a cable.
@@ -76,9 +114,3 @@ With it stays the rule there is: the manual is made again once before a push, no
 5. "Read again" for the pages.
 
 Last, the proof: one part, one board and one cable are changed in a copy, and each kind of made thing says so.
-
-## To decide
-
-1. Our own records (A), or one of the tools?
-2. The pictures with 256 colours?
-3. Does each area run `make` for its own things, and the master coordinator for all before a push?
