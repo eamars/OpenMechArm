@@ -48,6 +48,8 @@ PRESS = 0.2                     # mm the flange goes further than that, so that 
 CLEARS = 50.0                   # mm/s up from a tool that was let go, until the flange is as high over it as the tool is long: should it hang on after all, it comes off beside its holder
 SOON, POWER = 0.5, 3.0          # s until the board has seen what has changed at the mount; until a tool has its 24 V and has said who it is
 FEELS_END = 0.15                # degrees the flange goes on when the ring stands at its end, until J6 has felt that. In the simulator; to be measured
+SINKS = 40.0                    # mm the arm may sink in front of a holder when the 48 V go as a tool slides in or out: up to 32 in the simulator, where the joints have no friction
+OUT = 4.0                       # mm out of its place, and a tool is no longer in its recess, nor the lock ring between the holder's studs: holder and sinking arm bring it up to 3 there
 TURNS = MOVE["drop"] + BESIDE   # mm over a tool's place in its holder: up to here J6 turns the lock ring, wherever the holder stands. An arm that stands higher has not turned it there
 FITTED = {"hotend": ("hotend",), "gripper": ("gripper",), "touch probe": ("touch probe",)}      # what the arm carries with it, for the torques
 
@@ -363,12 +365,16 @@ class Change(Steps):
             return f"something is in the way {high + WIRE:.0f} mm over the {self.wants}'s place, and no tool is felt. Perhaps the arm's own lock ring is shut"
         if abs(high) > BESIDE:
             return f"the {self.wants} is felt {abs(high):.0f} mm too {'high' if high > 0 else 'low'}: it lies askew, or its holder has moved"
+        yield from self._press()
+        return ""
+
+    def _press(self):
+        """The flange onto the tool under it, so that the balls lie in their seats before J6 turns."""
         yield from self._go(Motion(self._stands(), 0).line([0, 0, self._sits - PRESS - height(self._stands())], FEELS))
         # the seats have drawn the flange to where the holder really stands, and the arm leans against them: it takes over where it is, and keeps its height
         pose = ARM.fk(np.radians(self._is_at()))
         pose[2, 3] = height(self._stands())
         yield from self._go(Motion(self._stands(), 0).joints(np.degrees(tool_change.solve(pose, np.radians(self._stands())))))
-        return ""
 
     def _out(self, tool):
         """Away from the holder with the tool on, from wherever it is on its way in or out."""
@@ -425,7 +431,7 @@ def holder_at(face):
     """The tool in or over whose holder the tool face is, or None."""
     beside = {tool: np.hypot(*(face - tool_change.held(tool)[:3, 3])[:2]) for tool in TOOLS[1:]}
     tool = min(beside, key=beside.get)
-    return tool if beside[tool] < MOVE["draw"] + 10.0 and -5.0 < face[2] - tool_change.held(tool)[2, 3] < MOVE["above"] + 5.0 else None
+    return tool if beside[tool] < MOVE["draw"] + 10.0 and -SINKS < face[2] - tool_change.held(tool)[2, 3] < MOVE["above"] + 5.0 else None
 
 
 class LeadOut(Change):
@@ -450,6 +456,13 @@ class LeadOut(Change):
             raise Stuck(f"the {self.name} is on, and the arm stands at the {tool}'s holder. Somebody has to look")
         if not firm and self.state not in ("none", "loose", "doubt"):
             raise Stuck(self.link.tool_words)
+        into, away = tool_change.into(TOOLS.index(tool)), tool_change.held(tool)[:3, 3] - ARM.fk(np.radians(self._stands()))[:3, 3]
+        out, deep = into @ away, away[2]
+        if out > OUT:                                           # J6 can turn no ring here
+            if not firm:                                        # a lever end of the ring may have caught on the holder's edge as the arm fell on it, and been pushed half open
+                raise Stuck("the arm stands at no tool's holder" if self.state == "none" else f"{self.link.tool_words}. The arm stands in front of the {tool}'s holder, where it cannot turn its lock ring. Somebody has to hold the tool and take it off")
+            yield from self._from_in_front(tool, out, deep)
+            return
         if not firm:
             yield from self._ask("at holder", 1)
             yield from self._plan_for(None)
@@ -457,7 +470,7 @@ class LeadOut(Change):
             if high < TURNS and (abs(turned - TURN) > 0.5 or high > MOVE["drop"] / 2):       # J6 was turning the ring, or is about to, and the last degree may be missing. Either way of the
                 self.says = f"opening the {tool}'s lock ring"                               # ring lets the arm out, and a tool belongs in its holder
                 yield from self._let_be()
-                yield from self._to(0.0)
+                yield from self._to_its_place(tool)
                 firm = bool((yield from self._lock(1, tool, began=shut)))
         if not firm:
             yield from self._leave(tool)
@@ -474,14 +487,43 @@ class LeadOut(Change):
         elif abs(turned) > 0.3:
             yield from self._free(shut, -1)
         yield from self._out(tool)
+        self._came_along(tool)
+
+    def _came_along(self, tool):
         self.came = f"the {tool} came along, and is firmly on" if self.link.locked == tool else \
             f"the {tool} came along. Nobody has felt whether its lock is shut to its end: have the arm change to the {tool} before it works with it"
+
+    def _from_in_front(self, tool, out, deep):
+        """The arm stopped as the tool slid in or was drawn out. Without its 48 V it may have sunk in front of the holder, or onto its edge: then it goes away from it first, as low as it
+        hangs, and only then up. Else up first, over the recess's wall. out, deep = mm the tool is out of its place, and below it."""
+        self.says = f"drawing the {tool} away from its holder"
+        into, before = tool_change.into(TOOLS.index(tool)), tool_change.held(tool)
+        before[:3, 3] += [0, 0, MOVE["lift"]] - MOVE["draw"] * into
+        yield from self._plan_for(tool)
+        way = Motion(self._stands(), TOOLS.index(tool))
+        if deep < BESIDE + PRESS:
+            way.line([0, 0, deep + MOVE["lift"]], MOVE["seat"])
+        yield from self._go(way.line(-max(MOVE["draw"] - out, 0.0) * into, MOVE["slide"]))
+        yield from self._go(Motion(self._stands(), TOOLS.index(tool)).joints(np.degrees(tool_change.solve(before))))
+        yield from self._power(tool)
+        yield from self._to_rest(tool, True)
+        self._came_along(tool)
 
     def _let_be(self):
         """J6 lets go of what it pressed against as the arm was stopped, or it would feel an end at once."""
         behind = self._is_at()[J6] - self._stands()[J6]
         if abs(behind) > 0.2:
             yield from self._ease(self._is_at()[J6] + np.sign(behind) * PLAY)
+
+    def _to_its_place(self, tool):
+        """An arm that lost its power has sunk, and lies on the tool a millimetre beside its place and a degree askew: tenths of a millimetre decide then whether the balls find their
+        seats, or J6 turns the flange and leaves the tool behind. So it goes there from the side as well, level, and presses them in as when it takes a tool. J6 stays turned as it is."""
+        yield from self._ask("lock torque", 0)
+        there = np.degrees(tool_change.solve(tool_change.held(tool)))
+        there[J6] = self._stands()[J6]
+        yield from self._go(Motion(self._stands(), 0).joints(there))
+        yield from self._press()
+        yield from self._ask("lock torque", 1)
 
     def _press_shut(self, tool, shut):
         """The switch says that the tool is on. J6 presses its ring to its end, wherever it stands, and if that does not come, the tool is left in its holder. Whether it is on, and

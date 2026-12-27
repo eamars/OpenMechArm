@@ -765,11 +765,11 @@ def asked_by_hand(there, hand=None):
     return asks
 
 
-def power_dies(*cases):
+def power_dies(*cases, off=(0.0, 0.0, 0.0)):
     """The 48 V are gone from one moment to the next, as when the supply dies: nothing brakes, and the arm sinks until its brakes hold. Led out afterwards it leaves the tool in its holder,
-    or, where its ring does not open to its end, brings it along with the ring felt shut."""
+    or, where its ring does not open to its end, brings it along with the ring felt shut. A tool that was sliding in or out comes along too, with a word that nobody has felt its ring."""
     for on, says, after in cases:
-        there = ready("hotend", on=on)
+        there, slides = ready("hotend", on=on, off=off), says in ("putting the hotend into its holder", "taking the hotend out of its holder")
         its, seen, since = changes.Change(there.board.link, None if on else "hotend"), Seen(there), None
         while since is None or there.arm.clock.now - since < after:
             its.tick()
@@ -785,9 +785,9 @@ def power_dies(*cases):
         there.arm.clock.run(2.5)
         asks = asked_by_hand(there)
         went = asks("set up") or asks("switch on") or asks("lead out")
-        well = seated(there) and at_rest(there) and there.board.link.locked == "hotend" if there.locked else left_there(there)
+        well = seated(there) and at_rest(there) and (there.board.link.tool["state"] == "on" if slides else there.board.link.locked == "hotend") if there.locked else left_there(there)
         say(not went and stays and well and press < MOST and seen.studs < AT_STUDS,
-            f"the 48 V die {after} s into {says} (its ring at {-ring:.0f} of 30 degrees): the arm comes to stand {abs(sank):.0f} mm {'lower' if sank > 0 else 'higher'} and presses with {press:.0f} N at most, the ring stays where it is; led out {'with it, its ring felt shut' if there.locked else 'without it'}{'; ' + went if went else ''}")
+            f"the 48 V die {after} s into {says} (its ring at {-ring:.0f} of 30 degrees): the arm comes to stand {abs(sank):.0f} mm {'lower' if sank > 0 else 'higher'} and presses with {press:.0f} N at most, the ring stays where it is; led out {'without it' if not there.locked else 'with it, and nobody has felt its ring' if slides else 'with it, its ring felt shut'}{'; ' + went if went else ''}")
 
 
 def power_dies_taking():
@@ -796,6 +796,16 @@ def power_dies_taking():
 
 def power_dies_putting_back():
     power_dies((True, "opening the hotend's lock ring", 2.35))
+
+
+def power_dies_beside():
+    """The holder stands beside its place, and the arm sinks onto the tool a millimetre off and a degree askew. Pressing the ring from there, one time in twelve it did not come out."""
+    power_dies((False, "going down onto the hotend", 1.6), (False, "going down onto the hotend", 1.9), off=(0.7, 0.7, 0.5))
+
+
+def power_dies_sliding():
+    """The arm sinks in front of the holder, lower than a tool can lie, or into the recess's open side, where J6 cannot turn the ring."""
+    power_dies((True, "putting the hotend into its holder", 1.2), (True, "putting the hotend into its holder", 1.8), (False, "taking the hotend out of its holder", 2.0))
 
 
 def power_fails():
@@ -1056,7 +1066,7 @@ def until_done(there, most=20.0):
 
 CHECKS = [straight, off_sideways, off_and_turned, off_and_too_low, up_to_the_studs, ring_jams, shut_means_latched, reads_the_switch, set_blindly, slips_later, only_the_band, heads_on_the_edge, jams_at_a_turned_holder, shuts_at_any_holder, leads_out_only_shut, leads_out_without_it, on_and_in_its_seats, on_and_on_the_edge, on_and_on_the_edge_said_right, felt_once_is_enough, trusts_the_switch, stays_jammed, ring_not_quite_open, caught_head, ends_hardly_short, caught_and_stopped, caught_and_jammed, takes_any_end, no_end, nobody_in, something_in_the_way, ring_half_shut, lever_on_a_stud, too_far_off, knocked_as_it_waits, chip_in_the_recess, another_lies_there, wrong_tool, hangs_on, switch_sticks, switch_never_shuts, too_hot, no_power, cut_off, stopped_on_the_way,
           led_out_taking, led_out_putting_back, out_from_each_degree_straight, out_from_each_degree_turned, out_from_each_degree_turned_back, out_from_each_degree_at_the_probe, out_with_no_tool_seated, out_when_the_tool_vanished,
-          trusts_where_the_switch_is, power_dies_taking, power_dies_putting_back, power_fails, board_at_a_holder, not_a_holder, ends_at_the_probe]
+          trusts_where_the_switch_is, power_dies_taking, power_dies_putting_back, power_dies_beside, power_dies_sliding, power_fails, board_at_a_holder, not_a_holder, ends_at_the_probe]
 
 
 def found(k):
