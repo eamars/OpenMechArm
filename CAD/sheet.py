@@ -1,6 +1,9 @@
 """A making sheet for each made part: one page that says how it is best made, with pictures of the part as it is drawn.
 
-  python CAD/sheet.py "forearm end wall"      writes out/making/sheets/forearm-end-wall.pdf, and the same page as a picture (.png)
+  python CAD/sheet.py                         every part. It takes some ten minutes
+  python CAD/sheet.py "forearm end wall"      one part: its page docs/making-sheets/forearm-end-wall.md with its pictures, and the first page there, README.md;
+                                              the same on one sheet for the shop in out/making/sheets, as .pdf and .png
+  python CAD/sheet.py current                 which pages are older than their part, and which made part has none and no reason for it. Some seconds
 
 Milled: from what block, how it is held in each clamping, with which tools, what is cut last and what that has to be true to. From CAD/clampings.toml, the simulated
 cut (CAD/cam.py check) and docs/making.md, "For the shop drawings".
@@ -9,12 +12,14 @@ owner's skill design-for-3dp, which runs in Fusion (CAD/cam_fusion.py, "print").
 
 Turned, and the sawn strip: from what bar, how it is held and what is cut then (CAD/turning.toml), and its sizes, measured on a cut through it.
 
-Nothing is typed here. A part whose simulated cut or whose check in Fusion is not of the part as drawn now gets no sheet, and its old one is taken away.
+Nothing is typed here. A part whose simulated cut or whose check in Fusion is not of the part as drawn now gets no sheet, and its old one in out/ is taken away. Its page
+in docs stays, and `current` calls it older than its part: the simulated cuts are not in git, so that a fresh copy of the repository could not write it again.
 """
 
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import re
 import subprocess
@@ -40,6 +45,8 @@ sys.path.insert(0, str(solids.REPO / "arm"))
 import bom
 
 SHEETS = cam.OUT / "sheets"
+DOCS = solids.REPO / "docs" / "making-sheets"
+MADE = DOCS / "made.json"                               # of each page: the part, its row on the first page, and what it was made from
 DENSITY = {"6061": 2.70, "steel": 7.85}                 # g/cm3
 ABS, FILL = 1.05, .8                                    # g/cm3, and what is left of a solid print at the owner's walls and infill (assumed)
 NUMBER = ["one", "two", "three", "four"]
@@ -59,6 +66,7 @@ class Page:
         self.axes.set(xlim=(0, PAGE[0]), ylim=(PAGE[1], 0))
         self.axes.axis("off")
         self.pen = self.figure.canvas.get_renderer()
+        self.cuts, self.said, self.row = {}, [], ""         # for the page in docs: its pictures, as places on this one; its words; its row on the first page
 
     def wide(self, words, size, weight="normal"):
         t = self.axes.text(0, 0, words, fontsize=size, fontweight=weight)
@@ -100,6 +108,11 @@ class Page:
         self.axes.imshow(image, extent=(x, x + w, y + h, y), aspect="auto", interpolation="lanczos", zorder=0)
         self.axes.set(xlim=(0, PAGE[0]), ylim=(PAGE[1], 0))
         return lambda p: (x + k * p[0], y + k * p[1])
+
+    def cut(self, what, x, y, wide, high, shown=None):
+        """This place of the page is a picture of the page in docs. Returns it as it stands there, `shown` pixels wide."""
+        self.cuts[what] = (x, y, wide, high)
+        return f'<img src="{{slug}}-{what}.png" alt="{what.replace("-", " ")}"{f' width="{shown}"' if shown else ""}>'
 
     def key(self, x, y, colours):
         for colour, words in colours:
@@ -156,8 +169,10 @@ def begin(name, what, called=None):
     called = called or name
     y = page.text(EDGE, 9, called[0].upper() + called[1:], 19, weight="bold")
     page.text(PAGE[0] - EDGE, 10.5, what, 11, colour=GREY, across="right")
+    page.said = [f"# {called[0].upper() + called[1:]}", f"{what[0].upper() + what[1:]}. [All sheets](README.md) · [the part as a STEP file](../../{cam.step_file(name).relative_to(solids.REPO).as_posix()})"]
     if line["what it is"].lower() != name:
         y = page.text(EDGE, y, line["what it is"], 10, PAGE[0] - 2 * EDGE)
+        page.said.append(f"**{sentence(line['what it is'])}**")
     return page, line, y
 
 
@@ -166,8 +181,139 @@ def finish(page, name, words):
     SHEETS.mkdir(parents=True, exist_ok=True)
     for kind in ("pdf", "png"):
         page.figure.savefig(SHEETS / f"{cam.slug(name)}.{kind}", dpi=200)
+    publish(page, name, f"{words} The part as drawn on {drawn_on(name)}.")
     plt.close(page.figure)
     print(f"{name}: {(SHEETS / cam.slug(name)).relative_to(solids.REPO)}.pdf")
+
+
+# ---------------------------------------------------------------- the pages in docs
+
+def cell(words):
+    return words.replace("|", "\\|").replace("\n", " ")
+
+
+def facts(rows):
+    return "\n".join(["| | |", "| --- | --- |", *(f"| {name} | {cell(words)} |" for name, words, *_ in rows)])
+
+
+def beside(titles, *rows):
+    """A table with a column for each title."""
+    line = lambda cells: "| " + " | ".join(cell(c) for c in cells) + " |"
+    return "\n".join([line(titles), line(["---"] * len(titles)), *map(line, rows)])
+
+
+def alike(titles, *rows):
+    """The same with columns of one width, whatever stands in them: so their pictures come out equally large."""
+    row = lambda tag, cells: "<tr>" + "".join(f'<{tag} width="{100 // len(titles)}%" valign="top">{c}</{tag}>' for c in cells) + "</tr>"
+    return "\n".join(["<table>", row("th", titles), *(row("td", r) for r in rows), "</table>"])
+
+
+def made():
+    return json.loads(MADE.read_text(encoding="utf-8")) if MADE.is_file() else {}
+
+
+@lru_cache
+def described():
+    """{part: (how it is made, what its file in CAD says of it)}"""
+    out = {}
+    for kind in ("clampings", "turning", "printing"):
+        text = tomllib.loads((solids.CAD / f"{kind}.toml").read_text(encoding="utf-8"))
+        out |= {p["name"]: (kind, [p, text.get("printer")]) for p in text.values() if "name" in p}
+    return out
+
+
+def source(name):
+    """What a part's page is made from, as far as git has it."""
+    kind, how = described()[name]
+    line = line_of(name)
+    said = [how, [line[k] for k in ("what it is", "where it goes", "on the arm", "to buy", "how", "state", "note")]]
+    if kind == "clampings":
+        said += [machining.REASONS.get(name), for_the_drawing(name)]
+    return hashlib.md5(cam.step_file(name).read_bytes() + json.dumps(said, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+
+
+def publish(page, name, foot):
+    """The page in docs: the words as text, the pictures cut out of the sheet."""
+    from PIL import Image
+    DOCS.mkdir(parents=True, exist_ok=True)
+    slug, shot, k = cam.slug(name), io.BytesIO(), 300 / 25.4
+    page.figure.savefig(shot, format="png", dpi=300)
+    whole = Image.open(shot).convert("RGB")
+    for what, (x, y, wide, high) in page.cuts.items():
+        image = np.asarray(whole.crop([round(k * v) for v in (max(x, 0), y, x + wide, y + high)]))
+        Image.fromarray(cropped(image)[0]).quantize(128, dither=Image.Dither.NONE).save(DOCS / f"{slug}-{what}.png", optimize=True)
+    (DOCS / f"{slug}.md").write_text("\n\n".join([*page.said, f"<sub>{foot}</sub>"]).replace("{slug}", slug) + "\n", encoding="utf-8", newline="\n")
+    row = [q.replace("{slug}", slug) for q in page.row]
+    MADE.write_text(json.dumps(dict(sorted((made() | {slug: dict(name=name, row=row, of=source(name))}).items())), indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+
+
+def tidy():
+    """Takes away the pages of parts that are not made any more, and the pictures that no page names."""
+    pages = {slug: p for slug, p in made().items() if p["name"] in described()}
+    if pages != made():
+        MADE.write_text(json.dumps(pages, indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    for f in DOCS.glob("*.md"):
+        if f.stem not in pages and f.name != "README.md":
+            f.unlink()
+    every = "".join(f.read_text(encoding="utf-8") for f in DOCS.glob("*.md") if f.name != "README.md")
+    for f in DOCS.glob("*.png"):
+        if f'"{f.name}"' not in every:
+            f.unlink()
+
+
+SKIN = "their pages are still to be made"
+
+
+def without():
+    """[(part, why it has no page)]: every made part on the parts list that nobody has told how to make, or whose page could not be written yet."""
+    pages, files, out = made(), {str(cam.step_file(n).relative_to(solids.CAD)).replace("\\", "/"): n for n in described()}, []
+    for line in bom.lines():
+        if not line["sku"].startswith(("MET-", "PRT-")):
+            continue
+        its = [files[f] for f in bom.drawn_as(line) if f in files]
+        if its and cam.slug(its[0]) in pages:
+            continue
+        skin = any(f.startswith("skin/") for f in bom.drawn_as(line))
+        out.append((line["what it is"], "it has changed since its last check, and the check is still to be run" if its else SKIN if skin else
+                    "not for the first arm" if line["state"] == "later" else "only an outline so far" if line["state"] == "only an outline" else None))
+    return out
+
+
+def first_page():
+    """README.md of the pages: every made part, the milled ones in the order of docs/making.md."""
+    pages, table_ = made(), (solids.REPO / "docs" / "making.md").read_text(encoding="utf-8").split("## Clampings")[1]
+    place = {n: table_.lower().find(f"**{n.replace('holder ', 'tool holder, ') if n.startswith('holder ') else n},**") for n in described()}
+    groups = {"clampings": [], "turning": [], "printing": []}
+    for name in sorted(described(), key=lambda n: (place[n] if described()[n][0] == "clampings" else 0, list(described()).index(n))):
+        if row := pages.get(cam.slug(name), {}).get("row"):
+            groups[described()[name][0]].append(row)
+    head = {"clampings": ("Milled", ["", "Part", "Where it goes", "Block", "Clampings", "Cutting"]), "turning": ("Turned and sawn", ["", "Part", "Where it goes", "Cut from", "Clampings"]),
+            "printing": ("Printed", ["", "Part", "Where it goes", "Height", "Support", "The checker"])}
+    out = ["# How each part is made", "One page for each part we have made or print ourselves: from what it is cut, how it is held in each clamping, with which tools, and what is cut last; or how it lies on the "
+           "printer's bed and what needs support. Each is a recommendation: how a part is cut stays the shop's business. What the milled parts have in common and what they taught is in [Making the milled parts](../making.md).",
+           "The pages are written by [`CAD/sheet.py`](../../CAD/sheet.py) from the drawn parts, so nothing is changed here by hand. `python CAD/sheet.py current` tells which page is older than its part."]
+    for kind, rows in groups.items():
+        title, names = head[kind]
+        out += [f"## {title}", beside(names, *rows)]
+    if left := without():
+        reasons = {}
+        for part, why in left:
+            reasons.setdefault(why or "nobody has said why", []).append(part)
+        out += ["## Without a page so far", "\n".join(f"- **{'; '.join(parts) if why != SKIN else f'{len(parts)} pieces of the printed skin'}:** {why}." for why, parts in reasons.items())]
+    (DOCS / "README.md").write_text("\n\n".join(out) + "\n", encoding="utf-8", newline="\n")
+
+
+def behind():
+    """Which pages do not belong to the parts as they are drawn now, in words; nothing if all do."""
+    pages, known, out = made(), {cam.slug(n): n for n in described()}, []
+    old = [p["name"] for slug, p in pages.items() if slug in known and p["of"] != source(known[slug])]
+    out += [f"{', '.join(old)}: older than the part, python CAD/sheet.py"] * bool(old)
+    out += [f"{p['name']}: a page of a part that is not made any more" for slug, p in pages.items() if slug not in known]
+    out += [f"{part}: no page, and no reason for it" for part, why in without() if why is None]
+    text = {f: f.read_text(encoding="utf-8") for f in DOCS.glob("*.md")}
+    named = {q for t in text.values() for q in re.findall(r'(?:src="|\]\()([\w-]+\.(?:png|md))', t)}
+    there = {f.name for f in DOCS.iterdir()} - {"README.md", MADE.name} if DOCS.is_dir() else set()
+    return out + [f"{f}: named on a page, and not there" for f in sorted(named - there - {"README.md"})] + [f"{f}: there, and on no page" for f in sorted(there - named)]
 
 
 # ---------------------------------------------------------------- milled
@@ -256,6 +402,7 @@ def milled(name, tall=82.0):
     to = page.picture(image, EDGE, y, 84, 70)
     for words, p in places:
         page.axes.text(*to(p), words, fontsize=11, fontweight="bold", color="#a8501a", ha="center", va="center")
+    of_part = page.cut("part", EDGE - 4, y - .5, 92, 71.5, 520)
     n, moved = len(job["clampings"]), sum(not c["stays"] for c in job["clampings"])
     grams = solids.volume(shape) / 1000 * DENSITY[metal]
     kept = []                                                               # faces that are the block's own
@@ -273,21 +420,25 @@ def milled(name, tall=82.0):
     if name in machining.REASONS:
         rows.append((f"Why {NUMBER[moved - 1]}", sentence(machining.REASONS[name])))
     below = page.pairs(EDGE + 90, y + 1, rows, PAGE[0] - 2 * EDGE - 90, 23)
+    page.said += ["A recommendation, tried in a simulated cut. How it is cut is the shop's choice. Sizes and tolerances: on the drawing.", of_part, facts(rows), f"## The {'clampings' if n > 1 else 'clamping'}"]
+    page.row = [of_part.replace("520", "140"), f"[{name[0].upper() + name[1:]}]({{slug}}.md)", line["where it goes"], by(block[1] - block[0]), str(moved), f"{result['minutes']:.0f} min"]
     y = max(y + 72, below + 2)
     # the clampings side by side
     gap = 5.0
     wide = (PAGE[0] - 2 * EDGE - (n - 1) * gap) / n
     high = min(tall, wide * pictures[0].shape[0] / pictures[0].shape[1])
     y = page.key(EDGE, y, [(tone(cam.FRESH), "cut in this clamping"), (tone(cam.THERE), "the part from before"), (tone(cam.STOCK), "still to be cut away"), ((.55, .66, .86), "jaws, screws"), ((.62, .63, .66), "what it lies on")] + [((.86, .78, .64), "board")] * any(c["board"] for c in job["clampings"])) + 1
-    tops, ends = [], []
+    tops, ends, shots, steps = [], [], [], []
     for k, c in enumerate(job["clampings"]):
         tops.append(page.title(EDGE + k * (wide + gap), y, f"{numbered(job['clampings'])[k]}. Tool over {c['side'] if n < 3 else c['side'].split(',')[0]}", wide))
     y = max(tops) + .5
     for k, (c, image) in enumerate(zip(job["clampings"], pictures)):
         x = EDGE + k * (wide + gap)
         page.picture(image, x, y, wide, high)
+        shots.append(page.cut(f"clamping-{numbered(job['clampings'])[k]}", x - 1, y, wide + 2, high, min(460, 880 // n - 28)))
         at = page.text(x, y + high + 2, "Held: " + c["held"] + ".", 8.5, wide) + 2
         rows = in_words(c, [times["steps"][f"{k + 1}-{i}"]["seconds"] for i in range(1, len(c["steps"]) + 1)])
+        steps += [[numbered(job["clampings"])[k] if not i else "", what, tool, f"{max(took / 60, .1):.1f}"] for i, (what, tool, took) in enumerate(rows)]
         small = 8.0 if n < 3 and len(rows) < 13 else 7.2 if n < 4 and len(rows) < 17 else 6.4
         for what, tool, took in rows:
             page.text(x, at, what, small)
@@ -295,6 +446,11 @@ def milled(name, tall=82.0):
             at = page.text(x + wide, at, f"{max(took / 60, .1):.1f}{' min' * (n < 3)}", small, colour=GREY, across="right") + .5
         ends.append(at)
     y = max(ends) + 3
+    page.said += ["Orange is cut in this clamping, light grey is the part from before, dark grey still to be cut away. Blue are the jaws or screws, mid grey is what the part lies on"
+                  + (", and brown a board under it." if any(c["board"] for c in job["clampings"]) else "."),
+                  alike([f"{i}. Tool over {c['side']}" for i, c in zip(numbered(job["clampings"]), job["clampings"])], shots, [f"Held: {c['held']}." for c in job["clampings"]]),
+                  "## The steps", beside(["Clamping", "What", "Tool", "Minutes"], *steps),
+                  "## Cut last, and what it has to be true to", sentence(last), "## What else the shop should know", sentence(more)]
     y = page.title(EDGE, y, "Cut last, and what it has to be true to", PAGE[0] - 2 * EDGE)
     y = page.text(EDGE, y, sentence(last), 8.5, PAGE[0] - 2 * EDGE) + 2.5
     y = page.title(EDGE, y, "What else the shop should know", PAGE[0] - 2 * EDGE)
@@ -451,6 +607,7 @@ def printed(name):
     tall = min(100.0, 120 * above.shape[0] / above.shape[1])
     page.picture(above, EDGE, y, 120, tall)
     page.picture(below, EDGE + 124, y, PAGE[0] - 2 * EDGE - 124, tall)
+    shots = [page.cut("on-the-bed", EDGE - 1, y, 122, tall, 520), page.cut("from-below", EDGE + 123, y, PAGE[0] - 2 * EDGE - 122, tall, 290)]
     page.text(EDGE, y + tall + 1, "On the bed, as it is printed. One square is 10 mm", 8, colour=GREY)
     page.text(EDGE + 124, y + tall + 1, "The same seen from below", 8, colour=GREY)
     y = page.key(EDGE, y + tall + 7, [(colours[1], "held at one end: gets support from the bed"), (colours[2], "held on both sides: the printer bridges it"), (colours[3], "nothing holds it")]) + 3
@@ -463,19 +620,29 @@ def printed(name):
             ("On the bed", f"{foot / 100:.1f} cm²"), ("Weighs", f"about {weighs(solids.volume(shape) / 1000 * ABS * FILL)}, without support"),
             ("Profile", f"{printer['walls']} walls, {printer['top_and_bottom']} layers above and below, {printer['infill']}")]
     left = page.pairs(EDGE, y, rows, half, 21)
+    page.said += [beside(["On the bed, as it is printed. One square is 10 mm", "The same seen from below"], shots),
+                  "Orange is held at one end and gets support from the bed, yellow is held on both sides and bridged by the printer, red is held by nothing.", facts(rows),
+                  "## How it lies, and what needs support", sentence(line["note"])]
     x = EDGE + half + 8
     y = page.title(x, top, "How it lies, and what needs support", half)
     y = page.text(x, y, sentence(line["note"]), 8.5, half) + 1.5
     flat = f"flatter than {printer['steepest']} degrees"
-    y = page.text(x, y, f"Measured: {bed:.0f} mm² hang over the bed, {flat}, and need support from it." if bed else f"Measured: nothing larger than {FREE:.0f} mm² hangs over the bed, so it needs no support.", 8.5, half) + 1.5
+    def also(words, colour=DARK):
+        page.said.append(words)
+        return page.text(x, y, words, 8.5, half, colour) + 1.5
+    y = also(f"Measured: {bed:.0f} mm² hang over the bed, {flat}, and need support from it." if bed else f"Measured: nothing larger than {FREE:.0f} mm² hangs over the bed, so it needs no support.")
     if gaps:
-        y = page.text(x, y, f"The printer bridges {sum(a for a, _ in gaps):.0f} mm² in {len(gaps)} place{'s' * (len(gaps) > 1)}, at most {max(g for _, g in gaps):.0f} mm from side to side.", 8.5, half) + 1.5
+        y = also(f"The printer bridges {sum(a for a, _ in gaps):.0f} mm² in {len(gaps)} place{'s' * (len(gaps) > 1)}, at most {max(g for _, g in gaps):.0f} mm from side to side.")
     if lost:
-        y = page.text(x, y, f"{lost:.0f} mm² hang over the part itself, {flat}, and nothing holds them: support grows from the bed only. To be drawn differently.", 8.5, half, RED)
+        y = also(f"{lost:.0f} mm² hang over the part itself, {flat}, and nothing holds them: support grows from the bed only. To be drawn differently.", RED)
     y = max(y, left) + 3
     y = page.title(EDGE, y, "What the checker says", PAGE[0] - 2 * EDGE)
     verdict = next(s.split()[1] for s in checked["said"] if s.strip().startswith("VERDICT"))
-    y = page.text(EDGE, y, {"FAIL": "Fails: it would not come out as drawn.", "WARN": "Prints. Look at these on purpose:", "PASS": "Passes."}[verdict], 10, colour=GREEN if verdict == "PASS" else RED if verdict == "FAIL" else DARK, weight="bold") + 1
+    says = {"FAIL": "Fails: it would not come out as drawn.", "WARN": "Prints. Look at these on purpose:", "PASS": "Passes."}[verdict]
+    page.said += ["## What the checker says", says]
+    page.row = [shots[0].replace("520", "140"), f"[{name[0].upper() + name[1:]}]({{slug}}.md)", line["where it goes"], f"{round(float(high), 1):g} mm", f"{bed:.0f} mm²" if bed else "none", {"FAIL": "fails", "WARN": "passes, with notes", "PASS": "passes"}[verdict]]
+    listed = []
+    y = page.text(EDGE, y, says, 10, colour=GREEN if verdict == "PASS" else RED if verdict == "FAIL" else DARK, weight="bold") + 1
     for said in checked["said"]:
         kind, _, words = said.strip().partition(" ")
         if kind in ("FAIL", "WARN"):
@@ -483,7 +650,11 @@ def printed(name):
             if words.startswith("overhangs"):                    # without its third figure: that counts from upright, not from level as it says
                 words = "slopes flatter than 45 degrees, which the slicer will support: " + "; ".join(f"{a} mm² at {h} mm height" for h, a in re.findall(r"\(([\d.]+), (\d+), \d+\)", words))
             words = re.sub(r"\(([\d.]+(?:, [\d.]+)+)\)", lambda m: m[1].replace(", ", " / "), words)          # its lists, readable
-            y = page.text(EDGE + 16, y, sentence(re.sub(r" -- (\w)", lambda m: ". " + m[1].upper(), re.sub(r"[\[\]]", "", words))), 8.5, PAGE[0] - 2 * EDGE - 16) + .9
+            words = re.sub(r"\{([\d.]+: \d+(?:, [\d.]+: \d+)*)\}", lambda m: ", ".join(f"{n} x Ø{float(d):g}" for d, n in re.findall(r"([\d.]+): (\d+)", m[1])), words)      # {19.0: 1}
+            words = sentence(re.sub(r" -- (\w)", lambda m: ". " + m[1].upper(), re.sub(r"[\[\]]", "", words)))
+            listed.append(f"- {'**Fault:** ' if kind == 'FAIL' else ''}{words}")
+            y = page.text(EDGE + 16, y, words, 8.5, PAGE[0] - 2 * EDGE - 16) + .9
+    page.said += ["\n".join(listed)] * bool(listed)
     finish(page, name, "Written by script from the drawn part.")
 
 
@@ -535,6 +706,7 @@ def turned(name):
     kinds = {}
     for h in holes:
         kinds.setdefault((cam.TAP.get(round(2 * h["r"], 1), f"Ø{2 * h['r']:.3g}"), round(2 * h["r"], 1), round(float(h["height"]), 1)), []).append(h)
+    shots = [page.cut("part", EDGE - 1, y, 64, 61, 280), page.cut("cut", EDGE + 68, y, PAGE[0] - 2 * EDGE - 66, 61, 520)]
     page.text(EDGE + 74, y + 62, "Cut through the middle", 8, colour=GREY)
     page.text(EDGE, y + 62, "The part", 8, colour=GREY)
     y += 72
@@ -555,7 +727,11 @@ def turned(name):
                     flats.setdefault((round(2 * abs(float(p[0] @ away)), 2), round(float(np.ptp(t)), 1), round(min(float(t.min()), long - float(t.max())), 1)), []).append(face)
         rows += [("Flats", f"{len(f)}, {a:g} across, {b:g} long, " + ("from one end" if c < .05 else f"beginning {c:g} from one end")) for (a, b, c), f in flats.items()]
     y = page.pairs(EDGE, y, rows, PAGE[0] - 2 * EDGE) + 3
-    n = len(how["clamping"])
+    n, called = len(how["clamping"]), how.get("called", name)
+    page.said += ["A recommendation. How it is cut is the shop's choice. Tolerances: on the drawing.", beside(["The part", "Cut through the middle"], shots), facts(rows), f"## The {'clampings' if n > 1 else 'clamping'}",
+                  beside([f"{k}. {sentence(c['held'])[:-1]}" for k, c in enumerate(how["clamping"], 1)], ["<br>".join(c["steps"]) for c in how["clamping"]]),
+                  "## What it has to be true to", sentence(how["last"]), "## What else the shop should know", sentence(how["more"])]
+    page.row = [shots[0].replace("280", "140"), f"[{called[0].upper() + called[1:]}]({{slug}}.md)", line["where it goes"], how["stock"], str(n)]
     wide, tops = (PAGE[0] - 2 * EDGE - 8 * (n - 1)) / n, []
     for k, c in enumerate(how["clamping"]):
         x = EDGE + k * (wide + 8)
@@ -575,6 +751,10 @@ def main():
     cut = {p["name"] for p in tomllib.loads((solids.CAD / "clampings.toml").read_text(encoding="utf-8")).values()}
     prints = {p["name"] for p in tomllib.loads((solids.CAD / "printing.toml").read_text(encoding="utf-8")).values() if "name" in p}
     spun = {p["name"] for p in tomllib.loads((solids.CAD / "turning.toml").read_text(encoding="utf-8")).values()}
+    if sys.argv[1:] == ["current"]:
+        left = behind()
+        print("".join(f"FAIL  {q}\n" for q in left) + f"{len(made())} pages in docs/making-sheets, {sum(f.stat().st_size for f in DOCS.iterdir()) / 1e6:.1f} MB\nVerdict: {'FAIL' if left else 'pass'}")
+        return 1 if left else 0
     bad = 0
     for name in sys.argv[1:] or sorted(cut) + sorted(prints) + sorted(spun):
         try:
@@ -586,6 +766,9 @@ def main():
             for kind in ("pdf", "png"):
                 (SHEETS / f"{cam.slug(name)}.{kind}").unlink(missing_ok=True)
             print(f"{name}: no sheet, {e}")
+    tidy()
+    if made():
+        first_page()
     return 1 if bad else 0
 
 

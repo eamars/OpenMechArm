@@ -1,0 +1,73 @@
+# How each part is made
+
+One page for each part we have made or print ourselves: from what it is cut, how it is held in each clamping, with which tools, and what is cut last; or how it lies on the printer's bed and what needs support. Each is a recommendation: how a part is cut stays the shop's business. What the milled parts have in common and what they taught is in [Making the milled parts](../making.md).
+
+The pages are written by [`CAD/sheet.py`](../../CAD/sheet.py) from the drawn parts, so nothing is changed here by hand. `python CAD/sheet.py current` tells which page is older than its part.
+
+## Milled
+
+|  | Part | Where it goes | Block | Clampings | Cutting |
+| --- | --- | --- | --- | --- | --- |
+| <img src="forearm-part.png" alt="part" width="140"> | [Forearm](forearm.md) | on J3 | 219 x 98 x 35 mm | 3 | 23 min |
+| <img src="upper-arm-part.png" alt="part" width="140"> | [Upper arm](upper-arm.md) | on J2, holds J3; the shoulder's two hard stops meet its keys | 409.5 x 102 x 45 mm | 2 | 44 min |
+| <img src="forearm-end-wall-part.png" alt="part" width="140"> | [Forearm end wall](forearm-end-wall.md) | holds J4 | 98 x 95 x 25 mm | 2 | 10 min |
+| <img src="base-plate-part.png" alt="part" width="140"> | [Base plate](base-plate.md) | on the bench | 310 x 310 x 12 mm | 1 | 12 min |
+| <img src="base-top-part.png" alt="part" width="140"> | [Base top](base-top.md) | holds J1 | 130 x 130 x 15 mm | 1 | 15 min |
+| <img src="shoulder-bracket-part.png" alt="part" width="140"> | [Shoulder bracket](shoulder-bracket.md) | on J1, holds J2 | 127 x 126 x 85 mm | 3 | 56 min |
+| <img src="camera-yoke-part.png" alt="part" width="140"> | [Camera yoke](camera-yoke.md) | on the shoulder bracket, three M3; carries two cameras on two posts | 420 x 97.5 x 16 mm | 1 | 20 min |
+| <img src="switch-bridge-part.png" alt="part" width="140"> | [Switch bridge](switch-bridge.md) | in the tool flange, under one M3 x 10; the switch hangs under it by two M2 x 6 | 85 x 35 x 1.5 mm | 1 | 6 min |
+| <img src="wrist-bracket-1-part.png" alt="part" width="140"> | [Wrist bracket 1](wrist-bracket-1.md) | on J4, holds J5 | 108 x 100 x 81 mm | 3 | 34 min |
+| <img src="wrist-bracket-2-part.png" alt="part" width="140"> | [Wrist bracket 2](wrist-bracket-2.md) | on J5, holds J6 | 105.5 x 92.5 x 81 mm | 4 | 25 min |
+| <img src="holder-plate-part.png" alt="part" width="140"> | [Holder plate](holder-plate.md) | one for each tool: two on the bench, the touch probe's on the base plate | 165 x 124 x 30 mm | 2 | 18 min |
+| <img src="holder-foot-part.png" alt="part" width="140"> | [Holder foot](holder-foot.md) | under each tool holder's two posts, and one under the camera's mast: bolted to the bench | 177 x 68 x 12 mm | 1 | 2 min |
+| <img src="lock-ring-part.png" alt="part" width="140"> | [Lock ring](lock-ring.md) | behind the tool flange's wall | 120 x 94 x 3 mm | 1 | 86 min |
+| <img src="tool-flange-part.png" alt="part" width="140"> | [Tool flange](tool-flange.md) | on J6 | 105 x 99 x 20 mm | 2 | 69 min |
+| <img src="tool-plate-part.png" alt="part" width="140"> | [Tool plate](tool-plate.md) | one on every tool | 98 x 98 x 8 mm | 1 | 21 min |
+| <img src="probe-foot-part.png" alt="part" width="140"> | [Probe foot](probe-foot.md) | on the touch probe's tool plate | 74 x 74 x 20 mm | 3 | 4 min |
+
+## Turned and sawn
+
+|  | Part | Where it goes | Cut from | Clampings |
+| --- | --- | --- | --- | --- |
+| <img src="base-post-1-part.png" alt="part" width="140"> | [Base post](base-post-1.md) | between base plate and top plate; its flat end stands in the top plate's groove | round bar Ø35 | 4 |
+| <img src="holder-post-part.png" alt="part" width="140"> | [Holder post](holder-post.md) | two under each holder's plate on the bench | round bar Ø20: the outside may stay as the bar is supplied | 3 |
+| <img src="probe-post-part.png" alt="part" width="140"> | [Probe post](probe-post.md) | two under the touch probe's holder plate, on the base plate; two on the camera yoke, under the shoulder cameras' heads | round bar Ø20: the outside may stay as the bar is supplied | 3 |
+| <img src="thick-centring-plug-part.png" alt="part" width="140"> | [Thick centring plug](thick-centring-plug.md) | centres the upper arm on J2 while it is screwed on | round bar Ø16, the same for both plugs | 2 |
+| <img src="thin-centring-plug-part.png" alt="part" width="140"> | [Thin centring plug](thin-centring-plug.md) | centres the forearm and every part of the wrist while they are screwed on | round bar Ø16, the same for both plugs | 2 |
+| <img src="bench-strip-part.png" alt="part" width="140"> | [Bench strip](bench-strip.md) | under the bench top, two under the base plate, along its sides, one under each tool's holder on the bench and one under the mast's foot: the M8 end in them | flat steel bar 40 x 10, any common kind, as rolled | 1 |
+
+## Printed
+
+|  | Part | Where it goes | Height | Support | The checker |
+| --- | --- | --- | --- | --- | --- |
+| <img src="wire-clamp-base-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp base](wire-clamp-base.md) | in the base plate's cable hole, two M3 x 10 | 21 mm | 335 mm² | passes, with notes |
+| <img src="wire-saddle-shoulder-on-the-bed.png" alt="on the bed" width="140"> | [Wire saddle shoulder](wire-saddle-shoulder.md) | in the slot of the shoulder bracket's foot | 8.6 mm | none | passes, with notes |
+| <img src="wire-strap-shoulder-on-the-bed.png" alt="on the bed" width="140"> | [Wire strap shoulder](wire-strap-shoulder.md) | shoulder bracket's foot, two M3 x 10 | 6.8 mm | none | passes, with notes |
+| <img src="wire-clamp-elbow-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp elbow](wire-clamp-elbow.md) | upper arm's outer face, two M3 x 10 | 40 mm | none | passes, with notes |
+| <img src="wire-clamp-upper-arm-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp upper arm](wire-clamp-upper-arm.md) | upper arm, two M3 x 10 | 11.6 mm | none | passes, with notes |
+| <img src="wire-clamp-forearm-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp forearm](wire-clamp-forearm.md) | forearm, two M3 x 10 | 28 mm | 120 mm² | passes, with notes |
+| <img src="wire-clamp-wrist-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp wrist](wire-clamp-wrist.md) | wrist bracket 1, two M3 x 10 | 44 mm | none | passes, with notes |
+| <img src="wire-cradle-wrist-on-the-bed.png" alt="on the bed" width="140"> | [Wire cradle wrist](wire-cradle-wrist.md) | wrist bracket 2, two M3 x 10 | 38 mm | 18 mm² | passes, with notes |
+| <img src="wire-strap-wrist-on-the-bed.png" alt="on the bed" width="140"> | [Wire strap wrist](wire-strap-wrist.md) | wrist bracket 1, two M3 x 10 | 3 mm | none | passes, with notes |
+| <img src="wire-clamp-bench-trunk-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp bench trunk](wire-clamp-bench-trunk.md) | base plate, beside the control board, two M3 x 10 | 7.2 mm | none | passes, with notes |
+| <img src="wire-clamp-bench-cables-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp bench cables](wire-clamp-bench-cables.md) | base plate, beside the control board's plugs, two M3 x 10 | 7.2 mm | none | passes, with notes |
+| <img src="T-board-carrier-shoulder-on-the-bed.png" alt="on the bed" width="140"> | [T board carrier shoulder](T-board-carrier-shoulder.md) | rear edge of the shoulder bracket's foot, three M3 x 10 | 54.4 mm | none | passes, with notes |
+| <img src="T-board-carrier-elbow-on-the-bed.png" alt="on the bed" width="140"> | [T board carrier elbow](T-board-carrier-elbow.md) | upper arm's outer face, over the wires, four M3 x 10 | 25.6 mm | none | passes, with notes |
+| <img src="board-spacer-4-on-the-bed.png" alt="on the bed" width="140"> | [Board spacer 4](board-spacer-4.md) | under the T board at the base | 4 mm | none | passes |
+| <img src="board-spacer-10-on-the-bed.png" alt="on the bed" width="140"> | [Board spacer 10](board-spacer-10.md) | under the control board | 10 mm | none | passes |
+| <img src="camera-bracket-on-the-bed.png" alt="on the bed" width="140"> | [Camera bracket](camera-bracket.md) | on the tool flange's ear, two M3 x 10 | 47.7 mm | none | passes, with notes |
+| <img src="camera-post-open-side-on-the-bed.png" alt="on the bed" width="140"> | [Camera post open side](camera-post-open-side.md) | base plate's side edge, two M3 x 10 | 90.8 mm | none | passes |
+| <img src="camera-post-upper-arm-side-on-the-bed.png" alt="on the bed" width="140"> | [Camera post upper arm side](camera-post-upper-arm-side.md) | base plate's side edge, two M3 x 10 | 90.8 mm | none | passes |
+| <img src="camera-head-on-the-bed.png" alt="on the bed" width="140"> | [Camera head](camera-head.md) | on the camera yoke's two posts, an M8 x 25 each | 90.8 mm | none | passes, with notes |
+| <img src="camera-head-mast-on-the-bed.png" alt="on the bed" width="140"> | [Camera head mast](camera-head-mast.md) | on the mast, an M8 x 25 | 80.9 mm | none | passes, with notes |
+| <img src="plug-plate-on-the-bed.png" alt="on the bed" width="140"> | [Plug plate](plug-plate.md) | rear corner of the base plate, two M3 x 10 | 4 mm | none | passes, with notes |
+| <img src="Jetson-tray-on-the-bed.png" alt="on the bed" width="140"> | [Jetson tray](Jetson-tray.md) | on the bench behind the base plate, two screws into the plate | 16 mm | 915 mm² | passes, with notes |
+| <img src="hotend-board-holder-on-the-bed.png" alt="on the bed" width="140"> | [Hotend board holder](hotend-board-holder.md) | on the hotend tool, under the heads of the cooling fan's two upper screws, M3 x 30 | 6.6 mm | none | passes, with notes |
+| <img src="gripper-body-on-the-bed.png" alt="on the bed" width="140"> | [Gripper body](gripper-body.md) | on the gripper motor's front | 46 mm | none | passes, with notes |
+| <img src="gripper-pinion-on-the-bed.png" alt="on the bed" width="140"> | [Gripper pinion](gripper-pinion.md) | on the gripper motor's output | 9.6 mm | none | passes, with notes |
+| <img src="gripper-jaw-on-the-bed.png" alt="on the bed" width="140"> | [Gripper jaw](gripper-jaw.md) | one on each carriage | 38 mm | 333 mm² | passes, with notes |
+
+## Without a page so far
+
+- **Clip for two lever terminals:** only an outline so far.
+- **21 pieces of the printed skin:** their pages are still to be made.

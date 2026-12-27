@@ -2,6 +2,8 @@
 
 Each part goes through the same steps a shop takes: a block, a way to hold it, tools, tool paths. The paths are made by script in Fusion's Manufacture workspace. Then the block is cut along them in our own simulation, move by move, with tool, holder and jaws. The simulation is ours because Fusion lets no script run its own.
 
+**Each made part has a page of its own, with pictures: [How each part is made](making-sheets/README.md).** Milled, turned and printed ones alike.
+
 How a part is cut stays the shop's business. What this page is for: can the part be held, reached and finished, and what in its shape should change.
 
 **The answer today: all sixteen milled parts can be made as they are drawn,** in 31 clampings and about seven and a half hours of cutting for one piece of each. [How each is held, from which side and how long it takes](#clampings), [what the shop decides](#what-the-shop-decides), [what each part showed](#what-it-shows-part-by-part), [what its drawing has to say](#for-the-shop-drawings). How the paths are made, and the assembly manual, stand at the end.
@@ -141,7 +143,9 @@ It fails when a tool cuts into the part, a tool or its holder meets a jaw, a hol
 
 ## A making sheet for each part
 
-`python CAD/sheet.py "forearm end wall"` writes one page, `out/making/sheets/forearm-end-wall.pdf`: the block, each clamping with its picture, tools and minutes, what is cut last and what that has to be true to. It takes everything from the plan, the simulated cut and the table "For the shop drawings" below, so it is there only after `python CAD/cam.py check` has passed the part as it is drawn now.
+[`docs/making-sheets/`](making-sheets/README.md) has one for each part. `python CAD/sheet.py "forearm end wall"` writes one of them, and without a name all: the block, each clamping with its picture, tools and minutes, what is cut last and what that has to be true to. It takes everything from the plan, the simulated cut and the table "For the shop drawings" below, so it is there only after `python CAD/cam.py check` has passed the part as it is drawn now. The same on one sheet of paper, for the shop, goes to `out/making/sheets/`, which is not kept in git.
+
+**A page can be older than its part.** `python CAD/sheet.py current` names those, and every made part that has no page. It compares what each page was made from: the part's STEP file, its entry in the files below, its line in `BOM.csv` and its row in the table. `python behind.py` asks the same.
 
 The turned parts and the sawn strip have theirs from [`CAD/turning.toml`](../CAD/turning.toml): from what bar, how it is held, what is cut then. They have no tool paths, as nothing in them needs trying out.
 

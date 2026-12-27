@@ -57,6 +57,11 @@ def pages():
     return manual.behind()
 
 
+def sheets():
+    import sheet
+    return sheet.behind()
+
+
 def laid():
     import check
     return check.behind()
@@ -69,6 +74,7 @@ def shapes():
 
 ROWS = [("mechanical design", "the STEP files, from the sizes and scripts", drawn), ("mechanical design", "the arm's model in Fusion", model),
         ("making and assembly", "the tool paths", paths), ("making and assembly", "the assembly manual", pages),
+        ("making and assembly", "the pages on how each part is made", sheets),
         ("electronics", "the cables as they lie", laid),
         ("software", "what touches in a tool change, in the simulator", shapes)]
 
