@@ -193,6 +193,43 @@ def both_go(chain, words):
         f"{words}: the arm brakes by itself; the program knows from its file where it was, {(before - first) * chain.board.period:.1f} s of path too early, and {chain.runner.says}")
 
 
+def nozzle_lies_level(settings):
+    """A line on the upright end of a part, as at the end of a pipe with a 90 degree bend, with a stop in its middle. Near the part the nozzle may only go straight away from it and straight back:
+    anything else drags it over what it has just laid."""
+    scene = machine.Machine(settings, ((-40.0, -40.0, 0.0), 2.0, (41, 41, 71)))
+    out = np.array([1.0, 0.0, 0.0])                             # the nozzle points away from the arm's base, at a face that begins 1 mm beyond its line
+    side = np.array([0.0, -0.5, -math.sqrt(0.75)])
+    heights = np.where(np.arange(41)[:, None] * 2.0 - 40.0 > 1.0, 120.0, 0.0) * np.ones((41, 41))
+    at, rows = np.radians([17.0, -65.0, -126.0, -76.0, 35.0, 78.0]), []
+    line = np.linspace(-25.0, 25.0, 501)
+    for y in line:
+        at = min(scene.arm.ik(kinematics.pose(side, out, scene.origin + [-0.5, y, 90.0])), key=lambda q: np.abs(q - at).max())
+        rows.append(np.degrees(at))
+    away = [planner.lifted(scene.arm, rows[k], LIFT) for k in (0, -1)]
+    line = planner.timed(2.0 / math.pi * np.arccos(np.clip(-line / 25.0, -1.0, 1.0)), rows)         # two seconds, 39 mm/s in the middle
+    first = planner.joined(planner.way(REST, away[0]), planner.way(away[0], rows[0], 0.2))
+    path = planner.joined(first, line, planner.way(rows[-1], away[1], 0.2), planner.way(away[1], REST))
+    verdict = planner.tried(path, scene, [(0, heights)], stands=REST)
+    say(verdict.ok, f"a line on an upright face, the nozzle level: {verdict.words}")
+    if not verdict.ok:
+        return
+    with tempfile.TemporaryDirectory() as folder:
+        jobs.Job.kept(folder, verdict.path, printer.tool_pose()[:3, 3], [(0, heights)], "hotend")
+        tips, stood = [], []
+
+        def stops_there(chain, words):
+            tip = lambda: chain.geometry.fk(np.radians(chain.arm.angles()))[:3, 3]
+            chain.arm.clock.every(0.01, lambda: tips.append(tip()) if stood and chain.runner.where["number"] is None and not chain.runner.done else None)     # as long as it is led back
+            chain.arm.clock.every(0.01, lambda: stood.append(tip()) if chain.board.state == "stopped" and not stood else None)
+            stops(chain, words)
+
+        chain = through_the_chain(folder, scene, path, slice(len(first), len(first) + len(line)), [(len(first) + len(line) // 2, stops_there, "J4 gets too hot with the nozzle level")])
+        face, off = scene.origin[0] - 0.5, np.array(tips)
+        near = off[face - off[:, 0] < 2.0]
+        across = min(np.abs(off[:, 0] - face).max(), LIFT), max(min(np.linalg.norm((t - s)[1:]) for s in (stood[0], off[-1])) for t in near)
+        say(chain.runner.done and across[0] > LIFT - 1.0 and across[1] < 0.6, f"it went {across[0]:.0f} mm away from the face and came back to its line. Within 2 mm of the face it moved {across[1]:.2f} mm along it at most")
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     settings, made = small_block()
@@ -214,6 +251,7 @@ def main() -> int:
             beside, hops = chain.beside(printing, made.path.kind[np.minimum(at, len(made.path.kind) - 1)] > 0)
             say(beside < BESIDE, f"while it lays plastic the nozzle is {beside:.3f} mm beside its line at most, {BESIDE} allowed; {hops:.3f} on the hops between")
             say(not chain.arm.hit, f"nothing is touched on the way{': ' + str(sorted(chain.arm.hit)) if chain.arm.hit else ''}")
+        nozzle_lies_level(settings)
     print("Verdict:", "FAIL" if bad else "pass")
     return 1 if bad else 0
 

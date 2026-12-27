@@ -73,16 +73,17 @@ def joined(*parts):
 
 
 def lifted(geometry, degrees, by):
-    """The same hold of the tool, `by` mm higher, or None where the arm cannot. geometry = arm/kinematics.py's arm with the tool on."""
+    """The same hold of the tool, `by` mm back along the nozzle, or None where the arm cannot. With a nozzle that points down that is up; one that lies level leaves the part sideways.
+    geometry = arm/kinematics.py's arm with the tool on."""
     pose = geometry.fk(np.radians(degrees))
-    pose[2, 3] += by
+    pose[:3, 3] -= by * pose[:3, 2]
     answers = geometry.ik(pose)
     return np.degrees(min(answers, key=lambda q: np.abs(q - np.radians(degrees)).max())) if answers else None
 
 
 def led_back(stands, point, scene, geometry, heights=None, lift=30.0, share=0.2):
-    """From where a stop has left the arm to a point of its path: up, over and down, tried with the print as it is by then. A tried path, or None.
-    On the way over the nozzle's end may not touch the print either; going up and down it has to be let near it."""
+    """From where a stop has left the arm to a point of its path: off along the nozzle, over, and on along it, tried with the print as it is by then. A tried path, or None.
+    On the way over the nozzle's end may not touch the print either; going off and on it has to be let near it."""
     up, over = lifted(geometry, stands, lift), lifted(geometry, point, lift)
     if up is None or over is None:
         return None
