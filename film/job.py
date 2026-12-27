@@ -7,7 +7,7 @@ Each of these motions is a piece, drawn once and joined here.
     python film/job.py film <file.mp4> [--bare]             the pieces joined, each with its title
 
 --bare is the version without the printed skin; its folder is without-skin.
-Between two pieces is a cut: a tool is changed from and to the arm's rest, a charge begins and ends at the scale.
+Each piece begins where the one before it ends: the tools are changed from and to the arm's rest, the first charge comes from there, the second begins at the scale and goes back to it.
 """
 
 from __future__ import annotations
@@ -15,6 +15,8 @@ from __future__ import annotations
 import subprocess
 import sys
 from pathlib import Path
+
+import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
 JOB = REPO / "out" / "software" / "film" / "job"
@@ -26,8 +28,7 @@ PIECES = {
     "put back gripper": "Putting the gripper back",
 }
 NOTES = {"take gripper": "Not shown: before this, the arm found the place of the block of shells by touch."}         # what is left out, where it would have been
-ONLY = {"overcharge": (7.4, 21.9)}                      # s: before and after, the arm does what it does in a charge
-WIDE = {"take gripper", "overcharge", "put back gripper"}      # these need more room above the arm
+JUMP = 0.5                      # degrees: more than a joint is behind its plan as it comes to rest
 LEFT = {"overcharge": [CHARGE], "put back gripper": [CHARGE, "overcharge"]}          # whose powder lies there already
 
 
@@ -42,8 +43,19 @@ def motion(piece):
 
 def run():
     python("sim/apps/shell_tray.py", "find", f"--out={JOB}")
-    python("sim/apps/trickler.py", CHARGE.split()[-1], f"--out={JOB}")
-    python("sim/apps/trickler.py", "hopper", f"--out={JOB}")
+    python("sim/apps/trickler.py", CHARGE.split()[-1], "--from-rest", f"--out={JOB}")
+    python("sim/apps/trickler.py", "hopper", "--to-rest", f"--out={JOB}")
+    joins()
+
+
+def joins():
+    """Stops where the arm would jump from one piece to the next."""
+    rows = {n: np.load(motion(n)) for n in PIECES}
+    ends = lambda z, row: np.array([z[f"J{k}_deg"][row] for k in range(1, 7)])
+    for one, other in zip(PIECES, list(PIECES)[1:]):
+        jump = np.abs(ends(rows[one], -1) - ends(rows[other], 0)).max()
+        if jump > JUMP:
+            raise SystemExit(f"between \"{one}\" and \"{other}\" a joint jumps by {jump:.1f} degrees. Make them anew: python film/job.py run")
 
 
 def things(version, machine, bare):
@@ -53,11 +65,11 @@ def things(version, machine, bare):
 
 
 def scene(version):
+    joins()
     for n in PIECES:
-        span = [f"--{k}={v}" for k, v in zip(("from", "to"), ONLY.get(n, ()))]
         after = [f"--after={';'.join(str(motion(a)) for a in LEFT[n])}"] if n in LEFT else []
         print(n, end=": ", flush=True)
-        python("film/scene.py", motion(n), f"--of={version / 'things'}", f"--out={version / n}", *span, *after, *["--wide"] * (n in WIDE))
+        python("film/scene.py", motion(n), f"--of={version / 'things'}", f"--out={version / n}", *after, "--wide")          # one eye for all, or the picture would jump between two pieces
 
 
 def film(version, out):

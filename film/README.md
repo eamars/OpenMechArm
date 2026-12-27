@@ -18,14 +18,14 @@ Fusion is taken first, as [`AGENTS.md`](../AGENTS.md) says, and given back every
 
 ## A job in several pieces
 
-The reloading job's film has four pieces: the arm takes the gripper, charges a shell, pours a charge that came out too big back into the hopper, and puts the gripper back. [`job.py`](job.py) joins them. Each is a motion with pictures of its own, drawn once; all share the same blocks.
+The reloading job's film has four pieces: the arm takes the gripper, charges a shell, pours a charge that came out too big back into the hopper, and puts the gripper back. [`job.py`](job.py) joins them; each begins where the one before it ends, and `job.py` stops if a joint would jump there. Each is a motion with pictures of its own, drawn once; all share the same blocks.
 
 1. `python film/job.py run` lets the simulator run them all, in about two minutes.
 2. `python film/job.py things --machine=<...>`, then `python film/job.py scene`; both with `--bare` for the version without the skin.
 3. In Fusion as above, all pieces in one document: `use("out/software/film/job/with-skin/take gripper")`, `new`, `bring`, `dress`, `held`, `shots` until none are left, then `use` the next piece, `dress`, `held` and `shots` again.
 4. `python film/compose.py check --scene=<the piece's folder>` for each, then `python film/job.py film <film.mp4>`.
 
-The eye outside stands in the same place in all four. Where the arm stands upright, reaches up to the hopper or goes to the holders, it is turned a little and sees more.
+The eye outside is the same in all four, turned so that it sees the arm reach up to the hopper and go to the holders.
 
 ## The arm's zeros
 

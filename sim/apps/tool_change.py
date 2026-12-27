@@ -515,9 +515,10 @@ def at_home(pair, tool):
     return any(a.startswith(held) for a in pair) and any(b.startswith("lock ring") or "tool plate" in b for b in pair)
 
 
-def check(motion_, name, skin="seen", room=None, may_touch=()):
+def check(motion_, name, skin="seen", room=None, may_touch=(), opening=0.0):
     """Runs a motion through the simulator. Returns (what is wrong, what is worth knowing).
-    room(skin) -> model, data: another scene than the printer's. may_touch = pairs that meet on purpose, besides MAY_TOUCH."""
+    room(skin) -> model, data: another scene than the printer's. may_touch = pairs that meet on purpose, besides MAY_TOUCH.
+    opening = how far each of the gripper's fingers stands open, mm."""
     m, d = room(skin) if room else scene(finished_print() if name == "from the print" else "", skin, *((("gripper",), False) if 3 in motion_.tools else ()))
     names, may_touch = [m.geom(g).name for g in range(m.ngeom)], MAY_TOUCH | set(may_touch)
     stands = {names[g] for g in range(m.ngeom) if m.body_weldid[m.geom_bodyid[g]] == 0 and m.geom_bodyid[g]}         # all of the arm that does not move is in the world itself
@@ -528,7 +529,7 @@ def check(motion_, name, skin="seen", room=None, may_touch=()):
     tool_there = np.maximum(tools, tools.max())             # also while it still waits, or waits again
     touching, near = {}, (9.0, "")
     for i, (q, tool, ring) in enumerate(zip(rows, tools, rings)):
-        place(m, d, q, tool, ring)
+        place(m, d, q, tool, ring, opening)
         mujoco.mj_collision(m, d)
         for c in d.contact[:d.ncon]:
             pair = tuple(sorted((names[c.geom1], names[c.geom2])))
