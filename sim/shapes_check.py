@@ -2,6 +2,8 @@
 
 Run:  python sim/shapes_check.py        one line for each part; about a minute
 
+behind() says in a moment whether a part, or how its shape is made, has changed since this last passed.
+
 sim/holders.py changes the tools with forces, and what it finds is worth as much as its shapes. This holds each of them against its STEP file:
 1. Holder, tool plate, lock ring and flange, both ways: how far metal stands out of the simulator's shapes, and how much air they take for metal where something can get to it.
    Left out: what is nearer to the axis than any part of a holder comes, and the ramps in the ring's back, which only the heads touch.
@@ -17,6 +19,8 @@ Not drawn, so nothing here speaks for it:
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 import sys
 from concurrent.futures import ProcessPoolExecutor
@@ -31,6 +35,7 @@ import meshes
 import mounts
 import outlines
 import solids
+import stamp
 import tool_change
 import tool_mount
 
@@ -43,6 +48,24 @@ PARTS = {                       # its STEP file; the body it is in, and its shap
     "holder's plate": ("rack/holder-plate", f"holder, {TOOL}", "plate"), "holder's post 1": ("rack/probe-post", f"holder, {TOOL}", "post 1"), "holder's post 2": ("rack/probe-post", f"holder, {TOOL}", "post 2"),
     "bench holder's post 1": ("rack/holder-post", "holder, hotend", "post 1"), "bench holder's post 2": ("rack/holder-post", "holder, hotend", "post 2"), "bench holder's foot": ("rack/holder-foot", "holder, hotend", "foot"),
     "tool plate": ("wrist/tool-plate", TOOL, None), "lock ring": ("wrist/lock-ring", "lock ring, turning", None), "tool flange": ("wrist/tool-flange", "link6", None)}
+
+PASSED = solids.REPO / "out" / "software" / "shapes-passed.json"        # what it was that passed last, in this copy
+
+
+def _marks():
+    """Each part's file, and the sources that make its shape in the simulator."""
+    files = {name: solids.REPO / "CAD" / f"{step}.step" for name, (step, *_) in PARTS.items()}
+    sources = [solids.REPO / "sim" / f for f in ("holders.py", "outlines.py", "apps/tool_change.py", "apps/tool_change.toml")]
+    return {n: hashlib.sha256(f.read_bytes()).hexdigest()[:16] for n, f in files.items()} | {f"how {f.name} makes the shapes": hashlib.sha256(stamp._text(f).encode()).hexdigest()[:16] for f in sources}
+
+
+def behind():
+    """What has changed since this last passed, in words."""
+    if not PASSED.exists():
+        return ["not held against the drawn metal in this copy yet: python sim/shapes_check.py"]
+    then, now = json.loads(PASSED.read_text(encoding="utf-8")), _marks()
+    new = [n for n in now if then.get(n) != now[n]]
+    return [f"changed since it was held against the drawn metal: {', '.join(new)}: python sim/shapes_check.py"] if new else []
 
 
 def hulls(model, body, start):
@@ -163,7 +186,7 @@ def heads_as_worked_out():
 
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
-    wrong = 0
+    wrong, marks = 0, _marks()
 
     def say(good, line):
         nonlocal wrong
@@ -178,6 +201,11 @@ def main():
             say(count in (3, 6) and abs(off) < FITS, f"{what}: {count}, each within {abs(off):.2f} mm")
         for what, says, drawn, safe in heads.result():
             say(all(abs(says - at) < (SAFE if (says - at) * safe > 0 else ANGLE) for at in drawn), f"{what}: {says:.1f} degrees from locked by the simulator's sums, {', '.join(f'{at:.1f}' for at in drawn)} on the drawn ring")
+    if wrong:
+        PASSED.unlink(missing_ok=True)
+    else:
+        PASSED.parent.mkdir(parents=True, exist_ok=True)
+        PASSED.write_text(json.dumps(marks, indent=1), encoding="utf-8")
     print("Verdict:", f"FAIL, {wrong} of them" if wrong else "pass, what touches in a tool change is the drawn metal")
     return int(bool(wrong))
 
