@@ -274,7 +274,7 @@ static void look_at_the_boards(void) {
 }
 
 static bool tool_lets_go_on(void) {
-    return tool_fits() || (now.at_holder && tool_ring_open());
+    return tool_fits() || (now.at_holder && (tool_looks_right() || tool_ring_open()));
 }
 
 // A tool that comes loose, or is another one than the path was made for, brings the arm to a stand on its path as well. While the arm stands it may be changed, and

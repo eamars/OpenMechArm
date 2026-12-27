@@ -540,7 +540,8 @@ fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["ask
           ["sides", "u8"]]
 # mark     says that both were made from the same arm/: the board does nothing for a computer with another one
 # value    of "tool": where its tip is, seen from the tool face, in thousandths of a millimetre, and its kind, 0 = no tool. From then on only paths for this tool are
-#          taken, and only while it is on the arm and its ring is shut. Of "tool power": 1 = the tool gets its 24 V. Of "gates", for the leader: 1 = it says yes to its gates, 0 = no.
+#          taken, and only while it is on the arm and its ring is shut. One that speaks has to have said itself who it is since it came on, so it needs its 24 V once: a worn
+#          contact in the probe makes it read like another tool. At a holder the wire is enough. Of "tool power": 1 = the tool gets its 24 V. Of "gates", for the leader: 1 = it says yes to its gates, 0 = no.
 #          For the watch: how its pin tries them: 0 = stays low, 1 = stays high, 2 = changes, 3 = changes while the leader says no. It answers when it has seen what comes
 #          of it, and takes "set up" only after all four came out right. When it does not know the two sides to be apart, it finds that out first.
 #          Of "pictures": how many beats of [own] between two, 0 = none. Of "lock torque": 1 = J6 gets what the lock ring needs, for [push] lock_for at most and only

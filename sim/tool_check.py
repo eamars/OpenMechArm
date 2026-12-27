@@ -23,6 +23,7 @@ from control_board import Board, build, buses, link
 from workers import side_by_side
 
 import job as jobs  # noqa: E402  (control_board.py knows the way to Software/)
+from by_hand import ByHand  # noqa: E402
 
 TIP = (0.0, 0.0, 60.0)
 TEXT_TOOLS = {t["name"]: t for t in TEXT["tool"]}
@@ -159,6 +160,39 @@ def wrong_tools():
     board.ask("tool power", [1])
     arm.clock.run(0.6)
     say(is_on(board)[0] == "other" and not board.plan_for("hotend", TIP) and board.link.boards["tool"]["state"] == "other", f"a tool with older firmware is not started: no path; {board.link.tool_words}")
+
+
+def says_who_it_is():
+    """The wire alone does not tell a tool with a board of its own: a probe reads like one when its contact is worn, or as it presses on something while the forearm board wakes."""
+    for ohms, like, why in ((4700, "gripper", "its contact is worn"), (10000, "hotend", "it presses on the bench as both supplies come back")):
+        arm, board = up("touch probe", ohms=ohms)
+        arm.clock.run(0.2)
+        looks, before = is_on(board), board.plan_for(like, TIP) or tries(arm, board) == ""
+        hand = ByHand(board.link)
+        arm.clock.every(0.005, hand.tick)
+        no = hand.do("move", joint="J1", by=2)
+        until(arm, lambda: no or not hand.busy, 10.0)
+        say(looks == ("off", like) and not before and "does not say itself" in hand.failed and not board.tell().moves and abs(arm.angles()[0] - HOME[0]) < 0.1,
+            f"a touch probe that reads like the {like}, as {why}: no path for it, and a move by hand is refused as well; {no or hand.failed}")
+    arm, board = up("gripper")
+    arm.clock.run(0.2)
+    before, hand = board.plan_for("gripper", TIP), ByHand(board.link)
+    arm.clock.every(0.005, hand.tick)
+
+    def moved():
+        no = hand.do("move", joint="J1", by=2)
+        until(arm, lambda: no or not hand.busy, 10.0)
+        return no or hand.failed
+    first, came = moved(), is_on(board)
+    off = board.ask("tool power", [0])
+    until(arm, lambda: is_on(board)[0] == "off", 1.0)
+    again = board.plan_for("gripper", TIP) and moved()
+    still = is_on(board)
+    say(not before and first == again == "" and off and came == ("on", "gripper") and still == ("off", "gripper"),
+        f"the gripper itself, without its power: a move by hand gives it that first, and it goes; its power off again, it is still known{': ' + (first or again) if first or again else ''}")
+    by_hand(arm, board.own.mount, "gripper")
+    arm.clock.run(0.3)
+    say(is_on(board) == ("off", "gripper") and not board.plan_for("gripper", TIP), "taken off and put on again it has to say it anew")
 
 
 def job_does_not_trust_a_switch_out_of_place():
@@ -548,7 +582,7 @@ def put_on_during_a_try():
     say(len(hit) == 1 and left_off and good, f"a tool is put on in the very millisecond of a try: the circuit is not taken for broken, the 24 V stays off until its ring was opened once and it is asked for{'' if good else ': ' + board.link.tool_words}")
 
 
-CHECKS = (put_on_by_hand, wrong_tools, worn_contact, creeps_past, ring_switch_sticks, job_waits_for_its_tool, job_does_not_trust_a_switch_out_of_place, comes_loose, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, asked_at_once, an_old_wish, the_circuit_breaks, tries_the_circuit, put_on_during_a_try)
+CHECKS = (put_on_by_hand, wrong_tools, says_who_it_is, worn_contact, creeps_past, ring_switch_sticks, job_waits_for_its_tool, job_does_not_trust_a_switch_out_of_place, comes_loose, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, asked_at_once, an_old_wish, the_circuit_breaks, tries_the_circuit, put_on_during_a_try)
 
 
 def found(k):

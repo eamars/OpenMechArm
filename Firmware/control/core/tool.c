@@ -15,6 +15,7 @@ static struct {
     bool speaks;                                // it has a board of its own. Only such a tool gets them
     int without;                                // cycles they have been wanted, and the forearm board does nothing about it
     bool had, lost;                             // it had them; and they went without being asked to, which no path goes on with
+    uint8_t answered;                           // its own board has said that it is this one, since the wire has read it. A worn contact makes another tool read like it
 } now;
 
 void tool_start(void) {
@@ -63,6 +64,8 @@ void tool_cycle(void) {
         now.heard = true;
         now.wants = at->power == POWER_ON || at->power == POWER_COMING;     // when this program starts anew the tool keeps what it has: a hot one needs its fan
     }
+    now.answered = !is_shut(at) || tool.state == TOOL_UNSEEN || tool.state == TOOL_OTHER || tool.kind != now.answered ? 0 : now.answered;
+    now.answered = now.speaks && tool.state == TOOL_ON ? tool.kind : now.answered;
     now.lost = now.lost || (now.had && now.wants && at->power != POWER_ON);
     now.had = at->power == POWER_ON;
     now.without = now.wants && at->power == POWER_OFF ? now.without + 1 : 0;
@@ -74,11 +77,15 @@ void tool_cycle(void) {
     }
 }
 
-bool tool_fits(void) {
+bool tool_looks_right(void) {
     if (tool.told == 0) {
         return tool.state == TOOL_NONE || tool.state == TOOL_UNSEEN;        // the arm goes without the forearm board, as without any other
     }
     return tool.kind == tool.told && (tool.state == TOOL_ON || ((tool.state == TOOL_OFF || tool.state == TOOL_COMING) && !now.lost));
+}
+
+bool tool_fits(void) {
+    return tool_looks_right() && (tool.told == 0 || !now.speaks || now.answered == tool.told);
 }
 
 bool tool_ring_open(void) {
@@ -92,7 +99,7 @@ bool tool_hangs(void) {
 bool tool_tell(int kind, bool at_holder) {
     uint8_t before = tool.told;
     tool.told = kind > 0 && kind <= UINT8_MAX ? (uint8_t) kind : 0;
-    if (kind != tool.told || !(tool_fits() || (at_holder && kind == 0 && tool_ring_open()))) {
+    if (kind != tool.told || !(tool_fits() || (at_holder && (tool_looks_right() || (kind == 0 && tool_ring_open()))))) {
         tool.told = before;
         return false;
     }

@@ -300,7 +300,7 @@ def ring_opens():
     board = Board(arm, tool="hotend")
     arm.power(48.0)
     arm.clock.run(2.2)
-    good = board.set_up() and board.switch_on() and board.plan_for("hotend") and board.ask("at holder", [1]) and board.ask("lock torque", [1])
+    good = board.set_up() and board.switch_on() and board.ask("at holder", [1]) and board.plan_for("hotend") and board.ask("lock torque", [1])
     here = arm_now(board)
     goes(board, here + [0, 0, 0, 0, 0, 30.0])
     until(arm, lambda: arm.angles()[WRIST] - here[WRIST] > 10.0)

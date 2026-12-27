@@ -765,21 +765,27 @@ def asked_by_hand(there, hand=None):
     return asks
 
 
+def dies(there, says, after):
+    """The change that is under way loses its 48 V so many seconds after it has begun with this. How hard the holder is pressed while the arm comes to rest, N, each ms."""
+    its, seen, since = changes.Change(there.board.link, None if there.locked else there.name), Seen(there), None
+    while since is None or there.arm.clock.now - since < after:
+        its.tick()
+        since = there.arm.clock.now if since is None and its.says == says else since
+        there.arm.clock.run(0.005)
+    stood, ring, before = changes.height(there.arm.angles()), there.ring, len(seen.last)
+    there.arm.power(0.0)
+    there.board.restart()
+    there.arm.clock.run(1.5)
+    return seen, seen.last[before:], stood, ring
+
+
 def power_dies(*cases, off=(0.0, 0.0, 0.0)):
     """The 48 V are gone from one moment to the next, as when the supply dies: nothing brakes, and the arm sinks until its brakes hold. Led out afterwards it leaves the tool in its holder,
     or, where its ring does not open to its end, brings it along with the ring felt shut. A tool that was sliding in or out comes along too, with a word that nobody has felt its ring."""
     for on, says, after in cases:
         there, slides = ready("hotend", on=on, off=off), says in ("putting the hotend into its holder", "taking the hotend out of its holder")
-        its, seen, since = changes.Change(there.board.link, None if on else "hotend"), Seen(there), None
-        while since is None or there.arm.clock.now - since < after:
-            its.tick()
-            since = there.arm.clock.now if since is None and its.says == says else since
-            there.arm.clock.run(0.005)
-        stood, ring, before = changes.height(there.arm.angles()), there.ring, len(seen.last)
-        there.arm.power(0.0)
-        there.board.restart()
-        there.arm.clock.run(1.5)
-        press = np.convolve(seen.last[before:], np.ones(20) / 20, "valid").max()
+        seen, pressed, stood, ring = dies(there, says, after)
+        press = np.convolve(pressed, np.ones(20) / 20, "valid").max()
         sank, stays = stood - changes.height(there.arm.angles()), abs(there.ring - ring) < 2
         there.arm.power(48.0)
         there.arm.clock.run(2.5)
@@ -806,6 +812,45 @@ def power_dies_beside():
 def power_dies_sliding():
     """The arm sinks in front of the holder, lower than a tool can lie, or into the recess's open side, where J6 cannot turn the ring."""
     power_dies((True, "putting the hotend into its holder", 1.2), (True, "putting the hotend into its holder", 1.8), (False, "taking the hotend out of its holder", 2.0))
+
+
+def power_dies_hardest():
+    """The wrist lands on the holder's plate: at which moment of the slide that is hardest was looked for once, every 0.02 s with each tool. CAD/loads.py sums the holder with this force."""
+    there = ready("gripper", on=True)
+    _, pressed, _, _ = dies(there, "putting the gripper into its holder", 1.56)
+    press = np.convolve(pressed, np.ones(10) / 10, "valid").max()
+    there.arm.power(48.0)
+    there.arm.clock.run(2.5)
+    asks = asked_by_hand(there)
+    went = asks("set up") or asks("switch on") or asks("lead out")
+    say(press < loads.WRIST_LANDS and not went and seated(there) and at_rest(there), f"the 48 V die as the wrist is over the gripper's holder: it lands with {press:.0f} N, and the holder is summed with "
+        f"{loads.WRIST_LANDS:.0f}. Led out, it brings the gripper along{'; ' + went if went else ''}")
+
+
+def power_dies_and_its_edge_is_caught():
+    """For half a millimetre of the slide the edge of the holder's plate falls between the wrist and a lever end of the lock ring. The arm does not pull there: a person takes the holder away and shuts
+    the ring by hand."""
+    for name, after in (("hotend", 1.605), ("gripper", 1.61)):
+        there = ready(name, on=True)
+        dies(there, f"putting the {name} into its holder", after)
+        ring = -there.ring
+        there.arm.power(48.0)
+        there.arm.clock.run(2.5)
+        asks, stood = asked_by_hand(there), there.arm.angles()
+        no = asks("set up") or asks("switch on") or asks("lead out")
+        if not no:
+            say(seated(there) and at_rest(there), f"the 48 V die {after} s into the {name}'s slide: nothing is caught, and it is led out with the arm")
+            continue
+        still = "take its holder away" in no and there.locked and np.abs(there.arm.angles() - stood).max() < 0.5
+        m, d = there.model, there.data
+        its = m.geom_bodyid == there.holder
+        m.geom_contype[its] = m.geom_conaffinity[its] = 0
+        d.qpos[there.at["lock ring"]] = 0.0
+        there.arm.clock.run(0.5)
+        then = asks("lead out")
+        say(still and not then and seated(there) and at_rest(there),
+            f"the 48 V die {after} s into the {name}'s slide, and the holder's edge is caught at the lock ring, which stands {ring:.0f} degrees open: the tool stays on, the arm stays where it is, and {no}. "
+            f"With that done it comes out{'; ' + then if then else ''}")
 
 
 def power_fails():
@@ -1066,7 +1111,7 @@ def until_done(there, most=20.0):
 
 CHECKS = [straight, off_sideways, off_and_turned, off_and_too_low, up_to_the_studs, ring_jams, shut_means_latched, reads_the_switch, set_blindly, slips_later, only_the_band, heads_on_the_edge, jams_at_a_turned_holder, shuts_at_any_holder, leads_out_only_shut, leads_out_without_it, on_and_in_its_seats, on_and_on_the_edge, on_and_on_the_edge_said_right, felt_once_is_enough, trusts_the_switch, stays_jammed, ring_not_quite_open, caught_head, ends_hardly_short, caught_and_stopped, caught_and_jammed, takes_any_end, no_end, nobody_in, something_in_the_way, ring_half_shut, lever_on_a_stud, too_far_off, knocked_as_it_waits, chip_in_the_recess, another_lies_there, wrong_tool, hangs_on, switch_sticks, switch_never_shuts, too_hot, no_power, cut_off, stopped_on_the_way,
           led_out_taking, led_out_putting_back, out_from_each_degree_straight, out_from_each_degree_turned, out_from_each_degree_turned_back, out_from_each_degree_at_the_probe, out_with_no_tool_seated, out_when_the_tool_vanished,
-          trusts_where_the_switch_is, power_dies_taking, power_dies_putting_back, power_dies_beside, power_dies_sliding, power_fails, board_at_a_holder, not_a_holder, ends_at_the_probe]
+          trusts_where_the_switch_is, power_dies_taking, power_dies_putting_back, power_dies_beside, power_dies_sliding, power_dies_hardest, power_dies_and_its_edge_is_caught, power_fails, board_at_a_holder, not_a_holder, ends_at_the_probe]
 
 
 def found(k):

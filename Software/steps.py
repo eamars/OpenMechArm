@@ -22,6 +22,7 @@ sys.path[:0] = [p for p in (str(REPO / n) for n in ("Software", "sim/apps", "sim
 import link as links  # noqa: E402
 from tool_change import TIP, TOOLS  # noqa: E402
 
+POWER = 3.0                     # s until a tool has its 24 V and has said who it is
 STILL = 3.0                     # s without an answer, or without the arm going on along its path: something is wrong
 
 
@@ -64,9 +65,23 @@ class Steps:
         if self.link.answer != "done":
             raise Stuck(f'the board does not do "{what}": {self.link.answer or "no answer"}{self.where}')
 
-    def _plan_for(self, tool):
+    def _tells(self, tool):
+        """The control board plans for this tool from now on. False: it does not take it."""
         self.link.plan_for(tool, TIP[TOOLS.index(tool)][:3, 3] if tool else (0.0, 0.0, 0.0))
-        yield from self._answer("tool")
+        yield from self._until(lambda: self.link.answer is not None, STILL)
+        return self.link.answer == "done"
+
+    def _plan_for(self, tool):
+        """A tool with a board of its own has to have said once who it is, or the control board takes no path for it. For that it gets its 24 V."""
+        if (yield from self._tells(tool)):
+            return
+        is_on = lambda: self.link.tool["state"] if self.link.tool and self.link.tool["name"] == tool else None
+        if tool and is_on() == "off":
+            yield from self._ask("tool power", 1)
+            if (yield from self._until(lambda: is_on() == "on", POWER)) and (yield from self._tells(tool)):
+                return
+            raise Stuck(f"the {tool} does not say itself that it is the {tool}: {self.link.tool_words}. Somebody has to look which tool it is, and take it off by hand")
+        raise Stuck(f'the board does not do "tool": {self.link.answer or "no answer"}{self.where}')
 
     def _stands(self):
         return np.array(self.link.report["target"]) / links.PULSES * 360

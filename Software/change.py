@@ -30,7 +30,7 @@ import link as links  # noqa: E402
 import model as arm_model  # noqa: E402
 import planner  # noqa: E402
 import tool_change  # noqa: E402
-from steps import Steps, Stuck  # noqa: E402
+from steps import POWER, Steps, Stuck  # noqa: E402
 from tool_change import ARM, MOVE, REST_DEG, TIP, TOOLS, Motion  # noqa: E402
 
 J6 = 5
@@ -46,7 +46,7 @@ FEELS, BESIDE = 8.0, 1.5        # mm/s as it feels for the tool, and how far abo
 WIRE = 0.9                      # mm before the tool sits, the pin that tells of it touches (Hardware/boards/contact-block)
 PRESS = 0.2                     # mm the flange goes further than that, so that the balls lie in their seats before J6 turns
 CLEARS = 50.0                   # mm/s up from a tool that was let go, until the flange is as high over it as the tool is long: should it hang on after all, it comes off beside its holder
-SOON, POWER = 0.5, 3.0          # s until the board has seen what has changed at the mount; until a tool has its 24 V and has said who it is
+SOON = 0.5                      # s until the board has seen what has changed at the mount
 FEELS_END = 0.15                # degrees the flange goes on when the ring stands at its end, until J6 has felt that. In the simulator; to be measured
 SINKS = 40.0                    # mm the arm may sink in front of a holder when the 48 V go as a tool slides in or out: up to 32 in the simulator, where the joints have no friction
 OUT = 4.0                       # mm out of its place, and a tool is no longer in its recess, nor the lock ring between the holder's studs: holder and sinking arm bring it up to 3 there
@@ -388,11 +388,11 @@ class Change(Steps):
     def _power(self, tool):
         """The 24 V, if it has any use for them."""
         self.says = f"giving the {tool} its power"
-        yield from self._plan_for(tool)
         if self._about(tool)["speaks"]:
             yield from self._ask("tool power", 1)
         if not (yield from self._until(lambda: self.state == "on", POWER)):
             raise Stuck(self.link.tool_words)
+        yield from self._plan_for(tool)
 
     def _fetch(self, tool):
         yield from self._plan_for(None)
@@ -460,7 +460,8 @@ class LeadOut(Change):
         out, deep = into @ away, away[2]
         if out > OUT:                                           # J6 can turn no ring here
             if not firm:                                        # a lever end of the ring may have caught on the holder's edge as the arm fell on it, and been pushed half open
-                raise Stuck("the arm stands at no tool's holder" if self.state == "none" else f"{self.link.tool_words}. The arm stands in front of the {tool}'s holder, where it cannot turn its lock ring. Somebody has to hold the tool and take it off")
+                raise Stuck("the arm stands at no tool's holder" if self.state == "none" else f"{self.link.tool_words}. The arm stands in front of the {tool}'s holder, and the holder's edge may be "
+                            f"caught between the lock ring and the wrist. {self.jammed}, look whether the lock ring is bent, and shut it by hand. Then lead the arm out")
             yield from self._from_in_front(tool, out, deep)
             return
         if not firm:
@@ -476,7 +477,9 @@ class LeadOut(Change):
             yield from self._leave(tool)
             self.came = f"the {tool} stays in its holder: it was felt to come off the arm there" if was == "loose" else f"the arm had no tool on, at the {tool}'s holder"
             return
-        yield from self._plan_for(tool)
+        yield from self._ask("at holder", 1)
+        if not (yield from self._tells(tool)):                  # its 24 V only once its ring is known to be shut
+            raise Stuck(self.link.tool_words)
         turns = height(self._stands()) - self._sits < TURNS     # else J6 has not turned the ring here, and cannot
         if not turns and abs(turned) > EARLY + PLAY:
             raise Stuck(f"the {tool} is on, and stands over its holder turned by {abs(turned):.0f} degrees: like that it does not go out. Turn J6 back first, a few degrees at a time")
@@ -508,6 +511,8 @@ class LeadOut(Change):
         yield from self._power(tool)
         yield from self._to_rest(tool, True)
         self._came_along(tool)
+        if deep >= BESIDE + PRESS:
+            self.came += ". The arm had sunk onto the holder's edge: look whether its lock ring is bent"
 
     def _let_be(self):
         """J6 lets go of what it pressed against as the arm was stopped, or it would feel an end at once."""
