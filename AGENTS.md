@@ -19,7 +19,7 @@ Four areas work here: **mechanical design**, **making and assembly** (DFM, DFA, 
 | `CAD/` | metal and printed parts, tools, the tool rack: sizes, drawing scripts, STEP files, checks | mechanical |
 | `Hardware/vendor/` | EYOU's own files | nobody changes them |
 | `Hardware/boards/<board>/` | one KiCad project per board, what the board must do, its STEP file | electronics |
-| `Hardware/cables/` | the arm's cables as solids, laid as they lie: the script that lays them, one STEP file per section, their check | electronics |
+| `Hardware/cables/` | the arm's cables as solids, laid as they lie: the script that lays them, each section's STEP files, their check | electronics |
 | `Firmware/<board>/` | the firmware of each board that has a processor; `Firmware/shared/` once two boards need the same code | software |
 | `Software/` | what runs on the arm's computer | software |
 | `sim/` | the simulator | mechanical; the simulated CAN lines, the boards on them and the `*_check.py` that run the firmware are software's |
