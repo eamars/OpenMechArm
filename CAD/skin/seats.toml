@@ -1,0 +1,138 @@
+# Written by python CAD/trials/trials.py draw, from skin_fusion.py: where the light pieces and the fan sit in the skin. arm/bought.toml says what they are.
+# origin = the middle of its back, x = the way its long side runs, z = the way it looks, out of the skin; in the arm's own frame
+
+[[seat]]
+name = "light 1, base"
+of = "light"
+on = "bench"
+origin = [0.0000, 78.1321, 40.6664]
+x = [-1.0000, 0.0000, 0.0000]
+z = [0.0000, 0.9806, 0.1961]
+
+[[seat]]
+name = "light 2, base"
+of = "light"
+on = "bench"
+origin = [0.0000, 68.4191, 107.6635]
+x = [-1.0000, 0.0000, 0.0000]
+z = [0.0000, 0.9988, 0.0495]
+
+[[seat]]
+name = "light 3, base"
+of = "light"
+on = "bench"
+origin = [0.0000, -68.4191, 107.6635]
+x = [-1.0000, -0.0000, 0.0000]
+z = [0.0000, -0.9988, 0.0495]
+
+[[seat]]
+name = "light 4, base"
+of = "light"
+on = "bench"
+origin = [0.0000, -78.1321, 40.6664]
+x = [1.0000, 0.0000, -0.0000]
+z = [0.0000, -0.9806, 0.1961]
+
+[[seat]]
+name = "light 1, shoulder"
+of = "light"
+on = "J1"
+origin = [51.2000, -18.0000, 172.8000]
+x = [0.0000, 0.9272, 0.3746]
+z = [1.0000, 0.0000, 0.0000]
+
+[[seat]]
+name = "light 2, shoulder"
+of = "light"
+on = "J1"
+origin = [43.4218, -20.1063, 214.0878]
+x = [-0.1554, -0.9727, 0.1721]
+z = [0.8815, -0.0579, 0.4687]
+
+[[seat]]
+name = "light 3, shoulder"
+of = "light"
+on = "J1"
+origin = [-42.8428, -20.8569, 213.7799]
+x = [-0.1638, 0.9804, -0.1096]
+z = [-0.8790, -0.0946, 0.4674]
+
+[[seat]]
+name = "light 4, shoulder"
+of = "light"
+on = "J1"
+origin = [-51.2000, -18.0000, 176.0000]
+x = [-0.0000, -0.9063, -0.4226]
+z = [-1.0000, 0.0000, 0.0000]
+
+[[seat]]
+name = "light 1, upper arm"
+of = "light"
+on = "J2"
+origin = [159.4704, 105.6000, 221.4082]
+x = [-0.9970, 0.0000, 0.0779]
+z = [0.0779, 0.0000, 0.9970]
+
+[[seat]]
+name = "light 2, upper arm"
+of = "light"
+on = "J2"
+origin = [111.8558, 117.8042, 217.0852]
+x = [-0.9582, -0.2704, 0.0929]
+z = [-0.1258, 0.6906, 0.7122]
+
+[[seat]]
+name = "light 3, upper arm"
+of = "light"
+on = "J2"
+origin = [162.5387, 133.2037, 191.0000]
+x = [0.9375, -0.0638, 0.3420]
+z = [0.0678, 0.9977, 0.0000]
+
+[[seat]]
+name = "light 4, upper arm"
+of = "light"
+on = "J2"
+origin = [162.4704, 108.0000, 160.8262]
+x = [-0.9970, 0.0000, -0.0779]
+z = [0.0779, 0.0000, -0.9970]
+
+[[seat]]
+name = "light 1, forearm"
+of = "light"
+on = "J3"
+origin = [360.6197, -34.1574, 225.9566]
+x = [0.9963, 0.0000, -0.0863]
+z = [0.0611, -0.7058, 0.7058]
+
+[[seat]]
+name = "light 2, forearm"
+of = "light"
+on = "J3"
+origin = [430.0000, -3.0000, 233.7000]
+x = [1.0000, 0.0000, 0.0000]
+z = [0.0000, 0.0000, 1.0000]
+
+[[seat]]
+name = "light 3, forearm"
+of = "light"
+on = "J3"
+origin = [428.0000, -13.0000, 148.3000]
+x = [-1.0000, 0.0000, 0.0000]
+z = [0.0000, 0.0000, -1.0000]
+
+[[seat]]
+name = "light 4, forearm"
+of = "light"
+on = "J3"
+origin = [396.7712, -34.1499, 157.2735]
+x = [-0.9942, 0.0000, -0.1077]
+z = [0.0763, -0.7050, -0.7050]
+
+[[seat]]
+name = "fan, shoulder"
+of = "fan"
+on = "J1"
+origin = [-25.0000, -63.1000, 165.0000]
+x = [1.0000, 0.0000, 0.0000]
+z = [0.0000, -1.0000, 0.0000]

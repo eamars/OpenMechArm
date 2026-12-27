@@ -167,6 +167,12 @@ def main() -> int:
     if sum(len(v) for v in out.values()) + len(ours) != len(always) + len(screws):
         raise ValueError(f"things that ride on none of {sorted(o for ons in ALWAYS.values() for o in ons)}: {sorted({on for _, _, on in always + screws})}")
     boards = {name: [(s.get("printed", s["name"]), *s["board"]) for s in ours if s.get("shown") and s["on"] in ons] for name, ons in ALWAYS.items()}
+    for name, ons in ALWAYS.items():            # what sits in the skin, a file for each link
+        those = [(s, p) for s, p in solids.bought({"boards"}) if "seat" in s and ", room for " not in s["name"] and s["on"] in ons]
+        if those:
+            boards[f"in the skin {name}"] = [(s["name"], *s["board"]) for s, _ in those if "board" in s]
+            out[f"in the skin {name}"] = [(s["name"], p) for s, p in those if "board" not in s]
+    known |= {s["name"] for s in solids.bought_items.shapes({"boards"}) if "seat" in s}
     for name, fitted in FILES.items():
         boards[name] = [(s.get("printed", s["name"]), *s["board"]) for s, _ in solids.bought(fitted) if s.get("shown") and s["name"] not in known]
         out[name] = [(s["name"], pieces) for s, pieces in solids.bought(fitted) if s["name"] not in known and not s["name"].startswith(LAID) and "board" not in s and s["name"] != "tool plate" and not s["name"].startswith("tool plate, lobe")]      # those are drawn

@@ -6,6 +6,7 @@ Run:  python CAD/skin/try_skin.py                    (two minutes)
 
   still     what sits on the same link as a piece: nothing cuts into it, nor into the room a plug's wires need to turn away; 1.5 mm of air to our own boards;
             what gets hot keeps its distance
+  screws    each has the skin under its head and 3.5 mm of its thread in metal, in an insert's seat or in plastic, before its end; the light pieces' and the fan's too
   turning   what a joint turns past a piece: 1.5 mm of air through the whole travel. One joint turns, the others stay in the zero pose (the elbow with
             the upper arm upright, as in CAD/travel.py). Each step is as long as the room that is left allows, so nothing slips through between two angles
 
@@ -31,8 +32,9 @@ from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 from OCP.TopLoc import TopLoc_Location
 from OCP.TopoDS import TopoDS_Compound
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path[:0] = [str(Path(__file__).resolve().parents[1] / p) for p in ("", "trials")]
 import looked  # noqa: E402
+import outside  # noqa: E402
 import room  # noqa: E402
 import solids  # noqa: E402
 import travel  # noqa: E402
@@ -137,7 +139,7 @@ def still(name):
         if other != on:
             continue
         names.add(what)
-        ask = max(hot, AIR if board else 0.0)
+        ask = max(hot, AIR if board and "seat" not in board else 0.0)          # what sits in the skin touches it
         for one in own:
             if between(mine, box(one)) >= max(ask, 1e-6):
                 continue
@@ -262,6 +264,38 @@ def turning(job):
     return out, names
 
 
+def ring(at, way, start, end, inner, outer):
+    a, b = at + start * way, at + end * way
+    return solids.cut(solids.cylinder(a, b, 2 * outer), solids.cylinder(a - way, b + way, 2 * inner))
+
+
+def filled(where, among):
+    """Which of these takes the most of a ring, and what share of it."""
+    around, whole = box(where), solids.volume(where)
+    return max(((solids.volume(BRepAlgoAPI_Common(where, s).Shape()) / whole, n) for n, s in among if between(around, box(s)) <= 0), default=(0.0, None))
+
+
+def holds(section):
+    """What is wrong with the screws of a section: (the piece under the head, sentence), and how many there are."""
+    kf = outside.kf
+    skin, metal = [(n, s) for n, (_, s) in pieces().items()], list(solids.parts().items())
+    if section == "seats":
+        all_, seat = [(name, np.array(p, float), np.array(w, float), long) for name, p, w, long in kf.seat_screws()], False
+    else:
+        all_, seat = [(None, np.array(p, float), np.array(w, float), 10.0) for p, w in kf.SECTIONS[section][2]()], True
+    wrong = []
+    for name, at, way, long in all_:
+        way = way / np.linalg.norm(way)
+        share, under = filled(ring(at, way, 0.0, 0.8, 1.8, 2.9), skin) if seat else (1.0, None)
+        if share < .7:
+            wrong.append((under, f"nothing under the head of the screw at {place(at)}"))
+        others = [(n, s) for n, s in skin + metal if n != under]
+        takes = lambda start: max(filled(ring(at, way, start, start + 3.5, inner, outer), others)[0] for inner, outer in ((1.5, 2.2), (2.4, 3.4)))       # a thread; the seat of an insert
+        if not any(takes(start) >= .8 for start in np.arange(2.0, long - 3.4, .5)):
+            wrong.append((under or name, f"the screw at {place(at)} bites into nothing"))
+    return wrong, len(all_)
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     words, bad = sys.argv[1:], 0
@@ -272,6 +306,7 @@ def main() -> int:
     with ProcessPoolExecutor(8) as pool:
         sits = {n: pool.submit(still, n) for n in listed}
         turns = {(n, j): pool.submit(turning, (n, j)) for j in numbers for n in listed}
+        screws = {k: pool.submit(holds, k) for k in ([*outside.kf.SECTIONS, "seats"] if not words else [])}
         for n in listed:
             bench = {m for m in SIMULATED if pieces()[n][0] and any(w.startswith(m) for w in looked.things()) and not any(w.startswith(m) for w in without)}
             but = without | {f"{m}*": "on the bench, for the simulator" for m in bench}
@@ -287,6 +322,13 @@ def main() -> int:
             print(f"  {'FAIL' if wrong else 'pass'}  {n}" + ("" if wrong else ": clear of everything, still and turning"), flush=True)
             for w in wrong:
                 print(f"        FAIL  {n}: {w}")
+    if screws:
+        found = [s.result() for s in screws.values()]
+        loose = [w for wrong, _ in found for w in wrong]
+        bad += len(loose)
+        print(f"  {'FAIL' if loose else 'pass'}  {sum(n for _, n in found)} screws of the skin, its light pieces and its fan" + ("" if loose else ": each has its seat and bites"))
+        for n, w in loose:
+            print(f"        FAIL  {n}: {w}")
     print("Verdict:", f"FAIL, {bad}" if bad else "pass")
     return 1 if bad else 0
 

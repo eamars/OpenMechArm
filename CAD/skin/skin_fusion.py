@@ -414,10 +414,10 @@ F_POSTS = [(406.4, 31.0, 18.5, 18.2, 12.0), (406.4, -23.0, 18.5, 18.2, 12.0), (2
 F_RAIL = {1: 18.6, -1: 14.3}        # y of the frame's underside: over the plug and its thin wires on one side, over the earth wire on the other
 F_RIM_X, F_RIM_Y = [311.0, 327.0], 18.3         # the rim's screws into the frame's ends, on both sides
 F_FEET = {1: [(430.0, 40.0), (449.0, 40.0)], -1: [(405.0, 31.0)]}       # the frame's screws into the metal, whose face is at 12.5 there above and at 22.5 below
-F_LIGHTS = [(428.0, -3.0, 1), (428.0, -13.0, -1)]       # the light pieces in the back shell's sides: x, y, side. Nearer to the elbow the board's edge would catch them as the shell comes off
+F_LIGHTS = [(430.0, -3.0, 1), (428.0, -13.0, -1)]       # the light pieces in the back shell's sides: x, y, side. Nearer to the elbow the board's edge would catch them as the shell comes off
 F_SLANTED = [(360.0, 17.0, 1), (396.0, 17.0, -1)]       # those in its slanted faces: x, and how far up the face
 F_FAN, F_SLOTS = (352.0, 192.0), ([280.0, 285.6, 291.2, 296.8], -22.0, 10.0)      # the fan's middle over the board; the air's way out, in the lower side: x of each slot, y of their middle, half their length
-F_EYES = [(316.0, 15.0, 1), (420.0, 14.0, 1), (456.0, 14.0, 1), (456.0, 14.0, -1), (436.0, 10.0, -1)]       # eyes for the lights' cables, in the slanted faces as well
+F_EYES = [(316.0, 15.0, 1), (420.0, 14.0, 1), (456.0, 14.0, 1), (456.0, 14.0, -1), (440.0, 10.0, -1)]       # eyes for the lights' cables, in the slanted faces as well
 F_STRIP = (62.0, 27.0, F_FACE + 1.0)        # the frame's strip across the face reaches under the front shell: to this radius, this far to the sides, this high
 
 
@@ -630,8 +630,6 @@ def fore_frame():
         span = lambda x0, x1, y0, y1, a, b: s.add_box([x0, y0, Z + side * a], [x1, y1, Z + side * b])
         out_ = F_HALF - WALL - 0.2
         span(F_NECK - 2.4, F_FORK - 0.8, F_RAIL[side], F_LIP + 0.4, 38.7, out_)     # the rail, inside the back shell's edge
-        span(F_RIM_X[0] - 5.0, F_NECK - 2.0, F_RIM_Y + 5.5, F_LIP + 0.4, 38.7, out_)     # and on inside the rim, narrower where its screws' heads sit
-        span(F_RIM_X[0] - 5.0, F_NECK - 2.0, F_RIM_Y - 4.0, F_LIP + 0.4, 33.0, F_HALF - 5.8)
         for x in F_FRONT_X:
             span(x - 6.0, x + 6.0, 23.5, 36.9, 31.0, F_HALF - 5.8)
     arc = disc(X1, F_ARC - 0.4, F_LOW - 1.8, F_STRIP[2])                      # the groove round the elbow, right across the face
@@ -645,6 +643,9 @@ def fore_frame():
     strip.keep_inside(keep)
     s.add_solid(strip)
     s.cut_solid(disc(X1, F_ELBOW + 0.4, 0.0, 100.0))
+    for side in (1, -1):                            # the rail's ends go on inside the rim, narrower where its screws' heads sit: the rim screws into them
+        for y, a, b in ((F_RIM_Y + 5.5, 38.7, F_HALF - WALL - 0.2), (F_RIM_Y - 4.0, 33.0, F_HALF - 5.8)):
+            s.add_box([F_RIM_X[0] - 5.0, y, Z + side * a], [F_NECK - 2.0, F_LIP + 0.4, Z + side * b])
     metal, over = fore_metal(AIR), pf.Solid()
     over.add_box([200.0, F_FACE + 0.1, 0.0], [600.0, 200.0, 400.0])
     metal.cut_solid(over)
@@ -690,7 +691,7 @@ W_CORNERS = [(571.0, 23.0, 566.4, 575.6), (571.0, -23.0, 566.4, 575.6), (507.0, 
 W_CORNER = -124.0                   # y: so far in the corners go, 1.6 mm from the motor's back
 W_FEET = [(518.0, 29.0), (518.0, -31.0)]        # the body's screws into the bracket, beside the motor, reached with the cap off
 W_FACE = -64.0                      # y of the metal they stand on
-W_FAN = (-99.9, 6.5)               # a place for a fan over the motor, in the wall towards the forearm: y, and how far from the middle, clear of the wires' post
+W_FAN = (-99.9, 9.5)               # a place for a fan over the motor, in the wall towards the forearm: y, and how far from the middle, clear of the wires' post
 W_SLOTS = (-84.0, 10.0)             # the way out for the air, in the round end: y of the slots' middle, half their length
 
 
@@ -883,12 +884,12 @@ def tip_screws():
 # ---------------------------------------------------------------- the shoulder
 
 H_OUT = 58.0                                    # half the body's width, and the arch's radius about the shoulder's axis
-H_BACK, H_FRONT = -70.1, 36.9                   # y: the body's back and its front edge, just behind the metal's face. From the back its feet are at whole layers
+H_BACK, H_FRONT = -75.1, 36.9                   # y: the body's back and its front edge, just behind the metal's face. From the back its feet are at whole layers
 H_LOW = 137.5                                   # z of the body's lower edge: the base's screws reach 135.3
 H_METAL = 55.0 + AIR                            # the bracket: half its width, and its round top
 H_UPRIGHT = 20.5                                # y of its upright's back
 # flat faces towards the back: direction about the shoulder's axis, distance from it at the back, and how much it grows per mm forwards
-H_FACES = [(28.0, 51.0, 0.085), (68.0, 50.2, 0.095), (112.0, 50.6, 0.090), (152.0, 50.2, 0.095),       # long ones, out of the arch
+H_FACES = [(28.0, 52.8, 0.058), (68.0, 50.2, 0.095), (112.0, 50.6, 0.090), (152.0, 50.2, 0.095),       # long ones, out of the arch
            (0.0, 49.0, 0.60), (180.0, 47.5, 0.65), (46.0, 43.5, 0.70), (92.0, 40.5, 0.80), (136.0, 42.0, 0.74)]    # round the back
 H_STOP = 9.0                                    # y where the bulge round the upper stop's screw begins: its end sticks out behind the upright, to 12.5
 H_FEET = [(-19.0, 238.0), (19.0, 238.0), (-48.0, 172.0)]        # its screws into the upright, from behind: x and z
@@ -897,7 +898,7 @@ H_YOKE = (-60.5, 146.8, (-58.0, -45.5, 153.6), 153.8)           # the open side'
                                                 # out over it, from and to; and up to the last z beside the bracket's foot
 H_FAN = (-25.0, 165.0)                          # the fan's middle in the back wall, x and z, beside the T board: it blows on the shoulder's motor
 H_SLOTS = (8.0, {0.0: [159.4, 165.0, 170.6], 180.0: [159.4, 165.0]}, 8.0)       # the way out for the air, in both sides beside the motor's front: y of their middle, z of each, half their length
-H_LIGHTS = [(0.0, 172.8, -18.0, -22.0), (28.0, None, -21.5, -10.0), (152.0, None, -21.5, -10.0), (180.0, 176.0, -18.0, 25.0)]     # light pieces: which wall, by its direction about the shoulder's
+H_LIGHTS = [(0.0, 172.8, -18.0, -22.0), (28.0, None, -20.5, 13.0), (152.0, None, -21.5, -10.0), (180.0, 176.0, -18.0, 25.0)]     # light pieces: which wall, by its direction about the shoulder's
                                                 # axis; z on the two upright ones; y of its middle; degrees it lies askew, as the marks are not to stand in rows
 H_EYES = [(0.0, 144.0, -34.0), (68.0, None, -52.0), (112.0, None, -52.0), (180.0, 187.0, -47.0)]         # eyes for the lights' cables, from the T board over the top to the other side
 
@@ -997,7 +998,7 @@ def shoulder_body():
     for x, z in H_FEET:
         feet.add_cyl([x, H_UPRIGHT - UNDER, z], [x, H_UPRIGHT, z], 8.0)
     s.add_solid(feet)
-    s.cut_box([H_PAST, H_BACK + WALL, H_LOW - 1.0], [0.0, H_UPRIGHT + 1.0, Z - 5.0])
+    s.cut_box([H_PAST, H_UPRIGHT - UNDER - 20.0, H_LOW - 1.0], [0.0, H_UPRIGHT + 1.0, Z - 5.0])
     for x, z in H_FEET:
         seat(s, x, H_UPRIGHT - UNDER, z, -100.0, 1)
         s.cut_cyl([x, -100.0, z], [x, H_UPRIGHT + 1, z], HOLE)
@@ -1248,6 +1249,40 @@ def screws():
     for x, places in ((0.0, CAP_SCREWS), (X1, DRUM_SCREWS)):
         out += [([spot(x, p)[0], OPEN + 0.2 + SEAT, spot(x, p)[1]], down) for p in places]
     return out
+
+
+def seats():
+    """What sits in the skin: (its name, what it is, the joint whose output carries it, the middle of its back, the way its long side runs, the way it looks). A section's light pieces are
+    numbered as their cable goes, from the board on, and each has its plug "in" towards the one before."""
+    base, sides, facets, back = [base_wall(a, z) for a, z in ((90, G_LIGHTS[0]), (90, G_LIGHTS[1]), (-90, G_LIGHTS[1]), (-90, G_LIGHTS[0]))], body_lights(), shoulder_lights(), fore_lights()
+    out, deep = [], WALL + LAMP[4] + LAMP[2]
+    for section, on, start, those in (("base", "bench", [73.0, 0.0, 21.0], [(w, w.along) for w in base]), ("shoulder", "J1", [23.0, -59.0, 144.0], [(w, w.up) for w in facets]),
+                                      ("upper arm", "J2", [180.0, 107.0, 191.0], [(sides[i], sides[i].up) for i in (1, 2, 3, 0)]), ("forearm", "J3", [320.0, -28.0, 191.0], [(back[i], back[i].along) for i in (2, 0, 1, 3)])):
+        before = start                              # about where the board's plug for them is
+        for i, (wall, way) in enumerate(those, 1):
+            at = wall.point(0.0, 0.0, deep)
+            if sum((b - a) * w for a, b, w in zip(at, before, way)) > 0:
+                way = [-v for v in way]
+            out.append((f"light {i}, {section}", "light", on, at, way, wall.out))
+            before = at
+    fan = shoulder_fan()
+    return out + [("fan, shoulder", "fan", "J1", fan.point(0.0, 0.0, WALL + FAN[1]), fan.along, fan.out)]
+
+
+def seat_screws():
+    """What holds the light pieces and the fan in their shells: (its name, the point under its head, the way it goes in, how long). Under each of the fan's lies a wide washer, 0.8 thick: the heads
+    alone do not reach over its edge."""
+    out = []
+    for name, of, _, at, x, z in seats():
+        out += [(name, pf.add(pf.add(at, x, side), z, 0.0 if of == "light" else -0.8), z, 6.0 if of == "light" else 10.0) for side in ((0.0,) if of == "light" else (-FAN_SCREW, FAN_SCREW))]
+    return out
+
+
+def seats_text():
+    row = lambda v: "[" + ", ".join(f"{x + 0.0:.4f}" for x in v) + "]"
+    return "# Written by python CAD/trials/trials.py draw, from skin_fusion.py: where the light pieces and the fan sit in the skin. arm/bought.toml says what they are.\n" \
+           "# origin = the middle of its back, x = the way its long side runs, z = the way it looks, out of the skin; in the arm's own frame\n" + "".join(
+        f'\n[[seat]]\nname = "{n}"\nof = "{of}"\non = "{on}"\norigin = {row(at)}\nx = {row(x)}\nz = {row(z)}\n' for n, of, on, at, x, z in seats())
 
 
 SECTIONS = {        # what each section's skin is drawn by: the white parts, the dark ones, the screws

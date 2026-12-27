@@ -15,6 +15,7 @@ Each shape is a dict:
     a box may also have  board = (its folder's name in Hardware/boards, origin, axes): one of our own boards, drawn. The box is the room it stays inside (checked by
                  Hardware/boards/check.py) and what the checks here use; the board itself is what is seen, in the simulator and in Fusion
     "weight"     at: carries its weight only. The screws, whose places the checks take from the drawn parts' holes
+    seat = what sits in the printed skin. CAD/skin/try_skin.py looks whether it fits there
     a box may also have  tapped = {thread: how deep}: in the middle of both ends of its longest side
     plugs also have  joint, out (the way they come out), pull, bend;  stop rings  stops (the joint)
 """
@@ -70,6 +71,8 @@ def frames(text, arm, catalogue):
     for j in arm["joint"]:
         if "back_x" in catalogue[j["model"]]:
             out[f"{j['name']} rear"] = _back(j, catalogue[j["model"]])
+    for f in _seats():
+        out[f["name"]] = (np.array(f["origin"], float), _axes(f["x"], f["z"]))
     for name, f in text["frame"].items():
         o, r = out[f.get("in")]
         out[name] = (o + r @ np.array(f["origin"], float), r @ _axes(f["x"], f["z"]))
@@ -94,6 +97,17 @@ def frames(text, arm, catalogue):
                 foot = [*dims.PROBE_POSTS[0], dims.BASE_PLATE[2] + dims.PROBE_POST_LONG]       # the post's top, where it is drawn: the touch probe's
                 out[f"camera post, {name}"] = (top - axes @ foot, axes)
     return out
+
+
+def _seats():
+    """Where something sits in the printed skin, as its drawing says."""
+    return tomllib.loads((HERE.parent / "CAD" / "skin" / "seats.toml").read_text(encoding="utf-8"))["seat"]
+
+
+def described(text):
+    """Every shape of bought.toml, and one for each of the skin's seats where it asks for a kind of them."""
+    for s in text["shape"]:
+        yield from [s] if "seat" not in s else [s | dict(name=s["name"].replace("*", f["name"]), on=f["on"], frame=f["name"]) for f in _seats() if f["of"] == s["seat"]]
 
 
 def bench(folder=HERE):
@@ -185,7 +199,7 @@ def shapes(fitted=(), folder=HERE):
     for j in arm["joint"]:
         if f"{j['name']} rear" in places:
             out += _plugs(text["plug"], j, catalogue[j["model"]], places[f"{j['name']} rear"])
-    for s in text["shape"]:
+    for s in described(text):
         if _fitted(s, fitted) == []:
             continue
         if s.get("not_with") in fitted or s.get("frame") not in places:
@@ -214,7 +228,11 @@ def shapes(fitted=(), folder=HERE):
                 shape.update(kind="strip", at=(points[0] + points[1]) / 2, axes=_axes(along, up - (up @ along) * along),
                              size=np.array([long, wide, high]), turn=s.get("turn"),
                              mouth=(joints[s["mouth"]]["spec"]["bore_d"], HOLES[s["mouth"]], dims.WIRE_EDGE) if "mouth" in s else None)
-        if "board" in s:
+        if "seat" in s:
+            shape["seat"] = s["seat"]
+        if "board" in s and "seat" in s:          # it lies in its seat as it lies in its own file
+            shape["board"], shape["shown"] = (s["board"], o, r), True
+        elif "board" in s:
             *shape["board"], shape["shown"] = _board(s["board"], s["name"], places)
         if "printed" in s:              # drawn in the frame its first box is given in, and shown with that one. `copy`: which one, if there are several
             shape["copy"] = s.get("copy", 1)

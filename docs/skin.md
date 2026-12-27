@@ -23,8 +23,8 @@
 ## For all sections
 
 - **Screws:** M3 x 10 throughout. 4 mm of plastic under the head and 6 mm in the metal; plastic to plastic into a heat-set insert where it comes off often.
-- **Light piece:** a small board with two lights. It goes in from inside, one M3 in its middle, each light behind a 6 mm hole. A clip in the skin holds its cable within 30 mm of each plug, as these plugs have no latch.
-- **Fan:** one size for all, 25 x 25 x 10 mm, 5 V, held by two M3 beside it with their heads over its edge. **The skin gets the seats only; no fan is bought** until a board's sensor asks for one. The shoulder is the exception: its motor needs one from the start.
+- **Light piece:** a small board with two lights, [drawn](../Hardware/boards/light-piece/README.md). It goes in from inside, one M3 in its middle, each light behind a 6 mm hole. A clip in the skin holds its cable within 30 mm of each plug, as these plugs have no latch.
+- **Fan:** one size for all, 25 x 25 x 10 mm, 5 V, held by two M3 x 10 beside it, a wide washer under each head, which reaches over its edge. **The skin gets the seats only; no fan is bought** until a board's sensor asks for one. The shoulder is the exception: its motor needs one from the start.
 - **Air:** in through slots in the wall before the fan's seat, out through slots on the other side. They are 3 mm wide, with or without a fan, so no finger gets in. None is in a face that looks up over the work, where powder could fall in. How well this cools without a fan is not summed yet.
 - **Printing:** ABS on the X2D, wall 2 mm. Four pieces need a little support or a steeper wall; it says so at each.
 
@@ -49,15 +49,15 @@
 
 **Drawn for the PHU20** (owner, 2026-12-26). If a PHU25 comes after all, this section is drawn again ([ADR-006](developments_plans/ADR-006-shoulder_motor/README.md)).
 
-**Drawn** (`shoulder_body` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): one piece, 82 g with solid walls, 1 more than before.
+**Drawn** (`shoulder_body` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): one piece, 87 g with solid walls, 6 more than before. Its back wall stands 5 mm further out than in the first drawing: six thick wires turn round there between the T board and the joint.
 
 ![The shoulder's skin from inside](pictures/skin/shoulder-inside.png)
 
-- **Held** by three M3 x 10 from behind, through holes in its back wall, into the bracket's upright. The key goes 90 mm deep, so the long one.
+- **Held** by three M3 x 10 from behind, through holes in its back wall, into the bracket's upright. The key goes 92 mm deep, so the long one.
 - **What keeps a part from turning on a single screw:** only the four light pieces hang on one, and each lies along a ledge, as in the upper arm.
 - **Off,** the upper arm level: 40 mm up, 9 mm back, then up. Straight up it would catch the head of the upper stop's screw with its lowest foot. J2's thin wires are held in with a finger as the fan passes them. The shell comes off before a shoulder camera's holder does.
 - **Room for what stands in its way:** a bulge over the head of the stop's screw, open downwards, and on the open side the lower edge goes round the camera yoke and the cameras' wires.
-- **Lights:** two pieces on each side, askew, with the 12 mm for each plug. The shell did not have to grow for them.
+- **Lights:** two pieces on each side, askew, with the 12 mm for each plug. Thick wires, bracket and motor set where they lie: the nearest wire passes a plug's room by 1.6 mm.
 - **Fan: fitted from the start,** in the back wall beside the T board, blowing on the shoulder's motor, the warmest place of the arm. It hangs on the T board's own fan plug. The air leaves through slots in both sides beside the motor's front, and below.
 - **Cables:** four eyes for ties, on the lights' way from the T board over the top to the other side.
 - **Printed** standing on its back wall, without support.
@@ -93,7 +93,7 @@ With a PHU25 the bar's round end and with it cap, band and frame grow at the sho
 
 ![The forearm's skin apart](pictures/skin/forearm.png)
 
-**Drawn** (`fore_back`, `fore_rim`, `fore_front`, `fore_frame` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): six pieces, 220 g with solid walls, 16 more than before.
+**Drawn** (`fore_back`, `fore_rim`, `fore_front`, `fore_frame` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): six pieces, 229 g with solid walls, 25 more than before.
 
 ![The deep shell of the forearm's skin from inside](pictures/skin/forearm-inside.png)
 
@@ -105,7 +105,7 @@ With a PHU25 the bar's round end and with it cap, band and frame grow at the sho
 - **The frame goes round what lies there:** above over the wrist camera's plug, with a web down to its feet outside the plug's thin wires; below over the earth wire.
 - **Lights:** one piece on top, one below, one on each of the two slanted faces: four lights from above, from below and from outside. Those on top and below sit near the wrist: further back the board's edge would catch them as the shell comes off. **Fan** in the middle of the deep shell, over the board, behind four slots; the air leaves through four slots below, at the elbow.
 - **Weight:** for forearm and wrist 0.1 kg was left before the elbow's motor has no reserve. The 16 g, light pieces, cables and a fan come out of it.
-- **Printed:** deep shell and front lying on their large faces, without support. The front's slanted edges are 47° steep for it, so they are narrower than before. The rim stands on its ring, with a little support along its two straight ends; the frame lies on its outer side, with about 4 cm² of support for each half.
+- **Printed:** deep shell and front lying on their large faces, without support. The front's slanted edges are 47° steep for it, so they are narrower than before. The rim stands on its ring, with a little support along its two straight ends; the frame lies on its outer side, with about 6 cm² of support for each half.
 
 ## Wrist
 
@@ -156,8 +156,9 @@ M3, 8 mm deep; in wrist bracket 2 right through its 9 mm. Places in millimetres,
 - **The upper arm, as it is drawn now:** nothing touched at rest, nor with a joint turned. With all joints turned at random, bare, with the hotend and with the gripper, 470,000 poses that the bare arm can stand in: the skin takes away 5 in 1,000, all with the elbow folded by 120° or more, bare by 135°, mostly where the wires at J5's back come to the white band. Each piece was moved off in steps of 2 mm, with the elbow at 0 and at 90° both ways. The light piece's own model, room for its plugs and a fan's block sit in their seats, 2 mm or more from anything else on the arm.
 - **The forearm, as it is drawn now:** nothing touched at rest, nor with J3 and J4 turned. In the same 470,000 poses with all joints turned at random the skin takes none away. The nearest thing that passes is the lock ring. Each piece was moved off in steps of 2 mm. Lights, room for their plugs and a fan's block sit in their seats, 1.6 mm or more from anything else.
 - **The wrist, as it is drawn now:** nothing touched at rest, nor with J4, J5 and J6 turned. In the same poses the skin takes away 7 to 9 in 1,000, as it did before: mostly the cap at the shoulder's bracket, at J2's motor and at the bench. Each piece was moved off in steps of 2 mm.
-- **The shoulder, as it is drawn now:** nothing touched at rest, nor with J1 and J2 turned. In the same poses the skin takes away 4 in 1,000, as it did before: where the wires at J5's back come to it. It was moved off in steps of 2 mm, with a fan and the lights in it. Lights and fan sit in their seats, 1.2 mm or more from anything else, and the room for the lights' plugs is free.
+- **The shoulder, as it is drawn now:** nothing touched at rest, nor with J1 and J2 turned. In the same poses the skin and the lights in it take away 4 to 5 in 1,000, where it was 4 before: where the wires at J5's back come to it. It was moved off in steps of 2 mm, with a fan and the lights in it. Lights and fan sit in their seats, 1.2 mm or more from anything else, and the room for the lights' plugs is free.
 - **Every new thread** has solid metal all round it, 1.8 mm at the thinnest, and a straight free way for screw and key past all that is fitted. A second reader measured all of them anew.
-- **Every light and fan seat** is 1.5 mm clear of the arm.
+- **Every screw** has the skin under its head and at least 3.5 mm of its thread in metal, in an insert or in plastic: 61 of the skin, 16 of the light pieces, 2 of the fan. The skin's own check looks at each.
+- **The light pieces and the fan stand in the arm's model,** as their boards are drawn, where the skin's drawing puts their seats (`CAD/skin/seats.toml`). Nothing comes against them at rest, nor with one joint turned at a time.
 - **Strength:** bent with ADR-008's threads and these cut in, the two wrist brackets and the forearm stay 5.3, 3.4 and 8.9 times stronger than needed; two is asked. The shoulder's bracket was not bent.
 - **Not yet:** how warm it gets under the skin, now that all five are drawn.

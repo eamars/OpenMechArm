@@ -164,6 +164,7 @@ def draw():
     with ProcessPoolExecutor(8) as pool:
         done = list(pool.map(one, [*(("part", n) for n in outside.NAMES), *(("skin", n) for n in outside.kf.SECTIONS)]))
     new, all_ = ([f for d in done for f in d[k]] for k in (0, 1))
+    (outside.CAD / "skin" / "seats.toml").write_text(outside.kf.seats_text(), encoding="utf-8")
     left = looked.Looked("drawn", [*looked.steps(), *(file(n) for n in outside.cf.PARTS)])
     left.at(*all_)
     if left.missing():

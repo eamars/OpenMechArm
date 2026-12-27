@@ -52,9 +52,11 @@
 "converter board*" = "drawn"
 "contact block*" = "drawn"
 "pad board*" = "drawn"
+"light ?, *" = "drawn"             # they sit in the skin: only where that is shown
 
 [not_ready]
-"skin, *" = "redrawn"               # only the base's two pieces are drawn as they are made; the other four sections still touch the arm
+"skin, *" = "redrawn"               # drawn as it is made and clear of the arm; the cables as they lie are still tried in it
+"fan, *" = "stand-in"
 "hotend*" = "redrawn"               # ADR-007, its board and the board's holder too
 "extruder*" = "redrawn"
 "nozzle" = "redrawn"

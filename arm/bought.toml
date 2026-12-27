@@ -14,6 +14,8 @@
 #               "J1 rear" .. "J6 rear" = a joint's back: origin on its axis, z out of the back, x and y as its sockets lie
 #               "bench, front edge" = the middle of the bench top's front edge: origin on the top, x away from the arm, y to the right as the person stands
 #               The other frames are below
+#   seat      = it sits in the printed skin: one in each seat of that kind in CAD/skin/seats.toml, * in its name standing for the seat's, and measured in the seat's own frame:
+#               origin in the middle of its back, x along its long side, z out of the skin
 #   hot       = nothing that melts or burns, and no wire, may be nearer than this, mm
 #   A thing's outline takes in the heads of the screws that hold it: socket heads on lugs, sunk or countersunk ones in printed parts
 #   printed   = the part in CAD/carriers that this box is a limb of. It is shown as drawn, in the arm's own frame; the boxes are what can be touched
@@ -677,7 +679,7 @@ name = "wires, converter to forearm board, 24 V"        # four of 18 AWG and a t
 on = "J3"
 thick = 6.0
 per_metre = 52.0
-wire = [[363.0, 3.0, 156.5], [356.0, -1.0, 147.0], [288.0, -1.0, 147.0], [281.0, -14.0, 149.5], [281.0, -14.0, 162.0]]      # as low as the skin lets it: the 48 V wires turn round above it
+wire = [[363.0, 3.0, 156.5], [357.0, -3.5, 155.5], [328.0, -3.5, 155.5], [316.0, -1.0, 149.5], [288.0, -1.0, 149.5], [281.0, -14.0, 151.0], [281.0, -14.0, 162.0]]      # through the loop of the 48 V wires: its plug goes in before their lugs are screwed on
 [[shape]]
 name = "wires, J4 to J5"
 on = "J4"
@@ -2900,3 +2902,31 @@ on = "J5"
 thick = 1.8
 per_metre = 8.0
 wire = [[533.0, -16.0, 189.0], [528.5, -18.0, 187.5], [528.5, -30.0, 190.0], [530.0, -34.5, 204.0], [533.0, -35.2, 211.0]]
+
+# ================================================================ in the printed skin
+
+[[shape]]
+name = "*"                              # our light pieces, lights and plugs towards the skin. One M3 x 6 in the middle, a ledge of the skin along one side
+seat = "light"
+fitted = "boards"
+box = [[-28.5, -5.0, 0.0], [28.5, 5.0, 4.6]]
+board = "light-piece"
+mass = 0.003                            # (assumed)
+[[shape]]
+name = "*, room for its plug in"        # and the wires' first bend. The plug is 6 wide
+seat = "light"
+fitted = "boards"
+box = [[-40.5, -3.5, 1.6], [-28.5, 3.5, 4.6]]
+mass = 0.0
+[[shape]]
+name = "*, room for its plug out"
+seat = "light"
+fitted = "boards"
+box = [[28.5, -3.5, 1.6], [40.5, 3.5, 4.6]]
+mass = 0.0
+[[shape]]
+name = "*"                              # 25 x 25 x 10, 5 V, on the shoulder's motor. Two M3 x 10 beside it, a wide washer under each head reaches over its edge
+seat = "fan"
+fitted = "boards"
+box = [[-12.5, -12.5, 0.0], [12.5, 12.5, 10.0]]
+mass = 0.007                            # (assumed)

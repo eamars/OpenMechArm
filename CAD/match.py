@@ -15,12 +15,15 @@ from __future__ import annotations
 import sys
 import tomllib
 from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 
 import mujoco
 import numpy as np
 from scipy.spatial import ConvexHull
 
+sys.path.insert(0, str(Path(__file__).resolve().parent / "trials"))
 import meshes
+import outside
 import solids
 import stamp
 
@@ -73,6 +76,8 @@ def follows(job):
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     wrong = list(stamp.stale())
+    if (meshes.HERE / "skin" / "seats.toml").read_text(encoding="utf-8") != outside.kf.seats_text():
+        wrong.append("CAD/skin/seats.toml is not what the skin's drawing gives: python CAD/trials/trials.py draw")
     m, d, pieces, looks = in_the_simulator()
     drawn = solids.parts()
 

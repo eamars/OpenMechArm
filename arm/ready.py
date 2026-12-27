@@ -25,9 +25,10 @@ def ready(name):
 
 def names():
     """Every part that is drawn or stands in for one."""
+    import bought
     load = lambda path: tomllib.loads((REPO / path).read_text(encoding="utf-8"))
     arm = load("arm/arm.toml")
-    return [p["name"] for p in [*arm["part"], *arm["tool_part"], *load("CAD/skin/pieces.toml")["piece"], *load("arm/bought.toml")["shape"]]]
+    return [p["name"] for p in [*arm["part"], *arm["tool_part"], *load("CAD/skin/pieces.toml")["piece"], *bought.described(load("arm/bought.toml"))]]
 
 
 def main() -> int:

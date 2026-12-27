@@ -488,7 +488,7 @@ def loose(_):
     listed = tomllib.loads((solids.REPO / "arm" / "held.toml").read_text(encoding="utf-8"))["held"]
     all_, _ = everything()
     bolted, said = {n for m in mounts.MOUNTS for n in m[1]}, [n for h in listed for n in h["things"]]
-    kinds = {s["name"]: s["kind"] for f in solids.bought_items.FITTINGS for s in solids.bought_items.shapes(f)}
+    kinds = {s["name"]: s["kind"] for f in solids.bought_items.FITTINGS for s in solids.bought_items.shapes(f) if "seat" not in s}       # what sits in the skin is held by the skin
     firm = [(n, s, _box(s, .3)) for n in [*solids.parts(), *solids.joints()] if not n.endswith("cover") for s in all_[n]]
     wrong = order.faults(list(all_), [*(g[0] for g in SCREWS), *HOLDERS])
     for name, kind in kinds.items():

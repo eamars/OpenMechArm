@@ -153,7 +153,7 @@ def held(items, around):
     rear, front = bought_items.bench()
     firm = [(o, bound(o, HELD)) for _, o, _ in around] + [(b, bound(b, HELD)) for b in [solids.box([*rear, -dims.BENCH_TOP], [*front, 0])]]
     left = [(s["name"], solids.own_board(s) if "board" in s else pieces[0]) for s, pieces in items if not bought_items.is_wire(s["name"]) and s["kind"] != "wire" and ROOM not in s["name"]
-            and not s["name"].startswith("cable tie, ")]        # they sit on wires
+            and not s["name"].startswith("cable tie, ") and "seat" not in s]        # they sit on wires, or in the skin, which skin/try_skin.py looks at
     while True:
         new = []
         for n, o in left:
@@ -256,7 +256,7 @@ def place(fitted):
             if "board" in s and "board" in t and s["board"][0] == t["board"][0] and np.allclose(s["board"][1], t["board"][1]):
                 continue                                    # two boxes of one board
             mine = pieces
-            if (FOOT in s["name"] + t["name"] or "printed" in s or "printed" in t) and ("board" in s or "board" in t):     # what a board of ours stands on reaches into its room, up to the board
+            if (FOOT in s["name"] + t["name"] or "printed" in s or "printed" in t or "seat" in s or "seat" in t) and ("board" in s or "board" in t):     # what a board of ours stands on reaches into its room, up to the board, and so does what sits in the skin beside it
                 mine, others = ([solids.own_board(q)] if "board" in q and "printed" not in q else p for q, p in ((s, pieces), (t, others)))
             for o in others:
                 hit = next(filter(None, (cuts(piece, [(t["name"], o, bound(o))]) for piece in mine)), None)

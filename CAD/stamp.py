@@ -70,7 +70,7 @@ def sources(step):
     if group == "bought":           # from the descriptions and our own boards, and the screws from the holes of the drawn parts
         arm = CAD.parent / "arm"
         texts = [_text(p) for p in (arm / "bought.toml", arm / "bought.py", arm / "wiring.toml", arm / "wiring.py", arm / "arm.toml", arm / "joints.toml", CAD / "screws.py", CAD / "mounts.py", CAD / "fasteners.py",
-                                      CAD / "bought" / "write_steps.py")]
+                                      CAD / "bought" / "write_steps.py", CAD / "skin" / "seats.toml")]
         texts += [hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(CAD.glob("*/*.step")) if p.parent.name not in ("bought", "skin", "gripper", "rack", "carriers")]
         for name in boards():
             place = board(name).with_name("place.toml")
