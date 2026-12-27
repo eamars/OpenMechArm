@@ -90,8 +90,11 @@ Still being worked on, so a piece may change: each page is of the piece as drawn
 | <img src="skin-wrist-1-cap-on-the-bed.png" alt="on the bed" width="140"> | [Skin, wrist: cap of the first half](skin-wrist-1-cap.md) | over J5's motor, four M3 x 10 into the body | 16.8 mm | none | passes, with notes |
 | <img src="skin-wrist-1-seam-on-the-bed.png" alt="on the bed" width="140"> | [Skin, wrist: seam of the first half](skin-wrist-1-seam.md) | between body and cap, held by the cap's screws | 6.6 mm | none | passes, with notes |
 | <img src="skin-wrist-2-shell-on-the-bed.png" alt="on the bed" width="140"> | [Skin, wrist: shell of the second half](skin-wrist-2-shell.md) | on wrist bracket 2, two M3 x 10 | 85.4 mm | none | passes, with notes |
+| <img src="skin-shoulder-body-on-the-bed.png" alt="on the bed" width="140"> | [Skin, shoulder](skin-shoulder-body.md) | on the shoulder bracket's upright, three M3 x 10 from behind; carries four light pieces and the fan | 112 mm | none | fails |
+| <img src="skin-base-front-on-the-bed.png" alt="on the bed" width="140"> | [Skin, base: front](skin-base-front.md) | on the base plate, four M3 x 10; carries four light pieces | 116.4 mm | none | passes, with notes |
+| <img src="skin-base-back-on-the-bed.png" alt="on the bed" width="140"> | [Skin, base: back cover, large piece](skin-base-back.md) | behind the base, two M3 x 10 into the front piece; its lip holds the corner's edge | 74.4 mm | none | passes, with notes |
+| <img src="skin-base-corner-on-the-bed.png" alt="on the bed" width="140"> | [Skin, base: back cover, corner](skin-base-corner.md) | behind the base, beside the touch probe's holder, two M3 x 10 into the front piece | 74.4 mm | none | passes, with notes |
 
 ## Without a page so far
 
 - **Clip for two lever terminals:** only an outline so far.
-- **4 pieces of the printed skin:** their pages are still to be made.

@@ -343,6 +343,42 @@
   ],
   "of": "0f1318311e9812c92ee45a67a597fe7f"
  },
+ "skin-base-back": {
+  "name": "skin, base, back",
+  "row": [
+   "<img src=\"skin-base-back-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, base: back cover, large piece](skin-base-back.md)",
+   "behind the base, two M3 x 10 into the front piece; its lip holds the corner's edge",
+   "74.4 mm",
+   "none",
+   "passes, with notes"
+  ],
+  "of": "0be0acc18f3cd2f8b67c840727e72dc8"
+ },
+ "skin-base-corner": {
+  "name": "skin, base, corner",
+  "row": [
+   "<img src=\"skin-base-corner-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, base: back cover, corner](skin-base-corner.md)",
+   "behind the base, beside the touch probe's holder, two M3 x 10 into the front piece",
+   "74.4 mm",
+   "none",
+   "passes, with notes"
+  ],
+  "of": "b4edc4c3753ef93ef00c48a898352d39"
+ },
+ "skin-base-front": {
+  "name": "skin, base, front",
+  "row": [
+   "<img src=\"skin-base-front-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, base: front](skin-base-front.md)",
+   "on the base plate, four M3 x 10; carries four light pieces",
+   "116.4 mm",
+   "none",
+   "passes, with notes"
+  ],
+  "of": "0ab331605ae98ed81bd5caf1d1ec20d7"
+ },
  "skin-forearm-back": {
   "name": "skin, forearm, back",
   "row": [
@@ -414,6 +450,18 @@
    "fails"
   ],
   "of": "c96b7cc340edb7d165b0ae3906bd2182"
+ },
+ "skin-shoulder-body": {
+  "name": "skin, shoulder, body",
+  "row": [
+   "<img src=\"skin-shoulder-body-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, shoulder](skin-shoulder-body.md)",
+   "on the shoulder bracket's upright, three M3 x 10 from behind; carries four light pieces and the fan",
+   "112 mm",
+   "none",
+   "fails"
+  ],
+  "of": "3a2d8e283debe4028327afb4c7136b2b"
  },
  "skin-upper-arm-band-elbow-end": {
   "name": "skin, upper arm, band, elbow end",
