@@ -1,0 +1,38 @@
+{
+"base": [
+"2970ff72b0a9bf6e",
+"d31ada388d4cbf8c"
+],
+"base-more": [
+"8f6568c5dce33537",
+"44936bd2606a8004"
+],
+"shoulder-bracket": [
+"5f34e65fca583c71",
+"e43597029a80101f"
+],
+"upper-arm": [
+"18400ba104410d2e",
+"9ddfd8ffe89e8b98"
+],
+"forearm": [
+"5966336af237ecc5",
+"39186579ef0a85da"
+],
+"forearm-more": [
+"ccb55260fa2a9487",
+"d2ab4cf364efd381"
+],
+"wrist-bracket-1": [
+"641e209d511320a8",
+"ad45e1e01bb01ae3"
+],
+"wrist-bracket-2": [
+"3497ed62d94f777b",
+"dff5cd7cd3b23329"
+],
+"tool-flange": [
+"60fd675843a1c726",
+"ddff2fe0f5f6cbd2"
+]
+}

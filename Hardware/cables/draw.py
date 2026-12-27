@@ -1,18 +1,18 @@
-"""Makes the laid cables solids: one STEP file for each section of the arm, in the arm's place at zero, each wire in the colour the manual has for it and with its cable's name.
-
-    draw.py                              all sections
-    draw.py <picture.png> x y z tall fx fy fz    a picture of the wires in the pale arm: where it looks, how much of the arm it shows from top to bottom in mm, and from which side
+"""Makes the laid cables solids: a STEP file for each section of the arm, two where it has many wires, in the arm's place at zero, each wire in the colour the manual has for it and with its cable's name. Writes only the
+files whose wires have changed; files.json says which wires each was made of.
 """
 from __future__ import annotations
 import hashlib, json, math, re, sys
 import numpy as np
 import lay
 
+MADE = lay.HERE / "files.json"
 # the sections, each up to the middle of the next joint's bore: its file, and what it stands on in arm/bought.toml
 SECTIONS = [("base", "bench"), ("shoulder-bracket", "J1"), ("upper-arm", "J2"), ("forearm", "J3"), ("wrist-bracket-1", "J4"), ("wrist-bracket-2", "J5"), ("tool-flange", "J6")]
 BORES = [((j["face"] + j["rear"]) / 2, j["axis"]) for j in lay.solids.joints().values()]     # where a wire leaves its section: the middle of the bore, and the bore's direction
 
 
+MOST = 24                               # wires in one file: Fusion takes about 11 s for each, and no call to it may take more than five minutes
 EVERY = (25.0, 15.0)                    # one circle of a wire after so many degrees of bend, or so many mm
 
 
@@ -98,31 +98,48 @@ def write(name, solids):
         colours.SetColor(label, Quantity_Color(*(c / 255 for c in colour), Quantity_TOC_sRGB), XCAFDoc_ColorSurf)
     to = lay.HERE / f"{name}.step"; w = STEPCAFControl_Writer(); w.SetColorMode(True); w.SetNameMode(True)
     w.Transfer(doc, STEPControl_AsIs); w.Write(str(to))
-    # no date, and which wires it is of
+    # no date, and whose wires
     text = to.read_bytes().decode("utf-8", "replace")
-    text = re.sub(r"FILE_NAME\([^;]*;", f"FILE_NAME('{name}','{of_these()}',(''),(''),'','','');", text, count=1)
+    text = re.sub(r"FILE_NAME\([^;]*;", f"FILE_NAME('{name}','',(''),(''),'','','');", text, count=1)
     to.write_bytes(text.encode("utf-8"))
 
 
-def of_these():
-    """Says in a STEP file which wires it was made of, and where they were cut: a sum over laid.json and the middles of the bores."""
-    where = json.dumps([np.round([p, e], 2).tolist() for p, e in BORES]); return hashlib.sha256((lay.HERE / "laid.json").read_bytes().replace(b"\r\n", b"\n") + where.encode()).hexdigest()[:16]
+def files():
+    """What each file holds: {its name: [(cable, thickness, the wire's points in this section)]}, no cable in two files of one section."""
+    laid, by = json.loads((lay.HERE / "laid.json").read_text(encoding="utf-8")), {k: {} for k in range(len(SECTIONS))}; first = {s["cable"]: s["way"][0][1] for s in lay.ropes()}
+    for n, c in laid.items():
+        for w in c["wires"]:
+            for k, line in cut(lay.curve(w["way"])[0][::2]): by[begins(first[n]) if k is None else k].setdefault(n, []).append((n, w["thick"], line))
+    out = {}
+    for (name, _), cables in zip(SECTIONS, by.values()):
+        every = sum(map(len, cables.values())); each = every / math.ceil(every / MOST); before = 0
+        for mine in cables.values():
+            part = int((before + len(mine) / 2) // each); out.setdefault(name + "-more" * bool(part) + f"-{part}" * (part > 1), []).extend(mine); before += len(mine)
+    return out
+
+
+def _sums(name, wires):
+    """What a file was made of, and the file as it was written."""
+    said = json.dumps([(n, thick, lay.H.SHADE[lay.H.harness()[n]["drawn"]], np.round(line, 2).tolist()) for n, thick, line in wires]); f = lay.HERE / f"{name}.step"
+    return [hashlib.sha256(b).hexdigest()[:16] for b in (said.encode(), f.read_bytes().replace(b"\r\n", b"\n") if f.exists() else b"")]
 
 
 def stale():
-    return [f"{n}.step is not of the wires in laid.json, cut in the middle of the bores: run Hardware/cables/draw.py" for n, *_ in SECTIONS if not (f := lay.HERE / f"{n}.step").exists() or of_these().encode() not in f.read_bytes()[:2000]]
+    """What is not as it was drawn: in words."""
+    known, wanted = json.loads(MADE.read_text(encoding="utf-8")) if MADE.exists() else {}, files()
+    return [f"{n}.step is not of the wires in laid.json, cut in the middle of the bores: run Hardware/cables/draw.py" for n, wires in wanted.items() if known.get(n) != _sums(n, wires)] + [
+        f"{f.name} belongs to no section any more: run Hardware/cables/draw.py" for f in sorted(lay.HERE.glob("*.step")) if f.stem not in wanted]
 
 
 def main():
-    laid, by = json.loads((lay.HERE / "laid.json").read_text(encoding="utf-8")), {k: [] for k in range(len(SECTIONS))}
-    first = {s["cable"]: s["way"][0][1] for s in lay.ropes()}
-    for n, c in laid.items():
-        colour = lay.H.SHADE[lay.H.harness()[n]["drawn"]]
-        for w in c["wires"]:
-            for k, line in cut(lay.curve(w["way"])[0][::2]):
-                k = begins(first[n]) if k is None else k
-                by[k].append((n, colour, solid(line, w["thick"])))
-    for (name, *_), k in zip(SECTIONS, by): write(name, by[k]); print(f"{name}.step: {len(by[k])} wires, {(lay.HERE / f'{name}.step').stat().st_size / 1e6:.1f} MB")
+    known, wanted = json.loads(MADE.read_text(encoding="utf-8")) if MADE.exists() else {}, files()
+    for f in lay.HERE.glob("*.step"):
+        if f.stem not in wanted: f.unlink(); print(f"{f.name}: gone")
+    for name, wires in wanted.items():
+        new = known.get(name) != _sums(name, wires)
+        if new: write(name, [(n, lay.H.SHADE[lay.H.harness()[n]["drawn"]], solid(line, thick)) for n, thick, line in wires])
+        print(f"{name}.step: {len(wires)} wires, {(lay.HERE / f'{name}.step').stat().st_size / 1e6:.1f} MB{'' if new else ', as it was'}")
+    MADE.write_text(json.dumps({n: _sums(n, wires) for n, wires in wanted.items()}, indent=0) + "\n", encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

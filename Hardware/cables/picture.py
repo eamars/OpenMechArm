@@ -31,12 +31,8 @@ def main(folder, only):
         if n.startswith("skin") or n in tools: continue
         board, hold = "board" in n and "carrier" not in n or n.startswith("contact block"), n.startswith("wire ")
         if "screw" not in n: corners, three = lay.mesh(s, .2); ren.AddActor(actor(corners, three, (70, 140, 95) if board else (110, 116, 130) if hold else (190, 194, 200), .22 if board else .5 if hold else .14)) if len(three) else None
-    for f, *_ in draw.SECTIONS:         # as they lie in the files, in the order they were written
-        solid = iter(solids.pieces(solids.step(lay.HERE / f"{f}.step")))
-        for n, c in laid.items():
-            for w in c["wires"]:
-                for k, _ in draw.cut(lay.curve(w["way"])[0][::2]):
-                    if draw.SECTIONS[draw.begins(FIRST[n]) if k is None else k][0] == f: ren.AddActor(actor(*lay.mesh(next(solid), .04), lay.H.SHADE[lay.H.harness()[n]["drawn"]]))
+    for f, wires in draw.files().items():           # as they lie in the files, in the order they were written
+        for solid, (n, *_) in zip(solids.pieces(solids.step(lay.HERE / f"{f}.step")), wires): ren.AddActor(actor(*lay.mesh(solid, .04), lay.H.SHADE[lay.H.harness()[n]["drawn"]]))
     for s in lay.ropes():
         mine = laid[s["cable"]]["wires"][COUNT.setdefault(s["cable"], 0)]; COUNT[s["cable"]] += 1
         y, bend, u = lay.curve(mine["way"]); k = int(np.where((u > 2) & (u < u[-1] - 2), bend, 0).argmax())
@@ -56,6 +52,6 @@ def main(folder, only):
         w.SetFileName(str(Path(folder) / f"{name}.png")); w.SetInputConnection(g.GetOutputPort()); w.Write()
 
 
-FIRST, COUNT = {s["cable"]: s["way"][0][1] for s in lay.ropes()}, {}
+COUNT = {}
 if __name__ == "__main__":
     Path(sys.argv[1]).mkdir(parents=True, exist_ok=True); main(sys.argv[1], sys.argv[2:])

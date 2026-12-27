@@ -1,12 +1,13 @@
 # The arm's cables, as they lie
 
-Every cable of [`arm/cables.toml`](../../arm/cables.toml) that has a drawn way is a solid here: one STEP file for each section of the arm, each wire with its cable's name and in the colour the assembly manual has for it. The sections meet in the middle of the joints' bores, so each file turns with its section.
+Every cable of [`arm/cables.toml`](../../arm/cables.toml) that has a drawn way is a solid here: one STEP file for each section of the arm, two where it has more than 24 wires (`base-more`, `forearm-more`), each wire with its cable's name and in the colour the assembly manual has for it. The sections meet in the middle of the joints' bores, so each file turns with its section.
 
 | File | What |
 |---|---|
 | `lay.py` | lays the cables and writes `laid.json`. It begins from what is laid: a few minutes. `lay.py anew` lays all from the start: about half an hour |
 | `laid.json` | each wire's line, and what its cable is to be cut to |
-| `draw.py` | makes the STEP files from `laid.json` |
+| `draw.py` | makes the STEP files from `laid.json`, those whose wires have changed |
+| `files.json` | which wires each STEP file was made of |
 | `turn.py` | what comes near a wire while a joint turns; part of `check.py` |
 | `check.py` | checks the laid cables against the arm as it is drawn today. Two and a half minutes |
 | `picture.py` | pictures out of the STEP files. A bend that is too tight has a black ring |
