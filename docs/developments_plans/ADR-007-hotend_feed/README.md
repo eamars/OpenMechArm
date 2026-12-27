@@ -22,6 +22,7 @@ What was collected on 2026-12-26 from the makers' pages follows, with the figure
 - **Slender at the nozzle:** the arm leans the nozzle by up to 30 degrees over the print.
 - **What the tool's board gives** ([`hotend-board`](../../../Hardware/boards/hotend-board/README.md)): 24 V, a heater up to 115 W, one motor up to 0.69 A, two fans, a Semitec 104NT sensor.
 - **What is printed:** 1.75 mm, the ABS family. No soft filament.
+- **Heat: at most 1 W up into the tool plate** over a 100 °C plate. A small switch in the tool flange, which every tool's 24 V hangs on, is allowed 85 °C. With 3 W the flange may reach 91, with 1 W it stays under 82 ([heat](../../accuracy.md)). So the heatsink's fan and the way it is mounted keep the heat off the plate.
 
 ## The options
 

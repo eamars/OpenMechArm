@@ -51,6 +51,10 @@ STUDS = 1130.0       # N on a holder's studs, both together, for 2 ms as J6 brin
 #                      holder, 1 mm off its place and turned by 0.8 degrees; 959 at the hotend's. More than twice the push that stays, 929
 WRIST_LANDS, LANDS_AT = 850.0, (38.8, 21.9)    # N on a holder's plate as the 48 V die while a tool slides in, and where, from the waiting tool's axis. From the simulator, as a mean over 10 ms, of cuts at every
 #                                         0.02 s of the slide: 844 at a holder on the bench with the gripper, 812 with the hotend, 590 at the touch probe's. Joints without friction, so the most there can be
+LANDS_TILTS, LANDS_TWISTS = 0.36, 0.33          # N·m on J1's bearing and on J2's gear for each N of it, from the same runs
+SIZE_20 = dict(static=27000.0, circle=0.070, asked=2.0, skips=330.0)    # what a bearing and a gear of J1's and J2's size take by makers who say it; EYOU gives only the limits for work. Bearing: N at rest and the circle
+#                         of its rollers, m, and the factor asked where knocks are expected (Harmonic Drive's catalogue of gears, tables 2.4.6 and 3.21, equation 3.30). Gear, ratio 100: N·m at which the teeth skip
+#                         (Leaderdrive, LCSG, ratcheting torque; 260 for its plain kind)
 NEAR_POST = 0.9         # of what tips the plate forwards then goes into the nearer post, as the plate's back edge twists (finite elements: 0.86 on the bench, 0.90 at the probe's)
 ON_WOOD, WOOD_GIVES = 0.2, 0.5          # friction of the base plate on the bench top, the low end for metal on wood; how much of its pull a bolt through wood is taken to lose until it is tightened again
 PROOF = {"8.8": 580.0, "12.9": 970.0}   # MPa
@@ -111,6 +115,10 @@ def ring_holds(n, r, grip, hits, uneven=0.0, missing=0):
     torque, push = np.array(hits, float).T[:, :, None]
     stands = (takes / (torque + push * off)).min(axis=1)
     return float(stands.min()), int(stands.argmin())
+
+
+def limit_of(joint, what):
+    return next(j["spec"][what] for j in sizing.load(REPO / "arm" / "arm.toml", REPO / "arm" / "joints.toml")[1] if j["name"] == joint)
 
 
 def asked(what):
@@ -291,6 +299,12 @@ def main() -> int:
     for part, what, demand, capacity, unit in out:
         margin = margins[f"{part}, {what}"] = capacity / demand
         print(f"  {part:<18} {what:<68} {demand:7.1f} of {capacity:7.1f} {unit:<4} x{margin:.2f}")
+
+    tilt, twist = LANDS_TILTS * WRIST_LANDS, LANDS_TWISTS * WRIST_LANDS
+    safe = SIZE_20["static"] / (2 * tilt / SIZE_20["circle"] + .44 * WRIST_LANDS)
+    print(f"\nNot judged, as it asks for the 48 V supply itself to die while a tool slides in: the wrist lands on a holder with {WRIST_LANDS:.0f} N, for some hundredths of a second."
+          f"\n  J1's bearing gets {tilt:.0f} N·m, {tilt / limit_of('J1', 'bending_moment'):.1f} times what it may carry as it turns. A bearing of its size stands that x{safe:.1f} without a mark; x{SIZE_20['asked']:g} is asked for knocks."
+          f"\n  J2's gear gets {twist:.0f} N·m, {twist / limit_of('J2', 'momentary_torque'):.1f} times what EYOU allows for a moment. A gear of its size skips teeth from {SIZE_20['skips']:.0f} on, x{SIZE_20['skips'] / twist:.1f}. If it does, J2's zero is off.")
 
     weak = [what for what, margin in margins.items() if margin < asked(what)]
     print("\nVerdict:", "pass, every part carries its joint's limit" if not weak else f"FAIL, less than x{ASKED:g} left, or x{ASKED_MISSING:g} with a screw missing: {'; '.join(weak)}",

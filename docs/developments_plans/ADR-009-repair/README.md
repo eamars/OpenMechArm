@@ -44,8 +44,8 @@ Read out of the order of assembly backwards, with a straight key for every screw
 | Part | What is off first | Screws | Also |
 |---|---|---|---|
 | **Wrist camera, shoulder and base cameras** | nothing | 4 | its plugs; its aim is measured again |
-| **Contact block** | nothing | 2 | the two ties behind J6 cut; **eleven wires to solder** |
-| **The lock's switch** | contact block, left on its wires | 5 | two wires to solder; set again with its 8 mm piece |
+| **Contact block** | the shell of the wrist's second half | 4 | the two ties behind J6 cut; **eleven wires to solder;** new ties, with the zero pins of J5 and J6 in |
+| **The lock's switch** | that shell; contact block, left on its wires | 7 | the same ties; two wires to solder; set again with an 8 mm key |
 | **Latch screws of a tool** | the tool, in the hand | 3 | – |
 | **Gold pads of a tool** | nothing. The board covers the screws of what the plate carries, the gripper's motor or the probe's foot | 0 | **glued with epoxy: the board is broken to get it out,** its wires are soldered to the new one |
 | **Fan or lights: shoulder** | its shell | 3, then 2 for the fan or 1 for a light | two plugs. The upper arm level, or up to about 30° up |
@@ -58,7 +58,7 @@ Read out of the order of assembly backwards, with a straight key for every screw
 | **Control board** | nothing | 4 | 10 cables |
 | **Board in the base** | cover and front piece | 16 | 7 cables. **Only at -135°** |
 | **Rubber stops:** base, shoulder, elbow | base's skin; two shells and the elbow's stop; one shell | 9, 10, 5 | glued with epoxy. Only a fault wears them. By the drawing the base's stop screw is reached from below with an L-key |
-| **Lock ring, disc springs** | contact block, switch bridge, tool flange | 14 | **the eleven wires;** J6's zero again |
+| **Lock ring, disc springs** | that shell, contact block, switch bridge, tool flange | 16 | **the eleven wires;** J6's zero again |
 | **The wrist, whole** | the forearm's shell and board | 20 | its wires at the forearm; see point 4 below. About 4 kg |
 | **J6** | contact block, tool flange, one shell, a wire strap | 23 | **8 cables through its bore;** the zero |
 | **J5** | J6, wrist bracket 2, the skin round J5 | 46 | **11 cables;** two zeros |
@@ -104,7 +104,7 @@ The front piece then comes off forwards, but not between about 65 and 115° to e
 
 The spring pins press the board onto its ledge, so nothing pulls at it but its own wires. A bead round its edge, none under it, keeps it in place, and a knife gets it out again. That also frees the four screws under it: the board is lifted aside on its wires, which get 30 mm more for it. Screws of its own do not fit: the smallest head would stand out of the tool's face.
 
-**What the bead is made of is electronics' to say,** as it lies beside contacts that carry 0.2 mA. Its advice so far: silicone, neutral and best of the alkoxy kind, as others give off what attacks copper; below the plate's face; none on the pads or the small fuse; cured for a day or two away from the arm.
+**What the bead is made of is electronics' to say,** as it lies beside contacts that carry 0.2 mA. Not silicone: it creeps over surfaces and spoils contacts that carry next to nothing. Whatever it is stays below the plate's face, off the pads and off the small fuse.
 
 Cost: a line in the board's page and in the order of assembly.
 
@@ -112,7 +112,7 @@ Cost: a line in the board's page and in the order of assembly.
 
 | | What a change takes | What it costs |
 |---|---|---|
-| **As drawn** | 2 screws and the two ties behind J6. The wires then come 25 mm forward, the block stands up like a lid, and they are moved one by one to the new one, from the front, with the arm standing | nothing. Good for once in some years |
+| **As drawn** | the shell over J6, 2 screws; the two ties behind J6; 2 screws. The wires then come 25 mm forward, the block stands up like a lid, and they are moved one by one to the new one, from the front, with the arm standing | nothing. Good for once in some years |
 | Small pins that last as long as the large ones | the same, but hardly ever for the springs' sake | the board drawn anew; "tool present" has 0.01 mm to spare at the bad end of all tolerances |
 | A plug, or a block in two halves | 2 screws | the flange 3 to 4 mm thicker, or a plug of 40 x 17 x 11 mm behind J6, where wrist bracket 2 is |
 
@@ -162,7 +162,7 @@ What is worth having in the drawer: what wears first, what stops the arm for wee
 ## Seen while looking
 
 - **Nothing counts what wears.** The arm knows its tool changes, its let-gos and how far each joint has turned. If it kept those counts, it could say "the contact block is due". The same goes for J6's torque at each change, which alone shows a tired spring or a worn latch. It is a few numbers in the arm's computer.
-- **The lock's switch has little to spare in the warmth:** its maker's current sheet allows 85 °C, an older copy said 65, and over a hot plate the flange may pass 80 ([heat](../../accuracy.md)).
+- **The lock's switch has little to spare in the warmth:** its maker's current sheet allows 85 °C, an older copy said 65. Over a hot plate the flange comes to about 80, at worst 91. The cure is in the hotend, which may send no more than 1 W up its mount: then it is 82 at worst ([heat](../../accuracy.md)).
 - **An arm that hangs on its brakes often uses them up.** At 100 closings a day they last three years.
 
 ## How it was reckoned
