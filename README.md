@@ -55,7 +55,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | Run | What it does |
 |---|---|
 | `check.py` | every check of the arm in one go; `-v` prints all figures. About three minutes; longer in a fresh copy, which makes the simulator's shapes first, and after a part has changed, as the strength simulation then runs again |
-| `behind.py` | who is behind: whether the STEP files, the tool paths, the assembly manual, the cables as they lie and the simulator's shapes still belong to the arm as it is drawn now, and which pages or parts do not. Some seconds; two to four minutes the first time after a part has changed |
+| `behind.py` | who is behind: whether the STEP files, the model in Fusion, the tool paths, the assembly manual, the cables as they lie and the simulator's shapes still belong to the arm as it is drawn now, and which pages or parts do not. Some seconds; two to four minutes the first time after a part has changed |
 | `sim/view.py` | the arm in MuJoCo's viewer, with a slider for each joint |
 | `Software/serve.py --open` | the page for a person at the arm, in the browser, with the simulated arm behind it: have it take a tool and put it back, turn a joint, lead it out of a tool's holder, bring its shoulder to the zero pin |
 | `sim/apps/trickler.py ten` or `hopper` | the powder job: charges ten shells, or pours back into the hopper, and says where every kernel went. `hopper --view`, or a shell's number with `--view`, shows it |
