@@ -273,6 +273,37 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 - **The Jetson's tray** is no board of ours, but it is screwed to the base plate as well: two threads M3 in its rear corner on the upper arm's side, x = -141, y = 106 and 142, with an M3 x 10 from above in each. The plate has them anyway, so the tray moves no hole.
 - `python Hardware/boards/check.py` fails when a hole of a board leaves its thread, and `python CAD/carriers/try_carriers.py` when a printed carrier does.
 
+**Can every plug be reached with the arm together?** Yes, every plug and every 48 V screw on the five boards in the arm, once the skin over it is off. No other board and no part of the frame has to go first. One USB socket is the exception that matters, the watch's on the control board. Searched on the drawn arm with `python Hardware/boards/plugs.py`; no hand has tried it.
+
+| Board | What | Off first | Reached with |
+|---|---|---|---|
+| T board, base | CAN in, CAN on, sensors and fan, camera's trigger | the base's skin: corner, back, front piece, 8 screws; the lights' plug comes along | fingers |
+| | lights | the same | thin pliers |
+| | the six 48 V lugs, M3 | the same | a 2.5 mm hex key with its **short** end in the screw, from the front: J1 is 23 mm above them. It turns 75 to 90° at a time and needs 60. The temperature sensor that hangs there on its wires is held aside |
+| | USB | cannot be used | |
+| T board, shoulder | CAN in, CAN on, lights, sensors and fan, camera's trigger | the shoulder's shell, 3 screws; the fan's and the lights' plugs | thin pliers |
+| | the six 48 V lugs, M3 | the same | a long 2.5 mm hex key |
+| | USB | cannot be used | |
+| T board, elbow | CAN in, CAN on, lights, sensors and fan, camera's trigger | the body of the upper arm's skin, 4 screws; the fan's and the lights' plugs | fingers |
+| | the six 48 V lugs, M3 | the same | a long 2.5 mm hex key |
+| | USB | cannot be used | |
+| Forearm board | both 24 V plugs, CAN, tool's line, sensors and fan, lights, camera's trigger | the deep shell of the forearm's skin, 4 screws; the fan's and the lights' plugs | fingers |
+| | 48 V lugs, two M4 and four M3 | the same | long hex keys, 3 and 2.5 mm |
+| | USB | cannot be used | |
+| Control board | supply, Jetson's serial line, lights, triggers | nothing, from behind | fingers |
+| | power box, CAN B, CAN C | nothing | thin pliers |
+| | CAN A | nothing, but the base joint stands at 90° | thin pliers |
+| | debug, first processor | nothing | fingers |
+| | debug, watch | nothing | thin pliers |
+| | USB, first processor | nothing | fingers |
+| | **USB, watch** | **a common straight plug does not go in:** the supply's socket stands 13.5 mm in front of it, and in its way | open, see the to-do list |
+| Gripper's board | its one plug | nothing | fingers |
+| | USB | the tool off the arm, then the board off the gripper, 2 screws: the tool plate is 11 mm in front of the socket | fingers |
+
+- **"Cannot be used":** the board's own parts stand in front of the socket, on the T board a capacitor 3 mm away. No common cable goes in, on the bench neither. That was meant so: the first program goes onto the module before it is soldered on, and later ones come over CAN.
+- **What the search takes for a hand:** two fingers 22 mm thick, or pliers with a tip of 4 mm. Wires are held aside. It does not count the ties at the plugs, nor ask whether an eye sees the plug.
+- **Still to be added:** the joints' own plugs, the small plugs in the wires of fans and cameras, and the hotend's board, whose tool is not drawn yet.
+
 **What a circuit must respect**
 
 1. Everything on the trunk sees up to 60 V when the arm brakes. Parts for 100 V on the 48 V line, ±70 V for CAN parts. Printer toolhead boards are 12 to 24 V parts.
