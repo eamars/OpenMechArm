@@ -1,7 +1,8 @@
 """Lays every cable of the arm that has a drawn way, as it lies: each wire a rope that keeps clear of the parts and of the others, bends no tighter than its kind may, lies in the
 strand and in its holds, and is as long as it is cut. What it finds goes into laid.json, from which arm/wiring.py takes the lengths to cut and draw.py the solids.
 
-    lay.py          begins from what is laid: a wire that is still right stays as it is, one that is not, or that has another way, is laid in again. A few minutes
+    lay.py          begins from what is laid. Where something is wrong, the wires near that place are moved, and one that does not come right that way, or has another way, is laid in again.
+                    All others stay as they lie. A few minutes
     lay.py anew     all of them from the start, half an hour. So does the first when it cannot put right what is laid
 """
 from __future__ import annotations

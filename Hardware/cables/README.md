@@ -10,7 +10,7 @@ Every cable of [`arm/cables.toml`](../../arm/cables.toml) that has a drawn way i
 | `check.py` | checks the laid cables against the arm as it is drawn today. A minute and a half |
 | `picture.py` | pictures out of the STEP files. A bend that is too tight has a black ring |
 
-After a part, a plug or a way has changed: `lay.py`, `draw.py`, `check.py`. A wire that is still right stays as it lies; one that is not, or that has another way, is laid in again. The laying and the check use the same tests, so what `lay.py` calls right passes.
+After a part, a plug or a way has changed: `lay.py`, `draw.py`, `check.py`. Where something is wrong, the wires near that place are moved, and one that does not come right that way, or has another way, is laid in again. All others stay as they lie. The laying and the check use the same tests, so what `lay.py` calls right passes.
 
 ## When the arm changes
 

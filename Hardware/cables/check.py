@@ -4,7 +4,7 @@ Metal, joints, printed skin, our own boards, holds and bought parts are read fro
 no longer as it was when the wire was laid.
 
 Fails on a wire that bends too tightly, stands in a part or in another wire, does not end in its socket, goes past one of its holds, breaks too early where it turns with a joint, or is not as long as it is cut; and on a section's STEP file
-that is not of these wires. Takes about a minute.
+that is not of these wires. Takes a minute and a half.
 """
 from __future__ import annotations
 import json, sys
