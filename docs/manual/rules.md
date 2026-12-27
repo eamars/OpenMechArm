@@ -42,7 +42,7 @@ With our own boards, on each T board: no washer under its two screws, as one wou
 
 ## Temperature sensors
 
-With our own boards, on each T board and the forearm board: of its two temperature sensors the nearer one has 100 mm of wire at most, from the glue to the plug. So the plug does not reach another board's socket; nobody would notice that swap.
+With our own boards, on each T board and the forearm board: of its two temperature sensors the nearer one has 100 mm of wire at most, from the glue to the plug. So the plug does not reach another board's socket; nobody would notice that swap. One that is glued: the spot rubbed with fine paper and wiped clean, a drop of epoxy as large as a lentil over bead and spot, and cloth tape over its wire beside it, which stays on, so that no pull comes on the bead. The first of the base and the first of the shoulder are not glued to anything: they hang free on their wires, as they feel the air.
 
 ## Crimping a GH contact
 

@@ -321,15 +321,17 @@ def mark(steps):
 # ---------------------------------------------------------------- the page
 
 def free_place(ink, wide, high, near):
-    """The middle of the clear place for a label that lies nearest to a point of the picture; None if there is none."""
+    """The middle of the clear place for a label that lies nearest to a point of the picture, 16 px from its border where that leaves room; None if there is none."""
     import manual_annotate
     m = manual_annotate.MARGIN + 2
-    full = np.pad(np.asarray(ink, bool), m, constant_values=False).astype(np.int32).cumsum(0).cumsum(1)
-    full = np.pad(full, ((1, 0), (1, 0)))
     h, w = high + 2 * m, wide + 2 * m
-    dark = full[h:, w:] - full[:-h, w:] - full[h:, :-w] + full[:-h, :-w]
-    y, x = np.nonzero(dark == 0)
-    if not len(x):
+    for border in (16, 0):
+        full = np.pad(np.pad(np.asarray(ink, bool), m - border, constant_values=False), border, constant_values=True).astype(np.int32).cumsum(0).cumsum(1)
+        full = np.pad(full, ((1, 0), (1, 0)))
+        y, x = np.nonzero(full[h:, w:] - full[:-h, w:] - full[h:, :-w] + full[:-h, :-w] == 0)
+        if len(x):
+            break
+    else:
         return None
     k = np.argmin((x + wide / 2 - near[0]) ** 2 + (y + high / 2 - near[1]) ** 2)
     return int(x[k] + wide // 2), int(y[k] + high // 2)
@@ -603,9 +605,9 @@ def strand_picture(p, to):
     gap, its = harness.strand(p["step"]["strand"]["through"])
     here = [c for c in its if records()[c["step"] - 1]["page"] == p["page"]]  # the others come from an earlier page and only pass
     its.sort(key=lambda c: c["name"] in p["step"]["strand"].get("free", ()))  # what the second hold leaves out comes last, past the end of its bar
-    ROW, MM, TOP, FAR, x0 = 92, 2.0, 170, 200.0, 1000                        # FAR, mm: a longer end is drawn cut off, with an arrow
+    ROW, MM, TOP, FAR, x0 = 92, 2.0, 170, 200.0, 1200                        # FAR, mm: a longer end is drawn cut off, with an arrow
     LEFT, x1, high = x0 - MM * FAR, x0 + MM * gap, TOP + ROW * len(its)
-    img = Image.new("RGB", (3000 * 2, (high + 80) * 2), ma.BG)
+    img = Image.new("RGB", (3200 * 2, (high + 80) * 2), ma.BG)
     d, big, small, ink, pale = ImageDraw.Draw(img), ma.font(27 * 2), ma.font(23 * 2), (45, 48, 52), (110, 112, 118)
     put = lambda x, y, text, font=small, fill=ink, anchor="lm": d.text((2 * x, 2 * y), text, font=font, fill=fill, anchor=anchor)
     mid, lanes = (TOP + high) / 2 - ROW / 2, [w for c in its for w in c["wires"]]
@@ -616,6 +618,7 @@ def strand_picture(p, to):
     def both(c, k):
         """How far the wires of a cable go on: one figure, or with two wires apart, one for each colour."""
         far, colours = [five(w[k]) for w in c["wires"]], harness.harness()[c["name"]]["colours"]
+        colours = colours if len(colours) == len(far) else list(dict.fromkeys(colours))        # wires that fork at their ends have more pins than colours
         if len(set(colours)) == 1 and len(set(far)) > 1:
             return " and ".join(sorted(far, key=int)) + " mm"
         return f"{far[0]} mm" if len(set(far)) == 1 else ", ".join(f"{colour} {mm} mm" for colour, mm in zip(colours, far))
@@ -642,7 +645,8 @@ def strand_picture(p, to):
             put(b + 22, y + 17, f"{both(c, 2)} on to {ends[1]}", fill=pale)
             said = f"{both(c, 1)} from {ends[0]}"
             room, long = x0 - 78 - a, d.textlength(said, font=small) / 2     # over its line, or before it if that is short
-            put(*((a, y - 22) if room > long else (x0 - 78, y - 22) if room > .6 * long else (a - 14, y)), said, fill=pale, anchor="lm" if room > long else "rm")
+            over_ = y - 16 - 6 * len(c["wires"])                            # two wires stand higher than one
+            put(*((a, over_) if room > long else (x0 - 78, over_) if room > .6 * long else (a - (40 if a == LEFT else 14), y)), said, fill=pale, anchor="lm" if room > long else "rm")
         else:
             d.polygon([(2 * (LEFT - 26), 2 * y), (2 * LEFT, 2 * (y - 9)), (2 * LEFT, 2 * (y + 9))], fill=ink)
             put(b + 22, y - 14, c["name"], big, pale)

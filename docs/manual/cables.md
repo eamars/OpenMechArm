@@ -19,6 +19,7 @@ The plugs and sleeves of these cables. The empty ones that only cover a socket a
 | Name | Quantity |
 | --- | --- |
 | Plug pair 3.0 mm, two rows of two, latching, wire to wire, with contacts for 26 to 30 AWG | 4 |
+| Plug pair 3.0 mm, two pins, latching, wire to wire, with contacts for 26 to 30 AWG | 3 |
 | Plug housing GH 1.25, 2 pins | 2 |
 | Plug housing GH 1.25, 3 pins | 19 |
 | Plug housing GH 1.25, 4 pins | 14 |
@@ -29,7 +30,7 @@ The plugs and sleeves of these cables. The empty ones that only cover a socket a
 | Crimp contact for GH 1.25 | 154 |
 | Plug housing 2.54 mm, two rows of 20, with crimp contacts for 28 AWG | 1 |
 | Ring lug M4 for wires of 0.25 to 1.65 mm² (22 to 16 AWG), with a sleeve, 8 mm wide at most | 4 |
-| Ring lug M3 for wires of 0.25 to 1.65 mm² (22 to 16 AWG), with a sleeve, 5.5 mm wide, 6 at most | 34 |
+| Ring lug M3 for wires of 0.25 to 1.65 mm² (22 to 16 AWG), with a sleeve, 5.5 mm wide, 6 at most | 35 |
 | Power plug housing 4.2 mm, two rows of two, latching | 1 |
 | Power plug housing 4.2 mm, two rows of three, latching | 1 |
 | Crimp contact for the 4.2 mm power plugs, 18 to 24 AWG | 9 |
@@ -212,13 +213,13 @@ Used in step 14. 20 AWG soft, 520 mm.
 
 ### J1's CAN reference
 
-Used in step 14. 28 AWG Teflon, 300 mm.
+Used in step 14. 28 AWG Teflon, 290 mm.
 
 | Wire | Carries | At J1, its first CAN socket | At the earth lug on the base plate |
 | --- | --- | --- | --- |
 | black | CAN reference | pin 3 | earth |
 
-1. Cut a black wire, 300 mm.
+1. Cut a black wire, 290 mm.
 2. At J1: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
 3. The housing at J1 also takes CAN A, to J1: make them together.
 4. At the earth lug on the base plate: bare. It is crimped into the earth lug on the base plate together with that lug's other wires.
@@ -276,15 +277,15 @@ Used in step 16. 28 AWG Teflon, 130 mm.
 
 ### CAN B, to J4
 
-Used in step 16. 28 AWG Teflon, 1190 mm.
+Used in step 16. 28 AWG Teflon, 1180 mm.
 
 | Wire | Carries | At the control board, its socket "CAN B" | At J4, its first CAN socket |
 | --- | --- | --- | --- |
 | yellow | CAN high | pin 1 | pin 1 |
 | green | CAN low | pin 2 | pin 2 |
 
-1. Cut a yellow and a green wire, 1250 mm each: 5 % longer than they will be, as twisting takes some.
-2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 1190 mm.
+1. Cut a yellow and a green wire, 1240 mm each: 5 % longer than they will be, as twisting takes some.
+2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 1180 mm.
 3. At the control board: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
 4. At J4: a contact on each wire. Not yet into a 3-pin GH housing, until each one clicks: that comes once the wires are through J1 to J3.
 5. The housing at J4 also takes J4's CAN reference: make them together.
@@ -310,7 +311,7 @@ Used in step 16. 28 AWG Teflon, 260 mm.
 
 ### wrist camera's USB and 5 V, to the forearm
 
-Used in step 17. 28 AWG Teflon, 1360 mm.
+Used in step 17. 28 AWG Teflon, 1350 mm.
 
 | Wire | Carries | At its plug behind the base | At the plug beside the forearm board |
 | --- | --- | --- | --- |
@@ -319,9 +320,9 @@ Used in step 17. 28 AWG Teflon, 1360 mm.
 | red | camera's 5 V | pin 1 | pin 1 |
 | black | zero | pin 4 | pin 4 |
 
-1. Cut a white and an orange wire, 1430 mm each: 5 % longer than they will be, as twisting takes some.
-2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 1360 mm.
-3. Cut a red and a black wire, 1360 mm each. They are not twisted in with the others.
+1. Cut a white and an orange wire, 1420 mm each: 5 % longer than they will be, as twisting takes some.
+2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 1350 mm.
+3. Cut a red and a black wire, 1350 mm each. They are not twisted in with the others.
 4. Slide its [Teflon sleeves](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: 120 mm for J1's bore, 140 mm for J2's bore, 114 mm for J3's bore.
 5. At its plug behind the base: a pin contact on each wire, then into the half of the latching 2 x 2 plug that takes pin contacts.
 6. At the plug beside the forearm board: a socket contact on each wire. Not yet into the half of the latching 2 x 2 plug that takes socket contacts: that comes once the wires are through J1 to J3.
@@ -330,7 +331,7 @@ Used in step 17. 28 AWG Teflon, 1360 mm.
 
 ### shoulder camera's USB and 5 V, open side
 
-Used in step 17. 28 AWG Teflon, 960 mm.
+Used in step 17. 28 AWG Teflon, 940 mm.
 
 | Wire | Carries | At its plug behind the base | At the camera |
 | --- | --- | --- | --- |
@@ -339,9 +340,9 @@ Used in step 17. 28 AWG Teflon, 960 mm.
 | red | camera's 5 V | pin 1 | pin 1 |
 | black | zero | pin 4 | pin 4 |
 
-1. Cut a white and an orange wire, 1010 mm each: 5 % longer than they will be, as twisting takes some.
-2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 960 mm.
-3. Cut a red and a black wire, 960 mm each. They are not twisted in with the others.
+1. Cut a white and an orange wire, 990 mm each: 5 % longer than they will be, as twisting takes some.
+2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 940 mm.
+3. Cut a red and a black wire, 940 mm each. They are not twisted in with the others.
 4. Slide its [Teflon sleeve](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: 120 mm for J1's bore.
 5. At its plug behind the base: a pin contact on each wire, then into the half of the latching 2 x 2 plug that takes pin contacts.
 6. At the camera: a contact on each wire. Not yet into a 4-pin ZH housing, the camera's own size: that comes once the wires are through J1.
@@ -350,7 +351,7 @@ Used in step 17. 28 AWG Teflon, 960 mm.
 
 ### shoulder camera's USB and 5 V, upper arm's side
 
-Used in step 17. 28 AWG Teflon, 1100 mm.
+Used in step 17. 28 AWG Teflon, 1080 mm.
 
 | Wire | Carries | At its plug behind the base | At the camera |
 | --- | --- | --- | --- |
@@ -359,9 +360,9 @@ Used in step 17. 28 AWG Teflon, 1100 mm.
 | red | camera's 5 V | pin 1 | pin 1 |
 | black | zero | pin 4 | pin 4 |
 
-1. Cut a white and an orange wire, 1160 mm each: 5 % longer than they will be, as twisting takes some.
-2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 1100 mm.
-3. Cut a red and a black wire, 1040 mm each. They are not twisted in with the others.
+1. Cut a white and an orange wire, 1140 mm each: 5 % longer than they will be, as twisting takes some.
+2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 1080 mm.
+3. Cut a red and a black wire, 1080 mm each. They are not twisted in with the others.
 4. Slide its [Teflon sleeve](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: 120 mm for J1's bore.
 5. At its plug behind the base: a pin contact on each wire, then into the half of the latching 2 x 2 plug that takes pin contacts.
 6. At the camera: a contact on each wire. Not yet into a 4-pin ZH housing, the camera's own size: that comes once the wires are through J1.
@@ -578,6 +579,24 @@ Used in step 23. The end with the USB A plug of the cable that comes with the ca
 3. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 4. Mark both ends with its name on a small flag of cloth tape: shoulder camera's lead, upper arm's side.
 
+### sensors, base
+
+Used in step 25. The sensors' own wires. The first sensor is the one in the air beside the board, the second the one on the base top, beside the joint.
+
+| Carries | At the two temperature sensors | At the T board at J1, its socket "fan, NTC" |
+| --- | --- | --- |
+| temperature sensor | first sensor | pin 1 |
+| zero | first sensor | pin 2 |
+| temperature sensor | second sensor | pin 3 |
+| zero | second sensor | pin 4 |
+
+1. The first sensor is the one that stays in the air beside the board: its two wires are cut to 100 mm. The second keeps its whole length, as it is glued beside the joint.
+2. Cut its 4 wires, 140 mm each: the way drawn for them, and 30 mm to spare.
+3. At the two temperature sensors: as it comes, nothing to fit.
+4. At the T board at J1: a contact on each wire, then into a 6-pin GH housing, until each one clicks.
+5. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
+6. Mark both ends with its name on a small flag of cloth tape: sensors, base.
+
 ## The shoulder and the upper arm
 
 ### tap to J1
@@ -594,24 +613,6 @@ Used in step 31. 16 AWG soft, 140 mm.
 3. At J1: the power plug, soldered on, a shrink sleeve over each wire's cup.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 5. Mark both ends with its name on a small flag of cloth tape: tap to J1.
-
-### sensors and fan, base
-
-Used in step 31. The sensors' and the fan's own wires. The first sensor is the one in the air beside the board, the second the one on the base top, beside the joint.
-
-| Carries | At the two temperature sensors | At the T board at J1, its socket "fan, NTC" |
-| --- | --- | --- |
-| temperature sensor | first sensor | pin 1 |
-| zero | first sensor | pin 2 |
-| temperature sensor | second sensor | pin 3 |
-| zero | second sensor | pin 4 |
-
-1. The first sensor is the one that stays in the air beside the board: its two wires are cut to 100 mm. The second keeps its whole length, as it is glued beside the joint.
-2. At the two temperature sensors: as it comes, nothing to fit.
-3. At the T board at J1: a contact on each wire, then into a 6-pin GH housing, until each one clicks.
-4. The two pins for a fan stay empty, as none is fitted.
-5. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
-6. Mark both ends with its name on a small flag of cloth tape: sensors and fan, base.
 
 ### earth, to the upper arm
 
@@ -657,9 +658,9 @@ Used in step 38. 16 AWG soft, 130 mm.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 5. Mark both ends with its name on a small flag of cloth tape: tap to J2.
 
-### sensors and fan, shoulder
+### sensors, shoulder
 
-Used in step 38. The sensors' and the fan's own wires. The first sensor is the one in the air beside the board, the second the one on the shoulder bracket, beside the joint.
+Used in step 38. The sensors' own wires. The first sensor is the one in the air beside the board, the second the one on the shoulder bracket, beside the joint.
 
 | Carries | At the two temperature sensors | At the T board at J2, its socket "fan, NTC" |
 | --- | --- | --- |
@@ -667,13 +668,17 @@ Used in step 38. The sensors' and the fan's own wires. The first sensor is the o
 | zero | first sensor | pin 2 |
 | temperature sensor | second sensor | pin 3 |
 | zero | second sensor | pin 4 |
+| fan | fan's plug, shoulder, pin 1 | pin 5 |
+| fan's return | fan's plug, shoulder, pin 2 | pin 6 |
 
 1. The first sensor is the one that stays in the air beside the board: its two wires are cut to 100 mm. The second keeps its whole length, as it is glued beside the joint.
-2. At the two temperature sensors: as it comes, nothing to fit.
-3. At the T board at J2: a contact on each wire, then into a 6-pin GH housing, until each one clicks.
-4. The two pins for a fan stay empty, as none is fitted.
-5. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
-6. Mark both ends with its name on a small flag of cloth tape: sensors and fan, shoulder.
+2. Cut its 4 wires, 130 mm each: the way drawn for them, and 30 mm to spare.
+3. Cut the 2 wires to fan's plug, shoulder, 190 mm each: the way drawn for them, and 30 mm to spare.
+4. At fan's plug, shoulder: a socket contact on each wire, then into the half of the small latching 2-pin plug that takes socket contacts.
+5. At the two temperature sensors: as it comes, nothing to fit.
+6. At the T board at J2: a contact on each wire, then into a 6-pin GH housing, until each one clicks.
+7. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
+8. Mark both ends with its name on a small flag of cloth tape: sensors, shoulder.
 
 ### trunk, J2 to J3
 
@@ -726,7 +731,7 @@ Used in step 39. 28 AWG Teflon, 650 mm.
 
 ### safety line, J2 to J3
 
-Used in step 39. 28 AWG Teflon, 640 mm.
+Used in step 39. 28 AWG Teflon, 630 mm.
 
 | Wire | Carries | At J2, its second safety socket | At J3, its first safety socket |
 | --- | --- | --- | --- |
@@ -735,7 +740,7 @@ Used in step 39. 28 AWG Teflon, 640 mm.
 | blue | safety line, plus | pin 3 | pin 3 |
 | purple | zero | pin 4 | pin 4 |
 
-1. Cut a white, a grey, a blue and a purple wire, 640 mm each.
+1. Cut a white, a grey, a blue and a purple wire, 630 mm each.
 2. Slide its [Teflon sleeve](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: 140 mm for J2's bore.
 3. At J2: a contact on each wire, then into a 4-pin GH housing, until each one clicks.
 4. At J3: a contact on each wire. Not yet into a 4-pin GH housing, until each one clicks: that comes once the wires are through J2.
@@ -778,9 +783,9 @@ Used in step 45. 4 x 18 AWG and one of 24 AWG.
 5. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 6. Mark both ends with its name on a small flag of cloth tape: 24 V, from the converter.
 
-### sensors and fan, forearm
+### sensors, forearm
 
-Used in step 45. The sensors' and the fan's own wires. The first sensor is the one at the bar's elbow end, the second the one at J4's end.
+Used in step 45. The sensors' own wires. The first sensor is the one at the bar's elbow end, the second the one at J4's end.
 
 | Carries | At the two temperature sensors | At the forearm board, its socket "fan, heat" |
 | --- | --- | --- |
@@ -788,26 +793,30 @@ Used in step 45. The sensors' and the fan's own wires. The first sensor is the o
 | zero | first sensor | pin 2 |
 | temperature sensor | second sensor | pin 3 |
 | zero | second sensor | pin 4 |
+| fan | fan's plug, forearm, pin 1 | pin 5 |
+| fan's return | fan's plug, forearm, pin 2 | pin 6 |
 
 1. The first sensor is glued at the bar's elbow end, near the plug: its two wires are cut to 100 mm. The second is glued at J4's end and keeps its whole length.
-2. At the two temperature sensors: as it comes, nothing to fit.
-3. At the forearm board: a contact on each wire, then into a 6-pin GH housing, until each one clicks.
-4. The two pins for a fan stay empty, as none is fitted.
-5. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
-6. Mark both ends with its name on a small flag of cloth tape: sensors and fan, forearm.
+2. Cut its 4 wires, 230 mm each: the way drawn for them, and 30 mm to spare.
+3. Cut the 2 wires to fan's plug, forearm, 270 mm each: the way drawn for them, and 30 mm to spare.
+4. At fan's plug, forearm: a socket contact on each wire, then into the half of the small latching 2-pin plug that takes socket contacts.
+5. At the two temperature sensors: as it comes, nothing to fit.
+6. At the forearm board: a contact on each wire, then into a 6-pin GH housing, until each one clicks.
+7. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
+8. Mark both ends with its name on a small flag of cloth tape: sensors, forearm.
 
 ## The wrist
 
 ### 48 V, to J5
 
-Used in step 48. 18 AWG soft, 530 mm.
+Used in step 48. 18 AWG soft, 520 mm.
 
 | Wire | Carries | At the forearm board | At J5, its first power socket |
 | --- | --- | --- | --- |
 | red | 48 V | + wrist, 2 lugs | + |
 | black | zero | - wrist, 2 lugs | - |
 
-1. Cut a red and a black wire, 530 mm each.
+1. Cut a red and a black wire, 520 mm each.
 2. At the forearm board: an M3 ring lug on each wire.
 3. At J5: not yet its power plug, which does not pass a bore: it is soldered on once the wires are through.
 4. Mind: two lugs lie back to back under each of the board's two screws, this pair's and J4's.
@@ -879,7 +888,7 @@ Used in step 49. 28 AWG Teflon, 850 mm.
 
 1. Cut a white and an orange wire, 900 mm each: 5 % longer than they will be, as twisting takes some.
 2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 850 mm.
-3. Cut a red and a black wire, 840 mm each. They are not twisted in with the others.
+3. Cut a red and a black wire, 830 mm each. They are not twisted in with the others.
 4. Slide its [Teflon sleeves](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: 144 mm for J4's bore, 110 mm for J5's bore, 108 mm for J6's bore.
 5. At the plug beside the forearm board: a pin contact on each wire. Not yet into the half of the latching 2 x 2 plug that takes pin contacts: that comes once the wires are through J4 to J6.
 6. At the camera: a contact on each wire. Not yet into a 4-pin ZH housing, the camera's own size: that comes once the wires are through J4 to J6.
@@ -1173,9 +1182,9 @@ Used in step 77. 28 AWG Teflon, 350 mm.
 5. [Measure it](rules.md#measuring-a-cable), from end to end.
 6. Mark both ends with its name on a small flag of cloth tape: J3's CAN reference.
 
-### sensors and fan, upper arm
+### sensors, upper arm
 
-Used in step 77. The sensors' and the fan's own wires. The first sensor is the one at the bar's shoulder end, the second the one at its elbow end.
+Used in step 77. The sensors' own wires. The first sensor is the one at the bar's shoulder end, the second the one at its elbow end.
 
 | Carries | At the two temperature sensors | At the T board at J3, its socket "fan, NTC" |
 | --- | --- | --- |
@@ -1183,13 +1192,17 @@ Used in step 77. The sensors' and the fan's own wires. The first sensor is the o
 | zero | first sensor | pin 2 |
 | temperature sensor | second sensor | pin 3 |
 | zero | second sensor | pin 4 |
+| fan | fan's plug, upper arm, pin 1 | pin 5 |
+| fan's return | fan's plug, upper arm, pin 2 | pin 6 |
 
 1. The first sensor is glued at the bar's shoulder end and keeps its whole length. The second is glued at the elbow's end, near the board: its two wires are cut to 100 mm.
-2. At the two temperature sensors: as it comes, nothing to fit.
-3. At the T board at J3: a contact on each wire, then into a 6-pin GH housing, until each one clicks.
-4. The two pins for a fan stay empty, as none is fitted.
-5. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
-6. Mark both ends with its name on a small flag of cloth tape: sensors and fan, upper arm.
+2. Cut its 4 wires, 160 mm each: the way drawn for them, and 30 mm to spare.
+3. Cut the 2 wires to fan's plug, upper arm, 180 mm each: the way drawn for them, and 30 mm to spare.
+4. At fan's plug, upper arm: a socket contact on each wire, then into the half of the small latching 2-pin plug that takes socket contacts.
+5. At the two temperature sensors: as it comes, nothing to fit.
+6. At the T board at J3: a contact on each wire, then into a 6-pin GH housing, until each one clicks.
+7. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
+8. Mark both ends with its name on a small flag of cloth tape: sensors, upper arm.
 
 ### tap to J3
 
@@ -1287,11 +1300,154 @@ Used in step 93. 2 x 28 AWG Teflon.
 6. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 7. Mark both ends with its name on a small flag of cloth tape: shoulder camera's trigger, upper arm's side.
 
+## The skin
+
+### lights, base, to the first
+
+Used in step 96. Ready-made, JST SH at both ends.
+
+Nothing to make: it is bought as it is.
+
+### lights, base, 1 to 2
+
+Used in step 96. Ready-made, JST SH at both ends.
+
+Nothing to make: it is bought as it is.
+
+### lights, base, 2 to 3
+
+Used in step 96. Ready-made, JST SH at both ends.
+
+Nothing to make: it is bought as it is.
+
+### lights, base, 3 to 4
+
+Used in step 96. Ready-made, JST SH at both ends.
+
+Nothing to make: it is bought as it is.
+
+### lights, shoulder, to the first
+
+Used in step 98. Ready-made, JST SH at both ends.
+
+Nothing to make: it is bought as it is.
+
+### lights, shoulder, 1 to 2
+
+Used in step 98. Ready-made, JST SH at both ends.
+
+Nothing to make: it is bought as it is.
+
+### lights, shoulder, 2 to 3
+
+Used in step 98. Ready-made, JST SH at both ends.
+
+Nothing to make: it is bought as it is.
+
+### lights, shoulder, 3 to 4
+
+Used in step 98. Ready-made, JST SH at both ends.
+
+Nothing to make: it is bought as it is.
+
+### fan, shoulder
+
+Used in step 98. The fan's own wires.
+
+| Carries | At the fan, shoulder | At fan's plug, shoulder |
+| --- | --- | --- |
+| fan | red | pin 1 |
+| fan's return | black | pin 2 |
+
+1. Cut its 2 wires, 70 mm each: the way drawn for them, and 30 mm to spare.
+2. At the fan, shoulder: as it comes, nothing to fit.
+3. At fan's plug, shoulder: a pin contact on each wire, then into the half of the small latching 2-pin plug that takes pin contacts.
+4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
+5. Mark both ends with its name on a small flag of cloth tape: fan, shoulder.
+
+### lights, upper arm, to the first
+
+Used in step 100. Ready-made, JST SH at both ends.
+
+Nothing to make: it is bought as it is.
+
+### lights, upper arm, 1 to 2
+
+Used in step 100. Ready-made, JST SH at both ends.
+
+Nothing to make: it is bought as it is.
+
+### lights, upper arm, 2 to 3
+
+Used in step 100. Ready-made, JST SH at both ends.
+
+Nothing to make: it is bought as it is.
+
+### lights, upper arm, 3 to 4
+
+Used in step 100. Ready-made, JST SH at both ends.
+
+Nothing to make: it is bought as it is.
+
+### fan, upper arm
+
+Used in step 100. The fan's own wires.
+
+| Carries | At the fan, upper arm | At fan's plug, upper arm |
+| --- | --- | --- |
+| fan | red | pin 1 |
+| fan's return | black | pin 2 |
+
+1. Cut its 2 wires, 90 mm each: the way drawn for them, and 30 mm to spare.
+2. At the fan, upper arm: as it comes, nothing to fit.
+3. At fan's plug, upper arm: a pin contact on each wire, then into the half of the small latching 2-pin plug that takes pin contacts.
+4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
+5. Mark both ends with its name on a small flag of cloth tape: fan, upper arm.
+
+### lights, forearm, to the first
+
+Used in step 102. Ready-made, JST SH at both ends.
+
+Nothing to make: it is bought as it is.
+
+### lights, forearm, 1 to 2
+
+Used in step 102. Ready-made, JST SH at both ends.
+
+Nothing to make: it is bought as it is.
+
+### lights, forearm, 2 to 3
+
+Used in step 102. Ready-made, JST SH at both ends.
+
+Nothing to make: it is bought as it is.
+
+### lights, forearm, 3 to 4
+
+Used in step 102. Ready-made, JST SH at both ends.
+
+Nothing to make: it is bought as it is.
+
+### fan, forearm
+
+Used in step 102. The fan's own wires.
+
+| Carries | At the fan, forearm | At fan's plug, forearm |
+| --- | --- | --- |
+| fan | red | pin 1 |
+| fan's return | black | pin 2 |
+
+1. Cut its 2 wires, 100 mm each: the way drawn for them, and 30 mm to spare.
+2. At the fan, forearm: as it comes, nothing to fit.
+3. At fan's plug, forearm: a pin contact on each wire, then into the half of the small latching 2-pin plug that takes pin contacts.
+4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
+5. Mark both ends with its name on a small flag of cloth tape: fan, forearm.
+
 ## The gripper
 
 ### gripper motor's cable
 
-Used in step 111. The motor's own: 2 x 18 AWG and 2 thin ones.
+Used in step 115. The motor's own: 2 x 18 AWG and 2 thin ones.
 
 | Carries | At the gripper's pad board | At gripper's motor |
 | --- | --- | --- |
@@ -1308,7 +1464,7 @@ Used in step 111. The motor's own: 2 x 18 AWG and 2 thin ones.
 
 ### gripper board's cable
 
-Used in step 111. 4 x 28 AWG Teflon.
+Used in step 115. 4 x 28 AWG Teflon.
 
 | Carries | At the gripper's pad board | At the gripper's board, its socket "+ - H L" |
 | --- | --- | --- |
@@ -1325,7 +1481,7 @@ Used in step 111. 4 x 28 AWG Teflon.
 
 ### gripper's earth
 
-Used in step 111. 20 AWG.
+Used in step 115. 20 AWG.
 
 | Wire | Carries | At the gripper's pad board | At the gripper, earth lug |
 | --- | --- | --- | --- |
@@ -1341,13 +1497,13 @@ Used in step 111. 20 AWG.
 
 ### mast's camera's USB
 
-Used in step 117. The camera's own cable, a longer one.
+Used in step 121. The camera's own cable, a longer one.
 
 Nothing to make: it is bought as it is.
 
 ### mast's camera's trigger
 
-Used in step 117. 2 x 28 AWG Teflon.
+Used in step 121. 2 x 28 AWG Teflon.
 
 | Wire | Carries | At the control board, its socket "triggers" | At the camera |
 | --- | --- | --- | --- |
@@ -1361,6 +1517,34 @@ Used in step 117. 2 x 28 AWG Teflon.
 5. Mind: pin 4 takes the mast's zero as well: pin 5 has to stay empty.
 6. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 7. Mark both ends with its name on a small flag of cloth tape: mast's camera's trigger.
+
+### touch probe's earth
+
+Used in step 123. 20 AWG.
+
+| Wire | Carries | At the touch probe's pad board | At the touch probe, earth lug |
+| --- | --- | --- | --- |
+| green | earth | E | earth |
+
+1. Cut its wires once both the things it joins are in their place: laid along their way, and 20 mm more.
+2. At the touch probe's pad board: bare, stripped and tinned: it is soldered on there.
+3. At the touch probe, earth lug: bare. It is crimped into the touch probe, earth lug together with that lug's other wires.
+4. [Measure it](rules.md#measuring-a-cable), from end to end.
+5. Mark both ends with its name on a small flag of cloth tape: touch probe's earth.
+
+### touch probe's contact
+
+Used in step 124. The probe's own cable, two cores, cut to 0.15 m.
+
+| Carries | At the touch probe's pad board, its socket "B" | At the touch probe |
+| --- | --- | --- |
+| zero | B | zero |
+| touch probe's contact | B | touch probe's contact |
+
+1. At the touch probe's pad board: bare, stripped and tinned: it is soldered on there.
+2. At the touch probe: bare, stripped and tinned: it is soldered on there.
+3. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
+4. Mark both ends with its name on a small flag of cloth tape: touch probe's contact.
 
 ## Plugs without a cable
 

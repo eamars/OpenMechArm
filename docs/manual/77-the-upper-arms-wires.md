@@ -1,6 +1,6 @@
 # The upper arm's wires
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 70b6d285a400010c8b72882fce218f7e -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 519dc06495731d93e3bd888d52147f4f -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -25,19 +25,21 @@
 | M3 x 6 socket head cap screw | 6 |
 | M3 x 10 socket head cap screw | 11 |
 | Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 5 |
+| Temperature sensor NTC 100 kΩ (B 3950), 1 %, small bead on two wires, 0.3 m | 2 |
 | Plug housing GH 1.25, 3 pins | 1 |
 | Crimp contact for GH 1.25 | 2 |
 | Resistor 120 Ω, 1 W, with wires | 1 |
 | Fuse with wires, 0.125 A quick, for 60 V or more | 1 |
-| Temperature sensor NTC 100 kΩ (B 3950), 1 %, small bead on two wires, 0.3 m | 2 |
 | Power plug, two pins | 1 |
 
 The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [the cables' page](cables.md#hardware).
 
 ## Tools
 
-- Wire stripper for 0.08 to 2.5 mm², and a side cutter
+- Epoxy for metal, two parts, without solvent, holds at 100 °C
+- Isopropanol, 250 ml or more, and lint-free cloth
 - Cloth tape for wire looms, polyester, 9 to 19 mm wide, for 125 °C or more
+- Wire stripper for 0.08 to 2.5 mm², and a side cutter
 - Crimping tool for ring lugs of 0.5 to 1.5 mm²
 - Multimeter with a beeper, for 230 V mains (CAT II or better)
 - Zero pin Ø4 x 60, needle roller, bearing steel
@@ -54,10 +56,11 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
 | [J3's CAN reference](cables.md#j3s-can-reference) | CAN reference | J3 (its first CAN socket) | the earth lug on the upper arm | 350 mm |
-| [sensors and fan, upper arm](cables.md#sensors-and-fan-upper-arm) | other | the two temperature sensors | the T board at J3 (its socket "fan, NTC") | as its entry says |
+| [sensors, upper arm](cables.md#sensors-upper-arm) | other | the two temperature sensors | the T board at J3 (its socket "fan, NTC") | as its entry says |
+| [fan's plug, upper arm, from the board](cables.md#sensors-upper-arm) | other | fan's plug, upper arm | the T board at J3 (its socket "fan, NTC") | measured in place |
 | [tap to J3](cables.md#tap-to-j3) | 48 V | the T board at J3 (red on "+", black on "-") | J3 (its first power socket) | 230 mm |
 
-In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. The lines are a map, not a measure: they show between which places a cable runs and round which side, side by side where they lie in one bundle, not in which order. Where a line is dashed, the cable is hidden there, behind or inside what is drawn. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+In the pictures the wires lie as they do on the finished arm, each as thick as it is and in the colour of its signal; a twisted pair is one round wire. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits. The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with its two ends, up to the next 10 mm.
 
 ![What the colours mean](wire-colours.png)
 
@@ -65,22 +68,22 @@ In the pictures each cable is a line in the colour of its signal, from a dot to 
 
 Held here with the rest, 8 cables:
 
-- **trunk, J2 to J3**, 48 V, red
-- **CAN C, J2 to J3**, CAN, yellow
-- **CAN A, J2 to J3**, CAN, yellow
-- **safety line, J2 to J3**, safety line, purple
-- **earth, to the upper arm**, earth, green
-- **CAN B, to J4**, CAN, yellow
-- **wrist camera's USB and 5 V, to the forearm**, USB, orange
-- **earth, to the upper arm**, earth, green
+1. **earth, to the upper arm**, earth, green
+2. **CAN A, J2 to J3**, CAN, yellow
+3. **trunk, J2 to J3**, 48 V, red
+4. **CAN B, to J4**, CAN, yellow
+5. **CAN C, J2 to J3**, CAN, yellow
+6. **wrist camera's USB and 5 V, to the forearm**, USB, orange
+7. **safety line, J2 to J3**, safety line, purple
+8. **earth, to the upper arm**, earth, green
 - **J3's CAN reference**, CAN reference, drawn black: from J3 (its first CAN socket) to the earth lug on the upper arm.
-- **sensors and fan, upper arm**, other, not drawn: from the two temperature sensors to the T board at J3 (its socket "fan, NTC").
+- **sensors, upper arm**, other, drawn grey: from the two temperature sensors to the T board at J3 (its socket "fan, NTC").
 
 Plugged in now, laid before:
 
 - **earth, to the forearm** into the earth lug on the upper arm; its other end is at the earth lug on the forearm.
 
-The wires on the upper arm's outer face, as they come out of the shoulder joint and go on towards the elbow. The printed clamp at the shoulder's end, by two M3 x 10; two ties through its slots, still open. Into its groove go all the wires that come out of the joint, those named here; the two ties, the pull test. From there they run between the two rows of threads to the elbow, where they hang until the next step. Beside them the earth lug: its three wires are crimped into it together only now, then it goes under its screw.
+The wires on the upper arm's outer face, as they come out of the shoulder joint and go on towards the elbow. The printed clamp at the shoulder's end, by two M3 x 10; two ties through its slots, still open. Into its groove go all the wires that come out of the joint, in the order of the list above; the two ties, the pull test. From there they run between the two rows of threads to the elbow, where they hang until the next step. Beside them the earth lug: its three wires are crimped into it together only now, then it goes under its screw.
 
 With our own boards two temperature sensors first, on one plug, glued to the bar: the one with its whole wire at the shoulder's end, the one cut to 100 mm at the elbow's, close to where the T board will sit. Together they tell the bar's length as it warms.
 
@@ -88,8 +91,6 @@ With our own boards two temperature sensors first, on one plug, glued to the bar
 
 - 2x M3 x 10, wire clamp (its length is not settled yet): by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 - 1x M3 x 10, earth lug (its length is not settled yet): 0.45 N·m, thread glue on its end.
-
-**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.md#the-pull-test), [An earth lug](rules.md#an-earth-lug), [At its zero](rules.md#at-its-zero), [Temperature sensors](rules.md#temperature-sensors).
 
@@ -110,8 +111,6 @@ Plugged in now, laid before:
 
 J3's plugs and its tap. The wires that came along the arm for J3 have had only their contacts until now, as they had to go through the shoulder's bore: here they get their housings, each wire in the pin that its entry on the cables' page gives, then they go in. J3's second power socket gets an empty plug, as its pins are live. Into the free CAN socket goes the second [plug that ends a CAN line](cables.md#plug-that-ends-a-can-line), made like J6's: CAN A ends here. Last one tie round the tap's two wires and the bundle that lies along the arm, where the picture shows it: it keeps the power plug, which has no latch, in its socket.
 
-**Its wires are being redrawn:** see [the first page](README.md).
-
 Mind: [Power plugs](rules.md#power-plugs).
 
 ![Step 78](78-j3-s-plugs-and-its.png)
@@ -120,22 +119,20 @@ Mind: [Power plugs](rules.md#power-plugs).
 
 ### Step 79
 
-In this hold, 6 cables:
+In the hold behind the elbow joint, 6 cables:
 
-- **trunk, J3 to the forearm**, 48 V, red
-- **CAN C, J3 to the forearm**, CAN, yellow
-- **safety line, J3 to J4**, safety line, purple
-- **earth, to the forearm**, earth, green
-- **CAN B, to J4**, CAN, yellow
-- **wrist camera's USB and 5 V, to the forearm**, USB, orange
+1. **CAN C, J3 to the forearm**, CAN, yellow
+2. **CAN B, to J4**, CAN, yellow
+3. **earth, to the forearm**, earth, green
+4. **wrist camera's USB and 5 V, to the forearm**, USB, orange
+5. **trunk, J3 to the forearm**, 48 V, red
+6. **safety line, J3 to J4**, safety line, purple
 
-The hold behind the elbow joint: the printed clamp behind its bore, two M3 x 10 into the arm, without thread glue; two ties through its slots, still open. Into its groove go all the wires that go through the elbow, those named here. The safety line from J3's second plug, the trunk and CAN C from the T board's place come from outside, round and in with the others. The zero pin goes in once more, as a check, and comes out; the two ties, and the pull test.
+The hold behind the elbow joint: the printed clamp behind its bore, two M3 x 10 into the arm, without thread glue; two ties through its slots, still open. Into its groove go all the wires that go through the elbow, in the order of the list above. The safety line from J3's second plug, the trunk and CAN C from the T board's place come from outside, round and in with the others. The zero pin goes in once more, as a check, and comes out; the two ties, and the pull test.
 
 **Bag 79**
 
 - 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
-
-**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.md#the-pull-test), [At its zero](rules.md#at-its-zero).
 
@@ -166,17 +163,15 @@ Plugged in now, laid before:
 - **CAN C, J2 to J3** into the T board at J3 (its socket "CAN in"); its other end is at the T board at J2.
 - **trunk, J3 to the forearm** into the T board at J3 (red on "+", black on "-"); its other end is at the forearm board.
 - **CAN C, J3 to the forearm** into the T board at J3 (its socket "CAN on"); its other end is at the forearm board.
-- **sensors and fan, upper arm** into the T board at J3 (its socket "fan, NTC"); its other end is at the two temperature sensors.
+- **sensors, upper arm** into the T board at J3 (its socket "fan, NTC"); its other end is at the two temperature sensors.
 - **tap to J3** into the T board at J3 (red on "+", black on "-"); its other end is at J3.
 
-The elbow's T board onto its carrier, its parts outwards, its plugs towards the shoulder, the 48 V lugs towards the elbow: two M3 x 10 into the plastic, as at the shoulder.
+The elbow's T board onto its carrier, its parts outwards, its plugs towards the shoulder, the 48 V lugs towards the elbow: two M3 x 10 into the plastic, as at the shoulder. From its 6-pin plug come, beside the sensors' wires, two thin ones for the fan in the skin; they end in one half of a small plug and hang out until its shell comes.
 
 **Bag 81**
 
 - 6x M3 x 6, ring lugs onto the terminals of the T boards: 0.45 N·m, thread glue on its end.
 - 2x M3 x 10, T boards at shoulder and elbow, into their printed carriers: by hand until the head sits, no thread glue: it sits in plastic, which gives, and which thread glue cracks.
-
-**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [The T board's lugs](rules.md#the-t-boards-lugs).
 

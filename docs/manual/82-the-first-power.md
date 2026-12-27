@@ -22,7 +22,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - USB isolator, full speed (12 Mbit/s), that feeds 5 V and 200 mA or more to what hangs behind it
 - Zero pin Ø4 x 60, needle roller, bearing steel
 
-In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. The lines are a map, not a measure: they show between which places a cable runs and round which side, side by side where they lie in one bundle, not in which order. Where a line is dashed, the cable is hidden there, behind or inside what is drawn. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+In the pictures the wires lie as they do on the finished arm, each as thick as it is and in the colour of its signal; a twisted pair is one round wire. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits. The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with its two ends, up to the next 10 mm.
 
 ![What the colours mean](wire-colours.png)
 
@@ -43,8 +43,6 @@ Plugged in now, laid before:
 The arm's wires onto the power box. Its main switch is off and its mains lead out of the box itself, as in step 1: with only the wall plug out there are still 230 V inside, from the UPS. The wires' bare ends go with the sleeve through the gland in the box's wall, and only then, inside, does each get its ferrule: 1.5 mm² the trunk's two, 0.5 mm² the earth, 0.25 mm² the thin ones, their strands folded back once. The two returns of the signals share a terminal: both go into one ferrule of 0.25 mm², not folded. Each thin wire keeps a small loop behind the gland, so that no pull reaches its terminal. Then each by its colour onto the terminal with its label. Now the meter, from each terminal to the far end of its wire: the trunk's two to a + and to a - on the T board at J1, the earth to bare metal of the base plate, the thin ones to their pins in J1's plugs and in the control board's, which come out for it once and go back in until they click: nothing later shows that one was left out. The five terminals that are one point beep to each other's wires as well; nothing else does. A wire that is silent, or that beeps to a wrong place, is put right before anything goes on. Last the earth: the mains lead into the box, its own plug in nothing, and from that plug's earth pin to the bare metal of the tool flange under 1 Ω. If it is more, no mains before the loose place is found: without this earth the first fault puts 230 V on the arm, and no fuse blows. Then the box is shut.
 
 While a joint is on the bench lead the arm's own wires are off these terminals, now and later.
-
-**Its wires are being redrawn:** see [the first page](README.md).
 
 ### Step 84
 

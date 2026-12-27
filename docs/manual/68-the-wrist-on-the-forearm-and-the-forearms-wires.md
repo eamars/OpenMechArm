@@ -1,6 +1,6 @@
 # The wrist on the forearm, and the forearm's wires
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 5317f9a09c0309e65fe04218c5c67902 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model b35b2a027343c22ebf849707f5ee47e2 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -60,6 +60,12 @@ In the pictures the wires lie as they do on the finished arm, each as thick as i
 
 ![What the colours mean](wire-colours.png)
 
+What goes through one joint together is drawn here laid out flat, at one scale, each wire as thick as it is beside the others. Those with a length to cut are made for this page, the others came with an earlier one. Mark each with a strip of tape where its ties will sit: that shows later whether it lies as it should. What the bar of a hold does not cover goes by that hold. The distances are along the wire from its finished end, to the nearest 5 mm. What a length to cut has over them goes into its two ends and its twist. No tie goes on here: a strand tied together cannot twist in the joint.
+
+![The strand through J3, laid out flat](strand-j3.png)
+
+*The strand through J3: all of it is in at step 69.*
+
 ### Step 68
 
 First the converter's four screws once more, before wires lie over them, as the heat pad has settled since, which takes an hour at least: one at a time out, thread glue on it, back in to the same torque as then, 0.45 N·m, crosswise, the other three holding meanwhile. Then the wrist onto the forearm as one piece: its wires over the bar first, then the wall's tongue between the fork's two sides, where it carries the wrist, and six screws, thread glue on them, 2 N·m. Prop the forearm from below while pushing. With J5 a quarter turn aside a driver with a 100 mm bit reaches three of them. For the other three J5 is driven to the other side, the bench lead still on as for J5 before, in J6's power socket, and J5's two lugs still taped. The prop stays until all six are in. Then the power off, the lead out, the empty plug back onto J6. A dummy joint is turned by hand.
@@ -82,10 +88,6 @@ Mind: [Turning a joint](rules.md#turning-a-joint).
 - **earth, to the forearm**, earth, drawn green: from the earth lug on the upper arm to the earth lug on the forearm.
 
 The wires through the elbow and over the bar towards J4. Until now none could go through it, as the plug that centres the forearm was in its bore. The four above go in from the forearm's side, their ends for the upper arm first, as those have no housing yet; there they hang free until the elbow joint gets its plugs. CAN B and the wrist camera's four thin wires, in outline in the picture, have come all the way from the base and hang out of the shoulder joint: they go in from the upper arm's side, their front ends first. Out of the elbow they all turn towards J4 at once. The trunk and CAN C then go up, to where the board's upper edge will be; the earth goes down beside the printed clamp and along below the converter, to where its lug will be; the other two go straight on over the bar.
-
-![The strand of step 69, laid out flat](69-strand.png)
-
-*The wires that go through the joint together, laid out flat and at one scale, each as thick as it is beside the others. Those with a length to cut are made now, the others came with earlier steps. Mark each with a strip of tape where its ties will sit: that shows later whether it lies as it should. The distances are along the wire from its finished end, to the nearest 5 mm. What a length to cut has over them goes into its two ends and its twist. No tie goes on here: a strand tied together cannot twist in the joint.*
 
 Mind: [Measuring a cable](rules.md#measuring-a-cable), [Sleeves in a bore](rules.md#sleeves-in-a-bore).
 
@@ -121,10 +123,10 @@ Mind: [An earth lug](rules.md#an-earth-lug), [Power plugs](rules.md#power-plugs)
 
 In the hold at the elbow's end, 7 cables:
 
-1. **earth, to the forearm**, earth, green
-2. **safety line, J3 to J4**, safety line, purple
-3. **wrist camera's USB, to the forearm**, USB, orange
-4. **trunk, J3 to the forearm**, 48 V, red
+1. **safety line, J3 to J4**, safety line, purple
+2. **wrist camera's USB, to the forearm**, USB, orange
+3. **trunk, J3 to the forearm**, 48 V, red
+4. **earth, to the forearm**, earth, green
 5. **wrist camera's 5 V, to the forearm**, USB, orange
 6. **CAN C, J3 to the forearm**, CAN, yellow
 7. **CAN B, to J4**, CAN, yellow
@@ -206,11 +208,11 @@ Plugged in now, laid before:
 
 - **48 V, to the converter** into the forearm board (red on "+ converter", black on "- converter"); its other end is at the converter board.
 - **24 V, from the converter** into the forearm board (its socket "converter 24 V"); its other end is at the converter board.
-- **sensors and fan, forearm** into the forearm board (its socket "fan, heat"); its other end is at the two temperature sensors.
+- **sensors, forearm** into the forearm board (its socket "fan, heat"); its other end is at the two temperature sensors.
 - **48 V, to J5** into the forearm board (red on "+ wrist, 2 lugs", black on "- wrist, 2 lugs"); its other end is at J5.
 - **48 V, to J4** into the forearm board (red on "+ wrist, 2 lugs", black on "- wrist, 2 lugs"); its other end is at J4.
 
-What comes round its lower edge, from the elbow towards the wrist: 6 pins, the sensors and the fan; the power plug with 6 pins, 24 V from the converter; the socket with 4 smaller pins stays empty, it is for the lights, which come with the skin; the converter's two lugs, minus, then plus. The 24 V wires lie inside the loop of these two, so their plug goes in before the lugs are screwed on. Then, towards J4, the wrist's two screws, plus below, minus above, two lugs under each, back to back: J4's with its sleeve towards J4, J5's with its sleeve towards the elbow. J5's pair comes over the upper edge with the tool's wires and down over the board's face; the tape comes off its lugs only now. An M3 x 6 with thread glue on every lug, never a longer one, the sleeves of all but J5's outwards.
+What comes round its lower edge, from the elbow towards the wrist: 6 pins, the sensors, and two thin wires more that end in one half of a small plug: they are for the fan in the skin, and hang out until its shell comes; the power plug with 6 pins, 24 V from the converter; the socket with 4 smaller pins stays empty, it is for the lights, which come with the skin; the converter's two lugs, minus, then plus. The 24 V wires lie inside the loop of these two, so their plug goes in before the lugs are screwed on. Then, towards J4, the wrist's two screws, plus below, minus above, two lugs under each, back to back: J4's with its sleeve towards J4, J5's with its sleeve towards the elbow. J5's pair comes over the upper edge with the tool's wires and down over the board's face; the tape comes off its lugs only now. An M3 x 6 with thread glue on every lug, never a longer one, the sleeves of all but J5's outwards.
 
 **From bag 73:** 4x M3 x 6: 0.45 N·m, thread glue on its end.
 
