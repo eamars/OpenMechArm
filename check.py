@@ -8,8 +8,10 @@ A check's own program can be run alone; its first lines say what it does.
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -63,21 +65,37 @@ CHECKS = [
     ("printing paths clear the growing print", ["toolpath/check.py"]),
 ]
 
+# One thread for numpy's and scipy's sums. Left alone, each program starts 24 for either, which reserve 1.5 GB of memory and find nothing to do: a check shares its work among programs already
+ENVIRONMENT = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONFAULTHANDLER": "1", "OPENBLAS_NUM_THREADS": "1"}
+LEFT = []                                                       # (time, GB) while the checks run
+
+
+def watch_memory():
+    """How much memory Windows can still promise, all programs together. A program that is refused some dies wherever it stands, often without a word."""
+    import ctypes
+    now = (ctypes.c_uint64 * 8)()                               # its MEMORYSTATUSEX: first the size of it, fifth what is left
+    while True:
+        now[0] = ctypes.sizeof(now)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(now):
+            LEFT.append((time.time(), now[4] / 2 ** 30))
+        time.sleep(0.25)
+
 
 def run(check, strength=None):
     if check[1] == ["sim/dynamics.py", "stiffness"]:
         strength.result()                                   # it reads what the stress simulation writes
     start = time.time()
-    p = subprocess.run([sys.executable, *check[1]], cwd=REPO, capture_output=True, text=True, encoding="utf-8",
-                       errors="replace", env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8", "PYTHONFAULTHANDLER": "1"})
-    return p.returncode, p.stdout + p.stderr, time.time() - start
+    p = subprocess.run([sys.executable, *check[1]], cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace", env=ENVIRONMENT)
+    return p.returncode, p.stdout + p.stderr, time.time() - start, min((gb for t, gb in list(LEFT) if t >= start - 0.5), default=None)
 
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     failed = 0
+    if sys.platform == "win32":
+        threading.Thread(target=watch_memory, daemon=True).start()
     taken = subprocess.run([sys.executable, "CAD/meshes.py"], cwd=REPO, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                           env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"})      # first, or the checks side by side would each do it
+                           env=ENVIRONMENT)                     # first, or the checks side by side would each do it
     if taken.returncode:
         print("FAIL  taking the drawn parts into the simulator\n" + taken.stderr[-800:])
         return 1
@@ -86,11 +104,13 @@ def main() -> int:
         for check in CHECKS:
             jobs[check[0]] = pool.submit(run, check, jobs.get("strength: stress simulation"))
         for name, command in CHECKS:
-            code, text, seconds = jobs[name].result()
+            code, text, seconds, left = jobs[name].result()
             failed += code != 0
             print(f"{'pass' if code == 0 else 'FAIL':<6}{name:<44}{seconds:4.0f} s   python {' '.join(command)}", flush=True)
             if code != 0 and not text.strip():
                 print(f"        it ended with exit code {code} and wrote nothing: it was ended from outside or died below Python", flush=True)
+            if code != 0 and left is not None:
+                print(f"        while it ran, Windows had {left:.0f} GB of memory left to promise at the least", flush=True)
             if "-v" in sys.argv[1:]:
                 print(text)
             elif code != 0:
