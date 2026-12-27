@@ -193,9 +193,9 @@ PROBE_BORE = PROBE_SHANK[0] + 0.3       # no close fit: its screws press the sha
 PROBE_FOOT, PROBE_FOOT_CORNER = (46.0, 20.0), 6.0       # square, and as thick as the shank is long, so that this ends flush with the tool plate's front, clear of the pad board's wires.
                             # The head of an M3 x 20 on the shank stands 0.3 outside
 PROBE_SCREWS = (5.0, 15.0)  # the two on the shank, over the foot's back
-PROBE_SCREW_IN, PROBE_SCREW_WAY = 8.5, 4.0               # so much thread in front of the shank; outside it a plain hole, wide enough for the shank of a tap
+PROBE_SCREW_IN, PROBE_SCREW_WAY = 8.5, 4.2               # so much thread in front of the shank; outside it a plain hole, wide enough for the shank of a tap, which is often 4
 PROBE_THREAD = 10.0         # drilled for the four from the back: an M3 x 10 is 7.2 or 8 in
-PROBE_TIE = (-5.0, -18.0, 4.0)          # a hole beside the edge for the cable's tie: where, Ø
+PROBE_TIE = (-5.0, -18.0, 4.2)          # a hole beside the edge for the cable's tie: where, Ø. The same drill
 PROBE_SPARE = 17.5          # spare M3 threads in the foot's front, one at each corner, this far out along x and y: a head beside the probe's body has 2 of air
 HOLDER_BOLTS = [(-66.5, -97.0), (73.5, -97.0)]      # M8 through the bench into a steel strip: as far apart as those of the base's strips, so that it is the same strip
 

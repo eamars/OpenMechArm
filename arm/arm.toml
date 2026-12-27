@@ -241,7 +241,7 @@ step = "gripper/gripper-pinion"
 name = "gripper jaw"
 material = "ABS"
 step = "gripper/gripper-jaw"
-# The touch probe's milled foot, in the same frame.
+# The touch probe's milled foot, in the tool's own frame like the gripper's parts; the tool plate's file above lies in the arm's.
 [[tool_part]]
 name = "probe foot"
 material = "aluminium"
