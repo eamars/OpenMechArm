@@ -6,7 +6,7 @@ strand and in its holds, and is as long as it is cut. What it finds goes into la
     lay.py anew     all of them from the start, half an hour. So does the first when it cannot put right what is laid
 """
 from __future__ import annotations
-import json, math, multiprocessing, re, sys, time, tomllib
+import hashlib, json, math, multiprocessing, os, re, sys, time, tomllib
 from functools import lru_cache
 from pathlib import Path
 import numpy as np
@@ -17,7 +17,7 @@ HERE, FIELD = Path(__file__).resolve().parent, REPO / "out" / "electronics" / "c
 STEP = 1.5                              # mm between two points of a rope
 GRID, FAR = 1.0, 6.0                    # mm: the field's grid, and how far from a part it still tells
 ROUND = 16.0                            # mm round each drawn way in which the field is made
-PLUG = {"GH": 8.0, "Mini-Fit": 14.0, "M3": 10.0, "M4": 12.0, "hole": 2.0, "joint": 3.5}      # mm that a wire goes straight out of it
+PLUG = {"GH": 8.0, "SH": 6.0, "Mini-Fit": 14.0, "M3": 10.0, "M4": 12.0, "hole": 2.0, "joint": 3.5}      # mm that a wire goes straight out of it
 LUGS = {"earth lug, shoulder bracket": ((-.5, 0, .87), (0, 1.7, 0))}       # turned on its screw so that its wires clear what stands beside it, here the foot of the T board's carrier: which way they leave, and how far off the lug's middle its sleeve holds them
 TURNED = math.radians(15)               # that a lug may be turned on its screw
 CAMERA = 3.5                            # mm: a camera's own USB cable (assumed, its maker gives none)
@@ -44,8 +44,8 @@ def footprints(board):
         turn = lambda u, v: r @ np.array([u * math.cos(a) + v * math.sin(a), -(-u * math.sin(a) + v * math.cos(a)), 0.0])
         pins = {}
         for num, u, v in re.findall(r'\(pad "(\d+)" \w+ \w+\s*\(at ([-\d.]+) ([-\d.]+)', body): pins.setdefault(num, turn(float(u), float(v)))
-        kind = "GH" if "JST_GH" in full else "Mini-Fit" if "Mini-Fit" in full else full[-2:] if "Terminal_M" in full else "hole"
-        out[ref] = [kind, turn(0, 1.0) if kind == "GH" else turn(0, -1.0) if kind == "Mini-Fit" else None, pins]; at[ref] = r @ np.array([x, -y, 0.0])
+        kind = "GH" if "JST_GH" in full else "SH" if "JST_SH" in full else "Mini-Fit" if "Mini-Fit" in full else full[-2:] if "Terminal_M" in full else "hole"
+        out[ref] = [kind, turn(0, 1.0) if kind in ("GH", "SH") else turn(0, -1.0) if kind == "Mini-Fit" else None, pins]; at[ref] = r @ np.array([x, -y, 0.0])
     normal = r @ np.array([0, 0, 1.0])
     for ref, row in out.items():
         if row[0] in ("M3", "M4"):      # a lug leaves square to the row its terminal stands in
@@ -54,11 +54,11 @@ def footprints(board):
             row[1] = np.cross(normal, unit(near - at[ref]))
             row[1] = row[1] * math.copysign(1, row[1] @ (at[ref] - np.mean(list(at.values()), axis=0))); row[2] = float(np.linalg.norm(near - at[ref]))
         if row[0] == "hole": row[1] = normal
-        if row[0] in ("GH", "Mini-Fit"):
+        if row[0] in ("GH", "SH", "Mini-Fit"):
             # its two rows of pins: one over the other
             long = unit(np.cross(normal, row[1])); mid = np.mean([v @ row[1] for v in row[2].values()])
             two = row[0] == "Mini-Fit"
-            row[2] = {k: long * (v @ long) + (normal * math.copysign(2.1, mid - v @ row[1]) if two else 0) for k, v in row[2].items()}
+            row[2] = {k: long * (v @ long) + (normal * math.copysign(2.1, mid - v @ row[1]) if two else normal * -.9 if row[0] == "SH" else 0) for k, v in row[2].items()}         # an SH plug is lower than the others
     return out
 
 
@@ -85,7 +85,7 @@ def leaves(cable, end, places, mine, towards, thick):
         if kind == "hole":              # soldered from the side its wire comes from: it lies flat on the board there, and only its bare end turns into the hole
             face = at - way * 4.0; side = 1.0 if way @ (towards - face) > 0 else -1.0; flat = towards - at
             flat = flat - (flat @ way) * way; far = np.linalg.norm(flat); return face + way * (.8 + side * (.9 + thick / 2)), flat / far, min(PLUG[kind], far / 4), False
-        off = np.mean([pins.get(m.split(".")[-1], np.zeros(3)) if "." in m else np.zeros(3) for m in mine], axis=0) if kind in ("GH", "Mini-Fit") else 0
+        off = np.mean([pins.get(m.split(".")[-1], np.zeros(3)) if "." in m else np.zeros(3) for m in mine], axis=0) if kind in ("GH", "SH", "Mini-Fit") else 0
         twins = [n for n, c in H.harness().items() if H.route(n) and any(c["ends"][k] == end and [w[k] for w in c["wires"]] == mine for k in (0, 1))]
         if len(twins) > 1: off = off + unit(pins["1"] - pins["2"]) * (twins.index(cable) - (len(twins) - 1) / 2) * thick * 1.05        # two wires in each contact: the two cables leave side by side
         return at + off, way, PLUG[kind], kind in ("M3", "M4")
@@ -128,7 +128,7 @@ def ropes():
         if not (lie := ways(n)): continue
         line = LINES.get(c.get("line")); line = line if line and "kind" in line else None; count = line.get("count", 1) if line else len(c["wires"])
         own = "lead" in n or n.startswith("base camera's USB")
-        kinds = ["USB"] if own else [line["kind"]] * count if line else ["18 AWG soft"] * 4 + ["28 AWG Teflon"] if n.startswith("24 V, from") else ["28 AWG Teflon" if "28 AWG Teflon" in c.get("is", "") else "16 AWG soft"] * count
+        kinds = ["USB"] if own else [line["kind"]] * count if line else ["18 AWG soft"] * 4 + ["28 AWG Teflon"] if n.startswith("24 V, from") else ["28 AWG Teflon" if any(k in c.get("is", "") for k in ("28 AWG Teflon", "JST SH")) else "16 AWG soft"] * count
         for i, way in enumerate(lie):
             of = [kinds[k] for k in range(i, len(kinds), len(lie))]; wires = c["wires"][i::len(lie)] if len(lie) > 1 else c["wires"]
             thick = [k for k in of if k != "USB" and KINDS[k]["outside"] > 1.5]; thin = [k for k in of if k not in thick]
@@ -336,14 +336,26 @@ def mesh(shape, fine):
     return points[one], same.ravel()[three]
 
 
+def _sources():
+    """A sum over every file that the parts and the drawn ways come from, and more than those: all of CAD/ and arm/, our own boards, and this script."""
+    files = [Path(__file__), *(f for d in ("CAD", "arm", "Hardware/boards") for f in sorted((REPO / d).rglob("*")) if f.suffix in (".step", ".toml", ".py", ".json", ".kicad_pcb"))]; s = hashlib.sha256()
+    for f in files: s.update(f.relative_to(REPO).as_posix().encode()); s.update(f.read_bytes())
+    return s.hexdigest()
+
+
 def field():
+    """Measures the parts round the drawn ways, a minute and a half. Not again while no file has changed that they come from."""
     from concurrent.futures import ProcessPoolExecutor
+    mark = _sources()
+    if FIELD.exists():
+        with np.load(FIELD) as z:
+            if str(z.get("mark", "")) == mark: return z["f"].shape
     low, size, coarse = _keys(); f = np.full(size, FAR, np.float32); who = np.zeros(size, np.int16); names = [""]
     with ProcessPoolExecutor(8) as pool:
         for rows in pool.map(_one, [(k, 20) for k in range(20)]):
             for name, g, d in rows:
                 names.append(name); k = tuple(g.T); less = d < f[k]; k = tuple(q[less] for q in k); f[k] = d[less]; who[k] = len(names) - 1
-    FIELD.parent.mkdir(parents=True, exist_ok=True); np.savez(FIELD, low=low, f=f.astype(np.float16), who=who, names=np.array(names)); return f.shape
+    FIELD.parent.mkdir(parents=True, exist_ok=True); new = FIELD.with_suffix(".new.npz"); np.savez(new, low=low, f=f.astype(np.float16), who=who, names=np.array(names), mark=mark); os.replace(new, FIELD); air.cache_clear(); return f.shape
 
 
 class Room:
