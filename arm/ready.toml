@@ -20,6 +20,8 @@
 "tool mount, *" = "drawn"           # pins, springs, washers
 "holder *" = "drawn"                # a tool's holder on the bench: plate, posts, foot
 "probe post" = "drawn"              # the touch probe's holder
+"probe foot" = "drawn"
+"touch probe*" = "drawn"            # an example of its kind, in the sizes a dealer gives and after its maker's picture (CAD/probe). Which product it will be is open. Its cable is a way only
 "bench strip" = "drawn"
 "bench top" = "drawn"               # as large and thick as it is laid out, arm/bought.toml "bench"; its frame is not chosen
 "screws*" = "drawn"                 # plain, in their real sizes at their places
@@ -66,7 +68,6 @@
 "nozzle" = "redrawn"
 "filament path*" = "redrawn"
 "*wires*" = "a way only"            # plain rods for the checks and the simulator. The cables as they lie are in Hardware/cables: those are shown in their place
-"touch probe" = "stand-in"          # its tool plate and its holder are ready
 "base camera, *" = "stand-in"       # all six cameras are plain boxes. What a camera sees is ready: that needs only its place
 "shoulder camera, open side" = "stand-in"
 "shoulder camera, upper arm's side" = "stand-in"

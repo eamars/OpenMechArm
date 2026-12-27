@@ -65,7 +65,7 @@ CAMERA = "wired camera"         # the one on the wrist: with its plug and cable 
 NOT_SHOWN = ("fixed camera", "filament path, spool", "forearm board")       # their place or shape is not settled: still in the way, not in the picture
 FACE = np.eye(4)                # the tool face in the arm's zero pose
 FACE[:3, 3], FACE[:3, :3] = (lambda f: (f[0], f[1]))(bought.all_frames()["tool face"])
-TIP = {0: np.eye(4), 1: printer.tool_pose(), 2: kinematics.pose([1, 0, 0], [0, 0, 1], [0, 0, 75.0]),
+TIP = {0: np.eye(4), 1: printer.tool_pose(), 2: kinematics.pose([1, 0, 0], [0, 0, 1], [0, 0, bought.from_tool_face("touch probe, tip", {"touch probe"})]),
        3: bought.on_tool_face("gripper")}
 TIP[3][:3, 3] = [0, 0, bought.from_tool_face("gripper, finger +", {"gripper"})]
 
@@ -148,9 +148,8 @@ def holder_xml(place_):
     return f'<body name="{name}" {_at(holder_at(place_))}>' + "\n".join(geoms) + "</body>\n"
 
 
-def _foot(name, colour, thick, mass):
+def _foot(name, colour, thick, mass, half=24.0, r=5.0):
     """A tool's square foot with its rounded corners, in the tool face's frame."""
-    half, r = 24.0, 5.0
     turn = np.radians(np.arange(0, 91, 15))
     corner = np.column_stack([half - r + r * np.cos(turn), half - r + r * np.sin(turn)])
     ring = np.concatenate([corner @ np.array([[math.cos(a), math.sin(a)], [-math.sin(a), math.cos(a)]]) for a in np.radians([0, 90, 180, 270])])
@@ -201,26 +200,20 @@ def tool_xml(tool, assets):
         for sign, shapes_ in fingers.items():
             geoms.append(f'<body name="gripper, finger {sign}, itself"><joint name="gripper, finger {sign}" type="slide" axis="{side}"/>' + "\n".join(shapes_) + "</body>")
     else:
-        for s in bought.shapes({"tool plate"}):
-            if s["name"] not in there:
-                geoms += [g.replace('name="', 'name="touch probe, ', 1) for g in arm_model._bought(s, assets)]
         inner = []
-        for s in CFG["probe"]:
-            if "foot" in s:
-                mesh, foot = _foot(s["name"], s["colour"], s["foot"], 0.05)
+        for s in bought.shapes({"touch probe"}):
+            if s["name"] == "touch probe, tip":                 # a ball, whose end is the tip
+                a, b = s["ends"]
+                inner.append(f'<geom name="{s["name"]}" type="sphere" pos="{_v((a + b) / 2)}" size="{s["d"] / 2000:.6g}" rgba="0.8 0.1 0.12 1" mass="{s["mass"]:.6g}"/>')
+            elif s["name"] == "touch probe, foot":              # with its round corners: they pass near the holder's plate
+                mesh, foot = _foot(s["name"], METAL, dims.PROBE_FOOT[1], s["mass"], dims.PROBE_FOOT[0] / 2, dims.PROBE_FOOT_CORNER)
                 assets.append(mesh)
-                inner.append(foot)
-            elif "wire" in s:
-                inner += [f'<geom name="{s["name"]}, stretch {i}" type="capsule" fromto="{_v(a)} {_v(b)}" size="{s["thick"] / 2000:.6g}" rgba="{s["colour"]}" mass="0.001"/>'
-                          for i, (a, b) in enumerate(zip(s["wire"], s["wire"][1:]), 1)]
-            elif "box" in s:
-                inner.append(_box(s["name"], *s["box"], s["colour"], 'mass="0.01"'))
-            elif "cylinder" in s:
-                a, b, d = s["cylinder"]
-                inner.append(f'<geom name="{s["name"]}" type="cylinder" fromto="{_v(a)} {_v(b)}" size="{d / 2000:.6g}" rgba="{s["colour"]}" mass="0.01"/>')
-            else:
-                inner.append(f'<geom name="{s["name"]}" type="sphere" pos="{_v(s["ball"][0])}" size="{s["ball"][1] / 2000:.6g}" rgba="{s["colour"]}" mass="0.001"/>')
-        geoms.append(f'<body name="touch probe, itself" {_at(FACE)}>' + "\n".join(inner) + "</body>")
+                geoms.append(f'<body name="touch probe, foot, itself" {_at(FACE)}>{foot}</body>')
+            elif s["name"].startswith("touch probe"):
+                inner.extend(arm_model._bought(s, assets))
+            elif s["name"] not in there:
+                geoms += [g.replace('name="', 'name="touch probe, ', 1) for g in arm_model._bought(s, assets)]
+        geoms.append('<body name="touch probe, itself">' + "\n".join(inner) + "</body>")
     # the drawn plate is what is seen; its outline is what touches
     geoms = [g.replace("/>", ' group="3"/>', 1) if 'group="' not in g and any(f'name="{p}tool plate{e}' in g for p in ("", "touch probe, ", "gripper, ") for e in ('"', ", lobe")) else g for g in geoms]
     geoms = [g for g in geoms if 'tool plate, look"' not in g]
@@ -250,7 +243,7 @@ def scene_xml(extra_world="", skin="seen", tools=PRINTING, plate=True, extra="")
     text = "\n".join(lines)
     text = text.replace("  <asset>\n", "  <asset>\n" + "\n".join(assets) + "\n", 1)
     # a tool on the flange sits in it: room.py checks that it comes off, the CAD checks the seat
-    itself = {"hotend": ("hotend, foot",), "touch probe": ("touch probe, itself",), "gripper": ("gripper, finger +, itself", "gripper, finger -, itself")}
+    itself = {"hotend": ("hotend, foot",), "touch probe": ("touch probe, itself", "touch probe, foot, itself"), "gripper": ("gripper, finger +, itself", "gripper, finger -, itself")}
     apart = "".join(f'<exclude body1="{t}" body2="{b}"/>' for n in tools for t in (n, *itself[n]) for b in ("link6", "lock ring, turning", "tool"))
     apart += '<exclude body1="link6" body2="lock ring, turning"/><exclude body1="link5" body2="lock ring, turning"/>'
     return text.replace("</contact>", apart + "</contact>", 1)

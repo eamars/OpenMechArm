@@ -52,7 +52,7 @@ PAST = 2.0                  # degrees between a joint's limit and its stop
 SEARCH = 20.0               # degrees past the limit of a joint without a ring, in which metal is looked for
 TOGETHER = 0.1              # degrees apart that a joint's two rings may be met as drawn: 0.09 mm at the shoulder
 TOUCH = 0.02                # mm: nearer than this, two pieces of metal have met
-TOOLS = {"tool plate", "gripper", "hotend"}
+TOOLS = {"tool plate", "gripper", "hotend", "touch probe"}
 # what stands on the bench where only the arm's end comes: the simulator watches it in every job
 ON_THE_BENCH = ("fixed camera", "power box", "emergency stop button", "hold-to-run button", "controller")
 

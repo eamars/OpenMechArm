@@ -35,6 +35,7 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [p for p in (str(REPO / n) for n in ("sim/apps", "sim", "CAD", "arm")) if p not in sys.path]
 
+import dims  # noqa: E402
 import model as arm_model  # noqa: E402
 
 CFG = tomllib.loads(Path(__file__).with_suffix(".toml").read_text(encoding="utf-8"))
@@ -238,7 +239,7 @@ def outline_xml():
 
 # ---- finding it by touch
 
-BALL = 1.0                      # the touch probe's ball, its radius
+BALL = dims.PROBE_STYLUS[2] / 2          # the touch probe's ball, its radius
 
 
 def touches():

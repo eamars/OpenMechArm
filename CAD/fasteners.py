@@ -51,6 +51,8 @@ OTHERS = [           # screws of neither list: (size, length, how many in each, 
     ("M3", 20, 1, "the gripper's springs, in the jaw", ("gripper, spring +", "gripper, spring -")),
     ("M3", 10, 1, "the gripper's springs, in the body", ("gripper, spring +", "gripper, spring -")),
     ("M3", 10, 2, "the gripper's board onto its body", ("gripper, board",)),
+    ("M3", 10, 4, "the touch probe's foot onto its tool plate", ("touch probe, foot",)),
+    ("M3", 20, 2, "the touch probe's shank in its foot", ("touch probe, foot",)),
     ("M2", 6, 2, "the lock's switch under its bridge", ("lock switch",)),
     ("M2.5", 8, 4, "the cameras on their printed mounts, through the four inner holes of each",         # those holes are 2.8 wide
      ("camera, wired", "base camera, open side", "base camera, upper arm's side", "shoulder camera, open side", "shoulder camera, upper arm's side", "fixed camera"))]

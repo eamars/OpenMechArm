@@ -143,6 +143,43 @@ Two printed jaws slide apart on two short rails side by side, driven by a motor 
 
 What is assumed: the strength of the prints and of the threaded inserts, how tightly the springs are wound (2 N more or less), and the rubber's friction (0.6).
 
+## The touch probe
+
+![The touch probe on its tool plate, as it hangs on the arm, and cut open](pictures/touch-probe.png)
+
+A bought probe with a round shank, in a small milled foot on the tool plate. It finds the tool holders and the work, and levels the print bed. Drawn by [`probe_fusion.py`](../CAD/probe/probe_fusion.py).
+
+**Which product it is stays open.** Any probe fits that has all of this:
+
+- **a contact that is closed at rest,** without a supply or a light. Then a broken wire looks like a touch, and the arm stops. One that is open at rest would never feel anything, and the arm would push on;
+- **two bare wires, neither joined to its body:** the body sits in the arm's metal ([why](../Hardware/boards/pad-board/README.md));
+- **it feels sideways all round, and downwards;**
+- **it gives way downwards by 3 mm or more:** after a touch at 10 mm/s the arm runs on by 1.3;
+- **a round shank** up to about 12 mm thick;
+- **shank, body and stylus together 90 mm long, or less.** That much was tried. With 100 the tip would stand on the bench while the probe waits in its holder.
+
+Accuracy does not decide: each one looked at repeats to 0.015 mm or better, and the arm finds a holder to 0.3.
+
+| | Closed at rest, two wires, no supply | Gives way downwards | Sizes | Price, December 2026 |
+|---|---|---|---|---|
+| **Amastone's passive probe,** drawn as an example | yes | not found | shank Ø7 x 20, body Ø40 x 38.5, stylus 31 with a ball of Ø4: all from the table on [a dealer's page](https://stonecash.net/store/index.php?route=product/product&product_id=4449) | 299 euros before tax, from a search result of [its maker's page](https://amastone.fr/boutique/palpeur-pour-machines-cnc-amastone) |
+| [Tormach's passive probe](https://tormach.com/passive-probe-probe-only-50355.html), maker's page | yes | 5 mm | shank Ø10; the body's are not published | 649 dollars |
+| [3D-finder](https://www.upload.sorotec.de/doku/manuals/3D-finder_Manual_R07_ENG.pdf), maker's manual | closed at rest, but four wires and 12 to 24 V | 5 mm | full drawing, shank Ø8 | not found |
+| [Renishaw's LP2](https://www.rgbautomatyka.pl/pl/p/file/eb7c1b7bb90af1de4cb9dfb9bb0eadd3/SONDA+LP2+M28883+RENISHAW+DATASHEET.pdf), maker's sheet | yes, by a socket with two wires | 6.5 mm | full drawing; a thread, no shank | [2,555 euros](https://store.renishaw.com/en-AT/product/A-2063-6098) without a stylus |
+| [HLTNC's](https://www.hlt-cnc.com/cnc-part/cnc-3d-touch-probe.html), a cheap one for hobby mills, maker's page | **no:** open at rest, 5 to 24 V | 2 mm | | not looked up |
+
+**To ask Amastone, if it is to be theirs:** how far it gives way downwards, and how long the shank is. The dealer's page contradicts itself: 20 mm in its table, 32 in its text, and with 32 it would have to be cut off. It also calls the contact an "electronic switch" and in the same breath passive, without a supply.
+
+Whether the cheap kind is also sold passive and closed at rest was not looked up. No page says whether the wires are kept from the body: a meter tells.
+
+- **Another probe is other figures in `CAD/dims.py`** (`PROBE_SHANK`, `PROBE_BODY`, `PROBE_STYLUS`). The foot is then as thick as its shank is long, and its bore as wide.
+- **The foot is a square of 20 mm plate,** 46 x 46 mm, 108 g. The shank slides in until the probe's back lies on the foot. Two M3 x 20 from the side press it against the bore's far wall, so the bore needs no close fit: the arm finds the tip's place by touch anyway. Four spare M3 threads
+  stand free at the corners of its front.
+- **It hangs on the same four holes in the tool plate as the gripper's motor,** by M3 x 10 from the plate's back. So every tool plate stays the same. The pad board covers their heads: with that glued in, foot and plate are one.
+- **The tip stands 97.5 mm before the tool face,** and 10.5 mm over the bench while the probe waits in its holder. In the simulator the arm takes it and puts it back, levels the bed and finds the block of shells with it, and nothing else touches. Against a tip at 75 mm it costs no reach at the
+  bench, 4 mm at a holder's height and 8 at 170 mm over the bench.
+- **Assumed:** its weight, 0.2 kg, and where on its round the cable leaves it. **It pushes** with 1 N sideways and 5 N downwards by the maker; the dealer has the two the other way round.
+
 ## How a joint is held, and how a part sits on its output
 
 The same two features repeat everywhere.
@@ -242,6 +279,7 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - Lock ring, the shape: bore and lever ends milled, also where a shop cuts the rest of the outline by laser or water jet. No step across the way of the heads on seats, ridges and ramps: what the cutter leaves there runs along that way. Both edges of every slot and the ridges of its ramps broken 0.3 mm, no burr.
 - Tool flange, the three spring posts: square at the foot, R0.1 at most, or the first spring stands on the rounding.
 - Tool plate, the three M4: no countersink, only the burr taken off. The shoulder screw stands on what is left there, 0.5 mm wide once the thread is cut.
+- Touch probe's foot: made only once the probe is chosen, as the bore follows its shank. The bore free of burrs after the two threads from the side are cut, which break into it.
 - Tool holder: the recess's floor flat to 0.1 mm, no burr on its edge or on the studs.
 - Every face that touches a joint, the seat round its ring as well as the face that sits on its output, stays bare metal as machined, with no coating, and is delivered free of oil: at a hard stop friction alone holds the joint there. The metal under each earth lug and on the contact block's two seats in the tool flange stays bare too: those two earth the flange. The wire slots' edges broken by hand.
 - Tool flange, the camera wires' slot: two bevels in its floor are drawn and made by hand, 1 mm where it opens into the middle, 0.5 mm round the screw's recess it runs over. No bevel cutter reaches them well. The wires lie on them.

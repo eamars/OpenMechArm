@@ -241,6 +241,11 @@ step = "gripper/gripper-pinion"
 name = "gripper jaw"
 material = "ABS"
 step = "gripper/gripper-jaw"
+# The touch probe's milled foot, in the same frame.
+[[tool_part]]
+name = "probe foot"
+material = "aluminium"
+step = "probe/probe-foot"
 # What carries our own boards, printed. Where the carriers are: arm/bought.toml, "printed". The spacers stand under the boards at the base, in a frame of their own.
 [[tool_part]]
 name = "T board carrier shoulder"

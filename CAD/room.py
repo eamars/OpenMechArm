@@ -60,7 +60,7 @@ TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater, lower", "nozzle"), (
             *(("gripper, body, board's tongue", f"gripper, {n}") for n in ("motor", "board")), *(("gripper, plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")), ("gripper, board, plug in", "gripper, wires"), *(("converter", t) for t in ("converter board", "converter board, between the screws", *(f"converter board, standoff {i}" for i in range(1, 5)))),
             ("wire strap, wrist bracket 1, tongue", "wire strap, wrist bracket 1, ties"),
             ("wire clamp, base, ear 1", "cable tie, J1's plug"), ("wire cradle, wrist bracket 2, finger", "cable tie, J6's plug"),
-            *(("cable tie, gripper motor's plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")),
+            *(("cable tie, gripper motor's plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")), ("cable tie, touch probe's cable", "touch probe, wires"),
             ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"), ("wire saddle, shoulder bracket, tail", "wire strap, shoulder bracket"),     # the strap presses on it
             ("tool plate", "pad board"),            # it lies in a recess that the plate's outline does not show
             ("camera, wired, room for a board behind it", "camera, wired, USB plug, the other way")]          # with that board there is no USB

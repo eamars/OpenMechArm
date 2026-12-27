@@ -4,7 +4,7 @@
 # (CAD/bought/). Change a size or place here, nowhere else. What was chosen and why: docs/electrics.md.
 #
 #   on        = the last joint whose turning moves it, or "bench"
-#   fitted    = only there when this, or one of these, is fitted: "tool plate" (alone, without a tool), gripper, hotend, "wired camera"
+#   fitted    = only there when this, or one of these, is fitted: "tool plate" (alone, without a tool), gripper, hotend, "touch probe", "wired camera"
 #   not_with  = left out when that is fitted ("moving fingers": a job that slides the jaws puts them in itself)
 #   box       = [[low corner], [high corner]];  cylinder = [[one end], [other end], diameter], bore = a hole through it
 #   wire      = [points along it], thick = its diameter, per_metre = grams; or stretch = a bundle of wiring.toml, which gives both
@@ -1982,7 +1982,7 @@ mass = 0.0002
 [[shape]]
 name = "tool plate"
 on = "J6"
-fitted = ["tool plate", "gripper", "hotend"]
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
 cylinder = [[0.0, 0.0, 0.0], [0.0, 0.0, 8.0], 56.0]
 bore = 31.5
@@ -1990,7 +1990,7 @@ mass = 0.031
 [[shape]]
 name = "pad board"          # ours, drawn (Hardware/boards/pad-board): glued into the recess in the plate's back, its gold 1.0 mm below the plate's face
 on = "J6"
-fitted = ["tool plate", "gripper", "hotend"]
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "contact block"
 cylinder = [[0.0, 0.0, 1.0], [0.0, 0.0, 2.0], 39.6]
 board = "pad-board"
@@ -1998,7 +1998,7 @@ mass = 0.003
 [[shape]]
 name = "pad board, parts and wires"
 on = "J6"
-fitted = ["tool plate", "gripper", "hotend"]
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "contact block"
 cylinder = [[0.0, 0.0, 2.0], [0.0, 0.0, 6.5], 30.0]
 board = "pad-board"
@@ -2006,105 +2006,105 @@ mass = 0.0
 [[shape]]
 name = "tool plate, lobe 1"      # round a shoulder screw
 on = "J6"
-fitted = ["tool plate", "gripper", "hotend"]
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
 cylinder = [[20.46, 27.15, 0.0], [20.46, 27.15, 8.0], 13.0]
 mass = 0.003
 [[shape]]
 name = "tool plate, lobe 2"
 on = "J6"
-fitted = ["tool plate", "gripper", "hotend"]
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
 cylinder = [[-33.26, 7.07, 0.0], [-33.26, 7.07, 8.0], 13.0]
 mass = 0.003
 [[shape]]
 name = "tool plate, lobe 3"
 on = "J6"
-fitted = ["tool plate", "gripper", "hotend"]
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
 cylinder = [[13.28, -31.3, 0.0], [13.28, -31.3, 8.0], 13.0]
 mass = 0.003
 [[shape]]
 name = "tool plate, lobe 4"      # round a ball, which it weighs with it; under it room for the two pins
 on = "J6"
-fitted = ["tool plate", "gripper", "hotend"]
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
 cylinder = [[-1.78, 33.95, 2.8], [-1.78, 33.95, 8.0], 13.0]
 mass = 0.0045
 [[shape]]
 name = "tool plate, lobe 5"
 on = "J6"
-fitted = ["tool plate", "gripper", "hotend"]
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
 cylinder = [[-28.51, -18.52, 2.8], [-28.51, -18.52, 8.0], 13.0]
 mass = 0.0045
 [[shape]]
 name = "tool plate, lobe 6"
 on = "J6"
-fitted = ["tool plate", "gripper", "hotend"]
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
 cylinder = [[30.29, -15.44, 2.8], [30.29, -15.44, 8.0], 13.0]
 mass = 0.0045
 [[shape]]
 name = "tool plate, lobe 7"      # with the thread for the tool's earth lug
 on = "J6"
-fitted = ["tool plate", "gripper", "hotend"]
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
 cylinder = [[-9.94, -32.51, 0.0], [-9.94, -32.51, 8.0], 13.0]
 mass = 0.0015
 [[shape]]
 name = "tool plate, lobe 8"      # with nothing in it: it lies on the holder's floor when the tool waits there
 on = "J6"
-fitted = ["tool plate", "gripper", "hotend"]
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
 cylinder = [[33.71, 4.44, 0.0], [33.71, 4.44, 8.0], 13.0]
 mass = 0.0015
 [[shape]]
 name = "tool plate, lobe 9"
 on = "J6"
-fitted = ["tool plate", "gripper", "hotend"]
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
 cylinder = [[-20.70, 26.97, 0.0], [-20.70, 26.97, 8.0], 13.0]
 mass = 0.0015
 [[shape]]
 name = "tool plate, shoulder screw 1"      # Ø5 x 10 with an M4 thread, which is all in the plate
 on = "J6"
-fitted = ["tool plate", "gripper", "hotend"]
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
 cylinder = [[20.46, 27.15, -10.0], [20.46, 27.15, 0.0], 5.0]
 mass = 0.0023
 [[shape]]
 name = "tool plate, shoulder screw 1, head"
 on = "J6"
-fitted = ["tool plate", "gripper", "hotend"]
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
 cylinder = [[20.46, 27.15, -14.0], [20.46, 27.15, -10.0], 9.0]
 mass = 0.002
 [[shape]]
 name = "tool plate, shoulder screw 2"
 on = "J6"
-fitted = ["tool plate", "gripper", "hotend"]
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
 cylinder = [[-33.26, 7.07, -10.0], [-33.26, 7.07, 0.0], 5.0]
 mass = 0.0023
 [[shape]]
 name = "tool plate, shoulder screw 2, head"
 on = "J6"
-fitted = ["tool plate", "gripper", "hotend"]
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
 cylinder = [[-33.26, 7.07, -14.0], [-33.26, 7.07, -10.0], 9.0]
 mass = 0.002
 [[shape]]
 name = "tool plate, shoulder screw 3"
 on = "J6"
-fitted = ["tool plate", "gripper", "hotend"]
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
 cylinder = [[13.28, -31.3, -10.0], [13.28, -31.3, 0.0], 5.0]
 mass = 0.0023
 [[shape]]
 name = "tool plate, shoulder screw 3, head"
 on = "J6"
-fitted = ["tool plate", "gripper", "hotend"]
+fitted = ["tool plate", "gripper", "hotend", "touch probe"]
 frame = "tool face"
 cylinder = [[13.28, -31.3, -14.0], [13.28, -31.3, -10.0], 9.0]
 mass = 0.002
@@ -2767,6 +2767,81 @@ frame = "bench, front edge"
 cylinder = [[-100.0, 348.0, 500.0], [-30.0, 348.0, 500.0], 200.0]
 bore = 40.4
 mass = 1.2
+
+# ================================================================ the touch probe: a bought one in the sizes of CAD/dims.py (PROBE_...), in our milled foot (CAD/probe)
+
+[[shape]]
+name = "touch probe, foot"
+on = "J6"
+fitted = "touch probe"
+frame = "tool face"
+box = [[-23.0, -23.0, 8.0], [23.0, 23.0, 28.0]]
+mass = 0.108
+[[shape]]
+name = "touch probe, foot, its two screws' heads"         # on the probe's shank
+on = "J6"
+fitted = "touch probe"
+frame = "tool face"
+box = [[-26.5, -2.8, 10.2], [-23.0, 2.8, 25.8]]
+mass = 0.002
+[[shape]]
+name = "touch probe, body"
+on = "J6"
+fitted = "touch probe"
+frame = "tool face"
+cylinder = [[0.0, 0.0, 28.0], [0.0, 0.0, 63.7], 40.0]
+mass = 0.2                  # (assumed), with its shank
+[[shape]]
+name = "touch probe, seal"
+on = "J6"
+fitted = "touch probe"
+frame = "tool face"
+cylinder = [[0.0, 0.0, 63.7], [0.0, 0.0, 66.5], 16.0]
+mass = 0.0
+[[shape]]
+name = "touch probe, stylus, beginning"
+on = "J6"
+fitted = "touch probe"
+frame = "tool face"
+cylinder = [[0.0, 0.0, 66.5], [0.0, 0.0, 73.5], 4.3]
+mass = 0.001
+[[shape]]
+name = "touch probe, stylus"
+on = "J6"
+fitted = "touch probe"
+frame = "tool face"
+cylinder = [[0.0, 0.0, 73.5], [0.0, 0.0, 93.5], 2.5]
+mass = 0.0005
+[[shape]]
+name = "touch probe, tip"   # its ball; its end is the tip
+on = "J6"
+fitted = "touch probe"
+frame = "tool face"
+cylinder = [[0.0, 0.0, 93.5], [0.0, 0.0, 97.5], 4.0]
+mass = 0.0001
+[[shape]]
+name = "touch probe, wires, out of their jacket"      # the cable's two cores, from the pad board through the plate's slot
+on = "J6"
+fitted = "touch probe"
+frame = "tool face"
+wire = [[0.0, -31.0, 2.6], [-0.5, -34.0, 3.4], [-1.5, -36.0, 6.0]]
+thick = 1.8
+per_metre = 3.0
+[[shape]]
+name = "touch probe, wires"         # its own cable, cut short. Where on its round it leaves the body its maker does not say; a tie holds it to the foot
+on = "J6"
+fitted = "touch probe"
+frame = "tool face"
+wire = [[-1.5, -36.0, 6.0], [-2.5, -35.6, 9.0], [-4.5, -30.0, 15.0], [-5.0, -25.5, 20.0], [-5.0, -25.5, 26.0], [-4.5, -29.0, 34.0], [-3.0, -29.0, 42.0], [-1.0, -24.0, 47.0], [0.0, -20.6, 47.8]]
+thick = 4.5
+per_metre = 25.0
+[[shape]]
+name = "cable tie, touch probe's cable"
+on = "J6"
+fitted = "touch probe"
+frame = "tool face"
+box = [[-8.0, -28.6, 21.0], [-2.0, -23.0, 23.5]]
+mass = 0.0002
 
 # ================================================================ on the bench
 
