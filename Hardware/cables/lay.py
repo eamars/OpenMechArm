@@ -452,6 +452,7 @@ NEAR = 1.25                              # times its least: what is asked of a w
 FLOOR = 1.12
 GROWS, TRIMS, RESTS, WIDE, ROUNDER, FIRM = 3, 6, 60, 1.04, .08, 250.0     # how often a wire may take more, and be made shorter again; how often what is still wrong is tried again; from how many times its least on a bend is wide enough; what is added to `sharp` each time; WALL for the last steps
 BESIDE = 80.0                            # mm from its end: a bend there gets more wire where it is too tight
+REACH = 90.0                             # mm round a wrong place within which wires are moved at most: what lies farther off stays as it is
 SHARP = 1.15                             # times its least: a bend beside a plug that is tighter gets more wire, and no more than that
 TOUCHES = 14.0                          # mm from the middle of the bundle at a hold's edge, within which a wire is one of those that go through it
 MOVED = .3                              # mm by which a part beside a wire may differ from the one it was laid against
@@ -516,8 +517,11 @@ def lay(steps=900, seed=0, say=print, begun=None, longer=None, feed=.03, sharp=N
             rests = np.zeros(n, bool) if only is None else ~(new | np.any([np.linalg.norm(x - c, axis=1) < far for c, far in only], axis=0))
             for r in np.flatnonzero(~np.logical_and.reduceat(rests, first[:-1])):
                 # by a smooth line: straight ones cut every bend a little, each time
-                q = x[first[r]:last[r] + 1]; far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]
-                even = np.linspace(0, far[-1], len(q)); x[first[r]:last[r] + 1] = CubicSpline(far, q)(even)
+                q = x[first[r]:last[r] + 1]; far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; even = far.copy()
+                still = np.r_[0, np.flatnonzero(rests[first[r]:last[r] + 1][1:-1]) + 1, len(q) - 1]          # what rests keeps its points: set anew each time, it would creep away
+                for a_, z_ in zip(still[:-1], still[1:]):
+                    if z_ > a_ + 1: even[a_:z_ + 1] = np.linspace(far[a_], far[z_], z_ - a_ + 1)
+                x[first[r]:last[r] + 1] = CubicSpline(far, q)(even)
             h = np.zeros(n); h[seg] = np.linalg.norm(x[seg + 1] - x[seg], axis=1); now = np.bincount(rope, h, len(R))
             each = (now / count)[rope]; s0 = number * each; s1 = now[rope] - s0; end = np.minimum(s0, s1)
             fixed = (held[rope, 0] >= 0) & (s0 <= held[rope, 0] + .1) | (held[rope, 1] >= 0) & (s1 <= held[rope, 1] + .1); stand = x.copy()
@@ -595,7 +599,7 @@ def lay(steps=900, seed=0, say=print, begun=None, longer=None, feed=.03, sharp=N
         slide = .9 * (slide * t).sum(1)[:, None] * t; last_x = x
         rhs = STAY * (x + slide) + pull[:, None] * (x + v) + hard[:, None] * (x + push + slide) + HOLD * fixed[:, None] * stand
         rhs[mid - 1] += BEND * b; rhs[mid] -= 2 * BEND * b; rhs[mid + 1] += BEND * b; rhs[seg + 1] += LONG * d; rhs[seg] -= LONG * d
-        x = solveh_banded(np.vstack([A2, A1, A0 + hard]), rhs, check_finite=False)
+        x = solveh_banded(np.vstack([A2, A1, A0 + hard]), rhs, check_finite=False); x[rests] = stand[rests]
         if say and (step + 1) % max(1, steps // 4) == 0: say(f"  step {step + 1}: {time.time() - t0:.0f} s, moves {np.sort(np.linalg.norm(x - before, axis=1))[[-1, -200, -2000] if n > 2000 else [-1]].round(2)}, into parts {np.maximum(np.where(enters, 0, rad - room(x)[0]) - .3, 0).sum():.0f}")
         before = x
     i, j = pairs.T; v, _, _ = _between(x[i], t[i], x[j], t[j], .75 * STEP); deep = rad[i] + rad[j] - np.linalg.norm(v, axis=1); into = np.zeros(n)
@@ -720,7 +724,7 @@ def again(seed):
     for s in R:
         old, k = laid.get(s["cable"], dict(wires=[]))["wires"], mine[s["cable"]].index(s); q = sampled(s["corners"]); w = old[k] if len(old) == len(mine[s["cable"]]) else {}
         same = abs(w.get("thick", 0) - s["d"]) < .01 and len(w.get("drawn", ())) == len(s["drawn"]) and np.abs(np.array(w["drawn"]) - s["drawn"]).max() < .15
-        if same: y, _, u = curve(w["way"]); q = np.column_stack([np.interp(np.linspace(0, u[-1], len(q)), u, v) for v in y.T])
+        if same: y, _, u = curve(w["way"]); q = np.array(w["way"]) if len(w["way"]) == len(q) else np.column_stack([np.interp(np.linspace(0, u[-1], len(q)), u, v) for v in y.T])
         x.append(q); anew.append(not same); lines.append(np.array(w["way"]) if same else None); at.append(np.linalg.norm(np.diff(q, axis=0), axis=1).sum() * (1 if same else 1.03) + (0 if same else s["more"]))
     if not any(anew) and not wrong(lines)[0]: return lines, []
     return settle(dict(x=np.vstack(x)), np.array(at), np.full(len(R), SHARP), np.random.default_rng(seed), np.array(anew) if any(anew) else None, lines)
@@ -731,11 +735,11 @@ def settle(L, at, sharp, luck, anew=None, kept=None):
     two of them are taken out and laid in again, as by hand, longer perhaps. What has not come out better after a few nudges is not kept. `anew`, for each rope: laid in
     again before anything else. `kept`, a line or None for each rope: what lies so already. Of that only what is near a wrong place moves; more round it when that is not enough."""
     from scipy.ndimage import maximum_filter1d
-    R = ropes(); least, wider, best, idle, only, far = np.array([BENDS[s["skin"]][1] for s in R]), np.zeros(len(L["x"])), None, 0, None, 45.0
+    R = ropes(); least, wider, best, idle, only, far = np.array([BENDS[s["skin"]][1] for s in R]), np.zeros(len(L["x"])), None, 0, None, 18.0
     go = lambda steps, L, at, wider, anew=None: lay(steps, seed=int(luck.integers(1 << 30)), begun=L, longer=at, say=None, sharp=sharp, firm=FIRM, strict=True, wider=wider, anew=anew, only=only)
     moved = np.zeros(len(R), bool)
     if kept:
-        only = [(q, 15.0) for s, old in zip(R, kept) if old is None for q in sampled(s["corners"], 10.0)] + [(np.array(q, float), far) for _, _, q in wrong([sampled(s["corners"]) if q is None else q for s, q in zip(R, kept)])[0]]
+        only = [(q, 12.0) for s, old in zip(R, kept) if old is None for q in sampled(s["corners"], 10.0)] + [(np.array(q, float), far) for _, of, q in wrong([sampled(s["corners"]) if q is None else q for s, q in zip(R, kept)])[0] if all(kept[i] is not None for i in of)]
     L = go(200 if kept else 600, L, at, wider, anew)
     for k in range(1 + RESTS):
         if only: moved |= np.logical_or.reduceat(np.any([np.linalg.norm(L["x"] - c, axis=1) < r + 5 for c, r in only], axis=0), L["first"][:-1])
@@ -747,7 +751,7 @@ def settle(L, at, sharp, luck, anew=None, kept=None):
         again = idle > PATIENT
         if again: _, L, _, bad, at, wider = best; idle = 0
         off = np.zeros(len(R), bool); off[[i for _, of, _ in bad for i in of]] = True
-        if again: far *= 1.3
+        if again: far = min(far * 1.3, REACH)
         if only: only += [(np.array(q, float), far) for _, _, q in bad]
         if again:
             some = np.isin(np.arange(len(R)), luck.choice(np.flatnonzero(off), min(off.sum(), luck.integers(1, 3)), replace=False))

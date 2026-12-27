@@ -1,58 +1,58 @@
 {
 "base": [
-"cec2b8d1aa764800",
-"ee5c3d9d259dbc28"
+"920f639f88f37751",
+"8fd302d8d834a0a7"
 ],
 "base-more": [
-"199f5eb5c93c853b",
-"b0e4f9019968e87f"
+"1c7cecda7f3241a9",
+"68b9062cfa2362f8"
 ],
 "shoulder-bracket": [
-"fac7adeda7816816",
-"60071b67423966b6"
+"afb35d463e9fac1e",
+"5ddaf7c7b5900445"
 ],
 "shoulder-bracket-more": [
-"ce0b091335b4c6b9",
-"fb96f26441e7d8b4"
+"1a8dcceb6d97d48f",
+"9f94bf22547bc85d"
 ],
 "upper-arm": [
-"7efc9971330c1988",
-"37cd834a90469665"
+"a288c6d20160e515",
+"87bf27f718bb818b"
 ],
 "forearm": [
-"7c98ed368a298bed",
-"117302553a11f66d"
+"732be60cbd79a051",
+"21173cd2ce6a3e1b"
 ],
 "forearm-more": [
-"addf45b05cfe2091",
-"a18aed020e1f5853"
+"f1fec47b9b83f402",
+"6b0fd519d8703eab"
 ],
 "wrist-bracket-1": [
-"641e209d511320a8",
-"ad45e1e01bb01ae3"
+"21cd051fe3ac8e85",
+"4c97b8da2a7bb892"
 ],
 "wrist-bracket-2": [
-"3497ed62d94f777b",
-"dff5cd7cd3b23329"
+"1158750244cbcb80",
+"6c751160efaf72c3"
 ],
 "tool-flange": [
-"60fd675843a1c726",
-"ddff2fe0f5f6cbd2"
+"85b7be2441922551",
+"2d42cd481dbb9c81"
 ],
 "base-skin": [
 "87970f7ca53d33e2",
 "72a4495df3b90883"
 ],
 "shoulder-bracket-skin": [
-"5184126c4f492bf3",
-"401200529189e5a5"
+"6fa511f4598852d7",
+"670b6a5bda41ab4f"
 ],
 "upper-arm-skin": [
-"303c9f82a925325a",
-"ad02b9c49c8735eb"
+"291cfb9254831fc4",
+"50ef70d0956cbe60"
 ],
 "forearm-skin": [
-"a0cd019976cc0829",
-"38b6da8e2b05ef46"
+"3247c463e40cb1a0",
+"26f458477a59f5bc"
 ]
 }

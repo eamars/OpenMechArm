@@ -14,7 +14,7 @@ Every cable of [`arm/cables.toml`](../../arm/cables.toml) that has a drawn way i
 | `check.py` | checks the laid cables against the arm as it is drawn today. Two and a half minutes, one when nothing on the arm has changed since the last time |
 | `picture.py` | pictures out of the STEP files. A bend that is too tight has a black ring |
 
-After a part, a plug or a way has changed: `lay.py`, `draw.py`, `check.py`. Where something is wrong, the wires near that place are moved, and one that does not come right that way, or has another way, is laid in again. All others stay as they lie. The laying and the check use the same tests, so what `lay.py` calls right passes.
+After a part, a plug or a way has changed: `lay.py`, `draw.py`, `check.py`. Where something is wrong, the wires close to that place are moved and nothing else, and one that does not come right that way, or has another way, is laid in again. All others stay as they lie. The laying and the check use the same tests, so what `lay.py` calls right passes.
 
 ## When the arm changes
 
@@ -39,6 +39,8 @@ Each wire is a rope between its two pins. It leaves a plug straight, a lug along
 It is 3 % and 5 mm longer than its taut way. The lock switch's two wires are only a few millimetres long and get 1.5 mm. A wire that would still bend too tightly gets more, and afterwards as much of that is taken back as its bends allow, so no loop is larger than it has to be. The slack is drawn where it lies: in the loops, as a wire lies straight where its way is straight. The length to cut is the drawn length, 1 % more for a twisted pair, the two ends (`spare` and `tails` in [`arm/wiring.toml`](../../arm/wiring.toml)), and up to the next 10 mm. `arm/wiring.py list` and the parts list take it from here.
 
 **A piece of the skin is plugged in before it is screwed on.** Whoever holds it beside the arm, as far off as its step in the [assembly manual](../../docs/manual/94-the-skin.md) says, has to get its plug into the board. So the cable from the board to the first light of each piece is 36 to 56 mm longer than the way it lies, and the rest lies as a bow inside the skin, beside the board's plug. The check fails for one that would not reach.
+
+**No wire runs on the outside of the printed skin.** The check looks at every laid wire that has a printed wall within 15 mm, every 8 mm along it, and asks from how many directions that place can be seen past skin and metal. Up to 40 % passes: the strand in the base, whose skin is open at the rear, comes to 35, a wire on the outer side of a wall to 45 and more. Wires that lead to the outer cameras and to the power box are left out. What hangs on the wires in the skin, sensors, plugs and light pieces, [the skin's own check](../../CAD/skin/) looks at in the same way.
 
 ## How tightly it may bend
 
