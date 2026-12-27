@@ -165,7 +165,8 @@ def check(only=None):
             where = where if across is None else across
             wrong = abs(when - k) > OFF or max(map(abs, where)) > OFF or across is None and sizes[larger] >= fits[k]
             bad += wrong
-            worst.append(f"{'FAIL ' if wrong else ''}{k}: {when - k:+d} pictures, {where[0]:+.1f} {where[1]:+.1f} pixels, {fits[k]:.0f} against {min(fits.values()):.0f} at the worst moment and {sizes[larger]:.0f} at size {larger}")
+            worst.append(f"{'FAIL ' if wrong else ''}{k}: {when - k:+d} pictures, {where[0]:+.1f} {where[1]:+.1f} pixels, {fits[k]:.0f} against {min(fits.values()):.0f} at the worst moment and {sizes[larger]:.0f} at size {larger}"
+                         + ("" if across is None else ". Only a straight edge is seen: a shift along it, or another size, would not show here"))
         bad += judged < 3
         print(f"{view}: {judged} moments judged{'' if judged >= 3 else ', FAIL: too few to tell'}\n    " + "\n    ".join(worst), flush=True)
     print(f"Verdict: {'FAIL' if bad else 'pass'}")
@@ -204,6 +205,16 @@ def encoded(told, inputs, more, out):
     print(f"{out}: {len(told['frames']) / told['fps']:.1f} s, {out.stat().st_size / 1e6:.1f} MB", flush=True)
 
 
+def smaller(film):
+    """A film of more than 30 MB does not reach the owner's phone: a second one beside it does."""
+    import imageio_ffmpeg
+    if film.stat().st_size > 30e6:
+        out = film.with_stem(film.stem + "-small")
+        subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-y", "-i", str(film), "-vf", "scale=1920:-2", "-c:v", "libx264", "-crf", "23", "-preset", "slow", "-pix_fmt", "yuv420p",
+                        "-movflags", "+faststart", str(out)], check=True)
+        print(f"{out}: {out.stat().st_size / 1e6:.1f} MB", flush=True)
+
+
 def films(out):
     told = json.loads((SCENE / "scene.json").read_text(encoding="utf-8"))
     for v in told["views"]:
@@ -238,6 +249,7 @@ def together(out, title="", note=""):
         steps += [f"[{i}]scale={w}:{h}:flags=lanczos[c{i}]", f"[m{i - 1}][c{i}]overlay={x}:{top}[m{i}]"]
     steps.append(f"[m{n - 1}][{n}]overlay=0:0,format=yuv420p[all]")
     encoded(told, [OUTSIDE, *cameras], ["-loop", "1", "-framerate", str(told["fps"]), "-i", str(sheet), "-filter_complex", ";".join(steps), "-map", "[all]"], out)
+    smaller(out)
     return 0
 
 

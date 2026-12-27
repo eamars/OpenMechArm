@@ -71,6 +71,8 @@ def film(version, out):
     out.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listed), "-c", "copy", "-movflags", "+faststart", str(out)], check=True)
     print(f"{out}: {out.stat().st_size / 1e6:.1f} MB")
+    from compose import smaller
+    smaller(out)
 
 
 def main() -> int:

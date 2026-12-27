@@ -80,6 +80,6 @@ Fusion's ray tracer was tried on the same scene. In Fusion's own window it takes
 | **Hot plate** | a slab, assumed | not chosen |
 | **Filament's tube, spool and its holder** | rods and rings | drawn with the new tool |
 | Printed part | grows as lines of plastic in the simulator's film; not yet brought to Fusion | from the sliced path |
-| Touch probe in its holder | its tool plate and holder are real, the probe is left out | the probe is not chosen |
+| Touch probe in its holder | its tool plate, its foot and its holder are real; the probe is one of its kind, in the sizes a dealer gives. Its cable is left out | the probe is not chosen, and its cable not laid |
 
 **A maker's model does not go into this repository** unless its terms allow it. It stays beside the scene in `out/`, where the scene is written too.

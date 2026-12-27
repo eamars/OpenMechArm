@@ -35,7 +35,7 @@ import mujoco
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(REPO / p) for p in ("sim/apps", "sim", "CAD", "CAD/bought", "CAD/gripper", "arm", "Hardware/cables")]
+sys.path[:0] = [str(REPO / p) for p in ("sim/apps", "sim", "CAD", "CAD/bought", "CAD/gripper", "CAD/trials", "arm", "Hardware/cables")]
 
 from OCP.BRep import BRep_Builder  # noqa: E402
 from OCP.BRepGProp import BRepGProp  # noqa: E402
@@ -306,15 +306,15 @@ def laid(blocks, order, skinned):
 _boards = {}
 
 
-def board(blocks, body, s, colour):
-    """One of our own boards, or a printed part, as drawn, with its own colours."""
+def board(blocks, body, s, colour, moved=np.eye(4)):
+    """One of our own boards, or a printed part, as drawn, with its own colours. moved = from where it is on the arm to where it is seen."""
     import stamp
     name, at, axes = s["board"]
     file = stamp.board(name)
     if name not in _boards:
         _boards[name] = [(p, main_colour(fs, colour)) for _, p, fs in leaves(file)]
     for p, c in _boards[name]:
-        blocks.add(body, c, [solids.placed(p, np.column_stack([axes, at]))])
+        blocks.add(body, c, [solids.placed(p, (moved @ np.vstack([np.column_stack([axes, at]), [0, 0, 0, 1]]))[:3])])
     blocks.told.append((s.get("printed", s["name"]), "real", str(file.relative_to(REPO)).replace("\\", "/")))
 
 
@@ -351,6 +351,31 @@ def gripper(blocks):
             board(blocks, "gripper", s, colour)
         else:
             blocks.add("gripper", colour, pieces)
+
+
+def probe(blocks, m, d):
+    """The touch probe, waiting in its holder."""
+    import outside
+    from OCP.BRepPrimAPI import BRepPrimAPI_MakeSphere
+    b, home = m.body("touch probe").id, np.eye(4)
+    home[:3, 3], home[:3, :3] = bought.all_frames()["tool face"]
+    there = np.vstack([np.column_stack([d.xmat[b].reshape(3, 3), d.xpos[b] * 1000]), [0, 0, 0, 1]])        # for what is drawn where it is on the arm
+    face = there @ home                                                                                      # for what is drawn from the tool face on
+    if not blocks.shown("touch probe") or not blocks.shown("probe foot"):
+        return
+    drawn = outside.of
+    itself, (middle, ball) = drawn.probe()
+    steel, dark = (0.62, 0.63, 0.66), (0.10, 0.10, 0.11)
+    tools = solids.tool_parts()
+    blocks.add("world", "metal", [solids.placed(tools["tool plate"], there[:3])], "the touch probe's tool plate", True, "CAD/wrist/tool-plate.step")
+    blocks.add("world", "metal", [solids.placed(tools["probe foot"], face[:3])], "the touch probe's foot", True, "CAD/probe/probe-foot.step")
+    blocks.add("world", dark, [solids.placed(itself.shape(), face[:3])], "touch probe", False, "CAD/probe/probe_fusion.py, an example of its kind: which product it will be is open")
+    blocks.add("world", steel, [solids.placed(BRepPrimAPI_MakeSphere(solids.pnt(middle), ball / 2).Shape(), face[:3])])
+    heads = [solids.cylinder(a, [a[0] - 3.0, a[1], a[2]], 5.5) for a in drawn.shank_screws()]
+    blocks.add("world", "screws", [solids.placed(s, face[:3]) for s in heads])
+    for s, _ in solids.bought({"touch probe"}):
+        if s["name"] == "pad board" and blocks.shown(s["name"]):
+            board(blocks, "world", s, look_of(s["name"]), there)
 
 
 def bench(blocks, m, d, machine):
@@ -395,7 +420,6 @@ def bench(blocks, m, d, machine):
     blocks.add("world", "brass", shells, "ten shells", True, "sim/apps/shell_tray.py, from the round's standard sizes")
     low, high = bought.bench()
     blocks.add("world", (0.74, 0.74, 0.72), [solids.box([*low, -dims.BENCH_TOP], [*high, 0.0])], "bench top", True, "arm/bought.toml, as large as it is laid out; its frame is not chosen")
-    parts = solids.tool_parts()
     holders = {n: solids.step(REPO / "CAD" / "rack" / f"{n.replace(' ', '-')}.step") for n in ("holder plate", "holder post", "probe post", "holder foot")}
     for tool in ("touch probe", "gripper"):
         at = tool_change.holder_at(tool)
@@ -404,11 +428,7 @@ def bench(blocks, m, d, machine):
             blocks.add("world", "metal", [solids.placed(holders[part], (at @ np.vstack([np.column_stack([np.eye(3), by]), [0, 0, 0, 1]]))[:3])])
         blocks.add("world", "screws", [solids.placed(solids.cylinder([*p, top], [*p, top + 8.0], 13.0), at[:3]) for p in posts])
     blocks.told.append(("the tools' holders", "real", "CAD/rack; their bench screws as plain heads"))
-    b = m.body("touch probe").id
-    probe = np.column_stack([d.xmat[b].reshape(3, 3), d.xpos[b] * 1000])
-    blocks.add("world", "metal", [solids.placed(parts["tool plate"], probe)])
-    blocks.told.append(("the touch probe's tool plate, in its holder", "real", "CAD/wrist/tool-plate.step"))
-    blocks.shown("touch probe")
+    probe(blocks, m, d)
 
 
 COMMON = {"brass": (0.86, 0.66, 0.27), "lid": (0.93, 0.55, 0.13), "metal": METAL, "screws": SCREW}
