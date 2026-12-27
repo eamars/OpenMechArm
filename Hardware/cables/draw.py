@@ -69,7 +69,7 @@ def solid(points, thick):
         keep += [edge, wire, end]
     sew.Perform(); made = BRepBuilderAPI_MakeSolid(TopoDS.Shell(sew.SewedShape())); out = made.Solid()
     out = out if volume(out) > 0 else TopoDS.Solid(out.Reversed())
-    want = math.pi * thick ** 2 / 4 * np.linalg.norm(np.diff(points, axis=0), axis=1).sum()
+    want = math.pi * thick ** 2 / 4 * np.linalg.norm(np.diff(line(fine), axis=0), axis=1).sum()
     if abs(volume(out) / want - 1) > .01: raise SystemExit(f"the wire of {thick} mm from {points[0].round()} to {points[-1].round()} holds {want:.1f} mm3, its solid {volume(out):.1f}")
     return out
 
@@ -121,7 +121,7 @@ def main():
         for w in c["wires"]:
             for k, line in cut(lay.curve(w["way"])[0][::2]):
                 k = begins(first[n]) if k is None else k
-                by[k].append((n + (", way not final" if "not final" in c else ""), colour, solid(line, w["thick"])))
+                by[k].append((n, colour, solid(line, w["thick"])))
     for (name, *_), k in zip(SECTIONS, by): write(name, by[k]); print(f"{name}.step: {len(by[k])} wires, {(lay.HERE / f'{name}.step').stat().st_size / 1e6:.1f} MB")
 
 

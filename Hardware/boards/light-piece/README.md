@@ -44,5 +44,5 @@ Two coloured lights on a small board, seated in the printed skin. They show peop
 
 ## Done when
 
-- `python Hardware/boards/check.py light-piece` passes, and its STEP file sits in the arm's model, in the skin's seats. The skin has none yet, so neither its place nor its room is checked.
+- `python Hardware/boards/check.py light-piece` passes, and its STEP file sits in the arm's model, in the skin's seats: sixteen, four each on base, shoulder, upper arm and forearm ([`CAD/skin/seats.toml`](../../../CAD/skin/seats.toml)).
 - A reader who did not draw it has gone through circuit and copper with the data sheets.

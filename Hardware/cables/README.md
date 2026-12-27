@@ -4,19 +4,26 @@ Every cable of [`arm/cables.toml`](../../arm/cables.toml) that has a drawn way i
 
 | File | What |
 |---|---|
-| `lay.py` | lays the cables and writes `laid.json`. About five minutes |
+| `lay.py` | lays the cables and writes `laid.json`. It begins from what is laid: a few minutes. `lay.py anew` lays all from the start: about half an hour |
 | `laid.json` | each wire's line, and what its cable is to be cut to |
 | `draw.py` | makes the STEP files from `laid.json` |
-| `check.py` | checks the laid cables against the arm as it is drawn today. About a minute |
+| `check.py` | checks the laid cables against the arm as it is drawn today. A minute and a half |
 | `picture.py` | pictures out of the STEP files. A bend that is too tight has a black ring |
 
-After a part, a plug or a way has changed: `lay.py`, `draw.py`, `check.py`.
+After a part, a plug or a way has changed: `lay.py`, `draw.py`, `check.py`. A wire that is still right stays as it lies; one that is not, or that has another way, is laid in again. The laying and the check use the same tests, so what `lay.py` calls right passes.
+
+## When the arm changes
+
+`check.py` reads the arm's files in this folder at every run: the metal, the joints, the [printed skin](../../CAD/skin/), our own boards, the holds, and what is bought ([`arm/bought.toml`](../../arm/bought.toml)). With each wire `laid.json` keeps what it was laid by: its way, its two ends, and how far the nearest part was from it all along.
+
+- **Something within 6 mm of a wire's middle is no longer where it was,** by more than 0.3 mm: the check fails, says "out of date", and names the cable, the place and the part. So it does for a changed way, plug or thickness, and for a new cable.
+- **A change where no wire lies** does not show, and nothing has to be laid again.
 
 ## How a cable is laid
 
-Each wire is a rope between its two pins. It leaves a plug straight, a lug along its barrel, and lies flat on the board beside a soldered hole. A lug with room beside it is turned up to 15° on its screw, towards where its wire goes; the earth lug on the shoulder bracket is turned upwards, clear of the T board's carrier. In between it lies in its strand and goes through the holds beside the joints. It keeps off the parts and off the other wires. Thick wires lie singly. A pair or four of thin ones, which are twisted, is one round.
+Each wire is a rope between its two pins. It leaves a plug straight, a lug along its barrel, and lies flat on the board beside a soldered hole. A lug with room beside it is turned up to 15° on its screw, towards where its wire goes; the earth lug on the shoulder bracket is turned upwards, clear of the T board's carrier. In between it lies in its strand and goes through the holds beside the joints. It keeps off the parts, the printed skin among them, and off the other wires. Thick wires lie singly. A pair or four of thin ones, which are twisted, is one round.
 
-It is 3 % and 5 mm longer than its taut way, and a little more where it would bend too tightly beside a plug. That slack is drawn where it lies: in the loops, as a wire lies straight where its way is straight. The length to cut is the drawn length, 1 % more for a twisted pair, the two ends (`spare` and `tails` in [`arm/wiring.toml`](../../arm/wiring.toml)), and up to the next 10 mm. `arm/wiring.py list` and the parts list take it from here.
+It is 3 % and 5 mm longer than its taut way. The lock switch's two wires are only a few millimetres long and get 1.5 mm. A wire that would still bend too tightly gets more, and afterwards as much of that is taken back as its bends allow, so no loop is larger than it has to be. The slack is drawn where it lies: in the loops, as a wire lies straight where its way is straight. The length to cut is the drawn length, 1 % more for a twisted pair, the two ends (`spare` and `tails` in [`arm/wiring.toml`](../../arm/wiring.toml)), and up to the next 10 mm. `arm/wiring.py list` and the parts list take it from here.
 
 ## How tightly it may bend
 
@@ -28,14 +35,21 @@ The figures are the radius of the wire's middle line in times its own thickness.
 | Teflon, 28 AWG | 10 (Alpha Wire 5852) | 3 |
 | A camera's own USB cable | 5 (Lynxeo, USB 2.0 of 3.5 mm, laid for good) | 5 |
 
-**Only the cameras' own USB cables are held to a maker's figure.** The silicone and Teflon wires are held to the least alone: 3 times is the limit below which no harness may go, not good practice. `lay.py` aims for the maker's figure and gives way where there is no room, mostly within 60 mm of a wire's end; `check.py` prints how much of each wire lies tighter than its maker asks. It is almost a quarter of the silicone wire's length: beside a wall or between other wires for the most part, and only a tenth of that in the open, where a larger bend would cost nothing.
+**Only the cameras' own USB cables are held to a maker's figure.** The silicone and Teflon wires are held to the least alone: 3 times is the limit below which no harness may go, not good practice. `lay.py` aims for the maker's figure and gives way where there is no room, mostly within 60 mm of a wire's end; `check.py` prints how much of each wire lies tighter than its maker asks. It is almost a quarter of the silicone wire's length.
+
+**Where a looser bend can be made by hand.** Of the 31.7 m, 2.7 m lie tighter than their maker asks, most of it within 30 mm of a wire's end.
+
+| What stands beside the bend | Length | Looser by hand? |
+|---|---|---|
+| Nothing | 0.2 m | Yes, a little. A third of it is at the elbow, between J3's T board and the hold |
+| Other wires | 0.9 m | A good half, where the others are laid a few mm aside: in the forearm, at the elbow, in the base and at the back of J5. The rest turns within 20 mm of its plug |
+| A wall: metal, a board, a hold or the skin | 1.6 m | No: the 48 V wires round the T boards in the base and at the shoulder, the converter's 48 V under the two boards, the wires into the contact block |
 
 **Where a wire turns with a joint,** between that joint's two holds, the check also reckons how many full swings its finest strands last with the bends it has there: 5,000 at least, by the sum in `arm/wiring.py`, which is good to a factor of ten.
 
 The least for single wires is that of NASA-STD-8739.4A, table 7-1, for a harness of wires of 10 AWG or thinner. The makers' figures are for other makers' wire of the same kind: the shops that sell ours give none.
 
-## What is not final
+## What is not here
 
-- **Eight cables carry "way not final" in their name.** Four in the forearm take a way that the drawn wires do not show. The wrist camera's four end where the plug beside the forearm board has no place yet.
-- **Cables without a drawn way are not here:** lights, sensors and fans, the tools, the computer's side, and the bench leads.
-- **A twisted pair is drawn as one round,** and a lug or a crimp not at all.
+- **Cables without a drawn way:** lights, sensors and fans, the tools, the computer's side, and the bench leads.
+- **Lugs and crimps are not drawn,** and a twisted pair is one round.
