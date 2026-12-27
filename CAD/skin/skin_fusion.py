@@ -1257,7 +1257,7 @@ def seats():
     numbered as their cable goes, from the board on. Which way round each lies is chosen here, so that its plug "in" is at the end nearer to the one before."""
     base, sides, facets, back = [base_wall(a, z) for a, z in ((90, G_LIGHTS[0]), (90, G_LIGHTS[1]), (-90, G_LIGHTS[1]), (-90, G_LIGHTS[0]))], body_lights(), shoulder_lights(), fore_lights()
     out, deep = [], WALL + LAMP[4] + LAMP[2]
-    for section, on, those in (("base", "bench", [(w, w.along, turn) for w, turn in zip(base, (1, 1, -1, 1))]), ("shoulder", "J1", [(w, w.up, turn) for w, turn in zip(facets, (-1, 1, -1, 1))]),
+    for section, on, those in (("base", "bench", [(w, w.along, turn) for w, turn in zip(base, (1, -1, -1, 1))]), ("shoulder", "J1", [(w, w.up, turn) for w, turn in zip(facets, (-1, 1, -1, 1))]),
                                ("upper arm", "J2", [(sides[i], sides[i].up, turn) for i, turn in ((1, 1), (2, 1), (3, -1), (0, 1))]), ("forearm", "J3", [(back[i], back[i].along, -1) for i in (2, 0, 1, 3)])):
         out += [(f"light {i}, {section}", "light", on, wall.point(0.0, 0.0, deep), [turn * v for v in way], wall.out) for i, (wall, way, turn) in enumerate(those, 1)]
     fan = shoulder_fan()

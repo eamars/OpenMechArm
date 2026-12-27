@@ -589,8 +589,8 @@ wire = [[-150.0, -67.0, 20.0], [-97.0, -67.0, 19.0], [-83.0, -84.0, 18.5], [-54.
 name = "wires, power box's signals to the control board"
 on = "bench"
 fitted = "boards"
-thick = 4.5
-per_metre = 30.0
+thick = 2.2
+per_metre = 9.0
 wire = [[-150.0, -67.0, 27.2], [-97.0, -67.0, 26.2], [-83.0, -84.0, 25.7], [-54.0, -84.0, 25.7], [-21.0, -64.0, 25.7], [-21.0, -42.0, 25.7], [-30.0, -24.0, 26.0], [-50.0, -21.0, 27.5], [-60.0, -25.0, 28.8]]
 [[shape]]
 name = "wires, through the base joint"
@@ -2930,3 +2930,116 @@ seat = "fan"
 fitted = "boards"
 box = [[-12.5, -12.5, 0.0], [12.5, 12.5, 10.0]]
 mass = 0.007                            # (assumed)
+# The lights' cables, from board to light and from light to light, past the eyes for ties in the skin (electronics' points)
+[[shape]]
+name = "wires, lights, base, to the first"
+on = "bench"
+fitted = "boards"
+thick = 2.0
+per_metre = 6.0
+wire = [[71.0, -0.5, 19.1], [75.0, 26.0, 34.0], [74.8, 48.6, 36.2], [45.7, 65.9, 58.8], [33.0, 70.0, 58.0], [34.2, 80.4, 41.3]]
+[[shape]]
+name = "wires, lights, base, 1 to 2"
+on = "bench"
+fitted = "boards"
+thick = 2.0
+per_metre = 6.0
+wire = [[-34.0, 80.7, 41.0], [-32.6, 70.5, 57.0], [-33.0, 66.0, 90.0], [-32.4, 64.8, 91.7], [-34.0, 71.2, 108.0]]
+[[shape]]
+name = "wires, lights, base, 2 to 3"
+on = "bench"
+fitted = "boards"
+thick = 2.0
+per_metre = 6.0
+wire = [[34.3, 70.7, 107.9], [33.2, 64.8, 90.9], [49.1, 62.4, 100.0], [65.0, 44.0, 106.0], [65.0, -46.0, 106.0], [34.2, -71.5, 107.8]]
+[[shape]]
+name = "wires, lights, base, 3 to 4"
+on = "bench"
+fitted = "boards"
+thick = 2.0
+per_metre = 6.0
+wire = [[-34.4, -71.2, 108.2], [-33.4, -65.1, 92.2], [-33.0, -66.0, 90.0], [-32.6, -70.5, 57.0], [-34.0, -80.7, 41.0]]
+[[shape]]
+name = "wires, lights, shoulder, to the first"
+on = "J1"
+fitted = "boards"
+thick = 2.0
+per_metre = 6.0
+wire = [[22.5, -58.3, 145.2], [48.0, -62.0, 148.5], [52.5, -57.0, 158.0], [54.3, -49.7, 160.0]]
+[[shape]]
+name = "wires, lights, shoulder, 1 to 2"
+on = "J1"
+fitted = "boards"
+thick = 2.0
+per_metre = 6.0
+wire = [[54.3, 13.7, 185.6], [51.5, 12.9, 209.7]]
+[[shape]]
+name = "wires, lights, shoulder, 2 to 3"
+on = "J1"
+fitted = "boards"
+thick = 2.0
+per_metre = 6.0
+wire = [[40.8, -53.5, 221.4], [16.1, -50.6, 231.0], [-16.2, -50.7, 231.1], [-40.0, -54.6, 219.0]]
+[[shape]]
+name = "wires, lights, shoulder, 3 to 4"
+on = "J1"
+fitted = "boards"
+thick = 2.0
+per_metre = 6.0
+wire = [[-51.2, 12.3, 211.5], [-54.3, 13.0, 190.4]]
+[[shape]]
+name = "wires, lights, upper arm, to the first"
+on = "J2"
+fitted = "boards"
+thick = 2.0
+per_metre = 6.0
+wire = [[182.2, 105.8, 190.6], [182.0, 110.0, 204.0], [185.5, 110.0, 216.5], [193.8, 105.6, 221.8]]
+[[shape]]
+name = "wires, lights, upper arm, 1 to 2"
+on = "J2"
+fitted = "boards"
+thick = 2.0
+per_metre = 6.0
+wire = [[125.7, 105.6, 227.2], [138.0, 120.0, 214.0], [144.2, 129.2, 216.1]]
+[[shape]]
+name = "wires, lights, upper arm, 2 to 3"
+on = "J2"
+fitted = "boards"
+thick = 2.0
+per_metre = 6.0
+wire = [[78.7, 110.7, 222.5], [86.0, 112.0, 212.0], [112.0, 132.0, 186.0], [121.0, 132.4, 180.5], [131.6, 138.5, 179.4]]
+[[shape]]
+name = "wires, lights, upper arm, 3 to 4"
+on = "J2"
+fitted = "boards"
+thick = 2.0
+per_metre = 6.0
+wire = [[194.8, 134.1, 202.7], [194.0, 119.0, 165.5], [196.8, 108.0, 160.4]]
+[[shape]]
+name = "wires, lights, forearm, to the first"
+on = "J3"
+fitted = "boards"
+thick = 2.0
+per_metre = 6.0
+wire = [[311.6, -10.6, 146.2], [316.0, -30.0, 152.0], [316.0, -40.0, 170.0], [316.6, -32.7, 226.4], [326.9, -36.2, 231.0]]
+[[shape]]
+name = "wires, lights, forearm, 1 to 2"
+on = "J3"
+fitted = "boards"
+thick = 2.0
+per_metre = 6.0
+wire = [[394.8, -36.3, 225.2], [395.8, -3.0, 236.8]]
+[[shape]]
+name = "wires, lights, forearm, 2 to 3"
+on = "J3"
+fitted = "boards"
+thick = 2.0
+per_metre = 6.0
+wire = [[464.2, -3.0, 236.8], [460.0, -24.0, 222.0], [456.3, -34.0, 214.0], [450.0, -40.0, 198.0], [440.1, -36.9, 168.5], [456.4, -34.0, 167.4], [462.2, -13.0, 145.2]]
+[[shape]]
+name = "wires, lights, forearm, 3 to 4"
+on = "J3"
+fitted = "boards"
+thick = 2.0
+per_metre = 6.0
+wire = [[393.8, -13.0, 145.2], [404.0, -22.0, 154.0], [420.0, -24.0, 156.0], [431.0, -36.3, 158.8]]
