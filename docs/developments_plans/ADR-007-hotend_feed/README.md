@@ -85,6 +85,8 @@ Next: the wedge is drawn again as a print, and the milled one goes out of the re
 
 ### The filament sensor: it comes in by the plug that is there
 
+**Not used for now:** the owner prints without one (2026-12-28). The input stays on the board as a provision.
+
 (Electronics.) The Orbiter has a switch that feels the filament, on a small board inside it. It is drawn into the hotend's board; what each pin carries and what the firmware reads is on [the board's page](../../../Hardware/boards/hotend-board/README.md#the-filaments-switch).
 
 - **What it is:** a switch behind an open output with 22 kΩ up to its own supply, by the maker's [circuit of the v3.0](https://github.com/LorinczElectronics/Smart-Orbiter-SO3/blob/718cb277c9c5e609928fa1459d07fe4538af0b1d/Integrated%20Board/SO3%20schematic.pdf).

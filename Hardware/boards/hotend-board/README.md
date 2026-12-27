@@ -1,6 +1,6 @@
 # Hotend's board
 
-One, on the hotend tool behind the extruder's motor. It heats, reads the nozzle's temperature, turns the extruder, runs both fans, sees whether there is filament, and says on the tool's CAN line that this tool is the hotend.
+One, on the hotend tool behind the extruder's motor. It heats, reads the nozzle's temperature, turns the extruder, runs both fans, and says on the tool's CAN line that this tool is the hotend.
 
 ## What it does
 
@@ -27,6 +27,8 @@ No two are of the same kind, so nothing goes into a wrong socket.
 - **The sensor has to be a Semitec 104NT-4-R025H42G** (100 kΩ at 25 °C; Slice, Phaetus and others sell it as "104NT"). With another one the board's own limit sits at a wrong temperature; with a PT1000 there is none.
 
 ### The filament's switch
+
+**Not used:** the owner prints without a filament sensor (2026-12-28), so no wire goes to pins 5, 6 and 7 of J4. What follows is for the day one is wanted.
 
 The Orbiter has one built in, on a small board of its own. Pins 5 to 7 are for it; without one they stay empty.
 
