@@ -34,7 +34,7 @@ def main():
         over = min(c["cut"] - lay.to_cut(r["s"], r["long"]) for r in rows if r["s"]["cable"] == n)
         if not -1 <= over <= 11: bad.append(f"{n}: cut to {c['cut']} mm, which is {over:.0f} mm more than it is drawn, with its ends")
     _, cuts, deep = turning.wires(); passing = turning.passing(); bad += cuts
-    bad += [f"{n}: {what} comes within {max(mm, 0):.1f} mm of it, at {where}, with {joint} at {at:.0f} degrees; {turning.CLEAR:g} mm are asked" for mm, joint, at, n, what, where in passing if mm < turning.CLEAR]
+    bad += [f"{n}: {what} comes within {max(mm, 0):.1f} mm of it, at {where}, with {joint} at {at:.0f} degrees; {turning.asked(what):g} mm are asked" for mm, joint, at, n, what, where in passing if mm < turning.asked(what)]
     print(f"{len(laid)} cables of {len(lay.H.harness())} are laid, {len(rows)} lines, {sum(r['long'] for r in rows) / 1000:.1f} m. The others have no drawn way yet.")
     for skin, (ask, _) in lay.BENDS.items():
         mine = [lay.curve(line) for r, line in zip(rows, lines) if r["s"]["skin"] == skin]; wide = [r["s"]["wire"] for r in rows if r["s"]["skin"] == skin]

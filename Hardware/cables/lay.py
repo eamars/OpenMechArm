@@ -128,9 +128,11 @@ def ropes():
         if not (lie := ways(n)): continue
         line = LINES.get(c.get("line")); line = line if line and "kind" in line else None; count = line.get("count", 1) if line else len(c["wires"])
         own = "lead" in n or n.startswith("base camera's USB")
-        kinds = ["USB"] if own else [line["kind"]] * count if line else ["18 AWG soft"] * 4 + ["28 AWG Teflon"] if n.startswith("24 V, from") else ["28 AWG Teflon" if any(k in c.get("is", "") for k in ("28 AWG Teflon", "JST SH")) else "16 AWG soft"] * count
+        kinds = ["USB"] if own else [line["kind"]] * count if line else ["18 AWG soft"] * 4 + ["28 AWG Teflon"] if n.startswith("24 V, from") else ["28 AWG Teflon" if any(k in c.get("is", "") for k in ("28 AWG Teflon", "JST SH", "own wires")) else "16 AWG soft"] * count
+        where = [tuple(re.sub(r"\.\d+$", "", e) for e in w) for w in c["wires"]]; parts = list(dict.fromkeys(where))      # wires that part go each its own way: to two lugs, or a sensor and a fan out of one plug
         for i, way in enumerate(lie):
-            of = [kinds[k] for k in range(i, len(kinds), len(lie))]; wires = c["wires"][i::len(lie)] if len(lie) > 1 else c["wires"]
+            mine = [k for k, w in enumerate(where) if w == parts[i]] if len(parts) == len(lie) and len(kinds) == len(where) else range(i, len(kinds), len(lie))
+            of = [kinds[k] for k in mine]; wires = [c["wires"][k] for k in mine] if len(lie) > 1 else c["wires"]
             thick = [k for k in of if k != "USB" and KINDS[k]["outside"] > 1.5]; thin = [k for k in of if k not in thick]
             sets = [(KINDS[k]["outside"], KINDS[k]["outside"], KINDS[k]["skin"], wires[j * len(wires) // len(of):(j + 1) * len(wires) // len(of)] or wires) for j, k in enumerate(thick)]
             if own: sets.append((CAMERA, CAMERA, "USB", c["wires"]))
@@ -151,6 +153,8 @@ def begin(s):
             if long > 2 and way @ unit(on - new[-1]) < .5: new.append(at + way * (long + 2.6 * s["wire"]))      # it goes on a little before it turns round
             s["held"][side] = long
             P = new + P[1:] if side == 0 else P[:-1] + new[::-1]
+        elif (bead := H.data("cables")["thing"].get(s["ends"][side], {}).get("at", {}).get(re.sub(r"\.\d+$", "", mine[0]))) and max(SHAPES[bead]["size"]) < 5:       # a sensor's bead: up to its side
+            Q = P if side == 0 else P[::-1]; far = [q for q in Q[1:] if np.linalg.norm(q - Q[0]) > 4]; Q = [Q[0] + unit(on - Q[0]) * (max(SHAPES[bead]["size"]) / 2 + .8), *far]; P = Q if side == 0 else Q[::-1]; s["held"][side] = 1.0
         elif H.spot(s["ends"][side], re.sub(r"\.\d+$", "", mine[0])) is not None: P = P[1:] if side == 0 else P[:-1]; s["held"][side] = 8.0 if s["skin"] == "USB" else 2.0; q = P[0] if side == 0 else P[-1]; o = P[1] if side == 0 else P[-2]; aside = unit(np.cross(o - q, [.3, .5, .8])) * (.8 if "5 V" in s["cable"] else -.8 if "USB" in s["cable"] and s["skin"] != "USB" else 0); P = [p + aside if p is q else p for p in P]      # a camera: from where its wire is drawn. The last of its own thick cable is the plug
         else: s["held"][side] = -1.0    # it goes on outside the picture
     for side in (0, 1):                 # the drawn bundle often ends past its sockets: what doubles back there is left out

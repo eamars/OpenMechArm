@@ -4,15 +4,24 @@ between a joint's two holds. The other joints stay as drawn, but for the elbow: 
 No steps from angle to angle. What turns keeps its height along the axis and its distance from it. So wherever a wire and a surface have both of these alike, they meet, at an angle that follows from where they are now.
 """
 from __future__ import annotations
-import json, math
+import json, math, sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 import numpy as np
 from scipy.spatial import cKDTree
 import draw, lay
 
-CLEAR = .5                              # mm that what passes a wire has to keep from it, as CAD/travel.py asks of everything else
+CLEAR = .5                              # mm that what passes a wire has to keep from it, as CAD/travel.py asks of everything else. Of the skin more is asked: asked()
 FINE, LOOK = 1.0, 3.0                   # mm between two points on a surface; how near a passing thing is still told
+
+
+@lru_cache
+def asked(what):
+    """mm that this thing has to stay away from a wire: the printed skin what its own rule asks of all that turns past it, everything else CLEAR."""
+    if not what.startswith("skin, "): return CLEAR
+    if (skin := str(lay.REPO / "CAD" / "skin")) not in sys.path: sys.path.append(skin)
+    from try_skin import AIR
+    return AIR
 
 
 @lru_cache

@@ -25,9 +25,9 @@ After a part, a plug or a way has changed: `lay.py`, `draw.py`, `check.py`. Wher
 
 Each section's file turns with its section, as in a film of the arm. The wires are cut in the middle of the joints' bores, 38 mm deep or more in the joint and at most 4 mm from its axis: however a joint is turned, both ends stay in the bore, and nobody sees them.
 
-`check.py` turns each joint through its whole travel, the wires stiff as they lie: past those before the joint goes all that is behind it, and the other way round, with metal, skin, boards, bought parts, every tool and the other wires. 0.5 mm have to be left, as [`CAD/travel.py`](../../CAD/travel.py) asks of everything else. One joint turns at a time; poses with several joints turned are not looked at.
+`check.py` turns each joint through its whole travel, the wires stiff as they lie: past those before the joint goes all that is behind it, and the other way round, with metal, skin, boards, bought parts, every tool and the other wires. 0.5 mm have to be left, as [`CAD/travel.py`](../../CAD/travel.py) asks of everything else; to the printed skin 1.5 mm, the skin's own rule. One joint turns at a time; poses with several joints turned are not looked at.
 
-- **Nearest is the wrist's printed shell:** with J5 at the end of its travel, 107°, it passes the tool's 24 V at 0.7 mm. Past everything else there is 1.5 mm or more.
+- **Nearest is the wrist's printed shell:** with J5 at either end of its travel, 107°, it passes the tool's 24 V and wrist bracket 1's earth at 1.8 mm. Everything else stays 3 mm away or more.
 - **On the arm the wires give a little** between the two holds of a joint. In a film they do not: they keep the shape they have with each joint in the middle of its travel.
 
 ## How a cable is laid
