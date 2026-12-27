@@ -126,7 +126,8 @@ def words(names, side):
     import cables
     text = data("cables")
     if there[0] and (board := text["thing"].get(thing, {}).get("board")) and cables.printed(text, board, there[0]):
-        marked, name = {p: '"' + " ".join(cables.printed(text, board, p)) + '"' for p in there}, "the " + thing.replace(", ", "'s ")
+        marked = {p: '"' + " ".join(cables.printed(text, board, p)) + '"' for p in there}
+        name = thing.partition(",")[0] if thing.startswith("light ") else "the " + thing.replace(", ", "'s ")
         if len(there) == 1 and len(goes) == 1 and len(c["wires"]) > 1:
             return name, f"its socket {marked[there[0]]}"
         return name, ", ".join(dict.fromkeys(f"{goes[p]} on {marked[p]}" if goes.get(p) else marked[p] for p in there))
