@@ -1,7 +1,7 @@
 # ADR-009: taking a part out while the rest stays in place
 
-**Status:** open. The five questions are answered (master coordinator, 2026-12-28). The base's cover is redrawn, the pad boards have their glue, the manual has its page on the wrist. One spare, a joint for CNY 2,180, waits for the owner.
-**Closed when** the spares are on the parts list and the owner has said yes or no to that joint.
+**Status:** open. The five questions are answered (master coordinator, 2026-12-28). The base's cover is redrawn, the pad boards have their glue, the manual has its page on the wrist, the spares are on the parts list. One more spare, a joint for CNY 2,180, waits for the owner.
+**Closed when** the owner has said yes or no to that joint.
 
 **What started it (owner, 2026-12-27):** "I want you to focus on parts where MTBF is less than others, for example, the pogo pin, the metal to metal contact joint. At the end of the day we may going to convert the design problem to serviceability problem, and make spare parts where necessary. Of course those parts needed to be designed serviceable and replaceable."
 
@@ -118,10 +118,10 @@ The spring pins press the board onto its ledge, so nothing pulls at it but its o
 | | What a change takes | What it costs |
 |---|---|---|
 | **As drawn** | the shell over J6, 2 screws; the two ties behind J6; 2 screws. The wires then come 25 mm forward, the block stands up like a lid, and they are moved one by one to the new one, from the front, with the arm standing | nothing. Good for once in some years |
-| Small pins that last as long as the large ones | the same, but hardly ever for the springs' sake | the board drawn anew; "tool present" has 0.01 mm to spare at the bad end of all tolerances |
+| Small pins that last as long as the large ones | the same, but hardly ever for the springs' sake | the board drawn anew; "tool present" has 0.06 mm to spare at the bad end of all tolerances, 0.08 as drawn |
 | A plug, or a block in two halves | 2 screws | the flange 3 to 4 mm thicker, or a plug of 40 x 17 x 11 mm behind J6, where wrist bracket 2 is |
 
-**No room is kept for a plug.** It was to be left if it cost no more than a pocket. It costs more: the wires take 4.4 of the 5 mm under the block, and a flange that much thicker brings every tool further out.
+**No room is kept for a plug, but 3 mm can be had later from the same flange.** The wires take 4.4 of the 5 mm under the block. Below lies only the bay's floor, a disc of Ø33 and 3 mm, well inside J6's screws. Bored out, one clamping on any mill, it makes 8 mm of the 5, without a ring behind the flange or a thicker one. For strength it is not needed: x10.0 without it, x10.2 with it, at the most J6's bearing takes. What it does is centre the flange on J6; without it that takes a turned disc of Ø33 round the centring plug. Whether 3 mm do for a block in two halves is electronics' to say when it is wanted.
 
 **If the test shows that the pins have to go after some hundred changes,** a quick swap is no help either: then the block gets other pins.
 
