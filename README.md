@@ -91,6 +91,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `arm/bom.py` | is the bill of materials complete, and what in it is not chosen yet |
 | `arm/wiring.py list` | the wires to cut |
 | `arm/cables.py list` | every cable, from pin to pin, with the colour of each wire |
+| `arm/workers.py` | names every script that starts programs side by side in a way of its own. They are started through `side_by_side()` in this file, or each reserves 1.5 GB of memory that it does not use |
 
 A check fails while a board or a part is drawn but not yet fitted into the arm, and names it; [`docs/todo.md`](docs/todo.md) lists what is open. Each of the other scripts says at its top what it does. Pictures and films go to `out/`, which is not kept in git.
 
