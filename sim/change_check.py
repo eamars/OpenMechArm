@@ -858,8 +858,8 @@ def power_dies_hardest():
 
 
 def power_dies_and_its_edge_is_caught():
-    """For half a millimetre of the slide the edge of the holder's plate falls between the wrist and a lever end of the lock ring. The arm does not pull there: a person takes the holder away and shuts
-    the ring by hand."""
+    """For half a millimetre of the slide the edge of the holder's plate falls between the wrist and a lever end of the lock ring. The arm does not pull there: a person takes the holder's plate away
+    and shuts the ring by hand."""
     for name, after in (("hotend", 1.605), ("gripper", 1.61)):
         there = ready(name, on=True)
         dies(there, f"putting the {name} into its holder", after)
@@ -871,7 +871,7 @@ def power_dies_and_its_edge_is_caught():
         if not no:
             say(seated(there) and at_rest(there), f"the 48 V die {after} s into the {name}'s slide: nothing is caught, and it is led out with the arm")
             continue
-        still = "take its holder away" in no and there.locked and np.abs(there.arm.angles() - stood).max() < 0.5
+        still = "draw the plate straight away from the arm" in no and there.locked and np.abs(there.arm.angles() - stood).max() < 0.5
         m, d = there.model, there.data
         its = m.geom_bodyid == there.holder
         m.geom_contype[its] = m.geom_conaffinity[its] = 0

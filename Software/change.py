@@ -426,6 +426,10 @@ class Change(Steps):
             raise Stuck(f"{words}. It is back in its holder, and the arm at the rest pose without a tool")
 
 
+# With the edge of a bench holder's plate caught, one step frees the arm: tried on the drawn parts. At the touch probe's nothing caught in 150 tries
+FREES = {tool: "Somebody has to hold the tool, take the two screws out of the top of its holder's plate with a 6 mm key, and draw the plate straight away from the arm" for tool in tool_change.HOLDERS["at"]}
+
+
 def holder_at(face):
     """The tool in or over whose holder the tool face is, or None."""
     beside = {tool: np.hypot(*(face - tool_change.held(tool)[:3, 3])[:2]) for tool in TOOLS[1:]}
@@ -460,7 +464,7 @@ class LeadOut(Change):
         if out > OUT:                                           # J6 can turn no ring here
             if not firm:                                        # a lever end of the ring may have caught on the holder's edge as the arm fell on it, and been pushed half open
                 raise Stuck("the arm stands at no tool's holder" if self.state == "none" else f"{self.link.tool_words}. The arm stands in front of the {tool}'s holder, and the holder's edge may be "
-                            f"caught between the lock ring and the wrist. {self.jammed}, look whether the lock ring is bent, and shut it by hand. Then lead the arm out")
+                            f"caught between the lock ring and the wrist. {FREES.get(tool, self.jammed)}, look whether the lock ring is bent, and shut it by hand. Then lead the arm out")
             yield from self._from_in_front(tool, out, deep)
             return
         if not firm:
