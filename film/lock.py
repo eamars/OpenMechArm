@@ -757,6 +757,7 @@ def film_picture(job):
     words(pen, (48, 34), f"{list(m).index(name) + 1}  {STEPS[way_][name]}", 46, bold=True)
     words(pen, (1000, 1020), f"ring open by {max(-turned, 0):.0f}°: {state}", 30)
     words(pen, (1880, 1020), f"pull {pull(turned) if run.rows['locked'][i] else 0:.0f} N", 30, anchor="ra")
+    words(pen, (48, 988), "The touch probe's plate at its holder. This tool needs no 24 V, so they are not shown", 22, SOFT)
     words(pen, (48, 1020), "J6, the wrist, the tool under its plate, the holder's posts, the switch and the wires are left out", 22, SOFT)
     words(pen, (1880, 44), {1.0: "as fast as it goes"}.get(f["slower"], f"{f['slower']:.0f} times slower"), 30, SOFT, "ra")
     sheet.save(OUT / "film" / way_ / f"{n:04d}.png", compress_level=1)
