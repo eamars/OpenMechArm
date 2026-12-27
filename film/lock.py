@@ -1,13 +1,13 @@
 """How a tool is locked in and out at its holder, seen close: the drawn parts, moved as the simulated arm moves them. For docs/tool-change.md.
 
-    python film/lock.py run             the arm puts the hotend back and takes it, in the simulator with its control board: every movement at the holder is written down
+    python film/lock.py run             the arm puts a tool back and takes it, in the simulator with its control board: every movement at the holder is written down. The page's pictures have the hotend's, the films the touch probe's
     python film/lock.py scene           the parts as blocks for Fusion, whole and cut open, and where each stands in every picture; film/film_fusion.py draws them
     python film/lock.py pictures        the page's pictures out of Fusion's, with names and figures, to docs/pictures/tool-change/
     python film/lock.py films           two films, to out/film/
     python film/lock.py ring            what the drawn ring does to the heads at each angle, from its STEP file
     python film/lock.py sums            two of the page's what-ifs that no check has: a grain under a ball, and springs that pull no more
 
-Left out, so that something can be seen: J6 and the wrist above the flange, the tool itself under its plate, the wires, the holder's posts and foot.
+Left out, so that something can be seen: J6 and the wrist above the flange, the tool itself under its plate, the wires, the holder's posts and foot. The films leave out as well what arm/ready.toml does not call ready.
 Cut open means: in front, all that lies further out than the middle of the screws, balls and springs is taken away, and the front half of the holder.
 Everything stands where the simulator has it (sim/holders.py). It turns the ring but does not lift it: how high the ring lies on the heads comes
 from the drawn ring here, `lift`.
@@ -28,6 +28,7 @@ sys.path[:0] = [str(REPO / p) for p in ("film", "sim/apps", "sim", "Software", "
 
 import dims as D  # noqa: E402
 import mounts  # noqa: E402
+import ready  # noqa: E402
 import solids  # noqa: E402
 
 OUT = REPO / "out" / "software" / "lock"
@@ -35,7 +36,7 @@ SCENE = OUT / "scene"
 PICTURES = REPO / "docs" / "pictures" / "tool-change"
 FILMS = {"back": REPO / "out" / "film" / "tool-change-putting-back.mp4", "take": REPO / "out" / "film" / "tool-change-taking.mp4"}
 FPS = 25
-TOOL = "hotend"
+TOOL, FILMED = "hotend", "touch probe"              # whose changes the page's pictures show, and whose the films
 FACE_UP = D.FLANGE + D.MOUNT_GAP                    # mm over J6's output: the tool face, the frame everything is in here, z towards the tool
 SEAT = FACE_UP - D.STUD_LONG                        # there the heads bear on the ring
 BACK = SEAT - D.RING_SEAT                           # the locked ring's back
@@ -44,6 +45,7 @@ SPRINGS = (1.8, 1.55, 1.3, 1.1)                     # mm: how high a stack of th
 STEEL, RING, TOOL_BLUE, HEAD, POST, SPRING = (0.80, 0.81, 0.83), (0.95, 0.57, 0.12), (0.36, 0.56, 0.80), (0.20, 0.21, 0.24), (0.70, 0.71, 0.74), (0.25, 0.68, 0.32)
 ROLLER, BALL, DARK, SWITCH, HOLDER = (0.62, 0.64, 0.68), (0.86, 0.20, 0.20), (0.34, 0.35, 0.40), (0.66, 0.30, 0.78), (0.52, 0.54, 0.57)
 GOLD, BOARD = (0.83, 0.68, 0.30), (0.31, 0.49, 0.41)
+BESIDE = 2.95                                       # mm further out than the screws' middle: here the ring is cut along the slot for their necks, just beside it
 FRONT = (14.0, 166.0)                               # degrees in the frame of the locked tool at its holder, the arm's side in the middle: here it is cut open
 
 
@@ -90,12 +92,12 @@ def lift(turned):
 
 # ---- the run
 
-def _runs(way):
+def _runs(way, tool):
     import change_check as checks
     from holders import tool_change
-    there = checks.ready(TOOL, on=way == "back")
-    home, d, rows = np.linalg.inv(tool_change.holder_at(TOOL)), there.data, []
-    change = checks.changes.Change(there.board.link, None if way == "back" else TOOL)
+    there = checks.ready(tool, on=way == "back")
+    home, d, rows = np.linalg.inv(tool_change.holder_at(tool)), there.data, []
+    change = checks.changes.Change(there.board.link, None if way == "back" else tool)
 
     def pose(b):
         p = np.eye(4)
@@ -112,25 +114,26 @@ def _runs(way):
         change.tick()
         there.arm.clock.run(0.005)
     OUT.mkdir(parents=True, exist_ok=True)
-    np.savez(OUT / f"{way}.npz", **{k: np.array([r[k] for r in rows]) for k in rows[0]})
-    return f"{way}: {'done' if change.done else change.failed}, {len(rows)} rows"
+    np.savez(OUT / f"{tool}, {way}.npz", **{k: np.array([r[k] for r in rows]) for k in rows[0]})
+    return f"{tool}, {way}: {'done' if change.done else change.failed}, {len(rows)} rows"
 
 
 def run():
     from concurrent.futures import ProcessPoolExecutor
-    with ProcessPoolExecutor(2) as pool:
-        print("\n".join(pool.map(_runs, FILMS)))
+    with ProcessPoolExecutor(4) as pool:
+        print("\n".join(pool.map(_runs, *zip(*[(way, tool) for tool in (TOOL, FILMED) for way in FILMS]))))
     return 0
 
 
 class Run:
     """One way of a change, by the moments that matter in it."""
 
-    def __init__(self, way):
-        rows = np.load(OUT / f"{way}.npz")
+    def __init__(self, way, tool=TOOL):
+        rows = np.load(OUT / f"{tool}, {way}.npz")
         self.way, self.rows = way, {k: rows[k] for k in rows.files}
         self.t, self.ring = self.rows["t"], self.rows["ring"]
         self.at, self.up = self.rows["flange"][:, :3, 3], self.rows["flange"][:, 2, 3] - D.HOLDER_FACE      # the flange; how far it is over where it is on a tool that lies
+        self.before = np.abs(self.at[:, 0]) < 1.0                           # straight before the holder, on the way in or out
 
     def when(self, good, after=0.0):
         """The first moment from `after` on at which this is so."""
@@ -159,7 +162,7 @@ def outside(first, last, r=D.MOUNT_AT):
     from OCP.gp import gp_Ax2
     a = math.radians(first)
     big = BRepPrimAPI_MakeCylinder(gp_Ax2(solids.pnt((0, 0, -60)), solids.direction((0, 0, 1)), solids.direction((math.cos(a), math.sin(a), 0))), 120.0, 120.0, math.radians(last - first)).Shape()
-    return solids.cut(big, solids.cylinder((0, 0, -61), (0, 0, 61), 2 * r))
+    return solids.cut(big, solids.cylinder((0, 0, -61), (0, 0, 61), 2 * r)) if r else big
 
 
 def disc_springs(angle, high):
@@ -257,8 +260,12 @@ def made():
               POST: named("tool mount, washer") + [solids.cylinder(on(D.MOUNT_AT, a, D.SPRING_POST_END - 0.5), on(D.MOUNT_AT, a, D.SPRING_POST_END - 3.0), 5.5) for a in D.MOUNT_SPRINGS], **our_board("contact-block")}
     tool = {TOOL_BLUE: [_here(solids.tool_parts()["tool plate"])], HEAD: named("tool plate, shoulder screw"),
             BALL: [BRepPrimAPI_MakeSphere(solids.pnt(on(D.MOUNT_AT, a, tool_mount.BALL_UP)), D.BALL / 2).Shape() for a in D.MOUNT_SEATS], **our_board("pad-board")}
-    whole = {"flange": flange, "switch": {SWITCH: [p for n, pieces in of.items() if n == "lock switch" for p in pieces], ROLLER: [_here(drawn["switch bridge"])]}, "lever": {SWITCH: lever()},
-             "ring": {RING: [_here(drawn["lock ring"])]}, "tool": tool,
+    ring, screw = _here(drawn["lock ring"]), named("tool plate, shoulder screw 1")
+    s = D.MOUNT_STUDS[0]
+    beyond, rest = outside(0, 360, D.MOUNT_AT + BESIDE), outside(s + D.MOUNT_TURN / 2 + 50, s + D.MOUNT_TURN / 2 + 310, 0.0)       # of the ring, close: only the piece that one head goes along
+    close = {"ring, close": {RING: solids.pieces(solids.cut(solids.cut(ring, beyond), rest))}, "head, close": {HEAD: [p for q in screw for p in solids.pieces(solids.cut(q, beyond))]}}
+    whole = {"flange": flange, "bridge": {ROLLER: [_here(drawn["switch bridge"])]}, "switch": {SWITCH: [p for n, pieces in of.items() if n == "lock switch" for p in pieces], ROLLER: [_here(drawn["switch bridge"])]}, "lever": {SWITCH: lever()},
+             "ring": {RING: [ring]}, "tool": tool,
              "holder": {HOLDER: [solids.step(REPO / "CAD" / "rack" / "holder-plate.step")]}}
     for high in SPRINGS:
         whole[f"springs {high}"] = {SPRING: [p for a in D.MOUNT_SPRINGS for p in disc_springs(a, high)]}
@@ -268,12 +275,12 @@ def made():
     for name, looks in whole.items():
         off = front if name == "holder" else still if name == "ring" else turns
         out[f"{name}, cut"] = {c: [p for s in shapes for p in solids.pieces(solids.cut(s, off))] for c, shapes in looks.items()}
-    return out
+    return out | close
 
 
 # ---- the pictures: from where they are seen, and what stands where in each
 
-ABOVE, OPEN, RING_BACK, FLANGE_FRONT, TOOL_BACK, HOLDER_ALONE = "above", "cut open", "the ring's back", "the flange's front", "the tool's back", "the holder alone"
+ABOVE, OPEN, RING_BACK, FLANGE_FRONT, TOOL_BACK, HOLDER_ALONE, HEAD_CLOSE = "above", "cut open", "the ring's back", "the flange's front", "the tool's back", "the holder alone", "one head, close"
 VIEWS = {       # what is looked at, from how far, degrees: round the holder from the arm's side on, and up; the angle from the picture's top to its bottom, its size
     ABOVE: ((0.0, 0.0, 176.0), 520.0, 0.0, 52.0, 17.0, (1200, 900)),
     OPEN: ((0.0, 0.0, 192.0), 520.0, 0.0, 7.0, 10.4, (1200, 760)),
@@ -281,6 +288,7 @@ VIEWS = {       # what is looked at, from how far, degrees: round the holder fro
     FLANGE_FRONT: ((0.0, 0.0, 180.0), 520.0, 0.0, 58.0, 11.5, (1200, 900)),
     TOOL_BACK: ((0.0, 0.0, 184.0), 520.0, 0.0, 52.0, 11.5, (1200, 900)),
     HOLDER_ALONE: ((0.0, -28.0, 170.0), 520.0, 0.0, 52.0, 14.5, (1200, 900)),
+    HEAD_CLOSE: (None, 280.0, None, 9.0, 2.7, (1800, 570)),                     # it rides with the ring: beside_the_ring()
 }
 
 
@@ -288,6 +296,15 @@ def eye(view):
     at, far, round_, up, *_ = VIEWS[view]
     a, e = math.radians(round_), math.radians(up)
     return [(np.array(at) + far * np.array([math.sin(a) * math.cos(e), math.cos(a) * math.cos(e), math.sin(e)])).tolist(), list(at), [0.0, 0.0, 1.0]]
+
+
+def beside_the_ring(ring, lifted):
+    """Straight from outside, a little from above, on the middle of the way that a head has along the ring. It does not go along when the ring is lifted in the flange: that is to be seen."""
+    _, far, _, up, *_ = VIEWS[HEAD_CLOSE]
+    here = lambda r: (np.array(ring) @ [*(on(r, D.MOUNT_STUDS[0] + D.MOUNT_TURN / 2, 4.6) - [0, 0, lifted]), 1.0])[:3]
+    at, e = here(D.MOUNT_AT), math.radians(up)
+    away = here(D.MOUNT_AT + 1) - at
+    return [(at + far * (away * math.cos(e) + np.array([0, 0, math.sin(e)]))).tolist(), at.tolist(), [0.0, 0.0, 1.0]]
 
 
 def pixels(view, points):
@@ -312,9 +329,9 @@ def places(rows, i):
     tool[:3, :3] = square(tool[:3, :3])
     a, up = math.radians(ring), lift(ring)
     turn = np.array([[math.cos(a), -math.sin(a), 0, 0], [math.sin(a), math.cos(a), 0, 0], [0, 0, 1, up], [0, 0, 0, 1.0]])
-    stands = {"flange": flange, "switch": flange, "lever": flange @ lever_turned(-ring), "ring": flange @ turn, "tool": tool, "holder": np.eye(4), **{f"springs {h}": flange for h in SPRINGS}}
+    stands = {"flange": flange, "bridge": flange, "switch": flange, "lever": flange @ lever_turned(-ring), "ring": flange @ turn, "tool": tool, "holder": np.eye(4), **{f"springs {h}": flange for h in SPRINGS}}
     shown = min(SPRINGS, key=lambda h: abs(h - (LOCKED_SPRINGS - up)))
-    return ({f"{n}{e}": p[:3].tolist() for n, p in stands.items() for e in ("", ", cut")},
+    return ({**{f"{n}{e}": p[:3].tolist() for n, p in stands.items() for e in ("", ", cut")}, "ring, close": stands["ring"][:3].tolist(), "head, close": tool[:3].tolist()},
             [f"springs {h}{e}" for h in SPRINGS if h != shown for e in ("", ", cut")])
 
 
@@ -322,9 +339,9 @@ def moments(run):
     """The steps of a change by name: at which time of the run each is shown."""
     r, back, over = run, run.way == "back", holds()[0] + 1.1                 # degrees: there the heads are on the edge of their seats
     if back:
-        down = r.when(~r.rows["power"])                                     # the first thing it does there
+        down = r.when(~r.rows["power"] & (r.up < play()[3] + 0.1))          # with its 24 V off, if it had any: the first thing the arm does there
         gone = r.when(~r.rows["locked"])
-        return {"in": r.when(r.at[:, 1] < 42.0), "down": down, "latch": r.when(r.ring < -over), "ramp": r.when(r.ring < -21.0), "drop": r.when(r.ring < -29.3, gone), "free": r.when(r.up > 4.7, gone), "up": r.when(r.up > 22.0, gone)}
+        return {"in": r.when(r.before & (r.at[:, 1] < 42.0)), "down": down, "latch": r.when(r.ring < -over), "ramp": r.when(r.ring < -21.0), "drop": r.when(r.ring < -29.3, gone), "free": r.when(r.up > 4.7, gone), "up": r.when(r.up > 22.0, gone)}
     sits = r.when(r.up < 0.0)
     shut = r.when(r.ring > 0.3)
     return {"over": r.when(r.up < 22.0), "sits": sits, "ramp": r.when(r.ring > -21.0), "latch": r.when(r.ring > -over), "shut": shut, "up": r.when(r.up > 5.3, shut), "out": r.when(r.at[:, 1] > 42.0, shut)}
@@ -334,7 +351,7 @@ def film_times(run):
     """The film's pictures as times of the run, and how many times slower than it each goes: what decides is seen slowly."""
     t, m = run.t, moments(run)
     if run.way == "back":
-        first, last = run.when(run.at[:, 1] < 72.0), run.when(run.up > 40.0, m["drop"])
+        first, last = run.when(run.before & (run.at[:, 1] < 72.0)), run.when(run.up > 40.0, m["drop"])
         slow = [(m["down"] - 0.55, m["down"], 3.0), (run.when(run.ring < -0.05, m["down"] + 0.2) - 0.3, m["drop"] + 0.25, 6.0)]
     else:
         first, last = run.when(run.up < 40.0), run.when(run.at[:, 1] > 72.0, m["shut"])
@@ -361,18 +378,22 @@ def frames(files=None):
     """Only where everything stands, for other pictures of the same blocks."""
     old = SCENE / "scene.json"
     files = files or json.loads(old.read_text(encoding="utf-8"))["blocks"]
-    cut, uncut = [n for n in files if n.endswith(", cut")], [n for n in files if not n.endswith(", cut")]
-    views = {v: {"folder": v.replace("'", "").replace(" ", "-"), "angle": math.radians(VIEWS[v][4]), "size": list(VIEWS[v][5]), "without": uncut if v == OPEN else cut} for v in VIEWS}
+    kind = lambda n: next((v for v, end in ((OPEN, ", cut"), (HEAD_CLOSE, ", close")) if n.endswith(end)), ABOVE)
+    uncut = [n for n in files if kind(n) == ABOVE]
+    views = {v: {"folder": v.replace("'", "").replace(",", "").replace(" ", "-"), "angle": math.radians(VIEWS[v][4]), "size": list(VIEWS[v][5]),
+                 "without": [n for n in files if kind(n) != (v if v in (OPEN, HEAD_CLOSE) else ABOVE)]} for v in VIEWS}
+    twice, unready = ["bridge", "bridge, cut"], [f"{n}{e}" for n in ("switch", "lever") for e in ("", ", cut") if not ready.ready("lock switch")[0]]      # the switch's block has its bridge too
     out, parts = [], {}
 
     def add(run, t, seen, without=(), **more):
         stands, hidden = places(run.rows, run.row(t))
-        out.append({"t": t, "places": stands, "without": [*hidden, *without], "eyes": {v: eye(v) for v in seen}, "way": run.way, **more})
+        close = beside_the_ring(stands["ring"], lift(float(run.ring[run.row(t)])))
+        out.append({"t": t, "places": stands, "without": [*hidden, *without], "eyes": {v: close if v == HEAD_CLOSE else eye(v) for v in seen}, "way": run.way, **more})
     runs = {way: Run(way) for way in FILMS}
     for way, run in runs.items():
         parts[way] = len(out)
         for step, t in moments(run).items():
-            add(run, t, (ABOVE, OPEN), step=step)
+            add(run, t, (ABOVE, OPEN), twice, step=step)
     run = runs["take"]
     parts["named"] = len(out)
     sits = moments(run)["up"]                                               # locked, and up out of the recess
@@ -383,10 +404,11 @@ def frames(files=None):
         up = np.eye(4)                                                      # ring and tool as they lie in the holder, their backs up; the flange turned over
         up[:3, :3], up[:3, 3] = np.diag([-1.0, -1.0, 1.0] if only == "flange" else [-1.0, 1.0, -1.0]), [0, 0, 180.0 - (FACE_UP - BACK if only == "ring" else 0)]
         out[-1]["places"] = lies if only == "holder" else {**lies, **{n: up[:3].tolist() for n in shown}}
-    for way, run in runs.items():
+    for way in FILMS:
+        run = Run(way, FILMED)
         parts[f"{way}, film"] = len(out)
         for t, slower in film_times(run):
-            add(run, t, (ABOVE, OPEN), slower=slower)
+            add(run, t, (ABOVE, OPEN, HEAD_CLOSE), unready, slower=slower)
     parts["end"] = len(out)
     old.write_text(json.dumps({"fps": FPS, "blocks": files, "views": views, "parts": parts, "frames": out}), encoding="utf-8")
     print(f"{len(files)} blocks; {parts}")
@@ -465,7 +487,7 @@ def track(wide, high, turned, fallen=0.0, size=24, figures=False):
     from PIL import Image, ImageDraw
     big = 2
     im = Image.new("RGB", (wide * big, high * big), PAPER)
-    pen, (first, rests, leaves), beside, lifts = ImageDraw.Draw(im), holds(), 2.95, lift(turned)
+    pen, (first, rests, leaves), beside, lifts = ImageDraw.Draw(im), holds(), BESIDE, lift(turned)
     scale, r = wide * big / 34.0, D.MOUNT_AT + beside
     x = lambda opened: wide * big - (math.radians(opened) * D.MOUNT_AT + 7.0) * scale          # it opens to the left, as seen from the arm
     y = lambda up: (up + 0.4) * scale
@@ -723,19 +745,19 @@ def film_picture(job):
     way_, k, n = job
     f, run = _cached()["frames"][k], _run(way_)
     i, m = run.row(f["t"]), _begins(way_)
-    turned, up, gap = float(run.ring[i]), float(run.up[i]), float(run.at[i][2] - run.rows["tool"][i][2, 3])
+    turned = float(run.ring[i])
     name = [s_ for s_, t in m.items() if t <= f["t"]][-1]
     sheet = Image.new("RGB", (1920, 1080), PAPER)
     pen = ImageDraw.Draw(sheet)
     sheet.paste(seen(ABOVE, k).resize((1100, 825), Image.LANCZOS), (-60, 120))
     sheet.paste(seen(OPEN, k).crop((40, 60, 1160, 720)).resize((900, 530), Image.LANCZOS), (1020, 100))
-    if gap < 2.0:
-        sheet.paste(track(900, 285, turned, max(gap, 0.0) if not run.rows["locked"][i] else 0.0), (1000, 700))
+    sheet.paste(seen(HEAD_CLOSE, k).resize((900, 285), Image.LANCZOS), (1000, 712))
+    words(pen, (1000, 668), "One of the three heads on the ring, cut along the ring's slot", 26, SOFT)
+    state = next((said for until, said in zip(holds(), ("the heads lie in their seats", "the heads are held", "the heads are loose")) if -turned < until), "the heads are free")
     words(pen, (48, 34), f"{list(m).index(name) + 1}  {STEPS[way_][name]}", 46, bold=True)
-    words(pen, (1000, 1020), f"ring open by {max(-turned, 0):.0f}°", 30)
-    words(pen, (1260, 1020), f"pull at the heads {pull(turned) if run.rows['locked'][i] else 0:.0f} N", 30)
-    words(pen, (1640, 1020), f"24 V {'on' if run.rows['power'][i] else 'off'}", 30)
-    words(pen, (48, 1020), "J6, the wrist, the tool under its plate and the holder's posts are left out", 26, SOFT)
+    words(pen, (1000, 1020), f"ring open by {max(-turned, 0):.0f}°: {state}", 30)
+    words(pen, (1880, 1020), f"pull {pull(turned) if run.rows['locked'][i] else 0:.0f} N", 30, anchor="ra")
+    words(pen, (48, 1020), "J6, the wrist, the tool under its plate, the holder's posts, the switch and the wires are left out", 22, SOFT)
     words(pen, (1880, 44), {1.0: "as fast as it goes"}.get(f["slower"], f"{f['slower']:.0f} times slower"), 30, SOFT, "ra")
     sheet.save(OUT / "film" / way_ / f"{n:04d}.png", compress_level=1)
 
@@ -747,7 +769,7 @@ def _cached():
 
 @lru_cache
 def _run(way_):
-    return Run(way_)
+    return Run(way_, FILMED)
 
 
 @lru_cache

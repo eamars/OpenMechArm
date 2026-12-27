@@ -29,7 +29,7 @@ OUT = L.OUT / "what-if"
 CHIP = (0.93, 0.13, 0.55)
 LEVEL = 6.2                                         # mm over J6's output: across the ring, and across the lever of the switch under it
 GRAIN = 0.3
-BESIDE = 2.95                                       # mm further out than the screws' middle: here the ring is cut along the slot for their necks, just beside it
+BESIDE = L.BESIDE
 HEAD_AT = D.MOUNT_STUDS[0]
 
 
@@ -332,7 +332,7 @@ def frames():
     first = json.loads((L.SCENE / "scene.json").read_text(encoding="utf-8"))["blocks"]
     mine = [*(f"{n}, slot" for n in ("flange", "ring", "tool", "holder")), *(f"{n}, across" for n in ("flange", "ring", "switch", "lever")), "holder, no studs", "holder, no studs, cut", "holder, no studs, slot",
             "chip 0", "chip 180", "things", "grain", "springs 1.3 broken", "springs 1.3 broken, cut", "another tool", "another tool, cut", "posts", "wrist"]
-    files = {**{n: f"../scene/{f}" for n, f in first.items()}, **{n: f"{n.replace(', ', '-').replace(' ', '-')}.step" for n in mine}}
+    files = {**{n: f"../scene/{f}" for n, f in first.items() if not n.startswith("bridge") and not n.endswith(", close")}, **{n: f"{n.replace(', ', '-').replace(' ', '-')}.step" for n in mine}}
     views = {v: {"folder": v.replace(", ", "-").replace(" ", "-"), "angle": angle(v), "size": list(SIZE), "without": []} for v in VIEWS}
     out, got = [], moments()
     for name, case in CASES.items():

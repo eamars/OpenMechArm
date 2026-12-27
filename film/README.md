@@ -18,10 +18,10 @@ Fusion is taken first, as [`AGENTS.md`](../AGENTS.md) says, and given back every
 
 ## The lock of a tool, seen close
 
-The pictures of [`tool-change.md`](../docs/tool-change.md) and two films, putting a tool back and taking it, are made the same way by [`lock.py`](lock.py), from the lock's own parts, whole and cut open:
+The pictures of [`tool-change.md`](../docs/tool-change.md) and two films, putting a tool back and taking it, are made the same way by [`lock.py`](lock.py), from the lock's own parts, whole and cut open. The page's pictures are of the hotend's holder, the films of the touch probe's, and the films show the ring with one of its heads close by as well:
 
 1. `python film/lock.py run`, then `python film/lock.py scene`.
-2. In Fusion `use("out/software/lock/scene")`, then `new`, `bring`, `shots` until none are left, `close`. Nearly 1,900 pictures take three and a half minutes; `shots(0, 18)` takes only what the page's own pictures need, in seconds.
+2. In Fusion `use("out/software/lock/scene")`, then `new`, `bring`, `shots` until none are left, `close`. Nearly 3,000 pictures take five minutes; `shots(0, 18)` takes only what the page's own pictures need, in seconds.
 3. `python film/lock.py pictures` and `python film/lock.py films`.
 
 The page's what-ifs, one picture each, come from [`what_if.py`](what_if.py). [`what_if_cases.py`](what_if_cases.py) is the list: what is wrong, the moment that is shown, and the words beside it.
