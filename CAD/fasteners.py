@@ -122,7 +122,7 @@ def listed():
         if p["screws"]:
             yield "M3", 10, "cap", "any", p["screws"], "the printed skin", p["name"]
     for s in tomllib.loads((skin / "seats.toml").read_text(encoding="utf-8"))["seat"]:
-        yield ("M3", 6, "cap", "any", 1, "light pieces into the skin", s["name"]) if s["of"] == "light" else ("M3", 10, "cap", "any", 2, "the shoulder's fan into the skin", s["name"])
+        yield ("M3", 6, "cap", "any", 1, "light pieces into the skin", s["name"]) if s["of"] == "light" else ("M3", 10, "cap", "any", 2, "a fan into the skin", s["name"])
     held = defaultdict(int)
     for thing, _, size, sold, head, _, _, _, _, first in mount_screws():
         held[size, sold, head, thing.split(",")[0] + (" (first value)" if first else ""), thing] += 1

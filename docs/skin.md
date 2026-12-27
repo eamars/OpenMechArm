@@ -67,7 +67,7 @@
 - **Room for what stands in its way:** a bulge over the head of the stop's screw, open downwards, and on the open side the lower edge goes round the camera yoke and the cameras' wires.
 - **Lights:** two pieces on each side, askew, with the 12 mm for each plug. Thick wires, bracket and motor set where they lie: the nearest wire passes a plug's room by 1.6 mm.
 - **Fan: fitted from the start,** in the back wall beside the T board, blowing on the shoulder's motor, the warmest place of the arm. It hangs on the T board's own fan plug. The air leaves through slots in both sides beside the motor's front, and below.
-- **Cables:** four eyes for ties, on the lights' way from the T board over the top to the other side.
+- **Cables:** three eyes for ties: two over the top, for the cable between the lights on both sides, and one for the small plug in the fan's wires.
 - **Printed** standing on its back wall, without support.
 
 | | PHU20, as drawn | PHU25 |
@@ -92,7 +92,7 @@
 - **Marks:** no two pieces lie in line. The one on the main face lies 20° askew, the one on the slanted face 15°.
 - **Fan** near the elbow, over the T board, behind four slots. The air runs along the bar and leaves through four slots in the lower side, near the shoulder.
 - **Fitted from the start.** While 2 kg are held in the gripper stretched out for good it takes the elbow's motor from 46 degrees over the room to 31, and the T board beside it from 75 °C to 64 ([the sum](accuracy.md#heat)). It does little for the shoulder's motor, which has its own.
-- **Cables:** five eyes for ties, on the lights' way round from the T board.
+- **Cables:** six eyes for ties, five on the lights' way round from the T board and one at the small plug in the fan's wires.
 - **Printed:** band, frame, cap and drum lying flat. The faceted body stands on its shoulder end, 204 mm high; 3 to 4 cm² need support.
 
 With a PHU25 the bar's round end and with it cap, band and frame grow at the shoulder. How they are held stays.
@@ -111,8 +111,8 @@ With a PHU25 the bar's round end and with it cap, band and frame grow at the sho
 - **What keeps a part from turning on a single screw:** each light piece lies along a ledge, as in the upper arm. The frame's lower half has one foot, and its rail lies along the metal's edge, 0.4 mm from it, until front and rim tie the two halves together.
 - **Off,** the elbow bent by 30°: the deep shell outwards, the front to the other side, the rim's halves 115 mm back along the arm past the elbow and then to the side, as a post of the base stands further back, then the frame up and down.
 - **The frame goes round what lies there:** above over the wrist camera's plug, with a web down to its feet outside the plug's thin wires; below over the earth wire.
-- **Lights:** one piece on top, one below, one on each of the two slanted faces: four lights from above, from below and from outside. Those on top and below sit near the wrist: further back the board's edge would catch them as the shell comes off. **Fan** in the middle of the deep shell, over the board, behind four slots; the air leaves through four slots below, at the elbow.
-- **Weight:** for forearm and wrist 0.1 kg was left before the elbow's motor has no reserve. The 16 g, light pieces, cables and a fan come out of it.
+- **Lights:** one piece on top, one below, one on each of the two slanted faces: four lights from above, from below and from outside. Those on top and below sit near the wrist: further back the board's edge would catch them as the shell comes off. **Fan** in the middle of the deep shell, over the board, behind four slots; the air leaves through four slots below, at the elbow. It is fitted, and an eye in the back wall holds the small plug in its wires.
+- **Weight:** with skin, light pieces, cables and fan in it the elbow's motor needs 26.8 of its 27 N·m at full stretch with 2 kg. So forearm and wrist may still gain about 0.1 kg.
 - **Printed:** deep shell and front lying on their large faces, without support. The front's slanted edges are 47° steep for it, so they are narrower than before. The rim stands on its ring, with a little support along its two straight ends; the frame lies on its outer side, with about 6 cm² of support for each half.
 
 ## Wrist
@@ -166,7 +166,8 @@ M3, 8 mm deep; in wrist bracket 2 right through its 9 mm. Places in millimetres,
 - **The wrist, as it is drawn now:** nothing touched at rest, nor with J4, J5 and J6 turned. In the same poses the skin takes away 7 to 9 in 1,000, as it did before: mostly the cap at the shoulder's bracket, at J2's motor and at the bench. Each piece was moved off in steps of 2 mm.
 - **The shoulder, as it is drawn now:** nothing touched at rest, nor with J1 and J2 turned. In the same poses the skin and the lights in it take away 4 to 5 in 1,000, where it was 4 before: where the wires at J5's back come to it. It was moved off in steps of 2 mm, with a fan and the lights in it. Lights and fan sit in their seats, 1.2 mm or more from anything else, and the room for the lights' plugs is free.
 - **Every new thread** has solid metal all round it, 1.8 mm at the thinnest, and a straight free way for screw and key past all that is fitted. A second reader measured all of them anew.
-- **Every screw** has the skin under its head and at least 3.5 mm of its thread in metal, in an insert or in plastic: 61 of the skin, 16 of the light pieces, 2 of the fan. The skin's own check looks at each.
-- **The light pieces and the fan stand in the arm's model,** as their boards are drawn, where the skin's drawing puts their seats (`CAD/skin/seats.toml`). Nothing comes against them at rest, nor with one joint turned at a time.
+- **Eyes and electrics:** each eye for a tie is whole, and light pieces, fans and sensors lie inside with all their plugs and wires. The skin's own check looks at both.
+- **Every screw** has the skin under its head and at least 3.5 mm of its thread in metal, in an insert or in plastic: 61 of the skin, 16 of the light pieces, 6 of the fans. The skin's own check looks at each.
+- **The light pieces and the fans stand in the arm's model,** as their boards are drawn, where the skin's drawing puts their seats (`CAD/skin/seats.toml`). Nothing comes against them at rest, nor with one joint turned at a time.
 - **Strength:** bent with ADR-008's threads and these cut in, the two wrist brackets and the forearm stay 5.3, 3.4 and 8.9 times stronger than needed; two is asked. The shoulder's bracket was not bent.
 - **How warm it gets under it:** [reckoned](accuracy.md#heat), with every section's air and the boards in it. The boards stay under 70 °C while printing, nothing is measured.

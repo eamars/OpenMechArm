@@ -6,7 +6,7 @@ arm's model in Fusion.
 
 The look follows the owner's reference picture: closed bodies with a few large flat faces, round at the joints, one dark groove where
 two bodies meet. Nothing here carries load (docs/mechanics.md, "The skin"). How it is held, split, printed and cooled: docs/skin.md.
-The base has all of that; the other sections have their shape only.
+docs/skin.md also says which section has lights and a fan.
 
 The upper arm's skin, from the bar outwards:
   band      white, round the bar's edge, in one unbroken line
@@ -374,8 +374,9 @@ def body_lights():
 
 
 def body_ties():
-    """Eyes for the lights' cables, each near a plug: from the T board at the elbow round over the upper side, the slanted face and the main one to the lower side."""
-    return [side_wall(212.0, 120.0, 1), side_wall(113.0, 105.0, 1), main_wall(185.0, 212.0), main_wall(118.0, 180.0), side_wall(113.0, 106.0, -1)]
+    """Eyes for the lights' cables, each near a plug: from the T board at the elbow round over the upper side, the slanted face and the main one to the lower side. The last holds the plug in the
+    fan's wires, between the light piece on the main face and the slanted face below."""
+    return [side_wall(212.0, 120.0, 1), side_wall(113.0, 105.0, 1), main_wall(185.0, 212.0), main_wall(118.0, 180.0), side_wall(113.0, 106.0, -1), main_wall(172.0, 174.0)]
 
 
 def drum():
@@ -502,7 +503,8 @@ def fore_fan():
 
 
 def fore_ties():
-    return [fore_slanted(*q) for q in F_EYES]
+    """The eyes for the lights' cables, and one in the back wall for the plug in the fan's wires."""
+    return [fore_slanted(*q) for q in F_EYES] + [Wall([402.5, F_BACK, 198.6], [0.0, -1.0, 0.0], [-1.0, 0.0, 0.0])]
 
 
 def fore_back():
@@ -901,7 +903,8 @@ H_FAN = (-25.0, 165.0)                          # the fan's middle in the back w
 H_SLOTS = (8.0, {0.0: [159.4, 165.0, 170.6], 180.0: [159.4, 165.0]}, 8.0)       # the way out for the air, in both sides beside the motor's front: y of their middle, z of each, half their length
 H_LIGHTS = [(0.0, 172.8, -18.0, -22.0), (28.0, None, -20.5, 13.0), (152.0, None, -21.5, -10.0), (180.0, 176.0, -18.0, 25.0)]     # light pieces: which wall, by its direction about the shoulder's
                                                 # axis; z on the two upright ones; y of its middle; degrees it lies askew, as the marks are not to stand in rows
-H_EYES = [(0.0, 144.0, -34.0), (68.0, None, -52.0), (112.0, None, -52.0), (180.0, 187.0, -47.0)]         # eyes for the lights' cables, from the T board over the top to the other side
+H_EYES = [(68.0, None, -52.0, -6.5), (112.0, None, -52.0, 6.5), (180.0, 187.0, -47.0, 0.0)]     # eyes for ties: two for the lights' cable over the top, beside the way in to the upper screws, one for
+                                                # the plug in the fan's wires. Which wall, z, y, and how far to the side in the wall
 
 
 def shoulder_ear(r, back, front):
@@ -945,7 +948,10 @@ def shoulder_fan():
 
 
 def shoulder_ties():
-    return [shoulder_wall(*q) for q in H_EYES]
+    walls = [(shoulder_wall(*q), aside) for *q, aside in H_EYES]
+    for w, aside in walls:
+        w.at = pf.add(w.at, w.along, aside)
+    return [w for w, _ in walls]
 
 
 def shoulder_block(by, front, low):
@@ -1119,6 +1125,10 @@ class Wall:
         beyond(eye, (a, pf.add(a, self.along, 10.0), self.point(0.0, low, far)), self.point(0.0, 1.0, near))
         s.cut_solid(eye)
 
+    def eye(self):
+        """What of an eye has to be there for a tie to hold on to: its bar and, at both ends, what carries it."""
+        return [self.slab((-1.2, 1.2), *q) for q in (((-4.0, 3.5), (WALL + 4.0, WALL + 5.7)), ((-4.3, -3.6), (WALL + .3, WALL + 5.0)), ((2.6, 3.7), (WALL + .3, WALL + 5.0)))]
+
 
 def base_wall(angle, z):
     """A place on one of the base's eight sides. Both its pieces are printed upside down."""
@@ -1151,6 +1161,13 @@ def base_foot(s, angle, along, far):
     s.cut_cyl(at(far, 0.0, z - 1.0), at(far, 0.0, z + 3.7), HOLE)
     s.cut_slab(at(far, 0.0, z + 3.7), e, t, HOLE, HOLE, 0.2)                # it is printed over the gap between the ribs, upside down: two layers of bridges, crosswise
     s.cut_slab(at(far, 0.0, z + 3.9), e, t, HOLE, 6.8, 0.2)
+
+
+def base_ties():
+    walls = [(base_wall(angle, z), along) for angle, along, z in G_TIES]
+    for w, along in walls:
+        w.at = pf.add(w.at, w.along, along)
+    return [w for w, _ in walls]
 
 
 def base_pieces():
@@ -1195,9 +1212,7 @@ def base_pieces():
         for z in G_LIGHTS:
             base_wall(angle, z).light(front)
     base_wall(90, G_FAN).fan(front)
-    for angle, along, z in G_TIES:
-        w = base_wall(angle, z)
-        w.at = pf.add(w.at, w.along, along)
+    for w in base_ties():
         w.tie(front)
 
     # the cover's screws: from behind, 4 mm of the cover under each head, then the front's lug with its insert. The upper lugs hang from the top, the lower ones have the slope
@@ -1260,12 +1275,12 @@ def seats():
     for section, on, those in (("base", "bench", [(w, w.along, turn) for w, turn in zip(base, (1, -1, -1, 1))]), ("shoulder", "J1", [(w, w.up, turn) for w, turn in zip(facets, (-1, 1, -1, 1))]),
                                ("upper arm", "J2", [(sides[i], sides[i].up, turn) for i, turn in ((1, 1), (2, 1), (3, -1), (0, 1))]), ("forearm", "J3", [(back[i], back[i].along, -1) for i in (2, 0, 1, 3)])):
         out += [(f"light {i}, {section}", "light", on, wall.point(0.0, 0.0, deep), [turn * v for v in way], wall.out) for i, (wall, way, turn) in enumerate(those, 1)]
-    fan = shoulder_fan()
-    return out + [("fan, shoulder", "fan", "J1", fan.point(0.0, 0.0, WALL + FAN[1]), fan.along, fan.out)]
+    return out + [(f"fan, {section}", "fan", on, wall.point(0.0, 0.0, WALL + FAN[1]), wall.along, wall.out)
+                  for section, on, wall in (("shoulder", "J1", shoulder_fan()), ("upper arm", "J2", main_wall(*U_FAN)), ("forearm", "J3", fore_fan()))]
 
 
 def seat_screws():
-    """What holds the light pieces and the fan in their shells: (its name, the point under its head, the way it goes in, how long). Under each of the fan's lies a wide washer, 0.8 thick: the heads
+    """What holds the light pieces and the fans in their shells: (its name, the point under its head, the way it goes in, how long). Under each of a fan's lies a wide washer, 0.8 thick: the heads
     alone do not reach over its edge."""
     out = []
     for name, of, _, at, x, z in seats():
@@ -1275,7 +1290,7 @@ def seat_screws():
 
 def seats_text():
     row = lambda v: "[" + ", ".join(f"{x + 0.0:.4f}" for x in v) + "]"
-    return "# Written by python CAD/trials/trials.py draw, from skin_fusion.py: where the light pieces and the fan sit in the skin. arm/bought.toml says what they are.\n" \
+    return "# Written by python CAD/trials/trials.py draw, from skin_fusion.py: where the light pieces and the fans sit in the skin. arm/bought.toml says what they are.\n" \
            "# origin = the middle of its back, x = the way its long side runs, z = the way it looks, out of the skin; in the arm's own frame\n" + "".join(
         f'\n[[seat]]\nname = "{n}"\nof = "{of}"\non = "{on}"\norigin = {row(at)}\nx = {row(x)}\nz = {row(z)}\n' for n, of, on, at, x, z in seats())
 

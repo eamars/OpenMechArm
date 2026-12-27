@@ -7,6 +7,8 @@ Run:  python CAD/skin/try_skin.py                    (two minutes)
   still     what sits on the same link as a piece: nothing cuts into it, nor into the room a plug's wires need to turn away; 1.5 mm of air to our own boards;
             what gets hot keeps its distance
   screws    each has the skin under its head and 3.5 mm of its thread in metal, in an insert's seat or in plastic, before its end; the light pieces' and the fan's too
+  eyes      each eye for a cable tie is whole: a tie holds on to it
+  inside    the light pieces, fans and sensors with their plugs and wires lie in the skin, not on its outside, which nothing else here would notice
   turning   what a joint turns past a piece: 1.5 mm of air through the whole travel. One joint turns, the others stay in the zero pose (the elbow with
             the upper arm upright, as in CAD/travel.py). Each step is as long as the room that is left allows, so nothing slips through between two angles
 
@@ -24,6 +26,7 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 
+import mujoco
 import numpy as np
 from OCP.Bnd import Bnd_Box
 from OCP.BRep import BRep_Builder
@@ -35,6 +38,7 @@ from OCP.TopoDS import TopoDS_Compound
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / p) for p in ("", "trials")]
 import looked  # noqa: E402
+import meshes  # noqa: E402
 import outside  # noqa: E402
 import room  # noqa: E402
 import solids  # noqa: E402
@@ -45,6 +49,8 @@ CUTS = room.CUTS            # mm³: less is a touch
 ROUNDING = .01              # mm: a gap drawn as 1.5 is one
 FINE = 1.0                  # mm that anything moves between two looks where the room is nearly used up: a corner between them is at most 0.1 mm nearer
 COARSE = 5.0                # degrees between two looks where it is too near already
+IN_IT = ("light ", "fan", "temperature sensor", "wires, lights", "wires, fan", "wires, sensors")
+OPEN = .33                  # of all directions. From inside at most .23 are open, at the shoulder's edge over the gap to the base; from a wall's outside .45 or more
 # what stands on the bench where only the arm's outer end comes, in poses with several joints turned: the bare metal can meet it as well
 SIMULATED = (*travel.ON_THE_BENCH, *(f"holder of the {tool}" for tool in room.tool_change.HOLDERS["at"]))
 FITTINGS = [f for f in solids.bought_items.FITTINGS if "boards" in f]
@@ -300,6 +306,59 @@ def holds(section):
     return wrong, len(all_), count
 
 
+def eyes():
+    """The eyes for cable ties of which something is cut away: list of sentences, and how many there are."""
+    of, wrong, many = outside.kf, [], 0
+    for section, walls in (("base", of.base_ties()), ("shoulder", of.shoulder_ties()), ("upper arm", of.body_ties()), ("forearm", of.fore_ties())):
+        shells = [s for n, (_, s) in pieces().items() if n.startswith(f"skin, {section}")]
+        for w in walls:
+            many += 1
+            there = [max(solids.volume(BRepAlgoAPI_Common(s, part.shape()).Shape()) for s in shells) / solids.volume(part.shape()) for part in w.eye()]
+            if min(there) < .95:
+                wrong.append(f"skin, {section}: of the eye for a tie at {place(w.at)} only {min(there):.0%} of its bar or of what carries it is there")
+    return wrong, many
+
+
+@lru_cache
+def scene():
+    """All of the skin and the metal in the zero pose, as MuJoCo has them: its model and its data."""
+    mesh, geom = [], []
+    for i, solid in enumerate([s for _, s in pieces().values()] + list(solids.parts().values())):
+        v, f = np.unique(meshes.triangles(solid, .2, .4).reshape(-1, 3).round(3), axis=0, return_inverse=True)
+        f = f.reshape(-1, 3)
+        f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
+        mesh.append(f'<mesh name="m{i}" inertia="shell" vertex="{" ".join(f"{x:.3f}" for x in v.ravel())}" face="{" ".join(map(str, f.ravel()))}"/>')
+        geom.append(f'<geom type="mesh" mesh="m{i}"/>')
+    model = mujoco.MjModel.from_xml_string(f'<mujoco><asset>{"".join(mesh)}</asset><worldbody>{"".join(geom)}</worldbody></mujoco>')
+    data = mujoco.MjData(model)
+    mujoco.mj_forward(model, data)
+    return model, data
+
+
+def open_at(points):
+    """For each of these points, [(x, y, z)] in the arm's zero pose, the share of all directions in which neither skin nor metal is in the way, 0 to 1. What lies in the skin stays under OPEN."""
+    model, data = scene()
+    i = np.arange(300) + .5                             # directions evenly all round
+    down, round_ = 1 - 2 * i / len(i), math.pi * (1 + 5 ** .5) * i
+    ways = np.stack([np.cos(round_) * np.sqrt(1 - down ** 2), np.sin(round_) * np.sqrt(1 - down ** 2), down], 1)
+    hit = np.zeros(1, np.int32)
+    return [sum(mujoco.mj_ray(model, data, np.array(p, float), w, None, 1, -1, hit) < 0 for w in ways) / len(ways) for p in points]
+
+
+def inside():
+    """The skin's own electrics that can be seen from too many directions: list of sentences, and how many were looked at."""
+    wrong, many = [], 0
+    for s in solids.bought_items.shapes({"boards"}):
+        if not s["name"].startswith(IN_IT):
+            continue
+        many += 1
+        at = [a + (b - a) * t for a, b in zip(s["points"], s["points"][1:]) for t in (0, .33, .67, 1)] if s["kind"] == "wire" else [s["at"] if "at" in s else sum(s["ends"]) / 2]
+        open_, k = max((v, k) for k, v in enumerate(open_at(at)))
+        if open_ > OPEN:
+            wrong.append(f"{s['name']} lies outside the skin at {place(at[k])}: {open_:.0%} of all directions are open")
+    return wrong, many
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     words, bad = sys.argv[1:], 0
@@ -311,6 +370,7 @@ def main() -> int:
         sits = {n: pool.submit(still, n) for n in listed}
         turns = {(n, j): pool.submit(turning, (n, j)) for j in numbers for n in listed}
         screws = {k: pool.submit(holds, k) for k in ([*outside.kf.SECTIONS, "seats"] if not words else [])}
+        whole = [(pool.submit(eyes), "eyes for cable ties", "whole"), (pool.submit(inside), "light pieces, fans, sensors, their plugs and wires", "inside the skin")] if not words else []
         for n in listed:
             bench = {m for m in SIMULATED if pieces()[n][0] and any(w.startswith(m) for w in looked.things()) and not any(w.startswith(m) for w in without)}
             but = without | {f"{m}*": "on the bench, for the simulator" for m in bench}
@@ -336,6 +396,12 @@ def main() -> int:
         print(f"  {'FAIL' if loose else 'pass'}  {sum(n for _, n, _ in found)} screws of the skin, its light pieces and its fan" + ("" if loose else ": each has its seat and bites"))
         for n, w in loose:
             print(f"        FAIL  {n}: {w}")
+    for job, what, good in whole:
+        out, many = job.result()
+        bad += len(out)
+        print(f"  {'FAIL' if out else 'pass'}  {many} {what}" + ("" if out else f": all {good}"))
+        for w in out:
+            print(f"        FAIL  {w}")
     print("Verdict:", f"FAIL, {bad}" if bad else "pass")
     return 1 if bad else 0
 

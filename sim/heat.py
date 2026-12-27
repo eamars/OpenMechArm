@@ -1,6 +1,6 @@
 """How warm the arm gets, and whether it needs a fan: the sums and figures of docs/accuracy.md.
 
-Run:  python sim/heat.py            prints the sums; writes two pictures in out/   (about a minute)
+Run:  python sim/heat.py            prints the sums; writes two pictures in out/   (some five minutes)
 
 The arm as thirteen lumps, each at one temperature: the six joints and the seven groups of metal between them. Heat is made
 in the joints, on the boards and at the hotend. It leaves three ways: from a joint into the metal that holds its ring, from

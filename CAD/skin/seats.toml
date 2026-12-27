@@ -1,4 +1,4 @@
-# Written by python CAD/trials/trials.py draw, from skin_fusion.py: where the light pieces and the fan sit in the skin. arm/bought.toml says what they are.
+# Written by python CAD/trials/trials.py draw, from skin_fusion.py: where the light pieces and the fans sit in the skin. arm/bought.toml says what they are.
 # origin = the middle of its back, x = the way its long side runs, z = the way it looks, out of the skin; in the arm's own frame
 
 [[seat]]
@@ -135,4 +135,20 @@ of = "fan"
 on = "J1"
 origin = [-25.0000, -63.1000, 165.0000]
 x = [1.0000, 0.0000, 0.0000]
+z = [0.0000, -1.0000, 0.0000]
+
+[[seat]]
+name = "fan, upper arm"
+of = "fan"
+on = "J2"
+origin = [220.1859, 124.0716, 188.0000]
+x = [0.0000, 0.0000, -1.0000]
+z = [0.0678, 0.9977, 0.0000]
+
+[[seat]]
+name = "fan, forearm"
+of = "fan"
+on = "J3"
+origin = [352.0000, -39.0000, 192.0000]
+x = [0.0000, 0.0000, 1.0000]
 z = [0.0000, -1.0000, 0.0000]
