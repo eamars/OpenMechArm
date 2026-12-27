@@ -7,6 +7,11 @@ in the joints, on the boards and at the hotend. It leaves three ways: from a joi
 a joint through its bearing and gear into the metal on its output, and from every surface into the room's air, by the air
 rising along it and by radiation. Solved for the temperatures at which what comes in equals what leaves.
 
+With the printed skin on (class Skinned) each of its six sections adds two lumps, the air inside and the skin itself. How much
+of each part looks at skin, at other parts and at the room is measured on the drawn parts. The boards and light pieces are then
+put into that air one by one. A second reader's own sum came within 4 degrees; it shares the film formula and the watts with this
+one, so that does not prove those.
+
 Almost nothing here is measured. Each figure taken is in ASSUMED below with a kind and an unkind value beside it, and
 every result is given for all three sets. What the makers give: the joints' rated torques, sizes and weights
 (arm/joints.toml), and that a joint's housing may be 60 degrees warmer than the air around it (EYOU's sheets).
@@ -16,6 +21,7 @@ from __future__ import annotations
 
 import math
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -35,7 +41,7 @@ JOINT_HEAT = 600.0          # J/kg.K: a joint is steel, copper and aluminium mix
 
 # what is taken, as (expected, kind, unkind)
 ASSUMED = {
-    "copper":   (1.0, 0.7, 2.0),          # times the winding loss assumed at rated torque: 40, 40, 30 and 10 W
+    "motor":    (0.85, 0.90, 0.80),       # efficiency of the joint's inner motor at its own rating (assumed, usual for the size); all it loses there is taken as the winding's. See copper()
     "idle":     (5.0, 4.0, 7.0),          # W each joint's electronics take while enabled (assumed)
     "brake":    (0.5, 0.0, 1.0),          # times 8 W (big joints) and 3 W (wrist) to hold a brake open. Not given by EYOU
     "contact":  (2000.0, 4000.0, 1000.0), # W/m2.K where a joint's ring is screwed onto bare machined aluminium
@@ -43,14 +49,24 @@ ASSUMED = {
     "open":     (0.70, 0.85, 0.55),       # share of a metal lump's outside that the room's air reaches
     "shine":    (0.10, 0.15, 0.05),       # how well bare machined aluminium radiates (1 = black). Anodised: about 0.85
     "plume":    (20.0, 10.0, 30.0),       # K: how much warmer the air is where the wrist works over a 100 degree plate
+    # under the skin
+    "fan":      (11.0, 15.0, 8.0),        # W/m2.K a small fan gives over a whole joint: its jet meets the back, along the sides the air only creeps
+    "flow":     (6e-4, 7.5e-4, 4e-4),     # m3/s the fan moves through its slots
+    "fresh":    (0.7, 0.9, 0.4),          # share of the jet that comes straight from the room
+    "slots":    (0.05, 0.15, 0.0),        # W/K the air slots carry off without a fan
+    "back":     (0.3, 0.5, 0.1),          # W/K more at the base, whose skin is open at the rear, 126 x 58 mm
+    "pockets":  (0.3, 0.5, 0.1),          # share of the faces that look at their own part or a neighbour and still give heat to the air
+    "still":    (0.8, 1.0, 0.6),          # times what rising air carries off in the narrow room under a skin
+    "watts":    (1.0, 0.7, 1.3),          # times what the boards make (electronics' sums from the parts' currents)
+    "wires":    (0.020, 0.032, 0.0),      # W/K that the four 16 AWG wires of the trunk carry off a board into the air round them (electronics: 0.026 lying free; bundled, less)
 }
-COPPER = [40.0, 40.0, 30.0, 10.0, 10.0, 10.0]
+MOTOR = {"PHU20H-90-101": (0.85, 267.0), "PHU17H-80-101": (0.6, 251.0), "PHU14H-70-101": (0.25, 105.0)}         # N.m, W: the motor inside, for good (EYOU's spec sheet v1.15)
+RATIO = 101.0
 BRAKE = [8.0, 8.0, 8.0, 3.0, 3.0, 3.0]
 THROUGH = [0.5, 0.5, 0.4, 0.2, 0.2, 0.2]
 DARK = 0.85                 # the joints' black housings and a printed skin
 COVER_WALL = 0.17 / 0.002   # W/m2.K through 2 mm of ABS
 SIZE = 0.1                  # m: the height the rising air is reckoned over
-FAN = 20.0                  # W/m2.K where a small fan blows over a joint's housing (assumed: 15 to 25 for a few m/s)
 
 # the metal between the joints: (name, the drawn parts in it, the joint whose ring it holds, the joint whose output it sits on)
 METAL = [("base", ("base plate", "base top", "base post 1", "base post 2", "base post 3", "base post 4"), "J1", None),
@@ -63,7 +79,18 @@ METAL = [("base", ("base plate", "base top", "base post 1", "base post 2", "base
 OVER_THE_PLATE = ("wrist bracket 1", "wrist bracket 2", "tool flange", "J5", "J6")
 LONG = {"upper arm": 300.0, "forearm": 232.0}      # mm between the joints' axes, for how much a bar grows
 
+# the skin's sections: (name, the link its pieces ride on, the joint in it, the metal in it)
+SECTIONS = [("base", "bench", "J1", "base"), ("shoulder", "J1", "J2", "shoulder bracket"), ("upper arm", "J2", "J3", "upper arm"), ("forearm", "J3", "J4", "forearm"),
+            ("wrist, first half", "J4", "J5", "wrist bracket 1"), ("wrist, second half", "J5", "J6", "wrist bracket 2")]
+FITTED = ("shoulder", "upper arm", "forearm")      # the sections with a fan. The base has a seat for one
+# our boards in them: section: (name, one face m2, its short side m, W in ordinary work, W at the most for good). The control board stands beside the base's skin, in the room
+BOARDS = {"base": ("T board", .034 * .050, .034, 1.1, 1.5), "shoulder": ("T board", .034 * .050, .034, 1.3, 1.5), "upper arm": ("T board", .034 * .050, .034, 1.1, 1.5), "forearm": ("forearm board", .0093, .080, 1.8, 2.7)}
+LIGHT, LIGHTS = (.057 * .010, .010, .3), 4          # a light piece: one face, its short side, W at the most; so many in each section that has a board
+CONVERTER = (4.0, 10.0)     # W it loses for good, into the forearm: with the gripper on it (assumed), and while a hotend takes 60 to 80 (its maker's curve; 20 W for the minutes in which that heats up)
+BOARD_AIM, BOARD_LIMIT = 70.0, 85.0         # degrees C
 
+
+@lru_cache
 def outsides():
     """Each metal lump's outside in m2 (the skin stretched round it, so pockets and holes do not count) and its weight in kg."""
     from scipy.spatial import ConvexHull
@@ -81,33 +108,111 @@ def outsides():
     return out
 
 
-def torques(q, tool_kg):
-    """What each joint holds, N.m, standing still in pose q with tool_kg at the payload's place."""
+def looks(samples=300):
+    """Straight out from points all over it, what each part sees first. For metal and motors: m2 that look at (the skin, the room, other parts); for each section's skin: m2 that look outwards."""
+    import tomllib
+    import mill
+    import solids
+    rng = np.random.default_rng(1)
+    corners = lambda shape: mill.triangles(shape).reshape(-1, 3, 3)
+    skins = {}
+    for p in tomllib.loads((REPO / "CAD" / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]:
+        skins.setdefault(p["on"], []).append(corners(solids.step(solids.CAD / f"{p['step']}.step")))
+    skins, drawn = {k: np.concatenate(v) for k, v in skins.items()}, solids.parts()
+    own = {name: np.concatenate([corners(drawn[d]) for d in names]) for name, names, _, _ in METAL if name != "tool flange"}
+    own |= {n: np.concatenate([corners(s) for s in solids.joint_shapes(j)["body"]]) for n, j in solids.joints().items()}
+    skin, rest = np.concatenate(list(skins.values())), np.concatenate(list(own.values()))
+
+    def first(o, d, t):
+        """How far from o along d the nearest of the triangles is."""
+        a, e1, e2 = t[:, 0], t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]
+        best = np.full(len(o), np.inf)
+        for i in range(len(o)):
+            p = np.cross(d[i], e2)
+            det = np.einsum("ij,ij->i", e1, p)
+            with np.errstate(divide="ignore", invalid="ignore"):
+                s = o[i] - a
+                u, q = np.einsum("ij,ij->i", s, p) / det, np.cross(s, e1)
+                v, w = q @ d[i] / det, np.einsum("ij,ij->i", e2, q) / det
+                hit = (u >= 0) & (v >= 0) & (u + v <= 1) & (w > .05)
+            if hit.any():
+                best[i] = w[hit].min()
+        return best
+
+    def seen(t):
+        n = np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+        area = np.linalg.norm(n, axis=1) / 2
+        t, n, area = t[area > 0], n[area > 0], area[area > 0]
+        k, r = rng.choice(len(t), samples, p=area / area.sum()), rng.random((samples, 2))
+        r[r.sum(1) > 1] = 1 - r[r.sum(1) > 1]
+        o, d = t[k, 0] + r[:, :1] * (t[k, 1] - t[k, 0]) + r[:, 1:] * (t[k, 2] - t[k, 0]), n[k] / (2 * area[k])[:, None]
+        return o, d, first(o, d, skin), first(o, d, rest), area.sum() * 1e-6
+
+    out = {}
+    for name, t in own.items():
+        o, d, s, m, area = seen(t)
+        free = np.isinf(s) & np.isinf(m) & ~((name == "base") & (d[:, 2] < -.5) & (o[:, 2] < 6))        # the base plate's underside lies on the bench
+        out[name] = tuple(area * float(x.mean()) for x in (s < m, free, m < s))
+    for on, t in skins.items():
+        _, _, s, m, area = seen(t)
+        out[f"skin on {on}"] = area * float((np.isinf(s) & np.isinf(m)).mean())
+    return out
+
+
+@lru_cache
+def sheets():
+    """The six joints with their makers' figures."""
+    import sizing
+    return sizing.load(REPO / "arm" / "arm.toml", REPO / "arm" / "joints.toml")[1]
+
+
+def torques(q, tool_kg, gripped=False):
+    """What each joint holds, N.m, standing still in pose q with tool_kg at the payload's place, or between the gripper's fingers with the gripper on."""
     import mujoco
     import model as arm_model
     import sizing
     arm, joints, _ = sizing.load(REPO / "arm" / "arm.toml", REPO / "arm" / "joints.toml")
-    out = np.array(arm["payload"]["centre"]) - np.array(arm["tool_face"]["centre"])
-    xml = arm_model.build_xml(f'<geom name="payload" type="sphere" size="0.03" pos="0 0 {out[0] / 1000}" mass="{tool_kg}"/>', fitted=arm_model.bought.AS_DRAWN).replace('gravcomp="1"', 'gravcomp="0"')
+    out, fitted = (np.array(arm["payload"]["centre"]) - np.array(arm["tool_face"]["centre"]))[0], set(arm_model.bought.AS_DRAWN)
+    if gripped:
+        fitted |= {"gripper"}
+        out = np.mean([s["at"][0] for s in arm_model.bought.shapes(fitted) if s["name"] in ("gripper, finger +", "gripper, finger -")]) - arm["tool_face"]["centre"][0]
+    xml = arm_model.build_xml(f'<geom name="payload" type="sphere" size="0.03" pos="0 0 {out / 1000}" mass="{tool_kg}"/>', fitted=fitted).replace('gravcomp="1"', 'gravcomp="0"')
     m = mujoco.MjModel.from_xml_string(xml)
     d = mujoco.MjData(m)
     dynamics.pose(m, d, q)
     return np.abs(d.qfrc_inverse.copy()), joints
 
 
+def rising(rise, size=SIZE):
+    """W/m2.K that the air carries off as it rises along a surface `rise` K warmer than it."""
+    return 1.42 * (max(abs(rise), 0.5) / size) ** 0.25
+
+
+def shining(shine, mean):
+    """W/m2.K by radiation, at a mean temperature of so many degrees C."""
+    return 4.0 * shine * SIGMA * (mean + 273.15) ** 3
+
+
 def film(rise, shine, mean):
     """W/m2.K from a surface `rise` K warmer than its air: the air rising along it, and radiation."""
-    return 1.42 * (max(rise, 0.5) / SIZE) ** 0.25 + 4.0 * shine * SIGMA * (mean + 273.15) ** 3
+    return rising(rise) + shining(shine, mean)
+
+
+def copper(joint, torque, efficiency):
+    """W lost in a joint's winding while it holds `torque`: what the motor inside loses at its own rating, times the square of how much of its rated torque it gives. Reckoned from
+    the maker's rating with an assumed efficiency, and without the gear's friction. A joint on the bench tells its own current, resistance and torque per ampere (0x2008, 0x2013, 0x2015).
+    Not in it: standing still, one of the three windings may take up to twice its share, so its warmest spot is warmer than a turning motor's; the housing is as warm as given here."""
+    rated, watts = MOTOR[joint["model"]]
+    return (torque / RATIO / rated) ** 2 * watts * (1 / efficiency - 1)
 
 
 class Arm:
-    def __init__(self, which=0, covers=False, anodised=False, fan=(), **changed):
+    def __init__(self, which=0, anodised=False, **changed):
         self.a = {k: v[which] for k, v in ASSUMED.items()} | changed
-        self.covers, self.fan = covers, fan
         if anodised:
             self.a["shine"] = DARK
         self.skin = outsides()
-        _, self.joints = torques(np.zeros(6), 0.0)
+        self.joints = sheets()
         self.names = [j["name"] for j in self.joints] + [m[0] for m in METAL]
         n = len(self.names)
         self.links = np.zeros((n, n))
@@ -133,13 +238,7 @@ class Arm:
             return h * area * (math.tanh(fin) / fin)
         s = self.joints[self.names.index(name)]["spec"]
         body = (math.pi * s["body_d"] * s["body_len"] + math.pi / 4 * s["body_d"] ** 2) * 1e-6
-        if name in self.fan:
-            return (FAN + 4.0 * DARK * SIGMA * (mean + 273.15) ** 3) * body
-        inside = film(rise, DARK, mean) * body
-        if not self.covers:
-            return inside
-        cover = 1.6 * body
-        return 1.0 / (1.0 / inside + 1.0 / (COVER_WALL * cover) + 1.0 / (film(rise / 2, DARK, mean) * cover))
+        return film(rise, DARK, mean) * body
 
     def air(self, plate):
         return np.array([self.a["plume"] if plate and n in OVER_THE_PLATE else 0.0 for n in self.names])
@@ -147,7 +246,7 @@ class Arm:
     def made(self, held, extra):
         heat = np.zeros(len(self.names))
         for i, j in enumerate(self.joints):
-            heat[i] = COPPER[i] * self.a["copper"] * (held[i] / j["spec"]["rated_torque"]) ** 2 + self.a["idle"] + BRAKE[i] * self.a["brake"]
+            heat[i] = copper(j, held[i], self.a["motor"]) + self.a["idle"] + BRAKE[i] * self.a["brake"]
         for name, watts in extra.items():
             heat[self.names.index(name)] += watts
         return heat
@@ -177,14 +276,104 @@ class Arm:
         return np.array(times), np.array(rows)
 
 
+class Skinned(Arm):
+    """The arm with its skin on, and with a fan in the sections named."""
+
+    def __init__(self, seen, which=0, fans=FITTED, **changed):
+        super().__init__(which, **changed)
+        self.seen, self.fans = seen, fans
+
+    def settled(self, heat, plate=False, most=False):
+        """What each lump, each section's air and skin, and each board settles at: joints, metal, air and skin above the room, the boards in degrees C."""
+        a, n, around = self.a, len(self.names), self.air(plate)
+        size, t = n + 2 * len(SECTIONS), None
+        t, made = np.full(size, 20.0), np.concatenate([heat, np.zeros(2 * len(SECTIONS))])
+        for i, (s, *_) in enumerate(SECTIONS):
+            if s in BOARDS:
+                made[n + 2 * i] += (BOARDS[s][4 if most else 3] + LIGHTS * LIGHT[2]) * a["watts"]
+            made[n + 2 * i] += 0.5 if s in self.fans else 0.0       # its own
+        for _ in until("the heat under the skin has settled", 400):
+            k, q = np.zeros((size, size)), made.copy()
+            k[:n, :n] = np.diag(self.links.sum(axis=1)) - self.links
+
+            def between(i, j, g):
+                k[i, i] += g
+                k[j, j] += g
+                k[i, j] -= g
+                k[j, i] -= g
+
+            def away(i, g, to):
+                k[i, i] += g
+                q[i] += g * to
+
+            flange = self.names.index("tool flange")
+            away(flange, self.to_air("tool flange", t[flange] - around[flange], ROOM + t[flange]), around[flange])
+            for i, (s, on, joint, metal) in enumerate(SECTIONS):
+                j, m, air, skin, blown = self.names.index(joint), self.names.index(metal), n + 2 * i, n + 2 * i + 1, s in self.fans
+                spec, room = self.joints[j]["spec"], around[m]
+                body, rises = (math.pi * spec["body_d"] * spec["body_len"] + math.pi / 4 * spec["body_d"] ** 2) * 1e-6, lambda rise: a["still"] * rising(rise)
+                if blown:           # part of the jet is air from the room; all that it takes up ends in the section's air
+                    g = a["fan"] * body
+                    k[j, j] += g
+                    k[j, air] -= g * (1 - a["fresh"])
+                    k[air, j] -= g
+                    k[air, air] += g * (1 - a["fresh"])
+                else:
+                    between(j, air, rises(t[j] - t[air]) * body)
+                between(j, skin, shining(0.75, ROOM + (t[j] + t[skin]) / 2) * self.seen[joint][0])
+                to_skin, to_room, to_parts = self.seen[metal]
+                under = to_skin / (to_skin + to_room)
+                stirred = 0.6 * a["fan"] if blown else rises(t[m] - t[air])
+                between(m, air, max(stirred, rises(t[m] - t[air])) * (to_skin + a["pockets"] * to_parts * under))
+                between(m, skin, shining(a["shine"], ROOM + (t[m] + t[skin]) / 2) * to_skin)
+                away(m, film(t[m] - room, a["shine"], ROOM + t[m]) * (to_room + a["pockets"] * to_parts * (1 - under)), room)
+                wall = self.seen[f"skin on {on}"]
+                between(air, skin, max(0.5 * a["fan"] if blown else 0.0, rises(t[air] - t[skin])) * wall)
+                away(skin, wall / (1 / film(t[skin] - room, DARK, ROOM + t[skin]) + 1 / COVER_WALL), room)
+                away(air, a["slots"] + (a["back"] if s == "base" else 0.0) + (1.15 * 1007 * a["flow"] if blown else 0.0), room)
+            new = np.linalg.solve(k, q)
+            if np.abs(new - t).max() < 0.01:
+                break
+            t = 0.5 * t + 0.5 * new
+        self.left_over = float(k.sum(axis=0) @ new - q.sum())           # W made and not given to the room: nought, or the sum is wrong
+        out = dict(zip(self.names, new)) | {f"air, {s}": new[n + 2 * i] for i, (s, *_) in enumerate(SECTIONS)} | {f"skin, {s}": new[n + 2 * i + 1] for i, (s, *_) in enumerate(SECTIONS)}
+        for s, (name, face, short, usual, high) in BOARDS.items():
+            out[f"{name}, {s}"] = ROOM + self.board((high if most else usual), face, short, s, out, a["wires"])
+            out[f"light piece, {s}"] = ROOM + self.board(LIGHT[2], LIGHT[0], LIGHT[1], s, out, 0.0)
+        return out
+
+    def board(self, watts, face, short, s, around, wires):
+        """How far above the room a board in this section's air gets. Both faces give to the air; one shines at the skin, the other at what is behind it, taken as warm as the air."""
+        air, skin, rise = around[f"air, {s}"], around[f"skin, {s}"], 40.0
+        for _ in range(200):
+            blown = 0.5 * self.a["fan"] if s in self.fans else 0.0
+            taken = max(rising(rise - air, short) * self.a["still"], blown) * 2 * face + wires + shining(0.5, ROOM + (rise + air) / 2) * face
+            shone = shining(DARK, ROOM + (rise + skin) / 2) * face
+            rise = 0.5 * rise + 0.5 * (watts * self.a["watts"] + taken * air + shone * skin) / (taken + shone)
+        return rise
+
+
+def spread(seen, held, extra, plate, most, fans):
+    """What is expected, and how far it may be off upwards and downwards: each assumption by itself at its unkind and its kind value, the differences added as squares."""
+    def one(**changed):
+        arm = Skinned(seen, 0, fans, **changed)
+        return arm.settled(arm.made(held, extra), plate, most)
+    middle, off = one(), []
+    for w in (2, 1):
+        far = [one(**{k: v[w]}) for k, v in ASSUMED.items()]
+        off.append({n: math.sqrt(sum(max((f[n] - middle[n]) * (1 if w == 2 else -1), 0.0) ** 2 for f in far)) for n in middle})
+    return middle, *off
+
+
 def jobs():
     hold, _ = torques(np.zeros(6), 2.0)
+    grip, _ = torques(np.zeros(6), 2.0, gripped=True)
     work, _ = torques(dynamics.work_pose(), 0.45)
     carry, _ = torques(dynamics.work_pose(), 2.0)
-    boards = {"base": 8.0, "forearm": 2.0}                                  # the control board, and the boards' own needs (assumed)
-    return {"holding 2 kg stretched, for good": (hold, boards, False),
-            "holding 2 kg in the working pose": (carry, boards, False),
-            "printing over a 100 degree plate": (work, boards | {"forearm": 6.0, "tool flange": 3.0}, True)}   # converter loss, heat up the hotend's mount (assumed)
+    return {"holding 2 kg stretched, for good": (hold, {"forearm": CONVERTER[0]}, False),
+            "holding 2 kg in the gripper stretched, for good": (grip, {"forearm": CONVERTER[0]}, False),
+            "holding 2 kg in the working pose": (carry, {"forearm": CONVERTER[0]}, False),
+            "printing over a 100 degree plate": (work, {"forearm": CONVERTER[1], "tool flange": 3.0}, True)}      # up the hotend's mount: assumed
 
 
 def figures(results, arm, heat, plate):
@@ -248,8 +437,7 @@ def main() -> int:
     for name, (area, weight) in skin.items():
         print(f"  {name:<18}{area * 1e4:6.0f} cm2 {weight:6.2f} kg {arms[0].to_air(name, 20.0, ROOM + 20.0):5.2f} W/K")
     print("A joint's own housing to the air, 20 degrees warmer: " + ", ".join(
-        f"{n} {Arm(0, covers=c, fan=f).to_air(n, 20.0, ROOM + 20.0):.2f} W/K {label}" for n in ("J2", "J5")
-        for label, c, f in (("bare", False, ()), ("under a printed skin", True, ()), ("with a fan", False, ("J2", "J5")))))
+        f"{n} {arms[0].to_air(n, 20.0, ROOM + 20.0):.2f} W/K" for n in ("J2", "J5")))
     print(f"Into the metal that holds its ring: J2 {arms[0].links[arms[0].names.index('shoulder bracket'), 1]:.1f} W/K, J5 {arms[0].links[arms[0].names.index('wrist bracket 1'), 4]:.1f} W/K")
 
     results = {}
@@ -272,9 +460,8 @@ def main() -> int:
 
     job = "holding 2 kg stretched, for good"
     held, extra, plate = jobs()[job]
-    print(f"\nWhat would change it ({job}; J2's housing over the room, expected / unkind):")
-    for label, kw in (("as drawn: no skin, bare metal, no fan", {}), ("under a printed skin", dict(covers=True)), ("under a printed skin, a fan on J2", dict(covers=True, fan=("J2",))), ("the metal anodised black", dict(anodised=True)),
-                      ("a fan on J2", dict(fan=("J2",))), ("a fan on J2 and the metal anodised", dict(fan=("J2",), anodised=True)),
+    print(f"\nWhat would change it ({job}, no skin; J2's housing over the room, expected / every assumption unkind):")
+    for label, kw in (("no skin, bare metal", {}), ("the metal anodised black", dict(anodised=True)),
                       ("the joint on a paste or pad instead of dry metal (contact x 3)", None)):
         row = []
         for w in (0, 2):
@@ -308,6 +495,26 @@ def main() -> int:
         r = rows[:, arm.names.index(n)]
         print(f"  {n:<12} {r[np.searchsorted(times, 30)]:4.1f} after 30 min, {r[np.searchsorted(times, 92)]:4.1f} after 92 min, {r[-1]:4.1f} after 4 hours"
               + (f"; the bar grows {r[np.searchsorted(times, 92)] * ALUMINIUM['grows'] * LONG[n]:.3f} mm in the print's 92 minutes" if n in LONG else ""))
+
+    seen = looks()
+    print("\nWhat looks at what, cm2 (at the skin / at the room / at other parts); a skin: what looks outwards")
+    for n, v in seen.items():
+        print(f"  {n:<18}" + (" / ".join(f"{x * 1e4:4.0f}" for x in v) if isinstance(v, tuple) else f"{v * 1e4:4.0f}"))
+    boards = [f"{BOARDS[s][0]}, {s}" for s in BOARDS] + [f"light piece, {s}" for s in BOARDS]
+    show = [j["name"] for j in arms[0].joints] + ["upper arm", "forearm"] + [f"air, {s}" for s, *_ in SECTIONS] + boards
+    sets = (("no fan", ()), ("shoulder only", ("shoulder",)), ("as fitted", FITTED), ("and in the base", ("base",) + FITTED))
+    for job, (held, extra, plate) in jobs().items():
+        most = "for good" in job
+        print(f"\nUnder the skin: {job}, boards {'at their most' if most else 'in ordinary work'}. Joints, metal and air over the room, boards in degrees C; in brackets how far off upwards and downwards")
+        print(f"  {'':<26}" + "".join(f"{label:>30}" for label, _ in sets))
+        rows = [spread(seen, held, extra, plate, most, fans) for _, fans in sets]
+        for n in show:
+            print(f"  {n:<26}" + "".join(f"{f'{e[n]:.0f} (+{up[n]:.0f} -{down[n]:.0f})':>30}" for e, up, down in rows))
+        arm = Skinned(seen)
+        arm.settled(arm.made(held, extra), plate, most)
+        print(f"  heat that got lost in the sum: {arm.left_over:.2f} W")
+    print("\nThe brakes hold the pose stretched, the motors rest: " + ", ".join(f"{n} {v:.0f}" for n, v in Skinned(seen, brake=0.0).settled(Skinned(seen, brake=0.0).made(np.zeros(6), {}), False, True).items() if n in ["J2", *boards[:4]]))
+    print(f"The control board, beside the base's skin, in the room: {ROOM + 3.0 / (film(17.0, DARK, 35.0) * 2 * .075 * .120):.0f} C in ordinary work")
     return 0
 
 

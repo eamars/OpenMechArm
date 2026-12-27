@@ -24,7 +24,7 @@
 
 - **Screws:** M3 x 10 throughout. 4 mm of plastic under the head and 6 mm in the metal; plastic to plastic into a heat-set insert where it comes off often.
 - **Light piece:** a small board with two lights, [drawn](../Hardware/boards/light-piece/README.md). It goes in from inside, one M3 in its middle, each light behind a 6 mm hole. A clip in the skin holds its cable within 30 mm of each plug, as these plugs have no latch.
-- **Fan:** one size for all, 25 x 25 x 10 mm, 5 V, held by two M3 x 10 beside it, a wide washer under each head, which reaches over its edge. **The skin gets the seats only; no fan is bought** until a board's sensor asks for one. The shoulder is the exception: its motor needs one from the start.
+- **Fan:** one size for all, 25 x 25 x 10 mm, 5 V, held by two M3 x 10 beside it, a wide washer under each head, which reaches over its edge. **Shoulder, upper arm and forearm have theirs from the start,** the base and the wrist a seat for one: [what each does](accuracy.md#heat). A small plug in each fan's wires lets the shell come off with it.
 - **Air:** in through slots in the wall before the fan's seat, out through slots on the other side. They are 3 mm wide, with or without a fan, so no finger gets in. None is in a face that looks up over the work, where powder could fall in. How well this cools without a fan is not summed yet.
 - **Printing:** ABS on the X2D, wall 2 mm. Four pieces need a little support or a steeper wall; it says so at each.
 
@@ -66,7 +66,7 @@
 |---|---|---|
 | Shell | its shape stays | 10 mm higher and about 20 wider: the motor is Ø110 instead of Ø90, its axis at 201 mm |
 | Threads | as listed below | the same three, further out with the motor's ring |
-| Motor's housing over the room, 2 kg held stretched out for good; 60 °C are allowed | 55 °C with the load on the flange, **66 with the gripper: too warm** without a fan, or without handing the hold to the brakes | 38 and 43 °C |
+| Motor's housing over the room, 2 kg held stretched out for good; 60 °C are allowed | 33 °C with the load on the flange, 37 with the gripper; each may be 11 to 13 warmer | some 4 to 6 less |
 
 ## Upper arm
 
@@ -83,7 +83,7 @@
 - **Each light piece hangs on one screw and lies along a ledge,** 48 mm of its 57 mm length: whichever way the screw turns it, one of its ends meets the ledge after about half a degree. No other piece of base or upper arm hangs on a single screw.
 - **Marks:** no two pieces lie in line. The one on the main face lies 20° askew, the one on the slanted face 15°.
 - **Fan** near the elbow, over the T board, behind four slots. The air runs along the bar and leaves through four slots in the lower side, near the shoulder.
-- **It cools the elbow and the bar, not the shoulder's motor.** With 2 kg in the gripper held stretched out for good, by the sum of [`accuracy.md`](accuracy.md#heat): the elbow's housing 38 °C over the room and not 44, the shoulder's 64 and not 66, where 60 are allowed. A fan on the shoulder's motor itself brings that to 46. So the shoulder's motor gets a fan of its own from the start.
+- **Fitted from the start.** While 2 kg are held in the gripper stretched out for good it takes the elbow's motor from 46 degrees over the room to 31, and the T board beside it from 75 °C to 64 ([the sum](accuracy.md#heat)). It does little for the shoulder's motor, which has its own.
 - **Cables:** five eyes for ties, on the lights' way round from the T board.
 - **Printed:** band, frame, cap and drum lying flat. The faceted body stands on its shoulder end, 204 mm high; 3 to 4 cm² need support.
 
@@ -161,4 +161,4 @@ M3, 8 mm deep; in wrist bracket 2 right through its 9 mm. Places in millimetres,
 - **Every screw** has the skin under its head and at least 3.5 mm of its thread in metal, in an insert or in plastic: 61 of the skin, 16 of the light pieces, 2 of the fan. The skin's own check looks at each.
 - **The light pieces and the fan stand in the arm's model,** as their boards are drawn, where the skin's drawing puts their seats (`CAD/skin/seats.toml`). Nothing comes against them at rest, nor with one joint turned at a time.
 - **Strength:** bent with ADR-008's threads and these cut in, the two wrist brackets and the forearm stay 5.3, 3.4 and 8.9 times stronger than needed; two is asked. The shoulder's bracket was not bent.
-- **Not yet:** how warm it gets under the skin, now that all five are drawn.
+- **How warm it gets under it:** [reckoned](accuracy.md#heat), with every section's air and the boards in it. The boards stay under 70 °C while printing, nothing is measured.

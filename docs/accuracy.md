@@ -38,15 +38,29 @@ Everything else stays in the general class (ISO 2768-m). That keeps risk and pri
 
 ## Heat
 
-- **One fan from the start, on the shoulder's motor.** EYOU allows a housing 60 degrees over the air round it. Holding 2 kg stretched out for good, that motor is the one that comes near it:
+**All of it is reckoned, nothing measured** (`python sim/heat.py`, five minutes), for a room of 25 °C. In brackets how much warmer it may turn out: each assumption taken at its bad end, one at a time, and the differences added as squares. A warmer room adds its degrees.
 
-  | Shoulder's motor over the room, expected | Bare | Under the skin | Under the skin, with its fan |
-  |---|---|---|---|
-  | The load on the flange | 46 | 55 | 38 |
-  | The same load in the gripper, further out | 55 | **66, too warm** | 46 |
+- **Three fans from the start: in the shoulder, the upper arm and the forearm.** Under the printed skin the heat stays in. The aim for our boards is 70 °C at most; their weakest parts stand 85. A joint's housing may be 60 degrees over the air round it (EYOU).
 
-- **With every assumption unkind** it passes 60 even with the fan, at 74 and 91, and the elbow's reaches 64 and 67 under a skin. At work both hold much less: in the working pose the shoulder's comes to 28 bare. A long hold can still be handed to the brakes; the fan does not count on that.
-- **The other sections keep a fan's place in the skin, without a fan,** until a board's sensor asks for one.
+  | | No fan | Three fans |
+  |---|---|---|
+  | **Shoulder's motor,** degrees over the room, 2 kg held stretched out for good: on the flange | 53 (+18) | 33 (+11) |
+  | The same in the gripper, further out | 58 (+20) | 37 (+13) |
+  | **Boards while printing,** °C: shoulder | 76 (+14) | 60 (+13) |
+  | upper arm | 67 (+11) | 56 (+11) |
+  | forearm | 66 (+8) | 48 (+5) |
+  | base | 56 (+11) | 54 (+11) |
+  | **Boards while 2 kg are held** in the gripper, stretched out for good, °C: shoulder | 89 (+18) | 68 (+14) |
+  | upper arm | 78 (+14) | 64 (+13) |
+  | forearm | 69 (+9) | 51 (+6) |
+  | base | 65 (+14) | 62 (+14) |
+
+- **The base keeps its fan's seat, without a fan.** One there would take 2 degrees off its board. The control board stands beside that skin, in the room, at 40 °C.
+- **A long hold belongs to the brakes.** Then the shoulder's motor is 12 degrees over the room, and its board comes to 59 °C.
+- **Least certain: what the motors lose in their windings while they hold.** EYOU gives no figure. It is reckoned from the rating of the motor inside each joint, at an assumed efficiency of 85 %: 16 W for a PHU20 at 50 N·m, 10 to 23 for 90 to 80 %. The first joint
+  on the bench tells its winding's resistance itself (0x2013). And a motor that stands still may heat one of its three windings twice as much as the others: the housing stays as given here, the winding's warmest spot is warmer.
+- **An older sum said 38 and 46 for the shoulder's motor with its fan.** It was near only because two faults cancelled: it let the metal give its heat straight into the room, where the skin covers three quarters or more of what is open from shoulder to forearm, and it took 40 W for the winding. It knew no boards.
+- **How far the check goes:** a second reader found faults in the first version of this sum and made one of their own, which comes within 4 degrees. Both use the same formula for rising air and the same watts for the boards.
 - **Heat spoils a print more than it endangers a joint.** A 300 mm bar grows 0.007 mm for each degree. With a temperature sensor on each bar the controller corrects the two lengths.
   Without it, the arm stands enabled for two hours before a print that has to be true.
 - **Printed parts at the wrist are of the ABS family, not PLA.** Over a 100 °C plate the tool flange may pass 80 °C.

@@ -41,15 +41,16 @@ Sums and simulation; nothing is measured.
 | The same with all the weight the skin may add | 53 N·m, **107 %**, and 87 % of the average allowed | 63 and 40 % |
 | The motor inside, of its own rated torque: to hold that, and to lift it slowly | 62 and 89 % | 33 and 47 % |
 | **Warmth,** housing over the room, 60 °C allowed | | |
-| Working pose, 2 kg, for good, no skin | 28 °C | 22 |
-| Stretched, 2 kg on the flange, for good, under a skin | 55 °C, or 116 if all goes badly | 38, or 73 |
-| Stretched, gripper, 2 kg part and skin | **66 °C** | 43 |
+| Stretched, 2 kg on the flange, for good, under the skin with its three fans | 33 °C, or 44 if things go badly | 28 |
+| Stretched, gripper with 2 kg, the same | 37 °C, or 50 | 30 |
+| The gripper's case without any fan | 58 °C, or 78 | 48 |
 | **What the stretched arm may still gain,** 2 kg on the flange: on the upper arm, or on the forearm | | |
 | until the rated torque | 3.4 or 1.2 kg | 26 or 9 kg |
-| until 60 °C under a skin | 2.7 or 1.0 kg | 21 or 7 kg |
 
-- **The warmth is the least certain.** EYOU does not say what a winding loses. Taken: 40 W for the PHU20 and 55 W for the PHU25, each at the joint's rated torque.
-- **With the PHU20 a long stretched hold would go onto the brakes.** The housing is then only 13 °C over the room, without a skin.
+- **Warmth no longer speaks for the PHU25.** These are the figures of the corrected sum ([`accuracy.md`](../../accuracy.md#heat)). The older one had 55 and 66 °C for the PHU20 under a skin and 38 and 43 for the PHU25: it took 40 W for the PHU20's winding, where the maker's rating of the motor inside gives some 16.
+  The PHU25 is reckoned here with its own motor in a housing no larger than the PHU20's, so it is a little cooler still.
+- **What speaks for it is the torque:** the lines above on what the stretched arm holds stand as they are.
+- **A long stretched hold goes onto the brakes all the same,** as the shoulder's own board likes it better: 59 °C and not 68.
 - **On the forearm the elbow ends the growth long before the shoulder:** it leaves 0.1 kg for forearm and wrist ([`mechanics.md`](../../mechanics.md)). A PHU25 does not change that.
 
 ## What the jobs feel of it otherwise
