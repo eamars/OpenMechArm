@@ -14,6 +14,7 @@
 static struct {
     present_t present, seems;               // as it counts; and as it was read last
     int tool, seems_tool;                   // the same for which of our tools it is
+    int probe;                              // which of them is a probe that is on, from when it was known until its ring was seen open
     int given;                              // the tool that the 24 V were given to
     int32_t reads;                          // the reading that counts, mV
     unsigned same, beside;                  // ms it has seemed so; and has not read the tool that has the 24 V
@@ -35,7 +36,7 @@ static struct {
 
 void forearm_start(uint32_t number) {
     memset(&now, 0, sizeof now);
-    now.tool = now.seems_tool = NO_TOOL;
+    now.tool = now.seems_tool = now.probe = NO_TOOL;
     now.given = NOT_KNOWN;
     now.asked = true;                       // it does not know what was before: the leader has to say "off" before an "on" of its counts
     lines_start(2);
@@ -106,13 +107,19 @@ static void look_at_the_wire(uint32_t ms, int32_t reads) {
         tool = reads_as(k, reads) ? k : tool;
     }
     present_t seems = reads < PRESENT_METAL ? PRESENT_IS_METAL : reads > PRESENT_NONE ? PRESENT_IS_NONE : reads > PRESENT_OPEN ? PRESENT_IS_LOOSE : PRESENT_IS_SHUT;
+    bool touching = touches(ms, reads, seems);
+    if (seems == PRESENT_IS_SHUT && now.probe != NO_TOOL && tool != now.probe) {     // no tool changes while its ring is shut: it is the probe's own contact that reads so
+        seems = PRESENT_IS_WORN;
+        tool = now.probe;
+    }
     now.same = seems == now.seems && tool == now.seems_tool ? now.same + 1 : 0;
     now.seems = seems;
     now.seems_tool = tool;
     bool comes = tool != NO_TOOL || (seems == PRESENT_IS_SHUT && now.tool == NO_TOOL);
-    if (!touches(ms, reads, seems) && now.same >= (comes ? PRESENT_KNOWN_MS : PRESENT_SETTLES_MS)) {
+    if (!touching && now.same >= (comes ? PRESENT_KNOWN_MS : PRESENT_SETTLES_MS)) {
         now.present = seems;
         now.tool = tool;
+        now.probe = seems == PRESENT_IS_LOOSE || seems == PRESENT_IS_NONE ? NO_TOOL : tool != NO_TOOL && OUR_TOOL[tool].touch_high >= 0 ? tool : now.probe;
         now.reads = reads;
         now.read = true;
     }
@@ -129,7 +136,7 @@ static void look_at_the_ring(void) {
         now.opened = true;
         now.doubt = false;
     }
-    bool there = now.present == PRESENT_IS_SHUT || now.present == PRESENT_IS_TOUCHES;
+    bool there = now.present == PRESENT_IS_SHUT || now.present == PRESENT_IS_TOUCHES || now.present == PRESENT_IS_WORN;
     if (now.read && (there || now.present == PRESENT_IS_NONE)) {
         now.doubt = now.doubt || (!now.opened && now.last == (there ? NOBODY : A_TOOL));
         now.last = there ? A_TOOL : NOBODY;

@@ -25,6 +25,7 @@ from workers import side_by_side
 import job as jobs  # noqa: E402  (control_board.py knows the way to Software/)
 
 TIP = (0.0, 0.0, 60.0)
+TEXT_TOOLS = {t["name"]: t for t in TEXT["tool"]}
 said = []
 
 
@@ -197,6 +198,38 @@ def job_waits_for_its_tool():
     by_hand(arm, board.own.mount, "hotend")
     arm.clock.run(0.3)
     say(knows and board.link.locked is None, "a ring that was open once more has to be felt anew")
+
+
+def worn_contact():
+    """The probe's contact lies in the wire that tells which tool is on: as it ages, the wire reads what others do."""
+    arm, board = up("touch probe")
+    mount = board.own.mount
+
+    def ages(kilohms):
+        """The contact stands where others have a solder bridge, in a way beside the resistor that every tool has."""
+        clean, every = (TEXT_TOOLS["touch probe"][k] for k in ("ohms", "touch_ohms"))
+        way = 1 / (1 / clean - 1 / every) + 1000 * kilohms
+        mount.itself = way * every / (way + every)
+        mount._sees()
+        arm.clock.run(0.3)
+        return is_on(board), f"{mount.reads / 1000:.2f} V"
+    arm.clock.run(0.3)
+    for kilohms, want in ((3, "on"), (10, "worn"), (20, "worn")):
+        now, reads = ages(kilohms)
+        ways = [board.plan_for(name, TIP) for name in TEXT_TOOLS]
+        say(now == (want, "touch probe") and ways == [want == "on" and name == "touch probe" for name in TEXT_TOOLS] and not board.ask("tool power", [1]) and not mount.power,
+            f"{kilohms} kOhm in the contact of a probe that is on, {reads}: {board.link.tool_words}")
+    now, reads = ages(0)
+    mount.touching = True
+    arm.clock.run(0.3)
+    felt = is_on(board)
+    mount.touching = False
+    arm.clock.run(0.3)
+    say(now == felt == is_on(board) == ("on", "touch probe"), f"its contact is well again, {reads}: it is the probe, also while it touches and after")
+    ages(10)
+    by_hand(arm, mount, "gripper")
+    arm.clock.run(0.3)
+    say(is_on(board) == ("off", "gripper"), f"the worn probe is taken off and the gripper put on: {board.link.tool_words}")
 
 
 # ---- while the arm works
@@ -515,7 +548,7 @@ def put_on_during_a_try():
     say(len(hit) == 1 and left_off and good, f"a tool is put on in the very millisecond of a try: the circuit is not taken for broken, the 24 V stays off until its ring was opened once and it is asked for{'' if good else ': ' + board.link.tool_words}")
 
 
-CHECKS = (put_on_by_hand, wrong_tools, creeps_past, ring_switch_sticks, job_waits_for_its_tool, job_does_not_trust_a_switch_out_of_place, comes_loose, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, asked_at_once, an_old_wish, the_circuit_breaks, tries_the_circuit, put_on_during_a_try)
+CHECKS = (put_on_by_hand, wrong_tools, worn_contact, creeps_past, ring_switch_sticks, job_waits_for_its_tool, job_does_not_trust_a_switch_out_of_place, comes_loose, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, asked_at_once, an_old_wish, the_circuit_breaks, tries_the_circuit, put_on_during_a_try)
 
 
 def found(k):

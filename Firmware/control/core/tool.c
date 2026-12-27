@@ -23,7 +23,7 @@ void tool_start(void) {
 }
 
 static bool is_shut(const at_the_tool_said_t *at) {
-    return at->present == PRESENT_IS_SHUT || at->present == PRESENT_IS_TOUCHES;
+    return at->present == PRESENT_IS_SHUT || at->present == PRESENT_IS_TOUCHES || at->present == PRESENT_IS_WORN;
 }
 
 static tool_t looks(const at_the_tool_said_t *at) {
@@ -36,13 +36,13 @@ static tool_t looks(const at_the_tool_said_t *at) {
         return at->present == PRESENT_IS_DOUBT ? TOOL_DOUBT : at->present == PRESENT_IS_LOOSE ? TOOL_LOOSE : at->present == PRESENT_IS_METAL ? TOOL_METAL : TOOL_NONE;
     }
     for (int k = 0; k < TOOLS; k++) {
-        bool touches = at->present == PRESENT_IS_TOUCHES;
-        if (touches ? OUR_TOOL[k].touch_high > 0 : at->reads >= OUR_TOOL[k].low && at->reads <= OUR_TOOL[k].high) {
+        bool touches = at->present == PRESENT_IS_TOUCHES, worn = at->present == PRESENT_IS_WORN;
+        if (touches || worn ? OUR_TOOL[k].touch_high > 0 : at->reads >= OUR_TOOL[k].low && at->reads <= OUR_TOOL[k].high) {
             tool.kind = OUR_TOOL[k].kind;
             tool.touches = touches;
             now.speaks = OUR_TOOL[k].speaks;
             if (!now.speaks) {
-                return TOOL_ON;
+                return worn ? TOOL_WORN : TOOL_ON;
             }
             if (at->power != POWER_ON) {
                 return at->power == POWER_COMING ? TOOL_COMING : TOOL_OFF;

@@ -258,7 +258,7 @@ class Change(Steps):
 
     # ---- the change
     def _whole(self):
-        if self.state in ("unseen", "loose", "metal", "doubt", "stranger", "other") or self.link.tool["power"] == "unsafe":
+        if self.state in ("unseen", "loose", "metal", "doubt", "stranger", "worn", "other") or self.link.tool["power"] == "unsafe":
             raise Stuck(self.link.tool_words)
         if self.name and self.name == self.wants:               # a change that was cut off may have left it so: at its holder, or without power. Or somebody has put it on by hand
             yield from self._power(self.name)
