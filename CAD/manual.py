@@ -295,7 +295,7 @@ def seen(name):
 
 def mark(steps):
     """Changes with what the pictures of some steps show."""
-    return hashlib.md5(repr([(p["name"], seen(p["name"])) for p in steps if "see" in p["step"]]).encode()).hexdigest()
+    return hashlib.md5(repr([(p["name"], seen(p["name"]), *([steady([x for c in harness.strand(p["number"])[1] for w in c["wires"] for x in w], 1)] if "strand" in p["step"] else [])) for p in steps if "see" in p["step"]]).encode()).hexdigest()
 
 
 # ---------------------------------------------------------------- the page
@@ -677,7 +677,7 @@ def told(p):
     held = [x for x in p["lines"] if x.get("held")]
     for where in dict.fromkeys(x["held"] for x in held):
         these = [x for x in held if x["held"] == where]
-        out += [""] * bool(out) + [f"{where if len(held) == len(p['lines']) else 'Held here with the rest'}, {len(these)} cables:", "", *(f"- **{x['title']}**, {harness.harness()[x['names'][0]]['signal']}, {harness.harness()[x['names'][0]]['drawn']}" for x in these)]
+        out += [""] * bool(out) + [f"{where if len(held) == len(p['lines']) else 'Held here with the rest'}, {len(these)} cables:", "", *(f"{f'{k}.' if where in p['step'].get('groove', {}) else '-'} **{x['title']}**{', with it ' + ' and '.join(x['names'][1:]) if x['title'] == x['names'][0] and x['names'][1:] else ''}, {harness.harness()[x['names'][0]]['signal']}, {harness.harness()[x['names'][0]]['drawn']}" for k, x in enumerate(these, 1))]
     for x in p["lines"]:
         if x["laid"] and not x.get("held"):
             c = harness.harness()[x["names"][0]]
@@ -688,6 +688,64 @@ def told(p):
         out += ["", "Plugged in now, laid before:", ""]
         out += [f"- **{x['title']}** into {there(e)}; its other end is at {o['said']}." for e, x, o in into]
     return out
+
+
+def strand_name(p):
+    return f"{p['name'].split('-')[0]}-strand.png"
+
+
+def strand_picture(p, to):
+    """The wires that go through a joint together, flat on the bench at their true lengths: a row for each cable, the two holds and the joint's bore between them."""
+    import manual_annotate as ma
+    from PIL import Image, ImageDraw
+    gap, its = harness.strand(p["number"])
+    here = [c for c in its if c["step"] == p["number"]]                      # the others come from further away and only pass
+    ROW, MM, LEFT, TOP = 92, 2.0, 60, 170
+    x0 = LEFT + 150 + MM * max(a for c in here for _, a, _ in c["wires"])
+    x1, high = x0 + MM * gap, TOP + ROW * len(its)
+    img = Image.new("RGB", (1920 * 2, (high + 80) * 2), ma.BG)
+    d, big, small, ink, pale = ImageDraw.Draw(img), ma.font(27 * 2), ma.font(23 * 2), (45, 48, 52), (110, 112, 118)
+    put = lambda x, y, text, font=small, fill=ink, anchor="lm": d.text((2 * x, 2 * y), text, font=font, fill=fill, anchor=anchor)
+    mid, lanes = (TOP + high) / 2 - ROW / 2, [w for c in its for w in c["wires"]]
+    pitch = 9.0
+    d.rectangle((2 * (x0 + 40), 2 * (mid - pitch * len(lanes) / 2 - 16), 2 * (x1 - 40), 2 * (mid + pitch * len(lanes) / 2 + 16)), fill=(226, 228, 232))
+    put((x0 + x1) / 2, mid - pitch * len(lanes) / 2 - 36, f"{p['step']['through']}'s bore", fill=pale, anchor="mm")
+    k, five = 0, lambda mm: f"{5 * round(mm / 5)}"
+    def both(c, k):
+        """How far the wires of a cable go on: one figure, or with two wires apart, one for each colour."""
+        far, colours = [five(w[k]) for w in c["wires"]], harness.harness()[c["name"]]["colours"]
+        return f"{far[0]} mm" if len(set(far)) == 1 else ", ".join(f"{colour} {mm} mm" for colour, mm in zip(colours, far))
+    for i, c in enumerate(its):
+        cable, y = harness.harness()[c["name"]], TOP + ROW * i
+        colour = harness.SHADE[cable["drawn"]]
+        for j, (thick, before, after) in enumerate(c["wires"]):
+            own, lane = y + 12 * (j - (len(c["wires"]) - 1) / 2), mid + pitch * (k - (len(lanes) - 1) / 2)
+            a, b = max(x0 - MM * before, LEFT), x1 + MM * after
+            way = [(a, own), (max(a, x0 - 70), own), (x0 - 12, lane), (x1 + 12, lane), (min(b, x1 + 70), own), (b, own)]
+            for wide, fill in ((3.2 * thick + 3, ink), (3.2 * thick, colour)):
+                d.line([(2 * q[0], 2 * q[1]) for q in way], fill=fill, width=round(2 * wide), joint="curve")
+            k += 1
+        a, b = (w for w in (max(LEFT, x0 - MM * max(w[1] for w in c["wires"])), x1 + MM * max(w[2] for w in c["wires"])))
+        ends = [harness.words([c["name"]], side)[0] for side in (0, 1)]
+        ends = ["the " + e if e.startswith("plug") else e for e in ends]
+        if c in here:
+            put(b + 22, y - 14, f"{c['name']}: cut to {cable['mm']} mm", big)
+            put(b + 22, y + 17, f"{both(c, 2)} on to {ends[1]}", fill=pale)
+            said = f"{both(c, 1)} from {ends[0]}"
+            room, long = x0 - 78 - a, d.textlength(said, font=small) / 2     # over its line, or before it if that is short
+            put(*((a, y - 22) if room > long else (x0 - 78, y - 22) if room > .6 * long else (a - 14, y)), said, fill=pale, anchor="lm" if room > long else "rm")
+        else:
+            d.polygon([(2 * (LEFT - 26), 2 * y), (2 * LEFT, 2 * (y - 9)), (2 * LEFT, 2 * (y + 9))], fill=ink)
+            put(b + 22, y - 14, c["name"], big, pale)
+            put(b + 22, y + 17, f"{both(c, 2)} on to {ends[1]}", fill=pale)
+            put(LEFT + 8, y - 22, f"from {ends[0]}, since step {c['step']}", fill=pale)
+    for x, said, side in ((x0, p["step"]["strand_said"][0], "rm"), (x1, p["step"]["strand_said"][1], "lm")):
+        d.rounded_rectangle((2 * (x - 6), 2 * (mid - pitch * len(lanes) / 2 - 8), 2 * (x + 6), 2 * (mid + pitch * len(lanes) / 2 + 8)), 8, fill=ink)
+        d.line((2 * x, 2 * 88, 2 * x, 2 * (mid - pitch * len(lanes) / 2 - 8)), fill=pale, width=3)
+        put(x + (12 if side == "lm" else -12), 88, said, big, anchor=side)
+    d.line((2 * x0, 2 * 100, 2 * x1, 2 * 100), fill=pale, width=3)
+    put((x0 + x1) / 2, 118, f"{five(gap)} mm", fill=pale, anchor="mm")
+    img.resize((1920, high + 80), Image.LANCZOS).save(to)
 
 
 def plug_picture(to):
@@ -859,7 +917,7 @@ def cable_chapter():
     import bom
     list_, all_, all_made = {r["sku"]: r for r in bom.lines()}, order._order(), made()
     out = ["# Cables", "", "[All pages](README.md) · [Rules](rules.md)", "", "All cables are made and measured before the arm is begun, except where an end has to wait: that is said at the cable. In the tables stands what is printed beside each place; "
-           "at a power plug + and - are moulded into it.", "", "The lengths are those at which the cables lie on the drawn arm, their two ends included, up to the next 10 mm.", "", "![How the pins of a plug are counted](plug-pins.png)", "",
+           "at a power plug + and - are moulded into it.", "", LONG.replace("lies here", "lies on the drawn arm"), "", "![How the pins of a plug are counted](plug-pins.png)", "",
            "**Plugs with two rows.** The latching 2 x 2 plugs of the cameras: 1 and 2 are one row, 3 and 4 the other. The second half is made while it is plugged into the first, each wire opposite the one with the same number, and a dot of paint on both marks where 1 is. "
            "The housing of 2 x 20 for the Jetson counts across its two rows, 1 and 2 side by side, then 3 and 4: so 1 is the first of one row, 6, 8 and 10 the third, fourth and fifth of the other. A dot of paint marks 1 here too. "
            "The 4.2 mm power plugs count along one row and then along the other: 1 to 3 and 4 to 6 in the one with six pins, 1 and 2 and 3 and 4 in the one with four. Which corner is 1, the board says: plugged on empty, the hole at the small triangle beside the socket.", "",
@@ -949,6 +1007,10 @@ def draw_pictures():
     keep(ready, DOCS / "wire-colours.png")
     plug_picture(ready)
     keep(ready, DOCS / "plug-pins.png")
+    for p in records():
+        if "strand" in p["step"]:
+            strand_picture(p, ready)
+            keep(ready, DOCS / strand_name(p))
 
 
 def texts():
@@ -1040,9 +1102,14 @@ WIRES = ("In the pictures each cable is a line in the colour of its signal, from
          "\"Comes later\" stands at what a later step fits, \"connected later\" at what is there already: until then the cable's end waits.")
 
 
+STRAND = ("The wires that go through the joint together, laid out flat and at one scale, each as thick as it is beside the others. Those with a length to cut are made now, the others came with earlier steps. Mark each with a strip of tape where its ties will sit: that shows later whether it lies as it should. The distances are along the wire from its finished end, to the nearest 5 mm. "
+          "What a length to cut has over them goes into its two ends and its twist. No tie goes on here: a strand tied together cannot twist in the joint.")
+
+LONG = "The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with its two ends, up to the next 10 mm."
+
 LIE = ("In the pictures the wires lie as they do on the finished arm, each as thick as it is and in the colour of its signal; a twisted pair is one round wire. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. "
        "A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "
-       "\"Comes later\" stands at what a later step fits, \"connected later\" at what is there already: until then the cable's end waits. A cable is cut to the length at which it lies here, its two ends included.")
+       "\"Comes later\" stands at what a later step fits, \"connected later\" at what is there already: until then the cable's end waits. " + LONG)
 
 
 def chapter(title, steps):
@@ -1128,6 +1195,8 @@ def chapter(title, steps):
             out += [f"**From bag {n}:** {many}x {size} x {long}: {order.tight(how['of'])}.", ""]
         if i in redrawn():
             out += ["**Its wires are being redrawn:** see [the first page](README.md).", ""]
+        if "strand" in step:
+            out += [f"![The strand of step {i}, laid out flat]({strand_name(p)})", "", f"*{STRAND}*", ""]
         if step.get("open"):
             out += [f"**Not there yet:** {order.words(step['open'])}.", ""]
         if step.get("mind"):

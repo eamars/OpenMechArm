@@ -336,6 +336,72 @@ def shown(names, number):
     return out
 
 
+@lru_cache
+def groove(hold, open_):
+    """What lies in a hold's groove: ({(cable, which of its wires): (thickness, points there)}, {(a wire, a wire that lies on it)}). `hold` is its name in arm/bought.toml, `open_` the side to which its
+    groove is open. One wire lies on another if it is nearer to that side, both at the same place along the groove, and less than their two halves aside."""
+    laid()
+    import lay
+    at, up = np.array(lay.HOLDS[hold]), np.array(open_, float)
+    flat, near = [k for k in range(3) if abs(up[k]) < .5], {}
+    for n, c in laid().items():
+        for i, (thick, parts) in enumerate(c):
+            p = np.concatenate([line for _, line in parts])
+            p = p[((p - at) @ up > 0) & ((p - at) @ up < 19) & (np.abs((p - at)[:, flat]) < 9).all(axis=1)]
+            if len(p) > 2:
+                near[n, i] = (thick, p)
+    along = np.eye(3)[max(flat, key=lambda k: sum(abs(p[-1, k] - p[0, k]) for _, p in near.values()))]
+    wires = {w: (thick, p[np.abs((p - at) @ along) < 5]) for w, (thick, p) in near.items()}
+    wires, side, on = {w: q for w, q in wires.items() if len(q[1]) > 2}, np.cross(along, up), set()
+    for a, (ta, pa) in wires.items():
+        for b, (tb, pb) in wires.items():
+            off = pb[np.abs(pb @ along - (pa @ along)[:, None]).argmin(axis=1)] - pa
+            if a[0] != b[0] and ((np.abs(off @ along) < 1) & (np.abs(off @ side) < .4 * (ta + tb)) & (off @ up > .35 * (ta + tb))).any():
+                on.add((a, b))
+    return wires, on
+
+
+def in_order(entries, hold, open_):
+    """The cables of a hold in the order in which they go into its groove, what lies under others first; and the pairs of which each lies on the other, so that the lines do not say which goes first:
+    these, and those that do not touch, keep the order they have in arm/order.toml."""
+    wires, on = groove(hold, tuple(open_))
+    if lost := [n for e in entries for n in e if n not in {w for w, _ in wires}]:
+        raise SystemExit(f"arm/order.toml, holds: {', '.join(lost)} does not lie in the {hold}")
+    of = {n: e for e in entries for n in e}
+    on = {(of[a], of[b]) for (a, _), (b, _) in on if a in of and b in of and of[a] != of[b]}
+    either, left, out = {(a, b) for a, b in on if (b, a) in on}, list(entries), []
+    while left:
+        free = [e for e in left if not any((q, e) in on and (q, e) not in either for q in left)]
+        if not free:
+            raise SystemExit(f"{hold}: {', '.join(e[0] for e in left)} lie on one another in a ring, so none can go in first")
+        out.append(free[0])
+        left.remove(free[0])
+    return out, sorted({tuple(sorted(p)) for p in either})
+
+
+@lru_cache
+def strand(number):
+    """The cables that go through a joint together, laid out flat (`strand` in arm/order.toml: the holds before and behind the joint): (mm between the two holds, [dict(name, the step that lays it, wires:
+    [(thickness, mm from its first end to the first hold, mm from the second hold to its second end)])]), in the order in which they go into the second hold."""
+    step, laid_ = order.steps()[number - 1], laid()
+    import lay
+    at, out, between = [np.array(lay.HOLDS[h]) for h in step["strand"]], [], []
+    for n, c in laid_.items():
+        wires = []
+        for thick, parts in c:
+            p = np.concatenate([line for _, line in parts])
+            far, near = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]), [np.linalg.norm(p - a, axis=1) for a in at]
+            if all(q.min() < 20 for q in near):
+                a, b = (far[q.argmin()] for q in near)
+                wires.append((thick, float(a), float(far[-1] - b)))
+                between.append(b - a)
+        if wires:
+            out.append(dict(name=n, step=history()[0][n][0] + 1, wires=wires))
+    _, on = groove(step["strand"][1], next(tuple(o) for s in order.steps() for h, o in s.get("groove", {}).values() if h == step["strand"][1]))
+    out.sort(key=lambda c: sum(1 for a, b in on if b[0] == c["name"]))
+    return float(np.mean(between)), out
+
+
 def pairs():
     """The cables that share a plug, as the steps list them together."""
     return {names[0]: tuple(names) for s in order.steps() for names in s.get("cables", []) if isinstance(names, list)}
@@ -407,6 +473,10 @@ def lines(number):
     entries = [(tuple(e) if isinstance(e, list) else (e,), True) for e in step.get("cables", [])]
     lie = step.get("holds", {})                                             # laid before, and gripped here: {cable or cables: in which hold}
     held = {tuple(e) if isinstance(e, list) else (e,): where for where, those in (lie if isinstance(lie, dict) else {"In this hold": lie}).items() for e in those}
+    for where, (hold, open_) in step.get("groove", {}).items():
+        its = in_order([e for e, w in held.items() if w == where], hold, open_)[0]
+        held = {e: w for e, w in held.items() if w != where} | dict.fromkeys(its, where)
+    held = {e: w for title_ in (lie if isinstance(lie, dict) else ["In this hold"]) for e, w in held.items() if w == title_}
     if lost := [e[0] for e in held if e[0] not in all_ or all_[e[0]][0] >= number - 1]:
         raise SystemExit(f"arm/order.toml, step {number}, holds: not laid before it: {', '.join(lost)}")
     entries += [(e, True) for e in held]
@@ -467,6 +537,10 @@ def check():
     print(f"Cables: {len(out)} laid, each in one step and plugged at both ends" if not wrong else f"Cables: {len(out)} laid")
     for w in wrong:
         print(f"FAIL  {w}")
+    for number, step in enumerate(order.steps(), 1):
+        for where, (hold, open_) in step.get("groove", {}).items():
+            its, either = in_order([tuple(e) if isinstance(e, list) else (e,) for e in step["holds"][where]], hold, open_)
+            print(f"Step {number}, {where[0].lower() + where[1:]}: {len(its)} cables, their order from how they lie" + (f"; open between {' and '.join(', '.join(a) + ' / ' + ', '.join(b) for a, b in either)}" if either else ""))
     return not wrong
 
 
