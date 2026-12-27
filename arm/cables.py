@@ -119,7 +119,7 @@ def places(text, sort):
     out = {}
     for name, has in text["thing"].items():
         out[name] = {at.split()[1]: s for at, s in sort.items() if at.split()[0] == has.get("board") and re.search(r" JP?\d+$", at)}
-        out[name] |= {place: sort[s] for place, s in has.items() if place != "board"}
+        out[name] |= {place: sort[s] for place, s in has.items() if place not in ("board", "at")}
     for j in tomllib.loads((HERE / "arm.toml").read_text(encoding="utf-8"))["joint"]:
         out[j["name"]], count = {}, {}
         for kind, *_ in joints[j["model"]]["plugs"]:

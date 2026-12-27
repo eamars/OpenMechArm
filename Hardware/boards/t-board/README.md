@@ -12,7 +12,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 | Plug, 5 pins | CAN C in, a pair; and a resistor in the plug that says which joint this is: 22 kΩ at J1, 68 at J2, 220 at J3 |
 | Plug, 3 pins | CAN C on, a pair |
 | Small plug, 4 pins | lights: 5 V, zero, clock, data |
-| Plug, 6 pins | two temperature sensors (100 kΩ NTC) and a 5 V fan, a pair each |
+| Plug, 6 pins | two temperature sensors (100 kΩ NTC) and a 5 V fan, a pair each. The fan sits in the skin: a small plug in its wires lets it come off with the shell, while the sensors stay glued on |
 | Plug, 2 pins | a camera's trigger: isolated, an open output |
 
 - **No two plugs have the same number of pins,** so none fits a wrong socket. They stand at the other long edge. All are JST GH, which latch, but the lights'.

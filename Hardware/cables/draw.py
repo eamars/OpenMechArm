@@ -13,7 +13,7 @@ BORES = [((j["face"] + j["rear"]) / 2, j["axis"]) for j in lay.solids.joints().v
 
 
 MOST = 24                               # wires in one file: Fusion takes about 11 s for each, and no call to it may take more than five minutes
-IN_SKIN = ("lights, ", "temperature sensor", "fan, ")      # cables that lie in the printed skin: files of their own, as they come off with it and come into the model with it
+IN_SKIN = ("lights, ", "fan, ")      # cables that lie in the printed skin: files of their own, as they come off with it and come into the model with it
 EVERY = (25.0, 15.0)                    # one circle of a wire after so many degrees of bend, or so many mm
 
 

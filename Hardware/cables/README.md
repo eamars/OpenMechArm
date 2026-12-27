@@ -1,6 +1,6 @@
 # The arm's cables, as they lie
 
-Every cable of [`arm/cables.toml`](../../arm/cables.toml) that has a drawn way is a solid here: one STEP file for each section of the arm, two where it has more than 24 wires (`base-more`, `forearm-more`), and one more for what lies in the printed skin and comes off with it (`base-skin`, `shoulder-bracket-skin`, `upper-arm-skin`, `forearm-skin`); each wire with its cable's name and in the colour the assembly manual has for it. The sections meet in the middle of the joints' bores, so each file turns with its section.
+Every cable of [`arm/cables.toml`](../../arm/cables.toml) that has a drawn way is a solid here: one STEP file for each section of the arm, two where it has more than 24 wires (`base-more`, `shoulder-bracket-more`, `forearm-more`), and one more for what lies in the printed skin and comes off with it (`base-skin`, `shoulder-bracket-skin`, `upper-arm-skin`, `forearm-skin`); each wire with its cable's name and in the colour the assembly manual has for it. The sections meet in the middle of the joints' bores, so each file turns with its section.
 
 | File | What |
 |---|---|
@@ -66,5 +66,5 @@ The least for single wires is that of NASA-STD-8739.4A, table 7-1, for a harness
 
 ## What is not here
 
-- **Cables without a drawn way:** sensors and fans, the tools, the computer's side, and the bench leads.
+- **Cables without a drawn way:** the tools, the computer's side, and the bench leads.
 - **Lugs and crimps are not drawn,** and a twisted pair is one round.

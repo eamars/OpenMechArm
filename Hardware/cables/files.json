@@ -1,27 +1,31 @@
 {
 "base": [
-"afe8c749bdfd32ef",
-"2e306dd9d8220d98"
+"fdfc193d89209435",
+"99d0d55ec65a654b"
 ],
 "base-more": [
-"4163a185bcb13de4",
-"0c727664c1e5276c"
+"47866a51d9718ac3",
+"62146377bf71f044"
 ],
 "shoulder-bracket": [
-"e3c46bbc0c562bbd",
-"5b2ccee29cd09223"
+"e864a9c13d022080",
+"cbb10736a0f00711"
+],
+"shoulder-bracket-more": [
+"d4e00560c7648b84",
+"711b95b30b9b67d3"
 ],
 "upper-arm": [
-"5fd41bbb8a12e206",
-"22345187df859f45"
+"9cddd03401afaafd",
+"1b82a6b0e2ff7c83"
 ],
 "forearm": [
-"5966336af237ecc5",
-"39186579ef0a85da"
+"0e4690700df0eaec",
+"6aa5b0f5487605ba"
 ],
 "forearm-more": [
-"b844171bfae5c722",
-"7fd43ce8e8148399"
+"5f48a04d85d9607f",
+"1a1671f206549a54"
 ],
 "wrist-bracket-1": [
 "641e209d511320a8",
@@ -40,8 +44,8 @@
 "192ecc2fec41ad05"
 ],
 "shoulder-bracket-skin": [
-"8cc83b83abf0b7ec",
-"c9ba621063e4a701"
+"e9faab612e87a433",
+"95124ee0f9a03d6f"
 ],
 "upper-arm-skin": [
 "303c9f82a925325a",

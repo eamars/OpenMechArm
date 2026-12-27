@@ -1,7 +1,7 @@
 """Can each wire be plugged in while the piece that it hangs on is still in the hand? A piece of the skin comes with its lights and its fan, and their plugs go in before it is screwed on.
 
 The step that takes such a piece says how far beside its place it is held: "held some 70 mm" in its words, or else where its `way` in arm/order.toml begins. From there its wires have to reach their socket. They begin at the first cable tie on the piece, as the rest is tied to it
-already; TURNS is what the bends at both ends and two fingers need. Where a plug lies in the wires, both of its halves count.
+already; TURNS is what the bends at both ends and two fingers need. Where a small plug lies in the wires, as at a fan, one half of it is tied to the piece, and the wire from the board has to reach it there.
 """
 from __future__ import annotations
 import re, sys
@@ -50,19 +50,15 @@ def on(thing, adds):
 def rows(laid):
     """[(cable, piece, mm that hang free, mm that are needed)] for each wire from the arm to a thing on a piece."""
     H, out = lay.H.harness(), []
+    beyond = lambda e, n: next((q for m in laid if m != n and e in H[m]["ends"] and "plug" in e and e in lay.SHAPES for q in H[m]["ends"] if q != e), e)      # what a plug in the wires leads to: it hangs on the same piece
     for n, c in laid.items():
         for name, adds, off in pieces():
-            there = [on(e, adds) for e in H[n]["ends"]]
-            if sum(there) != 1: continue
+            ends = H[n]["ends"]; there = [on(beyond(e, n), adds) for e in ends]
+            if sum(there) != 1 or any(on(e, adds) and beyond(q, n) != q for e, q in zip(ends, ends[::-1])): continue       # none on it, or all of it, up to the plug in the wires
             far = there.index(True); y, _, u = lay.curve(np.array(c["wires"][0]["way"])); y, u = (y, u) if far else (y[::-1], u[-1] - u[::-1])
-            # a plug between: its other half and the wires on from it hang on the piece
-            on_from = next((m for m in laid if "plug" in H[n]["ends"][far] and m != n and H[n]["ends"][far] in H[m]["ends"]), None); tail = 0.0; start = y[-1]
-            if on_from:
-                z = np.array(laid[on_from]["wires"][0]["way"]); z = z if H[on_from]["ends"][0] != H[n]["ends"][far] else z[::-1]; start = z[0]; tail = float(np.linalg.norm(np.diff(z, axis=0), axis=1).sum()) + max(lay.SHAPES[H[n]["ends"][far]]["size"])
-                free = u[-1]
-            else:
-                tied = [(float(u[d.argmin()]), t) for _, t in ties() if (d := np.linalg.norm(y - t, axis=1)).min() < AT_A_TIE]; free, start = min(tied, key=lambda q: q[0]) if tied else (float(u[-1]), start)
-            out.append((n, name, free + tail, float(np.linalg.norm(start + off - y[0])) + TURNS))
+            tied = [(float(u[d.argmin()]), t) for _, t in ties() if (d := np.linalg.norm(y - t, axis=1)).min() < AT_A_TIE] if beyond(ends[far], n) == ends[far] else []
+            free, start = min(tied, key=lambda q: q[0]) if tied else (float(u[-1]), y[-1])
+            out.append((n, name, free, float(np.linalg.norm(start + off - y[0])) + TURNS))
     return out
 
 

@@ -479,12 +479,31 @@ labels = ["C", "NO"]
 either = [[1, 2]]
 single = "changed over nothing happens. A wire on NC instead shows as soon as the ring is opened: the meter tries it, open and shut"
 [[socket]]
-name = "temperature sensors and fan"    # a pair each, their own wires crimped into the board's plug
+name = "first temperature sensor"     # its own wires, crimped into the board's plug
 plug = "crimped"
-pins = ["temperature sensor", "zero", "temperature sensor", "zero", "fan", "fan's return"]
-labels = ["first sensor", "first sensor", "second sensor", "second sensor", "fan, red", "fan, black"]
-either = [[1, 2], [3, 4]]
-single = "the sensors go either way round. A fan the wrong way round stands still"
+pins = ["temperature sensor", "zero"]
+labels = ["first sensor", "first sensor"]
+either = [[1, 2]]
+single = "either way round. Which is which is told by its wires' length"
+[[socket]]
+name = "second temperature sensor"
+plug = "crimped"
+pins = ["temperature sensor", "zero"]
+labels = ["second sensor", "second sensor"]
+either = [[1, 2]]
+single = "either way round. Which is which is told by its wires' length"
+[[socket]]
+name = "fan's plug"                     # in the fan's wires: the fan comes off with the skin, the sensors on the same plug of the board are glued to the metal
+plug = "Micro-Fit 3.0, wire to wire, 2 pins"
+pins = ["fan", "fan's return"]
+missed = "the fan stands still"
+alike = "nothing: there is only one"
+[[socket]]
+name = "skin's fan"
+plug = "soldered"
+pins = ["fan", "fan's return"]
+labels = ["red", "black"]
+single = "red and black. The wrong way round it stands still"
 [[socket]]
 name = "extruder motor's wires"
 plug = "crimped"
@@ -609,10 +628,12 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 "base camera, upper arm's side" = { USB = "camera", trigger = "camera's trigger holes" }
 "mast's camera" = { USB = "camera", trigger = "camera's trigger holes" }
 "lock ring's switch" = { legs = "lock switch" }
-"sensors and fan, base" = { wires = "temperature sensors and fan" }
-"sensors and fan, shoulder" = { wires = "temperature sensors and fan" }
-"sensors and fan, upper arm" = { wires = "temperature sensors and fan" }
-"sensors and fan, forearm" = { wires = "temperature sensors and fan" }
+"sensors, base" = { first = "first temperature sensor", second = "second temperature sensor", at = { first = "temperature sensor 1, base", second = "temperature sensor 2, base" } }
+"fan's plug, shoulder" = { in = "fan's plug", on = "fan's plug" }     # its two halves
+"fan, shoulder" = { wires = "skin's fan" }
+"sensors, shoulder" = { first = "first temperature sensor", second = "second temperature sensor", at = { first = "temperature sensor 1, shoulder", second = "temperature sensor 2, shoulder" } }
+"sensors, upper arm" = { first = "first temperature sensor", second = "second temperature sensor", at = { first = "temperature sensor 1, upper arm", second = "temperature sensor 2, upper arm" } }
+"sensors, forearm" = { first = "first temperature sensor", second = "second temperature sensor", at = { first = "temperature sensor 1, forearm", second = "temperature sensor 2, forearm" } }
 "gripper's motor" = { in = "gripper's motor", on = "gripper's motor" }
 "extruder's motor" = { wires = "extruder motor's wires" }
 "hotend's heater" = { wires = "heater's wires" }
@@ -1049,25 +1070,35 @@ is = "2 x 28 AWG Teflon"
 forks = "pin 4 takes the mast's zero as well: pin 5 has to stay empty"
 # ---- sensors, fans, lights
 [[cable]]
-name = "sensors and fan, base"
-ends = ["sensors and fan, base", "T board at J1"]
-wires = [["wires.1", "J4.1"], ["wires.2", "J4.2"], ["wires.3", "J4.3"], ["wires.4", "J4.4"], ["wires.5", "J4.5"], ["wires.6", "J4.6"]]
-is = "the sensors' and the fan's own wires. The first sensor is the one in the air beside the board, the second the one on the base top, beside the joint"
+name = "sensors, base"
+ends = ["sensors, base", "T board at J1"]
+wires = [["first.1", "J4.1"], ["first.2", "J4.2"], ["second.1", "J4.3"], ["second.2", "J4.4"]]
+is = "the sensors' own wires. The first sensor is the one in the air beside the board, the second the one on the base top, beside the joint"
 [[cable]]
-name = "sensors and fan, shoulder"
-ends = ["sensors and fan, shoulder", "T board at J2"]
-wires = [["wires.1", "J4.1"], ["wires.2", "J4.2"], ["wires.3", "J4.3"], ["wires.4", "J4.4"], ["wires.5", "J4.5"], ["wires.6", "J4.6"]]
-is = "the sensors' and the fan's own wires. The first sensor is the one in the air beside the board, the second the one on the shoulder bracket, beside the joint"
+name = "sensors, shoulder"
+ends = ["sensors, shoulder", "T board at J2"]
+wires = [["first.1", "J4.1"], ["first.2", "J4.2"], ["second.1", "J4.3"], ["second.2", "J4.4"]]
+is = "the sensors' own wires. The first sensor is the one in the air beside the board, the second the one on the shoulder bracket, beside the joint"
 [[cable]]
-name = "sensors and fan, upper arm"
-ends = ["sensors and fan, upper arm", "T board at J3"]
-wires = [["wires.1", "J4.1"], ["wires.2", "J4.2"], ["wires.3", "J4.3"], ["wires.4", "J4.4"], ["wires.5", "J4.5"], ["wires.6", "J4.6"]]
-is = "the sensors' and the fan's own wires. The first sensor is the one at the bar's shoulder end, the second the one at its elbow end"
+name = "fan's plug, from the board"
+ends = ["fan's plug, shoulder", "T board at J2"]
+wires = [["in.1", "J4.5"], ["in.2", "J4.6"]]
+is = "2 x 28 AWG Teflon, twisted. Crimped into the same plug as the shoulder's sensors"
 [[cable]]
-name = "sensors and fan, forearm"
-ends = ["sensors and fan, forearm", "forearm board"]
-wires = [["wires.1", "J12.1"], ["wires.2", "J12.2"], ["wires.3", "J12.3"], ["wires.4", "J12.4"], ["wires.5", "J12.5"], ["wires.6", "J12.6"]]
-is = "the sensors' and the fan's own wires. The first sensor is the one at the bar's elbow end, the second the one at J4's end"
+name = "fan, shoulder"
+ends = ["fan, shoulder", "fan's plug, shoulder"]
+wires = [["wires.1", "on.1"], ["wires.2", "on.2"]]
+is = "the fan's own wires"
+[[cable]]
+name = "sensors, upper arm"
+ends = ["sensors, upper arm", "T board at J3"]
+wires = [["first.1", "J4.1"], ["first.2", "J4.2"], ["second.1", "J4.3"], ["second.2", "J4.4"]]
+is = "the sensors' own wires. The first sensor is the one at the bar's shoulder end, the second the one at its elbow end"
+[[cable]]
+name = "sensors, forearm"
+ends = ["sensors, forearm", "forearm board"]
+wires = [["first.1", "J12.1"], ["first.2", "J12.2"], ["second.1", "J12.3"], ["second.2", "J12.4"]]
+is = "the sensors' own wires. The first sensor is the one at the bar's elbow end, the second the one at J4's end"
 [[cable]]
 name = "lights, base, to the first"
 ends = ["T board at J1", "light 1, base"]
@@ -1293,6 +1324,14 @@ why = "the CAN reference is on the first socket; the two are joined inside"
 at = ["T board at J1", "T board at J2", "T board at J3"]
 places = ["J1.4", "J1.5"]
 why = "the resistor in the plug that says which joint: 22 kΩ at J1, 68 at J2, 220 at J3"
+[[free]]
+at = ["T board at J1", "T board at J3"]
+places = ["J4.5", "J4.6"]
+why = "no fan stands in that section: these two of the plug stay empty"
+[[free]]
+at = ["forearm board"]
+places = ["J12.5", "J12.6"]
+why = "no fan stands in that section: these two of the plug stay empty"
 [[free]]
 at = ["T board at J1", "T board at J3"]
 places = ["J5"]
