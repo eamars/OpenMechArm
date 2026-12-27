@@ -55,7 +55,7 @@
 
 ![The shoulder's skin apart](pictures/skin/shoulder.png)
 
-**Drawn for the PHU20** (owner, 2026-12-26). If a PHU25 comes after all, this section is drawn again ([ADR-006](developments_plans/ADR-006-shoulder_motor/README.md)).
+**Drawn for the PHU20,** the motor of this run (owner, 2026-12-27). If a PHU25 comes in a later one, this section is drawn again ([ADR-006](developments_plans/ADR-006-shoulder_motor/README.md)).
 
 **Drawn** (`shoulder_body` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): one piece, 87 g with solid walls, 6 more than before. Its back wall stands 5 mm further out than in the first drawing: six thick wires turn round there between the T board and the joint.
 

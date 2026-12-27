@@ -1,16 +1,19 @@
 # ADR-006: the motor at the shoulder
 
-**Status:** the arm goes on with the PHU20 as drawn (owner, 2026-12-26: "Don't be blocked by shoulder motor. Let's proceed with PHU20, and a redesign might be needed if we got a realistic date on PHU25."). Nothing waits for this page. The PHU25 stays weighed below and in the simulator; the shoulder is drawn again if a date for it comes. **Closed** when the motors are bought, and the parts list and `arm/arm.toml` say which.
+**Decided: the PHU20 for this run** (owner, 2026-12-27: "On the selection of motors, PHU-20 will become the top candidate as the PHU-25 is hard to source. We may going to switch to PHU-25 later but not in this run."). It is the motor that is drawn, and the one in
+the parts list and in `arm/arm.toml`: two of them, at base and shoulder. All six motors can be bought as listed.
 
-**The load stays at 2 kg (owner, 2026-12-26).** A stronger shoulder is judged by its margin there, not by what more it could lift.
+**What would open it again:** a realistic date for a PHU25 from a shop, for a later run. The shoulder is then drawn again; what that takes stands below, under "What a PHU25 costs". This page keeps the comparison for that day.
 
-**Recommended: the plain PHU25H-110, ratio 101, with brake. Not the F.**
+**What the choice means for the arm**
 
 - **For the jobs on record the PHU20 is enough,** at about half of what EYOU allows.
-- **For the 2 kg the arm promises it has no margin left.** With a 2 kg part in the gripper and the arm stretched out, the shoulder stands at its rated torque. The skin's weight takes it to 107 %. The plain PHU25 stands there at 59 and 63 %.
-- **Margin at a joint cannot be added later** without a new motor and two milled parts. Today nothing is bought.
+- **At the 2 kg the arm promises it has no torque to spare.** With a 2 kg part in the gripper and the arm stretched out, the shoulder stands at its rated torque; with all the weight the skin may add, at 107 %. That rating is for turning without a pause. Standing still, the motor's warmth
+  counts, and there it has 23 degrees in hand with the skin's fans.
+- **So weight counts on the upper arm, the forearm and the tools.** Margin at a joint cannot be added later without a new motor and two milled parts.
+- **The load stays at 2 kg** (owner, 2026-12-26).
 
-**The other five motors can be bought at once:** one PHU20 for the base, the PHU17 and the three PHU14. Which motor is at the shoulder changes nothing for them.
+**What had been recommended:** the plain PHU25H-110, ratio 101, with brake, for its torque: it stands at 59 and 63 % where the PHU20 is at 100 and 107. Not the F, for the reasons below. It is hard to source.
 
 ![The larger motor needs the shoulder 10 mm higher; and what the shoulder has to carry, against what the motors are rated for](shoulder-motor.png)
 
@@ -82,7 +85,7 @@ Sums and simulation; nothing is measured.
 | Weight, with brake (EYOU's sheet) | 1.74 kg | 2.61 | 3.14 |
 | Size | Ø90 x 86 mm | Ø110 x 94 | Ø110 x 106 |
 
-- **It has to be ordered ahead.** The shop's lead time is asked for. If it held up the whole arm, the PHU20 would do the jobs on record.
+- **It is hard to source** (owner, 2026-12-27): no shop has given a date.
 - **The base does not notice the weight.** It sits almost on the base's own axis: 59 of 141 N·m on the base's bearing, and 87 % at its hard stop, with all three.
 
 **What is drawn again,** none of it bought or ordered:
@@ -96,16 +99,16 @@ Sums and simulation; nothing is measured.
 | Limits in the drive | the lifting torque goes from 66 to about 80 N·m, as the larger rotor needs 4 of the 66 itself. The change-over at the rear stops is summed again |
 | Stays | base, elbow, forearm and wrist as they are; the board itself: both motors have their sockets where the PHU20 has them, only 8 mm further back (20 with the F); its wires, the fuse and the supply; the 13 mm bore |
 
-The camera yoke hangs on that bracket. It is not finished, and follows the choice.
+The camera yoke hangs on that bracket and goes up with it.
 
-## What the other way costs
+## What the PHU20 costs
 
-**Staying with the PHU20** saves 200 CNY and the redrawing. It is a sound choice for the jobs on record. The arm then has nothing to spare at the shoulder when it holds 2 kg in the gripper far out, and every gram of skin and tool counts there. Changing later means another motor and both milled parts bought a second time.
+It saves 200 CNY and the redrawing, and is a sound choice for the jobs on record. The arm has no torque to spare at the shoulder when it holds 2 kg in the gripper far out, and every gram of skin and tool counts there. Changing later means another motor and both milled parts bought a second time.
 
 ## Where the figures are from
 
 - **[`margin.py`](margin.py)** prints the margin at 2 kg and the jobs. The jobs' paths are those of `python sim/turns.py`.
 - **`sim/dynamics.py`** with `loads`, `stiffness`, `stops` and `crash`, and `sim/heat.py`: run on a copy of the arm with [the two candidates](candidates.toml) at the shoulder, still at today's height.
 - **EYOU's papers** in [`Hardware/vendor/manuals`](../../../Hardware/vendor/manuals/): spec sheet v1.15, user manual v1.27 (chapter 1.4 says what each torque means).
-- **Drawings and models of both PHU25,** fetched on 2026-12-26 from EYOU's public share, `PHU产品发布包/8、3D压缩模型` and `9、2D外形图`. They come into `Hardware/vendor` with the choice.
+- **Drawings and models of both PHU25,** fetched on 2026-12-26 from EYOU's public share, `PHU产品发布包/8、3D压缩模型` and `9、2D外形图`. They come into `Hardware/vendor` if a PHU25 is chosen one day.
 - **Current, plugs and wires:** electronics. **Protocol and sensor:** software. Both on 2026-12-26.
