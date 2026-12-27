@@ -1,0 +1,203 @@
+# Tools, their holders and the mast
+
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 0e24aff4080df983607d40c3d107ab83 -->
+
+[All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
+
+## What to print
+
+| Part | Quantity | How |
+| --- | --- | --- |
+| Head of the mast's camera | 1 | Printed standing on its foot, no support. The camera's four M2.5 x 8 cut their thread into it |
+
+## Parts
+
+| Part | Quantity | How |
+| --- | --- | --- |
+| USB camera 38 mm, global shutter, trigger input | 1 | bought |
+| Tool holder, foot, 167 x 58 x 12 | 3 | CNC from 12 mm plate, 6061-T651, as machined |
+| Aluminium profile 30 x 30 with an 8 mm slot, 748 long, both ends sawn square and tapped M8 in the middle, 25 deep, by the seller | 1 | bought |
+| Steel strip 200 x 40 x 10, two M8 threads right through, 140 apart | 3 | steel, as cut and tapped |
+| Tool holder, plate, 155 x 114 x 23.5: a tool waits in its recess, and its four studs hold the lock ring while J6 turns | 3 | CNC from 30 mm plate, 6061-T651, as machined |
+| Touch probe's foot, 46 x 46 x 20, with a bore for its shank | 1 | CNC, 6061-T651, as machined |
+| Tool plate: every tool's half of the quick tool mount, with ISO 9409-1-50-4-M6 in its front | 1 | CNC, 6061-T651, as machined |
+| Shoulder screw: shoulder Ø5 x 10, thread M4 x 8, head Ø9 x 4 for a 2.5 mm key, class 12.9 | 3 | bought |
+| Touch probe: contact closed at rest, on two bare wires, neither joined to its body, no light or circuit of its own; round shank; gives way downwards 3 mm or more; shank, body and stylus together at most 90 mm | 1 | bought |
+| Tool holder, post, Ø20 x 146, M8 in both ends, two flats 17 across | 4 | turned, 6061 |
+
+## Hardware
+
+| Name | Quantity |
+| --- | --- |
+| M2.5 x 8 socket head cap screw | 4 |
+| M3 x 10 socket head cap screw | 4 |
+| M3 x 20 socket head cap screw | 2 |
+| M8 x 25 socket head cap screw, class 12.9 | 12 |
+| M8 x 50 socket head cap screw, class 12.9 | 6 |
+| Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 2 |
+| Washer M3, wide: 3.2 x 9 x 0.8 mm | 2 |
+| Bearing ball Ø8, bearing steel (GCr15), G20 or better | 3 |
+
+The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [the cables' page](cables.md#hardware).
+
+## Tools
+
+- Cordless drill, a 9 mm bit for wood and 100 mm deep, a 30 mm one, a step drill 4 to 32 mm for sheet steel
+- Bench vice with jaws 100 mm wide, and soft jaws
+- Hex keys 1.5 to 8 mm, long, ball end at one side
+- Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
+- Thread glue, medium strength, 10 ml
+- Low torque wrench, 2 to 12 N·m or wider, its head no more than 30 mm wide, with a 6 mm hex bit, and a 2.5 bit that stands 35 to 40 mm out of the head
+- Dry film of PTFE, spray can
+- Adjustable spanner, 200 mm, opens to 22 mm or wider, jaws 8 to 14 mm thick
+- Isopropanol, 250 ml or more, and lint-free cloth
+- Epoxy for metal, two parts, without solvent, holds at 100 °C
+- Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm
+- Solder with flux core, 0.8 mm, 100 g
+- Wire stripper for 0.08 to 2.5 mm², and a side cutter
+- Multimeter with a beeper, for 230 V mains (CAT II or better)
+
+## Cables
+
+| Cable | Signal | From | To | Cut to |
+| --- | --- | --- | --- | --- |
+| [mast's camera's USB](cables.md#masts-cameras-usb) | USB | the USB hub | the camera | bought as it is |
+| [touch probe's earth](cables.md#touch-probes-earth) | earth | the touch probe's pad board (green on "E") | the touch probe, earth lug | measured in place |
+| [touch probe's contact](cables.md#touch-probes-contact) | other | the touch probe's pad board (its socket "B") | the touch probe | 0.15 m |
+
+In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits. The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with its two ends, up to the next 10 mm.
+
+![What the colours mean](wire-colours.png)
+
+### Step 122
+
+The gripper onto the arm, by hand, the power off: the lock ring turned by its two levers to the end where it is open, the gripper pushed onto the flange, where it fits in one position only, and the ring turned back until the tool's three screw heads drop into the ring's seats, which is felt. No key and no plug. Every tool goes on like this.
+
+![Step 122](122-the-gripper-onto-the-arm.png)
+
+*Seen from the front and the right.*
+
+### Step 123
+
+- **mast's camera's USB**, USB, not drawn: from the USB hub to the camera.
+
+Plugged in now, laid before:
+
+- **mast's camera's trigger** into the camera; its other end is at the control board.
+
+On the bench: the fixed camera's mast, a profile with an M8 thread in the middle of both ends, on a foot like those of the tools' holders. First two Ø9 holes through the bench top, for the two holes of the bare foot that are not sunk: 1080 mm in front of the base plate's rear edge and 551 mm across, and 1220 mm in front of that edge and 551 mm across. The first is measured, the foot is the template for the second, its three sunk holes on the side away from the middle of the bench. Then the foot onto the profile's lower end, through the sunk hole in its middle, the two for the posts stay empty: the profile in the vice between soft jaws, one M8 x 25 from below, thread glue on it, 12 N·m, the profile's sides in line with the foot's. The mast onto the bench: a steel strip under the holes, two M8 x 50 from above, 12 N·m, no glue yet, and the same second round after the first weeks as under the base plate. The printed head onto it, an M8 x 25 from above, without thread glue, about 2 N·m, and once more after the first weeks. The camera onto the head, held like the others, four M2.5 x 8. The trigger's two wires, coiled behind the base since the base's cameras, go along the bench and up the mast with the USB cable, are cut there 20 mm longer than their way, and soldered on.
+
+**Bag 123**
+
+- 4x M2.5 x 8, the cameras on their printed mounts, through the four inner holes of each: by hand until the head sits, no thread glue: it cuts its own thread into the plastic: only until the board lies firm.
+- 1x M8 x 25, mast's camera head to the mast: 2 N·m, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+- 1x M8 x 25, mast to its foot: 12 N·m, thread glue on its end.
+- 2x M8 x 50: 12 N·m, no thread glue.
+
+Mind: [Places on the bench](rules.md#places-on-the-bench).
+
+![Step 123](123-on-the-bench-the-fixed.png)
+
+*Seen from the front and the right.*
+
+### Step 124
+
+The touch probe's holder. First the round recess of its plate, and of the plates in the next step, gets its dry film of PTFE from the can, on which the tool will turn, and dries. Then the plate, the same that every holder has, onto the two thin posts on the base plate, through the inner two of its four holes, its open side away from the arm. It comes in from outside, just above the posts, as the camera yoke passes low over it. Two M8 x 25 from above, thread glue on them, 12 N·m, the adjustable spanner on the two flats of the post below. Nothing has to be measured: the arm forgives 1 mm here.
+
+**Bag 124**
+
+- 2x M8 x 25: 12 N·m, thread glue on its end.
+
+![Step 124](124-the-touch-probe-s-holder.png)
+
+*Seen from the front and the right.*
+
+### Step 125
+
+- **touch probe's earth**, earth, not drawn: from the touch probe's pad board (green on "E") to the touch probe, earth lug.
+
+The touch probe's tool plate and its foot. The probe is a tool of its own: with it the arm measures where the holders and the work stand. A second tool plate is made up as in step 116, with its balls, its shoulder screws and its earth lug. Its pad board gets no drop of solder, as the probe's own contact takes the place of bridge 'B', and is not glued in yet. Then the foot, the milled square block, onto the plate's front, with the four threads that lie on a circle towards the plate. It goes on in four ways; right is the one with the plain hole beside its edge at the plate's slot. Four M3 x 10 from the plate's back, thread glue on them, the block in the vice between soft jaws.
+
+**Bag 125**
+
+- 4x M3 x 10, the touch probe's foot onto its tool plate: 1.2 N·m, thread glue on its end.
+- 2x M3 x 20, the touch probe's shank in its foot, for step 126: 0.45 N·m, thread glue on its end: more would only mark the shank.
+
+![Step 125](125-the-touch-probe-s-tool.png)
+
+*Seen from the front and the left.*
+
+### Step 126
+
+- **touch probe's contact**, other, not drawn: from the touch probe's pad board (its socket "B") to the touch probe.
+
+First the meter, before anything is soldered. From each of the probe's two wires to its metal body: no connection. From one wire to the other: closed, and open as soon as the stylus is pushed to any side or inwards. A probe that is otherwise is not built in. Then its cable is cut to about 0.15 m. The jacket ends outside the plate's slot; a screen, if there is one, is cut off there, covered, and joined to nothing. The two wires go through the slot and are soldered to the two halves of bridge 'B' on the pad board, either way round, without closing it. The meter again, from the pad for 'tool present' to '-': 2.2 kΩ, and 10 as long as the stylus is pushed. Only now the pad board is glued onto its ledge, over the four screws' heads, as on every tool. The probe's shank goes into the foot's bore until the probe's back lies on the foot, its cable towards the slot. Two M3 x 20 from the side press the shank against the bore's wall, thread glue on them; their heads stay just off the block. A cable tie through the plain hole holds the cable to the foot.
+
+**From bag 125:** 2x M3 x 20: 0.45 N·m, thread glue on its end: more would only mark the shank.
+
+#### Putting it together
+
+- **Before it is glued in:** the bridge, then the wires, from the tool's side, soldered on the side of the pads and cut to 0.8 mm there. A cable tie through its two holes takes the pull, head on the tool's side, at the hole beside "E": on the gripper an earth lug lies under the other one. They leave through the slot.
+- **Then its first try, with a meter alone:** it needs neither power nor firmware, and a bridge of solder at the small holes would not show in use:
+
+| From | To | Has to read |
+|---|---|---|
+| "+" | "+.2A" | 0.3 to 3 Ω. Zero: the fuse is bypassed |
+| "-" | "E" | no connection. Joined, the tool's current would find a way through the arm's metal |
+| "+" | "-" and "E" | no short |
+| the pad for "tool present", on the gold side: red in the picture | "-" | the resistor that names the tool: 10 kΩ with no bridge, 4.7 with bridge A, 2.2 with bridge B, 5 % more or less. The touch probe's board has its contact in place of bridge B: 2.2 at rest, 10 when it touches |
+
+![The pad for "tool present", and one of the return](../../Hardware/boards/pad-board/first-try.png)
+
+- **A tool uses the wires it needs:** 24 V and its return twice each with 18 AWG, earth with 20 AWG to the lug on the plate, CAN high and low twice each.
+- **A tool's own board gets four thin wires,** from the block of small holes in the middle: "+.2A", the "-" beside it, H and L. A fuse of 0.2 A sits behind that plus, as a thin wire would not stand the 8 A the forearm board lets through. It resets itself once the 24 V has been off, because nobody can change it on a glued-in board. Warm, at 60 °C, it still carries 0.14 A; a board like the gripper's takes about 0.04 (reckoned).
+- **Z is not a return.** It is for a tool that isolates its CAN line itself: then the 0 Ω part comes off.
+- **The glue is a thin film of epoxy without solvent, on the ledge alone.** The pads must stay clean: no glue, no solder. None on the fuse either, the part beside "+.2A", 4 mm in from the ledge: liquids soak into such a fuse and change it, so it must not be covered ([Vishay](https://www.vishay.com/docs/29264/handlmount-smdpolypptc.pdf), for its own of this kind).
+
+*This section stands in [Hardware/boards/pad-board/README.md](../../Hardware/boards/pad-board/README.md#putting-it-together).*
+
+![Step 126](126-first-the-meter-before-anything.png)
+
+*Seen from the front and the left.*
+
+### Step 127
+
+The touch probe into its holder on the base plate, by hand: laid into the round recess, stylus down, through the opening. There it waits for the arm.
+
+### Step 128
+
+A holder for each tool that waits on the bench, beside the arm. First two Ø9 holes through the bench top for each, for the two holes of the bare foot that are not sunk, which lie on its side away from the arm. For the gripper's holder: 13 mm behind the base plate's rear edge and 582 mm across, and 136 mm behind that edge and 514 mm across. For the hotend's: 403 mm in front of the base plate's rear edge and 536 mm across, and 277 mm in front of that edge and 595 mm across. The first is measured, the foot is the template for the second. Then the holder is put together beside them. Two M8 x 25 up through the foot into its posts, thread glue on them, only finger-tight; the third sunk hole, in the middle between them, is for the camera's mast and stays empty. The plate onto the posts with two more, through the outer two of its four holes, its open side away from the two bench holes of the foot. Set it down on the flat bench top, so that foot and plate line up, and tighten the upper two; then lay it on its side and tighten the lower two: 12 N·m each, the adjustable spanner on the two flats of the post whose screw it is. The four screws are alike, and each head sits down on metal: 17 mm of screw in the post under the plate, 21 over the foot.
+
+**Bag 128**
+
+- 8x M8 x 25: 12 N·m, thread glue on its end.
+
+Mind: [Places on the bench](rules.md#places-on-the-bench).
+
+![Step 128](128-a-holder-for-each-tool.png)
+
+*Seen from the rear and the left.*
+
+### Step 129
+
+Each holder over its two holes, open side towards the arm, a steel strip under the bench top, two M8 x 50 from above, 12 N·m, no glue yet: the same strip, the same screws and the same second round after the first weeks as under the base plate. Before the arm takes a tool from it, the touch probe has to have measured where the holder stands, and again whenever it has been moved: holes drilled by hand are not true enough for the 1 mm that the arm forgives.
+
+**Bag 129**
+
+- 4x M8 x 50: 12 N·m, no thread glue.
+
+**Not there yet:** how the touch probe measures: the arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'). Until it moves this one, tools go on by hand, as the gripper did.
+
+![Step 129](129-each-holder-over-its-two.png)
+
+*Seen from the front and the right.*
+
+### Step 130
+
+The first tool, taken by the arm: only this proves that the lock switch stands right. It is asked for after step 66, and again whenever the tool flange was off or the switch was touched. First the gripper comes off by hand, the way it went on, and is laid into the recess of its holder, its motor hanging down through the opening. The arm on its brakes, on its page 'I have set the lock switch'; the page asks whether it was set by its gauge and its screw is tight. Then 'Switch on, to take a tool' and 'Take the gripper', the grip held, nobody within 1.2 m, the other hand on the stop button. Right is: 'The gripper is on, and its lock was felt to be shut. The lock switch stands right', in the list 'What happened'. If not, the tool stays in its holder, and the page says why. If the switch stands too far out or too far in, it is set once more by its gauge, as in step 66, or the spare one goes in.
+
+**Not there yet:** The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'), and it is that program which measures the holder first, with the touch probe.
+
+### Step 131
+
+Nothing to do on the first arm. The hotend, a tool of its own, comes later, and with it the spool of filament, on a stub at the side of the mast. Its holder is not designed yet.

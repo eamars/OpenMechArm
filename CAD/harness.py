@@ -309,6 +309,11 @@ def route(name):
 # ---------------------------------------------------------------- what a step lays and plugs in
 
 @lru_cache
+def _laid_file():
+    return json.loads((solids.REPO / "Hardware" / "cables" / "laid.json").read_text(encoding="utf-8"))
+
+
+@lru_cache
 def laid():
     """The cables as they lie (Hardware/cables/laid.json): {cable: [(a wire's thickness, [(link, its line there)] from the first end to the second)]}. A twisted pair or four is one round."""
     sys.path.append(str(solids.REPO / "Hardware" / "cables"))
@@ -316,23 +321,36 @@ def laid():
     import lay
     first = {s["cable"]: s["way"][0][1] for s in reversed(lay.ropes())}
     return {n: [(w["thick"], [(first[n] if k is None else LINKS[k], line) for k, line in draw.cut(lay.curve(w["way"])[0][::2])]) for w in c["wires"]]
-            for n, c in json.loads((lay.HERE / "laid.json").read_text(encoding="utf-8")).items()}
+            for n, c in _laid_file().items()}
+
+
+def cut(name):
+    """What a cable is cut to, mm, by the way it is laid (Hardware/cables); None if it is not drawn."""
+    return _laid_file().get(name, {}).get("cut")
+
+
+def colours(name):
+    """The colour of each wire as it lies: its own, where the wires of a cable lie one by one; the signal's for a twisted pair, and for wires that are bought as they come."""
+    c, n = harness()[name], len(laid().get(name, []))
+    own = [q for q in c["colours"] if q]
+    each = next((q for q in (own, list(dict.fromkeys(own))) if n > 1 and len(q) == n), [c["drawn"]] * n)
+    return [SHADE[q] for q in each]
 
 
 def shown(names, number):
-    """The wires of some cables as they lie, as far as they are on the links that the picture of a step shows: [(thickness, points, the joints through which it goes on at its two ends)]. Beyond a joint
+    """The wires of some cables as they lie, as far as they are on the links that the picture of a step shows: [(thickness, points, the joints through which it goes on at its two ends, its colour, its cable)]. Beyond a joint
     through which a later step brings them (`through` in arm/order.toml) they are not there yet."""
     out, links, steps_ = [], linked()[number - 1], order.steps()
     shut = {LINKS.index(s["through"]) for s in steps_[number:] if "through" in s}      # from the link before it to its own no wire goes yet
     for n in names:
         home = LINKS.index(linked()[history()[0][n][0]][0])                  # where it was laid
         here = [on for i, on in enumerate(LINKS) if on in links and not any(min(home, i) < j <= max(home, i) for j in shut)]
-        for thick, parts in laid().get(n, []):
+        for (thick, parts), colour in zip(laid().get(n, []), colours(n)):
             inside = [k for k, (on, _) in enumerate(parts) if on in here]
             if inside:
                 a, b = inside[0], inside[-1]
                 on = lambda k, m: max(parts[k][0], parts[m][0], key=LINKS.index) if 0 <= m < len(parts) else None
-                out.append((thick, np.concatenate([line[bool(k > a):] for k, (_, line) in enumerate(parts[a:b + 1], a)]), (on(a, a - 1), on(b, b + 1))))
+                out.append((thick, np.concatenate([line[bool(k > a):] for k, (_, line) in enumerate(parts[a:b + 1], a)]), (on(a, a - 1), on(b, b + 1)), colour, n))
     return out
 
 
@@ -492,10 +510,14 @@ def lines(number):
     for names, laid in entries:
         c, strands, ends = harness()[names[0]], [], [[], []]
         wires = shown(names, number)
-        for _, line, on in wires:
+        apart = [{}, {}]                                                    # the wires in the same plug that end on another thing: {their cable: [where]}
+        for _, line, on, _, n in wires:
             strands.append(line)
             for side in (0, 1):
-                ends[side].append((line[-side], on[side]))
+                if harness()[n]["ends"][side] == c["ends"][side]:
+                    ends[side].append((line[-side], on[side]))
+                else:
+                    apart[side].setdefault(n, []).append(line[-side])
         told = []
         for side in (0, 1):
             said, at = words(names, side)
@@ -503,8 +525,8 @@ def lines(number):
             when = all_[names[0]][1][side]
             open_ = when is None or when > number - 1
             state = f"through {joint}" if joint else ("waits" if owner(c["ends"][side]) in there[number - 1] else "later") if open_ else "here"
-            told.append(dict(said=said, at=at, points=[p for p, _ in ends[side]], state=state, now=when == number - 1, thing=c["ends"][side]))
-        out.append(dict(names=names, title=title(names), colour=SHADE[c["drawn"]], laid=laid, held=held.get(names), strands=strands, ends=told, wires=wires))
+            told.append(dict(said=said, at=at, points=[p for p, _ in ends[side]], state=state, now=when == number - 1, thing=c["ends"][side], apart=[(n, words((n,), side)[0], points) for n, points in apart[side].items()]))
+        out.append(dict(names=names, title=title(names), colour=SHADE[c["drawn"]], colours=list(dict.fromkeys(w[3] for w in wires if w[4] == names[0])) or [SHADE[c["drawn"]]], laid=laid, held=held.get(names) if laid else None, strands=strands, ends=told, wires=wires))
     return out
 
 

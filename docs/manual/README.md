@@ -16,18 +16,18 @@ In the pictures, blue is what a step adds, drawn apart along the way it goes in.
 
 | Page | Steps |
 | --- | --- |
-| [Before the arm](01-before-the-arm.md) | 1 to 7 |
-| [The base](08-the-base.md) | 8 to 28 |
-| [The shoulder and the upper arm](29-the-shoulder-and-the-upper-arm.md) | 29 to 42 |
-| [The elbow and the forearm](43-the-elbow-and-the-forearm.md) | 43 to 45 |
-| [The wrist](46-the-wrist.md) | 46 to 67 |
-| [The wrist on the forearm, and the forearm's wires](68-the-wrist-on-the-forearm-and-the-forearms-wires.md) | 68 to 76 |
-| [The upper arm's wires](77-the-upper-arms-wires.md) | 77 to 81 |
-| [The first power](82-the-first-power.md) | 82 to 87 |
-| [The cameras](88-the-cameras.md) | 88 to 93 |
-| [The skin](94-the-skin.md) | 94 to 113 |
-| [The gripper](114-the-gripper.md) | 114 to 119 |
-| [Tools, their holders and the mast](120-tools-their-holders-and-the-mast.md) | 120 to 129 |
+| [Before the arm](before-the-arm.md) | 1 to 7 |
+| [The base](the-base.md) | 8 to 28 |
+| [The shoulder and the upper arm](the-shoulder-and-the-upper-arm.md) | 29 to 42 |
+| [The elbow and the forearm](the-elbow-and-the-forearm.md) | 43 to 45 |
+| [The wrist](the-wrist.md) | 46 to 68 |
+| [The wrist on the forearm, and the forearm's wires](the-wrist-on-the-forearm-and-the-forearms-wires.md) | 69 to 78 |
+| [The upper arm's wires](the-upper-arms-wires.md) | 79 to 83 |
+| [The first power](the-first-power.md) | 84 to 89 |
+| [The cameras](the-cameras.md) | 90 to 95 |
+| [The skin](the-skin.md) | 96 to 115 |
+| [The gripper](the-gripper.md) | 116 to 121 |
+| [Tools, their holders and the mast](tools-their-holders-and-the-mast.md) | 122 to 131 |
 
 - [Cables](cables.md): how each is made and measured, before the arm is begun
 - [Rules](rules.md): what holds at every step
@@ -36,7 +36,8 @@ In the pictures, blue is what a step adds, drawn apart along the way it goes in.
 
 These steps rest on something that does not exist yet. The rest of the manual does not wait for it.
 
-- **[Step 5](01-before-the-arm.md#step-5):** The modules' programs do not exist for the module itself yet, only on a PC (docs/todo.md, 'The chip's own layer of all our programs'). Nothing in this step or the next two needs them. When they are there, each module gets its own before its board goes onto the arm: the USB socket points up on every board, so on the bench a cable reaches it, and nobody has checked yet whether one does inside the arm. What the makers' papers say of it: the BOOT button held down while the USB cable goes into the computer, then let go; a drive named RP2350 appears, and the program's file is copied onto it.
-- **[Step 86](82-the-first-power.md#step-86):** The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'). Nor does anything open its page on the real arm yet. Real joints wait for both in this step and in the next; the dummies do not.
-- **[Step 127](120-tools-their-holders-and-the-mast.md#step-127):** how the touch probe measures: the arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'). Until it moves this one, tools go on by hand, as the gripper did.
-- **[Step 128](120-tools-their-holders-and-the-mast.md#step-128):** The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'), and it is that program which measures the holder first, with the touch probe.
+- **[Step 5](before-the-arm.md#step-5):** The modules' programs do not exist for the module itself yet, only on a PC (docs/todo.md, 'The chip's own layer of all our programs'). Nothing in this step or the next two needs them. When they are there, each module gets its own before its board goes onto the arm: the USB socket points up on every board, so on the bench a cable reaches it, and nobody has checked yet whether one does inside the arm. What the makers' papers say of it: the BOOT button held down while the USB cable goes into the computer, then let go; a drive named RP2350 appears, and the program's file is copied onto it.
+- **[Step 88](the-first-power.md#step-88):** The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'). Nor does anything open its page on the real arm yet. Real joints wait for both in this step and in the next; the dummies do not.
+- **[Step 90](the-cameras.md#step-90):** Where on the camera's board the resistor's other end goes. It has to be the camera's own supply, 1.8 to 3.3 V and never the 5 V of its cable. The maker does not say where that is found: it is measured on the first camera, while that runs, and this step then names the place.
+- **[Step 129](tools-their-holders-and-the-mast.md#step-129):** how the touch probe measures: the arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'). Until it moves this one, tools go on by hand, as the gripper did.
+- **[Step 130](tools-their-holders-and-the-mast.md#step-130):** The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'), and it is that program which measures the holder first, with the touch probe.
