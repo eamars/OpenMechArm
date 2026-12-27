@@ -5,11 +5,12 @@ Run:  python arm/wiring.py          the checks, one line each
       python arm/wiring.py list     every wire: thickness, from where to where, fuse, plugs, length to cut
 
 Looked at: that no line, fuse, end resistor or earth tie is missing and every joint is served; fuses against wires and plugs; heat;
-voltage at the last joint; a short to the metal; braking against the supply; how full each bore is; how tightly each bundle
-bends; what holds it; and what turning each joint through its full travel does to the finest copper strands. Hand sums: the
+voltage at the last joint; a short to the metal; braking against the supply; how full each bore is; whether each bundle
+goes on where the last one ends; what holds it; and what turning each joint through its full travel does to the finest copper strands. Hand sums: the
 turning is good to a factor of ten at best, so the twist test on the bench decides (docs/electrics.md).
 
-What each cable joins, and what a plug does in a wrong socket: arm/cables.py.
+What each cable joins, and what a plug does in a wrong socket: arm/cables.py. How tightly the wires bend, as they lie:
+Hardware/cables/check.py.
 """
 
 from __future__ import annotations
@@ -39,7 +40,6 @@ ROOM, CLAMPS, SKINS = 60.0, 95.0, 180.0     # °C: under a warm cover (EYOU's li
                                             # until a fuse blows (both take 200)
 COOLS = 1e-5                        # W/mm²·K from a bundle to still air (assumed)
 TURNS, SLACK = 4, 5.0                # turns in 100 mm, at least, for a twisted pair (assumed); more slack than this bunches up in a bore
-BENDS = 2.5                         # a drawn run bends no tighter than this many times a wire's thickness. The wires as they lie are held to [bend] in wiring.toml, by Hardware/cables/check.py
 WANTED = 5000                       # full swings, stop to stop and back: 14 a day for a year. Our jobs turn no joint through more than
                                     # half its travel, which lasts five to ten times as long
 SOFT_COPPER = (3.5 * 220 / 115000, 1.2 ** .6)      # Manson's rule for fatigue: strength over stiffness, and how far it draws out
@@ -348,21 +348,14 @@ def check(fitted=(), folder=HERE):
     for s, t in zip(every, every[1:]):
         gap = np.linalg.norm(s["points"][-1] - t["points"][0])
         if gap > .5 and (s["stretch"], t["stretch"]) != ("J3", "J4"):       # both end on the forearm board
-            say(False, "bends", f"{t['name']} starts {gap:.1f} mm from where {s['name']} ends")
+            say(False, "ways", f"{t['name']} starts {gap:.1f} mm from where {s['name']} ends")
     for n in STRETCHES:
-        k = [kinds[w["kind"]]["outside"] for w in lines(text, n, fitted)]
-        d, big, tight = bundle(n, fitted, folder)[0], max(k), []
-        for r, angle, _, flat, p in corners(ways.get(n, [])):
-            need = BENDS * big + (0 if flat else (d - big) / 2)
-            tight.append((r - need, r, need, p))
-        if tight:
-            spare, r, need, p = min(tight, key=lambda q: q[0])
-            say(spare >= 0, "bends", f"stretch {n}: tightest {r:.1f} mm at {', '.join(f'{v:.0f}' for v in p)}; it needs {need:.1f}")
+        big = max(kinds[w["kind"]]["outside"] for w in lines(text, n, fitted))
         for s in ways.get(n, []):
             if s.get("turn"):       # the thick wires come up the far side of the bore and lie down over the mouth's bevelled edge
                 bore, hole, bevel = s["mouth"]
                 room = hole / 2 + bevel + (bore - big) / 2
-                say(s["turn"] <= room, "bends", f"{s['name']}: turns with {s['turn']:g} mm; its mouth has room for {room:.1f}")
+                say(s["turn"] <= room, "ways", f"{s['name']}: turns with {s['turn']:g} mm; its mouth has room for {room:.1f}")
 
     if not fitted:
         wrong = beside_a_hold(text, every, {s["name"]: s for s in bought.shapes(("wired camera", "boards"), folder)}, folder)
