@@ -273,7 +273,7 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 - **The Jetson's tray** is no board of ours, but it is screwed to the base plate as well: two threads M3 in its rear corner on the upper arm's side, x = -141, y = 106 and 142, with an M3 x 10 from above in each. The plate has them anyway, so the tray moves no hole.
 - `python Hardware/boards/check.py` fails when a hole of a board leaves its thread, and `python CAD/carriers/try_carriers.py` when a printed carrier does.
 
-**Can every plug be reached with the arm together?** Yes, every plug and every 48 V screw on the five boards in the arm, once the skin over it is off. No other board and no part of the frame has to go first. One USB socket is the exception that matters, the watch's on the control board. Searched on the drawn arm with `python Hardware/boards/plugs.py`; no hand has tried it.
+**Can every plug be reached with the arm together?** Yes, every plug and every 48 V screw on the five boards in the arm, once the skin over it is off. No other board and no part of the frame has to go first. Searched on the drawn arm with `python Hardware/boards/plugs.py`; no hand has tried it.
 
 | Board | What | Off first | Reached with |
 |---|---|---|---|
@@ -296,7 +296,7 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 | | debug, first processor | nothing | fingers |
 | | debug, watch | nothing | thin pliers |
 | | USB, first processor | nothing | fingers |
-| | **USB, watch** | **a common straight plug does not go in:** the supply's socket stands 13.5 mm in front of it, and in its way | open, see the to-do list |
+| | USB, watch | nothing. Its module stands 2.5 mm higher than the other, so that a common plug passes over the supply's socket | fingers |
 | Gripper's board | its one plug | nothing | fingers |
 | | USB | the tool off the arm, then the board off the gripper, 2 screws: the tool plate is 11 mm in front of the socket | fingers |
 

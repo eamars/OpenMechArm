@@ -64,7 +64,7 @@ def sockets(board):
         edge = [(float(u), float(v)) for k in re.findall(r"\(fp_(?:line|rect|poly)(.*?)\n\t\t\)", body, re.S) if 'Fab"' in k for u, v in re.findall(r"\((?:start|end|xy) ([-\d.]+) ([-\d.]+)\)", k)]
         pins = len(set(re.findall(r'\(pad "(\d+)"', body)))
         if "RP2350" in full:
-            out.append((f"USB of {ref}", "its processor", "USB", 0, there(0, -12.8, 5.14 if "on_pins" in full else 2.6), -way, up))
+            out.append((f"USB of {ref}", "its processor", "USB", 0, there(0, -12.8, 7.68 if "on_two_strips" in body else 5.14 if "on_pins" in full else 2.6), -way, up))
         elif "Vertical" in full:
             out.append((ref, what, "SH", pins, there(0, 0, 4.4), up, way))
         elif "JST" in full:

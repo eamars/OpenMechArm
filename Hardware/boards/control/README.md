@@ -9,7 +9,7 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 | Plug | Wires | Side |
 |---|---|---|
 | Its own supply, 8 pins: 1 and 2 zero, 7 and 8 plus, the rest empty | 9 to 20 V from the Jetson's power brick, branched off before the Jetson, so that a Jetson restart does not touch it | control |
-| Jetson, to the watch | the second module's USB plug. The cable carries no 5 V. A cable tie through two holes in the board holds its plug down on a foam pad 2 mm thick, so that no common cable takes its place unnoticed | control |
+| Jetson, to the watch | the second module's USB plug. The cable carries no 5 V. A cable tie through two holes in the board holds its plug down on a foam pad 5 mm thick, so that no common cable takes its place unnoticed | control |
 | Jetson, to the first processor, 5 pins | serial, 3.3 V: send, receive, zero, and the Jetson's own 3.3 V, which feeds the part in between | control |
 | Triggers, 6 pins | 1 a low camera, 2 its zero, 3 the other low camera, 4 its zero, 5 empty, 6 the mast's camera, whose zero is joined to pin 4's wire. Pin 5 stays empty on purpose: in a T board's socket for the fan it would meet that fan's 5 V. Open outputs that only pull down, for up to 5 V. They rest pulled down and let go for the pulse. The resistor that pulls up sits at the camera, on the camera's own voltage. Not isolated: both ends are on the control side | control |
 | Lights, 4 pins, a smaller plug (JST SH) | 5 V, zero, clock, data | control |
@@ -151,7 +151,7 @@ Before a joint is switched on, in this order. For steps 3 to 6 the first process
 
 Four layers, all parts on top. The first inner layer is the two grounds, the second the supplies: 3.3 V, and on the arm's side its own 5 V. The 5 V go to the converter and the lights by wide tracks. The holes are not filled, so the board's rules allow none in or at a small pad, where it would drink the solder. Small means under 1.3 mm.
 
-By hand come only the two modules. The converter is on the maker's list like every other part, as on the forearm board. It goes in one way round only: seven pins in a row with a gap after the third, and the board has no hole where a turned one would need it. The modules stand on pin strips no wider than 2.54 mm, 2.5 mm above the board, both alike, the strips' short ends down and the long ones cut off above: the ground runs through beneath them, a USB plug of any make clears the board, and the short row of pins lets each go in only one way round.
+By hand come only the two modules. The converter is on the maker's list like every other part, as on the forearm board. It goes in one way round only: seven pins in a row with a gap after the third, and the board has no hole where a turned one would need it. The modules stand on pin strips no wider than 2.54 mm, the strips' short ends down and the long ones cut off above: the ground runs through beneath them, a USB plug of any make clears the board, and the short row of pins lets each go in only one way round. **The first module stands 2.5 mm above the board, the watch 5.1,** on a second plastic strip: 13.5 mm in front of its USB stands the supply's socket, 4.3 mm high, and only so does a common straight plug pass over it, up to 12.4 mm wide, 6.5 thick and 35 long. For the second strip the pins are pulled out of a spare piece, and its plastic is slid over the long ends. These have to be 6 mm long: 2.5 are left above the module to solder. Its top is then 9.3 mm above the board, in a room of 30, and on the arm nothing stands above it.
 
 ## Room
 
