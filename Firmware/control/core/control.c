@@ -501,6 +501,14 @@ bool control_zero(int j) {
     return true;
 }
 
+bool control_doubt(int j) {
+    if (now.state != READY || j < 0 || j >= JOINTS) {
+        return false;
+    }
+    zeros_forget(j);
+    return true;
+}
+
 asked_t control_switch_on(bool weak) {
     if (now.state != READY) {
         return ASKED_NOT_NOW;
@@ -523,6 +531,7 @@ asked_t control_switch_on(bool weak) {
         now.counted[b] = boards[b].state == BOARD_THERE;
         now.warmth[b] = now.counted[b] ? boards[b].warmth : 0;
     }
+    zeros_drive();
     now.halts = WHY_NOTHING;
     now.state = SWITCHING_ON;
     now.step = now.waited = 0;

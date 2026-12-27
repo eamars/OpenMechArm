@@ -220,11 +220,11 @@ def to_the_zero_pin():
     good, steps = not client.asks("switch-on-weak", tool_is_off=True), 0
     word, elbow = lambda: client.arm()["joints"]["J2"]["plus"], lambda: 1000 * float(arm.data.body("link3").xpos[2])
     was, first = elbow(), word()
-    while good and steps < 40 and abs(arm.angles()[SHOULDER]) > 0.1:
+    while good and steps < 40 and abs(arm.angles()[SHOULDER]) > situations.GOES_IN:
         steps += 1
         good = not client.asks("move", joint="J2", by=round(float(np.clip(-arm.angles()[SHOULDER], -by_hand.BLIND, by_hand.BLIND)), 2))
     client.asks("stop")
-    say(good and abs(arm.angles()[SHOULDER]) < 0.2 and board.state == "stopped" and (first, word()) == ("out", "down") and was - elbow() > 100, f"weak, it goes to its zero pin over HTTP in {steps} moves, first {first} and then {word()} as it says, stands {abs(arm.angles()[SHOULDER]):.2f} degrees from it, and is put onto its brakes")
+    say(good and situations.to_the_pin(arm, "J2") == 0 and board.state == "stopped" and (first, word()) == ("out", "down") and was - elbow() > 100, f"weak, it goes to its zero pin over HTTP in {steps} moves, first {first} and then {word()} as it says, stands {abs(arm.angles()[SHOULDER]):.2f} degrees from it, and is put onto its brakes")
     alone = client.asks("take-zero", joint="J2")
     went = client.asks("take-zero", joint="J2", pin_is_in=True)
     says = client.arm()

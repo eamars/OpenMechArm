@@ -7,11 +7,11 @@ static void (*drops)(int line);
 static unsigned (*broke)(int line);
 static bool (*says)(const uint8_t *bytes, int size);
 static void (*gates)(bool yes);
-static unsigned (*kept)(void);
-static void (*keeps)(unsigned what);
+static void (*kept)(void *to, int size);
+static void (*keeps)(const void *from, int size);
 
 void pc_lines(bool (*send)(int, int, int, const uint8_t *), void (*drop)(int), unsigned (*broken)(int), bool (*say)(const uint8_t *, int), void (*gate)(bool),
-              unsigned (*has_kept)(void), void (*keep)(unsigned)) {
+              void (*has_kept)(void *, int), void (*keep)(const void *, int)) {
     sends = send;
     drops = drop;
     broke = broken;
@@ -41,10 +41,10 @@ void port_gates(bool yes) {
     gates(yes);
 }
 
-uint32_t port_kept(void) {
-    return kept();
+void port_kept(void *to, int size) {
+    kept(to, size);
 }
 
-void port_keep(uint32_t what) {
-    keeps(what);
+void port_keep(const void *from, int size) {
+    keeps(from, size);
 }

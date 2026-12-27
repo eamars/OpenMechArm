@@ -77,6 +77,13 @@ answers = 1000              # ms it may take to say that it has. Not in the pape
 kept_after = 500            # ms after that until it is started anew: nor is it there how long its memory takes
 wakes_within = 5000         # ms until it says that it is there again. Its power on takes it more than 2000
 
+[stood]                     # where each joint stood when it last spoke. The control board keeps that with its power off, and holds against it where the joint says that it stands when it wakes.
+#                             Further beside, and its zero is not ours any more, or it was turned without power: its zero pin has to tell (docs/zeroing.md)
+braked = 1.0                # degrees it may be beside if it was on its brake then. Simulated it moves less than 0.1
+driven = 8.0                # the same if it was driven when the power went: shoulder and elbow fall by up to 6 until their brakes bite (simulated without friction, 2 kg in hand)
+goes_on = 150               # ms more, at the speed it had: the rest of what a joint goes on until its brake bites. With both it is within, at every joint's top speed
+still = 40                  # ms it has to stand on its brake before that counts
+
 [motor_torque]              # N·m each type's motor is rated for, before the gear (spec sheet v1.15, page 2). A joint counts its current and its torque in shares of this
 PHU20H-90-101 = 0.85
 PHU17H-80-101 = 0.6
@@ -561,7 +568,7 @@ state = [
     "stopped",              # nothing moves until the joints are set up again, on purpose
 ]
 why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool", "limit", "zero", "past its travel", "zero not taken"]
-ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder", "zero"]
+ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder", "zero", "doubt"]
 asked = ["done", "not now", "other arm", "unknown", "in doubt"]
 path = ["taken", "full", "past a limit", "too fast", "not now", "untested", "other tool", "touched", "touches already", "not at a holder"]
 until = ["nothing", "ring", "probe", "tool"]    # what a path ends at
@@ -589,7 +596,8 @@ zero = [                    # does the joint stand where it says
     "agrees",
     "in doubt",             # gravity says another angle. It stays so until the arm is set up again
     "past its travel",      # it was found there. This and the next stay, also with the power off, until its zero pin has shown its zero
-    "not shown",            # its zero pin never has, as long as this control board has been here, or it was being shown and that came to no end
+    "not shown",            # its zero pin never has, as long as this control board has been here; or it was being shown and that came to no end; or a person has asked for it
+    "elsewhere",            # it woke somewhere else than it stood when it last spoke. Stays as the two above
 ]
 sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: control side and arm. Once they were not apart, only a person who sets the arm up has it tried again
 
@@ -657,7 +665,8 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "in doubt" = "{joint}'s zero is in doubt: the {below} and the {above} feel that it stands elsewhere than it says. No job runs until its zero pin has shown where zero is. To move the arm there, take its tool off, then switch it on weak: stretched out it holds itself and hardly half a kilogram, and would sink with more"
 
 "past its travel" = "The zero of {joint} is in doubt: found past its travel, the joint may have been turned in its seat there. No job runs until its zero pin has shown where zero is. To move the arm there, take its tool off, then switch it on weak"
-"not shown" = "The zero of {joint} is in doubt: its zero pin has not shown yet where it is, or was cut short while it did. No job runs until it has. To move the arm there, take its tool off, then switch it on weak"
+"not shown" = "The zero of {joint} is in doubt: its zero pin has not shown yet where it is, or was cut short while it did, or somebody has asked for it. No job runs until it has. To move the arm there, take its tool off, then switch it on weak"
+"elsewhere" = "The zero of {joint} is in doubt: it does not stand where it stood when the power went. It may be another joint, or not have our zero any more, or it was turned without power. No job runs until its zero pin has shown where zero is. To move the arm there, take its tool off, then switch it on weak"
 
 [sides]                     # what a person has to know of the two sides
 "being tried" = "still finding out whether the computer's side is joined to the metal of the arm, 15 seconds at most"

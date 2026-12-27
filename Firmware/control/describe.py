@@ -125,6 +125,7 @@ def described():
                        ("MODE", "0x6060"), ("MODE_IN_USE", next(s["value"] for s in joints[0]["settings"] if tuple(s["at"]) == (0x6060, 0))), ("MODE_OF_THE_ZERO", text["new_zero"]["mode"]),
                        ("KEEP_ALL", f"0x{text['new_zero']['keep']:04X}"), ("ITS_ANGLE", f"0x{text['value']['angle'][0]:04X}"), ("CONTROL_WORD", f"0x{text['value']['control word'][0]:04X}"),
                        ("WATCH_LOOKS_MS", text["new_zero"]["looks"]), ("KEEP_MS", text["new_zero"]["answers"]), ("KEPT_AFTER_MS", text["new_zero"]["kept_after"]), ("WAKES_WITHIN_MS", text["new_zero"]["wakes_within"]),
+                       ("STOOD_BRAKED", turned(text["stood"]["braked"])), ("STOOD_DRIVEN", turned(text["stood"]["driven"])), ("GOES_ON_CYCLES", cycles(text["stood"]["goes_on"])), ("STILL_CYCLES", cycles(text["stood"]["still"])),
                        ("PATH_KEEP_CYCLES", cycles(text["path"]["keep"])), ("AWAY_CYCLES", cycles(round(text["link"]["away"] * 1000))),
                        ("UNTESTED_STEP", f"{text['path']['untested'] * period:.6f}f        // mm the tool may move in one cycle"), ("TOUCH_STEP", f"{text['own']['touch'] * period / 1000:.6f}f        // and on its way to a touch"),
                        ("TOUCH_CYCLES", cycles(text["touch"]["lasts"])), ("HOLDER_NEAR", f"{text['holder']['near']}f")):

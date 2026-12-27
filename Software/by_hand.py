@@ -278,6 +278,18 @@ class ByHand(Steps):
             self.came = f"{joint} turned {word} by {abs(end[j] - stands[j]):.3g}°, and says that it stands at {self._is_at()[j]:.1f}°"
         return steps()
 
+    def _ask_for_pin(self, joint):
+        if joint not in NAMES:
+            raise Stuck(f'there is no joint "{joint}". There are {", ".join(NAMES)}')
+
+        def steps():
+            yield from self._ready()
+            self.link.doubt(joint)
+            yield from self._answer("ask for pin")
+            yield from self._until(lambda: joint in self.link.doubts, KNOWN)
+            self.came = f"{joint}'s zero counts for nothing any more until its pin has been in"
+        return steps()
+
     def _take_zero(self, joint, pin_is_in=False):
         if joint not in NAMES:
             raise Stuck(f'there is no joint "{joint}". There are {", ".join(NAMES)}')
@@ -374,6 +386,9 @@ WHAT = {
                         "minute, slowly at the holder and at full speed elsewhere", {
         "tool": {"type": "string", "needed": True, "choices": TOOLS, "about": "which one. Those that are on this bench: tools, in the arm's state"}}),
     "put tool back": Action(ByHand._put_tool_back, "The arm puts the tool that is on into its holder, and goes to its rest pose without one"),
+    "ask for pin": Action(ByHand._ask_for_pin, "A joint, a link or the wires through it were off, or something hit it: its zero counts for nothing until its zero pin has shown it again, and no job runs. The arm notices this by "
+                          "itself in some cases only, so a person who knows says it. The arm has to be on its brakes", {
+        "joint": {"type": "string", "needed": True, "choices": NAMES, "about": "whose pin is to go in again"}}),
     "take zero": Action(ByHand._take_zero, "A joint's zero pin is in: where the joint stands is its zero from now on, and it keeps that with the power off. The arm has to be on its brakes. "
                         "It is set up as part of this, which takes some 10 seconds", {
         "joint": {"type": "string", "needed": True, "choices": NAMES, "about": "whose pin is in"},
@@ -395,8 +410,8 @@ STATE = {
     "moves": "whether the arm moves",
     "why": "why the arm stopped, or cannot go on. Empty: all is well",
     "asked_to_stop": "true when it stands because somebody asked for that, and for no other reason",
-    "zero": "which joints may stand elsewhere than they say, and what is to be done. The shoulder, J2, is held against what the arm feels of gravity when it is set up; any joint that was found past its travel "
-            "stays in doubt until its zero pin has been in. Empty: none, or it has not looked yet",
+    "zero": "which joints may stand elsewhere than they say, and what is to be done. The shoulder, J2, is held against what the arm feels of gravity when it is set up; any joint that was found past its travel, "
+            "or woke elsewhere than it stood before, stays in doubt until its zero pin has been in. Empty: none, or it has not looked yet",
     "look_at": "what a person should see to when the arm is off. Nothing stops for it, but with the lock ring's switch out of place the arm takes no tool. Empty: nothing",
     "lock_switch": "whether the switch that says that a tool is locked stands right, as the arm read it at the last tool it took. right. out of place: a person has to set it, and the arm takes no tool until then. "
                    "not read yet: it has taken none since that switch was set",

@@ -93,7 +93,7 @@ def checked(sent, takes, see, kind):
 def usage(path):
     """What an action takes, for its GET and for the schema."""
     its = by_hand.WHAT[ACTIONS[path]]
-    example = {"set up": {}, "move": {"joint": "J1", "by": 5}, "switch on weak": {"tool_is_off": True}, "take zero": {"joint": "J2", "pin_is_in": True}, "take tool": {"tool": "hotend"}, "lock switch set": {"by_its_gauge": True}}.get(ACTIONS[path], {})
+    example = {"set up": {}, "move": {"joint": "J1", "by": 5}, "switch on weak": {"tool_is_off": True}, "ask for pin": {"joint": "J4"}, "take zero": {"joint": "J2", "pin_is_in": True}, "take tool": {"tool": "hotend"}, "lock switch set": {"by_its_gauge": True}}.get(ACTIONS[path], {})
     return {"method": "POST", "about": its.about, "takes": {**its.takes, "who": WHO}, "example": {**example, "who": "your name"}}
 
 
@@ -358,7 +358,7 @@ def simulated(port, pause=0.0005, paced=False):
             if what != "take zero" or not how.get("pin_is_in"):
                 return ""
             rest = to_the_pin(arm, how["joint"])
-            return rest and f"the simulated pin does not go in yet: {how['joint']} really has {'less than 1' if abs(rest) < 0.95 else f'{abs(rest):.0f}'}° to go, {server.hand.way(how['joint'], rest)}"
+            return rest and f"the simulated pin does not go in yet: {how['joint']} really has {abs(rest):.{0 if abs(rest) > 5 else 1 if abs(rest) > 0.5 else 2}f}° to go, {server.hand.way(how['joint'], rest)}"
         return board.link, turn, refuses, there.names
     link, turn, refuses, tools = made("at rest")
     server = Server(link, turn, True, port, pause, refuses, tools)

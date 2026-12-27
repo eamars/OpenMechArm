@@ -43,7 +43,7 @@ static struct {
     struct {
         bool on;                                            // as the leader last told it
         bool told_to_watch, watches;                        // the leader's heartbeat
-        bool counted;                                       // since it last woke it is known which turn it counts in
+        bool counted, known;                                // since it last woke it is known which turn it counts in; and where it stood before
         int32_t turns;                                      // pulses to add to what it says, and to what it is told (turns.h)
         int32_t target, angle;
         int32_t was;                                        // its target at the beat before
@@ -174,8 +174,9 @@ static void commanded(int j, const uint8_t *data) {
 static void answered(int j, const uint8_t *data) {
     int32_t says = (int32_t) get(data + ANGLE_AT, 4);
     if (!now.joints[j].counted) {
-        now.joints[j].turns = turns_to_travel(says, JOINT[j].low, JOINT[j].high);
-        now.joints[j].counted = true;
+        bool known = now.joints[j].known;
+        now.joints[j].turns = turns_to(says, known ? now.joints[j].angle : JOINT[j].low, known ? now.joints[j].angle : JOINT[j].high);
+        now.joints[j].counted = now.joints[j].known = true;
     }
     now.joints[j].angle = says + now.joints[j].turns;
     now.joints[j].heard = now.clock;
@@ -223,6 +224,9 @@ static void written(int j, const uint8_t *data) {
     uint32_t what = get(data + 1, 2);
     if (j != now.zero_of && ((what == MODE && data[4] != MODE_IN_USE) || what == KEEP_ALL)) {
         shut(NO_NEW_ZERO, j);                               // it would stand somewhere else than it says from then on, and nothing but its zero pin could tell
+    }
+    if (what == KEEP_ALL) {
+        now.joints[j].known = false;                        // it counts from another zero when it wakes
     }
     if (what == HEARTBEAT_SETTING) {
         now.joints[j].watches = false;                      // until the joint has said that it took it

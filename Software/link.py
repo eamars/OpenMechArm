@@ -407,8 +407,8 @@ class Link:
 
     def ask(self, what, value=()):
         """"set up", "switch on", "stop", "tool power", "at holder" or "lock torque" with 1 or 0, or "pictures" with the beats between two."""
-        if what in ("switch on weak", "zero"):
-            raise ValueError("only a person at the arm can ask for that: switch_on_weak(), take_zero()")
+        if what in ("switch on weak", "zero", "doubt"):
+            raise ValueError("only a person at the arm can ask for that: switch_on_weak(), take_zero(), doubt()")
         self._ask(what, value)
 
     def switch_on_weak(self):
@@ -419,6 +419,10 @@ class Link:
     def take_zero(self, joint):
         """Only when a person at the arm says that this joint's zero pin is in."""
         self._ask("zero", [next(k for k, about in enumerate(_arm()[0]) if about["name"] == joint)])
+
+    def doubt(self, joint):
+        """A person wants this joint's zero pin to show again where its zero is. No job runs before that."""
+        self._ask("doubt", [next(k for k, about in enumerate(_arm()[0]) if about["name"] == joint)])
 
     def _ask(self, what, value=()):
         self.says["ask"].index(what)

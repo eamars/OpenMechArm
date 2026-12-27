@@ -210,10 +210,12 @@ bool joints_hear(const frame_t *frame) {
         joints[j].status = (uint16_t) get(frame->data + STATUS_WORD_AT, 2);
         int32_t says = (int32_t) get(frame->data + ANGLE_AT, 4);
         if (!joints[j].counted) {
-            joints[j].turns = turns_to_travel(says, JOINT[j].low, JOINT[j].high);
-            joints[j].counted = true;
+            joints[j].turns = turns_to(says, joints[j].least, joints[j].most);
+            joints[j].counted = joints[j].anew = true;
+            joints[j].angle = says + joints[j].turns;
         }
-        joints[j].angle = says + joints[j].turns;
+        joints[j].went = says + joints[j].turns - joints[j].angle;
+        joints[j].angle += joints[j].went;
         joints[j].torque = (int16_t) get(frame->data + TORQUE_AT, 2);
         joints[j].seen = true;
         joints[j].missed = 0;

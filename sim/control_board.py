@@ -57,8 +57,8 @@ class Report(Structure):
 
 
 SEND, DROP, SAY = CFUNCTYPE(c_bool, c_int, c_int, c_int, POINTER(c_uint8)), CFUNCTYPE(None, c_int), CFUNCTYPE(c_bool, POINTER(c_uint8), c_int)
-BROKEN, KEPT, KEEPS = CFUNCTYPE(c_uint, c_int), CFUNCTYPE(c_uint), CFUNCTYPE(None, c_uint)
-SHOWN, NEW = 0xFF555555, 0xFFFFFFFF                     # what the board keeps with its power off (Firmware/control/core/zeros.c): all six zero pins have shown where zero is; nothing yet
+BROKEN, KEEP = CFUNCTYPE(c_uint, c_int), CFUNCTYPE(None, POINTER(c_uint8), c_int)
+SHOWN, NEW = b"\x55\x55\x55", b""                     # what the board keeps with its power off (Firmware/control/core/zeros.c): all six zero pins have shown where zero is, and nothing yet of where they stood; nothing at all
 YES, OPEN, POINT = CFUNCTYPE(None, c_bool), CFUNCTYPE(c_bool), CFUNCTYPE(c_int)
 ZEROS = build.describe.zeros()                          # the circuit that shows whether the two sides are joined, as the board has it
 KNOWN = 7 * ZEROS.EACH      # s the board has had power before the arm gets its 48 V: by then the watch knows the sides to be apart
@@ -179,7 +179,7 @@ class Board:
         self.lines = [arm.lines.get(name) or Line(arm.clock, name) for name in self.names]
         self.ports, self.alive, self.slip = [], True, None
         self.late = 0.0                                         # s by which the computer hears what the board and the watch say, as over USB
-        self.memory = SHOWN
+        self.memory, self.wrote = SHOWN, 0                      # and how often it was written to: a real one wears
         self.spoils, self.computer = None, True                 # spoils(bytes) = what a bad wire to the computer makes of them, both ways; computer False: its program hangs, or is not there
         self.link = link.Link(self._to_board, self._to_watch if watched else None)
         if watched:
@@ -194,7 +194,7 @@ class Board:
             self.own.mount.put_on(tool)
         self.about = arm.about
         self.worst = np.zeros(len(self.about))
-        self._keep = SEND(self._send), DROP(self._drop), BROKEN(lambda line: self.ports[line].broken), SAY(self._say), YES(self._gates), KEPT(lambda: self.memory), KEEPS(self._keeps)     # or Python would throw them away while the firmware still has them
+        self._keep = SEND(self._send), DROP(self._drop), BROKEN(lambda line: self.ports[line].broken), SAY(self._say), YES(self._gates), KEEP(self._kept), KEEP(self._keeps)     # or Python would throw them away while the firmware still has them
         self.firmware.pc_lines(*self._keep)
         self.firmware.control_start()
         self.firmware.link_start()
@@ -219,8 +219,11 @@ class Board:
             self.watch.leader_says = yes
             self.watch.gates()
 
-    def _keeps(self, what):
-        self.memory = what
+    def _kept(self, to, size):
+        ctypes.memmove(to, self.memory.ljust(size, b"\xff"), size)
+
+    def _keeps(self, data, size):
+        self.memory, self.wrote = bytes(data[:size]), self.wrote + 1
 
     def _to_computer(self, data, size, takes):
         try:

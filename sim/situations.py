@@ -18,7 +18,7 @@ sys.path[:0] = [p for p in (str(REPO / n) for n in ("Software", "sim/apps", "sim
 
 
 SHOULDER = 1
-GOES_IN = 0.3                   # degrees beside its zero at which a simulated pin still goes in: a real one fits its slot more closely, but no person moves the simulated link by hand
+GOES_IN = 0.02                  # degrees beside its zero at which a zero pin still goes in: its slot is up to 0.03 mm wider than the pin, 30 to 52 mm from the axis (docs/mechanics.md)
 
 
 def bench(**how):

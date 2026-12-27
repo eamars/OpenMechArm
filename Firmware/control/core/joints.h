@@ -35,7 +35,10 @@ typedef struct {
     int missed;                 // cycles since it last did
     uint16_t status, fault;
     int32_t angle;              // pulses, in the turn that its travel lies in
-    bool counted;               // since it last woke it is known which turn it counts in
+    int32_t went;               // since it said so before
+    int32_t least, most;        // where it is looked for when it wakes (zeros.c)
+    bool counted;               // since it last woke it has said where it stands, and it is known which turn it counts in
+    bool anew;                  // that was just now: zeros.c looks at it and takes this back
     int32_t turns;              // pulses, whole turns: its angle is so much more than it says itself (turns.h)
     int16_t torque;             // thousandths of what its motor is rated for
     int32_t motor_warm, drive_warm;     // °C
