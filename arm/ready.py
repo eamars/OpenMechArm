@@ -34,8 +34,8 @@ def names():
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
-    wrong, said = [], {}
-    for name in names():
+    wrong, said, all_ = [], {}, names()
+    for name in all_:
         try:
             said.setdefault(ready(name), []).append(name)
         except KeyError as e:
@@ -43,7 +43,7 @@ def main() -> int:
     for (yes, why), there in sorted(said.items(), key=lambda s: (not s[0][0], s[0][1])):
         print(f"{'ready' if yes else 'not ready'}, {why}: {'; '.join(there)}\n")
     for kind in LIST.values():
-        wrong += [f"no part has the name {line!r}" for line in kind if line not in NOT_DRAWN_HERE and not any(fnmatchcase(n, line) for n in names())]
+        wrong += [f"no part has the name {line!r}" for line in kind if line not in NOT_DRAWN_HERE and not any(fnmatchcase(n, line) for n in all_)]
     for w in wrong:
         print("FAIL ", w)
     print("Verdict:", "FAIL" if wrong else "pass, every part is on the list")

@@ -8,6 +8,7 @@ Runs inside Fusion with the arm's assembly open, "OpenMechArm assembly".
   sync()    takes in each file that is new or has changed since it was last taken in, in place of the old one, and takes out what no longer has a file. Each becomes one component; the
             shapes inside keep their names. A shape takes some 9 seconds to come in, as the design is one that is saved in the cloud, and a call has to be done
             within five minutes: so one file a call, only=(name,), an hour for the whole arm. left() names those still to be taken in
+  note()    after saving: writes down what the model holds, CAD/assembly/in-fusion.json, to be committed. write_model.py behind says from it what has changed since
   show()    shows what is always on the arm and the options named, and hides the other options with their screws, and what a shown option takes the place of. skin=False hides the skin
   holder()  with the design "OpenMechArm tool holder" open: draws it anew from its file
   check()   looks for overlaps with EYOU's real joint models. CAD/room.py knows the joints only as plain cylinders
@@ -26,10 +27,11 @@ HERE = Path(__file__).resolve().parent
 sys.path += [str(HERE.parent), str(HERE.parent / "assembly")]
 import looks_fusion as looks  # noqa: E402
 import parts_fusion as pf  # noqa: E402
+import stamp  # noqa: E402
 
 ATTR = "bought"
 MODEL = HERE.parents[1] / "out" / "model"          # written by CAD/assembly/write_model.py
-CABLES = HERE.parents[1] / "Hardware" / "cables"   # electronics'
+NOTE = HERE.parent / "assembly" / "in-fusion.json"  # what the model holds, for write_model.behind()
 HOLDER = "tool holder"
 OPTIONS = ("tool plate", "wired camera", "boards")
 
@@ -41,10 +43,7 @@ def _ours():
 
 def _files():
     """Every file that belongs on the arm: name -> (where it is, its mark)."""
-    known = json.loads((HERE.parent / "drawn.json").read_text(encoding="utf-8"))
-    laid = json.loads((CABLES / "files.json").read_text(encoding="utf-8"))         # for each file, first the mark of the wires in it: a file written anew from the same wires is no new one
-    cables = {f"cables, {p.stem.replace('-', ' ')}": (p, laid[p.stem][0]) for p in sorted(CABLES.glob("*.step"))}
-    return cables | {p.stem.replace("-", " "): (p, known[f"bought/{p.name}"]["file"]) for p in sorted(HERE.glob("*.step"))} | {n: (MODEL / f"{n}.step", f["mark"]) for n, f in _ours().items() if n != HOLDER}
+    return stamp.in_the_model() | {n: (MODEL / f"{n}.step", f["mark"]) for n, f in _ours().items() if n != HOLDER}
 
 
 def _take_in(root, path):
@@ -102,9 +101,19 @@ def sync(only=None):
         print(name, "taken in:", new.childOccurrences.count, "shapes")
 
 
+def _marks():
+    """What the open design holds: name -> its file's mark."""
+    return {n: occ.attributes.itemByName(pf.ATTR_GROUP, "file").value for n, occ in sorted(pf.tagged(pf.design().rootComponent, ATTR).items())}
+
+
 def left():
-    there = pf.tagged(pf.design().rootComponent, ATTR)
-    return [n for n, (_, mark) in _files().items() if n not in there or there[n].attributes.itemByName(pf.ATTR_GROUP, "file").value != mark]
+    there = _marks()
+    return [n for n, (_, mark) in _files().items() if there.get(n) != mark]
+
+
+def note():
+    """Writes down what the design holds, for those who ask without Fusion. Call it when the design has been saved, and commit the file."""
+    NOTE.write_text(json.dumps(_marks(), indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def holder():

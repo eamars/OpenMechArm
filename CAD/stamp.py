@@ -2,7 +2,7 @@
 
 The other checks read some sizes from dims.py and some from the STEP files. That is only sound while the two agree:
 a size changed without drawing and exporting again, or a STEP file changed by hand, would go unnoticed.
-Used by trials/trials.py, by bought/write_steps.py and by match.py.
+Used by trials/trials.py, by bought/write_steps.py and by match.py. And it says which files the arm's model in Fusion is made of.
 """
 
 import hashlib
@@ -16,6 +16,7 @@ import mounts
 
 CAD = Path(__file__).resolve().parent
 FILE = CAD / "drawn.json"
+CABLES = CAD.parent / "Hardware" / "cables"           # electronics'
 
 
 def _text(path):
@@ -107,3 +108,10 @@ def stale():
             out.append(f"CAD/{step} is older than the sizes or the script it is drawn from: "
                        + {"bought": "run python CAD/bought/write_steps.py", "gripper": "run python CAD/gripper/try_gripper.py write"}.get(step.split("/")[0], "run python CAD/trials/trials.py draw"))
     return out
+
+
+def in_the_model():
+    """The files of the arm's model in Fusion beside our own metal and skin: name -> (where it is, its mark). A cable file's mark is which wires it holds: written anew from the same wires it is no new one."""
+    known, laid = json.loads(FILE.read_text(encoding="utf-8")), json.loads((CABLES / "files.json").read_text(encoding="utf-8"))
+    return {f"cables, {p.stem.replace('-', ' ')}": (p, laid[p.stem][0]) for p in sorted(CABLES.glob("*.step"))} | {
+        p.stem.replace("-", " "): (p, known[f"bought/{p.name}"]["file"]) for p in sorted((CAD / "bought").glob("*.step"))}

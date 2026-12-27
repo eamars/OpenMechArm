@@ -2,6 +2,8 @@
 
 Run:  python CAD/assembly/write_model.py        a few seconds. Writes out/model/, which git does not keep. Then CAD/bought/bought_fusion.py takes in what has changed
 
+      python CAD/assembly/write_model.py behind      what the owner's model in Fusion lacks, told without Fusion, in ten seconds
+
 One file for the metal of each section and one for its skin; the tool plate by itself, as it is on the arm only with a tool; and a tool's holder, which has a design of its own.
 What the parts are and where they stand: arm/arm.toml, CAD/skin/pieces.toml, CAD/room.py. A file that came out as it was is left alone.
 looks.json has each file's mark and how each part in it is painted.
@@ -10,14 +12,18 @@ import hashlib
 import json
 import re
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / p) for p in ("bought", "skin")] + [str(HERE.parent)]
+from OCP.Message import Message  # noqa: E402
+
 import write_steps  # noqa: E402
 import room  # noqa: E402
 import solids  # noqa: E402
+import stamp  # noqa: E402
 import tool_change  # noqa: E402
 
 OUT = solids.REPO / "out" / "model"
@@ -49,15 +55,35 @@ def mark(path):
     return hashlib.sha256("\n".join(sorted(x for x in lines if not x.startswith("FILE_NAME"))).encode("utf-8")).hexdigest()[:16]
 
 
-def main() -> int:
-    sys.stdout.reconfigure(encoding="utf-8")
-    OUT.mkdir(parents=True, exist_ok=True)
+def written(out):
+    """Writes the files into this folder: file -> its mark, and how each part in it is painted."""
+    Message.DefaultMessenger_s().ChangePrinters().Clear()          # the writer tells a page about each file
     looks = {}
     for name, parts in files().items():
-        path = OUT / f"{name}.step"
+        path = out / f"{name}.step"
         write_steps.write(path, name, [(n, solids.pieces(s)) for n, s, _ in parts])
         looks[name] = {"mark": mark(path), "looks": {n: look for n, _, look in parts}}
-        print(f"{name:50} {len(parts):3} parts")
+    return looks
+
+
+def behind():
+    """What the owner's model in Fusion lacks: the names of its files that are new, have changed or are gone since it was last saved. From the parts as they are drawn now, not from out/model."""
+    there = json.loads((HERE / "in-fusion.json").read_text(encoding="utf-8"))
+    with tempfile.TemporaryDirectory() as folder:
+        now = {n: f["mark"] for n, f in written(Path(folder)).items() if n != HOLDER} | {n: m for n, (_, m) in stamp.in_the_model().items()}
+    return [n for n, m in sorted(now.items()) if there.get(n) != m] + [f"{n}, which is no longer on the arm" for n in sorted(there.keys() - now.keys())]
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    if sys.argv[1:] == ["behind"]:
+        lacks = behind()
+        print("\n".join(lacks) or "The model in Fusion has everything.")
+        return int(bool(lacks))
+    OUT.mkdir(parents=True, exist_ok=True)
+    looks = written(OUT)
+    for name, f in looks.items():
+        print(f"{name:50} {len(f['looks']):3} parts")
     for path in OUT.glob("*.step"):
         if path.stem not in looks:
             path.unlink()
