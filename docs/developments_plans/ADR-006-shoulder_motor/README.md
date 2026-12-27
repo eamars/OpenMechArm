@@ -85,7 +85,7 @@ Sums and simulation; nothing is measured.
 | Weight, with brake (EYOU's sheet) | 1.74 kg | 2.61 | 3.14 |
 | Size | Ø90 x 86 mm | Ø110 x 94 | Ø110 x 106 |
 
-- **It is hard to source** (owner, 2026-12-27): no shop has given a date.
+- **It is hard to source** (owner, 2026-12-27); no date for one is on record.
 - **The base does not notice the weight.** It sits almost on the base's own axis: 59 of 141 N·m on the base's bearing, and 87 % at its hard stop, with all three.
 
 **What is drawn again,** none of it bought or ordered:
