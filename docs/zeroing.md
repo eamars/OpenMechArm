@@ -40,9 +40,9 @@ What is done each time is in the manual's rules, ["At its zero"](manual/rules.md
 
 **Before it:** no tool is on the arm, and the wires do not pull anywhere. On an arm that was just built steps [86 and 87](manual/the-first-power.md) come first; after a new control board they are not done again.
 
-**Two people.** One is at the page, holds the grip and presses. The other has the pin. **Nobody is within 1.2 m while the arm moves**, and it goes on by up to 20° when the grip is let go in a move.
+**Two people.** One is at the page, holds the grip and presses. The other has the pin. **Nobody is within 1.2 m while the arm moves**, and it goes on by up to 16° when the grip is let go in a move.
 
-**When the arm wears its skin,** one piece of it comes off first ([`skin.md`](skin.md)): for J1 the base's small cover, which only comes off with J1 turned to -135°, so before J1 goes to its 0; for J2 the upper arm's cap, for J3 its drum, for J4 the shell of the wrist's second half. For J5 and J6 none.
+**When the arm wears its skin,** a piece of it comes off first ([`skin.md`](skin.md)): for J1 the base's cover, two pieces with two screws each, the corner first; it comes off with J1 at any angle. For J2 the upper arm's cap, for J3 its drum, for J4 the shell of the wrist's second half. For J5 and J6 none.
 
 **A new control board asks for all six pins.** It has never seen them, and lets no job run before.
 
@@ -91,7 +91,7 @@ For each joint, in the order J2, J1, J3, J4, J5, J6:
 
 ## Every start
 
-Nothing has to be zeroed. Power on, reset, "Set the arm up", "Switch on".
+Nothing has to be zeroed. The computer on, the power box on, reset, "Set the arm up", "Switch on". If the page asks for the emergency stop to be pressed once more, the control board was not awake yet when reset was pressed.
 
 Meanwhile the arm looks after this by itself, in up to 20 seconds:
 
@@ -115,12 +115,13 @@ If the page says that a zero is in doubt, see the next table. It names the joint
 
 ## When the power goes
 
-The arm loses its 48 V at every emergency stop and whenever the grip is let go. So this is not a rare case, it happens every day.
+The arm loses its 48 V at every emergency stop and whenever the grip is let go. So this is not a rare case, it happens every day. The arm is warned half a second before, and stands on its brakes by then. Only when the 48 V supply dies, a fuse blows or a wire breaks does the power go without a warning.
 
 | When | What happens | Afterwards |
 |---|---|---|
 | **While the arm stands on its brakes** | nothing moves | a start like every other |
-| **While it is switched on or moves** | the brakes bite after about 0.15 s. Until then a joint goes on with its speed, and shoulder and elbow fall a little: in the simulator, without any friction, at their top speeds and with 2 kg in hand, 8° at J1, 12° at J5, 15° at J2 and J3, 20° at J4 and J6 | look whether the arm touches anything, then a start like every other. If it leans on something, that does not matter for the start: it stays where it is, and is turned away from there on its page, by small steps. If it holds somebody fast: [`safety.md`](safety.md), the first rule. The joints say where they stand **now**, so the way they went on is known. If the arm stopped in a tool's holder, the page offers "Lead the arm out": it goes back the way it came |
+| **At an emergency stop, or as the grip is let go, while it moves** | it slows down, stands and shuts its brakes, and then its power goes. At their top speeds J4 and J6 go on by up to 16° until they stand, the others by up to 8° | look whether the arm touches anything, then a start like every other |
+| **Without a warning, while it is switched on or moves** | the brakes bite after about 0.15 s. Until then a joint goes on with its speed, and shoulder and elbow fall a little: in the simulator, without any friction, at their top speeds and with 2 kg in hand, 8° at J1, 12° at J5, 15° at J2 and J3, 20° at J4 and J6 | look whether the arm touches anything, then a start like every other. If it leans on something, that does not matter for the start: it stays where it is, and is turned away from there on its page, by small steps. If it holds somebody fast: [`safety.md`](safety.md), the first rule. The joints say where they stand **now**, so the way they went on is known. If the arm stopped in a tool's holder, the page offers "Lead the arm out": it goes back the way it came |
 | **While a joint takes its zero** | the joint has its old zero again, or the new one | **take the pin out first.** The arm trusts neither, and asks for the pin again |
 | **The control board loses its power too** (it hangs on the computer's supply, behind the UPS) | it still remembers which joints were in doubt. If it happened in the middle of a move, it does not know where the joints stood | a start like every other, but first look at J4 and J6 on the page. If one of them shows 165° or more, to either side, it may have gone past its limit and say so from the other side. Then look at [the ring on its earth wire](manual/rules.md#the-ring-on-the-earth-wire) before you switch on. If the stripe is more than a quarter turn away, do not turn that joint: its wires come off on one side first |
 
@@ -197,7 +198,7 @@ A link that slips a little on J1, J4, J5 or J6 is seen by nothing until the prob
 - **A battery or a held-up supply for a count of turns:** there is no count to lose. And 48 V held up behind the emergency stop would drive the arm on after it.
 - **Looking for the stops at every start:** J4 and J6 have none, and the rubber on the others gives by about a degree.
 - **Cameras and marks:** later, once the cameras are chosen.
-- **A metal stop at J4 and J6:** more metal on a forearm that has 0.1 kg to spare, against something that one step at assembly prevents. J4 has free threads on both sides that could perhaps take one later; for J6 the tool flange would need new ones.
+- **A metal stop at J4 and J6:** more metal on a forearm that has 0.1 kg to spare, against something that one step at assembly prevents. Nor could the free threads beside J4 take one: a stop 45 mm from the axis would get 1.0 to 1.4 kN, more than spare M3 threads hold and than the joint's bearing may bear.
 
 ## What only a joint on the bench can tell
 

@@ -12,6 +12,7 @@ typedef struct {
     int32_t ahead, moves;                       // points of path in hand; whether it follows them now
     int32_t strangers;                          // frames nobody should have sent
     int32_t left_out;                           // cycles a line had no room for
+    int32_t box;                                // a box_t: what the power box says
     int32_t dead;                               // the lines on which nothing gets through, one bit each (Firmware/shared/lines.h)
     bool touched;                               // the path that ends at a touch has felt it; joint_is[].touched is where they stood
     int32_t cycle;                              // since it started; the sync on our own line carries it, from 1 to SYNC_NUMBERS and over again
@@ -29,7 +30,7 @@ void control_cycle(void);
 void control_frame(int line, const frame_t *frame);
 void control_sent(int line);
 
-bool control_set_up(void);                      // from ASLEEP, READY or STOPPED: this is also how a fault is reset. false: not now
+bool control_set_up(void);                      // from ASLEEP, READY or STOPPED: this is also how a fault is reset. false: not now, or the power box does not say "go"
 bool control_zero(int j);                       // from READY only: this joint's zero pin is in, so where it stands is its zero from now on. It keeps that, starts anew and is set up again: some 4 s, SETTING_UP. false: not now
 bool control_doubt(int j);                      // from READY only: a person wants this joint's zero pin to show again where its zero is. No job runs before that. false: not now
 asked_t control_switch_on(bool weak);           // from READY only. ASKED_IN_DOUBT: gravity does not bear out where the shoulder says it stands, or a joint's zero pin has to show first where its zero is (zeros.h).

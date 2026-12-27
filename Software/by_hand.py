@@ -28,7 +28,7 @@ from tool_change import ARM, REST_DEG
 
 SLOW = 5.0                      # degrees/s, any joint: 60 mm/s at the tool of the arm stretched out
 BLIND = 5.0                     # degrees at a time where nobody has tried it: 60 mm there
-APART, AWAKE, READY, KNOWN, ON, ANEW = 20.0, 4.0, 5.0, 1.5, 3.0, 15.0       # s: until the watch knows that the computer's side and the arm's are not joined, which it tries first of all; until the joints have woken up; until they have their settings; until gravity has been asked as well; until they are switched on
+SOON, APART, AWAKE, READY, KNOWN, ON, ANEW = 0.5, 20.0, 4.0, 5.0, 1.5, 3.0, 15.0        # s: until the power box says "go" after reset; until the watch knows that the computer's side and the arm's are not joined, which it tries first of all; until the joints have woken up; until they have their settings; until gravity has been asked as well; until they are switched on
 NAMES = [j["name"] for j in planner.JOINTS]
 PARTS = ["base", "shoulder", "elbow", "forearm", "wrist", "tool"]       # what each joint turns, for a person
 # the joints that take the arm up, down, out or in, each with the point it carries that a person looks at, in the zero pose: the elbow, the tool face, and 120 mm in front of that
@@ -205,6 +205,9 @@ class ByHand(Steps):
     def _set_up(self):
         def steps():
             began = self.link.now
+            yield from self._until(lambda: not self.link.box_words, SOON)       # reset was pressed a moment ago, perhaps
+            if self.link.box_words:
+                raise Stuck(self.link.box_words)
             while True:
                 self.says = "setting the joints up" if self.link.sides != "being tried" else self.link.text["sides"]["being tried"]
                 self.link.ask("set up")

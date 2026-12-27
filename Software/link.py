@@ -285,6 +285,12 @@ class Link:
         return self.says["sides"][self.watch.report["sides"]] if self.watch and self.watch.report else "apart"
 
     @property
+    def box_words(self):
+        """What the power box says, and what a person has to do before the arm can be set up. "" when it says "go" to both processors."""
+        said = {self.says["box"][end.report["box"]] for end in (self.leader, self.watch) if end and end.report}
+        return next((self.text["at_box"][word] for word in self.says["box"] if word in said), "")
+
+    @property
     def dead_lines(self):
         """The control board's lines on which nothing gets through: a wire is broken, or touches 48 V. Nothing is said there until it is mended. While
         the watch keeps the gates shut nobody can know."""
@@ -354,11 +360,13 @@ class Link:
         if self.sides != "apart":
             return self.text["sides"][self.sides]
         own = self._words("why", self.says["why"][self.report["why"]], self.report["joint"], self.report["detail"]) if self.report else ""
+        if self.report and self.says["why"][self.report["why"]] == "power box":
+            own = self.box_words or own                         # as long as it is so, what to do about it
         if self.watch and self.watch.report and self.says["watch"][self.watch.report["state"]] == "shut":
             no = self.says["no"][self.watch.report["no"]]
             if not (no == "nothing" or no == "restarted" and not own or no == "silent" and own):    # when a joint falls silent the leader says better why
                 return "the watch has shut the gates: " + self._words("no", no, self.watch.report["joint"])
-        return own or (self.zero_words if self.state == "ready" else "")
+        return own or (self.box_words if self.state in OFF else "") or (self.zero_words if self.state == "ready" else "")
 
     # ---- the wires
     def heard(self, data):
@@ -431,7 +439,9 @@ class Link:
     def _ask(self, what, value=()):
         self.says["ask"].index(what)
         self.answer, self._at = None, None
-        if what == "set up" and self.watch:
+        if what == "set up" and self.box_words:                     # nothing would answer on the lines, and trying the gates would end with them shut
+            self.answer, self._todo = "not now", []
+        elif what == "set up" and self.watch:
             self._todo = [(getattr(self, who), step, [value]) for who, step, value in SET_UP]
         elif what == "zero" and self.watch:                         # which lets no joint take a zero that it has not heard of first
             self._todo = [(self.watch, what, value), (self.leader, what, value)]

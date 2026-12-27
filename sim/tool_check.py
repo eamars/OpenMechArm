@@ -427,8 +427,9 @@ def works_like_the_others():
     board.restart()
     arm.clock.run(1.0)
     kept = all(power)
-    again = board.set_up() and board.switch_on() and board.plan_for("hotend", TIP)
-    say(kept and all(power) and again and tries(arm, board) == "", "the control board starts anew: the tool keeps its 24 V all the time, as a hot one needs its fan, and the arm can go on")
+    arm.box.again()
+    again = board.set_up() and board.switch_on() and board.ask("tool power", [1]) and until(arm, lambda: is_on(board) == ("on", "hotend"), 5.0) < 5.0 and board.plan_for("hotend", TIP)
+    say(kept and again and tries(arm, board) == "", f"the control board starts anew: the tool keeps its 24 V, as a hot one needs its fan, until somebody presses the emergency stop. Then the arm can go on{why(board)}")
     arm, board = working()
     power, own = [], board.own
     arm.clock.every(0.001, lambda: power.append(own.mount.power))

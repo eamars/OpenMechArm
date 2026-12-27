@@ -17,6 +17,7 @@ import numpy as np
 from bus_arm import Arm, arm_model
 from bus_check import HOME, PULSES, ready, standing, swing, until
 from can_bus import Frame
+from eyou_joint import BITES
 import traced
 from control_board import Board, Swing, build
 from workers import side_by_side
@@ -140,6 +141,12 @@ def wrong_along_the_path():
     goes_wrong(board, "does not stop")
     board.stop()
     out.append(told("it is asked to stop, and goes on along the path", watched(board), "did not"))
+    for name, spoil in (("the grip is let go, and the leader goes on along the path", lambda: goes_wrong(board, "does not stop")),
+                        ("the same, as both signals stick at its pins", lambda: arm.box.stuck.update({("leader", 0): True, ("leader", 1): True}))):
+        arm, board = swinging()
+        spoil()
+        arm.box.lets_go()
+        out.append(told(name, watched(board), "did not", arm.box.EARLIEST + BITES))
     for j, way in ((0, 1.0), (1, -1.0)):                        # the shoulder has only its low torque back there, and is held to its limit all the same, as gravity bears out where it stands
         arm, board, _ = ready()
         board.switch_on()
@@ -227,7 +234,9 @@ def broken_watch():
     arm, board = swinging()
     board.watch.restart()
     out.append(told("the watch starts anew", watched(board), ""))
-    out.append((board.set_up() and board.switch_on(), f"set up again on purpose, the arm goes on{': ' + board.why if board.why else ''}"))
+    no, says = not board.set_up(), board.link.box_words
+    arm.box.again()
+    out.append((no and "emergency stop" in says and board.set_up() and board.switch_on(), f"once it has seen the emergency stop work, the arm can be set up and goes on{': ' + board.why if board.why else ''}"))
     arm, board = swinging()
     board.link.heard_watch, board.link.watch._send = lambda data: None, lambda data: None
     arm.clock.run(1.5)

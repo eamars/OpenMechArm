@@ -18,6 +18,7 @@
 #define STANDS_FOR (5 * PERIOD_MS * MS)                     // no target changes for so long, and the arm stands
 #define NEXT_TO (PULSES / 1800)                             // 0.2 degrees: a joint is switched on where it stands
 #define SETTLES (10 * MS)                                   // the gates take 4 ms at most to shut
+#define OPEN_FOR (BOX_LOOKS * PERIOD_MS * MS)               // a contact of the power box that reads "stop" for so long: by then the leader has seen it as well, or the watch would stop an arm that does nothing wrong
 #define LISTENS (4 * HEARTBEAT_CYCLES * PERIOD_MS * MS)     // the leader's heartbeat would come several times
 #define HEARTBEAT_SETTING 0x1016
 #define RATED_CURRENT 0x2008
@@ -51,6 +52,9 @@ static struct {
         int32_t rated, forth, back;                         // mA: what its motor is rated for, and how hard it may push with its angle rising and falling. All by its own word
         uint64_t limits, strong, locks;                     // when it last said so; since when it may push harder than it ever should, and as hard as only the lock ring needs
     } joints[JOINTS];
+    box_t box;                                              // what the power box's two quick contacts say
+    uint64_t alike;                                         // since when they read as they do
+    bool both, opened[2];                                   // whether that is "go"; and which of them has been open since it last was
     uint64_t looked[LINES], leader[LINES];                  // when the line's targets were last looked at; when the leader was last heard there
     uint64_t stop_by, shut_since, said;
     uint64_t trusted;                                       // since when GRAVITY_JOINT may push harder than it should as long as gravity has not borne out where it stands
@@ -80,6 +84,26 @@ void watch_start(void) {
         now.joints[j].fails = now.joints[j].lags = now.joints[j].strong = now.joints[j].locks = NOT_YET;
     }
     sides_start(0);
+}
+
+// By itself, from pins of its own, and with the same rule as the leader (Firmware/control/core/box.h)
+static void look_at_the_box(void) {
+    bool go[2] = {port_go(0), port_go(1)}, both = go[0] && go[1];
+    if (both != now.both) {
+        now.both = both;
+        now.alike = now.clock;
+    }
+    uint64_t since = now.clock - now.alike;
+    if (now.box == BOX_GO && (both || since < OPEN_FOR)) {
+        return;
+    }
+    if (now.box == BOX_GO) {
+        now.opened[0] = now.opened[1] = false;
+    }
+    for (int i = 0; i < 2; i++) {
+        now.opened[i] = now.opened[i] || !go[i];
+    }
+    now.box = !both || since < BOX_STEADY_MS * MS ? BOX_STOP : now.opened[0] && now.opened[1] ? BOX_GO : BOX_NOT_SEEN;
 }
 
 static bool any_on(void) {
@@ -331,7 +355,7 @@ static asked_t do_it(const ask_message_t *ask) {
     if (ask->what != ASK_SET_UP) {
         return ASKED_UNKNOWN;
     }
-    if (any_on() || now.tried != (1u << WAYS) - 1 || now.sides != SIDES_APART) {
+    if (any_on() || now.tried != (1u << WAYS) - 1 || now.sides != SIDES_APART || now.box != BOX_GO) {
         return ASKED_NOT_NOW;
     }
     now.state = WATCH_YES;
@@ -501,6 +525,9 @@ static void look_at_the_joints(void) {
     if (too_long(now.knocked)) {
         shut(NO_KNOCK, NOBODY);
     }
+    if (now.box != BOX_GO && (now.stop_by == NOT_YET || now.stop_by > now.clock + BOX_PATIENCE_MS * MS)) {
+        now.stop_by = now.clock + BOX_PATIENCE_MS * MS;     // the joints lose their power soon: the leader has less time for this than for any other stop
+    }
     if (now.stop_by != NOT_YET && now.clock > now.stop_by) {
         shut(NO_ASKED, NOBODY);
     }
@@ -520,7 +547,7 @@ static void look_at_the_sides(void) {
 
 static void say(void) {
     watch_message_t out = {.mark = MARK, .state = (uint8_t) now.state, .no = (uint8_t) now.no, .joint = (int8_t) now.joint, .asked = now.asked, .answer = (uint8_t) now.answer,
-                            .path = now.path, .holds = now.holds, .next = now.next, .sides = (uint8_t) now.sides};
+                            .path = now.path, .holds = now.holds, .next = now.next, .sides = (uint8_t) now.sides, .box = (uint8_t) now.box};
     uint8_t packed[WIRE_ROOM + 1];
     port_say(packed, wire_pack(packed, WATCH_KIND, &out, sizeof out));
 }
@@ -528,6 +555,7 @@ static void say(void) {
 void watch_round(uint64_t clock) {
     now.clock = clock;
     now.sides = sides_round(clock);
+    look_at_the_box();
     down_round(clock, now.joints[GRAVITY_JOINT].angle);
     if (now.state == WATCH_TRYING) {
         try_the_gates();

@@ -186,6 +186,7 @@ def both_go(chain, words):
     chain.program()
     chain.arm.clock.run(0.5)
     waits, first = chain.runner.says, chain.runner.where["first"]
+    chain.arm.box.again()
     good = chain.person()
     chain.arm.clock.run(4.0)
     say(stood and waits.startswith("waits") and good and chain.board.tell().moves and 0 <= before - first <= 1.1 / chain.board.period,

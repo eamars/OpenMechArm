@@ -12,6 +12,8 @@ It ships as badly as the papers allow: where the two manuals disagree it takes t
 
 Assumed, because no paper says it (docs/todo.md, section 3, has what the bench must tell):
 - the safe stop takes the drive away at once
+- on its way to a stand the brake is told to shut as soon as the joint stands, and the drive holds on for the time in 0x2114, "Out Brake Engage Time": what EYOU calls the time from
+  the brake's output going off to the motor without current. When the drive goes in between, the brake is on its way already
 - without a new target it keeps to the last one
 - it walks from one target to the next in a straight line over the time in 0x60C2; the average over 0x2201 comes after that
 - the loops behind that, the motor's current and the warmth are the motor's, below: a stand-in, not EYOU's figures
@@ -493,15 +495,19 @@ class Joint:
             self.ending = {"how": how, "then": then, "since": self.clock.now, "brake": None}
 
     def _let_go(self):
-        """No drive from now on. The brake falls shut."""
+        """No drive from now on. The brake falls shut, unless it was told to before: it does not begin anew."""
         if self.motor.how != "held":
-            self.motor.loose()
-            alive = self.alive
+            told = self.ending["brake"] if self.ending else None
+            still = BITES if told is None else told + BITES - self.clock.now
 
             def bites():
-                if self.motor.how == "loose":
+                if self.motor.how != "held":
                     self.motor.hold()
-            self.clock.after(BITES, bites)
+            if still > 0:
+                self.motor.loose()
+                self.clock.after(still, bites)
+            else:
+                bites()
         self.ending = self.demand = self.target = None
 
     # ---- faults

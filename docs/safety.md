@@ -29,12 +29,24 @@ The figures behind the rules below are printed by `python sim/supply.py` and `py
 
 ## The emergency stop, in two steps
 
-1. The button tells the controller to brake to a halt under power.
-2. Half a second later a safety relay cuts the safety line and the 48 V, whatever the software does.
+1. The button, the hold-to-run grip and the heat switch on the braking module each open the safety relay's two quick contacts. The control board reads them and brakes the arm to a stand under power, onto its brakes.
+2. Half a second later the relay cuts the safety line and the 48 V, whatever the software does.
 
 The circuit is in [`electrics.md`](electrics.md). `python sim/stop.py` breaks each of its parts in turn: within 0.7 s of the button the arm has lost its drive, every time, and it never starts again by itself.
 
-- **A plain cut lets the arm fall** until the brakes bite, about 0.15 s: some 45 to 115 mm at the tool, and 145 mm if the base was turning fast.
+**The half second is enough, and the arm does not fall.** All of this is simulated, with the relay's times at their worse end: the warning 15 ms late, the cut a tenth early (`python sim/limits_check.py`, `python sim/change_check.py`).
+
+| Seconds after the button | At a joint's top speed, 2 kg in hand | As a tool slides into its holder |
+|---|---|---|
+| The last joint stands, and its brake is told to shut | 0.22 | 0.09 |
+| The last brake holds | 0.37 | 0.24 |
+| The 48 V goes, at the earliest | 0.45 | 0.45 |
+| **To spare** | **0.08** | **0.21** |
+
+- **It rests on the brakes' time.** EYOU says "approximately 150 ms"; up to 230 would do. The bench has to measure it. A joint that stops shuts its brake as soon as it stands and holds against it for 0.3 s more (0x2114), so there is no setting to gain time with, and the relay needs no longer delay.
+- **If the control board hangs in that moment, the arm does not fall either:** each joint misses the board's beat after 0.05 s and brakes by itself. If the board's first processor drives on in spite of the button, the second, which reads the two contacts at pins of its own, shuts the joints' lines 14 ms after them, and the brakes still hold in time.
+- **The control board wants to see the button work before it lets the arm be set up:** both contacts open, and then shut, after every start of the board and at every stop. One that is stuck, or whose wire touches 24 V, is found that way. So the computer is switched on first, then the button and reset. A broken wire reads as "stop".
+- **A plain cut lets the arm fall** until the brakes bite, about 0.15 s: some 45 to 115 mm at the tool, and 145 mm if the base was turning fast. That is left for what gives no warning: the 48 V supply dies, the main fuse blows, the trunk breaks, or somebody turns the main switch off while the arm is on.
 - **The safe-stop input of the joints (STO) is not trusted alone.** A setting can switch it off, and EYOU's manuals disagree on whether it ships switched on ([`joints.md`](joints.md)). The controller refuses to start unless it is on and wants a reset by hand. The 48 V is cut besides.
 - **At the start of each session the button is pressed once, let go, and reset pressed: the lamp in the reset has to go out, and to light again.** It goes out even when only one of the button's two contacts opens, as after a crushed cable. But then it does not light again: the safety relay takes it for a fault when only one of its two inputs goes off, and starts only once both have been off (Omron's instruction sheet, "Fault Detection"). A stop contactor or supply relay that stuck keeps it dark too. So with a lamp that stays dark nothing is used until the reason is found. That one crushed cable cannot take both contacts is why each has a cable of its own.
 - **After a stop, five seconds before reset.** Two resistors empty both sides of the stop contactor in that time.

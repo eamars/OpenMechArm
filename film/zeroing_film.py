@@ -121,8 +121,11 @@ def run():
 
     arm, board, hand, asks = person_at(0.0, START)
     board.memory = NEW
+    arm.power(0.0)
     board.restart()
-    arm.clock.run(1.0)
+    arm.clock.run(0.5)
+    arm.power(48.0)
+    arm.clock.run(2.2)
     no = asks("set up")
     begin(arm)
     for joint in ORDER:

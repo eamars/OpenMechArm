@@ -61,7 +61,7 @@ def said():
     """The messages as C has them in memory, which is also how they go over the line, and the words behind their numbers."""
     text = buses.load()
     out = ["// Written by Firmware/control/describe.py from arm/buses.toml. Change it there.", "#pragma once", "#include <stdint.h>", ""]
-    for of, start in (("state", ""), ("why", "WHY_"), ("ask", "ASK_"), ("asked", "ASKED_"), ("path", "PATH_"), ("until", "UNTIL_"), ("watch", "WATCH_"), ("no", "NO_"), ("zero", "ZERO_"), ("sides", "SIDES_"), ("board", "BOARD_"), ("tool", "TOOL_")):
+    for of, start in (("state", ""), ("why", "WHY_"), ("ask", "ASK_"), ("asked", "ASKED_"), ("path", "PATH_"), ("until", "UNTIL_"), ("watch", "WATCH_"), ("no", "NO_"), ("zero", "ZERO_"), ("sides", "SIDES_"), ("box", "BOX_"), ("board", "BOARD_"), ("tool", "TOOL_")):
         out.append(f"typedef enum {{ {', '.join(start + name(word) for word in text['says'][of])} }} {'path_answer' if of == 'path' else of}_t;")
     for message, (kind, fields) in buses.messages(text).items():
         out += ["", f"#define {name(message)}_KIND {kind}", "typedef struct __attribute__((packed)) {"]
@@ -114,6 +114,7 @@ def described():
     for key, value in (("JOINTS", len(joints)), ("PULSES", text["joint"]["pulses"]), ("LINES", len(lines)), ("JOINT_LINES", len(lines) - 1), ("OWN_LINE", lines.index(text["own"]["line"])), ("PERIOD_MS", period), ("MISSES", text["cycle"]["misses"]), ("OUR_NODE", text["controller"]["node"]),
                        ("HEARTBEAT_CYCLES", cycles(text["controller"]["heartbeat"])), ("BRAKE_OPENS_CYCLES", cycles(text["joint"]["brake_opens"])),
                        ("HEARTBEAT_WATCH", f"0x{next(s['value'] for s in joints[0]['settings'] if s['is'] == 'watch'):X}"),
+                       ("BOX_LOOKS", text["box"]["looks"]), ("BOX_STEADY_MS", text["box"]["steady"]), ("BOX_PATIENCE_MS", text["box"]["patience"]),
                        ("PATIENCE_MS", text["watch"]["patience"]), ("WATCH_SAYS_MS", text["watch"]["says"]),
                        ("JOINED_MS", text["watch"]["joined"] * 1000), ("SIDES_EACH_MS", round(sides.EACH * 1000)), ("SIDES_LOOK_MS", round(sides.LOOK * 1000)),
                        ("SIDES_LEAST", f"{sides.FREE[0]}f"), ("SIDES_MOST", f"{sides.FREE[1]}f"),

@@ -1,4 +1,4 @@
-// The PC in the chip's place: the simulated lines and the computer are Python's, and hand over seven functions
+// The PC in the chip's place: the simulated lines and the computer are Python's, and hand over eight functions
 #include "lines.h"
 #include "port.h"
 
@@ -9,9 +9,10 @@ static bool (*says)(const uint8_t *bytes, int size);
 static void (*gates)(bool yes);
 static void (*kept)(void *to, int size);
 static void (*keeps)(const void *from, int size);
+static bool (*goes)(int contact);
 
 void pc_lines(bool (*send)(int, int, int, const uint8_t *), void (*drop)(int), unsigned (*broken)(int), bool (*say)(const uint8_t *, int), void (*gate)(bool),
-              void (*has_kept)(void *, int), void (*keep)(const void *, int)) {
+              void (*has_kept)(void *, int), void (*keep)(const void *, int), bool (*go)(int)) {
     sends = send;
     drops = drop;
     broke = broken;
@@ -19,6 +20,7 @@ void pc_lines(bool (*send)(int, int, int, const uint8_t *), void (*drop)(int), u
     gates = gate;
     kept = has_kept;
     keeps = keep;
+    goes = go;
 }
 
 bool port_send(int line, const frame_t *frame) {
@@ -47,4 +49,8 @@ void port_kept(void *to, int size) {
 
 void port_keep(const void *from, int size) {
     keeps(from, size);
+}
+
+bool port_go(int contact) {
+    return goes(contact);
 }

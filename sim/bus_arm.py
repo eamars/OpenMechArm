@@ -28,6 +28,7 @@ import buses  # noqa: E402
 import model as arm_model  # noqa: E402
 from can_bus import Clock, Line  # noqa: E402
 from eyou_joint import TICK, Joint  # noqa: E402
+from power_box import PowerBox  # noqa: E402
 
 ANGLE_LOOP, SPEED_LOOP = 48.0, 200.0        # 1/s: how fast the drive corrects an angle (0x222A as shipped) and a speed (assumed)
 BRAKE = 20000.0                             # N·m/rad: a shut brake, about as stiff as the gear in front of it
@@ -90,6 +91,7 @@ class Arm:
         mujoco.mj_forward(m, d)
         self.motors = [_InArm(self, i, inertia[i, i]) for i in range(n)]
         self.lines, self.joints = {name: Line(self.clock, name) for name in sorted({j["line"] for j in self.about})}, []
+        self.box = PowerBox(self)
         self.beside = []                                                    # what else hangs on the 48 V (sim/own_boards.py)
         self.hit = set()
         self.clock.every(TICK, self._step, first=TICK)
@@ -102,6 +104,7 @@ class Arm:
     def power(self, volts):
         if not self.joints:
             self.fit_joints()
+        self.box.powered(volts)
         for j in [*self.joints, *self.beside]:
             j.power(volts)
 

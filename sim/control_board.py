@@ -53,13 +53,13 @@ class _Joint(Structure):
 
 
 class Report(Structure):
-    _fields_ = [*((n, c_int32) for n in ("state", "why", "joint", "detail", "ahead", "moves", "strangers", "left_out", "dead")), ("touched", c_bool), ("cycle", c_int32), ("joint_is", _Joint * 6)]
+    _fields_ = [*((n, c_int32) for n in ("state", "why", "joint", "detail", "ahead", "moves", "strangers", "left_out", "box", "dead")), ("touched", c_bool), ("cycle", c_int32), ("joint_is", _Joint * 6)]
 
 
 SEND, DROP, SAY = CFUNCTYPE(c_bool, c_int, c_int, c_int, POINTER(c_uint8)), CFUNCTYPE(None, c_int), CFUNCTYPE(c_bool, POINTER(c_uint8), c_int)
 BROKEN, KEEP = CFUNCTYPE(c_uint, c_int), CFUNCTYPE(None, POINTER(c_uint8), c_int)
 SHOWN, NEW = b"\x55\x55\x55", b""                     # what the board keeps with its power off (Firmware/control/core/zeros.c): all six zero pins have shown where zero is, and nothing yet of where they stood; nothing at all
-YES, OPEN, POINT = CFUNCTYPE(None, c_bool), CFUNCTYPE(c_bool), CFUNCTYPE(c_int)
+YES, OPEN, POINT, GO = CFUNCTYPE(None, c_bool), CFUNCTYPE(c_bool), CFUNCTYPE(c_int), CFUNCTYPE(c_bool, c_int)
 ZEROS = build.describe.zeros()                          # the circuit that shows whether the two sides are joined, as the board has it
 KNOWN = 7 * ZEROS.EACH      # s the board has had power before the arm gets its 48 V: by then the watch knows the sides to be apart
 
@@ -89,7 +89,7 @@ class Watch:
         self.high, self.changed, self.began, self.open, self.leader_says = False, -1.0, -1.0, False, False
         self.runs, self.clock, self.wire = 1.0, 0.0, bytearray()                       # runs: how fast its clock goes; clock: s it has had power
         self.joined, self.test, self.swing, self.hum, self.point = None, False, 0.0, 0.0, 0.0      # hum: V of the mains at the point
-        self._keep = YES(self._pin), OPEN(self._reads), SAY(board._watch_says), YES(self._swings), YES(self._joins), POINT(self._point)
+        self._keep = YES(self._pin), OPEN(self._reads), SAY(board._watch_says), YES(self._swings), YES(self._joins), POINT(self._point), GO(board.arm.box.reads("watch"))
         self.firmware.pc_watch(*self._keep)
         self.firmware.watch_start()
         for k, line in enumerate(board.lines):
@@ -194,7 +194,7 @@ class Board:
             self.own.mount.put_on(tool)
         self.about = arm.about
         self.worst = np.zeros(len(self.about))
-        self._keep = SEND(self._send), DROP(self._drop), BROKEN(lambda line: self.ports[line].broken), SAY(self._say), YES(self._gates), KEEP(self._kept), KEEP(self._keeps)     # or Python would throw them away while the firmware still has them
+        self._keep = SEND(self._send), DROP(self._drop), BROKEN(lambda line: self.ports[line].broken), SAY(self._say), YES(self._gates), KEEP(self._kept), KEEP(self._keeps), GO(arm.box.reads("leader"))     # or Python would throw them away while the firmware still has them
         self.firmware.pc_lines(*self._keep)
         self.firmware.control_start()
         self.firmware.link_start()
@@ -273,8 +273,11 @@ class Board:
             self.link.tick(self.arm.clock.now)
 
     def restart(self):
-        """The board's power goes and comes: both its programs begin anew."""
+        """The board's power goes and comes: both its programs begin anew. When the arm has no 48 V at that moment, all power has gone: that of the power box's relay too. Otherwise the arm stays
+        off until somebody has pressed the emergency stop and reset: arm.box.again()."""
         self.wire = bytearray()
+        if not self.arm.box.volts:
+            self.arm.box.dead()
         if self.watch:
             self.watch.restart()
         self.firmware.control_start()

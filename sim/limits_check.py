@@ -21,7 +21,9 @@ from bus_arm import Arm, arm_model, buses
 from bus_check import HOME, arm_now, ready, standing, until
 from control_board import NEW, Board, build, kinematics, link
 import traced
+from eyou_joint import BITES
 from own_boards import turned
+from power_box import PowerBox
 from watch_check import goes_wrong
 from workers import side_by_side
 
@@ -31,6 +33,7 @@ import planner  # noqa: E402
 import situations  # noqa: E402
 
 SHOULDER, WRIST = 1, 5
+SPARE = 0.05                            # s between the last brake and the power's going, at the least: a brake may be a third slower than EYOU says
 PULSES = buses.load()["joint"]["pulses"]
 PUSH = [j["push"] for j in buses.joints()]
 LOW, HIGH, FORTH = PUSH[SHOULDER]["back"], PUSH[SHOULDER]["strong"], PUSH[SHOULDER]["forth"]
@@ -484,8 +487,11 @@ def to_the_pin(arm, asks, j=SHOULDER):
     return moves, went
 
 
-def power_goes_and_comes(arm):
+def power_goes_and_comes(arm, board=None):
+    """The arm's, and with a board that one's too."""
     arm.power(0.0)
+    if board:
+        board.restart()
     arm.clock.run(0.5)
     arm.power(48.0)
     arm.clock.run(2.2)
@@ -584,8 +590,7 @@ def joint_was_past_its_travel():
     no = no or asks("move", joint="J5", by=-by_hand.BLIND)
     say(not no and "goes from" in out and "at a time" in far and "J5 stands where it says" in far, f"weak, it may come back, a few degrees at a time, and not go further out{'; ' + no if no else ''}")
     asks("stop")
-    power_goes_and_comes(arm)
-    board.restart()
+    power_goes_and_comes(arm, board)
     board.restart_computer()
     arm.clock.run(1.0)
     hand = by_hand.ByHand(board.link)                           # the computer's program remembers nothing of it either
@@ -600,7 +605,7 @@ def joint_was_past_its_travel():
     say(not went and not board.link.doubts and abs(arm.angles()[BENDS] - 10) < 0.1, f"at its pin, {moves} moves on, it takes its zero. The arm is switched on as usual, and 10 degrees are 10 degrees{'; ' + went if went else ''}")
     asks("stop")
     board.restart()
-    arm.clock.run(1.0)
+    arm.box.again()
     say(not asks("set up") and not hand.state()["zero"], "and when the board's power goes and comes the doubt does not")
 
 
@@ -664,8 +669,7 @@ def wakes_elsewhere():
     no = asks("set up") or asks("switch on") or asks("stop")
     meanwhile(arm, 4, zero=20.0)
     plain = asks("set up") or asks("switch on")
-    board.restart()
-    arm.clock.run(1.0)
+    power_goes_and_comes(arm, board)
     again = asks("set up") or asks("switch on") or ""
     went = asks("switch on weak", tool_is_off=True) or to_the_pin(arm, asks, 4)[1]
     asks("stop")
@@ -674,9 +678,8 @@ def wakes_elsewhere():
         f"the doubt stays when the board's own power has gone and come, until the pin has been in: {plain}{'; ' + went if went else ''}")
 
 
-def cut_at_speed(case):
-    """The power goes while a joint turns as fast as it may, with 2 kg in hand. How far it goes on, and which joints are in doubt afterwards."""
-    j, way = case
+def at_speed(j, way):
+    """The arm, its board, and joint j as fast as it may turn, with 2 kg in hand. None when it does not get there."""
     start = np.array([0.0, -60.0, 60.0, 0.0, -40.0 * way if j == 4 else 0.0, 0.0])
     arm = Arm(start=start, tool='<geom name="load" type="sphere" size="0.03" pos="0 0 0.06" mass="2"/>')
     board = Board(arm)
@@ -685,13 +688,51 @@ def cut_at_speed(case):
     assert board.set_up() and board.switch_on(), board.why
     most, up = 0.93 * planner.SPEEDS[j], 0.5
     board.follow(lambda t: start + np.eye(6)[j] * way * most * (t * t / (2 * up) if t < up else t - up / 2))
-    if until(arm, lambda: abs(np.degrees(arm.motors[j].speed)) > 0.95 * most, 1.5) >= 1.5:
+    return None if until(arm, lambda: abs(np.degrees(arm.motors[j].speed)) > 0.95 * most, 1.5) >= 1.5 else (arm, board)
+
+
+def cut_at_speed(case):
+    """The power goes at that speed. How far the joint goes on, and which joints are in doubt afterwards."""
+    j, way = case
+    there = at_speed(j, way)
+    if not there:
         return 0.0, [f"J{j + 1} never came up to its speed"]
+    arm, board = there
     was = says(arm, j)
     power_goes_and_comes(arm)
     set_up = board.set_up()
     until(arm, lambda: board.link.zero != "not known", 1.5)
     return abs(says(arm, j) - was), [] if set_up and not board.link.doubts else list(board.link.doubts) or [board.why]
+
+
+def stopped_at_speed(case):
+    """Somebody lets the grip go at that speed. hangs: the control board's first processor hangs in the same moment. Seconds until the last brake holds, whether a joint fell, and why it stopped."""
+    j, way, hangs = case
+    there = at_speed(j, way)
+    if not there:
+        return 9.0, True, f"J{j + 1} never came up to its speed"
+    arm, board = there
+    began, told = arm.clock.now, {}
+
+    def look():
+        for joint in arm.joints:
+            if joint.ending and joint.ending["brake"] is not None:
+                told.setdefault(joint.name, joint.ending["brake"] - began + BITES)
+    arm.clock.every(0.001, look)
+    board.alive = not hangs
+    arm.box.lets_go()
+    arm.clock.run(1.0)
+    return max(told.values()) if len(told) == 6 else 9.0, any(m.fell for m in arm.motors) or not standing(arm), board.why
+
+
+def grip_let_go_in_motion():
+    for hangs in (False, True):
+        came = [stopped_at_speed((j, 1 - 2 * (j % 2), hangs)) for j in range(6)]
+        last, cut = max(t for t, _, _ in came), PowerBox.EARLIEST
+        spare = cut - last
+        say(not any(fell for _, fell, _ in came) and spare > (0.0 if hangs else SPARE) and (hangs or all("grip" in why for _, _, why in came)),
+            f"the grip is let go while a joint turns at its top speed with 2 kg in hand, each joint{', and the control board hangs in the same moment' if hangs else ''}: no joint falls. The last brake holds "
+            f"{last:.2f} s after the grip, and the power goes {cut:.2f} s after it at the earliest: {spare * 1000:.0f} ms to spare")
 
 
 def cut_in_motion():
@@ -742,8 +783,7 @@ def person_asks_for_a_pin():
     arm, board, hand, asks = person_at(0.0, np.array([0.0, -60.0, 90.0, 12.0, 45.0, 0.0]), 3)
     no, on = asks("ask for pin", joint="J4"), None
     plain = asks("switch on")
-    board.restart()
-    arm.clock.run(1.0)
+    power_goes_and_comes(arm, board)
     no = no or asks("set up")
     still = list(board.link.doubts)
     no = no or asks("switch on weak", tool_is_off=True)
@@ -783,8 +823,7 @@ def zero_is_cut_short():
 def new_board():
     arm, board, hand, asks = person_at(0.0, np.array([0.0, 0.0, 90.0, 0.0, 40.0, 0.0]))
     board.memory = NEW
-    board.restart()
-    arm.clock.run(1.0)
+    power_goes_and_comes(arm, board)
     no, plain = asks("set up"), asks("switch on")
     good = not no and list(board.link.doubts) == by_hand.NAMES and "J1, J2, J3, J4, J5 and J6" in plain
     no = asks("take zero", joint="J2", pin_is_in=True)
@@ -796,8 +835,7 @@ def all_six_pins():
     start, order = np.array([20.0, -60.0, 90.0, -15.0, 45.0, 30.0]), ("J2", "J1", "J3", "J4", "J5", "J6")
     arm, board, hand, asks = person_at(0.0, start)
     board.memory = NEW
-    board.restart()
-    arm.clock.run(1.0)
+    power_goes_and_comes(arm, board)
     no, tries, moves, lets = asks("set up"), 0, 0, True
     for name in order:
         no, j = no or asks("switch on weak", tool_is_off=True), by_hand.NAMES.index(name)
@@ -938,7 +976,7 @@ def leader_minds_no_gravity():
             f"J2's zero is wrong, and the leader gives it its {HIGH:.0f} N·m all the same and {name}: the watch stops the arm after {took:.2f} s, {abs(was - here[SHOULDER] + 20.0):.1f} degrees on; {board.why}")
 
 
-CHECKS = (person_finds_the_pin_past_a_limit, wakes_in_another_turn, wakes_elsewhere, cut_in_motion, past_half_a_turn, person_asks_for_a_pin, joint_was_past_its_travel, gravity_agrees, zero_is_wrong, first_command_refuses, weak_arm_holds, person_finds_the_pin, zero_is_kept_weak,
+CHECKS = (person_finds_the_pin_past_a_limit, wakes_in_another_turn, wakes_elsewhere, cut_in_motion, grip_let_go_in_motion, past_half_a_turn, person_asks_for_a_pin, joint_was_past_its_travel, gravity_agrees, zero_is_wrong, first_command_refuses, weak_arm_holds, person_finds_the_pin, zero_is_kept_weak,
           pushed_past_its_travel, zero_is_cut_short, new_board, all_six_pins, person_moves_a_good_arm, gravity_comes_late, nobody_feels, link_slips, elbow_is_felt, leader_minds_no_gravity, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
 
 

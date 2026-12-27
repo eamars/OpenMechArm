@@ -4,6 +4,7 @@
 #include <string.h>
 
 #include "boards.h"
+#include "box.h"
 #include "described.h"
 #include "gravity.h"
 #include "joints.h"
@@ -65,6 +66,7 @@ void control_start(void) {
     memset(&now, 0, sizeof now);
     now.joint = NOBODY;
     lines_start(LINES);
+    box_start();
     joints_start();
     gravity_start();
     zeros_start();
@@ -387,7 +389,7 @@ static look_t look(void) {
         return LOOK_STANDS;
     case STOPPING:
     case STOPPED:
-        return now.why == WHY_ASKED ? LOOK_WAITS : LOOK_FAULT;
+        return now.why == WHY_ASKED || now.why == WHY_POWER_BOX ? LOOK_WAITS : LOOK_FAULT;
     default:
         return LOOK_RESTS;
     }
@@ -396,6 +398,10 @@ static look_t look(void) {
 void control_cycle(void) {
     now.cycle++;
     lines_tick(now.cycle * PERIOD_MS);
+    box_cycle();
+    if (box != BOX_GO && now.state != ASLEEP) {
+        stop(WHY_POWER_BOX, NOBODY, 0);
+    }
     boards_cycle(now.cycle, look());
     tool_cycle();
     joints_cycle();
@@ -477,7 +483,7 @@ void control_sent(int line) {
 }
 
 bool control_set_up(void) {
-    if (now.state != ASLEEP && now.state != READY && now.state != STOPPED) {
+    if (box != BOX_GO || (now.state != ASLEEP && now.state != READY && now.state != STOPPED)) {
         return false;
     }
     now.state = SETTING_UP;
@@ -492,10 +498,9 @@ bool control_set_up(void) {
 }
 
 bool control_zero(int j) {
-    if (now.state != READY || j < 0 || j >= JOINTS) {
+    if (now.state != READY || j < 0 || j >= JOINTS || !control_set_up()) {
         return false;
     }
-    control_set_up();
     now.zero_of = j;
     to_the_zero(SETS_UP);
     return true;
@@ -627,7 +632,7 @@ bool control_forget_path(void) {
 
 void control_tell(report_t *report) {
     *report = (report_t) {.state = now.state, .why = now.why, .joint = now.joint, .detail = now.detail, .ahead = path_ahead(), .moves = now.state == ON && path_moves(),
-                          .strangers = now.strangers, .left_out = now.left_out, .touched = now.sure, .cycle = (int32_t) now.cycle};
+                          .strangers = now.strangers, .left_out = now.left_out, .touched = now.sure, .cycle = (int32_t) now.cycle, .box = box};
     for (int line = 0; line < LINES; line++) {
         report->dead |= lines_dead(line) << line;
     }

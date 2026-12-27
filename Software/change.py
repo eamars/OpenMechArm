@@ -51,14 +51,13 @@ FEELS_END = 0.15                # degrees the flange goes on when the ring stand
 SINKS = 40.0                    # mm the arm may sink in front of a holder when the 48 V go as a tool slides in or out: up to 32 in the simulator, where the joints have no friction
 OUT = 4.0                       # mm out of its place, and a tool is no longer in its recess, nor the lock ring between the holder's studs: holder and sinking arm bring it up to 3 there
 TURNS = MOVE["drop"] + BESIDE   # mm over a tool's place in its holder: up to here J6 turns the lock ring, wherever the holder stands. An arm that stands higher has not turned it there
-FITTED = {"hotend": ("hotend",), "gripper": ("gripper",), "touch probe": ("touch probe",)}      # what the arm carries with it, for the torques
 
 
 class Room(planner.Scene):
     """The arm among the holders, for planner.tried(): with this tool on, or with it in its holder."""
 
     def __init__(self, tool, on):
-        super().__init__(fitted=FITTED[tool] if on else ())                            # its model has the weights
+        super().__init__(fitted=(*arm_model.bought.AS_DRAWN, *((tool,) if on else ())))      # its model has the weights
         kind = TOOLS.index(tool)
         self.on, self.ring = (kind, 0.0) if on else (0, -TURN)
         self.room, self.there = tool_change.scene(skin="off", tools=(tool,) if tool == "gripper" else tool_change.PRINTING, plate=tool != "gripper")

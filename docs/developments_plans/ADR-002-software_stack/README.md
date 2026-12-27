@@ -44,7 +44,7 @@ Settled before this page: RP2350 first, CAN by can2040, the Jetson, no training 
 | Switches the tool's 24 V; heat goes off when the Jetson has been away for a minute | Sets temperatures |
 | Never starts anything by itself after a stop | Asks the person |
 
-The emergency stop needs neither of them ([`safety.md`](../../safety.md)). If the control board itself hangs, every joint stops by itself: 0.35 s in the simulation.
+The emergency stop cuts the power without either of them. The control board hears of it half a second before, from the power box, and has the arm on its brakes by then ([`safety.md`](../../safety.md)). If the control board itself hangs, every joint stops by itself: 0.35 s in the simulation.
 
 ## 2. The joints
 

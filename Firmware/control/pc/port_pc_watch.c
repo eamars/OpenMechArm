@@ -7,14 +7,16 @@ static bool (*says)(const uint8_t *bytes, int size);
 static void (*swings)(bool high);
 static void (*joins)(bool on);
 static int (*points)(void);
+static bool (*goes)(int contact);
 
-void pc_watch(void (*pin)(bool), bool (*open)(void), bool (*say)(const uint8_t *, int), void (*swing)(bool), void (*join)(bool), int (*point)(void)) {
+void pc_watch(void (*pin)(bool), bool (*open)(void), bool (*say)(const uint8_t *, int), void (*swing)(bool), void (*join)(bool), int (*point)(void), bool (*go)(int)) {
     pins = pin;
     opens = open;
     says = say;
     swings = swing;
     joins = join;
     points = point;
+    goes = go;
 }
 
 void port_swing(bool high) {
@@ -23,6 +25,10 @@ void port_swing(bool high) {
 
 void port_join(bool on) {
     joins(on);
+}
+
+bool port_go(int contact) {
+    return goes(contact);
 }
 
 int port_point(void) {

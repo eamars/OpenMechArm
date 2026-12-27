@@ -19,6 +19,7 @@ from bus_arm import Arm, arm_model, buses
 from can_bus import Clock, Frame, Line
 from control_board import WAKES, Board, build, c_int32, firmware, kinematics
 from eyou_joint import PULSES, Bench, Joint
+from power_box import PowerBox
 import traced
 from workers import side_by_side
 
@@ -196,8 +197,8 @@ def set_up_is_read_back():
     say(not missed, f"{len(needed)} settings are wrong as shipped; a joint that does not take one of them is found out each time, and the arm stays off{': not ' + ', '.join(missed) if missed else ''}")
     arm = Arm(start=HOME)
     board = Board(arm)
-    for joint in arm.joints[:1] + arm.joints[2:]:
-        joint.power(48.0)
+    arm.power(48.0)
+    arm.joints[1].power(0.0)
     arm.clock.run(2.2)
     say(not board.set_up() and not board.switch_on() and board.why.startswith("J2 does not answer"), f"J2 without power: the arm stays off; the board: {board.why}")
 
@@ -307,6 +308,54 @@ def safety_line():
     say(took < 0.2 and standing(arm), f"the safety line opens: every brake holds after {took:.2f} s, and nothing moves when it closes again; the board: {board.why}")
     say(not board.switch_on() and standing(arm), "nor when it is only switched on")
     say(board.set_up() and board.switch_on(), f"set up again, on purpose, it goes on{': ' + board.why if board.why else ''}")
+
+
+def power_box():
+    """The emergency stop, the grip and the heat switch: all of them open the safety relay's two quick contacts, and the power goes a little later (sim/power_box.py)."""
+    words, cut = board_text["at_box"], PowerBox.EARLIEST
+    arm, board = running()
+    arm.box.lets_go()
+    began = arm.clock.now
+    until(arm, lambda: board.link.state == "stopping")
+    told = arm.clock.now - began
+    arm.clock.run(1.0)
+    say(told < 0.03 and standing(arm) and not any(m.fell for m in arm.motors) and board.why == words["stop"],
+        f"the grip is let go in full motion: the control board brakes the arm {told * 1000:.0f} ms later, and no joint falls when the power goes after {cut:.2f} s")
+    asked = board.set_up()
+    board.firmware.control_set_up()                             # and whoever asks the board all the same gets nowhere
+    arm.clock.run(0.1)
+    say(not asked and board.state == "stopped" and board.link.box_words == words["stop"], f"until reset is pressed the arm cannot be set up; {board.link.box_words}")
+    arm.box.reset()
+    arm.clock.run(3.0)
+    say(standing(arm) and board.state == "stopped" and board.why == board_text["why"]["power box"] and board.set_up() and board.switch_on(), f"reset, it stays on its brakes; set up on purpose it goes on{': ' + board.why if board.why else ''}")
+    for contact in (0, 1):
+        arm, board = running()
+        arm.box.stuck["leader", contact] = False
+        stands_after(arm)
+        good = standing(arm) and not any(m.fell for m in arm.motors) and not board.set_up() and board.link.box_words == words["stop"]
+        arm, board = running()
+        arm.box.stuck["leader", contact] = True
+        arm.box.again()
+        fell = any(m.fell for m in arm.motors)
+        stays = not board.set_up() and not board.switch_on() and standing(arm) and board.link.box_words == words["not seen"]
+        del arm.box.stuck["leader", contact]
+        still = not board.set_up()
+        arm.box.again()
+        say(good and stays and not fell and still and board.set_up() and board.switch_on(), f"signal {contact + 1} of the power box breaks: the arm stands. It sticks at \"go\": the next stop still stops the arm, "
+            f"and after it the arm cannot be set up, until both signals have been seen to go{'; ' + board.why if board.why else ''}")
+    arm, board, _ = ready()
+    for who in ("leader", "watch"):
+        arm.box.stuck[who, 0] = False
+    arm.clock.run(board.period)
+    for who in ("leader", "watch"):
+        del arm.box.stuck[who, 0]
+    say(board.switch_on(), f"a signal that is away for one cycle stops nothing{': ' + board.why if board.why else ''}")
+    arm, board = running()
+    board.restart()
+    arm.clock.run(1.0)
+    no, said_it = not board.set_up() and standing(arm), board.link.box_words == words["not seen"]
+    arm.box.again()
+    say(no and said_it and board.set_up() and board.switch_on(), f"the control board starts anew, the arm having its power all the time: it wants to see the emergency stop work first{': ' + board.why if board.why else ''}")
 
 
 def power_goes():
@@ -445,7 +494,7 @@ def speed_rule():
     say(first == "untested" and board.refused is None and board.state == "on", f"the same through the whole chain: refused without the planner's mark ({first}), taken with it")
 
 
-CHECKS = (the_example, refusals, it_moves, set_up_is_read_back, stays_inside, computer_goes, board_hangs, wire_breaks, joint_fails, safety_line, power_goes, noise, late_reports, bad_wire, computer_starts_anew, other_arm, speed_rule)
+CHECKS = (the_example, refusals, it_moves, set_up_is_read_back, stays_inside, computer_goes, board_hangs, wire_breaks, joint_fails, safety_line, power_box, power_goes, noise, late_reports, bad_wire, computer_starts_anew, other_arm, speed_rule)
 
 
 def found(k):

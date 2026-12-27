@@ -8,6 +8,9 @@
 // Its own yes or no to the gates that let its frames out. The other yes is the watch's. At the start it is no
 void port_gates(bool yes);
 
+// One of the power box's two quick contacts, 0 or 1, as it reads at this moment. true: "go". A broken wire reads false
+bool port_go(int contact);
+
 // So many bytes that stay with the power off, all ones when nothing was ever kept. They come back as they were kept last, or as they were before that when the power went meanwhile, never a mix.
 // Keeping them may take a few ms: it is asked for only while nothing is driven, some ten times an hour of use at most. Their place lies outside both places
 // that firmware goes into, so that new firmware leaves it alone
