@@ -497,7 +497,7 @@ name = "fan's plug"                     # in the fan's wires: the fan comes off 
 plug = "Micro-Fit 3.0, wire to wire, 2 pins"
 pins = ["fan", "fan's return"]
 missed = "the fan stands still"
-alike = "nothing: there is only one"
+alike = "the other two fans' plugs, each in a section of its own and out of reach of the others. All three fans are the same"
 [[socket]]
 name = "skin's fan"
 plug = "soldered"
@@ -631,6 +631,10 @@ why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi'
 "sensors, base" = { first = "first temperature sensor", second = "second temperature sensor", at = { first = "temperature sensor 1, base", second = "temperature sensor 2, base" } }
 "fan's plug, shoulder" = { in = "fan's plug", on = "fan's plug" }     # its two halves
 "fan, shoulder" = { wires = "skin's fan" }
+"fan's plug, upper arm" = { in = "fan's plug", on = "fan's plug" }
+"fan, upper arm" = { wires = "skin's fan" }
+"fan's plug, forearm" = { in = "fan's plug", on = "fan's plug" }
+"fan, forearm" = { wires = "skin's fan" }
 "sensors, shoulder" = { first = "first temperature sensor", second = "second temperature sensor", at = { first = "temperature sensor 1, shoulder", second = "temperature sensor 2, shoulder" } }
 "sensors, upper arm" = { first = "first temperature sensor", second = "second temperature sensor", at = { first = "temperature sensor 1, upper arm", second = "temperature sensor 2, upper arm" } }
 "sensors, forearm" = { first = "first temperature sensor", second = "second temperature sensor", at = { first = "temperature sensor 1, forearm", second = "temperature sensor 2, forearm" } }
@@ -1080,7 +1084,7 @@ ends = ["sensors, shoulder", "T board at J2"]
 wires = [["first.1", "J4.1"], ["first.2", "J4.2"], ["second.1", "J4.3"], ["second.2", "J4.4"]]
 is = "the sensors' own wires. The first sensor is the one in the air beside the board, the second the one on the shoulder bracket, beside the joint"
 [[cable]]
-name = "fan's plug, from the board"
+name = "fan's plug, shoulder, from the board"
 ends = ["fan's plug, shoulder", "T board at J2"]
 wires = [["in.1", "J4.5"], ["in.2", "J4.6"]]
 is = "2 x 28 AWG Teflon, twisted. Crimped into the same plug as the shoulder's sensors"
@@ -1095,10 +1099,30 @@ ends = ["sensors, upper arm", "T board at J3"]
 wires = [["first.1", "J4.1"], ["first.2", "J4.2"], ["second.1", "J4.3"], ["second.2", "J4.4"]]
 is = "the sensors' own wires. The first sensor is the one at the bar's shoulder end, the second the one at its elbow end"
 [[cable]]
+name = "fan's plug, upper arm, from the board"
+ends = ["fan's plug, upper arm", "T board at J3"]
+wires = [["in.1", "J4.5"], ["in.2", "J4.6"]]
+is = "2 x 28 AWG Teflon, twisted. Crimped into the same plug as the upper arm's sensors"
+[[cable]]
+name = "fan, upper arm"
+ends = ["fan, upper arm", "fan's plug, upper arm"]
+wires = [["wires.1", "on.1"], ["wires.2", "on.2"]]
+is = "the fan's own wires"
+[[cable]]
 name = "sensors, forearm"
 ends = ["sensors, forearm", "forearm board"]
 wires = [["first.1", "J12.1"], ["first.2", "J12.2"], ["second.1", "J12.3"], ["second.2", "J12.4"]]
 is = "the sensors' own wires. The first sensor is the one at the bar's elbow end, the second the one at J4's end"
+[[cable]]
+name = "fan's plug, forearm, from the board"
+ends = ["fan's plug, forearm", "forearm board"]
+wires = [["in.1", "J12.5"], ["in.2", "J12.6"]]
+is = "2 x 28 AWG Teflon, twisted. Crimped into the same plug as the forearm's sensors"
+[[cable]]
+name = "fan, forearm"
+ends = ["fan, forearm", "fan's plug, forearm"]
+wires = [["wires.1", "on.1"], ["wires.2", "on.2"]]
+is = "the fan's own wires"
 [[cable]]
 name = "lights, base, to the first"
 ends = ["T board at J1", "light 1, base"]
@@ -1325,13 +1349,9 @@ at = ["T board at J1", "T board at J2", "T board at J3"]
 places = ["J1.4", "J1.5"]
 why = "the resistor in the plug that says which joint: 22 kΩ at J1, 68 at J2, 220 at J3"
 [[free]]
-at = ["T board at J1", "T board at J3"]
+at = ["T board at J1"]
 places = ["J4.5", "J4.6"]
-why = "no fan stands in that section: these two of the plug stay empty"
-[[free]]
-at = ["forearm board"]
-places = ["J12.5", "J12.6"]
-why = "no fan stands in that section: these two of the plug stay empty"
+why = "no fan stands in the base, though its skin has a seat for one: these two of the plug stay empty"
 [[free]]
 at = ["T board at J1", "T board at J3"]
 places = ["J5"]
