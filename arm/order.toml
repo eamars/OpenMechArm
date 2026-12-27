@@ -167,6 +167,8 @@
 "shoulder camera's trigger, upper arm's side" = ["wires, triggers of both shoulder cameras", "wires, to both shoulder cameras", "wires, to the shoulder camera, upper arm's side"]
 "shoulder camera's USB, open side" = "wires, thin, to the camera plugs, shoulder, open side"
 "shoulder camera's USB, upper arm's side" = "wires, thin, to the camera plugs, shoulder, upper arm's side"
+"shoulder camera's 5 V, open side" = "wires, thin, to the camera plugs, shoulder, open side"
+"shoulder camera's 5 V, upper arm's side" = "wires, thin, to the camera plugs, shoulder, upper arm's side"
 "base camera's USB, open side" = "wires, USB of the base camera, open side"
 "base camera's USB, upper arm's side" = "wires, USB of the base camera, upper arm's side"
 "base camera's trigger, open side" = "wires, trigger of the base camera, open side"
