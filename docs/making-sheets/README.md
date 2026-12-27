@@ -98,3 +98,4 @@ Still being worked on, so a piece may change: each page is of the piece as drawn
 ## Without a page so far
 
 - **Clip for two lever terminals:** only an outline so far.
+- **Hotend tool's wedge, leans the printhead by 25 degrees:** not for the first arm.

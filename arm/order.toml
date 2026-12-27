@@ -1383,7 +1383,7 @@ adds = ["hotend", "hotend, frame*", "hotend, heat*", "hotend, fan tube", "hotend
 way = { "hotend*" = [60, 0, 0], "nozzle" = [60, 0, 0], "extruder*" = [60, 0, 0], "filament path, tube*" = [60, 0, 0], "filament path, spool holder" = [60, 0, 0], "filament path, spool" = [120, 0, 0] }
 aside = ["lock ring", "tool plate*", "pad board*", "gripper*", "gripper, pinion", "cable tie, gripper*", "hotend*", "nozzle", "extruder*", "filament path, tube at the extruder", "touch probe*", "cable tie, touch probe*"]
 
-[[beside]]      # a page that is no part of the building: `page` its title, `about` its line on the manual's front page, `text` in Markdown. {step: Beginning of a step} is a link here, {picture: Beginning of a step} that step's picture
+[[beside]]      # a page that is no part of the building: `page` its title, `about` its line on the manual's front page, `text` in Markdown. {step: Beginning of a step} is a link here, {picture: Beginning of a step} that step's picture. `side` = a face of the metal whose spare threads (CAD/mounts.py) are drawn and counted there: its part and what is drawn `with` it
 page = "Mending the wrist"
 about = "how it comes off the finished arm, and what is done again"
 text = """
@@ -1502,3 +1502,46 @@ At the end the three joints run, {step: The three wrist joints run once}, before
 | the tool flange, or its switch | the switch is set, {step: The lock switch is set}, and proved, {step: The first tool, taken by the arm} |
 | the wrist from the forearm, whatever else | the places of the tool holders, the tools' tips and the wrist camera's aim are measured again |
 """
+
+[[beside]]
+page = "Spare threads"
+about = "where a printed fixture can be screwed on, if something goes wrong or changes"
+text = """
+Some threads in the metal hold nothing. They are there for a printed fixture, which carries what went wrong or was changed until a new part arrives: a board that has to move, a clamp, a light, a sensor.
+
+- **One distance:** the threads are M3 and stand 38 mm apart, on every part alike. A fixture with two holes Ø3.4, 38 mm apart, fits all of them. Our T board's own two holes are 38 mm apart as well.
+- **The screw** is an M3 x 10 through 4 mm of plastic, which leaves 6 mm in the metal. Never more than 6 mm: the holes end soon after. It is tightened by hand until the head sits, without thread glue, as glue cracks the plastic.
+- **Before the arm works with it,** every joint near it is [turned](rules.md#turning-a-joint) slowly to both its ends, and somebody watches.
+
+Under the skin some are covered. [This table](../skin.md#spare-threads-under-the-skin) says which piece comes off first.
+"""
+
+[[beside.side]]
+title = "The base plate"
+part = "base plate"
+with = ["base post*", "base top", "J1", "stop ring 1", "control board", "T board, base", "wire clamp, base", "plug plate", "Jetson tray", "base camera post*", "holder of the touch probe, post*"]
+text = "In a band along three sides, 38 mm apart both ways. Over the two beside the touch probe's posts its holder leaves 84 mm. A foot of the skin takes a fixture on top as well, with a screw that is longer by as much as the fixture is thick. The two pairs right at the front corners, not marked here, are 36 mm apart: they fit the post of a low camera"
+
+[[beside.side]]
+title = "The upper arm, outer face"
+part = "upper arm"
+with = ["wire clamp, upper arm's shoulder end", "earth lug, upper arm", "J3", "elbow bridge, foot 1", "T board carrier, elbow*"]
+text = "Two rows along the bar, a thread every 19 mm, so every second one fits. With the skin's frame on, three in a line are left, in the upper row. The two at the elbow have no partner, and the T board lies 25 mm over them; it is left out here"
+
+[[beside.side]]
+title = "The forearm, towards the upper arm"
+part = "forearm"
+with = ["forearm end wall", "J4", "wrist bracket 1"]
+text = "Two on each arm of the fork. Over the two nearer to the elbow the upper arm passes at 4.5 mm in the last three degrees of folding: nothing thicker goes there, or the elbow does not fold that far"
+
+[[beside.side]]
+title = "Wrist bracket 1, front"
+part = "wrist bracket 1"
+with = ["wire strap, wrist bracket 1", "wire clamp, wrist bracket 1", "J5"]
+text = "For something flat only. At the ends of J5's travel wrist bracket 2 passes 9 mm in front of it, and with the skin on, the skin passes at 7 mm. A screw's head on 4 mm of plastic stands just as high. So here it is 3 mm of plastic and an M3 x 8, which the arm uses nowhere else, or J5 is kept 10° off both its ends. The wires to J5 lie there too, 2.4 mm high. A key gets there with J5 turned 45° away, by its short arm"
+
+[[beside.side]]
+title = "Wrist bracket 2, the plate on J5"
+part = "wrist bracket 2"
+with = ["J5", "J6", "tool flange"]
+text = "At the plate's front end, beside the joint and on the same face. In the arm's zero pose it looks to the right. The room in front of it is open"

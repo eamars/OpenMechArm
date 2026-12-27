@@ -53,6 +53,6 @@ Nothing. Both faces stay as supplied.
 
 ## What else the shop should know
 
-All holes and the outline come from one side, the two reamed reference holes among them, which keeps them true to each other. The 52 M3 threads are only 7 mm deep, at the upper side; below them the hole is Ø3.4. It is never turned over, so the edges of its upper side are broken by hand.
+All holes and the outline come from one side, the two reamed reference holes among them, which keeps them true to each other. The 52 M3 threads are only 7 mm deep, at the upper side; below them the hole is Ø3.4. They are cut from below and are full up to the upper face, where the screws go in: so the tap runs right through. It is never turned over, so the edges of its upper side are broken by hand.
 
 <sub>Written by script from the drawn part and its simulated cut. The part as drawn on 27 December 2026.</sub>

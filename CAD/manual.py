@@ -237,6 +237,8 @@ NEAR = 84                               # px round a cable that the labels of th
 CLEAR = 16                              # px of clear paper round a cable's label
 ROOM = 0, 110, 220, 330                 # px: so near an end that has no label yet another end's label costs; tried one after the other
 HIDES = 500                             # what a label costs that lies wholly on the grey of the arm, in px of pointer
+SPARE = "spare: the pattern", "spare: wire clips and boards"      # which lines of CAD/mounts.py the page on spare threads shows; the others are the skin's, covered, or no pair 38 apart
+APART = 38.0                            # mm between two of them, on every part alike (docs/developments_plans/ADR-008-spare_mounting_points)
 AROUND = 60                             # px round an end that no label covers: one has to see where it is
 ONE = 6.0                               # mm: the two ends of a pair that lie nearer together have one pointer, and so have more than two
 RIM = 30                                # px: a cable that leaves the picture ends so far from its edge
@@ -318,6 +320,90 @@ def seen(name):
 def mark(steps):
     """Changes with what the pictures of some steps show."""
     return hashlib.md5(repr([(p["name"], seen(p["name"]), *([steady([x for c in harness.strand(p["step"]["strand"]["through"])[1] for w in c["wires"] for x in w], 1)] if "strand" in p["step"] else [])) for p in steps if "see" in p["step"]]).encode()).hexdigest()
+
+
+# ---------------------------------------------------------------- the spare threads
+
+@lru_cache
+def spare_threads(part):
+    """The threads of a part that no step uses: [(where, the way a screw goes in, whether a foot of the skin sits on it)]. The skin's own list of screws says which."""
+    import mounts
+    if str(solids.CAD / "skin") not in sys.path:
+        sys.path.insert(0, str(solids.CAD / "skin"))
+    from try_skin import outside
+    skin = [(np.array(at, float), np.array(way, float)) for *_, screws_of in outside.kf.SECTIONS.values() for at, way in screws_of()]
+    out = []
+    for name, what, thread, _, _, way, places in mounts.MOUNTS:
+        if name == part and thread == "M3" and what[0] in SPARE:
+            way = np.array(way, float)
+            for at in np.array(places, float):
+                out.append((at, way, any(w @ way > .99 * np.linalg.norm(w) and -12 < (q - at) @ way < 1 and np.linalg.norm(np.cross(q - at, way)) < .3 for q, w in skin)))
+    return out
+
+
+def spare_view(s):
+    """What a picture of spare threads shows and where its camera stands: straight over the face, so that a distance is as long as it is."""
+    here = list(dict.fromkeys([*records()[-1]["old"], *records()[-1]["new"]]))
+    if lost := [n for n in s["with"] if not any(order.like(h, [n]) for h in here)]:
+        raise SystemExit(f"spare threads, {s['title']}: nothing on the arm is called {lost}")
+    away = -spare_threads(s["part"])[0][1]
+    up = np.array([1.0, 0, 0] if away[2] else [0, 0, 1.0])
+    right = np.cross(up, away)
+    of = corners(s["part"])
+    flat = np.column_stack([of @ right, of @ up])
+    at = (flat.min(0) + flat.max(0)) / 2
+    tall = max(np.ptp(flat[:, 1]), np.ptp(flat[:, 0]) * SIZE[1] / SIZE[0]) / .86
+    return dict(name=spare_name(s), old=[s["part"], *(h for h in here if order.like(h, s["with"]))], new={}, blue=[], wires=[]), dict(direction=away.tolist(), up=up.tolist(), target_mm=(at[0] * right + at[1] * up).tolist(), extents=tall / 10)
+
+
+def spare_name(s):
+    return "spare-threads-" + s["part"].replace(" ", "-")
+
+
+def spare_mark(sides):
+    """Changes with what the pictures of the spare threads show."""
+    return hashlib.md5(repr([(sorted((n, outlines(n)) for n in p["old"]), steady(cam["target_mm"], .1), steady(cam["extents"], .1), [(steady(at, .1), taken) for at, _, taken in spare_threads(s["part"])]) for s in sides for p, cam in [spare_view(s)]]).encode()).hexdigest()
+
+
+def spare_picture(s, to):
+    """A face of the arm with its spare threads: blue what is free, white with a ring what a foot of the skin sits on, and between two of them how far apart they are."""
+    import manual_annotate as ma
+    import manual_draw
+    from PIL import Image, ImageDraw
+    p, view = spare_view(s)
+    manual_draw.draw(p, view, SIZE, to)
+    img, cam = Image.open(to).convert("RGB"), json.loads(to.with_name(to.name + ".json").read_text(encoding="utf-8"))
+    ink, big = ma.recolour(img), 4                                          # the marks are drawn so many times as large and then made smaller
+    over_ = Image.new("RGBA", [big * k for k in SIZE], (0, 0, 0, 0))
+    pen, at = ImageDraw.Draw(over_), [(np.array(ma.to_px(cam, q)), taken) for q, _, taken in spare_threads(s["part"])]
+    r = max(9.0, 2.75 * cam["px_per_mm"])                                   # as large as a screw's head
+    for q, taken in at:
+        pen.ellipse([*(big * (q - r)), *(big * (q + r))], fill=(255, 255, 255, 255) if taken else (*ma.COLOURS["blue"], 255), outline=(*ma.COLOURS["blue"], 255), width=int(big * 4))
+    own = [q for q, *_ in spare_threads(s["part"])]
+    a, b = next((i, j) for i in range(len(own)) for j in range(len(own)) if i != j and not at[i][1] and not at[j][1] and abs(np.linalg.norm(own[i] - own[j]) - APART) < .01)
+    along = (at[b][0] - at[a][0]) / np.linalg.norm(at[b][0] - at[a][0])
+    aside = np.array([-along[1], along[0]])
+    aside = aside if aside @ (np.array(SIZE) / 2 - at[a][0]) > 0 else -aside      # into the picture, not out of it
+    for q in (at[a][0], at[b][0]):
+        pen.line([*map(tuple, big * np.array([q + aside * (r + 4), q + aside * (r + 40)]))], fill=(*ma.RED, 255), width=big * 3)
+    pen.line([*map(tuple, big * np.array([at[a][0] + aside * (r + 30), at[b][0] + aside * (r + 30)]))], fill=(*ma.RED, 255), width=big * 3)
+    img.paste(over_.reduce(big), (0, 0), over_.reduce(big))
+    draw, font, text = ImageDraw.Draw(img), ma.font(ma.PILL_SIZE), f"{APART:g} mm"
+    middle = (at[a][0] + at[b][0]) / 2 + aside * (r + 30)
+    wide = draw.textlength(text, font=font)
+    x, y = middle + aside * (28 if abs(aside[1]) > .5 else 16 + wide / 2)
+    draw.rectangle([x - wide / 2 - 6, y - 22, x + wide / 2 + 6, y + 22], fill=ma.BG)
+    draw.text((x, y), text, font=font, fill=ma.RED, anchor="mm")
+    img.save(to)
+
+
+def spare_words(s):
+    """One face on the page: what is said of it, its picture and what that shows."""
+    threads = spare_threads(s["part"])
+    free, held = sum(not t for *_, t in threads), sum(t for *_, t in threads)
+    seen_from = "from above, the front of the arm at the top" if threads[0][1][2] else side(dict(see=(-threads[0][1]).tolist()))
+    return [f"## {s['title']}", "", f"{order.words(s['text']).strip()}.", "", f"![{s['title']}, its spare threads]({spare_name(s)}.png)", "",
+            f"*Seen {seen_from}. Blue: {free} free threads." + (f" White with a blue ring: {held} more that a foot of the skin sits on." if held else "") + "*", ""]
 
 
 # ---------------------------------------------------------------- the page
@@ -993,6 +1079,14 @@ def draw_pictures():
         if "strand" in p["step"]:
             strand_picture(p, ready)
             keep(ready, DOCS / strand_name(p))
+    for b in order._order()["beside"]:
+        if "side" in b:
+            now, same = hashlib.md5((drawn_how + spare_mark(b["side"]) + inspect.getsource(spare_picture) + inspect.getsource(spare_view)).encode()).hexdigest(), OUT / "spare-threads.txt"
+            for s in b["side"]:
+                if not (DOCS / f"{spare_name(s)}.png").is_file() or not same.is_file() or same.read_text(encoding="utf-8") != now:
+                    spare_picture(s, ready)
+                    keep(ready, DOCS / f"{spare_name(s)}.png")
+            same.write_text(now, encoding="utf-8")
 
 
 def texts():
@@ -1008,7 +1102,8 @@ def texts():
         at = lambda begins: next(p for p in records() if p["step"]["do"].startswith(begins))
         t = re.sub(r"\{picture: ([^{}]+)\}", lambda m: next(p["name"] for p in pictures() if p["number"] == at(m[1])["number"]) + ".png", b["text"])
         t = re.sub(r"\{step: [^{}]+\}", lambda m: (lambda said: f"[{said}]({file(at(m[0][7:-1])['page'])}#{said.replace(' ', '-')})")(order.words(m[0])), t)       # words() stops if it is no step's beginning, or two steps'
-        out[file(b["page"])] = [f"# {b['page']}", "", f"<!-- written by CAD/manual.py from arm/order.toml: change it there -->", "", "[All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)", "", order.words(t).strip()]
+        out[file(b["page"])] = [f"# {b['page']}", "", "<!-- written by CAD/manual.py from arm/order.toml: change it there" + (f". Its pictures are of the model {spare_mark(b['side'])}" if "side" in b else "") + " -->", "",
+                                "[All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)", "", order.words(t).strip(), "", *(x for s in b.get("side", []) for x in spare_words(s))]
     whole = next(p for p in reversed(pictures()) if p["page"] == titles[1])
     out["README.md"] = ["# OpenMechArm assembly manual", "", f"<!-- written by CAD/manual.py from arm/order.toml: change it there. Its picture is of the model {mark([whole])} -->", "",
                         f"![The base with its joint]({whole['name']}.png)", "",

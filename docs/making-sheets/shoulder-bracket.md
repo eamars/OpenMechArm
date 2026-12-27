@@ -75,6 +75,6 @@ The shoulder joint's pocket (2) and the seat on the base joint (3): square to ea
 
 ## What else the shop should know
 
-The two M8 threads for the stops are cut from the front (1), the pocket they are measured from is cut from behind (2): so the pocket's middle is found from the front's own bore or threads, not from the vice. "Drill point allowed" in the two 9 mm holes behind them. The foot stands on blocks that keep clear of its inner radius (3).
+The two M8 threads for the stops are cut from the front (1), the pocket they are measured from is cut from behind (2): so the pocket's middle is found from the front's own bore or threads, not from the vice. "Drill point allowed" in the two 9 mm holes behind them. The foot stands on blocks that keep clear of its inner radius (3). The two M3 for the wires' strap are cut from below (3) and are full up to the foot's upper face, where their screws go in: so the tap runs right through.
 
 <sub>Written by script from the drawn part and its simulated cut. The part as drawn on 27 December 2026.</sub>

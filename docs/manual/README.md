@@ -32,6 +32,7 @@ In the pictures, blue is what a step adds, drawn apart along the way it goes in.
 - [Cables](cables.md): how each is made and measured, before the arm is begun
 - [Rules](rules.md): what holds at every step
 - [Mending the wrist](mending-the-wrist.md): how it comes off the finished arm, and what is done again
+- [Spare threads](spare-threads.md): where a printed fixture can be screwed on, if something goes wrong or changes
 
 ## Not there yet
 
