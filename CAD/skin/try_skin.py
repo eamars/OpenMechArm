@@ -19,6 +19,7 @@ from __future__ import annotations
 import math
 import sys
 import tomllib
+from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
@@ -276,24 +277,27 @@ def filled(where, among):
 
 
 def holds(section):
-    """What is wrong with the screws of a section: (the piece under the head, sentence), and how many there are."""
+    """What is wrong with the screws of a section: (the piece under the head, sentence); how many there are; and how many heads and inserts each piece has, by ("screws" or "inserts", piece)."""
     kf = outside.kf
     skin, metal = [(n, s) for n, (_, s) in pieces().items()], list(solids.parts().items())
     if section == "seats":
         all_, seat = [(name, np.array(p, float), np.array(w, float), long) for name, p, w, long in kf.seat_screws()], False
     else:
         all_, seat = [(None, np.array(p, float), np.array(w, float), 10.0) for p, w in kf.SECTIONS[section][2]()], True
-    wrong = []
+    wrong, count = [], Counter()
     for name, at, way, long in all_:
         way = way / np.linalg.norm(way)
         share, under = filled(ring(at, way, 0.0, 0.8, 1.8, 2.9), skin) if seat else (1.0, None)
         if share < .7:
             wrong.append((under, f"nothing under the head of the screw at {place(at)}"))
         others = [(n, s) for n, s in skin + metal if n != under]
-        takes = lambda start: max(filled(ring(at, way, start, start + 3.5, inner, outer), others)[0] for inner, outer in ((1.5, 2.2), (2.4, 3.4)))       # a thread; the seat of an insert
-        if not any(takes(start) >= .8 for start in np.arange(2.0, long - 3.4, .5)):
+        takes = lambda inner, outer: next((n for start in np.arange(2.0, long - 3.4, .5) for share, n in [filled(ring(at, way, start, start + 3.5, inner, outer), others)] if share >= .8), None)
+        thread, insert = takes(1.5, 2.2), takes(2.4, 3.4)
+        if seat:
+            count.update([("screws", under)] + [("inserts", insert)] * (not thread and insert is not None))
+        if not (thread or insert):
             wrong.append((under or name, f"the screw at {place(at)} bites into nothing"))
-    return wrong, len(all_)
+    return wrong, len(all_), count
 
 
 def main() -> int:
@@ -324,9 +328,12 @@ def main() -> int:
                 print(f"        FAIL  {n}: {w}")
     if screws:
         found = [s.result() for s in screws.values()]
-        loose = [w for wrong, _ in found for w in wrong]
+        loose = [w for wrong, *_ in found for w in wrong]
+        drawn = sum((c for *_, c in found), Counter())
+        for p in tomllib.loads((solids.CAD / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]:
+            loose += [(p["name"], f"pieces.toml says {p[what]} {what}, drawn are {drawn[what, p['name']]}") for what in ("screws", "inserts") if p[what] != drawn[what, p["name"]]]
         bad += len(loose)
-        print(f"  {'FAIL' if loose else 'pass'}  {sum(n for _, n in found)} screws of the skin, its light pieces and its fan" + ("" if loose else ": each has its seat and bites"))
+        print(f"  {'FAIL' if loose else 'pass'}  {sum(n for _, n, _ in found)} screws of the skin, its light pieces and its fan" + ("" if loose else ": each has its seat and bites"))
         for n, w in loose:
             print(f"        FAIL  {n}: {w}")
     print("Verdict:", f"FAIL, {bad}" if bad else "pass")

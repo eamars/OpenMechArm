@@ -148,7 +148,7 @@ def check(bom):
                 if not any(s.startswith(n) for s in shapes):
                     bad.append(f"{r['sku']}: nothing is drawn as '{n}'")
     files = {p.relative_to(REPO / "CAD").as_posix() for p in (REPO / "CAD").rglob("*.step")}
-    bad += [f"CAD/{f} is drawn and has no line" for f in sorted(files - parts) if not f.startswith(("bought/", "skin/"))]        # the skin is not settled yet
+    bad += [f"CAD/{f} is drawn and has no line" for f in sorted(files - parts) if not f.startswith("bought/")]
     bad += [f"'{s}' is drawn and has no line" for s in sorted(shapes) if not s.startswith((*heads, "wires, "))]
     return bad
 

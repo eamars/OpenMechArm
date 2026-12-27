@@ -1,123 +1,164 @@
 # The printed skin's pieces, for the simulator. Drawn by skin_fusion.py, which also writes the STEP files beside this one.
 # name = its name in Fusion. on = the joint whose output carries it, "bench" for what stands still.
 # The simulator shows them and weighs them, and leaves them out of touching: sim/model.py, "skin".
+# screws = the M3 x 10 whose heads lie on it. inserts = the threaded inserts melted into it, for other pieces' screws. try_skin.py counts both on the drawing.
 
 [[piece]]
 name = "skin, upper arm, band, shoulder end"
 step = "skin/upper-arm-band-shoulder"
 on = "J2"
 colour = "white"
+screws = 0
+inserts = 0
 
 [[piece]]
 name = "skin, upper arm, band, elbow end"
 step = "skin/upper-arm-band-elbow"
 on = "J2"
 colour = "white"
+screws = 0
+inserts = 0
 
 [[piece]]
 name = "skin, upper arm, cap"
 step = "skin/upper-arm-cap"
 on = "J2"
 colour = "white"
+screws = 3
+inserts = 0
 
 [[piece]]
 name = "skin, upper arm, body"
 step = "skin/upper-arm-body"
 on = "J2"
 colour = "white"
+screws = 4
+inserts = 0
 
 [[piece]]
 name = "skin, upper arm, drum"
 step = "skin/upper-arm-drum"
 on = "J2"
 colour = "white"
+screws = 4
+inserts = 0
 
 [[piece]]
 name = "skin, upper arm, frame, shoulder end"
 step = "skin/upper-arm-frame-shoulder"
 on = "J2"
 colour = "black"
+screws = 7
+inserts = 2
 
 [[piece]]
 name = "skin, upper arm, frame, elbow end"
 step = "skin/upper-arm-frame-elbow"
 on = "J2"
 colour = "black"
+screws = 9
+inserts = 2
 
 [[piece]]
 name = "skin, forearm, front"
 step = "skin/forearm-front"
 on = "J3"
 colour = "white"
+screws = 4
+inserts = 0
 
 [[piece]]
 name = "skin, forearm, back"
 step = "skin/forearm-back"
 on = "J3"
 colour = "white"
+screws = 4
+inserts = 0
 
 [[piece]]
 name = "skin, forearm, rim, upper"
 step = "skin/forearm-rim-upper"
 on = "J3"
 colour = "white"
+screws = 2
+inserts = 1
 
 [[piece]]
 name = "skin, forearm, rim, lower"
 step = "skin/forearm-rim-lower"
 on = "J3"
 colour = "white"
+screws = 2
+inserts = 1
 
 [[piece]]
 name = "skin, forearm, frame, upper"
 step = "skin/forearm-frame-upper"
 on = "J3"
 colour = "black"
+screws = 2
+inserts = 5
 
 [[piece]]
 name = "skin, forearm, frame, lower"
 step = "skin/forearm-frame-lower"
 on = "J3"
 colour = "black"
+screws = 1
+inserts = 5
 
 [[piece]]
 name = "skin, wrist 1, body"
 step = "skin/wrist-1-body"
 on = "J4"
 colour = "white"
+screws = 2
+inserts = 4
 
 [[piece]]
 name = "skin, wrist 1, cap"
 step = "skin/wrist-1-cap"
 on = "J4"
 colour = "white"
+screws = 4
+inserts = 0
 
 [[piece]]
 name = "skin, wrist 1, seam"
 step = "skin/wrist-1-seam"
 on = "J4"
 colour = "black"
+screws = 0
+inserts = 0
 
 [[piece]]
 name = "skin, wrist 2, shell"
 step = "skin/wrist-2-shell"
 on = "J5"
 colour = "white"
+screws = 2
+inserts = 0
 
 [[piece]]
 name = "skin, shoulder, body"
 step = "skin/shoulder-body"
 on = "J1"
 colour = "white"
+screws = 3
+inserts = 0
 
 [[piece]]
 name = "skin, base, front"
 step = "skin/base-front"
 on = "bench"
 colour = "white"
+screws = 4
+inserts = 4
 
 [[piece]]
 name = "skin, base, back"
 step = "skin/base-back"
 on = "bench"
 colour = "white"
+screws = 4
+inserts = 0

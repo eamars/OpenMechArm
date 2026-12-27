@@ -11,7 +11,8 @@ outline of the thing it holds, and most of those things are only outlines yet: t
 the sunk head of a printed holder UNDER_HEAD of plastic is taken, under an earth lug's screw the lug.
 A tool's holder has the same screws each time (CAD/rack/rack_fusion.py), and one stands on the bench for every tool of sim/apps/tool_change.toml. The touch
 probe's stands on the base plate.
-write_steps.py draws every screw of the arm from here. How many to buy is in BOM.csv; arm/bom.py checks it against this count.
+The printed skin's are counted on its pieces (skin/pieces.toml, skin/seats.toml) and held against the drawing by skin/try_skin.py.
+write_steps.py draws every screw of the arm from here, but not the skin's. How many to buy is in BOM.csv; arm/bom.py checks it against this count.
 """
 
 from __future__ import annotations
@@ -116,6 +117,12 @@ def listed():
     for size, long, each, what, things in OTHERS:
         for thing in things:
             yield size, long, "cap", "any", each, what, thing
+    skin = Path(__file__).resolve().parent / "skin"
+    for p in tomllib.loads((skin / "pieces.toml").read_text(encoding="utf-8"))["piece"]:
+        if p["screws"]:
+            yield "M3", 10, "cap", "any", p["screws"], "the printed skin", p["name"]
+    for s in tomllib.loads((skin / "seats.toml").read_text(encoding="utf-8"))["seat"]:
+        yield ("M3", 6, "cap", "any", 1, "light pieces into the skin", s["name"]) if s["of"] == "light" else ("M3", 10, "cap", "any", 2, "the shoulder's fan into the skin", s["name"])
     held = defaultdict(int)
     for thing, _, size, sold, head, _, _, _, _, first in mount_screws():
         held[size, sold, head, thing.split(",")[0] + (" (first value)" if first else ""), thing] += 1
@@ -125,7 +132,7 @@ def listed():
 
 def kits():
     """One bag for each step that takes screws: [(the step's number, what is done, {(size, length, head, class): how many})]; and what is in no bag, or in two."""
-    every, known = list(listed()), list(fit.everything()[0])
+    every, known = list(listed()), [*fit.everything()[0], *order.skin()]
     out, bags = [], defaultdict(int)
     for i, step in enumerate(order.steps(), 1):
         bag, now = defaultdict(int), {*step.get("screws", []), *order._names(step, known)}
