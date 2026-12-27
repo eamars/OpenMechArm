@@ -77,8 +77,24 @@
 <text x="1130" y="236" font-size="12" fill="#6b7480" text-anchor="middle">heat switches on it</text>
 <text x="1370" y="120" font-size="13" fill="#d1343f" text-anchor="start" font-weight="600">48 V plus</text>
 <text x="1370" y="138" font-size="12" fill="#6b7480" text-anchor="start">trunk to the arm</text>
+<rect x="1286" y="112" width="13" height="191" rx="3" fill="#ffffff" stroke="#4a5563" stroke-width="1.5"/>
+<rect x="1301" y="112" width="13" height="191" rx="3" fill="#dfe4ea" stroke="#4a5563" stroke-width="1.5"/>
+<path d="M1286 130 L1314 130" fill="none" stroke="#d1343f" stroke-width="5"/>
+<path d="M1286 285 L1314 285" fill="none" stroke="#1f2933" stroke-width="5"/>
+<text x="1314" y="82" font-size="13" fill="#1f2933" text-anchor="end" font-weight="600">One 48 V socket</text>
+<text x="1314" y="98" font-size="12" fill="#6b7480" text-anchor="end">and in it the arm's plug</text>
+<rect x="1345" y="158" width="195" height="92" rx="6" fill="#ffffff" stroke="#4a5563" stroke-width="1.5" stroke-dasharray="6 4"/>
+<path d="M1345 204 L1318 204" fill="none" stroke="#4a5563" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1442" y="180" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="600">Bench lead</text>
+<text x="1442" y="199" font-size="12" fill="#6b7480" text-anchor="middle">its plug takes the place</text>
+<text x="1442" y="215" font-size="12" fill="#6b7480" text-anchor="middle">of the arm's. Its safety and earth</text>
+<text x="1442" y="231" font-size="12" fill="#6b7480" text-anchor="middle">wires have their own terminals</text>
 <text x="1370" y="279" font-size="13" fill="#1f2933" text-anchor="start" font-weight="600">48 V return</text>
-<text x="1370" y="297" font-size="12" fill="#6b7480" text-anchor="start">and the earth wire</text>
+<text x="1370" y="297" font-size="12" fill="#6b7480" text-anchor="start">trunk to the arm</text>
+<path d="M1275 326 L1360 326" fill="none" stroke="#2e8b4a" stroke-width="2.5"/>
+<circle cx="1275" cy="326" r="4.5" fill="#1f2933"/>
+<text x="1370" y="324" font-size="13" fill="#2e8b4a" text-anchor="start" font-weight="600">Earth wire</text>
+<text x="1370" y="341" font-size="12" fill="#6b7480" text-anchor="start">to the arm, never unplugged</text>
 <path d="M440 309 L440 333 L466 333" fill="none" stroke="#2866c4" stroke-width="2.5"/>
 <path d="M494 333 L520 333 L520 309" fill="none" stroke="#2866c4" stroke-width="2.5"/>
 <rect x="466" y="328" width="28" height="10" fill="#fff" stroke="none"/>

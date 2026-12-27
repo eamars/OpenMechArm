@@ -11,7 +11,7 @@ The computer, the set of boards, the cameras and where control and power are kep
 
 | Subject | Decision | Why |
 |---|---|---|
-| Order along the line | wall, UPS, main switch, 48 V supply, diode, main fuse, stop contactor, braking module, arm | the circuit is below, each reason in [`safety.md`](safety.md) |
+| Order along the line | wall, UPS, main switch, 48 V supply, diode, main fuse, stop contactor, braking module, plug, arm | the circuit is below, each reason in [`safety.md`](safety.md) |
 | Trunk | one 48 V pair, 16 AWG, through J1, J2 and J3 to the forearm, with a T at each big joint | in a chain, J2's circuit board would carry everything after it, and EYOU gives no figure for that. EYOU's manual says the same: a tree for big joints, a chain for small ones only |
 | Wrist's 48 V | two pairs from the forearm board, 18 AWG: one to J4, one whole through J4 to J5 and from there on to J6 | a wire that goes on from J4's second plug cannot get back into the clamp behind J4's bore, and one that turns outside it lasts too short. J4's plug also carries only J4's current now |
 | Forearm board | every line is broken here | the wrist's wires wear first. This way they are changed without touching the rest |
@@ -57,6 +57,7 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 | Supply relay K2, Omron G7SA-3A1B | Its contacts are forced to move together, so the one that says "has let go" cannot lie. A common relay may. Gold on its contacts, for the few mA of the supply's input |
 | Stop contactor, Schneider LC1D09BDC | Breaks 20 A at 48 V with one of its three contacts; all three are in a row. The BDC at the end matters: 24 V DC. The figures are those of the LC1D09BD, sold outside China |
 | Braking module, HEXMOVR ABClamp02 | Stands 100 V where the common one stands 60, and the arm can lift the line to 60. Its own 10 Ω resistor is enough for stops from the speeds the controller allows. A second resistor can be added on its terminals |
+| 48 V plug, type XT60 (Amass) | One socket, and a plug on the arm's wires and on the bench lead: only one of the two can have 48 V. Its figures are below |
 | Diode, Mean Well DRDN20-48 | Loses 0.25 V, so it needs no heatsink. Its DC OK contact tells the computer that the supply gives 48 V |
 
 - **Nothing sparks when the arm is switched on.** The contactor closes first, on a dead line. Only then can its own spare contact pull in K2, which tells the supply to run.
@@ -69,13 +70,16 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 - **The emergency stop button is wired in for good.** Only the hold-to-run grip has a plug, and a plug with two bridges takes its place. On one plug, the bridges would switch off the button too.
 - **What one sees with the box shut:** the lamp in the reset, lit while the safety relay lets the arm drive. It hangs on the relay and not on the 48 V: with the 10 A fuse blown it is lit all the same. That the 48 V are really there each joint shows by its own light, on the face with its sockets (EYOU's user manual, page 47).
 - **The supply's small plug (CN50) needs four bridges:** 1-2, 3-4, 5-6 and 7-8. Only 13 and 14 go to K2. The plug it comes with bridges those too, and then the supply always runs.
-- **Eleven terminals lead out of the box, and each gets its own label.** `python arm/cables.py colours` prints them, with the colour of the wire that goes on each and the pin at its other end. The three signals for the control board are the safety relay's contacts 13-14 and 23-24, as printed on it, and "48 V is there". Their wires are as thin as the safety line's, as the board's plug takes nothing thicker, and leave the box together with the arm's.
+- **The arm's 48 V go through a plug inside the box, and there is one socket for it.** The bench lead, which feeds single joints while the arm is built or mended, ends in the same plug. So the arm and the lead never have 48 V at once. Otherwise, with the wrist on the bench, the trunk's two loose lugs at the forearm would be live as well.
+  The arm's wires stay on their terminals: from the two with the 48 V a short pair of wires leads to the arm's plug. The lead's four safety wires and its earth have terminals of their own, each joined to the arm's of the same name. That the safety line then feeds both does no harm, as the arm has no 48 V. The socket is the half with the sleeves, so nothing bare is live. The plug is moved with the main switch off.
+- **What that plug carries:** 30 A by its maker, 20 A with wires of 16 AWG as here, 40 A for a minute ([sheet](https://electrokit.com/upload/quick/cc/af/7822_410235149en-tds.pdf)). The arm takes 5.6 A holding still with a tool at 200 W, and 8.7 A for a second at most. The 10 A fuse may let 13.5 A through for half an hour, and in a short 19.6 A for a minute and a half at worst. The joints' own type, XT30, is listed at 15 A, less than that short.
+- **Eleven terminals lead to the arm and the control board, five more to the bench lead, and each gets its own label.** `python arm/cables.py colours` prints them, with the colour of the wire that goes on each and the pin at its other end. The three signals for the control board are the safety relay's contacts 13-14 and 23-24, as printed on it, and "48 V is there". Their wires are as thin as the safety line's, as the board's plug takes nothing thicker, and leave the box together with the arm's.
 - **The way from the box to the arm is under the bench's top** and up through a hole of Ø30 behind the base plate. Nothing else goes through that hole: the computer's cables go over the bench's rear edge. The gland is in the box's side, high up and next to the terminals, as the mounting plate stands before the rear wall. The wires are cut for 1.8 m: 1.4 to the gland, the rest for the frame's beams and inside the box.
 - **Everything from the box to the base plate runs in one woven sleeve, through one gland:** the trunk, the earth, the safety line and the three signals, twelve wires, about 7 mm with the sleeve. The sleeve keeps them together and takes the rubbing; the gland (M16) grips it with the wires inside. Behind the gland each thin wire keeps a small loop, so that no pull reaches its terminal. At the base plate's edge the sleeve ends, and the printed clamp there grips the wires bare: it takes the pull at the bench's side, for the plug at the control board too. The box's earth alone runs beside the clamp, straight to its lug, with a small bow before it. The sleeve does not stop a hard blow, but the emergency stop works all the same, as its contacts are in the box and cut the 48 V there.
 
 ### What its terminals have to show
 
-Before any cable of the arm, or the bench lead, goes on. The stop button and the grip are connected, the meter's black tip is on "48 V, return". **Five terminals are one point, 0 V in every state:** the 48 V return, the earth, the returns of both safety lines and that of the signals.
+Before any cable of the arm, or the bench lead, goes on. The arm's 48 V plug is in its socket, the stop button and the grip are connected, the meter's black tip is on "48 V, return". **Five terminals are one point, 0 V in every state:** the 48 V return, the earth, the returns of both safety lines and that of the signals.
 
 First with the main switch off, on ohms:
 
@@ -100,6 +104,7 @@ Then on volts, in this order:
 
 - **The button is pressed once for each column,** as only half a second lies between its two rows and there is one meter: the red tip on that column's terminal first, then the button; then let go, reset, and the next. The meter cannot time the half second. It shows what counts: the contacts fall with the button, the safety lines and the 48 V a moment after it. The same with the grip.
 - **Once, to see that the safety relay finds a crushed cable of the button:** the main switch off, a piece of wire across one of the button's two contacts, at its terminals in the box; the main switch on, reset, the lamp is lit. The button pressed: the lamp goes out. The button let go and reset pressed: the lamp has to stay dark. Then the main switch off, the wire away, and the button and reset once more: it lights again.
+- **The bench lead's five terminals show what the arm's of the same name show.**
 - **Any other value: the main switch off, the lead out of the box, and no cable of the arm before it is found.**
 - **The safety lines read a little less than the contacts,** because of the diode in each. With the arm on it is about 0.8 V.
 - **"48 V is there" speaks of the supply,** not of the terminal: when it is off, the terminal may still be falling.
