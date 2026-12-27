@@ -70,7 +70,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `sim/turns.py` | how far each joint turns in each job, to and fro: what its wires have to stand |
 | `CAD/posts.py` | what keeps the round posts from turning along with their screws, and whether it holds when a glued screw is undone |
 | `CAD/camera_yoke.py` | how slowly the shoulder's cameras shake on their yoke, and how hard a hand may push at one before it moves |
-| `film/zeroing.py` | the pictures of [`docs/zeroing.md`](docs/zeroing.md): how the arm stands for each joint's zero pin, and where the pin goes in |
+| `film/zeroing.py`, `film/zeroing_film.py` | the pictures of [`docs/zeroing.md`](docs/zeroing.md): how the arm stands for each joint's zero pin, and where the pin goes in. And its film |
 | `CAD/ways_out.py` | what has to come off first to take one part out of the finished arm, with screws and cables: [the page on repair](docs/developments_plans/ADR-009-repair/README.md) |
 | `CAD/part_pictures.py` | the pictures of round posts, camera yoke and lock switch in [`docs/`](docs/), drawn from the parts |
 | `CAD/lock_contacts.py` | every place where two parts of the tool lock touch: what presses there, what it stands, and how it wears over 20,000 changes. `CAD/lock_picture.py` draws where each is |
