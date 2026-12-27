@@ -52,6 +52,30 @@ The demo print is a pipe that bends from upright to level (owner, 2026-12-27). T
 | **The pipe** | 1. Ø40 with a bend of 45 mm. 2. Smaller, down to Ø30 with 30 mm: it goes as well, but shows less | **1.** Its end's lower edge then hangs 35 mm over the plate, and it is 75 mm high in all |
 | **Which head first** | the Orbiter or the Rapido | **The Orbiter** is rehearsed and filmed: its maker gives a 3D model, and there is no second machine for the filament. The Rapido's printed plate is drawn in the same round, to show that the one wedge takes both |
 
+### The filament sensor: it comes in by the plug that is there
+
+(Electronics.) The Orbiter has a switch that feels the filament, on a small board inside it. That board fits ours, and no part of ours has to move.
+
+- **What it is:** a switch behind an open output with 22 kΩ up to its own supply, by the maker's [circuit of the v3.0](https://github.com/LorinczElectronics/Smart-Orbiter-SO3/blob/718cb277c9c5e609928fa1459d07fe4538af0b1d/Integrated%20Board/SO3%20schematic.pdf). It is meant for 5 V. Its logic part works from 1.65 V on, so on our 3.3 V it gives 3.3 V, as our board needs. Its coloured light may stay dark then.
+- **The three empty pins of J4 are just enough:** 5 zero, 6 the switch, 7 3.3 V. Whatever neighbours touch, nothing is lost: 4 on 5 lets the cooling fan run, 7 on 8 reads as "no sensor" and stops the heater.
+- **What changes on the board:** one track of about 25 mm to a free input of the measuring part, taken off zero there, and two resistors of kinds that are on the board already. With the plug out it reads "no filament". The button for taking the filament out is not read; the arm does that by command.
+- **What it costs:** no money. A second look at the changed copper by somebody who did not draw it, and a new STEP file. After the board is ordered it would cost a new board.
+
+**Recommended: put it in now,** while nothing is ordered. The first print can do without it: then the three pins stay empty, as today. For the v3.5 its maker gives no list of pins, so the wires are measured on the part itself before the cable is made.
+
+### The Rapido's extruder on the mast: where its driver sits
+
+(Electronics.) The motor stands on the mast, about 1 m of tube away from the tool. The driver is on the hotend's board, on the tool.
+
+| | What it takes | What speaks against it |
+|---|---|---|
+| **1. The motor's four wires along the tube, to the tool** (recommended) | about 1.5 m of four soft wires, in a sleeve with the tube. No board, no new program. They cost the motor nothing: about 0.25 Ω for each of its coils, and their weight is some 15 g, half of it on the tool | they move with the tube, and the driver may die if one of them breaks while the motor runs. So they are of the fine-stranded kind, held at both ends, with no plug on the way; the only one is at the board, and it is pulled with the 24 V off |
+| **2. A driver of its own at the mast** | a second hotend board, of which only the motor's part is used; 24 V and CAN there, which neither has today: a supply, and about 3 m of cable from the base; a cover | the filament then comes from another board than the heat. That it never pushes cold, and stops when the tool stops, has to pass over two lines, where today one board sees to it by itself. It saves four wires in a tube that is there anyway |
+
+**The tool is tied to the mast by its tube in both cases,** also in its holder. So the wires take away nothing that way 2 would keep.
+
+Closed when the Rapido's round begins and its motor is chosen: ours gives 0.69 A for good, enough for the LGX Lite and the Orbiters.
+
 ## The options
 
 Figures are the makers' own unless marked (r): then they come from a shop or a forum.
