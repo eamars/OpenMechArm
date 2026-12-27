@@ -95,7 +95,7 @@ def places(names, side):
 def spot(thing, place):
     """Where a socket is on the arm, and on which link: (point, link); None if it is not drawn."""
     middle = lambda s: (np.array(s["at"] if "at" in s else np.mean(s["ends"], axis=0), float), s["on"])
-    shapes, own = outlines(), owner(thing)
+    shapes, own = outlines(), data("cables")["thing"].get(thing, {}).get("at", {}).get(place) or owner(thing)
     if re.fullmatch(r"J\d", thing):
         kind, number = place.split()
         plug = next((p for p in ([f"{thing} plug, cap"] if (kind, number) == ("power", "2") else []) + [f"{thing} plug, {kind}" + (" 2" if number == "2" else "")] if p in shapes), None)
@@ -139,7 +139,7 @@ def words(names, side):
         return "its plug behind the base", ""
     if " camera" in thing:
         return "the camera", ""
-    if thing.startswith("sensors and fan, "):
+    if thing.startswith("sensors"):
         return "the two temperature sensors", ""
     return (thing if "'s " in thing else f"the {thing}"), ""
 
