@@ -166,6 +166,11 @@ def another(name):
                    for what, angle, along, low, high, r in rods)
 
 
+def belongs(model, body, tool):
+    """Whether this body is the tool or hangs on it. By the tree and not by its name: a part drawn anew would else keep its weight while the rest of its tool has none."""
+    return model.body(int(model.body_rootid[body])).name == tool
+
+
 def drawn(name, off, turned, empty, full=False, chip=None, beside=()):
     """The arm with this tool and the holders, as a MuJoCo model with the mount's balls, pins and lock. beside = more tools, in their own holders, which stand as drawn."""
     tools = (name, *beside)
@@ -206,15 +211,16 @@ def drawn(name, off, turned, empty, full=False, chip=None, beside=()):
     model = spec.compile()
     for b in range(model.nbody):
         its = model.body(b).name
-        if its in {part for tool in tools for part in (tool, f"{tool}, foot", f"{tool}, itself")}:
-            model.body_gravcomp[b] = float(empty and its.startswith(name))      # it has its weight here
+        for tool in tools:
+            if belongs(model, b, tool):
+                model.body_gravcomp[b] = float(empty and tool == name)      # it has its weight here
         if its == f"holder, {name}":
             turn = math.radians(turned)
             model.body_pos[b] += np.array(off) / 1000
             mujoco.mju_mulQuat(model.body_quat[b], np.array([math.cos(turn / 2), 0, 0, math.sin(turn / 2)]), model.body_quat[b].copy())
     for g in range(model.ngeom):
         its = model.body(model.geom_bodyid[g]).name
-        if empty and its.startswith(name):
+        if empty and belongs(model, model.geom_bodyid[g], name):
             model.geom_contype[g] = model.geom_conaffinity[g] = 0           # it is not there
         if model.geom(g).name.startswith((*(f"holder, {tool}" for tool in tools), "lock ring")) or its.startswith(tools):
             model.geom_solref[g], model.geom_solimp[g], model.geom_friction[g, 0], model.geom_priority[g] = STIFF, HARD, SLIDES, 1
@@ -282,10 +288,10 @@ class AtHolder:
         awake = {self.name} if far[self.name] < NEARS else set()
         for tool in self.awake ^ awake:
             for g in range(m.ngeom):
-                if m.body(m.geom_bodyid[g]).name.startswith(tool):
+                if belongs(m, m.geom_bodyid[g], tool):
                     m.geom_contype[g], m.geom_conaffinity[g] = (its[g] * (tool in awake) for its in self.touch)
             for b in range(m.nbody):
-                if m.body(b).name in (tool, f"{tool}, foot", f"{tool}, itself"):
+                if belongs(m, b, tool):
                     m.body_gravcomp[b] = float(tool not in awake)
             at = m.jnt_dofadr[m.joint(tool).id]
             d.qvel[at:at + 6] = 0
