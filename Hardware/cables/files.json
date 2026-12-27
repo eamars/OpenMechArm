@@ -34,5 +34,21 @@
 "tool-flange": [
 "60fd675843a1c726",
 "ddff2fe0f5f6cbd2"
+],
+"base-skin": [
+"a1de9af07dfe92cb",
+"f529c1c0bd04d85b"
+],
+"shoulder-bracket-skin": [
+"508b8bbebc858cfd",
+"a8e5648cf67b2409"
+],
+"upper-arm-skin": [
+"303c9f82a925325a",
+"ad02b9c49c8735eb"
+],
+"forearm-skin": [
+"a0cd019976cc0829",
+"38b6da8e2b05ef46"
 ]
 }

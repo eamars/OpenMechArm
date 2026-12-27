@@ -25,6 +25,7 @@ KINDS, BENDS, LINES = wiring.load()["kind"], {n: (b["asks"], b["least"]) for n, 
 SHAPES = H.outlines()
 WIRES = {n: s for n, s in SHAPES.items() if solids.bought_items.is_wire(n)}
 HOLDS, CHANNEL = {n: np.array(SHAPES[n]["at"], float) for pair in wiring.load()["bore"].values() for n in pair if "at" in SHAPES[n]}, 8.0      # the holds beside the joints' bores; a way that comes so near to the middle of one, mm, goes through it
+LOOPS = tomllib.loads((HERE / "spare.toml").read_text(encoding="utf-8"))        # {cable: mm, at, out, legs}
 SWITCH = "lock ring's switch"
 SET = 1.5                                # mm by which the lock switch may be moved as it is set: its two wires have that much more, and no more
 LEGS = {f"legs.{k + 1}": SHAPES["lock switch"]["legs"][leg] for k, leg in enumerate(next(s for s in cables.load()["socket"] if s["name"] == "lock switch")["labels"])}
@@ -99,6 +100,9 @@ def ways(n):
     """A cable's way as the manual has it, on to where its wires end at a camera; and the lock switch's two wires, which the manual does not draw."""
     c = H.harness()[n]
     if c["ends"][1] == SWITCH: return [[(H.spot(c["ends"][0], hole)[0], "J6", False), (LEGS[leg], "J6", False)] for hole, leg in c["wires"]]
+    run = H.order._order().get("runs", {}).get(n)
+    if isinstance(run, str) and "own wires" in c.get("is", "") and all(e in SHAPES for e in c["ends"]):        # a bought thing's own wires to a plug close by: the whole of what is drawn for them
+        s = WIRES[run]; return [[(np.array(p, float), s["on"], False) for p in (SHAPES[c["ends"][0]]["at"], *s["points"], SHAPES[c["ends"][1]]["at"])]]
     return [to_the_camera([(np.array(p, float), on, many) for p, on, many in w], n, c["ends"][1]) for w in H.route(n)]
 
 
@@ -142,6 +146,16 @@ def ropes():
     return out
 
 
+def loop(P, spare):
+    """The way with its length to spare in it: at the point of the way nearest to `at` it goes out, `out`, and comes back."""
+    at, out = np.array(spare["at"], float), unit(np.array(spare["out"], float)); best = None
+    for i, (a, b) in enumerate(zip(P, P[1:])):
+        f = float(np.clip((at - a) @ (b - a) / max((b - a) @ (b - a), 1e-9), 0, 1)); d = np.linalg.norm(a + f * (b - a) - at)
+        if best is None or d < best[0]: best = d, i, a + f * (b - a), unit(b - a)
+    _, i, c, along = best; w, h = along * spare.get("legs", 10.0) / 2, out * spare["mm"] / 2
+    return [*P[:i + 1], c - w, c - w + h, c + w + h, c + w, *P[i + 1:]]
+
+
 def begin(s):
     """The corners from pin to pin, and at each end how long the wire is held straight."""
     P = [p for p, *_ in s["way"]]; s["held"], s["lug"] = [0.0, 0.0], [False, False]
@@ -162,6 +176,7 @@ def begin(s):
         Q = P if side == 0 else P[::-1]
         while len(Q) > 4 and np.linalg.norm(Q[2] - Q[1]) < 30 and unit(Q[2] - Q[3]) @ unit(Q[1] - Q[2]) < -.1: del Q[2]
         P = Q if side == 0 else Q[::-1]
+    if s["cable"] in LOOPS: P = loop(P, LOOPS[s["cable"]])
     s["corners"] = np.array(P); s["drawn"] = s["corners"].round(1).tolist(); s["cut"] = H.harness()[s["cable"]]["mm"]
 
 
@@ -342,7 +357,7 @@ def mesh(shape, fine):
 
 def _sources():
     """A sum over every file that the parts and the drawn ways come from, and more than those: all of CAD/ and arm/, our own boards, and this script."""
-    files = [Path(__file__), *(f for d in ("CAD", "arm", "Hardware/boards") for f in sorted((REPO / d).rglob("*")) if f.suffix in (".step", ".toml", ".py", ".json", ".kicad_pcb"))]; s = hashlib.sha256()
+    files = [Path(__file__), HERE / "spare.toml", *(f for d in ("CAD", "arm", "Hardware/boards") for f in sorted((REPO / d).rglob("*")) if f.suffix in (".step", ".toml", ".py", ".json", ".kicad_pcb"))]; s = hashlib.sha256()
     for f in files: s.update(f.relative_to(REPO).as_posix().encode()); s.update(f.read_bytes())
     return s.hexdigest()
 
@@ -757,6 +772,7 @@ def changed(wires):
 def to_cut(s, long):
     """mm that this rope's wires are cut to when it is drawn so long: a wire that is twisted goes round, then come its two ends, and what lies between the edge of the picture and the power box."""
     text = wiring.load(); loose = lambda e, held: held < 0 or any(k in e for k in ("camera", "contact block", "converter"))
+    if "ready-made" in H.harness()[s["cable"]].get("is", ""): return long + 2.0         # bought with its plugs on
     ends = sum(text["tails"] if loose(e, h) else text["spare"] for e, h in zip(s["ends"], s["held"]))
     return (long + (wiring.BENCH_TAIL - H.OUTSIDE if s["ends"][0] == "power box" else 0.0)) * math.hypot(1, math.pi * s["wire"] * s["turns"] / 100) + ends
 

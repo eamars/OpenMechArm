@@ -1,0 +1,8 @@
+# Length to spare, laid as a bow beside a plug: {cable: mm more than the way it lies, going out from that way near `at` towards `out` and back}. `legs`: mm between the bow's two legs, 10 where none are given.
+#
+# The first cable of each piece of the skin has to reach its board while the piece is held beside the arm; reach.py says how much is missing.
+
+"lights, base, to the first" = { mm = 36.0, at = [75.4, 33.4, 35.1], out = [0.0, 0.0, 1.0] }
+"lights, shoulder, to the first" = { mm = 46.0, at = [32.2, -61.0, 144.4], out = [-0.24, -0.37, 0.9], legs = 8.0 }
+"lights, upper arm, to the first" = { mm = 56.0, at = [179.1, 109.2, 196.8], out = [-0.91, 0.37, -0.2] }
+"lights, forearm, to the first" = { mm = 54.0, at = [316.2, -36.0, 175.0], out = [-1.0, 0.0, 0.0] }

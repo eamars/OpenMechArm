@@ -1,6 +1,6 @@
 # The arm's cables, as they lie
 
-Every cable of [`arm/cables.toml`](../../arm/cables.toml) that has a drawn way is a solid here: one STEP file for each section of the arm, two where it has more than 24 wires (`base-more`, `forearm-more`), each wire with its cable's name and in the colour the assembly manual has for it. The sections meet in the middle of the joints' bores, so each file turns with its section.
+Every cable of [`arm/cables.toml`](../../arm/cables.toml) that has a drawn way is a solid here: one STEP file for each section of the arm, two where it has more than 24 wires (`base-more`, `forearm-more`), and one more for what lies in the printed skin and comes off with it (`base-skin`, `shoulder-bracket-skin`, `upper-arm-skin`, `forearm-skin`); each wire with its cable's name and in the colour the assembly manual has for it. The sections meet in the middle of the joints' bores, so each file turns with its section.
 
 | File | What |
 |---|---|
@@ -9,6 +9,8 @@ Every cable of [`arm/cables.toml`](../../arm/cables.toml) that has a drawn way i
 | `draw.py` | makes the STEP files from `laid.json`, those whose wires have changed |
 | `files.json` | which wires each STEP file was made of |
 | `turn.py` | what comes near a wire while a joint turns; part of `check.py` |
+| `spare.toml` | the length to spare that is laid as a bow beside a plug: how much, and where |
+| `reach.py` | whether each wire of the skin can be plugged in while its piece is held beside the arm; part of `check.py` |
 | `check.py` | checks the laid cables against the arm as it is drawn today. Two and a half minutes, one when nothing on the arm has changed since the last time |
 | `picture.py` | pictures out of the STEP files. A bend that is too tight has a black ring |
 
@@ -36,6 +38,8 @@ Each wire is a rope between its two pins. It leaves a plug straight, a lug along
 
 It is 3 % and 5 mm longer than its taut way. The lock switch's two wires are only a few millimetres long and get 1.5 mm. A wire that would still bend too tightly gets more, and afterwards as much of that is taken back as its bends allow, so no loop is larger than it has to be. The slack is drawn where it lies: in the loops, as a wire lies straight where its way is straight. The length to cut is the drawn length, 1 % more for a twisted pair, the two ends (`spare` and `tails` in [`arm/wiring.toml`](../../arm/wiring.toml)), and up to the next 10 mm. `arm/wiring.py list` and the parts list take it from here.
 
+**A piece of the skin is plugged in before it is screwed on.** Whoever holds it beside the arm, as far off as its step in the [assembly manual](../../docs/manual/94-the-skin.md) says, has to get its plug into the board. So the cable from the board to the first light of each piece is 36 to 56 mm longer than the way it lies, and the rest lies as a bow inside the skin, beside the board's plug. The check fails for one that would not reach.
+
 ## How tightly it may bend
 
 The figures are the radius of the wire's middle line in times its own thickness. They stand in `arm/wiring.toml`, under `bend`.
@@ -48,7 +52,7 @@ The figures are the radius of the wire's middle line in times its own thickness.
 
 **Only the cameras' own USB cables are held to a maker's figure.** The silicone and Teflon wires are held to the least alone: 3 times is the limit below which no harness may go, not good practice. `lay.py` aims for the maker's figure and gives way where there is no room, mostly within 60 mm of a wire's end; `check.py` prints how much of each wire lies tighter than its maker asks. It is almost a quarter of the silicone wire's length.
 
-**Where a looser bend can be made by hand.** Of the 31.7 m, 2.7 m lie tighter than their maker asks, most of it within 30 mm of a wire's end.
+**Where a looser bend can be made by hand.** Of the 31.7 m in the arm's strands, 2.7 m lie tighter than their maker asks, most of it within 30 mm of a wire's end.
 
 | What stands beside the bend | Length | Looser by hand? |
 |---|---|---|
@@ -62,5 +66,5 @@ The least for single wires is that of NASA-STD-8739.4A, table 7-1, for a harness
 
 ## What is not here
 
-- **Cables without a drawn way:** lights, sensors and fans, the tools, the computer's side, and the bench leads.
+- **Cables without a drawn way:** sensors and fans, the tools, the computer's side, and the bench leads.
 - **Lugs and crimps are not drawn,** and a twisted pair is one round.
