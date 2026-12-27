@@ -116,6 +116,10 @@ up = "+z"
 name = "gripper jaw"
 up = "-x"
 
+[hotend-wedge]
+name = "hotend wedge"
+up = "+z"
+
 # The skin's pieces, in the arm's own frame. Which way each lies: docs/skin.md, "Printed", and its line in BOM.csv
 
 [skin-upper-arm-band-shoulder-end]

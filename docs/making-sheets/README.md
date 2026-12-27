@@ -66,6 +66,7 @@ The pages are written by [`CAD/sheet.py`](../../CAD/sheet.py) from the drawn par
 | <img src="gripper-body-on-the-bed.png" alt="on the bed" width="140"> | [Gripper body](gripper-body.md) | on the gripper motor's front | 46 mm | none | passes, with notes |
 | <img src="gripper-pinion-on-the-bed.png" alt="on the bed" width="140"> | [Gripper pinion](gripper-pinion.md) | on the gripper motor's output | 9.6 mm | none | passes, with notes |
 | <img src="gripper-jaw-on-the-bed.png" alt="on the bed" width="140"> | [Gripper jaw](gripper-jaw.md) | one on each carriage | 38 mm | 333 mm² | passes, with notes |
+| <img src="hotend-wedge-on-the-bed.png" alt="on the bed" width="140"> | [Hotend wedge](hotend-wedge.md) | on the hotend's tool plate, four M3 x 10 through the plate's back into lock nuts | 31 mm | none | passes |
 
 ## The printed skin
 
@@ -98,4 +99,3 @@ Still being worked on, so a piece may change: each page is of the piece as drawn
 ## Without a page so far
 
 - **Clip for two lever terminals:** only an outline so far.
-- **Hotend tool's wedge, leans the printhead by 25 degrees:** not for the first arm.

@@ -284,6 +284,18 @@
   ],
   "of": "e1d1b05324e4a490c741de5cc745fb06"
  },
+ "hotend-wedge": {
+  "name": "hotend wedge",
+  "row": [
+   "<img src=\"hotend-wedge-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Hotend wedge](hotend-wedge.md)",
+   "on the hotend's tool plate, four M3 x 10 through the plate's back into lock nuts",
+   "31 mm",
+   "none",
+   "passes"
+  ],
+  "of": "dc9db26b40050df94d3a0013e3cb5024"
+ },
  "lock-ring": {
   "name": "lock ring",
   "row": [
