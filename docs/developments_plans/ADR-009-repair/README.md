@@ -119,11 +119,7 @@ The spring pins press the board onto its ledge, so nothing pulls at it but its o
 |---|---|---|
 | **As drawn** | the shell over J6, 2 screws; the two ties behind J6; 2 screws. The wires then come 25 mm forward, the block stands up like a lid, and they are moved one by one to the new one, from the front, with the arm standing | nothing. Good for once in some years |
 | Small pins that last as long as the large ones | the same, but hardly ever for the springs' sake | the board drawn anew; "tool present" has 0.06 mm to spare at the bad end of all tolerances, 0.08 as drawn |
-<<<<<<< Updated upstream
-| A plug, or a block in two halves | 2 screws | the flange 3 to 4 mm thicker, or a plug of 40 x 17 x 11 mm behind J6, where wrist bracket 2 is |
-=======
 | A plug, or a block in two halves | 2 screws | 3 to 4 mm more under the block, or a plug of 40 x 17 x 11 mm behind J6, where wrist bracket 2 is |
->>>>>>> Stashed changes
 
 **No room is kept for a plug, but 3 mm can be had later from the same flange.** The wires take 4.4 of the 5 mm under the block. Below lies only the bay's floor, a disc of Ø33 and 3 mm, well inside J6's screws. Bored out, one clamping on any mill, it makes 8 mm of the 5, without a ring behind the flange or a thicker one. For strength it is not needed: x10.0 without it, x10.2 with it, at the most J6's bearing takes. What it does is centre the flange on J6; without it that takes a turned disc of Ø33 round the centring plug. Whether 3 mm do for a block in two halves is electronics' to say when it is wanted.
 
