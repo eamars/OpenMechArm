@@ -139,7 +139,7 @@ The wrist comes off whole by six screws, and was built on the bench to begin wit
 | J4 within about 45° of its zero | all six, but for J5 at its very end |
 | J4 further round | one to four: wrist bracket 1 stands in front of the rest |
 
-In the last case the forearm comes off at the elbow and goes to the bench with the wrist on it: J3's 16 screws, under the forearm board and the converter. So no metal is changed for it. Reckoned at 72 poses with bare keys, without the hand that holds them; making found the same for J5. Putting the wrist back asks for its torque, and a torque driver wants J5 turned aside. So J5 is mended first.
+In the last case wrist bracket 1 comes off first, on the arm, with all that is beyond it: ten screws, reached at every angle of J4 as long as J5 is within 60° of its zero (making). So no metal is changed for it. Reckoned at 72 poses with bare keys, without the hand that holds them; making found the same for J5. Putting the wrist back asks for its torque, and a torque driver wants J5 turned aside. So J5 is mended first.
 
 ### What does not pay
 
