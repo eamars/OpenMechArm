@@ -23,10 +23,10 @@ A new joint shows any angle. It is told its zero as soon as the part on its outp
 
 | Joint | When | In the assembly manual |
 |---|---|---|
-| all | first power, alone on the bench | [step 3](manual/01-before-the-arm.md#step-3) |
-| J1, J2 | the shoulder bracket is on; the upper arm is on | [the shoulder and the upper arm](manual/29-the-shoulder-and-the-upper-arm.md) |
-| J3 | the forearm is on | [the elbow and the forearm](manual/43-the-elbow-and-the-forearm.md) |
-| J4, J5, J6 | each wrist part is on | [the wrist](manual/46-the-wrist.md) |
+| all | first power, alone on the bench | [step 3](manual/before-the-arm.md#step-3) |
+| J1, J2 | the shoulder bracket is on; the upper arm is on | [the shoulder and the upper arm](manual/the-shoulder-and-the-upper-arm.md) |
+| J3 | the forearm is on | [the elbow and the forearm](manual/the-elbow-and-the-forearm.md) |
+| J4, J5, J6 | each wrist part is on | [the wrist](manual/the-wrist.md) |
 
 What is done each time is in the manual's rules, ["At its zero"](manual/rules.md#at-its-zero). In short: turn the joint slowly until the pin goes in without force, brake shut, tell it "this is zero", save, **pin out**, power off and on, and it has to show about 0.
 
@@ -36,7 +36,7 @@ What is done each time is in the manual's rules, ["At its zero"](manual/rules.md
 
 ### 2. All six on the finished arm
 
-**Before it:** steps [84 and 85](manual/82-the-first-power.md) are done, the wires do not pull anywhere, no tool is on the arm.
+**Before it:** steps [86 and 87](manual/the-first-power.md) are done, the wires do not pull anywhere, no tool is on the arm.
 
 **Two people.** One is at the page, holds the grip and presses. The other has the pin. **Nobody is within 1.2 m while the arm moves**, and it goes on by up to 20° when the grip is let go in a move.
 
@@ -83,7 +83,7 @@ For each joint, in the order J2, J1, J3, J4, J5, J6:
 
 **On the arm's page the joints are called** base (J1), shoulder (J2), elbow (J3), forearm (J4), wrist (J5) and tool (J6).
 
-**It is done** when the page shows "The arm stands where it says". Then each joint is turned slowly from limit to limit once, as [step 87](manual/82-the-first-power.md#step-87) says.
+**It is done** when the page shows "The arm stands where it says". Then each joint is turned slowly from limit to limit once, as [step 89](manual/the-first-power.md#step-89) says.
 
 **Try it without an arm:** `python Software/serve.py --open`, and in the menu at the top choose the arm whose shoulder stands 18° from where it says. The page leads through the same steps for one joint.
 
