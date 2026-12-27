@@ -216,7 +216,9 @@ def described(name):
             part.take(f"{s['what']}, corners", lambda f: f["kind"] == "round" and is_(f["r"], r))
         said["size"][s["what"]] = s
     for a in [*job["ask"], *(s for s in job["size"] if "ask" in s)]:
-        said["ask"][a["what"]] = a["ask"] if a.get("open") else tolerance(job, a["what"], a["ask"], a["row"])
+        said["ask"][a["what"]] = a["ask"]
+        if not a.get("open"):
+            tolerance(job, a["what"], f"Ø{number(a['d'])} {a['ask']}" if "d" in a else a["ask"], a["row"])
         if a.get("open"):
             said["open"].append(a["what"])
     left = [f for i, f in enumerate(part.faces) if i not in part.named]
@@ -410,7 +412,7 @@ def draw(name):
         top, low = y, y + k * part.thick
         if n == 0:
             s.across(x - size["bore"]["d"], x + size["bore"]["d"], low + 8, f"Ø{number(size['bore']['d'], 1)} {ask['bore']}", (low, low), tone("bore"))
-            s.across(x - size["ledge"]["d"], x + size["ledge"]["d"], y - 8, f"Ø{number(size['ledge']['d'], 1)}", (y, y))
+            s.across(x - size["ledge"]["d"], x + size["ledge"]["d"], y - 8, f"Ø{number(size['ledge']['d'], 1)} {ask['ledge']}", (y, y), tone("ledge"))
             s.down(top, y + k * size["slot"]["floor"], x - 2 * 29 - 8, number(size["slot"]["floor"], 1), (x - 2 * 20, x - 2 * 29), left=True)
             s.down(top, low, x + k * wide + 7, number(part.thick, 1), (x + 2 * 39, x + 2 * 39))
             s.down(top, y + k * size["ledge"]["floor"], x + 2 * 15.75 - 9, number(size["ledge"]["floor"], 1), (x + 2 * 15.75, x + 2 * 15.75), left=True)
@@ -449,7 +451,7 @@ def draw(name):
     s.across(*(seat((34 + v, 0))[0] for v in (-4.1, 4.1)), spot[1] - 9, f"Ø{number(8.2, 1)} {ask['hole']}", (spot[1] + 16, spot[1] + 16), tone("hole"))
     s.leader(seat((34 + 2.9, ball["middle"] + 2.9)), (spot[0] + 36, spot[1] + 34), (spot[0] + 46, spot[1] + 34), text=f"cone of {number(ball['cone'], 0)}°")
     s.words(spot[0], spot[1] - 17, "A ball's seat, B, 5:1", 9, across="center", weight="bold")
-    s.words(spot[0] + 38, spot[1] - 2.4, "A", 8, weight="bold")
+    s.words(spot[0] + 48, spot[1] - 4, "from the plane of the places round C1, C2 and C3", 8)
 
     # the whole of it, from the back and a little from below
     eye, right = -part.away * .75 + part.x * .45 - part.y * .5, np.cross(part.y, -part.away * .75 + part.x * .45)

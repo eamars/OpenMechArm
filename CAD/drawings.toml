@@ -13,8 +13,8 @@ middle = 31.5               # everything counts from this bore's middle, and dep
 sections = [["S", 93.0], ["T", 105.0]]      # straight through the middle, at this angle from up, clockwise
 from = "8 mm plate. Its front and its back stay as supplied: not milled, not polished"
 notes = [
-    "Depths count from the back face A, measured right beside each place.",
-    "Seats B: a ball Ø8.00 laid in has its top {ball} below A. That is what counts, whatever the hole and the cone measure.",
+    "Depths count from the back face A, right beside each place, but those of the seats B from the plane through the three places where C's screws stand, the plate lying free.",
+    "Seats B: a ball Ø8.00 laid in has its top {ball} below that plane. That is what counts, whatever the hole and the cone measure.",
     "Threads C: no countersink, only the burr taken off. A shoulder screw stands on the 0.5 mm of flat face left round the thread.",
     "Seats, threads and outline in one clamping, if the shop can. The part is flat, and nothing is cut from its front.",
 ]
@@ -71,13 +71,15 @@ says = "lobe without a hole"
 [[tool-plate.size]]
 what = "bore"
 d = 31.5
-ask = "H7"
-open = true
+ask = "+0.1 / 0"
+row = "The tool plate's other sizes"
 
 [[tool-plate.size]]
 what = "ledge"
 d = 40.0
 floor = 2.0
+ask = "+0.2 / 0"
+row = "The tool plate's other sizes"
 
 [[tool-plate.size]]
 what = "outline"
@@ -102,15 +104,16 @@ row = "A tool's place in its holder"
 
 [[tool-plate.ask]]
 what = "pattern"            # B and C to each other, not from the bore
-ask = "as one"
-open = true
+ask = "as one pattern"
+row = "The tool mount's places"
 
 [[tool-plate.ask]]
 what = "flat"
 ask = "0.1"
-open = true
+row = "The tool plate's other sizes"
 
 [[tool-plate.ask]]
 what = "hole"               # so that the ball always drops in
+d = 8.2
 ask = "+0.1 / 0"
-open = true
+row = "The tool plate's other sizes"
