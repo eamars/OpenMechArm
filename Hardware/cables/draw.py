@@ -14,6 +14,8 @@ BORES = [((j["face"] + j["rear"]) / 2, j["axis"]) for j in lay.solids.joints().v
 
 MOST = 24                               # wires in one file: Fusion takes about 11 s for each, and no call to it may take more than five minutes
 IN_SKIN = ("lights, ", "fan, ")      # cables that lie in the printed skin: files of their own, as they come off with it and come into the model with it
+OPEN = lay.HERE / "open.json"            # the wires that something can touch from outside, for the simulator: [{name, on, thick, points}], in the arm's place at zero
+SEEN, STEPS, OFF = .2, 4.0, 1.0         # from which share of all directions a place on a wire can be seen, past skin and metal; mm from one place to the next; mm that a straight stretch may be beside the wire
 EVERY = (25.0, 15.0)                    # one circle of a wire after so many degrees of bend, or so many mm
 
 
@@ -121,6 +123,29 @@ def files():
     return out
 
 
+def _straight(x):
+    """The fewest of these points between which the line runs straight, to OFF."""
+    a, b = x[0], x[-1]; e = lay.unit(b - a); v = x - a; d = np.linalg.norm(v - np.clip(v @ e, 0, np.linalg.norm(b - a))[:, None] * e, axis=1); k = int(d.argmax())
+    return [a, b] if d[k] <= OFF else _straight(x[:k + 1])[:-1] + _straight(x[k:])
+
+
+def in_the_open():
+    """Every stretch of a laid wire that something can touch from outside. The simulator keeps the arm off these; what lies inside is reached only through skin or metal."""
+    if (skin := str(lay.REPO / "CAD" / "skin")) not in sys.path: sys.path.append(skin)
+    from try_skin import open_at
+    out = []
+    for name, wires in files().items():
+        on = next(place for section, place in reversed(SECTIONS) if name == section or name.startswith(section + "-"))
+        for n, thick, line in wires:
+            u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))]; at = np.linspace(0, u[-1], max(2, int(u[-1] / STEPS) + 1)); x = np.column_stack([np.interp(at, u, q) for q in line.T])
+            free = np.array(open_at(x)) > SEEN; free = free | np.r_[free[1:], False] | np.r_[False, free[:-1]]; edge = np.flatnonzero(np.diff(np.r_[0, free, 0]))
+            out += [dict(name=n, on=on, thick=thick, points=np.round(_straight(x[a:b]), 1).tolist()) for a, b in edge.reshape(-1, 2)]
+    return out
+
+
+def _open(): return "[\n" + ",\n".join(json.dumps(w, ensure_ascii=False) for w in in_the_open()) + "\n]\n"
+
+
 def _sums(name, wires):
     """What a file was made of, and the file as it was written."""
     said = json.dumps([(n, thick, lay.H.SHADE[lay.H.harness()[n]["drawn"]], np.round(line, 2).tolist()) for n, thick, line in wires]); f = lay.HERE / f"{name}.step"
@@ -131,7 +156,8 @@ def stale():
     """What is not as it was drawn: in words."""
     known, wanted = json.loads(MADE.read_text(encoding="utf-8")) if MADE.exists() else {}, files()
     return [f"{n}.step is not of the wires in laid.json, cut in the middle of the bores: run Hardware/cables/draw.py" for n, wires in wanted.items() if known.get(n) != _sums(n, wires)] + [
-        f"{f.name} belongs to no section any more: run Hardware/cables/draw.py" for f in sorted(lay.HERE.glob("*.step")) if f.stem not in wanted]
+        f"{f.name} belongs to no section any more: run Hardware/cables/draw.py" for f in sorted(lay.HERE.glob("*.step")) if f.stem not in wanted] + (
+        ["open.json does not hold the wires that lie in the open today: run Hardware/cables/draw.py"] if not OPEN.exists() or OPEN.read_text(encoding="utf-8") != _open() else [])
 
 
 def main():
@@ -142,7 +168,8 @@ def main():
         new = known.get(name) != _sums(name, wires)
         if new: write(name, [(n, lay.H.SHADE[lay.H.harness()[n]["drawn"]], solid(line, thick)) for n, thick, line in wires])
         print(f"{name}.step: {len(wires)} wires, {(lay.HERE / f'{name}.step').stat().st_size / 1e6:.1f} MB{'' if new else ', as it was'}")
-    MADE.write_text(json.dumps({n: _sums(n, wires) for n, wires in wanted.items()}, indent=0) + "\n", encoding="utf-8", newline="\n")
+    MADE.write_text(json.dumps({n: _sums(n, wires) for n, wires in wanted.items()}, indent=0) + "\n", encoding="utf-8", newline="\n"); OPEN.write_text(text := _open(), encoding="utf-8", newline="\n")
+    print(f"open.json: {len(rows := json.loads(text))} stretches of wire that can be touched from outside, {sum(len(w['points']) - 1 for w in rows)} straight pieces")
 
 
 if __name__ == "__main__":

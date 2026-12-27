@@ -1,5 +1,5 @@
 """Does a wire stay clear when a joint turns? Each joint alone through its whole travel, the wires of both sections stiff as they lie: how they are shown in a film, and close to how they are in the arm, where a wire only gives
-between a joint's two holds. The other joints stay as drawn, but for the elbow: it turns with the upper arm upright, as in CAD/travel.py. Poses with several joints turned are not looked at.
+between a joint's two holds. The other joints stay as drawn, but for the elbow: it turns with the upper arm upright, as in CAD/travel.py. With several joints turned at once the simulator looks, by open.json (draw.py).
 
 No steps from angle to angle. What turns keeps its height along the axis and its distance from it. So wherever a wire and a surface have both of these alike, they meet, at an angle that follows from where they are now.
 """

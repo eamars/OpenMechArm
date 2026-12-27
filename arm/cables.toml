@@ -565,7 +565,7 @@ why = "EYOU's program needs the joint under power, and then both safety sockets 
 [[excused]]
 plug = "joint's power"
 socket = "gripper's motor"
-why = "the nearest one, J6's, ends 60 mm past the strap on wrist bracket 2, with 30 mm to spare at most; the motor's socket is 110 mm away, beyond J6 and the tool flange. So that strap has to stay"
+why = "the nearest one, J6's, reaches at most 60 mm past its last tie on wrist bracket 2, which Hardware/cables/check.py holds, and 30 mm more if its end was not cut back; the motor's socket is 110 mm away, beyond J6 and the tool flange. So that hold and its ties have to stay"
 [[excused]]
 plug = "debug probe"
 socket = "lights"

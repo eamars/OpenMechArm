@@ -13,8 +13,9 @@ from pathlib import Path
 import numpy as np
 REPO = next(p for p in Path(__file__).resolve().parents if (p / "arm" / "cables.toml").exists())
 sys.path[:0] = [str(REPO / "CAD"), str(REPO / "arm")]
-import cables, harness as H, solids, wiring  # noqa: E402
+import cables, harness as H, holds, solids, wiring  # noqa: E402
 from workers import enough, side_by_side  # noqa: E402
+from holds import sampled, unit  # noqa: E402
 HERE, FIELD = Path(__file__).resolve().parent, REPO / "out" / "electronics" / "cables" / "field.npz"
 STEP = 1.5                              # mm between two points of a rope
 GRID, FAR = 1.0, 6.0                    # mm: the field's grid, and how far from a part it still tells
@@ -26,12 +27,10 @@ CAMERA = 3.5                            # mm: a camera's own USB cable (assumed,
 KINDS, BENDS, LINES = wiring.load()["kind"], {n: (b["asks"], b["least"]) for n, b in wiring.load()["bend"].items()}, {w["name"]: w for w in wiring.load()["line"]}
 SHAPES = H.outlines()
 WIRES = {n: s for n, s in SHAPES.items() if solids.bought_items.is_wire(n)}
-HOLDS, CHANNEL = {n: np.array(SHAPES[n]["at"], float) for pair in wiring.load()["bore"].values() for n in pair if "at" in SHAPES[n]}, 8.0      # the holds beside the joints' bores; a way that comes so near to the middle of one, mm, goes through it
-LOOPS = tomllib.loads((HERE / "spare.toml").read_text(encoding="utf-8"))        # {cable: mm, at, out, legs}
+_SPARE = tomllib.loads((HERE / "spare.toml").read_text(encoding="utf-8")); BOWS, NEVER = _SPARE.get("bows", {}), _SPARE.get("never", {})      # {cable: [dict(of, mm, at, out, legs)]}; the ends that must not get one
 SWITCH = "lock ring's switch"
 SET = 1.5                                # mm by which the lock switch may be moved as it is set: its two wires have that much more, and no more
 LEGS = {f"legs.{k + 1}": SHAPES["lock switch"]["legs"][leg] for k, leg in enumerate(next(s for s in cables.load()["socket"] if s["name"] == "lock switch")["labels"])}
-unit = lambda v: v / max(np.linalg.norm(v), 1e-12)
 
 
 # ---------------------------------------------------------------- the ends
@@ -144,23 +143,28 @@ def ropes():
             if own: sets.append((CAMERA, CAMERA, "USB", c["wires"]))
             elif thin: d = KINDS[thin[0]]["outside"]; sets.append((d * (1 if len(thin) == 1 else math.sqrt(len(thin) / .75)), d, KINDS[thin[0]]["skin"], wires[len(thick):] or wires))
             for d, wire, skin, mine in sets: out.append(dict(cable=n, d=d, wire=wire, skin=skin, turns=line.get("turns", 0) if line else 0, wires=mine, way=[(np.array(p, float), on, many) for p, on, many in way], ends=c["ends"]))
-    for k, s in enumerate(out): s["i"], s["more"] = k, 5.0 if SWITCH not in s["ends"] else SET; begin(s)
+    for k, s in enumerate(out): s["i"], s["n"], s["more"] = k, sum(q["cable"] == s["cable"] for q in out[:k]), 5.0 if SWITCH not in s["ends"] else SET
+    rows = holds.in_rows({(s["cable"], s["n"]): s["d"] for s in out})
+    for s in out: s["row"] = rows.get((s["cable"], s["n"]), {}); begin(s)
     return out
 
 
-def loop(P, spare):
-    """The way with its length to spare in it: at the point of the way nearest to `at` it goes out, `out`, and comes back."""
-    at, out = np.array(spare["at"], float), unit(np.array(spare["out"], float)); best = None
-    for i, (a, b) in enumerate(zip(P, P[1:])):
-        f = float(np.clip((at - a) @ (b - a) / max((b - a) @ (b - a), 1e-9), 0, 1)); d = np.linalg.norm(a + f * (b - a) - at)
-        if best is None or d < best[0]: best = d, i, a + f * (b - a), unit(b - a)
-    _, i, c, along = best; w, h = along * spare.get("legs", 10.0) / 2, out * spare["mm"] / 2
-    return [*P[:i + 1], c - w, c - w + h, c + w + h, c + w, *P[i + 1:]]
+def bowed(P, bow):
+    """The way with a bow in it: near `at` it goes out, `out`, and comes back, and is `mm` longer for it."""
+    P = np.array(P, float); u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; at, w = np.array(bow["at"], float), bow.get("legs", 10.0) / 2; fine = np.arange(0, u[-1], .25)
+    on = lambda s: np.column_stack([np.interp(s, u, q) for q in P.T]); c = float(np.clip(fine[np.linalg.norm(on(fine) - at, axis=1).argmin()], w + .1, u[-1] - w - .1))
+    a, b = on(np.array([c - w, c + w])); h = unit(np.array(bow["out"], float)) * bow["mm"] / 2
+    return [*P[u < c - w - .5], a, a + h, b + h, b, *P[u > c + w + .5]]
+
+
+def bowed_all(P, bows):
+    for b in bows: P = bowed(P, b)
+    return P
 
 
 def begin(s):
     """The corners from pin to pin, and at each end how long the wire is held straight."""
-    P = [p for p, *_ in s["way"]]; s["held"], s["lug"] = [0.0, 0.0], [False, False]
+    links = [on for _, on, _ in s["way"]]; P = holds.beside(holds.led([p for p, *_ in s["way"]], links, s["cable"], s["row"]), links); s["held"], s["lug"] = [0.0, 0.0], [False, False]
     for side in (0, 1):
         line = P if side == 0 else P[::-1]; on = next((q for q in line[1:] if np.linalg.norm(q - line[0]) > 12), line[-1])
         mine = [w[side] for w in s["wires"]]; got = leaves(s["cable"], s["ends"][side], [re.sub(r"\.\d+$", "", m) for m in mine], mine, on, s["d"])
@@ -178,14 +182,26 @@ def begin(s):
         Q = P if side == 0 else P[::-1]
         while len(Q) > 4 and np.linalg.norm(Q[2] - Q[1]) < 30 and unit(Q[2] - Q[3]) @ unit(Q[1] - Q[2]) < -.1: del Q[2]
         P = Q if side == 0 else Q[::-1]
-    if s["cable"] in LOOPS: P = loop(P, LOOPS[s["cable"]])
-    s["corners"] = np.array(P); s["drawn"] = s["corners"].round(1).tolist(); s["cut"] = H.harness()[s["cable"]]["mm"]
+    s["bows"], s["bare"] = [b for b in BOWS.get(s["cable"], []) if b.get("of", 0) == s["n"]], np.array(P)
+    P = bowed_all(P, s["bows"]); s["ties"] = holds.ties(P, links, s["cable"], s["row"]); s["corners"] = np.array(P); s["drawn"] = s["corners"].round(1).tolist(); s["cut"] = H.harness()[s["cable"]]["mm"]
+    q = sampled(s["bare"], .5); s["first"] = [None, None]          # from each end, the tie that it comes to first: (its place, how far along the drawn way)
+    for grip in ([near, far][k] for _, _, k, near, far in s["ties"]):
+        i = int(np.linalg.norm(q - grip, axis=1).argmin()) * .5
+        for side, along in ((0, i), (1, len(q) * .5 - i)):
+            if along > 8 and (s["first"][side] is None or along < s["first"][side][1]): s["first"][side] = (grip, along)
 
 
-def sampled(p, h=STEP):
-    seg = np.linalg.norm(np.diff(p, axis=0), axis=1); keep = np.r_[True, seg > 1e-6]; p = p[keep]
-    far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]; n = max(8, int(round(far[-1] / h)))
-    t = np.linspace(0, far[-1], n + 1); return np.column_stack([np.interp(t, far, p[:, k]) for k in range(3)])
+def reaches(s, side, y, u):
+    """mm of a laid wire, its line and how far along that is, from this end to its first tie; its whole length where it is tied down nowhere."""
+    if s["first"][side] is None: return float(u[-1])
+    grip, along = s["first"][side]; f = u[-1] - u if side else u
+    return float(f[(np.linalg.norm(y - grip, axis=1) + .1 * np.abs(f - along)).argmin()])
+
+
+def spared(s, y, u):
+    """[(its bow, mm by which the wire is longer there than when it was laid without it)]. Two bows of a wire that is tied down nowhere share what it is longer."""
+    mine = [b for b in s["bows"] if "was" in b]
+    return [(b, (reaches(s, k, y, u) - b["was"]) * (b["mm"] / sum(q["mm"] for q in mine) if s["first"][k] is None else 1)) for b in mine for k in [s["ends"].index(b["end"])]]
 
 
 def drawn_way(points):
@@ -447,12 +463,15 @@ def clear():
 
 
 # ---------------------------------------------------------------- laying them
-STAY, PULL, KEPT, BEND, LONG, WALL, HOLD = .5, .3, 8.0, 3000.0, 3000.0, 80.0, 1e6    # how hard each rule pulls
+STAY, PULL, KEPT, IN_ROW, BEND, LONG, WALL, HOLD = .5, .3, 40.0, 120.0, 3000.0, 3000.0, 80.0, 1e6    # how hard each rule pulls
 NEAR = 1.25                              # times its least: what is asked of a wire within 30 mm of its end where others or a wall are beside it. In the open it bends as wide as anywhere
 FLOOR = 1.12
 GROWS, TRIMS, RESTS, WIDE, ROUNDER, FIRM = 3, 6, 60, 1.04, .08, 250.0     # how often a wire may take more, and be made shorter again; how often what is still wrong is tried again; from how many times its least on a bend is wide enough; what is added to `sharp` each time; WALL for the last steps
 BESIDE = 80.0                            # mm from its end: a bend there gets more wire where it is too tight
 REACH = 90.0                             # mm round a wrong place within which wires are moved at most: what lies farther off stays as it is
+HOLDS_GOOD = .7                         # the share of the length asked for a bow that has to be there when the wire is laid
+TOGETHER, APART, ENDS = 6.0, 1.6, 8.0    # how hard two cables in one sleeve are drawn to each other; mm that may be between them there, where no thick wire fits in; mm from a hold within which they come out of it
+STUBBY = 110.0                          # mm: a wire no longer than this, without a bow, stays where it lies right, and the others go round it
 SHARP = 1.15                             # times its least: a bend beside a plug that is tighter gets more wire, and no more than that
 TOUCHES = 14.0                          # mm from the middle of the bundle at a hold's edge, within which a wire is one of those that go through it
 MOVED = .3                              # mm by which a part beside a wire may differ from the one it was laid against
@@ -460,7 +479,7 @@ PATIENT, STARTS = 3, 4                   # nudges that do not help before a wire
 TIGHT, PART, WIRE = .98, .5, .3          # what passes: a bend of so many times its least; and mm that a wire may stand in a part, or in another wire: its skin is soft, a hold is there to press it, and the room is reckoned on a grid of 1 mm
 PACKED = .66                            # of a bundle is wire
 STRAIGHT, STRETCHED = 20.0, 20.0        # mm of straight way on both sides, and the round in times its thickness that a wire then keeps
-TAUT, SLACK = 1.0, 4.0                   # how hard a rope is drawn while it is laid taut, and pushed at the most while it takes up its slack
+TAUT, SLACK, SPARED = 1.0, 4.0, 200.0    # how hard a rope is drawn while it is laid taut, and pushed at the most while it takes up its slack; and where an end lacks length to spare: else the wish for a wider bend presses its bow flat
 
 
 def tracks(R):
@@ -474,23 +493,27 @@ def tracks(R):
     for a, b in zip(first, first[1:]):
         k, e = int(2 * STRAIGHT), T["e"][a:b]
         if b - a > 2 * k: T["straight"][a + k:b - k] = ((e[:-2 * k] * e[k:-k]).sum(1) > .985) & ((e[2 * k:] * e[k:-k]).sum(1) > .985)
-    T["kept"] = []
-    for r, (a, b) in enumerate(zip(first, first[1:])):      # (rope, where on its way) it passes a hold
-        for at in HOLDS.values():
-            to = np.where(T["ok"][a:b], np.linalg.norm(T["p"][a:b] - at, axis=1), 99); k = int(to.argmin())
-            if to[k] < CHANNEL: T["kept"].append((r, a + k))
+    T["kept"], T["cuts"] = [], {}
+    for r, (a, b) in enumerate(zip(first, first[1:])):      # (rope, where on its way) it goes through a hold's tie
+        for _, hold, k, *grip in R[r]["ties"]:
+            to = np.linalg.norm(T["p"][a:b] - grip[k], axis=1); T["kept"].append((r, a + int(to.argmin()), IN_ROW if hold in R[r]["row"] else KEPT))
+            for side in (0, 1):
+                if any("was" in b and b["end"] == R[r]["ends"][side] for b in R[r]["bows"]) and R[r]["first"][side] and np.allclose(R[r]["first"][side][0], grip[k]): T["cuts"][r, a + int(to.argmin())] = side
+    T["sleeve"] = {r: [(a + k, a + m) for *_, k, m in turned(T["p"][a:first[r + 1]])] for q in mates() for r in q for a in [first[r]]}          # where on its way each of them lies in a sleeve
     owner = np.repeat(np.arange(len(R)), np.diff(first)); area = np.array([s["d"] ** 2 for s in R]); tree = cKDTree(T["p"])
     some = tree.query_ball_point(T["p"][::4], 1.2)
     T["thick"] = np.repeat([math.sqrt(area[np.unique(owner[m])].sum() / PACKED) / 2 for m in some], 4)[:len(T["p"])]     # half as thick as the bundle here: whoever lies within that is where it belongs
     return T
 
 
-def lay(steps=900, seed=0, say=print, begun=None, longer=None, feed=.03, sharp=None, firm=None, strict=False, wider=0.0, anew=None, only=None):
+def lay(steps=900, seed=0, say=print, begun=None, longer=None, feed=.03, sharp=None, firm=None, strict=False, wider=0.0, anew=None, only=None, ends=None, stays=None):
     """All ropes at once. In each step every rule says where it would have each point, and one solution of all ropes together goes between them. First each rope is drawn taut; with
     `longer`, mm for each rope, it takes up its slack from there. `begun`: what an earlier call gave, to go on from. Between walls it may bend down to its least. `feed`: how fast more wire comes to a bend near an end that is
     too tight, as a share of the wire there in each step; `sharp`, for each rope: from how many times its least on a bend counts as that; `strict`: only as long as its
     rope is no longer than is wanted; `wider`, mm for each point: how much further than its own round it is held off what it touches; `anew`, for each
-    rope: whether it is taken out and laid in again; `only`, [(a place, mm)]: all that is further than that from each of these places stays as it lies."""
+    rope: whether it is taken out and laid in again; `only`, [(a place, mm)]: all that is further than that from each of these places stays as it lies;
+    `ends`, mm for each rope's two ends: how long it is to be from there to its first tie, nan where that is left to it. Else it slides through its ties, and the length to spare with it;
+    `stays`, for each rope: whether it stays as it lies."""
     from scipy.interpolate import CubicSpline
     from scipy.linalg import solveh_banded
     from scipy.ndimage import maximum_filter1d
@@ -506,15 +529,16 @@ def lay(steps=900, seed=0, say=print, begun=None, longer=None, feed=.03, sharp=N
     inner = np.ones(n, bool); inner[last] = inner[first[:-1]] = False; mid = np.flatnonzero(inner)
     seg = np.setdiff1d(np.arange(n), last); count = np.diff(first) - 1
     new = np.ones(n, bool) if begun is None else np.zeros(n, bool) if anew is None else np.asarray(anew, bool)[rope]
-    a, b = _frames(guide, first); spot = luck.normal(0, .5, (len(R), 2)); near = np.minimum(number, last[rope] - np.arange(n)) * STEP       # begun close to the middle of its way, each at its own place, the same all along
+    a, b = _frames(guide, first); spot = luck.normal(0, .5, (len(R), 2)); spot[[j for _, j in mates()]] = spot[[i for i, _ in mates()]] + .4; near = np.minimum(number, last[rope] - np.arange(n)) * STEP       # begun close to the middle of its way, each at its own place, the same all along
     x = guide + (spot[rope, :1] * a + spot[rope, 1:] * b) * np.clip((near - 12) / 25, 0, 1)[:, None]
     if begun: x = np.where(new[:, None], x, begun["x"])
     round_off = rad + wider; free = room(T["p"])[0] > .5; asks = floor = None; least = begun.get("least") if begun else None; want = None if longer is None else np.asarray(longer, float)
-    t0 = time.time(); before = last_x = x.copy()
+    t0 = time.time(); before = last_x = x.copy(); part_of, many_of = 3 * rope, None        # each rope in up to three parts: its middle, and its two ends up to their first ties
     for step in range(steps):
         part = min(1, step / (.4 * steps)) if new.any() else 1.0; grow = np.where(new, .3 + .7 * part, 1.0)
         if step % 20 == 0:              # its points are set evenly along it again, and each finds its place on the drawn way
             rests = np.zeros(n, bool) if only is None else ~(new | np.any([np.linalg.norm(x - c, axis=1) < far for c, far in only], axis=0))
+            if stays is not None: rests |= ~new & np.asarray(stays)[rope]
             for r in np.flatnonzero(~np.logical_and.reduceat(rests, first[:-1])):
                 # by a smooth line: straight ones cut every bend a little, each time
                 q = x[first[r]:last[r] + 1]; far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(q, axis=0), axis=1))]; even = far.copy()
@@ -528,7 +552,7 @@ def lay(steps=900, seed=0, say=print, begun=None, longer=None, feed=.03, sharp=N
             for r, (p, u, q, w) in enumerate(pins):
                 k = np.arange(first[r], last[r] + 1); f = k[fixed[k] & (s0[k] <= s1[k])]; stand[f] = p + u * s0[f][:, None]
                 f = k[fixed[k] & (s0[k] > s1[k])]; stand[f] = q + w * s1[f][:, None]
-            fixed |= rests
+            fixed |= rests; stand[rests] = x[rests]            # at its ends as well: set back onto its pin by a tenth of a mm, it would bend sharply beside it
             enters = (held[rope, 0] >= 0) & (s0 < held[rope, 0] + 3) | (held[rope, 1] >= 0) & (s1 < held[rope, 1] + 3)
             quiet = lug[:, 0] & (s0 < 14) | lug[:, 1] & (s1 < 14)
             at, held_ = np.zeros(n, int), np.zeros(n, bool)
@@ -536,16 +560,20 @@ def lay(steps=900, seed=0, say=print, begun=None, longer=None, feed=.03, sharp=N
                 k = np.arange(first[r], last[r] + 1); a, z = T["first"][r], T["first"][r + 1]; p = T["p"][a:z]
                 far = np.abs(np.linspace(0, 1, len(k))[:, None] - np.linspace(0, 1, z - a)) * now[r]
                 d = np.linalg.norm(x[k][:, None] - p, axis=2) + np.where(far > 35, 1e3, .15 * far); at[k] = a + d.argmin(1)
-            for r, c in T["kept"]:      # what is nearest to a hold's channel belongs there; not another leg of the wire that passes by
-                k = np.arange(first[r], last[r] + 1); a, z = T["first"][r], T["first"][r + 1]
+            firmly = np.zeros(n); part_of = 3 * rope
+            for r, c, how in T["kept"]:      # what is nearest to a hold's channel belongs there; not another leg of the wire that passes by
+                k = np.arange(first[r], last[r] + 1); a, z = T["first"][r], T["first"][r + 1]; whole = k
                 k = k[(np.linalg.norm(x[k] - T["p"][c], axis=1) + .3 * np.abs(s0[k] - now[r] * (c - a) / (z - a - 1))).argmin()]
-                k = np.arange(max(first[r], k - 2), min(last[r], k + 2) + 1); at[k] = c; held_[k] = True
+                m = np.arange(max(first[r], k - 2), min(last[r], k + 2) + 1); at[m] = np.clip(c + 3 * (m - k), a, z - 1); held_[m] = True; firmly[m] = how         # its neighbours beside it, not on it
+                if ends is not None and (r, c) in T["cuts"]: part_of[whole[whole < k] if T["cuts"][r, c] == 0 else whole[whole >= k]] = 3 * r + 1 + T["cuts"][r, c]
+            many_of = np.maximum(np.bincount(part_of[seg], minlength=3 * len(R)), 1)
+            pals = [(k[np.any([(at[k] >= a) & (at[k] <= b) for a, b in T["sleeve"][i]], axis=0)] if T["sleeve"][i] else k[:0], np.arange(first[j], last[j] + 1)) for p in mates() for i, j in (p, p[::-1]) for k in [np.arange(first[i], last[i] + 1)]]
             ok, half, across, through, layer, thick, e, line = (T[q][at] for q in ("ok", "half", "across", "through", "layer", "thick", "e", "p"))
             flat = np.isfinite(half) & ok; high = np.maximum(layer + .8 - rad, 0)
             # near its plug a wire goes its own way
             loose = (held[rope, 0] < 0) & (s0 < 1) | (held[rope, 1] < 0) & (s1 < 1)
             pull = np.where(ok, PULL, PULL / 60) * np.where(held[rope].min(1) < 0, 1, np.clip((end - 12) / 28, .02, 1))
-            pull[held_ & ~fixed] = KEPT; pull[loose] = 20.0
+            pull[held_ & ~fixed] = firmly[held_ & ~fixed]; pull[loose] = 20.0
             asks = many[:, 0] * wire; crowded = np.where(end < 30, np.minimum(many[:, 0], many[:, 1] * NEAR), many[:, 0]) * wire
             floor = many[:, 1] * FLOOR * wire; lies = T["straight"][at] & (end > 25); asks[lies] = floor[lies] = STRETCHED * wire[lies]
             least = np.where(lies | (new & (step == 0)), np.where(lies, asks, crowded), asks if least is None else np.minimum(least, asks))
@@ -570,7 +598,9 @@ def lay(steps=900, seed=0, say=print, begun=None, longer=None, feed=.03, sharp=N
         # off the parts; whose middle is inside one goes back to its way, so that it comes out on the right side
         f, g = room(x); deep = round_off * grow + .05 - f; wall = (deep > 0) & ~enters; lost = wall & (f < 0) & free[at]; back = line - x
         push[wall] += np.where(lost[wall, None], back[wall] * np.minimum(1, 1.2 / np.maximum(np.linalg.norm(back[wall], axis=1), 1e-6))[:, None], g[wall] * np.minimum(deep[wall], 1.0)[:, None])
-        hard = (firm or WALL) * ((touch > 0) | wall)
+        hard = (firm or WALL) * ((touch > 0) | wall); close, pal = np.zeros((n, 3)), np.zeros(n)
+        for k, others in pals:          # what shares a sleeve is drawn together
+            if len(k): q = x[others]; v = q[np.linalg.norm(x[k][:, None] - q, axis=2).argmin(1)] - x[k]; w = np.linalg.norm(v, axis=1); close[k] = v * (np.clip((w - rad[k] - rad[others[0]] - .1) / 2, 0, 1.0) / np.maximum(w, 1e-6))[:, None]; pal[k] = TOGETHER
         if step % 10 == 0 and part > .3:        # where walls leave no room for the round its kind asks for, it bends as little as it can
             tight = maximum_filter1d(np.where(wall, deep, 0), 17) > .2
             among = maximum_filter1d(wall | (touch > 0), 17)
@@ -590,16 +620,19 @@ def lay(steps=900, seed=0, say=print, begun=None, longer=None, feed=.03, sharp=N
         k = np.linalg.norm(b, axis=1); hp = np.zeros(n); hp[seg] = h
         most = (.5 * (hp[mid] + hp[mid - 1])) ** 2 / least[mid] * .93; b *= np.minimum(1, most / np.maximum(k, 1e-9))[:, None]
         # more wire is fed in where a bend beside a plug is too tight
-        now = np.bincount(rope[seg], h, len(R)); short = now < want + 1 if strict else np.ones(len(R), bool)
-        d *= (.5 * h + .5 * (now / count)[rope[seg]] + (-TAUT / LONG if want is None else (np.clip((want - now) / count * LONG / SLACK, -1, 1) * SLACK / LONG * np.maximum(1, 100 / count))[rope[seg]]))[:, None] / np.maximum(h, 1e-6)[:, None]
+        now = np.bincount(part_of[seg], h, 3 * len(R)); has = np.bincount(part_of[seg], minlength=3 * len(R)) > 0
+        if want is not None:
+            asked = np.zeros((len(R), 3)) if ends is None else np.column_stack([np.zeros(len(R)), ends]); asked = np.where(has.reshape(-1, 3), np.where(np.isnan(asked), now.reshape(-1, 3), asked), 0); asked[:, 0] = want - asked[:, 1:].sum(1); asked = asked.ravel()
+        short = now < asked + 1 if strict else np.ones(3 * len(R), bool)
+        d *= (.5 * h + .5 * (now / many_of)[part_of[seg]] + (-TAUT / LONG if want is None else (np.clip((asked - now) / many_of * LONG, -SLACK, np.where(np.arange(len(now)) % 3 > 0, SPARED, SLACK)) / LONG * np.maximum(1, 100 / many_of))[part_of[seg]]))[:, None] / np.maximum(h, 1e-6)[:, None]
         bent = np.zeros(n, bool); bent[mid[(k > (.5 * (hp[mid] + hp[mid - 1])) ** 2 / (eager[mid] * wire[mid])) & (end[mid] < BESIDE)]] = True
-        d *= 1 + feed * ((bent[seg] | bent[seg + 1]) & short[rope[seg]])[:, None]
+        d *= 1 + feed * ((bent[seg] | bent[seg + 1]) & short[part_of[seg]])[:, None]
         # what touches is held off, not held back: along itself it goes on as it went
         slide = x - last_x; slide *= np.minimum(1, .3 / np.maximum(np.linalg.norm(slide, axis=1), 1e-9))[:, None]
         slide = .9 * (slide * t).sum(1)[:, None] * t; last_x = x
-        rhs = STAY * (x + slide) + pull[:, None] * (x + v) + hard[:, None] * (x + push + slide) + HOLD * fixed[:, None] * stand
+        rhs = STAY * (x + slide) + pull[:, None] * (x + v) + hard[:, None] * (x + push + slide) + pal[:, None] * (x + close) + HOLD * fixed[:, None] * stand
         rhs[mid - 1] += BEND * b; rhs[mid] -= 2 * BEND * b; rhs[mid + 1] += BEND * b; rhs[seg + 1] += LONG * d; rhs[seg] -= LONG * d
-        x = solveh_banded(np.vstack([A2, A1, A0 + hard]), rhs, check_finite=False); x[rests] = stand[rests]
+        x = solveh_banded(np.vstack([A2, A1, A0 + hard + pal]), rhs, check_finite=False); x[rests] = stand[rests]
         if say and (step + 1) % max(1, steps // 4) == 0: say(f"  step {step + 1}: {time.time() - t0:.0f} s, moves {np.sort(np.linalg.norm(x - before, axis=1))[[-1, -200, -2000] if n > 2000 else [-1]].round(2)}, into parts {np.maximum(np.where(enters, 0, rad - room(x)[0]) - .3, 0).sum():.0f}")
         before = x
     i, j = pairs.T; v, _, _ = _between(x[i], t[i], x[j], t[j], .75 * STEP); deep = rad[i] + rad[j] - np.linalg.norm(v, axis=1); into = np.zeros(n)
@@ -627,6 +660,13 @@ def _between(p, t, q, s, half):
     return (q + s * v[:, None]) - (p + t * u[:, None]), u, v
 
 
+def respaced(way, n):
+    """A wire's points set anew, n of them evenly along the same smooth line. Between straight pieces they would stand some thousandths of a millimetre off it, which already counts as a tighter bend."""
+    from scipy.interpolate import CubicSpline
+    way = np.asarray(way, float); far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(way, axis=0), axis=1))]; line = CubicSpline(far, way); u = np.linspace(0, far[-1], 8 * n); y = line(u)
+    v = np.r_[0, np.cumsum(np.linalg.norm(np.diff(y, axis=0), axis=1))]; return line(np.interp(np.linspace(0, v[-1], n), v, u))
+
+
 def curve(points):
     """The smooth line through a wire's points: every half mm a place, how sharply it bends there (1/mm), and how far along that is."""
     from scipy.interpolate import CubicSpline
@@ -635,11 +675,12 @@ def curve(points):
     return line(u), np.linalg.norm(np.cross(one, two), axis=1) / np.maximum(np.linalg.norm(one, axis=1), 1e-9) ** 3, u
 
 
-def points(L):
-    """Each rope as its file keeps it: a point about every 2 mm."""
+def points(L, loose=None):
+    """Each rope as its file keeps it: a point about every 2 mm, made smooth; where `loose`, 0 to 1 for each point, says that it has rested, as it lay: else a wire that is moved in one place would change a little all along, and get
+    faults where nobody touched it."""
     from scipy.interpolate import CubicSpline
     for a, b in zip(L["first"], L["first"][1:]):
-        p = L["x"][a:b]; p = np.vstack([p[:1], (p[:-2] + 2 * p[1:-1] + p[2:]) / 4, p[-1:]])
+        p = L["x"][a:b]; q = np.vstack([p[:1], (p[:-2] + 2 * p[1:-1] + p[2:]) / 4, p[-1:]]); p = q if loose is None else p + (q - p) * loose[a:b, None]
         far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(p, axis=0), axis=1))]
         yield CubicSpline(far, p)(np.linspace(0, far[-1], max(5, int(far[-1] / 2)))).round(4)
 
@@ -665,18 +706,34 @@ def judge(lines):
     return rows, sorted(cross, reverse=True)
 
 
+@lru_cache
+def stretches():
+    """Where wires turn with a joint: [(joint, the middle of the strand at its two holds, half its travel in degrees)]."""
+    w, text, items = wiring, wiring.load(), solids.bought_items.shapes(("wired camera", "boards")); runs = w.runs(items); out = []
+    walk, names = w.track([s for n in w.STRETCHES for s in runs.get(n, [])]), {s["name"]: s for s in items}
+    limits = {j["name"]: j["limit"] for j in tomllib.loads((w.HERE / "arm.toml").read_text(encoding="utf-8"))["joint"]}
+    for joint, both in text["bore"].items():
+        behind, before = (w.held(walk, names[h], w.reach_of(joint)) for h in both); behind = max(behind); before = min(s for s in before if s > behind); (low, high), at = limits[joint], text["laid"]["at"][joint]
+        out.append((joint, [np.array(min(walk, key=lambda q: abs(q[0] - s))[1]) for s in (behind, before)], max(high - at, at - low)))
+    return out
+
+
+def turned(y):
+    """The pieces of a line that turn with a joint: [(joint, half its travel, from which point, to which)]."""
+    out = []
+    for joint, ends, half in stretches():
+        near = [np.linalg.norm(y - e, axis=1) for e in ends]
+        if max(d.min() for d in near) <= TOUCHES: out.append((joint, half, *sorted(int(d.argmin()) for d in near)))
+    return out
+
+
 def turning(rows):
     """Where the wires turn with a joint, between its two holds: how many full swings the finest strands last, by arm/wiring.py's sum, with each wire's own bends. [(swings, joint, cable, where, rope)]"""
-    w, text, items = wiring, wiring.load(), solids.bought_items.shapes(("wired camera", "boards")); runs = w.runs(items)
-    walk, names, out = w.track([s for n in w.STRETCHES for s in runs.get(n, [])]), {s["name"]: s for s in items}, []
-    limits = {j["name"]: j["limit"] for j in tomllib.loads((w.HERE / "arm.toml").read_text(encoding="utf-8"))["joint"]}
-    for joint, holds in text["bore"].items():
-        behind, before = (w.held(walk, names[h], w.reach_of(joint)) for h in holds); behind = max(behind); before = min(s for s in before if s > behind)
-        ends = [np.array(min(walk, key=lambda q: abs(q[0] - s))[1]) for s in (behind, before)]; (low, high), at = limits[joint], text["laid"]["at"][joint]; half = max(high - at, at - low)
-        for r in rows:
-            y, bend, u = curve(r["line"]); near = [np.linalg.norm(y - e, axis=1) for e in ends]
-            if max(d.min() for d in near) > TOUCHES: continue
-            a, b = sorted(int(d.argmin()) for d in near); free = u[b] - u[a]
+    w, text, out = wiring, wiring.load(), []
+    for r in rows:
+        y, bend, u = curve(r["line"])
+        for joint, half, a, b in turned(y):
+            free = u[b] - u[a]
             if free < 60: continue                                      # it ends at this joint, beside the hold
             kind = next(k for k in text["kind"].values() if "strand" in k and "copper" in k and abs(k["outside"] - r["s"]["wire"]) < .06)
             away = np.minimum(u[a:b + 1] - u[a], u[b] - u[a:b + 1]); k = int((bend[a:b + 1] * np.sin(np.radians(half) * away / free / 2)).argmax())
@@ -684,10 +741,29 @@ def turning(rows):
     return sorted(out)
 
 
+@lru_cache
+def mates():
+    """The ropes that share a sleeve wherever a joint turns: a camera's data and its 5 V. [(one, the other)]"""
+    name = {s["cable"]: s["i"] for s in ropes()}; return [(i, name[n.replace("'s USB", "'s 5 V")]) for n, i in name.items() if "'s USB" in n and n.replace("'s USB", "'s 5 V") in name]
+
+
+def missed(s, y):
+    """The ties that a rope which lies along y is not under: [(joint, hold, which, mm beside the middle, where)]. In a groove it may lie anywhere in the bundle; in a row each has its own place."""
+    way, out = guides(), []; a, b = way["first"][s["i"]], way["first"][s["i"] + 1]
+    for joint, hold, k, *grip in s["ties"]:
+        if hold in s["row"]:
+            if not holds.in_row(y, hold, s["row"][hold], k, *grip, s["d"] / 2): out.append((joint, hold, k, holds.off(y, k, *grip), grip[k]))
+            continue
+        may = way["thick"][a:b][int(np.linalg.norm(way["p"][a:b] - grip[k], axis=1).argmin())] + 1.5
+        if (far := holds.off(y, k, *grip)) > may: out.append((joint, hold, k, far, grip[k]))
+    return out
+
+
 def wrong(lines, rows=None, cross=None):
     """What is not right with the wires that lie so, [(in words, the ropes that it is about, where)]; and what turning() says."""
+    from scipy.spatial import cKDTree
     if rows is None: rows, cross = judge(lines)
-    bad, way = [], guides()
+    bad, way, R = [], guides(), ropes()
     for r, line in zip(rows, lines):
         r["line"] = line; s, n = r["s"], r["s"]["cable"]; least = BENDS[s["skin"]][1]
         if r["tight"] < least * TIGHT: bad.append((f"{n}: bends at {r['tight']:.1f} times its thickness at {r['at']}, {least:g} is the least", (s["i"],), r["at"]))
@@ -696,10 +772,17 @@ def wrong(lines, rows=None, cross=None):
             off = np.linalg.norm(line[k] - s["corners"][k])
             if s["held"][k] >= 0 and off > .5: bad.append((f"{n}: ends {off:.1f} mm beside its place at {end}", (s["i"],), s["corners"][k]))
         a, b = way["first"][s["i"]], way["first"][s["i"] + 1]; ok = way["ok"][a:b]; drawn = way["p"][a:b][ok]
-        for hold, at in HOLDS.items():      # each hold that its drawn way goes through
-            to = np.linalg.norm(drawn - at, axis=1) if len(drawn) else np.array([99.0]); k = int(to.argmin())
-            if to[k] < CHANNEL and (off := np.linalg.norm(r["y"] - drawn[k], axis=1).min()) > way["thick"][a:b][ok][k] + 1.5: bad.append((f"{n}: passes {off:.0f} mm beside the {hold}", (s["i"],), at))
+        for hold in holds.strange(r["y"], [on for _, on, _ in s["way"]]): bad.append((f"{n}: lies in the {hold}, which has no room for it", (s["i"],), holds.box(hold)))
+        y, _, u = curve(line)
+        for b, mm in spared(s, y, u):
+            if mm < HOLDS_GOOD * b["mm"]: bad.append((f"{n}: has only {mm:.0f} mm to spare at {b['end']}, {b['mm']:g} are asked", (s["i"],), b["at"]))
+        for joint, hold, k, far, at in missed(s, r["y"]): bad.append((f"{n}: is not under {('the nearer', 'the farther')[k]} tie of the {hold}, beside {joint}" + (f", {far:.0f} mm off" if far < 90 else ""), (s["i"],), at))
     bad += [(f"{a} and {b}: {deep:.1f} mm in each other at {at}", pair, at) for deep, a, b, at, pair in cross if deep > WIRE]
+    for i, j in mates():
+        y, other = curve(lines[i])[0], cKDTree(curve(lines[j])[0])
+        for joint, _, a, b in turned(y):
+            d = other.query(y[a + int(2 * ENDS):b - int(2 * ENDS)])[0] - (R[i]["d"] + R[j]["d"]) / 2; k = int(d.argmax())
+            if d[k] > APART: bad.append((f"{R[i]['cable']} and {R[j]['cable']}: {d[k]:.1f} mm apart in {joint}, where one sleeve holds both", (i, j), y[a + int(2 * ENDS) + k].round().tolist()))
     lasts = turning(rows); return bad + [(f"{n}: lasts about {k:,.0f} full swings of {j}, by its bend at {at}; {wiring.WANTED:,} are wanted", (i,), at) for k, j, n, at, i in lasts if k < wiring.WANTED], lasts
 
 
@@ -720,12 +803,30 @@ def whole(seed=0, say=None):
 
 def again(seed):
     """All ropes from where they lie in laid.json. Only what is new there or has another way, and what is wrong by now, is laid in again."""
+    from scipy.spatial import cKDTree
     R, x, at, anew, lines = ropes(), [], [], [], []; laid = json.loads((HERE / "laid.json").read_text(encoding="utf-8")); mine = {n: [s for s in R if s["cable"] == n] for n in {s["cable"] for s in R}}
     for s in R:
         old, k = laid.get(s["cable"], dict(wires=[]))["wires"], mine[s["cable"]].index(s); q = sampled(s["corners"]); w = old[k] if len(old) == len(mine[s["cable"]]) else {}
-        same = abs(w.get("thick", 0) - s["d"]) < .01 and len(w.get("drawn", ())) == len(s["drawn"]) and np.abs(np.array(w["drawn"]) - s["drawn"]).max() < .15
-        if same: y, _, u = curve(w["way"]); q = np.array(w["way"]) if len(w["way"]) == len(q) else np.column_stack([np.interp(np.linspace(0, u[-1], len(q)), u, v) for v in y.T])
-        x.append(q); anew.append(not same); lines.append(np.array(w["way"]) if same else None); at.append(np.linalg.norm(np.diff(q, axis=0), axis=1).sum() * (1 if same else 1.03) + (0 if same else s["more"]))
+        like = lambda way: abs(w.get("thick", 0) - s["d"]) < .01 and len(w.get("drawn", ())) == len(way) and np.abs(np.array(w["drawn"]) - way).max() < .15
+        if not (same := like(s["drawn"])) and like(s["bare"]): w["way"], same = np.array(bowed_all(curve(w["way"])[0], s["bows"])), True        # nothing new but its bows: they go into the wire as it lies
+        if same: q = np.array(w["way"]) if len(w["way"]) == len(q) else respaced(w["way"], len(q))
+        if same and missed(s, y): same = False          # one that goes past its hold does not find into it by being nudged
+        long = np.linalg.norm(np.diff(q, axis=0), axis=1).sum()
+        if not same:            # what it had been given for its bends it gets again
+            long = 1.03 * long + s["more"]
+            if w.get("way") and w.get("drawn"): long += max(curve(w["way"])[2][-1] - 1.03 * np.linalg.norm(np.diff(w["drawn"], axis=0), axis=1).sum() - s["more"], 0)
+        if same:
+            y, _, u = curve(q); lack = [(b, b["mm"] - mm) for b, mm in spared(s, y, u) if mm < HOLDS_GOOD * b["mm"]]
+            if lack:
+                for b, mm in lack: y = np.array(bowed(y, dict(b, mm=mm)))
+                far = np.r_[0, np.cumsum(np.linalg.norm(np.diff(y, axis=0), axis=1))]; w["way"], long = np.column_stack([np.interp(np.linspace(0, far[-1], int(far[-1] / 1.5) + 1), far, v) for v in y.T]), far[-1]
+                q = np.column_stack([np.interp(np.linspace(0, far[-1], len(q)), far, v) for v in y.T])
+        x.append(q); anew.append(not same); lines.append(np.array(w["way"]) if same else None); at.append(long)
+    for i, j in mates():
+        if lines[i] is None or lines[j] is None: continue
+        y, near = curve(lines[i])[0], cKDTree(curve(lines[j])[0])
+        if any(near.query(y[a + int(2 * ENDS):b - int(2 * ENDS)])[0].max() > (R[i]["d"] + R[j]["d"]) / 2 + 1.5 * APART for _, _, a, b in turned(y)):
+            for k in (i, j): anew[k], lines[k], x[k] = True, None, sampled(R[k]["corners"]); at[k] = max(at[k], np.linalg.norm(np.diff(x[k], axis=0), axis=1).sum())
     if not any(anew) and not wrong(lines)[0]: return lines, []
     return settle(dict(x=np.vstack(x)), np.array(at), np.full(len(R), SHARP), np.random.default_rng(seed), np.array(anew) if any(anew) else None, lines)
 
@@ -736,29 +837,37 @@ def settle(L, at, sharp, luck, anew=None, kept=None):
     again before anything else. `kept`, a line or None for each rope: what lies so already. Of that only what is near a wrong place moves; more round it when that is not enough."""
     from scipy.ndimage import maximum_filter1d
     R = ropes(); least, wider, best, idle, only, far = np.array([BENDS[s["skin"]][1] for s in R]), np.zeros(len(L["x"])), None, 0, None, 18.0
-    go = lambda steps, L, at, wider, anew=None: lay(steps, seed=int(luck.integers(1 << 30)), begun=L, longer=at, say=None, sharp=sharp, firm=FIRM, strict=True, wider=wider, anew=anew, only=only)
-    moved = np.zeros(len(R), bool)
+    share = np.ones((len(R), 2)); was, extra = np.full((len(R), 2), np.nan), np.zeros((len(R), 2))         # each end with a bow holds its own length up to its first tie, else it slips through there; where something is wrong it may be somewhat less or more
+    for s in R:
+        for b in s["bows"]:
+            if "was" in b and s["first"][k := s["ends"].index(b["end"])]: was[s["i"], k], extra[s["i"], k] = b["was"], b["mm"]
+    go = lambda steps, L, at, wider, anew=None: lay(steps, seed=int(luck.integers(1 << 30)), begun=L, longer=at, say=None, sharp=sharp, firm=FIRM, strict=True, wider=wider, anew=anew, only=only, ends=was + share * extra, stays=stubby & ~off if kept else None)
+    moved, off = np.zeros(len(R), bool), np.zeros(len(R), bool); stubby = np.array([not s["bows"] for s in R]) & (at < STUBBY)
     if kept:
         only = [(q, 12.0) for s, old in zip(R, kept) if old is None for q in sampled(s["corners"], 10.0)] + [(np.array(q, float), far) for _, of, q in wrong([sampled(s["corners"]) if q is None else q for s, q in zip(R, kept)])[0] if all(kept[i] is not None for i in of)]
+        off[[i for _, of, _ in wrong([sampled(s["corners"]) if q is None else q for s, q in zip(R, kept)])[0] for i in of]] = True
     L = go(200 if kept else 600, L, at, wider, anew)
     for k in range(1 + RESTS):
         if only: moved |= np.logical_or.reduceat(np.any([np.linalg.norm(L["x"] - c, axis=1) < r + 5 for c, r in only], axis=0), L["first"][:-1])
-        lines = [kept[i] if kept and kept[i] is not None and not moved[i] else p for i, p in enumerate(points(L))]; rows, cross = judge(lines); bad = wrong(lines, rows, cross)[0]
+        loose = np.max([np.clip((r - np.linalg.norm(L["x"] - c, axis=1)) / 10 + 1, 0, 1) for c, r in only], axis=0) if only else None
+        lines = [kept[i] if kept and kept[i] is not None and not moved[i] else p for i, p in enumerate(points(L, loose))]; rows, cross = judge(lines); bad = wrong(lines, rows, cross)[0]
         much = len(bad) + 5 * sum(max(TIGHT - r["tight"] / m, 0) for r, m in zip(rows, least)) + sum(max(r["deep"] - PART, 0) for r in rows) + sum(max(c[0] - WIRE, 0) for c in cross)
         idle = 0 if best is None or much < best[0] else idle + 1
-        if not idle: best = much, L, lines, bad, at, wider
+        if not idle: best = much, L, lines, bad, at, wider, share
         if not best[3]: break
         again = idle > PATIENT
-        if again: _, L, _, bad, at, wider = best; idle = 0
+        if again: _, L, _, bad, at, wider, share = best; idle = 0
         off = np.zeros(len(R), bool); off[[i for _, of, _ in bad for i in of]] = True
         if again: far = min(far * 1.3, REACH)
+        share = np.where(off[:, None] & (luck.random(share.shape) < .5), luck.uniform(HOLDS_GOOD + .08, 1.1, share.shape), share)
         if only: only += [(np.array(q, float), far) for _, _, q in bad]
         if again:
             some = np.isin(np.arange(len(R)), luck.choice(np.flatnonzero(off), min(off.sum(), luck.integers(1, 3)), replace=False))
             at = at + some * luck.choice([0.0, 5.0, 12.0, 20.0], len(R)); L = go(200, L, at, wider, some)
         more = (np.where(L["into"] > .8 * WIRE, .05, 0) + np.where(L["inside"] > .8 * PART, .1, 0)) * off[L["rope"]]
         wider = np.minimum(wider + maximum_filter1d(more, 5) * luck.integers(0, 2), .4); at = at + off * luck.choice([-2.0, 0.0, 2.0, 4.0], len(R))
-        L = go(60, dict(L, x=L["x"] + (luck.normal(0, .25, (len(R), 3)) * off[:, None])[L["rope"]]), at, wider)
+        free = np.any([np.linalg.norm(L["x"] - c, axis=1) < r for c, r in only], axis=0) if only else np.ones(len(L["x"]), bool)          # what rests is not shaken either: it would wander off
+        L = go(60, dict(L, x=L["x"] + (luck.normal(0, .25, (len(R), 3)) * off[:, None])[L["rope"]] * free[:, None]), at, wider)
     return best[2], [text for text, *_ in best[3]]
 
 

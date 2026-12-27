@@ -71,7 +71,7 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 - **The supply's small plug (CN50) needs four bridges:** 1-2, 3-4, 5-6 and 7-8. Only 13 and 14 go to K2. The plug it comes with bridges those too, and then the supply always runs.
 - **Eleven terminals lead out of the box, and each gets its own label.** `python arm/cables.py colours` prints them, with the colour of the wire that goes on each and the pin at its other end. The three signals for the control board are the safety relay's contacts 13-14 and 23-24, as printed on it, and "48 V is there". Their wires are as thin as the safety line's, as the board's plug takes nothing thicker, and leave the box together with the arm's.
 - **The way from the box to the arm is under the bench's top** and up through a hole of Ø30 behind the base plate. Nothing else goes through that hole: the computer's cables go over the bench's rear edge. The gland is in the box's side, high up and next to the terminals, as the mounting plate stands before the rear wall. The wires are cut for 1.8 m: 1.4 to the gland, the rest for the frame's beams and inside the box.
-- **Everything from the box to the base plate runs in one woven sleeve, through one gland:** the trunk, the earth, the safety line and the three signals, twelve wires, about 7 mm with the sleeve. The sleeve keeps them together and takes the rubbing; the gland (M16) grips it with the wires inside. Behind the gland each thin wire keeps a small loop, so that no pull reaches its terminal. At the base plate's edge the sleeve ends, and the printed clamp there grips the wires bare: it takes every pull at the bench's side, for the plug at the control board too. The sleeve does not stop a hard blow, but the emergency stop works all the same, as its contacts are in the box and cut the 48 V there.
+- **Everything from the box to the base plate runs in one woven sleeve, through one gland:** the trunk, the earth, the safety line and the three signals, twelve wires, about 7 mm with the sleeve. The sleeve keeps them together and takes the rubbing; the gland (M16) grips it with the wires inside. Behind the gland each thin wire keeps a small loop, so that no pull reaches its terminal. At the base plate's edge the sleeve ends, and the printed clamp there grips the wires bare: it takes the pull at the bench's side, for the plug at the control board too. The box's earth alone runs beside the clamp, straight to its lug, with a small bow before it. The sleeve does not stop a hard blow, but the emergency stop works all the same, as its contacts are in the box and cut the 48 V there.
 
 ### What its terminals have to show
 
@@ -110,6 +110,24 @@ Then on volts, in this order:
 - **Every wire has strands of 0.08 mm:** thick ones in soft silicone, thin ones in Teflon, 0.1 mm² (27 AWG, 0.71 mm outside; drawn and counted a little thicker). Common Teflon wire has coarse strands, which break about five times sooner when twisted: seven of 0.12 mm in the thin size.
 - **Each sort of signal has its colour,** the same in the hand and in the assembly manual, which draws a cable in one of its real wires' colours: 48 V red, 24 V blue, earth green, CAN yellow, a joint's CAN reference black, the safety line purple, USB orange, a camera's trigger brown, all else grey. `python arm/cables.py colours` prints them, with the other wires of each pair and every cable's sort. A sort is what goes into the same plugs, so a camera's 5 V counts as USB. The 24 V pair is blue and white because it runs beside a red and black pair with 48 V, just as thick. Colour is never the only sign: each cable keeps its name, and the meter decides.
 - **Straight through each bore, bent only just outside, held on both sides,** laid with the joint in the middle of its travel, with 2 mm of slack.
+- **Every hold has two ties, and every wire lies under both.** Where a hold is full, the wires lie in a row in a fixed order, which the assembly manual shows. The check fails for a wire that passes beside a tie.
+- **30 mm to spare at each plug and lug,** in a small bow between it and the first tie: enough to cut off a bad end and put on a new one without a new wire. The bow is drawn where it lies, and the lengths in the parts list and in the manual have it in them. It never lies in a length that twists with a joint, where it would wear. Where wires crowd it may come out at 21 mm; the check fails below that.
+- **18 plugs and lugs have none.** At most of them there is no room. At the contact block a bow would twist with J6. When one of these ends fails, the wire is replaced, not repaired; the parts list has enough wire for one new piece of each:
+
+  | Cable | No length to spare at |
+  |---|---|
+  | 48 V, J1's to J2's T board | the T board at J1 |
+  | 48 V tap to J1 | J1's plug, T board |
+  | 48 V tap to J2 | J2's plug, T board |
+  | 48 V tap to J3 | J3's plug |
+  | 48 V to J4 | J4's plug, forearm board |
+  | 48 V, J5 to J6 | **J6's plug, and it must never get any:** it also fits the gripper motor's socket, which 48 V kill, and only its short wire keeps it away |
+  | 48 V to the converter | converter's board, forearm board |
+  | Tool's 24 V, its CAN, that line's zero, "tool present" | contact block |
+  | Earth to the tool flange | contact block |
+  | Lock ring's switch | contact block, switch |
+
+- **What hangs on the skin is plugged in while its piece is held beside the arm.** The first light's cable of each piece and the fan's wire are long enough for that, and the check fails if one is not.
 - **Bends:** the drawn way of a bundle turns with 6 to 8 mm radius where it lies flat over a bore's mouth, 10 mm elsewhere. How tightly each kind of wire may bend as it lies: [`Hardware/cables/`](../Hardware/cables/README.md#how-tightly-it-may-bend).
 - **A bore may be 45 % full.** The common 40 % is for long pipes with bends.
 - **Life asked: 5,000 full swings,** in the sum and in the twist test alike. No cable maker found rates a cable for this much twist: the best, [igus' CFROBOT8.PLUS](https://www.igus.com/product/CFROBOT8_PLUS), stands 360° per metre each way, five million times. So the wires are loose and the test decides.
@@ -123,7 +141,7 @@ Then on volts, in this order:
 | Joint | Free length | Twist at the end of travel | Full swings, 5,000 asked | Hardest everyday job, how often | Print with something in the way, how often | Verdict |
 |---|---|---|---|---|---|---|
 | J1 | 126 mm | 1,234° per metre | 7,900 | over 100,000 | over 100,000 | enough |
-| J2 | 136 mm | 671° | 37,600 | over 100,000 | 45,600 | enough |
+| J2 | 146 mm | 630° | 32,900 | over 100,000 | 40,000 | enough |
 | J3 | 120 mm | 1,256° | 10,300 | over 100,000 | 65,600 | enough |
 | J4 | 149 mm | 1,138° | 11,700 | 20,700 | 64 | enough |
 | J5 | 116 mm | 924° | 8,900 | 39,900 | 1,330 | enough |
@@ -134,7 +152,7 @@ Then on volts, in this order:
 - **No wire goes past a hold.** What goes on from a joint's second plug, from a T board or from an earth lug starts past the clamp behind the bore. It goes back beside the clamp, round, and in with the others from the far side; held only at its plug, J4's 48 V would last 3,300 to 3,900 full swings. Each such way is drawn and named in the wire list, and `python arm/wiring.py` fails for a wire without one.
 - **A sleeve covers thin wires only between the two holds of a joint,** a piece for each joint: the safety line's and the cameras'. There the 48 V moves beside them. In the holds they lie bare, so that the hold grips the wires. A hold on the sleeve would let them turn on inside it, into the next bend: at J4 they would last some 15 of the hardest prints instead of 140, by sum. Gripped they last longer than the thick wires at every joint, 14,000 full swings or more.
 - **At J6 the cable tie on the contact block holds the wrist camera's six wires too.** They bend out of the bore right in front of it. Without that tie the bend would turn: they would last some 300 full swings instead of 14,000. The two 24 V wires lie outermost under the tie and the camera's in the hollow between them.
-- **J6 has the least to spare.** The table reckons with the drawn runs. With the wires as they lie, loops and all, the first to break there lasts about 6,000 full swings ([`Hardware/cables/check.py`](../Hardware/cables/README.md)), where 5,000 are asked. The bends before and behind J6's bore roll with the joint and wear it most. More holds do not help enough. One more, behind the bend in front of the bore, also shortens the length that turns: tried on one laying, it gave 5,800 in place of 6,200. A hold on J6's axis at both ends gives about 8,500. That is less than the sum can tell apart, so there is no such hold, and the twist test decides.
+- **J6 has the least to spare.** The table reckons with the drawn runs. With the wires as they lie, loops and all, the first to break there, the wrist camera's trigger, lasts about 5,400 full swings ([`Hardware/cables/check.py`](../Hardware/cables/README.md)), where 5,000 are asked. The bends before and behind J6's bore roll with the joint and wear it most. More holds do not help enough. One more, behind the bend in front of the bore, also shortens the length that turns: tried on one laying, it gave 5,800 in place of 6,200. A hold on J6's axis at both ends gives about 8,500. That is less than the sum can tell apart, so there is no such hold, and the twist test decides.
 - **Beyond the holds nothing rubs:** the front hold of each joint and the back hold of the next sit on the same link, and `python arm/wiring.py` fails if they do not.
 
 ## Data
@@ -219,6 +237,7 @@ Which boards there are, what each does and in which order they come: [ADR-001](d
 - **Every board that does something has a processor,** a small module soldered onto a base board that carries the CAN part, the supply and the plugs. None on the contact block and the pads. On the arm and in the tools each of them has a motion sensor too (owner, 2026-12-25), beside a screw that goes into metal.
 - **The room for each** is drawn as a block in `arm/bought.toml` (fitted = "boards"). All are laid out and fit their rooms, the [T board](../Hardware/boards/t-board/README.md) at all three joints and the [control board](../Hardware/boards/control/README.md) behind the arm among them. The [light pieces](../Hardware/boards/light-piece/README.md) sit in seats of the printed skin, four each on base, shoulder, upper arm and forearm.
 - **Lights** sit in the skin and are wired to the board in that part of the arm.
+- **Three fans** sit in the skin, at the shoulder, the upper arm and the forearm: 25 x 25 x 10 mm, 5 V ([why there](skin.md)). Each hangs on the 6-pin plug of its section's board, with the two temperature sensors, and is switched there. A small plug in its wires lets the shell come off with the fan, while the sensors stay glued to the metal. Its current is assumed, 0.15 A at most, until a fan is chosen; the board's fuse holds 0.31 A at 70 °C.
 - **The bought braking module stays,** and with it the rest of the power box.
 
 ![The room kept for each board](pictures/board-budgets.svg)

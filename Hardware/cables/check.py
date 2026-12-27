@@ -10,7 +10,7 @@ from __future__ import annotations
 import json, sys
 import numpy as np
 from scipy.spatial import cKDTree
-import draw, lay, reach, turn as turning
+import draw, lay, reach, spare, turn as turning
 sys.path.append(str(lay.REPO / "CAD" / "skin"))
 import try_skin                                         # what can be seen from outside, past skin and metal
 
@@ -62,7 +62,7 @@ def main():
     for n, c in laid.items():
         over = min(c["cut"] - lay.to_cut(r["s"], r["long"]) for r in rows if r["s"]["cable"] == n)
         if not -1 <= over <= 11: bad.append(f"{n}: cut to {c['cut']} mm, which is {over:.0f} mm more than it is drawn, with its ends")
-    bad += reach.short(laid); out, many = outside(rows, lines); bad += out
+    bad += reach.short(laid) + spare.missing(lines); out, many = outside(rows, lines); bad += out
     _, cuts, deep = turning.wires(); passing = turning.passing(); bad += cuts
     bad += [f"{n}: {what} comes within {max(mm, 0):.1f} mm of it, at {where}, with {joint} at {at:.0f} degrees; {turning.asked(what):g} mm are asked" for mm, joint, at, n, what, where in passing if mm < turning.asked(what)]
     print(f"{len(laid)} cables of {len(lay.H.harness())} are laid, {len(rows)} lines, {sum(r['long'] for r in rows) / 1000:.1f} m. The others have no drawn way yet.")
