@@ -331,9 +331,13 @@ class Link:
     @property
     def zero_words(self):
         """What a person has to know of that. "" when all is well."""
-        down, doubts = _gravity(), self.doubts
-        return ". ".join(self.text["zero"][word].format(joint=listed([name for name in doubts if doubts[name] == word]), below=down["below"]["name"], above=down["above"]["name"])
-                         for word in dict.fromkeys(doubts.values()))
+        doubts, said = self.doubts, []
+        for word in dict.fromkeys(doubts.values()):
+            names = [name for name in doubts if doubts[name] == word]
+            felt = {name: _gravity(which=which) for name in names for which in ("joint", "also") if _arm()[0][_gravity(which=which)["joint"]]["name"] == name}
+            said += [self.text["zero"][word].format(joint=listed([name]), below=felt[name]["below"]["name"], above=felt[name]["above"]["name"]) for name in names if name in felt and "{below}" in self.text["zero"][word]] \
+                or [self.text["zero"][word].format(joint=listed(names))]
+        return ". ".join(said)
 
     @property
     def asked_to_stop(self):

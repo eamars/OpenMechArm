@@ -99,7 +99,7 @@ def line_names():
 
 
 def described():
-    text, joints, telegrams, down = buses.load(), buses.joints(), buses.telegrams(buses.load()), buses.gravity()
+    text, joints, telegrams, down, also = buses.load(), buses.joints(), buses.telegrams(buses.load()), buses.gravity(), buses.gravity(which="also")
     lines, period, sides = line_names(), text["cycle"]["period"], zeros()
 
     def cycles(ms):
@@ -118,7 +118,7 @@ def described():
                        ("JOINED_MS", text["watch"]["joined"] * 1000), ("SIDES_EACH_MS", round(sides.EACH * 1000)), ("SIDES_LOOK_MS", round(sides.LOOK * 1000)),
                        ("SIDES_LEAST", f"{sides.FREE[0]}f"), ("SIDES_MOST", f"{sides.FREE[1]}f"),
                        ("LIMIT_TOLD_MS", text["push"]["told"]), ("LIMIT_SAME_PART", round(1 / text["push"]["same"])), ("LOCK_FOR_MS", text["push"]["lock_for"] * 1000),
-                       ("GRAVITY_JOINT", down["joint"]), ("GRAVITY_OVER_MS", text["gravity"]["over"]), ("GRAVITY_WAIT_MS", text["gravity"]["wait"]), ("GRAVITY_AGREES", f"{text['gravity']['agrees']}f"), ("GRAVITY_ENOUGH", f"{text['gravity']['enough']}f"),
+                       ("GRAVITY_JOINT", down["joint"]), ("GRAVITY_ALSO", also["joint"]), ("GRAVITY_OVER_MS", text["gravity"]["over"]), ("GRAVITY_WAIT_MS", text["gravity"]["wait"]), ("GRAVITY_AGREES", f"{text['gravity']['agrees']}f"), ("GRAVITY_ENOUGH", f"{text['gravity']['enough']}f"),
                        ("GRAVITY_WATCH_AGREES", f"{text['gravity']['watch_agrees']}f"), ("GRAVITY_WATCH_CLOSE", f"{text['gravity']['watch_close']}f"), ("ONE_G", f"{1000 / text['own']['push']:.1f}f    // counts"),
                        ("GRAVITY_BESIDE", turned(text["gravity"]["agrees"])), ("GRAVITY_WATCH_BESIDE", turned(text["gravity"]["watch_agrees"])),
                        ("ZERO_PAST", turned(text["new_zero"]["past"])), ("PAST_CYCLES", cycles(text["new_zero"]["for"])), ("ZERO_NEAR", turned(text["new_zero"]["near"])),
@@ -153,9 +153,9 @@ def described():
             "// the same, by how much J2 and J3 push otherwise when something is in the flange's way; 0 = the others, which nobody looks at",
             f"static const int32_t IN_THE_WAY[JOINTS] = {{{', '.join(str(round(part(j, text['touch']['pushes']) / 1000)) if j['name'] in ('J2', 'J3') else '0' for j in joints)}}};"]
     row = lambda v: "{" + ", ".join(f"{x + 0.0:.6f}f" for x in v) + "}"
-    out += ["", "// the boards on the two links that GRAVITY_JOINT joins, the one below it first: which of our boards, and what their sensors' push is multiplied with to get its parts along",
+    out += ["", "// the boards on the two links that GRAVITY_JOINT joins, the one below it first, then those of GRAVITY_ALSO: which of our boards, and what their sensors' push is multiplied with to get its parts along",
             "// up and side. Each one's lean is atan2(side, up), and the joint's angle is the first one's less the second one's", "static const struct {", "    int board;", "    float up[3], side[3];",
-            "} LEANS[2] = {" + ", ".join(f"{{{b['board']}, {row(b['up'])}, {row(b['side'])}}}" for b in (down["below"], down["above"])) + "};"]
+            "} LEANS[4] = {" + ", ".join(f"{{{b['board']}, {row(b['up'])}, {row(b['side'])}}}" for b in (down["below"], down["above"], also["below"], also["above"])) + "};"]
     out += ["", "// what each joint has to be set to, in this order: index, sub, bytes, how, value", "static const step_t SET_UP[JOINTS][STEPS] = {"]
     for j, own in zip(joints, steps):
         out.append(f"    {{   // {j['name']}")

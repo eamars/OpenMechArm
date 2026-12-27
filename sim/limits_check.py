@@ -317,14 +317,14 @@ def ring_opens():
 
 
 # ---- gravity
-GRAVITY, DOWN = buses.load()["gravity"], buses.gravity()
+GRAVITY, DOWN, ELBOW = buses.load()["gravity"], buses.gravity(), buses.gravity(which="also")
 LATER = 0.2             # s
 
 
 def crooked(board, way):
-    """Both boards sit as badly as arm/buses.toml thinks they can, against each other: way = 1 or -1."""
-    for which, by, askew in zip(("below", "above"), (way, -way), GRAVITY["askew"]):
-        one, lies = board.own[DOWN[which]["name"]], board.own.lies[DOWN[which]["name"]][1]
+    """The boards sit as badly as arm/buses.toml thinks they can, each against its neighbour: way = 1 or -1."""
+    for name, by, askew in zip((DOWN["below"]["name"], DOWN["above"]["name"], ELBOW["above"]["name"]), (way, -way, way), (*GRAVITY["askew"], GRAVITY["askew"][1])):
+        one, lies = board.own[name], board.own.lies[name][1]
         one.sits = turned(np.radians([0.0, by * askew, 0.0])) @ lies
         up = turned(np.radians([0.0, by * askew, 0.0])).T @ one.own.arm.data.xmat[one.on].reshape(3, 3).T @ board.own.up
         one.off = lies.T @ np.cross([0.0, -by, 0.0], up) / np.abs(np.cross([0.0, 1.0, 0.0], up)).max() * GRAVITY["off"] / 1000
@@ -348,11 +348,11 @@ def stands_at(pose, zero=0.0, way=0, up=None, **more):
     return arm, board
 
 
-def slips(arm, by):
-    """The upper arm turns on its joint's face by so many degrees, and the joint knows nothing of it."""
-    arm.motors[SHOULDER].zero += np.radians(by)
-    arm.data.qpos[SHOULDER] += np.radians(by)
-    arm.data.ctrl[SHOULDER] += np.radians(by)
+def slips(arm, by, j=SHOULDER):
+    """The upper arm, or another link, turns on its joint's face by so many degrees, and the joint knows nothing of it."""
+    arm.motors[j].zero += np.radians(by)
+    arm.data.qpos[j] += np.radians(by)
+    arm.data.ctrl[j] += np.radians(by)
 
 
 def gravity_agrees():
@@ -360,12 +360,12 @@ def gravity_agrees():
     for k, pose in enumerate(poses):
         for way in (1, -1):
             arm, board = stands_at(np.array(pose, float), way=way, up=((0, 0, 1), (0.17, 0, 1), (0, 0.17, 1), (0, 0, -1))[k % 4])
-            good.append(board.link.zero == "agrees" and about(may(arm, SHOULDER)[0], HIGH if pose[1] > FRONT else LOW))
-    say(all(good), f"in {len(poses)} poses, with both boards as crooked as they can be, either way, and the bench level, leaning by 10 degrees or overhead, gravity says the same as J2: {sum(good)} of {len(good)}")
+            good.append(not board.link.doubts and about(may(arm, SHOULDER)[0], HIGH if pose[1] > FRONT else LOW))
+    say(all(good), f"in {len(poses)} poses, with the boards as crooked as they can be, either way, and the bench level, leaning by 10 degrees or overhead, gravity says the same as J2 and J3: {sum(good)} of {len(good)}")
     for way in (1, -1):
         arm, board = stands_at(IN_FRONT, way=way)
         good, kept = [board.switch_on()], []
-        arm.clock.every(0.001, lambda: kept.append(board.link.zero == "agrees"))
+        arm.clock.every(0.001, lambda: kept.append(not board.link.doubts))
         for one in board.own.all:                               # 0.4 g, 60 times a second, is 10 mm/s to and fro
             arm.clock.every(0.001, lambda one=one: setattr(one, "hit", np.full(3, 0.4 / np.sqrt(3) * np.sin(2 * np.pi * 60 * arm.clock.now))))
         for to in (BACK, IN_FRONT, IN_FRONT + [70.0, 20.0, 0, 0, 0, 0], IN_FRONT + [-70.0, 20.0, 0, 0, 0, 0], IN_FRONT + [70.0, 20.0, 0, 0, 0, 0]):
@@ -883,6 +883,26 @@ def link_slips():
     say(stays and standing(arm) and took < 0.8 and board.why.startswith("J2 does not stand where it says"), f"the upper arm slips on its joint by 13 degrees while the arm stands: it is off after {took:.1f} s; {board.why}")
 
 
+def elbow_is_felt():
+    """The boards on the upper arm and on the forearm tell where the elbow stands, as two others do for the shoulder."""
+    pose, elbow, seen_, small = np.array([0.0, -60.0, 90.0, 0.0, 40.0, 0.0]), 2, [], []
+    for off in (20.0, -20.0, 90.0, 180.0, 3.0, -3.0):
+        arm, board, hand, asks = person_at(off, pose, elbow, past=90.0)
+        no, plain = asks("set up"), asks("switch on")
+        (small if abs(off) < 5 else seen_).append(not no and (not plain if abs(off) < 5 else list(board.link.doubts) == ["J3"] and "T board at J3 and the forearm board" in plain))
+    say(all(seen_) and all(small), "an elbow whose zero is 20 degrees beside, either way, 90 or half a turn is in doubt, and the arm is not switched on as usual. 3 degrees are not seen")
+    arm, board, hand, asks = person_at(20.0, pose, elbow)
+    no = asks("set up") or asks("switch on weak", tool_is_off=True)
+    strong = about(may(arm, SHOULDER)[0], HIGH)
+    no = no or to_the_pin(arm, asks, elbow)[1] or asks("stop") or asks("take zero", joint="J3", pin_is_in=True) or asks("switch on") or asks("move", joint="J3", to=10)
+    say(not no and strong and abs(arm.angles()[elbow] - 10) < 0.1, f"the shoulder keeps its torque meanwhile. At its pin the elbow takes its zero, and all is well{'; ' + no if no else ''}")
+    arm, board, hand, asks = person_at(0.0, pose, elbow)
+    no = asks("set up") or asks("switch on")
+    slips(arm, 15.0, elbow)
+    took = until(arm, lambda: standing(arm), 2.0)
+    say(not no and took < 0.8 and board.why.startswith("J3 does not stand where it says"), f"the forearm slips on its joint by 15 degrees while the arm stands: it is off after {took:.1f} s; {board.why}")
+
+
 def leader_minds_no_gravity():
     for moves, name in ((False, "stands"), (True, "sets off")):
         arm, board = stands_at(HOME, 20.0)
@@ -897,7 +917,7 @@ def leader_minds_no_gravity():
 
 
 CHECKS = (person_finds_the_pin_past_a_limit, wakes_in_another_turn, wakes_elsewhere, cut_in_motion, past_half_a_turn, person_asks_for_a_pin, joint_was_past_its_travel, gravity_agrees, zero_is_wrong, first_command_refuses, weak_arm_holds, person_finds_the_pin, zero_is_kept_weak,
-          pushed_past_its_travel, zero_is_cut_short, new_board, person_moves_a_good_arm, gravity_comes_late, nobody_feels, link_slips, leader_minds_no_gravity, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
+          pushed_past_its_travel, zero_is_cut_short, new_board, person_moves_a_good_arm, gravity_comes_late, nobody_feels, link_slips, elbow_is_felt, leader_minds_no_gravity, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
 
 
 def found(k):

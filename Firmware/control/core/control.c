@@ -15,7 +15,6 @@
 
 #define STUCK_CYCLES 5                          // so long nothing gets through on a line, and it counts as broken
 #define STEP_CYCLES 100                         // so long all joints may take for each step of switching on
-#define NOBODY (-1)
 
 // control words, and what the status word says to them (CiA 402)
 enum { WORD_RESET = 0x80, WORD_SHUT_DOWN = 0x06, WORD_OFF = 0x07, WORD_ON = 0x0F };
@@ -236,8 +235,9 @@ static void look_at_the_joints(void) {
         stop(WHY_LIMIT, limits_wrong(), 0);
     }
     int beside;
-    if (gravity_slipped(&beside)) {
-        stop(WHY_ZERO, GRAVITY_JOINT, beside);
+    int slipped = gravity_slipped(&beside);
+    if (slipped != NOBODY) {
+        stop(WHY_ZERO, slipped, beside);
     }
 }
 
@@ -513,12 +513,12 @@ asked_t control_switch_on(bool weak) {
     if (now.state != READY) {
         return ASKED_NOT_NOW;
     }
-    bool doubt = gravity_says() != ZERO_AGREES;     // the shoulder would be too weak to hold the arm in every pose
+    bool doubt = gravity_says(GRAVITY_JOINT) != ZERO_AGREES;    // the shoulder would be too weak to hold the arm in every pose
     for (int j = 0; j < JOINTS; j++) {
         if (!joints[j].seen) {
             return ASKED_NOT_NOW;
         }
-        doubt = doubt || zeros_doubt(j);
+        doubt = doubt || zeros_doubt(j) || gravity_says(j) == ZERO_IN_DOUBT;
     }
     if (doubt && !weak) {
         return ASKED_IN_DOUBT;

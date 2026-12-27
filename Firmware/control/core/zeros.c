@@ -67,7 +67,7 @@ bool zeros_doubt(int j) {
 }
 
 zero_t zeros_say(int j) {
-    zero_t down = j == GRAVITY_JOINT ? gravity_says() : ZERO_NOT_LOOKED_AT;
+    zero_t down = gravity_says(j);
     return down == ZERO_IN_DOUBT || !zeros_doubt(j) ? down : of(j) == FOUND_PAST ? ZERO_PAST_ITS_TRAVEL : of(j) == FOUND_ELSEWHERE ? ZERO_ELSEWHERE : ZERO_NOT_SHOWN;
 }
 
@@ -120,7 +120,7 @@ bool zeros_cycle(bool look, bool driven, int *joint) {
         bool past = joints[j].seen && (joints[j].angle < JOINT[j].low - ZERO_PAST || joints[j].angle > JOINT[j].high + ZERO_PAST);
         now.past[j] = past ? now.past[j] + 1 : 0;
         if (now.past[j] == PAST_CYCLES && of(j) != FOUND_PAST) {
-            found = !zeros_doubt(j) && (j != GRAVITY_JOINT || gravity_says() == ZERO_AGREES);
+            found = !zeros_doubt(j) && (j != GRAVITY_JOINT || gravity_says(j) == ZERO_AGREES);
             *joint = found ? j : *joint;
             put(j, FOUND_PAST);
         }

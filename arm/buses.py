@@ -170,13 +170,13 @@ def motion_sensors(folder=HERE):
     return {name: (s["on"], s["board"][2] @ _motion_on(s["board"][0])) for name, s in drawn.items()}
 
 
-def gravity(folder=HERE):
-    """What tells the angle of the joint that is held against gravity: its number, and for the board below it and the one above it (their places among our boards), what to
+def gravity(folder=HERE, which="joint"):
+    """What tells the angle of a joint that is held against gravity, the one named in "joint" or the one in "also": its number, and for the board below it and the one above it (their places among our boards), what to
     multiply the sensor's push with to get its part along `up` and along `side`. Each board's lean is atan2(side, up), and the joint's angle that of the one below less that of
     the one above. up is square to the joint's axis; side is where up goes when the joint turns by 90 degrees."""
     import numpy as np
     text, arm = load(folder), _read("arm.toml", folder)["joint"]
-    j = next(k for k, about in enumerate(arm) if about["name"] == text["gravity"]["joint"])
+    j = next(k for k, about in enumerate(arm) if about["name"] == text["gravity"][which])
     links, sensors, out = ["bench" if j == 0 else arm[j - 1]["name"], arm[j]["name"]], motion_sensors(folder), []
     axis = np.array(arm[j]["axis"], float)
     if abs(axis[2]) > 0.1:

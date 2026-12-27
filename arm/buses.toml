@@ -52,6 +52,8 @@ near = 20.0                 # mm the tool face may go from where the board was f
 #                             more than the low limit until gravity has said the same: the boards on the two links that the joint joins feel which way is down, and the angle between
 #                             the two is the joint's, wherever the base joint is turned to, and also on a bench that leans
 joint = "J2"
+also = "J3"                 # the same for the elbow, by the boards on the upper arm and on the forearm. The forearm's sits straighter, on four posts 95 x 69 mm apart. A doubt is all that
+#                             comes of it: the elbow keeps its torque, and when nothing is felt the arm goes without
 over = 256                  # ms over which both are averaged, while the joint stands still
 askew = [3.0, 2.0]          # degrees the board below the joint and the one above it sit askew on their links at most, about its axis, in 997 arms of 1000: summed from the drawn
 #                             places, with 0.2 mm of play at each screw and 0.2 mm for each printed place (assumed)

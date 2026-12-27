@@ -1,4 +1,4 @@
-// Whose zero is in doubt until its zero pin has shown it. Gravity tells it of one joint only (gravity.h). Any other that was found past its travel may have been turned in its seat by
+// Whose zero is in doubt until its zero pin has shown it. Gravity tells it of two joints only (gravity.h). Any other that was found past its travel may have been turned in its seat by
 // its stop, and nothing but its pin can tell. Nor does any other joint's sensor tell that its zero is not ours any more, as with a spare: so where each stood when it last spoke is remembered,
 // and one that wakes elsewhere is in doubt. Both are kept with the power off.
 #pragma once

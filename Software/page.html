@@ -134,6 +134,7 @@ function whose() {
 function doubtful(doubts, off) {
   const [name, joint] = doubts.find(([n]) => n === "J2") ?? doubts[0], shoulder = name === "J2", part = joint.part, at = joint.by_gravity ?? joint.degrees;
   const why = joint.doubt === "in doubt" ? `What the ${part} says of its angle and what the arm feels of gravity do not agree. The zero pin settles it.`
+    : joint.doubt === "elsewhere" ? `The ${part} does not stand where it stood when the power went. Is it another joint, or was it turned without power? The zero pin settles it.`
     : joint.doubt === "past its travel" ? `The ${part} was found past its travel, and may have been turned in its seat there. The zero pin settles it.`
     : `The zero of the ${listed(doubts.map(([, j]) => j.part))} is not known to the arm. The ${part}’s zero pin comes first.`;
   const elbow = !shoulder || arm.joints.J3.degrees > 60 && arm.joints.J3.degrees < 120, pin = off && !arm.tool_on && Math.abs(at) < NEAR;

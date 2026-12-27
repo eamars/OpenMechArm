@@ -33,7 +33,7 @@ void path_start(const int32_t *stands) {
 // count from nowhere: its zero pin may lie past one, and what guards its stops then is that it has no more torque than they stand, at any speed (limits.c). When only its pin is still to show
 // where its zero is, that lies no further past the front one than gravity can be wrong
 static bool past(int j, int32_t from, int32_t to) {
-    if (j == GRAVITY_JOINT && gravity_says() != ZERO_AGREES) {
+    if (j == GRAVITY_JOINT && gravity_says(GRAVITY_JOINT) != ZERO_AGREES) {
         return false;
     }
     int32_t high = JOINT[j].high + (j == GRAVITY_JOINT && zeros_doubt(j) ? GRAVITY_BESIDE : 0);
