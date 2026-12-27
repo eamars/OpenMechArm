@@ -31,8 +31,8 @@ Where two parts of the lock touch: how hard they press, how they wear over the y
 | **Dry steel jams** from a friction of 0.21 on | one grease with MoS2 on ramps, seats, posts and hub; thin oil on balls and rollers | the ring turns with x1.3 to spare | two small tubes |
 
 **The gold on the pads may wear through** (19), and nothing is changed there. They have hard gold already: by the handbook 540 to 740 changes of the 10,000 one tool sees ([its page](../Hardware/boards/pad-board/README.md)). A drop of contact lubricant would make that up to ten times as many. But a tool in its holder lies with its pads open and face up, and powder would stick to the lubricant. So the pads stay dry.
-**The pins' tips go first.** They meet every tool, and always with the same spot: by the same handbook the 0.5 µm of gold on a large pin is through after 5 to 226 changes, 23 at the middle, and the small ones have half as much. That sum hangs on the 0.3 mm by which a pin is taken to slide as a tool comes on; without any slide it lasts far longer. Gold rubbed through is not yet a bad contact: 24 V break through what grows on nickel, "tool present" and CAN carry too little for that.
-What decides is a look with a loupe, at pads and pins, after 100, 300 and 1,000 takings, the second test below.
+**The pins' tips go first.** They meet every tool, and always with the same spot: by the same handbook the 0.5 µm of gold on a large pin is through after 5 to 226 changes, 23 at the middle. The small ones, for CAN and "tool present", have half as much gold: about 7 at the middle. That sum hangs on the 0.3 mm by which a pin is taken to slide as a tool comes on; without any slide it lasts far longer. Gold rubbed through is not yet a bad contact: 24 V break through what grows on nickel, "tool present" and CAN carry too little for that.
+What decides is a look with a loupe, at pads and pins, the small ones above all, after 100, 300 and 1,000 takings, the second test below. If the tips do not last some hundred changes, a contact block that is quick to change is no help: then it takes other pins.
 
 **If a shop has no such bath,** the same skin made in gas does as well, and more shops have it. **If neither can be had:** the same steel without the skin, and two rings are ordered, as it then wears. The ring is then as strong, and black no longer. What is lost is the latch: the heads are the harder side again, half of the 0.2 mm lasts x4 at the middle estimate instead of x9 and x0.4 at the worst instead of x0.9, and a worn ring means the flange off J6. The grease matters more, and the ridge's bright land is looked at once a year.
 
@@ -65,7 +65,7 @@ Loads and stresses stand in this order: at rest or in use, the most in a change,
 | 15 | **tool on the recess's floor** | both aluminium | 10 to 30 N | under 1 MPa | **not shown:** it may jam, and its dust lies under balls and pads | the arm, at the change |
 | 16 | **lobes on the recess's wall** | both aluminium | 0, 160 N with the holder 1 mm off | 564 of 492 MPa | **not shown,** as 15 | the arm, at the change |
 | 17 | head in the mouth of its way | flange | 0, 90 N | scores the bevel | lasts | seen |
-| 18 | what lands on the holder in a fault | both aluminium | 380, 420, 600 N | a nick of under 1 mm² | – | the fault is noticed, the nick only by looking |
+| 18 | what lands on the holder in a fault | both aluminium | 380, 420, 850 N | a nick of 1 to 2 mm² | – | the fault is noticed, the nick only by looking |
 | 19 | **spring pins on the gold pads** | the pads, and the pins' tips | 1.2 N | 903 MPa on a spot of 0.04 mm | **not shown** | the tool's resistor reads unsteady |
 | 20 | spring pin in its sleeve | – | 0.3 to 1.2 N | – | **the small ones do not last:** their maker lists 10,000 strokes, so the contact block is changed then. The large ones, listed at up to a million: not sure. Those are straight strokes; here a pin is also pushed sideways | as 19 |
 | 21 | switch's lever on the ring's bore | the lever | 0.8 N | – | lasts on a milled, greased bore | the arm, at the next change |
@@ -76,7 +76,7 @@ Loads and stresses stand in this order: at rest or in use, the most in a change,
 
 - **A knock on the tool.** From about 7 N·m a ball begins to lift. At 17 N·m everything holds, the ring with x2.8. At 42 N·m, the most J6's bearing stands, the ring holds with x2.0, and balls and rollers settle by about 0.001 mm. The lock stays shut.
 - **The arm comes down on a holder that is full or off its place:** 380 N at most, straight down. A nick; the arm notices and stops.
-- **The 48 V die as a tool slides in:** over its place the tool lands with up to 420 N, a press that the lock's ring and screws do not feel. A little earlier the wrist lands on the holder's plate with 500 to 600 N. Nothing of that goes through the lock, but the base joint's bearing is a fifth over its limit for some hundredths of a second.
+- **The 48 V die as a tool slides in:** over its place the tool lands with up to 420 N, a press that the lock's ring and screws do not feel. A little earlier the wrist lands on the holder's plate with up to 850 N. Nothing of that goes through the lock, but the base joint's bearing gets twice its limit for some hundredths of a second ([`mechanics.md`](mechanics.md)).
 - **J6 pushes with all it has at the end of the ring's way,** in every change: 465 N at the studs, both together, and up to 1,130 for two thousandths of a second as it comes, with a holder 1 mm off and turned: that is what the holder is counted with. That is J6's limit in `arm/arm.toml` with a gear that loses 10 %, over the ring's lever (`hardest()` in `CAD/tool_mount.py`, `pushed()` in `CAD/ring.py`). The simulator has 17 N·m there for as long as it pushes, against 21 counted here. The holder's plate stands it x1.8 and more, its posts x1.5 with the arm pressing down as well; at that moment a post's end may lift at one edge, and it closes again (`CAD/loads.py`).
 - **How hard the arm presses down on a waiting tool** is another load, and is counted by itself: 380 N, the simulator's highest with a holder 1.5 mm off its place (`PRESSES` in `CAD/loads.py`).
 - **The ring jams and J6 pushes with all it has:** the studs take it, with a flat of 0.2 mm. If it jams at a screw's head, that screw bends.
@@ -85,10 +85,10 @@ Loads and stresses stand in this order: at rest or in use, the most in a change,
 
 ## The tests that settle it
 
-The finished arm runs the first four by itself, at one holder, in about two hours.
+The finished arm runs the first four by itself, at one holder. All but the second take about two hours; the second runs on for some hours more.
 
 1. **J6 opens and shuts its own lock 1,000 times** and writes down its torque. The torque from 6 to 17° is the friction, the bump before it is the latch. Wear goes with the square root of the count, so 1,000 turns show 22 % of what 20,000 do. Good if the bright land on each ridge is under 0.3 mm wide afterwards, the skin beside it is not cracked, and the friction stayed under 0.15.
-2. **The pads and the pins' tips** in the same run, with a look at 100, 300 and 1,000. Good if the readings stay steady and no grey nickel shows on the pads. On the tips it may.
+2. **The pads and the pins' tips,** with a tool that is really taken and put back 1,000 times: as J6 turns alone, no pin slides. A look with a loupe at 100, 300 and 1,000, at the six small pins first, and the reading of "tool present" written down at every change. Good if the readings stay steady and no grey nickel shows on the pads. On the tips it may.
 3. **The screws' seats:** a paint line over each head and its height, before and after. Good if no line has turned and no head has moved by more than 0.02 mm.
 4. **The recess:** a tool put back 1 mm high and 1 mm off, twenty times. Good if it slides home every time.
 5. **The knock,** by hand: 10 kg on a bar at 0.43 m, in six directions. Good if the tip comes back within 0.02 mm.

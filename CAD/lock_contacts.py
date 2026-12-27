@@ -96,7 +96,7 @@ WEAR = {
 # ---- what is bought, by its maker's sheet
 PIN_FORCE = (25 * KG / 1000, 120 * KG / 1000, 1.14, 2.29)     # N free, N at the middle of its way, mm there, mm at its end: Mill-Max 0853 and 0851, catalogue page 28
 PIN_LIFE, PIN_GOLD = 1_000_000, 0.5     # strokes "up to"; µm of gold over nickel on plunger and sleeve: the same page
-SMALL_PIN = (10_000, 0.25)      # the same of the six small pins, for CAN and "tool present": YIYUAN YTC1P-5025-01 and -5020-01 (Hardware/boards/contact-block)
+SMALL_PIN = (10_000, 0.25, 1.0) # the same of the six small pins, for CAN and "tool present", and N on the pad: YIYUAN YTC1P-5025-01 and -5020-01 (Hardware/boards/contact-block)
 PAD_GOLD = (0.04, 0.10)         # µm of gold on a pad of ENIG (IPC-4552A: 1.58 to 3.94 µin; read in a search engine's summary only)
 HARD_GOLD = 1.27                # µm on the pads as drawn (Hardware/boards/pad-board)
 GOLD_HARD = (70 * KG, 170 * KG)         # MPa: the gold of ENIG, hard gold (assumed: 60 to 90 and 130 to 200 Knoop)
@@ -670,7 +670,7 @@ def rows(j6, passes, felt, hit, bends, still):
     spot = (3 * one * PIN_TIP / (4 * 65e3)) ** (1 / 3)      # mm, the radius of what touches (s; E* of 65 GPa assumed for gold on copper and board)
     gold = WEAR["gold on gold"]
     pad = lambda k, h: k * one * PIN_WIPE / h / (2 * spot * PIN_WIPE) * 1000         # µm off a pad in one mating
-    tip = lambda k: math.pi * PIN_TIP * (PIN_GOLD / 1000) ** 2 / (k * one * PIN_WIPE / GOLD_HARD[1])     # matings until a flat as deep as the gold is thick is rubbed onto a pin's round end
+    tip = lambda k, thick=PIN_GOLD, push=one: math.pi * PIN_TIP * (thick / 1000) ** 2 / (k * push * PIN_WIPE / GOLD_HARD[1])     # matings until a flat as deep as the gold is thick is rubbed onto a pin's round end
     add(19, pair=f"a gold-plated plunger with a round end, {PIN_GOLD:g} µm of gold over nickel (n: Mill-Max), on a pad of hard gold, {HARD_GOLD:g} µm over nickel (n: Hardware/boards/pad-board)",
         force=f"{one:.1f} N on a 24 V pin, {press['earth']:.1f} N on the earth pin (s, with n: Mill-Max's spring and the contact block's page); about 12 N all together",
         stress=f"about {one / (math.pi * spot ** 2):.0f} MPa over a spot of Ø{2000 * spot:.0f} µm (s, a: the tip's radius). The gold is softer than that, the nickel under it is not",
@@ -679,11 +679,11 @@ def rows(j6, passes, felt, hit, bends, still):
         damage="the gold is rubbed through: on the pins' tips, which rub the same spot each time, and on the pads along the wipe",
         function="the contact is then nickel on nickel, which grows a skin. 24 V at 4 A breaks through it. The \"tool present\" wire carries 0.2 mA at 3 V and CAN a few mA: they do not, and begin to drop out",
         after=f"a pad's gold is through after {HARD_GOLD / pad(gold[2], GOLD_HARD[1]):,.0f} to {HARD_GOLD / pad(gold[0], GOLD_HARD[1]):,.0f} matings, {HARD_GOLD / pad(gold[1], GOLD_HARD[1]):,.0f} at the middle figure; the most is for a contact with lubricant on it; "
-              f"a pin's tip after {tip(gold[2]):.0f} to {tip(gold[0]):,.0f}, {tip(gold[1]):.0f} at the middle (s, with n: WEAR). A tool is mated {CHANGES // 2} times, the pins {CHANGES}. "
+              f"a pin's tip after {tip(gold[2]):.0f} to {tip(gold[0]):,.0f}, {tip(gold[1]):.0f} at the middle, and of a small pin's {tip(gold[1], *SMALL_PIN[1:]):.0f} (s, with n: WEAR; its tip taken as round as a large one's). A tool is mated {CHANGES // 2} times, the pins {CHANGES}. "
               f"ENIG alone, {PAD_GOLD[0]:g} to {PAD_GOLD[1]:g} µm (n: IPC-4552A), would be through after {PAD_GOLD[1] / pad(gold[1], GOLD_HARD[0]):.0f}. "
               "Without any wipe a pin on a pad lasts far longer: these figures stand and fall with the wipe",
         noticed="by the arm: no 24 V, or \"no tool\" in the middle of a job, which ends a print. Before that: the forearm board reads the tool's resistor at every change, and its reading begins to wander",
-        done="nothing on the pads: a contact lubricant would make the gold last longer, but they lie open with the tool in its holder, face up, and powder would stick to it (electronics' advice). A look with a loupe after 100, 300 and 1,000 takings decides (Hardware/boards/pad-board). The pad board is glued into its tool plate, the pins are soldered into the contact block: neither is quick to change",
+        done="nothing on the pads: a contact lubricant would make the gold last longer, but they lie open with the tool in its holder, face up, and powder would stick to it (electronics' advice). A look with a loupe after 100, 300 and 1,000 takings decides, at the small pins above all, and with a tool really taken from its holder each time (Hardware/boards/pad-board). The pad board is glued into its tool plate, the pins are soldered into the contact block: neither is quick to change",
         verdict=f"not shown, by these sums: the pads' gold lasts x{HARD_GOLD / pad(gold[1], GOLD_HARD[1]) / (CHANGES / 2):.2f} of a tool's matings at the middle figure. "
                 "Gold rubbed through is not yet a bad contact: what it means needs a test")
 

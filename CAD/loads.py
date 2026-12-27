@@ -49,8 +49,8 @@ PRESSES = 380.0      # N, straight down: how hard the arm presses a waiting tool
 #                      touch probe's holder, 1 mm off its place and turned by 0.8 degrees; 375 with 1.5 mm. sim/change_check.py holds every change against it
 STUDS = 1130.0       # N on a holder's studs, both together, for 2 ms as J6 brings the lock ring to the end of its way. From the simulator, where ring and stud do not give: 1122 at the touch probe's
 #                      holder, 1 mm off its place and turned by 0.8 degrees; 959 at the hotend's. More than twice the push that stays, 929
-WRIST_LANDS, LANDS_AT = 600.0, (38.8, 21.9)    # N on a holder's plate as the 48 V die while a tool slides in, and where, from the waiting tool's axis. From the simulator, as a mean over 10 ms: 530 at a holder on
-#                                         the bench whose plate and posts give, 600 at the touch probe's, taken as stiff; 680 at the first if it did not give
+WRIST_LANDS, LANDS_AT = 850.0, (38.8, 21.9)    # N on a holder's plate as the 48 V die while a tool slides in, and where, from the waiting tool's axis. From the simulator, as a mean over 10 ms, of cuts at every
+#                                         0.02 s of the slide: 844 at a holder on the bench with the gripper, 812 with the hotend, 590 at the touch probe's. Joints without friction, so the most there can be
 NEAR_POST = 0.9         # of what tips the plate forwards then goes into the nearer post, as the plate's back edge twists (finite elements: 0.86 on the bench, 0.90 at the probe's)
 ON_WOOD, WOOD_GIVES = 0.2, 0.5          # friction of the base plate on the bench top, the low end for metal on wood; how much of its pull a bolt through wood is taken to lose until it is tightened again
 PROOF = {"8.8": 580.0, "12.9": 970.0}   # MPa
@@ -68,6 +68,15 @@ ASKED = 1.3          # times stronger than the load, everywhere; with a screw mi
 MISSING, ASKED_MISSING = ", one screw missing", 1.1
 HARD_CASES = {"": (0.0, 0), ", its screws' pull uneven by a quarter": (0.25, 0), MISSING: (0.0, 1)}
 SCREW_YIELD, M8_CORE = 1080.0, 6.47     # MPa, class 12.9; mm, an M8 thread's core
+
+
+def on_its_edge(moment, r):
+    """N in the screw in the middle of a round end that is tipped until it stands on its edge alone, with so much of it pressed flat that aluminium bears it. moment N·mm, r mm."""
+    pull = moment / r
+    for _ in range(20):
+        flat = (pull / BEARING / (4 / 3 * math.sqrt(2 * r))) ** (2 / 3)        # mm: how far in from the edge that sliver of the circle goes
+        pull = moment / (r - .6 * flat)                                         # its middle
+    return pull
 
 
 def preload(size, grade="12.9"):
@@ -237,7 +246,8 @@ def main() -> int:
     # the 48 V die while a tool slides in: the arm sinks until its brakes hold, and J6's bracket lands on the front end of one of the plate's two arms
     out.append(("holder plate", "one of its arms, the wrist landing on it as the 48 V die", WRIST_LANDS * (LANDS_AT[1] - root) / (across * (D.HOLDER_FLOOR + D.HOLDER_WALL) ** 2 / 6), YIELD, "MPa"))
     for post, places in (("holder post", D.HOLDER_POSTS), ("probe post", D.PROBE_POSTS)):
-        out.append((post, "its end tipping over, the same", NEAR_POST * WRIST_LANDS * (LANDS_AT[1] - places[0][1]) / 1000, f8 * D.HOLDER_POST / 2000, "N·m"))
+        # its end lifts all but at one edge for those hundredths of a second and closes again, as long as its screw does not stretch for good
+        out.append((post, "its M8 pulled as that end tips up, the same", on_its_edge(NEAR_POST * WRIST_LANDS * (LANDS_AT[1] - places[0][1]), D.HOLDER_POST / 2), PROOF["12.9"] * STRESS_AREA["M8"], "N"))
     for post, places, face, foot in (("holder post", D.HOLDER_POSTS, D.HOLDER_FACE, D.HOLDER_FOOT[4]), ("probe post", D.PROBE_POSTS, D.PROBE_HOLDER_FACE, D.BASE_PLATE[2])):
         apart, tall = places[1][0] - places[0][0], face - D.TOOL_PLATE - D.HOLDER_FLOOR - foot
         out.append((post, "its end lifting at one edge, both lever ends pushing alike", push * D.HOLDER_STUDS[0] / apart * tall / 2000, f8 * D.HOLDER_POST / 8000, "N·m"))
