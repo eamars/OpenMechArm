@@ -7,7 +7,8 @@ Fails on a wire that bends too tightly, stands in a part or in another wire, doe
 it while a joint turns through its whole travel (turn.py); and on a section's STEP file that is not of these wires. Takes two and a half minutes, one when nothing on the arm has changed since the last time.
 """
 from __future__ import annotations
-import json, sys
+import json, os, sys
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")       # before numpy: each worker would reserve 1.5 GB for threads that find nothing to do
 import numpy as np
 import draw, lay, reach, turn as turning
 

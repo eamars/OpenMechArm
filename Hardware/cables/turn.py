@@ -4,9 +4,10 @@ between a joint's two holds. The other joints stay as drawn, but for the elbow: 
 No steps from angle to angle. What turns keeps its height along the axis and its distance from it. So wherever a wire and a surface have both of these alike, they meet, at an angle that follows from where they are now.
 """
 from __future__ import annotations
-import json, math, sys
+import json, math, os, sys
 from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")       # before numpy: each worker would reserve 1.5 GB for threads that find nothing to do
 import numpy as np
 from scipy.spatial import cKDTree
 import draw, lay

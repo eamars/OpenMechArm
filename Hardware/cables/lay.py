@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib, json, math, multiprocessing, os, re, sys, time, tomllib
 from functools import lru_cache
 from pathlib import Path
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")       # before numpy: each worker would reserve 1.5 GB for threads that find nothing to do
 import numpy as np
 REPO = next(p for p in Path(__file__).resolve().parents if (p / "arm" / "cables.toml").exists())
 sys.path[:0] = [str(REPO / "CAD"), str(REPO / "arm")]
