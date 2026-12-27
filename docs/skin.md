@@ -51,7 +51,7 @@
 - **Stays open:** the back, for the control board; the lower rear corner on the open side, for the wires from the bench.
 - **Lights and fan:** two light pieces on each side, 42 and 108 mm over the bench, each on one M3 x 6 from inside, a ledge against turning. The seat for a fan between those on the upper arm's side, behind four slots; it stays empty. Air leaves round the turning shoulder and at the back.
 - **Cables:** ten small eyes for ties along the walls, one within 20 mm of each light's plug.
-- **Printed** upside down, all three, without support: every slope is 45° or steeper, and the widest bridge is 7 mm, in the feet. The checker for printed parts found no fault while the cover was in one piece; what hangs has been measured again since. It warned of two things that stay: the sharp upright edges, which are the skin's look, and the edges of the holes in the top without a bevel, where nothing has to fit.
+- **Printed** upside down, all three, without support: every slope is 45° or steeper, and the widest bridge is 7 mm, in the feet. The checker for printed parts finds no fault in any of the three. It warns of two things that stay: the sharp upright edges, which are the skin's look, and the edges of the holes in the top without a bevel, where nothing has to fit.
 
 ## Shoulder
 
