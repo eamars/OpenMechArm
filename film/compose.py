@@ -11,7 +11,8 @@ The check lets the simulator look from the same place, with its own camera, and 
 that Fusion draws along every edge: the milled parts, the scale, the shells' block, without what moves along with the camera. Five moments, at each of
 which the arm is on its way. Of the simulator's poses from half a second before to half a second after, the one of this very moment has to fit best; and
 it has to fit best where it lies and as large as it is, not a few pixels beside it or a hundredth larger. A moment at which every pose fits nearly as
-well says nothing and is passed over; a view needs three that say something.
+well says nothing and is passed over; a view needs three that say something. Where only a straight edge is seen, it can be slid along itself: such a moment
+tells the time and how far the edge is off across itself, not its size.
 """
 
 from __future__ import annotations
@@ -117,6 +118,16 @@ def picture(told, view, k):
     return SCENE / "pictures" / told["views"][view]["folder"] / f"{k:04d}.png"
 
 
+def slides(places):
+    """If the outline fits as well anywhere along one line, it is a straight edge: how far it is off across that line. Otherwise None."""
+    good = np.array([w for w, f in places.items() if f >= 0.9 * max(places.values())])
+    middle = good.mean(axis=0)
+    _, long, ways = np.linalg.svd(good - middle, full_matrices=False)
+    if len(good) < 5 or long[0] < 3 * long[1] or np.ptp((good - middle) @ ways[0]) < 3:
+        return None
+    return ways[1] * (ways[1] @ middle)
+
+
 def check(only=None):
     s = Simulator(outlines=True)
     n, bad = len(s.told["frames"]), 0
@@ -124,9 +135,12 @@ def check(only=None):
     for view in [only] if only else s.told["views"]:
         there = [k for k in range(n) if turned[k] > ON_THE_WAY and picture(s.told, view, k).exists()]
         judged, worst = 0, []
-        for k in [there[i] for i in np.unique(np.linspace(0, len(there) - 1, 9).round().astype(int))] if there else []:
+        spread = dict.fromkeys(there[i] for many in (9, 33) for i in np.linspace(0, len(there) - 1, many).round().astype(int)) if there else ()
+        for tried, k in enumerate(spread):
+            if judged == 5 or judged >= 3 and tried >= 9:           # the arm passes some cameras only now and then: there it takes more moments
+                break
             own = s.outline(view, k)
-            if judged == 5 or len(own[0]) < ENOUGH:
+            if len(own[0]) < ENOUGH:
                 continue
             grey = np.asarray(Image.open(picture(s.told, view, k)).convert("L"), float)
             lines = gaussian_filter(np.minimum(black_tophat(grey, size=(7, 7)), 120), 0.7)         # thin and darker than both sides, however dark these are
@@ -147,7 +161,9 @@ def check(only=None):
             when = min((i for i in fits if fits[i] >= (1 - SAME) * max(fits.values())), key=lambda i: abs(i - k))
             where = min((w for w in places if places[w] >= (1 - SAME) * max(places.values())), key=lambda w: max(map(abs, w)))
             larger = max(sizes, key=sizes.get)
-            wrong = abs(when - k) > OFF or max(map(abs, where)) > OFF or sizes[larger] >= fits[k]
+            across = slides(places)
+            where = where if across is None else across
+            wrong = abs(when - k) > OFF or max(map(abs, where)) > OFF or across is None and sizes[larger] >= fits[k]
             bad += wrong
             worst.append(f"{'FAIL ' if wrong else ''}{k}: {when - k:+d} pictures, {where[0]:+.1f} {where[1]:+.1f} pixels, {fits[k]:.0f} against {min(fits.values()):.0f} at the worst moment and {sizes[larger]:.0f} at size {larger}")
         bad += judged < 3
