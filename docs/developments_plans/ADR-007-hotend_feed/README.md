@@ -24,6 +24,34 @@ What was collected on 2026-12-26 from the makers' pages follows, with the figure
 - **What is printed:** 1.75 mm, the ABS family. No soft filament.
 - **Heat: at most 1 W up into the tool plate** over a 100 °C plate. A small switch in the tool flange, which every tool's 24 V hangs on, is allowed 85 °C. With 3 W the flange may reach 91, with 1 W it stays under 82 ([heat](../../accuracy.md)). So the heatsink's fan and the way it is mounted keep the heat off the plate.
 
+## Before it is drawn: what the pipe asks, and the choices
+
+The demo print is a pipe that bends from upright to level (owner, 2026-12-27). Tried on the arm as it is drawn, with its skin, the hot plate and the two printheads as outlines (mechanical, 2026-12-28). It is a coarse search, a ring of the pipe every 15 degrees. Not in it: the cooling duct, the wires, the filament's tube. The drawn tool gets a check of its own.
+
+![The arm printing a pipe with a 90 degree bend, the nozzle at 15, 60 and 90 degrees off upright](pipe.png)
+
+**It can be printed, with either printhead,** Ø40 with a bend of 30 to 90 mm radius, at about two thirds of the places and directions tried on the plate. The nozzle goes round each ring without the wrist turning over.
+
+- **The nozzle stays at 65° to the flange's axis, as today.** From 55 to 70° everything works: the whole plate upright, leaning 30 and 60° to all sides, and the pipe. At 45° and less some steep leans are out of reach; from 75° on the wrist meets the plate's edge; at 90° no pipe can be begun.
+- **The Orbiter's four threads look at the wrist.** Its maker's 3D model (of the v3.0; the v3.5 is 0.5 mm wider) shows why: they are 16.5 x 23 mm apart, M3, 4.6 deep, on the side opposite the slim one. On the slim side the head stands out only 13 mm from the nozzle, against 28 at the fan and 42 at the motor. Mounted so, the slim side looks at the plate when the nozzle lies level.
+- **The pipe's level end may come down to 20 mm over the plate,** its lower edge; lower was not tried.
+- **The bend's radius is at least twice the pipe's own radius,** for the slicer: its layers may be 0.1 to 0.3 mm thick, and in a bend they are thicker outside than inside.
+- **The wrist camera may stay on** for the pipe. For flat prints that lean it still comes off.
+- **There is room for the hotend's board behind the motor's end,** as today, and for a blower beside it or beside the wedge. Behind the filament's inlet, at the fan or on the slim side the board costs most of the places for a tight bend.
+- **The filament's tube comes from the camera's mast** beside the plate. Hung there 0.7 m over the bench, it is about 1 m long, changes by 54 mm over the whole pipe, turns by 78° at most at the inlet and passes the arm by 26 mm or more. From above the shoulder it would lie on the forearm.
+- **Weight,** estimated: 0.3 kg with the Orbiter, 0.2 with the Rapido, without the tool plate; today's mock-up has 0.4.
+
+### The choices
+
+| | Ways | Recommended |
+|---|---|---|
+| **The milled part** | 1. A flat wedge of 25° on the tool plate's four M6, with threads in its slope; a printed plate 10 mm thick between it and the head. About 60 g. 2. The wedge printed as well, 35 g less and no metal to make; but its screws then clamp plastic at 70 °C, and that gives way in time | **1,** as the owner described it. The printed plate is also what keeps the heat back: 0.9 W at most through it with the head 30° warmer than the metal, where 1 W is allowed. So no head is ever screwed to the metal itself |
+| **The threads in it** | 1. M3 at 20 x 20 mm, as on the carriage of an MGN12H rail, which most printers' toolheads are made for. 2. Our own pair 38 mm apart ([ADR-008](../ADR-008-spare_mounting_points/README.md)). 3. Both | **3.** They do not get in each other's way |
+| **The board** | 1. Ours, 46 x 44 mm. It gives 0.69 A, the Orbiter needs 0.55, and it reads the Orbiter's sensor type. The filament sensor of the Orbiter has no input yet; its plug has three empty pins. 2. A bought toolhead board | **1,** for its second switch in the heater's wire. Electronics says whether the filament sensor can come in |
+| **The Rapido's extruder** | 1. On the camera's mast beside the spool, a tube of about 1 m to the tool. 2. On the forearm, a short tube | **1.** With 2 the tool could not stay in its holder with its line on, and the forearm would carry some 0.15 kg more. What 1 costs is written above: more pull-back, and up to 0.8 mm of filament moving in the tube as it bends |
+| **The pipe** | 1. Ø40 with a bend of 45 mm. 2. Smaller, down to Ø30 with 30 mm: it goes as well, but shows less | **1.** Its end's lower edge then hangs 35 mm over the plate, and it is 75 mm high in all |
+| **Which head first** | the Orbiter or the Rapido | **The Orbiter** is rehearsed and filmed: its maker gives a 3D model, and there is no second machine for the filament. The Rapido's printed plate is drawn in the same round, to show that the one wedge takes both |
+
 ## The options
 
 Figures are the makers' own unless marked (r): then they come from a shop or a forum.
@@ -80,5 +108,5 @@ Written before the owner's direction. Of the three ways below the tool takes the
 
 - A hobby arm with six joints whose builder measured one way against the other.
 - How long a feed tube may be.
-- A drawing of the v3.5 itself; a notice from E3D that the Roto and the Hemera XS are ended; the Rapido's holes from Phaetus.
+- A drawing of the v3.5 itself; its maker has the v3.0 as a [3D model](https://github.com/LorinczElectronics/Smart-Orbiter-SO3) (public domain), 0.5 mm narrower. A notice from E3D that the Roto and the Hemera XS are ended; the Rapido's holes from Phaetus.
 - A one-piece unit with a heater of 115 W at this weight.
