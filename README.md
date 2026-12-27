@@ -75,6 +75,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `film/zeroing.py`, `film/zeroing_film.py` | the pictures of [`docs/zeroing.md`](docs/zeroing.md): how the arm stands for each joint's zero pin, and where the pin goes in. And its film |
 | `CAD/ways_out.py` | what has to come off first to take one part out of the finished arm, with screws and cables: [the page on repair](docs/developments_plans/ADR-009-repair/README.md) |
 | `CAD/part_pictures.py` | the pictures of the tool mount, a tool's holder, the round posts, the camera yoke and the lock switch in [`docs/`](docs/), drawn from the parts |
+| `CAD/skin/pictures.py` | the pictures of [`docs/skin.md`](docs/skin.md): how each section of the skin comes apart, and one shell of it from inside |
 | `CAD/lock_contacts.py` | every place where two parts of the tool lock touch: what presses there, what it stands, and how it wears over 20,000 changes. `CAD/lock_picture.py` draws where each is |
 | `CAD/bench.py` | draws the bench from above: what stands on it, how far the arm reaches, and how large a top it takes |
 | `Hardware/boards/first_try.py` | the picture on each board's page that shows where the meter goes when the board is tried on the bench for the first time |
