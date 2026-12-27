@@ -1253,18 +1253,12 @@ def screws():
 
 def seats():
     """What sits in the skin: (its name, what it is, the joint whose output carries it, the middle of its back, the way its long side runs, the way it looks). A section's light pieces are
-    numbered as their cable goes, from the board on, and each has its plug "in" towards the one before."""
+    numbered as their cable goes, from the board on. Which way round each lies is chosen here, so that its plug "in" is at the end nearer to the one before."""
     base, sides, facets, back = [base_wall(a, z) for a, z in ((90, G_LIGHTS[0]), (90, G_LIGHTS[1]), (-90, G_LIGHTS[1]), (-90, G_LIGHTS[0]))], body_lights(), shoulder_lights(), fore_lights()
     out, deep = [], WALL + LAMP[4] + LAMP[2]
-    for section, on, start, those in (("base", "bench", [73.0, 0.0, 21.0], [(w, w.along) for w in base]), ("shoulder", "J1", [23.0, -59.0, 144.0], [(w, w.up) for w in facets]),
-                                      ("upper arm", "J2", [180.0, 107.0, 191.0], [(sides[i], sides[i].up) for i in (1, 2, 3, 0)]), ("forearm", "J3", [320.0, -28.0, 191.0], [(back[i], back[i].along) for i in (2, 0, 1, 3)])):
-        before = start                              # about where the board's plug for them is
-        for i, (wall, way) in enumerate(those, 1):
-            at = wall.point(0.0, 0.0, deep)
-            if sum((b - a) * w for a, b, w in zip(at, before, way)) > 0:
-                way = [-v for v in way]
-            out.append((f"light {i}, {section}", "light", on, at, way, wall.out))
-            before = at
+    for section, on, those in (("base", "bench", [(w, w.along, turn) for w, turn in zip(base, (1, 1, -1, 1))]), ("shoulder", "J1", [(w, w.up, turn) for w, turn in zip(facets, (-1, 1, -1, 1))]),
+                               ("upper arm", "J2", [(sides[i], sides[i].up, turn) for i, turn in ((1, 1), (2, 1), (3, -1), (0, 1))]), ("forearm", "J3", [(back[i], back[i].along, -1) for i in (2, 0, 1, 3)])):
+        out += [(f"light {i}, {section}", "light", on, wall.point(0.0, 0.0, deep), [turn * v for v in way], wall.out) for i, (wall, way, turn) in enumerate(those, 1)]
     fan = shoulder_fan()
     return out + [("fan, shoulder", "fan", "J1", fan.point(0.0, 0.0, WALL + FAN[1]), fan.along, fan.out)]
 

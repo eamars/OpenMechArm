@@ -13,7 +13,6 @@ Runs inside Fusion with the arm's assembly open, "OpenMechArm assembly".
   check()   looks for overlaps with EYOU's real joint models. CAD/room.py knows the joints only as plain cylinders
 """
 
-import hashlib
 import json
 import re
 import sys
@@ -43,7 +42,8 @@ def _ours():
 def _files():
     """Every file that belongs on the arm: name -> (where it is, its mark)."""
     known = json.loads((HERE.parent / "drawn.json").read_text(encoding="utf-8"))
-    cables = {f"cables, {p.stem.replace('-', ' ')}": (p, hashlib.sha256(p.read_bytes()).hexdigest()[:16]) for p in sorted(CABLES.glob("*.step"))}
+    laid = json.loads((CABLES / "files.json").read_text(encoding="utf-8"))         # for each file, first the mark of the wires in it: a file written anew from the same wires is no new one
+    cables = {f"cables, {p.stem.replace('-', ' ')}": (p, laid[p.stem][0]) for p in sorted(CABLES.glob("*.step"))}
     return cables | {p.stem.replace("-", " "): (p, known[f"bought/{p.name}"]["file"]) for p in sorted(HERE.glob("*.step"))} | {n: (MODEL / f"{n}.step", f["mark"]) for n, f in _ours().items() if n != HOLDER}
 
 

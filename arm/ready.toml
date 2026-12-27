@@ -52,16 +52,16 @@
 "converter board*" = "drawn"
 "contact block*" = "drawn"
 "pad board*" = "drawn"
-"light ?, *" = "drawn"             # they sit in the skin: only where that is shown
+"skin, *" = "drawn"                # its 20 pieces
+"light ?, *" = "drawn"             # they sit in the skin
 
 [not_ready]
-"skin, *" = "redrawn"               # drawn as it is made and clear of the arm; the cables as they lie are still tried in it
 "fan, *" = "stand-in"
 "hotend*" = "redrawn"               # ADR-007, its board and the board's holder too
 "extruder*" = "redrawn"
 "nozzle" = "redrawn"
 "filament path*" = "redrawn"
-"*wires*" = "loose"                 # until they are drawn as they lie
+"*wires*" = "a way only"            # plain rods for the checks and the simulator. The cables as they lie are in Hardware/cables: those are shown in their place
 "touch probe" = "stand-in"          # its tool plate and its holder are ready
 "base camera, *" = "stand-in"       # all six cameras are plain boxes. What a camera sees is ready: that needs only its place
 "shoulder camera, open side" = "stand-in"
