@@ -18,15 +18,15 @@ firmware does about it. Figures are those of the makers' sheets (Infineon BTT601
 """
 
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from itertools import product
 from math import exp, log
 from pathlib import Path
 
 import numpy as np
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path[:0] = [str(Path(__file__).resolve().parents[1]), str(Path(__file__).resolve().parents[3] / "arm")]
 import spice  # noqa: E402
+from workers import side_by_side  # noqa: E402
 
 BEATS = (500.0, 5000.0)                                      # a second, high and low the same time: the least and the most the firmware may give
 THREE, FIVE = (3.2, 3.4), (4.8, 5.2)                         # V: the module's 3.3 V and the board's 5 V, at the ends
@@ -167,7 +167,7 @@ def main():
     # ---- the beat
     needs = [f * LEAST[0] * a / (LEAST[0] * a + LEAST[1] * b) + OFFSET for f in FIVE for a in (.99, 1.01) for b in (.99, 1.01)]
     ends = [(rate, three, five, HOLD_C * c, STEP_C * s, d) for rate in BEATS for three, five in zip(THREE, FIVE) for c in (.7, 1.2) for s, d in ((.9, 1e-13), (1.1, 1e-11))]
-    with ProcessPoolExecutor(8) as pool:
+    with side_by_side(8) as pool:
         found, broken = list(pool.map(beat, *zip(*ends))), list(pool.map(tried, failures()))
     low, late, gate = min(f[0] for f in found), max(f[1] for f in found), min(f[2] for f in found)
     line(low > 1.2 * max(needs), f"{BEATS[0]:.0f} to {BEATS[1]:.0f} beats a second hold Q1 on", f"{low:.2f} V, {max(needs):.2f} needed; {gate:.1f} V at its gate, which is on from 4.5 V")

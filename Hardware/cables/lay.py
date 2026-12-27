@@ -6,14 +6,15 @@ strand and in its holds, and is as long as it is cut. What it finds goes into la
     lay.py anew     all of them from the start, half an hour. So does the first when it cannot put right what is laid
 """
 from __future__ import annotations
-import hashlib, json, math, multiprocessing, os, re, sys, time, tomllib
+import hashlib, json, math, os, re, sys, time, tomllib
+from concurrent.futures import as_completed
 from functools import lru_cache
 from pathlib import Path
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")       # before numpy: each worker would reserve 1.5 GB for threads that find nothing to do
 import numpy as np
 REPO = next(p for p in Path(__file__).resolve().parents if (p / "arm" / "cables.toml").exists())
 sys.path[:0] = [str(REPO / "CAD"), str(REPO / "arm")]
 import cables, harness as H, solids, wiring  # noqa: E402
+from workers import enough, side_by_side  # noqa: E402
 HERE, FIELD = Path(__file__).resolve().parent, REPO / "out" / "electronics" / "cables" / "field.npz"
 STEP = 1.5                              # mm between two points of a rope
 GRID, FAR = 1.0, 6.0                    # mm: the field's grid, and how far from a part it still tells
@@ -373,13 +374,12 @@ def _put(new, to):
 
 def field():
     """Measures the parts round the drawn ways, a minute and a half. Not again while no file has changed that they come from."""
-    from concurrent.futures import ProcessPoolExecutor
     mark = _sources()
     if FIELD.exists():
         with np.load(FIELD) as z:
             if str(z.get("mark", "")) == mark: return z["f"].shape
     low, size, coarse = _keys(); f = np.full(size, FAR, np.float32); who = np.zeros(size, np.int16); names = [""]
-    with ProcessPoolExecutor(8) as pool:
+    with side_by_side(8) as pool:
         for rows in pool.map(_one, [(k, 20) for k in range(20)]):
             for name, g, d in rows:
                 names.append(name); k = tuple(g.T); less = d < f[k]; k = tuple(q[less] for q in k); f[k] = d[less]; who[k] = len(names) - 1
@@ -803,10 +803,10 @@ if __name__ == "__main__":
     print("the parts round the cables:", field(), f"{time.time() - t:.0f} s", flush=True)
     for how in ("from what is laid", "anew") if (HERE / "laid.json").exists() and "anew" not in sys.argv else ("anew",):
         if best and not best[1]: break
-        with multiprocessing.Pool(STARTS) as pool:      # where each wire lies in its strand is luck at first, and not every start comes out right
-            for _, seed, lines, bad in pool.imap_unordered(start, [(how, k) for k in range(STARTS if how != "anew" else 3 * STARTS)]):
-                print(f"{how}, start {seed + 1}, {time.time() - t:.0f} s:", "; ".join(bad) or "nothing wrong", flush=True)
+        with side_by_side(STARTS) as pool:      # where each wire lies in its strand is luck at first, and not every start comes out right
+            for job in as_completed([pool.submit(start, (how, k)) for k in range(STARTS if how != "anew" else 3 * STARTS)]):
+                _, seed, lines, bad = job.result(); print(f"{how}, start {seed + 1}, {time.time() - t:.0f} s:", "; ".join(bad) or "nothing wrong", flush=True)
                 if best is None or len(bad) < len(best[1]): best = lines, bad
-                if not bad: break
+                if not bad: enough(pool); break
     clear(); out = write(best[0])
     print(f"{len(out)} cables, {len(ropes())} ropes: laid.json, {time.time() - t:.0f} s"); sys.exit(bool(best[1]))

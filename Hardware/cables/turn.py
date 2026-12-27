@@ -4,13 +4,12 @@ between a joint's two holds. The other joints stay as drawn, but for the elbow: 
 No steps from angle to angle. What turns keeps its height along the axis and its distance from it. So wherever a wire and a surface have both of these alike, they meet, at an angle that follows from where they are now.
 """
 from __future__ import annotations
-import json, math, os, sys
-from concurrent.futures import ProcessPoolExecutor
+import json, math, sys
 from functools import lru_cache
-os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")       # before numpy: each worker would reserve 1.5 GB for threads that find nothing to do
 import numpy as np
 from scipy.spatial import cKDTree
 import draw, lay
+from workers import side_by_side
 
 CLEAR = .5                              # mm that what passes a wire has to keep from it, as CAD/travel.py asks of everything else. Of the skin more is asked: asked()
 FINE, LOOK = 1.0, 3.0                   # mm between two points on a surface; how near a passing thing is still told
@@ -114,7 +113,7 @@ def _one(job):
 
 def passing():
     """What passes each wire, nearest first: [(mm between them, joint, degrees, cable, what, the wire's place)]. A joint's bore is left out for wire against wire: there they are twisted, not stiff."""
-    with ProcessPoolExecutor(8) as pool: found = [d for rows in pool.map(_one, [(q, 24) for q in range(24)]) for d in rows]
+    with side_by_side(8) as pool: found = [d for rows in pool.map(_one, [(q, 24) for q in range(24)]) for d in rows]
     for k, j in enumerate(joints()):
         inside = lambda x: (np.abs(_round(k, x)[0]) < np.linalg.norm(j["face"] - j["rear"]) / 2) & (_round(k, x)[1] < 8)
         found += [_least(k, section, n, line[~inside(line)], half) for n, section, half, line in wires()[0] if section > k and (~inside(line)).any()]

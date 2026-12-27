@@ -45,7 +45,6 @@ import subprocess
 import sys
 import tomllib
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -54,6 +53,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 OUT = REPO / "out" / "electronics" / "boards"
 sys.path += [str(REPO / "CAD"), str(REPO / "arm")]
+from workers import side_by_side  # noqa: E402
 
 OVER = 0.05             # mm a part may stand out of its room: rounding in STEP files, not a tolerance
 CUTS = 0.01             # mm³ shared: less is a touch
@@ -354,7 +354,7 @@ def main() -> int:
         print("No board is drawn yet." if not given else f"{', '.join(given)}: not drawn yet.")
         print("Verdict:", f"FAIL, {wrong}" if wrong else "pass")
         return int(wrong > 0)
-    with ProcessPoolExecutor(min(len(names), 6)) as pool:           # side by side; each one's lines come out together
+    with side_by_side(min(len(names), 6)) as pool:           # side by side; each one's lines come out together
         done = list(pool.map(quietly, [base / n for n in names], [write] * len(names)))
     print("".join(text for _, text in done), end="")
     bad = wrong + sum(n for n, _ in done)
