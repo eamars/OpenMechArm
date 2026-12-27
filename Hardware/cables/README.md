@@ -4,7 +4,7 @@ Every cable of [`arm/cables.toml`](../../arm/cables.toml) that has a drawn way i
 
 | File | What |
 |---|---|
-| `lay.py` | lays the cables and writes `laid.json`. It begins from what is laid: a few minutes. `lay.py anew` lays all from the start: about half an hour |
+| `lay.py` | lays the cables and writes `laid.json`. It begins from what is laid: five to ten minutes. **Do not count on `lay.py anew`,** which lays all from nothing: see below |
 | `laid.json` | each wire's line, and what its cable is to be cut to |
 | `draw.py` | makes the STEP files from `laid.json`, those whose wires have changed, and `open.json` |
 | `open.json` | the stretches of wire that something can touch from outside, for the simulator |
@@ -18,6 +18,8 @@ Every cable of [`arm/cables.toml`](../../arm/cables.toml) that has a drawn way i
 | `picture.py` | pictures out of the STEP files. A bend that is too tight has a black ring |
 
 After a part, a plug or a way has changed: `lay.py`, `draw.py`, `check.py`. Where something is wrong, the wires close to that place are moved and nothing else, and one that does not come right that way, or has another way, is laid in again. All others stay as they lie. The laying and the check use the same tests, so what `lay.py` calls right passes.
+
+**Laying all cables from nothing does not come out right by itself.** `lay.py anew` was last tried on 2026-12-28: the first four results came after 35 minutes, each with several faults, such as a bend too tight at J1 and bows without their length. So `laid.json` is what to keep. It was reached step by step from earlier layings, and a change goes in from there. When `lay.py` cannot put right what is laid, it tries from nothing as well: stop it then, and look at the place it names.
 
 ## When the arm changes
 

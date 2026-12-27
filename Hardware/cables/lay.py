@@ -2,8 +2,8 @@
 strand and in its holds, and is as long as it is cut. What it finds goes into laid.json, from which arm/wiring.py takes the lengths to cut and draw.py the solids.
 
     lay.py          begins from what is laid. Where something is wrong, the wires near that place are moved, and one that does not come right that way, or has another way, is laid in again.
-                    All others stay as they lie. A few minutes
-    lay.py anew     all of them from the start, half an hour. So does the first when it cannot put right what is laid
+                    All others stay as they lie. Five to ten minutes
+    lay.py anew     all of them from nothing. Not to be counted on: README.md. The first goes on to this when it cannot put right what is laid
 """
 from __future__ import annotations
 import hashlib, json, math, os, re, sys, time, tomllib
