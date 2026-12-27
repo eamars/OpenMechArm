@@ -46,6 +46,7 @@ def direction(v):
 
 def step(path):
     reader = STEPControl_Reader()
+    sys.audit("open", str(path), "r", 0)                 # for arm/noted.py: the library opens it past Python
     if int(reader.ReadFile(str(path))) != 1:
         raise FileNotFoundError(f"cannot read {path}")
     reader.TransferRoots()

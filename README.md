@@ -55,7 +55,8 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | Run | What it does |
 |---|---|
 | `check.py` | every check of the arm in one go; `-v` prints all figures. About three minutes; longer in a fresh copy, which makes the simulator's shapes first, and after a part has changed, as the strength simulation then runs again |
-| `behind.py` | who is behind: whether the STEP files, the model in Fusion, the tool paths, the pages on how each part is made, the assembly manual, the cables as they lie and the simulator's shapes still belong to the arm as it is drawn now, and which pages or parts do not. Some seconds; two to four minutes the first time after a part has changed |
+| `behind.py` | who is behind: whether the STEP files, the model in Fusion, the tool paths, the pages on how each part is made, the assembly manual, the cables as they lie, the simulator's shapes and the pages' pictures still belong to the arm as it is drawn now, and which do not. Some seconds; two to four minutes the first time after a part has changed |
+| `arm/noted.py <script>` | runs a script that draws a page's pictures, and notes in [`arm/notes/`](arm/notes/) which files it read and wrote: that is how `behind.py` knows which pictures follow from which part |
 | `sim/view.py` | the arm in MuJoCo's viewer, with a slider for each joint |
 | `Software/serve.py --open` | the page for a person at the arm, in the browser, with the simulated arm behind it: have it take a tool and put it back, turn a joint, lead it out of a tool's holder, bring its shoulder to the zero pin |
 | `sim/apps/trickler.py ten` or `hopper` | the powder job: charges ten shells, or pours back into the hopper, and says where every kernel went. `hopper --view`, or a shell's number with `--view`, shows it |
@@ -70,6 +71,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `sim/turns.py` | how far each joint turns in each job, to and fro: what its wires have to stand |
 | `CAD/posts.py` | what keeps the round posts from turning along with their screws, and whether it holds when a glued screw is undone |
 | `CAD/camera_yoke.py` | how slowly the shoulder's cameras shake on their yoke, and how hard a hand may push at one before it moves |
+| `film/arm_picture.py` | the picture of the arm at the top of this page, from the simulator |
 | `film/zeroing.py`, `film/zeroing_film.py` | the pictures of [`docs/zeroing.md`](docs/zeroing.md): how the arm stands for each joint's zero pin, and where the pin goes in. And its film |
 | `CAD/ways_out.py` | what has to come off first to take one part out of the finished arm, with screws and cables: [the page on repair](docs/developments_plans/ADR-009-repair/README.md) |
 | `CAD/part_pictures.py` | the pictures of round posts, camera yoke and lock switch in [`docs/`](docs/), drawn from the parts |

@@ -1,0 +1,9 @@
+{
+ "run": "docs/developments_plans/ADR-006-shoulder_motor/picture.py",
+ "wrote": {
+  "docs/developments_plans/ADR-006-shoulder_motor/shoulder-motor.png": "cf81964ca1a8"
+ },
+ "read": {
+  "docs/developments_plans/ADR-006-shoulder_motor/picture.py": "9d3d5da30417"
+ }
+}

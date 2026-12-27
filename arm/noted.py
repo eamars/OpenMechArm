@@ -1,0 +1,190 @@
+"""What was made from what: each script notes it by itself, as it runs. Nobody keeps a list. Why it is done so: docs/developments_plans/ADR-010-what_follows_from_what.
+
+    python arm/noted.py CAD/part_pictures.py camera-yoke        runs the script and notes which files of the repo it, and what it starts, has read and written
+    python arm/noted.py                                         has every picture on the pages its maker noted, and is it the one that was made then?
+    python behind.py                                            what is behind by now, here as everywhere
+
+The notes lie in arm/notes, one file for each run, and git keeps them: what was run, each file that it wrote and each that it read, with a mark by which a change is seen. A comment or a line end
+changes no mark. A picture gets 256 colours: it looks the same and weighs a third. One that came out the same to the eye as the old one is left as it was. One that did not lies beside its old one in
+out/noted, for a look: no script can tell whether it is still a good picture.
+
+Pictures that no script makes by itself stand in arm/notes/others.toml, each with the reason.
+
+A file that a library opens by itself, past Python, is not heard. So whoever has it read a file of ours says so before: sys.audit("open", path, "r", 0).
+"""
+
+from __future__ import annotations
+
+import ast
+import fnmatch
+import hashlib
+import importlib.util
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import tomllib
+from functools import lru_cache
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path[:0] = [p for p in (str(REPO / "arm"),) if p not in sys.path]
+
+from workers import starts  # noqa: E402
+
+NOTES, OTHERS, BESIDE = REPO / "arm" / "notes", REPO / "arm" / "notes" / "others.toml", REPO / "out" / "noted"
+PICTURES = ("docs/pictures/", "docs/developments_plans/")      # the manual and the pages on how each part is made have checks of their own
+SHOWS = (".png", ".jpg", ".svg")
+STARTS = ("arm/start/", "arm/notes/", "arm/noted.py", "arm/workers.py")         # how a script is started changes nothing that it makes
+AREAS = {"CAD": "mechanical design", "toolpath": "mechanical design", "Hardware": "electronics", "film": "software", "sim": "software"}
+
+
+@lru_cache
+def ours():
+    """Every file that git keeps or would keep, by its name in small letters, as Windows does not tell them apart."""
+    listed = subprocess.run(["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard"], cwd=REPO, capture_output=True, check=True).stdout.decode("utf-8")
+    return {f.lower(): f for f in listed.split("\0") if f}
+
+
+@lru_cache
+def mark(name):
+    """By which a change is seen, or None when the file is gone."""
+    file = REPO / name
+    if not file.is_file():
+        return None
+    data = file.read_bytes().replace(b"\r\n", b"\n")
+    if name.endswith(".py"):
+        tree = ast.parse(data)
+        for n in ast.walk(tree):                                # its words for a reader
+            if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef)) and n.body and isinstance(n.body[0], ast.Expr) and isinstance(getattr(n.body[0], "value", None), ast.Constant):
+                n.body[0].value.value = ""
+        data = ast.dump(tree).encode()
+    elif name.endswith(".toml"):
+        data = repr(tomllib.loads(data.decode("utf-8"))).encode()
+    return hashlib.sha256(data).hexdigest()[:12]
+
+
+def notes():
+    return {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted(NOTES.glob("*.json"))}
+
+
+def pictures():
+    return [f for f in sorted(ours().values()) if f.startswith(PICTURES) and f.endswith(SHOWS) and (REPO / f).is_file()]
+
+
+def looks_as(old, new):
+    """Whether one sees a difference between two pictures, by the rule of CAD/manual.py."""
+    import numpy as np
+    from PIL import Image
+    a, b = (np.asarray(Image.open(io.BytesIO(x)).convert("RGB")).astype(int) for x in (old, new))
+    return a.shape == b.shape and (np.abs(a - b).max(axis=2) > 32).sum() < 30
+
+
+def light(picture):
+    """With 256 colours, as a PNG. The colours are chosen for the picture and mixed point by point: with neither, a small red wire turns brown, and soft light on a table breaks into rings."""
+    from PIL import Image
+    im, out = Image.open(io.BytesIO(picture)), io.BytesIO()
+    if im.mode != "P":
+        im = im.convert("RGB")
+        im = im.quantize(palette=im.quantize(256, Image.Quantize.MAXCOVERAGE, kmeans=3), dither=Image.Dither.FLOYDSTEINBERG)
+    im.save(out, "PNG", optimize=True)
+    return out.getvalue()
+
+
+def beside(name, old, new):
+    from PIL import Image
+    a, b = (Image.open(io.BytesIO(x)).convert("RGB") for x in (old, new))
+    both = Image.new("RGB", (a.width + b.width + 20, max(a.height, b.height)), "white")
+    both.paste(a, (0, 0)), both.paste(b, (a.width + 20, 0))
+    BESIDE.mkdir(parents=True, exist_ok=True)
+    both.save(BESIDE / name.replace("/", "-"))
+    return (BESIDE / name.replace("/", "-")).relative_to(REPO).as_posix()
+
+
+def heard(folder):
+    """(read, written), the repo's files only, from what every program of the run has written down."""
+    read, wrote = set(), set()
+    for line in (line for f in Path(folder).glob("*.txt") for line in f.read_text(encoding="utf-8").splitlines()):
+        what, path = line.split(" ", 1)
+        if "__pycache__" in path and what == "read":
+            path = importlib.util.source_from_cache(path)
+        if (name := ours().get(os.path.relpath(path, REPO).replace("\\", "/").lower() if path[:1].lower() == str(REPO)[:1].lower() else "")) and not name.startswith(STARTS):
+            (read if what == "read" else wrote).add(name)
+    return read - wrote, wrote
+
+
+def run(command):
+    """Runs a script and notes it. Returns its exit code."""
+    was = {f: (REPO / f).read_bytes() for f in pictures()}
+    with tempfile.TemporaryDirectory() as folder:
+        code = subprocess.run([sys.executable, *command], cwd=REPO, env=starts({**os.environ, "NOTED": folder})).returncode
+        if code:
+            print(f"It ended with exit code {code}, so nothing is noted")
+            return code
+        ours.cache_clear()
+        read, wrote = heard(folder)
+    if not wrote:
+        print("It wrote nothing that git keeps, so there is nothing to note")
+        return 0
+    for name in sorted(wrote):
+        file = REPO / name
+        if name.endswith(".png"):
+            full = file.read_bytes()
+            file.write_bytes(light(full))
+            if name in was and any(looks_as(was[name], new) for new in (full, file.read_bytes())):
+                file.write_bytes(light(was[name]))
+                print(f"{name}: looks as before")
+                continue
+        same = name in was and was[name].replace(b"\r\n", b"\n") == file.read_bytes().replace(b"\r\n", b"\n")
+        print(f"{name}: " + ("as before" if same else f"has changed. Look at the old one beside the new one: {beside(name, was[name], file.read_bytes())}" if name in was and name.endswith(".png")
+                             else "has changed" if name in was else "written"))
+    script = Path(command[0]).resolve().relative_to(REPO).as_posix()
+    mark.cache_clear()
+    note = {"run": " ".join([script, *command[1:]]), "wrote": {f: mark(f) for f in sorted(wrote)}, "read": {f: mark(f) for f in sorted(read | {script})}}
+    (NOTES / f"{re.sub(r'[^A-Za-z0-9]+', '-', note['run'].replace('.py', '')).strip('-')}.json").write_text(json.dumps(note, indent=1) + "\n", encoding="utf-8", newline="\n")
+    return 0
+
+
+def behind(area):
+    """What was made from files that are others by now, in words, for the scripts of one area."""
+    out = []
+    for note in notes().values():
+        script = note["run"].split()[0]
+        if AREAS.get(script.split("/")[0], "mechanical design") != area:
+            continue
+        changed = [f for f, was in note["read"].items() if mark(f) != was]
+        if changed:
+            out.append(f"{', '.join(note['wrote'])}: made before the last change of {', '.join(changed[:3])}{f' and {len(changed) - 3} more' if len(changed) > 3 else ''}: python arm/noted.py {note['run']}")
+    return out
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    if sys.argv[1:]:
+        return run(sys.argv[1:])
+    wrong, made, all_ = [], {}, pictures()
+    for note in notes().values():
+        for f, was in note["wrote"].items():
+            made.setdefault(f, []).append(note["run"])
+            if mark(f) != was:
+                wrong.append(f"{f} is {'gone' if mark(f) is None else 'not the one that its script made'}: python arm/noted.py {note['run']}")
+    others = tomllib.loads(OTHERS.read_text(encoding="utf-8"))["picture"]
+    listed = {f: o for o in others for f in all_ if any(fnmatch.fnmatch(f, w) for w in o["files"])}
+    wrong += [f"{w}, in arm/notes/others.toml, is no picture" for o in others for w in o["files"] if not any(fnmatch.fnmatch(f, w) for f in all_)]
+    wrong += [f"{f} is made by {' and by '.join(runs)}" for f, runs in made.items() if len(runs) > 1]
+    wrong += [f"{f} has a script, {made[f][0]}, and stands in arm/notes/others.toml as well" for f in all_ if f in made and f in listed]
+    wrong += [f"{f}: nobody knows from what it is made. Run its script by arm/noted.py, or say in arm/notes/others.toml how it was made" for f in all_ if f not in made and f not in listed]
+    for w in wrong:
+        print("FAIL ", w)
+    by = {}
+    for o in listed.values():
+        by[o["how"]] = by.get(o["how"], 0) + 1
+    print(f"Verdict: {'FAIL' if wrong else 'pass'}: of {len(all_)} pictures {sum(f in made for f in all_)} noted by the script that made them; " + ", ".join(f"{n} {how}" for how, n in by.items()))
+    return 1 if wrong else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

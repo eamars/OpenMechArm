@@ -5,7 +5,11 @@ one's stack, and the first one waits for no more than a second. On a machine so 
 in a thread that Python does not know (PC/_wmimodule.cpp, 3.12.10; 3.14.0 has the gap still, only narrower). Without that service `platform` finds the same out in the way it did before 3.12.
 """
 
+import os
 import platform
+
+if os.environ.get("NOTED"):
+    import listening  # noqa: F401  (arm/noted.py wants to know what this program reads and writes)
 
 
 def _not_asked(*_):

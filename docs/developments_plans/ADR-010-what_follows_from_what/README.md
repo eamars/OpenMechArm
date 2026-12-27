@@ -1,6 +1,6 @@
 # ADR-010: what follows from a design, and how it follows by itself
 
-**Status:** decided (master coordinator, 2026-12-28): our own records, pictures with 256 colours, and each area makes its own things again. Who does it for all before a push is asked of the owner. Nothing is built yet.
+**Status:** decided (master coordinator, 2026-12-28): our own records, pictures with 256 colours, and each area makes its own things again. Whether git prints what is behind before a push is asked of the owner. Built so far: step 1 below.
 **Closed when** a part names all that follows from it, one command brings what can follow, and a change planted in one part is found in each kind of made thing.
 
 **What started it (owner, 2026-12-28):** "when one design is changed, I want agents to be able to track its downstream items, update the artifacts automatically if possible."
@@ -9,7 +9,7 @@
 
 - **Our own records, written by the scripts as they run.** Whoever makes a picture, a page or a STEP file notes by itself what it read and what it wrote. Nobody keeps a list. Read backwards, the same notes answer "what follows from this part?".
 - **`behind.py` stays the one place to ask.** It learns two more things: `python behind.py "wrist bracket 2"` names what is made from that part, and `python behind.py make` makes again what can be made without Fusion and without a look, and lists the rest.
-- **The pictures stay in git, with 256 colours.** They look the same and weigh 37 % of what they do now.
+- **The pictures stay in git, with 256 colours.** They look the same and weigh about a third of what they do now.
 
 ## What is there, and what is not
 
@@ -22,7 +22,7 @@
 | One command that makes again what is behind, in the right order | everywhere |
 | The figures in the README and the pages | everywhere |
 
-**It happens already.** Four pictures were made again as a trial, in 33 seconds. Three were the same. The fourth, `docs/pictures/lock-switch.png` on the [mechanics page](../../mechanics.md), shows the tool flange and the bridge of the lock's switch as they were until 27 December: both were redrawn seven hours after the picture was made, and nothing noticed.
+**It happens already.** Four pictures were made again as a trial, in 33 seconds. Three had changed so little that one has to look for it. The fourth, `docs/pictures/lock-switch.png` on the [mechanics page](../../mechanics.md), shows the tool flange and the bridge of the lock's switch as they were until 27 December: both were redrawn seven hours after the picture was made, and nothing noticed.
 
 ## How the scripts note it themselves
 
@@ -71,6 +71,24 @@ Without a name it says what is behind, as today.
 
 **By a command, without a look:** the STEP files of our own parts, the simulator's shapes, the parts list's check, and every page and picture that came out the same to the eye. **By a command, then a look at what changed:** the assembly manual and the pages' pictures that Python draws.
 
+## Where the notes lie
+
+In `arm/notes`, in git, one file for each run, all in one form: what was run, each file that it wrote and each that it read, with a mark by which a change is seen. A comment or a line end changes no mark. So a clean copy answers both questions, in a quarter of a second.
+
+`python arm/noted.py <script> <its words>` runs a script and notes it. `python arm/noted.py` alone checks that every picture on the pages has its maker, and is the one that was made then.
+
+**The 88 pictures:**
+
+| | How many |
+|---|---|
+| Noted by the script that makes them. The README's picture of the arm had none and got one, `film/arm_picture.py` | 13, with `lock-switch.png` as soon as it is made again |
+| Drawn in Fusion, names and figures added by `film/lock.py` and `film/what_if.py`: they come with step 4 | 45 |
+| Of a decision: the ADRs' own pictures. They show the arm as it was then, and stay so | 14 |
+| Drawn by hand: the diagrams of the power and of the boards' budgets | 3 |
+| Without a script in the repo: nine of the skin, the tool mount, the tool holder, the touch probe, the gripper | 13 |
+
+The last four kinds stand in `arm/notes/others.toml`, each with its reason. Nobody is told when the parts in the last 13 change, until each has a script. Two of them, the tool mount and the tool holder, are out of date: they show the lock as it was on 25 December.
+
 ## 1. Where the links come from
 
 | | What it gives | What it costs |
@@ -86,7 +104,7 @@ Without a name it says what is behind, as today.
 1. Makes again what is behind and needs neither Fusion nor a look, the first things first: STEP files, then the simulator's shapes, then pictures and pages.
 2. Lays each picture that changed to the eye beside its old one in `out/`, and names it. A script cannot tell whether a changed picture is still a good one.
 3. Lists what needs Fusion, with the command: the model, the tool paths, the films, the pictures of the tool change.
-4. Commits nothing. Each area runs it for its own things, `python behind.py make mechanical`; before a push the master coordinator runs it for all.
+4. Commits nothing. Each area runs it for its own things, `python behind.py make mechanical`. What follows in seconds lands with the change that left it behind; what belongs to another area is listed for that area. Nothing waits for a push, as the owner pushes when they like; only the manual is made once before one.
 
 ## 3. The figures in the pages
 
@@ -98,16 +116,18 @@ Git's store holds 461 MB. 217 of them are the assembly manual's pictures: 826 ve
 
 | | What it gives | What it costs |
 |---|---|---|
-| **a. PNG with 256 colours** (taken) | 37 % of the weight; the names stay, and every page shows them as before | one line where the manual's pictures are written, which is making's |
+| **a. PNG with 256 colours** (taken) | about a third of the weight; the names stay, and every page shows them as before | one line where the manual's pictures are written, which is making's |
 | b. As it is | nothing to do | some 27 MB each time |
 | c. [Git LFS](https://docs.github.com/billing/managing-billing-for-git-large-file-storage/about-billing-for-git-large-file-storage) | git's store stays small | a program that everybody who copies the repo has to have; GitHub gives 10 GB of downloads a month, then the pictures are blocked until the next |
 | d. Pictures outside git, put up with each version | git's store stays small | between two versions the manual has none, or the wrong ones |
+
+How the 256 colours are chosen matters. Pillow's own way turned small coloured things another colour, up to 18,000 points in one picture; without mixing them point by point, soft light on a table broke into rings. `light` in `arm/noted.py` does both, and the manual's script can use the same.
 
 With it stays the rule there is: the manual is made again once before a push, not in between. What lies in the store already stays; to take it out would write the whole history anew.
 
 ## The order of building
 
-1. The program that notes, and the pictures that Python makes. A picture without a note fails the check.
+1. The program that notes, and the pictures that Python makes. A picture without a note fails the check. **Built**, but for its place in `check.py`: that waits for `lock-switch.png`, which mechanical makes again.
 2. The question forward, for a part, a board or a cable.
 3. `make`.
 4. The makers in Fusion, a line each, as each is next used.

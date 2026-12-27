@@ -14,6 +14,7 @@ import io
 import subprocess
 import sys
 from concurrent.futures import wait
+from functools import partial
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
@@ -62,6 +63,11 @@ def sheets():
     return sheet.behind()
 
 
+def pictures(area):
+    import noted
+    return noted.behind(area)
+
+
 def laid():
     import check
     return check.behind()
@@ -73,10 +79,12 @@ def shapes():
 
 
 ROWS = [("mechanical design", "the STEP files, from the sizes and scripts", drawn), ("mechanical design", "the arm's model in Fusion", model),
+        ("mechanical design", "the pages' pictures that a script draws", partial(pictures, "mechanical design")),
         ("making and assembly", "the tool paths", paths), ("making and assembly", "the assembly manual", pages),
         ("making and assembly", "the pages on how each part is made", sheets),
         ("electronics", "the cables as they lie", laid),
-        ("software", "what touches in a tool change, in the simulator", shapes)]
+        ("software", "what touches in a tool change, in the simulator", shapes),
+        ("software", "the pages' pictures that a script draws", partial(pictures, "software"))]
 
 SOON = 15.0             # s: what is answered by then is shown at once
 

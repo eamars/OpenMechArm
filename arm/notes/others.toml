@@ -1,0 +1,37 @@
+# The pictures on the pages that no script makes by itself. arm/noted.py reads this, and says so when a picture is neither here nor noted by its script.
+# files = which pictures, * for any letters. how = the kind, in the words of the verdict. why = why no script notes it, and what makes it again.
+
+[[picture]]
+files = ["docs/pictures/tool-change/*.png"]
+how = "drawn in Fusion"
+why = "Fusion draws them, called by hand: film/README.md, \"The lock of a tool, seen close\". film/lock.py and film/what_if.py then add names and figures."
+
+[[picture]]
+files = ["docs/pictures/power.svg", "docs/pictures/power-box.svg", "docs/pictures/board-budgets.svg"]
+how = "drawn by hand"
+why = "Diagrams, written as SVG text. They follow a change of the wiring only when somebody changes them."
+
+[[picture]]
+files = [
+    "docs/pictures/skin/*.png",
+    "docs/pictures/tool-mount.png",
+    "docs/pictures/tool-holder.png",
+    "docs/pictures/touch-probe.png",
+    "docs/pictures/gripper.png",
+]
+how = "without a script in the repo"
+why = "Each was drawn from the parts by a script that was not kept here. Until it has one, nobody is told when its parts change."
+
+[[picture]]
+files = [
+    "docs/developments_plans/ADR-001-*/*",
+    "docs/developments_plans/ADR-002-*/*",
+    "docs/developments_plans/ADR-003-*/*",
+    "docs/developments_plans/ADR-004-*/*",
+    "docs/developments_plans/ADR-005-*/*",
+    "docs/developments_plans/ADR-007-*/*",
+    "docs/developments_plans/ADR-008-*/*",
+    "docs/developments_plans/ADR-009-*/*",
+]
+how = "of a decision"
+why = "They show the arm as it was when the decision was taken, and stay so."
