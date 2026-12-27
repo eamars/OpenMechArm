@@ -35,6 +35,7 @@ Run this file to write the XML next to it:  python sim/model.py
 
 from __future__ import annotations
 
+import json
 import sys
 import tomllib
 from pathlib import Path
@@ -190,6 +191,9 @@ def build_xml(tool: str = "", world: str = "", extra: str = "", fitted=(), skin=
     things = bought.shapes(fitted, REPO / "arm")
     for s in things:
         geoms[s["on"]] += _bought(s, assets)
+    if set(bought.AS_DRAWN) <= set(fitted):         # and the cables as they are laid, where something can touch them from outside: Hardware/cables/draw.py writes them
+        for i, w in enumerate(json.loads((REPO / "Hardware" / "cables" / "open.json").read_text(encoding="utf-8"))):
+            geoms[w["on"]] += _bought(dict(kind="wire", name=f"wires, as laid: {w['name']} ({i})", points=np.array(w["points"], float), d=w["thick"], mass=0.0), assets)
     for on, made in _screws({s["name"] for s in things}):
         geoms[on] += made
     for c in bought.cameras(fitted, REPO / "arm"):
