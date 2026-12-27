@@ -1,0 +1,127 @@
+"""Who is behind: does what each area made still belong to the arm as it is drawn now?
+
+Run:  python behind.py
+
+One line for each thing that is made from the arm, by area, and under it what has not followed and the command that makes it follow. It checks nothing by itself:
+each answer is that area's own check, asked only whether it is out of date. That something is up to date does not say that it is right: that is check.py's question.
+"Cannot tell" counts as behind: an answer that broke off. It takes some seconds; the first time after a part has changed some answers take two to four minutes, and come last.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import io
+import subprocess
+import sys
+from concurrent.futures import ProcessPoolExecutor, wait
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent
+
+
+def together(lines):
+    """[(what, why)] as few lines: whatever has the same reason stands in one, the first four by name."""
+    by = {}
+    for what, why in lines:
+        by.setdefault(why.removeprefix("is "), []).append(what)
+    return [f"{', '.join(names[:4])}{f' and {len(names) - 4} more' if len(names) > 4 else ''}: {why}" for why, names in by.items()]
+
+
+def drawn():
+    import stamp
+    return together(line.split(" ", 1) for line in stamp.stale())
+
+
+def model():
+    import write_model
+    if not hasattr(write_model, "behind"):
+        raise SystemExit("its marks can be read in Fusion only: left() in CAD/bought/bought_fusion.py")
+    return together((n, "not in the model yet as it is now") for n in write_model.behind())
+
+
+def paths():
+    import tomllib
+    import cam
+    out = []
+    for part in tomllib.loads((REPO / "CAD" / "clampings.toml").read_text(encoding="utf-8")).values():
+        try:
+            cam.current(part["name"])
+        except cam.NotNow as no:
+            out.append((part["name"], f"{no}: python CAD/cam.py plan, then the paths in Fusion (docs/making.md)"))
+    return together(out)
+
+
+def pages():
+    import manual
+    return manual.behind()
+
+
+def laid():
+    import check
+    return check.behind()
+
+
+def shapes():
+    import shapes_check
+    return shapes_check.behind()
+
+
+ROWS = [("mechanical design", "the STEP files, from the sizes and scripts", drawn), ("mechanical design", "the arm's model in Fusion", model),
+        ("making and assembly", "the tool paths", paths), ("making and assembly", "the assembly manual", pages),
+        ("electronics", "the cables as they lie", laid),
+        ("software", "what touches in a tool change, in the simulator", shapes)]
+
+SOON = 15.0             # s: what is answered by then is shown at once
+
+
+def asked(k):
+    """(whether it could be told, what is behind). Each in a process of its own, as two areas may call a file by the same name."""
+    sys.path[:0] = [str(REPO / p) for p in ("Hardware/cables", "sim", "sim/apps", "Software", "CAD", "CAD/assembly", "CAD/trials", "arm")]
+    try:
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            return True, list(ROWS[k][2]())
+    except BaseException as why:                    # a check that stops itself says why as it ends
+        return False, [f"{why}" if isinstance(why, SystemExit) else f"{type(why).__name__}: {why}"]
+
+
+def latest():
+    """The last change of what the arm is made of, and how many of those files are being worked on."""
+    git = lambda *a: subprocess.run(["git", *a, "--", "arm", "CAD", "Hardware"], cwd=REPO, capture_output=True, text=True, encoding="utf-8").stdout.strip()
+    said, open_ = git("log", "-1", "--format=%ad, %s", "--date=format:%d %B %H:%M"), len(git("status", "--short").splitlines())
+    said = said if len(said) < 130 else said[:127].rsplit(" ", 1)[0] + " ..."
+    return f"The arm last changed on {said}" + (f"\n{open_} of its files are being worked on and are looked at as they are now" if open_ else "")
+
+
+def say(answers):
+    """The rows that are answered, by area. Says which areas are behind."""
+    area, behind = "", []
+    for k, answer in sorted(answers.items()):
+        (of, what, _), (told, lines) = ROWS[k], answer.result()
+        if of != area:
+            print(f"\n{of}")
+            area = of
+        print(f"  {'up to date' if told and not lines else 'BEHIND' if told else 'CANNOT TELL':<13}{what}", flush=True)
+        for line in lines:
+            print(f"{'':15}{line}", flush=True)
+        behind += [of] if lines or not told else []
+    return behind
+
+
+def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8")
+    print(latest(), flush=True)
+    with ProcessPoolExecutor(len(ROWS), max_tasks_per_child=1) as pool:
+        answers = {k: pool.submit(asked, k) for k in range(len(ROWS))}
+        wait(answers.values(), timeout=SOON)
+        now = {k: a for k, a in answers.items() if a.done()}
+        behind = say(now)
+        if later := {k: a for k, a in answers.items() if k not in now}:
+            print(f"\nStill being looked at: {', '.join(ROWS[k][1] for k in later)} ...", flush=True)
+            behind += say(later)
+    behind = [of for of in dict.fromkeys(of for of, *_ in ROWS) if of in behind]
+    print(f"\nBehind: {', '.join(behind)}" if behind else "\nNobody is behind")
+    return 1 if behind else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
