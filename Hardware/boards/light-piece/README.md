@@ -34,7 +34,7 @@ Two coloured lights on a small board, seated in the printed skin. They show peop
 ## Putting it together
 
 - **Cables: ready-made, a 4-pin SH plug at both ends, 28 AWG, pin 1 to pin 1.** They are also sold crossed over, so each is tried with a meter before it is plugged in. Go by the pin, not by the colour: many such cables have black on pin 1, which is 5 V here. A crossed one breaks nothing: 220 Ω in clock and data at each end hold the current under 25 mA, and the lights stay dark or light up wildly.
-- **An SH plug holds by friction alone.** The skin's seat, or a drop of silicone, keeps it in; at the board's end always the drop.
+- **An SH plug holds by friction alone.** The skin's seat, or a drop of the elastic glue that also holds the [pad board](../pad-board/README.md), keeps it in; at the board's end always the drop.
 - **Try pure red, green and blue on the first piece.** This light's sheet sends the colours as red, blue, green; other lights sold as SK9822 send blue, green, red.
 - **The lights take up damp:** the shop that solders them on has to bake them if the bag was open longer than a day (their sheet: level 5a).
 
