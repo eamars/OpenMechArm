@@ -7,7 +7,7 @@ For whoever sets the arm up or has to find a joint's zero again. The first half 
 ## In short
 
 - **Each joint has one place where it says 0°.** All six at 0°: the arm lies stretched out level, pointing forward. If a joint is wrong about its 0°, the arm goes elsewhere than it thinks.
-- **A steel pin shows that place,** the zero pin, Ø4 x 60 mm. It goes through a hole in the part that holds the joint and a slot in the part that turns, and only fits when the joint stands at 0°.
+- **A steel pin shows that place,** the zero pin, Ø4 x 60 mm. It goes through a hole in the part that holds the joint and a slot in the part that turns, from whichever side there is room, and only fits when the joint stands at 0°.
 - **The zero is set twice:** once for each joint alone while the arm is built, and once for all six on the finished arm.
 - **Switching the power off loses nothing.** Every joint has a sensor on its output that knows the angle again as soon as there is power. No battery is needed, and nothing has to be driven to a stop at the start.
 - **When the arm doubts a joint's zero, it says so and runs no job** until that joint's pin has been in.
@@ -34,11 +34,11 @@ What is done each time is in the manual's rules, ["At its zero"](manual/rules.md
 
 **Do not skip this.** The arm's own page offers a joint's zero only if the joint already shows less than 10° at its pin.
 
-**J4 and J6 have no stop.** Their pin also fits after a whole turn, and then the wires through the joint are twisted by that turn. So the pin goes in before the wires go through. J6's stays in until they are tied; J4's goes in twice, as the wrist moves in between. One wire behind the joint gets a white ring with a dot on it, which faces outwards while the pin is in: when the cable is a whole turn off, it stands more than a quarter turn away. From then on these two are turned only from the arm's page. The manual does not say all of this yet.
+**J4 and J6 have no stop.** Their pin also fits after a whole turn, and then the wires through the joint are twisted by that turn. So the pin goes in before the wires go through. J6's stays in until they are tied; J4's goes in twice, as the wrist moves in between. Behind each of the two joints the green earth wire gets [a ring with a stripe](manual/rules.md#the-ring-on-the-earth-wire). With the pin in and the arm stretched out the stripe looks up; if it looks more than a quarter turn elsewhere, the joint stands a whole turn off. From then on these two are turned only by the maker's program, with its jog buttons, and on the finished arm only from the arm's page.
 
 ### 2. All six on the finished arm
 
-**Before it:** steps [86 and 87](manual/the-first-power.md) are done, the wires do not pull anywhere, no tool is on the arm.
+**Before it:** no tool is on the arm, and the wires do not pull anywhere. On an arm that was just built steps [86 and 87](manual/the-first-power.md) come first; after a new control board they are not done again.
 
 **Two people.** One is at the page, holds the grip and presses. The other has the pin. **Nobody is within 1.2 m while the arm moves**, and it goes on by up to 20° when the grip is let go in a move.
 
@@ -50,7 +50,7 @@ For each joint, in the order J2, J1, J3, J4, J5, J6:
 
 1. **At the page:** "No tool is on: switch on". From the second joint on the button also asks whether the last pin is out. The arm is on now, the shoulder at half strength.
 2. **At the page:** "5° towards its 0", as often as it is offered, then "To its 0". Each joint took its zero from its pin while the arm was built, so there hole and slot stand in line. Look before each press: the arm does not know yet where it stands, so it cannot try a move first and refuse it, as it does later.
-3. **At the page:** "Brakes on". The drives are off now. The grip may be let go, too; then reset and "Set the arm up" come before 5.
+3. **At the page:** "Brakes on". The drives are off now. Keep holding the grip. If it is let go, nothing is lost: once the pin is in and nobody has a hand at the arm, press reset and "Set the arm up", then go on with 5.
 4. **At the arm,** only now: put the pin in. It has to go in **without force and all the way**. If it does not: see "When the pin does not go in", below.
 5. **At the page:** "It is in: this is zero". The joint takes this place as 0° and saves it. Then its electronics start anew, with the drive off, and it is asked whether it says 0. That takes a few seconds.
 6. **At the arm: take the pin out.** Then the next joint.
@@ -61,27 +61,27 @@ For each joint, in the order J2, J1, J3, J4, J5, J6:
 
 ![J2: the forearm points up, the pin goes in from the arm's left side](pictures/zeroing/J2.png)
 
-**J2, the shoulder: from the arm's left.** The upper arm lies level then. **First turn J3 until the forearm points up:** hanging or stretched out it would meet the bench on the way.
+**J2, the shoulder: from the arm's left,** through the upper arm into the shoulder bracket. The upper arm lies level then. **The page first asks for the elbow, J3:** its two buttons turn it until the forearm points up, at about 90°. Hanging or stretched out it would meet the bench on the way.
 
 ![J1: the pin goes in at the base](pictures/zeroing/J1.png)
 
-**J1, the base: from below, through the top plate,** beside the base's post at the rear on the right. Hold it until it is taken out again. From above there are less than 40 mm between the bracket's foot and the shoulder joint's body, too little for this pin. How the other joints stand does not matter; in the picture the arm is folded up, so that the place can be seen.
+**J1, the base: from below, through the top plate** into the shoulder bracket's foot, beside the base's post at the rear on the right. Hold it until it is taken out again. From above it goes only while the arm is built: on the finished arm there are less than 40 mm between the bracket's foot and the shoulder joint's body. How the other joints stand does not matter; in the picture the arm is folded up, so that the place can be seen.
 
 ![J3: the arm stretched out level, the pin goes in from the arm's left side](pictures/zeroing/J3.png)
 
-**J3, the elbow: from the arm's left,** close beside the elbow joint's round body, on the side towards the tool. The forearm lies in line with the upper arm then: that space has to be free.
+**J3, the elbow: from the arm's left,** through the upper arm into the forearm, close beside the elbow joint's round body, on the side towards the tool. The forearm lies in line with the upper arm then: that space has to be free.
 
 ![J4: the wrist turned aside, the pin goes in from the front](pictures/zeroing/J4.png)
 
-**J4, the forearm's turn: from the front. First turn J5 to 45°,** as in the picture, or J6's body is in the pin's way. The arm's page does not ask for this.
+**J4, the forearm's turn: from the front,** through the first wrist bracket into the forearm's end wall. **The page first asks for the wrist, J5:** its two buttons turn it to about 45°, as in the picture, or J6's body is in the pin's way. It need not go back: J5 is next, and goes to its own 0 then.
 
 ![J5: the pin goes in from the arm's left side, under J6's body](pictures/zeroing/J5.png)
 
-**J5, the wrist: from the arm's left,** low, between J6's body and the forearm's end. The hole itself lies behind J6's body, in the orange bracket.
+**J5, the wrist: from the arm's left,** low, between J6's body and the forearm's end. It goes first through the orange bracket behind J6's body, then into the blue one.
 
 ![J6: the pin goes in from the front, through the tool flange](pictures/zeroing/J6.png)
 
-**J6, the tool's turn: from the front,** through the tool flange. It is the small slot half way out from the middle; the picture shows which.
+**J6, the tool's turn: from the front,** through the tool flange into the second wrist bracket. It is the small slot half way out from the middle; the picture shows which.
 
 **On the arm's page the joints are called** base (J1), shoulder (J2), elbow (J3), forearm (J4), wrist (J5) and tool (J6).
 
@@ -120,8 +120,8 @@ The arm loses its 48 V at every emergency stop and whenever the grip is let go. 
 | When | What happens | Afterwards |
 |---|---|---|
 | **While the arm stands on its brakes** | nothing moves | a start like every other |
-| **While it is switched on or moves** | the brakes bite after about 0.15 s. Until then a joint goes on with its speed, and shoulder and elbow fall a little: in the simulator, without any friction, at their top speeds and with 2 kg in hand, 8° at J1, 12° at J5, 15° at J2 and J3, 20° at J4 and J6 | look whether the arm touches anything, then a start like every other. The joints say where they stand **now**, so the way they went on is known. If the arm stopped in a tool's holder, the page offers "Lead the arm out": it goes back the way it came |
-| **While a joint takes its zero** | the joint has its old zero again, or the new one | the arm does not trust either, and asks for the pin again |
+| **While it is switched on or moves** | the brakes bite after about 0.15 s. Until then a joint goes on with its speed, and shoulder and elbow fall a little: in the simulator, without any friction, at their top speeds and with 2 kg in hand, 8° at J1, 12° at J5, 15° at J2 and J3, 20° at J4 and J6 | look whether the arm touches anything, then a start like every other. If it leans on something, that does not matter for the start: it stays where it is, and is turned away from there on its page, by small steps. If it holds somebody fast: [`safety.md`](safety.md), the first rule. The joints say where they stand **now**, so the way they went on is known. If the arm stopped in a tool's holder, the page offers "Lead the arm out": it goes back the way it came |
+| **While a joint takes its zero** | the joint has its old zero again, or the new one | **take the pin out first.** The arm trusts neither, and asks for the pin again |
 | **The control board loses its power too** (it hangs on the computer's supply, behind the UPS) | it still remembers which joints were in doubt | a start like every other |
 
 **Nobody has to turn the arm to any place after a power cut.**
@@ -132,13 +132,22 @@ The arm loses its 48 V at every emergency stop and whenever the grip is let go. 
 
 | What was off, or what happened | Which pins | Does the arm notice by itself? |
 |---|---|---|
-| a joint, or another joint in its place | that joint: first as when it was built (above, 1), then on the page | yes, if it wakes more than 1° from where the old one stood. A spare that happens to say the same is not noticed |
+| a joint, or another joint in its place | that joint, in the order below | yes, if it wakes more than 1° from where the old one stood. A spare that happens to say the same is not noticed |
 | a link taken off its joint and put back | that joint | J2 and J3 from about 8° on. The others no |
 | a T board or the forearm board | none. If the page then doubts the shoulder or the elbow, that board sits askew | yes |
 | the control board | all six | yes, it asks for them |
 | a tool, wires that do not go through a joint | none | |
 | the wires through J4 or J6 | that joint: its pin goes in **before** the new wires go through, and stays in until they are tied on both sides | no |
 | a hard knock | the joint that was hit; if nobody knows which, all six | a knock stops the moving arm. Whether a link has slipped it feels at J2 and J3 only |
+
+**Another joint in its place,** or the same one put back:
+
+1. The arm's main switch off. Its wires come out of the joint, the joint comes off; J4, J5 and J6 are done with the wrist on the bench.
+2. A new joint gets its number and its brake setting first, alone on the bench: [step 4](manual/before-the-arm.md#step-4). All come with the same number; J5 gets 5.
+3. The part on its output is screwed on, and before any wire goes through, its zero with the maker's program: ["At its zero"](manual/rules.md#at-its-zero). The arm's page cannot do this one: it takes a zero only from a joint that already shows less than 10° at its pin. The other settings the control board writes at every start.
+4. The wires go through again. Where they go through J4 or J6, that joint's pin is in until they are tied, and the stripe on the earth wire has to look up.
+5. "Set the arm up". The page says that the joint does not stand where it stood, or, if it says nothing, "A joint was off, or was hit" tells it.
+6. The pin once more, as the page leads through it.
 
 ## Can a joint be a whole turn wrong?
 
