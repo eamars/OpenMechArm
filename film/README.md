@@ -4,11 +4,15 @@ A film shows a job as the simulator ran it, drawn by Fusion from the real solids
 
 The same moments are drawn from outside and from each of the arm's six cameras: from where the camera is at that moment, with its angle of view and its 1280 x 800 pixels.
 
+**Only what is ready is shown.** [`arm/ready.toml`](../arm/ready.toml) says what is drawn as it is made, or is its maker's own model; plain boxes that stand in for a bought thing are left out. What becomes ready there is in the next film by itself, the printed skin too. What stands beside the arm for a job is not on that list: the table below says what it is.
+
+**The cables are those that are laid,** [`Hardware/cables`](../Hardware/cables/README.md), and each section's move with it. They meet in the middle of the joints' bores. In the reloading job the two ends of a wire come up to 6 mm apart there, 38 mm or more inside the joint, where no eye reaches: so no joint may be shown see-through. The wires do not give as a joint turns, as they do on the arm. Cables without a drawn way are left out.
+
 ## Making one
 
 Fusion is taken first, as [`AGENTS.md`](../AGENTS.md) says, and given back every few minutes. The arm's own assembly in Fusion is neither opened nor changed: the film has a document of its own, which is thrown away.
 
-1. `python film/scene.py <the job's path.npz> --machine=<the powder machine's STEP file>` writes the scene. The job's own script writes the `path.npz`: `python sim/apps/trickler.py 8 --out=out/software/film` is one charge, 29.5 seconds.
+1. `python film/scene.py <the job's path.npz> --machine=<the powder machine's STEP file>` writes the scene. The job's own script writes the `path.npz`: `python sim/apps/trickler.py 8 --out=out/software/film` is one charge, 29.5 seconds. `--bare` leaves the printed skin off, so that the cables are seen, and `--strand` takes the pictures from outside and from close by the cables at elbow and wrist, riding with the arm, instead of by its cameras.
 2. In Fusion, one short call after the other: `new`, `bring` for the blocks, `dress`, `held`, then `shots` until none are left, then `close`. The top of [`film_fusion.py`](film_fusion.py) says what each does. After a `close` the same begins again, and `shots` goes on where it stopped.
 3. `python film/compose.py check` tells whether the arm stands in every view where the simulator has it, `python film/compose.py beside <file.png>` puts each camera's picture beside the simulator's own, `python film/compose.py films <folder>` makes a film of each view, and `python film/compose.py together <film.mp4>` one film of them all, the cameras' as small pictures in the one from outside.
 
@@ -45,16 +49,17 @@ Fusion's ray tracer was tried on the same scene. In Fusion's own window it takes
 | Powder cup | real, 3 mm too high | the job uses the lower one, of which there is only a print file |
 | Shells, their block and the funnels | real, a proposal | `sim/apps/shell_tray.py` |
 | **Scale**, A&D FX-120i | a box, its size assumed | A&D's [product page](https://aandd.jp/products/weighing/balance/toploader/fz-i_fx-i.htm) gives one only to who fills in a form about themselves. It names the size, 193 x 262.5 x 85.5 mm |
-| **Computer**, its USB hub and isolator | boxes | the kit: [NVIDIA's download centre](https://developer.nvidia.com/embedded/downloads). Hub and isolator are not chosen as products |
-| **Cameras** and their lenses | boxes and rods | Arducam's page of the B0385 is said to list a 3D drawing; it opens only by hand in a browser |
+| **Computer**, its USB hub and isolator | left out, their tray is there | the kit: [NVIDIA's download centre](https://developer.nvidia.com/embedded/downloads). Hub and isolator are not chosen as products |
+| **Cameras** and their lenses | left out, their heads and posts are there. What they see is drawn all the same | Arducam's page of the B0385 is said to list a 3D drawing; it opens only by hand in a browser |
 | Gripper's motor, DM-J4310-2EC | real, where the file was fetched | [`DM-J4310-2EC-3D-20261130.stp`](https://github.com/dmBots/DM-J4310-2EC/tree/master/models/3d) from its maker's repository, no licence stated. It goes to `out/software/film/makers/motor/`; without it the motor is a stand-in |
 | **Gripper's rails**, MGN9H | drawn from their sheet | the parts list names no maker. The springs and the pinion do not move |
-| **Converter** 48 to 24 V | a box | parts libraries have the series; XP Power's own page shows none |
-| Joints' plugs, cable ties, standoffs, lugs, switch, spring stacks | boxes, rods and rings of the right size | not needed at this distance |
-| Wires, screws | round rods along their real ways; plain heads and shanks | not needed at this distance |
-| Bench | a slab | the owner chooses the bench |
-| Printed skin | left out | when it fits the arm again |
-| Mast of the bench camera | a bar with the real head, the camera on it a stand-in | `CAD/carriers/`. Left out of the view from outside, where it would stand right before the eye |
+| **Converter** 48 to 24 V | left out, its board is there | parts libraries have the series; XP Power's own page shows none |
+| Cables | real, those that are laid | `Hardware/cables/` |
+| Joints' plugs, cable ties, lugs, lock switch | left out: the wires end on the joints' own sockets | not needed at this distance |
+| Screws, standoffs, spring stacks | plain, in their real sizes | not needed at this distance |
+| Bench | its top, as large and thick as it is laid out | its frame is not chosen |
+| Printed skin | left out until `arm/ready.toml` has it ready | `CAD/skin/` |
+| Mast of the bench camera | left out | the camera on it is a stand-in |
 | Power box, stop buttons | left out, no part in this job | mock-ups |
 
 | Printing, besides the arm | Today | A real model |
@@ -64,6 +69,6 @@ Fusion's ray tracer was tried on the same scene. In Fusion's own window it takes
 | **Hot plate** | a slab, assumed | not chosen |
 | **Filament's tube, spool and its holder** | rods and rings | drawn with the new tool |
 | Printed part | grows as lines of plastic in the simulator's film; not yet brought to Fusion | from the sliced path |
-| Touch probe in its holder | the probe is rods, its tool plate and holder are real | the probe is not chosen |
+| Touch probe in its holder | its tool plate and holder are real, the probe is left out | the probe is not chosen |
 
 **A maker's model does not go into this repository** unless its terms allow it. It stays beside the scene in `out/`, where the scene is written too.

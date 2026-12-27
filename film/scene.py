@@ -1,10 +1,15 @@
 """Makes the scene of a film for Fusion: the real models as a few rigid blocks, and where each block stands in every picture, as the simulator runs the job.
 
-    python film/scene.py <path.npz> --machine=<the powder machine's STEP file> [--from=11.5 --to=16.5] [--out=out/software/film/scene]
+    python film/scene.py <path.npz> --machine=<the powder machine's STEP file> [--from=11.5 --to=16.5] [--out=out/software/film/scene] [--bare] [--strand]
     python film/scene.py list --machine=<...>          every thing in the scene: the real model of it or a stand-in, and where it comes from
 
 <path.npz> is what a job writes with --out=, today the powder job: python sim/apps/trickler.py 8 --out=out/software/film
 The powder machine is the OpenTrickler project's "A&D FX Shield v3.step", which is not in this repository.
+
+--bare leaves the printed skin off, so that the cables are seen. --strand takes the pictures from outside and from close by the cables at elbow and wrist, instead of by the cameras.
+
+Only what is ready to be shown is in it: arm/ready.toml says so. The cables are those that are laid, Hardware/cables, each section's in the block of the section that carries it: they
+meet in the middle of the joints' bores, so that they stay whole to the eye while the joints turn.
 
 Into the folder go one STEP file for each block, in the frame the simulator gives its body, and scene.json: the pictures with each block's place, the
 kernels, and from where each picture is seen: from outside, and by each of the arm's cameras, where the simulator has it at that moment. With --again only
@@ -26,7 +31,7 @@ import mujoco
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(REPO / p) for p in ("sim/apps", "sim", "CAD", "CAD/bought", "CAD/gripper", "arm")]
+sys.path[:0] = [str(REPO / p) for p in ("sim/apps", "sim", "CAD", "CAD/bought", "CAD/gripper", "arm", "Hardware/cables")]
 
 from OCP.BRep import BRep_Builder  # noqa: E402
 from OCP.BRepGProp import BRepGProp  # noqa: E402
@@ -47,10 +52,13 @@ from OCP.XCAFDoc import XCAFDoc_ColorGen, XCAFDoc_ColorSurf, XCAFDoc_ColorTool, 
 from OCP.collections import Sequence_TDF_Label  # noqa: E402
 
 import bought  # noqa: E402
+import dims  # noqa: E402
+import draw as cables  # noqa: E402
 import fasteners  # noqa: E402
 import film as drawn_film  # noqa: E402
 import meshes  # noqa: E402
 import placing  # noqa: E402
+import ready  # noqa: E402
 import shell_tray  # noqa: E402
 import solids  # noqa: E402
 import tool_change  # noqa: E402
@@ -63,15 +71,13 @@ CUP_BEYOND = 200.0              # in that file the cup stands beside the machine
 UNSEEN = re.compile(r"Threaded Insert|Bearing|NSK|Rotary_?Tube|gt2_|front_body_led_mod|front_shutter_blank|RaspBerryPi|TMC2209", re.I)
 OFF = re.compile(r"pan_cover_assembly")         # the shield's front cover with its lid: the arm takes the cup out through that window, so the job has it off
 ELECTRONICS, SMALL = re.compile(r"pico_expansion_board_v2|Mini12864 V|fly-mini"), 10.0      # and of its circuit boards the parts smaller than this, mm
-# what stands on the bench but plays no part. The simulator's film leaves out two more, which are drawn by now: the forearm board, and the mast with its camera
-LEFT_OUT = tuple(n for n in drawn_film.NOT_IN_IT if n not in ("forearm board", "fixed camera"))
-MAST = "mast"                   # a block of its own: it would stand in the middle of the picture from outside, which is taken without it
-TOP = ((-520.0, -620.0), (1010.0, 810.0), 25.0)        # the bench's top: two corners and how thick. Large enough for all that stands on it
 OUTSIDE = "outside"
 # a maker's own model, where one was fetched (film/README.md says from where): its file, and its frame in the gripper's. Without the file the stand-in stays
 MAKERS = REPO / "out" / "software" / "film" / "makers"
 MOTOR = MAKERS / "motor" / "DM-J4310-2EC-3D-20261130.stp", np.array([[-1, 0, 0, 0], [0, 0, -1, 0], [0, -1, 0, 53.5]])         # its sockets to the plug, its output to the pinion
-VIEW = ((285.0, 95.0, 125.0), 1400.0, 233.0, -20.0, 32.0)      # what the camera looks at, from how far, MuJoCo's azimuth and elevation, the angle from the picture's top to its bottom
+VIEW = ((285.0, 95.0, 80.0), 1400.0, 233.0, -20.0, 32.0)      # what the camera looks at, from how far, MuJoCo's azimuth and elevation, the angle from the picture's top to its bottom
+# close by the cables, riding with a section: its body, the eye and what it looks at in the frame of the arm's zero pose, and the angle from the picture's top to its bottom
+STRAND = {"elbow": ("link2", (537.0, 551.0, 231.0), (287.0, 115.0, 189.0), 22.0), "wrist": ("link4", (404.0, -536.0, -97.0), (535.0, -70.0, 186.0), 24.0)}
 METAL, SCREW, JOINT = (0.78, 0.79, 0.81), (0.06, 0.06, 0.065), (0.13, 0.13, 0.15)
 LOOKS = (("metal", METAL), ("screws", SCREW))       # painted in Fusion as its assembly is (CAD/looks_fusion.py); every other shape keeps the colour given here
 
@@ -174,9 +180,19 @@ def corners(shape):
 # ---- the blocks: name of the simulator's body -> look or colour -> shapes
 
 class Blocks:
-    def __init__(self):
+    def __init__(self, bare=False):
+        self.bare = bare                # without the printed skin
         self.of = defaultdict(lambda: defaultdict(list))
-        self.told = []                  # (thing, "real" or "stand-in", where its model is)
+        self.told = []                  # (thing, "real", "stand-in" or "left out", where its model is or why)
+
+    def shown(self, name):
+        """Whether this thing is ready to be shown."""
+        yes, why = ready.ready(name)
+        if yes and self.bare and name.startswith("skin"):
+            return False
+        if not yes and "room for" not in name and not bought.is_wire(name):
+            self.told.append((name, "left out", f"arm/ready.toml: {why}"))
+        return yes
 
     def add(self, body, look, shapes, what=None, real=None, source=""):
         self.of[body][look] += shapes
@@ -226,27 +242,56 @@ def arm(blocks, order):
     of = dict(zip(["bench", *(f"J{k}" for k in range(1, 7))], order))
     described = {p["name"]: p for p in tomllib.loads((REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))["part"]}
     for name, shape in solids.parts().items():
+        if not blocks.shown(name):
+            continue
         body = "lock ring, turning" if name == "lock ring" else of[described[name]["moves_with"]]
         look = "screws" if name == "lock ring" else "metal"
         blocks.add(body, look, [shape], name, True, f"CAD/{described[name]['step']}.step" if name in described else "")
-    fitted = set(bought.AS_DRAWN)
+    skinned = skin(blocks, of)
     there = set()
-    for s, pieces in solids.bought(fitted):
+    for s, pieces in solids.bought(set(bought.AS_DRAWN)):
         name = s["name"]
-        if name.startswith(LEFT_OUT) or "room for" in name:
+        if not blocks.shown(name) or name.startswith("light ") and s["on"] not in skinned:         # a light sits in the skin
             continue
         there.add(name)
-        colour, body = look_of(name), MAST if name.startswith("fixed camera") else of[s["on"]]
+        colour, body = look_of(name), of[s["on"]]
         if "board" in s:
             if s.get("shown"):
                 board(blocks, body, s, colour)
             continue
-        blocks.add(body, colour, pieces, None if bought.is_wire(name) else name, False, "arm/bought.toml")
-    blocks.told.append(("all wires on the arm", "stand-in", "arm/bought.toml, their real ways and thicknesses as round rods"))
+        blocks.add(body, colour, pieces, name, True, "arm/bought.toml, in its real shape")
     for g in fasteners.rods():
         if g["holds"] is None or g["holds"] in there:
             blocks.add(of[described[g["part"]]["moves_with"]], "screws", [solids.cylinder(a, b, d) for a, b, d in g["rods"]])
     blocks.told.append(("all screws on the arm", "stand-in", "CAD/fasteners.py, plain rods and heads of the right size"))
+
+
+def skin(blocks, of):
+    """The printed pieces that are ready. Says on which sections every piece is."""
+    shown, lacks = set(), set()
+    for p in tomllib.loads((REPO / "CAD" / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]:
+        if blocks.shown(p["name"]):
+            blocks.add(of[p["on"]], look_of(p["name"]), solids.pieces(solids.step(REPO / "CAD" / f"{p['step']}.step")), p["name"], True, f"CAD/{p['step']}.step")
+            shown.add(p["on"])
+        else:
+            lacks.add(p["on"])
+    return shown - lacks
+
+
+def laid(blocks, order):
+    """The cables as they lie, in the colours the assembly manual has for them."""
+    if old := cables.stale():
+        raise SystemExit("\n".join(old))
+    files = set(cables.files())
+    for (section, _), body in zip(cables.SECTIONS, order):
+        mine = {f for f in files if f == section or f.startswith(f"{section}-more")}
+        for f in sorted(mine):
+            for _, wire, faces in leaves(cables.lay.HERE / f"{f}.step"):
+                blocks.add(body, main_colour(faces, None), [wire])
+        files -= mine
+    if files:
+        raise SystemExit(f"Hardware/cables: {', '.join(sorted(files))}: which section does it belong to?")
+    blocks.told.append(("the cables on the arm that are laid", "real", "Hardware/cables. Those without a drawn way yet are left out"))
 
 
 _boards = {}
@@ -290,7 +335,7 @@ def gripper(blocks):
                    "CAD/gripper/gripper_fusion.py, from its maker's sheet")
     known = {s["name"] for s in bought.shapes(())}
     for s, pieces in solids.bought({"gripper"}):
-        if s["name"] in known or not s.get("shown") and not bought.is_wire(s["name"]) and "cable tie" not in s["name"]:
+        if s["name"] in known or not s.get("shown") and not bought.is_wire(s["name"]) and "cable tie" not in s["name"] or not blocks.shown(s["name"]):
             continue
         colour = look_of(s["name"])
         if s.get("shown"):
@@ -339,7 +384,8 @@ def bench(blocks, m, d, machine):
     blocks.add("world", "lid", [solids.placed(drawn["lid"], tray)], "ten funnels over it", True, "sim/apps/shell_tray.py, a proposal")
     shells = [solids.placed(drawn["shell"], tray @ np.vstack([np.column_stack([np.eye(3), [a, b, stands]]), [0, 0, 0, 1]])) for a, b in shell_tray.cells()]
     blocks.add("world", "brass", shells, "ten shells", True, "sim/apps/shell_tray.py, from the round's standard sizes")
-    blocks.add("world", (0.74, 0.74, 0.72), [solids.box([*TOP[0], -TOP[2]], [*TOP[1], 0.0])], "bench top", False, "film/scene.py, a slab; the owner chooses the bench")
+    low, high = bought.bench()
+    blocks.add("world", (0.74, 0.74, 0.72), [solids.box([*low, -dims.BENCH_TOP], [*high, 0.0])], "bench top", True, "arm/bought.toml, as large as it is laid out; its frame is not chosen")
     parts = solids.tool_parts()
     holders = {n: solids.step(REPO / "CAD" / "rack" / f"{n.replace(' ', '-')}.step") for n in ("holder plate", "holder post", "probe post", "holder foot")}
     for tool in ("touch probe", "gripper"):
@@ -352,21 +398,8 @@ def bench(blocks, m, d, machine):
     b = m.body("touch probe").id
     probe = np.column_stack([d.xmat[b].reshape(3, 3), d.xpos[b] * 1000])
     blocks.add("world", "metal", [solids.placed(parts["tool plate"], probe)])
-    face = np.vstack([probe, [0, 0, 0, 1]]) @ tool_change.FACE
-    for s in tool_change.CFG["probe"]:
-        colour = tuple(float(v) for v in s["colour"].split()[:3])
-        if "foot" in s:
-            shape = [solids.box([-24, -24, 8.0], [24, 24, 8.0 + s["foot"]])]
-        elif "wire" in s:
-            shape = solids.wire([np.array(p, float) for p in s["wire"]], s["thick"])
-        elif "box" in s:
-            shape = [solids.box(*s["box"])]
-        elif "cylinder" in s:
-            shape = [solids.cylinder(*s["cylinder"])]
-        else:
-            continue
-        blocks.add("world", colour, [solids.placed(p, face[:3]) for p in shape])
-    blocks.told.append(("touch probe in its holder", "stand-in", "sim/apps/tool_change.toml; its tool plate is the drawn one"))
+    blocks.told.append(("the touch probe's tool plate, in its holder", "real", "CAD/wrist/tool-plate.step"))
+    blocks.shown("touch probe")
 
 
 COMMON = {"brass": (0.86, 0.66, 0.27), "lid": (0.93, 0.55, 0.13), "metal": METAL, "screws": SCREW}
@@ -412,29 +445,37 @@ def square(turn):
     return u @ v
 
 
-def views(m):
+def views(m, strand=False):
     """From where the pictures are taken: the folder of each, the angle from the picture's top to its bottom, and its size."""
-    out = {OUTSIDE: {"folder": OUTSIDE, "angle": float(np.radians(VIEW[4])), "size": [1920, 1080], "without": [MAST]}}
+    out = {OUTSIDE: {"folder": OUTSIDE, "angle": float(np.radians(VIEW[4])), "size": [1920, 1080]}}
+    if strand:
+        return out | {v: {"folder": v, "angle": float(np.radians(angle)), "size": [1280, 800]} for v, (*_, angle) in STRAND.items()}
     for c in bought.cameras(bought.AS_DRAWN):
         out[c["name"]] = {"folder": re.sub(r"\W+", "-", c["name"].replace("'", "")), "angle": float(np.radians(m.cam(c["name"]).fovy[0])), "size": list(c["pixels"])}
     return out
 
 
-def seen_from(d, view):
+def seen_from(m, d, view):
     """Where that view's eye is in this moment, what it looks at, and which way is up in its picture: mm."""
     if view == OUTSIDE:
         at, far, azimuth, elevation, _ = VIEW
         a, e = np.radians((azimuth, elevation))
         ahead = np.array([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)])
         return [(np.array(at) - far * ahead).tolist(), list(at), [0.0, 0.0, 1.0]]
+    if view in STRAND:
+        body, eye, target, _ = STRAND[view]
+        b, up = m.body(body).id, np.array([0.0, 0.0, 1.0])
+        turn, at = d.xmat[b].reshape(3, 3), d.xpos[b] * 1000
+        return [(turn @ eye + at).tolist(), (turn @ target + at).tolist(), up.tolist()]
     eye, turn = d.cam(view).xpos * 1000, d.cam(view).xmat.reshape(3, 3)       # MuJoCo's cameras look along their own -Z
     return [eye.tolist(), (eye - 300.0 * turn[:, 2]).tolist(), turn[:, 1].tolist()]
 
 
-def made(m, d, machine):
+def made(m, d, machine, bare=False):
     order = ["world", *(f"link{k}" for k in range(1, 7))]
-    blocks = Blocks()
+    blocks = Blocks(bare)
     arm(blocks, order)
+    laid(blocks, order)
     joints(blocks, order)
     gripper(blocks)
     bench(blocks, m, d, machine)
@@ -452,13 +493,14 @@ def main() -> int:
     tool_change.place(m, d, tool_change.REST_DEG, 3, 0.0)
     out = Path(options.get("out", REPO / "out" / "software" / "film" / "scene"))
     if "again" in options:              # the same blocks, other pictures
-        write_frames(m, d, words[0], options, out, json.loads((out / "scene.json").read_text(encoding="utf-8"))["blocks"])
+        before = json.loads((out / "scene.json").read_text(encoding="utf-8"))
+        write_frames(m, d, words[0], options | ({"bare": ""} if before["bare"] else {}), out, before["blocks"])
         return 0
     machine = Path(options.get("machine", ""))
     if not machine.is_file():
         print(f"the powder machine's model is not there: '{machine}'. Say where it lies, --machine=<file>; the top of this file says which it is")
         return 2
-    blocks = made(m, d, machine)
+    blocks = made(m, d, machine, "bare" in options)
     if words[0] == "list":
         for what, kind, source in dict.fromkeys(blocks.told):
             print(f"{kind:9} {what}: {source}")
@@ -477,15 +519,15 @@ def write_frames(m, d, motion, options, out, files):
     rows = np.load(motion)
     first, last = (float(options.get(k, v)) for k, v in (("from", 0), ("to", rows["t_s"][-1])))
     columns = {k: rows[k] for k in rows.files if rows[k].ndim and len(rows[k]) == len(rows["t_s"]) and k != "powder_mm"}
-    from_where, frames = views(m), []
+    from_where, frames = views(m, "strand" in options), []
     for t in np.arange(first, last - 1e-9, 1 / FPS):
         i = int(np.abs(rows["t_s"] - t).argmin())
         trickler.place(m, d, {k: v[i] for k, v in columns.items()})
         mujoco.mj_comPos(m, d)
         mujoco.mj_camlight(m, d)            # place() moves the bodies only, and the cameras hang on them
-        places = {b: np.column_stack([square(d.xmat[m.body(b).id].reshape(3, 3)), d.xpos[m.body(b).id] * 1000]).tolist() for b in files if b not in ("world", MAST)}
-        frames.append({"t": float(rows["t_s"][i]), "places": places, "eyes": {v: seen_from(d, v) for v in from_where}, "powder": rows["powder_mm"][i].round(3).tolist()})
-    told = {"fps": FPS, "motion": str(motion), "blocks": files,
+        places = {b: np.column_stack([square(d.xmat[m.body(b).id].reshape(3, 3)), d.xpos[m.body(b).id] * 1000]).tolist() for b in files if b != "world"}
+        frames.append({"t": float(rows["t_s"][i]), "places": places, "eyes": {v: seen_from(m, d, v) for v in from_where}, "powder": rows["powder_mm"][i].round(3).tolist()})
+    told = {"fps": FPS, "motion": str(motion), "bare": "bare" in options, "blocks": files,
             "kernel": float(rows["kernel_mm"]), "views": from_where, "frames": frames}
     (out / "scene.json").write_text(json.dumps(told), encoding="utf-8")
     print(f"{len(frames)} pictures, {frames[0]['t']:.2f} to {frames[-1]['t']:.2f} s of the job")

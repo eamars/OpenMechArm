@@ -4,6 +4,7 @@
     python film/compose.py together <film.mp4>        all views in one film: the one from outside, and each camera's as a small picture in it
     python film/compose.py check [view]               whether every view shows the arm where the simulator has it
     python film/compose.py beside <file.png> [t]      each camera's picture out of Fusion beside the simulator's own, at t seconds of the job
+    --scene=<folder>                                  another scene than out/software/film/scene
 
 The check lets the simulator look from the same place, with its own camera, and lays outlines of what is the same solid there and here over the lines
 that Fusion draws along every edge: the milled parts, the scale, the shells' block, without what moves along with the camera. Five moments, at each of
@@ -38,6 +39,7 @@ SIZES = (0.97, 0.98, 0.99, 1.01, 1.02, 1.03)            # and other sizes
 OFF = 1                         # what the best may be off, in pictures and in pixels
 SAME = 0.03                     # two fits that differ by less say the same: a long straight edge may be shifted along itself and still fits
 ON_THE_WAY = 1.0                # degrees that a joint turns in the three pictures before such a moment, and again in the three after it
+MOST = 800                      # pixels that a small picture in the film is wide
 ENOUGH = 100                    # points an outline must have to say anything
 
 
@@ -54,26 +56,29 @@ class Simulator:
         self.stage = drawn_film.Stage([drawn_film.Motion(self.told["motion"])], (1920, 1080))
         self.m, self.d = self.stage.m, self.stage.d
         for g in range(self.m.ngeom):
-            if self.m.geom(g).name.startswith("skin"):
-                self.m.geom_rgba[g, 3] = 0.0
+            if self.m.geom(g).name.startswith(("skin", "fixed camera")):       # there only when it is ready, as in Fusion
+                self.m.geom_rgba[g, 3] = float(scene.ready.ready(self.m.geom(g).name)[0] and not self.told["bare"])
             elif self.m.geom(g).name.startswith("forearm board"):       # Fusion's scene has it (film/scene.py)
                 self.m.geom_rgba[g, 3] = 1.0
-        self.m.vis.global_.fovy, self.renderers, self.outlines_only = scene.VIEW[4], {}, outlines
+        self.renderers, self.outlines_only = {}, outlines
         if outlines:
             self.m.vis.quality.offsamples = 0
         same = scene.meshes.parts()
-        self.same = [g for g in range(self.m.ngeom) if (n := self.m.geom(g).name) in same or n in ("scale", "fixed camera, mast") or n.startswith("shell tray")]
-        self.mast = [g for g in range(self.m.ngeom) if self.m.geom(g).name.startswith("fixed camera")]
+        self.same = [g for g in range(self.m.ngeom) if (n := self.m.geom(g).name) in same or n == "scale" or n.startswith("shell tray")]
         self.bench = self.m.geom("bench").id
 
     def body(self, view):
-        return 0 if view == OUTSIDE else int(self.m.cam(view).bodyid[0])
+        return 0 if view == OUTSIDE else self.m.body(scene.STRAND[view][0]).id if view in scene.STRAND else int(self.m.cam(view).bodyid[0])
 
-    def camera(self, view):
-        if view != OUTSIDE:
+    def camera(self, view, k):
+        """One of the arm's own, or from where the picture was taken."""
+        if view != OUTSIDE and view not in scene.STRAND:
             return view
-        at, far, azimuth, elevation, _ = scene.VIEW
-        return drawn_film.camera(at, far, azimuth, elevation)
+        eye, target, _ = map(np.array, self.told["frames"][k]["eyes"][view])
+        way = target - eye
+        far = np.linalg.norm(way)
+        self.m.vis.global_.fovy = np.degrees(self.told["views"][view]["angle"])
+        return drawn_film.camera(target, far, np.degrees(np.arctan2(way[1], way[0])), np.degrees(np.arcsin(way[2] / far)))
 
     def seen(self, view, k):
         """The simulator's picture, or with `outlines` which shape is seen where."""
@@ -86,8 +91,7 @@ class Simulator:
         trickler.place(self.m, self.d, {n: v[self.at[k]] for n, v in self.columns.items()})
         mujoco.mj_comPos(self.m, self.d)
         mujoco.mj_camlight(self.m, self.d)
-        self.m.geom_rgba[self.mast, 3] = 0.0 if view == OUTSIDE else 1.0            # as in Fusion
-        r.update_scene(self.d, self.camera(view))
+        r.update_scene(self.d, self.camera(view, k))
         if not self.outlines_only:
             for at in self.told["frames"][k]["powder"]:
                 g = r.scene.geoms[r.scene.ngeom]
@@ -191,13 +195,13 @@ def films(out):
 
 
 def together(out):
-    """The view from outside goes up a little, as there is nothing but bench below; the cameras' pictures stand in a row on that bench and hide nothing."""
+    """The other views' pictures stand at the bottom of the one from outside, where there is nothing but bench: in a row or, if there are two, in the corners."""
     told = json.loads((SCENE / "scene.json").read_text(encoding="utf-8"))
     cameras = [v for v in told["views"] if v != OUTSIDE]
-    wide, high, gap, up = 2560, 1440, 8, 80
-    w = (wide - gap * (len(cameras) + 1)) // len(cameras) // 2 * 2
+    wide, high, gap = 2560, 1440, 8
+    w = min(MOST, (wide - gap * (len(cameras) + 1)) // len(cameras) // 2 * 2)
     h = w * 800 // 1280 // 2 * 2
-    left, top = [(wide - len(cameras) * (w + gap) + gap) // 2 + i * (w + gap) for i in range(len(cameras))], high - h - gap
+    left, top = [gap, wide - w - gap] if len(cameras) == 2 else [(wide - len(cameras) * (w + gap) + gap) // 2 + i * (w + gap) for i in range(len(cameras))], high - h - gap
     names = Image.new("RGBA", (wide, high))
     pen, font = ImageDraw.Draw(names), ImageFont.load_default(size=24)
     for x, v in zip(left, cameras):
@@ -208,7 +212,7 @@ def together(out):
     sheet = SCENE / "names.png"
     names.save(sheet)
     n = len(cameras) + 1
-    steps = [f"[0]scale={wide}:{high}:flags=lanczos,crop={wide}:{high - up}:0:{up},pad={wide}:{high}:0:0,fillborders=bottom={up}:mode=smear[m0]"]
+    steps = [f"[0]scale={wide}:{high}:flags=lanczos[m0]"]
     for i, x in enumerate(left, 1):
         steps += [f"[{i}]scale={w}:{h}:flags=lanczos[c{i}]", f"[m{i - 1}][c{i}]overlay={x}:{top}[m{i}]"]
     steps.append(f"[m{n - 1}][{n}]overlay=0:0,format=yuv420p[all]")
@@ -217,8 +221,11 @@ def together(out):
 
 
 def main() -> int:
+    global SCENE
     sys.stdout.reconfigure(encoding="utf-8")
-    what, more = (sys.argv[1], sys.argv[2:]) if len(sys.argv) > 1 else ("", [])
+    words = [a for a in sys.argv[1:] if not a.startswith("--scene=")]
+    SCENE = next((Path(a.partition("=")[2]).resolve() for a in sys.argv[1:] if a.startswith("--scene=")), SCENE)
+    what, more = (words[0], words[1:]) if words else ("", [])
     if what == "check":
         return check(*more[:1])
     if what in ("films", "together", "beside") and more:
