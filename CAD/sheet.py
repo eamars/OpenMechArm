@@ -484,13 +484,16 @@ def finer(tri, most):
     return np.concatenate(done)
 
 
+ROUND = 1.0                 # degrees: a round slope of 45 degrees is drawn in flat triangles, and some of them come out up to 0.7 flatter
+
+
 def hanging(tri, up, steepest, layer):
     """What hangs flatter than the printer can do without support: patches of triangles, each with its area, how wide it is at its narrowest, and which of its triangles
     see the bed below them."""
     cross = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
     area = np.linalg.norm(cross, axis=1) / 2
     down, floor = -(cross @ up) / np.maximum(2 * area, 1e-12), (tri @ up).min()
-    k = np.flatnonzero((down > np.cos(np.radians(steepest)) + 1e-3) & ((tri @ up).max(1) > floor + layer + 1e-3) & (area > 1e-6))
+    k = np.flatnonzero((down > np.cos(np.radians(steepest - ROUND))) & ((tri @ up).max(1) > floor + layer + 1e-3) & (area > 1e-6))
     if not len(k):
         return []
     corners, which = np.unique(tri[k].reshape(-1, 3).round(3), axis=0, return_inverse=True)

@@ -80,8 +80,14 @@ Still being worked on, so a piece may change: each page is of the piece as drawn
 | <img src="skin-upper-arm-drum-on-the-bed.png" alt="on the bed" width="140"> | [Skin, upper arm: drum](skin-upper-arm-drum.md) | over the elbow joint's back, four M3 x 10 into the frame | 60 mm | none | passes, with notes |
 | <img src="skin-upper-arm-frame-shoulder-end-on-the-bed.png" alt="on the bed" width="140"> | [Skin, upper arm: frame, shoulder end](skin-upper-arm-frame-shoulder-end.md) | on the upper arm's rows of threads, three M3 x 10; four more go through it into the band | 22.6 mm | none | passes, with notes |
 | <img src="skin-upper-arm-frame-elbow-end-on-the-bed.png" alt="on the bed" width="140"> | [Skin, upper arm: frame, elbow end](skin-upper-arm-frame-elbow-end.md) | on the upper arm's rows of threads, three M3 x 10; six more go through it into the bands | 22.6 mm | none | passes, with notes |
+| <img src="skin-forearm-front-on-the-bed.png" alt="on the bed" width="140"> | [Skin, forearm: front](skin-forearm-front.md) | on the forearm's open side, four M3 x 10 into the frame | 15.2 mm | none | passes, with notes |
+| <img src="skin-forearm-back-on-the-bed.png" alt="on the bed" width="140"> | [Skin, forearm: back](skin-forearm-back.md) | the deep shell over the forearm's board, four M3 x 10 from behind; carries four light pieces | 76.4 mm | none | passes, with notes |
+| <img src="skin-forearm-rim-upper-on-the-bed.png" alt="on the bed" width="140"> | [Skin, forearm: rim, upper half](skin-forearm-rim-upper.md) | round the elbow, two M3 x 10 into the frame | 38.8 mm | 107 mm² | fails |
+| <img src="skin-forearm-rim-lower-on-the-bed.png" alt="on the bed" width="140"> | [Skin, forearm: rim, lower half](skin-forearm-rim-lower.md) | round the elbow, two M3 x 10 into the frame | 38.8 mm | 107 mm² | fails |
+| <img src="skin-forearm-frame-upper-on-the-bed.png" alt="on the bed" width="140"> | [Skin, forearm: frame, upper half](skin-forearm-frame-upper.md) | on the forearm, two M3 x 10 | 47.2 mm | 299 mm² | passes, with notes |
+| <img src="skin-forearm-frame-lower-on-the-bed.png" alt="on the bed" width="140"> | [Skin, forearm: frame, lower half](skin-forearm-frame-lower.md) | on the forearm, one M3 x 10 | 47.2 mm | 296 mm² | passes, with notes |
 
 ## Without a page so far
 
 - **Clip for two lever terminals:** only an outline so far.
-- **14 pieces of the printed skin:** their pages are still to be made.
+- **8 pieces of the printed skin:** their pages are still to be made.

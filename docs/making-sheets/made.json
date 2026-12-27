@@ -343,6 +343,78 @@
   ],
   "of": "0f1318311e9812c92ee45a67a597fe7f"
  },
+ "skin-forearm-back": {
+  "name": "skin, forearm, back",
+  "row": [
+   "<img src=\"skin-forearm-back-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, forearm: back](skin-forearm-back.md)",
+   "the deep shell over the forearm's board, four M3 x 10 from behind; carries four light pieces",
+   "76.4 mm",
+   "none",
+   "passes, with notes"
+  ],
+  "of": "67f5f2bc437c734371ec457da0c74796"
+ },
+ "skin-forearm-frame-lower": {
+  "name": "skin, forearm, frame, lower",
+  "row": [
+   "<img src=\"skin-forearm-frame-lower-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, forearm: frame, lower half](skin-forearm-frame-lower.md)",
+   "on the forearm, one M3 x 10",
+   "47.2 mm",
+   "296 mm²",
+   "passes, with notes"
+  ],
+  "of": "58f1be4da33ff8ce296aebe02843e3f9"
+ },
+ "skin-forearm-frame-upper": {
+  "name": "skin, forearm, frame, upper",
+  "row": [
+   "<img src=\"skin-forearm-frame-upper-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, forearm: frame, upper half](skin-forearm-frame-upper.md)",
+   "on the forearm, two M3 x 10",
+   "47.2 mm",
+   "299 mm²",
+   "passes, with notes"
+  ],
+  "of": "7fc1e39039ee40e2680f2036119d9e12"
+ },
+ "skin-forearm-front": {
+  "name": "skin, forearm, front",
+  "row": [
+   "<img src=\"skin-forearm-front-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, forearm: front](skin-forearm-front.md)",
+   "on the forearm's open side, four M3 x 10 into the frame",
+   "15.2 mm",
+   "none",
+   "passes, with notes"
+  ],
+  "of": "61743ddbcc541d37ce999fe4644acb79"
+ },
+ "skin-forearm-rim-lower": {
+  "name": "skin, forearm, rim, lower",
+  "row": [
+   "<img src=\"skin-forearm-rim-lower-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, forearm: rim, lower half](skin-forearm-rim-lower.md)",
+   "round the elbow, two M3 x 10 into the frame",
+   "38.8 mm",
+   "107 mm²",
+   "fails"
+  ],
+  "of": "bd8fb1e3b6a4e4271cdc54ea007ebdbd"
+ },
+ "skin-forearm-rim-upper": {
+  "name": "skin, forearm, rim, upper",
+  "row": [
+   "<img src=\"skin-forearm-rim-upper-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, forearm: rim, upper half](skin-forearm-rim-upper.md)",
+   "round the elbow, two M3 x 10 into the frame",
+   "38.8 mm",
+   "107 mm²",
+   "fails"
+  ],
+  "of": "c96b7cc340edb7d165b0ae3906bd2182"
+ },
  "skin-upper-arm-band-elbow-end": {
   "name": "skin, upper arm, band, elbow end",
   "row": [
