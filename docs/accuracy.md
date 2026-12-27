@@ -57,7 +57,8 @@ Everything else stays in the general class (ISO 2768-m). That keeps risk and pri
 
 - **The base keeps its fan's seat, without a fan.** One there would take 2 degrees off its board. The control board stands beside that skin, in the room, at 40 °C.
 - **A long hold belongs to the brakes.** Then the shoulder's motor is 12 degrees over the room, and its board comes to 59 °C.
-- **Least certain: what the motors lose in their windings while they hold.** EYOU gives no figure. It is reckoned from the rating of the motor inside each joint, at an assumed efficiency of 85 %: 16 W for a PHU20 at 50 N·m, 10 to 23 for 90 to 80 %. The first joint
+- **Least certain: what the motors lose in their windings while they hold.** EYOU gives no figure. It is reckoned from the rating of the motor inside each joint, at an assumed efficiency of 85 %: 16 W for a PHU20 at 50 N·m, 10 to 23 for 90 to 80 %.
+  A second way gives less: EYOU's CE paper has 6.6 A in the PHU20 for every gear ratio, so at the motor's own rating; with 0.1 to 0.2 ohm a phase (assumed) that makes 4 to 9 W at 50 N·m. So the sum is more likely too warm than too cool here. The first joint
   on the bench tells its winding's resistance itself (0x2013). And a motor that stands still may heat one of its three windings twice as much as the others: the housing stays as given here, the winding's warmest spot is warmer.
 - **An older sum said 38 and 46 for the shoulder's motor with its fan.** It was near only because two faults cancelled: it let the metal give its heat straight into the room, where the skin covers three quarters or more of what is open from shoulder to forearm, and it took 40 W for the winding. It knew no boards.
 - **How far the check goes:** a second reader found faults in the first version of this sum and made one of their own, which comes within 4 degrees. Both use the same formula for rising air and the same watts for the boards.

@@ -24,8 +24,16 @@
 
 - **Screws:** M3 x 10 throughout. 4 mm of plastic under the head and 6 mm in the metal; plastic to plastic into a heat-set insert where it comes off often.
 - **Light piece:** a small board with two lights, [drawn](../Hardware/boards/light-piece/README.md). It goes in from inside, one M3 in its middle, each light behind a 6 mm hole. A clip in the skin holds its cable within 30 mm of each plug, as these plugs have no latch.
-- **Fan:** one size for all, 25 x 25 x 10 mm, 5 V, held by two M3 x 10 beside it, a wide washer under each head, which reaches over its edge. **Shoulder, upper arm and forearm have theirs from the start,** the base and the wrist a seat for one: [what each does](accuracy.md#heat). A small plug in each fan's wires lets the shell come off with it.
-- **Air:** in through slots in the wall before the fan's seat, out through slots on the other side. They are 3 mm wide, with or without a fan, so no finger gets in. None is in a face that looks up over the work, where powder could fall in. How well this cools without a fan is not summed yet.
+- **Fan:** one size for all, 25 x 25 x 10 mm, 5 V, held by two M3 x 10 beside it, a wide washer under each head, which reaches over its edge. A small plug in each fan's wires lets the shell come off with it. **Which section has one, and why** ([the sum](accuracy.md#heat), nothing measured; in brackets how much warmer it may turn out). At 70 °C the control board stops the arm:
+
+  | | Its board without a fan of its own, °C: printing, and 2 kg held for good | With it | |
+  |---|---|---|---|
+  | Shoulder | 76 (+14), 89 (+18) | 62 (+13), 70 (+14) | **Fan.** Its motor is the warmest of the arm as well |
+  | Upper arm | 65 (+11), 75 (+14) | 56 (+11), 64 (+13) | **Fan.** Without it the arm could stop in a long print |
+  | Forearm | 65 (+8), 67 (+8) | 48 (+5), 51 (+6) | **Fan.** It would stay under 70 on paper, but too narrowly to count on, and the fan takes 17 off |
+  | Base | 54 (+11), 62 (+14) | 52 (+11), 60 (+13) | **Seat only.** A fan gains 2, and it is one more part that wears. Its two places in the board's plug stay free, no wires are laid |
+  | Wrist | no board there | | **Seat only,** over J5's motor |
+- **Air:** in through slots in the wall before the fan's seat, out through slots on the other side. They are 3 mm wide, with or without a fan, so no finger gets in. None is in a face that looks up over the work, where powder could fall in. How well this cools, with a fan and without: the table above.
 - **Printing:** ABS on the X2D, wall 2 mm. Four pieces need a little support or a steeper wall; it says so at each.
 
 ## Base
@@ -39,7 +47,7 @@
 - **Off,** with the arm's base turned to -135°: the cover first, 50 mm backwards, then up. Behind it stands the touch probe's holder, and at most other angles a camera's bar or the upper arm is over it. Then the front piece forwards; its lights' and fan's plugs are pulled first.
 - **Top at 128.4 mm over the bench.** The camera yoke, the metal arch that carries the shoulder's two cameras, sweeps all the way round just above, its underside at 130 mm.
 - **Stays open:** the back, for the control board; the lower rear corner on the open side, for the wires from the bench.
-- **Lights and fan:** two light pieces on each side, 42 and 108 mm over the bench, each on one M3 x 6 from inside, a ledge against turning. The fan between those on the upper arm's side, behind four slots. Air leaves round the turning shoulder and at the back.
+- **Lights and fan:** two light pieces on each side, 42 and 108 mm over the bench, each on one M3 x 6 from inside, a ledge against turning. The seat for a fan between those on the upper arm's side, behind four slots; it stays empty. Air leaves round the turning shoulder and at the back.
 - **Cables:** ten small eyes for ties along the walls, one within 20 mm of each light's plug.
 - **Printed** upside down, both pieces, without support: every slope is 45° or steeper, and the widest bridge is 7 mm, in the feet. The checker for printed parts finds no fault. It warns of two things that stay: the sharp upright edges, which are the skin's look, and the edges of the holes in the top without a bevel, where nothing has to fit.
 
