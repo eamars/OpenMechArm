@@ -528,9 +528,9 @@ see = [0.75, 1, 0.55]
 tools = ["BLD-VICE"]
 [[step]]
 takes = ["upper arm"]
-do = "The two rings put aside, and the two places on the bracket where they will sit, are roughened with the file and wiped. The rings go over the ends of the shoulder's stop screws, the mark of each towards the joint's axis, not glued yet. The upper arm onto the shoulder joint: its pad on the joint's output, each of its two keys between the two rings, screws from outside. The centring plug, a turned pin with a thick and a thin end, goes with its thick end through the arm's hole into the joint's bore and centres the arm until all screws are tight; then it comes out"
+do = "The two rings put aside, and the two places on the bracket where they will sit, are roughened with the file and wiped. The rings go over the ends of the shoulder's stop screws, the mark of each towards the joint's axis, not glued yet. The upper arm onto the shoulder joint: its pad on the joint's output, each of its two keys between the two rings, screws from outside. The thick centring plug, a turned pin, goes through the arm's hole into the joint's bore, its end with the thread outwards, and centres the arm until all screws are tight. Then it comes out; any M3 screw in that thread is a handle to pull it by"
 adds = ["stop ring 2", "stop ring 3"]
-tools = ["MET-PLUG", "BLD-FILE", "BLD-CLEANER"]
+tools = ["MET-PLUG-THICK", "BLD-FILE", "BLD-CLEANER"]
 screws = ["upper arm to shoulder joint"]
 way = { "stop ring*" = [0, 40, 0], "upper arm" = [0, 80, 0] }
 see = [0.75, 1, 0.55]
@@ -601,13 +601,13 @@ see = [0.75, 1, 0.55]
 page = "The elbow and the forearm"
 mind = ["Faces at a joint", "Screws into a joint"]
 [[step]]
-do = "The elbow's stop disc, 70 mm wide, over the end of its screw, which stands out of the upper arm near the shoulder, and glued to the arm with epoxy, both faces roughened with the file and wiped. Then the forearm onto the elbow joint. The centring plug, a turned pin with a thick and a thin end, goes with its thin end through the forearm's middle hole into the joint's bore and stays there until all screws are tight; no wire goes through the elbow before that. Now the elbow joint to its zero, while all its sockets are still free: on the bench lead and the service lead, somebody holding the forearm, until the zero pin goes through upper arm and forearm"
+do = "The elbow's stop disc, 70 mm wide, over the end of its screw, which stands out of the upper arm near the shoulder, and glued to the arm with epoxy, both faces roughened with the file and wiped. Then the forearm onto the elbow joint. The thin centring plug goes through the forearm's middle hole into the joint's bore, its thread outwards, and stays there until all screws are tight. Then it comes out; no wire goes through the elbow before that. Now the elbow joint to its zero, while all its sockets are still free: on the bench lead and the service lead, somebody holding the forearm, until the zero pin goes through upper arm and forearm"
 adds = ["stop ring 4", "forearm"]
 screws = ["forearm to elbow joint"]
 way = { "stop ring 4" = [0, -40, 0], "forearm" = [0, -80, 0] }
 see = [0.75, -1, 0.55]
 near = ["forearm", "upper arm"]
-tools = ["MET-PLUG", "BLD-FILE", "BLD-CLEANER", "BLD-EPOXY"]
+tools = ["MET-PLUG-THIN", "BLD-FILE", "BLD-CLEANER", "BLD-EPOXY"]
 mind = ["Faces at a joint", "Screws into a joint", "At its zero", "Turning a joint"]
 [[step]]
 do = "On the forearm's bar, its long flat part between the elbow and the fork, with our own boards first two temperature sensors glued to it with epoxy, one at each end. Then the converter on its heat pad, its small board already on its pins and facing outwards, four screws without washers in that board's cut-out corners: crosswise, all four to about half first, then to their full torque, and dry. They get their thread glue in a second round, when the wrist comes onto the forearm. The printed wire clamp, two M3 x 10, without thread glue: before it goes on, two ties through the slots at the end of its long arm, still open, their heads on the side away from the converter, as beside the converter none can be pushed through any more"
@@ -634,12 +634,12 @@ mind = ["Faces at a joint", "Screws into a joint"]
 tools = ["BLD-VICE"]
 [[step]]
 apart = "wrist"
-do = "Wrist bracket 1 onto J4: it hides J4's screws. The thin end of the centring plug goes through the bracket's middle hole into J4's bore while they are tightened, then the plug comes out. Now J4 to its zero, while all its sockets are still free: on the bench lead and the service lead, until the zero pin goes through end wall and bracket. Once it has been told its zero and shows it again, the pin goes back in, from the front, and stays there while the wires go through"
+do = "Wrist bracket 1 onto J4: it hides J4's screws. The thin centring plug goes through the bracket's middle hole into J4's bore while they are tightened, then it comes out. Now J4 to its zero, while all its sockets are still free: on the bench lead and the service lead, until the zero pin goes through end wall and bracket. Once it has been told its zero and shows it again, the pin goes back in, from the front, and stays there while the wires go through"
 adds = ["wrist bracket 1"]
 screws = ["wrist bracket 1 to J4"]
 way = { "wrist bracket 1" = [80, 0, 0] }
 see = [0.75, -1, 0.55]
-tools = ["MET-PLUG"]
+tools = ["MET-PLUG-THIN"]
 mind = ["Faces at a joint", "Screws into a joint", "At its zero", "Turning a joint"]
 [[step]]
 apart = "wrist"
@@ -699,12 +699,12 @@ see = [0.75, -1, 0.55]
 mind = ["Faces at a joint", "Screws into a joint"]
 [[step]]
 apart = "wrist"
-do = "Wrist bracket 2 onto J5, screws from inside the angle, centred by the thin end of the plug as before, then the plug out. Before any wire: the wires need the bore. J6 will lie over some of the screws. Now J5 to its zero, while all its sockets are still free: on the bench lead and the service lead, until the zero pin goes through both brackets"
+do = "Wrist bracket 2 onto J5, screws from inside the angle, centred by the thin plug as before, then the plug out. Before any wire: the wires need the bore. J6 will lie over some of the screws. Now J5 to its zero, while all its sockets are still free: on the bench lead and the service lead, until the zero pin goes through both brackets"
 adds = ["wrist bracket 2"]
 screws = ["wrist bracket 2 to J5"]
 way = { "wrist bracket 2" = [0, 80, 0] }
 see = [0.75, 1, 0.55]
-tools = ["MET-PLUG"]
+tools = ["MET-PLUG-THIN"]
 mind = ["Faces at a joint", "Screws into a joint", "At its zero", "Turning a joint"]
 [[step]]
 apart = "wrist"
@@ -787,7 +787,7 @@ tools = ["BLD-EPOXY", "BLD-CLEANER", "BLD-GREASE"]
 [[step]]
 apart = "wrist"
 takes = ["mount"]
-do = "The tool flange onto J6, eight screws, centred by the thin end of the plug. Its back is wiped last of all, just where it meets J6: the lock ring that lies round there is greased. The plug out. J6 to its zero: the service lead in J6, the bench lead's safety plug in J4's first socket, its power plug in J6's free power socket, whose empty one is off meanwhile. J5's two lugs behind J4 are live then, so each stays taped by itself. When the zero pin goes through wrist bracket 2 and the flange, the power off and the empty plug back on. The pin stays in, or goes back in from the front once J6 has been told its zero, until the cradle's ties behind J6 are closed, in the step after the contact block. The loose ring for J6 onto the earth wire, then the wires through J6 and flat into the flange's middle. The earth wire gets no lug here, it goes to the contact block with the others: the lug's pocket beside the middle stays empty."
+do = "The tool flange onto J6, eight screws, centred by the thin centring plug. Its back is wiped last of all, just where it meets J6: the lock ring that lies round there is greased. The plug out. J6 to its zero: the service lead in J6, the bench lead's safety plug in J4's first socket, its power plug in J6's free power socket, whose empty one is off meanwhile. J5's two lugs behind J4 are live then, so each stays taped by itself. When the zero pin goes through wrist bracket 2 and the flange, the power off and the empty plug back on. The pin stays in, or goes back in from the front once J6 has been told its zero, until the cradle's ties behind J6 are closed, in the step after the contact block. The loose ring for J6 onto the earth wire, then the wires through J6 and flat into the flange's middle. The earth wire gets no lug here, it goes to the contact block with the others: the lug's pocket beside the middle stays empty."
 near = ["tool flange", "J6", "wrist bracket 2"]
 holds = { "Through J6 and flat in the flange's middle" = ["24 V, to the tool", ["CAN, to the tool", "zero of the tool's CAN", "tool present"], "earth, to the tool flange", ["wrist camera's USB", "wrist camera's 5 V"], "wrist camera's trigger"] }
 through = "J6"
@@ -796,7 +796,7 @@ screws = ["tool flange to J6"]
 see = [0.75, -1, 0.55]
 mind = ["Faces at a joint", "Screws into a joint", "At its zero", "Turning a joint"]
 adds = ["wires, through J6", "wires, flat in the tool flange's middle", "wires, J6 to the tool flange"]
-tools = ["MET-PLUG", "BLD-TAPE"]
+tools = ["MET-PLUG-THIN", "BLD-TAPE"]
 way = { "mount" = [50, 0, 0] }
 label = { "lock ring" = "the lock ring, shut" }
 [[step]]
@@ -1396,7 +1396,7 @@ All this is worked out on the drawing. Nobody has done it on a real arm yet.
 ## At hand
 
 - **To take it off:** hex keys of 2.5 and 3 mm, ordinary bent ones; a long 2.5 mm one for the shell's deep holes; meter, cutters, tape; wood to prop the forearm.
-- **On the bench and to put it back:** the vice with soft jaws; bench lead, service lead and the computer with the joint maker's program; zero pins, centring plug; torque driver; soldering iron, shrink tube, crimping tools; thread glue, a brush, alcohol; cable ties, one M3 ring lug, spare contacts. A new joint also needs the two test plugs.
+- **On the bench and to put it back:** the vice with soft jaws; bench lead, service lead and the computer with the joint maker's program; zero pins, the thin centring plug; torque driver; soldering iron, shrink tube, crimping tools; thread glue, a brush, alcohol; cable ties, one M3 ring lug, spare contacts. A new joint also needs the two test plugs.
 - **For J4** a luggage scale, too.
 - **For the glue on the lights' plug** a thin blade.
 - **To get a contact out of its housing,** a thin needle that presses its tongue in. How it lets go is tried on a spare plug first.
@@ -1456,7 +1456,7 @@ The contact block stays soldered: the wires come out forwards. J5 stays at its 4
 Back again it is not quite as when it was built, as J5 and J6 are there already:
 
 1. J4 into the end wall, {step: The wrist is built on the bench}.
-2. Wrist bracket 1 onto J4. The centring plug is too long to go in past J6: so the bracket is held in the middle of the play that its eight holes leave. A driver does not get to these eight. So the key, and the luggage scale hooked onto it 50 mm from the screw, pulling square to it: 4 kg are 2 N·m. In three rounds, crosswise, as at every joint. Then J4's zero pin, and J4 is told its zero, {step: Wrist bracket 1 onto J4}. With the pin in, J5 is not turned.
+2. Wrist bracket 1 onto J4. With J5 at 45° the thin centring plug goes in past J6, through the bracket's middle hole into J4's bore, and stays there until the eight screws are tight. A driver does not get to these eight. So the key, and the luggage scale hooked onto it 50 mm from the screw, pulling square to it: 4 kg are 2 N·m. In three rounds, crosswise, as at every joint. Then J4's zero pin, and J4 is told its zero, {step: Wrist bracket 1 onto J4}. With the pin in, J5 is not turned.
 3. All wires from the front, the ends for the forearm first, J5's lugs, CAN and safety line too, as their front ends sit in J5. A new ring goes onto the earth wire behind J4.
 4. The strap and its ties, {step: The hold on wrist bracket 1}. Only then the zero pin out.
 

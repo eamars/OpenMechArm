@@ -361,9 +361,13 @@ name = "bench strip"
 material = "steel"
 step = "rack/bench-strip"
 [[tool_part]]          # for the build only
-name = "centring plug"
+name = "thick centring plug"
 material = "aluminium"
-step = "rack/centring-plug"
+step = "rack/thick-centring-plug"
+[[tool_part]]
+name = "thin centring plug"
+material = "aluminium"
+step = "rack/thin-centring-plug"
 
 # The load the arm is sized for: 2 kg with its centre 70 mm beyond the tool face.
 [payload]

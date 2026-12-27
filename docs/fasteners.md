@@ -102,7 +102,6 @@ Gone from the whole arm (2026-12-24, last round):
 - the thirteen toothed washers: the metal is bare, and a tightened screw's thread joins lug, housing and metal. A meter shows it at every lug
 - the gauge block for the elbow's stop: the screw's length sets it
 - the M2 screws or foam tape behind J2 and J3: each clamp is one printed piece with a bridge to our own metal
-- one of the two centring plugs: one plug with two ends
 - the Ø8.4 holes for the posts' M8: Ø9, as at every other M8
 
 Every M8 is drawn to 12 N·m: the torque wrench goes no further, and the posts hold with x1.6. Only the shoulder's two stop screws take 8 N·m, as a hit bends those the most and their own pull adds to it. One M8 has only 10 mm of thread, less than one and a half diameters: the base's stop. Drawn to 12 N·m that holds with x2.7. **No shims anywhere:** the four posts are made one length, as a set.

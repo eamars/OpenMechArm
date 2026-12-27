@@ -61,18 +61,31 @@ steps = ["face to length", "centre, drill 6.8, tap M8", "break the edge"]
 held = "lying in a vice"
 steps = ["mill the two flats near one end", "break their edges"]
 
-[centring-plug]
-name = "centring plug"
+[thick-centring-plug]
+name = "thick centring plug"
 axis = "z"
-stock = "round bar Ø16"
-last = "The two sizes of one end to each other: they are cut in the same clamping. The two ends need not be true to each other."
-more = "Every size is 0.02 to 0.05 mm under its bore, so it slides in by hand: that is the drawn size ±0.015. It is not made in one clamping, 88 mm out of the chuck: it would bend away from the tool by more than that."
-[[centring-plug.clamping]]
-held = "in the chuck, 55 mm standing out"
-steps = ["face", "turn both sizes of the thick end", "bevel the end"]
-[[centring-plug.clamping]]
-held = "turned round, soft jaws on the thick end's larger size"
-steps = ["face to length", "turn both sizes of the thin end", "bevel the end"]
+stock = "round bar Ø16, the same for both plugs"
+last = "The two sizes to each other: they are cut in the same clamping."
+more = "Both sizes are 0.02 to 0.05 mm under their bores, so it slides in by hand: that is the drawn size ±0.015."
+[[thick-centring-plug.clamping]]
+held = "in the chuck, 60 mm standing out"
+steps = ["face", "turn both sizes", "bevel the end", "part off"]
+[[thick-centring-plug.clamping]]
+held = "turned round, soft jaws on the larger size"
+steps = ["face to length", "centre, drill 2.5 x 10, tap M3, 8 of thread", "break the edge"]
+
+[thin-centring-plug]
+name = "thin centring plug"
+axis = "z"
+stock = "round bar Ø16, the same for both plugs"
+last = "The two sizes to each other: they are cut in the same clamping."
+more = "Both sizes are 0.02 to 0.05 mm under their bores, so it slides in by hand: that is the drawn size ±0.015."
+[[thin-centring-plug.clamping]]
+held = "in the chuck, 45 mm standing out"
+steps = ["face", "turn both sizes", "bevel the end", "part off"]
+[[thin-centring-plug.clamping]]
+held = "turned round, soft jaws on the larger size"
+steps = ["face to length", "centre, drill 2.5 x 10, tap M3, 8 of thread", "break the edge"]
 
 [bench-strip]
 name = "bench strip"

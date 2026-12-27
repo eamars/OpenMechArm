@@ -13,8 +13,8 @@ the other way round.
   holder foot   under both posts. It stands on the bench wherever the arm reaches; the arm finds it with its touch probe. A third one carries the camera's mast
   probe post    two alike: they carry the touch probe's holder plate on the arm's base plate instead, drawn at their height over the bench
   bench strip   steel, under the bench top: the M8 that hold a holder, the camera's mast or one side of the arm's base plate end in it. Lies flat on z = 0
-  centring plug no part of the arm: it centres the upper arm, the forearm and the wrist's parts on their joints while they are screwed on, then it comes out.
-                Drawn standing on its thin end, turned
+  centring plug two, turned, no part of the arm: the thick one centres the upper arm, the thin one the forearm and the wrist's parts on their joints while they are
+                screwed on, then they come out. Two and not one with two ends: wrist bracket 1 can go back on with J6 before it, 40 mm in front of its hole
 
 Why it is like this: "Changing tools" in docs/mechanics.md.
 """
@@ -33,7 +33,7 @@ importlib.reload(dims)
 importlib.reload(pf)
 from dims import *  # noqa: E402,F401,F403
 
-PARTS = ["holder plate", "holder post", "holder foot", "probe post", "bench strip", "centring plug"]
+PARTS = ["holder plate", "holder post", "holder foot", "probe post", "bench strip", "thick centring plug", "thin centring plug"]
 
 
 def levels():
@@ -109,19 +109,19 @@ def bench_strip():
     return s
 
 
-def centring_plug():
-    (thin, thin_part), (thick, thick_part) = PLUGS["J3"], PLUGS["J2"]
+def centring_plug(joint):
+    """Stands on the end that goes into the joint. The thread in the other is for any M3 screw, to pull it out by."""
     s, z = pf.Solid(), 0.0
-    for d, high in ((thin, PLUG_IN), (thin_part, PLUG_LONG["J3"]), (thick_part, PLUG_LONG["J2"]), (thick, PLUG_IN)):
+    for d, high in zip(PLUGS[joint], (PLUG_IN, PLUG_LONG[joint])):
         s.add_cyl([0, 0, z], [0, 0, z + high], d - PLUG_UNDER)
         z += high
-    for d, end, way in ((thin, 0.0, 1), (thick, z, -1)):           # a lead at both ends
-        ring = pf.Solid()
-        ring.add_cyl([0, 0, end - way], [0, 0, end + way * PLUG_LEAD], d + 2)
-        ring.cut_cone([0, 0, end - way], d - PLUG_UNDER - 2 * PLUG_LEAD - 2, [0, 0, end + way * PLUG_LEAD], d - PLUG_UNDER)
-        s.cut_solid(ring)
+    d, ring = PLUGS[joint][0], pf.Solid()               # a lead at the joint's end
+    ring.add_cyl([0, 0, -1], [0, 0, PLUG_LEAD], d + 2)
+    ring.cut_cone([0, 0, -1], d - PLUG_UNDER - 2 * PLUG_LEAD - 2, [0, 0, PLUG_LEAD], d - PLUG_UNDER)
+    s.cut_solid(ring)
+    s.cut_cyl([0, 0, z - PLUG_PULL], [0, 0, z + 1], M3_TAP)
     return s
 
 
 MAKE = {"holder plate": holder_plate, "holder post": holder_post, "holder foot": holder_foot, "probe post": probe_post, "bench strip": bench_strip,
-        "centring plug": centring_plug}
+        "thick centring plug": lambda: centring_plug("J2"), "thin centring plug": lambda: centring_plug("J3")}

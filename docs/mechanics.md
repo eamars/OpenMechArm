@@ -191,7 +191,7 @@ The same two features repeat everywhere.
 - **On the output:** the part lies flat on the output's face, with its screw heads sunk where a cable has to pass over them.
 - **Centring on the output:** EYOU marks one ground diameter "locate here". It starts 3.5 mm (PHU14), 3.4 mm (PHU17) and 4.4 mm (PHU20) **behind** the face; in
   front of it is a cap 0.5 mm smaller. A short rim centres nothing. The shoulder bracket has a rim that reaches it.
-- **Nothing else has a rim: not the two bars, not the wrist.** A turned plug through the part's hole and the joint's bore centres each while its screws are tightened.
+- **Nothing else has a rim: not the two bars, not the wrist.** A turned plug through the part's hole and the joint's bore centres each while its screws are tightened. There are two, a thick one for the upper arm and a thin one for all the rest. One plug with two ends did as well while the arm is built, but at 88 mm it does not go in past J6 when wrist bracket 1 comes back onto a new J4; the thin one, 37 long, does.
   Friction holds it. After such a part has been off, zero and calibration are done again. A rim would save no clamping, as its seat is milled anyway. It would add
   one more close fit to each part, which cannot be put right at home, and a thicker plate.
 - **Every face a joint sits on is milled,** never left as the plate came.

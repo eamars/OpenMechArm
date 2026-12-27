@@ -247,12 +247,13 @@ PHU20_CABLE_HOLE = 13.5     # at the joint's 13 mm bore
 RIM_PHU20 = 7.5
 RIM_WALL = 3.0
 RIM_LEAD = 0.5              # bevel at the rim's mouth: it finds the joint's ground step by itself
-PLUGS = {"J2": (13.0, 13.5)} | dict.fromkeys(("J3", "J4", "J5", "J6"), (10.8, 11.0))      # the plug's two ends: Ø in the joint's bore, Ø in our part's
+PLUGS = {"J2": (13.0, 13.5)} | dict.fromkeys(("J3", "J4", "J5", "J6"), (10.8, 11.0))      # the plugs' two sizes: Ø in the joint's bore, Ø in our part's
 PLUG_UNDER = 0.035          # each Ø of the plug under its bore: 0.02 to 0.05, so that it slides in
-PLUG_IN = 15.0              # so far into the joint, at either end
-PLUG_LONG = {"J2": 36.0, "J3": 22.0}     # then through our part: the upper arm is 33.5 thick there, the forearm 19.5 and the wrist's parts less. With one end in, the other
-                            # stands out far enough to pull it by; longer, it would be in the way of a torque driver's handle
-PLUG_LEAD = 1.0             # bevel at both ends
+PLUG_IN = 15.0              # so far into the joint
+PLUG_PULL = 10.0            # an M3 so deep in the other end, 8 of it thread: a screw pulls the plug out
+PLUG_LONG = {"J2": 36.0, "J3": 22.0}     # then through our part: the upper arm is 33.5 thick there, the forearm 19.5 and the wrist's parts less. So it stands
+                            # out by 2.5 or more; longer, it would be in the way of a torque driver's handle
+PLUG_LEAD = 1.0             # bevel at the joint's end
 
 # The upper arm: one solid bar from the shoulder joint's output to the elbow joint's ring, narrow between two round ends. Alone it
 # is as stiff as a wide pocketed bar with a screwed lid (docs/mechanics.md). Wires, boards and clips lie on its outer face,
