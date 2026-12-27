@@ -138,7 +138,7 @@ static void round_of_frames(void) {
             if (JOINT[j].line == line) {
                 uint8_t data[COMMAND_SIZE] = {0};
                 data[CONTROL_WORD_AT] = now.word;
-                put(data + TARGET_ANGLE_AT, now.target[j]);
+                put(data + TARGET_ANGLE_AT, now.target[j] - joints[j].turns);
                 lines_say(line, COMMAND_ID + JOINT[j].node, COMMAND_SIZE, data);
             }
         }

@@ -237,6 +237,7 @@ is = 0
 kept = true
 # The turning limits are a second fence only. 0x2532, as shipped 0, may switch them off; at 1 it may switch on 0x2534 and 0x2535 as they are shipped,
 # which leaves no room to turn at all. The papers do not say, so the controller itself lets no target past arm/arm.toml.
+# They count as the joint does. Whoever switches them on has to give them in the turn that the joint counts in since it woke (Firmware/control/core/turns.h).
 [[setting]]
 name = "turning limit, lower"      # not 0x2534 and 0x2535: whether those count at the motor or at the output the papers do not say
 at = [0x607D, 1]

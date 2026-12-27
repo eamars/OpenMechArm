@@ -21,8 +21,9 @@ Assumed, because no paper says it (docs/todo.md, section 3, has what the bench m
 - of its current limits, the one for both ways (0x2408) and the one for that way (0x2409, 0x240A), the lower one counts; forwards is where its angle rises
 - its own turning limits work only with 0x2532 at 1: whoever leads it must not count on them
 - where it stands becomes its zero (mode 6, C 4.7.4) with the drive off, on its brake, when nothing is wrong with it; saving takes it 0.1 s, and what was not saved is gone with the power
-- it is friendlier than a real one may be in two things: after the power was off it still knows its angle, and it counts the way the arm does. A pass
-  here says nothing about either
+- it wakes knowing where its output stands within one turn, not which turn. In which range it counts then no paper says: from `lowest` on, half a turn below its zero unless a test says
+  otherwise. From there it counts on, past a turn too, until its power goes
+- it is friendlier than a real one may be in one thing: it counts the way the arm does. A pass here says nothing about that
 """
 
 from __future__ import annotations
@@ -123,6 +124,7 @@ class Joint:
         self.port = line.join(self.name, self._hear, room=16)
         self.volts, self.safety, self.frozen, self.log = 0.0, [True, True], False, []
         self.saved, self.saved_zero = {}, 0     # what it keeps with the power off: its settings, and where it stands by the motor's count when it says 0
+        self.lowest = -PULSES // 2      # pulses: the least it says of its angle when it wakes; it says less than a turn more than that
         self.ignores = set()
         self.alive = 0                  # counts its starts, so that nothing from an earlier one comes late
         self.steps_motor = steps_motor
@@ -191,6 +193,7 @@ class Joint:
         def there():
             if alive == self.alive and self.volts >= 5.0:
                 self.port.on, self.state, self.net = True, "switch on disabled", "pre-operational"
+                self.zero += (self.pulses() - self.lowest) // PULSES * PULSES
                 self.beat = self.clock.now
                 self._say(0x700 + self.node, b"\x00")
                 self._note("is there")

@@ -459,13 +459,15 @@ def asking(arm, hand):
     return asks
 
 
-def person_at(zero, pose=HOME, j=SHOULDER, past=0.0):
+def person_at(zero, pose=HOME, j=SHOULDER, past=0.0, lowest=None):
     """An arm that has just got its power, whose joint j says that it stands `zero` degrees in front of where it does; and what a person asks of it, through Software/by_hand.py.
-    past = degrees from that joint's limits to its stops, which the simulated arm has right at the limits otherwise."""
+    past = degrees from that joint's limits to its stops, which the simulated arm has right at the limits otherwise. lowest = degrees, the least that any joint says when it wakes."""
     arm = Arm(start=pose)
     arm.motors[j].zero = np.radians(-zero)
     arm.model.jnt_range[j] += np.radians([-past, past])
     board = Board(arm)
+    for joint in arm.joints:
+        joint.lowest = joint.lowest if lowest is None else round(lowest / 360 * PULSES)
     arm.power(48.0)
     arm.clock.run(2.2)
     hand = by_hand.ByHand(board.link)
@@ -599,6 +601,37 @@ def joint_was_past_its_travel():
     board.restart()
     arm.clock.run(1.0)
     say(not asks("set up") and not hand.state()["zero"], "and when the board's power goes and comes the doubt does not")
+
+
+WAKES = {"from half a turn below its zero on": -180, "from its zero on": 0, "up to its zero": -359.99, "from its own encoder's nought on, 60 degrees below its zero": -60}
+
+
+def wakes_in_another_turn():
+    """A joint's output knows its place within one turn. In which range it counts when it wakes no paper says: at -20 degrees it may say 340."""
+    turned = [(0, -40), (3, -50), (4, -10), (5, 20)]
+    for how, lowest in WAKES.items():
+        arm, board, hand, asks = person_at(0.0, np.array([-20.0, -70.0, 100.0, -30.0, 50.0, -40.0]), lowest=lowest)
+        off = {round((says(arm, j) - at) / 360) for j, at in enumerate(arm.angles())}
+        went = asks("switch on")
+        for j, to in turned:                                    # through zero with some, and the watch looks on
+            went = went or asks("move", joint=f"J{j + 1}", to=to)
+        asks("stop")
+        power_goes_and_comes(arm)                               # the control board keeps its own
+        went = went or asks("set up") or asks("switch on") or asks("move", joint="J6", to=-30)
+        there = np.abs(arm.angles() - [-40, -70, 100, -50, -10, -30]).max()
+        say(not went and there < 0.1 and not board.link.doubts, f"joints that count {how} when they wake, {'all in the turn we count in' if off == {0} else 'some of them a turn beside ours'}: "
+            f"the arm is switched on, goes where it is sent, and the same after its power has gone and come{'; ' + went if went else ''}")
+    for how, lowest in list(WAKES.items())[:2]:
+        for at in (175.0, -175.0):
+            arm, board, hand, asks = person_at(0.0, np.array([0.0, -60.0, 90.0, at, 40.0, 0.0]), 3, past=8.0, lowest=lowest)
+            no, plain = asks("set up"), asks("switch on")
+            say(not no and "zero of J4 is in doubt" in plain and "past its travel" in plain, f"J4 at {at:.0f} degrees, past its travel, and it counts {how}: that stays a fault")
+    arm, board, hand, asks = person_at(5.0, np.array([0.0, -60.0, 90.0, 0.0, 40.0, 0.0]), 3, lowest=0)
+    went = asks("set up") or asks("take zero", joint="J4", pin_is_in=True) or asks("switch on") or asks("move", joint="J4", to=-20)
+    asks("stop")
+    power_goes_and_comes(arm)
+    went = went or asks("set up") or asks("switch on") or asks("move", joint="J4", to=-30)
+    say(not went and abs(arm.angles()[3] + 30) < 0.1, f"a joint that counts from its zero on takes a new zero, and is right on both sides of it, also after its power has gone and come{'; ' + went if went else ''}")
 
 
 def pushed_past_its_travel():
@@ -745,7 +778,7 @@ def leader_minds_no_gravity():
             f"J2's zero is wrong, and the leader gives it its {HIGH:.0f} N·m all the same and {name}: the watch stops the arm after {took:.2f} s, {abs(was - here[SHOULDER] + 20.0):.1f} degrees on; {board.why}")
 
 
-CHECKS = (person_finds_the_pin_past_a_limit, joint_was_past_its_travel, gravity_agrees, zero_is_wrong, first_command_refuses, weak_arm_holds, person_finds_the_pin, zero_is_kept_weak,
+CHECKS = (person_finds_the_pin_past_a_limit, wakes_in_another_turn, joint_was_past_its_travel, gravity_agrees, zero_is_wrong, first_command_refuses, weak_arm_holds, person_finds_the_pin, zero_is_kept_weak,
           pushed_past_its_travel, zero_is_cut_short, new_board, person_moves_a_good_arm, gravity_comes_late, nobody_feels, link_slips, leader_minds_no_gravity, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
 
 

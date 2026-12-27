@@ -10,6 +10,7 @@
 #include "own.h"
 #include "said.h"
 #include "sides.h"
+#include "turns.h"
 #include "wire.h"
 
 #define MS 1000u
@@ -42,6 +43,8 @@ static struct {
     struct {
         bool on;                                            // as the leader last told it
         bool told_to_watch, watches;                        // the leader's heartbeat
+        bool counted;                                       // since it last woke it is known which turn it counts in
+        int32_t turns;                                      // pulses to add to what it says, and to what it is told (turns.h)
         int32_t target, angle;
         int32_t was;                                        // its target at the beat before
         uint64_t moved, heard, fails, lags;                 // when its target last changed; its last answer; since when it has a fault, and is behind
@@ -139,7 +142,7 @@ static int64_t apart(int32_t a, int32_t b) {
 static void commanded(int j, const uint8_t *data) {
     uint32_t word = get(data + CONTROL_WORD_AT, 2);
     bool on = DRIVES(word) && now.state != WATCH_SHUT, before = now.joints[j].on;       // the gates take a moment to shut: what still comes through does not count
-    int32_t target = (int32_t) get(data + TARGET_ANGLE_AT, 4);
+    int32_t target = (int32_t) get(data + TARGET_ANGLE_AT, 4) + now.joints[j].turns;
     if (target != now.joints[j].target) {
         now.joints[j].moved = now.clock;
     }
@@ -169,7 +172,12 @@ static void commanded(int j, const uint8_t *data) {
 }
 
 static void answered(int j, const uint8_t *data) {
-    now.joints[j].angle = (int32_t) get(data + ANGLE_AT, 4);
+    int32_t says = (int32_t) get(data + ANGLE_AT, 4);
+    if (!now.joints[j].counted) {
+        now.joints[j].turns = turns_to_travel(says, JOINT[j].low, JOINT[j].high);
+        now.joints[j].counted = true;
+    }
+    now.joints[j].angle = says + now.joints[j].turns;
     now.joints[j].heard = now.clock;
     if (!HAS_FAULT(get(data + STATUS_WORD_AT, 2))) {
         now.joints[j].fails = NOT_YET;
@@ -289,7 +297,7 @@ void watch_frame(int line, const frame_t *frame) {
     } else if (kind == 0x580 && frame->size == 8 && frame->data[0] == 0x60 && get(frame->data + 1, 2) == HEARTBEAT_SETTING && frame->data[3] == 1) {
         now.joints[j].watches = now.joints[j].told_to_watch;
     } else if (kind == 0x700 && frame->size == 1 && frame->data[0] == 0) {
-        now.joints[j].watches = now.joints[j].told_to_watch = false;    // it has started anew, and forgotten this
+        now.joints[j].watches = now.joints[j].told_to_watch = now.joints[j].counted = false;    // it has started anew, and forgotten this
     }
 }
 

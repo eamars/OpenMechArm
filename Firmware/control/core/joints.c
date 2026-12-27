@@ -5,6 +5,7 @@
 
 #include "described.h"
 #include "lines.h"
+#include "turns.h"
 
 #define ANSWER_CYCLES 10        // how long a joint may take over a question
 #define KEEP_ANSWER_CYCLES (KEEP_MS / PERIOD_MS)
@@ -91,7 +92,11 @@ static void next(int j) {
 }
 
 static bool as_wanted(int j) {
-    return work[j].steps[work[j].step].how == NEAR ? abs((int32_t) joints[j].found) <= (int32_t) wanted(j) : joints[j].found == wanted(j);
+    if (work[j].steps[work[j].step].how != NEAR) {
+        return joints[j].found == wanted(j);
+    }
+    int32_t beside = abs((int32_t) joints[j].found) % PULSES;       // it may count this in another turn
+    return beside <= (int32_t) wanted(j) || PULSES - beside <= (int32_t) wanted(j);
 }
 
 static void answered(int j, const uint8_t *data) {
@@ -203,7 +208,12 @@ bool joints_hear(const frame_t *frame) {
         joints[j].fault = (uint16_t) get(frame->data, 2);
     } else if (kind == ANSWER_ID && frame->size == ANSWER_SIZE) {
         joints[j].status = (uint16_t) get(frame->data + STATUS_WORD_AT, 2);
-        joints[j].angle = (int32_t) get(frame->data + ANGLE_AT, 4);
+        int32_t says = (int32_t) get(frame->data + ANGLE_AT, 4);
+        if (!joints[j].counted) {
+            joints[j].turns = turns_to_travel(says, JOINT[j].low, JOINT[j].high);
+            joints[j].counted = true;
+        }
+        joints[j].angle = says + joints[j].turns;
         joints[j].torque = (int16_t) get(frame->data + TORQUE_AT, 2);
         joints[j].seen = true;
         joints[j].missed = 0;
@@ -221,7 +231,9 @@ bool joints_hear(const frame_t *frame) {
             joints[j].fault = fault;
         }
     } else if (kind == 0x700) {
-        joints[j].woke = joints[j].woke || (frame->size == 1 && frame->data[0] == 0);
+        bool woke = frame->size == 1 && frame->data[0] == 0;
+        joints[j].woke = joints[j].woke || woke;
+        joints[j].counted = joints[j].counted && !woke;
     } else {
         return false;
     }
