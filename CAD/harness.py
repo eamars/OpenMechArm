@@ -1,12 +1,13 @@
 """Every cable on the drawn arm: from which socket to which, along which wires, and which step lays it and plugs it in. For the assembly manual (CAD/manual.py).
 
-Ends and pins stand in arm/cables.toml, colours and lines in arm/wiring.toml, the wires' way in arm/bought.toml, the sockets in the boards' KiCad files, the steps in arm/order.toml.
+Ends and pins stand in arm/cables.toml, colours and lines in arm/wiring.toml, the wires' way in arm/bought.toml, how each lies in Hardware/cables/laid.json, the sockets in the boards' KiCad files, the steps in arm/order.toml.
 
     python CAD/harness.py            every cable is laid in one step and each of its ends plugged in one; run by CAD/manual.py ways
 """
 from __future__ import annotations
 
 import heapq
+import json
 import math
 import re
 import sys
@@ -300,6 +301,34 @@ def route(name):
 # ---------------------------------------------------------------- what a step lays and plugs in
 
 @lru_cache
+@lru_cache
+def laid():
+    """The cables as they lie (Hardware/cables/laid.json): {cable: [(a wire's thickness, [(link, its line there)] from the first end to the second)]}. A twisted pair or four is one round."""
+    sys.path.append(str(solids.REPO / "Hardware" / "cables"))
+    import draw
+    import lay
+    first = {s["cable"]: s["way"][0][1] for s in reversed(lay.ropes())}
+    return {n: [(w["thick"], [(first[n] if k is None else LINKS[k], line) for k, line in draw.cut(lay.curve(w["way"])[0][::2])]) for w in c["wires"]]
+            for n, c in json.loads((lay.HERE / "laid.json").read_text(encoding="utf-8")).items()}
+
+
+def shown(names, number):
+    """The wires of some cables as they lie, as far as they are on the links that the picture of a step shows: [(thickness, points, the joints through which it goes on at its two ends)]. Beyond a joint
+    through which a later step brings them (`through` in arm/order.toml) they are not there yet."""
+    out, links, steps_ = [], linked()[number - 1], order.steps()
+    shut = {LINKS.index(s["through"]) for s in steps_[number:] if "through" in s}      # from the link before it to its own no wire goes yet
+    for n in names:
+        home = LINKS.index(linked()[history()[0][n][0]][0])                  # where it was laid
+        here = [on for i, on in enumerate(LINKS) if on in links and not any(min(home, i) < j <= max(home, i) for j in shut)]
+        for thick, parts in laid().get(n, []):
+            inside = [k for k, (on, _) in enumerate(parts) if on in here]
+            if inside:
+                a, b = inside[0], inside[-1]
+                on = lambda k, m: max(parts[k][0], parts[m][0], key=LINKS.index) if 0 <= m < len(parts) else None
+                out.append((thick, np.concatenate([line[bool(k > a):] for k, (_, line) in enumerate(parts[a:b + 1], a)]), (on(a, a - 1), on(b, b + 1))))
+    return out
+
+
 def pairs():
     """The cables that share a plug, as the steps list them together."""
     return {names[0]: tuple(names) for s in order.steps() for names in s.get("cables", []) if isinstance(names, list)}
@@ -380,7 +409,12 @@ def lines(number):
             entries.append((pairs().get(n, (n,)), False))
     for names, laid in entries:
         c, strands, ends = harness()[names[0]], [], [[], []]
-        for way in route(names[0]):
+        wires = shown(names, number) if as_laid(number) else None
+        for _, line, on in wires or []:
+            strands.append((line, [False] * len(line)))
+            for side in (0, 1):
+                ends[side].append((line[-side], on[side]))
+        for way in route(names[0]) if wires is None else []:
             inside = [k for k, (_, on, _) in enumerate(way) if on in links]
             if not inside:
                 continue
@@ -398,8 +432,17 @@ def lines(number):
             open_ = when is None or when > number - 1
             state = f"through {joint}" if joint else ("waits" if owner(c["ends"][side]) in there[number - 1] else "later") if open_ else "here"
             told.append(dict(said=said, at=at, points=[p for p, _ in ends[side]], state=state, now=when == number - 1, thing=c["ends"][side]))
-        out.append(dict(names=names, title=title(names), colour=SHADE[c["drawn"]], laid=laid, held=held.get(names), strands=strands, ends=told))
+        out.append(dict(names=names, title=title(names), colour=SHADE[c["drawn"]], laid=laid, held=held.get(names), strands=strands, ends=told, wires=wires))
     return out
+
+
+@lru_cache
+def as_laid(number):
+    """Whether a step is written and drawn from the cables as they lie: its page stands among those of [redrawn] in arm/order.toml that are done, or nothing is being redrawn any more."""
+    its, page = order._order().get("redrawn"), None
+    for s in order.steps()[:number]:
+        page = s.get("page", page)
+    return not its or page in its.get("done", [])
 
 
 @lru_cache

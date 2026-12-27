@@ -27,6 +27,7 @@ PAPER, WHITE, BLUE, INK = (1, 1, 1), (1, 1, 1), (.38, .66, 1), (0, 0, 0)
 GREY = (.42, .42, .42)                  # a border where one face passes smoothly into the next
 LINE, THIN = 1.6, 1.0                   # px
 OVER = 3                                # a picture is drawn so many times as large and then made smaller: a face steps back by less, so no hidden line shines through beside a round side
+PALE, HIDDEN = .3, .6                   # how much of a wire's colour is left where something stands before it; mm: so far before its foremost side
 LOST, NEAR, STEEP = 8, .02, 3                     # px: so much of a border without a line is a fault; mm: a face so little before it does not hide it; what slopes more is taken for a step from one face to another
 
 
@@ -195,8 +196,36 @@ def _actors(name, off, blue, camera):
         yield "face" if source is round_ else "grey" if source is smooth else "ink", actor
 
 
+def _tube(line, thick, colour, camera):
+    """A wire as it lies: its round side and its outline."""
+    tube, around, outline = vtk.vtkTubeFilter(), vtk.vtkTriangleFilter(), vtk.vtkPolyDataSilhouette()
+    tube.SetInputData(_lines([line]))
+    tube.SetRadius(thick / 2)
+    tube.SetNumberOfSides(20)
+    tube.CappingOn()
+    around.SetInputConnection(tube.GetOutputPort())                         # it comes in strips, and an outline is looked for between triangles
+    outline.SetInputConnection(around.GetOutputPort())
+    outline.SetCamera(camera)
+    outline.SetDirectionToCameraVector()
+    outline.SetEnableFeatureAngle(0)
+    for source, paint, wide in ((around, colour, 0), (outline, GREY if min(colour) == 1 else INK, THIN if min(colour) == 1 else LINE)):
+        mapper, actor = vtk.vtkPolyDataMapper(), vtk.vtkActor()
+        mapper.SetInputConnection(source.GetOutputPort())
+        mapper.ScalarVisibilityOff()
+        actor.SetMapper(mapper)
+        look = actor.GetProperty()
+        look.SetColor(*paint)
+        look.SetAmbient(1 if wide or min(colour) == 1 else .7)
+        look.SetDiffuse(0 if wide or min(colour) == 1 else .4)
+        look.SetLineWidth(OVER * max(wide, .1))
+        if source is around:
+            mapper.SetResolveCoincidentTopologyToPolygonOffset()
+            mapper.SetRelativeCoincidentTopologyPolygonOffsetParameters(1, 1)
+        yield actor
+
+
 def draw(p, view, size, to):
-    """One picture, and beside it where its camera stood."""
+    """One picture, and beside it where its camera stood. The wires that the step is about come into a picture of their own, clear where none is and pale where something hides one."""
     away, up, middle, tall = np.array(view["direction"]), np.array(view["up"]), np.array(view["target_mm"]), view["extents"] * 10
     scene, camera, window = vtk.vtkRenderer(), vtk.vtkCamera(), vtk.vtkRenderWindow()
     scene.SetBackground(*PAPER)
@@ -209,6 +238,10 @@ def draw(p, view, size, to):
     actors = []
     for n in dict.fromkeys([*p["old"], *p["new"]]):
         for kind, actor in _actors(n, p["new"].get(n, np.zeros(3)), n in p["blue"], camera):
+            scene.AddActor(actor)
+            actors.append((kind, actor))
+    for colour, thick, line in p["wires"]:                                  # those of earlier steps are white, with an outline, and hide none that the step is about
+        for kind, actor in zip(("wire", "wire ink") if colour else ("laid", "laid ink"), _tube(line, thick, [c / 255 for c in colour] if colour else WHITE, camera)):
             scene.AddActor(actor)
             actors.append((kind, actor))
     window.SetOffScreenRendering(1)
@@ -237,14 +270,19 @@ def draw(p, view, size, to):
         return out[0][:, :, :3].astype(np.uint8), np.where(z < 1, 3000 - near - z * (far - near), -9999).astype(np.float32)
 
     bare, above = shot("face")
-    image = np.minimum(shot("face", "ink")[0], shot("face", "grey")[0])     # apart, or a grey line covers the black one it runs beside
+    image = np.minimum(shot("face", "laid", "ink")[0], shot("face", "laid", "grey", "laid ink")[0])     # apart, or a grey line covers the black one it runs beside
     np.savez_compressed(to.with_name(to.name + ".npz"), above=above[::2 * OVER, ::2 * OVER])
     from PIL import Image
     Image.fromarray(image).reduce(OVER).save(to)
-    window.Finalize()
+    if any(colour for colour, *_ in p["wires"]):
+        wires, high = shot("wire", "wire ink")
+        clear = np.where(high < -9000, 0.0, np.where(above > high + HIDDEN, PALE, 1.0))[..., None]
+        clear[(high < -9000) & (wires.max(axis=2) < 200)] = 1.0             # its outline
+        Image.fromarray(np.concatenate([wires, (clear * 255).astype(np.uint8)], axis=2), "RGBA").convert("RGBa").reduce(OVER).convert("RGBA").save(to.with_name(to.name + ".wires.png"))
     right = np.cross(up, away) / np.linalg.norm(np.cross(up, away))
-    if lost := _lost(p, bare, image, above, np.array([right, np.cross(away, right), away]), middle, OVER * size[1] / tall):
+    if lost := _lost(p, shot("face", "laid")[0], image, np.maximum(above, shot("laid")[1]), np.array([right, np.cross(away, right), away]), middle, OVER * size[1] / tall):
         raise SystemExit(f"{p['name']}: a border that can be seen has no line: " + "; ".join(lost))
+    window.Finalize()
     to.with_name(to.name + ".json").write_text(json.dumps(dict(target_mm=middle.tolist(), right=right.tolist(), up=np.cross(away, right).tolist(), px_per_mm=size[1] / tall, size=list(size))), encoding="utf-8")
 
 
