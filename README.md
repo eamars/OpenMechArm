@@ -55,7 +55,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | Run | What it does |
 |---|---|
 | `check.py` | every check of the arm in one go; `-v` prints all figures. About three minutes; longer in a fresh copy, which makes the simulator's shapes first, and after a part has changed, as the strength simulation then runs again |
-| `behind.py` | who is behind: whether the STEP files, the model in Fusion, the tool paths, the assembly manual, the cables as they lie and the simulator's shapes still belong to the arm as it is drawn now, and which pages or parts do not. Some seconds; two to four minutes the first time after a part has changed |
+| `behind.py` | who is behind: whether the STEP files, the model in Fusion, the tool paths, the pages on how each part is made, the assembly manual, the cables as they lie and the simulator's shapes still belong to the arm as it is drawn now, and which pages or parts do not. Some seconds; two to four minutes the first time after a part has changed |
 | `sim/view.py` | the arm in MuJoCo's viewer, with a slider for each joint |
 | `Software/serve.py --open` | the page for a person at the arm, in the browser, with the simulated arm behind it: have it take a tool and put it back, turn a joint, lead it out of a tool's holder, bring its shoulder to the zero pin |
 | `sim/apps/trickler.py ten` or `hopper` | the powder job: charges ten shells, or pours back into the hopper, and says where every kernel went. `hopper --view`, or a shell's number with `--view`, shows it |
@@ -87,7 +87,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `sim/serve_check.py` | the arm led by somebody who has nothing but its address: to a tool and back, to a joint's zero pin and out of a tool's holder, with every wrong request refused by name; and the page that a person does it with |
 | `sim/job_check.py` | a small print through the whole chain, from the slicer to the simulated joints, with computer, board and a joint failing on the way |
 | `CAD/cam.py check` | cuts each milled part in a simulation, along the tool paths that `CAD/cam_fusion.py` makes in Autodesk Fusion. The paths are not kept in git |
-| `CAD/sheet.py` | writes a page for a part on how it is best made: for a milled one the block, the clampings and the tools, for a printed one how it lies and what needs support. After the check above |
+| `CAD/sheet.py` | writes [a page for each made part](docs/making-sheets/README.md) on how it is best made: for a milled one the block, the clampings and the tools, for a printed one how it lies and what needs support. After the check above. `CAD/sheet.py current` names the pages that are older than their part |
 | `CAD/manual.py` | writes the [assembly manual](docs/manual/README.md) from the order of assembly, draws its pictures, and checks that each part gets to its place past what is already there and that every cable is laid and plugged in. `CAD/manual.py current` says whether the manual is still that of the arm as drawn |
 | `CAD/trials/plant.py` | plants one mistake after another in a copy and says which of them the checks do not notice. For when a check was changed |
 | `arm/bom.py` | is the bill of materials complete, and what in it is not chosen yet |
@@ -124,6 +124,7 @@ A check fails while a board or a part is drawn but not yet fitted into the arm, 
 | [`docs/tool-change.md`](docs/tool-change.md) | how a tool is locked in and out at its holder, step by step in pictures, and what happens when something is not as it should be |
 | [`docs/lock-contacts.md`](docs/lock-contacts.md) | the tool lock contact by contact: stress, wear, hard hits and materials, what could change, and the tests that settle it |
 | [`docs/making.md`](docs/making.md) | how each milled part is held and cut, and what its shop drawing has to say |
+| [`docs/making-sheets/`](docs/making-sheets/README.md) | a page for each part made or printed for the arm: the block and the clampings, or how it lies on the printer's bed, in pictures |
 | [`docs/electrics.md`](docs/electrics.md) | power, wires, data, tools, cameras, the arm's own boards |
 | [`docs/joints.md`](docs/joints.md) | what EYOU's papers settle about the joints, and the settings that follow |
 | [`docs/zeroing.md`](docs/zeroing.md) | the arm's zero: how it is set for the first time, joint by joint in pictures, what happens at every start and after a power cut, and which pins are due after a repair |
