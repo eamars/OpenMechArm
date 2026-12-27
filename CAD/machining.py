@@ -12,18 +12,15 @@ Read from the STEP files. For a 3-axis mill, every part gets a tier (docs/mechan
 The sides a part is cut from are written in SETUPS, and the tier follows that plan. The shapes are read to check it: a side is needed
 when some face can only be cut from there, and a hole counts from a side only if a standard drill gets there with its holder clear of
 the part. Flat faces on the outside of the block do not show that way, so a seat that has to be cut flat is planned by hand: a plan
-may have more sides than the shapes ask for, never fewer. A side may lean: LEANS gives its true direction, and reach, drills and corners
-are judged along that. Square inside corners and thin metal
+may have more sides than the shapes ask for, never fewer. Square inside corners and thin metal
 between holes are found too. Then each part is cut out of its block in simulation (mill.py), from the sides in SETUPS, by four end mills
-no longer than JLC's: what they cannot reach may only be a corner that comes out a little rounder, clear of everything else. There a side
-that leans is cut upright, its slope in steps.
+no longer than JLC's: what they cannot reach may only be a corner that comes out a little rounder, clear of everything else.
 Not looked at: other thin walls, number of tools, fits; and how a part is held, which CAD/cam.py checks with real tool paths (docs/making.md).
 The base's and the tool holders' posts are turned, not milled. The lock ring is steel, the rest aluminium.
 """
 
 from __future__ import annotations
 
-import math
 import os
 import sys
 from itertools import combinations
@@ -44,9 +41,7 @@ SUPPLIED = {"base plate": ["+z", "-z"], "base top": ["+z", "-z"], "shoulder brac
 SETUPS = {"base plate": ["-z"], "base top": ["-z"], "shoulder bracket": ["+y", "-y", "-z"], "upper arm": ["+y", "-y"], "forearm": ["-y", "+y", "+x"],
           "forearm end wall": ["-x", "+x"], "wrist bracket 1": ["+x", "-y", "-x"], "wrist bracket 2": ["-y", "+y", "+x", "-x"], "tool flange": ["+x", "-x"],
           "lock ring": ["-x"], "tool plate": ["-x"], "holder plate": ["+z", "-z"], "holder foot": ["-z"], "camera yoke": ["-z"], "switch bridge": ["+x"],
-          "probe foot": ["+z", "-z", "-x"], "hotend wedge": ["-z", "+z", "-x"]}
-# a side from which the part is cut tilted: the direction the tool really comes from
-LEANS = {"hotend wedge": {"+z": (math.cos(math.radians(dims.HOTEND_ANGLE)), 0.0, math.sin(math.radians(dims.HOTEND_ANGLE)))}}
+          "probe foot": ["+z", "-z", "-x"]}
 # a fourth side, where the owner allowed it, and why
 FOUR_SIDES = {"wrist bracket 2": "the owner keeps all eight of J6's screws, and how the part is cut is the shop's (2026-12-24)"}
 LUMP, INSIDE = 150.0, 10.0          # mm³: the most that may stay standing in one place, and in the way of another part or a joint
@@ -68,8 +63,6 @@ REASONS = {
                        "99 mm down from behind, and bore and face with short tools. J5's seat, a fourth: cut flat from below",
     "probe foot": "only drilled and tapped from its second and third side: the back has the four threads that hold it on the tool plate, the front four "
                   "spare ones, and the two screws on the probe's shank come from a side",
-    "hotend wedge": "the foot, its four threads and the outline from below. The slope, second and tilted, with six threads square to it. The high end, third: "
-                    "only drilled and tapped, two threads",
 }   # part: why it needs more than one side, or its deep feature
 # (the base plate's cable hole gets a printed bush, the shoulder bracket's slot a printed saddle)
 WIRE_HOLES = {"upper arm": dims.PHU20_CABLE_HOLE,
@@ -89,18 +82,13 @@ SIDES = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]
 NAMES = ["+x", "-x", "+y", "-y", "+z", "-z"]
 
 
-def ways(name=None):
-    """Where the tool comes from on each side of this part: {side: direction}."""
-    return {n: np.array(a, float) for n, a in (dict(zip(NAMES, SIDES)) | LEANS.get(name, {})).items()}
-
-
 def stick_out(probe, hole, a, beyond):
     """How far a tool has to stand out of its holder to reach the bottom of this hole or corner from side a."""
     return hole["height"] + probe.beside(hole["at"] + a * hole["height"] / 2, a, hole["r"] + beyond)
 
 
-def sides(shape, supplied=(), come=None):
-    """(the fewest sides that reach every face, how many faces no side reaches). `supplied`: flat outside faces no cutter has to reach. `come`: ways() of a part with a side that leans."""
+def sides(shape, supplied=()):
+    """(the fewest sides that reach every face, how many faces no side reaches). `supplied`: flat outside faces no cutter has to reach."""
     probe = solids.Probe(shape)
     pairs = [(f, probe.samples(f)) for f in solids.faces(shape)]
     holes, sampled = [probe.round(f) for f, s in pairs if s], [s for _, s in pairs if s]
@@ -114,7 +102,7 @@ def sides(shape, supplied=(), come=None):
         if flat and NAMES[2 * k + (n[0][k] < 0)] in supplied and np.allclose(p[:, k], (high if n[0][k] > 0 else low)[k], atol=.3):
             continue
         reach = set()
-        for name, a in (come or ways()).items():
+        for name, a in zip(NAMES, np.array(SIDES, float)):
             if (n @ a >= -.02).all() and all(probe.free(q + .08 * m + .02 * a, a) for q, m in s):
                 if hole and hole["whole"] and stick_out(probe, hole, a, HOLDER) > drill_reach(2 * hole["r"]):
                     continue                    # a drill would have to be too long to stay clear of what stands beside it
@@ -130,10 +118,11 @@ def sides(shape, supplied=(), come=None):
     return list(NAMES), unreached
 
 
-def corners(shape, along):
+def corners(shape, cut_from):
     """The tightest inside corner standing along a cutter that can get into it: (tier it allows, radius, depth). A rounding that
     lies across every cutter is a rounded floor edge, for a ball cutter; whether one of its radius is long enough is not looked at."""
     worst = ("A", None, None)
+    along = [np.array(SIDES[NAMES.index(s)], float) for s in cut_from]
     probe = solids.Probe(shape)
     for c in probe.rounds():
         seen = [a for a in along if abs(c["axis"] @ a) > .99 and probe.free(c["at"], a)]       # a side that looks into the corner
@@ -146,10 +135,10 @@ def corners(shape, along):
     return worst
 
 
-def square_corners(shape, along):
+def square_corners(shape, cut_from):
     """Inside corners without any rounding that no cutter leaves: from every side that gets to them, both faces are
     walls, and a round cutter leaves its own radius between two walls. A wall that meets a floor or a slope is fine."""
-    found = []
+    found, along = [], [np.array(SIDES[NAMES.index(s)], float) for s in cut_from]
     probe = solids.Probe(shape)
     for p, n1, n2, _ in probe.inside_edges():
         out = p + .3 * (n1 + n2)
@@ -214,12 +203,10 @@ def sharp_wire_holes(shape, d):
 
 def judge(name, shape=None):
     shape = shape or (solids.parts() | solids.tool_parts())[name]
-    come = ways(name)
-    s, unreached = sides(shape, SUPPLIED.get(name, ()), come)
+    s, unreached = sides(shape, SUPPLIED.get(name, ()))
     plan = SETUPS.get(name, s)
-    along = [come[side] for side in plan]
-    corner, r, deep = corners(shape, along)
-    square = square_corners(shape, along)
+    corner, r, deep = corners(shape, plan)
+    square = square_corners(shape, plan)
     if len(plan) > (4 if name in FOUR_SIDES else 3) or corner == "D" or unreached or square:
         tier = "D"
     elif len(plan) >= 3:
@@ -276,7 +263,7 @@ def tray():
 
 def job(name):
     if name == "tray":
-        return "tray", len(sides(tray(), ["-z"])[0]), len(square_corners(tray(), [ways()["+z"]]))
+        return "tray", len(sides(tray(), ["-z"])[0]), len(square_corners(tray(), ["+z"]))
     return judge(name)
 
 
@@ -293,7 +280,7 @@ def main() -> int:
     bad = [] if right else ["the check itself is wrong"]
     for r in rows:
         tier, radius, deep = r["corner"]
-        print(f"{r['name']:<18}{r['tier']:<6}{str(len(r['sides'])) + ': ' + ' '.join(s + ' tilted' * (s in LEANS.get(r['name'], {})) for s in r['sides']):<24}"
+        print(f"{r['name']:<18}{r['tier']:<6}{str(len(r['sides'])) + ': ' + ' '.join(r['sides']):<24}"
               f"{('R' + str(radius) + ', ' + str(deep) + ' deep: ' + tier) if radius else 'none':<30}"
               f"{('Ø' + str(r['sharp'][0]) + ' at ' + str(len(r['sharp'])) + ' mouths') if r['sharp'] else '-'}")
         if r["tier"] == "D":

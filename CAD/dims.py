@@ -199,20 +199,6 @@ PROBE_TIE = (-5.0, -18.0, 4.2)          # a hole beside the edge for the cable's
 PROBE_SPARE = 17.5          # spare M3 threads in the foot's front, one at each corner, this far out along x and y: a head beside the probe's body has 2 of air
 HOLDER_BOLTS = [(-66.5, -97.0), (73.5, -97.0)]      # M8 through the bench into a steel strip: as far apart as those of the base's strips, so that it is the same strip
 
-# ================================================================ the hotend tool (CAD/hotend, ADR-007)
-
-HOTEND_ANGLE = 65.0         # degrees between the nozzle and the flange's axis. From 55 to 70 the arm reaches the whole plate and prints a pipe with a 90 degree bend
-# The wedge between tool plate and printhead. Its outline: the middles of its rounded corners, one half; the other mirrors it. All of it inside the circle of 64 that goes
-# through a holder's mouth
-WEDGE_CORNERS, WEDGE_ROUND = [(18.0, 15.0), (-6.0, 15.0), (-18.0, 8.0)], 8.0
-WEDGE_MIDDLE = 27.5         # the slope's height over the tool face, on the flange's axis. Lower, and the thread from the back at the low end has no metal over its drill's point
-WEDGE_THREAD = 8.0          # drilled for an M3 x 10 through 4 mm of plastic: 6 in
-WEDGE_THIN = 9.2            # drilled for the screw from the back at the low end, an M3 x 10 that is 7.2 in. The slope is 10.9 over it, 1 more than the drill's point
-WEDGE_LOW = (22.0, 19.0)    # the printed plate's two screws in the slope: so far down it, and to each side. 38 mm apart, as every spare pair (ADR-008). The key passes the Orbiter's
-                            # gearbox by 1.2 mm
-WEDGE_HIGH = (7.5, 27.0)    # and its two in the high end: to each side, and over the tool face. Lower, their heads would touch the mouth of a holder
-RAIL = 20.0                 # the threads of an MGN12H carriage, M3 at 20 x 20 mm
-
 # ================================================================ the forearm (docs/mechanics.md)
 
 # One flat solid bar from the elbow joint's output, which opens into a fork round J4. No walls beside J4's plugs, and all the room

@@ -287,8 +287,7 @@ def left_out():
     left = looked.Looked("bent under its loads", [s for s in looked.steps() if not s.startswith("skin/")], {
         "wrist/lock-ring.step": "CAD/ring.py", "shoulder/camera-yoke.step": "CAD/camera_yoke.py", "wrist/switch-bridge.step": "it carries a switch of one gram",
         "wrist/tool-plate.step": "CAD/tool_mount.py", "rack/*": "CAD/loads.py: the holders carry a waiting tool",
-        "probe/probe-foot.step": "a block 20 mm thick for a probe that gives way at 5 N",
-        "hotend/hotend-wedge.step": "a solid block; the printed plate on it gives way long before"})
+        "probe/probe-foot.step": "a block 20 mm thick for a probe that gives way at 5 N"})
     left.at(*BENT)
     return left.missing()
 

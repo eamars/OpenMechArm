@@ -561,13 +561,6 @@ new = "FOOT_CORNER = 3.0"
 draw = true
 says = "shoulder bracket: tier D"
 [[mistake]]
-check = "CAD/machining.py"
-what = "a slope with threads, cut from a side that does not stand square to it"
-file = "CAD/machining.py"
-old = 'LEANS = {"hotend wedge"'
-new = 'LEANS = {"nothing"'
-says = "hotend wedge: tier D"
-[[mistake]]
 check = "CAD/gripper/try_gripper.py"
 what = "the pad board goes in before the screws it covers"
 file = "arm/order.toml"
