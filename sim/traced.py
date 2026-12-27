@@ -12,6 +12,10 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "arm"))
+from workers import starts  # noqa: E402
 
 INSIDE = "CHECK_IS_TRACED"
 
@@ -19,7 +23,7 @@ INSIDE = "CHECK_IS_TRACED"
 def run(main):
     if os.environ.get(INSIDE):
         raise SystemExit(main())
-    code = subprocess.run([sys.executable, *sys.argv], env={**os.environ, INSIDE: "1", "PYTHONFAULTHANDLER": "1"}).returncode & 0xFFFFFFFF
+    code = subprocess.run([sys.executable, *sys.argv], env=starts({**os.environ, INSIDE: "1", "PYTHONFAULTHANDLER": "1"})).returncode & 0xFFFFFFFF
     if code:
         print(f"{os.path.basename(sys.argv[0])} ended with exit code {code}" + (f" (0x{code:08X})" if code > 255 else ""), flush=True)
     raise SystemExit(1 if code else 0)
