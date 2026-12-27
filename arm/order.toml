@@ -976,7 +976,7 @@ uses = { "WAS-M3-WIDE" = 2 }
 apart = "body of the upper arm's skin"
 do = "Four lights into the body of the upper arm's skin, its largest white piece, open side up. Its end with the place for a fan is the elbow's; that place stays empty. The ends marked 'in' lie where the picture says so"
 adds = ["skin, upper arm, body", "light 1, upper arm*", "light 2, upper arm*", "light 3, upper arm*", "light 4, upper arm*"]
-way = { "light 1, upper arm*" = [[-0.9, 0, -12], [0, -70, 0]], "light 2, upper arm*" = [[1.5, -8.3, -8.5], [0, -125, 0]], "light 3, upper arm*" = [[-0.8, -12, 0], [0, -35, 0]], "light 4, upper arm*" = [[-0.9, 0, 12], [0, -70, 0]] }
+way = { "light 1, upper arm*" = [[-0.9, 0, -12], [0, -30, 0]], "light 2, upper arm*" = [[1.5, -8.3, -8.5], [0, -125, 0]], "light 3, upper arm*" = [[-0.8, -12, 0], [0, -110, 0]], "light 4, upper arm*" = [[-0.9, 0, 12], [0, -70, 0]] }
 label = { "light 1, upper arm, room for its plug in" = "in", "light 2, upper arm, room for its plug in" = "in", "light 3, upper arm, room for its plug in" = "in", "light 4, upper arm, room for its plug in" = "in" }
 see = [0.35, -1, 0.35]
 [[step]]
