@@ -3,6 +3,8 @@
     from workers import side_by_side
     with side_by_side(8) as pool:           # otherwise as Python's own ProcessPoolExecutor
         for result in pool.map(work, things):
+            ...
+            enough(pool)                    # only for a search that has what it wants: stops the others
 
     python arm/workers.py                   names every script that starts them in another way
 
@@ -27,6 +29,13 @@ STARTS = {"concurrent.futures": {"ProcessPoolExecutor"}, "concurrent.futures.pro
 def side_by_side(count, **more):
     os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")          # a worker gets what stands here as it starts
     return ProcessPoolExecutor(count, **more)
+
+
+def enough(pool):
+    """For a search that has found what it wants: what the others are still doing is dropped, not waited for."""
+    for p in list((pool._processes or {}).values()):
+        p.kill()
+    pool.shutdown(wait=True, cancel_futures=True)
 
 
 def starts_its_own(text):
