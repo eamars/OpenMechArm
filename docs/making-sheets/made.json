@@ -499,6 +499,54 @@
   ],
   "of": "0530673d645af7fa73ebb45c214c9a5c"
  },
+ "skin-wrist-1-body": {
+  "name": "skin, wrist 1, body",
+  "row": [
+   "<img src=\"skin-wrist-1-body-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, wrist: body of the first half](skin-wrist-1-body.md)",
+   "on wrist bracket 1, two M3 x 10 beside J5's motor",
+   "75 mm",
+   "none",
+   "passes, with notes"
+  ],
+  "of": "7ba48518b3973a4f6d76d198a35019ca"
+ },
+ "skin-wrist-1-cap": {
+  "name": "skin, wrist 1, cap",
+  "row": [
+   "<img src=\"skin-wrist-1-cap-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, wrist: cap of the first half](skin-wrist-1-cap.md)",
+   "over J5's motor, four M3 x 10 into the body",
+   "16.8 mm",
+   "none",
+   "passes, with notes"
+  ],
+  "of": "c795c8f34ee76c45135f2a7579e986d8"
+ },
+ "skin-wrist-1-seam": {
+  "name": "skin, wrist 1, seam",
+  "row": [
+   "<img src=\"skin-wrist-1-seam-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, wrist: seam of the first half](skin-wrist-1-seam.md)",
+   "between body and cap, held by the cap's screws",
+   "6.6 mm",
+   "none",
+   "passes, with notes"
+  ],
+  "of": "3f9e70bc5b46606dddc98b78b4330538"
+ },
+ "skin-wrist-2-shell": {
+  "name": "skin, wrist 2, shell",
+  "row": [
+   "<img src=\"skin-wrist-2-shell-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Skin, wrist: shell of the second half](skin-wrist-2-shell.md)",
+   "on wrist bracket 2, two M3 x 10",
+   "85.4 mm",
+   "none",
+   "passes, with notes"
+  ],
+  "of": "8dbeb243f8cc489fe0c3dd66933a09c3"
+ },
  "switch-bridge": {
   "name": "switch bridge",
   "row": [

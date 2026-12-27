@@ -27,7 +27,7 @@ Printed standing on its foot, no support. The camera's four M2.5 x 8 cut their t
 
 Measured: nothing larger than 5 mm² hangs over the bed, so it needs no support.
 
-The printer bridges 48 mm² in 4 places, at most 2 mm from side to side.
+The printer bridges 40 mm² in 4 places, at most 2 mm from side to side.
 
 ## What the checker says
 

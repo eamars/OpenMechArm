@@ -86,8 +86,12 @@ Still being worked on, so a piece may change: each page is of the piece as drawn
 | <img src="skin-forearm-rim-lower-on-the-bed.png" alt="on the bed" width="140"> | [Skin, forearm: rim, lower half](skin-forearm-rim-lower.md) | round the elbow, two M3 x 10 into the frame | 38.8 mm | 107 mm² | fails |
 | <img src="skin-forearm-frame-upper-on-the-bed.png" alt="on the bed" width="140"> | [Skin, forearm: frame, upper half](skin-forearm-frame-upper.md) | on the forearm, two M3 x 10 | 47.2 mm | 299 mm² | passes, with notes |
 | <img src="skin-forearm-frame-lower-on-the-bed.png" alt="on the bed" width="140"> | [Skin, forearm: frame, lower half](skin-forearm-frame-lower.md) | on the forearm, one M3 x 10 | 47.2 mm | 296 mm² | passes, with notes |
+| <img src="skin-wrist-1-body-on-the-bed.png" alt="on the bed" width="140"> | [Skin, wrist: body of the first half](skin-wrist-1-body.md) | on wrist bracket 1, two M3 x 10 beside J5's motor | 75 mm | none | passes, with notes |
+| <img src="skin-wrist-1-cap-on-the-bed.png" alt="on the bed" width="140"> | [Skin, wrist: cap of the first half](skin-wrist-1-cap.md) | over J5's motor, four M3 x 10 into the body | 16.8 mm | none | passes, with notes |
+| <img src="skin-wrist-1-seam-on-the-bed.png" alt="on the bed" width="140"> | [Skin, wrist: seam of the first half](skin-wrist-1-seam.md) | between body and cap, held by the cap's screws | 6.6 mm | none | passes, with notes |
+| <img src="skin-wrist-2-shell-on-the-bed.png" alt="on the bed" width="140"> | [Skin, wrist: shell of the second half](skin-wrist-2-shell.md) | on wrist bracket 2, two M3 x 10 | 85.4 mm | none | passes, with notes |
 
 ## Without a page so far
 
 - **Clip for two lever terminals:** only an outline so far.
-- **8 pieces of the printed skin:** their pages are still to be made.
+- **4 pieces of the printed skin:** their pages are still to be made.

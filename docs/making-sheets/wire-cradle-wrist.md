@@ -27,7 +27,7 @@ Printed standing on its two ears, with a little support from the bed under both 
 
 Measured: 18 mm² hang over the bed, flatter than 45 degrees, and need support from it.
 
-The printer bridges 178 mm² in 8 places, at most 17 mm from side to side.
+The printer bridges 172 mm² in 5 places, at most 17 mm from side to side.
 
 ## What the checker says
 

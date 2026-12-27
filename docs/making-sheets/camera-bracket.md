@@ -27,7 +27,7 @@ Printed standing on the lower edge of its plate with a brim, no support. The cam
 
 Measured: nothing larger than 5 mm² hangs over the bed, so it needs no support.
 
-The printer bridges 80 mm² in 6 places, at most 3 mm from side to side.
+The printer bridges 75 mm² in 6 places, at most 3 mm from side to side.
 
 ## What the checker says
 
