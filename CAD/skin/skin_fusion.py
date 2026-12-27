@@ -820,7 +820,7 @@ def wrist_screws():
 
 # ---------------------------------------------------------------- the wrist's second half
 
-V_ROUND, V_TOP, V_LOW = 40.0, 38.6, -46.8       # radius about the bend's axis; y of the shell's top and of its lower edge
+V_ROUND, V_TOP, V_LOW = 39.0, 38.6, -46.8       # radius about the bend's axis: the tool's 24 V wire passes at 40.7; y of the shell's top and of its lower edge
 V_FRONT = 600.0                                 # x where the shell ends, against the bracket's head
 V_WAIST = ((568.0, 38.6), (600.0, 36.5))        # half its width: x, and the width there. At the full bend the first half passes the front end
 V_MOTOR = 35.0                                  # the motor's radius
@@ -836,6 +836,7 @@ def tip_shell():
     for side in (1, -1):
         faces.append(((xa, V_LOW, Z + side * wa), (xb, V_LOW, Z + side * wb), (xa, V_TOP, Z + side * wa)))
         faces.append(((580.0, V_LOW, Z + side * 37.4), (xb, V_LOW, Z + side * 34.0), (xb, -22.0, Z + side * wb)))           # and slimmer still low down
+        faces.append(((563.5, -15.0, Z + side * 37.3), (xb, -15.0, Z + side * 36.3), (563.5, 0.0, Z + side * 38.6)))        # and where the tool's 24 V wire passes at the full bend
     for side, a, b, d in ((1, 26.0, 25.7, 16.0), (-1, 20.0, 19.6, 14.0)):                                                   # large faces along the top, just steep enough to print lying on it
         faces.append(((530.0, V_TOP, Z + side * a), (530.0, b, Z + side * 38.6), (xb, V_TOP, Z + side * d)))
     for angle, edge, drop in ((180, 17.0, 26.0), (128, 27.0, 14.0), (-128, 24.0, 17.0)):                                    # and round the back

@@ -111,12 +111,12 @@ With a PHU25 the bar's round end and with it cap, band and frame grow at the sho
 
 ![The wrist's skin apart](pictures/skin/wrist.png)
 
-**Drawn** (`wrist_body`, `wrist_cap`, `wrist_seam`, `tip_shell` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): four pieces, 127 g with solid walls, 4 more than before.
+**Drawn** (`wrist_body`, `wrist_cap`, `wrist_seam`, `tip_shell` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): four pieces, 122 g with solid walls, 1 less than before.
 
 ![The body of the wrist's first half from inside](pictures/skin/wrist-inside.png)
 
 - **First half:** the body on two threads in wrist bracket 1, reached with the cap off, past the motor. Four screws go through the cap and the dark ring into the body's corners behind the motor and press the ring between the two. Cap and rear wall leave room for J5's power wire.
-- **Second half:** one shell on two threads in wrist bracket 2, the key through its top. It is cut back 0.5 mm on both sides where the heads of the wires' ties pass it at the full bend.
+- **Second half:** one shell on two threads in wrist bracket 2, the key through its top. Its round back and its sides stand back a little, so that at J5's full bend it passes the laid wires with 1.8 mm. It is cut back 0.5 mm on both sides where the heads of the wires' ties pass it at the full bend.
 - **What keeps a part from turning on a single screw:** nothing here hangs on one.
 - **Off:** cap, ring and body to one side, the shell to the other.
 - **No lights and no board here.** One place for a fan over J5's motor is kept, in the body's rear wall behind four slots, as [`accuracy.md`](accuracy.md#heat) asks; the air leaves through four slots in the round end. It draws its air from the gap to the forearm, 6 mm. **With a fan in it,** J5's power wires have to be pushed in by some 6 mm while the body comes off: they bow out past the fan there.
