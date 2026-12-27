@@ -424,3 +424,44 @@ held = "the straps off, three M3 screws through its M4 threads into the plate un
 screw = [[643.2, -27.15, 211.46, 5.5, 3.0], [643.2, -7.07, 157.74, 5.5, 3.0], [643.2, 31.3, 204.28, 5.5, 3.0]]
 board = [[[651.2, -49.0, 142.0], [669.2, 49.0, 240.0]]]
 cut = ["rough 10", "rough 6", { rough = 4, to = 648.2 }, { floors = 4, start = 643.6 }, "walls 6", { walls = 4, to = 648.2 }]
+
+[probe-foot]
+name = "probe foot"
+block = [[-37.0, -37.0, 8.0], [37.0, 37.0, 28.0]]
+
+[[probe-foot.clamping]]
+up = "+z"
+from = "the front, where the probe will stand"
+right = "+x"
+held = "flat on an aluminium plate, a strap on each corner"
+jaw = [[[-37.0, -37.0, 28.0], [-24.0, -24.0, 43.0]], [[-37.0, 24.0, 28.0], [-24.0, 37.0, 43.0]], [[24.0, -37.0, 28.0], [37.0, -24.0, 43.0]], [[24.0, 24.0, 28.0], [37.0, 37.0, 43.0]]]
+board = [[[-37.0, -37.0, -10.0], [37.0, 37.0, 8.0]]]
+cut = ["holes"]
+
+[[probe-foot.clamping]]
+up = "+z"
+stays = true
+from = "the front, still in its place"
+right = "+x"
+held = "the straps off, an M6 screw with a washer through its bore and an M3 through the hole for the tie, into the plate under it"
+screw = [[0.0, 0.0, 28.0, 14.0, 8.0], [-5.0, -18.0, 28.0, 6.0, 3.0]]
+board = [[[-37.0, -37.0, -10.0], [37.0, 37.0, 8.0]]]
+cut = ["rough 20", "walls 20"]
+
+[[probe-foot.clamping]]
+up = "-z"
+from = "the back, which sits on the tool plate"
+right = "+x"
+held = "vice, on two finished sides, 10 mm deep"
+jaw = [[[-20.0, 23.0, 18.0], [20.0, 43.0, 33.0]], [[-20.0, -43.0, 18.0], [20.0, -23.0, 33.0]]]
+rest = [[[-20.0, -20.0, 28.0], [20.0, 20.0, 45.0]]]
+cut = ["holes"]
+
+[[probe-foot.clamping]]
+up = "-x"
+from = "one side, where the two screws press on the shank"
+right = "+y"
+held = "vice, on the two faces of the plate"
+jaw = [[[3.0, -20.0, -12.0], [23.0, 20.0, 8.0]], [[3.0, -20.0, 28.0], [23.0, 20.0, 48.0]]]
+rest = [[[23.0, -20.0, 10.0], [40.0, 20.0, 26.0]]]
+cut = ["holes"]

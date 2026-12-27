@@ -36,11 +36,12 @@ from workers import side_by_side            # arm/workers.py: solids knows the w
 # flat outside faces that stay as the plate was supplied: the drawing says so, and no cutter has to reach them. Never a face that a joint's
 # output sits on: rolled plate is not flat enough for that (docs/accuracy.md)
 SUPPLIED = {"base plate": ["+z", "-z"], "base top": ["+z", "-z"], "shoulder bracket": ["+y"], "upper arm": ["+y"],
-            "forearm": ["-y"], "holder foot": ["+z", "-z"], "lock ring": ["+x"], "tool plate": ["+x"], "camera yoke": ["+z"], "switch bridge": ["+x", "-x"]}
+            "forearm": ["-y"], "holder foot": ["+z", "-z"], "lock ring": ["+x"], "tool plate": ["+x"], "camera yoke": ["+z"], "switch bridge": ["+x", "-x"], "probe foot": ["+z", "-z"]}
 # the sides each is cut from, in this order
 SETUPS = {"base plate": ["-z"], "base top": ["-z"], "shoulder bracket": ["+y", "-y", "-z"], "upper arm": ["+y", "-y"], "forearm": ["-y", "+y", "+x"],
           "forearm end wall": ["-x", "+x"], "wrist bracket 1": ["+x", "-y", "-x"], "wrist bracket 2": ["-y", "+y", "+x", "-x"], "tool flange": ["+x", "-x"],
-          "lock ring": ["-x"], "tool plate": ["-x"], "holder plate": ["+z", "-z"], "holder foot": ["-z"], "camera yoke": ["-z"], "switch bridge": ["+x"]}
+          "lock ring": ["-x"], "tool plate": ["-x"], "holder plate": ["+z", "-z"], "holder foot": ["-z"], "camera yoke": ["-z"], "switch bridge": ["+x"],
+          "probe foot": ["+z", "-z", "-x"]}
 # a fourth side, where the owner allowed it, and why
 FOUR_SIDES = {"wrist bracket 2": "the owner keeps all eight of J6's screws, and how the part is cut is the shop's (2026-12-24)"}
 LUMP, INSIDE = 150.0, 10.0          # mm³: the most that may stay standing in one place, and in the way of another part or a joint
@@ -60,6 +61,8 @@ REASONS = {
                        "it is also the stock the vice holds while the rest is cut",
     "wrist bracket 2": "it is an angle: J5's output and J6's ring face two ways. The front, third: two of J6's eight screw holes, which lie "
                        "99 mm down from behind, and bore and face with short tools. J5's seat, a fourth: cut flat from below",
+    "probe foot": "only drilled and tapped from its second and third side: the back has the four threads that hold it on the tool plate, the front four "
+                  "spare ones, and the two screws on the probe's shank come from a side",
 }   # part: why it needs more than one side, or its deep feature
 # (the base plate's cable hole gets a printed bush, the shoulder bracket's slot a printed saddle)
 WIRE_HOLES = {"upper arm": dims.PHU20_CABLE_HOLE,

@@ -59,7 +59,7 @@ THREAD = {"M2": .4, "M2.5": .45, "M3": .5, "M4": .7, "M5 insert": .8, "M6": 1.0,
 TAP = mill.TAP | {1.6: "M2", 6.8: "M8"}
 FLAT = 0.25                         # mm, the radius of a bevel cutter's tip, as cam_fusion.py describes it to Fusion
 CHUCK = {50: 60.0, 28: 100.0, 19: 100.0}    # how long a chuck is, by the diameter of its nut
-RELIEF = {(3.4, 2.5): "drill 3.4", (9.0, 6.8): "flat drill 9"}      # a wider hole that only lets the screw pass before its thread begins: one drill makes it
+RELIEF = {(3.4, 2.5): "drill 3.4", (4.2, 2.5): "drill 4.2", (9.0, 6.8): "flat drill 9"}      # a wider hole that only lets the screw pass before its thread begins: one drill makes it
 
 
 def slug(name):
