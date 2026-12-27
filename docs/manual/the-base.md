@@ -1,6 +1,6 @@
 # The base
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 3df18a7f6f02e70877827efe6006d1b3 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 3e65f50f0d6f5ac096aa709a89c38ab2 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -80,25 +80,25 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
-| [earth, to the base plate](cables.md#earth-to-the-base-plate) | earth | the power box (green on "earth") | the earth lug on the base plate | 1900 mm |
-| [earth, to the shoulder bracket](cables.md#earth-to-the-shoulder-bracket) | earth | the earth lug on the base plate | the earth lug on the shoulder bracket | 520 mm |
-| [J1's CAN reference](cables.md#j1s-can-reference) | CAN reference | J1 (its first CAN socket) | the earth lug on the base plate | 290 mm |
-| [trunk, to J1](cables.md#trunk-to-j1) | 48 V | the power box (red on "48 V, plus", black on "48 V, return") | the T board at J1 (red on "+ in", black on "-") | 2170 mm |
-| [safety line, to J1](cables.md#safety-line-to-j1) | safety line | the power box (white on "safety line 1, plus", grey on "safety line 1, return", blue on "safety line 2, plus", purple on "safety line 2, return") | J1 (its first safety socket) | 2130 mm |
-| [CAN A, to J1](cables.md#can-a-to-j1) | CAN | the control board (its socket "CAN A") | J1 (its first CAN socket) | 130 mm |
-| [CAN B, to J4](cables.md#can-b-to-j4) | CAN | the control board (its socket "CAN B") | J4 (its first CAN socket) | 1180 mm |
-| [CAN C, to J1](cables.md#can-c-to-j1) | CAN | the control board (its socket "CAN C") | the T board at J1 (its socket "CAN in") | 260 mm |
-| [wrist camera's USB, to the forearm](cables.md#wrist-cameras-usb-and-5-v-to-the-forearm) | USB | its plug behind the base | the plug beside the forearm board | 1350 mm |
-| [wrist camera's 5 V, to the forearm](cables.md#wrist-cameras-usb-and-5-v-to-the-forearm) | USB | its plug behind the base | the plug beside the forearm board | 1350 mm |
-| [shoulder camera's USB, open side](cables.md#shoulder-cameras-usb-and-5-v-open-side) | USB | its plug behind the base | the camera | 940 mm |
-| [shoulder camera's 5 V, open side](cables.md#shoulder-cameras-usb-and-5-v-open-side) | USB | its plug behind the base | the camera | 940 mm |
-| [shoulder camera's USB, upper arm's side](cables.md#shoulder-cameras-usb-and-5-v-upper-arms-side) | USB | its plug behind the base | the camera | 1080 mm |
-| [shoulder camera's 5 V, upper arm's side](cables.md#shoulder-cameras-usb-and-5-v-upper-arms-side) | USB | its plug behind the base | the camera | 1080 mm |
-| [trunk, J1 to J2](cables.md#trunk-j1-to-j2) | 48 V | the T board at J1 (red on "+", black on "-") | the T board at J2 (red on "+ in", black on "-") | 480 mm |
-| [CAN C, J1 to J2](cables.md#can-c-j1-to-j2) | CAN | the T board at J1 (its socket "CAN on") | the T board at J2 (its socket "CAN in") | 480 mm |
-| [CAN A, J1 to J2](cables.md#can-a-j1-to-j2) | CAN | J1 (its second CAN socket) | J2 (its first CAN socket) | 460 mm |
-| [safety line, J1 to J2](cables.md#safety-line-j1-to-j2) | safety line | J1 (its second safety socket) | J2 (its first safety socket) | 460 mm |
-| [power box's signals](cables.md#power-boxs-signals) | other | the power box (brown on "safety relay, contact 13-14", orange on "safety relay, contact 23-24", yellow on "48 V is there", black and grey on "signals, return") | the control board (its socket "power box") | 2120 mm |
+| [earth, to the base plate](cables.md#earth-to-the-base-plate) | earth | the power box (green on "earth") | the earth lug on the base plate | 1920 mm |
+| [earth, to the shoulder bracket](cables.md#earth-to-the-shoulder-bracket) | earth | the earth lug on the base plate | the earth lug on the shoulder bracket | 590 mm |
+| [J1's CAN reference](cables.md#j1s-can-reference) | CAN reference | J1 (its first CAN socket) | the earth lug on the base plate | 350 mm |
+| [trunk, to J1](cables.md#trunk-to-j1) | 48 V | the power box (red on "48 V, plus", black on "48 V, return") | the T board at J1 (red on "+ in", black on "-") | 2190 mm |
+| [safety line, to J1](cables.md#safety-line-to-j1) | safety line | the power box (white on "safety line 1, plus", grey on "safety line 1, return", blue on "safety line 2, plus", purple on "safety line 2, return") | J1 (its first safety socket) | 2150 mm |
+| [CAN A, to J1](cables.md#can-a-to-j1) | CAN | the control board (its socket "CAN A") | J1 (its first CAN socket) | 190 mm |
+| [CAN B, to J4](cables.md#can-b-to-j4) | CAN | the control board (its socket "CAN B") | J4 (its first CAN socket) | 1210 mm |
+| [CAN C, to J1](cables.md#can-c-to-j1) | CAN | the control board (its socket "CAN C") | the T board at J1 (its socket "CAN in") | 310 mm |
+| [wrist camera's USB, to the forearm](cables.md#wrist-cameras-usb-and-5-v-to-the-forearm) | USB | its plug behind the base | the plug beside the forearm board | 1430 mm |
+| [wrist camera's 5 V, to the forearm](cables.md#wrist-cameras-usb-and-5-v-to-the-forearm) | USB | its plug behind the base | the plug beside the forearm board | 1420 mm |
+| [shoulder camera's USB, open side](cables.md#shoulder-cameras-usb-and-5-v-open-side) | USB | its plug behind the base | the camera | 1010 mm |
+| [shoulder camera's 5 V, open side](cables.md#shoulder-cameras-usb-and-5-v-open-side) | USB | its plug behind the base | the camera | 980 mm |
+| [shoulder camera's USB, upper arm's side](cables.md#shoulder-cameras-usb-and-5-v-upper-arms-side) | USB | its plug behind the base | the camera | 1130 mm |
+| [shoulder camera's 5 V, upper arm's side](cables.md#shoulder-cameras-usb-and-5-v-upper-arms-side) | USB | its plug behind the base | the camera | 1130 mm |
+| [trunk, J1 to J2](cables.md#trunk-j1-to-j2) | 48 V | the T board at J1 (red on "+", black on "-") | the T board at J2 (red on "+ in", black on "-") | 490 mm |
+| [CAN C, J1 to J2](cables.md#can-c-j1-to-j2) | CAN | the T board at J1 (its socket "CAN on") | the T board at J2 (its socket "CAN in") | 520 mm |
+| [CAN A, J1 to J2](cables.md#can-a-j1-to-j2) | CAN | J1 (its second CAN socket) | J2 (its first CAN socket) | 510 mm |
+| [safety line, J1 to J2](cables.md#safety-line-j1-to-j2) | safety line | J1 (its second safety socket) | J2 (its first safety socket) | 510 mm |
+| [power box's signals](cables.md#power-boxs-signals) | other | the power box (brown on "safety relay, contact 13-14", orange on "safety relay, contact 23-24", yellow on "48 V is there", black and grey on "signals, return") | the control board (its socket "power box") | 2140 mm |
 | [Jetson's serial line](cables.md#jetsons-serial-line) | other | the Jetson | the control board (its socket "Jetson, serial") | measured in place |
 | [Jetson to the watch](cables.md#jetson-to-the-watch) | USB | the Jetson | the control board (its socket "watch, USB to the Jetson") | bought as it is |
 | [control board's supply](cables.md#control-boards-supply) | other | Jetson's supply cable | the control board (its socket "9 to 20 V") | as its entry says |
@@ -112,7 +112,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 | [shoulder camera's lead, upper arm's side](cables.md#shoulder-cameras-lead-upper-arms-side) | USB | the USB hub | its plug behind the base | 0.6 m |
 | [sensors, base](cables.md#sensors-base) | other | the two temperature sensors | the T board at J1 (its socket "fan, NTC") | 100 mm and 160 mm, their own wires |
 
-In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits. The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with its two ends, up to the next 10 mm.
+In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. The small bows beside plugs and lugs are the [30 mm to spare](rules.md#30-mm-to-spare). A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits. The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with [30 mm to spare](rules.md#30-mm-to-spare) at nearly every plug and lug, and with its two ends, up to the next 10 mm.
 
 ![What the colours mean](wire-colours.png)
 
@@ -291,15 +291,15 @@ Mind: [The T board's lugs](rules.md#the-t-boards-lugs), [Measuring a cable](rule
 
 In the hold below the joint, 9 cables:
 
-1. **CAN C, J1 to J2**, CAN, yellow
-2. **shoulder camera's USB and 5 V, open side**, USB, orange
-3. **shoulder camera's USB and 5 V, upper arm's side**, USB, orange
-4. **trunk, J1 to J2**, 48 V, red
-5. **safety line, J1 to J2**, safety line, purple
-6. **CAN A, J1 to J2**, CAN, yellow
-7. **CAN B, to J4**, CAN, yellow
-8. **earth, to the shoulder bracket**, earth, green
-9. **wrist camera's USB and 5 V, to the forearm**, USB, orange
+1. **wrist camera's USB and 5 V, to the forearm**, USB, orange
+2. **CAN C, J1 to J2**, CAN, yellow
+3. **trunk, J1 to J2**, 48 V, red
+4. **shoulder camera's USB and 5 V, upper arm's side**, USB, orange
+5. **shoulder camera's USB and 5 V, open side**, USB, orange
+6. **CAN B, to J4**, CAN, yellow
+7. **earth, to the shoulder bracket**, earth, green
+8. **safety line, J1 to J2**, safety line, purple
+9. **CAN A, J1 to J2**, CAN, yellow
 
 The hold below the joint. All that goes up is laid from above into the groove of the clamp in the hole, all from its rear side: it dips through the hole and stands up at the column. The list above has these cables in the order in which they go in, what lies nearest the column first, so that none has to be pushed in under another. Four of them wear a thin Teflon sleeve since they were made, the safety line's and the three cameras': it is pushed up, out of the groove, as the clamp has to grip bare wires. Two ties round wires and column, one below the other, and the pull test.
 
@@ -315,8 +315,8 @@ Mind: [Gripping the wires](rules.md#gripping-the-wires), [Sleeves in a bore](rul
 
 Held here with the rest, 4 cables:
 
-1. **safety line, to J1**, safety line, purple
-2. **trunk, to J1**, 48 V, red
+1. **trunk, to J1**, 48 V, red
+2. **safety line, to J1**, safety line, purple
 3. **J1's CAN reference**, CAN reference, black
 4. **earth, to the shoulder bracket**, earth, green
 - **power box's signals**, other, drawn grey: from the power box (brown on "safety relay, contact 13-14", orange on "safety relay, contact 23-24", yellow on "48 V is there", black and grey on "signals, return") to the control board (its socket "power box").

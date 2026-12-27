@@ -1,6 +1,6 @@
 # The wrist on the forearm, and the forearm's wires
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model e8d8d1773b6605fe873d212e89f51faa -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 273dd2f861536121d671b2b88a532dd1 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -50,14 +50,14 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
-| [trunk, J3 to the forearm](cables.md#trunk-j3-to-the-forearm) | 48 V | the T board at J3 (red on "+", black on "-") | the forearm board (red on "+ trunk", black on "- trunk") | 400 mm |
-| [CAN C, J3 to the forearm](cables.md#can-c-j3-to-the-forearm) | CAN | the T board at J3 (its socket "CAN on") | the forearm board (its socket "CAN C") | 460 mm |
-| [safety line, J3 to J4](cables.md#safety-line-j3-to-j4) | safety line | J3 (its second safety socket) | J4 (its first safety socket) | 350 mm |
-| [earth, to the forearm](cables.md#earth-to-the-forearm) | earth | the earth lug on the upper arm | the earth lug on the forearm | 640 mm |
+| [trunk, J3 to the forearm](cables.md#trunk-j3-to-the-forearm) | 48 V | the T board at J3 (red on "+", black on "-") | the forearm board (red on "+ trunk", black on "- trunk") | 450 mm |
+| [CAN C, J3 to the forearm](cables.md#can-c-j3-to-the-forearm) | CAN | the T board at J3 (its socket "CAN on") | the forearm board (its socket "CAN C") | 530 mm |
+| [safety line, J3 to J4](cables.md#safety-line-j3-to-j4) | safety line | J3 (its second safety socket) | J4 (its first safety socket) | 400 mm |
+| [earth, to the forearm](cables.md#earth-to-the-forearm) | earth | the earth lug on the upper arm | the earth lug on the forearm | 690 mm |
 | [48 V, to J4](cables.md#48-v-to-j4) | 48 V | the forearm board (red on "+ wrist, 2 lugs", black on "- wrist, 2 lugs") | J4 (its first power socket) | 80 mm |
-| [J4's CAN reference](cables.md#j4s-can-reference) | CAN reference | J4 (its first CAN socket) | the earth lug on the forearm | 170 mm |
+| [J4's CAN reference](cables.md#j4s-can-reference) | CAN reference | J4 (its first CAN socket) | the earth lug on the forearm | 210 mm |
 
-In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits. The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with its two ends, up to the next 10 mm.
+In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. The small bows beside plugs and lugs are the [30 mm to spare](rules.md#30-mm-to-spare). A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits. The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with [30 mm to spare](rules.md#30-mm-to-spare) at nearly every plug and lug, and with its two ends, up to the next 10 mm.
 
 ![What the colours mean](wire-colours.png)
 
@@ -108,7 +108,7 @@ Plugged in now, laid before:
 - **safety line, J3 to J4** into J4 (its first safety socket); its other end is at J3.
 - **earth, to the forearm** into the earth lug on the forearm; its other end is at the earth lug on the upper arm.
 
-J4's first sockets, and the forearm's earth lug. First everything that has come through J4 is laid over towards the elbow, close to the bar, as J4's power plug goes in over two of these: J5's 48 V and the tool's 24 V. Then the lug. Both earth wires, the one from the elbow and the one that goes on to the wrist, first go down through the gap of 5 mm between the printed clamp and the converter, and along below the converter, their ends still bare: the lug is wider than that gap. Only then the two and J4's CAN reference are crimped into it together, and it goes onto its screw. J4's own 48 V hangs out towards J4 until the forearm board is on.
+J4's first sockets, and the forearm's two earth lugs. First everything that has come through J4 is laid over towards the elbow, close to the bar, as J4's power plug goes in over two of these: J5's 48 V and the tool's 24 V. Then the lugs. Both earth wires, the one from the elbow and the one that goes on to the wrist, first go down through the gap of 5 mm between the printed clamp and the converter, and along below the converter, their ends still bare: a lug is wider than that gap. Only then they get their lugs, two on this link: the wire from the elbow and J4's CAN reference together in one, the wire to the wrist alone in the other. Both go under the one screw, one on the other in a V, the sleeves side by side: flat back to back, one sleeve would press on the metal and lift them. The meter from each of the two to the bare metal. So the wrist comes off one day without a cut wire. J4's own 48 V hangs out towards J4 until the forearm board is on.
 
 **Bag 71**
 
@@ -122,15 +122,14 @@ Mind: [An earth lug](rules.md#an-earth-lug), [Power plugs](rules.md#power-plugs)
 
 ### Step 72
 
-In the hold at the elbow's end, 7 cables:
+In the hold at the elbow's end, 6 cables:
 
-1. **safety line, J3 to J4**, safety line, purple
-2. **wrist camera's USB, to the forearm**, USB, orange
-3. **trunk, J3 to the forearm**, 48 V, red
-4. **earth, to the forearm**, earth, green
-5. **wrist camera's 5 V, to the forearm**, USB, orange
-6. **CAN C, J3 to the forearm**, CAN, yellow
-7. **CAN B, to J4**, CAN, yellow
+1. **CAN C, J3 to the forearm**, CAN, yellow
+2. **earth, to the forearm**, earth, green
+3. **CAN B, to J4**, CAN, yellow
+4. **safety line, J3 to J4**, safety line, purple
+5. **wrist camera's USB and 5 V, to the forearm**, USB, orange
+6. **trunk, J3 to the forearm**, 48 V, red
 
 The hold on the forearm at the elbow's end, for all that comes out of the elbow. The list above has the wires in the order in which they go in: what lies nearest the groove's floor first, so that none has to be pushed in under another. The groove is open on the side away from the bar. J3 stands at its zero: the zero pin goes in once more, as a check, and comes out. Two ties, and the pull test.
 
@@ -144,16 +143,16 @@ Mind: [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.m
 
 In the hold at J4's end, 8 cables:
 
-1. **24 V, to the tool**, 24 V, blue
-2. **CAN, to the tool**, with it zero of the tool's CAN and tool present, CAN, yellow
+1. **earth, to the wrist bracket 1**, earth, green
+2. **24 V, to the tool**, 24 V, blue
 3. **safety line, J4 to J5**, safety line, purple
-4. **CAN B, J4 to J5**, CAN, yellow
-5. **wrist camera's USB and 5 V**, USB, orange
-6. **48 V, to J5**, 48 V, red
-7. **wrist camera's trigger**, trigger, brown
-8. **earth, to the wrist bracket 1**, earth, green
+4. **CAN, to the tool**, with it zero of the tool's CAN and tool present, CAN, yellow
+5. **CAN B, J4 to J5**, CAN, yellow
+6. **wrist camera's trigger**, trigger, brown
+7. **48 V, to J5**, 48 V, red
+8. **wrist camera's USB and 5 V**, USB, orange
 
-The hold at the other end of the same clamp, for all that comes out of J4. Its groove is open upwards, and each wire has to come to it from the elbow's side: the earth out of its gap beside the converter and over in a bow, last of all; the thin loops from J4's second plugs turn round in front of the clamp; J5's 48 V, the tool's, the trigger's and the camera's come down from where the board's upper edge will be. The two that go to J4's first plugs, CAN B and the safety line, pass this hold on the outside. The outer half of the thin loops stays outside the ties and is laid along the clamp afterwards, where the board's back holds it. J4 stands at its zero: its zero pin goes in from the front, past the wrist, which points down, and the wires behind J4 run straight on, none wound round the others. J4 has not turned since the wrist joints ran. It stays in until both ties are closed and [the ring](rules.md#the-ring-on-the-earth-wire) sits on the earth wire behind J4. Then it comes out. The two ties wait in their slots; their heads end low beside the groove, as the forearm board comes close there. The pull test.
+The hold at the other end of the same clamp, for all that comes out of J4. Its groove is open upwards, and each wire has to come to it from the elbow's side: the earth out of its gap beside the converter and over in a bow, first of all, as it lies at the bottom; the thin loops from J4's second plugs turn round in front of the clamp; J5's 48 V, the tool's, the trigger's and the camera's come down from where the board's upper edge will be. The two that go to J4's first plugs, CAN B and the safety line, pass this hold on the outside. The outer half of the thin loops stays outside the ties and is laid along the clamp afterwards, where the board's back holds it. J4 stands at its zero: its zero pin goes in from the front, past the wrist, which points down, and the wires behind J4 run straight on, none wound round the others. J4 has not turned since the wrist joints ran. It stays in until both ties are closed and [the ring](rules.md#the-ring-on-the-earth-wire) sits on the earth wire behind J4. Then it comes out. The two ties wait in their slots; their heads end low beside the groove, as the forearm board comes close there. The pull test.
 
 Mind: [The ring on the earth wire](rules.md#the-ring-on-the-earth-wire), [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.md#the-pull-test), [At its zero](rules.md#at-its-zero).
 

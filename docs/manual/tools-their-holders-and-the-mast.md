@@ -1,6 +1,6 @@
 # Tools, their holders and the mast
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 7469fae7ee2ea9199d1f2e857b796948 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 26cd62b049db9407faa215a813159a7e -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -56,6 +56,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - Solder with flux core, 0.8 mm, 100 g
 - Wire stripper for 0.08 to 2.5 mm², and a side cutter
 - Multimeter with a beeper, for 230 V mains (CAT II or better)
+- Elastic glue in one part, black: ThreeBond 1530B, small tube
 
 ## Cables
 
@@ -65,7 +66,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 | [touch probe's earth](cables.md#touch-probes-earth) | earth | the touch probe's pad board (green on "E") | the touch probe, earth lug | measured in place |
 | [touch probe's contact](cables.md#touch-probes-contact) | other | the touch probe's pad board (its socket "B") | the touch probe | 0.15 m |
 
-In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits. The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with its two ends, up to the next 10 mm.
+In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. The small bows beside plugs and lugs are the [30 mm to spare](rules.md#30-mm-to-spare). A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits. The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with [30 mm to spare](rules.md#30-mm-to-spare) at nearly every plug and lug, and with its two ends, up to the next 10 mm.
 
 ![What the colours mean](wire-colours.png)
 
@@ -137,6 +138,8 @@ First the meter, before anything is soldered. From each of the probe's two wires
 
 - 2x M3 x 20, the touch probe's shank in its foot: 0.45 N·m, thread glue on its end: more would only mark the shank.
 
+Mind: [The pad board's glue](rules.md#the-pad-boards-glue).
+
 #### Putting it together
 
 - **Before it is glued in:** the bridge, then the wires, from the tool's side, soldered on the side of the pads and cut to 0.8 mm there. A cable tie through its two holes takes the pull, head on the tool's side, at the hole beside "E": on the gripper an earth lug lies under the other one. They leave through the slot.
@@ -152,9 +155,14 @@ First the meter, before anything is soldered. From each of the probe's two wires
 ![The pad for "tool present", and one of the return](../../Hardware/boards/pad-board/first-try.png)
 
 - **A tool uses the wires it needs:** 24 V and its return twice each with 18 AWG, earth with 20 AWG to the lug on the plate, CAN high and low twice each.
-- **A tool's own board gets four thin wires,** from the block of small holes in the middle: "+.2A", the "-" beside it, H and L. A fuse of 0.2 A sits behind that plus, as a thin wire would not stand the 8 A the forearm board lets through. It resets itself once the 24 V has been off, because nobody can change it on a glued-in board. Warm, at 60 °C, it still carries 0.14 A; a board like the gripper's takes about 0.04 (reckoned).
+- **A tool's own board gets four thin wires,** from the block of small holes in the middle: "+.2A", the "-" beside it, H and L. A fuse of 0.2 A sits behind that plus, as a thin wire would not stand the 8 A the forearm board lets through. It resets itself once the 24 V has been off, because nobody can change it on a board that is in its plate. Warm, at 60 °C, it still carries 0.14 A; a board like the gripper's takes about 0.04 (reckoned).
 - **Z is not a return.** It is for a tool that isolates its CAN line itself: then the 0 Ω part comes off.
-- **The glue is a thin film of epoxy without solvent, on the ledge alone.** The pads must stay clean: no glue, no solder. None on the fuse either, the part beside "+.2A", 4 mm in from the ledge: liquids soak into such a fuse and change it, so it must not be covered ([Vishay](https://www.vishay.com/docs/29264/handlmount-smdpolypptc.pdf), for its own of this kind).
+- **Four dabs of elastic glue hold it, not epoxy,** so that a board with worn pads comes out again. The glue is ThreeBond 1530B, from -40 to 120 °C ([data sheet](https://conro.com/downloads/Manuals/ThreeBond-TB1530B-Black-Low-Odour-Adhesive-150ml-TDS.pdf)); the plate may come to 80, at worst 91.
+  - **Where:** in the corner between the board's edge and the wall of the recess, evenly round it, each some 5 mm long. None under the board, none in the slot, none higher than the plate's face, none on the fuse beside "+.2A": liquids soak into such a fuse and change it ([Vishay](https://www.vishay.com/docs/29264/handlmount-smdpolypptc.pdf), for its own of this kind).
+  - **How much it has to hold:** little. The spring pins press the board onto its ledge with some 12 N, and a pull at the wires does the same. Each dab holds about 20 N (reckoned).
+  - **Then:** the board is pressed onto the ledge for five minutes and left for a day before the tool goes near the arm. The pads are wiped with isopropyl alcohol.
+  - **Out again:** a thin blade through the four dabs. The board is lifted aside on its wires, and what sticks to the plate is scraped off.
+- **Why this glue is safe beside the gold.** Silicone sheds light siloxanes, which settle on contacts nearby ([a silicone maker's patent against it](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4935165)) and can keep a line from closing that carries as little as "tool present", 0.2 mA. This glue is no silicone, and it has neither solvent nor plasticizer that could creep out. ThreeBond lists it as [low in those siloxanes](https://www.threebond.co.jp/product/threebond_1530b/), which is not the same as free of them, and promises nothing about contacts there. So it also cures away from the arm, stays 4 mm off the pads, and the pins wipe the pads at every taking.
 
 *This section stands in [Hardware/boards/pad-board/README.md](../../Hardware/boards/pad-board/README.md#putting-it-together).*
 

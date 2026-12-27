@@ -1,6 +1,6 @@
 # The shoulder and the upper arm
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 30d16b3ceb22dc662a16cf85c36542db -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model fc63d2692b28e7a199b4f0f177a443df -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -74,17 +74,17 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
 | [tap to J1](cables.md#tap-to-j1) | 48 V | the T board at J1 (red on "+", black on "-") | J1 (its first power socket) | 140 mm |
-| [earth, to the upper arm](cables.md#earth-to-the-upper-arm) | earth | the earth lug on the shoulder bracket | the earth lug on the upper arm | 390 mm |
-| [J2's CAN reference](cables.md#j2s-can-reference) | CAN reference | J2 (its first CAN socket) | the earth lug on the shoulder bracket | 210 mm |
+| [earth, to the upper arm](cables.md#earth-to-the-upper-arm) | earth | the earth lug on the shoulder bracket | the earth lug on the upper arm | 440 mm |
+| [J2's CAN reference](cables.md#j2s-can-reference) | CAN reference | J2 (its first CAN socket) | the earth lug on the shoulder bracket | 260 mm |
 | [tap to J2](cables.md#tap-to-j2) | 48 V | the T board at J2 (red on "+", black on "-") | J2 (its first power socket) | 130 mm |
 | [sensors, shoulder](cables.md#sensors-shoulder) | other | the two temperature sensors | the T board at J2 (its socket "fan, NTC") | 100 mm and 150 mm, their own wires |
-| [fan's plug, shoulder, from the board](cables.md#sensors-shoulder) | other | fan's plug, shoulder | the T board at J2 (its socket "fan, NTC") | 180 mm |
-| [trunk, J2 to J3](cables.md#trunk-j2-to-j3) | 48 V | the T board at J2 (red on "+", black on "-") | the T board at J3 (red on "+ in", black on "-") | 560 mm |
-| [CAN C, J2 to J3](cables.md#can-c-j2-to-j3) | CAN | the T board at J2 (its socket "CAN on") | the T board at J3 (its socket "CAN in") | 540 mm |
-| [CAN A, J2 to J3](cables.md#can-a-j2-to-j3) | CAN | J2 (its second CAN socket) | J3 (its first CAN socket) | 650 mm |
-| [safety line, J2 to J3](cables.md#safety-line-j2-to-j3) | safety line | J2 (its second safety socket) | J3 (its first safety socket) | 630 mm |
+| [fan's plug, shoulder, from the board](cables.md#sensors-shoulder) | other | fan's plug, shoulder | the T board at J2 (its socket "fan, NTC") | 190 mm |
+| [trunk, J2 to J3](cables.md#trunk-j2-to-j3) | 48 V | the T board at J2 (red on "+", black on "-") | the T board at J3 (red on "+ in", black on "-") | 610 mm |
+| [CAN C, J2 to J3](cables.md#can-c-j2-to-j3) | CAN | the T board at J2 (its socket "CAN on") | the T board at J3 (its socket "CAN in") | 580 mm |
+| [CAN A, J2 to J3](cables.md#can-a-j2-to-j3) | CAN | J2 (its second CAN socket) | J3 (its first CAN socket) | 680 mm |
+| [safety line, J2 to J3](cables.md#safety-line-j2-to-j3) | safety line | J2 (its second safety socket) | J3 (its first safety socket) | 680 mm |
 
-In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits. The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with its two ends, up to the next 10 mm.
+In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. The small bows beside plugs and lugs are the [30 mm to spare](rules.md#30-mm-to-spare). A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits. The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with [30 mm to spare](rules.md#30-mm-to-spare) at nearly every plug and lug, and with its two ends, up to the next 10 mm.
 
 ![What the colours mean](wire-colours.png)
 
@@ -274,11 +274,11 @@ In the tie at the left end of the carrier's foot, 2 cables:
 
 In the hold behind the shoulder joint, 7 cables:
 
-1. **CAN A, J2 to J3**, CAN, yellow
-2. **earth, to the upper arm**, earth, green
-3. **trunk, J2 to J3**, 48 V, red
-4. **CAN B, to J4**, CAN, yellow
-5. **wrist camera's USB and 5 V, to the forearm**, USB, orange
+1. **earth, to the upper arm**, earth, green
+2. **CAN A, J2 to J3**, CAN, yellow
+3. **CAN B, to J4**, CAN, yellow
+4. **wrist camera's USB and 5 V, to the forearm**, USB, orange
+5. **trunk, J2 to J3**, 48 V, red
 6. **safety line, J2 to J3**, safety line, purple
 7. **CAN C, J2 to J3**, CAN, yellow
 

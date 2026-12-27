@@ -604,6 +604,9 @@ def told(p):
             c = harness.harness()[x["names"][0]]
             through = next((heading((e["state"], 1)) for e in x["ends"][1:] if e["state"].startswith("through")), "")
             out.append(f"- **{x['title']}**, {c['signal']}, {'drawn ' + c['drawn'] if x['strands'] else 'not drawn'}: from {there(x['ends'][0])} to {there(x['ends'][1])}{', ' + through if through else ''}.")
+    if "row" in p["step"]:
+        out += ["", "Side by side there, from the lowest up; where two are named, the first lies on the plastic and the second on it:", "",
+                *(f"{k}. " + ", ".join(f"**{n}**" + (f", the {colour} wire" if colour else "") for n, colour in at) for k, at in enumerate(harness.row(p["step"]["row"]), 1))]
     into = [(e, x, x["ends"][1 - i]) for x in p["lines"] if not x["laid"] and not x.get("held") for i, e in enumerate(x["ends"]) if e["now"]]
     if into:
         out += ["", "Plugged in now, laid before:", ""]
@@ -705,7 +708,7 @@ ENDS = {"GH 1.25": "a contact on each wire, then into a {n}-pin GH housing, unti
         "Micro-Fit 3.0, wire to wire": "a {half} contact on each wire, then into the half of the latching 2 x 2 plug that takes {half} contacts",
         "Micro-Fit 3.0, wire to wire, 2 pins": "a {half} contact on each wire, then into the half of the small latching 2-pin plug that takes {half} contacts", "ZH 1.5": "a contact on each wire, then into a {n}-pin ZH housing, the camera's own size",
         "Mini-Fit 4.2": "a contact on each wire, then into a {n}-pin power housing of 4.2 mm", "pin strip, two rows": "a contact on each wire, then into the housing of 2 x 20",
-        "crimped": "as it comes, nothing to fit", **dict.fromkeys(("USB A", "USB C", "XT30(2+2)", "round 5.5 x 2.5", "round, not 5.5"), "its own plug stays on"), "bare pins": "a 2.54 mm contact on each wire, as in the Jetson's housing, a shrink sleeve over each"}
+        "XT60": "the larger power plug, XT60, soldered on, a shrink sleeve over each of its two joints, its cover over both", "crimped": "as it comes, nothing to fit", **dict.fromkeys(("USB A", "USB C", "XT30(2+2)", "round 5.5 x 2.5", "round, not 5.5"), "its own plug stays on"), "bare pins": "a 2.54 mm contact on each wire, as in the Jetson's housing, a shrink sleeve over each"}
 LATE = {"GH 1.25", "Micro-Fit 3.0, wire to wire", "ZH 1.5", "Mini-Fit 4.2"}            # contacts pass a joint's bore, their housing does not
 READY = 100, 160, 250                                                                 # mm: PLG-SH-CABLE in BOM.csv
 SKUS = {("Micro-Fit 3.0, wire to wire", 4): "PLG-CAMERA", ("Micro-Fit 3.0, wire to wire, 2 pins", 2): "PLG-FAN", ("ZH 1.5", 4): "PLG-ZH-4", ("Mini-Fit 4.2", 6): "PLG-POWER-6", ("Mini-Fit 4.2", 4): "PLG-POWER-4", ("pin strip, two rows", 40): "PLG-JETSON", ("XT30", 2): "PLG-XT30-F"}
@@ -861,6 +864,12 @@ def recipe(names, number, said, late):
             steps.append(f"The housing at {said[side]} also takes {' and '.join(shared)}: make them together")
     if fan:
         steps.append("The two pins for a fan stay empty, as none is fitted")
+    none, never = harness.spare()
+    for n in names:
+        if n in none:
+            steps.append(f"{'No' if n == names[0] else n + ': no'} [length to spare](rules.md#30-mm-to-spare) at {' and '.join(said[c['ends'].index(q)] if q in c['ends'] else q for q in none[n])}: there is no room for it")
+        if n in never:
+            steps.append(f"Never any [length to spare](rules.md#30-mm-to-spare) at {never[n][0]}: {never[n][1][0].lower()}{never[n][1][1:]}")
     if c.get("forks"):
         steps.append(f"Mind: {c['forks']}")
     import bom
@@ -1077,9 +1086,9 @@ FRONT = ["In the pictures, blue is what a step adds, drawn apart along the way i
 STRAND = ("What goes through one joint together is drawn here laid out flat, at one scale, each wire as thick as it is beside the others. Those with a length to cut are made for this page, the others came with an earlier one. Mark each with a strip of tape where its ties will sit: that shows later whether it lies as it should. What the bar of a hold does not cover goes by that hold. The distances are along the wire from its finished end, to the nearest 5 mm. "
           "What a length to cut has over the three together is for its two ends, half at each: to strip, and to try once more. No tie goes on here: a strand tied together cannot twist in the joint.")
 
-LONG = "The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with its two ends, up to the next 10 mm."
+LONG = "The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with [30 mm to spare](rules.md#30-mm-to-spare) at nearly every plug and lug, and with its two ends, up to the next 10 mm."
 
-LIE = ("In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. "
+LIE = ("In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. The small bows beside plugs and lugs are the [30 mm to spare](rules.md#30-mm-to-spare). A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. "
        "A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "
        "\"Comes later\" stands at what a later step fits, \"connected later\" at what is there already: until then the cable's end waits. " + LONG)
 

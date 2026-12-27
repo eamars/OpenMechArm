@@ -1,6 +1,6 @@
 # The cameras
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 7793fb0654d8e2cd056590823eec82eb -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 9a3d0fc41eee58940c7456a19656e3df -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -43,13 +43,13 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 | --- | --- | --- | --- | --- |
 | [base camera's USB, open side](cables.md#base-cameras-usb-open-side) | USB | the Jetson | the camera | bought as it is |
 | [base camera's USB, upper arm's side](cables.md#base-cameras-usb-upper-arms-side) | USB | the USB hub | the camera | bought as it is |
-| [base camera's trigger, open side](cables.md#base-cameras-trigger-open-side) | trigger | the control board (its socket "triggers") | the camera | 670 mm |
-| [base camera's trigger, upper arm's side](cables.md#base-cameras-trigger-upper-arms-side) | trigger | the control board (its socket "triggers") | the camera | 380 mm |
+| [base camera's trigger, open side](cables.md#base-cameras-trigger-open-side) | trigger | the control board (its socket "triggers") | the camera | 730 mm |
+| [base camera's trigger, upper arm's side](cables.md#base-cameras-trigger-upper-arms-side) | trigger | the control board (its socket "triggers") | the camera | 440 mm |
 | [mast's camera's trigger](cables.md#masts-cameras-trigger) | trigger | the control board (its socket "triggers") | the camera | as its entry says |
-| [shoulder camera's trigger, open side](cables.md#shoulder-cameras-trigger-open-side) | trigger | the T board at J2 (its socket "camera") | the camera | 530 mm |
-| [shoulder camera's trigger, upper arm's side](cables.md#shoulder-cameras-trigger-upper-arms-side) | trigger | the T board at J2 (its socket "camera") | the camera | 640 mm |
+| [shoulder camera's trigger, open side](cables.md#shoulder-cameras-trigger-open-side) | trigger | the T board at J2 (its socket "camera") | the camera | 570 mm |
+| [shoulder camera's trigger, upper arm's side](cables.md#shoulder-cameras-trigger-upper-arms-side) | trigger | the T board at J2 (its socket "camera") | the camera | 690 mm |
 
-In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits. The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with its two ends, up to the next 10 mm.
+In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. The small bows beside plugs and lugs are the [30 mm to spare](rules.md#30-mm-to-spare). A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits. The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with [30 mm to spare](rules.md#30-mm-to-spare) at nearly every plug and lug, and with its two ends, up to the next 10 mm.
 
 ![What the colours mean](wire-colours.png)
 

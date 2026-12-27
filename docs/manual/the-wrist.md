@@ -1,6 +1,6 @@
 # The wrist
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model d926e5391bbf9235b7b3b9473452b177 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 5b7b8ab07ad4791aefec550cd994d30b -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -79,27 +79,27 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
-| [48 V, to J5](cables.md#48-v-to-j5) | 48 V | the forearm board (red on "+ wrist, 2 lugs", black on "- wrist, 2 lugs") | J5 (its first power socket) | 520 mm |
-| [24 V, to the tool](cables.md#24-v-to-the-tool) | 24 V | the forearm board (its socket "tool 24 V") | the contact block (blue on "+", white on "-") | 820 mm |
-| [CAN, to the tool](cables.md#can-to-the-tool) | CAN | the forearm board (its socket "tool") | the contact block (yellow on "H", green on "L") | 840 mm |
-| [zero of the tool's CAN](cables.md#can-to-the-tool) | CAN | the forearm board (white on "tool") | the contact block (white on "Z") | 830 mm |
-| [tool present](cables.md#can-to-the-tool) | other | the forearm board (grey on "tool") | the contact block (grey on "P") | 840 mm |
-| [earth, to the wrist bracket 1](cables.md#earth-to-the-wrist-bracket-1) | earth | the earth lug on the forearm | the earth lug on the wrist bracket 1 | 540 mm |
-| [wrist camera's USB](cables.md#wrist-cameras-usb-and-5-v) | USB | the plug beside the forearm board | the camera | 850 mm |
-| [wrist camera's 5 V](cables.md#wrist-cameras-usb-and-5-v) | USB | the plug beside the forearm board | the camera | 830 mm |
-| [wrist camera's trigger](cables.md#wrist-cameras-trigger) | trigger | the forearm board (its socket "camera") | the camera | 960 mm |
-| [CAN B, J4 to J5](cables.md#can-b-j4-to-j5) | CAN | J4 (its second CAN socket) | J5 (its first CAN socket) | 500 mm |
-| [safety line, J4 to J5](cables.md#safety-line-j4-to-j5) | safety line | J4 (its second safety socket) | J5 (its first safety socket) | 460 mm |
-| [earth, to the wrist bracket 2](cables.md#earth-to-the-wrist-bracket-2) | earth | the earth lug on the wrist bracket 1 | the earth lug on the wrist bracket 2 | 320 mm |
-| [J5's CAN reference](cables.md#j5s-can-reference) | CAN reference | J5 (its first CAN socket) | the earth lug on the wrist bracket 1 | 200 mm |
-| [48 V, J5 to J6](cables.md#48-v-j5-to-j6) | 48 V | J5 (its second power socket) | J6 (its first power socket) | 330 mm |
-| [CAN B, J5 to J6](cables.md#can-b-j5-to-j6) | CAN | J5 (its second CAN socket) | J6 (its first CAN socket) | 310 mm |
-| [safety line, J5 to J6](cables.md#safety-line-j5-to-j6) | safety line | J5 (its second safety socket) | J6 (its first safety socket) | 310 mm |
-| [earth, to the tool flange](cables.md#earth-to-the-tool-flange) | earth | the earth lug on the wrist bracket 2 | the contact block (green on "E") | 280 mm |
-| [J6's CAN reference](cables.md#j6s-can-reference) | CAN reference | J6 (its first CAN socket) | the earth lug on the wrist bracket 2 | 130 mm |
+| [48 V, to J5](cables.md#48-v-to-j5) | 48 V | the forearm board (red on "+ wrist, 2 lugs", black on "- wrist, 2 lugs") | J5 (its first power socket) | 590 mm |
+| [24 V, to the tool](cables.md#24-v-to-the-tool) | 24 V | the forearm board (its socket "tool 24 V") | the contact block (blue on "+", white on "-") | 830 mm |
+| [CAN, to the tool](cables.md#can-to-the-tool) | CAN | the forearm board (its socket "tool") | the contact block (yellow on "H", green on "L") | 860 mm |
+| [zero of the tool's CAN](cables.md#can-to-the-tool) | CAN | the forearm board (white on "tool") | the contact block (white on "Z") | 860 mm |
+| [tool present](cables.md#can-to-the-tool) | other | the forearm board (grey on "tool") | the contact block (grey on "P") | 870 mm |
+| [earth, to the wrist bracket 1](cables.md#earth-to-the-wrist-bracket-1) | earth | the earth lug on the forearm | the earth lug on the wrist bracket 1 | 600 mm |
+| [wrist camera's USB](cables.md#wrist-cameras-usb-and-5-v) | USB | the plug beside the forearm board | the camera | 910 mm |
+| [wrist camera's 5 V](cables.md#wrist-cameras-usb-and-5-v) | USB | the plug beside the forearm board | the camera | 890 mm |
+| [wrist camera's trigger](cables.md#wrist-cameras-trigger) | trigger | the forearm board (its socket "camera") | the camera | 1010 mm |
+| [CAN B, J4 to J5](cables.md#can-b-j4-to-j5) | CAN | J4 (its second CAN socket) | J5 (its first CAN socket) | 560 mm |
+| [safety line, J4 to J5](cables.md#safety-line-j4-to-j5) | safety line | J4 (its second safety socket) | J5 (its first safety socket) | 520 mm |
+| [earth, to the wrist bracket 2](cables.md#earth-to-the-wrist-bracket-2) | earth | the earth lug on the wrist bracket 1 | the earth lug on the wrist bracket 2 | 400 mm |
+| [J5's CAN reference](cables.md#j5s-can-reference) | CAN reference | J5 (its first CAN socket) | the earth lug on the wrist bracket 1 | 250 mm |
+| [48 V, J5 to J6](cables.md#48-v-j5-to-j6) | 48 V | J5 (its second power socket) | J6 (its first power socket) | 350 mm |
+| [CAN B, J5 to J6](cables.md#can-b-j5-to-j6) | CAN | J5 (its second CAN socket) | J6 (its first CAN socket) | 390 mm |
+| [safety line, J5 to J6](cables.md#safety-line-j5-to-j6) | safety line | J5 (its second safety socket) | J6 (its first safety socket) | 390 mm |
+| [earth, to the tool flange](cables.md#earth-to-the-tool-flange) | earth | the earth lug on the wrist bracket 2 | the contact block (green on "E") | 310 mm |
+| [J6's CAN reference](cables.md#j6s-can-reference) | CAN reference | J6 (its first CAN socket) | the earth lug on the wrist bracket 2 | 180 mm |
 | [lock ring's switch](cables.md#lock-rings-switch) | other | the contact block ("SW") | lock ring's switch | 90 mm |
 
-In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits. The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with its two ends, up to the next 10 mm.
+In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. The small bows beside plugs and lugs are the [30 mm to spare](rules.md#30-mm-to-spare). A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits. The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with [30 mm to spare](rules.md#30-mm-to-spare) at nearly every plug and lug, and with its two ends, up to the next 10 mm.
 
 ![What the colours mean](wire-colours.png)
 
@@ -197,7 +197,19 @@ In this hold, 8 cables:
 - **wrist camera's USB and 5 V**, USB, orange
 - **wrist camera's trigger**, trigger, brown
 
-The hold on wrist bracket 1, for all wires that came through J4. The printed strap, still in the hand: three ties through the notch under its tongue, open, the middle one's head to one side, the other two's to the other. The wires' front ends, before they get a plug, come out of the bracket's hole, over the tongue and through under the strap's arch; then the strap onto the bracket, two M3 x 10, without thread glue. On the tongue, right where they come round out of J4's bore, the wires lie side by side in one row, the thick ones in the middle, the thin ones at both edges, two high if the row then still goes through under the arch, three high at the most, as the ties grip them less the higher they lie. The row has to stick out over the tongue on both sides, or the ties press on plastic and not on the wires. The three ties, their heads beside the row and not on it, as J5 passes 1 mm over the bands. The pull test, here above all: it is the joint that wears them most. J4's zero pin comes out only now: before J5 goes in, or its bracket would strike it.
+Side by side there, from the lowest up; where two are named, the first lies on the plastic and the second on it:
+
+1. **48 V, to J5**, the red wire
+2. **24 V, to the tool**, the blue wire
+3. **wrist camera's 5 V**, **wrist camera's USB**
+4. **CAN, to the tool**, **tool present**
+5. **24 V, to the tool**, the white wire
+6. **CAN B, J4 to J5**, **wrist camera's trigger**
+7. **safety line, J4 to J5**, **zero of the tool's CAN**
+8. **earth, to the wrist bracket 1**
+9. **48 V, to J5**, the black wire
+
+The hold on wrist bracket 1, for all wires that came through J4. The printed strap, still in the hand: three ties through the notch under its tongue, open, the middle one's head to one side, the other two's to the other. The wires' front ends, before they get a plug, come out of the bracket's hole, over the tongue and through under the strap's arch; then the strap onto the bracket, two M3 x 10, without thread glue. On the tongue, right where they come round out of J4's bore, the wires lie side by side in one row, in the nine places of the list above: only so do all of them come under all three ties and through under the arch. The row has to stick out over the tongue on both sides, or the ties press on plastic and not on the wires. The three ties, their heads beside the row and not on it, as J5 passes 1 mm over the bands. The pull test, here above all: it is the joint that wears them most. J4's zero pin comes out only now: before J5 goes in, or its bracket would strike it.
 
 The arch only guides the wires. Later a bent key, its short end in the screw, gets to the strap's two screws with J5 no more than 60° from its zero, and the strap comes off to the left.
 
@@ -285,16 +297,16 @@ Mind: [Measuring a cable](rules.md#measuring-a-cable), [Power plugs](rules.md#po
 
 In the hold behind J5, 10 cables:
 
-1. **tool present**, other, grey
-2. **24 V, to the tool**, 24 V, blue
-3. **zero of the tool's CAN**, CAN, yellow
-4. **wrist camera's USB and 5 V**, USB, orange
-5. **48 V, J5 to J6**, 48 V, red
-6. **earth, to the wrist bracket 2**, earth, green
-7. **CAN, to the tool**, CAN, yellow
-8. **CAN B, J5 to J6**, CAN, yellow
-9. **safety line, J5 to J6**, safety line, purple
-10. **wrist camera's trigger**, trigger, brown
+1. **24 V, to the tool**, 24 V, blue
+2. **zero of the tool's CAN**, CAN, yellow
+3. **tool present**, other, grey
+4. **48 V, J5 to J6**, 48 V, red
+5. **CAN, to the tool**, CAN, yellow
+6. **wrist camera's USB and 5 V**, USB, orange
+7. **safety line, J5 to J6**, safety line, purple
+8. **earth, to the wrist bracket 2**, earth, green
+9. **wrist camera's trigger**, trigger, brown
+10. **CAN B, J5 to J6**, CAN, yellow
 
 The hold behind J5: the printed clamp beside the wires, two M3 x 10, without thread glue; the key for the lower one goes through the whole post. The wires into its groove from the open side, in the order of the list above, two ties through its two pairs of slots, where they turn into the bore, and the pull test there. Two more ties for the power plugs, where the picture shows them: one round the wires of both plugs, one round the wire of the plug in the first socket and the bundle, before this reaches the clamp's groove.
 
@@ -358,18 +370,18 @@ Mind: [An earth lug](rules.md#an-earth-lug).
 
 ### Step 59
 
-In this hold, 10 cables:
+In the cradle's groove, 10 cables:
 
-- **48 V, J5 to J6**, 48 V, red
-- **24 V, to the tool**, 24 V, blue
-- **CAN B, J5 to J6**, CAN, yellow
-- **safety line, J5 to J6**, safety line, purple
-- **earth, to the wrist bracket 2**, earth, green
-- **earth, to the tool flange**, earth, green
-- **CAN, to the tool**, with it zero of the tool's CAN and tool present, CAN, yellow
-- **wrist camera's USB and 5 V**, USB, orange
-- **wrist camera's trigger**, trigger, brown
-- **J6's CAN reference**, CAN reference, black
+1. **CAN B, J5 to J6**, CAN, yellow
+2. **safety line, J5 to J6**, safety line, purple
+3. **earth, to the tool flange**, earth, green
+4. **wrist camera's trigger**, trigger, brown
+5. **48 V, J5 to J6**, 48 V, red
+6. **earth, to the wrist bracket 2**, earth, green
+7. **CAN, to the tool**, with it zero of the tool's CAN and tool present, CAN, yellow
+8. **wrist camera's USB and 5 V**, USB, orange
+9. **24 V, to the tool**, 24 V, blue
+10. **J6's CAN reference**, CAN reference, black
 
 The hold behind J6: the printed wire cradle, one piece. At its front a strap with two ears goes over the flat wires, behind that is the cradle's groove, and a finger reaches forwards over both. Still in the hand it gets its three cable ties, open: one through each of the cradle's two slots, one into the notch under the finger. The tape off, and the strap down over the flat wires, two M3 x 10, without thread glue. In the cradle, where the wires are round again, its two ties stay open until the contact block is soldered: only so do the wires come far enough forward for that. Until then nothing grips them here, and J5 is not turned.
 
@@ -397,7 +409,7 @@ Plugged in now, laid before:
 
 J6's plugs. First the power plug that had to wait is soldered onto its 48 V wires. The power plug's wire goes beside the finger of the cradle, and the tie that waits in the notch closes round both: never round the wires below, which turn with J6. Into its free CAN socket the [plug that ends a CAN line](cables.md#plug-that-ends-a-can-line). The safety line ends here too: an empty 4-pin plug into its second socket. Now the meter, before these joints get power together: from J5's two lugs behind J4 through to J6's free power socket, plus to plus, minus to minus; and between pins 1 and 2 of J4's first CAN socket it shows 120 Ω, so the line passes all three. Then an empty plug over that free power socket. J6's bore stays free for the plug that centres the tool flange.
 
-The 48 V wire is no longer than the page on cables says: past the strap it may have 30 mm to spare at most, or its plug reaches the gripper motor's socket.
+The 48 V wire is no longer than the page on cables says. Alone of all it never gets [length to spare](rules.md#30-mm-to-spare) at this end: its plug may reach 60 mm past the last tie at most, or it comes near the gripper motor's socket, which it fits.
 
 Mind: [Power plugs](rules.md#power-plugs).
 

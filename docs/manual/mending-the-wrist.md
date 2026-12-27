@@ -24,6 +24,7 @@ All this is worked out on the drawing. Nobody has done it on a real arm yet.
 - **To take it off:** hex keys of 2.5 and 3 mm, ordinary bent ones; a long 2.5 mm one for the shell's deep holes; meter, cutters, tape; wood to prop the forearm.
 - **On the bench and to put it back:** the vice with soft jaws; bench lead, service lead and the computer with the joint maker's program; zero pins, centring plug; torque driver; soldering iron, shrink tube, crimping tools; thread glue, a brush, alcohol; cable ties, one M3 ring lug, spare contacts. A new joint also needs the two test plugs.
 - **For J4** a luggage scale, too.
+- **For the glue on the lights' plug** a thin blade.
 - **To get a contact out of its housing,** a thin needle that presses its tongue in. How it lets go is tried on a spare plug first.
 
 ## Off the arm
@@ -32,9 +33,9 @@ Two people for the last two points.
 
 1. **No tool on the flange.** The arm stretched out level, as for [step 105](the-skin.md#step-105), if it still goes there. If J4 is to be changed: J5 to 45°, to either side. There every screw is reached and J4's zero pin goes in, and J5 stays there until the end.
 2. **No power:** the stop button, the main switch off, the mains lead out of the box, the lights at the joints out. The computer shut down and its brick out of the UPS, as the wrist camera's wires and the control board get theirs from there. The forearm is propped from below. From here on a photo of all wires at each point.
-3. **The forearm's deep shell off,** [step 113](the-skin.md#step-113): four screws, then its two plugs.
+3. **The forearm's deep shell off,** [step 113](the-skin.md#step-113): four screws, then its two plugs. A blade first cuts [the drop of glue on the lights' plug](rules.md#the-lights-plugs).
 4. **The forearm board off.** First the meter, from "+ trunk" to "- trunk": under 1 V, or wait. Then its lower edge, [step 77](the-wrist-on-the-forearm-and-the-forearms-wires.md#step-77), its upper edge, [step 76](the-wrist-on-the-forearm-and-the-forearms-wires.md#step-76), and its four screws, [step 75](the-wrist-on-the-forearm-and-the-forearms-wires.md#step-75). Its standoffs stay. J5's two lugs are taped, each by itself. The tie that holds the wrist camera's plug to a standoff is cut.
-5. **The wires behind it.** The wrist camera's plug apart. The two ties of the hold at J4's end cut, [step 73](the-wrist-on-the-forearm-and-the-forearms-wires.md#step-73); those at the elbow's end stay. The three plugs in J4's first sockets out: power, CAN, safety. The forearm's earth lug off its screw, [step 71](the-wrist-on-the-forearm-and-the-forearms-wires.md#step-71), and of its wires only the one that goes on to the wrist cut, close behind it.
+5. **The wires behind it.** The wrist camera's plug apart. The two ties of the hold at J4's end cut, [step 73](the-wrist-on-the-forearm-and-the-forearms-wires.md#step-73); those at the elbow's end stay. The three plugs in J4's first sockets out: power, CAN, safety. The forearm's earth lugs off their screw, [step 71](the-wrist-on-the-forearm-and-the-forearms-wires.md#step-71), two of them under one screw: the one with a single wire goes with the wrist. That wire is lifted out of its gap beside the converter, towards you. The other lug goes back under the screw, so that it is not lost.
 6. **The six screws.** The short end of a bent key goes into the screw: so all six are reached with J5 at any angle, also when it no longer turns. Only if J5 stands past its limit of ±107°, one of them needs a key whose short end is cut to 10 mm. One person holds the wrist before the last two are loose.
 7. **Straight forwards,** the wires following out of the printed clamp, until J4 is clear of the forearm.
 
@@ -90,6 +91,7 @@ Back again it is not quite as when it was built, as J5 and J6 are there already:
 The meter from its end behind J4 to its end in front, while the joints are turned a little: a wire that breaks inside its insulation shows only so.
 
 - **Pinched or cut:** that one alone. The ties along its way are cut, the new one is tied to its end and drawn through after it.
+- **Bad only at its plug or lug:** that end cut off and made anew. The [30 mm to spare](rules.md#30-mm-to-spare) are there for it, once.
 - **Broken by bending:** the others have bent as often. All that go through J4 and J5 are changed for [the second set](cables.md#the-wrists-wires-a-second-time), along the way of the building. What is in their way there, J6 or the tool flange, comes off as above.
 
 At the end the three joints run, [step 68](the-wrist.md#step-68), before the wrist goes back.
@@ -97,7 +99,7 @@ At the end the three joints run, [step 68](the-wrist.md#step-68), before the wri
 ## Back onto the arm
 
 1. As in [step 69](the-wrist-on-the-forearm-and-the-forearms-wires.md#step-69), but without the converter's screws: the wires over the bar first, then the wrist, then six screws with a driver to 2 N·m. For these J5 is driven to one side and then to the other, on the bench lead.
-2. J4's three plugs, [step 71](the-wrist-on-the-forearm-and-the-forearms-wires.md#step-71). The wrist's earth gets a lug of its own, under the same screw as the old one, the two back to back.
+2. J4's three plugs, [step 71](the-wrist-on-the-forearm-and-the-forearms-wires.md#step-71). The wrist's earth lug goes back under the same screw as the other, the two in a V, as they were.
 3. The hold at J4's end, [step 73](the-wrist-on-the-forearm-and-the-forearms-wires.md#step-73), with J4's zero pin in.
 4. The wrist camera's plug, and the meter from each contact of the contact block to its pin, [step 74](the-wrist-on-the-forearm-and-the-forearms-wires.md#step-74).
 5. The forearm board and what comes round its two edges. The trunk's two lugs wait: first the three fuses out, then the meter on the two screws, as in [step 78](the-wrist-on-the-forearm-and-the-forearms-wires.md#step-78). If it is right, the two lugs on, the look at the six screws, and the fuses in.

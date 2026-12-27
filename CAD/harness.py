@@ -11,6 +11,7 @@ import json
 import math
 import re
 import sys
+import tomllib
 from collections import Counter
 from functools import lru_cache
 
@@ -322,6 +323,23 @@ def laid():
     first = {s["cable"]: s["way"][0][1] for s in reversed(lay.ropes())}
     return {n: [(w["thick"], [(first[n] if k is None else LINKS[k], line) for k, line in draw.cut(lay.curve(w["way"])[0][::2])]) for w in c["wires"]]
             for n, c in _laid_file().items()}
+
+
+def spare():
+    """The ends without the usual length to spare: {cable: [where]}, and of those the one that is never to get any: {cable: (where, why)}."""
+    it = tomllib.loads((solids.REPO / "Hardware" / "cables" / "spare.toml").read_text(encoding="utf-8"))
+    return it["none"], {n: (e["end"], e["why"]) for n, e in it["never"].items()}
+
+
+def row(hold):
+    """The places side by side in a hold where the wires lie in a row, from the lowest up: [[(cable, the colour of the one wire that lies there, or None for all of it)], what lies on the hold first]."""
+    sys.path.append(str(solids.REPO / "Hardware" / "cables"))
+    from holds import ROW
+    own = {n: list(dict.fromkeys(q for q in harness()[n]["colours"] if q)) for at in ROW[hold]["places"] for n, _ in at}
+    many = {n: sum(m == n for at in ROW[hold]["places"] for m, _ in at) for n in own}
+    if ROW[hold]["across"] != (0, 0, 1):
+        raise SystemExit(f"{hold}: its row does not go straight up any more")
+    return [[(n, own[n][i] if many[n] > 1 else None) for n, i in at] for at in ROW[hold]["places"]]
 
 
 def cut(name):

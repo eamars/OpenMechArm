@@ -1,6 +1,6 @@
 # The skin
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 2df4c9b056018ff96898f9b3374bab3b -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 8e7df1f691dd56ab5d68aab6a81f3b9b -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -27,7 +27,8 @@
 | Skin, forearm: rim, upper half | 1 | Printed standing on its ring, with a little support along its straight end. One insert |
 | Skin, forearm: rim, lower half | 1 | Printed standing on its ring, with a little support along its straight end. One insert |
 | Skin, forearm: front | 1 | Printed lying on its large face, no support |
-| Skin, base: back cover | 1 | Printed upside down, no support |
+| Skin, base: back cover, large piece | 1 | Printed upside down, no support |
+| Skin, base: back cover, corner | 1 | Printed upside down, no support |
 
 ## Parts
 
@@ -53,6 +54,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm
 - Hex keys 1.5 to 8 mm, long, ball end at one side
 - Multimeter with a beeper, for 230 V mains (CAT II or better)
+- Elastic glue in one part, black: ThreeBond 1530B, small tube
 
 ## Cables
 
@@ -66,7 +68,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 | [lights, shoulder, 1 to 2](cables.md#lights-shoulder-1-to-2) | other | light 1 (its socket "out") | light 2 (its socket "in") | ready-made, 10 cm |
 | [lights, shoulder, 2 to 3](cables.md#lights-shoulder-2-to-3) | other | light 2 (its socket "out") | light 3 (its socket "in") | ready-made, 16 cm |
 | [lights, shoulder, 3 to 4](cables.md#lights-shoulder-3-to-4) | other | light 3 (its socket "out") | light 4 (its socket "in") | ready-made, 10 cm |
-| [fan, shoulder](cables.md#fan-shoulder) | other | the fan, shoulder | fan's plug, shoulder | 100 mm, its own wires |
+| [fan, shoulder](cables.md#fan-shoulder) | other | the fan, shoulder | fan's plug, shoulder | 90 mm, its own wires |
 | [lights, upper arm, to the first](cables.md#lights-upper-arm-to-the-first) | other | the T board at J3 (its socket "LEDs") | light 1 (its socket "in") | ready-made, 16 cm |
 | [lights, upper arm, 1 to 2](cables.md#lights-upper-arm-1-to-2) | other | light 1 (its socket "out") | light 2 (its socket "in") | ready-made, 10 cm |
 | [lights, upper arm, 2 to 3](cables.md#lights-upper-arm-2-to-3) | other | light 2 (its socket "out") | light 3 (its socket "in") | ready-made, 16 cm |
@@ -76,9 +78,9 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 | [lights, forearm, 1 to 2](cables.md#lights-forearm-1-to-2) | other | light 1 (its socket "out") | light 2 (its socket "in") | ready-made, 10 cm |
 | [lights, forearm, 2 to 3](cables.md#lights-forearm-2-to-3) | other | light 2 (its socket "out") | light 3 (its socket "in") | ready-made, 16 cm |
 | [lights, forearm, 3 to 4](cables.md#lights-forearm-3-to-4) | other | light 3 (its socket "out") | light 4 (its socket "in") | ready-made, 10 cm |
-| [fan, forearm](cables.md#fan-forearm) | other | the fan, forearm | fan's plug, forearm | 100 mm, its own wires |
+| [fan, forearm](cables.md#fan-forearm) | other | the fan, forearm | fan's plug, forearm | 90 mm, its own wires |
 
-In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits. The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with its two ends, up to the next 10 mm.
+In the pictures the wires lie as they do on the finished arm, each as thick as it is and, where it lies by itself, in its own colour; a twisted pair is one round wire in the colour of its signal. The small bows beside plugs and lugs are the [30 mm to spare](rules.md#30-mm-to-spare). A label with numbers has the wires in the order of the list above it, not in the order in which they lie in the picture. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits. The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with [30 mm to spare](rules.md#30-mm-to-spare) at nearly every plug and lug, and with its two ends, up to the next 10 mm.
 
 ![What the colours mean](wire-colours.png)
 
@@ -212,6 +214,8 @@ The arm to its zero pose, stretched out level, by the buttons of its page, as in
 
 **From bag 99:** 3x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
+Mind: [The lights' plugs](rules.md#the-lights-plugs).
+
 ![Step 105](105-the-arm-to-its-zero.png)
 
 *Seen from the rear and the right.*
@@ -251,6 +255,8 @@ Plugged in now, laid before:
 The body with its lights between the two, from outside, its lights plugged in first, into the socket "LEDs" of the elbow's T board. Then the small plug that hangs at the board goes into its other half, at the eye in the shell. Four M3 x 10 into the dark frame, two from above and two from below.
 
 **From bag 101:** 4x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+Mind: [The lights' plugs](rules.md#the-lights-plugs).
 
 ![Step 108](108-the-body-with-its-lights.png)
 
@@ -316,6 +322,8 @@ The deep shell with its lights, from the other side, over the forearm board, its
 
 **From bag 103:** 4x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
+Mind: [The lights' plugs](rules.md#the-lights-plugs).
+
 ![Step 113](113-the-deep-shell-with-its.png)
 
 *Seen from the right.*
@@ -327,9 +335,11 @@ Plugged in now, laid before:
 
 - **lights, base, to the first** into the T board at J1 (its socket "LEDs"); its other end is at light 1.
 
-The elbow back to 0°, the base joint to -135°, and the power off again: only there is nothing above the base's skin that its two pieces meet. The front piece from the front, its lights plugged in first, into the socket "LEDs" of the base's T board. Its four feet go just above the base plate until the hole in its top lies round the base joint. Four M3 x 10 from above into the base plate, two in front and one on either side. The pictures of this step and the next show the arm in its zero pose, as if it were not in the way.
+The elbow back to 0°, and the power off again. The front piece from the front, its lights plugged in first, into the socket "LEDs" of the base's T board. Its four feet go just above the base plate until the hole in its top lies round the base joint. Four M3 x 10 from above into the base plate, two in front and one on either side..
 
 **From bag 97:** 4x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+Mind: [The lights' plugs](rules.md#the-lights-plugs).
 
 ![Step 114](114-the-elbow-back-to-0.png)
 
@@ -337,12 +347,12 @@ The elbow back to 0°, the base joint to -135°, and the power off again: only t
 
 ### Step 115
 
-The base's small cover, over the control board: from above, 50 mm behind its place, and then forwards. Four M3 x 10 from behind into the front piece. The control board's plugs stay in reach through the opening. Then the base joint goes back to 0°, by the buttons as before.
+The base's cover over the control board, in two pieces, from behind. First the large one, straight forwards: two M3 x 10 into the front piece, on the side of the bench wires. Then the corner, which goes round the posts of the touch probe's holder: in at a slant between post and control board, and the last 50 mm straight forwards, until its wall lies over the lip of the large one. Two M3 x 10. Both come off again with the base joint at any angle, the corner first. The control board's plugs stay in reach through the opening.
 
 **Bag 115**
 
 - 4x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
-![Step 115](115-the-base-s-small-cover.png)
+![Step 115](115-the-base-s-cover-over.png)
 
 *Seen from the rear and the right.*
