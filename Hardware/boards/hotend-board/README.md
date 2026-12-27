@@ -1,6 +1,6 @@
 # Hotend's board
 
-One, on the hotend tool behind the extruder's motor. It heats, reads the nozzle's temperature, turns the extruder, runs both fans, and says on the tool's CAN line that this tool is the hotend.
+One, on the hotend tool behind the extruder's motor. It heats, reads the nozzle's temperature, turns the extruder, runs both fans, sees whether there is filament, and says on the tool's CAN line that this tool is the hotend.
 
 ## What it does
 
@@ -19,12 +19,24 @@ No two are of the same kind, so nothing goes into a wrong socket.
 | J1, 24 V and CAN | Molex Micro-Fit 3.0, two rows of three (43025-0600) | 1 and 4: 24 V; 2 and 5: zero; 3: CAN high; 6: CAN low |
 | J3, heater | Molex Micro-Fit 3.0, two pins (43645-0200) | either way round |
 | J2, extruder's motor | JST XH, 4 pins (XHP-4) | 1 and 2: one coil; 3 and 4: the other. The LGX Lite's wires in the order blue, yellow, green, red |
-| J4, fans and sensor | JST GH, 9 pins (GHR-09V-S) | 1 and 2: heatsink's fan, plus and minus; 3 and 4: cooling fan, plus and minus; 5 to 7 empty; 8 and 9: sensor, either way round |
+| J4, fans and sensors | JST GH, 9 pins (GHR-09V-S) | 1 and 2: heatsink's fan, plus and minus; 3 and 4: cooling fan, plus and minus; 5, 6 and 7: filament switch, its zero, its signal and 5 V for it; 8 and 9: temperature sensor, either way round |
 
 - **Contacts:** Micro-Fit 43030-0007 for 20 to 24 AWG and 43030-0004 for the two thin CAN wires (26 to 30 AWG); XH SXH-001T-P0.6; GH as in all our plugs.
 - **J1's cable** has two wires of 20 AWG each for plus and zero, from the [pad board](../pad-board/README.md)'s "+" and "-", and two thin ones from its H and L. The pad board gets no bridge: that is the hotend's sign.
 - **There is no 120 Ω here,** as in no tool.
 - **The sensor has to be a Semitec 104NT-4-R025H42G** (100 kΩ at 25 °C; Slice, Phaetus and others sell it as "104NT"). With another one the board's own limit sits at a wrong temperature; with a PT1000 there is none.
+
+### The filament's switch
+
+The Orbiter has one built in, on a small board of its own. Pins 5 to 7 are for it; without one they stay empty.
+
+- **It gets 5 V,** as its maker asks, less the 0.3 V that D7 takes. By the circuit of the v3.0 its output pulls to zero, or lets go and is drawn to its own supply over 22 kΩ. R40 and R41, 47 kΩ each, halve that: 1.9 V. An output that drives up by itself gives 2.4. **Above 1 V there is filament.**
+- **Without a switch, or with the plug out, it reads "no filament".** So the computer asks for it only with an extruder that has one.
+- **The Orbiter's plug, v3.0, by its maker's list:** the Orbiter's 4 is the switch and goes to pin 6 here; its 6 is 5 V, to pin 7 here; its 7 is zero and its 5 the data of its coloured light, and both go to pin 5 here, or the light may come on by chance. Its white light, its button and its own temperature sensor (1, 3 and 2) are not joined. The wires are 28 AWG, as for the sensors.
+- **For the v3.5 the maker gives no list. So it is measured on the part before the cable is made:** 5 V from a bench supply set to 50 mA on the two pins taken for plus and zero, and the meter on the switch's pin. It has to go from 0 to nearly 5 V as filament is pushed in. If it does not, the pins stay empty and the print goes without.
+- **Its three wires get a sleeve of their own,** apart from the fans' and the sensor's. 24 V from a fan's wire would kill the switch's board; ours is safe behind D7. The switch's wire on the sensor's would make 280 °C read as 271, and no step below shows that.
+- **When neighbours touch in the plug:** 4 and 5, the cooling fan runs; 5 and 6, "no filament"; 6 and 7, always "filament". 7 and 8, the sensor reads as none, and the board does not heat; if the nozzle was hot, the sensor is replaced, as the 5 V have overheated it.
+- **If the 5 V wire touches zero,** the board goes out, and the heater with it, until it no longer does. D7 gets too hot meanwhile and is replaced: the board may well work again without it, but then nothing holds 24 V back.
 
 ## What keeps the heater from running away
 
@@ -35,12 +47,12 @@ Left on, the heater goes far beyond what nozzle and sensor stand, and it has no 
 3. **The forearm board** can take the 24 V away.
 
 - **Each switch can be tried by itself** before every heating, and so can the 320 °C: Q3 lays 47 Ω beside the sensor, which then reads a little too hot.
-- **51 failures were tried in a simulation** ([`heater.py`](heater.py)), each run through the six steps below: every small part round Q1 open or shorted, neighbouring legs bridged, both switches stuck or dead, a heater's wire broken or on zero. The steps show 47. With the other 4 the heater still goes off when it has to.
+- **52 failures were tried in a simulation** ([`heater.py`](heater.py)), each run through the six steps below: every small part round Q1 open or shorted, neighbouring legs bridged, both switches stuck or dead, a heater's wire broken or on zero, the sensor's pin on 5 V. The steps show 48. With the other 4 the heater still goes off when it has to.
 - **What this does not see:** both guards believe the same sensor. 30 Ω too much in its wires, a bad crimp, and the nozzle is 261 °C when it should be 250, and the limit opens at 375. If the sensor slips out of the heater's block, there is no limit. The rules below are for that.
 
 ## What the firmware has to keep
 
-AIN0 to AIN6 are the measuring part's inputs, listed under "Pins".
+AIN0 to AIN7 are the measuring part's inputs, listed under "Pins".
 
 **The beat**
 
@@ -64,7 +76,7 @@ The figures are a first choice; the bench settles them.
 
 | What it sees | What it does |
 |---|---|
-| AIN3 over 3.28 V | no sensor: no heat |
+| AIN3 over 3.28 V | no sensor: the beat stops, no heat, and the six steps are not begun |
 | Full heat for 10 s, more than 10 °C below what was asked, and the sensor rises by less than 10 °C | off. The sensor has slipped out, or is a wrong one |
 | The sensor falls by 20 °C in 0.5 s | off. A broken wire, not a cold nozzle |
 | 15 °C above what was asked for 2 s, and not falling | stop the beat, not only HEAT: that is the way out when U5 is stuck |
@@ -109,7 +121,8 @@ The measuring part, a TLA2528, against 3.3 V:
 | AIN3 | sensor | against 2.2 kΩ to 3.3 V: 0.12 at 300 °C, 1.9 mV for a degree there |
 | AIN5 | Q1's gate, halved: is it held on? | 2.4 |
 | AIN6 | the heatsink fan's amps | 2.2 for each ampere: 0.14 for a fan of 65 mA |
-| AIN4, AIN7 | not used, on zero | 0 |
+| AIN7 | the filament's switch, halved | 1.9 with filament, 0 without or with the plug out |
+| AIN4 | not used, on zero: it lies beside the sensor's, and a bridge of solder there has to read as too hot | 0 |
 
 How warm the board is, the motion sensor beside the heater's switch and the motor's driver say.
 

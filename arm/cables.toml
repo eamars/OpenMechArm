@@ -146,6 +146,15 @@ low = true
 nets = ["SENSOR"]
 here = [3.3, 3.6]
 there = [0, 5]
+[carries."filament switch's 5 V"]       # a diode behind the pin
+nets = ["FILAMENT_5V"]
+here = [5, 28]
+there = [0, 5.5]
+supply = true
+[carries."filament's switch"]           # two times 47 kΩ behind the pin
+nets = ["FILAMENT"]
+here = [0, 28]
+there = [5, 5.5]
 [carries."converter may run"]
 nets = ["CONV_RUN"]
 here = [5, 60]
@@ -1373,6 +1382,10 @@ why = "no camera stands on that link"
 at = ["T board at J1", "T board at J2", "T board at J3", "forearm board", "gripper, board", "hotend, board"]
 places = ["USB"]
 why = "for the bench, with the 48 V off"
+[[free]]
+at = ["hotend, board"]
+places = ["J4.5", "J4.6", "J4.7"]
+why = "for the filament's switch of an extruder that has one; today's has none"
 [[free]]
 at = "control board"
 places = ["J3"]

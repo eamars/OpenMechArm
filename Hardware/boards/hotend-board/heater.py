@@ -106,6 +106,7 @@ def failures():
     yield "Q1 shorted", "Q1", ("minus", "0")
     yield "heater's wire broken", "heater", ()
     yield "heater's minus wire on zero", "", ("minus", "0")
+    yield "sensor's pin on the 5 V beside it", "", ("sensor", "five")
 
 
 def tried(case):

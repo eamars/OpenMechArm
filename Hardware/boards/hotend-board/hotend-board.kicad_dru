@@ -22,7 +22,7 @@
 # Nothing so thin that it burns before the forearm board switches off, or gets warm for good
 (rule "feeds"
 	(constraint track_width (min 0.25mm))
-	(condition "A.NetClass == '24 V' || A.NetClass == 'Coils' || A.NetClass == 'Fans' || A.NetName == '+5V'"))
+	(condition "A.NetClass == '24 V' || A.NetClass == 'Coils' || A.NetClass == 'Fans' || A.NetName == '+5V' || A.NetName == '/FILAMENT_5V'"))
 (rule "heater"
 	(constraint track_width (min 0.8mm))
 	(condition "A.NetClass == 'Heater' && !A.intersectsArea('reading only')"))

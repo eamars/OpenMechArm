@@ -47,21 +47,21 @@ The demo print is a pipe that bends from upright to level (owner, 2026-12-27). T
 |---|---|---|
 | **The milled part** | 1. A flat wedge of 25° on the tool plate's four M6, with threads in its slope; a printed plate 10 mm thick between it and the head. About 60 g. 2. The wedge printed as well, 35 g less and no metal to make; but its screws then clamp plastic at 70 °C, and that gives way in time | **1,** as the owner described it. The printed plate is also what keeps the heat back: 0.9 W at most through it with the head 30° warmer than the metal, where 1 W is allowed. So no head is ever screwed to the metal itself |
 | **The threads in it** | 1. M3 at 20 x 20 mm, as on the carriage of an MGN12H rail, which most printers' toolheads are made for. 2. Our own pair 38 mm apart ([ADR-008](../ADR-008-spare_mounting_points/README.md)). 3. Both | **3.** They do not get in each other's way |
-| **The board** | 1. Ours, 46 x 44 mm. It gives 0.69 A, the Orbiter needs 0.55, and it reads the Orbiter's sensor type. The filament sensor of the Orbiter has no input yet; its plug has three empty pins. 2. A bought toolhead board | **1,** for its second switch in the heater's wire. Electronics says whether the filament sensor can come in |
+| **The board** | 1. Ours, 46 x 44 mm. It gives 0.69 A, the Orbiter needs 0.55, and it reads the Orbiter's sensor type. The filament switch of the Orbiter comes in by three pins of its plug. 2. A bought toolhead board | **1,** for its second switch in the heater's wire. |
 | **The Rapido's extruder** | 1. On the camera's mast beside the spool, a tube of about 1 m to the tool. 2. On the forearm, a short tube | **1.** With 2 the tool could not stay in its holder with its line on, and the forearm would carry some 0.15 kg more. What 1 costs is written above: more pull-back, and up to 0.8 mm of filament moving in the tube as it bends |
 | **The pipe** | 1. Ø40 with a bend of 45 mm. 2. Smaller, down to Ø30 with 30 mm: it goes as well, but shows less | **1.** Its end's lower edge then hangs 35 mm over the plate, and it is 75 mm high in all |
 | **Which head first** | the Orbiter or the Rapido | **The Orbiter** is rehearsed and filmed: its maker gives a 3D model, and there is no second machine for the filament. The Rapido's printed plate is drawn in the same round, to show that the one wedge takes both |
 
 ### The filament sensor: it comes in by the plug that is there
 
-(Electronics.) The Orbiter has a switch that feels the filament, on a small board inside it. That board fits ours, and no part of ours has to move.
+(Electronics.) The Orbiter has a switch that feels the filament, on a small board inside it. It is drawn into the hotend's board; what each pin carries and what the firmware reads is on [the board's page](../../../Hardware/boards/hotend-board/README.md#the-filaments-switch).
 
-- **What it is:** a switch behind an open output with 22 kΩ up to its own supply, by the maker's [circuit of the v3.0](https://github.com/LorinczElectronics/Smart-Orbiter-SO3/blob/718cb277c9c5e609928fa1459d07fe4538af0b1d/Integrated%20Board/SO3%20schematic.pdf). It is meant for 5 V. Its logic part works from 1.65 V on, so on our 3.3 V it gives 3.3 V, as our board needs. Its coloured light may stay dark then.
-- **The three empty pins of J4 are just enough:** 5 zero, 6 the switch, 7 3.3 V. Whatever neighbours touch, nothing is lost: 4 on 5 lets the cooling fan run, 7 on 8 reads as "no sensor" and stops the heater.
-- **What changes on the board:** one track of about 25 mm to a free input of the measuring part, taken off zero there, and two resistors of kinds that are on the board already. With the plug out it reads "no filament". The button for taking the filament out is not read; the arm does that by command.
-- **What it costs:** no money. A second look at the changed copper by somebody who did not draw it, and a new STEP file. After the board is ordered it would cost a new board.
+- **What it is:** a switch behind an open output with 22 kΩ up to its own supply, by the maker's [circuit of the v3.0](https://github.com/LorinczElectronics/Smart-Orbiter-SO3/blob/718cb277c9c5e609928fa1459d07fe4538af0b1d/Integrated%20Board/SO3%20schematic.pdf).
+- **It gets 5 V, as its maker asks,** and two resistors halve its signal for our input. The other way was 3.3 V and no divider. It would have saved nothing, and left open whether the v3.5 runs on it.
+- **It took** the three pins of J4 that were empty, a free input of the measuring part, two resistors and a diode, all of kinds the board already had. No part and no other track moved.
+- **The first print can do without it:** then the three pins stay empty.
 
-**Recommended: put it in now,** while nothing is ordered. The first print can do without it: then the three pins stay empty, as today. For the v3.5 its maker gives no list of pins, so the wires are measured on the part itself before the cable is made.
+Open: for the v3.5 its maker gives no list of pins, so they are measured on the part itself before the cable is made. The board's page says how.
 
 ### The Rapido's extruder on the mast: where its driver sits
 

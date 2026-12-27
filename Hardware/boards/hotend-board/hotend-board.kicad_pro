@@ -889,7 +889,8 @@
         "FAN1_MINUS",
         "FAN2_PLUS",
         "FAN2_MINUS",
-        "FAN_GATE"
+        "FAN_GATE",
+        "FILAMENT_5V"
       ]
     },
     "connection_grid_size": 50.0,
