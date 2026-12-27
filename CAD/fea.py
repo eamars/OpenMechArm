@@ -84,7 +84,7 @@ def mesh(steps, size, finest=5):
     gmsh.option.setNumber("Mesh.MeshSizeMin", size / finest)
     gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", 14)
     gmsh.option.setNumber("Mesh.Algorithm3D", 10)
-    gmsh.option.setNumber("General.NumThreads", 8)
+    gmsh.option.setNumber("General.NumThreads", 1)          # with more, each run makes another mesh and the margins change with it
     gmsh.model.mesh.generate(3)
     gmsh.model.mesh.setOrder(2)
     tags, xyz, _ = gmsh.model.mesh.getNodes()
@@ -180,8 +180,8 @@ def stiffness(x, tets, share=1.0):
     return sp.csr_matrix((ke.ravel(), (rows, cols)), shape=(3 * len(x),) * 2), b, w, d
 
 
-def solve(x, tets, held, moved, centre):
-    """Compliance (6 x 6, N and N.mm in, mm and rad out) and each unit load's node movements."""
+def solve(x, tets, held, moved, centre, name="a part"):
+    """Compliance (6 x 6, N and N.mm in, mm and rad out) and each unit load's node movements. If the solver gives up, the matrix stays in out/fea/ to be looked at."""
     k, b, w, d = stiffness(x, tets)
     fixed = np.zeros(3 * len(x), bool)
     fixed[(3 * held[:, None] + np.arange(3)).ravel()] = True
@@ -200,7 +200,13 @@ def solve(x, tets, held, moved, centre):
     f[n:, :] = np.eye(6)
     k = None
     solver = PyPardisoSolver(mtype=2)           # symmetric and positive: half the matrix is enough, for half the memory and time
-    u = solver.solve(sp.triu(kr, format="csr"), f)
+    try:
+        u = solver.solve(sp.triu(kr, format="csr"), f)
+    except Exception as why:
+        kept = REPO / "out" / "fea" / f"{name.replace(' ', '-')}.npz"
+        kept.parent.mkdir(parents=True, exist_ok=True)
+        sp.save_npz(kept, sp.triu(kr, format="csr"))
+        raise RuntimeError(f"{name}, {len(x)} nodes, {n + 6} unknowns: {why}. Its matrix is kept in {kept.relative_to(REPO).as_posix()}") from why
     solver.free_memory(everything=True)
     return u[n:, :], t @ u, b, w, d
 
@@ -229,7 +235,7 @@ def base(size):
     moved = on_face(x, ring["ring"], ring["axis"], ring["spec"]["out_d"], ring["spec"]["ring_d"])
     held = np.concatenate([on_face(x, np.array([sx * d, sy * d, 0.0]), np.array([0, 0, 1.0]), 0, 24.0)
                            for d in (D.HOLD_DOWN_NEAR,) for sx in (1, -1) for sy in (1, -1)])
-    c, *_ = solve(x, tets, held, moved, ring["ring"])
+    c, *_ = solve(x, tets, held, moved, ring["ring"], "base")
     line = (f"{'base':<17} {len(x):>7}  tilt stiffness at the base joint's ring {1e-3 / c[3, 3] / 1000:.0f} kN·m/rad, "
             f"twist {1e-3 / c[5, 5] / 1000:.0f} kN·m/rad")
     return line, float("inf"), {"from": "bench", "holds": "J1", "at": ring["ring"].tolist(), "compliance": c.tolist()}
@@ -248,7 +254,7 @@ def link(name, size):
     moved = on_face(x, jb["ring"], jb["axis"], jb["spec"]["out_d"], jb["spec"]["ring_d"])
     if len(held) < 20 or len(moved) < 20:
         raise RuntimeError(f"{name}: faces not found ({len(held)} and {len(moved)} nodes)")
-    c, u, b, w, d = solve(x, tets, held, moved, jb["ring"])
+    c, u, b, w, d = solve(x, tets, held, moved, jb["ring"], name)
     # loads at the held joint's ring: that joint's limits, and the limit of the joint the part hangs on
     p, q = np.linalg.svd(jb["axis"][None])[2][1:]
     lim_b, lim_a = jb["spec"], ja["spec"]
@@ -271,7 +277,7 @@ def link(name, size):
         level = vm[order][np.searchsorted(np.cumsum(vol[order]), 0.9995 * vol.sum())]
         rows.append((level, vm.max(), label, spots[vm.argmax()]))
     level, peak, label, at = max(rows, key=lambda row: row[0])
-    line = f"{name:<17} {len(x):>7}  {label:<42} {level:6.0f}MPa {peak:5.0f}MPa  x{YIELD / level:<5.1f} at {[round(float(v)) for v in at]}"
+    line = f"{name:<17} {len(x):>7}  {label:<42} {level:6.0f}MPa {peak:5.0f}MPa  x{YIELD / level:<5.2f} at {[round(float(v)) for v in at]}"
     return line, YIELD / level, {"from": a, "holds": b_, "at": jb["ring"].tolist(), "compliance": c.tolist()}
 
 
@@ -297,7 +303,7 @@ def verdict(worst):
     if missing := left_out():
         print("\n".join(f"FAIL  {w}" for w in missing))
         return 1
-    print("Verdict:", "pass" if worst >= 2 else "FAIL", f"(smallest margin against yield x{worst:.1f}, x2 asked)")
+    print("Verdict:", "pass" if worst >= 2 else "FAIL", f"(smallest margin against yield x{worst:.2f}, x2 asked)")
     return 0 if worst >= 2 else 1
 
 
