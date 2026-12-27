@@ -181,6 +181,14 @@ def count(n, what):
     return f"{NUMBER[n - 1]} {what}{'s' * (n > 1)}"
 
 
+def numbered(clampings):
+    """Each clamping's number as docs/making.md counts them. Where only what holds the part changes, its place stays: both have one number, 1a and 1b."""
+    of, out = [sum(not c["stays"] for c in clampings[:k + 1]) for k in range(len(clampings))], []
+    for k, n in enumerate(of):
+        out.append(f"{n}{'abc'[of[:k].count(n)] if of.count(n) > 1 else ''}")
+    return out
+
+
 def for_the_drawing(name):
     """The part's row in docs/making.md, "For the shop drawings": what is cut last, and what else counts."""
     text = (solids.REPO / "docs" / "making.md").read_text(encoding="utf-8").split("## For the shop drawings")[1].split("\n## ")[0]
@@ -227,7 +235,7 @@ def finished(shape, job):
         over = .5 * abs((hi - lo) @ up) + 8 * big if behind and not aside else 0             # what comes from behind the picture goes over the part
         tip = middle + aside * right + over * up + way * (abs((hi - lo) @ way) / 2 * (1 if not aside else .3) + 3 * big)
         actors.append(draw.actor(draw.rod(tip + 24 * big * way, tip, 3.0 * big, 8.0 * big), (.72, .33, .10)))
-        marks.append((" and ".join(str(i) for i, c in enumerate(job["clampings"], 1) if c["up"] == side), tip + 31 * big * way))
+        marks.append((" and ".join(dict.fromkeys(i.rstrip("abc") for i, c in zip(numbered(job["clampings"]), job["clampings"]) if c["up"] == side)), tip + 31 * big * way))
     image, places, _ = draw.shot(actors, up, right, middle, lean=(.45, .80, .62), marks=[at for _, at in marks])
     image, places = cropped(image, places, 30)
     return image, [(words, p) for (words, _), p in zip(marks, places)]
@@ -248,7 +256,7 @@ def milled(name, tall=82.0):
     to = page.picture(image, EDGE, y, 84, 70)
     for words, p in places:
         page.axes.text(*to(p), words, fontsize=11, fontweight="bold", color="#a8501a", ha="center", va="center")
-    n = len(job["clampings"])
+    n, moved = len(job["clampings"]), sum(not c["stays"] for c in job["clampings"])
     grams = solids.volume(shape) / 1000 * DENSITY[metal]
     kept = []                                                               # faces that are the block's own
     for side, (k, s) in mill.AXES.items():
@@ -259,11 +267,11 @@ def milled(name, tall=82.0):
     names = dict(mill="end mills", drill="drills", ream="reamer", tap="taps", spot="centre drill", bevel="bevel cutter")
     tools = "; ".join(f"{names[k]} {', '.join(f"{'M' * (k == 'tap')}{d:g}" for kind, d in sorted(used, reverse=True) if kind == k)}" for k in names if any(kind == k for kind, _ in used))
     rows = [("Place", line["where it goes"]), ("Pieces", pieces(line)), ("Material", re.sub(r"^CNC( from [^,]*)?, ", "", line["how"])), ("Block", f"{by(block[1] - block[0])}, {weighs(np.prod(block[1] - block[0]) / 1000 * DENSITY[metal])}"),
-            ("Finished", f"{by(hi - lo)}, {weighs(grams)}"), ("Process", f"3-axis mill, {count(sum(not c['stays'] for c in job['clampings']), 'clamping')}{', held in two ways one after the other' * any(c['stays'] for c in job['clampings'])}. The arrows show where the tool comes from"),
+            ("Finished", f"{by(hi - lo)}, {weighs(grams)}"), ("Process", f"3-axis mill, {count(moved, 'clamping')}{''.join(f", {'number ' + i[:-1] if moved > 1 else 'the part'} held in two ways one after the other" for i in numbered(job['clampings']) if i.endswith('b'))}. The arrows show where the tool comes from"),
             ("Cutting", f"about {result['minutes']:.0f} minutes, tool changes counted, clamping not"), ("Tools", tools),
             ("As supplied", "no face: all are cut" if not kept else kept[0] if len(kept) == 1 else "both faces")]
     if name in machining.REASONS:
-        rows.append((f"Why {NUMBER[n - 1]}", sentence(machining.REASONS[name])))
+        rows.append((f"Why {NUMBER[moved - 1]}", sentence(machining.REASONS[name])))
     below = page.pairs(EDGE + 90, y + 1, rows, PAGE[0] - 2 * EDGE - 90, 23)
     y = max(y + 72, below + 2)
     # the clampings side by side
@@ -273,7 +281,7 @@ def milled(name, tall=82.0):
     y = page.key(EDGE, y, [(tone(cam.FRESH), "cut in this clamping"), (tone(cam.THERE), "the part from before"), (tone(cam.STOCK), "still to be cut away"), ((.55, .66, .86), "jaws, screws"), ((.62, .63, .66), "what it lies on")] + [((.86, .78, .64), "board")] * any(c["board"] for c in job["clampings"])) + 1
     tops, ends = [], []
     for k, c in enumerate(job["clampings"]):
-        tops.append(page.title(EDGE + k * (wide + gap), y, f"{k + 1}. Tool over {c['side'] if n < 3 else c['side'].split(',')[0]}", wide))
+        tops.append(page.title(EDGE + k * (wide + gap), y, f"{numbered(job['clampings'])[k]}. Tool over {c['side'] if n < 3 else c['side'].split(',')[0]}", wide))
     y = max(tops) + .5
     for k, (c, image) in enumerate(zip(job["clampings"], pictures)):
         x = EDGE + k * (wide + gap)
