@@ -18,13 +18,11 @@ import hashlib
 import inspect
 import json
 import math
-import pickle
 import re
 import sys
 import textwrap
 import tomllib
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 
 import numpy as np
@@ -187,11 +185,10 @@ def records():
             holds = tuple(harness.owner(e["thing"]) for x in drawn for e in x["ends"] if e["now"])
             put = {n: np.zeros(3) if n.startswith(holds) or order.like(n, step.get("still", [])) or re.fullmatch(r"J\d plug, (?!cap|empty).*", n) else w for n, w in new.items() if not solids.bought_items.is_wire(n)}
             put |= {n: -screws()[n[8:]]["into"] * (screws()[n[8:]]["long"] + 4.0) for n in put if n.startswith("screws, earth lug")}     # close before its thread, which the lug hides
-        old, wires = [n for n in dict.fromkeys(unit) if n not in bare], []
-        if harness.as_laid(number):                                         # its wires as they lie, in their colours, and those of earlier steps in outline, instead of the ways in arm/bought.toml
-            put, old = ({n: w for n, w in put.items() if not solids.bought_items.is_wire(n)}, [n for n in old if not solids.bought_items.is_wire(n)])
-            mine = {n for x in drawn for n in x["names"]}
-            wires = [(None, thick, line + off.get(n, 0)) for n in cables if n not in mine for thick, line, _ in harness.shown([n], number)] + [(x["colour"], *w[:2]) for x in drawn for w in x["wires"]]
+        old = [n for n in dict.fromkeys(unit) if n not in bare]
+        put, old = ({n: w for n, w in put.items() if not solids.bought_items.is_wire(n)}, [n for n in old if not solids.bought_items.is_wire(n)])
+        mine = {n for x in drawn for n in x["names"]}                       # its wires as they lie, in their colours, and those of earlier steps in outline, instead of the ways in arm/bought.toml
+        wires = [(None, thick, line + off.get(n, 0)) for n in cables if n not in mine for thick, line, _ in harness.shown([n], number)] + [(x["colour"], *w[:2]) for x in drawn for w in x["wires"]]
         cables += [n for x in drawn if x["laid"] and not x["held"] for n in x["names"]]
         blue = [n for n in (put | shows) if n != "bench top" and (unit or order.like(n, way) or n.startswith("screws"))]           # what a unit begins with comes to nothing
         out.append(dict(number=number, step=step, page=page_, section=section, lines=drawn, links=harness.linked()[number - 1], wires=wires, old=old, new=put | shows, blue=blue,
@@ -209,9 +206,8 @@ def pictures():
 
 # ---------------------------------------------------------------- the cables of a step: how they are drawn over its picture
 
-WIRE, LANE = 9, 21                      # px: a cable's line, and from one to the next where they lie side by side
-BEHIND = 7.0                            # mm: a cable lies behind what stands so far before its middle
-DASH, GAP = 20.0, 13.0                  # px: a hidden stretch
+WIRE = 9                                # px: a cable's line in the key of the colours
+NEAR = 84                               # px round a cable that the labels of the screws keep clear of, as its own labels stand there
 CLEAR = 16                              # px of clear paper round a cable's label
 ROOM = 0, 110, 220, 330                 # px: so near an end that has no label yet another end's label costs; tried one after the other
 HIDES = 500                             # what a label costs that lies wholly on the grey of the arm, in px of pointer
@@ -244,10 +240,10 @@ def camera(p):
     right = np.cross(z, d) / np.linalg.norm(np.cross(z, d))
     up = np.cross(d, right)
     flat = lambda q: np.column_stack([q @ right, q @ up])
-    new = np.concatenate([*[flat(c) for n, w in p["new"].items() for c in (corners(n), corners(n) + w)], *[flat(q) for x in p["lines"] for q, _ in x["strands"]]])
+    new = np.concatenate([*[flat(c) for n, w in p["new"].items() for c in (corners(n), corners(n) + w)], *[flat(q) for x in p["lines"] for q in x["strands"]]])
     every = np.concatenate([new, *[flat(corners(n)) for n in p["old"]]])
     tall = lambda q: max(np.ptp(q[:, 1]), np.ptp(q[:, 0]) * SIZE[1] / SIZE[0])
-    drawn = lambda o: [q for x in o["lines"] for q, _ in x["strands"]] if "near" not in o["step"] else []
+    drawn = lambda o: [q for x in o["lines"] for q in x["strands"]] if "near" not in o["step"] else []
     if drawn(p):                                                            # one frame for all of a section's cables seen from here
         new = np.concatenate([flat(q) for o in pictures() if (o["page"], o["step"]["see"], o["links"]) == (p["page"], p["step"]["see"], p["links"]) for q in drawn(o)])
         at = (new.min(0) + new.max(0)) / 2
@@ -295,7 +291,7 @@ def seen(name):
 
 def mark(steps):
     """Changes with what the pictures of some steps show."""
-    return hashlib.md5(repr([(p["name"], seen(p["name"]), *([steady([x for c in harness.strand(p["step"]["strand"]["through"])[1] for w in c["wires"] for x in w], 1)] if "strand" in p["step"] and harness.as_laid(p["number"]) else [])) for p in steps if "see" in p["step"]]).encode()).hexdigest()
+    return hashlib.md5(repr([(p["name"], seen(p["name"]), *([steady([x for c in harness.strand(p["step"]["strand"]["through"])[1] for w in c["wires"] for x in w], 1)] if "strand" in p["step"] else [])) for p in steps if "see" in p["step"]]).encode()).hexdigest()
 
 
 # ---------------------------------------------------------------- the page
@@ -324,8 +320,8 @@ def labels(p, raw):
     img = Image.open(raw).convert("RGB")
     ink, draw, cam, out = ma.recolour(img), ImageDraw.Draw(img), json.loads((raw.parent / (raw.name + ".json")).read_text(encoding="utf-8")), []
     for x in p["lines"]:                                                    # the cables come over the picture afterwards
-        for points, _ in x["strands"]:
-            ImageDraw.Draw(ink).line([tuple(ma.to_px(cam, q)) for q in points], fill=1, width=4 * LANE)
+        for points in x["strands"]:
+            ImageDraw.Draw(ink).line([tuple(ma.to_px(cam, q)) for q in points], fill=1, width=NEAR)
     groups = {}
     for n in p["screws"]:
         g = screws()[n]
@@ -353,59 +349,10 @@ def labels(p, raw):
     return out
 
 
-def wire_lines(p, cam):
-    """The cables of a picture as CAD/manual_wires.py lays them out: for each cable and each of its strands the bits inside the picture and whether both its ends are; and all these bits in one list."""
-    import manual_annotate as ma
-    if not p["lines"]:
-        return [], []
-    above = np.load(OUT / (p["name"] + ".png.npz"))["above"]
-    up = np.array(p["step"]["see"], float) / np.linalg.norm(p["step"]["see"])
-
-    def pieces(points):
-        q = np.asarray(points, float)
-        far = np.concatenate([[0], np.linalg.norm(np.diff(q, axis=0), axis=1).cumsum()])
-        q = np.column_stack([np.interp(np.arange(0, max(far[-1], .1), 1.0), far, q[:, i]) for i in range(3)])
-        flat = np.array([ma.to_px(cam, v) for v in q], float)
-        inside = ((flat > RIM) & (flat < np.array(SIZE) - RIM)).all(axis=1)
-        at = np.clip(flat / 2, 0, np.array(above.shape)[::-1] - 1).astype(int)
-        behind = above[at[:, 1], at[:, 0]] > (q - cam["target_mm"]) @ up + BEHIND
-        steps_ = np.flatnonzero(np.diff(np.concatenate([[0], inside, [0]])))
-        return [(flat[a:b], behind[a:b], a == 0, b == len(q)) for a, b in zip(steps_[::2], steps_[1::2]) if b - a > 1], (inside[0], inside[-1])
-
-    cuts, lines_ = [[pieces(points) for points, _ in x["strands"]] for x in p["lines"]], []
-    for x, strands in zip(p["lines"], cuts):
-        for bits, _ in strands:
-            for flat, behind, begins, ends in bits:
-                lines_.append(dict(way=flat, hidden=behind, colour=x["colour"], ends=[
-                    ("edge", flat[k]) if not whole else ("row", (x["ends"][side]["state"], side)) if x["ends"][side]["state"].startswith("through") else ("tip", flat[k]) for side, k, whole in ((0, 0, begins), (1, -1, ends))]))
-    return cuts, lines_
-
-
-def laid_out(*pictures_):
-    """The lines of one picture, or of several at once, each laid out in a process of its own; what was laid out before is remembered under out/."""
-    import manual_wires
-    how = hashlib.md5(open(manual_wires.__file__, "rb").read())
-    files = []
-    for lines_ in pictures_:
-        key = how.copy()
-        key.update(repr([(x["way"].round(0).tolist(), x["hidden"].tolist(), x["colour"], [(kind, at if kind == "row" else np.round(at).tolist()) for kind, at in x["ends"]]) for x in lines_]).encode())
-        files.append(OUT / f"wires-{key.hexdigest()}.pickle")
-    if new := {f: lines_ for f, lines_ in zip(files, pictures_) if not f.is_file()}:
-        rest = manual_wires.lay, [*new.values()], [SIZE] * len(new), [LANE] * len(new)
-        if len(new) == 1:
-            done = map(*rest)
-        else:
-            with ProcessPoolExecutor(6) as pool:
-                done = [*pool.map(*rest)]
-        for f, out in zip(new, done):
-            f.write_bytes(pickle.dumps(out))
-    return pickle.loads(files[0].read_bytes()) if len(files) == 1 else None
-
-
 def over(picture, p, cam):
-    """The cables of a step drawn over its picture: each a line in the colour of its signal, from a dot to a ring; a ring with a dot goes on upwards. At both ends its name and where that is."""
+    """The cables of a step laid over its picture, as they lie. At both ends of each its name and where that is."""
     import manual_annotate as ma
-    from PIL import Image, ImageColor, ImageDraw
+    from PIL import Image, ImageDraw
     from scipy import ndimage
     img = Image.open(picture).convert("RGB")
     seen = np.asarray(img).astype(int)
@@ -420,68 +367,12 @@ def over(picture, p, cam):
     for label in p.get("labels", []):
         on.rectangle((ma.pill_box if label["type"] == "pill" else ma.note_box)(ImageDraw.Draw(img), label)[0], fill=1)
 
-    cuts, lines_ = ([], []) if p["wires"] else wire_lines(p, cam)
-    laid = laid_out(lines_) if lines_ else []
-
-    def over_the_rim(points, behind, ends):
-        """A line that leaves the picture, on to the picture's very edge."""
-        for side, (kind, _) in enumerate(ends):
-            if kind == "edge":
-                p = points[-side].copy()
-                rim = int(np.argmin([p[0], p[1], img.width - p[0], img.height - p[1]]))
-                p[rim % 2] = (0, 0, img.width, img.height)[rim]
-                points, behind = (np.vstack([points, p]), np.append(behind, behind[-1])) if side else (np.vstack([p, points]), np.append(behind[0], behind))
-        return points, behind
-    longer = {id(q): over_the_rim(q, behind, x["ends"]) for (q, behind), x in zip(laid, lines_)}
-    drawn = iter(laid)
-    cuts = [[([next(drawn) for _ in bits], ends) for bits, ends in strands] for strands in cuts]
-    best = [[piece for bits, _ in strands for piece, _ in bits] for strands in cuts]
     many = len(p["lines"])
     fine, twice = Image.new("RGBA", (img.width * 2, img.height * 2)), lambda *v: tuple(2 * e for e in v)
     d = ImageDraw.Draw(fine)
 
-    def stroke(points, colour, wide):
-        for a, b in zip(points, points[1:]):
-            d.line(twice(*a, *b), fill=colour, width=int(2 * wide))
-        for q in points:
-            d.ellipse(twice(*(q - wide / 2), *(q + wide / 2)), fill=colour)
-
-    def runs(points, behind):
-        """A line in stretches: what lies open, and the dashes of what is hidden."""
-        far, edges = np.concatenate([[0], np.linalg.norm(np.diff(points, axis=0), axis=1).cumsum()]), [0, *(np.flatnonzero(np.diff(behind.astype(int))) + 1), len(points)]
-        for a, b in zip(edges, edges[1:]):
-            if not behind[a]:
-                yield points[a:min(b + 1, len(points))], False
-                continue
-            long = far[b - 1] - far[a]
-            count = max(1, round((long - GAP) / (DASH + GAP)))              # even a short stretch has a dash, or the end behind it would hang alone
-            for k in range(count):
-                middle = far[a] + long * (k + .5) / count
-                at = np.linspace(middle - min(DASH, .8 * long) / 2, middle + min(DASH, .8 * long) / 2, 8)
-                yield np.column_stack([np.interp(at, far, points[:, i]) for i in (0, 1)]), True
-
     marks, off = [], set()                                                  # off: the ends that lie outside the picture, where a line has its label where it leaves it
-    pale = lambda c, much: tuple(int(v + (w - v) * much) for v, w in zip(ImageColor.getrgb(c) if isinstance(c, str) else c, ma.BG))
-    for hides in (True, False):                                             # what lies open is drawn over what is hidden
-        for x, strands in sorted(zip(p["lines"], cuts), key=lambda e: -sum(len(q) for lot, _ in e[1] for q, _ in lot)):      # the shorter one passes over the longer
-            bits = [r for lot, _ in strands for q, _ in lot for r in runs(*longer[id(q)]) if r[1] == hides]
-            for wide, colour in ((WIRE + 4, pale(edge, .55)), (WIRE, pale(x["colour"], .15))) if hides else ((WIRE + 11, ma.BG), (WIRE + 5, edge), (WIRE, x["colour"])):
-                for q, _ in bits:
-                    stroke(q if wide <= WIRE + 5 or len(q) < 12 else q[4:-4], colour, wide)
-    for x, strands in zip(p["lines"], best):
-        for q in strands:
-            on.line([tuple(v) for v in q], fill=1, width=WIRE + 24)
-    for x, strands in zip(p["lines"], cuts):
-        for side in (0, 1):
-            tips = {tuple(bits[-1 if side else 0][0][-1 if side else 0]): ends[side] for bits, ends in strands if bits}
-            if not all(tips.values()):
-                off.add((x["title"], side))
-            if tips:
-                marks.append((x, side, list(tips)))
     under = Image.new("1", img.size)
-    for strands in best:
-        for q in strands:
-            ImageDraw.Draw(under).line([tuple(v) for v in q], fill=1, width=WIRE + 9)
     if any(colour for colour, *_ in p["wires"]):                            # as they lie: drawn with the parts, and here laid over the picture
         layer = Image.open(OUT / (p["name"] + ".png.wires.png"))
         img.paste(layer, (0, 0), layer)
@@ -502,18 +393,9 @@ def over(picture, p, cam):
     disc = lambda to, c, r, **how: to.ellipse(twice(c[0] - r, c[1] - r, c[0] + r, c[1] + r), **how)
     for x, side, tips in marks:
         for t in [] if (x["title"], side) in off else tips:
-            if p["wires"]:
-                disc(d, t, 6, fill=edge)
-                block.ellipse((t[0] - 8, t[1] - 8, t[0] + 8, t[1] + 8), fill=1)
-                continue
-            disc(d, t, 13, fill=edge)
-            disc(d, t, 11, fill=ma.BG if side else x["colour"])
-            if side:
-                disc(d, t, 11, outline=x["colour"], width=10)
-            if x["ends"][side]["state"].startswith("through"):
-                disc(d, t, 4, fill=edge)
-            on.ellipse((t[0] - AROUND, t[1] - AROUND, t[0] + AROUND, t[1] + AROUND), fill=1)
-            block.ellipse((t[0] - 17, t[1] - 17, t[0] + 17, t[1] + 17), fill=1)
+            disc(d, t, 6, fill=edge)
+            block.ellipse((t[0] - 8, t[1] - 8, t[0] + 8, t[1] + 8), fill=1)
+
     def wrap(t, n):
         for whole in ("comes later", "connected later", "5 V", "the joint", "base joint", "shoulder joint", "elbow joint"):         # not parted at the end of a row
             t = t.replace(whole, whole.replace(" ", "\u00a0"))
@@ -542,13 +424,9 @@ def over(picture, p, cam):
         rows, through, row = [], str(key[0]).startswith("through"), str(key[0]).startswith(("through", "rim"))
         lie = sorted([(t, x, side) for x, side, tips in group for t in tips], key=lambda e: e[0]) if row else []
         single = len(lie or group) == 1
-        if len(lie) > 1 and p["wires"]:                                     # a round bundle: no order to name them in
+        if len(lie) > 1:                                     # a round bundle: no order to name them in
             lie = list({x["title"]: (t, x, side) for t, x, side in lie}.values())
             rows.append((heading(key) + ":" if through else "On from here:", True, None, True))
-        elif len(lie) > 1:                                                  # named in the order in which they lie side by side, a pair's two wires each by itself
-            flat = np.ptp([t[0] for t, *_ in lie]) > np.ptp([t[1] for t, *_ in lie])
-            lie.sort(key=lambda e: e[0][0 if flat else 1])
-            rows.append((", ".join(([heading(key)] if through else []) + ["left to right" if flat else "top to bottom"]) + ":", True, None, True))
         elif not single:
             rows.append((key[0] + ":", True, None, True))
         said = set()
@@ -677,7 +555,7 @@ def told(p):
     held = [x for x in p["lines"] if x.get("held")]
     for where in dict.fromkeys(x["held"] for x in held):
         these = [x for x in held if x["held"] == where]
-        out += [""] * bool(out) + [f"{where if len(held) == len(p['lines']) else 'Held here with the rest'}, {len(these)} cables:", "", *(f"{f'{k}.' if where in p['step'].get('groove', {}) and harness.as_laid(p['number']) else '-'} **{x['title']}**{', with it ' + ' and '.join(x['names'][1:]) if x['title'] == x['names'][0] and x['names'][1:] else ''}, {harness.harness()[x['names'][0]]['signal']}, {harness.harness()[x['names'][0]]['drawn']}" for k, x in enumerate(these, 1))]
+        out += [""] * bool(out) + [f"{where if len(held) == len(p['lines']) else 'Held here with the rest'}, {len(these)} cables:", "", *(f"{f'{k}.' if where in p['step'].get('groove', {}) else '-'} **{x['title']}**{', with it ' + ' and '.join(x['names'][1:]) if x['title'] == x['names'][0] and x['names'][1:] else ''}, {harness.harness()[x['names'][0]]['signal']}, {harness.harness()[x['names'][0]]['drawn']}" for k, x in enumerate(these, 1))]
     for x in p["lines"]:
         if x["laid"] and not x.get("held"):
             c = harness.harness()[x["names"][0]]
@@ -984,25 +862,22 @@ def draw_pictures():
     """Every picture into docs/manual, with its labels. A picture is drawn again when a shape, its view or the way of drawing has changed, its labels when their text, the cables' ways or this file's way of drawing has."""
     import manual_annotate
     import manual_draw
-    import manual_wires
     OUT.mkdir(parents=True, exist_ok=True)
     DOCS.mkdir(parents=True, exist_ok=True)
-    how = hashlib.md5(b"".join(open(m.__file__, "rb").read() for m in (manual_annotate, manual_draw, manual_wires)) + "".join(inspect.getsource(f) for f in (over, wire_lines, clear_place, free_place, labels, heading)).encode()).hexdigest()
+    how = hashlib.md5(b"".join(open(m.__file__, "rb").read() for m in (manual_annotate, manual_draw)) + "".join(inspect.getsource(f) for f in (over, clear_place, free_place, labels, heading)).encode()).hexdigest()
     drawn_how = open(manual_draw.__file__, encoding="utf-8").read()
     ready, again, camera_of = OUT / "ready.png", [], lambda p: json.loads((OUT / (p["name"] + ".png.json")).read_text(encoding="utf-8"))
     for p in pictures():
         cam, plain, done, same = camera(p), OUT / (p["name"] + ".png"), OUT / (p["name"] + "-labelled.png"), OUT / (p["name"] + ".txt")
-        wires = [(x["title"], x["colour"], x["laid"], [(steady(q, .1), list(map(bool, w))) for q, w in x["strands"]], [(e["said"], e["at"], e["state"], e["now"]) for e in x["ends"]]) for x in p["lines"]]
+        wires = [(x["title"], x["colour"], x["laid"], [steady(q, .1) for q in x["strands"]], [(e["said"], e["at"], e["state"], e["now"]) for e in x["ends"]]) for x in p["lines"]]
         tells = [hashlib.md5((drawn_how + seen(p["name"])).encode()).hexdigest(), hashlib.md5((how + repr((wires, [(n, order.tight(n)) for n in p["screws"]], p["step"].get("turned"), p["step"].get("label")))).encode()).hexdigest()]
         was = same.read_text(encoding="utf-8").split() if same.is_file() else []
-        if not plain.is_file() or was[:1] != tells[:1] or p["lines"] and not plain.with_name(plain.name + ".npz").is_file():
+        if not plain.is_file() or was[:1] != tells[:1]:
             manual_draw.draw(p, cam, SIZE, plain)
             same.write_text(tells[0], encoding="utf-8")                      # its labels are still to come
             was = []
         if not done.is_file() or was != tells:
             again.append((p, cam, plain, done, same, tells))
-    if wired := [wire_lines(p, camera_of(p))[1] for p, *_ in again if p["lines"]]:
-        laid_out(*wired)
     for p, cam, plain, done, same, tells in again:
         view = dict(name=p["name"], camera=cam, labels=labels(p, plain))
         p["labels"] = view["labels"]
@@ -1018,7 +893,7 @@ def draw_pictures():
     plug_picture(ready)
     keep(ready, DOCS / "plug-pins.png")
     for p in records():
-        if "strand" in p["step"] and harness.as_laid(p["number"]):
+        if "strand" in p["step"]:
             strand_picture(p, ready)
             keep(ready, DOCS / strand_name(p))
 
@@ -1035,8 +910,6 @@ def texts():
     whole = next(p for p in reversed(pictures()) if p["page"] == titles[1])
     out["README.md"] = ["# OpenMechArm assembly manual", "", f"<!-- written by CAD/manual.py from arm/order.toml: change it there. Its picture is of the model {mark([whole])} -->", "",
                         f"![The base with its joint]({whole['name']}.png)", "",
-                        *([f"**Being redrawn: every step that lays, holds or plugs a wire,** and the page [Cables](cables.md). These are steps {ranges(redrawn())}.", "", f"{order._order()['redrawn']['say']}.", "",
-                            *([f"Done: {' and '.join(f'[{t}]({file(t)})' for t in titles if t in done)}.", ""] if (done := order._order()["redrawn"].get("done")) else [])] if redrawn() else []),
                         *(f"{q}\n" for q in FRONT),
                         *table(["Page", "Steps"], [(f"[{t}]({file(t)})", f"{each[t][0]['number']} to {each[t][-1]['number']}") for t in titles]),
                         "- [Cables](cables.md): how each is made and measured, before the arm is begun", "- [Rules](rules.md): what holds at every step", "",
@@ -1108,10 +981,6 @@ FRONT = ["In the pictures, blue is what a step adds, drawn apart along the way i
          "**Sides:** the arm looks to the front in its zero pose, stretched out forward. Left and right are the arm's own. The right is also called the open side, the left the upper arm's side. On the base plate the front edge is the one with two smooth 4 mm holes beside it.",
          "**The steps have one numbering** through all pages. Each step's screws lie ready in a bag with its number. Read a step to its end before you begin it, and first of all [the rules](rules.md).",
          "**Cables:** each kind of signal has its colour, in the pictures and, where it can be bought, on the wire."]
-WIRES = ("In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. The lines are a map, not a measure: they show between which places a cable runs and round which side, side by side where they lie in one bundle, not in which order. Where a line is dashed, the cable is hidden there, behind or inside what is drawn. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "
-         "\"Comes later\" stands at what a later step fits, \"connected later\" at what is there already: until then the cable's end waits.")
-
-
 STRAND = ("What goes through one joint together is drawn here laid out flat, at one scale, each wire as thick as it is beside the others. Those with a length to cut are made for this page, the others came with an earlier one. Mark each with a strip of tape where its ties will sit: that shows later whether it lies as it should. What the bar of a hold does not cover goes by that hold. The distances are along the wire from its finished end, to the nearest 5 mm. "
           "What a length to cut has over them goes into its two ends and its twist. No tie goes on here: a strand tied together cannot twist in the joint.")
 
@@ -1177,8 +1046,8 @@ def chapter(title, steps):
         out += ["## Cables", "", *table(["Cable", "Signal", "From", "To", "Cut to"],
                 [(f"[{k['name']}](cables.md#{k['at']})", k["signal"], *(said + (f" ({at})" if at else "") for said, at in k["said"]), f"{k['mm']} mm" if k["mm"] else m[1] if (m := re.search(r"cut to ([\d.]+ m)", k.get("is", ""))) else "as its entry says" if k["name"] in order._order()["made"] else "bought as it is" if re.search(r"\bown\b", k.get("is", "")) else "measured in place") for k in own])]
     if any(p["lines"] for p in steps):
-        out += [LIE if harness.as_laid(steps[0]["number"]) else WIRES, "", "![What the colours mean](wire-colours.png)", ""]
-    if strands := [p for p in steps if "strand" in p["step"] and harness.as_laid(p["number"])]:
+        out += [LIE, "", "![What the colours mean](wire-colours.png)", ""]
+    if strands := [p for p in steps if "strand" in p["step"]]:
         out += [STRAND, ""]
         for p in strands:
             out += [f"![The strand through {p['step']['strand']['through']}, laid out flat]({strand_name(p)})", "", f"*The strand through {p['step']['strand']['through']}: all of it is in at step {p['number']}.*", ""]
@@ -1207,8 +1076,6 @@ def chapter(title, steps):
         for what in step.get("bag", []):
             n, (size, long, _, many, _, how) = next((n, row) for n, rows in kits.items() for row in rows if what in (row[4], row[5]["of"]) and n < i)
             out += [f"**From bag {n}:** {many}x {size} x {long}: {order.tight(how['of'])}.", ""]
-        if i in redrawn():
-            out += ["**Its wires are being redrawn:** see [the first page](README.md).", ""]
         if step.get("open"):
             out += [f"**Not there yet:** {order.words(step['open'])}.", ""]
         if step.get("mind"):
@@ -1232,27 +1099,6 @@ def quoted(at):
     here = lambda m: m[0] if re.match(r"\w+:", m[1]) else f"](../../{file}{m[1]})" if m[1].startswith("#") else f"](../../{(solids.REPO / file).parent.joinpath(m[1].partition('#')[0]).resolve().relative_to(solids.REPO).as_posix()}{''.join(m[1].partition('#')[1:])})"
     text = re.sub(r"\]\(([^)\s]+)\)", here, "\n".join(lines_[first + 1:last]).strip())
     return [f"#### {lines_[first].lstrip('# ')}", "", *text.splitlines(), "", f"*This section stands in [{file}](../../{at}).*", ""]
-
-
-@lru_cache
-def redrawn():
-    """The steps that lay, hold or plug a wire, as long as arm/order.toml says that these are being redrawn."""
-    its = order._order().get("redrawn")
-    if not its:
-        return []
-    for begins in its["too"]:
-        order.words("{step: " + begins + "}")         # stops at a beginning that no step has
-    wires = lambda s: bool({"cables", "plugs", "holds"} & {k for k, v in s.items() if v}) or "BRD-TIE" in s.get("uses", {}) or any(a.startswith("wires") for a in s.get("adds", []))
-    return [p["number"] for p in records() if not harness.as_laid(p["number"]) and (wires(p["step"]) or p["step"]["do"].startswith(tuple(its["too"])))]
-
-
-def ranges(numbers):
-    """1, 2, 3, 5 as "1 to 3 and 5"."""
-    runs = []
-    for n in numbers:
-        runs[-1:] = [[*runs[-1], n]] if runs and runs[-1][-1] == n - 1 else [*runs[-1:], [n]]
-    said = [f"{r[0]} to {r[-1]}" if len(r) > 2 else " and ".join(map(str, r)) if len(runs) == 1 else ", ".join(map(str, r)) for r in runs]
-    return " and ".join([", ".join(said[:-1]), said[-1]] if len(said) > 1 else said)
 
 
 def still_open():

@@ -309,7 +309,6 @@ def route(name):
 # ---------------------------------------------------------------- what a step lays and plugs in
 
 @lru_cache
-@lru_cache
 def laid():
     """The cables as they lie (Hardware/cables/laid.json): {cable: [(a wire's thickness, [(link, its line there)] from the first end to the second)]}. A twisted pair or four is one round."""
     sys.path.append(str(solids.REPO / "Hardware" / "cables"))
@@ -472,14 +471,14 @@ def history():
 
 
 def lines(number):
-    """The cables of a step as its picture and its text show them: [dict(names, title, colour, laid: whether this step lays it, or only plugs it in, strands: [(points, which of them lie in a bundle)],
+    """The cables of a step as its picture and its text show them: [dict(names, title, colour, laid: whether this step lays it, or only plugs it in, strands: [the points of each wire as it lies],
     ends: [dict(said, at, points, state)])]. The state of an end: "here", "later" (its thing comes in a later step), "waits" (its thing is there, a later step plugs it), "through J2" (it goes on to another link)."""
     (all_, _, there), step, out = history(), order.steps()[number - 1], []
     links = linked()[number - 1]
     entries = [(tuple(e) if isinstance(e, list) else (e,), True) for e in step.get("cables", [])]
     lie = step.get("holds", {})                                             # laid before, and gripped here: {cable or cables: in which hold}
     held = {tuple(e) if isinstance(e, list) else (e,): where for where, those in (lie if isinstance(lie, dict) else {"In this hold": lie}).items() for e in those}
-    for where, (hold, open_) in step.get("groove", {}).items() if as_laid(number) else ():
+    for where, (hold, open_) in step.get("groove", {}).items():
         its = in_order([e for e, w in held.items() if w == where], hold, open_)[0]
         held = {e: w for e, w in held.items() if w != where} | dict.fromkeys(its, where)
     held = {e: w for title_ in (lie if isinstance(lie, dict) else ["In this hold"]) for e, w in held.items() if w == title_}
@@ -492,21 +491,11 @@ def lines(number):
             entries.append((pairs().get(n, (n,)), False))
     for names, laid in entries:
         c, strands, ends = harness()[names[0]], [], [[], []]
-        wires = shown(names, number) if as_laid(number) else None
-        for _, line, on in wires or []:
-            strands.append((line, [False] * len(line)))
+        wires = shown(names, number)
+        for _, line, on in wires:
+            strands.append(line)
             for side in (0, 1):
                 ends[side].append((line[-side], on[side]))
-        for way in route(names[0]) if wires is None else []:
-            inside = [k for k, (_, on, _) in enumerate(way) if on in links]
-            if not inside:
-                continue
-            cut = way[inside[0]:inside[-1] + 1]
-            strands.append((np.array([p for p, *_ in cut]), [many for *_, many in cut]))
-            for side, k, by in ((0, inside[0], -1), (1, inside[-1], 1)):
-                whole = 0 <= k + by < len(way)
-                joint = max(way[k][1], way[k + by][1], key=LINKS.index) if whole else None
-                ends[side].append((cut[0 if side == 0 else -1][0], joint))
         told = []
         for side in (0, 1):
             said, at = words(names, side)
@@ -517,15 +506,6 @@ def lines(number):
             told.append(dict(said=said, at=at, points=[p for p, _ in ends[side]], state=state, now=when == number - 1, thing=c["ends"][side]))
         out.append(dict(names=names, title=title(names), colour=SHADE[c["drawn"]], laid=laid, held=held.get(names), strands=strands, ends=told, wires=wires))
     return out
-
-
-@lru_cache
-def as_laid(number):
-    """Whether a step is written and drawn from the cables as they lie: its page stands among those of [redrawn] in arm/order.toml that are done, or nothing is being redrawn any more."""
-    its, page = order._order().get("redrawn"), None
-    for s in order.steps()[:number]:
-        page = s.get("page", page)
-    return not its or page in its.get("done", [])
 
 
 @lru_cache

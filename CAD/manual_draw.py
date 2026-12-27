@@ -271,7 +271,6 @@ def draw(p, view, size, to):
 
     bare, above = shot("face")
     image = np.minimum(shot("face", "laid", "ink")[0], shot("face", "laid", "grey", "laid ink")[0])     # apart, or a grey line covers the black one it runs beside
-    np.savez_compressed(to.with_name(to.name + ".npz"), above=above[::2 * OVER, ::2 * OVER])
     from PIL import Image
     Image.fromarray(image).reduce(OVER).save(to)
     if any(colour for colour, *_ in p["wires"]):

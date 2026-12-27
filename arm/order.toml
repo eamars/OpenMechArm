@@ -210,11 +210,6 @@
 "CTL-PROBE" = "for whoever writes the boards' programs"
 "WIR-CLIP-BENCH" = "it holds the arm's wires under the bench: its step comes when the cables are drawn as they lie"
 
-[redrawn]     # as long as this stands here, the manual says at its start which steps lay, hold or plug a wire, and at each of them that its wires are not final. It finds them by their cables, plugs, holds, wires and cable ties. `done`: the pages whose steps are written and drawn from the cables as they lie (Hardware/cables)
-say = "They are being written and drawn again, page by page, from the cables as they lie in the model. Until its page is done, nothing a step says or shows of a wire, or of what holds one, is final. Its other parts and its screws are as the arm is now"
-too = ["Two small printed clamps, one on each side of the control board's place", "The camera's plug goes onto its four wires", "Each camera first alone on the bench", "The two printed camera posts", "Four lights into the front piece", "Four lights and the fan", "Four lights into the body", "Four lights into the deep shell", "The arm to its zero pose, stretched", "The body with its lights", "The deep shell with its lights", "The elbow back to 0°"]     # steps that have none of those and handle a wire too
-done = ["Before the arm", "The base", "The shoulder and the upper arm", "The elbow and the forearm", "The wrist", "The wrist on the forearm, and the forearm's wires", "The upper arm's wires", "The first power", "The cameras", "The gripper", "Tools, their holders and the mast"]
-
 [plugs]     # small plugs that belong to no cable: how each is made, after the cables on their page
 "Plug that ends a CAN line" = ["Two are made: for J6 and for J3", "The resistor of 120 Ω and the fuse of 0.125 A are soldered one behind the other, end to end, so that what flows through one flows through the other", "A piece of wire, 28 AWG, 40 mm, onto each free end; one shrink sleeve over all of it", "A contact on each wire, then into a 3-pin GH housing: pins 1 and 2, whichever way round. Pin 3 stays empty", "The meter from pin 1 to pin 2 shows 120 Ω"]
 "Test plug for a joint" = ["Two are made, for the first tests with a real joint", "Four pieces of 28 AWG wire, 100 mm each: a contact on one end of each, the other end bared for 5 mm", "Into a 4-pin GH housing, and the bare ends marked 1 to 4 by their pins", "The bare ends are taped apart whenever the plug sits in a joint"]
@@ -1006,46 +1001,81 @@ tools = ["BLD-IRON", "BLD-KEYS"]
 mind = ["Before it is hidden"]
 [[step]]
 apart = "front piece of the base's skin"
-do = "Four lights into the front piece of the base's skin. It lies on its top, as it was printed; its closed side is the front. A light is a small board with two lights on it. Each goes in from inside, the two lights in the two round holes of the wall, one long edge along the ledge beside it, which keeps it from turning, and one M3 x 6 through its middle into the plastic. Which way round matters for its cables: the end that has 'in' printed beside it lies where the picture says so. Then the cables, ready-made with the same plug at both ends, from light to light in the order of their numbers, always from 'out' of one to 'in' of the next. A fourth goes into 'in' of light 1; its other end hangs out of the piece until the piece goes onto the arm. A cable tie through each eye in the wall that a cable passes, seven here, the other three eyes stay empty: only until it holds, as thin wires are easily crushed. The place for a fan, on the left between the two, stays empty"
-adds = ["skin, base, front", "light 1, base*", "light 2, base*", "light 3, base*", "light 4, base*", "wires, lights, base*"]
-cables = ["lights, base, to the first", "lights, base, 1 to 2", "lights, base, 2 to 3", "lights, base, 3 to 4"]
-uses = { "BRD-TIE" = 7 }
-way = { "light 1, base*" = [[0, -14.7, -2.9], [0, 0, -45]], "light 2, base*" = [[0, -15, -0.7], [0, 0, -75]], "light 3, base*" = [[0, 15, -0.7], [0, 0, -75]], "light 4, base*" = [[0, 14.7, -2.9], [0, 0, -45]] }      # first straight off the wall, along its ledge
+do = "Four lights into the front piece of the base's skin. It lies on its top, as it was printed; its closed side is the front. A light is a small board with two lights on it. Each goes in from inside, the two lights in the two round holes of the wall, one long edge along the ledge beside it, which keeps it from turning, and one M3 x 6 through its middle into the plastic. Which way round matters for its cables: the end that has 'in' printed beside it lies where the picture says so. The place for a fan, on the left between the two, stays empty"
+adds = ["skin, base, front", "light 1, base*", "light 2, base*", "light 3, base*", "light 4, base*"]
 label = { "light 1, base, room for its plug in" = "light 1, its end marked 'in'", "light 2, base, room for its plug in" = "light 2, its end marked 'in'", "light 3, base, room for its plug in" = "light 3, its end marked 'in'", "light 4, base, room for its plug in" = "light 4, its end marked 'in'" }
+way = { "light 1, base*" = [[0, -14.7, -2.9], [0, 0, -45]], "light 2, base*" = [[0, -15, -0.7], [0, 0, -75]], "light 3, base*" = [[0, 15, -0.7], [0, 0, -75]], "light 4, base*" = [[0, 14.7, -2.9], [0, 0, -45]] }      # first straight off the wall, along its ledge
 see = [-0.75, -0.6, -0.9]
 turned = "It lies on its top"
-open = "How long the four cables from a board to a light 1 have to be, so that they reach while the piece is still held beside the arm. And the wires of the shoulder's fan, which have no drawn way yet. Until both are settled this page is only for reading"
+
+[[step]]
+apart = "front piece of the base's skin"
+do = "The cables of the base's lights, ready-made with the same plug at both ends, from light to light in the order of their numbers, always from 'out' of one to 'in' of the next. A fourth goes into 'in' of light 1; its other end hangs out of the piece until the piece goes onto the arm. A cable tie through each eye in the wall that a cable passes, seven here, the other three eyes stay empty: only until it holds, as thin wires are easily crushed"
+links = ["bench"]
+adds = ["wires, lights, base*"]
+cables = ["lights, base, to the first", "lights, base, 1 to 2", "lights, base, 2 to 3", "lights, base, 3 to 4"]
+uses = { "BRD-TIE" = 7 }
+see = [-0.75, -0.6, -0.9]
+turned = "It lies on its top"
+
 [[step]]
 apart = "shell of the shoulder's skin"
-do = "Four lights and the fan into the shell of the shoulder's skin. It lies on its back, the wall with the four slots in it, its open side up. The lights go in as those of the base. The ends marked 'in' lie where the picture says so. Their four cables as in the base's piece, two ties. The fan sits behind the four slots and blows away from them, onto the shoulder's motor: the air leaves a fan on the side that has its label. One M3 x 10 on either side of it, each with a wide washer, whose rim reaches over the fan's edge: only until it no longer moves"
-adds = ["skin, shoulder, body", "light 1, shoulder*", "light 2, shoulder*", "light 3, shoulder*", "light 4, shoulder*", "wires, lights, shoulder*", "fan, shoulder"]
-cables = ["lights, shoulder, to the first", "lights, shoulder, 1 to 2", "lights, shoulder, 2 to 3", "lights, shoulder, 3 to 4"]
+do = "Four lights and the fan into the shell of the shoulder's skin. It lies on its back, the wall with the four slots in it, its open side up. The lights go in as those of the base. The ends marked 'in' lie where the picture says so. The fan sits behind the four slots and blows away from them, onto the shoulder's motor: the air leaves a fan on the side that has its label. One M3 x 10 on either side of it, each with a wide washer, whose rim reaches over the fan's edge: only until it no longer moves"
+adds = ["skin, shoulder, body", "light 1, shoulder*", "light 2, shoulder*", "light 3, shoulder*", "light 4, shoulder*", "fan, shoulder"]
 way = { "light 1, shoulder*" = [[-12, 0, 0], [0, 80, 0]], "light 2, shoulder*" = [[-10.6, 0.7, -5.6], [0, 80, 0]], "light 3, shoulder*" = [[10.5, 1.1, -5.6], [0, 80, 0]], "light 4, shoulder*" = [[12, 0, 0], [0, 80, 0]], "fan, shoulder" = [0, 110, 0] }
 label = { "light 1, shoulder, room for its plug in" = "light 1, its end marked 'in'", "light 2, shoulder, room for its plug in" = "light 2, its end marked 'in'", "light 3, shoulder, room for its plug in" = "light 3, its end marked 'in'", "light 4, shoulder, room for its plug in" = "light 4, its end marked 'in'", "fan, shoulder" = "the fan" }
 see = [0.45, 1, 0.35]
-uses = { "WAS-M3-WIDE" = 2, "BRD-TIE" = 2 }
+uses = { "WAS-M3-WIDE" = 2 }
+
+[[step]]
+apart = "shell of the shoulder's skin"
+do = "The cables of the shoulder's lights, in the same way: the three from light to light, the one into 'in' of light 1, and two ties"
+links = ["J1"]
+adds = ["wires, lights, shoulder*"]
+cables = ["lights, shoulder, to the first", "lights, shoulder, 1 to 2", "lights, shoulder, 2 to 3", "lights, shoulder, 3 to 4"]
+uses = { "BRD-TIE" = 2 }
+see = [0.1, 1, 0.25]
+
 [[step]]
 apart = "body of the upper arm's skin"
-do = "Four lights into the body of the upper arm's skin, its largest white piece, open side up. Its end with the place for a fan is the elbow's; that place stays empty. The ends marked 'in' lie where the picture says so. Their four cables as in the base's piece, one tie"
-adds = ["skin, upper arm, body", "light 1, upper arm*", "light 2, upper arm*", "light 3, upper arm*", "light 4, upper arm*", "wires, lights, upper arm*"]
+do = "Four lights into the body of the upper arm's skin, its largest white piece, open side up. Its end with the place for a fan is the elbow's; that place stays empty. The ends marked 'in' lie where the picture says so."
+adds = ["skin, upper arm, body", "light 1, upper arm*", "light 2, upper arm*", "light 3, upper arm*", "light 4, upper arm*"]
+label = { "light 1, upper arm, room for its plug in" = "light 1, its end marked 'in'", "light 2, upper arm, room for its plug in" = "light 2, its end marked 'in'", "light 3, upper arm, room for its plug in" = "light 3, its end marked 'in'", "light 4, upper arm, room for its plug in" = "light 4, its end marked 'in'" }
+way = { "light 1, upper arm*" = [[-0.9, 0, -12], [0, -30, 0]], "light 2, upper arm*" = [[1.5, -8.3, -8.5], [0, -125, 0]], "light 3, upper arm*" = [[-0.8, -12, 0], [0, -110, 0]], "light 4, upper arm*" = [[-0.9, 0, 12], [0, -70, 0]] }
+see = [0.35, -1, 0.35]
+
+[[step]]
+apart = "body of the upper arm's skin"
+do = "The cables of the upper arm's lights, in the same way: the three from light to light, the one into 'in' of light 1, and one tie"
+links = ["J2"]
+adds = ["wires, lights, upper arm*"]
 cables = ["lights, upper arm, to the first", "lights, upper arm, 1 to 2", "lights, upper arm, 2 to 3", "lights, upper arm, 3 to 4"]
 uses = { "BRD-TIE" = 1 }
-way = { "light 1, upper arm*" = [[-0.9, 0, -12], [0, -30, 0]], "light 2, upper arm*" = [[1.5, -8.3, -8.5], [0, -125, 0]], "light 3, upper arm*" = [[-0.8, -12, 0], [0, -110, 0]], "light 4, upper arm*" = [[-0.9, 0, 12], [0, -70, 0]] }
-label = { "light 1, upper arm, room for its plug in" = "light 1, its end marked 'in'", "light 2, upper arm, room for its plug in" = "light 2, its end marked 'in'", "light 3, upper arm, room for its plug in" = "light 3, its end marked 'in'", "light 4, upper arm, room for its plug in" = "light 4, its end marked 'in'" }
-see = [0.35, -1, 0.35]
+see = [0.1, -1, 0.3]
+
 [[step]]
 apart = "deep shell of the forearm's skin"
-do = "Four lights into the deep shell of the forearm's skin, open side up. Its wide end is the elbow's. The ends marked 'in' lie where the picture says so. Their four cables as in the base's piece, four ties. The place for a fan stays empty"
-adds = ["skin, forearm, back", "light 1, forearm*", "light 2, forearm*", "light 3, forearm*", "light 4, forearm*", "wires, lights, forearm*"]
+do = "Four lights into the deep shell of the forearm's skin, open side up. Its wide end is the elbow's. The ends marked 'in' lie where the picture says so. The place for a fan stays empty"
+adds = ["skin, forearm, back", "light 1, forearm*", "light 2, forearm*", "light 3, forearm*", "light 4, forearm*"]
+label = { "light 1, forearm, room for its plug in" = "light 1, its end marked 'in'", "light 2, forearm, room for its plug in" = "light 2, its end marked 'in'", "light 3, forearm, room for its plug in" = "light 3, its end marked 'in'", "light 4, forearm, room for its plug in" = "light 4, its end marked 'in'" }
+way = { "light *" = [0, 80, 0] }
+see = [0.35, 1, 0.45]
+
+[[step]]
+apart = "deep shell of the forearm's skin"
+do = "The cables of the forearm's lights, in the same way: the three from light to light, the one into 'in' of light 1, and four ties"
+links = ["J3"]
+adds = ["wires, lights, forearm*"]
 cables = ["lights, forearm, to the first", "lights, forearm, 1 to 2", "lights, forearm, 2 to 3", "lights, forearm, 3 to 4"]
 uses = { "BRD-TIE" = 4 }
-way = { "light *" = [0, 80, 0] }
-label = { "light 1, forearm, room for its plug in" = "light 1, its end marked 'in'", "light 2, forearm, room for its plug in" = "light 2, its end marked 'in'", "light 3, forearm, room for its plug in" = "light 3, its end marked 'in'", "light 4, forearm, room for its plug in" = "light 4, its end marked 'in'" }
-see = [0.35, 1, 0.45]
+see = [0.1, 1, 0.35]
+
 [[step]]
 takes = ["shell of the shoulder's skin"]
 plugs = ["T board at J2: J3"]
 do = "The arm to its zero pose, stretched out level, by the buttons of its page, as in {step: Each joint slowly from limit to limit}. Then the stop button, and the joints' lights go out: the arm stands on its brakes. It is the same before each step of this page, and nobody has a hand at the arm while it has its power. Whoever holds a piece with lights beside the arm first plugs its lights in, here, the shell held some 70 mm above its place, into the socket \"LEDs\" of the shoulder's T board. If the piece ever comes off again, this plug is pulled first; the one at light 1 stays in. The shell of the shoulder comes from above, its wall with the slots to the right, 9 mm further to the right than its place; 40 mm above its place it goes those 9 mm to the left, and then down. As the fan passes J2's thin wires, a finger holds them in. Three M3 x 10 from the right, through the wall's holes and some 90 mm deep, into the shoulder bracket"
+near = ["skin, shoulder, body"]
+links = ["J1"]
 adds = []
 way = { "shell of the shoulder's skin" = [[0, 0, 40], [0, -9, 0], [0, 0, 80]] }
 bag = ["skin, shoulder, body"]
@@ -1053,6 +1083,7 @@ aside = ["wires, on from J2's second plugs"]           # a finger holds them in
 see = [-0.6, -1, 0.5]
 [[step]]
 do = "The upper arm, from outside. First the white band, whose two halves meet in a fine joint, then the dark frame over it, also in two halves: each bridges the band's joint or the other's. Three M3 x 10 through each half of the frame into the bar, then ten more through the frame into the band. The frame passes beside the elbow's T board without touching it; J3's thin tap wire is held aside meanwhile"
+links = ["J2"]
 adds = ["skin, upper arm, band, shoulder end", "skin, upper arm, band, elbow end", "skin, upper arm, frame, shoulder end", "skin, upper arm, frame, elbow end"]
 way = { "skin, upper arm, band*" = [0, 40, 0], "skin, upper arm, frame*" = [0, 100, 0] }
 aside = ["wires, tap to J3"]           # held aside, as the step says
@@ -1066,12 +1097,14 @@ see = [0.4, 1, 0.45]
 takes = ["body of the upper arm's skin"]
 plugs = ["T board at J3: J3"]
 do = "The body with its lights between the two, from outside, its lights plugged in first, into the socket \"LEDs\" of the elbow's T board. Four M3 x 10 into the dark frame, two from above and two from below"
+near = ["skin, upper arm, body"]
 adds = []
 way = { "body of the upper arm's skin" = [0, 80, 0] }
 bag = ["skin, upper arm, body"]
 see = [0.4, 1, 0.45]
 [[step]]
 do = "The wrist's first half. The body from the right, over J5, two M3 x 10 into wrist bracket 1, beside the motor: past it with the long key, and only while the cap is off. Then the dark ring and on it the cap: four M3 x 10 through both into the body's corners. J5's power wire, which goes on to J6, is held in with a finger as the body's rear edge passes it; it then lies in the room that body and cap leave for it"
+links = ["J4"]
 adds = ["skin, wrist 1, body", "skin, wrist 1, seam", "skin, wrist 1, cap"]
 way = { "skin, wrist 1, body" = [0, -70, 0], "skin, wrist 1, seam" = [0, -100, 0], "skin, wrist 1, cap" = [0, -125, 0] }
 aside = ["wires, power on from J5"]           # a finger holds it in
@@ -1083,6 +1116,7 @@ way = { "skin, wrist 2, shell" = [0, 70, 0] }
 see = [0.6, 1, 0.45]
 [[step]]
 do = "The elbow to 30° on the page, and the power off again: stretched out, the upper arm's end stands where the rim of the next step has to pass. The forearm's dark frame, two halves: the upper one from above, round the wrist camera's plug and outside its thin wires, two M3 x 10 into the forearm; the lower one from below, over the earth wire, one M3 x 10. That one screw does not keep it from turning a little until the next step ties the two halves together. The pictures of these three steps show the elbow stretched out"
+links = ["J3"]
 adds = ["skin, forearm, frame, upper", "skin, forearm, frame, lower"]
 way = { "skin, forearm, frame, upper" = [0, 0, 60], "skin, forearm, frame, lower" = [0, 0, -60] }
 pose = { J3 = 30 }
@@ -1098,6 +1132,7 @@ see = [-0.35, 1, 0.55]
 takes = ["deep shell of the forearm's skin"]
 plugs = ["forearm board: J13"]
 do = "The deep shell with its lights, from the other side, over the forearm board, its lights plugged in first, into the board's socket \"lights\". Four M3 x 10 from outside, down the long holes: two into the frame, two into the rim"
+near = ["skin, forearm, back"]
 adds = []
 way = { "deep shell of the forearm's skin" = [0, -90, 0] }
 pose = { J3 = 30 }
@@ -1107,6 +1142,8 @@ see = [-0.4, -1, 0.45]
 takes = ["front piece of the base's skin"]
 plugs = ["T board at J1: J3"]
 do = "The elbow back to 0°, the base joint to -135°, and the power off again: only there is nothing above the base's skin that its two pieces meet. The front piece from the front, its lights plugged in first, into the socket \"LEDs\" of the base's T board. Its four feet go just above the base plate until the hole in its top lies round the base joint. Four M3 x 10 from above into the base plate, two in front and one on either side. The pictures of this step and the next show the arm in its zero pose, as if it were not in the way"
+near = ["skin, base, front"]
+links = ["bench"]
 adds = []
 way = { "front piece of the base's skin" = [90, 0, 0] }
 pose = { J1 = -135 }
