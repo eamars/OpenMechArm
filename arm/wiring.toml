@@ -150,6 +150,7 @@ returns = ["control side's return"]
 # ---- plugs: amps per pin
 [plug]
 "XT30" = 15.0               # joints' power
+"XT60" = 20.0               # in the power box, before the trunk: 30 A by its maker (Amass), 20 with wires of 16 AWG as here
 "tool contacts, two side by side" = 12.0     # two spring pins for one wire. Such pins are listed at 9 A each (Mill-Max); not counted twice, as two never share evenly
 "GH 1.25" = 1.0             # CAN, safety line (JST)
 "ZH 1.5" = 1.0              # the cameras' own socket: S4B-ZR, four pins (JST)
@@ -202,7 +203,7 @@ steady = 5.6                # holding still, and a tool at 200 W
 peak = { bench = 8.7, J1 = 8.2, J2 = 5.9, J3 = 5.2 }        # simulated, a second or less (docs/electrics.md)
 boards = { J1 = "T board, base, room for its lugs", J2 = "T board, shoulder, room for its lugs", J3 = "T board, elbow, room for its lugs" }
 returns = "48 V return"
-plugs = ["lever terminal", "ring lug M3", "ring lug M4"]
+plugs = ["XT60", "lever terminal", "ring lug M3", "ring lug M4"]
 [[line]]
 name = "taps to J1, J2, J3"
 kind = "16 AWG soft"

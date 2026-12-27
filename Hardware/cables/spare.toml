@@ -35,14 +35,10 @@
     { of = 1, end = "T board at J3", mm = 30, at = [237.8, 101.1, 186.0], out = [-0.74, -0.5, -0.45], legs = 24.0, was = 170 },
 ]
 "48 V, to J5" = [
+    { of = 1, end = "J5", mm = 30, at = [506.8, -122.5, 187.4], out = [0.31, 0.35, 0.88], legs = 18.4, was = 157 },
+    { of = 0, end = "J5", mm = 30, at = [510.4, -99.8, 187.0], out = [0.57, 0.14, -0.81], legs = 18.4, was = 158 },
     { of = 0, end = "forearm board", mm = 30, at = [354.3, -16.8, 187.8], out = [-0.19, -0.7, -0.69], legs = 18.4, was = 141 },
-    { of = 0, end = "J5", mm = 30, at = [529.6, -143.7, 198.1], out = [-0.1, -0.04, -0.99], legs = 18.4, was = 163 },
     { of = 1, end = "forearm board", mm = 30, at = [350.5, -16.1, 193.3], out = [0.84, -0.31, 0.44], legs = 18.4, was = 129 },
-    { of = 1, end = "J5", mm = 30, at = [511.4, -135.2, 194.2], out = [-0.1, 0.74, 0.67], legs = 18.4, was = 158 },
-]
-"48 V, J5 to J6" = [
-    { of = 0, end = "J5", mm = 30, at = [515.7, -139.7, 186.0], out = [-0.75, 0.65, -0.13], legs = 18.4, was = 65 },
-    { of = 1, end = "J5", mm = 30, at = [522.0, -143.8, 202.3], out = [-0.19, 0.61, 0.77], legs = 18.4, was = 48 },
 ]
 "24 V, from the converter" = [
     { of = 0, end = "converter board", mm = 30, at = [350.0, -3.7, 151.3], out = [0.18, -0.95, 0.26], legs = 18.4, was = 121 },
@@ -236,6 +232,19 @@
 "base camera's trigger, upper arm's side" = [
     { of = 0, end = "control board", mm = 30, at = [-97.6, 71.7, 26.3], out = [-0.89, 0.08, -0.44], legs = 10.0, was = 298 },
     { of = 0, end = "base camera, upper arm's side", mm = 30, at = [8.7, 163.8, 73.7], out = [-0.93, 0.34, 0.14], legs = 10.0, was = 298 },
+]
+"Jetson's serial line" = [
+    { of = 0, end = "control board", mm = 30, at = [-109.7, 71.7, 26.0], out = [-0.99, -0.05, -0.14], legs = 10.0, was = 186 },
+]
+"control board's supply" = [
+    { of = 0, end = "control board", mm = 30, at = [-131.5, 71.7, 26.0], out = [-0.94, -0.0, 0.35], legs = 10.0, was = 355 },
+]
+"mast's camera's trigger" = [
+    { of = 0, end = "control board", mm = 30, at = [-97.8, 74.5, 26.0], out = [-0.3, 0.07, 0.95], legs = 10.0, was = 2419 },
+]
+"48 V, J5 to J6" = [
+    { of = 1, end = "J5", mm = 30, at = [510.1, -135.1, 192.9], out = [-0.26, 0.9, 0.34], legs = 18.4, was = 64 },
+    { of = 0, end = "J5", mm = 30, at = [508.0, -136.6, 189.9], out = [-0.47, 0.85, 0.22], legs = 18.4, was = 72 },
 ]
 
 [none]

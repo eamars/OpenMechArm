@@ -1045,7 +1045,7 @@ is = "the camera's own cable"
 name = "mast's camera's USB"
 ends = ["USB hub", "mast's camera"]
 wires = [["USB 3.1", "USB.1"], ["USB 3.2", "USB.2"], ["USB 3.3", "USB.3"], ["USB 3.4", "USB.4"]]
-is = "the camera's own cable, a longer one"
+is = "the camera's own cable, ordered with 3 m of it; the camera comes with 1"
 [[cable]]
 name = "UPS's USB"
 ends = ["USB hub", "UPS's isolator"]

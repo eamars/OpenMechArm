@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib, json, math, os, re, sys, time, tomllib
 from concurrent.futures import as_completed
 from functools import lru_cache
+from itertools import combinations
 from pathlib import Path
 import numpy as np
 REPO = next(p for p in Path(__file__).resolve().parents if (p / "arm" / "cables.toml").exists())
@@ -104,7 +105,13 @@ def ways(n):
     run = H.order._order().get("runs", {}).get(n)
     if isinstance(run, str) and "own wires" in c.get("is", "") and all(e in SHAPES for e in c["ends"]):        # a bought thing's own wires to a plug close by: the whole of what is drawn for them
         s = WIRES[run]; return [[(np.array(p, float), s["on"], False) for p in (SHAPES[c["ends"][0]]["at"], *s["points"], SHAPES[c["ends"][1]]["at"])]]
+    if bought(c) and "camera" not in n: s = WIRES[run]; return [[(np.array(p, float), s["on"], False) for p in (*s["points"], SHAPES[c["ends"][1]]["at"])]]         # to a plug on a module, which has no place of its own in the board's drawing
     return [to_the_camera([(np.array(p, float), on, many) for p, on, many in w], n, c["ends"][1]) for w in H.route(n)]
+
+
+def bought(c):
+    """Whether this cable is bought whole, in one jacket."""
+    return c.get("is", "").startswith(("the camera's own cable", "USB A to USB C"))
 
 
 def to_the_camera(way, n, end):
@@ -132,7 +139,7 @@ def ropes():
     for n, c in H.harness().items():
         if not (lie := ways(n)): continue
         line = LINES.get(c.get("line")); line = line if line and "kind" in line else None; count = line.get("count", 1) if line else len(c["wires"])
-        own = "lead" in n or n.startswith("base camera's USB")
+        own = "lead" in n or bought(c)
         kinds = ["USB"] if own else [line["kind"]] * count if line else ["18 AWG soft"] * 4 + ["28 AWG Teflon"] if n.startswith("24 V, from") else ["28 AWG Teflon" if any(k in c.get("is", "") for k in ("28 AWG Teflon", "JST SH", "own wires")) else "16 AWG soft"] * count
         where = [tuple(re.sub(r"\.\d+$", "", e) for e in w) for w in c["wires"]]; parts = list(dict.fromkeys(where))      # wires that part go each its own way: to two lugs, or a sensor and a fan out of one plug
         for i, way in enumerate(lie):
@@ -184,11 +191,35 @@ def begin(s):
         P = Q if side == 0 else Q[::-1]
     s["bows"], s["bare"] = [b for b in BOWS.get(s["cable"], []) if b.get("of", 0) == s["n"]], np.array(P)
     P = bowed_all(P, s["bows"]); s["ties"] = holds.ties(P, links, s["cable"], s["row"]); s["corners"] = np.array(P); s["drawn"] = s["corners"].round(1).tolist(); s["cut"] = H.harness()[s["cable"]]["mm"]
+    s["plugs"] = plug_ties(s)
     q = sampled(s["bare"], .5); s["first"] = [None, None]          # from each end, the tie that it comes to first: (its place, how far along the drawn way)
     for grip in ([near, far][k] for _, _, k, near, far in s["ties"]):
         i = int(np.linalg.norm(q - grip, axis=1).argmin()) * .5
         for side, along in ((0, i), (1, len(q) * .5 - i)):
             if along > 8 and (s["first"][side] is None or along < s["first"][side][1]): s["first"][side] = (grip, along)
+
+
+def plug_ties(s):
+    """[(which end, the tie's name, its outline)]: a joint's power plug has no latch, so a tie close behind it takes the wires' pull. The tie's name says for which of the joint's plugs it is."""
+    out = []
+    for side, end in enumerate(s["ends"]):
+        if not re.fullmatch(r"J\d", end) or not (socket := re.match(r"power (\d)", s["wires"][0][side])): continue
+        out += [(side, tie, SHAPES[tie]) for tie in (f"cable tie, {end}'s plug", f"cable tie, {end}'s two plugs", *([f"cable tie, {end}'s first plug"] if socket[1] == "1" else [])) if tie in SHAPES]
+    return out
+
+
+def beside(box, y):
+    """mm from each point to an outline."""
+    return np.linalg.norm(np.maximum(np.abs((y - np.array(box["at"])) @ np.array(box["axes"])) - np.array(box["size"]) / 2, 0), axis=1)
+
+
+def untied(s, y, u):
+    """The ties close behind its plugs that a wire does not pass: [(tie, mm beside it, mm of wire from the plug to there, where)]"""
+    out = []
+    for side, tie, box in s["plugs"]:
+        far = u[-1] - u if side else u; d = np.where(far < PLUG_TIE, beside(box, y), 1e3); k = int(d.argmin())
+        if d[k] > TIED: out.append((tie, float(d[k]), float(far[k]), y[k].tolist()))
+    return out
 
 
 def reaches(s, side, y, u):
@@ -252,7 +283,9 @@ def _common(a, b):
 def _keys():
     """The grid's points round every drawn way."""
     from scipy.ndimage import binary_dilation
-    P = np.vstack([sampled(s["corners"], 1.0) for s in ropes()]); low = np.floor(P.min(0) - ROUND - 2)
+    far = lambda s: any(e.startswith("mast's camera") for e in s["ends"])        # these two leave the arm for the mast: where no other cable goes, only the bench is beside them, and they are not measured
+    P, Q = (np.vstack([sampled(s["corners"], 1.0) for s in ropes() if far(s) == off] or [np.zeros((0, 3))]) for off in (False, True)); low = np.floor(P.min(0) - ROUND - 2)
+    P = np.vstack([P, Q[((Q > P.min(0) - ROUND) & (Q < P.max(0) + ROUND)).all(1)]]); low = np.floor(np.minimum(low, P.min(0) - 2))
     size = (np.ceil(P.max(0) + ROUND + 2) - low).astype(int) + 1
     coarse = np.zeros(size // 4 + 2, bool); c = ((P - low) // 4).astype(int); coarse[tuple(c.T)] = True; n = int(ROUND // 4)
     g = np.mgrid[-n:n+1, -n:n+1, -n:n+1]; coarse = binary_dilation(coarse, (g ** 2).sum(0) <= n * n + 1)
@@ -413,7 +446,8 @@ class Room:
         y0 = {d: x0[0, d] * (1 - v) + x0[1, d] * v for d in (0, 1)}
         gx = sum((c[1, b, d] - c[0, b, d]) * (v if b else 1 - v) * (w if d else 1 - w) for b in (0, 1) for d in (0, 1))
         gy = (x0[1, 0] - x0[0, 0]) * (1 - w) + (x0[1, 1] - x0[0, 1]) * w; gz = y0[1] - y0[0]
-        g = np.stack([gx, gy, gz], 1); return y0[0] * (1 - w) + y0[1] * w, g / np.maximum(np.linalg.norm(g, axis=1), 1e-6)[:, None]
+        g = np.stack([gx, gy, gz], 1); off = ((x < self.low - 1) | (x > self.low + GRID * np.array(f.shape))).any(1)         # beyond what is measured nothing is in the way
+        return np.where(off, FAR, y0[0] * (1 - w) + y0[1] * w), np.where(off[:, None], 0, g / np.maximum(np.linalg.norm(g, axis=1), 1e-6)[:, None])
 
 
 
@@ -472,6 +506,7 @@ REACH = 90.0                             # mm round a wrong place within which w
 HOLDS_GOOD = .7                         # the share of the length asked for a bow that has to be there when the wire is laid
 TOGETHER, APART, ENDS = 6.0, 1.6, 8.0    # how hard two cables in one sleeve are drawn to each other; mm that may be between them there, where no thick wire fits in; mm from a hold within which they come out of it
 STUBBY = 110.0                          # mm: a wire no longer than this, without a bow, stays where it lies right, and the others go round it
+TIED, PLUG_TIE = 2.0, 40.0               # mm that a wire may lie beside the tie that holds it behind its plug, as the tie pulls it in; mm of wire from the plug within which that has to be, before any bow
 SHARP = 1.15                             # times its least: a bend beside a plug that is tighter gets more wire, and no more than that
 TOUCHES = 14.0                          # mm from the middle of the bundle at a hold's edge, within which a wire is one of those that go through it
 MOVED = .3                              # mm by which a part beside a wire may differ from the one it was laid against
@@ -566,7 +601,11 @@ def lay(steps=900, seed=0, say=print, begun=None, longer=None, feed=.03, sharp=N
                 k = k[(np.linalg.norm(x[k] - T["p"][c], axis=1) + .3 * np.abs(s0[k] - now[r] * (c - a) / (z - a - 1))).argmin()]
                 m = np.arange(max(first[r], k - 2), min(last[r], k + 2) + 1); at[m] = np.clip(c + 3 * (m - k), a, z - 1); held_[m] = True; firmly[m] = how         # its neighbours beside it, not on it
                 if ends is not None and (r, c) in T["cuts"]: part_of[whole[whole < k] if T["cuts"][r, c] == 0 else whole[whole >= k]] = 3 * r + 1 + T["cuts"][r, c]
-            many_of = np.maximum(np.bincount(part_of[seg], minlength=3 * len(R)), 1)
+            many_of = np.maximum(np.bincount(part_of[seg], minlength=3 * len(R)), 1); tied = []
+            for s in R:                      # and through the tie close behind its plug, wherever in it: which points, and its outline
+                for side, _, box in s["plugs"]:
+                    k = np.arange(first[s["i"]], last[s["i"]] + 1); k = k[(s1 if side else s0)[k] < PLUG_TIE]; j = k[beside(box, x[k]).argmin()]
+                    tied.append((np.arange(max(j - 1, k[0]), min(j + 1, k[-1]) + 1), np.array(box["at"]), np.array(box["axes"]), np.array(box["size"]) / 2))
             pals = [(k[np.any([(at[k] >= a) & (at[k] <= b) for a, b in T["sleeve"][i]], axis=0)] if T["sleeve"][i] else k[:0], np.arange(first[j], last[j] + 1)) for p in mates() for i, j in (p, p[::-1]) for k in [np.arange(first[i], last[i] + 1)]]
             ok, half, across, through, layer, thick, e, line = (T[q][at] for q in ("ok", "half", "across", "through", "layer", "thick", "e", "p"))
             flat = np.isfinite(half) & ok; high = np.maximum(layer + .8 - rad, 0)
@@ -574,6 +613,7 @@ def lay(steps=900, seed=0, say=print, begun=None, longer=None, feed=.03, sharp=N
             loose = (held[rope, 0] < 0) & (s0 < 1) | (held[rope, 1] < 0) & (s1 < 1)
             pull = np.where(ok, PULL, PULL / 60) * np.where(held[rope].min(1) < 0, 1, np.clip((end - 12) / 28, .02, 1))
             pull[held_ & ~fixed] = firmly[held_ & ~fixed]; pull[loose] = 20.0
+            for k, *_ in tied: pull[k] = np.where(fixed[k], pull[k], KEPT)
             asks = many[:, 0] * wire; crowded = np.where(end < 30, np.minimum(many[:, 0], many[:, 1] * NEAR), many[:, 0]) * wire
             floor = many[:, 1] * FLOOR * wire; lies = T["straight"][at] & (end > 25); asks[lies] = floor[lies] = STRETCHED * wire[lies]
             least = np.where(lies | (new & (step == 0)), np.where(lies, asks, crowded), asks if least is None else np.minimum(least, asks))
@@ -614,6 +654,7 @@ def lay(steps=900, seed=0, say=print, begun=None, longer=None, feed=.03, sharp=N
         v = np.where(flat[:, None], layer_, round_); v = np.where(loose[:, None], ((line - x) * e).sum(1)[:, None] * e, v)
         into = line - x
         v[held_] = (into * np.maximum(1 - np.maximum(thick - rad, 0) / np.maximum(np.linalg.norm(into, axis=1), 1e-6), 0)[:, None])[held_]
+        for k, c, axes, half_ in tied: q = (x[k] - c) @ axes; q = np.clip(q, -half_, half_) - q; v[k] = q * (np.linalg.norm(q, axis=1) > .5 * TIED)[:, None] @ axes.T
         v *= np.minimum(1, 1.5 / np.maximum(np.linalg.norm(v, axis=1), 1e-6))[:, None]
         # its bends and its length: taut by a light, even draw, or as long as is wanted
         b = x[mid + 1] - 2 * x[mid] + x[mid - 1]; d = x[seg + 1] - x[seg]; h = np.linalg.norm(d, axis=1)
@@ -776,6 +817,7 @@ def wrong(lines, rows=None, cross=None):
         y, _, u = curve(line)
         for b, mm in spared(s, y, u):
             if mm < HOLDS_GOOD * b["mm"]: bad.append((f"{n}: has only {mm:.0f} mm to spare at {b['end']}, {b['mm']:g} are asked", (s["i"],), b["at"]))
+        for tie, off, long, at in untied(s, r["y"], curve(r["line"])[2]): bad.append((f"{n}: lies {off:.0f} mm beside the {tie}, {long:.0f} mm of wire behind the plug: it has no latch, and that tie holds it in", (s["i"],), at))
         for joint, hold, k, far, at in missed(s, r["y"]): bad.append((f"{n}: is not under {('the nearer', 'the farther')[k]} tie of the {hold}, beside {joint}" + (f", {far:.0f} mm off" if far < 90 else ""), (s["i"],), at))
     bad += [(f"{a} and {b}: {deep:.1f} mm in each other at {at}", pair, at) for deep, a, b, at, pair in cross if deep > WIRE]
     for i, j in mates():
@@ -808,9 +850,11 @@ def again(seed):
     for s in R:
         old, k = laid.get(s["cable"], dict(wires=[]))["wires"], mine[s["cable"]].index(s); q = sampled(s["corners"]); w = old[k] if len(old) == len(mine[s["cable"]]) else {}
         like = lambda way: abs(w.get("thick", 0) - s["d"]) < .01 and len(w.get("drawn", ())) == len(way) and np.abs(np.array(w["drawn"]) - way).max() < .15
-        if not (same := like(s["drawn"])) and like(s["bare"]): w["way"], same = np.array(bowed_all(curve(w["way"])[0], s["bows"])), True        # nothing new but its bows: they go into the wire as it lies
+        if not (same := like(s["drawn"])) and w:         # nothing new but some of its bows: they go into the wire as it lies
+            had = next((had for n in range(len(s["bows"])) for had in combinations(s["bows"], n) if like(bowed_all(s["bare"], had))), None)
+            if had is not None: w["way"], same = np.array(bowed_all(curve(w["way"])[0], [b for b in s["bows"] if b not in had])), True
         if same: q = np.array(w["way"]) if len(w["way"]) == len(q) else respaced(w["way"], len(q))
-        if same and missed(s, curve(w["way"])[0]): same = False          # one that goes past its hold does not find into it by being nudged
+        if same and (missed(s, curve(w["way"])[0]) or untied(s, *curve(w["way"])[::2])): same = False          # one that goes past its hold does not find into it by being nudged
         long = np.linalg.norm(np.diff(q, axis=0), axis=1).sum()
         if not same:            # what it had been given for its bends it gets again
             long = 1.03 * long + s["more"]

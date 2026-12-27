@@ -15,13 +15,13 @@ MM, LESS = 30.0, 20.0                   # mm more than the way it lies
 FREE = 120.0                            # mm from a plug within which its bow lies
 ROOM, AIR = .5, 1.6                     # mm to any part, and to the printed skin
 TRIES = 14                              # places of each end that are tried against what turns
-SKIP = ("lights, ", "sensors, ", "fan", "camera's lead", "base camera's USB")         # the skin's cables; the cameras' own, thick ones
+SKIP = ("lights, ", "sensors, ", "fan")         # the skin's cables
 unit = holds.unit
 
 
 def ends():
     """[(rope, which of its ends)] of all that get a bow."""
-    return [(s, k) for s in lay.ropes() if not any(q in s["cable"] for q in SKIP) for k in (0, 1) if s["held"][k] >= 0 and lay.NEVER.get(s["cable"], {}).get("end") != s["ends"][k]]
+    return [(s, k) for s in lay.ropes() if s["skin"] != "USB" and not any(q in s["cable"] for q in SKIP) for k in (0, 1) if s["held"][k] >= 0 and lay.NEVER.get(s["cable"], {}).get("end") != s["ends"][k]]
 
 
 def bow(y, u, c, w, way, mm):
@@ -33,7 +33,7 @@ def bow(y, u, c, w, way, mm):
 def places(s, k, y, mm, others, own, rad):
     """[(how bad, where along, way out, half its legs, its points)] for one end, the best first."""
     room = lay.air(); u = np.r_[0, np.cumsum(np.linalg.norm(np.diff(y, axis=0), axis=1))]; r, w = s["d"] / 2, max(4 * s["wire"], 5.0); from_end = (lambda c: c) if k == 0 else (lambda c: u[-1] - c)
-    at_tie = [from_end(u[np.linalg.norm(y - g[t], axis=1).argmin()]) for _, _, t, *g in s["ties"]]; first, last = max(s["held"][k], 0) + w + 2, min([*(q - w - 2 for q in at_tie), FREE, u[-1] / 2 - (w if s["held"][1 - k] >= 0 else 0)]); out = []
+    at_tie = [from_end(u[np.linalg.norm(y - g[t], axis=1).argmin()]) for _, _, t, *g in s["ties"]]; first, last = max([s["held"][k], 0, *(float(from_end(u[lay.beside(box, y).argmin()])) + 3 for side, _, box in s["plugs"] if side == k)]) + w + 2, min([*(q - w - 2 for q in at_tie), FREE, u[-1] / 2 - (w if s["held"][1 - k] >= 0 else 0)]); out = []
     skin = np.array([n.startswith("skin, ") for n in room.names]); twisted = [(a, b) for *_, a, b in lay.turned(y)]
     for c in np.arange(first, max(last, first - 1) + .1, 3.0):
         c = from_end(c)

@@ -195,6 +195,11 @@
 "base camera's USB, upper arm's side" = "wires, USB of the base camera, upper arm's side"
 "base camera's trigger, open side" = "wires, trigger of the base camera, open side"
 "base camera's trigger, upper arm's side" = "wires, trigger of the base camera, upper arm's side"
+"Jetson's serial line" = "wires, Jetson's serial line"
+"Jetson to the watch" = "wires, USB of the control board's watch"
+"control board's supply" = "wires, supply of the control board"
+"mast's camera's trigger" = "wires, trigger of the mast's camera"
+"mast's camera's USB" = "wires, USB of the mast's camera"
 "48 V, to the converter" = "wires, converter to forearm board, 48 V"
 "24 V, from the converter" = "wires, converter to forearm board, 24 V"
 "CAN B, to J4" = "wires, down to J4's first plugs"
@@ -399,7 +404,7 @@ plugs = ["control board"]
 see = [-0.2, 0, 1.5]
 [[step]]
 do = "With our own boards, the Jetson behind the base plate. Its power brick first, by itself: the meter between the minus of its plug and the earth pin of the mains plug. If they are joined, another brick. The printed tray gets its cable ties first, through its slots and the grooves below: two loops for the hub, in the two of its three rows that suit the hub's length, and one for the isolator, each of two 100 mm ties joined end to end. Then it lies flat on the bench, its tongue on the plate, two M3 x 10 from above, lightly and without thread glue, tightened once more after the first weeks. Before anything stands on it, the control board's cables, which the picture does not show, from this side: through the gap between tray and plate, round to its plugs, side by side over the clamp there; two ties round them, pushed through the clamp from this side, just above the tray's tongue. A third through the board's two holes, over the plug marked 'watch, USB to the Jetson', which it holds down on the foam pad. Their other ends stay long until the Jetson and the hub stand, and are finished then. The meter at the control board's supply plug before that goes in: plus on pins 7 and 8, zero on 1 and 2. The NVMe drive into its slot under the kit's board. Then the kit as it is sold, on its own stand, between the tray's low rims, its sockets to the side where the arm's cables leave the plate; beside it the hub, on the kit's USB-C, and the isolator, in the cable of the UPS; the loops round them, pulled tight. The hub's own 5 V come from a small step-down converter on the branch that feeds the control board, behind the same fuse: the meter at its plug before that goes into the hub, which may not stand plus and minus changed over. The control board's serial line ends in a housing over all 40 bare pins of the Jetson, with contacts in 1, 6, 8 and 10 only and pin 1 marked. Look at it before the Jetson gets power: if a bare pin sticks out beside it, it sits one row off, and 5 V meet our signals. The USB sockets are all alike, but which device goes where matters, as no more than two cameras can send on one line. Into the Jetson's own: the wrist camera, the shoulder's and the base's on the open side, and the control board's watch. Into the hub's: the shoulder's and the base's on the upper arm's side, the mast's, and the UPS. The cameras come later: each socket gets its mark now, and each plug the same one. No metal of the computer may touch the arm"
-adds = ["Jetson tray*", "Jetson", "Jetson, room for its plugs", "Jetson, hub", "Jetson, hub, room for its plugs", "Jetson, hub, room for its cable", "Jetson, isolator"]
+adds = ["Jetson tray*", "Jetson", "Jetson, room for its plugs", "Jetson, hub", "Jetson, hub, room for its plugs", "Jetson, hub, room for its cable", "Jetson, isolator", "wires, Jetson's serial line", "wires, USB of the control board's watch", "wires, supply of the control board"]
 way = { "Jetson tray*" = [0, 0, 40], "Jetson" = [0, 0, 60], "Jetson, hub*" = [0, 0, 60], "Jetson, isolator" = [0, 0, 60] }
 cables = ["Jetson's serial line", "Jetson to the watch", "control board's supply", "Jetson's supply", "hub's converter, its supply", "hub's 5 V", "hub, to the Jetson", "UPS's USB"]
 see = [-0.75, -1, 0.8]
@@ -1298,7 +1303,7 @@ see = [0.75, -1, 0.55]
 page = "Tools, their holders and the mast"
 [[step]]
 do = "On the bench: the fixed camera's mast, a profile with an M8 thread in the middle of both ends, on a foot like those of the tools' holders. First two Ø9 holes through the bench top, for the two holes of the bare foot that are not sunk: {holes: the camera's mast}. The first is measured, the foot is the template for the second, its three sunk holes on the side away from the middle of the bench. Then the foot onto the profile's lower end, through the sunk hole in its middle, the two for the posts stay empty: the profile in the vice between soft jaws, one M8 x 25 from below, thread glue on it, 12 N·m, the profile's sides in line with the foot's. The mast onto the bench: a steel strip under the holes, two M8 x 50 from above, 12 N·m, no glue yet, and the same second round after the first weeks as under the base plate. The printed head onto it, an M8 x 25 from above, without thread glue, about 2 N·m, and once more after the first weeks. The camera onto the head, held like the others, four M2.5 x 8. The trigger's two wires, coiled behind the base since the base's cameras, go along the bench and up the mast with the USB cable, are cut there 20 mm longer than their way, and soldered on"
-adds = ["fixed camera*"]
+adds = ["fixed camera*", "wires, USB of the mast's camera", "wires, trigger of the mast's camera"]
 screws = ["mast to its foot", "mast's foot to the bench", "mast's camera head to the mast"]
 way = { "fixed camera, foot" = [0, 0, 40], "fixed camera, mast" = [0, 0, 100], "fixed camera, head*" = [0, 0, 60], "fixed camera*" = [-28, -17, -19] }
 shows = { "bench strip, mast" = [0, 0, -60] }
