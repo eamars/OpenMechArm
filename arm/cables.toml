@@ -386,6 +386,7 @@ single = "each terminal has its label, each wire its colour; and before the box 
 name = "power box's 48 V socket"        # inside the box, and there is only one: the arm's plug sits in it, the bench lead's takes its place. So never both have 48 V
 plug = "XT60"
 pins = ["48 V", "zero"]
+labels = ["+", "-"]
 missed = "the joint on the lead stays dark"
 alike = "nothing: there is only one such socket, and the arm's plug and the lead's carry the same"
 [[socket]]
