@@ -125,6 +125,8 @@ The spring pins press the board onto its ledge, so nothing pulls at it but its o
 
 **If the test shows that the pins have to go after some hundred changes,** a quick swap is no help either: then the block gets other pins.
 
+**An idea for that day, not worked out:** small pins that are plugged, not soldered. The board carries a small socket for each; a worn pin is pulled out from the front and a new one pushed in, and no wire is touched. It works only if pin and socket together stand no higher than today's pin, as the flange is not to grow, and if the socket holds the pin and its contact while the wrist shakes. Both are to be looked for then.
+
 ### 4. The wrist as the piece that is mended on the bench. Taken
 
 The wrist comes off whole by six screws, and was built on the bench to begin with. So whatever is wrong at J4, J5, J6 or their wires is mended there, not on the arm. It asks for nothing new in the drawing, only for its own page in the manual.
