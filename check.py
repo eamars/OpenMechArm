@@ -68,7 +68,7 @@ def run(check, strength=None):
         strength.result()                                   # it reads what the stress simulation writes
     start = time.time()
     p = subprocess.run([sys.executable, *check[1]], cwd=REPO, capture_output=True, text=True, encoding="utf-8",
-                       errors="replace", env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"})
+                       errors="replace", env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8", "PYTHONFAULTHANDLER": "1"})
     return p.returncode, p.stdout + p.stderr, time.time() - start
 
 
