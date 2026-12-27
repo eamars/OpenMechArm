@@ -18,6 +18,7 @@ import hashlib
 import inspect
 import json
 import math
+import os
 import re
 import sys
 import textwrap
@@ -25,7 +26,8 @@ import tomllib
 from collections import Counter
 from functools import lru_cache
 
-import numpy as np
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")                     # else each program reserves 1.5 GB for threads it has no use for
+import numpy as np  # noqa: E402
 from OCP.BRep import BRep_Tool
 from OCP.TopAbs import TopAbs_FACE, TopAbs_VERTEX
 from OCP.TopExp import TopExp_Explorer
@@ -657,11 +659,12 @@ def plug_picture(to):
 # what stands at a cable's end: how that end is made. {n}: its pins, {at}: what it sits on
 ENDS = {"GH 1.25": "a contact on each wire, then into a {n}-pin GH housing, until each one clicks", "lug M3": "an M3 ring lug on each wire", "lug M4": "an M4 ring lug on each wire, for the larger screws", "XT30": "the power plug, soldered on, a shrink sleeve over each wire's cup",
         "lug in metal": "bare. It is crimped into {at} together with that lug's other wires", "terminal": "bare. The ferrules come on inside the box, behind its gland", "soldered": "bare, stripped and tinned: it is soldered on there",
-        "Micro-Fit 3.0, wire to wire": "a {half} contact on each wire, then into the half of the latching 2 x 2 plug that takes {half} contacts", "ZH 1.5": "a contact on each wire, then into a {n}-pin ZH housing, the camera's own size",
+        "Micro-Fit 3.0, wire to wire": "a {half} contact on each wire, then into the half of the latching 2 x 2 plug that takes {half} contacts",
+        "Micro-Fit 3.0, wire to wire, 2 pins": "a {half} contact on each wire, then into the half of the small latching 2-pin plug that takes {half} contacts", "ZH 1.5": "a contact on each wire, then into a {n}-pin ZH housing, the camera's own size",
         "Mini-Fit 4.2": "a contact on each wire, then into a {n}-pin power housing of 4.2 mm", "pin strip, two rows": "a contact on each wire, then into the housing of 2 x 20",
         "crimped": "as it comes, nothing to fit", **dict.fromkeys(("USB A", "USB C", "XT30(2+2)", "round 5.5 x 2.5", "round, not 5.5"), "its own plug stays on"), "bare pins": "a 2.54 mm contact on each wire, as in the Jetson's housing, a shrink sleeve over each"}
 LATE = {"GH 1.25", "Micro-Fit 3.0, wire to wire", "ZH 1.5", "Mini-Fit 4.2"}            # contacts pass a joint's bore, their housing does not
-SKUS = {("Micro-Fit 3.0, wire to wire", 4): "PLG-CAMERA", ("ZH 1.5", 4): "PLG-ZH-4", ("Mini-Fit 4.2", 6): "PLG-POWER-6", ("Mini-Fit 4.2", 4): "PLG-POWER-4", ("pin strip, two rows", 40): "PLG-JETSON", ("XT30", 2): "PLG-XT30-F"}
+SKUS = {("Micro-Fit 3.0, wire to wire", 4): "PLG-CAMERA", ("Micro-Fit 3.0, wire to wire, 2 pins", 2): "PLG-FAN", ("ZH 1.5", 4): "PLG-ZH-4", ("Mini-Fit 4.2", 6): "PLG-POWER-6", ("Mini-Fit 4.2", 4): "PLG-POWER-4", ("pin strip, two rows", 40): "PLG-JETSON", ("XT30", 2): "PLG-XT30-F"}
 
 
 @lru_cache

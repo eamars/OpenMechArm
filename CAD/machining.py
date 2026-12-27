@@ -21,11 +21,13 @@ The base's and the tool holders' posts are turned, not milled. The lock ring is 
 
 from __future__ import annotations
 
+import os
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from itertools import combinations
 
-import numpy as np
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")                     # else each program reserves 1.5 GB for threads it has no use for
+import numpy as np  # noqa: E402
 
 import dims
 import mill
