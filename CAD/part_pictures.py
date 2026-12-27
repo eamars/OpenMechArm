@@ -1,6 +1,6 @@
 """Pictures of the drawn metal for the pages in docs/, with a few words in them. All from the STEP files, so that they follow the parts.
 
-Run:  python CAD/part_pictures.py [round-posts] [camera-yoke] [lock-switch]          writes docs/pictures/<name>.png
+Run:  python CAD/part_pictures.py [round-posts] [camera-yoke] [lock-switch] [tool-mount] [tool-holder]          writes docs/pictures/<name>.png
 """
 
 from __future__ import annotations
@@ -22,9 +22,10 @@ import meshes  # noqa: E402
 import mounts  # noqa: E402
 import room  # noqa: E402
 import solids  # noqa: E402
+import tool_change  # noqa: E402
 import tool_mount  # noqa: E402
 
-METAL, POST, SCREW, TOOL, RED = ".72 .74 .78 1", ".93 .78 .5 1", ".2 .21 .24 1", ".45 .62 .85 1", ".85 .2 .14 1"
+METAL, POST, SCREW, TOOL, RED, STEEL = ".72 .74 .78 1", ".93 .78 .5 1", ".2 .21 .24 1", ".45 .62 .85 1", ".85 .2 .14 1", ".5 .52 .57 1"
 WIDE, HIGH, ABOVE, SEES = 860, 700, 90, 30.0        # one half of the picture, the room for its words, the camera's angle
 BIG, SMALL = (ImageFont.truetype("arial.ttf", s) for s in (28, 22))
 
@@ -33,7 +34,10 @@ def seen(items, turn, lean, far, at):
     """These solids, [(solid, colour)], from there: the picture, and where in it a place is."""
     mesh, geom = [], []
     for i, (solid, colour) in enumerate(items):
-        v, f = np.unique(meshes.triangles(solid, .05, .15).reshape(-1, 3).round(4), axis=0, return_inverse=True)
+        corners = meshes.triangles(solid, .05, .15).reshape(-1, 3)
+        if not len(corners):                                # a cut took all of it
+            continue
+        v, f = np.unique(corners.round(4), axis=0, return_inverse=True)
         f = f.reshape(-1, 3)
         f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
         mesh.append(f'<mesh name="m{i}" inertia="shell" vertex="{" ".join(f"{x:.3f}" for x in v.ravel())}" face="{" ".join(map(str, f.ravel()))}"/>')
@@ -43,7 +47,12 @@ def seen(items, turn, lean, far, at):
         <asset><texture type="skybox" builtin="flat" rgb1="1 1 1" rgb2="1 1 1" width="8" height="8"/>{"".join(mesh)}</asset><worldbody>{"".join(geom)}</worldbody></mujoco>""")
     data = mujoco.MjData(model)
     mujoco.mj_forward(model, data)
-    camera = mujoco.MjvCamera()
+    return look(model, data, turn, lean, far, at)
+
+
+def look(model, data, turn, lean, far, at):
+    """A model as it stands, from there: the picture, and where in it a place is, in the model's own unit."""
+    camera, sees = mujoco.MjvCamera(), float(model.vis.global_.fovy)
     camera.azimuth, camera.elevation, camera.distance, camera.lookat[:] = turn, lean, far, at
     with mujoco.Renderer(model, HIGH, WIDE) as r:
         r.update_scene(data, camera)
@@ -52,7 +61,7 @@ def seen(items, turn, lean, far, at):
 
     def where(p):
         v = np.array(p, float) - eye
-        k = HIGH / 2 / math.tan(math.radians(SEES / 2)) / (v @ ahead)
+        k = HIGH / 2 / math.tan(math.radians(sees / 2)) / (v @ ahead)
         return WIDE / 2 + k * (v @ np.cross(ahead, up)), HIGH / 2 - k * (v @ up)
     return picture, where
 
@@ -146,6 +155,67 @@ def switch(front):
                      ((30, 600), "now the bridge is pushed outwards\nuntil the meter beeps, and tightened", where(m3 + (3, 0, 0)))], None
 
 
+def mount(half):
+    """The tool mount: the arm's half, every tool's half, and the two locked, cut through a shoulder screw."""
+    here = lambda r, angle, high: np.array(mounts.on_flange(r, angle, high))
+    parts, bought = solids.parts(), [(s["name"], p) for s, ps in solids.bought({"tool plate"}) for p in ps]
+    named = lambda colour, *starts: [(p, colour) for n, p in bought if n.startswith(starts)]
+    face, back = D.FLANGE, D.FLANGE + D.MOUNT_GAP
+    arm = [(parts["tool flange"], METAL), (parts["lock ring"], POST), (parts["switch bridge"], STEEL), *named(STEEL, "tool mount, seat pin", "tool mount, washer"),
+           *named(RED, "tool mount, disc"), *named(SCREW, "contact block", "lock switch")]
+    balls = [solids.BRepPrimAPI_MakeSphere(solids.pnt(here(D.MOUNT_AT, a, tool_mount.BALL_UP)), D.BALL / 2).Shape() for a in D.MOUNT_SEATS]
+    tool = [(solids.tool_parts()["tool plate"], TOOL), *named(STEEL, "tool plate, shoulder screw"), *((b, STEEL) for b in balls)]
+    if half == "arm":
+        picture, where = seen(arm, 215, -25, 280, here(0, 0, face))
+        rest, lever = D.RESTS[1], D.RING_LEVERS[1]
+        return picture, [((30, 10), "the wrist camera's place", where(here(D.CAMERA_EAR[1] - 3, D.CAMERA_EAR[0], face - 1))), ((500, 10), "three seats, two hard rollers each", where(here(33, 333, face))),
+                         ((30, 560), "contacts: 24 V, CAN, tool present", where(here(5, 180, face))), ((600, 600), "ways in for the screws", where(here(34, 293, face - 4))),
+                         ((30, 650), "lock ring, two lever ends", where(here(D.RING_LEVER[0] - 3, lever, face - 7))), ((380, 650), "a rest, to squeeze a lever against", where(here(D.REST[0] - 3, rest, face)))], None
+    if half == "tool":
+        picture, where = seen(tool, 35, -22, 280, here(0, 0, back))
+        return picture, [((30, 10), "three balls place it", where(here(34, 333, tool_mount.BALL_UP - 3))), ((330, 10), "two plain lobes: with them it lies in its holder", where(here(35, D.TOOL_RESTS[0], back))),
+                         ((560, 70), "three shoulder screws hold it", where(here(34, D.MOUNT_STUDS[0], back - 13))), ((30, 550), "the tool's wires leave here", where(here(32, D.TOOL_WIRES[0], back))),
+                         ((30, 650), "ledge for the board with the pads", where(here(18, 205, back + 1))), ((560, 620), "four M6 for a bought tool", where(here(25, 135, back)))], None
+    middle, angle = here(0, 0, face), D.MOUNT_STUDS[0]
+    out = here(1, angle, face) - middle
+    turned = np.eye(4)                                      # so that the cut's plane stands upright and the screw is at the top
+    turned[:3, :3] = np.array([(1.0, 0, 0), np.cross(out, (1.0, 0, 0)), out])
+    away = solids.block(middle - (0, 150, 0), np.eye(3), (300.0, 300.0, 300.0))
+    turned[:3, 3] = middle - turned[:3, :3] @ middle
+    j6 = [(p, SCREW) for ps in solids.joint_shapes(solids.joints()["J6"]).values() for p in ps]
+    picture, where = seen([(solids.cut(solids.placed(p, turned), away), c) for p, c in arm + tool + j6], 90, 0, 250, middle - (4, 0, 0))
+    there = lambda x, r: middle + (x, 0, r)
+    spring = turned[:3, :3] @ here(34, 237.5, D.FLANGE_WALL - tool_mount.LOCKED / 2) + turned[:3, 3]
+    return picture, [((30, 10), "the ring pulls at the screw's head", where(there(-12, 38))), ((520, 10), "flange", where(there(-3, 40.5))), ((670, 90), "tool plate", where(there(4, 36))),
+                     ((670, 380), "contacts", where(there(-4, 0))), ((30, 550), "J6", where(there(-24, -20))), ((180, 610), "lock ring", where(there(tool_mount.BACK + D.RING / 2 - face, -38))),
+                     ((560, 640), "disc springs", where(spring))], None
+
+
+def holding(used):
+    """A tool's holder, and the arm as it lets the hotend go in it."""
+    stands = tool_change.holder_at("hotend")
+    there = lambda *p: stands[:3, :3] @ np.array(p, float) + stands[:3, 3]
+    turn = math.degrees(math.atan2(stands[1, 0], stands[0, 0]))
+    if not used:
+        items = [(s, SCREW if ", screw" in n else POST if "post" in n else METAL) for n, s in room.holders() if n.startswith("holder of the hotend, ")]
+        picture, where = seen(items, turn - 125, -32, 520, there(3.5, -30, 88))
+        (o, s, _), (x, y) = D.HOLDER_STUDS, D.HOLDER_POSTS[0]
+        return picture, [((30, 10), "four studs hold the lock ring's lever ends", where(there(o + 4, -s - 4, D.HOLDER_FACE + D.HOLDER_STUD_TOP))),
+                         ((500, 10), "the tool plate lies in this recess", where(there(-39.5, -6, D.HOLDER_FACE - D.TOOL_PLATE + 1.5))), ((600, 480), "two posts, turned", where(there(x, y + 10, 70))),
+                         ((300, 660), "foot, two bolts through the bench", where(there(10, -107, 6)))], None
+    model, data = tool_change.scene()
+    for g in range(model.ngeom):
+        if ", piece" in model.geom(g).name:
+            model.geom_rgba[g][3] = 0
+    model.vis.global_.offwidth, model.vis.global_.offheight, model.vis.quality.offsamples = WIDE, HIGH, 8
+    way = tool_change.let_go(tool_change.TOOLS.index("hotend"))
+    turning = [i for i, k in enumerate(way.kinds) if k == "let go"]
+    i = turning[len(turning) // 2]
+    tool_change.place(model, data, way.rows[i], way.tools[i], way.rings[i])
+    mujoco.mj_forward(model, data)
+    return look(model, data, turn - 60, -18, .47, there(0, -10, 172) / 1000)[0], [], None
+
+
 def spun(middle, degrees):
     """A turn about J6's axis towards smaller angles, as the ring opens."""
     a, t = math.radians(degrees), np.eye(4)
@@ -158,12 +228,14 @@ def spun(middle, degrees):
 
 PICTURES = {"round-posts": (("The base's four: the top plate lies upside down", base), ("A tool holder's two, and the touch probe's", holder)),
             "camera-yoke": (("The yoke with the shoulder's two cameras, from behind", lambda: yoke(False)), ("How it goes on", lambda: yoke(True))),
-            "lock-switch": (("The switch under the lock ring, on its bridge", lambda: switch(True)), ("How it is set", lambda: switch(False)))}
+            "lock-switch": (("The switch under the lock ring, on its bridge", lambda: switch(True)), ("How it is set", lambda: switch(False))),
+            "tool-mount": (("The arm's half: tool flange and lock ring", lambda: mount("arm")), ("Every tool's half: the tool plate", lambda: mount("tool")), ("On and locked, cut through a screw", lambda: mount("cut"))),
+            "tool-holder": (("A tool's holder", lambda: holding(False)), ("Letting the hotend go: J6 turns, the ring stands still", lambda: holding(True)))}
 
 
 def main() -> int:
     for name in sys.argv[1:] or PICTURES:
-        whole = Image.new("RGB", (2 * WIDE, HIGH + ABOVE), "white")
+        whole = Image.new("RGB", (len(PICTURES[name]) * WIDE, HIGH + ABOVE), "white")
         draw = ImageDraw.Draw(whole)
         for i, (title, half) in enumerate(PICTURES[name]):
             picture, words, way = half()
