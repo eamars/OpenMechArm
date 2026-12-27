@@ -34,8 +34,6 @@ def drawn():
 
 def model():
     import write_model
-    if not hasattr(write_model, "behind"):
-        raise SystemExit("its marks can be read in Fusion only: left() in CAD/bought/bought_fusion.py")
     return together((n, "not in the model yet as it is now") for n in write_model.behind())
 
 
