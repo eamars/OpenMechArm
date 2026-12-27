@@ -55,6 +55,8 @@ MILLS = {20: dict(reach=95, flute=45, rpm=8000, feed=2400, wide=4.0, deep=16.0),
          6: dict(reach=25, flute=16, rpm=10000, feed=1200, wide=1.0, deep=9.0), 4: dict(reach=15, flute=11, rpm=10000, feed=800, wide=.6, deep=6.0),
          3: dict(reach=12, flute=8, rpm=10000, feed=600, wide=.4, deep=3.0)}
 STEEL = dict(vc=90.0, tooth=.004, wide=.1)        # 42CrMo4 at about 30 HRC with coated end mills: m/min, feed per tooth and width of a roughing pass as shares of the diameter (assumed)
+# milled parts without tool paths, and why. CAD/machining.py judges them all the same
+LATER = {"hotend/hotend-wedge.step": "no arm carries it yet: it gets its paths before one is ordered"}
 THREAD = {"M2": .4, "M2.5": .45, "M3": .5, "M4": .7, "M5 insert": .8, "M6": 1.0, "M8": 1.25}
 TAP = mill.TAP | {1.6: "M2", 6.8: "M8"}
 FLAT = 0.25                         # mm, the radius of a bevel cutter's tip, as cam_fusion.py describes it to Fusion
@@ -974,7 +976,7 @@ def main():
         print("; ".join(f"{len(states.get(k, []))} {k}" + (f" ({', '.join(states[k])})" if k in states and k != "passed" else "")
                         for k in ("passed", "failed", "out of date", "without tool paths") if k in states or k != "without tool paths"))
         if not sys.argv[2:]:
-            missing = mill.left_out("cut with real tool paths", names)
+            missing = mill.left_out("cut with real tool paths", names, LATER)
             print("".join(f"FAIL  {m}\n" for m in missing), end="")
             wrong += missing
     return 1 if wrong or set(states) - {"passed"} else 0

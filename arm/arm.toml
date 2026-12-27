@@ -246,6 +246,12 @@ step = "gripper/gripper-jaw"
 name = "probe foot"
 material = "aluminium"
 step = "probe/probe-foot"
+# The hotend tool's milled wedge, between tool plate and printhead, in the tool's frame as well (ADR-007). No arm carries it yet: the discarded toolhead stands in the simulator until
+# the printed plate, board and fans are drawn too.
+[[tool_part]]
+name = "hotend wedge"
+material = "aluminium"
+step = "hotend/hotend-wedge"
 # What carries our own boards, printed. Where the carriers are: arm/bought.toml, "printed". The spacers stand under the boards at the base, in a frame of their own.
 [[tool_part]]
 name = "T board carrier shoulder"
