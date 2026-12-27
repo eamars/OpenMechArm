@@ -233,7 +233,7 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
   Its speed limit is set so low that a runaway into that stays within what its gear and its bearing take (`python CAD/travel.py`); the skin is hit first. A runaway into the brackets leaves J5's eight output screws x1.53, with an uneven pull x1.39, and with one missing x1.24.
   Printing with a leaning nozzle needs 105°. The powder jobs need 103° with the pan 503 mm from J1; about 3° more for every 10 mm it stands nearer.
 - **Zero:** a pin that slides through both sides of a joint, Ø4 x 60 at all six. It is a tool and comes out again. For J4's, J5 is first turned 45° aside.
-  Once the skin is on, one piece of it comes off first at four of the joints: at J1 the base's small cover, at J2 the upper arm's cap, at J3 its drum, at J4 the shell of the wrist's second half (`python CAD/fit.py` tries it;
+  Once the skin is on, some of it comes off first at four of the joints: at J1 the base's cover, two pieces, at J2 the upper arm's cap, at J3 its drum, at J4 the shell of the wrist's second half (`python CAD/fit.py` tries it;
   how the zeros are taken: [`zeroing.md`](zeroing.md)).
   In the part that holds the joint its hole is round. In the part on the output it is a slot, 4 wide and 5 long, that points at the axis: the plug centres that part only
   to a few hundredths, and two round holes that far off each other would refuse the pin.

@@ -1,7 +1,7 @@
 # ADR-009: taking a part out while the rest stays in place
 
-**Status:** open. The five questions are answered (master coordinator, 2026-12-28), nothing is redrawn yet. One spare, a joint for CNY 2,180, waits for the owner.
-**Closed when** the base's cover is drawn in two pieces and `python CAD/ways_out.py` shows the shorter way, the pad board's page says what holds it, the manual has its page on the wrist, and the spares are on the parts list.
+**Status:** open. The five questions are answered (master coordinator, 2026-12-28). The base's cover is redrawn, the pad boards have their glue, the manual has its page on the wrist. One spare, a joint for CNY 2,180, waits for the owner.
+**Closed when** the spares are on the parts list and the owner has said yes or no to that joint.
 
 **What started it (owner, 2026-12-27):** "I want you to focus on parts where MTBF is less than others, for example, the pogo pin, the metal to metal contact joint. At the end of the day we may going to convert the design problem to serviceability problem, and make spare parts where necessary. Of course those parts needed to be designed serviceable and replaceable."
 
@@ -9,9 +9,9 @@
 
 - **The tool lock's electrical contacts go first,** then the wires through the wrist. Everything else that wears lasts years.
 - **Most of what may fail is easy to reach.** The cameras stand free. The fans, the lights above the base and the boards in shoulder, elbow and forearm need one shell off, three or four screws, in nearly any pose and without power.
-- **Three things are not:**
-  1. **the board in the base,** and all else under the base's skin: that skin only opens with the arm's base turned to -135°, which needs a live arm. This is the owner's own example;
-  2. **the gold pads in each tool,** which are glued in with epoxy;
+- **Three things were not:**
+  1. **the board in the base,** and all else under the base's skin: that skin only opened with the arm's base turned to -135°, which needs a live arm. This was the owner's own example. It opens at every angle now;
+  2. **the gold pads in each tool,** which were to be glued in with epoxy. Now a blade gets them out;
   3. **the wires at the wrist's front end,** eleven of them soldered to the contact block. The lock ring, its springs and the last three joints only come free when these wires are off, there or at the forearm.
 - **The large joints cannot be made easy.** Base, shoulder and elbow are what the arm hangs on: 45 to 84 screws. What helps there is that the arm parts into pieces a person can carry.
 - **Taken: the base's cover in two pieces, pads held by something a knife opens, the wrist mended on the bench, and spares.** No metal is cut differently.
@@ -47,16 +47,16 @@ Read out of the order of assembly backwards, with a straight key for every screw
 | **Contact block** | the shell of the wrist's second half | 4 | the two ties behind J6 cut; **eleven wires to solder;** new ties, with the zero pins of J5 and J6 in |
 | **The lock's switch** | that shell; contact block, left on its wires | 7 | the same ties; two wires to solder; set again with an 8 mm key |
 | **Latch screws of a tool** | the tool, in the hand | 3 | – |
-| **Gold pads of a tool** | nothing. The board covers the screws of what the plate carries, the gripper's motor or the probe's foot | 0 | **glued with epoxy: the board is broken to get it out,** its wires are soldered to the new one |
+| **Gold pads of a tool** | nothing. The board covers the screws of what the plate carries, the gripper's motor or the probe's foot | 0 | four dabs of elastic glue, cut with a thin blade; **its wires are soldered** to the new one |
 | **Fan or lights: shoulder** | its shell | 3, then 2 for the fan or 1 for a light | two plugs. The upper arm level, or up to about 30° up |
 | **Fan or lights: upper arm, forearm** | their shell | 4, then the same | two plugs. In any pose |
-| **Lights: base** | cover and front piece | 8, then 1 | one plug. **Only at -135°** |
+| **Lights: base** | the cover's two pieces and the front piece | 8, then 1 | one plug. In any pose |
 | **Board at the shoulder** | the shell | 11 | 10 cables, a screwdriver is enough. Its temperature sensors are glued to the metal and stay: they unplug |
 | **Board at the elbow** | the shell | 12 | 8 cables; the same |
 | **Forearm board** | the shell | 14 | 14 cables; the same |
 | **Converter's board** | shell, forearm board, wire clamp | 16 | 10 cables, two of them soldered; a new heat pad if the converter itself comes off |
 | **Control board** | nothing | 4 | 10 cables |
-| **Board in the base** | cover and front piece | 16 | 7 cables. **Only at -135°** |
+| **Board in the base** | the same | 16 | 6 cables and the lights' plug. In any pose |
 | **Rubber stops:** base, shoulder, elbow | base's skin; two shells and the elbow's stop; one shell | 9, 10, 5 | glued with epoxy. Only a fault wears them. By the drawing the base's stop screw is reached from below with an L-key |
 | **Lock ring, disc springs** | that shell, contact block, switch bridge, tool flange | 16 | **the eleven wires;** J6's zero again |
 | **The wrist, whole** | the forearm's shell and board | 20 | its wires at the forearm; see point 4 below. About 4 kg |
@@ -69,11 +69,11 @@ Read out of the order of assembly backwards, with a straight key for every screw
 
 **The wires through a joint's bore come out towards the tool.** At J1, J2 and J3 the small contacts are pushed out of their housings at one end, and one earth lug is cut off and crimped new. No soldering iron is needed. At J4, J5 and J6 it is the same work at the forearm's end, and the contact block can then stay on its wires. Only two joints in the 24 V wires, and at J5 one power plug, are soldered. Making keeps the list, cable by cable.
 
-**What a repair uses up:** cable ties, thread glue, earth lugs, a heat pad when the converter was off. Epoxy holds the pad boards, the rollers in the flange, the balls of a tool, two of the rubber stops and the temperature sensors; what it holds is broken out.
+**What a repair uses up:** cable ties, thread glue, earth lugs, a heat pad when the converter was off. Elastic glue holds the pad boards. Epoxy holds the rollers in the flange, the balls of a tool, two of the rubber stops and the temperature sensors; what it holds is broken out.
 
 **Putting it back is the same in reverse, and:**
 
-- **A joint that was off gets its zero again,** with its pin. One piece of the skin is in the way at most ([the arm's zero](../../zeroing.md)). A new joint is first turned alone, on the bench.
+- **A joint that was off gets its zero again,** with its pin. At most two pieces of the skin are in the way ([the arm's zero](../../zeroing.md)). A new joint is first turned alone, on the bench.
 - **Wires that go through J4 or J6** go in with the joint's pin in its hole, and the white mark is set again on the earth wire.
 - **Holds for wires get new ties,** with the joint at zero, and a pull by hand.
 - **An earth lug or a joint that was off** is measured to the bare metal with a meter; a CAN line that was open, its ohms.
@@ -85,28 +85,33 @@ Read out of the order of assembly backwards, with a straight key for every screw
 
 ## What would make it better
 
-### 1. The base's skin: the cover in two pieces. Taken
+### 1. The base's skin: the cover in two pieces. Taken, and drawn
 
 ![The base from behind. Left: the cover, orange, meets the touch probe's holder, red. Right: the cover in two pieces](base-cover.png)
 
-The cover has to come 60 mm backwards before it can go anywhere, and there the touch probe's holder stands. At most angles the cameras' bar or the upper arm is over it too.
+In one piece the cover had to come 60 mm backwards before it could go anywhere, and there the touch probe's holder stands. At most angles the cameras' bar or the upper arm was over it too.
 
 | | The base opens with its arm at | What it costs |
 |---|---|---|
-| As drawn | -135° to -150°, and 150°. Else the holder has to go first: two screws, and one post with a spanner | nothing. An arm that does not turn stays shut, and that is when its board is wanted |
-| **The cover cut 45 mm from the middle, on the probe's side** | **every angle that was tried, all the way round.** The small corner goes out sideways, then the large piece straight back | one more printed piece and one more seam, behind, under the holder. No screw more: the corner laps over the large piece and holds its edge |
+| As it was | -135° to -150°, and 150°. Else the holder has to go first: two screws, and one post with a spanner | nothing. An arm that does not turn stays shut, and that is when its board is wanted |
+| **The cover cut 45 mm from the middle, on the probe's side** | **every angle that was tried, all the way round.** The small corner goes out between the holder's post and the control board, then the large piece straight back | one more printed piece and one more seam, behind, under the holder. No screw more: the corner laps over the large piece and holds its edge |
 | The holder 10 mm further back | 0° too, not 45 or 90 | two holes in the base plate, the cameras' plugs moved, the probe's place in all data |
 | The holder 25 mm further out | every angle | the same, and the holder's posts stand 11 mm from the plate's edge |
 
-The front piece then comes off forwards, but not between about 65 and 115° to either side, where the shoulder bracket is over it. The board in the base needs it off as well. So an arm that dies in that sector still hides that board: open, and looked at when the cover is drawn.
+**The front piece has to come off too for the base's board,** and between about 65 and 115° to either side it did not: the foot of the shoulder bracket reaches down behind its top there. Two answers:
+
+| | What it takes |
+|---|---|
+| The board out through the back alone | not looked for further, as the second is so cheap. The control board and its wires lie there |
+| **The front's top open further forwards at its two rear corners,** 32 x 17 mm each | nothing else. The holes are over the base's top plate, under the shoulder, and no board lies below them. **Drawn** |
+
+Tried in steps of 4 mm: the front piece at 16 angles, the corner at 12, free at each. `python CAD/ways_out.py` counts 4 screws until the base is open from behind and 16 for the board, all of them with a straight key.
 
 ### 2. The gold pads: held by something a knife opens, not epoxy. Taken
 
-The spring pins press the board onto its ledge, so nothing pulls at it but its own wires. A bead round its edge, none under it, keeps it in place, and a knife gets it out again. That also frees the four screws under it: the board is lifted aside on its wires, which get 30 mm more for it. Screws of its own do not fit: the smallest head would stand out of the tool's face.
+The spring pins press the board onto its ledge, so nothing pulls at it but its own wires. Four dabs at its edge, none under it, keep it in place, and a thin blade gets it out again. That also frees the four screws under it: the board is lifted aside on its wires, which get 30 mm more for it. Screws of its own do not fit: the smallest head would stand out of the tool's face.
 
-**What the bead is made of is electronics' to say,** as it lies beside contacts that carry 0.2 mA. Not silicone: it creeps over surfaces and spoils contacts that carry next to nothing. Whatever it is stays below the plate's face, off the pads and off the small fuse.
-
-Cost: a line in the board's page and in the order of assembly.
+**It is an elastic glue, ThreeBond 1530B** (electronics; why, and how it is put on: [the board's page](../../../Hardware/boards/pad-board/README.md)). Not silicone: it creeps over surfaces and spoils contacts that carry next to nothing, here 0.2 mA.
 
 ### 3. The eleven wires: soldered, as drawn, with a spare block. Taken, until the lock's second test
 
@@ -124,7 +129,7 @@ Cost: a line in the board's page and in the order of assembly.
 
 The wrist comes off whole by six screws, and was built on the bench to begin with. So whatever is wrong at J4, J5, J6 or their wires is mended there, not on the arm. It asks for nothing new in the drawing, only for its own page in the manual.
 
-**Before the six screws:** the forearm is propped from below. Its shell and the forearm board come off, the shell over J6 too. Undone at the forearm: the lugs of J4's and J5's 48 V, the 24 V plug, the tool's line, the camera's plug and trigger, J4's first plugs, the ties at the hold behind J4, and the earth lug, which is crimped new afterwards.
+**Before the six screws:** the forearm is propped from below. Its shell and the forearm board come off, the shell over J6 too. Undone at the forearm: the lugs of J4's and J5's 48 V, the 24 V plug, the tool's line, the camera's plug and trigger, J4's first plugs, the ties at the hold behind J4, and the wrist's own earth lug.
 
 **It has to come off when a joint is dead** and cannot be turned out of the way:
 

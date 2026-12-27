@@ -160,5 +160,13 @@ name = "skin, base, back"
 step = "skin/base-back"
 on = "bench"
 colour = "white"
-screws = 4
+screws = 2
+inserts = 0
+
+[[piece]]
+name = "skin, base, corner"
+step = "skin/base-corner"
+on = "bench"
+colour = "white"
+screws = 2
 inserts = 0

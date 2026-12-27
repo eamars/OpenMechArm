@@ -6,9 +6,9 @@
 
 - **Eight new threads in metal,** three of them in the shoulder's bracket. The base plate and the upper arm need none.
 - **Every piece comes off with the arm together,** with the long 2.5 mm key of the parts list.
-- **A joint's zero pin asks for one piece at most:** J1 the base's small cover, four screws; J2 the upper arm's cap, three; J3 its drum, four; J4 the shell of the wrist's second half, two; J5 and J6 none. Cap, drum and shell come off alone, straight
+- **A joint's zero pin asks for little:** J1 the base's cover, two pieces with two screws each; J2 the upper arm's cap, three screws; J3 its drum, four; J4 the shell of the wrist's second half, two; J5 and J6 none. Cap, drum and shell come off alone, straight
   outwards. The upper arm's dark frame has a notch for J2's and for J3's pin.
-- **Two sections change their shape:** the base, now in two pieces with a flat top, and the forearm's shell, which reaches 14 mm further past the elbow. The others change in small places.
+- **Two sections change their shape:** the base, now in three pieces with a flat top, and the forearm's shell, which reaches 14 mm further past the elbow. The others change in small places.
 - **Each of the four links gets four light pieces and a seat for one fan.** On the shoulder that takes a slightly longer shell.
 
 ## What the owner looks at
@@ -42,16 +42,16 @@
 
 ![The base's skin apart](pictures/skin/base.png)
 
-**Drawn** (`base_pieces` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)), 121 and 29 g with solid walls.
+**Drawn** (`base_pieces` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)), 119, 24 and 7 g with solid walls.
 
-- **Split:** a large front piece with three sides and the top, and a small cover over the control board. In one piece it could never come off, as the arm stands on it. On the two slanted walls beside the opening the joint runs down at 45°: level, the front's rear corners would begin in the air as it is printed. So the cover has a blunt tongue on either side of the opening, seen from behind only.
-- **Held:** the front piece by four feet on the base plate, on ADR-008's threads at x 93, y ±19 and x 17, y ±95. The cover by four screws from behind, into inserts in the front piece. All eight M3 x 10.
-- **Off,** with the arm's base turned to -135°: the cover first, 50 mm backwards, then up. Behind it stands the touch probe's holder, and at most other angles a camera's bar or the upper arm is over it. Then the front piece forwards; its lights' and fan's plugs are pulled first.
+- **Split:** a large front piece with three sides and the top, and a cover over the control board, whose corner beside the touch probe's holder is a piece of its own. In one piece the skin could never come off, as the arm stands on it; and with that corner in one piece the cover would meet the holder. On the two slanted walls beside the opening the joint runs down at 45°: level, the front's rear corners would begin in the air as it is printed. So the cover has a blunt tongue on either side of the opening, seen from behind only.
+- **Held:** the front piece by four feet on the base plate, on ADR-008's threads at x 93, y ±19 and x 17, y ±95. The cover and its corner by two screws each from behind, into inserts in the front piece. The corner's wall lies over a lip of the cover, 6 mm wide, and so holds its edge there. All eight screws M3 x 10.
+- **Off, with the arm's base at any angle,** so also when it cannot turn: the corner first, 50 mm back, then slanted inwards between the holder's post and the control board, and out. Then the cover straight back, then the front piece forwards; its lights' and fan's plugs are pulled first. The front's top is open at its two rear corners, over a place of 32 x 17 mm: there the shoulder bracket's foot is in the way when the base stands turned to one side.
 - **Top at 128.4 mm over the bench.** The camera yoke, the metal arch that carries the shoulder's two cameras, sweeps all the way round just above, its underside at 130 mm.
 - **Stays open:** the back, for the control board; the lower rear corner on the open side, for the wires from the bench.
 - **Lights and fan:** two light pieces on each side, 42 and 108 mm over the bench, each on one M3 x 6 from inside, a ledge against turning. The seat for a fan between those on the upper arm's side, behind four slots; it stays empty. Air leaves round the turning shoulder and at the back.
 - **Cables:** ten small eyes for ties along the walls, one within 20 mm of each light's plug.
-- **Printed** upside down, both pieces, without support: every slope is 45° or steeper, and the widest bridge is 7 mm, in the feet. The checker for printed parts finds no fault. It warns of two things that stay: the sharp upright edges, which are the skin's look, and the edges of the holes in the top without a bevel, where nothing has to fit.
+- **Printed** upside down, all three, without support: every slope is 45° or steeper, and the widest bridge is 7 mm, in the feet. The checker for printed parts found no fault while the cover was in one piece; what hangs has been measured again since. It warned of two things that stay: the sharp upright edges, which are the skin's look, and the edges of the holes in the top without a bevel, where nothing has to fit.
 
 ## Shoulder
 

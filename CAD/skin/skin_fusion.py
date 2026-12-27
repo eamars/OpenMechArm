@@ -1037,6 +1037,8 @@ G_HOLE, G_BAY = 57.5, (55.0, 16.0)              # radius of the hole for the sto
 G_HEADS = 15.0                                  # the holes round the top plate's four screw heads
 G_BACK, G_OPEN = -44.5, (63.0, 70.0)            # x where the two pieces meet, along two edges of the shape; the opening for the control board: half its width, its height
 G_JOIN = 0.1                                    # half the gap between them
+G_CORNER, G_LAP = -45.0, (6.0, 72.0)            # y where the cover's corner beside the touch probe's holder is parted from it; how far the cover reaches behind the corner's wall, and from which height up
+G_PAST = (-12.0, 57.0)                          # the front's top is open up to here, x and y: the shoulder bracket's foot stands there with the base turned to one side
 G_BENCH = ((-75.0, -34.0), -60.0, 31.0)         # the bench wires' way in: x from and to, inwards to this y, so high
 G_FEET = [(0, 19.0, 93.0), (0, -19.0, 93.0), (90, -17.0, 95.0), (-90, 17.0, 95.0)]        # on the base plate's threads: the side it stands on, how far along it, how far out
 G_LUGS = (67.0, (80.0, 119.0), -47.7)           # the back cover's four screws: how far to either side, how high, and x under their heads
@@ -1181,7 +1183,8 @@ def base_ties():
 
 def base_pieces():
     """The front with three sides and the top, and the cover over the control board. The arm stands on the base, so neither can come off upwards: the cover goes backwards, the front
-    forwards, past the posts. So nothing of the front reaches further in than the posts' outside."""
+    forwards, past the posts. So nothing of the front reaches further in than the posts' outside. The touch probe's holder stands behind one corner of the cover: that corner is a piece of its own
+    and goes off first: back, and out between the holder's post and the control board. So the board in the base comes out at every angle of the base, too."""
     z, w, c = G_SHAPE[-1]
     shell = tower([*G_SHAPE[:-1], (z - 0.4, w, c), (z, w - 0.4, c - 0.4)], 0.0)          # the edge on the printer's bed
     shell.cut_solid(tower(G_SHAPE, WALL))
@@ -1213,7 +1216,9 @@ def base_pieces():
         piece.cut_slab([G_BACK, 0.0, G_SHAPE[-1][0]], [0.0, 1.0, 0.0], [math.sqrt(0.5), 0.0, math.sqrt(0.5)], 200.0, 0.5 * math.sqrt(2), 0.5 * math.sqrt(2))
     front.cut_box([G_BACK, -45.0, 120.0], [-40.0, 45.0, 140.0])         # no thin tips between the holes
     back.cut_box([-48.0, -45.0, 120.0], [-40.0, 45.0, 140.0])
-    back.cut_box([-120.0, -120.0, 0.0], [0.0, 120.0, 52.0])             # nor a point at the cover's two lower ends
+    for way in (-1, 1):
+        front.cut_box([G_BACK, min(way * 40.0, way * G_PAST[1]), 120.0], [G_PAST[0], max(way * 40.0, way * G_PAST[1]), 140.0])
+    back.cut_box([-120.0, -120.0, 0.0], [0.0, 120.0, 54.0])             # nor a point at the cover's two lower ends, and the corner goes off level, over the control board's upper edge
 
     for foot in G_FEET:
         base_foot(front, *foot)
@@ -1251,7 +1256,23 @@ def base_pieces():
             front.cut_cyl([floor, y, z], [floor + 8.0, y, z], HOLE)
             back.cut_cyl([seat, y, z], [floor + 1.0, y, z], HOLE)
             back.cut_cyl([-100.0, y, z], [seat, y, z], HEAD)
-    return {"skin, base, front": front, "skin, base, back": back}
+    # the cover in two: the corner's two screws hold it, and its wall lies over a lip of the cover, whose own two screws are on the far side
+    corner = pf.Solid()
+    corner.add_solid(back)
+    corner.cut_box([-150.0, G_CORNER - G_JOIN, 0.0], [50.0, 150.0, 200.0])
+    back.cut_box([-150.0, -150.0, 0.0], [50.0, G_CORNER + G_JOIN, 200.0])
+    reach, low = G_LAP
+    top = G_SHAPE[-1][0] - WALL
+    for y0, y1, skin in ((G_CORNER + G_JOIN, G_CORNER + reach + 1.0, 1.0), (G_CORNER - reach, G_CORNER + reach + 1.0, WALL + 0.2)):       # its root in the wall, and the lip, clear of the corner
+        lip = pf.Solid()
+        lip.add_box([-90.0, y0, low], [-63.5, y1, top + (0.5 if skin < WALL else -0.4)])
+        lip.keep_inside(tower(G_SHAPE, skin))
+        lip.cut_solid(tower(G_SHAPE, WALL + 0.2 + WALL))
+        if skin > WALL:                                         # it is printed upside down, and grows out of the root at 45 degrees
+            a = [0.0, G_CORNER, top - 0.4]
+            beyond(lip, (a, pf.add(a, [10.0, 0.0, 0.0]), pf.add(a, [0.0, -10.0, -10.0])), [0.0, G_CORNER + 5.0, 0.0])
+        back.add_solid(lip)
+    return {"skin, base, front": front, "skin, base, back": back, "skin, base, corner": corner}
 
 
 def base_screws():
