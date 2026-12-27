@@ -323,7 +323,7 @@ The tight place is the way out of the base joint's bore: a right angle under the
 
 It is drawn again from the owner's reference picture, one section at a time: [`CAD/skin/skin_fusion.py`](../CAD/skin/skin_fusion.py). All sections are drawn as they are made, 20 pieces, about 1.1 kg together. The simulator shows it and weighs it, as solid as it is drawn, but lets nothing touch it, unless asked (`skin` in `sim/model.py`). Where two sections meet, the metal shows with its black screws, and at least 1.5 mm of air is left to turn in. Dark pieces are only there to hold white ones (owner, 2026-12-24). How it is held, split, printed and cooled, with the threads it needs in the metal: [`skin.md`](skin.md). The covers taken out on 2026-12-24 are in git.
 
-**Whether it still fits the arm** says `python CAD/skin/try_skin.py`: every piece against everything drawn, as it sits and with each joint turned through its travel. It names each place by its coordinates, and fails as long as there is one. Poses with several joints turned are the simulator's; of the jobs, `check.py` runs only the finding of the shells with the skin counted.
+**Whether it still fits the arm** says `python CAD/skin/try_skin.py`: every piece against everything drawn, as it sits and with each joint turned through its travel. It also looks for walls thinner than the printer can lay, 0.5 mm, and for large ones under 1 mm; a hole that nobody meant shows up that way, as the wall round it runs out to nothing. It names each place by its coordinates, and fails as long as there is one. Poses with several joints turned are the simulator's; of the jobs, `check.py` runs only the finding of the shells with the skin counted.
 
 What holds:
 

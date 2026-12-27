@@ -631,6 +631,14 @@ file = "CAD/skin/try_skin.py"
 old = 'FITTINGS if "boards" in f]'
 new = 'FITTINGS if "boards" not in f]'
 says = "held against it: never looked at control board"
+[[mistake]]
+check = "CAD/skin/try_skin.py shoulder"
+what = "a hole through the skin that nobody meant: the room for a plug, cut without a look at the wall"
+file = "CAD/skin/skin_fusion.py"
+old = "plugs.keep_inside(shoulder_block(0.7,"
+new = "plugs.keep_inside(shoulder_block(-9.0,"
+draw = true
+says = "drops out of the print, or is a hole nobody meant"
 # --- sim/limits_check.py: the shoulder held against gravity
 [[mistake]]
 check = "sim/limits_check.py"

@@ -13,7 +13,6 @@ why = "Diagrams, written as SVG text. They follow a change of the wiring only wh
 
 [[picture]]
 files = [
-    "docs/pictures/skin/*.png",
     "docs/pictures/touch-probe.png",
     "docs/pictures/gripper.png",
 ]

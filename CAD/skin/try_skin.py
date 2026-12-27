@@ -9,6 +9,7 @@ Run:  python CAD/skin/try_skin.py                    (two minutes)
   screws    each has the skin under its head and 3.5 mm of its thread in metal, in an insert's seat or in plastic, before its end; the light pieces' and the fan's too
   eyes      each eye for a cable tie is whole: a tie holds on to it
   inside    the light pieces, fans and sensors with their plugs and wires lie in the skin, not on its outside, which nothing else here would notice
+  walls     none is thinner than it prints. So a hole that nobody meant is found as well: the wall round it runs out to nothing
   turning   what a joint turns past a piece: 1.5 mm of air through the whole travel. One joint turns, the others stay in the zero pose (the elbow with
             the upper arm upright, as in CAD/travel.py). Each step is as long as the room that is left allows, so nothing slips through between two angles
 
@@ -34,10 +35,14 @@ from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape
 from OCP.TopLoc import TopLoc_Location
 from OCP.TopoDS import TopoDS_Compound
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import connected_components
+from scipy.spatial import cKDTree
 
 sys.path[:0] = [str(Path(__file__).resolve().parents[1] / p) for p in ("", "trials")]
 import looked  # noqa: E402
 import meshes  # noqa: E402
+import mill  # noqa: E402
 import outside  # noqa: E402
 import room  # noqa: E402
 import solids  # noqa: E402
@@ -50,6 +55,8 @@ ROUNDING = .01              # mm: a gap drawn as 1.5 is one
 FINE = 1.0                  # mm that anything moves between two looks where the room is nearly used up: a corner between them is at most 0.1 mm nearer
 COARSE = 5.0                # degrees between two looks where it is too near already
 IN_IT = ("light ", "fan", "temperature sensor", "wires, lights", "wires, fan", "wires, sensors")
+ONE_LINE, TWO_LINES = 0.5, 0.95      # mm: a wall thinner than one line of the printer drops out; thinner than two (1.0) it is weak, and a large one breaks
+MEANT = {"skin, forearm, front": (0.75, "four layers, on the bed, over the frame's strip")}     # a large thin place that is meant: how thin, and why it holds
 OPEN = .33                  # of all directions. From inside at most .23 are open, at the shoulder's edge over the gap to the base; from a wall's outside .45 or more
 # what stands on the bench where only the arm's outer end comes, in poses with several joints turned: the bare metal can meet it as well
 SIMULATED = (*travel.ON_THE_BENCH, *(f"holder of the {tool}" for tool in room.tool_change.HOLDERS["at"]))
@@ -359,6 +366,41 @@ def inside():
     return wrong, many
 
 
+def _spread(triangles, step=0.35):
+    """Points about `step` apart on a mesh, the way out at each, and the area each stands for."""
+    n = np.cross(triangles[:, 1] - triangles[:, 0], triangles[:, 2] - triangles[:, 0])
+    area = np.linalg.norm(n, axis=1)
+    t, n, area = triangles[area > 1e-9], n[area > 1e-9] / area[area > 1e-9, None], area[area > 1e-9] / 2
+    many, dice = np.maximum(1, np.ceil(area / step ** 2)).astype(int), np.random.default_rng(1)
+    i, (u, v) = np.repeat(np.arange(len(t)), many), dice.random((2, many.sum()))
+    u, v = np.where(u + v > 1, 1 - u, u), np.where(u + v > 1, 1 - v, v)
+    return t[i, 0] + u[:, None] * (t[i, 1] - t[i, 0]) + v[:, None] * (t[i, 2] - t[i, 0]), n[i], (area / many)[i]
+
+
+def walls(name):
+    """Where a piece is thinner than it prints. A hole that nobody meant has a wall round it that runs out to nothing, so this finds it: a hole that is meant has whole walls."""
+    at, out, area = _spread(np.array(mill.triangles(pieces()[name][1])))
+    near, thick = cKDTree(at), np.full(len(at), 9.0)
+    for k in range(0, len(at), 100_000):
+        across = near.query_ball_point(at[k:k + 100_000] - out[k:k + 100_000] * TWO_LINES / 2, TWO_LINES / 2 + 0.15)
+        i, j = np.repeat(np.arange(len(across)), [len(a) for a in across]) + k, np.concatenate([np.array(a, int) for a in across])
+        d = at[j] - at[i]
+        through = -(d * out[i]).sum(1)
+        facing_ = (through > 0.005) & (through < TWO_LINES) & (np.linalg.norm(d + through[:, None] * out[i], axis=1) < 0.35) & ((out[i] * out[j]).sum(1) < -0.9)
+        np.minimum.at(thick, i[facing_], through[facing_])
+    thin, wrong = np.flatnonzero(thick < TWO_LINES), []
+    if len(thin):
+        pairs = cKDTree(at[thin]).query_pairs(1.0, output_type="ndarray")
+        spots = connected_components(csr_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(thin),) * 2), directed=False)[1]
+        for k in range(spots.max() + 1):
+            those = thin[spots == k]
+            for limit, most, what in ((ONE_LINE, 1.5, "drops out of the print, or is a hole nobody meant"), (TWO_LINES, 200.0, "breaks off")):
+                size = area[those[thick[those] < limit]].sum() / 2
+                if size > most and not (limit == TWO_LINES and thick[those].min() > MEANT.get(name, (9.0,))[0]):
+                    wrong.append(f"{size:.0f} mm² of its wall near {', '.join(f'{v:.0f}' for v in at[those].mean(0))} are thinner than {limit} mm: that {what}")
+    return wrong
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     words, bad = sys.argv[1:], 0
@@ -370,6 +412,7 @@ def main() -> int:
         sits = {n: pool.submit(still, n) for n in listed}
         turns = {(n, j): pool.submit(turning, (n, j)) for j in numbers for n in listed}
         screws = {k: pool.submit(holds, k) for k in ([*outside.kf.SECTIONS, "seats"] if not words else [])}
+        thin = {n: pool.submit(walls, n) for n in listed}
         whole = [(pool.submit(eyes), "eyes for cable ties", "whole"), (pool.submit(inside), "light pieces, fans, sensors, their plugs and wires", "inside the skin")] if not words else []
         for n in listed:
             bench = {m for m in SIMULATED if pieces()[n][0] and any(w.startswith(m) for w in looked.things()) and not any(w.startswith(m) for w in without)}
@@ -381,9 +424,9 @@ def main() -> int:
                 more, names = turns[n, j].result()
                 wrong = wrong + more
                 left.at(*names)
-            wrong = wrong + left.missing()
+            wrong = wrong + left.missing() + thin[n].result()
             bad += len(wrong)
-            print(f"  {'FAIL' if wrong else 'pass'}  {n}" + ("" if wrong else ": clear of everything, still and turning"), flush=True)
+            print(f"  {'FAIL' if wrong else 'pass'}  {n}" + ("" if wrong else ": clear of everything, still and turning, no wall too thin"), flush=True)
             for w in wrong:
                 print(f"        FAIL  {n}: {w}")
     if screws:

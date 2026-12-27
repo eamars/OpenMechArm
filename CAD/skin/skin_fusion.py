@@ -287,7 +287,7 @@ def cap():
         """Round, and wider above the groove: from OUT to CAP_OUT at 45 degrees."""
         s = disc(0.0, OUT - by, low, start + 0.01)
         s.add_solid(cone([0.0, start, Z], 2 * (OUT - by), [0.0, start + grow, Z], 2 * (CAP_OUT - by)))
-        s.add_solid(disc(0.0, CAP_OUT - by, start + grow - 0.01, top))
+        s.add_solid(disc(0.0, CAP_OUT - by, start + grow, top))
         return s
     outer, inner, whole = flared(0.0, LIP + 0.01, LIP, CAP), flared(WALL, LIP + 0.8, LIP - 1, CAP - WALL), flared(0.5, LIP + 0.2, LIP, CAP)
     for f in faces:
@@ -550,11 +550,13 @@ def fore_rim():
     s.cut_solid(away)
     s.cut_solid(disc(X1, 50.0 - WALL, 0.0, 31.0))
     s.cut_box([X1, 0.0, Z - half_], [400.0, 31.0, Z + half_])
-    s.cut_solid(cone([X1, 30.9, Z], 96.0, [X1, 38.3, Z], 2 * 40.6))             # leaning inwards over the metal's round end
+    s.cut_solid(cone([X1, 31.0, Z], 96.0, [X1, 38.4, Z], 2 * 40.6))             # leaning inwards over the metal's round end
     s.cut_box([X1, 30.0, Z - 40.6], [400.0, 60.0, Z + 40.6])
     for side in (1, -1):
-        s.cut_solid(pf.prism([[X1, 30.9, Z + side * 48.0], [X1, 30.9, Z + side * 40.5], [X1, 38.4, Z + side * 40.5]], [1.0, 0.0, 0.0], 100.0))
+        s.cut_solid(pf.prism([[X1, 31.0, Z + side * 48.0], [X1, 31.0, Z + side * 40.5], [X1, 38.5, Z + side * 40.5]], [1.0, 0.0, 0.0], 100.0))
     s.cut_solid(disc(X1, 40.6, 30.0, 60.0))
+    for side in (1, -1):                            # where the groove's curve meets the inside of the straight wall: it ends where 1 mm of it is left
+        s.cut_box([X1 + math.sqrt(F_ELBOW ** 2 - (half_ + 1.0) ** 2), F_LOW, Z + side * 47.0], [X1 + 30.0, 31.0, Z + side * 60.0])
     bed, far = F_POSTS[2][2], F_WIDE - WALL - 0.4
     ring, keep = disc(X1, far, bed, low + 0.2), pf.Solid()                      # a ring under it that lies in the back shell's edge and closes the ledge: a channel, open to the bed
     ring.cut_solid(disc(X1, 48.0, 0.0, 20.0))
@@ -570,7 +572,7 @@ def fore_rim():
     s.add_solid(ring)
     for side in (1, -1):
         box = lambda to, x0, x1, y0, y1, a, b: to.add_box([x0, y0, Z + side * a], [x1, y1, Z + side * b])
-        box(s, X1 - 1.0, end, bed, low + 2.0, half_ - 2.4, half_ - 0.4)                      # the same along both sides
+        box(s, X1 - 13.0, end, bed, low + 2.0, half_ - 2.4, half_ - 0.4)                     # the same along both sides, from where the ring is still thick
         box(s, X1 - 1.0, end, low, low + 2.0, half_ - 2.4, half_ + 1.0)
         for x in F_RIM_X:                           # pockets round the screws' heads
             fore_side(x, F_RIM_Y, side).stands(s, (-4.9, 4.9), (-4.9, 4.9), 5.4)
@@ -621,6 +623,7 @@ def fore_front():
             s.add_solid(pocket)
             s.cut_cyl([x, F_FRONT_Y, Z + side * 35.0], [x, F_FRONT_Y, Z + side * 60.0], HOLE)
             s.cut_cyl([x, F_FRONT_Y, Z + side * (F_HALF - 3.4)], [x, F_FRONT_Y, Z + side * 60.0], HEAD)
+            s.cut_box([x - 2.3, F_LIP, Z + side * (F_HALF - 3.4)], [x + 2.3, F_FRONT_Y - 2.0, Z + side * (F_HALF - WALL)])            # behind the outer wall 0.3 mm would be left under it
     (xa, za), (xb, zb) = F_LAND
     for side in (1, -1):
         land = pf.Solid()                           # bare metal where the rubber lands
@@ -649,7 +652,7 @@ def fore_frame():
     keep.add_box([X1, 0.0, Z - F_HALF + WALL + 0.2], [400.0, 100.0, Z + F_HALF - WALL - 0.2])
     arc.keep_inside(keep)
     s.add_solid(arc)
-    strip, keep = disc(X1, F_STRIP[0], F_FACE + 0.1, F_STRIP[2]), pf.Solid()
+    strip, keep = disc(X1, F_STRIP[0], F_FACE, F_STRIP[2]), pf.Solid()
     keep.add_box([X1, 0.0, Z - F_STRIP[1]], [400.0, 100.0, Z + F_STRIP[1]])
     strip.keep_inside(keep)
     s.add_solid(strip)
@@ -658,7 +661,7 @@ def fore_frame():
         for y, a, b in ((F_RIM_Y + 5.5, 38.7, F_HALF - WALL - 0.2), (F_RIM_Y - 4.0, 33.0, F_HALF - 5.8)):
             s.add_box([F_RIM_X[0] - 5.0, y, Z + side * a], [F_NECK - 2.0, F_LIP + 0.4, Z + side * b])
     metal, over = fore_metal(AIR), pf.Solid()
-    over.add_box([200.0, F_FACE + 0.1, 0.0], [600.0, 200.0, 400.0])
+    over.add_box([200.0, F_FACE, 0.0], [600.0, 200.0, 400.0])
     metal.cut_solid(over)
     s.cut_solid(metal)
     box = lambda x0, x1, y0, y1, a, b: s.add_box([x0, y0, Z + a], [x1, y1, Z + b])
@@ -756,7 +759,7 @@ def wrist_body():
     y, high = W_SLOTS
     end = Wall([W_X + W_ROUND, y, Z], [1.0, 0.0, 0.0], [0.0, -1.0, 0.0])
     for z in (-8.4, -2.8, 2.8, 8.4):
-        end.slot(s, z, high)
+        end.slot(s, z, high, 1.5)
     s.cut_solid(wrist_metal())
     s.cut_box([491.7, -69.0, Z - 15.6], [501.0, -64.0, Z - 6.4])        # the earth lug
     for x, z in W_FEET:                                                 # its feet, printed on the slope below them
@@ -866,6 +869,8 @@ def tip_shell():
     s.cut_solid(block(WALL))
     s.cut_cyl([553.0, 0.0, Z], [V_FRONT + 1, 0.0, Z], 2 * (V_MOTOR + 0.3))                                                  # the motor, and its way in
     s.cut_box([553.0, V_LOW - 1, Z - V_MOTOR - 0.3], [V_FRONT + 1, 0.0, Z + V_MOTOR + 0.3])
+    for side in (1, -1):                                                                                                    # below here the way in for the motor leaves the wall less than 1 mm
+        s.cut_solid(pf.prism([[553.0, V_LOW - 2, Z + side * 30.0], [553.0, -29.0, Z + side * 30.0], [V_FRONT + 1, -14.7, Z + side * 30.0], [V_FRONT + 1, V_LOW - 2, Z + side * 30.0]], [0.0, 0.0, float(side)], 20.0))
     (xa, wa), (xb, wb) = V_FLOOR                                                                                            # the bracket's floor
     floor = pf.Solid()
     floor.add_box([xa, V_LOW - 1, Z - wb], [V_FRONT + 1, -37.0, Z + wb])
@@ -901,7 +906,7 @@ H_LOW = 137.5                                   # z of the body's lower edge: th
 H_METAL = 55.0 + AIR                            # the bracket: half its width, and its round top
 H_UPRIGHT = 20.5                                # y of its upright's back
 # flat faces towards the back: direction about the shoulder's axis, distance from it at the back, and how much it grows per mm forwards
-H_FACES = [(28.0, 52.8, 0.058), (68.0, 50.2, 0.095), (112.0, 50.6, 0.090), (152.0, 50.2, 0.095),       # long ones, out of the arch
+H_FACES = [(28.0, 52.8, 0.058), (68.0, 54.2, 0.050), (112.0, 54.2, 0.050), (152.0, 50.2, 0.095),       # long ones, out of the arch
            (0.0, 49.0, 0.60), (180.0, 47.5, 0.65), (46.0, 43.5, 0.70), (92.0, 40.5, 0.80), (136.0, 42.0, 0.74)]    # round the back
 H_STOP = 9.0                                    # y where the bulge round the upper stop's screw begins: its end sticks out behind the upright, to 12.5
 H_FEET = [(-19.0, 238.0), (19.0, 238.0), (-48.0, 172.0)]        # its screws into the upright, from behind: x and z
@@ -992,8 +997,10 @@ def shoulder_body():
     inner = pf.Solid()                              # what stands inside, kept within the shell
     for wall in shoulder_lights():
         wall.light_along(s)
-        for a, b in ((28.7, 40.7), (-40.7, -28.7)):         # room for its plugs, a little into the wall where that is round
-            s.cut_solid(wall.slab((-5.2, 5.2), (a, b), (1.6, WALL + 4.6)))
+        for a, b in ((28.7, 40.7), (-40.7, -28.7)):         # room for its plugs, a little into the wall where that is round, never so far that less than 0.7 mm of it is left: more, and the plugs lack room
+            plugs = wall.slab((-5.2, 5.2), (a, b), (1.6, WALL + 4.6))
+            plugs.keep_inside(shoulder_block(0.7, H_FRONT + 1.0, H_LOW - 1.0))
+            s.cut_solid(plugs)
     shoulder_fan().fan(s)
     y, heights, high = H_SLOTS
     for angle, those in heights.items():
@@ -1001,6 +1008,7 @@ def shoulder_body():
             shoulder_wall(angle, z, y).slot(s, 0.0, high)
     for wall in shoulder_ties():
         wall.tie(s)
+    s.keep_inside(shoulder_block(0.0, H_FRONT, H_LOW))                      # what stands on a wall near a corner ends there
     for x, z in H_FEET:                             # its feet, printed on the slope behind them
         far, out = math.hypot(x, z - Z), [x, 0.0, z - Z]
         out, back = ([v / far for v in out], H_OUT) if z > Z else ([math.copysign(1.0, x), 0.0, 0.0], H_OUT)
@@ -1110,12 +1118,12 @@ class Wall:
         for x in (-lights, lights):
             self.hole(s, 0.0, x, (-1.0, WALL + 1.0), 6.0)
 
-    def slot(self, s, x, high):
-        """A slot for air, 3 mm wide, so that no finger gets in: pointed at both ends, as they close over nothing in the print."""
-        s.cut_solid(self.slab((x - 1.5, x + 1.5), (-high, high), (-1.0, WALL + 0.5)))
+    def slot(self, s, x, high, more=0.0):
+        """A slot for air, 3 mm wide, so that no finger gets in: pointed at both ends, as they close over nothing in the print. In a round wall it goes `more` deeper."""
+        s.cut_solid(self.slab((x - 1.5, x + 1.5), (-high, high), (-1.0, WALL + 0.5 + more)))
         for end in (-high, high):
             a, b = pf.add([0.0, 0.0, 0.0], self.along, math.sqrt(0.5)), pf.add([0.0, 0.0, 0.0], self.up, math.sqrt(0.5))
-            s.cut_slab(self.point(x, end, WALL / 2 - 0.25), pf.add(a, b), pf.add(a, b, -1.0), 1.5 * math.sqrt(2), 1.5 * math.sqrt(2), WALL + 1.5)
+            s.cut_slab(self.point(x, end, (WALL - 0.5 + more) / 2), pf.add(a, b), pf.add(a, b, -1.0), 1.5 * math.sqrt(2), 1.5 * math.sqrt(2), WALL + 1.5 + more)
 
     def fan(self, s):
         """A fan's seat against the wall, with the slots it draws through."""

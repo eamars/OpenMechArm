@@ -59,7 +59,7 @@
 
 **Drawn for the PHU20,** the motor of this run (owner, 2026-12-27). If a PHU25 comes in a later one, this section is drawn again ([ADR-006](developments_plans/ADR-006-shoulder_motor/README.md)).
 
-**Drawn** (`shoulder_body` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): one piece, 87 g with solid walls, 6 more than before. Its back wall stands 5 mm further out than in the first drawing: six thick wires turn round there between the T board and the joint.
+**Drawn** (`shoulder_body` in [`skin_fusion.py`](../CAD/skin/skin_fusion.py)): one piece, 88 g with solid walls, 7 more than before. Its back wall stands 5 mm further out than in the first drawing: six thick wires turn round there between the T board and the joint.
 
 ![The shoulder's skin from inside](pictures/skin/shoulder-inside.png)
 
@@ -95,7 +95,7 @@
 - **Fan** near the elbow, over the T board, behind four slots. The air runs along the bar and leaves through four slots in the lower side, near the shoulder.
 - **Fitted from the start.** While 2 kg are held in the gripper stretched out for good it takes the elbow's motor from 46 degrees over the room to 31, and the T board beside it from 75 °C to 64 ([the sum](accuracy.md#heat)). It does little for the shoulder's motor, which has its own.
 - **Cables:** six eyes for ties, five on the lights' way round from the T board and one at the small plug in the fan's wires.
-- **Printed:** band, frame, cap and drum lying flat. The faceted body stands on its shoulder end, 204 mm high; 3 to 4 cm² need support.
+- **Printed:** band, frame, cap and drum lying flat. The faceted body stands on its shoulder end, 204 mm high, on two narrow ends of its walls: with a wide brim, and support.
 
 With a PHU25 the bar's round end and with it cap, band and frame grow at the shoulder. How they are held stays.
 
@@ -115,7 +115,7 @@ With a PHU25 the bar's round end and with it cap, band and frame grow at the sho
 - **The frame goes round what lies there:** above over the wrist camera's plug, with a web down to its feet outside the plug's thin wires; below over the earth wire.
 - **Lights:** one piece on top, one below, one on each of the two slanted faces: four lights from above, from below and from outside. Those on top and below sit near the wrist: further back the board's edge would catch them as the shell comes off. **Fan** in the middle of the deep shell, over the board, behind four slots; the air leaves through four slots below, at the elbow. It is fitted, and an eye in the back wall holds the small plug in its wires.
 - **Weight:** with skin, light pieces, cables and fan in it the elbow's motor needs 26.8 of its 27 N·m at full stretch with 2 kg. So forearm and wrist may still gain about 0.1 kg.
-- **Printed:** deep shell and front lying on their large faces, without support. The front's slanted edges are 47° steep for it, so they are narrower than before. The rim stands on its ring, with a little support along its two straight ends; the frame lies on its outer side, with about 6 cm² of support for each half.
+- **Printed:** deep shell and front lying on their large faces, without support. The front's slanted edges are 47° steep for it, so they are narrower than before. The rim stands on its ring, with a little support along its two straight ends. How the frame lies and what support it needs is on its making sheets, [upper half](making-sheets/skin-forearm-frame-upper.md) and [lower half](making-sheets/skin-forearm-frame-lower.md). Its strip across the face, the floor of the groove, is 1 mm thick, as much as the front shell leaves room for; fitted, it rests on the metal.
 
 ## Wrist
 
@@ -126,7 +126,7 @@ With a PHU25 the bar's round end and with it cap, band and frame grow at the sho
 ![The body of the wrist's first half from inside](pictures/skin/wrist-inside.png)
 
 - **First half:** the body on two threads in wrist bracket 1, reached with the cap off, past the motor. Four screws go through the cap and the dark ring into the body's corners behind the motor and press the ring between the two. Cap and rear wall leave room for J5's power wire.
-- **Second half:** one shell on two threads in wrist bracket 2, the key through its top. Its round back and its sides stand back a little, so that at J5's full bend it passes the laid wires with 1.8 mm. It is cut back 0.5 mm on both sides where the heads of the wires' ties pass it at the full bend.
+- **Second half:** one shell on two threads in wrist bracket 2, the key through its top. Its round back and its sides stand back a little, so that at J5's full bend it passes the laid wires with 1.8 mm. It is cut back 0.5 mm on both sides where the heads of the wires' ties pass it at the full bend. In front its lower edges end higher up, where the motor's way in would leave the wall less than 1 mm.
 - **What keeps a part from turning on a single screw:** nothing here hangs on one.
 - **Off:** cap, ring and body to one side, the shell to the other.
 - **No lights and no board here.** One place for a fan over J5's motor is kept, in the body's rear wall behind four slots, as [`accuracy.md`](accuracy.md#heat) asks; the air leaves through four slots in the round end. It draws its air from the gap to the forearm, 6 mm. **With a fan in it,** J5's power wires have to be pushed in by some 6 mm while the body comes off: they bow out past the fan there.
