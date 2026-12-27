@@ -35,7 +35,7 @@ The quick mount that every tool shares:
 | Joints holding still, worst pose, of their rated torque | J2 90 %, J3 59 %, J4 41 %, J5 40 %; J1 and J6 next to nothing |
 | Heaviest tool | 2.6 kg with its weight 100 mm beyond the tool face; 1.1 kg at 300 mm, where the tool mount is the limit |
 | Reach, tool pointing down | a 250 × 250 mm area at every height from 100 to 300 mm |
-| Strength | every part takes its joints' own limits: metal at least ×2.8 against yield, screws ×1.3 |
+| Strength | the arm takes its joints' own limits: its metal at least ×3.0 against yield, its screws and stops ×1.3. A tool's holder on the bench takes the arm's hardest push: metal ×1.8, its posts' screws ×1.3 |
 | Stiffness | 10 N sideways moves the tool 0.17 mm in the working pose; the lowest vibration is at about 17 Hz |
 | Printing, on a 250 × 250 mm plate 350 mm in front of the base | flat layers up to 200 mm high; the nozzle leaning up to 30° once 10 mm of flat layers are down, over the whole plate from 25 mm up |
 | Structure | a skeleton of milled 6061 aluminium, made for a 3-axis mill, under a printed skin |
