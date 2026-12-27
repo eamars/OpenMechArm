@@ -75,9 +75,9 @@ OUTSIDE = "outside"
 # a maker's own model, where one was fetched (film/README.md says from where): its file, and its frame in the gripper's. Without the file the stand-in stays
 MAKERS = REPO / "out" / "software" / "film" / "makers"
 MOTOR = MAKERS / "motor" / "DM-J4310-2EC-3D-20261130.stp", np.array([[-1, 0, 0, 0], [0, 0, -1, 0], [0, -1, 0, 53.5]])         # its sockets to the plug, its output to the pinion
-VIEW = ((285.0, 95.0, 80.0), 1400.0, 233.0, -20.0, 32.0)      # what the camera looks at, from how far, MuJoCo's azimuth and elevation, the angle from the picture's top to its bottom
+VIEW = ((285.0, 95.0, 90.0), 1400.0, 233.0, -20.0, 32.0)      # what the camera looks at, from how far, MuJoCo's azimuth and elevation, the angle from the picture's top to its bottom
 # close by the cables, riding with a section: its body, the eye and what it looks at in the frame of the arm's zero pose, and the angle from the picture's top to its bottom
-STRAND = {"elbow": ("link2", (537.0, 551.0, 231.0), (287.0, 115.0, 189.0), 22.0), "wrist": ("link4", (404.0, -536.0, -97.0), (535.0, -70.0, 186.0), 24.0)}
+STRAND = {"elbow, close": ("link2", (537.0, 551.0, 231.0), (287.0, 115.0, 189.0), 22.0), "wrist, close": ("link4", (404.0, -536.0, -97.0), (535.0, -70.0, 186.0), 24.0)}
 METAL, SCREW, JOINT = (0.78, 0.79, 0.81), (0.06, 0.06, 0.065), (0.13, 0.13, 0.15)
 LOOKS = (("metal", METAL), ("screws", SCREW))       # painted in Fusion as its assembly is (CAD/looks_fusion.py); every other shape keeps the colour given here
 
