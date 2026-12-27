@@ -7,17 +7,27 @@ Every cable of [`arm/cables.toml`](../../arm/cables.toml) that has a drawn way i
 | `lay.py` | lays the cables and writes `laid.json`. It begins from what is laid: a few minutes. `lay.py anew` lays all from the start: about half an hour |
 | `laid.json` | each wire's line, and what its cable is to be cut to |
 | `draw.py` | makes the STEP files from `laid.json` |
-| `check.py` | checks the laid cables against the arm as it is drawn today. A minute and a half |
+| `turn.py` | what comes near a wire while a joint turns; part of `check.py` |
+| `check.py` | checks the laid cables against the arm as it is drawn today. Two and a half minutes |
 | `picture.py` | pictures out of the STEP files. A bend that is too tight has a black ring |
 
 After a part, a plug or a way has changed: `lay.py`, `draw.py`, `check.py`. Where something is wrong, the wires near that place are moved, and one that does not come right that way, or has another way, is laid in again. All others stay as they lie. The laying and the check use the same tests, so what `lay.py` calls right passes.
 
 ## When the arm changes
 
-`check.py` reads the arm's files in this folder at every run: the metal, the joints, the [printed skin](../../CAD/skin/), our own boards, the holds, and what is bought ([`arm/bought.toml`](../../arm/bought.toml)). With each wire `laid.json` keeps what it was laid by: its way, its two ends, and how far the nearest part was from it all along.
+`check.py` reads the arm's files in this folder at every run: the metal and its screw heads, the joints, the [printed skin](../../CAD/skin/), our own boards, the holds, and what is bought ([`arm/bought.toml`](../../arm/bought.toml)). With each wire `laid.json` keeps what it was laid by: its way, its two ends, and how far the nearest part was from it all along.
 
 - **Something within 6 mm of a wire's middle is no longer where it was,** by more than 0.3 mm: the check fails, says "out of date", and names the cable, the place and the part. So it does for a changed way, plug or thickness, and for a new cable.
 - **A change where no wire lies** does not show, and nothing has to be laid again.
+
+## When the arm moves
+
+Each section's file turns with its section, as in a film of the arm. The wires are cut in the middle of the joints' bores, 38 mm deep or more in the joint and at most 4 mm from its axis: however a joint is turned, both ends stay in the bore, and nobody sees them.
+
+`check.py` turns each joint through its whole travel, the wires stiff as they lie: past those before the joint goes all that is behind it, and the other way round, with metal, skin, boards, bought parts, every tool and the other wires. 0.5 mm have to be left, as [`CAD/travel.py`](../../CAD/travel.py) asks of everything else. One joint turns at a time; poses with several joints turned are not looked at.
+
+- **Nearest is the wrist's printed shell:** with J5 at the end of its travel, 107°, it passes the tool's 24 V at 0.7 mm. Past everything else there is 1.5 mm or more.
+- **On the arm the wires give a little** between the two holds of a joint. In a film they do not: they keep the shape they have with each joint in the middle of its travel.
 
 ## How a cable is laid
 

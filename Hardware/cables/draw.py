@@ -8,9 +8,9 @@ import hashlib, json, math, re, sys
 import numpy as np
 import lay
 
-# the sections, each up to the middle of the next joint's bore: its file, what it stands on in arm/bought.toml, and where a wire leaves it: a place in that bore and the bore's direction
-SECTIONS = [("base", "bench", (0, 0, 134), (0, 0, 1)), ("shoulder-bracket", "J1", (0, 41.5, 191), (0, 1, 0)), ("upper-arm", "J2", (300, 48.5, 191), (0, -1, 0)), ("forearm", "J3", (491.5, 0, 191), (1, 0, 0)),
-            ("wrist-bracket-1", "J4", (552, -45.5, 191), (0, 1, 0)), ("wrist-bracket-2", "J5", (630, 0, 191), (1, 0, 0)), ("tool-flange", "J6", None, None)]
+# the sections, each up to the middle of the next joint's bore: its file, and what it stands on in arm/bought.toml
+SECTIONS = [("base", "bench"), ("shoulder-bracket", "J1"), ("upper-arm", "J2"), ("forearm", "J3"), ("wrist-bracket-1", "J4"), ("wrist-bracket-2", "J5"), ("tool-flange", "J6")]
+BORES = [((j["face"] + j["rear"]) / 2, j["axis"]) for j in lay.solids.joints().values()]     # where a wire leaves its section: the middle of the bore, and the bore's direction
 
 
 EVERY = (25.0, 15.0)                    # one circle of a wire after so many degrees of bend, or so many mm
@@ -19,8 +19,8 @@ EVERY = (25.0, 15.0)                    # one circle of a wire after so many deg
 def cut(line):
     """A wire's line in pieces, by section: [(section, its points)]."""
     out, here, start = [], None, 0; at = []
-    for k, (_, _, p, e) in enumerate(SECTIONS[:-1]):
-        d = (line - p) @ np.array(e, float); near = np.linalg.norm(line - p - d[:, None] * e, axis=1) < 12
+    for k, (p, e) in enumerate(BORES):
+        d = (line - p) @ e; near = np.linalg.norm(line - p - d[:, None] * e, axis=1) < 12
         at += [(i, k, d[i] < 0) for i in np.flatnonzero((d[:-1] < 0) != (d[1:] < 0)) if near[i]]
     for i, k, on in sorted(at):
         here = k if on else k + 1; out.append((here, line[start:i + 1])); start = i; here = k + 1 if on else k
@@ -105,12 +105,12 @@ def write(name, solids):
 
 
 def of_these():
-    """Says in a STEP file which wires it was made of: a sum over laid.json."""
-    return hashlib.sha256((lay.HERE / "laid.json").read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:16]
+    """Says in a STEP file which wires it was made of, and where they were cut: a sum over laid.json and the middles of the bores."""
+    where = json.dumps([np.round([p, e], 2).tolist() for p, e in BORES]); return hashlib.sha256((lay.HERE / "laid.json").read_bytes().replace(b"\r\n", b"\n") + where.encode()).hexdigest()[:16]
 
 
 def stale():
-    return [f"{n}.step is not of the wires in laid.json: run Hardware/cables/draw.py" for n, *_ in SECTIONS if not (f := lay.HERE / f"{n}.step").exists() or of_these().encode() not in f.read_bytes()[:2000]]
+    return [f"{n}.step is not of the wires in laid.json, cut in the middle of the bores: run Hardware/cables/draw.py" for n, *_ in SECTIONS if not (f := lay.HERE / f"{n}.step").exists() or of_these().encode() not in f.read_bytes()[:2000]]
 
 
 def main():

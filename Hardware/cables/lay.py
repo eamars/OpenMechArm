@@ -182,22 +182,29 @@ def drawn_way(points):
 
 
 # ---------------------------------------------------------------- the parts, as a field of distances
-SKIP = ("cable tie", ", room for", "tool plate", "gripper", "hotend", "powder", "power box", "filament", "controller", "fixed camera", "emergency", "hold-to-run", "earth lug", "contact block, room", ", ties", ", the other way")          # of the two places kept for a camera's plug only one is used; a light's plugs are in no other cable's way
+SKIP = ("cable tie", ", room for", "power box", "filament", "controller", "fixed camera", "emergency", "hold-to-run", "earth lug", "contact block, room", ", ties", ", the other way")          # of the two places kept for a camera's plug only one is used; a light's plugs are in no other cable's way
 def things():
-    out = [(n, s, None) for n, s in solids.parts().items()] + [(n, s, None) for n, j in solids.joints().items() for g in solids.joint_shapes(j).values() for s in g]
-    for s, pieces in solids.bought(("boards", "wired camera")):
-        if s["name"] in WIRES or any(k in s["name"] for k in SKIP) and not s["name"].startswith("light "): continue
+    """All that a wire has to keep clear of, whichever tool is on: [(name, solid, how many joints turn it)]."""
+    import travel
+    link, B = lambda on: 0 if on == "bench" else int(on[1]), solids.bought_items
+    out = [(n, s, travel.LINK[n]) for n, s in solids.parts().items()] + [(n, s, k) for n, k, heads in travel.heads() for s in solids.pieces(heads)]
+    for k, (n, j) in enumerate(solids.joints().items()):
+        shapes = solids.joint_shapes(j); out += [(n, s, k) for s in shapes["body"]] + [(n, s, k + 1) for s in shapes["output"]]
+    seen = set()
+    for s, pieces in (q for f in B.FITTINGS if "boards" in f for q in solids.bought(f)):
+        if s["name"] in WIRES or s["name"] in seen or any(k in s["name"] for k in SKIP) and not s["name"].startswith("light "): continue
+        seen.add(s["name"])
         if s.get("board") and "printed" not in s and s["board"][0] in ("t-board", "forearm-board", "control", "contact-block", "converter-board"):
-            if s["name"] in ("T board, base", "T board, shoulder", "T board, elbow", "forearm board", "control board", "contact block", "converter board"): out += [(s["name"], q, None) for q in solids.pieces(solids.own_board(s))]
+            if s["name"] in ("T board, base", "T board, shoulder", "T board, elbow", "forearm board", "control board", "contact block", "converter board"): out += [(s["name"], q, link(s["on"])) for q in solids.pieces(solids.own_board(s))]
             continue
         if "printed" not in s and s["name"].startswith("wire ") and "board" not in s: continue      # a hold that is only a block so far: its channel is not drawn
         if "printed" in s:              # as drawn, with the channels its wires lie in: solids.bought() fills round holes
             _, at, axes = s["board"]
             room = solids.block(s["at"], s["axes"], np.array(s["size"]) + .002) if s["kind"] == "box" else solids.cylinder(*s["ends"], s["d"])
             pieces = solids.pieces(_common(solids.placed(solids._own_board(s["printed"]), np.column_stack([axes, at])), room))
-        out += [(s["name"], one, None) for q in pieces for one in solids.pieces(q)]
+        out += [(s["name"], one, link(s["on"])) for q in pieces for one in solids.pieces(q)]
     skin = tomllib.loads((solids.CAD / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]
-    return out + [(p["name"], one, None) for p in skin for one in solids.pieces(solids.step(solids.CAD / f"{p['step']}.step"))]
+    return out + [(p["name"], one, link(p["on"])) for p in skin for one in solids.pieces(solids.step(solids.CAD / f"{p['step']}.step"))]
 
 
 def _common(a, b):

@@ -26,8 +26,9 @@ def main(folder, only):
     laid = json.loads((lay.HERE / "laid.json").read_text(encoding="utf-8")); ren, win = vtk.vtkRenderer(), vtk.vtkRenderWindow()
     ren.SetBackground(1, 1, 1); win.SetOffScreenRendering(1); win.SetSize(*SIZE); win.SetMultiSamples(8); win.AddRenderer(ren)
     ren.SetUseDepthPeeling(1); ren.SetMaximumNumberOfPeels(12)
+    named = lambda f: {s["name"] for s in solids.bought_items.shapes(f)}; tools = set().union(*(named(f) for f in solids.bought_items.FITTINGS)) - named(("boards", "wired camera"))
     for n, s, _ in lay.things():
-        if n.startswith("skin"): continue
+        if n.startswith("skin") or n in tools: continue
         board, hold = "board" in n and "carrier" not in n or n.startswith("contact block"), n.startswith("wire ")
         if "screw" not in n: corners, three = lay.mesh(s, .2); ren.AddActor(actor(corners, three, (70, 140, 95) if board else (110, 116, 130) if hold else (190, 194, 200), .22 if board else .5 if hold else .14)) if len(three) else None
     for f, *_ in draw.SECTIONS:         # as they lie in the files, in the order they were written
