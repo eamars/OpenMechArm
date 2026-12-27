@@ -48,8 +48,8 @@ The arm stands in a tool's holder, and may hang on to a tool by half. Do not mov
 2. `POST /api/v1/arm/switch-on-weak` with `{"tool_is_off": true}`.
 3. Nothing is tried in the simulator now: go 5 degrees at a time at most, and have the person look before each step.
 4. **For J2 the elbow first,** or the forearm goes into the bench: turn J3 to about 90, so that it points up, while the upper arm still stands up.
-5. Ask which way and about how far the joint is from its pin. J2 + tips the upper arm down in front. Go by smaller steps at the end, down to 0.02 degrees: the pin's slot is hardly wider than the pin.
-6. **Nobody puts a hand to the arm while it is on.** When it looks right, stop: the arm is on its brakes, and the person tries the pin. If it does not slide in, it comes out again. Ask which way it is off, switch on weak, and go on by 0.1 degrees or less.
+5. A pin goes in at the joint's own 0: `{"joint": "J4", "to": 0}`. Not if its link has slipped, or gravity says otherwise: then ask which way and how far it is off, and end with 0.1 and 0.01 degrees. J2 + tips the upper arm down in front.
+6. **Nobody puts a hand to the arm while it is on.** When it looks right, stop: the arm is on its brakes, and the person tries the pin. If it does not slide in, it comes out again. Switch on weak and go on by less.
 7. When the person says that the pin has gone in all the way: `POST /api/v1/arm/take-zero` with `{"joint": "J2", "pin_is_in": true}`. Where the joint stands is its zero from then on: name the right joint.
 8. **The pin has to come out.** Ask, then switch on as usual.
 

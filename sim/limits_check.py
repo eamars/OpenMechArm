@@ -28,6 +28,7 @@ from workers import side_by_side
 import by_hand  # noqa: E402  (control_board knows where they are)
 import job as jobs  # noqa: E402
 import planner  # noqa: E402
+import situations  # noqa: E402
 
 SHOULDER, WRIST = 1, 5
 PULSES = buses.load()["joint"]["pulses"]
@@ -790,6 +791,27 @@ def new_board():
     say(good and not no and list(board.link.doubts) == [n for n in by_hand.NAMES if n != "J2"], f"a new control board has been shown no joint's zero, and asks for each one's pin: {plain}{'; ' + no if no else ''}")
 
 
+def all_six_pins():
+    """The first setting on the finished arm, as docs/zeroing.md has it and as its page leads through: a new control board, and joints that took their zeros from their pins as the arm was built."""
+    start, order = np.array([20.0, -60.0, 90.0, -15.0, 45.0, 30.0]), ("J2", "J1", "J3", "J4", "J5", "J6")
+    arm, board, hand, asks = person_at(0.0, start)
+    board.memory = NEW
+    board.restart()
+    arm.clock.run(1.0)
+    no, tries, moves, lets = asks("set up"), 0, 0, True
+    for name in order:
+        no, j = no or asks("switch on weak", tool_is_off=True), by_hand.NAMES.index(name)
+        while not no and abs(says(arm, j)) > 0.005:             # the page's button, "5 degrees towards its 0"
+            at, moves = hand.state()["joints"][name]["degrees"], moves + 1
+            no = asks("move", joint=name, to=at - np.sign(at) * by_hand.BLIND if abs(at) > by_hand.BLIND else 0)
+        no, tries = no or asks("stop"), tries + 1
+        lets = lets and situations.to_the_pin(arm, name) == 0
+        no = no or asks("take zero", joint=name, pin_is_in=True)
+    no = no or asks("switch on")
+    say(not no and lets and not board.link.doubts and board.state == "on" and np.abs(arm.angles()[[1, 2, 3, 5]]).max() < 0.05,
+        f"all six zero pins, one after the other: brought to its own 0, each goes into its slot at the first try. {moves} moves, {tries} pins, and the arm is on as usual{'; ' + no if no else ''}")
+
+
 def person_moves_a_good_arm():
     arm, board, hand, asks = person_at(0.0)
     arm.lines["CAN A"].cut("controller")
@@ -917,7 +939,7 @@ def leader_minds_no_gravity():
 
 
 CHECKS = (person_finds_the_pin_past_a_limit, wakes_in_another_turn, wakes_elsewhere, cut_in_motion, past_half_a_turn, person_asks_for_a_pin, joint_was_past_its_travel, gravity_agrees, zero_is_wrong, first_command_refuses, weak_arm_holds, person_finds_the_pin, zero_is_kept_weak,
-          pushed_past_its_travel, zero_is_cut_short, new_board, person_moves_a_good_arm, gravity_comes_late, nobody_feels, link_slips, elbow_is_felt, leader_minds_no_gravity, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
+          pushed_past_its_travel, zero_is_cut_short, new_board, all_six_pins, person_moves_a_good_arm, gravity_comes_late, nobody_feels, link_slips, elbow_is_felt, leader_minds_no_gravity, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
 
 
 def found(k):

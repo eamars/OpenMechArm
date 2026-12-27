@@ -275,7 +275,7 @@ class ByHand(Steps):
             self.says = f"turning {joint} from {stands[j]:.1f} to {end[j]:.1f} degrees{', which was not tried first' if blind else ''}"
             yield from self._plan_for(name)
             yield from self._run(verdict.path if verdict else links.Path_(planner.pulses(path)))
-            self.came = f"{joint} turned {word} by {abs(end[j] - stands[j]):.3g}°, and says that it stands at {self._is_at()[j]:.1f}°"
+            self.came = f"{joint} turned {word} by {abs(end[j] - stands[j]):.3g}°, and says that it stands at {self._is_at()[j]:.{2 if self._lost(j) else 1}f}°"
         return steps()
 
     def _ask_for_pin(self, joint):

@@ -47,11 +47,13 @@ What is done each time is in the manual's rules, ["At its zero"](manual/rules.md
 For each joint, in the order J2, J1, J3, J4, J5, J6:
 
 1. **At the page:** "No tool is on: switch on". From the second joint on the button also asks whether the last pin is out. The arm is on now, the shoulder at half strength.
-2. **At the page:** turn the joint with the buttons until hole and slot stand in line, by 5° or 1° first, then by 0.1° and 0.02°: the slot is only 0.03 mm wider than the pin. Look before each press: the arm does not know yet where it stands, so it cannot try a move first and refuse it, as it does later.
+2. **At the page:** "5° towards its 0", as often as it is offered, then "To its 0". Each joint took its zero from its pin while the arm was built, so there hole and slot stand in line. Look before each press: the arm does not know yet where it stands, so it cannot try a move first and refuse it, as it does later.
 3. **At the page:** "Brakes on". The drives are off now. The grip may be let go, too; then reset and "Set the arm up" come before 5.
-4. **At the arm,** only now: put the pin in. It has to go in **without force and all the way**. If it does not: **take the pin out again**, go away from the arm, press "Not yet", and go on with 2.
+4. **At the arm,** only now: put the pin in. It has to go in **without force and all the way**. If it does not: see "When the pin does not go in", below.
 5. **At the page:** "It is in: this is zero". The joint takes this place as 0° and saves it. Then its electronics start anew, with the drive off, and it is asked whether it says 0. That takes a few seconds.
 6. **At the arm: take the pin out.** Then the next joint.
+
+**When the pin does not go in at the joint's own 0,** its link has moved on the joint since its first pin, or the joint is another one. **Take the pin out again**, go away from the arm, press "Not yet", and turn the joint by smaller steps until hole and slot stand in line: 1°, then 0.1°. By eye one gets to about 0.1 mm. The rest is trying: the slot leaves the pin 0.01 to 0.05 mm of room, that is 0.01 to 0.04° each way. So on from there by 0.02° (twice 0.01°), a try after each, first to the one side and then to the other. By sum that takes 5 to 8 tries, seldom more than 20.
 
 **In the pictures:** on the left how the arm stands, with a ring where the pin goes in. On the right the same place from near by. The pin is red and half way in; blue is the part that holds the joint, orange the part that it turns.
 

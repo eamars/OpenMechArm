@@ -220,7 +220,7 @@ def to_the_zero_pin():
     good, steps = not client.asks("switch-on-weak", tool_is_off=True), 0
     word, elbow = lambda: client.arm()["joints"]["J2"]["plus"], lambda: 1000 * float(arm.data.body("link3").xpos[2])
     was, first = elbow(), word()
-    while good and steps < 40 and abs(arm.angles()[SHOULDER]) > situations.GOES_IN:
+    while good and steps < 40 and situations.to_the_pin(arm, "J2"):
         steps += 1
         good = not client.asks("move", joint="J2", by=round(float(np.clip(-arm.angles()[SHOULDER], -by_hand.BLIND, by_hand.BLIND)), 2))
     client.asks("stop")
