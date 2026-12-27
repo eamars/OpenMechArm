@@ -46,9 +46,9 @@ Approved by the master coordinator for the owner, who may change any of them. Mi
 | **Tool flange,** 105 x 99 x 20 | 1. Over the front: the places of the rollers, the middle, all holes, the outline | Vice, on the block's lowest 3.5 mm | mill 20, 10, 6, 4, 3; drill 10, 9.5, 6.5, 3.4, 2.5; tap M3; bevel | 41 | yes |
 | | 2. Over the back: the seat on J6, the room for the lock ring, the three posts | Soft jaws bored to the rim's 82 mm, 4.9 mm high on it. It lies on its milled front | mill 20, 10, 4 | 28 | yes |
 | **Tool plate,** 98 x 98 x 8 | 1. Over the back: the middle, the balls' seats, the pockets for the gripper motor's screws, all holes, then the outline | On an aluminium plate. Four straps, then three M3 screws through its own M4 threads | mill 10, 6, 4; drill 5, 3.4, 3.3, 2.5; tap M6, M4, M3; cone 90° | 21 | yes |
-| **Probe foot,** 74 x 74 x 20 | 1. Over the front: the bore, the four spare threads, the hole for the cable's tie, then the outline | On an aluminium plate. Four straps, then an M6 screw through its bore and an M3 through the tie's hole | mill 20; drill 7.3, 4.2, 2.5; tap M3 | 3 | not yet |
-| | 2. Over the back: the four threads that hold it on the tool plate. Only drilled and tapped | Vice, on two finished sides | drill 2.5; tap M3 | 1 | not yet |
-| | 3. Over one side: the two holes for the screws on the shank. Only drilled and tapped | Vice, on the plate's two faces | drill 4.2, 2.5; tap M3 | 1 | not yet |
+| **Probe foot,** 74 x 74 x 20 | 1. Over the front: the bore, the four spare threads, the hole for the cable's tie, then the outline | On an aluminium plate. Four straps, then an M6 screw through its bore and an M3 through the tie's hole | mill 20; drill 7.3, 4.2, 2.5; tap M3 | 3 | yes, for now, 2026-12-28 |
+| | 2. Over the back: the four threads that hold it on the tool plate. Only drilled and tapped | Vice, on two finished sides | drill 2.5; tap M3 | 1 | yes, for now, 2026-12-28 |
+| | 3. Over one side: the two holes for the screws on the shank. Only drilled and tapped | Vice, on the plate's two faces | drill 4.2, 2.5; tap M3 | 1 | yes, for now, 2026-12-28 |
 
 Sixteen parts, 31 clampings, 445 minutes of cutting. **All sixteen pass as they are drawn now** (2026-12-28). When a part's metal changes, `python CAD/cam.py check` calls it out of date until it is cut again.
 
