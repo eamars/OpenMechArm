@@ -65,6 +65,11 @@ def parts():
     return [p["name"] for p in _toml("arm/arm.toml")["part"]]
 
 
+def skin():
+    """The printed skin's pieces. skin/try_skin.py looks at them, no other check has to."""
+    return [p["name"] for p in _toml("CAD/skin/pieces.toml")["piece"]]
+
+
 def steps():
     """The files that the drawing scripts write: parts and skin. Not the gripper's, which draws itself, nor what carries our boards: nobody mills or bends those."""
     listed = [*_toml("arm/arm.toml")["part"], *_toml("arm/arm.toml")["tool_part"], *_toml("CAD/skin/pieces.toml")["piece"]]
@@ -72,8 +77,8 @@ def steps():
 
 
 def things(*words):
-    """Everything bought or printed, by the names in the order of assembly; with words, what has one of them in its name."""
-    names = {n for step in _toml("arm/order.toml")["step"] for n in step["adds"]} - set(parts()) - set(joints())
+    """Everything bought or printed but the skin, by the names in the order of assembly; with words, what has one of them in its name."""
+    names = {n for step in _toml("arm/order.toml")["step"] for n in step["adds"]} - set(parts()) - set(joints()) - set(skin())
     return sorted(n for n in names if not words or any(w in n for w in words))
 
 
