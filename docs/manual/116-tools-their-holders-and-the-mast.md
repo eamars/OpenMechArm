@@ -51,22 +51,22 @@ In the pictures each cable is a line in the colour of its signal, from a dot to 
 
 ![What the colours mean](wire-colours.png)
 
-### Step 100
+### Step 116
 
 The gripper onto the arm, by hand, the power off: the lock ring turned by its two levers to the end where it is open, the gripper pushed onto the flange, where it fits in one position only, and the ring turned back until the tool's three screw heads drop into the ring's seats, which is felt. No key and no plug. Every tool goes on like this.
 
-![Step 100](100-the-gripper-onto-the-arm.png)
+![Step 116](116-the-gripper-onto-the-arm.png)
 
 *Seen from the front and the right.*
 
-### Step 101
+### Step 117
 
 - **mast's camera's USB**, USB, not drawn: from the USB hub to the camera.
 - **mast's camera's trigger**, trigger, not drawn: from the control board (its socket "triggers") to the camera.
 
 On the bench: the fixed camera's mast, a profile with an M8 thread in the middle of both ends, on a foot like those of the tools' holders. First two Ø9 holes through the bench top, for the two holes of the bare foot that are not sunk: 1080 mm in front of the base plate's rear edge and 551 mm across, and 1220 mm in front of that edge and 551 mm across. The first is measured, the foot is the template for the second, its three sunk holes on the side away from the middle of the bench. Then the foot onto the profile's lower end, through the sunk hole in its middle, the two for the posts stay empty: the profile in the vice between soft jaws, one M8 x 25 from below, thread glue on it, 12 N·m, the profile's sides in line with the foot's. The mast onto the bench: a steel strip under the holes, two M8 x 50 from above, 12 N·m, no glue yet, and the same second round after the first weeks as under the base plate. The printed head onto it, an M8 x 25 from above, without thread glue, about 2 N·m, and once more after the first weeks. The camera onto the head, held like the others, four M2.5 x 8.
 
-**Bag 101**
+**Bag 117**
 
 - 4x M2.5 x 8, the cameras on their printed mounts, through the four inner holes of each: by hand until the head sits, no thread glue: it cuts its own thread into the plastic: only until the board lies firm.
 - 1x M8 x 25, mast's camera head to the mast: 2 N·m, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
@@ -77,56 +77,56 @@ On the bench: the fixed camera's mast, a profile with an M8 thread in the middle
 
 Mind: [Places on the bench](rules.md#places-on-the-bench).
 
-![Step 101](101-on-the-bench-the-fixed.png)
+![Step 117](117-on-the-bench-the-fixed.png)
 
 *Seen from the front and the right.*
 
-### Step 102
+### Step 118
 
 The touch probe's holder. First the round recess of its plate, and of the plates in the next step, gets its dry film of PTFE from the can, on which the tool will turn, and dries. Then the plate, the same that every holder has, onto the two thin posts on the base plate, through the inner two of its four holes, its open side away from the arm. It comes in from outside, just above the posts, as the camera yoke passes low over it. Two M8 x 25 from above, thread glue on them, 12 N·m, the adjustable spanner on the two flats of the post below. Nothing has to be measured: the arm forgives 1 mm here.
 
-**Bag 102**
+**Bag 118**
 
 - 2x M8 x 25: 12 N·m, thread glue on its end.
 
-![Step 102](102-the-touch-probe-s-holder.png)
+![Step 118](118-the-touch-probe-s-holder.png)
 
 *Seen from the front and the right.*
 
-### Step 103
+### Step 119
 
 A holder for each tool that waits on the bench, beside the arm. First two Ø9 holes through the bench top for each, for the two holes of the bare foot that are not sunk, which lie on its side away from the arm. For the gripper's holder: 13 mm behind the base plate's rear edge and 582 mm across, and 136 mm behind that edge and 514 mm across. For the hotend's: 403 mm in front of the base plate's rear edge and 536 mm across, and 277 mm in front of that edge and 595 mm across. The first is measured, the foot is the template for the second. Then the holder is put together beside them. Two M8 x 25 up through the foot into its posts, thread glue on them, only finger-tight; the third sunk hole, in the middle between them, is for the camera's mast and stays empty. The plate onto the posts with two more, through the outer two of its four holes, its open side away from the two bench holes of the foot. Set it down on the flat bench top, so that foot and plate line up, and tighten the upper two; then lay it on its side and tighten the lower two: 12 N·m each, the adjustable spanner on the two flats of the post whose screw it is. The four screws are alike, and each head sits down on metal: 17 mm of screw in the post under the plate, 21 over the foot.
 
-**Bag 103**
+**Bag 119**
 
 - 8x M8 x 25: 12 N·m, thread glue on its end.
 
 Mind: [Places on the bench](rules.md#places-on-the-bench).
 
-![Step 103](103-a-holder-for-each-tool.png)
+![Step 119](119-a-holder-for-each-tool.png)
 
 *Seen from the rear and the left.*
 
-### Step 104
+### Step 120
 
 Each holder over its two holes, open side towards the arm, a steel strip under the bench top, two M8 x 50 from above, 12 N·m, no glue yet: the same strip, the same screws and the same second round after the first weeks as under the base plate. Before the arm takes a tool from it, the touch probe has to have measured where the holder stands, and again whenever it has been moved: holes drilled by hand are not true enough for the 1 mm that the arm forgives.
 
-**Bag 104**
+**Bag 120**
 
 - 4x M8 x 50: 12 N·m, no thread glue.
 
 **Not there yet:** how the touch probe is built and measures. It is a tool of its own and has no steps yet (docs/todo.md, 'Each tool analysed'). Until it has, tools go on by hand, as the gripper did.
 
-![Step 104](104-each-holder-over-its-two.png)
+![Step 120](120-each-holder-over-its-two.png)
 
 *Seen from the front and the right.*
 
-### Step 105
+### Step 121
 
 The first tool, taken by the arm: only this proves that the lock switch stands right. It is asked for after step 65, and again whenever the tool flange was off or the switch was touched. First the gripper comes off by hand, the way it went on, and is laid into the recess of its holder, its motor hanging down through the opening. The arm on its brakes, on its page 'I have set the lock switch'; the page asks whether it was set by its gauge and its screw is tight. Then 'Switch on, to take a tool' and 'Take the gripper', the grip held, nobody within 1.2 m, the other hand on the stop button. Right is: 'The gripper is on, and its lock was felt to be shut. The lock switch stands right', in the list 'What happened'. If not, the tool stays in its holder, and the page says why. If the switch stands too far out or too far in, it is set once more by its gauge, as in step 65, or the spare one goes in.
 
 **Not there yet:** The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'), and the touch probe that measures the holder first has no steps yet.
 
-### Step 106
+### Step 122
 
 Nothing to do on the first arm. The hotend, a tool of its own, comes later, and with it the spool of filament, on a stub at the side of the mast. Its holder is not designed yet.

@@ -77,22 +77,22 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
-| [48 V, to J5](cables.md#48-v-to-j5) | 48 V | the forearm board (red on "+ wrist, 2 lugs", black on "- wrist, 2 lugs") | J5 (its first power socket) | 540 mm |
-| [24 V, to the tool](cables.md#24-v-to-the-tool) | 24 V | the forearm board (its socket "tool 24 V") | the contact block (blue on "+", white on "-") | 810 mm |
+| [48 V, to J5](cables.md#48-v-to-j5) | 48 V | the forearm board (red on "+ wrist, 2 lugs", black on "- wrist, 2 lugs") | J5 (its first power socket) | 530 mm |
+| [24 V, to the tool](cables.md#24-v-to-the-tool) | 24 V | the forearm board (its socket "tool 24 V") | the contact block (blue on "+", white on "-") | 820 mm |
 | [CAN, to the tool](cables.md#can-to-the-tool) | CAN | the forearm board (its socket "tool") | the contact block (yellow on "H", green on "L") | 840 mm |
-| [zero of the tool's CAN](cables.md#can-to-the-tool) | CAN | the forearm board (white on "tool") | the contact block (white on "Z") | 820 mm |
-| [tool present](cables.md#can-to-the-tool) | other | the forearm board (grey on "tool") | the contact block (grey on "P") | 820 mm |
+| [zero of the tool's CAN](cables.md#can-to-the-tool) | CAN | the forearm board (white on "tool") | the contact block (white on "Z") | 830 mm |
+| [tool present](cables.md#can-to-the-tool) | other | the forearm board (grey on "tool") | the contact block (grey on "P") | 840 mm |
 | [earth, to the wrist bracket 1](cables.md#earth-to-the-wrist-bracket-1) | earth | the earth lug on the forearm | the earth lug on the wrist bracket 1 | 540 mm |
-| [wrist camera's USB](cables.md#wrist-cameras-usb-and-5-v) | USB | the plug beside the forearm board | the camera | 890 mm |
-| [wrist camera's 5 V](cables.md#wrist-cameras-usb-and-5-v) | USB | the plug beside the forearm board | the camera | 880 mm |
+| [wrist camera's USB](cables.md#wrist-cameras-usb-and-5-v) | USB | the plug beside the forearm board | the camera | 850 mm |
+| [wrist camera's 5 V](cables.md#wrist-cameras-usb-and-5-v) | USB | the plug beside the forearm board | the camera | 840 mm |
 | [wrist camera's trigger](cables.md#wrist-cameras-trigger) | trigger | the forearm board (its socket "camera") | the camera | 960 mm |
-| [CAN B, J4 to J5](cables.md#can-b-j4-to-j5) | CAN | J4 (its second CAN socket) | J5 (its first CAN socket) | 470 mm |
-| [safety line, J4 to J5](cables.md#safety-line-j4-to-j5) | safety line | J4 (its second safety socket) | J5 (its first safety socket) | 470 mm |
-| [earth, to the wrist bracket 2](cables.md#earth-to-the-wrist-bracket-2) | earth | the earth lug on the wrist bracket 1 | the earth lug on the wrist bracket 2 | 350 mm |
-| [J5's CAN reference](cables.md#j5s-can-reference) | CAN reference | J5 (its first CAN socket) | the earth lug on the wrist bracket 1 | 190 mm |
-| [48 V, J5 to J6](cables.md#48-v-j5-to-j6) | 48 V | J5 (its second power socket) | J6 (its first power socket) | 310 mm |
-| [CAN B, J5 to J6](cables.md#can-b-j5-to-j6) | CAN | J5 (its second CAN socket) | J6 (its first CAN socket) | 300 mm |
-| [safety line, J5 to J6](cables.md#safety-line-j5-to-j6) | safety line | J5 (its second safety socket) | J6 (its first safety socket) | 300 mm |
+| [CAN B, J4 to J5](cables.md#can-b-j4-to-j5) | CAN | J4 (its second CAN socket) | J5 (its first CAN socket) | 500 mm |
+| [safety line, J4 to J5](cables.md#safety-line-j4-to-j5) | safety line | J4 (its second safety socket) | J5 (its first safety socket) | 460 mm |
+| [earth, to the wrist bracket 2](cables.md#earth-to-the-wrist-bracket-2) | earth | the earth lug on the wrist bracket 1 | the earth lug on the wrist bracket 2 | 320 mm |
+| [J5's CAN reference](cables.md#j5s-can-reference) | CAN reference | J5 (its first CAN socket) | the earth lug on the wrist bracket 1 | 200 mm |
+| [48 V, J5 to J6](cables.md#48-v-j5-to-j6) | 48 V | J5 (its second power socket) | J6 (its first power socket) | 330 mm |
+| [CAN B, J5 to J6](cables.md#can-b-j5-to-j6) | CAN | J5 (its second CAN socket) | J6 (its first CAN socket) | 310 mm |
+| [safety line, J5 to J6](cables.md#safety-line-j5-to-j6) | safety line | J5 (its second safety socket) | J6 (its first safety socket) | 310 mm |
 | [earth, to the tool flange](cables.md#earth-to-the-tool-flange) | earth | the earth lug on the wrist bracket 2 | the contact block (green on "E") | 280 mm |
 | [J6's CAN reference](cables.md#j6s-can-reference) | CAN reference | J6 (its first CAN socket) | the earth lug on the wrist bracket 2 | 130 mm |
 | [lock ring's switch](cables.md#lock-rings-switch) | other | the contact block ("SW") | lock ring's switch | as its entry says |
@@ -476,7 +476,7 @@ Mind: [At its zero](rules.md#at-its-zero), [Gripping the wires](rules.md#grippin
 
 ### Step 65
 
-The lock switch is set. No tool is on and the arm has no power; the meter on its beeper, its tips on the two solder points SW on the block. [This picture](../pictures/lock-switch.png) shows where key and screw are; the block is left out there. Its gauges are the 8 mm hex key and one wide M3 washer, as under the camera yoke's screws. 1. The ring open, the key laid between one of its lever ends and the rest beside it, and the ring turned towards shut until it holds the key fast: now it stands a little before locked. No finger gets to the bridge past the block, so the 1.5 mm hex key is its handle: straight down in the head of the farther one of the switch's two small screws, 17 mm from the bridge's own. With it the bridge is slid outwards until the meter just beeps. Then its screw is tightened: the bridge slides between two walls of the flange, so the key need not keep it from turning. 2. As the screw may have dragged the bridge along: the ring opened, the key in again, the ring turned onto it. It has to beep. 3. The same with the washer laid beside the key, both between lever end and rest. It has to stay silent. If one of the two is wrong, the screw is loosened and all three are done again. The proof comes with the first tool, step 105: about one switch in twenty does not pass it, as they differ. That one is set again, or the spare one takes its place. Whoever takes the flange off sets the switch again.
+The lock switch is set. No tool is on and the arm has no power; the meter on its beeper, its tips on the two solder points SW on the block. [This picture](../pictures/lock-switch.png) shows where key and screw are; the block is left out there. Its gauges are the 8 mm hex key and one wide M3 washer, as under the camera yoke's screws. 1. The ring open, the key laid between one of its lever ends and the rest beside it, and the ring turned towards shut until it holds the key fast: now it stands a little before locked. No finger gets to the bridge past the block, so the 1.5 mm hex key is its handle: straight down in the head of the farther one of the switch's two small screws, 17 mm from the bridge's own. With it the bridge is slid outwards until the meter just beeps. Then its screw is tightened: the bridge slides between two walls of the flange, so the key need not keep it from turning. 2. As the screw may have dragged the bridge along: the ring opened, the key in again, the ring turned onto it. It has to beep. 3. The same with the washer laid beside the key, both between lever end and rest. It has to stay silent. If one of the two is wrong, the screw is loosened and all three are done again. The proof comes with the first tool, step 121: about one switch in twenty does not pass it, as they differ. That one is set again, or the spare one takes its place. Whoever takes the flange off sets the switch again.
 
 ### Step 66
 

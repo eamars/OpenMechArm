@@ -196,13 +196,13 @@ Used in step 14. 20 AWG soft, 1900 mm.
 
 ### earth, to the shoulder bracket
 
-Used in step 14. 20 AWG soft, 510 mm.
+Used in step 14. 20 AWG soft, 520 mm.
 
 | Wire | Carries | At the earth lug on the base plate | At the earth lug on the shoulder bracket |
 | --- | --- | --- | --- |
 | green | earth | earth | earth |
 
-1. Cut a green wire, 510 mm.
+1. Cut a green wire, 520 mm.
 2. At the earth lug on the base plate: bare. It is crimped into the earth lug on the base plate together with that lug's other wires.
 3. At the earth lug on the shoulder bracket: bare. It is crimped into the earth lug on the shoulder bracket together with that lug's other wires.
 4. [Measure it](rules.md#measuring-a-cable), from end to end.
@@ -274,15 +274,15 @@ Used in step 16. 28 AWG Teflon, 130 mm.
 
 ### CAN B, to J4
 
-Used in step 16. 28 AWG Teflon, 1210 mm.
+Used in step 16. 28 AWG Teflon, 1190 mm.
 
 | Wire | Carries | At the control board, its socket "CAN B" | At J4, its first CAN socket |
 | --- | --- | --- | --- |
 | yellow | CAN high | pin 1 | pin 1 |
 | green | CAN low | pin 2 | pin 2 |
 
-1. Cut a yellow and a green wire, 1280 mm each: 5 % longer than they will be, as twisting takes some.
-2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 1210 mm.
+1. Cut a yellow and a green wire, 1250 mm each: 5 % longer than they will be, as twisting takes some.
+2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 1190 mm.
 3. At the control board: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
 4. At J4: a contact on each wire. Not yet into a 3-pin GH housing, until each one clicks: that comes once the wires are through J1 to J3.
 5. The housing at J4 also takes J4's CAN reference: make them together.
@@ -308,7 +308,7 @@ Used in step 16. 28 AWG Teflon, 260 mm.
 
 ### wrist camera's USB and 5 V, to the forearm
 
-Used in step 17. 28 AWG Teflon, 1310 mm.
+Used in step 17. 28 AWG Teflon, 1360 mm.
 
 | Wire | Carries | At its plug behind the base | At the plug beside the forearm board |
 | --- | --- | --- | --- |
@@ -317,9 +317,9 @@ Used in step 17. 28 AWG Teflon, 1310 mm.
 | red | camera's 5 V | pin 1 | pin 1 |
 | black | zero | pin 4 | pin 4 |
 
-1. Cut a white and an orange wire, 1380 mm each: 5 % longer than they will be, as twisting takes some.
-2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 1310 mm.
-3. Cut a red and a black wire, 1290 mm each. They are not twisted in with the others.
+1. Cut a white and an orange wire, 1430 mm each: 5 % longer than they will be, as twisting takes some.
+2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 1360 mm.
+3. Cut a red and a black wire, 1360 mm each. They are not twisted in with the others.
 4. Slide its [Teflon sleeves](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: 120 mm for J1's bore, 140 mm for J2's bore, 114 mm for J3's bore.
 5. At its plug behind the base: a pin contact on each wire, then into the half of the latching 2 x 2 plug that takes pin contacts.
 6. At the plug beside the forearm board: a socket contact on each wire. Not yet into the half of the latching 2 x 2 plug that takes socket contacts: that comes once the wires are through J1 to J3.
@@ -328,7 +328,7 @@ Used in step 17. 28 AWG Teflon, 1310 mm.
 
 ### shoulder camera's USB and 5 V, open side
 
-Used in step 17. 28 AWG Teflon, 950 mm.
+Used in step 17. 28 AWG Teflon, 960 mm.
 
 | Wire | Carries | At its plug behind the base | At the camera |
 | --- | --- | --- | --- |
@@ -337,9 +337,9 @@ Used in step 17. 28 AWG Teflon, 950 mm.
 | red | camera's 5 V | pin 1 | pin 1 |
 | black | zero | pin 4 | pin 4 |
 
-1. Cut a white and an orange wire, 1000 mm each: 5 % longer than they will be, as twisting takes some.
-2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 950 mm.
-3. Cut a red and a black wire, 970 mm each. They are not twisted in with the others.
+1. Cut a white and an orange wire, 1010 mm each: 5 % longer than they will be, as twisting takes some.
+2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 960 mm.
+3. Cut a red and a black wire, 960 mm each. They are not twisted in with the others.
 4. Slide its [Teflon sleeve](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: 120 mm for J1's bore.
 5. At its plug behind the base: a pin contact on each wire, then into the half of the latching 2 x 2 plug that takes pin contacts.
 6. At the camera: a contact on each wire. Not yet into a 4-pin ZH housing, the camera's own size: that comes once the wires are through J1.
@@ -368,14 +368,14 @@ Used in step 17. 28 AWG Teflon, 1100 mm.
 
 ### trunk, J1 to J2
 
-Used in step 18. 16 AWG soft, 440 mm.
+Used in step 18. 16 AWG soft, 480 mm.
 
 | Wire | Carries | At the T board at J1 | At the T board at J2 |
 | --- | --- | --- | --- |
 | red | 48 V | + | + in |
 | black | zero | - | - |
 
-1. Cut a red and a black wire, 440 mm each.
+1. Cut a red and a black wire, 480 mm each.
 2. At the T board at J1: an M3 ring lug on each wire.
 3. At the T board at J2: an M3 ring lug on each wire.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
@@ -400,15 +400,15 @@ Used in step 18. 28 AWG Teflon, 480 mm.
 
 ### CAN A, J1 to J2
 
-Used in step 18. 28 AWG Teflon, 440 mm.
+Used in step 18. 28 AWG Teflon, 460 mm.
 
 | Wire | Carries | At J1, its second CAN socket | At J2, its first CAN socket |
 | --- | --- | --- | --- |
 | yellow | CAN high | pin 1 | pin 1 |
 | green | CAN low | pin 2 | pin 2 |
 
-1. Cut a yellow and a green wire, 470 mm each: 5 % longer than they will be, as twisting takes some.
-2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 440 mm.
+1. Cut a yellow and a green wire, 490 mm each: 5 % longer than they will be, as twisting takes some.
+2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 460 mm.
 3. At J1: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
 4. At J2: a contact on each wire. Not yet into a 3-pin GH housing, until each one clicks: that comes once the wires are through J1.
 5. The housing at J2 also takes J2's CAN reference: make them together.
@@ -417,7 +417,7 @@ Used in step 18. 28 AWG Teflon, 440 mm.
 
 ### safety line, J1 to J2
 
-Used in step 18. 28 AWG Teflon, 440 mm.
+Used in step 18. 28 AWG Teflon, 460 mm.
 
 | Wire | Carries | At J1, its second safety socket | At J2, its first safety socket |
 | --- | --- | --- | --- |
@@ -426,7 +426,7 @@ Used in step 18. 28 AWG Teflon, 440 mm.
 | blue | safety line, plus | pin 3 | pin 3 |
 | purple | zero | pin 4 | pin 4 |
 
-1. Cut a white, a grey, a blue and a purple wire, 440 mm each.
+1. Cut a white, a grey, a blue and a purple wire, 460 mm each.
 2. Slide its [Teflon sleeve](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: 120 mm for J1's bore.
 3. At J1: a contact on each wire, then into a 4-pin GH housing, until each one clicks.
 4. At J2: a contact on each wire. Not yet into a 4-pin GH housing, until each one clicks: that comes once the wires are through J1.
@@ -580,14 +580,14 @@ Used in step 23. The end with the USB A plug of the cable that comes with the ca
 
 ### tap to J1
 
-Used in step 31. 16 AWG soft, 160 mm.
+Used in step 31. 16 AWG soft, 140 mm.
 
 | Wire | Carries | At the T board at J1 | At J1, its first power socket |
 | --- | --- | --- | --- |
 | red | 48 V | + | + |
 | black | zero | - | - |
 
-1. Cut a red and a black wire, 160 mm each.
+1. Cut a red and a black wire, 140 mm each.
 2. At the T board at J1: an M3 ring lug on each wire.
 3. At J1: the power plug, soldered on, a shrink sleeve over each wire's cup.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
@@ -613,13 +613,13 @@ Used in step 31. The sensors' and the fan's own wires. The first sensor is the o
 
 ### earth, to the upper arm
 
-Used in step 33. 20 AWG soft, 370 mm.
+Used in step 33. 20 AWG soft, 390 mm.
 
 | Wire | Carries | At the earth lug on the shoulder bracket | At the earth lug on the upper arm |
 | --- | --- | --- | --- |
 | green | earth | earth | earth |
 
-1. Cut a green wire, 370 mm.
+1. Cut a green wire, 390 mm.
 2. At the earth lug on the shoulder bracket: bare. It is crimped into the earth lug on the shoulder bracket together with that lug's other wires.
 3. At the earth lug on the upper arm: bare. It is crimped into the earth lug on the upper arm together with that lug's other wires.
 4. [Measure it](rules.md#measuring-a-cable), from end to end.
@@ -627,13 +627,13 @@ Used in step 33. 20 AWG soft, 370 mm.
 
 ### J2's CAN reference
 
-Used in step 33. 28 AWG Teflon, 200 mm.
+Used in step 33. 28 AWG Teflon, 210 mm.
 
 | Wire | Carries | At J2, its first CAN socket | At the earth lug on the shoulder bracket |
 | --- | --- | --- | --- |
 | black | CAN reference | pin 3 | earth |
 
-1. Cut a black wire, 200 mm.
+1. Cut a black wire, 210 mm.
 2. At J2: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
 3. The housing at J2 also takes CAN A, J1 to J2: make them together.
 4. At the earth lug on the shoulder bracket: bare. It is crimped into the earth lug on the shoulder bracket together with that lug's other wires.
@@ -642,14 +642,14 @@ Used in step 33. 28 AWG Teflon, 200 mm.
 
 ### tap to J2
 
-Used in step 38. 16 AWG soft, 120 mm.
+Used in step 38. 16 AWG soft, 130 mm.
 
 | Wire | Carries | At the T board at J2 | At J2, its first power socket |
 | --- | --- | --- | --- |
 | red | 48 V | + | + |
 | black | zero | - | - |
 
-1. Cut a red and a black wire, 120 mm each.
+1. Cut a red and a black wire, 130 mm each.
 2. At the T board at J2: an M3 ring lug on each wire.
 3. At J2: the power plug, soldered on, a shrink sleeve over each wire's cup.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
@@ -675,14 +675,14 @@ Used in step 38. The sensors' and the fan's own wires. The first sensor is the o
 
 ### trunk, J2 to J3
 
-Used in step 39. 16 AWG soft, 520 mm.
+Used in step 39. 16 AWG soft, 560 mm.
 
 | Wire | Carries | At the T board at J2 | At the T board at J3 |
 | --- | --- | --- | --- |
 | red | 48 V | + | + in |
 | black | zero | - | - |
 
-1. Cut a red and a black wire, 520 mm each.
+1. Cut a red and a black wire, 560 mm each.
 2. At the T board at J2: an M3 ring lug on each wire.
 3. At the T board at J3: an M3 ring lug on each wire.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
@@ -707,15 +707,15 @@ Used in step 39. 28 AWG Teflon, 540 mm.
 
 ### CAN A, J2 to J3
 
-Used in step 39. 28 AWG Teflon, 640 mm.
+Used in step 39. 28 AWG Teflon, 650 mm.
 
 | Wire | Carries | At J2, its second CAN socket | At J3, its first CAN socket |
 | --- | --- | --- | --- |
 | yellow | CAN high | pin 1 | pin 1 |
 | green | CAN low | pin 2 | pin 2 |
 
-1. Cut a yellow and a green wire, 680 mm each: 5 % longer than they will be, as twisting takes some.
-2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 640 mm.
+1. Cut a yellow and a green wire, 690 mm each: 5 % longer than they will be, as twisting takes some.
+2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 650 mm.
 3. At J2: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
 4. At J3: a contact on each wire. Not yet into a 3-pin GH housing, until each one clicks: that comes once the wires are through J2.
 5. The housing at J3 also takes J3's CAN reference: make them together.
@@ -724,7 +724,7 @@ Used in step 39. 28 AWG Teflon, 640 mm.
 
 ### safety line, J2 to J3
 
-Used in step 39. 28 AWG Teflon, 610 mm.
+Used in step 39. 28 AWG Teflon, 640 mm.
 
 | Wire | Carries | At J2, its second safety socket | At J3, its first safety socket |
 | --- | --- | --- | --- |
@@ -733,7 +733,7 @@ Used in step 39. 28 AWG Teflon, 610 mm.
 | blue | safety line, plus | pin 3 | pin 3 |
 | purple | zero | pin 4 | pin 4 |
 
-1. Cut a white, a grey, a blue and a purple wire, 610 mm each.
+1. Cut a white, a grey, a blue and a purple wire, 640 mm each.
 2. Slide its [Teflon sleeve](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: 140 mm for J2's bore.
 3. At J2: a contact on each wire, then into a 4-pin GH housing, until each one clicks.
 4. At J3: a contact on each wire. Not yet into a 4-pin GH housing, until each one clicks: that comes once the wires are through J2.
@@ -798,14 +798,14 @@ Used in step 45. The sensors' and the fan's own wires. The first sensor is the o
 
 ### 48 V, to J5
 
-Used in step 48. 18 AWG soft, 540 mm.
+Used in step 48. 18 AWG soft, 530 mm.
 
 | Wire | Carries | At the forearm board | At J5, its first power socket |
 | --- | --- | --- | --- |
 | red | 48 V | + wrist, 2 lugs | + |
 | black | zero | - wrist, 2 lugs | - |
 
-1. Cut a red and a black wire, 540 mm each.
+1. Cut a red and a black wire, 530 mm each.
 2. At the forearm board: an M3 ring lug on each wire.
 3. At J5: not yet its power plug, which does not pass a bore: it is soldered on once the wires are through.
 4. Mind: two lugs lie back to back under each of the board's two screws, this pair's and J4's.
@@ -814,7 +814,7 @@ Used in step 48. 18 AWG soft, 540 mm.
 
 ### 24 V, to the tool
 
-Used in step 48. 18 AWG soft, 810 mm.
+Used in step 48. 18 AWG soft, 820 mm.
 
 | Wire | Carries | At the forearm board, its socket "tool 24 V" | At the contact block |
 | --- | --- | --- | --- |
@@ -823,7 +823,7 @@ Used in step 48. 18 AWG soft, 810 mm.
 | white | zero | pin 3 | - |
 | white | zero | pin 4 | - |
 
-1. Cut a blue and a white wire, 810 mm each.
+1. Cut a blue and a white wire, 820 mm each.
 2. At the forearm board: bare for now. Once the wires are through their last bore, each gets a second leg: 40 mm of the same wire, soldered on 40 mm before its end, under a shrink sleeve. Then a contact on each of the ends, and into the housing.
 3. At the contact block: bare, stripped and tinned: it is soldered on there.
 4. Mind: one wire each way: behind the forearm's plug it forks into two contacts, soldered under shrink tube. In the contact block one hole is enough, as the board joins its two pins.
@@ -843,8 +843,8 @@ Used in step 48. 28 AWG Teflon, 840 mm.
 
 1. Cut a yellow and a green wire, 890 mm each: 5 % longer than they will be, as twisting takes some.
 2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 840 mm.
-3. Cut a white wire, 820 mm. It is not twisted in with the others.
-4. Cut a grey wire, 820 mm. It is not twisted in with the others.
+3. Cut a white wire, 830 mm. It is not twisted in with the others.
+4. Cut a grey wire, 840 mm. It is not twisted in with the others.
 5. At the forearm board: a contact on each wire. Not yet into a 5-pin GH housing, until each one clicks: that comes once the wires are through J4 to J6.
 6. At the contact block: bare, stripped and tinned: it is soldered on there.
 7. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
@@ -866,7 +866,7 @@ Used in step 48. 20 AWG soft, 540 mm.
 
 ### wrist camera's USB and 5 V
 
-Used in step 49. 28 AWG Teflon, 890 mm.
+Used in step 49. 28 AWG Teflon, 850 mm.
 
 | Wire | Carries | At the plug beside the forearm board | At the camera |
 | --- | --- | --- | --- |
@@ -875,9 +875,9 @@ Used in step 49. 28 AWG Teflon, 890 mm.
 | red | camera's 5 V | pin 1 | pin 1 |
 | black | zero | pin 4 | pin 4 |
 
-1. Cut a white and an orange wire, 940 mm each: 5 % longer than they will be, as twisting takes some.
-2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 890 mm.
-3. Cut a red and a black wire, 880 mm each. They are not twisted in with the others.
+1. Cut a white and an orange wire, 900 mm each: 5 % longer than they will be, as twisting takes some.
+2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 850 mm.
+3. Cut a red and a black wire, 840 mm each. They are not twisted in with the others.
 4. Slide its [Teflon sleeves](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: 144 mm for J4's bore, 110 mm for J5's bore, 108 mm for J6's bore.
 5. At the plug beside the forearm board: a pin contact on each wire. Not yet into the half of the latching 2 x 2 plug that takes pin contacts: that comes once the wires are through J4 to J6.
 6. At the camera: a contact on each wire. Not yet into a 4-pin ZH housing, the camera's own size: that comes once the wires are through J4 to J6.
@@ -902,15 +902,15 @@ Used in step 49. 28 AWG Teflon, 960 mm.
 
 ### CAN B, J4 to J5
 
-Used in step 50. 28 AWG Teflon, 470 mm.
+Used in step 50. 28 AWG Teflon, 500 mm.
 
 | Wire | Carries | At J4, its second CAN socket | At J5, its first CAN socket |
 | --- | --- | --- | --- |
 | yellow | CAN high | pin 1 | pin 1 |
 | green | CAN low | pin 2 | pin 2 |
 
-1. Cut a yellow and a green wire, 500 mm each: 5 % longer than they will be, as twisting takes some.
-2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 470 mm.
+1. Cut a yellow and a green wire, 530 mm each: 5 % longer than they will be, as twisting takes some.
+2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 500 mm.
 3. At J4: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
 4. At J5: a contact on each wire. Not yet into a 3-pin GH housing, until each one clicks: that comes once the wires are through J4.
 5. The housing at J5 also takes J5's CAN reference: make them together.
@@ -919,7 +919,7 @@ Used in step 50. 28 AWG Teflon, 470 mm.
 
 ### safety line, J4 to J5
 
-Used in step 50. 28 AWG Teflon, 470 mm.
+Used in step 50. 28 AWG Teflon, 460 mm.
 
 | Wire | Carries | At J4, its second safety socket | At J5, its first safety socket |
 | --- | --- | --- | --- |
@@ -928,7 +928,7 @@ Used in step 50. 28 AWG Teflon, 470 mm.
 | blue | safety line, plus | pin 3 | pin 3 |
 | purple | zero | pin 4 | pin 4 |
 
-1. Cut a white, a grey, a blue and a purple wire, 470 mm each.
+1. Cut a white, a grey, a blue and a purple wire, 460 mm each.
 2. Slide its [Teflon sleeve](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: 144 mm for J4's bore.
 3. At J4: a contact on each wire, then into a 4-pin GH housing, until each one clicks.
 4. At J5: a contact on each wire. Not yet into a 4-pin GH housing, until each one clicks: that comes once the wires are through J4.
@@ -937,13 +937,13 @@ Used in step 50. 28 AWG Teflon, 470 mm.
 
 ### earth, to the wrist bracket 2
 
-Used in step 52. 20 AWG soft, 350 mm.
+Used in step 52. 20 AWG soft, 320 mm.
 
 | Wire | Carries | At the earth lug on the wrist bracket 1 | At the earth lug on the wrist bracket 2 |
 | --- | --- | --- | --- |
 | green | earth | earth | earth |
 
-1. Cut a green wire, 350 mm.
+1. Cut a green wire, 320 mm.
 2. At the earth lug on the wrist bracket 1: bare. It is crimped into the earth lug on the wrist bracket 1 together with that lug's other wires.
 3. At the earth lug on the wrist bracket 2: bare. It is crimped into the earth lug on the wrist bracket 2 together with that lug's other wires.
 4. [Measure it](rules.md#measuring-a-cable), from end to end.
@@ -951,13 +951,13 @@ Used in step 52. 20 AWG soft, 350 mm.
 
 ### J5's CAN reference
 
-Used in step 52. 28 AWG Teflon, 190 mm.
+Used in step 52. 28 AWG Teflon, 200 mm.
 
 | Wire | Carries | At J5, its first CAN socket | At the earth lug on the wrist bracket 1 |
 | --- | --- | --- | --- |
 | black | CAN reference | pin 3 | earth |
 
-1. Cut a black wire, 190 mm.
+1. Cut a black wire, 200 mm.
 2. At J5: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
 3. The housing at J5 also takes CAN B, J4 to J5: make them together.
 4. At the earth lug on the wrist bracket 1: bare. It is crimped into the earth lug on the wrist bracket 1 together with that lug's other wires.
@@ -966,14 +966,14 @@ Used in step 52. 28 AWG Teflon, 190 mm.
 
 ### 48 V, J5 to J6
 
-Used in step 55. 18 AWG soft, 310 mm.
+Used in step 55. 18 AWG soft, 330 mm.
 
 | Wire | Carries | At J5, its second power socket | At J6, its first power socket |
 | --- | --- | --- | --- |
 | red | 48 V | + | + |
 | black | zero | - | - |
 
-1. Cut a red and a black wire, 310 mm each.
+1. Cut a red and a black wire, 330 mm each.
 2. At J5: the power plug, soldered on, a shrink sleeve over each wire's cup.
 3. At J6: not yet its power plug, which does not pass a bore: it is soldered on once the wires are through.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
@@ -981,15 +981,15 @@ Used in step 55. 18 AWG soft, 310 mm.
 
 ### CAN B, J5 to J6
 
-Used in step 55. 28 AWG Teflon, 300 mm.
+Used in step 55. 28 AWG Teflon, 310 mm.
 
 | Wire | Carries | At J5, its second CAN socket | At J6, its first CAN socket |
 | --- | --- | --- | --- |
 | yellow | CAN high | pin 1 | pin 1 |
 | green | CAN low | pin 2 | pin 2 |
 
-1. Cut a yellow and a green wire, 320 mm each: 5 % longer than they will be, as twisting takes some.
-2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 300 mm.
+1. Cut a yellow and a green wire, 330 mm each: 5 % longer than they will be, as twisting takes some.
+2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 310 mm.
 3. At J5: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
 4. At J6: a contact on each wire. Not yet into a 3-pin GH housing, until each one clicks: that comes once the wires are through J5.
 5. The housing at J6 also takes J6's CAN reference: make them together.
@@ -998,7 +998,7 @@ Used in step 55. 28 AWG Teflon, 300 mm.
 
 ### safety line, J5 to J6
 
-Used in step 55. 28 AWG Teflon, 300 mm.
+Used in step 55. 28 AWG Teflon, 310 mm.
 
 | Wire | Carries | At J5, its second safety socket | At J6, its first safety socket |
 | --- | --- | --- | --- |
@@ -1007,7 +1007,7 @@ Used in step 55. 28 AWG Teflon, 300 mm.
 | blue | safety line, plus | pin 3 | pin 3 |
 | purple | zero | pin 4 | pin 4 |
 
-1. Cut a white, a grey, a blue and a purple wire, 300 mm each.
+1. Cut a white, a grey, a blue and a purple wire, 310 mm each.
 2. Slide its [Teflon sleeve](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: 110 mm for J5's bore.
 3. At J5: a contact on each wire, then into a 4-pin GH housing, until each one clicks.
 4. At J6: a contact on each wire. Not yet into a 4-pin GH housing, until each one clicks: that comes once the wires are through J5.
@@ -1093,7 +1093,7 @@ Used in step 69. 28 AWG Teflon, 460 mm.
 
 ### safety line, J3 to J4
 
-Used in step 69. 28 AWG Teflon, 370 mm.
+Used in step 69. 28 AWG Teflon, 350 mm.
 
 | Wire | Carries | At J3, its second safety socket | At J4, its first safety socket |
 | --- | --- | --- | --- |
@@ -1102,7 +1102,7 @@ Used in step 69. 28 AWG Teflon, 370 mm.
 | blue | safety line, plus | pin 3 | pin 3 |
 | purple | zero | pin 4 | pin 4 |
 
-1. Cut a white, a grey, a blue and a purple wire, 370 mm each.
+1. Cut a white, a grey, a blue and a purple wire, 350 mm each.
 2. Slide its [Teflon sleeve](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: 114 mm for J3's bore.
 3. At J3: a contact on each wire. Not yet into a 4-pin GH housing, until each one clicks: that comes once the wires are through J3.
 4. At J4: a contact on each wire, then into a 4-pin GH housing, until each one clicks.
@@ -1111,13 +1111,13 @@ Used in step 69. 28 AWG Teflon, 370 mm.
 
 ### earth, to the forearm
 
-Used in step 69. 20 AWG soft, 650 mm.
+Used in step 69. 20 AWG soft, 640 mm.
 
 | Wire | Carries | At the earth lug on the upper arm | At the earth lug on the forearm |
 | --- | --- | --- | --- |
 | green | earth | earth | earth |
 
-1. Cut a green wire, 650 mm.
+1. Cut a green wire, 640 mm.
 2. At the earth lug on the upper arm: bare. It is crimped into the earth lug on the upper arm together with that lug's other wires.
 3. At the earth lug on the forearm: bare. It is crimped into the earth lug on the forearm together with that lug's other wires.
 4. [Measure it](rules.md#measuring-a-cable), from end to end.
@@ -1141,13 +1141,13 @@ Used in step 70. 18 AWG soft, 80 mm.
 
 ### J4's CAN reference
 
-Used in step 70. 28 AWG Teflon, 160 mm.
+Used in step 70. 28 AWG Teflon, 170 mm.
 
 | Wire | Carries | At J4, its first CAN socket | At the earth lug on the forearm |
 | --- | --- | --- | --- |
 | black | CAN reference | pin 3 | earth |
 
-1. Cut a black wire, 160 mm.
+1. Cut a black wire, 170 mm.
 2. At J4: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
 3. The housing at J4 also takes CAN B, to J4: make them together.
 4. At the earth lug on the forearm: bare. It is crimped into the earth lug on the forearm together with that lug's other wires.
@@ -1158,13 +1158,13 @@ Used in step 70. 28 AWG Teflon, 160 mm.
 
 ### J3's CAN reference
 
-Used in step 77. 28 AWG Teflon, 360 mm.
+Used in step 77. 28 AWG Teflon, 350 mm.
 
 | Wire | Carries | At J3, its first CAN socket | At the earth lug on the upper arm |
 | --- | --- | --- | --- |
 | black | CAN reference | pin 3 | earth |
 
-1. Cut a black wire, 360 mm.
+1. Cut a black wire, 350 mm.
 2. At J3: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
 3. The housing at J3 also takes CAN A, J2 to J3: make them together.
 4. At the earth lug on the upper arm: bare. It is crimped into the earth lug on the upper arm together with that lug's other wires.
@@ -1289,7 +1289,7 @@ Used in step 93. 2 x 28 AWG Teflon.
 
 ### gripper motor's cable
 
-Used in step 95. The motor's own: 2 x 18 AWG and 2 thin ones.
+Used in step 111. The motor's own: 2 x 18 AWG and 2 thin ones.
 
 | Carries | At the gripper's pad board | At gripper's motor |
 | --- | --- | --- |
@@ -1306,7 +1306,7 @@ Used in step 95. The motor's own: 2 x 18 AWG and 2 thin ones.
 
 ### gripper board's cable
 
-Used in step 95. 4 x 28 AWG Teflon.
+Used in step 111. 4 x 28 AWG Teflon.
 
 | Carries | At the gripper's pad board | At the gripper's board, its socket "+ - H L" |
 | --- | --- | --- |
@@ -1323,7 +1323,7 @@ Used in step 95. 4 x 28 AWG Teflon.
 
 ### gripper's earth
 
-Used in step 95. 20 AWG.
+Used in step 111. 20 AWG.
 
 | Wire | Carries | At the gripper's pad board | At the gripper, earth lug |
 | --- | --- | --- | --- |
@@ -1339,13 +1339,13 @@ Used in step 95. 20 AWG.
 
 ### mast's camera's USB
 
-Used in step 101. The camera's own cable, a longer one.
+Used in step 117. The camera's own cable, a longer one.
 
 Nothing to make: it is bought as it is.
 
 ### mast's camera's trigger
 
-Used in step 101. 2 x 28 AWG Teflon.
+Used in step 117. 2 x 28 AWG Teflon.
 
 | Wire | Carries | At the control board, its socket "triggers" | At the camera |
 | --- | --- | --- | --- |

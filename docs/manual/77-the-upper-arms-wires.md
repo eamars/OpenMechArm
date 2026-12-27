@@ -51,7 +51,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
-| [J3's CAN reference](cables.md#j3s-can-reference) | CAN reference | J3 (its first CAN socket) | the earth lug on the upper arm | 360 mm |
+| [J3's CAN reference](cables.md#j3s-can-reference) | CAN reference | J3 (its first CAN socket) | the earth lug on the upper arm | 350 mm |
 | [sensors and fan, upper arm](cables.md#sensors-and-fan-upper-arm) | other | the two temperature sensors | the T board at J3 (its socket "fan, NTC") | as its entry says |
 | [tap to J3](cables.md#tap-to-j3) | 48 V | the T board at J3 (red on "+", black on "-") | J3 (its first power socket) | 230 mm |
 

@@ -1,10 +1,10 @@
 # OpenMechArm assembly manual
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 617bc631e800cdb2666527bd1a9db552 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model edadbdba03365770ae9a5b97e3a42fca -->
 
 ![The base with its joint](28-all-six-stop-rings-of.png)
 
-**Being redrawn: every step that lays, holds or plugs a wire,** and the page [Cables](cables.md). These are steps 7, 11, 12, 14 to 23, 27, 31 to 33, 38 to 40, 42, 45, 48 to 52, 55 to 60, 62 to 64, 66, 69 to 75, 77 to 79, 81, 83, 88 to 95, 99 and 101.
+**Being redrawn: every step that lays, holds or plugs a wire,** and the page [Cables](cables.md). These are steps 7, 11, 12, 14 to 23, 27, 31 to 33, 38 to 40, 42, 45, 48 to 52, 55 to 60, 62 to 64, 66, 69 to 75, 77 to 79, 81, 83, 88 to 93, 95 to 99, 102, 107, 108, 110, 111, 115 and 117.
 
 They are written and drawn again once every cable is drawn in the model as it really lies. Until then nothing they say or show of a wire, or of what holds one, is final. Their other parts and their screws are as the arm is now.
 
@@ -29,8 +29,9 @@ In the pictures, blue is what a step adds, drawn apart along the way it goes in.
 | [The upper arm's wires](77-the-upper-arms-wires.md) | 77 to 81 |
 | [The first power](82-the-first-power.md) | 82 to 87 |
 | [The cameras](88-the-cameras.md) | 88 to 93 |
-| [The gripper](94-the-gripper.md) | 94 to 99 |
-| [Tools, their holders and the mast](100-tools-their-holders-and-the-mast.md) | 100 to 106 |
+| [The skin](94-the-skin.md) | 94 to 109 |
+| [The gripper](110-the-gripper.md) | 110 to 115 |
+| [Tools, their holders and the mast](116-tools-their-holders-and-the-mast.md) | 116 to 122 |
 
 - [Cables](cables.md): how each is made and measured, before the arm is begun
 - [Rules](rules.md): what holds at every step
@@ -41,5 +42,6 @@ These steps rest on something that does not exist yet. The rest of the manual do
 
 - **[Step 5](01-before-the-arm.md#step-5):** The modules' programs do not exist for the module itself yet, only on a PC (docs/todo.md, 'The chip's own layer of all our programs'). Nothing in this step or the next two needs them. When they are there, each module gets its own before its board goes onto the arm: the USB socket points up on every board, so on the bench a cable reaches it, and nobody has checked yet whether one does inside the arm. What the makers' papers say of it: the BOOT button held down while the USB cable goes into the computer, then let go; a drive named RP2350 appears, and the program's file is copied onto it.
 - **[Step 86](82-the-first-power.md#step-86):** The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'). Nor does anything open its page on the real arm yet. Real joints wait for both in this step and in the next; the dummies do not.
-- **[Step 104](100-tools-their-holders-and-the-mast.md#step-104):** how the touch probe is built and measures. It is a tool of its own and has no steps yet (docs/todo.md, 'Each tool analysed'). Until it has, tools go on by hand, as the gripper did.
-- **[Step 105](100-tools-their-holders-and-the-mast.md#step-105):** The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'), and the touch probe that measures the holder first has no steps yet.
+- **[Step 95](94-the-skin.md#step-95):** The cables of all sixteen lights and of the shoulder's fan, and what holds them. They are written once every cable is drawn in the model as it really lies. They have to be in before a piece with lights goes onto the arm, so this page is only for reading until then.
+- **[Step 120](116-tools-their-holders-and-the-mast.md#step-120):** how the touch probe is built and measures. It is a tool of its own and has no steps yet (docs/todo.md, 'Each tool analysed'). Until it has, tools go on by hand, as the gripper did.
+- **[Step 121](116-tools-their-holders-and-the-mast.md#step-121):** The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'), and the touch probe that measures the holder first has no steps yet.
