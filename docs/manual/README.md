@@ -1,12 +1,14 @@
 # OpenMechArm assembly manual
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model edadbdba03365770ae9a5b97e3a42fca -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its picture is of the model 5fa2eb9e530a49f0c90cd69ac7acc4cc -->
 
 ![The base with its joint](28-all-six-stop-rings-of.png)
 
-**Being redrawn: every step that lays, holds or plugs a wire,** and the page [Cables](cables.md). These are steps 7, 11, 12, 14 to 23, 27, 31 to 33, 38 to 40, 42, 45, 48 to 52, 55 to 60, 62 to 64, 66, 69 to 75, 77 to 79, 81, 83, 88 to 93, 95 to 99, 102, 107, 108, 110, 111, 115 and 117.
+**Being redrawn: every step that lays, holds or plugs a wire,** and the page [Cables](cables.md). These are steps 7, 11, 12, 14 to 23, 27, 31 to 33, 38 to 40, 42, 48 to 52, 55 to 60, 62 to 64, 66, 77 to 79, 81, 83, 88 to 93, 95 to 99, 102, 107, 108, 110, 111, 115 and 117.
 
-They are written and drawn again once every cable is drawn in the model as it really lies. Until then nothing they say or show of a wire, or of what holds one, is final. Their other parts and their screws are as the arm is now.
+They are being written and drawn again, page by page, from the cables as they lie in the model. Until its page is done, nothing a step says or shows of a wire, or of what holds one, is final. Its other parts and its screws are as the arm is now.
+
+Done: [The elbow and the forearm](43-the-elbow-and-the-forearm.md) and [The wrist on the forearm, and the forearm's wires](68-the-wrist-on-the-forearm-and-the-forearms-wires.md).
 
 In the pictures, blue is what a step adds, drawn apart along the way it goes in. What is there already is drawn in outline only.
 

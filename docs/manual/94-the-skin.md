@@ -1,5 +1,7 @@
 # The skin
 
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model f241627156688f17d5f4e322601ed9d5 -->
+
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
 ## What to print

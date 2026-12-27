@@ -4,6 +4,8 @@
 
 All cables are made and measured before the arm is begun, except where an end has to wait: that is said at the cable. In the tables stands what is printed beside each place; at a power plug + and - are moulded into it.
 
+The length to cut is that of the cable as it lies on the drawn arm, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with its two ends, up to the next 10 mm.
+
 ![How the pins of a plug are counted](plug-pins.png)
 
 **Plugs with two rows.** The latching 2 x 2 plugs of the cameras: 1 and 2 are one row, 3 and 4 the other. The second half is made while it is plugged into the first, each wire opposite the one with the same number, and a dot of paint on both marks where 1 is. The housing of 2 x 20 for the Jetson counts across its two rows, 1 and 2 side by side, then 3 and 4: so 1 is the first of one row, 6, 8 and 10 the third, fourth and fifth of the other. A dot of paint marks 1 here too. The 4.2 mm power plugs count along one row and then along the other: 1 to 3 and 4 to 6 in the one with six pins, 1 and 2 and 3 and 4 in the one with four. Which corner is 1, the board says: plugged on empty, the hole at the small triangle beside the socket.

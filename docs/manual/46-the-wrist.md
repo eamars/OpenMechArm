@@ -1,5 +1,7 @@
 # The wrist
 
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 5d8856c939b36a0ed63d40c3701e6e52 -->
+
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
 ## What to print
@@ -187,7 +189,7 @@ In this hold, 8 cables:
 - **CAN B, J4 to J5**, CAN, yellow
 - **safety line, J4 to J5**, safety line, purple
 - **earth, to the wrist bracket 1**, earth, green
-- **CAN, to the tool**, CAN, yellow
+- **CAN, to the tool**, with it zero of the tool's CAN and tool present, CAN, yellow
 - **wrist camera's USB and 5 V**, USB, orange
 - **wrist camera's trigger**, trigger, brown
 
@@ -290,7 +292,7 @@ In this hold, 8 cables:
 - **CAN B, J5 to J6**, CAN, yellow
 - **safety line, J5 to J6**, safety line, purple
 - **earth, to the wrist bracket 2**, earth, green
-- **CAN, to the tool**, CAN, yellow
+- **CAN, to the tool**, with it zero of the tool's CAN and tool present, CAN, yellow
 - **wrist camera's USB and 5 V**, USB, orange
 - **wrist camera's trigger**, trigger, brown
 
@@ -359,7 +361,7 @@ In this hold, 9 cables:
 - **safety line, J5 to J6**, safety line, purple
 - **earth, to the wrist bracket 2**, earth, green
 - **earth, to the tool flange**, earth, green
-- **CAN, to the tool**, CAN, yellow
+- **CAN, to the tool**, with it zero of the tool's CAN and tool present, CAN, yellow
 - **wrist camera's USB and 5 V**, USB, orange
 - **wrist camera's trigger**, trigger, brown
 

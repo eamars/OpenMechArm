@@ -1,5 +1,7 @@
 # The cameras
 
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 268d332375630f6637c4655b4b77852e -->
+
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
 ## What to print

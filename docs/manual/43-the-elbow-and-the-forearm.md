@@ -1,5 +1,7 @@
 # The elbow and the forearm
 
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 70d12ca1103cce600998a6aa71a94440 -->
+
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
 ## What to print
@@ -54,7 +56,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 | [24 V, from the converter](cables.md#24-v-from-the-converter) | 24 V | the converter board (blue on "24 V +", white on "24 V 0", blue on "run") | the forearm board (its socket "converter 24 V") | as its entry says |
 | [sensors and fan, forearm](cables.md#sensors-and-fan-forearm) | other | the two temperature sensors | the forearm board (its socket "fan, heat") | as its entry says |
 
-In the pictures each cable is a line in the colour of its signal, from a dot to a ring; a cable is named by where it goes. A ring or dot with a point in it leaves the picture there, through a joint. The lines are a map, not a measure: they show between which places a cable runs and round which side, side by side where they lie in one bundle, not in which order. Where a line is dashed, the cable is hidden there, behind or inside what is drawn. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits.
+In the pictures the wires lie as they do on the finished arm, each as thick as it is and in the colour of its signal; a twisted pair is one round wire. What hides a wire lets it show through, pale. Wires of earlier steps are drawn in outline only. A wire has its place in the picture also while it still hangs loose. A cable is named by where it goes. A joint has two sockets each for power, CAN and the safety line, and the two of a pair are joined inside: first and second only name their places in the picture. "Comes later" stands at what a later step fits, "connected later" at what is there already: until then the cable's end waits. The length to cut is that of the cable as it lies here, 3 % and 5 mm more than its taut way, and more where a bend asks for it; with its two ends, up to the next 10 mm.
 
 ![What the colours mean](wire-colours.png)
 
@@ -98,8 +100,6 @@ On the forearm's bar, its long flat part between the elbow and the fork, with ou
 
 - 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 - 4x M3 x 20: 0.45 N·m, thread glue on its end: the first time dry, as the heat pad still gives; the thread glue goes on in the second round.
-
-**Its wires are being redrawn:** see [the first page](README.md).
 
 Mind: [Temperature sensors](rules.md#temperature-sensors).
 

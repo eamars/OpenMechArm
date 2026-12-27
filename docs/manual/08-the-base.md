@@ -1,5 +1,7 @@
 # The base
 
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model e5c8fd7d77f441d95312cbc04d366b13 -->
+
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
 ## What to print

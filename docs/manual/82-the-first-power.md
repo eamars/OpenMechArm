@@ -1,5 +1,7 @@
 # The first power
 
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model d751713988987e9331980363e24189ce -->
+
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
 ## Hardware

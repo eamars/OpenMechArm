@@ -1,5 +1,7 @@
 # The gripper
 
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 2fef5ac93e554a012f91d977ebbde8ad -->
+
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
 ## What to print

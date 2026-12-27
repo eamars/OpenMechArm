@@ -1,5 +1,7 @@
 # Before the arm
 
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 2434fe782891605f51b11c305cef5c32 -->
+
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
 ## Parts
