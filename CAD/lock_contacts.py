@@ -96,6 +96,7 @@ WEAR = {
 # ---- what is bought, by its maker's sheet
 PIN_FORCE = (25 * KG / 1000, 120 * KG / 1000, 1.14, 2.29)     # N free, N at the middle of its way, mm there, mm at its end: Mill-Max 0853 and 0851, catalogue page 28
 PIN_LIFE, PIN_GOLD = 1_000_000, 0.5     # strokes "up to"; µm of gold over nickel on plunger and sleeve: the same page
+SMALL_PIN = (10_000, 0.25)      # the same of the six small pins, for CAN and "tool present": YIYUAN YTC1P-5025-01 and -5020-01 (Hardware/boards/contact-block)
 PAD_GOLD = (0.04, 0.10)         # µm of gold on a pad of ENIG (IPC-4552A: 1.58 to 3.94 µin; read in a search engine's summary only)
 HARD_GOLD = 1.27                # µm on the pads as drawn (Hardware/boards/pad-board)
 GOLD_HARD = (70 * KG, 170 * KG)         # MPa: the gold of ENIG, hard gold (assumed: 60 to 90 and 130 to 200 Knoop)
@@ -686,17 +687,17 @@ def rows(j6, passes, felt, hit, bends, still):
         verdict=f"not shown, by these sums: the pads' gold lasts x{HARD_GOLD / pad(gold[1], GOLD_HARD[1]) / (CHANGES / 2):.2f} of a tool's matings at the middle figure. "
                 "Gold rubbed through is not yet a bad contact: what it means needs a test")
 
-    add(20, pair="gold-plated copper alloy, a spring of stainless steel (n: Mill-Max)",
+    add(20, pair="gold-plated copper alloy, a spring of stainless steel (n: Mill-Max). The six small ones are of another make",
         force=f"its own spring: {PIN_FORCE[0]:.2f} N free, {PIN_FORCE[1]:.2f} N at {PIN_FORCE[2]:g} mm, its end at {PIN_FORCE[3]:g} mm (n)",
         stress="-",
         slides=f"{PIN_PRESSED['24 V and its return']:g} mm of its {PIN_FORCE[3]:g} for the 24 V pins, {PIN_PRESSED['earth']:g} mm for the earth pin, which is {100 * PIN_PRESSED['earth'] / PIN_FORCE[3]:.0f} % of its way. "
                "By the contact block's own sum of tolerances the earth pin can reach its end 0.3 mm early: then it is a rigid post, and the board bends",
         damage="the maker's figure is for a straight stroke to the middle of the way. Pushed sideways while pressed, the plunger rubs in its sleeve; pressed to its end, the spring is solid",
         function="a pin that sticks, or one that makes contact only now and then",
-        after=f"\"up to {PIN_LIFE:,} cycles\" (n), which is x{PIN_LIFE / CHANGES:.0f}. With a sideways wipe in every stroke: not given by the maker",
+        after=f"the large ones \"up to {PIN_LIFE:,} cycles\" (n), which is x{PIN_LIFE / CHANGES:.0f}; the small ones {SMALL_PIN[0]:,} (n), x{SMALL_PIN[0] / CHANGES:g}. With a sideways wipe in every stroke: not given by either maker",
         noticed="as 19",
-        done="the earth pin's way looked at again, as its own page says; otherwise nothing",
-        verdict="gets there if the maker's figure holds half-way under a sideways wipe; not sure")
+        done=f"the earth pin's way looked at again, as its own page says; the contact block is changed after {SMALL_PIN[0]:,} changes, or sooner if the readings wander",
+        verdict="the large ones get there if the maker's figure holds half-way under a sideways wipe; the small ones do not, so the contact block is a part that is changed")
 
     begins = next(a for a in np.arange(0, 9, .1) if T.lever(a, 0.0) > 0.02)            # degrees open: there the lever begins to come out
     out_by, within = T.lever(begins + 3, 0.0), 3.0
