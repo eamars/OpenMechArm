@@ -41,6 +41,7 @@
 "shoulder camera, *, head*" = "drawn"
 "board spacer *" = "drawn"
 "centring plug" = "drawn"
+"stop ring ?" = "drawn"             # the rubber rings of the joints' stops, in their real size
 # ---- the gripper: its shapes from CAD/gripper, as film/scene.py has them. The boxes of the same names in bought.toml are the simulator's
 "gripper, motor*" = "maker's"       # only with its maker's own model, which film/README.md says where to fetch
 "gripper *" = "drawn"               # body, pinion and jaws, as the parts are called in arm.toml
@@ -56,6 +57,7 @@
 "light ?, *" = "drawn"             # they sit in the skin
 
 [not_ready]
+"J? plug*" = "stand-in"             # plain boxes for the plugs in the joints' sockets. The laid cables end in the sockets
 "fan, *" = "stand-in"
 "hotend*" = "redrawn"               # ADR-007, its board and the board's holder too
 "extruder*" = "redrawn"

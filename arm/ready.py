@@ -28,7 +28,8 @@ def names():
     import bought
     load = lambda path: tomllib.loads((REPO / path).read_text(encoding="utf-8"))
     arm = load("arm/arm.toml")
-    return [p["name"] for p in [*arm["part"], *arm["tool_part"], *load("CAD/skin/pieces.toml")["piece"], *bought.described(load("arm/bought.toml"))]]
+    named = [p["name"] for p in [*arm["part"], *arm["tool_part"], *load("CAD/skin/pieces.toml")["piece"], *bought.described(load("arm/bought.toml"))]]
+    return list(dict.fromkeys(named + [s["name"] for fitted in bought.FITTINGS for s in bought.shapes(set(fitted))]))           # bought.py makes some by itself
 
 
 def main() -> int:
