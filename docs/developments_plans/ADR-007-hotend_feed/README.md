@@ -39,32 +39,49 @@ The demo print is a pipe that bends from upright to level (owner, 2026-12-27). T
 - **The wrist camera may stay on** for the pipe. For flat prints that lean it still comes off.
 - **There is room for the hotend's board behind the motor's end,** as today, and for a blower beside it or beside the wedge. Behind the filament's inlet, at the fan or on the slim side the board costs most of the places for a tight bend.
 - **The filament's tube comes from the camera's mast** beside the plate. Hung there 0.7 m over the bench, it is about 1 m long, changes by 54 mm over the whole pipe, turns by 78° at most at the inlet and passes the arm by 26 mm or more. From above the shoulder it would lie on the forearm.
-- **Weight,** estimated: 0.35 kg with the Orbiter, 0.23 with the Rapido, without the tool plate; today's mock-up has 0.4.
+- **Weight,** estimated: 0.27 kg with the Orbiter, 0.15 with the Rapido, without the tool plate; today's mock-up has 0.4.
 
 ### The choices
 
-Taken as recommended (master coordinator, 2026-12-28).
+Taken as recommended (master coordinator, 2026-12-28); the first was then held against a third way and changed.
 
 | | Ways | Recommended |
 |---|---|---|
-| **The milled part** | 1. A flat wedge of 25° on the tool plate, with threads in its slope; a printed plate 10 mm thick between it and the head. 110 g. 2. The wedge printed as well, some 80 g less and no metal to make; but its screws then clamp plastic at 70 °C, and that gives way in time | **1,** as the owner described it. The printed plate is also what keeps the heat back: 0.9 W at most through it with the head 30° warmer than the metal, where 1 W is allowed. So no head is ever screwed to the metal itself |
-| **The threads in it** | 1. M3 at 20 x 20 mm, as on the carriage of an MGN12H rail, which most printers' toolheads are made for. 2. Our own pair 38 mm apart ([ADR-008](../ADR-008-spare_mounting_points/README.md)). 3. Both | **3.** They do not get in each other's way |
+| **The 25° between tool plate and head** | 1. In the metal: a milled wedge, and on it a printed plate for each head. 2. In the print, on the tool plate itself: 2a one print for each head, 2b a printed wedge that stays on the tool plate, and on it a printed plate for each head. 3. A flat milled block with the patterns, and the angle in the print on it | **2b.** The metal wedge was taken first and drawn; then it turned out to need three clampings, one of them tilted, and to buy nothing for them ([below](#the-angle-in-the-metal-or-in-the-print)). The milled part that all heads share is the tool plate, the same as every other tool's |
+| **The threads in the wedge** | 1. M3 at 20 x 20 mm, as on the carriage of an MGN12H rail, which most printers' toolheads are made for. 2. Our own pair 38 mm apart ([ADR-008](../ADR-008-spare_mounting_points/README.md)). 3. Both | **3.** They do not get in each other's way |
 | **The board** | 1. Ours, 46 x 44 mm. It gives 0.69 A, the Orbiter needs 0.55, and it reads the Orbiter's sensor type. The filament switch of the Orbiter comes in by three pins of its plug. 2. A bought toolhead board | **1,** for its second switch in the heater's wire. |
 | **The Rapido's extruder** | 1. On the camera's mast beside the spool, a tube of about 1 m to the tool. 2. On the forearm, a short tube | **1.** With 2 the tool could not stay in its holder with its line on, and the forearm would carry some 0.15 kg more. What 1 costs is written above: more pull-back, and up to 0.8 mm of filament moving in the tube as it bends |
 | **The pipe** | 1. Ø40 with a bend of 45 mm. 2. Smaller, down to Ø30 with 30 mm: it goes as well, but shows less | **1.** Its end's lower edge then hangs 35 mm over the plate, and it is 75 mm high in all |
 | **Which head first** | the Orbiter or the Rapido | **The Orbiter** is rehearsed and filmed: its maker gives a 3D model, and there is no second machine for the filament. The Rapido's printed plate is drawn in the same round, to show that the one wedge takes both |
 
-### The wedge, drawn
+### The angle: in the metal or in the print
 
-[`hotend-wedge.step`](../../../CAD/hotend/hotend-wedge.step), by [`hotend_fusion.py`](../../../CAD/hotend/hotend_fusion.py): 52 x 46 mm, 7 mm high at one end and 32 at the other, 110 g, solid. A pocket from below could take 15 g out of it, or 40 if it follows the slope and goes round every thread. It stays solid until the tool's weight asks for that.
+(Mechanical, 2026-12-28, asked by the master coordinator.)
 
-- **Four M3 x 10 through the tool plate's back hold it,** in the same holes as the gripper's motor and the touch probe's foot. The four M6 from the front would have taken the room of its own threads.
-- **The printed plate gets four M3 x 10 that can be reached with the printhead on it:** two into the slope's low end, 38 mm apart, two into the high end's side. Held against the maker's model of the Orbiter, a key passes its gearbox by 1.2 mm at one of them and has more than 3 mm at the others. Two more in the slope beside the heater would lie behind its wires.
-- **Between them four M3 at 20 x 20 mm** for a printhead with a mount of its own.
-- **The nozzle's tip then stands** 77 mm in front of the tool face and 25 beside the flange's axis.
-- **It goes through a holder's mouth** with the 11 mm that lie in it.
+| | 1. Milled wedge, printed plate | 2a. One print for each head | 2b. Printed wedge, printed plate |
+|---|---|---|---|
+| **Clampings** | three, the second tilted by 25° | none | none |
+| **Metal and print** | 110 g and 18 g | 41 g | 45 g |
+| **The nozzle gives under a push of 10 N,** cold, and warm after weeks | 0.02 and 0.08 mm | 0.02 and 0.07 | 0.04 and 0.16 |
+| **It sags under the tool's own weight,** warm after weeks | 0.007 mm | 0.004 | 0.013 |
+| **It moves while the tool warms up** | 0.06 mm | 0.09 | 0.09 |
+| **Heat up the mount,** the head 30° warmer | 0.9 W | 0.35 | 0.35 |
+| **Another head** | four screws, all in reach | the glued pad board has to come off first | four screws, all in reach |
+| **Another angle** | another milled part | another print | another print |
 
-Still to be drawn: the two printed plates, the board's place, blower and duct, the tube; then it takes the mock-up's place in the simulator.
+- **The metal's angle buys no stiffness that counts.** The arm itself gives 0.17 mm under the same 10 N, and a nozzle that lays plastic pushes with a tenth or two of that. What a print gives comes mostly from the spots round its screws, and those the plate on the metal has as well.
+- **Plastic is clamped in every one of them,** at the same warmth: over a 100 °C bed the tool plate itself comes to about 80°, and a metal wedge on it no less. So "a printed wedge's screws clamp warm plastic" was no reason against it. What each screw has to hold is small, 22 N for a push of 10 N and the tool's weight together; under a nut that is 2 MPa.
+- **How the joints keep their hold in 2b.** The wedge: four M3 through the tool plate's back, in the holes that gripper and touch probe use, into lock nuts that slide into the print from the side. The pad board covers their heads, so nobody can tighten them again; a lock nut does not turn when the plastic has settled. The plate: four M3 into threaded inserts in the wedge, in sight and in reach with the head on, so they are tightened again after the first warm hours. No liquid thread glue on either.
+- **The nozzle's place is measured after every mounting, with the tool warm,** never taken from the print. That takes up the settling and the 0.09 mm as well.
+- **No screw joins metal to metal across the print.** Four steel M3 through 10 mm would carry 1 W by themselves. The head's screws end in the printed plate, the plate's in the wedge.
+- **Why not 2a,** which gives least: the way in to two of the head's screws and to all of the wedge's is from behind, under the pad board, and that is glued in. Each time a head comes off, the glue would be cut.
+- **Why not a flat block (3):** its screws from the front would lie under the head, where no key reaches, and the tool plate has the four holes already. The 20 x 20 mm pattern has no room in the tool plate, whose middle is open; it goes into the wedge as inserts, for a printhead that comes with a mount of its own.
+
+**How sure:** the gives are a coarse finite-element sum of the two prints alone, held only round their screws, with assumed plastic: 1000 MPa cold with 40 % filling, 250 warm after weeks. Weights are for 4 walls and 40 % filling. The heat is counted through solid plastic, on the head's own back.
+
+**Worked out already, and kept:** the plate's four screws sit two in the slope's low end, 38 mm apart, and two in the high end's side. Held against the maker's model of the Orbiter, a key passes its gearbox by 1.2 mm at one of them and has more than 3 mm at the others. The nozzle's tip stands 77 mm in front of the tool face and 25 beside the flange's axis. The first 11 mm fit through a holder's mouth.
+
+Next: the wedge is drawn again as a print, and the milled one goes out of the repo with that. Then the two plates, the board's place, blower and duct, the tube; then the tool takes the mock-up's place in the simulator.
 
 ### The filament sensor: it comes in by the plug that is there
 
