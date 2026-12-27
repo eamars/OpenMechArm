@@ -105,9 +105,15 @@ def there(known, thing=None, screws=None, before=False):
     return None
 
 
+def skin():
+    """The printed skin's pieces: name -> file. What asks whether screws, keys and boards have room does not count them, as they come last."""
+    here = Path(__file__).resolve().parent
+    return {p["name"]: here / f"{p['step']}.step" for p in tomllib.loads((here / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]}
+
+
 def faults(known, groups):
     """Things and screws that no step fits, that two steps fit, or that nobody knows; and units never taken in."""
-    out = []
+    out, known = [], [*known, *skin()]
     for what, all_, done in (("", known, [n for s in steps() for n in _names(s, known)]), ("the screws ", groups, [g for s in steps() for g in s.get("screws", [])])):
         out += [f"{what}{n}: no step of arm/order.toml fits it" for n in all_ if n not in done]
         out += [f"{what}{n}: {done.count(n)} steps of arm/order.toml fit it" for n in sorted(set(done)) if done.count(n) > 1]

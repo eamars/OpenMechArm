@@ -31,6 +31,7 @@ import numpy as np
 from OCP.BRep import BRep_Tool
 from OCP.TopAbs import TopAbs_FACE, TopAbs_VERTEX
 from OCP.TopExp import TopExp_Explorer
+from OCP.TopLoc import TopLoc_Location
 from OCP.TopoDS import TopoDS
 
 import fasteners
@@ -142,7 +143,7 @@ def things():
     """All that can be drawn: name -> its solids, or for one of our own boards and printed parts (which, where, how it lies). A printed part that arm/bought.toml knows as
     several boxes has the name of the one that shows it. Rooms that are only kept free are not there."""
     import room
-    out = {n: [s] for n, s in solids.parts().items()} | {n: joint_model(j) for n, j in solids.joints().items()}
+    out = {n: [s] for n, s in solids.parts().items()} | {n: joint_model(j) for n, j in solids.joints().items()} | {n: solids.pieces(solids.step(f)) for n, f in order.skin().items()}
     for s, pieces in [*solids.bought(OTHER), *solids.bought(FITTED)]:
         if ", room for" in s["name"] or "board" in s and not s.get("shown"):
             continue
@@ -536,7 +537,7 @@ def over(picture, p, cam):
             rows += [(r, k < len(name), x["colour"], k == 0) for k, r in enumerate([*name, *more])]
         signs.append(dict(rows=rows) | (dict(tips=group[0][2]) if single or not row else dict(outer=(lie[0][0], lie[-1][0]))))
     for name, said in p["step"].get("label", {}).items():                   # a thing's name, at its middle
-        middle = np.mean([corners(name).min(0), corners(name).max(0)], axis=0) + p["new"].get(name, np.zeros(3))
+        middle = np.mean([corners(name).min(0), corners(name).max(0)], axis=0) + p["new"].get(name.partition(", room for")[0], np.zeros(3))         # the room beside a plug goes along with its board
         signs.append(dict(rows=[(r, True, None, k == 0) for k, r in enumerate(wrap(said, 26))], tips=[tuple(px(middle))]))
         x, y = px(middle)
         on.ellipse((x - AROUND / 2, y - AROUND / 2, x + AROUND / 2, y + AROUND / 2), fill=1)
@@ -989,7 +990,7 @@ def chapter(title, steps):
     import bom
     list_, all_, kits = {r["sku"]: r for r in bom.lines()}, order._order(), bags()
     drawn, there = (tomllib.loads((solids.REPO / "arm" / f"{n}.toml").read_text(encoding="utf-8")) for n in ("arm", "bought"))
-    files = {q["name"]: q["step"] for q in drawn["part"] + drawn["tool_part"]}
+    files = {q["name"]: q["step"] for q in drawn["part"] + drawn["tool_part"]} | {n: f.relative_to(solids.CAD).with_suffix("").as_posix() for n, f in order.skin().items()}
     files |= {s["name"]: files[s["printed"]] for s in there["shape"] if s.get("printed") in files}      # arm/bought.toml says itself which drawn part a shape is
     fresh = [n for p in steps for n in dict.fromkeys([*(m for m in p["adds"] if m in things()), *(n for n in p["new"] if n not in solids.joints() and order.like(n, p["step"].get("shows", {})))])]
     named, uses, tools, hard = {}, Counter(), [], Counter()
@@ -1056,14 +1057,14 @@ def chapter(title, steps):
             out += [f"**Bag {i}**", ""]
             alike = {}
             for size, long, _, n, what, how in kits[i]:
-                alike.setdefault((size, long), {}).setdefault(order.tight(how["of"]), []).append((n, what))
+                alike.setdefault((size, long), {}).setdefault(order.tight(how["of"]), []).append((n, how["of"] if how["of"] in later else what))
             for (size, long), hows in sorted(alike.items()):
                 for how, rows in hows.items():
-                    what = dict.fromkeys(what for _, what in rows if len(hows) > 1 or what in WHATS)
+                    what = dict.fromkeys(what for _, what in rows if len(hows) > 1 or what in WHATS or what in later)
                     out += [f"- {sum(n for n, _ in rows)}x {size} x {long}" + "".join(f", {w}" for w in what) + "".join(f", for step {n}" for w in what for n in later.get(w, [])) + f": {how}."]
             out += [""]
         for what in step.get("bag", []):
-            n, (size, long, _, many, _, how) = next((n, row) for n, rows in kits.items() for row in rows if row[4] == what and n < i)
+            n, (size, long, _, many, _, how) = next((n, row) for n, rows in kits.items() for row in rows if what in (row[4], row[5]["of"]) and n < i)
             out += [f"**From bag {n}:** {many}x {size} x {long}: {order.tight(how['of'])}.", ""]
         if i in redrawn():
             out += ["**Its wires are being redrawn:** see [the first page](README.md).", ""]
@@ -1165,36 +1166,77 @@ def legs(way):
     return [np.array(leg, float) for leg in (way if way and isinstance(way[0], list) else [way])]
 
 
+@lru_cache
+def links():
+    """The number of the joint whose output carries a thing, 0 for the bench. A joint's own body hangs on the one before."""
+    import travel
+    on = {p["name"]: p["on"] for p in tomllib.loads((solids.CAD / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]} | {s["name"]: s["on"] for f in (OTHER, FITTED) for s, _ in solids.bought(f)}
+    return {n: 0 if at == "bench" else int(at[1]) for n, at in on.items()} | travel.LINK | {n: i for i, n in enumerate(solids.joints())}
+
+
+def turned_away(name, on, pose):
+    """How another thing stands, seen from link `on`, with some joints turned (`pose` of a step); None if these do not move the two against each other."""
+    lo, hi = sorted((on, links().get(name, 0)))
+    return (on, tuple(sorted((int(j[1]), float(a)) for j, a in pose.items()))) if any(lo < int(j[1]) <= hi for j in pose) else None
+
+
 @lru_cache(maxsize=None)
-def solid(name):
+def solid(name, at=None):
     """A thing's solids for the check: our own boards and printed parts as they are drawn, the joints as plain cylinders, as their maker's model takes minutes for every
-    part that lies against it. Nothing for a name that is only one of the boxes a printed part has in arm/bought.toml. A room that is kept free for plugs stands for them."""
+    part that lies against it. Nothing for a name that is only one of the boxes a printed part has in arm/bought.toml. A room that is kept free for plugs stands for them.
+    `at`: as turned_away() has it."""
+    if at:
+        sys.path.insert(0, str(solids.CAD / "skin"))
+        from try_skin import seen_from
+        to = TopLoc_Location(solids.move(seen_from(at[0], links().get(name, 0), dict(at[1]))))
+        return [s.Moved(to) for s in solid(name)]
     if name in solids.joints() or ", room for" in name:
         return fit.everything()[0][name]
     shape = things().get(name, [])
     return solids.pieces(solids.own_board(dict(board=shape))) if isinstance(shape, tuple) else shape
 
 
-@lru_cache(maxsize=None)
-def boxes(name):
-    """The boxes round a thing's solids: a row for each, its low and its high corner."""
+def boxed(shapes):
+    """The boxes round some shapes: a row for each, its low and its high corner."""
     out = []
-    for piece in solid(name):
+    for piece in shapes:
         b = fit._box(piece)
         lo, hi = (None, None) if b.IsVoid() else (b.CornerMin(), b.CornerMax())
         out.append([np.inf] * 3 + [-np.inf] * 3 if lo is None else [lo.X(), lo.Y(), lo.Z(), hi.X(), hi.Y(), hi.Z()])
     return np.array(out).reshape(-1, 6)
 
 
-def way_in(name, way, others):
-    """What a thing meets on its last 300 mm, in words. `others`: names."""
-    pieces, mine = solid(name), boxes(name)
-    theirs, whose = np.concatenate([np.empty((0, 6)), *[boxes(n) for n in others]]), [(n, s) for n in others for s in solid(n)]
+@lru_cache(maxsize=None)
+def boxes(name, at=None):
+    """The boxes round a thing's solids."""
+    return boxed(solid(name, at))
+
+
+@lru_cache(maxsize=None)
+def surface(name, i, at=None):
+    """Of one of a thing's solids: the boxes round its faces, a point on it, and the solid to ask about its inside."""
+    piece = solid(name, at)[i]
+    p = BRep_Tool.Pnt_s(TopoDS.Vertex(TopExp_Explorer(piece, TopAbs_VERTEX).Current()))
+    return boxed(solids.faces(piece)), np.array([p.X(), p.Y(), p.Z()]), solids.Probe(piece)
+
+
+def free_of(a, b, off):
+    """Do two solids, (name, number, how it stands) each, the first moved by so much, surely share nothing? No face of one comes near a face of the other, and neither lies inside the other. Far quicker than
+    to measure what they share, above all for a shell and what stands in it."""
+    (mine, p, inside), (theirs, q, within) = surface(*a), surface(*b)
+    near = (mine[:, None, :3] + off < theirs[None, :, 3:]).all(2) & (mine[:, None, 3:] + off > theirs[None, :, :3]).all(2)
+    return not near.any() and not inside.metal(q - off) and not within.metal(p + off)
+
+
+def way_in(name, way, others, pose):
+    """What a thing meets on its last 300 mm, in words. `others`: names. `pose`: joints that stand turned meanwhile, in degrees; the way goes along with the thing."""
+    pieces, mine, others = solid(name), boxes(name), [(n, turned_away(n, links().get(name, 0), pose)) for n in others]
+    theirs, whose = np.concatenate([np.empty((0, 6)), *[boxes(*o) for o in others]]), [(n, s, (n, k, at)) for n, at in others for k, s in enumerate(solid(n, at))]
 
     def shared(off):
         """What it shares with what is there when it is so far off its place: (its piece, the other) -> mm³."""
         low, high = (mine[:, None, :3] + off < theirs[None, :, 3:]).all(2), (mine[:, None, 3:] + off > theirs[None, :, :3]).all(2)
-        return {(i, k): solids.common(solids.moved(pieces[i], tuple(off)) if off.any() else pieces[i], whose[k][1]) for i, k in zip(*np.nonzero(low & high))}
+        return {(i, k): solids.common(solids.moved(pieces[i], tuple(off)) if off.any() else pieces[i], whose[k][1]) for i, k in zip(*np.nonzero(low & high)) if not free_of((name, i), whose[k][2], off)}
     sits, off, gone = shared(np.zeros(3)), np.zeros(3), 0.0             # a plug is in its socket: what it shares with it there does not count, but may not grow
     for i, leg in enumerate(legs(way), 1):
         long = np.linalg.norm(leg)
@@ -1248,10 +1290,10 @@ THERE = "bench top", "wide hole through the bench top", "power box"             
 
 def check(only=()):
     """Every part moved in along its way, past what is there then. A part without a way fails too, or a new one would be passed over. `only`: just these steps."""
-    known, bad, done, open_ = tuple(fit.everything()[0]), [], 0, []
+    known, bad, done, open_ = (*fit.everything()[0], *order.skin()), [], 0, []
     units, drawn, came = {}, set(solids.parts()), set()
     moves = lambda n: solid(n) and ", room for" not in n and not bends(n)
-    fits = {s["name"] for f in (FITTED, OTHER) for s, _ in solids.bought(f)} | drawn | set(solids.joints())
+    fits = {s["name"] for f in (FITTED, OTHER) for s, _ in solids.bought(f)} | drawn | set(solids.joints()) | set(order.skin())
     for number, step in enumerate(order.steps(), 1):
         unit, look = units.setdefault(step.get("apart", "arm"), []), not only or number in only
         way = step.get("shows", {}) | step.get("way", {})         # what a step only shows comes first, as the gripper's pinion does, before the body over it
@@ -1265,7 +1307,7 @@ def check(only=()):
         for n in sorted(comes, key=later):                                  # one after the other, as the step lists their ways
             if look and (k := order.like(n, way)):
                 before = [m for m in there + [m for t in comes if later(t) < later(n) for m in comes[t]] if m not in aside]
-                bad += [f"step {number}, {w}" for m in comes[n] if moves(m) and (w := way_in(m, way[k], before))]
+                bad += [f"step {number}, {w}" for m in comes[n] if moves(m) and (w := way_in(m, way[k], before, step.get("pose", {})))]
                 done += 1
             elif look and (n not in now[:1] or drawn & set(unit)):           # what a unit begins with comes to nothing
                 open_.append(f"{number} {n}")
