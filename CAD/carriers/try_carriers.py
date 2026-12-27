@@ -49,6 +49,7 @@ ARM_SHAKES, CAMERA_ADDS = 24.0, 0.10        # the arm's own shaking is 17 to 24 
 
 SCREWS_IN = {part: things for part, things, _ in SCREWS.values()}
 ON_FAN = "hotend board holder"
+ON_TOOL_PLATE, WALLS = "hotend wedge", 1.9      # four walls of a print
 # wire holds: whose threads (None = it lies loose in the metal under a strap), the things of arm/bought.toml that lie on them; the line the wires take through it
 # and their bundle; the ties, each as its middle, the way it goes through its slot, and the way the wires lie
 HOLDS = {"wire clamp bench trunk": ("base plate", ("wire clamp, trunk past the control board, foot",), [[-145.0, -67.0, 19.6], [-110.0, -67.0, 19.6]], cf.BUNDLE["J1"],
@@ -295,6 +296,30 @@ def by_itself(sag):
     return shakes, 1 / (1 - (SEEN / shakes) ** 2) - 1
 
 
+def on_the_tool_plate(shape):
+    """The hotend's wedge: four walls of plastic round every hole, nuts and screws below the slope, and all of it goes through a holder's mouth."""
+    D, wrong, up = cf.pf.dims, [], np.array([0.0, 0.0, 1.0])
+    out = cf.slope()[2]
+    foot = D.TOOL_PLATE
+    low = solids.common(shape, solids.cylinder(up * foot, up * (foot + 11.0), 200.0)) - solids.common(shape, solids.cylinder(up * foot, up * (foot + 11.0), 64.0))
+    if low > 0.01:
+        wrong.append(f"{low:.1f} mm³ of it stand outside the circle that goes through a holder's mouth")
+    corner, holes = 2 * cf.WEDGE_NUT / math.sqrt(3), []
+    for a, deep in zip(np.array(cf.wedge_nuts()), D.TOOL_MOTOR[1].values()):
+        slope = cf.WEDGE_MIDDLE - (a[0] + corner / 2) * out[0] / out[2]          # its lowest place over the pocket
+        nut, tip = foot + cf.WEDGE_FLOOR + 4.0, deep + 10.0                       # a lock nut is 4 high; the screw is an M3 x 10
+        if not nut + 0.5 < tip < slope:
+            wrong.append(f"the nut at {a[0]:.0f}, {a[1]:.0f} ends at {nut:.1f}, its screw at {tip:.1f}, the slope over them at {slope:.1f}")
+        holes.append((a + up * cf.WEDGE_FLOOR, up, slope - WALLS * out[0] / out[2] - foot - cf.WEDGE_FLOOR, corner, cf.WEDGE_NUT ** 2 * math.sqrt(3) / 2))
+    holes += [(np.array(a), np.array(v), cf.INSERT_DEEP, cf.INSERT, math.pi / 4 * cf.INSERT ** 2) for a, v in cf.wedge_inserts()]
+    for a, way, deep, d, gone in holes:
+        round_it = d + 2 * WALLS
+        missing = (deep - 0.2) * (math.pi / 4 * round_it ** 2 - gone) - solids.common(shape, solids.cylinder(a + way * 0.1, a + way * (deep - 0.1), round_it))
+        if missing > 1.0:
+            wrong.append(f"round the hole at {a[0]:.0f}, {a[1]:.0f}, {a[2]:.0f} less than {WALLS} mm of plastic is left: {missing:.1f} mm³ are missing")
+    return wrong
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     there, bad = {s["name"]: (s, p) for s, p in solids.bought({"boards", "hotend", "wired camera"})}, 0
@@ -330,6 +355,8 @@ def main() -> int:
                     f"With a print a fifth softer than reckoned: {soft:.0f} a second and {100 * soft_adds:.1f} %"
             if soft_adds > ADDS:
                 wrong.append(f"it is too soft: {100 * ADDS:.0f} % at most")
+        elif name == ON_TOOL_PLATE:
+            wrong += on_the_tool_plate(shape)
         elif name in CAMERAS or name in HEADS:
             if name in HEADS:
                 found, all_ = head(name, shape, there)

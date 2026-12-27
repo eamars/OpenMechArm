@@ -16,6 +16,9 @@ the wrist camera's bracket in that camera's (arm/bought.toml). A spacer stands o
   hotend board holder        on the cooling fan's face, under the heads of its two upper screws: a flat bar past the board's edge, which leaves the fan's inlet
                              open, and a leg behind each of the board's two screws. A tie goes through the groove below the bar and holds the wires that
                              cross on it. Printed lying on the face that touches the fan
+  hotend wedge               on the hotend's tool plate, in the tool's frame: tool face z = 0, z out of it, x to the wrist camera. It leans the printhead by 25 degrees. Four M3 x 10 through
+                             the plate's back, in the holes of the gripper's motor, into lock nuts, which drop into their pockets from the slope. A printed plate, one for each kind of
+                             head, goes on the slope and covers them; its screws sit in threaded inserts. Printed standing on its foot (docs/developments_plans/ADR-007-hotend_feed)
   camera post open side,     on the middle of the base plate's side edges, two screws each: foot, column, and a plate that looks where the camera is to look.
   .. upper arm's side        Printed standing, with a brim
   camera bracket             on the ear of the tool flange, two screws: a plate behind the camera and a foot, one strip with a bend in it. Printed standing on
@@ -61,13 +64,24 @@ import parts_fusion as pf  # noqa: E402
 
 importlib.reload(pf)
 
-PARTS = ["T board carrier shoulder", "T board carrier elbow", "hotend board holder", "camera post open side", "camera post upper arm side", "camera bracket", "camera head", "camera head mast", "Jetson tray", "plug plate", "wire clamp bench trunk", "wire clamp bench cables", "wire clamp base", "wire saddle shoulder", "wire strap shoulder", "wire clamp elbow", "wire clamp upper arm", "wire clamp forearm", "wire clamp wrist",
+PARTS = ["T board carrier shoulder", "T board carrier elbow", "hotend board holder", "hotend wedge", "camera post open side", "camera post upper arm side", "camera bracket", "camera head", "camera head mast", "Jetson tray", "plug plate", "wire clamp bench trunk", "wire clamp bench cables", "wire clamp base", "wire saddle shoulder", "wire strap shoulder", "wire clamp elbow", "wire clamp upper arm", "wire clamp forearm", "wire clamp wrist",
          "wire cradle wrist", "wire strap wrist", "board spacer 4", "board spacer 10"]
 CLEAR, TAP, HEAD = 3.4, 2.8, 6.0            # M3: free, cut straight into plastic, its head
 M8_CLEAR = 9.0
 UNDER_HEAD = 4.0                            # plastic under a head that holds a carrier: 6 of an M3 x 10 is in the metal
 HOLES_IN_BOARD = [(-19.0, 6.7), (19.0, 6.7)]        # the T board's, in its own frame (Hardware/boards/t-board)
 BOSS, TAP_DEEP = 7.0, 9.6                   # no wider where it touches a board: beside the holes there is copper. The screw goes 8.4 in
+INSERT, INSERT_DEEP = 4.7, 5.2              # a heat-set insert M3 x 5 x 4 and room for what it pushes ahead
+WEDGE_LEAN = 25.0                           # the slope to the tool face: the nozzle then stands 65 degrees off the flange's axis. From 55 to 70 the arm reaches the whole plate and
+                                            # prints a pipe with a 90 degree bend
+WEDGE, WEDGE_CORNER, WEDGE_TOP = (26.0, 25.0), 11.0, 31.0       # half its length and width; its corners keep inside the circle of 64 that goes through a holder's mouth. It is cut
+                                            # off flat so far over its foot, or the slope would end in an edge of 65 degrees
+WEDGE_MIDDLE = 27.5                         # the slope over the tool face, on the flange's axis. Lower, and the nuts at the low end stand out of it
+WEDGE_FLOOR, WEDGE_NUT = 2.0, 5.8           # the plastic between tool plate and nut: ten layers, solid, so there is little that can settle; a pocket for a lock nut, across its flats
+WEDGE_LOW = (21.5, 19.0)                    # where the head's plate is screwed on: two in the slope, so far down it and to each side; a key passes the Orbiter's gearbox by 1 mm. And
+WEDGE_HIGH = (12.6, 27.0)                   # two in the high end: to each side, and over the tool face. Lower, their heads would touch a holder's mouth; further in, the nut's pocket
+WEDGE_RAIL = 20.0                           # and four more, the pattern of an MGN12H carriage, for a head that comes with a mount of its own
+WEDGE_SCREW = 8.0                           # room for a screw in all of them, from the face
 CORNER, BED = 1.0, 0.4                      # upright edges; the edge on the printer's bed
 
 # ---------------------------------------------------------------- shoulder: x to the side, z up, the board behind it at -y
@@ -327,6 +341,61 @@ def hotend():
         s.cut_cyl([x, FAN + 1, z], [x, top - 1, z], CLEAR)
         s.cut_cyl([x, FAN - UNDER_FAN_HEAD, z], [x, top - 2, z], HEAD)
     s.cut_box([GROOVE["x"][0], FAN + 1, BAR["z"][0] - 1], [GROOVE["x"][1], FAN - GROOVE["deep"], BAR["z"][1] + 1])
+    return s
+
+
+def slope():
+    """The wedge's sloped face: its middle over the tool plate's, the way down it towards the filament's inlet, and the way out of it towards the head."""
+    a = math.radians(WEDGE_LEAN)
+    return [0.0, 0.0, WEDGE_MIDDLE], [math.cos(a), 0.0, -math.sin(a)], [math.sin(a), 0.0, math.cos(a)]
+
+
+def on_slope(down, across, out=0.0):
+    middle, along, up = slope()
+    return pf.add(pf.add(pf.add(middle, along, down), [0.0, 1.0, 0.0], across), up, out)
+
+
+def wedge_nuts():
+    """The four that hold it: the middle of each one's foot, on the tool plate."""
+    r, seats = pf.dims.TOOL_MOTOR
+    return [[r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), pf.dims.TOOL_PLATE] for a in seats]
+
+
+def wedge_inserts():
+    """Where a head's plate is screwed on: the point on the face and the way in. The first four are ours, the others the carriage's pattern."""
+    inwards = [-v for v in slope()[2]]
+    ours = [(on_slope(WEDGE_LOW[0], i * WEDGE_LOW[1]), inwards) for i in (1, -1)] + [([-WEDGE[0], i * WEDGE_HIGH[0], WEDGE_HIGH[1]], [1.0, 0.0, 0.0]) for i in (1, -1)]
+    return ours + [(on_slope(i * WEDGE_RAIL / 2, j * WEDGE_RAIL / 2), inwards) for i in (1, -1) for j in (1, -1)]
+
+
+def wedge():
+    foot, top, (x, y), r = pf.dims.TOOL_PLATE, pf.dims.TOOL_PLATE + WEDGE_TOP, WEDGE, WEDGE_CORNER
+    s = pf.rounded([-x, -y, foot + BED], [x, y, top], 2, r)
+    for i, (a, b) in enumerate(((x, y - r), (x - r, y))):           # the edge on the bed: two crossed blocks with their ends cut off, and a cone at each corner
+        limb = pf.Solid()
+        limb.add_box([-a, -b, foot], [a, b, foot + 1])
+        for w in (1, -1):
+            way = [-w * (i == 0), -w * (i == 1), 0.0]
+            pf.chamfer_edge(limb, [w * a * (i == 0), w * b * (i == 1), foot], way, [0.0, 0.0, 1.0], BED, 2 * (b if i == 0 else a) + 2)
+        s.add_solid(limb)
+    for u in (r - x, x - r):
+        for v in (r - y, y - r):
+            corner, ring = pf.Solid(), pf.Solid()
+            corner.add_cyl([u, v, foot], [u, v, foot + 1], 2 * r)
+            ring.add_cyl([u, v, foot - 1], [u, v, foot + BED], 2 * r + 4)
+            ring.cut_cone([u, v, foot - 1], 2 * (r - BED - 1), [u, v, foot + BED], 2 * r)
+            corner.cut_solid(ring)
+            s.add_solid(corner)
+    middle, along, up = slope()
+    s.cut_slab(pf.add(middle, up, 50.0), along, [0.0, 1.0, 0.0], 200.0, 200.0, 100.0)
+    for a in wedge_nuts():
+        s.cut_cyl(pf.add(a, [0, 0, 1.0], -1), pf.add(a, [0, 0, 1.0], WEDGE_FLOOR + 1), CLEAR)
+        pf.bevel(s, a, [0.0, 0.0, -1.0], CLEAR, BED)
+        r6 = WEDGE_NUT / math.sqrt(3)
+        s.cut_solid(pf.prism([(a[0] + r6 * math.cos(math.radians(60 * n)), a[1] + r6 * math.sin(math.radians(60 * n)), foot + WEDGE_FLOOR) for n in range(6)], (0.0, 0.0, 1.0), 60.0))
+    for at, into in wedge_inserts():
+        pf.drill(s, at, into, INSERT_DEEP, INSERT)
+        pf.drill(s, at, into, WEDGE_SCREW, CLEAR)
     return s
 
 
@@ -763,7 +832,7 @@ def spacer(high):
     return s
 
 
-MAKE = {"T board carrier shoulder": shoulder, "T board carrier elbow": elbow, "hotend board holder": hotend, "camera post open side": lambda: post("open side"), "camera post upper arm side": lambda: post("upper arm's side"),
+MAKE = {"T board carrier shoulder": shoulder, "T board carrier elbow": elbow, "hotend board holder": hotend, "hotend wedge": wedge, "camera post open side": lambda: post("open side"), "camera post upper arm side": lambda: post("upper arm's side"),
         "camera bracket": bracket, "camera head": lambda: head("shoulder, open side"), "camera head mast": lambda: head("bench mast"), "Jetson tray": tray, "plug plate": plug_plate, "wire clamp bench trunk": bench_trunk, "wire clamp bench cables": bench_cables, "wire clamp base": clamp_base, "wire saddle shoulder": saddle_shoulder, "wire strap shoulder": strap_shoulder,
         "wire clamp elbow": clamp_elbow, "wire clamp upper arm": clamp_upper_arm, "wire clamp forearm": clamp_forearm, "wire clamp wrist": clamp_wrist, "wire cradle wrist": cradle_wrist, 
         "wire strap wrist": strap_wrist, "board spacer 4": lambda: spacer(4.0), "board spacer 10": lambda: spacer(10.0)}

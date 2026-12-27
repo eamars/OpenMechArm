@@ -61,7 +61,7 @@ Taken as recommended (master coordinator, 2026-12-28); the first was then held a
 | | 1. Milled wedge, printed plate | 2a. One print for each head | 2b. Printed wedge, printed plate |
 |---|---|---|---|
 | **Clampings** | three, the second tilted by 25° | none | none |
-| **Metal and print** | 110 g and 18 g | 41 g | 45 g |
+| **Metal and print** | 110 g and 18 g | 41 g | 48 g |
 | **The nozzle gives under a push of 10 N,** cold, and warm after weeks | 0.02 and 0.08 mm | 0.02 and 0.07 | 0.04 and 0.16 |
 | **It sags under the tool's own weight,** warm after weeks | 0.007 mm | 0.004 | 0.013 |
 | **It moves while the tool warms up** | 0.06 mm | 0.09 | 0.09 |
@@ -71,17 +71,30 @@ Taken as recommended (master coordinator, 2026-12-28); the first was then held a
 
 - **The metal's angle buys no stiffness that counts.** The arm itself gives 0.17 mm under the same 10 N, and a nozzle that lays plastic pushes with a tenth or two of that. What a print gives comes mostly from the spots round its screws, and those the plate on the metal has as well.
 - **Plastic is clamped in every one of them,** at the same warmth: over a 100 °C bed the tool plate itself comes to about 80°, and a metal wedge on it no less. So "a printed wedge's screws clamp warm plastic" was no reason against it. What each screw has to hold is small, 22 N for a push of 10 N and the tool's weight together; under a nut that is 2 MPa.
-- **How the joints keep their hold in 2b.** The wedge: four M3 through the tool plate's back, in the holes that gripper and touch probe use, into lock nuts that slide into the print from the side. The pad board covers their heads, so nobody can tighten them again; a lock nut does not turn when the plastic has settled. The plate: four M3 into threaded inserts in the wedge, in sight and in reach with the head on, so they are tightened again after the first warm hours. No liquid thread glue on either.
+- **How the joints keep their hold in 2b.** The plate: four M3 into threaded inserts in the wedge, in sight and in reach with the head on, so they are tightened again after the first warm hours. The wedge: four M3 through the tool plate's back, in the holes that gripper and touch probe use, into lock nuts. The glued pad board covers their heads, so nobody tightens them again, and it holds without that:
+  - **a lock nut does not turn,** also when the plastic under it has settled. It is a new kind of part, for the one place where a screw in plastic is out of reach;
+  - **there is little that can settle:** 2 mm of plastic under each nut, ten layers, solid;
+  - **it is tightest while it prints:** warm, the plastic grows several times as much as the steel. Cold, after weeks, 0.01 mm of air may be left, which is 0.02 at the nozzle;
+  - **it needs little:** 7 N a screw while it prints, 22 for a push of 10 N. What is left after weeks at 80° is estimated at 35 to 50 N, from the 2 to 3 MPa that such plastic may stand for good at that warmth.
+  - **No liquid thread glue** on either joint: it cracks the plastic.
 - **The nozzle's place is measured after every mounting, with the tool warm,** never taken from the print. That takes up the settling and the 0.09 mm as well.
 - **No screw joins metal to metal across the print.** Four steel M3 through 10 mm would carry 1 W by themselves. The head's screws end in the printed plate, the plate's in the wedge.
 - **Why not 2a,** which gives least: the way in to two of the head's screws and to all of the wedge's is from behind, under the pad board, and that is glued in. Each time a head comes off, the glue would be cut.
-- **Why not a flat block (3):** its screws from the front would lie under the head, where no key reaches, and the tool plate has the four holes already. The 20 x 20 mm pattern has no room in the tool plate, whose middle is open; it goes into the wedge as inserts, for a printhead that comes with a mount of its own.
+- **Why not a flat block (3):** its screws from the front would lie under the head, where no key reaches, and the tool plate has the four holes already. The 20 x 20 mm pattern has no room in the tool plate, whose middle is open.
 
 **How sure:** the gives are a coarse finite-element sum of the two prints alone, held only round their screws, with assumed plastic: 1000 MPa cold with 40 % filling, 250 warm after weeks. Weights are for 4 walls and 40 % filling. The heat is counted through solid plastic, on the head's own back.
 
-**Worked out already, and kept:** the plate's four screws sit two in the slope's low end, 38 mm apart, and two in the high end's side. Held against the maker's model of the Orbiter, a key passes its gearbox by 1.2 mm at one of them and has more than 3 mm at the others. The nozzle's tip stands 77 mm in front of the tool face and 25 beside the flange's axis. The first 11 mm fit through a holder's mouth.
+#### The wedge as it is drawn
 
-Next: the wedge is drawn again as a print, and the milled one goes out of the repo with that. Then the two plates, the board's place, blower and duct, the tube; then the tool takes the mock-up's place in the simulator.
+[`hotend-wedge.step`](../../../CAD/carriers/hotend-wedge.step), by [`carriers_fusion.py`](../../../CAD/carriers/carriers_fusion.py): 52 x 50 mm, 7 mm high at one end and 31 at the other, about 30 g. Printed standing on its foot, without support.
+
+- **The nuts drop into their pockets from the slope,** and the head's plate then covers them. The wedge is screwed on before the pad board is glued in.
+- **Both patterns for the plates are in it,** so a later head needs only a plate: our own, two in the slope's low end, 38 mm apart, and two in the high end's side; and four at 20 x 20 mm in the slope, for a printhead that comes with a mount of its own.
+- **All four of our own can be reached with the head on.** Held against the maker's model of the Orbiter, a key passes its gearbox by 1.2 mm at one of them and has 2.6 mm or more at the others.
+- **Round each hole at least 1.9 mm of plastic is left,** four full walls.
+- **The nozzle's tip then stands** 77 mm in front of the tool face and 25 beside the flange's axis. The first 11 mm fit through a holder's mouth.
+
+Next: the plate for the Orbiter and the one for the Rapido, the board's place, blower and duct, the tube; then the tool takes the mock-up's place in the simulator.
 
 ### The filament sensor: it comes in by the plug that is there
 

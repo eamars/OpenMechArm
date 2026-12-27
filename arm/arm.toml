@@ -260,6 +260,10 @@ name = "hotend board holder"
 material = "ABS"
 step = "carriers/hotend-board-holder"
 [[tool_part]]
+name = "hotend wedge"
+material = "ABS"
+step = "carriers/hotend-wedge"
+[[tool_part]]
 name = "camera post open side"
 material = "ABS"
 step = "carriers/camera-post-open-side"
