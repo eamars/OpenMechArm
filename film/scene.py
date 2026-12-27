@@ -1,19 +1,22 @@
 """Makes the scene of a film for Fusion: the real models as a few rigid blocks, and where each block stands in every picture, as the simulator runs the job.
 
     python film/scene.py <path.npz> --machine=<the powder machine's STEP file> [--from=11.5 --to=16.5] [--out=out/software/film/scene] [--bare] [--strand]
+    python film/scene.py <path.npz> --of=<a scene's folder> --out=<folder> [--after=<path.npz>;...] [--wide]       another motion with the same things: only its pictures
     python film/scene.py list --machine=<...>          every thing in the scene: the real model of it or a stand-in, and where it comes from
 
 <path.npz> is what a job writes with --out=, today the powder job: python sim/apps/trickler.py 8 --out=out/software/film
 The powder machine is the OpenTrickler project's "A&D FX Shield v3.step", which is not in this repository.
 
 --bare leaves the printed skin off, so that the cables are seen. --strand takes the pictures from outside and from close by the cables at elbow and wrist, instead of by the cameras.
+--wide turns the eye outside up and to the tool holders, and sees more: for where the arm stands upright, reaches high or changes its tool.
 
 Only what is ready to be shown is in it: arm/ready.toml says so. The cables are those that are laid, Hardware/cables, each section's in the block of the section that carries it: they
 meet in the middle of the joints' bores, so that they stay whole to the eye while the joints turn.
 
 Into the folder go one STEP file for each block, in the frame the simulator gives its body, and scene.json: the pictures with each block's place, the
-kernels, and from where each picture is seen: from outside, and by each of the arm's cameras, where the simulator has it at that moment. With --again only
-scene.json, for other pictures of the same things. film/film_fusion.py takes it from there. At FPS pictures a second each picture is a row of the
+kernels, and from where each picture is seen: from outside, and by each of the arm's cameras, where the simulator has it at that moment. With --of only
+scene.json, which points to that scene's STEP files. --after says which motions came before: their powder lies where it ended, and the cup stands where the last
+of them put it back. film/film_fusion.py takes it from there. At FPS pictures a second each picture is a row of the
 simulator's, nothing made up between.
 The makers' models stay out of git: the folder lies under out/.
 """
@@ -21,6 +24,7 @@ The makers' models stay out of git: the folder lies under out/.
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import tomllib
@@ -72,10 +76,12 @@ UNSEEN = re.compile(r"Threaded Insert|Bearing|NSK|Rotary_?Tube|gt2_|front_body_l
 OFF = re.compile(r"pan_cover_assembly")         # the shield's front cover with its lid: the arm takes the cup out through that window, so the job has it off
 ELECTRONICS, SMALL = re.compile(r"pico_expansion_board_v2|Mini12864 V|fly-mini"), 10.0      # and of its circuit boards the parts smaller than this, mm
 OUTSIDE = "outside"
+ON = ["bench", *(f"J{k}" for k in range(1, 7))]                # what the arm's sections are called in arm/, in the order of the blocks they are in
 # a maker's own model, where one was fetched (film/README.md says from where): its file, and its frame in the gripper's. Without the file the stand-in stays
 MAKERS = REPO / "out" / "software" / "film" / "makers"
 MOTOR = MAKERS / "motor" / "DM-J4310-2EC-3D-20261130.stp", np.array([[-1, 0, 0, 0], [0, 0, -1, 0], [0, -1, 0, 53.5]])         # its sockets to the plug, its output to the pinion
 VIEW = ((285.0, 95.0, 90.0), 1400.0, 233.0, -20.0, 32.0)      # what the camera looks at, from how far, MuJoCo's azimuth and elevation, the angle from the picture's top to its bottom
+WIDE = (225.0, -12.0, 34.0)       # the same eye with --wide
 # close by the cables, riding with a section: its body, the eye and what it looks at in the frame of the arm's zero pose, and the angle from the picture's top to its bottom
 STRAND = {"elbow, close": ("link2", (537.0, 551.0, 231.0), (287.0, 115.0, 189.0), 22.0), "wrist, close": ("link4", (404.0, -536.0, -97.0), (535.0, -70.0, 186.0), 24.0)}
 METAL, SCREW, JOINT = (0.78, 0.79, 0.81), (0.06, 0.06, 0.065), (0.13, 0.13, 0.15)
@@ -239,7 +245,7 @@ def joints(blocks, order):
 
 
 def arm(blocks, order):
-    of = dict(zip(["bench", *(f"J{k}" for k in range(1, 7))], order))
+    of = dict(zip(ON, order))
     described = {p["name"]: p for p in tomllib.loads((REPO / "arm" / "arm.toml").read_text(encoding="utf-8"))["part"]}
     for name, shape in solids.parts().items():
         if not blocks.shown(name):
@@ -264,6 +270,7 @@ def arm(blocks, order):
         if g["holds"] is None or g["holds"] in there:
             blocks.add(of[described[g["part"]]["moves_with"]], "screws", [solids.cylinder(a, b, d) for a, b, d in g["rods"]])
     blocks.told.append(("all screws on the arm", "stand-in", "CAD/fasteners.py, plain rods and heads of the right size"))
+    return skinned
 
 
 def skin(blocks, of):
@@ -278,14 +285,16 @@ def skin(blocks, of):
     return shown - lacks
 
 
-def laid(blocks, order):
-    """The cables as they lie, in the colours the assembly manual has for them."""
+def laid(blocks, order, skinned):
+    """The cables as they lie, in the colours the assembly manual has for them. Those in the printed skin only where it is shown."""
     if old := cables.stale():
         raise SystemExit("\n".join(old))
     files = set(cables.files())
-    for (section, _), body in zip(cables.SECTIONS, order):
+    for (section, _), body, on in zip(cables.SECTIONS, order, ON):
+        inside = {f for f in files if f.startswith(f"{section}-skin")}
         mine = {f for f in files if f == section or f.startswith(f"{section}-more")}
-        for f in sorted(mine):
+        files -= inside
+        for f in sorted(mine | (inside if on in skinned else set())):
             for _, wire, faces in leaves(cables.lay.HERE / f"{f}.step"):
                 blocks.add(body, main_colour(faces, None), [wire])
         files -= mine
@@ -445,9 +454,19 @@ def square(turn):
     return u @ v
 
 
-def views(m, strand=False):
+def eye_outside():
+    at, far, azimuth, elevation, _ = VIEW
+    return np.array(at) - far * ahead(azimuth, elevation)
+
+
+def ahead(azimuth, elevation):
+    a, e = np.radians((azimuth, elevation))
+    return np.array([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)])
+
+
+def views(m, strand=False, wide=False):
     """From where the pictures are taken: the folder of each, the angle from the picture's top to its bottom, and its size."""
-    out = {OUTSIDE: {"folder": OUTSIDE, "angle": float(np.radians(VIEW[4])), "size": [1920, 1080]}}
+    out = {OUTSIDE: {"folder": OUTSIDE, "angle": float(np.radians(WIDE[2] if wide else VIEW[4])), "size": [1920, 1080]}}
     if strand:
         return out | {v: {"folder": v, "angle": float(np.radians(angle)), "size": [1280, 800]} for v, (*_, angle) in STRAND.items()}
     for c in bought.cameras(bought.AS_DRAWN):
@@ -455,13 +474,11 @@ def views(m, strand=False):
     return out
 
 
-def seen_from(m, d, view):
+def seen_from(m, d, view, wide=False):
     """Where that view's eye is in this moment, what it looks at, and which way is up in its picture: mm."""
     if view == OUTSIDE:
-        at, far, azimuth, elevation, _ = VIEW
-        a, e = np.radians((azimuth, elevation))
-        ahead = np.array([np.cos(e) * np.cos(a), np.cos(e) * np.sin(a), np.sin(e)])
-        return [(np.array(at) - far * ahead).tolist(), list(at), [0.0, 0.0, 1.0]]
+        eye = eye_outside()
+        return [eye.tolist(), (eye + VIEW[1] * ahead(*(WIDE if wide else VIEW[2:])[:2])).tolist(), [0.0, 0.0, 1.0]]
     if view in STRAND:
         body, eye, target, _ = STRAND[view]
         b, up = m.body(body).id, np.array([0.0, 0.0, 1.0])
@@ -474,8 +491,7 @@ def seen_from(m, d, view):
 def made(m, d, machine, bare=False):
     order = ["world", *(f"link{k}" for k in range(1, 7))]
     blocks = Blocks(bare)
-    arm(blocks, order)
-    laid(blocks, order)
+    laid(blocks, order, arm(blocks, order))
     joints(blocks, order)
     gripper(blocks)
     bench(blocks, m, d, machine)
@@ -492,9 +508,12 @@ def main() -> int:
     m, d = trickler.scene("off")
     tool_change.place(m, d, tool_change.REST_DEG, 3, 0.0)
     out = Path(options.get("out", REPO / "out" / "software" / "film" / "scene"))
-    if "again" in options:              # the same blocks, other pictures
-        before = json.loads((out / "scene.json").read_text(encoding="utf-8"))
-        write_frames(m, d, words[0], options | ({"bare": ""} if before["bare"] else {}), out, before["blocks"])
+    if "of" in options:                 # the same blocks, other pictures
+        of = Path(options["of"]).resolve()
+        before = json.loads((of / "scene.json").read_text(encoding="utf-8"))
+        out.mkdir(parents=True, exist_ok=True)
+        files = {b: Path(os.path.relpath((of / f).resolve(), out.resolve())).as_posix() for b, f in before["blocks"].items()}
+        write_frames(m, d, words[0], options | ({"bare": ""} if before["bare"] else {}), out, files)
         return 0
     machine = Path(options.get("machine", ""))
     if not machine.is_file():
@@ -519,16 +538,22 @@ def write_frames(m, d, motion, options, out, files):
     rows = np.load(motion)
     first, last = (float(options.get(k, v)) for k, v in (("from", 0), ("to", rows["t_s"][-1])))
     columns = {k: rows[k] for k in rows.files if rows[k].ndim and len(rows[k]) == len(rows["t_s"]) and k != "powder_mm"}
-    from_where, frames = views(m, "strand" in options), []
+    from_where, frames = views(m, "strand" in options, "wide" in options), []
+    lying, kernel = [], float(rows["kernel_mm"]) if "kernel_mm" in rows else None
+    if "after" in options:
+        for before in map(np.load, options["after"].split(";")):
+            lying, kernel = lying + before["powder_mm"][-1].round(3).tolist(), float(before["kernel_mm"])
+        columns.setdefault("cup", np.repeat(before["cup"][-1:], len(rows["t_s"]), axis=0))
     for t in np.arange(first, last - 1e-9, 1 / FPS):
         i = int(np.abs(rows["t_s"] - t).argmin())
         trickler.place(m, d, {k: v[i] for k, v in columns.items()})
         mujoco.mj_comPos(m, d)
         mujoco.mj_camlight(m, d)            # place() moves the bodies only, and the cameras hang on them
         places = {b: np.column_stack([square(d.xmat[m.body(b).id].reshape(3, 3)), d.xpos[m.body(b).id] * 1000]).tolist() for b in files if b != "world"}
-        frames.append({"t": float(rows["t_s"][i]), "places": places, "eyes": {v: seen_from(m, d, v) for v in from_where}, "powder": rows["powder_mm"][i].round(3).tolist()})
+        frames.append({"t": float(rows["t_s"][i]), "places": places, "eyes": {v: seen_from(m, d, v, "wide" in options) for v in from_where},
+                       "powder": lying + (rows["powder_mm"][i].round(3).tolist() if "powder_mm" in rows else [])})
     told = {"fps": FPS, "motion": str(motion), "bare": "bare" in options, "blocks": files,
-            "kernel": float(rows["kernel_mm"]), "views": from_where, "frames": frames}
+            "kernel": kernel, "views": from_where, "frames": frames}
     (out / "scene.json").write_text(json.dumps(told), encoding="utf-8")
     print(f"{len(frames)} pictures, {frames[0]['t']:.2f} to {frames[-1]['t']:.2f} s of the job")
 

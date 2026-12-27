@@ -6,7 +6,7 @@ One short call at a time, and its result read before the next: what each call di
     use("out/software/lock/scene")      another scene than the powder job's, from now on
     new()               an empty document in which a thing stays where it is put: no history, no joints, nothing linked
     bring("link1")      one block from its STEP file. One block a call
-    dress()             appearances, and the kernels
+    dress()             appearances, and as many kernels as this scene has. Again after use() of another motion with more
     shots()             the viewport's own pictures, each view's to <scene>/pictures/<view>/0000.png and so on; stops by itself after SECONDS, says how many
                         are left, and goes on from there in the next call. shots(100, 101) is one moment, in all views
     held()              where Fusion says that every block stands, against the simulator
@@ -27,10 +27,10 @@ REPO = Path(__file__).resolve().parents[1]
 CLAIM = REPO / "out" / "fusion-in-use.txt"
 SCENE = REPO / "out" / "software" / "film" / "scene"
 SECONDS = 80
-MARK = ("OpenMechArm", "film")
+MARK, KERNEL = ("OpenMechArm", "film"), "kernel:"
 CLEAR = {"lid": 0.35, "brass": 0.55, "cup": 0.2}         # how much of a thing is seen that the powder has to be seen through
 
-_kept = {}                      # scene.json, read once a session
+_kept = {}                      # scene.json, read once a session, and where the kernels lie
 
 
 def use(folder):
@@ -65,7 +65,12 @@ def _design():
 
 def _placed(design):
     """Our occurrences by the simulator's name of the body."""
-    return {a.value: o for o in design.rootComponent.occurrences if (a := o.attributes.itemByName(*MARK))}
+    return {a.value: o for o in design.rootComponent.occurrences if not o.name.startswith(KERNEL) and (a := o.attributes.itemByName(*MARK))}
+
+
+def _kernels(design):
+    """In order. By their names: with hundreds of them Fusion takes 0.2 s to look up one's attribute."""
+    return sorted((o for o in design.rootComponent.occurrences if o.name.startswith(KERNEL)), key=lambda o: int(o.name.partition(":")[2]))
 
 
 def run(what, *args, **more):
@@ -134,24 +139,26 @@ def dress():
                 part.component.opacity = clear
                 n["see-through"] = n.get("see-through", 0) + 1
     text = kernels(design)
-    for body in next(o for o in design.rootComponent.occurrences if o.attributes.itemByName(MARK[0], "kernel")).component.bRepBodies:
-        looks.paint(design, body, "Black")
+    for o in _kernels(design)[:1]:
+        for body in o.component.bRepBodies:
+            looks.paint(design, body, "Black")
     return f"{n}; {text}"
 
 
 def kernels(design):
     root, told = design.rootComponent, _told()
-    if any(o.attributes.itemByName(MARK[0], "kernel") for o in root.occurrences):
-        return "kernels already there"
-    at = told["frames"][0]["powder"]
-    first = root.occurrences.addNewComponent(C.Matrix3D.create())
-    first.component.name = "kernel"
-    ball = F.TemporaryBRepManager.get().createSphere(C.Point3D.create(0, 0, 0), told["kernel"] / 20)
-    first.component.bRepBodies.add(ball)
-    first.attributes.add(MARK[0], "kernel", "0")
-    for i in range(1, len(at)):
-        root.occurrences.addExistingComponent(first.component, C.Matrix3D.create()).attributes.add(MARK[0], "kernel", str(i))
-    return f"{len(at)} kernels"
+    there, needed = _kernels(design), max(len(f.get("powder", ())) for f in told["frames"])
+    if len(there) >= needed:
+        return f"{needed} kernels needed, {len(there)} there"
+    if there:
+        ball = there[0].component
+    else:
+        ball = root.occurrences.addNewComponent(C.Matrix3D.create()).component
+        ball.name = KERNEL[:-1]
+        ball.bRepBodies.add(F.TemporaryBRepManager.get().createSphere(C.Point3D.create(0, 0, 0), told["kernel"] / 20))
+    for _ in range(len(there) or 1, needed):
+        root.occurrences.addExistingComponent(ball, C.Matrix3D.create())
+    return f"{needed} kernels"
 
 
 def _matrix(p):
@@ -164,19 +171,27 @@ def _matrix(p):
 def _things(design):
     """What moves, looked up once a call: the blocks' names with their occurrences, and the kernels' in order."""
     blocks = {n: o for n, o in _placed(design).items() if n in _told()["frames"][0]["places"]}
-    kernels_ = sorted((int(a.value), o) for o in design.rootComponent.occurrences if (a := o.attributes.itemByName(MARK[0], "kernel")))
-    return blocks, [o for _, o in kernels_]
+    return blocks, _kernels(design)
 
 
 def pose(design, things, k):
     """Everything where the simulator has it in picture k, in one step."""
     (blocks, kernels_), frame = things, _told()["frames"][k]
+    if len(frame.get("powder", ())) > len(kernels_):
+        raise RuntimeError(f"picture {k} has {len(frame['powder'])} kernels, here are {len(kernels_)}: dress() first")
+    for i, o in enumerate(kernels_):                    # those of another motion are not seen
+        if o.isLightBulbOn != (i < len(frame.get("powder", ()))):
+            o.isLightBulbOn = not o.isLightBulbOn
+    powder = frame.get("powder", ())
+    moved = [i for i, at in enumerate(powder) if _kept.get("lying", {}).get(i) != at]          # most lie still, and each costs time
+    _kept["lying"] = dict(enumerate(powder))
+    kernels_ = [kernels_[i] for i in moved]
     turns = [_matrix(frame["places"][n]) for n in blocks]
-    for at in frame.get("powder", ()):
+    for at in (powder[i] for i in moved):
         m = C.Matrix3D.create()
         m.translation = C.Vector3D.create(*(v / 10 for v in at))
         turns.append(m)
-    if not design.rootComponent.transformOccurrences([*blocks.values(), *kernels_], turns[:len(blocks) + len(kernels_)], True):
+    if not design.rootComponent.transformOccurrences([*blocks.values(), *kernels_], turns, True):
         raise RuntimeError(f"picture {k}: Fusion did not move the blocks")
 
 

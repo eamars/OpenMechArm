@@ -16,6 +16,17 @@ Fusion is taken first, as [`AGENTS.md`](../AGENTS.md) says, and given back every
 2. In Fusion, one short call after the other: `new`, `bring` for the blocks, `dress`, `held`, then `shots` until none are left, then `close`. The top of [`film_fusion.py`](film_fusion.py) says what each does. After a `close` the same begins again, and `shots` goes on where it stopped.
 3. `python film/compose.py check` tells whether the arm stands in every view where the simulator has it, `python film/compose.py beside <file.png>` puts each camera's picture beside the simulator's own, `python film/compose.py films <folder>` makes a film of each view, and `python film/compose.py together <film.mp4>` one film of them all, the cameras' as small pictures in the one from outside.
 
+## A job in several pieces
+
+The reloading job's film has four pieces: the arm takes the gripper, charges a shell, pours a charge that came out too big back into the hopper, and puts the gripper back. [`job.py`](job.py) joins them. Each is a motion with pictures of its own, drawn once; all share the same blocks.
+
+1. `python film/job.py run` lets the simulator run them all, in about two minutes.
+2. `python film/job.py things --machine=<...>`, then `python film/job.py scene`; both with `--bare` for the version without the skin.
+3. In Fusion as above, all pieces in one document: `use("out/software/film/job/with-skin/take gripper")`, `new`, `bring`, `dress`, `held`, `shots` until none are left, then `use` the next piece, `dress`, `held` and `shots` again.
+4. `python film/compose.py check --scene=<the piece's folder>` for each, then `python film/job.py film <film.mp4>`.
+
+The eye outside stands in the same place in all four. Where the arm stands upright, reaches up to the hopper or goes to the holders, it is turned a little and sees more.
+
 ## The lock of a tool, seen close
 
 The pictures of [`tool-change.md`](../docs/tool-change.md) and two films, putting a tool back and taking it, are made the same way by [`lock.py`](lock.py), from the lock's own parts, whole and cut open. The page's pictures are of the hotend's holder, the films of the touch probe's, and the films show the ring with one of its heads close by as well:

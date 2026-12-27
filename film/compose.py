@@ -1,7 +1,8 @@
 """Puts the pictures Fusion drew together to films, and holds them against the simulator's.
 
     python film/compose.py films <folder>             one film for each view, with its name
-    python film/compose.py together <film.mp4>        all views in one film: the one from outside, and each camera's as a small picture in it
+    python film/compose.py together <film.mp4>        all views in one film: the one from outside, and each camera's as a small picture in it. --title= and
+                                                      --note= write a line and a smaller one over it
     python film/compose.py check [view]               whether every view shows the arm where the simulator has it
     python film/compose.py beside <file.png> [t]      each camera's picture out of Fusion beside the simulator's own, at t seconds of the job
     --scene=<folder>                                  another scene than out/software/film/scene
@@ -194,7 +195,7 @@ def films(out):
     return 0
 
 
-def together(out):
+def together(out, title="", note=""):
     """The other views' pictures stand at the bottom of the one from outside, where there is nothing but bench: in a row or, if there are two, in the corners."""
     told = json.loads((SCENE / "scene.json").read_text(encoding="utf-8"))
     cameras = [v for v in told["views"] if v != OUTSIDE]
@@ -209,6 +210,10 @@ def together(out):
         box = pen.textbbox((x + 10, top + 6), v, font=font)
         pen.rectangle((x, top, box[2] + 10, box[3] + 7), fill=(40, 40, 45, 215))
         pen.text((x + 10, top + 6), v, font=font, fill="white")
+    if title:
+        from lock import INK, words
+        words(pen, (48, 36), title, 52, INK, bold=True)
+        words(pen, (48, 112), note, 36, (95, 95, 100))
     sheet = SCENE / "names.png"
     names.save(sheet)
     n = len(cameras) + 1
@@ -223,13 +228,16 @@ def together(out):
 def main() -> int:
     global SCENE
     sys.stdout.reconfigure(encoding="utf-8")
-    words = [a for a in sys.argv[1:] if not a.startswith("--scene=")]
+    words = [a for a in sys.argv[1:] if not a.startswith("--")]
+    title, note = (next((a.partition("=")[2] for a in sys.argv[1:] if a.startswith(f"--{k}=")), "") for k in ("title", "note"))
     SCENE = next((Path(a.partition("=")[2]).resolve() for a in sys.argv[1:] if a.startswith("--scene=")), SCENE)
     what, more = (words[0], words[1:]) if words else ("", [])
     if what == "check":
         return check(*more[:1])
-    if what in ("films", "together", "beside") and more:
-        return {"films": films, "together": together, "beside": beside}[what](Path(more[0]).resolve(), *more[1:2 if what == "beside" else 1])
+    if what == "together" and more:
+        return together(Path(more[0]).resolve(), title, note)
+    if what in ("films", "beside") and more:
+        return {"films": films, "beside": beside}[what](Path(more[0]).resolve(), *more[1:2 if what == "beside" else 1])
     print(__doc__)
     return 2
 
