@@ -14,7 +14,6 @@ from __future__ import annotations
 
 import sys
 import tomllib
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import mujoco
@@ -29,6 +28,7 @@ import stamp
 
 sys.path.insert(0, str(solids.REPO / "sim"))
 import model as arm_model  # noqa: E402
+from workers import side_by_side  # noqa: E402
 
 LIGHT, ASIDE = 0.001, 0.05          # share of a link's weight; mm its balance may be off
 OUT, AIR, JOINT_OUT = 0.3, 3.0, 0.3  # mm: metal outside the pieces; air inside them; a joint's model outside its cylinders
@@ -112,7 +112,7 @@ def main() -> int:
         if off > ASIDE:
             wrong.append(f"our parts on {link} balance {off:.2f} mm off the place the CAD has")
 
-    with ProcessPoolExecutor(8) as pool:
+    with side_by_side(8) as pool:
         rows = list(pool.map(follows, [(n, pieces[n]) for n in drawn if n in pieces]))
     for name, out, at, air, there, _ in rows:
         if out > OUT:

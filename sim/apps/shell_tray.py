@@ -359,7 +359,7 @@ def _piece(name, skin, out):
 
 
 def find_all(skin="seen", out=None):
-    from concurrent.futures import ProcessPoolExecutor
+    from workers import side_by_side
     (o, x, _), (o1, x1, _), (o2, _, _) = frame(), found_frame(), expected()
     turn = lambda a, b: math.degrees(math.atan2(a[0] * b[1] - a[1] * b[0], a @ b))
     miss = max(math.dist(a[1:3], b[1:3]) for a, b in zip(found(), SHELLS))
@@ -369,7 +369,7 @@ def find_all(skin="seen", out=None):
     names, bad = list(pieces()), miss > 0.5
     import trickler
     trickler.scene()                                    # makes the shapes' files once, before several want them
-    with ProcessPoolExecutor(5) as pool:
+    with side_by_side(5) as pool:
         for name, wrong, facts, file in pool.map(_piece, names, [skin] * len(names), [out] * len(names)):
             bad = bad or bool(wrong)
             print(f"{name}: {facts['seconds']} s. {'; '.join(wrong) or 'Nothing touches'}; nearest {facts['nearest_mm']} mm"
@@ -445,10 +445,10 @@ def main():
             file.Write(str(PARTS / f"{n}.step"))
             print(PARTS / f"{n}.step")
         return 0
-    from concurrent.futures import ProcessPoolExecutor
+    from workers import side_by_side
     _kept()                                             # made once, before several read it
     bad = 0
-    with ProcessPoolExecutor(4) as pool:
+    with side_by_side(4) as pool:
         for number, ends, air in pool.map(pour, (1, 3, 5, 8)):
             wrong = sum(n for k, n in ends.items() if 1 <= k <= 10 and k != number)
             bad += wrong

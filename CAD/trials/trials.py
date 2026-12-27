@@ -18,7 +18,6 @@ import json
 import shutil
 import sys
 import tempfile
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -29,6 +28,7 @@ import outside  # noqa: E402
 import looked  # noqa: E402
 import machining  # noqa: E402
 import mill  # noqa: E402
+from workers import side_by_side  # noqa: E402
 
 MESH = 5.0
 SAME = 0.5                          # mm³: two drawings of a part that differ by less are the same part
@@ -101,7 +101,7 @@ def at_the_tool(link, sizes, drawn, tried):
 
 
 def compare(link, sizes):
-    with ProcessPoolExecutor(2, max_tasks_per_child=1) as pool:     # each takes some 10 GB
+    with side_by_side(2, max_tasks_per_child=1) as pool:     # each takes some 10 GB
         drawn, tried = pool.map(bend, (link, link), ({}, sizes))
     a, b = at_the_tool(link, sizes, drawn, tried)
     grams = 1000 * sum(t[0] - w[0] for t, w in zip(tried["weight"], drawn["weight"]))
@@ -121,7 +121,7 @@ def cut(name):
 def cutting():
     print(f"{'part':<18}{'metal, block':<18}{'block, mm':<16}clampings  cutting   holes  tools  work   left standing")
     all_, tools = np.zeros(5), set()
-    with ProcessPoolExecutor(4) as pool:
+    with side_by_side(4) as pool:
         for name, r, stock, holes, refix in pool.map(cut, machining.SETUPS):
             work = r["cutting"] + CLAMP * r["clampings"] + METAL * r["stock_kg"] + refix
             all_ += (r["part_kg"], r["stock_kg"], r["clampings"], r["cutting"], work)
@@ -161,7 +161,7 @@ def replace(path, new):
 
 def draw():
     import stamp
-    with ProcessPoolExecutor(8) as pool:
+    with side_by_side(8) as pool:
         done = list(pool.map(one, [*(("part", n) for n in outside.NAMES), *(("skin", n) for n in outside.kf.SECTIONS)]))
     new, all_ = ([f for d in done for f in d[k]] for k in (0, 1))
     (outside.CAD / "skin" / "seats.toml").write_text(outside.kf.seats_text(), encoding="utf-8")

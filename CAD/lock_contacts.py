@@ -20,7 +20,6 @@ import os
 import sys
 import textwrap
 import tomllib
-from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 
@@ -38,6 +37,7 @@ import ring as lock_ring  # noqa: E402
 import sizing  # noqa: E402
 import tool_mount as T  # noqa: E402
 from looked import until  # noqa: E402
+from workers import side_by_side  # noqa: E402
 
 CHANGES = 20_000                # what the lock is to stand: ten changes a day for five and a half years (the coordinator's figure; the owner may change it)
 # One change = one tool put back and another taken. What is on the arm (ring, springs, rollers, hub, posts, pins, switch) goes through both: the ring opens
@@ -311,7 +311,7 @@ def knocks(j6):
     """The ring in a knock, every way the tool can tip; printed, and for each of KNOCKS the worst of each over those ways: N·m, MPa in the ring and mm of lift with it,
     N on a head, N along a ball's hole."""
     os.environ.setdefault("MKL_NUM_THREADS", "2")
-    with ProcessPoolExecutor(3) as pool:
+    with side_by_side(3) as pool:
         curves = list(pool.map(tipped, TIPS))
     moments = [k if k else j6["spec"]["bending_moment"] for k in KNOCKS]
     worst = lambda moment: max(knocked(c, moment)[0] for c in curves)

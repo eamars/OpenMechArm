@@ -23,7 +23,6 @@ import json
 import os
 import sys
 import tomllib
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import gmsh
@@ -33,11 +32,12 @@ from pypardiso import PyPardisoSolver
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent
-sys.path.insert(0, str(HERE))
+sys.path[:0] = [str(HERE), str(HERE.parent / "arm")]
 
 import dims as D  # noqa: E402
 import looked  # noqa: E402
 import stamp  # noqa: E402
+from workers import side_by_side  # noqa: E402
 
 E, NU, YIELD = 69000.0, 0.33, 275.0     # MPa, 6061-T6
 
@@ -286,7 +286,8 @@ def left_out():
     """Metal that is neither bent here nor said to be summed elsewhere."""
     left = looked.Looked("bent under its loads", [s for s in looked.steps() if not s.startswith("skin/")], {
         "wrist/lock-ring.step": "CAD/ring.py", "shoulder/camera-yoke.step": "CAD/camera_yoke.py", "wrist/switch-bridge.step": "it carries a switch of one gram",
-        "wrist/tool-plate.step": "CAD/tool_mount.py", "rack/*": "CAD/loads.py: the holders carry a waiting tool"})
+        "wrist/tool-plate.step": "CAD/tool_mount.py", "rack/*": "CAD/loads.py: the holders carry a waiting tool",
+        "probe/probe-foot.step": "a block 20 mm thick for a probe that gives way at 5 N"})
     left.at(*BENT)
     return left.missing()
 
@@ -313,7 +314,7 @@ def main() -> int:
         return verdict(last["worst"])
     print(f"{'part':<17} {'nodes':>7}  {'worst load':<42} {'stress':>8} {'peak':>8}  margin  the peak's place, mm")
     os.environ.setdefault("MKL_NUM_THREADS", str(max(1, (os.cpu_count() or 4) // 4)))    # shared by two at a time
-    with ProcessPoolExecutor(max_workers=2) as pool:            # together they take up to 25 GB
+    with side_by_side(2) as pool:            # together they take up to 25 GB
         jobs = {name: pool.submit(link, name, args.size) for name in sorted(LINKS, key=lambda n: n != "forearm")}      # the biggest first
         jobs["base"] = pool.submit(base, args.size)
         results = {name: jobs[name].result() for name in (*LINKS, "base")}

@@ -369,10 +369,10 @@ def main() -> int:
 
 
 def _all():
-    from concurrent.futures import ProcessPoolExecutor
+    from workers import side_by_side
     wanted = _wanted()
     missing = {n: w for n, w in wanted.items() if not (KEPT / f"{n}.json").exists()}
-    with ProcessPoolExecutor(min(12, os.cpu_count() or 4)) as pool:
+    with side_by_side(min(12, os.cpu_count() or 4)) as pool:
         for last in (False, True):      # the screws last: where they sit is read off the parts
             for job in [pool.submit(_make, n, w) for n, w in missing.items() if (w[0] == "screws") == last]:
                 print("taken in:", job.result().rsplit(".", 1)[0], flush=True)

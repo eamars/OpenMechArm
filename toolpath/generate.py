@@ -32,7 +32,6 @@ import sys
 import tempfile
 import time
 import tomllib
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 for name in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS"):
@@ -50,6 +49,7 @@ import machine  # noqa: E402
 import motion_plan  # noqa: E402
 import part as parts  # noqa: E402
 import slicing  # noqa: E402
+from workers import side_by_side  # noqa: E402
 
 COLUMNS = ("t_s", "x_mm", "y_mm", "z_mm", "nozzle_x", "nozzle_y", "nozzle_z", "J1_deg", "J2_deg", "J3_deg", "J4_deg", "J5_deg", "J6_deg",
            "plastic_mm3", "width_mm", "thickness_mm", "layer", "kind")
@@ -219,7 +219,7 @@ class Job:
         self.machine = machine.Machine(set_, self.grid)             # what is wrong with a toolhead or an obstacle shows here, not in a worker
         self.machine.save(compiled)
         workers = workers or max(min((os.cpu_count() or 4) // 2, 16), 1)
-        self.pool = ProcessPoolExecutor(workers, initializer=machine.begin, initargs=(set_, self.grid, compiled))
+        self.pool = side_by_side(workers, initializer=machine.begin, initargs=(set_, self.grid, compiled))
         self.report = {"part": self.part.name, "size_mm": size.round(2).tolist(), "volume_mm3": round(self.part.volume(), 1), "open_edges": self.part.open_edges}
 
     def told(self, text):

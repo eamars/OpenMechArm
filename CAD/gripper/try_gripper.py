@@ -9,7 +9,6 @@ import math
 import sys
 import tempfile
 import tomllib
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -20,6 +19,7 @@ import gripper_fusion as g  # noqa: E402
 import numpy as np  # noqa: E402
 import order  # noqa: E402
 import stamp  # noqa: E402
+from workers import side_by_side  # noqa: E402
 from OCP.BRepAlgoAPI import BRepAlgoAPI_Common, BRepAlgoAPI_Cut  # noqa: E402
 from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform  # noqa: E402
 from OCP.BRepGProp import BRepGProp  # noqa: E402
@@ -234,7 +234,7 @@ def lumps(shape):
 
 def main():
     bad = 0
-    with ProcessPoolExecutor(7) as pool:
+    with side_by_side(7) as pool:
         jobs, ways = [pool.submit(overlaps, s) for s in OPEN], pool.submit(key_ways)
         total, moment = 0.0, 0.0
         for name, make in g.PRINTED.items():

@@ -22,7 +22,6 @@ import math
 import sys
 import tomllib
 from collections import Counter
-from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 
@@ -43,6 +42,7 @@ import outside  # noqa: E402
 import room  # noqa: E402
 import solids  # noqa: E402
 import travel  # noqa: E402
+from workers import side_by_side  # noqa: E402
 
 AIR = 1.5                   # mm to what turns past, and to our own boards (docs/mechanics.md, "The skin")
 CUTS = room.CUTS            # mm³: less is a touch
@@ -366,7 +366,7 @@ def main() -> int:
     there = lambda boards: {s["name"] for f in solids.bought_items.FITTINGS if ("boards" in f) == boards for s in solids.bought_items.shapes(f)}
     without = {n: "only there without our boards" for n in (there(False) - there(True)) & set(looked.things())}
     numbers = range(1, len(joints()) + 1)
-    with ProcessPoolExecutor(8) as pool:
+    with side_by_side(8) as pool:
         sits = {n: pool.submit(still, n) for n in listed}
         turns = {(n, j): pool.submit(turning, (n, j)) for j in numbers for n in listed}
         screws = {k: pool.submit(holds, k) for k in ([*outside.kf.SECTIONS, "seats"] if not words else [])}

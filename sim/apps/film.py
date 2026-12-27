@@ -33,7 +33,6 @@ import subprocess
 import sys
 import tempfile
 import time
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import mujoco
@@ -43,6 +42,7 @@ from PIL import Image, ImageDraw, ImageFont
 REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(REPO / "sim" / "apps"), str(REPO / "sim"), str(REPO / "arm"), str(REPO / "CAD")]
 import tool_change  # noqa: E402
+from workers import side_by_side  # noqa: E402
 
 FPS = 30
 JUMP = 0.01             # degrees a joint may differ between the end of one motion and the beginning of the next
@@ -360,7 +360,7 @@ def make(words, film, size, frames):
     many = min(AT_ONCE, max(1, len(frames) // (5 * FPS)))
     # more stretches than processes: a picture of the print takes longer than one of a tool change
     parts = np.array_split(np.array(frames), many * 3 if many > 1 else 1)
-    with tempfile.TemporaryDirectory(dir=film.parent) as folder, ProcessPoolExecutor(many) as pool:
+    with tempfile.TemporaryDirectory(dir=film.parent) as folder, side_by_side(many) as pool:
         files = [Path(folder) / f"{i}.mp4" for i in range(len(parts))]
         for i, _ in enumerate(pool.map(stretch, *zip(*((words, size, f, p) for f, p in zip(files, parts)))), 1):
             print(f"  {i} of {len(parts)} stretches", flush=True)

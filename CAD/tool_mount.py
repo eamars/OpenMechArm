@@ -17,7 +17,6 @@ import math
 import os
 import sys
 import tomllib
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -29,6 +28,7 @@ import dims as D  # noqa: E402
 import mounts  # noqa: E402
 import ring as lock_ring  # noqa: E402
 import sizing  # noqa: E402
+from workers import side_by_side  # noqa: E402
 
 HOLDS = 3.3                     # N·m: what a tool's weight may ask of the mount, held level: kg x 9.81 x metres from the tool face. Every tool keeps to it
 SPRING = (12.5, 6.2, 0.35, 0.45)        # mm: outside, inside, thick, cone's height (DIN 2093; GB/T 1972)
@@ -280,7 +280,7 @@ def main() -> int:
     most6 = hardest(j6)
     turned = lock_ring.turnings(strong, SLOPE, RUB[1]) + lock_ring.jammed(strong, most6, RUB[1]) + lock_ring.jammed(strong, 2 * most6, RUB[1])
     os.environ.setdefault("MKL_NUM_THREADS", "4")
-    with ProcessPoolExecutor(4) as pool:
+    with side_by_side(4) as pool:
         found = list(pool.map(lock_ring.one, still + turned))
     far = 100.0
     heavy = dict(moment=HOLDS, push=1000 * HOLDS / far)

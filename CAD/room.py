@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import re
 import sys
-from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from OCP.Bnd import Bnd_Box
@@ -36,6 +35,7 @@ from solids import bought_items
 
 sys.path.append(str(solids.REPO / "sim" / "apps"))
 import tool_change  # noqa: E402
+from workers import side_by_side  # noqa: E402
 
 # what the wrist camera has to see, in the frame of bought.toml: between the gripper's fingers and in front of them; and the line just printed, 3 mm from
 # the nozzle's middle on the camera's side
@@ -349,7 +349,7 @@ def plug_list(_):
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     bad = 0
-    with ProcessPoolExecutor(6) as pool:
+    with side_by_side(6) as pool:
         later, seen, sharp, friction_of = pool.submit(plug_list, 0), set(), pool.submit(edges, 0), pool.submit(every_friction, 0)
         placed, out, along = (looked.Looked(what, wanted) for what, wanted in (("has its place", looked.things()), (
             "comes out of its socket", [n for n in looked.things(" plug, ") if n.split()[0] in looked.joints()]), ("lies on no sharp edge", looked.things("wires"))))

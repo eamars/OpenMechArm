@@ -32,7 +32,6 @@ import math
 import sys
 import time
 import tomllib
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import mujoco
@@ -50,6 +49,7 @@ import motion  # noqa: E402
 import shapes  # noqa: E402
 import shell_tray  # noqa: E402
 import tool_change  # noqa: E402
+from workers import side_by_side  # noqa: E402
 
 CFG = tomllib.loads(Path(__file__).with_suffix(".toml").read_text(encoding="utf-8"))
 CUP, GRIP, PAN, HOPPER, POUR, POWDER, TRICKLE = (CFG[k] for k in ("cup", "gripper", "pan", "hopper", "pour", "powder", "trickle"))
@@ -571,7 +571,7 @@ def main() -> int:
         print(text)
         return 0 if good else 1
     shell_tray.assets()                                # made once, before several ask for it
-    with ProcessPoolExecutor(AT_ONCE) as pool:
+    with side_by_side(AT_ONCE) as pool:
         waiting = [pool.submit(work, k, k == 1, k == len(SHELLS), only_plan, False, out) for k in SHELLS]
         results = []
         for job in waiting:

@@ -20,7 +20,6 @@ from __future__ import annotations
 import math
 import sys
 import tomllib
-from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from OCP.Bnd import Bnd_Box
@@ -42,6 +41,7 @@ import solids
 
 sys.path.append(str(solids.REPO / "sim"))
 import dynamics  # noqa: E402
+from workers import side_by_side  # noqa: E402
 
 # which joint each part turns with (0 = the bench)
 LINK = {p["name"]: 0 if p["moves_with"] == "bench" else int(p["moves_with"][1])
@@ -267,7 +267,7 @@ def main() -> int:
     jobs, bad = [(f"J{i}", s, hits.get(f"J{i}", {}).get("squeeze", 0)) for i in range(1, 7) for s in (1, -1)], 0
     tools = [f for f in solids.bought_items.FITTINGS if TOOLS & set(f)]
     left = looked.Looked("turned with the joints", looked.things(), {f"{n}*": "on the bench, watched by the simulator" for n in ON_THE_BENCH})
-    with ProcessPoolExecutor(8) as pool:
+    with side_by_side(8) as pool:
         turning = pool.map(tool_turns, tools)
         for name, sign, limit, stop, flat, other, met, names in pool.map(sweep, jobs):
             wrong, hit = [], ""

@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import sys
 import tomllib
-from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from itertools import combinations
 
@@ -38,6 +37,7 @@ import solids
 from screws import AGAIN, AGAIN_BEFORE, HEAD_HIGH, HOLDERS, SCREWS, SHORT, WASHER
 
 sys.path.append(str(solids.CAD / "skin"))
+from workers import side_by_side  # noqa: E402
 
 KEY_LONG = 90.0             # an ordinary hex key's long arm with the hand on it
 KEY_ARM = {5.5: 56.0, 13.0: 90.0}   # mm, that arm by the screw's head: M3's key is 2.5 mm, M8's 6 (ISO 2936)
@@ -589,7 +589,7 @@ def gap(i):
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     bad = []
-    with ProcessPoolExecutor(8) as pool:
+    with side_by_side(8) as pool:
         screws = pool.map(screw_group, range(len(SCREWS)))
         overlaps = pool.map(overlap, [(k, 4) for k in range(4)])
         gaps = pool.map(gap, range(len(GAPS)))
