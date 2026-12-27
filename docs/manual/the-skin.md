@@ -1,6 +1,6 @@
 # The skin
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 8e7df1f691dd56ab5d68aab6a81f3b9b -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 6a6afe4f6d88deffdf173359c09cdb78 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 

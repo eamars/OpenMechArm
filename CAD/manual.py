@@ -603,7 +603,7 @@ def told(p):
         if x["laid"] and not x.get("held"):
             c = harness.harness()[x["names"][0]]
             through = next((heading((e["state"], 1)) for e in x["ends"][1:] if e["state"].startswith("through")), "")
-            out.append(f"- **{x['title']}**, {c['signal']}, {'drawn ' + c['drawn'] if x['strands'] else 'not drawn'}: from {there(x['ends'][0])} to {there(x['ends'][1])}{', ' + through if through else ''}.")
+            out.append(f"- **{x['title']}**, {c['signal']}, {'drawn ' + c['drawn'] if x['strands'] else 'still coiled, not drawn' if x['names'][0] in p['step'].get('coiled', []) else 'not drawn'}: from {there(x['ends'][0])} to {there(x['ends'][1])}{', ' + through if through else ''}.")
     if "row" in p["step"]:
         out += ["", "Side by side there, from the lowest up; where two are named, the first lies on the plastic and the second on it:", "",
                 *(f"{k}. " + ", ".join(f"**{n}**" + (f", the {colour} wire" if colour else "") for n, colour in at) for k, at in enumerate(harness.row(p["step"]["row"]), 1))]
@@ -708,7 +708,7 @@ ENDS = {"GH 1.25": "a contact on each wire, then into a {n}-pin GH housing, unti
         "Micro-Fit 3.0, wire to wire": "a {half} contact on each wire, then into the half of the latching 2 x 2 plug that takes {half} contacts",
         "Micro-Fit 3.0, wire to wire, 2 pins": "a {half} contact on each wire, then into the half of the small latching 2-pin plug that takes {half} contacts", "ZH 1.5": "a contact on each wire, then into a {n}-pin ZH housing, the camera's own size",
         "Mini-Fit 4.2": "a contact on each wire, then into a {n}-pin power housing of 4.2 mm", "pin strip, two rows": "a contact on each wire, then into the housing of 2 x 20",
-        "XT60": "the larger power plug, XT60, soldered on, a shrink sleeve over each of its two joints, its cover over both", "crimped": "as it comes, nothing to fit", **dict.fromkeys(("USB A", "USB C", "XT30(2+2)", "round 5.5 x 2.5", "round, not 5.5"), "its own plug stays on"), "bare pins": "a 2.54 mm contact on each wire, as in the Jetson's housing, a shrink sleeve over each"}
+        "XT60": "bare. The larger power plug, XT60, is soldered on inside the box, behind its gland, a shrink sleeve over each of its two joints, its cover over both", "crimped": "as it comes, nothing to fit", **dict.fromkeys(("USB A", "USB C", "XT30(2+2)", "round 5.5 x 2.5", "round, not 5.5"), "its own plug stays on"), "bare pins": "a 2.54 mm contact on each wire, as in the Jetson's housing, a shrink sleeve over each"}
 LATE = {"GH 1.25", "Micro-Fit 3.0, wire to wire", "ZH 1.5", "Mini-Fit 4.2"}            # contacts pass a joint's bore, their housing does not
 READY = 100, 160, 250                                                                 # mm: PLG-SH-CABLE in BOM.csv
 SKUS = {("Micro-Fit 3.0, wire to wire", 4): "PLG-CAMERA", ("Micro-Fit 3.0, wire to wire, 2 pins", 2): "PLG-FAN", ("ZH 1.5", 4): "PLG-ZH-4", ("Mini-Fit 4.2", 6): "PLG-POWER-6", ("Mini-Fit 4.2", 4): "PLG-POWER-4", ("pin strip, two rows", 40): "PLG-JETSON", ("XT30", 2): "PLG-XT30-F"}
@@ -728,7 +728,7 @@ def ends():
                 place, number, what = cables.pin(there, thing, w[side])
                 _, kind, pins = there[thing][place]
                 plug, at = cables.reads(text, there, thing, w[side])
-                at = {"pin 1": "+", "pin 2": "-"}.get(at, at) if kind.startswith("XT30") else at
+                at = {"pin 1": "+", "pin 2": "-"}.get(at, at) if kind.startswith("XT") else at
                 out[name][side].append((kind, len(pins), at, "CAN reference" if c["signal"] == "CAN reference" else what, (thing, place, number)))
     return out
 
@@ -819,7 +819,7 @@ def recipe(names, number, said, late):
     there = lambda n, side: said[side] if all_[n]["ends"][side] == c["ends"][side] else harness.words([n], side)[0]        # two cables may share a plug at one end and part before the other
     at_ = lambda r, side: r[2 + side][2] if there(r[4], side) == said[side] else f"{there(r[4], side)}, {r[2 + side][2]}"
     out = [f"### {harness.title(names)}", "", f"Used in step {number}. " + (f"{line['kind']}, {c['mm']} mm." if c["mm"] else f"{c['is'][0].upper()}{c['is'][1:]}." if "is" in c else ""), ""]
-    extra = order._order()["made"].get(names[0], [])
+    extra = [q.replace("{mm}", str(harness.cut(names[0]))) for q in order._order()["made"].get(names[0], [])]
     if mm := ready_made(names[0]):
         return out + [f"1. The one of {mm / 10:g} cm. What is too long is folded in at a tie.", "2. The meter, before it goes in: pin 1 to pin 1, and so on to 4. They are sold crossed over too, and the colours of their wires tell nothing.", ""]
     if bought(names[0]):

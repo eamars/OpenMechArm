@@ -1,6 +1,6 @@
 # The wrist on the forearm, and the forearm's wires
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 273dd2f861536121d671b2b88a532dd1 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 76e1323695aece5c1e4991ad52068cb9 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -50,7 +50,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
-| [trunk, J3 to the forearm](cables.md#trunk-j3-to-the-forearm) | 48 V | the T board at J3 (red on "+", black on "-") | the forearm board (red on "+ trunk", black on "- trunk") | 450 mm |
+| [trunk, J3 to the forearm](cables.md#trunk-j3-to-the-forearm) | 48 V | the T board at J3 (red on "+", black on "-") | the forearm board (red on "+ trunk", black on "- trunk") | 440 mm |
 | [CAN C, J3 to the forearm](cables.md#can-c-j3-to-the-forearm) | CAN | the T board at J3 (its socket "CAN on") | the forearm board (its socket "CAN C") | 530 mm |
 | [safety line, J3 to J4](cables.md#safety-line-j3-to-j4) | safety line | J3 (its second safety socket) | J4 (its first safety socket) | 400 mm |
 | [earth, to the forearm](cables.md#earth-to-the-forearm) | earth | the earth lug on the upper arm | the earth lug on the forearm | 690 mm |
@@ -144,12 +144,12 @@ Mind: [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.m
 In the hold at J4's end, 8 cables:
 
 1. **earth, to the wrist bracket 1**, earth, green
-2. **24 V, to the tool**, 24 V, blue
+2. **wrist camera's trigger**, trigger, brown
 3. **safety line, J4 to J5**, safety line, purple
 4. **CAN, to the tool**, with it zero of the tool's CAN and tool present, CAN, yellow
 5. **CAN B, J4 to J5**, CAN, yellow
-6. **wrist camera's trigger**, trigger, brown
-7. **48 V, to J5**, 48 V, red
+6. **48 V, to J5**, 48 V, red
+7. **24 V, to the tool**, 24 V, blue
 8. **wrist camera's USB and 5 V**, USB, orange
 
 The hold at the other end of the same clamp, for all that comes out of J4. Its groove is open upwards, and each wire has to come to it from the elbow's side: the earth out of its gap beside the converter and over in a bow, first of all, as it lies at the bottom; the thin loops from J4's second plugs turn round in front of the clamp; J5's 48 V, the tool's, the trigger's and the camera's come down from where the board's upper edge will be. The two that go to J4's first plugs, CAN B and the safety line, pass this hold on the outside. The outer half of the thin loops stays outside the ties and is laid along the clamp afterwards, where the board's back holds it. J4 stands at its zero: its zero pin goes in from the front, past the wrist, which points down, and the wires behind J4 run straight on, none wound round the others. J4 has not turned since the wrist joints ran. It stays in until both ties are closed and [the ring](rules.md#the-ring-on-the-earth-wire) sits on the earth wire behind J4. Then it comes out. The two ties wait in their slots; their heads end low beside the groove, as the forearm board comes close there. The pull test.

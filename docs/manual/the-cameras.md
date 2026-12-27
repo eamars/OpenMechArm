@@ -1,6 +1,6 @@
 # The cameras
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 9a3d0fc41eee58940c7456a19656e3df -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 6e0afdb12c2f58273a3197adfa5147d3 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -45,7 +45,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 | [base camera's USB, upper arm's side](cables.md#base-cameras-usb-upper-arms-side) | USB | the USB hub | the camera | bought as it is |
 | [base camera's trigger, open side](cables.md#base-cameras-trigger-open-side) | trigger | the control board (its socket "triggers") | the camera | 730 mm |
 | [base camera's trigger, upper arm's side](cables.md#base-cameras-trigger-upper-arms-side) | trigger | the control board (its socket "triggers") | the camera | 440 mm |
-| [mast's camera's trigger](cables.md#masts-cameras-trigger) | trigger | the control board (its socket "triggers") | the camera | as its entry says |
+| [mast's camera's trigger](cables.md#masts-cameras-trigger) | trigger | the control board (its socket "triggers") | the camera | 2540 mm |
 | [shoulder camera's trigger, open side](cables.md#shoulder-cameras-trigger-open-side) | trigger | the T board at J2 (its socket "camera") | the camera | 570 mm |
 | [shoulder camera's trigger, upper arm's side](cables.md#shoulder-cameras-trigger-upper-arms-side) | trigger | the T board at J2 (its socket "camera") | the camera | 690 mm |
 
@@ -107,7 +107,7 @@ The camera's trigger first: its two wires soldered to F and G on the camera's bo
 - **base camera's USB, upper arm's side**, USB, drawn orange: from the USB hub to the camera.
 - **base camera's trigger, open side**, trigger, drawn brown: from the control board (its socket "triggers") to the camera.
 - **base camera's trigger, upper arm's side**, trigger, drawn brown: from the control board (its socket "triggers") to the camera.
-- **mast's camera's trigger**, trigger, not drawn: from the control board (its socket "triggers") to the camera.
+- **mast's camera's trigger**, trigger, still coiled, not drawn: from the control board (its socket "triggers") to the camera.
 
 The base's two cameras onto their posts, held like the wrist camera, on their heads, four M2.5 x 8 each. They keep their own cables. A cable tie round each post's column holds that camera's USB cable and its trigger's two wires. Both USB cables and the open side's trigger go down over the base plate's edge and lie on the bench; that trigger goes round behind the plate and up over its rear edge to the control board, the other side's stays on the plate. All three triggers share one plug there. The third is the mast's: its two wires go in with the others now, as one of them shares a contact, and stay coiled behind the base until the mast stands.
 

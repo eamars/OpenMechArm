@@ -127,11 +127,11 @@ Used in step 2. 28 AWG Teflon, under the same lug.
 
 Used in step 2. 20 AWG, 2 m, a ring lug under a screw in the joint's bare metal.
 
-| Wire | Carries | At the power box, the arm off it | At the lead's ring lug, on the joint's bare metal |
+| Wire | Carries | At the power box, for the bench lead | At the lead's ring lug, on the joint's bare metal |
 | --- | --- | --- | --- |
-| green | earth | earth | earth |
+| green | earth | lead: earth | earth |
 
-1. At the power box, the arm off it: bare. The ferrules come on inside the box, behind its gland.
+1. At the power box, for the bench lead: bare. The ferrules come on inside the box, behind its gland.
 2. At the lead's ring lug, on the joint's bare metal: bare. It is crimped into the lead's ring lug, on the joint's bare metal together with that lug's other wires.
 3. [Measure it](rules.md#measuring-a-cable), from end to end.
 4. Mark both ends with its name on a small flag of cloth tape: bench lead, earth.
@@ -156,28 +156,28 @@ Used in step 2. 2 x 28 AWG Teflon, twisted, 2 m, the same plug at both ends. For
 
 Used in step 2. 4 x 28 AWG Teflon, 2 m.
 
-| Wire | Carries | At the power box, the arm off it | At the joint on the bench lead |
+| Wire | Carries | At the power box, for the bench lead | At the joint on the bench lead |
 | --- | --- | --- | --- |
-| white | safety line, plus | safety line 1, plus | pin 1 |
-| grey | zero | safety line 1, return | pin 2 |
-| blue | safety line, plus | safety line 2, plus | pin 3 |
-| purple | zero | safety line 2, return | pin 4 |
+| white | safety line, plus | lead: safety line 1, plus | pin 1 |
+| grey | zero | lead: safety line 1, return | pin 2 |
+| blue | safety line, plus | lead: safety line 2, plus | pin 3 |
+| purple | zero | lead: safety line 2, return | pin 4 |
 
-1. At the power box, the arm off it: bare. The ferrules come on inside the box, behind its gland.
+1. At the power box, for the bench lead: bare. The ferrules come on inside the box, behind its gland.
 2. At the joint on the bench lead: a contact on each wire, then into a 4-pin GH housing, until each one clicks.
 3. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 4. Mark both ends with its name on a small flag of cloth tape: bench lead, safety line.
 
 ### bench lead, 48 V
 
-Used in step 2. 2 x 16 AWG, 2 m. For J5 and J6 it goes into J6's second power socket, as J4 passes no 48 V on to them; the two lugs of J5's pair are live then, each taped by itself.
+Used in step 2. 2 x 16 AWG, 2 m, with an XT60 for the box and an XT30 for the joint. For J5 and J6 it goes into J6's second power socket, as J4 passes no 48 V on to them; the two lugs of J5's pair are live then, each taped by itself.
 
-| Wire | Carries | At the power box, the arm off it | At the joint on the bench lead |
+| Wire | Carries | At the power box, for the bench lead | At the joint on the bench lead |
 | --- | --- | --- | --- |
-| red | 48 V | 48 V, plus | + |
-| black | zero | 48 V, return | - |
+| red | 48 V | + | + |
+| black | zero | - | - |
 
-1. At the power box, the arm off it: bare. The ferrules come on inside the box, behind its gland.
+1. At the power box, for the bench lead: bare. The larger power plug, XT60, is soldered on inside the box, behind its gland, a shrink sleeve over each of its two joints, its cover over both.
 2. At the joint on the bench lead: the power plug, soldered on, a shrink sleeve over each wire's cup.
 3. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
 4. Mark both ends with its name on a small flag of cloth tape: bench lead, 48 V.
@@ -352,7 +352,7 @@ Used in step 17. 28 AWG Teflon, 1010 mm.
 
 ### shoulder camera's USB and 5 V, upper arm's side
 
-Used in step 17. 28 AWG Teflon, 1130 mm.
+Used in step 17. 28 AWG Teflon, 1140 mm.
 
 | Wire | Carries | At its plug behind the base | At the camera |
 | --- | --- | --- | --- |
@@ -361,8 +361,8 @@ Used in step 17. 28 AWG Teflon, 1130 mm.
 | red | camera's 5 V | pin 1 | pin 1 |
 | black | zero | pin 4 | pin 4 |
 
-1. Cut a white and an orange wire, 1190 mm each: 5 % longer than they will be, as twisting takes some.
-2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 1130 mm.
+1. Cut a white and an orange wire, 1200 mm each: 5 % longer than they will be, as twisting takes some.
+2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 1140 mm.
 3. Cut a red and a black wire, 1130 mm each. They are not twisted in with the others.
 4. Slide its [Teflon sleeve](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: 120 mm for J1's bore.
 5. At its plug behind the base: a pin contact on each wire, then into the half of the latching 2 x 2 plug that takes pin contacts.
@@ -468,7 +468,7 @@ Used in step 22. 4 x 28 AWG Teflon, a housing of 2 x 20 at the Jetson.
 | Jetson hears | pin 10 | pin 3 |
 | zero | pin 6 | pin 4 |
 
-1. Cut its wires once both the things it joins are in their place: laid along their way, and 20 mm more.
+1. Cut its 4 wires, 290 mm each.
 2. At the Jetson: a contact on each wire, then into the housing of 2 x 20.
 3. At the control board: a contact on each wire, then into a 5-pin GH housing, until each one clicks.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
@@ -492,7 +492,7 @@ Used in step 22. 4 x 28 AWG Teflon, a fuse of 2 A in the plus. Its plug's end is
 | black | zero | zero | pin 1 |
 | black | zero | zero | pin 2 |
 
-1. Its plug's end first, on wires of 0.6 m: with their other ends bare they bring the bench supply to the board at its first try. In the arm, once the Jetson stands there, they are laid along their way, cut 20 mm longer than that, and soldered on.
+1. Cut its wires to 0.6 m for now, and make its plug's end first: with their other ends bare they bring the bench supply to the board at its first try. In the arm, once the Jetson stands there, they are laid along their way, cut to 460 mm and soldered on.
 2. The Jetson's supply cable has a branch for it, two bare wires between the brick's plug and the Jetson's. The brick on, the Jetson not yet plugged in: the meter on these two says which is plus. The brick off again.
 3. The branch's plus goes into one end of the fuse holder. Onto the holder's other end three wires together: the two for pins 7 and 8, and the plus of the hub's converter.
 4. Onto the branch's minus three wires together as well: the two for pins 1 and 2, and the converter's minus.
@@ -603,14 +603,14 @@ Used in step 25. The sensors' own wires. The first sensor is the one in the air 
 
 ### tap to J1
 
-Used in step 31. 16 AWG soft, 140 mm.
+Used in step 31. 16 AWG soft, 150 mm.
 
 | Wire | Carries | At the T board at J1 | At J1, its first power socket |
 | --- | --- | --- | --- |
 | red | 48 V | + | + |
 | black | zero | - | - |
 
-1. Cut a red and a black wire, 140 mm each.
+1. Cut a red and a black wire, 150 mm each.
 2. At the T board at J1: an M3 ring lug on each wire.
 3. At J1: the power plug, soldered on, a shrink sleeve over each wire's cup.
 4. No [length to spare](rules.md#30-mm-to-spare) at J1 and the T board at J1: there is no room for it.
@@ -814,14 +814,14 @@ Used in step 45. The sensors' own wires. The first sensor is the one at the bar'
 
 ### 48 V, to J5
 
-Used in step 48. 18 AWG soft, 590 mm.
+Used in step 48. 18 AWG soft, 580 mm.
 
 | Wire | Carries | At the forearm board | At J5, its first power socket |
 | --- | --- | --- | --- |
 | red | 48 V | + wrist, 2 lugs | + |
 | black | zero | - wrist, 2 lugs | - |
 
-1. Cut a red and a black wire, 590 mm each.
+1. Cut a red and a black wire, 580 mm each.
 2. At the forearm board: an M3 ring lug on each wire.
 3. At J5: not yet its power plug, which does not pass a bore: it is soldered on once the wires are through.
 4. Mind: two lugs lie back to back under each of the board's two screws, this pair's and J4's.
@@ -849,7 +849,7 @@ Used in step 48. 18 AWG soft, 830 mm.
 
 ### CAN, to the tool
 
-Used in step 48. 28 AWG Teflon, 860 mm.
+Used in step 48. 28 AWG Teflon, 850 mm.
 
 | Wire | Carries | At the forearm board, its socket "tool" | At the contact block |
 | --- | --- | --- | --- |
@@ -858,8 +858,8 @@ Used in step 48. 28 AWG Teflon, 860 mm.
 | white | zero | pin 3 | Z |
 | grey | tool present | pin 5 | P |
 
-1. Cut a yellow and a green wire, 910 mm each: 5 % longer than they will be, as twisting takes some.
-2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 860 mm.
+1. Cut a yellow and a green wire, 900 mm each: 5 % longer than they will be, as twisting takes some.
+2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 850 mm.
 3. Cut a white wire, 860 mm. It is not twisted in with the others.
 4. Cut a grey wire, 870 mm. It is not twisted in with the others.
 5. At the forearm board: a contact on each wire. Not yet into a 5-pin GH housing, until each one clicks: that comes once the wires are through J4 to J6.
@@ -906,15 +906,15 @@ Used in step 49. 28 AWG Teflon, 910 mm.
 
 ### wrist camera's trigger
 
-Used in step 49. 28 AWG Teflon, 1010 mm.
+Used in step 49. 28 AWG Teflon, 1000 mm.
 
 | Wire | Carries | At the forearm board, its socket "camera" | At the camera |
 | --- | --- | --- | --- |
 | brown | trigger | pin 1 | F |
 | grey | trigger's return | pin 2 | G |
 
-1. Cut a brown and a grey wire, 1070 mm each: 5 % longer than they will be, as twisting takes some.
-2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 1010 mm.
+1. Cut a brown and a grey wire, 1050 mm each: 5 % longer than they will be, as twisting takes some.
+2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 1000 mm.
 3. At the forearm board: a contact on each wire. Not yet into a 2-pin GH housing, until each one clicks: that comes once the wires are through J4 to J6.
 4. At the camera: bare, stripped and tinned: it is soldered on there.
 5. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
@@ -922,15 +922,15 @@ Used in step 49. 28 AWG Teflon, 1010 mm.
 
 ### CAN B, J4 to J5
 
-Used in step 50. 28 AWG Teflon, 560 mm.
+Used in step 50. 28 AWG Teflon, 540 mm.
 
 | Wire | Carries | At J4, its second CAN socket | At J5, its first CAN socket |
 | --- | --- | --- | --- |
 | yellow | CAN high | pin 1 | pin 1 |
 | green | CAN low | pin 2 | pin 2 |
 
-1. Cut a yellow and a green wire, 590 mm each: 5 % longer than they will be, as twisting takes some.
-2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 560 mm.
+1. Cut a yellow and a green wire, 570 mm each: 5 % longer than they will be, as twisting takes some.
+2. [Twist the two together](rules.md#twisting-a-pair), 6 turns in every 100 mm, then cut the pair to 540 mm.
 3. At J4: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
 4. At J5: a contact on each wire. Not yet into a 3-pin GH housing, until each one clicks: that comes once the wires are through J4.
 5. The housing at J5 also takes J5's CAN reference: make them together.
@@ -971,13 +971,13 @@ Used in step 52. 20 AWG soft, 400 mm.
 
 ### J5's CAN reference
 
-Used in step 52. 28 AWG Teflon, 250 mm.
+Used in step 52. 28 AWG Teflon, 240 mm.
 
 | Wire | Carries | At J5, its first CAN socket | At the earth lug on the wrist bracket 1 |
 | --- | --- | --- | --- |
 | black | CAN reference | pin 3 | earth |
 
-1. Cut a black wire, 250 mm.
+1. Cut a black wire, 240 mm.
 2. At J5: a contact on each wire, then into a 3-pin GH housing, until each one clicks.
 3. The housing at J5 also takes CAN B, J4 to J5: make them together.
 4. At the earth lug on the wrist bracket 1: bare. It is crimped into the earth lug on the wrist bracket 1 together with that lug's other wires.
@@ -1086,14 +1086,14 @@ Used in step 63. Two short wires, 28 AWG Teflon.
 
 ### trunk, J3 to the forearm
 
-Used in step 70. 16 AWG soft, 450 mm.
+Used in step 70. 16 AWG soft, 440 mm.
 
 | Wire | Carries | At the T board at J3 | At the forearm board |
 | --- | --- | --- | --- |
 | red | 48 V | + | + trunk |
 | black | zero | - | - trunk |
 
-1. Cut a red and a black wire, 450 mm each.
+1. Cut a red and a black wire, 440 mm each.
 2. At the T board at J3: an M3 ring lug on each wire.
 3. At the forearm board: an M4 ring lug on each wire, for the larger screws.
 4. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
@@ -1290,14 +1290,15 @@ Used in step 94. 2 x 28 AWG Teflon.
 | brown | trigger | pin 6 | F |
 | grey | zero | pin 4 | G |
 
-1. Cut a brown and a grey wire, 3 m each. The camera's end stays bare: it is cut to its length once the mast stands.
+1. The camera's end stays bare: it is soldered on once the mast stands.
 2. It is made together with the trigger of the base camera on the upper arm's side: its grey wire goes into the same contact as that one's, on pin 4.
-3. At the control board: a contact on each wire, then into a 6-pin GH housing, until each one clicks.
-4. The housing at the control board also takes base camera's trigger, open side and base camera's trigger, upper arm's side: make them together.
-5. At the camera: bare, stripped and tinned: it is soldered on there.
-6. Mind: pin 4 takes the mast's zero as well: pin 5 has to stay empty.
-7. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
-8. Mark both ends with its name on a small flag of cloth tape: mast's camera's trigger.
+3. Cut a brown and a grey wire, 2540 mm each.
+4. At the control board: a contact on each wire, then into a 6-pin GH housing, until each one clicks.
+5. The housing at the control board also takes base camera's trigger, open side and base camera's trigger, upper arm's side: make them together.
+6. At the camera: bare, stripped and tinned: it is soldered on there.
+7. Mind: pin 4 takes the mast's zero as well: pin 5 has to stay empty.
+8. [Measure it](rules.md#measuring-a-cable), wire by wire, as the table says, and each wire against its neighbours, which has to stay open.
+9. Mark both ends with its name on a small flag of cloth tape: mast's camera's trigger.
 
 ### shoulder camera's trigger, open side
 
@@ -1546,7 +1547,7 @@ Used in step 117. 20 AWG.
 
 ### mast's camera's USB
 
-Used in step 123. The camera's own cable, a longer one.
+Used in step 123. The camera's own cable, ordered with 3 m of it; the camera comes with 1.
 
 Nothing to make: it is bought as it is.
 
@@ -1585,16 +1586,16 @@ These go through J4, J5 or J6. They bend there with every move and are the first
 
 | Cable | Length to cut, by the drawing |
 | --- | --- |
-| 48 V, to J5 | 590 mm |
+| 48 V, to J5 | 580 mm |
 | 24 V, to the tool | 830 mm |
-| CAN, to the tool | 860 mm |
+| CAN, to the tool | 850 mm |
 | zero of the tool's CAN | 860 mm |
 | tool present | 870 mm |
 | earth, to the wrist bracket 1 | 600 mm |
 | wrist camera's USB | 910 mm |
 | wrist camera's 5 V | 890 mm |
-| wrist camera's trigger | 1010 mm |
-| CAN B, J4 to J5 | 560 mm |
+| wrist camera's trigger | 1000 mm |
+| CAN B, J4 to J5 | 540 mm |
 | safety line, J4 to J5 | 520 mm |
 | earth, to the wrist bracket 2 | 400 mm |
 | 48 V, J5 to J6 | 350 mm |

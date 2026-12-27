@@ -1,6 +1,6 @@
 # Tools, their holders and the mast
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 26cd62b049db9407faa215a813159a7e -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 67c93b845fc49f4f35fc27a2dbb3a03d -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -34,7 +34,7 @@
 | M3 x 20 socket head cap screw | 2 |
 | M8 x 25 socket head cap screw, class 12.9 | 12 |
 | M8 x 50 socket head cap screw, class 12.9 | 6 |
-| Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 2 |
+| Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 6 |
 | Washer M3, wide: 3.2 x 9 x 0.8 mm | 2 |
 | Bearing ball Ø8, bearing steel (GCr15), G20 or better | 3 |
 
@@ -80,13 +80,13 @@ The gripper onto the arm, by hand, the power off: the lock ring turned by its tw
 
 ### Step 123
 
-- **mast's camera's USB**, USB, not drawn: from the USB hub to the camera.
+- **mast's camera's USB**, USB, drawn orange: from the USB hub to the camera.
 
 Plugged in now, laid before:
 
 - **mast's camera's trigger** into the camera; its other end is at the control board.
 
-On the bench: the fixed camera's mast, a profile with an M8 thread in the middle of both ends, on a foot like those of the tools' holders. First two Ø9 holes through the bench top, for the two holes of the bare foot that are not sunk: 1080 mm in front of the base plate's rear edge and 551 mm across, and 1220 mm in front of that edge and 551 mm across. The first is measured, the foot is the template for the second, its three sunk holes on the side away from the middle of the bench. Then the foot onto the profile's lower end, through the sunk hole in its middle, the two for the posts stay empty: the profile in the vice between soft jaws, one M8 x 25 from below, thread glue on it, 12 N·m, the profile's sides in line with the foot's. The mast onto the bench: a steel strip under the holes, two M8 x 50 from above, 12 N·m, no glue yet, and the same second round after the first weeks as under the base plate. The printed head onto it, an M8 x 25 from above, without thread glue, about 2 N·m, and once more after the first weeks. The camera onto the head, held like the others, four M2.5 x 8. The trigger's two wires, coiled behind the base since the base's cameras, go along the bench and up the mast with the USB cable, are cut there 20 mm longer than their way, and soldered on.
+On the bench: the fixed camera's mast, a profile with an M8 thread in the middle of both ends, on a foot like those of the tools' holders. First two Ø9 holes through the bench top, for the two holes of the bare foot that are not sunk: 1080 mm in front of the base plate's rear edge and 551 mm across, and 1220 mm in front of that edge and 551 mm across. The first is measured, the foot is the template for the second, its three sunk holes on the side away from the middle of the bench. Then the foot onto the profile's lower end, through the sunk hole in its middle, the two for the posts stay empty: the profile in the vice between soft jaws, one M8 x 25 from below, thread glue on it, 12 N·m, the profile's sides in line with the foot's. The mast onto the bench: a steel strip under the holes, two M8 x 50 from above, 12 N·m, no glue yet, and the same second round after the first weeks as under the base plate. The printed head onto it, an M8 x 25 from above, without thread glue, about 2 N·m, and once more after the first weeks. The camera onto the head, held like the others, four M2.5 x 8. The trigger's two wires, coiled behind the base since the base's cameras, go along the bench and up the mast with the USB cable, and are soldered on. Two cable ties round the profile hold both, each of two 100 mm ties joined end to end: one just below the head, so that nothing pulls at the camera, one above the foot. There lies, too, what the USB cable is longer than its way, about 0.25 m, in one round bow.
 
 **Bag 123**
 

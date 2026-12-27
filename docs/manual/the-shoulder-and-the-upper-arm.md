@@ -1,6 +1,6 @@
 # The shoulder and the upper arm
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model fc63d2692b28e7a199b4f0f177a443df -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 0f8a15a2b4f3eabbe656a202e71b805c -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -62,7 +62,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - Hot-air gun
 - Multimeter with a beeper, for 230 V mains (CAT II or better)
 - Crimping tool for ring lugs of 0.5 to 1.5 mm²
-- Centring plug with two ends, for bores of Ø13.0 then Ø13.5, and of Ø10.8 then Ø11.0
+- Centring plug, thick, for bores of Ø13.0 then Ø13.5
 - Files, flat and half-round, second cut
 - Metal strip, 0.5 mm thick, 8 mm wide, 0.1 m or longer, brass or soft steel
 - Wire stripper for 0.08 to 2.5 mm², and a side cutter
@@ -73,7 +73,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
-| [tap to J1](cables.md#tap-to-j1) | 48 V | the T board at J1 (red on "+", black on "-") | J1 (its first power socket) | 140 mm |
+| [tap to J1](cables.md#tap-to-j1) | 48 V | the T board at J1 (red on "+", black on "-") | J1 (its first power socket) | 150 mm |
 | [earth, to the upper arm](cables.md#earth-to-the-upper-arm) | earth | the earth lug on the shoulder bracket | the earth lug on the upper arm | 440 mm |
 | [J2's CAN reference](cables.md#j2s-can-reference) | CAN reference | J2 (its first CAN socket) | the earth lug on the shoulder bracket | 260 mm |
 | [tap to J2](cables.md#tap-to-j2) | 48 V | the T board at J2 (red on "+", black on "-") | J2 (its first power socket) | 130 mm |
@@ -211,7 +211,7 @@ The elbow's stop screw, M8 x 40, into the upper arm from its outer face, the arm
 
 ### Step 36
 
-The two rings put aside, and the two places on the bracket where they will sit, are roughened with the file and wiped. The rings go over the ends of the shoulder's stop screws, the mark of each towards the joint's axis, not glued yet. The upper arm onto the shoulder joint: its pad on the joint's output, each of its two keys between the two rings, screws from outside. The centring plug, a turned pin with a thick and a thin end, goes with its thick end through the arm's hole into the joint's bore and centres the arm until all screws are tight; then it comes out.
+The two rings put aside, and the two places on the bracket where they will sit, are roughened with the file and wiped. The rings go over the ends of the shoulder's stop screws, the mark of each towards the joint's axis, not glued yet. The upper arm onto the shoulder joint: its pad on the joint's output, each of its two keys between the two rings, screws from outside. The thick centring plug, a turned pin, goes through the arm's hole into the joint's bore, its end with the thread outwards, and centres the arm until all screws are tight. Then it comes out; any M3 screw in that thread is a handle to pull it by.
 
 **Bag 36**
 

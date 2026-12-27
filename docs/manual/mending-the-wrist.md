@@ -22,7 +22,7 @@ All this is worked out on the drawing. Nobody has done it on a real arm yet.
 ## At hand
 
 - **To take it off:** hex keys of 2.5 and 3 mm, ordinary bent ones; a long 2.5 mm one for the shell's deep holes; meter, cutters, tape; wood to prop the forearm.
-- **On the bench and to put it back:** the vice with soft jaws; bench lead, service lead and the computer with the joint maker's program; zero pins, centring plug; torque driver; soldering iron, shrink tube, crimping tools; thread glue, a brush, alcohol; cable ties, one M3 ring lug, spare contacts. A new joint also needs the two test plugs.
+- **On the bench and to put it back:** the vice with soft jaws; bench lead, service lead and the computer with the joint maker's program; zero pins, the thin centring plug; torque driver; soldering iron, shrink tube, crimping tools; thread glue, a brush, alcohol; cable ties, one M3 ring lug, spare contacts. A new joint also needs the two test plugs.
 - **For J4** a luggage scale, too.
 - **For the glue on the lights' plug** a thin blade.
 - **To get a contact out of its housing,** a thin needle that presses its tongue in. How it lets go is tried on a spare plug first.
@@ -49,7 +49,7 @@ The end wall upright in the vice, as in [step 46](the-wrist.md#step-46).
 
 The shell of the wrist's second half off, [step 110](the-skin.md#step-110), and the cap of its first half, [step 109](the-skin.md#step-109): behind them are the sockets for the bench lead and the service lead. Both stay off until the wrist is on the arm again and has run.
 
-**Before the bench lead goes onto the power box, the arm's own wires come off its terminals,** [step 85](the-first-power.md#step-85). Never both together: the trunk ends in two bare lugs at the forearm now.
+**In the power box the bench lead takes the arm's place.** The main switch off and the mains lead out of the box. The arm's plug out of the 48 V socket, the lead's in; the lead's four safety wires out of the empty terminals and onto those with their labels, and the meter from each of the four to its pin at the lead's far end, [step 3](before-the-arm.md#step-3). The arm's wires stay where they are. The trunk ends in two bare lugs at the forearm now, and with the arm's plug out they carry nothing.
 
 **A new joint** is tried alone before it goes in: its sockets, [step 2](before-the-arm.md#step-2), its first power, [step 3](before-the-arm.md#step-3), its number and its brake, [step 4](before-the-arm.md#step-4).
 
@@ -82,7 +82,7 @@ The contact block stays soldered: the wires come out forwards. J5 stays at its 4
 Back again it is not quite as when it was built, as J5 and J6 are there already:
 
 1. J4 into the end wall, [step 46](the-wrist.md#step-46).
-2. Wrist bracket 1 onto J4. The centring plug is too long to go in past J6: so the bracket is held in the middle of the play that its eight holes leave. A driver does not get to these eight. So the key, and the luggage scale hooked onto it 50 mm from the screw, pulling square to it: 4 kg are 2 N·m. In three rounds, crosswise, as at every joint. Then J4's zero pin, and J4 is told its zero, [step 47](the-wrist.md#step-47). With the pin in, J5 is not turned.
+2. Wrist bracket 1 onto J4. With J5 at 45° the thin centring plug goes in past J6, through the bracket's middle hole into J4's bore, and stays there until the eight screws are tight. A driver does not get to these eight. So the key, and the luggage scale hooked onto it 50 mm from the screw, pulling square to it: 4 kg are 2 N·m. In three rounds, crosswise, as at every joint. Then J4's zero pin, and J4 is told its zero, [step 47](the-wrist.md#step-47). With the pin in, J5 is not turned.
 3. All wires from the front, the ends for the forearm first, J5's lugs, CAN and safety line too, as their front ends sit in J5. A new ring goes onto the earth wire behind J4.
 4. The strap and its ties, [step 51](the-wrist.md#step-51). Only then the zero pin out.
 
@@ -103,7 +103,7 @@ At the end the three joints run, [step 68](the-wrist.md#step-68), before the wri
 3. The hold at J4's end, [step 73](the-wrist-on-the-forearm-and-the-forearms-wires.md#step-73), with J4's zero pin in.
 4. The wrist camera's plug, and the meter from each contact of the contact block to its pin, [step 74](the-wrist-on-the-forearm-and-the-forearms-wires.md#step-74).
 5. The forearm board and what comes round its two edges. The trunk's two lugs wait: first the three fuses out, then the meter on the two screws, as in [step 78](the-wrist-on-the-forearm-and-the-forearms-wires.md#step-78). If it is right, the two lugs on, the look at the six screws, and the fuses in.
-6. The bench lead off the power box and the arm's wires back on, with all that is measured there, [step 85](the-first-power.md#step-85).
+6. In the power box, off as before: the bench lead's plug out, its four safety wires back into the empty terminals, the arm's plug in. Nothing is measured there, as the arm's wires never came off.
 7. The first power as in [step 86](the-first-power.md#step-86). The wrist points down now, so the second block goes under the forearm. Then the zero of each joint that was apart, [step 88](the-first-power.md#step-88), and J4 to J6 as in [step 89](the-first-power.md#step-89).
 8. The skin: the cap, [step 109](the-skin.md#step-109), the shell, [step 110](the-skin.md#step-110), the forearm's deep shell, [step 113](the-skin.md#step-113).
 

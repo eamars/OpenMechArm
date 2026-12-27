@@ -520,6 +520,9 @@ def lines(number):
     held = {e: w for title_ in (lie if isinstance(lie, dict) else ["In this hold"]) for e, w in held.items() if w == title_}
     if lost := [e[0] for e in held if e[0] not in all_ or all_[e[0]][0] >= number - 1]:
         raise SystemExit(f"arm/order.toml, step {number}, holds: not laid before it: {', '.join(lost)}")
+    coiled = set(step.get("coiled", []))
+    if lost := coiled - {n for e, _ in entries for n in e}:
+        raise SystemExit(f"arm/order.toml, step {number}, coiled: not laid in it: {', '.join(sorted(lost))}")
     entries += [(e, True) for e in held]
     second = {n for group in pairs().values() for n in group[1:]}
     for n, (i, plugged) in all_.items():
@@ -527,7 +530,7 @@ def lines(number):
             entries.append((pairs().get(n, (n,)), False))
     for names, laid in entries:
         c, strands, ends = harness()[names[0]], [], [[], []]
-        wires = shown(names, number)
+        wires = [] if coiled & set(names) else shown(names, number)
         apart = [{}, {}]                                                    # the wires in the same plug that end on another thing: {their cable: [where]}
         for _, line, on, _, n in wires:
             strands.append(line)

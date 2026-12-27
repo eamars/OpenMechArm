@@ -1,6 +1,6 @@
 # OpenMechArm assembly manual
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its picture is of the model 09952c2c028fe16b622dc50838e755b2 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its picture is of the model 80bfe668395d7c877b9174dc36fd07af -->
 
 ![The base with its joint](28-all-six-stop-rings-of.png)
 

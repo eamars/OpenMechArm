@@ -1,6 +1,6 @@
 # The wrist
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 5b7b8ab07ad4791aefec550cd994d30b -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 7b8180a11044e731d4023430db829f8c -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -59,7 +59,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 - Hex keys 1.5 to 8 mm, long, ball end at one side
 - Thread glue, medium strength, 10 ml
 - Torque screwdriver 0.4 to 3 N·m, with 100 mm hex bits 2, 2.5 and 3
-- Centring plug with two ends, for bores of Ø13.0 then Ø13.5, and of Ø10.8 then Ø11.0
+- Centring plug, thin, for bores of Ø10.8 then Ø11.0
 - Zero pin Ø4 x 60, needle roller, bearing steel
 - Cloth tape for wire looms, polyester, 9 to 19 mm wide, for 125 °C or more
 - USB serial adapter, its signals at 3.3 V and switchable to 5 V, with TX, RX and GND on pins
@@ -79,19 +79,19 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 
 | Cable | Signal | From | To | Cut to |
 | --- | --- | --- | --- | --- |
-| [48 V, to J5](cables.md#48-v-to-j5) | 48 V | the forearm board (red on "+ wrist, 2 lugs", black on "- wrist, 2 lugs") | J5 (its first power socket) | 590 mm |
+| [48 V, to J5](cables.md#48-v-to-j5) | 48 V | the forearm board (red on "+ wrist, 2 lugs", black on "- wrist, 2 lugs") | J5 (its first power socket) | 580 mm |
 | [24 V, to the tool](cables.md#24-v-to-the-tool) | 24 V | the forearm board (its socket "tool 24 V") | the contact block (blue on "+", white on "-") | 830 mm |
-| [CAN, to the tool](cables.md#can-to-the-tool) | CAN | the forearm board (its socket "tool") | the contact block (yellow on "H", green on "L") | 860 mm |
+| [CAN, to the tool](cables.md#can-to-the-tool) | CAN | the forearm board (its socket "tool") | the contact block (yellow on "H", green on "L") | 850 mm |
 | [zero of the tool's CAN](cables.md#can-to-the-tool) | CAN | the forearm board (white on "tool") | the contact block (white on "Z") | 860 mm |
 | [tool present](cables.md#can-to-the-tool) | other | the forearm board (grey on "tool") | the contact block (grey on "P") | 870 mm |
 | [earth, to the wrist bracket 1](cables.md#earth-to-the-wrist-bracket-1) | earth | the earth lug on the forearm | the earth lug on the wrist bracket 1 | 600 mm |
 | [wrist camera's USB](cables.md#wrist-cameras-usb-and-5-v) | USB | the plug beside the forearm board | the camera | 910 mm |
 | [wrist camera's 5 V](cables.md#wrist-cameras-usb-and-5-v) | USB | the plug beside the forearm board | the camera | 890 mm |
-| [wrist camera's trigger](cables.md#wrist-cameras-trigger) | trigger | the forearm board (its socket "camera") | the camera | 1010 mm |
-| [CAN B, J4 to J5](cables.md#can-b-j4-to-j5) | CAN | J4 (its second CAN socket) | J5 (its first CAN socket) | 560 mm |
+| [wrist camera's trigger](cables.md#wrist-cameras-trigger) | trigger | the forearm board (its socket "camera") | the camera | 1000 mm |
+| [CAN B, J4 to J5](cables.md#can-b-j4-to-j5) | CAN | J4 (its second CAN socket) | J5 (its first CAN socket) | 540 mm |
 | [safety line, J4 to J5](cables.md#safety-line-j4-to-j5) | safety line | J4 (its second safety socket) | J5 (its first safety socket) | 520 mm |
 | [earth, to the wrist bracket 2](cables.md#earth-to-the-wrist-bracket-2) | earth | the earth lug on the wrist bracket 1 | the earth lug on the wrist bracket 2 | 400 mm |
-| [J5's CAN reference](cables.md#j5s-can-reference) | CAN reference | J5 (its first CAN socket) | the earth lug on the wrist bracket 1 | 250 mm |
+| [J5's CAN reference](cables.md#j5s-can-reference) | CAN reference | J5 (its first CAN socket) | the earth lug on the wrist bracket 1 | 240 mm |
 | [48 V, J5 to J6](cables.md#48-v-j5-to-j6) | 48 V | J5 (its second power socket) | J6 (its first power socket) | 350 mm |
 | [CAN B, J5 to J6](cables.md#can-b-j5-to-j6) | CAN | J5 (its second CAN socket) | J6 (its first CAN socket) | 390 mm |
 | [safety line, J5 to J6](cables.md#safety-line-j5-to-j6) | safety line | J5 (its second safety socket) | J6 (its first safety socket) | 390 mm |
@@ -129,7 +129,7 @@ Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules
 
 ### Step 47
 
-Wrist bracket 1 onto J4: it hides J4's screws. The thin end of the centring plug goes through the bracket's middle hole into J4's bore while they are tightened, then the plug comes out. Now J4 to its zero, while all its sockets are still free: on the bench lead and the service lead, until the zero pin goes through end wall and bracket. Once it has been told its zero and shows it again, the pin goes back in, from the front, and stays there while the wires go through.
+Wrist bracket 1 onto J4: it hides J4's screws. The thin centring plug goes through the bracket's middle hole into J4's bore while they are tightened, then it comes out. Now J4 to its zero, while all its sockets are still free: on the bench lead and the service lead, until the zero pin goes through end wall and bracket. Once it has been told its zero and shows it again, the pin goes back in, from the front, and stays there while the wires go through.
 
 **Bag 47**
 
@@ -260,7 +260,7 @@ Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules
 
 ### Step 54
 
-Wrist bracket 2 onto J5, screws from inside the angle, centred by the thin end of the plug as before, then the plug out. Before any wire: the wires need the bore. J6 will lie over some of the screws. Now J5 to its zero, while all its sockets are still free: on the bench lead and the service lead, until the zero pin goes through both brackets.
+Wrist bracket 2 onto J5, screws from inside the angle, centred by the thin plug as before, then the plug out. Before any wire: the wires need the bore. J6 will lie over some of the screws. Now J5 to its zero, while all its sockets are still free: on the bench lead and the service lead, until the zero pin goes through both brackets.
 
 **Bag 54**
 
@@ -300,8 +300,8 @@ In the hold behind J5, 10 cables:
 1. **24 V, to the tool**, 24 V, blue
 2. **zero of the tool's CAN**, CAN, yellow
 3. **tool present**, other, grey
-4. **48 V, J5 to J6**, 48 V, red
-5. **CAN, to the tool**, CAN, yellow
+4. **CAN, to the tool**, CAN, yellow
+5. **48 V, J5 to J6**, 48 V, red
 6. **wrist camera's USB and 5 V**, USB, orange
 7. **safety line, J5 to J6**, safety line, purple
 8. **earth, to the wrist bracket 2**, earth, green
@@ -376,11 +376,11 @@ In the cradle's groove, 10 cables:
 2. **safety line, J5 to J6**, safety line, purple
 3. **earth, to the tool flange**, earth, green
 4. **wrist camera's trigger**, trigger, brown
-5. **48 V, J5 to J6**, 48 V, red
-6. **earth, to the wrist bracket 2**, earth, green
-7. **CAN, to the tool**, with it zero of the tool's CAN and tool present, CAN, yellow
-8. **wrist camera's USB and 5 V**, USB, orange
-9. **24 V, to the tool**, 24 V, blue
+5. **earth, to the wrist bracket 2**, earth, green
+6. **24 V, to the tool**, 24 V, blue
+7. **48 V, J5 to J6**, 48 V, red
+8. **CAN, to the tool**, with it zero of the tool's CAN and tool present, CAN, yellow
+9. **wrist camera's USB and 5 V**, USB, orange
 10. **J6's CAN reference**, CAN reference, black
 
 The hold behind J6: the printed wire cradle, one piece. At its front a strap with two ears goes over the flat wires, behind that is the cradle's groove, and a finger reaches forwards over both. Still in the hand it gets its three cable ties, open: one through each of the cradle's two slots, one into the notch under the finger. The tape off, and the strap down over the flat wires, two M3 x 10, without thread glue. In the cradle, where the wires are round again, its two ties stay open until the contact block is soldered: only so do the wires come far enough forward for that. Until then nothing grips them here, and J5 is not turned.
@@ -439,7 +439,7 @@ Through J6 and flat in the flange's middle, 5 cables:
 - **wrist camera's USB and 5 V**, USB, orange
 - **wrist camera's trigger**, trigger, brown
 
-The tool flange onto J6, eight screws, centred by the thin end of the plug. Its back is wiped last of all, just where it meets J6: the lock ring that lies round there is greased. The plug out. J6 to its zero: the service lead in J6, the bench lead's safety plug in J4's first socket, its power plug in J6's free power socket, whose empty one is off meanwhile. J5's two lugs behind J4 are live then, so each stays taped by itself. When the zero pin goes through wrist bracket 2 and the flange, the power off and the empty plug back on. The pin stays in, or goes back in from the front once J6 has been told its zero, until the cradle's ties behind J6 are closed, in the step after the contact block. The loose ring for J6 onto the earth wire, then the wires through J6 and flat into the flange's middle. The earth wire gets no lug here, it goes to the contact block with the others: the lug's pocket beside the middle stays empty..
+The tool flange onto J6, eight screws, centred by the thin centring plug. Its back is wiped last of all, just where it meets J6: the lock ring that lies round there is greased. The plug out. J6 to its zero: the service lead in J6, the bench lead's safety plug in J4's first socket, its power plug in J6's free power socket, whose empty one is off meanwhile. J5's two lugs behind J4 are live then, so each stays taped by itself. When the zero pin goes through wrist bracket 2 and the flange, the power off and the empty plug back on. The pin stays in, or goes back in from the front once J6 has been told its zero, until the cradle's ties behind J6 are closed, in the step after the contact block. The loose ring for J6 onto the earth wire, then the wires through J6 and flat into the flange's middle. The earth wire gets no lug here, it goes to the contact block with the others: the lug's pocket beside the middle stays empty..
 
 **Bag 62**
 

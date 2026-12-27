@@ -1,6 +1,6 @@
 # The base
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 3e65f50f0d6f5ac096aa709a89c38ab2 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model e4b65056437a1673010a2a31d4606a76 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -50,7 +50,7 @@
 | Blade fuse MINI, 2 A, 58 V | 1 |
 | Holder for a MINI blade fuse, on 16 AWG wire or thicker | 1 |
 | Step-down converter, 9 to 24 V in, 5 V 3 A out, closed housing, with a plug that fits the hub's 5 V input | 1 |
-| USB 2.0 cable, A to C, 0.3 to 0.5 m, its 5 V wire cut | 1 |
+| USB 2.0 cable, A to C, 0.5 m, its 5 V wire cut | 1 |
 | UPS, 1350 VA / 810 W, true sine, USB | 1 |
 | Temperature sensor NTC 100 kΩ (B 3950), 1 %, small bead on two wires, 0.3 m | 2 |
 
@@ -92,14 +92,14 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 | [wrist camera's 5 V, to the forearm](cables.md#wrist-cameras-usb-and-5-v-to-the-forearm) | USB | its plug behind the base | the plug beside the forearm board | 1420 mm |
 | [shoulder camera's USB, open side](cables.md#shoulder-cameras-usb-and-5-v-open-side) | USB | its plug behind the base | the camera | 1010 mm |
 | [shoulder camera's 5 V, open side](cables.md#shoulder-cameras-usb-and-5-v-open-side) | USB | its plug behind the base | the camera | 980 mm |
-| [shoulder camera's USB, upper arm's side](cables.md#shoulder-cameras-usb-and-5-v-upper-arms-side) | USB | its plug behind the base | the camera | 1130 mm |
+| [shoulder camera's USB, upper arm's side](cables.md#shoulder-cameras-usb-and-5-v-upper-arms-side) | USB | its plug behind the base | the camera | 1140 mm |
 | [shoulder camera's 5 V, upper arm's side](cables.md#shoulder-cameras-usb-and-5-v-upper-arms-side) | USB | its plug behind the base | the camera | 1130 mm |
 | [trunk, J1 to J2](cables.md#trunk-j1-to-j2) | 48 V | the T board at J1 (red on "+", black on "-") | the T board at J2 (red on "+ in", black on "-") | 490 mm |
 | [CAN C, J1 to J2](cables.md#can-c-j1-to-j2) | CAN | the T board at J1 (its socket "CAN on") | the T board at J2 (its socket "CAN in") | 520 mm |
 | [CAN A, J1 to J2](cables.md#can-a-j1-to-j2) | CAN | J1 (its second CAN socket) | J2 (its first CAN socket) | 510 mm |
 | [safety line, J1 to J2](cables.md#safety-line-j1-to-j2) | safety line | J1 (its second safety socket) | J2 (its first safety socket) | 510 mm |
 | [power box's signals](cables.md#power-boxs-signals) | other | the power box (brown on "safety relay, contact 13-14", orange on "safety relay, contact 23-24", yellow on "48 V is there", black and grey on "signals, return") | the control board (its socket "power box") | 2140 mm |
-| [Jetson's serial line](cables.md#jetsons-serial-line) | other | the Jetson | the control board (its socket "Jetson, serial") | measured in place |
+| [Jetson's serial line](cables.md#jetsons-serial-line) | other | the Jetson | the control board (its socket "Jetson, serial") | 290 mm |
 | [Jetson to the watch](cables.md#jetson-to-the-watch) | USB | the Jetson | the control board (its socket "watch, USB to the Jetson") | bought as it is |
 | [control board's supply](cables.md#control-boards-supply) | other | Jetson's supply cable | the control board (its socket "9 to 20 V") | as its entry says |
 | [Jetson's supply](cables.md#jetsons-supply) | other | Jetson's supply cable | the Jetson | bought as it is |
@@ -353,16 +353,16 @@ With our own boards: the control board on four printed spacers, 10 mm high, thei
 
 ### Step 22
 
-- **Jetson's serial line**, other, not drawn: from the Jetson to the control board (its socket "Jetson, serial").
-- **Jetson to the watch**, USB, not drawn: from the Jetson to the control board (its socket "watch, USB to the Jetson").
-- **control board's supply**, other, not drawn: from Jetson's supply cable to the control board (its socket "9 to 20 V").
+- **Jetson's serial line**, other, drawn grey: from the Jetson to the control board (its socket "Jetson, serial").
+- **Jetson to the watch**, USB, drawn orange: from the Jetson to the control board (its socket "watch, USB to the Jetson").
+- **control board's supply**, other, drawn grey: from Jetson's supply cable to the control board (its socket "9 to 20 V").
 - **Jetson's supply**, other, not drawn: from Jetson's supply cable to the Jetson.
 - **hub's converter, its supply**, other, not drawn: from Jetson's supply cable to hub's converter.
 - **hub's 5 V**, other, not drawn: from hub's converter to the USB hub.
 - **hub, to the Jetson**, USB, not drawn: from the USB hub to the Jetson.
 - **UPS's USB**, USB, not drawn: from the USB hub to UPS's isolator.
 
-With our own boards, the Jetson behind the base plate. Its power brick first, by itself: the meter between the minus of its plug and the earth pin of the mains plug. If they are joined, another brick. The printed tray gets its cable ties first, through its slots and the grooves below: two loops for the hub, in the two of its three rows that suit the hub's length, and one for the isolator, each of two 100 mm ties joined end to end. Then it lies flat on the bench, its tongue on the plate, two M3 x 10 from above, lightly and without thread glue, tightened once more after the first weeks. Before anything stands on it, the control board's cables, which the picture does not show, from this side: through the gap between tray and plate, round to its plugs, side by side over the clamp there; two ties round them, pushed through the clamp from this side, just above the tray's tongue. A third through the board's two holes, over the plug marked 'watch, USB to the Jetson', which it holds down on the foam pad. Their other ends stay long until the Jetson and the hub stand, and are finished then. The meter at the control board's supply plug before that goes in: plus on pins 7 and 8, zero on 1 and 2. The NVMe drive into its slot under the kit's board. Then the kit as it is sold, on its own stand, between the tray's low rims, its sockets to the side where the arm's cables leave the plate; beside it the hub, on the kit's USB-C, and the isolator, in the cable of the UPS; the loops round them, pulled tight. The hub's own 5 V come from a small step-down converter on the branch that feeds the control board, behind the same fuse: the meter at its plug before that goes into the hub, which may not stand plus and minus changed over. The control board's serial line ends in a housing over all 40 bare pins of the Jetson, with contacts in 1, 6, 8 and 10 only and pin 1 marked. Look at it before the Jetson gets power: if a bare pin sticks out beside it, it sits one row off, and 5 V meet our signals. The USB sockets are all alike, but which device goes where matters, as no more than two cameras can send on one line. Into the Jetson's own: the wrist camera, the shoulder's and the base's on the open side, and the control board's watch. Into the hub's: the shoulder's and the base's on the upper arm's side, the mast's, and the UPS. The cameras come later: each socket gets its mark now, and each plug the same one. No metal of the computer may touch the arm.
+With our own boards, the Jetson behind the base plate. Its power brick first, by itself: the meter between the minus of its plug and the earth pin of the mains plug. If they are joined, another brick. The printed tray gets its cable ties first, through its slots and the grooves below: two loops for the hub, in the two of its three rows that suit the hub's length, and one for the isolator, each of two 100 mm ties joined end to end. Then it lies flat on the bench, its tongue on the plate, two M3 x 10 from above, lightly and without thread glue, tightened once more after the first weeks. Before anything stands on it, the control board's three cables, from this side: through the gap between tray and plate, round to its plugs, side by side over the clamp there; two ties round them, pushed through the clamp from this side, just above the tray's tongue. A third through the board's two holes, over the plug marked 'watch, USB to the Jetson', which it holds down on the foam pad. Their other ends are finished once the Jetson and the hub stand. The meter at the control board's supply plug before that goes in: plus on pins 7 and 8, zero on 1 and 2. The NVMe drive into its slot under the kit's board. Then the kit as it is sold, on its own stand, between the tray's low rims, its sockets to the side where the arm's cables leave the plate; beside it the hub, on the kit's USB-C, and the isolator, in the cable of the UPS; the loops round them, pulled tight. What the watch's USB cable is longer than its way, about 90 mm, lies flat under the isolator's loop, in one round bow. The hub's own 5 V come from a small step-down converter on the branch that feeds the control board, behind the same fuse: the meter at its plug before that goes into the hub, which may not stand plus and minus changed over. The control board's serial line ends in a housing over all 40 bare pins of the Jetson, with contacts in 1, 6, 8 and 10 only and pin 1 marked. Look at it before the Jetson gets power: if a bare pin sticks out beside it, it sits one row off, and 5 V meet our signals. The USB sockets are all alike, but which device goes where matters, as no more than two cameras can send on one line. Into the Jetson's own: the wrist camera, the shoulder's and the base's on the open side, and the control board's watch. Into the hub's: the shoulder's and the base's on the upper arm's side, the mast's, and the UPS. The cameras come later: each socket gets its mark now, and each plug the same one. No metal of the computer may touch the arm.
 
 **Bag 22**
 
