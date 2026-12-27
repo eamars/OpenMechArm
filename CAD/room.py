@@ -148,12 +148,14 @@ def cuts(solid, others, least=CUTS):
 
 
 def held(items, around):
-    """What stands on nothing: not on a drawn part, a joint, the bench or another thing that does. Wires hold nothing, nor does room
+    """What stands on nothing: not on a drawn part, a joint, the bench or another thing that does. Wires hold nothing but what says that it hangs on one, nor does room
     that is only kept free."""
     rear, front = bought_items.bench()
     firm = [(o, bound(o, HELD)) for _, o, _ in around] + [(b, bound(b, HELD)) for b in [solids.box([*rear, -dims.BENCH_TOP], [*front, 0])]]
     left = [(s["name"], solids.own_board(s) if "board" in s else pieces[0]) for s, pieces in items if not bought_items.is_wire(s["name"]) and s["kind"] != "wire" and ROOM not in s["name"]
-            and not s["name"].startswith("cable tie, ") and "seat" not in s]        # they sit on wires, or in the skin, which skin/try_skin.py looks at
+            and not s["name"].startswith("cable tie, ") and "seat" not in s and "hangs" not in s]   # they sit on wires, or in the skin, which skin/try_skin.py looks at
+    wires = {(s["name"], s["on"]): pieces for s, pieces in items if bought_items.is_wire(s["name"])}
+    loose = [s["name"] for s, pieces in items if "hangs" in s and not any(BRepExtrema_DistShapeShape(pieces[0], w).Value() < HELD for w in wires.get((s["hangs"], s["on"]), []))]
     while True:
         new = []
         for n, o in left:
@@ -161,7 +163,7 @@ def held(items, around):
             if any(not b.IsOut(box) and BRepExtrema_DistShapeShape(o, f).Value() < HELD for f, b in firm):
                 new.append((n, o))
         if not new:
-            return [f"{n} hangs in the air" for n, _ in left]
+            return [f"{n} hangs in the air" for n in [n for n, _ in left] + loose]
         firm = [(o, bound(o, HELD)) for _, o in new]
         left = [q for q in left if q not in new]
 

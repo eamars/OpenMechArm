@@ -16,6 +16,7 @@ Each shape is a dict:
                  Hardware/boards/check.py) and what the checks here use; the board itself is what is seen, in the simulator and in Fusion
     "weight"     at: carries its weight only. The screws, whose places the checks take from the drawn parts' holes
     seat = what sits in the printed skin. CAD/skin/try_skin.py looks whether it fits there
+    hangs = the name of the wire that alone holds it
     a box may also have  tapped = {thread: how deep}: in the middle of both ends of its longest side
     plugs also have  joint, out (the way they come out), pull, bend;  stop rings  stops (the joint)
 """
@@ -228,8 +229,7 @@ def shapes(fitted=(), folder=HERE):
                 shape.update(kind="strip", at=(points[0] + points[1]) / 2, axes=_axes(along, up - (up @ along) * along),
                              size=np.array([long, wide, high]), turn=s.get("turn"),
                              mouth=(joints[s["mouth"]]["spec"]["bore_d"], HOLES[s["mouth"]], dims.WIRE_EDGE) if "mouth" in s else None)
-        if "seat" in s:
-            shape["seat"] = s["seat"]
+        shape.update({k: s[k] for k in ("seat", "hangs") if k in s})
         if "board" in s and "seat" in s:          # it lies in its seat as it lies in its own file
             shape["board"], shape["shown"] = (s["board"], o, r), True
         elif "board" in s:

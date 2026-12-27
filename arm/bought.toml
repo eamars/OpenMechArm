@@ -16,6 +16,7 @@
 #               The other frames are below
 #   seat      = it sits in the printed skin: one in each seat of that kind in CAD/skin/seats.toml, * in its name standing for the seat's, and measured in the seat's own frame:
 #               origin in the middle of its back, x along its long side, z out of the skin
+#   hangs     = the wire that alone holds it. CAD/room.py looks whether it is on it
 #   hot       = nothing that melts or burns, and no wire, may be nearer than this, mm
 #   A thing's outline takes in the heads of the screws that hold it: socket heads on lugs, sunk or countersunk ones in printed parts
 #   printed   = the part in CAD/carriers that this box is a limb of. It is shown as drawn, in the arm's own frame; the boxes are what can be touched
@@ -3043,3 +3044,132 @@ fitted = "boards"
 thick = 2.0
 per_metre = 6.0
 wire = [[393.8, -13.0, 145.2], [404.0, -22.0, 154.0], [420.0, -24.0, 156.0], [431.0, -36.3, 158.8]]
+# The boards' temperature sensors, beads on two thin wires, and the shoulder's fan (electronics' points). The first of the base and of the shoulder hang free beside their board: they
+# feel the air. The others are glued to the metal
+[[shape]]
+name = "temperature sensor 1, base"
+on = "bench"
+hangs = "wires, sensors, base, first sensor"
+fitted = "boards"
+box = [[73.5, -17.5, 40.5], [76.5, -14.5, 43.5]]
+mass = 0.0002
+[[shape]]
+name = "wires, sensors, base, first sensor"
+on = "bench"
+fitted = "boards"
+thick = 1.6
+per_metre = 3.0
+wire = [[71.0, -14.0, 20.0], [75.0, -16.0, 24.0], [75.0, -16.0, 40.5]]
+[[shape]]
+name = "temperature sensor 2, base"
+on = "bench"
+fitted = "boards"
+box = [[56.5, -11.5, 107.7], [59.5, -8.5, 110.2]]
+mass = 0.0002
+[[shape]]
+name = "wires, sensors, base, second sensor"
+on = "bench"
+fitted = "boards"
+thick = 1.6
+per_metre = 3.0
+wire = [[71.0, -10.0, 20.0], [75.0, -10.0, 24.0], [71.0, -10.0, 92.0], [60.0, -10.0, 109.0]]
+[[shape]]
+name = "temperature sensor 1, shoulder"
+on = "J1"
+hangs = "wires, sensors, shoulder, first sensor"
+fitted = "boards"
+box = [[26.5, -78.5, 143.5], [29.5, -75.5, 146.5]]
+mass = 0.0002
+[[shape]]
+name = "wires, sensors, shoulder, first sensor"
+on = "J1"
+fitted = "boards"
+thick = 1.6
+per_metre = 3.0
+wire = [[10.0, -77.0, 145.0], [26.5, -77.0, 145.0]]
+[[shape]]
+name = "temperature sensor 2, shoulder"
+on = "J1"
+fitted = "boards"
+box = [[-53.8, -27.8, 156.4], [-50.8, -24.8, 158.9]]
+mass = 0.0002
+[[shape]]
+name = "wires, sensors, shoulder, second sensor"
+on = "J1"
+fitted = "boards"
+thick = 1.6
+per_metre = 3.0
+wire = [[12.0, -77.0, 145.0], [10.0, -79.0, 147.0], [-36.0, -79.0, 147.0], [-40.0, -79.0, 151.0], [-40.0, -79.0, 165.0], [-48.0, -75.0, 173.0], [-48.0, -67.0, 173.0], [-48.0, -59.0, 165.0], [-46.0, -35.0, 163.0], [-51.2, -27.9, 157.7]]
+[[shape]]
+name = "wires, sensors, shoulder, to the fan's plug"
+on = "J1"
+fitted = "boards"
+thick = 1.6
+per_metre = 3.0
+wire = [[14.0, -77.0, 145.0], [12.0, -79.0, 147.0], [-36.0, -79.0, 147.0], [-44.0, -79.0, 169.0], [-48.0, -75.0, 173.0], [-48.0, -67.0, 173.0], [-44.0, -54.0, 163.0], [-44.0, -53.0, 168.0]]
+[[shape]]
+name = "temperature sensor 1, upper arm"
+on = "J2"
+fitted = "boards"
+box = [[83.6, 77.1, 192.0], [86.6, 79.6, 195.0]]
+mass = 0.0002
+[[shape]]
+name = "wires, sensors, upper arm, first sensor"
+on = "J2"
+fitted = "boards"
+thick = 1.6
+per_metre = 3.0
+wire = [[182.0, 106.0, 178.0], [178.0, 100.0, 178.0], [168.0, 90.0, 188.0], [140.0, 90.0, 188.0], [134.0, 86.0, 194.0], [90.0, 86.0, 194.0], [87.1, 78.4, 193.7]]
+[[shape]]
+name = "temperature sensor 2, upper arm"
+on = "J2"
+fitted = "boards"
+box = [[215.5, 77.1, 166.7], [218.5, 79.6, 169.7]]
+mass = 0.0002
+[[shape]]
+name = "wires, sensors, upper arm, second sensor"
+on = "J2"
+fitted = "boards"
+thick = 1.6
+per_metre = 3.0
+wire = [[182.0, 106.0, 180.0], [182.0, 102.0, 170.0], [188.0, 96.0, 164.0], [202.0, 94.0, 164.0], [206.0, 90.0, 168.0], [215.0, 78.4, 168.2]]
+[[shape]]
+name = "temperature sensor 1, forearm"
+on = "J3"
+fitted = "boards"
+box = [[301.1, 25.8, 148.5], [304.1, 28.8, 151.0]]
+mass = 0.0002
+[[shape]]
+name = "wires, sensors, forearm, first sensor"
+on = "J3"
+fitted = "boards"
+thick = 1.6
+per_metre = 3.0
+wire = [[260.0, -12.0, 146.0], [276.0, -8.0, 150.0], [292.0, 6.0, 148.0], [294.0, 16.0, 148.0], [301.4, 25.7, 149.7]]
+[[shape]]
+name = "temperature sensor 2, forearm"
+on = "J3"
+fitted = "boards"
+box = [[433.3, 9.9, 146.7], [436.3, 12.4, 149.7]]
+mass = 0.0002
+[[shape]]
+name = "wires, sensors, forearm, second sensor"
+on = "J3"
+fitted = "boards"
+thick = 1.6
+per_metre = 3.0
+wire = [[262.0, -12.0, 146.0], [274.0, -10.0, 148.0], [286.0, 4.0, 150.0], [292.0, 6.0, 150.0], [340.0, 6.0, 154.0], [344.0, 6.0, 150.0], [362.0, 6.0, 148.0], [430.0, 6.0, 148.0], [432.8, 11.2, 148.1]]
+[[shape]]
+name = "fan's plug, shoulder"           # parts the fan's wires, so that the shell comes off with the fan while the sensors stay glued to the metal. Tied to the eye beside it
+on = "J1"
+hangs = "wires, fan, shoulder"
+fitted = "boards"
+box = [[-48.5, -56.5, 168.0], [-39.5, -49.5, 198.0]]
+mass = 0.002
+[[shape]]
+name = "wires, fan, shoulder"           # the fan's own, from its corner to the plug
+on = "J1"
+fitted = "boards"
+thick = 1.6
+per_metre = 3.0
+wire = [[-37.5, -68.0, 178.0], [-38.5, -67.0, 187.0], [-42.0, -62.5, 197.0], [-44.0, -57.0, 202.5], [-44.0, -53.0, 198.0]]

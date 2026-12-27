@@ -59,6 +59,8 @@
 [not_ready]
 "J? plug*" = "stand-in"             # plain boxes for the plugs in the joints' sockets. The laid cables end in the sockets
 "fan, *" = "stand-in"
+"fan's plug, *" = "stand-in"
+"temperature sensor *" = "stand-in"  # plain boxes of a bead's size
 "hotend*" = "redrawn"               # ADR-007, its board and the board's holder too
 "extruder*" = "redrawn"
 "nozzle" = "redrawn"

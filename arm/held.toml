@@ -79,3 +79,6 @@ by = "their own M3 thread, in the bar's four threads for them; the ears are the 
 [[held]]
 things = ["converter board", "converter board, between the screws", "converter board, parts at its lower end", "converter board, parts at its lower end, small", "converter board, parts beside the clamp", "converter board, capacitors", "converter board, standoff 1", "converter board, standoff 2", "converter board, standoff 3", "converter board, standoff 4"]
 by = "solder on the converter's nine pins"
+[[held]]
+things = ["temperature sensor 2, base", "temperature sensor 2, shoulder", "temperature sensor 1, upper arm", "temperature sensor 2, upper arm", "temperature sensor 1, forearm", "temperature sensor 2, forearm"]
+by = "a drop of epoxy over the bead, and its wire tied near it, so that no pull comes on it"
