@@ -52,7 +52,7 @@ Approved by the master coordinator for the owner, who may change any of them. Mi
 | | 2. Over the back: the four threads that hold it on the tool plate. Only drilled and tapped | Vice, on two finished sides | drill 2.5; tap M3 | 1 | yes, for now, 2026-12-28 |
 | | 3. Over one side: the two holes for the screws on the shank. Only drilled and tapped | Vice, on the plate's two faces | drill 4.2, 2.5; tap M3 | 1 | yes, for now, 2026-12-28 |
 
-Sixteen parts, 31 clampings, 445 minutes of cutting. **All sixteen pass as they are drawn now** (2026-12-28). When a part's metal changes, `python CAD/cam.py check` calls it out of date until it is cut again. The probe foot is approved for now only: it is looked at again when the probe is chosen, as it follows the probe's shank. Whether its two holes from the side are a clamping or are drilled by hand is the shop's choice. A seventeenth, the hotend tool's wedge, is judged by `CAD/machining.py` only: three clampings, the second tilted by 25°. No arm carries it yet, so it gets its tool paths before one is ordered.
+Sixteen parts, 31 clampings, 445 minutes of cutting. **All sixteen pass as they are drawn now** (2026-12-28). When a part's metal changes, `python CAD/cam.py check` calls it out of date until it is cut again. The probe foot is approved for now only: it is looked at again when the probe is chosen, as it follows the probe's shank. Whether its two holes from the side are a clamping or are drilled by hand is the shop's choice.
 
 A vice that holds 3 mm needs jaws with teeth, which shops have. They mark only metal that is cut away later.
 
