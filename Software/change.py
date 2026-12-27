@@ -49,7 +49,7 @@ CLEARS = 50.0                   # mm/s up from a tool that was let go, until the
 SOON, POWER = 0.5, 3.0          # s until the board has seen what has changed at the mount; until a tool has its 24 V and has said who it is
 FEELS_END = 0.15                # degrees the flange goes on when the ring stands at its end, until J6 has felt that. In the simulator; to be measured
 TURNS = MOVE["drop"] + BESIDE   # mm over a tool's place in its holder: up to here J6 turns the lock ring, wherever the holder stands. An arm that stands higher has not turned it there
-FITTED = {"hotend": ("hotend",), "gripper": ("gripper",), "touch probe": ("tool plate",)}      # what the arm carries with it, for the torques
+FITTED = {"hotend": ("hotend",), "gripper": ("gripper",), "touch probe": ("touch probe",)}      # what the arm carries with it, for the torques
 
 
 class Room(planner.Scene):
