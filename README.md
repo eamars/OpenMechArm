@@ -31,11 +31,11 @@ The quick mount that every tool shares:
 |---|---|
 | Axes | 6, EYOU PHU joints with brakes: PHU20 at base and shoulder, PHU17 at the elbow, PHU14 at the three wrist axes |
 | Payload | 2 kg with the tool face 643 mm from the base axis |
-| Weight | 13 kg with its printed skin, without its base |
+| Weight | 13.6 kg with its printed skin, without its base |
 | Joints holding still, worst pose, of their rated torque | J2 90 %, J3 59 %, J4 41 %, J5 40 %; J1 and J6 next to nothing |
 | Heaviest tool | 2.6 kg with its weight 100 mm beyond the tool face; 1.1 kg at 300 mm, where the tool mount is the limit |
 | Reach, tool pointing down | a 250 × 250 mm area at every height from 100 to 300 mm |
-| Strength | the arm takes its joints' own limits: its metal at least ×3.0 against yield, its screws and stops ×1.3. A tool's holder on the bench takes the arm's hardest push: metal ×1.8, its posts' screws ×1.3 |
+| Strength | the arm takes its joints' own limits: its metal at least ×2.9 against yield, its screws and stops ×1.3. A tool's holder on the bench takes the arm's hardest push: metal ×1.8, its posts' screws ×1.3 |
 | Stiffness | 10 N sideways moves the tool 0.17 mm in the working pose; the lowest vibration is at about 17 Hz |
 | Printing, on a 250 × 250 mm plate 350 mm in front of the base | flat layers up to 200 mm high; the nozzle leaning up to 30° once 10 mm of flat layers are down, over the whole plate from 25 mm up |
 | Structure | a skeleton of milled 6061 aluminium, made for a 3-axis mill, under a printed skin |
@@ -74,7 +74,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `film/arm_picture.py` | the picture of the arm at the top of this page, from the simulator |
 | `film/zeroing.py`, `film/zeroing_film.py` | the pictures of [`docs/zeroing.md`](docs/zeroing.md): how the arm stands for each joint's zero pin, and where the pin goes in. And its film |
 | `CAD/ways_out.py` | what has to come off first to take one part out of the finished arm, with screws and cables: [the page on repair](docs/developments_plans/ADR-009-repair/README.md) |
-| `CAD/part_pictures.py` | the pictures of round posts, camera yoke and lock switch in [`docs/`](docs/), drawn from the parts |
+| `CAD/part_pictures.py` | the pictures of the tool mount, a tool's holder, the round posts, the camera yoke and the lock switch in [`docs/`](docs/), drawn from the parts |
 | `CAD/lock_contacts.py` | every place where two parts of the tool lock touch: what presses there, what it stands, and how it wears over 20,000 changes. `CAD/lock_picture.py` draws where each is |
 | `CAD/bench.py` | draws the bench from above: what stands on it, how far the arm reaches, and how large a top it takes |
 | `Hardware/boards/first_try.py` | the picture on each board's page that shows where the meter goes when the board is tried on the bench for the first time |
