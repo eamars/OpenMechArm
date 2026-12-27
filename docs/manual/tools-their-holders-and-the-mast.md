@@ -1,6 +1,6 @@
 # Tools, their holders and the mast
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 0e24aff4080df983607d40c3d107ab83 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 7469fae7ee2ea9199d1f2e857b796948 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -30,7 +30,7 @@
 | Name | Quantity |
 | --- | --- |
 | M2.5 x 8 socket head cap screw | 4 |
-| M3 x 10 socket head cap screw | 4 |
+| M3 x 10 socket head cap screw | 5 |
 | M3 x 20 socket head cap screw | 2 |
 | M8 x 25 socket head cap screw, class 12.9 | 12 |
 | M8 x 50 socket head cap screw, class 12.9 | 6 |
@@ -121,7 +121,7 @@ The touch probe's tool plate and its foot. The probe is a tool of its own: with 
 **Bag 125**
 
 - 4x M3 x 10, the touch probe's foot onto its tool plate: 1.2 N·m, thread glue on its end.
-- 2x M3 x 20, the touch probe's shank in its foot, for step 126: 0.45 N·m, thread glue on its end: more would only mark the shank.
+- 1x M3 x 10, the touch probe's earth lug onto its tool plate, with two wide washers: 0.45 N·m, thread glue on its end.
 
 ![Step 125](125-the-touch-probe-s-tool.png)
 
@@ -133,7 +133,9 @@ The touch probe's tool plate and its foot. The probe is a tool of its own: with 
 
 First the meter, before anything is soldered. From each of the probe's two wires to its metal body: no connection. From one wire to the other: closed, and open as soon as the stylus is pushed to any side or inwards. A probe that is otherwise is not built in. Then its cable is cut to about 0.15 m. The jacket ends outside the plate's slot; a screen, if there is one, is cut off there, covered, and joined to nothing. The two wires go through the slot and are soldered to the two halves of bridge 'B' on the pad board, either way round, without closing it. The meter again, from the pad for 'tool present' to '-': 2.2 kΩ, and 10 as long as the stylus is pushed. Only now the pad board is glued onto its ledge, over the four screws' heads, as on every tool. The probe's shank goes into the foot's bore until the probe's back lies on the foot, its cable towards the slot. Two M3 x 20 from the side press the shank against the bore's wall, thread glue on them; their heads stay just off the block. A cable tie through the plain hole holds the cable to the foot.
 
-**From bag 125:** 2x M3 x 20: 0.45 N·m, thread glue on its end: more would only mark the shank.
+**Bag 126**
+
+- 2x M3 x 20, the touch probe's shank in its foot: 0.45 N·m, thread glue on its end: more would only mark the shank.
 
 #### Putting it together
 

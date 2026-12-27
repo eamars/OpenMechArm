@@ -199,7 +199,7 @@ In this hold, 8 cables:
 
 The hold on wrist bracket 1, for all wires that came through J4. The printed strap, still in the hand: three ties through the notch under its tongue, open, the middle one's head to one side, the other two's to the other. The wires' front ends, before they get a plug, come out of the bracket's hole, over the tongue and through under the strap's arch; then the strap onto the bracket, two M3 x 10, without thread glue. On the tongue, right where they come round out of J4's bore, the wires lie side by side in one row, the thick ones in the middle, the thin ones at both edges, two high if the row then still goes through under the arch, three high at the most, as the ties grip them less the higher they lie. The row has to stick out over the tongue on both sides, or the ties press on plastic and not on the wires. The three ties, their heads beside the row and not on it, as J5 passes 1 mm over the bands. The pull test, here above all: it is the joint that wears them most. J4's zero pin comes out only now: before J5 goes in, or its bracket would strike it.
 
-The arch only guides the wires. Later a key gets to the strap's two screws only with the cradle on wrist bracket 2 taken off: to one with J5 turned 70° or more to one side, to the other with J5 turned to the other side.
+The arch only guides the wires. Later a bent key, its short end in the screw, gets to the strap's two screws with J5 no more than 60° from its zero, and the strap comes off to the left.
 
 **Bag 51**
 

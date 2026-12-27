@@ -118,6 +118,7 @@
 "converter" = { nm = 0.45, held = "hand", glue = true, why = "the first time dry, as the heat pad still gives; the thread glue goes on in the second round" }     # mechanical's sum: 0.85 MPa on the pad; the pad's own sheet has the last word
 "the gripper's motor onto its tool plate" = { nm = 0.45, held = "hand", glue = true, why = "its threads are only 4 mm deep, and one small drop goes on the screw, none into the hole" }     # mechanical's sum
 "the touch probe's foot onto its tool plate" = { nm = 1.2, held = "BLD-VICE", glue = true }
+"the touch probe's earth lug onto its tool plate, with two wide washers" = { nm = 0.45, held = "hand", glue = true }
 "the touch probe's shank in its foot" = { nm = 0.45, held = "hand", glue = true, why = "more would only mark the shank" }
 "T boards at shoulder and elbow*" = { why = "it sits in plastic, which gives, and which thread glue cracks", glue = false }
 "the cameras on their printed mounts*" = { why = "it cuts its own thread into the plastic: only until the board lies firm", glue = false }
@@ -662,7 +663,7 @@ label = { "J4 plug, cap" = "the empty plug, in J4's second power socket" }
 [[step]]
 apart = "wrist"
 do = "The hold on wrist bracket 1, for all wires that came through J4. The printed strap, still in the hand: three ties through the notch under its tongue, open, the middle one's head to one side, the other two's to the other. The wires' front ends, before they get a plug, come out of the bracket's hole, over the tongue and through under the strap's arch; then the strap onto the bracket, two M3 x 10, without thread glue. On the tongue, right where they come round out of J4's bore, the wires lie side by side in one row, the thick ones in the middle, the thin ones at both edges, two high if the row then still goes through under the arch, three high at the most, as the ties grip them less the higher they lie. The row has to stick out over the tongue on both sides, or the ties press on plastic and not on the wires. The three ties, their heads beside the row and not on it, as J5 passes 1 mm over the bands. The pull test, here above all: it is the joint that wears them most. J4's zero pin comes out only now: before J5 goes in, or its bracket would strike it"
-note = "The arch only guides the wires. Later a key gets to the strap's two screws only with the cradle on wrist bracket 2 taken off: to one with J5 turned 70° or more to one side, to the other with J5 turned to the other side"
+note = "The arch only guides the wires. Later a bent key, its short end in the screw, gets to the strap's two screws with J5 no more than 60° from its zero, and the strap comes off to the left"
 adds = ["wires, J4 to J5, flat on the strap's tongue", "wires, J4 to J5, flat, down to the bracket", "wires, J4 to J5, flat on the bracket", "wires, J4 to J5, flat, into the bracket's slot", "wire strap, wrist bracket 1", "wire strap, wrist bracket 1, root", "wire strap, wrist bracket 1, tongue", "wire strap, wrist bracket 1, ties", "cable tie's head 1, wrist bracket 1", "cable tie's head 2, wrist bracket 1", "cable tie's head 3, wrist bracket 1", "wire strap, wrist bracket 1, ear 1", "wire strap, wrist bracket 1, ear 2"]
 way = { "wire strap, wrist bracket 1*" = [40, 0, 0] }
 see = [0.6, 0.3, 1]
@@ -993,6 +994,7 @@ open = "The arm's own program moves only the simulated arm so far (docs/todo.md,
 mind = ["At its zero"]
 [[step]]
 do = "Each joint slowly from limit to limit: real joints by the buttons of the same page, 20°, 5° or 1° at a time, by whoever holds the grip, the stop button in reach, nobody within 1.2 m. First the upper arm upright and the forearm level, on the page J2 at -90° and J3 at 90°: from there every joint reaches both its limits past the bench. The page shows each joint's angle and tries every move first, against the arm, its bench and the tool holders, and against nothing else that lies about. A step that would touch one of them or go past the limit is refused whole, so the last degrees go by 1°. The limits: J1 {limit: J1}, J2 {limit: J2}, J3 {limit: J3}, each a few degrees before its stop, so nothing is met. J4 and J6 {limit: J4} and no further, as they have no stop and only the wires would end their way. J5 {limit: J5}, as its two brackets meet at 111°, metal on metal. Dummies show no angle and are turned by hand: J1 to J3 to their stops, J5 until its brackets almost meet, J4 and J6 from their zero a little less than half a turn to each side, for which a line of tape across joint and output at the zero shows where half a turn would be. Watch the wires once more. Last J4 and J6 stand at their zeros again, brakes on, each with its pin in for a look: [the ring](rules.md#the-ring-on-the-earth-wire) behind it still looks up, and nothing covers it yet. One that has wandered by itself is no test for that joint: the wire has rolled in its tie. Then the tie is closed anew, tighter, the ring is set again, and the joint runs from limit to limit once more. Both pins come out, and are counted"
+note = "If no wire has pulled, those of the wrist are now [made a second time](cables.md#the-wrists-wires-a-second-time), as spares"
 adds = []
 [[step]]
 do = "Each camera first alone on the bench, at a computer, all with the same uncut cable, one of the low cameras'. The wider lens in place of its own, turned until the picture is sharp at the distance it will look at: the wrist's at about 130 mm, the others' at about 0.8 m. Then, soldered to its board, two thin wires for the trigger, to F and G, while S between them stays empty, and the resistor from F to the camera's own voltage, which holds F up. The wrist camera gets its two wires on the arm, where they already lie"
@@ -1312,7 +1314,6 @@ adds = ["touch probe, body", "touch probe, seal", "touch probe, stylus*", "touch
 way = { "touch probe, body" = [50, 0, 0], "touch probe, seal" = [50, 0, 0], "touch probe, stylus*" = [50, 0, 0], "touch probe, tip" = [50, 0, 0] }
 shows = { "tool plate*" = [0, 0, 0] }
 cables = ["touch probe's contact"]
-bag = ["the touch probe's shank in its foot"]
 uses = { "BRD-TIE" = 1 }
 see = [0.75, 1, 0.55]
 tools = ["BLD-METER", "BLD-STRIPPER", "BLD-IRON", "BLD-SOLDER", "BLD-CLEANER", "BLD-EPOXY"]
@@ -1351,3 +1352,121 @@ do = "Nothing to do on the first arm. The hotend, a tool of its own, comes later
 adds = ["hotend", "hotend, frame*", "hotend, heat*", "hotend, fan tube", "hotend, cooling fan", "hotend, duct*", "hotend, power board*", "hotend, wires*", "nozzle", "extruder", "extruder, motor", "filament path, tube at the extruder", "filament path, spool holder", "filament path, spool"]
 way = { "hotend*" = [60, 0, 0], "nozzle" = [60, 0, 0], "extruder*" = [60, 0, 0], "filament path, tube*" = [60, 0, 0], "filament path, spool holder" = [60, 0, 0], "filament path, spool" = [120, 0, 0] }
 aside = ["lock ring", "tool plate*", "pad board*", "gripper*", "gripper, pinion", "cable tie, gripper*", "hotend*", "nozzle", "extruder*", "filament path, tube at the extruder", "touch probe*", "cable tie, touch probe*"]
+
+[[beside]]      # a page that is no part of the building: `page` its title, `about` its line on the manual's front page, `text` in Markdown. {step: Beginning of a step} is a link here, {picture: Beginning of a step} that step's picture
+page = "Mending the wrist"
+about = "how it comes off the finished arm, and what is done again"
+text = """
+The wrist, J4 to J6 with their brackets, wires and skin, comes off the forearm in one piece of about 4 kg, by six screws. J4, J5 and the wires through them are mended with it on the bench, held as it was when it was built. A step named here is read backwards while things come off, and forwards when they go on again; where that does not do, it is said.
+
+All this is worked out on the drawing. Nobody has done it on a real arm yet.
+
+## Does it have to come off?
+
+| What is wrong | The wrist | What comes off besides |
+| --- | --- | --- |
+| The contact block | stays on the arm | the note at {step: The wires up into the contact block} says how |
+| The lock's switch, the lock ring, its springs | stay on the arm | the contact block; for ring and springs the tool flange, too |
+| J6 | stays on the arm | the contact block, the tool flange, the cradle behind J6 |
+| J5 | comes off | the same, then J6, wrist bracket 2 and the skin round J5 |
+| J4 | comes off | the strap on wrist bracket 1, then that bracket with all in front of it |
+| A wire in J4 or J5 | comes off | the ties along its way |
+
+## At hand
+
+- **To take it off:** hex keys of 2.5 and 3 mm, ordinary bent ones; a long 2.5 mm one for the shell's deep holes; meter, cutters, tape; wood to prop the forearm.
+- **On the bench and to put it back:** the vice with soft jaws; bench lead, service lead and the computer with the joint maker's program; zero pins, centring plug; torque driver; soldering iron, shrink tube, crimping tools; thread glue, a brush, alcohol; cable ties, one M3 ring lug, spare contacts. A new joint also needs the two test plugs.
+- **For J4** a luggage scale, too.
+- **To get a contact out of its housing,** a thin needle that presses its tongue in. How it lets go is tried on a spare plug first.
+
+## Off the arm
+
+Two people for the last two points.
+
+1. **No tool on the flange.** The arm stretched out level, as for {step: The arm to its zero pose}, if it still goes there. If J4 is to be changed: J5 to 45°, to either side. There every screw is reached and J4's zero pin goes in, and J5 stays there until the end.
+2. **No power:** the stop button, the main switch off, the mains lead out of the box, the lights at the joints out. The computer shut down and its brick out of the UPS, as the wrist camera's wires and the control board get theirs from there. The forearm is propped from below. From here on a photo of all wires at each point.
+3. **The forearm's deep shell off,** {step: The deep shell with its lights}: four screws, then its two plugs.
+4. **The forearm board off.** First the meter, from "+ trunk" to "- trunk": under 1 V, or wait. Then its lower edge, {step: What comes round its lower edge}, its upper edge, {step: What comes round the forearm board's upper edge}, and its four screws, {step: The forearm board over all of it}. Its standoffs stay. J5's two lugs are taped, each by itself. The tie that holds the wrist camera's plug to a standoff is cut.
+5. **The wires behind it.** The wrist camera's plug apart. The two ties of the hold at J4's end cut, {step: The hold at the other end of the same clamp}; those at the elbow's end stay. The three plugs in J4's first sockets out: power, CAN, safety. The forearm's earth lug off its screw, {step: J4's first sockets, and the forearm's earth lug}, and of its wires only the one that goes on to the wrist cut, close behind it.
+6. **The six screws.** The short end of a bent key goes into the screw: so all six are reached with J5 at any angle, also when it no longer turns. Only if J5 stands past its limit of {limit: J5}, one of them needs a key whose short end is cut to 10 mm. One person holds the wrist before the last two are loose.
+7. **Straight forwards,** the wires following out of the printed clamp, until J4 is clear of the forearm.
+
+**If J4 is stuck more than 45° away from its zero,** wrist bracket 1 stands in front of some of the six. Then that bracket comes off first, here on the arm, as under J4 below, points 1 to 4. Behind it all six lie free.
+
+![The wrist and its six screws; coming off, it goes the same way forwards]({picture: First the converter's four screws once more})
+
+## On the bench
+
+The end wall upright in the vice, as in {step: The wrist is built on the bench}.
+
+The shell of the wrist's second half off, {step: The wrist's second half, one shell}, and the cap of its first half, {step: The wrist's first half}: behind them are the sockets for the bench lead and the service lead. Both stay off until the wrist is on the arm again and has run.
+
+**Before the bench lead goes onto the power box, the arm's own wires come off its terminals,** {step: The arm's wires onto the power box}. Never both together: the trunk ends in two bare lugs at the forearm now.
+
+**A new joint** is tried alone before it goes in: its sockets, {step: With real joints, before any wire comes near one}, its first power, {step: With real joints, before anything is screwed together}, its number and its brake, {step: With real joints, that program on each joint}.
+
+### J6, here or on the arm
+
+1. The contact block loose, as the note at {step: The wires up into the contact block} says. The arm's wires off it; the two of the switch stay on.
+2. The wrist camera's plug off its wires, {step: The camera's plug goes onto its four wires}, and its trigger's two wires off the camera.
+3. The switch's bridge with the block, one screw. The tool flange, eight. All wires back out of J6.
+4. The cradle, {step: The hold behind J6: the printed}, J6's plugs, {step: J6's plugs}, and J6, {step: All that came through J5 lies flat}.
+
+### J5
+
+It may stand at any angle. First all of J6's. Then:
+
+1. The rest of the skin round J5, {step: The wrist's first half}. The ties at the clamp behind J5 cut, {step: The hold behind J5}.
+2. At J6's end of the three cables from J5: the power plug unsoldered, the contacts out of the two small housings. The earth lug of wrist bracket 2 off its screw, and the wire that comes through J5 cut close behind it. All wires back out of J5.
+3. Wrist bracket 2, eight screws, {step: Wrist bracket 2 onto J5}.
+4. J5's plugs, {step: J5's plugs}, the clamp, and J5, {step: J5 into wrist bracket 1}.
+
+### J4
+
+The contact block stays soldered: the wires come out forwards. J5 stays at its 45° all the while. If it is stuck, too, a key still reaches everything up to 60° from its zero.
+
+1. Behind J4, a mark on every wire: which housing, which pin. Then the contacts out of the housings, also those of the two plugs in J4's second sockets. In the plug with the tool's 24 V each wire has two contacts: one of them is cut off and soldered on again later. J5's two lugs go through as they are.
+2. The three ties at the strap on wrist bracket 1 cut, {step: The hold on wrist bracket 1}. All wires out of J4, forwards, one after the other. The camera's go with their sleeve.
+3. The strap: two screws, the short end of the key in them. It comes off to the left.
+4. Wrist bracket 1 with all that hangs on it, {step: Wrist bracket 1 onto J4}: eight screws, again with the short end of the key, while somebody holds it.
+5. J4, eight screws from the front, {step: The wrist is built on the bench}.
+
+Back again it is not quite as when it was built, as J5 and J6 are there already:
+
+1. J4 into the end wall, {step: The wrist is built on the bench}.
+2. Wrist bracket 1 onto J4. The centring plug is too long to go in past J6: so the bracket is held in the middle of the play that its eight holes leave. A driver does not get to these eight. So the key, and the luggage scale hooked onto it 50 mm from the screw, pulling square to it: 4 kg are 2 N·m. In three rounds, crosswise, as at every joint. Then J4's zero pin, and J4 is told its zero, {step: Wrist bracket 1 onto J4}. With the pin in, J5 is not turned.
+3. All wires from the front, the ends for the forearm first, J5's lugs, CAN and safety line too, as their front ends sit in J5. A new ring goes onto the earth wire behind J4.
+4. The strap and its ties, {step: The hold on wrist bracket 1}. Only then the zero pin out.
+
+### A wire
+
+The meter from its end behind J4 to its end in front, while the joints are turned a little: a wire that breaks inside its insulation shows only so.
+
+- **Pinched or cut:** that one alone. The ties along its way are cut, the new one is tied to its end and drawn through after it.
+- **Broken by bending:** the others have bent as often. All that go through J4 and J5 are changed for [the second set](cables.md#the-wrists-wires-a-second-time), along the way of the building. What is in their way there, J6 or the tool flange, comes off as above.
+
+At the end the three joints run, {step: The three wrist joints run once}, before the wrist goes back.
+
+## Back onto the arm
+
+1. As in {step: First the converter's four screws once more}, but without the converter's screws: the wires over the bar first, then the wrist, then six screws with a driver to {torque: end wall to forearm}. For these J5 is driven to one side and then to the other, on the bench lead.
+2. J4's three plugs, {step: J4's first sockets, and the forearm's earth lug}. The wrist's earth gets a lug of its own, under the same screw as the old one, the two back to back.
+3. The hold at J4's end, {step: The hold at the other end of the same clamp}, with J4's zero pin in.
+4. The wrist camera's plug, and the meter from each contact of the contact block to its pin, {step: The last plugs on the forearm}.
+5. The forearm board and what comes round its two edges. The trunk's two lugs wait: first the three fuses out, then the meter on the two screws, as in {step: First a look at the forearm board's six screws}. If it is right, the two lugs on, the look at the six screws, and the fuses in.
+6. The bench lead off the power box and the arm's wires back on, with all that is measured there, {step: The arm's wires onto the power box}.
+7. The first power as in {step: The arm's power comes on for the first time}. The wrist points down now, so the second block goes under the forearm. Then the zero of each joint that was apart, {step: Now every joint's zero, and not before}, and J4 to J6 as in {step: Each joint slowly from limit to limit}.
+8. The skin: the cap, {step: The wrist's first half}, the shell, {step: The wrist's second half, one shell}, the forearm's deep shell, {step: The deep shell with its lights}.
+
+## What is done again
+
+| If this was apart | then |
+| --- | --- |
+| any screw with thread glue | the old glue brushed out of the thread, new glue |
+| any tie at a hold | new ties and the pull test, the joints on both sides at their zeros |
+| the wires in J4 or J6 | [the ring on the earth wire](rules.md#the-ring-on-the-earth-wire) is set anew, with the zero pin in |
+| any plug or lug that was made anew | [the cable is measured](rules.md#measuring-a-cable), pin by pin |
+| a joint, or what is screwed onto its output | [its zero is taken again](../zeroing.md) |
+| the tool flange, or its switch | the switch is set, {step: The lock switch is set}, and proved, {step: The first tool, taken by the arm} |
+| the wrist from the forearm, whatever else | the places of the tool holders, the tools' tips and the wrist camera's aim are measured again |
+"""

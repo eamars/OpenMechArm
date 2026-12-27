@@ -1566,6 +1566,29 @@ Used in step 126. The probe's own cable, two cores, cut to 0.15 m.
 4. The meter: between its two wires it beeps, and stops as soon as the stylus is pushed to any side.
 5. Mark both ends with its name on a small flag of cloth tape: touch probe's contact.
 
+## The wrist's wires, a second time
+
+These go through J4, J5 or J6. They bend there with every move and are the first to break, if only after years. Once the wrist has run on the arm and none of them has pulled, each is made once more, to the length that the first one really needed: as far as that was finished before it went in, with its sleeves on and its ends marked. All in one bag, for [the repair](mending-the-wrist.md).
+
+| Cable | Length to cut, by the drawing |
+| --- | --- |
+| 48 V, to J5 | 520 mm |
+| 24 V, to the tool | 820 mm |
+| CAN, to the tool | 840 mm |
+| zero of the tool's CAN | 830 mm |
+| tool present | 840 mm |
+| earth, to the wrist bracket 1 | 540 mm |
+| wrist camera's USB | 850 mm |
+| wrist camera's 5 V | 830 mm |
+| wrist camera's trigger | 960 mm |
+| CAN B, J4 to J5 | 500 mm |
+| safety line, J4 to J5 | 460 mm |
+| earth, to the wrist bracket 2 | 320 mm |
+| 48 V, J5 to J6 | 330 mm |
+| CAN B, J5 to J6 | 310 mm |
+| safety line, J5 to J6 | 310 mm |
+| earth, to the tool flange | 280 mm |
+
 ## Plugs without a cable
 
 ### Plug that ends a CAN line

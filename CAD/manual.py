@@ -915,6 +915,10 @@ def cable_chapter():
             page_ = records()[number - 1]["page"]
             out += [f"## {page_}", ""]
         out += recipe(names, number, said, late)
+    bent = [n for names, *_ in all_made for n in names if {"J4", "J5", "J6"} & set(passes(n))]
+    out += ["## The wrist's wires, a second time", "", "These go through J4, J5 or J6. They bend there with every move and are the first to break, if only after years. Once the wrist has run on the arm and none of them has pulled, each is made once more, to the length "
+            "that the first one really needed: as far as that was finished before it went in, with its sleeves on and its ends marked. All in one bag, for [the repair](mending-the-wrist.md).", "",
+            *table(["Cable", "Length to cut, by the drawing"], [(n, f"{harness.cut(n)} mm") for n in bent])]
     out += ["## Plugs without a cable", ""]
     for name, how in all_["plugs"].items():
         out += [f"### {name}", "", *(f"{i}. {t}." for i, t in enumerate(how, 1)), ""]
@@ -991,12 +995,17 @@ def texts():
     out["rules.md"] = ["# Rules", "", "[All pages](README.md)", "", "What holds at every step. Each step names those it needs most.", ""]
     for n, t in order._order()["always"].items():
         out["rules.md"] += [f"## {n}", "", f"{order.words(t)}.", ""]
+    for b in order._order()["beside"]:
+        at = lambda begins: next(p for p in records() if p["step"]["do"].startswith(begins))
+        t = re.sub(r"\{picture: ([^{}]+)\}", lambda m: next(p["name"] for p in pictures() if p["number"] == at(m[1])["number"]) + ".png", b["text"])
+        t = re.sub(r"\{step: [^{}]+\}", lambda m: (lambda said: f"[{said}]({file(at(m[0][7:-1])['page'])}#{said.replace(' ', '-')})")(order.words(m[0])), t)       # words() stops if it is no step's beginning, or two steps'
+        out[file(b["page"])] = [f"# {b['page']}", "", f"<!-- written by CAD/manual.py from arm/order.toml: change it there -->", "", "[All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)", "", order.words(t).strip()]
     whole = next(p for p in reversed(pictures()) if p["page"] == titles[1])
     out["README.md"] = ["# OpenMechArm assembly manual", "", f"<!-- written by CAD/manual.py from arm/order.toml: change it there. Its picture is of the model {mark([whole])} -->", "",
                         f"![The base with its joint]({whole['name']}.png)", "",
                         *(f"{q}\n" for q in FRONT),
                         *table(["Page", "Steps"], [(f"[{t}]({file(t)})", f"{each[t][0]['number']} to {each[t][-1]['number']}") for t in titles]),
-                        "- [Cables](cables.md): how each is made and measured, before the arm is begun", "- [Rules](rules.md): what holds at every step", "",
+                        "- [Cables](cables.md): how each is made and measured, before the arm is begun", "- [Rules](rules.md): what holds at every step", *(f"- [{b['page']}]({file(b['page'])}): {b['about']}" for b in order._order()["beside"]), "",
                         *(["## Not there yet", "", "These steps rest on something that does not exist yet. The rest of the manual does not wait for it.", "", *(f"- **[Step {n}]({file(t)}#step-{n}):** {what}." for n, t, what in still_open()), ""] if still_open() else [])]
     link = lambda t: re.sub(r"(?<![\[(/\w])((?:Hardware|docs|sim|arm)/[\w./-]+\.(?:md|toml))", r"[\1](../../\1)", t)       # what stands elsewhere in the repo is one click away
     return {name: link("\n".join(t).rstrip("\n") + "\n") for name, t in out.items()}
