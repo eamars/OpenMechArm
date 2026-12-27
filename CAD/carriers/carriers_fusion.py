@@ -76,6 +76,8 @@ FOOT = dict(x=(5.8, 42.0), y=(-54.4, -41.0), z=(136.2, 144.8))      # on the bra
 FOOT_SCREWS = [(13.0, 138.8), (22.0, 138.8), (30.0, 138.8)]         # x, z: threads in the bracket (CAD/mounts.py)
 WALL = dict(y=(-51.6, -48.8), top=150.6)    # behind the wires, over the foot's whole length, up to the board's edge
 TIE = dict(x=(17.6, 38.2), z=(146.0, 149.4), wide=2.0)              # two slots beside the wires, for a tie 2.5 wide
+END_TIE = dict(x=(7.3, 8.9), y=(-47.5, -44.5), floor=137.6, z=(144.4, 147.0))   # one more round the foot's end, for the shoulder cameras' four cables, which pass it on the left: down through
+                                            # the foot, below it in a groove, as the base's stop screw passes close under it, and out over the end below the column
 COLUMN_FRONT, TOP = -43.6, 164.8            # 0.8 off the joint's back; as high as the board's screws need
 # x from, to; their rear, clear of what stands on the board's back; from where on they lean out over the camera yoke and over the earth lug
 COLUMNS = [dict(x=(0.4, 16.4), rear=-52.2, foot=5.8, low=146.2, way=-1.0), dict(x=(37.8, 48.0), rear=-53.8, foot=42.0, low=144.4, way=1.0)]
@@ -272,6 +274,10 @@ def shoulder():
         _screw_hole(s, [hole_x, y[1], hole_z], [0.0, 1.0, 0.0], y[1] - y[0] - UNDER_HEAD)
     for slot in TIE["x"]:
         s.cut_box([slot - TIE["wide"] / 2, y[0] - 1, TIE["z"][0]], [slot + TIE["wide"] / 2, COLUMN_FRONT + 1, TIE["z"][1]])
+    e = END_TIE
+    s.cut_box([e["x"][0], e["y"][0], z[0] - 1], [e["x"][1], e["y"][1], e["z"][1]])
+    for low, high in ((z[0] - 1, e["floor"]), e["z"]):
+        s.cut_box([COLUMNS[0]["x"][0] - 1, e["y"][0], low], [e["x"][1], e["y"][1], high])
     b, z1, edge = TIE["x"][1] + TIE["wide"] / 2, TIE["z"][1], COLUMNS[1]["x"][0]                   # the second one cuts into the column, whose edge would hang over it
     s.cut_solid(pf.prism([[b, y[0] - 1, z1 - 0.1], [edge - 0.5, y[0] - 1, z1 - 0.1], [edge - 0.5, y[0] - 1, z1 + b - edge + 0.5], [b, y[0] - 1, z1]], [0.0, 1.0, 0.0], y[1] - y[0] + 5))
     _bed(s, [x[0], y[0], z[0]], [x[1], y[1], z[1]], 2)
