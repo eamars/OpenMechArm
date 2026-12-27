@@ -35,8 +35,8 @@ WHOLE = {"J1": (120, -12, 1500, (0.10, 0, 0.32)), "J2": (*LEFT, (0.25, 0, 0.32))
          "J6": (*RIGHT, (0.30, 0, 0.20))}
 
 
-def pin(m, d, joint, side):
-    """The pin on its way in: its two ends, m, as the arm stands now."""
+def pin(m, d, joint, side, stands_out=OUT):
+    """The pin on its way in: its two ends, m, as the arm stands now. stands_out = mm that it still stands out of its hole."""
     j = solids.joints()[joint]
     axis, (radius, angle) = np.array(j["axis"], float), dims.ZERO_AT[joint]
     u, v = (np.eye(3)[i] for i in range(3) if i != int(np.abs(axis).argmax()))      # angles are measured as in CAD/parts_fusion.py
@@ -53,7 +53,7 @@ def pin(m, d, joint, side):
     if far < 0:
         raise RuntimeError(f"{joint}: nothing of the {outer.name} beside its zero pin's hole")
     face = hole + way * (0.2 - far)
-    return face + way * OUT / 1000, face + way * (OUT - LONG) / 1000
+    return face + way * stands_out / 1000, face + way * (stands_out - LONG) / 1000
 
 
 def seen(m, d, view, pin):

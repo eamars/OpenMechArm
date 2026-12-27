@@ -61,12 +61,17 @@ def scene(version):
 
 
 def film(version, out):
+    joined({version / n: (title, NOTES.get(n, "")) for n, title in PIECES.items()}, version, out)
+
+
+def joined(pieces, folder, out):
+    """One film of several scenes. pieces = the folder of each -> its title and the line under it."""
     import imageio_ffmpeg
     parts = []
-    for n, title in PIECES.items():
-        parts.append(version / n / "together.mp4")
-        python("film/compose.py", "together", parts[-1], f"--scene={version / n}", f"--title={title}", f"--note={NOTES.get(n, '')}")
-    listed = version / "parts.txt"
+    for scene_, (title, note) in pieces.items():
+        parts.append(scene_ / "together.mp4")
+        python("film/compose.py", "together", parts[-1], f"--scene={scene_}", f"--title={title}", f"--note={note}")
+    listed = folder / "parts.txt"
     listed.write_text("".join(f"file '{p.as_posix()}'\n" for p in parts), encoding="utf-8")
     out.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(listed), "-c", "copy", "-movflags", "+faststart", str(out)], check=True)

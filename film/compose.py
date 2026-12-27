@@ -223,13 +223,16 @@ def films(out):
 
 
 def together(out, title="", note=""):
-    """The other views' pictures stand at the bottom of the one from outside, where there is nothing but bench: in a row or, if there are two, in the corners."""
+    """The other views' pictures stand at the bottom of the one from outside, where there is nothing but bench: in a row or, if there are two, in the corners. One alone stands in the corner
+    that its view names."""
     told = json.loads((SCENE / "scene.json").read_text(encoding="utf-8"))
     cameras = [v for v in told["views"] if v != OUTSIDE]
     wide, high, gap = 2560, 1440, 8
-    w = min(MOST, (wide - gap * (len(cameras) + 1)) // len(cameras) // 2 * 2)
+    w = min(MOST, (wide - gap * (len(cameras) + 1)) // max(1, len(cameras)) // 2 * 2)
     h = w * 800 // 1280 // 2 * 2
     left, top = [gap, wide - w - gap] if len(cameras) == 2 else [(wide - len(cameras) * (w + gap) + gap) // 2 + i * (w + gap) for i in range(len(cameras))], high - h - gap
+    if len(cameras) == 1 and "corner" in told["views"][cameras[0]]:
+        left = [gap if told["views"][cameras[0]]["corner"] == "left" else wide - w - gap]
     names = Image.new("RGBA", (wide, high))
     pen, font = ImageDraw.Draw(names), ImageFont.load_default(size=24)
     for x, v in zip(left, cameras):

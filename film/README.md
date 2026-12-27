@@ -27,6 +27,15 @@ The reloading job's film has four pieces: the arm takes the gripper, charges a s
 
 The eye outside stands in the same place in all four. Where the arm stands upright, reaches up to the hopper or goes to the holders, it is turned a little and sees more.
 
+## The arm's zeros
+
+A film for [`zeroing.md`](../docs/zeroing.md), 106 seconds: a new control board asks for all six zero pins; the power goes while the arm moves; a joint that wakes elsewhere than it stood is doubted, until its pin has been in. The simulator runs it with the control board's own program and the steps of the arm's page. [`zeroing_film.py`](zeroing_film.py) makes it in eleven pieces, each with its title, without the skin and without the things on the bench. The pin is pink so that it is seen; a real one is bare steel.
+
+1. `python film/zeroing_film.py run`. `try` then draws a sheet of coarse pictures without Fusion, to see whether both eyes stand well.
+2. `python film/zeroing_film.py things`, then `python film/zeroing_film.py scene`.
+3. In Fusion as above, all pieces in one document, beginning with `use("out/software/film/zeroing/1 J2")`. Nearly 5,000 pictures take 25 minutes.
+4. `python film/zeroing_film.py film <film.mp4>`.
+
 ## The lock of a tool, seen close
 
 The pictures of [`tool-change.md`](../docs/tool-change.md) and two films, putting a tool back and taking it, are made the same way by [`lock.py`](lock.py), from the lock's own parts, whole and cut open. The page's pictures are of the hotend's holder, the films of the touch probe's, and the films show the ring with one of its heads close by as well:
