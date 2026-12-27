@@ -1,0 +1,116 @@
+# What each shop drawing says, for CAD/drawing.py. The numbers here choose places on the drawn part: the script measures them there and stops if a place is gone,
+# if there are more or fewer of a kind, or if a face of the part is left that no line here names.
+# `ask` is a tolerance. `row` names the row in docs/accuracy.md that asks for it, and the tolerance has to stand there. `open` instead: proposed and not answered yet;
+# the sheet marks it and is not released.
+
+[tool-plate]
+name = "tool plate"
+title = "Tool plate"
+number = "MET-TOOL-PLATE"
+look = "+x"                 # the main view looks this way, with this side of the arm up
+up = "+z"
+middle = 31.5               # everything counts from this bore's middle, and depths from the face nearest the eye
+sections = [["S", 93.0], ["T", 105.0]]      # straight through the middle, at this angle from up, clockwise
+from = "8 mm plate. Its front and its back stay as supplied: not milled, not polished"
+notes = [
+    "Depths count from the back face A, measured right beside each place.",
+    "Seats B: a ball Ø8.00 laid in has its top {ball} below A. That is what counts, whatever the hole and the cone measure.",
+    "Threads C: no countersink, only the burr taken off. A shoulder screw stands on the 0.5 mm of flat face left round the thread.",
+    "Seats, threads and outline in one clamping, if the shop can. The part is flat, and nothing is cut from its front.",
+]
+
+[[tool-plate.hole]]
+mark = "B"
+d = 8.2
+count = 3
+says = "seat for a ball Ø8: Ø8.2 with a cone of 90° that opens in the front, Ø{end}"
+place = "Ø0.1"
+row = "The tool mount's places"
+# labels: the angles at which the marks stand outside, where a hole's own is taken
+labels = [80.0, 213.0, 333.0]
+ball = 8.0                  # what is laid in to measure it
+ball_ask = "±0.05"
+ball_row = "The tool mount's heights"
+
+[[tool-plate.hole]]
+mark = "C"
+d = 3.3
+count = 3
+says = "M4 through, core Ø3.3"
+labels = [53.0, 168.0, 299.0]
+place = "Ø0.1"
+row = "The tool mount's places"
+
+[[tool-plate.hole]]
+mark = "D"
+d = 5.0
+count = 4
+says = "M6 through, core Ø5 (ISO 9409-1-50-4-M6)"
+labels = [32.0, 147.0, 233.0, 312.0]
+
+[[tool-plate.hole]]
+mark = "E"
+d = 3.4
+count = 4
+says = "Ø3.4 through, in a pocket 6.5 wide with a flat floor, open to the middle, {deep} deep"
+pocket = 6.5
+inside = true               # the marks stand in the bore
+
+[[tool-plate.hole]]
+mark = "F"
+d = 2.5
+count = 1
+says = "M3 through, core Ø2.5"
+
+[[tool-plate.lobe]]
+mark = "G"
+r = 6.5
+count = 9
+says = "lobe without a hole"
+
+[[tool-plate.size]]
+what = "bore"
+d = 31.5
+ask = "H7"
+open = true
+
+[[tool-plate.size]]
+what = "ledge"
+d = 40.0
+floor = 2.0
+
+[[tool-plate.size]]
+what = "outline"
+d = 58.0
+corners = [4.0, 3.1]
+
+[[tool-plate.size]]
+what = "pocket"
+wall = 28.0
+floor = 2.8
+corners = [2.0]
+
+[[tool-plate.size]]
+what = "slot"
+wide = 10.0
+floor = 5.0
+
+[[tool-plate.ask]]
+what = "lobes"
+ask = "±0.1"
+row = "A tool's place in its holder"
+
+[[tool-plate.ask]]
+what = "pattern"            # B and C to each other, not from the bore
+ask = "as one"
+open = true
+
+[[tool-plate.ask]]
+what = "flat"
+ask = "0.1"
+open = true
+
+[[tool-plate.ask]]
+what = "hole"               # so that the ball always drops in
+ask = "+0.1 / 0"
+open = true
