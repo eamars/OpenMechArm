@@ -726,9 +726,9 @@ def sleeves():
 
 
 def bought(name):
-    """Whether a cable comes with the thing it belongs to, or ready-made."""
+    """Whether a cable comes with the thing it belongs to, or ready-made, with nothing left to do at its ends. A plug between two wires is always put on here."""
     c = harness.harness()[name]
-    return "line" not in c and "AWG" not in c.get("is", "") and "cut to" not in c.get("is", "") and not {e[0] for side in ends()[name] for e in side} & {"crimped"}
+    return "line" not in c and "AWG" not in c.get("is", "") and "cut to" not in c.get("is", "") and not {e[0] for side in ends()[name] for e in side} & {"crimped", "Micro-Fit 3.0, wire to wire", "Micro-Fit 3.0, wire to wire, 2 pins"}
 
 
 def passes(name):
@@ -765,15 +765,17 @@ def recipe(names, number, said, late):
     """How one cable is made: a table of its wires, pin by pin, and the steps."""
     all_, lines = harness.harness(), {w["name"]: w for w in harness.data("wiring")["line"]}
     c, line = all_[names[0]], lines.get(all_[names[0]].get("line"), {})
-    rows = [(all_[n]["colours"][i] or "", a[3], a, b) for n in names for i, (a, b) in enumerate(zip(*ends()[n]))]
+    rows = [(all_[n]["colours"][i] or "", a[3], a, b, n) for n in names for i, (a, b) in enumerate(zip(*ends()[n]))]
     fan = [r for r in rows if r[1] in ("fan", "fan's return") and r[2][0] == "crimped"]       # none is fitted yet
     rows = [r for r in rows if r not in fan]
     kinds = [{r[2 + side][0] for r in rows} for side in (0, 1)]
+    there = lambda n, side: said[side] if all_[n]["ends"][side] == c["ends"][side] else harness.words([n], side)[0]        # two cables may share a plug at one end and part before the other
+    at_ = lambda r, side: r[2 + side][2] if there(r[4], side) == said[side] else f"{there(r[4], side)}, {r[2 + side][2]}"
     out = [f"### {harness.title(names)}", "", f"Used in step {number}. " + (f"{line['kind']}, {c['mm']} mm." if c["mm"] else f"{c['is'][0].upper()}{c['is'][1:]}." if "is" in c else ""), ""]
     extra = order._order()["made"].get(names[0], [])
     if bought(names[0]):
         return out + ([*(f"{i}. {t}." for i, t in enumerate(extra, 1)), ""] if extra else ["Nothing to make: it is bought as it is.", ""])
-    out += table([*(["Wire"] if any(r[0] for r in rows) else []), "Carries", *(f"At {t}" + (f", {at}" if (at := harness.words(names, side)[1]).startswith("its") else "") for side, t in enumerate(said))], [(*([r[0]] if any(q[0] for q in rows) else []), r[1], r[2][2], r[3][2]) for r in rows])
+    out += table([*(["Wire"] if any(r[0] for r in rows) else []), "Carries", *(f"At {t}" + (f", {at}" if (at := harness.words(names, side)[1]).startswith("its") else "") for side, t in enumerate(said))], [(*([r[0]] if any(q[0] for q in rows) else []), r[1], at_(r, 0), at_(r, 1)) for r in rows])
     steps, many = [], lambda colours: " and ".join(filter(None, [", ".join(f"a{'n' * (q[0] == 'o')} {q}" for q in colours[:-1]), f"a{'n' * (colours[-1][0] == 'o')} {colours[-1]}"]))
     steps += extra
     for n in names:
@@ -787,7 +789,7 @@ def recipe(names, number, said, late):
         elif re.search(r"\d (m|mm)\b", k.get("is", "")) or any(t.startswith("Cut ") for t in extra):
             pass
         elif long := drawn_length(n):
-            what = f"its {len(k['wires'])} wires" if len(k["wires"]) > len(colours) else f"{many(colours)} wire"
+            what = f"the {len(k['wires'])} wires to {next(there(n, side) for side in (0, 1) if there(n, side) != said[side])}" if any(there(n, side) != said[side] for side in (0, 1)) else f"its {len(k['wires'])} wires" if len(k["wires"]) > len(colours) else f"{many(colours)} wire"
             steps.append(f"Cut {what}, {long} mm{' each' if len(k['wires']) > 1 else ''}: the way drawn for them, and 30 mm to spare")
         elif {q[0] for q in ends()[n][0]} != {"crimped"}:
             steps.append("Cut its wires once both the things it joins are in their place: laid along their way, and 20 mm more")
@@ -795,15 +797,15 @@ def recipe(names, number, said, late):
         steps.append(f"Slide its [Teflon sleeve{'s' if len(worn) > 1 else ''}](rules.md#sleeves-in-a-bore) over all four wires before the second end gets its contacts: " + ", ".join(f"{mm} mm for {j}'s bore" for j, mm in worn))
     for side in (0, 1):
         for kind in sorted(kinds[side]):
-            first = next(r[2 + side] for r in rows if r[2 + side][0] == kind)
-            how = "bare for 10 mm, under its post" if said[side].startswith("bench supply") else ENDS[kind].format(n=first[1], at=said[side], half="socket" if first[4][1] == "in" else "pin")      # the side that brings the 5 V has the sockets: nothing bare is live
+            whose, first = next((r[4], r[2 + side]) for r in rows if r[2 + side][0] == kind)
+            how = "bare for 10 mm, under its post" if said[side].startswith("bench supply") else ENDS["crimped"] if kind == "soldered" and "own wires" in all_[whose].get("is", "") else ENDS[kind].format(n=first[1], at=said[side], half="socket" if first[4][1] == "in" else "pin")      # the side that brings the 5 V has the sockets: nothing bare is live
             if side in late and kind in LATE:
                 how = how.replace(", then into", ". Not yet into", 1) + f": that comes once the wires are through {' and '.join(passes(names[0])) if len(passes(names[0])) < 3 else passes(names[0])[0] + ' to ' + passes(names[0])[-1]}"
             if side in late and kind == "Mini-Fit 4.2" and c.get("forks"):
                 how = "bare for now. Once the wires are through their last bore, each gets a second leg: 40 mm of the same wire, soldered on 40 mm before its end, under a shrink sleeve. Then a contact on each of the ends, and into the housing"
             elif side in late and kind.startswith("XT30"):
                 how = "not yet its power plug, which does not pass a bore: it is soldered on once the wires are through"
-            steps.append(f"At {said[side]}: {how}".replace("into a 8-", "into an 8-"))
+            steps.append(f"At {there(whose, side)}: {how}".replace("into a 8-", "into an 8-"))
         shared = sorted({harness.title([m]) for m, (a, b) in ends().items() if m not in names and (m in harness.history()[0] or m.startswith("bench lead")) and m.startswith("bench") == names[0].startswith("bench") for q in (a, b) for e in q
                          if e[0] in LATE and e[4][:2] in {r[2 + side][4][:2] for r in rows}})
         if shared:

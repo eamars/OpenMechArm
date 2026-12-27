@@ -24,7 +24,6 @@ import subprocess
 import sys
 import textwrap
 import tomllib
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -37,6 +36,7 @@ from scipy.spatial import cKDTree
 import machining
 import mill
 import solids
+from workers import side_by_side            # arm/workers.py: solids knows the way there
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "out" / "making"
@@ -966,7 +966,7 @@ def main():
     if what == "check":
         wrong = tried()
         print("Tried on four moves with a known answer:", "; ".join(wrong) if wrong else "right")
-    with ProcessPoolExecutor(min(6, len(names))) as pool:
+    with side_by_side(min(6, len(names))) as pool:
         for name, (text, state) in zip(names, pool.map(said, [(what, n) for n in names])):
             print(text, flush=True)
             states.setdefault(state, []).append(name)

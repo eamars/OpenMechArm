@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import os
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from itertools import combinations
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")                     # else each program reserves 1.5 GB for threads it has no use for
@@ -32,6 +31,7 @@ import numpy as np  # noqa: E402
 import dims
 import mill
 import solids
+from workers import side_by_side            # arm/workers.py: solids knows the way there
 
 # flat outside faces that stay as the plate was supplied: the drawing says so, and no cutter has to reach them. Never a face that a joint's
 # output sits on: rolled plate is not flat enough for that (docs/accuracy.md)
@@ -266,7 +266,7 @@ def job(name):
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
-    with ProcessPoolExecutor(6) as pool:
+    with side_by_side(6) as pool:
         cut = pool.map(left_standing, SETUPS)
         out = list(pool.map(job, ["tray", *SETUPS]))
         left = dict(zip(SETUPS, cut))
