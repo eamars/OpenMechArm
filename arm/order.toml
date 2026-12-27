@@ -115,6 +115,8 @@
 "forearm board onto its standoffs" = { nm = 0.45, held = "BLD-SPANNER", glue = true }
 "converter" = { nm = 0.45, held = "hand", glue = true, why = "the first time dry, as the heat pad still gives; the thread glue goes on in the second round" }     # mechanical's sum: 0.85 MPa on the pad; the pad's own sheet has the last word
 "the gripper's motor onto its tool plate" = { nm = 0.45, held = "hand", glue = true, why = "its threads are only 4 mm deep, and one small drop goes on the screw, none into the hole" }     # mechanical's sum
+"the touch probe's foot onto its tool plate" = { nm = 1.2, held = "BLD-VICE", glue = true }
+"the touch probe's shank in its foot" = { nm = 0.45, held = "hand", glue = true, why = "more would only mark the shank" }
 "T boards at shoulder and elbow*" = { why = "it sits in plastic, which gives, and which thread glue cracks", glue = false }
 "the cameras on their printed mounts*" = { why = "it cuts its own thread into the plastic: only until the board lies firm", glue = false }
 "control board, standoff *" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
@@ -194,7 +196,7 @@
 # Cables of arm/cables.toml that no step lays, and why
 [not_laid]
 "they are tools for tests on the bench" = ["bench lead*", "bench supply's lead*", "service lead"]
-"these tools have no steps of their own yet" = ["hotend*", "extruder's motor", "heatsink's fan", "cooling fan", "touch probe's*"]
+"these tools have no steps of their own yet" = ["hotend*", "extruder's motor", "heatsink's fan", "cooling fan"]
 
 # What there is to say of making a cable that its ends, pins and lengths in arm/cables.toml do not tell. The page on cables puts it before the rest
 [made]
@@ -419,6 +421,8 @@ adds = ["J1", "J1 plug, empty*", "temperature sensor 2, base"]
 screws = ["base joint to top plate"]
 way = { "J1*" = [0, 0, -100], "temperature sensor*" = [0, 0, -30] }
 see = [0.75, -1, 0.55]
+still = ["temperature sensor*"]
+near = ["J1", "base top"]
 mind = ["Faces at a joint", "Screws into a joint", "Temperature sensors"]
 tools = ["BLD-CLEANER", "BLD-MARKER", "BLD-EPOXY", "BLD-TAPE"]
 uses = { "SEN-NTC" = 2 }
@@ -471,10 +475,11 @@ plugs = ["J1: power 1", "T board at J1: J4"]
 adds = ["J1 plug, power", "J1 plug, cap", "wires, tap to J1", "cable tie, J1's plug", "temperature sensor 1, base", "wires, sensors, base, first sensor", "wires, sensors, base, second sensor"]
 way = { "J1 plug, power" = [[0, 0, -10], [0, -40, 0]], "J1 plug, cap" = [[0, 0, -10], [0, -40, 0]], "temperature sensor*" = [30, 0, 0] }
 see = [1, -0.75, 0.35]
+still = ["temperature sensor*"]
 only = ["base plate", "bench top", "base top", "J1*", "T board, base*", "wire clamp, base*"]
 near = ["J1 plug, power", "T board, base"]
 mind = ["Power plugs", "Temperature sensors"]
-label = { "cable tie, J1's plug" = "the tie that waited here" }
+label = { "cable tie, J1's plug" = "the tie that waited here", "temperature sensor 1, base" = "hangs free, glued to nothing" }
 [[step]]
 do = "The printed saddle: first two ties through its slots, still open, one head on each side, where the block is cut wider. Lift the wires, and set it down into the foot's slot beside them. They bend over its nose into its groove, in the order of the list above. Both ties, the pull test. Then the strap over it, two M3 x 10, which only presses the saddle down. The wires go out behind over the foot, where they hang until the joint is in. The shoulder cameras' two fours do not go into it, as it is full: they stay coiled beside the foot, without plugs, and get a tie of their own when the T board's carrier comes. Once the shoulder joint is in, nobody gets to strap or ties"
 near = ["shoulder bracket"]
@@ -533,6 +538,8 @@ adds = ["J2 plug, power", "J2 plug, cap", "J2 plug, CAN", "J2 plug, safety", "wi
 uses = { "SEN-NTC" = 2 }
 way = { "J2 plug*" = [0, -40, 0], "temperature sensor*" = [-30, 0, 0] }
 see = [-0.45, -1, 0.45]
+still = ["temperature sensor*"]
+near = ["shoulder bracket", "J2"]
 mind = ["Power plugs", "Temperature sensors"]
 [[step]]
 do = "The pieces for the next stretch, to the elbow. CAN A and the safety line start at J2's second sockets. The trunk and CAN C start at the T board, which comes later: until then their lugs and their plug hang free behind the joint"
@@ -552,6 +559,7 @@ adds = ["trunk T, shoulder", "wires, flat over the shoulder bracket's foot", "wi
 way = { "T board carrier, shoulder*" = [0, -60, 0] }
 mind = ["Gripping the wires", "The pull test"]
 see = [-0.45, -1, 0.45]
+near = ["shoulder bracket", "T board carrier, shoulder*"]
 uses = { "BRD-TIE" = 4 }
 aside = ["wires, on from J2's second plugs", "wires, tap to J2"]
 [[step]]
@@ -569,6 +577,8 @@ plugs = ["T board at J2"]
 without = ["camera yoke*"]
 near = ["T board, shoulder"]
 see = [-0.15, -1, 0.2]
+still = ["temperature sensor*"]
+label = { "temperature sensor 1, shoulder" = "hangs free, glued to nothing" }
 mind = ["The T board's lugs"]
 [[step]]
 do = "The elbow joint into the upper arm from outside, its sockets towards the forearm's end and about 40° down, as drawn. Screws from the inner face: the forearm will cover them"
@@ -597,7 +607,7 @@ links = ["J3"]
 mind = ["Temperature sensors"]
 uses = { "BRD-TIE" = 2, "SEN-NTC" = 2, "PWR-PAD" = 1 }
 tools = ["BLD-EPOXY", "BLD-CLEANER", "BLD-TAPE"]
-still = ["converter*"]
+still = ["converter*", "temperature sensor*"]
 near = ["forearm"]
 label = { "converter board" = "the converter, its board outwards", "wire clamp, forearm, foot" = "the printed wire clamp" }
 [[step]]
@@ -893,6 +903,7 @@ cables = ["J3's CAN reference", ["sensors, upper arm", "fan's plug, upper arm, f
 plugs = ["earth lug, upper arm"]
 way = { "wire clamp, upper arm's shoulder end*" = [0, 40, 0], "earth lug, upper arm" = [0, 40, 0], "temperature sensor*" = [0, 30, 0] }
 see = [0, 1, 0.2]
+still = ["temperature sensor*"]
 links = ["J2"]
 page = "The upper arm's wires"
 uses = { "BRD-TIE" = 2, "SEN-NTC" = 2 }
@@ -1048,6 +1059,8 @@ way = { "fan's plug, shoulder" = [[25, 0, 0], [0, 100, 0]] }
 cables = ["lights, shoulder, to the first", "lights, shoulder, 1 to 2", "lights, shoulder, 2 to 3", "lights, shoulder, 3 to 4", "fan, shoulder"]
 uses = { "BRD-TIE" = 3 }
 see = [0.1, 1, 0.25]
+label = { "fan's plug, shoulder" = "the fan's plug, its half tied to the eye" }
+still = ["fan's plug, shoulder"]
 
 [[step]]
 apart = "body of the upper arm's skin"
@@ -1067,6 +1080,8 @@ way = { "fan's plug, upper arm" = [[0, -18, 0], [0, 0, 15], [0, -95, 0]] }
 cables = ["lights, upper arm, to the first", "lights, upper arm, 1 to 2", "lights, upper arm, 2 to 3", "lights, upper arm, 3 to 4", "fan, upper arm"]
 uses = { "BRD-TIE" = 2 }
 see = [0.1, -1, 0.3]
+label = { "fan's plug, upper arm" = "the fan's plug, its half tied to the eye" }
+still = ["fan's plug, upper arm"]
 
 [[step]]
 apart = "deep shell of the forearm's skin"
@@ -1086,6 +1101,8 @@ way = { "fan's plug, forearm" = [0, 110, 0] }
 cables = ["lights, forearm, to the first", "lights, forearm, 1 to 2", "lights, forearm, 2 to 3", "lights, forearm, 3 to 4", "fan, forearm"]
 uses = { "BRD-TIE" = 5 }
 see = [0.1, 1, 0.35]
+label = { "fan's plug, forearm" = "the fan's plug, its half tied to the eye" }
+still = ["fan's plug, forearm"]
 
 [[step]]
 takes = ["shell of the shoulder's skin"]
@@ -1252,6 +1269,38 @@ screws = ["touch probe's holder, plate to its posts"]
 shows = { "holder of the touch probe, plate" = [[0, 0, 4], [-40, -40, 0]] }
 see = [0.75, -1, 0.55]
 tools = ["BLD-PTFE", "BLD-ADJUSTABLE"]
+
+[[step]]
+apart = "touch probe"
+do = "The touch probe's tool plate and its foot. The probe is a tool of its own: with it the arm measures where the holders and the work stand. A second tool plate is made up as in {step: A tool plate, made up once}, with its balls, its shoulder screws and its earth lug. Its pad board gets no drop of solder, as the probe's own contact takes the place of bridge 'B', and is not glued in yet. Then the foot, the milled square block, onto the plate's front, with the four threads that lie on a circle towards the plate. It goes on in four ways; right is the one with the plain hole beside its edge at the plate's slot. Four M3 x 10 from the plate's back, thread glue on them, the block in the vice between soft jaws"
+adds = ["touch probe, foot"]
+way = { "touch probe, foot" = [60, 0, 0] }
+shows = { "tool plate*" = [0, 0, 0] }
+cables = ["touch probe's earth"]
+uses = { "BRD-TIE" = 1, "BAL-8" = 3 }
+see = [0.75, 1, 0.55]
+tools = ["BLD-CLEANER", "BLD-EPOXY", "BLD-GLUE", "BLD-KEYS", "BLD-TORQUE-DRIVER", "BLD-VICE", "BLD-IRON", "BLD-SOLDER", "BLD-STRIPPER", "BLD-METER"]
+
+[[step]]
+apart = "touch probe"
+do = "First the meter, before anything is soldered. From each of the probe's two wires to its metal body: no connection. From one wire to the other: closed, and open as soon as the stylus is pushed to any side or inwards. A probe that is otherwise is not built in. Then its cable is cut to about 0.15 m. The jacket ends outside the plate's slot; a screen, if there is one, is cut off there, covered, and joined to nothing. The two wires go through the slot and are soldered to the two halves of bridge 'B' on the pad board, either way round, without closing it. The meter again, from the pad for 'tool present' to '-': 2.2 kΩ, and 10 as long as the stylus is pushed. Only now the pad board is glued onto its ledge, over the four screws' heads, as on every tool. The probe's shank goes into the foot's bore until the probe's back lies on the foot, its cable towards the slot. Two M3 x 20 from the side press the shank against the bore's wall, thread glue on them; their heads stay just off the block. A cable tie through the plain hole holds the cable to the foot"
+adds = ["touch probe, body", "touch probe, seal", "touch probe, stylus*", "touch probe, tip", "touch probe, foot, its two screws' heads", "touch probe, wires*", "cable tie, touch probe's cable"]
+way = { "touch probe, body" = [50, 0, 0], "touch probe, seal" = [50, 0, 0], "touch probe, stylus*" = [50, 0, 0], "touch probe, tip" = [50, 0, 0] }
+shows = { "tool plate*" = [0, 0, 0] }
+cables = ["touch probe's contact"]
+bag = ["the touch probe's shank in its foot"]
+uses = { "BRD-TIE" = 1 }
+see = [0.75, 1, 0.55]
+tools = ["BLD-METER", "BLD-STRIPPER", "BLD-IRON", "BLD-SOLDER", "BLD-CLEANER", "BLD-EPOXY"]
+quotes = ["Hardware/boards/pad-board/README.md#putting-it-together"]
+
+[[step]]
+takes = ["touch probe"]
+do = "The touch probe into its holder on the base plate, by hand: laid into the round recess, stylus down, through the opening. There it waits for the arm"
+adds = []
+way = { "touch probe" = [60, 0, 0] }
+aside = ["lock ring", "tool plate*", "pad board*", "gripper*", "gripper, pinion", "cable tie, gripper*"]
+
 [[step]]
 do = "A holder for each tool that waits on the bench, beside the arm. First two Ø9 holes through the bench top for each, for the two holes of the bare foot that are not sunk, which lie on its side away from the arm. For the gripper's holder: {holes: the holder of the gripper}. For the hotend's: {holes: the holder of the hotend}. The first is measured, the foot is the template for the second. Then the holder is put together beside them. Two M8 x 25 up through the foot into its posts, thread glue on them, only finger-tight; the third sunk hole, in the middle between them, is for the camera's mast and stays empty. The plate onto the posts with two more, through the outer two of its four holes, its open side away from the two bench holes of the foot. Set it down on the flat bench top, so that foot and plate line up, and tighten the upper two; then lay it on its side and tighten the lower two: 12 N·m each, the adjustable spanner on the two flats of the post whose screw it is. The four screws are alike, and each head sits down on metal: 17 mm of screw in the post under the plate, 21 over the foot"
 adds = []
@@ -1265,14 +1314,14 @@ mind = ["Places on the bench"]
 [[step]]
 do = "Each holder over its two holes, open side towards the arm, a steel strip under the bench top, two M8 x 50 from above, 12 N·m, no glue yet: the same strip, the same screws and the same second round after the first weeks as under the base plate. Before the arm takes a tool from it, the touch probe has to have measured where the holder stands, and again whenever it has been moved: holes drilled by hand are not true enough for the 1 mm that the arm forgives"
 adds = []
-open = "how the touch probe is built and measures. It is a tool of its own and has no steps yet (docs/todo.md, 'Each tool analysed'). Until it has, tools go on by hand, as the gripper did"
+open = "how the touch probe measures: the arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'). Until it moves this one, tools go on by hand, as the gripper did"
 screws = ["tools' holders to the bench"]
 shows = { "bench strip, holder*" = [0, 0, -60] }
 see = [0.75, -1, 0.55]
 [[step]]
 do = "The first tool, taken by the arm: only this proves that the lock switch stands right. It is asked for after {step: The lock switch is set}, and again whenever the tool flange was off or the switch was touched. First the gripper comes off by hand, the way it went on, and is laid into the recess of its holder, its motor hanging down through the opening. The arm on its brakes, on its page 'I have set the lock switch'; the page asks whether it was set by its gauge and its screw is tight. Then 'Switch on, to take a tool' and 'Take the gripper', the grip held, nobody within 1.2 m, the other hand on the stop button. Right is: 'The gripper is on, and its lock was felt to be shut. The lock switch stands right', in the list 'What happened'. If not, the tool stays in its holder, and the page says why. If the switch stands too far out or too far in, it is set once more by its gauge, as in {step: The lock switch is set}, or the spare one goes in"
 adds = []
-open = "The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'), and the touch probe that measures the holder first has no steps yet"
+open = "The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'), and it is that program which measures the holder first, with the touch probe"
 [[step]]
 do = "Nothing to do on the first arm. The hotend, a tool of its own, comes later, and with it the spool of filament, on a stub at the side of the mast. Its holder is not designed yet"
 adds = ["hotend", "hotend, frame*", "hotend, heat*", "hotend, fan tube", "hotend, cooling fan", "hotend, duct*", "hotend, power board*", "hotend, wires*", "nozzle", "extruder", "extruder, motor", "filament path, tube at the extruder", "filament path, spool holder", "filament path, spool"]

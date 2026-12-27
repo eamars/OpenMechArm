@@ -39,7 +39,7 @@ import fit
 import harness
 import order
 import solids
-from dims import BENCH_TOP, SPRINGS
+from dims import BENCH_TOP, PROBE_SCREWS, PROBE_SHANK, SPRINGS, TOOL_MOTOR, TOOL_PLATE
 from screws import HEAD_HIGH, HOLDERS
 
 sys.path[:0] = [str(solids.CAD / "bought"), str(solids.REPO / "arm"), str(solids.REPO / "tools")]
@@ -49,7 +49,7 @@ import write_steps
 OUT = solids.REPO / "out" / "making" / "manual"
 DOCS = solids.REPO / "docs" / "manual"
 FITTED = harness.FITTED
-OTHER = ("boards", "hotend", "wired camera")        # and with its other tool
+OTHER = [("boards", "touch probe", "wired camera"), ("boards", "hotend", "wired camera")]        # and with each of its other tools
 SIZE = [1920, 1440]                     # as in the OpenTrickler manual
 KEYS = {2.5: 2.0, 3.0: 2.5, 4.0: 3.0, 8.0: 6.0}   # mm, the hex key by the screw's thread
 AWAY = 300.0                            # mm: from so far off a part is brought in
@@ -93,6 +93,9 @@ def screws():
     for name, (holds, group) in gripper()[1].items():
         rods = [r for at, into, long in group for r in ((at, at + long * into, 3.0), (at, at - 3.0 * into, 5.5))]
         out[name] = dict(name=name, part=holds, holds=holds, rods=rods, size="M3", long=group[0][2], into=group[0][1])
+    for name, holds, long, group in probe_screws():
+        rods = [r for at, into in group for r in ((at, at + long * into, 3.0), (at, at - 3.0 * into, 5.5))]
+        out[name] = dict(name=name, part=holds, holds=holds, rods=rods, size="M3", long=long, into=group[0][1])
     for name, places in room.holder_screws().items():
         if name == "camera heads to their posts":                           # drawn when the cameras' page is made again, with its cables
             continue
@@ -102,6 +105,20 @@ def screws():
             whole = name if len(ways) == 1 else f"{name}, {'from above' if into[2] < 0 else 'from below'}"
             out[whole] = dict(name=whole, part=None, holds=None, rods=[r for at in group for r in ((at, at + long * into, 8.0), (at, at - 8.0 * into, 13.0))], size="M8", long=long, into=into)
     return out
+
+
+def tool_face():
+    """Where a tool is drawn: its own zero on the arm, as a matrix of 3 x 4."""
+    from bought import all_frames
+    at, turn = all_frames()["tool face"]
+    return np.column_stack([turn, at])
+
+
+def probe_screws():
+    """The screws of the touch probe as its foot is drawn for them (CAD/probe): (group, the thing they come with, length, [(under the head, the way in)])."""
+    (r, floors), put = TOOL_MOTOR, lambda p, into: (tool_face() @ np.array([*p, 1.0]), tool_face()[:, :3] @ np.array(into, float))
+    return [("the touch probe's foot onto its tool plate", "touch probe, foot", 10, [put([r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), z], [0, 0, 1]) for a, z in floors.items()]),
+            ("the touch probe's shank in its foot", "touch probe, body", 20, [put([-PROBE_SHANK[0] / 2 - 20.0, 0, TOOL_PLATE + z], [1, 0, 0]) for z in PROBE_SCREWS])]
 
 
 @lru_cache
@@ -144,16 +161,21 @@ def things():
     several boxes has the name of the one that shows it. Rooms that are only kept free are not there."""
     import room
     out = {n: [s] for n, s in solids.parts().items()} | {n: joint_model(j) for n, j in solids.joints().items()} | {n: solids.pieces(solids.step(f)) for n, f in order.skin().items()}
-    for s, pieces in [*solids.bought(OTHER), *solids.bought(FITTED)]:
+    for s, pieces in [*(s for tool in OTHER for s in solids.bought(tool)), *solids.bought(FITTED)]:
         if ", room for" in s["name"] or "board" in s and not s.get("shown"):
             continue
         out[s["name"]] = tuple(s["board"]) if "board" in s else pieces
     out |= {f"screws, {n}": [screw(g["rods"][i], g["rods"][i + 1]) for i in range(0, len(g["rods"]), 2)] for n, g in screws().items()}
-    out = {n: s for n, s in out.items() if not n.startswith(("tool plate, lobe", "gripper, body", "gripper, finger", "gripper, spring"))} | gripper()[0] | {"tool plate": [solids.tool_parts()["tool plate"]]}
+    out = {n: s for n, s in out.items() if not n.startswith(("tool plate, lobe", "touch probe, foot, its two screws", "gripper, body", "gripper, finger", "gripper, spring"))} | gripper()[0] | {"tool plate": [solids.tool_parts()["tool plate"]], "touch probe, foot": [solids.placed(solids.tool_parts()["probe foot"], tool_face())]}
     out |= {n: [s] for n, s in room.holders() if "screw" not in n} | {n: [s] for n, s in room.strips()}
     (x, y), d = tomllib.loads((solids.REPO / "arm" / "bought.toml").read_text(encoding="utf-8"))["bench"]["hole"]                      # the arm's wires come up there: the piece of the top round it
     wide = solids.cut(solids.box([x - 35, y - 45, -BENCH_TOP], [-165, y + 45, 0]), solids.cylinder(np.array([x, y, -BENCH_TOP - 1.0]), np.array([x, y, 1.0]), d))
     return out | {"bench top": [solids.box([-165, -165, -BENCH_TOP], [165, 165, 0])], "wide hole through the bench top": [wide]}      # pieces of it
+
+
+def laid_wire(n):
+    """Whether a thing is one of the arm's wires, which a picture shows as they lie. A tool's own are not laid: they are parts of it, drawn as arm/bought.toml has them."""
+    return solids.bought_items.is_wire(n) and not n.startswith(("gripper, ", "hotend, ", "touch probe, "))
 
 
 @lru_cache
@@ -185,14 +207,14 @@ def records():
         put = dict(new)
         if drawn and "see" in step:                                         # its wires are drawn over the picture, in their colours; what a cable ends at stands in its place
             holds = tuple(harness.owner(e["thing"]) for x in drawn for e in x["ends"] if e["now"])
-            put = {n: np.zeros(3) if n.startswith(holds) or order.like(n, step.get("still", [])) or re.fullmatch(r"J\d plug, (?!cap|empty).*", n) else w for n, w in new.items() if not solids.bought_items.is_wire(n)}
+            put = {n: np.zeros(3) if n.startswith(holds) or order.like(n, step.get("still", [])) or re.fullmatch(r"J\d plug, (?!cap|empty).*", n) else w for n, w in new.items() if not laid_wire(n)}
             put |= {n: -screws()[n[8:]]["into"] * (screws()[n[8:]]["long"] + 4.0) for n in put if n.startswith("screws, earth lug")}     # close before its thread, which the lug hides
         old = [n for n in dict.fromkeys(unit) if n not in bare]
-        put, old = ({n: w for n, w in put.items() if not solids.bought_items.is_wire(n)}, [n for n in old if not solids.bought_items.is_wire(n)])
+        put, old = ({n: w for n, w in put.items() if not laid_wire(n)}, [n for n in old if not laid_wire(n)])
         mine = {n for x in drawn for n in x["names"]}                       # its wires as they lie, in their colours, and those of earlier steps in outline, instead of the ways in arm/bought.toml
         wires = [(None, thick, line + off.get(n, 0)) for n in cables if n not in mine for thick, line, _ in harness.shown([n], number)] + [(x["colour"], *w[:2]) for x in drawn for w in x["wires"]]
         cables += [n for x in drawn if x["laid"] and not x["held"] for n in x["names"]]
-        blue = [n for n in (put | shows) if n != "bench top" and (unit or order.like(n, way) or n.startswith("screws"))]           # what a unit begins with comes to nothing
+        blue = [n for n in (put | shows) if n != "bench top" and (n not in shows or shows[n].any()) and (unit or order.like(n, way) or n.startswith("screws"))]           # what a unit begins with comes to nothing
         out.append(dict(number=number, step=step, page=page_, section=section, lines=drawn, links=harness.linked()[number - 1], wires=wires, old=old, new=put | shows, blue=blue,
                         screws=held, adds=now, name=f"{number:02d}-" + "-".join("".join(c if c.isalnum() else " " for c in step["do"].lower()).split()[:5])))
         seen = seen or "see" in step
@@ -407,7 +429,7 @@ def over(picture, p, cam):
     for x, side, tips in marks:                                             # ends that leave the picture as one bundle, or sit in one lug, have one label
         end = x["ends"][side]
         if x.get("held"):                                                   # what was laid before and is only gripped here gets its name where it leaves the picture with others
-            away = (x["title"], side) in off
+            away = (x["title"], side) in off or any(min(q[0], q[1], img.width - q[0], img.height - q[1]) < 2 * RIM for q in tips)       # so near the edge it is one of those that leave
             rim = int(np.argmin([tips[0][0], tips[0][1], img.width - tips[0][0], img.height - tips[0][1]])) if away else None
             held.setdefault((end["state"], side) if end["state"].startswith("through") and not away else ("rim", rim) if away else ("end", x["title"], side), []).append((x, side, tips))
             continue
@@ -1160,7 +1182,7 @@ def legs(way):
 def links():
     """The number of the joint whose output carries a thing, 0 for the bench. A joint's own body hangs on the one before."""
     import travel
-    on = {p["name"]: p["on"] for p in tomllib.loads((solids.CAD / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]} | {s["name"]: s["on"] for f in (OTHER, FITTED) for s, _ in solids.bought(f)}
+    on = {p["name"]: p["on"] for p in tomllib.loads((solids.CAD / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]} | {s["name"]: s["on"] for f in (*OTHER, FITTED) for s, _ in solids.bought(f)}
     return {n: 0 if at == "bench" else int(at[1]) for n, at in on.items()} | travel.LINK | {n: i for i, n in enumerate(solids.joints())}
 
 
@@ -1283,7 +1305,7 @@ def check(only=()):
     known, bad, done, open_ = (*fit.everything()[0], *order.skin()), [], 0, []
     units, drawn, came = {}, set(solids.parts()), set()
     moves = lambda n: solid(n) and ", room for" not in n and not bends(n)
-    fits = {s["name"] for f in (FITTED, OTHER) for s, _ in solids.bought(f)} | drawn | set(solids.joints()) | set(order.skin())
+    fits = {s["name"] for f in (FITTED, *OTHER) for s, _ in solids.bought(f)} | drawn | set(solids.joints()) | set(order.skin())
     for number, step in enumerate(order.steps(), 1):
         unit, look = units.setdefault(step.get("apart", "arm"), []), not only or number in only
         way = step.get("shows", {}) | step.get("way", {})         # what a step only shows comes first, as the gripper's pinion does, before the body over it
