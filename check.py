@@ -33,6 +33,7 @@ CHECKS = [
     ("the cables as they lie: bends, clear of every part, as long as cut", ["Hardware/cables/check.py"]),
     ("our own boards: circuit, copper, room in the arm", ["Hardware/boards/check.py"]),
     ("every processor has the pins its firmware needs", ["Firmware/pins.py"]),
+    ("programs that work side by side take no memory they do not use", ["arm/workers.py"]),
     ("the CAN lines: numbers, sizes, load", ["arm/buses.py"]),
     ("the control board's firmware on simulated joints", ["sim/bus_check.py"]),
     ("the watch: a wrong leader, broken gates, false alarms", ["sim/watch_check.py"]),
@@ -65,8 +66,9 @@ CHECKS = [
     ("printing paths clear the growing print", ["toolpath/check.py"]),
 ]
 
-# One thread for numpy's and scipy's sums. Left alone, each program starts 24 for either, which reserve 1.5 GB of memory and find nothing to do: a check shares its work among programs already
-ENVIRONMENT = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONFAULTHANDLER": "1", "OPENBLAS_NUM_THREADS": "1"}
+# Four threads for the equation solver of the strength sums. Left alone it takes one for every core in each of them, while up to seven checks run side by side, and they wait for each other: the
+# posts take 76 s with four and 145 with all. The verdicts are the same. It saves no memory, 19 GB either way for the posts. A check that is started by hand does not get this setting
+ENVIRONMENT = {**os.environ, "PYTHONIOENCODING": "utf-8", "PYTHONFAULTHANDLER": "1", "MKL_NUM_THREADS": "4"}
 LEFT = []                                                       # (time, GB) while the checks run
 
 
