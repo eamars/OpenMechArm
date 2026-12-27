@@ -23,7 +23,6 @@ import hashlib
 import json
 import math
 import sys
-from concurrent.futures import ProcessPoolExecutor
 
 import mujoco
 import numpy as np
@@ -38,6 +37,7 @@ import solids
 import stamp
 import tool_change
 import tool_mount
+from workers import side_by_side
 
 OUT, AIR = 0.1, 0.25            # mm: metal outside the shapes; air inside them, which is what outlines.py allows in a hollow corner
 FITS = 0.05                     # mm a ball or a pin may stand in the metal or off it, and a screw beside its thread
@@ -193,7 +193,7 @@ def main():
         wrong += not good
         print(f"{'pass' if good else 'FAIL'}  {line}", flush=True)
 
-    with ProcessPoolExecutor(7) as pool:
+    with side_by_side(7) as pool:
         parts, small, heads = pool.map(held_against, PARTS), pool.submit(seats), pool.submit(heads_as_worked_out)
         for name, count, out, at, air, there in parts:
             say(out < OUT and air < AIR, f"the {name}, {count} pieces: metal outside them {out:.2f} mm at most, air inside them {air:.2f}" + (f", at {at}" if out >= OUT else "") + (f", at {there}" if air >= AIR else ""))

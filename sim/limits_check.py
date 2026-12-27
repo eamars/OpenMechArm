@@ -13,7 +13,6 @@ from __future__ import annotations
 import struct
 import sys
 import tempfile
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -24,6 +23,7 @@ from control_board import NEW, Board, build, kinematics, link
 import traced
 from own_boards import turned
 from watch_check import goes_wrong
+from workers import side_by_side
 
 import by_hand  # noqa: E402  (control_board knows where they are)
 import job as jobs  # noqa: E402
@@ -761,7 +761,7 @@ def main() -> int:
     arm_model.meshes.parts()
     for program in build.PROGRAMS:
         build.pc(program)
-    with ProcessPoolExecutor(6) as pool:
+    with side_by_side(6) as pool:
         for lines in pool.map(found, range(len(CHECKS))):
             for good, line in lines:
                 bad += not good

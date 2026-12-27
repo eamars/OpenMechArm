@@ -13,10 +13,13 @@ import contextlib
 import io
 import subprocess
 import sys
-from concurrent.futures import ProcessPoolExecutor, wait
+from concurrent.futures import wait
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent
+sys.path.insert(0, str(REPO / "arm"))
+
+from workers import side_by_side  # noqa: E402
 
 
 def together(lines):
@@ -108,7 +111,7 @@ def say(answers):
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     print(latest(), flush=True)
-    with ProcessPoolExecutor(len(ROWS), max_tasks_per_child=1) as pool:
+    with side_by_side(len(ROWS), max_tasks_per_child=1) as pool:
         answers = {k: pool.submit(asked, k) for k in range(len(ROWS))}
         wait(answers.values(), timeout=SOON)
         now = {k: a for k, a in answers.items() if a.done()}

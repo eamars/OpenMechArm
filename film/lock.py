@@ -119,8 +119,8 @@ def _runs(way, tool):
 
 
 def run():
-    from concurrent.futures import ProcessPoolExecutor
-    with ProcessPoolExecutor(4) as pool:
+    from workers import side_by_side
+    with side_by_side(4) as pool:
         print("\n".join(pool.map(_runs, *zip(*[(way, tool) for tool in (TOOL, FILMED) for way in FILMS]))))
     return 0
 
@@ -780,11 +780,11 @@ def _begins(way_):
 
 def films():
     import subprocess
-    from concurrent.futures import ProcessPoolExecutor
+    from workers import side_by_side
     import imageio_ffmpeg
     parts = told()["parts"]
     spans = {"back": (parts["back, film"], parts["take, film"]), "take": (parts["take, film"], parts["end"])}
-    with ProcessPoolExecutor(10) as pool:
+    with side_by_side(10) as pool:
         for way_, (a, b) in spans.items():
             folder = OUT / "film" / way_
             folder.mkdir(parents=True, exist_ok=True)

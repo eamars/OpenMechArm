@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import sys
 import tempfile
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -19,6 +18,7 @@ import numpy as np
 import holders
 import traced
 from holders import AtHolder, dims, tool_change
+from workers import side_by_side
 
 import change as changes  # noqa: E402  (control_board.py knows the way to Software/)
 import by_hand  # noqa: E402
@@ -1068,7 +1068,7 @@ def found(k):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     chosen, bad = [k for k, c in enumerate(CHECKS) if not sys.argv[1:] or any(w in c.__name__ for w in sys.argv[1:])], 0
-    with ProcessPoolExecutor(6) as pool:
+    with side_by_side(6) as pool:
         for lines in pool.map(found, chosen):
             for good, line in lines:
                 bad += not good

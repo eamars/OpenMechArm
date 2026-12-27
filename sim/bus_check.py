@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import struct
 import sys
-from concurrent.futures import ProcessPoolExecutor
 
 import mujoco
 import numpy as np
@@ -21,6 +20,7 @@ from can_bus import Clock, Frame, Line
 from control_board import WAKES, Board, build, c_int32, firmware, kinematics
 from eyou_joint import PULSES, Bench, Joint
 import traced
+from workers import side_by_side
 
 # C, table 7-5, as printed: what is sent, what comes back. ".." = a figure that hangs on where the joint stands. Two of its answers are printed with a
 # slip (0x6061 read back as 60 60, an enabled PDO confirmed with a 01 too many); they stand here as the rest of the manual has them
@@ -460,7 +460,7 @@ def main() -> int:
     arm_model.meshes.parts()                            # the drawn parts taken in and the firmware built once, or each of the four below would do it
     for program in build.PROGRAMS:
         build.pc(program)
-    with ProcessPoolExecutor(4) as pool:                # they have nothing to do with each other
+    with side_by_side(4) as pool:                # they have nothing to do with each other
         for lines in pool.map(found, range(len(CHECKS))):
             for good, line in lines:
                 bad += not good

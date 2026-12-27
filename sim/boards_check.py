@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import struct
 import sys
-from concurrent.futures import ProcessPoolExecutor
 
 import mujoco
 import numpy as np
@@ -22,6 +21,7 @@ import own_boards
 import traced
 from control_board import Board, build, buses, link
 from watch_check import goes_wrong
+from workers import side_by_side
 
 TEXT = buses.load()
 OWN, NAMES = TEXT["own"], [b["name"] for b in TEXT["board"] if b["kind"] != "tool"]
@@ -557,7 +557,7 @@ def main() -> int:
     arm_model.meshes.parts()
     for program in build.PROGRAMS:
         build.pc(program)
-    with ProcessPoolExecutor(4) as pool:
+    with side_by_side(4) as pool:
         for lines in pool.map(found, range(len(CHECKS))):
             for good, line in lines:
                 bad += not good

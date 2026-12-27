@@ -304,11 +304,11 @@ def _one(name):
 
 
 def run(only=()):
-    from concurrent.futures import ProcessPoolExecutor
+    from workers import side_by_side
     OUT.mkdir(parents=True, exist_ok=True)
     file = OUT / "moments.pkl"
     got = pickle.loads(file.read_bytes()) if only and file.exists() else {}
-    with ProcessPoolExecutor(7) as pool:
+    with side_by_side(7) as pool:
         for name, m in pool.map(_one, only or CASES):
             got[name] = m
             print(f"{name}: ring {m['ring']:.1f}, {'held' if m['locked'] else 'free'}, {m['gap']:.2f} mm between tool and flange, {m.get('most', m['press']):.0f} N. {m['said']}")

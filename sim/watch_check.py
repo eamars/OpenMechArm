@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import struct
 import sys
-from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
@@ -20,6 +19,7 @@ from bus_check import HOME, PULSES, ready, standing, swing, until
 from can_bus import Frame
 import traced
 from control_board import Board, Swing, build
+from workers import side_by_side
 
 ON = 0x0F
 WHEN = (0.9, 1.3, 1.7, 2.2, 2.6, 3.1, 3.7, 4.4)      # s into the swing
@@ -322,7 +322,7 @@ def main() -> int:
         nonlocal bad
         bad += not fine
         print(("pass  " if fine else "FAIL  ") + line, flush=True)
-    with ProcessPoolExecutor(6) as pool:
+    with side_by_side(6) as pool:
         rows = pool.map(run, [(*f, when) for f in FAULTS for when in WHEN], chunksize=4)
         for lines in [pool.submit(check) for check in CHECKS]:
             for fine, line in lines.result():

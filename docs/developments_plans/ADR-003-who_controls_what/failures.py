@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import struct
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -31,6 +30,7 @@ import watch_check  # noqa: E402
 from bus_check import HOME, swing  # noqa: E402
 from control_board import SHUTS, Board, build  # noqa: E402
 from eyou_joint import PULSES  # noqa: E402
+from workers import side_by_side  # noqa: E402
 
 STOPS_IN = 0.05 + 0.1       # s: the time a joint waits for a heartbeat, and half of the 0.2 s in which a joint slows down: how far ahead it has to look
 LOW = 60.0                  # mm above the bench that the middle of the tool face and the wrist keep to
@@ -137,7 +137,7 @@ def main() -> int:
     arm_model.meshes.parts()
     for program in build.PROGRAMS:
         build.pc(program)
-    with ProcessPoolExecutor(6) as pool:
+    with side_by_side(6) as pool:
         cases = [(*f, *w, when) for w in WAYS.values() for f in watch_check.FAULTS for when in watch_check.WHEN]
         found = {r["case"]: r for r in pool.map(run, cases, chunksize=4)}
     for name, w in WAYS.items():

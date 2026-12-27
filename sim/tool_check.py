@@ -11,7 +11,6 @@ from __future__ import annotations
 import struct
 import sys
 import tempfile
-from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
@@ -21,6 +20,7 @@ from bus_check import HOME, PULSES, standing, swing, until
 from can_bus import Frame
 import traced
 from control_board import Board, build, buses, link
+from workers import side_by_side
 
 import job as jobs  # noqa: E402  (control_board.py knows the way to Software/)
 
@@ -530,7 +530,7 @@ def main() -> int:
     arm_model.meshes.parts()
     for program in build.PROGRAMS:
         build.pc(program)
-    with ProcessPoolExecutor(4) as pool:
+    with side_by_side(4) as pool:
         for lines in pool.map(found, range(len(CHECKS))):
             for good, line in lines:
                 bad += not good

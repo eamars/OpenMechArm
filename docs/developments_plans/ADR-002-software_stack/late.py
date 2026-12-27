@@ -17,7 +17,6 @@ import random
 import struct
 import sys
 from collections import deque
-from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from pathlib import Path
 
@@ -31,6 +30,7 @@ from bus_arm import Arm, arm_model, buses  # noqa: E402
 from can_bus import Frame  # noqa: E402
 from control_board import Board, build  # noqa: E402
 from eyou_joint import FORMAT, PULSES, objects  # noqa: E402
+from workers import side_by_side  # noqa: E402
 
 MIDDLE, RADIUS, SPEED = np.array([380.0, 0.0, 250.0]), 50.0, 100.0        # mm, mm, mm/s
 WHEN = 1.5                                                                # s on the path until it happens
@@ -259,7 +259,7 @@ def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     arm_model.meshes.parts()
     build.pc()
-    with ProcessPoolExecutor(4) as pool:
+    with side_by_side(4) as pool:
         found = list(pool.map(run, CASES))
     calm = found[0][2]
     print(f"{'':<52}{'beside its path':<18}{'extra pull':<14}then")

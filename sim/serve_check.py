@@ -14,7 +14,6 @@ import socket
 import sys
 import threading
 import time
-from concurrent.futures import ProcessPoolExecutor
 from http.client import HTTPConnection
 
 import numpy as np
@@ -26,6 +25,7 @@ from bus_check import standing
 from control_board import build
 from limits_check import SHOULDER, arm_model
 import traced
+from workers import side_by_side
 
 import by_hand  # noqa: E402  (control_board knows where they are)
 import serve  # noqa: E402
@@ -318,7 +318,7 @@ def main() -> int:
     arm_model.meshes.parts()
     for program in build.PROGRAMS:
         build.pc(program)
-    with ProcessPoolExecutor(len(chosen)) as pool:
+    with side_by_side(len(chosen)) as pool:
         for lines in pool.map(found, chosen):
             for good, line in lines:
                 bad += not good
