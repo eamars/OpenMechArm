@@ -1260,7 +1260,7 @@ is = "20 AWG"
 name = "touch probe's contact"
 ends = ["touch probe, pad board", "touch probe"]
 wires = [["JP2.1", "contact.1"], ["JP2.2", "contact.2"]]
-is = "2 x 28 AWG Teflon"
+is = "the probe's own cable, two cores, cut to 0.15 m"
 [[cable]]
 name = "touch probe's earth"
 ends = ["touch probe, pad board", "touch probe, earth lug"]
