@@ -77,6 +77,7 @@ It is this short on purpose. What an agent has to know is in the repo, where the
 - **A piece is one part, one page, one board or one check.** Finish it, check it, commit it, send your report to the master as a message, and end your turn.
 - **Ending the turn is not a courtesy.** An hour's turn is an hour in which nobody can stop or redirect you.
 - **What is left stands in `docs/todo.md` before you end a turn,** under your area. Then it survives you, the master and a day on which the allowance runs out.
+- **A change that turns another area's check red lands together with that area's answer.** `main` may be pushed at any moment, so every commit on it may be the public one. When your piece moves something that another area's work lies against, a way beside laid wires, a part that has steps in the order of assembly, tell that area before you commit: it prepares its part on your copy, and the two are committed within minutes of each other. `python behind.py` says whose work a change leaves behind. The manual's pages and pictures may still be behind between pushes, as [`AGENTS.md`](../AGENTS.md) says.
 - **With nothing of your own to do, say so and stop.** Waiting costs nothing. Work made up to stay busy costs the owner.
 - **Say so before a run that takes every core,** or give it a low priority: the whole `check.py`, the strength simulation, `CAD/trials/plant.py`. The others' checks run on the same computer.
 - **Two helpers at most at a time,** the second reader included. Ask a helper you have a follow-up question instead of starting a new one. The same holds for the master.
@@ -197,3 +198,4 @@ The team is paced by the owner's allowance, not by how much work is open. On the
 | One session's heavy run took the whole computer and slowed the others' checks | a heavy run is announced or given a low priority |
 | The master passed figures on that were corrected minutes later | it passes on what is committed and checked |
 | The README said that no check fails, from one area's checks alone | before a push the whole check runs in a clean copy of what goes out (`AGENTS.md`) |
+| Later: twice in one day a shell was changed beside laid wires and the cables' check stood red on `main` until the wires followed, and `main` was pushed in between | a change that turns another area's check red lands together with that area's answer |
