@@ -34,12 +34,20 @@ LEAP = 3.0                              # what a mm through the air costs, from 
 
 
 @lru_cache
+def data(name):
+    """arm/cables.toml or arm/wiring.toml, read once."""
+    import cables
+    import wiring
+    return dict(cables=cables, wiring=wiring)[name].load()
+
+
+@lru_cache
 def harness():
     """Every cable by its name: its ends, pins, signal and colours, and the length to cut, mm (None: not counted anywhere)."""
     import bought
     import cables
     import wiring
-    text, wires, items = cables.load(), wiring.load(), bought.shapes(("boards",))
+    text, wires, items = data("cables"), data("wiring"), bought.shapes(("boards",))
     looks, cut = cables.looks(text, wires, cables.places(text, cables.sorts(text, lambda *_: None))), {}
     for w in wiring.lines(wires, fitted=("boards", "wired camera")):
         those = [c["name"] for c in text["cable"] if c.get("line") == w["name"]]
@@ -109,15 +117,14 @@ def words(names, side):
             goes.setdefault(re.sub(r"\.\d+$", "", w[side]) if thing != "power box" else w[side], {}).setdefault(colour)
     goes = {p: " and ".join(filter(None, colours)) for p, colours in goes.items()}
     if thing == "power box":
-        import cables
-        label = next(x["labels"] for x in cables.load()["socket"] if x["name"] == "power box's terminals")
+        label = next(x["labels"] for x in data("cables")["socket"] if x["name"] == "power box's terminals")
         ends = [(label[int(p.split(".")[1]) - 1], colour) for p, colour in goes.items()]
         return "the power box", ", ".join(f'{colour} on "{what}"' if colour else f'"{what}"' for what, colour in ends)
     if re.fullmatch(r"J\d", thing):
         kind, number = there[0].split()
         return thing, f"its {('first', 'second')[int(number) - 1]} {kind} socket"
     import cables
-    text = cables.load()
+    text = data("cables")
     if there[0] and (board := text["thing"].get(thing, {}).get("board")) and cables.printed(text, board, there[0]):
         marked, name = {p: '"' + " ".join(cables.printed(text, board, p)) + '"' for p in there}, "the " + thing.replace(", ", "'s ")
         if len(there) == 1 and len(goes) == 1 and len(c["wires"]) > 1:
@@ -148,7 +155,7 @@ def bundle():
     """The bundle through the whole arm: ({a drawn wire of it: how far along it begins, mm}, {a link: from where to where along it a wire may leave it or join it there: between the hold behind the
     joint before and the hold in front of the next})."""
     import wiring
-    text, shapes = wiring.load(), outlines()
+    text, shapes = data("wiring"), outlines()
     ways = wiring.runs(list(shapes.values()))
     every = [s for n in wiring.STRETCHES for s in ways.get(n, [])]
     begins, s, last = {}, 0.0, every[0]["points"][0]
@@ -164,7 +171,7 @@ def bundle():
 def _runs(name):
     """The drawn wires that a cable may follow: [(points, link, how far along the bundle it begins, or None beside it, the way it is: ("enters", "J4") or None)]."""
     import wiring
-    text, c, shapes = wiring.load(), harness()[name], outlines()
+    text, c, shapes = data("wiring"), harness()[name], outlines()
     w = next((w for w in text["line"] if w["name"] == c.get("line")), {})
     own = order._order().get("runs", {}).get(name, [])
     own = {own} if isinstance(own, str) else set(own)

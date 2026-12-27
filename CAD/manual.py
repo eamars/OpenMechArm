@@ -293,8 +293,9 @@ def seen(name):
                              [(n, steady(p["new"].get(n, np.zeros(3))), outlines(n)) for n in sorted({*p["old"], *p["new"]})], *([[(c, t, steady(q[::8], .1)) for c, t, q in p["wires"]]] if p["wires"] else []))).encode()).hexdigest()
 
 
-def mark():
-    return hashlib.md5(repr([(p["name"], seen(p["name"])) for p in pictures()]).encode()).hexdigest()
+def mark(steps):
+    """Changes with what the pictures of some steps show."""
+    return hashlib.md5(repr([(p["name"], seen(p["name"])) for p in steps if "see" in p["step"]]).encode()).hexdigest()
 
 
 # ---------------------------------------------------------------- the page
@@ -658,8 +659,7 @@ def colour_key(to):
     """What the colours of the lines mean: one picture, the same wherever cables are drawn."""
     import manual_annotate as ma
     from PIL import Image, ImageDraw
-    import wiring
-    sorts = [(n, s) for n, s in wiring.load()["signal"].items()]
+    sorts = [(n, s) for n, s in harness.data("wiring")["signal"].items()]
     img = Image.new("RGB", (1920, 90 * math.ceil(len(sorts) / 3) + 60), ma.BG)
     d, big, small, edge = ImageDraw.Draw(img), ma.font(32), ma.font(26), (45, 48, 52)
     for i, (n, s) in enumerate(sorts):
@@ -722,7 +722,7 @@ SKUS = {("Micro-Fit 3.0, wire to wire", 4): "PLG-CAMERA", ("ZH 1.5", 4): "PLG-ZH
 def ends():
     """Each wire's two ends as the data has them: {cable: [[(kind, pins, what a person reads there, what it carries, its place)], [...]]}."""
     import cables
-    text = cables.load()
+    text = harness.data("cables")
     there = cables.places(text, cables.sorts(text, lambda *_: None))
     out = {}
     for name, c in harness.harness().items():
@@ -742,7 +742,7 @@ def sleeves():
     """The thin Teflon sleeves a cable wears: {cable: [(joint, mm)]}."""
     import bought
     import wiring
-    text, items, out = wiring.load(), bought.shapes(("boards", "wired camera")), {}
+    text, items, out = harness.data("wiring"), bought.shapes(("boards", "wired camera")), {}
     for w in wiring.lines(text, fitted=("boards", "wired camera")):
         if w.get("kind") == "sleeve":
             whose = {"sleeve over the safety line": "safety line", "wrist USB": "wrist camera's USB", "shoulder cameras'": "shoulder camera's USB"}
@@ -792,8 +792,7 @@ def made():
 
 def recipe(names, number, said, late):
     """How one cable is made: a table of its wires, pin by pin, and the steps."""
-    import wiring
-    all_, lines = harness.harness(), {w["name"]: w for w in wiring.load()["line"]}
+    all_, lines = harness.harness(), {w["name"]: w for w in harness.data("wiring")["line"]}
     c, line = all_[names[0]], lines.get(all_[names[0]].get("line"), {})
     rows = [(all_[n]["colours"][i] or "", a[3], a, b) for n in names for i, (a, b) in enumerate(zip(*ends()[n]))]
     fan = [r for r in rows if r[1] in ("fan", "fan's return") and r[2][0] == "crimped"]       # none is fitted yet
@@ -844,7 +843,7 @@ def recipe(names, number, said, late):
         steps.append(f"Mind: {c['forks']}")
     import bom
     import cables
-    sort = cables.sorts(cables.load(), lambda *_: None)["t-board J1"][2]     # the plug with which CAN C comes in says at which joint the board is
+    sort = cables.sorts(harness.data("cables"), lambda *_: None)["t-board J1"][2]     # the plug with which CAN C comes in says at which joint the board is
     for side, thing in enumerate(c["ends"]):
         if thing.startswith("T board at ") and any(r[2 + side][4][1] == "J1" for r in rows):
             ohm = dict(re.findall(r"(J\d)=(\d+)", re.sub(r"(\d+) at (J\d)", r"\2=\1", next(r["where it goes"] for r in bom.lines() if r["sku"] == "RES-WHICH"))))[thing[-2:]]
@@ -962,7 +961,7 @@ def texts():
     for n, t in order._order()["always"].items():
         out["rules.md"] += [f"## {n}", "", f"{order.words(t)}.", ""]
     whole = next(p for p in reversed(pictures()) if p["page"] == titles[1])
-    out["README.md"] = ["# OpenMechArm assembly manual", "", f"<!-- written by CAD/manual.py from arm/order.toml: change it there. Its pictures are of the model {mark()} -->", "",
+    out["README.md"] = ["# OpenMechArm assembly manual", "", f"<!-- written by CAD/manual.py from arm/order.toml: change it there. Its picture is of the model {mark([whole])} -->", "",
                         f"![The base with its joint]({whole['name']}.png)", "",
                         *([f"**Being redrawn: every step that lays, holds or plugs a wire,** and the page [Cables](cables.md). These are steps {ranges(redrawn())}.", "", f"{order._order()['redrawn']['say']}.", "",
                             *([f"Done: {' and '.join(f'[{t}]({file(t)})' for t in titles if t in done)}.", ""] if (done := order._order()["redrawn"].get("done")) else [])] if redrawn() else []),
@@ -1004,8 +1003,31 @@ def unlisted(said):
 def stale(said):
     """What of docs/manual is not what the data and the drawn arm give now."""
     old = [n for n, t in said.items() if not (DOCS / n).is_file() or (DOCS / n).read_text(encoding="utf-8") != t]
-    old += [n for n in sorted(set(re.findall(r"\]\(([\w-]+\.png)\)", "\n".join(said.values())))) if not (DOCS / n).is_file()]
-    return [f"docs/manual is not that of the arm as it is now ({', '.join(old[:4])}{' ...' if len(old) > 4 else ''}): python CAD/manual.py page"] if old else []
+    old += [n for n, t in said.items() if n not in old and not all((DOCS / k).is_file() for k in re.findall(r"\]\(([\w-]+\.png)\)", t))]
+    old += [f.name for f in sorted(DOCS.glob("*.md")) if f.name not in said]
+    name = lambda n: (said[n] if n in said else (DOCS / n).read_text(encoding="utf-8")).splitlines()[0].lstrip("# ") + ("" if n in said else ", which is no page any more")
+    return [f"docs/manual is not that of the arm as it is now, on the page{'s' * (len(old) > 1)} {', '.join(f'"{name(n)}"' for n in old)}: python CAD/manual.py page"] if old else []
+
+
+def sources():
+    """The fingerprint of every file that the manual is made from, and of the manual itself."""
+    of = [("arm", "*.toml"), ("arm", "*.py"), ("CAD", "**/*.py"), ("CAD", "**/*.toml"), ("CAD", "**/*.json"), ("CAD", "**/*.step"), ("Hardware/boards", "**/*.kicad_pcb"), ("Hardware/boards", "**/*.toml"), ("Hardware/boards", "**/*.step"),
+          ("Hardware/cables", "*.json"), ("Hardware/cables", "*.py"), ("Hardware/vendor/models", "*"), ("tools", "**/*.*"), ("sim", "*.py"), ("sim/apps", "*.py"), ("sim/apps", "*.toml"), ("docs/manual", "*"), (".", "BOM.csv"), *((".", at.partition("#")[0]) for s in order.steps() for at in s.get("quotes", []))]
+    out = hashlib.sha256()
+    for f in sorted({f for folder, name in of for f in (solids.REPO / folder).glob(name) if f.is_file()}):
+        out.update(f"{f.relative_to(solids.REPO).as_posix()} {hashlib.sha256(f.read_bytes()).hexdigest()}\n".encode())
+    return out.hexdigest()
+
+
+def behind():
+    """What of docs/manual does not belong to the arm and the parts list as they are now, in words; nothing if all does. It takes two minutes; asked again with no file changed since, two seconds."""
+    known, now = OUT / "behind.json", sources()
+    if not known.is_file() or (last := json.loads(known.read_text(encoding="utf-8")))["of"] != now:
+        said = texts()
+        last = dict(of=now, said=stale(said) + unlisted(said))
+        OUT.mkdir(parents=True, exist_ok=True)
+        known.write_text(json.dumps(last), encoding="utf-8")
+    return last["said"]
 
 
 FRONT = ["In the pictures, blue is what a step adds, drawn apart along the way it goes in. What is there already is drawn in outline only.",
@@ -1059,7 +1081,7 @@ def chapter(title, steps):
     parts = {sku: n * STACKED.get(sku, 1) for sku, n in parts.items() if n}
     uses.update({k: n for k, n in parts.items() if k.startswith("PLG")})
     made = {k: n for k, n in parts.items() if k not in printed and k not in uses}
-    out = [f"# {title}", "", "[All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)", ""]
+    out = [f"# {title}", "", f"<!-- written by CAD/manual.py from arm/order.toml: change it there. Its pictures are of the model {mark(steps)} -->", "", "[All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)", ""]
     if printed:
         out += ["## What to print", "", *table(["Part", "Quantity", "How"], [(line(k), printed[k], list_[k]["note"]) for k in printed])]
     alike = Counter()
@@ -1361,8 +1383,7 @@ def check(only=()):
 
 
 def current():
-    said = texts()
-    return verdict(stale(said) + unlisted(said))
+    return verdict(behind())
 
 
 def verdict(bad):
