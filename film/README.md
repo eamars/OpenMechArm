@@ -29,7 +29,7 @@ The eye outside stands in the same place in all four. Where the arm stands uprig
 
 ## The arm's zeros
 
-A film for [`zeroing.md`](../docs/zeroing.md), 106 seconds: a new control board asks for all six zero pins; the power goes while the arm moves; a joint that wakes elsewhere than it stood is doubted, until its pin has been in. The simulator runs it with the control board's own program and the steps of the arm's page. [`zeroing_film.py`](zeroing_film.py) makes it in eleven pieces, each with its title, without the skin and without the things on the bench. The pin is pink so that it is seen; a real one is bare steel.
+A film for [`zeroing.md`](../docs/zeroing.md), 109 seconds: a new control board asks for all six zero pins; the power goes while the arm moves; a joint that wakes elsewhere than it stood is doubted, until its pin has been in. The simulator runs it with the control board's own program and the steps of the arm's page. [`zeroing_film.py`](zeroing_film.py) makes it in twelve pieces, each with its title, without the skin and without the things on the bench. The pin is pink so that it is seen; a real one is bare steel.
 
 1. `python film/zeroing_film.py run`. `try` then draws a sheet of coarse pictures without Fusion, to see whether both eyes stand well.
 2. `python film/zeroing_film.py things`, then `python film/zeroing_film.py scene`.

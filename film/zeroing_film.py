@@ -35,13 +35,13 @@ ORDER = {"J2": "the shoulder", "J1": "the base", "J3": "the elbow", "J4": "the f
 WORDS = {"J2": "The control board is new and asks for all six pins. By 5\u00b0 at a time to the joint's own 0, then the brakes, then the pin",
          "J1": "From below, through the base's top plate", "J3": "The arm lies stretched out level", "J4": "From the front, with the wrist turned aside",
          "J5": "From the arm's left, below J6", "J6": "From the front, through the flange. After it the arm is switched on as usual"}
-PIECES = {f"1 {j}": (f"{k}. {part[0].upper()}{part[1:]}, {j}", f"{WORDS[j]}. Moves {FAST} times as fast") for k, (j, part) in enumerate(ORDER.items(), 1)} | {
+PIECES = {"0 the start": ("How the arm's zeros are taken, and how it keeps them", "In the simulator. Nothing here was tried on a real joint yet. The arm is bare, as this comes before its printed skin goes on")} | {f"1 {j}": (f"{k}. {part[0].upper()}{part[1:]}, {j}", f"{WORDS[j]}. Moves {FAST} times as fast") for k, (j, part) in enumerate(ORDER.items(), 1)} | {
     "2 the arm moves": ("The arm is on its way", "In a moment its power goes"),
     "2 the power goes": ("The power goes", "The brakes bite after about 0.15 s. Until then the joints run on"),
     "2 power back": ("Power back: every joint says where it stands now", "Nothing has to be zeroed, and no stop is looked for. The arm goes on"),
     "3 another joint": ("The wrist has got another joint, with the power off", "The control board remembers where the old one stood. This one wakes elsewhere, so it is in doubt"),
     "3 its pin": ("Its pin settles it", f"No job runs until it has been in. Then the arm goes on. Moves {FAST} times as fast")}
-EYES = {"1 J1": (120, -12, 1500, (0.12, 0, 0.24)), "1 J2": (-62, -14, 1750, (0.16, 0, 0.36)), "1 J3": (-62, -14, 1750, (0.25, 0, 0.26)), "1 J6": (62, -12, 1600, (0.30, 0, 0.16)),
+EYES = {"0 the start": (-62, -14, 1750, (0.16, 0, 0.36)), "1 J1": (120, -12, 1500, (0.12, 0, 0.24)), "1 J2": (-62, -14, 1750, (0.16, 0, 0.36)), "1 J3": (-62, -14, 1750, (0.25, 0, 0.26)), "1 J6": (62, -12, 1600, (0.30, 0, 0.16)),
         **dict.fromkeys(("1 J4", "1 J5"), (-62, -14, 1600, (0.30, 0, 0.16)))}       # azimuth, elevation, mm away, what it looks at, m
 EYE = (-62, -14, 1750, (0.08, 0, 0.42))
 NEAR = {"J1": (-60, 10, 420), "J2": (-115, -24, 430), "J3": (-150, -14, 430), "J4": (140, -18, 330), "J5": (-78, 28, 330), "J6": (215, 12, 330)}      # more from the pin's side than on the page
@@ -55,7 +55,7 @@ def side(joint):
 
 
 def joint_of(piece):
-    return piece[2:] if piece[0] == "1" else "J5"
+    return piece[2:] if piece[0] == "1" else "J5"      # "0 the start" has no pin
 
 
 def deep(m, d, joint):
@@ -176,6 +176,7 @@ def run():
     arm.clock.run(1.0)
     if no:
         raise SystemExit(no)
+    rows += [("0 the start", *next(r for r in rows if r[0] == "1 J2")[1:])] * (4 * FPS)
     for piece in PIECES:
         its = [r for r in rows if r[0] == piece]
         (FILM / piece).mkdir(parents=True, exist_ok=True)
@@ -209,7 +210,7 @@ def close(piece):
 
 
 def seen(piece):
-    return {"outside": EYES.get(piece, EYE)} | ({} if piece[0] == "2" else {"at its zero pin": close(piece)})
+    return {"outside": EYES.get(piece, EYE)} | ({} if piece[0] in "02" else {"at its zero pin": close(piece)})
 
 
 def corner(piece):

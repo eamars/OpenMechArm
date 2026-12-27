@@ -15,7 +15,7 @@ For whoever sets the arm up or has to find a joint's zero again. The first half 
 
 **Words used here:** *left, right, front* are the arm's own, as if one sat on it and looked forward. The *grip* is the handle on a cable that has to be held in its middle position for the arm to have power; let go or squeezed hard, it cuts it. *Reset* is the lamp button on the power box that gives the arm its power again. *The page* is the arm's own web page, opened on a laptop or tablet. *The travel* of a joint is all it may turn, from one limit to the other.
 
-As a film: `out/film/the-arms-zeros.mp4`, 106 seconds: all six pins on the finished arm, a power cut, and a joint in doubt. [`film/`](../film/README.md) says how it is made.
+As a film: `out/film/the-arms-zeros.mp4`, 109 seconds: all six pins on the finished arm, a power cut, and a joint in doubt. [`film/`](../film/README.md) says how it is made.
 
 ## Setting the zeros for the first time
 
@@ -42,7 +42,7 @@ What is done each time is in the manual's rules, ["At its zero"](manual/rules.md
 
 **Two people.** One is at the page, holds the grip and presses. The other has the pin. **Nobody is within 1.2 m while the arm moves**, and it goes on by up to 20° when the grip is let go in a move.
 
-**When the arm wears its skin,** one piece of it comes off first ([`skin.md`](skin.md)): for J1 the base's small cover, for J2 the upper arm's cap, for J3 its drum, for J4 the shell of the wrist's second half. For J5 and J6 none.
+**When the arm wears its skin,** one piece of it comes off first ([`skin.md`](skin.md)): for J1 the base's small cover, which only comes off with J1 turned to -135°, so before J1 goes to its 0; for J2 the upper arm's cap, for J3 its drum, for J4 the shell of the wrist's second half. For J5 and J6 none.
 
 **A new control board asks for all six pins.** It has never seen them, and lets no job run before.
 
@@ -106,7 +106,7 @@ If the page says that a zero is in doubt, see the next table. It names the joint
 | The page says | What has happened | What to do |
 |---|---|---|
 | "What the shoulder says of its angle and what the arm feels of gravity do not agree", or the elbow | its zero is wrong, the link has slipped on the joint, or one of the two boards is loose | power off, and look whether both boards sit firmly. For the shoulder: the one behind its joint and the one on the upper arm at the elbow. For the elbow: that one and the one on the forearm. Then the pin of that joint |
-| "… does not stand where it stood when the power went" | another joint is in its place, it has lost our zero, or somebody turned it without power | if somebody only turned it, its zero is still right, but the arm cannot know that. The pin of that joint |
+| "… does not stand where it stood when the power went" | another joint is in its place, it has lost our zero, or it was turned while the arm had no power. No hand does that by the way: the joints have no lever that opens a brake. It takes the maker's program, or a push so hard that the brake slips | if it was only turned, its zero is still right, but the arm cannot know that. The pin of that joint |
 | "… was found past its travel" | the joint was driven or pushed beyond its limit, and may have been turned in its seat there | with the power off, look at the screws of that joint and at the wires through it. Then its pin |
 | "The zero of … is not known to the arm" | a new control board, or taking the zero was cut short | the pin of each joint it names |
 | "The arm does not feel which way is down" | a board on the arm or its wire does not answer | mend that first; no pin helps |
@@ -122,7 +122,7 @@ The arm loses its 48 V at every emergency stop and whenever the grip is let go. 
 | **While the arm stands on its brakes** | nothing moves | a start like every other |
 | **While it is switched on or moves** | the brakes bite after about 0.15 s. Until then a joint goes on with its speed, and shoulder and elbow fall a little: in the simulator, without any friction, at their top speeds and with 2 kg in hand, 8° at J1, 12° at J5, 15° at J2 and J3, 20° at J4 and J6 | look whether the arm touches anything, then a start like every other. If it leans on something, that does not matter for the start: it stays where it is, and is turned away from there on its page, by small steps. If it holds somebody fast: [`safety.md`](safety.md), the first rule. The joints say where they stand **now**, so the way they went on is known. If the arm stopped in a tool's holder, the page offers "Lead the arm out": it goes back the way it came |
 | **While a joint takes its zero** | the joint has its old zero again, or the new one | **take the pin out first.** The arm trusts neither, and asks for the pin again |
-| **The control board loses its power too** (it hangs on the computer's supply, behind the UPS) | it still remembers which joints were in doubt | a start like every other |
+| **The control board loses its power too** (it hangs on the computer's supply, behind the UPS) | it still remembers which joints were in doubt. If it happened in the middle of a move, it does not know where the joints stood | a start like every other, but first look at J4 and J6 on the page. If one of them shows 165° or more, to either side, it may have gone past its limit and say so from the other side. Then look at [the ring on its earth wire](manual/rules.md#the-ring-on-the-earth-wire) before you switch on. If the stripe is more than a quarter turn away, do not turn that joint: its wires come off on one side first |
 
 **Nobody has to turn the arm to any place after a power cut.**
 
@@ -176,7 +176,8 @@ A joint's sensor sits in the joint. Nothing in it tells that its zero is not our
 | **When it is compared** | when a joint has woken and says where it stands for the first time. Of the turns that could be meant the one nearest to its last place is taken |
 | **How far beside it may be** | 1° if the joint was on its brake when it last spoke: in the simulator it moves less than 0.1° then. If it was driven, 8° and the way of 0.15 s at its last speed: that covers every power cut tried in the simulator, at all six top speeds |
 | **When it is further** | the joint's zero is in doubt, and stays so without power, until its pin has been in |
-| **When nothing is written down** | nothing is compared |
+| **When nothing is written down** | nothing is compared: with a new control board, and after its own power went in the middle of a move. The first asks for all six pins. For the second there is one thing to look at, above in "When the power goes" |
+| **How often it is written** | up to three times each time the arm is switched on and off again. With 100 stops a day that is 300 a day, 52 bytes each. Chips of this kind stand about 100,000 erasures of each part; 16 records go into a part before it is erased. So one part alone would last 14 years, and the program is to use several in turn. Which chip the module has is not known yet, and the program that writes it on the real board is not written |
 | **When it is thrown away for one joint** | when that joint takes a new zero, or somebody asks for its pin |
 
 **What it does not see:** a link that slipped on its joint, as the sensor inside says the same as before. For J2 and J3 gravity tells that, for the others nothing yet.
@@ -185,7 +186,7 @@ A joint's sensor sits in the joint. Nothing in it tells that its zero is not our
 
 ### The touch probe looks at the base plate
 
-At the day's first start and after a knock it touches a few faces of the base plate whose place is known. It is the only way that sees a slip of a millimetre, at all joints together. It waits for the probe to be chosen.
+At the day's first start and after a knock it touches a few faces of the base plate whose place is known. It is the only way that sees a slip of a millimetre, at all joints together. It is also asked for after a joint's pin has been in, and after anything of the table "When something was off the arm". It costs about two minutes each time: in the simulator the arm takes 25 s to fetch the probe, 13 s for each touch with its way, and 25 s to put it back. It waits for the probe to be chosen.
 
 ### What stays open even then
 
@@ -196,7 +197,7 @@ A link that slips a little on J1, J4, J5 or J6 is seen by nothing until the prob
 - **A battery or a held-up supply for a count of turns:** there is no count to lose. And 48 V held up behind the emergency stop would drive the arm on after it.
 - **Looking for the stops at every start:** J4 and J6 have none, and the rubber on the others gives by about a degree.
 - **Cameras and marks:** later, once the cameras are chosen.
-- **A metal stop at J4 and J6:** more metal on a forearm that has 0.1 kg to spare, against something that one step at assembly prevents.
+- **A metal stop at J4 and J6:** more metal on a forearm that has 0.1 kg to spare, against something that one step at assembly prevents. J4 has free threads on both sides that could perhaps take one later; for J6 the tool flange would need new ones.
 
 ## What only a joint on the bench can tell
 
