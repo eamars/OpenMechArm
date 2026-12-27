@@ -810,7 +810,7 @@ def again(seed):
         like = lambda way: abs(w.get("thick", 0) - s["d"]) < .01 and len(w.get("drawn", ())) == len(way) and np.abs(np.array(w["drawn"]) - way).max() < .15
         if not (same := like(s["drawn"])) and like(s["bare"]): w["way"], same = np.array(bowed_all(curve(w["way"])[0], s["bows"])), True        # nothing new but its bows: they go into the wire as it lies
         if same: q = np.array(w["way"]) if len(w["way"]) == len(q) else respaced(w["way"], len(q))
-        if same and missed(s, y): same = False          # one that goes past its hold does not find into it by being nudged
+        if same and missed(s, curve(w["way"])[0]): same = False          # one that goes past its hold does not find into it by being nudged
         long = np.linalg.norm(np.diff(q, axis=0), axis=1).sum()
         if not same:            # what it had been given for its bends it gets again
             long = 1.03 * long + s["more"]
