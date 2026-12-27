@@ -88,6 +88,8 @@ def main() -> int:
             code, text, seconds = jobs[name].result()
             failed += code != 0
             print(f"{'pass' if code == 0 else 'FAIL':<6}{name:<44}{seconds:4.0f} s   python {' '.join(command)}", flush=True)
+            if code != 0 and not text.strip():
+                print(f"        it ended with exit code {code} and wrote nothing: it was ended from outside or died below Python", flush=True)
             if "-v" in sys.argv[1:]:
                 print(text)
             elif code != 0:
