@@ -4,7 +4,8 @@ Run:  python CAD/assembly/write_model.py        a few seconds. Writes out/model/
 
       python CAD/assembly/write_model.py behind      what the owner's model in Fusion lacks, told without Fusion, in ten seconds
 
-One file for the metal of each section and one for its skin; the tool plate by itself, as it is on the arm only with a tool; and a tool's holder, which has a design of its own.
+One file for the metal of each section and one for its skin; the tool plate by itself, as it is on the arm only with a tool; the touch probe where it waits in its holder on the
+base plate; and a tool's holder, which has a design of its own.
 What the parts are and where they stand: arm/arm.toml, CAD/skin/pieces.toml, CAD/room.py. A file that came out as it was is left alone.
 looks.json has each file's mark and how each part in it is painted.
 """
@@ -17,9 +18,13 @@ import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path[:0] = [str(HERE.parent / p) for p in ("bought", "skin")] + [str(HERE.parent)]
+sys.path[:0] = [str(HERE.parent / p) for p in ("bought", "skin", "trials")] + [str(HERE.parent)]
 from OCP.Message import Message  # noqa: E402
 
+import numpy as np  # noqa: E402
+from OCP.BRepPrimAPI import BRepPrimAPI_MakeSphere  # noqa: E402
+
+import outside  # noqa: E402
 import write_steps  # noqa: E402
 import room  # noqa: E402
 import solids  # noqa: E402
@@ -32,6 +37,17 @@ HOLDER = "tool holder"              # the design of its own
 SECTIONS = {on: section for section, ons in write_steps.ALWAYS.items() for on in ons}
 
 
+def touch_probe():
+    """The touch probe on its tool plate, as it waits in its holder: [(part, its solid, how it is painted)]."""
+    waits, home, drawn = tool_change.waiting(tool_change.TOOLS.index("touch probe")), np.eye(4), solids.tool_parts()
+    home[:3, 3], home[:3, :3] = solids.bought_items.all_frames()["tool face"]
+    itself, (middle, ball) = outside.of.probe()
+    heads = [solids.cylinder(a, [a[0] - 3.0, *a[1:]], 5.5) for a in outside.of.shank_screws()]
+    return [("touch probe, tool plate", solids.placed(drawn["tool plate"], waits @ np.linalg.inv(home)), METAL)] + [(f"touch probe{n}", solids.placed(s, waits), look) for n, s, look in (
+        (", foot", drawn["probe foot"], METAL), ("", itself.shape(), "Black"), (", ball", BRepPrimAPI_MakeSphere(solids.pnt(middle), ball / 2).Shape(), METAL),
+        *((f", screw {i}", h, SCREW) for i, h in enumerate(heads, 1)))]
+
+
 def files():
     """file -> [(part, its solid, how it is painted)]."""
     out = {}
@@ -41,6 +57,7 @@ def files():
     out[f"metal, {SECTIONS['bench']}"] += [(name, shape, SCREW if ", screw" in name else METAL) for name, shape in room.holders() if name.startswith("holder of the touch probe")]
     for p in tomllib.loads((solids.CAD / "skin" / "pieces.toml").read_text(encoding="utf-8"))["piece"]:
         out.setdefault(f"skin, {SECTIONS[p['on']]}", []).append((p["name"], solids.step(solids.CAD / f"{p['step']}.step"), p["colour"].capitalize()))
+    out["tool, touch probe in its holder"] = touch_probe()
     drawn = solids.tool_parts()
     out["metal, tool plate"] = [("tool plate", drawn["tool plate"], METAL)]
     made, posts, top = tool_change.holder_parts(next(iter(tool_change.HOLDERS["at"])))
