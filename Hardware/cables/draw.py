@@ -13,6 +13,7 @@ BORES = [((j["face"] + j["rear"]) / 2, j["axis"]) for j in lay.solids.joints().v
 
 
 MOST = 24                               # wires in one file: Fusion takes about 11 s for each, and no call to it may take more than five minutes
+IN_SKIN = ("lights, ", "temperature sensor", "fan, ")      # cables that lie in the printed skin: files of their own, as they come off with it and come into the model with it
 EVERY = (25.0, 15.0)                    # one circle of a wire after so many degrees of bend, or so many mm
 
 
@@ -111,7 +112,9 @@ def files():
         for w in c["wires"]:
             for k, line in cut(lay.curve(w["way"])[0][::2]): by[begins(first[n]) if k is None else k].setdefault(n, []).append((n, w["thick"], line))
     out = {}
-    for (name, _), cables in zip(SECTIONS, by.values()):
+    in_skin = lambda n: n.startswith(IN_SKIN); sorts = [(name, {n: w for n, w in by[k].items() if not in_skin(n)}) for k, (name, _) in enumerate(SECTIONS)] + [(f"{name}-skin", {n: w for n, w in by[k].items() if in_skin(n)}) for k, (name, _) in enumerate(SECTIONS)]
+    for name, cables in sorts:
+        if not cables: continue
         every = sum(map(len, cables.values())); each = every / math.ceil(every / MOST); before = 0
         for mine in cables.values():
             part = int((before + len(mine) / 2) // each); out.setdefault(name + "-more" * bool(part) + f"-{part}" * (part > 1), []).extend(mine); before += len(mine)

@@ -343,6 +343,14 @@ def _sources():
     return s.hexdigest()
 
 
+def _put(new, to):
+    """In the old one's place; another program may be reading that just now."""
+    for k in range(50):
+        try: os.replace(new, to); return
+        except PermissionError: time.sleep(.2)
+    os.replace(new, to)
+
+
 def field():
     """Measures the parts round the drawn ways, a minute and a half. Not again while no file has changed that they come from."""
     from concurrent.futures import ProcessPoolExecutor
@@ -355,12 +363,12 @@ def field():
         for rows in pool.map(_one, [(k, 20) for k in range(20)]):
             for name, g, d in rows:
                 names.append(name); k = tuple(g.T); less = d < f[k]; k = tuple(q[less] for q in k); f[k] = d[less]; who[k] = len(names) - 1
-    FIELD.parent.mkdir(parents=True, exist_ok=True); new = FIELD.with_suffix(".new.npz"); np.savez(new, low=low, f=f.astype(np.float16), who=who, names=np.array(names), mark=mark); os.replace(new, FIELD); air.cache_clear(); return f.shape
+    FIELD.parent.mkdir(parents=True, exist_ok=True); new = FIELD.with_suffix(f".{os.getpid()}.npz"); np.savez(new, low=low, f=f.astype(np.float16), who=who, names=np.array(names), mark=mark); _put(new, FIELD); air.cache_clear(); return f.shape
 
 
 class Room:
     def __init__(self):
-        z = np.load(FIELD); self.low, self.f, self.who, self.names = z["low"], z["f"].astype(np.float32), z["who"], z["names"]
+        with np.load(FIELD) as z: self.low, self.f, self.who, self.names = z["low"], z["f"].astype(np.float32), z["who"], z["names"]
     def __call__(self, x):
         """How far each point is from the nearest part, and which way is out."""
         q = np.clip((x - self.low) / GRID, 0, np.array(self.f.shape) - 1.001); i = q.astype(int); u, v, w = (q - i).T; i, j, k = i.T; f = self.f
