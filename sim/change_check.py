@@ -31,7 +31,7 @@ from tool_change import MOVE, TIP, TOOLS, Motion  # noqa: E402
 
 LAG = [j["speed_limit"] * holders.buses.load()["joint"]["behind"] for j in holders.buses.joints()]         # degrees a joint may be behind before it calls a fault
 # N on a holder, everything together as a mean over 20 ms, and at its studs, by the ring, as it comes: CAD/loads.py holds the holder's plate, posts and studs against these two
-MOST, AT_STUDS = loads.PRESSES, 2 * tool_mount.lock_ring.pushed(tool_mount.hardest())
+MOST, AT_STUDS = loads.PRESSES, loads.STUDS
 LED = [("hotend", False, "going down onto the hotend", 1.0), ("hotend", False, "going down onto the hotend", 2.4), ("hotend", False, "shutting the hotend's lock ring", 0.6),
        ("hotend", False, "shutting the hotend's lock ring", 1.55), ("hotend", False, "shutting the hotend's lock ring", 2.05), ("hotend", False, "shutting the hotend's lock ring", 2.75), ("gripper", False, "taking the gripper out of its holder", 0.8),
        ("hotend", True, "putting the hotend into its holder", 1.2), ("hotend", True, "opening the hotend's lock ring", 0.4), ("touch probe", True, "opening the touch probe's lock ring", 1.95), ("hotend", True, "opening the hotend's lock ring", 2.25),
@@ -766,7 +766,8 @@ def asked_by_hand(there, hand=None):
 
 
 def power_dies(*cases):
-    """The 48 V are gone from one moment to the next, as when the supply dies: nothing brakes, and the arm sinks until its brakes hold."""
+    """The 48 V are gone from one moment to the next, as when the supply dies: nothing brakes, and the arm sinks until its brakes hold. Led out afterwards it leaves the tool in its holder,
+    or, where its ring does not open to its end, brings it along with the ring felt shut."""
     for on, says, after in cases:
         there = ready("hotend", on=on)
         its, seen, since = changes.Change(there.board.link, None if on else "hotend"), Seen(there), None
@@ -784,8 +785,9 @@ def power_dies(*cases):
         there.arm.clock.run(2.5)
         asks = asked_by_hand(there)
         went = asks("set up") or asks("switch on") or asks("lead out")
-        say(not went and stays and not fell(there) and not there.locked and press < MOST and seen.studs < AT_STUDS,
-            f"the 48 V die {after} s into {says} (its ring at {-ring:.0f} of 30 degrees): the arm comes to stand {abs(sank):.0f} mm {'lower' if sank > 0 else 'higher'} and presses with {press:.0f} N at most, the ring stays where it is; led out without it{'; ' + went if went else ''}")
+        well = seated(there) and at_rest(there) and there.board.link.locked == "hotend" if there.locked else left_there(there)
+        say(not went and stays and well and press < MOST and seen.studs < AT_STUDS,
+            f"the 48 V die {after} s into {says} (its ring at {-ring:.0f} of 30 degrees): the arm comes to stand {abs(sank):.0f} mm {'lower' if sank > 0 else 'higher'} and presses with {press:.0f} N at most, the ring stays where it is; led out {'with it, its ring felt shut' if there.locked else 'without it'}{'; ' + went if went else ''}")
 
 
 def power_dies_taking():
