@@ -66,7 +66,8 @@ The pages are written by [`CAD/sheet.py`](../../CAD/sheet.py) from the drawn par
 | <img src="gripper-body-on-the-bed.png" alt="on the bed" width="140"> | [Gripper body](gripper-body.md) | on the gripper motor's front | 46 mm | none | passes, with notes |
 | <img src="gripper-pinion-on-the-bed.png" alt="on the bed" width="140"> | [Gripper pinion](gripper-pinion.md) | on the gripper motor's output | 9.6 mm | none | passes, with notes |
 | <img src="gripper-jaw-on-the-bed.png" alt="on the bed" width="140"> | [Gripper jaw](gripper-jaw.md) | one on each carriage | 38 mm | 333 mm² | passes, with notes |
-| <img src="hotend-wedge-on-the-bed.png" alt="on the bed" width="140"> | [Hotend wedge](hotend-wedge.md) | on the hotend's tool plate, four M3 x 10 through the plate's back into lock nuts | 31 mm | none | passes |
+| <img src="hotend-wedge-on-the-bed.png" alt="on the bed" width="140"> | [Hotend wedge](hotend-wedge.md) | on the hotend's tool plate, four M3 x 10 through the plate's back into lock nuts | 33.8 mm | none | passes |
+| <img src="Orbiter-plate-on-the-bed.png" alt="on the bed" width="140"> | [Orbiter plate](Orbiter-plate.md) | on the hotend's wedge, four M3 x 10 into its inserts | 9.4 mm | none | passes |
 
 ## The printed skin
 

@@ -15,19 +15,17 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 | Place | on the hotend's tool plate, four M3 x 10 through the plate's back into lock nuts |
 | Pieces | none yet: later |
 | Material | ABS |
-| Size | 52 x 50 x 31 mm |
-| Height | 31 mm, 155 layers of 0.2 mm |
+| Size | 58.8 x 53.5 x 33.8 mm |
+| Height | 33.76 mm, 169 layers of 0.2 mm |
 | On the bed | 23.7 cm² |
-| Weighs | about 38 g, without support |
+| Weighs | about 41 g, without support |
 | Profile | 4 walls, 5 layers above and below, 40 % grid |
 
 ## How it lies, and what needs support
 
-Printed standing on its foot, no support. Four lock nuts M3 (DIN 985) drop into their pockets from the slope, and four threaded inserts take the screws of the printhead's plate; four more places for inserts stay empty until a head needs them. Not needed for the first arm.
+Printed standing on its foot, no support. Four lock nuts M3 (DIN 985) drop into their pockets from the slope, and four threaded inserts in the slope take the screws of the printhead's plate; four more places for inserts stay empty until a head needs them. Not needed for the first arm.
 
 Measured: nothing larger than 5 mm² hangs over the bed, so it needs no support.
-
-The printer bridges 53 mm² in 4 places, at most 4 mm from side to side.
 
 ## What the checker says
 

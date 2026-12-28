@@ -12,7 +12,7 @@ A recommendation, tried in a simulated cut. How it is cut is the shop's choice. 
 | --- | --- |
 | Place | in the tool flange, under one M3 x 10; the switch hangs under it by two M2 x 6 |
 | Pieces | 1 |
-| Material | 6061-T651, as machined |
+| Material | 6061-T6, as machined |
 | Block | 85 x 35 x 1.5 mm, 12 g |
 | Finished | 25.4 x 15.8 x 1.5 mm, 0.8 g |
 | Process | 3-axis mill, one clamping. The arrows show where the tool comes from |

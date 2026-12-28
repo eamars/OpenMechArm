@@ -11,6 +11,18 @@
   ],
   "of": "4abe169c5d3d7b5c2e7f5e8a8fce861f"
  },
+ "Orbiter-plate": {
+  "name": "Orbiter plate",
+  "row": [
+   "<img src=\"Orbiter-plate-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Orbiter plate](Orbiter-plate.md)",
+   "on the hotend's wedge, four M3 x 10 into its inserts",
+   "9.4 mm",
+   "none",
+   "passes"
+  ],
+  "of": "b28b428b420de92388dbe2dcd8fa0e46"
+ },
  "T-board-carrier-elbow": {
   "name": "T board carrier elbow",
   "row": [
@@ -290,11 +302,11 @@
    "<img src=\"hotend-wedge-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Hotend wedge](hotend-wedge.md)",
    "on the hotend's tool plate, four M3 x 10 through the plate's back into lock nuts",
-   "31 mm",
+   "33.8 mm",
    "none",
    "passes"
   ],
-  "of": "dc9db26b40050df94d3a0013e3cb5024"
+  "of": "369fdf05984d4c2148f17694a5ab863b"
  },
  "lock-ring": {
   "name": "lock ring",
@@ -617,7 +629,7 @@
    "1",
    "6 min"
   ],
-  "of": "5ba0837634c16a5546c73d2c91417dd1"
+  "of": "481f11b4413cd155e7f2d3f3a7e6e82d"
  },
  "thick-centring-plug": {
   "name": "thick centring plug",

@@ -120,6 +120,10 @@ up = "-x"
 name = "hotend wedge"
 up = "+z"
 
+[Orbiter-plate]
+name = "Orbiter plate"
+up = "+z"
+
 # The skin's pieces, in the arm's own frame. Which way each lies: docs/skin.md, "Printed", and its line in BOM.csv
 
 [skin-upper-arm-band-shoulder-end]
