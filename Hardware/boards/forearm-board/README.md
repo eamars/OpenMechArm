@@ -31,8 +31,8 @@ One, on the forearm. Every line to the wrist and the tool starts here from a plu
 |---|---|
 | The line at 60 V, or at 76 V; plugged onto a live line | nothing is broken. Above 63 to 71 V the tool's switch opens |
 | Plus and minus of the trunk changed over | nothing is broken here, and the tool gets nothing. The joints have no protection of their own that we know of: the plug's shape is what prevents it |
-| A short in the 48 V of J4, J5 or J6 | its fuse blows. The other joints, CAN and the tool go on |
-| A short in the tool or in its wires | the switch lets go before the fuse, and stays off |
+| A short in the 48 V of J4, J5 or J6 | its fuse blows, within half a second. Until then the whole arm has hardly any volts: it stops, and the tool goes off. The power box's own fuse may blow as well |
+| A short in the tool or in its wires | the switch lets go before the fuse, and stays off. In its first microsecond a dead short draws 100 to 400 A out of the board's own capacitors: 47 Ω before the switch's pin SENSE keep that from the controller |
 | Ring not fully shut, no tool, a broken wire, a wire rubbed through to the metal | no 48 V on the tool's contacts, by circuit |
 | "Tool present" touches 48 V | no 48 V for the tool; nothing is broken |
 | A wire of the tool's line, or its zero, touches 48 V | that line is dead, nothing is broken, and it may stay so for good |
@@ -40,7 +40,7 @@ One, on the forearm. Every line to the wrist and the tool starts here from a plu
 | One wire of CAN C or of the tool's pair touches 48 V and the other the metal | the fuse beside that line's 120 Ω opens, as on the control board. CAN B passes here without a part |
 | The processor is dead, hangs, or starts anew | the wrist keeps its 48 V. The tool's stay as they were: a hot nozzle needs its fan. The tool hears nobody then, and its own board switches the heater off |
 | The board's own 5 V is gone | the wrist keeps its 48 V. The tool's go off |
-| A light's or the fan's wires touch each other or metal | as on the T board |
+| A light's or the fan's wires touch each other or metal | their fuse opens, after some 2 to 10 s. Until then the board has no 5 V: both CAN lines are silent, so the arm stops, and the tool goes off |
 
 ## The tool's 48 V
 
@@ -121,9 +121,10 @@ GP11 has no contact here: the module's cable tie passes in its place.
 | 7 | tool's amps | as the trunk's |
 
 - **Before "on":** the wire has read the same tool for 50 ms, the line has less than 54 V, and no hard stop runs.
-- **After "on":** the tool has its 48 V within 0.25 s. If not within 1 s, it is a short or a blown fuse: "off", and tell the computer.
+- **After "on":** the tool has its 48 V within 0.35 s. If not within 1 s, it is a short or a blown fuse: "off", and tell the computer.
 - **The tool's 48 V count as gone** after ten readings in a row under 30 V, 10 ms. A short is not the program's business, the switch lets go by itself.
 - **After a loss:** at least 0.7 s of "off" before the next "on". The switch forgets no sooner.
+- **After every "off", input 6 has to be under 5 V within 0.3 s.** If not, the part that empties the tool is dead: its contacts would part with 48 V on them. Tell the computer, and no "on" until somebody has looked.
 - **"Off" as soon as input 2 leaves the tool's range,** although the circuit does the same. This is what helps when the circuit's window is broken.
 - **Between "a tool" and "nothing there" the wire has to read "ring not shut",** as nobody gets a tool off without opening the ring. If it does not, the ring's switch is stuck shut or the wire broke: tell the computer, and no "on" until somebody has looked.
 - **With "off", input 5 has to read nothing.** 48 V there mean that the first switch is stuck: tell the computer, and no "on".

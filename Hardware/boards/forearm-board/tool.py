@@ -2,9 +2,9 @@
 
 Run:  python Hardware/boards/forearm-board/tool.py          some seconds
 
-Four parts. The wire "tool present" and the window that reads it. The first switch, two P-channel transistors back to back (WSF50P10 or SUD50P10-43L), in ngspice. The second, step by
-step: LM5069-1 with 12 mOhm, 100 kOhm and 200 nF, its transistor IPB033N10N5LF, a tool with up to 100 uF, and the two resistors that empty it. Last, each part stuck one way
-and the other. Every part stands at the bad end of its tolerance; limits are those of the makers' sheets (TI, Infineon, Vishay, onsemi).
+Five parts. The wire "tool present" and the window that reads it. The first switch, two P-channel transistors back to back (WSF50P10 or SUD50P10-43L), in ngspice. The second, step by
+step: LM5069-1 with 12 mOhm, 100 kOhm and 200 nF, its transistor IPB033N10N5LF, a tool with up to 100 uF, and the two resistors that empty it. A dead
+short's first microseconds, which are faster than that switch. Last, each part stuck one way and the other. Every part stands at the bad end of its tolerance; limits are those of the makers' sheets (TI, Infineon, Vishay, onsemi).
 """
 
 import math
@@ -44,6 +44,10 @@ SETTLES = (3e-6, 5.5e-6, 8e-6)                                           # A int
 UVLO, OVLO = (47e3, 3.9e3), (100e3, 3.9e3)                               # ohm
 TOOL_MOST, TOLERANCE = 100e-6, 1.2                                       # F: what a tool may have across its 48 V, by its label
 EMPTIES = 500 * 1.05                                                     # ohm: 2 x 1 k side by side
+READS_TOOL = 124e3                                                       # ohm across the tool's 48 V, all there is without them
+BITES = ((80e-3, .44e-6, .11), (130e-3, 1.2e-6, .045))                   # its quick way off, usual and slow: V across SENSE, s until it acts, A out of the gate
+GATE_HOLDS = 35e-9                                                       # C out of the gate until the transistor lets go
+TO_PIN, PIN_MOST = 47.0, .1                                              # ohm before its pin SENSE; A we let into that pin, whose sheet allows 0.3 V and names no current
 GONE, IN_TIME = 5.0, .2                                                  # V: nothing sparks below; s from the ring let go to the contacts apart, by a quick hand
 STEP = 10e-6
 
@@ -74,7 +78,7 @@ class Switch:
         self.amps = AMPS_AT[which] / SENSE / (1.01, 1, .99)[which]
         self.off = (-WATTS_OFF, 0.0, WATTS_OFF)[which]
         self.up = TIMER_UP[2 - which] / (TIMER_C * (.9, 1, 1.1)[which])
-        self.full, self.settle = TIMER_FULL[which], SETTLES[which] / TIMER_C
+        self.full, self.waits, self.settle = TIMER_FULL[which], TIMER_FULL[2 - which], SETTLES[which] / (TIMER_C * (1.1, 1, .9)[which])
         self.c, self.line = tool, line
         self.stood = self.t = self.v = self.supply = self.timer = self.joules = self.hottest = 0.0
         self.memory = self.ready = self.tripped = False
@@ -95,7 +99,7 @@ class Switch:
                 self.ready = False
             elif not self.ready and self.memory:                        # it lets the supply settle first
                 self.timer += self.settle * STEP
-                if self.timer >= self.full:
+                if self.timer >= self.waits:
                     self.ready, self.timer = True, 0.0
             if not self.memory:
                 self.tripped = self.tripped and self.timer > 0.3        # "off" wakes it again, once its capacitor is empty
@@ -123,6 +127,22 @@ class Switch:
         while self.v > below and self.t - start < most:
             self.go(5e-4, **k)
         return self.t - start
+
+
+def dead_short(henry, ohms, slow, line=PEAK, step=1e-9):
+    """The most amps before the switch is open: what the capacitors before it, 4.4 uF, drive through its resistor, the transistor and the wires. Beyond 400 A the transistor itself holds."""
+    bites, waits, pulls = BITES[slow]
+    amps, volts, t, opens, most = NEEDS / line, line, 0.0, None, 0.0
+    while opens is None or t < opens:
+        amps = min(amps + (volts - amps * (.020 + ohms)) / henry * step, 400.0)
+        volts -= amps / 4.4e-6 * step
+        t += step
+        if opens is None and amps * SENSE > bites:
+            opens = t + waits + GATE_HOLDS / pulls
+        if amps <= 0 or t > 2e-5:
+            break
+        most = max(most, amps)
+    return most
 
 
 def first(line, drive, seconds, rise=None, reverse=False, load=2e-3, vto=-2.0, step=2e-7):
@@ -248,6 +268,8 @@ def main():
     say(s.v > 47, "the processor starts anew, neither 'on' nor 'off': it stays on")
     t = s.go(1e-3, logic=False).until(GONE, logic=False)
     say(t < IN_TIME, f"the board loses its own supply: off, below {GONE:.0f} V after {t * 1e3:.0f} ms")
+    left = LINE[1] * math.exp(-.3 / (TOOL_MOST * READS_TOOL))
+    say(left > 3 * GONE, f"what empties it is dead: {left:.0f} V are still there 0.3 s after 'off'. The program sees that by input 6")
     each = LINE[1] ** 2 / 1e3
     say(each < 1.2 * 2, f"the two resistors that empty it, should both switches fail and 48 V stay on them: {each:.1f} W in each, made for 2")
 
@@ -270,6 +292,12 @@ def main():
     s.go(1e-3, clear=True).go(.7)
     s.go(1e-3, ask=True).go(.4)
     say(s.v > 47, "the short gone, 'off', 0.7 s, 'on': it works again")
+
+    print("A dead short's first microseconds, before the switch has let go:")
+    for where, henry, ohms in (("at the plug", 60e-9, .005), ("20 cm away", .2e-6, .01), ("at the tool, 1.4 m away", .9e-6, .05)):
+        most = max(dead_short(henry, ohms, slow) for slow in (0, 1))
+        into = max(0.0, most * SENSE - .3) / TO_PIN
+        say(into < PIN_MOST, f"{where}: {most:.0f} A at most, {most * SENSE:.1f} V where the controller's pins stand 0.3; the {TO_PIN:.0f} ohm before the pin let {into * 1e3:.0f} mA in")
 
     print("Too little and too much on the line:")
     for (up, r), name, (a, b) in ((UVLO, "below", (2.45, 2.55)), (OVLO, "above", (2.4, 2.6))):

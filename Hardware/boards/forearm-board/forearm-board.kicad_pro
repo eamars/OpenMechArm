@@ -706,6 +706,10 @@
       },
       {
         "netclass": "Tool 48 V",
+        "pattern": "/SENSE"
+      },
+      {
+        "netclass": "Tool 48 V",
         "pattern": "/TOOL_48V"
       },
       {
@@ -944,6 +948,7 @@
         "PAIR_ON",
         "V48_IN",
         "V48_SENSED",
+        "SENSE",
         "TOOL_48V",
         "TOOL_AMPS_RAW",
         "GATE",

@@ -9,7 +9,7 @@ old = Kept(*[f for f in (src, src.with_name("power.kicad_sch"), src.with_name("t
 old.symbols["power:+48V"] = Kept("Hardware/boards/t-board/power.kicad_sch").symbols["power:+48V"]
 BOX2, BOX3 = "f0a3c6e1-7b52-4d18-9c40-3e8d1b6a5f02", "f0a3c6e1-7b52-4d18-9c40-3e8d1b6a5f03"
 INNER = {"POWER": ["TRUNK_IN", "AMPS_RAW", "J4_48V", "J5_48V", "J6_48V", "FUSED", "VSUP", "RON", "BST", "SW", "RAMP", "FB", "TOOL_CAN_H", "TOOL_CAN_L", "TOOL_CS"],
-         "TOOL": ["V48_FUSED", "PAIR_IN", "PAIR_MIDDLE", "PAIR_GATE", "PAIR_ON", "V48_IN", "V48_SENSED", "TOOL_48V", "TOOL_AMPS_RAW", "GATE", "GATE_Q", "TOO_MUCH", "RELEASE", "HOLD_OFF", "LIMIT", "TIMER", "EMPTY", "EMPTY_GATE",
+         "TOOL": ["V48_FUSED", "PAIR_IN", "PAIR_MIDDLE", "PAIR_GATE", "PAIR_ON", "V48_IN", "V48_SENSED", "SENSE", "TOOL_48V", "TOOL_AMPS_RAW", "GATE", "GATE_Q", "TOO_MUCH", "RELEASE", "HOLD_OFF", "LIMIT", "TIMER", "EMPTY", "EMPTY_GATE",
                   "PRESENT_FAST", "TOO_HIGH", "TOO_LOW", "MAY_BE_ON", "TOOL_ON", "RUN"]}
 DATE = "2026-12-29"
 TG = dict(net="TOOL_GND")
@@ -165,7 +165,7 @@ p.say("Back to back, so a trunk with plus and minus\nchanged over does no harm e
 p.w(o["2"], (96, 14)); p.name("V48_IN", 73, 14); p.flag(90, 14)
 a, b = p.v("R21", 76, 15); p.w((76, 14), a); c, d = p.v("R65", 76, 18); p.w(b, c); a, b = p.v("R22", 76, 21); p.w(d, a); p.gnd(*b); a, b = p.v("C25", 80, 21); p.w((76, 21), a, (83, 21)); p.gnd(*b); p.out("V48_READ", 83, 21)
 for r, x in (("C40", 80), ("C41", 86.5)): a, b = p.v(r, x, 14); p.gnd(*b)
-a, b = p.h("R43", 96, 14); u = p.part("U12", 100, 30, name=(1.8, 5, "left"), value=(1.8, 5.9, "left")); p.w(u["2"], (97, 18), (94, 18), (94, 14)); p.w(u["1"], b); q = p.part("Q2", 110, 15, 90, name=(0, -3.4, ""), value=(0, -2.5, "")); p.w(b, q["2"]); p.name("V48_SENSED", 101, 14)
+a, b = p.h("R43", 96, 14); u = p.part("U12", 100, 30, name=(1.8, 5, "left"), value=(1.8, 5.9, "left")); p.w(u["2"], (97, 18), (94, 18), (94, 14)); c, d = p.v("R67", 99, 15.5); p.w(b, (99, 14), c); p.w(d, u["1"]); p.name("SENSE", 99, 19.3); q = p.part("Q2", 110, 15, 90, name=(0, -3.4, ""), value=(0, -2.5, "")); p.w(b, q["2"]); p.name("V48_SENSED", 101, 14)
 a, b = p.h("R45", 103.5, 20); p.w(u["10"], (101, 20), a); p.name("GATE", 101.2, 20); p.w(b, (110, 20), q["1"]); p.name("GATE_Q", 106.6, 20); p.w(u["9"], (103, 24), (115, 24), (115, 14))
 j = p.part("J2", 155, 14.5, name=(0, -2.6, ""), value=(0, -1.7, "")); p.w(q["3"], j["2"]); p.gnd(*j["1"], "left"); p.name("TOOL_48V", 124, 14); a, b = p.v("D7", 118, 14); p.gnd(*b); a, b = p.v("C43", 123, 14); p.gnd(*b)
 a, b = p.v("R23", 135, 15); p.w((135, 14), a); c, d = p.v("R66", 135, 18); p.w(b, c); a, b = p.v("R24", 135, 21); p.w(d, a); p.gnd(*b); a, b = p.v("C26", 140, 21); p.w((135, 21), a, (143, 21)); p.gnd(*b); p.out("TOOL_VOLTS", 143, 21)
