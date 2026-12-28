@@ -72,9 +72,9 @@ def draw(board):
     where = pads(text)
     bare = text
     for foot in blocks(text, "footprint"):
-        if "RP2350" in foot:                                   # the module off, so that its place shows
+        if "RP2350" in foot:                                   # the module off, so that its place or its empty sockets show
             for model in blocks(foot, "model"):
-                bare = bare.replace(model, "", 1)
+                bare = bare.replace(model, model.replace("in_low_socket_tied", "low_socket_empty") if "in_low_socket" in model else "", 1)
     with tempfile.TemporaryDirectory() as folder:
         there = Path(folder) / board
         there.mkdir()

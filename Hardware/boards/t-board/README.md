@@ -49,7 +49,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 
 | Block | Parts | Why |
 |---|---|---|
-| Processor | RP2350-Zero, soldered on by its edge over a window | ADR-001. It gets its first firmware by USB before it is soldered on, later ones over CAN. The debug pads are reached from below, before the board is mounted; while the 48 V is on, a probe only through a USB isolator, and the board says so in print beside them. Firmware that hangs is ended by the chip's own watchdog |
+| Processor | RP2350-Zero in low sockets, a cable tie over it | ADR-001. It gets its first firmware by USB before it goes in, later ones over CAN. How it is held and changed is below. Firmware that hangs is ended by the chip's own watchdog |
 | 48 V in | fuse 1 A, 125 V (Littelfuse 0451 001); diode M7; 22 µF, 100 V | the diode holds a wrong connection back: it sees 135 V then, more than a 100 V part stands. It also keeps this board's capacitor from feeding the arm after a stop |
 | 48 to 5 V | LM5164, 1 A, coil 47 µH | stands 100 V. 0.6 A are needed (sum) |
 | Amps | CC6920BSO-20A, a Hall sensor in the plus wire between "in" and the other two | isolated, so no part that measures touches 48 V; 40 A for good, 0.9 mΩ. On all three boards, so that they stay alike and each joint's share is known. **Its output falls as the current rises,** from half of 3.3 V by 66 mV an ampere |
@@ -62,11 +62,23 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 | Trigger | LTV-217 optocoupler | ADR-001, "Two sides" |
 
 - **No washer under its two mounting screws:** the head alone leaves 1.7 mm to the camera's pads, a washer 0.9.
-- **Once the module is soldered on, look between it and the lights' plug:** 0.6 mm apart, and a splash there puts 5 V on the module.
 - **Ordered with its holes filled and plated over,** which the maker does by default from six layers up. Some stand in small pads and would drink their solder otherwise. Four layers have no room to avoid that.
 - **It has rules of its own** (`t-board.kicad_dru`), which the board check tries: 0.5 mm round bare 48 V, 2 mm round the camera's two wires, no feed so thin that it burns before its fuse.
 - **The board's zero does not touch its mounting screws:** the power side is tied to earth once, in the power box.
-- **An ESP32-S3-Zero or -C6-Zero fits in the same place.** They have every pin used here but GP9, the motion sensor's "ready", which can be read over its data line instead.
+- **An ESP32-S3-Zero or -C6-Zero fits the same sockets.** They have every pin used here but GP9, the motion sensor's "ready", which can be read over its data line instead. Whether the tie would press one of their buttons is not looked at.
+
+## The module in its sockets
+
+**To change it, the board stays in the arm.** Power off, the skin over the board off, the tie cut, and the module is lifted straight out. A new program goes in by its own USB socket, at a computer; a broken one is replaced. Then back in with a new tie. [ADR-001](../../../docs/developments_plans/ADR-001-hardware_stack/README.md), section 2, says why.
+
+- **The sockets:** strips of 9, 9 and 2 with round contacts, 2.54 mm apart, 2.1 mm above the board, legs 0.74 mm, gold on the contacts. **The pins:** round, 0.46 mm, gold, 3.2 mm long below their plastic. So the module stands 3.9 mm above the board. Common square pins of 0.64 mm do not go in, and a module bought with its pins on has those.
+- **20 pins, not 23.** GP11 to GP13 (B1 to B3 on the board) carry nothing here, and the tie passes there. A module with all 23 pins does not go in. It goes in one way round only.
+- **The board house fits the sockets,** through holes, soldered from below. If it does not have them, a hand does it: the nearest other part is 0.5 mm away there.
+- **The pins go into each module by hand,** 20 joints: the pins into the sockets first, the module laid on them, then soldered from above. That way they stand as the sockets do.
+- **The tie,** 2.5 mm wide, comes up through one slot, goes round the module's end, over its USB socket, between its two buttons, round the other end and down through the second slot. Its head sits behind the buttons. It pulls almost straight down. Its tail is cut off.
+- **If a socket does not hold in the shaking arm,** the same pins are soldered straight into the same holes, without the sockets and without a new board. The module then stands 1.8 mm above it, and the chips on its underside 0.8. So no part may ever stand on the board under it.
+- **With the module in, neither its USB socket nor its debug pads can be reached:** the capacitor stands in front of the one, the others look at the board. To debug on this board, three wires are soldered to the pads first; while the 48 V is on, only through a USB isolator, as the board says in print on its underside.
+- **Not known:** how firmly the contacts grip and how often a module may be pulled. The makers' pages do not say. It is tried on the first boards.
 
 ## First try, on the bench
 
@@ -76,9 +88,9 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 
 | | Do | Has to show |
 |---|---|---|
-| 1 | No power, the module not on yet. The beeper from plus to minus, and at 1 | no beep that stays |
+| 1 | No power, the module not in yet. The beeper from plus to minus, and at 1 | no beep that stays |
 | 2 | 30 V, limit 0.1 A | 0.01 A at most. At 1: 4.7 to 5.2 V. The other two plus: 30 V |
-| 3 | Off. The module soldered on, its USB socket up and towards the capacitor, and the look between it and the lights' plug. 30 V again, limit 0.1 A | 0.01 to 0.04 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
+| 3 | Off. The module into its sockets, its USB socket up and towards the capacitor. 30 V again, limit 0.1 A | 0.01 to 0.04 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
 
 **Off at once** when the supply sits at its limit for longer than a second, when a voltage is outside its figures, or when a part gets too hot to touch or smells. Then look for a splash of solder; nothing is tried a second time before it is found.
 
@@ -133,6 +145,7 @@ GP10 to GP13 are free. Each part has the pins that face it.
 
 - **50 x 34 x 1.6 mm,** six layers of copper, parts on both sides. It may not grow: behind the shoulder there are 2 mm to spare. Small plugs at one long edge, 15 mm free in front of them. Lugs at the other, their wires leave over it.
 - **Two M3 holes, 38 apart,** on a line 10.3 mm from the plugs' edge. The upper arm's threads are 19 apart, so that is two steps.
-- **10 mm above the board:** the highest part, a capacitor, has 7.7. **5 mm below, 4 on the base plate:** parts to 2.8. The lowest is the fuse, live at 48 V: 1.2 mm to the earthed plate there, 0.6 with a bent board and every tolerance against it.
+- **10 mm above the board:** the tie over the module's USB socket reaches 9.2, its head 8.4, the module 8.1, the highest capacitor 7.7. **Above that room:** 29 mm to J1 at the base and 19 to the first wires at the elbow. **At the shoulder the fan's and the sensor's wires pass 10.7 mm above the board,** 1.5 over the tie. The module has to rise 3.2 mm to come out of its sockets, 0.6 more than there is under them, so they are held aside with a finger. The skin, at 16.3, is off by then.
+- **5 mm below the board, 4 on the base plate:** parts to 2.8, the tie 1.1, the sockets' legs 0.5. The lowest is the fuse, live at 48 V: 1.2 mm to the earthed plate there, 0.6 with a bent board and every tolerance against it.
 - **Metal under it is earthed.** The terminals end flush with the underside.
 - Where each of the three goes: [`place.toml`](place.toml).

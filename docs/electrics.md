@@ -299,7 +299,7 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 | Gripper's board | its one plug | nothing | fingers |
 | | USB | the tool off the arm, then the board off the gripper, 2 screws: the tool plate is 11 mm in front of the socket | fingers |
 
-- **"Cannot be used":** the board's own parts stand in front of the socket, on the T board a capacitor 3 mm away. No common cable goes in, on the bench neither. That was meant so: the first program goes onto the module before it is soldered on, and later ones come over CAN.
+- **"Cannot be used":** the board's own parts stand in front of the socket, on the T board a capacitor 3 mm away. No common cable goes in, on the bench neither. That was meant so: the first program goes onto the module before it goes onto the board, and later ones come over CAN. On the T boards the module comes out of its [sockets](../Hardware/boards/t-board/README.md#the-module-in-its-sockets), and its USB socket is free in the hand: only the skin over the board comes off for it.
 - **The hotend's board** is not in the table: its tool is not drawn yet.
 
 **And the plugs that sit in no board.** The joints' own are reached once the skin over that joint is off:

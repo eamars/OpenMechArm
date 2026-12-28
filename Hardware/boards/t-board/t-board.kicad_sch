@@ -3384,7 +3384,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "openmecharm:RP2350-Zero"
+		(symbol "openmecharm:RP2350-Zero_20_contacts"
 			(pin_names
 				(offset 1.016)
 			)
@@ -3413,7 +3413,7 @@
 					)
 				)
 			)
-			(property "Footprint" "openmecharm:RP2350-Zero"
+			(property "Footprint" "openmecharm:RP2350-Zero_in_low_socket_tied"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3435,7 +3435,7 @@
 					)
 				)
 			)
-			(property "Description" "Waveshare RP2350-Zero, soldered on by its edge over a window; its chip is on its underside"
+			(property "Description" "Waveshare RP2350-Zero in low sockets. B1 to B3 are left out, as the tie that holds the module passes there"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -3446,7 +3446,7 @@
 					)
 				)
 			)
-			(symbol "RP2350-Zero_1_1"
+			(symbol "RP2350-Zero_20_contacts_1_1"
 				(rectangle
 					(start -10.16 20.32)
 					(end 10.16 -22.86)
@@ -3456,60 +3456,6 @@
 					)
 					(fill
 						(type background)
-					)
-				)
-				(pin bidirectional line
-					(at -12.7 -7.62 0)
-					(length 2.54)
-					(name "GP13"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at -12.7 -10.16 0)
-					(length 2.54)
-					(name "GP12"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin bidirectional line
-					(at -12.7 -12.7 0)
-					(length 2.54)
-					(name "GP11"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "B3"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
 					)
 				)
 				(pin bidirectional line
@@ -5457,20 +5403,12 @@
 		(uuid "f62f0b38-7862-5ec0-b6ce-b062db6aba88")
 	)
 	(no_connect
-		(at 81.28 73.66)
-		(uuid "07c121a0-8127-5099-9843-d56ad93998b1")
-	)
-	(no_connect
 		(at 81.28 76.2)
 		(uuid "392942c0-299d-5cbc-a93a-636c7dcddc8d")
 	)
 	(no_connect
 		(at 264.16 99.06)
 		(uuid "392dec04-1f2f-5226-9dc9-e4f8448a75a5")
-	)
-	(no_connect
-		(at 81.28 71.12)
-		(uuid "51c3bbe8-794f-54a7-a6a8-0609f4ad07f0")
 	)
 	(no_connect
 		(at 165.1 182.88)
@@ -5491,10 +5429,6 @@
 	(no_connect
 		(at 353.06 63.5)
 		(uuid "cab1a6f1-c099-57e1-bda9-6ee75f605075")
-	)
-	(no_connect
-		(at 81.28 68.58)
-		(uuid "e55b9434-e40b-56a6-b95b-bb81d126b11b")
 	)
 	(no_connect
 		(at 347.98 233.68)
@@ -7868,7 +7802,7 @@
 		)
 	)
 	(symbol
-		(lib_id "openmecharm:RP2350-Zero")
+		(lib_id "openmecharm:RP2350-Zero_20_contacts")
 		(at 93.98 60.96 0)
 		(unit 1)
 		(body_style 1)
@@ -7898,7 +7832,7 @@
 				)
 			)
 		)
-		(property "Footprint" "openmecharm:RP2350-Zero"
+		(property "Footprint" "openmecharm:RP2350-Zero_in_low_socket_tied"
 			(at 93.98 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -7968,15 +7902,6 @@
 		)
 		(pin "L9"
 			(uuid "b80dedce-b76a-48bd-92ec-ef37bcf0a40d")
-		)
-		(pin "B1"
-			(uuid "2eb31ff8-51b2-4e18-85a3-aba39695cf24")
-		)
-		(pin "B2"
-			(uuid "8c0762b8-0867-4969-8a2c-3c80022be9da")
-		)
-		(pin "B3"
-			(uuid "c2ee4162-e4b5-4b93-aed8-359f045770f7")
 		)
 		(pin "B4"
 			(uuid "5990769b-e07a-477c-a3f8-d98b8062918e")

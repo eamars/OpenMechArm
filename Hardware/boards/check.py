@@ -79,7 +79,7 @@ def told(rows):
     out = {"error": Counter(), "warning": Counter()}
     for r in rows:
         items = " / ".join(i["description"] for i in r["items"][:2])
-        out["error" if r["severity"] == "error" else "warning"][f"{r['type']}: {r['description']}" + (f" ({items})" if items else "")] += 1
+        out["error" if r["severity"] == "error" or r["type"] == "lib_symbol_issues" else "warning"][f"{r['type']}: {r['description']}" + (f" ({items})" if items else "")] += 1
     return [[f"{n} x {t}" if n > 1 else t for t, n in out[k].items()] for k in ("error", "warning")]
 
 
