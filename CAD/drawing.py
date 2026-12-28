@@ -278,10 +278,14 @@ def listed(part, views):
 
 
 @lru_cache
+def of_the_arm():
+    return [(a, b) for g in fasteners.rods() for a, b, _ in g["rods"][::2]]
+
+
 def driven(name):
     """The screws of the arm, or for a tool holder's post those of the holders: under its head and at its tip, in the frame the part is drawn in."""
     if name not in ("holder post", "probe post"):
-        return [(a, b) for g in fasteners.rods() for a, b, _ in g["rods"][::2]]
+        return of_the_arm()
     out, long, at = [], HOLDERS["tools' holders, plate and foot to the posts"][0], room.tool_change.HOLDERS
     for tool in [at["on_base"]] if name == "probe post" else at["at"]:
         pieces, posts, top = room.tool_change.holder_parts(tool)

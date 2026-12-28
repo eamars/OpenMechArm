@@ -76,7 +76,7 @@ table = [{ at = [11, 190], wide = 195 }]
 
 [switch-bridge]
 name = "switch bridge"
-read = { on = 2026-12-28, of = "4bb161dd5c05" }
+read = { on = 2026-12-28, of = "3fb9a0a7fec2" }
 metal = "EN AW-6061-T6"
 cut_from = "1.5 mm sheet, 6061-T6"
 from = "1.5 mm sheet. Both faces stay as supplied: not milled, not polished"
@@ -172,7 +172,7 @@ table = [{ at = [222, 14], wide = 184 }]
 
 [camera-yoke]
 name = "camera yoke"
-read = { on = 2026-12-28, of = "68a9eeaf3193" }
+read = { on = 2026-12-28, of = "828bd966099c" }
 cut_from = "16 mm plate, 6061-T651"
 from = "16 mm plate. Both faces stay as supplied: not milled, not polished"
 rest = 5
@@ -213,7 +213,6 @@ table = [{ at = [11, 190], wide = 195 }]
 
 [lock-ring]
 name = "lock ring"
-read = { on = 2026-12-28, of = "919623e2535d" }
 metal = "42CrMo4 +QT"
 cut_from = "thicker stock of 42CrMo4 +QT, both faces ground to 3 mm"
 from = "Bought quenched and tempered, about 30 HRC"
