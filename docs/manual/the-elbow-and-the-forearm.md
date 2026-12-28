@@ -1,6 +1,6 @@
 # The elbow and the forearm
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 23266edcb7412687552574a3813e7d47 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model e3bc498f3d1193d74ab042dde327330d -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -62,35 +62,35 @@ In the pictures the wires lie as they do on the finished arm, each as thick as i
 
 ![What the colours mean](wire-colours.png)
 
-### Step 43
+### Step 44
 
 The elbow joint into the upper arm from outside, its sockets towards the forearm's end and about 40° down, as drawn. Screws from the inner face: the forearm will cover them.
 
-**Bag 43**
+**Bag 44**
 
 - 12x M3 x 10: 2 N·m, thread glue on its end.
 
 Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint).
 
-![Step 43](43-the-elbow-joint-into-the.png)
+![Step 44](44-the-elbow-joint-into-the.png)
 
 *Seen from the front and the left.*
 
-### Step 44
+### Step 45
 
 The elbow's stop disc, 70 mm wide, over the end of its screw, which stands out of the upper arm near the shoulder, and glued to the arm with epoxy, both faces roughened with the file and wiped. Then the forearm onto the elbow joint. The thin centring plug goes through the forearm's middle hole into the joint's bore, its thread outwards, and stays there until all screws are tight. Then it comes out; no wire goes through the elbow before that. Now the elbow joint to its zero, while all its sockets are still free: on the bench lead and the service lead, somebody holding the forearm, until the zero pin goes through upper arm and forearm.
 
-**Bag 44**
+**Bag 45**
 
 - 16x M3 x 20: 2 N·m, thread glue on its end.
 
 Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint), [At its zero](rules.md#at-its-zero), [Turning a joint](rules.md#turning-a-joint).
 
-![Step 44](44-the-elbow-s-stop-disc.png)
+![Step 45](45-the-elbow-s-stop-disc.png)
 
 *Seen from the front and the right.*
 
-### Step 45
+### Step 46
 
 - **48 V, to the converter**, 48 V, drawn red: from the forearm board (red on "+ converter", black on "- converter") to the converter board (red on "48 V +", black on "48 V 0").
 - **24 V, from the converter**, 24 V, drawn blue: from the converter board (blue on "24 V +", white on "24 V 0", blue on "run") to the forearm board (its socket "converter 24 V").
@@ -98,13 +98,13 @@ Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules
 
 On the forearm's bar, its long flat part between the elbow and the fork, with our own boards first two temperature sensors glued to it with epoxy, one at each end. Then the converter on its heat pad, its small board already on its pins and facing outwards, four screws without washers in that board's cut-out corners: crosswise, all four to about half first, then to their full torque, and dry. They get their thread glue in a second round, when the wrist comes onto the forearm. The printed wire clamp, two M3 x 10, without thread glue: before it goes on, two ties through the slots at the end of its long arm, still open, their heads on the side away from the converter, as beside the converter none can be pushed through any more.
 
-**Bag 45**
+**Bag 46**
 
 - 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 - 4x M3 x 20: 0.45 N·m, thread glue on its end: the first time dry, as the heat pad still gives; the thread glue goes on in the second round.
 
 Mind: [Temperature sensors](rules.md#temperature-sensors).
 
-![Step 45](45-on-the-forearm-s-bar.png)
+![Step 46](46-on-the-forearm-s-bar.png)
 
 *Seen from the right.*

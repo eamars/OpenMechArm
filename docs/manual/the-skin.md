@@ -1,6 +1,6 @@
 # The skin
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model e81d216a2b70a649b94151e341fe4e4f -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 1132b2854d296505bc1d941a4de7e280 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -84,7 +84,7 @@ In the pictures the wires lie as they do on the finished arm, each as thick as i
 
 ![What the colours mean](wire-colours.png)
 
-### Step 96
+### Step 97
 
 The skin's twenty printed pieces, first on the bench. Twenty-four threaded inserts go in with the soldering iron, each into one of the wide holes, straight, until its end is level with the plastic: two in each half of the upper arm's dark frame, in its two long sides; five in each half of the forearm's dark frame, four in its long side and one in its tongue; one in each half of the forearm's rim; four in the body of the wrist's first half; four in the front piece of the base, beside its opening. The thin holes, 2.8 mm wide, get none: there each screw cuts its own thread.
 
@@ -92,20 +92,20 @@ The skin carries nothing, and it comes last, as it hides holds, plugs and boards
 
 Mind: [Before it is hidden](rules.md#before-it-is-hidden).
 
-### Step 97
+### Step 98
 
 Four lights into the front piece of the base's skin. It lies on its top, as it was printed; its closed side is the front. A light is a small board with two lights on it. Each goes in from inside, the two lights in the two round holes of the wall, one long edge along the ledge beside it, which keeps it from turning, and one M3 x 6 through its middle into the plastic. Which way round matters for its cables: the end that has 'in' printed beside it lies where the picture says so. The place for a fan, on the left between the two, stays empty.
 
-**Bag 97**
+**Bag 98**
 
 - 4x M3 x 6: by hand until the head sits, no thread glue: it cuts its own thread into the plastic: only until the board lies firm.
-- 4x M3 x 10, skin, base, front, for step 114: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+- 4x M3 x 10, skin, base, front, for step 115: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
-![Step 97](97-four-lights-into-the-front.png)
+![Step 98](98-four-lights-into-the-front.png)
 
 *Seen from below: the part lies turned over.*
 
-### Step 98
+### Step 99
 
 - **lights, base, to the first**, other, drawn grey: from the T board at J1 (its socket "LEDs") to light 1 (its socket "in").
 - **lights, base, 1 to 2**, other, drawn grey: from light 1 (its socket "out") to light 2 (its socket "in").
@@ -114,25 +114,25 @@ Four lights into the front piece of the base's skin. It lies on its top, as it w
 
 The cables of the base's lights, ready-made with the same plug at both ends, from light to light in the order of their numbers, always from 'out' of one to 'in' of the next. A fourth goes into 'in' of light 1; its other end hangs out of the piece until the piece goes onto the arm. A cable tie through each eye in the wall that a cable passes, seven here: only until it holds, as thin wires are easily crushed.
 
-![Step 98](98-the-cables-of-the-base.png)
+![Step 99](99-the-cables-of-the-base.png)
 
 *Seen from below: the part lies turned over.*
 
-### Step 99
+### Step 100
 
 Four lights and the fan into the shell of the shoulder's skin. It lies on its back, the wall with the four slots in it, its open side up. The lights go in as those of the base. The ends marked 'in' lie where the picture says so. The fan sits behind the four slots and blows away from them, onto the shoulder's motor: the air leaves a fan on the side that has its label. The corner its wires come out of lies towards the eye for their plug. One M3 x 10 on either side of it, each with a wide washer, whose rim reaches over the fan's edge: only until it no longer moves.
 
-**Bag 99**
+**Bag 100**
 
 - 4x M3 x 6: by hand until the head sits, no thread glue: it cuts its own thread into the plastic: only until the board lies firm.
-- 3x M3 x 10, skin, shoulder, body, for step 105: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+- 3x M3 x 10, skin, shoulder, body, for step 106: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 - 2x M3 x 10, a fan into the skin: by hand until the head sits, no thread glue: it cuts its own thread into the plastic: only until the fan no longer moves.
 
-![Step 99](99-four-lights-and-the-fan.png)
+![Step 100](100-four-lights-and-the-fan.png)
 
 *Seen from the front and the left.*
 
-### Step 100
+### Step 101
 
 - **lights, shoulder, to the first**, other, drawn grey: from the T board at J2 (its socket "LEDs") to light 1 (its socket "in").
 - **lights, shoulder, 1 to 2**, other, drawn grey: from light 1 (its socket "out") to light 2 (its socket "in").
@@ -142,25 +142,25 @@ Four lights and the fan into the shell of the shoulder's skin. It lies on its ba
 
 The cables of the shoulder's lights, in the same way: the three from light to light, the one into 'in' of light 1, and two ties. The fan's own two wires, red and black, end in the other half of the small plug that hangs at the shoulder's T board; a third tie round that half, only until it holds, keeps it at the eye beside the fan.
 
-![Step 100](100-the-cables-of-the-shoulder.png)
+![Step 101](101-the-cables-of-the-shoulder.png)
 
 *Seen from the left.*
 
-### Step 101
+### Step 102
 
 Four lights and the fan into the body of the upper arm's skin, its largest white piece, open side up. Its end with the slots for the fan is the elbow's. The ends marked 'in' lie where the picture says so. The fan goes in as in the shoulder's shell, its label away from the slots, the corner its wires come out of towards the eye for their plug: two M3 x 10, each with a wide washer.
 
-**Bag 101**
+**Bag 102**
 
 - 4x M3 x 6: by hand until the head sits, no thread glue: it cuts its own thread into the plastic: only until the board lies firm.
-- 4x M3 x 10, skin, upper arm, body, for step 108: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+- 4x M3 x 10, skin, upper arm, body, for step 109: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 - 2x M3 x 10, a fan into the skin: by hand until the head sits, no thread glue: it cuts its own thread into the plastic: only until the fan no longer moves.
 
-![Step 101](101-four-lights-and-the-fan.png)
+![Step 102](102-four-lights-and-the-fan.png)
 
 *Seen from the right.*
 
-### Step 102
+### Step 103
 
 - **lights, upper arm, to the first**, other, drawn grey: from the T board at J3 (its socket "LEDs") to light 1 (its socket "in").
 - **lights, upper arm, 1 to 2**, other, drawn grey: from light 1 (its socket "out") to light 2 (its socket "in").
@@ -170,25 +170,25 @@ Four lights and the fan into the body of the upper arm's skin, its largest white
 
 The cables of the upper arm's lights, in the same way: the three from light to light, the one into 'in' of light 1, and one tie. The fan's two wires, red and black, end in the fan's half of a small plug; one more tie round that half, only until it holds, keeps it at the eye beside light 3.
 
-![Step 102](102-the-cables-of-the-upper.png)
+![Step 103](103-the-cables-of-the-upper.png)
 
 *Seen from the right.*
 
-### Step 103
+### Step 104
 
 Four lights and the fan into the deep shell of the forearm's skin, open side up. Its wide end is the elbow's. The ends marked 'in' lie where the picture says so. The fan goes in as in the shoulder's shell, its label away from the slots, the corner its wires come out of towards the eye for their plug: two M3 x 10, each with a wide washer.
 
-**Bag 103**
+**Bag 104**
 
 - 4x M3 x 6: by hand until the head sits, no thread glue: it cuts its own thread into the plastic: only until the board lies firm.
-- 4x M3 x 10, skin, forearm, back, for step 113: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+- 4x M3 x 10, skin, forearm, back, for step 114: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 - 2x M3 x 10, a fan into the skin: by hand until the head sits, no thread glue: it cuts its own thread into the plastic: only until the fan no longer moves.
 
-![Step 103](103-four-lights-and-the-fan.png)
+![Step 104](104-four-lights-and-the-fan.png)
 
 *Seen from the left.*
 
-### Step 104
+### Step 105
 
 - **lights, forearm, to the first**, other, drawn grey: from the forearm board (its socket "lights") to light 1 (its socket "in").
 - **lights, forearm, 1 to 2**, other, drawn grey: from light 1 (its socket "out") to light 2 (its socket "in").
@@ -198,11 +198,11 @@ Four lights and the fan into the deep shell of the forearm's skin, open side up.
 
 The cables of the forearm's lights, in the same way: the three from light to light, the one into 'in' of light 1, and four ties. The fan's two wires, red and black, end in the fan's half of a small plug; one more tie round that half, only until it holds, keeps it at the eye beside the fan.
 
-![Step 104](104-the-cables-of-the-forearm.png)
+![Step 105](105-the-cables-of-the-forearm.png)
 
 *Seen from the left.*
 
-### Step 105
+### Step 106
 
 
 Plugged in now, laid before:
@@ -210,41 +210,41 @@ Plugged in now, laid before:
 - **lights, shoulder, to the first** into the T board at J2 (its socket "LEDs"); its other end is at light 1.
 - **fan, shoulder** into fan's plug, shoulder; its other end is at the fan, shoulder.
 
-The arm to its zero pose, stretched out level, by the buttons of its page, as in step 89. Then the stop button, and the joints' lights go out: the arm stands on its brakes. It is the same before each step of this page, and nobody has a hand at the arm while it has its power. Whoever holds a piece with lights beside the arm first plugs its lights in, here, the shell held some 70 mm above its place, into the socket "LEDs" of the shoulder's T board. Then the small plug that hangs at the board goes into its other half, at the eye beside the fan, two fingers behind that half. If the piece ever comes off again, these two plugs are parted first; the one at light 1 stays in. The shell of the shoulder comes from above, its wall with the slots to the right, 9 mm further to the right than its place; 40 mm above its place it goes those 9 mm to the left, and then down. As the fan passes J2's thin wires and those of the sensor behind it, a finger holds them in. Three M3 x 10 from the right, through the wall's holes and some 90 mm deep, into the shoulder bracket.
+The arm to its zero pose, stretched out level, by the buttons of its page, as in step 90. Then the stop button, and the joints' lights go out: the arm stands on its brakes. It is the same before each step of this page, and nobody has a hand at the arm while it has its power. Whoever holds a piece with lights beside the arm first plugs its lights in, here, the shell held some 70 mm above its place, into the socket "LEDs" of the shoulder's T board. Then the small plug that hangs at the board goes into its other half, at the eye beside the fan, two fingers behind that half. If the piece ever comes off again, these two plugs are parted first; the one at light 1 stays in. The shell of the shoulder comes from above, its wall with the slots to the right, 9 mm further to the right than its place; 40 mm above its place it goes those 9 mm to the left, and then down. As the fan passes J2's thin wires and those of the sensor behind it, a finger holds them in. Three M3 x 10 from the right, through the wall's holes and some 90 mm deep, into the shoulder bracket.
 
-**From bag 99:** 3x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+**From bag 100:** 3x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
 Mind: [The lights' plugs](rules.md#the-lights-plugs).
 
-![Step 105](105-the-arm-to-its-zero.png)
+![Step 106](106-the-arm-to-its-zero.png)
 
 *Seen from the rear and the right.*
 
-### Step 106
+### Step 107
 
 The upper arm, from outside. First the white band, whose two halves meet in a fine joint, then the dark frame over it, also in two halves: each bridges the band's joint or the other's. Three M3 x 10 through each half of the frame into the bar, then ten more through the frame into the band. The frame passes beside the elbow's T board without touching it. Two things there are kept from under it: the tap to J3, a red and a black wire between board and joint, and the lead with the small plug for the fan, which stays outside, over the frame, as the piece with the lights needs it. As band and frame come past the thin wires of the sensor at the elbow's end, a finger holds these against the bar.
 
-**Bag 106**
+**Bag 107**
 
 - 16x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
-![Step 106](106-the-upper-arm-from-outside.png)
-
-*Seen from the left.*
-
-### Step 107
-
-The round cap over the shoulder joint's end, three M3 x 10, and the drum over the elbow joint's end, four, all from outside into the dark frame.
-
-**Bag 107**
-
-- 7x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
-
-![Step 107](107-the-round-cap-over-the.png)
+![Step 107](107-the-upper-arm-from-outside.png)
 
 *Seen from the left.*
 
 ### Step 108
+
+The round cap over the shoulder joint's end, three M3 x 10, and the drum over the elbow joint's end, four, all from outside into the dark frame.
+
+**Bag 108**
+
+- 7x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+![Step 108](108-the-round-cap-over-the.png)
+
+*Seen from the left.*
+
+### Step 109
 
 
 Plugged in now, laid before:
@@ -254,63 +254,63 @@ Plugged in now, laid before:
 
 The body with its lights between the two, from outside, its lights plugged in first, into the socket "LEDs" of the elbow's T board. Then the small plug that hangs at the board goes into its other half, at the eye in the shell. Four M3 x 10 into the dark frame, two from above and two from below.
 
-**From bag 101:** 4x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+**From bag 102:** 4x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
 Mind: [The lights' plugs](rules.md#the-lights-plugs).
 
-![Step 108](108-the-body-with-its-lights.png)
+![Step 109](109-the-body-with-its-lights.png)
 
 *Seen from the left.*
-
-### Step 109
-
-The wrist's first half. The body from the right, over J5, two M3 x 10 into wrist bracket 1, beside the motor: past it with the long key, and only while the cap is off. Then the dark ring and on it the cap: four M3 x 10 through both into the body's corners. J5's power wire, which goes on to J6, is held in with a finger as the body's rear edge passes it; it then lies in the room that body and cap leave for it.
-
-**Bag 109**
-
-- 6x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
-
-![Step 109](109-the-wrist-s-first-half.png)
-
-*Seen from the front and the right.*
 
 ### Step 110
 
-The wrist's second half, one shell, from the left. Two M3 x 10 into wrist bracket 2, the key through the two holes in its face.
+The wrist's first half. The body from the right, over J5, two M3 x 10 into wrist bracket 1, beside the motor: past it with the long key, and only while the cap is off. Then the dark ring and on it the cap: four M3 x 10 through both into the body's corners. J5's power wire, which goes on to J6, is held in with a finger as the body's rear edge passes it; it then lies in the room that body and cap leave for it.
 
 **Bag 110**
 
-- 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+- 6x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
-![Step 110](110-the-wrist-s-second-half.png)
+![Step 110](110-the-wrist-s-first-half.png)
 
-*Seen from the front and the left.*
+*Seen from the front and the right.*
 
 ### Step 111
 
-The elbow to 30° on the page, and the power off again: stretched out, the upper arm's end stands where the rim of the next step has to pass. The forearm's dark frame, two halves: the upper one from above, round the wrist camera's plug and outside its thin wires, two M3 x 10 into the forearm; the lower one from below, over the earth wire, one M3 x 10. That one screw does not keep it from turning a little until the next step ties the two halves together. The pictures of these three steps show the elbow stretched out.
+The wrist's second half, one shell, from the left. Two M3 x 10 into wrist bracket 2, the key through the two holes in its face.
 
 **Bag 111**
 
-- 3x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+- 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
-![Step 111](111-the-elbow-to-30-on.png)
+![Step 111](111-the-wrist-s-second-half.png)
 
-*Seen from the left.*
+*Seen from the front and the left.*
 
 ### Step 112
 
-Round the elbow the two halves of the forearm's rim, one after the other: each is brought in from the right, 115 mm behind its place, and then goes forwards along the arm. Two M3 x 10 each into the frame, from above and from below. Then the front shell, from the upper arm's side: four M3 x 10 into the frame, two from above and two from below.
+The elbow to 30° on the page, and the power off again: stretched out, the upper arm's end stands where the rim of the next step has to pass. The forearm's dark frame, two halves: the upper one from above, round the wrist camera's plug and outside its thin wires, two M3 x 10 into the forearm; the lower one from below, over the earth wire, one M3 x 10. That one screw does not keep it from turning a little until the next step ties the two halves together. The pictures of these three steps show the elbow stretched out.
 
 **Bag 112**
 
+- 3x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+![Step 112](112-the-elbow-to-30-on.png)
+
+*Seen from the left.*
+
+### Step 113
+
+Round the elbow the two halves of the forearm's rim, one after the other: each is brought in from the right, 115 mm behind its place, and then goes forwards along the arm. Two M3 x 10 each into the frame, from above and from below. Then the front shell, from the upper arm's side: four M3 x 10 into the frame, two from above and two from below.
+
+**Bag 113**
+
 - 8x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
-![Step 112](112-round-the-elbow-the-two.png)
+![Step 113](113-round-the-elbow-the-two.png)
 
 *Seen from the left. Some of what is there already is left out.*
 
-### Step 113
+### Step 114
 
 
 Plugged in now, laid before:
@@ -320,15 +320,15 @@ Plugged in now, laid before:
 
 The deep shell with its lights, from the other side, over the forearm board, its lights plugged in first, into the board's socket "lights". Then the small plug that hangs at the board goes into its other half, at the eye in the shell. Four M3 x 10 from outside, down the long holes: two into the frame, two into the rim.
 
-**From bag 103:** 4x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+**From bag 104:** 4x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
 Mind: [The lights' plugs](rules.md#the-lights-plugs).
 
-![Step 113](113-the-deep-shell-with-its.png)
+![Step 114](114-the-deep-shell-with-its.png)
 
 *Seen from the right.*
 
-### Step 114
+### Step 115
 
 
 Plugged in now, laid before:
@@ -337,22 +337,22 @@ Plugged in now, laid before:
 
 The elbow back to 0°, and the power off again. The front piece from the front, its lights plugged in first, into the socket "LEDs" of the base's T board. Its four feet go just above the base plate until the hole in its top lies round the base joint. Four M3 x 10 from above into the base plate, two in front and one on either side..
 
-**From bag 97:** 4x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+**From bag 98:** 4x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
 Mind: [The lights' plugs](rules.md#the-lights-plugs).
 
-![Step 114](114-the-elbow-back-to-0.png)
+![Step 115](115-the-elbow-back-to-0.png)
 
 *Seen from the front and the right.*
 
-### Step 115
+### Step 116
 
 The base's cover over the control board, in two pieces, from behind. First the large one, straight forwards: two M3 x 10 into the front piece, on the side of the bench wires. Then the corner, which goes round the posts of the touch probe's holder: in at a slant between post and control board, and the last 50 mm straight forwards, until its wall lies over the lip of the large one. Two M3 x 10. Both come off again with the base joint at any angle, the corner first. The control board's plugs stay in reach through the opening.
 
-**Bag 115**
+**Bag 116**
 
 - 4x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
-![Step 115](115-the-base-s-cover-over.png)
+![Step 116](116-the-base-s-cover-over.png)
 
 *Seen from the rear and the right.*

@@ -1,6 +1,6 @@
 # The upper arm's wires
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 593062242e717510236955253ab1711b -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 3f13afb737d465d7517ae01ea5553984 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -64,7 +64,7 @@ In the pictures the wires lie as they do on the finished arm, each as thick as i
 
 ![What the colours mean](wire-colours.png)
 
-### Step 79
+### Step 80
 
 Held here with the rest, 7 cables:
 
@@ -87,18 +87,18 @@ The wires on the upper arm's outer face, as they come out of the shoulder joint 
 
 With our own boards two temperature sensors first, on one plug, glued to the bar: the one with its whole wire at the shoulder's end, the one cut to 100 mm at the elbow's, close to where the T board will sit. Together they tell the bar's length as it warms.
 
-**Bag 79**
+**Bag 80**
 
 - 2x M3 x 10, wire clamp (its length is not settled yet): by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 - 1x M3 x 10, earth lug (its length is not settled yet): 0.45 N·m, thread glue on its end.
 
 Mind: [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.md#the-pull-test), [An earth lug](rules.md#an-earth-lug), [At its zero](rules.md#at-its-zero), [Temperature sensors](rules.md#temperature-sensors).
 
-![Step 79](79-the-wires-on-the-upper.png)
+![Step 80](80-the-wires-on-the-upper.png)
 
 *Seen from the left.*
 
-### Step 80
+### Step 81
 
 - **tap to J3**, 48 V, drawn red: from the T board at J3 (red on "+", black on "-") to J3 (its first power socket).
 
@@ -113,48 +113,48 @@ J3's plugs and its tap. The wires that came along the arm for J3 have had only t
 
 Mind: [Power plugs](rules.md#power-plugs).
 
-![Step 80](80-j3-s-plugs-and-its.png)
-
-*Seen from the left.*
-
-### Step 81
-
-In the hold behind the elbow joint, 6 cables:
-
-1. **earth, to the forearm**, earth, green
-2. **CAN B, to J4**, CAN, yellow
-3. **trunk, J3 to the forearm**, 48 V, red
-4. **wrist camera's USB and 5 V, to the forearm**, USB, orange
-5. **CAN C, J3 to the forearm**, CAN, yellow
-6. **safety line, J3 to J4**, safety line, purple
-
-The hold behind the elbow joint: the printed clamp behind its bore, two M3 x 10 into the arm, without thread glue; two ties through its slots, still open. Into its groove go all the wires that go through the elbow, in the order of the list above. The safety line from J3's second plug, the trunk and CAN C from the T board's place come from outside, round and in with the others. The zero pin goes in once more, as a check, and comes out; the two ties, and the pull test.
-
-**Bag 81**
-
-- 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
-
-Mind: [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.md#the-pull-test), [At its zero](rules.md#at-its-zero).
-
-![Step 81](81-the-hold-behind-the-elbow.png)
+![Step 81](81-j3-s-plugs-and-its.png)
 
 *Seen from the left.*
 
 ### Step 82
 
-With our own boards: the printed carrier of the elbow's T board, one piece, like a bridge over the wires on the upper arm: four M3 x 10 into the bar, without thread glue. The board will hide the wires, so before it each is pulled and measured once more. Without our boards the T that parts the trunk sits there instead, on two of the four threads.
+In the hold behind the elbow joint, 6 cables:
+
+1. **CAN C, J3 to the forearm**, CAN, yellow
+2. **earth, to the forearm**, earth, green
+3. **trunk, J3 to the forearm**, 48 V, red
+4. **CAN B, to J4**, CAN, yellow
+5. **wrist camera's USB and 5 V, to the forearm**, USB, orange
+6. **safety line, J3 to J4**, safety line, purple
+
+The hold behind the elbow joint: the printed clamp behind its bore, two M3 x 10 into the arm, without thread glue; two ties through its slots, still open. Into its groove go all the wires that go through the elbow, in the order of the list above. The safety line from J3's second plug, the trunk and CAN C from the T board's place come from outside, round and in with the others. The zero pin goes in once more, as a check, and comes out; the two ties, and the pull test.
 
 **Bag 82**
+
+- 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
+
+Mind: [Gripping the wires](rules.md#gripping-the-wires), [The pull test](rules.md#the-pull-test), [At its zero](rules.md#at-its-zero).
+
+![Step 82](82-the-hold-behind-the-elbow.png)
+
+*Seen from the left.*
+
+### Step 83
+
+With our own boards: the printed carrier of the elbow's T board, one piece, like a bridge over the wires on the upper arm: four M3 x 10 into the bar, without thread glue. The board will hide the wires, so before it each is pulled and measured once more. Without our boards the T that parts the trunk sits there instead, on two of the four threads.
+
+**Bag 83**
 
 - 4x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
 Mind: [Before it is hidden](rules.md#before-it-is-hidden).
 
-![Step 82](82-with-our-own-boards-the.png)
+![Step 83](83-with-our-own-boards-the.png)
 
 *Seen from the left.*
 
-### Step 83
+### Step 84
 
 
 Plugged in now, laid before:
@@ -168,13 +168,13 @@ Plugged in now, laid before:
 
 The elbow's T board onto its carrier, its parts outwards, its plugs towards the shoulder, the 48 V lugs towards the elbow: two M3 x 10 into the plastic, as at the shoulder. From its 6-pin plug come, beside the sensors' wires, two thin ones for the fan in the skin; they end in one half of a small plug and hang out until its shell comes.
 
-**Bag 83**
+**Bag 84**
 
 - 6x M3 x 6, ring lugs onto the terminals of the T boards: 0.45 N·m, thread glue on its end.
 - 2x M3 x 10, T boards at shoulder and elbow, into their printed carriers: by hand until the head sits, no thread glue: it sits in plastic, which gives, and which thread glue cracks.
 
 Mind: [The T board's lugs](rules.md#the-t-boards-lugs).
 
-![Step 83](83-the-elbow-s-t-board.png)
+![Step 84](84-the-elbow-s-t-board.png)
 
 *Seen from the left.*

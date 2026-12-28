@@ -1,6 +1,6 @@
 # Before the arm
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 2434fe782891605f51b11c305cef5c32 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model d5eb461c852838415e075fa8dc91f860 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -22,9 +22,10 @@
 | USB serial adapter, its signals at 3.3 V and switchable to 5 V, with TX, RX and GND on pins | 1 |
 | USB isolator, full speed (12 Mbit/s), that feeds 5 V and 200 mA or more to what hangs behind it | 1 |
 | Processor module Waveshare RP2350-Zero, without pins | 7 |
+| Pin strip 2.54 mm, one row, 32 round pins of 0.46 mm with gold, 3.2 mm long below and 2.7 mm or more above, its plastic and collar 1.8 mm high | 3 |
+| Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 6 |
 | Pin strip 2.54 mm, one row, 40 pins, plastic 2.5 mm high, long ends 6 mm or more | 2 |
 | Foam pad 5 mm, self-adhesive, about 10 x 12 mm | 1 |
-| Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 2 |
 
 ## Tools
 
@@ -36,6 +37,9 @@
 - Soldering iron with a set temperature, 60 W or more, chisel tip 2 to 3 mm
 - Solder with flux core, 0.8 mm, 100 g
 - Bench supply, 0 to 30 V, with a limit for the current that can be set down to 0.1 A
+- Files, flat and half-round, second cut
+- Utility knife, and a steel ruler to cut along
+- Cloth tape for wire looms, polyester, 9 to 19 mm wide, for 125 °C or more
 
 ### Step 1
 
@@ -112,9 +116,15 @@ With real joints, that program on each joint. It takes control first (P01.00 to 
 
 ### Step 5
 
-With our own boards, before any of them goes onto the arm: the seven processor modules, still loose. They all look alike, so mark which is which: three for the T boards, one for the forearm board, one for the gripper's board, and for the control board one that streams and one that watches. The three for the T boards get the same program later, the other four each its own. Then the three T boards, one after the other, as the table below says: first the board's own supply alone, and only when that is right its module is soldered on. The three are alike: the resistor in the 5-pin plug says which joint a board serves, 22 kΩ at J1, 68 at J2, 220 at J3. Mark the three plugs.
+With our own boards, before any of them goes onto the arm: the seven processor modules, still loose. They all look alike, so mark which is which: three for the T boards, one for the forearm board, one for the gripper's board, and for the control board one that streams and one that watches. The three for the T boards get the same program later, the other four each its own.
 
-**Not there yet:** The modules' programs do not exist for the module itself yet, only on a PC (docs/todo.md, 'The chip's own layer of all our programs'). Nothing in this step or the next two needs them. When they are there, each module gets its own before its board goes onto the arm: the USB socket points up on every board, so on the bench a cable reaches it, and nobody has checked yet whether one does inside the arm. What the makers' papers say of it: the BOOT button held down while the USB cable goes into the computer, then let go; a drive named RP2350 appears, and the program's file is copied onto it.
+**Not there yet:** The modules' programs do not exist for the module itself yet, only on a PC (docs/todo.md, 'The chip's own layer of all our programs'). Nothing in this step or the next three needs them. When they are there, each module gets its own before its board goes onto the arm. The four for the T boards and the forearm board get it outside their sockets, as on the board a part stands in front of the module's USB socket. The other three get it on their boards, where that socket points up and a cable reaches it on the bench; nobody has checked yet whether one does inside the arm. What the makers' papers say of it: the BOOT button held down while the USB cable goes into the computer, then let go; a drive named RP2350 appears, and the program's file is copied onto it.
+
+### Step 6
+
+With our own boards, the three T boards, one after the other, each with its module. The module sits in low sockets here, which come fitted, so that it can be changed while the board stays on the arm. First the board's own supply alone, with no module in: the first two rows of the table below. Then, with the power off, the module gets its pins on the board itself, so that they stand exactly as the sockets do. They are the round pins; common square ones do not go in. Two strips give the pieces for all three boards, six of 9 and three of 2. Each piece of 2 is filed at both ends until it stands free, as its neighbour and the cable tie are close. The pieces go into the sockets, the ends that are 3.2 mm long down. Now the handle by which the module comes out again, as no finger gets under it: cloth tape slit to 5 mm, folded once with its glue inside and cut to 62 mm. It lies on the board along the module's middle, between the two spring pins, and looks out at both ends. The module on top, its USB socket up and towards the capacitor; three of its holes, at the other end, stay empty. The spring pins push it up, so a piece of wood holds it down on the pins' plastic until the first joints are hard. Soldered from above, first one pin in each corner; a look from the side that it lies flat; then the rest, 20 in all. Now the table's last row. When that is right, the tape's two ends are laid flat on the module, but not over its USB socket, and a cable tie holds it all: from below up through one slot of the board, over the USB socket, between the two buttons and down through the other slot, its head behind the buttons, its tail cut off. The three boards are alike: the resistor in the 5-pin plug says which joint a board serves, 22 kΩ at J1, 68 at J2, 220 at J3. Mark the three plugs.
+
+To change a module later: the power off, the skin over the board off, the tie cut, and the tape's two ends pulled together, straight up. Then a new tie.
 
 #### First try, on the bench
 
@@ -124,9 +134,9 @@ With our own boards, before any of them goes onto the arm: the seven processor m
 
 | | Do | Has to show |
 |---|---|---|
-| 1 | No power, the module not on yet. The beeper from plus to minus, and at 1 | no beep that stays |
+| 1 | No power, the module not in yet. The beeper from plus to minus, and at 1 | no beep that stays |
 | 2 | 30 V, limit 0.1 A | 0.01 A at most. At 1: 4.7 to 5.2 V. The other two plus: 30 V |
-| 3 | Off. The module soldered on, its USB socket up and towards the capacitor, and the look between it and the lights' plug. 30 V again, limit 0.1 A | 0.01 to 0.04 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
+| 3 | Off. The module into its sockets, its USB socket up and towards the capacitor. 30 V again, limit 0.1 A | 0.01 to 0.04 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
 
 **Off at once** when the supply sits at its limit for longer than a second, when a voltage is outside its figures, or when a part gets too hot to touch or smells. Then look for a splash of solder; nothing is tried a second time before it is found.
 
@@ -136,7 +146,7 @@ With our own boards, before any of them goes onto the arm: the seven processor m
 
 *This section stands in [Hardware/boards/t-board/README.md](../../Hardware/boards/t-board/README.md#first-try-on-the-bench).*
 
-### Step 6
+### Step 7
 
 With our own boards, the control board. All its parts come fitted but the two processor modules. First the first three rows of the table below, on its [supply cable](cables.md#control-boards-supply), of which only the end with the plug is made so far. When all three are right, the modules. Three short straight wires onto the debug pads under each, at its USB end, those of the watching module 2.5 mm longer. The pin strips, 9, 9 and 5 pins for each module, into the board with their short ends down. The watching module gets a second layer: from a spare piece of the same strip the pins are pulled out with pliers, 9, 9 and 5, and the bare plastic is slid down over its long ends before the module goes on. So it stands 2.5 mm higher than the other, and its USB plug passes over the supply's socket. Each module onto the long ends, lowered so that its three wires find their holes. Soldered from below, the long ends cut off above. The foam pad under the place of the watching module's USB plug. The red wire in that plug's cable is cut, as the board feeds this module itself: between the 5 V of its two plugs the meter must find nothing. Then the last three rows. For the sixth the cable of the power box's signals goes onto the box's terminals, for this once by itself: the main switch off and the mains lead out of the box first, as in step 1, and again when it comes off.
 
@@ -161,9 +171,11 @@ With our own boards, the control board. All its parts come fitted but the two pr
 
 *This section stands in [Hardware/boards/control/README.md](../../Hardware/boards/control/README.md#first-try-on-the-bench).*
 
-### Step 7
+### Step 8
 
-With our own boards, the converter's small board. First its seven wires onto it, their ends below cut to 1 mm: two thick ones with ring lugs, and five that end in the 6-pin plug. Two cable ties through its holes hold them, heads on top. Now the meter, from each hole to its lug or its pin in the 6-pin plug: 1 and 2 are 24 V, the two thick wires in blue; 3 is 'may run', the one thin wire; 4 and 5 are zero, white; 6 stays empty. By their wires the pins are known again later, when the plug hangs free. Two strips 1.5 mm thick onto the converter's face, clear of its pins and of the wires' end; two pieces of bare circuit board do. Then the board from above onto the nine pins, its cut-out corners over the four screw holes, down onto the strips. It fits one way round only, as one end of the converter has four pins and the other five. The strips keep it off the converter: the ends of the wires and the ties need that room below. About 1.5 mm of each pin comes through. Solder, then draw the strips out sideways: nothing stays under the board. This is done here and not on the arm, whose metal would draw the heat out of the pins. Then converter and forearm board are tried together, as the table below says: the forearm board's module is soldered on only after the second row. Afterwards its three fuses come out again.
+With our own boards, the converter's small board. First its seven wires onto it, their ends below cut to 1 mm: two thick ones with ring lugs, and five that end in the 6-pin plug. Two cable ties through its holes hold them, heads on top. Now the meter, from each hole to its lug or its pin in the 6-pin plug: 1 and 2 are 24 V, the two thick wires in blue; 3 is 'may run', the one thin wire; 4 and 5 are zero, white; 6 stays empty. By their wires the pins are known again later, when the plug hangs free. Two strips 1.5 mm thick onto the converter's face, clear of its pins and of the wires' end; two pieces of bare circuit board do. Then the board from above onto the nine pins, its cut-out corners over the four screw holes, down onto the strips. It fits one way round only, as one end of the converter has four pins and the other five. The strips keep it off the converter: the ends of the wires and the ties need that room below. About 1.5 mm of each pin comes through. Solder, then draw the strips out sideways: nothing stays under the board. This is done here and not on the arm, whose metal would draw the heat out of the pins. Then converter and forearm board are tried together, as the table below says. The forearm board's module goes in only after the second row, with its pins, its tape and its cable tie as in step 6. Three things differ. Its pins are two pieces of 9 and two of 2, from a strip of their own, and both pieces of 2 are filed. Only one hole stays empty, the middle one at the end, between the two pieces of 2, where the tie passes. And its USB socket points to the two big white plugs. So this module does not go into a T board, and one of theirs lacks two pins that are needed here: mark it. The tie comes after the table's last row. Afterwards the three fuses come out again.
+
+To change this module later, only the deep shell of the forearm's skin comes off, four screws, with the fan's and the lights' plugs.
 
 #### First try, on the bench, with the converter
 
@@ -173,9 +185,9 @@ With our own boards, the converter's small board. First its seven wires onto it,
 
 | | Do | Has to show |
 |---|---|---|
-| 1 | No power, the module not on yet, the three fuses in, the converter not connected. The beeper from "+ trunk" to "- trunk", at 1 and at 2; and between the converter's own two lugs | no beep that stays |
+| 1 | No power, the module not in yet, the three fuses in, the converter not connected. The beeper from "+ trunk" to "- trunk", at 1 and at 2; and between the converter's own two lugs | no beep that stays |
 | 2 | 30 V, limit 0.1 A | 0.01 to 0.03 A. At 1: 4.7 to 5.2 V. At 2: 4.7 to 5.3 V. "+ wrist" and "+ converter" against "- trunk": 30 V |
-| 3 | Off. The module soldered on, its USB socket up and towards the two big white plugs. 30 V again, limit 0.1 A | 0.02 to 0.05 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
+| 3 | Off. The module into its sockets, its USB socket up and towards the two big white plugs. 30 V again, limit 0.1 A | 0.02 to 0.05 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
 | 4 | Off. The converter's two lugs on "+ converter" and "- converter", its 6-pin plug free. 30 V, limit 0.5 A | as in 3 once its capacitors are full. In the free plug, pins 1 and 2 against 4 and 5: no 24 V. It is off by itself |
 | 5 | A wire from "+ trunk" to pin 3 of the free plug, which is "may run" | pins 1 and 2 against 4 and 5: 23.5 to 24.5 V, and about 0.15 A more. The wire away: the 24 V sink. Not for longer than a few minutes, as the converter has no metal under it yet and gets warm |
 | 6 | Off. The 6-pin plug into the board. 30 V again | at 3 and at 4: no 24 V, as nobody has asked for them |
@@ -188,6 +200,6 @@ With our own boards, the converter's small board. First its seven wires onto it,
 
 *This section stands in [Hardware/boards/forearm-board/README.md](../../Hardware/boards/forearm-board/README.md#first-try-on-the-bench-with-the-converter).*
 
-![Step 7](07-with-our-own-boards-the.png)
+![Step 8](08-with-our-own-boards-the.png)
 
 *Seen from the right.*

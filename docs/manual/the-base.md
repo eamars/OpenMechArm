@@ -1,6 +1,6 @@
 # The base
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model bacd14d0708e8b96485b0fe5e91acf8d -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 5ed1d3fcf7b99dd50c4eb1117674a375 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -86,7 +86,7 @@ The plugs, contacts, lugs and sleeves at the cables' ends are on the list of [th
 | [trunk, to J1](cables.md#trunk-to-j1) | 48 V | the power box (red on "48 V, plus", black on "48 V, return") | the T board at J1 (red on "+ in", black on "-") | 2190 mm |
 | [safety line, to J1](cables.md#safety-line-to-j1) | safety line | the power box (white on "safety line 1, plus", grey on "safety line 1, return", blue on "safety line 2, plus", purple on "safety line 2, return") | J1 (its first safety socket) | 2150 mm |
 | [CAN A, to J1](cables.md#can-a-to-j1) | CAN | the control board (its socket "CAN A") | J1 (its first CAN socket) | 190 mm |
-| [CAN B, to J4](cables.md#can-b-to-j4) | CAN | the control board (its socket "CAN B") | J4 (its first CAN socket) | 1210 mm |
+| [CAN B, to J4](cables.md#can-b-to-j4) | CAN | the control board (its socket "CAN B") | J4 (its first CAN socket) | 1220 mm |
 | [CAN C, to J1](cables.md#can-c-to-j1) | CAN | the control board (its socket "CAN C") | the T board at J1 (its socket "CAN in") | 310 mm |
 | [wrist camera's USB, to the forearm](cables.md#wrist-cameras-usb-and-5-v-to-the-forearm) | USB | its plug behind the base | the plug beside the forearm board | 1430 mm |
 | [wrist camera's 5 V, to the forearm](cables.md#wrist-cameras-usb-and-5-v-to-the-forearm) | USB | its plug behind the base | the plug beside the forearm board | 1420 mm |
@@ -120,96 +120,96 @@ What goes through one joint together is drawn here laid out flat, at one scale, 
 
 ![The strand through J1, laid out flat](strand-j1.png)
 
-*The strand through J1: all of it is in at step 27.*
+*The strand through J1: all of it is in at step 28.*
 
 ## The base
 
-### Step 8
+### Step 9
 
 The base is screwed together upside down, and the top plate helps, though it is not screwed on yet. Lay it on the bench with its four grooves up, one across each corner, and stand a post in each, the flat end down: the groove keeps the post from turning along with its screw. The base plate on top of them, turned over, so that the six holes sunk for screw heads face up and the four round the middle lie over the posts. An M8 x 25 through each of those four. The base plate's front edge, now and later, is the one with the two smooth 4 mm holes beside it.
 
 Once the plate is on the bench no key gets to these heads.
 
-**Bag 8**
+**Bag 9**
 
 - 4x M8 x 25: 12 N·m, thread glue on its end.
 
-![Step 8](08-the-base-is-screwed-together.png)
-
-*Seen from below: the part lies turned over.*
-
-### Step 9
-
-While it still stands there, the two thinner posts for the touch probe's holder, below the last two of the six holes, at one corner. Their two flats are away from the base plate, and the adjustable spanner holds each by them as its screw is tightened. Then lift the base plate with its six posts off the top plate, which comes back later with the base joint in it.
-
-These heads too are out of reach once the plate is on the bench.
-
-**Bag 9**
-
-- 2x M8 x 25: 12 N·m, thread glue on its end.
-
-![Step 9](09-while-it-still-stands-there.png)
+![Step 9](09-the-base-is-screwed-together.png)
 
 *Seen from below: the part lies turned over.*
 
 ### Step 10
 
+While it still stands there, the two thinner posts for the touch probe's holder, below the last two of the six holes, at one corner. Their two flats are away from the base plate, and the adjustable spanner holds each by them as its screw is tightened. Then lift the base plate with its six posts off the top plate, which comes back later with the base joint in it.
+
+These heads too are out of reach once the plate is on the bench.
+
+**Bag 10**
+
+- 2x M8 x 25: 12 N·m, thread glue on its end.
+
+![Step 10](10-while-it-still-stands-there.png)
+
+*Seen from below: the part lies turned over.*
+
+### Step 11
+
 The base plate stands the right way up on the bench, whose top is 1500 x 900 mm, a short side to the front. Its front edge is towards the bench's front, its rear edge 230 mm from the bench's rear edge, its side edge beside the touch probe's two posts 263 mm from the bench's edge on that side. There it is the template for four Ø9 holes through the bench top: drill through its four holes beside the posts. Those at its corners stay empty. A fifth hole, Ø30, is for the arm's wires, its middle 40 mm behind the base plate's rear edge and 75 mm across; both its edges are rounded by 3 mm with the half-round file. Two steel strips under the bench top, one along each side, each below a front hole and the rear one behind it, and four M8 x 50 from above into them. That is for a top 30 mm thick; for another the screws are 20 mm longer than it is thick.
 
 After the first weeks, as the wood shrinks: one screw at a time out, thread glue on it, back in, as tight as before.
 
-**Bag 10**
+**Bag 11**
 
 - 4x M8 x 50: 12 N·m, no thread glue.
 
 Mind: [Places on the bench](rules.md#places-on-the-bench).
 
-![Step 10](10-the-base-plate-stands-the.png)
+![Step 11](11-the-base-plate-stands-the.png)
 
 *Seen from the front and the right.*
 
-### Step 11
+### Step 12
 
 The printed clamp for the wires below the base joint. First an open cable tie down through one slot in its ear, under the ear and up through the other, its ends laid outwards: it waits for J1's power plug. Then the clamp's foot into the hole in the plate's middle, two M3 x 10 through its ears.
 
 Once the ear is screwed down no tie goes under it any more.
 
-**Bag 11**
+**Bag 12**
 
 - 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
-![Step 11](11-the-printed-clamp-for-the.png)
+![Step 12](12-the-printed-clamp-for-the.png)
 
 *Seen from the right.*
 
-### Step 12
+### Step 13
 
 Two small printed clamps, one on each side of the control board's place, each with two M3 x 10 from above. The one away from the touch probe's posts is for the thin cables at that board's plugs, which will lie over its screws: so it goes on now. The other is for the power box's wires.
 
-**Bag 12**
+**Bag 13**
 
 - 4x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
-![Step 12](12-two-small-printed-clamps-one.png)
+![Step 13](13-two-small-printed-clamps-one.png)
 
 *Seen from the rear and the right.*
 
-### Step 13
+### Step 14
 
 With our own boards: the T board on its two printed spacers, 4 mm high, their chamfered end on the metal, an M3 x 10 through each. Its parts are up, its plugs forwards between the two front posts, its terminals to the wires in the middle. Without our boards the T goes in the same place.
 
 The six M3 x 6 in this step's bag are for the ring lugs on its terminals: they wait until the wires come, in the next steps and once the joint is there.
 
-**Bag 13**
+**Bag 14**
 
 - 6x M3 x 6, ring lugs onto the terminals of the T boards: 0.45 N·m, thread glue on its end.
 - 2x M3 x 10: by hand until the head sits, no thread glue: it presses on a plastic spacer, which gives, and which thread glue cracks.
 
-![Step 13](13-with-our-own-boards-the.png)
+![Step 14](14-with-our-own-boards-the.png)
 
 *Seen from the front.*
 
-### Step 14
+### Step 15
 
 - **earth, to the base plate**, earth, drawn green: from the power box (green on "earth") to the earth lug on the base plate.
 - **earth, to the shoulder bracket**, earth, drawn green: from the earth lug on the base plate to the earth lug on the shoulder bracket, on through the base joint.
@@ -219,17 +219,17 @@ The earth lug onto the bare metal of the plate, an M3 x 10 into the thread betwe
 
 It goes on before the other wires, as they will lie over it.
 
-**Bag 14**
+**Bag 15**
 
 - 1x M3 x 10: 0.45 N·m, thread glue on its end.
 
 Mind: [An earth lug](rules.md#an-earth-lug).
 
-![Step 14](14-the-earth-lug-onto-the.png)
+![Step 15](15-the-earth-lug-onto-the.png)
 
 *Seen from above, the front of the arm at the top.*
 
-### Step 15
+### Step 16
 
 - **trunk, to J1**, 48 V, drawn red: from the power box (red on "48 V, plus", black on "48 V, return") to the T board at J1 (red on "+ in", black on "-").
 - **safety line, to J1**, safety line, drawn purple: from the power box (white on "safety line 1, plus", grey on "safety line 1, return", blue on "safety line 2, plus", purple on "safety line 2, return") to J1 (its first safety socket).
@@ -238,11 +238,11 @@ The wires that end at this joint and come from the power box: along the side of 
 
 Mind: [The T board's lugs](rules.md#the-t-boards-lugs), [Measuring a cable](rules.md#measuring-a-cable).
 
-![Step 15](15-the-wires-that-end-at.png)
+![Step 16](16-the-wires-that-end-at.png)
 
 *Seen from above, the front of the arm at the top.*
 
-### Step 16
+### Step 17
 
 - **CAN A, to J1**, CAN, drawn yellow: from the control board (its socket "CAN A") to J1 (its first CAN socket).
 - **CAN B, to J4**, CAN, drawn yellow: from the control board (its socket "CAN B") to J4 (its first CAN socket), on through the base joint.
@@ -252,11 +252,11 @@ The three CAN lines from the control board. The board itself comes later: until 
 
 Mind: [Measuring a cable](rules.md#measuring-a-cable).
 
-![Step 16](16-the-three-can-lines-from.png)
+![Step 17](17-the-three-can-lines-from.png)
 
 *Seen from above, the front of the arm at the top.*
 
-### Step 17
+### Step 18
 
 - **wrist camera's USB and 5 V, to the forearm**, USB, drawn orange: from its plug behind the base to the plug beside the forearm board, on through the base joint.
 - **shoulder camera's USB and 5 V, open side**, USB, drawn orange: from its plug behind the base to the camera, on through the base joint.
@@ -268,11 +268,11 @@ Each four is marked at both ends with its camera: the shoulder's two are not ali
 
 Mind: [Measuring a cable](rules.md#measuring-a-cable).
 
-![Step 17](17-the-cameras-wires-three-times.png)
+![Step 18](18-the-cameras-wires-three-times.png)
 
 *Seen from above, the front of the arm at the top.*
 
-### Step 18
+### Step 19
 
 - **trunk, J1 to J2**, 48 V, drawn red: from the T board at J1 (red on "+", black on "-") to the T board at J2 (red on "+ in", black on "-"), on through the base joint.
 - **CAN C, J1 to J2**, CAN, drawn yellow: from the T board at J1 (its socket "CAN on") to the T board at J2 (its socket "CAN in"), on through the base joint.
@@ -283,11 +283,11 @@ The pieces for the next stretch, to the shoulder. The trunk and CAN C start at t
 
 Mind: [The T board's lugs](rules.md#the-t-boards-lugs), [Measuring a cable](rules.md#measuring-a-cable).
 
-![Step 18](18-the-pieces-for-the-next.png)
+![Step 19](19-the-pieces-for-the-next.png)
 
 *Seen from above, the front of the arm at the top.*
 
-### Step 19
+### Step 20
 
 In the hold below the joint, 9 cables:
 
@@ -295,10 +295,10 @@ In the hold below the joint, 9 cables:
 2. **CAN C, J1 to J2**, CAN, yellow
 3. **trunk, J1 to J2**, 48 V, red
 4. **shoulder camera's USB and 5 V, upper arm's side**, USB, orange
-5. **shoulder camera's USB and 5 V, open side**, USB, orange
-6. **CAN B, to J4**, CAN, yellow
-7. **earth, to the shoulder bracket**, earth, green
-8. **safety line, J1 to J2**, safety line, purple
+5. **safety line, J1 to J2**, safety line, purple
+6. **shoulder camera's USB and 5 V, open side**, USB, orange
+7. **CAN B, to J4**, CAN, yellow
+8. **earth, to the shoulder bracket**, earth, green
 9. **CAN A, J1 to J2**, CAN, yellow
 
 The hold below the joint. All that goes up is laid from above into the groove of the clamp in the hole, all from its rear side: it dips through the hole and stands up at the column. The list above has these cables in the order in which they go in, what lies nearest the column first, so that none has to be pushed in under another. Four of them wear a thin Teflon sleeve since they were made, the safety line's and the three cameras': it is pushed up, out of the groove, as the clamp has to grip bare wires. Two ties round wires and column, one below the other, and the pull test.
@@ -307,11 +307,11 @@ Later the base joint hangs over all this.
 
 Mind: [Gripping the wires](rules.md#gripping-the-wires), [Sleeves in a bore](rules.md#sleeves-in-a-bore), [The pull test](rules.md#the-pull-test).
 
-![Step 19](19-the-hold-below-the-joint.png)
+![Step 20](20-the-hold-below-the-joint.png)
 
 *Seen from the rear.*
 
-### Step 20
+### Step 21
 
 Held here with the rest, 4 cables:
 
@@ -327,11 +327,11 @@ The five signal wires go in now even if our own boards come later, as sleeve and
 
 Mind: [Gripping the wires](rules.md#gripping-the-wires).
 
-![Step 20](20-the-hold-behind-the-base.png)
+![Step 21](21-the-hold-behind-the-base.png)
 
 *Seen from above, the front of the arm at the top.*
 
-### Step 21
+### Step 22
 
 
 Plugged in now, laid before:
@@ -343,15 +343,15 @@ Plugged in now, laid before:
 
 With our own boards: the control board on four printed spacers, 10 mm high, their chamfered end on the metal, over their threads in the plate. An M3 x 20 down through board and spacer into the plate at each, lightly, and without thread glue, which cracks the plastic: so tighten them once more after the first weeks. Then its plugs from the list above, each into the socket with that name printed beside it. The others stay empty for now: the computer's and its supply's come in the next step, the cameras' triggers with the cameras.
 
-**Bag 21**
+**Bag 22**
 
 - 4x M3 x 20: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
-![Step 21](21-with-our-own-boards-the.png)
+![Step 22](22-with-our-own-boards-the.png)
 
 *Seen from above, the front of the arm at the top.*
 
-### Step 22
+### Step 23
 
 - **Jetson's serial line**, other, drawn grey: from the Jetson to the control board (its socket "Jetson, serial").
 - **Jetson to the watch**, USB, drawn orange: from the Jetson to the control board (its socket "watch, USB to the Jetson").
@@ -364,15 +364,15 @@ With our own boards: the control board on four printed spacers, 10 mm high, thei
 
 With our own boards, the Jetson behind the base plate. Its power brick first, by itself: the meter between the minus of its plug and the earth pin of the mains plug. If they are joined, another brick. The printed tray gets its cable ties first, through its slots and the grooves below: two loops for the hub, in the two of its three rows that suit the hub's length, and one for the isolator, each of two 100 mm ties joined end to end. Then it lies flat on the bench, its tongue on the plate, two M3 x 10 from above, lightly and without thread glue, tightened once more after the first weeks. Before anything stands on it, the control board's three cables, from this side: through the gap between tray and plate, round to its plugs, side by side over the clamp there; two ties round them, pushed through the clamp from this side, just above the tray's tongue. A third through the board's two holes, over the plug marked 'watch, USB to the Jetson', which it holds down on the foam pad. Their other ends are finished once the Jetson and the hub stand. The meter at the control board's supply plug before that goes in: plus on pins 7 and 8, zero on 1 and 2. The NVMe drive into its slot under the kit's board. Then the kit as it is sold, on its own stand, between the tray's low rims, its sockets to the side where the arm's cables leave the plate; beside it the hub, on the kit's USB-C, and the isolator, in the cable of the UPS; the loops round them, pulled tight. What the watch's USB cable is longer than its way, about 90 mm, lies flat under the isolator's loop, in one round bow. The hub's own 5 V come from a small step-down converter on the branch that feeds the control board, behind the same fuse: the meter at its plug before that goes into the hub, which may not stand plus and minus changed over. The control board's serial line ends in a housing over all 40 bare pins of the Jetson, with contacts in 1, 6, 8 and 10 only and pin 1 marked. Look at it before the Jetson gets power: if a bare pin sticks out beside it, it sits one row off, and 5 V meet our signals. The USB sockets are all alike, but which device goes where matters, as no more than two cameras can send on one line. Into the Jetson's own: the wrist camera, the shoulder's and the base's on the open side, and the control board's watch. Into the hub's: the shoulder's and the base's on the upper arm's side, the mast's, and the UPS. The cameras come later: each socket gets its mark now, and each plug the same one. No metal of the computer may touch the arm.
 
-**Bag 22**
+**Bag 23**
 
 - 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
-![Step 22](22-with-our-own-boards-the.png)
+![Step 23](23-with-our-own-boards-the.png)
 
 *Seen from the rear and the right.*
 
-### Step 23
+### Step 24
 
 - **wrist camera's lead**, USB, drawn orange: from the Jetson to its plug behind the base.
 - **shoulder camera's lead, open side**, USB, drawn orange: from the Jetson to its plug behind the base.
@@ -386,31 +386,31 @@ Plugged in now, laid before:
 
 The plugs of the wrist's and the shoulder's two cameras, behind the base. Of these cameras' own cables only the end with the big USB plug is used, cut to 0.3 m, the one to the hub to 0.6 m, with the other half of the latching plug on it: the meter from each pin of the USB plug to its pin there, as the page on cables lists them, for the colours in a bought cable prove nothing. The other end, with the small plug that fits the camera, is kept: it is the pattern for the plug made here. The meter from the USB plug's pins to the colours at the cut, and from the same colours to the small plug's pins, and both are written down. Then the printed plate for the three pairs, onto the base plate's rear corner on the side of the touch probe's posts. First six cable ties through its slots, open, as they run below it; then two M3 x 10 from above, lightly and without thread glue, tightened once more after the first weeks: under the touch probe's holder an ordinary short 2.5 mm key gets to one of them then, a long one does not. The pairs are joined by the marks on them and laid onto it, their thin wires towards the base: next to the control board the wrist's, then the shoulder's open side, outermost the upper arm's side. One tie round each pair, one round each camera's own cable, so that a pull from outside does not reach the thin wires; the heads on top. The thin wires are about 0.1 m longer than their way: what is left over lies in a loop here, not beside the 48 V. The cables go down over the plate's rear edge, each to the USB socket with its mark: the wrist's and the open side's at the Jetson, the upper arm's side's at the hub..
 
-**Bag 23**
+**Bag 24**
 
 - 2x M3 x 10: by hand until the head sits, no thread glue: it presses on plastic, which gives, and which thread glue cracks.
 
-![Step 23](23-the-plugs-of-the-wrist.png)
+![Step 24](24-the-plugs-of-the-wrist.png)
 
 *Seen from the rear and the right.*
 
 ## The base joint in the top plate
 
-### Step 24
+### Step 25
 
 The base turn's stop screw, M8 x 25, into the bare top plate from below, the side with the round pocket and the grooves. The plate stands with one edge in the vice, between soft jaws: 12 N·m turn a loose plate in the hand.
 
 Its end stands 10 mm out on top, and the shoulder bracket's foot turns 1 mm over it: measure it, and if it stands more than 10.3 mm out take another of the same screws: their lengths differ by a few tenths of a millimetre. Once the joint hangs there no key reaches its head.
 
-**Bag 24**
+**Bag 25**
 
 - 1x M8 x 25: 12 N·m, thread glue on its end.
 
-![Step 24](24-the-base-turn-s-stop.png)
+![Step 25](25-the-base-turn-s-stop.png)
 
 *Seen from below: the part lies turned over.*
 
-### Step 25
+### Step 26
 
 - **sensors, base**, other, drawn grey: from the two temperature sensors to the T board at J1 (its socket "fan, NTC").
 
@@ -418,31 +418,31 @@ The base joint into the top plate from below, twelve M3 x 10 from above. The soc
 
 With our own boards: of the T board's two temperature sensors, on one 6-pin plug, the one with the longer wire is glued to the plate's underside, beside the joint, where the picture shows it, with a drop of epoxy; the plug hangs down for the T board below.
 
-**Bag 25**
+**Bag 26**
 
 - 12x M3 x 10: 2 N·m, thread glue on its end.
 
 Mind: [Faces at a joint](rules.md#faces-at-a-joint), [Screws into a joint](rules.md#screws-into-a-joint), [Temperature sensors](rules.md#temperature-sensors).
 
-![Step 25](25-the-base-joint-into-the.png)
+![Step 26](26-the-base-joint-into-the.png)
 
 *Seen from the front and the right.*
 
-### Step 26
+### Step 27
 
 The top plate onto the posts, its stop screw to the front, each post's flat end in its groove, four M8 x 25. The wires that stand up at the column are bent aside and stay below: they come up through the joint in the next step.
 
 The plate fits four ways and only this one is right.
 
-**Bag 26**
+**Bag 27**
 
 - 4x M8 x 25: 12 N·m, thread glue on its end.
 
-![Step 26](26-the-top-plate-onto-the.png)
+![Step 27](27-the-top-plate-onto-the.png)
 
 *Seen from the front and the right.*
 
-### Step 27
+### Step 28
 
 
 Plugged in now, laid before:
@@ -457,14 +457,14 @@ The wires up through the base joint's bore, from below, the top plate sitting on
 
 Mind: [Sleeves in a bore](rules.md#sleeves-in-a-bore).
 
-![Step 27](27-the-wires-up-through-the.png)
+![Step 28](28-the-wires-up-through-the.png)
 
 *Seen from below. Some of what is there already is left out.*
 
-### Step 28
+### Step 29
 
 All six stop rings of the pack are measured first, though only one goes on here: the outside, and the wall where it is thickest and thinnest. The two most alike are put aside for the shoulder, the thickest place marked on each. One of the others goes over the end of the base's stop screw and is glued to the plate with epoxy, both faces roughened with the file and wiped.
 
-![Step 28](28-all-six-stop-rings-of.png)
+![Step 29](29-all-six-stop-rings-of.png)
 
 *Seen from the front and the right.*
