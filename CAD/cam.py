@@ -33,6 +33,7 @@ from scipy import ndimage
 from scipy.cluster.hierarchy import fcluster, linkage
 from scipy.spatial import cKDTree
 
+import dims
 import machining
 import mill
 import solids
@@ -55,11 +56,13 @@ MILLS = {20: dict(reach=95, flute=45, rpm=8000, feed=2400, wide=4.0, deep=16.0),
          6: dict(reach=25, flute=16, rpm=10000, feed=1200, wide=1.0, deep=9.0), 4: dict(reach=15, flute=11, rpm=10000, feed=800, wide=.6, deep=6.0),
          3: dict(reach=12, flute=8, rpm=10000, feed=600, wide=.4, deep=3.0)}
 STEEL = dict(vc=90.0, tooth=.004, wide=.1)        # 42CrMo4 at about 30 HRC with coated end mills: m/min, feed per tooth and width of a roughing pass as shares of the diameter (assumed)
-THREAD = {"M2": .4, "M2.5": .45, "M3": .5, "M4": .7, "M5 insert": .8, "M6": 1.0, "M8": 1.25}
+THREAD = {"M2": .4, "M2.5": .45, "M3": .5, "M4": .7, "M6": 1.0, "M8": 1.25}
 TAP = mill.TAP | {1.6: "M2", 6.8: "M8"}
+TAPERED = 3                         # so many first turns of a tap cut no full thread: right through, it runs on by them, so that the thread is full at the far face
+MAGNET, SENSOR = dims.MARK_MAGNET, dims.MARK_SENSOR      # blind holes whose floor is flat to its edge: a magnet lies on the one, and the other leaves a thin web that the magnet is read through
 FLAT = 0.25                         # mm, the radius of a bevel cutter's tip, as cam_fusion.py describes it to Fusion
 CHUCK = {50: 60.0, 28: 100.0, 19: 100.0}    # how long a chuck is, by the diameter of its nut
-RELIEF = {(3.4, 2.5): "drill 3.4", (4.2, 2.5): "drill 4.2", (9.0, 6.8): "flat drill 9"}      # a wider hole that only lets the screw pass before its thread begins: one drill makes it
+RELIEF = {(3.4, 2.5): "drill 3.4", (4.2, 2.5): "drill 4.2", (9.0, 6.8): "flat drill 9", (4.5, 4.0): "drill 4.5"}      # a wider hole that only lets the screw pass before its thread begins: one drill makes it
 
 
 def slug(name):
@@ -159,7 +162,10 @@ def hole_steps(holes):
     def add(name, tool_name, hs, **expr):
         if hs:
             steps.append(dict(name=name, strategy=expr.pop("strategy", "drill"), tool=tool_name, faces=face(hs), expr=expr))
-    seats, plain = [h for h in holes if h["seat"]], [h for h in holes if not h["seat"]]
+    blind = lambda h, d: size(h) == d and not h["seat"] and not h["through"]
+    magnets, sensors = [h for h in holes if blind(h, MAGNET)], [h for h in holes if blind(h, SENSOR)]
+    holes = [h for h in holes if not blind(h, MAGNET)]
+    seats, plain = [h for h in holes if h["seat"]], [h for h in holes if not h["seat"] and not blind(h, SENSOR)]
     kind = lambda h: "tap" if size(h) in TAP else "ream" if size(h) in mill.PIN else "bore" if size(h) >= 10 else "plain"
     relief = lambda h: bool(h["seat"] and h["inner"]) and (size(h), size(h["inner"])) in RELIEF
     open_ = lambda h: h["inner"] and h["inner"]["clamping"] < h["clamping"]                # the hole in it is there from an earlier clamping: it leads the drill
@@ -174,6 +180,9 @@ def hole_steps(holes):
         deep = max(h["height"] for h in hs) > 3 * d
         add(f"drill Ø{d:g}", f"drill {d:g}", hs, cycleType="'deep-drilling'" if deep else "'drilling'",
             **(dict(drillTipThroughBottom="true", bottomHeight_offset="-0.3mm") if through else {}))
+    add(f"drill Ø{SENSOR:g}", f"drill {SENSOR:g}", sensors, cycleType="'deep-drilling'", bottomHeight_offset="0.2mm")      # its point stops short of the floor, which the flat drill then cuts
+    add(f"floor Ø{SENSOR:g}", f"flat drill {SENSOR:g}", sensors, cycleType="'drilling'")
+    add(f"floor Ø{MAGNET:g}", "mill 4", magnets, strategy="bore", plungeAngle="4deg", topHeight_mode="'from hole top'", topHeight_offset="1mm")
     for d, hs in groups([h for h in seats if not relief(h)], size):
         long = max(h["height"] for h in hs)
         m = max((k for k in MILLS if k <= d - 1.0 and MILLS[k]["reach"] >= long), default=0) or max(k for k in MILLS if k <= d - .4 and MILLS[k]["reach"] >= long)
@@ -183,8 +192,8 @@ def hole_steps(holes):
         add(f"bore Ø{d:g}", f"mill {m}", hs, strategy="bore", plungeAngle="3deg", **(dict(bottomHeight_offset="-0.3mm") if hs[0]["through"] else {}))
     for d, hs in groups([h for h in plain if kind(h) == "ream"], size):
         add(f"ream Ø{d:g}", f"ream {d:g}", hs, cycleType="'reaming'", bottomHeight_offset="-0.3mm" if hs[0]["through"] else "0.5mm")
-    for d, hs in groups([h for h in plain if kind(h) == "tap"], size):
-        add(f"tap {TAP[d]}", f"tap {TAP[d]}", hs, cycleType="'tapping'", bottomHeight_offset="0mm" if hs[0]["through"] else "1mm")
+    for (d, through), hs in groups([h for h in plain if kind(h) == "tap"], lambda h: (size(h), h["through"])):
+        add(f"tap {TAP[d]}", f"tap {TAP[d]}", hs, cycleType="'tapping'", bottomHeight_offset=f"-{TAPERED * THREAD[TAP[d]]:.2f}mm" if through else "1mm")
     return steps
 
 
@@ -192,7 +201,7 @@ def plan(name):
     """Writes job.json: everything Fusion has to know, in Fusion's own words for each step."""
     how, shape = tomllib.loads((HERE / "clampings.toml").read_text(encoding="utf-8"))[slug(name)], solids.step(step_file(name))
     metal = how.get("metal", "6061")
-    drills = ["holes" in c["cut"] for c in how["clamping"]]
+    drills = [any(cut == "holes" or "holes" in cut and isinstance(cut, dict) for cut in c["cut"]) for c in how["clamping"]]
     if metal != "6061" and any(drills):
         raise ValueError(f"{name}: no speeds for drills in {metal}")
     corners = mill.triangles(shape).reshape(-1, 3)
@@ -262,6 +271,9 @@ def plan(name):
             for step in steps[already:]:
                 if over:                                                    # from one place to the next above them. Fusion's own 5 mm goes through them
                     step["expr"] |= dict(retractHeight_mode="'from stock top'", retractHeight_offset=f"{over + 3:g}mm", clearanceHeight_mode="'from stock top'", clearanceHeight_offset=f"{over + 5:g}mm")
+                if "start" in cut and what == "holes" and step["tool"].startswith("spot"):          # the block still stands over these holes: they are centred on it
+                    deep = float(step["expr"]["bottomHeight_offset"].removesuffix("mm"))
+                    step["expr"] |= dict(bottomHeight_mode="'from surface top'", bottomHeight_offset=f"{cut['start'] * float(up.sum()) - high + deep:.3f}mm")
                 if "start" in cut:
                     step["expr"] |= dict(topHeight_mode="'from surface top'", topHeight_offset=f"{cut['start'] * float(up.sum()) - high:.3f}mm")
                 if "out" in cut:
