@@ -584,9 +584,9 @@ check = "CAD/drawing.py current"
 what = "a hole more than the part has"
 file = "CAD/drawings.toml"
 after = 'name = "tool plate"'
-old = "d = 5.0, count = 4"
-new = "d = 5.0, count = 5"
-says = "4 holes at D, 5 meant"
+old = "d = 2.5, key = \"m3\", count = 5"
+new = "d = 2.5, key = \"m3\", count = 6"
+says = "5 holes at H, 6 meant"
 [[mistake]]
 check = "CAD/drawing.py current"
 what = "a tongue of another width"
@@ -1238,10 +1238,18 @@ says = "turn it out of a hand"
 check = "CAD/manual.py lines 54"
 what = "a picture of the manual without the lines where two faces pass smoothly into each other: the joint's bore was half a circle"
 file = "CAD/manual_draw.py"
-old = '''np.minimum(shot("face", "ink")[0], shot("face", "grey")[0])'''
-new = '''shot("face", "ink")[0]'''
+old = '''np.minimum(shot("face", "laid", "ink")[0], shot("face", "laid", "grey", "laid ink")[0])'''
+new = '''shot("face", "laid", "ink")[0]'''
 says = "a border that can be seen has no line: "
 
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "a note that names a row of holes by its letter: the letter moves on with the next new hole, and the note then names other holes"
+file = "CAD/drawings.toml"
+after = 'name = "shoulder bracket"'
+old = "Threads <saddle> are cut from below"
+new = "Threads K are cut from below"
+says = "is a row's letter typed by hand"
 [[mistake]]
 check = "CAD/drawing.py current"
 what = "a bevel round a hole that no word gives"
