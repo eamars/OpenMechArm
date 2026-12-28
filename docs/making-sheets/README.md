@@ -42,17 +42,17 @@ The pages are written by [`CAD/sheet.py`](../../CAD/sheet.py) from the drawn par
 | --- | --- | --- | --- | --- | --- |
 | <img src="wire-clamp-base-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp base](wire-clamp-base.md) | in the base plate's cable hole and out to the open side, two M3 x 10 | 21 mm | 1330 mm² | passes, with notes |
 | <img src="wire-saddle-shoulder-on-the-bed.png" alt="on the bed" width="140"> | [Wire saddle shoulder](wire-saddle-shoulder.md) | in the slot of the shoulder bracket's foot, two M3 x 10 | 15.6 mm | none | passes, with notes |
-| <img src="wire-clamp-shoulder-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp shoulder](wire-clamp-shoulder.md) | in the trough of the bracket's foot, beside the shoulder joint, two M3 x 10 | 35.6 mm | 23 mm² | passes, with notes |
+| <img src="wire-clamp-shoulder-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp shoulder](wire-clamp-shoulder.md) | in the trough of the bracket's foot, beside the shoulder joint, two M3 x 10 | 35.6 mm | none | passes, with notes |
 | <img src="wire-clamp-elbow-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp elbow](wire-clamp-elbow.md) | upper arm's outer face, two M3 x 10 | 39.4 mm | none | passes, with notes |
 | <img src="wire-clamp-upper-arm-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp upper arm](wire-clamp-upper-arm.md) | upper arm, two M3 x 10 | 11.6 mm | none | passes, with notes |
 | <img src="wire-clamp-forearm-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp forearm](wire-clamp-forearm.md) | forearm, two M3 x 10 | 19.9 mm | none | passes, with notes |
-| <img src="wire-clamp-behind-J4-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp behind J4](wire-clamp-behind-J4.md) | forearm end wall, from behind, two M3 x 10 | 46.1 mm | 88 mm² | passes, with notes |
+| <img src="wire-clamp-behind-J4-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp behind J4](wire-clamp-behind-J4.md) | forearm end wall, from behind, two M3 x 10 | 46 mm | none | passes, with notes |
 | <img src="wire-clamp-wrist-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp wrist](wire-clamp-wrist.md) | wrist bracket 1, two M3 x 10 | 44 mm | none | passes, with notes |
 | <img src="wire-cradle-wrist-on-the-bed.png" alt="on the bed" width="140"> | [Wire cradle wrist](wire-cradle-wrist.md) | wrist bracket 2, two M3 x 10 | 38 mm | 18 mm² | passes, with notes |
 | <img src="wire-strap-wrist-on-the-bed.png" alt="on the bed" width="140"> | [Wire strap wrist](wire-strap-wrist.md) | wrist bracket 1, two M3 x 10 | 3 mm | none | passes, with notes |
 | <img src="wire-clamp-bench-trunk-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp bench trunk](wire-clamp-bench-trunk.md) | base plate, beside the control board, two M3 x 10 | 7.2 mm | none | passes, with notes |
 | <img src="wire-clamp-bench-cables-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp bench cables](wire-clamp-bench-cables.md) | base plate, beside the control board's plugs, two M3 x 10 | 7.2 mm | none | passes, with notes |
-| <img src="T-board-carrier-shoulder-on-the-bed.png" alt="on the bed" width="140"> | [T board carrier shoulder](T-board-carrier-shoulder.md) | rear edge of the shoulder bracket's foot, two M3 x 10 | 14.2 mm | 2090 mm² | fails |
+| <img src="T-board-carrier-shoulder-on-the-bed.png" alt="on the bed" width="140"> | [T board carrier shoulder](T-board-carrier-shoulder.md) | rear edge of the shoulder bracket's foot, two M3 x 10 | 14.2 mm | 2090 mm² | passes, with notes |
 | <img src="T-board-carrier-elbow-on-the-bed.png" alt="on the bed" width="140"> | [T board carrier elbow](T-board-carrier-elbow.md) | upper arm's outer face, over the wires, four M3 x 10 | 25.6 mm | none | passes, with notes |
 | <img src="board-tray-base-on-the-bed.png" alt="on the bed" width="140"> | [Board tray base](board-tray-base.md) | base plate, open side, three M3 x 10 in threads of the pattern | 9 mm | none | passes, with notes |
 | <img src="board-spacer-8-on-the-bed.png" alt="on the bed" width="140"> | [Board spacer 8](board-spacer-8.md) | under the forearm board | 8 mm | none | passes |
@@ -73,6 +73,7 @@ The pages are written by [`CAD/sheet.py`](../../CAD/sheet.py) from the drawn par
 | <img src="gripper-jaw-on-the-bed.png" alt="on the bed" width="140"> | [Gripper jaw](gripper-jaw.md) | one on each carriage | 38 mm | 333 mm² | passes, with notes |
 | <img src="hotend-wedge-on-the-bed.png" alt="on the bed" width="140"> | [Hotend wedge](hotend-wedge.md) | on the hotend's tool plate, four M3 x 10 through the plate's back into lock nuts | 39.5 mm | none | passes |
 | <img src="Orbiter-plate-on-the-bed.png" alt="on the bed" width="140"> | [Orbiter plate](Orbiter-plate.md) | on the hotend's wedge, four M3 x 10 into its inserts | 54 mm | none | passes, with notes |
+| <img src="Rapido-block-on-the-bed.png" alt="on the bed" width="140"> | [Rapido block](Rapido-block.md) | on the hotend's plate, four M3 x 10 from behind into its inserts | 35.2 mm | none | passes, with notes |
 
 ## The printed skin
 

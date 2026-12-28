@@ -25,17 +25,15 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 
 Printed standing on its rear end, no support. Two cable ties, which a hand reaches from the side.
 
-Measured: 23 mm² hang over the bed, flatter than 45 degrees, and need support from it.
+Measured: nothing larger than 5 mm² hangs over the bed, so it needs no support.
 
-The printer bridges 7 mm² in 5 places, at most 3 mm from side to side.
-
-35 mm² hang over the part itself, flatter than 45 degrees, and nothing holds them: support grows from the bed only. To be drawn differently.
+The printer bridges 36 mm² in 2 places, at most 2 mm from side to side.
 
 ## What the checker says
 
 Prints. Look at these on purpose:
 
 - Flat levels off the 0.2 mm layer grid (mm from bed): 25.7. The slicer moves each by up to 0.10 mm.
-- 18 sharp outside vertical edges. Fillet them (r0.8-1 small parts, more on large flat parts).
+- 20 sharp outside vertical edges. Fillet them (r0.8-1 small parts, more on large flat parts).
 
 <sub>Written by script from the drawn part. The part as drawn on 29 December 2026.</sub>

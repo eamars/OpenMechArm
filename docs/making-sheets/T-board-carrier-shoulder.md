@@ -27,16 +27,12 @@ Printed lying, the board's side up, with support from the bed under its frame. T
 
 Measured: 2090 mm² hang over the bed, flatter than 45 degrees, and need support from it.
 
-The printer bridges 119 mm² in 4 places, at most 20 mm from side to side.
-
-5 mm² hang over the part itself, flatter than 45 degrees, and nothing holds them: support grows from the bed only. To be drawn differently.
+The printer bridges 120 mm² in 4 places, at most 20 mm from side to side.
 
 ## What the checker says
 
-Fails: it would not come out as drawn.
+Prints. Look at these on purpose:
 
-- **Fault:** Levels closer than one layer (mm): 3.5 / 3.6, 6.5 / 6.6. One of them vanishes in the slice.
-- Flat levels off the 0.2 mm layer grid (mm from bed): 3.5, 6.5. The slicer moves each by up to 0.10 mm.
 - Round hole through a downward-facing ceiling (h, hole dia): 2.6 / 6.0. Add stacked bridge layers (slot, then square, 0.2 mm each) or print it the other way up.
 - Flat ceilings bridging more than 20 mm (h, area mm2, short span mm): 2.6 / 2077 / 55.0.
 - 16 sharp outside vertical edges. Fillet them (r0.8-1 small parts, more on large flat parts).

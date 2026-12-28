@@ -13,25 +13,24 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 | Place | forearm end wall, from behind, two M3 x 10 |
 | Pieces | 1 |
 | Material | ABS |
-| Size | 92.6 x 46.1 x 28 mm |
-| Height | 46.1 mm, 230 layers of 0.2 mm |
+| Size | 92.6 x 46 x 28 mm |
+| Height | 46 mm, 230 layers of 0.2 mm |
 | On the bed | 10.0 cm² |
 | Weighs | about 13 g, without support |
 | Profile | 4 walls, 5 layers above and below, 40 % grid |
 
 ## How it lies, and what needs support
 
-Printed lying on its long back edge, with a little support from the bed under the column's head. An arm along J4 to a column on its axis, 22 behind it. Leaves with the wrist. Two cable ties.
+Printed lying on its long back edge, no support. An arm along J4 to a column on its axis, 22 behind it. Leaves with the wrist. Two cable ties.
 
-Measured: 88 mm² hang over the bed, flatter than 45 degrees, and need support from it.
+Measured: nothing larger than 5 mm² hangs over the bed, so it needs no support.
 
-The printer bridges 110 mm² in 7 places, at most 4 mm from side to side.
+The printer bridges 107 mm² in 6 places, at most 4 mm from side to side.
 
 ## What the checker says
 
 Prints. Look at these on purpose:
 
-- Flat levels off the 0.2 mm layer grid (mm from bed): 38.3, 40.1, 46.1. The slicer moves each by up to 0.10 mm.
 - 18 sharp outside vertical edges. Fillet them (r0.8-1 small parts, more on large flat parts).
 - Bottom outer edge not fully chamfered (4 sharp, 0 filleted). 45 deg chamfer, 0.3-0.4 mm; a bottom fillet is an overhang.
 

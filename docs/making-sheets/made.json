@@ -33,7 +33,19 @@
    "none",
    "passes, with notes"
   ],
-  "of": "417b8838a7a17c1b4fee7b67d21ff851"
+  "of": "f519cb9cb6268064304dc94d53ff0e5d"
+ },
+ "Rapido-block": {
+  "name": "Rapido block",
+  "row": [
+   "<img src=\"Rapido-block-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Rapido block](Rapido-block.md)",
+   "on the hotend's plate, four M3 x 10 from behind into its inserts",
+   "35.2 mm",
+   "none",
+   "passes, with notes"
+  ],
+  "of": "21edebcf4a555870e6d02421259b89b8"
  },
  "T-board-carrier-elbow": {
   "name": "T board carrier elbow",
@@ -55,9 +67,9 @@
    "rear edge of the shoulder bracket's foot, two M3 x 10",
    "14.2 mm",
    "2090 mm²",
-   "fails"
+   "passes, with notes"
   ],
-  "of": "8852968b20b045d77c8691382750070f"
+  "of": "2f4a17ac6ce901d2fae38596b55ca4ef"
  },
  "base-plate": {
   "name": "base plate",
@@ -247,7 +259,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "6c281afb511606033967b3655d1e824c"
+  "of": "3ef5f0a505e7575974855b5d5d94b31c"
  },
  "gripper-jaw": {
   "name": "gripper jaw",
@@ -755,11 +767,11 @@
    "<img src=\"wire-clamp-behind-J4-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Wire clamp behind J4](wire-clamp-behind-J4.md)",
    "forearm end wall, from behind, two M3 x 10",
-   "46.1 mm",
-   "88 mm²",
+   "46 mm",
+   "none",
    "passes, with notes"
   ],
-  "of": "6c43cbb195752bee314bfda2974242b5"
+  "of": "f167a3f636378b2ad90524ac03de6039"
  },
  "wire-clamp-bench-cables": {
   "name": "wire clamp bench cables",
@@ -816,10 +828,10 @@
    "[Wire clamp shoulder](wire-clamp-shoulder.md)",
    "in the trough of the bracket's foot, beside the shoulder joint, two M3 x 10",
    "35.6 mm",
-   "23 mm²",
+   "none",
    "passes, with notes"
   ],
-  "of": "95d6e864984f9ee5473a295f46eacf90"
+  "of": "a575683f94a196e8450e0d8d9ddb16ad"
  },
  "wire-clamp-upper-arm": {
   "name": "wire clamp upper arm",
