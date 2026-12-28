@@ -223,7 +223,7 @@ def switch_stands_wrong():
 
 
 @case(HELP, "A lever end comes down on a stud",
-      "The holder is 2 mm off along the way a tool slides in, and turned by 0.8°. The ring lies on the stud, here with 297 N.",
+      "The holder is 2 mm off along the way a tool slides in, and turned by 0.8°. The ring lies on the stud, here with about 300 N.",
       "Here, at the touch probe's holder, a knock. On the bench mostly nothing. If a tool is to be taken: something is in the way.",
       "Here it stops, and “lead out” brings the tool along. On the bench J6's first press takes the lever end off the stud. Without a tool it goes up again.",
       shows=(("stud on", [("the lever end lies on the stud", "on the stud")]), ("levers", [("no air here", "air, less")])))

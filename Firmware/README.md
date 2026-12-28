@@ -39,6 +39,7 @@ These are sums: a simulated run was played to the code as it is built for the ch
 - **The watch with the Jetson off** and its USB cable in: it has to go on changing its pin.
 - **The serial line to the Jetson at 3 million baud.** Ours makes that rate exactly; whether the Jetson does is not known. **Look at the Jetson's pin 8 first: it has to rest at 3.3 V.** Two people measured or saw it dead on an Orin Nano kit with JetPack 7 (L4T R39.2), as nothing there gives the pin to the serial port. NVIDIA's advice was to load the kit with its "super" configuration or to set the pin in the pinmux file; nobody wrote back whether it helped ([NVIDIA's forum](https://forums.developer.nvidia.com/t/373290), June 2026). With that pin low the watch takes the Jetson as off and never starts its USB, so the arm does not go on.
 - **The flash:** how long it takes to be emptied and written.
+- **New programs over the line:** three in a row on a loose module, so that each of its two places gives way to the other, with the power pulled once during a trial and once just as the program is to be kept. After each the module has to run one of the two.
 
 ## Which program goes into which module
 
@@ -64,8 +65,23 @@ From the papers of the module and its chip, and from the chip's own start-up pro
 4. **Count the flashes** of the module's light, up to the pause, and compare them with the table. Dark, or another number: once more from step 1.
 5. Write on the module what it is. Two of them look alike.
 
-**One file does it all.** It divides the module's memory into two places for programs and puts this one into the first. Later programs come over the CAN line into the other place, so that a bad one can be taken back; the sending is not built yet. The same file puts a module right whatever has happened to it, and leaves alone what the control board remembers of the joints' zeros.
+**One file does it all.** It divides the module's memory into two places for programs and puts this one into the first. Later programs come over the CAN line into the other place, so that a bad one can be taken back. The same file puts a module right again when one of our programs has gone wrong on it, and leaves alone what the control board remembers of the joints' zeros.
 
 Before each start the chip looks whether a program is whole. If not, it takes the one in the other place.
 
 Sources: Waveshare's page of the [RP2350-Zero](https://www.waveshare.com/wiki/RP2350-Zero); Raspberry Pi's [datasheet of the RP2350](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf), sections 5.1 and 5.5; its [start-up program](https://github.com/raspberrypi/pico-bootrom-rp2350). Read on 2026-12-28.
+
+## A new program for a board that is in the arm
+
+`python Firmware/build.py chip` writes a second file for each board that hangs on the boards' CAN line: `t-board.new`, `forearm-board.new`, `gripper-board.new`. It goes from the arm's computer over the control board to the board, while the arm rests on its brakes. Nothing can switch it on until the board has kept the new program or has its old one back.
+
+    link.renew("T board at J2", new_program.read("out/software/firmware/chip/t-board.new"))
+    link.renewing, link.renew_words         how it stands, and the same in words
+
+1. The board writes it into the place it does not run from, and reads each page back. A file for another kind of board is refused before anything is written.
+2. When all of it is there and its sum is right, the board starts it on trial.
+3. After 10 s in which it was there without a break, the control board tells it to keep it. Otherwise the old one is back within 17 s.
+
+In the simulator a program of 20 KB is there in 2 s and kept after 12. With the slowest flash its maker allows it takes 15. Whatever ends it early, a power cut too, leaves the old program running, and it can be sent again (`python sim/boards_check.py`). **Not tried on a module yet.**
+
+The three T boards take the same file, one after the other. **The control board's own two programs come by USB,** as the first ones do: hold BOOT, then copy the file. They come before the boards' when `arm/buses.toml` has changed, as the control board keeps only a program that was made from its own text.

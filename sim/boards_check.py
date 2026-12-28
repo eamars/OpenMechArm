@@ -19,6 +19,7 @@ import numpy as np
 from bus_arm import Arm, arm_model
 from can_bus import Frame
 from bus_check import HOME, eased, ready, standing, swing, until
+from new_program import NewProgram
 import own_boards
 import traced
 from control_board import Board, build, buses, link
@@ -603,12 +604,155 @@ def bad_programs_go_back():
             say(all(tried) and good and works, f"{b.name} gets a program that {what}: the old one is back within {own_boards.TRIAL:.0f} s, and the arm goes on{why(board)}")
 
 
+def sends(board, b, program, kind=None):
+    """As the arm's computer does it, with the bytes that stand for the program."""
+    board.link.renew(b.name, NewProgram(kind or b.kind, 0, program.bytes))
+
+
+def ends(arm, board, most=40.0):
+    """Until a new program is there or is not coming; how long that took."""
+    until(arm, lambda: board.link.renewing not in ("none", "begins", "comes", "whole", "tried"), most)
+    return board.link.renewing
+
+
+def comes_over_the_line():
+    arm, board, _ = ready()
+    b = board.own[NAMES[1]]
+    new, began, said = b.new(), arm.clock.now, []
+    arm.clock.every(0.01, lambda: board.link.renewing in said or said.append(board.link.renewing))
+    sends(board, b, new)
+    until(arm, lambda: b.trial is new, 20.0)
+    took = arm.clock.now - began
+    end = ends(arm, board)
+    old, second = b.program, b.new(hangs=8.0)
+    sends(board, b, second)
+    again = ends(arm, board)
+    say(again == "went back" and b.program is old, f"another one right after it, which hangs after 8 s: {again}, and the first one runs again")
+    say(end == "kept" and old is new and took < 8 and [s for s in [*said, end] if s not in ("none", "begins", "whole")][:3] == ["comes", "tried", "kept"] and goes_on(arm, board), f"a new program of {len(new.bytes) // 1024} KB goes over the line to {b.name} in {took:.1f} s, is tried and kept, {arm.clock.now - began:.0f} s in all, and the arm goes on{why(board)}")
+
+
+def lost_on_the_way():
+    arm, board, _ = ready()
+    b, chance, lost = board.own[NAMES[-1]], np.random.default_rng(5), [0]
+    hears = b._hear
+
+    def some(frame):
+        if frame.id & 0x780 == TEXT["program"]["part"] and chance.random() < 0.03:
+            lost[0] += 1
+        else:
+            hears(frame)
+    b.port.hear = some
+    spoilt = lambda data: bytes([data[0] ^ 1, *data[1:]]) if chance.random() < 0.05 else data
+    board.spoils = spoilt
+    new = b.new()
+    sends(board, b, new)
+    until(arm, lambda: b.trial is new, 40.0)
+    board.spoils = None
+    say(b.trial is new and lost[0] > 20, f"{lost[0]} of its parts are lost on the boards' line and one message in twenty to and from the computer: the {b.name} has all of it at the end")
+    arm, board, _ = ready()
+    b, was = board.own[NAMES[0]], own_boards.EMPTIES
+    own_boards.EMPTIES = 0.4
+    began, new = arm.clock.now, b.new()
+    sends(board, b, new)
+    end = ends(arm, board)
+    own_boards.EMPTIES = was
+    say(end == "kept" and b.program is new, f"a flash that takes 0.4 s to empty 4 KB, the worst its maker allows: it is there and kept after {arm.clock.now - began:.0f} s")
+
+
 def not_its_own():
     arm, board, _ = ready()
-    b, forearm = board.own[NAMES[0]], board.own[NAMES[-1]]
-    taken = b.takes("forearm-board"), forearm.takes("t-board"), board.own[NAMES[1]].takes(half=True)
+    b, forearm, seen = board.own[NAMES[0]], board.own[NAMES[-1]], []
+    for one, other in ((b, forearm), (forearm, b)):
+        sends(board, one, other.new(), other.kind)
+        seen.append(ends(arm, board))
+    wrong = NewProgram(b.kind, 0, b.new().bytes)
+    wrong.check ^= 1
+    board.link.renew(b.name, wrong)
+    end = ends(arm, board)
+    say(end == "broken" and not b.restarts, f"a program whose sum is not right, though each of its pages is: it is not started, and the computer is told: {end}")
+    say(seen == ["refused"] * 2 and not any(x.restarts for x in board.own.all), "a forearm board's program for a T board, and a T board's for the forearm board: neither takes it")
+    new = b.new()
+    sends(board, b, new)
+    until(arm, lambda: board.link.renewing == "comes")
+    arm.clock.run(0.3)
+    on = board.switch_on(), board.switch_on(weak=True)
+    say(not any(on) and board.state == "ready", "while it is on its way nothing switches the arm on")
+    until(arm, lambda: b.trial is new, 20.0)
+    arm.clock.run(3.0)
+    on = board.switch_on(), board.switch_on(weak=True)
+    say(not any(on) and board.state == "ready" and b.trial is new, "nor while the board tries it: it would start anew in the middle of the arm's work")
+    sends(board, board.own[NAMES[1]], new)
     arm.clock.run(1.0)
-    say(not any(taken) and not any(x.restarts for x in board.own.all) and goes_on(arm, board), "a forearm board's program for a T board, a T board's for the forearm board, and one that came only half: none is started, and nothing stands still")
+    say(board.link.renewing == "not now", "while one board tries its new program no other gets one")
+    arm, board, _ = ready()
+    b = board.own[NAMES[0]]
+    on = board.switch_on()
+    sends(board, b, b.new())
+    arm.clock.run(1.0)
+    say(on and board.link.renewing == "not now" and board.state == "on" and not b.restarts, "with the arm on, no board takes a new program")
+
+
+def does_not_arrive():
+    """Whatever ends it before all of it is there: the old program goes on."""
+    def worn(arm, board, b):
+        b.spoils = lambda at, page: page if at != 5 * 1024 else bytes(256)
+
+    def power(arm, board, b):
+        arm.power(0.0)
+        arm.clock.run(1.0)
+        arm.power(48.0)
+        arm.clock.run(3.0)
+
+    def computer(arm, board, b):
+        board.computer = False
+        arm.clock.run(4.0)
+        board.computer = True
+        arm.clock.run(0.2)
+
+    def anew(arm, board, b):
+        b._starts_anew()
+        arm.clock.run(1.0)
+
+    def leader(arm, board, b):
+        board.restart()
+        arm.clock.run(1.0)
+    for what, does, words in ((worn, "its flash does not take one page", "broken"), (computer, "the computer goes away for 4 s", "silent"), (anew, "it starts anew", "broken"), (power, "the power goes", None), (leader, "the control board starts anew", None)):
+        arm, board, _ = ready()
+        b = board.own[NAMES[1]]
+        old, new = b.program, b.new()
+        sends(board, b, new)
+        until(arm, lambda: board.link._new_said and board.link._new_said["there"] > 4 * 1024, 5.0)
+        what(arm, board, b)
+        until(arm, lambda: board.link.renewing in ("broken", "silent"), 5.0 if words else 0.1)
+        said, b.spoils = board.link.renewing, lambda at, page: page
+        stays = b.program is old and b.trial is None and b.runs
+        if board.state != "ready":
+            arm.box.again()
+            board.set_up()
+        sends(board, b, new)
+        end = ends(arm, board)
+        say(stays and (words is None or said == words) and end == "kept" and b.program is new, f"{does} while {b.name} gets its new program: the old one goes on{f', and the computer is told: {said}' if words else ''}. Sent once more, it is {end}")
+
+
+def from_another_text():
+    """The board on the arm was made from another arm/buses.toml than the control board, as after every change of it: this is how it gets the right one."""
+    arm = Arm(start=HOME)
+    board = Board(arm)
+    b = board.own[NAMES[1]]
+    b.program = own_boards.Program(own_boards.firmware(f"{b.k}-old", b.what, True))
+    arm.power(48.0)
+    arm.clock.run(2.2)
+    board.set_up()
+    was, new = states(board)[1], b.new()
+    sends(board, b, new)
+    end = ends(arm, board)
+    say(was == "other" and end == "kept" and goes_on(arm, board), f"{b.name} has a program from another arm/buses.toml, and gets the right one over the line: {end}{why(board)}")
+    arm, board, _ = ready()
+    b = board.own[NAMES[1]]
+    old = b.program
+    sends(board, b, b.new(other_text=True))
+    end = ends(arm, board)
+    say(end == "went back" and b.program is old and states(board) == ALL_THERE, f"a new one that was made from another arm/buses.toml: {board.link.renew_words}")
 
 
 def trial_is_cut_short():
@@ -640,8 +784,10 @@ def trial_is_cut_short():
     on = board.switch_on()
     board.follow(swing)
     arm.clock.run(12.0)
-    waits = b.trial is new
-    say(on and waits and board.state == "on", "the arm works while a board is on trial: it is not told to keep its program then, as it would do nothing else for a moment")
+    waits = b.trial is new and board.state == "on"
+    arm.clock.run(5.0)
+    say(on and waits and board.state == "stopped" and standing(arm) and b.trial is None, "a control board that knows nothing of the trial, as it has started anew itself, lets the arm work. The board is not told to keep its program "
+        f"then, as it would do nothing else for a moment. The old one is back after its 16.7 s, and the arm stands on its brakes: {board.why}")
 
 
 def what_it_measures():
@@ -677,7 +823,7 @@ def what_it_measures():
         "before the first 64 readings, and 20 ms after the measuring part has fallen silent, there is no temperature, and no volts or amps; and a wire that nobody has read is not taken for one at 0 V")
 
 
-CHECKS = (what_it_measures, new_program_is_kept, bad_programs_go_back, not_its_own, trial_is_cut_short, amps_add_up, on_a_wrong_lug, on_no_lug, with_the_worst_sensor, tool_goes_off, goes_out, what_they_feel, leans_over, in_step, lights, falls_silent, dead_line, not_ours, too_hot, loses_a_sensor, touches, something_is_hit)
+CHECKS = (what_it_measures, new_program_is_kept, bad_programs_go_back, comes_over_the_line, lost_on_the_way, not_its_own, does_not_arrive, from_another_text, trial_is_cut_short, amps_add_up, on_a_wrong_lug, on_no_lug, with_the_worst_sensor, tool_goes_off, goes_out, what_they_feel, leans_over, in_step, lights, falls_silent, dead_line, not_ours, too_hot, loses_a_sensor, touches, something_is_hit)
 
 
 def found(k):

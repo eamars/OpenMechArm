@@ -11,6 +11,7 @@
 #include "limits.h"
 #include "lines.h"
 #include "rule.h"
+#include "sending.h"
 #include "tool.h"
 #include "zeros.h"
 
@@ -72,6 +73,7 @@ void control_start(void) {
     zeros_start();
     limits_start();
     boards_start();
+    sending_start();
     tool_start();
     rule_tool((const int32_t[3]) {0});
     path_start(now.target);
@@ -403,6 +405,7 @@ void control_cycle(void) {
         stop(WHY_POWER_BOX, NOBODY, 0);
     }
     boards_cycle(now.cycle, look(), now.state == ASLEEP || now.state == READY || now.state == STOPPED);
+    sending_cycle();
     tool_cycle();
     joints_cycle();
     for (int line = 0; line < LINES; line++) {
@@ -504,6 +507,10 @@ bool control_zero(int j) {
     now.zero_of = j;
     to_the_zero(SETS_UP);
     return true;
+}
+
+bool control_ready(void) {
+    return now.state == READY;
 }
 
 bool control_doubt(int j) {

@@ -43,14 +43,18 @@ from supply import BACK, COPPER, FORTH
 
 REPO = Path(__file__).resolve().parents[1]
 STARTS = 0.002                  # s from its power until its firmware runs (assumed)
+ANSWERS = 0.010                 # s it goes on after "yes, I try the new program", so that this gets out (Firmware/shared/chip/program.c)
 TRIAL = 16.7                    # s a program on trial has, whatever it does: the chip's watchdog, set by its own start-up program (Raspberry Pi, pico-bootrom-rp2350, varm_launch_image.c)
-KEEPS = 0.4                     # s until the chip has written down that a program is kept: 4 KB of flash erased and written, at the worst (assumed). Nothing else runs meanwhile
+EMPTIES, WRITES_A_PAGE = 0.045, 0.0004    # s to empty 4 KB of flash and to write 256 bytes, as such chips' data sheets have it as usual; at the worst 0.4 and 0.003. The program does nothing else meanwhile,
+#                               and what it hears waits, up to so many frames (Firmware/shared/chip/can.c):
+WAIT = 256
+KEEPS = 0.85                    # s until the chip has written down that a program is kept, at the worst: it empties 4 KB, writes them, and empties the first 4 KB of the old one. Nothing else runs meanwhile
 SAMPLES = 0.002                 # s between two samples of the motion sensor
 ASKEW, OFF = max(buses.load()["gravity"]["askew"]), buses.load()["gravity"]["off"] / 1000        # degrees and g: how a sensor sits, and what it reads at rest, at most
 TOOL_AT = np.array([0.0, 0.0, 0.03])        # m from the tool face: where a tool's board sits (assumed)
 G = 9.81
 SEND, DROP, BROKEN, DOES = CFUNCTYPE(c_bool, c_int, c_int, c_int, POINTER(c_uint8)), CFUNCTYPE(None, c_int), CFUNCTYPE(c_uint, c_int), CFUNCTYPE(c_int, c_int, c_int)
-POWER = CFUNCTYPE(None, c_bool)
+POWER, WRITES = CFUNCTYPE(None, c_bool), CFUNCTYPE(c_int, c_int, POINTER(c_uint8))
 WAITS, DRIVEN = 4.0, 2.5         # W a joint takes while it waits, a guess between 3 and 5, and more with its drive on, a guess at the least of it (Hardware/boards/t-board/README.md)
 ITSELF, TOOL = 0.6, 0.2         # W one of our boards takes; A the tool does, of its 24 V (both assumed)
 ZERO = 0.3                      # A a board may read with nothing flowing (the same page)
@@ -68,7 +72,7 @@ class Senses(ctypes.Structure):
 
 
 class MountSenses(ctypes.Structure):
-    _fields_ = [("reads", c_int32), ("volts", c_uint16), ("amps", c_int16), ("power", c_bool)]
+    _fields_ = [("anew", c_bool), ("reads", c_int32), ("volts", c_uint16), ("amps", c_int16), ("power", c_bool)]
 
 
 @lru_cache(None)
@@ -99,11 +103,15 @@ def firmware(which, program="t-board", other_text=False):
 
 
 class Program:
-    """What lies in one of a board's two places for programs. kind: of the board it was made for, 0 when it is not whole. What may be wrong with it: hangs = after so many seconds,
-    restarts = the same, deaf = it hears nothing of its lines, silent = it brings nothing onto them."""
+    """What lies in one of a board's two places for programs. What may be wrong with it: hangs = after so many seconds, restarts = the same, deaf = it hears nothing of its lines,
+    silent = it brings nothing onto them. bytes: what stands for it in the flash, and in the file that goes over the line."""
 
-    def __init__(self, runs, kind, hangs=None, restarts=None, deaf=False, silent=False):
-        self.runs, self.kind, self.hangs, self.restarts, self.deaf, self.silent = runs, kind, hangs, restarts, deaf, silent
+    made = 0
+
+    def __init__(self, runs, hangs=None, restarts=None, deaf=False, silent=False, size=20 * 1024):
+        self.runs, self.hangs, self.restarts, self.deaf, self.silent, self.whole = runs, hangs, restarts, deaf, silent, True
+        Program.made += 1
+        self.bytes = np.random.default_rng(Program.made).bytes(size)        # no two alike, and the same in every run
 
 
 def framed(frame):
@@ -128,9 +136,12 @@ class OwnBoard:
     def __init__(self, own, k, about, place, on, line=None, program="t-board"):
         lies = own.lies.get(about["name"], (None, np.eye(3)))[1]                # a board that is not drawn yet: along the axes of its link
         self.own, self.k, self.name, self.ohms, self.number = own, k, about["name"], about.get("ohms"), 1000 + k
+        self.kind = [*dict.fromkeys(b["kind"] for b in own.text["board"])].index(about["kind"]) + 1      # as the firmware counts them (Firmware/shared/describe.py)
         self.place, self.on, self.what = place, on, program
-        self.program, self.other = Program(firmware(k, program), self.kind_of(about)), None     # the one that starts, and what lies in the other place
+        self.program, self.other = Program(firmware(k, program)), bytearray(b"\xff" * self.PLACE)      # the one that starts, and what lies in the other place
+        self.missed = 0                                         # ms in which it did nothing but write its flash
         self.trial, self.keeping = None, False                  # the program on trial, and whether the chip is writing down that it is kept
+        self.sent, self.waits, self.busy, self.spoils = {}, [], 0.0, lambda at, page: page        # programs that may come over the line, by their bytes; frames that wait while the flash is written, until when; what is wrong with its flash
         chance = np.random.default_rng(k)
         self.sits = turned(np.radians(chance.uniform(-ASKEW, ASKEW, 3))) @ lies  # the sensor on its link
         self.off = chance.uniform(-OFF, OFF, 3)
@@ -140,24 +151,49 @@ class OwnBoard:
         self.port = (line or own.line).join(self.name, self._hear)
         self.port.done = lambda: self._sent(0)
         self.ports = [self.port]                                # as the firmware counts its lines
-        self._keep = SEND(self._send), DROP(lambda line: self.ports[line].take_back()), BROKEN(lambda line: self.ports[line].broken), DOES(self._does)
+        self._keep = SEND(self._send), DROP(lambda line: self.ports[line].take_back()), BROKEN(lambda line: self.ports[line].broken), DOES(self._does), WRITES(self._writes)
 
     # ---- power and program
+    PLACE = 1 << 20                                             # bytes of each of the two places (Firmware/build.py)
     firmware = property(lambda self: (self.trial or self.program).runs)
 
-    def kind_of(self, about):
-        return [*dict.fromkeys(b["kind"] for b in self.own.text["board"])].index(about["kind"]) + 1
+    def new(self, what="", other_text=False, size=20 * 1024, **wrong):
+        """A new program for this board, as a file for the line (Software/link.py, NewProgram): what = which one, its own if nothing is said."""
+        what = what or self.what
+        program = Program(firmware(f"{self.k}-new", what, other_text), size=size, **wrong)
+        self.sent[program.bytes] = program
+        return program
 
     def takes(self, what="", other_text=False, **wrong):
-        """A new program has come over the line into the other place: what = a board's kind of program, its own if nothing is said. Whether the board starts it on trial."""
-        kinds = {"t-board": "T board", "forearm-board": "forearm board"}
-        what = what or self.what
-        self.other = Program(firmware(f"{self.k}-new", what, other_text), 0 if wrong.pop("half", False) else self.kind_of({"kind": kinds[what]}) if what in kinds else self.kind, **wrong)
-        return bool(self.firmware.device_try())
+        """It lies in the other place already, whole, and the leader has just said "try it"."""
+        program = self.new(what, other_text, **wrong)
+        self.other[:len(program.bytes)] = program.bytes
+        self._starts_anew(program)
+        return program
+
+    def _writes(self, at, page):
+        """Its flash: 4 KB at a time are emptied, and what is written can only lose ones."""
+        if at % 4096 == 0:
+            self.other[at:at + 4096] = b"\xff" * 4096
+            self.busy = max(self.busy, self.own.arm.clock.now) + EMPTIES
+        self.busy = max(self.busy, self.own.arm.clock.now) + WRITES_A_PAGE
+        new = bytes(page[:256])
+        self.other[at:at + 256] = bytes(a & b for a, b in zip(self.other[at:at + 256], self.spoils(at, new)))
+        if len(self.waits) == 0:
+            self.own.arm.clock.after(self.busy - self.own.arm.clock.now, self._hears_on)
+        return self.other[at:at + 256] == new
+
+    def _hears_on(self):
+        """What came while the flash was written, one after the other, until something is written again."""
+        while self.waits and self.own.arm.clock.now >= self.busy - 1e-9:
+            self._hear(self.waits.pop(0))
+        if self.waits:
+            self.own.arm.clock.after(max(self.busy - self.own.arm.clock.now, 1e-5), self._hears_on)
 
     def _starts_anew(self, trial=None):
         """Only the program that runs can say which one it is to be. Whatever else starts the board anew starts the one that is kept."""
         self.restarts += 1
+        self.waits, self.busy, self.missed = [], 0.0, 0
         self.runs, self.trial = False, trial
         self.own.arm.clock.after(STARTS, self._begin)
         if trial:
@@ -168,15 +204,13 @@ class OwnBoard:
 
         def written():
             if self.keeping:
-                self.program, self.other, self.trial, self.keeping, self.runs = kept, self.program, None, False, True
+                self.program, self.other[:], self.trial, self.keeping, self.runs = kept, b"\xff" * self.PLACE, None, False, True      # the chip empties the beginning of the old one
                 for line in range(len(self.ports)):
                     self._sent(line)
         self.own.arm.clock.after(KEEPS, written)
 
     def power(self, on):
-        if self.keeping:
-            self.other.kind = 0                                 # the power went as the chip wrote: that program is not whole any more
-        self.trial, self.keeping = None, False
+        self.trial, self.keeping, self.waits, self.busy = None, False, [], 0.0
         self.port.on, self.runs = on, False
         self.port.take_back()
         self.plugged, self.was = self.own.arm.clock.now, None
@@ -215,7 +249,13 @@ class OwnBoard:
 
     def _hear(self, frame):
         if self.alive and self.runs and not (self.trial and self.trial.deaf):
-            self.firmware.board_frame(framed(frame))
+            if self.own.arm.clock.now < self.busy - 1e-9:
+                self.waits += [frame] if len(self.waits) < WAIT else []
+            else:
+                self._takes_in(frame)
+
+    def _takes_in(self, frame):
+        self.firmware.board_frame(framed(frame))
 
     def _does(self, what, value):
         now = self.own.arm.clock.now
@@ -233,10 +273,9 @@ class OwnBoard:
             return bool(self.trial) and not self.keeping
         elif what == 6:
             self._keeps()
-        elif what == 7:
-            return self.other.kind if self.other else 0
-        elif what == 8:
-            self._starts_anew(self.other)
+        elif what == 7:                                         # the chip starts only what is whole, and else the old one again
+            new = next((program for program in self.sent.values() if self.other.startswith(program.bytes)), None)
+            self.own.arm.clock.after(ANSWERS, lambda: self.port.on and self._starts_anew(new))
         return 0
 
     # ---- what it senses
@@ -272,16 +311,20 @@ class OwnBoard:
         if self.runs and goes.restarts is not None and self.own.arm.clock.now - self.since >= goes.restarts:
             self._starts_anew()
         self.runs = self.runs and (goes.hangs is None or self.own.arm.clock.now - self.since < goes.hangs)
-        if self.alive and self.runs:
+        if self.own.arm.clock.now < self.busy:
+            self.missed += 1
+        elif self.alive and self.runs:
             none, said = self.own.text["own"]["no_value"], self.measured()
-            self._goes_on(round((self.own.arm.clock.now - self.since) * 1000), Senses((c_int16 * 2)(*(none if w is None or not said else round(w * 10) for w in self.warm)),
-                                                                                      round(self.own.volts * 100) * said, round(self.amps * 100) * said))
+            senses = Senses((c_int16 * 2)(*(none if w is None or not said else round(w * 10) for w in self.warm)), round(self.own.volts * 100) * said, round(self.amps * 100) * said)
+            ms, missed, self.missed = round((self.own.arm.clock.now - self.since) * 1000), self.missed, 0
+            for late in range(missed, -1, -1):                  # it makes up for each, all with what it reads now (Firmware/shared/chip/board_chip.c)
+                self._goes_on(ms - late, senses, late == missed)
 
     def measured(self):
         """Whether the part with the eight inputs says something."""
         return self.eight and self.own.arm.clock.now - self.since >= FIRST
 
-    def _goes_on(self, ms, senses):
+    def _goes_on(self, ms, senses, anew):
         self.firmware.t_board_tick(ms, senses, self._reads_plug() if self.measured() else -1)
 
 
@@ -304,20 +347,19 @@ class ForearmBoard(OwnBoard):
         self.sees = float(self.own.mount.reads)                 # mV behind the input's filter
         self.firmware.forearm_start(self.number)
 
-    def _hear(self, frame):
-        if self.alive and self.runs:
-            self.firmware.forearm_frame(framed(frame))
+    def _takes_in(self, frame):
+        self.firmware.forearm_frame(framed(frame))
 
     def _hear_tool(self, frame):
         if self.alive and self.runs:
             self.firmware.forearm_tool_frame(framed(frame))
 
-    def _goes_on(self, ms, senses):
+    def _goes_on(self, ms, senses, anew):
         mount = self.own.mount
         self.sees += (mount.reads - self.sees) * (1 - math.exp(-1 / mount.present["filter"]))
         volts = mount.volts(self.own.arm.clock.now) if mount.volts else 24.0
         said = self.measured()
-        self.firmware.forearm_tick(ms, senses, MountSenses(-1 if not said else mount.misread or round(self.sees), round(100 * volts) * mount.power * said, round(100 * TOOL) * mount.power * said,
+        self.firmware.forearm_tick(ms, senses, MountSenses(anew and said, -1 if not said else mount.misread or round(self.sees), round(100 * volts) * mount.power * said, round(100 * TOOL) * mount.power * said,
                                                            mount.remembers and mount.tells))
 
 
@@ -325,13 +367,12 @@ class ToolBoard(OwnBoard):
     def __init__(self, own, k, about, place, on, line, kind):
         super().__init__(own, k, about, place, on, line=line, program="tool")
         self.kind, self.number = kind, 5000 + kind
-        self.program.kind = kind
         self.nozzle = 25.0                                      # °C, None = its sensor gives nothing
 
     def _start(self):
         self.firmware.tool_start(self.kind, self.number)
 
-    def _goes_on(self, ms, senses):
+    def _goes_on(self, ms, senses, anew):
         self.firmware.tool_tick(ms, senses, self.own.text["own"]["no_value"] if self.nozzle is None else round(self.nozzle * 10))
 
     def _flows(self):

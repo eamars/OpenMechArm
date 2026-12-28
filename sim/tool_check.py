@@ -24,6 +24,7 @@ from workers import side_by_side
 
 import job as jobs  # noqa: E402  (control_board.py knows the way to Software/)
 from by_hand import ByHand  # noqa: E402
+from new_program import NewProgram  # noqa: E402
 
 TIP = (0.0, 0.0, 60.0)
 TEXT_TOOLS = {t["name"]: t for t in TEXT["tool"]}
@@ -548,6 +549,41 @@ def measures_nothing():
         f"the forearm board measures nothing for 0.2 s: the tool keeps its 24 V. When that stays, they go after {took:.2f} s and the arm stands: {words}")
 
 
+def misread_after_writing():
+    """While it empties a part of its flash a board does nothing else, and then makes up for each millisecond with the one reading it has just taken."""
+    arm, board = working()
+    board.link.ask("stop")
+    until(arm, lambda: standing(arm))
+    mount, forearm = board.own.mount, board.own[NAMES[-1]]
+    was, seen = mount.power, set()
+    arm.clock.every(0.002, lambda: seen.add((board.link.tool["name"], board.link.tool["state"]) if board.link.tool else None))
+    forearm._writes(0, bytes(256))
+    until(arm, lambda: arm.clock.now >= forearm.busy - 0.0011)
+    mount.misread = 1000
+    until(arm, lambda: forearm.missed == 0)
+    mount.misread = None
+    arm.clock.run(0.2)
+    say(was and mount.power and board.own.tool.runs and seen == {(mount.name, "on")}, f"the forearm board has written a new program into its flash for 45 ms and misreads the wire once right after it: the tool keeps its 24 V, and a hot nozzle its fan, and the arm knows all the time that the {mount.name} is on")
+
+
+def new_program_for_the_tool():
+    """It goes through the forearm board, which lets only what is the tool's own through."""
+    arm, board = working()
+    board.link.ask("stop")
+    until(arm, lambda: standing(arm))
+    board.set_up()
+    tool = board.own.tool
+    new, power = tool.new(), board.own.mount.power
+    began = arm.clock.now
+    board.link.renew("tool", NewProgram(tool.kind, 0, new.bytes))
+    until(arm, lambda: tool.trial is new, 20.0)
+    took = arm.clock.now - began
+    until(arm, lambda: board.link.renewing in ("kept", "went back", "silent", "broken", "refused", "not now"), 40.0)
+    again = "" if board.switch_on() else "it does not switch on"
+    again = again or tries(arm, board)
+    say(power and board.link.renewing == "kept" and tool.program is new and again == "", f"the {tool.name} gets a new program through the forearm board in {took:.1f} s, keeps it, and the arm goes on: {board.link.renew_words}{again}")
+
+
 def tries_the_circuit():
     arm, board = up()
     mount, had = board.own.mount, []
@@ -618,7 +654,7 @@ def put_on_during_a_try():
     say(len(hit) == 1 and left_off and good, f"a tool is put on in the very millisecond of a try: the circuit is not taken for broken, the 24 V stays off until its ring was opened once and it is asked for{'' if good else ': ' + board.link.tool_words}")
 
 
-CHECKS = (put_on_by_hand, wrong_tools, says_who_it_is, worn_contact, creeps_past, ring_switch_sticks, job_waits_for_its_tool, job_does_not_trust_a_switch_out_of_place, comes_loose, volts_dip, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, asked_at_once, an_old_wish, the_circuit_breaks, measures_nothing, tries_the_circuit, put_on_during_a_try)
+CHECKS = (put_on_by_hand, wrong_tools, says_who_it_is, worn_contact, creeps_past, ring_switch_sticks, job_waits_for_its_tool, job_does_not_trust_a_switch_out_of_place, comes_loose, volts_dip, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, asked_at_once, an_old_wish, the_circuit_breaks, measures_nothing, misread_after_writing, new_program_for_the_tool, tries_the_circuit, put_on_during_a_try)
 
 
 def found(k):

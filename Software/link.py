@@ -17,6 +17,8 @@
                                         gives it a file
     link.shut_at                        where the joints stood as that switch last changed to "shut", in degrees; None: it says "open"
     link.look_at                        what a person should see to when the arm is off, in words, though the arm itself may go on: a board whose 48 V may be on the wrong lug, or that switch. "" when there is nothing
+    link.renew("T board at J1", program) gives one of our boards a new program (new_program.py), while the arm is "ready". link.renewing says how it stands, a word of says["program"], and
+                                        link.renew_words the same for a person. Until the board has it nothing switches the arm on; then it is on trial, and has to be good for 10 s
     link.run(path)                      sends the path; link.running until the arm stands at its end, or link.refused, or link.state is no longer "on"
                                         A path with until="ring", "probe" or "tool" ends at a touch: link.touched is where the joints stood when it was felt, in degrees. None: no touch came.
                                         Let such a path end by itself soon after where the touch should come: a contact that is stuck never tells, and the arm would press on
@@ -55,6 +57,7 @@ TOLD = 0.070                # s until it is heard that the switch under the lock
 #                             simulator; to be measured
 FAR, EASES = 5.0, 0.05       # degrees at once, and what gravity says of a joint is taken as it comes; else this share of each new value counts, as a sensor's reading is never quite still
 OFF = ("asleep", "setting up", "looking", "ready", "stopped")       # link.state while no drive is on
+PIECES = 1500               # bytes of a new program under way to the control board, which has room for 2048
 FIRST = 40                  # points the watch gets further ahead than the leader
 # what "set up" is: who is asked, for what, with which value. The gates have to hold with the watch's pin low, then high, then with the leader's own no; at last
 # both say yes, and the leader has to be heard. arm/buses.toml, "value"
@@ -266,6 +269,8 @@ class Link:
         self.leader, self.watch = _End(self, send), _End(self, to_watch) if to_watch else None
         self.answer, self._todo, self._at = None, [], None
         self.running, self.refused, self.touched, self.path, self.number, self.first = False, None, None, None, None, 0
+        self._new, self._new_said, self._sent, self._here, self._went_on = None, None, 0, 0, 0.0         # a new program, for which board; how it stands, as the board said; bytes sent, there, and since when
+        self._new_answer = None                                         # to the question whether it may come. Other questions may be asked meanwhile
 
     # ---- how things stand
     report = property(lambda self: self.leader.report)
@@ -393,6 +398,9 @@ class Link:
             elif name == "touch":
                 if got["path"] == self.number:
                     self.touched = np.array(got["touched"]) / PULSES * 360
+            elif name == "program":
+                if self._new and got["board"] == self._new[0] and self._new_answer == "done":     # what it says of the last one, before it has heard of this one, does not count
+                    self._new_said = got
             elif name == "felt":
                 self.felt = got
                 self._feels(got)
@@ -436,8 +444,42 @@ class Link:
         """A person wants this joint's zero pin to show again where its zero is. No job runs before that."""
         self._ask("doubt", [next(k for k, about in enumerate(_arm()[0]) if about["name"] == joint)])
 
+    def renew(self, board, program):
+        b = next(k for k, about in enumerate(self.text["board"]) if about["name"] == board)
+        self._new, self._new_said, self._sent, self._here, self._went_on = (b, program), None, 0, 0, self.now
+        self._ask("program", [b, len(program.bytes), program.check - (program.check >> 31 << 32), program.kind])
+        self._new_answer = None
+
+    @property
+    def renewing(self):
+        """How the last new program stands. "none": there was none, or the control board has not answered yet; "not now": it takes none at this moment."""
+        if self._new is None or self._new_said is None:
+            return "not now" if self._new and self._new_answer not in (None, "done") else "none"
+        return self.says["program"][self._new_said["state"]]
+
+    @property
+    def renew_words(self):
+        said = self._new_said or {"size": 1, "there": 0}
+        return self.text["new_program"][self.renewing].format(board=self.text["board"][self._new[0]]["name"] if self._new else "", part=100 * said["there"] // max(said["size"], 1))
+
+    def _renews(self):
+        """What the control board does not have yet of the new program."""
+        if self.renewing not in ("begins", "comes"):
+            return
+        here, (b, program), most = self._new_said["here"], self._new, next(count for field, _, count in _messages()[1]["piece"][1] if field == "bytes")
+        if here != self._here:
+            self._here, self._went_on = here, self.now
+        if self._sent > here and self.now - self._went_on > AGAIN:
+            self._sent, self._went_on = here, self.now                  # what was sent since has not got there
+        self._sent = max(self._sent, here)
+        while self._sent < min(len(program.bytes), here + PIECES):
+            piece = program.bytes[self._sent:min(self._sent + most, here + PIECES)]
+            self.leader.say("piece", tail=len(piece), board=b, count=len(piece), at=self._sent, bytes=list(piece))
+            self._sent += len(piece)
+
     def _ask(self, what, value=()):
         self.says["ask"].index(what)
+        self._new_answer = self._new_answer or "not now"            # asked for something else before that was answered: then it is not sent
         self.answer, self._at = None, None
         if what == "set up" and self.box_words:                     # nothing would answer on the lines, and trying the gates would end with them shut
             self.answer, self._todo = "not now", []
@@ -458,6 +500,7 @@ class Link:
             done, self._at = self._at.answer, None
             if done != "done" or not self._todo:
                 self.answer, self._todo = done, []
+                self._new_answer = self._new_answer or done
         if self._todo and self._at is None:
             self._at, what, value = self._todo.pop(0)
             self._at.ask(what, value)
@@ -494,6 +537,7 @@ class Link:
             self.running = False
         if self.running:
             self._feed()
+        self._renews()
         self.leader.tick()
         if self.watch:
             self.watch.tick()

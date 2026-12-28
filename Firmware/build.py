@@ -1,7 +1,8 @@
 """Builds the firmware of all boards for the PC, as libraries that the simulator loads (sim/control_board.py, sim/own_boards.py); and for their own chip, as files that go onto a module.
 
 Run:  python Firmware/build.py        for the PC. Only what has changed is built again; it goes to out/software/firmware
-      python Firmware/build.py chip   for the chip: out/software/firmware/chip/<board>.uf2, with what each takes of the chip's memory and how often its light flashes. What has to be installed for it is in Firmware/README.md
+      python Firmware/build.py chip   for the chip: out/software/firmware/chip/<board>.uf2, with what each takes of the chip's memory and how often its light flashes; beside it <board>.new, the same for
+                                      a board that is in the arm already, over the line (Software/new_program.py). What has to be installed for it is in Firmware/README.md
 
 control/ has two programs, one for each of its processors: core/ leads the arm, watch/ watches it. shared/ is what our own boards have in common. The compiler is
 the Python package ziglang. The chip's layer, for the RP2350, is beside each pc/, in chip/.
@@ -21,9 +22,10 @@ from shutil import which
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parent / "out" / "software" / "firmware"
-sys.path[:0] = [str(HERE / "control"), str(HERE)]
+sys.path[:0] = [str(HERE / "control"), str(HERE), str(HERE.parent / "Software")]
 
 import describe  # noqa: E402
+import new_program  # noqa: E402
 import pins  # noqa: E402
 
 ENDING = {"win32": ".dll", "darwin": ".dylib"}.get(sys.platform, ".so")
@@ -34,6 +36,7 @@ PROGRAMS = {        # sources, folders with headers, and the headers that are wr
     **{board: ((f"{board}/*.c", "shared/*.c", "shared/pc/port_pc.c", f"{board}/pc/*.c"), ("shared", board), ("own.h", "pins.h")) for board in ("t-board", "forearm-board", "tool")},
 }
 CHIP = {"control": "control board, first processor", "control-watch": "control board, watch", "t-board": "T board", "forearm-board": "forearm board", "gripper-board": "gripper's board"}        # the file, and whose pins it has, by their names in pins.toml
+OVER_THE_LINE = ("t-board", "forearm-board", "gripper-board")                                             # the other two sit on the control board, where a USB cable reaches them
 MADE = OUT / "chip" / "made-from.txt"
 FIRST, SECOND, SIZE = 0x002000, 0x102000, 0x100000      # the two places for programs in the flash, bytes. Before them the chip reads how it is divided; near its end lies what the control board keeps
 MEMORY = 520 * 1024                                                                                         # bytes the chip has. A program runs from there
@@ -76,6 +79,17 @@ def _divided():
     return json.dumps({"version": [1, 0], "unpartitioned": {"families": ["absolute"], "permissions": all_of_us}, "partitions": [place(0, FIRST), place(1, SECOND, link=["a", 0])]}, indent=1)
 
 
+def _places():
+    return "\n".join(["// Written by Firmware/build.py", "#pragma once", *(f"#define PLACE_{name} 0x{value:06X}" for name, value in (("FIRST", FIRST), ("SECOND", SECOND), ("SIZE", SIZE))), ""])
+
+
+def _for(name):
+    """(the kind of board a program is for, what it was made from), as it says them itself on the line."""
+    own, its = describe.headers()["own.h"], pins.header(CHIP[name])
+    kind = re.search(r"#define TOOL_KIND (\d+)", its) or re.search(rf"#define KIND_{name.upper().replace('-', '_')} (\d+)", own)
+    return int(kind[1]), int(re.search(r"#define OWN_MARK 0x([0-9A-F]+)u", own)[1], 16)
+
+
 def _first_file(divided, program):
     """What goes onto a module by USB, once: how its flash is divided, the program in the first place, and nothing in the second. Of the kind "absolute", which the chip writes just where it says,
     whatever is on the module (its start-up program, varm_nsboot.c)."""
@@ -87,7 +101,7 @@ def _first_file(divided, program):
 
 def _mark():
     """Of everything the programs for the chip are made from, but for the chip's own library."""
-    text = "".join(describe.headers().values()) + "".join(map(pins.header, CHIP.values())) + _divided()
+    text = "".join(describe.headers().values()) + "".join(map(pins.header, CHIP.values())) + _divided() + _places()
     files = sorted(f for f in HERE.rglob("*.[ch]") if "pc" not in f.parts) + [HERE / "CMakeLists.txt"]
     return hashlib.sha256(text.encode() + b"".join(f.read_bytes().replace(b"\r\n", b"\n") for f in files)).hexdigest()[:16]
 
@@ -104,7 +118,7 @@ def chip() -> list[Path]:
     if missing := [what for what in ("PICO_SDK_PATH", "PICO_TOOLCHAIN_PATH") if not os.environ.get(what)] + [what for what in ("cmake", "ninja", "git") if not which(what)]:
         raise SystemExit(f"Not found: {', '.join(missing)}. What the firmware needs to be built for its chip is in Firmware/README.md")
     out, mark = OUT / "chip", _mark()
-    written = {f"{name}/{file}": text for name, processor in CHIP.items() for file, text in {**describe.headers(), "pins.h": pins.header(processor)}.items()} | {"places.json": _divided()}
+    written = {f"{name}/{file}": text for name, processor in CHIP.items() for file, text in {**describe.headers(), "pins.h": pins.header(processor)}.items()} | {"places.json": _divided(), "places.h": _places()}
     for file, text in written.items():
         at = out / "written" / file
         if not at.exists() or at.read_text(encoding="utf-8") != text:               # an unchanged one is left alone, so that nothing is compiled for it
@@ -119,6 +133,8 @@ def chip() -> list[Path]:
     files, divided = [out / f"{name}.uf2" for name in CHIP], (out / "build" / "places.bin").read_bytes()
     for file in files:
         file.write_bytes(_first_file(divided, (out / "build" / f"{file.stem}.bin").read_bytes()))
+    for name in OVER_THE_LINE:
+        (out / f"{name}.new").write_bytes(new_program.NewProgram(*_for(name), (out / "build" / f"{name}-new.bin").read_bytes()).file())
     MADE.write_text(mark, encoding="utf-8")
     return files
 

@@ -1,4 +1,5 @@
 // The PC in the chip's place: lines, sensor, lights, fan and camera are Python's (sim/own_boards.py)
+#include "arrives.h"
 #include "board.h"
 #include "lines.h"
 
@@ -6,16 +7,18 @@ static bool (*sends)(int line, int id, int size, const uint8_t *data);
 static void (*drops)(int line);
 static unsigned (*broke)(int line);
 static int (*does)(int what, int value);
+static int (*writes)(int at, const uint8_t *page);
 
-enum { RESTART, BEAT_EDGE, PICTURE, FAN, LIGHTS, ON_TRIAL, KEEP, OTHER, TRY };
+enum { RESTART, BEAT_EDGE, PICTURE, FAN, LIGHTS, ON_TRIAL, KEEP, TRY };
 
 static int fan, lights;                     // as Python last heard
 
-void pc_board(bool (*send)(int, int, int, const uint8_t *), void (*drop)(int), unsigned (*broken)(int), int (*what)(int, int)) {
+void pc_board(bool (*send)(int, int, int, const uint8_t *), void (*drop)(int), unsigned (*broken)(int), int (*what)(int, int), int (*write)(int, const uint8_t *)) {
     sends = send;
     drops = drop;
     broke = broken;
     does = what;
+    writes = write;
     fan = lights = -1;
 }
 
@@ -43,8 +46,8 @@ void port_keep_program(void) {
     does(KEEP, 0);
 }
 
-uint8_t port_other_program(void) {
-    return (uint8_t) does(OTHER, 0);
+bool port_write_other(uint32_t at, const uint8_t page[PAGE]) {
+    return writes((int) at, page);
 }
 
 void port_try_program(void) {

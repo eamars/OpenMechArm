@@ -13,7 +13,7 @@ static struct {
     uint16_t last[READS];
     uint32_t sum[READS], mean[READS];               // a mean is kept as its sum
     int count, silent;
-    bool any, known;                                // a reading; a mean
+    bool any, known, anew;                          // a reading; a mean; a reading nobody has asked for yet
 } now;
 
 static int32_t millivolts(uint32_t counts, uint32_t of) {
@@ -32,7 +32,7 @@ void reads_take(const uint16_t counts[READS]) {
         return;
     }
     now.silent = 0;
-    now.any = true;
+    now.any = now.anew = true;
     now.count++;
     for (int n = 0; n < READS; n++) {
         now.last[n] = counts[n];
@@ -48,6 +48,12 @@ void reads_take(const uint16_t counts[READS]) {
 
 int32_t reads_now(int n) {
     return now.any ? millivolts(now.last[n], 1) : -1;
+}
+
+bool reads_anew(void) {
+    bool anew = now.anew;
+    now.anew = false;
+    return anew;
 }
 
 int32_t reads_mean(int n) {

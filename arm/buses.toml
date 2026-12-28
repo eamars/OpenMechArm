@@ -322,8 +322,19 @@ after = 100
 [program]                   # a new program for a board goes into the second of its two places, beside the one that runs. The board starts it once, on trial. Whatever starts the board anew before the
 #                             new one is kept brings the old one back, a power cut too: the chip sees to that, and after 16.7 s it does so by itself, whatever the program does.
 #                             So only one that starts, hears, speaks and is made from the leader's own text can stay. A program for another kind of board is never started
+#
+# How it gets there. This part never changes, whatever else does in this file: a board has to take a new program whatever text its old one was made from, and it is told by the new leader.
+# The leader writes :2 = the kind of board it is made for, in the highest byte, and its bytes below. The board answers "no" to one for another kind, and while it is on trial itself.
+# Then come the parts, six bytes in each, in front of them the part's number from 0, two bytes. The board leaves out what is not the next one, writes 256 bytes at a time and reads them back.
+# The leader reads :3 = the bytes that are there without a gap, and says the rest again; "no" when none is coming or it does not read back the same.
+# At the end it writes :4 = the CRC-32 of all of it. "Yes", and the board starts it on trial; "not now" (0x08000022) when it has none.
+# :5 = how the board runs: 0 as ever, 1 on trial, 2 it was told to keep its program since it started. So the leader sees whether the new one has stayed.
 at = 0x2000                 # :1, where the leader writes a board's own number once its program is good: "keep it". One that is kept already takes it as well, and does nothing
-good_after = 10000          # ms a board has to have been there without a break for that, with the arm on its brakes: while the chip writes it down, the board does nothing else for up to 0.4 s
+part = 0x500                # + the board's node
+most = 0x60000              # bytes of a program: 65536 parts. One that runs from the chip's memory has less
+patience = 3000             # ms in which nothing goes on, and the leader gives up. To empty 4 KB takes up to 0.4 s
+tried = 40000               # ms from the start of a trial, and the leader gives up on hearing how it ended
+good_after = 10000          # ms a board has to have been there without a break for that, with the arm on its brakes: while the chip writes it down, the board does nothing else for up to 0.85 s
 again = 1000                # ms until it is told again when it has not said yes
 
 [amps]                      # what one of our boards measures of the 48 V: all that flows in by its "in" lug, or by "+ trunk" at the forearm board. It feeds the joints and boards beyond, and itself.
@@ -563,6 +574,15 @@ name = "touch"              # board to computer, in turn with the slow ones, at 
 kind = 9
 fields = [["path", "u32"], ["touched", "i32", 6]]
 [[message]]
+name = "piece"              # computer to board: a piece of a new program for one of our boards, from byte `at` on. Only as many bytes as `count` are sent. It has asked for "program" before
+kind = 10
+fields = [["board", "u8"], ["count", "u8"], ["at", "u32"], ["bytes", "u8", 192]]
+[[message]]
+name = "program"            # board to computer: how the new program stands, every cycle while it is on its way, and in turn with the slow ones from then on. here = bytes that came from the
+#                             computer without a gap: it goes on from there; there = bytes that the board has written
+kind = 11
+fields = [["board", "u8"], ["state", "u8"], ["size", "u32"], ["here", "u32"], ["there", "u32"]]
+[[message]]
 name = "watch"              # the watch to computer, on a wire of its own. It takes "ask" and "points" as the board does
 kind = 5
 fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["asked", "u32"], ["answer", "u8"], ["path", "u32"], ["holds", "u8"], ["next", "i32"],
@@ -577,6 +597,8 @@ fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["ask
 #          while the arm stands at a holder; 0 = no more. Of "at holder": 1 = the arm stands at a tool's holder. From then on its lock ring may be open, and
 #          no path counts as tested, until the tool face is [holder] near away from there; 0 = not any more. "switch on weak" is for a person at the arm and nobody else, no job and no program: it is the only way to switch on an arm whose
 #          shoulder may have a wrong zero, and it may sink then ([zero]). As long as J6 has it, or still says so, only J6 can be sent anywhere: a path for the others waits
+#          Of "program": the board that a new program is for, counted from 0; its bytes; their CRC-32; the kind of board it was made for. Only while the arm is "ready", and nothing switches it on until
+#          the board has it all
 # until    the path ends at a touch, one of [says]: the board stops along it when it feels that, refuses the rest as "touched", and says in "touch" where the joints stood.
 #          "ring": J6 at the end of the lock ring's way, only while it has the lock ring's torque. "probe": the tool's contact opens; no faster than [own] touch.
 #          "tool": the bare flange comes down on a tool in its holder, and the wire that tells of a tool reads one; only at a holder
@@ -600,13 +622,25 @@ state = [
     "stopped",              # nothing moves until the joints are set up again, on purpose
 ]
 why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool", "limit", "zero", "past its travel", "zero not taken", "power box"]
-ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder", "zero", "doubt"]
+ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder", "zero", "doubt", "program"]
 asked = ["done", "not now", "other arm", "unknown", "in doubt"]
 path = ["taken", "full", "past a limit", "too fast", "not now", "untested", "other tool", "touched", "touches already", "not at a holder"]
 until = ["nothing", "ring", "probe", "tool"]    # what a path ends at
 watch = ["shut", "trying", "yes"]       # the watch: its pin rests; the gates are being tried; its pin changes, and the gates are open
 no = ["nothing", "restarted", "asked", "off the path", "past a limit", "elsewhere", "left behind", "silent", "fault", "unwatched", "changed", "gates open", "gates shut",
       "not heard", "joined", "knock", "too strong", "in doubt", "new zero"]
+program = [                 # a new program for one of our boards
+    "none",
+    "begins",               # the board is asked whether it takes it
+    "comes",
+    "whole",                # the board has it all, and is asked to try it
+    "tried",                # it runs on trial
+    "kept",                 # it was good, and stays
+    "went back",            # it was not, and the old one runs again
+    "refused",              # it is for another kind of board, or the board is on trial itself
+    "broken",               # what the board has written is not what was sent, or it has started anew meanwhile
+    "silent",               # the board does not answer, or the computer has sent no more
+]
 board = ["silent", "other", "there"]    # one of our own: nothing heard of it; its firmware was made from another arm/buses.toml; all is well
 tool = [                    # at the tool mount
     "unseen",               # the forearm board does not say
@@ -656,6 +690,19 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "past its travel" = "{joint} went past its travel, to {detail} degrees by its own count"
 "zero not taken" = "{joint} did not take the place where it stands for its zero, or did not keep it: it says that it stands at {detail} degrees"
 "power box" = "the emergency stop was pressed, or the hold-to-run grip let go or clenched"
+
+[new_program]               # how a new program for one of our boards stands, for a person. part = how much of it is there, %
+"none" = ""
+"not now" = "a board takes a new program only while the arm is ready, on its brakes, and one board after the other"
+"begins" = "the {board} is asked whether it takes the new program"
+"comes" = "the {board} gets its new program, {part} %. The arm stays on its brakes until it has it all"
+"whole" = "the {board} has its new program, and starts it"
+"tried" = "the {board} tries its new program. Leave the arm on its brakes: after 10 seconds without a fault the program stays"
+"kept" = "the {board} has its new program and keeps it"
+"went back" = "the {board} did not keep its new program and has its old one again: the new one fell silent, started anew, was made from another arm/buses.toml than the control board's, or the arm was switched on meanwhile"
+"refused" = "the {board} does not take this program: it is for another kind of board, or the {board} is still trying one"
+"broken" = "the new program did not get into the {board} whole, or the {board} started anew meanwhile. The old one goes on. Send it once more; if this comes again, its memory is worn or broken"
+"silent" = "the {board} does not answer while it gets its new program, or the computer sent no more. Its old one goes on"
 
 [at_box]                    # what the power box says, and what a person has to do
 "stop" = "the power box holds the arm stopped: the emergency stop is pressed, the hold-to-run grip is not held in its middle position, or reset was not pressed since. Five seconds after the stop, with the grip held, press reset"

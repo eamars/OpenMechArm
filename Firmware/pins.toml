@@ -59,7 +59,7 @@ ISO1042 = { send = 2, high = 2.31 }
 74LVC1G332 = { takes = [1, 3, 6], gives = 4, high = 2.0 }
 
 [no_pin]                    # what the firmware asks of the chip that needs no pin of the module's edge
-ports = ["port_kept", "port_keep", "port_restart", "port_drop", "port_broken", "port_on_trial", "port_keep_program", "port_other_program", "port_try_program"]
+ports = ["port_kept", "port_keep", "port_restart", "port_drop", "port_broken", "port_on_trial", "port_keep_program", "port_write_other", "port_try_program"]
 
 [eight]                     # what the part with the eight inputs measures: 12 bits against its own supply
 full = 3.3                  # V

@@ -5,6 +5,7 @@
 #include "described.h"
 #include "gravity.h"
 #include "lines.h"
+#include "sending.h"
 
 #define ASKS_EVERY (100 / PERIOD_MS)        // cycles between two questions who a board is
 #define GOOD (PROGRAM_GOOD_MS / PERIOD_MS)
@@ -128,7 +129,11 @@ static void is_alive(int b, uint8_t how) {
 }
 
 static void says_who(int b, const uint8_t *data) {
-    now.kept[b] = now.kept[b] || (data[0] == 0x60 && get(data + 1, 2) == PROGRAM_AT);
+    if (get(data + 1, 2) == PROGRAM_AT) {
+        now.kept[b] = now.kept[b] || (data[0] == 0x60 && data[3] == 1);
+        sending_answer(b, data);
+        return;
+    }
     if (data[0] != 0x43 || get(data + 1, 2) != WHO) {
         return;
     }

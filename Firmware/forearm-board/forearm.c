@@ -176,7 +176,7 @@ static void try_the_circuit(uint32_t ms, const mount_t *mount) {
 static void look_at_the_power(uint32_t ms, const mount_t *mount) {
     if (mount->power && now.read) {
         now.given = now.given == NOT_KNOWN ? now.tool : now.given;      // it has just started, and leaves them as they are
-        now.beside = reads_as(now.given, mount->reads) ? 0 : now.beside + 1;
+        now.beside = reads_as(now.given, mount->reads) ? 0 : now.beside + mount->anew;
         if (now.unsafe || now.beside >= PRESENT_SETTLES_MS) {
             port_tool_power(false);
         }
@@ -186,7 +186,7 @@ static void look_at_the_power(uint32_t ms, const mount_t *mount) {
     }
     bool forgot = now.remembers && !mount->power;
     now.remembers = mount->power;
-    now.low = mount->volts >= TOOL_THERE ? 0 : now.low + (now.low < TOOL_GONE_MS);
+    now.low = mount->volts >= TOOL_THERE ? 0 : now.low + (mount->anew && now.low < TOOL_GONE_MS);
     if (mount->power && now.low == 0) {
         now.power = POWER_ON;
         now.asked = true;
@@ -232,8 +232,10 @@ void forearm_tick(uint32_t ms, const senses_said_t *senses, const mount_t *mount
     if (now.blind > 0) {
         cannot_tell();
     } else {
-        look_at_the_wire(ms, mount->reads);
-        look_at_the_ring();
+        if (mount->anew) {
+            look_at_the_wire(ms, mount->reads);
+            look_at_the_ring();
+        }
         try_the_circuit(ms, mount);
     }
     look_at_the_power(ms, mount);

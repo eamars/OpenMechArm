@@ -41,7 +41,8 @@ def header():
     out += [f"#define AT_{name(b['name'])} {k}" for k, b in enumerate(text["board"]) if b["kind"] == b["name"]]
     for key, value in (("TOOL_PASSES", text["tool_line"]["passes"]), *((f"PRESENT_{name(what)}", round(present[what] * 1000)) for what in ("metal", "open", "none", "opens")),
                        ("TOOL_THERE", round(text["tool_power"]["there"] * 100)), *((f"TOOL_{name(what)}_MS", text["tool_power"][what]) for what in ("steady", "gone", "comes", "off_for", "tried")), ("PRESENT_SETTLES_MS", present["settles"]), ("PRESENT_KNOWN_MS", present["known"]), ("PRESENT_OPENED_MS", present["opened"]), ("PLUG_NEAR", round(plug["near"] * 1000)), ("PLUG_AFTER_MS", plug["after"]),
-                       ("PROGRAM_AT", text["program"]["at"]), ("PROGRAM_GOOD_MS", text["program"]["good_after"]), ("PROGRAM_AGAIN_MS", text["program"]["again"])):
+                       ("PROGRAM_AT", text["program"]["at"]), ("PROGRAM_PART", f"0x{text['program']['part']:03X}"), ("PROGRAM_MOST", text["program"]["most"]), ("PROGRAM_PATIENCE_MS", text["program"]["patience"]),
+                       ("PROGRAM_TRIED_MS", text["program"]["tried"]), ("PROGRAM_GOOD_MS", text["program"]["good_after"]), ("PROGRAM_AGAIN_MS", text["program"]["again"])):
         out.append(f"#define {key} {value}")
     out.append(f"typedef enum {{ {', '.join('PRESENT_IS_' + name(word) for word in present['says'])} }} present_t;")
     out.append(f"typedef enum {{ {', '.join('POWER_' + name(word) for word in text['tool_power']['says'])} }} power_t;")

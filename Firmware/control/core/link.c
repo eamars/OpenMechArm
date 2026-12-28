@@ -7,14 +7,17 @@
 #include "control.h"
 #include "described.h"
 #include "port.h"
+#include "sending.h"
 #include "tool.h"
 #include "wire.h"
 
 #define POINTS_AT offsetof(points_message_t, angle)
 #define POINT ((int) sizeof(int32_t) * JOINTS)
+#define BYTES_AT offsetof(piece_message_t, bytes)
 #define TOUCH_TURN (JOINTS + OWN_BOARDS + 1)                // the joints, our own boards and the tool come before it
+#define PROGRAM_TURN (TOUCH_TURN + 1)
 
-_Static_assert(sizeof(report_message_t) <= sizeof(points_message_t) && sizeof(ask_message_t) <= sizeof(points_message_t), "WIRE_ROOM is for the biggest message");
+_Static_assert(sizeof(report_message_t) <= sizeof(points_message_t) && sizeof(ask_message_t) <= sizeof(points_message_t) && sizeof(piece_message_t) <= sizeof(points_message_t), "WIRE_ROOM is for the biggest message");
 
 static struct {
     wire_in_t in;
@@ -59,9 +62,11 @@ static asked_t do_it(const ask_message_t *ask) {
     case ASK_DOUBT:
         return control_doubt(value[0]) ? ASKED_DONE : ASKED_NOT_NOW;
     case ASK_SWITCH_ON:
-        return control_switch_on(false);
+        return sending_on() ? ASKED_NOT_NOW : control_switch_on(false);
     case ASK_SWITCH_ON_WEAK:
-        return control_switch_on(true);
+        return sending_on() ? ASKED_NOT_NOW : control_switch_on(true);
+    case ASK_PROGRAM:
+        return control_ready() && sending_begins(value[0], (uint32_t) value[1], (uint32_t) value[2], (uint32_t) value[3]) ? ASKED_DONE : ASKED_NOT_NOW;
     case ASK_TOOL:
         if (!control_tool(value, value[3])) {
             return ASKED_NOT_NOW;
@@ -149,6 +154,13 @@ static void take(int size) {
             now.silent = 0;
             take_points(&points, points.count);
         }
+    } else if (kind == PIECE_KIND && body >= (int) BYTES_AT) {
+        piece_message_t piece;
+        memcpy(&piece, now.in.bytes + 1, (size_t) body);
+        if (body == (int) BYTES_AT + piece.count) {
+            now.silent = 0;
+            sending_piece(piece.board, piece.at, piece.bytes, piece.count);
+        }
     }
 }
 
@@ -204,6 +216,13 @@ static void say_touch(const report_t *arm) {
     }
 }
 
+static void say_program(void) {
+    program_message_t out;
+    if (sending_tell(&out)) {
+        say(PROGRAM_KIND, &out, sizeof out);
+    }
+}
+
 // The sensors' values go on together, half a round after the sync they belong to: by then all boards have said theirs
 static void say_felt(uint32_t cycle) {
     if (cycle % SYNC_NUMBERS % MEAN != MEAN / 2) {
@@ -255,9 +274,14 @@ void link_cycle(void) {
         say_board(now.turn - JOINTS);
     } else if (now.turn < TOUCH_TURN) {
         say_tool();
-    } else {
+    } else if (now.turn < PROGRAM_TURN) {
         say_touch(&arm);
+    } else if (!sending_on()) {
+        say_program();
     }
-    now.turn = (now.turn + 1) % (TOUCH_TURN + 1);
+    if (sending_on()) {
+        say_program();
+    }
+    now.turn = (now.turn + 1) % (PROGRAM_TURN + 1);
     say_felt((uint32_t) arm.cycle);
 }

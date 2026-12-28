@@ -12,6 +12,7 @@
 #define TOOL_LINE 1                                         // as lines.h counts them
 
 typedef struct {
+    bool anew;                                              // measured since the last time. Each reading counts once: a single one may be wrong
     int32_t reads;                                          // the wire "tool present", mV. Less than 0: nothing is measured, none of all this
     uint16_t volts;                                         // of the tool's 24 V, / 100
     int16_t amps;                                           // / 100
