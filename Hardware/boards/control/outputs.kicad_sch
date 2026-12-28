@@ -2470,17 +2470,6 @@
 		)
 		(uuid "03810b6b-a28c-5847-816e-d5a52ac2fc63")
 	)
-	(text "The watch permits it: its pin has to keep changing, as for the gates, so a watch that hangs lets the contact go. It drives a small relay's coil there, 24 V and 0.1 A at most, with a diode across it."
-		(exclude_from_sim no)
-		(at 16.002 20.828 0)
-		(effects
-			(font
-				(size 1.5 1.5)
-			)
-			(justify left top)
-		)
-		(uuid "0aa57bfb-e4a9-5283-81d7-1f5e553a184e")
-	)
 	(text "the board's own side"
 		(exclude_from_sim no)
 		(at 215.9 139.7 0)
@@ -2526,6 +2515,17 @@
 			(justify left top)
 		)
 		(uuid "348464b0-284d-517a-a3f7-308b796cc5c5")
+	)
+	(text "The watch permits it: its pin has to keep changing, as for the gates, so a watch that hangs lets the contact go. It drives a small relay's coil there, 24 V and 0.05 A at most, with a diode across it."
+		(exclude_from_sim no)
+		(at 16.002 20.828 0)
+		(effects
+			(font
+				(size 1.5 1.5)
+			)
+			(justify left top)
+		)
+		(uuid "5d68f911-763a-5e76-be95-e1a0e381fef6")
 	)
 	(text "The names inside this page are carried to the first one, so that they are the same there and on the board."
 		(exclude_from_sim no)

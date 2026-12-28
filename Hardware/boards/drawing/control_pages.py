@@ -164,7 +164,7 @@ p.w((90, 96), (96, 96), kind="bus"); p.out("{SUPPLY}", 96, 96, shape="passive");
 
 # ==================================================================================== page 4
 p = p4 = Page(old, "Control board: the watch's outputs, and holes for a meter", 4, BOX4)
-p.block("The hot tool's contact in the power box", 5.5, 5.5, 159.5, 34, "The watch permits it: its pin has to keep changing, as for the gates, so a watch that hangs lets the contact go. It drives a small relay's coil there, 24 V and 0.1 A at most, with a diode across it.")
+p.block("The hot tool's contact in the power box", 5.5, 5.5, 159.5, 34, "The watch permits it: its pin has to keep changing, as for the gates, so a watch that hangs lets the contact go. It drives a small relay's coil there, 24 V and 0.05 A at most, with a diode across it.")
 y = 21; p.out("CONTACT", 12, y + 2, "left", "input"); a, b = p.h("R55", 15, y + 2); p.w((12, y + 2), a); c, d = p.h("C34", 25, y + 2); p.w(b, c); p.name("OUT_IN", 19, y + 2); t = p.part("D9", 34, y, name=(0, -2.3, ""), value=(0, -1.4, "")); p.w(d, (34, y + 2)); p.name("OUT_PUMP", 28.5, y + 2); p.gnd(*t["1"], "left")
 u = p.part("U20", 66, y, name=(-1, 3.4, "left"), value=(-1, 4.3, "left")); p.w(t["2"], u["2"]); p.name("OUT_HOLD", 38, y)
 for r, x in (("C35", 45), ("R56", 52)): a, b = p.v(r, x, y); p.gnd(*b)
