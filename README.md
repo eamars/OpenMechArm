@@ -95,6 +95,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `sim/limits_check.py` | does each joint push no harder than it should where it stands, whoever goes wrong: the job, the joint, its zero or the program that leads the arm |
 | `sim/marks_check.py` | do the base, the shoulder and the elbow find their zeros by their magnet marks when another joint has come into their place: how exactly, from how far off, and what is said when a mark does not serve |
 | `sim/fine_check.py` | does the touch probe set newly set zeros fine on the base plate, does no job run before that, and is no zero changed when the plate, the probe or a link is not where it was |
+| `sim/brake_check.py` | a person opens one joint's brake from the page and turns the joint by hand: does the brake shut whatever ends the holding, and does the arm know afterwards where it stands |
 | `sim/boards_check.py` | the firmware of the boards on the arm: do they say what they feel, give the cameras their pulses in step, and does the arm stop when one feels a knock, gets too hot or falls silent; is a board named whose 48 V come in by the wrong plug; and does a board whose new program is bad go back to its old one |
 | `sim/tool_check.py` | does the arm know which tool is on, refuse a wrong or loose one, give each its supply only while its ring is shut, and does a broken tool leave everything else alone |
 | `sim/shapes_check.py` | is what touches in a tool change the drawn metal: holder, tool plate, lock ring and flange against their STEP files |
