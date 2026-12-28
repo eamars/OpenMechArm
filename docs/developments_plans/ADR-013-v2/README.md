@@ -85,6 +85,7 @@ A slip ring, a new look, anything for trained models, software polish and securi
 - [`research/electronics-list.md`](research/electronics-list.md): electronics' list for v2, board by board and cable by cable, written before the proposal.
 - [`research/zero-first-step.md`](research/zero-first-step.md): software on the zero's first step: a joint that proves its zero by its own data, the hall marks' sweep, the camera's sum, the force of a touch.
 - [`research/probe-fetch.md`](research/probe-fetch.md): software's way to fetch the probe without a crash.
+- [`research/fine-zero.md`](research/fine-zero.md): software's trial of the probe setting the zeros fine: J1 to J5 to 0.02 degrees from 18 touches, J6 by the lock ring's ends.
 - [`research/probe-search.md`](research/probe-search.md): a touch probe from Taobao, with the check of its listing.
 - [`research/reach-and-repair.md`](research/reach-and-repair.md): making's nine rules for the wiring.
 - [`research/ends-made-on-the-arm.md`](research/ends-made-on-the-arm.md): making on ends made and remade on the arm: the room a hand and a tool need, the spare length and where it lies, what v1 shows, and its pick of a terminal.

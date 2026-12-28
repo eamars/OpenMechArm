@@ -1,0 +1,48 @@
+# The probe sets the zeros fine: software's trial
+
+By software, 2026-12-29, for the owner's point 11 in ADR-013: "you should use the probe to perform fine zeroing". By sum, with places free in v1's simulator; not yet run through the firmware. The master coordinator's reading is at the end.
+
+**The result:** the probe can set J1 to J5 fine, to 0.02 degrees. J6 it cannot, and a tip beside the axis is a trap.
+
+## 1. The fit
+
+Later touches are held against the arm's own first ones, made right after the six pins, as mechanical proposes. Held against the drawing, J1 would come out up to 1 degree wrong, as the plate's place is loose against J1's seat.
+
+## 2. The touches
+
+18, about 5 minutes with fetching and putting back: 2 on the front strip that put the arm right for the rest, 12 for the fit (front edge, both sides, top), 4 kept out of the fit to bear it out.
+
+## 3. The trial
+
+150 to 300 made arms with all tolerances, the probe repeating to 0.015 mm.
+
+| | In 95 of 100 |
+|---|---|
+| J1 | 0.01° |
+| J2 | 0.01° |
+| J3 | 0.01° |
+| J4 | 0.02° |
+| J5 | 0.01° |
+| The tool | within 0.12 mm, 0.17 mm at worst |
+
+- **With a probe that repeats to 0.05 mm:** 0.06° at worst, at J4.
+- **Refused** if any touch misses by over 0.1 mm.
+- **Never taken as a zero in the trial:** a tip knocked by 0.3 mm, a stylus 0.6 mm longer, a chip of 0.5 mm, the plate shifted by 0.2 mm. What slips through leaves the tool 0.6 mm off at most.
+
+## 4. What it does not see
+
+- **A plate turned under J1:** harmless, as the bench is placed from the plate.
+- **J6.** With the tip 9 mm beside the axis, a tip knocked by 0.3 mm passes for a wrong J6 in one case of five, by up to 2 degrees. So the tip stays on the axis. J6 is held against the lock ring's two felt ends at the probe's holder: about 0.15 degrees in the simulator, 0.1 mm at the nozzle.
+
+## 5. What the page does with the result
+
+- **Zeros proved ours by data:** a correction of up to 0.1 degrees is taken and logged; more names the joint, asks for a look at its screws and a yes.
+- **After a hall mark:** taken up to what the mark allows. Beyond that, or refused twice: pins.
+
+**Open:** the box for the base's new boards may take one side of the plate; then the touches are chosen again.
+
+## The master coordinator's reading
+
+- **Taken as v2's second step of the zero.** It brings the arm back to what the pins gave on the day of the first touches; it cannot be finer than the pins, and it does not replace them at first assembly.
+- **The probe's foot keeps the tip on J6's axis.** The idea of holding it 8 to 10 mm beside the axis, so that the probe would feel J6, is dropped on this trial.
+- **A probe that repeats to 0.05 mm is still good enough,** so the cheap probes are, as the owner said.
