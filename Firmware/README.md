@@ -37,7 +37,7 @@ These are sums: a simulated run was played to the code as it is built for the ch
 - **The times above,** and that no frame on a CAN line stays without an answer.
 - **The measuring part and the motion sensor** set up and read as their papers say: whether the one says yes to the byte that starts it anew, and what the other does when a beat is missing.
 - **The watch with the Jetson off** and its USB cable in: it has to go on changing its pin.
-- **The serial line to the Jetson at 3 million baud.** Ours makes that rate exactly; whether the Jetson does is not known.
+- **The serial line to the Jetson at 3 million baud.** Ours makes that rate exactly; whether the Jetson does is not known. **Look at the Jetson's pin 8 first: it has to rest at 3.3 V.** Two people measured or saw it dead on an Orin Nano kit with JetPack 7 (L4T R39.2), as nothing there gives the pin to the serial port. NVIDIA's advice was to load the kit with its "super" configuration or to set the pin in the pinmux file; nobody wrote back whether it helped ([NVIDIA's forum](https://forums.developer.nvidia.com/t/373290), June 2026). With that pin low the watch takes the Jetson as off and never starts its USB, so the arm does not go on.
 - **The flash:** how long it takes to be emptied and written.
 
 ## Which program goes into which module
