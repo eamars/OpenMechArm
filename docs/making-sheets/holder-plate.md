@@ -14,7 +14,7 @@ A recommendation, tried in a simulated cut. How it is cut is the shop's choice. 
 | Pieces | 3 |
 | Material | 6061-T651, as machined |
 | Block | 165 x 124 x 30 mm, 1.66 kg |
-| Finished | 155 x 114 x 23.5 mm, 0.26 kg |
+| Finished | 155 x 114 x 23.5 mm, 0.25 kg |
 | Process | 3-axis mill, two clampings. The arrows show where the tool comes from |
 | Cutting | about 18 minutes, tool changes counted, clamping not |
 | Tools | end mills 20, 10; drills 9; centre drill 6; bevel cutter 8 |
@@ -41,7 +41,7 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 |  | finish the floors | end mill 10 | 2.5 |
 |  | centre 4 holes | centre drill 6 | 0.1 |
 |  | drill 4 holes | drill 9 | 0.1 |
-|  | finish the walls | end mill 10 | 1.3 |
+|  | finish the walls | end mill 10 | 1.4 |
 |  | bevel | bevel cutter 8 | 0.1 |
 | 2 | mill flat | end mill 20 | 3.7 |
 
@@ -53,4 +53,4 @@ Nothing. The underside (2) is only cut flat.
 
 Recess, studs and holes come from one clamping (1). The two arms are not pressed together while the underside is cut (2).
 
-<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 27 December 2026.</sub>
+<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 28 December 2026.</sub>
