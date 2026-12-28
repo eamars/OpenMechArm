@@ -80,7 +80,7 @@ Design, simulation and verification only: nothing is ordered. Earlier work may b
   - `CAD/room.py`: lights, sensors' wires and the camera's plug stand in the new boards' rooms, and the power plugs at J2 and J4 have no tie near them. Pieces 7, 8 and 9.
   - `CAD/skin/try_skin.py`: the skin does not know the new boards and holds yet. Piece 8.
   - `CAD/manual.py ways` and `lines`, `CAD/ways_out.py`: the same skin, lights and plugs, and the laying of the cables, which stops. Pieces 7 and 8, and making's steps.
-  - `Hardware/cables/check.py`: the cables go to plugs and boards that are gone. Piece 7.
+  - `Hardware/cables/check.py`, and `arm/buses.py`, which takes the CAN lines' lengths from it: the cables go to plugs and boards that are gone. Piece 7.
   - `Hardware/boards/check.py`: it stops at the converter's board, which is no longer on the arm. Piece 3.
   - `arm/wiring.py`: wires that are not laid yet. Piece 7.
   - `arm/bom.py`: the converter's lines go; the clamp's board, its resistor and the marks' three sensors have none yet. Piece 3.
