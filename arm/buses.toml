@@ -72,6 +72,8 @@ wait = 1000                 # ms after the joints first say where they stand: if
 past = 0.5                  # degrees past its limit by its own count. A joint sent right to its limit reads less than 0.01 past it (simulated); the nearest stop, J3's, is met 2.1 past
 for = 6                     # ms it has to say so without a break
 near = 0.1                  # degrees beside 0 it may say it stands once it has taken its zero, and again when it has started anew
+moved = 2.0                 # degrees between the old zero and the new one from which on a person is asked twice whether the pin is in. A link slips by 0.88 on its joint at most, by the room of its
+#                             screws. More than that is a pin that is not in, another joint, or an old zero that was wrong (Software/by_hand.py)
 mode = 6                    # what 0x6060 has to be for it
 looks = 20                  # ms from that mode to the zero itself: the watch shuts the gates within 4 when a person has not asked it for this joint's zero as well
 keep = 0x2130               # 1 written there, and it keeps its zero with the power off, and all its settings as they are at that moment

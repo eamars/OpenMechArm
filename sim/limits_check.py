@@ -497,16 +497,24 @@ def power_goes_and_comes(arm, board=None):
     arm.clock.run(2.2)
 
 
+def pin_in(asks, joint):
+    """A person says that the pin is in, and looks again when they are asked to. Why it was not done all the same."""
+    no = asks("take zero", joint=joint, pin_is_in=True)
+    return asks("take zero", joint=joint, pin_is_in=True, looked_again=True) if "look again" in no else no
+
+
 def takes_its_zero(arm, board, hand, asks, name):
     """The arm is on and weak, its shoulder at the pin. From there to full strength, with what a person can ask for and nothing else."""
     early = asks("take zero", joint="J2", pin_is_in=True)
     asks("stop")
-    alone, went = asks("take zero", joint="J2"), asks("take zero", joint="J2", pin_is_in=True)
+    alone, far = asks("take zero", joint="J2"), hand.state()["joints"]["J2"]["far"]
+    once = asks("take zero", joint="J2", pin_is_in=True)
+    went = asks("take zero", joint="J2", pin_is_in=True, looked_again=True) if far and "look again" in once else "nobody was asked to look again"
     says = hand.state()
     good = "Stop it first" in early and "a person at the arm" in alone and not went and says["arm"] == "ready" and not says["zero"] and abs(says["joints"]["J2"]["degrees"]) < 0.1
     good = good and not asks("switch on") and until(arm, lambda: about(may(arm, SHOULDER)[0], HIGH), 1.0) < 0.5
     why = went or board.why
-    say(good, f"a shoulder {name}: its pin in and the arm on its brakes, it takes where it stands for its zero, and is switched on as usual with all its torque{'; ' + why if why else ''}")
+    say(good, f"a shoulder {name}: its pin in and the arm on its brakes, a person is asked twice, as that is far from its last zero. Then it takes where it stands for its zero, and is switched on as usual with all its torque{'; ' + why if why else ''}")
 
 
 def person_finds_the_pin():
@@ -565,7 +573,7 @@ def zero_is_kept_weak():
     no = asks("set up")
     arm.clock.run(0.3)
     before = may(arm, SHOULDER)[0]
-    no = no or asks("take zero", joint="J2", pin_is_in=True)
+    no = no or pin_in(asks, "J2")
     arm.clock.run(0.3)
     after = may(arm, SHOULDER)[0]
     power_goes_and_comes(arm)
@@ -601,7 +609,7 @@ def joint_was_past_its_travel():
     no = asks("switch on weak", tool_is_off=True)
     moves, went = (0, no) if no else to_the_pin(arm, asks, BENDS)
     asks("stop")
-    went = went or asks("take zero", joint="J5", pin_is_in=True) or asks("switch on") or asks("move", joint="J5", to=10)
+    went = went or pin_in(asks, "J5") or asks("switch on") or asks("move", joint="J5", to=10)
     say(not went and not board.link.doubts and abs(arm.angles()[BENDS] - 10) < 0.1, f"at its pin, {moves} moves on, it takes its zero. The arm is switched on as usual, and 10 degrees are 10 degrees{'; ' + went if went else ''}")
     asks("stop")
     board.restart()
@@ -633,7 +641,7 @@ def wakes_in_another_turn():
             no, plain = asks("set up"), asks("switch on")
             say(not no and "zero of J4 is in doubt" in plain and "past its travel" in plain, f"J4 at {at:.0f} degrees, past its travel, and it counts {how}: that stays a fault")
     arm, board, hand, asks = person_at(5.0, np.array([0.0, -60.0, 90.0, 0.0, 40.0, 0.0]), 3, lowest=0)
-    went = asks("set up") or asks("take zero", joint="J4", pin_is_in=True) or asks("switch on") or asks("move", joint="J4", to=-20)
+    went = asks("set up") or pin_in(asks, "J4") or asks("switch on") or asks("move", joint="J4", to=-20)
     asks("stop")
     power_goes_and_comes(arm)
     went = went or asks("set up") or asks("switch on") or asks("move", joint="J4", to=-30)
@@ -673,7 +681,7 @@ def wakes_elsewhere():
     again = asks("set up") or asks("switch on") or ""
     went = asks("switch on weak", tool_is_off=True) or to_the_pin(arm, asks, 4)[1]
     asks("stop")
-    went = went or asks("take zero", joint="J5", pin_is_in=True) or asks("switch on") or asks("move", joint="J5", to=10)
+    went = went or pin_in(asks, "J5") or asks("switch on") or asks("move", joint="J5", to=10)
     say(not no and "J5 is in doubt" in plain and "where it stood" in plain and "J5 is in doubt" in again and not went and abs(arm.angles()[4] - 10) < 0.1,
         f"the doubt stays when the board's own power has gone and come, until the pin has been in: {plain}{'; ' + went if went else ''}")
 
@@ -788,7 +796,7 @@ def person_asks_for_a_pin():
     still = list(board.link.doubts)
     no = no or asks("switch on weak", tool_is_off=True)
     on = asks("ask for pin", joint="J4")
-    no = no or to_the_pin(arm, asks, 3)[1] or asks("stop") or asks("take zero", joint="J4", pin_is_in=True) or asks("switch on")
+    no = no or to_the_pin(arm, asks, 3)[1] or asks("stop") or pin_in(asks, "J4") or asks("switch on")
     say(not no and "J4 is in doubt" in plain and still == ["J4"] and "Stop it first" in on and not board.link.doubts,
         f"a person asks for J4's pin. No job runs from then on, also when the board's power has gone and come, until it has been in{'; ' + no if no else ''}")
 
@@ -810,7 +818,7 @@ def zero_is_cut_short():
     """The arm's power goes after the joint has taken its zero and before it has saved it: it wakes with the old one."""
     arm, board, hand, asks = person_at(0.0, np.array([0.0, -60.0, 90.0, 0.0, 30.0, 0.0]))
     its, no = arm.joints[BENDS], asks("set up")
-    hand.do("take zero", joint="J5", pin_is_in=True)
+    hand.do("take zero", joint="J5", pin_is_in=True, looked_again=True)
     until(arm, lambda: "for its zero" in its.log[-1][1], 5.0)
     arm.clock.run(0.01)
     power_goes_and_comes(arm)
@@ -826,7 +834,7 @@ def new_board():
     power_goes_and_comes(arm, board)
     no, plain = asks("set up"), asks("switch on")
     good = not no and list(board.link.doubts) == by_hand.NAMES and "J1, J2, J3, J4, J5 and J6" in plain
-    no = asks("take zero", joint="J2", pin_is_in=True)
+    no = pin_in(asks, "J2")
     say(good and not no and list(board.link.doubts) == [n for n in by_hand.NAMES if n != "J2"], f"a new control board has been shown no joint's zero, and asks for each one's pin: {plain}{'; ' + no if no else ''}")
 
 
@@ -844,7 +852,7 @@ def all_six_pins():
             no = asks("move", joint=name, to=at - np.sign(at) * by_hand.BLIND if abs(at) > by_hand.BLIND else 0)
         no, tries = no or asks("stop"), tries + 1
         lets = lets and situations.to_the_pin(arm, name) == 0
-        no = no or asks("take zero", joint=name, pin_is_in=True)
+        no = no or asks("take zero", joint=name, pin_is_in=True)            # each stands at its old zero, but for a slip: nobody is asked twice
     no = no or asks("switch on")
     say(not no and lets and not board.link.doubts and board.state == "on" and np.abs(arm.angles()[[1, 2, 3, 5]]).max() < 0.05,
         f"all six zero pins, one after the other: brought to its own 0, each goes into its slot at the first try. {moves} moves, {tries} pins, and the arm is on as usual{'; ' + no if no else ''}")
@@ -954,7 +962,7 @@ def elbow_is_felt():
     arm, board, hand, asks = person_at(20.0, pose, elbow)
     no = asks("set up") or asks("switch on weak", tool_is_off=True)
     strong = about(may(arm, SHOULDER)[0], HIGH)
-    no = no or to_the_pin(arm, asks, elbow)[1] or asks("stop") or asks("take zero", joint="J3", pin_is_in=True) or asks("switch on") or asks("move", joint="J3", to=10)
+    no = no or to_the_pin(arm, asks, elbow)[1] or asks("stop") or pin_in(asks, "J3") or asks("switch on") or asks("move", joint="J3", to=10)
     say(not no and strong and abs(arm.angles()[elbow] - 10) < 0.1, f"the shoulder keeps its torque meanwhile. At its pin the elbow takes its zero, and all is well{'; ' + no if no else ''}")
     arm, board, hand, asks = person_at(0.0, pose, elbow)
     no = asks("set up") or asks("switch on")

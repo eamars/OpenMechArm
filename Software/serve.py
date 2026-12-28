@@ -248,14 +248,16 @@ class Request(BaseHTTPRequestHandler):
         raise No(405, "wrong_method", "a path takes GET or POST, as the index says")
 
     def _answer(self, does):
-        status, said = 200, None
+        status, said, self.unread = 200, None, True
         try:
             self._from_here()
             url = urlsplit(self.path)
             said = does(url.path.rstrip("/") or "/", dict(parse_qsl(url.query, keep_blank_values=True)))
         except No as no:
             status, said = no.status, no.body
-            self.close_connection = True                        # a body may be left that nobody has read
+            self.close_connection = True
+            if self.unread and self.headers.get("Content-Length", "").isdigit():
+                self.rfile.read(min(int(self.headers["Content-Length"]), MOST))         # a line that is closed with something unread on it takes the answer with it
         kind, body = "image/jpeg", said
         if not isinstance(said, bytes):
             text = said if isinstance(said, str) else json.dumps(said, ensure_ascii=False)
@@ -326,6 +328,7 @@ class Request(BaseHTTPRequestHandler):
         if not 0 <= size <= MOST:
             raise No(413, "too_long", f"a body has {MOST} bytes at most", see)
         try:
+            self.unread = False
             how = json.loads(self.rfile.read(size) or b"{}")
         except ValueError:
             how = None

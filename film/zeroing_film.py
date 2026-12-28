@@ -114,7 +114,7 @@ def run():
         if no or situations.to_the_pin(arm, joint):
             raise SystemExit(f"{joint}: its pin does not go in; {no}")
         pin_goes(arm, joint, False)
-        no = asks("take zero", joint=joint, pin_is_in=True)
+        no = asks("take zero", joint=joint, pin_is_in=True, looked_again=True)
         pin_goes(arm, joint, True)
         if no:
             raise SystemExit(f"{joint}: {no}")

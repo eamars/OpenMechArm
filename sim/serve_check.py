@@ -226,12 +226,13 @@ def to_the_zero_pin():
     client.asks("stop")
     say(good and situations.to_the_pin(arm, "J2") == 0 and board.state == "stopped" and (first, word()) == ("out", "down") and was - elbow() > 100, f"weak, it goes to its zero pin over HTTP in {steps} moves, first {first} and then {word()} as it says, stands {abs(arm.angles()[SHOULDER]):.2f} degrees from it, and is put onto its brakes")
     alone = client.asks("take-zero", joint="J2")
-    went = client.asks("take-zero", joint="J2", pin_is_in=True)
+    once = client.asks("take-zero", joint="J2", pin_is_in=True)
+    went = client.asks("take-zero", joint="J2", pin_is_in=True, looked_again=True)
     says = client.arm()
     went = went or client.asks("switch-on")
     client.ends()
-    say("pin_is_in is needed" in alone and not went and not says["zero"] and "J2 stands at 0" in says["done"] and board.state == "on" and limits_check.about(limits_check.may(arm, SHOULDER)[0], limits_check.HIGH),
-        f"on a person's word that the pin is in it takes its zero there, and is switched on as usual with all its torque. It says: {says['done']}{'; ' + went if went else ''}")
+    say("pin_is_in is needed" in alone and "look again" in once and not went and not says["zero"] and "J2 stands at 0" in says["done"] and board.state == "on" and limits_check.about(limits_check.may(arm, SHOULDER)[0], limits_check.HIGH),
+        f"on a person's word that the pin is in, given twice as the new zero is far from the last one, it takes its zero there, and is switched on as usual with all its torque. It says: {says['done']}{'; ' + went if went else ''}")
 
 
 def out_of_a_holder():

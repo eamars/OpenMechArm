@@ -64,7 +64,7 @@ class ByHand(Steps):
                 "can_now": [what for what in WHAT if not may[what]], "not_now": {what: why for what, why in may.items() if why},
                 "untried": self._untried(at) if link.state == "on" and not self.busy else "", "at_rest": rests, "holder": known and self._holder() or "", "tool_face": None if face is None else {"up": round(float(face[2])), "out": round(float(np.hypot(face[0], face[1])))},
                 "joints": {name: {"part": PARTS[j], "degrees": round(float(a), 2) if known else None, "from": None if self._lost(j) else float(low), "to": None if self._lost(j) else float(high),
-                                  "plus": plus, "minus": minus, "doubt": link.doubts.get(name, ""),
+                                  "plus": plus, "minus": minus, "doubt": link.doubts.get(name, ""), "far": known and self._is_far(a),
                                   "by_gravity": round(float(a) + link.beside, 1) if known and j == ZEROED and link.beside is not None else None}
                            for j, (name, a, (low, high), (plus, minus)) in enumerate(zip(NAMES, at, planner.LIMITS, ways))}}
 
@@ -295,7 +295,11 @@ class ByHand(Steps):
             self.came = f"{joint}'s zero counts for nothing any more until its pin has been in"
         return steps()
 
-    def _take_zero(self, joint, pin_is_in=False):
+    def _is_far(self, degrees):
+        """Whether a zero taken there lies so far from the old one that a person has to look twice."""
+        return bool(abs(degrees) > self.link.text["new_zero"]["moved"])
+
+    def _take_zero(self, joint, pin_is_in=False, looked_again=False):
         if joint not in NAMES:
             raise Stuck(f'there is no joint "{joint}". There are {", ".join(NAMES)}')
         if pin_is_in is not True:
@@ -304,6 +308,9 @@ class ByHand(Steps):
         def steps():
             yield from self._set_up()
             was = self._is_at()[NAMES.index(joint)]
+            if self._is_far(was) and looked_again is not True:
+                raise Stuck(f"{joint} says that it stands {abs(was):.1f}° from its last zero, and a link that slipped on its joint makes less than 1°. So the pin is not in all the way, or not in {joint}, "
+                            f"or the last zero was wrong. Have the person look again. If the pin is in, all the way and in {joint}, say looked_again = true as well")
             self.says = f"{joint} takes where it stands for its zero, and starts anew"
             self.link.take_zero(joint)
             yield from self._answer("take zero")
@@ -397,7 +404,8 @@ WHAT = {
     "take zero": Action(ByHand._take_zero, "A joint's zero pin is in: where the joint stands is its zero from now on, and it keeps that with the power off. The arm has to be on its brakes. "
                         "It is set up as part of this, which takes some 10 seconds", {
         "joint": {"type": "string", "needed": True, "choices": NAMES, "about": "whose pin is in"},
-        "pin_is_in": {"type": "boolean", "needed": True, "about": "true when a person at the arm says that this joint's zero pin has gone in all the way"}}),
+        "pin_is_in": {"type": "boolean", "needed": True, "about": "true when a person at the arm says that this joint's zero pin has gone in all the way"},
+        "looked_again": {"type": "boolean", "about": "true when the arm has asked for a second look, and the person has looked and says the same. It asks when the new zero would lie far from the old one"}}),
     "lead out": Action(ByHand._lead_out, "After a stop in the middle of a tool change: out of the tool's holder and to the rest pose, with the tool if it is firmly on, else without it. "
                        "The arm is set up and switched on for it if it is not. Goes slowly near the holder and at full speed after that"),
     "lock switch set": Action(ByHand._lock_switch_set, f"A person says: \"{lock_switch.SAID}\". The switch under the lock ring was set again, or there is another one, or another flange: the arm forgets how it stood before. At each tool that it takes it reads "
@@ -430,6 +438,6 @@ STATE = {
     "holder": "the tool in or over whose holder the arm stands. Empty: none, or nobody can tell",
     "tool_face": "where the arm's end is that the tools are fixed to, in mm: up from the bench, and out from the axis that J1 turns round. null: nobody can tell",
     "joints": "for each joint: part, what it turns. degrees, by its own count. from and to, how far it goes. plus and minus, which way a turn by + or - takes the arm as it stands now: up, down, "
-              "out from the base or in; for J1, seen from above, and for J4 and J6, seen by somebody who faces the end of the arm, round. doubt, why it may stand elsewhere than it says. by_gravity, where gravity "
+              "out from the base or in; for J1, seen from above, and for J4 and J6, seen by somebody who faces the end of the arm, round. doubt, why it may stand elsewhere than it says. far, whether a zero taken there would lie so far from the last one that a person has to look twice. by_gravity, where gravity "
               "puts J2. null: not known, before the arm is set up or while the zero is in doubt",
 }

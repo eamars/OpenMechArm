@@ -62,7 +62,7 @@ const HALF = `<button class="go" data-do="switch-on-weak" data-bare="1">No tool 
 const SURE = `<p>Was the lock switch, under the lock ring, set by its gauge, and is its screw tight?</p><div class="two"><button class="go" data-do="lock-switch-set" data-gauge="1">Yes, both</button><button class="plain" data-ask="">No</button></div>`;
 const API = "/api/v1", WHO = "this page", NEAR = 10, ROUND = {counterclockwise: "↺", clockwise: "↻"}, $ = id => document.getElementById(id);
 const DOING = {"lead out": "Leading the arm out", "switch on": "Switching on", "switch on weak": "Switching on", "set up": "Setting up", "take zero": "Taking the zero", "ask for pin": "Asking for the pin", "put tool back": "Putting the tool back", "stop": "Stopping"};
-let arm = null, log = [], lost = "", refused = "", step = 5, over = null, last = "", rows = {}, card = "", turns = "", sent = false, asking = false, choosing = false, offered = [1, 5];
+let arm = null, log = [], lost = "", refused = "", step = 5, over = null, last = "", rows = {}, card = "", turns = "", sent = false, asking = false, choosing = false, again = "", offered = [1, 5];
 
 // ---- words
 const big = text => text ? text[0].toUpperCase() + text.slice(1) : "";
@@ -148,7 +148,9 @@ function doubtful(doubts, off) {
   const now = items.findIndex(([, done]) => !done), list = `<ol>${items.map(([t, done], k) => `<li class="${done ? "was" : k === now ? "now" : ""}">${t}</li>`).join("")}</ol>`;
   const away = -joint.degrees, own = off || joint.doubt === "in doubt" || !first.done || Math.abs(away) < 0.005 ? ""     // its own 0 is where its pin goes in, unless its link has slipped
     : `<button class="go" data-do="move" data-joint="${name}" data-to="${Math.abs(away) > 5 ? +(joint.degrees + 5 * Math.sign(away)).toFixed(2) : 0}">${Math.abs(away) > 5 ? "5° towards" : "To"} its 0</button>`;
-  const zero = `<div class="two"><button class="go" data-do="take-zero" data-joint="${name}" data-pin="1">It is in: this is zero</button><button class="plain" data-do="switch-on-weak" data-bare="1" data-step="1">Not yet</button></div>`;
+  const far = pin && joint.far, sure = far && again === name;
+  const zero = `${sure ? `<p>The ${part} says it stands <b>${degrees(Math.abs(joint.degrees), 1)} from its last zero.</b> A link that slipped makes less than 1°. Is the pin in all the way, and in the ${part}?</p>` : ""}<div class="two">${far && !sure ? `<button class="go" data-again="${name}">It is in: this is zero</button>`
+    : `<button class="go" data-do="take-zero" data-joint="${name}" data-pin="1"${sure ? ' data-looked="1"' : ""}>${sure ? "Yes, I looked again" : "It is in: this is zero"}</button>`}<button class="plain" data-do="switch-on-weak" data-bare="1" data-step="1">Not yet</button></div>`;
   return pin ? {title: "On its brakes, for the pin", why, hot: name, note: "Not while the arm is on its brakes.", card: `${list}${zero}`}
     : off ? {title: "On its brakes", why, hot: name, note: "Not while the arm is on its brakes.", card: list + (shoulder ? HALF : HALF.replace(" at half strength", "")).replace("No tool is on", still ? "The pin is out, no tool is on" : "No tool is on")}
     : {on: true, steps: [0.01, 0.1, 1, 5], title: shoulder ? "On, at half strength" : "On, to find the zero pin", why, hot: first.done ? name : first.joint, note: UNTRIED,
@@ -221,7 +223,7 @@ function made(name) {
   return {line, part, angle, buttons};
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-do],[data-step],[data-ask],[data-choose]");
+  const b = e.target.closest("[data-do],[data-step],[data-ask],[data-choose],[data-again]");
   if (!b) return;
   if (b.dataset.ask !== undefined || b.dataset.gauge) {
     asking = Boolean(b.dataset.ask);
@@ -231,10 +233,12 @@ document.addEventListener("click", e => {
     choosing = Boolean(b.dataset.choose);
     refused = "";
   }
+  again = b.dataset.again ?? "";
+  if (again) refused = "";
   if (b.dataset.step) step = +b.dataset.step;
   if (!b.dataset.do) return show();
   b.disabled = true;
-  press(b.dataset.do, {...(b.dataset.bare && {tool_is_off: true}), ...(b.dataset.pin && {joint: b.dataset.joint, pin_is_in: true}), ...(b.dataset.to && {joint: b.dataset.joint, to: +b.dataset.to}), ...(b.dataset.whose && {joint: b.dataset.whose}), ...(b.dataset.tool && {tool: b.dataset.tool}), ...(b.dataset.gauge && {by_its_gauge: true})}).finally(() => { card = ""; show(); });
+  press(b.dataset.do, {...(b.dataset.bare && {tool_is_off: true}), ...(b.dataset.pin && {joint: b.dataset.joint, pin_is_in: true}), ...(b.dataset.looked && {looked_again: true}), ...(b.dataset.to && {joint: b.dataset.joint, to: +b.dataset.to}), ...(b.dataset.whose && {joint: b.dataset.whose}), ...(b.dataset.tool && {tool: b.dataset.tool}), ...(b.dataset.gauge && {by_its_gauge: true})}).finally(() => { card = ""; show(); });
 });
 $("stop").onclick = () => press("stop");
 
