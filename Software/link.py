@@ -17,6 +17,7 @@
     link.doubts, link.zero_words        the joints that may stand elsewhere than they say, and for a person what is to be done about it. "" when there is none; else no job runs
     link.switch                         what is known of the switch under the lock ring, whose word says that a tool is locked: a LockSwitch (lock_switch.py). A program that is to know it after a restart
                                         gives it a file
+    link.marks                          where the big joints stand before their magnets: a MagnetMarks (magnet_marks.py), with a file for the same reason
     link.known                          which joints have shown their zeros: a KnownJoints (known_joints.py), with a file for the same reason
     link.shut_at                        where the joints stood as that switch last changed to "shut", in degrees; None: it says "open"
     link.look_at                        what a person should see to when the arm is off, in words, though the arm itself may go on: a board whose 48 V may be on the wrong lug, or that switch. "" when there is nothing
@@ -52,15 +53,19 @@ sys.path[:0] = [p for p in (str(REPO / n) for n in ("Software", "arm", "sim", "F
 import buses  # noqa: E402
 import describe  # noqa: E402
 from known_joints import KnownJoints  # noqa: E402
+from magnet_marks import MARKED, MagnetMarks  # noqa: E402
 from lock_switch import LockSwitch  # noqa: E402
 
 PULSES = buses.load()["joint"]["pulses"]
 AGAIN = 0.03                # s without an answer, and it is said again
 FIRM = ("off", "coming", "silent", "on")        # what link.tool["state"] is while the switch under the lock ring is shut
+MEAN = buses.load()["own"]["mean"]              # cycles that the boards' motion sensors, and the magnets' sensors, are averaged over
+PASSES = 1500               # values of a magnet's sensor that are kept: 12 s, as long as a joint takes to pass it both ways
 GONE = 0.5                  # s without a word from the control board or the watch, and it counts as gone
 TOLD = 0.070                # s until it is heard that the switch under the lock ring has changed: the forearm board's filter, and the 50 ms it wants to read the same tool (arm/buses.toml). In the
 #                             simulator; to be measured
 FAR, EASES = 5.0, 0.05       # degrees at once, and what gravity says of a joint is taken as it comes; else this share of each new value counts, as a sensor's reading is never quite still
+FROM_ANYWHERE = ("another joint", "set anew", "elsewhere")   # words of [says] zero: what such a joint says of its angle tells nothing, and nor do limits reckoned from that
 OFF = ("asleep", "setting up", "looking", "ready", "stopped")       # link.state while no drive is on
 PIECES = 1500               # bytes of a new program under way to the control board, which has room for 2048
 FIRST = 40                  # points the watch gets further ahead than the leader
@@ -282,8 +287,10 @@ class Link:
         self.period, self.says = self.text["cycle"]["period"] / 1000, self.text["says"]
         self.ahead = int(2 * self.text["path"]["keep"] / self.text["cycle"]["period"] + 2 * self.text["link"]["points"])     # points to have on the board: it begins with twice what it keeps
         self.now, self.mark, self.spoilt, self.joints, self.zeros = 0.0, describe.mark(), 0, {}, {}
+        self.marks, self.magnets, self._angles = MagnetMarks(), {}, deque(maxlen=4 * MEAN)      # what is known of the magnet marks; what each big joint's sensor last said, mV; the joints' last angles, by cycle
+        self.passes = {joint: deque(maxlen=PASSES) for joint in MARKED}                         # degrees and mV, as a joint went past its magnet
         self.boards, self.felt = {}, None                               # our own boards as they last said, by name; what their motion sensors last felt
-        self.beside = None                                              # degrees by which gravity has the joint that is held against it stand beside where it says. None: not felt yet
+        self.besides = {}                                               # degrees by which gravity has the joints that it can tell of stand beside where they say, by name, once it was felt
         self.tool = None                                                # what is at the tool mount: its "state", its "power", its "nozzle" in °C or None, and "name", "said", "told" as names of tools or None
         self.locked, self.switch, self.known, self._rises = None, LockSwitch(), KnownJoints(), _Rises(self)
         self.shut_at, self._went = None, deque(maxlen=1 + round(TOLD / self.period))        # where the joints stood in the board's last cycles
@@ -376,6 +383,15 @@ class Link:
         return doubts.get(_arm()[0][_gravity()["joint"]]["name"]) or next(iter(doubts.values()), "agrees")
 
     @property
+    def first_words(self):
+        """Why no job runs on an arm whose joints all stand where they say: some have only their first zero. "" when all have a fine one."""
+        first = [name for name in self.marks.first if name not in self.doubts]
+        if not first:
+            return ""
+        has, its, it = ("has its", "its magnet mark", "it") if len(first) == 1 else ("have their", "their magnet marks", "them")
+        return f"{listed(first)} {has} first zero only, from {its}: good enough to fetch the touch probe. No job runs before the probe has set {it} fine, or the zero pin has shown {it}"
+
+    @property
     def zero_words(self):
         """What a person has to know of that. "" when all is well."""
         doubts, said = self.doubts, []
@@ -416,6 +432,7 @@ class Link:
         for name, got in self.leader.heard(data):
             if name == "report":
                 self._went.append(got["angle"])
+                self._angles.append((got["cycle"], got["angle"]))
                 self._take(got)
             elif name == "joint":
                 self.joints[got["joint"]] = got
@@ -448,16 +465,39 @@ class Link:
             elif name == "felt":
                 self.felt = got
                 self._feels(got)
+                self._passes_magnets(got)
 
     def _feels(self, got):
-        """The same sum as the control board's, for whoever wants to draw or tell it. Only while that joint stands: what moves feels more than gravity."""
-        down, j = _gravity(), _gravity()["joint"]
+        """The same sum as the control board's, for whoever wants to draw or tell it. Only while the arm stands: what moves feels more than gravity."""
+        for which in ("joint", "also"):
+            self._feels_joint(got, _gravity(which=which))
+
+    def _feels_joint(self, got, down):
+        j, name = down["joint"], _arm()[0][down["joint"]]["name"]
         pushes = [np.array(got["felt"][6 * down[k]["board"] + 3:][:3], float) for k in ("below", "above") if got["have"] >> down[k]["board"] & 1]
         if self.report is None or len(pushes) < 2 or self.report["moves"] or not all(p.any() for p in pushes):
             return
         below, above = (np.degrees(np.arctan2(push @ down[k]["side"], push @ down[k]["up"])) for push, k in zip(pushes, ("below", "above")))
         apart = (below - above - self.report["angle"][j] / PULSES * 360 + 180) % 360 - 180
-        self.beside = float(apart if self.beside is None or abs(apart - self.beside) > FAR else self.beside + EASES * (apart - self.beside))
+        was = self.besides.get(name)
+        self.besides[name] = float(apart if was is None or abs(apart - was) > FAR else was + EASES * (apart - was))
+
+    @property
+    def beside(self):
+        """The shoulder's, which is held against it."""
+        return self.besides.get(_arm()[0][_gravity()["joint"]]["name"])
+
+    def _passes_magnets(self, got):
+        """What the boards said is the mean since the last time: so is the angle that goes with it."""
+        for joint, at in MARKED.items():
+            b = next(k for k, about in enumerate(self.text["board"]) if about["name"] == at["board"])
+            if not got["have"] >> b & 1:
+                continue
+            j, said = int(joint[1]) - 1, got["magnet"][b]
+            self.magnets[joint] = said
+            angles = [angle[j] for cycle, angle in self._angles if got["cycle"] - MEAN <= cycle <= got["cycle"]]
+            if angles:
+                self.passes[joint].append((sum(angles) / len(angles) / PULSES * 360, said))
 
     def heard_watch(self, data):
         for name, got in self.watch.heard(data):
@@ -471,7 +511,7 @@ class Link:
 
     def ask(self, what, value=()):
         """"set up", "switch on", "stop", "tool power", "at holder" or "lock torque" with 1 or 0, or "pictures" with the beats between two."""
-        if what in ("switch on weak", "zero", "doubt", "ours"):
+        if what in ("switch on weak", "zero", "doubt", "ours", "no limits"):
             raise ValueError("only a person at the arm can ask for that: switch_on_weak(), take_zero(), doubt(), ours()")
         self._ask(what, value)
 
@@ -479,6 +519,8 @@ class Link:
         """Only when a person at the arm asks for it, after "switch on" was answered with "in doubt". The shoulder may have a wrong zero, so it gets half its torque, and
         stretched out with a load the arm sinks."""
         self._ask("switch on weak")
+        if self.watch:                                              # which has no way of its own to know that a joint's limits are nowhere
+            self._todo[:0] = [(self.watch, "no limits", [j]) for j, about in enumerate(_arm()[0]) if self.doubts.get(about["name"]) in FROM_ANYWHERE]
 
     def take_zero(self, joint):
         """Only when a person at the arm says that this joint's zero pin is in."""

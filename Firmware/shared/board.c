@@ -17,6 +17,8 @@ static struct {
     uint32_t ms, breath;                    // now; when the lights' two seconds last began
     int32_t turn[3], push[3];               // the samples since the last value sent
     int count;
+    int32_t magnet;                         // mV, the readings since then
+    int magnets;
     int32_t usual[3];                       // times FOLLOWS
     int32_t off[KNOCK_IN][3];               // how far the last samples were off the usual push
     int last;
@@ -58,7 +60,9 @@ static void say_what_it_felt(void) {
     first.push_x = push[0];
     rest.push_yz[0] = push[1];
     rest.push_yz[1] = push[2];
-    now.count = 0;
+    rest.magnet = now.magnets > 0 ? (int16_t) (now.magnet / now.magnets) : NO_VALUE;
+    now.count = now.magnets = 0;
+    now.magnet = 0;
     device_say(MOTION_SAID, &first, sizeof first);
     device_say(MOTION_REST_SAID, &rest, sizeof rest);
 }
@@ -114,6 +118,13 @@ void board_felt(const int16_t turn[3], const int16_t push[3]) {
         now.knocked = now.ms;
         now.how_hard = (int16_t) fminf(sqrtf((float) away) * KNOCK_UNIT, INT16_MAX);
         device_alarm(ALARM_KNOCK, now.how_hard);
+    }
+}
+
+void board_magnet(int32_t millivolts) {
+    if (now.count > 0) {                    // the same time as the samples of the motion sensor, which the leader gets it with
+        now.magnet += millivolts;
+        now.magnets++;
     }
 }
 

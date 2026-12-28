@@ -115,6 +115,8 @@ If the page says that a zero is in doubt, see the next table. It names the joint
 | "The zero of … is not known to the arm", or "This control board has not seen the zero of …" | taking the zero was cut short, or neither the control board nor the computer has seen it | the pin of each joint it names |
 | "The arm does not feel which way is down" | a board on the arm or its wire does not answer | mend that first; no pin helps |
 
+**A joint that is another one, or whose zero was set anew, has no turning limits** until its zero is known: it counts from anywhere, and so would they. Its pin may lie beyond them. So watch it, and go in small steps.
+
 **With a doubt about the shoulder take the tool off before switching on.** The shoulder has only half its strength then ([`safety.md`](safety.md)).
 
 ## When the power goes
@@ -152,7 +154,7 @@ The arm loses its 48 V at every emergency stop and whenever the grip is let go. 
 3. The part on its output is screwed on, and before any wire goes through, its zero with the maker's program: ["At its zero"](manual/rules.md#at-its-zero). The arm's page cannot do this one: it takes a zero only from a joint that already shows less than 10° at its pin. The other settings the control board writes at every start.
 4. The wires go through again. Where they go through J4 or J6, that joint's pin is in until they are tied, and the stripe on the earth wire has to look up.
 5. "Set the arm up". The page says that it is another joint. If the same one was put back, "A joint was off, or was hit" tells it.
-6. The pin once more, as the page leads through it.
+6. The pin once more, as the page leads through it. For J1, J2 and J3 their magnet mark can take its place for a first zero, once the arm has learnt it ("The magnet marks", below).
 
 ## Can a joint be a whole turn wrong?
 
@@ -190,6 +192,36 @@ A joint's sensor sits in the joint, and knows its angle also after it was turned
 | **When it is thrown away for one joint** | when that joint takes a new zero, or somebody asks for its pin |
 
 **What it does not see:** a link that slipped on its joint, as the sensor inside says the same as before. For J2 and J3 gravity tells that, for the others nothing yet.
+
+## The magnet marks
+
+J1, J2 and J3 each get a small magnet in the part that turns and a sensor in the part that holds the joint. As the magnet passes, the arm sees at which angle that is. The place belongs to the metal and not to the joint: another joint between the same two parts has it at the same angle. So it finds its zero by itself, without a pin and without a cover taken off. The marks are part of the arm's second version ([ADR-013](developments_plans/ADR-013-v2/README.md)). What follows runs in the simulator (`python sim/marks_check.py`), with a sensor and a magnet as they are assumed there; neither has been on a bench.
+
+| | How it works |
+|---|---|
+| **Learning them** | once, when all six pins have shown their zeros, never on a zero that came from a mark itself. And again each time the pin of one of the three has shown its zero: a link that was off comes back a little beside its old centre, and its mark with it. Each of the three turns slowly past its mark. Takes some 70 s. The arm's computer keeps the place, how wide the field is, and what the sensor says without a magnet |
+| **When they serve** | for another joint, and for one that has lost its zero: set anew, elsewhere than it stood, or against what gravity says. Not when somebody has said that a joint was off or hit, as a link may have been changed then: that is for the pin |
+| **What it is worth** | a first zero, good enough to fetch the touch probe. The arm switches on and moves with it, but takes no tool and runs no job until the probe has set it fine or the pin has shown it. The arm's computer remembers that with the power off. The first fetch goes down onto the probe slowly, feeling for it: a mark that is a little off ends in a stop |
+| **How it goes** | weak and at 5° a second the joint turns past the magnet, back and forth. The middle between the two edges of the field is the mark. Then it turns to its true 0, stands on its brake there and takes its zero. Every way is tried in the simulator first |
+| **The shoulder** | cannot go straight to its 0: the folded arm would meet its base. The elbow swings over first, and the base turns to 0 |
+| **From how far off** | 4.5°. Beyond that a person turns the joint nearer with the page's buttons. For J2 and J3 the arm feels by gravity how far it is, to within 8°; for J1 nobody can tell |
+| **How exact** | the same joint that has lost its zero comes to within 0.08° in the simulator, with 0.05 mm of creep since. **Another** joint sits a little beside the old one in its pocket, the link a little beside its old place on the joint, up to 0.13 mm together at J1 and 0.23 at J2 and J3, and its motor bends the field its own way. The table below says what that comes to |
+| **When it does not work** | the magnet is lost or weak, the sensor's wire is off, the two passes do not agree, or a second joint is in doubt: the page says which, and the pin is left |
+
+**After a joint was changed,** how far the tool face comes from its old place over the touch probe's holder, whose mouths catch 1.75 mm. By sum over 400,000 changes, nothing measured (`python sim/marks_check.py how_often`):
+
+| Another | Its zero from | Within 1 mm | Within 1.75 mm | All at its worst together |
+|---|---|---|---|---|
+| J1 | mark | all | all | 1.2 mm |
+| J1 | pin | all | all | 0.9 mm |
+| J2 | mark | 96 of 100 | all | 2.1 mm |
+| J2 | pin | 98 of 100 | all | 1.5 mm |
+| J3 | mark | 84 of 100 | 998 of 1000 | 2.7 mm |
+| J3 | pin | 84 of 100 | 998 of 1000 | 2.4 mm |
+
+So the pin is no truer than the mark then: each holds the link at one point some 50 mm from the axis. But the two are held at different points and miss at different times: where the mark misses, the pin as a rule does not.
+
+**What the marks do not see:** they were learnt from the zeros that the pins showed. A pin that was not in all the way is wrong in the mark too; more than 1.5° beside the drawing, and the arm does not learn it.
 
 ## Decided, and not built yet
 

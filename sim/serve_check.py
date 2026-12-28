@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import binascii
 import json
+import math
 import re
 import socket
 import struct
@@ -254,6 +255,22 @@ def joints_were_turned():
     client.ends()
 
 
+def by_its_magnet_mark():
+    """Another joint in the elbow, 17 degrees from its mark. The person sees by the arm's state which way, and when it is near enough."""
+    there = situations.another_big_joint("J3", 17.0)
+    client = serves(there.arm, there.board)
+    began, far = client.arm(), client.asks("find-zero", joint="J3", tool_is_off=True)
+    went, steps = client.asks("switch-on-weak", tool_is_off=True), 0
+    while not went and steps < 6 and (its := client.arm()["joints"]["J3"]["mark"])["sensor"] == "not seen":
+        steps, went = steps + 1, client.asks("move", joint="J3", by=math.copysign(5.0, its["off"]))
+    went = went or client.asks("find-zero", joint="J3") or client.asks("switch-on")
+    after = client.arm()
+    say(began["joints"]["J3"]["doubt"] == "another joint" and "17° from it" in far and not went and 2 <= steps <= 4 and after["arm"] == "on" and "first zero only" in after["first_zero"]
+        and not any("take-tool" in what for what in after["can_now"]) and abs(there.arm.angles()[2]) < 0.17,
+        f"another elbow is brought near its magnet mark in {steps} steps and finds its zero by itself, {abs(there.arm.angles()[2]):.2f} degrees beside the true one. The arm is on then, and takes no tool{'; ' + went if went else ''}")
+    client.ends()
+
+
 def out_of_a_holder():
     there = situations.taking()
     ring, client = there.ring, serves(there.arm, there.board)
@@ -481,7 +498,7 @@ def a_control_board_nobody_can_read():
         f"one whose reports are laid out otherwise, so that not one of them can be read: the same is said of it: {state['why'][:90]} ...")
 
 
-CHECKS = [every_door_leads_in, nothing_wrong_is_taken, it_is_stopped, the_page, to_the_zero_pin, joints_were_turned, out_of_a_holder, takes_a_tool, sets_the_lock_switch, gives_the_boards_their_programs, boards_that_speak_otherwise,
+CHECKS = [every_door_leads_in, nothing_wrong_is_taken, it_is_stopped, the_page, to_the_zero_pin, joints_were_turned, by_its_magnet_mark, out_of_a_holder, takes_a_tool, sets_the_lock_switch, gives_the_boards_their_programs, boards_that_speak_otherwise,
           stopped_while_a_program_comes, an_older_control_board, a_control_board_nobody_can_read]
 
 

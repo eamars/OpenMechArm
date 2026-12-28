@@ -63,6 +63,7 @@ static struct {
     sides_t sides;                                          // is the control side joined to the arm
     uint64_t joined;                                        // since when it is, while the arm is on
     int zero_of;                                            // the joint that may take a new zero, as the computer has said
+    unsigned anywhere;                                      // one bit for each joint that counts from anywhere, as a person has said through the computer: it has no limits
     uint32_t tried_for;                                     // the number of the question that had this tried again
     int way;                                                // the gates are being tried like this
     uint64_t from, until;
@@ -259,8 +260,11 @@ static void written(int j, const uint8_t *data) {
 }
 
 // Past a limit by what the joint says itself, and further out than it was. When the shoulder's zero is in doubt that says nothing: then it has to be weak by its own word, which is what its
-// stops stand. In front it is weak only when the leader doubts it, for a reason that gravity may not know: its zero pin lies no further past the limit then than gravity can be wrong
+// stops stand. Not so for a joint of which a person has said that it counts from anywhere. In front it is weak only when the leader doubts it, for a reason that gravity may not know: its zero pin lies no further past the limit then than gravity can be wrong
 static bool past_a_limit(int j, int32_t from, int32_t target) {
+    if (now.anywhere >> j & 1 && j != GRAVITY_JOINT) {
+        return false;
+    }
     bool weak = j == GRAVITY_JOINT && now.joints[j].rated > 0 && !more(j, now.joints[j].forth, PUSH[j].forth) && !more(j, now.joints[j].back, PUSH[j].back);
     int32_t high = JOINT[j].high + (weak ? GRAVITY_WATCH_BESIDE : 0);
     return ((target < JOINT[j].low && target < from) || (target > high && target > from)) && !(weak && down_doubts());
@@ -350,6 +354,16 @@ static asked_t do_it(const ask_message_t *ask) {
             return ASKED_NOT_NOW;
         }
         now.zero_of = joint;
+        now.anywhere &= ~(1u << joint);
+        return ASKED_DONE;
+    }
+    if (ask->what == ASK_NO_LIMITS) {
+        int32_t joint;
+        memcpy(&joint, ask->value, sizeof joint);
+        if (any_on() || now.state != WATCH_YES || joint < 0 || joint >= JOINTS) {
+            return ASKED_NOT_NOW;
+        }
+        now.anywhere |= 1u << joint;
         return ASKED_DONE;
     }
     if (ask->what != ASK_SET_UP) {
@@ -361,6 +375,7 @@ static asked_t do_it(const ask_message_t *ask) {
     now.state = WATCH_YES;
     now.no = NO_NOTHING;
     now.joint = now.zero_of = NOBODY;
+    now.anywhere = 0;
     now.tried = 0;                                          // the next time they are tried anew
     now.shut_since = NOT_YET;
     for (int j = 0; j < JOINTS; j++) {

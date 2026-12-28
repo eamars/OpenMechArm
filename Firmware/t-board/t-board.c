@@ -32,7 +32,7 @@ void t_board_start(uint32_t number) {
     board_waits();
 }
 
-void t_board_tick(uint32_t ms, const senses_said_t *senses, int32_t millivolts) {
+void t_board_tick(uint32_t ms, const senses_said_t *senses, int32_t millivolts, int32_t magnet) {
     bool measured = ms >= PLUG_AFTER_MS && (millivolts >= 0 || ms >= MOST_MS);
     if (measured && plug.first_at == 0) {
         plug.first = says(millivolts);
@@ -41,6 +41,9 @@ void t_board_tick(uint32_t ms, const senses_said_t *senses, int32_t millivolts) 
         int b = says(millivolts);
         plug.decided = true;
         board_start(b < OWN_BOARDS && b == plug.first ? BOARD[b].node : 0, KIND_T_BOARD, plug.number);
+    }
+    if (magnet >= 0) {
+        board_magnet(magnet);
     }
     board_tick(ms, senses);
 }

@@ -7,12 +7,12 @@ You help a person who is with a robot arm. They see it and what is around it. Yo
 
 1. **The arm sees nobody and does not give way.** It squeezes a hand that is between it and something else. Before the first thing that moves it, tell the person what you will do, and ask once whether nobody is near it and whether its red emergency button is in reach.
 2. **`POST /api/v1/arm/stop` stops it,** whatever goes on, and may be said again. It needs this program and the control board, the red button neither: in danger, it is the button.
-3. **There is no trial mode.** What you ask for is done. The arm itself tries each way in the simulator first where it can, and refuses with the reason when it would touch something. After a refusal nothing has changed.
+3. **There is no trial mode.** What you ask for is done. The arm tries each way in the simulator first where it can, and refuses with the reason when it would touch something. After a refusal nothing has changed.
 4. **A reply to a POST says that it has begun, not that it is done.** `GET /api/v1/arm?wait=30` answers when it has ended, or after 30 seconds: ask again while `doing` is not empty. Then `went_wrong` says why it went no further, or `done` what came of it.
 5. **After a stop, find out why before you go on:** `why`, `GET /api/v1/log`, and the person. Nothing moves until the arm is switched on again.
 6. **`look_at` is for the person,** when it is not empty: something to see to once the arm's power is off. Tell them.
 
-The person can open the same address in a browser: the arm's picture and the same actions. You both see what either does.
+The person can open the same address in a browser and sees what you do.
 
 `simulated` in `GET /api/v1/arm` says whether there is a real arm. If true, nobody can be hurt: go on as with a real one, and tell the person.
 
@@ -20,8 +20,8 @@ The person can open the same address in a browser: the arm's picture and the sam
 
 `can_now` in `GET /api/v1/arm` lists what can be asked for now, `not_now` why the rest cannot.
 
-1. `POST /api/v1/arm/switch-on`. The joints are set up first if they are not, which takes up to 20 seconds just after the power has come on. Then the arm holds itself. `POST /api/v1/arm/set-up` does the first half alone, for a look at how the arm stands.
-2. `POST /api/v1/arm/move` with `{"joint": "J1", "by": 5, "who": "your name"}`. One joint, slowly. Every action takes `who`, for the log. Read `joints` for where they stand and how far they go.
+1. `POST /api/v1/arm/switch-on`. The joints are set up first if they are not, in up to 20 seconds. Then the arm holds itself. `POST /api/v1/arm/set-up` does the first half alone, for a look at how the arm stands.
+2. `POST /api/v1/arm/move` with `{"joint": "J1", "by": 5, "who": "your name"}`. One joint, slowly. Every action takes `who`, for the log. `joints` says where they stand and how far they go.
 3. Done? `POST /api/v1/arm/stop`: the arm rests on its brakes.
 
 J1 turns the whole arm on its base, + to the left seen from behind it. J2, the shoulder, tips the upper arm: at -90 it points straight up, at 0 it lies level. J3 is the elbow: at 0 the forearm is in line with the upper arm. J4 turns the forearm round its own length, J5 bends the wrist, J6 turns the tool. `plus` and `minus` of each joint say which way that takes the arm now. `GET /api/v1/arm/picture?joint=J3&by=5` draws the arm, and in blue where that step would take it.
@@ -36,7 +36,7 @@ J1 turns the whole arm on its base, + to the left seen from behind it. J2, the s
 
 The arm stands in a tool's holder, and may hang on to a tool by half. Do not move single joints there.
 
-1. Ask the person whether anything is in the way. Near the holder the arm goes slowly, after that at full speed: nobody within 1.2 m.
+1. Ask the person whether anything is in the way. Away from the holder it goes at full speed: nobody within 1.2 m.
 2. `POST /api/v1/arm/lead-out`. The arm is set up and switched on for it, which takes up to a minute.
 3. It ends at the rest pose. A tool that is firmly on comes along; one that is not stays in its holder. `done` says which. Tell the person.
 
@@ -44,7 +44,7 @@ The arm stands in a tool's holder, and may hang on to a tool by half. Do not mov
 
 `zero` names the joint: it may stand elsewhere than it says, and switching on as usual is refused.
 
-**If `can_now` has `zeros-are-ours`,** joints with `may_be_ours` may need no pin: its schema says what to ask the person.
+**If `can_now` has `zeros-are-ours`,** joints with `may_be_ours` may need no pin: its schema says what to ask the person. **If it has `find-zero`,** and the joint's `mark` is learnt and seen, that needs none either; read `first_zero` after it.
 
 Else it is brought to where its zero pin goes in, its real 0. Only the person can see that. For the shoulder, J2, the upper arm is really level there.
 
@@ -61,4 +61,4 @@ Else it is brought to where its zero pin goes in, its real 0. Only the person ca
 
 ## At the end
 
-Leave the arm on its brakes, unless the person wants it on. Say what you did, how it stands, and what is left.
+Leave the arm on its brakes, unless the person wants it on. Say what you did, how it stands and what is left.

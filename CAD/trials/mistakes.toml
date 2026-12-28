@@ -742,22 +742,22 @@ says = "drops out of the print, or is a hole nobody meant"
 check = "sim/limits_check.py"
 what = "\"switch on\" does not mind that the shoulder's zero is in doubt"
 file = "Firmware/control/core/link.c"
-old = "return control_switch_on(false);"
-new = "return control_switch_on(true);"
+old = "ASKED_NOT_NOW : control_switch_on(false);"
+new = "ASKED_NOT_NOW : control_switch_on(true);"
 says = "FAIL  stretched out with 2 kg and a wrong zero"
 [[mistake]]
 check = "sim/limits_check.py"
 what = "\"switch on\" does not mind that nobody has felt gravity"
 file = "Firmware/control/core/control.c"
-old = "bool doubt = gravity_says() != ZERO_AGREES;"
-new = "bool doubt = gravity_says() == ZERO_IN_DOUBT;"
+old = "bool doubt = gravity_says(GRAVITY_JOINT) != ZERO_AGREES;"
+new = "bool doubt = gravity_says(GRAVITY_JOINT) == ZERO_IN_DOUBT;"
 says = "FAIL  stretched out with 2 kg and a board that says nothing"
 [[mistake]]
 check = "sim/limits_check.py"
 what = "a person cannot switch the arm on weak either"
 file = "Firmware/control/core/link.c"
-old = "return control_switch_on(true);"
-new = "return control_switch_on(false);"
+old = "ASKED_NOT_NOW : control_switch_on(true);"
+new = "ASKED_NOT_NOW : control_switch_on(false);"
 says = "FAIL  weak as it is then, the arm holds itself"
 [[mistake]]
 check = "sim/limits_check.py"
@@ -770,7 +770,7 @@ says = "FAIL  stretched out with 2 kg, and gravity is heard late"
 check = "sim/limits_check.py"
 what = "a job can switch the arm on weak"
 file = "Software/link.py"
-old = 'if what in ("switch on weak", "zero"):'
+old = 'if what in ("switch on weak", "zero", "doubt", "ours", "no limits"):'
 new = "if False:"
 says = "FAIL  a job leaves it at that and says the same"
 [[mistake]]
@@ -890,16 +890,16 @@ says = "FAIL  the tool lies 4 mm too high"
 check = "sim/change_check.py ring_jams"
 what = "the change does not mind how far the lock ring has turned"
 file = "Software/change.py"
-old = "if turned is not None and turned > TURN - EARLY + (PLAY if way > 0 else 0.0) and "
-new = "if turned is not None and "
-says = "FAIL  putting it back, the ring jams"
+old = "if turned is None or turned < PLAY - ASKEW:"
+new = "if turned is None:"
+says = "FAIL  taking it, the ring jams half way"
 
 [[mistake]]
 check = "sim/change_check.py ring_jams"
 what = "J6 turns back while it still presses at the ring"
 file = "Software/change.py"
-old = "if back:  "
-new = "if False: "
+old = "        yield from self._ease(way * min(way * self._is_at()[J6] - PLAY, way * free))"
+new = "        yield from ()"
 says = "FAIL  taking it, the ring jams half way"
 
 [[mistake]]
@@ -1058,15 +1058,15 @@ says = "FAIL  the hotend, stopped 1.1 s into shutting"
 check = "sim/change_check.py led_out"
 what = "the way out does not mind that the ring is half turned"
 file = "Software/change.py"
-old = 'if self.state == "loose" and turned < TURN - EARLY:'
+old = 'if high < TURNS and (abs(turned - TURN) > 0.5 or high > MOVE["drop"] / 2):'
 new = "if False:"
-says = "FAIL  the hotend, stopped 1.1 s into shutting"
+says = "FAIL  the hotend, stopped"
 
 [[mistake]]
 check = "sim/change_check.py led_out"
 what = "the way out leaves a tool behind that is firmly on"
 file = "Software/change.py"
-old = "- shut, self.state in (\"off\", \"coming\", \"silent\", \"on\")"
+old = "- shut, self.state in links.FIRM"
 new = "- shut, False"
 says = "FAIL  the gripper, stopped"
 
@@ -1126,7 +1126,7 @@ says = "not there: busy"
 check = "sim/limits_check.py"
 what = "the control board holds the shoulder to limits that count from a zero in doubt"
 file = "Firmware/control/core/path.c"
-old = "if (j == GRAVITY_JOINT && gravity_says() != ZERO_AGREES) {"
+old = "if (zeros_from_anywhere(j) || (j == GRAVITY_JOINT && gravity_says(GRAVITY_JOINT) != ZERO_AGREES)) {"
 new = "if (false) {"
 says = "FAIL  a shoulder whose pin lies 22 degrees past its limit"
 
@@ -1150,16 +1150,16 @@ says = "FAIL  the path runs past J2's limit"
 check = "sim/limits_check.py"
 what = "a joint saves its zero with whatever torque it has at that moment"
 file = "Firmware/control/core/control.c"
-old = "    control_set_up();"
-new = "    now.state = SETTING_UP;"
+old = "|| !control_set_up()) {"
+new = "|| (now.state = SETTING_UP) != SETTING_UP) {"
 says = "FAIL  a shoulder 4 degrees out, at its pin"
 
 [[mistake]]
 check = "sim/limits_check.py"
 what = "the control board forgets with its power that a joint was past its travel"
 file = "Firmware/control/core/zeros.c"
-old = "        port_keep(now.kept = now.is);"
-new = "        now.kept = now.is;"
+old = "        port_keep(&now.kept, sizeof now.kept);"
+new = ""
 says = "FAIL  every power gone and come, it stands within its travel"
 
 [[mistake]]
@@ -1192,7 +1192,7 @@ check = "Firmware/pins.py"
 what = "the lights' clock is asked of a pin where the chip has none"
 file = "Firmware/pins.toml"
 after = 'name = "T board"'
-old = 'out = "lights: clock", by = "PIO"'
+old = 'out = "lights: clock", by = "pin"'
 new = 'out = "lights: clock", by = "SPI1 clock"'
 says = "FAIL  T board, GP6, lights: clock: the chip has no SPI1 clock there"
 [[mistake]]
@@ -1284,3 +1284,115 @@ file = "CAD/screws.py"
 old = '("posts to base plate", "M8", 25,'
 new = '("posts to base plate", "M8", 28,'
 says = "base post 1: older than the part"
+
+[[mistake]]
+check = "sim/marks_check.py finds_J3"
+what = "the mark's place taken from one pass, a third of a degree beside"
+file = "Software/by_hand.py"
+old = "return sum(places) / 2, sum(widths) / 2"
+new = "return min(places) - 0.3, sum(widths) / 2"
+says = "FAIL  another J3"
+
+[[mistake]]
+check = "sim/marks_check.py begins_anywhere"
+what = "a slow pass past the magnet that begins on the edge of its field"
+file = "Software/by_hand.py"
+old = "while beyond <= MAGNET[\"past\"]:"
+new = "while beyond < MAGNET[\"past\"]:"
+says = "FAIL  begun at 17 places"
+
+[[mistake]]
+check = "sim/marks_check.py how_far"
+what = "what a magnet's sensor says without a magnet, not learnt"
+file = "Software/magnet_marks.py"
+old = "(rests or self.known.get(joint, {\"rests\": MAGNET[\"middle\"]})[\"rests\"])"
+new = "MAGNET[\"middle\"]"
+says = "FAIL  in 900 joints"
+
+[[mistake]]
+check = "sim/marks_check.py first_zero_only"
+what = "a first zero from a mark that the computer forgets with its power"
+file = "Software/magnet_marks.py"
+old = "if name == joint or name in self.first]\n        self._keep()"
+new = "if name == joint or name in self.first]"
+says = "FAIL  after that the arm switches on"
+
+[[mistake]]
+check = "sim/marks_check.py first_zero_only"
+what = "a job that runs on a first zero"
+file = "Software/job.py"
+old = "elif not link.running and link.first_words:"
+new = "elif False:"
+says = "FAIL  after that the arm switches on"
+
+[[mistake]]
+check = "sim/marks_check.py first_zero_only"
+what = "marks learnt on a first zero"
+file = "Software/by_hand.py"
+old = "return doubt or link.first_words or (\"\" if state == \"on\" else"
+new = "return doubt or (\"\" if state == \"on\" else"
+says = "FAIL  after that the arm switches on"
+
+[[mistake]]
+check = "sim/marks_check.py only_for_another"
+what = "a mark that counts on after its joint's pin was in"
+file = "Software/magnet_marks.py"
+old = "        self.known = {name: its for name, its in self.known.items() if name != joint}\n"
+new = ""
+says = "FAIL  a good elbow needs no mark"
+
+[[mistake]]
+check = "sim/marks_check.py only_for_another"
+what = "a mark taken where a link may have been changed"
+file = "Software/by_hand.py"
+old = "LOST = (\"another joint\","
+new = "LOST = (\"not shown\", \"another joint\","
+says = "FAIL  a good elbow needs no mark"
+
+[[mistake]]
+check = "sim/marks_check.py wrong_zero"
+what = "marks learnt from a zero that is wrong"
+file = "arm/buses.toml"
+old = "drawn = 1.5 "
+new = "drawn = 15.0 "
+says = "FAIL  an elbow whose zero is 2.5 degrees off"
+
+[[mistake]]
+check = "sim/marks_check.py finds_J3"
+what = "another joint, and the control board only says that gravity doubts it"
+file = "Firmware/control/core/zeros.c"
+old = "    if (of(j) == ANOTHER) {"
+new = "    if (of(j) == ANOTHER && down != ZERO_IN_DOUBT) {"
+says = "FAIL  another J3"
+
+[[mistake]]
+check = "sim/marks_check.py no_limits"
+what = "the watch holds another joint to limits that count from anywhere"
+file = "Firmware/control/watch/watch.c"
+old = "if (now.anywhere >> j & 1 && j != GRAVITY_JOINT) {"
+new = "if (false) {"
+says = "FAIL  a base that counts 170"
+
+[[mistake]]
+check = "sim/marks_check.py no_limits"
+what = "the watch holds no joint to its limits"
+file = "Firmware/control/watch/watch.c"
+old = "if (now.anywhere >> j & 1 && j != GRAVITY_JOINT) {"
+new = "if (true) {"
+says = "FAIL  when the watch has heard of no such joint"
+
+[[mistake]]
+check = "sim/marks_check.py no_limits"
+what = "the control board holds no joint to its limits while one counts from anywhere"
+file = "Firmware/control/core/path.c"
+old = "if (zeros_from_anywhere(j) ||"
+new = "if (zeros_doubt(0) ||"
+says = "FAIL  its limits are gone and no other joint's"
+
+[[mistake]]
+check = "sim/marks_check.py begins_anywhere"
+what = "a T board that says of its magnet what it said before"
+file = "Firmware/shared/board.c"
+old = "    rest.magnet = now.magnets > 0 ? (int16_t) (now.magnet / now.magnets) : NO_VALUE;"
+new = "    static int16_t held[16];\n    rest.magnet = held[now.ms / 8 % 16];\n    held[now.ms / 8 % 16] = now.magnets > 0 ? (int16_t) (now.magnet / now.magnets) : NO_VALUE;"
+says = "FAIL  with its zeros known"

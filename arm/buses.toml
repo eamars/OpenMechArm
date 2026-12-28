@@ -99,6 +99,36 @@ stripe = 45                 # degrees from their 0 in which that stripe tells it
 ring = 10                   # mm from the joint's back to the middle of the ring that has the stripe. The wire is gripped on both sides of the joint, so there it turns by a part of what the joint does only:
 #                             how much, buses.py reckons from the wires as they are laid
 
+[magnet]                    # a mark at each of the big joints: a magnet in the link beyond the joint passes a sensor in the link before it. The middle between the two edges of its field is the mark: what is
+#                             wrong with the sensor's offset or gain moves both edges alike (docs/developments_plans/ADR-013-v2, "wiring.md", part 6, and marks.py for the sum). A board without the sensor says `no_value`
+middle = 1650               # mV without a field
+gain = 7.5                  # mV for each mT: a DRV5055A4 at 3.3 V
+dead = 175                  # mV from 0 or from 3300: the sensor is broken or has a wire off. One that works stays 200 clear of both, also before the magnet
+edge = 45.0                 # mT that count as an edge
+seen = 13.0                 # mT that are surely the magnet, and not the motor beside it. What the sensor says without a magnet, up to 90 mV beside `middle`, is learnt with the mark
+away = 12.0                 # degrees from the mark at which that is read: the magnet gives less than 1 mT there
+again = 0.15                # degrees that the middle may differ by from one pass to the next, the other way
+wide = [0.4, 0.2]           # share by which the way between the edges may be off the sum when it is learnt, and off what was learnt later: else it is something else, or it was not passed well
+past = 1.0                  # degrees that the joint goes on past an edge before it comes back
+near = 4.5                  # degrees from which every arm sees its magnets, by the same sum with all that is assumed at its worst. As drawn they do from 4.9 at J1 and 5.4 at J3
+drawn = 1.5                 # degrees that the mark may stand beside the drawing when it is learnt
+[[magnet.at]]               # stands = the joint's angle before its magnet, degrees, as drawn: wiring.md for J1, research/mechanical-room-and-heat.md for the two others. Where it really stands is learnt once, with the zeros that the pins showed; edges = degrees between the two, by marks.py.               # at which angle the joint stands before its magnet is the metal's: MARKS in CAD/dims.py. Where that really is is learnt once, with the zeros that the pins showed; edges = degrees
+#                             between the two edges of the field, by the sum of marks.py
+#                             first = what other joints do before this one can turn from its magnet to its zero, one after the other: the shoulder would bring the folded arm down onto the
+#                             base, and onto the tool that waits before the rest pose. With the forearm up it carries 17 N·m of its 33 there
+joint = "J1"
+board = "T board at J1"
+edges = 6.6
+[[magnet.at]]
+joint = "J2"
+board = "T board at J2"
+edges = 6.2
+first = [["J3", 120.0], ["J1", 0.0]]
+[[magnet.at]]
+joint = "J3"
+board = "T board at J3"
+edges = 7.4
+
 [motor_torque]              # N·m each type's motor is rated for, before the gear (spec sheet v1.15, page 2). A joint counts its current and its torque in shares of this
 PHU20H-90-101 = 0.85
 PHU17H-80-101 = 0.6
@@ -466,7 +496,7 @@ fields = [["turn", "i16", 3], ["push_x", "i16"]]
 name = "motion rest"
 pdo = "Tx2"
 every = 4
-fields = [["push_yz", "i16", 2]]
+fields = [["push_yz", "i16", 2], ["magnet", "i16"]]
 [[own_telegram]]
 name = "senses"             # °C / 10, or `no_value`; V / 100; A / 100, see [amps]
 pdo = "Tx3"
@@ -548,7 +578,7 @@ patience = 10               # ms the leader has to tell the joints to stop. Afte
 beat = 50                   # ms: the computer says something at least this often
 away = 60                   # s without a word from the computer, and the arm, which stands by then, goes onto its brakes
 points = 10                 # of a path in one message, at most
-baud = 3000000              # of the serial line. The board says 73 KB a second, which fills a quarter of it. Both chips make this rate exactly from their clocks (the Jetson's from memory: to be seen on the bench)
+baud = 3000000              # of the serial line. The board says 79 KB a second, which fills a quarter of it. Both chips make this rate exactly from their clocks (the Jetson's from memory: to be seen on the bench)
 
 [[message]]
 name = "ask"                # computer to board. The board does what it is asked once for each new number, so the same may be said until the report shows its number
@@ -579,9 +609,9 @@ name = "tool"               # board to computer, in turn with those: what is at 
 kind = 8
 fields = [["state", "u8"], ["kind", "u8"], ["said", "u8"], ["told", "u8"], ["power", "u8"], ["number", "u32"], ["reads", "u16"], ["volts", "u16"], ["amps", "i16"], ["nozzle", "i16"]]
 [[message]]
-name = "felt"               # board to computer, every fourth cycle: what the motion sensors felt up to the sync of `cycle`, in counts. have = one bit for each board that said something
+name = "felt"               # board to computer, every fourth cycle: what the motion sensors felt up to the sync of `cycle`, in counts, and the sensor of the [magnet], in mV. have = one bit for each board that said something
 kind = 7
-fields = [["cycle", "u32"], ["have", "u8"], ["felt", "i16", 30]]
+fields = [["cycle", "u32"], ["have", "u8"], ["felt", "i16", 30], ["magnet", "i16", 5]]
 [[message]]
 name = "touch"              # board to computer, in turn with the slow ones, at once when a path has ended at a touch: where the joints stood when it was felt
 kind = 9
@@ -626,6 +656,8 @@ fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["ask
 # refused  why the board takes no more of this path, or "taken"
 #          Of "ours": a joint, its number and its raw zero, as "zero" says them. For a person and nobody else: it was only turned, or this control board is a new one and the joint is the one that
 #          the computer knows. Its zero counts again then without its pin. Not taken for a joint that is in doubt for another reason
+#          "no limits" goes to the watch alone, before "switch on weak": a joint that is another one or may be one, or whose zero was set anew. It counts from anywhere, so its turning limits are nowhere, and both
+#          its mark and its pin may lie beyond them. Until the next "set up", or until it takes its zero. The control board knows such a joint by itself
 # zero     whether the joint stands where it says, as far as anything can tell
 # number   made of its own four ([own_data]), 0 = it has not told them. raw = its raw count less its angle, within one turn. turned = by how much it stood elsewhere when it woke, 0 = it did not
 # dead     one bit for each of the control board's lines on which nothing gets through
@@ -642,7 +674,7 @@ state = [
     "stopped",              # nothing moves until the joints are set up again, on purpose
 ]
 why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool", "limit", "zero", "past its travel", "zero not taken", "power box"]
-ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder", "zero", "doubt", "program", "ours"]
+ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder", "zero", "doubt", "program", "ours", "no limits"]
 asked = ["done", "not now", "other arm", "unknown", "in doubt"]
 path = ["taken", "full", "past a limit", "too fast", "not now", "untested", "other tool", "touched", "touches already", "not at a holder"]
 until = ["nothing", "ring", "probe", "tool"]    # what a path ends at

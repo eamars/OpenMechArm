@@ -39,6 +39,7 @@ import bus_arm  # noqa: F401  (it knows the way to arm/)
 import bought
 import buses
 from can_bus import Frame, Line
+from magnets import Magnet
 from new_program import NewProgram
 from supply import BACK, COPPER, FORTH
 
@@ -94,7 +95,7 @@ def firmware(which, program="t-board", other_text=False):
     lib = ctypes.CDLL(str(own))
     lib.board_frame.argtypes, lib.board_felt.argtypes, lib.board_tick.argtypes = [POINTER(Frame_)], [c_int16 * 3, c_int16 * 3], [c_uint32, POINTER(Senses)]
     if program == "t-board":
-        lib.t_board_start.argtypes, lib.t_board_tick.argtypes = [c_uint32], [c_uint32, POINTER(Senses), c_int32]
+        lib.t_board_start.argtypes, lib.t_board_tick.argtypes = [c_uint32], [c_uint32, POINTER(Senses), c_int32, c_int32]
     elif program == "tool":
         lib.tool_start.argtypes, lib.tool_tick.argtypes = [c_uint8, c_uint32], [c_uint32, POINTER(Senses), c_int16]
     else:
@@ -148,6 +149,8 @@ class OwnBoard:
         self.sits = turned(np.radians(chance.uniform(-ASKEW, ASKEW, 3))) @ lies  # the sensor on its link
         self.off = chance.uniform(-OFF, OFF, 3)
         self.on_in, self.measures, self.zero, self.amps = "48 V", True, chance.uniform(-ZERO, ZERO), 0.0
+        its = next((at for at in buses.marks(own.text) if at["board"] == self.name), None)
+        self.magnet = Magnet(own.arm, its, k) if its else None  # the mark that its joint finds its zero by
         self.alive, self.runs, self.warm, self.since, self.eight = True, False, [25.0, 25.0], 0.0, True
         self.lights, self.fan, self.pictures, self.beats, self.restarts, self.hit = (0, 0, 0, 0), False, [], [], 0, np.zeros(3)
         self.port = (line or own.line).join(self.name, self._hear)
@@ -329,7 +332,8 @@ class OwnBoard:
         return self.eight and self.own.arm.clock.now - self.since >= FIRST
 
     def _goes_on(self, ms, senses, anew):
-        self.firmware.t_board_tick(ms, senses, self._reads_plug() if self.measured() else -1)
+        magnet = round(self.magnet.reads()) if self.magnet and self.measured() else -1
+        self.firmware.t_board_tick(ms, senses, self._reads_plug() if self.measured() else -1, magnet)
 
 
 class ForearmBoard(OwnBoard):

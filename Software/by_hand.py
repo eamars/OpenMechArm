@@ -22,7 +22,9 @@ import numpy as np
 
 import lock_switch
 import planner
+import magnet_marks
 from change import Change, LeadOut, Room, holder_at
+from magnet_marks import MAGNET, MARKED
 from steps import Steps, Stuck, links
 from tool_change import ARM, REST_DEG
 
@@ -64,13 +66,14 @@ class ByHand(Steps):
         face = ARM.fk(np.radians(at))[:3, 3] if known and link.zero == "agrees" else None
         rests = bool(known and link.zero == "agrees" and np.abs(at - REST_DEG).max() < 0.5)
         return {"arm": link.state, "went_wrong": self.failed, "done": self.came if self.done else "", "doing": self.doing, "asked_for": self._asked, "moves": bool(link.report and link.report["moves"]),
-                "why": link.why if link.report or link.other_arm else link.leader.wire or UNHEARD, "asked_to_stop": link.asked_to_stop, "zero": link.zero_words, "look_at": link.look_at, "lock_switch": link.switch.stands, "tool": link.tool_words if link.report else UNHEARD, "tool_on": not self._bare(), "tools": self.tools,
+                "why": link.why if link.report or link.other_arm else link.leader.wire or UNHEARD, "asked_to_stop": link.asked_to_stop, "zero": link.zero_words, "first_zero": link.first_words, "look_at": link.look_at, "lock_switch": link.switch.stands, "tool": link.tool_words if link.report else UNHEARD, "tool_on": not self._bare(), "tools": self.tools,
                 "can_now": [what for what in WHAT if not may[what]], "not_now": {what: why for what, why in may.items() if why},
                 "untried": self._untried(at) if link.state == "on" and not self.busy else "", "at_rest": rests, "holder": known and self._holder() or "", "tool_face": None if face is None else {"up": round(float(face[2])), "out": round(float(np.hypot(face[0], face[1])))},
                 "control_board": "" if link.report is None and not link.other_arm else "other" if link.other_arm else "well", "boards": self._boards(),
                 "joints": {name: {"part": PARTS[j], "degrees": round(float(a), 2) if known else None, "from": None if self._lost(j) else float(low), "to": None if self._lost(j) else float(high),
                                   "plus": plus, "minus": minus, "doubt": link.doubts.get(name, ""), "may_be_ours": name in ours, "turned": round(turned[name], 1) if turned.get(name) is not None else None, "far": known and self._is_far(a),
-                                  "by_gravity": round(float(a) + link.beside, 1) if known and j == ZEROED and link.beside is not None else None}
+                                  "mark": self._mark(name, at) if known else None, "first": name in link.marks.first,
+                                  "by_gravity": round(float(a) + link.besides[name], 1) if known and name in link.besides else None}
                            for j, (name, a, (low, high), (plus, minus)) in enumerate(zip(NAMES, at, planner.LIMITS, ways))}}
 
     # ---- which program each of our own boards runs
@@ -97,8 +100,8 @@ class ByHand(Steps):
     def _really(self):
         """Where the joints stand as far as anybody can tell: one whose zero is in doubt where gravity puts it, if it does."""
         at = self._is_at().copy()
-        if self._lost(ZEROED) and self.link.beside is not None:
-            at[ZEROED] += self.link.beside
+        for name, beside in self.link.besides.items():
+            at[NAMES.index(name)] += beside if self._lost(NAMES.index(name)) else 0.0
         return at
 
     def pose(self, joint=None, by=0.0):
@@ -149,7 +152,11 @@ class ByHand(Steps):
         if what == "lead out":
             return doubt or ("" if state == "asleep" or self._holder() else "the arm stands at no tool's holder")
         if what in ("take tool", "put tool back"):
-            return doubt or self._no_change(what == "take tool")
+            return doubt or (link.first_words if what == "take tool" else "") or self._no_change(what == "take tool")
+        if what == "find zero":
+            return "" if state == "asleep" or any(link.doubts.get(name) in LOST for name in MARKED) else "it is for a base, a shoulder or an elbow that has lost its zero, and none has"
+        if what == "learn marks":
+            return doubt or link.first_words or ("" if state == "on" else f"the arm is not switched on, it is {state}") or ("" if self._bare() else f"take the tool off first: {link.tool_words}")
         if state == "on":
             return "the arm is on already" if what in ("switch on", "switch on weak") else "the arm is on. Stop it first, so that it stands on its brakes"
         boards = self._boards()
@@ -185,8 +192,9 @@ class ByHand(Steps):
         return holder_at(ARM.fk(np.radians(self._is_at()))[:3, 3]) if self.link.zero == "agrees" else None
 
     def _lost(self, j):
-        """Its limits count from a zero that is in doubt, so nobody knows where they are. It is weak then, and its stops stand that."""
-        return j == ZEROED and NAMES[j] in self.link.doubts
+        """Its limits count from a zero that is in doubt, so nobody knows where they are. The shoulder is weak then, and its stops stand that; a person watches the others."""
+        doubt = self.link.doubts.get(NAMES[j])
+        return doubt in links.FROM_ANYWHERE or j == ZEROED and doubt is not None
 
     def _untried(self, at):
         """Why a move from here cannot be tried first, or ""."""
@@ -374,6 +382,163 @@ class ByHand(Steps):
         """Whether a zero taken there lies so far from the old one that a person has to look twice."""
         return bool(abs(degrees) > self.link.text["new_zero"]["moved"])
 
+    # ---- the magnet marks at the big joints
+    def _mark(self, joint, at):
+        """What its magnet mark can do for a joint, or None when it has none."""
+        if joint not in MARKED:
+            return None
+        said, known = self.link.magnets.get(joint), self.link.marks.known.get(joint)
+        says = "broken" if magnet_marks.broken(said) else "seen" if self.link.marks.field(joint, said) >= MAGNET["seen"] else "not seen"
+        beside = self.link.besides.get(joint) if joint in self.link.doubts else 0.0
+        return {"learnt": known is not None, "sensor": says, "off": None if known is None or beside is None else round(known["at"] - float(at[NAMES.index(joint)]) - beside, 1)}
+
+    def _no_mark(self, joint):
+        """Why the mark cannot show this joint's zero, or ""."""
+        its = self._mark(joint, self._is_at())
+        others = [name for name in self.link.doubts if name != joint]
+        if joint not in self.link.doubts:
+            return f"{joint} stands where it says"
+        if self.link.doubts[joint] not in LOST:
+            return f"its magnet mark does not count for {joint} now: a link or its magnet may have been changed. The zero pin shows its zero"
+        if others:
+            return f"nobody can tell whether {links.listed(others)} {'stands where it says' if len(others) == 1 else 'stand where they say'}, so the way of {joint} cannot be tried first. That comes before"
+        if not its["learnt"]:
+            return f"the arm has never learnt where {joint}'s magnet mark is. The zero pin shows its zero"
+        if its["sensor"] == "broken":
+            return f"the sensor of {joint}'s magnet mark says nothing: it is broken or its wire is off. The zero pin shows its zero"
+        if its["sensor"] == "not seen":
+            far = "" if its["off"] is None else f", and is {abs(its['off']):.0f}° from it as far as the arm feels by gravity"
+            return f"{joint} does not see its magnet mark{far}. It sees it from {MAGNET['near']:g}° away: turn it there first, switched on weak, or let the zero pin show its zero"
+        return ""
+
+    def _turns(self, j, by, beside=0.0, trial=True):
+        """One joint by so many degrees at the slow speed. beside = how far it stands from where it says; the way is tried where it really goes."""
+        stands, off = self._stands(), beside * np.eye(len(NAMES))[j]
+        end = stands + by * np.eye(len(NAMES))[j]
+        path = planner.way(stands, end, SLOW / planner.SPEEDS[j])
+        verdict = planner.tried(path + off, self._room(self._on()), stands=stands + off) if trial else None
+        if verdict and not verdict.ok:
+            raise Stuck(f"{NAMES[j]} cannot go there. After {abs((path[verdict.at] - stands)[j]):.0f}° of {abs(by):.0f}: {verdict.why}")
+        yield from self._run(links.Path_(planner.pulses(path)))
+
+    def _says(self, joint):
+        """mV of its sensor, as soon as the arm stands and it has been heard anew."""
+        self.link.passes[joint].clear()
+        yield from self._until(lambda: len(self.link.passes[joint]) >= 4, KNOWN)
+        said = [mv for _, mv in self.link.passes[joint]][-3:]
+        if len(said) < 3 or any(magnet_marks.broken(mv) for mv in said):
+            raise Stuck(f"the sensor of {joint}'s magnet mark says nothing: it is broken or its wire is off")
+        return sum(said) / len(said)
+
+    def _finds_mark(self, joint, wide, off, rests):
+        """Past its magnet once to see where it is, then once each way, slowly. Where the joint says that it stands before it, and the degrees between the edges, `wide` give or take the share `off`.
+        rests = what its sensor says without a magnet. It goes no further than _tried_round has tried."""
+        j, field = NAMES.index(joint), lambda said: self.link.marks.field(joint, said, rests)
+        was = field((yield from self._says(joint)))
+        yield from self._turns(j, 1.0, trial=False)
+        felt = field((yield from self._says(joint)))
+        way, been, beyond, steps = 1.0 if felt >= was else -1.0, felt >= MAGNET["edge"], 0.0, 0
+        while beyond <= MAGNET["past"]:                         # the first step past the edge may end right behind it, and the slow pass has to begin clear of it
+            steps += 1
+            if steps > (wide * (1 + off) + 2 * MAGNET["past"] if been else MAGNET["near"]):
+                raise Stuck(f"{joint} turned past where its magnet mark should be, and the sensor did not feel the magnet as it was learnt")
+            yield from self._turns(j, way, trial=False)
+            felt = field((yield from self._says(joint)))
+            steps, been = 0 if felt >= MAGNET["edge"] and not been else steps, been or felt >= MAGNET["edge"]
+            beyond = beyond + 1.0 if been and felt < MAGNET["edge"] else 0.0
+        places, widths = [], []
+        for back in (-way, way):
+            self.link.passes[joint].clear()
+            yield from self._turns(j, back * (wide * (1 + off) + 2 * MAGNET["past"]), trial=False)
+            passed = list(self.link.passes[joint])
+            place, is_wide, no = (None, 0.0, "the sensor said nothing on the way") if any(magnet_marks.broken(mv) for _, mv in passed) else \
+                magnet_marks.middle([(a, field(mv)) for a, mv in passed], wide, off)
+            if no:
+                raise Stuck(f"{joint} has passed its magnet mark, but {no}")
+            places.append(place)
+            widths.append(is_wide)
+        if abs(places[0] - places[1]) > MAGNET["again"]:
+            raise Stuck(f"{joint} passed its magnet mark twice, and the two places are {abs(places[0] - places[1]):.2f}° apart")
+        return sum(places) / 2, sum(widths) / 2
+
+    def _tried_round(self, joint, stands):
+        """Raises Stuck when the joint would touch something in what it turns through as it looks for its mark. stands = the arm's angles with this joint before it."""
+        j, half = NAMES.index(joint), MARKED[joint]["edges"] * (0.5 + MAGNET["wide"][0]) + 2 * MAGNET["past"]
+        ends = [np.array(stands, float) + side * half * np.eye(len(NAMES))[j] for side in (-1, 1)]
+        verdict = planner.tried(planner.way(*ends, SLOW / planner.SPEEDS[j]), self._room(self._on()))
+        if not verdict.ok:
+            raise Stuck(f"{joint} has no room to pass its magnet mark as the arm stands now: {verdict.why}")
+
+    def _find_zero(self, joint, tool_is_off=False):
+        if joint not in NAMES:
+            raise Stuck(f'there is no joint "{joint}". There are {", ".join(NAMES)}')
+        if joint not in MARKED:
+            raise Stuck(f"{joint} has no magnet mark. Its zero pin shows its zero")
+        if self.link.state != "on" and tool_is_off is not True:
+            raise Stuck("a person at the arm has to say first that no tool is on it. Ask one, and say tool_is_off = true when they have looked: weak and stretched out the arm sinks with a tool on")
+
+        def steps():
+            if self.link.state != "on":
+                yield from self._ready()
+            self.link.passes[joint].clear()
+            yield from self._until(lambda: len(self.link.passes[joint]) >= 2, KNOWN)         # what its sensor said before may be long ago
+            if no := self._no_mark(joint):
+                raise Stuck(no)
+            if self.link.state != "on":
+                yield from self._switch_on_weak(True)
+            j, mark = NAMES.index(joint), self.link.marks.known[joint]
+            yield from self._plan_for(None)
+            stands = self._stands()
+            stands[j] = mark["at"]
+            self._tried_round(joint, stands)
+            self.says = f"{joint} looks for its magnet mark"
+            beside = mark["at"] - (yield from self._finds_mark(joint, mark["wide"], MAGNET["wide"][1], mark["rests"]))[0]
+            for other, to in MARKED[joint].get("first", []):
+                self.says = f"{other} turns to {to:g}°, to make room for {joint}"
+                k, stands = NAMES.index(other), self._stands()
+                path, off = planner.way(stands, np.where(np.arange(len(NAMES)) == k, to, stands), SLOW / planner.SPEEDS[k]), beside * np.eye(len(NAMES))[j]
+                verdict = planner.tried(path + off, self._room(None), stands=stands + off)
+                if not verdict.ok:
+                    raise Stuck(f"{other} cannot make room for {joint}: {verdict.why}")
+                yield from self._run(links.Path_(planner.pulses(path)))
+            self.says = f"{joint} has found its mark, and turns to its zero"
+            yield from self._turns(j, -beside - self._stands()[j], beside)
+            yield from self._ask("stop")
+            yield from self._comes(("stopped", "ready", "asleep"), ON)
+            yield from self._set_up()
+            self.link.marks.shows(joint)                        # before it takes it: whatever comes in between, no job runs on it
+            yield from self._takes_where_it_stands(joint)
+            if joint in self.link.doubts:
+                raise Stuck(f"{joint} took its zero from its magnet mark, and still {self.link.zero_words}")
+            self.came = f"{joint} has its first zero from its magnet mark, and keeps it with the power off. The touch probe still has to set it fine, and no job runs before"
+        return steps()
+
+    def _learn_marks(self):
+        def steps():
+            yield from self._plan_for(None)
+            news, learns = [], [joint for joint in MARKED if joint not in self.link.marks.known] or [*MARKED]
+            for joint in learns:
+                at = MARKED[joint]
+                j, stands = NAMES.index(joint), self._stands()
+                self.says = f"{joint} turns past its magnet mark, to learn where it is"
+                if magnet_marks.broken(self.link.magnets.get(joint)):
+                    raise Stuck(f"the sensor of {joint}'s magnet mark says nothing: it is broken or its wire is off")
+                there = np.where(np.arange(len(NAMES)) == j, at["stands"], stands)
+                self._tried_round(joint, there)
+                if abs(stands[j] - at["stands"]) < MAGNET["away"]:
+                    yield from self._turns(j, at["stands"] + (MAGNET["away"] if stands[j] >= at["stands"] else -MAGNET["away"]) - stands[j])
+                rests, was = (yield from self._says(joint)), self.link.marks.known.get(joint)
+                yield from self._turns(j, at["stands"] - self._stands()[j])
+                place, wide = yield from self._finds_mark(joint, at["edges"], MAGNET["wide"][0], rests)
+                if abs(place - at["stands"]) > MAGNET["drawn"]:
+                    raise Stuck(f"{joint}'s magnet mark is at {place:.1f}°, and by the drawing it belongs at {at['stands']:g}. Either its zero is wrong, or the magnet is not in its place")
+                self.link.marks.learns(joint, place, wide, rests)
+                yield from self._turns(j, at["stands"] - self._stands()[j])
+                if was is not None and abs(place - was["at"]) > MAGNET["again"]:
+                    news.append(f"{joint}'s is {abs(place - was['at']):.2f}° from where it was")
+            self.came = f"the arm knows the magnet mark{'s' if len(learns) > 1 else ''} of {links.listed(learns)}{'. ' + '. '.join(news) if news else ''}"
+        return steps()
+
     def _take_zero(self, joint, pin_is_in=False, looked_again=False):
         if joint not in NAMES:
             raise Stuck(f'there is no joint "{joint}". There are {", ".join(NAMES)}')
@@ -386,17 +551,22 @@ class ByHand(Steps):
             if self._is_far(was) and looked_again is not True:
                 raise Stuck(f"{joint} says that it stands {abs(was):.1f}° from its last zero, and a link that slipped on its joint makes less than 1°. So the pin is not in all the way, or not in {joint}, "
                             f"or the last zero was wrong. Have the person look again. If the pin is in, all the way and in {joint}, say looked_again = true as well")
-            self.says = f"{joint} takes where it stands for its zero, and starts anew"
-            self.link.take_zero(joint)
-            yield from self._answer("take zero")
-            yield from self._until(lambda: self.link.state not in ("ready", "gone"), KNOWN)
-            yield from self._comes(("ready", "stopped"), ANEW)
-            if self.link.state == "stopped":
-                raise Stuck(self.link.why)
-            yield from self._until(lambda: self.link.zero != "not known" and joint not in self.link.doubts, KNOWN)
+            yield from self._takes_where_it_stands(joint)
+            self.link.marks.is_fine(joint)
             still = f", and still {self.link.zero_words}" if joint in self.link.doubts else ""
             self.came = f"{joint} stands at 0 and keeps that. Before, it said {was:.1f}° there{still}. The pin has to come out before the arm is switched on"
         return steps()
+
+    def _takes_where_it_stands(self, joint):
+        """For its zero. It is set up and on its brakes, and starts anew with it."""
+        self.says = f"{joint} takes where it stands for its zero, and starts anew"
+        self.link.take_zero(joint)
+        yield from self._answer("take zero")
+        yield from self._until(lambda: self.link.state not in ("ready", "gone"), KNOWN)
+        yield from self._comes(("ready", "stopped"), ANEW)
+        if self.link.state == "stopped":
+            raise Stuck(self.link.why)
+        yield from self._until(lambda: self.link.zero != "not known" and joint not in self.link.doubts, KNOWN)
 
     def _lock_switch_set(self, by_its_gauge=False):
         if by_its_gauge is not True:
@@ -484,6 +654,7 @@ class Action:
 
 OWN = planner.TEXT["own_data"]
 TOOLS = [t["name"] for t in planner.TEXT["tool"]]
+LOST = ("another joint", "set anew", "elsewhere", "in doubt")        # words of [says] zero for which a magnet mark is as good as the pin: the joint's count is gone, and the metal is as it was
 ZEROED = NAMES.index(planner.TEXT["gravity"]["joint"])
 UNHEARD = "the control board has not been heard yet"
 NOT_BY_WORD = "no joint waits for that. It is for joints that were only turned without power, or that a new control board has never seen and this computer has"
@@ -512,6 +683,12 @@ WHAT = {
         "joint": {"type": "string", "needed": True, "choices": NAMES, "about": "whose pin is in"},
         "pin_is_in": {"type": "boolean", "needed": True, "about": "true when a person at the arm says that this joint's zero pin has gone in all the way"},
         "looked_again": {"type": "boolean", "about": "true when the arm has asked for a second look, and the person has looked and says the same. It asks when the new zero would lie far from the old one"}}),
+    "find zero": Action(ByHand._find_zero, "The base, the shoulder or the elbow is another joint or has lost its zero, and finds its first one by its magnet mark, without a pin: it turns slowly past the mark and back, then to its zero, and "
+                        f"takes it on its brakes. No job runs on that yet: first_zero, in the arm's state, says what is left. It has to stand within {MAGNET['near']:g} degrees of the mark, and the arm has to have learnt the mark before. The arm switches on weak for it if it is not on", {
+        "joint": {"type": "string", "needed": True, "choices": [*MARKED], "about": "which one"},
+        "tool_is_off": {"type": "boolean", "about": "needed when the arm is not on. true when a person at the arm has looked and says that no tool is on it"}}),
+    "learn marks": Action(ByHand._learn_marks, "The base, the shoulder and the elbow, or those of them whose magnet mark is not known, each turn slowly past it, and the arm keeps where that is. For each time that a zero "
+                          "pin has shown the zero of one of them. No zero may be in doubt or a first one, no tool on, and the arm on"),
     "zeros are ours": Action(ByHand._zeros_are_ours, "Joints that were only turned without power, or that a new control board has never seen and this computer has, keep their zeros, all of them at once and without "
                              "their zero pins. By its own number each is the joint that it was. But whether somebody has set its zero with the maker's program meanwhile, only a person can tell", {
         "nobody_set_them": {"type": "boolean", "needed": True, "about": "true when a person says that nobody has set a zero of these joints with the maker's program since the arm last ran"},
@@ -538,6 +715,7 @@ STATE = {
     "asked_to_stop": "true when it stands because somebody asked for that, and for no other reason",
     "zero": "which joints may stand elsewhere than they say, and what is to be done. The shoulder, J2, is held against what the arm feels of gravity when it is set up; any joint that was found past its travel, "
             "or woke elsewhere than it stood before, stays in doubt until its zero pin has been in, or a person has said that the zeros are ours, where not_now allows that. Empty: none, or it has not looked yet",
+    "first_zero": "which joints have only their first zero, from their magnet marks. The arm switches on and moves, but takes no tool and runs no job until something better has shown it. Empty: none",
     "look_at": "what a person should see to when the arm is off. Nothing stops for it, but with the lock ring's switch out of place the arm takes no tool. Empty: nothing",
     "lock_switch": "whether the switch that says that a tool is locked stands right, as the arm read it at the last tool it took. right. out of place: a person has to set it, and the arm takes no tool until then. "
                    "not read yet: it has taken none since that switch was set",
@@ -556,6 +734,7 @@ STATE = {
               "tries it, has it, failed. Empty: nobody has asked. left: seconds it still has to try it, or null",
     "joints": "for each joint: part, what it turns. degrees, by its own count. from and to, how far it goes. plus and minus, which way a turn by + or - takes the arm as it stands now: up, down, "
               "out from the base or in; for J1, seen from above, and for J4 and J6, seen by somebody who faces the end of the arm, round. doubt, why it may stand elsewhere than it says. may_be_ours, whether a person's word can end that doubt without the zero pin: zeros are ours. turned, by how many "
-              "degrees such a joint was turned without power, null: nobody knows, or none. far, whether a zero taken there would lie so far from the last one that a person has to look twice. by_gravity, where gravity "
-              "puts J2. null: not known, before the arm is set up or while the zero is in doubt",
+              "degrees such a joint was turned without power, null: nobody knows, or none. far, whether a zero taken there would lie so far from the last one that a person has to look twice. mark, "
+              "for a joint with a magnet mark: learnt, whether the arm knows where it is; sensor: seen, not seen, or broken; off, how many degrees the joint still has to turn to it, or null when nobody can tell. first, whether it has only its first zero, from that mark. by_gravity, where gravity "
+              "puts J2 and J3. null: for the others, and before the arm is set up or while the zero is in doubt",
 }

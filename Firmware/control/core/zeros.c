@@ -71,8 +71,15 @@ bool zeros_doubt(int j) {
     return of(j) != SHOWN;
 }
 
+bool zeros_from_anywhere(int j) {
+    return of(j) == ANOTHER || of(j) == SET_ANEW || of(j) == FOUND_ELSEWHERE;
+}
+
 zero_t zeros_say(int j) {
     zero_t down = gravity_says(j);
+    if (of(j) == ANOTHER) {
+        return ZERO_ANOTHER_JOINT;              // that its count is off as well follows from it
+    }
     if (down == ZERO_IN_DOUBT) {
         return down;
     }
@@ -81,7 +88,6 @@ zero_t zeros_say(int j) {
     case FOUND_PAST: return ZERO_PAST_ITS_TRAVEL;
     case FOUND_ELSEWHERE: return ZERO_ELSEWHERE;
     case TURNED: return ZERO_TURNED;
-    case ANOTHER: return ZERO_ANOTHER_JOINT;
     case SET_ANEW: return ZERO_SET_ANEW;
     case NEVER_SEEN: return ZERO_NEW_BOARD;
     default: return ZERO_NOT_SHOWN;
@@ -179,7 +185,7 @@ bool zeros_cycle(bool look, bool driven, int *joint) {
         }
         bool past = joints[j].seen && (joints[j].angle < JOINT[j].low - ZERO_PAST || joints[j].angle > JOINT[j].high + ZERO_PAST);
         now.past[j] = past ? now.past[j] + 1 : 0;
-        if (now.past[j] == PAST_CYCLES && of(j) != FOUND_PAST) {
+        if (now.past[j] == PAST_CYCLES && of(j) != FOUND_PAST && of(j) != ANOTHER) {         // another joint counts from anywhere: that is no more than what is known
             found = !zeros_doubt(j) && (j != GRAVITY_JOINT || gravity_says(j) == ZERO_AGREES);
             *joint = found ? j : *joint;
             put(j, FOUND_PAST);

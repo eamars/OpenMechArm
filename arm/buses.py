@@ -29,6 +29,14 @@ def load(folder=HERE):
     return _read("buses.toml", folder)
 
 
+def marks(text):
+    """The magnet marks, each with the angle at which its joint stands before the magnet, as the metal has it: the first figure of MARKS in CAD/dims.py."""
+    if str(HERE.parent / "CAD") not in sys.path:
+        sys.path.append(str(HERE.parent / "CAD"))
+    import dims
+    return [at | {"stands": dims.MARKS[at["joint"]][0]} for at in text["magnet"]["at"]]
+
+
 def longest(size):
     """Bits on the line for a classic frame of `size` bytes, the gap after it counted, with every stuff bit it can have."""
     return 47 + 8 * size + (33 + 8 * size) // 4
@@ -259,7 +267,10 @@ def main() -> int:
     say(all(t["reads"][1] < present["opens"] < t["touches"][0] < volts(t["touch_ohms"]) < t["touches"][1] and present["window"][0] < t["touch_ohms"] < present["window"][1] for t in probes) and len(probes) == 1
         and all(o["speaks"] for t in probes for o in tools if o["reads"][0] < t["touches"][1] and o["reads"][1] > t["touches"][0]),
         "a probe that touches is told from one at rest; put on while it touches it can only be taken for a tool that would have to say who it is")
-    say(all(t["size"] <= 8 for t in own_telegrams(text)) and messages(text)["felt"][1][-1][2] == 6 * len(text["board"]), "our boards' telegrams fit a frame, and \"felt\" has room for each board")
+    room, marked = {f[0]: f[2] for f in messages(text)["felt"][1] if f[2] > 1}, marks(text)
+    say(all(t["size"] <= 8 for t in own_telegrams(text)) and room == {"felt": 6 * len(text["board"]), "magnet": len(text["board"])}, "our boards' telegrams fit a frame, and \"felt\" has room for each board")
+    say(all(sum(b["name"] == at["board"] and b["kind"] == "T board" for b in text["board"]) == 1 for at in marked) and len({at["board"] for at in marked}) == len(marked),
+        "each magnet mark has a T board of its own that reads its sensor")
     say(all(j["line"] for j in all_joints), "every joint is on one of the lines in arm/wiring.toml")
     for t in telegrams(text):
         say(t["size"] <= 8 and 1 <= t["every"] <= 240, f"\"{t['name']}\": {t['size']} bytes of 8, every {t['every'] * text['cycle']['period']} ms")
@@ -269,10 +280,6 @@ def main() -> int:
         left = push["behind"] - push["at_latest"] - j["speed_limit"] * told
         say(j["limit"][0] < push["at_latest"] < push["behind"] < push["front"] < j["limit"][1] and left > 0,
             f"{j['name']} at full speed says that it is back to {push['back']:.0f} N·m by {push['behind'] - j['speed_limit'] * told:.0f} degrees, or the arm stops: {left:.0f} degrees before that would be dangerous")
-    parts, stripe = rings(text), text["own_data"]["stripe"]
-    say(set(parts) == set(text["own_data"]["no_stop"]) and all(part * stripe < 20 and part * (360 - stripe) > 90 for part in parts.values()),
-        f"a whole turn of {' and one of '.join(parts)} turns the ring on the earth wire behind it by {' and '.join(f'{360 * part:.0f}' for part in parts.values())} degrees. Up to {stripe} degrees from the joint's 0 "
-        f"its stripe is {max(parts.values()) * stripe:.0f} from the top at most when all is well, and {min(parts.values()) * (360 - stripe):.0f} at the least when the wires are twisted by a turn")
     holds, down = text["gravity"], gravity()
     j = all_joints[down["joint"]]
     beside, two = gravity_beside(text), j["push"]["at_latest"] - holds["late"] - holds["rear_stop"]
@@ -285,7 +292,8 @@ def main() -> int:
     say(text["controller"]["silent_after"] >= 3 * text["controller"]["heartbeat"], f"a joint waits for {text['controller']['silent_after'] // text['controller']['heartbeat']} heartbeats before it stops")
     sizes = {name: struct.calcsize(format_of(fields)) + 6 for name, (_, fields) in messages(text).items()}      # its kind, two of CRC, two of COBS, the 0
     kilobytes = (sizes["report"] + max(sizes["joint"], sizes["board"], sizes["tool"], sizes["touch"], sizes["zero"]) + sizes["felt"] / text["own"]["mean"]) / text["cycle"]["period"]
-    say(kilobytes < 80, f"computer and control board: {kilobytes:.0f} kB a second up, {sizes['points'] / text['link']['points'] / text['cycle']['period']:.0f} down; a serial line of 1 Mbit/s carries 100 each way")
+    carries = text["link"]["baud"] / 10 / 1000
+    say(kilobytes < carries / 3, f"computer and control board: {kilobytes:.0f} kB a second up, {sizes['points'] / text['link']['points'] / text['cycle']['period']:.0f} down; the serial line carries {carries:.0f} each way")
     say(set(text["says"]["why"]) == set(text["why"]) and set(text["says"]["no"]) == set(text["no"]) and set(text["says"]["sides"]) == set(text["sides"]) and set(text["says"]["zero"]) == set(text["zero"])
         and set(text["says"]["tool"]) == set(text["at_tool"]) and set(text["says"]["box"]) == set(text["at_box"]), "every reason for a stop has its words")
     for line in sorted({j["line"] for j in all_joints if j["line"]}):
@@ -294,6 +302,11 @@ def main() -> int:
     say(own_busy(text) <= BUSY, f"{text['own']['line']}: busy {own_busy(text) * 100:.0f} % of the time at worst, a tool's messages counted, {BUSY * 100:.0f} allowed")
     worst = own_busy(text, [b["kind"] for b in text["board"] if b["kind"] != "tool"]) + babble(text)
     say(worst <= BUSY, f"{text['own']['line']}: {worst * 100:.0f} % with a tool that says whatever it can")
+    # last, as it needs the arm's cables laid (Hardware/cables)
+    parts, stripe = rings(text), text["own_data"]["stripe"]
+    say(set(parts) == set(text["own_data"]["no_stop"]) and all(part * stripe < 20 and part * (360 - stripe) > 90 for part in parts.values()),
+        f"a whole turn of {' and one of '.join(parts)} turns the ring on the earth wire behind it by {' and '.join(f'{360 * part:.0f}' for part in parts.values())} degrees. Up to {stripe} degrees from the joint's 0 "
+        f"its stripe is {max(parts.values()) * stripe:.0f} from the top at most when all is well, and {min(parts.values()) * (360 - stripe):.0f} at the least when the wires are twisted by a turn")
     print("Verdict:", "FAIL" if bad else "pass")
     return 1 if bad else 0
 

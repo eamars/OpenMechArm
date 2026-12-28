@@ -22,3 +22,4 @@ typedef struct {
 const woke_t *zeros_woke(int j);        // as it was when it was last held against what is remembered, so that this and zeros_say() always speak of the same joint
 zero_t zeros_say(int j);
 bool zeros_doubt(int j);        // only what is remembered, without what gravity says
+bool zeros_from_anywhere(int j);        // it is another joint, or may be one, or its zero was set anew: what it says of its angle tells nothing, and nor do limits reckoned from that

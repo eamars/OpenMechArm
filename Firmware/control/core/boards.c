@@ -188,7 +188,11 @@ bool boards_hear(const frame_t *frame) {
     } else if (kind == MOTION_SAID && frame->size == sizeof(motion_said_t)) {
         memcpy(boards[b].felt, frame->data, sizeof(motion_said_t));
     } else if (kind == MOTION_REST_SAID && frame->size == sizeof(motion_rest_said_t)) {
-        memcpy(&boards[b].felt[4], frame->data, sizeof(motion_rest_said_t));
+        motion_rest_said_t said;
+        memcpy(&said, frame->data, sizeof said);
+        boards[b].felt[4] = said.push_yz[0];
+        boards[b].felt[5] = said.push_yz[1];
+        boards[b].magnet = said.magnet;
         boards[b].fresh = true;                         // it comes second
         gravity_felt(b, &boards[b].felt[3]);
     } else if (kind == SENSES_SAID && frame->size == sizeof(senses_said_t)) {

@@ -6,4 +6,4 @@
 #include "board.h"
 
 void t_board_start(uint32_t number);
-void t_board_tick(uint32_t ms, const senses_said_t *senses, int32_t millivolts);        // every millisecond since the start. millivolts: of the input that reads the plug, less than 0 while nothing is measured
+void t_board_tick(uint32_t ms, const senses_said_t *senses, int32_t millivolts, int32_t magnet);        // every millisecond since the start. millivolts: of the input that reads the plug, less than 0 while nothing is measured

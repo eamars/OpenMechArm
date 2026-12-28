@@ -239,9 +239,11 @@ static void say_felt(uint32_t cycle) {
     felt_message_t out = {.cycle = cycle - MEAN / 2 - 1};
     _Static_assert(sizeof out.felt == sizeof boards[0].felt * OWN_BOARDS, "a place for each board");
     for (int b = 0; b < OWN_BOARDS; b++) {
+        out.magnet[b] = NO_VALUE;
         if (boards[b].fresh) {
             out.have |= (uint8_t) (1 << b);
             memcpy(&out.felt[6 * b], boards[b].felt, sizeof boards[b].felt);
+            out.magnet[b] = boards[b].magnet;
             boards[b].fresh = false;
         }
     }

@@ -18,6 +18,7 @@ typedef struct {
     bool at_the_tool_known;
     int16_t nozzle;                         // °C / 10 or NO_VALUE: a tool that heats says this
     int16_t felt[6];                        // turn, then push
+    int16_t magnet;                         // mV, or NO_VALUE
     bool fresh;                             // since boards_felt() was last asked
 } own_board_t;
 
