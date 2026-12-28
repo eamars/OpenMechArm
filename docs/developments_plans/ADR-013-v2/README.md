@@ -69,6 +69,8 @@ A slip ring, a new look, anything for trained models, software polish and securi
 
 ## Papers
 
+- [`wiring.md`](wiring.md): **the wiring of v2, electronics' proposal,** with its picture; step 1 of the order of work. The master coordinator has read it, an independent reader reads it next, then the owner.
+- [`research/electronics-list.md`](research/electronics-list.md): electronics' list for v2, board by board and cable by cable, written before the proposal.
 - [`research/zero-first-step.md`](research/zero-first-step.md): software on the zero's first step: a joint that proves its zero by its own data, the hall marks' sweep, the camera's sum, the force of a touch.
 - [`research/probe-fetch.md`](research/probe-fetch.md): software's way to fetch the probe without a crash.
 - [`research/probe-search.md`](research/probe-search.md): a touch probe from Taobao, with the check of its listing.
