@@ -85,8 +85,9 @@ A slip ring, a new look, anything for trained models, software polish and securi
 
 ## Papers
 
-- [`wiring.md`](wiring.md): **the wiring of v2, electronics' proposal,** with its picture; step 1 of the order of work. The master coordinator has read it, an independent reader reads it next, then the owner.
+- [`wiring.md`](wiring.md): **the wiring of v2, electronics' proposal,** with its picture; step 1 of the order of work. Its first version was read by the master coordinator and by an independent reader; the owner's words in items 14 to 17 and the reader's finds go into its next version, which the owner reads.
 - [`research/electronics-list.md`](research/electronics-list.md): electronics' list for v2, board by board and cable by cable, written before the proposal.
+- [`research/reader-wiring.md`](research/reader-wiring.md): the independent reader's report on the proposal's first version: it holds, with twelve named corrections.
 - [`research/zero-first-step.md`](research/zero-first-step.md): software on the zero's first step: a joint that proves its zero by its own data, the hall marks' sweep, the camera's sum, the force of a touch.
 - [`research/probe-fetch.md`](research/probe-fetch.md): software's way to fetch the probe without a crash.
 - [`research/fine-zero.md`](research/fine-zero.md): software's trial of the probe setting the zeros fine: J1 to J5 to 0.02 degrees from 18 touches, J6 by the lock ring's ends.
