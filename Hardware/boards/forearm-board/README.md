@@ -34,7 +34,7 @@ One, on the forearm. Every line to the wrist and the tool starts here from a plu
 | A short in the 48 V of J4, J5 or J6 | its fuse blows, within half a second. Until then the whole arm has hardly any volts: it stops, and the tool goes off. The power box's own fuse may blow as well |
 | A short in the tool or in its wires | the switch lets go before the fuse, and stays off. In its first microsecond a dead short draws 100 to 400 A out of the board's own capacitors: 47 Ω before the switch's pin SENSE keep that from the controller |
 | Ring not fully shut, no tool, a broken wire, a wire rubbed through to the metal | no 48 V on the tool's contacts, by circuit |
-| "Tool present" touches 48 V | no 48 V for the tool; nothing is broken |
+| "Tool present" touches 48 V | no 48 V for the tool; nothing is broken here. The resistor that names the tool burns if they stay |
 | A wire of the tool's line, or its zero, touches 48 V | that line is dead, nothing is broken, and it may stay so for good |
 | The same on CAN C | as on the T board |
 | One wire of CAN C or of the tool's pair touches 48 V and the other the metal | the fuse beside that line's 120 Ω opens, as on the control board. CAN B passes here without a part |

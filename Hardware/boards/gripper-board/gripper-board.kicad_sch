@@ -7180,7 +7180,7 @@
 				)
 			)
 		)
-		(property "Value" "220k"
+		(property "Value" "220k 75V"
 			(at 240.03 170.307 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7223,7 +7223,18 @@
 				)
 			)
 		)
-		(property "LCSC" "C25767"
+		(property "MPN" "RK73B1ETTP224J"
+			(at 240.03 167.64 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C131541"
 			(at 240.03 167.64 0)
 			(hide yes)
 			(show_name no)

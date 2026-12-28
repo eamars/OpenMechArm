@@ -23,12 +23,12 @@ Only "earth first" is sure. The other three lengths lie closer together than the
 |---|---|
 | "tool present" does not touch, or its wire breaks | no 48 V. It reads as if no tool were on; with one on, the arm stands and goes nowhere until its ring was opened and shut once |
 | The switch stays open for good, a wire of it breaks, or it has slipped towards the middle | no 48 V, as with an open ring. A tool that is on loses them and the arm stops, the tool still locked; a new one is left in its holder |
-| The switch stays closed for good, or its two wires touch each other. By the tolerances alone it stays closed in about one lock of 400 | the resistor in the tool still has to be there. A tool with its ring open keeps its 48 V as long as its pins touch, so they may part under load, with a spark. The arm sees it at that same change, as "ring not shut" never came between "tool" and "nothing": no tool gets its 48 V any more, and the arm goes nowhere until somebody has looked. By itself the arm never carries a tool off on the switch's word alone: J6 has to feel the ring's end |
+| The switch stays closed for good, or its two wires touch each other. By the tolerances alone it stays closed in about one lock of 400 | the resistor in the tool still has to be there. A tool with its ring open keeps its 48 V as long as its pins touch, so they may part under load, with an arc that burns the gold: look at pins and pads afterwards. The arm sees it at that same change, as "ring not shut" never came between "tool" and "nothing": no tool gets its 48 V any more, and the arm goes nowhere until somebody has looked. By itself the arm never carries a tool off on the switch's word alone: J6 has to feel the ring's end |
 | A wire of the switch is on NC instead of NO | the wrong way round: a locked tool never gets its 48 V, and one with its ring open reads as locked and may get them, until the ring is shut. The meter finds it as the switch is set, and the first tool would |
 | One of the two 48 V pins does not touch, or one of the two for its return | the other carries all of it, and nobody is told |
 | Both return pins do not touch | "tool present" has no way back either: no 48 V |
-| 48 V reach a CAN pin | the parts on the forearm board stand it. If the other wire of the pair touches zero as well, the 120 Ω take 19 W where 2 are allowed, until the fuse beside them opens, within 0.2 s |
-| 48 V reach the pin "tool present" | no 48 V, and a fault |
+| 48 V reach a CAN pin | the parts on the forearm board stand it. If the other wire of the pair touches zero as well, the 120 Ω take 19 W where 2 are allowed, until the fuse beside them opens, within 0.2 s. The one on the forearm board opens as well. Both are soldered: the tool's line is dead until both boards are mended |
+| 48 V reach the pin "tool present" | no 48 V for the tool, and a fault. If they stay there, a small resistor in a tool with a bridge burns, and that tool gets no 48 V until its [pad board](../pad-board/README.md) is changed |
 
 ## Room
 

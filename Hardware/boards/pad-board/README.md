@@ -26,11 +26,12 @@ The tool's half of the [tool mount](../../../docs/mechanics.md): one round board
   | 1.5 kΩ | 0.85 V | the probe, at rest, just so |
   | 2.4 to 4.3 kΩ | 0.97 to 1.19 V | the tool with bridge A |
   | 180 kΩ or more, or open | 2.49 to 2.70 V | a touch |
+  | anything between these rows | 0.85 to 0.97, 1.19 to 2.49 V | no tool the arm knows |
 
   Reckoned from the usual values, not tried.
 - **Neither of the probe's wires may be joined to its body.** The body sits in the arm's metal, and that must not meet the return ("E" and "-" in the table below) or the wire "tool present". A meter shows it before the wires are soldered on.
 - **The probe's own cable, cut to about 0.15 m, serves for the pair.** Its jacket ends outside the plate's slot. A screen, if it has one, is cut off there, covered, and joined to nothing.
-- **It ties the zero of the tool's CAN line to the return,** by 1 kΩ with 10 nF across it. The arm's side of that line is isolated, so this is the only place where the two meet. Some 0.2 mA flow there in work, 0.2 V (reckoned from the line's parts, which go on up to 30 V apart). **It stays on every tool:** should a hot tool lose its own way back, 24 mA go this way at 24 V, 0.6 W, and the resistor is made for 2.
+- **It ties the zero of the tool's CAN line to the return,** by 2 kΩ with 10 nF across it. The arm's side of that line is isolated, so this is the only place where the two meet. Some 0.2 mA flow there in work, 0.4 V (reckoned from the line's parts, which go on up to 30 V apart). **It stays on every tool:** should a hot tool lose its own way back, 12 mA go this way at 24 V. Should 48 V stay on "Z", the resistor takes 1.2 W for good, and is made for 2.
 - **Without this board's resistor there is no 48 V.** So a bare tool plate, or a board with a cracked joint there, stays dead.
 
 ## Room
@@ -46,7 +47,7 @@ The tool's half of the [tool mount](../../../docs/mechanics.md): one round board
 | From | To | Has to read |
 |---|---|---|
 | "+" | "+.1A" | 1.6 to 15 Ω. Zero: the fuse is bypassed |
-| "Z" | "-" | 1 kΩ |
+| "Z" | "-" | 2 kΩ |
 | "-" | "E" | no connection. Joined, the tool's current would find a way through the arm's metal |
 | "+" | "-" and "E" | no short |
 | the pad for "tool present", on the gold side: red in the picture | "-" | the resistor that names the tool: 47 kΩ with no bridge, 4.7 with bridge A, 2.2 with bridge B, 5 % more or less. The touch probe's board has its contact in place of bridge B: 2.2 at rest, 47 when it touches |
@@ -54,7 +55,7 @@ The tool's half of the [tool mount](../../../docs/mechanics.md): one round board
 ![The pad for "tool present", and one of the return](first-try.png)
 
 - **A tool uses the wires it needs:** 48 V and its return twice each with 18 AWG, earth with 20 AWG to the lug on the plate, CAN high and low twice each.
-- **A tool's own board gets four thin wires,** from the block of small holes in the middle: "+.1A", the "-" beside it, H and L. A fuse of 0.1 A sits behind that plus, as a thin wire would not stand the 5 A the forearm board lets through. It resets itself once the 48 V have been off, because nobody can change it on a board that is in its plate. It stands 60 V, and the line has 57.4 at most. At 60 °C such fuses still carry some 60 % (usual for the kind, its own sheet not read); a board like the gripper's takes about 0.02 A (reckoned).
+- **A tool's own board gets four thin wires,** from the block of small holes in the middle: "+.1A", the "-" beside it, H and L. A fuse of 0.1 A sits behind that plus, as a thin wire would not stand the 5 A the forearm board lets through. It resets itself once the 48 V have been off, because nobody can change it on a board that is in its plate. It stands 72 V, and the line has 57.4 at most. It still carries 0.07 A at 60 °C and 0.055 at 85, which is the most it is made for ([Littelfuse 1206L010/72](https://datasheet.lcsc.com/datasheet/pdf/37626601feed40b36f75ec380e8ac883.pdf?productCode=C19630713)); a board like the gripper's takes about 0.02 (reckoned).
 - **Z is not a return.** It is the zero of the CAN line, for a tool that needs it by a wire of its own.
 - **Four dabs of elastic glue hold it, not epoxy,** so that a board with worn pads comes out again. The glue is ThreeBond 1530B, from -40 to 120 °C ([data sheet](https://conro.com/downloads/Manuals/ThreeBond-TB1530B-Black-Low-Odour-Adhesive-150ml-TDS.pdf)); the plate may come to 80, at worst 91.
   - **Where:** in the corner between the board's edge and the wall of the recess, evenly round it, each some 5 mm long. None under the board, none in the slot, none higher than the plate's face, none on the fuse beside "+.1A": liquids soak into such a fuse and change it ([Vishay](https://www.vishay.com/docs/29264/handlmount-smdpolypptc.pdf), for its own of this kind).

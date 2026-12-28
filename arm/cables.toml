@@ -1241,7 +1241,7 @@ is = "ready-made, JST SH at both ends"
 [[cable]]
 name = "gripper motor's cable"
 ends = ["gripper, pad board", "gripper's motor"]
-wires = [["J1", "in.1"], ["J3", "in.2"], ["J6", "in.3"], ["J7", "in.4"]]
+wires = [["J6", "in.3"], ["J7", "in.4"]]           # its power, in.1 and in.2, comes from the converter in the gripper: never from the pad board, which has 48 V. The motor stands 28
 is = "the motor's own: 2 x 18 AWG and 2 thin ones"
 [[cable]]
 name = "gripper board's cable"

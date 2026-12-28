@@ -29,7 +29,7 @@ def pad_board():
     row("P3", "J3", 27); row("P4", "J4", 30); p.w((45, 27), (45, 30), (45, 34), lug(p, "J14", 78, 34, False)); p.gnd(45, 34); p.flag(50, 34); row("P5", "J5", 40); p.name("EARTH", 28, 40)
     row("P6", "J6", 45); p.w((45, 45), (45, 48), lug(p, "J11", 78, 48, False)); p.name("CAN_H", 28, 45); row("P7", "J7", 52); p.w((45, 52), (45, 55), lug(p, "J12", 78, 55, False)); p.name("CAN_L", 28, 52)
     row("P8", "J8", 60); p.name("CAN_ZERO", 28, 60); a, b = p.v("R4", 45, 60); p.gnd(*b); a, b = p.v("C1", 38, 60); p.gnd(*b); row("P9", "J9", 69); p.name("FREE_1", 28, 69); row("P10", "J10", 73); p.name("FREE_2", 28, 73)
-    p.say("28 AWG, for a tool's own board. The\nfuse heals once the 48 V were off.", 92, 21); p.say("Meets the return here, in the tool, and nowhere\nelse: the arm's side of this line is isolated.\n1 kΩ, so that no tool's current goes this way.", 52, 62)
+    p.say("28 AWG, for a tool's own board. The\nfuse heals once the 48 V were off.", 92, 21); p.say("Meets the return here, in the tool, and nowhere\nelse: the arm's side of this line is isolated.\n2 kΩ, so that no tool's current goes this way.", 52, 62)
     p.block("Which tool it is", 111, 5.5, 159.5, 50, "47 kΩ as it comes: no 48 V. Bridge A closed:\n4.7 kΩ. Bridge B closed: 2.2 kΩ. Never both.")
     p.w(lug(p, "P11", 119, 20, True), (149, 20)); p.name("PRESENT", 122, 20); a, b = p.v("R1", 130, 22); p.w((130, 20), a); p.gnd(*b)
     for r, jp, x in (("R2", "JP1", 139), ("R3", "JP2", 149)): a, b = p.v(r, x, 22); p.w((x, 20), a); q = p.part(jp, x, 30, 90, name=(1, -.5, "left"), value=(1, .5, "left")); p.w(b, q["2"]); p.gnd(*q["1"])

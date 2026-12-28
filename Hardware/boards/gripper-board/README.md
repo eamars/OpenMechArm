@@ -22,6 +22,7 @@ One, JST GH with 4 pins, at the edge. It latches.
 | 4 | CAN low | L |
 
 - **Looking into the socket with the board underneath,** the order from left to right is +, -, H, L. A plug wired backwards breaks nothing: the board is only silent.
+- **The plug is listed for 50 V,** and its maker tests it with 500 for a minute. In a hard stop the line has 57.4 V for a moment. Accepted.
 - **There is no fuse on this board:** it is on the pad board, where the thin wire begins.
 - **There is no 120 Ω here,** as in no tool.
 - **The motor's cable** comes with it: its XT30(2+2) goes into either of the motor's two sockets. At the other end its power wires go to the converter's 24 V, its CAN wires into the pad board's H and L. **Never its power onto the pad board's "+" and "-":** there are 48 V, and they kill the motor.

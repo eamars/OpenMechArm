@@ -1054,17 +1054,6 @@
 		)
 		(uuid "157b3bef-2126-59a8-8f70-00c09237a767")
 	)
-	(text "Meets the return here, in the tool, and nowhere\nelse: the arm's side of this line is isolated.\n1 kΩ, so that no tool's current goes this way."
-		(exclude_from_sim no)
-		(at 132.08 157.48 0)
-		(effects
-			(font
-				(size 1.4 1.4)
-			)
-			(justify left top)
-		)
-		(uuid "99ba7ef3-f744-537c-85cc-43f4093e7347")
-	)
 	(text "28 AWG, for a tool's own board. The\nfuse heals once the 48 V were off."
 		(exclude_from_sim no)
 		(at 233.68 53.34 0)
@@ -1075,6 +1064,17 @@
 			(justify left top)
 		)
 		(uuid "9b9db35b-8de9-5952-baa5-dc483d53dcdb")
+	)
+	(text "Meets the return here, in the tool, and nowhere\nelse: the arm's side of this line is isolated.\n2 kΩ, so that no tool's current goes this way."
+		(exclude_from_sim no)
+		(at 132.08 157.48 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left top)
+		)
+		(uuid "b047cacb-c526-52a6-b92d-bee2885a2dda")
 	)
 	(text "Pads for the spring pins, and wires into the tool"
 		(exclude_from_sim no)
@@ -3724,7 +3724,7 @@
 				)
 			)
 		)
-		(property "Value" "0.1 A 60 V"
+		(property "Value" "0.1 A 72 V"
 			(at 138.43 58.674 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3767,7 +3767,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C883116"
+		(property "LCSC" "C19630713"
 			(at 138.43 55.88 0)
 			(hide yes)
 			(show_name no)
@@ -3778,7 +3778,7 @@
 				)
 			)
 		)
-		(property "MPN" "BSMD1206-010-60V"
+		(property "MPN" "1206L010/72NR"
 			(at 138.43 55.88 0)
 			(hide yes)
 			(show_name no)
@@ -4215,7 +4215,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "1k 2W"
+		(property "Value" "2k 2W"
 			(at 116.84 157.48 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -4259,7 +4259,18 @@
 				)
 			)
 		)
-		(property "LCSC" "C2838662"
+		(property "MPN" "RC2512FK-7W2KL"
+			(at 114.3 156.21 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C5843100"
 			(at 114.3 156.21 0)
 			(hide yes)
 			(show_name no)

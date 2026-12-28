@@ -1304,7 +1304,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "0.1 A 60 V"
+		(property "Value" "0.1 A 72 V"
 			(at 0 -1.83 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -1354,7 +1354,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C883116"
+		(property "LCSC" "C19630713"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -1367,7 +1367,7 @@
 				(justify mirror)
 			)
 		)
-		(property "MPN" "BSMD1206-010-60V"
+		(property "MPN" "1206L010/72NR"
 			(at 0 0 0)
 			(layer "B.SilkS")
 			(hide yes)
@@ -3030,7 +3030,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "1k 2W"
+		(property "Value" "2k 2W"
 			(at 0 -2.63 90)
 			(layer "B.Fab")
 			(hide yes)
@@ -3080,7 +3080,7 @@
 				(justify mirror)
 			)
 		)
-		(property "LCSC" "C2838662"
+		(property "LCSC" "C5843100"
 			(at 0 0 90)
 			(layer "B.SilkS")
 			(hide yes)
@@ -3091,6 +3091,18 @@
 					(thickness 0.15)
 				)
 				(justify mirror)
+			)
+		)
+		(property "MPN" "RC2512FK-7W2KL"
+			(at 0 0 0)
+			(layer "B.SilkS")
+			(hide yes)
+			(uuid "476f2268-cb2b-4176-ba8c-6e50d46bfe33")
+			(effects
+				(font
+					(size 1.27 1.27)
+					(thickness 0.15)
+				)
 			)
 		)
 		(path "/b4ecc32c-f0e7-4c54-a612-a6e0dc3b5ec3")
