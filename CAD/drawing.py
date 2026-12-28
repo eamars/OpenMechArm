@@ -155,9 +155,10 @@ class View:
         return [self.faces[i] for i in got]
 
     def at_line(self, axis, v):
-        """What stands at this place along x or y: a wall across it, or a round that reaches just so far."""
+        """What stands at this place along x or y: a wall across it, a round that reaches just so far, or a leaning wall that begins there."""
         return lambda f: f["kind"] == "wall" and abs(f["n"][axis]) > .999 and is_(f["c"] * np.sign(f["n"][axis]), v) or \
-            f["kind"] == "round" and (is_(f["at"][axis] + f["r"], v) or is_(f["at"][axis] - f["r"], v))
+            f["kind"] == "round" and (is_(f["at"][axis] + f["r"], v) or is_(f["at"][axis] - f["r"], v)) or \
+            f["kind"] == "wall" and .001 < abs(f["n"][axis]) <= .999 and (is_(f["box"][0][axis], v) or is_(f["box"][1][axis], v))
 
     def lines(self, shape=None, eye=None, right=None):
         """What one sees: the lines without the hidden ones, as points in the picture's own x and y."""
@@ -386,6 +387,9 @@ def measured(part, view, spec):
         if k in spec:
             for v in one(k):
                 view.take(f"{k} {v}", view.at_line(axis, v))
+    if "bevel" in spec:                                 # a corner taken off, seen from its side: as wide one way as the other
+        got = view.take(f"a bevel of {spec['bevel']} × 45°", lambda f: f["kind"] == "wall" and abs(abs(f["n"][0]) - abs(f["n"][1])) < 1e-3 and all(is_(q, spec["bevel"]) for q in f["box"][1] - f["box"][0]))
+        out |= dict(bevel=number((got[0]["box"][1] - got[0]["box"][0])[0]))
     if "reach" in spec:                                 # rounds that end so far out round the middle
         got = view.take(f"ends on Ø{spec['reach']}", lambda f: f["kind"] == "round" and not f["hollow"] and is_(2 * (np.linalg.norm(f["at"]) + f["r"]), spec["reach"]))
         out |= dict(reach=number(2 * (np.linalg.norm(got[0]["at"]) + got[0]["r"])), ends=len(got))
