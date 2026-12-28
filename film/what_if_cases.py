@@ -207,7 +207,7 @@ def power_dies_sliding_in():
 @case(HELP, "A tool is put on by hand, and its ring is not at its end",
       "The heads stand on the edge of their seats, almost without a latch.",
       "The switch, set right, does not say “shut”: its lever is still out in the ring's hollow.",
-      "Gives the tool no 24 V and begins no job, until somebody squeezes the lever end to its rest.",
+      "Gives the tool no power and begins no job, until somebody squeezes the lever end to its rest.",
       shows=(("edge", [("on the edge, not in its seat", "head foot"), ("the seat ends here", "seat end", "below")]), ("switch", [("the lever is not pressed", "lever tip")])))
 def on_by_hand():
     return by_hand(-5.5)
@@ -311,7 +311,7 @@ def tool_sticks():
 @case(HELP, "The ring's switch is stuck shut",
       "Nothing: the lock works, and lets the tool go.",
       "The tool is gone, and the switch never said that the ring was open.",
-      "Stands over the holder, gives no 24 V and goes nowhere until somebody has looked.",
+      "Stands over the holder, gives no power and goes nowhere until somebody has looked.",
       shows=(("open", [("the tool is in its holder", "tool edge", "below")]), ("switch", [("the lever is out, the switch still says “shut”", "lever tip")])))
 def switch_sticks():
     there = ready(on=True)

@@ -16,22 +16,24 @@ static struct {
     present_t present, seems;               // as it counts; and as it was read last
     int tool, seems_tool;                   // the same for which of our tools it is
     int probe;                              // which of them is a probe that is on, from when it was known until its ring was seen open
-    int given;                              // the tool that the 24 V were given to
+    int given;                              // the tool that the 48 V were given to
     int32_t reads;                          // the reading that counts, mV
     unsigned blind;                         // ms in a row in which nothing was measured
-    unsigned same, beside;                  // ms it has seemed so; and has not read the tool that has the 24 V
+    unsigned same, beside;                  // ms it has seemed so; and has not read the tool that has the 48 V
     uint32_t touched_at;                    // when the probe last read as one that touches
     bool read;                              // it has counted once: before that there is nothing to say
     enum { NOBODY_KNOWS, A_TOOL, NOBODY } last;     // what was there before the ring was opened, or something else came in between
     bool opened, doubt;                     // the ring was seen open since; and a tool came or went without that
     int32_t steady;                         // mV, and since when it has read this
     uint32_t steady_since;
-    enum { NOTHING_SAID, WANTS_IT_OFF, WANTS_IT_ON } wish;     // of the leader's. Until it has said something the 24 V stay as they were
-    power_t power;                          // the tool's 24 V
+    enum { NOTHING_SAID, WANTS_IT_OFF, WANTS_IT_ON } wish;     // of the leader's. Until it has said something the 48 V stay as they were
+    power_t power;                          // the tool's 48 V
     bool asked, remembers;                  // asked: once for this wish, and not again: what was lost since does not come back by itself. remembers: "on", as the circuit says
-    unsigned low;                           // ms in a row in which the 24 V were not there
+    unsigned low;                           // ms in a row in which the 48 V were not there
+    unsigned stays;                         // readings in a row in which they were still there, or past the first switch, long after an "off"
+    bool open;                              // the tool's line: what it says is passed on, and what is meant for it
     uint32_t asked_at, off_at;
-    bool trying, tried, unsafe;             // whether the circuit refuses an "on" with no tool there: asked this very moment; tried since the last tool went; it did not refuse
+    bool trying, tried, unsafe;             // whether the circuit refuses an "on" with no tool there: asked this very moment; tried since the last tool went; it did not refuse, or something else that keeps the 48 V off open contacts is broken
     uint32_t tried_at;
     int passed;                             // frames of the tool's since the last sync
     at_the_tool_said_t said;
@@ -67,7 +69,7 @@ void forearm_frame(const frame_t *frame) {
             lines_drop(TOOL_LINE);          // nobody takes them there: a sync that waits would only come late
         }
     }
-    if (now.power == POWER_ON && is_for_the_tool(frame)) {
+    if (now.open && is_for_the_tool(frame)) {
         lines_say(TOOL_LINE, frame->id, frame->size, frame->data);
     }
 }
@@ -77,7 +79,7 @@ void forearm_tool_frame(const frame_t *frame) {
     lines_heard(TOOL_LINE);
     int kind = frame->id & 0x780;
     bool its = (frame->id & 0x7F) == TOOL && (kind == 0x080 || kind == 0x180 || kind == 0x280 || kind == 0x380 || kind == 0x480 || kind == 0x580 || kind == 0x700);
-    if (now.power == POWER_ON && its && now.passed < TOOL_PASSES) {
+    if (now.open && its && now.passed < TOOL_PASSES) {
         now.passed++;
         lines_say(OUR_LINE, frame->id, frame->size, frame->data);
     }
@@ -133,7 +135,7 @@ static void look_at_the_wire(uint32_t ms, int32_t reads) {
 }
 
 // No tool comes or goes without its ring being open. If the wire says otherwise, the ring's switch is stuck shut or the wire is broken, and it cannot be believed until it
-// has said "open" again, which neither of the two can feign. The leader asks for no 24 V then
+// has said "open" again, which neither of the two can feign. The leader asks for no 48 V then
 static void look_at_the_ring(void) {
     if (now.seems == PRESENT_IS_LOOSE && now.same >= PRESENT_OPENED_MS) {
         now.opened = true;
@@ -155,7 +157,7 @@ static void cannot_tell(void) {
     now.read = true;
 }
 
-// With no tool on, the circuit has to refuse an "on". The converter needs far longer to start than the moment this takes, so no 24 V appear if it does not
+// With no tool on, the circuit has to refuse an "on". The second switch needs far longer to begin than the moment this takes, so no 48 V appear if it does not
 static void try_the_circuit(uint32_t ms, const mount_t *mount) {
     bool nobody = now.present == PRESENT_IS_NONE && mount->reads > PRESENT_NONE;       // also at this very moment: somebody may just be putting one on
     if (now.present != PRESENT_IS_NONE) {
@@ -163,7 +165,7 @@ static void try_the_circuit(uint32_t ms, const mount_t *mount) {
     }
     if (now.trying) {
         now.trying = false;
-        now.unsafe = nobody && mount->power;
+        now.unsafe = now.unsafe || (nobody && mount->power);
         port_tool_power(false);             // whatever it reads: what tells that the circuit remembers "on" may be broken too
     } else if (nobody && !now.unsafe && ms - now.steady_since >= TOOL_STEADY_MS && ms - now.off_at >= TOOL_OFF_FOR_MS && (!now.tried || ms - now.tried_at >= TOOL_TRIED_MS)) {
         now.trying = now.tried = true;
@@ -172,8 +174,18 @@ static void try_the_circuit(uint32_t ms, const mount_t *mount) {
     }
 }
 
-// The circuit keeps the 24 V off when no tool is there. This asks for them, finds out whether they came, and is the second guard: it reads the wire by a way of its own
-static void look_at_the_power(uint32_t ms, const mount_t *mount) {
+// Two switches keep them off, and two resistors empty the tool, before any contact can part. That a part of these is broken shows only now, with everything off
+static void look_whether_all_is_off(uint32_t ms, const mount_t *mount) {
+    if (mount->power || now.trying || ms - now.off_at < TOOL_EMPTIED_MS) {
+        now.stays = 0;
+    } else if (mount->anew) {
+        now.stays = mount->volts > TOOL_EMPTY || mount->between > TOOL_EMPTY ? now.stays + 1 : 0;
+        now.unsafe = now.unsafe || now.stays >= TOOL_GONE_MS;
+    }
+}
+
+// The circuit keeps the 48 V off when no tool is there. This asks for them, finds out whether they came, and is the second guard: it reads the wire by a way of its own
+static void look_at_the_power(uint32_t ms, const mount_t *mount, uint16_t line) {
     if (mount->power && now.read) {
         now.given = now.given == NOT_KNOWN ? now.tool : now.given;      // it has just started, and leaves them as they are
         now.beside = reads_as(now.given, mount->reads) ? 0 : now.beside + mount->anew;
@@ -192,7 +204,6 @@ static void look_at_the_power(uint32_t ms, const mount_t *mount) {
         now.asked = true;
     } else if ((now.power == POWER_ON && (forgot || now.low >= TOOL_GONE_MS)) || (now.power == POWER_COMING && now.asked && (forgot || ms - now.asked_at >= TOOL_COMES_MS))) {
         now.power = POWER_FAILED;
-        lines_drop(TOOL_LINE);              // or the next tool would get what waits there
         port_tool_power(false);
     }
     if (now.power != POWER_ON && now.present != PRESENT_IS_SHUT && now.present != PRESENT_IS_TOUCHES) {
@@ -207,9 +218,9 @@ static void look_at_the_power(uint32_t ms, const mount_t *mount) {
             port_tool_power(false);
         }
         now.power = now.power == POWER_ON ? POWER_ON : POWER_OFF;
-    } else if (now.wish == WANTS_IT_ON && !now.asked && now.tool != NO_TOOL && OUR_TOOL[now.tool].speaks) {
+    } else if (now.wish == WANTS_IT_ON && !now.asked && now.tool != NO_TOOL && OUR_TOOL[now.tool].fed == FED_MOUNT) {
         now.power = POWER_COMING;
-        if (ms - now.steady_since >= TOOL_STEADY_MS && ms - now.off_at >= TOOL_OFF_FOR_MS) {
+        if (ms - now.steady_since >= TOOL_STEADY_MS && ms - now.off_at >= TOOL_OFF_FOR_MS && line < TOOL_MOST) {
             port_tool_power(true);
             now.asked = true;
             now.asked_at = ms;
@@ -217,6 +228,15 @@ static void look_at_the_power(uint32_t ms, const mount_t *mount) {
             now.beside = 0;
         }
     }
+}
+
+// A tool with a supply of its own may speak as soon as it is firmly on: this board does not know whether it has it
+static void look_at_its_line(void) {
+    bool open = now.power == POWER_ON || (now.present == PRESENT_IS_SHUT && !now.doubt && now.tool != NO_TOOL && OUR_TOOL[now.tool].fed == FED_TUBE);
+    if (now.open && !open) {
+        lines_drop(TOOL_LINE);              // or the next tool would get what waits there
+    }
+    now.open = open;
 }
 
 void forearm_tick(uint32_t ms, const senses_said_t *senses, const mount_t *mount) {
@@ -238,7 +258,11 @@ void forearm_tick(uint32_t ms, const senses_said_t *senses, const mount_t *mount
         }
         try_the_circuit(ms, mount);
     }
-    look_at_the_power(ms, mount);
+    if (now.blind == 0) {
+        look_whether_all_is_off(ms, mount);
+    }
+    look_at_the_power(ms, mount, senses->volts);
+    look_at_its_line();
     bool doubt = now.doubt && now.present != PRESENT_IS_LOOSE && now.present != PRESENT_IS_METAL;       // those two say more
     at_the_tool_said_t says = {.present = (uint8_t) (doubt ? PRESENT_IS_DOUBT : now.present), .power = (uint8_t) now.power, .reads = (uint16_t) now.reads, .volts = mount->volts, .amps = mount->amps};
     if (now.read && (says.present != now.said.present || says.power != now.said.power || ms % (AT_THE_TOOL_EVERY * SYNC_MS) == 0)) {

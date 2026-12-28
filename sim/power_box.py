@@ -5,6 +5,8 @@
     arm.box.again()                     # both, one after the other, and the joints have woken
     arm.box.cuts = arm.box.LATEST       # the other end of what the relay may take
     arm.box.stuck["leader", 0] = True   # what the control board's leader, or its "watch", reads of a contact, whatever that does: True is "go". 2 is the signal "48 V is there"
+    arm.box.feeds                       # whether the hot tool has its 24 V along its tube: the relay is closed, the control board's watch holds their contact shut, and
+    arm.box.tube_in = False             # their plug at the mast is in
     arm.box.runs_on = True              # the wires that switch the 48 V supply touch: it runs whatever the relay says. The contactor cuts the arm's 48 V all the same
 
 The relay's two quick contacts go to both processors of the control board. The safety line and the 48 V follow later, whatever any program does. How the circuit does
@@ -30,6 +32,7 @@ class PowerBox:
 
     def __init__(self, arm):
         self.arm, self.on, self.quick, self.cuts, self.stuck, self.volts, self._goes = arm, False, QUICK, self.EARLIEST, {}, 0.0, 0
+        self.contact, self.tube_in = False, True
         self.runs_on, self._supply = False, (False, -FALLS, False)              # told to run or not, since when, and whether its 48 V were there at that moment
 
     def reads(self, who):
@@ -40,6 +43,10 @@ class PowerBox:
         """What the supply says of its 48 V."""
         told, since, was = self._supply
         return self.runs_on or was and self.arm.clock.now - since < FALLS or told and (was or self.arm.clock.now - since >= COMES)
+
+    @property
+    def feeds(self):
+        return self.contact and self.on and self.tube_in
 
     def _in(self, seconds, then):
         """Unless something else is done with the box before."""

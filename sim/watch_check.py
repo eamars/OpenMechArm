@@ -20,6 +20,7 @@ from can_bus import Frame
 from eyou_joint import BITES
 import traced
 from control_board import Board, Swing, build
+import own_boards
 from workers import side_by_side
 
 ON = 0x0F
@@ -317,7 +318,73 @@ def calm():
     return out
 
 
-CHECKS = (calm, two_sides, broken_gates, broken_watch, wrong_when_switched_on, wrong_along_the_path)
+def the_clamp():
+    """The board at the arm's foot that burns off what the joints send back when the power box's module is dead. Nobody would notice that it is dead as well: so it is tried before each start."""
+    out = []
+
+    def say(good, line):
+        out.append((good, line))
+
+    def fresh():
+        arm = Arm(start=HOME)
+        board = Board(arm)
+        arm.power(48.0)
+        arm.clock.run(2.2)
+        assert board.set_up(), board.why
+        return arm, board, board.own.clamp
+    arm, board, clamp = fresh()
+    began = arm.clock.now
+    first = board.switch_on() and clamp.pushes == 1
+    took = arm.clock.now - began
+    board.follow(swing)
+    arm.clock.run(1.0)
+    clamp.how = "dead"
+    arm.clock.run(1.0)
+    goes = board.state == "on" and board.tell().moves
+    board.stop()
+    until(arm, lambda: board.state == "stopped")
+    again = board.set_up() and not board.switch_on() and clamp.pushes == 2 and board.state == "ready"
+    say(first and goes, f"it is tried once before the drives go on, which takes {took:.1f} s in all. It dies while the arm moves, and the arm goes on")
+    say(again and "did not answer its trial" in board.why, f"the next start: the drives stay off; {board.why}")
+    clamp.how = "well"
+    arm.clock.run(0.3)
+    say(board.switch_on() and board.state == "on" and not board.why, "its fuse is changed: the arm switches on")
+    arm, board, clamp = fresh()
+    clamp.how = "stuck on"
+    off = not board.switch_on() and board.state == "ready"
+    words = board.why
+    arm.clock.run(clamp.FUSE)
+    later = not board.switch_on()
+    say(off and "stuck on" in words and later and "did not answer" in board.why, f"it does not let go any more: {words}. Its fuse has opened a moment later, and then it does not answer")
+    for earlier in (0, 1):
+        arm, board, clamp = fresh()
+        if earlier:
+            assert board.switch_on(), board.why
+            board.stop()
+            until(arm, lambda: board.state == "stopped")
+            assert board.set_up(), board.why
+        board.link.leader.ask("switch on")
+        arm.clock.run(1.0)
+        say(not any(m.how == "driven" for m in arm.motors) and "before the clamp" in board.why and clamp.pushes == earlier, f"a leader that switches on without that{', though it was tried at the start before' * earlier}: {board.why}")
+    arm, board, clamp = fresh()
+    board.own.all[0].alive = False
+    arm.clock.run(1.0)
+    say(board.switch_on() and "could not be tried" in board.link.look_at, f"the T board at the base is dead: the arm goes without it as without any other, and a person is told; {board.link.look_at}")
+    arm, board, clamp = fresh()
+    board.own.mount.put_on("gripper", ring=False)
+    arm.clock.run(0.2)
+    board.own.mount.ring = True
+    arm.clock.run(0.2)
+    was, own_boards.TOOL = own_boards.TOOL, 2.6
+    good = board.ask("tool power", [1]) and until(arm, lambda: board.link.tool["state"] == "on", 3.0) < 3.0
+    arm.clock.run(0.5)
+    amps, good = board.link.boards["T board at J1"]["amps"] / 100, board.switch_on() and good
+    own_boards.TOOL = was
+    say(good and amps > 3.0, f"a tool takes all it may meanwhile, {amps:.1f} A at the base: that is not taken for a clamp that is stuck on{'' if good else '; ' + board.why}")
+    return out
+
+
+CHECKS = (the_clamp, calm, two_sides, broken_gates, broken_watch, wrong_when_switched_on, wrong_along_the_path)
 
 
 def main() -> int:

@@ -1,14 +1,16 @@
-// What is at the tool mount, whether it is the tool the computer plans for, and its 24 V.
+// What is at the tool mount, whether it is the tool the computer plans for, and its supply.
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "own.h"
 #include "said.h"
 
 typedef struct {
     tool_t state;
     uint8_t kind, told;                         // by its resistor; the one the computer plans for. 0 = none
     bool touches;                               // it is a probe, and touches something
+    power_t power;                              // its supply: of the 48 V at the mount the forearm board says it; one that is fed along its tube has it when its own board speaks
 } tool_is_t;
 
 extern tool_is_t tool;

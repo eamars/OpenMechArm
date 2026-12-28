@@ -88,8 +88,10 @@ class Watch:
         self.board, self.firmware, self.alive, self.broken = board, watch_firmware(), True, set()
         self.high, self.changed, self.began, self.open, self.leader_says = False, -1.0, -1.0, False, False
         self.runs, self.clock, self.wire = 1.0, 0.0, bytearray()                       # runs: how fast its clock goes; clock: s it has had power
+        self.trial = False                                                             # the pin that tries the clamp
+        self.fed, self.feeds_at, self.feeds_from = False, -1.0, -1.0                   # the pin of the hot tool's contact, when it changed last, and since when it does
         self.joined, self.test, self.swing, self.hum, self.point = None, False, 0.0, 0.0, 0.0      # hum: V of the mains at the point
-        self._keep = YES(self._pin), OPEN(self._reads), SAY(board._watch_says), YES(self._swings), YES(self._joins), POINT(self._point), GO(board.arm.box.reads("watch"))
+        self._keep = YES(self._pin), OPEN(self._reads), SAY(board._watch_says), YES(self._swings), YES(self._joins), POINT(self._point), GO(board.arm.box.reads("watch")), YES(self._contact), YES(self._tries)
         self.firmware.pc_watch(*self._keep)
         self.firmware.watch_start()
         for k, line in enumerate(board.lines):
@@ -108,6 +110,18 @@ class Watch:
             if now - self.changed > SHUTS:
                 self.began = now
             self.high, self.changed = high, now
+
+    def _contact(self, high):
+        if high != self.fed:
+            now = self.board.arm.clock.now
+            if now - self.feeds_at > SHUTS:
+                self.feeds_from = now
+            self.fed, self.feeds_at = high, now
+
+    def _tries(self, high):
+        if high and not self.trial and self.board.own:
+            self.board.own.clamp.push()
+        self.trial = high
 
     def _reads(self):
         return self.open or "watch's no" in self.broken
@@ -143,10 +157,11 @@ class Watch:
             self.firmware.watch_told(came, len(came))
         self._goes_on(ROUND)
         self.open = now - self.changed < SHUTS and now - self.began >= OPENS and "never opens" not in self.broken
+        self.board.arm.box.contact = now - self.feeds_at < SHUTS and now - self.feeds_from >= OPENS or "contact" in self.broken or ("contact at high" if self.fed else "contact at low") in self.broken
         self.gates()
 
     def gates(self):
-        """broken: "watch's no" or "leader's no" = that one is not heard any more; a line's name = the gate there lets everything through; "never opens"."""
+        """broken: "watch's no" or "leader's no" = that one is not heard any more; a line's name = the gate there lets everything through; "never opens"; "contact" = that of the hot tool stays shut, "contact at high" or "at low" = as long as its pin is there."""
         both = (self.leader_says or "leader's no" in self.broken) and self._reads()
         for name, port in zip(self.board.names, self.board.ports):
             shut = not (both or name in self.broken)
@@ -173,7 +188,7 @@ class Swing:
 
 class Board:
     def __init__(self, arm, watched=True, boards=True, tool=None):
-        self.arm, self.firmware, self.text, self.wrong, self.watch = arm, firmware(), buses.load(), None, None
+        self.arm, self.firmware, self.text, self.wrong, self.watch, self.own = arm, firmware(), buses.load(), None, None, None
         self.period, self.keep = self.text["cycle"]["period"] / 1000, self.text["path"]["keep"] / 1000
         self.names = build.describe.line_names()                # in the order in which the firmware counts them
         self.lines = [arm.lines.get(name) or Line(arm.clock, name) for name in self.names]

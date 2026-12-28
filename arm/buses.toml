@@ -379,16 +379,23 @@ tried = 40000               # ms from the start of a trial, and the leader gives
 good_after = 10000          # ms a board has to have been there without a break for that, with the arm on its brakes: while the chip writes it down, the board does nothing else for up to 0.85 s
 again = 1000                # ms until it is told again when it has not said yes
 
-[amps]                      # what one of our boards measures of the 48 V: all that flows in by its "in" lug, or by "+ trunk" at the forearm board. It feeds the joints and boards beyond, and itself.
-#                             What one joint takes is the difference between two boards. On a T board whose "in" lug has another wire than the one that brings the 48 V only that wire's current is
-#                             measured, backwards: it falls as the drives go on. At the forearm board no other wire fits "+ trunk", so there it may only be empty, and nothing is measured. The computer
-#                             looks for both (Software/link.py; Hardware/boards/t-board/README.md, "What the firmware has to keep"; .../forearm-board/README.md, "The 48 V on a wrong lug")
+[amps]                      # what one of our boards measures of the 48 V: all that flows in by its plug "48 V in". It feeds the joints and boards beyond, and itself.
+#                             What one joint takes is the difference between two boards. The plugs for 48 V fit each other: on a board that gets them by another one only what hangs on "48 V in" is
+#                             measured, backwards: it falls as the drives go on. The computer looks for that (Software/link.py; Hardware/boards/t-board/README.md and .../forearm-board/README.md,
+#                             "What the firmware has to keep")
 more = 0.05                 # A more that a joint takes with its drive on, 2.5 W: a guess, and at the least. The first joint on the bench shows it. Half of it for each joint behind a board is the limit
 settles = 200               # ms from when the drives are off, or on and the arm stands, until the amps count;
 mean = 300                  # ms, and over so long
+[clamp]                     # the board at the arm's foot that burns off what the joints send back, should the braking module in the power box fail. The control board's watch tries it each time before the drives go
+#                             on: it makes one push of current, and the T board there says how long that was (Hardware/boards/clamp/README.md)
+board = "T board at J1"
+amps = 3.0                  # A more than in the last mean over 64 ms: the push brings 6.4 to 7.6. What waits on its brakes and a tool that works may take as much themselves, so they do not count
+lasts = [3, 20]             # ms: a shorter one, or none, and the clamp is dead; a longer one, and it is stuck on. The mean has followed that one after 34 ms at the least
+pulse = 50                  # ms the watch holds its pin up,
+judged = 350                # ms until it is known. The pin has then been down for 300, which the clamp needs between two trials
 [amps.flat]                 # what a person is told when they do not rise, by the kind of board
-"T board" = "The amps of {boards} did not rise as the drives went on. That harms nothing, and the arm may go on. When the 48 V are off, look: is the wire that brings them there on the + with \"in\" beside it? If it is, the part that measures the amps is broken"
-"forearm board" = "The amps of {boards} did not rise as the drives went on. That harms nothing by itself. When the 48 V are off, look: is the trunk's wire on \"+ trunk\", and is no screw on that board empty? If so, the part that measures the amps is broken. Whether the wrist's and the converter's wires lie right on it, the arm cannot tell"
+"T board" = "The amps of {boards} did not rise as the drives went on. That harms nothing, and the arm may go on. When the 48 V are off, look: is the plug that brings them there in \"48 V in\"? If it is, the part that measures the amps is broken"
+"forearm board" = "The amps of {boards} did not rise as the drives went on. That harms nothing, and the arm may go on. When the 48 V are off, look: is the trunk's plug in \"48 V in\" there, and not on a joint's? If it is, the part that measures the amps is broken"
 
 [[board]]                   # in the order in which the 48 V come to them. ohms = the resistor in its plug, by which it knows where it sits; shape = its place in arm/bought.toml
 name = "T board at J1"
@@ -426,66 +433,81 @@ passes = 4                  # frames of the tool's between two syncs, at most: a
 
 [present]                   # the wire "tool present", V as the forearm board reads it: Hardware/boards/forearm-board/README.md
 metal = 0.45                # less: the wire touches the arm's metal
-open = 3.0                  # more: the ring is not shut, or there is no tool
-none = 3.16                 # more than this: no tool, or the wire is broken. With a tool whose ring is not shut it reads 3.02 to 3.04. Only for the words: neither gets any 24 V
+open = 2.725                # more: the ring is not shut, or there is no tool
+none = 3.015                # more than this: no tool, or the wire is broken. With a tool whose ring is not shut it reads 2.75 to 3.01. Only for the words: neither gets any 48 V
 says = ["none", "loose", "metal", "shut", "touches", "doubt", "worn"]      # what the forearm board makes of it. touches = shut, and it is a probe that touches something.
 #                             doubt = a tool came or went and the ring was not seen to be open, which no tool can: its switch is stuck shut, or the wire is broken. It ends when
 #                             the ring is seen open, which neither of the two can feign. worn = the probe that was known reads neither at rest nor touching: its contact lies in
 #                             this wire, and with some kOhm in it the wire would read another tool. A probe stays the probe until its ring is seen open
-opened = 20                 # ms it has to read "the ring is not shut" until that counts as seen. As a tool goes, the reading creeps through there within 8; a quick hand takes over 100
+opened = 60                 # ms it has to read "the ring is not shut" until that counts as seen. As a tool goes, the reading creeps through there within 15; a quick hand takes over 100
 shuts = [1.2, 3.1]          # degrees before the lock ring is locked: between these the switch under it has to change, as the arm reads it at every tool it takes. That says whether it was set right
 settles = 5                 # ms it has to read the same
 known = 50                  # ms it has to read the same tool until that counts: as a tool comes on or goes, the reading creeps past the ranges of others
-opens = 1.0                 # V: a probe that was known at rest touches something from the first reading above this. The range in its `touches` comes only 18 to 34 ms after the
-#                             contact has opened, this one after 3 to 5. What it was, a touch, the ring or metal, shows after `known`
-filter = 10.0               # what the simulator needs of the circuit: ms by which the converter's input is held back;
-supply = 3.3                # V, up to it on the board, ohms; what lies across the switch under the lock ring; and between which the circuit lets the 24 V on, ohms
-over = 9400
+opens = 1.0                 # V: a probe that was known at rest touches something from the first reading above this. The range in its `touches` comes only some 30 ms after the
+#                             contact has opened, this one after 1.3 to 3.1. What it was, a touch, the ring or metal, shows after `known`
+filter = 10.0               # of the circuit, for the simulator and for how late a shut ring is known (`knows_after` in buses.py): ms by which the reading is held back;
+supply = 3.1                # V as it reads the 10 V that feed the wire, up to them on the board, ohms; what lies across the switch under the lock ring; and between which the circuit lets the 48 V on, ohms
+over = 9600
 ring = 100000
-window = [1500, 32000]
+window = [1560, 32100]
 
-[tool_power]                # the tool's 24 V, by the same page. The circuit remembers "on" and "off"; it forgets "on" when the ring opens
-says = ["off", "coming", "on", "failed", "unsafe"]      # failed: asked for, and they did not come, or went though the ring is shut: a short, or a fuse. unsafe: the circuit
-#                             took an "on" with no tool there, so its own guard is broken. No tool gets them any more until the board has started anew
-unsafe = "no tool gets its 24 V: the part of the forearm board that has to keep them off when no tool is on is broken"
-there = 20.0                # V: from here on the tool has them
+[tool_power]                # the 48 V at the tool mount, by the same page. The circuit remembers "on" and "off"; it forgets "on" when the ring opens
+says = ["off", "coming", "on", "failed", "unsafe"]      # failed: asked for, and they did not come, or went though the ring is shut: a short, or a fuse. unsafe: something that has
+#                             to keep them off open contacts does not: the circuit took an "on" with no tool there, its first switch lets them through, or the tool is not emptied
+#                             after an "off". No tool gets them any more until the board has started anew
+unsafe = "no tool gets its 48 V: a part of the forearm board that has to keep them off the open contacts is broken. The board has to be changed"
+there = 30.0                # V: from here on the tool has them
+empty = 5.0                 # V: under this there are none, at the tool and between the two switches,
+emptied = 300               # ms after an "off" at the latest
+most = 54.0                 # V on the line: with more they are not asked for, as somewhere a joint is braking hard
 steady = 50                 # ms the wire has to have read the same tool before they are asked for
 gone = 10                   # ms in a row without them until they count as gone. One low reading is no failure: a heater switches up to ten times a second, and a reading can be wrong. The switch lets go of a short by itself
-comes = 1000                # ms until they have to be there: the converter begins only then, and takes up to 600
-off_for = 1500              # ms from their going until they may be asked for again: the switch forgets a short no sooner
-tried = 60000               # ms between two tries whether the circuit refuses them with no tool on; and once whenever a tool has gone. Each takes 1 ms, and the converter needs 120 to start
+comes = 1000                # ms until they have to be there: the switch begins only then, and takes up to 350
+off_for = 700               # ms from their going until they may be asked for again: the switch forgets a short no sooner
+tried = 60000               # ms between two tries whether the circuit refuses them with no tool on; and once whenever a tool has gone. Each takes 1 ms, and the second switch waits 70 at the least before it begins
 
-[[tool]]                    # speaks = it has a board of its own, and says who it is. Only such a tool gets the 24 V
+[tube_power]                # the hot tool's 24 V, along its filament tube. The power box has a contact for them, and the control board's watch holds it shut
+heard = 3000                # ms: only while the leader has asked for them within this time, which it does once a second, and the forearm board has said within it that this tool is on with its ring shut
+rests = 500                 # ms: before they are given, the watch's pin stands still this long at high and as long at low, with the tool on and its ring shut. A contact that has stuck shows only then,
+silent = 300                # ms into each of the two at the latest the tool has to have fallen silent
+stuck = "the {tool} has its 24 V though nobody gives them: their contact in the power box, or what drives it on the control board, has stuck. It is not heated. Pull its plug at the mast. The control board has to be changed"
+failed = "the {tool} does not answer. It has its 24 V along its tube. Look whether the plug at the mast is in, and in the power box whether that supply runs and its fuse is whole"
+comes = 4000                # ms until the tool has to have said something: the gates may just be tried anew, then the contact is, and the tool's own start takes less than one of them
+
+[[tool]]                    # fed = where its supply comes from: the 48 V of the "mount", or its 24 V along the "tube"; or it needs "none". Only a tool that has one has a board of its own, which says who it is
 name = "hotend"
 kind = 16
-ohms = 10000                # what every tool reads whose solder bridge was forgotten: this one says on its line who it is, so there it shows
-reads = [1.65, 1.91]        # V, with all tolerances and what gets lost in the tool's return wire at full load
-speaks = true
-cool = 50.0                 # °C: with a nozzle hotter than this it is not taken off, as its fan stops with its 24 V (docs/electrics.md)
+ohms = 47000                # what every tool reads whose solder bridge was forgotten. The circuit gives such a one no 48 V, and this one needs none
+reads = [2.49, 2.70]        # V, with all tolerances and what gets lost in the tool's return wire at full load
+fed = "tube"
+cool = 50.0                 # °C: with a nozzle hotter than this it is not taken off, as its fan stops with its supply (docs/electrics.md)
 [[tool]]
 name = "gripper"
 kind = 17
 ohms = 4700
-reads = [1.06, 1.37]
-speaks = true
+reads = [0.97, 1.19]
+fed = "mount"
 [[tool]]
 name = "touch probe"
 kind = 18
 ohms = 2200
-reads = [0.60, 0.94]
-speaks = false
-touch_ohms = 10000          # its contact stands where others have a solder bridge, shut at rest. It opens when the probe touches something: then the wire sees this, V in `touches`
-touches = [1.65, 1.91]
+reads = [0.55, 0.85]         # with a clean contact 0.74 at the most. Up to 0.85 it may age: halfway to the next tool (Hardware/boards/pad-board/README.md)
+fed = "none"
+ages = 0.75                 # V: a clean contact never reads as much. The arm works with it, and says that it wants cleaning
+ages_words = "the {tool}'s contact ages, and wants cleaning. The arm still works with it"
+touch_ohms = 47000          # its contact stands where others have a solder bridge, shut at rest. It opens when the probe touches something: then the wire sees this, V in `touches`
+touches = [2.49, 2.70]
 
 [gripper_motor]             # Damiao DM-J4310-2EC, driver V1.2, on the tool's line beside the gripper's board; its manual, V1.4, says all that stands here of it. No program drives it yet.
 #                             What limits its current is the jaws' printed teeth, long before the forearm board's switch: they are drawn for 50 N on each jaw (docs/mechanics.md), and
 #                             the motor as delivered would press with some 280. A = N x 2 jaws x 18 mm of pinion / 0.71 N·m an ampere (its rated torque and current)
 mode = 4                    # register 0x0A, "force-position hybrid": every command brings the most speed and the most current with it, so none can be sent without a limit
-amps = 2.5                  # A in its phases, the most a command may allow: 50 N. The 24 V then give it 2 A at the most, where the switch holds 9.6
+amps = 2.5                  # A in its phases, the most a command may allow: 50 N. The gripper's own 24 V then give it 2 A at the most
 trips = 3.9                 # A, register 0x03: 78 N, where the teeth are at the 5 MPa allowed. Delivered with 80 % of all it can. By one page of the manual the motor holds itself under this,
 #                             by another it lets go: then the springs hold what the gripper has. Either serves. Written each time before it is enabled, and read back
+over_volts = 32.0           # V where its own switch-off for too many has to stay. In a quick closing its 24 V come to 28.7 for moments, which harms nothing (Hardware/boards/gripper-supply/README.md)
 share_of = 0x3B             # both go to the motor as shares of the largest current it says it can, which is read here first. By the manual 20 A
-closes = 43.0               # mm/s a jaw at the most, 2.4 rad/s: closing quicker it feeds the 24 V, and the forearm board switches the tool off (Hardware/boards/gripper-board/README.md)
+closes = 43.0               # mm/s a jaw at the most, 2.4 rad/s: closing quicker it feeds the gripper's 24 V (Hardware/boards/gripper-board/README.md)
 
 [[own_telegram]]            # every = syncs between two; the leader's go to all boards at once. by = the only one that says it
 name = "motion"
@@ -503,11 +525,17 @@ pdo = "Tx3"
 every = 50
 fields = [["warm", "i16", 2], ["volts", "u16"], ["amps", "i16"]]
 [[own_telegram]]
-name = "at the tool"        # when something of it changes, and ten times a second. present = one of [present], power = one of [tool_power]; reads = the wire, mV; V / 100 and A / 100 of the tool's 24 V
+name = "at the tool"        # when something of it changes, and ten times a second. present = one of [present], power = one of [tool_power]; reads = the wire, mV; V / 100 and A / 100 of the 48 V at the mount
 by = "forearm board"
 pdo = "Tx4"
 every = 50
 fields = [["present", "u8"], ["power", "u8"], ["reads", "u16"], ["volts", "u16"], ["amps", "i16"]]
+[[own_telegram]]
+name = "peak"               # A / 100: the highest one reading since the last of these; and for how many ms on end it was [clamp] amps above the mean, 255 at the most
+by = "T board at J1"
+pdo = "Tx4"
+every = 50
+fields = [["most", "i16"], ["lasted", "u8"]]
 [[own_telegram]]
 name = "heat"               # °C / 10, or `no_value`: what a tool with a `cool` below heats, as its own sensor says. "senses" has only the board's own warmth
 by = "tool"
@@ -521,8 +549,8 @@ pdo = "Rx1"
 every = 500
 fields = [["look", "u8"], ["every", "u8"], ["next", "u8"], ["phase", "u8"]]
 [[own_telegram]]
-name = "tool power"         # when it changes, and once a second. The forearm board gives the 24 V only while a tool is there and its ring is shut, which its circuit sees to by
-#                             itself; once that was not so, it wants to hear a 0 before it takes a 1 again. While it starts anew the circuit keeps the 24 V as they are
+name = "tool power"         # when it changes, and once a second. The forearm board gives the 48 V only while a tool that lives on them is there and its ring is shut, which its circuit sees to by
+#                             itself; once that was not so, it wants to hear a 0 before it takes a 1 again. While it starts anew the circuit keeps the 48 V as they are. The watch hears it as well: [tube_power]
 pdo = "Rx2"
 every = 500
 fields = [["on", "u8"]]
@@ -633,11 +661,11 @@ fields = [["joint", "u8"], ["zero", "u8"], ["number", "u32"], ["raw", "i32"], ["
 name = "watch"              # the watch to computer, on a wire of its own. It takes "ask" and "points" as the board does
 kind = 5
 fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["asked", "u32"], ["answer", "u8"], ["path", "u32"], ["holds", "u8"], ["next", "i32"],
-          ["sides", "u8"], ["box", "u8"]]
+          ["sides", "u8"], ["box", "u8"], ["contact", "u8"], ["clamp", "u8"]]
 # mark     says that both were made from the same arm/: the board does nothing for a computer with another one
 # value    of "tool": where its tip is, seen from the tool face, in thousandths of a millimetre, and its kind, 0 = no tool. From then on only paths for this tool are
-#          taken, and only while it is on the arm and its ring is shut. One that speaks has to have said itself who it is since it came on, so it needs its 24 V once: a worn
-#          contact in the probe makes it read like another tool. At a holder the wire is enough. Of "tool power": 1 = the tool gets its 24 V. Of "gates", for the leader: 1 = it says yes to its gates, 0 = no.
+#          taken, and only while it is on the arm and its ring is shut. One that speaks has to have said itself who it is since it came on, so it needs its supply once: a worn
+#          contact in the probe makes it read like another tool. At a holder the wire is enough. Of "tool power": 1 = the tool gets its supply. Of "gates", for the leader: 1 = it says yes to its gates, 0 = no.
 #          For the watch: how its pin tries them: 0 = stays low, 1 = stays high, 2 = changes, 3 = changes while the leader says no. It answers when it has seen what comes
 #          of it, and takes "set up" only after all four came out right. When it does not know the two sides to be apart, it finds that out first.
 #          Of "pictures": how many beats of [own] between two, 0 = none. Of "lock torque": 1 = J6 gets what the lock ring needs, for [push] lock_for at most and only
@@ -660,6 +688,7 @@ fields = [["mark", "u32"], ["state", "u8"], ["no", "u8"], ["joint", "i8"], ["ask
 #          its mark and its pin may lie beyond them. Until the next "set up", or until it takes its zero. The control board knows such a joint by itself
 # zero     whether the joint stands where it says, as far as anything can tell
 # number   made of its own four ([own_data]), 0 = it has not told them. raw = its raw count less its angle, within one turn. turned = by how much it stood elsewhere when it woke, 0 = it did not
+# contact  the watch's word for the hot tool's 24 V: a word of says["contact"]
 # dead     one bit for each of the control board's lines on which nothing gets through
 
 [says]                      # what the numbers in the messages stand for, counted from 0
@@ -674,13 +703,13 @@ state = [
     "stopped",              # nothing moves until the joints are set up again, on purpose
 ]
 why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool", "limit", "zero", "past its travel", "zero not taken", "power box"]
-ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder", "zero", "doubt", "program", "ours", "no limits"]
+ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder", "zero", "doubt", "program", "ours", "no limits", "clamp"]
 asked = ["done", "not now", "other arm", "unknown", "in doubt"]
 path = ["taken", "full", "past a limit", "too fast", "not now", "untested", "other tool", "touched", "touches already", "not at a holder"]
 until = ["nothing", "ring", "probe", "tool"]    # what a path ends at
 watch = ["shut", "trying", "yes"]       # the watch: its pin rests; the gates are being tried; its pin changes, and the gates are open
 no = ["nothing", "restarted", "asked", "off the path", "past a limit", "elsewhere", "left behind", "silent", "fault", "unwatched", "changed", "gates open", "gates shut",
-      "not heard", "joined", "knock", "too strong", "in doubt", "new zero"]
+      "not heard", "joined", "knock", "too strong", "in doubt", "new zero", "clamp"]
 program = [                 # a new program for one of our boards
     "none",
     "begins",               # the board is asked whether it takes it
@@ -702,9 +731,9 @@ tool = [                    # at the tool mount
     "doubt",                # a tool came or went, and its ring was not seen open
     "stranger",             # a resistor that none of our tools has
     "worn",                 # a probe whose contact is bad
-    "off",                  # one of ours, firmly on, without its 24 V
+    "off",                  # one of ours, firmly on, without its supply
     "coming",               # it has been given them, and they are on their way
-    "silent",               # it has its 24 V, and has not said yet who it is, or does not answer any more
+    "silent",               # it has its supply, and has not said yet who it is, or does not answer any more
     "other",                # it says it is another than its resistor says, or its firmware was made from another arm/buses.toml
     "on",
 ]
@@ -721,6 +750,8 @@ zero = [                    # does the joint stand where it says
     "set anew",             # the same joint with another zero. Stays the same way
     "new board",            # this control board has never seen its pin. A person can say that it is the joint that the computer knows, or its pin has to be in
 ]
+contact = ["off", "on", "stuck"]        # the watch, of the hot tool's 24 V. stuck: the tool speaks though their contact ought to be open
+clamp = ["not tried", "being tried", "good", "dead", "stuck on", "nobody to tell"]   # the watch, of the clamp at the arm's foot. nobody to tell: the T board there does not speak, and the arm goes without it as without any other
 box = ["stop", "not seen", "still on", "no 48 V", "go"]     # what the power box says, to each of the two processors; the third and the fourth only the leader can tell
 sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: control side and arm. Once they were not apart, only a person who sets the arm up has it tried again
 
@@ -785,6 +816,7 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 
 [no]                        # why the watch has shut the gates, for a person
 "nothing" = ""
+"clamp" = "{joint} was to be switched on before the clamp at the arm's foot had been tried"
 "restarted" = "it has just started"
 "asked" = "the arm was asked to stop, and did not"
 "off the path" = "a joint on {line} was sent somewhere that is not on the path"
@@ -817,6 +849,14 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "new board" = "The zero of {joint} is in doubt: this control board has never seen its zero pin. No job runs until that has shown where zero is, or, when this computer knows the joint, until a person has said that nobody has set that zero with the maker's program since. To move the arm there, take its tool off, then switch it on weak"
 "not shown" = "The zero of {joint} is in doubt: its zero pin has not shown yet where it is, or was cut short while it did, or somebody has asked for it. No job runs until it has. To move the arm there, take its tool off, then switch it on weak"
 "elsewhere" = "The zero of {joint} is in doubt: it does not stand where it stood when the power went. It may be another joint, or not have our zero any more, or it was turned without power. No job runs until its zero pin has shown where zero is. To move the arm there, take its tool off, then switch it on weak"
+
+[at_clamp]                  # what a person has to know of the clamp at the arm's foot
+"not tried" = ""
+"being tried" = ""
+"good" = ""
+"dead" = "the clamp at the arm's foot did not answer its trial: nothing there would hold the 48 V down if the braking module in the power box failed. The arm does not switch on. With the 48 V off, look: is the clamp's fuse whole, and are its plugs in? And is the plug that brings the 48 V to the T board at J1 in \"48 V in\"?"
+"stuck on" = "the clamp at the arm's foot did not let go after its trial. It is stuck on, and its fuse opens by itself. The arm does not switch on before the clamp has been changed"
+"nobody to tell" = "the clamp at the arm's foot could not be tried, as the T board at J1 does not answer"
 
 [sides]                     # what a person has to know of the two sides
 "being tried" = "still finding out whether the computer's side is joined to the metal of the arm, 15 seconds at most"

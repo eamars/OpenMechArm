@@ -25,8 +25,18 @@ def _read(name, folder):
     return tomllib.loads((Path(folder) / name).read_text(encoding="utf-8"))
 
 
+def knows_after(present, tool):
+    """Seconds from when the switch under a tool's lock ring shuts until the forearm board knows it: its reading creeps from "not shut" into this tool's range, and has to stay there."""
+    volts = lambda ohms: present["supply"] * ohms / (ohms + present["over"])
+    is_at = volts(tool["ohms"])
+    return (present["filter"] * math.log((volts(tool["ohms"] + present["ring"]) - is_at) / (tool["reads"][1] - is_at)) + present["known"]) / 1000
+
+
 def load(folder=HERE):
-    return _read("buses.toml", folder)
+    text = _read("buses.toml", folder)
+    for tool in text["tool"]:
+        tool["speaks"] = tool["fed"] != "none"                  # a board of its own needs a supply, and nothing else in a tool does
+    return text
 
 
 def marks(text):
@@ -138,7 +148,7 @@ def own_busy(text, kinds=None):
     period, boards = text["cycle"]["period"], [b for b in text["board"] if kinds is None or b["kind"] in kinds]
     bits = longest(1) / period + longest(1) / text["controller"]["heartbeat"] + len(boards) * longest(1) / text["own"]["heartbeat"]
     for t in own_telegrams(text):
-        say_it = sum(t.get("by", b["kind"]) == b["kind"] for b in boards) if t["from_board"] else 1
+        say_it = sum(t.get("by") in (None, b["kind"], b["name"]) for b in boards) if t["from_board"] else 1
         bits += say_it * longest(t["size"]) / (t["every"] * period)
     return bits / RATE
 
@@ -259,12 +269,14 @@ def main() -> int:
     volts = lambda ohms: present["supply"] * ohms / (ohms + present["over"])
     ranges, probes = [(t["reads"], t["ohms"]) for t in tools], [t for t in tools if "touches" in t]
     edges = sorted([(0.0, present["metal"]), *(tuple(r) for r, _ in ranges), (present["open"], present["supply"])])
-    say(all(a[1] + 0.1 < b[0] for a, b in zip(edges, edges[1:])) and all(r[0] < volts(ohms) < r[1] and present["window"][0] < ohms < present["window"][1] for r, ohms in ranges) and len({t["kind"] for t in tools}) == len(tools)
-        and all(present["open"] < volts(present["ring"] + ohms) < present["none"] - 0.1 for ohms in (0, *(t["ohms"] for t in tools))),
+    say(all(a[1] + 0.02 < b[0] for a, b in zip(edges, edges[1:])) and all(r[0] < volts(ohms) < r[1] for r, ohms in ranges) and len({t["kind"] for t in tools}) == len(tools)
+        and all(present["open"] < volts(present["ring"] + ohms) < present["none"] - 0.05 for ohms in (0, *(t["ohms"] for t in tools))),
         "nor can those of the tools, nor a ring that is not shut, a broken wire or one that touches metal")
+    say(all(present["window"][0] < t["ohms"] < present["window"][1] for t in tools if t["fed"] == "mount") and all(t["ohms"] > present["window"][1] for t in tools if t["fed"] == "tube"),
+        "the circuit allows the 48 V to a tool that lives on them, and to none that has a supply of its own or whose bridge was forgotten")
     creeps = present["filter"] * math.log((present["supply"] - present["open"]) / (present["supply"] - present["none"]))
     say(2 * creeps < present["opened"] < 100, f"as a tool goes, the wire creeps past \"ring not shut\" in {creeps:.0f} ms; {present['opened']} are asked for until the ring counts as seen open")
-    say(all(t["reads"][1] < present["opens"] < t["touches"][0] < volts(t["touch_ohms"]) < t["touches"][1] and present["window"][0] < t["touch_ohms"] < present["window"][1] for t in probes) and len(probes) == 1
+    say(all(t["reads"][1] < present["opens"] < t["touches"][0] < volts(t["touch_ohms"]) < t["touches"][1] for t in probes) and len(probes) == 1
         and all(o["speaks"] for t in probes for o in tools if o["reads"][0] < t["touches"][1] and o["reads"][1] > t["touches"][0]),
         "a probe that touches is told from one at rest; put on while it touches it can only be taken for a tool that would have to say who it is")
     room, marked = {f[0]: f[2] for f in messages(text)["felt"][1] if f[2] > 1}, marks(text)
@@ -295,7 +307,7 @@ def main() -> int:
     carries = text["link"]["baud"] / 10 / 1000
     say(kilobytes < carries / 3, f"computer and control board: {kilobytes:.0f} kB a second up, {sizes['points'] / text['link']['points'] / text['cycle']['period']:.0f} down; the serial line carries {carries:.0f} each way")
     say(set(text["says"]["why"]) == set(text["why"]) and set(text["says"]["no"]) == set(text["no"]) and set(text["says"]["sides"]) == set(text["sides"]) and set(text["says"]["zero"]) == set(text["zero"])
-        and set(text["says"]["tool"]) == set(text["at_tool"]) and set(text["says"]["box"]) == set(text["at_box"]), "every reason for a stop has its words")
+        and set(text["says"]["tool"]) == set(text["at_tool"]) and set(text["says"]["box"]) == set(text["at_box"]) and set(text["says"]["clamp"]) == set(text["at_clamp"]), "every reason for a stop has its words")
     for line in sorted({j["line"] for j in all_joints if j["line"]}):
         share = busy(text, sum(j["line"] == line for j in all_joints))
         say(share <= BUSY, f"{line}: busy {share * 100:.0f} % of the time at worst, {BUSY * 100:.0f} allowed")

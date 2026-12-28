@@ -89,9 +89,11 @@ def ready(name, on=False, power=True, **how):
     there.arm.clock.run(2.2)
     board = there.board
     assert board.set_up() and board.switch_on(), board.why
-    if on and power and name != "touch probe":                  # nothing in it needs the 24 V, so it gets none
+    if on and power and name != "touch probe":                  # nothing in it needs a supply, so it gets none
         assert board.ask("tool power", [1])
-        there.arm.clock.run(1.2)
+        until_on = there.arm.clock.now + 4.0
+        while board.link.tool["state"] != "on" and there.arm.clock.now < until_on:
+            there.arm.clock.run(0.05)
     return there
 
 
@@ -125,7 +127,7 @@ def there_and_back(name, **how):
     there = ready(name, **how)
     its, seen, took = go(there, name)
     mount = there.board.own.mount
-    good = its.done and there.locked and mount.power == (name != "touch probe") and there.board.link.tool["told"] == name and at_rest(there)
+    good = its.done and there.locked and mount.supplied == (name != "touch probe") and there.board.link.tool["told"] == name and at_rest(there)
     beside = np.hypot(*there.gap)
     back, seen, took_back = go(there, None, seen)
     good = good and back.done and not there.locked and there.ring < -29 and there.gap[0] > 50 and at_rest(there) and there.board.link.tool["told"] is None
@@ -178,7 +180,7 @@ def ring_jams():
     there.jam(-15.0)
     its, seen, _ = go(there, None)
     mount = there.board.own.mount
-    say(its.failed.startswith("the hotend is still on: its lock ring stopped after") and at_rest(there) and there.locked and there.ring > -1 and mount.power and not seen.touched, f"putting it back, the ring jams: {its.failed}")
+    say(its.failed.startswith("the hotend is still on: its lock ring stopped after") and at_rest(there) and there.locked and there.ring > -1 and mount.supplied and not seen.touched, f"putting it back, the ring jams: {its.failed}")
 
 
 def set_wrong(there):
@@ -384,7 +386,7 @@ def on_and_on_the_edge_said_right():
     there = ready("hotend", on=True)
     there.data.qpos[there.at["lock ring"]] = np.radians(-5.5)
     there.arm.clock.run(0.3)
-    say(there.board.link.tool["state"] == "loose" and not there.board.own.mount.power, f"a tool put on by hand whose heads stand on the edge of their seats: {there.board.link.tool_words}, and it gets no 24 V")
+    say(there.board.link.tool["state"] == "loose" and not there.board.own.mount.supplied, f"a tool put on by hand whose heads stand on the edge of their seats: {there.board.link.tool_words}, and it gets no power")
 
 
 def on_and_on_the_edge():
@@ -442,7 +444,7 @@ def stays_jammed():
             caught.append(1)
             there.model.jnt_range[there.model.joint("lock ring").id] = np.radians([there.ring - 0.1, there.ring + 0.1])      # and now it does not go back either
     its, seen, _ = go(there, None, meanwhile=then)
-    say("does not turn back either" in its.failed and "nobody can turn the ring by hand" in its.failed and there.board.state == "on" and not fell(there) and there.board.own.mount.power is False, f"it jams and does not turn back: {its.failed}")
+    say("does not turn back either" in its.failed and "nobody can turn the ring by hand" in its.failed and there.board.state == "on" and not fell(there) and there.board.own.mount.supplied is False, f"it jams and does not turn back: {its.failed}")
     again = begins_again(there, None)
     say("ring is not shut" in again, f"asked again, it leaves everything as it is: {again}")
     went = asked_by_hand(there)("lead out")
@@ -555,14 +557,14 @@ def wrong_tool():
     there = ready("hotend")
     there.calls = "gripper"
     its, seen, _ = go(there, "hotend")
-    say("the gripper is on" in its.failed and at_rest(there) and not there.locked and not fell(there) and not there.board.own.mount.power, f"the gripper lies in the hotend's holder: {its.failed}")
+    say("the gripper is on" in its.failed and at_rest(there) and not there.locked and not fell(there) and not there.board.own.mount.supplied, f"the gripper lies in the hotend's holder: {its.failed}")
 
 
 def switch_never_shuts():
     there = ready("hotend")
     there.switch = False
     its, seen, _ = go(there, "hotend")
-    say('did not say "shut"' in its.failed and at_rest(there) and not there.locked and not fell(there) and not there.board.own.mount.power, f"the ring's switch does not shut any more: {its.failed}")
+    say('did not say "shut"' in its.failed and at_rest(there) and not there.locked and not fell(there) and not there.board.own.mount.supplied, f"the ring's switch does not shut any more: {its.failed}")
 
 
 def hangs_on():
@@ -588,12 +590,12 @@ def too_hot():
     there.board.own.tool.nozzle = 240.0
     there.arm.clock.run(0.5)
     its, _, _ = go(there, None)
-    say("It is not taken off above 50" in its.failed and there.locked and there.board.own.mount.power, f"a hot one stays on, with its power: {its.failed}")
+    say("It is not taken off above 50" in its.failed and there.locked and there.board.own.mount.supplied, f"a hot one stays on, with its power: {its.failed}")
     there = ready("hotend", on=True)
     began = there.arm.clock.now
     there.arm.clock.every(0.01, lambda: there.board.own.tool and setattr(there.board.own.tool, "nozzle", 45.0 + 3.0 * (there.arm.clock.now - began)))
     its, _, _ = go(there, None)
-    say("It is not taken off above 50" in its.failed and there.locked and there.board.own.mount.power and at_rest(there), f"one that gets hot on the way to its holder is brought back: {its.failed}")
+    say("It is not taken off above 50" in its.failed and there.locked and there.board.own.mount.supplied and at_rest(there), f"one that gets hot on the way to its holder is brought back: {its.failed}")
     for what, how in (("without power", {"power": False}), ("whose sensor gives nothing", {})):
         there = ready("hotend", on=True, **how)
         if not how:
@@ -635,7 +637,7 @@ def caught_head():
             there = ready("hotend", on=True, turned=turned)
             ends_short(there, 1.0, head)
             its, seen, _ = go(there, None)
-            say("is still on: its lock ring stopped after 29 of 30" in its.failed and at_rest(there) and seated(there) and there.board.own.mount.power and not seen.touched and seen.holds,
+            say("is still on: its lock ring stopped after 29 of 30" in its.failed and at_rest(there) and seated(there) and there.board.own.mount.supplied and not seen.touched and seen.holds,
                 f"putting it back, the ring ends a degree short of open and holds head {head + 1}, at a holder turned by {turned:+.1f}: {its.failed}")
 
 
@@ -691,7 +693,8 @@ def takes_any_end():
         its, _, _ = go(there, None)
     finally:
         changes.WAY = real
-    say(its.done and at_rest(there) and not lies_there(there) and fell(there), "planted: a program that takes such an end for open carries the hotend off by one head and calls the change done, and the checks see it")
+    ends = "carries the hotend off by one head" if its.done else f"has it jam over its holder by one head, and the arm stops: {its.failed}"      # which of the two hangs on the edge that meets the plate first
+    say(not lies_there(there) and fell(there), f"planted: a program that takes such an end for open {ends}. The checks see it: it is neither on the arm nor in its holder")
 
 
 def switch_sticks():

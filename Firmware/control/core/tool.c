@@ -3,16 +3,20 @@
 #include <string.h>
 
 #include "boards.h"
+#include "control.h"
 #include "described.h"
 
 #define GIVES_UP 50                             // cycles, 0.1 s
+#define TUBE_COMES (TUBE_COMES_MS / PERIOD_MS)
 
 tool_is_t tool;
 
 static struct {
     bool heard;                                 // the forearm board has said how things are since it was last silent
-    bool wants;                                 // the tool is to have its 24 V
-    bool speaks;                                // it has a board of its own. Only such a tool gets them
+    uint8_t wanted;                             // the kind of tool that is to have its supply, 0 = none. Not the next one that somebody puts on while nobody sees it
+    fed_t fed;                                  // where it comes from. Only a tool that has one has a board of its own
+    int asked;                                  // cycles it has been wanted and not there, of a tool that is fed along its tube;
+    bool failed;                                // and it never came, or went and did not come back
     int without;                                // cycles they have been wanted, and the forearm board does nothing about it
     bool had, lost;                             // it had them; and they went without being asked to, which no path goes on with
     uint8_t answered;                           // its own board has said that it is this one, since the wire has read it. A worn contact makes another tool read like it
@@ -27,9 +31,23 @@ static bool is_shut(const at_the_tool_said_t *at) {
     return at->present == PRESENT_IS_SHUT || at->present == PRESENT_IS_TOUCHES || at->present == PRESENT_IS_WORN;
 }
 
+static bool wants(void) {
+    return now.wanted != 0 && now.wanted == tool.kind;
+}
+
+static power_t power(const at_the_tool_said_t *at) {
+    if (now.fed != FED_TUBE) {
+        return (power_t) at->power;
+    }
+    now.failed = now.failed || now.asked >= TUBE_COMES;
+    return boards[AT_TOOL].state != BOARD_SILENT ? POWER_ON : now.failed ? POWER_FAILED : wants() ? POWER_COMING : POWER_OFF;
+}
+
 static tool_t looks(const at_the_tool_said_t *at) {
     tool.kind = 0;
-    tool.touches = now.speaks = false;
+    tool.touches = false;
+    now.fed = FED_NONE;
+    tool.power = (power_t) at->power;
     if (boards[AT_FOREARM_BOARD].state != BOARD_THERE || !boards[AT_FOREARM_BOARD].at_the_tool_known) {
         return TOOL_UNSEEN;
     }
@@ -41,12 +59,13 @@ static tool_t looks(const at_the_tool_said_t *at) {
         if (touches || worn ? OUR_TOOL[k].touch_high > 0 : at->reads >= OUR_TOOL[k].low && at->reads <= OUR_TOOL[k].high) {
             tool.kind = OUR_TOOL[k].kind;
             tool.touches = touches;
-            now.speaks = OUR_TOOL[k].speaks;
-            if (!now.speaks) {
+            now.fed = OUR_TOOL[k].fed;
+            tool.power = power(at);
+            if (now.fed == FED_NONE) {
                 return worn ? TOOL_WORN : TOOL_ON;
             }
-            if (at->power != POWER_ON) {
-                return at->power == POWER_COMING ? TOOL_COMING : TOOL_OFF;
+            if (tool.power != POWER_ON) {
+                return tool.power == POWER_COMING ? TOOL_COMING : TOOL_OFF;
             }
             const own_board_t *its = &boards[AT_TOOL];
             return its->state == BOARD_SILENT ? TOOL_SILENT : its->state == BOARD_THERE && its->kind == tool.kind ? TOOL_ON : TOOL_OTHER;
@@ -62,18 +81,20 @@ void tool_cycle(void) {
         now.heard = false;
     } else if (!now.heard) {
         now.heard = true;
-        now.wants = at->power == POWER_ON || at->power == POWER_COMING;     // when this program starts anew the tool keeps what it has: a hot one needs its fan
+        now.wanted = tool.power == POWER_ON || tool.power == POWER_COMING ? tool.kind : 0;     // when this program starts anew the tool keeps what it has: a hot one needs its fan
     }
     now.answered = !is_shut(at) || tool.state == TOOL_UNSEEN || tool.state == TOOL_OTHER || tool.kind != now.answered ? 0 : now.answered;
-    now.answered = now.speaks && tool.state == TOOL_ON ? tool.kind : now.answered;
-    now.lost = now.lost || (now.had && now.wants && at->power != POWER_ON);
-    now.had = at->power == POWER_ON;
-    now.without = now.wants && at->power == POWER_OFF ? now.without + 1 : 0;
-    if (!is_shut(at) || at->power == POWER_FAILED || now.without > GIVES_UP) {
-        now.wants = false;                      // lost, or it never came: it has to be asked for anew
+    now.answered = now.fed != FED_NONE && tool.state == TOOL_ON ? tool.kind : now.answered;
+    now.lost = now.lost || (now.had && wants() && tool.power != POWER_ON);
+    now.had = tool.power == POWER_ON;
+    now.asked = wants() && !now.had ? now.asked + 1 : 0;
+    now.without = wants() && tool.power == POWER_OFF ? now.without + 1 : 0;
+    now.failed = now.failed && is_shut(at);
+    if (!is_shut(at) || tool.power == POWER_FAILED || now.without > GIVES_UP) {
+        now.wanted = 0;                         // lost, or it never came: it has to be asked for anew
     }
     if (now.heard) {
-        boards_power_the_tool(now.wants);
+        boards_power_the_tool(wants());
     }
 }
 
@@ -85,7 +106,7 @@ bool tool_looks_right(void) {
 }
 
 bool tool_fits(void) {
-    return tool_looks_right() && (tool.told == 0 || !now.speaks || now.answered == tool.told);
+    return tool_looks_right() && (tool.told == 0 || now.fed == FED_NONE || now.answered == tool.told);
 }
 
 bool tool_ring_open(void) {
@@ -107,10 +128,11 @@ bool tool_tell(int kind, bool at_holder) {
 }
 
 bool tool_power(bool on) {
-    if (on && (!now.speaks || boards[AT_FOREARM_BOARD].at_the_tool.power == POWER_UNSAFE)) {
+    if (on && (now.fed == FED_NONE || tool.power == POWER_UNSAFE || control_stops())) {
         return false;
     }
-    now.wants = on;
-    now.lost = false;
+    now.wanted = on ? tool.kind : 0;
+    now.lost = now.failed = false;
+    now.asked = 0;
     return true;
 }

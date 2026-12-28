@@ -21,4 +21,6 @@ void port_pin(bool high);                                   // its sign of life
 bool port_open(void);                                       // how its side of the gates stands, read back
 void port_swing(bool high);                                 // the pin that swings the point between the two sides
 void port_join(bool on);                                    // the relay that joins the two sides, for the test
+void port_contact(bool high);                               // the hot tool's 24 V: their contact in the power box is shut while this keeps changing
+void port_trial(bool high);                                 // the clamp at the arm's foot makes one push of current each time this goes up
 int port_point(void);                                       // where the point is: 0 to 4095, 4096 = as high as the pin

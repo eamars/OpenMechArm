@@ -431,9 +431,9 @@ def something_is_hit():
     say(standing(arm) and stood < 0.75 and "knock" in board.why, f"the leader drives on all the same: the watch shuts the gates, and the arm stands {stood:.2f} s after the hit; {board.why}")
 
 
-# ---- the 48 V on the lug that is meant for them
+# ---- the 48 V in the plug that is meant for them
 SHAKES, FAN = 0.035, 0.02       # A by which what a board measures may change by itself from before to after, at most: the sensor's noise, each time in the mean over 0.3 s; and the board's own
-#                                 fan, should it stop just then (Hardware/boards/forearm-board/README.md, "The 48 V on a wrong lug")
+#                                 fan, should it stop just then (Hardware/boards/t-board/README.md, "What the firmware has to keep")
 
 
 def drives_on(arm, board, shift=lambda b: 0.0):
@@ -468,11 +468,11 @@ def amps_add_up():
     say(good and not told, f"all wired right: nobody is told to look at anything{': ' + told if told else ''}")
 
 
-def on_a_wrong_lug():
-    for k in range(3):
+def in_a_wrong_plug():
+    for k in range(1, 3):
         arm, board, _ = ready()
         one, seen = board.own[NAMES[k]], []
-        for wire, words in (("next board", "the wire that goes on to the next board on its \"in\""), ("its joint", "its joint's wire on its \"in\""), (None, "the part that measures its amps dead")):
+        for wire, words in (("next board", "the plug that goes on to the next board in its \"48 V in\""), ("its joint", "its joint's plug in its \"48 V in\""), (None, "the part that measures its amps dead")):
             one.on_in, one.measures = wire or "48 V", wire is not None
             good, told = drives_on(arm, board)
             say(good and names_only(told, one.name), f"the {one.name}, {words}: the drives go on all the same, and that board is named{'' if names_only(told, one.name) else ': ' + (told or 'not')}")
@@ -485,13 +485,22 @@ def on_a_wrong_lug():
         say(goes and good and not told, f"the arm moves meanwhile as ever. Put right, the next time the drives go on nothing is said any more{': ' + told if told else ''}")
         if k == 1:
             first = seen[0]
-    say("48 V" in first and '"in"' in first, f"in words: {first}")
+    say('in "48 V in"' in first, f"in words: {first}")
+    arm, board, _ = ready()
+    one = board.own[NAMES[0]]
+    for wire, words in (("next board", "the plug that goes on to the next board in its \"48 V in\""), ("its joint", "its joint's plug in its \"48 V in\""), (None, "the part that measures its amps dead")):
+        one.on_in, one.measures = wire or "48 V", wire is not None
+        started = board.switch_on()
+        say(not started and board.state == "ready" and "48 V in" in board.why, f"the {one.name}, {words}: it does not see the clamp's trial either, and the arm does not switch on{'' if started else ': ' + board.why}")
+    one.on_in, one.measures = "48 V", True
+    good, told = drives_on(arm, board)
+    say(good and not told, f"put right, the drives go on{': ' + told if told else ''}")
 
 
-def on_no_lug():
-    """The forearm board. Only the trunk's lug fits "+ trunk", so it lies there, or nothing does and the 48 V come in by another plus: past the sensor. The wrist and the converter are fed all the same."""
+def in_a_joints_plug():
+    """The forearm board. The trunk in the plug of a joint: the 48 V come in past the sensor, and the wrist and the tool are fed all the same."""
     seen = []
-    for wire, words in (("nothing", "nothing on its \"+ trunk\""), (None, "the part that measures its amps dead")):
+    for wire, words in (("nothing", "the trunk in a joint's plug"), (None, "the part that measures its amps dead")):
         arm, board, _ = ready()
         one = board.own[NAMES[3]]
         one.on_in, one.measures = wire or "48 V", wire is not None
@@ -504,7 +513,7 @@ def on_no_lug():
         put_right, unsaid = drives_on(arm, board)
         say(good and names_only(told, one.name) and goes and put_right and not unsaid,
             f"the {one.name}, {words}: the drives go on, the arm moves as ever, and that board alone is named{'' if names_only(told, one.name) else ': ' + (told or 'not')}. Put right, nothing is said any more")
-    say("+ trunk" in seen[0] and '"in"' not in seen[0] and "cannot tell" in seen[0], f"in words: {seen[0]}")
+    say("trunk's plug" in seen[0], f"in words: {seen[0]}")
 
 
 def with_the_worst_sensor():
@@ -514,28 +523,28 @@ def with_the_worst_sensor():
     good, told = drives_on(arm, board, lambda b: -SHAKES - FAN)
     say(good and not told, f"the sensors at their worst and the fans just stopped, all wired right: nothing is said{': ' + told if told else ''}")
     for wire in ("next board", "its joint"):
-        for b in board.own.all[:3]:
+        for b in board.own.all[1:3]:
             b.on_in = wire
         board.own.all[3].on_in = "nothing"
         good, told = drives_on(arm, board, lambda b: SHAKES)
         named = [n for n in NAMES if n in told]
-        say(good and named == NAMES, f"the same with the wire of {'the next board' if wire == 'next board' else 'its joint'} on \"in\" at each T board, and nothing on the forearm board's \"+ trunk\": all four are named"
-            f"{'' if named == NAMES else '. NOT: only ' + (', '.join(named) or 'none')}")
+        say(good and named == NAMES[1:], f"the same with the plug of {'the next board' if wire == 'next board' else 'its joint'} in \"48 V in\" at J2 and J3, and the trunk in a joint's at the forearm board: all three are named"
+            f"{'' if named == NAMES[1:] else '. NOT: only ' + (', '.join(named) or 'none')}")
     own_boards.COPPER = was
 
 
 def tool_goes_off():
-    """A tool with its 24 V takes more than the joints do. When it goes off as the drives go on, a board that is wired right measures less than before."""
+    """A tool with its 48 V takes more than the joints do. When it goes off as the drives go on, a board that is wired right measures less than before."""
     def fell(program=None):
         was = link._Rises._is
         link._Rises._is = program or was
         arm = Arm(start=HOME)
-        board = Board(arm, tool="hotend")
+        board = Board(arm, tool="gripper")
         arm.power(48.0)
         arm.clock.run(2.2)
         good = board.set_up() and board.ask("tool power", [1])
         until(arm, lambda: board.own.mount.power, 3.0)
-        own_boards.TOOL, takes = 4.8, own_boards.TOOL           # A: a hotend that heats
+        own_boards.TOOL, takes = 2.4, own_boards.TOOL           # A: a gripper that presses
         arm.clock.run(0.6)
         good = board.switch_on() and good
         own_boards.TOOL = takes
@@ -543,9 +552,9 @@ def tool_goes_off():
         link._Rises._is = was
         return good, board.link.look_at
     good, told = fell()
-    say(good and not told, f"a hotend that heats and stops as the drives go on: nothing is said, as nobody can tell then{': ' + told if told else ''}")
+    say(good and not told, f"a gripper that presses and lets go as the drives go on: nothing is said, as nobody can tell then{': ' + told if told else ''}")
     good, told = fell(lambda its: "off" if its.link.state in link.OFF else "on" if its.link.state == "on" else None)
-    say(good and "T board at J1" in told, "planted: a program that does not ask whether the tool had its 24 V takes that for a wrong lug, and the check sees it")
+    say(good and "T board at J1" in told, "planted: a program that does not ask whether the tool had its 48 V takes that for a wrong plug, and the check sees it")
 
 
 def goes_out():
@@ -815,7 +824,7 @@ def what_it_measures():
     say(broken == (none, none), "a temperature sensor whose wire is broken, and a shorted one, give no value")
     amps = {a: lib.reads_amps(told(1, 1.65 - 0.066 * a)) / 100 for a in range(-20, 21, 4)}
     volts = {(v, over): lib.reads_volts(told(n, v / over), over) / 100 for n, over, those in ((0, 25.0, (0, 20, 48, 60)), (6, 13.0, (20, 24))) for v in those}
-    say(max(abs(v - a) for a, v in amps.items()) < 0.03 and max(abs(v - of) for (of, _), v in volts.items()) < 0.03, "amps from -20 to 20 A, the 48 V and the tool's 24 V are told within 0.03")
+    say(max(abs(v - a) for a, v in amps.items()) < 0.03 and max(abs(v - of) for (of, _), v in volts.items()) < 0.03, "amps from -20 to 20 A, the 48 V of the arm and those at the tool are told within 0.03")
     lib.reads_start()
     first = lib.reads_now(3)
     early = lib.reads_warm(told(3, 1.65, 63)), lib.reads_volts(lib.reads_mean(3), 25.0), lib.reads_amps(lib.reads_mean(3))
@@ -829,7 +838,7 @@ def what_it_measures():
         "before the first 64 readings, and 20 ms after the measuring part has fallen silent, there is no temperature, and no volts or amps; and a wire that nobody has read is not taken for one at 0 V")
 
 
-CHECKS = (what_it_measures, new_program_is_kept, bad_programs_go_back, comes_over_the_line, lost_on_the_way, not_its_own, does_not_arrive, from_another_text, trial_is_cut_short, amps_add_up, on_a_wrong_lug, on_no_lug, with_the_worst_sensor, tool_goes_off, goes_out, what_they_feel, leans_over, in_step, lights, falls_silent, dead_line, not_ours, too_hot, loses_a_sensor, touches, something_is_hit)
+CHECKS = (what_it_measures, new_program_is_kept, bad_programs_go_back, comes_over_the_line, lost_on_the_way, not_its_own, does_not_arrive, from_another_text, trial_is_cut_short, amps_add_up, in_a_wrong_plug, in_a_joints_plug, with_the_worst_sensor, tool_goes_off, goes_out, what_they_feel, leans_over, in_step, lights, falls_silent, dead_line, not_ours, too_hot, loses_a_sensor, touches, something_is_hit)
 
 
 def found(k):

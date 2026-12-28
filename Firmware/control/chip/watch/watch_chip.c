@@ -13,7 +13,7 @@
 #define PIECE 64                                    // bytes of what the computer says. The last ones of a message bring on all its work: 0.2 ms
 
 static const uint8_t HEAR[] = {PIN_CAN_A_HEAR, PIN_CAN_B_HEAR, PIN_CAN_C_HEAR}, SAYS_GO[] = {PIN_BOX_1, PIN_BOX_2};
-static const uint8_t READS[] = {PIN_GATES, PIN_BOX_1, PIN_BOX_2, PIN_COMPUTER_ON, PIN_SUPPLY, PIN_LINES_5V}, SETS[] = {PIN_LIFE, PIN_SWING, PIN_RELAY};
+static const uint8_t READS[] = {PIN_GATES, PIN_BOX_1, PIN_BOX_2, PIN_COMPUTER_ON, PIN_SUPPLY, PIN_LINES_5V}, SETS[] = {PIN_LIFE, PIN_SWING, PIN_RELAY, PIN_CONTACT, PIN_TRIAL};
 
 void port_pin(bool high) {
     gpio_put(PIN_LIFE, high);
@@ -29,6 +29,14 @@ void port_swing(bool high) {
 
 void port_join(bool on) {
     gpio_put(PIN_RELAY, on);
+}
+
+void port_contact(bool high) {
+    gpio_put(PIN_CONTACT, high);
+}
+
+void port_trial(bool high) {
+    gpio_put(PIN_TRIAL, high);
 }
 
 int port_point(void) {

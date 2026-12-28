@@ -62,6 +62,14 @@ static struct {
     uint64_t knocked;                                       // when a board of ours felt a knock while the arm moved
     sides_t sides;                                          // is the control side joined to the arm
     uint64_t joined;                                        // since when it is, while the arm is on
+    bool wanted, may_ask, hot, feeds;                       // the hot tool's 24 V: the leader asks for them; and has said "off" since it last asked for a tool that is gone, or for another one; one is on and its ring shut; the pin
+    uint64_t wanted_at, hot_at, spoke;                      // when that was heard last, and the tool itself
+    contact_t contact;
+    uint64_t rests;                                         // since when the pin stands still with such a tool on: first at high, then at low
+    clamp_t clamp;                                          // how the one at the arm's foot stands
+    uint64_t trial_from, peak_at;                           // since when it is being tried; when the T board there spoke last
+    uint32_t trial_number;                                  // of the question that had it tried
+    uint8_t lasted;                                         // ms: the longest push it has told of since
     int zero_of;                                            // the joint that may take a new zero, as the computer has said
     unsigned anywhere;                                      // one bit for each joint that counts from anywhere, as a person has said through the computer: it has no limits
     uint32_t tried_for;                                     // the number of the question that had this tried again
@@ -164,6 +172,10 @@ static int64_t apart(int32_t a, int32_t b) {
     return llabs((int64_t) a - b);
 }
 
+static bool clamp_allows(void) {
+    return now.clamp == CLAMP_GOOD || now.clamp == CLAMP_NOBODY_TO_TELL;
+}
+
 static void commanded(int j, const uint8_t *data) {
     uint32_t word = get(data + CONTROL_WORD_AT, 2);
     bool on = DRIVES(word) && now.state != WATCH_SHUT, before = now.joints[j].on;       // the gates take a moment to shut: what still comes through does not count
@@ -185,10 +197,13 @@ static void commanded(int j, const uint8_t *data) {
         now.holds = false;
     } else if (before && !any_on()) {
         now.holds = false;
+        now.clamp = CLAMP_NOT_TRIED;                        // each start has a trial of its own
         now.stop_by = NOT_YET;
     }
     if (!before && (on || PREPARES(word))) {
-        if (!now.joints[j].watches) {
+        if (!clamp_allows()) {
+            shut(NO_CLAMP, j);
+        } else if (!now.joints[j].watches) {
             shut(NO_UNWATCHED, j);                          // it would not stop when the gates shut
         } else if (apart(target, now.joints[j].angle) > NEXT_TO) {
             shut(NO_ELSEWHERE, j);
@@ -270,6 +285,68 @@ static bool past_a_limit(int j, int32_t from, int32_t target) {
     return ((target < JOINT[j].low && target < from) || (target > high && target > from)) && !(weak && down_doubts());
 }
 
+// The hot tool has its 24 V only while the gates are open, the leader goes on asking for them and the forearm board goes on seeing such a tool with its ring shut. So neither a leader that
+// hangs nor a tool that was taken off keeps them, and the next one gets them only when it is asked for anew. What the tool heats with is its own board's to guard
+static bool sees_a_hot_one(void) {
+    return now.hot && now.clock - now.hot_at < TUBE_HEARD_MS * MS;
+}
+
+static bool feeds_the_tool(void) {
+    return now.state == WATCH_YES && now.wanted && sees_a_hot_one() && now.clock - now.wanted_at < TUBE_HEARD_MS * MS;
+}
+
+static void about_the_tool(const frame_t *frame) {
+    if (frame->id == TOOL_POWER_SAID && frame->size == sizeof(tool_power_said_t)) {
+        bool on = frame->data[0] != 0;
+        now.may_ask = !on || (now.may_ask && now.hot);
+        now.wanted = on && now.may_ask;
+        now.wanted_at = now.clock;
+    } else if (frame->id == AT_THE_TOOL_SAID + BOARD[AT_FOREARM_BOARD].node && frame->size == sizeof(at_the_tool_said_t)) {
+        at_the_tool_said_t at;
+        memcpy(&at, frame->data, sizeof at);
+        now.hot = false;
+        now.hot_at = now.clock;
+        for (int k = 0; k < TOOLS; k++) {
+            now.hot = now.hot || (OUR_TOOL[k].fed == FED_TUBE && at.present == PRESENT_IS_SHUT && at.reads >= OUR_TOOL[k].low && at.reads <= OUR_TOOL[k].high);
+        }
+        now.may_ask = now.may_ask && (now.hot || !now.wanted);
+        now.wanted = now.wanted && now.hot;
+    } else if (frame->id == SENSES_SAID + BOARD[AT_TOOL].node) {
+        uint64_t rested = now.clock - now.rests;
+        now.spoke = now.clock;
+        if (now.contact == CONTACT_OFF && sees_a_hot_one() && (rested < TUBE_RESTS_MS * MS ? rested : rested - TUBE_RESTS_MS * MS) >= TUBE_SILENT_MS * MS) {
+            now.contact = CONTACT_STUCK;
+        }
+    }
+}
+
+// ---- the clamp at the arm's foot. Tried each time before a joint is switched on, and never while one is: what comes of it refuses a start, and stops no arm that moves
+static void clamp_round(void) {
+    bool tries = now.clamp == CLAMP_BEING_TRIED;
+    port_trial(tries && now.clock - now.trial_from < CLAMP_PULSE_MS * MS);
+    if (!tries || now.clock - now.trial_from < CLAMP_JUDGED_MS * MS) {
+        return;
+    }
+    now.clamp = now.peak_at < now.trial_from ? CLAMP_NOBODY_TO_TELL : now.lasted < CLAMP_LEAST_MS ? CLAMP_DEAD : now.lasted > CLAMP_MOST_MS ? CLAMP_STUCK_ON : CLAMP_GOOD;
+    now.asked = now.trial_number;
+    now.answer = now.clamp == CLAMP_GOOD || now.clamp == CLAMP_NOBODY_TO_TELL ? ASKED_DONE : ASKED_NOT_NOW;
+}
+
+// A contact that has stuck shows only at the tool, which goes on speaking. The pin's part before it may let either level through, so both are tried before each time the tool gets them
+static void contact_round(void) {
+    if (now.contact == CONTACT_STUCK && now.clock - now.spoke >= 2 * TUBE_RESTS_MS * MS) {
+        now.contact = CONTACT_OFF;                          // somebody has pulled its plug, or mended it
+        now.rests = now.clock;
+    } else if (now.contact == CONTACT_ON ? !feeds_the_tool() : !sees_a_hot_one()) {
+        now.contact = CONTACT_OFF;
+        now.rests = now.clock;
+    } else if (now.contact == CONTACT_OFF && feeds_the_tool() && now.clock - now.rests >= 2 * TUBE_RESTS_MS * MS) {
+        now.contact = CONTACT_ON;
+    }
+    now.feeds = now.contact == CONTACT_ON ? !now.feeds : now.clock - now.rests < TUBE_RESTS_MS * MS;
+    port_contact(now.feeds);
+}
+
 // The leader's beat: what it told this line's joints since the one before counts from now on
 static void beat(int line) {
     uint64_t since = now.clock - now.looked[line];
@@ -303,6 +380,11 @@ void watch_frame(int line, const frame_t *frame) {
     }
     if (line == OWN_LINE) {
         down_frame(frame);
+        about_the_tool(frame);
+        if (frame->id == PEAK_SAID + BOARD[CLAMP_BOARD].node && frame->size == sizeof(peak_said_t) && now.clamp == CLAMP_BEING_TRIED) {
+            now.lasted = frame->data[2] > now.lasted ? frame->data[2] : now.lasted;
+            now.peak_at = now.clock;
+        }
         if (kind == 0x080 && node != 0 && frame->size == 8 && get(frame->data, 2) == ALARM_KNOCK && now.knocked == NOT_YET && !stands()) {
             now.knocked = now.clock;
         }
@@ -385,6 +467,9 @@ static asked_t do_it(const ask_message_t *ask) {
 }
 
 static void take_ask(const ask_message_t *ask) {
+    if (now.clamp == CLAMP_BEING_TRIED && ask->number == now.trial_number) {
+        return;
+    }
     if (ask->number == now.asked || (now.state == WATCH_TRYING && ask->number == now.trial)) {
         return;
     }
@@ -410,7 +495,14 @@ static void take_ask(const ask_message_t *ask) {
         now.until = now.from + LISTENS;
         return;                                             // the answer comes when it has listened
     }
-    now.answer = ask->what == ASK_GATES && ask->mark == MARK ? ASKED_NOT_NOW : do_it(ask);
+    if (ask->what == ASK_CLAMP && ask->mark == MARK && now.state == WATCH_YES && !any_on() && now.box == BOX_GO) {
+        now.trial_from = now.clock;
+        now.trial_number = ask->number;
+        now.clamp = CLAMP_BEING_TRIED;
+        now.lasted = 0;
+        return;                                             // the answer comes when the T board at the arm's foot has told what it saw
+    }
+    now.answer = (ask->what == ASK_GATES || ask->what == ASK_CLAMP) && ask->mark == MARK ? ASKED_NOT_NOW : do_it(ask);
     now.asked = ask->number;
 }
 
@@ -562,7 +654,7 @@ static void look_at_the_sides(void) {
 
 static void say(void) {
     watch_message_t out = {.mark = MARK, .state = (uint8_t) now.state, .no = (uint8_t) now.no, .joint = (int8_t) now.joint, .asked = now.asked, .answer = (uint8_t) now.answer,
-                            .path = now.path, .holds = now.holds, .next = now.next, .sides = (uint8_t) now.sides, .box = (uint8_t) now.box};
+                            .path = now.path, .holds = now.holds, .next = now.next, .sides = (uint8_t) now.sides, .box = (uint8_t) now.box, .contact = (uint8_t) now.contact, .clamp = (uint8_t) now.clamp};
     uint8_t packed[WIRE_ROOM + 1];
     port_say(packed, wire_pack(packed, WATCH_KIND, &out, sizeof out));
 }
@@ -595,6 +687,8 @@ void watch_round(uint64_t clock) {
         now.pin = now.way == STAYS_HIGH;
     }
     port_pin(now.pin);
+    contact_round();
+    clamp_round();
     if (now.clock - now.said >= WATCH_SAYS_MS * MS) {
         now.said = now.clock;
         say();

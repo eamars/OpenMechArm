@@ -338,7 +338,7 @@ static void halt_further(void) {
     if (now.halts != WHY_NOTHING) {
         path_halt();
         if (now.halts == WHY_TOOL && !tool_fits()) {
-            now.halts_detail = tool.state;                      // its 24 V go at once, and why they went is known a moment later
+            now.halts_detail = tool.state;                      // its supply goes at once, and why they went is known a moment later
         }
         if (!path_moves()) {
             stop(now.halts, now.halts_for, now.halts_detail);
@@ -511,6 +511,10 @@ bool control_zero(int j) {
 
 bool control_ready(void) {
     return now.state == READY;
+}
+
+bool control_stops(void) {
+    return now.state == STOPPING;
 }
 
 bool control_doubt(int j) {

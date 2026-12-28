@@ -260,14 +260,15 @@ def by_its_magnet_mark():
     there = situations.another_big_joint("J3", 17.0)
     client = serves(there.arm, there.board)
     began, far = client.arm(), client.asks("find-zero", joint="J3", tool_is_off=True)
+    felt = re.search(r"is (\d+)° from it", far)                # by gravity, which is a few degrees beside the truth: how the boards sit and what their sensors read (arm/buses.toml, [gravity])
     went, steps = client.asks("switch-on-weak", tool_is_off=True), 0
     while not went and steps < 6 and (its := client.arm()["joints"]["J3"]["mark"])["sensor"] == "not seen":
         steps, went = steps + 1, client.asks("move", joint="J3", by=math.copysign(5.0, its["off"]))
     went = went or client.asks("find-zero", joint="J3") or client.asks("switch-on")
     after = client.arm()
-    say(began["joints"]["J3"]["doubt"] == "another joint" and "17° from it" in far and not went and 2 <= steps <= 4 and after["arm"] == "on" and "first zero only" in after["first_zero"]
+    say(began["joints"]["J3"]["doubt"] == "another joint" and felt and abs(int(felt[1]) - 17) <= 5 and not went and 2 <= steps <= 4 and after["arm"] == "on" and "first zero only" in after["first_zero"]
         and not any("take-tool" in what for what in after["can_now"]) and abs(there.arm.angles()[2]) < 0.17,
-        f"another elbow is brought near its magnet mark in {steps} steps and finds its zero by itself, {abs(there.arm.angles()[2]):.2f} degrees beside the true one. The arm is on then, and takes no tool{'; ' + went if went else ''}")
+        f"another elbow, 17° from its magnet mark and by gravity {felt[1] if felt else 'NOTHING'}°, is brought near it in {steps} steps and finds its zero by itself, {abs(there.arm.angles()[2]):.2f} degrees beside the true one. The arm is on then, and takes no tool{'; ' + went if went else ''}")
     client.ends()
 
 

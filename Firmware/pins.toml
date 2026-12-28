@@ -49,7 +49,7 @@ TMC2240 = 5
 TLV9001 = 5
 
 [no_logic]                  # these have no such pin: transistors, lights in optocouplers and relays, and what takes 3.3 V as high whatever feeds it
-parts = ["AO3400A", "AO3422", "BSS138", "LTV-217", "KAQY214A", "BTT6010-1ERA", "100nF", "BAT54S", "74LVC1G14", "serial out"]
+parts = ["AO3400A", "AO3422", "BSS138", "LTV-217", "KAQY214A", "BTT6010-1ERA", "100nF", "BAT54S", "74LVC1G14", "1uF", "serial out"]
 
 [can]                       # our CAN parts: the leg they send from, the one that silences them, and the volts from which such a leg is high: 0.7 of its 3.3 (TI's data sheets). On every board something has
 TCAN1042HV = { send = 1, silent = 8, high = 2.31 }      # to keep them quiet until a program runs, whatever is listed below: the chip starts with its pull-down on, and a low at "send" holds the line
@@ -124,8 +124,8 @@ pins = [
     { gp = 13, called = "BOX_4", in = "power box, signal 4: low is go", by = "pin", way = "LTV-217 4>1 -> power box 4", rests = "high", later = true },
     { gp = 26, out = "lights: clock", by = "SPI1 clock", way = "74LVC2T45DC 2>7 -> lights 3", later = true },
     { gp = 27, out = "lights: data", by = "SPI1 TX", way = "74LVC2T45DC 3>6 -> lights 4", later = true },
-    { gp = 28, out = "trigger of the two low cameras: low for the pulse", by = "pin", way = ["AO3400A 1>3 -> triggers 1", "AO3400A 1>3 -> triggers 3"], rests = "high", later = true },
-    { gp = 29, out = "trigger of the mast's camera: low for the pulse", by = "pin", way = "AO3400A 1>3 -> triggers 6", rests = "high", later = true },
+    { gp = 28, out = "trigger of the two low cameras: low for the pulse", by = "pin", way = ["AO3422 1>3 -> triggers 1", "AO3422 1>3 -> triggers 3"], rests = "high", later = true },
+    { gp = 29, out = "trigger of the mast's camera: low for the pulse", by = "pin", way = "AO3422 1>3 -> triggers 6", rests = "high", later = true },
 ]
 
 [[processor]]
@@ -146,6 +146,8 @@ pins = [                    # it only listens to the lines: can2040 does that wi
     { gp = 11, called = "BOX_2", in = "power box, signal 2: low is go", by = "pin", way = "LTV-217 4>1 -> power box 2", rests = "high", port = "port_go" },
     { gp = 12, called = "SUPPLY", in = "power box, signal 3: low is go", by = "pin", way = "LTV-217 4>1 -> power box 3", rests = "high", later = true },
     { gp = 15, called = "COMPUTER_ON", in = "the Jetson is on: high, but for moments while it sends", by = "pin", way = "TXU0202 4>1 -> Jetson, serial 2", rests = "low" },
+    { gp = 6, called = "CONTACT", out = "the hot tool's 24 V: closed while it keeps changing", by = "pin", way = "10nF C0G 1>2 -> BAT54S 3>2 -> 74LVC1G14 2>4 -> KAQY214A 2>3 -> the watch's outputs 2", port = "port_contact" },
+    { gp = 7, called = "TRIAL", out = "the clamp's trial: once for each time it goes up", by = "pin", way = "1uF 1>2 -> 74LVC1G14 2>4 -> KAQY214A 2>3 -> the watch's outputs 12", port = "port_trial" },
     { gp = 13, called = "SWING", out = "are the sides apart: swing", by = "pin", way = "TLV9001 3", port = "port_swing" },
     { gp = 14, called = "RELAY", out = "are the sides apart: the test's relay", by = "pin", way = "KAQY214A 1", port = "port_join" },
     { gp = 26, called = "POINT", in = "are the sides apart: where the point is", by = "ADC", way = "TLV9001 1", port = "port_point" },
@@ -159,18 +161,20 @@ program = "t-board"
 flashes = 1
 alike = ["CAN", "motion", "ready", "eight"]
 pins = [
-    { gp = 5, called = "LIGHTS_DATA", out = "lights: data", by = "pin", way = "74LVC2T45DC 3>6 -> lights 4", port = "port_lights" },
-    { gp = 6, called = "LIGHTS_CLOCK", out = "lights: clock", by = "pin", way = "74LVC2T45DC 2>7 -> lights 3", port = "port_lights" },
-    { gp = 7, called = "FAN", out = "fan", by = "pin", way = "AO3400A 1>3 -> two temperature sensors, fan 6", rests = "low", port = "port_fan" },
-    { gp = 14, in = "a test pad, left alone. Text goes out by the debug plug: with this module in the forearm board's sockets by mistake, a high here would ask for the tool's 24 V", by = "pin", way = "serial out 1", later = true },
+    { gp = 5, called = "LIGHTS_DATA", out = "lights: data", by = "pin", way = "74LVC2T45DC 3>6 -> shell: lights, fan 4", port = "port_lights" },
+    { gp = 6, called = "LIGHTS_CLOCK", out = "lights: clock", by = "pin", way = "74LVC2T45DC 2>7 -> shell: lights, fan 3", port = "port_lights" },
+    { gp = 7, called = "FAN", out = "fan", by = "pin", way = "AO3422 1>3 -> shell: lights, fan 11", rests = "low", port = "port_fan" },
+    { gp = 14, in = "a test pad, left alone. Text goes out by the debug plug: with this module in the forearm board's sockets by mistake, a high here would ask for the tool's 48 V", by = "pin", way = "serial out 1", later = true },
     { gp = 8, called = "PICTURE", out = "camera's trigger: low for the pulse", by = "pin", way = "LTV-217 1>4 -> camera's trigger 1", port = "port_picture" },
 ]
 measures = [                # n = which of the eight inputs
     { n = 0, called = "VOLTS", volt = 25.0, in = "volts of the 48 V", way = "net +48V" },
     { n = 1, called = "AMPS", in = "amps of the 48 V", way = "CC6920BSO-20A 7" },
-    { n = 3, called = "WARM_1", in = "first temperature", way = "two temperature sensors, fan 1" },
-    { n = 4, called = "WARM_2", in = "second temperature", way = "two temperature sensors, fan 3" },
-    { n = 5, called = "PLUG", in = "which joint", way = "CAN C in, and which joint 4" },
+    { n = 2, called = "MAGNET", in = "the joint's magnet mark", way = "sensors, mark, place 6" },
+    { n = 3, called = "WARM_1", in = "first temperature", way = "sensors, mark, place 1" },
+    { n = 4, called = "WARM_2", in = "second temperature", way = "sensors, mark, place 3" },
+    { n = 5, called = "PLUG", in = "which joint", way = "sensors, mark, place 8" },
+    { n = 6, called = "READS_A_MAGNET", in = "3.3 V: this board has a plug for the mark's sensor", way = "net +3V3" },
 ]
 
 [[processor]]
@@ -179,27 +183,27 @@ board = "forearm-board"
 part = "U3"
 program = "forearm-board"
 flashes = 2
-alike = ["CAN", "motion", "eight"]                  # no text: its pin switches the tool's 24 V on here
+alike = ["CAN", "motion", "eight"]                  # no text: its pin switches the tool's 48 V on here
 pins = [
-    { gp = 5, called = "LIGHTS_DATA", out = "lights: data", by = "pin", way = "74LVC2T45DC 3>6 -> lights 4", port = "port_lights" },
-    { gp = 6, called = "LIGHTS_CLOCK", out = "lights: clock", by = "pin", way = "74LVC2T45DC 2>7 -> lights 3", port = "port_lights" },
-    { gp = 7, called = "FAN", out = "fan", by = "pin", way = "AO3400A 1>3 -> two temperature sensors, fan 6", rests = "low", port = "port_fan" },
+    { gp = 5, called = "LIGHTS_DATA", out = "lights: data", by = "pin", way = "74LVC2T45DC 3>6 -> shell: lights, fan 4", port = "port_lights" },
+    { gp = 6, called = "LIGHTS_CLOCK", out = "lights: clock", by = "pin", way = "74LVC2T45DC 2>7 -> shell: lights, fan 3", port = "port_lights" },
+    { gp = 7, called = "FAN", out = "fan", by = "pin", way = "AO3422 1>3 -> shell: lights, fan 11", rests = "low", port = "port_fan" },
     { gp = 8, called = "PICTURE", out = "camera's trigger: low for the pulse", by = "pin", way = "LTV-217 1>4 -> camera's trigger 1", port = "port_picture" },
     { gp = 9, called = "TOOL_CAN_SEND", out = "the tool's CAN: send", by = "can2040", way = "ISO1042 2>7 -> tool: CAN, its zero, present 1", rests = "high", port = "port_send" },
     { gp = 10, called = "TOOL_CAN_HEAR", in = "the tool's CAN: receive", by = "can2040", way = "ISO1042 3>7 -> tool: CAN, its zero, present 1" },
-    { gp = 12, called = "TOOL_OFF", out = "the tool's 24 V: off, a pulse", by = "pin", way = "BSS138 1>3 -> 74LVC1G74 6", rests = "low", port = "port_tool_power" },
-    { gp = 13, called = "TOOL_REMEMBERS", in = "the tool's 24 V: whether the circuit remembers on", by = "pin", way = "74LVC1G74 5" },
-    { gp = 14, called = "TOOL_ON", out = "the tool's 24 V: on, a pulse", by = "pin", way = "74LVC1G74 1", rests = "low", port = "port_tool_power" },
+    { gp = 12, called = "TOOL_OFF", out = "the tool's 48 V: off, a pulse", by = "pin", way = "BSS138 1>3 -> 74LVC1G74 6", rests = "low", port = "port_tool_power" },
+    { gp = 13, called = "TOOL_REMEMBERS", in = "the tool's 48 V: whether the circuit remembers on", by = "pin", way = "74LVC1G74 5" },
+    { gp = 14, called = "TOOL_ON", out = "the tool's 48 V: on, a pulse", by = "pin", way = "74LVC1G74 1", rests = "low", port = "port_tool_power" },
 ]
 measures = [
-    { n = 0, called = "VOLTS", volt = 25.0, in = "volts of the 48 V", way = "+ in 1" },
+    { n = 0, called = "VOLTS", volt = 25.0, in = "volts of the 48 V", way = "48 V in 2" },
     { n = 1, called = "AMPS", in = "amps of the 48 V", way = "CC6920BSO-20A 7>1 -> net +48V" },
-    { n = 2, called = "PRESENT", in = "the wire tool present", way = "tool: CAN, its zero, present 5" },
-    { n = 3, called = "WARM_1", in = "first temperature", way = "two temperature sensors, fan 1" },
-    { n = 4, called = "WARM_2", in = "second temperature", way = "two temperature sensors, fan 3" },
-    { n = 5, volt = 13.0, in = "volts of the converter", way = "converter: 24 V, runs 1" },
-    { n = 6, called = "TOOL_VOLTS", volt = 13.0, in = "volts at the tool", way = "tool: 24 V 1" },
-    { n = 7, called = "TOOL_AMPS", in = "amps of the tool", way = "CC6920BSO-20A 7>1 -> LM5069-1 2" },
+    { n = 2, called = "PRESENT", volt = 3.208, in = "the wire tool present", way = "tool: CAN, its zero, present 5" },
+    { n = 3, called = "WARM_1", in = "first temperature", way = "sensors 1" },
+    { n = 4, called = "WARM_2", in = "second temperature", way = "sensors 3" },
+    { n = 5, called = "BETWEEN", volt = 25.0, in = "volts between the tool's two switches", way = "LM5069-1 2" },
+    { n = 6, called = "TOOL_VOLTS", volt = 25.0, in = "volts at the tool", way = "tool: 48 V 2" },
+    { n = 7, called = "TOOL_AMPS", in = "amps of the tool", way = "CC6920BSO-20A 7>1 -> net /PAIR_IN" },
 ]
 
 [[processor]]
@@ -232,7 +236,7 @@ pins = [
     { gp = 7, out = "fan that cools the print", by = "pin", way = "AO3422 1>3 -> fans, sensor 4", rests = "low", later = true },
 ]
 measures = [
-    { n = 0, volt = 13.0, in = "volts of the 24 V", way = "24 V, zero, CAN 1" },
+    { n = 0, volt = 13.0, in = "volts of the 24 V", way = "24 V, from the tube 1" },
     { n = 1, in = "the heater's amps", way = "BTT6010-1ERA 6" },
     { n = 2, volt = 13.0, in = "the heater's minus wire", way = "heater, 115 W 2" },
     { n = 3, in = "the nozzle's sensor", way = "fans, sensor 8" },

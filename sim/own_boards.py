@@ -14,7 +14,7 @@ warms up and shines as it would in the arm.
     own.mount.ring = False                      # the ring is not shut any more
     own.mount.wire = "broken"                   # or "metal", of "tool present"
     own.mount.guards = False                    # the circuit's part that watches that wire is dead, and lets every "on" pass
-    own.mount.power                             # whether the 24 V is on. The circuit gives it only while a tool is there and its ring is shut
+    own.mount.power                             # whether the 48 V are on there. The circuit gives them only while a tool with the right resistor is on and its ring is shut
     own.tool                                    # the board in the tool, or None
     own.up = np.array([0.1, 0.0, 0.995])        # the bench leans. The arm's own model does not feel it, only the sensors do
 
@@ -58,11 +58,13 @@ G = 9.81
 SEND, DROP, BROKEN, DOES = CFUNCTYPE(c_bool, c_int, c_int, c_int, POINTER(c_uint8)), CFUNCTYPE(None, c_int), CFUNCTYPE(c_uint, c_int), CFUNCTYPE(c_int, c_int, c_int)
 POWER, WRITES = CFUNCTYPE(None, c_bool), CFUNCTYPE(c_int, c_int, POINTER(c_uint8))
 WAITS, DRIVEN = 4.0, 2.5         # W a joint takes while it waits, a guess between 3 and 5, and more with its drive on, a guess at the least of it (Hardware/boards/t-board/README.md)
-ITSELF, TOOL = 0.6, 0.2         # W one of our boards takes; A the tool does, of its 24 V (both assumed)
+ITSELF, TOOL = 0.6, 0.1         # W one of our boards takes; A the tool does, of the 48 V (both assumed)
 ZERO = 0.3                      # A a board may read with nothing flowing (the same page)
 FIRST = 0.013                   # s from when its firmware runs until the part with the eight inputs has said something for the first time (Firmware/shared/chip/eight.c)
+MEANS = 64                      # readings in a mean, one each ms (Firmware/shared/reads.c)
 READS = 0.01                    # s between two looks at the amps; what a board says is the mean of the last few
-COMES = 0.55                    # s from "on" until the tool has its 24 V: the converter starts only then (Hardware/boards/forearm-board/README.md)
+COMES = 0.35                    # s from "on" until the tool has its 48 V, at most (Hardware/boards/forearm-board/README.md)
+EMPTIES = 0.07                  # s in which two resistors take the volts at the tool down to a third: under 5 V after 0.16 (the same page)
 
 
 class Frame_(ctypes.Structure):
@@ -74,7 +76,7 @@ class Senses(ctypes.Structure):
 
 
 class MountSenses(ctypes.Structure):
-    _fields_ = [("anew", c_bool), ("reads", c_int32), ("volts", c_uint16), ("amps", c_int16), ("power", c_bool)]
+    _fields_ = [("anew", c_bool), ("reads", c_int32), ("volts", c_uint16), ("between", c_uint16), ("amps", c_int16), ("power", c_bool)]
 
 
 @lru_cache(None)
@@ -95,7 +97,7 @@ def firmware(which, program="t-board", other_text=False):
     lib = ctypes.CDLL(str(own))
     lib.board_frame.argtypes, lib.board_felt.argtypes, lib.board_tick.argtypes = [POINTER(Frame_)], [c_int16 * 3, c_int16 * 3], [c_uint32, POINTER(Senses)]
     if program == "t-board":
-        lib.t_board_start.argtypes, lib.t_board_tick.argtypes = [c_uint32], [c_uint32, POINTER(Senses), c_int32, c_int32]
+        lib.t_board_start.argtypes, lib.t_board_tick.argtypes = [c_uint32], [c_uint32, POINTER(Senses), c_int32, c_int32, c_int16]
     elif program == "tool":
         lib.tool_start.argtypes, lib.tool_tick.argtypes = [c_uint8, c_uint32], [c_uint32, POINTER(Senses), c_int16]
     else:
@@ -149,6 +151,7 @@ class OwnBoard:
         self.sits = turned(np.radians(chance.uniform(-ASKEW, ASKEW, 3))) @ lies  # the sensor on its link
         self.off = chance.uniform(-OFF, OFF, 3)
         self.on_in, self.measures, self.zero, self.amps = "48 V", True, chance.uniform(-ZERO, ZERO), 0.0
+        self.pushes, self.pushed = [], 0.0                      # A of the clamp in the last ms, and in the last mean over MEANS of them
         its = next((at for at in buses.marks(own.text) if at["board"] == self.name), None)
         self.magnet = Magnet(own.arm, its, k) if its else None  # the mark that its joint finds its zero by
         self.alive, self.runs, self.warm, self.since, self.eight = True, False, [25.0, 25.0], 0.0, True
@@ -307,8 +310,18 @@ class OwnBoard:
     def reads_amps(self):
         self.amps += (self._flows() - self.amps) / 5
 
+    def _now(self):
+        """A, one reading: only the push of the clamp is quicker than the mean. It hangs on the base's T board, and its amps come in with the rest, if by the right plug."""
+        return self.amps + (self.own.clamp.takes() if self.k == 0 and self.measures and self.on_in == "48 V" else 0.0)
+
+    def _mean(self):
+        self.pushes.append(self._now() - self.amps)
+        if len(self.pushes) == MEANS:
+            self.pushed, self.pushes = sum(self.pushes) / MEANS, []
+        return self.amps + self.pushed
+
     def _flows(self):
-        """What flows in by the lug "in", or "+ trunk": all that is fed from here on, and with another wire on it only what that one carries, backwards."""
+        """What flows in by the plug "48 V in": all that is fed from here on, and with another wire on it only what that one carries, backwards."""
         own, k = self.own, self.k
         watts = {"48 V": lambda: own.takes(k), "next board": lambda: -own.takes(k + 1), "its joint": lambda: -own.joint_takes(k), "nothing": lambda: 0.0}[self.on_in]()
         return watts / max(own.volts, 1.0) + self.zero if self.measures else 0.0
@@ -322,7 +335,7 @@ class OwnBoard:
             self.missed += 1
         elif self.alive and self.runs:
             none, said = self.own.text["own"]["no_value"], self.measured()
-            senses = Senses((c_int16 * 2)(*(none if w is None or not said else round(w * 10) for w in self.warm)), round(self.own.volts * 100) * said, round(self.amps * 100) * said)
+            senses = Senses((c_int16 * 2)(*(none if w is None or not said else round(w * 10) for w in self.warm)), round(self.own.volts * 100) * said, round(self._mean() * 100) * said)
             ms, missed, self.missed = round((self.own.arm.clock.now - self.since) * 1000), self.missed, 0
             for late in range(missed, -1, -1):                  # it makes up for each, all with what it reads now (Firmware/shared/chip/board_chip.c)
                 self._goes_on(ms - late, senses, late == missed)
@@ -333,7 +346,7 @@ class OwnBoard:
 
     def _goes_on(self, ms, senses, anew):
         magnet = round(self.magnet.reads()) if self.magnet and self.measured() else -1
-        self.firmware.t_board_tick(ms, senses, self._reads_plug() if self.measured() else -1, magnet)
+        self.firmware.t_board_tick(ms, senses, self._reads_plug() if self.measured() else -1, magnet, round(100 * self._now()) if self.measured() else 0)
 
 
 class ForearmBoard(OwnBoard):
@@ -365,9 +378,8 @@ class ForearmBoard(OwnBoard):
     def _goes_on(self, ms, senses, anew):
         mount = self.own.mount
         self.sees += (mount.reads - self.sees) * (1 - math.exp(-1 / mount.present["filter"]))
-        volts = mount.volts(self.own.arm.clock.now) if mount.volts else 24.0
         said = self.measured()
-        self.firmware.forearm_tick(ms, senses, MountSenses(anew and said, -1 if not said else mount.misread or round(self.sees), round(100 * volts) * mount.power * said, round(100 * TOOL) * mount.power * said,
+        self.firmware.forearm_tick(ms, senses, MountSenses(anew and said, -1 if not said else mount.misread or round(self.sees), round(100 * mount.has) * said, round(100 * mount.between) * said, round(100 * TOOL) * mount.power * said,
                                                            mount.remembers and mount.tells))
 
 
@@ -388,19 +400,21 @@ class ToolBoard(OwnBoard):
 
 
 class Mount:
-    """The tool mount: which tool is on, the ring, the wire that tells, and the switch of the tool's 24 V: a circuit that remembers what it was asked for last, and forgets
+    """The tool mount: which tool is on, the ring, the wire that tells, and the switches of the 48 V: a circuit that remembers what it was asked for last, and forgets
     it when there is no tool or its ring is not shut."""
 
     def __init__(self, own):
         self.own, self.name, self._ring, self._wire, self.power = own, None, True, "good", False
-        self.remembers, self.went, self.moved, self.asks = False, -9.0, -9.0, 0        # what the circuit was asked for last; when the 24 V went, and the ring moved; how often
+        self.remembers, self.went, self.moved, self.asks = False, -9.0, -9.0, 0        # what the circuit was asked for last; when the 48 V went, and the ring moved; how often
         self.shorted, self.tries, self.too_soon = False, 0, 0   # a short in the tool: the switch lets go at once. "on"s, and those that came before the switch had forgotten the last short, or while the ring was still moving
         self.tells = True                                       # False: the pin that says what the circuit remembers is dead, and reads low
         self.guards, self.tested = True, 0                      # tested: "on"s with no tool there, which the circuit has to refuse
         self._touching = False                                  # a probe's contact is open: it touches something
         self.stuck = False                                      # the ring's switch is stuck shut
-        self.volts = None                                       # V the forearm board reads of the tool's 24 while its switch is on, when they are not what they should be: function of the time
+        self.volts = None                                       # V the forearm board reads at the tool while its switch is on, when they are not what they should be: function of the time
         self.misread = None                                     # mV the forearm board reads by mistake; the circuit does not
+        self.first_sticks, self.empties, self.had = False, True, False      # its first switch lets everything through; the part that empties the tool is well; it has had them
+        self.tube = False                                       # a tool that is fed along its tube has its supply
         self.present, self.tools = own.text["present"], {t["name"]: t for t in own.text["tool"]}
 
     def put_on(self, name, ring=True, ohms=None, kind=None):
@@ -409,7 +423,7 @@ class Mount:
         self.name, self._ring, self._touching, self.own.tool = name, ring, False, None
         self.itself = ohms or name and self.tools[name]["ohms"]
         if name and self.tools[name]["speaks"]:
-            self.own.tool = self.own.tool_board(kind or self.tools[name]["kind"])
+            self.own.tool, self.tube = self.own.tool_board(kind or self.tools[name]["kind"]), False
         self._sees()
 
     ring = property(lambda self: self._ring, lambda self, shut: (setattr(self, "_ring", shut), setattr(self, "moved", self.own.arm.clock.now), self._sees()))
@@ -423,6 +437,32 @@ class Mount:
         if self._wire == "broken" or self.name is None:
             return 10_000_000
         return (self.tools[self.name]["touch_ohms"] if self._touching else self.itself) + (0 if self._ring or self.stuck else self.present["ring"])
+
+    @property
+    def has(self):
+        """V at the tool."""
+        now = self.own.arm.clock.now
+        if self.power:
+            return self.volts(now) if self.volts else 48.0
+        return 48.0 * (not self.empties or math.exp((self.went - now) / EMPTIES)) if self.had else 0.0
+
+    @property
+    def between(self):
+        """V between the two switches."""
+        return 48.0 if self.power or self.first_sticks else 0.0
+
+    supplied = property(lambda self: self.power or self.tube, doc="The tool has what it lives on, wherever that comes from.")
+
+    @property
+    def fed(self):
+        return self.tools[self.name]["fed"] if self.name else "none"
+
+    def feeds(self, tube):
+        """Whether the hot tool's 24 V are there now. The circuit has nothing to do with them."""
+        tube = tube and self.fed == "tube" and not self.shorted     # that supply holds its current in a short, and nothing starts on it
+        if self.own.tool and tube != self.tube:
+            self.own.tool.power(tube)
+        self.tube = tube
 
     @property
     def reads(self):
@@ -455,9 +495,27 @@ class Mount:
     def _has(self, power):
         if power != self.power:
             self.power = power
-            self.went = self.went if power else self.own.arm.clock.now
-            if self.own.tool:
+            self.went, self.had = self.went if power else self.own.arm.clock.now, True
+            if self.own.tool and self.fed == "mount":
                 self.own.tool.power(power)
+
+
+class Clamp:
+    """The board at the arm's foot, and its trial (Hardware/boards/clamp/README.md). how: "well", "dead", or "stuck on" from its next push until its fuse has opened, which leaves it dead."""
+
+    LASTS, AMPS, FUSE = 0.006, 7.0, 3.0                         # s and A of a push; s until the fuse opens if it does not end
+
+    def __init__(self, own):
+        self.own, self.how, self.pushed, self.pushes = own, "well", -9.0, 0
+
+    def push(self):
+        self.pushed, self.pushes = self.own.arm.clock.now, self.pushes + 1
+
+    def takes(self):
+        since = self.own.arm.clock.now - self.pushed
+        if self.how == "stuck on" and since >= self.FUSE and self.pushed > 0:
+            self.how = "dead"
+        return 0.0 if self.how == "dead" or not self.own.volts else self.AMPS * (0.001 <= since < (self.FUSE if self.how == "stuck on" else self.LASTS))
 
 
 class OwnBoards:
@@ -466,7 +524,7 @@ class OwnBoards:
         self.arm, self.line, self.text, self.volts, self.lies = arm, line, buses.load(), 0.0, buses.motion_sensors()
         self.up = np.array([0.0, 0.0, 1.0])
         self.tool_line, self.tool, self.mount, self._tool_boards = Line(arm.clock, self.text["tool_line"]["line"]), None, None, {}
-        self.mount = Mount(self)
+        self.mount, self.clamp = Mount(self), Clamp(self)
         shapes = {s["name"]: s for s in bought.shapes(("boards",))}
         stands = mujoco.MjData(arm.model)
         mujoco.mj_forward(arm.model, stands)                    # the arm as drawn
@@ -518,7 +576,7 @@ class OwnBoards:
 
     def takes(self, k):
         """W: all that the 48 V feed from the board k on. The forearm board feeds the three joints of the wrist, and the tool."""
-        return sum(self.joint_takes(i) for i in range(k, len(self.arm.motors))) + ITSELF * (len(self.all) - k) + 24.0 * TOOL * self.mount.power
+        return sum(self.joint_takes(i) for i in range(k, len(self.arm.motors))) + ITSELF * (len(self.all) - k) + 48.0 * TOOL * self.mount.power
 
     def power(self, volts):
         was, self.volts = self.volts, volts
@@ -530,6 +588,7 @@ class OwnBoards:
         return [*self.all, self.tool] if self.tool else self.all
 
     def _tick(self):
+        self.mount.feeds(self.arm.box.feeds)
         for b in self._all():
             b._tick()
 

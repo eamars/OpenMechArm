@@ -966,6 +966,56 @@ old = "(comes ? PRESENT_KNOWN_MS : PRESENT_SETTLES_MS)"
 new = "(comes ? PRESENT_SETTLES_MS : PRESENT_SETTLES_MS)"
 says = "FAIL  with no tool on, the program tries whether the circuit refuses"
 
+# --- the hot tool's supply along its tube, and the switches of the mount's 48 V
+
+[[mistake]]
+check = "sim/tool_check.py"
+what = "a leader that hangs keeps the hot tool's supply on"
+file = "Firmware/control/watch/watch.c"
+old = " && now.clock - now.wanted_at < TUBE_HEARD_MS * MS;"
+new = ";"
+says = "FAIL  the leader hangs"
+
+[[mistake]]
+check = "sim/tool_check.py"
+what = "a forearm board that is silent keeps the hot tool's supply on"
+file = "Firmware/control/watch/watch.c"
+old = " && now.clock - now.hot_at < TUBE_HEARD_MS * MS;"
+new = ";"
+says = "FAIL  the forearm board says nothing any more"
+
+[[mistake]]
+check = "sim/tool_check.py"
+what = "the watch shuts its gates and goes on feeding the hot tool"
+file = "Firmware/control/watch/watch.c"
+old = "now.state == WATCH_YES && now.wanted && sees_a_hot_one()"
+new = "now.wanted && sees_a_hot_one()"
+says = "FAIL  the watch shuts the gates, whatever for"
+
+[[mistake]]
+check = "sim/tool_check.py"
+what = "the contact's pin rests at low only before the hot tool gets its supply"
+file = "Firmware/control/watch/watch.c"
+old = ": now.clock - now.rests < TUBE_RESTS_MS * MS;\n    port_contact"
+new = ": false;\n    port_contact"
+says = "FAIL  the contact stays shut while the watch's pin rests at high"
+
+[[mistake]]
+check = "sim/tool_check.py"
+what = "a switch that lets everything through is not noticed"
+file = "Firmware/forearm-board/forearm.c"
+old = "now.unsafe = now.unsafe || now.stays >= TOOL_GONE_MS;"
+new = ""
+says = "FAIL  the first of the two switches lets everything through"
+
+[[mistake]]
+check = "sim/tool_check.py"
+what = "the tool gets the line's 48 V while a joint brakes"
+file = "Firmware/forearm-board/forearm.c"
+old = " && line < TOOL_MOST) {"
+new = " && line < UINT16_MAX) {"
+says = "FAIL  asked for while the line stands at 57 V"
+
 # --- the switch at the lock ring is stuck shut, or its wire is broken
 
 [[mistake]]
@@ -1207,6 +1257,39 @@ file = "Firmware/control/core/joints.c"
 old = "{0, 0, 0, PAUSE, WATCH_LOOKS_MS}"
 new = "{0, 0, 0, PAUSE, 0}"
 says = "FAIL  the leader has J3 take where it stands"
+
+# --- the clamp at the arm's foot
+[[mistake]]
+check = "sim/watch_check.py"
+what = "the clamp is tried once and never again"
+file = "Firmware/control/watch/watch.c"
+old = "        now.clamp = CLAMP_NOT_TRIED;                        // each start has a trial of its own\n"
+new = ""
+says = "FAIL  a leader that switches on without that, though"
+
+[[mistake]]
+check = "sim/watch_check.py"
+what = "the watch does not mind that the clamp was not tried"
+file = "Firmware/control/watch/watch.c"
+old = "    return now.clamp == CLAMP_GOOD || now.clamp == CLAMP_NOBODY_TO_TELL;"
+new = "    return true;"
+says = "FAIL  a leader that switches on without that"
+
+[[mistake]]
+check = "sim/watch_check.py"
+what = "a clamp that does not let go passes"
+file = "Firmware/control/watch/watch.c"
+old = "now.lasted > CLAMP_MOST_MS ? CLAMP_STUCK_ON : "
+new = ""
+says = "FAIL  it does not let go any more"
+
+[[mistake]]
+check = "sim/watch_check.py"
+what = "what a tool takes counts as the clamp's push"
+file = "Firmware/t-board/t-board.c"
+old = "amps - mean < CLAMP_AMPS"
+new = "amps - 0 * mean < CLAMP_AMPS"
+says = "FAIL  a tool takes all it may meanwhile"
 
 # --- Firmware/pins.py. That two pins changed over on a board are found it tries by itself, on every board at each run
 [[mistake]]

@@ -201,6 +201,8 @@ bool boards_hear(const frame_t *frame) {
     } else if (kind == AT_THE_TOOL_SAID && b == AT_FOREARM_BOARD && frame->size == sizeof(at_the_tool_said_t)) {
         memcpy(&boards[b].at_the_tool, frame->data, sizeof(at_the_tool_said_t));
         boards[b].at_the_tool_known = true;
+    } else if (kind == PEAK_SAID && b == CLAMP_BOARD && frame->size == sizeof(peak_said_t)) {
+        return true;                                    // for the watch, which tries the clamp
     } else if (kind == HEAT_SAID && b == AT_TOOL && frame->size == sizeof(heat_said_t)) {
         boards[b].nozzle = (int16_t) get(frame->data, 2);
     } else {

@@ -21,7 +21,7 @@
     link.marks                          where the big joints stand before their magnets: a MagnetMarks (magnet_marks.py), with a file for the same reason
     link.known                          which joints have shown their zeros: a KnownJoints (known_joints.py), with a file for the same reason
     link.shut_at                        where the joints stood as that switch last changed to "shut", in degrees; None: it says "open"
-    link.look_at                        what a person should see to when the arm is off, in words, though the arm itself may go on: a board whose 48 V may be on the wrong lug, or that switch. "" when there is nothing
+    link.look_at                        what a person should see to when the arm is off, in words, though the arm itself may go on: a board whose 48 V may come in by the wrong plug, that switch, a clamp that could not be tried, or a probe whose contact ages. "" when there is nothing
     link.renew("T board at J1", program) gives one of our boards a new program (new_program.py), while the arm is "ready". link.renewing says how it stands, a word of says["program"], and
                                         link.renew_words the same for a person. Until the board has it nothing switches the arm on; then it is on trial, and has to be good for 10 s
     link.run(path)                      sends the path; link.running until the arm stands at its end, or link.refused, or link.state is no longer "on"
@@ -64,7 +64,7 @@ FIRM = ("off", "coming", "silent", "on")        # what link.tool["state"] is whi
 MEAN = buses.load()["own"]["mean"]              # cycles that the boards' motion sensors, and the magnets' sensors, are averaged over
 PASSES = 1500               # values of a magnet's sensor that are kept: 12 s, as long as a joint takes to pass it both ways
 GONE = 0.5                  # s without a word from the control board or the watch, and it counts as gone
-TOLD = 0.070                # s until it is heard that the switch under the lock ring has changed: the forearm board's filter, and the 50 ms it wants to read the same tool (arm/buses.toml). In the
+TOLD = 0.001                # s from when the forearm board knows that the switch under the lock ring has changed until it is heard here. How long the board takes: arm/buses.py, `knows_after`. In the
 #                             simulator; to be measured
 FAR, EASES = 5.0, 0.05       # degrees at once, and what gravity says of a joint is taken as it comes; else this share of each new value counts, as a sensor's reading is never quite still
 FROM_ANYWHERE = ("another joint", "set anew", "elsewhere")   # words of [says] zero: what such a joint says of its angle tells nothing, and nor do limits reckoned from that
@@ -248,7 +248,7 @@ class _End:
 
 class _Rises:
     """Whether the amps of each board on the arm rise when the drives go on, as they do when the 48 V come in by the lug that is meant for them: arm/buses.toml, "amps". flat = those whose amps did not.
-    From just before the drives go on until the arm first stands still with them on. A tool that has its 24 V before that takes more than a joint and changes it as it likes, so then nobody can
+    From just before the drives go on until the arm first stands still with them on. A tool that has its power before that takes more than a joint and changes it as it likes, so then nobody can
     tell; one that gets them afterwards only makes the rise larger."""
 
     def __init__(self, link):
@@ -260,7 +260,7 @@ class _Rises:
     def _is(self):
         link = self.link
         if link.state in OFF:
-            return "off" if link.tool and link.tool["power"] == "off" else None
+            return "off" if link.tool and link.tool["power"] == "off" and link.clamp == "not tried" else None      # the push of its trial counts for nothing
         return "on" if link.state == "on" and not link.report["moves"] else None
 
     def heard(self, name, board):
@@ -294,9 +294,12 @@ class Link:
         self.passes = {joint: deque(maxlen=PASSES) for joint in MARKED}                         # degrees and mV, as a joint went past its magnet
         self.boards, self.felt = {}, None                               # our own boards as they last said, by name; what their motion sensors last felt
         self.besides = {}                                               # degrees by which gravity has the joints that it can tell of stand beside where they say, by name, once it was felt
+        self._ages = {}                                                 # tools whose contact wants cleaning, by name: the words
+        self._by_tube = {t["name"] for t in self.text["tool"] if t["fed"] == "tube"}
         self.tool = None                                                # what is at the tool mount: its "state", its "power", its "nozzle" in °C or None, and "name", "said", "told" as names of tools or None
         self.locked, self.switch, self.known, self._rises = None, LockSwitch(), KnownJoints(), _Rises(self)
-        self.shut_at, self._went = None, deque(maxlen=1 + round(TOLD / self.period))        # where the joints stood in the board's last cycles
+        self._told = {t["name"]: round((buses.knows_after(self.text["present"], t) + TOLD) / self.period) for t in self.text["tool"]}    # cycles from when a tool's switch changes until it is heard
+        self.shut_at, self._went = None, deque(maxlen=1 + max(self._told.values()))         # where the joints stood in the board's last cycles
         self.leader, self.watch = _End(self, send), _End(self, to_watch) if to_watch else None
         self.answer, self._todo, self._at = None, [], None
         self.running, self.refused, self.touched, self.path, self.number, self.first = False, None, None, None, None, 0
@@ -324,6 +327,16 @@ class Link:
     def sides(self):
         """Whether the computer's side is joined to the metal of the arm: "apart" is good."""
         return self.says["sides"][self.watch.report["sides"]] if self.watch and self.watch.report else "apart"
+
+    @property
+    def contact(self):
+        """That of the hot tool's supply in the power box: a word of says["contact"]."""
+        return self.says["contact"][self.watch.report["contact"]] if self.watch and self.watch.report else "off"
+
+    @property
+    def clamp(self):
+        """How the clamp at the arm's foot stood its last trial: a word of says["clamp"]."""
+        return self.says["clamp"][self.watch.report["clamp"]] if self.watch and self.watch.report else "not tried"
 
     @property
     def box_words(self):
@@ -354,14 +367,17 @@ class Link:
     def tool_words(self):
         """What is at the tool mount, for a person."""
         if self.tool and self.tool["power"] == "unsafe":
-            return self.text["tool_power"]["unsafe"]
+            return self.text["tube_power"]["stuck"].format(tool=self.tool["name"]) if self.contact == "stuck" else self.text["tool_power"]["unsafe"]
+        if self.tool and self.tool["power"] == "failed" and any(t["name"] == self.tool["name"] and t["fed"] == "tube" for t in self.text["tool"]):
+            return self.text["tube_power"]["failed"].format(tool=self.tool["name"])
         return self._at_tool(self.tool["state"] if self.tool else "unseen")
 
     @property
     def look_at(self):
         switch, kinds = self.switch.wrong, {b["name"]: b["kind"] for b in self.text["board"]}
         flat = [(words, [f"the {name}" for name in self._rises.flat if kinds[name] == kind]) for kind, words in self.text["amps"]["flat"].items()]
-        return ". ".join(filter(None, (switch[:1].upper() + switch[1:], *(words.format(boards=listed(boards)) for words, boards in flat if boards))))
+        clamp = self.text["at_clamp"][self.clamp] if self.clamp == "nobody to tell" else ""
+        return ". ".join(filter(None, (*(words[:1].upper() + words[1:] for words in (switch, clamp, *self._ages.values())), *(words.format(boards=listed(boards)) for words, boards in flat if boards))))
 
     @property
     def doubts(self):
@@ -423,6 +439,8 @@ class Link:
             return self.watch.wire or "the watch does not answer any more"
         if self.sides != "apart":
             return self.text["sides"][self.sides]
+        if self.state == "ready" and self.clamp in ("dead", "stuck on"):
+            return self.text["at_clamp"][self.clamp]
         own = self._words("why", self.says["why"][self.report["why"]], self.report["joint"], self.report["detail"]) if self.report else ""
         if self.report and self.says["why"][self.report["why"]] == "power box":
             own = self.box_words or own                         # as long as it is so, what to do about it
@@ -451,13 +469,19 @@ class Link:
                 self._rises.heard(name, self.boards[name])
             elif name == "tool":
                 names = {t["kind"]: t["name"] for t in self.text["tool"]}
-                self.tool = {**got, "state": self.says["tool"][got["state"]], "nozzle": None if got["nozzle"] == self.text["own"]["no_value"] else got["nozzle"] / 10, "name": names.get(got["kind"]), "said": names.get(got["said"]), "told": names.get(got["told"]), "power": self.text["tool_power"]["says"][got["power"]]}
+                self.tool = {**got, "state": self.says["tool"][got["state"]], "nozzle": None if got["nozzle"] == self.text["own"]["no_value"] else got["nozzle"] / 10, "name": names.get(got["kind"]), "said": names.get(got["said"]), "told": names.get(got["told"]), "power": "unsafe" if self.contact == "stuck" and names.get(got["kind"]) in self._by_tube else self.text["tool_power"]["says"][got["power"]]}
+                its = next((t for t in self.text["tool"] if t["name"] == self.tool["name"] and "ages" in t), None)
+                if its and its["reads"][0] <= got["reads"] / 1000 <= its["reads"][1]:       # at rest
+                    if got["reads"] / 1000 >= its["ages"]:
+                        self._ages[its["name"]] = its["ages_words"].format(tool=its["name"])
+                    elif got["reads"] / 1000 < its["ages"] - 0.03:
+                        self._ages.pop(its["name"], None)
                 if self.tool["state"] not in FIRM or self.tool["name"] != self.locked:
                     self.locked = None
                 if self.tool["state"] not in FIRM:
                     self.shut_at = None
-                elif self.shut_at is None and self._went:
-                    self.shut_at = np.array(self._went[0]) / PULSES * 360
+                elif self.shut_at is None and self._went and self.tool["name"]:
+                    self.shut_at = np.array(self._went[-min(1 + self._told[self.tool["name"]], len(self._went))]) / PULSES * 360
             elif name == "touch":
                 if got["path"] == self.number:
                     self.touched = np.array(got["touched"]) / PULSES * 360
@@ -604,6 +628,8 @@ class Link:
             self._todo = [(getattr(self, who), step, [value]) for who, step, value in SET_UP]
         elif what == "zero" and self.watch:                         # which lets no joint take a zero that it has not heard of first
             self._todo = [(self.watch, what, value), (self.leader, what, value)]
+        elif what in ("switch on", "switch on weak") and self.watch:    # which lets no joint be switched on before the clamp at the arm's foot has been tried
+            self._todo = [(self.watch, "clamp", [0]), (self.leader, what, value)]
         else:
             self._todo = [(self.leader, what, value)]
         if what == "stop":

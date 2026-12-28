@@ -22,7 +22,8 @@ void port_tool_power(bool on) {
 }
 
 void here_tick(uint32_t ms, const senses_said_t *senses) {
-    mount_t mount = {.anew = reads_anew(), .reads = reads_now(IN_PRESENT), .volts = reads_volts(reads_now(IN_TOOL_VOLTS), IN_TOOL_VOLTS_STAND_FOR), .amps = reads_amps(reads_mean(IN_TOOL_AMPS)),
+    mount_t mount = {.anew = reads_anew(), .reads = reads_now(IN_PRESENT), .volts = reads_volts(reads_now(IN_TOOL_VOLTS), IN_TOOL_VOLTS_STAND_FOR),
+                     .between = reads_volts(reads_now(IN_BETWEEN), IN_BETWEEN_STAND_FOR), .amps = reads_amps(reads_mean(IN_TOOL_AMPS)),
                      .power = gpio_get(PIN_TOOL_REMEMBERS)};
     forearm_tick(ms, senses, &mount);
 }

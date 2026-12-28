@@ -22,7 +22,7 @@ sys.path[:0] = [p for p in (str(REPO / n) for n in ("Software", "sim/apps", "sim
 import link as links  # noqa: E402
 from tool_change import TIP, TOOLS  # noqa: E402
 
-POWER = 3.0                     # s until a tool has its 24 V and has said who it is
+POWER = 6.0                     # s until a tool has its power and has said who it is
 STILL = 3.0                     # s without an answer, or without the arm going on along its path: something is wrong
 
 
@@ -74,7 +74,7 @@ class Steps:
         return self.link.answer == "done"
 
     def _plan_for(self, tool):
-        """A tool with a board of its own has to have said once who it is, or the control board takes no path for it. For that it gets its 24 V."""
+        """A tool with a board of its own has to have said once who it is, or the control board takes no path for it. For that it gets its power."""
         if (yield from self._tells(tool)):
             return
         is_on = lambda: self.link.tool["state"] if self.link.tool and self.link.tool["name"] == tool else None

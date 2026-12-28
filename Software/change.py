@@ -321,10 +321,10 @@ class Change(Steps):
         yield from self._leave(tool)
 
     def _let_go(self, tool, began=None):
-        """At the holder: the 24 V off, the ring open. "" or why not. began: as for _lock."""
+        """At the holder: its power off, the ring open. "" or why not. began: as for _lock."""
         yield from self._ask("tool power", 0)
         if self._about(tool)["speaks"] and not (yield from self._until(lambda: self.state == "off", SOON)):
-            raise Stuck(f"the {tool}'s 24 V do not go off: {self.link.tool_words}. The arm holds it in its holder")
+            raise Stuck(f"the {tool}'s power does not go off: {self.link.tool_words}. The arm holds it in its holder")
         self.says = f"opening the {tool}'s lock ring"
         return (yield from self._lock(1, tool, began))
 
@@ -393,7 +393,7 @@ class Change(Steps):
         yield from self._to_rest(tool, True)
 
     def _power(self, tool):
-        """The 24 V, if it has any use for them."""
+        """Its supply, if it has any use for one."""
         self.says = f"giving the {tool} its power"
         if self._about(tool)["speaks"]:
             yield from self._ask("tool power", 1)
@@ -489,7 +489,7 @@ class LeadOut(Change):
             self.came = f"the {tool} stays in its holder: it was felt to come off the arm there" if was == "loose" else f"the arm had no tool on, at the {tool}'s holder"
             return
         yield from self._ask("at holder", 1)
-        if not (yield from self._tells(tool)):                  # its 24 V only once its ring is known to be shut
+        if not (yield from self._tells(tool)):                  # its power only once its ring is known to be shut
             raise Stuck(self.link.tool_words)
         turns = height(self._stands()) - self._sits < TURNS     # else J6 has not turned the ring here, and cannot
         if not turns and abs(turned) > EARLY + PLAY:

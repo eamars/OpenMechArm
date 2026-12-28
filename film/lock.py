@@ -108,7 +108,7 @@ def _runs(way, tool):
         flange = pose(there.link)
         if np.linalg.norm(flange[:3, 3] - [0, 0, D.HOLDER_FACE]) < 200:
             rows.append({"t": there.arm.clock.now, "flange": flange, "tool": pose(there.body), "ring": there.ring, "locked": there.locked, "torque": abs(there.arm.motors[5].torque),
-                         "power": bool(there.board.own.mount.power), "j6": there.arm.angles()[5]})
+                         "power": bool(there.board.own.mount.supplied), "j6": there.arm.angles()[5]})
     there.arm.clock.every(0.005, look)
     while not (change.done or change.failed):
         change.tick()
@@ -339,7 +339,7 @@ def moments(run):
     """The steps of a change by name: at which time of the run each is shown."""
     r, back, over = run, run.way == "back", holds()[0] + 1.1                 # degrees: there the heads are on the edge of their seats
     if back:
-        down = r.when(~r.rows["power"] & (r.up < play()[3] + 0.1))          # with its 24 V off, if it had any: the first thing the arm does there
+        down = r.when(~r.rows["power"] & (r.up < play()[3] + 0.1))          # with its power off, if it had any: the first thing the arm does there
         gone = r.when(~r.rows["locked"])
         return {"in": r.when(r.before & (r.at[:, 1] < 42.0)), "down": down, "latch": r.when(r.ring < -over), "ramp": r.when(r.ring < -21.0), "drop": r.when(r.ring < -29.3, gone), "free": r.when(r.up > 4.7, gone), "up": r.when(r.up > 22.0, gone)}
     sits = r.when(r.up < 0.0)
@@ -640,7 +640,7 @@ def way():
     arrow(pen, (x(6.2), y(2.6)), (x(9.6), y(2.6)))
     words(pen, (x(7.9), y(2.0)), "opens", 30, anchor="mm")
     rows = [(LATCHED, f"0 to {first:.0f}°", f"The head lies in its seat. {pull(0):.0f} N hold the tool. To open, the ring has to be pressed over the edge: that is the latch."),
-            (HELD, f"{first:.0f} to {rests:.0f}°", f"Held with {pull(-rests + 0.2):.0f} to {pull(-10):.0f} N, but nothing keeps the ring from turning but friction. Past {tool_mount.switch_tells()[3]:.0f}° the 24 V are off."),
+            (HELD, f"{first:.0f} to {rests:.0f}°", f"Held with {pull(-rests + 0.2):.0f} to {pull(-10):.0f} N, but nothing keeps the ring from turning but friction. Past {tool_mount.switch_tells()[3]:.0f}° the tool's power is off."),
             (LOOSE, f"{rests:.0f} to {leaves:.0f}°", "The springs reach the heads no more. The tool hangs on them, 0.2 mm loose."),
             (FREE, f"from {leaves:.0f}° on", "The head goes through the keyhole. The tool is free.")]
     for i, (colour, angle, text) in enumerate(rows):
@@ -675,7 +675,7 @@ def step(scene_, way_, name):
     a = lambda *p, block="holder": tuple((pixels(ABOVE, where(f, block, p))[0] - [60, 50]) * 0.9 + [0, 80])
     b = lambda *p, block="holder": tuple((pixels(OPEN, where(f, block, p))[0] - [40, 160]) * 0.9 + [992, 70])
     words(pen, (24, 14), f"{number + 1}  {STEPS[way_][name]}", 40, bold=True)
-    words(pen, (1010, 872), f"ring open by {max(-turned, 0):.0f}°     pull at the heads {pull(turned) if run.rows['locked'][i] else 0:.0f} N     24 V {'on' if run.rows['power'][i] else 'off'}", 27, SOFT)
+    words(pen, (1010, 872), f"ring open by {max(-turned, 0):.0f}°     pull at the heads {pull(turned) if run.rows['locked'][i] else 0:.0f} N     power {'on' if run.rows['power'][i] else 'off'}", 27, SOFT)
 
     def turns(forth):
         rim = [a(*(np.array([-math.cos(math.radians(q)), math.sin(math.radians(q)), 0]) * 17 + [0, 0, D.HOLDER_FACE + up + FACE_UP])) for q in np.linspace(40, 140, 20)]
@@ -715,7 +715,7 @@ def step(scene_, way_, name):
         named(pen, "0.2 mm down into the seats", (1980, 100), b(*on(D.MOUNT_AT, D.MOUNT_STUDS[0], SEAT - 0.3), block="tool"), anchor="rm")
         named(pen, f"J6 feels the end, then goes back by {play()[1]:.1f}°", (948, 800), a(*on(17, 60, 0.0), block="flange"), anchor="rm")
     if name == "up" and way_ == "take":
-        named(pen, "first the 24 V, then 5.5 mm up", (1980, 540), b(*on(D.MOUNT_AT, 74, FACE_UP + 5), block="tool"), anchor="rm")
+        named(pen, "first its power, then 5.5 mm up", (1980, 540), b(*on(D.MOUNT_AT, 74, FACE_UP + 5), block="tool"), anchor="rm")
     return sheet
 
 
@@ -757,7 +757,7 @@ def film_picture(job):
     words(pen, (48, 34), f"{list(m).index(name) + 1}  {STEPS[way_][name]}", 46, bold=True)
     words(pen, (1000, 1020), f"ring open by {max(-turned, 0):.0f}°: {state}", 30)
     words(pen, (1880, 1020), f"pull {pull(turned) if run.rows['locked'][i] else 0:.0f} N", 30, anchor="ra")
-    words(pen, (48, 988), "The touch probe's plate at its holder. This tool needs no 24 V, so they are not shown", 22, SOFT)
+    words(pen, (48, 988), "The touch probe's plate at its holder. This tool needs no power, so that is not shown", 22, SOFT)
     words(pen, (48, 1020), "J6, the wrist, the tool under its plate, the holder's posts, the switch and the wires are left out", 22, SOFT)
     words(pen, (1880, 44), {1.0: "as fast as it goes"}.get(f["slower"], f"{f['slower']:.0f} times slower"), 30, SOFT, "ra")
     sheet.save(OUT / "film" / way_ / f"{n:04d}.png", compress_level=1)

@@ -5,7 +5,7 @@
     runner.tick()                                   every few milliseconds, after link.tick(). runner.says = what goes on, in words; runner.done
 
 The runner never sets the joints up and never switches them on: after a stop that is a person's to do. Once they are on again it leads the arm back to where the
-path was left and goes on from there. The tool the job was planned for has to be on the arm; the runner gives it its 24 V, and waits when another one is on. lead_back(from, to, heights) has to give a tried path between two postures in degrees, past the print as it is by then, or
+path was left and goes on from there. The tool the job was planned for has to be on the arm; the runner gives it its supply, and waits when another one is on. lead_back(from, to, heights) has to give a tried path between two postures in degrees, past the print as it is by then, or
 None when it finds none.
 
 What is kept: path.npz, written once; where.json, which path number on the board is this job's, and the point it has got to, once a second. The board knows that
@@ -25,7 +25,7 @@ sys.path[:0] = [p for p in (str(REPO / "Software"),) if p not in sys.path]
 import kept  # noqa: E402
 import link as links  # noqa: E402
 
-SEES = 0.5                      # s: so long it may take until the board says that a tool's 24 V are on their way
+SEES = 0.5                      # s: so long it may take until the board says that a tool's supply is on its way
 NEXT_TO = 0.02                  # degrees: nearer than this the arm counts as standing on a point
 EVERY = 1.0                     # s of path between two times it is written down
 
@@ -146,7 +146,7 @@ class Runner:
         elif state == "off" and self._given is not None and link.now - self._given < SEES:
             self.says = f"waits for the {wants}: {link.tool_words}"
         elif state == "off" and self._given is not None:        # once and not again: there may be a short in it
-            self.says = f"the {wants} was given its 24 V and does not have them: take it off and put it on again, or another one"
+            self.says = f"the {wants} was given its supply and does not have it: " + (link.tool_words if link.tool["power"] == "failed" and "tube" in link.tool_words else "take it off and put it on again, or another one")
         elif state == "off":
             link.ask("tool power", [1])
             self._doing, self._given = "tool power", link.now

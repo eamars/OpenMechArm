@@ -464,8 +464,9 @@ def bad_wire():
         went.append([j.target for j in board.tell().joint_is])
         arm.clock.run(board.period)
     wanted = path.rows(0, path.length)
-    same = len(went) == path.length - 1 and (np.array(went) == wanted[:-1]).all()
-    say(same and board.link.spoilt > 20, f"a bad wire to the computer, {board.link.spoilt} of its messages spoilt in 6 s: the arm goes through every point of the path, none twice, none late{'; ' + str(board.refused) if board.refused else ''}")
+    went, waits = np.array(went), len(went) - (path.length - 1)     # when a point comes late the board slows down along the path, and is that much later from then on
+    same = 0 <= waits <= 2 and all((np.minimum(wanted[max(n - waits, 0)], wanted[min(n, len(wanted) - 1)]) <= went[n]).all() and (went[n] <= np.maximum(wanted[max(n - waits, 0)], wanted[min(n, len(wanted) - 1)])).all() for n in range(len(went)))
+    say(same and board.link.spoilt > 20, f"a bad wire to the computer, {board.link.spoilt} of its messages spoilt in 6 s: the arm goes along the whole path, {f'{waits} of its points late' if waits else 'and no point is late'}{'; ' + str(board.refused) if board.refused else ''}")
 
 
 def computer_starts_anew():
