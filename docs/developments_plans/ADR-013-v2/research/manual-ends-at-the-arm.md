@@ -18,9 +18,17 @@ On an arm that is still being built, begin at point 4.
 4. The skin off over both boards.
 5. **The meter on both boards' marked pads, + to -:** under 1 V, or wait.
 6. A photo of the wires as they lie.
-7. **Both ends of the wire unplugged,** held by the plug's housing, never by the wires. A wire that is still plugged in at its far end leads any slip of the iron into that board.
+7. **Both ends of the wire unplugged,** [as below](#plugs-out-and-in). A wire that is still plugged in at its far end leads any slip of the iron into that board.
 
 **If a plug got hot,** look at the half on the board, too. Brown or bent plastic, or dark pins: that board is changed as well, or the new plug gets hot again. If the two halves have melted together, the wires are cut behind the plug and the board goes to the bench with it. Then look for the cause: a joint of solder that is dull or cracked, a plug that was not home, a missing tie.
+
+### Plugs out and in
+
+- **By the housing, never by the wires.** A plug that lies on the board is held over and under, one that stands up by its two long sides. Fingertips get to every plug on the boards but one, with all its neighbours in.
+- **That one is J1's CAN plug at the base:** a camera's post stands before it. The slim long-nose pliers hold it, over and under, no harder than needed.
+- **Of a small plug only about 3 mm stand out of its socket.** So first look which part is the housing and which the socket. It sits with a catch: how that lets go is tried on a spare plug and socket first.
+- **A 48 V plug holds by itself** and wants a firm pull, straight out. It is never pulled or plugged with the power on.
+- Two small plugs may look alike and stand on different edges. Before several come out at once, each gets a flag of cloth tape with its name.
 
 ### A 48 V plug soldered on
 
@@ -96,13 +104,15 @@ What is different for the others:
 
 | Rule in `arm/order.toml` today | In v2 |
 |---|---|
-| Power plugs | the tie within 30 mm stays; J2 and J4 no longer are exceptions, as their lugs are gone; the soldering points to the new page |
+| Power plugs | "has no latch" goes for the boards' plugs: by the maker's drawing they snap, though no paper says so in words; the tie within 30 mm stays; J2 and J4 no longer are exceptions, as their lugs are gone; the soldering points to the new page |
 | 30 mm to spare | stays for the thin wires; the 48 V pairs have the loop |
 | The T board's lugs | goes, as no 48 V lug is left |
 | An earth lug | one wire in a sleeve, if the meter does not ask for the six thin ones |
 | At its zero, The pull test, Measuring a cable, Crimping a GH contact | stay |
 
 ## What it adds to the parts list
+
+The slim pliers (`BLD-PLIERS`) stay: on v2's boards for J1's CAN plug at the base, and for what v1 needs them for and v2 keeps.
 
 | Thing | For | Today |
 |---|---|---|
@@ -118,6 +128,8 @@ What is different for the others:
 **What may leave it:** the crimping tool and the release tool for 4.2 mm contacts, as both 4.2 mm plugs of the forearm board go. Electronics says whether any other is left.
 
 ## Open until the cables are laid
+
+How each plug on the boards is held comes from electronics' search on the drawn arm (`boards.toml`, 45 plugs); nobody has held one.
 
 1. Which side of J1, J2 and J3 gets the plug at the arm, and which the bench. It decides which skin comes off.
 2. Whether one tie can hold both the loop and the plug at each of the four places. The wiring page asks for a tie at the loop and one within 30 mm of the plug.
