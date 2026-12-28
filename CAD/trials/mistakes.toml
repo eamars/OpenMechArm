@@ -522,6 +522,15 @@ old = 'step = "forearm/forearm-end-wall"'
 new = 'step = "forearm/forearm"'
 says = "forearm/forearm-end-wall.step is drawn, but arm/arm.toml"
 
+# --- CAD/tool_mount.py
+[[mistake]]
+check = "CAD/tool_mount.py"
+what = "the room round the flange's pins in the tool plate as small as it once was: their ends met its round corners"
+file = "CAD/dims.py"
+old = "PIN_ROOM = (27.5, 19.0, 2.8)"
+new = "PIN_ROOM = (28.0, 17.0, 2.8)"
+draw = true
+says = "FAIL  air round the flange's pins"
 # --- arm/bom.py
 [[mistake]]
 check = "arm/bom.py"

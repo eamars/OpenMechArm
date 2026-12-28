@@ -396,7 +396,6 @@ def tool_plate(j6):
         at = lambda z: on_mount(j6, MOUNT_AT, angle, z)
         s.cut_cyl(at(low), at(tip - BALL_HOLE / 2), BALL_HOLE)
         s.cut_cone(at(tip - BALL_HOLE / 2), BALL_HOLE, at(tip - BALL_CONE_END / 2), BALL_CONE_END)
-        s.cut_cyl(at(low), at(top), BALL_CONE_END)
     return s
 
 

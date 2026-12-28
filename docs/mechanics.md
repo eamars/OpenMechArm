@@ -275,7 +275,7 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - Base plate: M3 threads 7 mm deep and no deeper. Shoulder bracket's rear edge: a cutting tap, only 1 mm of metal is left at four of the threads. The thread in the ear on its upright is cut from the front, through the wider hole: from behind there is no room for the tap's holder.
 - Camera yoke: all of it from below; its top stays as supplied. The three slots are 4.4 wide, a Ø4 cutter's.
 - Tool flange, the bay of the lock's switch: 14.2 mm wide, +0.05/0. It guides the switch's bridge.
-- The switch's bridge: from 1.5 mm plate, both faces as supplied. Its tongue 14.15 mm wide, 0/-0.05. The edge on its inner curve is broken 0.3 mm, no burr: the switch's two thin wires are near it.
+- The switch's bridge: from 1.5 mm sheet, 6061-T6, both faces as supplied. Its tongue 14.15 mm wide, 0/-0.05. The edge on its inner curve is broken 0.3 mm, no burr: the switch's two thin wires are near it.
 - Wrist bracket 1: stock for the vice is left under J4's face and faced off last. Never gripped across J5's pocket.
 - Upper arm: 16 screw holes are sunk 25 mm deep from the outer face, Ø6.5, flat at the bottom. That is all a Ø6 cutter reaches.
 - Slopes may be left in steps.
@@ -291,7 +291,6 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - Tool holder: the recess's floor flat to 0.1 mm, no burr on its edge or on the studs.
 - Every face that touches a joint, the seat round its ring as well as the face that sits on its output, stays bare metal as machined, with no coating, and is delivered free of oil: at a hard stop friction alone holds the joint there. The metal under each earth lug and on the contact block's two seats in the tool flange stays bare too: those two earth the flange. The wire slots' edges broken by hand.
 - Tool flange, the camera wires' slot: two bevels in its floor are drawn and made by hand, 1 mm where it opens into the middle, 0.5 mm round the screw's recess it runs over. No bevel cutter reaches them well. The wires lie on them.
-- Marks: the top plate's front, and the side each joint's sockets point to.
 
 ## The camera yoke
 

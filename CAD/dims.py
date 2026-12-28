@@ -137,9 +137,11 @@ TOOL_LOBE = 6.5             # radius
 TOOL_RESTS = [7.5, 127.5]   # two more lobes, with nothing in them. Without the first a tool would drop through its holder's mouth; the second keeps it in the
                             # recess there after a knock: it shifts by 0.7 mm or so, instead of 2.6, and the mount takes 0.75 (CAD/rack)
 TOOL_REST_ROOT = 3.1        # and where those two run into the round: closer to the ball lobes than the others stand, so 4.0 would leave a corner no cutter makes
-BALL_HOLE, BALL_CONE_END = 8.2, 3.4     # a hole with a 90 degree bottom, which the ball touches on a circle, and a small one through
-PIN_ROOM = (28.0, 17.0, 2.8)            # room round the pins, from here outwards: how wide, how deep
-ISO_CIRCLE, ISO_CENTRE_D, ISO_M6_TAP, ISO_AT = 50.0, 31.5, 5.0, 45.0        # ISO 9409-1-50-4-M6, for a bought tool. The middle is open, so its collar centres it
+BALL_HOLE, BALL_CONE_END = 8.2, 3.4     # a hole with a 90 degree bottom, which the ball touches on a circle. The plate ends before the cone does, so it is open in front there, Ø3.6
+PIN_ROOM = (27.5, 19.0, 2.8)            # room round the pins, from here outwards: how wide, how deep. The pins begin at 28.2 and must not meet its wall or its round corners, or a
+                            # ball is kept off its seat (CAD/tool_mount.py)
+ISO_CIRCLE, ISO_CENTRE_D, ISO_M6_TAP, ISO_AT = 50.0, 31.5, 5.0, 48.0        # ISO 9409-1-50-4-M6, for a bought tool. The middle is open, so its collar centres it.
+                            # At 48 degrees two of the threads stand as far as they can from the room round the pins
 PAD_BOARD, PAD_BOARD_DEEP = 40.0, 2.0   # the contacts' board, glued on the ledge round that opening
 TOOL_WIRES = (270.0, 10.0, 5.0)         # the tool's wires leave under that board, over the rim: angle, how wide, how deep.
 TOOL_EARTH = 253.0          # a lobe with an M3 thread, for the earth lug, on the tool's side

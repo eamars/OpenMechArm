@@ -60,6 +60,7 @@ RING_YIELD = 750.0              # MPa, 42CrMo4 bought quenched and tempered, the
 EXACT = 0.05                    # the flange's wall, its posts' length, the pins' pockets (deep, wide), the ball holes' depth, the ring's seats
 PLATE = 0.10                    # the lock ring's thickness
 SHOULDER = (0.0, 0.25)          # a shoulder screw's length over its name (Ganter's ISO 7379)
+PIN_AIR = 0.5                   # what a pin needs all round in the tool plate: its room's wall may be 0.2 off, and the pin may lie 0.3 nearer, as far as the flange's own pocket lets it
 GLUE = (0.0, 0.03)              # under a pin or a ball (assumed)
 SPRING_THICK = 0.02             # a disc spring's
 PIN_UP = D.FLANGE - D.SEAT_DEEP + D.SEAT_PIN / 2        # the pins' axes and the balls' middles over J6's output
@@ -264,6 +265,18 @@ def told_wrong():
             ("proven: it says of a locked ring that it is open, lever worn 0.05", share(held_in < 0.05), 1.0), ("proven: it says of an open ring that it is shut", share(let_out < 0), 1.0)]
 
 
+def pins_clear():
+    """mm of air that the least free of the flange's six pins has in the tool plate, by its STEP file. One that touches keeps its ball off its seat."""
+    import bought
+    import solids
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    plate = solids.tool_parts()["tool plate"]
+    pins = [s for s in bought.shapes({"tool plate"}) if s["name"].startswith("tool mount, seat pin")]
+    if len(pins) != 6:
+        raise RuntimeError(f"{len(pins)} seat pins in arm/bought.toml, not six")
+    return min(BRepExtrema_DistShapeShape(plate, solids.cylinder(*s["ends"], D.SEAT_PIN)).Value() for s in pins)
+
+
 def hardest(j6=None):
     """N·m: the most that J6 turns the lock ring with, at its limit there and with a gear that loses only 10 %. At the end of the ring's way it pushes so hard in every change."""
     j6 = j6 or next(j for j in sizing.load(HERE.parent / "arm" / "arm.toml", HERE.parent / "arm" / "joints.toml")[1] if j["name"] == "J6")
@@ -319,6 +332,9 @@ def main() -> int:
     for what, part, most_ in heights(bends) + told_wrong():
         bad += part > most_
         print(f"  {'pass' if part <= most_ else 'FAIL'}  {what:<52} {part:5.2f} %, at most {most_:g} asked")
+    air = pins_clear()
+    bad += air < PIN_AIR
+    print(f"  {'pass' if air >= PIN_AIR else 'FAIL'}  air round the flange's pins in the tool plate, by the drawing    {air:.2f} mm, at least {PIN_AIR:g} asked")
     print()
     for what, asked, stands, unit, wanted in out:
         ok = stands / asked >= wanted
