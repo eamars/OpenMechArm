@@ -10,12 +10,12 @@ import math
 import numpy as np
 
 REMANENCE, RADIUS, THICK = 1200.0, 2.5, 3.0     # mT and mm: about N35; 5 mm across, 3 thick
-DEEPER = 0.6                                    # mm: the sensing spot inside the sensor's case (assumed)
-EDGE = 30.0                                     # mT
+DEEPER = 0.49                                   # mm: the sensing spot of a DRV5055 in its case with legs, under the bevelled face, which looks to the magnet (TI, figure 6-5)
+EDGE = 45.0                                     # mT; the sensor's range is 85
 STRAY = 2.0                                     # mT: the motor's own field at the sensor, either way (assumed)
 CREEP = (0.05, 0.1)                             # mm: what glue, magnet and sensor move between learning and use (assumed)
 SEEN = 6.0                                      # mT: a reading that is surely the magnet, three times the motor's
-JOINTS = {"J1": (1.5, 52.0, 0.28), "J2": (2.0, 50.0, 0.26), "J3": (1.5, 47.0, 0.17)}      # mm from face to face, mm from the axis; degrees needed to take the probe (ADR-012)
+JOINTS = {"J1": (2.2, 52.0, 0.28), "J2": (2.7, 50.0, 0.26), "J3": (2.0, 47.0, 0.17)}      # mm from face to face, 1 of it aluminium before the sensor; mm from the axis; degrees needed to take the probe (ADR-012)
 
 r = (np.arange(25) + .5) * RADIUS / 25
 turn = np.linspace(0, 2 * math.pi, 48, endpoint=False)

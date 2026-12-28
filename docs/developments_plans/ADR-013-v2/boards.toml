@@ -1,0 +1,82 @@
+# v2's boards before their copper: outline, holes, and which plug sits where on which edge. Mechanical draws rooms, threads and carriers from here.
+# Once a board's STEP file stands in Hardware/boards/, that file holds and its part here goes.
+#
+# Each board is seen on the side with its parts, mm from its lower left corner: x to the right, y up.
+#   holes     for M3, 3.4 wide; 7 round each stay free on both sides
+#   high      how high the parts stand; under: what has to stay free below the board. The 48 V pins stand out there, live
+#   left, right, bottom, top   its plugs: what for, kind, pins, the middle of the plug along that edge from the lower left corner
+#   place     where it was tried on the drawn arm: that corner on the face with the parts, then where the board's x and y point. All in the arm's axes, arm stretched out
+
+[plug]          # mm: wide (and more for each pin after the first); out: how far it stands out over the edge with the first of its wires; high over the board; deep: how far its socket reaches in
+XT30 = { wide = 10.2, more = 0.0, out = 16.0, high = 7.0, deep = 14.0 }
+GH = { wide = 4.5, more = 1.25, out = 8.0, high = 4.3, deep = 6.5 }
+
+["T board"]     # three alike; the plug for the clamp is fitted at the base only
+size = [50.0, 50.0]
+holes = [[4.0, 25.0], [40.0, 25.0]]
+high = 14.0
+under = 6.0
+rests = [[24.0, 3.0], [28.5, 47.0]]          # 6 across: no part and no pin below the board there, so a carrier can hold it up
+bottom = [["48 V in", "XT30", 2, 5.6], ["CAN in", "GH", 6, 17.6], ["sensors and mark", "GH", 10, 32.6], ["trigger", "GH", 2, 44.8]]
+top = [["48 V on", "XT30", 2, 5.6], ["48 V to the joint", "XT30", 2, 17.1], ["CAN on", "GH", 6, 29.0], ["48 V to the clamp", "XT30", 2, 41.4]]
+right = [["shell", "GH", 11, 16.0], ["the joint's CAN", "GH", 3, 31.0]]
+[["T board".place]]
+where = "base"
+corner = [-5.0, -68.0, 19.6]
+x = [0.0, -1.0, 0.0]
+y = [1.0, 0.0, 0.0]
+[["T board".place]]
+where = "shoulder"
+corner = [10.0, -56.85, 168.0]
+x = [1.0, 0.0, 0.0]
+y = [0.0, 0.0, 1.0]
+[["T board".place]]
+where = "elbow"
+corner = [132.0, 104.25, 166.0]
+x = [0.0, 0.0, 1.0]
+y = [1.0, 0.0, 0.0]
+
+[clamp]
+size = [45.0, 40.0]
+holes = [[3.5, 20.0], [41.5, 20.0]]
+high = 16.0
+under = 6.0
+top = [["trial", "GH", 12, 13.0]]
+bottom = [["48 V, soldered, two holes for a tie", "wires", 2, 12.0], ["resistor, soldered, two holes for a tie", "wires", 2, 33.0]]
+[[clamp.place]]
+where = "base"
+corner = [70.0, -113.0, 19.6]
+x = [1.0, 0.0, 0.0]
+y = [0.0, 1.0, 0.0]
+
+["clamp's resistor"]                         # 6.8 ohm in the usual aluminium case for 50 W, flat on metal; by the sheets of two makers, who agree on the holes
+body = [51.0, 30.0, 17.0]
+with_its_tags = 72.5                         # along the 51; the two wires are soldered on there
+holes_apart = [39.7, 21.4]                   # M3
+
+["forearm board"]
+size = [74.0, 94.0]
+cut = [48.0, 30.0, 74.0, 78.0]               # from this corner to that one there is no board: J4's plugs
+holes = [[10.0, 27.0], [44.0, 27.0], [10.0, 65.0], [44.0, 65.0]]
+high = 22.0
+under = 8.0
+left = [["shell", "GH", 11, 15.0], ["48 V in", "XT30", 2, 74.5], ["CAN in", "GH", 6, 86.6]]
+bottom = [["sensors", "GH", 10, 10.0], ["the tool's 48 V", "XT30", 2, 25.5], ["the tool's signals", "GH", 5, 41.0], ["the wrist's CAN", "GH", 3, 55.5], ["trigger", "GH", 2, 69.0]]
+top = [["48 V to J4", "XT30", 2, 24.0], ["48 V to J5", "XT30", 2, 42.0], ["48 V to J6", "XT30", 2, 60.0]]
+[["forearm board".place]]
+where = "forearm"
+corner = [332.0, 12.9, 144.0]
+x = [1.0, 0.0, 0.0]
+y = [0.0, 0.0, 1.0]
+
+["control board"]                            # outline, holes and place as in v1; only the arm's plugs move to the side that looks to -y
+size = [120.0, 75.0]
+holes = [[4.0, 4.0], [116.0, 4.0], [4.0, 71.0], [116.0, 71.0]]
+high = 30.0
+under = 6.0
+left = [["the watch's two outputs", "GH", 12, 17.6], ["power box", "GH", 7, 34.4], ["CAN A", "GH", 3, 45.4], ["CAN B", "GH", 3, 54.0], ["CAN C", "GH", 3, 62.6]]
+[["control board".place]]
+where = "control"
+corner = [-72.0, -60.0, 23.6]
+x = [0.0, 1.0, 0.0]
+y = [-1.0, 0.0, 0.0]
