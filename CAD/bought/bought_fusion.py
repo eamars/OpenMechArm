@@ -7,7 +7,8 @@ Runs inside Fusion with the arm's assembly open, "OpenMechArm assembly".
 
   sync()    takes in each file that is new or has changed since it was last taken in, in place of the old one, and takes out what no longer has a file. Each becomes one component; the
             shapes inside keep their names. A shape takes some 9 seconds to come in, as the design is one that is saved in the cloud, and a call has to be done
-            within five minutes: so one file a call, only=(name,), an hour for the whole arm. left() names those still to be taken in
+            within five minutes: so one file a call, only=(name,), an hour for the whole arm. left() names those still to be taken in. Each goes into the group of its kind, KINDS,
+            so that all skins or all cables are hidden or faded at once
   note()    after saving: writes down what the model holds, CAD/assembly/in-fusion.json, to be committed. write_model.py behind says from it what has changed since
   show()    shows what is always on the arm and the options named, and hides the other options with their screws, and what a shown option takes the place of. skin=False hides the skin
   holder()  with the design "OpenMechArm tool holder" open: draws it anew from its file
@@ -25,6 +26,7 @@ import adsk.fusion
 
 HERE = Path(__file__).resolve().parent
 sys.path += [str(HERE.parent), str(HERE.parent / "assembly")]
+import assembly_fusion as tree  # noqa: E402
 import looks_fusion as looks  # noqa: E402
 import parts_fusion as pf  # noqa: E402
 import stamp  # noqa: E402
@@ -34,11 +36,19 @@ MODEL = HERE.parents[1] / "out" / "model"          # written by CAD/assembly/wri
 NOTE = HERE.parent / "assembly" / "in-fusion.json"  # what the model holds, for write_model.behind()
 HOLDER = "tool holder"
 OPTIONS = ("tool plate", "wired camera", "boards")
+SKINS = "skins"
+KINDS = (       # which files make a kind, and its group in the tree: the first that fits. What is fixed in the skin comes off with it, so it is hidden with it, but can stay as it is when only the shells are faded
+    (r"skin, ", (SKINS, "shells")), (r"in the skin |cables, .* skin$", (SKINS, "lights and fans in them")), (r"tool, |(metal, )?tool plate$", ("tools",)),
+    (r"metal, ", ("metal",)), (r"cables, ", ("cables",)), (r"screws ", ("screws",)), (r"", ("bought parts",)))
 
 
 def _ours():
     """file -> its mark, and how each of its parts is painted."""
     return json.loads((MODEL / "looks.json").read_text(encoding="utf-8"))
+
+
+def _kind(name):
+    return next(kind for pattern, kind in KINDS if re.match(pattern, name))
 
 
 def _files():
@@ -74,10 +84,10 @@ def _paint(dsn, occ, colours):
 def sync(only=None):
     dsn = pf.design()
     root, ours = dsn.rootComponent, _ours()
-    for name, occ in pf.tagged(root, pf.ATTR_PART).items():        # drawn inside Fusion, as it was done until 2026-12-25
+    for name, occ in tree.tagged(root, pf.ATTR_PART).items():        # drawn inside Fusion, as it was done until 2026-12-25
         occ.deleteMe()
         print(name, "comes from its file now: the old one taken out")
-    placed, files = pf.tagged(root, ATTR), _files()
+    placed, files = tree.tagged(root, ATTR), _files()
     for name in placed.keys() - files.keys():
         placed[name].deleteMe()
         print(name, "has no file any more: taken out")
@@ -87,6 +97,7 @@ def sync(only=None):
         old = placed.get(name)
         if old is not None:
             if old.attributes.itemByName(pf.ATTR_GROUP, "file").value == mark:
+                tree.into(root, old, _kind(name))
                 print(name, "is up to date")
                 continue
             old.deleteMe()
@@ -98,12 +109,14 @@ def sync(only=None):
             _paint(dsn, new, ours[name]["looks"])
         elif not name.startswith("cables, "):       # those have the colours of the assembly manual
             _blacken(dsn, new)
-        print(name, "taken in:", new.childOccurrences.count, "shapes")
+        shapes = new.childOccurrences.count
+        tree.into(root, new, _kind(name))
+        print(name, "taken in:", shapes, "shapes")
 
 
 def _marks():
     """What the open design holds: name -> its file's mark."""
-    return {n: occ.attributes.itemByName(pf.ATTR_GROUP, "file").value for n, occ in sorted(pf.tagged(pf.design().rootComponent, ATTR).items())}
+    return {n: occ.attributes.itemByName(pf.ATTR_GROUP, "file").value for n, occ in sorted(tree.tagged(pf.design().rootComponent, ATTR).items())}
 
 
 def left():
@@ -132,10 +145,13 @@ def _blacken(dsn, group):
 
 
 def show(options=("tool plate", "wired camera"), skin=True):
-    groups, there, hidden = pf.tagged(pf.design().rootComponent, ATTR), set(), set()
+    root = pf.design().rootComponent
+    groups, there, hidden = tree.tagged(root, ATTR), set(), set()
+    for kind, occ in tree.tagged(root, tree.ATTR_KIND).items():
+        occ.isLightBulbOn = skin or kind != SKINS
     for name, occ in groups.items():
         kind = name.removesuffix(" more").removeprefix("metal, ")
-        occ.isLightBulbOn = (kind not in OPTIONS or kind in options) and (skin or not name.startswith("skin, "))
+        occ.isLightBulbOn = kind not in OPTIONS or kind in options
         (there if occ.isLightBulbOn else hidden).update(_name(c) for c in occ.childOccurrences)
     instead = {s["name"] for s in tomllib.loads((HERE.parents[1] / "arm" / "bought.toml").read_text(encoding="utf-8"))["shape"] if s.get("not_with") in options}
     for occ in groups.values():
@@ -159,8 +175,8 @@ def check(name, joints=("J1", "J2", "J3", "J4", "J5", "J6")):
     only surfaces: for those, whether they meet at all."""
     app = adsk.core.Application.get()
     root, solid = pf.design().rootComponent, adsk.fusion.TemporaryBRepManager.get()
-    models, tried = pf.tagged(root, pf.ATTR_JOINT), 0
-    group = list(_boxed(pf.tagged(root, ATTR)[name]))
+    models, tried = tree.tagged(root, pf.ATTR_JOINT), 0
+    group = list(_boxed(tree.tagged(root, ATTR)[name]))
     for j in joints:
         found, theirs = {}, list(_boxed(models[j]))
         for ours, a, low, high in group:

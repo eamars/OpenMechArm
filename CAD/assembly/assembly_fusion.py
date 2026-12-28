@@ -15,6 +15,10 @@ joint's name, so the scripts find it whatever else is added to the assembly, and
 the position it was inserted at, so sync() can tell when arm.toml has moved on. Everything else comes
 in from STEP files: CAD/bought/bought_fusion.py.
 
+The assembly's tree has a group for each kind of thing, so that the owner can hide or fade all skins,
+or all cables, at once. A group's eye and its opacity act on all in it. A group is a component that
+holds nothing but its members, and carries the attribute "kind". into() puts a thing in its group.
+
 To run one through the Fusion MCP, send a script whose run() loads this file and calls it.
 """
 
@@ -36,6 +40,8 @@ ASSEMBLY_NAME = "OpenMechArm assembly"
 ATTR_GROUP = "OpenMechArm"
 ATTR_JOINT = "joint"
 ATTR_PLACED = "placed"
+ATTR_KIND = "kind"
+JOINTS = ("joints",)
 
 
 def _vec(v):
@@ -85,13 +91,42 @@ def _assembly(app):
     return adsk.fusion.Design.cast(app.activeProduct)
 
 
-def _joint_occurrences(root):
+def _with_groups(occurrences):
+    """What stands in the tree and in its groups, seen from the top: what we wrote on a member is
+    found there, and not on the member as its group alone sees it."""
+    for occ in occurrences:
+        yield occ
+        if occ.attributes.itemByName(ATTR_GROUP, ATTR_KIND):
+            yield from _with_groups(occ.childOccurrences)
+
+
+def tagged(root, attr):
     found = {}
-    for occ in root.occurrences:
-        attr = occ.attributes.itemByName(ATTR_GROUP, ATTR_JOINT)
-        if attr:
-            found[attr.value] = occ
+    for occ in _with_groups(root.occurrences):
+        a = occ.attributes.itemByName(ATTR_GROUP, attr)
+        if a:
+            found[a.value] = occ
     return found
+
+
+def into(root, occ, kind):
+    """Moves a thing into its group, made if it is not there: ("skins", "shells") is one group inside
+    another. Returns the thing where it stands now."""
+    if tuple(step.rpartition(":")[0] for step in occ.fullPathName.split("+")[:-1]) == tuple(kind):
+        return occ
+    over = None
+    for k in range(1, len(kind) + 1):
+        path = "/".join(kind[:k])
+        group = tagged(root, ATTR_KIND).get(path)
+        if group is None:
+            group = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())
+            group.component.name = kind[k - 1]
+            group.isGroundToParent = True
+            group.attributes.add(ATTR_GROUP, ATTR_KIND, path)
+            if over:
+                group = group.moveToComponent(over)
+        over = group
+    return occ.moveToComponent(over)
 
 
 def build():
@@ -111,7 +146,7 @@ def sync():
     root = design.rootComponent
     arm, catalogue = _load()
     files = _vendor_files(_find_folder(app))
-    placed = _joint_occurrences(root)
+    placed = tagged(root, ATTR_JOINT)
     for j in arm["joint"]:
         spec = catalogue[j["model"]]
         want = _matrix(spec, j)
@@ -120,6 +155,7 @@ def sync():
         if occ is not None:
             was = occ.attributes.itemByName(ATTR_GROUP, ATTR_PLACED)
             if was and was.value == want_text:
+                into(root, occ, JOINTS)
                 print(j["name"], "already in place")
                 continue
             # Moving a linked occurrence through the API did not hold (2026-12-21: transform2
@@ -134,6 +170,7 @@ def sync():
         occ.attributes.add(ATTR_GROUP, ATTR_JOINT, j["name"])
         occ.attributes.add(ATTR_GROUP, ATTR_PLACED, want_text)
         occ.isGroundToParent = True
+        into(root, occ, JOINTS)
         print(j["name"], "inserted")
     app.activeViewport.fit()
 
@@ -142,7 +179,7 @@ def check():
     app = adsk.core.Application.get()
     design = _assembly(app)
     arm, _ = _load()
-    placed = _joint_occurrences(design.rootComponent)
+    placed = tagged(design.rootComponent, ATTR_JOINT)
     worst = 0.0
     for j in arm["joint"]:
         occ = placed.get(j["name"])
