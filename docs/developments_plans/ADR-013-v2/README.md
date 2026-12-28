@@ -20,6 +20,7 @@
 9. **The lights:** "I'm ok with your proposal for the LED." That is one stiff board a side, with the skin that is drawn again.
 10. **An easier zero:** "based on your previous zeroing research, I'd prefer a easier zero process in case the motor moves while powering down. Perhaps IMU based absolute reference to the gravity? Or hall effect sensor or even mechanical switch?"
 11. **The zero in two steps:** "I think you may overlooked your zeroing. The zeroing is good to take the probe. Then you should use the probe to perform fine zeroing do you?"
+12. **Which probe:** "Can you ask an agent to look for a good enough probe from Taobao, instead of several hundreds dollar ones? We arenot building the precision CNC, so getting the repeatibility is what we need." What the arm asks of a probe is in `docs/mechanics.md`; the search looks for one that meets it at a small price.
 
 **On 10, from the record, and what the master coordinator recommended; the owner answered with 11:**
 
