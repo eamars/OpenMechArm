@@ -537,6 +537,88 @@ what = "a thing that is drawn and not in the BOM"
 shape = { on = "bench", box = [[400.0, 400.0, 0.0], [410.0, 410.0, 10.0]] }
 says = "'planted' is drawn and has no line"
 
+# --- CAD/drawing.py, the shop drawings
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "a tolerance that no paper asks"
+file = "CAD/drawings.toml"
+after = 'name = "base top"'
+old = 'ask = "0.03"'
+new = 'ask = "0.02"'
+says = "0.02 is asked"
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "a groove that is not where the drawing says"
+file = "CAD/drawings.toml"
+after = 'name = "base top"'
+old = "walls = 52.44"
+new = "walls = 52.40"
+says = "a wall 52.4 off the middle: 0 on the part"
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "a pocket whose depth nobody gives"
+file = "CAD/drawings.toml"
+after = 'name = "base top"'
+old = '{ on = "S", along = "deep", of = [0.0, 10.0], at = -45.0, off = 14 },'
+new = ""
+says = "base top: 1 faces that no word"
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "another slope than the part has"
+file = "CAD/drawings.toml"
+after = 'name = "lock ring"'
+old = "slopes = 8.13"
+new = "slopes = 8.3"
+says = "slopes of 8.3: 0 on the part"
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "a hole more than the part has"
+file = "CAD/drawings.toml"
+after = 'name = "tool plate"'
+old = "d = 5.0, count = 4"
+new = "d = 5.0, count = 5"
+says = "4 holes at D, 5 meant"
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "a tongue of another width"
+file = "CAD/drawings.toml"
+after = 'name = "switch bridge"'
+old = "of = [0.0, 14.15]"
+new = "of = [0.0, 14.2]"
+says = "x 14.2: 0 on the part"
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "a letter that hangs in the air"
+file = "CAD/drawings.toml"
+after = 'name = "tool plate"'
+old = 'datum = [{ on = "S", tip = [26.5, 0.0]'
+new = 'datum = [{ on = "S", tip = [37.0, 0.0]'
+says = "the sign A at [37.0, 0.0] touches no line"
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "an arrow that points beside its rounding"
+file = "CAD/drawings.toml"
+after = 'name = "holder plate"'
+old = "tip = [37.66, -63.66]"
+new = "tip = [30.0, -55.0]"
+says = "touches no line of the part"
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "a depth in a cut, and not from which face"
+file = "CAD/drawings.toml"
+after = 'name = "holder plate"'
+old = "{cone_deep} deep from the top face"
+new = "{cone_deep} deep"
+says = "does not say from which face the depth counts"
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "a word changed after the sheet was drawn"
+file = "CAD/drawings.toml"
+after = 'name = "holder plate"'
+old = "a tool slides in there"
+new = "a tool goes in there"
+says = "holder plate: older than the part, its words or its tolerances"
+
 # --- CAD/machining.py
 [[mistake]]
 check = "CAD/machining.py"

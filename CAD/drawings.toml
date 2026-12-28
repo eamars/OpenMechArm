@@ -212,6 +212,7 @@ table = [{ at = [11, 190], wide = 195 }]
 
 [lock-ring]
 name = "lock ring"
+read = { on = 2026-12-28, of = "919623e2535d" }
 metal = "42CrMo4 +QT"
 cut_from = "thicker stock of 42CrMo4 +QT, both faces ground to 3 mm"
 from = "Bought quenched and tempered, about 30 HRC"
@@ -247,6 +248,7 @@ table = [{ at = [222, 14], wide = 184 }]
 
 [holder-plate]
 name = "holder plate"
+read = { on = 2026-12-28, of = "589cd31a1139" }
 cut_from = "30 mm plate, 6061-T651"
 from = "30 mm plate, milled on both faces"
 notes = ["Recess, studs, holes and outline come from one clamping. The underside is only cut flat; the two arms are not pressed together meanwhile, or the recess is wider once they spring back.",
