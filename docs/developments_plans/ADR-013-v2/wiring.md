@@ -180,6 +180,6 @@ Recommended in bold.
 | Does the camera lose pictures over an hour of turning? | its wires can be laid whole, but are then no sections |
 | Does a mark come back to 0.15°, and leave the joint's own sensors alone? | the pins stay |
 
-**Open on the boards:** the gripper motor's own capacitors, which its converter has to start; a fuse of 0.2 A for 100 V; the tool switch's values, a first try.
+**Open on the boards:** the gripper motor's own capacitors. Its converter starts 350 µF at most, and the motor's maker does not say what it has. The meter tells, once there is a motor.
 
 [Board by board and cable by cable](research/electronics-list.md): what is too small for this page.
