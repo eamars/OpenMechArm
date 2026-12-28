@@ -9,6 +9,16 @@
   "cut": "12 mm plate, 6061-T651",
   "of": "7f08f0031254"
  },
+ "base-post-1": {
+  "name": "base post 1",
+  "file": "base-post-1",
+  "pictures": [
+   "base-post-1.png"
+  ],
+  "number": "MET-BASE-POST",
+  "cut": "round bar Ø35, 6061-T6",
+  "of": "75ac0b75984a"
+ },
  "base-top": {
   "name": "base top",
   "file": "base-top",
@@ -18,6 +28,16 @@
   "number": "MET-BASE-TOP",
   "cut": "15 mm plate, 6061-T651",
   "of": "3e32df040545"
+ },
+ "bench-strip": {
+  "name": "bench strip",
+  "file": "bench-strip",
+  "pictures": [
+   "bench-strip.png"
+  ],
+  "number": "MET-BENCH-STRIP",
+  "cut": "flat steel bar 40 x 10",
+  "of": "ca679ae267ad"
  },
  "camera-yoke": {
   "name": "camera yoke",
@@ -70,6 +90,16 @@
   "cut": "30 mm plate, 6061-T651",
   "of": "589cd31a1139"
  },
+ "holder-post": {
+  "name": "holder post",
+  "file": "holder-post",
+  "pictures": [
+   "holder-post.png"
+  ],
+  "number": "MET-HOLDER-POST",
+  "cut": "round bar Ø20, 6061-T6",
+  "of": "0f75c99587ba"
+ },
  "lock-ring": {
   "name": "lock ring",
   "file": "lock-ring",
@@ -89,6 +119,16 @@
   "number": "MET-PROBE-FOOT",
   "cut": "20 mm plate, 6061-T651",
   "of": "5404fc242252"
+ },
+ "probe-post": {
+  "name": "probe post",
+  "file": "probe-post",
+  "pictures": [
+   "probe-post.png"
+  ],
+  "number": "MET-PROBE-POST",
+  "cut": "round bar Ø20, 6061-T6",
+  "of": "e7f3298c903d"
  },
  "shoulder-bracket": {
   "name": "shoulder bracket",
@@ -110,6 +150,26 @@
   "number": "MET-SWITCH-BRIDGE",
   "cut": "1.5 mm sheet, 6061-T6",
   "of": "4bb161dd5c05"
+ },
+ "thick-centring-plug": {
+  "name": "thick centring plug",
+  "file": "thick-centring-plug",
+  "pictures": [
+   "thick-centring-plug.png"
+  ],
+  "number": "MET-PLUG-THICK",
+  "cut": "round bar Ø16, 6061-T6",
+  "of": "772f747fdce9"
+ },
+ "thin-centring-plug": {
+  "name": "thin centring plug",
+  "file": "thin-centring-plug",
+  "pictures": [
+   "thin-centring-plug.png"
+  ],
+  "number": "MET-PLUG-THIN",
+  "cut": "round bar Ø16, 6061-T6",
+  "of": "1192afd40bf8"
  },
  "tool-flange": {
   "name": "tool flange",

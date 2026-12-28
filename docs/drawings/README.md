@@ -24,7 +24,9 @@ They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every 
 | <a href="switch-bridge.pdf"><img src="switch-bridge.png" alt="Switch bridge" width="300"></a> | [Switch bridge](switch-bridge.pdf)<br>MET-SWITCH-BRIDGE | 1.5 mm sheet, 6061-T6 | 28 December 2026 |
 | <a href="tool-plate.pdf"><img src="tool-plate.png" alt="Tool plate" width="300"></a> | [Tool plate](tool-plate.pdf)<br>MET-TOOL-PLATE | 8 mm plate, 6061-T651 | not yet |
 | <a href="probe-foot.pdf"><img src="probe-foot.png" alt="Probe foot" width="300"></a> | [Probe foot](probe-foot.pdf)<br>MET-PROBE-FOOT | 20 mm plate, 6061-T651 | not yet |
-
-## Without a drawing so far
-
-Base post 1, holder post, probe post, thick centring plug, thin centring plug, bench strip.
+| <a href="base-post-1.pdf"><img src="base-post-1.png" alt="Base post" width="300"></a> | [Base post](base-post-1.pdf)<br>MET-BASE-POST | round bar Ø35, 6061-T6 | not yet |
+| <a href="holder-post.pdf"><img src="holder-post.png" alt="Tool holder, post" width="300"></a> | [Tool holder, post](holder-post.pdf)<br>MET-HOLDER-POST | round bar Ø20, 6061-T6 | not yet |
+| <a href="probe-post.pdf"><img src="probe-post.png" alt="Probe post" width="300"></a> | [Probe post](probe-post.pdf)<br>MET-PROBE-POST | round bar Ø20, 6061-T6 | not yet |
+| <a href="thick-centring-plug.pdf"><img src="thick-centring-plug.png" alt="Thick centring plug" width="300"></a> | [Thick centring plug](thick-centring-plug.pdf)<br>MET-PLUG-THICK | round bar Ø16, 6061-T6 | not yet |
+| <a href="thin-centring-plug.pdf"><img src="thin-centring-plug.png" alt="Thin centring plug" width="300"></a> | [Thin centring plug](thin-centring-plug.pdf)<br>MET-PLUG-THIN | round bar Ø16, 6061-T6 | not yet |
+| <a href="bench-strip.pdf"><img src="bench-strip.png" alt="Bench strip" width="300"></a> | [Bench strip](bench-strip.pdf)<br>MET-BENCH-STRIP | flat steel bar 40 x 10 | not yet |

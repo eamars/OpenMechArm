@@ -1241,3 +1241,11 @@ after = 'name = "tool flange"'
 old = "cones = [35.0, 7.5]"
 new = "cones = 35.0"
 says = "tool flange: 1 faces that no word"
+
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "a metal part that nobody drew for the shop"
+file = "CAD/turning.toml"
+old = 'name = "probe post"'
+new = 'name = "probe post 2"'
+says = "probe post 2: a shop makes it from metal, and it has no drawing"

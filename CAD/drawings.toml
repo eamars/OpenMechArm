@@ -596,3 +596,124 @@ frame = [{ on = "S", tip = [40.0, 84.5], at = [112, 268], cells = ["flat", "0.03
 whole = { view = "O", at = [300, 200], scale = 0.55, sheet = 2 }
 table = [{ at = [11, 190], wide = 195 }]
 notes_at = { at = [222, 184], wide = 184 }
+
+# ------------------------------------------------------------------ turned and sawn (CAD/turning.toml: how)
+
+[base-post-1]
+name = "base post 1"
+bores = 6.9
+metal = "EN AW-6061-T6"
+cut_from = "round bar Ø35, 6061-T6"
+from = "Round bar Ø35"
+notes = ["Four alike, made and delivered as a set. The end with the flats is faced last, after the flats are milled, one post after the other against the same stop.",
+         "Both ends flat and square to the axis, no pip left in the middle. No burr along the two flats: they stand in a groove 22.4 wide.",
+         "The round outside touches nothing."]
+view = [{ key = "T", title = "The end with the flats", look = "-z", up = [1.0, 1.0, 0.0], middle = 6.8, at = [172, 66], scale = 1.5, title_at = [172, 26] },
+        { key = "D", title = "The other end", look = "+z", up = [1.0, 1.0, 0.0], middle = 6.8, at = [172, 142], scale = 1.5 }]
+cut = [{ key = "S", view = "T", angle = 0.0, at = [70, 36], scale = 1.7, title_at = [70, 14] }]
+hole = [{ view = "T", d = 6.8 }, { view = "D", d = 6.8 }]
+size = [{ on = "S", along = "deep", of = [0.0, 101.3], at = 17.0, off = 20 },
+        { on = "S", along = "deep", of = [0.0, 18.0], at = 17.0, off = 9 },
+        { on = "S", along = "x", of = [-11.0, 11.0], at = 0.0, off = 9 },
+        { on = "S", along = "x", of = [-17.0, 17.0], at = 101.3, off = -9, text = "Ø{}" }]
+word = [{ on = "S", tip = [14.0, 101.3], at = [124, 218], text = "the lengths of all four\nwithin {ask} of each other", ask = "0.05", row = "The four posts one length, and the four grooves they stand in one depth" }]
+table = [{ at = [11, 236], wide = 195 }]
+notes_at = { at = [222, 150], wide = 184 }
+
+[holder-post]
+name = "holder post"
+bores = 6.9
+metal = "EN AW-6061-T6"
+cut_from = "round bar Ø20, 6061-T6"
+from = "Round bar Ø20"
+notes = ["The posts are cut to length against one stop, so that the two under one holder come out alike.",
+         "Both ends flat and square to the axis. The two flats are for a spanner only.",
+         "The outside may stay as the bar is supplied."]
+view = [{ key = "T", title = "The end near the flats", look = "-z", up = "+x", middle = 6.8, at = [172, 62], scale = 2, title_at = [172, 26] },
+        { key = "D", title = "The other end", look = "+z", up = "+x", middle = 6.8, at = [172, 136], scale = 2 }]
+cut = [{ key = "S", view = "T", angle = 0.0, at = [70, 34], scale = 1.25, title_at = [70, 16] }]
+hole = [{ view = "T", d = 6.8 }, { view = "D", d = 6.8 }]
+size = [{ on = "S", along = "deep", of = [0.0, 146.0], at = 10.0, off = 24 },
+        { on = "S", along = "deep", of = [0.0, 4.0], at = 10.0, off = 9 },
+        { on = "S", along = "deep", of = [4.0, 19.0], at = 10.0, off = 9 },
+        { on = "S", along = "x", of = [-8.5, 8.5], at = 19.0, off = -9, ask = "±0.2", row = "Tool holders' and touch probe's posts" },
+        { on = "S", along = "x", of = [-10.0, 10.0], at = 146.0, off = -9, text = "(Ø{})", supplied = true }]
+word = [{ on = "S", tip = [9.0, 146.0], at = [112, 224], text = "the two under one\nholder alike within {ask}", ask = "0.1", open = true }]
+table = [{ at = [11, 232], wide = 195 }]
+notes_at = { at = [222, 150], wide = 184 }
+
+[probe-post]
+name = "probe post"
+bores = 6.9
+metal = "EN AW-6061-T6"
+cut_from = "round bar Ø20, 6061-T6"
+from = "Round bar Ø20"
+notes = ["The posts are cut to length against one stop, so that the two under one holder come out alike.",
+         "Both ends flat and square to the axis. The two flats are for a spanner only.",
+         "The outside may stay as the bar is supplied."]
+view = [{ key = "T", title = "The end near the flats", look = "-z", up = "+x", middle = 6.8, at = [172, 62], scale = 2, title_at = [172, 26] },
+        { key = "D", title = "The other end", look = "+z", up = "+x", middle = 6.8, at = [172, 136], scale = 2 }]
+cut = [{ key = "S", view = "T", angle = 0.0, at = [70, 34], scale = 2.1, title_at = [70, 16] }]
+hole = [{ view = "T", d = 6.8 }, { view = "D", d = 6.8 }]
+size = [{ on = "S", along = "deep", of = [0.0, 84.0], at = 10.0, off = 24 },
+        { on = "S", along = "deep", of = [0.0, 4.0], at = 10.0, off = 9 },
+        { on = "S", along = "deep", of = [4.0, 19.0], at = 10.0, off = 9 },
+        { on = "S", along = "x", of = [-8.5, 8.5], at = 19.0, off = -9, ask = "±0.2", row = "Tool holders' and touch probe's posts" },
+        { on = "S", along = "x", of = [-10.0, 10.0], at = 84.0, off = -9, text = "(Ø{})", supplied = true }]
+word = [{ on = "S", tip = [9.0, 84.0], at = [122, 218], text = "the two under one\nholder alike within {ask}", ask = "0.1", open = true }]
+table = [{ at = [11, 232], wide = 195 }]
+notes_at = { at = [222, 150], wide = 184 }
+
+[thick-centring-plug]
+name = "thick centring plug"
+bores = 3.0
+metal = "EN AW-6061-T6"
+cut_from = "round bar Ø16, 6061-T6"
+from = "Round bar Ø16, the same for both plugs"
+notes = ["For bores of Ø13.0, which the smaller end goes into, and Ø13.5.",
+         "Both diameters are cut in one clamping. Each is 0.02 to 0.05 under its bore, so that the plug slides in by hand and comes out again by an M3 in its end."]
+view = [{ key = "T", title = "The outer end", look = "-z", up = "+x", middle = 2.5, at = [172, 62], scale = 3, title_at = [172, 26] }]
+cut = [{ key = "S", view = "T", angle = 0.0, at = [70, 40], scale = 3, title_at = [70, 16] }]
+hole = [{ view = "T", d = 2.5 }]
+size = [{ on = "S", along = "deep", of = [0.0, 51.0], at = 6.7325, off = 20 },
+        { on = "S", along = "deep", of = [0.0, 36.0], at = 6.7325, off = 9 },
+        { on = "S", along = "x", of = [-6.7325, 6.7325], at = 0.0, off = 9, text = "Ø{}", places = 3, smooth = true, ask = "±0.015", proof = "0.02 to 0.05", row = "The hole the centring plug sits in" },
+        { on = "S", along = "x", of = [-6.4825, 6.4825], at = 51.0, off = -9, text = "Ø{}", places = 3, smooth = true, ask = "±0.015", proof = "0.02 to 0.05", row = "The hole the centring plug sits in" }]
+word = [{ on = "S", tip = [-5.9825, 50.5], at = [36, 206], text = "{cone_deep} × 45°", of = { cones = 12.965 } }]
+table = [{ at = [11, 232], wide = 195 }]
+notes_at = { at = [222, 150], wide = 184 }
+
+[thin-centring-plug]
+name = "thin centring plug"
+bores = 3.0
+metal = "EN AW-6061-T6"
+cut_from = "round bar Ø16, 6061-T6"
+from = "Round bar Ø16, the same for both plugs"
+notes = ["For bores of Ø10.8, which the smaller end goes into, and Ø11.0.",
+         "Both diameters are cut in one clamping. Each is 0.02 to 0.05 under its bore, so that the plug slides in by hand and comes out again by an M3 in its end."]
+view = [{ key = "T", title = "The outer end", look = "-z", up = "+x", middle = 2.5, at = [172, 62], scale = 3, title_at = [172, 26] }]
+cut = [{ key = "S", view = "T", angle = 0.0, at = [70, 40], scale = 4, title_at = [70, 16] }]
+hole = [{ view = "T", d = 2.5 }]
+size = [{ on = "S", along = "deep", of = [0.0, 37.0], at = 5.4825, off = 20 },
+        { on = "S", along = "deep", of = [0.0, 22.0], at = 5.4825, off = 9 },
+        { on = "S", along = "x", of = [-5.4825, 5.4825], at = 0.0, off = 9, text = "Ø{}", places = 3, smooth = true, ask = "±0.015", proof = "0.02 to 0.05", row = "The hole the centring plug sits in" },
+        { on = "S", along = "x", of = [-5.3825, 5.3825], at = 37.0, off = -9, text = "Ø{}", places = 3, smooth = true, ask = "±0.015", proof = "0.02 to 0.05", row = "The hole the centring plug sits in" }]
+word = [{ on = "S", tip = [-4.8825, 36.5], at = [36, 206], text = "{cone_deep} × 45°", of = { cones = 10.765 } }]
+table = [{ at = [11, 232], wide = 195 }]
+notes_at = { at = [222, 150], wide = 184 }
+
+[bench-strip]
+name = "bench strip"
+metal = "Structural steel, S235JR or alike"
+cut_from = "flat steel bar 40 x 10"
+from = "Flat bar 40 x 10, any common kind. Its four sides stay as rolled"
+notes = ["Sawn to length. No tight size on this part: the general class holds for all of it. The screws come through holes 9 wide.",
+         "It lies under a wooden bench top, against the wood."]
+view = [{ key = "V", title = "From above", look = "-z", up = "+y", at = [32, 90], scale = 0.9 }]
+cut = [{ key = "S", view = "V", through = [100.0, 20.0], angle = 90.0, at = [122, 130], scale = 0.9 }]
+size = [{ on = "V", along = "x", of = [0.0, 200.0], at = 0.0, off = -17 },
+        { on = "V", along = "x", of = [30.0, 170.0], at = 0.0, off = -9, middles = true },
+        { on = "V", along = "y", of = [0.0, 40.0], at = 0.0, off = 16, supplied = true },
+        { on = "S", along = "deep", of = [0.0, 10.0], at = 100.0, off = 9, supplied = true }]
+table = [{ at = [11, 190], wide = 195 }]
+notes_at = { at = [222, 30], wide = 184 }

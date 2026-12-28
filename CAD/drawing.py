@@ -55,7 +55,7 @@ THICK, THIN = .5, .22            # mm, the lines
 DARK, GREY, OPEN = "#111418", "#6b727d", "#0b57d0"
 HIT = .006                       # mm: a size on the part is the one that is meant
 LETTERS = "BCDEFGHJKLMNPR"       # of the holes. A, X, Y and Z are faces that others are measured from, S to W cuts
-PLAIN = 1.5                      # mm at the floor of a closed M3 that may stay without thread (skill design-for-cnc: half a diameter), unless its screw goes further in
+PLAIN = .5                       # of its diameter: so much at the floor of a closed thread may stay without one (skill design-for-cnc), unless its screw goes further in
 SIGNS = {"flat": "⏥", "square": "⊥", "parallel": "∥"}
 plt.rcParams["pdf.fonttype"] = 42
 plt.rcParams["hatch.linewidth"] = .35
@@ -288,7 +288,7 @@ def says(g, cones):
         return g["rule"]["says"].format(deep=deep, first=number(first, 1), d=number(small["d"]), end=number(min((c["end"] for c in cones), default=0), 1))
     if thread:
         core = f"core Ø{number(small['d'])}"
-        out = f"{thread} {g['rule'].get('through', 'through')}, {core}" if not g["closed"] else f"{thread}, thread at least {number(max(small['end'] - PLAIN - first, g['needs']), 1)} deep, {core} {deep} deep"
+        out = f"{thread} {g['rule'].get('through', 'through')}, {core}" if not g["closed"] else f"{thread}, thread at least {number(max(small['end'] - PLAIN * float(thread[1:]) - first, g['needs']), 1)} deep, {core} {deep} deep"
     else:
         fit = " H7, reamed, Ra 1.6," if small["d"] in mill.PIN and not g["rule"].get("loose") else ""
         out = f"Ø{number(small['d'])}{fit} {g['rule'].get('through', 'through') if not g['closed'] else deep + ' deep'}"
@@ -780,7 +780,7 @@ def draw(name):
                 elif abs(q) > HIT or not z.get("from_zero"):
                     v.take(f"{z['along']} {q}", v.at_line(axis, q))
             ends = [(a, z["at"]), (b, z["at"])] if axis == 0 else [(z["at"], a), (z["at"], b)]
-        text = z.get("text", "({})" if z.get("supplied") else "{}").format(number(abs(b - a))) + ask         # in brackets: the plate's own, no size to cut
+        text = z.get("text", "({})" if z.get("supplied") else "{}").format(number(abs(b - a), z.get("places", 2))) + ask         # in brackets: the plate's own, no size to cut
         s.size(to(ends[0]), to(ends[1]), z["off"], text, colour, shift=z.get("shift", 0.0))
     for w in job.get("word", []):                       # words with a line to a place; what they name is measured
         s, to, k = places[w["on"]]
@@ -918,7 +918,8 @@ def title(s, part, page, pages, views):
 
 
 def called(name):
-    name = name.replace("holder ", "tool holder, ")
+    turned = tomllib.loads((solids.CAD / "turning.toml").read_text(encoding="utf-8")).values()
+    name = next((p["called"] for p in turned if p["name"] == name and "called" in p), name).replace("holder ", "tool holder, ")
     return name[0].upper() + name[1:]
 
 
@@ -961,8 +962,6 @@ def first_page():
            "**No drawing goes to a shop before a second reader has gone over it.** The last column says for which that is done; it empties by itself when anything on the sheet changes.",
            sheet.beside(["", "Part", "Cut from", "Second reader"], *([f'<a href="{r["file"]}.pdf"><img src="{r["file"]}.png" alt="{called(r["name"])}" width="300"></a>', f"[{called(r['name'])}]({r['file']}.pdf)<br>{r['number']}",
                                                                     r["cut"], day(was_read(r["name"], r["of"])) or "not yet"] for r in rows))]
-    if left := [n for n in names if cam.slug(n) not in there]:
-        out += ["## Without a drawing so far", sheet.sentence(", ".join(left))]
     (DOCS / "README.md").write_text("\n\n".join(out) + "\n", encoding="utf-8", newline="\n")
 
 
@@ -972,7 +971,8 @@ def day(d):
 
 def behind():
     """Which drawings do not belong to the parts, words and tolerances as they are now; nothing if all do. Draws them all to see it."""
-    there, now, out = made(), {k: v["name"] for k, v in jobs().items()}, []
+    there, now = made(), {k: v["name"] for k, v in jobs().items()}
+    out = [f"{n}: a shop makes it from metal, and it has no drawing in CAD/drawings.toml" for n in wanted() if cam.slug(n) not in now]
     for slug, n in now.items():
         try:
             part, _, pages = draw(n)
