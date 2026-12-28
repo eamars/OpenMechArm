@@ -1,0 +1,248 @@
+(footprint "AMASS_XT30APW-M"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Amass XT30APW-M, lying, with a window that lets the plug on the wire snap in; its opening flush with the board's edge, 12.8 from the pins. Holes by the maker's sheet, https://www.china-amass.net/uploads/XT30APW-M-SPEC.pdf")
+	(property "Reference" "REF**"
+		(at 0 3.4 0)
+		(layer "F.SilkS")
+		(uuid "6c1a4c89-fd37-5849-9312-edb23e447a0d")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "AMASS_XT30APW-M"
+		(at 0 5 0)
+		(layer "F.Fab")
+		(uuid "a2dc9552-8e78-5236-904f-4fedd46b8a0b")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "1fe410ff-13ba-57bf-bbac-0f6fd34feb80")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "e255c5b0-fb31-542d-83b6-2436ca349ce9")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start -5.06 -11.9)
+		(end -5.06 -3.69)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "3da2cc1f-215c-5d17-8435-4f8dcf26a46f")
+	)
+	(fp_line
+		(start -5.06 -3.69)
+		(end -3.9 -3.69)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "ba0839fe-2721-5524-9174-e5164a4857b2")
+	)
+	(fp_line
+		(start 5.06 -11.9)
+		(end 5.06 -3.69)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "49c426b6-a763-5d10-a5e3-c856ef506980")
+	)
+	(fp_line
+		(start 5.06 -3.69)
+		(end 3.9 -3.69)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "be0b706f-2290-5613-bf4f-3b30f41de87a")
+	)
+	(fp_line
+		(start -4.95 -12.8)
+		(end 4.95 -12.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "43ea9b92-f677-5a00-ae21-3e06f43c4365")
+	)
+	(fp_line
+		(start 4.95 -12.8)
+		(end 4.95 -3.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "c973449a-ab50-5d75-99db-70c855db7b47")
+	)
+	(fp_line
+		(start 4.95 -3.8)
+		(end -4.95 -3.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "956cc755-6303-5604-97c9-1773adbf62c6")
+	)
+	(fp_line
+		(start -4.95 -3.8)
+		(end -4.95 -12.8)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(layer "F.Fab")
+		(uuid "19ba1f2e-8831-5331-b76a-0c9d87325c62")
+	)
+	(fp_line
+		(start -5.2 -13.05)
+		(end 5.2 -13.05)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "2ce25a3a-ff53-5c24-a6b6-6402cdb36862")
+	)
+	(fp_line
+		(start 5.2 -13.05)
+		(end 5.2 2)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "ca7930b6-92a5-50d9-8a05-1714e7b63973")
+	)
+	(fp_line
+		(start 5.2 2)
+		(end -5.2 2)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "b085d7cc-d922-548c-b91b-a5ac4b6f5d12")
+	)
+	(fp_line
+		(start -5.2 2)
+		(end -5.2 -13.05)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(layer "F.CrtYd")
+		(uuid "83cb542b-0a42-5be8-81b3-4db0f2a32c76")
+	)
+	(fp_text user "+"
+		(at -5 0 0)
+		(layer "F.SilkS")
+		(uuid "d0afd732-24dd-5b62-972b-ff28ee0b5443")
+		(effects
+			(font
+				(size 1.4 1.4)
+				(thickness 0.21)
+			)
+		)
+	)
+	(fp_text user "-"
+		(at 5 0 0)
+		(layer "F.SilkS")
+		(uuid "f6822b1d-f1a0-5fd8-a831-9056a39d9ddd")
+		(effects
+			(font
+				(size 1.4 1.4)
+				(thickness 0.21)
+			)
+		)
+	)
+	(fp_text user "${REFERENCE}"
+		(at 0 -7.5 0)
+		(layer "F.Fab")
+		(uuid "54598d1e-8ad7-5b9f-917e-335630f23ece")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(pad "1" thru_hole circle
+		(at 2.5 0)
+		(size 3.4 3.4)
+		(drill 1.85)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(thermal_bridge_width 1.6)
+		(thermal_gap 0.3)
+		(uuid "cc68ae4b-44bd-5750-a004-be924167f63e")
+	)
+	(pad "2" thru_hole roundrect
+		(at -2.5 0)
+		(size 3.4 3.4)
+		(drill 1.85)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(roundrect_rratio 0.1)
+		(thermal_bridge_width 1.6)
+		(thermal_gap 0.3)
+		(uuid "3c3d706c-d078-5f90-81a3-5df4d08269b4")
+	)
+	(pad "" np_thru_hole circle
+		(at 0 -10.45)
+		(size 3.15 3.15)
+		(drill 3.15)
+		(layers "*.Cu" "*.Mask")
+		(uuid "5299f586-4267-5244-9344-77a1c838c524")
+	)
+	(embedded_fonts no)
+	(model "${KIPRJMOD}/../lib/3d/XT30_lying_plug.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

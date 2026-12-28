@@ -29,8 +29,7 @@ PLACES = {
                 ("C26", "1", "2", "3  5 V of the arm's side", "below")],
     "t-board": [("U1", "L1", "L2", "1  5 V for the module", "below"), ("J6", "1", None, "bench supply, plus", "below"), ("J11", None, "1", "bench supply, minus", "below")],
     "gripper-board": [("U1", "L1", "L2", "1  5 V for the module", "below")],
-    "forearm-board": [("U3", "L1", "L2", "1  5 V for the module", "below"), ("C18", "1", "2", "2  5 V of the tool's side", "above"), ("F3", "1", None, "3  24 V from the converter, against '- trunk'", "below"),
-                      ("J9", "1", None, "4  24 V for the tool, against '- trunk'", "above"), ("J1", "1", None, "bench supply, plus", "above"), ("J4", None, "1", "bench supply, minus", "above")],
+    "forearm-board": [("TP1", "1", None, "48 V", "above"), ("TP8", "1", None, "5 V, and below it 3.3 V", "above"), ("TP9", "1", None, "", "above"), ("TP2", None, "1", "0 V", "above"), ("TP3", "1", None, "tool", "below")],
     "pad-board": [("P11", "1", "P3.1", "'tool present', against the return", "below")],
 }
 # the modules' pins that are measured once they are on, and whether the board itself says where the USB socket is

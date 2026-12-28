@@ -1,7 +1,9 @@
-# Over the converter, parts away from the forearm. Its origin is the middle of its four screws' rows along the arm's height, on its underside.
+# Over the forearm's bar, parts outwards, cut back where J4's plugs come out. Its origin is its corner at the elbow's end below, on its underside.
 [[place]]
-room = ["forearm board", "forearm board, ear 1", "forearm board, ear 2", "forearm board, pins at the elbow's end", "forearm board, pins at the fuses", "forearm board, legs under the module"]
-origin = [319.5, -7.5, 191.0]
+room = ["forearm board", "forearm board, below J4's wires", "forearm board, above J4's wires", "forearm board, behind J4's wires", "forearm board, below J4's plugs", "forearm board, above J4's plugs",
+        "forearm board, pins", "forearm board, pins below J4's plugs", "forearm board, pins above J4's plugs"]
+reaches = ["forearm board, room for its plugs, bottom, 48 V"]
+origin = [332.0, 14.5, 144.0]
 x = [1.0, 0.0, 0.0]
 z = [0.0, -1.0, 0.0]
 meant = ["forearm board, standoff"]

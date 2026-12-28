@@ -84,7 +84,7 @@ Six things the studies did not say, or that I had said wrongly.
 | | Today | v2 |
 |---|---|---|
 | Fed by | converter: two lugs out (J3, J6), a 6-pin plug back (J8), fuse F2 | the trunk, by copper. All four go |
-| Second way to cut the tool's power | the converter's "may run" wire | two P-channel transistors back to back (SUD50P10-43L) in front of the switch's controller (U12). They obey the same signal: memory and window agree |
+| Second way to cut the tool's power | the converter's "may run" wire | two P-channel transistors back to back (Q1, Q9: WSF50P10 as the assembler stocks it, or SUD50P10-43L) in front of the switch's controller (U12). They obey the same signal: memory and window agree |
 | Trunk changed over | Q1, in the converter's minus | the same two, as they stand back to back: no current flows |
 | Too many volts: the switch opens | over 27.5 V: 47 kΩ and 4.7 kΩ | over 63 to 71 V: 100 kΩ and 3.9 kΩ |
 | Too few volts | on above about 20 V: 47 kΩ and 7.15 kΩ | open below 31 to 34 V: 47 kΩ and 3.9 kΩ. A hard start leaves 47 |
@@ -100,7 +100,8 @@ Six things the studies did not say, or that I had said wrongly.
 - **The first switch sits in front of the controller on purpose.** After its supply comes, the controller waits some 90 to 280 ms before it begins [sum]. So the firmware's trial, "on" for 1 ms with no tool there, still brings no volts to the open contacts. Today the converter's slow start sees to that.
 - **Gone from its page:** the cases "a short in the converter", "the converter gives too much", "the wire that lets the converter run"; steps 4 to 6 of the first try; the converter's part of "The 48 V on a wrong lug", whose count of 35 ways is made anew with two plus screws fewer.
 - **"48 V on lugs, 24 V on plugs" holds no longer.** The tool's plug carries 48 V. `python arm/cables.py plugs` has to say whether it can do harm elsewhere.
-- **While it is open:** the swaps from the [house list](../../ADR-011-fewer_wires/research/electronics-on-boards.md) that concern it: LM2903 to LM2903B, AO3400A to AO3422, 8.2 kΩ to 4.7, 470 Ω to 330, 10 Ω to 47 after a look at the circuit.
+- **Swapped while it was open,** from the [house list](../../ADR-011-fewer_wires/research/electronics-on-boards.md): LM2903 to LM2903B, AO3400A to AO3422, 8.2 kΩ to 4.7, 470 Ω to 330. The 10 Ω at the second switch's gate stay: a short has to be let go fast, and 47 Ω would not save a kind here.
+- **Its plugs' pins,** which the T board and the cables have to match, stand on [its page](../../../../Hardware/boards/forearm-board/README.md#what-meets-it).
 - **Its room:** the 30 mm of air below it was the converter's. How low it may sit is mechanical's, and has to be known before the layout, as pins and tall parts follow from it.
 
 ### Control board

@@ -9,32 +9,25 @@
 (rule "bare 48 V"
 	(constraint clearance (min 0.5mm))
 	(condition "A.Type == 'Pad' && A.NetClass == '48 V' && B.Type == 'Pad' && B.NetClass != '48 V'"))
+(rule "the switch's own fine feet"
+	(constraint clearance (min 0.15mm))
+	(condition "A.memberOfFootprint('U12') || B.memberOfFootprint('U12')"))
 (rule "holes by bare 48 V"
 	(constraint clearance (min 0.3mm))
 	(condition "A.Type == 'Pad' && A.NetClass == '48 V' && B.Type == 'Via' && B.NetClass != '48 V'"))
-(rule "holes by bare 24 V"
-	(constraint clearance (min 0.3mm))
-	(condition "A.Type == 'Pad' && A.NetClass == '24 V' && B.Type == 'Via' && B.NetClass != '24 V'"))
-
-# The other way round: 48 or 24 V under solder mask beside a leg that is soldered here. A splash or a scorched mask must not join them
-(rule "48 and 24 V past the module's legs"
-	(constraint clearance (min 0.35mm))
-	(condition "A.Type == 'Pad' && A.memberOfFootprint('U3') && B.Type != 'Pad' && (B.NetClass == '48 V' || B.NetClass == '24 V') && (B.existsOnLayer('F.Cu') || B.existsOnLayer('B.Cu'))"))
-
-# Tracks of the 3.3 V parts by bare metal at 24 or 48 V. The three named are the 24 V switch's own
-(rule "tracks by bare 24 and 48 V"
+(rule "bare 48 V of the tool"
 	(constraint clearance (min 0.25mm))
-	(condition "A.Type == 'Pad' && (A.NetClass == '48 V' || A.NetClass == '24 V') && B.Type == 'Track' && B.NetClass != '48 V' && B.NetClass != '24 V' && B.NetName != '/RELEASE' && B.NetName != '/GATE' && B.NetName != '/CONV_RUN'"))
+	(condition "A.Type == 'Pad' && A.NetClass == 'Tool 48 V' && !A.memberOfFootprint('U12') && B.Type != 'Zone' && B.NetClass != 'Tool 48 V' && B.NetClass != '48 V' && !B.memberOfFootprint('U12')"))
 
 # A bridge of solder must not reach the one wire that switches the tool on
 (rule "the tool's on"
 	(constraint clearance (min 0.3mm))
-	(condition "A.Type == 'Pad' && A.NetClass == '24 V' && B.NetName == '/TOOL_ON'"))
+	(condition "A.Type == 'Pad' && (A.NetClass == 'Tool 48 V' || A.NetClass == '48 V') && B.NetName == '/TOOL_ON'"))
 
 # Bare metal before a fuse and a track behind it: a bridge of solder would pass the fuse by
 (rule "past a fuse"
 	(constraint clearance (min 0.5mm))
-	(condition "A.Type == 'Pad' && B.Type == 'Track' && ((A.NetName == '+48V' && (B.NetName == '/CONV_48V' || B.NetName == '/WRIST_48V')) || (A.NetName == '/V24' && B.NetName == '/V24_FUSED'))"))
+	(condition "A.Type == 'Pad' && B.Type == 'Track' && A.NetName == '+48V' && (B.NetName == '/J4_48V' || B.NetName == '/J5_48V' || B.NetName == '/J6_48V' || B.NetName == '/V48_FUSED' || B.NetName == '/FUSED')"))
 
 # What belongs to the tool's side keeps off the board's own, but at the tool's plug
 (rule "the tool's side"
@@ -45,8 +38,3 @@
 (rule "feeds"
 	(constraint track_width (min 0.3mm))
 	(condition "A.NetClass == 'Power'"))
-
-# The holes are not filled: one in a small pad drinks its solder
-(rule "no open hole in a small pad"
-	(constraint physical_hole_clearance (min 0.1mm))
-	(condition "A.Type == 'Via' && B.Type == 'Pad' && B.Pad_Type == 'SMD' && (B.Size_X < 1.3mm || B.Size_Y < 1.3mm)"))

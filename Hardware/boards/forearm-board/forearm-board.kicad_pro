@@ -499,7 +499,7 @@
     "classes": [
       {
         "bus_width": 12,
-        "clearance": 0.15,
+        "clearance": 0.13,
         "diff_pair_gap": 0.2,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -512,32 +512,13 @@
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.15,
         "tuning_profile": "",
-        "via_diameter": 0.5,
-        "via_drill": 0.25,
+        "via_diameter": 0.45,
+        "via_drill": 0.2,
         "wire_width": 6
       },
       {
         "bus_width": 12,
-        "clearance": 0.15,
-        "diff_pair_gap": 0.2,
-        "diff_pair_via_gap": 0.25,
-        "diff_pair_width": 0.2,
-        "line_style": 0,
-        "microvia_diameter": 0.3,
-        "microvia_drill": 0.1,
-        "name": "24 V",
-        "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 1,
-        "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.4,
-        "tuning_profile": "",
-        "via_diameter": 0.6,
-        "via_drill": 0.3,
-        "wire_width": 6
-      },
-      {
-        "bus_width": 12,
-        "clearance": 0.15,
+        "clearance": 0.13,
         "diff_pair_gap": 0.2,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -548,15 +529,15 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 5,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.3,
+        "track_width": 0.25,
         "tuning_profile": "",
-        "via_diameter": 0.5,
-        "via_drill": 0.25,
+        "via_diameter": 0.45,
+        "via_drill": 0.2,
         "wire_width": 6
       },
       {
         "bus_width": 12,
-        "clearance": 0.25,
+        "clearance": 0.2,
         "diff_pair_gap": 0.2,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -594,7 +575,7 @@
       },
       {
         "bus_width": 12,
-        "clearance": 0.15,
+        "clearance": 0.13,
         "diff_pair_gap": 0.2,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -605,10 +586,10 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 6,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.3,
+        "track_width": 0.25,
         "tuning_profile": "",
-        "via_diameter": 0.5,
-        "via_drill": 0.25,
+        "via_diameter": 0.45,
+        "via_drill": 0.2,
         "wire_width": 6
       },
       {
@@ -632,7 +613,7 @@
       },
       {
         "bus_width": 12,
-        "clearance": 0.15,
+        "clearance": 0.13,
         "diff_pair_gap": 0.2,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -644,6 +625,25 @@
         "priority": 2,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.4,
+        "tuning_profile": "",
+        "via_diameter": 0.5,
+        "via_drill": 0.25,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "Tool 48 V",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 1,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.3,
         "tuning_profile": "",
         "via_diameter": 0.5,
         "via_drill": 0.25,
@@ -666,15 +666,27 @@
       },
       {
         "netclass": "48 V",
-        "pattern": "/WRIST_48V"
+        "pattern": "/J4_48V"
       },
       {
         "netclass": "48 V",
-        "pattern": "/CONV_48V"
+        "pattern": "/J5_48V"
       },
       {
         "netclass": "48 V",
-        "pattern": "/CONV_MINUS"
+        "pattern": "/J6_48V"
+      },
+      {
+        "netclass": "48 V",
+        "pattern": "/V48_FUSED"
+      },
+      {
+        "netclass": "48 V",
+        "pattern": "/PAIR_IN"
+      },
+      {
+        "netclass": "48 V",
+        "pattern": "/PAIR_MIDDLE"
       },
       {
         "netclass": "48 V",
@@ -685,31 +697,19 @@
         "pattern": "/VSUP"
       },
       {
-        "netclass": "24 V",
-        "pattern": "/V24"
+        "netclass": "Tool 48 V",
+        "pattern": "/V48_IN"
       },
       {
-        "netclass": "24 V",
-        "pattern": "/V24_FUSED"
+        "netclass": "Tool 48 V",
+        "pattern": "/V48_SENSED"
       },
       {
-        "netclass": "24 V",
-        "pattern": "/V24_IN"
+        "netclass": "Tool 48 V",
+        "pattern": "/TOOL_48V"
       },
       {
-        "netclass": "24 V",
-        "pattern": "/V24_SENSED"
-      },
-      {
-        "netclass": "24 V",
-        "pattern": "/TOOL_24V"
-      },
-      {
-        "netclass": "24 V",
-        "pattern": "/EMPTY_FUSED"
-      },
-      {
-        "netclass": "24 V",
+        "netclass": "Tool 48 V",
         "pattern": "/EMPTY"
       },
       {
@@ -749,6 +749,10 @@
         "pattern": "+3V3"
       },
       {
+        "netclass": "3 V",
+        "pattern": "+10V"
+      },
+      {
         "netclass": "Ground",
         "pattern": "GND"
       },
@@ -770,7 +774,15 @@
       },
       {
         "netclass": "May touch 48 V",
-        "pattern": "/CONV_RUN"
+        "pattern": "/PAIR_GATE"
+      },
+      {
+        "netclass": "May touch 48 V",
+        "pattern": "/PAIR_ON"
+      },
+      {
+        "netclass": "May touch 48 V",
+        "pattern": "/METAL"
       },
       {
         "netclass": "May touch 48 V",
@@ -787,6 +799,14 @@
       {
         "netclass": "May touch 48 V",
         "pattern": "/CANL"
+      },
+      {
+        "netclass": "May touch 48 V",
+        "pattern": "/CANB_H"
+      },
+      {
+        "netclass": "May touch 48 V",
+        "pattern": "/CANB_L"
       },
       {
         "netclass": "May touch 48 V",
@@ -902,10 +922,9 @@
       "POWER": [
         "TRUNK_IN",
         "AMPS_RAW",
-        "WRIST_48V",
-        "CONV_48V",
-        "CONV_MINUS",
-        "REVERSE_GATE",
+        "J4_48V",
+        "J5_48V",
+        "J6_48V",
         "FUSED",
         "VSUP",
         "RON",
@@ -918,13 +937,15 @@
         "TOOL_CS"
       ],
       "TOOL": [
-        "V24",
-        "V24_FUSED",
-        "V24_IN",
-        "V24_SENSED",
-        "TOOL_24V",
+        "V48_FUSED",
+        "PAIR_IN",
+        "PAIR_MIDDLE",
+        "PAIR_GATE",
+        "PAIR_ON",
+        "V48_IN",
+        "V48_SENSED",
+        "TOOL_48V",
         "TOOL_AMPS_RAW",
-        "CONV_RUN",
         "GATE",
         "GATE_Q",
         "TOO_MUCH",
@@ -932,7 +953,6 @@
         "HOLD_OFF",
         "LIMIT",
         "TIMER",
-        "EMPTY_FUSED",
         "EMPTY",
         "EMPTY_GATE",
         "PRESENT_FAST",

@@ -2,7 +2,7 @@
 
 Run:  python Hardware/boards/forearm-board/tool.py          some seconds
 
-Four parts. The wire "tool present" and the window that reads it. The first switch, two P-channel transistors back to back (SUD50P10-43L), in ngspice. The second, step by
+Four parts. The wire "tool present" and the window that reads it. The first switch, two P-channel transistors back to back (WSF50P10 or SUD50P10-43L), in ngspice. The second, step by
 step: LM5069-1 with 12 mOhm, 100 kOhm and 200 nF, its transistor IPB033N10N5LF, a tool with up to 100 uF, and the two resistors that empty it. Last, each part stuck one way
 and the other. Every part stands at the bad end of its tolerance; limits are those of the makers' sheets (TI, Infineon, Vishay, onsemi).
 """

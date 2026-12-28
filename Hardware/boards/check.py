@@ -25,6 +25,7 @@ A board is a folder with <board>.kicad_pro and .kicad_sch, checked as far as it 
     origin = [40.0, 0.0, 17.0]              where the board's origin comes to lie: in KiCad the drill origin, on the board's underside
     x = [0.0, 1.0, 0.0]                     the way KiCad's x points
     z = [0.0, 0.0, 1.0]                     the way its top side looks
+    reaches = ["... room for its plugs"]    rooms kept for its plugs that a socket stands out into. They stay in the arm, for the plug that goes on it
     meant = ["T board, base, standoff"]     what it may touch or go into: names in the arm's model, or how they begin
     carried = "T board carrier elbow"       the printed part its screws go into. Left out: they go into the metal
 
@@ -236,21 +237,23 @@ def fits(folder, name, path):
         moved = [(n, move(s, origin, axes)) for n, s in own]
         stands_out, hits = [], []
         fittings = [f for f in bought.FITTINGS if "boards" in f] or [("boards",)]
-        rooms = {s["name"]: pieces for f in fittings for s, pieces in solids.bought(f) if s["name"] in place["room"]}
-        if set(place["room"]) - set(rooms):
-            raise RuntimeError(f"arm/bought.toml has no {', '.join(sorted(set(place['room']) - set(rooms)))}")
+        wanted = [*place["room"], *place.get("reaches", [])]
+        rooms = {s["name"]: pieces for f in fittings for s, pieces in solids.bought(f) if s["name"] in wanted}
+        if set(wanted) - set(rooms):
+            raise RuntimeError(f"arm/bought.toml has no {', '.join(sorted(set(wanted) - set(rooms)))}")
         fittings = [f for f in fittings if set(place["room"]) <= {s["name"] for s, _ in solids.bought(f)}]      # a tool's board never meets another tool
         for n, s in moved:
-            left = s
+            left = list(solids.pieces(s))                       # solid by solid: where a part's own solids overlap, a cut of them all goes wrong
             for pieces in rooms.values():
-                left = solids.cut(left, pieces[0])
-            over = solids.volume(left) if left is not None else 0.0
+                left = [solids.cut(one, pieces[0]) for one in left]
+            left = [one for x in left for one in solids.pieces(x)]
+            over = sum(solids.volume(one) for one in left)
             if over > CUTS:
-                far = max(reach(left, pieces[0]) for pieces in rooms.values()) if len(rooms) == 1 else None
-                if far is None or far > OVER:
-                    stands_out.append(f"{n}: {over:.0f} mm³ of it" + (f", {far:.1f} mm out" if far is not None else ""))
+                far = max(min(reach(one, pieces[0]) for pieces in rooms.values()) for one in left)              # each piece from the room nearest to it
+                if far > OVER:
+                    stands_out.append(f"{n}: {over:.0f} mm³ of it, {far:.1f} mm out")
         arm = arm or room.fixed()
-        meant = tuple(place.get("meant", [])) + tuple(place["room"])
+        meant = tuple(place.get("meant", [])) + tuple(wanted)
         round_it = [(n, o, b) for n, o, b in arm if not n.startswith(meant)]
         seen = set()
         for f in fittings:
