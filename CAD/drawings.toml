@@ -18,10 +18,10 @@
 name = "tool plate"
 cut_from = "8 mm plate, 6061-T651"
 from = "8 mm plate. Its front and its back stay as supplied: not milled, not polished"
-notes = ["Y: the middle of the bore Ø31.5. Z: the plane through three points of the back, each within 3 mm of one of the threads C, the plate lying free.",
+notes = ["A: the back. Y: the middle of the bore Ø31.5. Z: the plane through three points of the back, each within 3 mm of one of the threads C, the plate lying free.",
          "Seats B: a ball Ø8.00 laid in has its top {ball} below Z, and its middle in its place. That is what counts, whatever the hole and the cone measure. Not to be measured with a depth gauge from the face beside the seat: the back need only be flat to 0.1. All other depths count from the back beside each place.",
          "B and C are one pattern: their six values are exact among themselves, and that of C is asked of the core holes, before the thread. To Y the six as a whole lie in the general class. C2 stands 5° off a third of a turn on purpose: a tool goes on one way only.",
-         "Threads C: no countersink and no broken edge there, only the burr taken off. A shoulder screw stands on the 0.5 mm of flat face left round the thread.",
+         "Threads C: no countersink and no broken edge, only the burr off. A shoulder screw stands on the 0.5 mm of flat face round them.",
          "Seats, threads and outline in one clamping, if the shop can. The part is flat, and nothing is cut from its front."]
 notes_at = { at = [222, 188], wide = 184 }
 view = [{ key = "V", title = "From the back", look = "+x", up = "+z", middle = 31.5, at = [110, 108], scale = 2, title_at = [110, 206] }]
@@ -232,7 +232,7 @@ word = [{ on = "V", tip = [18.8, 18.8], at = [168, 44], text = "Ø{ask}, Ra 1.6,
         { on = "V", tip = [36.4, -21.0], at = [176, 168], text = "Ø{d}", of = { rounds = 84.0 } },
         { on = "V", tip = [5.1, -51.6], at = [130, 196], text = "{n} × lever end R{r} about {places};\nR and place {ask}. Necks R{r1}", of = { rounds = [11.0, 8.0] }, ask = "±0.15", row = "The lock ring on its hub, and what sets its switch" },
         { on = "V", tip = [10.0, 26.6], at = [150, 22], text = "Bay for the switch: R{r}, run out\nwith R{r1} about {places1}\nand R{r2} about {places2}", of = { rounds = [56.8, 8.4, 5.0], walls = 2.5 } },
-        { on = "V", tip = [-26.7, -21.0], at = [50, 176], text = "The slots' ends, which stop\nthe ring: {ask} along the slot", ask = "±0.1", row = "The tool mount's places" },
+        { on = "V", tip = [16.4, -29.8], at = [176, 178], text = "The slots' ends, which stop the\nring: {ask} along the slot. The\nframe holds across it", ask = "±0.1", row = "The tool mount's places" },
         { on = "S", tip = [-3.5, 0.4], at = [78, 219], text = "3 × ramp {slope}°, Ra 1.6", of = { slopes = 8.53, rounds = [62.2, 73.8, 61.4, 74.6] } },
         { on = "S", tip = [2.3, 0.1], at = [138, 219], text = "3 × edge {slope}°, Ra 1.6", of = { slopes = 8.13 } },
         { on = "S", at = [112, 224], text = "", of = { walls = [8.76, 14.1], floors = [0.0, 0.2, 0.87, 3.0] } }]
@@ -611,8 +611,8 @@ from = "Round bar Ø35"
 notes = ["Four alike, made and delivered as a set. The end with the flats is faced last, after the flats are milled, one post after the other against the same stop.",
          "Both ends flat and square to the axis, no pip left in the middle. No burr along the two flats: they stand in a groove 22.4 wide.",
          "The round outside touches nothing."]
-view = [{ key = "T", title = "The end with the flats", look = "-z", up = [1.0, 1.0, 0.0], middle = 6.8, at = [172, 66], scale = 1.5, title_at = [172, 26] },
-        { key = "D", title = "The other end", look = "+z", up = [1.0, 1.0, 0.0], middle = 6.8, at = [172, 142], scale = 1.5 }]
+view = [{ key = "T", title = "The end with the flats", look = "-z", up = [1.0, 1.0, 0.0], middle = 34.0, is = "the axis of the outside", at = [172, 66], scale = 1.5, title_at = [172, 26] },
+        { key = "D", title = "The other end", look = "+z", up = [1.0, 1.0, 0.0], middle = 34.0, is = "the axis of the outside", at = [172, 142], scale = 1.5 }]
 cut = [{ key = "S", view = "T", angle = 0.0, at = [70, 36], scale = 1.7, title_at = [70, 14] }]
 hole = [{ view = "T", d = 6.8 }, { view = "D", d = 6.8 }]
 size = [{ on = "S", along = "deep", of = [0.0, 101.3], at = 17.0, off = 20 },
@@ -632,8 +632,8 @@ from = "Round bar Ø20"
 notes = ["The posts are cut to length against one stop, so that the two under one holder come out alike.",
          "Both ends flat and square to the axis. The two flats are for a spanner only.",
          "The outside may stay as the bar is supplied."]
-view = [{ key = "T", title = "The end near the flats", look = "-z", up = "+x", middle = 6.8, at = [172, 62], scale = 2, title_at = [172, 26] },
-        { key = "D", title = "The other end", look = "+z", up = "+x", middle = 6.8, at = [172, 136], scale = 2 }]
+view = [{ key = "T", title = "The end near the flats", look = "-z", up = "+x", middle = 20.0, is = "the axis of the outside", at = [172, 62], scale = 2, title_at = [172, 26] },
+        { key = "D", title = "The other end", look = "+z", up = "+x", middle = 20.0, is = "the axis of the outside", at = [172, 136], scale = 2 }]
 cut = [{ key = "S", view = "T", angle = 0.0, at = [70, 34], scale = 1.25, title_at = [70, 16] }]
 hole = [{ view = "T", d = 6.8 }, { view = "D", d = 6.8 }]
 size = [{ on = "S", along = "deep", of = [0.0, 146.0], at = 10.0, off = 24 },
@@ -654,8 +654,8 @@ from = "Round bar Ø20"
 notes = ["The posts are cut to length against one stop, so that the two under one holder come out alike.",
          "Both ends flat and square to the axis. The two flats are for a spanner only.",
          "The outside may stay as the bar is supplied."]
-view = [{ key = "T", title = "The end near the flats", look = "-z", up = "+x", middle = 6.8, at = [172, 62], scale = 2, title_at = [172, 26] },
-        { key = "D", title = "The other end", look = "+z", up = "+x", middle = 6.8, at = [172, 136], scale = 2 }]
+view = [{ key = "T", title = "The end near the flats", look = "-z", up = "+x", middle = 20.0, is = "the axis of the outside", at = [172, 62], scale = 2, title_at = [172, 26] },
+        { key = "D", title = "The other end", look = "+z", up = "+x", middle = 20.0, is = "the axis of the outside", at = [172, 136], scale = 2 }]
 cut = [{ key = "S", view = "T", angle = 0.0, at = [70, 34], scale = 2.1, title_at = [70, 16] }]
 hole = [{ view = "T", d = 6.8 }, { view = "D", d = 6.8 }]
 size = [{ on = "S", along = "deep", of = [0.0, 84.0], at = 10.0, off = 24 },
@@ -675,7 +675,7 @@ cut_from = "round bar Ø16, 6061-T6"
 from = "Round bar Ø16, the same for both plugs"
 notes = ["For bores of Ø13.0, which the smaller end goes into, and Ø13.5.",
          "Both diameters are cut in one clamping. Each is 0.02 to 0.05 under its bore, so that the plug slides in by hand and comes out again by an M3 in its end."]
-view = [{ key = "T", title = "The outer end", look = "-z", up = "+x", middle = 2.5, at = [172, 62], scale = 3, title_at = [172, 26] }]
+view = [{ key = "T", title = "The outer end", look = "-z", up = "+x", middle = 13.465, is = "the axis of the outside", at = [172, 62], scale = 3, title_at = [172, 26] }]
 cut = [{ key = "S", view = "T", angle = 0.0, at = [70, 40], scale = 3, title_at = [70, 16] }]
 hole = [{ view = "T", d = 2.5 }]
 size = [{ on = "S", along = "deep", of = [0.0, 51.0], at = 6.7325, off = 20 },
@@ -683,6 +683,7 @@ size = [{ on = "S", along = "deep", of = [0.0, 51.0], at = 6.7325, off = 20 },
         { on = "S", along = "x", of = [-6.7325, 6.7325], at = 0.0, off = 9, text = "Ø{}", places = 3, smooth = true, ask = "±0.015", proof = "0.02 to 0.05", row = "The hole the centring plug sits in" },
         { on = "S", along = "x", of = [-6.4825, 6.4825], at = 51.0, off = -9, text = "Ø{}", places = 3, smooth = true, ask = "±0.015", proof = "0.02 to 0.05", row = "The hole the centring plug sits in" }]
 word = [{ on = "S", tip = [-5.9825, 50.5], at = [36, 206], text = "{cone_deep} × 45°", of = { cones = 12.965 } }]
+edges = "At the step between the two diameters only the burr comes off. Every other edge broken 0.2 to 0.5."
 table = [{ at = [11, 232], wide = 195 }]
 notes_at = { at = [222, 150], wide = 184 }
 
@@ -694,7 +695,7 @@ cut_from = "round bar Ø16, 6061-T6"
 from = "Round bar Ø16, the same for both plugs"
 notes = ["For bores of Ø10.8, which the smaller end goes into, and Ø11.0.",
          "Both diameters are cut in one clamping. Each is 0.02 to 0.05 under its bore, so that the plug slides in by hand and comes out again by an M3 in its end."]
-view = [{ key = "T", title = "The outer end", look = "-z", up = "+x", middle = 2.5, at = [172, 62], scale = 3, title_at = [172, 26] }]
+view = [{ key = "T", title = "The outer end", look = "-z", up = "+x", middle = 10.965, is = "the axis of the outside", at = [172, 62], scale = 3, title_at = [172, 26] }]
 cut = [{ key = "S", view = "T", angle = 0.0, at = [70, 40], scale = 4, title_at = [70, 16] }]
 hole = [{ view = "T", d = 2.5 }]
 size = [{ on = "S", along = "deep", of = [0.0, 37.0], at = 5.4825, off = 20 },
@@ -702,6 +703,7 @@ size = [{ on = "S", along = "deep", of = [0.0, 37.0], at = 5.4825, off = 20 },
         { on = "S", along = "x", of = [-5.4825, 5.4825], at = 0.0, off = 9, text = "Ø{}", places = 3, smooth = true, ask = "±0.015", proof = "0.02 to 0.05", row = "The hole the centring plug sits in" },
         { on = "S", along = "x", of = [-5.3825, 5.3825], at = 37.0, off = -9, text = "Ø{}", places = 3, smooth = true, ask = "±0.015", proof = "0.02 to 0.05", row = "The hole the centring plug sits in" }]
 word = [{ on = "S", tip = [-4.8825, 36.5], at = [36, 206], text = "{cone_deep} × 45°", of = { cones = 10.765 } }]
+edges = "At the step between the two diameters only the burr comes off. Every other edge broken 0.2 to 0.5."
 table = [{ at = [11, 232], wide = 195 }]
 notes_at = { at = [222, 150], wide = 184 }
 
@@ -710,7 +712,7 @@ name = "bench strip"
 metal = "Structural steel, S235JR or alike"
 cut_from = "flat steel bar 40 x 10"
 from = "Flat bar 40 x 10, any common kind. Its four sides stay as rolled"
-notes = ["Sawn to length. No tight size on this part: the general class holds for all of it. The screws come through holes 9 wide.",
+notes = ["Sawn to length, the two ends as sawn, burr off. No tight size on this part: the general class holds for all of it. The screws come through holes 9 wide.",
          "It lies under a wooden bench top, against the wood."]
 view = [{ key = "V", title = "From above", look = "-z", up = "+y", at = [32, 90], scale = 0.9 }]
 cut = [{ key = "S", view = "V", through = [100.0, 20.0], angle = 90.0, at = [122, 130], scale = 0.9 }]

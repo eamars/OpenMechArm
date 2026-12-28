@@ -43,10 +43,13 @@ from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS
 
 import cam
+import dims
+import fasteners
 import mill
-import mounts
+import room
 import sheet
 import solids
+from screws import HOLDERS
 
 DOCS = solids.REPO / "docs" / "drawings"
 MADE = DOCS / "made.json"        # of each drawing: the part, and what it was made from
@@ -102,9 +105,9 @@ class View:
         self.faces = [self.read(f) for f in part.faces]
         near = min(f["low"] for f in self.faces) + spec.get("depth_from", 0.0)
         if "middle" in spec:
-            at = next((f["at"] for f in self.faces if f["kind"] == "round" and f["hollow"] and is_(2 * f["r"], spec["middle"])), None)
+            at = next((f["at"] for f in sorted((f for f in self.faces if f["kind"] == "round"), key=lambda f: not f["hollow"]) if is_(2 * f["r"], spec["middle"])), None)
             if at is None:
-                part.stop(f"no hole Ø{spec['middle']} to count from")
+                part.stop(f"no Ø{spec['middle']} to count from")
         else:                                       # from the part's left and lower edge
             at = np.min([f["box"][0] for f in self.faces], axis=0)
             for i, places in enumerate(spec.get("zero", {}).get(q, []) for q in "xy"):         # or from a face, or halfway between two
@@ -254,7 +257,7 @@ def listed(part, views):
     out.sort(key=lambda g: (order[g["view"].key], ("spot" in g, rules.index(g["rule"]) if g["rule"] in rules else 99), -len(g["spots"]), g["pieces"]))
     for letter, g in zip(LETTERS, out):
         g["mark"], v = letter, g["view"]
-        g["needs"] = max((m[4] for m in mounts.MOUNTS if m[0] == part.name and m[2] == "M3" and is_(m[3], g["pieces"][-1][1] - g["pieces"][0][0])), default=0.0)
+        g["tip"] = max((v.flat(tip)[2] for head, tip in driven(part.name) if (tip - head) @ v.away > .99 * np.linalg.norm(tip - head) and any(np.linalg.norm(v.flat(tip)[:2] - p) < .3 for p in g["spots"])), default=0.0)
         if "count" in g["rule"] and g["rule"]["count"] != len(g["spots"]):
             part.stop(f"{len(g['spots'])} holes at {letter}, {g['rule']['count']} meant in CAD/drawings.toml")
         r = [np.linalg.norm(p) for p in g["spots"]]
@@ -274,6 +277,18 @@ def listed(part, views):
     return out
 
 
+@lru_cache
+def driven(name):
+    """The screws of the arm, or for a tool holder's post those of the holders: under its head and at its tip, in the frame the part is drawn in."""
+    if name not in ("holder post", "probe post"):
+        return [(a, b) for g in fasteners.rods() for a, b, _ in g["rods"][::2]]
+    out, long, at = [], HOLDERS["tools' holders, plate and foot to the posts"][0], room.tool_change.HOLDERS
+    for tool in [at["on_base"]] if name == "probe post" else at["at"]:
+        pieces, posts, top = room.tool_change.holder_parts(tool)
+        out += [(np.array([x, y, z]), np.array([x, y, z + way * long])) for x, y in posts for z, way in ((dims.POST_HEAD_SINK, 1), (top - pieces[1][2][2], -1))]
+    return out
+
+
 def says(g, cones):
     """What a hole is, in words, from its widths and depths."""
     p = [dict(top=a, end=b, d=d) for a, b, d in g["pieces"]]
@@ -288,7 +303,7 @@ def says(g, cones):
         return g["rule"]["says"].format(deep=deep, first=number(first, 1), d=number(small["d"]), end=number(min((c["end"] for c in cones), default=0), 1))
     if thread:
         core = f"core Ø{number(small['d'])}"
-        out = f"{thread} {g['rule'].get('through', 'through')}, {core}" if not g["closed"] else f"{thread}, thread at least {number(max(small['end'] - PLAIN * float(thread[1:]) - first, g['needs']), 1)} deep, {core} {deep} deep"
+        out = f"{thread} {g['rule'].get('through', 'through')}, {core}" if not g["closed"] else f"{thread}, thread at least {number(max(small['end'] - PLAIN * float(thread[1:]), g['tip']) - first, 1)} deep, {core} {deep} deep"
     else:
         fit = " H7, reamed, Ra 1.6," if small["d"] in mill.PIN and not g["rule"].get("loose") else ""
         out = f"Ø{number(small['d'])}{fit} {g['rule'].get('through', 'through') if not g['closed'] else deep + ' deep'}"
@@ -836,7 +851,7 @@ def draw(name):
         rows = [g for g in groups if g["view"].key in t.get("views", [v.key for v in views])]
         end = table(pages[t.get("sheet", 1) - 1], rows, *t["at"], t["wide"])
         if end > A3[1] - 8:
-            print(f"  {name}: a table runs {end - A3[1] + 8:.0f} mm too far down")
+            part.stop(f"a table runs {end - A3[1] + 8:.1f} mm too far down")
     notes(pages, part, views, groups)
     if "whole" in job:
         w = job["whole"]
@@ -848,6 +863,10 @@ def draw(name):
     part.mark = mark(part, pages)
     for i, s in enumerate(pages):
         title(s, part, i + 1, len(pages), views)
+        for t in (t for t in s.axes.texts if t.get_text().strip()):
+            (x0, y0), (x1, y1) = s.axes.transData.inverted().transform(t.get_window_extent(s.pen))
+            if min(x0, y1) < 7 or x1 > A3[0] - 7 or y0 > A3[1] - 7:
+                part.stop(f"\"{t.get_text().splitlines()[0]}\" runs over the sheet's border")
     return part, groups, pages
 
 
@@ -872,7 +891,8 @@ def notes(pages, part, views, groups):
     job = part.job
     at = job.get("notes_at", dict(at=[222, 196], wide=184))
     s, (x, y), wide = pages[at.get("sheet", 1) - 1], at["at"], at["wide"]
-    zeros = {f"the middle of Ø{number(v.spec['middle'])}" if "middle" in v.spec else v.spec["zero"]["is"] if "zero" in v.spec else "the left and lower edge" for v in views if any(g["view"] is v for g in groups)}
+    zeros = {v.spec["is"] if "is" in v.spec else f"the middle of Ø{number(v.spec['middle'])}" if "middle" in v.spec else v.spec["zero"]["is"] if "zero" in v.spec else "the left and lower edge" for v in views if any(g["view"] is v for g in groups)}
+    tied = max((len(g["rule"]["frame"]) for g in groups if "ties" in g["rule"]), default=0)            # its sign, its value, its letters
     closed = any(g["closed"] and re.match(r"M\d", g["says"]) for g in groups)
     rows = [f"The shape is {part.file.name}{', threads there at core size' * any(re.match(r'M[1-9]', g['says']) for g in groups)}. This sheet says what has to be hit; what has no size here is as the file has it. Sizes in mm; without a tolerance: ISO 2768-m "
             "(±0.1 up to 6, ±0.2 up to 30, ±0.3 up to 120, ±0.5 up to 400).",
@@ -880,7 +900,7 @@ def notes(pages, part, views, groups):
             "A hole's depths count from its own mouth; every other depth in words from the face nearest the eye in that view.",
             *(["In a closed hole the thread is full as deep as it says; below that the core may stay plain."] if closed else []),
             *([" ".join(f"{d['letter']}: {d['is']}." for d in job["datum"] if "is" in d)] if any("is" in d for d in job.get("datum", [])) else []),
-            *(["Rows with one frame are one pattern: the value holds between all their places" + (", and from the pattern as a whole to the letter." if any("is" in d for d in job.get("datum", [])) else ".")] if any("ties" in g["rule"] for g in groups) else []),
+            *(["Rows with one frame are one pattern: the value holds between all their places" + f", and from the pattern as a whole to the letter{'s' * (tied > 3)}." * (tied > 2) + "." * (tied == 2)] if tied else []),
             *(n.format(ball=job.get("_ball", "")) for n in job.get("notes", [])),
             job.get("edges", "Every edge broken 0.2 to 0.5; corners where three faces meet blunted to R1 by hand."),
             "Threads 6H. " * any(re.match(r"M[1-9]", g["says"]) for g in groups) + "Cut faces Ra 3.2, finer where it says so. " + job.get("surface", "Bare metal as machined, no coating, no blasting. Delivered clean and free of oil.")]
@@ -892,7 +912,7 @@ def notes(pages, part, views, groups):
     if part.said:
         y = s.text(x + 5, y + .4, "Blue: proposed, not decided yet.", 7.5, wide, OPEN, "bold")
     if y > at.get("until", 255):
-        print(f"  {part.name}: the notes run {y - at.get('until', 255):.0f} mm too far down")
+        part.stop(f"the notes run {y - at.get('until', 255):.1f} mm too far down")
 
 
 def title(s, part, page, pages, views):
