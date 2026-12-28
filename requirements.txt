@@ -1,12 +1,6 @@
-numpy
-mujoco
+-r Software/requirements.txt
 matplotlib
-pillow
-scipy
 gmsh
 pypardiso
-cadquery-ocp
-coacd==1.0.14
-shapely
 imageio-ffmpeg
 ziglang==0.17.1
