@@ -176,7 +176,7 @@ Mind: [Power plugs](rules.md#power-plugs).
 
 #### First try, on the bench
 
-**Needs no firmware.** The bench supply goes on the board's 4-pin plug: plus on pin 1, zero on pin 2; 3 and 4 stay free. The board lies on wood. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one. It also shows to which side the module's USB socket points, and names those of its pins that are measured: once it is on, they are in the same places.
+**The module already has its [program](../../Firmware/README.md#which-program-goes-into-which-module),** put in while it was loose. No computer is needed here. The bench supply goes on the board's 4-pin plug: plus on pin 1, zero on pin 2; 3 and 4 stay free. The board lies on wood. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one. It also shows to which side the module's USB socket points, and names those of its pins that are measured: once it is on, they are in the same places.
 
 ![Where the meter goes](../../Hardware/boards/gripper-board/first-try.png)
 
@@ -184,11 +184,11 @@ Mind: [Power plugs](rules.md#power-plugs).
 |---|---|---|
 | 1 | No power, the module not on yet. The beeper from plus to zero, and at 1 | no beep that stays |
 | 2 | 24 V, limit 0.1 A | 0.01 A at most. At 1: 4.7 to 5.2 V |
-| 3 | Off. The module soldered on, its USB socket up. 24 V again, limit 0.1 A | 0.01 to 0.05 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
+| 3 | Off. The module soldered on, its USB socket up. 24 V again, limit 0.1 A | 0.01 to 0.05 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V. Its light flashes **three times**, pauses, and so on without end: the gripper's program. Another number: off, this module belongs on another board |
 
 **Off at once** when the supply sits at its limit for longer than a second, when a voltage is outside its figures, or when a part gets too hot to touch or smells. Then look for a splash of solder; nothing is tried a second time before it is found.
 
-**Waits for the firmware,** which runs on a PC only today: that it says "gripper" on the tool's line, and that it feels motion.
+**Not tried here,** as it takes the forearm board on the other end of the tool's line: that it says "gripper" there, and that it feels motion. None of the programs has been on a module yet; what to see is written once one has.
 
 *This section stands in [Hardware/boards/gripper-board/README.md](../../Hardware/boards/gripper-board/README.md#first-try-on-the-bench).*
 

@@ -116,19 +116,53 @@ With real joints, that program on each joint. It takes control first (P01.00 to 
 
 ### Step 5
 
-With our own boards, before any of them goes onto the arm: the seven processor modules, still loose. They all look alike, so mark which is which: three for the T boards, one for the forearm board, one for the gripper's board, and for the control board one that streams and one that watches. The three for the T boards get the same program later, the other four each its own.
+With our own boards, before any of them goes onto the arm: the seven processor modules, still loose. Each gets its program now, once, one module after the other, as the table and the points below say. The programs' files are made first, on the same computer: [what that takes](../../Firmware/README.md#what-it-takes-to-build-for-the-module). Any USB cable with a C plug does that carries data and not only power. The one that later joins the arm's computer and the control board does too, but only until its red wire is cut in step 7: without that wire a loose module gets no power. The modules all look alike, so each is marked as soon as its light has been counted.
 
-**Not there yet:** The modules' programs do not exist for the module itself yet, only on a PC (docs/todo.md, 'The chip's own layer of all our programs'). Nothing in this step or the next three needs them. When they are there, each module gets its own before its board goes onto the arm. The four for the T boards and the forearm board get it outside their sockets, as on the board a part stands in front of the module's USB socket. The other three get it on their boards, where that socket points up and a cable reaches it on the bench; nobody has checked yet whether one does inside the arm. What the makers' papers say of it: the BOOT button held down while the USB cable goes into the computer, then let go; a drive named RP2350 appears, and the program's file is copied onto it.
+**Not there yet:** no module has gone through this yet: it is taken from the papers of its makers (docs/todo.md, 'The chip's own layer of all our programs').
+
+#### Which program goes into which module
+
+Seven modules, all Waveshare RP2350-Zero, and five programs. **A loose module says which one it has: its own light flashes that often, again and again.**
+
+| File | Module | How many | Flashes |
+|---|---|---|---|
+| `t-board.uf2` | on the T boards. All three are alike: the resistor in the plug says which joint a board serves | 3 | 1 |
+| `forearm-board.uf2` | on the forearm board | 1 | 2 |
+| `gripper-board.uf2` | on the gripper's board. Which tool it sits in is built into it, so the hotend's board gets a file of its own, which does not exist yet | 1 | 3 |
+| `control.uf2` | on the control board, the leader, which streams to the joints | 1 | 4 |
+| `control-watch.uf2` | on the control board, the watch | 1 | 5 |
+
+The light goes out with the first word the program hears on a CAN line, so it is dark while the arm works. **When it goes on flashing on the control board while the arm is on,** either the leader and the watch sit in each other's place, and then neither drives anything, or no CAN line says a word.
+
+*This section stands in [Firmware/README.md](../../Firmware/README.md#which-program-goes-into-which-module).*
+
+#### The first program onto a module
+
+From the papers of the module and its chip, and from the chip's own start-up program. **Not tried on a module yet.**
+
+1. The module is loose, and nothing else is connected to it. **Hold its BOOT button down while the USB cable goes into the computer,** then let go. That works whatever is on it, as it is built into the chip.
+2. The computer shows a new drive named `RP2350`.
+3. Copy the program's file from `out/software/firmware/chip` onto that drive. The module writes it into its memory and starts anew by itself, and the drive is gone.
+4. **Count the flashes** of the module's light, up to the pause, and compare them with the table. Dark, or another number: once more from step 1.
+5. Write on the module what it is. Two of them look alike.
+
+**One file does it all.** It divides the module's memory into two places for programs and puts this one into the first. Later programs come over the CAN line into the other place, so that a bad one can be taken back; the sending is not built yet. The same file puts a module right whatever has happened to it, and leaves alone what the control board remembers of the joints' zeros.
+
+Before each start the chip looks whether a program is whole. If not, it takes the one in the other place.
+
+Sources: Waveshare's page of the [RP2350-Zero](https://www.waveshare.com/wiki/RP2350-Zero); Raspberry Pi's [datasheet of the RP2350](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf), sections 5.1 and 5.5; its [start-up program](https://github.com/raspberrypi/pico-bootrom-rp2350). Read on 2026-12-28.
+
+*This section stands in [Firmware/README.md](../../Firmware/README.md#the-first-program-onto-a-module).*
 
 ### Step 6
 
 With our own boards, the three T boards, one after the other, each with its module. The module sits in low sockets here, which come fitted, so that it can be changed while the board stays on the arm. First the board's own supply alone, with no module in: the first two rows of the table below. Then, with the power off, the module gets its pins on the board itself, so that they stand exactly as the sockets do. They are the round pins; common square ones do not go in. Two strips give the pieces for all three boards, six of 9 and three of 2. Each piece of 2 is filed at both ends until it stands free, as its neighbour and the cable tie are close. The pieces go into the sockets, the ends that are 3.2 mm long down. Now the handle by which the module comes out again, as no finger gets under it: cloth tape slit to 5 mm, folded once with its glue inside and cut to 62 mm. It lies on the board along the module's middle, between the two spring pins, and looks out at both ends. The module on top, its USB socket up and towards the capacitor; three of its holes, at the other end, stay empty. The spring pins push it up, so a piece of wood holds it down on the pins' plastic until the first joints are hard. Soldered from above, first one pin in each corner; a look from the side that it lies flat; then the rest, 20 in all. Now the table's last row. When that is right, the tape's two ends are laid flat on the module, but not over its USB socket, and a cable tie holds it all: from below up through one slot of the board, over the USB socket, between the two buttons and down through the other slot, its head behind the buttons, its tail cut off. The three boards are alike: the resistor in the 5-pin plug says which joint a board serves, 22 kΩ at J1, 68 at J2, 220 at J3. Mark the three plugs.
 
-To change a module later: the power off, the skin over the board off, the tie cut, and the tape's two ends pulled together, straight up. Then a new tie.
+To change a module later, or to give it another program at a computer: the power off, the skin over the board off, the tie cut, and the tape's two ends pulled together, straight up. Then a new tie.
 
 #### First try, on the bench
 
-**Needs no firmware.** The bench supply goes on by its lead with the two M3 ring lugs: red on the outermost plus, with "in" beside it, black on any minus. Nothing else is in. The board lies on wood, as the screws' ends are live underneath. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one. It also shows to which side the module's USB socket points, and names those of its pins that are measured: once it is on, they are in the same places.
+**The module already has its [program](../../Firmware/README.md#which-program-goes-into-which-module),** put in while it was loose. No computer is needed here. The bench supply goes on by its lead with the two M3 ring lugs: red on the outermost plus, with "in" beside it, black on any minus. Nothing else is in. The board lies on wood, as the screws' ends are live underneath. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one. It also shows to which side the module's USB socket points, and names those of its pins that are measured: once it is on, they are in the same places.
 
 ![Where the meter goes](../../Hardware/boards/t-board/first-try.png)
 
@@ -136,13 +170,13 @@ To change a module later: the power off, the skin over the board off, the tie cu
 |---|---|---|
 | 1 | No power, the module not in yet. The beeper from plus to minus, and at 1 | no beep that stays |
 | 2 | 30 V, limit 0.1 A | 0.01 A at most. At 1: 4.7 to 5.2 V. The other two plus: 30 V |
-| 3 | Off. The module into its sockets, its USB socket up and towards the capacitor. 30 V again, limit 0.1 A | 0.01 to 0.04 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
+| 3 | Off. The module into its sockets, its USB socket up and towards the capacitor. 30 V again, limit 0.1 A | 0.01 to 0.04 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V. Its light flashes **once**, pauses, and so on without end: the T board's program. Another number: off, this module belongs on another board |
 
 **Off at once** when the supply sits at its limit for longer than a second, when a voltage is outside its figures, or when a part gets too hot to touch or smells. Then look for a splash of solder; nothing is tried a second time before it is found.
 
 **48 V come for the first time on the arm,** behind the board's own fuse of 1 A: a bench supply gives 30, and every part before the 5 V stands 100.
 
-**Waits for the firmware,** which runs on a PC only today: which joint it is, CAN C, volts and amps, motion, warmth, lights, fan and trigger.
+**Not tried here,** as it takes the control board on the other end of the CAN line: which joint it is, CAN C, volts and amps, motion, warmth, lights, fan and trigger. None of the programs has been on a module yet; what to see is written once one has.
 
 *This section stands in [Hardware/boards/t-board/README.md](../../Hardware/boards/t-board/README.md#first-try-on-the-bench).*
 
@@ -152,7 +186,7 @@ With our own boards, the control board. All its parts come fitted but the two pr
 
 #### First try, on the bench
 
-**Needs no firmware.** The bench supply goes on the board's own supply cable, whose other end is still bare: the two red wires, pins 7 and 8 of its plug, on plus, the two black ones, pins 1 and 2, on zero. No other plug is in, no Jetson, nothing of the arm. The board lies on wood. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one. It names the pins of the two modules as well: once they are on, each has its pins in the same places.
+**The two modules already have their [program](../../Firmware/README.md#which-program-goes-into-which-module),** put in while they were loose. No computer is needed here. The bench supply goes on the board's own supply cable, whose other end is still bare: the two red wires, pins 7 and 8 of its plug, on plus, the two black ones, pins 1 and 2, on zero. No other plug is in, no Jetson, nothing of the arm. The board lies on wood. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one. It names the pins of the two modules as well: once they are on, each has its pins in the same places.
 
 ![Where the meter goes](../../Hardware/boards/control/first-try.png)
 
@@ -161,13 +195,13 @@ With our own boards, the control board. All its parts come fitted but the two pr
 | 1 | No power, the modules not on yet. The beeper from plus to zero of the supply cable, and at 1, 2 and 3 | no beep that stays |
 | 2 | The same, on ohms: from zero of the supply cable to the black dot at 3 | 1 MΩ or more: the two sides are apart |
 | 3 | 12 V, limit 0.3 A | 0.03 to 0.07 A. At 1 and 2: 4.7 to 5.2 V. At 3: 4.7 to 5.3 V |
-| 4 | Off. The modules on. 12 V again, limit 0.3 A | under 0.2 A. On each module, from its pin GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
-| 5 | The same, black tip on GND of the module meant | first module, pin 9: under 0.5 V, the arm's side has its 5 V. Watch, pin 3: over 2.5 V, all three CAN lines are shut, as they have to be while no program has opened them |
+| 4 | Off. The modules on. 12 V again, limit 0.3 A | under 0.2 A. On each module, from its pin GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V. The first module's light flashes **four times**, the watch's **five times**, each with a pause and without end. The other way round: off, they sit in each other's place |
+| 5 | The same, black tip on GND of the module meant | first module, pin 9: under 0.5 V, the arm's side has its 5 V. Watch, pin 3: over 2.5 V, all three CAN lines are shut: the watch opens them only when the Jetson asks |
 | 6 | Off. The power box's main switch off and its mains lead out of the box: then the cable of its signals onto its terminals, and into the board's socket "power box". The box shut and on, then the board | first module, pins 10, 11 and 12: over 2.5 V before the box's reset, under 0.5 V after it, over 2.5 V again once the stop button is pressed. Low means "go" |
 
 **Off at once** when the supply sits at its limit for longer than a second, when a voltage is outside its figures, or when a part gets too hot to touch or smells. Then look for a splash of solder; nothing is tried a second time before it is found.
 
-**Waits for the firmware,** which runs on a PC only today: the six steps of "Tried at every start", for which a joint and the 48 V are needed too, both lines to the Jetson, the lights and the triggers. What to see there is written when the program is on the module.
+**Not tried here,** as it takes the Jetson: the six steps of "Tried at every start", for which a joint and the 48 V are needed too, both lines to the Jetson, the lights and the triggers. None of the programs has been on a module yet; what to see is written once one has.
 
 *This section stands in [Hardware/boards/control/README.md](../../Hardware/boards/control/README.md#first-try-on-the-bench).*
 
@@ -175,11 +209,11 @@ With our own boards, the control board. All its parts come fitted but the two pr
 
 With our own boards, the converter's small board. First its seven wires onto it, their ends below cut to 1 mm: two thick ones with ring lugs, and five that end in the 6-pin plug. Two cable ties through its holes hold them, heads on top. Now the meter, from each hole to its lug or its pin in the 6-pin plug: 1 and 2 are 24 V, the two thick wires in blue; 3 is 'may run', the one thin wire; 4 and 5 are zero, white; 6 stays empty. By their wires the pins are known again later, when the plug hangs free. Two strips 1.5 mm thick onto the converter's face, clear of its pins and of the wires' end; two pieces of bare circuit board do. Then the board from above onto the nine pins, its cut-out corners over the four screw holes, down onto the strips. It fits one way round only, as one end of the converter has four pins and the other five. The strips keep it off the converter: the ends of the wires and the ties need that room below. About 1.5 mm of each pin comes through. Solder, then draw the strips out sideways: nothing stays under the board. This is done here and not on the arm, whose metal would draw the heat out of the pins. Then converter and forearm board are tried together, as the table below says. The forearm board's module goes in only after the second row, with its pins, its tape and its cable tie as in step 6. Three things differ. Its pins are two pieces of 9 and two of 2, from a strip of their own, and both pieces of 2 are filed. Only one hole stays empty, the middle one at the end, between the two pieces of 2, where the tie passes. And its USB socket points to the two big white plugs. So this module does not go into a T board, and one of theirs lacks two pins that are needed here: mark it. The tie comes after the table's last row. Afterwards the three fuses come out again.
 
-To change this module later, only the deep shell of the forearm's skin comes off, four screws, with the fan's and the lights' plugs.
+To change this module later, or its program, only the deep shell of the forearm's skin comes off, four screws, with the fan's and the lights' plugs.
 
 #### First try, on the bench, with the converter
 
-**Needs no firmware.** The bench supply goes on by its lead with the two M4 ring lugs: red on "+ trunk", black on "- trunk". 30 V are enough for the converter too, which runs from 18 V on. Nothing else is in. Both boards lie on wood, as the screws' ends are live underneath. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one. It also shows to which side the module's USB socket points, and names those of its pins that are measured: once it is on, they are in the same places.
+**The module already has its [program](../../Firmware/README.md#which-program-goes-into-which-module),** put in while it was loose. No computer is needed here. The bench supply goes on by its lead with the two M4 ring lugs: red on "+ trunk", black on "- trunk". 30 V are enough for the converter too, which runs from 18 V on. Nothing else is in. Both boards lie on wood, as the screws' ends are live underneath. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one. It also shows to which side the module's USB socket points, and names those of its pins that are measured: once it is on, they are in the same places.
 
 ![Where the meter goes](../../Hardware/boards/forearm-board/first-try.png)
 
@@ -187,16 +221,16 @@ To change this module later, only the deep shell of the forearm's skin comes off
 |---|---|---|
 | 1 | No power, the module not in yet, the three fuses in, the converter not connected. The beeper from "+ trunk" to "- trunk", at 1 and at 2; and between the converter's own two lugs | no beep that stays |
 | 2 | 30 V, limit 0.1 A | 0.01 to 0.03 A. At 1: 4.7 to 5.2 V. At 2: 4.7 to 5.3 V. "+ wrist" and "+ converter" against "- trunk": 30 V |
-| 3 | Off. The module into its sockets, its USB socket up and towards the two big white plugs. 30 V again, limit 0.1 A | 0.02 to 0.05 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
+| 3 | Off. The module into its sockets, its USB socket up and towards the two big white plugs. 30 V again, limit 0.1 A | 0.02 to 0.05 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V. Its light flashes **twice**, pauses, and so on without end: the forearm board's program. Another number: off, this module belongs on another board |
 | 4 | Off. The converter's two lugs on "+ converter" and "- converter", its 6-pin plug free. 30 V, limit 0.5 A | as in 3 once its capacitors are full. In the free plug, pins 1 and 2 against 4 and 5: no 24 V. It is off by itself |
 | 5 | A wire from "+ trunk" to pin 3 of the free plug, which is "may run" | pins 1 and 2 against 4 and 5: 23.5 to 24.5 V, and about 0.15 A more. The wire away: the 24 V sink. Not for longer than a few minutes, as the converter has no metal under it yet and gets warm |
-| 6 | Off. The 6-pin plug into the board. 30 V again | at 3 and at 4: no 24 V, as nobody has asked for them |
+| 6 | Off. The 6-pin plug into the board. 30 V again | at 3 and at 4: no 24 V, as no tool is there |
 
 **Off at once** when the supply sits at its limit for longer than a second, when a voltage is outside its figures, or when a part gets too hot to touch or smells. Then look for a splash of solder; nothing is tried a second time before it is found.
 
 **48 V come for the first time on the arm,** behind the fuses: a bench supply gives 30, and every part before the 5 V stands 100, the converter 75.
 
-**Waits for the firmware,** which runs on a PC only today: the 24 V for the tool, which only the program can ask for, with a tool's resistor in its place, with the ring open and without; both CAN lines; volts, amps, motion, warmth, lights, fan and trigger.
+**Not tried here,** as it takes the control board on the other end of the CAN line: the 24 V for the tool, which only the program can ask for, with a tool's resistor in its place, with the ring open and without; both CAN lines; volts, amps, motion, warmth, lights, fan and trigger. None of the programs has been on a module yet; what to see is written once one has.
 
 *This section stands in [Hardware/boards/forearm-board/README.md](../../Hardware/boards/forearm-board/README.md#first-try-on-the-bench-with-the-converter).*
 
