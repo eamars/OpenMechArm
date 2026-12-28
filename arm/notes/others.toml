@@ -2,7 +2,7 @@
 # files = which pictures, * for any letters. how = the kind, in the words of the verdict. why = why no script notes it, and what makes it again.
 
 [[picture]]
-files = ["docs/pictures/power.svg", "docs/pictures/power-box.svg", "docs/pictures/board-budgets.svg"]
+files = ["docs/pictures/power.svg", "docs/pictures/power-box.svg"]
 how = "drawn by hand"
 why = "Diagrams, written as SVG text. They follow a change of the wiring only when somebody changes them."
 

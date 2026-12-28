@@ -5,28 +5,30 @@ sits is in [`arm/bought.toml`](../arm/bought.toml). What to buy is in [`BOM.csv`
 
 The computer, the set of boards, the cameras and where control and power are kept apart: [ADR-001](developments_plans/ADR-001-hardware_stack/README.md).
 
+**Three parts of this page still show the arm as it was before its wiring was drawn anew:** "The power box" with its terminals, "Wires", and which plug is reached how. Until they are renewed, [the agreed wiring](developments_plans/ADR-013-v2/wiring.md) holds where it differs.
+
 ![Power and data from the bench to the tool](pictures/power.svg)
 
 ## Power
 
 | Subject | Decision | Why |
 |---|---|---|
-| Order along the line | wall, UPS, main switch, 48 V supply, diode, main fuse, stop contactor, braking module, plug, arm | the circuit is below, each reason in [`safety.md`](safety.md) |
-| Trunk | one 48 V pair, 16 AWG, through J1, J2 and J3 to the forearm, with a T at each big joint | in a chain, J2's circuit board would carry everything after it, and EYOU gives no figure for that. EYOU's manual says the same: a tree for big joints, a chain for small ones only |
-| Wrist's 48 V | two pairs from the forearm board, 18 AWG: one to J4, one whole through J4 to J5 and from there on to J6 | a wire that goes on from J4's second plug cannot get back into the clamp behind J4's bore, and one that turns outside it lasts too short. J4's plug also carries only J4's current now |
-| Forearm board | every line is broken here | the wrist's wires wear first. This way they are changed without touching the rest |
-| Main fuse | 10 A, a 58 V type | car fuses are for 32 V. Such a fuse may take half an hour to blow at 135 %, so every wire behind it stands 13.5 A |
-| Tool power | 200 W at 24 V while a tool warms up, 160 W for good: a 115 W hotend with room for a stronger one (owner) | the tool's two wires through J4 to J6 are reckoned for that |
-| Converter | one, 48 to 24 V, 300 W half-brick, flat on the forearm's metal, which is its heatsink | at the base it would need two more wires through J1, J2 and J3: at 200 W, 18 AWG loses more volts than allowed and 16 AWG fills J3 past its limit. In each tool its weight would sit where the wrist is weakest. Whether a tool needs 200 W at all is open in [ADR-011](developments_plans/ADR-011-fewer_wires/README.md) |
-| 24 V for the safety line | a small supply of its own in the power box, behind the same main switch and UPS | when it falls, every joint lets go |
+| Order along the line | wall, UPS, main switch, 48 V supply, diode, main fuse, two stop contactors, braking module, plug, arm | each reason in [`safety.md`](safety.md) |
+| Trunk | one 48 V pair, 16 AWG, through J1, J2 and J3 to the forearm, over a T board at each big joint | in a chain, J2's circuit board would carry everything after it, and EYOU gives no figure for that. EYOU's manual says the same: a tree for big joints, a chain for small ones only |
+| Where its wires end | at a plug on both sides of J1, J2 and J3: an XT30, soldered on | a broken piece is replaced alone. The XT30 is the plug the joints have, and goes in one way only |
+| Wrist's 48 V | three pairs from the forearm board, 20 AWG, one each to J4, J5 and J6, each behind a fuse of 5 A | the wrist's wires wear first. They come off as one module with the wrist, and a short in one takes only its own fuse |
+| Main fuse | 10 A, a 58 V type | car fuses are for 32 V. Such a fuse may take half an hour to blow at 135 %, so the trunk stands 13.5 A |
+| Clamp at the arm's foot | burns what a hard stop sends back, above 56.2 to 57.4 V | the box's braking module does it from 54 V on. The clamp is there for a dead module or an unplugged trunk ([its page](../Hardware/boards/clamp/README.md)) |
+| Tool power at the mount | 48 V, 120 W at most, on only while a tool is locked and has said which it is | no converter sits in the arm. The gripper [makes the 24 V](../Hardware/boards/gripper-supply/README.md) of its motor itself |
+| Hot tool's power | 24 V from the power box, two wires of 18 AWG along the filament's tube, 2.8 m | the Rapido takes 143 W, 6 A, for about a minute. That goes round the arm and not through six joints. In its holder the tool has no power |
+| 24 V supply in the power box | for the stop circuit and the hot tool, about 200 W, behind the same main switch and UPS | a contact in the hot tool's wire lets go in every stop, and when the control board's watch no longer permits it |
 | Second power socket on a joint | covered with an empty plug | its pins are bare, and live |
-| Returns and earth | the arm's are joined in one place, in the power box; the control side's zero is tied to none of them; at the forearm board the 24 V and 5 V returns are tied to the 48 V return | otherwise 48 V on the metal goes unnoticed |
+| Returns and earth | the arm's are joined in one place, in the power box, the hot tool's with them; the control side's zero is tied to none of them; on each board the 5 V return is tied to the 48 V return | otherwise 48 V on the metal goes unnoticed |
+| Zero of the tool's CAN line | meets the mount's return through 2 kΩ, on every tool | should the hot tool lose its own return, 12 mA go this way and not its 6 A |
 | Earth wire | from lug to lug, one on every link, no toothed washers. Each lug takes two wires, one in and one on. The tool flange has none: there the contact block's two ears, each under a screw, do the same | bare aluminium grows a skin, but a tightened screw's thread breaks it: lug, screw, metal. The same for each joint's housing. Measured at every lug as it is fitted |
 
 - **180°/s² is a limit set in the controller.** Faster starts cost current: 600°/s² takes 12 A through the base.
-- **The converter is on when its on/off pin is left open,** so its board has to hold the pin down until told otherwise.
-- **The board that drives a 115 W heater must switch at least 6 A, better 10.** The common BTT EBB36 gives 4.
-- **In a short the supply does not switch off.** It keeps giving 16.5 to 19.6 A until the fuse blows, a minute and a half at worst. Every wire stands that.
+- **In a short the supply does not switch off.** It keeps giving 16.5 to 19.6 A until the fuse blows, a minute and a half at worst. The trunk and the T boards stand that.
 
 ### Pin 3 of a joint's CAN socket
 
@@ -164,8 +166,9 @@ Then on volts, in this order:
 ## Data
 
 - **CAN A** J1 to J3, **CAN B** J4 to J6, nothing else on either. **CAN C** carries our own boards. Classic frames, 1 Mbit/s, 120 Ω at both ends of each.
+- **The three share one plug at each T board** and pass through it as copper. A short takes one line only. A plug that is off takes all three, and each joint brakes by itself after 0.05 s.
 - **The tool has a line of its own:** isolated, from the forearm board, which passes messages on. A broken or half-seated tool then disturbs neither a joint nor a board, and a motor in the tool is kept from the rest.
-- **The safety line** has two channels with their returns, in one socket and out of the next, J1 to J6. It goes through no board of ours.
+- **No safety line runs through the arm.** The emergency stop takes the 48 V away, by two contactors in a row, and each joint's safe-stop input is set to 0, read back at every start.
 - **Each camera has a cable of its own** to the computer. Two on one USB 2 hub is the most that works.
 
 ## One quick mount for every tool
@@ -180,24 +183,24 @@ How it is built and why: [`mechanics.md`](mechanics.md). How well it holds: `pyt
 
 | Contacts | For | Remark |
 |---|---|---|
-| 2 + 2 large | 24 V and its return | 3.4 A each for good, 4.2 at most. Mill-Max lists such pins at 9 A, so one of the two could carry it alone |
+| 2 + 2 large | 48 V and its return | 2.5 A for good, both together, 5.2 at most, where the forearm board's switch lets go. Mill-Max lists such pins at 9 A each, so one of the two could carry it alone |
 | 1 large | earth | the longest: touches first, parts last |
 | 2 small | CAN | the 120 Ω stays on the arm's side, no tool has one |
 | 1 small | tool present | the shortest |
-| 1 small | zero volts of the tool's CAN line | the line is isolated from the arm, so it brings its own. The pad board joins it to the tool's return, and nothing else does |
+| 1 small | zero volts of the tool's CAN line | the line is isolated from the arm, so it brings its own. The pad board joins it to the tool's return by 2 kΩ, and nothing else does |
 | 2 small | free | no wires yet. Room for a fast data pair, should a tool need one |
 
 **"Tool present" is one thin wire** from the forearm board to the mount. In the tool a resistor joins it to the return. A small switch, pressed only by the fully shut ring, sits in the same line, with a second
-resistor across it. The forearm board allows 24 V only while it reads a resistor that belongs to a tool, **by circuit, not by program:**
+resistor across it. The forearm board allows 48 V only while it reads a resistor that belongs to a tool, **by circuit, not by program:**
 
-- a tool, ring shut: 24 V may go on. The resistor's value also names tools without electronics;
-- a tool, ring not fully shut; no tool; a broken wire: no 24 V;
-- the wire rubbed through to the metal: no 24 V, and a fault.
+- a tool, ring shut: 48 V may go on. The resistor's value also names tools without electronics;
+- a tool, ring not fully shut; no tool; a broken wire: no 48 V;
+- the wire rubbed through to the metal: no 48 V, and a fault.
 
-The switch says "shut" only when the lock has latched. As the ring opens, it says "open" by 4.6° in 99 of 100 locks, while the tool still sits firm: the springs pull with all their force until 17°. So the power is off before any contact parts, and no spark meets powder on the bench. The 24 V never comes back by itself.
+The switch says "shut" only when the lock has latched. As the ring opens, it says "open" by 4.6° in 99 of 100 locks, while the tool still sits firm: the springs pull with all their force until 17°. So the power is off before any contact parts, and no spark meets powder on the bench. The 48 V never comes back by itself.
 
-**A change:** ring open, 24 V gone, tool off, next tool on, ring shut. The controller switches the 24 V on, softly; the tool gives its number on CAN; the controller loads its weight, tip and limits, and refuses
-an unknown one. The joints' 48 V is never touched. If the line opens while the arm works, the controller stops it. With the ring open or at a holder the arm moves only at the slow speed of [`safety.md`](safety.md). Without a tool it may go faster only on a path the simulator has tested, as always.
+**A change:** ring open, 48 V gone, tool off, next tool on, ring shut. The controller switches the 48 V on, softly; the tool gives its number on CAN; the controller loads its weight, tip and limits, and refuses
+an unknown one. The joints' own 48 V is never touched. If the line opens while the arm works, the controller stops it. With the ring open or at a holder the arm moves only at the slow speed of [`safety.md`](safety.md). Without a tool it may go faster only on a path the simulator has tested, as always.
 
 **What every tool keeps to, now and later:**
 
@@ -205,17 +208,17 @@ an unknown one. The joints' 48 V is never touched. If the line opens while the a
 |---|---|
 | Back half | the tool plate, the same for all, with its three balls, three shoulder screws and one board with pads. In its front four M6 of ISO 9409-1-50-4-M6, so that a bought tool screws on |
 | Weight | at most 2.6 kg with its middle 100 mm out, which the shoulder sets, and 1.1 kg at 300 mm, which the mount sets with 3.3 N·m (`python arm/tool_limits.py`) |
-| Power | 24 V, 200 W while it warms up and 160 W for good, and 1000 µF at most across it: with more it does not come on, and it is not empty before the contacts part. More watts only with a supply of its own |
+| Power | 48 V, 120 W for good, at most 100 µF across it, and no more than 1 A until the 48 V have stood for 20 ms: with more it does not come on. More watts, or another voltage, only with a supply of its own |
 | Data | CAN, 1 Mbit/s, no 120 Ω, silent when without power. A tool that needs USB would need the free contacts and a cable through three joints |
 | Identity | its own number on CAN, or a resistor |
 | Air | none through the mount: a suction tool carries its own small pump |
 
-- **Not bought, but built into the flange.** Bought hand changers add 21 to 33 mm and 0.2 to 0.4 kg, against 4 mm and about 0.1 kg. None of those looked at says that it carries the tool's 8.3 A.
+- **Not bought, but built into the flange.** Bought hand changers add 21 to 33 mm and 0.2 to 0.4 kg, against 4 mm and about 0.1 kg.
 - **After a hard knock** the tool falls back into its seat, and its tip touches the measuring ball again.
 - **Opened with the arm in the air, the tool falls.** The ring has to be pressed over an edge first; a hand holds the tool.
 - **A hot hotend is not taken off:** its fan would stop with it. The controller calls it free only below 50 °C.
-- **Gripper first** (owner): our own ([`mechanics.md`](mechanics.md)). Its motor takes the tool's 24 V and speaks on the tool's CAN line, by a cable of its own from the pad board. Beside it sits a [small board](../Hardware/boards/gripper-board/README.md) that says who the tool is and carries the motion sensor. The jaws take a second or more to close: the springs push the motor, and what it gives back must not lift the 24 V. When the power goes, springs hold what it has, a filled cup too.
-- **The hotend has a board of its own** ([`hotend-board`](../Hardware/boards/hotend-board/README.md)) for heater, extruder, fans, sensor and motion sensor; one cable with 24 V and CAN goes to it. The heater has a switch in each wire. One of them opens by itself when the firmware hangs or the sensor reads over 320 °C, and both are tried before every heating.
+- **Gripper first** (owner): our own ([`mechanics.md`](mechanics.md)). It has two small boards. [One](../Hardware/boards/gripper-board/README.md) says who the tool is and carries the motion sensor. [The other](../Hardware/boards/gripper-supply/README.md) makes the 24 V of its motor, which speaks on the tool's CAN line by a cable of its own from the pad board. The jaws take a second or more to close: the springs push the motor, and what it gives back must not lift its 24 V. When the power goes, springs hold what it has, a filled cup too.
+- **The hot tool has a board of its own** ([`hotend-board`](../Hardware/boards/hotend-board/README.md)) for heater, extruder, fans, sensor and motion sensor. Its 24 V come along the tube, its CAN from the mount. The heater has a switch in each of its wires. One of them opens by itself when the firmware hangs or the sensor reads over 320 °C, and both are tried before every heating. A third guard is the contact in the power box.
 - **The hotend sits 65° off the flange's axis** (tried with the toolhead's outline, 2026-12-25). Between 62° and 72° the nozzle reaches the whole plate, upright and leaning up to 30°. At 90°, straight off a flat plate, only 6 or 7 of 20 leaning test rings can be printed; on the axis, turning J6 only spins the nozzle, and leaning asks J4 for impossible speeds. So a bracket tilts the toolhead by 25° against the tool plate. A nozzle leaning 30° needs 10 mm of print under it first, or its duct touches the plate.
 
 ## Cameras
@@ -240,36 +243,33 @@ an unknown one. The joints' 48 V is never touched. If the line opens while the a
 Each board is a KiCad project in its own folder under `Hardware/boards/`, designed here and ordered assembled. `python Hardware/boards/check.py` checks circuit and copper, and that the board stays inside the room the arm keeps for it.
 Which boards there are, what each does and in which order they come: [ADR-001](developments_plans/ADR-001-hardware_stack/README.md), section 2.
 
-- **Every board that does something has a processor,** a small module on a base board that carries the CAN part, the supply and the plugs: in low sockets on the T boards and the forearm board, on pins on the control board, soldered on flat on the tools' boards. None on the contact block and the pads. On the arm and in the tools each of them has a motion sensor too (owner, 2026-12-25), beside a screw that goes into metal.
-- **The room for each** is drawn as a block in `arm/bought.toml` (fitted = "boards"). All are laid out and fit their rooms, the [T board](../Hardware/boards/t-board/README.md) at all three joints and the [control board](../Hardware/boards/control/README.md) behind the arm among them. The [light pieces](../Hardware/boards/light-piece/README.md) sit in seats of the printed skin, four each on base, shoulder, upper arm and forearm.
+- **Every board that does something has a processor,** a small module on a base board that carries the CAN part, the supply and the plugs: in low sockets on the T boards and the forearm board, on pins on the control board, soldered on flat on the tools' boards. None on the contact block, the pads, the clamp and the gripper's supply board. On the arm and in the tools each of them has a motion sensor too (owner, 2026-12-25), beside a screw that goes into metal.
+- **The room for each** is drawn as a block in `arm/bought.toml` (fitted = "boards"). All are laid out and fit their rooms, the [T board](../Hardware/boards/t-board/README.md) at all three joints, the [clamp](../Hardware/boards/clamp/README.md) beside the lowest, and the [control board](../Hardware/boards/control/README.md) behind the arm among them. The [light pieces](../Hardware/boards/light-piece/README.md) sit in seats of the printed skin.
 - **Lights** sit in the skin and are wired to the board in that part of the arm.
-- **Three fans** sit in the skin, at the shoulder, the upper arm and the forearm: 25 x 25 x 10 mm, 5 V ([why there](skin.md)). Each hangs on the 6-pin plug of its section's board, with the two temperature sensors, and is switched there. A small plug in its wires lets the shell come off with the fan, while the sensors stay glued to the metal. Its current is assumed, 0.15 A at most, until a fan is chosen; the board's fuse holds 0.31 A at 70 °C.
+- **One fan** sits in the skin, at the shoulder: 25 x 25 x 10 mm, 5 V ([why there](skin.md)). Without it the board there would reach 86 °C, and at 70 the arm stands still. It hangs on the plug its T board has for the shell, together with the lights, and is switched there. Its current is assumed, 0.15 A at most, until a fan is chosen; the board's fuse holds 0.31 A at 70 °C.
 - **The bought braking module stays,** and with it the rest of the power box.
 
-![The room kept for each board](pictures/board-budgets.svg)
-
-**The [forearm board](../Hardware/boards/forearm-board/README.md) uses all the room the forearm leaves it,** 131 x 92 x 40 mm, over the converter and the wires, 30 mm off the bar on four standoffs, 95 x 69 mm apart. The two at J4's side stand 10 mm outside that room, so the board has an ear at each of those corners. Its edges stand back where wires come round them from behind: at the upper edge all that comes from the elbow and goes to the tool, at the lower edge the converter's, and at J4's side the wrist's 48 V. The wires
-are clamped to the bar, not to the board. The converter's pins end below that room, so they have a [small board of their own](../Hardware/boards/converter-board/README.md).
+**The [forearm board](../Hardware/boards/forearm-board/README.md)** is 74 x 94 mm and stands 8 mm off the forearm's bar. It is cut back where J4's plugs come out. The trunk comes in on the elbow's side, the joints' three pairs leave at the upper edge, the tool's wires at the lower. The wires are held on the bar, not on the board.
 
 **What holds each board, and what could still move a hole in metal.** Inside its outline a board may change until it is ordered. Its holes may not, once the metal is.
 
 | Board | Outline, mm | Its holes | What holds it | Holes in metal | Can anything still move them? |
 |---|---|---|---|---|---|
-| T board, base | 50 x 34 | 2 x Ø3.4, 38 apart | two printed spacers, 4 mm | base plate: 2 threads M3 | no |
-| T board, shoulder | the same | the same | a printed carrier, which also holds the arm's wires | shoulder bracket: 3 threads M3 in its foot's rear edge, one of them only for the carrier | **yes, the motor at the shoulder:** a larger one than the PHU20 has the carrier, the board's place and these three drawn again |
-| T board, elbow | the same | the same | a printed bridge over the wires | upper arm: 4 threads of its two rows of ten | no. 13 of the 20 are free, 19 mm apart, so it could move without a new one |
+| T board, base | 52 x 50 | 2 x Ø3.4, 36 apart | a printed tray, which also holds the clamp | base plate: 3 threads M3 of its pattern | no: the tray bridges to other threads |
+| T board, shoulder | the same | the same | a printed frame that leans on the shoulder joint's back | shoulder bracket: 2 threads M3 in its foot's rear edge | **yes, the motor at the shoulder:** a larger one than the PHU20 has the frame, the board's place and these two drawn again |
+| T board, elbow | the same | the same | a printed bridge over the wires | upper arm: 4 threads of its rows | no: there are more of them, 19 mm apart |
+| Clamp | 45 x 40 | 2 x Ø3.4, 38 apart | the tray it shares with the T board | see the tray. Its resistor: 4 threads M3 in the base plate | no |
 | Control board | 120 x 75 | 4 x Ø3.4, 112 x 67 | four printed spacers, 10 mm | base plate: 4 threads M3 | no: the base's skin opens there, see below |
-| Forearm board | 146 x 80 | 4 x Ø3.4, 95 x 69 | four metal standoffs, 30 mm | forearm: 4 threads M3 | no |
-| Converter's board | 58 x 61 | none | the converter's nine pins, soldered | forearm: 4 threads M3, for the converter itself, 48.3 x 50.8 | no, the converter's maker sets them |
+| Forearm board | 74 x 94 | 4 x Ø3.4, 34 x 38 | four printed spacers, 8 mm | forearm: 4 threads M3 | no |
 | Contact block | 47 x 28 with its ears | 2 x Ø3.2, 39 apart | two M3 x 6, straight onto the flange | tool flange: 2 threads M3, and the two seats | no |
 | Pad board | Ø39.6 | none | glue | tool plate: the recess in its back | no |
 | Gripper's board | 48 x 26 | 2 x Ø3.4, 27 apart | the gripper's printed body | none | |
+| Gripper's supply board | 58 x 26 | 2 x Ø3.4, 33 apart | the same, on its other side | none | |
 | Hotend's board | 46 x 44 | 2 x Ø3.4, 38 apart | a post of the printhead's printed plate | none | |
 | Light piece | 57 x 10 | 1 x Ø3.4 | the printed skin | none | |
 
 - **The lights move none of them:** none go onto the boards ([why](developments_plans/ADR-001-hardware_stack/lights.md)). With lights on it a T board would grow, and its three places with it.
 - **The control board stands 13 mm deep in the base's skin,** over 112 mm of its back wall and 54 mm up from the plate, plugs and all. It cannot go back: 3 mm behind it the base plate ends. So the board stays on its four threads and the skin opens there (decided for the owner, 2026-12-26). Its plugs and its USB have to be reached from behind anyway. How the opening looks is settled with the skin.
-- **The forearm board's elbow end touches the skin too,** with both corners and three plugs. That is the skin's to clear, or the board's outline; its four holes stay either way.
 - **The Jetson's tray** is no board of ours, but it is screwed to the base plate as well: two threads M3 in its rear corner on the upper arm's side, x = -141, y = 106 and 142, with an M3 x 10 from above in each. The plate has them anyway, so the tray moves no hole.
 - `python Hardware/boards/check.py` fails when a hole of a board leaves its thread, and `python CAD/carriers/try_carriers.py` when a printed carrier does.
 
@@ -330,7 +330,7 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 
 **What a circuit must respect**
 
-1. Everything on the trunk sees up to 60 V when the arm brakes. Parts for 100 V on the 48 V line, ±70 V for CAN parts. Printer toolhead boards are 12 to 24 V parts.
+1. Everything on the trunk sees up to 60 V when the arm brakes. Parts for 100 V on the 48 V line, ±70 V for CAN parts. Printer toolhead boards are 12 to 24 V parts. The hot tool's own board sees only its 24 V.
 2. The emergency stop and what burns the braking energy work by circuit, not by a processor.
 3. Little may be lost in series: EYOU wants 43.2 V at the last joint. A switch opens on a fault and never holds the current back.
 4. No board ties its circuit to the metal it is screwed to.

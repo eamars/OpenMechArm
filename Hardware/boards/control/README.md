@@ -165,7 +165,7 @@ By hand come only the two modules. The converter is on the maker's list like eve
 
 ## Room
 
-120 x 75 mm, holes Ø3.4 at 112 x 67. Parts to 30 on top, 6 underneath ([picture](../../../docs/pictures/board-budgets.svg)). In `arm/bought.toml` it is the "control board". On the -y edge, where the trunk passes, stand the plugs of the arm's side: the watch's outputs, the power box, CAN A, B, C. Every second one opens upwards, so that a hand can reach each latch; for 10 mm behind those two nothing on the board is higher than 4.3 mm. On the +y edge stand those of the computer's side: supply, the watch's USB, the Jetson's serial line, triggers, lights. So no cable of one side crosses one of the other, and the arm's 48 V pass beside the arm's side of the board.
+120 x 75 mm, holes Ø3.4 at 112 x 67. Parts to 30 on top, 6 underneath. In `arm/bought.toml` it is the "control board". On the -y edge, where the trunk passes, stand the plugs of the arm's side: the watch's outputs, the power box, CAN A, B, C. Every second one opens upwards, so that a hand can reach each latch; for 10 mm behind those two nothing on the board is higher than 4.3 mm. On the +y edge stand those of the computer's side: supply, the watch's USB, the Jetson's serial line, triggers, lights. So no cable of one side crosses one of the other, and the arm's 48 V pass beside the arm's side of the board.
 
 ## Done when
 

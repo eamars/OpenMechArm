@@ -1,29 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 560" font-family="Segoe UI, Arial, sans-serif" font-size="14">
-<rect width="1240" height="560" fill="#ffffff"/>
-<g fill="none" stroke="#c9ced6" stroke-width="1.5">
-<rect x="20" y="60" width="235" height="440" rx="10" fill="#f6f7f9"/><rect x="290" y="60" width="350" height="440" rx="10" fill="#f6f7f9"/><rect x="660" y="60" width="205" height="440" rx="10" fill="#f6f7f9"/><rect x="885" y="60" width="190" height="440" rx="10" fill="#f6f7f9"/><rect x="1095" y="60" width="125" height="440" rx="10" fill="#fff8ec"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 590" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<rect width="1240" height="590" fill="#ffffff"/>
+<g fill="#f6f7f9" stroke="#c9ced6" stroke-width="1.5">
+<rect x="20" y="60" width="235" height="500" rx="10"/><rect x="290" y="60" width="350" height="440" rx="10"/><rect x="660" y="60" width="205" height="440" rx="10"/><rect x="885" y="60" width="190" height="440" rx="10"/><rect x="1095" y="60" width="125" height="500" rx="10" fill="#fff8ec"/></g>
 <g font-size="16" font-weight="600" fill="#1f2933"><text x="35" y="45">On the bench</text><text x="305" y="45">Base, shoulder, elbow</text><text x="675" y="45">Forearm</text><text x="900" y="45">Wrist</text><text x="1110" y="45">Tool</text></g>
-<!-- 48 V trunk -->
-<g stroke="#d1343f" fill="none"><path d="M150 150H700" stroke-width="7"/><path d="M365 150V205M465 150V205M565 150V205" stroke-width="3.5"/><path d="M700 150V178M700 150H760V262" stroke-width="3.5"/><path d="M700 202V215H905" stroke-width="3"/></g>
-<g stroke="#e08a00" fill="none" stroke-width="5"><path d="M760 336V350H1108"/></g>
-<g stroke="#2866c4" fill="none" stroke-width="2.5"><path d="M150 405H585V242" /><path d="M365 405V242M465 405V242" stroke-width="2"/><path d="M150 430H915V242"/><path d="M950 430V242M985 430V242M915 430H985" stroke-width="2"/><path d="M150 455H715V336"/><path d="M805 336V392H1130V372"/></g>
-<g stroke="#6b7480" fill="none" stroke-width="2.5" stroke-dasharray="7 5"><path d="M150 482H1036V320"/></g>
+<g stroke="#d1343f" fill="none"><path d="M150 172H690" stroke-width="7"/><path d="M92 122V152M137 192V222" stroke-width="4"/><path d="M380 152V130M368 208V250M468 208V250M568 208V250" stroke-width="3.5"/>
+<path d="M840 166H1019V250M840 176H964V250M840 186H909V250M730 226V330H1108" stroke-width="3"/></g>
+<g stroke="#2866c4" fill="none" stroke-width="2.5"><path d="M150 410H308V194H690"/><path d="M392 208V250M492 208V250M592 208V250" stroke-width="2"/><path d="M840 206H1041V250M931 206V250M986 206V250" stroke-width="2"/><path d="M770 226V346H1108"/></g>
+<g stroke="#6b7480" fill="none" stroke-width="2.5" stroke-dasharray="7 5"><path d="M150 450H1035V412"/></g>
+<g stroke="#e08a00" fill="none"><path d="M150 535H1157V488" stroke-width="5"/></g>
 <g fill="#ffffff" stroke="#4a5563" stroke-width="1.5">
-<rect x="35" y="80" width="115" height="42" rx="5"/><rect x="35" y="130" width="115" height="42" rx="5"/><rect x="35" y="180" width="205" height="46" rx="5"/><rect x="35" y="390" width="115" height="104" rx="5"/>
-<rect x="335" y="205" width="60" height="37" rx="5"/><rect x="435" y="205" width="60" height="37" rx="5"/><rect x="535" y="205" width="60" height="37" rx="5"/>
-<rect x="676" y="178" width="48" height="24" rx="4"/><rect x="685" y="262" width="155" height="74" rx="6" fill="#fff4dd"/>
-<rect x="900" y="200" width="30" height="42" rx="4"/><rect x="935" y="200" width="30" height="42" rx="4"/><rect x="970" y="200" width="30" height="42" rx="4"/>
-<rect x="1000" y="288" width="70" height="32" rx="5"/><rect x="1105" y="336" width="105" height="36" rx="5"/></g>
-<path d="M930 215H935M965 215H970" stroke="#d1343f" stroke-width="3"/>
-<path d="M92 122V130" stroke="#d1343f" stroke-width="4"/>
-<circle cx="316" cy="150" r="11" fill="#fff" stroke="#4a5563" stroke-width="1.5"/>
-<rect x="736" y="232" width="48" height="21" rx="4" fill="#ffffff" stroke="#4a5563" stroke-width="1.5"/><text x="760" y="247" font-size="12" text-anchor="middle" fill="#1f2933">7.5 A</text>
-<g fill="#1f2933" text-anchor="middle"><text x="92" y="106">48 V supply</text><text x="92" y="148" font-size="13">diode, fuse 10 A,</text><text x="92" y="165" font-size="13">stop contactor</text><text x="137" y="200" font-size="13">braking module, on the</text><text x="137" y="217" font-size="13">arm's side of the contactor</text><text x="92" y="432">Jetson and</text><text x="92" y="449">control board</text><text x="92" y="468" font-size="12">3 CAN lines, USB</text>
-<text x="365" y="229">J1</text><text x="465" y="229">J2</text><text x="565" y="229">J3</text><text x="915" y="226" font-size="13">J4</text><text x="950" y="226" font-size="13">J5</text><text x="985" y="226" font-size="13">J6</text>
-<text x="700" y="195" font-size="12">7.5 A</text><text x="762" y="290" font-weight="600">Converter</text><text x="762" y="308" font-size="13">48 to 24 V, 300 W</text><text x="762" y="325" font-size="12">cooled by the forearm</text>
-<text x="1035" y="309">Camera</text><text x="1157" y="359" font-size="13">spring contacts</text></g>
-<g font-size="12.5" fill="#4a5563"><text x="282" y="128">slip ring option</text><path d="M316 132V138" stroke="#4a5563"/><text x="400" y="140" fill="#d1343f" font-weight="600">48 V trunk, thick pair</text><text x="372" y="190">T</text><text x="472" y="190">T</text><text x="572" y="190">T</text><text x="775" y="208" fill="#d1343f">48 V wrist chain</text><text x="860" y="342" fill="#b36b00" font-weight="600">24 V, 10 A fuse</text>
-<text x="165" y="400" fill="#2866c4">CAN A</text><text x="165" y="425" fill="#2866c4">CAN B</text><text x="165" y="450" fill="#2866c4">CAN C, our own boards</text><text x="812" y="409" fill="#2866c4">the tool's CAN</text><text x="165" y="477">USB for the wrist camera</text>
-<text x="1142" y="400">gripper or</text><text x="1142" y="417">hotend</text></g>
-<text x="20" y="535" font-size="13" fill="#4a5563">The safety line (24 V, two channels) also runs from the bench through all six joints; left out here to keep the picture readable.</text>
+<rect x="35" y="80" width="115" height="42" rx="5"/><rect x="35" y="152" width="115" height="42" rx="5"/><rect x="35" y="222" width="205" height="46" rx="5"/><rect x="35" y="390" width="115" height="80" rx="5"/><rect x="35" y="514" width="115" height="36" rx="5"/>
+<rect x="340" y="98" width="80" height="32" rx="5"/><rect x="340" y="152" width="80" height="56" rx="5"/><rect x="440" y="152" width="80" height="56" rx="5"/><rect x="540" y="152" width="80" height="56" rx="5"/>
+<rect x="350" y="250" width="60" height="37" rx="5"/><rect x="450" y="250" width="60" height="37" rx="5"/><rect x="550" y="250" width="60" height="37" rx="5"/>
+<rect x="690" y="152" width="150" height="74" rx="6" fill="#fff4dd"/>
+<rect x="900" y="250" width="42" height="37" rx="4"/><rect x="955" y="250" width="42" height="37" rx="4"/><rect x="1010" y="250" width="42" height="37" rx="4"/>
+<rect x="1000" y="380" width="70" height="32" rx="5"/><rect x="1105" y="318" width="105" height="40" rx="5"/><rect x="1105" y="384" width="105" height="42" rx="5"/><rect x="1105" y="446" width="105" height="42" rx="5"/></g>
+<path d="M1157 358V384M1194 358V372H1216V466H1210" fill="none" stroke="#4a5563" stroke-width="1.5"/>
+<g fill="#1f2933" text-anchor="middle"><text x="92" y="106">48 V supply</text><text x="92" y="170" font-size="13">diode, fuse 10 A,</text><text x="92" y="186" font-size="13">stop contactors</text><text x="137" y="242" font-size="13">braking module, on the</text><text x="137" y="259" font-size="13">arm's side of the contactors</text><text x="92" y="425">Jetson and</text><text x="92" y="443">control board</text><text x="92" y="537" font-size="13">24 V supply</text>
+<text x="380" y="119" font-size="13">clamp</text><text x="380" y="185">T board</text><text x="480" y="185">T board</text><text x="580" y="185">T board</text><text x="380" y="274">J1</text><text x="480" y="274">J2</text><text x="580" y="274">J3</text>
+<text x="765" y="180" font-weight="600">Forearm board</text><text x="765" y="198" font-size="12">5 A for each joint,</text><text x="765" y="214" font-size="12">a switch for the tool</text>
+<text x="921" y="274" font-size="13">J4</text><text x="976" y="274" font-size="13">J5</text><text x="1031" y="274" font-size="13">J6</text><text x="1035" y="401">Camera</text>
+<text x="1157" y="343" font-size="13">spring contacts</text><text x="1157" y="402" font-size="13">gripper, makes</text><text x="1157" y="418" font-size="13">its own 24 V</text><text x="1157" y="472">hot tool</text></g>
+<g font-size="12.5" fill="#4a5563"><text x="436" y="142" fill="#d1343f" font-weight="600">48 V trunk, one pair of 16 AWG</text><text x="162" y="402" fill="#2866c4">CAN A, B and C</text><text x="162" y="442">USB for the wrist camera</text>
+<text x="318" y="312" font-size="11.8" fill="#2866c4">CAN A for J1 to J3, CAN B for J4 to J6, CAN C for our boards</text>
+<text x="898" y="158" fill="#d1343f">a pair for each joint</text><text x="958" y="306" fill="#2866c4">CAN B</text><text x="800" y="322" fill="#d1343f" font-weight="600">48 V, only while a tool is locked</text><text x="800" y="364" fill="#2866c4">the tool's own CAN</text>
+<text x="162" y="526" fill="#b36b00" font-weight="600">24 V along the hot tool's filament tube, outside the arm</text></g>
 </svg>
