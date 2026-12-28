@@ -2,11 +2,11 @@
 
 Run:  python CAD/machining.py          (well under a minute)
 
-Read from the STEP files. For a 3-axis mill, every part gets a tier (docs/mechanics.md):
+Read from the STEP files. For a 3-axis mill, every part gets a tier. The rule behind it: "Rules for machining" in docs/mechanics.md.
 
-  A   cut from one side, inside corners of radius depth / 3 or more (PCBWay)
-  B   two sides, or corners down to depth / 10 + 0.5 mm (JLC); needs a written reason in REASONS
-  C   three sides; needs a written reason too. A fourth only for a part the owner named: FOUR_SIDES
+  A   cut from one side, inside corners of radius depth / 3 or more (PCBWay): a flat plate as thick as the one on sale, screwed down through its own holes
+  B   two sides, or corners down to depth / 10 + 0.5 mm (JLC): what a vice holds, as what it held comes off from the other side
+  C   three sides; needs a written reason in REASONS. A fourth only for a part the owner named: FOUR_SIDES
   D   more sides, tighter corners, or a place no cutter or drill reaches; not allowed
 
 The sides a part is cut from are written in SETUPS, and the tier follows that plan. The shapes are read to check it: a side is needed
@@ -63,7 +63,7 @@ REASONS = {
                        "99 mm down from behind, and bore and face with short tools. J5's seat, a fourth: cut flat from below",
     "probe foot": "only drilled and tapped from its second and third side: the back has the four threads that hold it on the tool plate, the front four "
                   "spare ones, and the two screws on the probe's shank come from a side",
-}   # part: why it needs more than one side, or its deep feature
+}   # part: why it needs so many sides. Asked for from the third on; with two it helps whoever makes the part (CAD/sheet.py)
 # (the base plate's cable hole gets a printed bush, the shoulder bracket's slot a printed saddle)
 WIRE_HOLES = {"upper arm": dims.PHU20_CABLE_HOLE,
               "forearm": dims.ELBOW_CABLE_HOLE, "wrist bracket 1": dims.CABLE_HOLE, "wrist bracket 2": dims.CABLE_HOLE,
@@ -288,8 +288,8 @@ def main() -> int:
             why += [f"{r['unreached']} faces no cutter or drill reaches"] * bool(r["unreached"])
             why += [f"square inside corners no cutter leaves, at {r['square']}"] * bool(r["square"])
             bad.append(f"{r['name']}: tier D ({', '.join(why)})")
-        if r["tier"] in "BC" and r["name"] not in REASONS:
-            bad.append(f"{r['name']}: tier {r['tier']} without a written reason")
+        if len(r["sides"]) > 2 and r["name"] not in REASONS:
+            bad.append(f"{r['name']}: cut from {len(r['sides'])} sides without a written reason")
         if r["thin"]:
             bad.append(f"{r['name']}: metal thinner than {THIN} mm between holes, thickness and place: {r['thin']}")
         if r["open pins"]:
@@ -302,7 +302,7 @@ def main() -> int:
     bad += mill.left_out("judged for machining", SETUPS)
     print(f"\nTimes a part is clamped, all milled parts together: {sum(len(r['sides']) for r in rows)}")
     for r in rows:
-        if r["tier"] in "BC" and r["name"] in REASONS:
+        if r["name"] in REASONS:
             print(f"  {r['name']}, {len(r['sides'])} sides. {REASONS[r['name']]}" + (f". Four allowed: {FOUR_SIDES[r['name']]}" if len(r["sides"]) > 3 else ""))
     for b in bad:
         print("FAIL ", b)
