@@ -1388,7 +1388,7 @@ adds = []
 open = "The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'), and it is that program which measures the holder first, with the touch probe"
 [[step]]
 do = "Nothing to do on the first arm. The hotend, a tool of its own, comes later, and with it the spool of filament, on a stub at the side of the mast. Its holder is not designed yet"
-adds = ["hotend", "hotend, frame*", "hotend, heat*", "hotend, fan tube", "hotend, cooling fan", "hotend, duct*", "hotend, power board*", "hotend, wires*", "nozzle", "extruder", "extruder, motor", "filament path, tube at the extruder", "filament path, spool holder", "filament path, spool"]
+adds = ["hotend, wedge*", "hotend, plate*", "hotend, heat*", "hotend, cooling fan", "hotend, duct*", "hotend, power board*", "hotend, wires*", "nozzle", "extruder", "extruder, *", "filament path, tube at the extruder", "filament path, spool holder", "filament path, spool"]
 way = { "hotend*" = [60, 0, 0], "nozzle" = [60, 0, 0], "extruder*" = [60, 0, 0], "filament path, tube*" = [60, 0, 0], "filament path, spool holder" = [60, 0, 0], "filament path, spool" = [120, 0, 0] }
 aside = ["lock ring", "tool plate*", "pad board*", "gripper*", "gripper, pinion", "cable tie, gripper*", "hotend*", "nozzle", "extruder*", "filament path, tube at the extruder", "touch probe*", "cable tie, touch probe*"]
 

@@ -74,11 +74,23 @@ origin = [0.0, 0.0, 0.0]
 x = [0.5, 0.86603, 0.0]                 # towards the camera
 z = [0.0, 0.0, 1.0]
 
-[frame.nozzle]              # z = the way the nozzle points: 65 degrees off the tool's axis, towards its x. The arm reaches the whole printing plate, leaning
-in = "tool face"            # up to 30 degrees, with 62 to 72 (2026-12-25); at 90, not two thirds of the test rings. The tip is at z = 52.5
-origin = [-1.65, 9.0, 55.35]
-x = [0.42262, 0.0, -0.90631]
+[frame.wedge]               # the hotend's wedge as CAD/carriers draws it, half round on the tool plate: so the wrist's camera sees the nozzle's tip, and J5 has room on the side it keeps in a print
+in = "tool face"
+origin = [0.0, 0.0, 0.0]
+x = [-1.0, 0.0, 0.0]
+z = [0.0, 0.0, 1.0]
+
+[frame.nozzle]              # its origin is the nozzle's tip, z = the way it points: 65 degrees off the tool's axis, towards its x. The arm reaches the whole printing plate, leaning
+in = "tool face"            # up to 30 degrees, with 62 to 72 (2026-12-25); at 90, not two thirds of the test rings
+origin = [41.54406, 0.0, 84.16649]
+x = [0.42262, 0.0, -0.90631]            # towards the wedge
 z = [0.90631, 0.0, 0.42262]
+
+[frame."Orbiter plate"]     # as it is drawn: z = 0 lies on the wedge
+in = "nozzle"
+origin = [33.8, 0.0, -43.6]
+x = [0.0, 0.0, -1.0]
+z = [-1.0, 0.0, 0.0]
 
 # ================================================================ plugs on the joints' backs
 
@@ -1250,8 +1262,8 @@ mass = 0.002
 # Where each stands and what it looks at, in the zero pose, or the frame it is drawn in. sim/model.py puts them into the
 # simulation and sim/cameras.py saves what they see; their mock-ups below stand in the frames "camera, <name>": z the way it looks,
 # y downwards in its picture.
-[lens]                      # one for all (assumed): 90 degrees from side to side
-hfov = 90.0
+[lens]                      # one for all, an Arducam M27210H08: 94 degrees from side to side on this camera, by its focal length (docs/developments_plans/ADR-001-hardware_stack)
+hfov = 94.0
 pixels = [1280, 800]
 front = 17.0                # the picture is taken from this far before the camera's own place: the front of its lens
 
@@ -2572,131 +2584,319 @@ fitted = "gripper"
 frame = "gripper"
 cylinder = [[-37.55, 46.0, 60.0], [-40.55, 46.0, 60.0], 5.5]
 mass = 0.0008
-# DISCARDED (owner, 2026-12-26): nothing is built on this toolhead. It stays in the simulator until the tool for two printheads takes its place (ADR-007).
-# The toolhead: outlines of the mock-up drawn from the makers' models (2026-12-25), 0.4 kg. Its nozzle is 9 mm beside the tool's axis, because the foot
-# stands behind the extruder's middle. Its board and the holder below it are drawn; the weights of the board and its plugs are assumed.
-# Nearer the bare plate than 25 mm it cannot lean 30 degrees: its duct touches at 25
+# The hotend tool (ADR-007): an Orbiter v3.5, extruder and hotend in one piece, on its printed plate, on the wedge that all printheads share. The head's outlines are those of
+# its maker's 3D model (of the v3.0; the v3.5 is 0.5 wider), its weight is the maker's, 175 g. The blower's size is the mock-up's: it is measured before its duct is printed.
+# The nozzle's tip is 42 mm beside the tool's axis, 0 aside
 [[shape]]
-name = "hotend, frame"      # its foot on the tool plate's four M6
+name = "hotend, wedge"      # printed; on the tool plate, by four M3
 on = "J6"
 fitted = "hotend"
-frame = "tool face"
-box = [[-24.0, -24.0, 8.0], [24.0, 24.0, 19.0]]
-mass = 0.078
+frame = "wedge"
+box = [[-26.1, -25.0, 8.0], [26.0, 25.0, 22.0]]
+printed = "hotend wedge"
+mass = 0.0245
 [[shape]]
-name = "hotend, frame, plate"      # between extruder and hotend, and on to the foot
+name = "hotend, wedge, middle"
 on = "J6"
 fitted = "hotend"
-frame = "nozzle"
-box = [[-24.2, -16.0, -8.5], [43.0, 12.0, -1.5]]
-mass = 0.029
+frame = "wedge"
+box = [[0.0, -25.0, 22.0], [12.2, 25.0, 27.6]]
+printed = "hotend wedge"
+mass = 0.0012
 [[shape]]
-name = "hotend"      # Phaetus Rapido HF, 115 W
+name = "hotend, wedge, high half"
 on = "J6"
 fitted = "hotend"
-frame = "nozzle"
-cylinder = [[0.0, 0.0, -1.5], [0.0, 0.0, 24.5], 22.4]
-mass = 0.03
+frame = "wedge"
+box = [[-26.1, -25.0, 22.0], [0.0, 25.0, 39.8]]
+printed = "hotend wedge"
+mass = 0.013
 [[shape]]
-name = "hotend, heater"      # in its silicone sock, which is slimmer further down
+name = "hotend, wedge, high end"
 on = "J6"
 fitted = "hotend"
-frame = "nozzle"
-cylinder = [[0.0, 0.0, 25.9], [0.0, 0.0, 39.5], 23.0]
-mass = 0.009
-hot = 6.0
+frame = "wedge"
+box = [[-33.0, -23.3, 23.7], [-26.1, 23.3, 43.0]]
+printed = "hotend wedge"
+mass = 0.0029
 [[shape]]
-name = "hotend, heater, lower"
+name = "hotend, wedge, high end, step 2"
 on = "J6"
 fitted = "hotend"
-frame = "nozzle"
-cylinder = [[0.0, 0.0, 39.5], [0.0, 0.0, 47.3], 21.0]
-mass = 0.005
-hot = 6.0
-[[shape]]
-name = "nozzle"
-on = "J6"
-fitted = "hotend"
-frame = "nozzle"
-cylinder = [[0.0, 0.0, 47.3], [0.0, 0.0, 52.5], 5.0]
-mass = 0.003
-hot = 6.0
-[[shape]]
-name = "hotend, heater's plug"
-on = "J6"
-fitted = "hotend"
-frame = "nozzle"
-box = [[9.0, 6.0, 24.5], [23.0, 15.0, 35.1]]
-mass = 0.002
-[[shape]]
-name = "hotend, heatsink fan"      # 30 x 30 x 10
-on = "J6"
-fitted = "hotend"
-frame = "nozzle"
-box = [[-15.0, 15.0, -9.0], [15.0, 25.0, 21.0]]
-mass = 0.01
-[[shape]]
-name = "hotend, fan tube"      # printed; from the fan to the heatsink, which stands in it
-on = "J6"
-fitted = "hotend"
-frame = "nozzle"
-box = [[-15.0, -3.0, -1.3], [15.0, 15.0, 19.7]]
+frame = "wedge"
+box = [[-40.0, -23.3, 30.6], [-33.0, 23.3, 46.3]]
+printed = "hotend wedge"
 mass = 0.0026
 [[shape]]
-name = "hotend, cooling fan"      # blower, 40 x 40 x 20 (GDB4020)
+name = "hotend, wedge, high end, step 3"
 on = "J6"
 fitted = "hotend"
-frame = "nozzle"
-box = [[-23.4, -37.9, -7.6], [17.7, -18.4, 32.9]]
-mass = 0.022
+frame = "Orbiter plate"
+box = [[-26.5, -23.3, -7.9], [-22.0, 23.3, 0.0]]
+printed = "hotend wedge"
+mass = 0.0006
 [[shape]]
-name = "hotend, duct"      # printed; its outlet
+name = "hotend, wedge, high end, step 4"
 on = "J6"
 fitted = "hotend"
-frame = "nozzle"
-box = [[-11.3, -28.2, 38.0], [13.2, -17.6, 41.2]]
-mass = 0.0005
+frame = "Orbiter plate"
+box = [[-27.5, -23.3, -6.3], [-26.5, 23.3, 0.0]]
+printed = "hotend wedge"
+mass = 0.0001
 [[shape]]
-name = "hotend, duct, middle"
+name = "hotend, wedge, high end, step 5"
 on = "J6"
 fitted = "hotend"
-frame = "nozzle"
-box = [[-12.1, -33.4, 35.5], [15.4, -17.6, 38.0]]
-mass = 0.0005
+frame = "Orbiter plate"
+box = [[-28.4, -22.6, -5.95], [-27.5, 22.6, 0.0]]
+printed = "hotend wedge"
+mass = 0.0001
 [[shape]]
-name = "hotend, duct, top"
+name = "hotend, wedge, high end, step 6"
+on = "J6"
+fitted = "hotend"
+frame = "Orbiter plate"
+box = [[-28.9, -21.7, -5.65], [-28.4, 21.7, 0.0]]
+printed = "hotend wedge"
+mass = 0.0001
+[[shape]]
+name = "hotend, wedge, high end, step 7"
+on = "J6"
+fitted = "hotend"
+frame = "Orbiter plate"
+box = [[-29.3, -21.2, -5.45], [-28.9, 21.2, 0.0]]
+printed = "hotend wedge"
+mass = 0.0001
+[[shape]]
+name = "hotend, plate"      # printed; between the wedge and the printhead, with a post for the tool's board and one for the blower
+on = "J6"
+fitted = "hotend"
+frame = "Orbiter plate"
+box = [[-29.4, -23.3, 0.0], [27.1, 23.3, 9.4]]
+printed = "Orbiter plate"
+mass = 0.0185
+[[shape]]
+name = "hotend, plate, low end"
+on = "J6"
+fitted = "hotend"
+frame = "Orbiter plate"
+box = [[27.1, -23.3, 0.0], [38.3, 23.3, 9.4]]
+printed = "Orbiter plate"
+mass = 0.0031
+[[shape]]
+name = "hotend, plate, arm to the board"
+on = "J6"
+fitted = "hotend"
+frame = "Orbiter plate"
+box = [[2.0, -43.5, 0.0], [27.1, -23.3, 8.5]]
+printed = "Orbiter plate"
+mass = 0.003
+[[shape]]
+name = "hotend, plate, web to the board's post"
+on = "J6"
+fitted = "hotend"
+frame = "Orbiter plate"
+box = [[9.0, -43.5, 8.5], [27.1, -24.4, 25.1]]
+printed = "Orbiter plate"
+mass = 0.0024
+[[shape]]
+name = "hotend, plate, board's post"
+on = "J6"
+fitted = "hotend"
+frame = "Orbiter plate"
+box = [[18.0, -43.5, 25.1], [27.1, -24.4, 53.6]]
+printed = "Orbiter plate"
+mass = 0.0042
+[[shape]]
+name = "hotend, power board, standoff 1"      # printed, as every board's
+on = "J6"
+fitted = "hotend"
+frame = "Orbiter plate"
+cylinder = [[21.4, -47.5, 12.0], [21.4, -43.5, 12.0], 7.0]
+mass = 0.0002
+[[shape]]
+name = "hotend, power board, standoff 2"
+on = "J6"
+fitted = "hotend"
+frame = "Orbiter plate"
+cylinder = [[21.4, -47.5, 50.0], [21.4, -43.5, 50.0], 7.0]
+mass = 0.0002
+[[shape]]
+name = "hotend, plate, arm to the blower"
+on = "J6"
+fitted = "hotend"
+frame = "Orbiter plate"
+box = [[2.0, 23.3, 0.0], [27.1, 39.0, 8.5]]
+printed = "Orbiter plate"
+mass = 0.0022
+[[shape]]
+name = "hotend, plate, web to the blower's post"
+on = "J6"
+fitted = "hotend"
+frame = "Orbiter plate"
+box = [[9.0, 28.3, 8.5], [27.1, 39.0, 16.5]]
+printed = "Orbiter plate"
+mass = 0.0008
+[[shape]]
+name = "hotend, plate, blower's post"
+on = "J6"
+fitted = "hotend"
+frame = "Orbiter plate"
+box = [[18.0, 28.3, 16.5], [27.1, 39.0, 54.0]]
+printed = "Orbiter plate"
+mass = 0.0033
+[[shape]]
+name = "hotend, plate, blower's post, upper pad"
+on = "J6"
+fitted = "hotend"
+frame = "Orbiter plate"
+box = [[18.0, 39.0, 43.0], [24.8, 41.0, 54.0]]
+printed = "Orbiter plate"
+mass = 0.0002
+[[shape]]
+name = "extruder"      # with the heatsink and the nozzle's holder in it
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[-13.0, -38.7, 32.9], [17.8, -17.6, 35.5]]
+box = [[-13.1, -16.3, -62.0], [24.4, 23.3, -22.2]]
+mass = 0.095
+[[shape]]
+name = "extruder, inlet"
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+cylinder = [[0.0, 0.0, -67.8], [0.0, 0.0, -62.0], 9.0]
 mass = 0.001
 [[shape]]
-name = "hotend, duct, back plate"      # between the metal plate and the cooling fan
+name = "extruder, lever"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[-23.4, -18.4, -7.5], [17.4, -16.0, 1.5]]
-mass = 0.0011
-[[shape]]
-name = "extruder"      # Bondtech LGX Lite
-on = "J6"
-fitted = "hotend"
-frame = "nozzle"
-box = [[-20.0, -15.4, -53.0], [19.6, 6.2, -8.5]]
-mass = 0.048
+box = [[13.7, 0.6, -71.6], [17.5, 6.6, -62.0]]
+mass = 0.001
 [[shape]]
 name = "extruder, motor"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[-19.1, -34.9, -46.7], [19.1, -15.4, -8.5]]
-mass = 0.093
+cylinder = [[6.4, 23.3, -42.1], [6.4, 42.4, -42.1], 36.5]
+mass = 0.049
+[[shape]]
+name = "hotend, heatsink fan"      # the Orbiter's own
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-9.3, -27.7, -58.0], [21.7, -16.3, -27.1]]
+mass = 0.01
+[[shape]]
+name = "hotend, heater"      # in its silicone sock, which is slimmer further down (assumed: the maker's model has none)
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+cylinder = [[0.0, 0.0, -22.2], [0.0, 0.0, -7.0], 23.0]
+hot = 6.0
+mass = 0.012
+[[shape]]
+name = "hotend, heater, lower"
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+cylinder = [[0.0, 0.0, -7.0], [0.0, 0.0, -2.2], 14.0]
+hot = 6.0
+mass = 0.004
+[[shape]]
+name = "nozzle"
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+cylinder = [[0.0, 0.0, -2.2], [0.0, 0.0, 0.0], 5.0]
+hot = 6.0
+mass = 0.003
+[[shape]]
+name = "hotend, cooling fan"      # blower, 40 x 40 x 20 (GDB4020)
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-19.4, -60.5, -67.8], [21.7, -41.0, -27.3]]
+mass = 0.022
+[[shape]]
+name = "hotend, duct"      # printed; its plate lies between the blower and that one's post
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-10.0, -41.0, -67.8], [23.0, -39.0, -33.4]]
+printed = "Orbiter duct"
+mass = 0.0018
+[[shape]]
+name = "hotend, duct, mouth"
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-10.0, -61.7, -33.4], [23.0, -39.0, -28.4]]
+printed = "Orbiter duct"
+mass = 0.0008
+[[shape]]
+name = "hotend, duct, step 1"
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-10.0, -61.7, -28.4], [23.0, -35.3, -25.0]]
+printed = "Orbiter duct"
+mass = 0.0009
+[[shape]]
+name = "hotend, duct, step 2"
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-10.0, -57.8, -25.0], [22.8, -30.4, -22.0]]
+printed = "Orbiter duct"
+mass = 0.0007
+[[shape]]
+name = "hotend, duct, step 3"
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-10.0, -51.2, -22.0], [19.7, -25.5, -19.0]]
+printed = "Orbiter duct"
+mass = 0.0005
+[[shape]]
+name = "hotend, duct, step 4"
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-10.0, -44.6, -19.0], [13.2, -20.6, -16.0]]
+printed = "Orbiter duct"
+mass = 0.0004
+[[shape]]
+name = "hotend, duct, step 5"
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-10.0, -37.9, -16.0], [10.0, -17.6, -13.0]]
+printed = "Orbiter duct"
+mass = 0.0004
+[[shape]]
+name = "hotend, duct, step 6"
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-10.0, -31.2, -13.0], [10.0, -17.6, -10.0]]
+printed = "Orbiter duct"
+mass = 0.0003
+[[shape]]
+name = "hotend, duct, outlet"
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-10.0, -24.6, -10.0], [10.0, -17.6, -6.8]]
+printed = "Orbiter duct"
+mass = 0.0002
 [[shape]]
 name = "hotend, power board"      # Hardware/boards/hotend-board, behind the extruder's motor
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[-30.2, -55.2, -52.4], [16.2, -40.3, -7.7]]
+box = [[-20.4, 43.3, -69.1], [26.0, 58.0, -24.6]]
 board = "hotend-board"
 mass = 0.026
 [[shape]]
@@ -2704,45 +2904,21 @@ name = "hotend, power board, room for its plugs, right"      # supply and heater
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[16.2, -55.2, -41.0], [26.5, -46.0, -15.4]]
+box = [[26.0, 49.0, -61.6], [36.3, 58.2, -35.9]]
 mass = 0.004
 [[shape]]
 name = "hotend, power board, room for its plugs, left"      # motor; fans and sensor
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-box = [[-34.5, -52.5, -45.7], [-30.2, -42.5, -15.6]]
+box = [[-24.7, 45.5, -61.4], [-20.4, 55.5, -31.2]]
 mass = 0.002
 [[shape]]
-name = "hotend, power board, holder"      # under the heads of the cooling fan's screws
+name = "hotend, wires, from the tool plate"      # behind the wedge's low end up to where a holder's plate ends, round it and under the board
 on = "J6"
 fitted = "hotend"
-frame = "nozzle"
-box = [[-29.4, -43.9, -7.4], [18.2, -37.9, 1.0]]
-printed = "hotend board holder"
-mass = 0.0015
-[[shape]]
-name = "hotend, power board, holder, leg 1"
-on = "J6"
-fitted = "hotend"
-frame = "nozzle"
-box = [[-29.4, -44.5, -15.35], [-22.6, -37.9, -7.4]]
-printed = "hotend board holder"
-mass = 0.0003
-[[shape]]
-name = "hotend, power board, holder, leg 2"
-on = "J6"
-fitted = "hotend"
-frame = "nozzle"
-box = [[8.6, -44.5, -15.35], [15.4, -37.9, -7.4]]
-printed = "hotend board holder"
-mass = 0.0003
-[[shape]]
-name = "hotend, wires, from the tool plate"
-on = "J6"
-fitted = "hotend"
-frame = "nozzle"
-wire = [[47.3, -46.0, -20.2], [41.5, -51.0, -23.8], [35.5, -51.5, -30.0], [26.5, -50.5, -33.7]]
+frame = "tool face"
+wire = [[0.0, -37.0, 4.0], [-4.5, -42.5, 8.0], [-14.0, -41.0, 12.0], [-26.0, -34.0, 14.0], [-32.0, -22.0, 19.5], [-32.0, 0.0, 22.0], [-31.5, 32.0, 22.0], [-31.0, 41.0, 21.5], [-27.0, 48.0, 18.0], [-14.0, 51.0, 14.5], [-2.0, 51.0, 14.5], [9.0, 51.0, 17.5], [17.5, 52.0, 21.5], [20.8, 53.0, 26.5], [17.7, 53.5, 33.0]]
 thick = 5.5
 per_metre = 40.0
 [[shape]]
@@ -2750,15 +2926,15 @@ name = "hotend, wires, to the heater"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-wire = [[23.0, 1.0, 24.5], [33.0, -16.0, 17.5], [36.0, -40.0, 6.5], [33.5, -48.0, -13.0], [26.5, -49.0, -20.9]]
+wire = [[0.0, 9.0, -16.0], [0.0, 17.0, -13.5], [4.0, 25.0, -14.0], [17.0, 34.0, -20.0], [28.0, 38.0, -28.5], [35.0, 41.5, -38.0], [41.0, 46.0, -47.0], [41.0, 51.0, -55.0], [36.3, 52.0, -56.0]]
 thick = 4.0
 per_metre = 40.0
 [[shape]]
-name = "hotend, wires, to the sensor"      # over the holder's bar, tied to it: pulled out of the heater, it would leave no limit to the heat
+name = "hotend, wires, to the sensor"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-wire = [[23.0, -4.5, 23.5], [26.5, -17.5, 12.0], [28.0, -38.0, 1.5], [23.5, -45.2, -4.7], [-23.0, -45.2, -4.7], [-32.0, -47.0, -5.8], [-36.5, -52.0, -13.0], [-36.5, -52.0, -23.0], [-34.5, -48.4, -28.0]]
+wire = [[-3.0, 10.0, -17.0], [-10.0, 28.0, -17.0], [-20.0, 43.0, -20.0], [-30.0, 52.0, -28.0], [-37.0, 54.0, -38.0], [-35.0, 53.0, -47.0], [-24.7, 51.4, -49.0]]
 thick = 2.0
 per_metre = 8.0
 [[shape]]
@@ -2766,7 +2942,7 @@ name = "hotend, wires, to the motor"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-wire = [[-12.0, -30.0, -50.5], [-22.0, -37.0, -56.5], [-33.0, -43.0, -54.0], [-37.5, -47.0, -46.0], [-34.5, -47.5, -38.7]]
+wire = [[-12.6, 39.5, -31.0], [-19.0, 40.5, -31.0], [-30.5, 45.0, -33.0], [-32.0, 49.5, -36.5], [-24.7, 50.5, -38.3]]
 thick = 4.0
 per_metre = 40.0
 [[shape]]
@@ -2774,7 +2950,7 @@ name = "hotend, wires, to the heatsink fan"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-wire = [[-13.0, 20.0, -11.1], [-23.0, 8.0, -11.5], [-25.5, -14.0, -13.5], [-33.0, -38.0, -14.0], [-36.0, -45.5, -16.5], [-34.5, -48.2, -19.2]]
+wire = [[-10.7, -20.0, -57.0], [-15.0, -16.0, -59.0], [-15.5, 10.0, -62.0], [-22.0, 24.0, -65.0], [-23.0, 43.0, -66.0], [-30.0, 50.0, -62.0], [-24.7, 51.2, -57.8]]
 thick = 2.4
 per_metre = 40.0
 [[shape]]
@@ -2782,7 +2958,7 @@ name = "hotend, wires, to the cooling fan"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-wire = [[-24.0, -22.0, 12.5], [-28.0, -30.0, 4.5], [-32.0, -40.0, -4.0], [-40.0, -46.0, -13.0], [-40.0, -48.0, -19.5], [-34.5, -48.2, -21.8]]
+wire = [[-20.8, -50.0, -60.0], [-22.5, -38.0, -61.0], [-22.5, -14.0, -64.0], [-20.5, 10.0, -66.0], [-25.0, 26.0, -69.0], [-26.0, 43.0, -69.5], [-35.5, 50.5, -65.0], [-34.0, 52.5, -57.0], [-24.7, 51.2, -55.2]]
 thick = 2.4
 per_metre = 40.0
 [[shape]]
@@ -2790,7 +2966,7 @@ name = "filament path, tube at the extruder"
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-wire = [[0.0, 0.0, -53.0], [0.0, 0.0, -83.0]]
+wire = [[0.0, 0.0, -67.8], [0.0, 0.0, -98.0]]
 thick = 4.0
 per_metre = 20.0
 [[shape]]

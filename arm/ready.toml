@@ -42,6 +42,12 @@
 "camera head*" = "drawn"
 "shoulder camera, *, head*" = "drawn"
 "board spacer *" = "drawn"
+"hotend wedge" = "drawn"            # the hotend tool (ADR-007): what carries the printhead
+"hotend, wedge*" = "drawn"
+"hotend, plate*" = "drawn"
+"hotend, duct*" = "drawn"
+"Orbiter plate" = "drawn"
+"Orbiter duct" = "drawn"
 "* centring plug" = "drawn"
 "stop ring ?" = "drawn"             # the rubber rings of the joints' stops, in their real size
 # ---- the gripper: its shapes from CAD/gripper, as film/scene.py has them. The boxes of the same names in bought.toml are the simulator's
@@ -55,6 +61,7 @@
 "converter board*" = "drawn"
 "contact block*" = "drawn"
 "pad board*" = "drawn"
+"hotend, power board*" = "drawn"
 "skin, *" = "drawn"                # its 20 pieces
 "light ?, *" = "drawn"             # they sit in the skin
 
@@ -63,11 +70,11 @@
 "fan, *" = "stand-in"
 "fan's plug, *" = "stand-in"
 "temperature sensor *" = "stand-in"  # plain boxes of a bead's size
-"hotend*" = "redrawn"               # ADR-007, its board and the board's holder too
-"Orbiter plate" = "redrawn"         # part of the hotend tool
-"extruder*" = "redrawn"
-"nozzle" = "redrawn"
-"filament path*" = "redrawn"
+"hotend, heat*" = "stand-in"        # the printhead: boxes and rods after its maker's 3D model
+"hotend, cooling fan" = "stand-in"
+"extruder*" = "stand-in"
+"nozzle" = "stand-in"
+"filament path*" = "stand-in"      # the spool's place, and how the tube hangs, are not settled (ADR-007)
 "*wires*" = "a way only"            # plain rods for the checks and the simulator. The cables as they lie are in Hardware/cables: those are shown in their place
 "base camera, *" = "stand-in"       # all six cameras are plain boxes. What a camera sees is ready: that needs only its place
 "shoulder camera, open side" = "stand-in"

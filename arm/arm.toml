@@ -256,9 +256,9 @@ name = "T board carrier elbow"
 material = "ABS"
 step = "carriers/T-board-carrier-elbow"
 [[tool_part]]
-name = "hotend board holder"
+name = "Orbiter duct"
 material = "ABS"
-step = "carriers/hotend-board-holder"
+step = "carriers/Orbiter-duct"
 [[tool_part]]
 name = "hotend wedge"
 material = "ABS"

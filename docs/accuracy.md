@@ -67,8 +67,8 @@ Everything else stays in the general class (ISO 2768-m). That keeps risk and pri
 - **How far the check goes:** a second reader found faults in the first version of this sum and made one of their own, which comes within 4 degrees. Both use the same formula for rising air and the same watts for the boards.
 - **Heat spoils a print more than it endangers a joint.** A 300 mm bar grows 0.007 mm for each degree. With a temperature sensor on each bar the controller corrects the two lengths.
   Without it, the arm stands enabled for two hours before a print that has to be true.
-- **Printed parts at the wrist are of the ABS family, not PLA.** Over a 100 °C plate the tool flange comes to about 80 °C, somewhere between 69 and 91. Without a hot plate it stays under 60.
-- **The hotend decides that figure, so it gets a limit: at most 1 W up its mount into the tool plate.** The sum takes 3 W, which is a guess. With 1 W the flange comes to 71 °C, 82 at the unkind end, and the lock's switch, allowed 85, stays within what it may ([the hotend's page](developments_plans/ADR-007-hotend_feed/README.md)).
+- **Printed parts at the wrist are of the ABS family, not PLA.** Over a 100 °C plate the tool flange comes to about 71 °C, somewhere between 60 and 83. Without a hot plate it stays under 60.
+- **The hotend decides that figure, so it has a limit: at most 1 W up its mount into the tool plate.** The drawn tool's two prints pass 0.4 to 0.6 W, 0.7 at most ([the hotend's page](developments_plans/ADR-007-hotend_feed/README.md)). The sum takes 1 W for it, 2 at the unkind end, as warm air from the plate also reaches the tool plate past the mount. So the lock's switch, allowed 85, stays within what it may. With 3 W, the guess for the mock-up before it, the flange would come to 81 °C, at worst 92.
 
 ## Measuring the arm: parked, one decision open
 

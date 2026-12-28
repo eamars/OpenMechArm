@@ -1,13 +1,13 @@
 # Hotend's board
 
-One, on the hotend tool behind the extruder's motor. It heats, reads the nozzle's temperature, turns the extruder, runs both fans, and says on the tool's CAN line that this tool is the hotend.
+One, on the hotend tool behind the motor of its printhead, an Orbiter v3.5. It heats, reads the nozzle's temperature, turns the extruder, runs both fans, and says on the tool's CAN line that this tool is the hotend.
 
 ## What it does
 
 - **One cable from the tool plate is enough:** 24 V and CAN. Everything else on the tool ends here.
 - **The heater has a switch in each of its two wires.** One regulates. The other is held on by a small circuit that trusts nobody: see "What keeps the heater from running away".
 - **The heatsink's fan runs as long as there are 24 V,** with or without a processor. Its amps are read, so a missing or dead fan shows.
-- **The extruder's motor** gets up to 0.69 A for good (RMS), 0.98 A at the peak. The LGX Lite is made for 0.45 to 0.65 A.
+- **The extruder's motor** gets up to 0.69 A for good (RMS), 0.98 A at the peak. The Orbiter's maker drives it with 0.85 A, and with 0.5 to 0.6 where it is warm round it, above 60 °C. So 0.55 A here.
 - **It measures the tool's motion** 1000 times a second, on the same beat as the other boards.
 
 ## Plugs
@@ -18,13 +18,16 @@ No two are of the same kind, so nothing goes into a wrong socket.
 |---|---|---|
 | J1, 24 V and CAN | Molex Micro-Fit 3.0, two rows of three (43025-0600) | 1 and 4: 24 V; 2 and 5: zero; 3: CAN high; 6: CAN low |
 | J3, heater | Molex Micro-Fit 3.0, two pins (43645-0200) | either way round |
-| J2, extruder's motor | JST XH, 4 pins (XHP-4) | 1 and 2: one coil; 3 and 4: the other. The LGX Lite's wires in the order blue, yellow, green, red |
+| J2, extruder's motor | JST XH, 4 pins (XHP-4) | 1 and 2: one coil; 3 and 4: the other |
 | J4, fans and sensors | JST GH, 9 pins (GHR-09V-S) | 1 and 2: heatsink's fan, plus and minus; 3 and 4: cooling fan, plus and minus; 5, 6 and 7: filament switch, its zero, its signal and 5 V for it; 8 and 9: temperature sensor, either way round |
 
 - **Contacts:** Micro-Fit 43030-0007 for 20 to 24 AWG and 43030-0004 for the two thin CAN wires (26 to 30 AWG); XH SXH-001T-P0.6; GH as in all our plugs.
 - **J1's cable** has two wires of 20 AWG each for plus and zero, from the [pad board](../pad-board/README.md)'s "+" and "-", and two thin ones from its H and L. The pad board gets no bridge: that is the hotend's sign.
 - **There is no 120 Ω here,** as in no tool.
-- **The sensor has to be a Semitec 104NT-4-R025H42G** (100 kΩ at 25 °C; Slice, Phaetus and others sell it as "104NT"). With another one the board's own limit sits at a wrong temperature; with a PT1000 there is none.
+- **The Orbiter's motor:** its maker names no colours. The meter finds the two wires of a coil: a few ohms between them, nothing to the other two. If it turns backwards, the two wires of one coil change places.
+- **The Orbiter's heater and sensor** may come in one 4-pin Micro-Fit plug, as its maker's own board has it: 1 and 2 the heater, 3 and 4 the sensor. It belongs into none of the sockets here and is taken apart: the heater's two into J3's plug, the sensor's into J4's at 8 and 9. **The meter first:** cold, the heater has a few ohms, the sensor some 100 kΩ.
+- **The heatsink's fan has a third wire,** yellow, which tells its speed. It is not used: cut back and covered. Red is plus, black is minus.
+- **The sensor has to be a Semitec 104NT-4-R025H42G** (100 kΩ at 25 °C; Slice, Phaetus and others sell it as "104NT"). With another one the board's own limit sits at a wrong temperature; with a PT1000 there is none. The Orbiter's maker names this type in one place and a 104GT-2 in another: they read alike within 2 °C up to 320, so either will do.
 
 ### The filament's switch
 
@@ -131,7 +134,8 @@ How warm the board is, the motion sensor beside the heater's switch and the moto
 ## Room
 
 - **46 x 44 x 1.6 mm, six layers of copper,** parts on both sides: up to 9 mm on the outer one, 4.2 on the one towards the motor.
-- **Two M3 holes near its upper edge, 38 apart,** the motion sensor beside one of them. Two M3 x 10 hold it on the printed holder under the cooling fan's screws. What presses on the board there may be 6.8 mm wide at most.
+- **Two M3 holes near its upper edge, 38 apart,** the motion sensor beside one of them. Two M3 x 20 hold it, through two 4 mm printed spacers, on a post of the head's printed plate, behind the motor's end. What presses on the board there may be 6.8 mm wide at most.
+- **On its back the coil stands out furthest:** 4.2 mm at most, and its solder. The post has a recess for it, so that nothing touches.
 - **Ordered with its holes filled and plated over,** as the maker does from six layers up: many stand in small pads and would drink their solder otherwise.
 - **Power and heater plug in at one side, motor, fans and sensor at the other.** The USB socket looks away from the nozzle. The first firmware goes in by it on the bench, later ones over CAN. With the arm's 48 V on, only through a USB isolator.
 - Where it goes: [`place.toml`](place.toml).
@@ -140,7 +144,7 @@ How warm the board is, the motion sensor beside the heater's switch and the moto
 
 - **First the supply, then the module.** Before the module is soldered on, the board gets 24 V from a bench supply set to 0.1 A, and C8 has to show 5 V. A splash of solder at the supply's small parts could otherwise put 24 V on the module.
 - **Measure J1's cable before it is plugged in,** from the pads to its plug. With plus and minus changed over a diode takes the current until the forearm board switches off; that saves the board, but it is no way to find out.
-- **Tie the sensor's two wires to the holder,** so that a pull on them cannot draw the sensor out of the heater's block.
+- **Tie the sensor's two wires to the head's plate,** so that a pull on them cannot draw the sensor out of the heater's block.
 - **Check the heater's two wires against the sensor's and against the block:** no connection.
 - **The cooling fan's two wires must not touch:** Q2 would not stand that. All other shorts on a plug end in a fuse or a switch that protects itself.
 

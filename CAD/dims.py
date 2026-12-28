@@ -184,6 +184,7 @@ HOLDER_FOOT = (-80.0, 87.0, -107.0, -49.0, 12.0)    # from and to along x and al
 MAST_HOLE = (3.5, -78.0)    # the same foot also carries the fixed camera's mast, a 30 mm profile, in the middle between the two posts' holes: an M8 x 25 from below into its end
 # The touch probe's holder stands on the base plate, at the back where nobody works, so that the probe is always there to find the others. The same plate on
 # shorter posts, closer together, without a foot; and it is open away from the arm, as its posts have to stand on the base plate
+HOTEND_FOOT, HOTEND_FOOT_CORNER = (26.0, 25.0), 11.0        # the hotend's wedge: half its length and width; its corners keep inside the circle of 64 that goes through a holder's mouth
 PROBE_HOLDER = (-125.0, 208.0)          # degrees round J1 and how far out: the waiting probe's axis. There it is clear of the arm's skin and of the control board
 PROBE_HOLDER_FACE = 108.0               # its tool face over the bench: the shoulder camera's yoke passes over it from 130 on
 PROBE_POSTS = [(-40.0, -78.0), (40.0, -78.0)]   # in the holder's frame, y towards the open side

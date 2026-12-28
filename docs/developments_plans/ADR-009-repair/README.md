@@ -168,7 +168,7 @@ What is worth having in the drawer: what wears first, what stops the arm for wee
 ## Seen while looking
 
 - **Nothing counts what wears.** The arm knows its tool changes, its let-gos and how far each joint has turned. If it kept those counts, it could say "the contact block is due". The same goes for J6's torque at each change, which alone shows a tired spring or a worn latch. It is a few numbers in the arm's computer.
-- **The lock's switch has little to spare in the warmth:** its maker's current sheet allows 85 °C, an older copy said 65. Over a hot plate the flange comes to about 80, at worst 91. The cure is in the hotend, which may send no more than 1 W up its mount: then it is 82 at worst ([heat](../../accuracy.md)).
+- **The lock's switch has little to spare in the warmth:** its maker's current sheet allows 85 °C, an older copy said 65. Over a hot plate the flange comes to about 71, at worst 83, because the hotend tool is drawn to send no more than 1 W up its mount ([heat](../../accuracy.md)).
 - **An arm that hangs on its brakes often uses them up.** At 100 closings a day they last three years.
 
 ## How it was reckoned

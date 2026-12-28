@@ -49,6 +49,7 @@ ASSUMED = {
     "open":     (0.70, 0.85, 0.55),       # share of a metal lump's outside that the room's air reaches
     "shine":    (0.10, 0.15, 0.05),       # how well bare machined aluminium radiates (1 = black). Anodised: about 0.85
     "plume":    (20.0, 10.0, 30.0),       # K: how much warmer the air is where the wrist works over a 100 degree plate
+    "printhead": (1.0, 0.6, 2.0),         # W the hotend tool gives the tool plate: 0.5 to 0.9 through its two prints (ADR-007), the rest from the warm air that rises round it (estimated)
     # under the skin
     "fan":      (11.0, 15.0, 8.0),        # W/m2.K a small fan gives over a whole joint: its jet meets the back, along the sides the air only creeps
     "flow":     (6e-4, 7.5e-4, 4e-4),     # m3/s the fan moves through its slots
@@ -248,7 +249,7 @@ class Arm:
         for i, j in enumerate(self.joints):
             heat[i] = copper(j, held[i], self.a["motor"]) + self.a["idle"] + BRAKE[i] * self.a["brake"]
         for name, watts in extra.items():
-            heat[self.names.index(name)] += watts
+            heat[self.names.index(name)] += self.a[watts] if isinstance(watts, str) else watts
         return heat
 
     def settled(self, heat, plate=False):
@@ -373,7 +374,7 @@ def jobs():
     return {"holding 2 kg stretched, for good": (hold, {"forearm": CONVERTER[0]}, False),
             "holding 2 kg in the gripper stretched, for good": (grip, {"forearm": CONVERTER[0]}, False),
             "holding 2 kg in the working pose": (carry, {"forearm": CONVERTER[0]}, False),
-            "printing over a 100 degree plate": (work, {"forearm": CONVERTER[1], "tool flange": 3.0}, True)}      # up the hotend's mount: assumed
+            "printing over a 100 degree plate": (work, {"forearm": CONVERTER[1], "tool flange": "printhead"}, True)}
 
 
 def figures(results, arm, heat, plate):

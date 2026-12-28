@@ -39,7 +39,7 @@ from workers import side_by_side  # noqa: E402
 
 # what the wrist camera has to see, in the frame of bought.toml: between the gripper's fingers and in front of them; and the line just printed, 3 mm from
 # the nozzle's middle on the camera's side
-SEE = {"gripper": ("gripper", [(0.0, 0.0, 121.0), (8.0, 0.0, 116.0), (0.0, 0.0, 154.0)]), "hotend": ("nozzle", [(2.1, 2.1, 52.5)])}
+SEE = {"gripper": ("gripper", [(0.0, 0.0, 121.0), (8.0, 0.0, 116.0), (0.0, 0.0, 154.0)]), "hotend": ("nozzle", [(2.1, 2.1, 0.0)])}
 VIEW = .8               # of the way from the middle of the picture to its edge, sideways and upwards
 CUTS = .5               # mm³: less is a touch
 WIRES_ENTER = ("plug", "trunk T", "wire clamp", "wire saddle", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "room for its lugs", "contact block", "cable tie, ",
@@ -50,10 +50,9 @@ TIED = 30.0             # mm along its wire: a plug without a latch, hung on mor
 SHARP, TOUCHES = 70.0, .6       # an edge whose faces turn by more than this many degrees; nearer than this, mm, a wire may rub on it
 WAY_OUT, STEP = 16.0, 1.0       # mm a tool is drawn off, and how finely that is tried
 # what stands on or in one another by design
-TOGETHER = [("hotend", "hotend, heater"), ("hotend, heater, lower", "nozzle"), ("hotend, frame", "hotend, frame, plate"),
+TOGETHER = [("extruder", "hotend, heater"), ("hotend, heater", "nozzle"), ("hotend, heater, lower", "nozzle"), *(("hotend, heater", f"hotend, wires, to the {n}") for n in ("heater", "sensor")),
             *(("tool plate", f"tool plate, lobe {i}") for i in range(1, 10)),
-            ("hotend, heater", "hotend, heater, lower"), ("hotend, heater", "hotend, heater's plug"), ("hotend, heater, lower", "hotend, heater's plug"),
-            ("hotend", "hotend, fan tube"),
+            ("hotend, heater", "hotend, heater, lower"),
             *(("hotend, power board" + room, f"hotend, wires, {n}") for n, room in (("from the tool plate", ", room for its plugs, right"), ("to the heater", ", room for its plugs, right"),
               *((n, ", room for its plugs, left") for n in ("to the sensor", "to the motor", "to the heatsink fan", "to the cooling fan")))),
             ("hotend, cooling fan", "hotend, wires, to the cooling fan"),

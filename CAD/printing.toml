@@ -100,9 +100,9 @@ up = "+z"
 name = "Jetson tray"
 up = "+z"
 
-[hotend-board-holder]
-name = "hotend board holder"
-up = "-y"
+[Orbiter-duct]
+name = "Orbiter duct"
+up = "+x"
 
 [gripper-body]
 name = "gripper body"

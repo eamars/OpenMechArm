@@ -546,7 +546,8 @@ def zero_pin(name):
     import room                                             # here, as they read this file themselves
     import travel
     import try_skin
-    finished = [(n, link, s) for n, link, pieces, *_ in try_skin.things() if room.ROOM not in n and not n.endswith("turning away") and n.split(", ")[0] not in travel.TOOLS
+    tools = {s["name"] for s in solids.bought_items.shapes(travel.TOOLS)} - {s["name"] for s in solids.bought_items.shapes()}
+    finished = [(n, link, s) for n, link, pieces, *_ in try_skin.things() if room.ROOM not in n and not n.endswith("turning away") and n not in tools and n.split(", ")[0] not in travel.TOOLS
                 for s in pieces]
     finished += [(n, link, s) for n, (link, s) in try_skin.pieces().items()]
     in_it = hits(way, [(n, s, _box(s)) for n, s in ((n, travel.turned(s, solids.joints()["J5"], ASIDE[name]) if name in ASIDE and link >= 5 else s) for n, link, s in finished)])

@@ -57,9 +57,8 @@ def hotend(length=None):
     length = HOTEND["length"] if length is None else length
     a = math.radians(HOTEND["angle"])
     along = np.array([math.sin(a), 0.0, math.cos(a)])
-    body = min(HOTEND["body"][2], length - 15.0)
-    middle = np.array([0.0, HOTEND["side"], HOTEND["stand_off"]])
-    return along, middle + along * (length - body / 2), middle, body
+    body, tip = min(HOTEND["body"][2], length - 15.0), np.array(HOTEND["tip"]) + along * (length - HOTEND["length"])
+    return along, tip, tip - along * (length - body / 2), body
 
 
 def tool_pose(length=None):

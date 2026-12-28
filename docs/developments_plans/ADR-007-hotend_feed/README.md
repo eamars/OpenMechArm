@@ -19,11 +19,11 @@ What was collected on 2026-12-26 from the makers' pages follows, with the figure
 
 ## What the arm asks
 
-- **Weight:** forearm and wrist together may gain about 0.1 kg ([`mechanics.md`](../../mechanics.md)). Today's mock-up weighs 0.45 kg.
+- **Weight:** forearm and wrist together may gain about 0.1 kg ([`mechanics.md`](../../mechanics.md)). The mock-up before it weighed 0.45 kg.
 - **Slender at the nozzle:** the arm leans the nozzle by up to 30 degrees over the print.
 - **What the tool's board gives** ([`hotend-board`](../../../Hardware/boards/hotend-board/README.md)): 24 V, a heater up to 115 W, one motor up to 0.69 A, two fans, a Semitec 104NT sensor.
 - **What is printed:** 1.75 mm, the ABS family. No soft filament.
-- **Heat: at most 1 W up into the tool plate** over a 100 °C plate. A small switch in the tool flange, which every tool's 24 V hangs on, is allowed 85 °C. With 3 W the flange may reach 91, with 1 W it stays under 82 ([heat](../../accuracy.md)). So the heatsink's fan and the way it is mounted keep the heat off the plate.
+- **Heat: at most 1 W up into the tool plate** over a 100 °C plate. A small switch in the tool flange, which every tool's 24 V hangs on, is allowed 85 °C. With 3 W the flange may reach 92, with 1 W, or 2 at the unkind end, it stays under 84 ([heat](../../accuracy.md)). So the heatsink's fan and the way it is mounted keep the heat off the plate.
 
 ## Before it is drawn: what the pipe asks, and the choices
 
@@ -40,7 +40,7 @@ The demo print is a pipe that bends from upright to level (owner, 2026-12-27). T
 - **The wrist camera may stay on** for the pipe. For flat prints that lean it still comes off.
 - **There is room for the hotend's board behind the motor's end,** as today, and for a blower beside it or beside the wedge. Behind the filament's inlet, at the fan or on the slim side the board costs most of the places for a tight bend.
 - **The filament's tube comes from the camera's mast** beside the plate. Hung there 0.7 m over the bench, it is about 1 m long, changes by 54 mm over the whole pipe, turns by 78° at most at the inlet and passes the arm by 26 mm or more. From above the shoulder it would lie on the forearm.
-- **Weight,** estimated: 0.27 kg with the Orbiter, 0.15 with the Rapido, without the tool plate; today's mock-up has 0.4.
+- **Weight,** without the tool plate: 0.34 kg with the Orbiter as drawn, some 0.15 with the Rapido, by estimate; the mock-up before it had 0.4.
 
 ### The choices
 
@@ -87,17 +87,18 @@ Taken as recommended (master coordinator, 2026-12-28); the first was then held a
 
 #### The wedge as it is drawn
 
-[`hotend-wedge.step`](../../../CAD/carriers/hotend-wedge.step), by [`carriers_fusion.py`](../../../CAD/carriers/carriers_fusion.py): a foot of 52 x 50 mm, 7 mm high at one end and 34 at the other, where it grows out by 7 mm at 45 degrees; about 30 g. Printed standing on its foot, without support.
+[`hotend-wedge.step`](../../../CAD/carriers/hotend-wedge.step), by [`carriers_fusion.py`](../../../CAD/carriers/carriers_fusion.py): a foot of 52 x 50 mm, 7 mm high at one end and 39 at the other, where it grows out by 19 mm at 45 degrees; at most 45 g. Printed standing on its foot, without support.
 
 - **The nuts drop into their pockets from the slope,** and the head's plate then covers them. The wedge is screwed on before the pad board is glued in.
-- **Both patterns for the plates are in its slope,** so a later head needs only a plate: our own, two at the low end, 38 mm apart, and two at the high end, 45 apart; and four at 20 x 20 mm, for a printhead that comes with a mount of its own.
-- **All four of our own can be reached with the head on.** Held against the maker's model of the Orbiter, a key passes its gearbox by 1.2 mm at one of them and has 2.6 mm or more at the others.
+- **Both patterns for the plates are in its slope,** so a later head needs only a plate: our own four at 59 x 38 mm, and four at 20 x 20, for a printhead that comes with a mount of its own.
+- **They sit 18 mm further out along the slope than the wedge's middle.** That holds the flange off the hot plate. With the head straight over the middle, as first drawn, the wrist's camera stood 2.8 mm too low for a first layer. A nozzle that leans by 30 degrees on 10 mm of flat layers would have put the lock ring 11 mm into the plate. Now both go (`python sim/apps/printer.py`), and the pipe loses nothing: 29 of the 36 places tried with 15 mm, 28 with 20.
+- **All four of our own can be reached with the head on.** Held against the maker's model of the Orbiter, one of the upper two lies behind the heater's soft wires. They are held aside by 3 mm while the screw goes in.
 - **Round each hole at least 1.9 mm of plastic is left,** four full walls.
-- **The nozzle's tip then stands** 77 mm in front of the tool face and 25 beside the flange's axis. The first 11 mm fit through a holder's mouth.
+- **The nozzle's tip then stands** 84 mm in front of the tool face and 42 beside the flange's axis. The first 11 mm fit through a holder's mouth.
 
 #### The Orbiter's plate as it is drawn
 
-[`Orbiter-plate.step`](../../../CAD/carriers/Orbiter-plate.step), by the same script: 59.5 x 53.5 mm, 9.4 mm thick under the head and 6 at the edges, about 16 g. Printed lying on the face that goes on the wedge, without support.
+[`Orbiter-plate.step`](../../../CAD/carriers/Orbiter-plate.step), by the same script: 67.5 x 46.5 mm, 9.4 mm thick under the head and 6 at the edges, with two posts beside the filament's inlet; at most 39 g. Printed lying on the face that goes on the wedge, without support.
 
 ![The printhead on its plate, the plate on the wedge](printhead.png)
 
@@ -108,18 +109,26 @@ Taken as recommended (master coordinator, 2026-12-28); the first was then held a
 
   | | First sum, W | Second, W |
   |---|---|---|
-  | through the plastic alone (0.2 W/mK) | 0.41 | 0.42 |
-  | with the twelve steel screws, the four nuts and the four brass inserts | 0.47 | 0.48 |
-  | with the air right beside them as well, still or moving and radiating | 0.56 to 0.73 | 0.53 to 0.75 |
+  | through the plastic alone (0.2 W/mK) | 0.41, now 0.32 | 0.42 |
+  | with the twelve steel screws, the four nuts and the four brass inserts | 0.47, now 0.35 | 0.48 |
+  | with the air right beside them as well, still or moving and radiating | 0.56 to 0.73, now 0.43 to 0.61 | 0.53 to 0.75 |
 
-  The limit is 1 W. The metal adds 0.06 of it, as every screw ends in plastic. With plastic that conducts a quarter better the most is 0.86. Not in it: the warm air of the bed and
-  the heater all round the tool, which reaches the tool plate past the mount. The arm's own heat sum (`python sim/heat.py`) has 3 W going up here, for the discarded mock-up; it gets
-  the new tool's figure, that air counted, when the tool takes its place.
-- **The nozzle gives 0.06 mm under a push of 10 N,** cold, and 0.25 warm after weeks, plate and wedge together, held only round their screws. That is half as much again as the rough shapes in the table above gave. The arm itself gives 0.17.
-- **The nozzle's place is measured after every mounting,** with the tool warm. By the drawing its tip stands 77 mm in front of the tool face and 25 beside the flange's axis; no program takes it from there.
+  Both were made for the first shape. "Now" is the first sum for the plate and wedge as they are, with the head further out. The limit is 1 W. The metal adds little of it, as every screw ends in plastic. With plastic that conducts a
+  quarter better the most is 0.70. Not in it: the warm air of the bed and the heater all round the tool, which reaches the tool plate past the mount. The arm's own heat sum (`python sim/heat.py`) therefore takes 1 W, 2 at the unkind end.
+- **The nozzle gives 0.09 mm under a push of 10 N,** cold, and 0.36 warm after weeks, plate and wedge together, held only round their screws. That is twice what the rough shapes in the table above gave; a third of it is the price of the head further out. The arm itself gives 0.17. A nozzle that lays plastic pushes with a tenth or two of that.
+- **The nozzle's place is measured after every mounting,** with the tool warm. By the drawing its tip stands 84 mm in front of the tool face and 42 beside the flange's axis; no program takes it from there.
 - **Held against the maker's model of the v3.0:** the head's back lies flat on the plate, and the rest of it stays 0.6 mm off or more. The v3.5 is 0.5 mm wider.
 
-Next: the plate for the Rapido, the board's place, blower and duct, the tube; then the tool takes the mock-up's place in the simulator.
+#### The board, the cooling fan and its duct
+
+- **The tool sits half round on its tool plate,** so that the wrist's camera sees the nozzle's tip and the line just printed. Turned as first drawn, or by a quarter, the printhead or its plate stood in the way. The four holes in the tool plate are the same either way. J5 gains room by it: the Ø40 pipe with a bend of 45 degrees goes whole at 29 of 36 places tried, against 24.
+- **The board stands behind the motor's end,** on two of the arm's printed spacers of 4 mm, held by two M3 x 20 that cut their thread into the plate's post. The coil on its back, 4.2 mm high at most, lies in a recess of the post 1.2 deep: 0.9 mm of air as drawn, 0.6 or more with the highest coil and its solder. Its heater's and supply's plugs look at the flange, the others away from it.
+- **The post is stiff enough for the board's motion sensor:** it reads 3.0 % too much at 50 shakes a second, 3.8 with a print a fifth softer than reckoned; 5 are allowed (`python CAD/carriers/try_carriers.py`).
+- **The cooling fan,** 40 x 40 x 20, stands 11 mm off the printhead's own fan, so that this one can breathe. Two M3 x 30 go through it. [Its duct](../../../CAD/carriers/Orbiter-duct.step), 6 g, passes under that fan and ends in a slot of 18 x 5 mm, 6 mm beside the heater's sock.
+- **Measured before it is printed:** the blower. Its size and its holes are those of the old mock-up, not of a maker's drawing. The Orbiter's own shape is the v3.0's.
+- **The wires from the tool plate's pads** go round the wedge's low end, in front of what a holder's plate reaches, and under the board to its plug.
+
+Next: the plate for the Rapido, and the tube.
 
 ### The filament sensor: it comes in by the plug that is there
 

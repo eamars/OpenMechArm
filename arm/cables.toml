@@ -1263,7 +1263,7 @@ is = "4 x 20 AWG and 2 x 28 AWG Teflon"
 name = "hotend's heater"
 ends = ["hotend, board", "hotend's heater"]
 wires = [["J3.1", "wires.1"], ["J3.2", "wires.2"]]
-is = "the heater's own wires"
+is = "the heater's own wires, out of the plug they come in"
 [[cable]]
 name = "extruder's motor"
 ends = ["hotend, board", "extruder's motor"]
@@ -1283,7 +1283,7 @@ is = "the fan's own wires"
 name = "hotend's sensor"
 ends = ["hotend, board", "hotend's sensor"]
 wires = [["J4.8", "wires.1"], ["J4.9", "wires.2"]]
-is = "the sensor's own wires"
+is = "the sensor's own wires, out of the plug they come in"
 [[cable]]
 name = "hotend's earth"
 ends = ["hotend, pad board", "hotend, earth lug"]
@@ -1397,7 +1397,7 @@ why = "for the bench, with the 48 V off"
 [[free]]
 at = ["hotend, board"]
 places = ["J4.5", "J4.6", "J4.7"]
-why = "for the filament's switch of an extruder that has one; today's has none"
+why = "for the switch in the extruder that feels the filament: the arm prints without it"
 [[free]]
 at = "control board"
 places = ["J3"]

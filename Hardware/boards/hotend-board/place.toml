@@ -2,8 +2,8 @@
 [[place]]
 room = ["hotend, power board"]
 frame = "nozzle"
-carried = "hotend board holder"
-origin = [-7.0, -44.5, -29.95]
+carried = "Orbiter plate"
+origin = [2.8, 47.5, -47.0]
 x = [1.0, 0.0, 0.0]
-z = [0.0, -1.0, 0.0]
-meant = ["hotend, power board, holder"]
+z = [0.0, 1.0, 0.0]
+meant = ["hotend, power board, standoff"]

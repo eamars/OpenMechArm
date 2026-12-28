@@ -1,10 +1,10 @@
-"""What carries our own boards and the cameras, all printed: for the boards a carrier behind the shoulder joint, one on the upper arm, a holder on the hotend tool
-and two kinds of spacer; for the cameras the wrist's bracket and the two low ones' posts.
+"""What carries our own boards and the cameras, all printed: for the boards a carrier behind the shoulder joint, one on the upper arm, two kinds of spacer
+and the plate of the hotend tool, with what else that tool is held by; for the cameras the wrist's bracket and the two low ones' posts.
 
 Drawn without Fusion: python CAD/trials/trials.py draw writes the STEP files. python CAD/carriers/try_carriers.py checks them against the real boards,
 wires, screws and skin, and bends them. arm/bought.toml has a plain box for every limb of them, for whatever moves past.
 
-Frame, in mm: the carriers lie in the arm's own frame, zero pose; the hotend's holder in the nozzle's and
+Frame, in mm: the carriers lie in the arm's own frame, zero pose; the hotend's duct in the nozzle's and
 the wrist camera's bracket in that camera's (arm/bought.toml). A spacer stands on z = 0.
 
   T board carrier shoulder   on the rear edge of the shoulder bracket's foot, three screws. A foot, on it a low wall that keeps the wires against the joint's
@@ -13,15 +13,15 @@ the wrist camera's bracket in that camera's (arm/bought.toml). A spacer stands o
                              out at 45 degrees, so it needs no support, but a brim
   T board carrier elbow      on four threads of the upper arm's outer face: a bridge over the wires. Printed lying on its feet, so its layers lie flat on the
                              arm; between the two columns it bridges 17 mm
-  hotend board holder        on the cooling fan's face, under the heads of its two upper screws: a flat bar past the board's edge, which leaves the fan's inlet
-                             open, and a leg behind each of the board's two screws. A tie goes through the groove below the bar and holds the wires that
-                             cross on it. Printed lying on the face that touches the fan
-  hotend wedge               on the hotend's tool plate, in the tool's frame: tool face z = 0, z out of it, x to the wrist camera. It leans the printhead by 25 degrees. Four M3 x 10 through
+  hotend wedge               on the hotend's tool plate, in a frame of its own: tool face z = 0, z out of it, x down its slope. It goes on half round (frame "wedge" in arm/bought.toml), so that the wrist's camera sees the nozzle. It leans the printhead by 25 degrees. Four M3 x 10 through
                              the plate's back, in the holes of the gripper's motor, into lock nuts, which drop into their pockets from the slope. A printed plate, one for each kind of
                              head, goes on the slope and covers them; its screws sit in threaded inserts. Printed standing on its foot (docs/developments_plans/ADR-007-hotend_feed)
   Orbiter plate              between that wedge and an Orbiter v3.5, in a frame of its own: z = 0 lies on the slope, z out of it, x down it from the flange's axis. The head's four
                              M3 x 10 come through it from behind and the wedge then stands 0.4 behind them; four more in the wedge's inserts hold it, all in reach with the head on.
+                             Two posts beside the filament's inlet: one holds the tool's board behind the motor's end by two M3 x 10, the other the cooling fan by two M3 x 30.
                              Printed lying on the face that goes on the wedge
+  Orbiter duct               between that post and the cooling fan, which one of its two screws goes through as well: it leads the air under the printhead's own fan to the nozzle.
+                             In the nozzle's frame. Printed lying on its flat side
   camera post open side,     on the middle of the base plate's side edges, two screws each: foot, column, and a plate that looks where the camera is to look.
   .. upper arm's side        Printed standing, with a brim
   camera bracket             on the ear of the tool flange, two screws: a plate behind the camera and a foot, one strip with a bend in it. Printed standing on
@@ -67,7 +67,7 @@ import parts_fusion as pf  # noqa: E402
 
 importlib.reload(pf)
 
-PARTS = ["T board carrier shoulder", "T board carrier elbow", "hotend board holder", "hotend wedge", "Orbiter plate", "camera post open side", "camera post upper arm side", "camera bracket", "camera head", "camera head mast", "Jetson tray", "plug plate", "wire clamp bench trunk", "wire clamp bench cables", "wire clamp base", "wire saddle shoulder", "wire strap shoulder", "wire clamp elbow", "wire clamp upper arm", "wire clamp forearm", "wire clamp wrist",
+PARTS = ["T board carrier shoulder", "T board carrier elbow", "hotend wedge", "Orbiter plate", "Orbiter duct", "camera post open side", "camera post upper arm side", "camera bracket", "camera head", "camera head mast", "Jetson tray", "plug plate", "wire clamp bench trunk", "wire clamp bench cables", "wire clamp base", "wire saddle shoulder", "wire strap shoulder", "wire clamp elbow", "wire clamp upper arm", "wire clamp forearm", "wire clamp wrist",
          "wire cradle wrist", "wire strap wrist", "board spacer 4", "board spacer 10"]
 CLEAR, TAP, HEAD = 3.4, 2.8, 6.0            # M3: free, cut straight into plastic, its head
 M8_CLEAR = 9.0
@@ -77,11 +77,12 @@ BOSS, TAP_DEEP = 7.0, 9.6                   # no wider where it touches a board:
 INSERT, INSERT_DEEP = 4.7, 5.2              # a heat-set insert M3 x 5 x 4 and room for what it pushes ahead
 WEDGE_LEAN = 25.0                           # the slope to the tool face: the nozzle then stands 65 degrees off the flange's axis. From 55 to 70 the arm reaches the whole plate and
                                             # prints a pipe with a 90 degree bend
-WEDGE, WEDGE_CORNER = (26.0, 25.0), 11.0    # half its length and width; its corners keep inside the circle of 64 that goes through a holder's mouth
+WEDGE, WEDGE_CORNER = pf.dims.HOTEND_FOOT, pf.dims.HOTEND_FOOT_CORNER
 WEDGE_MIDDLE = 27.5                         # the slope over the tool face, on the flange's axis. Lower, and the nuts at the low end stand out of it
+WEDGE_OUT = 18.0                            # so far up the slope from there the holes for a head's plate have their middle: it holds the flange, and the wrist's camera, off a hot plate
 WEDGE_FLOOR, WEDGE_NUT = 2.0, 5.8           # the plastic between tool plate and nut: ten layers, solid, so there is little that can settle; a pocket for a lock nut, across its flats
-WEDGE_LOW = (21.5, 19.0)                    # where the head's plate is screwed on: two in the slope, so far down it and to each side; a key passes the Orbiter's gearbox by 1 mm. And
-WEDGE_HIGH = (-29.5, 22.5)                  # two up at its high end, where the heatsink leaves room: a key passes the wires of the Orbiter's heater by 2.8 mm. All four are square to the
+WEDGE_LOW = (34.0, 19.0)                    # where the head's plate is screwed on: two in the slope, so far down it and to each side: beyond the nut under one of them. And
+WEDGE_HIGH = (-25.0, 19.0)                  # two up at its high end, just clear of the gearbox: nearer to the nozzle, they would be the first on a hot plate. All four are square to the
                                             # slope, so they pull the plate straight down on it
 WEDGE_WALL = 4.25                           # the plastic round an insert's middle: four walls. The high end grows out at 45 degrees to give it, above what goes through the mouth
 WEDGE_RAIL = 20.0                           # and four more, the pattern of an MGN12H carriage, for a head that comes with a mount of its own
@@ -91,8 +92,20 @@ ORBITER, ORBITER_SHELF = 9.4, 6.0           # the Orbiter's plate: how thick und
 ORBITER_HEADS = 3.4                         # the head's four M3 x 10 lie so deep in its back: 0.4 under the slope's face, so none can turn back by a whole turn. 4 of each are in the
                                             # printhead, whose threads are 4.6 deep
 ORBITER_HOLES = ((-13.27, 9.73), (3.17, -13.33))    # those four, down the slope and across, by its maker's model (of the v3.0; the v3.5 is 0.5 wider)
-ORBITER_PAD = ((-26.2, 18.2), (-19.2, 19.2))        # the thick part: as near to the heads of the plate's own screws as they allow, so that little of it bends
+ORBITER_TIP = 43.6                          # and the nozzle's tip, up the slope from the plate's middle
+ORBITER_PAD = ((-21.7, 30.7), (-19.2, 19.2))        # the thick part: as near to the heads of the plate's own screws as they allow, so that little of it bends
 LAYER = 0.2
+# Two posts grow out of that plate at its low end, beside the filament's inlet: on the motor's side for the tool's board, on the fan's for the blower. x down the slope, y across, z out of it
+WING = dict(x=(2.0, 27.0), thick=8.4, web=9.0, post=18.0, screw=21.4, over=11.3)   # the plate reaches out here; the post stands from there on; both posts' screws. A web leans against each post's foot.
+                                            # `over`: what stands beside a holder's mouth begins so far in front of the tool plate: 11 are asked (CAD/dims.py, HOLDER_MOUTH)
+BOARD_POST = dict(y=(-24.5, -43.5), holes=(12.0, 50.0), top=53.6, deep=15.0, free=5.0, groove=(1.2, 37.0, 46.9), web=25.0)      # its face clears the motor's end by 1. The board stands on two
+                                            # spacers of 4 before it, on two M3 x 20, which cut their thread behind 5 of plain hole. In the groove, which ends where the upper spacer's foot begins, lies the coil on the board's back, 4.2 high at most
+BLOWER_POST = dict(y=(28.4, 39.0), holes=(15.6, 50.6), top=54.0, deep=10.4, pad=2.0, web=16.4)        # two M3 x 30 through the blower. Under the lower one lies the duct, 2 thick, so the upper has a pad of that height
+# The blower and its duct, in the nozzle's frame: z = 0 the tip, z the way it points, x towards the wedge, y towards the motor. The blower stands so far off the fan that this one breathes
+BLOWER = dict(x=(-19.4, 21.7), y=(-60.5, -41.0), z=(-67.8, -27.3), mouth=(-9.0, 21.7))        # GDB4020, by the mock-up's model of it; its outlet looks along z
+DUCT_WALL, DUCT_HALF, DUCT_PLATE = 1.0, 9.0, 2.0    # two lines; half the slot's width; what lies between post and blower
+DUCT_TOP = ((-41.0, -27.3), (-17.6, -13.0))         # y, z of its two long walls, inside: the one towards the printhead passes 6 under the fan and ends 6 beside the heater's sock,
+DUCT_LOW = ((-60.5, -27.3), (-17.6, -8.0))          # the other is over the print by more than a lean of 30 degrees takes, from 10 mm of print on
 CORNER, BED = 1.0, 0.4                      # upright edges; the edge on the printer's bed
 
 # ---------------------------------------------------------------- shoulder: x to the side, z up, the board behind it at -y
@@ -124,15 +137,7 @@ BRIDGE = (88.0, 91.0)                       # y: over the wires, which reach 85.
 ELBOW_BACK = 102.6                          # the board's back is at 102.7; on the printer's 0.2 mm grid
 ELBOW_HOLES = [(198.3, 210.0), (198.3, 172.0)]                      # x, z
 
-# ---------------------------------------------------------------- hotend: the nozzle's frame; it lies on the cooling fan and grows along -y
-FAN, HOLDER, HOTEND_BACK = -37.9, 6.0, -44.5        # y of the fan's face; thickness; y of the board's back, which touches it only round the screws
-UNDER_FAN_HEAD = 3.0                        # an M3 x 30 then is 5 in the toolhead's plate; its head ends level with the bar
-BAR = dict(x=(-29.4, 18.2), z=(-7.4, -2.0))         # between the board's edge and the fan's inlet
-PADS = dict(x=[(-29.4, -16.6), (10.2, 18.2)], z=1.0)                # its ends are wider, beside the inlet: the wider they stand, the stiffer
-FAN_SCREWS = [(-20.7, -4.8), (14.3, -4.8)]          # x, z
-HOTEND_HOLES = [(-26.0, -11.95), (12.0, -11.95)]    # x, z
-LEG = 6.8                                   # wide, as what touches the board there may be. The coil begins 0.8 beside the left one
-GROOVE = dict(x=(-9.0, -6.0), deep=1.4)
+LEG = 6.8                                   # as wide as what touches the hotend's board at its screws may be: a coil begins 0.8 beside one of them
 
 # ---------------------------------------------------------------- cameras: x to the picture's right, y down in it, z the way it looks; 0 = the board's front
 CAMERA_HOLES, CAMERA_BOARD = 14.0, 1.6      # Arducam B0385: its inner holes, either way of its middle; its thickness is assumed
@@ -336,29 +341,11 @@ def elbow():
     return s
 
 
-def hotend():
-    s, top = pf.Solid(), FAN - HOLDER
-    lie = [([x0, z0], [x1, z1]) for (x0, x1), z0, z1 in ((BAR["x"], *BAR["z"]), *((x, BAR["z"][0], PADS["z"]) for x in PADS["x"]))]
-    lie += [([x - LEG / 2, z - LEG / 2], [x + LEG / 2, BAR["z"][1] - 1]) for x, z in HOTEND_HOLES]
-    for (x0, z0), (x1, z1) in lie:
-        limb = pf.rounded([x0, top, z0], [x1, FAN, z1], 1, CORNER)
-        for at, way, along, long in (([x0, 0, 0], [1.0, 0, 0], 2, z1 - z0), ([x1, 0, 0], [-1.0, 0, 0], 2, z1 - z0), ([0, 0, z0], [0, 0, 1.0], 0, x1 - x0), ([0, 0, z1], [0, 0, -1.0], 0, x1 - x0)):
-            pf.chamfer_edge(limb, [(x0 + x1) / 2 if along == 0 else at[0], FAN, (z0 + z1) / 2 if along == 2 else at[2]], way, [0.0, -1.0, 0.0], BED, long)
-        s.add_solid(limb)
-    for x, z in HOTEND_HOLES:
-        s.add_cyl([x, FAN - 1, z], [x, HOTEND_BACK, z], LEG)
-        s.cut_cyl([x, FAN + 1, z], [x, HOTEND_BACK - 1, z], TAP)
-    for x, z in FAN_SCREWS:
-        s.cut_cyl([x, FAN + 1, z], [x, top - 1, z], CLEAR)
-        s.cut_cyl([x, FAN - UNDER_FAN_HEAD, z], [x, top - 2, z], HEAD)
-    s.cut_box([GROOVE["x"][0], FAN + 1, BAR["z"][0] - 1], [GROOVE["x"][1], FAN - GROOVE["deep"], BAR["z"][1] + 1])
-    return s
-
-
 def slope():
-    """The wedge's sloped face: its middle over the tool plate's, the way down it towards the filament's inlet, and the way out of it towards the head."""
+    """The wedge's sloped face: the middle of the holes in it, the way down it towards the filament's inlet, and the way out of it towards the head."""
     a = math.radians(WEDGE_LEAN)
-    return [0.0, 0.0, WEDGE_MIDDLE], [math.cos(a), 0.0, -math.sin(a)], [math.sin(a), 0.0, math.cos(a)]
+    along = [math.cos(a), 0.0, -math.sin(a)]
+    return pf.add([0.0, 0.0, WEDGE_MIDDLE], along, -WEDGE_OUT), along, [math.sin(a), 0.0, math.cos(a)]
 
 
 def on_slope(down, across, out=0.0):
@@ -429,6 +416,10 @@ def wedge():
     wide, end = WEDGE_HIGH[1] + WEDGE_WALL, on_slope(WEDGE_HIGH[0] - WEDGE_WALL, 0.0)
     high.add_solid(pf.rounded([end[0] - 20.0, -wide, foot + 1], [-x + 12.0, wide, foot + 45.0], 2, WEDGE_WALL))
     high.cut_slab(pf.add(end, along, -50.0), up, [0.0, 1.0, 0.0], 200.0, 200.0, 100.0)
+    for i in (1, -1):                                       # no corner beside the high two inserts: there it would be the first thing on a hot plate when the nozzle leans
+        way = [(i * v - a) / math.sqrt(2) for a, v in zip(along, (0.0, 1.0, 0.0))]
+        level = [(i * v + a) / math.sqrt(2) for a, v in zip(along, (0.0, 1.0, 0.0))]
+        high.cut_slab(pf.add(on_slope(WEDGE_HIGH[0], i * WEDGE_HIGH[1]), way, WEDGE_WALL + 50.0), up, level, 200.0, 200.0, 100.0)
     for way, begins, at in wedge_flare():
         hangs = [w / math.sqrt(2) for w in way[:2]] + [-1 / math.sqrt(2)]             # the way out of the plastic there
         high.cut_slab(pf.add([begins * way[0], begins * way[1], at], hangs, 50.0), [w / math.sqrt(2) for w in way[:2]] + [1 / math.sqrt(2)], [-way[1], way[0], 0.0], 300.0, 300.0, 100.0)
@@ -449,8 +440,11 @@ def wedge():
 def orbiter_plate():
     wall, (x0, x1), (y0, y1) = WEDGE_WALL, *ORBITER_PAD
     wide = WEDGE_HIGH[1] + wall
-    s = _on_the_bed((WEDGE_HIGH[0] - wall, WEDGE_LOW[0] + wall), (-wide, wide), wall, 0.0, ORBITER_SHELF)
+    s, slim = _on_the_bed((WEDGE_HIGH[0] - wall, min(WING["x"][1], _over_a_holder())), (-wide, wide), wall, 0.0, ORBITER_SHELF), WEDGE_LOW[1] + wall
+    s.add_solid(_on_the_bed((0.0, WEDGE_LOW[0] + wall), (-slim, slim), wall, 0.0, ORBITER_SHELF))         # slimmer at its low end, to go through a holder's mouth
     s.add_solid(pf.rounded([x0, y0, 1.0], [x1, y1, ORBITER], 2, CORNER))
+    _post(s, BOARD_POST)
+    _post(s, BLOWER_POST)
     for x, y in ((x, i * y) for x, y in (WEDGE_LOW, WEDGE_HIGH) for i in (1, -1)):
         s.cut_cyl([x, y, -1], [x, y, ORBITER_SHELF + 1], CLEAR)
         pf.bevel(s, [x, y, 0.0], [0.0, 0.0, -1.0], CLEAR, BED)
@@ -462,6 +456,69 @@ def orbiter_plate():
             s.cut_box([x - HEAD / 2 + 0.2, y - CLEAR / 2, seat - 1], [x + HEAD / 2 - 0.2, y + CLEAR / 2, seat + LAYER])
             s.cut_box([x - CLEAR / 2, y - CLEAR / 2, seat], [x + CLEAR / 2, y + CLEAR / 2, seat + 2 * LAYER])
             s.cut_cyl([x, y, seat], [x, y, ORBITER + 1], CLEAR)
+    return s
+
+
+def _over_a_holder():
+    """How far down the slope a head's plate may reach out to the side: further down it would hang into a tool's holder."""
+    middle, down, _ = slope()
+    return (middle[2] - pf.dims.TOOL_PLATE - WING["over"]) / -down[2]
+
+
+def _post(s, p):
+    """A post on the plate's edge with two holes across the slope for screws that cut their thread, and a pad on the upper one for what has another thing between it and the lower."""
+    (near, far), (x0, x1), x = p["y"], WING["x"], WING["screw"]
+    way, r = math.copysign(1.0, far), 2.0
+    post = pf.Solid()
+    post.add_solid(_on_the_bed((x0, x1), sorted((way * (WEDGE_LOW[1] - 1.0), far)), r, 0.0, ORBITER_SHELF))
+    post.add_solid(pf.rounded([WING["post"], min(near, far), 1.0], [x1, max(near, far), p["top"]], 2, CORNER))
+    post.add_solid(pf.rounded([x0, min(near, far), 1.0], [WING["post"] + CORNER, max(near, far), WING["thick"]], 2, CORNER))     # thicker, as far as the motor allows,
+    inside = sorted((way * (ORBITER_PAD[1][1] - 1.0), way * (abs(near) + 1.0)))
+    post.add_solid(pf.rounded([x0, inside[0], 1.0], [min(x1, WEDGE_LOW[0] - 3.9), inside[1], WING["thick"]], 2, CORNER))                    # and so it goes on into the thick part, beside the screw's head
+    post.add_solid(pf.prism([(WING["web"], min(near, far) + 1.0, WING["thick"] - 0.1), (WING["post"] + 1.5, min(near, far) + 1.0, WING["thick"] - 0.1), (WING["post"] + 1.5, min(near, far) + 1.0, p["web"])],
+                            [0.0, 1.0, 0.0], abs(far - near) - 2.0))
+    low, high = p["holes"]
+    if "pad" in p:
+        ends = [(far - way * 1.5, high - LEG / 2 - p["pad"] - 1.5), (far + way * p["pad"], high - LEG / 2), (far + way * p["pad"], high + LEG / 2), (far - way * 1.5, high + LEG / 2)]
+        post.add_solid(pf.prism([(x - LEG / 2, y, h) for y, h in ends], [1.0, 0.0, 0.0], LEG))
+    if "groove" in p:
+        deep, z0, z1 = p["groove"]
+        post.cut_solid(pf.prism([(x0 - 1.0, y, h) for y, h in ((far + way, z0 - deep - 1.0), (far - way * deep, z0), (far - way * deep, z1 - deep), (far + way, z1 + 1.0))], [1.0, 0.0, 0.0], x1 - x0 + 2.0))
+    for z, face in ((low, far), (high, far + way * p.get("pad", 0.0))):
+        post.cut_cyl([x, face + way, z], [x, face - way * p["deep"], z], TAP)
+        post.cut_cyl([x, face + way, z], [x, face - way * p.get("free", 0.0), z], CLEAR)
+    r = math.sqrt(0.5)                                      # its low corner would hang into a tool's holder: off at 45 degrees
+    post.cut_slab([_over_a_holder() + 50.0 * r, 0.0, -50.0 * r], [r, 0.0, r], [0.0, 1.0, 0.0], 200.0, 200.0, 100.0)
+    s.add_solid(post)
+
+
+def _on_line(line, y, out=0.0):
+    """z of one of the duct's long walls at y, moved out by `out`, square to it."""
+    (a, b), (c, d) = line
+    return b + (d - b) / (c - a) * (y - a) + out * math.hypot(c - a, d - b) / (c - a)
+
+
+def orbiter_duct():
+    """Printed lying on its flat side, x low: every wall then stands, and the side that narrows the mouth to the slot leans by 45 degrees."""
+    (x0, x1), (y0, y1), (high, face), wall, end = BLOWER["mouth"], BLOWER["y"], BLOWER["z"], DUCT_WALL, DUCT_TOP[1][0]
+    bed, back, lip = x0 - wall, y1 + DUCT_PLATE, y0 - 0.2 - wall
+    lie = lambda points, a, b: pf.prism([(a, y, z) for y, z in points], [1.0, 0.0, 0.0], b - a)
+
+    def narrowed(solid, thick):
+        """Without what lies beyond the side over the slot, `thick` out of it."""
+        r, bend = math.sqrt(0.5), y1 + thick * (1 - math.sqrt(2))                       # where the leaning side meets the slot's
+        solid.cut_slab([DUCT_HALF + thick + r * 100.0, bend, 0.0], [r, -r, 0.0], [0.0, 0.0, 1.0], 100.0, 200.0, 100.0)
+        solid.cut_box([DUCT_HALF + thick, bend, -100.0], [100.0, 100.0, 100.0])
+        return solid
+
+    s = narrowed(lie([(lip, face), (lip, _on_line(DUCT_LOW, lip, wall)), (end, _on_line(DUCT_LOW, end, wall)), (end, _on_line(DUCT_TOP, end, -wall)), (back, face)], bed, x1 + wall), wall)
+    s.add_box([bed, lip, face], [x1, back, face + wall])                    # round the blower's outlet: under its end,
+    s.add_box([bed, lip, face - 6.0], [x1, lip + wall, face + wall])        # before it
+    s.add_box([bed, y1, high], [x1 + 1.2, back, face + wall])               # and between it and its post
+    on = end + 1.0
+    s.cut_solid(narrowed(lie([(y1, face - 1.0), (y1, face), (on, _on_line(DUCT_TOP, on)), (on, _on_line(DUCT_LOW, on)), (y0, face), (y0, face - 1.0)], x0, x1), 0.0))
+    x, z = ORBITER + 24.4 - BLOWER_POST["holes"][0], -(WING["screw"] + ORBITER_TIP)
+    s.cut_cyl([x, y1 - 1.0, z], [x, back + 1.0, z], CLEAR)
     return s
 
 
@@ -898,7 +955,7 @@ def spacer(high):
     return s
 
 
-MAKE = {"T board carrier shoulder": shoulder, "T board carrier elbow": elbow, "hotend board holder": hotend, "hotend wedge": wedge, "Orbiter plate": orbiter_plate, "camera post open side": lambda: post("open side"), "camera post upper arm side": lambda: post("upper arm's side"),
+MAKE = {"T board carrier shoulder": shoulder, "T board carrier elbow": elbow, "hotend wedge": wedge, "Orbiter plate": orbiter_plate, "Orbiter duct": orbiter_duct, "camera post open side": lambda: post("open side"), "camera post upper arm side": lambda: post("upper arm's side"),
         "camera bracket": bracket, "camera head": lambda: head("shoulder, open side"), "camera head mast": lambda: head("bench mast"), "Jetson tray": tray, "plug plate": plug_plate, "wire clamp bench trunk": bench_trunk, "wire clamp bench cables": bench_cables, "wire clamp base": clamp_base, "wire saddle shoulder": saddle_shoulder, "wire strap shoulder": strap_shoulder,
         "wire clamp elbow": clamp_elbow, "wire clamp upper arm": clamp_upper_arm, "wire clamp forearm": clamp_forearm, "wire clamp wrist": clamp_wrist, "wire cradle wrist": cradle_wrist, 
         "wire strap wrist": strap_wrist, "board spacer 4": lambda: spacer(4.0), "board spacer 10": lambda: spacer(10.0)}

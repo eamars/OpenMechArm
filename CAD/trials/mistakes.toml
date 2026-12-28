@@ -55,7 +55,7 @@ says = "the tool has 2 shoulder screws"
 [[mistake]]
 check = "CAD/room.py"
 what = "something close to the hot end"
-shape = { on = "J6", fitted = "hotend", frame = "nozzle", box = [[-20.0, -2.0, 30.0], [-15.0, 2.0, 35.0]] }
+shape = { on = "J6", fitted = "hotend", frame = "nozzle", box = [[-20.0, -2.0, -20.0], [-15.0, 2.0, -15.0]] }
 says = "hotend, heater gets hot and is"
 [[mistake]]
 check = "CAD/room.py"

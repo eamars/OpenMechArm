@@ -48,9 +48,9 @@ CAMERA = dict(kg=0.025, size=(38.0, 38.0, 15.0), middle=5.0)        # with its l
 ARM_SHAKES, CAMERA_ADDS = 24.0, 0.10        # the arm's own shaking is 17 to 24 a second (ADR-001); the share of it that a camera's mount may add
 
 SCREWS_IN = {part: things for part, things, _ in SCREWS.values()}
-ON_FAN = "hotend board holder"
 ON_TOOL_PLATE, WALLS = "hotend wedge", 1.9      # four walls of a print
 ON_WEDGE = "Orbiter plate"
+ON_BLOWER = "Orbiter duct"
 M3_HEAD, M3_TURN, ORBITER_THREAD = (5.5, 3.0), 0.5, 4.6     # a screw's head, Ø and height; its thread's pitch; how deep the threads in the Orbiter's back are, by its maker's model
 # wire holds: whose threads (None = it lies loose in the metal under a strap), the things of arm/bought.toml that lie on them; the line the wires take through it
 # and their bundle; the ties, each as its middle, the way it goes through its slot, and the way the wires lie
@@ -133,6 +133,21 @@ def solid_metal(part, points):
     metal = solids.Probe(solids.parts()[part])
     into = np.array(next(m[5] for m in mounts.of(part) if any(t in m[1] for t in SCREWS_IN[part])), float)
     return np.array([metal.metal(p + 0.2 * into) for p in points])
+
+
+def on_spacers(shape, board, holes, high):
+    """The board's holes over those for its screws, a spacer between them, and nothing of the board in what carries it."""
+    wrong, lies = [], solids.own_board(board)
+    _, at, axes = board["board"]
+    for x, y in holes:
+        p, out = at + axes @ [x, y, 0.0], axes[:, 2]
+        if solids.common(lies, solids.cylinder(p - out, p + 3 * out, 3.0)) > 0.01 or solids.common(shape, solids.cylinder(p - (high + 14.0) * out, p, 2.5)) > 0.01:
+            wrong.append(f"no way for the board's screw at {x:.1f}, {y:.1f}")
+        if solids.common(shape, solids.cylinder(p - (high + .5) * out, p - (high + .1) * out, cf.BOSS)) < .4 * .95 * math.pi / 4 * (cf.BOSS ** 2 - cf.CLEAR ** 2):
+            wrong.append(f"the spacer at {x:.1f}, {y:.1f} does not stand on it")
+    if (v := solids.common(shape, lies)) > 0.01:
+        wrong.append(f"the board cuts into it by {v:.2f} mm³")
+    return wrong
 
 
 def shaking(name, part, things, board):
@@ -218,29 +233,27 @@ def head(name, shape, there):
     return wrong, found
 
 
-def on_the_fan(shape, holder, board):
-    """The hotend's: how fast the slowest way is in which its board shakes, a second, and how much too much its motion sensor reads at SEEN a second, in the worst
-    direction. The fan and what it is screwed to count as stiff; the holder is held where its two screws press it on the fan, 7 wide: the fan has
-    only a small lug there."""
-    x, tets = fea.mesh([f"carriers/{ON_FAN.replace(' ', '-')}.step"], 2.0, finest=3)
-    out = np.array([0.0, 1.0, 0.0])
-    held = np.concatenate([fea.on_face(x, np.array([u, cf.FAN, w]), out, 0, 7.0, tol=0.05) for u, w in cf.FAN_SCREWS])
-    moved = np.concatenate([fea.on_face(x, np.array([u, cf.HOTEND_BACK, w]), out, cf.TAP, cf.LEG, tol=0.1) for u, w in cf.HOTEND_HOLES])
-    if len(held) < 20 or len(moved) < 20:
-        raise RuntimeError(f"{ON_FAN}: faces not found ({len(held)} and {len(moved)} nodes)")
-    (_, o, r), (_, o1, r1) = holder["board"], board["board"]
-    here = lambda p: r.T @ (o1 + r1 @ np.array(p, float) - o)           # from the board's frame to the holder's
-    middle, sensor = here(HOTEND["middle"]), here(HOTEND["sensor"])
-    give = fea.solve(x, tets, held, moved, middle)[0] * fea.E / ABS_E
-    mass = plate(HOTEND, r.T @ r1)
-
-    def shakes(soft):
-        stiff, w = np.linalg.inv((give + give.T) / 2 * soft), 2 * math.pi * SEEN
-        own = slowest(give, mass, soft)
-        moves = np.linalg.solve(stiff - w ** 2 * mass, w ** 2 * mass[:, :3])            # against its foot, which moves by 1 in x, y or z
-        reads = [np.linalg.norm(np.eye(3)[k] + moves[:3, k] + np.cross(moves[3:, k], sensor - middle)) for k in range(3)]
-        return own, max(reads) - 1
-    return shakes(1.0), shakes(1.25)
+def on_the_head(there):
+    """The Orbiter's plate as it carries the tool's board and the cooling fan: how often a second each shakes by itself in its slowest way, and how much too much the board's
+    motion sensor reads at SEEN a second, in the worst direction; the same with a print a fifth softer than reckoned. The wedge counts as stiff, and so does the printhead: it
+    is held where its four screws press it on the wedge, 7 wide."""
+    x, tets = fea.mesh([f"carriers/{ON_WEDGE.replace(' ', '-')}.step"], 3.0, finest=3)
+    at_x, out = cf.WING["screw"], np.array([0.0, 1.0, 0.0])
+    held = np.concatenate([fea.on_face(x, np.array([(np.array(a) - cf.slope()[0]) @ cf.slope()[1], a[1], 0.0]), np.array([0.0, 0.0, 1.0]), 0, 7.0, tol=0.05) for a, _ in cf.wedge_inserts()[:4]])
+    (_, o, r), (_, o1, r1) = there["hotend, plate"][0]["board"], there["hotend, power board"][0]["board"]
+    here = lambda p: r.T @ (o1 + r1 @ np.array(p, float) - o)           # from the board's frame to the plate's
+    fan, rows, w = there["hotend, cooling fan"][0], [], 2 * math.pi * SEEN
+    for post, faces, middle, thing, axes in ((cf.BOARD_POST, (cf.BOARD_POST["y"][1],) * 2, here(HOTEND["middle"]), HOTEND, r.T @ r1),
+                                             (cf.BLOWER_POST, (cf.BLOWER_POST["y"][1], cf.BLOWER_POST["y"][1] + cf.BLOWER_POST["pad"]), r.T @ (fan["at"] - o), dict(kg=fan["mass"], size=fan["size"]), r.T @ fan["axes"])):
+        moved = np.concatenate([fea.on_face(x, np.array([at_x, y, z]), out, cf.TAP, cf.LEG, tol=0.1) for y, z in zip(faces, post["holes"])])
+        if len(held) < 20 or len(moved) < 20:
+            raise RuntimeError(f"{ON_WEDGE}: faces not found ({len(held)} and {len(moved)} nodes)")
+        give, mass = fea.solve(x, tets, held, moved, middle)[0] * fea.E / ABS_E, plate(thing, axes)
+        for soft in (1.0, 1.25):
+            moves = np.linalg.solve(np.linalg.inv((give + give.T) / 2 * soft) - w ** 2 * mass, w ** 2 * mass[:, :3])     # against its foot, which moves by 1 in x, y or z
+            away = here(HOTEND["sensor"]) - middle if thing is HOTEND else np.zeros(3)
+            rows.append((slowest(give, mass, soft), max(np.linalg.norm(np.eye(3)[k] + moves[:3, k] + np.cross(moves[3:, k], away)) for k in range(3)) - 1))
+    return rows
 
 
 def hold(shape, part, things, line, wide, ties):
@@ -303,9 +316,6 @@ def on_the_tool_plate(shape):
     D, wrong, up = cf.pf.dims, [], np.array([0.0, 0.0, 1.0])
     out = cf.slope()[2]
     foot = D.TOOL_PLATE
-    low = solids.common(shape, solids.cylinder(up * foot, up * (foot + 11.0), 200.0)) - solids.common(shape, solids.cylinder(up * foot, up * (foot + 11.0), 64.0))
-    if low > 0.01:
-        wrong.append(f"{low:.1f} mm³ of it stand outside the circle that goes through a holder's mouth")
     corner, holes = 2 * cf.WEDGE_NUT / math.sqrt(3), []
     for a, deep in zip(np.array(cf.wedge_nuts()), D.TOOL_MOTOR[1].values()):
         slope = cf.WEDGE_MIDDLE - (a[0] + corner / 2) * out[0] / out[2]          # its lowest place over the pocket
@@ -326,6 +336,14 @@ def thin_round(shape, holes):
         if missing > 1.0:
             wrong.append(f"round the hole at {a[0]:.0f}, {a[1]:.0f}, {a[2]:.0f} less than {WALLS} mm of plastic is left: {missing:.1f} mm³ are missing")
     return wrong
+
+
+def through_a_mouth(shape):
+    """What of a tool's part, where it lies on the arm, stands outside the circle that goes through a holder's mouth, and too near the tool plate."""
+    (o, r), foot = bought.all_frames()["tool face"], cf.pf.dims.TOOL_PLATE
+    a, b = o + r @ np.array([0.0, 0.0, foot]), o + r @ np.array([0.0, 0.0, foot + 11.0])
+    low = solids.common(shape, solids.cylinder(a, b, 200.0)) - solids.common(shape, solids.cylinder(a, b, 64.0))
+    return [f"{low:.1f} mm³ of it stand outside the circle that goes through a holder's mouth"] if low > 0.01 else []
 
 
 def on_the_wedge(shape):
@@ -379,20 +397,20 @@ def main() -> int:
             wrong += outline(name, shape, there) + threads(shape, "base plate", (f"{TRAY}, tongue",)) + on_the_tray(shape, there)
             if (v := solids.common(shape, solids.parts()["base plate"])) > 0.01:
                 wrong.append(f"the base plate cuts into it by {v:.1f} mm³")
-        elif name == ON_FAN:
-            holder, board = there["hotend, power board, holder"][0], there["hotend, power board"][0]
-            (_, o, r), (_, o1, r1) = holder["board"], board["board"]
-            holes = [(r1.T @ (o + r @ np.array([x, cf.HOTEND_BACK, z]) - o1))[:2] for x, z in cf.HOTEND_HOLES]
-            wrong += outline(name, shape, there) + lies_on(on_arm(shape, holder), board, holes)
-            (shakes, adds), (soft, soft_adds) = on_the_fan(shape, holder, board)
+        elif name == ON_TOOL_PLATE:
+            wrong += outline(name, shape, there) + on_the_tool_plate(shape) + through_a_mouth(on_arm(shape, there["hotend, wedge"][0]))
+        elif name == ON_WEDGE:
+            board, (_, o, r) = there["hotend, power board"][0], there["hotend, plate"][0]["board"]
+            _, o1, r1 = board["board"]
+            holes, there_it_is = [(r1.T @ (o + r @ np.array([cf.WING["screw"], cf.BOARD_POST["y"][1], z]) - o1))[:2] for z in cf.BOARD_POST["holes"]], on_arm(shape, there["hotend, plate"][0])
+            wrong += outline(name, shape, there) + on_the_wedge(shape) + through_a_mouth(there_it_is) + on_spacers(there_it_is, board, holes, 4.0)
+            (shakes, adds), (soft, soft_adds), (fan, _), (soft_fan, _) = on_the_head(there)
             line += f"; its board shakes at {shakes:.0f} a second by itself, and its motion sensor reads {100 * adds:.1f} % too much at {SEEN:.0f} a second. " \
-                    f"With a print a fifth softer than reckoned: {soft:.0f} a second and {100 * soft_adds:.1f} %"
+                    f"With a print a fifth softer than reckoned: {soft:.0f} a second and {100 * soft_adds:.1f} %. The cooling fan shakes at {fan:.0f} and {soft_fan:.0f}"
             if soft_adds > ADDS:
                 wrong.append(f"it is too soft: {100 * ADDS:.0f} % at most")
-        elif name == ON_TOOL_PLATE:
-            wrong += on_the_tool_plate(shape)
-        elif name == ON_WEDGE:
-            wrong += on_the_wedge(shape)
+        elif name == ON_BLOWER:
+            wrong += outline(name, shape, there)
         elif name in CAMERAS or name in HEADS:
             if name in HEADS:
                 found, all_ = head(name, shape, there)

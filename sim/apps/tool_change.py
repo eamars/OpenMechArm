@@ -148,29 +148,14 @@ def holder_xml(place_):
     return f'<body name="{name}" {_at(holder_at(place_))}>' + "\n".join(geoms) + "</body>\n"
 
 
-def _foot(name, colour, thick, mass, half=24.0, r=5.0):
-    """A tool's square foot with its rounded corners, in the tool face's frame."""
+def _foot(name, colour, thick, mass, half, r):
+    """A tool's foot with its rounded corners, in the tool face's frame. half = half its length and width."""
     turn = np.radians(np.arange(0, 91, 15))
-    corner = np.column_stack([half - r + r * np.cos(turn), half - r + r * np.sin(turn)])
-    ring = np.concatenate([corner @ np.array([[math.cos(a), math.sin(a)], [-math.sin(a), math.cos(a)]]) for a in np.radians([0, 90, 180, 270])])
+    corner = np.column_stack([half[0] - r + r * np.cos(turn), half[1] - r + r * np.sin(turn)])
+    ring = np.concatenate([corner * ways for ways in ((1, 1), (-1, 1), (-1, -1), (1, -1))])
     corners = np.concatenate([np.column_stack([ring, np.full(len(ring), z)]) for z in (8.0, 8.0 + thick)])
     slug = name.replace(" ", "_").replace(",", "")
     return f'<mesh name="{slug}" vertex="{_v(corners.ravel())}" inertia="convex"/>', f'<geom name="{name}" type="mesh" mesh="{slug}" rgba="{colour}" mass="{mass}"/>'
-
-
-def _cornerless(s, near):
-    """A box without the corner that would come nearer to the tool face than `near`: its mesh and its geom."""
-    signs = np.array([(a, b, c) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)])
-    corners = s["at"] + (signs * s["size"] / 2) @ s["axes"].T
-    out = (corners - FACE[:3, 3]) @ FACE[:3, 2]
-    kept = list(corners[out >= near])
-    for i in range(8):
-        for k in range(i):
-            if abs(signs[i] - signs[k]).sum() == 2 and (out[i] - near) * (out[k] - near) < 0:
-                kept.append(corners[i] + (near - out[i]) / (out[k] - out[i]) * (corners[k] - corners[i]))
-    slug = s["name"].replace(" ", "_").replace(",", "")
-    colour = "{:.3g} {:.3g} {:.3g} 1".format(*next(c for w, c in bought.COLOURS if w in s["name"]))
-    return f'<mesh name="{slug}" vertex="{_v(np.ravel(kept))}" inertia="convex"/>', f'<geom name="{s["name"]}" type="mesh" mesh="{slug}" rgba="{colour}" mass="{s["mass"]:.6g}"/>'
 
 
 def tool_xml(tool, assets):
@@ -179,14 +164,11 @@ def tool_xml(tool, assets):
     geoms, bench = [], []
     if tool == 1:
         for s in bought.shapes({"hotend"}):
-            if s["name"] == "hotend, frame":
-                mesh, foot = _foot(s["name"], METAL, s["size"].min(), s["mass"])
+            if s["name"] == "hotend, wedge":
+                geoms.append(next(iter(arm_model._bought(s, assets))))          # as it is drawn, for the eye
+                mesh, foot = _foot(s["name"], METAL, s["size"].min(), s["mass"], dims.HOTEND_FOOT, dims.HOTEND_FOOT_CORNER)
                 assets.append(mesh)
                 geoms.append(f'<body name="hotend, foot" {_at(FACE)}>{foot}</body>')
-            elif s["name"] in CFG["toolhead"]["starts"]:
-                mesh, shape = _cornerless(s, CFG["toolhead"]["starts"][s["name"]])
-                assets.append(mesh)
-                geoms.append(shape)
             elif s["name"] not in there:
                 (geoms if s["on"] == "J6" else bench).extend(arm_model._bought(s, assets))
     elif tool == 3:
@@ -206,7 +188,7 @@ def tool_xml(tool, assets):
                 a, b = s["ends"]
                 inner.append(f'<geom name="{s["name"]}" type="sphere" pos="{_v((a + b) / 2)}" size="{s["d"] / 2000:.6g}" rgba="0.8 0.1 0.12 1" mass="{s["mass"]:.6g}"/>')
             elif s["name"] == "touch probe, foot":              # with its round corners: they pass near the holder's plate
-                mesh, foot = _foot(s["name"], METAL, dims.PROBE_FOOT[1], s["mass"], dims.PROBE_FOOT[0] / 2, dims.PROBE_FOOT_CORNER)
+                mesh, foot = _foot(s["name"], METAL, dims.PROBE_FOOT[1], s["mass"], (dims.PROBE_FOOT[0] / 2,) * 2, dims.PROBE_FOOT_CORNER)
                 assets.append(mesh)
                 geoms.append(f'<body name="touch probe, foot, itself" {_at(FACE)}>{foot}</body>')
             elif s["name"].startswith("touch probe"):

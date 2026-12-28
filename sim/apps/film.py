@@ -71,7 +71,7 @@ LOOKS = (
     (("heater",), (0.36, 0.36, 0.38), "matt"),
     (("tip",), (0.75, 0.10, 0.12), "matt"),
     (("nozzle",), (0.80, 0.62, 0.25), "metal"),
-    (("hotend, its plate", "hotend, frame", "hotend, heatsink", "touch probe, its plate", "earth lug", "stylus", "base plate", "base top", "base post", "shoulder bracket",
+    (("hotend, its plate", "touch probe, its plate", "earth lug", "stylus", "base plate", "base top", "base post", "shoulder bracket",
       "upper arm", "forearm", "wrist bracket", "tool flange"), (0.80, 0.81, 0.83), "metal"),
 )
 # where the pictures are taken from: a point it looks at, distance in mm, then MuJoCo's azimuth and elevation in degrees

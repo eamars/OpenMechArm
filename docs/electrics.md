@@ -264,7 +264,7 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 | Contact block | 47 x 28 with its ears | 2 x Ø3.2, 39 apart | two M3 x 6, straight onto the flange | tool flange: 2 threads M3, and the two seats | no |
 | Pad board | Ø39.6 | none | glue | tool plate: the recess in its back | no |
 | Gripper's board | 48 x 26 | 2 x Ø3.4, 27 apart | the gripper's printed body | none | |
-| Hotend's board | 46 x 44 | 2 x Ø3.4, 38 apart | a printed holder on the cooling fan | none | |
+| Hotend's board | 46 x 44 | 2 x Ø3.4, 38 apart | a post of the printhead's printed plate | none | |
 | Light piece | 57 x 10 | 1 x Ø3.4 | the printed skin | none | |
 
 - **The lights move none of them:** none go onto the boards ([why](developments_plans/ADR-001-hardware_stack/lights.md)). With lights on it a T board would grow, and its three places with it.
@@ -302,9 +302,10 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 | | USB, watch | nothing. Its module stands 2.5 mm higher than the other, so that a common plug passes over the supply's socket | fingers |
 | Gripper's board | its one plug | nothing | fingers |
 | | USB | the tool off the arm, then the board off the gripper, 2 screws: the tool plate is 11 mm in front of the socket | fingers |
+| Hotend's board | supply, heater, motor, fans and sensor | nothing, with the tool on the arm or off it | fingers |
+| | USB | nothing | fingers |
 
 - **"Cannot be used":** the board's own parts stand in front of the socket, on the T board a capacitor 3 mm away. No common cable goes in, on the bench neither. That was meant so: the first program goes onto the module before it goes onto the board, and later ones come over CAN. On the T boards and the forearm board the module comes out of its [sockets](../Hardware/boards/t-board/README.md#the-module-in-its-sockets), and its USB socket is free in the hand: only the skin over the board comes off for it.
-- **The hotend's board** is not in the table: its tool is not drawn yet.
 
 **And the plugs that sit in no board.** The joints' own are reached once the skin over that joint is off:
 
