@@ -78,6 +78,6 @@ The shoulder joint's pocket (2) and the seat on the base joint (3): square to ea
 
 ## What else the shop should know
 
-The two M8 threads for the stops are cut from the front (1), the pocket they are measured from is cut from behind (2): so the pocket's middle is found from the front's own bore or threads, not from the vice. "Drill point allowed" in the two 9 mm holes behind them. At the magnet's hole in the stop only the burr is taken off, as 0.9 mm of metal is left on both sides (3). The foot stands on blocks that keep clear of its inner radius (3). The two M3 for the wires' saddle are cut from below (3) and are full up to the foot's upper face, where their screws go in: so the tap runs right through.
+The two M8 threads for the stops are cut from the front (1), the pocket they are measured from is cut from behind (2): its middle is found from the front's own bore or threads, not from the vice. It is finished after the sensor's hole, 1.75 mm beside it (2). "Drill point allowed" in the two 9 mm holes behind the threads. The magnet's hole stands in the middle of the stop, at least 0.8 mm of metal on both sides, only its burr taken off (3). The foot stands on blocks that keep clear of its inner radius (3). The two M3 for the wires' clamp are cut from below (3) and are full up to the foot's upper face, where their screws go in: so the tap runs right through.
 
 <sub>Written by script from the drawn part and its simulated cut. The part as drawn on 29 December 2026.</sub>

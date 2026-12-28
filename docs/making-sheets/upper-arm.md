@@ -70,6 +70,6 @@ The pad on the shoulder joint (2): parallel to the elbow joint's seat (1). Both 
 
 ## What else the shop should know
 
-The four stop faces of the two keys (2) are measured from the hole for the centring plug, and the zero pin's slot (2) points at that hole's middle. It was bored in the first clamping, so it is found again after turning over. "Drill point allowed" in the 9 mm hole in the arm's middle.
+The two keys' four stop faces (2) are measured from the hole for the centring plug, and the zero pin's slot (2) points at that hole's middle. Bored in the first clamping, it is found again after turning over. Both zero pins' holes are drilled before the walls are finished (1). "Drill point allowed" in the 9 mm hole in the arm's middle.
 
 <sub>Written by script from the drawn part and its simulated cut. The part as drawn on 29 December 2026.</sub>
