@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "openmecharm")(type "KiCad")(uri "${KIPRJMOD}/../lib/openmecharm.kicad_sym")(options "")(descr "Our own parts"))
+)

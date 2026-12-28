@@ -1,0 +1,8 @@
+# In the base's tray beside the T board, parts up. The board's origin is its lower left corner, seen from above, on its underside.
+[[place]]
+room = ["clamp board", "clamp board, pins"]
+carried = "board tray base"
+origin = [72.0, -62.0, 21.0]
+x = [1.0, 0.0, 0.0]
+z = [0.0, 0.0, 1.0]
+reaches = ["clamp board, room for its plugs, bottom, thin"]

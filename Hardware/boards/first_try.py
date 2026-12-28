@@ -29,6 +29,7 @@ PLACES = {
     "t-board": [("TP1", "1", None, "48 V", "above"), ("TP2", None, "1", "0 V", "above"), ("TP8", "1", None, "5 V, and beside it 3.3 V", "below"), ("TP9", "1", None, "", "below")],
     "gripper-board": [("U1", "L1", "L2", "1  5 V for the module", "below")],
     "forearm-board": [("TP1", "1", None, "48 V", "above"), ("TP8", "1", None, "5 V, and below it 3.3 V", "above"), ("TP9", "1", None, "", "above"), ("TP2", None, "1", "0 V", "above"), ("TP3", "1", None, "tool", "below")],
+    "clamp": [("TP1", "1", "TP2.1", "48 V", "below"), ("TP5", "1", None, "after the fuse", "above"), ("TP3", "1", None, "12 V, and below it 2.5 V", "below"), ("TP4", "1", None, "", "below")],
     "pad-board": [("P11", "1", "P3.1", "'tool present', against the return", "below")],
 }
 # the modules' pins that are measured once they are on, and whether the board itself says where the USB socket is
