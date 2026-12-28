@@ -139,6 +139,29 @@ So the lever is what a tool may take, not the converter. On the forearm a smalle
 - **The arm:** nothing is added to a bore, the converter and its board leave the forearm, and the wrist's pair stays as drawn, which passes about 270 W at 48 V for a later tool.
 - **A failed converter comes off with its tool,** and the arm is not opened.
 
+**Electronics' check of that form:** it works, and by the owner's measure electronics puts it before the supply at the base.
+
+- **The gripper's converter: true.** With the jaws' speed limit the motor needs about 11 W, without it some 43 W. So a 30 W part of 25 x 25 x 10 mm and 17 g, which by its sheet takes 18 to 75 V for good and 100 V for 1 s: 76 V passes. Electronics' reason to shut the 48 V tool line falls for this form; it was the motor's 58 V. Unknown: the motor's own capacitors, as the part starts 375 µF at most.
+- **The springs' 1.4 J cannot go back through the converter.** Closing slowly, the motor uses them up, as today; what is left needs a limiting diode on the 24 V side. There the owner's diode is right.
+- **A diode alone against the line's worst case: no.** A stop from the set limits gives back up to 14 J, from the joints' rated speed 43 J; such a diode takes one or two. The braking module burns it. Behind the switch a diode is good against short spikes.
+- **What would change on the boards:**
+
+| Board | Change |
+|---|---|
+| Forearm | the guard at 61 to 69 V, by one resistor: the tool then never sees 76 V |
+| Forearm | a new current limit, watt limit and timer: with today's values and 48 V a tool does not surely start, tried in simulation |
+| Forearm | two dividers that read the volts; a higher fuse in the emptying path, 60 V today |
+| Forearm | a second transistor, as the converter's "off" is gone |
+| Forearm | 48 V to the converter's plug by a short cable |
+| Pad | a higher fuse than its 48 V one |
+| Contact block | nothing: contacts part without power by circuit, as today |
+| Rule for tools | about 100 µF in place of 1000 µF; 220 µF did not surely start |
+
+- **The hot tool along its tube:** its supply floats, with its own fuse and a contact the stop opens, and its return is bonded once, in the box; the tool's CAN wall then holds. Lost: the forearm board can no longer take the hot tool's 24 V away, which is one of its three guards against a heater that stays on. So the control board must be able to open that contact too. Gained: in its holder the fan runs on, and the heater goes off by itself as nobody speaks to it.
+- **Worse than today:** 48 V on open contacts if the switch fails, hence the second transistor; a 24 V tool put on by mistake is destroyed, so its resistor must read as "no power"; a bought 24 V tool needs a converter in its adapter; a cable drags along the tube.
+- **Better for repair:** no converter, no 23 joints and no heat under the forearm's skin, no new wire in a bore, and a dead supply comes off with its tool or sits in the box.
+- **Not checked:** the room for the converter in the gripper, which is mechanical's.
+
 **Two further ideas of the owner (the same evening), with the master coordinator's thought, for electronics' sums:**
 
 - "Instead of implementing the back emf suppressor all the way to the PSU, can each T board implement the suppression circuit?" The braking module sits in the box on the arm's side of the stop contactor, and with it working the line stays under 57 V at the far end, so the distance costs about 3 V. The 76 V is the case in which that one module burns nothing. What removes it is a second clamp that does not depend on the first. Inside the links it would be a part that gets hot and can fail where the arm has to be opened, on a board that is full, and one stuck on would burn about 230 W without blowing the main fuse. So: a second clamp, yes; in the box or at the arm's foot, where a pulled plug is covered too; on a T board at most a small diode against fast edges.

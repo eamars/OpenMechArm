@@ -66,3 +66,28 @@ Possible, but advised against: it takes away 28 of the 32 plugs and puts 112 joi
 - **Kept open already:** the forearm board has the fuse's place, the 100 V parts and the converter's plug, which would take the pair from the box, so the base way needs three values there and the second transistor. The hotend board's plug takes a cable along the tube as it is. Nothing is taken in advance on a board. For the box, as advice to the owner: an M20 gland and two spare terminals from the start.
 
 The board's own simulation with the changed values is `tool.py` in the forearm board's folder; the values were tried, not committed.
+
+## The owner's form: each tool makes what it needs from the arm's 48 V (electronics, 2026-12-28, evening)
+
+It works, and by the owner's measure of repair it comes before the supply at the base. The converter named for the gripper is a Traco THN 30-4815WI, which limits from 45 W.
+
+- **The gripper's converter: true.** With the jaws' speed limit the motor needs about 11 W, without it some 43 W. So a 30 W part of 25 x 25 x 10 mm and 17 g, which by its sheet takes 18 to 75 V for good and 100 V for 1 s: 76 V passes. Electronics' reason to shut the 48 V tool line falls for this form; it was the motor's 58 V. Unknown: the motor's own capacitors, as the part starts 375 µF at most.
+- **The springs' 1.4 J cannot go back through the converter.** Closing slowly, the motor uses them up, as today; what is left needs a limiting diode on the 24 V side. There the owner's diode is right.
+- **A diode alone against the line's worst case: no.** A stop from the set limits gives back up to 14 J, from the joints' rated speed 43 J; such a diode takes one or two. The braking module burns it. Behind the switch a diode is good against short spikes.
+- **What would change on the boards:**
+
+| Board | Change |
+|---|---|
+| Forearm | the guard at 61 to 69 V, by one resistor: the tool then never sees 76 V |
+| Forearm | a new current limit, watt limit and timer: with today's values and 48 V a tool does not surely start, tried in simulation |
+| Forearm | two dividers that read the volts; a higher fuse in the emptying path, 60 V today |
+| Forearm | a second transistor, as the converter's "off" is gone |
+| Forearm | 48 V to the converter's plug by a short cable |
+| Pad | a higher fuse than its 48 V one |
+| Contact block | nothing: contacts part without power by circuit, as today |
+| Rule for tools | about 100 µF in place of 1000 µF; 220 µF did not surely start |
+
+- **The hot tool along its tube:** its supply floats, with its own fuse and a contact the stop opens, and its return is bonded once, in the box; the tool's CAN wall then holds. Lost: the forearm board can no longer take the hot tool's 24 V away, which is one of its three guards against a heater that stays on. So the control board must be able to open that contact too. Gained: in its holder the fan runs on, and the heater goes off by itself as nobody speaks to it.
+- **Worse than today:** 48 V on open contacts if the switch fails, hence the second transistor; a 24 V tool put on by mistake is destroyed, so its resistor must read as "no power"; a bought 24 V tool needs a converter in its adapter; a cable drags along the tube.
+- **Better for repair:** no converter, no 23 joints and no heat under the forearm's skin, no new wire in a bore, and a dead supply comes off with its tool or sits in the box.
+- **Not checked:** the room for the converter in the gripper, which is mechanical's.
