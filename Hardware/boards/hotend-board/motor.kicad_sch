@@ -3608,6 +3608,17 @@
 		)
 		(uuid "fc698fab-23e1-599c-a152-bc8a89d4e849")
 	)
+	(text "With plus and minus changed over in the cable D6 holds the\nvolts near 1. So a new cable is first tried at 1 A."
+		(exclude_from_sim no)
+		(at 17.78 146.05 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left top)
+		)
+		(uuid "003b3498-a31b-5763-a7da-07d53e131576")
+	)
 	(text "So they cannot be changed over. Each fan's fuse heals itself."
 		(exclude_from_sim no)
 		(at 16.002 169.418 0)
@@ -3709,17 +3720,6 @@
 			(justify left top)
 		)
 		(uuid "a9955d13-ff5f-51c2-a203-a9807c8ff93c")
-	)
-	(text "With plus and minus changed over in the cable D6 holds the\nvolts near 1, until the forearm board switches off."
-		(exclude_from_sim no)
-		(at 17.78 146.05 0)
-		(effects
-			(font
-				(size 1.4 1.4)
-			)
-			(justify left top)
-		)
-		(uuid "bb72cf00-ec64-54be-8aae-352ffcaed745")
 	)
 	(text "24 V to 5 V, 1 A"
 		(exclude_from_sim no)

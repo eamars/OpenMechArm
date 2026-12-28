@@ -19,7 +19,7 @@
 	(constraint clearance (min 0.3mm))
 	(condition "A.NetClass == 'Coils' && A.Type != 'Pad' && B.Type == 'Via' && B.NetClass != 'Coils' && B.NetClass != '24 V' && B.NetName != 'GND'"))
 
-# Nothing so thin that it burns before the forearm board switches off, or gets warm for good
+# Nothing so thin that it burns in a short before the supply lets go, or gets warm for good
 (rule "feeds"
 	(constraint track_width (min 0.25mm))
 	(condition "A.NetClass == '24 V' || A.NetClass == 'Coils' || A.NetClass == 'Fans' || A.NetName == '+5V' || A.NetName == '/FILAMENT_5V'"))

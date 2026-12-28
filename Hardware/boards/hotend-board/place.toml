@@ -1,6 +1,7 @@
 # Behind the extruder's motor, its outer side away from it. Its origin is the board's middle, on the side towards the motor.
 [[place]]
 room = ["hotend, power board"]
+reaches = ["hotend, power board, room for its plugs, top"]
 frame = "nozzle"
 carried = "Orbiter plate"
 origin = [2.8, 47.5, -47.0]
