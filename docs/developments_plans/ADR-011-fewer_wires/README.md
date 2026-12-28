@@ -169,6 +169,33 @@ So the lever is what a tool may take, not the converter. On the forearm a smalle
 
 **The owner on these (later that evening):** "Yes we can put the suppression circuit to the base. And without the DCDC converter we can save much more space on the arm." And of the heater on 48 V: "I think the smartorbiter 3.5 that we picked don't have a 48V solution though." So for the head that is drawn the heater straight from the 48 V is out unless its maker offers one. What is left for the hot tool: its 24 V along the tube, which works with the head and a bought board as they are, or a step-down for the heater alone inside the tool, which electronics sizes.
 
+**Electronics' sums on these, for the next revision:**
+
+**The second clamp: yes, at the arm's foot, a small circuit of ours.** By the stops of `sim/supply.py`, with nothing lost on the way and the clamp on at 56.5 V:
+
+| Stop | Comes back | The box's module alone, 10 Ω | The foot's clamp alone, the box's dead | Neither |
+|---|---|---|---|---|
+| from the set limits | 14 J, 136 W | 54 V | 56.5 V | the joints let go at 60 V |
+| from the joints' rated speed | 43 J, 409 W | the joints let go at 60 V | 56.6 V with 6.8 Ω | the joints let go at 60 V |
+
+- **What:** a comparator, a 100 V transistor, a 6.8 Ω resistor in a metal case and a slow fuse. The fuse ends a clamp that sticks on, so it needs no heat switch and no wire. Electronics prefers it to a second bought module, as the control board can try it before each start: 5 ms on, and the T board at J1 sees some 7 A.
+- **Where:** in the base, where the trunk comes in, before J1's T board, with the resistor on the base plate. The room is mechanical's word.
+- **A pulled trunk plug is a case of its own:** the box's module is cut off then and the joints let go at 60 V. With the foot's clamp the line stays at 56.5 V.
+- **With two, any one of them dead,** a stop from the set limits stays under 57 V.
+- **The 76 V was used wrongly above, by electronics and the master coordinator alike.** It is not braking energy with the module dead; then the joints let go at 60 V. By its wording it is what a joint makes by itself at its peak speed with its drive off, four to five times the set speeds. Its sum is not on record; a rough one of electronics' gives the same size. So it stays the ceiling, a second clamp does not lower it, and parts on the line stay at 100 V.
+
+**The hot tool: its 24 V along the tube; a step-down in the tool is second.** The head's maker names no 48 V heater, and its tool board's manual reckons with 24 V, so the owner is right. With a 48 V heater the direct switch would be the best way: no loss, and stuck on it gives only its own 72 W.
+
+| Way for the drawn head | Lost in the tool | Weight on it | If its switch fails shut |
+|---|---|---|---|
+| Along the tube | none | some 16 g of cable | 72 W |
+| A step-down of ours | about 3 W | 30 to 40 g with the logic's converter, by estimate | 288 W |
+| A bought isolated converter, 75 W | 7 W at full heat | 84 g with it | no output, no heat |
+
+- **A step-down of ours** takes 10 to 15 cm² by estimate, on a board of 20. Stuck, it heats four times as fast. Left then are the transistor in the minus wire at 320 °C, a fuse in the heater's branch and the forearm's switch, but the nozzle overshoots.
+- **The temperature reading** is 1.9 mV for a degree at 300 °C. A step-down wants its coil away from the sensor's plug and a zero of the sensor's own: solvable, not free.
+- **Mean Well's NID65-24,** which the owner asked about: 30 to 53 V at its input, under what the line reaches in every hard stop, and 65 W, under the heater's 72 W; not isolated, so the 288 W apply to it too. Of the bought kind with 18 to 75 V and 100 V for 1 s, the 75 W part is 58 x 37 x 13 mm and 67 g: too heavy and too warm for this tool.
+
 **When it goes in (owner, 2026-12-28):** "I want the decision to go in after the current iteration, so we don't end up with v1 and v2 in the same design. I want a clear cut of between the revision." So the arm that is drawn stays whole as it is, with the converter on the forearm and a 24 V tool line, and the forearm board lands as drawn. The form above, which the owner confirmed as the direction for the next refinement, v2, "after the current CAD, manuals, DFM stuff are updated", goes in after that as one change across boards, cables, metal, firmware and pages: no converter on the arm and no new wire in a bore; 48 V at the mount, each tool making what it needs; a second clamp at the base; the hot tool fed along its tube until a step-down in the tool is shown to fit. Until then it is studied, not drawn. **The cut,** as the master coordinator proposes it: the commit on which the whole check passes and `python behind.py` names nothing, with all shop drawings read; the owner marks it.
 
 **Recommended by the study, as one decision:**
