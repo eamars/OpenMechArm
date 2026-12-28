@@ -82,6 +82,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | `CAD/bench.py` | draws the bench from above: what stands on it, how far the arm reaches, and how large a top it takes |
 | `Hardware/boards/first_try.py` | the picture on each board's page that shows where the meter goes when the board is tried on the bench for the first time |
 | `Hardware/boards/plugs.py` | can a hand get to every plug, 48 V screw and USB socket of the boards with the arm together: what comes off first, and which tool. The table is in [`docs/electrics.md`](docs/electrics.md) |
+| `Hardware/boards/drawing/draw.py` | draws the circuits of our nine boards from their scripts, and says whether each is still the circuit that the board has. `BOARD write` puts one into the board's folder, `BOARD list` names its parts and nets |
 | `Firmware/pins.py` | does each processor on our boards have the pins its firmware needs: the right pin of the chip, led to the right part and plug, at the right level before any program runs. `list` shows them all |
 | `sim/bus_check.py` | the control board's firmware on simulated EYOU joints: does the arm keep its rules when a joint, a wire, the computer or the board itself fails |
 | `sim/watch_check.py` | the second processor beside the control board's: does it stop an arm whose control board is alive but wrong, find a broken gate or something earthed on the computer, and leave a good arm alone |
