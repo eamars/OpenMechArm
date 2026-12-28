@@ -35,7 +35,7 @@ One a machine, in the tray at the arm's foot, beside the [T board](../t-board/RE
 | Reference | 2.5 V, 0.5 % (LM4040C25) | new; nothing on the other boards gives 2.5 V |
 | Divider | 100 kΩ and 110 kΩ over 10 kΩ, 0.1 %; 2.2 nF | sets 56.5 V |
 | Back from the comparator's output | 4.7 kΩ and 619 kΩ | the 2 V between on and off |
-| Its own 12 V | four of 4.7 kΩ, two and two; Zener diode 12 V; 100 nF, **not more** | with more, the trial would pass on what is stored and miss a dead supply |
+| Its own 12 V | four of 4.7 kΩ, two and two; two Zener diodes 12 V side by side; 100 nF, **not more** | with one Zener alone, its breaking open could pass the trial, and the clamp would come on only at 62.5 V. With more than 100 nF the trial would pass on what is stored and miss a dead supply |
 | Driver | PNP transistor, 22 kΩ before it, 10 kΩ from its base up, 10 kΩ from the output up; 100 Ω to the gate, 10 kΩ from it down | without its 12 V the clamp is off |
 | Trial | 10 kΩ out, size 1206; back by 47 kΩ, 75 V, and 47 nF, 100 V, with 499 kΩ, 75 V, down | a wire on zero or on 48 V harms nothing, for good |
 
@@ -45,13 +45,13 @@ What it guards is the resistor. If the clamp sticks on, 6.4 to 7.6 A flow, and t
 
 | Fuse | A stop from rated speed on this clamp alone, 6.4 A²s | Stuck on |
 |---|---|---|
-| **3 A, blade, 58 V direct** | 68 % of what melts it | open within 3.8 s at worst: 1.1 kJ, and the resistor stands that power for 4.2 s |
+| **3 A, blade, 58 V direct** | 68 % of what melts it, or 87 % by the shortest times its sheet gives | open within 3.8 s at worst: 1.1 kJ, and the resistor stands that power for 4.2 s |
 | 2 A, blade | melts | |
 | 5 A, blade | 26 % | 7 A are 140 % of it: up to minutes |
 | 2.5 A, quick, 5 x 20 mm | 68 % | within some 2 s, but its sheet names no direct voltage |
 | 2 A, slow, 5 x 20 mm | 43 % | some 13 s: the resistor burns |
 
-- **A stop at 68 % is rare:** it takes a dead module in the box or an unplugged trunk. In normal work it is some 5 %. A fuse that got tired shows at the next trial.
+- **Such a stop is rare:** it takes a dead module in the box or an unplugged trunk. In normal work it is some 5 %. A fuse that got tired shows at the next trial.
 - **The margin at "stuck on" is small, and both sides of it are the sheets' worst.** It is read between two points of each sheet.
 - Sheets: [fuse](https://static.chipdip.ru/lib/602/DOC012602646.pdf), [resistor](https://www.vishay.com/docs/50013/rh.pdf), [the quick one](https://www.enika.cz/data/files/produkty/komponenty/jisteni/217.pdf).
 
@@ -59,19 +59,19 @@ What it guards is the resistor. If the clamp sticks on, 6.4 to 7.6 A flow, and t
 
 `python Hardware/boards/clamp/clamp.py` runs the circuit through the stops of `sim/supply.py`, with parts at the bad ends of their tolerances:
 
-- **Stops from the set limits and from rated speed,** on this clamp alone, trunk in and out: 57.2 V at most.
+- **Stops from the set limits and from rated speed,** on this clamp alone, trunk in and out: 57.3 V at most.
 - **48 V coming in within 1 µs, 1 ms and 30 ms:** it does not switch on.
-- **Each part open, then shorted, each of the trial's wires on zero and on 48 V, 48 ways:** 13 still hold, 27 are found by the trial, 8 are stuck on, so the T board sees them and the fuse opens. None stays unnoticed.
+- **Each part open, then shorted, each of the trial's wires on zero and on 48 V, 58 ways:** 15 still hold, 35 are found by the trial, 8 are stuck on, so the T board sees them and the fuse opens. None stays unnoticed.
 
 **Not covered:** two faults at once, a value that drifts by more than its tolerance, and a stop from the joints' peak speed. That one brings 110 J, which the box's module does not hold alone either; there the joints let go at 60 V.
 
 ## How it is built
 
-- **45 x 40 mm, two layers,** all parts on top, two M3 into the printed tray, in the middle of its short sides. The whole lower side is zero.
+- **45 x 40 mm, two layers,** all parts on top, two M3 into the printed tray, in the middle of its short sides. The lower side is zero, but for a few thin tracks. One of them has 48 V from before the fuse, and it lies between the holes and the transistor: nothing of metal may touch the board from below.
 - **The 8 A stay on short, wide copper on top:** in, fuse, resistor's wire, transistor. The way back goes down through 15 holes beside the transistor.
-- **0.5 mm from everything at 48 V to everything else,** pads, tracks and areas; the board check tries it.
+- **0.5 mm from the line's own 48 V to everything else,** pads, tracks and areas; the board check tries it. A trial wire that touches 48 V somewhere brings them nearer to others, but behind 10 kΩ or 47 kΩ and under solder mask.
 - **By hand come only the four wires and the fuse.** The transistor's back is soldered down like any other part; it needs no more cooling, as it works for tenths of a second.
-- **Highest is the fuse,** within the 16 mm kept above the board. Below it only the wires' ends come out, cut to 2 mm.
+- **Highest is the fuse,** some 16.2 mm over the board by the sheets of holder and fuse; the board's STEP file has only the holder. It wants 25 mm free above the board to be pulled by hand. Below, the wires' ends come out, cut to 2 mm, and the pins of the fuse's holder. All of them may have 48 V.
 
 ## First try, on the bench
 
@@ -82,7 +82,7 @@ The resistor is soldered on and lies on metal or on a tile, the fuse is in, noth
 | | Do | Has to show |
 |---|---|---|
 | 1 | No power. The beeper from "0 V" to "48 V", to "12 V" and to "2.5 V"; then from "48 V" to "after the fuse" | no beep that stays; at the fuse it beeps |
-| 2 | 30 V, limit 0.1 A | 0.01 A at most. "48 V" and "after the fuse" have 30 V, "12 V" 11.4 to 12.6, "2.5 V" 2.48 to 2.52 |
+| 2 | 30 V, limit 0.1 A | 0.01 A at most. "48 V" and "after the fuse" have 30 V, "12 V" 11.2 to 12.6, "2.5 V" 2.48 to 2.52 |
 
 **Off at once** when the supply sits at its limit: the transistor is on or dead, or plus and minus are changed over.
 
