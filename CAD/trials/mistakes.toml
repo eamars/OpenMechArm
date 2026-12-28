@@ -1267,3 +1267,20 @@ after = 'name = "forearm"'
 old = 'letter = "Y"'
 new = 'letter = "B"'
 says = "forearm: B stands for two things"
+
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "words on a shop drawing that run over its border"
+file = "CAD/drawings.toml"
+after = 'name = "lock ring"'
+old = 'at = [176, 178], text = "The slots'
+new = 'at = [50, 176], text = "The slots'
+says = "runs over the sheet's border"
+
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "a longer screw than the thread on a post's drawing is deep"
+file = "CAD/screws.py"
+old = '("posts to base plate", "M8", 25,'
+new = '("posts to base plate", "M8", 28,'
+says = "base post 1: older than the part"
