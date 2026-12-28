@@ -19,8 +19,9 @@
 8. **The printheads:** "For the hotend, prioritize on the smart orbiter v3.5 as direct extruder example, and rapido for the bowden setup. And your tool should support both."
 9. **The lights:** "I'm ok with your proposal for the LED." That is one stiff board a side, with the skin that is drawn again.
 10. **An easier zero:** "based on your previous zeroing research, I'd prefer a easier zero process in case the motor moves while powering down. Perhaps IMU based absolute reference to the gravity? Or hall effect sensor or even mechanical switch?"
+11. **The zero in two steps:** "I think you may overlooked your zeroing. The zeroing is good to take the probe. Then you should use the probe to perform fine zeroing do you?"
 
-**On 10, from the record, and what the master coordinator recommends (the owner has not answered yet):**
+**On 10, from the record, and what the master coordinator recommended; the owner answered with 11:**
 
 - **The case the owner names is a gap in v1, and it needs no sensor.** A joint's sensor on its output is absolute and needs no battery (`docs/joints.md`), so a joint that was turned without power still knows its angle. Yet v1 asks for that joint's pin, because the control board infers "this zero is still ours" from where the joint woke, and cannot tell a joint that was only turned from one that was exchanged or set anew (`docs/zeroing.md`, "What the arm remembers"). The maker's list of objects has a serial number (0x1018:04, 0x2082) and a stored position offset (0x2248, kept without power); neither is read by us today. Reading both at each start and holding them against what was kept with the pin proves the same joint and the same zero by data, wherever the joint woke. Whether the zero we take lands in 0x2248 is not said in the papers: a bench reads it, and software says what stands in until then.
 - **Gravity by the boards' motion sensors** stays what it is in v2, a check: about 1° against a remembered reading, at shoulder and elbow only, never at J1, whose axis stands upright, and the wrist has no board. A zero wants 0.2°.
@@ -28,6 +29,14 @@
 - **A switch or a stop** is good to about 1°, wears, and J4 and J6 have no stop: not taken.
 - **The pins** stay for the wrist, and for the day a mark is learnt. With the skin drawn again their holes can be reached without taking a piece off; today J1 to J4 need one off first.
 - **Taken back:** this page first named ADR-012's fixed touch post as the recommendation. It leans on the measuring study the owner parked, and it does not answer the case they named. The control board's free input and the base plate's spare threads stay free for it.
+
+**On 11: the zero in two steps, taken into v2.**
+
+- **Today the probe only looks.** Once it is on, it touches a few faces of the base plate whose place is known and says whether something is off by a millimetre (`docs/zeroing.md`); the pins then set it right. It corrects no zero. The sum that would was left with the measuring study the owner parked.
+- **The first step has to be good only to take the probe:** 1 mm at its holder, whose mouths catch 1.75 mm. That is 0.28° at J1, 0.26° at J2, 0.17° at J3, 0.63° at J5, and 1.3° or more at J4 (ADR-012). The pins and a hall mark meet that. Gravity's 1° and a switch's 1° do not: 4 to 6 mm at the holder from shoulder or elbow.
+- **The second step is the probe's:** touches on faces of the base plate, and a fit of six numbers, one for each joint. That is far less than the parked study, which fits the whole arm's shape from about 200 touches on a ball plate and stays parked.
+- **So the hall marks at J1, J2 and J3 have one job:** they bring the arm to the probe without a person. The camera's look is a guard beside them, and nothing the zero rests on; the fetch has to be safe without it. On that ground the marks go into the wiring proposal as the recommended way, and the owner reads their price and places there before anything is drawn.
+- **Software's to say:** which faces and how many touches; touches kept out of the fit that bear it out; how far off the first step may be for the fit to find its way; and J6, which a tip on its own axis cannot see.
 
 ## What follows from them
 
