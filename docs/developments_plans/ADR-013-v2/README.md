@@ -115,6 +115,8 @@ Set by the master coordinator, by what is needed first and what wastes the least
 - **While v2 is built, main may fail checks that hold two areas against each other.** Each area keeps its own checks passing, and writes into `docs/todo.md` which check it turns red and which piece turns it green again.
 - **A printed carrier bridges a board whose layout asks for another outline than piece 1 fixed;** the metal's spare threads are there for that, so the metal does not wait for the copper.
 - **What a bench has to show** stays in [`wiring.md`](wiring.md), part 8; nothing here waits for it.
+- **Core first (owner, 2026-12-29).** The core of what is left: the forearm's board turned, the wire list and the cables; the programs that follow the new boards; the skin with its holds and lights, and the cameras; the order of assembly, manual and parts list made once; the film. All else is polish, listed in [`docs/todo.md`](../../todo.md) and begun only once released: among it the power box's stop tried in the simulator, the finds of the box's reading ([`research/reader-power-box.md`](research/reader-power-box.md)) beyond one untrue sentence, the brake a person opens, further planted mistakes, more margin in the heat. No reader and no other helper while the allowance is short.
+- **Not designed to tolerate failure (owner, 2026-12-29).** A way of failing is weighed by how bad, how likely and how visible it is, and most get no guard; `AGENTS.md`, "The stage". On that word the stop at 60 °C for a dead fan was taken back the hour it was decided, and the box's reading was sorted: mended is what is wrong while everything works.
 
 ## The cameras' reference
 
