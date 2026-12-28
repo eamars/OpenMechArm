@@ -1,7 +1,7 @@
 # ADR-010: what follows from a design, and how it follows by itself
 
-**Status:** decided (master coordinator, 2026-12-28): our own records, pictures with 256 colours, and each area makes its own things again. Whether git prints what is behind before a push is asked of the owner. Built: steps 1 to 4 below, and tried on three real changes. Step 5 is left out, for the reason given there.
-**Closed when** a part names all that follows from it, one command brings what can follow, and a change planted in one part is found in each kind of made thing.
+**Status:** closed, 2026-12-28. Decided by the master coordinator: our own records, pictures with 256 colours, and each area makes its own things again. Before a push the master coordinator runs `python behind.py` with the whole check; git prints nothing by itself. Built and tried on three real changes: steps 1 to 4 below. Step 5 is left out, for the reason given there.
+**What closed it:** a part names all that follows from it, one command brings what can follow, and a change planted in one part is found in each kind of made thing.
 
 **What started it (owner, 2026-12-28):** "when one design is changed, I want agents to be able to track its downstream items, update the artifacts automatically if possible."
 
