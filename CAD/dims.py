@@ -161,7 +161,7 @@ HOLDER_MOUTH = (-32.5, 36.0, -66.0)     # from and to along x, and how far back 
 HOLDER_MOUTH_CORNER = 8.0
 HOLDER_PLUG = (40.0, -28.0)                # behind the tool's lobe the mouth is wider on this side, so far out and from here back: as J6 presses the ring shut, the plug
                             # of the gripper's motor swings to 34.7 out here, and a holder 1 mm off and the wrist's way sideways take 3 more (sim/change_check.py)
-HOLDER_BALL = (-36.5, -17.5, 7.0, 4.0)     # a notch in the floor on the other side, so far out, from and to along y, its corners' radius: one of the mount's balls passes there as J6 turns, and
+HOLDER_BALL = (-37.0, -18.0, 7.5, 5.5)     # a notch in the floor on the other side, so far out, from and to along y, its corners' radius, for the 10 mm mill: one of the mount's balls passes there as J6 turns, and
                             # stands 0.15 out of the tool plate's front, up to 0.4 with the tolerances. No wider mouth instead: two lobes rest on the last millimetre of floor beside the notch, and without
                             # them a tool with its weight towards the arm would tip into the mouth (sim/shapes_check.py)
 HOLDER_FLOOR, HOLDER_WALL = 4.0, 4.0    # thickness under the tool plate; and the recess is so deep: a tool slides in 1.5 over its edge (sim/apps/tool_change.toml)

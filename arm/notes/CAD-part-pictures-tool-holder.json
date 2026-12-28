@@ -1,7 +1,7 @@
 {
  "run": "CAD/part_pictures.py tool-holder",
  "wrote": {
-  "docs/pictures/tool-holder.png": "abf27c3d1363"
+  "docs/pictures/tool-holder.png": "223bba7896ea"
  },
  "read": {
   "CAD/base/base-plate.step": "8857dfdc014e",
@@ -29,8 +29,8 @@
   "CAD/carriers/wire-saddle-shoulder.step": "b79269e98d79",
   "CAD/carriers/wire-strap-shoulder.step": "b481cee0c9ae",
   "CAD/carriers/wire-strap-wrist.step": "ec6a32dd19eb",
-  "CAD/dims.py": "aa404e722ac3",
-  "CAD/fasteners.py": "899e40cc494c",
+  "CAD/dims.py": "fe3e14294a6d",
+  "CAD/fasteners.py": "2086a588a3f2",
   "CAD/fea.py": "ac5ccd297c40",
   "CAD/fit.py": "b64caa1a6b8c",
   "CAD/forearm/forearm-end-wall.step": "91227e326e7e",
@@ -44,7 +44,7 @@
   "CAD/probe/probe-foot.step": "5114c7db4f24",
   "CAD/rack/bench-strip.step": "b3e9f374f4e6",
   "CAD/rack/holder-foot.step": "11a11fea34ba",
-  "CAD/rack/holder-plate.step": "cfdfb4b50fb1",
+  "CAD/rack/holder-plate.step": "6540a7c60a8a",
   "CAD/rack/holder-post.step": "bca7e0ca422a",
   "CAD/rack/probe-post.step": "06f4e1f346d7",
   "CAD/rack/thick-centring-plug.step": "938ba931379a",
@@ -78,7 +78,7 @@
   "CAD/skin/wrist-1-cap.step": "c8c549412388",
   "CAD/skin/wrist-1-seam.step": "ba4504eabed2",
   "CAD/skin/wrist-2-shell.step": "8f8ed568fc89",
-  "CAD/solids.py": "d547901e778f",
+  "CAD/solids.py": "676f658d849c",
   "CAD/stamp.py": "6992aef449d9",
   "CAD/tool_mount.py": "d6965d2b96c2",
   "CAD/travel.py": "344b9d373a7d",
@@ -104,8 +104,8 @@
   "Hardware/boards/pad-board/pad-board.step": "c15709603cda",
   "Hardware/boards/pad-board/place.toml": "67f1967b955a",
   "Hardware/boards/t-board/place.toml": "12dde9e9407e",
-  "Hardware/boards/t-board/t-board.step": "ce105a02a0ae",
-  "Hardware/cables/open.json": "696faf63e7c2",
+  "Hardware/boards/t-board/t-board.step": "4166d57595f2",
+  "Hardware/cables/open.json": "87e372cec428",
   "Hardware/vendor/models/PHU-14H-70-XX-XX-E&C-A04-20260203.STEP": "97b39b2c0d7e",
   "Hardware/vendor/models/PHU-17H-80-XX-XX-E&C-A04-20260227.STEP": "dc1a67f1c99c",
   "Hardware/vendor/models/PHU-20H-90-XX-XX-E&C-A04-20260203.stp": "f680e6d6307e",
