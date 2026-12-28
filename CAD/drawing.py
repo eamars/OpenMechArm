@@ -235,7 +235,9 @@ def listed(part, views):
                 continue                            # `near`: the view lists only the holes so far round its own middle, and those before any other view
             pieces = sorted((v.flat(h["at"])[2] - h["height"] / 2, v.flat(h["at"])[2] + h["height"] / 2, h["d"]) for h in one)
             p = one[0]["at"] + axis * ((v.flat(one[0]["at"])[2] * -(axis @ v.away)) + (axis @ v.away) * (pieces[0][0] - .1))
-            fits.append((not probe.free(p, -v.away), "near" not in v.spec, pieces[0][2] < pieces[-1][2], v, pieces))
+            u = np.roll(axis, 1)                # into all of its width: through a slot in its floor only its middle is seen
+            seen = all(probe.free(p + .45 * pieces[0][2] * (math.cos(t) * u + math.sin(t) * np.cross(axis, u)), -v.away) for t in np.radians(range(0, 360, 45)))
+            fits.append((not seen, "near" not in v.spec, pieces[0][2] < pieces[-1][2], v, pieces))
         if not fits:
             part.stop(f"no view looks into the hole Ø{one[0]['d']} at {one[0]['at'].round(1)}")
         v, pieces = min(fits, key=lambda q: q[:3])[3:]
@@ -245,7 +247,7 @@ def listed(part, views):
     out, by = [], {v.key: v for v in views}
     for (key, pieces, closed), spots in groups.items():
         v = spots[0][0]
-        rule = next((r for r in rules if r.get("view", key) == key and is_(r["d"], min(p[2] for p in pieces)) and all(is_(r[k], q) for k, q in (("deep", pieces[-1][1] - pieces[0][0]), ("wide", max(p[2] for p in pieces))) if k in r)
+        rule = next((r for r in rules if r.get("view", key) == key and is_(r["d"], min(p[2] for p in pieces)) and all(is_(r[k], q) for k, q in (("deep", pieces[-1][1] - pieces[0][0]), ("wide", max(p[2] for p in pieces)), ("starts", pieces[0][0])) if k in r)
                      and ("from_x" not in r or min(s[1][0] for s in spots) > r["from_x"])), {})
         out.append(dict(view=v, pieces=pieces, closed=closed, rule=rule, spots=[s[1] for s in spots]))
     for rule in part.job.get("spot", []):                       # not holes, but places all the same: the ends of slots, studs
@@ -271,6 +273,8 @@ def listed(part, views):
         mouth = lambda f: is_(f["high"], g["pieces"][0][0]) or is_(f["low"], g["pieces"][-1][1])           # a bevel at one of its two ends, which its words name. Any other needs a word of its own
         own = lambda f: f["kind"] in ("round", "cone") and any(np.linalg.norm(f["at"] - p) < HIT for p in g["spots"]) and (mouth(f) if f["kind"] == "cone" else any(is_(2 * f["r"], q[2]) for q in g["pieces"]))
         v.take(f"hole {letter}", lambda f: own(f) or f["kind"] == "floor" and near(f) and any(g["pieces"][0][0] - HIT <= f["deep"] <= q[1] + HIT for q in g["pieces"]))
+        end, at = g["pieces"][-1][1], g["spots"][0]
+        g["left"] = min((f["deep"] - end for f in v.faces if f["kind"] == "floor" and f["deep"] > end + HIT and (f["box"][0] - HIT < at).all() and (at < f["box"][1] + HIT).all()), default=0.0)       # the metal that stays behind it
         g["says"] = says(g, [f for f in v.faces if f["kind"] == "cone" and own(f)])
     if len(out) > len(LETTERS):
         part.stop("more kinds of holes than letters")
@@ -304,7 +308,8 @@ def says(g, cones):
     if "says" in g["rule"]:
         if cones and "{end}" not in g["rule"]["says"]:
             raise SystemExit(f"CAD/drawings.toml: hole {g['mark']} has a bevel at its mouth that its words leave out")
-        return g["rule"]["says"].format(deep=deep, first=number(first, 1), d=number(small["d"]), end=number(min((c["end"] for c in cones), default=0), 1))
+        return g["rule"]["says"].format(deep=deep, first=number(first, 1), d=number(small["d"]), end=number(min((c["end"] for c in cones), default=0), 1), last=number(small["end"] - small["top"], 1),
+                                        wide=number(p[0]["d"]), left=f"{g['left']:.1f}", ask=g["rule"].get("ask", ""))
     if thread:
         core = f"core Ø{number(small['d'])}"
         out = f"{thread} {g['rule'].get('through', 'through')}, {core}" if not g["closed"] else f"{thread}, thread at least {number(max(small['end'] - PLAIN * float(thread[1:]), g['tip']) - first, 1)} deep, {core} {deep} deep"
@@ -323,6 +328,34 @@ def says(g, cones):
 
 
 # ------------------------------------------------------------------ what the sheet says
+
+def with_letters(part, groups):
+    """A row's letter follows from the holes the part has, so words name a row by its `key`: <key> becomes the letter it has now. A letter typed by hand is stopped."""
+    marks = {}
+    for g in groups:
+        if "key" in g["rule"]:
+            marks.setdefault(g["rule"]["key"], []).append(g["mark"])
+    letters = "".join(g["mark"] for g in groups)
+    typed = re.compile(rf"(?<![\w{{.<])(?!J[1-6]\b|H[78]\b|M\d|R[\d{{ ])[{letters or '-'}]\d?(?![\w}}°])")
+
+    def put(text):
+        if by_hand := typed.search(text):
+            part.stop(f"\"{by_hand[0]}\" in \"{text[:60]}\" is a row's letter typed by hand. Give the row a `key` and write <key>")
+        if lost := [k for k in re.findall(r"<(\w+)>", text) if k not in marks]:
+            part.stop(f"no row has the key {lost[0]}, which \"{text[:60]}\" names")
+        return re.sub(r"<(\w+)>", lambda m: " and ".join(marks[m[1]]), text)
+    job = part.job
+    for k in ("from", "edges", "surface", "waits"):
+        if k in job:
+            job[k] = put(job[k])
+    job["notes"] = [put(n) for n in job.get("notes", [])]
+    for w in job.get("word", []) + job.get("view", []) + job.get("cut", []) + job.get("datum", []):
+        for k in ("text", "title", "is"):
+            if k in w:
+                w[k] = put(w[k])
+    for g in groups:
+        g["says"] = put(g["says"])
+
 
 def jobs():
     return tomllib.loads((solids.REPO / "CAD" / "drawings.toml").read_text(encoding="utf-8"))
@@ -764,6 +797,7 @@ def draw(name):
     for v in views:
         v.others, v.first = [o for o in views if o is not v], v is views[0]
     groups = listed(part, views)
+    with_letters(part, groups)
     for g in groups:
         if "ask" in g["rule"]:
             tolerance(part, g["rule"])
