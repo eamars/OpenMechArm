@@ -2,7 +2,7 @@
 
 **Status:** open. Studied on 2026-12-28 by four independent researchers, who changed nothing. The master coordinator read each report in full and ran its sums again; electronics, who drew the boards, gave its opinion. Nothing in the design is changed by this page.
 
-**What closes it:** the owner's yes or no to the two lines under "The owner's to choose", and a look at the lines decided for them. What is taken becomes a line in [`docs/todo.md`](../../todo.md). What only a joint on the bench can answer stands on the bench list there, each with the choice it decides, so this page does not stay open for the bench.
+**What closes it:** the owner's yes or no to the three lines under "The owner's to choose", and a look at the lines decided for them. What is taken becomes a line in [`docs/todo.md`](../../todo.md). What only a joint on the bench can answer stands on the bench list there, each with the choice it decides, so this page does not stay open for the bench.
 
 **What started it (owner, 2026-12-26):** "consider the removal of some excessive wiring after the current iteration, and considered as optimization only, including but not limited to 1. Remove the hard wired safety line and rely on software control and watchdog timers. 2. Replace/reduce the number of CANs with high speed CANBUS. This is a research only topic". The reason, after reading the assembly manual: "More wire also means more chance of poor contact, and more place to fail." A third thing for it: "I also noticed a 300W DCDC converter. I think we may be able to reduce by half, to 150-200W." And on 2026-12-28, a fourth: "the overall PCB optimization researches".
 
@@ -11,7 +11,7 @@
 - **The three things asked about are not where the wires come from.** The lights and the cameras bring the most, 64 and 52 of the arm's 316 wires. The safety line brings 24, the CAN lines 23.
 - **The safety line can leave the arm, but not for software.** Watchdogs already do all that a watchdog can do here, and the line never did their work. It is a third way to stop on the button. That stays hardware and moves into the power box, as a second stop contactor. A joint on the bench has to bear this out first.
 - **The CAN lines stay as they are.** Classic CAN is at its top speed. One faster line saves 4 of 25 wires at J1 and none in the wrist, needs a new part on every board, and puts our boards on the joints' only line.
-- **The converter stays at 300 W.** The 150, 200 and 300 W parts are the same box of the same weight. Half the rating saves about 1.4 W and some 50 dollars, and no wire, fuse or contact.
+- **The converter is open again, on the owner's word:** nothing needs 300 W. The worst that can really happen is 143 W. But the 150, 200 and 300 W parts of its family are the same box of the same weight, so a smaller rating alone saves about 1.4 W and some 50 dollars. The real saving lies in where the 24 V is made. So how much a tool may take, where its 24 V is made and which part makes it are decided as one, after a wider study.
 - **The boards as a set:** a panel for the T boards is noted for the day they are ordered. A house list of small parts is worth little: one kind in ten could go, so it is used only where a board is opened anyway. For the lights, the largest block of all, the advice is to leave them as drawn and to halve their boards and cables when the skin is next drawn.
 
 ## Where the wires come from
@@ -92,7 +92,9 @@ The commercial arms the study read about pass 4 to 6 wires through a joint. They
 | Loss when idle | 2.4 W | 2.9 W | 3.8 W |
 | Its own current limit | 7.2 to 9.1 A | 9.1 to 12.5 A | 15.0 to 17.5 A |
 
-**Decided: keep the 300 W part.** It is margin and not waste, as it costs no room, weight, wire or fuse. A smaller one puts the converter's own limit below the forearm board's switch, which lets go at 9.6 to 12.4 A, so the switch would no longer be sure to act first. At 150 W the Rapido alone takes 95 %.
+**What the study advised: keep the 300 W part.** It called it margin and not waste, as it costs no room, weight, wire or fuse. A smaller one puts the converter's own limit below the forearm board's switch, which lets go at 9.6 to 12.4 A, so the switch would no longer be sure to act first. At 150 W the Rapido alone takes 95 %.
+
+**Open again (owner, 2026-12-28):** "One of the biggest push back is nothing will need 300W. It was sized for previous print head." The owner wants the tool's supply sized properly, and this study joined with a wider one on where the tool's 24 V is made, "so we can make single decision onwards". The wider one compares today's way with a 24 V supply of its own at the base, which is the owner's proposal, with a converter in each tool, with one at the flange, and with the hot tool fed from outside the arm along its tube; and it asks whether the arm's boards should then live on 24 V. The one decision has three parts that hang together: how much a tool may take, where its 24 V is made, and which part makes it. This part of the page is written anew when that study is in.
 
 **The one real saving is a smaller box:** a 150 W quarter-brick saves 46 g, 40 % of the footprint and 3.5 W when idle. It needs other holes in the forearm, so it belongs to the day the forearm is drawn again.
 
@@ -111,7 +113,7 @@ Nine board designs, 26 boards on the first arm, about 900 placed parts and 7 pro
 | The lights as one flexible strip a link | 16 boards, 16 cables and 32 glued plugs become 4 parts and 4 plugs | no: a link's four pieces look four ways on purpose, as the marks by which the cameras find the link, and a strip neither twists nor lies at a known place. With the next skin, the two pieces of one side as one stiff board: 8 boards and 8 cables | the owner's |
 | The air sensors at base and shoulder, which steer the fans, replaced by the board's own thermometer | 2 sensors, 4 wires | no: that thermometer may be 15 °C off. The base's can go at any time, as no fan is there and the board need not change: a sensor and two wires fewer | the shoulder's is kept; the base's goes when this record is closed |
 | The metal's sensors on the base top and the shoulder bracket dropped | 2 sensors, 4 wires | not its to say | kept: they are the one measurement that can bear out the heat sum there |
-| The converter's small board folded into the forearm board | a design, 7 soldered wires, the 6-pin power plug | only with a smaller converter | not taken, as the converter stays |
+| The converter's small board folded into the forearm board | a design, 7 soldered wires, the 6-pin power plug | only with a smaller converter | open with the converter, see part 3 |
 | No T board at the base | a board, a module, 6 lugs | no: the base's lights would hang on the control side beside the 48 V, the crossing that is to be isolated | not taken |
 | The two shoulder cameras behind one hub on the yoke | 4 of the 25 wires through J1 | no: J1's bore is 32 % full, and one dead hub takes both cameras | not taken |
 | No plug pairs behind the base | 3 plug pairs, 24 crimps | the hour's test at J1 decides, run with them and without | the bench decides |
@@ -122,8 +124,9 @@ Nine board designs, 26 boards on the first arm, about 900 placed parts and 7 pro
 
 1. **The safety line: out of the arm, with a second stop contactor in the power box, if the bench bears it out.** Recommended. The other way is to keep the line whatever the bench says, for four thin wires and their crimps. The power box is the owner's own, so the contactor is theirs to take.
 2. **The lights: four pieces a link as drawn, and one stiff board a side when the skin is next drawn.** Recommended, as electronics proposes: 8 boards and 8 cables then, in place of 16 and 16. The lights are the largest block of boards, cables and plugs on the arm, so this is where the owner's reason weighs most. The other ways are a flexible strip a link, which electronics advises against, or fewer lights a link, which gives up marks the cameras are to find.
+3. **The tool's power: how much a tool may take, where its 24 V is made, and which part makes it.** One decision, taken when the wider study is in and the uses are clearer. Nothing is recommended yet, and the arm goes on as drawn.
 
-**Decided for the owner, for their review:** the CAN lines stay; the converter stays; the T board at the base stays; no hub on the yoke; the panel is a note for the day the T boards are ordered, and the house list is used only where a board is opened anyway; the air sensor at the base goes, with its two wires. Nothing but that sensor changes a wire of the arm, and nothing is changed before the owner has spoken.
+**Decided for the owner, for their review:** the CAN lines stay; the T board at the base stays; no hub on the yoke; the panel is a note for the day the T boards are ordered, and the house list is used only where a board is opened anyway; the air sensor at the base goes, with its two wires. Nothing but that sensor changes a wire of the arm, and nothing is changed before the owner has spoken.
 
 ## What only the bench tells
 
