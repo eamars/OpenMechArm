@@ -581,7 +581,7 @@ size = [{ on = "O", along = "x", of = [-32.5, 32.5], at = -27.5, off = -15 },
         { on = "S", along = "deep", of = [75.5, 84.5], at = -27.5, off = -8 },
         { on = "S", along = "x", of = [62.9, 66.9], at = 0.0, off = 6 },
         { on = "S", along = "x", of = [62.9, 71.9], at = 0.0, off = 13 },
-        { on = "S", along = "deep", of = [2.5, 72.5], at = 62.9, off = -9, text = "Ø{}", ask = "H7", row = "Fit of each pocket and rim that centres a joint", free = true },
+        { on = "S", along = "deep", of = [2.5, 72.5], at = 62.9, off = -9, text = "Ø{}", ask = "H9", row = "Fit of each pocket and rim that centres a joint", free = true },
         { on = "S", along = "x", of = [-5.5, 5.5], at = 84.5, off = -9, text = "Ø{}", ask = "H8", row = "The hole the centring plug sits in" }]
 word = [{ on = "O", tip = [28.3, -22.25], at = [130, 139], text = "2 corners R{r} about A", of = { rounds = 72.0 } },
         { on = "V", tip = [26.52, 26.52], at = [310, 32], text = "R{r} outside, Ø{d1} right\nthrough, both about Y", of = { rounds = [75.0, 52.0, 70.0] } },
