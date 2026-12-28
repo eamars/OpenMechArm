@@ -64,7 +64,7 @@ The circuit is in [`electrics.md`](electrics.md). `python sim/stop.py` breaks ea
 | **The mains goes** | the arm drops | a UPS in front of the supply (owner, 2026-12-23): line-interactive, true sine, 12 ms at most, 1350 VA, a USB port. The supply bridges that gap by itself |
 | **The supply gets too hot** | the 48 V goes, and comes back by itself when it has cooled | the controller hears it from the diode module, and waits for a person |
 | **The joints pull more than the supply gives** | the line falls in milliseconds | all six torque and speed limits together stay under what the supply gives. When one is raised in `arm/arm.toml`, that sum is done again |
-| **The supply dies, a fuse blows, a wire breaks** | one drop, no joint lost | accepted |
+| **The supply dies, a fuse blows, a wire breaks** | one drop, no joint lost | accepted, in a tool change too (owner, 2026-12-28) |
 
 - **On the UPS as well:** the 24 V supply of the safety line, and the computer. **Not on it:** a hot plate, lights, screens.
 - **Pulling the wall plug no longer makes the arm dead.** The main switch behind the UPS does.

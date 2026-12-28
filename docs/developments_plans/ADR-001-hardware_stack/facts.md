@@ -30,6 +30,14 @@ Read on 2026-12-25 from the pages named. For whoever draws the boards. **Sum** =
 
 Sources: [RP2350-Zero](https://www.waveshare.com/wiki/RP2350-Zero), [its circuit](https://files.waveshare.com/wiki/RP2350-Zero/RP2350_Zero.pdf), [S3-Zero](https://docs.waveshare.com/ESP32-S3-Zero), [C6-Zero](https://docs.waveshare.com/ESP32-C6-Zero), [RP2350 datasheet](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf), appendix D.
 
+### In a socket, or the bare chip (read on 2026-12-28)
+
+- **Low socket strips, 2.54 mm:** [Samtec SL](https://suddendocs.samtec.com/catalog_english/sl.pdf): down to 2.11 mm above the board; takes pins of 0.41 to 0.51 mm, 1.65 to 3.81 mm deep, by its kind; 3.89 mm from board to board with the strip BBL. Gold on contact and shell is one of its choices. [Mill-Max 315](https://www.digikey.co.uk/en/product-highlight/m/millmax/super-low-profile-sockets): 2.11 mm, pins of 0.38 to 0.56 (index). Grip and rated cycles are on neither page.
+- **The module with its pins soldered on** is sold too ([Waveshare](https://www.waveshare.com/rp2350-zero.htm), 4.79 to 5.79 dollars). What pins they are is not said.
+- **The bare chip:** [Raspberry Pi's guide](https://datasheets.raspberrypi.com/rp2350/hardware-design-with-rp2350.pdf) has a smallest board of two layers with all parts on top. The chip is 7 x 7 mm with 0.4 mm between its pins. It needs a coil for its core supply, which has to lie the right way round, a crystal of 12 MHz, a 3.3 V supply, and a memory, which the RP2354A has inside (2 MB). Room (sum, from KiCad's outlines): chip 65 mm², crystal 15, 24 small parts 38, supply 12, debug socket 30, USB socket 95; coil and memory not in the sum.
+- **Who fits it:** JLCPCB has the [RP2350A](https://jlcpcb.com/partdetail/RaspberryPi-RP2350A/C42411118) as an extended part. The RP2354A was to follow; not seen there.
+- **Stepping A4 mends erratum E9** ([Raspberry Pi](https://www.raspberrypi.com/news/rp2350-a4-rp2354-and-a-new-hacking-challenge/)), and the RP2354 came with it.
+
 ## CAN
 
 **[can2040](https://github.com/KevinOConnor/can2040/blob/master/docs/Features.md):** one PIO block a line, three on an RP2350; up to 15 % of a core for a full line; four frames wait to be sent, first in first out; sends no error frames and never goes bus-off. Its interrupt served more than 7 µs late: an acknowledge may be missed. More than 80 µs: frames are lost. Several lines on one chip: its author has not tried it, users have (issue 81).

@@ -84,6 +84,42 @@ The case every board has to survive: a joint runs into a hard stop, and the 48 V
 - **The T boards grew** from 46 x 22 to 50 x 34 mm, as the processor alone takes half of the first figure. All three places have that room, through the joints' whole travel and under the skin; behind the shoulder there are 2 mm to spare.
 - **Two ways from the control board to the Jetson:** USB, and a plain serial line to the Jetson's pins, on a plug of its own. The serial line shares nothing with the cameras; there is one unexplained report of USB replies lost on this Jetson while a model runs. It goes through a part that lets go when either side has no power. The USB cable carries no 5 V, as that pin is joined to the board's own supply.
 
+### When a board's program is dead
+
+The owner, 2026-12-28: "Do we have enough height? If so, you can use socket to install the RP2350. Alternatively, please consider building the RP2350 and auxiliary circuits on each board as the backup plan." **Open:** the master coordinator takes one of the three below for the owner. Nothing is laid out yet.
+
+**Yes, there is enough height, with low sockets.** All from the drawn arm in its zero pose:
+
+| Board | Free above it, over the module | Module now | In a low socket | In a common one, 8.5 mm |
+|---|---|---|---|---|
+| T board, base | 29 mm, to J1 | 4.2 | 8.1, fits | 15.2, fits |
+| T board, shoulder | 16.3 to the skin, wires at 10.7 | 4.2 | 8.1, fits | 15.2: 1 mm to the skin, and the wires have to go elsewhere |
+| T board, elbow | 19, to wires and fan | 4.2 | 8.1, fits | 15.2, fits |
+| Forearm board | 25 to wires, 38 to the skin | 4.2 | 8.1, fits | 15.2, fits |
+| Gripper's board | nothing above it on the tool; the tool's holder is not looked at | 4.2 | 8.1 | 15.2 |
+| Hotend's board | not known, its tool is not drawn | 4.2 | | |
+
+The low socket is a strip of round contacts, such as Samtec SL with the pin strip BBL: 3.9 mm from board to module. It takes round pins of 0.41 to 0.51 mm, so the common square pins of 0.64 do not go in, nor does a module bought with its pins on.
+
+| | 1. The module in a socket | 2. The processor built onto the board | 3. As it is, soldered |
+|---|---|---|---|
+| **When a program is dead** | the skin off, the module pulled, a new one in, or the old one loaded at a computer by its own USB: 3 to 8 screws, no cable | the skin off, a probe or a USB cable into the board, if their sockets find a place on the face that shows | the board out: 11 to 16 screws, 6 to 12 cables |
+| **When the processor itself is broken** | the same, a module for about 5 dollars | the board is replaced | the board is replaced, or 23 joints unsoldered |
+| **Debugging in the running arm** | no: the debug pads are on the module's underside. Three soldered wires, as before | yes | no, or three soldered wires |
+| **Room** | the module's own outline. The window of 20 x 14 mm under it closes, which gives room for low parts | about 180 mm² for the parts, coil and memory estimated, perhaps twice that with their tracks, and 95 for a USB socket. The module and its margin take 494 today | |
+| **Layers** | as now | as now, four or six; Raspberry Pi's own smallest board has two | |
+| **By hand** | 23 pins into each module, once. The board house or a hand solders the strips | nothing. The board house has the RP2350A on its list, as an extended part | 23 joints at the module's edge |
+| **Laid out anew** | the 23 soldering places become holes, 1.1 mm further in, through all layers. On the T board 146 pieces of track are in their way, on the forearm board 45 | the whole place of the module, on every board. One circuit, drawn once, but its supply is touchy: the coil's place and even its direction count | nothing |
+| **What can go wrong** | 23 contacts more in an arm that shakes. One that opens for a moment starts the program anew | a fault in that circuit is on all boards at once, and shows only on the first real one | as above |
+
+- **What holds the module in its socket:** the contacts alone are not enough to count on, their grip is not on the sheet's page. So a cable tie goes over it, through two holes in the board, as over the watch's USB plug. Where these holes find room is not looked at yet. Contacts and pins are gold on both sides, as tin wears through where it is shaken.
+- **USB with the module in its low socket** stays shut on the T board: the capacitor beside it is 7.7 mm high. That does not matter, as the module comes out.
+- **Most dead programs mend themselves.** A new one goes into a second place in the memory, and the old one comes back if it does not answer ([ADR-002](../ADR-002-software_stack/README.md)); not built yet. The above is for when neither runs.
+
+**Recommended: 1 with the low socket, on the T board and on the forearm board.** That is the four boards that are buried in the arm. **It changes two boards that are finished and checked:** each gets a new layout round the module, all its checks and a second reading again; the drawn arm changes only by the module's height, and the T board's stays inside the 10 mm kept above it. The other three stay soldered: on the control board both modules are reached from behind, by USB and by a debug plug each; the gripper's board comes off with two screws and one plug once the tool is off, and then its USB is free; the hotend's sits beside the heater, and comes off the arm with its tool.
+
+**2 is the backup plan,** as the owner says, and is taken up if the sockets fail when the first boards are shaken, or if the module is no longer sold. Until then nothing is drawn for it. It would take the RP2354A, the same chip with its memory inside, or the RP2350A with a memory beside it.
+
 ## 3. The wrist camera's way
 
 **The camera's pair runs loose, without a screen, from the base to the wrist** (decided for the owner, 2026-12-26), and so do the shoulder cameras' through J1. No arm we found sends USB inside through six joints: Kinova's Gen3 runs Ethernet inside, Universal Robots leads the cable outside and warns that turning the joints fully will damage it.
