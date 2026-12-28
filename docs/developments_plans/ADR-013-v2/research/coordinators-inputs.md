@@ -31,3 +31,14 @@ To-do 70 is out of date: the touch probe has steps (order 1340).
 Only if something else happens: processor built onto the boards, if the sockets fail (ADR-001); plugged small pins in the contact block, if they wear (ADR-009); PHU25, T board's carrier and clamps only (ADR-006).
 
 Settled in v1: socket height, debug pins. Already on its list: air sensor, lights, house list for forearm and control.
+
+## Mechanical (2026-12-29, written before it had read ADR-013)
+
+- **The metal:** the pass that waits (to-do, "Shop drawings").
+- **The tool's power** (ADR-011) changes forearm, gripper and a clamp at the base, so it goes in before any metal is cut anew.
+- **The skin once more:** one stiff light board a side (ADR-011); a hold for the lights' and fans' plugs, which have no latch (to-do, section 2).
+- **The pipe with a 90° bend:** its slicer, then the Rapido's plate (owner, 27 December; to-do, section 0).
+- **Cameras:** product and final mounts. The wrist hides most of the funnels from three of them (to-do, section 0).
+- **Screws of tools and cameras,** still with the owner (fasteners.md).
+- **PHU25 at the shoulder:** only if a shop names a date (ADR-006). It redraws two milled parts, so it is asked before the metal.
+- **Groups for cameras and boards** in Fusion (owner, 28 December).
