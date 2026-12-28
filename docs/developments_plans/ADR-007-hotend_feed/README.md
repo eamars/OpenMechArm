@@ -98,7 +98,7 @@ Taken as recommended (master coordinator, 2026-12-28); the first was then held a
 
 #### The Orbiter's plate as it is drawn
 
-[`Orbiter-plate.step`](../../../CAD/carriers/Orbiter-plate.step), by the same script: 67.5 x 46.5 mm, 9.4 mm thick under the head and 6 at the edges, with two posts beside the filament's inlet; at most 39 g. Printed lying on the face that goes on the wedge, without support.
+[`Orbiter-plate.step`](../../../CAD/carriers/Orbiter-plate.step), by the same script: 67.5 x 46.5 mm, 9.4 mm thick under the head and 6 at the edges, with two posts beside the filament's inlet and one behind it; at most 42 g. Printed lying on the face that goes on the wedge, without support.
 
 ![The printhead on its plate, the plate on the wedge](printhead.png)
 
@@ -128,7 +128,30 @@ Taken as recommended (master coordinator, 2026-12-28); the first was then held a
 - **Measured before it is printed:** the blower. Its size and its holes are those of the old mock-up, not of a maker's drawing. The Orbiter's own shape is the v3.0's.
 - **The wires from the tool plate's pads** go round the wedge's low end, in front of what a holder's plate reaches, and under the board to its plug.
 
-Next: the plate for the Rapido, and the tube.
+#### The Rapido on the same plate
+
+![The hot tool with the Orbiter, and the same with the Rapido](../../pictures/hot-tool.png)
+
+[`Rapido-block.step`](../../../CAD/carriers/Rapido-block.step), by the same script: 45 x 40 x 35 mm, at most 23 g, printed standing on its upper face, without support.
+
+- **One plate serves both heads.** The Rapido hangs in a printed block that takes the Orbiter's place: the same four M3 x 10 from behind, here into four inserts. Wedge, plate, board, cooling fan and duct stay as they are, and the nozzle's tip stands at the same place. A plate of its own would have repeated both posts for nothing.
+- **The heatsink hangs from above by its own four M2.5 threads,** which its maker gives for that; four M2.5 x 8 go 3.2 mm into them. So a push on the nozzle goes into the heatsink and on into the block, as the owner wants it.
+- **A fan of 30 x 30 x 10 blows across the heatsink,** where the Orbiter has its motor, and the air leaves on the other side. Four M3 x 20 hold it. The block and its screws keep 6 mm from the heater's sock.
+- **The tube is held by a coupling of the usual kind,** PC4-M6, which cuts its thread into the top of the block. The tube goes on through it into the heatsink, as far as it goes. The coupling's size is assumed: 10 mm across its flats.
+- **Heat up into the tool plate** is less than with the Orbiter, for the same warmth of the head: it goes the same way through plate and wedge, and through the block before that.
+- **The tool weighs 0.1 kg less** with it.
+
+#### The tube and the tool's wires
+
+- **Tube and wires come in one braided sleeve,** 1.30 m from the mast to the tool: two wires of 18 AWG with the tool's 24 V, and for the Rapido the four of its extruder's motor.
+- **They are tied to the plate, not to a plug.** A third post on it has a groove in line with the nozzle, 78 to 90 mm behind its tip, and two cable ties. So neither the plugs nor the inlet feel the tube's pull.
+- **The pull is up to 9 N,** and the tightest bend has a radius of 65 mm, in simulation with the heaviest bundle, for a tool change, the pipe, the dome and a layer at 200 mm. The post is reckoned for 30 N, for a hand or a knot: 2.5 MPa, of 5 allowed.
+- **In its holder the tube leans on one of the holder's posts** and slides along it for some five seconds, whenever the tool is taken or put back. The sleeve takes that and is replaced when it is worn; the post is round and gets nothing on it.
+- **It brushes the skin of forearm and wrist** in the dome and at 200 mm, for moments. The skin is drawn again for v2, and the tube is then run again with it.
+- **The 24 V go to a plug on the edge of the board that looks at the tube.** On the edge beside the flange, where the old plug sat, the wrist camera's lens leaves no room for one so long. How far it stands out is assumed.
+- **CAN comes from the mount,** by three thin wires round the wedge's low end, to a small plug where the old one was.
+
+`python CAD/carriers/try_heads.py` takes the tool with each head from its holder, prints with it and puts it back.
 
 ### The filament sensor: it comes in by the plug that is there
 

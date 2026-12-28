@@ -4,7 +4,7 @@
 # (CAD/bought/). Change a size or place here, nowhere else. What was chosen and why: docs/electrics.md.
 #
 #   on        = the last joint whose turning moves it, or "bench"
-#   fitted    = only there when this, or one of these, is fitted: "tool plate" (alone, without a tool), gripper, hotend, "touch probe", "wired camera"
+#   fitted    = only there when this, or one of these, is fitted: "tool plate" (alone, without a tool), gripper, hotend, "touch probe", "wired camera", Rapido (with hotend: that printhead in place of the Orbiter)
 #   not_with  = left out when that is fitted ("moving fingers": a job that slides the jaws puts them in itself)
 #   box       = [[low corner], [high corner]];  cylinder = [[one end], [other end], diameter], bore = a hole through it
 #   wire      = [points along it], thick = its diameter, per_metre = grams; or stretch = a bundle of wiring.toml, which gives both
@@ -2432,13 +2432,29 @@ wire = [[-30.4, -21.3, 2.2], [-37.0, -24.9, 3.2], [-44.0, -26.0, 6.5], [-49.0, -
 thick = 3.0
 per_metre = 9.0
 [[shape]]
-name = "gripper, wires, to the motor"       # from the slot as well: 2 x 18 AWG and 2 thin ones. The tie on the pad board holds both
+name = "gripper, wires, to the motor"      # its CAN pair, from the slot as well. The tie on the pad board holds all that come out there
 on = "J6"
 fitted = "gripper"
 frame = "gripper"
-wire = [[-32.7, -17.4, 4.0], [-37.0, -20.0, 5.5], [-46.0, -20.5, 9.5], [-54.0, -13.5, 12.0], [-56.5, -5.0, 12.75], [-50.47, 0.0, 12.75]]
-thick = 6.0
-per_metre = 36.0
+wire = [[-32.7, -17.4, 4.0], [-37.0, -20.0, 5.5], [-46.0, -20.5, 9.5], [-53.5, -13.5, 12.0], [-56.0, -5.0, 12.75], [-50.47, 0.0, 12.75]]
+thick = 2.2
+per_metre = 8.0
+[[shape]]
+name = "gripper, wires, 48 V to its supply"      # over the motor's plug to the supply's board: two of 20 AWG
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+wire = [[-32.0, -16.0, 5.0], [-38.0, -17.5, 9.0], [-43.0, -14.0, 17.0], [-41.0, -4.0, 23.0], [-42.0, 8.0, 25.5], [-45.0, 22.0, 27.0], [-45.0, 34.0, 28.5], [-41.0, 40.5, 29.5], [-37.0, 41.0, 29.5]]
+thick = 3.4
+per_metre = 20.0
+[[shape]]
+name = "gripper, wires, 24 V to the motor"      # and back to the plug: the motor's own two, cut to length. Beside its holder's mouth a tool has to stay 18.5 under the tool face: the plate reaches 17.5 as it slides in, turned by 30 degrees; and lower than that its wires' middle within 56 mm of the axis, as J6 presses the wrist aside when the holder stands off
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+wire = [[-37.0, 41.0, 23.0], [-42.5, 39.0, 22.8], [-47.0, 29.0, 22.3], [-52.0, 17.0, 22.0], [-54.9, 6.0, 21.5], [-55.9, 2.0, 16.5], [-54.8, 0.5, 13.0], [-50.47, 0.0, 12.75]]
+thick = 3.6
+per_metre = 26.0
 [[shape]]
 name = "cable tie, gripper motor's plug"       # round both its wires and the board's
 on = "J6"
@@ -2446,6 +2462,13 @@ fitted = "gripper"
 frame = "gripper"
 box = [[-50.0, -28.0, 5.5], [-47.5, -14.5, 14.5]]
 mass = 0.0002
+[[shape]]
+name = "cable tie, gripper motor's 24 V"      # round the two pairs behind the plug
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+box = [[-55.0, 14.0, 19.8], [-41.5, 16.5, 28.5]]
+mass = 0.0003
 [[shape]]
 name = "gripper, body"      # with the pinion in it, its inserts and screws
 on = "J6"
@@ -2460,6 +2483,13 @@ fitted = "gripper"
 frame = "gripper"
 box = [[-16.5, -35.3, 19.94], [16.5, -24.4, 53.14]]
 mass = 0.006
+[[shape]]
+name = "gripper, body, supply's tongue"      # across from the first; it carries the board that makes the motor's 24 V
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+box = [[-19.8, 23.5, 19.94], [19.8, 35.3, 53.14]]
+mass = 0.007
 [[shape]]
 name = "gripper, body, spring + post"      # outside the rack; it holds the far end of the spring that pulls the jaw + home
 on = "J6"
@@ -2546,6 +2576,41 @@ frame = "gripper"
 box = [[-37.0, -42.0, 19.5], [-24.0, -36.5, 30.5]]
 board = "gripper-board"
 mass = 0.002
+[[shape]]
+name = "gripper, supply board"      # makes the motor's 24 V from the mount's 48 (ADR-013). A room: electronics lays it out
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+box = [[-38.0, 35.3, 19.0], [20.0, 36.9, 45.0]]
+mass = 0.005
+[[shape]]
+name = "gripper, supply board, screw's head 1"      # two M3 x 10, one on each side of the converter
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+box = [[-19.4, 36.9, 29.6], [-13.6, 39.9, 35.4]]
+mass = 0.001
+[[shape]]
+name = "gripper, supply board, screw's head 2"
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+box = [[13.6, 36.9, 29.6], [19.4, 39.9, 35.4]]
+mass = 0.001
+[[shape]]
+name = "gripper, supply board, converter"      # Traco THN 30-4815WI, 25.4 x 25.4 x 10.2, half a millimetre more or less (its maker's sheet)
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+box = [[-12.9, 36.9, 19.1], [12.9, 47.6, 44.9]]
+mass = 0.0165
+[[shape]]
+name = "gripper, supply board, room for its parts"      # capacitors, the diode for what the springs give back, and the wires' ends
+on = "J6"
+fitted = "gripper"
+frame = "gripper"
+box = [[-38.0, 36.9, 19.0], [-19.9, 46.9, 45.0]]
+mass = 0.004
 [[shape]]
 name = "gripper, finger +"      # printed in one piece with all that follows down to its rack; with its rubber
 on = "J6"
@@ -2930,6 +2995,36 @@ box = [[27.1, -23.3, 0.0], [38.3, 23.3, 9.4]]
 printed = "Orbiter plate"
 mass = 0.0031
 [[shape]]
+name = "hotend, plate, tube's hold, foot"
+on = "J6"
+fitted = "hotend"
+frame = "Orbiter plate"
+box = [[38.3, -7.0, 0.0], [46.4, 7.0, 6.0]]
+printed = "Orbiter plate"
+mass = 0.0006
+[[shape]]
+name = "hotend, plate, tube's hold"      # a post with a groove, before the printhead's inlet: the tube and the tool's wires are tied to it
+on = "J6"
+fitted = "hotend"
+frame = "Orbiter plate"
+box = [[34.4, -7.0, 6.0], [46.4, 7.0, 30.8]]
+printed = "Orbiter plate"
+mass = 0.0032
+[[shape]]
+name = "hotend, tube's cable tie 1"
+on = "J6"
+fitted = "hotend"
+frame = "Orbiter plate"
+box = [[36.1, -8.4, 20.5], [38.7, 8.4, 39.5]]
+mass = 0.0003
+[[shape]]
+name = "hotend, tube's cable tie 2"
+on = "J6"
+fitted = "hotend"
+frame = "Orbiter plate"
+box = [[42.1, -8.4, 20.5], [44.7, 8.4, 39.5]]
+mass = 0.0003
+[[shape]]
 name = "hotend, plate, arm to the board"
 on = "J6"
 fitted = "hotend"
@@ -3003,6 +3098,7 @@ mass = 0.0002
 name = "extruder"      # with the heatsink and the nozzle's holder in it
 on = "J6"
 fitted = "hotend"
+not_with = "Rapido"
 frame = "nozzle"
 box = [[-13.1, -16.3, -62.0], [24.4, 23.3, -22.2]]
 mass = 0.095
@@ -3010,6 +3106,7 @@ mass = 0.095
 name = "extruder, inlet"
 on = "J6"
 fitted = "hotend"
+not_with = "Rapido"
 frame = "nozzle"
 cylinder = [[0.0, 0.0, -67.8], [0.0, 0.0, -62.0], 9.0]
 mass = 0.001
@@ -3017,6 +3114,7 @@ mass = 0.001
 name = "extruder, lever"
 on = "J6"
 fitted = "hotend"
+not_with = "Rapido"
 frame = "nozzle"
 box = [[13.7, 0.6, -71.6], [17.5, 6.6, -62.0]]
 mass = 0.001
@@ -3024,6 +3122,7 @@ mass = 0.001
 name = "extruder, motor"
 on = "J6"
 fitted = "hotend"
+not_with = "Rapido"
 frame = "nozzle"
 cylinder = [[6.4, 23.3, -42.1], [6.4, 42.4, -42.1], 36.5]
 mass = 0.049
@@ -3031,6 +3130,7 @@ mass = 0.049
 name = "hotend, heatsink fan"      # the Orbiter's own
 on = "J6"
 fitted = "hotend"
+not_with = "Rapido"
 frame = "nozzle"
 box = [[-9.3, -27.7, -58.0], [21.7, -16.3, -27.1]]
 mass = 0.01
@@ -3038,6 +3138,7 @@ mass = 0.01
 name = "hotend, heater"      # in its silicone sock, which is slimmer further down (assumed: the maker's model has none)
 on = "J6"
 fitted = "hotend"
+not_with = "Rapido"
 frame = "nozzle"
 cylinder = [[0.0, 0.0, -22.2], [0.0, 0.0, -7.0], 23.0]
 hot = 6.0
@@ -3046,6 +3147,7 @@ mass = 0.012
 name = "hotend, heater, lower"
 on = "J6"
 fitted = "hotend"
+not_with = "Rapido"
 frame = "nozzle"
 cylinder = [[0.0, 0.0, -7.0], [0.0, 0.0, -2.2], 14.0]
 hot = 6.0
@@ -3054,6 +3156,7 @@ mass = 0.004
 name = "nozzle"
 on = "J6"
 fitted = "hotend"
+not_with = "Rapido"
 frame = "nozzle"
 cylinder = [[0.0, 0.0, -2.2], [0.0, 0.0, 0.0], 5.0]
 hot = 6.0
@@ -3146,12 +3249,19 @@ box = [[-20.4, 43.3, -69.1], [26.0, 58.0, -24.6]]
 board = "hotend-board"
 mass = 0.026
 [[shape]]
-name = "hotend, power board, room for its plugs, right"      # supply and heater
+name = "hotend, power board, room for its plugs, right"      # the heater, and CAN from the mount. Further out or lower stands the wrist camera's lens
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
 box = [[26.0, 49.0, -61.6], [36.3, 58.2, -35.9]]
-mass = 0.004
+mass = 0.003
+[[shape]]
+name = "hotend, power board, room for its plugs, top"      # the 24 V from the tube: Amass's MR30, 15.3 wide by its maker's sheet. How far its two halves stand out is assumed
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+box = [[-3.0, 48.0, -88.0], [15.0, 57.0, -69.0]]
+mass = 0.003
 [[shape]]
 name = "hotend, power board, room for its plugs, left"      # motor; fans and sensor
 on = "J6"
@@ -3160,17 +3270,26 @@ frame = "nozzle"
 box = [[-24.7, 45.5, -61.4], [-20.4, 55.5, -31.2]]
 mass = 0.002
 [[shape]]
-name = "hotend, wires, from the tool plate"      # behind the wedge's low end up to where a holder's plate ends, round it and under the board
+name = "hotend, wires, from the tool plate"      # CAN and its zero: behind the wedge's low end up to where a holder's plate ends, round it and the tube's hold, and under the board
 on = "J6"
 fitted = "hotend"
 frame = "tool face"
-wire = [[0.0, -37.0, 4.0], [-4.5, -42.5, 8.0], [-14.0, -41.0, 12.0], [-26.0, -34.0, 14.0], [-32.0, -22.0, 19.5], [-32.0, 0.0, 22.0], [-31.5, 32.0, 22.0], [-31.0, 41.0, 21.5], [-27.0, 48.0, 18.0], [-14.0, 51.0, 14.5], [-2.0, 51.0, 14.5], [9.0, 51.0, 17.5], [17.5, 52.0, 21.5], [20.8, 53.0, 26.5], [17.7, 53.5, 33.0]]
-thick = 5.5
-per_metre = 40.0
+wire = [[0.0, -37.0, 4.0], [-4.5, -42.5, 8.0], [-14.0, -41.0, 12.0], [-26.0, -34.0, 15.0], [-32.0, -22.0, 20.5], [-35.5, -8.0, 23.0], [-35.5, 10.0, 23.0], [-33.5, 28.0, 22.5], [-29.0, 43.0, 20.0], [-19.0, 50.0, 16.0], [-2.0, 51.0, 15.0], [9.0, 51.0, 16.5], [15.0, 51.5, 20.0], [19.5, 52.0, 25.0], [17.8, 53.0, 33.4]]
+thick = 2.4
+per_metre = 9.0
+[[shape]]
+name = "hotend, wires, 24 V from the tube"      # two of 18 AWG
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+wire = [[2.0, 5.0, -76.0], [3.0, 14.0, -76.0], [4.5, 26.0, -79.0], [5.5, 37.0, -87.0], [6.0, 46.0, -94.5], [6.0, 52.5, -95.0], [6.0, 53.0, -88.0]]
+thick = 4.6
+per_metre = 26.0
 [[shape]]
 name = "hotend, wires, to the heater"
 on = "J6"
 fitted = "hotend"
+not_with = "Rapido"
 frame = "nozzle"
 wire = [[0.0, 9.0, -16.0], [0.0, 17.0, -13.5], [4.0, 25.0, -14.0], [17.0, 34.0, -20.0], [28.0, 38.0, -28.5], [35.0, 41.5, -38.0], [41.0, 46.0, -47.0], [41.0, 51.0, -55.0], [36.3, 52.0, -56.0]]
 thick = 4.0
@@ -3179,6 +3298,7 @@ per_metre = 40.0
 name = "hotend, wires, to the sensor"
 on = "J6"
 fitted = "hotend"
+not_with = "Rapido"
 frame = "nozzle"
 wire = [[-3.0, 10.0, -17.0], [-10.0, 28.0, -17.0], [-20.0, 43.0, -20.0], [-30.0, 52.0, -28.0], [-37.0, 54.0, -38.0], [-35.0, 53.0, -47.0], [-24.7, 51.4, -49.0]]
 thick = 2.0
@@ -3187,6 +3307,7 @@ per_metre = 8.0
 name = "hotend, wires, to the motor"
 on = "J6"
 fitted = "hotend"
+not_with = "Rapido"
 frame = "nozzle"
 wire = [[-12.6, 39.5, -31.0], [-19.0, 40.5, -31.0], [-30.5, 45.0, -33.0], [-32.0, 49.5, -36.5], [-24.7, 50.5, -38.3]]
 thick = 4.0
@@ -3195,6 +3316,7 @@ per_metre = 40.0
 name = "hotend, wires, to the heatsink fan"
 on = "J6"
 fitted = "hotend"
+not_with = "Rapido"
 frame = "nozzle"
 wire = [[-10.7, -20.0, -57.0], [-15.0, -16.0, -59.0], [-15.5, 10.0, -62.0], [-22.0, 24.0, -65.0], [-23.0, 43.0, -66.0], [-30.0, 50.0, -62.0], [-24.7, 51.2, -57.8]]
 thick = 2.4
@@ -3207,14 +3329,173 @@ frame = "nozzle"
 wire = [[-20.8, -50.0, -60.0], [-22.5, -38.0, -61.0], [-22.5, -14.0, -64.0], [-20.5, 10.0, -66.0], [-25.0, 26.0, -69.0], [-26.0, 43.0, -69.5], [-35.5, 50.5, -65.0], [-34.0, 52.5, -57.0], [-24.7, 51.2, -55.2]]
 thick = 2.4
 per_metre = 40.0
+# The other printhead of the same tool (ADR-007): a Phaetus Rapido, its extruder away from the tool. It hangs in a printed block on the Orbiter's plate, its tip where the Orbiter's is. Outlines from its
+# maker's 3D model, weight its maker's, 47 g. CAD/carriers/try_heads.py runs the arm with each of the two
 [[shape]]
-name = "filament path, tube at the extruder"
+name = "hotend, Rapido block, shelf"      # printed; four M2.5 x 8 hold the hotend, four M3 x 10 the block, through the plate from behind
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+box = [[-20.6, -13.1, -61.2], [24.4, 22.4, -54.0]]
+printed = "Rapido block"
+mass = 0.007
+[[shape]]
+name = "hotend, Rapido block, back"
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+box = [[8.2, -13.1, -54.0], [24.4, 22.4, -32.8]]
+printed = "Rapido block"
+mass = 0.007
+[[shape]]
+name = "hotend, Rapido block, front"
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+box = [[-20.6, -13.1, -54.0], [-8.2, 22.4, -32.8]]
+printed = "Rapido block"
+mass = 0.001
+[[shape]]
+name = "hotend, Rapido block, fan's side"
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+box = [[-8.2, 8.2, -54.0], [8.2, 22.4, -32.8]]
+printed = "Rapido block"
+mass = 0.0015
+[[shape]]
+name = "hotend, Rapido block, air's side"
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+box = [[-8.2, -13.1, -54.0], [8.2, -8.2, -32.8]]
+printed = "Rapido block"
+mass = 0.0003
+[[shape]]
+name = "hotend, Rapido block, before its fan"
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+box = [[-20.6, 22.4, -61.2], [10.3, 26.4, -32.8]]
+printed = "Rapido block"
+mass = 0.001
+[[shape]]
+name = "hotend, Rapido block, foot"      # beside the heater, round the lower two inserts
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+box = [[17.6, -7.6, -32.8], [24.4, 17.7, -26.0]]
+printed = "Rapido block"
+mass = 0.001
+[[shape]]
+name = "hotend, Rapido block, fan's screw, lower 1"
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+box = [[3.4, 16.1, -32.8], [10.3, 26.4, -30.5]]
+printed = "Rapido block"
+mass = 0.001
+[[shape]]
+name = "hotend, Rapido block, fan's screw, lower 2"
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+box = [[-20.6, 16.1, -32.8], [-13.7, 26.4, -30.5]]
+printed = "Rapido block"
+mass = 0.001
+[[shape]]
+name = "hotend, Rapido, heatsink"
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+cylinder = [[0.0, 0.0, -54.0], [0.0, 0.0, -26.6], 22.5]
+mass = 0.03
+[[shape]]
+name = "hotend, Rapido, tube's coupling"      # PC4-M6, the tube goes through it into the heatsink. Its size is assumed: 10 across its flats
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+cylinder = [[0.0, 0.0, -73.7], [0.0, 0.0, -61.2], 11.6]
+mass = 0.005
+[[shape]]
+name = "hotend, heatsink fan, Rapido's"      # 30 x 30 x 10, on four M3 x 20, their heads in it
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+box = [[-20.2, 26.4, -60.9], [9.8, 39.4, -30.9]]
+mass = 0.009
+[[shape]]
+name = "hotend, heater, Rapido's"      # in its silicone sock
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+cylinder = [[0.0, 0.0, -26.6], [0.0, 0.0, -8.5], 23.0]
+hot = 6.0
+mass = 0.012
+[[shape]]
+name = "hotend, heater, Rapido's, lower"
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+cylinder = [[0.0, 0.0, -8.5], [0.0, 0.0, -3.7], 18.8]
+hot = 6.0
+mass = 0.002
+[[shape]]
+name = "nozzle"
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+cylinder = [[0.0, 0.0, -3.7], [0.0, 0.0, 0.0], 5.0]
+hot = 6.0
+mass = 0.003
+[[shape]]
+name = "hotend, wires, to the Rapido's heater"
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+wire = [[0.0, 9.0, -21.0], [2.0, 18.0, -20.5], [6.0, 27.0, -20.5], [17.0, 34.5, -22.5], [28.0, 38.0, -29.0], [35.0, 41.5, -38.0], [41.0, 46.0, -47.0], [41.0, 51.0, -55.0], [36.3, 52.0, -56.0]]
+thick = 4.0
+per_metre = 40.0
+[[shape]]
+name = "hotend, wires, to the Rapido's sensor"
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+wire = [[-4.0, 9.5, -21.0], [-10.0, 28.0, -20.0], [-20.0, 43.0, -21.5], [-27.0, 52.5, -27.0], [-32.0, 56.0, -36.0], [-32.0, 55.0, -45.0], [-24.7, 51.4, -49.0]]
+thick = 2.0
+per_metre = 8.0
+[[shape]]
+name = "hotend, wires, to the Rapido's fan"
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+wire = [[-20.2, 32.0, -58.0], [-23.0, 34.0, -61.0], [-26.0, 43.0, -64.5], [-31.0, 50.0, -62.0], [-24.7, 51.2, -57.8]]
+thick = 2.4
+per_metre = 20.0
+[[shape]]
+name = "hotend, wires, to the extruder on the mast"      # four of 24 AWG, out of the sleeve with the tube
+on = "J6"
+fitted = "Rapido"
+frame = "nozzle"
+wire = [[-3.0, 4.0, -76.0], [-7.0, 12.5, -76.0], [-18.0, 28.0, -76.0], [-30.0, 42.0, -72.5], [-39.0, 50.5, -64.0], [-43.0, 52.0, -54.0], [-41.5, 51.5, -42.0], [-33.0, 50.5, -37.0], [-24.7, 50.5, -38.3]]
+thick = 3.0
+per_metre = 14.0
+[[shape]]
+name = "filament path, tube at the extruder"      # in one sleeve with the tool's 24 V and, for the Rapido, its extruder's four
 on = "J6"
 fitted = "hotend"
 frame = "nozzle"
-wire = [[0.0, 0.0, -67.8], [0.0, 0.0, -98.0]]
+wire = [[0.0, 0.0, -78.6], [0.0, 0.0, -98.0]]
+thick = 9.0
+per_metre = 66.0
+[[shape]]
+name = "filament path, tube at the extruder, bare"      # from the hold to the inlet
+on = "J6"
+fitted = "hotend"
+frame = "nozzle"
+wire = [[0.0, 0.0, -67.8], [0.0, 0.0, -78.6]]
 thick = 4.0
-per_metre = 20.0
+per_metre = 10.0
 [[shape]]
 name = "filament path, spool holder"     # on the mast (assumed)
 on = "bench"

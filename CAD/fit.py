@@ -101,6 +101,13 @@ def everything():
     return out, fits
 
 
+def names():
+    """What the steps may call by its name. Not what only the hot tool's other printhead has: no step has that one."""
+    all_, fits = everything()
+    other = set().union(*fits) - set().union(*(on for f, on in zip(solids.bought_items.FITTINGS, fits) if "Rapido" not in f))
+    return [n for n in all_ if n not in other]
+
+
 def in_the_way(thing=None, screws=None, before=False):
     """What is already fitted then, by arm/order.toml: [(name, solid, box)]. Of the options only those that can be on with the thing.
     Without a thing and without screws: the finished arm with its boards, and the tools' holders on the bench."""
@@ -496,7 +503,7 @@ def loose(_):
     bolted, said = {n for m in mounts.MOUNTS for n in m[1]}, [n for h in listed for n in h["things"]]
     kinds = {s["name"]: s["kind"] for f in solids.bought_items.FITTINGS for s in solids.bought_items.shapes(f) if "seat" not in s}       # what sits in the skin is held by the skin
     firm = [(n, s, _box(s, .3)) for n in [*solids.parts(), *solids.joints()] if not n.endswith("cover") for s in all_[n]]
-    wrong = order.faults(list(all_), [*(g[0] for g in SCREWS), *HOLDERS])
+    wrong = order.faults(names(), [*(g[0] for g in SCREWS), *HOLDERS])
     for name, kind in kinds.items():
         if kind not in ("box", "cylinder") or name in bolted or name in said:
             continue

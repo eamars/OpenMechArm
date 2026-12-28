@@ -1,12 +1,13 @@
 """Pictures of the drawn metal for the pages in docs/, with a few words in them. All from the STEP files, so that they follow the parts.
 
-Run:  python CAD/part_pictures.py [round-posts] [camera-yoke] [lock-switch] [tool-mount] [tool-holder] [touch-probe]          writes docs/pictures/<name>.png
+Run:  python CAD/part_pictures.py [round-posts] [camera-yoke] [lock-switch] [tool-mount] [tool-holder] [touch-probe] [gripper] [hot-tool]          writes docs/pictures/<name>.png
 """
 
 from __future__ import annotations
 
 import math
 import sys
+import tomllib
 from pathlib import Path
 
 import mujoco
@@ -14,7 +15,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path += [str(ROOT / p) for p in ("CAD", "arm", "sim", "sim/apps", "CAD/probe", "CAD/trials")]
+sys.path += [str(ROOT / p) for p in ("CAD", "arm", "sim", "sim/apps", "CAD/probe", "CAD/gripper", "CAD/trials")]
 
 import dims as D  # noqa: E402
 import fit  # noqa: E402
@@ -272,12 +273,74 @@ def feet():
     return picture, [((90 + 260 * i, 600), n, where((x, 0, z))) for i, (n, (x, z)) in enumerate(zip(names, tips))], None
 
 
+def pipes(shapes, colour):
+    """The wires among these outlines, as they are entered: round pieces from point to point."""
+    out = []
+    for s in shapes:
+        p = np.array(s["wire"], float)
+        out += [(solids.cylinder(a, b, s["thick"]), colour) for a, b in zip(p, p[1:])] + [(solids.cylinder(a - (0, 0, .01), a, s["thick"]), colour) for a in p[1:-1]]
+    return out
+
+
+def gripper(view):
+    """The gripper as it is drawn, with its two boards, hanging from the arm."""
+    import try_gripper                       # first: with it the drawing scripts run without Fusion
+    import gripper_fusion as g
+    apart = {"converter": 23.5, "board": 76.0, "below": 86.0}[view]
+    paint = {"tool plate": METAL, "pad": METAL, "motor": SCREW, "body": "0.93 0.93 0.95 1", "pinion": POST, "rail": STEEL, "carriage": STEEL, "jaw": TOOL, "rubber": ".08 .08 .08 1", "spring": RED, "board": ".12 .55 .3 1", "supply": ".12 .55 .3 1"}
+    items = [(s, SCREW if "screw" in n else next(c for k, c in paint.items() if n.startswith(k))) for n, s in try_gripper.pieces(apart / 2).items()]
+    items += pipes([s for s in tomllib.loads((ROOT / "arm" / "bought.toml").read_text(encoding="utf-8"))["shape"] if s["name"].startswith("gripper, wires")], POST)
+    items = [(solids.placed(s, HANGS), c) for s, c in items]
+    turn, lean, far = {"converter": (62, -14, 430), "board": (-120, -12, 430), "below": (-120, 38, 430)}[view]
+    picture, where = seen(items, turn, lean, far, (0, 0, -66))
+    at = lambda x, y, z: where((x, -y, -z))
+    low, high = ends(try_gripper.moved(g.spring(apart / 2).shape(), 0.0, view != "below"))
+    rubber = sum(ends(try_gripper.moved(g.rubber().shape(), apart / 2, False))) / 2
+    return picture, {"converter": [((560, 30), "a converter makes the motor's\n24 V from the mount's 48", at(0, 47.6, 32)), ((30, 30), "48 V in, 24 V back\nto the motor's plug", at(-46, 35, 26))],
+                     "board": [((560, 30), "its board, with\nthe motion sensor", at(12, -44, 32)), ((560, 610), "rubber on\nboth fingers", at(*rubber))],
+                     "below": [((30, 30), "two springs close the jaws\nwhen the power goes", at(*(low + high) / 2))]}[view], None
+
+
+def hot_tool(head):
+    """The hot tool with one of its two printheads, nozzle down: our prints from their STEP files, what is bought as outlines."""
+    import bought
+    fitted = {"boards", "hotend"} | ({head} if head in bought.OPTIONS else set())
+    o, r = bought.all_frames()["nozzle"]
+    here = np.eye(4)
+    here[:3, :3], here[:3, 3] = np.diag([1.0, -1.0, -1.0]) @ r.T, -np.diag([1.0, -1.0, -1.0]) @ r.T @ o       # the nozzle's own frame, upside down: its tip at 0, the tool above it
+    items, prints = [], {"Orbiter plate": "Orbiter-plate", "Orbiter duct": "Orbiter-duct", "hotend wedge": "hotend-wedge", "Rapido block": "Rapido-block"}
+    done = set()
+    for s, pieces in solids.bought(fitted):
+        n = s["name"]
+        if s["on"] != "J6" or not n.startswith(("hotend", "nozzle", "extruder", "filament path")):
+            continue
+        if (what := s.get("printed")) in prints:
+            if what not in done:
+                done.add(what)
+                _, at, axes = s["board"]
+                items.append((solids.placed(solids.step(ROOT / "CAD" / "carriers" / f"{prints[what]}.step"), np.column_stack([axes, at])), POST if what == "Rapido block" else TOOL))
+            continue
+        if "room for" in n:
+            continue
+        colour = ("0.93 0.93 0.95 1" if "filament path" in n else RED if "wires" not in n and ("nozzle" in n or "heater" in n) else ".12 .55 .3 1" if "power board" in n else METAL if "heatsink" in n and "fan" not in n and "wires" not in n
+                  else POST if "wires" in n else SCREW)
+        items += [(p, colour) for p in pieces]
+    items.append((solids.tool_parts()["tool plate"], METAL))
+    picture, where = seen([(solids.placed(s, here), c) for s, c in items], -32, -10, 380, (14, -8, 46))
+    up = lambda x, y, z: where((x, -y, -z))
+    words = [((30, 30), "the tube and the tool's 24 V\ncome in here, tied to the plate", up(0, 0, -92))]
+    words += [((40, 600), "a printed block carries\nthe Rapido on the same plate", up(-15, 10, -50))] if head == "Rapido" else [((40, 600), "extruder and hotend\nin one piece", up(-14, 6, -45))]
+    return picture, words, None
+
+
 PICTURES = {"round-posts": (("The base's four: the top plate lies upside down", base), ("A tool holder's two, and the touch probe's", holder)),
             "camera-yoke": (("The yoke with the shoulder's two cameras, from behind", lambda: yoke(False)), ("How it goes on", lambda: yoke(True))),
             "lock-switch": (("The switch under the lock ring, on its bridge", lambda: switch(True)), ("How it is set", lambda: switch(False))),
             "tool-mount": (("The arm's half: tool flange and lock ring", lambda: mount("arm")), ("Every tool's half: the tool plate", lambda: mount("tool")), ("On and locked, cut through a screw", lambda: mount("cut"))),
             "tool-holder": (("A tool's holder", lambda: holding(False)), ("Letting the hotend go: J6 turns, the ring stands still", lambda: holding(True))),
-            "touch-probe": (("The touch probe on its tool plate", probe), ("One foot for any probe: a shank, a neck, a thread", feet))}
+            "touch-probe": (("The touch probe on its tool plate", probe), ("One foot for any probe: a shank, a neck, a thread", feet)),
+            "gripper": (("The gripper, closed on a handle of 23.5 mm", lambda: gripper("converter")), ("Open by 76 mm, from the other side", lambda: gripper("board")), ("From below", lambda: gripper("below"))),
+            "hot-tool": (("The hot tool with the Orbiter", lambda: hot_tool("Orbiter")), ("The same with the Rapido", lambda: hot_tool("Rapido")))}
 
 
 def main() -> int:

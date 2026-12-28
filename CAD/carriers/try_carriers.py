@@ -58,6 +58,8 @@ SCREWS_IN = {part: things for part, things, _ in SCREWS.values()}
 ON_TOOL_PLATE, WALLS = "hotend wedge", 1.9      # four walls of a print
 ON_WEDGE = "Orbiter plate"
 ON_BLOWER = "Orbiter duct"
+RAPIDO, M25_THREAD = "Rapido block", 3.5      # how deep the four threads in the hotend's top are, by its maker's model
+TUBE_PULLS, ACROSS = 30.0, 5.0         # N at the tube's hold: three times what the tube pulled there at the most in simulation, for a hand or a knot; MPa a print may see across its layers
 M3_HEAD, M3_TURN, ORBITER_THREAD = (5.5, 3.0), 0.5, 4.6     # a screw's head, Ø and height; its thread's pitch; how deep the threads in the Orbiter's back are, by its maker's model
 # wire holds: whose threads (None = it lies loose in the metal under a strap), the things of arm/bought.toml that lie on them; the line the wires take through it
 # and their bundle; the ties, each as its middle, the way it goes through its slot, and the way the wires lie
@@ -70,7 +72,7 @@ HOLDS = {"wire clamp bench trunk": ("base plate", ("wire clamp, trunk past the c
                              [((0.0, 14.2, z), (1, 0, 0), (0, 0, 1)) for z in cf.CLAMP_BASE["ties"]] + [((x, y, 14.0), (0, 0, 1), (0, 1, 0)) for y in cf.CLAMP_BASE["round"] for x in (-7.4, 7.4)]),
          "wire saddle shoulder": ("shoulder bracket", ("wire saddle, shoulder bracket, ears",), cf.saddle_way(3.0), cf.BUNDLE["J1"], []),
          "wire clamp shoulder": ("shoulder bracket", ("wire clamp, shoulder bracket, ear",), [[36.5, -8.0, 149.0], [36.5, -21.0, 149.0], [31.0, -43.0, 149.0]], cf.BUNDLE["J1"],
-                                 [((36.5, y, 142.6), (1, 0, 0), (0, 1, 0)) for y in (-11.9, -16.3)]),
+                                 [((36.5, y, 143.4), (1, 0, 0), (0, 1, 0)) for y in (-11.9, -16.3)]),
          "wire clamp elbow": ("upper arm", ("elbow bridge, foot 1", "elbow bridge, foot 2"), [[300.0, 100.0, 191.0], [300.0, 139.5, 191.0], [264.0, 139.5, 191.0]], cf.BUNDLE["J3"],
                               [((293.0, y, 191.0), (0, 0, 1), (0, 1, 0)) for y in (123.0, 127.4)]),
          "wire clamp upper arm": ("upper arm", ("wire clamp, upper arm's shoulder end, foot",), [[0.0, 70.0, 191.0], [0.0, 89.0, 191.0], [31.0, 89.0, 191.0]], cf.BUNDLE["J2"],
@@ -411,9 +413,38 @@ def on_the_wedge(shape):
     return wrong + thin_round(shape, holes)
 
 
+def on_the_plate_s_holes(shape, there):
+    """The Rapido's block: its inserts over the holes of the Orbiter's plate, plastic round every hole, the screws long enough, and nothing of the hotend, its fan or the plate in it."""
+    b, r, f, wrong = cf.RAPIDO_BLOCK, cf.RAPIDO, cf.RAPIDO_FAN, []
+    back = [(np.array([b["x"][1], -y, -(cf.ORBITER_TIP + x)]), np.array([-1.0, 0.0, 0.0])) for x in cf.ORBITER_HOLES[0] for y in cf.ORBITER_HOLES[1]]
+    holes = [(a, way, cf.INSERT_DEEP, cf.INSERT, math.pi / 4 * cf.INSERT ** 2) for a, way in back]
+    y = b["wing"][1][1]
+    holes += [(np.array([f["x"] + i * f["pitch"] / 2, y, f["z"] + j * f["pitch"] / 2]), np.array([0.0, -1.0, 0.0]), 20.0 - f["size"][1] - 1.8, cf.TAP, math.pi / 4 * cf.TAP ** 2) for i in (1, -1) for j in (1, -1)]
+    if not 1.0 * 2.5 <= (inside := 8.0 - b["under"]) <= M25_THREAD:
+        wrong.append(f"the hotend's screws are {inside:.1f} in a thread {M25_THREAD:g} deep")
+    if not 0.0 < f["deep"] - (20.0 - f["size"][1]) < 1.0:
+        wrong.append("the fan's M3 x 20 do not fit their holes")
+    on = on_arm(shape, there["hotend, Rapido block, shelf"][0])
+    for n in ("hotend, Rapido, heatsink", "hotend, Rapido, tube's coupling", "hotend, heatsink fan, Rapido's"):
+        if (v := sum(solids.common(on, p) for p in there[n][1])) > 0.01:
+            wrong.append(f"{n} cuts into it by {v:.1f} mm³")
+    plate = on_arm(solids.step(HERE / f"{ON_WEDGE.replace(' ', '-')}.step"), there["hotend, plate"][0])
+    if (v := solids.common(on, plate)) > 0.01 or (v := sum(solids.common(plate, p) for p in there["hotend, heatsink fan, Rapido's"][1])) > 0.01:
+        wrong.append(f"the plate cuts into it, or into its fan, by {v:.1f} mm³")
+    return wrong + thin_round(shape, holes)
+
+
+def tube_s_hold():
+    """MPa at the foot of the post to which the tube is tied, pulled along the tube and to the side. Its layers lie across it."""
+    h = cf.TUBE_HOLD
+    long, wide, arm = h["x"][1] - h["x"][0], 2 * h["y"], h["axis"] - cf.ORBITER_SHELF
+    return max(TUBE_PULLS * arm * 6 / (wide * long ** 2), TUBE_PULLS * arm * 6 / (long * wide ** 2))
+
+
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     there, bad = {s["name"]: (s, p) for s, p in solids.bought({"boards", "hotend", "wired camera"})}, 0
+    rapido = {s["name"]: (s, p) for s, p in solids.bought({"boards", "hotend", "Rapido", "wired camera"})}
     for name in cf.PARTS:
         shape = solids.step(HERE / f"{name.replace(' ', '-')}.step")
         wrong = [] if len(solids.pieces(shape)) == 1 else [f"it is in {len(solids.pieces(shape))} pieces"]
@@ -456,10 +487,15 @@ def main() -> int:
             (shakes, adds), (soft, soft_adds), (fan, _), (soft_fan, _) = on_the_head(there)
             line += f"; its board shakes at {shakes:.0f} a second by itself, and its motion sensor reads {100 * adds:.1f} % too much at {SEEN:.0f} a second. " \
                     f"With a print a fifth softer than reckoned: {soft:.0f} a second and {100 * soft_adds:.1f} %. The cooling fan shakes at {fan:.0f} and {soft_fan:.0f}"
+            line += f". The tube's hold: {tube_s_hold():.1f} MPa with {TUBE_PULLS:.0f} N on the tube"
+            if tube_s_hold() > ACROSS:
+                wrong.append(f"the tube's hold breaks: {ACROSS:g} MPa at most")
             if soft_adds > ADDS:
                 wrong.append(f"it is too soft: {100 * ADDS:.0f} % at most")
         elif name == ON_BLOWER:
             wrong += outline(name, shape, there)
+        elif name == RAPIDO:
+            wrong += outline(name, shape, rapido) + on_the_plate_s_holes(shape, rapido)
         elif name in CAMERAS or name in HEADS:
             if name in HEADS:
                 found, all_ = head(name, shape, there)

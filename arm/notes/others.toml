@@ -7,11 +7,6 @@ how = "drawn by hand"
 why = "Diagrams, written as SVG text. They follow a change of the wiring only when somebody changes them."
 
 [[picture]]
-files = ["docs/pictures/gripper.png"]
-how = "without a script in the repo"
-why = "It was drawn from the parts by a script that was not kept here. Until it has one, nobody is told when its parts change."
-
-[[picture]]
 files = [
     "docs/developments_plans/ADR-001-*/*",
     "docs/developments_plans/ADR-002-*/*",

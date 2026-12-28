@@ -260,6 +260,10 @@ name = "Orbiter duct"
 material = "ABS"
 step = "carriers/Orbiter-duct"
 [[tool_part]]
+name = "Rapido block"
+material = "ABS"
+step = "carriers/Rapido-block"
+[[tool_part]]
 name = "hotend wedge"
 material = "ABS"
 step = "carriers/hotend-wedge"

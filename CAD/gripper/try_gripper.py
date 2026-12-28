@@ -31,7 +31,7 @@ from OCP.gp import gp_Ax1, gp_Dir, gp_Pnt, gp_Trsf, gp_Vec  # noqa: E402
 g.pf.Solid = outside.Solid
 OPEN = [0.0, 0.7, 5.0, 11.75, 21.5, 32.0, 43.0]         # each jaw's way from closed
 ABS, FILL = 1.05e-6, 0.8                    # kg/mm³; what is left of a solid print at the owner's walls and 40 % infill (assumed)
-BOUGHT = {"motor": 0.306, "rail": 0.38 * 0.090, "carriage": 0.030, "spring": 0.007, "rubber": 0.001, "board": 0.012}    # kg: makers' sheets; spring, rubber and board reckoned
+BOUGHT = {"motor": 0.306, "rail": 0.38 * 0.090, "carriage": 0.030, "spring": 0.007, "rubber": 0.001, "board": 0.012, "supply": 0.027}    # kg: makers' sheets; spring, rubber and the boards reckoned, the converter's own 16.5 g its maker's
 HOLD, PEAK = 40.0, 50.0                     # N on each side: as long as wanted, and for seconds
 ALONG, ACROSS = 10.0, 5.0                   # MPa that a print may see along its layers and across them (design-for-3dp)
 
@@ -71,7 +71,7 @@ def pieces(s):
     pad = outside.Solid()
     pad.add_cyl([0, 0, 1.0], [0, 0, 2.0], 39.6)             # as in arm/bought.toml
     out = {"tool plate": tool_plate(), "pad board": pad.shape(), "motor": g.motor(turn).shape(), "motor plug": g.motor_plug().shape(), "body": g.body().shape(), "pinion": g.pinion(turn).shape(),
-           "rail +": g.rail(1).shape(), "rail -": g.rail(-1).shape(), "board": g.board().shape()}
+           "rail +": g.rail(1).shape(), "rail -": g.rail(-1).shape(), "board": g.board().shape(), "supply": g.supply().shape()}
     jaw = {"jaw": g.jaw().shape(), "carriage": g.carriage().shape(), "rubber": g.rubber().shape()}
     for i, a in enumerate(g.jaw_screws()):
         jaw[f"jaw screw {i}"] = g.screw(*a).shape()
@@ -97,7 +97,7 @@ def meant(a, b):
     if what == "pinion":
         return other in ("pinion", "motor")
     n = int(n)
-    return other in (("motor",) if n < 4 else ("body", "motor") if n < 8 else ("body", "rail +", "rail -") if n < 12 else ("body",) if n < 16 else ("body", "board"))
+    return other in (("motor",) if n < 4 else ("body", "motor") if n < 8 else ("body", "rail +", "rail -") if n < 12 else ("body",) if n < 16 else ("body", "board") if n < 18 else ("body", "supply"))
 
 
 def boxes(shapes):
@@ -135,7 +135,7 @@ def key_ways():
     steps += [("jaws", g.jaw_screws()[:4], on + ["jaw +", "jaw -", "rubber +", "rubber -"], 43.0)]
     on = on + ["jaw +", "jaw -", "rubber +", "rubber -"]
     steps += [("rails again, one end, with the jaws on", [f[8], f[11]], on, 0.0), ("rails again, the other end, with the jaws on", [f[9], f[10]], on, 10.0),
-              ("springs on the posts", f[14:16], on, 0.0), ("spring on a jaw", g.jaw_screws()[4:], on, 0.0), ("board", f[16:], on + ["board"], 0.0)]
+              ("springs on the posts", f[14:16], on, 0.0), ("spring on a jaw", g.jaw_screws()[4:], on, 0.0), ("board", f[16:18], on + ["board"], 0.0), ("supply", f[18:], on + ["supply"], 0.0)]
     out = []
     for name, screws, there, s in steps:
         shapes = pieces(s)
@@ -246,14 +246,14 @@ def main():
             print(f"{name:<17}{n} x {1000 * kg:5.1f} g{'' if lumps(shape) == 1 else '   IN ' + str(lumps(shape)) + ' LUMPS'}")
             if "write" in sys.argv:
                 outside.write(shape, HERE / (name.replace(" ", "-") + ".step"))
-        for name, n, z in (("motor", 1, 31.0), ("rail", 2, g.TOP + 3), ("carriage", 2, g.TOP + 6), ("spring", 2, g.SPRING_Z), ("rubber", 2, 112.0), ("board", 1, 32.5)):
+        for name, n, z in (("motor", 1, 31.0), ("rail", 2, g.TOP + 3), ("carriage", 2, g.TOP + 6), ("spring", 2, g.SPRING_Z), ("rubber", 2, 112.0), ("board", 1, 32.5), ("supply", 1, 32.0)):
             total, moment = total + n * BOUGHT[name], moment + n * BOUGHT[name] * z
         screws = g.fixed_screws() + g.pinion_screws() + 2 * g.jaw_screws()
         kinds = {k: sum(a[2] == k for a in screws) for k in (6, 10, 20)}
         kg = sum(n * (0.0003 + 0.00005 * k) for k, n in kinds.items())
         total, moment = total + kg, moment + kg * 65
         print("screws: " + ", ".join(f"{n} M3 x {k}" for k, n in kinds.items()) + f"; {2 * len(g.RAIL_SCREWS)} inserts")
-        print(f"in all {total:.2f} kg with its board, without plug, wires and the tool plate; its middle {moment / total:.0f} mm from the tool face; opening 0 to {2 * g.STROKE:.0f} mm; {g.TIP:.1f} mm long")
+        print(f"in all {total:.2f} kg with its two boards, without plug, wires and the tool plate; its middle {moment / total:.0f} mm from the tool face; opening 0 to {2 * g.STROKE:.0f} mm; {g.TIP:.1f} mm long")
         for j in jobs:
             s, found = j.result()
             bad += len(found)

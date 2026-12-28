@@ -134,7 +134,7 @@ Nobody has done this on a real mount yet.
 
 ## The gripper
 
-![The gripper closed on a cup's handle, open, and from below. Without its plug and wires](pictures/gripper.png)
+![The gripper closed on a cup's handle, open, and from below](pictures/gripper.png)
 
 Two printed jaws slide apart on two short rails side by side, driven by a motor through a printed gear between their racks. Drawn by [`gripper_fusion.py`](../CAD/gripper/gripper_fusion.py); `python CAD/gripper/try_gripper.py` checks it.
 
@@ -144,11 +144,12 @@ Two printed jaws slide apart on two short rails side by side, driven by a motor 
 | Force on each side, closing | 40 N as long as wanted, 50 N for seconds; 8 to 25 N from the springs alone |
 | Force outwards | 25 to 30 N, as the springs pull against it |
 | Part | up to 2 kg, with the arm stretched out: there J2 is at its rated torque, with nothing to spare |
-| Size | 136 mm long, 94 along the jaws, 75 across; 0.58 kg with its board, without the tool plate |
+| Size | 136 mm long, 94 along the jaws, 91 across its two boards; 0.62 kg with both, without the tool plate |
 
 - **It is small so that it gets to more places.** Of 1976 places and directions counted in the simulator it can hold a 30 mm part in 958. One long rail with both jaws on it, 184 mm wide, got to 615.
-- **The motor is a joint of a small robot** (Damiao DM-J4310-2EC, [drawing and manual](https://github.com/dmBots/DM-J4310-2EC)). DM_Gripper, OpenArm and i2rt's grippers use the same size. It takes the mount's 24 V;
+- **The motor is a joint of a small robot** (Damiao DM-J4310-2EC, [drawing and manual](https://github.com/dmBots/DM-J4310-2EC)). DM_Gripper, OpenArm and i2rt's grippers use the same size. It runs on 24 V;
   the small bus servos looked at need 12 V and a converter for their data line.
+- **It makes these 24 V itself from the 48 V at the mount** ([ADR-013](developments_plans/ADR-013-v2/README.md)). A bought converter for 30 W, a block of 25 x 25 x 10 mm and 17 g, sits on a board of 58 x 26 mm on a second tongue of the printed body, across from the first board. Two M3 x 10 hold it. With the jaws' speed limited the motor takes about 11 W, and the converter then warms by some 22°, both by sum, so it needs no heatsink. Two wires bring the 48 V over the motor's plug, two take the 24 V back to it, and one tie holds both pairs.
 - **A board of its own,** 48 x 26 mm, sits beside the motor on a tongue of the printed body, for a motion sensor and the jaws ([`gripper-board`](../Hardware/boards/gripper-board/README.md)).
 - **It feels how hard it grips** through the motor's current. Friction in gear and rail blurs that by a few newtons, so it is an estimate, and it feels no light touch.
 - **A gear and racks, not cranks:** the same force at every opening, and no bearings or pivots. The teeth are large (module 2), as printed ones have to be.

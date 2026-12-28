@@ -1300,10 +1300,10 @@ see = [0.75, -1, 0.55]
 [[step]]
 apart = "tool"
 do = "First the gripper's board by itself, on the bench, as the table below says: its module is soldered on only after the second row. One of the two [test plugs](cables.md#test-plug-for-a-joint) brings the bench supply to it, by its wires 1 and 2. Then the board onto the body's tongue beside the motor, two M3 x 10, and its one small plug, until it latches. A tie round both cables, 23 mm before the motor's plug. Pull the jaws open by hand and let go: the springs close them"
-adds = ["gripper, board*", "gripper, plug", "gripper, wires*", "cable tie, gripper motor's plug"]
-way = { "gripper, board*" = [0, 0, 40], "gripper, plug" = [[8, 0, 0], [0, 40, 0]] }
+adds = ["gripper, board*", "gripper, supply board*", "gripper, plug", "gripper, wires*", "cable tie, gripper motor's*"]
+way = { "gripper, board*" = [0, 0, 40], "gripper, supply board*" = [0, 0, -40], "gripper, plug" = [[8, 0, 0], [0, 40, 0]] }
 plugs = ["gripper, board"]
-uses = { "BRD-TIE" = 1 }
+uses = { "BRD-TIE" = 2 }
 mind = ["Power plugs"]
 see = [-0.3, 1, 0.7]
 quotes = ["Hardware/boards/gripper-board/README.md#first-try-on-the-bench"]
@@ -1392,9 +1392,9 @@ open = "The arm's own program moves only the simulated arm so far (docs/todo.md,
 [[step]]
 do = "Nothing to do on the first arm. The hotend, a tool of its own, comes later, and with it the spool of filament, on a stub at the side of the mast. Its holder is not designed yet"
 later = true
-adds = ["hotend, wedge*", "hotend, plate*", "hotend, heat*", "hotend, cooling fan", "hotend, duct*", "hotend, power board*", "hotend, wires*", "nozzle", "extruder", "extruder, *", "filament path, tube at the extruder", "filament path, spool holder", "filament path, spool"]
+adds = ["hotend, wedge*", "hotend, plate*", "hotend, heat*", "hotend, cooling fan", "hotend, duct*", "hotend, power board*", "hotend, wires*", "nozzle", "extruder", "extruder, *", "filament path, tube at the extruder*", "hotend, tube's*", "filament path, spool holder", "filament path, spool"]
 way = { "hotend*" = [60, 0, 0], "nozzle" = [60, 0, 0], "extruder*" = [60, 0, 0], "filament path, tube*" = [60, 0, 0], "filament path, spool holder" = [60, 0, 0], "filament path, spool" = [120, 0, 0] }
-aside = ["lock ring", "tool plate*", "pad board*", "gripper*", "gripper, pinion", "cable tie, gripper*", "hotend*", "nozzle", "extruder*", "filament path, tube at the extruder", "touch probe*", "cable tie, touch probe*"]
+aside = ["lock ring", "tool plate*", "pad board*", "gripper*", "gripper, pinion", "cable tie, gripper*", "hotend*", "nozzle", "extruder*", "filament path, tube at the extruder*", "touch probe*", "cable tie, touch probe*"]
 
 [[beside]]      # a page that is no part of the building: `page` its title, `about` its line on the manual's front page, `text` in Markdown. {step: Beginning of a step} is a link here, {picture: Beginning of a step} that step's picture. `side` = a face of the metal whose spare threads (CAD/mounts.py) are drawn and counted there: its part and what is drawn `with` it
 page = "Mending the wrist"

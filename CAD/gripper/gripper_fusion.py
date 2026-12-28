@@ -100,6 +100,11 @@ BOARD_LOW = 19.0                    # its lower edge, beside the motor. The hold
 TONGUE = (MOTOR_D / 2 + 1.0, MOTOR_D / 2 + 3.8)     # the body's tongue that holds it, from the axis: 1 mm off the motor, 2.8 thick where it is thinnest
 TONGUE_END = TOP - 46.0
 BOARD_SCREWS = [(13.5, 32.5), (-13.5, 32.5)]        # M3 x 10 into two ribs that keep the board's back free: x, z
+# The supply's board: it makes the motor's 24 V from the mount's 48. It hangs on a second tongue across from the first, as high, its screws beside the converter
+SUPPLY = (-38.0, 20.0, 1.6)         # from and to along x, and its thickness; its wires leave at the end beside the motor's plug
+CONVERTER = (25.4, 10.2)            # Traco THN 30-4815WI, its maker's sheet of 2026-10-08: square, and so high over the board
+SUPPLY_SCREWS = [(16.5, 32.5), (-16.5, 32.5)]
+RIB = 3.3                           # half a rib's width there: four walls round the screw. So this tongue is a little wider than the body, and spreads at 45 degrees
 CLEAR, TAP, HEAD, INSERT, INSERT_DEEP = 3.4, 2.8, 6.0, 4.7, 5.0       # M3: free, cut straight into plastic, its head, a heat-set insert
 LAYER = 0.2
 
@@ -124,7 +129,8 @@ def body():
     s = pf.Solid()
     s.add_box([-HALF, -END, FRONT], [HALF, END, TOP])
     s.cut_cyl([0, 0, FRONT - 1], [0, 0, TOP - ROOF], 2 * ROOM)
-    tongue(s)
+    tongue(s, -1, BOARD_SCREWS, HALF, 6.0)
+    tongue(s, 1, SUPPLY_SCREWS, SUPPLY_SCREWS[0][0] + RIB, 2 * RIB)
     for k in (1, -1):
         spring_post(s, k)
         x, y = k * STOP[0], k * STOP[1]
@@ -159,16 +165,20 @@ def spring_post(s, k):
     s.cut_cyl([k * SPRING_X, y(SPRING_END), SPRING_Z], [k * (POST[1] + 1), y(SPRING_END), SPRING_Z], CLEAR)
 
 
-def tongue(s):
-    """For the gripper's board: down beside the motor, from the body's underside. Two ribs keep the parts on the board's back clear of it."""
+def tongue(s, k, screws, half, rib):
+    """For a board: down beside the motor, from the body's underside, on the side k. Two ribs keep the parts on the board's back clear of it.
+    One wider than the body grows out of it at 45 degrees, as it is printed."""
     inner, outer = TONGUE
-    t, back = pf.Solid(), -outer - BOARD[4]
-    t.add_box([-HALF, -outer, TONGUE_END], [HALF, -0.8 * inner, FRONT])
-    for k in (1, -1):
-        t.add_box([k * (HALF - 6.0), back, TONGUE_END], [k * HALF, -outer, FRONT])
+    t, back = pf.Solid(), outer + BOARD[4]
+    t.add_box([-half, k * 0.8 * inner, TONGUE_END], [half, k * outer, FRONT])
+    for i in (1, -1):
+        t.add_box([i * (half - rib), k * outer, TONGUE_END], [i * half, k * back, FRONT])
+        if half > HALF:
+            out = half - HALF + 1
+            t.cut_solid(pf.prism([[i * x, k * 20.0, z] for x, z in ((HALF, FRONT), (HALF + out, FRONT), (HALF + out, FRONT - out))], [0.0, k * 1.0, 0.0], 20.0))
     t.cut_cyl([0, 0, TONGUE_END - 1], [0, 0, FRONT + 1], 2 * inner)
-    for x, z in BOARD_SCREWS:
-        t.cut_cyl([x, back - 1, z], [x, -20.0, z], TAP)
+    for x, z in screws:
+        t.cut_cyl([x, k * (back + 1), z], [x, k * 20.0, z], TAP)
     s.add_solid(t)
 
 
@@ -333,6 +343,17 @@ def board():
     return s
 
 
+def supply():
+    """The board with the converter, as blocks: the converter in its middle, and beside it the end with its small parts and wires."""
+    s, back = pf.Solid(), TONGUE[1] + BOARD[4]
+    x0, x1, thick = SUPPLY
+    s.add_box([x0, back, BOARD_LOW], [x1, back + thick, BOARD_LOW + BOARD[1]])
+    s.add_box([-CONVERTER[0] / 2, back + thick, BOARD_LOW + 0.3], [CONVERTER[0] / 2, back + thick + CONVERTER[1], BOARD_LOW + 0.3 + CONVERTER[0]])
+    for x, z in SUPPLY_SCREWS:
+        s.cut_cyl([x, back - 1, z], [x, back + 20, z], 3.2)
+    return s
+
+
 # where every screw's head sits, the way it points, its length: on the jaws given for the +y one, closed
 def fixed_screws():
     out = [(polar(MOTOR_BACK, MOTOR_PLUG + a, MOTOR_SEAT), [0, 0, 1], 6) for a in (45, 135, 225, 315)]      # the first through the gripper's earth lug
@@ -340,7 +361,8 @@ def fixed_screws():
     out += [([k * RAIL_X, y, TOP + 3.0], [0, 0, -1], 10) for k in (1, -1) for y in RAIL_SCREWS]
     out += [([k * STOP[0], k * STOP[1], FRONT], [0, 0, 1], 20) for k in (1, -1)]
     out += [([k * POST[1], -k * SPRING_END, SPRING_Z], [-k, 0, 0], 10) for k in (1, -1)]
-    return out + [([x, -TONGUE[1] - BOARD[4] - BOARD[2], z], [0, 1, 0], 10) for x, z in BOARD_SCREWS]
+    out += [([x, -TONGUE[1] - BOARD[4] - BOARD[2], z], [0, 1, 0], 10) for x, z in BOARD_SCREWS]
+    return out + [([x, TONGUE[1] + BOARD[4] + SUPPLY[2], z], [0, -1, 0], 10) for x, z in SUPPLY_SCREWS]
 
 
 def pinion_screws(turn=0.0):
@@ -387,7 +409,7 @@ def build(s=21.5):
     fixed = [pf.put(root, "gripper body", [body], "White"), pf.put(root, "motor", [lambda: motor(turn), motor_plug], black), pf.put(root, "rails", [rail, lambda: rail(-1)], metal),
              pf.put(root, "screws", screws(fixed_screws()), black),
              pf.put(root, "springs", [lambda: spring(s), lambda: turned_round(spring(s))], metal),
-             pf.put(root, "gripper board", [board], "Green")]
+             pf.put(root, "gripper board", [board], "Green"), pf.put(root, "supply board", [supply], "Green")]
     for occ in fixed:
         occ.isGroundToParent = True
     wheel = root.occurrences.addNewComponent(adsk.core.Matrix3D.create())

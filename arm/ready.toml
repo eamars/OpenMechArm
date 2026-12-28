@@ -52,6 +52,8 @@
 "hotend, duct*" = "drawn"
 "Orbiter plate" = "drawn"
 "Orbiter duct" = "drawn"
+"Rapido block" = "drawn"
+"hotend, Rapido block*" = "drawn"
 "* centring plug" = "drawn"
 "stop ring ?" = "drawn"             # the rubber rings of the joints' stops, in their real size
 # ---- the gripper: its shapes from CAD/gripper, as film/scene.py has them. The boxes of the same names in bought.toml are the simulator's
@@ -76,6 +78,9 @@
 "fan, *" = "stand-in"
 "fan's plug, *" = "stand-in"
 "temperature sensor *" = "stand-in"  # plain boxes of a bead's size
+"gripper, supply board*" = "stand-in"   # the converter's board: a room until electronics has laid it out
+"hotend, Rapido, *" = "stand-in"
+"hotend, tube's cable tie ?" = "stand-in"
 "hotend, heat*" = "stand-in"        # the printhead: boxes and rods after its maker's 3D model
 "hotend, cooling fan" = "stand-in"
 "extruder*" = "stand-in"

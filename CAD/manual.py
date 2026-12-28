@@ -143,7 +143,8 @@ def gripper():
     groups = {"the gripper's motor onto its tool plate": ("motor", f[:4]), "the gripper's pinion": ("body", g.pinion_screws()), "the gripper's body": ("body", f[4:8]), "the gripper's rails into its body": ("rail +", f[8:12]),
               "the gripper's stops for its jaws": ("body", f[12:14]), "the gripper's jaws onto their carriages": ("finger +", [r for r in j if r[2] == 10]),
               "the gripper's springs, in the jaw +": ("spring +", j[4:5]), "the gripper's springs, in the jaw -": ("spring -", j[9:10]),
-              "the gripper's springs, in the body +": ("spring +", f[14:15]), "the gripper's springs, in the body -": ("spring -", f[15:16]), "the gripper's board onto its body": ("board", f[16:18])}
+              "the gripper's springs, in the body +": ("spring +", f[14:15]), "the gripper's springs, in the body -": ("spring -", f[15:16]), "the gripper's board onto its body": ("board", f[16:18]),
+              "the gripper's supply board onto its body": ("supply board", f[18:])}
     return {f"gripper, {n}": x for n, x in out.items()}, {n: (f"gripper, {holds}", put(rows)) for n, (holds, rows) in groups.items()}
 
 
@@ -183,7 +184,7 @@ def laid_wire(n):
 @lru_cache
 def records():
     """Every step: what is there before it (`old`), what it adds (`new`: name -> how far apart it is drawn), its screws, the cables it lays or plugs in, and its page and section."""
-    known, units, out, section, page_, cabled = tuple(fit.everything()[0]), {}, [], None, None, {}
+    known, units, out, section, page_, cabled = tuple(fit.names()), {}, [], None, None, {}
     draw, seen = things(), False
     for number, step in enumerate(order.steps(), 1):
         name = step.get("apart", "arm")
@@ -1337,7 +1338,7 @@ WHATS = {what for _, _, _, what, _ in fasteners.OTHERS}
 @lru_cache
 def bags():
     """What is in each step's bag: {step: [(size, length, class, how many, what for, how it is tightened)]}."""
-    out, known = {}, list(fit.everything()[0])
+    out, known = {}, fit.names()
     for p in records():
         now = {*p["step"].get("screws", []), *p["adds"]}
         for size, long, _, grade, count, what, key in fasteners.listed():
@@ -1501,7 +1502,7 @@ THERE = "bench top", "wide hole through the bench top", "power box"             
 
 def check(only=()):
     """Every part moved in along its way, past what is there then. A part without a way fails too, or a new one would be passed over. `only`: just these steps."""
-    known, bad, done, open_ = (*fit.everything()[0], *order.skin(), FOOT), [], 0, []
+    known, bad, done, open_ = (*fit.names(), *order.skin(), FOOT), [], 0, []
     units, drawn, came = {}, {*solids.parts(), FOOT}, set()
     moves = lambda n: solid(n) and not solids.bought_items.is_room(n) and not bends(n)
     fits = {s["name"] for f in (FITTED, *OTHER) for s, _ in solids.bought(f)} | drawn | set(solids.joints()) | set(order.skin())

@@ -54,11 +54,19 @@ WAY_OUT, STEP = 16.0, 1.0       # mm a tool is drawn off, and how finely that is
 # what stands on or in one another by design
 TOGETHER = [("extruder", "hotend, heater"), ("hotend, heater", "nozzle"), ("hotend, heater, lower", "nozzle"), *(("hotend, heater", f"hotend, wires, to the {n}") for n in ("heater", "sensor")),
             *(("tool plate", f"tool plate, lobe {i}") for i in range(1, 10)),
-            ("hotend, heater", "hotend, heater, lower"),
+            ("hotend, heater", "hotend, heater, lower"), ("hotend, heater, Rapido's", "hotend, heater, Rapido's, lower"), ("hotend, heater, Rapido's, lower", "nozzle"), ("hotend, heater, Rapido's", "nozzle"), ("hotend, heater, Rapido's", "hotend, Rapido, heatsink"),
+            *(("hotend, heater, Rapido's", f"hotend, wires, to the Rapido's {n}") for n in ("heater", "sensor")), ("hotend, Rapido, heatsink", "hotend, Rapido, tube's coupling"), ("hotend, Rapido, heatsink", "hotend, Rapido block, shelf"),
+            *(("hotend, Rapido, heatsink", f"hotend, Rapido block, {n}") for n in ("back", "front", "fan's side", "air's side")),        # it hangs in a round bore, which the walls' boxes do not show
+            *((f"hotend, power board, room for its plugs, {side}", f"hotend, wires, {n}") for side, n in (("top", "24 V from the tube"), ("right", "to the Rapido's heater"), ("left", "to the Rapido's sensor"), ("left", "to the Rapido's fan"),
+                                                                                                  ("left", "to the extruder on the mast"))),
+            ("hotend, heatsink fan, Rapido's", "hotend, wires, to the Rapido's fan"),
+            *((f"hotend, tube's cable tie {i}", n) for i in (1, 2) for n in ("filament path, tube at the extruder", "hotend, plate, tube's hold")), ("filament path, tube at the extruder, bare", "hotend, Rapido, tube's coupling"),
             *(("hotend, power board" + room, f"hotend, wires, {n}") for n, room in (("from the tool plate", ", room for its plugs, right"), ("to the heater", ", room for its plugs, right"),
               *((n, ", room for its plugs, left") for n in ("to the sensor", "to the motor", "to the heatsink fan", "to the cooling fan")))),
             ("hotend, cooling fan", "hotend, wires, to the cooling fan"),
-            *(("gripper, body, board's tongue", f"gripper, {n}") for n in ("motor", "board")), *(("gripper, plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")), ("gripper, board, plug in", "gripper, wires"),
+            *(("gripper, body, board's tongue", f"gripper, {n}") for n in ("motor", "board")), *(("gripper, plug", f"gripper, {w}") for w in ("wires", "wires, to the motor", "wires, 24 V to the motor")), *(("gripper, body, supply's tongue", f"gripper, {n}") for n in ("motor", "supply board")),
+            *(("gripper, wires, to the motor", f"gripper, wires, {w}") for w in ("48 V to its supply", "24 V to the motor")),             # out of one slot, and into one plug
+            *(("gripper, supply board, room for its parts", f"gripper, wires, {w}") for w in ("48 V to its supply", "24 V to the motor")), *(("cable tie, gripper motor's 24 V", f"gripper, wires, {w}") for w in ("48 V to its supply", "24 V to the motor")), ("gripper, board, plug in", "gripper, wires"),
             ("wire strap, wrist bracket 1, tongue", "wire strap, wrist bracket 1, ties"),
             ("wire clamp, base, cheeks", "cable tie, J1's plug"), ("wire clamp, base, tongue", "cable tie, J1's plug"), ("wire cradle, wrist bracket 2, finger", "cable tie, J6's plug"),
             *(("cable tie, gripper motor's plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")), ("cable tie, touch probe's cable", "touch probe, wires"), *((f"touch probe, foot, {a}", f"touch probe, {b}") for a in ("base", "core") for b in ("shank", "foot, its two side screws' heads")),
@@ -326,7 +334,7 @@ def friction(fitted):
     out = []
     for s, _ in items:
         if s["name"] == "gripper, plug":
-            start = next(w["points"][-1] for w in wires if w["name"] == "gripper, wires, to the motor")
+            start = next(w["points"][-1] for w in wires if w["name"] == "gripper, wires, 24 V to the motor")
         elif re.fullmatch(r"J\d plug, power( 2)?", s["name"]):
             start = s["at"] + s["out"] * s["size"][2] / 2
         else:
