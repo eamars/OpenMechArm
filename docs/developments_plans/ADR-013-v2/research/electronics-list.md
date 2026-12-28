@@ -75,7 +75,7 @@ Six things the studies did not say, or that I had said wrongly.
 | Pad | four values | as it is | below |
 | Hotend's | as it is | a new plug | its 24 V come from the tube by a plug of their own; it loses one guard, below |
 | Gripper's | as it is | as it is | its own supply takes 48 V already, its parts are for 100 V |
-| T | as it is, but for the mark | as it is, but for the plugs | the base's loses one sensor and gets a fourth XT30, for the clamp; its place is empty on the other two. The mark's sensor comes to the free input AIN2 through 1 kΩ and 100 nF, with 47 kΩ from its wire up to 3.3 V: with any one of its three wires off it reads within 0.15 V of 0 or 3.3 V |
+| T | as it is, but for the mark | as it is, but for the plugs | the base's loses one sensor and gets a fourth XT30, for the clamp; its place is empty on the other two. The mark's sensor comes to the free input AIN2 through 47 kΩ and 100 nF, with 47 kΩ from its wire up to 3.3 V: with any one of its three wires off it reads within 0.15 V of 0 or 3.3 V |
 | Contact block | as it is | as it is | its power pins carry 48 V; they still part without power. Its wires, soldered at the bench, end in one plug behind J6 |
 | Light piece | as it is | as it is | [open] |
 

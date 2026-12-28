@@ -1,22 +1,22 @@
-# Three boards alike, in the rooms the mechanical coordinator keeps for them: plugs on one long edge, ring lugs on the other, 5 mm under the board,
-# 4 on the base plate, and 10 over it. The board's origin is its middle.
+# Three boards alike, in the rooms the mechanical coordinator keeps for them. The board's origin is its lower left corner, seen on the side with the plugs, on its underside.
 
-[[place]]                               # on the base plate: plugs forwards, parts up. 4 mm over the plate, so that the arm's usual M3 x 10 has thread enough
-room = ["T board, base"]
-origin = [48.3, 0.0, 16.0]
+[[place]]                               # in the base's tray, parts up
+room = ["T board, base", "T board, base, pins"]
+carried = "board tray base"
+origin = [-5.0, -68.0, 21.0]
 x = [0.0, -1.0, 0.0]
 z = [0.0, 0.0, 1.0]
 
-[[place]]                               # behind the shoulder joint: plugs down, parts backwards. The only way it fits under the skin
-room = ["T board, shoulder"]
+[[place]]                               # behind the shoulder joint, parts backwards
+room = ["T board, shoulder", "T board, shoulder, pins"]
 carried = "T board carrier shoulder"
-origin = [23.0, -55.2, 168.0]
-x = [-1.0, 0.0, 0.0]
+origin = [10.0, -55.25, 168.0]
+x = [1.0, 0.0, 0.0]
 z = [0.0, -1.0, 0.0]
 
-[[place]]                               # across the upper arm: plugs to the shoulder, parts outwards
-room = ["T board, elbow"]
+[[place]]                               # on the upper arm, parts outwards
+room = ["T board, elbow", "T board, elbow, pins"]
 carried = "T board carrier elbow"
-origin = [205.0, 102.7, 191.0]
-x = [0.0, 0.0, -1.0]
+origin = [132.0, 102.65, 166.0]
+x = [0.0, 0.0, 1.0]
 z = [0.0, 1.0, 0.0]

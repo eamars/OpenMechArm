@@ -1,9 +1,9 @@
 (version 1)
 
-# The camera's two wires belong to the other side: 2 mm from all else, but for its own plug
+# The camera's two wires belong to the computer's side: 2 mm from all else, but for their own plug
 (rule "camera's side"
 	(constraint clearance (min 2mm))
-	(condition "A.NetClass == 'Camera' && B.NetClass != 'Camera' && !B.memberOfFootprint('J5')"))
+	(condition "A.NetClass == 'Camera' && B.NetClass != 'Camera' && !B.memberOfFootprint('J14')"))
 
 # Bare metal at 48 V: a bridge of solder must not reach the 3.3 V
 (rule "bare 48 V"
@@ -12,7 +12,6 @@
 (rule "holes by bare 48 V"
 	(constraint clearance (min 0.3mm))
 	(condition "A.Type == 'Pad' && A.NetClass == '48 V' && B.Type == 'Via' && B.NetClass != '48 V'"))
-
 # The other way round: 48 V under solder mask beside a leg that is soldered here. A splash or a scorched mask must not join them
 (rule "48 V past the module's legs"
 	(constraint clearance (min 0.35mm))
@@ -22,11 +21,3 @@
 (rule "feeds"
 	(constraint track_width (min 0.3mm))
 	(condition "A.NetClass == 'Power'"))
-(rule "48 V feeds"
-	(constraint track_width (min 0.5mm))
-	(condition "A.NetClass == '48 V'"))
-
-# The probe's plug stands close: its body 0.4 mm from the head of the left screw, one tab 0.2 mm from J1's first pin. The tabs are joined to nothing
-(rule "probe's plug, close"
-	(constraint courtyard_clearance (min -0.8mm))
-	(condition "A.Reference == 'J12' && (B.Reference == 'H1' || B.Reference == 'J1')"))

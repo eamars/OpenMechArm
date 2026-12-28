@@ -510,7 +510,7 @@
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 2147483647,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.13,
+        "track_width": 0.15,
         "tuning_profile": "",
         "via_diameter": 0.45,
         "via_drill": 0.2,
@@ -527,9 +527,9 @@
         "microvia_drill": 0.1,
         "name": "3 V",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 4,
+        "priority": 5,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.2,
+        "track_width": 0.25,
         "tuning_profile": "",
         "via_diameter": 0.45,
         "via_drill": 0.2,
@@ -565,12 +565,12 @@
         "microvia_drill": 0.1,
         "name": "Camera",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 2,
+        "priority": 3,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.25,
         "tuning_profile": "",
-        "via_diameter": 0.45,
-        "via_drill": 0.2,
+        "via_diameter": 0.5,
+        "via_drill": 0.25,
         "wire_width": 6
       },
       {
@@ -584,12 +584,31 @@
         "microvia_drill": 0.1,
         "name": "Ground",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 3,
+        "priority": 6,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
         "track_width": 0.25,
         "tuning_profile": "",
         "via_diameter": 0.45,
         "via_drill": 0.2,
+        "wire_width": 6
+      },
+      {
+        "bus_width": 12,
+        "clearance": 0.2,
+        "diff_pair_gap": 0.2,
+        "diff_pair_via_gap": 0.25,
+        "diff_pair_width": 0.2,
+        "line_style": 0,
+        "microvia_diameter": 0.3,
+        "microvia_drill": 0.1,
+        "name": "May touch 48 V",
+        "pcb_color": "rgba(0, 0, 0, 0.000)",
+        "priority": 4,
+        "schematic_color": "rgba(0, 0, 0, 0.000)",
+        "track_width": 0.25,
+        "tuning_profile": "",
+        "via_diameter": 0.5,
+        "via_drill": 0.25,
         "wire_width": 6
       },
       {
@@ -603,12 +622,12 @@
         "microvia_drill": 0.1,
         "name": "Power",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
-        "priority": 1,
+        "priority": 2,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
-        "track_width": 0.3,
+        "track_width": 0.4,
         "tuning_profile": "",
-        "via_diameter": 0.45,
-        "via_drill": 0.2,
+        "via_diameter": 0.5,
+        "via_drill": 0.25,
         "wire_width": 6
       }
     ],
@@ -618,6 +637,22 @@
     "net_colors": {},
     "netclass_assignments": {},
     "netclass_patterns": [
+      {
+        "netclass": "48 V",
+        "pattern": "+48V"
+      },
+      {
+        "netclass": "48 V",
+        "pattern": "/TRUNK_IN"
+      },
+      {
+        "netclass": "48 V",
+        "pattern": "/FUSED"
+      },
+      {
+        "netclass": "48 V",
+        "pattern": "/VSUP"
+      },
       {
         "netclass": "Power",
         "pattern": "+5V"
@@ -647,20 +682,8 @@
         "pattern": "+3V3"
       },
       {
-        "netclass": "48 V",
-        "pattern": "+48V"
-      },
-      {
-        "netclass": "48 V",
-        "pattern": "/TRUNK_IN"
-      },
-      {
-        "netclass": "48 V",
-        "pattern": "/FUSED"
-      },
-      {
-        "netclass": "48 V",
-        "pattern": "/VSUP"
+        "netclass": "Ground",
+        "pattern": "GND"
       },
       {
         "netclass": "Camera",
@@ -671,8 +694,28 @@
         "pattern": "/CAMERA_ZERO"
       },
       {
-        "netclass": "Ground",
-        "pattern": "GND"
+        "netclass": "May touch 48 V",
+        "pattern": "/CANA_H"
+      },
+      {
+        "netclass": "May touch 48 V",
+        "pattern": "/CANA_L"
+      },
+      {
+        "netclass": "May touch 48 V",
+        "pattern": "/CANB_H"
+      },
+      {
+        "netclass": "May touch 48 V",
+        "pattern": "/CANB_L"
+      },
+      {
+        "netclass": "May touch 48 V",
+        "pattern": "/CANH"
+      },
+      {
+        "netclass": "May touch 48 V",
+        "pattern": "/CANL"
       }
     ]
   },

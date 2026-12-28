@@ -2,7 +2,7 @@
 
 Run:  python Hardware/boards/t-board/line.py          some seconds
 
-From the trunk's screws a fuse (1 A), then a diode that lets nothing back (M7), a 22 uF capacitor and two ceramic ones, then the supply part
+From the trunk's plug a fuse (1 A), then a diode that lets nothing back (M7), a 22 uF capacitor and two ceramic ones, then the supply part
 (LM5164), which breaks above 100 V. Tried: the board plugged onto a live line, near the power box and at the arm's end; the line jumping
 to 60 V, where the joints alarm, and to 76 V, the highest if a gear passed only half its torque and nothing burnt it off; plus and minus
 changed over. The parts at the ends of what they may be. Assumed: 0.8 uH a metre for the pair; inside the big capacitor 0.3 to 12 ohm,
