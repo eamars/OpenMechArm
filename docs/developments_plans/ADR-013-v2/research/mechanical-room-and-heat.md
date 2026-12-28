@@ -56,17 +56,19 @@ From the power box to the mast's foot 0.5 m, up the mast 0.7, along the tube 1.3
 
 All three fit between metal and metal, without a new clamping: a hole for the magnet and one for the sensor at each.
 
-| Joint | Magnet | Sensor | Gap as drawn |
-|---|---|---|---|
-| J1 | under the shoulder bracket's stop dog, 51 from the axis | in the base's top plate, 2 below its face, up to 30° beside where the dog stands at J1 = 0 | 1 |
-| J2 | in the upper arm's stop dog, 51 from the axis | in the shoulder bracket's face, 1.5 below it, where the dog passes at about J2 = -60° | 1.5 |
-| J3 | in the forearm's inner face, 47 from the axis | in the upper arm's face, standing 1.5 proud | 4.5 |
+| Joint | Passes at | Magnet | Sensor | Gap as drawn |
+|---|---|---|---|---|
+| J1 | **22°**, 18 before the rest pose's 40 | under the shoulder bracket's stop dog, 52 from the axis | in the base's top plate, 2 below its face | 1 |
+| J2 | **-81.1°**, the rest pose | in the upper arm's stop dog, 50 from the axis | in the shoulder bracket's face, 1.5 below it | 1.5 |
+| J3 | **-120.9°**, the rest pose | in the forearm's inner face, 47 from the axis, 26° below the bar's middle | in the upper arm's face, standing 1.5 proud | 4.5 |
 
-- 0.15° is 0.13 mm at 51 and 0.12 at 47.
+- **At J1 the rest pose's own angle has no place:** a post of the base stands right under it, and the hole has to come from below, as the plate is cut from there only. The zero pin's hole takes the next stretch. 22° is the nearest that is free on the way to J1's zero; 66° is on the other side.
+- **The arm may swing there:** from the rest pose J1 turned from 8 to 48°, with J2 and J3 up to 7° and J5 up to 5° beside their angles, touches nothing in the simulator, with no tool and with each of the three.
+- Each magnet has 1 of metal round it and each sensor 2. The sensors' cables leave backwards through their holes, and nothing stands behind them.
+- 0.15° is 0.13 mm at 50 and 0.12 at 47.
 - Magnet and sensor lie flush or deeper at J1 and J2, so the stop rings pass over them.
-- **Where in the travel:** J1 near its zero, clear of the zero pin's hole; J2 anywhere from -98 to -9°, as 12° to sweep on either side end at its stops; J3 near its zero, clear of its pin's hole.
 - **Steel that turns past the sensor:** the nearest are the link's own screws on the joint, 17 or more from the mark. The screws that hold the joint stand still beside the sensor, 6 away at J1 and J2 and 7 at J3.
-- **Open:** the magnets are 8 to 13 from the joints' housings. EYOU's manuals name two sensors in a joint but not where they sit. All that lies more than 35 behind the output's face is 30 or more from the magnet; the housings are 78 to 86 long.
+- **The joints' own sensors:** by figure 2-1 of EYOU's user manual both sit at the drive's end, behind the brake. In every pose the magnets stay 42 or more from the last 30 of each housing, their own joint's and the others'. J2's magnet and J5 would come nearer only in poses in which the arm touches itself.
 
 ## Three holds that a hand can reach
 
