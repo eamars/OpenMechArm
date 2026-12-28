@@ -1,4 +1,4 @@
-"""The schematics of the boards with one page: contact-block, pad-board, gripper-board, light-piece. small_pages.py KEPT.kicad_sch FOLDER"""
+"""The schematics of the boards with one page: contact-block, pad-board, gripper-board, gripper-supply, light-piece. small_pages.py KEPT.kicad_sch FOLDER"""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -50,6 +50,22 @@ def gripper_board():
     for r, x in (("H1", 20), ("H2", 36)): p.part(r, x, 91, name=(1.4, -.5, "left"), value=(1.4, .5, "left"))
     return p
 
+def gripper_supply():
+    p = Page(old, "Gripper's supply board", 1, date="2026-12-29", paper="A4")
+    p.block("24 V for the gripper's motor, out of the tool's 48", 5.5, 5.5, 111.5, 56, "The motor stands 28 V at most. Its side and the arm's meet only over 2 kΩ, as the CAN line's zero does on the pad board.")
+    a, b, c, d = lug(p, "J1", 21, 17, True), lug(p, "J2", 21, 24, True), lug(p, "J3", 100, 17, False), lug(p, "J4", 100, 26, False); u = p.part("U1", 54, 18, name=(-3, -2.9, "left"), value=(-3, 2.9, "left"))
+    p.w(a, u["1"]); p.name("TOOL_48V", 24, 17); p.flag(30.5, 17); p.w(b, (30, 24)); p.gnd(26, 24); p.flag(30, 24); p.w(u["2"], (48, 19)); p.gnd(48, 19); p.nc(u["6"], u["4"])
+    for r, x in (("C1", 34), ("C2", 41)): q, s = p.v(r, x, 17); p.gnd(*s)
+    p.w(u["3"], c); p.name("MOTOR_24V", 60, 17); p.w(u["5"], (61, 19), (61, 26), d); p.name("MOTOR_ZERO", 64, 26)
+    for r, x in (("D1", 73), ("C3", 83), ("C4", 91)): q, s = p.v(r, x, 20); p.w((x, 17), q); p.w(s, (x, 26))
+    for r, x in (("R1", 67), ("C5", 75)): q, s = p.v(r, x, 28); p.w((x, 26), q); p.gnd(*s)
+    p.say("From the pad board's large + and -. No fuse here:\nin a short the forearm board's switch lets go.", 8, 31)
+    p.say("Gives 1.25 A, and holds itself at 1.9 to 2.6. Starts\nthe motor's own capacitors up to 350 µF. Pin 6 free:\nit runs whenever there are 48 V.", 8, 37)
+    p.say("The springs drive the motor as the jaws close, and what it then gives back\nnobody else takes: D1 does, from 24.4 to 26.9 V on.", 64, 38)
+    p.say("If a wire of the 48 V's return breaks, the converter goes out and the\nmotor's CAN part sees nothing of the 48 V.", 64, 44)
+    p.block("Screws", 5.5, 57, 111.5, 66, ""); p.part("H1", 45, 62.5, name=(1.4, -.5, "left"), value=(1.4, .5, "left")); p.part("H2", 60, 62.5, name=(1.4, -.5, "left"), value=(1.4, .5, "left"))
+    return p
+
 def light_piece():
     p = Page(old, "Light piece", 1, paper="A4")
     p.block("Two lights in a row", 5.5, 5.5, 111.5, 40, "10 mA for each colour at most: 60 mA for the piece.")
@@ -70,5 +86,5 @@ def light_piece():
     p.block("Screw", 69, 41, 111.5, 58, "Into the printed skin."); p.part("H1", 76, 51, name=(1.4, -.5, "left"), value=(1.4, .5, "left"))
     return p
 
-page = {"contact-block": contact_block, "pad-board": pad_board, "gripper-board": gripper_board, "light-piece": light_piece}[old.project]()
+page = {"contact-block": contact_block, "pad-board": pad_board, "gripper-board": gripper_board, "gripper-supply": gripper_supply, "light-piece": light_piece}[old.project]()
 finish(old, to, ((page, f"{old.project}.kicad_sch"),))

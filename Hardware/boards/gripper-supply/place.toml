@@ -1,0 +1,9 @@
+# On the gripper's second tongue, across from its first board. Its origin is the middle between its two screws, on its underside.
+[[place]]
+room = ["gripper, supply board", "gripper, supply board, converter", "gripper, supply board, room for its parts"]
+frame = "gripper"
+carried = "gripper body"
+origin = [0.0, 35.3, 32.5]
+x = [1.0, 0.0, 0.0]
+z = [0.0, 1.0, 0.0]
+meant = ["gripper, body"]
