@@ -104,7 +104,7 @@ pins = [
     { gp = 9, in = "the CAN lines have their 5 V: low", by = "pin", way = "LTV-217 4>1 -> net /ARM_5V", rests = "high", later = true },
     { gp = 10, in = "power box, signal 1: low is go", by = "pin", way = "LTV-217 4>1 -> power box 1", rests = "high", port = "port_go" },
     { gp = 11, in = "power box, signal 2: low is go", by = "pin", way = "LTV-217 4>1 -> power box 2", rests = "high", port = "port_go" },
-    { gp = 12, in = "power box, signal 3: low is go", by = "pin", way = "LTV-217 4>1 -> power box 3", rests = "high", later = true },
+    { gp = 12, in = "power box, signal 3: low is go", by = "pin", way = "LTV-217 4>1 -> power box 3", rests = "high", port = "port_supply" },
     { gp = 13, in = "power box, signal 4: low is go", by = "pin", way = "LTV-217 4>1 -> power box 4", rests = "high", later = true },
     { gp = 26, out = "lights: clock", by = "SPI1 clock", way = "74LVC2T45DC 2>7 -> lights 3", later = true },
     { gp = 27, out = "lights: data", by = "SPI1 TX", way = "74LVC2T45DC 3>6 -> lights 4", later = true },

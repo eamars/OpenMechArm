@@ -4,7 +4,8 @@
     arm.box.reset()                     # that is over, and reset was pressed
     arm.box.again()                     # both, one after the other, and the joints have woken
     arm.box.cuts = arm.box.LATEST       # the other end of what the relay may take
-    arm.box.stuck["leader", 0] = True   # what the control board's leader, or its "watch", reads of a contact, whatever that does: True is "go"
+    arm.box.stuck["leader", 0] = True   # what the control board's leader, or its "watch", reads of a contact, whatever that does: True is "go". 2 is the signal "48 V is there"
+    arm.box.runs_on = True              # the wires that switch the 48 V supply touch: it runs whatever the relay says. The contactor cuts the arm's 48 V all the same
 
 The relay's two quick contacts go to both processors of the control board. The safety line and the 48 V follow later, whatever any program does. How the circuit does
 that, and what happens when a part of it is broken: sim/stop.py. Here it is whole, and its times are the relay's own (Omron G9SE-221-T05), each at the end that is worse for the arm:
@@ -20,6 +21,8 @@ SET_TO = 0.5                            # s from the button to the delayed ones,
 BESIDE = 0.1                            # that is good to a tenth
 CLOSES = 0.05                           # s: the control board has had its power for a while when the box is reset, so it has seen the contacts open. Here it may have had it for no time at all
 WAKE = 2.2                              # s until all joints have woken
+COMES = 1.0                             # s from reset until the supply says that its 48 V are there (Mean Well's sheet: 1 s)
+FALLS = 1.0                             # s until it says that they are not, once it is told to stop (docs/electrics.md, the power box alone)
 
 
 class PowerBox:
@@ -27,10 +30,16 @@ class PowerBox:
 
     def __init__(self, arm):
         self.arm, self.on, self.quick, self.cuts, self.stuck, self.volts, self._goes = arm, False, QUICK, self.EARLIEST, {}, 0.0, 0
+        self.runs_on, self._supply = False, (False, -FALLS, False)              # told to run or not, since when, and whether its 48 V were there at that moment
 
     def reads(self, who):
         """The pins of one of the control board's processors: "leader" or "watch"."""
-        return lambda contact: self.stuck.get((who, contact), self.on)
+        return lambda contact: self.stuck.get((who, contact), self.on if contact < 2 else self._there())
+
+    def _there(self):
+        """What the supply says of its 48 V."""
+        told, since, was = self._supply
+        return self.runs_on or was and self.arm.clock.now - since < FALLS or told and (was or self.arm.clock.now - since >= COMES)
 
     def _in(self, seconds, then):
         """Unless something else is done with the box before."""
@@ -47,14 +56,16 @@ class PowerBox:
     def powered(self, volts):
         """The arm has these volts from now on. With them comes the relay, if it was off."""
         self.volts = volts
+        if (volts > 0) != self._supply[0]:
+            self._supply = volts > 0, self.arm.clock.now, self._there()
         if volts > 0 and not self.on:
             self._goes += 1
             self._in(CLOSES, lambda: self._contacts(True))
 
     def dead(self):
-        """All power is gone, that of the relay as well."""
+        """All power is gone, that of the relay as well, and the 24 V behind every signal: "48 V is there" says nothing from that moment on."""
         self._goes += 1
-        self.on = False
+        self.on, self._supply = False, (False, -FALLS, False)
 
     def lets_go(self):
         self._goes += 1
@@ -71,6 +82,6 @@ class PowerBox:
 
     def again(self):
         self.lets_go()
-        self.arm.clock.run(self.LATEST + 0.2)       # a person waits five seconds
+        self.arm.clock.run(self.LATEST + FALLS + 0.2)               # a person waits five seconds
         self.reset()
         self.arm.clock.run(WAKE)

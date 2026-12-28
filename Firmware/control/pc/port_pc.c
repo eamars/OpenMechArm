@@ -54,3 +54,7 @@ void port_keep(const void *from, int size) {
 bool port_go(int contact) {
     return goes(contact);
 }
+
+bool port_supply(void) {
+    return goes(2);
+}

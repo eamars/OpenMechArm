@@ -325,6 +325,7 @@ def power_box():
     board.firmware.control_set_up()                             # and whoever asks the board all the same gets nowhere
     arm.clock.run(0.1)
     say(not asked and board.state == "stopped" and board.link.box_words == words["stop"], f"until reset is pressed the arm cannot be set up; {board.link.box_words}")
+    arm.clock.run(1.0)                                          # until the supply's voltage has gone; a person waits five seconds
     arm.box.reset()
     arm.clock.run(3.0)
     say(standing(arm) and board.state == "stopped" and board.why == board_text["why"]["power box"] and board.set_up() and board.switch_on(), f"reset, it stays on its brakes; set up on purpose it goes on{': ' + board.why if board.why else ''}")
@@ -356,6 +357,52 @@ def power_box():
     no, said_it = not board.set_up() and standing(arm), board.link.box_words == words["not seen"]
     arm.box.again()
     say(no and said_it and board.set_up() and board.switch_on(), f"the control board starts anew, the arm having its power all the time: it wants to see the emergency stop work first{': ' + board.why if board.why else ''}")
+
+
+def supply_runs_on():
+    """The box's third signal, "48 V is there": away before reset, or the supply runs unasked; and there after it, or nobody would hear of that."""
+    words = board_text["at_box"]
+
+    def refuses(board, word):
+        asked = board.set_up()
+        board.firmware.control_set_up()                         # whoever asks the board all the same gets nowhere
+        board.arm.clock.run(0.1)
+        return not asked and not board.switch_on() and board.link.box_words == words[word]
+    arm = Arm(start=HOME)
+    board = Board(arm)
+    arm.box.runs_on = True                                      # from the very first: the main switch is on, reset is not pressed yet
+    arm.clock.run(1.0)
+    arm.power(48.0)
+    arm.clock.run(3.0)
+    say(refuses(board, "still on"), f"the wires that switch the 48 V supply touch before the arm's first start: it is not set up. {board.link.box_words}")
+    arm, board = running()
+    arm.box.runs_on = True
+    arm.clock.run(1.0)
+    goes_on = board.state == "on" and not board.why
+    arm.box.again()
+    found = standing(arm) and not any(m.fell for m in arm.motors) and refuses(board, "still on")
+    arm.box.again()
+    still = refuses(board, "still on")
+    arm.box.runs_on = False
+    arm.box.again()
+    say(goes_on and found and still and board.set_up() and board.switch_on(), f"they touch while the arm works: it works on, and the next stop is as every other. After it the arm is not set up, until they are mended{': ' + board.why if board.why else ''}")
+    arm, board = running()
+    arm.box.stuck["leader", 2] = False
+    arm.clock.run(1.0)
+    goes_on = board.state == "on" and not board.why
+    arm.box.again()
+    found = refuses(board, "no 48 V")
+    del arm.box.stuck["leader", 2]
+    arm.clock.run(0.1)
+    say(goes_on and found and board.set_up() and board.switch_on(), f"the signal's wire comes off: the arm works on, and is not set up after the next stop until the signal is back{': ' + board.why if board.why else ''}")
+    arm, board = running()
+    arm.box.lets_go()
+    arm.clock.run(arm.box.LATEST + 0.1)
+    arm.box.reset()
+    arm.clock.run(3.0)
+    early = refuses(board, "still on")
+    arm.box.again()
+    say(early and board.set_up() and board.switch_on(), f"reset pressed before the supply's voltage has gone: the arm asks for the button once more, and for five seconds{': ' + board.why if board.why else ''}")
 
 
 def power_goes():
@@ -494,7 +541,7 @@ def speed_rule():
     say(first == "untested" and board.refused is None and board.state == "on", f"the same through the whole chain: refused without the planner's mark ({first}), taken with it")
 
 
-CHECKS = (the_example, refusals, it_moves, set_up_is_read_back, stays_inside, computer_goes, board_hangs, wire_breaks, joint_fails, safety_line, power_box, power_goes, noise, late_reports, bad_wire, computer_starts_anew, other_arm, speed_rule)
+CHECKS = (the_example, refusals, it_moves, set_up_is_read_back, stays_inside, computer_goes, board_hangs, wire_breaks, joint_fails, safety_line, power_box, supply_runs_on, power_goes, noise, late_reports, bad_wire, computer_starts_anew, other_arm, speed_rule)
 
 
 def found(k):

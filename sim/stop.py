@@ -7,7 +7,9 @@ let go, and reset is pressed. With a broken contact of the grip or of the heat s
 - the arm has lost its drive within 0.7 s of the button, whatever is broken
 - letting the button go never starts it again
 - with nothing broken, the contactor closes on a dead line
-Shown besides: which failures the circuit finds by itself, by refusing the next reset.
+- the control board sets the arm up when nothing is broken, and not when the 48 V supply runs on by itself
+Shown besides: which failures the circuit finds by itself, by refusing the next reset; and which of the others the control board finds then, by its rule for the box's three signals
+(Firmware/control/core/box.h; tried with the firmware itself in sim/bus_check.py).
 
 A joint drives only with both safety channels at 24 V and 48 V on the line (EYOU's manual, 4.2.5). The safety relay is taken from its
 sheet (Omron G9SE-221-T05): both its inputs closed, then reset pressed and let go; its delayed contacts open 0.5 s, 10 % more or less, after an input,
@@ -27,6 +29,7 @@ RAMP = 0.0                  # s: the supply gives 48 V this long after it is tol
 HOLDS = 0.1                 # s: the supply's own capacitors keep feeding the arm this long after it is told to stop (assumed)
 FADES = 0.078               # s: the arm runs on from its own capacitors, idle, with the most that may be on its boards (python sim/supply.py). The resistor that empties them is
 #                             not counted: that is the bad side
+COMES, FALLS = 1.0, 1.0      # s: the diode module's DC OK contact, "48 V is there": so long after the supply is told to run, and to stop (docs/electrics.md, the power box alone)
 LATEST = 0.7                # s: button to no drive. The three above and the contactor's: 0.67
 
 # every contact, and the state it is in when nothing holds it
@@ -34,6 +37,7 @@ CONTACTS = {
     "button, contact 1": True, "button, contact 2": True, "hold-to-run grip, contact 1": False, "hold-to-run grip, contact 2": False,
     "heat switch on the braking module, 1": True, "heat switch on the braking module, 2": True, "reset button": False,
     "safety relay, contact 1 to the computer": False, "safety relay, contact 2 to the computer": False,
+    "\"48 V is there\", its contact to the computer": False,
     "safety relay, delayed contact 1": False, "safety relay, delayed contact 2": False,
     "stop contactor": False, "stop contactor, its telltale contact": True, "stop contactor, its contact to the supply relay": False,
     "supply relay": False, "supply relay, its telltale contact": True,
@@ -57,12 +61,13 @@ STOPS = ("button", "hold-to-run grip", "heat switch on the braking module")     
 
 
 def run(failure, since, diodes=True):
-    """One go, with the failure there from a time on. Returns [(time, driving, told)] and whether the contactor ever closed on a live line.
-    told = the computer hears 'you may drive' on all its inputs. diodes = one in each safety wire, so that nothing flows back from the arm."""
+    """One go, with the failure there from a time on. Returns [(time, driving, told, signals)] and whether the contactor ever closed on a live line.
+    told = the computer hears 'you may drive' on all its inputs. signals = what the control board reads: the relay's two quick contacts, and "48 V is there". diodes = one in each safety wire, so that nothing flows back from the arm."""
     out, what, spark = [], None, False
     relay = armed = line = False                # the safety relay is on; it has seen the reset loop close; the arm has 48 V
     loop = True                                 # so a loop that is closed from the start does not count as a press
     opened, last48, told_run, gives = None, -1.0, None, -1.0    # when the safety relay went off; when the arm last had 48 V; since when the supply is told to run; when it last gave
+    stopped = -FALLS                            # when the supply was last told to run
     odd = False                                 # one of its inputs went off without the other, and they have not both been off since
     by = next((n for n in STOPS if failure[0].startswith(n)), STOPS[0])                      # what stops the arm
     names = ("stop contactor", "supply relay")
@@ -118,35 +123,55 @@ def run(failure, since, diodes=True):
         wire = [(node[0] and what != "wire 1 open") or (what in ("48 V on 1", "48 V on both") and line), node[1] or (what == "48 V on both" and line)]
         if what == "wires touch":
             wire = [any(wire)] * 2
-        told = all(closed(f"safety relay, contact {i} to the computer", relay) for i in (1, 2)) and volts24 and told_run is not None
-        out.append((t, line and (all(wire) or what == "inputs off"), told))
+        signals = [volts24 and closed(f"safety relay, contact {i} to the computer", relay) for i in (1, 2)]
+        told = all(signals) and told_run is not None
+        stopped = t if runs else stopped
+        there = t - told_run >= COMES if runs else t - stopped < FALLS and stopped > 0
+        signals.append(volts24 and closed("\"48 V is there\", its contact to the computer", there))
+        out.append((t, line and (all(wire) or what == "inputs off"), told, signals))
     return out, spark
+
+
+def board(signals):
+    """What the control board makes of the box's signals at the end of all this: "sets it up", or why not. The rule of Firmware/control/core/box.c."""
+    opened, unasked, there = [False, False], False, False
+    go = False
+    for *quick, there in signals:
+        if all(quick) and not go:
+            go = True
+        elif not all(quick):
+            if go:
+                opened, go = [False, False], False
+            opened, unasked = [o or not q for o, q in zip(opened, quick)], there
+    return ("refuses: \"stop\"" if not go else "refuses: a stuck contact" if not all(opened) else "refuses: 48 V unasked" if unasked else "sets it up" if there else "refuses: no word of 48 V")
 
 
 def main() -> int:
     bad = 0
-    print(f"{'what is broken':<74}{'before the start':<18}{'while the arm runs':<44}{'button to no drive':<20}next reset")
+    print(f"{'what is broken':<74}{'before the start':<18}{'while the arm runs':<44}{'button to no drive':<20}{'next reset':<12}the control board then")
     for failure, text in FAILURES:
         cells = []
         for since in (0.0, BREAKS):
             told, spark = run(failure, since)
-            starts = any(d for t, d, _ in told if t < BREAKS)
-            lost = next((t for t, d, _ in told if t >= BREAKS and not d), END)          # no drive any more
-            warned = next((t for t, _, m in told if t >= BREAKS and not m), END) if failure[0] != "computer" else END     # the computer brakes
-            again = any(d for t, d, _ in told if PRESSED[0] + LATEST < t < RESET[1][0])
-            back = lost < PRESSED[0] and any(d for t, d, _ in told if lost < t < PRESSED[0])
-            late = next((t for t, d, _ in told if t >= PRESSED[0] and not d), END) > PRESSED[0] + LATEST
+            starts = any(d for t, d, *_ in told if t < BREAKS)
+            lost = next((t for t, d, *_ in told if t >= BREAKS and not d), END)          # no drive any more
+            warned = next((t for t, _, m, _ in told if t >= BREAKS and not m), END) if failure[0] != "computer" else END     # the computer brakes
+            again = any(d for t, d, *_ in told if PRESSED[0] + LATEST < t < RESET[1][0])
+            back = lost < PRESSED[0] and any(d for t, d, *_ in told if lost < t < PRESSED[0])
+            late = next((t for t, d, *_ in told if t >= PRESSED[0] and not d), END) > PRESSED[0] + LATEST
             bad += again or late or (failure[0] == "nothing" and (spark or not starts))
-            cells.append((starts, spark, lost, warned, again, back, any(d for t, d, _ in told if t > RESET[1][1])))
+            cells.append((starts, spark, lost, warned, again, back, any(d for t, d, *_ in told if t > RESET[1][1])))
+            finds = board([s for *_, s in told]) if failure[0] != "computer" else "-"
+            bad += failure[0] == "nothing" and finds != "sets it up" or failure[0] == "always on" and finds != "refuses: 48 V unasked"
         (starts, spark, *_), (_, _, lost, warned, again, back, runs) = cells
         if lost < PRESSED[0]:
             then = f"stops, {'braked' if lost - warned > 0.4 else 'a plain cut'}, {lost - BREAKS:.2f} s{'; 48 V comes back' if back else ''}"
         else:
             then = "runs on" if warned >= PRESSED[0] else "the computer brakes it"
         button = "-" if lost < PRESSED[0] else f"{lost - PRESSED[0]:.2f} s{'' if lost - warned > 0.4 and warned >= PRESSED[0] else ', unbraked'}"
-        print(f"{text:<74}{('starts, sparks' if spark else 'starts') if starts else 'refused':<18}{then:<44}{button + (' STARTS BY ITSELF' if again else ''):<20}{'runs' if runs else 'refused'}")
+        print(f"{text:<74}{('starts, sparks' if spark else 'starts') if starts else 'refused':<18}{then:<44}{button + (' STARTS BY ITSELF' if again else ''):<20}{f"{'runs':<12}{finds}" if runs else 'refused'}")
     without, _ = run(("48 V on both", None), BREAKS, diodes=False)
-    print(f"Without the diodes in the safety wires, 48 V touching both: the button {'does nothing' if without[-1][1] or any(d for t, d, _ in without if t > PRESSED[0] + 2 * LATEST) else 'still works'}")
+    print(f"Without the diodes in the safety wires, 48 V touching both: the button {'does nothing' if without[-1][1] or any(d for t, d, *_ in without if t > PRESSED[0] + 2 * LATEST) else 'still works'}")
     print("Verdict:", "FAIL" if bad else "pass")
     return 1 if bad else 0
 
