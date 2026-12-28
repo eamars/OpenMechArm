@@ -460,6 +460,158 @@
 			)
 			(embedded_fonts no)
 		)
+		(symbol "Device:Fuse"
+			(pin_numbers
+				(hide yes)
+			)
+			(pin_names
+				(offset 0)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "F"
+				(at 2.032 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "Fuse"
+				(at -1.905 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at -1.778 0 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "Fuse"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "fuse"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "*Fuse*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "Fuse_0_1"
+				(rectangle
+					(start -0.762 -2.54)
+					(end 0.762 2.54)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy 0 2.54) (xy 0 -2.54)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+			)
+			(symbol "Fuse_1_1"
+				(pin passive line
+					(at 0 3.81 270)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -3.81 90)
+					(length 1.27)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:R"
 			(pin_numbers
 				(hide yes)
@@ -1185,18 +1337,6 @@
 		)
 	)
 	(rectangle
-		(start 13.97 144.78)
-		(end 283.21 167.64)
-		(stroke
-			(width 0.2)
-			(type dash)
-		)
-		(fill
-			(type none)
-		)
-		(uuid "4ea9acd9-3507-5672-87d6-918e4964d0f8")
-	)
-	(rectangle
 		(start 13.97 13.97)
 		(end 283.21 142.24)
 		(stroke
@@ -1208,16 +1348,17 @@
 		)
 		(uuid "60d8cfc5-3fd9-5996-99bc-901538074965")
 	)
-	(text "Gives 1.25 A, and holds itself at 1.9 to 2.6. Starts\nthe motor's own capacitors up to 350 µF. Pin 6 free:\nit runs whenever there are 48 V."
-		(exclude_from_sim no)
-		(at 20.32 93.98 0)
-		(effects
-			(font
-				(size 1.4 1.4)
-			)
-			(justify left top)
+	(rectangle
+		(start 13.97 144.78)
+		(end 283.21 167.64)
+		(stroke
+			(width 0.2)
+			(type dash)
 		)
-		(uuid "35f8a787-c7fd-5e97-ba79-5040e8baab4d")
+		(fill
+			(type none)
+		)
+		(uuid "fe621d35-0c9f-5b61-9d37-52596500bdde")
 	)
 	(text "24 V for the gripper's motor, out of the tool's 48"
 		(exclude_from_sim no)
@@ -1241,7 +1382,18 @@
 			)
 			(justify left top)
 		)
-		(uuid "486d836c-4c64-5483-90aa-0dcfeed28b30")
+		(uuid "4785e5e0-9a36-5698-accd-f3fc457c2800")
+	)
+	(text "If the wire of the 48 V's return breaks, the converter goes out. The motor's\nzero then rises, but only through 2 kΩ: 24 mA at the very most."
+		(exclude_from_sim no)
+		(at 162.56 111.76 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left top)
+		)
+		(uuid "7b088f3d-b7a8-5f7e-9ca8-ca1068c65c7d")
 	)
 	(text "The motor stands 28 V at most. Its side and the arm's meet only over 2 kΩ, as the CAN line's zero does on the pad board."
 		(exclude_from_sim no)
@@ -1254,28 +1406,6 @@
 		)
 		(uuid "7d8134bc-339f-54d2-8e7f-f90b4bf9c791")
 	)
-	(text "From the pad board's large + and -. No fuse here:\nin a short the forearm board's switch lets go."
-		(exclude_from_sim no)
-		(at 20.32 78.74 0)
-		(effects
-			(font
-				(size 1.4 1.4)
-			)
-			(justify left top)
-		)
-		(uuid "7fa850f1-45dc-5481-860c-16bb739f7ab3")
-	)
-	(text "If a wire of the 48 V's return breaks, the converter goes out and the\nmotor's CAN part sees nothing of the 48 V."
-		(exclude_from_sim no)
-		(at 162.56 111.76 0)
-		(effects
-			(font
-				(size 1.4 1.4)
-			)
-			(justify left top)
-		)
-		(uuid "b4d071b4-a21b-5c27-824f-02c8c2397e30")
-	)
 	(text "The springs drive the motor as the jaws close, and what it then gives back\nnobody else takes: D1 does, from 24.4 to 26.9 V on."
 		(exclude_from_sim no)
 		(at 162.56 96.52 0)
@@ -1285,207 +1415,109 @@
 			)
 			(justify left top)
 		)
-		(uuid "fe1353e1-cbb8-5419-95c2-dc90526bb9bb")
+		(uuid "9c41e080-8120-5924-8b23-1fc57eb6b479")
 	)
-	(junction
-		(at 190.5 66.04)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "211ec12b-7405-5bc5-80e7-00f571bb04d5")
+	(text "Gives 1.25 A, and holds itself at 1.9 to 2.6. Starts\nthe motor's own capacitors up to 350 µF. Pin 6 free:\nit runs whenever there are 48 V."
+		(exclude_from_sim no)
+		(at 20.32 99.06 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left top)
+		)
+		(uuid "9d0b06cc-3de9-5ac1-99b8-15694e5c94e8")
 	)
-	(junction
-		(at 231.14 43.18)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "3a9f72b0-3a28-5845-9cca-63eac334b172")
-	)
-	(junction
-		(at 86.36 43.18)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "48a63b60-0f59-5324-864e-41991832b495")
-	)
-	(junction
-		(at 77.47 43.18)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "5c239791-3d51-51f7-8ae4-f737217b16f8")
-	)
-	(junction
-		(at 104.14 43.18)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "8a7d80d5-2fb7-5488-aa3b-aa4eb148032a")
-	)
-	(junction
-		(at 231.14 66.04)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "8aae2a58-584e-521f-89ff-a7667cfd04a6")
-	)
-	(junction
-		(at 66.04 60.96)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "adad0557-585d-5a3d-a71e-35a665d510ac")
-	)
-	(junction
-		(at 185.42 43.18)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "b3ae2b6e-55da-5c3e-98a1-38b9235320cd")
-	)
-	(junction
-		(at 185.42 66.04)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "cac60e5a-dfdb-5637-835f-79be4773fec4")
-	)
-	(junction
-		(at 210.82 66.04)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "e0b4ffa6-ca3e-5b17-a115-f3fed3b903a1")
-	)
-	(junction
-		(at 170.18 66.04)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "e1a9d11f-41f9-5268-8815-c0394e1cef83")
+	(text "From the pad board's large + and -. The fuse is for a\nconverter that is half broken: in a dead short the\nforearm board's switch lets go as well."
+		(exclude_from_sim no)
+		(at 20.32 78.74 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left top)
+		)
+		(uuid "bb7d95f8-ffe9-5d3f-b4ea-83b9273fa573")
 	)
 	(junction
 		(at 210.82 43.18)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "f96befb0-d08d-59ed-bf8a-fc1b17748c58")
+		(uuid "047869e2-512a-542a-8df6-a917b1b42343")
+	)
+	(junction
+		(at 231.14 43.18)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "5e280ff0-b13f-59b2-a74f-a500df1a1faf")
+	)
+	(junction
+		(at 190.5 66.04)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "77900d09-20cc-5c61-ab14-3176f2859aba")
+	)
+	(junction
+		(at 81.28 43.18)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "83934811-bcb3-52e5-94b2-790fab8cbbb7")
+	)
+	(junction
+		(at 99.06 43.18)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "96b38ad1-7ce8-5d86-8062-4fec9396b7b1")
+	)
+	(junction
+		(at 55.88 60.96)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "97e90ca3-4111-5c59-aee1-5cf9048a6829")
+	)
+	(junction
+		(at 185.42 43.18)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "9e398435-3084-52e1-bf0a-15b74a340f49")
+	)
+	(junction
+		(at 185.42 66.04)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d91b3403-7310-5bc6-a6a7-2c1d7bcfbd13")
+	)
+	(junction
+		(at 74.93 43.18)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "e7b88452-8bf2-570f-a967-d699bf74f156")
+	)
+	(junction
+		(at 231.14 66.04)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "fa250e8d-5515-5a15-9b8c-25a48aaee6ff")
+	)
+	(junction
+		(at 170.18 66.04)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ff55f213-7815-5ef7-b2ba-318b031c064a")
+	)
+	(junction
+		(at 210.82 66.04)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "ffa9bb24-6db7-578e-8263-eb73bc938edc")
 	)
 	(no_connect
 		(at 127 45.72)
-		(uuid "2087b9b5-ca53-5a87-99b8-284272469648")
+		(uuid "39231fe4-bf8c-5592-9a0d-6bec6ec089bd")
 	)
 	(no_connect
 		(at 147.32 45.72)
-		(uuid "892b98cc-7bc8-5eee-b639-122535934b1f")
-	)
-	(wire
-		(pts
-			(xy 147.32 43.18) (xy 185.42 43.18)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "13f0ba8c-5bfd-5c79-a65c-237b0531c80d")
-	)
-	(wire
-		(pts
-			(xy 231.14 58.42) (xy 231.14 66.04)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "22302d00-1e71-5725-800a-f09a494eb2f3")
-	)
-	(wire
-		(pts
-			(xy 231.14 43.18) (xy 231.14 50.8)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2562d522-833c-5109-b559-bb785c9f5f08")
-	)
-	(wire
-		(pts
-			(xy 231.14 43.18) (xy 248.92 43.18)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "2d6e9cf7-1a5f-542b-9aed-42313e200c17")
-	)
-	(wire
-		(pts
-			(xy 210.82 58.42) (xy 210.82 66.04)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "38c01bb3-5434-554e-86d3-4a708f293714")
-	)
-	(wire
-		(pts
-			(xy 210.82 43.18) (xy 231.14 43.18)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "38de3091-1b17-536e-a96f-87304a5a8445")
-	)
-	(wire
-		(pts
-			(xy 147.32 48.26) (xy 154.94 48.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "41e9a415-4f99-5e48-a4e7-88344150a233")
-	)
-	(wire
-		(pts
-			(xy 170.18 66.04) (xy 170.18 71.12)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "47a49774-8111-5795-8a76-ef52531ae0fe")
-	)
-	(wire
-		(pts
-			(xy 58.42 43.18) (xy 77.47 43.18)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5506c035-be10-5b1a-8e74-135ec36d8db9")
-	)
-	(wire
-		(pts
-			(xy 121.92 48.26) (xy 127 48.26)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "56bd1750-1e5a-5680-a275-6318af7790a4")
-	)
-	(wire
-		(pts
-			(xy 185.42 43.18) (xy 210.82 43.18)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "5b09ded8-ad24-53ae-ad91-19ec32a5ec86")
-	)
-	(wire
-		(pts
-			(xy 185.42 66.04) (xy 190.5 66.04)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "6189e986-c843-54f2-b5f8-e651018acf92")
+		(uuid "bbbdfa87-a183-5cfa-a5b1-5b6c19023eb0")
 	)
 	(wire
 		(pts
@@ -1495,27 +1527,17 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "672c21c8-5274-59b4-b90c-3d501e9ab6ae")
+		(uuid "0220d6de-b771-5ea7-84ce-e60321acfec4")
 	)
 	(wire
 		(pts
-			(xy 66.04 60.96) (xy 76.2 60.96)
+			(xy 185.42 66.04) (xy 190.5 66.04)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "70f83010-83bd-5c15-9ecd-7c8d6a6eefd2")
-	)
-	(wire
-		(pts
-			(xy 86.36 43.18) (xy 104.14 43.18)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "74e76462-bbf3-523d-88f5-5407fae740c9")
+		(uuid "0b2b1d4c-dcba-5406-aab6-80fe0da49f66")
 	)
 	(wire
 		(pts
@@ -1525,107 +1547,7 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "87124085-e972-5fcd-8050-d07775d35356")
-	)
-	(wire
-		(pts
-			(xy 231.14 66.04) (xy 248.92 66.04)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8a8209c1-3f55-5cf0-939e-541df4062be9")
-	)
-	(wire
-		(pts
-			(xy 154.94 48.26) (xy 154.94 66.04)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8c631bf2-92b6-51b6-81d3-634a5147991a")
-	)
-	(wire
-		(pts
-			(xy 154.94 66.04) (xy 170.18 66.04)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a160cac9-8802-5106-bc85-9654913099dd")
-	)
-	(wire
-		(pts
-			(xy 104.14 43.18) (xy 127 43.18)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ac8252e0-fe0e-5f22-9ad2-b682bcff7335")
-	)
-	(wire
-		(pts
-			(xy 58.42 60.96) (xy 66.04 60.96)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b533ebcc-35a1-50bb-a6bd-265c43abcde0")
-	)
-	(wire
-		(pts
-			(xy 210.82 43.18) (xy 210.82 50.8)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c0d86f69-2280-5003-9b64-ea9c05fdd920")
-	)
-	(wire
-		(pts
-			(xy 190.5 66.04) (xy 190.5 71.12)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c7e77366-fa98-53eb-af53-0f672c9172f3")
-	)
-	(wire
-		(pts
-			(xy 185.42 58.42) (xy 185.42 66.04)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c9796b14-862b-5a0d-aee3-8d0c61614a77")
-	)
-	(wire
-		(pts
-			(xy 185.42 43.18) (xy 185.42 50.8)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "d6ff747a-fc04-5201-8a65-f9a227199408")
-	)
-	(wire
-		(pts
-			(xy 77.47 43.18) (xy 86.36 43.18)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e79455fe-b771-51c9-977a-5e5b22848d28")
+		(uuid "10ad71cd-710a-557f-8dc4-6b52ddd6229d")
 	)
 	(wire
 		(pts
@@ -1635,27 +1557,267 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f7a69496-fc16-578a-8cb4-42e28f0f661d")
+		(uuid "17bd7eba-f498-5cde-b698-64925d8185b4")
+	)
+	(wire
+		(pts
+			(xy 231.14 58.42) (xy 231.14 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2eff7142-2744-5a1b-965b-8239d46ce5a7")
+	)
+	(wire
+		(pts
+			(xy 99.06 43.18) (xy 127 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3555d8dc-c575-536e-a0a1-60cc84d00e44")
+	)
+	(wire
+		(pts
+			(xy 231.14 43.18) (xy 231.14 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3a84be11-d2e7-5e8c-95e3-de2f965d8b7d")
+	)
+	(wire
+		(pts
+			(xy 121.92 48.26) (xy 127 48.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3c6e7501-90fe-5303-a2cd-a1bbb5a1789f")
+	)
+	(wire
+		(pts
+			(xy 48.26 60.96) (xy 55.88 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4b9e211b-7be8-5423-bf13-4203f8e65643")
+	)
+	(wire
+		(pts
+			(xy 55.88 60.96) (xy 66.04 60.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5a8d0949-28b6-56fd-9223-39be9000c2af")
+	)
+	(wire
+		(pts
+			(xy 185.42 43.18) (xy 210.82 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "60ad7c1b-d813-5bd5-847c-2ad75e052be6")
+	)
+	(wire
+		(pts
+			(xy 185.42 58.42) (xy 185.42 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "61d53ff6-419d-56e7-82d5-bb788f884927")
+	)
+	(wire
+		(pts
+			(xy 210.82 43.18) (xy 231.14 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6d18b3f8-ab0f-567d-8781-ce69bbf4ad96")
+	)
+	(wire
+		(pts
+			(xy 71.12 43.18) (xy 74.93 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "70bdbb66-ad0b-572b-8d6a-1ad30fceded1")
+	)
+	(wire
+		(pts
+			(xy 147.32 48.26) (xy 154.94 48.26)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "75c9ddbf-da0e-5f03-b463-a7df3c325fd8")
+	)
+	(wire
+		(pts
+			(xy 154.94 48.26) (xy 154.94 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8054315e-b464-58c4-bdfd-003e7b64040c")
+	)
+	(wire
+		(pts
+			(xy 170.18 66.04) (xy 170.18 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8b2a995b-507f-5c82-aa88-7d4d5130bf23")
+	)
+	(wire
+		(pts
+			(xy 48.26 43.18) (xy 63.5 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8f2d9399-c32a-5c5d-acc9-b0fe7091fa7a")
+	)
+	(wire
+		(pts
+			(xy 185.42 43.18) (xy 185.42 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "917ec554-0c3c-5ee8-891f-e54f870d8d44")
+	)
+	(wire
+		(pts
+			(xy 154.94 66.04) (xy 170.18 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "9383cc89-c13f-5104-a709-2951514bf6d1")
+	)
+	(wire
+		(pts
+			(xy 210.82 58.42) (xy 210.82 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "96a1d4b3-85ee-57a5-a66b-c4b7df55ee29")
+	)
+	(wire
+		(pts
+			(xy 81.28 43.18) (xy 99.06 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a40621e2-0c7d-5049-bdda-96992c4ae047")
+	)
+	(wire
+		(pts
+			(xy 231.14 43.18) (xy 248.92 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a7890a6d-9424-546c-8cfd-bf41d7f3924f")
+	)
+	(wire
+		(pts
+			(xy 190.5 66.04) (xy 190.5 71.12)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aa5b5943-8c31-50be-bc9e-cd45a32b6c2a")
+	)
+	(wire
+		(pts
+			(xy 147.32 43.18) (xy 185.42 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "bec996ac-4cdc-577d-8e44-17c081d60e85")
+	)
+	(wire
+		(pts
+			(xy 210.82 43.18) (xy 210.82 50.8)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c5293291-cfdc-5282-9ea0-ebbf4149bd18")
+	)
+	(wire
+		(pts
+			(xy 231.14 66.04) (xy 248.92 66.04)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d6658718-4b72-56c5-be12-7919117d0df7")
+	)
+	(wire
+		(pts
+			(xy 74.93 43.18) (xy 81.28 43.18)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "f6802cfc-5115-53a3-92a8-8f394a47eeec")
+	)
+	(label "CONVERTER_48V"
+		(at 104.14 43.18 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "216ac2fc-12ee-5e88-8b3f-5b9e78de1a02")
 	)
 	(label "TOOL_48V"
-		(at 60.96 43.18 0)
+		(at 49.53 43.18 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
 			(justify left bottom)
 		)
-		(uuid "2a4a7ae1-06e9-5e35-931c-b7536face5a1")
-	)
-	(label "MOTOR_ZERO"
-		(at 162.56 66.04 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "72ac4dc9-9d33-5133-b1bd-b9d64c24a8ef")
+		(uuid "4d5cd8fb-7f7f-5f70-9651-ce09c67ecdd3")
 	)
 	(label "MOTOR_24V"
 		(at 152.4 43.18 0)
@@ -1665,22 +1827,31 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "f05e5273-aeaa-5cac-8542-f021be7b5d8e")
+		(uuid "67dc91dd-8e6c-5957-b294-31ce80c5b7b4")
+	)
+	(label "MOTOR_ZERO"
+		(at 162.56 66.04 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ac704318-1c09-571c-9457-de46fb8e9b6f")
 	)
 	(symbol
-		(lib_id "Connector_Generic:Conn_01x01")
-		(at 53.34 43.18 0)
-		(mirror y)
+		(lib_id "Device:Fuse")
+		(at 67.31 43.18 90)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom no)
+		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "111401b6-2dbd-5482-beff-7eee9ff9dbcf")
-		(property "Reference" "J1"
-			(at 53.34 40.386 0)
+		(uuid "060f8ccf-4d42-4149-b34b-b300cbda7549")
+		(property "Reference" "F1"
+			(at 67.31 40.513 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1689,19 +1860,18 @@
 				)
 			)
 		)
-		(property "Value" "48 V, plus, 18 AWG"
-			(at 51.054 43.18 0)
+		(property "Value" "1 A, 125 V"
+			(at 67.31 45.847 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Footprint" "openmecharm:Wire_18AWG"
-			(at 53.34 43.18 0)
+		(property "Footprint" "openmecharm:Fuse_2410"
+			(at 67.31 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1712,7 +1882,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 53.34 43.18 0)
+			(at 67.31 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1723,7 +1893,110 @@
 			)
 		)
 		(property "Description" ""
-			(at 53.34 43.18 0)
+			(at 67.31 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C3099"
+			(at 67.31 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "MPN" "0451001.MRL"
+			(at 67.31 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f478c0a1-3e09-4c98-94be-0c3e1b350994")
+		)
+		(pin "2"
+			(uuid "a3e72111-28f0-4761-857b-f77872abf4fe")
+		)
+		(instances
+			(project "gripper-supply"
+				(path "/86c8be58-b48e-5028-8ee7-7b445be7d5e4"
+					(reference "F1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Connector_Generic:Conn_01x01")
+		(at 43.18 43.18 0)
+		(mirror y)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "111401b6-2dbd-5482-beff-7eee9ff9dbcf")
+		(property "Reference" "J1"
+			(at 43.18 40.386 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "48 V, plus, 20 AWG"
+			(at 40.894 43.18 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "openmecharm:Wire_18AWG"
+			(at 43.18 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 43.18 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 43.18 43.18 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1747,7 +2020,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 121.92 48.26 0)
+		(at 99.06 50.8 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -1755,9 +2028,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "12cf5d92-9429-5f67-87cd-beb6a7c9cc5f")
-		(property "Reference" "#PWR104"
-			(at 121.92 48.26 0)
+		(uuid "127dcd86-7ab7-551d-b7cf-a2e5e8475459")
+		(property "Reference" "#PWR106"
+			(at 99.06 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1768,7 +2041,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 121.92 52.324 0)
+			(at 99.06 54.864 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1778,7 +2051,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 121.92 48.26 0)
+			(at 99.06 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1789,7 +2062,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 121.92 48.26 0)
+			(at 99.06 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1800,7 +2073,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 121.92 48.26 0)
+			(at 99.06 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1811,20 +2084,20 @@
 			)
 		)
 		(pin "1"
-			(uuid "49e8c86f-76e9-55bd-a91f-445e0bbb1109")
+			(uuid "76286175-9e1b-52e2-aa5e-8583ed9558f0")
 		)
 		(instances
 			(project "gripper-supply"
 				(path "/86c8be58-b48e-5028-8ee7-7b445be7d5e4"
-					(reference "#PWR104")
+					(reference "#PWR106")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "Device:C")
-		(at 104.14 46.99 0)
+		(lib_id "power:GND")
+		(at 81.28 50.8 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -1832,31 +2105,30 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "17842bd7-9b3b-51e6-a58d-9eaf25a35922")
-		(property "Reference" "C2"
-			(at 106.68 45.72 0)
+		(uuid "16829996-7a13-5c3f-9d27-441065d5fbfc")
+		(property "Reference" "#PWR105"
+			(at 81.28 50.8 0)
+			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Value" "2.2uF 100V"
-			(at 106.68 48.26 0)
+		(property "Value" "GND"
+			(at 81.28 54.864 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
 			)
 		)
-		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
-			(at 104.14 46.99 0)
+		(property "Footprint" ""
+			(at 81.28 50.8 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1867,7 +2139,85 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 104.14 46.99 0)
+			(at 81.28 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 81.28 50.8 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f41384cb-8c6c-59be-bfff-683a68095a48")
+		)
+		(instances
+			(project "gripper-supply"
+				(path "/86c8be58-b48e-5028-8ee7-7b445be7d5e4"
+					(reference "#PWR105")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:C")
+		(at 99.06 46.99 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "17842bd7-9b3b-51e6-a58d-9eaf25a35922")
+		(property "Reference" "C2"
+			(at 101.6 45.72 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "2.2uF 100V"
+			(at 101.6 48.26 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
+			(at 99.06 46.99 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 99.06 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1878,7 +2228,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 104.14 46.99 0)
+			(at 99.06 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1889,7 +2239,7 @@
 			)
 		)
 		(property "MPN" "FS32X225K101EGG"
-			(at 104.14 46.99 0)
+			(at 99.06 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1900,7 +2250,7 @@
 			)
 		)
 		(property "LCSC" "C153036"
-			(at 104.14 46.99 0)
+			(at 99.06 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1927,7 +2277,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 86.36 46.99 0)
+		(at 81.28 46.99 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -1937,7 +2287,7 @@
 		(dnp no)
 		(uuid "1d3976b1-0242-589b-9313-7c982196edd6")
 		(property "Reference" "C1"
-			(at 88.9 45.72 0)
+			(at 83.82 45.72 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1948,7 +2298,7 @@
 			)
 		)
 		(property "Value" "2.2uF 100V"
-			(at 88.9 48.26 0)
+			(at 83.82 48.26 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -1959,7 +2309,7 @@
 			)
 		)
 		(property "Footprint" "Capacitor_SMD:C_1210_3225Metric"
-			(at 86.36 46.99 0)
+			(at 81.28 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1970,7 +2320,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 86.36 46.99 0)
+			(at 81.28 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1981,7 +2331,7 @@
 			)
 		)
 		(property "Description" "Unpolarized capacitor"
-			(at 86.36 46.99 0)
+			(at 81.28 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1992,7 +2342,7 @@
 			)
 		)
 		(property "MPN" "FS32X225K101EGG"
-			(at 86.36 46.99 0)
+			(at 81.28 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2003,7 +2353,7 @@
 			)
 		)
 		(property "LCSC" "C153036"
-			(at 86.36 46.99 0)
+			(at 81.28 46.99 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2126,160 +2476,6 @@
 			(project "gripper-supply"
 				(path "/86c8be58-b48e-5028-8ee7-7b445be7d5e4"
 					(reference "C3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 77.47 43.18 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "238647f4-ea31-5898-88e8-bdea5de9d687")
-		(property "Reference" "#FLG101"
-			(at 77.47 43.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 77.47 39.37 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 77.47 43.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 77.47 43.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 77.47 43.18 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "ff4c9246-84cc-5f56-9728-3f968ff6a7de")
-		)
-		(instances
-			(project "gripper-supply"
-				(path "/86c8be58-b48e-5028-8ee7-7b445be7d5e4"
-					(reference "#FLG101")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 86.36 50.8 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "23b2f0f7-0ee1-5a02-8558-15b693829718")
-		(property "Reference" "#PWR105"
-			(at 86.36 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 86.36 54.864 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 86.36 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 86.36 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 86.36 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "b10fa4e4-c803-5e30-ad59-56a336912d4d")
-		)
-		(instances
-			(project "gripper-supply"
-				(path "/86c8be58-b48e-5028-8ee7-7b445be7d5e4"
-					(reference "#PWR105")
 					(unit 1)
 				)
 			)
@@ -2410,7 +2606,7 @@
 				)
 			)
 		)
-		(property "Value" "motor, zero, 18 AWG"
+		(property "Value" "motor, zero, its own wire"
 			(at 256.286 66.04 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2461,83 +2657,6 @@
 			(project "gripper-supply"
 				(path "/86c8be58-b48e-5028-8ee7-7b445be7d5e4"
 					(reference "J4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 190.5 78.74 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "30f779e4-6bd7-5cf1-89d8-d71132cc9490")
-		(property "Reference" "#PWR108"
-			(at 190.5 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 190.5 82.804 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 190.5 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 190.5 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 190.5 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "458aedaf-5068-5b06-ba31-540f47633d31")
-		)
-		(instances
-			(project "gripper-supply"
-				(path "/86c8be58-b48e-5028-8ee7-7b445be7d5e4"
-					(reference "#PWR108")
 					(unit 1)
 				)
 			)
@@ -2613,83 +2732,6 @@
 			(project "gripper-supply"
 				(path "/86c8be58-b48e-5028-8ee7-7b445be7d5e4"
 					(reference "H1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 104.14 50.8 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "4b90b87b-075c-5643-be5b-1bb7698ad724")
-		(property "Reference" "#PWR106"
-			(at 104.14 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 104.14 54.864 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 104.14 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 104.14 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 104.14 50.8 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "607e2da9-38f7-5843-9001-69c29c59554e")
-		)
-		(instances
-			(project "gripper-supply"
-				(path "/86c8be58-b48e-5028-8ee7-7b445be7d5e4"
-					(reference "#PWR106")
 					(unit 1)
 				)
 			)
@@ -2799,6 +2841,160 @@
 		)
 	)
 	(symbol
+		(lib_id "power:GND")
+		(at 170.18 78.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "589c903d-c617-5dcd-b6af-6ebcf1a3b997")
+		(property "Reference" "#PWR107"
+			(at 170.18 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 170.18 82.804 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 170.18 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 170.18 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 170.18 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "20a09c53-1262-5351-91d1-b26e039c00b1")
+		)
+		(instances
+			(project "gripper-supply"
+				(path "/86c8be58-b48e-5028-8ee7-7b445be7d5e4"
+					(reference "#PWR107")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 55.88 60.96 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "60596f27-d869-5062-9182-a1bdd69819a0")
+		(property "Reference" "#PWR102"
+			(at 55.88 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 55.88 65.024 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 55.88 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 55.88 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 55.88 60.96 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b366dccb-4a1b-5434-9412-8f61b4df719a")
+		)
+		(instances
+			(project "gripper-supply"
+				(path "/86c8be58-b48e-5028-8ee7-7b445be7d5e4"
+					(reference "#PWR102")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
 		(lib_id "Device:R")
 		(at 170.18 74.93 0)
 		(unit 1)
@@ -2902,85 +3098,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:PWR_FLAG")
-		(at 76.2 60.96 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "93a2b051-bad5-5963-ac56-453dfa3987d1")
-		(property "Reference" "#FLG103"
-			(at 76.2 60.96 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "PWR_FLAG"
-			(at 76.2 57.15 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 76.2 60.96 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 76.2 60.96 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 76.2 60.96 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "23984a93-d373-50d3-9741-027d2381373e")
-		)
-		(instances
-			(project "gripper-supply"
-				(path "/86c8be58-b48e-5028-8ee7-7b445be7d5e4"
-					(reference "#FLG103")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
 		(lib_id "power:GND")
-		(at 170.18 78.74 0)
+		(at 190.5 78.74 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2988,9 +3107,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "97b54c8c-2f2a-5d83-a3d6-e4b1f7fd54a9")
-		(property "Reference" "#PWR107"
-			(at 170.18 78.74 0)
+		(uuid "6f37a6e0-b9db-50a7-bcbc-635eaea71b0d")
+		(property "Reference" "#PWR108"
+			(at 190.5 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3001,7 +3120,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 170.18 82.804 0)
+			(at 190.5 82.804 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3011,7 +3130,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 170.18 78.74 0)
+			(at 190.5 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3022,7 +3141,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 170.18 78.74 0)
+			(at 190.5 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3033,7 +3152,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 170.18 78.74 0)
+			(at 190.5 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3044,12 +3163,166 @@
 			)
 		)
 		(pin "1"
-			(uuid "ad928a21-4de8-52a8-847b-04809dc3e60a")
+			(uuid "54045e16-fb6a-5423-bf24-6fc02c6b0fd8")
 		)
 		(instances
 			(project "gripper-supply"
 				(path "/86c8be58-b48e-5028-8ee7-7b445be7d5e4"
-					(reference "#PWR107")
+					(reference "#PWR108")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:PWR_FLAG")
+		(at 74.93 43.18 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8766c602-45ba-5159-96d0-86943cfeda02")
+		(property "Reference" "#FLG101"
+			(at 74.93 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "PWR_FLAG"
+			(at 74.93 39.37 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 74.93 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 74.93 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 74.93 43.18 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6e6634fb-b986-5bdf-b79b-a0a78a19b59f")
+		)
+		(instances
+			(project "gripper-supply"
+				(path "/86c8be58-b48e-5028-8ee7-7b445be7d5e4"
+					(reference "#FLG101")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 121.92 48.26 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "97247988-4855-5996-a039-8f48d30c4f32")
+		(property "Reference" "#PWR104"
+			(at 121.92 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 121.92 52.324 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 121.92 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 121.92 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 121.92 48.26 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "bc23ddd8-aa50-507c-b7d0-df8bc0526384")
+		)
+		(instances
+			(project "gripper-supply"
+				(path "/86c8be58-b48e-5028-8ee7-7b445be7d5e4"
+					(reference "#PWR104")
 					(unit 1)
 				)
 			)
@@ -3076,7 +3349,7 @@
 				)
 			)
 		)
-		(property "Value" "motor, 24 V, 18 AWG"
+		(property "Value" "motor, 24 V, its own wire"
 			(at 256.286 43.18 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3209,7 +3482,7 @@
 	)
 	(symbol
 		(lib_id "Connector_Generic:Conn_01x01")
-		(at 53.34 60.96 0)
+		(at 43.18 60.96 0)
 		(mirror y)
 		(unit 1)
 		(body_style 1)
@@ -3220,7 +3493,7 @@
 		(dnp no)
 		(uuid "c463607e-2985-552d-bcfb-e83acee41264")
 		(property "Reference" "J2"
-			(at 53.34 58.166 0)
+			(at 43.18 58.166 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3229,8 +3502,8 @@
 				)
 			)
 		)
-		(property "Value" "48 V, return, 18 AWG"
-			(at 51.054 60.96 0)
+		(property "Value" "48 V, return, 20 AWG"
+			(at 40.894 60.96 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3241,7 +3514,7 @@
 			)
 		)
 		(property "Footprint" "openmecharm:Wire_18AWG"
-			(at 53.34 60.96 0)
+			(at 43.18 60.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3252,7 +3525,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 53.34 60.96 0)
+			(at 43.18 60.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3263,7 +3536,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 53.34 60.96 0)
+			(at 43.18 60.96 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3481,7 +3754,7 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
+		(lib_id "power:PWR_FLAG")
 		(at 66.04 60.96 0)
 		(unit 1)
 		(body_style 1)
@@ -3490,8 +3763,8 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "da567d7f-eaa6-51a5-922b-6e331ffa586f")
-		(property "Reference" "#PWR102"
+		(uuid "dae9a611-cdfc-5305-a195-bca72fc9aa2f")
+		(property "Reference" "#FLG103"
 			(at 66.04 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -3502,8 +3775,8 @@
 				)
 			)
 		)
-		(property "Value" "GND"
-			(at 66.04 65.024 0)
+		(property "Value" "PWR_FLAG"
+			(at 66.04 57.15 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3546,12 +3819,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "58ecf998-812b-5cfc-a949-fab3bd1c9788")
+			(uuid "c96cd713-42c4-5fa3-9e3e-b43326ee3227")
 		)
 		(instances
 			(project "gripper-supply"
 				(path "/86c8be58-b48e-5028-8ee7-7b445be7d5e4"
-					(reference "#PWR102")
+					(reference "#FLG103")
 					(unit 1)
 				)
 			)

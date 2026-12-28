@@ -566,6 +566,10 @@
         "pattern": "/TOOL_48V"
       },
       {
+        "netclass": "48 V",
+        "pattern": "/CONVERTER_48V"
+      },
+      {
         "netclass": "Motor",
         "pattern": "/MOTOR_24V"
       },

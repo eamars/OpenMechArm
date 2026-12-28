@@ -53,16 +53,16 @@ def gripper_board():
 def gripper_supply():
     p = Page(old, "Gripper's supply board", 1, date="2026-12-29", paper="A4")
     p.block("24 V for the gripper's motor, out of the tool's 48", 5.5, 5.5, 111.5, 56, "The motor stands 28 V at most. Its side and the arm's meet only over 2 kΩ, as the CAN line's zero does on the pad board.")
-    a, b, c, d = lug(p, "J1", 21, 17, True), lug(p, "J2", 21, 24, True), lug(p, "J3", 100, 17, False), lug(p, "J4", 100, 26, False); u = p.part("U1", 54, 18, name=(-3, -2.9, "left"), value=(-3, 2.9, "left"))
-    p.w(a, u["1"]); p.name("TOOL_48V", 24, 17); p.flag(30.5, 17); p.w(b, (30, 24)); p.gnd(26, 24); p.flag(30, 24); p.w(u["2"], (48, 19)); p.gnd(48, 19); p.nc(u["6"], u["4"])
-    for r, x in (("C1", 34), ("C2", 41)): q, s = p.v(r, x, 17); p.gnd(*s)
+    a, b, c, d = lug(p, "J1", 17, 17, True), lug(p, "J2", 17, 24, True), lug(p, "J3", 100, 17, False), lug(p, "J4", 100, 26, False); u = p.part("U1", 54, 18, name=(-3, -2.9, "left"), value=(-3, 2.9, "left"))
+    e, f = p.h("F1", 25, 17); p.w(a, e); p.name("TOOL_48V", 19.5, 17); p.w(f, u["1"]); p.flag(29.5, 17); p.name("CONVERTER_48V", 41, 17); p.w(b, (26, 24)); p.gnd(22, 24); p.flag(26, 24); p.w(u["2"], (48, 19)); p.gnd(48, 19); p.nc(u["6"], u["4"])
+    for r, x in (("C1", 32), ("C2", 39)): q, s = p.v(r, x, 17); p.gnd(*s)
     p.w(u["3"], c); p.name("MOTOR_24V", 60, 17); p.w(u["5"], (61, 19), (61, 26), d); p.name("MOTOR_ZERO", 64, 26)
     for r, x in (("D1", 73), ("C3", 83), ("C4", 91)): q, s = p.v(r, x, 20); p.w((x, 17), q); p.w(s, (x, 26))
     for r, x in (("R1", 67), ("C5", 75)): q, s = p.v(r, x, 28); p.w((x, 26), q); p.gnd(*s)
-    p.say("From the pad board's large + and -. No fuse here:\nin a short the forearm board's switch lets go.", 8, 31)
-    p.say("Gives 1.25 A, and holds itself at 1.9 to 2.6. Starts\nthe motor's own capacitors up to 350 µF. Pin 6 free:\nit runs whenever there are 48 V.", 8, 37)
+    p.say("From the pad board's large + and -. The fuse is for a\nconverter that is half broken: in a dead short the\nforearm board's switch lets go as well.", 8, 31)
+    p.say("Gives 1.25 A, and holds itself at 1.9 to 2.6. Starts\nthe motor's own capacitors up to 350 µF. Pin 6 free:\nit runs whenever there are 48 V.", 8, 39)
     p.say("The springs drive the motor as the jaws close, and what it then gives back\nnobody else takes: D1 does, from 24.4 to 26.9 V on.", 64, 38)
-    p.say("If a wire of the 48 V's return breaks, the converter goes out and the\nmotor's CAN part sees nothing of the 48 V.", 64, 44)
+    p.say("If the wire of the 48 V's return breaks, the converter goes out. The motor's\nzero then rises, but only through 2 kΩ: 24 mA at the very most.", 64, 44)
     p.block("Screws", 5.5, 57, 111.5, 66, ""); p.part("H1", 45, 62.5, name=(1.4, -.5, "left"), value=(1.4, .5, "left")); p.part("H2", 60, 62.5, name=(1.4, -.5, "left"), value=(1.4, .5, "left"))
     return p
 

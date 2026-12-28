@@ -3,7 +3,7 @@
 # The arm's 48 V and the motor's side keep apart, as if they were different boards. Only R1 and C5 stand across
 (rule "the two sides"
 	(constraint clearance (min 1.5mm))
-	(condition "A.NetName == '/TOOL_48V' && B.NetClass == 'Motor'"))
+	(condition "A.NetClass == '48 V' && B.NetClass == 'Motor'"))
 
 # The holes are not filled: one in a small pad drinks its solder
 (rule "no open hole in a small pad"
