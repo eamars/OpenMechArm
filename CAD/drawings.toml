@@ -18,7 +18,7 @@
 
 [tool-plate]
 name = "tool plate"
-left = "A second reader has found its figures right. Since then only the words that reader asked for have changed."
+accepted = { on = 2026-12-29, of = "ffcca1225a89", after = "eb4a6c16c5ae" }
 cut_from = "8 mm plate, 6061-T651"
 from = "8 mm plate. Its front and its back stay as supplied: not milled, not polished"
 notes = ["A: the back. Y: the middle of the bore Ø31.5. Z: the plane through three points of the back, each within 3 mm of one of the threads <hold>, the plate lying free.",
@@ -127,7 +127,7 @@ hole = [{ view = "V", d = 3.4, deep = 14.0, frame = ["place", "Ø0.2"], beside =
 
 [base-top]
 name = "base top"
-left = "A second reader has found its figures right. Since then only the words that reader asked for have changed."
+accepted = { on = 2026-12-29, of = "d3c7d48aaa87", after = "f5b010801607" }
 cut_from = "15 mm plate, 6061-T651"
 from = "15 mm plate. Both faces stay as supplied: not milled, not polished"
 notes = ["Pocket, grooves, holes and outline come from one clamping. That keeps them true to each other.",
@@ -653,7 +653,7 @@ notes_at = { at = [222, 150], wide = 184 }
 
 [holder-post]
 name = "holder post"
-left = "A second reader has found it right. Only the figure 17 ±0.2 has moved since, off a line of the picture."
+accepted = { on = 2026-12-29, of = "65e25c306a43", after = "dc2ca94c5e7d" }
 bores = 6.9
 metal = "EN AW-6061-T6"
 cut_from = "round bar Ø20, 6061-T6"
