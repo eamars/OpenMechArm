@@ -17,7 +17,7 @@
 	(condition "A.Type == 'Pad' && A.NetClass == '48 V' && B.Type == 'Via' && B.NetClass != '48 V'"))
 (rule "bare 48 V of the tool"
 	(constraint clearance (min 0.25mm))
-	(condition "A.Type == 'Pad' && A.NetClass == 'Tool 48 V' && !A.memberOfFootprint('U12') && B.Type != 'Zone' && B.NetClass != 'Tool 48 V' && B.NetClass != '48 V' && !B.memberOfFootprint('U12')"))
+	(condition "A.Type == 'Pad' && (A.NetClass == 'Tool 48 V' || A.NetName == '/V48_FUSED' || A.NetName == '/PAIR_IN' || A.NetName == '/PAIR_MIDDLE') && !A.memberOfFootprint('U12') && B.NetName != '/PAIR_GATE' && B.Type != 'Zone' && B.NetClass != 'Tool 48 V' && B.NetClass != '48 V' && !B.memberOfFootprint('U12')"))
 
 # A bridge of solder must not reach the one wire that switches the tool on
 (rule "the tool's on"

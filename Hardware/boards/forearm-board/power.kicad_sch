@@ -11319,7 +11319,7 @@
 				)
 			)
 		)
-		(property "Footprint" "openmecharm:AMASS_XT30UPB30-M"
+		(property "Footprint" "openmecharm:AMASS_XT30AW-M"
 			(at 226.06 57.15 0)
 			(hide yes)
 			(show_name no)
@@ -11352,7 +11352,7 @@
 				)
 			)
 		)
-		(property "MPN" "XT30UPB30-M.G.Y"
+		(property "MPN" "XT30AW-M"
 			(at 226.06 57.15 0)
 			(hide yes)
 			(show_name no)
@@ -11363,7 +11363,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C428721"
+		(property "LCSC" "C19268026"
 			(at 226.06 57.15 0)
 			(hide yes)
 			(show_name no)
@@ -14280,7 +14280,7 @@
 				)
 			)
 		)
-		(property "Footprint" "openmecharm:AMASS_XT30UPB30-M"
+		(property "Footprint" "openmecharm:AMASS_XT30AW-M"
 			(at 226.06 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -14313,7 +14313,7 @@
 				)
 			)
 		)
-		(property "MPN" "XT30UPB30-M.G.Y"
+		(property "MPN" "XT30AW-M"
 			(at 226.06 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -14324,7 +14324,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C428721"
+		(property "LCSC" "C19268026"
 			(at 226.06 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -14912,7 +14912,7 @@
 				)
 			)
 		)
-		(property "Footprint" "openmecharm:AMASS_XT30UPB30-M"
+		(property "Footprint" "openmecharm:AMASS_XT30AW-M"
 			(at 226.06 31.75 0)
 			(hide yes)
 			(show_name no)
@@ -14945,7 +14945,7 @@
 				)
 			)
 		)
-		(property "MPN" "XT30UPB30-M.G.Y"
+		(property "MPN" "XT30AW-M"
 			(at 226.06 31.75 0)
 			(hide yes)
 			(show_name no)
@@ -14956,7 +14956,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C428721"
+		(property "LCSC" "C19268026"
 			(at 226.06 31.75 0)
 			(hide yes)
 			(show_name no)

@@ -22,7 +22,8 @@ One, on the forearm. Every line to the wrist and the tool starts here from a plu
 | Debug probe | SH, 3 pins, beside the module | clock, zero, data |
 
 - **No plug looks across the arm,** so that the shell over it stays narrow: the trunk's looks to the elbow, all others stand up, and their wires turn over the board and run along the arm.
-- **An upright XT30 does not snap in.** A cable tie holds it: up through one of the two slots beside it, over the plug between its two wires, and down through the other. To take the plug off, the tie is cut; a new one goes on after.
+- **The plugs with 48 V snap in,** as on the T boards and the joints: Amass's XT30APW-M lying, XT30AW-M upright, each with a window for the nub of the wire's plug, XT30UW-F.
+- **The tool's plug does not snap in,** as there is no socket of its kind that does. A cable tie holds it: down through one of the two slots beside it, up through the other, and closed over the plug between its two wires. The forearm's bar ends before that corner of the board, so fingers reach behind it. To take the plug off, the tie is cut; a new one goes on after.
 - **On an XT30 the plus is the end with square corners.** The plug goes in one way only.
 - **No two GH plugs have the same number of pins.** The four XT30 with 48 V on them do fit each other. The three joints' pairs may be changed over: each still has a fuse of its kind. With the trunk on a joint's plug everything hangs on that one fuse of 5 A, which opens in heavy work; no wire is left without one.
 - **The tool's plug has no 48 V on it** until a tool is locked, and its other half fits none of the four.
@@ -147,10 +148,10 @@ GP11 has no contact here: the module's cable tie passes in its place.
   | upper, from the elbow's end | 48 V to J5, below the fuses; to J6; to J4, at the corner |
   | lower, from the elbow's end | sensors; the tool's 48 V; the tool's line; the wrist's CAN; the camera's trigger |
 
-- **Above the board** the highest is the supply of the tool's side, 12.5 mm; the module has 9.2, the fuse holders 7.4 and their fuses more. With its plug in, an XT30 to a joint stands 24 mm high and the tool's 16; their wires turn above that. **Below it** nothing comes out further than 2.2 mm.
+- **Above the board** the four big fuses stand 16.2 mm high in their holders, the supply of the tool's side 12.5, the module 9.2. An upright XT30 with its plug in has 17; its wires come out there and turn, all within 39. **Below it** nothing comes out further than 2.2 mm.
 - **The lower screw on the wrist's side joins pin 3 of the wrist's CAN to the forearm's metal,** by a bare ring under its head. No other copper is near a screw, and the board's zero touches the metal nowhere.
-- **A splash of solder must not switch the tool on:** the 3.3 V parts' tracks keep 0.25 mm from every bare pad at the tool's 48 V, and the wire that switches it on 0.3 mm. No track behind a fuse comes nearer than 0.5 mm to a bare pad before it.
-- **The tool's isolated side keeps 0.4 mm from the board's own** on every layer. Only "tool present" crosses it. The camera's two wires keep 2 mm from everything else, as on the T board.
+- **A splash of solder must not switch the tool on:** the 3.3 V parts' tracks keep 0.25 mm from every bare pad at the tool's 48 V, before its switch and after it, and the wire that switches it on 0.3 mm. No track behind a fuse comes nearer than 0.5 mm to a bare pad before it.
+- **The tool's isolated side keeps 0.4 mm from the board's own** on every layer, but for 0.27 at its line's plug, where "tool present" comes in beside it. Only that wire crosses. The camera's two wires keep 2 mm from everything else, as on the T board.
 - **The large currents,** reckoned through the copper as drawn: 5 A in each branch and 10 A in the trunk heat no way with more than 0.17 W, and all of them together with 1 W.
 
 ## Done when
