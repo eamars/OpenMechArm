@@ -94,8 +94,8 @@
 "base to bench" = { nm = 12, held = "bench strip, base plate*", glue = false }
 "earth lug, *" = { nm = 0.45, held = "hand", grip = 20, glue = true }          # as on a T board, so that nobody takes a higher figure there
 "wire clamp, *" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
-"T board, base*" = { why = "it presses on a plastic spacer, which gives, and which thread glue cracks", glue = false }
-"trunk T, base" = { why = "it presses on a plastic spacer, which gives, and which thread glue cracks", glue = false }
+"board tray, *" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
+"clamp's resistor" = { open = "the resistor is not chosen yet, and its maker's figure counts" }
 "ring lugs onto the terminals*" = { nm = 0.45, held = "hand", grip = 20, glue = true }        # never above 0.5: the nut hangs on its solder (yiyuan's data sheet for SMTSO M3: 5 kgf·cm)
 "the trunk's ring lugs onto the forearm board*" = { nm = 0.7, held = "hand", grip = 20, glue = true }        # never above 0.78, the maker's limit for its soldered nut (Hardware/boards/forearm-board/README.md)
 "base turn's stop in the top plate" = { nm = 12, held = "BLD-VICE", glue = true }
@@ -126,10 +126,11 @@
 "forearm board onto its standoffs" = { nm = 0.45, held = "BLD-SPANNER", glue = true }
 "converter" = { nm = 0.45, held = "hand", glue = true, why = "the first time dry, as the heat pad still gives; the thread glue goes on in the second round" }     # mechanical's sum: 0.85 MPa on the pad; the pad's own sheet has the last word
 "the gripper's motor onto its tool plate" = { nm = 0.45, held = "hand", glue = true, why = "its threads are only 4 mm deep, and one small drop goes on the screw, none into the hole" }     # mechanical's sum
-"the touch probe's foot onto its tool plate" = { nm = 1.2, held = "BLD-VICE", glue = true }
+"the touch probe's foot onto its tool plate*" = { nm = 1.2, held = "BLD-VICE", glue = true }
 "the touch probe's earth lug onto its tool plate, with two wide washers" = { nm = 0.45, held = "hand", glue = true }
 "the touch probe's shank in its foot" = { nm = 0.45, held = "hand", glue = true, why = "more would only mark the shank" }
-"T boards at shoulder and elbow*" = { why = "it sits in plastic, which gives, and which thread glue cracks", glue = false }
+"T boards and the clamp's board, into their printed carriers" = { why = "they cut their thread into plastic, which gives, and which thread glue cracks", glue = false }
+"mark's sensor, *" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
 "the cameras on their printed mounts*" = { why = "it cuts its own thread into the plastic: only until the board lies firm", glue = false }
 "control board, standoff *" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
 "Jetson tray, tongue" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
@@ -148,7 +149,6 @@
 "fan, *" = { why = "it cuts its own thread into the plastic: only until the fan no longer moves", glue = false }
 "skin, *" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
 "camera bracket, foot" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
-"trunk T, elbow" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
 "the gripper's springs, in the jaw*" = { until = "12 mm of its shank still stand out", why = "the spring hangs on that, and further in the screw's end runs into the pinion", glue = false }
 "the gripper's *" = { why = "it presses on plastic, which gives, and which thread glue cracks", glue = false }
 
@@ -345,11 +345,11 @@ adds = ["wire clamp, trunk past the control board", "wire clamp, trunk past the 
 way = { "wire clamp*" = [0, 0, 40] }
 see = [-0.75, -1, 0.55]
 [[step]]
-do = "With our own boards: the T board on its two printed spacers, 4 mm high, their chamfered end on the metal, an M3 x 10 through each. Its parts are up, its plugs forwards between the two front posts, its terminals to the wires in the middle. Without our boards the T goes in the same place"
-note = "The six M3 x 6 in this step's bag are for the ring lugs on its terminals: they wait until the wires come, in the next steps and once the joint is there"
+do = "With our own boards: the printed tray for two of them, flat on the plate on its open side, three M3 x 10 from above into threads of the plate's pattern. On the tray's posts the T board behind and the clamp's small board in front of it, their parts up, two M3 x 10 each, which cut their own thread into the plastic: only until the board lies firm. Beside them the clamp's resistor, with its whole underside on the bare metal, which carries its heat away: both faces wiped clean first, then two M3 x 10 through two opposite corners of its case"
 adds = ["T board, base, pins", "T board, base, room for its plugs, bottom, 48 V", "T board, base, room for its plugs, bottom, thin", "T board, base, room for its plugs, bottom, thin, upwards", "T board, base, room for its plugs, right, thin", "T board, base, room for its plugs, right, thin, upwards", "T board, base, room for its plugs, top, 48 V", "T board, base, room for its plugs, top, thin, upwards", "board tray, boss 1", "board tray, boss 2", "board tray, boss 3", "board tray, floor", "board tray, floor, below the T board", "board tray, floor, below the clamp", "board tray, floor, below the plugs", "board tray, post 1", "board tray, post 2", "board tray, post 3", "board tray, post 4", "board tray, post 5", "board tray, post 6", "board tray, floor, round the bench's bolt", "clamp board", "clamp board, pins", "clamp board, room for its plugs, bottom, thin", "clamp's resistor", "clamp's resistor, tags", "T board, base"]
 way = { "clamp's resistor*" = [0, 0, 60], "board tray*" = [0, 0, 60], "clamp board*" = [0, 0, 60], "T board, base*" = [0, 0, 60] }
 see = [1.2, -0.32, 0.7]
+tools = ["BLD-CLEANER"]
 [[step]]
 do = "The earth lug onto the bare metal of the plate, an M3 x 10 into the thread between the printed clamp and the plate's rear edge. Its three wires go into its sleeve together and are crimped there first. The black one, J1's CAN reference, ends at its other end in the same plug as CAN A, on pin 3: so CAN A hangs on it, and is laid with the CAN lines"
 note = "It goes on before the other wires, as they will lie over it"
