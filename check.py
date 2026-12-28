@@ -56,6 +56,7 @@ CHECKS = [
     ("strength: stress simulation", ["CAD/fea.py"]),
     ("the tool mount holds a tool, and opens", ["CAD/tool_mount.py"]),
     ("the gripper: overlaps, keys, strength", ["CAD/gripper/try_gripper.py"]),
+    ("every touch probe on its foot: fetched, used, put back", ["CAD/probe/try_probes.py"]),
     ("printed carriers: under their boards, stiff enough", ["CAD/carriers/try_carriers.py"]),
     ("stiffness at work", ["sim/dynamics.py", "stiffness"]),
     ("hard stops take a runaway", ["sim/dynamics.py", "stops"]),
