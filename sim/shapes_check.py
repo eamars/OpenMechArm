@@ -9,6 +9,7 @@ sim/holders.py changes the tools with forces, and what it finds is worth as much
    Left out: what is nearer to the axis than any part of a holder comes, and the ramps in the ring's back, which only the heads touch.
 2. Balls, pins and shoulder screws, which the simulator puts where dims.py says: do they lie in the drawn seats, pockets and threads?
 3. What the simulator works out instead of touching it, the screws' heads on the ring: from which angles on do they climb and come free on the drawn ring?
+4. A waiting tool: does it stand on its lobes, with its weight well inside them? The balls stand a little out of the tool plate's front, and glue alone holds them from there.
 
 Not drawn, so nothing here speaks for it:
 - The heads' bevelled mouths in the flange, which draw a tool in: here they are not there. A head that misses its way in the ring is met, one that misses it in the flange is not.
@@ -43,6 +44,8 @@ OUT, AIR = 0.1, 0.25            # mm: metal outside the shapes; air inside them,
 FITS = 0.05                     # mm a ball or a pin may stand in the metal or off it, and a screw beside its thread
 ANGLE, SAFE = 0.3, 1.0          # degrees that the worked-out angles may be off the drawn ring's; and to the safe side
 SAMPLES = 6000
+LOW, CLEAR = 0.25, 0.3          # mm that a ball may stand further out than drawn: the plate thinner by 0.2, the seat deeper by 0.05; and how far it stays from the holder even so
+INSIDE = 5.0                    # mm that a waiting tool's weight lies inside the places it stands on, at least
 TOOL = "touch probe"
 PARTS = {                       # its STEP file; the body it is in, and its shapes there; how many times it stands there, by its place in holder_parts()
     "holder's plate": ("rack/holder-plate", f"holder, {TOOL}", "plate"), "holder's post 1": ("rack/probe-post", f"holder, {TOOL}", "post 1"), "holder's post 2": ("rack/probe-post", f"holder, {TOOL}", "post 2"),
@@ -184,6 +187,28 @@ def heads_as_worked_out():
             ("they can come out", holders.HEADS_FREE, first(np.isnan(stands)), -1)]
 
 
+def waits():
+    """How near the balls come to the holder while a tool turns in it, mm; and how far inside the places it stands on each waiting tool's weight lies, mm."""
+    from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
+    from OCP.BRepExtrema import BRepExtrema_DistShapeShape
+    drawn, floor = solids.tool_parts(), dims.HOLDER_FACE - dims.TOOL_PLATE
+    at = lambda name, turn: np.linalg.inv(tool_change.holder_at(name)) @ tool_change.held(name, turn) @ np.linalg.inv(tool_change.FACE)      # what is drawn on the arm, in the holder's frame
+    near, more = 9.0, tool_change.play()
+    for turn in np.linspace(-more, dims.MOUNT_TURN + more, 25):
+        for angle in dims.MOUNT_SEATS:
+            ball = (at("hotend", turn) @ [*mounts.on_flange(dims.MOUNT_AT, angle, tool_mount.BALL_UP), 1.0])[:3] - [0, 0, LOW]
+            near = min(near, BRepExtrema_DistShapeShape(solids.BRepPrimAPI_MakeSphere(solids.pnt(ball), dims.BALL / 2).Shape(), drawn["holder plate"]).Value())
+    feet = BRepAlgoAPI_Common(solids.moved(solids.placed(drawn["tool plate"], at("hotend", dims.MOUNT_TURN)), (0, 0, -.05)), drawn["holder plate"]).Shape()
+    corners = meshes.triangles(feet, .05, .1).reshape(-1, 3)
+    edge, inside = ConvexHull(corners[np.abs(corners[:, 2] - floor) < .01, :2]).equations, {}
+    for name in tool_change.TOOLS[1:]:
+        m, d = tool_change.scene(tools=(name,), plate=name != "gripper")
+        mujoco.mj_forward(m, d)
+        weight = (np.linalg.inv(tool_change.holder_at(name)) @ [*d.subtree_com[m.body(name).id] * 1000, 1.0])[:2]
+        inside[name] = -float((edge[:, :2] @ weight + edge[:, 2]).max())
+    return near, inside
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     wrong, marks = 0, _marks()
@@ -194,13 +219,17 @@ def main():
         print(f"{'pass' if good else 'FAIL'}  {line}", flush=True)
 
     with side_by_side(7) as pool:
-        parts, small, heads = pool.map(held_against, PARTS), pool.submit(seats), pool.submit(heads_as_worked_out)
+        parts, small, heads, waiting = pool.map(held_against, PARTS), pool.submit(seats), pool.submit(heads_as_worked_out), pool.submit(waits)
         for name, count, out, at, air, there in parts:
             say(out < OUT and air < AIR, f"the {name}, {count} pieces: metal outside them {out:.2f} mm at most, air inside them {air:.2f}" + (f", at {at}" if out >= OUT else "") + (f", at {there}" if air >= AIR else ""))
         for what, (count, off) in small.result().items():
             say(count in (3, 6) and abs(off) < FITS, f"{what}: {count}, each within {abs(off):.2f} mm")
         for what, says, drawn, safe in heads.result():
             say(all(abs(says - at) < (SAFE if (says - at) * safe > 0 else ANGLE) for at in drawn), f"{what}: {says:.1f} degrees from locked by the simulator's sums, {', '.join(f'{at:.1f}' for at in drawn)} on the drawn ring")
+        near, inside = waiting.result()
+        say(near >= CLEAR, f"the balls of a tool that turns in its holder, standing out as far as they may: {near:.2f} mm from the holder at least")
+        for name, by in inside.items():
+            say(by >= INSIDE, f"the waiting {name}: its weight lies {by:.0f} mm inside the places it stands on")
     if wrong:
         PASSED.unlink(missing_ok=True)
     else:

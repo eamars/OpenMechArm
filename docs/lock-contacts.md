@@ -62,7 +62,7 @@ Loads and stresses stand in this order: at rest or in use, the most in a change,
 | 12 | open ring on its washers | washer | 122 N | 10 MPa | lasts | – |
 | 13 | **shoulder screw on the tool plate** | tool plate | 1,875 N from tightening | 265 from tightening, 350 as the head is dragged over the ridge, of 386 MPa | **not shown:** by sum it holds, x1.1, but the screw may lose its pull as its seat settles | nobody |
 | 14 | lever end on a stud | stud | 230 at every turn's end, 465 N | 820, 1,165 of 932 MPa | lasts. A flat on the stud, 1 mm wide | seen from outside |
-| 15 | **tool on the recess's floor** | both aluminium | 10 to 30 N | under 1 MPa | **not shown:** it may jam, and its dust lies under balls and pads | the arm, at the change |
+| 15 | **tool on the recess's floor,** by its lobes | both aluminium | 10 to 30 N | under 1 MPa | **not shown:** it may jam, and its dust lies under balls and pads. Bare and dry, up to 0.8 mm of the floor are gone after 10,000 takings | the arm, at the change |
 | 16 | **lobes on the recess's wall** | both aluminium | 0, 160 N with the holder 1 mm off | 564 of 492 MPa | **not shown,** as 15 | the arm, at the change |
 | 17 | head in the mouth of its way | flange | 0, 90 N | scores the bevel | lasts | seen |
 | 18 | what lands on the holder in a fault | both aluminium | 380, 420, 850 N | a nick of 1 to 2 mm² | – | the fault is noticed, the nick only by looking |

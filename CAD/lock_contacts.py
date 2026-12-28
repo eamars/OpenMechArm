@@ -608,7 +608,8 @@ def rows(j6, passes, felt, hit, bends, still):
         verdict="gets there. The studs' own strength: over twice what J6's full push asks, counted twice as it comes all at once (CAD/loads.py)")
 
     floor_way = math.radians(D.MOUNT_TURN) * AT * CHANGES / 2 / 1000
-    floor_wear = lambda k, f: 1000 * worn(k, f, floor_way, "6061-T651") / 400.0
+    FLOOR = 100.0                                           # mm² of the holder's floor under the lobes, by the drawing
+    floor_wear = lambda k, f: 1000 * worn(k, f, floor_way, "6061-T651") / FLOOR
     bare = WEAR["aluminium on aluminium, dry"]
     add(15, pair=f"milled 6061-T651 on milled 6061-T651, {al[4]} both (n): like on like",
         force=f"the tool's weight, 3 to 6 N, and what the arm presses with while J6 turns: 10 to 30 N in all (a: the few tenths of a millimetre that Software/change.py presses, on an arm that "
@@ -618,7 +619,7 @@ def rows(j6, passes, felt, hit, bends, still):
         damage="grey to black smear and fine scores: aluminium on aluminium rubs off oxide dust and, pressed harder, picks up lumps",
         function=f"the dust is hard and lies open, right under the balls and the gold pads of the tool. Friction counts too: the holder's sums take {holders.SLIDES:g} (sim/holders.py, SLIDES), and bare aluminium on itself "
                  f"has {FRICTION['aluminium on aluminium, dry'][0]:g} to {FRICTION['aluminium on aluminium, dry'][1]:g} (n)",
-        after=f"{floor_wear(bare[0], 20):.0f} to {floor_wear(bare[2], 20):.0f} µm off the floor after {CHANGES // 2} takings of one tool, bare and dry, with 20 N (s, a: 400 mm² bear)",
+        after=f"{floor_wear(bare[0], 20):.0f} to {floor_wear(bare[2], 20):.0f} µm off the floor after {CHANGES // 2} takings of one tool, bare and dry, with 20 N (s; of the floor {FLOOR:.0f} mm² bear, 83 to 118 as the tool turns)",
         noticed="seen: a dark ring on the floor",
         done="the holder's plate anodised, or a dry lubricant on the recess; no grease on an open bench with powder on it. The holder's plate is the cheap side",
         verdict="gets there as to strength. As to dust and friction: not sure bare; see 16")

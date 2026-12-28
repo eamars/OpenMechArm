@@ -243,14 +243,15 @@ def main() -> int:
     push = ring.pushed(tool_mount.hardest())
     top = D.HOLDER_FACE - D.TOOL_PLATE + D.HOLDER_WALL
     high = ring.BACK + D.RING / 2 - D.FLANGE - D.MOUNT_GAP         # the ring's middle, behind the tool face
-    root, across = D.HOLDER_MOUTH[2], D.HOLDER_PLATE[1] - (D.MOUNT_AT + D.TOOL_LOBE + D.HOLDER_AIR)      # one of the plate's two arms, counted without its thin part under the recess
+    root, nest = D.HOLDER_MOUTH[2], D.MOUNT_AT + D.TOOL_LOBE + D.HOLDER_AIR
+    narrow, across = -D.HOLDER_PLATE[0] - nest, D.HOLDER_PLATE[1] - nest       # the plate's two arms, counted without their thin part under the recess
     most = max(2 * push, STUDS)
     bent = most * (D.HOLDER_FACE - high - top)
     out.append(("holder plate", "a stud bent by the lock ring, J6 pushing with all it has", bent / (math.pi * D.HOLDER_STUD ** 3 / 32), YIELD, "MPa"))
-    out.append(("holder plate", "its arm bent where that stud stands", bent / (across * (D.HOLDER_FLOOR + D.HOLDER_WALL) ** 2 / 6), YIELD, "MPa"))
+    out.append(("holder plate", "its narrower arm bent where that stud stands", bent / (narrow * (D.HOLDER_FLOOR + D.HOLDER_WALL) ** 2 / 6), YIELD, "MPa"))
     out.append(("holder plate", "the floor of its recess, the arm coming down on the tool", PRESSES / 2 * (D.TOOL_LOBE + D.HOLDER_AIR) / (2 * D.TOOL_LOBE * D.HOLDER_FLOOR ** 2 / 6), YIELD, "MPa"))
     # the 48 V die while a tool slides in: the arm sinks until its brakes hold, and J6's bracket lands on the front end of one of the plate's two arms
-    out.append(("holder plate", "one of its arms, the wrist landing on it as the 48 V die", WRIST_LANDS * (LANDS_AT[1] - root) / (across * (D.HOLDER_FLOOR + D.HOLDER_WALL) ** 2 / 6), YIELD, "MPa"))
+    out.append(("holder plate", "its wider arm, the wrist landing on it as the 48 V die", WRIST_LANDS * (LANDS_AT[1] - root) / (across * (D.HOLDER_FLOOR + D.HOLDER_WALL) ** 2 / 6), YIELD, "MPa"))
     for post, places in (("holder post", D.HOLDER_POSTS), ("probe post", D.PROBE_POSTS)):
         # its end lifts all but at one edge for those hundredths of a second and closes again, as long as its screw does not stretch for good
         out.append((post, "its M8 pulled as that end tips up, the same", on_its_edge(NEAR_POST * WRIST_LANDS * (LANDS_AT[1] - places[0][1]), D.HOLDER_POST / 2), PROOF["12.9"] * STRESS_AREA["M8"], "N"))

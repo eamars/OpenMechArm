@@ -229,7 +229,7 @@
  },
  "rack/bench-strip.step": {
   "file": "b3e9f374f4e6acc8",
-  "drawn from": "1445f45f44e9b8f1"
+  "drawn from": "9f7cec4380ba76b9"
  },
  "rack/centring-plug.step": {
   "file": "3a5befa28bbf40e0",
@@ -237,27 +237,27 @@
  },
  "rack/holder-foot.step": {
   "file": "11a11fea34ba5b0c",
-  "drawn from": "1445f45f44e9b8f1"
+  "drawn from": "9f7cec4380ba76b9"
  },
  "rack/holder-plate.step": {
-  "file": "96a4ee22de7369c9",
-  "drawn from": "1445f45f44e9b8f1"
+  "file": "cfdfb4b50fb1cb00",
+  "drawn from": "9f7cec4380ba76b9"
  },
  "rack/holder-post.step": {
   "file": "bca7e0ca422a9897",
-  "drawn from": "1445f45f44e9b8f1"
+  "drawn from": "9f7cec4380ba76b9"
  },
  "rack/probe-post.step": {
   "file": "06f4e1f346d75ceb",
-  "drawn from": "1445f45f44e9b8f1"
+  "drawn from": "9f7cec4380ba76b9"
  },
  "rack/thick-centring-plug.step": {
   "file": "938ba931379adaad",
-  "drawn from": "1445f45f44e9b8f1"
+  "drawn from": "9f7cec4380ba76b9"
  },
  "rack/thin-centring-plug.step": {
   "file": "e07c8d81ef3e933b",
-  "drawn from": "1445f45f44e9b8f1"
+  "drawn from": "9f7cec4380ba76b9"
  },
  "shoulder/camera-yoke.step": {
   "file": "4217723943af2d69",

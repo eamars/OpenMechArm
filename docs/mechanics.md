@@ -80,7 +80,8 @@ Placing, holding and power are three separate jobs, as in every changer that was
 - **The ring turns freely on its hub:** 0.1 to 0.18 mm of air to each side, and never less, as a ring that binds leaves a tool that can be neither taken nor left. The bore is measured after the hard skin is made: 53.20 to 53.30 is asked, and up to 53.35 still works.
   A ring that turns stiffly is not touched, as its skin is hard and thin: the aluminium hub gives way, skimmed at the shop or rubbed down with fine emery. That is why the flange's hub is cut last, with the finished ring at hand. One with a wider bore is kept if the arm's reading of the switch passes; if not, it is made again.
 - **The tool's wires leave through a slot** in the tool plate's back. Beside it a lobe has the thread for the tool's earth lug.
-- **The tool plate is the same for all tools** and is cut from one side. Two of its lobes have nothing in them: on those and the others it lies in its holder.
+- **The tool plate is the same for all tools** and is cut from one side. Two of its lobes have nothing in them: on those and the others it lies in its holder. The mount's balls stand out of its front, 0.15 mm as drawn and up to 0.4 with the
+  tolerances, so the holder's floor has a notch where one of them passes: a waiting tool stands on its lobes, never on a ball, which only glue holds from there.
 - **No rubber, no motor, no magnet.** The lock holds without power, and no program error can open it. Magnets alone give a few dozen newtons where 460 are used.
 - **Not by turning the whole tool,** as small open arms do: the contacts scrape, and J6's own torque pulls at the lock.
 

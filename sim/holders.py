@@ -129,7 +129,7 @@ def bevelled(spec):
                         if (along := corners[(np.abs(corners[:, 0] - side) < 0.01) & (np.abs(corners[:, 2] - top) < 0.01), 1]).size and along.min() < y < along.max()]
             corners = np.concatenate([corners[~edge], low, high, *([runs_out] if runs_out else [])])
             mesh.uservert, cut = corners.ravel() / 1000, cut + 1
-        for side, out in zip(dims.HOLDER_MOUTH[:2], (-1, 1)):
+        for side, out in zip((*dims.HOLDER_MOUTH[:2], dims.HOLDER_BALL[0]), (-1, 1, -1)):
             edge = (np.abs(corners[:, 2] - floor) < 0.01) & (np.abs(corners[:, 0] - side) < 0.01)
             if edge.any():
                 corners = np.concatenate([corners, corners[edge] + [out * BROKEN, 0, 0]])
