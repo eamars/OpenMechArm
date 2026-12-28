@@ -58,6 +58,7 @@ CHECKS = [
     ("the tool mount holds a tool, and opens", ["CAD/tool_mount.py"]),
     ("the gripper: overlaps, keys, strength", ["CAD/gripper/try_gripper.py"]),
     ("every touch probe on its foot: fetched, used, put back", ["CAD/probe/try_probes.py"]),
+    ("the hot tool with each printhead: taken, printed with, put back", ["CAD/carriers/try_heads.py"]),
     ("printed carriers: under their boards, stiff enough", ["CAD/carriers/try_carriers.py"]),
     ("stiffness at work", ["sim/dynamics.py", "stiffness"]),
     ("hard stops take a runaway", ["sim/dynamics.py", "stops"]),
