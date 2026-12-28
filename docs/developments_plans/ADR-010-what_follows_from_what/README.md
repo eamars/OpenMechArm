@@ -35,15 +35,15 @@ Python tells a program of every file that is opened. So a small program runs the
 
 ## What an agent types, and what it reads back
 
-Before it changes a part, a board or a cable, by the name everybody uses: `python behind.py "wrist bracket 2"`. It reads back each thing that follows, with the command and the area whose it is, in five groups:
+Before it changes a part, a board or a cable, by the name everybody uses: `python behind.py "wrist bracket 2"`. It reads back where the part is changed, and each thing that follows, with the command and the area whose it is, in five groups:
 
 | Group | What stands there for wrist bracket 2 |
 |---|---|
 | By a command | its STEP file; the STEP files of all screws and bought parts; the assembly manual, with the step that fits it and how many pictures show it |
 | In Fusion | its tool paths and then its page for the shop; the file of the arm's model that it stands in |
 | By a person or an agent who looks | the 13 laid cables that lie against it, by name; the three pages that name it |
-| Only named | pictures whose script reads the whole arm. They may not show the part at all |
-| Nobody knows | pictures that no script has noted |
+| Pictures that may not show it | those whose script reads the whole arm |
+| Pictures that no script has noted | those drawn in Fusion, until step 4, and two more |
 
 The first three are what is made from this part. They are kept short and have to be true. The fourth may be long: it costs a minute to make them all again, and one that looks the same stays as it is.
 

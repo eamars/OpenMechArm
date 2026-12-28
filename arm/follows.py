@@ -30,8 +30,8 @@ Thing = namedtuple("Thing", "name kind file stands")
 # how: one of HOW. area: whose it is. what: the thing that follows. by: what makes it follow
 Follows = namedtuple("Follows", "how area what by")
 HOW = {"command": "BY A COMMAND", "fusion": "IN FUSION, one session at a time (AGENTS.md)", "look": "BY A PERSON OR AN AGENT WHO LOOKS",
-       "all": "ONLY NAMED, as their script reads the whole arm. They may not show it: made again, those that look the same stay as they are",
-       "unknown": "NOBODY KNOWS whether these show it"}
+       "all": "PICTURES THAT MAY NOT SHOW IT, named only because their script reads the whole arm. The command makes them again and keeps the old one where nothing can be seen",
+       "unknown": "PICTURES THAT NO SCRIPT HAS NOTED. Whether it can be seen in them, only a look tells"}
 MECHANICAL, MAKING, ELECTRONICS, SOFTWARE = "mechanical design", "making and assembly", "electronics", "software"
 KEPT = REPO / "out" / "software" / "follows.json"
 SOON = 30.0                     # s: what is answered by then is shown at once
@@ -168,7 +168,7 @@ def assembled(t):
     own = [f.name for f in sorted((REPO / "docs" / "manual").glob("*.png")) if stem and stem in f.stem and not re.match(r"\d+-", f.name)]
     said = [f"step{'s' * (len(placed) > 1)} {', '.join(str(s['number']) for s in placed)} (\"{'", "'.join(dict.fromkeys(s['page'] for s in placed))}\")"] if placed else []
     said += [f"{len(shown)} of its {sum(s['picture'] for s in steps)} pictures"] if shown else []
-    return [Follows("command", MAKING, f"the assembly manual: {'; '.join(said + own)}", "python CAD/manual.py page, once before a push")] if said or own else []
+    return [Follows("command", MAKING, f"the assembly manual: {'; '.join(said + own)}", "python CAD/manual.py page, not now but once before a push")] if said or own else []
 
 
 def cabled(t):
@@ -239,13 +239,23 @@ def answer(k, t):
         return [], f"{ASKED[k].__doc__.splitlines()[0]} CANNOT TELL: {type(why).__name__}: {why}"
 
 
+def source(t):
+    """Where it is changed."""
+    if t.kind == "cable":
+        return "set in arm/cables.toml"
+    if t.kind == "board":
+        return f"set in Hardware/boards/{t.name}"
+    script = t.file.parent / f"{t.file.parent.name}_fusion.py"
+    return f"its sizes in CAD/dims.py, drawn by {script.relative_to(REPO).as_posix()}" if script.is_file() else "its sizes in CAD/dims.py"
+
+
 def tell(asked) -> int:
     t, near = find(asked)
     if not t:
         print(f"No part, board or cable of ours is called \"{asked}\"." + (f" Did you mean: {'; '.join(near)}?" if near else " Their names: arm/arm.toml, CAD/skin/pieces.toml, Hardware/boards, arm/cables.toml"))
         return 2
-    print(f"{t.name}: a {t.kind} of ours" + (f", {t.file.relative_to(REPO).as_posix()}" if t.file else ", arm/cables.toml") + (f". On the arm: {some(own)}" if (own := [n for n in t.stands if not any(n.startswith(f"{o}, ") for o in t.stands)]) != [t.name] else ""))
-    print("When it changes, all this is made from it and has to follow:", flush=True)
+    print(f"{t.name}: a {t.kind} of this arm, {source(t)}" + (f". On the arm: {some(own)}" if (own := [n for n in t.stands if not any(n.startswith(f"{o}, ") for o in t.stands)]) != [t.name] else ""))
+    print("When it changes, all this is made from it and has to follow. Whether the change fits, python check.py says afterwards:", flush=True)
     failed = []
     with side_by_side(len(ASKED), max_tasks_per_child=1) as pool:
         asked_ = [pool.submit(answer, k, t) for k in range(len(ASKED))]
@@ -255,7 +265,7 @@ def tell(asked) -> int:
         if late := [a for a in asked_ if a not in soon]:
             print("\nStill to come, as the arm's data has changed since this was last asked: the assembly manual. A minute or two ...", flush=True)
             failed += show(a.result() for a in late)
-    print("\n" + ("\n".join(failed) if failed else "By itself: its shape in the simulator, when that next starts.\nAfterwards python behind.py says what has not followed yet, and python check.py whether all still fits."))
+    print("\n" + ("\n".join(failed) if failed else "Nothing to do for the simulator: it takes the new shape by itself the next time it is run.\nAfterwards python behind.py says what has not followed yet."))
     return 1 if failed else 0
 
 
