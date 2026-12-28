@@ -1249,3 +1249,12 @@ file = "CAD/turning.toml"
 old = 'name = "probe post"'
 new = 'name = "probe post 2"'
 says = "probe post 2: a shop makes it from metal, and it has no drawing"
+
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "one letter for a face and for a row of holes"
+file = "CAD/drawings.toml"
+after = 'name = "forearm"'
+old = 'letter = "Y"'
+new = 'letter = "B"'
+says = "forearm: B stands for two things"
