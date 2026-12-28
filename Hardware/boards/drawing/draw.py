@@ -16,7 +16,7 @@ import same
 from sch import kids, parse
 from wired import Kept
 BOARDS, OUT, KICAD = HERE.parent, HERE.parents[2] / "out/electronics/pages", "C:/Program Files/KiCad/10.0/bin/kicad-cli.exe"
-OWN = {"t-board": "tboard_pages.py", "forearm-board": "forearm_pages.py", "control": "control_pages.py", "hotend-board": "hotend_pages.py"}       # the others are one page each, in small_pages.py
+OWN = {"t-board": "tboard_pages.py", "forearm-board": "forearm_pages.py", "control": "control_pages.py", "clamp": "clamp_pages.py", "hotend-board": "hotend_pages.py"}       # the others are one page each, in small_pages.py
 
 
 def kicad(*words): return subprocess.run([KICAD, *map(str, words)], capture_output=True, text=True, encoding="utf-8")
