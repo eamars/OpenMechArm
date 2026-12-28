@@ -18,14 +18,16 @@
 
 | Bore | v1: wires, full | v2: wires, full | In v2 | Its 48 V wire lasts, full swings |
 |---|---|---|---|---|
-| J1 | 25, 32 % | 21, 28 % | 48 V 2, CAN 6, three cameras 12, earth 1 | 7,900 |
+| J1 | 25, 32 % | 21, 28 % | 48 V 2, CAN 6, three cameras 12, earth 1 | 5,000 |
 | J2 | 17, 24 % | 13, 19 % | 48 V 2, CAN 6, wrist camera 4, earth 1 | 32,900 |
-| J3 | 15, 33 % | 11, 27 % | 48 V 2, CAN 4, wrist camera 4, earth 1 | 10,300 |
+| J3 | 15, 33 % | 11, 27 % | 48 V 2, CAN 4, wrist camera 4, earth 1 | 7,700 |
 | J4 | 21, 38 % | 19, 31 % | 48 V for J5 and J6 4, tool 2 and its signals 4, CAN 2, camera 6, earth 1 | 14,100 |
 | J5 | 21, 38 % | 17, 25 % | the same without J5's pair | 10,100 |
 | J6 | 13, 22 % | 13, 18 % | tool 2 and its signals 4, camera 6, earth 1 | 8,600 |
 
-- **The limits:** 45 % full, 5,000 swings. Screened camera cables would bring J1 to 33 % and J3 to 29. First to wear is the camera's trigger wire at J6, 5,300 swings, as in v1.
+- **The limits:** 45 % full, 5,000 swings from stop to stop. First to wear are J1's 48 V and, as in v1, the camera's trigger wire at J6, 5,300.
+- **J1's 48 V are at the limit itself,** as v2's hold at the shoulder leaves two bends between the holds; v1's lasted 7,900. It is enough: our jobs turn no joint through more than half its travel, and at half they last 25,000. That piece also ends in a plug on both sides of J1, so it can be changed.
+- **Screened camera cables,** the way back if a camera is disturbed, would bring J1 to 33 % and J3 to 29. At J1 they would last some 3,800 swings, too few. With 17 mm at the saddle's bend instead of 13 it would be 5,200, and the 48 V would last 7,100.
 - **No bore forces two wires a pole.** The trunk's 16 AWG is 3 mm thick and bends there to 12.5 to 14 mm, four times its thickness; under three the check fails. J5, J6 and the tool have 20 AWG behind 5 A.
 
 **How a wire ends, and is made again:**
@@ -116,7 +118,7 @@ A magnet of 5 x 3 mm sits in the link beyond the joint, a magnetic sensor (TI DR
 |---|---|
 | Price | three magnets, three sensors on the sensors' plugs, two holes a joint. No wire through a joint, no new clamping |
 | How exact, 0.15° asked | likely 0.09 to 0.11°; at worst 0.13 at J1, 0.16 at J2, 0.14 at J3 ([the sum](marks.py)). J2 needs 0.26 to take the probe. **Two figures in it are assumed:** 2 mT of the motor's own field, 0.05 mm of creep. With twice the creep J3 comes to 0.20°, and needs 0.17 |
-| Sweep | the joint turns until it has passed both edges, 4° to each side of the mark. J2 and J3 have their marks in the rest pose; J1 turns from 40° to 16° and back, its mark lies at 22° |
+| Sweep | the joint turns until it has passed both edges, 4° to each side of the mark. J2 and J3 have their marks in the rest pose; J1 turns from 40° to 14° and back, its mark lies at 20° |
 | Further off | a joint sees its magnet from 5° away. Beyond that a person turns it near with the page's buttons, until the page says it sees the mark; the pin is the last way |
 | Sensor dead, wire off | it rests at half its supply, so 0 or 3.3 V tells |
 | Magnet lost | no peak: the arm says "mark not found" and asks for the pin |

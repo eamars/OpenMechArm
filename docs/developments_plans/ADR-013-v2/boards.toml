@@ -6,6 +6,8 @@
 #   high      how high the parts stand; under: what has to stay free below the board. The 48 V pins stand out there, live
 #   left, right, bottom, top   its plugs: what for, kind, pins, the middle of the plug along that edge from the lower left corner
 #   A plug is held by its housing: a lying one over and under it, an upright one on its two long sides. So behind each upright plug nothing stands higher than 4.3 for 10 mm into the board
+#             The thin plug's catch is on one long side, a ridge at the wires' end: on a lying one it looks up, on an upright one away from the socket's legs (JST's drawing)
+#             The joint's CAN at the base is held with slim pliers: 3 stay free over and under it, also from pins and solder below that edge
 #   place     where it was tried on the drawn arm: that corner on the face with the parts, then where the board's x and y point. All in the arm's axes, arm stretched out
 
 [plug]          # mm: wide (and more for each pin after the first); out: how far it stands out over the edge with the first of its wires; high over the board; deep: how far its socket reaches in
@@ -44,11 +46,11 @@ size = [45.0, 40.0]
 holes = [[3.5, 20.0], [41.5, 20.0]]
 high = 16.0
 under = 6.0
-top = [["trial", "GH", 12, 13.0]]
-bottom = [["48 V, soldered, two holes for a tie", "wires", 2, 12.0], ["resistor, soldered, two holes for a tie", "wires", 2, 33.0]]
+bottom = [["48 V, soldered, two holes for a tie", "wires", 2, 12.0], ["trial", "GH", 12, 33.0]]
+top = [["resistor, soldered, two holes for a tie", "wires", 2, 22.5]]
 [[clamp.place]]
 where = "base"
-corner = [70.0, -113.0, 19.6]
+corner = [72.0, -62.0, 22.6]                # beside the post, not in front of the T board: three of its 48 V plugs come out that way
 x = [1.0, 0.0, 0.0]
 y = [0.0, 1.0, 0.0]
 
