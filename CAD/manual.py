@@ -1222,7 +1222,7 @@ def chapter(title, steps):
     drawn, there = (tomllib.loads((solids.REPO / "arm" / f"{n}.toml").read_text(encoding="utf-8")) for n in ("arm", "bought"))
     files = {q["name"]: q["step"] for q in drawn["part"] + drawn["tool_part"]} | {n: f.relative_to(solids.CAD).with_suffix("").as_posix() for n, f in order.skin().items()}
     files |= {s["name"]: files[s["printed"]] for s in there["shape"] if s.get("printed") in files}      # arm/bought.toml says itself which drawn part a shape is
-    fresh = [n for p in steps for n in dict.fromkeys([*(m for m in p["adds"] if m in things()), *(n for n in p["new"] if n not in solids.joints() and order.like(n, p["step"].get("shows", {})))])]
+    fresh = [n for p in steps if not p["step"].get("later") for n in dict.fromkeys([*(m for m in p["adds"] if m in things()), *(n for n in p["new"] if n not in solids.joints() and order.like(n, p["step"].get("shows", {})))])]
     named, uses, tools, hard = {}, Counter(), [], Counter()
     for n in dict.fromkeys(n for n in fresh if not n.startswith(("screws", "wires", *THERE))):
         key = files.get(n)

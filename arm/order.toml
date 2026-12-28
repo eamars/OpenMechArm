@@ -33,6 +33,7 @@
 #   bag     screws that came in an earlier step's bag and go in here, by what CAD/fasteners.py says they are for
 #   quotes  a section of another page of this repo that the step needs, "docs/electrics.md#its-heading": the manual takes it over as it stands there
 #   open    what the step rests on and is not there yet. It stands at the step and at the manual's start
+#   later   true: not for the first arm. Its parts stand in the model, and no page asks for them
 #   tools   what else is needed, by its line in BOM.csv. Hex keys, torque tools and thread glue follow from the screws
 #   mind    which of the rules under `always` this step needs most
 #   always  what holds at every step, each rule under its name
@@ -1388,6 +1389,7 @@ adds = []
 open = "The arm's own program moves only the simulated arm so far (docs/todo.md, 'The chip's own layer of all our programs'), and it is that program which measures the holder first, with the touch probe"
 [[step]]
 do = "Nothing to do on the first arm. The hotend, a tool of its own, comes later, and with it the spool of filament, on a stub at the side of the mast. Its holder is not designed yet"
+later = true
 adds = ["hotend, wedge*", "hotend, plate*", "hotend, heat*", "hotend, cooling fan", "hotend, duct*", "hotend, power board*", "hotend, wires*", "nozzle", "extruder", "extruder, *", "filament path, tube at the extruder", "filament path, spool holder", "filament path, spool"]
 way = { "hotend*" = [60, 0, 0], "nozzle" = [60, 0, 0], "extruder*" = [60, 0, 0], "filament path, tube*" = [60, 0, 0], "filament path, spool holder" = [60, 0, 0], "filament path, spool" = [120, 0, 0] }
 aside = ["lock ring", "tool plate*", "pad board*", "gripper*", "gripper, pinion", "cable tie, gripper*", "hotend*", "nozzle", "extruder*", "filament path, tube at the extruder", "touch probe*", "cable tie, touch probe*"]
