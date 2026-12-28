@@ -163,11 +163,12 @@ def _motion_on(board):
 
 def motion_sensors(folder=HERE):
     """How the motion sensor of each of our boards lies on the arm, by the board's name: its axes as columns, in the arm's own frame with all joints at 0; and the link it is on.
-    A board of which only the room stands on the arm is left out."""
+    Of a board of which only the room stands on the arm yet, arm/bought.toml says it: `sensor`. A room without that is left out."""
     import bought
+    import numpy as np
     places = {s["name"]: s for s in bought.shapes(("boards",), folder)}
-    drawn = {b["name"]: places[b["shape"]] for b in load(folder)["board"] if "shape" in b and "board" in places[b["shape"]]}
-    return {name: (s["on"], s["board"][2] @ _motion_on(s["board"][0])) for name, s in drawn.items()}
+    ours = {b["name"]: places[b["shape"]] for b in load(folder)["board"] if "shape" in b}
+    return {name: (s["on"], s["board"][2] @ _motion_on(s["board"][0]) if "board" in s else np.array(s["sensor"], float)) for name, s in ours.items() if "board" in s or "sensor" in s}
 
 
 def gravity(folder=HERE, which="joint"):
