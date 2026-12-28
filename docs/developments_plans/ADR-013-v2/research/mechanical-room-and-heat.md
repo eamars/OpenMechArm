@@ -75,7 +75,7 @@ All three fit between metal and metal, without a new clamping: a hole for the ma
 Room measured, shapes only thought through; each needs its drawing.
 
 - **The saddle in the shoulder bracket** can move out along the bracket's foot to x 38..56, beside J2's body. There 25 are free above the foot, and with the shoulder's shell off it is open from outside with J2 in. The wires leave the slot straight on and turn at the hold.
-- **The hold below J1** can move to its +y side, y 30..66 between two posts, where nothing stands once the T board has left. It is reached from outside with the base's box off, and the control board stays. The clamp's resistor then goes to the +x side, where the T board stood.
+- **The hold below J1** can move to its -y side, y -66..-30 between two posts, next to the T board's new place. Only the wires to that joint and to the control board pass there today. It is reached from outside with the base's cover off. The +y side is as free, and stays open for the probe.
 - **The hold behind J4** can sit on the wrist's end wall: a printed arm of about 90 along the corner beside J4's body, at y -48..-36, z 146..160, where v1 has a light and its wires. It leaves with the wrist.
 
 ## The first fetch of the probe
@@ -109,14 +109,30 @@ Tried in the simulator with the probe as drawn, arm, skin and holders as in v1, 
 
 **The tip and J6's axis:** the tip stands on it by the drawing, and beside it by 0.6 at worst, some 0.25 likely, without the probe's own error. So the probe does not feel J6. The new foot could hold the probe 8 to 10 beside the axis and still pass the holder's mouth; then 0.1 at the tip is 0.6° of J6.
 
-## The probe from Taobao, MT25-2-PLus
+## Any touch probe on one tool plate
 
-- **It fits, but not with a stylus of 30.** Behind the 71 of its body and neck stands the pad board with its parts, and the cable has to turn in between. With the two wires led off right behind the probe, about 8 is enough, and a stylus of **10** keeps the tip where it is drawn. With one of 30 the tip would stand about 8 below the bench's top.
-- **The holder can rise by 8,** as the camera yoke passes 10.5 over it. That allows a stylus of about 20. If the yoke changes with the cameras, more.
-- **What changes:** the foot, about 40 high in place of 20, bored for the neck and open at one side for the wires; the three lines of sizes in `CAD/dims.py`; the two posts, if the holder rises. The body of 26 passes the holder's mouth.
-- **The ball of 2** is the better one for the holes. At an edge its rod of 1.5 leaves 0.25: touch no deeper than 2 under the edge, with the tool upright to 7°.
-- **Ask for the MT27-1mini too:** 42 long in place of 71, so a stylus of 40 has room, at 650 yuan. Its page does not say whether it is sold with two wires and closed at rest without a supply.
-- **To ask the seller:** whether the 71 hold the cable's stub, and how sharply the cable may bend.
+Tried in a copy, not drawn in the arm yet. Three probes are in a table with their own figures; foot, tip and room in the holder follow from the row, and one check runs the arm with each.
+
+![Three kinds of probe on their feet, on the same tool plate](probe-feet.png)
+
+- **The foot of v1 does not come off again.** Its four screws go in from the tool plate's back, and the pad board is glued over their heads. So the tool plate gets four M3 threads in its front, at ±21.5 and ±11, with 2 of metal round each at least. The foot is screwed on from the front by four M3 x 20, which a key reaches with the probe in place. The plate stays the same for every tool, and its own four M6 threads stay free.
+- **Three ways to hold a probe:** a round shank up to 12, by two M3 x 10 from the side; a threaded neck behind a thicker body, by one nut that the foot's legs keep from turning; a body threaded all along, by two nuts. A nut may be up to 33 over its flats.
+- **The pad board's two wires end beside the foot,** where the probe's cable meets them. With a small plug there, a probe is changed without a soldering iron. Electronics chooses it.
+
+| Probe | Foot, high | Stylus | Tip over the bench while it waits | Assumed |
+|---|---|---|---|---|
+| Amastone, as in v1 | 20 | 31 | 10.5 | weight, where the cable leaves |
+| MT25-2-PLus | 41 | 10 | 11 | weight, its nut, how much of its neck is threaded |
+| MT27-1mini | 22 | 40 | 10 | weight, its nuts, that it is sold closed at rest with two wires |
+
+With each of them the arm fetches the probe, puts it back and levels the hot plate, in its skin, and nothing touches. Each reaches the places on the base plate named above. The check was also given probes that cannot work: a tip below the bench, a holder too high, a body of 130, a thread of 40. It refused all four.
+
+- **The longest probe:** 91 from the foot's back to the tip, or 83 from where a cable leaves backwards. That keeps the tip 9 over the bench. With the holder 5 higher it is 96 and 88. More than 5 is not possible: at 8 the tool's shoulder screws touch the camera yoke. For the MT25-2-PLus that means a stylus of 12 at most, or 17 with the holder raised.
+- **The thickest body tried is 80.** It hangs below the holder's plate, so the holder's mouth does not limit it.
+- **If the holder is raised,** its two posts get longer, and the camera yoke's two, which are the same part today, do not. Then there is one kind of post more. None of the three needs it.
+- **Printed while a probe is tried, milled for the one that stays:** yes. All feet have one outline along their whole width, so they print lying on their side without support, with the layers along the legs. A probe pushes with 1 to 5 N, which moves a printed foot by a thousandth or so. But plastic gives way under a nut or a screw in time, and then the tip shifts without anybody noticing. After any change of foot or probe the tip is measured again, printed or milled.
+- **The ball:** 4, as on Amastone's, does not go into the base plate's reference holes of 4. A ball of 2 does. At an edge a rod of 1.5 under it leaves 0.25: touch no deeper than 2 under the edge, with the tool upright to 7°.
+- **To ask the seller of the MT25-2-PLus:** whether the 71 hold the cable's stub, how sharply the cable may bend, whether a nut comes with it and how wide that is.
 
 ## Zero pins with the skin on
 
