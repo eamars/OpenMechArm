@@ -1425,36 +1425,11 @@ box = [[530.5, -38.0, 212.0], [538.5, -33.5, 220.0]]
 mass = 0.002
 
 [[shape]]
-name = "forearm board"      # over the bar, its parts outwards, cut back at J4's plugs: ADR-013's outline, until the board is drawn
+name = "forearm board"      # Hardware/boards/forearm-board: over the bar, its parts outwards, cut back at J4's plugs
 on = "J3"
-box = [[332.0, -9.1, 144.0], [364.0, 14.5, 238.0]]
-mass = 0.05
-sensor = [[1.0, 0.0, 0.0], [0.0, 0.0, -1.0], [0.0, 1.0, 0.0]]
-[[shape]]
-name = "forearm board, below J4's wires"
-on = "J3"
-box = [[364.0, -9.1, 144.0], [380.0, 14.5, 182.0]]
-mass = 0.0
-[[shape]]
-name = "forearm board, above J4's wires"
-on = "J3"
-box = [[364.0, -9.1, 200.0], [380.0, 14.5, 238.0]]
-mass = 0.0
-[[shape]]
-name = "forearm board, behind J4's wires"      # they come in from outside there: parts no higher than 8
-on = "J3"
-box = [[364.0, 4.9, 182.0], [380.0, 14.5, 200.0]]
-mass = 0.0
-[[shape]]
-name = "forearm board, below J4's plugs"
-on = "J3"
-box = [[380.0, -9.1, 144.0], [406.0, 14.5, 174.0]]
-mass = 0.012
-[[shape]]
-name = "forearm board, above J4's plugs"
-on = "J3"
-box = [[380.0, -9.1, 222.0], [406.0, 14.5, 238.0]]
-mass = 0.008
+box = [[332.0, -9.1, 144.0], [406.0, 14.5, 238.0]]
+mass = 0.07
+board = "forearm-board"
 [[shape]]
 name = "forearm board, pins"
 on = "J3"
