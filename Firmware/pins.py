@@ -200,7 +200,7 @@ def one_input(circuit, its, m):
 
 def check(text, its, circuit):
     """[(which pin, what is wrong)] for one processor."""
-    where, out = pads(text["module"]), []
+    where, out = {pad: gp for pad, gp in pads(text["module"]).items() if isinstance(gp, str) or (its["part"], pad) in circuit.net}, []      # a module in sockets may leave free pins out, never its supply
     at = {gp: pad for pad, gp in where.items()}
     if circuit.part.get(its["part"]) != text["module"]["name"]:
         return [(its["part"], f"is no {text['module']['name']} on this board")]
@@ -219,7 +219,7 @@ def check(text, its, circuit):
     if lines + any(p["by"] == "PIO" for p in wanted) > text["chip"]["pio"]:
         out.append(("PIO", f"{lines} CAN lines take a block each, and something else needs one: the chip has {text['chip']['pio']}"))
     for p in wanted:
-        out += [(f"GP{p['gp']}, {word(p)}", w) for w in one_pin(text, circuit, its, p, at[p["gp"]])]
+        out += [(f"GP{p['gp']}, {word(p)}", w) for w in (one_pin(text, circuit, its, p, at[p["gp"]]) if p["gp"] in at else ["has no contact on this board"])]
     for pad, gp in where.items():
         if isinstance(gp, int) and gp not in {p["gp"] for p in wanted} and len(circuit.legs[circuit.net.get((its["part"], pad))]) > 1:
             out.append((f"GP{gp}", f"is wired, to {circuit.net[its['part'], pad]}, and the firmware knows nothing of it"))
@@ -318,7 +318,7 @@ def main() -> int:
         if not wrong:
             print(f"pass  {its['name']}: {len(wanted)} pins{f' and {len(its["measures"])} inputs that measure' if 'measures' in its else ''} lead where the firmware needs them" +
                   (f". No program uses {', '.join(later)} yet" if later else ""))
-        where = {gp: pad for pad, gp in pads(text["module"]).items() if isinstance(gp, int)}
+        where = {gp: pad for pad, gp in pads(text["module"]).items() if isinstance(gp, int) and (its["part"], pad) in circuit.net}
         for a, b in combinations(sorted(where), 2):
             if {a, b} & {p["gp"] for p in wanted}:
                 tried += 1
