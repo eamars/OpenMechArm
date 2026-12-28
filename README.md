@@ -55,7 +55,7 @@ Everything below runs with `.venv\Scripts\python.exe`. The checks of the boards 
 | Run | What it does |
 |---|---|
 | `check.py` | every check of the arm in one go; `-v` prints all figures. About three minutes; longer in a fresh copy, which makes the simulator's shapes first, and after a part has changed, as the strength simulation then runs again |
-| `behind.py` | who is behind: whether the STEP files, the model in Fusion, the tool paths, the pages on how each part is made, the assembly manual, the cables as they lie, the simulator's shapes and the pages' pictures still belong to the arm as it is drawn now, and which do not. Some seconds; two to four minutes the first time after a part has changed |
+| `behind.py` | who is behind: whether the STEP files, the model in Fusion, the tool paths, the pages on how each part is made, the shop drawings, the assembly manual, the cables as they lie, the simulator's shapes and the pages' pictures still belong to the arm as it is drawn now, and which do not. Some seconds; two to four minutes the first time after a part has changed |
 | `behind.py "wrist bracket 2"` | asked before a part, a board or a cable is changed: all that is made from it, each with the command that makes it follow, and whose it is. Ten seconds; two minutes the first time after the arm's data has changed |
 | `behind.py make mechanical` | after a change: makes again what is behind of one area's things, or of `all`, as far as that needs neither Fusion nor a look, and says what is left. Some minutes |
 | `arm/noted.py <script>` | runs a script that draws a page's pictures, and notes in [`arm/notes/`](arm/notes/) which files it read and wrote: that is how `behind.py` knows which pictures follow from which part |
