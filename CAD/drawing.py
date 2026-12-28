@@ -1,11 +1,13 @@
-"""The shop drawing of a made part: one A3 sheet as PDF, with the same name as the part's STEP file, in docs/drawings.
+"""The shop drawing of a made part: an A3 sheet or two as PDF, with the same name as the part's STEP file, in docs/drawings.
 
   python CAD/drawing.py                   every part of CAD/drawings.toml
   python CAD/drawing.py "tool plate"      one part: its PDF, its picture and the first page there, README.md
   python CAD/drawing.py current           holds each part against its drawing's words, and tells which drawing is older than its part, its words or its tolerances
+  python CAD/drawing.py look "tool plate" its picture alone, into out/making, for whoever writes the words
 
 The shape is the STEP file's. The sheet says what the shop has to hit: each size is measured on the part, never typed, and each tolerance has to stand in
-docs/accuracy.md. It stops where the part and the words no longer agree: a place that is gone, one more hole of a kind, or a face that no word names.
+docs/accuracy.md. The holes list themselves: size, depth and what lies in what are read from the part, a thread is known by its core. It stops where the part and
+the words no longer agree: a place that is gone, one hole more or fewer, or another number of faces that no word names.
 What it cannot tell is whether a tolerance is missing. So a second reader goes over each sheet, and CAD/drawings.toml notes which version they read (`read`): the sheet
 says so only as long as nothing on it has changed since.
 """
@@ -19,16 +21,17 @@ import math
 import re
 import sys
 import tomllib
+from functools import lru_cache
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import PathPatch
 from matplotlib.path import Path
-from OCP.BRep import BRep_Tool
+from OCP.Bnd import Bnd_Box
 from OCP.BRepAdaptor import BRepAdaptor_Curve, BRepAdaptor_Surface
 from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepLib import BRepLib
-from OCP.Bnd import Bnd_Box
 from OCP.BRepTools import BRepTools_WireExplorer
 from OCP.GCPnts import GCPnts_TangentialDeflection
 from OCP.GeomAbs import GeomAbs_SurfaceType as KIND
@@ -40,55 +43,91 @@ from OCP.TopExp import TopExp_Explorer
 from OCP.TopoDS import TopoDS
 
 import cam
+import mill
 import sheet
 import solids
 
 DOCS = solids.REPO / "docs" / "drawings"
 MADE = DOCS / "made.json"        # of each drawing: the part, and what it was made from
 A3 = (420.0, 297.0)
-THICK, THIN = .5, .22           # mm, the lines
+THICK, THIN = .5, .22            # mm, the lines
 DARK, GREY, OPEN = "#111418", "#6b727d", "#0b57d0"
-HIT = .006                      # mm: a size on the part is the one that is meant
+HIT = .006                       # mm: a size on the part is the one that is meant
+LETTERS = "BCDEFGHJKLMNPR"       # of the holes. A, X, Y and Z are faces that others are measured from, S to W cuts
+PLAIN = 1.3                      # mm at the floor of a closed hole that may stay without thread: every screw ends at least so far above it (CAD/mounts.py)
+SIGNS = {"flat": "⏥", "square": "⊥", "parallel": "∥"}
 plt.rcParams["pdf.fonttype"] = 42
 plt.rcParams["hatch.linewidth"] = .35
 
 
-# ------------------------------------------------------------------ the part, as the sheet sees it
+# ------------------------------------------------------------------ the part
+
+xyz = lambda v: np.array([v.X(), v.Y(), v.Z()])
+is_ = lambda a, b: abs(a - b) < HIT
+
 
 class Part:
-    """The drawn part in the sheet's own frame: x to the right, y up, depth away from the eye, all from the middle bore and the face nearest the eye."""
-
     def __init__(self, job):
-        self.job, self.file = job, cam.step_file(job["name"])
+        self.job, self.name, self.file = job, job["name"], cam.step_file(job["name"])
         self.shape = solids.step(self.file)
-        self.away, self.y = cam.unit(job["look"]), cam.unit(job["up"])
-        self.x = np.cross(self.away, self.y)
-        self.zero = np.zeros(3)
-        self.faces = [self.read(f) for f in solids.faces(self.shape)]
-        middle = [f for f in self.faces if f["kind"] == "round" and f["hollow"] and abs(2 * f["r"] - job["middle"]) < HIT]
-        if not middle:
-            raise SystemExit(f"{job['name']}: no bore Ø{job['middle']} to count from")
-        near = min(f["low"] for f in self.faces)
-        self.zero = middle[0]["at"][0] * self.x + middle[0]["at"][1] * self.y + near * self.away
-        self.faces = [self.read(f) for f in solids.faces(self.shape)]
+        self.faces = list(solids.faces(self.shape))
+        self.named, self.said = set(), []
+        self.middle = np.array([(a + b) / 2 for a, b in zip(*self.box())])
+
+    def box(self, face=None):
+        b = Bnd_Box()
+        BRepBndLib.AddOptimal_s(face or self.shape, b, False, False)
+        return xyz(b.CornerMin()), xyz(b.CornerMax())
+
+    def rim(self, face):
+        """Points round a face: for a view that is turned against the part's own box."""
+        out, e = [], TopExp_Explorer(face, TopAbs_EDGE)
+        while e.More():
+            out += list(points(TopoDS.Edge(e.Current())))
+            e.Next()
+        return out
+
+    def stop(self, words):
+        raise SystemExit(f"{self.name}: {words}")
+
+
+class View:
+    """The part as one looks at it: x to the right, y up, depth away from the eye, from the view's own zero."""
+
+    def __init__(self, part, spec):
+        self.part, self.spec, self.key = part, spec, spec["key"]
+        self.away, self.y = (cam.unit(d) if isinstance(d, str) else np.array(d) / np.linalg.norm(d) for d in (spec["look"], spec["up"]))
+        self.x, self.zero = np.cross(self.away, self.y), np.zeros(3)
+        self.faces = [self.read(f) for f in part.faces]
+        near = min(f["low"] for f in self.faces) + spec.get("depth_from", 0.0)
+        if "middle" in spec:
+            at = next((f["at"] for f in self.faces if f["kind"] == "round" and f["hollow"] and is_(2 * f["r"], spec["middle"])), None)
+            if at is None:
+                part.stop(f"no hole Ø{spec['middle']} to count from")
+        else:                                       # from the part's left and lower edge
+            at = np.min([f["box"][0] for f in self.faces], axis=0)
+        self.zero = at[0] * self.x + at[1] * self.y + near * self.away
+        self.faces = [self.read(f) for f in part.faces]
+        self.low, self.high = np.min([f["box"][0] for f in self.faces], axis=0), np.max([f["box"][1] for f in self.faces], axis=0)
         self.thick = max(f["high"] for f in self.faces)
-        self.named = set()
 
     def flat(self, p):
         p = np.asarray(p, float) - self.zero
         return np.array([p @ self.x, p @ self.y, p @ self.away])
 
     def read(self, face):
-        a, b = BRepAdaptor_Surface(face), Bnd_Box()
-        BRepBndLib.AddOptimal_s(face, b, False, False)
-        lo, hi = b.CornerMin(), b.CornerMax()
-        ends = [self.flat(p) for p in [(lo.X(), lo.Y(), lo.Z()), (hi.X(), hi.Y(), hi.Z())]]
-        out = dict(low=min(e[2] for e in ends), high=max(e[2] for e in ends))
-        kind, xyz = a.GetType(), lambda v: np.array([v.X(), v.Y(), v.Z()])
+        a = BRepAdaptor_Surface(face)
+        ends = np.array([self.flat(p) for p in (self.part.box(face) if (np.abs(self.y) > .999).any() and (np.abs(self.away) > .999).any() else self.part.rim(face))])
+        lo, hi = ends.min(0), ends.max(0)
+        out, kind = dict(low=lo[2], high=hi[2], box=(lo[:2], hi[:2])), a.GetType()
+        side = -1 if face.Orientation() == TopAbs_REVERSED else 1
         if kind == KIND.GeomAbs_Plane:
-            n, p = xyz(a.Plane().Axis().Direction()), self.flat(xyz(a.Plane().Location()))
+            pl = a.Plane()
+            n, p = side * (1 if pl.Position().Direct() else -1) * xyz(pl.Axis().Direction()), self.flat(xyz(pl.Location()))
             n = np.array([n @ self.x, n @ self.y, n @ self.away])
-            return out | (dict(kind="floor", deep=p[2]) if abs(n[2]) > .999 else dict(kind="wall", n=n[:2], c=float(n[:2] @ p[:2])))
+            if abs(n[2]) > .999:
+                return out | dict(kind="floor", deep=p[2], seen=n[2] < 0)
+            return out | (dict(kind="wall", n=n[:2], c=float(n[:2] @ p[:2])) if abs(n[2]) < .001 else dict(kind="slope", lean=math.degrees(math.acos(abs(n[2])))))
         if kind in (KIND.GeomAbs_Cylinder, KIND.GeomAbs_Cone):
             q = a.Cylinder() if kind == KIND.GeomAbs_Cylinder else a.Cone()
             if abs(xyz(q.Axis().Direction()) @ self.away) < .999:
@@ -96,39 +135,37 @@ class Part:
             out |= dict(at=self.flat(xyz(q.Axis().Location()))[:2], hollow=(face.Orientation() == TopAbs_REVERSED) == q.Position().Direct())
             if kind == KIND.GeomAbs_Cylinder:
                 return out | dict(kind="round", r=q.Radius())
-            half = abs(q.SemiAngle())
-            tip = self.flat(xyz(q.Apex()))[2]
-            return out | dict(kind="cone", half=math.degrees(half), tip=tip, end=2 * abs(tip - out["high"]) * math.tan(half))
+            half, tip = abs(q.SemiAngle()), self.flat(xyz(q.Apex()))[2]
+            wide = [2 * abs(tip - out[k]) * math.tan(half) for k in ("low", "high")]
+            return out | dict(kind="cone", half=math.degrees(half), tip=tip, wide=max(wide), end=min(wide))
         return out | dict(kind="other")
 
     def take(self, what, test, count=None):
         """The faces that fit, now named on the sheet."""
         got = [i for i, f in enumerate(self.faces) if test(f)]
         if not got or (count and len(got) != count):
-            raise SystemExit(f"{self.job['name']}: {what}: {len(got)} on the part, {count or 'some'} meant in CAD/drawings.toml")
-        self.named |= set(got)
+            self.part.stop(f"{what}: {len(got)} on the part, {count or 'some'} meant in CAD/drawings.toml")
+        self.part.named |= set(got)
         return [self.faces[i] for i in got]
 
-    def spots(self, found):
-        """Where these stand, each once, clockwise from up."""
-        out = {}
-        for f in found:
-            out.setdefault(tuple(np.round(f["at"], 2) + 0.0), f["at"])
-        return sorted(out.values(), key=lambda p: angle(p))
+    def at_line(self, axis, v):
+        """What stands at this place along x or y: a wall across it, or a round that reaches just so far."""
+        return lambda f: f["kind"] == "wall" and abs(f["n"][axis]) > .999 and is_(f["c"] * np.sign(f["n"][axis]), v) or \
+            f["kind"] == "round" and (is_(f["at"][axis] + f["r"], v) or is_(f["at"][axis] - f["r"], v))
 
-    def lines(self, shape, eye, right, smooth=False):
-        """What an eye in this direction sees of a shape: its lines without the hidden ones, as points in the picture's own x and y."""
+    def lines(self, shape=None, eye=None, right=None):
+        """What one sees: the lines without the hidden ones, as points in the picture's own x and y."""
         algo = HLRBRep_Algo()
-        algo.Add(shape)
-        algo.Projector(HLRAlgo_Projector(gp_Ax2(solids.pnt(self.zero), solids.direction(eye), solids.direction(right))))
+        algo.Add(self.part.shape if shape is None else shape)
+        algo.Projector(HLRAlgo_Projector(gp_Ax2(solids.pnt(self.zero), solids.direction(-self.away if eye is None else eye), solids.direction(self.x if right is None else right))))
         algo.Update()
         algo.Hide()
         seen, out = HLRBRep_HLRToShape(algo), []
-        for part in [seen.VCompound(), seen.OutLineVCompound(), *([seen.Rg1LineVCompound()] if smooth else [])]:
-            if part is None or part.IsNull():
+        for some in (seen.VCompound(), seen.OutLineVCompound()):
+            if some is None or some.IsNull():
                 continue
-            BRepLib.BuildCurves3d_s(part)
-            e = TopExp_Explorer(part, TopAbs_EDGE)
+            BRepLib.BuildCurves3d_s(some)
+            e = TopExp_Explorer(some, TopAbs_EDGE)
             while e.More():
                 out.append(points(TopoDS.Edge(e.Current()))[:, :2])
                 e.Next()
@@ -138,7 +175,7 @@ class Part:
 def points(edge):
     c = BRepAdaptor_Curve(edge)
     d = GCPnts_TangentialDeflection(c, .05, .01)
-    out = np.array([[p.X(), p.Y(), p.Z()] for p in (d.Value(i) for i in range(1, d.NbPoints() + 1))])
+    out = np.array([xyz(d.Value(i)) for i in range(1, d.NbPoints() + 1)])
     return out[::-1] if edge.Orientation() == TopAbs_REVERSED else out
 
 
@@ -151,36 +188,120 @@ def out_at(degrees, r):
     return r * np.array([math.sin(math.radians(degrees)), math.cos(math.radians(degrees))])
 
 
-def is_(a, b):
-    return abs(a - b) < HIT
-
-
 def number(v, places=2):
-    return f"{v:.{places}f}".rstrip("0").rstrip(".") if places else f"{v:.0f}"
+    return (f"{round(v, places) + 0.0:.{places}f}".rstrip("0").rstrip(".") or "0").replace("-", "−")
+
+
+# ------------------------------------------------------------------ its holes, which list themselves
+
+def stacks(part):
+    """Every hole of the part with all its widths: pieces on one line that touch. World places."""
+    left, out = [h | dict(d=round(2 * h["r"], 2)) for h in mill.holes(part.shape)], []
+    while left:
+        one = [left.pop(0)]
+        grew = True
+        while grew:
+            grew = False
+            for h in list(left):
+                if any(abs(abs(h["axis"] @ o["axis"]) - 1) < 1e-6 and np.linalg.norm(np.cross(h["at"] - o["at"], o["axis"])) < HIT
+                       and abs((h["at"] - o["at"]) @ o["axis"]) < (h["height"] + o["height"]) / 2 + 3.0 for o in one):
+                    left = [q for q in left if q is not h]
+                    one.append(h)
+                    grew = True
+        out.append(one)
+    return out
+
+
+def listed(part, views):
+    """The holes in groups of the same kind, each with a letter: [dict(mark, view, says, spots, rule)]."""
+    rules, groups = part.job.get("hole", []), {}
+    probe = solids.Probe(part.shape)
+    for one in stacks(part):
+        axis = one[0]["axis"]
+        if min(h["d"] for h in one) > part.job.get("bores", 13.6):                       # a bore is a size of its own, not a hole in the table
+            continue
+        fits = []
+        for v in views:
+            if not v.spec.get("holes", True) or abs(axis @ v.away) < .999:
+                continue
+            pieces = sorted((v.flat(h["at"])[2] - h["height"] / 2, v.flat(h["at"])[2] + h["height"] / 2, h["d"]) for h in one)
+            p = one[0]["at"] + axis * ((v.flat(one[0]["at"])[2] * -(axis @ v.away)) + (axis @ v.away) * (pieces[0][0] - .1))
+            fits.append((not probe.free(p, -v.away), pieces[0][2] < pieces[-1][2], v, pieces))
+        if not fits:
+            part.stop(f"no view looks into the hole Ø{one[0]['d']} at {one[0]['at'].round(1)}")
+        hidden, _, v, pieces = min(fits, key=lambda q: q[:2])
+        end = one[0]["at"] + axis * ((axis @ v.away) * (pieces[-1][1] + .1 - v.flat(one[0]["at"])[2]))
+        inside = probe.metal(end) or probe.metal(end + .3 * pieces[-1][2] * np.cross(axis, np.roll(axis, 1)))
+        groups.setdefault((v.key, tuple((round(a, 2), round(b, 2), d) for a, b, d in pieces), bool(inside)), []).append((v, v.flat(one[0]["at"])[:2]))
+    out, by = [], {v.key: v for v in views}
+    for (key, pieces, closed), spots in groups.items():
+        v = spots[0][0]
+        rule = next((r for r in rules if r.get("view", key) == key and is_(r["d"], min(p[2] for p in pieces)) and all(is_(r[k], q) for k, q in (("deep", pieces[-1][1] - pieces[0][0]), ("wide", max(p[2] for p in pieces))) if k in r)
+                     and ("from_x" not in r or min(s[1][0] for s in spots) > r["from_x"])), {})
+        out.append(dict(view=v, pieces=pieces, closed=closed, rule=rule, spots=[s[1] for s in spots]))
+    for rule in part.job.get("spot", []):                       # not holes, but places all the same: the ends of slots, studs
+        v = by[rule["view"]]
+        got = v.take(f"{rule['says']}, Ø{rule['d']}", lambda f: f["kind"] == "round" and is_(2 * f["r"], rule["d"]) and f["hollow"] == rule.get("hollow", True) and all(is_(f[k], q) for k, q in rule.get("deep", {}).items()))
+        spots = [p for p in {tuple(f["at"].round(2)): f["at"] for f in got}.values() if not (rule.get("bare") and any(o["view"] is v and np.linalg.norm(p - q) < HIT for o in out for q in o["spots"]))]
+        out.append(dict(view=v, pieces=((got[0]["low"], got[0]["high"], round(2 * got[0]["r"], 2)),), closed=False, rule=rule, spots=spots, spot=True))
+    order = {v.key: i for i, v in enumerate(views)}
+    out.sort(key=lambda g: (order[g["view"].key], ("spot" in g, rules.index(g["rule"]) if g["rule"] in rules else 99), -len(g["spots"]), g["pieces"]))
+    for letter, g in zip(LETTERS, out):
+        g["mark"], v = letter, g["view"]
+        if "count" in g["rule"] and g["rule"]["count"] != len(g["spots"]):
+            part.stop(f"{len(g['spots'])} holes at {letter}, {g['rule']['count']} meant in CAD/drawings.toml")
+        r = [np.linalg.norm(p) for p in g["spots"]]
+        g["round"] = 2 * r[0] if len(r) > 2 and max(r) - min(r) < .02 and "middle" in v.spec else None
+        g["spots"].sort(key=(lambda p: round(angle(p), 1) % 360) if g["round"] else (lambda p: (-round(p[1], 1), p[0])))
+        if "spot" in g:
+            g["says"] = g["rule"]["says"].format(d=number(g["pieces"][0][2]), r=number(g["pieces"][0][2] / 2), deep=number(g["pieces"][0][1] - g["pieces"][0][0]))
+            continue
+        widest = max(p[2] for p in g["pieces"]) / 2
+        near = lambda f, wide=widest: any(np.abs((f["box"][0] + f["box"][1]) / 2 - p).max() < HIT and (f["box"][1] - f["box"][0]).max() < 2 * wide + HIT for p in g["spots"])
+        own = lambda f: f["kind"] in ("round", "cone") and any(np.linalg.norm(f["at"] - p) < HIT for p in g["spots"]) and (f["kind"] == "cone" or any(is_(2 * f["r"], q[2]) for q in g["pieces"]))
+        v.take(f"hole {letter}", lambda f: own(f) or f["kind"] == "floor" and near(f) and any(g["pieces"][0][0] - HIT <= f["deep"] <= q[1] + HIT for q in g["pieces"]))
+        g["says"] = says(g, [f for f in v.faces if f["kind"] == "cone" and own(f)])
+    if len(out) > len(LETTERS):
+        part.stop("more kinds of holes than letters")
+    return out
+
+
+def says(g, cones):
+    """What a hole is, in words, from its widths and depths."""
+    p, first = [dict(top=a, end=b, d=d) for a, b, d in g["pieces"]], g["pieces"][0][0]
+    small = min(p, key=lambda q: q["d"])
+    thread, i = cam.TAP.get(small["d"]), p.index(small)
+    deep = number(small["end"] - first, 1)
+    if "says" in g["rule"]:
+        return g["rule"]["says"].format(deep=deep, first=number(first, 1), d=number(small["d"]), end=number(min((c["end"] for c in cones), default=0), 1))
+    if thread:
+        core = f"core Ø{number(small['d'])}"
+        out = f"{thread} {g['rule'].get('through', 'through')}, {core}" if not g["closed"] else f"{thread}, thread at least {number(small['end'] - PLAIN - first, 1)} deep, {core} {deep} deep"
+    else:
+        fit = " H7" if small["d"] in mill.PIN and not g["rule"].get("loose") else ""
+        out = f"Ø{number(small['d'])}{fit} {g['rule'].get('through', 'through') if not g['closed'] else deep + ' deep'}"
+    for q in p[:i]:
+        out += f"; before it Ø{number(q['d'])}, {number(q['end'] - first, 1)} deep" if thread else f"; sunk Ø{number(q['d'])}, {number(q['end'] - first, 1)} deep, flat floor"
+    for q in p[i + 1:]:
+        out += f"; from the other side Ø{number(q['d'])}, {number(p[-1]['end'] - q['top'], 1)} deep"
+    if first > HIT and g["rule"].get("tell_from", False):
+        out += f"; it begins {number(first, 1)} deep"
+    return out + ("; " + g["rule"]["also"] if "also" in g["rule"] else "")
 
 
 # ------------------------------------------------------------------ what the sheet says
-
-def tolerance(job, what, text, row):
-    """A tolerance has to stand in docs/accuracy.md, in the row it is taken from."""
-    for line in (solids.REPO / "docs" / "accuracy.md").read_text(encoding="utf-8").splitlines():
-        if line.startswith(f"| {row} |"):
-            if re.search(re.escape(text.replace(" ", "")) + r"(?![\d.]*\d)", line.replace(" ", "")):
-                return text
-            raise SystemExit(f"{job['name']}: {what} asks {text}, and the row \"{row}\" of docs/accuracy.md does not")
-    raise SystemExit(f"{job['name']}: docs/accuracy.md has no row \"{row}\"")
-
 
 def jobs():
     return tomllib.loads((solids.REPO / "CAD" / "drawings.toml").read_text(encoding="utf-8"))
 
 
-def mark(name):
-    """What a sheet is made from, as twelve letters: the part, the words, and the rows of docs/accuracy.md that they name. Not who has read it."""
-    job = {k: v for k, v in jobs()[cam.slug(name)].items() if k != "read"}
-    rows = {v for k, v in walk(job) if k.endswith("row")}
-    table_ = [line for line in (solids.REPO / "docs" / "accuracy.md").read_text(encoding="utf-8").splitlines() if any(line.startswith(f"| {r} |") for r in rows)]
-    return hashlib.sha256(cam.step_file(name).read_bytes() + json.dumps([job, table_], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+@lru_cache
+def asked():
+    """The rows of docs/accuracy.md by their name, and the notes for the shop drawings in docs/mechanics.md by how they begin, up to the first colon or full stop."""
+    read = lambda f: (solids.REPO / "docs" / f).read_text(encoding="utf-8")
+    rows = {line.split(" | ")[0][2:]: line for line in read("accuracy.md").splitlines() if line.startswith("| ")}
+    notes_ = read("mechanics.md").split("## Notes for the shop drawings")[1].split("\n## ")[0]
+    return {k.replace("*", ""): line for k, line in (rows | {re.split(r"[:.]", line[2:])[0]: line for line in notes_.splitlines() if line.startswith("- ")}).items()}
 
 
 def walk(it):
@@ -189,73 +310,77 @@ def walk(it):
             yield from walk(w) if isinstance(w, dict) else [(k, w)]
 
 
+def mark(name):
+    """What a sheet is made from, as twelve letters: the part, the words, and the rows of docs/accuracy.md that they name. Not who has read it, nor where things stand on it."""
+    job = {k: v for k, v in jobs()[cam.slug(name)].items() if k != "read"}
+    rows = sorted({v for k, v in walk(job) if k == "row"})
+    return hashlib.sha256(cam.step_file(name).read_bytes() + json.dumps([job, [asked().get(r) for r in rows]], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+
+
 def was_read(name):
     """The day a second reader found this very version right, or None."""
     read = jobs()[cam.slug(name)].get("read")
     return read["on"] if read and read["of"] == mark(name) else None
 
 
-def described(name):
-    """The part with all that its sheet says of it, measured. Stops where part and words do not agree."""
-    job = jobs()[cam.slug(name)]
-    part, said = Part(job), dict(rows=[], size={}, ask={}, open=[])
-    part.take("the back face", lambda f: f["kind"] == "floor" and is_(f["deep"], 0))
-    part.take("the front face", lambda f: f["kind"] == "floor" and is_(f["deep"], part.thick))
-    lobes = part.spots([f for f in part.faces if f["kind"] == "round" and not f["hollow"] and any(is_(f["r"], l["r"]) for l in job.get("lobe", []))])
-    for h in job["hole"]:
-        found = part.take(f"hole {h['mark']}", lambda f: f["kind"] == "round" and f["hollow"] and is_(2 * f["r"], h["d"]))
-        spots = part.spots(found)
-        if len(spots) != h["count"]:
-            raise SystemExit(f"{job['name']}: {len(spots)} holes Ø{h['d']} on the part, {h['count']} meant at {h['mark']}")
-        here = lambda f, p: "at" in f and np.linalg.norm(f["at"] - p) < HIT
-        cones, words = [f for p in spots for f in part.faces if f["kind"] == "cone" and here(f, p)], {}
-        if cones:
-            part.take(f"cone at {h['mark']}", lambda f: f["kind"] == "cone" and any(here(f, p) for p in spots), h["count"])
-            words["end"] = number(cones[0]["end"], 1)
-        if "ball" in h:                 # it touches the cone on a circle: so deep its middle lies
-            middle = cones[0]["tip"] - h["ball"] / 2 / math.sin(math.radians(cones[0]["half"]))
-            said["ball"] = dict(d=h["ball"], middle=middle, below=middle - h["ball"] / 2, past=middle + h["ball"] / 2 - part.thick, cone=2 * cones[0]["half"],
-                                ask=tolerance(job, "the ball's height", h["ball_ask"], h["ball_row"]))
-        deep = [None] * len(spots)
-        if "pocket" in h:
-            part.take(f"pocket at {h['mark']}", lambda f: f["kind"] == "round" and f["hollow"] and is_(2 * f["r"], h["pocket"]) and any(here(f, p) for p in spots), h["count"])
-            part.take(f"pocket walls at {h['mark']}", lambda f: f["kind"] == "wall" and any(is_(abs(f["n"] @ p - f["c"]), h["pocket"] / 2) for p in spots))
-            deep = [next(f["high"] for f in part.faces if f["kind"] == "round" and is_(2 * f["r"], h["pocket"]) and here(f, p)) for p in spots]
-            part.take(f"pocket floors at {h['mark']}", lambda f: f["kind"] == "floor" and any(is_(f["deep"], d) for d in deep))
-        place = tolerance(job, h["mark"], h["place"], h["row"]) if "place" in h else None
-        said["rows"] += [dict(mark=f"{h['mark']}{i + 1}" if h["count"] > 1 else h["mark"], at=p, r=h["d"] / 2, hole=h, place=place,
-                              says=h["says"].format(**words, deep=number(d, 1) if d else "")) for i, (p, d) in enumerate(zip(spots, deep))]
-    for l in job.get("lobe", []):
-        part.take("lobes", lambda f: f["kind"] == "round" and not f["hollow"] and is_(f["r"], l["r"]), l["count"])
-        bare = [p for p in lobes if all(np.linalg.norm(p - r["at"]) > .1 for r in said["rows"])]
-        said["rows"] += [dict(mark=f"{l['mark']}{i + 1}" if len(bare) > 1 else l["mark"], at=p, r=0, hole=l, place=None, says=l["says"]) for i, p in enumerate(bare)]
-        said["lobes"] = dict(r=l["r"], count=l["count"], over=2 * max(np.linalg.norm(p) for p in lobes) + 2 * l["r"])
-    for s in job["size"]:
-        at_middle = lambda f: np.linalg.norm(f["at"]) < HIT
-        if "d" in s:
-            part.take(s["what"], lambda f: f["kind"] == "round" and is_(2 * f["r"], s["d"]) and at_middle(f))
-        if "floor" in s:
-            part.take(s["what"], lambda f: f["kind"] == "floor" and is_(f["deep"], s["floor"]))
-        if "wall" in s:
-            s["count"] = len(part.take(s["what"], lambda f: f["kind"] == "wall" and is_(abs(f["c"]), s["wall"])))
-        if "wide" in s:
-            part.take(s["what"], lambda f: f["kind"] == "wall" and is_(abs(f["c"]), s["wide"] / 2))
-        for r in s.get("corners", []):
-            part.take(f"{s['what']}, corners", lambda f: f["kind"] == "round" and is_(f["r"], r))
-        said["size"][s["what"]] = s
-    for a in [*job["ask"], *(s for s in job["size"] if "ask" in s)]:
-        said["ask"][a["what"]] = a["ask"]
-        if not a.get("open"):
-            tolerance(job, a["what"], f"Ø{number(a['d'])} {a['ask']}" if "d" in a else a["ask"], a["row"])
-        if a.get("open"):
-            said["open"].append(a["what"])
-    left = [f for i, f in enumerate(part.faces) if i not in part.named]
-    if left:
-        f = left[0]
-        where = f", {f['at'][0]:.2f} right and {f['at'][1]:.2f} up" if "at" in f else ""
-        raise SystemExit(f"{job['name']}: {len(left)} faces that no word of CAD/drawings.toml names, the first a {f['kind']} {f['low']:.2f} to {f['high']:.2f} deep"
-                         f"{', Ø' + number(2 * f['r']) if 'r' in f else ''}{where}")
-    return part, said
+def tolerance(part, spec):
+    """The tolerance of a word, which has to stand in the row or note it is taken from. `proof`: how it stands there, if not in the same letters."""
+    text = spec["ask"]
+    if spec.get("open"):
+        part.said.append(spec.get("text", text))
+        return text
+    proof, line = spec.get("proof", text), asked().get(spec.get("row"))
+    if line is None:
+        part.stop(f"neither docs/accuracy.md nor the notes in docs/mechanics.md have \"{spec.get('row')}\"")
+    if not re.search((r"(?<![\d.])" if proof[0].isdigit() else "") + re.escape(proof.replace(" ", "")) + r"(?![\d.]*\d)", line.replace(" ", "")):
+        part.stop(f"{proof} is asked, and \"{spec['row']}\" in docs/accuracy.md or docs/mechanics.md does not say so")
+    return text
+
+
+class Words(dict):
+    def __missing__(self, key):
+        raise SystemExit(f"CAD/drawings.toml: no size {{{key}}} is measured there")
+
+
+def measured(part, view, spec):
+    """The faces a word names, and their sizes for its text. `rounds`, `floors`, `walls` (how far from the zero), `wide` (between two walls), `x`, `y` (places of walls or rounds)."""
+    out, one = Words(), lambda k: spec[k] if isinstance(spec[k], list) else [spec[k]]
+    if "rounds" in spec:
+        for i, d in enumerate(one("rounds")):
+            got = view.take(f"Ø{d}", lambda f: f["kind"] == "round" and is_(2 * f["r"], d) and ("at" not in spec or np.linalg.norm(f["at"] - spec["at"]) < .02))
+            out |= {f"d{i or ''}": number(2 * got[0]["r"]), f"r{i or ''}": number(got[0]["r"]), f"n{i or ''}": len({tuple(f["at"].round(2)) for f in got}), f"x{i or ''}": number(got[0]["at"][0]), f"y{i or ''}": number(got[0]["at"][1]),
+                    f"places{i or ''}": " and ".join(sorted({f"{number(f['at'][0])} | {number(f['at'][1])}" for f in got}))}
+    if "floors" in spec:
+        for i, d in enumerate(one("floors")):
+            got = view.take(f"a floor {d} deep", lambda f: f["kind"] == "floor" and is_(f["deep"], d))
+            out |= {f"deep{i or ''}": number(got[0]["deep"]), f"floors{i or ''}": len(got)}
+    if "walls" in spec:
+        for i, d in enumerate(one("walls")):
+            got = view.take(f"a wall {d} off the middle", lambda f: f["kind"] == "wall" and is_(abs(f["c"]), d))
+            out |= {f"off{i or ''}": number(abs(got[0]["c"])), f"walls{i or ''}": len(got)}
+    if "wide" in spec:
+        walls = [(i, f) for i, f in enumerate(view.faces) if f["kind"] == "wall"]
+        for i, d in enumerate(one("wide")):
+            both = [(a, b) for a, f in walls for b, g in walls if a < b and f["n"] @ g["n"] < -.9999 and is_(abs(f["c"] + g["c"]), d)]
+            if not both:
+                part.stop(f"no two walls stand {d} apart")
+            part.named |= {k for pair in both for k in pair}
+            f, g = view.faces[both[0][0]], view.faces[both[0][1]]
+            out |= {f"wide{i or ''}": number(abs(f["c"] + g["c"]))}
+    for axis, k in enumerate("xy"):
+        if k in spec:
+            for v in one(k):
+                view.take(f"{k} {v}", view.at_line(axis, v))
+    if "reach" in spec:                                 # rounds that end so far out round the middle
+        got = view.take(f"ends on Ø{spec['reach']}", lambda f: f["kind"] == "round" and not f["hollow"] and is_(2 * (np.linalg.norm(f["at"]) + f["r"]), spec["reach"]))
+        out |= dict(reach=number(2 * (np.linalg.norm(got[0]["at"]) + got[0]["r"])), ends=len(got))
+    if "cones" in spec:
+        got = view.take(f"a cone Ø{spec['cones']}", lambda f: f["kind"] == "cone" and is_(f["wide"], spec["cones"]))
+        out |= dict(cone=number(got[0]["wide"]), cone_deep=number(got[0]["high"] - got[0]["low"]), half=number(got[0]["half"], 1))
+    if "slopes" in spec:
+        got = view.take(f"slopes of {spec['slopes']}", lambda f: f["kind"] == "slope" and abs(f["lean"] - spec["slopes"]) < .06)
+        out |= dict(slope=number(got[0]["lean"], 1), slopes=len(got))
+    return out
 
 
 # ------------------------------------------------------------------ the sheet
@@ -269,6 +394,9 @@ class Sheet(sheet.Page):
         self.axes.set(xlim=(0, A3[0]), ylim=(A3[1], 0))
         self.axes.axis("off")
         self.pen = self.figure.canvas.get_renderer()
+        self.axes.set_autoscale_on(False)
+        self.axes.add_patch(plt.Rectangle((7, 7), A3[0] - 14, A3[1] - 14, fc="none", ec=DARK, lw=THICK / 25.4 * 72))
+        self.full = []                              # what stands already: (x0, y0, x1, y1)
 
     def line(self, *points, wide=THIN, colour=DARK, dash=None, over=4):
         p = np.array(points, float)
@@ -285,72 +413,82 @@ class Sheet(sheet.Page):
         self.axes.text(x, y, text, fontsize=size, ha=across, va=up, color=colour, rotation=turn, rotation_mode="anchor", fontweight=weight, zorder=6,
                        **(dict(bbox=dict(boxstyle="square,pad=0.12", fc="white", ec="none")) if clear else {}))
 
-    def across(self, x0, x1, y, text, reach=(None, None), colour=DARK, beside=False):
-        """A size from x0 to x1, its line at height y; `reach`: where its two help lines begin."""
-        for x, r in zip((x0, x1), reach):
-            if r is not None:
-                self.line((x, r), (x, y + math.copysign(1.4, y - r)), colour=colour)
-        if x1 - x0 > 9:
-            self.line((x0, y), (x1, y), colour=colour)
-            self.arrow((x0, y), (x1, y), colour), self.arrow((x1, y), (x0, y), colour)
+    def size(self, a, b, off, text, colour=DARK, gap=.8, shift=0.0):
+        """A size between two points, its line `off` to the left of the way from a to b. Short ones get their arrows from outside and the words beside."""
+        a, b = np.array(a, float), np.array(b, float)
+        long = np.linalg.norm(b - a)
+        u = (b - a) / long
+        n = np.array([u[1], -u[0]])
+        p, q, s = a + off * n, b + off * n, math.copysign(1.0, off)
+        for e, f in ((a, p), (b, q)):
+            self.line(e + gap * s * n, f + 1.4 * s * n, colour=colour)
+        wide, upright = self.wide(text, 8), abs(u[0]) < .3
+        if long > (6.5 if upright else 8):
+            self.line(p, q, colour=colour)
+            self.arrow(p, q, colour), self.arrow(q, p, colour)
         else:
-            self.line((x0 - 5, y), (x1 + 5, y), colour=colour)
-            self.arrow((x0, y), (x0 - 5, y), colour), self.arrow((x1, y), (x1 + 5, y), colour)
-        if beside:
-            self.words(x1 + 6, y, text, colour=colour)
+            self.line(p - 5 * u, q + 5 * u, colour=colour)
+            self.arrow(p, p - 5 * u, colour), self.arrow(q, q + 5 * u, colour)
+        m = (p + q) / 2 + shift * u
+        if upright and long > wide + 2:
+            self.words(m[0] - .8, m[1], text, across="center", up="bottom", turn=90, colour=colour, clear=True)
+        elif upright:
+            left = n[0] * s < 0
+            self.words(m[0] + (-1.3 if left else 1.3), m[1], text, across="right" if left else "left", colour=colour, clear=True)
+        elif long > wide + 1:
+            self.words(m[0], m[1] - .7, text, across="center", up="bottom", colour=colour, clear=True)
         else:
-            self.words((x0 + x1) / 2, y - .7, text, across="center", up="bottom", colour=colour, clear=True)
+            right = max(p[0], q[0])
+            self.words(right + 6, m[1], text, colour=colour, clear=True)
 
-    def down(self, y0, y1, x, text, reach=(None, None), colour=DARK, left=False):
-        """A size from y0 down to y1, its line at x, its words beside it."""
-        for y, r in zip((y0, y1), reach):
-            if r is not None:
-                self.line((r, y), (x + math.copysign(1.4, x - r), y), colour=colour)
-        if y1 - y0 > 7:
-            self.line((x, y0), (x, y1), colour=colour)
-            self.arrow((x, y0), (x, y1), colour), self.arrow((x, y1), (x, y0), colour)
-        else:
-            self.line((x, y0 - 4.5), (x, y1 + 4.5), colour=colour)
-            self.arrow((x, y0), (x, y0 - 4.5), colour), self.arrow((x, y1), (x, y1 + 4.5), colour)
-        self.words(x + (-1.2 if left else 1.2), (y0 + y1) / 2, text, across="right" if left else "left", colour=colour, clear=True)
-
-    def leader(self, tip, *way, text, size=8, left=False, colour=DARK):
-        """Words with a line to the place they speak of. The last point of `way` is where the words stand."""
-        self.line(tip, *way, colour=colour)
-        self.arrow(tip, way[0], colour)
-        x, y = way[-1]
+    def leader(self, tip, at, text, size=8, colour=DARK, plain=False):
+        """Words at a place of the sheet with a line to what they speak of. They stand on the far side of it."""
+        tip, at = np.array(tip, float), np.array(at, float)
+        left = at[0] < tip[0]
+        knee = at + (2.0 if left else -2.0, 0)
+        self.line(tip, knee, at, colour=colour)
+        if not plain:
+            self.arrow(tip, knee, colour)
         for k, row in enumerate(text.split("\n")):
-            self.words(x + (-1 if left else 1), y + 3.9 * k, row, size, across="right" if left else "left", colour=colour)
+            self.words(at[0] + (-1 if left else 1), at[1] + 3.9 * k, row, size, across="right" if left else "left", colour=colour, clear=True)
 
     def frame(self, x, y, cells, size=8, colour=DARK):
         """A tolerance frame, its left edge at x, its middle at y. Returns its right edge."""
         for c in cells:
-            w = 6.5 if c == "place" else max(self.wide(c, size) + 2.4, 6)
+            w = 6.5 if c == "place" else max(self.wide(SIGNS.get(c, c), size) + 2.4, 6)
             self.axes.add_patch(plt.Rectangle((x, y - 2.8), w, 5.6, fc="white", ec=colour, lw=THIN / 25.4 * 72, zorder=5))
             if c == "place":            # its sign, which the font does not have
                 self.line(*[(x + w / 2 + 1.25 * math.cos(t), y + 1.25 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 40)], colour=colour, over=6)
                 self.line((x + w / 2 - 2, y), (x + w / 2 + 2, y), colour=colour, over=6), self.line((x + w / 2, y - 2), (x + w / 2, y + 2), colour=colour, over=6)
             else:
-                self.words(x + w / 2, y, c, size, across="center", colour=colour)
+                self.words(x + w / 2, y, SIGNS.get(c, c), size, across="center", colour=colour)
             x += w
         return x
 
+    def datum(self, tip, way, letter):
+        """The letter of a face that others are measured from, on its line. `way`: up, down, left or right of it."""
+        u = np.array(dict(up=(0, -1), down=(0, 1), left=(-1, 0), right=(1, 0))[way], float)
+        v, tip = np.array([-u[1], u[0]]), np.array(tip, float)
+        self.axes.add_patch(plt.Polygon([tip, tip + 2.8 * u + 1.6 * v, tip + 2.8 * u - 1.6 * v], color=DARK, lw=0, zorder=5))
+        self.line(tip + 2.8 * u, tip + 6 * u)
+        self.frame(*(tip + 8.8 * u - (3, 0)), [letter])
 
-def section(part, degrees):
-    """The part cut through the middle at this angle: what stands in the cut, and the lines seen behind it. x along the cut, y the depth."""
-    along = out_at(degrees, 1.0)
-    along = along[0] * part.x + along[1] * part.y
-    eye = np.cross(along, -part.away)
-    big = 400.0
-    half = solids.cut(part.shape, solids.block(part.zero + eye * big / 2, np.column_stack([along, np.cross(eye, along), eye]), (big, big, big)))
-    see = lambda q: np.column_stack([(q - part.zero) @ along, (q - part.zero) @ part.away])
+
+def section(view, spec):
+    """The part cut along a line of a view: what stands in the cut, and the lines seen behind it. x along the cut from its `through`, y the depth."""
+    part, d = view.part, out_at(spec["angle"], 1.0)
+    along = d[0] * view.x + d[1] * view.y
+    start = view.zero + spec.get("through", [0, 0])[0] * view.x + spec.get("through", [0, 0])[1] * view.y
+    eye, big = np.cross(along, -view.away), 1500.0
+    half = solids.cut(part.shape, solids.block(start + eye * big / 2, np.column_stack([along, np.cross(eye, along), eye]), (big, big, big)))
+    see = lambda q: np.column_stack([(q - start) @ along, (q - start) @ view.away])
     pieces = []
     for f in solids.faces(half):
         a = BRepAdaptor_Surface(f)
         if a.GetType() != KIND.GeomAbs_Plane:
             continue
-        n, p = a.Plane().Axis().Direction(), a.Plane().Location()
-        if abs(abs(np.array([n.X(), n.Y(), n.Z()]) @ eye) - 1) > 1e-6 or abs((np.array([p.X(), p.Y(), p.Z()]) - part.zero) @ eye) > 1e-4:
+        n, p = xyz(a.Plane().Axis().Direction()), xyz(a.Plane().Location())
+        if abs(abs(n @ eye) - 1) > 1e-6 or abs((p - start) @ eye) > 1e-4:
             continue
         rings, e = [], TopExp_Explorer(f, TopAbs_WIRE)
         while e.More():
@@ -361,149 +499,359 @@ def section(part, degrees):
             rings.append(np.vstack(ring))
             e.Next()
         pieces.append(rings)
-    behind = [np.column_stack([l[:, 0], -l[:, 1]]) for l in part.lines(half, eye, along)]
-    return pieces, behind
+    shift = (start - view.zero) @ along
+    return pieces, [np.column_stack([l[:, 0] - shift, -l[:, 1]]) for l in view.lines(half, eye, along)]
+
+
+def clipped(line, lo, hi):
+    """The parts of a line inside a box."""
+    out, now = [], []
+    for a, b in zip(line, line[1:]):
+        t0, t1 = 0.0, 1.0
+        for k in range(2):
+            d = b[k] - a[k]
+            for bound, sign in ((lo[k], 1), (hi[k], -1)):
+                q, r = sign * (a[k] - bound), sign * d
+                if abs(r) < 1e-12:
+                    if q < 0:
+                        t0, t1 = 1.0, 0.0
+                elif r > 0:
+                    t0 = max(t0, -q / r)
+                else:
+                    t1 = min(t1, -q / r)
+        if t0 < t1:
+            p, q = a + t0 * (b - a), a + t1 * (b - a)
+            if now and np.linalg.norm(now[-1] - p) < 1e-9:
+                now.append(q)
+            else:
+                out, now = out + [now] * bool(now), [p, q]
+    return out + [now] * bool(now)
 
 
 def hatch(s, rings, to):
-    codes, all_ = [], []
+    codes, every = [], []
     for ring in rings:
         q = np.array([to(p) for p in ring])
-        all_.append(np.vstack([q, q[:1]]))
+        every.append(np.vstack([q, q[:1]]))
         codes += [Path.MOVETO] + [Path.LINETO] * (len(q) - 1) + [Path.CLOSEPOLY]
-    s.axes.add_patch(PathPatch(Path(np.vstack(all_), codes), fc="white", ec=DARK, lw=THICK / 25.4 * 72, hatch="////", zorder=3))
+    patch = PathPatch(Path(np.vstack(every), codes), fc="white", ec=DARK, lw=THICK / 25.4 * 72, hatch="////", zorder=3)
+    s.axes.add_patch(patch)
 
 
-def main_view(s, part, said, at, k):
-    job, to = part.job, lambda p: np.array([at[0] + k * p[0], at[1] - k * p[1]])
-    for l in part.lines(part.shape, -part.away, part.x):
-        s.line(*[to(p) for p in l], wide=THICK, over=2)
-    edge = said["lobes"]["over"] / 2
-    s.line(*[to(out_at(t, edge)) for t in np.linspace(0, 360, 181)], colour=GREY, dash=(3, 1))
-    s.line(*[to(out_at(t, 34.0)) for t in np.linspace(0, 360, 181)], colour=GREY, dash=(5, .8, .8, .8))
-    for a, b in [((-edge - 3, 0), (edge + 3, 0)), ((0, -edge - 3), (0, edge + 3))]:
-        s.line(to(a), to(b), colour=GREY, dash=(5, .8, .8, .8))
-    for row in said["rows"]:
-        p, r = row["at"], max(row["r"], 1.2)
-        s.line(to(p - [r + 1, 0]), to(p + [r + 1, 0])), s.line(to(p - [0, r + 1]), to(p + [0, r + 1]))
-        labels, hole = row["hole"].get("labels"), row["hole"]
-        if thread := re.match(r"M(\d+)", row["says"]):              # three quarters of a circle, as wide as the thread
-            s.line(*[to(p + out_at(t, int(thread[1]) / 2)) for t in np.linspace(-80, 170, 60)])
-        if hole.get("inside"):
-            q = out_at(angle(p), 10.0)
-            s.line(to(out_at(angle(p), 12.6)), to(p * (1 - r / np.linalg.norm(p))))
-        elif labels:
-            q = out_at(labels[int(row["mark"][1:]) - 1], edge + 5)
-            s.line(to(q * (edge + 2) / (edge + 5)), to(p + r * (q - p) / np.linalg.norm(q - p)))
-        else:
-            q = out_at(angle(p), edge + 5)
-        s.words(*to(q), row["mark"], 10, across="center", weight="bold")
-    for name, t in job["sections"]:
-        for side in (0, 180):
-            q, u = out_at(t + side, edge + 1.5), out_at(t + side, 1.0)
-            s.line(to(q), to(q + 7 * u), wide=.7)
-            tip, eye = q + 5.5 * u, out_at(t - 90, 1.0)
-            s.line(to(tip), to(tip + 5 * eye)), s.arrow(to(tip + 5 * eye), to(tip))
-            s.words(*to(tip + 1.6 * u + 6.2 * eye), name, 10, across="center", weight="bold")
+def labels(s, to, k, groups, lines):
+    """The holes' marks, each beside its hole where the least lies in the way."""
+    drawn = np.vstack([np.vstack([np.linspace(a, b, max(2, int(np.linalg.norm(b - a) / .7))) for a, b in zip(l, l[1:])]) for l in lines if len(l) > 1])
+    holes = [(to(p), k * max(q[2] for q in g["pieces"]) / 2) for g in groups for p in g["spots"]]
+    taken = []
+    for g in groups:
+        r = k * max(q[2] for q in g["pieces"]) / 2
+        for i, p in enumerate(g["spots"]):
+            text, c, best = f"{g['mark']}{i + 1}" if len(g["spots"]) > 1 else g["mark"], to(p), None
+            w, h = s.wide(text, 6.5, "bold"), 2.4
+            for ring in (.5, 1.6, 3.0):
+                for t in range(0, 360, 30):
+                    u = np.array([math.cos(math.radians(t)), math.sin(math.radians(t))])
+                    m = c + u * (r + ring) + np.array([u[0] * w / 2, u[1] * h / 2])
+                    lo, hi = m - (w / 2 + .2, h / 2 + .2), m + (w / 2 + .2, h / 2 + .2)
+                    over = ((drawn > lo) & (drawn < hi)).all(1).sum() + 40 * sum((lo < b).all() and (hi > a).all() for a, b in taken) + 3 * ring
+                    over += 25 * sum(np.linalg.norm(np.maximum(np.abs(m - q) - (w / 2, h / 2), 0)) < rr for q, rr in holes)
+                    if best is None or over < best[0]:
+                        best = over, m, lo, hi
+            taken.append(best[2:])
+            s.words(*best[1], text, 6.5, across="center", weight="bold", clear=best[0] > 4)
+
+
+def draw_view(s, view, spec, groups):
+    k = spec.get("scale", 1.0)
+    to = lambda p: np.array([spec["at"][0] + k * p[0], spec["at"][1] - k * p[1]])
+    lines = view.lines()
+    if "only" in spec:                                          # a part of it, enlarged
+        x0, y0, x1, y1 = spec["only"]
+        lines = [np.array(q) for l in lines for q in clipped(l, (x0, y0), (x1, y1))]
+    lines = [np.array([to(p) for p in l]) for l in lines]
+    for l in lines:
+        s.line(*l, wide=THICK, over=2)
+    own = [g for g in groups if g["view"] is view]
+    for g in own:
+        r, thread = min(q[2] for q in g["pieces"]) / 2, re.match(r"M(\d+)", g["says"])
+        for p in g["spots"]:
+            c = 1.2 if "spot" in g else max(r, .8) + .8 / k
+            s.line(to(p - [c, 0]), to(p + [c, 0])), s.line(to(p - [0, c]), to(p + [0, c]))
+            if thread and min(p_[0] for p_ in g["pieces"] if p_[2] == 2 * r) == g["pieces"][0][0]:             # three quarters of a circle, as wide as the thread
+                s.line(*[to(p + out_at(t, int(thread[1]) / 2)) for t in np.linspace(-80, 170, 60)])
+    if "middle" in view.spec and spec.get("cross", True):
+        for a, b in [((view.low[0] - 3 / k, 0), (view.high[0] + 3 / k, 0)), ((0, view.low[1] - 3 / k), (0, view.high[1] + 3 / k))]:
+            s.line(to(a), to(b), colour=GREY, dash=(5, .8, .8, .8))
+    elif "middle" not in view.spec and own:                             # the corner that places count from
+        s.line(to(view.low - [4 / k, 0]), to(view.low + [4 / k, 0]), wide=.35), s.line(to(view.low - [0, 4 / k]), to(view.low + [0, 4 / k]), wide=.35)
+    if own:
+        labels(s, to, k, own, lines)
+    x, y = to(((view.low + view.high) / 2 * [1, 0] + [0, view.high[1]]) if "only" not in spec else ((x0 + x1) / 2, y1))
+    title_at = spec.get("title_at", [x, y - spec.get("title_off", 8)])
+    s.words(*title_at, f"{spec['title']}, {scale(k)}", 9, across="center", weight="bold")
     return to
 
 
-def draw(name):
-    part, said = described(name)
-    job, size, ask, s, k = part.job, said["size"], said["ask"], Sheet(), 2.0
-    tone = lambda what: OPEN if what in said["open"] else DARK
-    s.axes.add_patch(plt.Rectangle((7, 7), A3[0] - 14, A3[1] - 14, fc="none", ec=DARK, lw=THICK / 25.4 * 72))
+def scale(k):
+    return f"{number(k)}:1" if k >= 1 else f"1:{number(1 / k)}"
 
-    # the view from the back
-    at = (110.0, 108.0)
-    to = main_view(s, part, said, at, k)
-    lobe, slot, pocket, outline = said["lobes"], size["slot"], size["pocket"], size["outline"]
-    s.leader(to(out_at(322, lobe["over"] / 2)), (54, 14), (52, 14), text=f"Ø{number(lobe['over'], 1)} {ask['lobes']}\nover the lobes' ends", left=True)
-    rest = next(r["at"] for r in said["rows"] if r["mark"].startswith("G"))
-    s.leader(to(rest + out_at(20, lobe["r"])), (150, 16), (152, 16), text=f"{lobe['count']} lobes R{number(lobe['r'], 1)}, on B, C, F and G;\nbetween them Ø{number(outline['d'], 1)}, run in with R{number(outline['corners'][0], 1)},\nbeside G R{number(outline['corners'][1], 1)}")
-    s.leader(to(out_at(204.5, 32.0)), (78, 197), (76, 197), text=f"{pocket['count']} pockets round B, {number(pocket['floor'], 1)} deep, corners R{number(pocket['corners'][0], 1)},\nfrom {number(pocket['wall'], 1)} off the middle out over the rim", left=True)
-    s.down(to((0, slot["wide"] / 2))[1], to((0, -slot["wide"] / 2))[1], 22, f"{number(slot['wide'], 1)}", reach=(to((-29.6, 0))[0], to((-28.4, 0))[0]), left=True)
-    s.words(at[0], 208.5, "From the back, 2:1", 9, across="center", weight="bold")
 
-    # the two cuts
-    x, wide = 312.0, said["lobes"]["over"] / 2
-    for n, (letter, degrees) in enumerate(job["sections"]):
-        y = 34.0 + 51 * n
-        pieces, behind = section(part, degrees)
-        cut = lambda p, y=y: np.array([x + k * p[0], y + k * p[1]])
-        for l in behind:
-            s.line(*[cut(p) for p in l], over=2)
+def draw_cut(s, view, spec, places):
+    """A cut, or a part of one enlarged (`only`: from and to along it)."""
+    k, part = spec.get("scale", 1.0), view.part
+    to = lambda p: np.array([spec["at"][0] + k * p[0], spec["at"][1] + k * p[1]])
+    pieces, behind = section(view, spec)
+    if "only" in spec:
+        (x0, x1), far = spec["only"], 1e4
+        from shapely.geometry import Polygon, box as area
+        cut = []
         for rings in pieces:
-            hatch(s, rings, cut)
-        s.line(cut((0, -3)), cut((0, part.thick + 3)), colour=GREY, dash=(5, .8, .8, .8))
-        s.words(x, y - 18, f"{letter}–{letter}, 2:1", 9, across="center", weight="bold")
-        top, low = y, y + k * part.thick
-        if n == 0:
-            s.across(x - size["bore"]["d"], x + size["bore"]["d"], low + 8, f"Ø{number(size['bore']['d'], 1)} {ask['bore']}", (low, low), tone("bore"))
-            s.across(x - size["ledge"]["d"], x + size["ledge"]["d"], y - 8, f"Ø{number(size['ledge']['d'], 1)} {ask['ledge']}", (y, y), tone("ledge"))
-            s.down(top, y + k * size["slot"]["floor"], x - 2 * 29 - 8, number(size["slot"]["floor"], 1), (x - 2 * 20, x - 2 * 29), left=True)
-            s.down(top, low, x + k * wide + 7, number(part.thick, 1), (x + 2 * 39, x + 2 * 39))
-            s.down(top, y + k * size["ledge"]["floor"], x + 2 * 15.75 - 9, number(size["ledge"]["floor"], 1), (x + 2 * 15.75, x + 2 * 15.75), left=True)
-            s.frame(x + 47, y - 11, ["⏥", ask["flat"]], colour=tone("flat"))
-            s.line((x + 53, y - 8.2), (x + 53, y), colour=tone("flat")), s.arrow((x + 53, y), (x + 53, y - 8), tone("flat"))
-            s.axes.add_patch(plt.Polygon([(x + 82.5, y), (x + 80.9, y - 2.8), (x + 84.1, y - 2.8)], color=DARK, lw=0))
-            s.line((x + 82.5, y - 2.8), (x + 82.5, y - 8.2)), s.frame(x + 79.5, y - 11, ["A"])
-        else:
-            e = {r["mark"]: r for r in said["rows"] if r["mark"].startswith("E")}
-            floors = {r["mark"]: r["says"].split(", ")[-1].split()[0] for r in e.values()}
-            s.down(top, y + k * float(floors["E4"]), x - 2 * 15.75 + 9, f"{floors['E4']} at E4", (x - 2 * 15.75, x - 2 * 15.75))
-            s.down(top, y + k * float(floors["E2"]), x + 2 * 15.75 - 9, f"{floors['E2']} at E1, E2, E3", (x + 2 * 15.75, x + 2 * 15.75), left=True)
-            s.down(top, y + k * pocket["floor"], x + k * wide + 7, number(pocket["floor"], 1), (x + 2 * 28, x + 2 * 38))
-            s.across(x + 2 * (19 - 1.7), x + 2 * (19 + 1.7), low + 7, f"4 × Ø{number(3.4, 1)}", (low, low), beside=True)
-
-    # a ball's seat, larger
-    pieces, behind = section(part, job["sections"][0][1])
-    ball, big, spot = said["ball"], 5.0, np.array([265.0, 143.0])
-    seat = lambda p: np.array([spot[0] + big * (p[0] - 34.0), spot[1] + big * p[1]])
-    s.axes.set_autoscale_on(False)
-    for rings in pieces:
-        near = [r for r in rings if r[:, 0].max() > 24]
-        if near:
-            hatch(s, [np.column_stack([np.clip(r[:, 0], 24.5, None), r[:, 1]]) for r in near], seat)
+            shape = Polygon(rings[0], rings[1:]).buffer(0).intersection(area(x0, -far, x1, far))
+            cut += [[np.array(q.exterior.coords)[:-1], *(np.array(i.coords)[:-1] for i in q.interiors)] for q in getattr(shape, "geoms", [shape]) if q.area > 1e-3]
+        pieces, behind = cut, [np.array(q) for l in behind for q in clipped(l, (x0, -far), (x1, far))]
     for l in behind:
-        l = l[l[:, 0] > 24.5]
         if len(l) > 1:
-            s.line(*[seat(p) for p in l], over=2)
-    s.line(*[seat((34 + ball["d"] / 2 * math.cos(t), ball["middle"] + ball["d"] / 2 * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 90)], dash=(2, 1), colour=GREY)
-    s.line(seat((34, -2)), seat((34, part.thick + 2)), colour=GREY, dash=(5, .8, .8, .8))
-    s.line(seat((25, 0)), seat((42.5, 0)), colour=GREY, dash=(2, 1))
-    top = seat((34, ball["below"]))[1]
-    s.line(seat((34, ball["below"])), (spot[0] + 47, top))
-    s.down(spot[1], top, spot[0] + 45, "", (spot[0] + 30, None))
-    s.words(spot[0] + 48, (spot[1] + top) / 2, f"{number(ball['below'])} {ball['ask']} down to the top of a ball Ø{ball['d']:.2f} laid in", clear=True)
-    s.across(*(seat((34 + v, 0))[0] for v in (-4.1, 4.1)), spot[1] - 9, f"Ø{number(8.2, 1)} {ask['hole']}", (spot[1] + 16, spot[1] + 16), tone("hole"))
-    s.leader(seat((34 + 2.9, ball["middle"] + 2.9)), (spot[0] + 36, spot[1] + 34), (spot[0] + 46, spot[1] + 34), text=f"cone of {number(ball['cone'], 0)}°")
-    s.words(spot[0], spot[1] - 17, "A ball's seat, B, 5:1", 9, across="center", weight="bold")
-    s.words(spot[0] + 48, spot[1] - 4, "from the plane of the places round C1, C2 and C3", 8)
+            s.line(*[to(p) for p in l], over=2)
+    for rings in pieces:
+        hatch(s, rings, to)
+    if spec.get("axis", True) and "only" not in spec and "middle" in view.spec and np.linalg.norm(np.cross([*spec.get("through", [0, 0]), 0], [*out_at(spec["angle"], 1), 0])) < .01:
+        z = -np.dot(spec.get("through", [0, 0]), out_at(spec["angle"], 1))
+        s.line(to((z, -3 / k)), to((z, view.thick + 3 / k)), colour=GREY, dash=(5, .8, .8, .8))
+    every = np.vstack([r for rings in pieces for r in rings] + behind)
+    s.words(*spec.get("title_at", [to((np.mean([every[:, 0].min(), every[:, 0].max()]), 0))[0], to((0, every[:, 1].min()))[1] - spec.get("title_off", 8)]),
+            f"{spec.get('title', spec['key'] + '–' + spec['key'])}, {scale(k)}", 9, across="center", weight="bold")
+    if spec.get("line", True):                      # where it runs, in its view
+        s_, where, kk = places[view.key]
+        start, d, eye = np.array(spec.get("through", [0, 0]), float), out_at(spec["angle"], 1.0), out_at(spec["angle"] - 90, 1.0)
+        reach = [np.dot(c - start, d) for c in ([view.low[0], view.low[1]], [view.low[0], view.high[1]], [view.high[0], view.low[1]], [view.high[0], view.high[1]])]
+        for way, v in zip((-1, 1), spec.get("ends", [min(reach), max(reach)])):
+            u = d * way
+            q = start + d * v + u * 1.5 / kk
+            s_.line(where(q), where(q + 6 * u / kk), wide=.7)
+            tip = q + 5 * u / kk
+            s_.line(where(tip), where(tip + 5 * eye / kk)), s_.arrow(where(tip + 5 * eye / kk), where(tip))
+            s_.words(*where(tip + 2.4 * u / kk + 5.5 * eye / kk), spec["key"], 9, across="center", weight="bold")
+    return to
 
-    # the whole of it, from the back and a little from below
-    eye, right = -part.away * .75 + part.x * .45 - part.y * .5, np.cross(part.y, -part.away * .75 + part.x * .45)
-    for l in part.lines(part.shape, eye, right):
-        s.line(*[(384 + .62 * p[0], 168 - .62 * p[1]) for p in l], over=2)
 
-    table(s, said, 11.0, 214.0)
-    notes(s, part, said, 222.0, 196.0)
-    title(s, part, said)
-    keep(s, part, said)
+def table(s, groups, x, y, wide):
+    """The holes: what each kind is, and where each stands."""
+    each, high = 30.0, 3.45
+    many = int(wide // each)
+    for g in groups:
+        n, r = len(g["spots"]), g["rule"]
+        s.words(x + .5, y + high / 2, g["mark"], 8, weight="bold")
+        head = f"{n} × " * (n > 1) + g["says"] + (f"; on Ø{number(g['round'], 1)}" if g["round"] else "")
+        end = s.text(x + 6, y + .3, head, 7.5, wide - 8 - (42 if "ask" in r else 0), weight="bold")
+        if "ask" in r:
+            e = s.frame(x + wide - 40, y + high / 2 + .5, r["frame"], 7)
+            s.words(e + 1, y + high / 2 + .5, r.get("beside", ""), 6.5)
+            end = max(end, y + 5.2)
+        y = end + .4
+        for i, p in enumerate(g["spots"]):
+            a, b = x + 6 + each * (i % many), y + high * (i // many)
+            s.words(a, b + high / 2, f"{g['mark']}{i + 1}" if n > 1 else g["mark"], 6.8, colour=GREY)
+            s.words(a + 16, b + high / 2, f"{p[0]:.2f}".replace("-0.00", "0.00").replace("-", "−"), 7, across="right")
+            s.words(a + 27, b + high / 2, f"{p[1]:.2f}".replace("-0.00", "0.00").replace("-", "−"), 7, across="right")
+        y += high * math.ceil(n / many) + .6
+        s.line((x, y), (x + wide, y), colour="#b9bfc8")
+        y += .5
+    return y
 
 
-def keep(s, part, said):
-    """The sheet as PDF and as a picture into docs/drawings."""
+def draw(name):
+    """The whole of it: every word is held against the part first, then it is drawn."""
+    job = jobs()[cam.slug(name)]
+    part = Part(job)
+    views = [View(part, v) for v in job["view"]]
+    by = {v.key: v for v in views}
+    groups = listed(part, views)
+    for g in groups:
+        if "ask" in g["rule"]:
+            tolerance(part, g["rule"])
+    pages = [Sheet() for _ in range(job.get("sheets", 1))]
+    on = lambda spec: pages[spec.get("sheet", 1) - 1]
+    places = {}
+    for v in views:
+        places[v.key] = (on(v.spec), draw_view(on(v.spec), v, v.spec, groups), v.spec.get("scale", 1.0))
+    for c in job.get("cut", []):
+        s = on(c)
+        places[c["key"]] = (s, draw_cut(s, by[c["view"]], c, places), c.get("scale", 1.0))
+    cuts = {c["key"]: c for c in job.get("cut", [])}
+    for z in job.get("size", []):                       # between two places along x or y of a view, or along x or the depth of a cut
+        s, to, k = places[z["on"]]
+        ask = f" {tolerance(part, z)}" if "ask" in z else ""
+        colour, (a, b) = OPEN if z.get("open") else DARK, z["of"]
+        if z["on"] in cuts:
+            v = by[cuts[z["on"]]["view"]]
+            if z["along"] == "deep":
+                for q in (a, b):
+                    if not z.get("free"):
+                        v.take(f"a face {q} deep", lambda f: f["kind"] == "floor" and is_(f["deep"], q) or f["kind"] in ("round", "cone") and (is_(f["low"], q) or is_(f["high"], q)))
+                ends = [(z["at"], a), (z["at"], b)]
+            else:
+                c = cuts[z["on"]]
+                if z.get("text", "").startswith("Ø") and is_(a, -b) and "through" not in c:
+                    v.take(f"Ø{b - a}", lambda f: f["kind"] == "round" and is_(2 * f["r"], b - a) and np.linalg.norm(f["at"]) < HIT)
+                    z = z | dict(free=True)
+                if c["angle"] in (0.0, 90.0) and not z.get("free"):     # along the view's own x or y: the faces there are named too
+                    axis = 0 if c["angle"] == 90.0 else 1
+                    for q in (a, b):
+                        v.take(f"{z['on']} {q}", v.at_line(axis, q + c.get("through", [0, 0])[axis]))
+                ends = [(a, z["at"]), (b, z["at"])]
+        else:
+            v, axis = by[z["on"]], "xy".index(z["along"])
+            for q in (a, b):
+                v.take(f"{z['along']} {q}", v.at_line(axis, q)) if abs(q) > HIT or not z.get("from_zero") else None
+            ends = [(a, z["at"]), (b, z["at"])] if axis == 0 else [(z["at"], a), (z["at"], b)]
+        text = z.get("text", "{}").format(number(abs(b - a))) + ask
+        s.size(to(ends[0]), to(ends[1]), z["off"], text, colour, shift=z.get("shift", 0.0))
+    for w in job.get("word", []):                       # words with a line to a place; what they name is measured
+        s, to, k = places[w["on"]]
+        v = by[cuts[w["on"]]["view"]] if w["on"] in cuts else by[w["on"]]
+        found = measured(part, v, w.get("of", {}))
+        if "ask" in w:
+            found["ask"] = tolerance(part, w)
+        text = w["text"].format_map(found)
+        if "tip" in w:
+            s.leader(to(w["tip"]), w["at"], text, colour=OPEN if w.get("open") else DARK)
+        else:
+            for i, row in enumerate(text.split("\n")):
+                s.words(w["at"][0], w["at"][1] + 3.9 * i, row, colour=OPEN if w.get("open") else DARK)
+    for q in job.get("ring", []):                       # a circle that several things end on or lie on
+        s, to, k = places[q["on"]]
+        s.line(*[to(out_at(t, q["d"] / 2)) for t in np.linspace(0, 360, 181)], colour=GREY, dash=q.get("dash", (4, 1.5)))
+    for f in job.get("frame", []):
+        s, to, k = places[f["on"]]
+        tolerance(part, f)
+        at = np.array(f["at"], float)
+        end = s.frame(*at, f["cells"], colour=OPEN if f.get("open") else DARK)
+        if "tip" not in f:                              # it hangs on the one beside it
+            continue
+        tip = to(f["tip"])
+        near = np.array([np.clip(tip[0], at[0] + 1.5, end - 1.5), at[1] + math.copysign(2.8, tip[1] - at[1])]) if abs(tip[1] - at[1]) > 3 else np.array([at[0] if tip[0] < at[0] else end, at[1]])
+        s.line(tip, near), s.arrow(tip, near)
+        if "beside" in f:
+            s.words(end + 1, at[1], f["beside"], 7)
+    for d in job.get("datum", []):
+        s, to, k = places[d["on"]]
+        s.datum(to(d["tip"]), d["way"], d["letter"])
+    for b in job.get("ball", []):
+        ball(places, by, cuts, part, b)
+    left = [f for i, f in enumerate(by[views[0].key].faces) if i not in part.named]
+    if len(left) != job.get("rest", 0):
+        kinds = ", ".join(f"{f['kind']} {number(f['low'])} to {number(f['high'])} deep" + (f" Ø{number(2 * f['r'])}" if "r" in f else "") + (f" at {f['at'].round(2)}" if "at" in f else f" {np.round(f['box'], 1).tolist()}") for f in left[:40])
+        part.stop(f"{len(left)} faces that no word of CAD/drawings.toml names, {job.get('rest', 0)} meant: {kinds}")
+    for t in job.get("table", [dict(at=[11, 214], wide=195)]):
+        rows = [g for g in groups if g["view"].key in t.get("views", [v.key for v in views])]
+        end = table(pages[t.get("sheet", 1) - 1], rows, *t["at"], t["wide"])
+        if end > A3[1] - 8:
+            print(f"  {name}: a table runs {end - A3[1] + 8:.0f} mm too far down")
+    notes(pages, part, views, groups)
+    if "whole" in job:
+        w = job["whole"]
+        v, s = by[w["view"]], on(w)
+        a, b = w.get("turn", [.45, -.5])
+        eye = -v.away * .75 + v.x * a + v.y * b
+        for l in v.lines(None, eye, np.cross(v.y, eye)):
+            s.line(*[(w["at"][0] + w["scale"] * p[0], w["at"][1] - w["scale"] * p[1]) for p in l], over=2)
+    for i, s in enumerate(pages):
+        title(s, part, i + 1, len(pages), views)
+    return part, groups, pages
+
+
+def ball(places, by, cuts, part, b):
+    """A ball laid into a cone, by which its depth is measured."""
+    s, to, k = places[b["on"]]
+    v = by[cuts[b["on"]]["view"]]
+    cone = next(f for f in v.faces if f["kind"] == "cone" and is_(f["wide"], b["cone"]))
+    r, x = b["d"] / 2, b["x"]
+    middle = cone["tip"] - r / math.sin(math.radians(cone["half"]))
+    below, ask = middle - r, tolerance(part, b)
+    s.line(*[to((x + r * math.cos(t), middle + r * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 90)], dash=(2, 1), colour=GREY)
+    s.line(to((x, -2)), to((x, v.thick + 2)), colour=GREY, dash=(5, .8, .8, .8))
+    s.line(to((x - 9.5, 0)), to((x + 8.5, 0)), colour=GREY, dash=(2, 1))
+    s.size(to((x, 0)), to((x, below)), b["off"], "")
+    s.words(b["at"][0], b["at"][1], b["text"].format(below=number(below), ask=ask, d=f"{b['d']:.2f}"), clear=True)
+    s.words(b["at"][0], b["at"][1] - 3.9, b["from"])
+    part.job["_ball"] = f"{number(below)} {ask}"
+
+
+def notes(pages, part, views, groups):
+    job = part.job
+    at = job.get("notes_at", dict(at=[222, 196], wide=184))
+    s, (x, y), wide = pages[at.get("sheet", 1) - 1], at["at"], at["wide"]
+    zeros = {f"the middle of Ø{number(v.spec['middle'])}" if "middle" in v.spec else "the left and lower edge" for v in views if any(g["view"] is v for g in groups)}
+    closed = any(g["closed"] and re.match(r"M\d", g["says"]) for g in groups)
+    rows = [f"The shape is {part.file.name}{', threads there at core size' * any(re.match(r'M[1-9]', g['says']) for g in groups)}. This sheet says what has to be hit; what has no size here is as the file has it. Sizes in mm; without a tolerance: ISO 2768-m "
+            "(±0.1 up to 6, ±0.2 up to 30, ±0.3 up to 120, ±0.5 up to 400).",
+            *([f"The holes' places count from {' and '.join(sorted(zeros)) if len(zeros) == 1 else 'the cross in their view'}, to the right and up as their view shows it."] if groups else []),
+            *(["In a closed hole the thread is full as deep as it says; below that the core may stay plain."] if closed else []),
+            *(f"{d['letter']}: {d['is']}." for d in job.get("datum", []) if "is" in d),
+            *(n.format(ball=job.get("_ball", "")) for n in job.get("notes", [])),
+            job.get("edges", "Every edge broken 0.2 to 0.5; corners where three faces meet blunted to R1 by hand."),
+            job.get("surface", "Bare metal as machined, no coating, no blasting. Delivered clean and free of oil.")]
+    for i, n in enumerate(rows):
+        s.words(x, y + .2, f"{i + 1}", 7.5, up="top", weight="bold")
+        y = s.text(x + 5, y, n, 7.5, wide) + .7
+    if part.said:
+        y = s.text(x + 5, y + .4, "Blue: proposed, not decided yet.", 7.5, wide, OPEN, "bold")
+    if y > at.get("until", 255):
+        print(f"  {part.name}: the notes run {y - at.get('until', 255):.0f} mm too far down")
+
+
+def title(s, part, page, pages, views):
+    x, y, w, h = 220.0, 256.0, A3[0] - 7 - 220.0, A3[1] - 7 - 256.0
+    s.axes.add_patch(plt.Rectangle((x, y), w, h, fc="white", ec=DARK, lw=THICK / 25.4 * 72, zorder=1))
+    for a, b in [((x + 78, y), (x + 78, y + h)), ((x + 146, y), (x + 146, y + h)), ((x, y + 17), (x + w, y + 17))]:
+        s.line(a, b)
+    s.words(x + 3, y + 6, called(part.name), 15, weight="bold")
+    s.words(x + 3, y + 13, f"{sheet.line_of(part.name)['sku']}   ·   OpenMechArm", 8, colour=GREY)
+    s.words(x + 81, y + 3.5, "Material", 6.5, colour=GREY)
+    s.text(x + 81, y + 5.4, part.job.get("metal", "EN AW-6061-T651"), 9, weight="bold")
+    s.text(x + 81, y + 10, part.job["from"], 6.5, 63)
+    s.words(x + 149, y + 3.5, "Sheet", 6.5, colour=GREY)
+    s.text(x + 149, y + 5.4, f"A3, {page} of {pages}", 9)
+    s.words(x + 149, y + 13, f"scale {scale(views[0].spec.get('scale', 1.0))}", 8)
+    s.words(x + 3, y + 20.5, "File", 6.5, colour=GREY)
+    s.words(x + 3, y + 25, part.file.name, 8.5)
+    s.words(x + 3, y + 30, f"its fingerprint {hashlib.sha256(part.file.read_bytes()).hexdigest()[:12]}", 6.5, colour=GREY)
+    read = day(was_read(part.name))
+    s.words(x + 81, y + 20.5, "State", 6.5, colour=GREY)
+    s.words(x + 81, y + 25, "Gone over by a second reader" if read else "Not for a shop yet", 8.5, weight="bold")
+    s.words(x + 81, y + 28.5, read or "no second reader has gone over it", 6.5, colour=GREY)
+    s.words(x + 81, y + 31.8, f"the part as drawn on {sheet.drawn_on(part.name)}", 6.5, colour=GREY)
+    s.words(x + 149, y + 20.5, "First angle", 6.5, colour=GREY)
+    a, m = x + 153, y + 27             # the sign for it: a cone from the side, and to its right as seen from the left
+    s.line((a, m - 2), (a + 8, m - 3.4), (a + 8, m + 3.4), (a, m + 2), (a, m - 2))
+    for r in (2.0, 3.4):
+        s.line(*[(a + 16 + r * math.cos(t), m + r * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 50)])
+    s.line((a - 1.5, m), (a + 21, m), colour=GREY, dash=(3, .8, .8, .8))
+
+
+def called(name):
+    name = name.replace("holder ", "tool holder, ")
+    return name[0].upper() + name[1:]
+
+
+# ------------------------------------------------------------------ in docs/drawings
+
+def keep(part, pages):
+    """The sheets as one PDF and as pictures into docs/drawings."""
     from PIL import Image
     DOCS.mkdir(parents=True, exist_ok=True)
-    name, to, shot = part.job["name"], DOCS / part.file.stem, io.BytesIO()
-    s.figure.savefig(to.with_suffix(".pdf"), metadata=dict(Title=f"{part.job['title']}, {part.job['number']}", Creator="CAD/drawing.py", CreationDate=None))
-    s.figure.savefig(shot, format="png", dpi=150)
-    plt.close(s.figure)
-    Image.open(shot).convert("RGB").quantize(32, dither=Image.Dither.NONE).save(to.with_suffix(".png"), optimize=True)
-    row = dict(name=name, file=to.name, title=part.job["title"], number=part.job["number"], cut=part.job["cut"], of=mark(name))
-    MADE.write_text(json.dumps(dict(sorted((made() | {cam.slug(name): row}).items())), indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
-    print(f"{name}: docs/drawings/{to.name}.pdf. Not answered yet: {', '.join(said['open']) or 'nothing'}")
+    to, shots = DOCS / part.file.stem, []
+    with PdfPages(to.with_suffix(".pdf"), metadata=dict(Title=f"{called(part.name)}, {sheet.line_of(part.name)['sku']}", Creator="CAD/drawing.py", CreationDate=None)) as pdf:
+        for i, s in enumerate(pages):
+            shot = io.BytesIO()
+            pdf.savefig(s.figure)
+            s.figure.savefig(shot, format="png", dpi=150)
+            plt.close(s.figure)
+            shots.append(f"{to.name}{f'-{i + 1}' if i else ''}.png")
+            Image.open(shot).convert("RGB").quantize(32, dither=Image.Dither.NONE).save(DOCS / shots[-1], optimize=True)
+    row = dict(name=part.name, file=to.name, pictures=shots, number=sheet.line_of(part.name)["sku"], cut=part.job["cut_from"], of=mark(part.name))
+    MADE.write_text(json.dumps(dict(sorted((made() | {cam.slug(part.name): row}).items())), indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    print(f"{part.name}: docs/drawings/{to.name}.pdf. Not answered yet: {', '.join(part.said) or 'nothing'}")
 
 
 def made():
@@ -518,12 +866,12 @@ def wanted():
 def first_page():
     there, names = made(), wanted()
     rows = [there[cam.slug(n)] for n in names if cam.slug(n) in there]
-    out = ["# Shop drawings", "One sheet for each metal part that a shop makes for us, A3, with the same name as the part's STEP file. The shape is the STEP file's; the sheet says what has to be hit. "
+    out = ["# Shop drawings", "An A3 sheet for each metal part that a shop makes for us, or two for a large one, with the same name as the part's STEP file. The shape is the STEP file's; the sheet says what has to be hit. "
            "A click on a picture opens the PDF. How each part is best held and cut is in [How each part is made](../making-sheets/README.md).",
            "They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every size on the drawn part, takes every tolerance from [the table of tolerances](../accuracy.md#what-the-shop-drawings-must-ask), "
            "and stops at a face of the part that no word names. So nothing is changed here by hand. `python CAD/drawing.py current` tells which drawing is older than its part.",
            "**No drawing goes to a shop before a second reader has gone over it.** The last column says for which that is done; it empties by itself when anything on the sheet changes.",
-           sheet.beside(["", "Part", "Cut from", "Second reader"], *([f'<a href="{r["file"]}.pdf"><img src="{r["file"]}.png" alt="{r["title"]}" width="300"></a>', f"[{r['title']}]({r['file']}.pdf)<br>{r['number']}",
+           sheet.beside(["", "Part", "Cut from", "Second reader"], *([f'<a href="{r["file"]}.pdf"><img src="{r["file"]}.png" alt="{called(r["name"])}" width="300"></a>', f"[{called(r['name'])}]({r['file']}.pdf)<br>{r['number']}",
                                                                     r["cut"], day(was_read(r["name"])) or "not yet"] for r in rows))]
     if left := [n for n in names if cam.slug(n) not in there]:
         out += ["## Without a drawing so far", sheet.sentence(", ".join(left))]
@@ -541,75 +889,9 @@ def behind():
     out += [f"{', '.join(old)}: older than the part, its words or its tolerances, python CAD/drawing.py"] * bool(old)
     out += [f"{n}: not drawn yet, python CAD/drawing.py" for slug, n in now.items() if slug not in there]
     out += [f"{r['name']}: a drawing that CAD/drawings.toml does not know any more" for slug, r in there.items() if slug not in now]
-    files = {f"{r['file']}.{kind}" for r in there.values() for kind in ("pdf", "png")} | {"README.md", MADE.name}
+    files = {f for r in there.values() for f in (f"{r['file']}.pdf", *r["pictures"])} | {"README.md", MADE.name}
     lie = {f.name for f in DOCS.iterdir()} if DOCS.is_dir() else set()
     return out + [f"docs/drawings/{f}: missing" for f in sorted(files - lie)] + [f"docs/drawings/{f}: belongs to no drawing" for f in sorted(lie - files)]
-
-
-def table(s, said, x, y):
-    """Where each place is: from the middle, right and up as the main view shows it."""
-    ends, high = [0, 12, 29, 46, 60, 76, 202], 3.75
-    for a, words in zip(ends, ["", "right", "up", "off the middle", "", "what"]):
-        if words:
-            s.words(x + a + 1, y + high / 2, words, 6.5, colour=GREY)
-    s.line((x, y + high), (x + ends[-1], y + high))
-    rows, y = said["rows"], y + high
-    for i, r in enumerate(rows):
-        m = y + high * (i + .5)
-        s.words(x + 1, m, r["mark"], 7.5, weight="bold")
-        for a, v in [(ends[2] - 2, f"{r['at'][0]:.2f}"), (ends[3] - 2, f"{r['at'][1]:.2f}"), (ends[4] - 3, f"{np.linalg.norm(r['at']):.0f}"), (ends[5] - 3, f"{number(angle(r['at']), 1)}°")]:
-            s.words(x + a, m, v.replace("-", "−"), 7.5, across="right", colour=DARK if a < ends[3] else GREY)
-        if i == 0 or rows[i - 1]["says"] != r["says"]:
-            s.words(x + ends[5] + 1, m, r["says"], 7.5)
-        if i + 1 == len(rows) or rows[i + 1]["hole"] is not r["hole"]:
-            s.line((x, y + high * (i + 1)), (x + ends[-1], y + high * (i + 1)), colour=GREY)
-    placed = [i for i, r in enumerate(rows) if r["place"]]
-    m, colour = y + high * (placed[0] + placed[-1] + 1) / 2, OPEN if "pattern" in said["open"] else DARK
-    at = s.frame(x + ends[5] + 94, m, ["place", rows[placed[0]]["place"], "A"], 7.5)
-    s.words(at + 1.5, m - 1.8, f"these {len(placed)}", 7, colour=colour), s.words(at + 1.5, m + 1.8, "as one", 7, colour=colour)
-
-
-def notes(s, part, said, x, y):
-    job, ball = part.job, said["ball"]
-    rows = [f"The shape is {part.file.name}, threads there at core size. This sheet says what has to be hit. Sizes in mm; without a tolerance: ISO 2768-m "
-            "(±0.1 up to 6, ±0.2 up to 30, ±0.3 up to 120).",
-            *(n.format(ball=f"{number(ball['below'])} {ball['ask']}") for n in job["notes"]),
-            "Every edge broken 0.2 to 0.5, those of the front as well; corners where three faces meet blunted to R1 by hand.",
-            "Bare metal as machined, no coating, no blasting. Delivered clean and free of oil."]
-    for i, n in enumerate(rows):
-        s.words(x, y + .2, f"{i + 1}", 7.5, up="top", weight="bold")
-        y = s.text(x + 5, y, n, 7.5, 184) + .7
-    if said["open"]:
-        s.text(x + 5, y + .4, "Blue: proposed, not decided yet.", 7.5, 184, OPEN, "bold")
-
-
-def title(s, part, said):
-    x, y, w, h = 220.0, 256.0, A3[0] - 7 - 220.0, A3[1] - 7 - 256.0
-    s.axes.add_patch(plt.Rectangle((x, y), w, h, fc="white", ec=DARK, lw=THICK / 25.4 * 72, zorder=1))
-    for a, b in [((x + 78, y), (x + 78, y + h)), ((x + 146, y), (x + 146, y + h)), ((x, y + 17), (x + w, y + 17))]:
-        s.line(a, b)
-    s.words(x + 3, y + 6, part.job["title"], 15, weight="bold")
-    s.words(x + 3, y + 13, f"{part.job['number']}   ·   OpenMechArm", 8, colour=GREY)
-    s.words(x + 81, y + 3.5, "Material", 6.5, colour=GREY)
-    s.text(x + 81, y + 5.4, "EN AW-6061-T651", 9, weight="bold")
-    s.text(x + 81, y + 10, part.job["from"], 6.5, 63)
-    s.words(x + 149, y + 3.5, "Sheet", 6.5, colour=GREY)
-    s.text(x + 149, y + 5.4, "A3, 1 of 1", 9)
-    s.words(x + 149, y + 13, "scale 2:1", 8)
-    s.words(x + 3, y + 20.5, "File", 6.5, colour=GREY)
-    s.words(x + 3, y + 25, part.file.name, 8.5)
-    s.words(x + 3, y + 30, f"its fingerprint {hashlib.sha256(part.file.read_bytes()).hexdigest()[:12]}", 6.5, colour=GREY)
-    read = day(was_read(part.job["name"]))
-    s.words(x + 81, y + 20.5, "State", 6.5, colour=GREY)
-    s.words(x + 81, y + 25, "Gone over by a second reader" if read else "Not for a shop yet", 8.5, weight="bold")
-    s.words(x + 81, y + 28.5, read or "no second reader has gone over it", 6.5, colour=GREY)
-    s.words(x + 81, y + 31.8, f"the part as drawn on {sheet.drawn_on(part.job['name'])}", 6.5, colour=GREY)
-    s.words(x + 149, y + 20.5, "First angle", 6.5, colour=GREY)
-    a, m = x + 153, y + 27             # the sign for it: a cone from the side, and to its right as seen from the left
-    s.line((a, m - 2), (a + 8, m - 3.4), (a + 8, m + 3.4), (a, m + 2), (a, m - 2))
-    for r in (2.0, 3.4):
-        s.line(*[(a + 16 + r * math.cos(t), m + r * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 50)])
-    s.line((a - 1.5, m), (a + 21, m), colour=GREY, dash=(3, .8, .8, .8))
 
 
 def main():
@@ -619,13 +901,20 @@ def main():
         left = behind()
         for n in names:
             try:
-                described(n)
+                [plt.close(s.figure) for s in draw(n)[2]]
             except SystemExit as e:
                 left.append(str(e))
         print("".join(f"FAIL  {q}\n" for q in left) + f"{len(made())} drawings in docs/drawings\nVerdict: {'FAIL' if left else 'pass'}")
         return 1 if left else 0
+    if sys.argv[1:2] == ["look"]:
+        for name in sys.argv[2:] or names:
+            for i, s in enumerate(draw(name)[2]):
+                s.figure.savefig(solids.REPO / "out" / "making" / f"look_{cam.slug(name)}{f'-{i + 1}' if i else ''}.png", dpi=125)
+                plt.close(s.figure)
+        return 0
     for name in sys.argv[1:] or names:
-        draw(name)
+        part, _, pages = draw(name)
+        keep(part, pages)
     first_page()
     return 0
 

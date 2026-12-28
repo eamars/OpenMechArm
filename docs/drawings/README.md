@@ -1,6 +1,6 @@
 # Shop drawings
 
-One sheet for each metal part that a shop makes for us, A3, with the same name as the part's STEP file. The shape is the STEP file's; the sheet says what has to be hit. A click on a picture opens the PDF. How each part is best held and cut is in [How each part is made](../making-sheets/README.md).
+An A3 sheet for each metal part that a shop makes for us, or two for a large one, with the same name as the part's STEP file. The shape is the STEP file's; the sheet says what has to be hit. A click on a picture opens the PDF. How each part is best held and cut is in [How each part is made](../making-sheets/README.md).
 
 They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every size on the drawn part, takes every tolerance from [the table of tolerances](../accuracy.md#what-the-shop-drawings-must-ask), and stops at a face of the part that no word names. So nothing is changed here by hand. `python CAD/drawing.py current` tells which drawing is older than its part.
 
@@ -8,8 +8,15 @@ They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every 
 
 |  | Part | Cut from | Second reader |
 | --- | --- | --- | --- |
+| <a href="forearm-end-wall.pdf"><img src="forearm-end-wall.png" alt="Forearm end wall" width="300"></a> | [Forearm end wall](forearm-end-wall.pdf)<br>MET-FOREARM-END-WALL | 25 mm plate, 6061-T651 | not yet |
+| <a href="base-top.pdf"><img src="base-top.png" alt="Base top" width="300"></a> | [Base top](base-top.pdf)<br>MET-BASE-TOP | 15 mm plate, 6061-T651 | not yet |
+| <a href="camera-yoke.pdf"><img src="camera-yoke.png" alt="Camera yoke" width="300"></a> | [Camera yoke](camera-yoke.pdf)<br>MET-CAMERA-YOKE | 16 mm plate, 6061-T651 | not yet |
+| <a href="holder-foot.pdf"><img src="holder-foot.png" alt="Tool holder, foot" width="300"></a> | [Tool holder, foot](holder-foot.pdf)<br>MET-HOLDER-FOOT | 12 mm plate, 6061-T651 | not yet |
+| <a href="lock-ring.pdf"><img src="lock-ring.png" alt="Lock ring" width="300"></a> | [Lock ring](lock-ring.pdf)<br>MET-LOCK-RING | thicker stock of 42CrMo4 +QT, both faces ground to 3 mm | not yet |
+| <a href="switch-bridge.pdf"><img src="switch-bridge.png" alt="Switch bridge" width="300"></a> | [Switch bridge](switch-bridge.pdf)<br>MET-SWITCH-BRIDGE | 1.5 mm plate, 6061-T651 | not yet |
 | <a href="tool-plate.pdf"><img src="tool-plate.png" alt="Tool plate" width="300"></a> | [Tool plate](tool-plate.pdf)<br>MET-TOOL-PLATE | 8 mm plate, 6061-T651 | not yet |
+| <a href="probe-foot.pdf"><img src="probe-foot.png" alt="Probe foot" width="300"></a> | [Probe foot](probe-foot.pdf)<br>MET-PROBE-FOOT | 20 mm plate, 6061-T651 | not yet |
 
 ## Without a drawing so far
 
-Forearm, upper arm, forearm end wall, base plate, base top, shoulder bracket, camera yoke, wrist bracket 1, wrist bracket 2, holder plate, holder foot, lock ring, tool flange, switch bridge, probe foot, base post 1, holder post, probe post, thick centring plug, thin centring plug, bench strip.
+Forearm, upper arm, base plate, shoulder bracket, wrist bracket 1, wrist bracket 2, holder plate, tool flange, base post 1, holder post, probe post, thick centring plug, thin centring plug, bench strip.
