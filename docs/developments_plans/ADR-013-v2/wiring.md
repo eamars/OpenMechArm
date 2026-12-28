@@ -18,16 +18,16 @@
 
 | Bore | v1: wires, full | v2: wires, full | In v2 | Its 48 V wire lasts, full swings |
 |---|---|---|---|---|
-| J1 | 25, 32 % | 21, 28 % | 48 V 2, CAN 6, three cameras 12, earth 1 | 5,000 |
+| J1 | 25, 32 % | 21, 28 % | 48 V 2, CAN 6, three cameras 12, earth 1 | 7,400 |
 | J2 | 17, 24 % | 13, 19 % | 48 V 2, CAN 6, wrist camera 4, earth 1 | 32,900 |
 | J3 | 15, 33 % | 11, 27 % | 48 V 2, CAN 4, wrist camera 4, earth 1 | 7,700 |
 | J4 | 21, 38 % | 19, 31 % | 48 V for J5 and J6 4, tool 2 and its signals 4, CAN 2, camera 6, earth 1 | 14,100 |
 | J5 | 21, 38 % | 17, 25 % | the same without J5's pair | 10,100 |
 | J6 | 13, 22 % | 13, 18 % | tool 2 and its signals 4, camera 6, earth 1 | 8,600 |
 
-- **The limits:** 45 % full, 5,000 swings from stop to stop. First to wear are J1's 48 V and, as in v1, the camera's trigger wire at J6, 5,300.
-- **J1's 48 V are at the limit itself,** as v2's hold at the shoulder leaves two bends between the holds; v1's lasted 7,900. It is enough: our jobs turn no joint through more than half its travel, and at half they last 25,000. That piece also ends in a plug on both sides of J1, so it can be changed.
-- **Screened camera cables,** the way back if a camera is disturbed, would bring J1 to 33 % and J3 to 29. At J1 they would last some 3,800 swings, too few. With 17 mm at the saddle's bend instead of 13 it would be 5,200, and the 48 V would last 7,100.
+- **The limits:** 45 % full, 5,000 swings from stop to stop. First to wear is, as in v1, the camera's trigger wire at J6, 5,300.
+- **J1's 48 V last 7,400,** v1's 7,900: v2's hold at the shoulder leaves two bends between the holds, but the wires leave the bore on a slope, with a bend of 17 mm. That piece also ends in a plug on both sides of J1, so it can be changed.
+- **Screened camera cables,** the way back if a camera is disturbed, would bring J1 to 33 % and J3 to 29. At J1 they would last some 5,300 swings, just enough.
 - **No bore forces two wires a pole.** The trunk's 16 AWG is 3 mm thick and bends there to 12.5 to 14 mm, four times its thickness; under three the check fails. J5, J6 and the tool have 20 AWG behind 5 A.
 
 **How a wire ends, and is made again:**
