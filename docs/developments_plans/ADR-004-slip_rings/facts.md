@@ -187,4 +187,4 @@ Read only, in that project's own records.
 ## Other arms
 
 - **Universal Robots UR5e:** every joint ±360° ([its sheet](https://universal-robots.com/media/1807465/ur5e_e-series_datasheets_web.pdf), index). Only the UR3e turns its last joint without end ([brochure](https://www.universal-robots.com/media/1802432/e-series-brochure.pdf), index).
-- **Kinova Gen3:** sellers' pages say every joint turns without end; its own [user guide](https://www.kinovarobotics.com/uploads/User-Guide-Gen3-R07.pdf) was not read for it. It runs Ethernet inside ([ADR-001's facts](../ADR-001-hardware_stack/facts.md)).
+- **Kinova Gen3:** every joint turns without end: its maker's [sheet](https://www.kinovarobotics.com/uploads/Kinova_Onepager_Gen3_2024_EN.pdf) gives the joints' range as infinite. It runs Ethernet inside ([ADR-001's facts](../ADR-001-hardware_stack/facts.md)).

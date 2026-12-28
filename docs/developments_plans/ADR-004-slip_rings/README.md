@@ -1,8 +1,8 @@
 # ADR-004: slip rings
 
-**Status:** decided, 2026-12-25, by the master coordinator for the owner, who reviews it: no ring at any joint. It changes nothing in the design.
+**Status:** decided, 2026-12-25, by the master coordinator for the owner, who reviews it: no ring at any joint. It changes nothing in the design. On 2026-12-28 the owner asked for the uses that had not been counted: section 9 has them, and they do not change the answer.
 **Closed** with that decision: no part changes, so nothing goes through DFM and DFA again. **Taken up again when** prints with something in the way become a regular job, the wrist's wires fail their 5,000 swings on the bench, or the owner has a job that needs a joint to turn without end. Then each part that section 4 names for the chosen line goes through DFM and DFA again.
-**Its figures are those of the arm when it was studied.** Since then the shoulder's travel was cut to -110° to 3° and the large joints were made slower ([ADR-005](../ADR-005-shoulder_stop/README.md), [`arm/arm.toml`](../../../arm/arm.toml)). Both make a ring less needed, not more. Nor does the way J4's wires are held now, by three ties right behind their bend: about 11,700 full swings by today's stricter sum, and some 64 of the hardest prints. The decision stands.
+**What has changed on the arm since the study:** the shoulder's and the elbow's travel is shorter, the large joints are slower, and the wires are held otherwise and reckoned more strictly. The tables of sections 1 and 8 have today's figures. The jobs of section 2 were counted on the arm as it was, and its hotend had the filament on the tool. **Since [ADR-007](../ADR-007-hotend_feed/README.md) the filament comes through a tube from the mast to the tool, past no joint. A joint that went on turning one way would wrap that tube round the wrist, so a ring could no longer save the time that section 2 counts.** That is reasoned, not simulated.
 
 **Decided: no ring at any joint.** Only J1, J4 and J6 can turn without end at all. No planned job asks it of J1 or J6. J4 runs out of travel only in prints with something standing beside the part. No ring on Moflon's lists carries what passes J4 or J6. The special one that would is too wide for the room behind J4 and too long for the room behind J6. And every ring puts the wrist camera's USB line through sliding contacts.
 
@@ -21,14 +21,14 @@
 
 Travel is `limit` in `arm/arm.toml`. The wires' life is what `python arm/wiring.py` prints; 5,000 full swings are asked of every joint.
 
-| Joint | Travel | What ends it | Wires last, full swings | Can it turn without end? | What a ring there would gain |
+| Joint | Travel | What ends it | Wires last, full swings, by the drawn runs | Can it turn without end? | What a ring there would gain |
 |---|---|---|---|---|---|
-| J1, base turn | -155 to +155° | a hard stop at ±157.6°, part of the safety case | 12,841 | yes | travel without limit. No job uses it: the most is 119°, at the gripper's holder |
-| J2, shoulder | -180 to +3° | hard stops at -186.0° and +6.0° | 73,488 | no: the arm meets the bench | wire life only |
-| J3, elbow | -155 to +155° | a hard stop at ±158.8° | 15,482 | no: folded right back, the wrist lies on the shoulder joint | wire life only |
-| J4, forearm roll | -170 to +170° | a number in the controller, set by the wires | 7,569 | yes | travel without limit. Used only by prints with something in the way |
-| J5, wrist pitch | -107 to +107° | the wrist's skin at 110°, its two brackets at 112.5° | 10,688 | no | wire life only |
-| J6, tool roll | -170 to +170° | a number in the controller, set by the wires | 9,397 | yes | travel without limit. No job uses it: the most is 136° |
+| J1, base turn | -155 to +155° | a hard stop at ±157.6°, part of the safety case | 7,900 | yes | travel without limit. No job uses it: the tool changes go from -125°, at the touch probe's holder, to 119°, at the gripper's |
+| J2, shoulder | -110 to +3° | hard stops just outside ([ADR-005](../ADR-005-shoulder_stop/README.md)) | 32,900 | no: the arm meets the bench | wire life only |
+| J3, elbow | -150.5 to +150.5° | a hard stop just outside | 10,300 | no: folded right back, the wrist lies on the shoulder joint | wire life only |
+| J4, forearm roll | -170 to +170° | a number in the controller, set by the wires | 11,700 | yes | travel without limit. Used only by prints with something in the way |
+| J5, wrist pitch | -107 to +107° | the wrist's skin at 110°, its two brackets at 112.5° | 8,900 | no | wire life only |
+| J6, tool roll | -170 to +170° | a number in the controller, set by the wires | 7,100; 5,300 as they lie, loops and all | yes | travel without limit. No job uses it: the most is 136° |
 
 **What passes each bore** (`arm/wiring.toml`). Amps are steady / peak in each wire. A dot: it passes, with next to no current.
 
@@ -50,13 +50,13 @@ Travel is `limit` in `arm/arm.toml`. The wires' life is what `python arm/wiring.
 | Wrist camera's trigger | 2 | | | | · | · | · |
 | Shoulder cameras' USB | 2 whole cables | 2 cables | | | | | |
 | **Loose wires, and cables** | | 13, 3 | 13, 1 | 11, 1 | 21 | 21 | 13 |
-| **Bore, of 45 % allowed** | | 35 % | 23 % | 32 % | 34 % | 34 % | 22 % |
+| **Bore, of 45 % allowed** | | 32 % | 24 % | 33 % | 38 % | 38 % | 22 % |
 
 ## 2. What it buys for the arm's jobs
 
 Counted on paths that are already planned (`python docs/developments_plans/ADR-004-slip_rings/jobs.py <folder>`). Nothing was simulated for this page.
 
-| Job | J1 turns | J4 turns | J6 turns | Whole turns back through the air | J4's wires last |
+| Job | J1 turns | J4 turns | J6 turns | Whole turns back through the air | J4's wires last, by the sum of that day |
 |---|---|---|---|---|---|
 | Benchy in curved layers, 134 min | -28 to 28° | -92 to 87° | -63 to 67° | none | 25,154 such prints |
 | Dome of 40 mm, 84 min | -32 to 32° | -87 to 93° | -62 to 64° | none | 11,988 |
@@ -69,7 +69,7 @@ Counted on paths that are already planned (`python docs/developments_plans/ADR-0
 - **J6 never comes nearer than 34° to its limit,** and is never turned back. The nozzle stands 65° off J6's axis, so turning it about itself is mostly J4's work.
 - **J1 uses a fifth of its travel in a print.** The holders decide: the gripper's stands at 119°.
 - **J4 is the joint that winds up,** and only with something in the way. The two prints that show it are the path generator's own hard cases; in both a piece of the part was left out as well. A J4 without limit would save the whole turns back: 16 % and 11 % of those two prints. It would also shorten some of the 405 and 433 other long ways through the air, on which J4 turns 233° and 214° as a rule. How many of those are forced by the limit was not counted.
-- **Wire life is a question only in those two prints.** There J4's wires last 40 and 59 prints by the rule of `arm/wiring.py`. That rule is good to a factor of ten at best. In every other job the wires outlast the arm.
+- **Wire life is a question only in those two prints.** There J4's wires lasted 40 and 59 prints by the rule of `arm/wiring.py`; as they are held now, 64 of the harder one. That rule is good to a factor of ten at best. In every other job the wires outlast the arm.
 - **J5 is the joint that is short of travel in most jobs:** 0.2° left in the dome, 4.4° at the shells. No ring helps there: its brackets meet.
 
 ## 3. Which ring
@@ -138,7 +138,7 @@ The bore's tube turns with the output and ends just inside the joint's back ([`j
 - **EYOU's own arms with these joints do not do it:** J1, J4, J5 and J6 of the EC05 turn ±175°.
 - **Other arms:** Universal Robots gives ±360° at every joint of the UR5e. Only its smallest arm turns its last joint without end.
 - **What would have to learn of a joint without a limit:** `limit` is read in `arm/kinematics.py`, `arm/buses.py`, `arm/wiring.py`, `sim/model.py`, `sim/bus_arm.py`, `sim/bus_check.py`, `sim/supply.py`, `sim/check.py`, `sim/apps/tool_change.py`, `toolpath/generate.py`, `toolpath/machine.py`, `CAD/travel.py` and `Firmware/control/describe.py`. `arm/kinematics.py` already takes a whole turn more or less as the same pose, where that brings a joint inside its limits; without a limit it would take the nearest. The controller would set no turning limit in that joint and count the turns itself. `arm/wiring.py` knows a ring at J1 only.
-- **J1 without its stop.** The stop is what keeps the arm out of the 45° behind the base. The stack puts the Jetson there, "where J1 never points", to keep the camera's line at 2.2 m. Without the stop nothing in the metal keeps the arm from sweeping round, and a runaway ends only with the emergency stop: within 0.7 s, which is 52.5° at J1's 75°/s (sum). So either the stop stays, and a ring at J1 buys only wire life it does not need, or the Jetson moves and the line grows to 3.4 m.
+- **J1 without its stop.** The stop is what keeps the arm out of the 45° behind the base. The stack puts the Jetson there, "where J1 never points", to keep the camera's line at 2.2 m. Without the stop nothing in the metal keeps the arm from sweeping round, and a runaway ends only with the emergency stop: within 0.7 s, which is 38° at J1's 55°/s (sum). So either the stop stays, and a ring at J1 buys only wire life it does not need, or the Jetson moves and the line grows to 3.4 m.
 
 ## 7. An earlier machine of the owner's
 
@@ -156,10 +156,10 @@ Its yaw axis turns without end through a Moflon ring. Read in that project's own
 
 | Option | Gain in the planned jobs | Wire life | Length, width, weight | Signals through contacts | Safety | Parts that change | Ring and delivery |
 |---|---|---|---|---|---|---|---|
-| **No ring** | none lost: J4 turns back, 31 of 190 min at worst | 7,569 full swings at worst, 5,000 asked. The bench's twist test decides | none | none | as it stands | none | none |
-| **J1 only** | none: 119° of 155° used | J1's go from 12,841 to no limit | none on the arm | three USB lines, CAN A, B, C, safety line, earth | the stop stays, or the Jetson moves | the base's small parts, a hole in the bench | special: 3 to 4 weeks, then about two months on the way |
-| **J6 only** | none: J6 is never turned back | J6's go from 9,397 to no limit | wrist 7 mm longer or more, 0.1 kg at the wrist | wrist USB, CAN tool, tool present, earth | none of the joints' own lines pass | a wrist bracket, the arm's lengths, the wrist's skin, every path | a USB ring with three thick rings; length not listed |
-| **J4 only** | up to 16 % and 11 % of the two prints with something in the way | J4's go from 7,569 to no limit | no length, 0.1 kg in the forearm | wrist USB, CAN B, CAN tool, safety line, tool present, earth | a contact that opens stops J5 and J6 | forearm, forearm board's room, two printed clamps | special: 3 to 4 weeks, then about two months on the way |
+| **No ring** | none lost: J4 turns back, 31 of 190 min at worst | 7,100 full swings at worst, at J6, 5,300 as the wires lie; 5,000 asked. The bench's twist test decides | none | none | as it stands | none | none |
+| **J1 only** | none: 125° of 155° used | J1's go from 7,900 to no limit | none on the arm | three USB lines, CAN A, B, C, safety line, earth | the stop stays, or the Jetson moves | the base's small parts, a hole in the bench | special: 3 to 4 weeks, then about two months on the way |
+| **J6 only** | none: J6 is never turned back | J6's go from 7,100 to no limit | wrist 7 mm longer or more, 0.1 kg at the wrist | wrist USB, CAN tool, tool present, earth | none of the joints' own lines pass | a wrist bracket, the arm's lengths, the wrist's skin, every path | a USB ring with three thick rings; length not listed |
+| **J4 only** | up to 16 % and 11 % of the two prints with something in the way, and none while a filament tube hangs on the tool | J4's go from 11,700 to no limit | no length, 0.1 kg in the forearm | wrist USB, CAN B, CAN tool, safety line, tool present, earth | a contact that opens stops J5 and J6 | forearm, forearm board's room, two printed clamps | special: 3 to 4 weeks, then about two months on the way |
 | **J4 and J6** | as J4 only | J5's wires still twist | both of the above | wrist USB through two rings | as J4 only | both of the above | two specials |
 | **J1, J4 and J6** | as J4 only | J2, J3 and J5 still twist | both, and the base | wrist USB through three rings, CAN B and safety line through two | both of the above | all of the above | three specials |
 | **All six** | as J4 only | no wire twists | and 40 to 50 mm sideways at J2, J3 and J5 | every line through up to five rings | as above | and three holders more | six specials |
@@ -167,11 +167,40 @@ Its yaw axis turns without end through a Moflon ring. Read in that project's own
 **Recommended: no ring.**
 
 - **The gain is one joint in one kind of print,** and it is time, not reach: the planner already brings J4 round.
-- **The wires are not the weak point by the sum.** They pass with 7,569 full swings where 5,000 are asked, and the planned jobs use almost none of that. The twist test of the wrist's wires is on the bench list anyway.
+- **The wires are not the weak point by the sum.** J6's, the first to go, pass with 7,100 full swings, 5,300 as they lie, where 5,000 are asked, and the planned jobs use almost none of that. The twist test of the wrist's wires is on the bench list anyway.
 - **Every ring puts the stack's weakest line through contacts.** The camera's USB fails already when every assumption is at its worst.
 - **Taken up again when** prints with something in the way become a regular job, or the wrist's wires fail their 5,000 swings on the bench.
 
 **Next best: a ring at J4 alone.** It costs a special ring, 22 mm wide and 43.6 mm long or more, the forearm through DFM, DFA and CAM again, the forearm board's room cut before that board is drawn, a place in `arm/arm.toml` for a joint without a limit, with every file that reads `limit` to follow it (section 6), and three bench questions that are open: the safety input, the count of turns, and USB through contacts.
+
+## 9. The uses that were not counted
+
+The owner, 2026-12-28: "today we haven't explored all use cases of the mech arm. So far the reloading and 3d printing don't utilize that much, but I want to see if there are use cases we haven't cover." An independent researcher listed what such arms are used for, from the makers' pages and papers, and what each use asks of the joints. **Nothing in this table was planned as a path:** the turns come from the arm's shape and its limits, the times from the joints' speeds.
+
+| Use | Joint it winds up | Turns in a job | What turning back costs | What does it better than a ring |
+|---|---|---|---|---|
+| Driving a screw | J6 | 12 for an M3 | 100 s a screw by gripping again and again; 36 s with a ring | a screwdriver with its own motor: 2 s |
+| Lid, vial cap | J6 | 1 to 2 | one more grip, 5 s | gripping again |
+| Valve, knob, tap | J6 | a quarter to several | one more grip every 340° | gripping again |
+| Winding onto a bobbin | J6 | hundreds | not practical | a spindle on the bench |
+| Wrapping or taping round a bar | J6 | 1 a wrap | 7 to 8 s a wrap | a taping head with its own motor, or the bar turns |
+| Knife, roller or scraper round a closed outline | J6 | 1 a round | 7 to 8 s a round | a swivel in the tool |
+| A part turned before a camera | J6 | up to 1 | nothing: 340° shows all of it | nothing is needed |
+| A bead or a print round a standing pipe, the tool level | J4 | 1 a lap | cannot be done: the arm reaches 150° of the way round, and J5 ends it | a turntable under the part |
+| A print that leans more than 40° to all sides | J4 or J6 | 1 a layer | 7 to 8 s a layer | the next layer the other way round, or a turntable |
+| A print that leans up to 30°, walls of tubes and vases | none | 0 | nothing | nothing is needed |
+| Polishing or deburring a round part | none, with the spindle upright | 0 | nothing | the tool's own spindle, and the part turns |
+| Scanning round a part | J6, if the picture is to stay upright | 1 a lap | nothing: 340° is enough | a turntable |
+| Stirring, a crank whose knob spins | none | 0 | nothing | nothing is needed |
+| Moving things, feeding a machine, work in a laboratory | J1 swings | under 1 | 4.4 s for the longest swing today | places laid out within J1's 310° |
+| Work right round the base | J1 | 1 a round | up to 5.6 s the long way round | nothing: the gap behind the base has the hard stop and the Jetson |
+
+- **What goes round and round winds J6, not J4:** screws, lids, valves, tools that follow their path. A ring at J4 does nothing for them.
+- **Industry puts the endless turn where the work is,** in the tool or under the part. This arm's mount already gives a tool 24 V, 200 W and CAN for a motor of its own.
+- **J6 is the joint that is short beside other arms,** ±170° where ±350° to ±400° is common, and its wires have the least life. So the first job with screws brings a screwdriver with its own motor: by gripping again J6's wires would last some 400 to 550 screws, good to a factor of ten.
+- **If one thing is to be kept open, it is a turntable:** a place for it on the bench and a line from the control board. It costs no metal on the arm.
+
+**So: no use on this list makes a ring at J4, or room kept for one, worth drawing the forearm again.** What would change that is a regular job that has all four of these at once: it leans more than 40° to all sides, the part cannot be turned, the strand may neither stop nor go the other way (such as a continuous fibre), and nothing hangs from the bench on the tool.
 
 ## Not known
 
