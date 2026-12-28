@@ -27,8 +27,8 @@ So the way sought works with the bare flange, before any tool is taken. How the 
 | Joint | Millimetres at the probe's holder for one degree | Error that makes 1 mm there | Largest error that nothing sees today | That is, at the holder |
 |---|---|---|---|---|
 | J1 | 3.6 | 0.28° | 10°, the pin not in | 36 mm |
-| J2 | 3.9 | 0.26° | just under 8° | 31 mm |
-| J3 | 6.0 | 0.17° | just under 8° | 48 mm |
+| J2 | 3.9 | 0.26° | about 12°: the 8° allowed, and gravity's own reading up to 4.6° beside the truth | 49 mm |
+| J3 | 6.0 | 0.17° | about 12°, the same | 75 mm |
 | J4 | 0.3 to 0.8 | 1.3° to 3° | 10° | 3 to 8 mm |
 | J5 | 1.6 | 0.63° | 10° | 16 mm |
 | J6 | 0, it only turns the flange | none | 10° | a lever end meets a stud from about 2° |
@@ -36,9 +36,9 @@ So the way sought works with the bare flange, before any tool is taken. How the 
 **The two unseen errors:**
 
 1. **A link slips on its joint with nothing broken.** An M3 screw has 0.2 mm of room in its hole. That lets a link turn 0.64° at J1 and J2, 0.73° at J3 and 0.88° at J4 to J6. At the probe's holder that is 2.3 mm from J1, 2.5 mm from J2, 4.4 mm from J3 and 1.4 mm from J5. The sensor inside the joint says the same as before. So one knock at J1, J2 or J3 already puts the flange past the mouths.
-2. **"This is zero" is pressed without the pin in.** The arm cannot feel the pin, and the page offers the button while the joint reads within 10° of it. The joint then keeps a zero that is up to 10° wrong.
+2. **"This is zero" is pressed without the pin in.** The arm cannot feel the pin, and the page offers the button while the joint reads within 10° of it. The joint then keeps a zero that is up to 10° wrong. That window is the page's alone: the firmware takes any angle from a program that says the pin is in.
 
-Today the arm notices, before its first tool: a joint past its travel, a joint that woke elsewhere than it stood, and a shoulder or elbow more than 8° beside gravity. A larger unseen error, 30 to 50 mm, would meet the surroundings of the probe's holder at full speed.
+Today the arm notices, before its first tool: a joint past its travel, a joint that woke elsewhere than it stood, and a shoulder or elbow more than 8° beside gravity. A larger unseen error, 30 to 75 mm, would meet the surroundings of the probe's holder at full speed.
 
 ## How others do it
 
@@ -63,7 +63,7 @@ This arm keeps its place like the industrial ones. What it can take from them is
 | 9. The touch probe on the base plate's faces | decided already | no: the probe is on by then | stays, as the finer look afterwards |
 | 10. The joint feels its pin: the drive pushes gently both ways | software, and the drive on with the pin in | it proves a zero as it is taken | an option for later; it breaks today's rule that no drive is on with a pin in |
 
-**Gravity today and remembered.** Today's 8° comes from boards that sit up to 3° askew and sensors that read a little off. A reading kept from the day the pin was in takes both away, and about 1° is left. That narrows the unseen band at J2 and J3 from 31 and 48 mm to 4 and 6 mm, for a few lines of firmware. It never sees J1, whose axis stands upright, nor the wrist.
+**Gravity today and remembered.** Today's 8° comes from boards that sit up to 3° askew and sensors that read a little off. A reading kept from the day the pin was in takes both away, and about 1° is left. That narrows the unseen band at J2 and J3 from 49 and 75 mm to 4 and 6 mm, for a few lines of firmware. It never sees J1, whose axis stands upright, nor the wrist.
 
 **The camera's picture.** With the flange 150 mm above the waiting probe, the wrist camera looks at the holder's plate from 131 mm, and one pixel is 0.2 mm there. The picture is taken near the pose of the pickup itself, so what it cannot see cannot hurt the pickup. Not known: whether the lens is sharp that near, and how far its printed bracket moves as it warms.
 
@@ -82,7 +82,7 @@ This arm keeps its place like the industrial ones. What it can take from them is
 **Recommended: B, with the way to C kept open.** In this order, each step useful without the next:
 
 1. **Gravity as a remembered difference** at shoulder and elbow.
-2. **The first fetch of the probe slow and weak the whole way:** 20 to 30 mm/s, each joint held to little more than it needs to carry the arm. It costs half a minute a day.
+2. **The first fetch of the probe slow and weak the whole way:** 20 to 30 mm/s, each joint held to little more than it needs to carry the arm. It costs half a minute a day. This is new firmware with its own cases, not a setting: today's weak mode halves the shoulder only, is for a person, and no job runs on it.
 3. **The wrist camera's check,** tried first in the simulator on links that slipped by 1 mm.
 4. **A doubt goes to the check first,** to the pins only when the check disagrees.
 
@@ -98,7 +98,7 @@ B changes no metal, board or wire. C needs nothing now either: the base plate ha
 - The camera is not sharp or steady enough. Then the fixed post.
 - The owner wants the pins gone at assembly too. Then C.
 
-**An idea of the master coordinator's, not weighed by software yet:** when a zero is taken anew, the page could ask twice if the new zero lies further from the old one than a link can slip, about 2°. That would narrow the second unseen error from 10° without any part.
+**Taken whatever is chosen, as it needs no part:** a new zero that lies more than 2° from the old one is asked twice, of the page and of any program. A link can slip 0.88° at most by its screws, so a good pin never asks. It asks when gravity doubts the zero, when the joint is another one, or when an earlier wrong press is being mended. The 10° stay as the outer limit, as the shoulder's pin is found by gravity, which may be 8° beside.
 
 ## What only the bench tells
 
@@ -115,7 +115,7 @@ B changes no metal, board or wire. C needs nothing now either: the base plate ha
 
 It lies beside this page as its writer left it: [`research/zeroing.md`](research/zeroing.md). It marks what it read in the repo, what it fetched and what it only knows.
 
-**What the master coordinator checked:** the report's two sums were run again on `arm/kinematics.py` and give its figures for millimetres a degree and for the pixels; the zeroing page says that nothing checks the pin; the tool change's page gives the mouths' 1.75 mm.
+**What the master coordinator checked:** the report's two sums were run again on `arm/kinematics.py` and give its figures for millimetres a degree and for the pixels; the zeroing page says that nothing checks the pin; the tool change's page gives the mouths' 1.75 mm. Software read this page against the zeroing page and the firmware, and two figures were mended by it: what gravity leaves unseen at J2 and J3, and whose the 10° window is. The 130 N of a slow, weak touch is the tool change's simulated figure and was not run again.
 
 **What electronics confirmed:** the control board's free input. The processor that reads the six joints reads it too, so a touch and the angles come together. The board gives out no 24 V, which is why the post's first wire comes from the power box. The post's contact would rest closed and open at the touch, so that a broken wire reads as a touch. How late the input is has not been summed.
 

@@ -96,7 +96,7 @@ The commercial arms the study read about pass 4 to 6 wires through a joint. They
 
 **The one real saving is a smaller box:** a 150 W quarter-brick saves 46 g, 40 % of the footprint and 3.5 W when idle. It needs other holes in the forearm, so it belongs to the day the forearm is drawn again.
 
-**Found on the way, and taken:** nothing limited the gripper motor's current. Its maker allows 16.5 A from 24 V, more than the tool's switch lets through. The limit goes into the motor's set-up, which is software's, and on the to-do list.
+**Found on the way, and taken:** nothing limited the gripper motor's current. Its maker allows 16.5 A from 24 V, more than the tool's switch lets through. The limit goes into the motor's set-up, which is software's, and on the to-do list. What sets it is the printed teeth, not the switch, by software's sum: 50 N on each jaw is 2.5 A, and as delivered the motor would press with about 280 N a jaw, 18 MPa in teeth that are allowed 5.
 
 ## 4. The boards as a set
 
@@ -136,7 +136,7 @@ Nine board designs, 26 boards on the first arm, about 900 placed parts and 7 pro
 | Is pin 3 of a joint's CAN socket its shell and nothing else? | a meter | the six thin reference wires |
 | Do the cameras lose pictures without the plug pairs behind the base? | the hour's test at J1, with them and without | three plug pairs |
 | Do the joints send their cyclic messages over CAN FD at 5 Mbit/s? | the first joint and a bought adapter | whether part 2 is opened again |
-| How far does the 24 V dip at the tool as the heater switches? | the real 1.4 m and the contacts | whether one reading under 20 V may switch the tool off |
+| How far does the 24 V dip at the tool as the heater switches, and for how long? | the real 1.4 m and the contacts | whether ten low readings in a row, 10 ms, are the right rule for switching the tool off. One reading used to do it and stopped a simulated print; that is mended |
 
 ## The reports
 
