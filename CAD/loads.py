@@ -52,6 +52,7 @@ WRIST_LANDS, LANDS_AT = 850.0, (38.8, 21.9)    # N on a holder's plate as the 48
 #                                         0.02 s of the slide: 844 at a holder on the bench with the gripper, 812 with the hotend, 590 at the touch probe's. Joints without friction, so the most there can be
 LANDS_TILTS, LANDS_TWISTS = 0.36, 0.33          # N·m on J1's bearing and on J2's gear for each N of it, from the same runs
 SKIPS = 330.0           # N·m at which the teeth of a gear of J2's size and ratio skip, by a maker who says it (Leaderdrive, LCSG, ratcheting torque; 260 for its plain kind). EYOU only says that no shock may pass its limit
+BESIDE_MAGNET = 0.8     # mm of metal the shop drawing asks for on each side of the magnet's hole in J1's stop; drawn are 0.9 (docs/mechanics.md, notes for the shop drawings)
 NEAR_POST = 0.9         # of what tips the plate forwards then goes into the nearer post, as the plate's back edge twists (finite elements: 0.86 on the bench, 0.90 at the probe's)
 ON_WOOD, WOOD_GIVES = 0.2, 0.5          # friction of the base plate on the bench top, the low end for metal on wood; how much of its pull a bolt through wood is taken to lose until it is tightened again
 PROOF = {"8.8": 580.0, "12.9": 970.0}   # MPa
@@ -282,8 +283,8 @@ def main() -> int:
         if name == "J1":
             near, far, half = D.TURN_LUG
             out.append(("hard stops", "the lug under the foot, bent", force * (D.FOOT_RAISE + j2["ring_to_output"] - D.BASE_SEAT - arm_) / ((far - near) * (2 * half) ** 2 / 6), YIELD, "MPa"))
-            # the hole for the mark's magnet ends below where it bends. As if the whole push of the ring went past it, through the two thin walls beside it, with the hole at its largest
-            out.append(("hard stops", "the lug under the foot, pressed beside the magnet's hole", force / (dynamics.stop_places()[name][1] * (far - near - D.MARK_MAGNET - 0.1)), YIELD, "MPa"))
+            # the hole for the mark's magnet ends below where it bends. As if the whole push of the ring went past it, through the two thin walls beside it, as thin as the shop drawing allows
+            out.append(("hard stops", "the lug under the foot, pressed beside the magnet's hole", force / (dynamics.stop_places()[name][1] * 2 * BESIDE_MAGNET), YIELD, "MPa"))
         if name == "J2":
             # each ring hits a key, which is one piece with the upper arm and stands on its inner face over its whole length
             near, far, half = D.KEY
