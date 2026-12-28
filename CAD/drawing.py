@@ -764,6 +764,8 @@ def draw(name):
         if "ask" in w:
             found["ask"] = tolerance(part, w)
         text = w["text"].format_map(found)
+        if w["on"] in cuts and " deep" in text and "from" not in text:
+            raise SystemExit(f"{part.name}: \"{text}\" stands in a cut and does not say from which face the depth counts")
         if "tip" in w:
             if "rounds" in w.get("of", {}):
                 stands(part, drawn[w["on"]], w["tip"], f"the arrow of \"{text.splitlines()[0]}\"")

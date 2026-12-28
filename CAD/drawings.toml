@@ -60,6 +60,7 @@ table = [{ at = [11, 211], wide = 200 }]
 
 [holder-foot]
 name = "holder foot"
+read = { on = 2026-12-28, of = "bcbb7f793997" }
 cut_from = "12 mm plate, 6061-T651"
 from = "12 mm plate. Both faces stay as supplied: not milled, not polished"
 notes = ["No tight size on this part: the general class holds for all of it.",
@@ -75,6 +76,7 @@ table = [{ at = [11, 190], wide = 195 }]
 
 [switch-bridge]
 name = "switch bridge"
+read = { on = 2026-12-28, of = "4bb161dd5c05" }
 metal = "EN AW-6061-T6"
 cut_from = "1.5 mm sheet, 6061-T6"
 from = "1.5 mm sheet. Both faces stay as supplied: not milled, not polished"
@@ -170,6 +172,7 @@ table = [{ at = [222, 14], wide = 184 }]
 
 [camera-yoke]
 name = "camera yoke"
+read = { on = 2026-12-28, of = "68a9eeaf3193" }
 cut_from = "16 mm plate, 6061-T651"
 from = "16 mm plate. Both faces stay as supplied: not milled, not polished"
 rest = 5
@@ -230,9 +233,10 @@ word = [{ on = "V", tip = [18.8, 18.8], at = [168, 44], text = "Ø{ask}, Ra 1.6,
         { on = "S", tip = [-3.5, 0.4], at = [78, 219], text = "3 × ramp {slope}°, Ra 1.6", of = { slopes = 8.53, rounds = [62.2, 73.8, 61.4, 74.6] } },
         { on = "S", tip = [2.3, 0.1], at = [138, 219], text = "3 × edge {slope}°, Ra 1.6", of = { slopes = 8.13 } },
         { on = "S", at = [112, 224], text = "", of = { walls = [8.76, 14.1], floors = [0.0, 0.2, 0.87, 3.0] } }]
-notes = ["Before anything is milled both faces are ground: 3.0 ±0.02 thick, flat to 0.03. Depths count from the back.",
+notes = ["Right and up are turned so that the 12 places in the table fit best. The lever ends and the switch's bay count from there.",
+         "Before anything is milled both faces are ground: 3.0 ±0.02 thick, flat to 0.03.",
          "Openings and outline roughed by mill, laser or water jet. Freed of its stress, a little hotter than the hard skin is made, less hot than it was tempered. Then the last cuts: bore, lever ends, slots, ramps, ridges and seats are milled.",
-         "The slots are held to their places all along their middle line, R34, not only at their ends: these are the ring's stops, and the screws' heads go in at B.",
+         "The middle line of every slot lies within ±0.05 of R34 about A, all along. The slots' ends are the ring's stops, and the screws' heads go in at B.",
          "No step across the way of the heads on seats, ridges and ramps: what the cutter leaves there runs along that way. Both edges of every slot and the ridges broken 0.3, no burr.",
          "Last of all nitrocarburised, in a salt bath or in gas, about 700 HV, 0.01 to 0.02 thick. After it nothing is cut, ground or polished.",
          "Measured after it: the bore 53.20 to 53.30, the seats' depth, the thickness 3.0 ±0.1, and that the ring is flat to 0.05."]
@@ -268,7 +272,7 @@ word = [{ on = "V", tip = [-36.0, 19.2], at = [58, 24], text = "Recess Ø{d}\n{a
         { on = "V", tip = [37.66, -63.66], at = [118, 126], text = "{n} × R{r}", of = { rounds = 16.0 } },
         { on = "V", tip = [-34.0, 6.9], at = [84, 52], text = "R{r} about\n{places}", of = { rounds = 11.0 } },
         { on = "V", at = [0, 0], text = "", of = { walls = [16.6, 6.6], floors = [-15.5, 0.0, 4.0, 8.0] } },
-        { on = "B", tip = [-42.3, 1.5], at = [322, 87], text = "{half}° all round, {cone_deep} deep", of = { cones = 87.6 } }]
+        { on = "B", tip = [-42.3, 1.5], at = [322, 87], text = "{half}° all round,\n{cone_deep} deep from the top face", of = { cones = 87.6 } }]
 datum = [{ on = "B", tip = [-40.8, 3.5], way = "right", letter = "A", is = "the middle of the recess Ø81.6" }]
 frame = [{ on = "B", tip = [-38.2, 4.0], at = [320, 114], cells = ["flat", "0.1"], beside = "both arms\nas one", ask = "0.1", row = "Tool holder" }]
 whole = { view = "V", at = [376, 112], scale = 0.34 }

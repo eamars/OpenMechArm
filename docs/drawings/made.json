@@ -47,7 +47,7 @@
   ],
   "number": "MET-HOLDER-PLATE",
   "cut": "30 mm plate, 6061-T651",
-  "of": "3330cde99b16"
+  "of": "589cd31a1139"
  },
  "lock-ring": {
   "name": "lock ring",
@@ -57,7 +57,7 @@
   ],
   "number": "MET-LOCK-RING",
   "cut": "thicker stock of 42CrMo4 +QT, both faces ground to 3 mm",
-  "of": "11bc664fe5a1"
+  "of": "919623e2535d"
  },
  "probe-foot": {
   "name": "probe foot",
