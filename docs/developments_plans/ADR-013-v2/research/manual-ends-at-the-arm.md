@@ -108,7 +108,7 @@ What is different for the others:
 | 30 mm to spare | stays for the thin wires; the 48 V pairs have the loop |
 | The T board's lugs | goes, as no 48 V lug is left |
 | An earth lug | one wire in a sleeve, if the meter does not ask for the six thin ones |
-| The ring on the earth wire | stays, with the reason for its place: 5 mm off the joint's back and clear of the tie, as a ring pushed against the tie hardly turns. By software's sum on v1's wires a whole turn of the joint turns it by 129° at J4 and 105° at J6, and the rule calls anything past 90° a turn too many. At J6 that leaves 15°, so the sum is made again on v2's wires |
+| The ring on the earth wire | stays, with two changes. **Its limit is an eighth of a turn from the top to either side, no longer a quarter;** at the side or below, the joint stands a whole turn off. By software's sum on v1's wires a whole turn brings the stripe 129° round at J4 and 106° at J6, so this leaves about 60° on the wrong side and 45° for a stripe painted a little off. The arm's page says the same. **And the reason for its place:** 5 mm off the joint's back and clear of the tie, as a ring pushed against the tie hardly turns. `arm/buses.py` makes the sum on every new laying of the cables and fails if the stripe no longer tells |
 | At its zero, The pull test, Measuring a cable, Crimping a GH contact | stay |
 
 ## What it adds to the parts list
