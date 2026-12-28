@@ -37,7 +37,7 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 | 1a | rough out | end mill 10 | 0.8 |
 |  | rough out | end mill 6 | 1.1 |
 |  | rough out | end mill 4 | 1.4 |
-|  | finish the floors | end mill 10 | 0.3 |
+|  | finish the floors | end mill 10 | 0.4 |
 |  | finish the floors | end mill 4 | 0.2 |
 |  | centre 12 holes | centre drill 6 | 0.2 |
 |  | drill 1 hole | drill 2.5 | 0.1 |
@@ -53,9 +53,9 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 |  | cone Ø8.2 3 holes | centre drill 8 | 0.1 |
 |  | finish the walls | end mill 10 | 0.4 |
 |  | finish the walls | end mill 4 | 0.2 |
-| 1b | rough out | end mill 10 | 3.3 |
-|  | rough out | end mill 6 | 1.8 |
-|  | rough out | end mill 4 | 3.6 |
+| 1b | rough out | end mill 10 | 3.4 |
+|  | rough out | end mill 6 | 1.9 |
+|  | rough out | end mill 4 | 3.7 |
 |  | finish the floors | end mill 4 | 1.4 |
 |  | finish the walls | end mill 6 | 0.6 |
 |  | finish the walls | end mill 4 | 1.3 |
@@ -68,4 +68,4 @@ The outline, once the plate is held by its own three M4 threads instead of the s
 
 Seats, threads and outline come from one clamping. It is never turned over, so the edges of its front are broken by hand.
 
-<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 25 December 2026.</sub>
+<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 28 December 2026.</sub>
