@@ -329,6 +329,7 @@ after = 100
 # The leader reads :3 = the bytes that are there without a gap, and says the rest again; "no" when none is coming or it does not read back the same.
 # At the end it writes :4 = the CRC-32 of all of it. "Yes", and the board starts it on trial; "not now" (0x08000022) when it has none.
 # :5 = how the board runs: 0 as ever, 1 on trial, 2 it was told to keep its program since it started. So the leader sees whether the new one has stayed.
+# :6 = which program it runs: a sum over what that was made from (Firmware/build.py). It only says whether it is the one that the computer has. Whether a board speaks as the leader does, its mark says
 at = 0x2000                 # :1, where the leader writes a board's own number once its program is good: "keep it". One that is kept already takes it as well, and does nothing
 part = 0x500                # + the board's node
 most = 0x60000              # bytes of a program: 65536 parts. One that runs from the chip's memory has less
@@ -558,9 +559,9 @@ kind = 4
 fields = [["joint", "u8"], ["status", "u16"], ["fault", "u16"], ["motor_warm", "i32"], ["drive_warm", "i32"], ["volts", "i32"],
           ["index", "u16"], ["sub", "u8"], ["wanted", "u32"], ["found", "u32"], ["zero", "u8"]]
 [[message]]
-name = "board"              # board to computer: one of our own boards, in turn with the joints' "joint". mark = what its firmware was made from
+name = "board"              # board to computer: one of our own boards, in turn with the joints' "joint". mark = the text its firmware was made from; program = which one it runs ([program], :6), 0 = not known
 kind = 6
-fields = [["board", "u8"], ["state", "u8"], ["alarm", "u16"], ["detail", "i16"], ["warm", "i16", 2], ["volts", "u16"], ["amps", "i16"], ["mark", "u32"]]
+fields = [["board", "u8"], ["state", "u8"], ["alarm", "u16"], ["detail", "i16"], ["warm", "i16", 2], ["volts", "u16"], ["amps", "i16"], ["mark", "u32"], ["program", "u32"]]
 [[message]]
 name = "tool"               # board to computer, in turn with those: what is at the tool mount. state = one of [says]; kind = by its resistor, said = by its own word, 0 = nothing;
 #                             told = the one the computer plans for; power = one of [tool_power]; number = the tool's own
@@ -694,13 +695,15 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 
 [new_program]               # how a new program for one of our boards stands, for a person. part = how much of it is there, %
 "none" = ""
+"other arm" = "the control board's programs were made from another arm/buses.toml than this computer's, so it does nothing for this computer but stop. Its two new ones go in by USB (Firmware/README.md), before the other boards get theirs"
+"other" = "not every board speaks as the control board does: {board}. What they run was made from another arm/buses.toml. They need the programs that lie on this computer before the arm is switched on"
 "not now" = "a board takes a new program only while the arm is ready, on its brakes, and one board after the other"
 "begins" = "the {board} is asked whether it takes the new program"
 "comes" = "the {board} gets its new program, {part} %. The arm stays on its brakes until it has it all"
 "whole" = "the {board} has its new program, and starts it"
 "tried" = "the {board} tries its new program. Leave the arm on its brakes: after 10 seconds without a fault the program stays"
 "kept" = "the {board} has its new program and keeps it"
-"went back" = "the {board} did not keep its new program and has its old one again: the new one fell silent, started anew, was made from another arm/buses.toml than the control board's, or the arm was switched on meanwhile"
+"went back" = "the {board} runs its old program again: its new one did not get through its first 10 seconds"
 "refused" = "the {board} does not take this program: it is for another kind of board, or the {board} is still trying one"
 "broken" = "the new program did not get into the {board} whole, or the {board} started anew meanwhile. The old one goes on. Send it once more; if this comes again, its memory is worn or broken"
 "silent" = "the {board} does not answer while it gets its new program, or the computer sent no more. Its old one goes on"

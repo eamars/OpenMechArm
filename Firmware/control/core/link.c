@@ -191,7 +191,7 @@ static void say_joint(const report_t *arm, int j) {
 
 static void say_board(int b) {
     board_message_t out = {.board = (uint8_t) b, .state = (uint8_t) boards[b].state, .alarm = boards[b].alarm, .detail = boards[b].detail, .volts = boards[b].senses.volts,
-                            .amps = boards[b].senses.amps, .mark = boards[b].mark};
+                            .amps = boards[b].senses.amps, .mark = boards[b].mark, .program = boards[b].program};
     memcpy(out.warm, boards[b].senses.warm, sizeof out.warm);
     say(BOARD_KIND, &out, sizeof out);
 }

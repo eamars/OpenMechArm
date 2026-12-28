@@ -47,6 +47,7 @@ class Steps:
         except Stuck as why:
             self.failed = self.says = str(why)
             self.link.running = False                           # nothing more is sent of its path: or the arm would go on by itself when a wire that was out is in again
+            self.link.renew_no_more()
 
     def _still_well(self):
         """Raises Stuck when something came in between."""

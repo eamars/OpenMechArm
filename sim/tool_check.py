@@ -579,6 +579,11 @@ def new_program_for_the_tool():
     until(arm, lambda: tool.trial is new, 20.0)
     took = arm.clock.now - began
     until(arm, lambda: board.link.renewing in ("kept", "went back", "silent", "broken", "refused", "not now"), 40.0)
+    page = ByHand(board.link, programs={tool.kind: NewProgram(tool.kind, 0, new.bytes, new.which)})
+    until(arm, lambda: page.state()["boards"]["tool"]["runs"] == "its own", 2.0)
+    known = page.state()["boards"]["tool"]["runs"]
+    page.programs = {tool.kind: NewProgram(tool.kind, 0, new.bytes, new.which + 1)}
+    say(known == "its own" and page.state()["boards"]["tool"]["has_new"], f"the {tool.name}'s board says through the forearm board which program it runs, and is offered another one if the computer has that")
     again = "" if board.switch_on() else "it does not switch on"
     again = again or tries(arm, board)
     say(power and board.link.renewing == "kept" and tool.program is new and again == "", f"the {tool.name} gets a new program through the forearm board in {took:.1f} s, keeps it, and the arm goes on: {board.link.renew_words}{again}")

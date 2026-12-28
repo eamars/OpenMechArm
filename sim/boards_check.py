@@ -623,12 +623,18 @@ def comes_over_the_line():
     sends(board, b, new)
     until(arm, lambda: b.trial is new, 20.0)
     took = arm.clock.now - began
-    end = ends(arm, board)
-    old, second = b.program, b.new(hangs=8.0)
+    end, whole = ends(arm, board), arm.clock.now - began
+    went = [s for s in [*said, end] if s not in ("none", "begins", "whole")]
+    says = lambda: board.link.boards[b.name]["program"]
+    until(arm, lambda: says() == new.which, 2.0)
+    old, second, named, tried = b.program, b.new(hangs=8.0), [says()], []
+    arm.clock.every(0.01, lambda: tried.append(says()))
     sends(board, b, second)
     again = ends(arm, board)
+    until(arm, lambda: says() == old.which, 2.0)
     say(again == "went back" and b.program is old, f"another one right after it, which hangs after 8 s: {again}, and the first one runs again")
-    say(end == "kept" and old is new and took < 8 and [s for s in [*said, end] if s not in ("none", "begins", "whole")][:3] == ["comes", "tried", "kept"] and goes_on(arm, board), f"a new program of {len(new.bytes) // 1024} KB goes over the line to {b.name} in {took:.1f} s, is tried and kept, {arm.clock.now - began:.0f} s in all, and the arm goes on{why(board)}")
+    say(named == [new.which] and second.which in tried and says() == old.which and len({board.link.boards[n]["program"] for n in NAMES}) == len(NAMES), "each board says which program it runs: the new one from the start of its trial, and the old one again after that")
+    say(end == "kept" and old is new and took < 8 and went == ["comes", "tried", "kept"] and goes_on(arm, board), f"a new program of {len(new.bytes) // 1024} KB goes over the line to {b.name} in {took:.1f} s, is tried and kept, {arm.clock.now - began:.0f} s in all, and the arm goes on{why(board)}")
 
 
 def lost_on_the_way():

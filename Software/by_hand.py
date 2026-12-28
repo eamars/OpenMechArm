@@ -1,6 +1,6 @@
 """A person moves the arm, or an agent for one: set it up, switch it on, turn one joint slowly, have it take a tool and put it back, stop it. For the first set-up, for a joint's zero pin, for a look.
 
-    arm = ByHand(link)                  tools = those whose holders are on the bench, when they are not all there
+    arm = ByHand(link)                  tools = those whose holders are on the bench, when they are not all there; programs = those for our boards that lie on this computer (new_program.here())
     arm.state()                         how the arm stands, all of it in words, and for each thing that can be asked for whether it may be now, or why not. STATE says what is what
     arm.do("move", joint="J2", by=-5)   begins it. "" when it has begun, else why not, and then nothing has happened
     arm.tick()                          every few milliseconds, after link.tick()
@@ -28,6 +28,8 @@ from tool_change import ARM, REST_DEG
 
 SLOW = 5.0                      # degrees/s, any joint: 60 mm/s at the tool of the arm stretched out
 BLIND = 5.0                     # degrees at a time where nobody has tried it: 60 mm there
+COUNTED = ["none", "one", "two", "three", "four", "five"]
+RENEWED = 70.0                  # s until a board has kept its new program or has its old one back, at the very worst: the control board gives up before (arm/buses.toml, [program])
 SOON, COMES, APART, AWAKE, READY, KNOWN, ON, ANEW = 0.5, 2.5, 20.0, 4.0, 5.0, 1.5, 3.0, 15.0        # s: until the power box says "go" after reset; until it says that its 48 V are there; until the watch knows that the computer's side and the arm's are not joined, which it tries first of all; until the joints have woken up; until they have their settings; until gravity has been asked as well; until they are switched on
 NAMES = [j["name"] for j in planner.JOINTS]
 PARTS = ["base", "shoulder", "elbow", "forearm", "wrist", "tool"]       # what each joint turns, for a person
@@ -38,8 +40,9 @@ TRUE = 0.5                      # so much of its end's way has to be along the w
 
 
 class ByHand(Steps):
-    def __init__(self, link, tools=None):
+    def __init__(self, link, tools=None, programs=None):
         super().__init__(link)
+        self.programs, self._gets = programs or {}, {}          # by the kind of board; how it stands with each board that gets one
         self.tools = [t for t in TOOLS if tools is None or t in tools]
         self.done, self._rooms, self._moving, self._words, self._near, self._asked = True, {}, False, {}, (None, ""), {}
 
@@ -60,13 +63,35 @@ class ByHand(Steps):
         face = ARM.fk(np.radians(at))[:3, 3] if known and link.zero == "agrees" else None
         rests = bool(known and link.zero == "agrees" and np.abs(at - REST_DEG).max() < 0.5)
         return {"arm": link.state, "went_wrong": self.failed, "done": self.came if self.done else "", "doing": self.doing, "asked_for": self._asked, "moves": bool(link.report and link.report["moves"]),
-                "why": link.why if link.report else link.leader.wire or UNHEARD, "asked_to_stop": link.asked_to_stop, "zero": link.zero_words, "look_at": link.look_at, "lock_switch": link.switch.stands, "tool": link.tool_words if link.report else UNHEARD, "tool_on": not self._bare(), "tools": self.tools,
+                "why": link.why if link.report or link.other_arm else link.leader.wire or UNHEARD, "asked_to_stop": link.asked_to_stop, "zero": link.zero_words, "look_at": link.look_at, "lock_switch": link.switch.stands, "tool": link.tool_words if link.report else UNHEARD, "tool_on": not self._bare(), "tools": self.tools,
                 "can_now": [what for what in WHAT if not may[what]], "not_now": {what: why for what, why in may.items() if why},
                 "untried": self._untried(at) if link.state == "on" and not self.busy else "", "at_rest": rests, "holder": known and self._holder() or "", "tool_face": None if face is None else {"up": round(float(face[2])), "out": round(float(np.hypot(face[0], face[1])))},
+                "control_board": "" if link.report is None and not link.other_arm else "other" if link.other_arm else "well", "boards": self._boards(),
                 "joints": {name: {"part": PARTS[j], "degrees": round(float(a), 2) if known else None, "from": None if self._lost(j) else float(low), "to": None if self._lost(j) else float(high),
                                   "plus": plus, "minus": minus, "doubt": link.doubts.get(name, ""), "far": known and self._is_far(a),
                                   "by_gravity": round(float(a) + link.beside, 1) if known and j == ZEROED and link.beside is not None else None}
                            for j, (name, a, (low, high), (plus, minus)) in enumerate(zip(NAMES, at, planner.LIMITS, ways))}}
+
+    # ---- which program each of our own boards runs
+    def _its_program(self, about):
+        """The one on this computer for a board of arm/buses.toml, or None."""
+        kinds = [*dict.fromkeys(b["kind"] for b in planner.TEXT["board"])]
+        if about["kind"] != "tool":
+            return self.programs.get(kinds.index(about["kind"]) + 1)
+        its = next((t["kind"] for t in planner.TEXT["tool"] if self.link.tool and t["name"] == self.link.tool["said"]), None)     # what the board in the tool says that it sits in
+        return self.programs.get(its)
+
+    def _boards(self):
+        out = {}
+        for about in planner.TEXT["board"]:
+            name, new = about["name"], self._its_program(about)
+            said = self.link.boards.get(name, {"state": "silent"})
+            runs = "" if said["state"] == "silent" else "other text" if said["state"] == "other" else "" if new is None else "its own" if said["program"] == new.which else "another"
+            on_its_way = self._gets.get(name) == "comes" and self.link.renews
+            gets = self._gets.get(name, "") if on_its_way or self._gets.get(name) != "comes" or self.busy else ""
+            out[name] = {"runs": runs, "has_new": new is not None and runs in ("another", "other text"), "gets": "tries it" if on_its_way and self.link.renew_left is not None else gets,
+                         "left": self.link.renew_left and round(self.link.renew_left) if on_its_way else None}
+        return out
 
     def _really(self):
         """Where the joints stand as far as anybody can tell: one whose zero is in doubt where gravity puts it, if it does."""
@@ -107,10 +132,14 @@ class ByHand(Steps):
         link, state = self.link, self.link.state
         if what == "stop":
             return ""
+        if link.other_arm:
+            return link.why
         if link.report is None or link.gone:
             return link.why if link.report else link.leader.wire or UNHEARD
         if self.busy or link.running or link.report["moves"]:
             return f"the arm is busy{': ' + self.doing if self.busy else ''}. It can be stopped"
+        if link.renews:
+            return link.renew_words                                                 # somebody has stopped it, and that board has not ended yet
         if state not in ("asleep", "ready", "stopped", "on"):
             return f"the arm is {state}"
         if what == "move":
@@ -122,6 +151,12 @@ class ByHand(Steps):
             return doubt or self._no_change(what == "take tool")
         if state == "on":
             return "the arm is on already" if what in ("switch on", "switch on weak") else "the arm is on. Stop it first, so that it stands on its brakes"
+        boards = self._boards()
+        if what == "renew boards":
+            return "" if any(b["has_new"] for b in boards.values()) else "every board that is heard runs the program that lies on this computer for it" if self.programs else "no programs for the boards lie on this computer"
+        others = [name for name, b in boards.items() if b["runs"] == "other text"]
+        if others and what in ("switch on", "switch on weak"):
+            return link.text["new_program"]["other"].format(board=links.listed([f"the {name}" for name in others]))
         if what == "switch on":
             return doubt
         if what == "switch on weak":
@@ -194,6 +229,8 @@ class ByHand(Steps):
 
     def _stop(self):
         self.link.ask("stop")
+        self.link.renew_no_more()
+        self._gets = {name: how for name, how in self._gets.items() if how == "comes"}         # this one ends by itself
         self.says = "stopping"
         return self._comes(("stopped", "ready", "asleep"), ON)
 
@@ -329,6 +366,35 @@ class ByHand(Steps):
         self.link.switch.set_anew()
         return iter(())
 
+    def _renew_boards(self):
+        """One after the other. A board that does not keep its new one has its old one back, and the others get theirs all the same."""
+        names = [name for name, b in self._boards().items() if b["has_new"]]
+        about = {b["name"]: b for b in planner.TEXT["board"]}
+
+        def steps():
+            self._gets = dict.fromkeys(names, "waits")
+            yield from self._ready()
+            bad = []
+            for name in names:
+                self._gets[name] = "comes"
+                self.link.renew(name, self._its_program(about[name]))
+                self.says = f"the {name} gets its new program"
+                began = self.link.now
+                while self.link.renewing == "none" or self.link.renews:
+                    if self.link.now - began > RENEWED:
+                        raise Stuck(f"nothing more is heard of the new program for the {name}: {self.link.why or 'no reason is known'}")
+                    self.says = self.link.renew_words or self.says
+                    yield
+                self._gets[name] = "has it" if self.link.renewing == "kept" else "failed"
+                if self.link.renewing != "kept":
+                    bad.append(self.link.renew_words)
+            yield from self._until(lambda: not any(self._boards()[name]["runs"] == "" for name in names), KNOWN)
+            if bad:
+                good = len(names) - len(bad)
+                raise Stuck(". ".join(bad) + (f". The other {f'{COUNTED[good]} have their new ones' if good > 1 else 'one has its new one'}" if good else ""))
+            self.came = f"{links.listed([f'the {name}' for name in names])} {'runs its' if len(names) == 1 else 'run their'} new program{'' if len(names) == 1 else 's'}"
+        return steps()
+
     def _goes(self, way):
         """A tool change, or what leads out of one, to its end."""
         self._moving = True
@@ -406,6 +472,8 @@ WHAT = {
         "joint": {"type": "string", "needed": True, "choices": NAMES, "about": "whose pin is in"},
         "pin_is_in": {"type": "boolean", "needed": True, "about": "true when a person at the arm says that this joint's zero pin has gone in all the way"},
         "looked_again": {"type": "boolean", "about": "true when the arm has asked for a second look, and the person has looked and says the same. It asks when the new zero would lie far from the old one"}}),
+    "renew boards": Action(ByHand._renew_boards, "Our own boards on the arm that run another program than the one that lies on this computer for them get that one, one after the other, some 13 seconds each. A board tries its new "
+                           "program first, and has its old one back if that is no good. The arm has to be on its brakes, and stays there until all of them are done"),
     "lead out": Action(ByHand._lead_out, "After a stop in the middle of a tool change: out of the tool's holder and to the rest pose, with the tool if it is firmly on, else without it. "
                        "The arm is set up and switched on for it if it is not. Goes slowly near the holder and at full speed after that"),
     "lock switch set": Action(ByHand._lock_switch_set, f"A person says: \"{lock_switch.SAID}\". The switch under the lock ring was set again, or there is another one, or another flange: the arm forgets how it stood before. At each tool that it takes it reads "
@@ -437,6 +505,10 @@ STATE = {
     "at_rest": "whether the arm stands at its rest pose",
     "holder": "the tool in or over whose holder the arm stands. Empty: none, or nobody can tell",
     "tool_face": "where the arm's end is that the tools are fixed to, in mm: up from the bench, and out from the axis that J1 turns round. null: nobody can tell",
+    "control_board": "well. other: its programs were made from another arm/buses.toml than this computer's, so it does nothing for it but stop, and gets its own new ones by USB first. Empty: not heard yet",
+    "boards": "for each of our own boards on the arm: runs, which program: its own, the one that lies on this computer for it. another: it works as well. other text: it does not speak as the "
+              "control board does, and the arm is not switched on until it has its own. Empty: it is not heard, or this computer has none for it. has_new: whether it can get one now. gets, how that stands: waits, comes, "
+              "tries it, has it, failed. Empty: nobody has asked. left: seconds it still has to try it, or null",
     "joints": "for each joint: part, what it turns. degrees, by its own count. from and to, how far it goes. plus and minus, which way a turn by + or - takes the arm as it stands now: up, down, "
               "out from the base or in; for J1, seen from above, and for J4 and J6, seen by somebody who faces the end of the arm, round. doubt, why it may stand elsewhere than it says. far, whether a zero taken there would lie so far from the last one that a person has to look twice. by_gravity, where gravity "
               "puts J2. null: not known, before the arm is set up or while the zero is in doubt",

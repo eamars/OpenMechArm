@@ -9,7 +9,7 @@ static unsigned (*broke)(int line);
 static int (*does)(int what, int value);
 static int (*writes)(int at, const uint8_t *page);
 
-enum { RESTART, BEAT_EDGE, PICTURE, FAN, LIGHTS, ON_TRIAL, KEEP, TRY };
+enum { RESTART, BEAT_EDGE, PICTURE, FAN, LIGHTS, ON_TRIAL, KEEP, TRY, WHICH };
 
 static int fan, lights;                     // as Python last heard
 
@@ -36,6 +36,10 @@ uint32_t port_broken(int line) {
 
 void port_restart(void) {
     does(RESTART, 0);
+}
+
+uint32_t port_program(void) {
+    return (uint32_t) does(WHICH, 0);
 }
 
 bool port_on_trial(void) {

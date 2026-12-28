@@ -34,6 +34,7 @@ from __future__ import annotations
 
 import binascii
 import random
+import re
 import struct
 import sys
 from collections import deque
@@ -129,6 +130,19 @@ def read(packed: bytes):
     return None
 
 
+def _mark_in(packed: bytes):
+    """What either processor was made from, as its report says first of all: also when the rest is laid out as this computer does not know it."""
+    plain = unpack(packed)
+    whole = plain is not None and len(plain) > 7 and binascii.crc_hqx(plain[:-2], 0xFFFF) == int.from_bytes(plain[-2:], "little")
+    return int.from_bytes(plain[1:5], "little") if whole and plain[0] in {_messages()[1][name][0] for name in ("report", "watch")} else None
+
+
+@lru_cache(1)
+def own_mark():
+    """Of the text that our boards' programs have to be made from to speak as this computer's control board does."""
+    return int(re.search(r"#define OWN_MARK 0x([0-9A-F]+)u", describe.headers()["own.h"])[1], 16)
+
+
 def listed(names) -> str:
     """For a person: J1, J2 and J3."""
     *some, last = names
@@ -153,6 +167,7 @@ class _End:
         self.report, self.heard_at, self.answer, self._asking, self._said = None, None, None, None, -1.0
         self.sent, self._next, self._moved = 0, None, 0.0
         self.wire = ""                              # what is wrong with the wire itself, in words, where that is known (wires.py)
+        self.mark = None                            # of the arm/ its program was made from. None: not heard yet
         self._number = random.randrange(2**32)      # of the last question. A board does what has another number than its last one: counted from its reports, which come late, two
         #                                             questions close together would have the same, and the second, a stop perhaps, would not be done
 
@@ -164,12 +179,13 @@ class _End:
         for packed in whole:
             got = read(packed)
             if got is None:
+                self.mark = _mark_in(packed) or self.mark
                 self.link.spoilt += 1
             else:
                 yield got
 
     def takes(self, report):
-        self.report, self.heard_at = report, self.link.now
+        self.report, self.heard_at, self.mark = report, self.link.now, report["mark"]
         if self._asking and self._asking[0] == report["asked"]:
             self.answer, self._asking = self.link.says["asked"][report["answer"]], None
 
@@ -271,7 +287,7 @@ class Link:
         self.answer, self._todo, self._at = None, [], None
         self.running, self.refused, self.touched, self.path, self.number, self.first = False, None, None, None, None, 0
         self._new, self._new_said, self._sent, self._here, self._went_on = None, None, 0, 0, 0.0         # a new program, for which board; how it stands, as the board said; bytes sent, there, and since when
-        self._new_answer = None                                         # to the question whether it may come. Other questions may be asked meanwhile
+        self._new_answer, self._cut, self._tried_at = None, False, 0.0  # to the question whether it may come: other questions may be asked meanwhile; nothing more of it is to be sent; when its trial began
 
     # ---- how things stand
     report = property(lambda self: self.leader.report)
@@ -284,6 +300,11 @@ class Link:
     def gone(self):
         """The control board has said nothing for a while: it does not run, or the wire is broken. What it said last is worth nothing then."""
         return self.report is not None and self.now - self.leader.heard_at > GONE
+
+    @property
+    def other_arm(self):
+        """The control board's programs, or one of the two, were made from another arm/ than this computer's. It does nothing for this computer then but stop."""
+        return any(end.mark not in (None, self.mark) for end in (self.leader, self.watch) if end)
 
     @property
     def sides(self):
@@ -359,6 +380,8 @@ class Link:
     @property
     def why(self):
         """Why the arm stopped, or does not go on, in words. "" when all is well."""
+        if self.other_arm:
+            return self.text["new_program"]["other arm"]
         if self.gone:
             return self.leader.wire or "the control board does not answer any more"
         if self.watch and (self.watch.report is None and self.watch.wire or self.watch.report is not None and self.now - self.watch.heard_at > GONE):
@@ -401,6 +424,9 @@ class Link:
                     self.touched = np.array(got["touched"]) / PULSES * 360
             elif name == "program":
                 if self._new and got["board"] == self._new[0] and self._new_answer == "done":     # what it says of the last one, before it has heard of this one, does not count
+                    tried = self.says["program"].index("tried")
+                    if got["state"] == tried and (self._new_said is None or self._new_said["state"] != tried):
+                        self._tried_at = self.now
                     self._new_said = got
             elif name == "felt":
                 self.felt = got
@@ -447,9 +473,28 @@ class Link:
 
     def renew(self, board, program):
         b = next(k for k, about in enumerate(self.text["board"]) if about["name"] == board)
-        self._new, self._new_said, self._sent, self._here, self._went_on = (b, program), None, 0, 0, self.now
+        self._new, self._new_said, self._sent, self._here, self._went_on, self._cut = (b, program), None, 0, 0, self.now, False
         self._ask("program", [b, len(program.bytes), program.check - (program.check >> 31 << 32), program.kind])
         self._new_answer = None
+
+    def renew_no_more(self):
+        """Nothing more is sent. A board that does not have all of its new program yet goes on with its old one. One that tries it already ends that by itself: it keeps it, or has the old one back."""
+        self._cut = True
+
+    @property
+    def renews(self):
+        """Whether a board is getting its new program or tries it. Until that has ended nothing switches the arm on."""
+        return self.renewing in ("begins", "comes", "whole", "tried")
+
+    @property
+    def renew_left(self):
+        """Seconds until a board that tries its new program is told to keep it. None: it does not."""
+        return max(0.0, self.text["program"]["good_after"] / 1000 - (self.now - self._tried_at)) if self.renewing == "tried" else None
+
+    @property
+    def renew_part(self):
+        """How much of it is there, %."""
+        return 100 * self._new_said["there"] // max(self._new_said["size"], 1) if self._new_said else 0
 
     @property
     def renewing(self):
@@ -460,12 +505,11 @@ class Link:
 
     @property
     def renew_words(self):
-        said = self._new_said or {"size": 1, "there": 0}
-        return self.text["new_program"][self.renewing].format(board=self.text["board"][self._new[0]]["name"] if self._new else "", part=100 * said["there"] // max(said["size"], 1))
+        return self.text["new_program"][self.renewing].format(board=self.text["board"][self._new[0]]["name"] if self._new else "", part=self.renew_part)
 
     def _renews(self):
         """What the control board does not have yet of the new program."""
-        if self.renewing not in ("begins", "comes"):
+        if self._cut or self.renewing not in ("begins", "comes"):
             return
         here, (b, program), most = self._new_said["here"], self._new, next(count for field, _, count in _messages()[1]["piece"][1] if field == "bytes")
         if here != self._here:

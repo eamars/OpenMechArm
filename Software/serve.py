@@ -28,6 +28,8 @@ if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
     os.environ.setdefault("MUJOCO_GL", "egl")                   # the arm's pictures without a screen: MuJoCo reads this as it is loaded
 
 import by_hand  # noqa: E402
+import new_program  # noqa: E402
+from link import own_mark  # noqa: E402
 from steps import Stuck  # noqa: E402
 
 GUIDE, PAGE = Path(__file__).with_name("guide.md"), Path(__file__).with_name("page.html")
@@ -35,6 +37,7 @@ PORT, HERE = 8765, "127.0.0.1"
 V1 = "/api/v1"
 ARM, LOG, INDEX, SCHEMA, ITS_GUIDE = f"{V1}/arm", f"{V1}/log", V1, f"{V1}/schema", f"{V1}/guide"
 PICTURE, SIMULATED = f"{V1}/arm/picture", f"{V1}/simulated-arm"
+BY_USB = {f"{V1}/programs/{name}": name for name in new_program.BY_USB}
 LONGEST, MOST = 30, 4096                # s a read may wait; bytes of a body
 KEPT = 200                              # entries of the log
 ACTIONS = {f"{ARM}/{what.replace(' ', '-')}": what for what in by_hand.WHAT}
@@ -56,6 +59,7 @@ READS = {                               # path: what it is, what may be asked be
         "view": {"type": "string", "choices": ["side", "above"], "about": "from its side, wherever its base is turned to, or from above, with the bench. Without it, from its side"},
         "joint": {"type": "string", "choices": by_hand.NAMES, "about": "which one would turn"},
         "by": {"type": "number", "unit": "degrees", "min": -180, "max": 180, "about": "how far, + or -"}}, None),
+    **{path: (f"the control board's own new program, {name}, as a file to save: it goes in by USB, as Firmware/README.md says", {}, None) for path, name in BY_USB.items()},
     SIMULATED: ("only where the arm is a simulated one: the situations it can be put into, to try things. POST {\"situation\": ...} puts it there", {},
                 {"now": "the one it was put into last", "being_made": "the one it is being put into. Empty: none", "situations": "each by name, with what it is"}),
 }
@@ -110,18 +114,18 @@ def described(path):
 
 class Server:
     """turn() lets time go on for the arm and its link, by a few milliseconds each time; run() calls it for ever. pause = s between two. refuses(what, how) = why the world the arm is in
-    does not let that happen, or "": a simulated zero pin that does not go in. tools = those on the bench. With `situations` the arm is a simulated one that can be put into each of them."""
+    does not let that happen, or "": a simulated zero pin that does not go in. tools = those on the bench; programs = those for our boards that lie on this computer (new_program.here()). With `situations` the arm is a simulated one that can be put into each of them."""
 
-    def __init__(self, link, turn, simulated, port=PORT, pause=0.003, refuses=lambda what, how: "", tools=None):
+    def __init__(self, link, turn, simulated, port=PORT, pause=0.003, refuses=lambda what, how: "", tools=None, programs=None):
         self.simulated, self.pause = simulated, pause
         self.lock, self.log, self.count, self.ends = threading.RLock(), [], 0, False
         self.situations, self.situation, self._wanted, self._painter = {}, "", None, None
-        self.takes(link, turn, refuses, tools)
+        self.takes(link, turn, refuses, tools, programs)
         self.http = Http((HERE, port), Request)
         self.http.arm, self.port = self, self.http.server_address[1]
 
-    def takes(self, link, turn, refuses=lambda what, how: "", tools=None):
-        self.hand, self.turn, self.refuses, self._asked, self._was, self._look_at = by_hand.ByHand(link, tools), turn, refuses, None, link.state, ""
+    def takes(self, link, turn, refuses=lambda what, how: "", tools=None, programs=None):
+        self.hand, self.turn, self.refuses, self._asked, self._was, self._look_at = by_hand.ByHand(link, tools, programs), turn, refuses, None, link.state, ""
 
     def run(self):
         threading.Thread(target=self.http.serve_forever, daemon=True).start()
@@ -262,7 +266,7 @@ class Request(BaseHTTPRequestHandler):
             self.close_connection = True
             if self.unread and self.headers.get("Content-Length", "").isdigit():
                 self.rfile.read(min(int(self.headers["Content-Length"]), MOST))         # a line that is closed with something unread on it takes the answer with it
-        kind, body = "image/jpeg", said
+        kind, body = "application/octet-stream" if urlsplit(self.path).path in BY_USB else "image/jpeg", said
         if not isinstance(said, bytes):
             text = said if isinstance(said, str) else json.dumps(said, ensure_ascii=False)
             kind = ("application/json" if not isinstance(said, str) else "text/html" if text.startswith("<!doctype html>") else "text/plain") + "; charset=utf-8"
@@ -271,6 +275,8 @@ class Request(BaseHTTPRequestHandler):
         self.send_header("Content-Type", kind)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        if kind == "application/octet-stream":
+            self.send_header("Content-Disposition", f'attachment; filename="{BY_USB[urlsplit(self.path).path]}"')
         self.end_headers()
         if self.command != "HEAD":
             self.wfile.write(body)
@@ -302,6 +308,11 @@ class Request(BaseHTTPRequestHandler):
             return arm.entries(**asks)
         if path == PICTURE:
             return arm.picture(**asks)
+        if path in BY_USB:
+            file = new_program.HERE / BY_USB[path]
+            if not file.exists():
+                raise No(404, "not_built", f"{file.name} does not lie on this computer yet: python Firmware/build.py chip makes it, and Software/README.md says how it gets here")
+            return file.read_bytes()
         if path == SIMULATED:
             if not arm.situations:
                 raise No(404, "not_simulated", "this arm cannot be put anywhere but by moving it")
@@ -366,8 +377,8 @@ def simulated(port, pause=0.0005, paced=False):
                 return ""
             rest = to_the_pin(arm, how["joint"])
             return rest and f"the simulated pin does not go in yet: {how['joint']} really has {abs(rest):.{0 if abs(rest) > 5 else 1 if abs(rest) > 0.5 else 2}f}° to go, {server.hand.way(how['joint'], rest)}"
-        return board.link, turn, refuses, there.names
-    link, turn, refuses, tools = made("at rest")
+        return board.link, turn, refuses, there.names, getattr(there, "programs", None)
+    link, turn, refuses, tools, _ = made("at rest")
     server = Server(link, turn, True, port, pause, refuses, tools)
     server.situations, server.situation = {name: (its.about, lambda name=name: made(name)) for name, its in SITUATIONS.items()}, "at rest"
     return server
@@ -389,7 +400,7 @@ def real(port, wires, kept, pause=0.001, clock=time.monotonic):
         link.heard_watch(watch.heard())
         link.leader.wire, link.watch.wire = leader.trouble, watch.trouble
         link.tick(clock())
-    return Server(link, turn, False, port, pause, tools=PRINTING)
+    return Server(link, turn, False, port, pause, tools=PRINTING, programs=new_program.here(own_mark()))
 
 
 def main():

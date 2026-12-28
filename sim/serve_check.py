@@ -8,13 +8,17 @@ examples and the words it uses are held against what the arm really takes and sa
 
 from __future__ import annotations
 
+import binascii
 import json
 import re
 import socket
+import struct
 import sys
+import tempfile
 import threading
 import time
 from http.client import HTTPConnection
+from pathlib import Path
 
 import numpy as np
 
@@ -28,6 +32,7 @@ import traced
 from workers import side_by_side
 
 import by_hand  # noqa: E402  (control_board knows where they are)
+import link as links  # noqa: E402
 import serve  # noqa: E402
 
 ARM = serve.ARM
@@ -56,7 +61,7 @@ class Client:
         reply = line.getresponse()
         got, kind = reply.read(), reply.getheader("Content-Type")
         line.close()
-        return reply.status, got if kind.startswith("image/") else json.loads(got) if kind.startswith("application/json") else got.decode("utf-8")
+        return reply.status, json.loads(got) if kind.startswith("application/json") else got.decode("utf-8") if kind.startswith("text/") else got
 
     def arm(self, wait=0):
         return self.sends("GET", f"{ARM}?wait={wait}")[1]
@@ -77,8 +82,8 @@ class Client:
         self.runs.join(20)
 
 
-def serves(arm, board):
-    return Client(serve.Server(board.link, lambda: arm.clock.run(0.005), True, 0, 0.0005))
+def serves(arm, board, **more):
+    return Client(serve.Server(board.link, lambda: arm.clock.run(0.005), True, 0, 0.0005, **more))
 
 
 # ---- what is found at the address
@@ -91,7 +96,7 @@ def every_door_leads_in():
         "the bare address names the guide, the index and the schema, and says that the arm is a simulated one")
     lost = [sends("GET", "/api"), sends("GET", "/api/v1/move"), sends("POST", "/api/v1/stop", {})]
     say(all(s == 404 and serve.INDEX in e["error"]["message"] for s, e in lost), f"a guessed path is answered with the way in: {lost[1][1]['error']['message']}")
-    say(list(index["paths"]) == list(schema) and all(sends("GET", p)[0] == (409 if p == serve.PICTURE else 200) for p in index["paths"]) and all(sends("GET", f"{serve.SCHEMA}?path={p}")[1] == {p: schema[p]} for p in schema),
+    say(list(index["paths"]) == list(schema) and all(sends("GET", p)[0] in ((409,) if p == serve.PICTURE else (200, 404) if p in serve.BY_USB else (200,)) for p in index["paths"]) and all(sends("GET", f"{serve.SCHEMA}?path={p}")[1] == {p: schema[p]} for p in schema),
         f"each of the {len(schema)} paths of the index can be read, and has its part of the schema; the picture once the arm knows how it stands")
     state = client.arm()
     say(list(state) == list(schema[ARM]["reply"]) and set(state["can_now"]) | set(state["not_now"]) == set(serve.ACTIONS), "the arm's state has the fields that the schema describes, in its order, and says of each action whether it may be now")
@@ -301,7 +306,169 @@ def sets_the_lock_switch():
         f"set, and only on a person's word, it counts once a tool was taken: {last['done']}{'; ' + went if went else ''}")
 
 
-CHECKS = [every_door_leads_in, nothing_wrong_is_taken, it_is_stopped, the_page, to_the_zero_pin, out_of_a_holder, takes_a_tool, sets_the_lock_switch]
+# ---- new programs for our own boards
+def runs(client):
+    return {name: b["runs"] for name, b in client.arm()["boards"].items() if b["runs"]}
+
+
+def each_runs(there):
+    """Whether every board has a program that runs, and nothing is on trial any more."""
+    return all(b.runs and b.trial is None for b in there.board.own.all)
+
+
+def switched_on(client):
+    """As soon as it is offered. How long the arm's own time that took, or why it was not."""
+    link = client.server.hand.link
+    began = link.now
+    while not offered_by(state := client.arm(1), "switch-on"):
+        if link.now - began > 40.0:
+            return state["not_now"][f"{ARM}/switch-on"]
+    waited = link.now - began
+    return client.asks("switch-on") or waited
+
+
+def gives_the_boards_their_programs():
+    """Boards that speak the same as the control board, whatever program each runs: the arm works with any mix of them."""
+    there = situations.with_newer_programs(T_board_at_J2={"hangs": 3.0})
+    client = serves(there.arm, there.board, tools=there.names, programs=there.programs)
+    before = client.arm()
+    seen = set(before["boards"]["tool"])
+    went = client.asks("renew-boards")
+    after, stays = runs(client), client.arm()["boards"]["T board at J2"]
+    on = switched_on(client)
+    say(set(runs_of(before)) == {"another"} and offered_by(before, "renew-boards") and offered_by(before, "switch-on") and "T board at J2 runs its old program" in went and "three have their new ones" in went
+        and after == {name: "another" if name == "T board at J2" else "its own" for name in after} and len(after) == 4 and stays["gets"] == "failed" and each_runs(there) and isinstance(on, float) and on < 1.0,
+        f"four boards run other programs than the computer has, and the one for J2 is no good: {went}. The arm is switched on with that mix, as all four speak the same")
+    page = serve.PAGE.read_text(encoding="utf-8")
+    read = {k for k in re.findall(r"\bb\.([a-z_]+)", page) if k in seen}
+    say(read == seen and all(k in by_hand.STATE["boards"] for k in seen), f"what the state says of a board, {', '.join(sorted(seen))}, is described there, and the page shows all of it")
+    refused = client.asks("renew-boards")
+    client.asks("stop")
+    well = there.board.own["T board at J2"]
+    well.sent.clear()
+    its, good = there.programs[well.kind], well.new()           # sent once more, it is a good one
+    good.bytes, good.which = its.bytes, its.which
+    well.sent[its.bytes] = good
+    alone = client.asks("renew-boards"), client.arm()["done"], runs(client)
+    none = client.asks("renew-boards")
+    client.ends()
+    say("switched on" in refused or "brakes" in refused, f"with the arm on it is refused: {refused}")
+    say(not alone[0] and "the T board at J2 runs its new program" in alone[1] and set(alone[2].values()) == {"its own"} and "every board" in none, f"asked once more, only the one that was left gets its own: {alone[1]}. Then: {none}")
+
+
+def runs_of(state):
+    return [b["runs"] for b in state["boards"].values() if b["runs"]]
+
+
+def boards_that_speak_otherwise():
+    """What the boards say to each other has changed: a mix is never switched on, from the first to the last of them."""
+    there = situations.with_other_boards(T_board_at_J3={"hangs": 1.0})
+    client = serves(there.arm, there.board, tools=there.names, programs=there.programs)
+    before = client.arm()
+    no, weak = client.asks("switch-on"), client.asks("switch-on-weak", tool_is_off=True)
+    say(runs_of(before) == ["other text"] * 4 and not offered_by(before, "switch-on") and not offered_by(before, "switch-on-weak") and "do" in no and no == weak and all(name in no for name in ("J1", "J2", "J3", "forearm")) and standing(there.arm),
+        f"four boards were made from another arm/buses.toml than the control board: {no}")
+    went = client.asks("renew-boards")
+    mix, no = client.arm(), client.asks("switch-on")
+    left = [name for name, b in mix["boards"].items() if b["runs"] == "other text"]
+    say("T board at J3" in went and left == ["T board at J3"] and runs_of(mix).count("its own") == 3 and not offered_by(mix, "switch-on") and "J3" in no and "J1" not in no and each_runs(there),
+        f"three have their own then and one has not: not switched on either. {no}")
+    one = there.board.own["T board at J3"]
+    one.program = one.new()                                     # and one that speaks as the control board does, though it is not the computer's: known by what it says of itself, not by its sum
+    there.arm.power(0.0)
+    there.arm.clock.run(1.0)
+    there.arm.power(48.0)
+    there.arm.clock.run(2.0)
+    client.asks("set-up")
+    other, on = client.arm(), switched_on(client)
+    client.ends()
+    say(other["boards"]["T board at J3"]["runs"] == "another" and isinstance(on, float), f"once that one speaks the same, with a program that is still not the computer's, the arm is switched on{'' if isinstance(on, float) else ': not: ' + on}")
+
+
+def stopped_while_a_program_comes():
+    """Stop is the arm's stop there too. Whenever it comes, each board has a program that runs, and nothing switches the arm on before the board that was at it has ended."""
+    for what, moment, goes, then in (("a third of it is there", lambda link: link.renewing == "comes" and link.renew_part >= 33, False, ["old"]),
+                                     ("the last of it goes", lambda link: link.renewing == "comes" and link.renew_part >= 98, False, ["old", "new"]),
+                                     ("the board has just begun to try it", lambda link: link.renewing == "tried", False, ["new"]),
+                                     ("the board has tried it for 8 s", lambda link: link.renew_left is not None and link.renew_left < 2.0, False, ["new"]),
+                                     ("a third of it is there, and the power goes 1 s later", lambda link: link.renewing == "comes" and link.renew_part >= 33, True, ["old"])):
+        there = situations.with_newer_programs()
+        link, was = there.board.link, [b.program for b in there.board.own.all]
+        client = serves(there.arm, there.board, tools=there.names, programs=there.programs)
+        client.stands = lambda: moment(link)
+        client.sends("POST", f"{ARM}/renew-boards", {})
+        while not moment(link):
+            time.sleep(0.01)
+        during = client.sends("POST", f"{ARM}/switch-on", {})
+        stops = client.sends("POST", f"{ARM}/stop", {})
+        client.stands = lambda: False
+        ended = client.ended()
+        at_once = client.asks("switch-on")
+        if goes:
+            client.stands = lambda: True
+            time.sleep(0.05)
+            there.arm.clock.run(1.0)
+            there.arm.power(0.0)
+            there.arm.clock.run(1.0)
+            there.arm.power(48.0)
+            there.arm.clock.run(3.0)
+            client.stands = lambda: False
+            client.asks("set-up")
+        on = switched_on(client)
+        has = ["old" if b.program is old else "new" if b.program.which == there.programs[b.kind].which else "neither" for b, old in zip(there.board.own.all, was)]
+        client.ends()
+        say(during[0] == 409 and stops[0] == 200 and not ended["went_wrong"] and at_once and has[0] in then and has[1:] == ["old"] * 3 and each_runs(there) and isinstance(on, float) and there.board.state == "on",
+            f"stopped when {what}: J1's board runs its {has[0]} one, the others got nothing, and the arm is switched on {f'{on:.0f} s later' if isinstance(on, float) else 'never: ' + on}")
+
+
+def an_older_control_board():
+    """It speaks otherwise than this computer, so nothing is asked of it but the stop. Its own programs go in by USB, and are handed out here."""
+    there = situations.with_an_older_control_board()
+    client = serves(there.arm, there.board, tools=there.names, programs=there.programs)
+    state = client.arm()
+    no = client.asks("switch-on"), client.asks("renew-boards"), client.asks("set-up")
+    files, was = {name: name.encode() * 500 for name in serve.BY_USB.values()}, serve.new_program.HERE
+    lost = [client.sends("GET", path) for path in serve.BY_USB]
+    with tempfile.TemporaryDirectory() as folder:
+        serve.new_program.HERE = Path(folder)
+        missing = [client.sends("GET", path) for path in serve.BY_USB]
+        for name, data in files.items():
+            (Path(folder) / name).write_bytes(data)
+        got = {name: client.sends("GET", path) for path, name in serve.BY_USB.items()}
+        serve.new_program.HERE = was
+    stop = client.asks("stop")
+    client.ends()
+    say(state["control_board"] == "other" and state["can_now"] == [f"{ARM}/stop"] and len(set(no)) == 1 and "USB" in no[0] and not stop, f"a control board that was made from another arm/buses.toml: {no[0]}")
+    say(all(s == 404 and e["error"]["code"] == "not_built" for s, e in missing) and got == {name: (200, data) for name, data in files.items()} and all(s in (200, 404) for s, _ in lost),
+        f"its two files, {' and '.join(files)}, are handed out where a person reads the page; not made yet: {missing[0][1]['error']['message']}")
+
+
+def said_otherwise(data):
+    """The board's and the watch's reports as another program would lay them out: another mark at the front, and four bytes more."""
+    out = b""
+    for packed in data.split(b"\0")[:-1]:
+        plain = links.unpack(packed)
+        if plain and links.read(packed) and links.read(packed)[0] in ("report", "watch"):
+            plain = bytes([plain[0], plain[1] ^ 1]) + plain[2:-2] + bytes(4)
+            packed = links.pack(plain + struct.pack("<H", binascii.crc_hqx(plain, 0xFFFF)))[:-1]
+        out += packed + b"\0"
+    return out
+
+
+def a_control_board_nobody_can_read():
+    there = situations.bench()
+    there.board.spoils = said_otherwise
+    there.arm.power(48.0)
+    there.arm.clock.run(2.0)
+    client = serves(there.arm, there.board, tools=there.names)
+    state, no = client.arm(), client.asks("switch-on")
+    client.ends()
+    say(there.board.link.report is None and state["control_board"] == "other" and state["can_now"] == [f"{ARM}/stop"] and "USB" in no and state["why"] == no,
+        f"one whose reports are laid out otherwise, so that not one of them can be read: the same is said of it: {state['why'][:90]} ...")
+
+
+CHECKS = [every_door_leads_in, nothing_wrong_is_taken, it_is_stopped, the_page, to_the_zero_pin, out_of_a_holder, takes_a_tool, sets_the_lock_switch, gives_the_boards_their_programs, boards_that_speak_otherwise,
+          stopped_while_a_program_comes, an_older_control_board, a_control_board_nobody_can_read]
 
 
 def found(k):

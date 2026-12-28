@@ -39,6 +39,7 @@ import bus_arm  # noqa: F401  (it knows the way to arm/)
 import bought
 import buses
 from can_bus import Frame, Line
+from new_program import NewProgram
 from supply import BACK, COPPER, FORTH
 
 REPO = Path(__file__).resolve().parents[1]
@@ -112,6 +113,7 @@ class Program:
         self.runs, self.hangs, self.restarts, self.deaf, self.silent, self.whole = runs, hangs, restarts, deaf, silent, True
         Program.made += 1
         self.bytes = np.random.default_rng(Program.made).bytes(size)        # no two alike, and the same in every run
+        self.which = Program.made                                           # as a board says it (Firmware/build.py works it out from what a real one is made from)
 
 
 def framed(frame):
@@ -273,6 +275,8 @@ class OwnBoard:
             return bool(self.trial) and not self.keeping
         elif what == 6:
             self._keeps()
+        elif what == 8:
+            return (self.trial or self.program).which
         elif what == 7:                                         # the chip starts only what is whole, and else the old one again
             new = next((program for program in self.sent.values() if self.other.startswith(program.bytes)), None)
             self.own.arm.clock.after(ANSWERS, lambda: self.port.on and self._starts_anew(new))
@@ -486,6 +490,16 @@ class OwnBoards:
             board.port.on = False
             self._tool_boards[kind] = board
         return self._tool_boards[kind]
+
+    def new_programs(self, mark, **wrong):
+        """One file for each kind of board on the arm, as they lie on the computer, by the kind. wrong: what is wrong with one as it runs on a board, by the board's name with _ for each space."""
+        files = {}
+        for b in self.all:
+            program = b.new(**wrong.get(b.name.replace(" ", "_"), {}))
+            its = files.setdefault(b.kind, NewProgram(b.kind, mark, program.bytes, program.which))
+            program.bytes, program.which = its.bytes, its.which     # the boards of one kind get the same file, and each has a memory of its own here
+            b.sent[its.bytes] = program
+        return files
 
     def __getitem__(self, name):
         return next(b for b in self.all if b.name == name)

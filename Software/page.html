@@ -26,6 +26,7 @@ h2{font-size:13px;font-weight:600;color:#5b636c}
 h1{display:flex;align-items:center;gap:11px;font-size:25px;line-height:1.3;font-weight:600} h1 i{flex:none;width:15px;height:15px;border-radius:50%;background:#e09b1a} h1 i.well{background:#2f8f4e}
 .why{margin:5px 0 16px;color:#3d454d} .why.bad{border-left:3px solid #e09b1a;padding-left:10px;color:#1d2126}
 .next{border:1px solid #c5ccd3;border-radius:10px;padding:14px 16px;margin-bottom:18px} .next p+*,.next ol+*{margin-top:10px} .next ol{padding-left:20px} .next li{padding:2px 0} .next .now{font-weight:600} .next .was{color:#7b848d}
+.next li em{float:right;font-style:normal;font-weight:400;color:#5b636c} .next li.was em{color:#2f8f4e} .next li.bad em{color:#9a5b00} .next .line{margin-top:16px;color:#3d454d} .next a{color:#1f5fae}
 .go{width:100%;height:46px;border:0;border-radius:8px;background:#1f5fae;color:#fff;font-weight:600;font-size:16px} .go:hover{background:#184e91} .two{display:flex;gap:10px} .two .go{flex:2} .tools{flex-wrap:wrap} .tools .plain{flex:1 1 45%} .tools+p{margin-top:10px} .next .less{height:34px;margin-top:10px;font-size:14px}
 .plain{flex:1;width:100%;height:46px;border:1px solid #aab3bc;border-radius:8px;background:#fff;font-size:16px} .plain:hover{background:#f3f6f9}
 .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px} .by{display:flex;gap:5px} .by button{padding:3px 11px;border-radius:6px;border:1px solid #c5ccd3;background:#fff} .by .on{background:#1d2126;color:#fff;border-color:#1d2126}
@@ -60,8 +61,9 @@ h1{display:flex;align-items:center;gap:11px;font-size:25px;line-height:1.3;font-
 const UNTRIED = "The arm cannot check these moves for you. Look before each one.";
 const HALF = `<button class="go" data-do="switch-on-weak" data-bare="1">No tool is on: switch on at half strength</button>`;
 const SURE = `<p>Was the lock switch, under the lock ring, set by its gauge, and is its screw tight?</p><div class="two"><button class="go" data-do="lock-switch-set" data-gauge="1">Yes, both</button><button class="plain" data-ask="">No</button></div>`;
+const FILES = ["control.uf2", "control-watch.uf2"];
 const API = "/api/v1", WHO = "this page", NEAR = 10, ROUND = {counterclockwise: "↺", clockwise: "↻"}, $ = id => document.getElementById(id);
-const DOING = {"lead out": "Leading the arm out", "switch on": "Switching on", "switch on weak": "Switching on", "set up": "Setting up", "take zero": "Taking the zero", "ask for pin": "Asking for the pin", "put tool back": "Putting the tool back", "stop": "Stopping"};
+const DOING = {"lead out": "Leading the arm out", "switch on": "Switching on", "switch on weak": "Switching on", "set up": "Setting up", "take zero": "Taking the zero", "ask for pin": "Asking for the pin", "put tool back": "Putting the tool back", "renew boards": "The boards get their new programs", "stop": "Stopping"};
 let arm = null, log = [], lost = "", refused = "", step = 5, over = null, last = "", rows = {}, card = "", turns = "", sent = false, asking = false, choosing = false, again = "", offered = [1, 5];
 
 // ---- words
@@ -69,6 +71,8 @@ const big = text => text ? text[0].toUpperCase() + text.slice(1) : "";
 const partOf = name => arm?.joints[name]?.part ?? name;
 const plain = text => big(text.replace(/(^|[ (])-(?=\d)/g, "$1−").replace("the watch has shut the gates: ", "").replace(/T board at (J\d)/g, (_, j) => `board at the ${partOf(j)}`).replace(/\bJ(\d)\b/g, name => `the ${partOf(name)}`));
 const degrees = (a, places = 0) => a.toFixed(places).replace("-", "−").replace(/^−(?=[0.]+$)/, "") + "°";
+const COUNT = ["No board", "One board", "Two boards", "Three boards", "Four boards", "Five boards"];
+const lasts = n => n < 3 ? `${15 * n} seconds` : "one minute";
 const listed = names => names.length < 2 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names.at(-1);
 const may = what => arm.can_now.includes(`${API}/arm/${what}`);
 const esc = text => text.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
@@ -104,6 +108,17 @@ function situation() {
   if (lost) return {title: "No word from the arm’s program", why: "Nothing on this page can be trusted now. The red button at the arm stops it.", card: ""};
   const off = ["asleep", "ready", "stopped"].includes(arm.arm), what = arm.doing ? arm.asked_for.what : "", holder = arm.holder;
   const doubts = Object.entries(arm.joints).filter(([, j]) => j.doubt && j.doubt !== "not known"), asked = arm.asked_to_stop;
+  const boards = Object.entries(arm.boards), theirs = boards.filter(([, b]) => b.has_new), strange = boards.filter(([, b]) => b.runs === "other text");
+  const others = `${COUNT[theirs.length]} ${theirs.length === 1 ? "runs another program" : "run other programs"} than this computer has.`, them = theirs.length === 1 ? "it the new one" : "them the new ones";
+  if (what === "renew boards") return {well: true, title: DOING[what], why: "The arm stays on its brakes until all of them are done.", card: `<ol>${boards.filter(([, b]) => b.gets).map(([name, b]) =>
+    `<li class="${b.gets === "has it" ? "was" : b.gets === "failed" ? "bad" : b.gets === "waits" ? "" : "now"}">${plain(name)}<em>${b.gets === "waits" ? "" : b.gets === "failed" ? "has its old one" : b.gets === "tries it" && b.left ? `tries it, ${b.left} s to go` : b.gets}</em></li>`).join("")}</ol>`};
+  if (arm.control_board === "other") return {title: "The control board needs its new programs", why: "This computer and the control board do not speak the same. Its two programs go in by USB, and the other boards get theirs after that.", note: "Not before the control board has its new programs.", card: `<ol>
+    <li class="now">Save the two files<em>${FILES.map(f => `<a href="${API}/programs/${f}" target="_blank">${f}</a>`).join(" &nbsp; ")}</em></li><li>Switch the arm’s power off</li><li>Hold BOOT on the module marked “control”, plug its USB into the computer you read this on, let go</li>
+    <li>Copy ${FILES[0]} onto the drive that appears</li><li>The same with “watch” and ${FILES[1]}</li></ol>`};
+  const last = boards.find(([, b]) => b.gets === "comes" || b.gets === "tries it");
+  if (off && last) return {title: "On its brakes", why: `Someone asked for the stop. The ${plain(last[0]).toLowerCase()} ${last[1].gets === "comes" ? "keeps its old program" : "ends the trial of its new program first, 17 seconds at most"}.`, note: "Not while the arm is on its brakes.", card: ""};
+  if (off && strange.length) return {title: "On its brakes", why: `${strange.length === 1 ? `The ${plain(strange[0][0]).toLowerCase()} does` : `${COUNT[strange.length]} do`} not speak as the control board does. The arm is not switched on before that is put right.`, note: "Not while the arm is on its brakes.",
+    card: theirs.length ? `<button class="go" data-do="renew-boards">Give ${theirs.length === 1 ? "it its new program" : "them their new programs"}: ${lasts(theirs.length)}</button>` : `<p>This computer has no program for ${strange.length === 1 ? "it" : "them"}: <b>python Firmware/build.py chip</b> makes it.</p>`};
   asking = asking && off;
   choosing = choosing && off;
   if (what && what !== "move") return {well: true, title: DOING[what] ?? `Taking the ${arm.asked_for.tool}`, why: `${plain(arm.doing)}.`, card: ""};
@@ -118,11 +133,15 @@ function situation() {
     card: "<p>One of the boards on the arm, or its wire, does not answer. No job runs until it does.</p>" + (off ? HALF : `<button class="go" data-do="stop">Brakes on</button>`)};
   if (off && arm.done && arm.asked_for.what === "take zero") return {title: `The ${partOf(arm.asked_for.joint)} has its zero`, why: "It keeps it with the power off.", note: "Not while the arm is on its brakes.",
     card: `<p><b>Take the zero pin out</b> before the arm is switched on.</p><button class="go" data-do="switch-on">The pin is out: switch on</button>`};
+  const given = off && arm.asked_for.what === "renew boards" && (arm.done || arm.went_wrong), have = boards.filter(([, b]) => b.gets === "has it").length;
+  const offer = theirs.length ? `<p class="line">${others}</p><button class="plain" data-do="renew-boards">Give ${them}: ${lasts(theirs.length)}</button>` : "";
+  if (given && arm.went_wrong && theirs.length) return {title: "Ready, on its brakes", why: "", note: "Not while the arm is on its brakes.",
+    card: `<button class="go" data-do="renew-boards">Send ${theirs.length === 1 ? "it" : "them"} once more</button><p class="line">${theirs.length === 1 ? "It works as before with its old one." : "They work as before with their old ones."}</p><button class="plain" data-do="switch-on">Switch on</button>`};
   const wrong = arm.lock_switch === "out of place", set = arm.done && arm.asked_for.what === "lock switch set";
   if (off) return {well: !wrong && (arm.arm === "ready" || asked), title: arm.arm === "ready" ? "Ready, on its brakes" : "Stopped, on its brakes", note: "Not while the arm is on its brakes.",
-    why: set ? "The lock switch is set. That counts once the arm has taken a tool." : wrong ? `${plain(arm.look_at)}.` : asked ? "Someone asked for the stop." : plain(arm.why) || "The arm stands where it says.",
+    why: set ? "The lock switch is set. That counts once the arm has taken a tool." : wrong ? `${plain(arm.look_at)}.` : given && have ? `${COUNT[have]} ${have === 1 ? "has its new program" : "have their new programs"}.` : asked ? "Someone asked for the stop." : plain(arm.why) || "The arm stands where it says.",
     card: asking ? SURE : choosing ? whose() : wrong ? `<div class="two"><button class="go" data-ask="1">I have set the lock switch</button><button class="plain" data-do="switch-on">Switch on</button></div>`
-      : set ? `<button class="go" data-do="switch-on">Switch on, to take a tool</button>` : `<button class="go" data-do="switch-on">Switch on</button><div class="two"><button class="plain less" data-ask="1">I have set the lock switch</button><button class="plain less" data-choose="1">A joint was off, or was hit</button></div>`};
+      : set ? `<button class="go" data-do="switch-on">Switch on, to take a tool</button>` : `<button class="go" data-do="switch-on">Switch on</button><div class="two"><button class="plain less" data-ask="1">I have set the lock switch</button><button class="plain less" data-choose="1">A joint was off, or was hit</button></div>${offer}`};
   return {well: !wrong, on: true, steps: arm.untried ? [1, 5] : [1, 5, 20], title: "On", why: wrong ? `${plain(arm.look_at)}.` : arm.untried ? "The drives hold the arm. It stands so close to something that its moves cannot be tried first." : "The drives hold the arm where it is.", note: arm.untried ? UNTRIED : "Each move is tried first, and refused if the arm would touch something.",
     card: wrong && !arm.tool_on ? `<p>The lock switch can be set once the arm is on its brakes.</p><button class="go" data-do="stop">Brakes on</button>` : "<p><b>Nobody within 1.2 m</b> while it moves.</p>" + (may("put-tool-back") ? `<button class="plain" data-do="put-tool-back">Put the tool back</button>`
       : may("take-tool") ? `<div class="two tools">${arm.tools.map(t => `<button class="plain" data-do="take-tool" data-tool="${t}">Take the ${t}</button>`).join("")}</div>${arm.lock_switch === "not read yet" ? "<p>The first tool shows whether the lock switch stands right.</p>" : ""}` : "")};

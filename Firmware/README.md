@@ -75,8 +75,14 @@ Sources: Waveshare's page of the [RP2350-Zero](https://www.waveshare.com/wiki/RP
 
 `python Firmware/build.py chip` writes a second file for each board that hangs on the boards' CAN line: `t-board.new`, `forearm-board.new`, `gripper-board.new`. It goes from the arm's computer over the control board to the board, while the arm rests on its brakes. Nothing can switch it on until the board has kept the new program or has its old one back.
 
-    link.renew("T board at J2", new_program.read("out/software/firmware/chip/t-board.new"))
-    link.renewing, link.renew_words         how it stands, and the same in words
+**The arm's page does it** ([how the files get onto the arm's computer](../Software/README.md)). It offers a board the program that lies on the computer when the board runs another one, and gives all of them theirs one after the other, some 13 s each. Each board says two numbers for that:
+
+- **Which program it runs:** a sum over what that was made from. It only tells whether the computer has another one for it. Until the board has that, it works with the one it has.
+- **From which text the program was made,** which is how the boards speak to each other. When that differs from the control board's, the control board takes nothing from that board, and the page does not switch the arm on before the board has its new program.
+
+**Stop on the way** is the arm's stop as ever, and nothing more is sent. A board that does not have all of its new program goes on with its old one. One that tries it already ends its trial first.
+
+What happens on the board:
 
 1. The board writes it into the place it does not run from, and reads each page back. A file for another kind of board is refused before anything is written.
 2. When all of it is there and its sum is right, the board starts it on trial.
@@ -84,4 +90,4 @@ Sources: Waveshare's page of the [RP2350-Zero](https://www.waveshare.com/wiki/RP
 
 In the simulator a program of 20 KB is there in 2 s and kept after 12. With the slowest flash its maker allows it takes 15. Whatever ends it early, a power cut too, leaves the old program running, and it can be sent again (`python sim/boards_check.py`). **Not tried on a module yet.**
 
-The three T boards take the same file, one after the other. **The control board's own two programs come by USB,** as the first ones do: hold BOOT, then copy the file. They come before the boards' when `arm/buses.toml` has changed, as the control board keeps only a program that was made from its own text.
+The three T boards take the same file, one after the other. **The control board's own two programs come by USB,** as the first ones do: hold BOOT, then copy the file. They come before the boards' when `arm/buses.toml` has changed, as the control board keeps only a program that was made from its own text. The arm's page says so when it is the case, and hands the two files out.

@@ -9,7 +9,7 @@
 enum { NETWORK = 0x000, SYNC = 0x080, ANSWER = 0x580, QUESTION = 0x600, HEARTBEAT = 0x700 };
 enum { STARTED = 0x00, WAITS = 0x7F, RUNS = 0x05, STOPPED = 0x04 };                                         // what the heartbeat says
 enum { GO = 0x01, STAND = 0x02, BACK_TO_WAITING = 0x80, START_ANEW = 0x81, START_LINE_ANEW = 0x82 };         // what the leader says to all or to one
-enum { KEEP = 1, BEGIN, HAS, TRY, HOW };                                                                    // a new program: arm/buses.toml, [program]
+enum { KEEP = 1, BEGIN, HAS, TRY, HOW, WHICH };                                                              // a new program: arm/buses.toml, [program]
 enum { AS_EVER, ON_TRIAL, JUST_KEPT };
 #define NOT_NOW 0x08000022
 #define NOT_THAT 0x06090030
@@ -137,6 +137,7 @@ static void question(const uint8_t *data) {
         case 0x101802: value = now.kind; break;
         case 0x101803: value = OWN_MARK; break;
         case 0x101804: value = now.number; break;
+        case PROGRAM_AT << 8 | WHICH: value = port_program(); break;
         case PROGRAM_AT << 8 | HOW: value = port_on_trial() ? ON_TRIAL : now.kept ? JUST_KEPT : AS_EVER; break;
         default: no = 0x06020000; break;                    // no such thing here
         }

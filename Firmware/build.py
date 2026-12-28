@@ -36,7 +36,7 @@ PROGRAMS = {        # sources, folders with headers, and the headers that are wr
     **{board: ((f"{board}/*.c", "shared/*.c", "shared/pc/port_pc.c", f"{board}/pc/*.c"), ("shared", board), ("own.h", "pins.h")) for board in ("t-board", "forearm-board", "tool")},
 }
 CHIP = {"control": "control board, first processor", "control-watch": "control board, watch", "t-board": "T board", "forearm-board": "forearm board", "gripper-board": "gripper's board"}        # the file, and whose pins it has, by their names in pins.toml
-OVER_THE_LINE = ("t-board", "forearm-board", "gripper-board")                                             # the other two sit on the control board, where a USB cable reaches them
+OVER_THE_LINE = {"t-board": "t-board", "forearm-board": "forearm-board", "gripper-board": "tool"}          # each with its folder. The other two sit on the control board, where a USB cable reaches them
 MADE = OUT / "chip" / "made-from.txt"
 FIRST, SECOND, SIZE = 0x002000, 0x102000, 0x100000      # the two places for programs in the flash, bytes. Before them the chip reads how it is divided; near its end lies what the control board keeps
 MEMORY = 520 * 1024                                                                                         # bytes the chip has. A program runs from there
@@ -90,6 +90,14 @@ def _for(name):
     return int(kind[1]), int(re.search(r"#define OWN_MARK 0x([0-9A-F]+)u", own)[1], 16)
 
 
+def _sum(name):
+    """Which program this is: a number that changes with everything one of our boards' programs is made from, but for the chip's own library. A sum over the finished program would not do: the chip
+    itself changes a mark in there when it is kept."""
+    files = [f for folder in ("shared", OVER_THE_LINE[name]) for f in sorted((HERE / folder).rglob("*.[ch]")) if "pc" not in f.parts] + [HERE / "CMakeLists.txt"]
+    text = describe.headers()["own.h"] + pins.header(CHIP[name]) + _places()
+    return int(hashlib.sha256(text.encode() + b"".join(f.read_bytes().replace(b"\r\n", b"\n") for f in files)).hexdigest()[:8], 16) or 1
+
+
 def _first_file(divided, program):
     """What goes onto a module by USB, once: how its flash is divided, the program in the first place, and nothing in the second. Of the kind "absolute", which the chip writes just where it says,
     whatever is on the module (its start-up program, varm_nsboot.c)."""
@@ -118,7 +126,8 @@ def chip() -> list[Path]:
     if missing := [what for what in ("PICO_SDK_PATH", "PICO_TOOLCHAIN_PATH") if not os.environ.get(what)] + [what for what in ("cmake", "ninja", "git") if not which(what)]:
         raise SystemExit(f"Not found: {', '.join(missing)}. What the firmware needs to be built for its chip is in Firmware/README.md")
     out, mark = OUT / "chip", _mark()
-    written = {f"{name}/{file}": text for name, processor in CHIP.items() for file, text in {**describe.headers(), "pins.h": pins.header(processor)}.items()} | {"places.json": _divided(), "places.h": _places()}
+    written = {f"{name}/{file}": text for name, processor in CHIP.items() for file, text in {**describe.headers(), "pins.h": pins.header(processor)}.items()} \
+        | {f"{name}/sum.h": f"// Written by Firmware/build.py\n#pragma once\n#define PROGRAM_SUM 0x{_sum(name):08X}u\n" for name in OVER_THE_LINE} | {"places.json": _divided(), "places.h": _places()}
     for file, text in written.items():
         at = out / "written" / file
         if not at.exists() or at.read_text(encoding="utf-8") != text:               # an unchanged one is left alone, so that nothing is compiled for it
@@ -134,7 +143,7 @@ def chip() -> list[Path]:
     for file in files:
         file.write_bytes(_first_file(divided, (out / "build" / f"{file.stem}.bin").read_bytes()))
     for name in OVER_THE_LINE:
-        (out / f"{name}.new").write_bytes(new_program.NewProgram(*_for(name), (out / "build" / f"{name}-new.bin").read_bytes()).file())
+        (out / f"{name}.new").write_bytes(new_program.NewProgram(*_for(name), (out / "build" / f"{name}-new.bin").read_bytes(), _sum(name)).file())
     MADE.write_text(mark, encoding="utf-8")
     return files
 

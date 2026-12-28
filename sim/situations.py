@@ -18,6 +18,7 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path[:0] = [p for p in (str(REPO / n) for n in ("Software", "sim/apps", "sim", "CAD", "arm")) if p not in sys.path]
 
 import dims  # noqa: E402
+from link import own_mark  # noqa: E402
 
 SHOULDER = 1
 HOLE, SLOT, PIN = 4.006, 4.015, 3.996       # mm, a zero pin and what it goes through, each in the middle of what it may be: H7, 4.00 to 4.03, a needle roller a hair under size (docs/accuracy.md)
@@ -98,6 +99,36 @@ def with_a_new_control_board():
     return heard(there)
 
 
+def with_newer_programs(**wrong):
+    """The computer has a program for each kind of board that is not the one they run. there.programs has them, as Software/by_hand.py takes them."""
+    there = at_rest()
+    there.arm.clock.run(2.0)
+    assert there.board.set_up(), there.board.why
+    there.programs = there.board.own.new_programs(own_mark(), **wrong)
+    return heard(there)
+
+
+def with_other_boards(**wrong):
+    """The same after arm/buses.toml has changed, and the control board has its two new programs already: the other boards do not speak as it does until they have theirs."""
+    there = at_rest()
+    for b in there.board.own.all:
+        b.program = b.new(other_text=True)
+    there.arm.power(0.0)
+    there.arm.clock.run(1.0)
+    there.arm.power(48.0)
+    there.arm.clock.run(3.0)
+    assert there.board.set_up(), there.board.why
+    there.programs = there.board.own.new_programs(own_mark(), **wrong)
+    return there                                                # not heard(): without these boards nobody knows how the shoulder stands
+
+
+def with_an_older_control_board():
+    """The control board's two programs were made from another arm/buses.toml than this computer's."""
+    there = with_newer_programs()
+    there.board.link.mark ^= 1
+    return there
+
+
 def to_the_pin(arm, joint):
     off = arm.angles()[[about["name"] for about in arm.about].index(joint)]
     return 0.0 if abs(off) < goes_in(joint) else -float(off)
@@ -115,4 +146,8 @@ SITUATIONS = {
     "lock switch out of place": Situation(with_a_wrong_switch, "the switch that says that a tool is locked was set without its gauge"),
     "new control board": Situation(with_a_new_control_board, "its control board is new and has seen no zero pin yet"),
     "wrong zero": Situation(with_a_wrong_zero, "its shoulder stands 18° from where it says"),
+    "new programs": Situation(with_newer_programs, "the computer has other programs for the boards on the arm than they run"),
+    "a new program that is no good": Situation(lambda: with_newer_programs(T_board_at_J2={"hangs": 3.0}), "the computer has other programs for the boards, and the one for the board at the shoulder falls silent there"),
+    "boards that speak otherwise": Situation(with_other_boards, "what the boards say to each other has changed, and only the control board has its new programs"),
+    "older control board": Situation(with_an_older_control_board, "what the boards say to each other has changed on the computer, and the control board does not have its new programs yet"),
 }

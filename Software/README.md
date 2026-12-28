@@ -19,6 +19,16 @@ Then open `http://127.0.0.1:8765` in the laptop's browser. Ctrl+C ends it.
 - **When the network goes,** the page and its Stop go with it, and the arm finishes what it is doing before it stands. The emergency stop and the grip need no network: who moves the arm has them in hand.
 - **What it offers:** the bench for a print, with the hotend and the touch probe.
 
+## New programs for the arm's boards
+
+Make them where the chip's tools are installed (`python Firmware/build.py chip`, [what it needs](../Firmware/README.md)), from the same state of this repository that the arm's computer has. Then copy them there, and start the page again:
+
+```
+scp out/software/firmware/chip/*.new out/software/firmware/chip/control*.uf2 <name>@<the arm's computer>:OpenMechArm/out/software/firmware/chip/
+```
+
+The page then says how many boards run other programs than these, and has a button that gives them theirs. It takes no file that was made from another `arm/buses.toml` than its own.
+
 ## Once, on the arm's computer
 
 1. Python 3.12 or newer, and this repository in `OpenMechArm`.
@@ -26,6 +36,8 @@ Then open `http://127.0.0.1:8765` in the laptop's browser. Ctrl+C ends it.
 3. The user has to be in the group that owns the serial line, mostly `dialout`.
 4. No login may sit on the serial line. `systemctl status nvgetty` says whether NVIDIA's own does; `sudo systemctl disable --now nvgetty` ends that.
 5. `.venv/bin/python Software/wires.py` listens for ten seconds and says what comes on each of the two wires. It sends nothing.
+
+6. `mkdir -p out/software/firmware/chip`, for the boards' programs.
 
 The first start takes a few minutes, as the simulator's shapes are made from the drawings.
 

@@ -11,6 +11,7 @@
 #define GOOD (PROGRAM_GOOD_MS / PERIOD_MS)
 #define WHO 0x1018
 enum { KIND = 2, MADE_FROM = 3, NUMBER = 4 };
+enum { WHICH = 6 };                         // of PROGRAM_AT
 
 own_board_t boards[OWN_BOARDS];
 
@@ -47,8 +48,8 @@ void boards_power_the_tool(bool on) {
     now.power = on ? TOOL_ON_WANTED : TOOL_OFF_WANTED;
 }
 
-static void ask_who(int b, uint8_t what) {
-    const uint8_t data[8] = {0x40, WHO & 0xFF, WHO >> 8, what};
+static void ask(int b, uint16_t index, uint8_t what) {
+    const uint8_t data[8] = {0x40, (uint8_t) index, (uint8_t) (index >> 8), what};
     lines_say(OWN_LINE, 0x600 + BOARD[b].node, 8, data);
 }
 
@@ -97,7 +98,7 @@ void boards_cycle(unsigned cycle, look_t look, bool rests) {
         bool heard = now.silent[b] < BOARD_SILENT_MS / PERIOD_MS;
         if (heard && boards[b].state != BOARD_THERE && now.asks[b]-- == 0) {
             now.asks[b] = ASKS_EVERY;
-            ask_who(b, KIND);
+            ask(b, WHO, KIND);
         }
         if (boards[b].state != BOARD_THERE) {
             now.good[b] = 0;
@@ -129,6 +130,11 @@ static void is_alive(int b, uint8_t how) {
 }
 
 static void says_who(int b, const uint8_t *data) {
+    if (get(data + 1, 2) == PROGRAM_AT && data[3] == WHICH) {
+        boards[b].program = data[0] == 0x43 ? get(data + 4, 4) : 0;
+        ask(b, WHO, MADE_FROM);
+        return;
+    }
     if (get(data + 1, 2) == PROGRAM_AT) {
         now.kept[b] = now.kept[b] || (data[0] == 0x60 && data[3] == 1);
         sending_answer(b, data);
@@ -140,12 +146,12 @@ static void says_who(int b, const uint8_t *data) {
     uint32_t value = get(data + 4, 4);
     if (data[3] == KIND) {
         boards[b].kind = value;
-        ask_who(b, NUMBER);
+        ask(b, WHO, NUMBER);
         return;
     }
     if (data[3] == NUMBER) {
         boards[b].number = value;
-        ask_who(b, MADE_FROM);
+        ask(b, PROGRAM_AT, WHICH);
         return;
     }
     if (data[3] != MADE_FROM) {

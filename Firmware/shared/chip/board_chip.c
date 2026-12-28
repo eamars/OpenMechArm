@@ -6,6 +6,7 @@
 #include "lines.h"
 #include "pico/time.h"
 #include "reads.h"
+#include "sum.h"
 
 #ifdef PIN_PICTURE
 
@@ -64,6 +65,10 @@ static void beat(uint32_t from, uint32_t to) {
     while (from != to) {                            // each one, however late: the programs count on it
         here_tick(++from, &said);
     }
+}
+
+uint32_t port_program(void) {
+    return PROGRAM_SUM;
 }
 
 int main(void) {
