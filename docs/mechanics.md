@@ -139,6 +139,7 @@ Two printed jaws slide apart on two short rails side by side, driven by a motor 
 - **It feels how hard it grips** through the motor's current. Friction in gear and rail blurs that by a few newtons, so it is an estimate, and it feels no light touch.
 - **A gear and racks, not cranks:** the same force at every opening, and no bearings or pivots. The teeth are large (module 2), as printed ones have to be.
 - **Finger, plate and rack are one printed piece,** alike for both jaws, printed lying on the rack's back: so finger and plate bend along the layers. The teeth bend across them, which sets the 50 N: 3.2 MPa there, of 5 allowed. The owner takes 50 N as enough; a stronger tool, or one for a special job, can come later (2026-12-28).
+- **The motor is held to 2.5 A, because of those teeth:** that is the 50 N on each jaw. At 3.9 A, 78 N, they reach the 5 MPa allowed, and there the motor trips. As it is delivered it would press with some 280 N, 18 MPa in the teeth. So no gripper job runs before both limits are written into the motor ([`arm/buses.toml`](../arm/buses.toml), `[gripper_motor]`).
 - **A rail and a long carriage (MGN9H) for each jaw,** side by side: that halves the width.
 - **Two springs close the jaws** when the power goes, or the lock ring opens. On the powder cup's handle they press with 12.9 N; 8.5 are needed to hold it full. In the simulator they alone carry it through the whole pouring job.
 - **The fingers are flat, with a strip of rubber.** For an odd part another pair of jaws is printed; five screws hold each.
