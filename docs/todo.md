@@ -221,7 +221,6 @@ What stands drives the simulated arm. Software is not polished at this stage: ha
 - [ ] **The arm counts what wears** (software, an idea of the master coordinator, 2026-12-28, from [ADR-009](developments_plans/ADR-009-repair/README.md)). Tool changes, how often the grip was let go, and each joint's turns; and J6's torque at each change, the only sign of a tired spring or a worn latch in the tool lock. Closed when the arm's page shows them and says when something is due, or when it is dropped.
 - [ ] A joint in doubt gets to its zero pin with fewer steps (software, an idea). From the rest pose the elbow has 210° to turn first, 5° at a time, as nothing can be tried in the simulator while the shoulder is in doubt. Tried with the shoulder where gravity puts it, and a few degrees to either side, it could go in one. Closed when `sim/limits_check.py` shows that, or when it is dropped.
 - [ ] The measuring of the arm, if the owner takes it.
-- [ ] **An arm with a first zero from a magnet mark runs no job yet** (software). It is good enough to fetch the touch probe, and the probe's fine zero is not built; until then only the joint's pin opens the jobs. The first fetch always goes down onto the probe by the slow way that feels for it, never the quick one: so a mark that is a little off ends in a stop and the pin, and not in a knock. Closed when the arm fetches the probe on a first zero and sets it fine, piece 6 of [ADR-013](developments_plans/ADR-013-v2/README.md): `first_words` in `Software/link.py` then names that way.
 
 ## 6. Parked by the owner, 2026-12-23
 
