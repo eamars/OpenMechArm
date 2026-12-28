@@ -36,6 +36,7 @@ CHECKS = [
     ("the cables as they lie: bends, clear of every part, as long as cut", ["Hardware/cables/check.py"]),
     ("our own boards: circuit, copper, room in the arm", ["Hardware/boards/check.py"]),
     ("every processor has the pins its firmware needs", ["Firmware/pins.py"]),
+    ("the joints' zeros outlast a power cut", ["Firmware/control/kept_check.py"]),
     ("programs that work side by side take no memory they do not use", ["arm/workers.py"]),
     ("every picture on the pages has its maker, and is the one it made", ["arm/noted.py"]),
     ("the CAN lines: numbers, sizes, load", ["arm/buses.py"]),
