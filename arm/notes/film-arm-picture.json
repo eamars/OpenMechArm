@@ -1,7 +1,7 @@
 {
  "run": "film/arm_picture.py",
  "wrote": {
-  "docs/pictures/arm.png": "4ed4845c1a19"
+  "docs/pictures/arm.png": "04d1632f47a7"
  },
  "read": {
   "CAD/base/base-plate.step": "8857dfdc014e",
@@ -29,7 +29,7 @@
   "CAD/carriers/wire-saddle-shoulder.step": "b79269e98d79",
   "CAD/carriers/wire-strap-shoulder.step": "b481cee0c9ae",
   "CAD/carriers/wire-strap-wrist.step": "ec6a32dd19eb",
-  "CAD/dims.py": "fe3e14294a6d",
+  "CAD/dims.py": "a869982fb565",
   "CAD/fasteners.py": "2086a588a3f2",
   "CAD/forearm/forearm-end-wall.step": "91227e326e7e",
   "CAD/forearm/forearm.step": "de9e9000ab6d",
@@ -74,7 +74,7 @@
   "CAD/wrist/lock-ring.step": "6e9d2c600f21",
   "CAD/wrist/switch-bridge.step": "e562b56ae817",
   "CAD/wrist/tool-flange.step": "63d69e8e1f90",
-  "CAD/wrist/tool-plate.step": "1e70eea7a2b3",
+  "CAD/wrist/tool-plate.step": "202f40e4da77",
   "CAD/wrist/wrist-bracket-1.step": "de6e3ef90ae0",
   "CAD/wrist/wrist-bracket-2.step": "8e536c443095",
   "Hardware/boards/contact-block/contact-block.step": "71cfa92c3468",
@@ -83,8 +83,8 @@
   "Hardware/boards/control/place.toml": "93cb8f691442",
   "Hardware/boards/converter-board/converter-board.step": "2c6ef928a936",
   "Hardware/boards/converter-board/place.toml": "11f414789288",
-  "Hardware/boards/forearm-board/forearm-board.step": "bb10c7bcd851",
-  "Hardware/boards/forearm-board/place.toml": "b9ab475189ba",
+  "Hardware/boards/forearm-board/forearm-board.step": "772a00c625d9",
+  "Hardware/boards/forearm-board/place.toml": "b407cb59ca88",
   "Hardware/boards/gripper-board/gripper-board.step": "664b74605a0c",
   "Hardware/boards/gripper-board/place.toml": "2ea8f6a073fc",
   "Hardware/boards/hotend-board/hotend-board.step": "bd3e1d4ae51e",
@@ -99,7 +99,7 @@
   "Hardware/vendor/models/PHU-20H-90-XX-XX-E&C-A04-20260203.stp": "f680e6d6307e",
   "arm/arm.toml": "a4ad399751e0",
   "arm/bought.py": "d74c41a61df9",
-  "arm/bought.toml": "afea6267b238",
+  "arm/bought.toml": "4a9a3409a8c9",
   "arm/joints.toml": "7cabe7d92a12",
   "arm/placing.py": "a61495b6f628",
   "arm/wiring.py": "ae15a05bc4a5",
