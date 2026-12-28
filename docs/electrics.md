@@ -280,12 +280,15 @@ are clamped to the bar, not to the board. The converter's pins end below that ro
 | T board, base | CAN in, CAN on, sensors and fan, camera's trigger | the base's skin: corner, back, front piece, 8 screws; the lights' plug comes along | fingers |
 | | lights | the same | slim pliers |
 | | the six 48 V lugs, M3 | the same | a 2.5 mm hex key with its **short** end in the screw, from the front: J1 is 23 mm above them. It turns 75 to 90° at a time and needs 60. The temperature sensor that hangs there on its wires is held aside |
+| | debug | the same | slim pliers |
 | | USB | cannot be used | |
 | T board, shoulder | CAN in, CAN on, lights, sensors and fan, camera's trigger | the shoulder's shell, 3 screws; the fan's and the lights' plugs | slim pliers |
 | | the six 48 V lugs, M3 | the same | a long 2.5 mm hex key |
+| | debug | the same | slim pliers |
 | | USB | cannot be used | |
 | T board, elbow | CAN in, CAN on, lights, sensors and fan, camera's trigger | the body of the upper arm's skin, 4 screws; the fan's and the lights' plugs | fingers |
 | | the six 48 V lugs, M3 | the same | a long 2.5 mm hex key |
+| | debug | the same | slim pliers |
 | | USB | cannot be used | |
 | Forearm board | both 24 V plugs, CAN, tool's line, sensors and fan, lights, camera's trigger | the deep shell of the forearm's skin, 4 screws; the fan's and the lights' plugs | fingers |
 | | 48 V lugs, two M4 and four M3 | the same | long hex keys, 3 and 2.5 mm |

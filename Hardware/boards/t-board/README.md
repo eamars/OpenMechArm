@@ -14,8 +14,9 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 | Small plug, 4 pins | lights: 5 V, zero, clock, data |
 | Plug, 6 pins | two temperature sensors (100 kΩ NTC) and a 5 V fan, a pair each. The fan sits in the skin: a small plug in its wires lets it come off with the shell, while the sensors stay glued on |
 | Plug, 2 pins | a camera's trigger: isolated, an open output |
+| Small plug, 3 pins, beside the module | the debug probe: clock, zero, data |
 
-- **No two plugs have the same number of pins,** so none fits a wrong socket. They stand at the other long edge. All are JST GH, which latch, but the lights'.
+- **No two of the arm's plugs have the same number of pins,** so none fits a wrong socket. The probe's is of the small kind, as the lights' is, and could go into that wider socket too, whose 5 V can cost the probe. They stand at the other long edge. All are JST GH, which latch, but the lights' and the probe's.
 - **The lights' plug is a smaller kind, JST SH.** The safety line at each joint has 4 pins in a GH plug, with 24 V on the first: in the lights' socket it would kill this board. An SH plug holds by friction alone; if it comes off, the lights go dark and nothing else happens.
 - **The temperature sensors,** glued on before plugs and skin hide the place. A joint reports its own warmth, so none goes on a joint:
 
@@ -63,22 +64,33 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 
 - **No washer under its two mounting screws:** the head alone leaves 1.7 mm to the camera's pads, a washer 0.9.
 - **Ordered with its holes filled and plated over,** which the maker does by default from six layers up. Some stand in small pads and would drink their solder otherwise. Four layers have no room to avoid that.
-- **It has rules of its own** (`t-board.kicad_dru`), which the board check tries: 0.5 mm round bare 48 V, 2 mm round the camera's two wires, no feed so thin that it burns before its fuse.
+- **It has rules of its own** (`t-board.kicad_dru`), which the board check tries: 0.5 mm round bare 48 V, 0.35 between 48 V under its mask and the legs of the module's sockets, 2 mm round the camera's two wires, no feed so thin that it burns before its fuse.
 - **The board's zero does not touch its mounting screws:** the power side is tied to earth once, in the power box.
-- **An ESP32-S3-Zero or -C6-Zero fits the same sockets.** They have every pin used here but GP9, the motion sensor's "ready", which can be read over its data line instead. Whether the tie would press one of their buttons is not looked at.
+- **An ESP32-S3-Zero or -C6-Zero fits the same sockets.** They have every pin used here but GP9, the motion sensor's "ready", which can be read over its data line instead. Whether the tie would press one of their buttons, and what the two spring pins meet on their underside, is not looked at; those lead to the probe's plug alone.
 
 ## The module in its sockets
 
-**To change it, the board stays in the arm.** Power off, the skin over the board off, the tie cut, and the module is lifted straight out. A new program goes in by its own USB socket, at a computer; a broken one is replaced. Then back in with a new tie. [ADR-001](../../../docs/developments_plans/ADR-001-hardware_stack/README.md), section 2, says why.
+**To change it, the board stays in the arm.** Power off, the skin over the board off, the tie cut, and the module is lifted straight out by the tape under it. A new program goes in by its own USB socket, at a computer; a broken one is replaced. Then back in with a new tie. [ADR-001](../../../docs/developments_plans/ADR-001-hardware_stack/README.md), section 2, says why.
 
 - **The sockets:** strips of 9, 9 and 2 with round contacts, 2.54 mm apart, 2.1 mm above the board, legs 0.74 mm, gold on the contacts. **The pins:** round, 0.46 mm, gold, 3.2 mm long below their plastic. So the module stands 3.9 mm above the board. Common square pins of 0.64 mm do not go in, and a module bought with its pins on has those.
 - **20 pins, not 23.** GP11 to GP13 (B1 to B3 on the board) carry nothing here, and the tie passes there. A module with all 23 pins does not go in. It goes in one way round only.
+- **The strip of two is filed at both ends** until it stands free: one end meets the strip of nine beside it, the other the tie. The order says so.
 - **The board house fits the sockets,** through holes, soldered from below. If it does not have them, a hand does it: the nearest other part is 0.5 mm away there.
 - **The pins go into each module by hand,** 20 joints: the pins into the sockets first, the module laid on them, then soldered from above. That way they stand as the sockets do.
 - **The tie,** 2.5 mm wide, comes up through one slot, goes round the module's end, over its USB socket, between its two buttons, round the other end and down through the second slot. Its head sits behind the buttons. It pulls almost straight down. Its tail is cut off.
-- **If a socket does not hold in the shaking arm,** the same pins are soldered straight into the same holes, without the sockets and without a new board. The module then stands 1.8 mm above it, and the chips on its underside 0.8. So no part may ever stand on the board under it.
-- **With the module in, neither its USB socket nor its debug pads can be reached:** the capacitor stands in front of the one, the others look at the board. To debug on this board, three wires are soldered to the pads first; while the 48 V is on, only through a USB isolator, as the board says in print on its underside.
-- **Not known:** how firmly the contacts grip and how often a module may be pulled. The makers' pages do not say. It is tried on the first boards.
+- **The tape is the handle.** No finger gets under the module, and at the shoulder there is little above it. So a strip of the looms' cloth tape, slit to 5 mm, folded once with its glue inside and cut to 62 mm, lies under the module along the tie's way, between the two spring pins. Its two ends come up round the module's ends and lie flat on it, under the tie; they may overlap in the middle, but not over the USB socket, where the tie is highest. With the tie cut they stand up, and pulled together they lift both ends evenly. A hand or slim pliers get to them in all three places once the skin is off (searched on the drawn arm): straight from above at the shoulder and the elbow, slanting from the front at the base, under J1.
+- **At the shoulder one finger holds the fan's and the sensor's wires aside** meanwhile: they pass 10.7 mm above the board, and the module's top comes up to 11.3 before its pins are free. The two spring pins push it up with less than 2 N, which is little against 20 contacts.
+- **If a socket does not hold in the shaking arm,** the same pins are soldered straight into the same holes, without the sockets and without a new board. The module then stands 1.8 mm above it, and the chips on its underside 0.8. So nothing stands on the board under it but the two spring pins. **They come off first,** as they do not go below 3.5 mm; the shortest of their family take their places, 2.0 mm free and 1.65 at the least.
+- **To debug, the probe plugs into the board while it runs in the arm:** the 3-pin plug marked "probe", between the left mounting screw and the module, opens upwards and is the Raspberry Pi Debug Probe's own: clock, zero, data. Two spring pins under the module carry clock and data to its debug pads. **While the 48 V is on, only through a USB isolator.** Nothing on this board notices a bare probe, and motor current would find a second way home through that computer.
+- **The chip's debug port sleeps** from power-up until it gets a fixed sequence of 128 bits, so what the motor lines throw at an empty plug does not wake it. A breakpoint stops this board's program, and with it its temperatures, its lights and its beat, not the joints.
+- **The spring pins** stand 4.5 mm high when free and are pressed to 3.5 at the most; the module leaves them 3.9. Their tips are 0.9 mm wide and the module's pads 1.6 mm square, so a tip may be 0.35 mm off to any side. **The pads' places come from the maker's picture,** see "Before it is ordered".
+- **The module's USB socket cannot be used while it is in:** the capacitor stands in front of it.
+- **The spring pins shake with the module too.** A break there costs the debugging and nothing else: no signal of the board's work goes over them.
+- **Not known:** how firmly the contacts grip, so how hard one has to pull, and how often a module may be pulled. The makers' pages do not say. It is tried on the first boards.
+
+## Before it is ordered
+
+- **The two debug pads' places, held against a module in the hand** or against a drawing of the maker's with sizes: 2.54 mm to either side of the module's centre line, 1.28 mm from its edge at the USB end. They are read off the maker's picture. If they are more than 0.35 mm elsewhere, P1 and P2 move; nothing else on the board hangs on them.
 
 ## First try, on the bench
 
@@ -145,7 +157,7 @@ GP10 to GP13 are free. Each part has the pins that face it.
 
 - **50 x 34 x 1.6 mm,** six layers of copper, parts on both sides. It may not grow: behind the shoulder there are 2 mm to spare. Small plugs at one long edge, 15 mm free in front of them. Lugs at the other, their wires leave over it.
 - **Two M3 holes, 38 apart,** on a line 10.3 mm from the plugs' edge. The upper arm's threads are 19 apart, so that is two steps.
-- **10 mm above the board:** the tie over the module's USB socket reaches 9.2, its head 8.4, the module 8.1, the highest capacitor 7.7. **Above that room:** 29 mm to J1 at the base and 19 to the first wires at the elbow. **At the shoulder the fan's and the sensor's wires pass 10.7 mm above the board,** 1.5 over the tie. The module has to rise 3.2 mm to come out of its sockets, 0.6 more than there is under them, so they are held aside with a finger. The skin, at 16.3, is off by then.
+- **10 mm above the board:** the tie over the tape and the module's USB socket reaches 9.7, its head 8.4, the module 8.1, the highest capacitor 7.7. **Above that room:** 29 mm to J1 at the base and 19 to the first wires at the elbow. **At the shoulder the fan's and the sensor's wires pass 10.7 mm above the board,** 1.0 over the tie. The skin is at 16.3.
 - **5 mm below the board, 4 on the base plate:** parts to 2.8, the tie 1.1, the sockets' legs 0.5. The lowest is the fuse, live at 48 V: 1.2 mm to the earthed plate there, 0.6 with a bent board and every tolerance against it.
 - **Metal under it is earthed.** The terminals end flush with the underside.
 - Where each of the three goes: [`place.toml`](place.toml).

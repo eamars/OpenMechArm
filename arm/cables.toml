@@ -4,7 +4,8 @@
 #
 #   [[socket]]  every sort of socket: what its pins carry, and what happens when a plug is missing or in the wrong one.
 #               single = its wires go on one by one, and what keeps them from being changed over. labels = what a person reads at each place, where that is
-#               more than what it carries. either = pairs that read the same because it does not matter which wire goes on which
+#               more than what it carries. either = pairs that read the same because it does not matter which wire goes on which.
+#               isolated = what its plug brings along comes through a USB isolator, so it joins no two sides
 #   [printed]   the words beside each socket, lug and hole of our boards
 #   [thing]     what stands in the arm and on the bench, and which sockets it has
 #   [stands]    on which part of the arm each of them stands
@@ -116,7 +117,7 @@ nets = ["BOX_4"]
 here = [0, 60]
 there = [24, 99]
 [carries."debug clock or data"]
-nets = ["FIRST_SWCLK", "FIRST_SWDIO", "WATCH_SWCLK", "WATCH_SWDIO"]
+nets = ["FIRST_SWCLK", "FIRST_SWDIO", "WATCH_SWCLK", "WATCH_SWDIO", "SWCLK", "SWDIO"]
 here = [3.3, 3.6]
 there = [3.3, 3.6]
 [carries."24 V"]
@@ -278,9 +279,16 @@ alike = "nothing, or the lights stay dark"
 [[socket]]
 name = "debug probe"
 side = "control"
+isolated = true
 on = ["control J9", "control J10"]
 missed = "the probe finds no processor"
 alike = "nothing: the program says in which place it runs"
+[[socket]]
+name = "debug probe, in the arm"
+isolated = true                         # while the 48 V is on. Nothing in the arm notices a bare one
+on = ["t-board J12"]
+missed = "the probe finds no processor"
+alike = "nothing: the program says on which board it runs"
 [[socket]]
 name = "power box's signals"
 on = ["control J5"]
@@ -565,7 +573,7 @@ single = "green, and measured to the bare metal"
 # more than the print. arm/cables.py looks each word up on its board. An arrow in the print (^ < >) is left out here: it points to the socket.
 # On the T board each name stands to the right of its socket, seen with the plugs at the top
 [printed]
-"t-board" = { J1 = "CAN in", J2 = "CAN on", J3 = "LEDs", J4 = "fan, NTC", J5 = "camera", J6 = ["+", "in"], J7 = "+", J8 = "+", J9 = "-", J10 = "-", J11 = "-" }
+"t-board" = { J1 = "CAN in", J2 = "CAN on", J3 = "LEDs", J4 = "fan, NTC", J5 = "camera", J12 = "probe", J6 = ["+", "in"], J7 = "+", J8 = "+", J9 = "-", J10 = "-", J11 = "-" }
 "forearm-board" = { J1 = "+ trunk", J2 = "+ wrist, 2 lugs", J3 = "+ converter", J4 = "- trunk", J5 = "- wrist, 2 lugs", J6 = "- converter", J8 = "converter 24 V", J9 = "tool 24 V", J10 = "CAN C", J11 = "tool", J12 = "fan, heat", J13 = "lights", J14 = "camera" }
 "control" = { J1 = "9 to 20 V", J2 = "Jetson, serial", J3 = "lights", J4 = "triggers", J5 = "power box", J6 = "CAN A", J7 = "CAN B", J8 = "CAN C", J9 = "debug first", J10 = "debug watch", "watch's USB" = "watch, USB to the Jetson", "first processor's USB" = "first" }
 "converter-board" = { J1 = "48 V +", J2 = "48 V 0", J3 = "24 V +", J4 = "24 V +", J5 = "24 V 0", J6 = "24 V 0", J7 = "run" }
@@ -590,6 +598,10 @@ socket = "gripper's motor"
 why = "the nearest one, J6's, reaches at most 60 mm past its last tie on wrist bracket 2, which Hardware/cables/check.py holds, and 30 mm more if its end was not cut back; the motor's socket is 110 mm away, beyond J6 and the tool flange. So that hold and its ties have to stay"
 [[excused]]
 plug = "debug probe"
+socket = "lights"
+why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi's specification): 12 mA"
+[[excused]]
+plug = "debug probe, in the arm"
 socket = "lights"
 why = "only the probe is at risk, and it has 100 Ω in both wires (Raspberry Pi's specification): 12 mA"
 
@@ -1398,6 +1410,18 @@ why = "a fourth signal, not used"
 at = "control board"
 places = ["J9", "J10", "first processor's USB"]
 why = "for the bench: debug probe and first firmware"
+[[free]]
+at = "T board at J1"
+places = ["J12"]
+why = "for the debug probe, with the skin off"
+[[free]]
+at = "T board at J2"
+places = ["J12"]
+why = "for the debug probe, with the skin off"
+[[free]]
+at = "T board at J3"
+places = ["J12"]
+why = "for the debug probe, with the skin off"
 [[free]]
 at = "contact block"
 places = ["J2", "J4"]

@@ -372,7 +372,7 @@ def swapped(folder=HERE):
                         fits = True
                         for shift in range(spare + 1 if kind == other else 1):
                             bad += harm(plug, socket[shift:])
-            pair, across = (name, b["name"]), "" if a.get("side") == b.get("side") else ". And it joins the two sides: the control board sees that and the arm does not start"
+            pair, across = (name, b["name"]), "" if a.get("side") == b.get("side") or a.get("isolated") else ". And it joins the two sides: the control board sees that and the arm does not start"
             if a is b:
                 what = a.get("alike") or ("nothing: there is only one" if len(a.get("on", [])) == 1 else "missing: nobody has said what happens when two of them are changed over")
                 out.append((re.match("not noticed|[a-z]+", what)[0], *pair, what))

@@ -1,0 +1,93 @@
+(footprint "YTC1P-3015"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Spring pin for 1.5 A, soldered onto its pad; free 4.5 mm over the board, 1.0 mm of stroke, so 3.5 at the least")
+	(property "Reference" "REF**"
+		(at 0 -2.25 0)
+		(layer "F.SilkS")
+		(uuid "66b122fe-90bf-5200-a696-1296476521b1")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "YTC1P-3015"
+		(at 0 2.25 0)
+		(layer "F.Fab")
+		(uuid "90a201db-351a-5873-8c89-8d8460cc83a2")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "f8507d76-9793-5080-a0e0-c55bdba69b97")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ca387f01-7ba4-5d8d-a006-31927918dba1")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(attr smd)
+	(fp_circle
+		(center 0 0)
+		(end 1.35 0)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "574d0d16-0eaf-5cc4-bfbb-8aa801079586")
+	)
+	(fp_circle
+		(center 0 0)
+		(end 1.0 0)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "374d6f75-6611-5d8a-9b86-4c2945f796df")
+	)
+	(pad "1" smd circle
+		(at 0 0)
+		(size 2.2 2.2)
+		(layers "F.Cu" "F.Mask" "F.Paste")
+		(uuid "ba79c31c-eb11-500d-b6a2-c7f25b0440c1")
+	)
+	(model "${KIPRJMOD}/../lib/3d/YTC1P-3015_at_3.9.step"
+		(offset
+			(xyz 0 0 0)
+		)
+		(scale
+			(xyz 1 1 1)
+		)
+		(rotate
+			(xyz 0 0 0)
+		)
+	)
+)

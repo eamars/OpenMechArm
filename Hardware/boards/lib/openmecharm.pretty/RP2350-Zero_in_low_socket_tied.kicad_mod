@@ -54,43 +54,43 @@
 	(duplicate_pad_numbers_are_jumpers no)
 	(fp_line
 		(start -9.1 -11.85)
-		(end 9.1 -11.85)
+		(end 4 -11.85)
 		(stroke
 			(width 0.12)
 			(type default)
 		)
 		(layer "F.SilkS")
-		(uuid "d44cb8d6-40f0-5ab1-9d5b-004ece60fb0a")
+		(uuid "ae3b97b4-b07e-5218-974b-936509930ca4")
 	)
 	(fp_line
-		(start 9.1 -11.85)
-		(end 9.1 11.85)
-		(stroke
-			(width 0.12)
-			(type default)
-		)
-		(layer "F.SilkS")
-		(uuid "77094a14-f17c-5a20-b1e8-25fcea11ce58")
-	)
-	(fp_line
-		(start 9.1 11.85)
+		(start -9.1 -11.85)
 		(end -9.1 11.85)
 		(stroke
 			(width 0.12)
 			(type default)
 		)
 		(layer "F.SilkS")
-		(uuid "9136da6d-1d8f-5125-8a32-5a468250690f")
+		(uuid "98e5efea-d968-5952-84b5-26cd944babc1")
 	)
 	(fp_line
 		(start -9.1 11.85)
-		(end -9.1 -11.85)
+		(end 9.1 11.85)
 		(stroke
 			(width 0.12)
 			(type default)
 		)
 		(layer "F.SilkS")
-		(uuid "fea31043-b540-549c-b4d1-26f85fbfaeb9")
+		(uuid "03d6a7b9-ee17-5139-88e3-ee27d67e5d3d")
+	)
+	(fp_line
+		(start 9.1 11.85)
+		(end 9.1 -10.9)
+		(stroke
+			(width 0.12)
+			(type default)
+		)
+		(layer "F.SilkS")
+		(uuid "2ff7a0cd-35a6-52c8-b786-dd2185253ffb")
 	)
 	(fp_line
 		(start -9 -11.75)
@@ -173,64 +173,104 @@
 		(uuid "aaa4d161-eeb0-51b8-a868-c41a8b50a425")
 	)
 	(fp_line
-		(start -9.25 -12.9)
-		(end 9.25 -12.9)
-		(stroke
-			(width 0.05)
-			(type default)
-		)
-		(layer "F.CrtYd")
-		(uuid "3318d3f0-9a5a-5439-b2a1-dda5a92a951c")
-	)
-	(fp_line
-		(start 9.25 -12.9)
-		(end 9.25 12)
-		(stroke
-			(width 0.05)
-			(type default)
-		)
-		(layer "F.CrtYd")
-		(uuid "0e3e30cf-525c-5de4-845e-4d1ed8f1bf3b")
-	)
-	(fp_line
 		(start 9.25 12)
+		(end 9.25 -11)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "fa391ecd-90cf-5765-843a-a838b88d0843")
+	)
+	(fp_line
+		(start 9.25 -11)
+		(end 4.15 -11)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "db04a0c5-b255-5689-ad5a-287cfcf03382")
+	)
+	(fp_line
+		(start 4.15 -11)
+		(end 4.15 -9.05)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "9cd0143d-f94b-5090-b890-222517470161")
+	)
+	(fp_line
+		(start 4.15 -9.05)
+		(end -4.15 -9.05)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "4e07a806-1dd7-5b5e-80c0-ab9058fa884d")
+	)
+	(fp_line
+		(start -4.15 -9.05)
+		(end -4.15 -11)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "dc7c4f02-c626-539e-90cb-c6efc5d70478")
+	)
+	(fp_line
+		(start -4.15 -11)
+		(end -9.25 -11)
+		(stroke
+			(width 0.05)
+			(type default)
+		)
+		(layer "F.CrtYd")
+		(uuid "04c60ad8-a99f-5c4d-817d-929565d081b0")
+	)
+	(fp_line
+		(start -9.25 -11)
 		(end -9.25 12)
 		(stroke
 			(width 0.05)
 			(type default)
 		)
 		(layer "F.CrtYd")
-		(uuid "30f56ec4-28b1-551d-947d-f7db9924e31b")
+		(uuid "b90d9733-62e8-5feb-b9d5-862c71c6a74b")
 	)
 	(fp_line
 		(start -9.25 12)
-		(end -9.25 -12.9)
+		(end 9.25 12)
 		(stroke
 			(width 0.05)
 			(type default)
 		)
 		(layer "F.CrtYd")
-		(uuid "711741cd-176a-5880-b137-76bad33bbe0a")
+		(uuid "5b8df1b2-ed8b-5e5b-a193-6fc6a48472b2")
 	)
 	(fp_line
-		(start -1.6 -10.9)
-		(end 1.6 -10.9)
+		(start -1.6 -9.6)
+		(end 1.6 -9.6)
 		(stroke
 			(width 0.05)
 			(type default)
 		)
 		(layer "B.CrtYd")
-		(uuid "63b2d283-ce5a-5bc7-823c-8c13911e0ee2")
+		(uuid "2841880f-5cfe-5d97-9361-d1edb4b96e5b")
 	)
 	(fp_line
-		(start 1.6 -10.9)
+		(start 1.6 -9.6)
 		(end 1.6 9.3)
 		(stroke
 			(width 0.05)
 			(type default)
 		)
 		(layer "B.CrtYd")
-		(uuid "f485f658-7322-545f-a38c-96d9ddb89974")
+		(uuid "437eef07-8751-5935-bf85-f543079c9542")
 	)
 	(fp_line
 		(start 1.6 9.3)
@@ -240,17 +280,17 @@
 			(type default)
 		)
 		(layer "B.CrtYd")
-		(uuid "f85bfde4-7b65-52a9-aded-2a4940c24de7")
+		(uuid "b246d9a6-30df-5015-a585-27383d6770f7")
 	)
 	(fp_line
 		(start -1.6 9.3)
-		(end -1.6 -10.9)
+		(end -1.6 -9.6)
 		(stroke
 			(width 0.05)
 			(type default)
 		)
 		(layer "B.CrtYd")
-		(uuid "0451f892-1476-53ec-b6a4-ff9a222089df")
+		(uuid "95745d8f-78f8-58c6-9543-876a0c7a2233")
 	)
 	(pad "L1" thru_hole rect
 		(at -7.62 -10.16)
@@ -413,7 +453,7 @@
 		(uuid "7dfa78fa-2276-5525-9a93-0330cc58682d")
 	)
 	(pad "" np_thru_hole oval
-		(at 0 -10.0)
+		(at 0 -8.7)
 		(size 3.2 1.5)
 		(drill oval 3.2 1.5)
 		(layers "*.Cu" "*.Mask")
