@@ -105,6 +105,7 @@ int main(void) {
             program_lives();
         } else {
             lights_go_on();                         // a frame waits for one of the two at the most
+            who_go_on();
         }
     }
 }

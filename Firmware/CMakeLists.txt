@@ -12,6 +12,10 @@ include(FetchContent)           # newer than its release 1.7.0: that cannot only
 FetchContent_Declare(can2040 GIT_REPOSITORY https://github.com/KevinOConnor/can2040.git GIT_TAG 2988d4f11d8bff93f5a3d317fcd5e384a6aa3481)
 FetchContent_MakeAvailable(can2040)
 
+pico_init_picotool()            # how the flash is divided (build.py), as the chip reads it
+add_custom_command(OUTPUT places.bin COMMAND picotool partition create --quiet ${WRITTEN}/places.json places.bin DEPENDS ${WRITTEN}/places.json)
+add_custom_target(places ALL DEPENDS places.bin)
+
 # Runs from memory, not from flash: Firmware/shared/chip/chip.h says why
 function(program NAME)
     cmake_parse_arguments(ITS "" "" "SOURCES;FOLDERS;LIBRARIES" ${ARGN})
@@ -22,6 +26,8 @@ function(program NAME)
     target_include_directories(${NAME} PRIVATE ${WRITTEN}/${NAME} ${ITS_FOLDERS} shared shared/chip ${can2040_SOURCE_DIR}/src)
     target_link_libraries(${NAME} pico_stdlib hardware_pio hardware_watchdog hardware_flash pico_bootrom pico_unique_id cmsis_core ${ITS_LIBRARIES})
     pico_set_binary_type(${NAME} copy_to_ram)
+    pico_set_program_name(${NAME} "OpenMechArm ${NAME}")
+    pico_hash_binary(${NAME})                                       # the chip looks before each start whether the program is whole, and takes the one in the other place if it is not
     pico_enable_stdio_uart(${NAME} 0)
     pico_enable_stdio_usb(${NAME} 0)
     pico_add_extra_outputs(${NAME})
@@ -34,7 +40,7 @@ endfunction()
 board(t-board t-board)
 board(forearm-board forearm-board)
 board(gripper-board tool)
-set(BOTH shared/chip/can.c shared/chip/program.c control/chip/place.c)
+set(BOTH shared/chip/can.c shared/chip/program.c shared/chip/who.c control/chip/place.c)
 program(control SOURCES control/core/*.c shared/lines.c control/chip/core/*.c ${BOTH} FOLDERS control/core control/chip control/chip/core LIBRARIES hardware_dma hardware_uart)
 program(control-watch SOURCES control/watch/*.c control/core/wire.c control/chip/watch/*.c ${BOTH} FOLDERS control/core control/watch control/chip control/chip/watch
         LIBRARIES hardware_adc tinyusb_device)

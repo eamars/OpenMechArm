@@ -24,9 +24,11 @@ static struct {
     uint8_t line;
 } heard[ROOM];
 static volatile uint32_t in, out;
+static volatile bool any;
 
 static void comes(struct can2040 *can, uint32_t what, struct can2040_msg *msg) {
     int line = (int) can->pio_num;
+    any = any || what == CAN2040_NOTIFY_RX;
     if (what == CAN2040_NOTIFY_TX) {
         lines[line].sent++;
     } else if (what == CAN2040_NOTIFY_RX && !(msg->id & (CAN2040_ID_EFF | CAN2040_ID_RTR)) && in - out < ROOM) {
@@ -69,6 +71,10 @@ bool can_heard(int *line, frame_t *frame) {
     __compiler_memory_barrier();
     out = out + 1;
     return true;
+}
+
+bool can_heard_any(void) {
+    return any;
 }
 
 int can_sent(int line) {

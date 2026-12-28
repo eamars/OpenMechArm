@@ -42,31 +42,30 @@ These are sums: a simulated run was played to the code as it is built for the ch
 
 ## Which program goes into which module
 
-Seven modules, all Waveshare RP2350-Zero, and five programs:
+Seven modules, all Waveshare RP2350-Zero, and five programs. **A loose module says which one it has: its own light flashes that often, again and again.**
 
-| Program | Module | How many |
-|---|---|---|
-| [`t-board`](t-board/) | on the T boards. All three are alike: the resistor in the plug says which joint a board serves | 3 |
-| [`forearm-board`](forearm-board/) | on the forearm board | 1 |
-| [`tool`](tool/) | on the gripper's board. Which tool it sits in has to be built into it, so the hotend's board gets a file of its own | 1 |
-| [`control/core`](control/core/) | on the control board, the one that streams | 1 |
-| [`control/watch`](control/watch/) | on the control board, the one that watches | 1 |
+| File | Module | How many | Flashes |
+|---|---|---|---|
+| `t-board.uf2` | on the T boards. All three are alike: the resistor in the plug says which joint a board serves | 3 | 1 |
+| `forearm-board.uf2` | on the forearm board | 1 | 2 |
+| `gripper-board.uf2` | on the gripper's board. Which tool it sits in is built into it, so the hotend's board gets a file of its own, which does not exist yet | 1 | 3 |
+| `control.uf2` | on the control board, the leader, which streams to the joints | 1 | 4 |
+| `control-watch.uf2` | on the control board, the watch | 1 | 5 |
+
+The light goes out with the first word the program hears on a CAN line, so it is dark while the arm works. **When it goes on flashing on the control board while the arm is on,** either the leader and the watch sit in each other's place, and then neither drives anything, or no CAN line says a word.
 
 ## The first program onto a module
 
-**Not to be done yet,** see below. What is certain today, from the papers of the module and its chip:
+From the papers of the module and its chip, and from the chip's own start-up program. **Not tried on a module yet.**
 
 1. The module is loose, and nothing else is connected to it. **Hold its BOOT button down while the USB cable goes into the computer,** then let go. That works whatever is on it, as it is built into the chip.
 2. The computer shows a new drive named `RP2350`.
-3. Copy the program's file onto that drive. The files are in `out/software/firmware/chip`: `t-board.uf2`, `forearm-board.uf2`, `gripper-board.uf2`, `control.uf2` for the leader and `control-watch.uf2` for the watch. The module writes it into its memory and starts anew by itself, and the drive is gone.
+3. Copy the program's file from `out/software/firmware/chip` onto that drive. The module writes it into its memory and starts anew by itself, and the drive is gone.
+4. **Count the flashes** of the module's light, up to the pause, and compare them with the table. Dark, or another number: once more from step 1.
+5. Write on the module what it is. Two of them look alike.
 
-Not every computer says so when the copying goes wrong. The maker's program `picotool` can compare the module with the file.
+**One file does it all.** It divides the module's memory into two places for programs and puts this one into the first. Later programs come over the CAN line into the other place, so that a bad one can be taken back; the sending is not built yet. The same file puts a module right whatever has happened to it, and leaves alone what the control board remembers of the joints' zeros.
 
-**When a program for the control board comes into the wrong one of its two modules,** it drives nothing, and the module's own light blinks.
+Before each start the chip looks whether a program is whole. If not, it takes the one in the other place.
 
-**Not settled, and nobody should guess it:**
-
-- **Whether it is one file for each module, or two.** Later programs go over the CAN line into a second slot, so that a bad one can be taken back. The chip has such slots only once its memory is divided for them. That has to happen with the first program, as the arm has no USB later.
-- **How somebody sees that the right program runs,** before the module goes onto its board.
-
-Sources: Waveshare's page of the [RP2350-Zero](https://www.waveshare.com/wiki/RP2350-Zero); Raspberry Pi's [datasheet of the RP2350](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf), sections 5.1 and 5.5. Read on 2026-12-27; not tried on a module.
+Sources: Waveshare's page of the [RP2350-Zero](https://www.waveshare.com/wiki/RP2350-Zero); Raspberry Pi's [datasheet of the RP2350](https://datasheets.raspberrypi.com/rp2350/rp2350-datasheet.pdf), sections 5.1 and 5.5; its [start-up program](https://github.com/raspberrypi/pico-bootrom-rp2350). Read on 2026-12-28.

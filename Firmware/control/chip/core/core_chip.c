@@ -84,5 +84,6 @@ int main(void) {
             }
         }
         serial_go_on();
+        who_go_on();
     }
 }

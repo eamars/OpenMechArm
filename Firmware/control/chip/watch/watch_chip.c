@@ -79,6 +79,7 @@ int main(void) {
         } else {
             high = gpio_get(PIN_COMPUTER_ON) ? now : high;
             usb_go_on(high > 0 && now - high < OFF_AFTER_US);
+            who_go_on();
             int size = usb_heard(bytes, PIECE);
             if (size > 0) {
                 watch_told(bytes, size);

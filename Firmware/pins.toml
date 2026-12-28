@@ -34,6 +34,7 @@ name = "RP2350-Zero"
 left = ["5V", "GND", "3V3", 29, 28, 27, 26, 15, 14]     # L1 to L9, downwards
 below = [13, 12, 11, 10, 9]                             # B1 to B5, to the right
 right = [0, 1, 2, 3, 4, 5, 6, 7, 8]                     # R1 to R9, downwards
+light = 16                                              # its own light, at no pad. Each program flashes its number there while it is alone: `flashes`, below
 
 [logic]                     # from which of its pins a part takes the voltage of its signals. It has to be 3.3 V
 TCAN1042HV = 5
@@ -103,6 +104,7 @@ name = "control board, first processor"
 board = "control"
 part = "U2"
 program = "control"
+flashes = 4
 pins = [
     { gp = 0, called = "COMPUTER_SEND", out = "to the Jetson", by = "UART0 TX", way = "TXU0202 5>8 -> Jetson, serial 3", port = "port_say" },
     { gp = 1, called = "COMPUTER_HEAR", in = "from the Jetson", by = "UART0 RX", way = "TXU0202 4>1 -> Jetson, serial 2", rests = "low" },
@@ -131,6 +133,7 @@ name = "control board, watch"
 board = "control"
 part = "U3"
 program = "watch"
+flashes = 5
 elsewhere = { port_say = "its own USB socket" }
 pins = [                    # it only listens to the lines: can2040 does that without a pin to send on (its API.md, gpio_tx = -1)
     { gp = 2, called = "CAN_A_HEAR", in = "CAN A: listen", by = "can2040", way = "ISO1042 3>7 -> CAN A 1" },
@@ -153,6 +156,7 @@ name = "T board"
 board = "t-board"
 part = "U1"
 program = "t-board"
+flashes = 1
 alike = ["CAN", "motion", "ready", "eight"]
 pins = [
     { gp = 5, called = "LIGHTS_DATA", out = "lights: data", by = "pin", way = "74LVC2T45DC 3>6 -> lights 4", port = "port_lights" },
@@ -174,6 +178,7 @@ name = "forearm board"
 board = "forearm-board"
 part = "U3"
 program = "forearm-board"
+flashes = 2
 alike = ["CAN", "motion", "eight"]                  # no text: its pin switches the tool's 24 V on here
 pins = [
     { gp = 5, called = "LIGHTS_DATA", out = "lights: data", by = "pin", way = "74LVC2T45DC 3>6 -> lights 4", port = "port_lights" },
@@ -202,6 +207,7 @@ name = "gripper's board"
 board = "gripper-board"
 part = "U1"
 program = "tool"
+flashes = 3
 tool = "gripper"            # in arm/buses.toml
 alike = ["CAN", "motion", "ready", "text"]
 lacks = ["port_lights", "port_fan", "port_picture"]     # every board's program can do these; this board has nothing for them
@@ -212,6 +218,7 @@ name = "hotend's board"
 board = "hotend-board"
 part = "U1"
 program = "tool"
+flashes = 6
 alike = ["CAN", "motion", "ready", "text", "eight"]
 lacks = ["port_lights", "port_fan", "port_picture"]     # its fan cools the print, not the board
 pins = [

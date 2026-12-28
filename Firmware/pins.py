@@ -210,6 +210,11 @@ def called(p):
     return p.get("called", "")
 
 
+def flashes(name):
+    """How often the module's own light flashes to say that it has this processor's program."""
+    return next(p["flashes"] for p in tomllib.loads((HERE / "pins.toml").read_text(encoding="utf-8"))["processor"] if p["name"] == name)
+
+
 def header(name):
     """pins.h of one processor: where each pin and each input is that the chip's layer uses, and what a measured volt means."""
     text = tomllib.loads((HERE / "pins.toml").read_text(encoding="utf-8"))
@@ -217,6 +222,7 @@ def header(name):
     inputs, warm = [m for m in its.get("measures", []) if called(m)], eight["warm"]
     out = [f"// Written by Firmware/pins.py from Firmware/pins.toml, for the {name}. Change it there.", "#pragma once", ""]
     out += [f"#define PIN_{called(p)} {p['gp']}" for p in sorted(pins_of(text, its), key=lambda p: p["gp"]) if called(p)]
+    out += [f"#define OWN_LIGHT {text['module']['light']}", f"#define FLASHES {its['flashes']}"]
     for m in inputs:
         out += [f"#define IN_{called(m)} {m['n']}"] + ([f"#define IN_{called(m)}_STAND_FOR {m['volt']}f"] if "volt" in m else [])
     if inputs:
