@@ -1232,3 +1232,12 @@ file = "CAD/manual_draw.py"
 old = '''np.minimum(shot("face", "ink")[0], shot("face", "grey")[0])'''
 new = '''shot("face", "ink")[0]'''
 says = "a border that can be seen has no line: "
+
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "a bevel round a hole that no word gives"
+file = "CAD/drawings.toml"
+after = 'name = "tool flange"'
+old = "cones = [35.0, 7.5]"
+new = "cones = 35.0"
+says = "tool flange: 1 faces that no word"

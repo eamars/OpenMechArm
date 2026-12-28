@@ -265,7 +265,8 @@ def listed(part, views):
             continue
         widest = max(p[2] for p in g["pieces"]) / 2
         near = lambda f, wide=widest: any(np.abs((f["box"][0] + f["box"][1]) / 2 - p).max() < HIT and (f["box"][1] - f["box"][0]).max() < 2 * wide + HIT for p in g["spots"])
-        own = lambda f: f["kind"] in ("round", "cone") and any(np.linalg.norm(f["at"] - p) < HIT for p in g["spots"]) and (f["kind"] == "cone" or any(is_(2 * f["r"], q[2]) for q in g["pieces"]))
+        mouth = lambda f: is_(f["high"], g["pieces"][0][0]) or is_(f["low"], g["pieces"][-1][1])           # a bevel at one of its two ends, which its words name. Any other needs a word of its own
+        own = lambda f: f["kind"] in ("round", "cone") and any(np.linalg.norm(f["at"] - p) < HIT for p in g["spots"]) and (mouth(f) if f["kind"] == "cone" else any(is_(2 * f["r"], q[2]) for q in g["pieces"]))
         v.take(f"hole {letter}", lambda f: own(f) or f["kind"] == "floor" and near(f) and any(g["pieces"][0][0] - HIT <= f["deep"] <= q[1] + HIT for q in g["pieces"]))
         g["says"] = says(g, [f for f in v.faces if f["kind"] == "cone" and own(f)])
     if len(out) > len(LETTERS):
@@ -275,11 +276,15 @@ def listed(part, views):
 
 def says(g, cones):
     """What a hole is, in words, from its widths and depths."""
-    p, first = [dict(top=a, end=b, d=d) for a, b, d in g["pieces"]], g["pieces"][0][0]
+    p = [dict(top=a, end=b, d=d) for a, b, d in g["pieces"]]
+    here, there = (next((c for c in cones if is_(c[k], q)), None) for k, q in (("high", p[0]["top"]), ("low", p[-1]["end"])))
+    first, last = here["low"] if here else p[0]["top"], there["high"] if there else p[-1]["end"]            # its depths count from the face, not from the foot of a bevel
     small = min(p, key=lambda q: q["d"])
     thread, i = cam.TAP.get(small["d"]), p.index(small)
     deep = number(small["end"] - first, 1)
     if "says" in g["rule"]:
+        if cones and "{end}" not in g["rule"]["says"]:
+            raise SystemExit(f"CAD/drawings.toml: hole {g['mark']} has a bevel at its mouth that its words leave out")
         return g["rule"]["says"].format(deep=deep, first=number(first, 1), d=number(small["d"]), end=number(min((c["end"] for c in cones), default=0), 1))
     if thread:
         core = f"core Ø{number(small['d'])}"
@@ -290,7 +295,9 @@ def says(g, cones):
     for q in p[:i]:
         out += f"; before it Ø{number(q['d'])}, {number(q['end'] - first, 1)} deep" if thread else f"; sunk Ø{number(q['d'])}, {number(q['end'] - first, 1)} deep, flat floor"
     for q in p[i + 1:]:
-        out += f"; from the other side Ø{number(q['d'])}, {number(p[-1]['end'] - q['top'], 1)} deep"
+        out += f"; from the other side Ø{number(q['d'])}, {number(last - q['top'], 1)} deep"
+    for c, where in ((here, "its mouth"), (there, "on the other side its mouth")):
+        out += f"; {where} bevelled {number(c['high'] - c['low'])} × {number(c['half'], 1)}°" if c else ""
     if first > HIT and g["rule"].get("tell_from", False):
         out += f"; it begins {number(first, 1)} deep"
     return out + ("; " + g["rule"]["also"] if "also" in g["rule"] else "")
@@ -383,8 +390,9 @@ def measured(part, view, spec):
         got = view.take(f"ends on Ø{spec['reach']}", lambda f: f["kind"] == "round" and not f["hollow"] and is_(2 * (np.linalg.norm(f["at"]) + f["r"]), spec["reach"]))
         out |= dict(reach=number(2 * (np.linalg.norm(got[0]["at"]) + got[0]["r"])), ends=len(got))
     if "cones" in spec:
-        got = view.take(f"a cone Ø{spec['cones']}", lambda f: f["kind"] == "cone" and is_(f["wide"], spec["cones"]))
-        out |= dict(cone=number(got[0]["wide"]), cone_deep=number(got[0]["high"] - got[0]["low"]), half=number(got[0]["half"], 1))
+        for i, d in enumerate(one("cones")):
+            got = view.take(f"a cone Ø{d}", lambda f: f["kind"] == "cone" and is_(f["wide"], d))
+            out |= {f"cone{i or ''}": number(got[0]["wide"]), f"cone_deep{i or ''}": number(got[0]["high"] - got[0]["low"]), f"half{i or ''}": number(got[0]["half"], 1)}
     if "slopes" in spec:
         got = view.take(f"slopes of {spec['slopes']}", lambda f: f["kind"] == "slope" and abs(f["lean"] - spec["slopes"]) < .06)
         out |= dict(slope=number(got[0]["lean"], 1), slopes=len(got))

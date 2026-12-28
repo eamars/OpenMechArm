@@ -395,7 +395,7 @@ word = [{ on = "F", tip = [-28.99, -28.99], at = [84, 158], text = "Ø{d}", of =
         { on = "F", tip = [-46.5, 13.0], at = [66, 64], text = "At F: {wide} wide, out to {off},\ncorners R{r}", of = { wide = 22.0, walls = [48.0, 11.0], rounds = 6.0, at = [[-44.88, 8.66], [-39.14, 23.6]] } },
         { on = "F", tip = [-23.0, -6.5], at = [66, 128], text = "At G 2 pockets {wide} wide,\n{deep} deep, open to Ø33", of = { wide = 9.0, floors = 6.0 } },
         { on = "F", tip = [8.8, -17.0], at = [248, 132], text = "At H {wide} wide, {deep} deep, open to Ø33", of = { wide = 10.0, floors = 4.0 } },
-        { on = "F", tip = [-30.0, 14.19], at = [66, 78], text = "Slot for the camera's\nwires, {wide} wide, {deep} deep,\nits middle through A", of = { wide = 5.0, floors = 3.2, cones = 35.0 } },
+        { on = "F", tip = [-30.0, 14.19], at = [66, 78], text = "Slot for the camera's\nwires, {wide} wide, {deep} deep,\nits middle through A", of = { wide = 5.0, floors = 3.2, cones = [35.0, 7.5] } },
         { on = "F", tip = [13.65, 18.8], at = [248, 72], text = "Shelf for the switch's bridge,\n{deep} deep, {off} to {off1}\noff the middle, corners R{r}", of = { walls = [16.71, 20.95, 16.28, 22.78], rounds = 6.4, floors = [4.8, 8.0] } },
         { on = "T", tip = [6.0, 11.5], at = [336, 166], text = "{cone_deep} × 45°", of = { cones = 13.0, floors = 11.0 } },
         { on = "B", tip = [-3.8, 36.37], at = [40, 24], text = "{n} posts Ø{d},\nround the threads D", of = { rounds = 6.0, at = [[-5.03, 33.63], [-28.68, -18.27], [30.56, -14.9]] } }]
