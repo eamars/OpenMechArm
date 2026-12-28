@@ -27,8 +27,8 @@ h1{display:flex;align-items:center;gap:11px;font-size:25px;line-height:1.3;font-
 .why{margin:5px 0 16px;color:#3d454d} .why.bad{border-left:3px solid #e09b1a;padding-left:10px;color:#1d2126}
 .next{border:1px solid #c5ccd3;border-radius:10px;padding:14px 16px;margin-bottom:18px} .next p+*,.next ol+*{margin-top:10px} .next ol{padding-left:20px} .next li{padding:2px 0} .next .now{font-weight:600} .next .was{color:#7b848d}
 .next li em{float:right;font-style:normal;font-weight:400;color:#5b636c} .next li.was em{color:#2f8f4e} .next li.bad em{color:#9a5b00} .next .line{margin-top:16px;color:#3d454d} .next a{color:#1f5fae}
-.go{width:100%;height:46px;border:0;border-radius:8px;background:#1f5fae;color:#fff;font-weight:600;font-size:16px} .go:hover{background:#184e91} .two{display:flex;gap:10px} .two .go{flex:2} .tools{flex-wrap:wrap} .tools .plain{flex:1 1 45%} .tools+p{margin-top:10px} .ring{display:flex;gap:14px;align-items:center;margin-bottom:12px} .ring svg{flex:none} .next .less{height:34px;margin-top:10px;font-size:14px}
-.plain{flex:1;width:100%;height:46px;border:1px solid #aab3bc;border-radius:8px;background:#fff;font-size:16px} .plain:hover{background:#f3f6f9}
+.go{width:100%;height:46px;border:0;border-radius:8px;background:#1f5fae;color:#fff;font-weight:600;font-size:16px} .go:hover{background:#184e91} .two{display:flex;gap:10px} .two .go{flex:2} .tools{flex-wrap:wrap} .tools .plain{flex:1 1 45%} .tools+p{margin-top:10px} .ring{display:flex;gap:14px;align-items:center;margin-bottom:12px} .ring svg{flex:none} .next .less{height:auto;min-height:34px;padding:6px 8px;line-height:1.2;margin-top:10px;font-size:14px}
+.hold{height:76px;touch-action:none;user-select:none;-webkit-user-select:none} .held,.held:hover{background:#9a5b00} .plain{flex:1;width:100%;height:46px;border:1px solid #aab3bc;border-radius:8px;background:#fff;font-size:16px} .plain:hover{background:#f3f6f9}
 .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px} .by{display:flex;gap:5px} .by button{padding:3px 11px;border-radius:6px;border:1px solid #c5ccd3;background:#fff} .by .on{background:#1d2126;color:#fff;border-color:#1d2126}
 .joint{display:grid;grid-template-columns:82px minmax(70px,86px) minmax(70px,86px) minmax(92px,1fr);align-items:center;gap:8px;height:43px;border-top:1px solid #e8ebee} .joint.hot{background:#f3f6f9;margin:0 -10px;padding:0 10px;border-radius:7px}
 .joint button{height:33px;border:1px solid #aab3bc;border-radius:7px;background:#fff;padding:0} .joint button:hover:not([aria-disabled=true]){border:2px solid #1f5fae;color:#1f5fae;font-weight:600;background:#eef4fc} .joint button[aria-disabled=true]{color:#b8bfc6;border-color:#e0e4e7;cursor:default}
@@ -67,8 +67,8 @@ const HAND = `<svg viewBox="0 0 120 86" width="120" height="86"><path d="M6 78A5
 const LOST = {"another joint": "It is not the one whose zero was shown.", "set anew": "Somebody has set its zero anew.", "elsewhere": "It does not stand where it stood when the power went.", "in doubt": "What it says of its angle and what the arm feels of gravity do not agree."};
 const FILES = ["control.uf2", "control-watch.uf2"];
 const API = "/api/v1", WHO = "this page", NEAR = 10, ROUND = {counterclockwise: "↺", clockwise: "↻"}, $ = id => document.getElementById(id);
-const DOING = {"lead out": "Leading the arm out", "switch on": "Switching on", "switch on weak": "Switching on", "set up": "Setting up", "take zero": "Taking the zero", "ask for pin": "Asking for the pin", "zeros are ours": "One moment", "find zero": "Finding the zero", "learn marks": "Learning the magnet marks", "set zeros fine": "At the base plate", "put tool back": "Putting the tool back", "renew boards": "The boards get their new programs", "stop": "Stopping"};
-let arm = null, log = [], lost = "", refused = "", step = 5, over = null, last = "", rows = {}, card = "", turns = "", sent = false, asking = false, choosing = false, pins = [], byPin = "", later = false, other = false, again = "", offered = [1, 5];
+const DOING = {"lead out": "Leading the arm out", "switch on": "Switching on", "switch on weak": "Switching on", "set up": "Setting up", "take zero": "Taking the zero", "ask for pin": "Asking for the pin", "zeros are ours": "One moment", "find zero": "Finding the zero", "learn marks": "Learning the magnet marks", "set zeros fine": "At the base plate", "put tool back": "Putting the tool back", "renew boards": "The boards get their new programs", "stop": "Stopping", "open brake": "At a brake"};
+let arm = null, log = [], lost = "", refused = "", step = 5, over = null, last = "", rows = {}, card = "", turns = "", sent = false, asking = false, choosing = false, pins = [], byPin = "", later = false, other = false, brake = "", held = false, holding = 0, again = "", offered = [1, 5];
 
 // ---- words
 const big = text => text ? text[0].toUpperCase() + text.slice(1) : "";
@@ -125,6 +125,8 @@ function situation() {
     card: theirs.length ? `<button class="go" data-do="renew-boards">Give ${theirs.length === 1 ? "it its new program" : "them their new programs"}: ${lasts(theirs.length)}</button>` : `<p>This computer has no program for ${strange.length === 1 ? "it" : "them"}: <b>python Firmware/build.py chip</b> makes it.</p>`};
   asking = asking && off;
   choosing = choosing && off;
+  brake = off || what === "open brake" ? brake : "";
+  if (brake) return byHand();
   if (what && what !== "move") return {well: true, title: DOING[what] ?? `Taking the ${arm.asked_for.tool}`, why: `${plain(arm.doing)}.`, card: ""};
   if (!off && arm.arm !== "on") return {title: arm.arm === "gone" || arm.arm === "unknown" ? "No word from the arm" : big(arm.arm), why: plain(arm.why), card: ""};
   if (holder) return {title: off ? `Stopped in the ${holder}’s holder` : `In the ${holder}’s holder`, note: "Not while it stands in a holder.",
@@ -196,6 +198,55 @@ function unfit(first, off) {
   if (pins) return {...all, why: "All six zeros are newly set.", card: `<p>It touches the plate at 18 places, in about 5 minutes. ${ALONE}</p><div class="two"><button class="go" ${anew}>Feel the base plate anew</button>${BRAKES}</div>`};
   return {...all, card: `<p><b>Was the plate off, or is another probe or stylus on?</b> Either takes about 5 minutes. ${ALONE}</p><button class="go" data-do="set-zeros-fine">No: touch it once more</button><button class="plain less" ${free ? `${anew}>Yes: feel it anew` : `data-other="1">Yes: all six zero pins go in again`}</button>`};
 }
+// ---- a joint's brake, open as long as somebody holds the button
+const FALLS = ["J2", "J3"];
+function byHand() {
+  const part = partOf(brake), open = arm.brake_open === brake, note = "Not while the arm is on its brakes.", none = "<button class=\"plain less\" data-brake=\"\">";
+  if (brake === "which") return {well: true, title: "On its brakes", note, why: "A joint whose brake is open turns freely. The shoulder and the elbow fall.",
+    card: `<div class="two tools">${Object.entries(arm.joints).map(([name, j]) => `<button class="plain" data-brake="${name}">${big(j.part)}</button>`).join("")}</div>${none}None of them</button>`};
+  if (FALLS.includes(brake) && !held) return {title: "The arm falls when this brake opens", hot: brake, note, why: "One person holds the arm up. Another one has the grip in one hand and this page in the other.",
+    card: `<p>Is the bridge plug in the grip’s place? Then that hand stays at the emergency stop.</p><button class="go" data-held="1">Somebody holds the arm</button>${none}Leave the brake shut</button>`};
+  return {well: !open, title: open ? `The ${part}’s brake is open` : "On its brakes", hot: brake, note,
+    why: open ? arm.turned === null ? "" : `It has been turned by ${degrees(Math.abs(arm.turned))} so far.` : holding ? "One moment." : arm.done && arm.asked_for.what === "open brake" ? `${plain(arm.done)}.` : `The ${part}’s brake opens while you hold the button, and shuts when you let go.`,
+    card: `${FALLS.includes(brake) ? "" : "<p>The grip in your other hand, or that hand at the emergency stop.</p>"}<button class="go hold" data-hold="${brake}">Hold: open the ${part}’s brake</button>${none}Done</button>`};
+}
+async function hold(joint) {
+  const mine = holding = performance.now(), how = {joint, ...(FALLS.includes(joint) && {somebody_holds_the_arm: true})};
+  refused = "";
+  for (let on = false; mine === holding;) {
+    try {
+      await ask("/arm/open-brake", {...how, ...(on && {goes_on: true})});
+      on = true;
+    } catch (no) {
+      if (on || !arm.doing) {                                   // after the last time the arm is set up again: that takes a moment
+        if (mine === holding) [holding, refused] = [0, no.message ?? "No word from the arm’s program"];
+        break;
+      }
+    }
+    await look();
+    await new Promise(r => setTimeout(r, 100));
+  }
+  show();
+}
+function letGo() {
+  if (!holding) return;
+  holding = 0;
+  ask("/arm/open-brake", {joint: brake, let_go: true}).catch(() => {}).then(look);
+}
+document.addEventListener("pointerdown", e => {
+  const b = e.target.closest("[data-hold]");
+  if (b && e.button === 0) hold(b.dataset.hold);
+});
+document.addEventListener("keydown", e => {
+  const b = e.target.closest?.("[data-hold]");
+  if (!b || e.key !== " " && e.key !== "Enter") return;
+  e.preventDefault();
+  if (!e.repeat) hold(b.dataset.hold);
+});
+for (const end of ["pointerup", "pointercancel", "blur", "pagehide"]) window.addEventListener(end, letGo);
+window.addEventListener("keyup", e => (e.key === " " || e.key === "Enter") && letGo());
+document.addEventListener("visibilitychange", () => document.hidden && letGo());
+document.addEventListener("contextmenu", e => e.target.closest("[data-hold]") && e.preventDefault());       // a long touch
 function whose() {
   const names = Object.entries(arm.joints).map(([name, j]) => `<button class="plain" data-do="ask-for-pin" data-whose="${name}">${big(j.part)}</button>`).join("");
   return `<p>Which one was off, or had its wires changed, or was hit? Its zero pin has to go in again before the next job.</p><div class="two tools">${names}</div><button class="plain less" data-choose="">None of them</button>`;
@@ -260,14 +311,19 @@ function doubtful(doubts, off) {
 
 // ---- the page
 function show() {
-  const its = situation(), html = its.card || "<p>Nothing to do.</p>";
+  const its = situation(), lets = arm && !lost && !brake && !asking && !choosing && may("open-brake"), html = (its.card || "<p>Nothing to do.</p>") + (lets ? `<button class="plain less" data-brake="which">Open a brake by hand</button>` : "");
   $("dot").className = its.well ? "well" : "";
   $("title").textContent = its.title;
   const bad = !lost && !arm.doing && (refused || arm.went_wrong);                 // what went wrong last takes the place of the reason, until something else is asked for
   $("why").textContent = bad ? plain(bad) : its.why + (its.well && !arm.doing && arm.look_at ? ` ${plain(arm.look_at)}.` : "");
   $("why").classList.toggle("bad", Boolean(bad));
   if (html !== card) $("next").innerHTML = card = html;
-  $("next").hidden = !its.card;
+  $("next").hidden = !its.card && !lets;
+  const its_hold = $("next").querySelector("[data-hold]");      // the same button all the time, as a finger is on it
+  if (its_hold) {
+    its_hold.classList.toggle("held", Boolean(holding));
+    its_hold.textContent = holding && arm.brake_open ? "Let go: the brake shuts" : `Hold: open the ${partOf(brake)}’s brake`;
+  }
   const steps = offered = its.steps ?? offered;                 // on its brakes they stay as they were: whoever looks for the pin goes on as finely as before
   step = steps.includes(step) ? step : 5;
   const by = steps.map(s => `<button data-step="${s}" class="${s === step ? "on" : ""}">${s}°</button>`).join("");
@@ -325,7 +381,7 @@ function made(name) {
   return {line, part, angle, buttons};
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest("[data-do],[data-step],[data-ask],[data-choose],[data-again],[data-pins],[data-by-pin],[data-later],[data-other]");
+  const b = e.target.closest("[data-do],[data-step],[data-ask],[data-choose],[data-again],[data-pins],[data-by-pin],[data-later],[data-other],[data-brake],[data-held]");
   if (!b) return;
   if (b.dataset.ask !== undefined || b.dataset.gauge) {
     asking = Boolean(b.dataset.ask);
@@ -344,6 +400,11 @@ document.addEventListener("click", e => {
     refused = arm.went_wrong = "";
   }
   later ||= Boolean(b.dataset.later);
+  if (b.dataset.brake !== undefined) {
+    [brake, held, refused] = [b.dataset.brake, false, ""];
+    if (arm.asked_for.what === "open brake") arm.went_wrong = "";
+  }
+  held ||= Boolean(b.dataset.held);
   if (b.dataset.other !== undefined || b.dataset.changed) {
     other = Boolean(b.dataset.other);                           // another base plate, probe or stylus, and no zero is left to feel it with
     refused = "";

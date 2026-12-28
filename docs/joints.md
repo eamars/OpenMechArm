@@ -23,7 +23,7 @@ No joint has been on a bench yet: this is what the maker states. What the papers
 | Is pin 3 of the CAN socket the return of the power line? | It is named the metal shell's earth (E_GND), not a signal return | U 43, 77 | our reference wire from pin 3 to the link's lug is right. Whether the shell meets the power return inside is still measured |
 | Are the paired sockets joined inside? | Yes: power, CAN and safety line are each drawn with the same pins on both sockets, and EYOU chains joints through them | U 41, figures 4-3 and 4-4 on U 76, the outline drawings | chain at the wrist as planned |
 | Does the bore's tube turn with the output? | Yes. In EYOU's models of the PHU14 and PHU17 the tube and the output's cap are one body, from the output face to 4.4 mm before the back. The PHU20's model has no inner parts; EYOU's exploded view shows the same build | the models, U 34 | the wires twist at the joint's back, where they leave the turning tube. A slip ring's rotor is turned from there |
-| How is a brake opened by hand? | There is no lever or screw for it in the papers. It opens by command, without the drive being enabled: 0x2110 = 0, then 0x2111 = 0. EYOU's own program does the same with P01.10 and P01.11. **Nothing is saved in the joint while it is on manual:** it would wake that way at every power-on, on paper with its brake open. Our set-up puts 0x2110 back to 1 and reads it back, but only after that. It needs at least 22 V. Without power EYOU's advice for its own arms is to push the arm with 700 N or more, which may damage the joint | U 73, 88, C 193, E 9 | [`safety.md`](safety.md), a trapped hand |
+| How is a brake opened by hand? | There is no lever or screw for it in the papers. It opens by command, without the drive being enabled: 0x2110 = 0, then 0x2111 = 0. EYOU's own program does the same with P01.10 and P01.11. **Nothing is saved in the joint while it is on manual:** it would wake that way at every power-on, on paper with its brake open. Our set-up puts 0x2110 back to 1 and reads it back, but only after that. It needs at least 22 V. Without power EYOU's advice for its own arms is to push the arm with 700 N or more, which may damage the joint | U 73, 88, C 193, E 9 | [a brake opened by hand](#a-brake-opened-by-hand), below |
 | Does EYOU stand behind an output that sits on a flat face without a rim? | No. It asks for a rim over at least 3/5 of the register and warns that a badly fitted output may bend for good | U 60 | known and accepted, see [`mechanics.md`](mechanics.md) |
 | What does the output bearing take in a knock? | Half its static rating: safety factor 2 "during vibrations and impacts" | U 69 | `sim/dynamics.py` already uses it |
 
@@ -52,6 +52,17 @@ The defaults in the EDS file prove nothing here: it says 0 nearly everywhere, al
 - **It changes nothing for the arm at work:** each set-up writes all of them again.
 
 **The safe stop is not a rated one.** A setting switches it off, though the manual forbids that in normal operation. In mode 4 the joint slows down after the input has opened, which takes current: so there, at least, the joint's program reads the input, and the input does not cut the motor by itself. Whether it does in mode 3 is for the bench. And no paper gives a safety rating (SIL or PL), and the SGS verification names only EN 60204-1 and EN ISO 12100. So the 48 V is cut besides.
+
+## A brake opened by hand
+
+For a joint that has to be turned by hand: a trapped hand, a joint that does not come on any more, an arm to be folded for a repair. On the arm's page, "Open a brake by hand", while the arm stands on its brakes. Tried on the simulated arm (`python sim/brake_check.py`), on no real joint yet.
+
+- **One joint at a time, and only while the button is held.** The page says ten times a second that the finger is down. The control board leaves the brake open for 0.3 s each time it hears that, and no other joint is switched on meanwhile.
+- **Shoulder and elbow** open only after a person has said that somebody holds the arm: it falls with them.
+- **What shuts it:** the button let go, the page hidden, Stop, the grip or the emergency stop, each within 0.2 s, of which the brake itself takes 0.15. The page or its network gone: 0.7 s.
+- **The control board's own program hangs:** then nothing on the line shuts the brake. The grip does, or the emergency stop, 0.6 s after it is let go, as the joint loses its power. So whoever has the page has one of the two in the other hand. When the program starts anew, the first thing it does is to shut all six.
+- **A joint that does not say that its brake is shut** is told so again and again, and the page asks for the grip to be let go.
+- **Afterwards** the arm is set up anew before it can be switched on, and says so if the joint was turned past its travel.
 
 ## An arm to compare with: EYOU's EC05
 

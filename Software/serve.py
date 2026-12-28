@@ -101,7 +101,7 @@ def checked(sent, takes, see, kind):
 def usage(path):
     """What an action takes, for its GET and for the schema."""
     its = by_hand.WHAT[ACTIONS[path]]
-    example = {"set up": {}, "move": {"joint": "J1", "by": 5}, "switch on weak": {"tool_is_off": True}, "ask for pin": {"joint": "J4"}, "take zero": {"joint": "J2", "pin_is_in": True}, "zeros are ours": {"nobody_set_them": True}, "take tool": {"tool": "hotend"}, "lock switch set": {"by_its_gauge": True}}.get(ACTIONS[path], {})
+    example = {"set up": {}, "move": {"joint": "J1", "by": 5}, "switch on weak": {"tool_is_off": True}, "ask for pin": {"joint": "J4"}, "take zero": {"joint": "J2", "pin_is_in": True}, "open brake": {"joint": "J2", "somebody_holds_the_arm": True}, "zeros are ours": {"nobody_set_them": True}, "take tool": {"tool": "hotend"}, "lock switch set": {"by_its_gauge": True}}.get(ACTIONS[path], {})
     return {"method": "POST", "about": its.about, "takes": {**its.takes, "who": WHO}, "example": {**example, "who": "your name"}}
 
 
@@ -163,7 +163,7 @@ class Server:
         if state != self._was and not (state == "ready" and self.hand.busy):       # gravity has not been asked yet: a word on the shoulder's zero would be too early
             self._was = state
             link = self.hand.link
-            self._note(arm=state, why=link.why, **({"says": f"The arm has stopped: {link.why}"} if state in ("stopped", "gone") and not link.asked_to_stop else {}))
+            self._note(arm=state, why=link.why, **({"says": f"The arm has stopped: {link.why}"} if state in ("stopped", "gone") and not link.asked_to_stop and not link.brake_is_shut else {}))
 
     # ---- what can be read
     def _there(self):
@@ -211,6 +211,8 @@ class Server:
         self._there()
         with self.lock:
             what, who = ACTIONS[path], how.pop("who", "did not say")
+            if self.hand.goes_on(what, **how):
+                return {"begun": path, "doing": self.hand.doing, "then": "it stays open as long as this goes on"}
             before, no = self._asked if self.hand.busy else None, self.hand.may(what)
             code = "not_now" if no else "refused"
             no = no or self.refuses(what, how) or self.hand.do(what, **how)

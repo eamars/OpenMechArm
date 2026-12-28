@@ -33,6 +33,7 @@ void control_sent(int line);
 
 bool control_set_up(void);                      // from ASLEEP, READY or STOPPED: this is also how a fault is reset. false: not now, or the power box does not say "go"
 bool control_zero(int j);                       // from READY only: this joint's zero pin is in, so where it stands is its zero from now on. It keeps that, starts anew and is set up again: some 4 s, SETTING_UP. false: not now
+bool control_brake(int j, bool held);           // open while this is asked again and again; less than 0 shuts it at once. held: a person says that somebody holds the arm
 bool control_ready(void);                       // set up, and on its brakes
 bool control_stops(void);                       // joints are slowing down, and send current back into the 48 V
 bool control_ours(int j, uint32_t number, int32_t raw);     // from READY only: a person says that this joint, turned without power or new to this board, still has its zero. false: it needs its pin

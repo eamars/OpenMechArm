@@ -313,6 +313,24 @@ def offered_by(state, what):
     return f"{ARM}/{what}" in state["can_now"]
 
 
+def holds_a_brake():
+    """The page says every tenth of a second that the finger is still down (sim/brake_check.py has what ends it)."""
+    client = Client(serve.simulated(0))
+    brake, no = f"{ARM}/open-brake", client.asks("set-up")
+    alone = client.sends("POST", brake, {"joint": "J2"})
+    begun = client.sends("POST", brake, {"joint": "J6"})[0]
+    held = []
+    while begun == 200 and len(held) < 2000 and (len(held) < 5 or client.arm()["brake_open"] != "J6"):
+        held.append(client.sends("POST", brake, {"joint": "J6", "goes_on": True})[0])
+    other = client.sends("POST", brake, {"joint": "J4", "goes_on": True})
+    let_go = client.sends("POST", brake, {"joint": "J6", "let_go": True})[0]
+    after = client.ended()
+    late, entries = client.sends("POST", brake, {"joint": "J6", "goes_on": True}), [e for e in client.sends("GET", serve.LOG)[1]["log"] if e.get("asked") == brake]
+    good = not no and alone[0] == 409 and "somebody holds" in alone[1]["error"]["message"] and set(held) == {200} and other[0] == 409 and let_go == 200 and "is shut" in after["done"] and late[0] == 409
+    say(good and len(entries) == 4, f"a brake held open from the page: {len(held)} times it says that the finger is still down, and the log keeps only the first; {after['done'] or after['went_wrong']}. After that the same words open nothing: {late[1]['error']['message'] if late[0] != 200 else 'NOT SO'}")
+    client.ends()
+
+
 def sets_the_lock_switch():
     """The switch was set without its gauge. Whoever has only the address finds out, has a person set it, and proves it."""
     there = situations.with_a_wrong_switch()
@@ -499,7 +517,7 @@ def a_control_board_nobody_can_read():
         f"one whose reports are laid out otherwise, so that not one of them can be read: the same is said of it: {state['why'][:90]} ...")
 
 
-CHECKS = [every_door_leads_in, nothing_wrong_is_taken, it_is_stopped, the_page, to_the_zero_pin, joints_were_turned, by_its_magnet_mark, out_of_a_holder, takes_a_tool, sets_the_lock_switch, gives_the_boards_their_programs, boards_that_speak_otherwise,
+CHECKS = [every_door_leads_in, nothing_wrong_is_taken, it_is_stopped, the_page, to_the_zero_pin, joints_were_turned, by_its_magnet_mark, out_of_a_holder, takes_a_tool, holds_a_brake, sets_the_lock_switch, gives_the_boards_their_programs, boards_that_speak_otherwise,
           stopped_while_a_program_comes, an_older_control_board, a_control_board_nobody_can_read]
 
 

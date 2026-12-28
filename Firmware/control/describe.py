@@ -117,7 +117,7 @@ def described():
                        ("HEARTBEAT_WATCH", f"0x{next(s['value'] for s in joints[0]['settings'] if s['is'] == 'watch'):X}"),
                        ("BOX_LOOKS", text["box"]["looks"]), ("BOX_STEADY_MS", text["box"]["steady"]), ("BOX_PATIENCE_MS", text["box"]["patience"]),
                        ("PATIENCE_MS", text["watch"]["patience"]), ("WATCH_SAYS_MS", text["watch"]["says"]),
-                       ("JOINED_MS", text["watch"]["joined"] * 1000), ("SIDES_EACH_MS", round(sides.EACH * 1000)), ("SIDES_LOOK_MS", round(sides.LOOK * 1000)),
+                       ("JOINED_MS", text["watch"]["joined"] * 1000), ("JOINED_OFF_MS", round(text["watch"]["joined_off"] * 1000)), ("SIDES_EACH_MS", round(sides.EACH * 1000)), ("SIDES_LOOK_MS", round(sides.LOOK * 1000)),
                        ("SIDES_LEAST", f"{sides.FREE[0]}f"), ("SIDES_MOST", f"{sides.FREE[1]}f"),
                        ("LIMIT_TOLD_MS", text["push"]["told"]), ("LIMIT_SAME_PART", round(1 / text["push"]["same"])), ("LOCK_FOR_MS", text["push"]["lock_for"] * 1000),
                        ("GRAVITY_JOINT", down["joint"]), ("GRAVITY_ALSO", also["joint"]), ("GRAVITY_OVER_MS", text["gravity"]["over"]), ("GRAVITY_WAIT_MS", text["gravity"]["wait"]), ("GRAVITY_AGREES", f"{text['gravity']['agrees']}f"), ("GRAVITY_ENOUGH", f"{text['gravity']['enough']}f"),
@@ -153,7 +153,8 @@ def described():
     lock, turns = next((k, j) for k, j in enumerate(joints) if j["push"]["lock"])
     out += ["};", f"#define LOCK_JOINT {lock}", f"#define RING_END {round(text['touch']['ring'] * part(turns, turns['push']['lock']) / 1000)}       // thousandths of what its motor is rated for: it pushes so hard at the end of the lock ring's way",
             "// the same, by how much J2 and J3 push otherwise when something is in the flange's way; 0 = the others, which nobody looks at",
-            f"static const int32_t IN_THE_WAY[JOINTS] = {{{', '.join(str(round(part(j, text['touch']['pushes']) / 1000)) if j['name'] in ('J2', 'J3') else '0' for j in joints)}}};"]
+            f"static const int32_t IN_THE_WAY[JOINTS] = {{{', '.join(str(round(part(j, text['touch']['pushes']) / 1000)) if j['name'] in ('J2', 'J3') else '0' for j in joints)}}};",
+            f"static const bool FALLS[JOINTS] = {{{', '.join(str(j['name'] in text['by_hand']['falls']).lower() for j in joints)}}};         // the arm does, when this one's brake opens"]
     row = lambda v: "{" + ", ".join(f"{x + 0.0:.6f}f" for x in v) + "}"
     out += ["", "// the boards on the two links that GRAVITY_JOINT joins, the one below it first, then those of GRAVITY_ALSO: which of our boards, and what their sensors' push is multiplied with to get its parts along",
             "// up and side. Each one's lean is atan2(side, up), and the joint's angle is the first one's less the second one's", "static const struct {", "    int board;", "    float up[3], side[3];",

@@ -1291,6 +1291,55 @@ old = "amps - mean < CLAMP_AMPS"
 new = "amps - 0 * mean < CLAMP_AMPS"
 says = "FAIL  a tool takes all it may meanwhile"
 
+# --- sim/brake_check.py: a brake that a person holds open
+[[mistake]]
+check = "sim/brake_check.py"
+what = "a brake stays open when nobody asks for it any more"
+file = "Firmware/control/core/control.c"
+old = "} else if (--now.left <= 0) {"
+new = "} else if (now.left <= 0) {"
+says = "FAIL  the computer hangs"
+
+[[mistake]]
+check = "sim/brake_check.py"
+what = "a control board that starts anew does not shut the brakes"
+file = "Firmware/control/core/control.c"
+old = "        joints_shut_brake(j);                   // this program may have gone while a person had one open\n"
+new = "        (void) j;\n"
+says = "FAIL  the control board starts anew"
+
+[[mistake]]
+check = "sim/brake_check.py"
+what = "the control board opens the elbow's brake though nobody holds the arm"
+file = "Firmware/control/core/control.c"
+old = " || (FALLS[j] && !held)"
+new = " || (FALLS[j] && !held && false)"
+says = "FAIL  a program that asks for the elbow's brake"
+
+[[mistake]]
+check = "sim/brake_check.py"
+what = "a joint that does not shut its brake is told so once"
+file = "Firmware/control/core/control.c"
+old = "        joints_shut_brake(now.shuts);           // and so on"
+new = "        (void) 0;           // and so on"
+says = "FAIL  and it is told so again and again"
+
+[[mistake]]
+check = "sim/brake_check.py"
+what = "the watch shuts the lines at once while a brake is open"
+file = "Firmware/control/watch/watch.c"
+old = "(any_on() ? JOINED_MS : JOINED_OFF_MS)"
+new = "(any_on() ? JOINED_MS : 0)"
+says = "FAIL  something on the computer's side"
+
+[[mistake]]
+check = "sim/brake_check.py"
+what = "the page does not say that only the grip is left"
+file = "Software/by_hand.py"
+old = "            elif self.failed and not looks_shut and STAYS_OPEN not in self.failed:"
+new = "            elif self.failed and not looks_shut and not self.failed:"
+says = "FAIL  the control board's program hangs"
+
 # --- Firmware/pins.py. That two pins changed over on a board are found it tries by itself, on every board at each run
 [[mistake]]
 check = "Firmware/pins.py"

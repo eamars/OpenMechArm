@@ -12,6 +12,8 @@
 #define TRIES 3
 #define RATED_CURRENT 0x2008
 #define NO_JOINT (-1)
+#define BRAKE_FOLLOWS 0x2110    // the drive; or else
+#define BRAKE_SHUT 0x2111       // this says how it is
 
 // EYOU's way to a new zero (communication manual, 4.7.4): in the mode for it, this bit rising in the control word makes 0 of where the joint stands. A fault would be in the way, so it is
 // reset first; no word here switches a drive on. In the pause the watch may shut the gates, when nobody has asked it for this. The mode goes back before everything is kept, and what it says of its angle has the last word
@@ -20,6 +22,10 @@ static const step_t TAKE_ZERO[] = {
     {MODE, 0, 1, CHECK, MODE_OF_THE_ZERO}, {0, 0, 0, PAUSE, WATCH_LOOKS_MS}, {CONTROL_WORD, 0, 2, WRITE, 0x10}, {ITS_ANGLE, 0, 4, NEAR, ZERO_NEAR},
     {CONTROL_WORD, 0, 2, WRITE, 0x00}, {MODE, 0, 1, CHECK, MODE_IN_USE}, {KEEP_ALL, 0, 1, KEEP, 1},
 };
+
+// EYOU's way to open a brake without the drive (communication manual, 0x2110 and 0x2111). On the way back it is told to shut before it follows the drive again
+static const step_t OPEN_BRAKE[] = {{BRAKE_FOLLOWS, 0, 1, CHECK, 0}, {BRAKE_SHUT, 0, 1, CHECK, 0}};
+static const step_t SHUT_BRAKE[] = {{BRAKE_SHUT, 0, 1, WRITE, 1}, {BRAKE_FOLLOWS, 0, 1, CHECK, 1}};
 
 joint_t joints[JOINTS];
 
@@ -175,6 +181,18 @@ void joints_set_up(void) {
 
 void joints_take_zero(int j) {
     begin(j, TAKE_ZERO, sizeof TAKE_ZERO / sizeof TAKE_ZERO[0]);
+    work[j].step = -1;
+    next(j);
+}
+
+void joints_open_brake(int j) {
+    begin(j, OPEN_BRAKE, sizeof OPEN_BRAKE / sizeof OPEN_BRAKE[0]);
+    work[j].step = -1;
+    next(j);
+}
+
+void joints_shut_brake(int j) {
+    begin(j, SHUT_BRAKE, sizeof SHUT_BRAKE / sizeof SHUT_BRAKE[0]);
     work[j].step = -1;
     next(j);
 }

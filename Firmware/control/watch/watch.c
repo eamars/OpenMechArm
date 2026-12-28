@@ -61,7 +61,7 @@ static struct {
     int32_t trusted_at;                                     // and where it stood then
     uint64_t knocked;                                       // when a board of ours felt a knock while the arm moved
     sides_t sides;                                          // is the control side joined to the arm
-    uint64_t joined;                                        // since when it is, while the arm is on
+    uint64_t joined;                                        // since when it is
     bool wanted, may_ask, hot, feeds;                       // the hot tool's 24 V: the leader asks for them; and has said "off" since it last asked for a tool that is gone, or for another one; one is on and its ring shut; the pin
     uint64_t wanted_at, hot_at, spoke;                      // when that was heard last, and the tool itself
     contact_t contact;
@@ -203,6 +203,8 @@ static void commanded(int j, const uint8_t *data) {
     if (!before && (on || PREPARES(word))) {
         if (!clamp_allows()) {
             shut(NO_CLAMP, j);
+        } else if (now.sides != SIDES_APART) {
+            shut(NO_JOINED, NOBODY);
         } else if (!now.joints[j].watches) {
             shut(NO_UNWATCHED, j);                          // it would not stop when the gates shut
         } else if (apart(target, now.joints[j].angle) > NEXT_TO) {
@@ -647,7 +649,7 @@ static void look_at_the_sides(void) {
     if (now.joined == NOT_YET) {
         now.joined = now.clock;
     }
-    if (!any_on() || now.clock - now.joined > (uint64_t) JOINED_MS * MS) {
+    if (now.clock - now.joined > (uint64_t) (any_on() ? JOINED_MS : JOINED_OFF_MS) * MS) {
         shut(NO_JOINED, NOBODY);
     }
 }

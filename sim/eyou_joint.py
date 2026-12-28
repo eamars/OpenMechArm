@@ -343,6 +343,8 @@ class Joint:
         self.od[key] = value
         if key == (0x6040, 0):
             self._command(value)
+        elif key in ((0x2110, 0), (0x2111, 0)) and self.state != "enabled":
+            self._by_hand(self.od[0x2110, 0] == 0 and self.od[0x2111, 0] == 0)
         elif key == (0x607A, 0):
             self.start = self.pulses() if self.demand is None else self.path      # from where the way to the last one has got to
             self.target, self.synced = value, self.clock.now
@@ -480,6 +482,13 @@ class Joint:
         self.opens = self.clock.now + self.od[0x2113, 0] / 1000         # the drive holds, then the brake opens, then it follows
         self.motor.follow(self.motor.angle, self._most())
         self._note("is on")
+
+    def _by_hand(self, opens):
+        """Its brake opened by command, with no drive; or shut again, which takes as long as after the drive."""
+        if opens:
+            self.motor.loose()
+        elif self.motor.how == "loose" and self.ending is None:
+            self._let_go()
 
     def _from_here(self, pulses):
         self.demand = self.path = float(pulses)

@@ -386,6 +386,9 @@ again = 1000                # ms until it is told again when it has not said yes
 more = 0.05                 # A more that a joint takes with its drive on, 2.5 W: a guess, and at the least. The first joint on the bench shows it. Half of it for each joint behind a board is the limit
 settles = 200               # ms from when the drives are off, or on and the arm stands, until the amps count;
 mean = 300                  # ms, and over so long
+[by_hand]                   # the brake that a person opens from the arm's page to turn a joint by hand, its drive off. EYOU's joints do that by command, and forget it with their power (docs/joints.md)
+open = 300                  # ms the control board leaves it open for each time it is asked. Whoever wants it open goes on asking
+falls = ["J2", "J3"]        # the arm falls when one of these opens: only after a person has said that somebody holds it
 [clamp]                     # the board at the arm's foot that burns off what the joints send back, should the braking module in the power box fail. The control board's watch tries it each time before the drives go
 #                             on: it makes one push of current, and the T board there says how long that was (Hardware/boards/clamp/README.md)
 board = "T board at J1"
@@ -590,6 +593,7 @@ patience = 50               # ms the leader has to stop the arm by itself when a
 says = 10                   # ms between two of its messages to the computer
 joined = 10                 # s from when it finds the control side joined to the arm until it shuts the gates: the computer brings the arm to a stand on its path meanwhile.
 #                             How it finds out: Hardware/boards/control/README.md, "Are the two sides apart?". Its numbers are in zeros.py beside it
+joined_off = 0.5            # the same while no joint is on, for which none is switched on: a person may have a brake open, and nothing shuts it any more once the gates are shut
 
 [box]                       # the power box's signals. The two quick contacts, which both processors of the control board read. They open when the emergency stop is pressed, the grip let go or the braking module
 #                             too hot, 0.43 s at least before the joints lose their power (sim/power_box.py). "Go" is both of them, after both have been seen at "stop": so one that is stuck is
@@ -701,9 +705,10 @@ state = [
     "on",                   # the drives hold the arm, and follow a path when there is one
     "stopping",             # each joint slows down and shuts its brake
     "stopped",              # nothing moves until the joints are set up again, on purpose
+    "brake open",           # a person has the brake of one joint open, its drive off, to turn it by hand
 ]
-why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool", "limit", "zero", "past its travel", "zero not taken", "power box"]
-ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder", "zero", "doubt", "program", "ours", "no limits", "clamp"]
+why = ["nothing", "asked", "no answer", "refused", "wrong", "fault", "silent", "let go", "not on", "line", "computer", "knock", "hot", "no warmth", "board", "tool", "limit", "zero", "past its travel", "zero not taken", "power box", "brake", "brake stays open"]
+ask = ["nothing", "set up", "switch on", "stop", "tool", "gates", "pictures", "tool power", "lock torque", "switch on weak", "at holder", "zero", "doubt", "program", "ours", "no limits", "clamp", "brake"]
 asked = ["done", "not now", "other arm", "unknown", "in doubt"]
 path = ["taken", "full", "past a limit", "too fast", "not now", "untested", "other tool", "touched", "touches already", "not at a holder"]
 until = ["nothing", "ring", "probe", "tool"]    # what a path ends at
@@ -772,6 +777,8 @@ sides = ["being tried", "apart", "joined", "cannot tell"]       # the watch: con
 "no warmth" = "the {board} cannot tell any more how warm it is: a temperature sensor or its wire is broken"
 "board" = "the {board} does not answer any more"
 "tool" = "{tool}"
+"brake" = "{joint}'s brake was open, and is shut again"
+"brake stays open" = "{joint} does not say that its brake is shut. Let go of the grip, or press the emergency stop: that takes its power, and the brake shuts"
 "limit" = "{joint} does not have the torque limit it was told to have, or does not say which it has"
 "zero" = "{joint} does not stand where it says any more: the boards on its two links feel gravity {detail} degrees beside that. Either the link has slipped on the joint or a board has come loose. The joint's zero pin tells which"
 "past its travel" = "{joint} went past its travel, to {detail} degrees by its own count"

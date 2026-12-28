@@ -57,6 +57,8 @@ void joints_start(void);
 void joints_set_up(void);       // begins with all of them at once
 bool joints_set_up_runs(void);
 void joints_take_zero(int j);   // where it stands on its brake is its zero, and it keeps that with all its settings as they are. Runs and ends as a set-up does
+void joints_open_brake(int j);  // its drive is off. Both run and end as a set-up does, and a set-up shuts it as well
+void joints_shut_brake(int j);
 void joints_wake(int j);        // it starts anew, as if its power had gone and come
 void joints_cycle(void);
 bool joints_hear(const frame_t *frame);     // false: nothing a joint should have said

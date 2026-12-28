@@ -328,6 +328,24 @@ class Link:
         """Whether the computer's side is joined to the metal of the arm: "apart" is good."""
         return self.says["sides"][self.watch.report["sides"]] if self.watch and self.watch.report else "apart"
 
+    def open_brake(self, joint, held=False):
+        """A joint's brake opens, its drive off, and stays so for a third of a second: whoever wants it open asks again and again. held: a person says that somebody holds the arm, without which those it falls with stay shut."""
+        self.leader.ask("brake", [[j["name"] for j in _arm()[0]].index(joint), int(held)])
+
+    def shut_brake(self):
+        """At once, and not only when nobody asks any more."""
+        self.leader.ask("brake", [-1])
+
+    @property
+    def brake_of(self):
+        """The joint whose brake a person has open."""
+        return _arm()[0][self.report["joint"]]["name"] if self.state == "brake open" else ""
+
+    @property
+    def brake_is_shut(self):
+        """It stopped because nobody held it open any more, and has said that it is shut."""
+        return self.report is not None and self.state == "stopped" and self.says["why"][self.report["why"]] == "brake"
+
     @property
     def contact(self):
         """That of the hot tool's supply in the power box: a word of says["contact"]."""

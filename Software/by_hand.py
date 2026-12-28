@@ -38,6 +38,8 @@ MOST = 1.0                      # degrees that a new zero may be off, by its pin
 ALL = "all six"
 COUNTED = ["none", "one", "two", "three", "four", "five"]
 RENEWED = 70.0                  # s until a board has kept its new program or has its old one back, at the very worst: the control board gives up before (arm/buses.toml, [program])
+STAYS_OPEN = "Let go of the grip"
+HELD, SHUTS = 0.6, 0.35         # s that a brake stays open after a person last said that they hold its button; until it holds again, and has said so
 SOON, COMES, APART, AWAKE, READY, KNOWN, ON, ANEW = 0.5, 2.5, 20.0, 4.0, 5.0, 1.5, 3.0, 15.0        # s: until the power box says "go" after reset; until it says that its 48 V are there; until the watch knows that the computer's side and the arm's are not joined, which it tries first of all; until the joints have woken up; until they have their settings; until gravity has been asked as well; until they are switched on
 NAMES = [j["name"] for j in planner.JOINTS]
 PARTS = ["base", "shoulder", "elbow", "forearm", "wrist", "tool"]       # what each joint turns, for a person
@@ -53,6 +55,8 @@ class ByHand(Steps):
         self.plate = plate or Plate()                           # where the arm felt the base plate when its zeros were last shown
         self.programs, self._gets = programs or {}, {}          # by the kind of board; how it stands with each board that gets one
         self.tools = [t for t in TOOLS if tools is None or t in tools]
+        self._held, self._stood = -np.inf, None                 # when somebody last said that they hold a brake's button; where its joint stood as it opened
+        self._opened, self._shut_at = "", None                  # the joint whose brake may still be open, as far as anybody knows; since when it looks shut
         self.missed = False                                     # whether the arm came beside its touch probe, so that somebody has to put it on by hand
         self.done, self._rooms, self._moving, self._words, self._near, self._asked = True, {}, False, {}, (None, ""), {}
 
@@ -72,9 +76,10 @@ class ByHand(Steps):
         at, ways = self._is_at() if known else [None] * len(NAMES), self._ways() if known else [(None, None)] * len(NAMES)
         ours, turned = (self._by_word(), link.may_be_ours) if known else ({}, {})
         face = ARM.fk(np.radians(at))[:3, 3] if known and link.zero == "agrees" else None
+        opened = link.brake_of if link.state == "brake open" else ""
         rests = bool(known and link.zero == "agrees" and np.abs(at - REST_DEG).max() < 0.5)
         return {"arm": link.state, "went_wrong": self.failed, "done": self.came if self.done else "", "doing": self.doing, "asked_for": self._asked, "moves": bool(link.report and link.report["moves"]),
-                "why": link.why if link.report or link.other_arm else link.leader.wire or UNHEARD, "asked_to_stop": link.asked_to_stop, "zero": link.zero_words, "first_zero": link.first_words, "knows_plate": self.plate.known, "unfit": link.first_zeros.unfit, "probe_missed": self.missed and bool(link.first_zeros.by), "look_at": link.look_at, "lock_switch": link.switch.stands, "tool": link.tool_words if link.report else UNHEARD, "tool_on": not self._bare(), "tools": self.tools,
+                "why": link.why if link.report or link.other_arm else link.leader.wire or UNHEARD, "asked_to_stop": link.asked_to_stop, "zero": link.zero_words, "first_zero": link.first_words, "knows_plate": self.plate.known, "unfit": link.first_zeros.unfit, "probe_missed": self.missed and bool(link.first_zeros.by), "look_at": link.look_at, "brake_open": opened, "turned": round(float(at[NAMES.index(opened)] - self._stood), 1) if opened and self._stood is not None else None, "lock_switch": link.switch.stands, "tool": link.tool_words if link.report else UNHEARD, "tool_on": not self._bare(), "tools": self.tools,
                 "can_now": [what for what in WHAT if not may[what]], "not_now": {what: why for what, why in may.items() if why},
                 "untried": self._untried(at) if link.state == "on" and not self.busy else "", "at_rest": rests, "holder": known and self._holder() or "", "tool_face": None if face is None else {"up": round(float(face[2])), "out": round(float(np.hypot(face[0], face[1])))},
                 "control_board": "" if link.report is None and not link.other_arm else "other" if link.other_arm else "well", "boards": self._boards(),
@@ -148,6 +153,8 @@ class ByHand(Steps):
             return link.why
         if link.report is None or link.gone:
             return link.why if link.report else link.leader.wire or UNHEARD
+        if state == "brake open":
+            return f"{link.brake_of}'s brake is open"
         if self.busy or link.running or link.report["moves"]:
             return f"the arm is busy{': ' + self.doing if self.busy else ''}. It can be stopped"
         if link.renews:
@@ -227,6 +234,15 @@ class ByHand(Steps):
         return self.link.tool is None or self.link.tool["state"] in ("none", "unseen")
 
     # ---- what can be asked for
+    def goes_on(self, what, **how):
+        """Whether that is only a word on a brake that is open already: whoever holds the button says so again and again, and says when they let go."""
+        if what != "open brake" or not (how.get("goes_on") or how.get("let_go")):
+            return False
+        its = self.busy and self._asked.get("what") == what and self._asked.get("joint") == how.get("joint")
+        if its:
+            self._held = -np.inf if how.get("let_go") else self.link.now
+        return its or bool(how.get("let_go"))
+
     def do(self, what, **how):
         """"" when it has begun, else why not."""
         if what not in WHAT:
@@ -243,6 +259,17 @@ class ByHand(Steps):
         self._asked = {"what": what, **how}
         self.says, self.done, self.failed, self.came, self._moving, self._steps = "", False, "", DONE.get(what, ""), what == "move", steps
         return ""
+
+    def tick(self):
+        super().tick()
+        link, said = self.link, self.link.report and self.link.says["why"][self.link.report["why"]]
+        if self._opened and said:
+            looks_shut = not link.gone and link.state != "brake open" and said != "brake stays open"
+            self._shut_at = (self._shut_at or link.now) if looks_shut else None
+            if looks_shut and link.now - self._shut_at >= SHUTS:
+                self._opened = ""
+            elif self.failed and not looks_shut and STAYS_OPEN not in self.failed:
+                self.failed += f". {planner.TEXT['why']['brake stays open'].format(joint=self._opened)}"
 
     def _still_well(self):
         if self.link.state == "gone" or self._moving and self.link.state != "on":
@@ -387,6 +414,53 @@ class ByHand(Steps):
             if not good:
                 raise Stuck(still)
             self.came = f"the zero of {links.listed(good)} counts as before{'. ' + still if still else ''}"
+        return steps()
+
+    # ---- a brake that a person holds open, to turn a joint by hand
+    def _open_brake(self, joint, somebody_holds_the_arm=False, goes_on=False, let_go=False):
+        if joint not in NAMES:
+            raise Stuck(f'there is no joint "{joint}". There are {", ".join(NAMES)}')
+        if goes_on:
+            raise Stuck(f"{joint}'s brake is shut again. Let go, and press anew")
+        falls = joint in planner.TEXT["by_hand"]["falls"]
+        if falls and somebody_holds_the_arm is not True:
+            raise Stuck(f"a person has to say first that somebody holds the arm up: it falls when {joint}'s brake opens. Ask one, and say somebody_holds_the_arm = true when it is so")
+        self._held = self.link.now
+
+        def steps():
+            link, held = self.link, lambda: self.link.now - self._held < HELD
+            try:
+                yield from self._ready()
+            except Stuck:
+                if link.state != "stopped":                     # a joint that does not come on any more is turned by hand all the same
+                    raise
+            if not held():
+                self.came = f"{joint}'s brake stayed shut: it was let go of before"
+                return
+            self.says, asked, self._opened, self._shut_at = f"opening {joint}'s brake", link.now, joint, None
+            link.open_brake(joint, falls)
+            yield from self._until(lambda: link.state == "brake open", SOON)
+            if link.state != "brake open":
+                raise Stuck(link.why or f"{joint}'s brake does not open")
+            self._stood, self.says = self._is_at()[NAMES.index(joint)], f"{joint}'s brake is open"
+            while held() and link.state == "brake open" and link.sides == "apart":        # else the watch shuts its gates soon, and nothing would get through to the joint
+                if link.now - asked >= planner.TEXT["by_hand"]["open"] / 3000:
+                    asked = link.now
+                    link.open_brake(joint, falls)
+                yield
+            self.says = f"shutting {joint}'s brake"
+            if link.state == "brake open":
+                link.shut_brake()
+            yield from self._until(lambda: link.state != "brake open", SOON)
+            yield from self._until(lambda: False, SHUTS)
+            if not link.brake_is_shut:
+                raise Stuck(link.why or f"{joint}'s brake is shut: the arm is {link.state}")
+            turned = self._is_at()[NAMES.index(joint)] - self._stood
+            self.came = f"{joint} was turned by {abs(turned):.0f}° by hand, and its brake is shut" if abs(turned) >= 0.5 else f"{joint}'s brake was open, and is shut again"
+            try:
+                yield from self._set_up()                       # it stands elsewhere now
+            except Stuck:
+                pass                                            # why is said as after any stop
         return steps()
 
     def _is_far(self, degrees):
@@ -778,6 +852,12 @@ WHAT = {
     "lock switch set": Action(ByHand._lock_switch_set, f"A person says: \"{lock_switch.SAID}\". The switch under the lock ring was set again, or there is another one, or another flange: the arm forgets how it stood before. At each tool that it takes it reads "
                               "whether the switch stands right, and takes none when it does not. The arm has to be on its brakes", {
         "by_its_gauge": {"type": "boolean", "needed": True, "about": "true when a person at the arm says that the switch was set by its gauge and that its screw is tight"}}),
+    "open brake": Action(ByHand._open_brake, f"A person at the arm turns a joint by hand: its brake opens, its drive stays off, and it shuts {HELD:g} seconds after this was last asked for. It is a button that is held down on the arm's page, "
+                        "not something to do for a person from afar", {
+        "joint": {"type": "string", "needed": True, "choices": NAMES, "about": "whose brake"},
+        "somebody_holds_the_arm": {"type": "boolean", "about": "for J2 and J3, with which the arm falls: true when a person says that somebody holds it up"},
+        "goes_on": {"type": "boolean", "about": "true each time but the first: it only keeps open what is open, and opens nothing anew"},
+        "let_go": {"type": "boolean", "about": "true: the button is up, and the brake shuts at once"}}),
     "stop": Action(ByHand._stop, "The arm comes to a stand and onto its brakes, whatever goes on. Never refused, and may be said again"),
 }
 STATE = {
@@ -797,6 +877,8 @@ STATE = {
     "unfit": "why the base plate does not fit what the arm has kept of it, and joint: which joint has slipped, or empty when it is the plate, the probe or its stylus. No job runs until that is settled. null: it fits",
     "probe_missed": "true when the arm, with a first zero, came down beside its touch probe: a person has to put that on by hand, with the arm on its brakes, and then the zeros can be set fine",
     "look_at": "what a person should see to when the arm is off. Nothing stops for it, but with the lock ring's switch out of place the arm takes no tool. Empty: nothing",
+    "brake_open": "the joint whose brake a person holds open to turn it by hand. Empty: all are shut",
+    "turned": "degrees that this joint was turned since. null: no brake is open",
     "lock_switch": "whether the switch that says that a tool is locked stands right, as the arm read it at the last tool it took. right. out of place: a person has to set it, and the arm takes no tool until then. "
                    "not read yet: it has taken none since that switch was set",
     "tool": "which tool is on",

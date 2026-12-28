@@ -16,6 +16,7 @@
 #include "zeros.h"
 
 #define STUCK_CYCLES 5                          // so long nothing gets through on a line, and it counts as broken
+#define BRAKE_OPEN_CYCLES (BRAKE_OPEN_MS / PERIOD_MS)
 #define STEP_CYCLES 100                         // so long all joints may take for each step of switching on
 
 // control words, and what the status word says to them (CiA 402)
@@ -54,6 +55,8 @@ static struct {
     int32_t rests[JOINTS];                      // how hard they pushed as the path began
     enum { NO_ZERO, SETS_UP, TAKES, KEEPS, WAKES, SETS_UP_AGAIN } zero;     // how far a joint is with its new zero, while SETTING_UP; which one, and for how many cycles
     int zero_of, zero_for;
+    int brake, left;                            // the joint whose brake a person has open, or NOBODY; cycles until it shuts unless they ask again
+    int shuts;                                  // the one that has not said yet that it is shut again
 } now;
 
 // What is left of a path is forgotten, and the next one begins from here
@@ -65,7 +68,7 @@ static void new_path(void) {
 
 void control_start(void) {
     memset(&now, 0, sizeof now);
-    now.joint = NOBODY;
+    now.joint = now.shuts = NOBODY;
     lines_start(LINES);
     box_start();
     joints_start();
@@ -78,12 +81,19 @@ void control_start(void) {
     rule_tool((const int32_t[3]) {0});
     path_start(now.target);
     port_gates(true);
+    for (int j = 0; j < JOINTS; j++) {
+        joints_shut_brake(j);                   // this program may have gone while a person had one open
+    }
 }
 
 // The first reason stays. Before the drives are on there is nothing to slow down
 static void stop(why_t why, int joint, int detail) {
     if (now.state == STOPPING || now.state == STOPPED) {
         return;
+    }
+    if (now.state == BRAKE_OPEN) {
+        now.shuts = now.brake;
+        joints_shut_brake(now.brake);
     }
     now.at_holder = false;
     now.why = why;
@@ -204,6 +214,7 @@ static void set_up_ends(void) {
     if (!zero_further()) {
         return;
     }
+    now.shuts = NOBODY;                         // each brake follows its drive again
     now.state = LOOKING;
     start_the_round();
 }
@@ -382,12 +393,38 @@ static bool all_stand(void) {
     return true;
 }
 
+// A joint that a person turns by hand is on nothing but that hand. Whatever ends this shuts the brake, and the arm has to be set up anew: it stands elsewhere
+static void brake_further(void) {
+    int j = now.brake;
+    if (joints[j].missed > MISSES) {
+        stop(WHY_SILENT, j, 0);
+    } else if (joints[j].set_up != SET_UP_RUNS && joints[j].set_up != SET_UP_DONE) {
+        stop(WHY_REFUSED, j, joints[j].index);
+    } else if (--now.left <= 0) {
+        stop(WHY_BRAKE, j, 0);
+    }
+}
+
+static void shut_further(void) {
+    if (joints[now.shuts].set_up == SET_UP_DONE) {
+        now.why = now.why == WHY_BRAKE_STAYS_OPEN ? WHY_BRAKE : now.why;
+        now.shuts = NOBODY;
+    } else if (joints[now.shuts].set_up != SET_UP_RUNS) {
+        if (box == BOX_GO) {
+            now.why = WHY_BRAKE_STAYS_OPEN;
+            now.joint = now.shuts;
+        }
+        joints_shut_brake(now.shuts);           // and so on, until it says so or has lost its power
+    }
+}
+
 // What the lights of all boards show
 static look_t look(void) {
     switch (now.state) {
     case ON:
         return path_moves() ? LOOK_MOVES : LOOK_STANDS;
     case SWITCHING_ON:
+    case BRAKE_OPEN:
         return LOOK_STANDS;
     case STOPPING:
     case STOPPED:
@@ -469,6 +506,12 @@ void control_cycle(void) {
         }
         break;
     case STOPPED:
+        if (now.shuts != NOBODY) {
+            shut_further();
+        }
+        break;
+    case BRAKE_OPEN:
+        brake_further();
         break;
     }
     round_of_frames();
@@ -506,6 +549,27 @@ bool control_zero(int j) {
     }
     now.zero_of = j;
     to_the_zero(SETS_UP);
+    return true;
+}
+
+bool control_brake(int j, bool held) {
+    if (j < 0) {
+        now.left = 0;
+        return true;
+    }
+    if (now.state == BRAKE_OPEN && now.brake == j) {
+        now.left = BRAKE_OPEN_CYCLES;
+        return true;
+    }
+    if (box != BOX_GO || (now.state != READY && now.state != STOPPED) || now.shuts != NOBODY || sending_on() || j >= JOINTS || (FALLS[j] && !held) || joints[j].missed > MISSES) {
+        return false;
+    }
+    now.state = BRAKE_OPEN;
+    now.why = WHY_NOTHING;
+    now.brake = now.joint = j;
+    now.detail = 0;
+    now.left = BRAKE_OPEN_CYCLES;
+    joints_open_brake(j);
     return true;
 }
 
