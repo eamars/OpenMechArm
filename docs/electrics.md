@@ -16,7 +16,7 @@ The computer, the set of boards, the cameras and where control and power are kep
 | Wrist's 48 V | two pairs from the forearm board, 18 AWG: one to J4, one whole through J4 to J5 and from there on to J6 | a wire that goes on from J4's second plug cannot get back into the clamp behind J4's bore, and one that turns outside it lasts too short. J4's plug also carries only J4's current now |
 | Forearm board | every line is broken here | the wrist's wires wear first. This way they are changed without touching the rest |
 | Main fuse | 10 A, a 58 V type | car fuses are for 32 V. Such a fuse may take half an hour to blow at 135 %, so every wire behind it stands 13.5 A |
-| Tool power | 200 W at 24 V: a 115 W hotend with room for a stronger one (owner) | |
+| Tool power | 200 W at 24 V while a tool warms up, 160 W for good: a 115 W hotend with room for a stronger one (owner) | the tool's two wires through J4 to J6 are reckoned for that |
 | Converter | one, 48 to 24 V, 300 W half-brick, flat on the forearm's metal, which is its heatsink | at the base it would need two more thick wires through every bore; in each tool its weight would sit where the wrist is weakest |
 | 24 V for the safety line | a small supply of its own in the power box, behind the same main switch and UPS | when it falls, every joint lets go |
 | Second power socket on a joint | covered with an empty plug | its pins are bare, and live |
@@ -205,7 +205,7 @@ an unknown one. The joints' 48 V is never touched. If the line opens while the a
 |---|---|
 | Back half | the tool plate, the same for all, with its three balls, three shoulder screws and one board with pads. In its front four M6 of ISO 9409-1-50-4-M6, so that a bought tool screws on |
 | Weight | at most 2.6 kg with its middle 100 mm out, which the shoulder sets, and 1.1 kg at 300 mm, which the mount sets with 3.3 N·m (`python arm/tool_limits.py`) |
-| Power | 24 V, 200 W, and 1000 µF at most across it: with more it does not come on, and it is not empty before the contacts part. More watts only with a supply of its own |
+| Power | 24 V, 200 W while it warms up and 160 W for good, and 1000 µF at most across it: with more it does not come on, and it is not empty before the contacts part. More watts only with a supply of its own |
 | Data | CAN, 1 Mbit/s, no 120 Ω, silent when without power. A tool that needs USB would need the free contacts and a cable through three joints |
 | Identity | its own number on CAN, or a resistor |
 | Air | none through the mount: a suction tool carries its own small pump |

@@ -55,9 +55,11 @@ Its program is `Firmware/control/watch/`. It says yes only while all of this hol
 | **Firmware that has to be right** | one | either of two | two, and the handing over between them | seven |
 | **Joints in step** | all from one processor | the same | 0.02 mm beside the path if one frame late, 0.07 mm for 0.5 ms | about the same as C |
 | **Our own line, busy at worst** | 49 % | 49 % | 91 % at 500 a second, so the forearm has to fill in the path itself | 133 %, so every board has to |
-| **Wires in the bores, J1 to J3** | 10, 10, 8 thin ones | the same | two fewer | four, four, two fewer. The thick 48 V wires wear out first in every option |
+| **Wires in the bores, J1 to J3** | 10, 10, 8 thin ones, without the cameras' | the same | two fewer | four, four, two fewer. The thick 48 V wires wear out first in every option |
 | **Walls between control and power** | as [ADR-001](../ADR-001-hardware_stack/) has them | none more | the forearm board now moves joints, so it needs an isolated supply and three isolated lines | the same on six boards |
 | **What it adds** | nothing | one processor module, a gate for each line and a second cable to the Jetson | - | two boards where no room is kept |
+
+**The figures are those of the day of the decision, 2026-12-25.** On 2026-12-28 the bores of J1 to J3 hold 22, 14 and 12 thin wires (`arm/wiring.toml`). All that came are the cameras', which pass there in every option. Our own line is busy 20 % of the time at worst, 43 with a tool that says whatever it can (`python arm/buses.py`).
 
 **Simulated:** the leader's failures in A and B, the watch's own, the steps (`steps.py`, geometry of the hardest print). C's and D's failures are put together from the same runs, not run as such. Wires, load and walls are the electronic coordinator's sums.
 

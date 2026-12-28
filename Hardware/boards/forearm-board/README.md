@@ -30,7 +30,7 @@ One, on the forearm over the converter. Every line to the wrist and the tool is 
 
 | Case | What has to happen |
 |---|---|
-| The line at 60 V, or at 76 V; plugged onto a live line | nothing is broken |
+| The line at 60 V, or at 76 V; plugged onto a live line | nothing on this board is broken. 76 V is the most there could be by sum, if a gear passed only half its torque and the braking module burnt nothing. The bought converter is made for 75 V for good and 100 V for 0.1 s, so there it stands 1 V over what its maker vouches for, for as long as the joints brake |
 | Plus and minus of the trunk changed over | nothing on this board is broken. The converter has no protection of its own, so this board gives it one |
 | A short in the wrist's 48 V | its fuse blows. The first three joints and CAN C go on |
 | A short in the converter | its fuse blows, the rest goes on |
@@ -145,7 +145,7 @@ The amps are measured behind "+ trunk", and behind that the wrist and the conver
 
 ## Room
 
-- **131 x 92 x 40 mm** over the converter, on four standoffs 95 x 69 mm apart, 30 mm high. The two at J4's side stand 10 mm outside that room, with an ear of the board at each.
+- **The board is 146 x 80 mm** with its two ears at J4's end, and 131 without them. **The room kept for it is 131 x 92 x 40 mm** over the converter; the 12 mm more across are for plugs and wires. It stands on four standoffs 95 x 69 mm apart, 30 mm high. The two at J4's side stand 10 mm outside that room, with an ear of the board at each.
 - **Four layers of copper,** the outer ones 35 µm; the one under the parts is the return, whole but for the tool's isolated corner.
 - **Its edges stand back where wires come round them from behind,** so that wires and plugs stay inside the room:
 
