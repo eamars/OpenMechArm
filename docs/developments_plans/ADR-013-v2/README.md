@@ -24,6 +24,8 @@
 
 13. **The probe's mount:** "we are just picking parts, and your design should be parametric to support as many types of touch probe as possible. Yes please prepare the holder for different parts and make sure, similar to the hot end tool plate, the touch probe one should be replaceable."
 
+14. **The power wires, on reading the wiring proposal:** "I'm not keen to use two thin wires to replace the one power wire unless that's for bending radius challenge." So the trunk stays one wire a pole, as in v1, and a pole is doubled only where a bore's bend asks for it. The proposal's four wires of 18 AWG were for a twin that is left when one fails, not for the bend; electronics takes them back and chooses the 48 V plug to suit one wire a pole.
+
 **On 13.** The probe already sits on a foot of its own, on four M3 in a tool plate that is the same for every tool, and its holder grips that plate, not the probe (`docs/mechanics.md`). But the foot is drawn from three figures for one kind only, a round shank pressed by two screws from the side. In v2 the foot becomes a family drawn from each probe's own figures: a clamp for a round shank, or a bore with the probe's own nuts for a threaded neck, the cable out at the side or back through the tool plate's bore, and the holder's post as high as the probe is long. The probes looked at stand in one table with their figures, the one from Taobao beside the one drawn. Printed while a probe is tried, as the hot end's adapters are; milled to the same outline for the one that stays, as plastic gives under a nut with the months. Which probe it is stays open.
 
 **On 10, from the record, and what the master coordinator recommended; the owner answered with 11:**
