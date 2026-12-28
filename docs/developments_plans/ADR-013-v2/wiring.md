@@ -120,7 +120,7 @@ A magnet of 5 x 3 mm sits in the link beyond the joint, a magnetic sensor (TI DR
 | How exact, 0.15° asked | likely 0.09 to 0.11°; at worst 0.13 at J1, 0.16 at J2, 0.14 at J3 ([the sum](marks.py)). J2 needs 0.26 to take the probe. **Two figures in it are assumed:** 2 mT of the motor's own field, 0.05 mm of creep. With twice the creep J3 comes to 0.20°, and needs 0.17 |
 | Sweep | the joint turns until it has passed both edges, 4° to each side of the mark. J2 and J3 have their marks in the rest pose; J1 turns from 40° to 14° and back, its mark lies at 20° |
 | Further off | a joint sees its magnet from 5° away. Beyond that a person turns it near with the page's buttons, until the page says it sees the mark; the pin is the last way |
-| Sensor dead, wire off | it rests at half its supply, so 0 or 3.3 V tells |
+| Sensor dead, wire off | without a magnet it rests at half its supply, and before one it stays 0.2 V clear of either end. So 0 or 3.3 V tells, at any time |
 | Magnet lost | no peak: the arm says "mark not found" and asks for the pin |
 | The joints' own sensors | 42 mm or more from any magnet; under 0.2 mT. What disturbs them no paper says |
 
