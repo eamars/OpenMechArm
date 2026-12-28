@@ -1,11 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 960" font-family="Segoe UI, Arial, sans-serif">
-<rect width="1560" height="960" fill="#ffffff"/>
-<rect x="205" y="48" width="1115" height="852" rx="12" fill="#f6f7f9" stroke="#c9ced6" stroke-width="1.5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 1110" font-family="Segoe UI, Arial, sans-serif">
+<rect x="0" y="0" width="1560" height="1110" rx="0" fill="#ffffff" stroke="none" stroke-width="0"/>
+<rect x="205" y="48" width="1115" height="1002" rx="12" fill="#f6f7f9" stroke="#c9ced6" stroke-width="1.5"/>
 <text x="222" y="38" font-size="16" fill="#1f2933" text-anchor="start" font-weight="600">In the power box</text>
 <text x="20" y="38" font-size="16" fill="#1f2933" text-anchor="start" font-weight="600">Outside</text>
-<text x="1340" y="38" font-size="16" fill="#1f2933" text-anchor="start" font-weight="600">To the arm and the computer</text>
-<path d="M95 100 L95 105" fill="none" stroke="#1f2933" stroke-width="3"/>
+<text x="1340" y="38" font-size="16" fill="#1f2933" text-anchor="start" font-weight="600">What leaves it</text>
 <text x="95" y="72" font-size="13" fill="#1f2933" text-anchor="middle">wall</text>
+<path d="M95 78 L95 98" fill="none" stroke="#1f2933" stroke-width="3"/>
 <path d="M89 96 L101 96 L95 106 Z" fill="#1f2933"/>
 <rect x="35" y="108" width="120" height="46" rx="6" fill="#ffffff" stroke="#4a5563" stroke-width="1.5"/>
 <text x="95" y="127" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="600">UPS</text>
@@ -17,105 +17,112 @@
 <text x="290" y="136" font-size="12" fill="#6b7480" text-anchor="middle">cuts both wires,</text>
 <text x="290" y="152" font-size="12" fill="#6b7480" text-anchor="middle">2 slow fuses 6.3 A,</text>
 <text x="290" y="168" font-size="12" fill="#6b7480" text-anchor="middle">all in its socket</text>
+<path d="M290 180 L290 192 L222 192 L222 970 L235 970" fill="none" stroke="#1f2933" stroke-width="3"/>
+<path d="M222 828 L235 828" fill="none" stroke="#1f2933" stroke-width="3"/>
+<circle cx="222" cy="828" r="4.5" fill="#1f2933"/>
 <rect x="405" y="96" width="150" height="213" rx="6" fill="#ffffff" stroke="#4a5563" stroke-width="1.5"/>
 <text x="480" y="122" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="600">48 V supply</text>
-<text x="480" y="140" font-size="12" fill="#6b7480" text-anchor="middle">RSP-750-48</text>
+<text x="480" y="140.0" font-size="12" fill="#6b7480" text-anchor="middle">RSP-750-48</text>
 <text x="480" y="166" font-size="12" fill="#6b7480" text-anchor="middle">15.7 A, limits itself,</text>
 <text x="480" y="182" font-size="12" fill="#6b7480" text-anchor="middle">stays on in a short</text>
 <text x="545" y="134" font-size="16" fill="#d1343f" text-anchor="middle">+</text>
 <text x="545" y="289" font-size="16" fill="#1f2933" text-anchor="middle">–</text>
-<path d="M555 130 L1360 130" fill="none" stroke="#d1343f" stroke-width="5"/>
-<path d="M555 285 L1360 285" fill="none" stroke="#1f2933" stroke-width="5"/>
+<path d="M555 130 L1360 130" fill="none" stroke="#d1343f" stroke-width="4"/>
+<path d="M555 285 L1360 285" fill="none" stroke="#1f2933" stroke-width="4"/>
 <rect x="606" y="106" width="68" height="48" rx="6" fill="#fff" stroke="#4a5563" stroke-width="1.5"/>
-<path d="M606 130 L674 130" fill="none" stroke="#d1343f" stroke-width="3"/>
+<path d="M606 130 L674 130" fill="none" stroke="#d1343f" stroke-width="4"/>
 <path d="M627 117 L627 143 L653 130 Z" fill="#d1343f"/>
 <path d="M654 116 L654 144" fill="none" stroke="#d1343f" stroke-width="3"/>
 <text x="640" y="98" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">Diode</text>
 <text x="640" y="170" font-size="12" fill="#6b7480" text-anchor="middle">DRDN20-48</text>
-<path d="M720 130 L720 285" fill="none" stroke="#d1343f" stroke-width="2"/>
-<rect x="710" y="181" width="20" height="52" fill="#fff" stroke="#d1343f" stroke-width="2"/>
+<path d="M720 130 L720 285" fill="none" stroke="#d1343f" stroke-width="2.0"/>
+<rect x="710" y="181" width="20" height="52" rx="0" fill="#fff" stroke="#d1343f" stroke-width="2"/>
 <circle cx="720" cy="130" r="4.5" fill="#d1343f"/>
 <circle cx="720" cy="285" r="4.5" fill="#1f2933"/>
 <text x="738" y="192" font-size="12" fill="#6b7480" text-anchor="start">470 Ω, 25 W: empties</text>
 <text x="738" y="208" font-size="12" fill="#6b7480" text-anchor="start">supply and diode</text>
 <text x="738" y="224" font-size="12" fill="#6b7480" text-anchor="start">after a stop</text>
-<rect x="786" y="121" width="48" height="18" rx="3" fill="#fff" stroke="#d1343f" stroke-width="2"/>
-<path d="M786 130 L834 130" fill="none" stroke="#d1343f" stroke-width="1.5"/>
-<text x="810" y="115" font-size="12" fill="#1f2933" text-anchor="middle"></text>
+<rect x="786" y="121" width="48" height="18" rx="3" fill="#fff" stroke="#d1343f" stroke-width="1.6"/>
+<path d="M786 130 L834 130" fill="none" stroke="#d1343f" stroke-width="2.0"/>
 <text x="810" y="112" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">Fuse 10 A</text>
 <text x="810" y="160" font-size="12" fill="#6b7480" text-anchor="middle">58 V type</text>
-<rect x="888" y="106" width="144" height="38" rx="6" fill="#fff" stroke="#4a5563" stroke-width="1.5"/>
-<path d="M888 130 L1032 130" fill="none" stroke="#d1343f" stroke-width="4"/>
-<rect x="902" y="125" width="28" height="10" fill="#fff" stroke="none"/>
-<circle cx="902" cy="130" r="3" fill="#fff" stroke="#d1343f" stroke-width="2"/><circle cx="930" cy="130" r="3" fill="#fff" stroke="#d1343f" stroke-width="2"/>
-<path d="M904 129 L927 117" fill="none" stroke="#d1343f" stroke-width="2.5"/>
-<rect x="946" y="125" width="28" height="10" fill="#fff" stroke="none"/>
-<circle cx="946" cy="130" r="3" fill="#fff" stroke="#d1343f" stroke-width="2"/><circle cx="974" cy="130" r="3" fill="#fff" stroke="#d1343f" stroke-width="2"/>
-<path d="M948 129 L971 117" fill="none" stroke="#d1343f" stroke-width="2.5"/>
-<rect x="990" y="125" width="28" height="10" fill="#fff" stroke="none"/>
-<circle cx="990" cy="130" r="3" fill="#fff" stroke="#d1343f" stroke-width="2"/><circle cx="1018" cy="130" r="3" fill="#fff" stroke="#d1343f" stroke-width="2"/>
-<path d="M992 129 L1015 117" fill="none" stroke="#d1343f" stroke-width="2.5"/>
-<text x="960" y="98" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">K1, stop contactor</text>
-<text x="960" y="162" font-size="12" fill="#6b7480" text-anchor="middle">three contacts in a row</text>
-<path d="M1130 130 L1130 285" fill="none" stroke="#d1343f" stroke-width="3"/>
+<text x="954" y="78" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">Two stop contactors in a row</text>
+<rect x="868" y="106" width="76" height="38" rx="6" fill="#fff" stroke="#4a5563" stroke-width="1.5"/>
+<path d="M868 130 L944 130" fill="none" stroke="#d1343f" stroke-width="4"/>
+<rect x="892" y="125" width="28" height="10" fill="#fff"/>
+<circle cx="892" cy="130" r="3" fill="#fff" stroke="#d1343f" stroke-width="1.6"/>
+<circle cx="920" cy="130" r="3" fill="#fff" stroke="#d1343f" stroke-width="1.6"/>
+<path d="M894 129 L917 117" fill="none" stroke="#d1343f" stroke-width="2.0"/>
+<text x="906" y="98" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">K1</text>
+<rect x="966" y="106" width="76" height="38" rx="6" fill="#fff" stroke="#4a5563" stroke-width="1.5"/>
+<path d="M966 130 L1042 130" fill="none" stroke="#d1343f" stroke-width="4"/>
+<rect x="990" y="125" width="28" height="10" fill="#fff"/>
+<circle cx="990" cy="130" r="3" fill="#fff" stroke="#d1343f" stroke-width="1.6"/>
+<circle cx="1018" cy="130" r="3" fill="#fff" stroke="#d1343f" stroke-width="1.6"/>
+<path d="M992 129 L1015 117" fill="none" stroke="#d1343f" stroke-width="2.0"/>
+<text x="1004" y="98" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">K3</text>
+<text x="954" y="162" font-size="12" fill="#6b7480" text-anchor="middle">in each, three contacts in a row</text>
+<path d="M1130 130 L1130 285" fill="none" stroke="#d1343f" stroke-width="2.0"/>
 <circle cx="1130" cy="130" r="4.5" fill="#d1343f"/>
 <circle cx="1130" cy="285" r="4.5" fill="#1f2933"/>
-<path d="M1236 130 L1236 285" fill="none" stroke="#d1343f" stroke-width="2"/>
-<rect x="1226" y="181" width="20" height="52" fill="#fff" stroke="#d1343f" stroke-width="2"/>
-<circle cx="1236" cy="130" r="4.5" fill="#d1343f"/>
-<circle cx="1236" cy="285" r="4.5" fill="#1f2933"/>
-<text x="1266" y="303" font-size="12" fill="#6b7480" text-anchor="end">470 Ω: empties</text>
-<text x="1266" y="318" font-size="12" fill="#6b7480" text-anchor="end">the arm's side</text>
-<path d="M345 160 L375 160 L375 400 L800 400 L800 311" fill="none" stroke="#2e8b4a" stroke-width="2.5"/>
-<path d="M375 295 L405 295" fill="none" stroke="#2e8b4a" stroke-width="2.5"/>
-<circle cx="375" cy="295" r="4.5" fill="#2e8b4a"/>
-<text x="385" y="417" font-size="12" fill="#2e8b4a" text-anchor="start">mains earth: from the inlet's pin to case, door, mounting plate, supply and diode</text>
 <rect x="1062" y="168" width="136" height="78" rx="6" fill="#ffffff" stroke="#4a5563" stroke-width="1.5"/>
 <text x="1130" y="187" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">Braking module</text>
 <text x="1130" y="204" font-size="12" fill="#6b7480" text-anchor="middle">burns what lifts the</text>
 <text x="1130" y="220" font-size="12" fill="#6b7480" text-anchor="middle">line above 54 V;</text>
 <text x="1130" y="236" font-size="12" fill="#6b7480" text-anchor="middle">heat switches on it</text>
-<text x="1370" y="120" font-size="13" fill="#d1343f" text-anchor="start" font-weight="600">48 V plus</text>
-<text x="1370" y="138" font-size="12" fill="#6b7480" text-anchor="start">trunk to the arm</text>
+<path d="M1236 130 L1236 285" fill="none" stroke="#d1343f" stroke-width="2.0"/>
+<rect x="1226" y="181" width="20" height="52" rx="0" fill="#fff" stroke="#d1343f" stroke-width="2"/>
+<circle cx="1236" cy="130" r="4.5" fill="#d1343f"/>
+<circle cx="1236" cy="285" r="4.5" fill="#1f2933"/>
+<text x="1262" y="303" font-size="12" fill="#6b7480" text-anchor="end">470 Ω: empties</text>
+<text x="1262" y="318" font-size="12" fill="#6b7480" text-anchor="end">the arm's side</text>
 <rect x="1286" y="112" width="13" height="191" rx="3" fill="#ffffff" stroke="#4a5563" stroke-width="1.5"/>
 <rect x="1301" y="112" width="13" height="191" rx="3" fill="#dfe4ea" stroke="#4a5563" stroke-width="1.5"/>
-<path d="M1286 130 L1314 130" fill="none" stroke="#d1343f" stroke-width="5"/>
-<path d="M1286 285 L1314 285" fill="none" stroke="#1f2933" stroke-width="5"/>
+<path d="M1286 130 L1314 130" fill="none" stroke="#d1343f" stroke-width="4"/>
+<path d="M1286 285 L1314 285" fill="none" stroke="#1f2933" stroke-width="4"/>
 <text x="1314" y="82" font-size="13" fill="#1f2933" text-anchor="end" font-weight="600">One 48 V socket</text>
 <text x="1314" y="98" font-size="12" fill="#6b7480" text-anchor="end">and in it the arm's plug</text>
+<text x="1370" y="120" font-size="13" fill="#d1343f" text-anchor="start" font-weight="600">48 V plus</text>
+<text x="1370" y="138" font-size="12" fill="#6b7480" text-anchor="start">trunk to the arm</text>
+<text x="1370" y="279" font-size="13" fill="#1f2933" text-anchor="start" font-weight="600">48 V return</text>
+<text x="1370" y="297" font-size="12" fill="#6b7480" text-anchor="start">trunk to the arm</text>
 <rect x="1345" y="158" width="195" height="92" rx="6" fill="#ffffff" stroke="#4a5563" stroke-width="1.5" stroke-dasharray="6 4"/>
 <path d="M1345 204 L1318 204" fill="none" stroke="#4a5563" stroke-width="1.5" stroke-dasharray="6 4"/>
 <text x="1442" y="180" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="600">Bench lead</text>
 <text x="1442" y="199" font-size="12" fill="#6b7480" text-anchor="middle">its plug takes the place</text>
-<text x="1442" y="215" font-size="12" fill="#6b7480" text-anchor="middle">of the arm's. Its safety and earth</text>
-<text x="1442" y="231" font-size="12" fill="#6b7480" text-anchor="middle">wires have their own terminals</text>
-<text x="1370" y="279" font-size="13" fill="#1f2933" text-anchor="start" font-weight="600">48 V return</text>
-<text x="1370" y="297" font-size="12" fill="#6b7480" text-anchor="start">trunk to the arm</text>
-<path d="M1275 326 L1360 326" fill="none" stroke="#2e8b4a" stroke-width="2.5"/>
+<text x="1442" y="215" font-size="12" fill="#6b7480" text-anchor="middle">of the arm's. Its earth wire</text>
+<text x="1442" y="231" font-size="12" fill="#6b7480" text-anchor="middle">has a terminal of its own</text>
+<path d="M345 160 L370 160 L370 412 L800 412 L800 311" fill="none" stroke="#2e8b4a" stroke-width="3"/>
+<path d="M370 295 L405 295" fill="none" stroke="#2e8b4a" stroke-width="3"/>
+<circle cx="370" cy="295" r="4.5" fill="#2e8b4a"/>
+<text x="380" y="428" font-size="12" fill="#2e8b4a" text-anchor="start">mains earth: inlet's pin, case, door, mounting plate, both big supplies, diode</text>
+<path d="M1275 326 L1360 326" fill="none" stroke="#2e8b4a" stroke-width="3"/>
 <circle cx="1275" cy="326" r="4.5" fill="#1f2933"/>
 <text x="1370" y="324" font-size="13" fill="#2e8b4a" text-anchor="start" font-weight="600">Earth wire</text>
 <text x="1370" y="341" font-size="12" fill="#6b7480" text-anchor="start">to the arm, never unplugged</text>
-<path d="M440 309 L440 333 L466 333" fill="none" stroke="#2866c4" stroke-width="2.5"/>
-<path d="M494 333 L520 333 L520 309" fill="none" stroke="#2866c4" stroke-width="2.5"/>
-<rect x="466" y="328" width="28" height="10" fill="#fff" stroke="none"/>
-<circle cx="466" cy="333" r="3" fill="#fff" stroke="#2866c4" stroke-width="2"/><circle cx="494" cy="333" r="3" fill="#fff" stroke="#2866c4" stroke-width="2"/>
-<path d="M468 332 L491 320" fill="none" stroke="#2866c4" stroke-width="2.5"/>
-<text x="480" y="353" font-size="12" fill="#1f2933" text-anchor="middle">K2 lets the supply run:</text>
-<text x="480" y="369" font-size="12" fill="#6b7480" text-anchor="middle">told so only once K1 has closed,</text>
-<text x="480" y="384" font-size="12" fill="#6b7480" text-anchor="middle">so nothing sparks there</text>
-<path d="M838 492 L838 360 L1355 360 L1355 470" fill="none" stroke="#2866c4" stroke-width="2.5"/>
-<rect x="916" y="355" width="28" height="10" fill="#fff" stroke="none"/>
-<circle cx="916" cy="360" r="3" fill="#fff" stroke="#2866c4" stroke-width="2"/><circle cx="944" cy="360" r="3" fill="#fff" stroke="#2866c4" stroke-width="2"/>
-<path d="M918 359 L941 347" fill="none" stroke="#2866c4" stroke-width="2.5"/>
+<circle cx="800" cy="285" r="4.5" fill="#1f2933"/>
+<path d="M800 285 L800 299" fill="none" stroke="#1f2933" stroke-width="2.0"/>
+<path d="M784 299 L816 299" fill="none" stroke="#1f2933" stroke-width="2.0"/>
+<path d="M790 305 L810 305" fill="none" stroke="#1f2933" stroke-width="2.0"/>
+<path d="M796 311 L804 311" fill="none" stroke="#1f2933" stroke-width="2.0"/>
+<text x="826" y="304" font-size="12" fill="#1f2933" text-anchor="start">The one point where mains earth, the metal of box and arm,</text>
+<text x="826" y="319" font-size="12" fill="#1f2933" text-anchor="start">the 48 V return and both 24 V returns are joined</text>
+<path d="M440 309 L440 333 L466 333" fill="none" stroke="#2866c4" stroke-width="2.0"/>
+<path d="M494 333 L520 333 L520 309" fill="none" stroke="#2866c4" stroke-width="2.0"/>
+<rect x="466" y="328" width="28" height="10" fill="#f6f7f9"/>
+<circle cx="466" cy="333" r="3" fill="#fff" stroke="#2866c4" stroke-width="1.6"/>
+<circle cx="494" cy="333" r="3" fill="#fff" stroke="#2866c4" stroke-width="1.6"/>
+<path d="M468 332 L491 320" fill="none" stroke="#2866c4" stroke-width="2.0"/>
+<text x="480" y="351" font-size="12" fill="#1f2933" text-anchor="middle">K2 lets the supply run:</text>
+<text x="480" y="366" font-size="12" fill="#6b7480" text-anchor="middle">told so only once K1 and K3 have</text>
+<text x="480" y="381" font-size="12" fill="#6b7480" text-anchor="middle">closed, so nothing sparks there</text>
+<path d="M838 492 L838 360 L1355 360 L1355 470" fill="none" stroke="#2866c4" stroke-width="2.0"/>
+<rect x="916" y="355" width="28" height="10" fill="#f6f7f9"/>
+<circle cx="916" cy="360" r="3" fill="#fff" stroke="#2866c4" stroke-width="1.6"/>
+<circle cx="944" cy="360" r="3" fill="#fff" stroke="#2866c4" stroke-width="1.6"/>
+<path d="M918 359 L941 347" fill="none" stroke="#2866c4" stroke-width="2.0"/>
 <text x="1115" y="352" font-size="12.5" fill="#2866c4" text-anchor="middle">closed while the supply gives 48 V</text>
 <text x="1115" y="376" font-size="12" fill="#6b7480" text-anchor="middle">the diode module's DC OK contact</text>
-<circle cx="800" cy="285" r="4.5" fill="#1f2933"/>
-<path d="M800 285 L800 299" fill="none" stroke="#1f2933" stroke-width="2"/>
-<path d="M784 299 L816 299" fill="none" stroke="#1f2933" stroke-width="2"/>
-<path d="M790 305 L810 305" fill="none" stroke="#1f2933" stroke-width="2"/>
-<path d="M796 311 L804 311" fill="none" stroke="#1f2933" stroke-width="2"/>
-<text x="826" y="304" font-size="12" fill="#1f2933" text-anchor="start">The one point where mains earth, the metal of box and arm,</text>
-<text x="826" y="319" font-size="12" fill="#1f2933" text-anchor="start">the 48 V return and the 24 V return are joined</text>
 <rect x="640" y="455" width="265" height="392" rx="8" fill="#fff4dd" stroke="#4a5563" stroke-width="1.5"/>
 <text x="735" y="560" font-size="15" fill="#1f2933" text-anchor="middle" font-weight="600">Safety relay</text>
 <text x="735" y="580" font-size="12" fill="#6b7480" text-anchor="middle">Omron G9SE-221-T05</text>
@@ -123,162 +130,221 @@
 <text x="735" y="612" font-size="12" fill="#6b7480" text-anchor="middle">reset by hand</text>
 <text x="648" y="496" font-size="11" fill="#6b7480" text-anchor="start">T11</text>
 <text x="648" y="536" font-size="11" fill="#6b7480" text-anchor="start">T12</text>
+<text x="648" y="590" font-size="11" fill="#6b7480" text-anchor="start">T22</text>
 <text x="648" y="626" font-size="11" fill="#6b7480" text-anchor="start">T21</text>
-<text x="648" y="586" font-size="11" fill="#6b7480" text-anchor="start">T22</text>
 <text x="648" y="716" font-size="11" fill="#6b7480" text-anchor="start">T31</text>
 <text x="648" y="746" font-size="11" fill="#6b7480" text-anchor="start">T32</text>
-<path d="M640 492 L40 492 L40 532 L640 532" fill="none" stroke="#e08a00" stroke-width="2.5"/>
-<path d="M640 622 L40 622 L40 582 L640 582" fill="none" stroke="#e08a00" stroke-width="2.5"/>
+<text x="648" y="809" font-size="11" fill="#6b7480" text-anchor="start">A1, T33</text>
+<path d="M640 492 L40 492 L40 532 L640 532" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<path d="M640 622 L40 622 L40 582 L640 582" fill="none" stroke="#e08a00" stroke-width="2.0"/>
 <path d="M110 488 L110 618" fill="none" stroke="#6b7480" stroke-width="1.5" stroke-dasharray="4 4"/>
-<rect x="96" y="487" width="28" height="10" fill="#fff" stroke="none"/>
-<circle cx="96" cy="492" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/><circle cx="124" cy="492" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/>
-<path d="M98 491 L124 488" fill="none" stroke="#e08a00" stroke-width="2.5"/>
-<rect x="96" y="617" width="28" height="10" fill="#fff" stroke="none"/>
-<circle cx="96" cy="622" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/><circle cx="124" cy="622" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/>
-<path d="M98 621 L124 618" fill="none" stroke="#e08a00" stroke-width="2.5"/>
+<rect x="96" y="487" width="28" height="10" fill="#ffffff"/>
+<circle cx="96" cy="492" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<circle cx="124" cy="492" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<path d="M98 491 L124 488" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<rect x="96" y="617" width="28" height="10" fill="#ffffff"/>
+<circle cx="96" cy="622" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<circle cx="124" cy="622" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<path d="M98 621 L124 618" fill="none" stroke="#e08a00" stroke-width="2.0"/>
 <text x="110" y="450" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">Emergency</text>
 <text x="110" y="466" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">stop button</text>
 <text x="20" y="646" font-size="12" fill="#6b7480" text-anchor="start">wired in for good,</text>
 <text x="20" y="661" font-size="12" fill="#6b7480" text-anchor="start">two separate contacts</text>
 <path d="M520 488 L520 618" fill="none" stroke="#6b7480" stroke-width="1.5" stroke-dasharray="4 4"/>
-<rect x="506" y="487" width="28" height="10" fill="#fff" stroke="none"/>
-<circle cx="506" cy="492" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/><circle cx="534" cy="492" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/>
-<path d="M508 491 L534 488" fill="none" stroke="#e08a00" stroke-width="2.5"/>
-<rect x="506" y="617" width="28" height="10" fill="#fff" stroke="none"/>
-<circle cx="506" cy="622" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/><circle cx="534" cy="622" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/>
-<path d="M508 621 L534 618" fill="none" stroke="#e08a00" stroke-width="2.5"/>
+<rect x="506" y="487" width="28" height="10" fill="#f6f7f9"/>
+<circle cx="506" cy="492" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<circle cx="534" cy="492" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<path d="M508 491 L534 488" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<rect x="506" y="617" width="28" height="10" fill="#f6f7f9"/>
+<circle cx="506" cy="622" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<circle cx="534" cy="622" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<path d="M508 621 L534 618" fill="none" stroke="#e08a00" stroke-width="2.0"/>
 <text x="520" y="450" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">Heat switches</text>
 <text x="520" y="466" font-size="12" fill="#6b7480" text-anchor="middle">on the braking module</text>
 <rect x="262" y="510" width="200" height="88" rx="6" fill="none" stroke="#6b7480" stroke-width="1.5" stroke-dasharray="6 4"/>
 <path d="M320 528 L320 578" fill="none" stroke="#6b7480" stroke-width="1.5" stroke-dasharray="4 4"/>
-<rect x="306" y="527" width="28" height="10" fill="#fff" stroke="none"/>
-<circle cx="306" cy="532" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/><circle cx="334" cy="532" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/>
-<path d="M308 531 L331 519" fill="none" stroke="#e08a00" stroke-width="2.5"/>
-<rect x="306" y="577" width="28" height="10" fill="#fff" stroke="none"/>
-<circle cx="306" cy="582" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/><circle cx="334" cy="582" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/>
-<path d="M308 581 L331 569" fill="none" stroke="#e08a00" stroke-width="2.5"/>
+<rect x="306" y="527" width="28" height="10" fill="#f6f7f9"/>
+<circle cx="306" cy="532" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<circle cx="334" cy="532" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<path d="M308 531 L331 519" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<rect x="306" y="577" width="28" height="10" fill="#f6f7f9"/>
+<circle cx="306" cy="582" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<circle cx="334" cy="582" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<path d="M308 581 L331 569" fill="none" stroke="#e08a00" stroke-width="2.0"/>
 <text x="345" y="562" font-size="13" fill="#1f2933" text-anchor="start" font-weight="600">Hold-to-run grip</text>
 <text x="262" y="646" font-size="12" fill="#6b7480" text-anchor="start">On a plug of its own. Without the grip a plug with two bridges</text>
 <text x="262" y="661" font-size="12" fill="#6b7480" text-anchor="start">goes in; with nothing in it the arm stays still</text>
-<path d="M640 712 L262 712 L262 742 L640 742" fill="none" stroke="#e08a00" stroke-width="2.5"/>
-<rect x="541" y="707" width="28" height="10" fill="#fff" stroke="none"/>
-<circle cx="541" cy="712" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/><circle cx="569" cy="712" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/>
-<path d="M543 711 L566 699" fill="none" stroke="#e08a00" stroke-width="2.5"/>
+<path d="M640 712 L262 712 L262 742 L640 742" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<rect x="541" y="707" width="28" height="10" fill="#f6f7f9"/>
+<circle cx="541" cy="712" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<circle cx="569" cy="712" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<path d="M543 711 L566 699" fill="none" stroke="#e08a00" stroke-width="2.0"/>
 <text x="555" y="690" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">Reset button</text>
-<rect x="431" y="707" width="28" height="10" fill="#fff" stroke="none"/>
-<circle cx="431" cy="712" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/><circle cx="459" cy="712" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/>
-<path d="M433 711 L459 708" fill="none" stroke="#e08a00" stroke-width="2.5"/>
-<text x="445" y="690" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">K1 has let go</text>
-<rect x="321" y="707" width="28" height="10" fill="#fff" stroke="none"/>
-<circle cx="321" cy="712" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/><circle cx="349" cy="712" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/>
-<path d="M323 711 L349 708" fill="none" stroke="#e08a00" stroke-width="2.5"/>
-<text x="335" y="690" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">K2 has let go</text>
-<text x="440" y="760" font-size="12" fill="#6b7480" text-anchor="middle">a contactor or relay that stuck keeps the arm from starting again</text>
+<rect x="446" y="707" width="28" height="10" fill="#f6f7f9"/>
+<circle cx="446" cy="712" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<circle cx="474" cy="712" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<path d="M448 711 L474 708" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<text x="460" y="690" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">K1</text>
+<rect x="366" y="707" width="28" height="10" fill="#f6f7f9"/>
+<circle cx="366" cy="712" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<circle cx="394" cy="712" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<path d="M368 711 L394 708" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<text x="380" y="690" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">K3</text>
+<rect x="286" y="707" width="28" height="10" fill="#f6f7f9"/>
+<circle cx="286" cy="712" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<circle cx="314" cy="712" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<path d="M288 711 L314 708" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<text x="300" y="690" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">K2</text>
+<text x="262" y="760" font-size="12" fill="#6b7480" text-anchor="start">closed while K1, K3 and K2 have let go:</text>
+<text x="262" y="775" font-size="12" fill="#6b7480" text-anchor="start">one that stuck keeps the arm from starting again</text>
 <rect x="235" y="800" width="150" height="56" rx="6" fill="#ffffff" stroke="#4a5563" stroke-width="1.5"/>
 <text x="310" y="824" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="600">24 V supply</text>
 <text x="310" y="842" font-size="12" fill="#6b7480" text-anchor="middle">HDR-30-24, 1.5 A</text>
-<path d="M222 828 L235 828" fill="none" stroke="#1f2933" stroke-width="2.5"/>
-<path d="M222 828 L222 192 L290 192 L290 180" fill="none" stroke="#1f2933" stroke-width="2.5"/>
-<path d="M385 815 L640 815" fill="none" stroke="#e08a00" stroke-width="3"/>
-<text x="648" y="809" font-size="11" fill="#6b7480" text-anchor="start">A1, T33</text>
-<text x="515" y="808" font-size="12" fill="#e08a00" text-anchor="middle">24 V plus</text>
-<path d="M385 842 L420 842 L420 878 L1275 878 L1275 285" fill="none" stroke="#1f2933" stroke-width="2.5"/>
-<circle cx="1275" cy="285" r="4.5" fill="#1f2933"/>
-<path d="M735 847 L735 878" fill="none" stroke="#1f2933" stroke-width="2.5"/>
+<path d="M385 815 L640 815" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<text x="515" y="808" font-size="12" fill="#e08a00" text-anchor="middle">24 V plus, for the stop circuit alone</text>
+<path d="M385 842 L420 842 L420 878 L1275 878" fill="none" stroke="#1f2933" stroke-width="2.0"/>
+<path d="M735 847 L735 878" fill="none" stroke="#1f2933" stroke-width="2.0"/>
 <circle cx="735" cy="878" r="4.5" fill="#1f2933"/>
 <text x="745" y="863" font-size="11" fill="#6b7480" text-anchor="start">A2</text>
 <text x="560" y="872" font-size="12" fill="#1f2933" text-anchor="middle">24 V return</text>
-<path d="M640 815 L838 815 L838 587" fill="none" stroke="#e08a00" stroke-width="2.5"/>
-<path d="M838 587 L838 492" fill="none" stroke="#2866c4" stroke-width="2.5"/>
-<rect x="829" y="563" width="18" height="48" rx="3" fill="#fff" stroke="#e08a00" stroke-width="2"/>
-<path d="M838 563 L838 611" fill="none" stroke="#e08a00" stroke-width="1.5"/>
+<path d="M1275 285 L1275 990" fill="none" stroke="#1f2933" stroke-width="3"/>
+<circle cx="1275" cy="285" r="4.5" fill="#1f2933"/>
+<circle cx="1275" cy="878" r="4.5" fill="#1f2933"/>
+<path d="M640 815 L838 815 L838 587" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<path d="M838 587 L838 492" fill="none" stroke="#2866c4" stroke-width="2.0"/>
+<rect x="829" y="563" width="18" height="48" rx="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<path d="M838 563 L838 611" fill="none" stroke="#e08a00" stroke-width="2.0"/>
 <text x="852" y="591" font-size="11" fill="#1f2933" text-anchor="start">0.25 A</text>
-<path d="M838 492 L1355 492" fill="none" stroke="#2866c4" stroke-width="2.5"/>
+<path d="M838 492 L1355 492" fill="none" stroke="#2866c4" stroke-width="2.0"/>
 <circle cx="838" cy="492" r="4.5" fill="#2866c4"/>
-<rect x="858" y="487" width="28" height="10" fill="#fff" stroke="none"/>
-<circle cx="858" cy="492" r="3" fill="#fff" stroke="#2866c4" stroke-width="2"/><circle cx="886" cy="492" r="3" fill="#fff" stroke="#2866c4" stroke-width="2"/>
-<path d="M860 491 L883 479" fill="none" stroke="#2866c4" stroke-width="2.5"/>
+<rect x="858" y="487" width="28" height="10" fill="#fff4dd"/>
+<circle cx="858" cy="492" r="3" fill="#fff" stroke="#2866c4" stroke-width="1.6"/>
+<circle cx="886" cy="492" r="3" fill="#fff" stroke="#2866c4" stroke-width="1.6"/>
+<path d="M860 491 L883 479" fill="none" stroke="#2866c4" stroke-width="2.0"/>
 <text x="852" y="508" font-size="11" fill="#6b7480" text-anchor="middle">13</text>
 <text x="892" y="508" font-size="11" fill="#6b7480" text-anchor="middle">14</text>
-<path d="M838 542 L1355 542" fill="none" stroke="#2866c4" stroke-width="2.5"/>
+<path d="M838 542 L1355 542" fill="none" stroke="#2866c4" stroke-width="2.0"/>
 <circle cx="838" cy="542" r="4.5" fill="#2866c4"/>
-<rect x="858" y="537" width="28" height="10" fill="#fff" stroke="none"/>
-<circle cx="858" cy="542" r="3" fill="#fff" stroke="#2866c4" stroke-width="2"/><circle cx="886" cy="542" r="3" fill="#fff" stroke="#2866c4" stroke-width="2"/>
-<path d="M860 541 L883 529" fill="none" stroke="#2866c4" stroke-width="2.5"/>
+<rect x="858" y="537" width="28" height="10" fill="#fff4dd"/>
+<circle cx="858" cy="542" r="3" fill="#fff" stroke="#2866c4" stroke-width="1.6"/>
+<circle cx="886" cy="542" r="3" fill="#fff" stroke="#2866c4" stroke-width="1.6"/>
+<path d="M860 541 L883 529" fill="none" stroke="#2866c4" stroke-width="2.0"/>
 <text x="852" y="558" font-size="11" fill="#6b7480" text-anchor="middle">23</text>
 <text x="892" y="558" font-size="11" fill="#6b7480" text-anchor="middle">24</text>
-<path d="M838 632 L1360 632" fill="none" stroke="#e08a00" stroke-width="2.5"/>
+<path d="M838 632 L960 632" fill="none" stroke="#e08a00" stroke-width="2.0"/>
 <circle cx="838" cy="632" r="4.5" fill="#e08a00"/>
-<rect x="858" y="627" width="28" height="10" fill="#fff" stroke="none"/>
-<circle cx="858" cy="632" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/><circle cx="886" cy="632" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/>
-<path d="M860 631 L883 619" fill="none" stroke="#e08a00" stroke-width="2.5"/>
+<rect x="858" y="627" width="28" height="10" fill="#fff4dd"/>
+<circle cx="858" cy="632" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<circle cx="886" cy="632" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<path d="M860 631 L883 619" fill="none" stroke="#e08a00" stroke-width="2.0"/>
 <text x="852" y="648" font-size="11" fill="#6b7480" text-anchor="middle">37</text>
 <text x="892" y="648" font-size="11" fill="#6b7480" text-anchor="middle">38</text>
-<path d="M838 752 L1360 752" fill="none" stroke="#e08a00" stroke-width="2.5"/>
+<path d="M838 752 L1180 752" fill="none" stroke="#e08a00" stroke-width="2.0"/>
 <circle cx="838" cy="752" r="4.5" fill="#e08a00"/>
-<rect x="858" y="747" width="28" height="10" fill="#fff" stroke="none"/>
-<circle cx="858" cy="752" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/><circle cx="886" cy="752" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/>
-<path d="M860 751 L883 739" fill="none" stroke="#e08a00" stroke-width="2.5"/>
+<rect x="858" y="747" width="28" height="10" fill="#fff4dd"/>
+<circle cx="858" cy="752" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<circle cx="886" cy="752" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<path d="M860 751 L883 739" fill="none" stroke="#e08a00" stroke-width="2.0"/>
 <text x="852" y="768" font-size="11" fill="#6b7480" text-anchor="middle">47</text>
 <text x="892" y="768" font-size="11" fill="#6b7480" text-anchor="middle">48</text>
 <text x="1120" y="483" font-size="12.5" fill="#2866c4" text-anchor="middle">opens at once: the control board brakes the arm</text>
 <text x="1120" y="533" font-size="12.5" fill="#2866c4" text-anchor="middle">the same again, by a second contact</text>
-<text x="1085" y="604" font-size="12.5" fill="#e08a00" text-anchor="middle">open half a second later, whatever the computer does</text>
-<rect x="1345" y="470" width="195" height="100" rx="6" fill="#ffffff" stroke="#4a5563" stroke-width="1.5"/>
-<text x="1442" y="494" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="600">Control board</text>
-<text x="1442" y="514" font-size="12" fill="#6b7480" text-anchor="middle">three inputs, isolated on</text>
-<text x="1442" y="530" font-size="12" fill="#6b7480" text-anchor="middle">it. Any one open:</text>
-<text x="1442" y="546" font-size="12" fill="#6b7480" text-anchor="middle">it brakes, and stays still until</text>
-<text x="1442" y="562" font-size="12" fill="#6b7480" text-anchor="middle">a person starts it again</text>
-<circle cx="960" cy="632" r="4.5" fill="#e08a00"/>
-<path d="M960 632 L960 656" fill="none" stroke="#e08a00" stroke-width="2.5"/>
-<rect x="926" y="656" width="68" height="26" fill="#fff" stroke="#e08a00" stroke-width="2"/>
-<text x="960" y="674" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">K1</text>
-<path d="M960 682 L960 694" fill="none" stroke="#1f2933" stroke-width="2"/>
-<path d="M951 694 L969 694" fill="none" stroke="#1f2933" stroke-width="3"/>
-<text x="1002" y="666" font-size="12" fill="#6b7480" text-anchor="start">opens the</text>
-<text x="1002" y="681" font-size="12" fill="#6b7480" text-anchor="start">48 V</text>
+<text x="912" y="723" font-size="12.5" fill="#e08a00" text-anchor="start">both open half a second later, whatever the computer does</text>
+<path d="M960 632 L960 650" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<rect x="926" y="650" width="68" height="26" rx="0" fill="#fff" stroke="#e08a00" stroke-width="2"/>
+<text x="960" y="668" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">K1</text>
+<path d="M960 676 L960 686" fill="none" stroke="#1f2933" stroke-width="2.0"/>
+<path d="M951 686 L969 686" fill="none" stroke="#1f2933" stroke-width="3"/>
+<text x="1002" y="661" font-size="12" fill="#6b7480" text-anchor="start">opens the</text>
+<text x="1002" y="676" font-size="12" fill="#6b7480" text-anchor="start">48 V</text>
+<path d="M960 752 L960 776" fill="none" stroke="#e08a00" stroke-width="2.0"/>
 <circle cx="960" cy="752" r="4.5" fill="#e08a00"/>
-<path d="M960 752 L960 766" fill="none" stroke="#e08a00" stroke-width="2.5"/>
-<circle cx="960" cy="769" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/><circle cx="960" cy="791" r="3" fill="#fff" stroke="#e08a00" stroke-width="2"/>
-<path d="M959 789 L948 770" fill="none" stroke="#e08a00" stroke-width="2.5"/>
-<path d="M960 794 L960 804" fill="none" stroke="#e08a00" stroke-width="2.5"/>
-<rect x="926" y="804" width="68" height="26" fill="#fff" stroke="#e08a00" stroke-width="2"/>
-<text x="960" y="822" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">K2</text>
-<path d="M960 830 L960 842" fill="none" stroke="#1f2933" stroke-width="2"/>
-<path d="M951 842 L969 842" fill="none" stroke="#1f2933" stroke-width="3"/>
-<text x="972" y="785" font-size="12" fill="#6b7480" text-anchor="start">K1 has closed</text>
-<text x="1002" y="815" font-size="12" fill="#6b7480" text-anchor="start">stops the</text>
-<text x="1002" y="830" font-size="12" fill="#6b7480" text-anchor="start">supply</text>
-<circle cx="1108" cy="752" r="4.5" fill="#e08a00"/>
-<path d="M1108 752 L1108 776" fill="none" stroke="#e08a00" stroke-width="2.5"/>
-<circle cx="1108" cy="789" r="13" fill="#fff" stroke="#e08a00" stroke-width="2"/>
-<path d="M1101 780 L1119 798" fill="none" stroke="#e08a00" stroke-width="1.5"/>
-<path d="M1119 780 L1101 798" fill="none" stroke="#e08a00" stroke-width="1.5"/>
-<path d="M1108 802 L1108 814" fill="none" stroke="#1f2933" stroke-width="2"/>
-<path d="M1101 814 L1119 814" fill="none" stroke="#1f2933" stroke-width="3"/>
-<text x="1130" y="786" font-size="12" fill="#6b7480" text-anchor="start">lamp in the reset</text>
-<text x="1130" y="801" font-size="12" fill="#6b7480" text-anchor="start">button: arm can drive</text>
-<path d="M1176 623 L1176 641 L1194 632 Z" fill="#e08a00"/>
-<path d="M1195 622 L1195 642" fill="none" stroke="#e08a00" stroke-width="3"/>
-<rect x="1211" y="623" width="48" height="18" rx="3" fill="#fff" stroke="#e08a00" stroke-width="2"/>
-<path d="M1211 632 L1259 632" fill="none" stroke="#e08a00" stroke-width="1.5"/>
-<text x="1235" y="617" font-size="12" fill="#1f2933" text-anchor="middle">0.5 A</text>
-<path d="M1176 743 L1176 761 L1194 752 Z" fill="#e08a00"/>
-<path d="M1195 742 L1195 762" fill="none" stroke="#e08a00" stroke-width="3"/>
-<rect x="1211" y="743" width="48" height="18" rx="3" fill="#fff" stroke="#e08a00" stroke-width="2"/>
-<path d="M1211 752 L1259 752" fill="none" stroke="#e08a00" stroke-width="1.5"/>
-<text x="1235" y="737" font-size="12" fill="#1f2933" text-anchor="middle">0.5 A</text>
-<text x="1262" y="672" font-size="12" fill="#6b7480" text-anchor="end">the diodes keep the arm's</text>
-<text x="1262" y="687" font-size="12" fill="#6b7480" text-anchor="end">48 V from holding K1 and K2</text>
-<text x="1370" y="628" font-size="13" fill="#e08a00" text-anchor="start" font-weight="600">Safety wire 1</text>
-<text x="1370" y="645" font-size="12" fill="#6b7480" text-anchor="start">through all six joints</text>
-<text x="1370" y="748" font-size="13" fill="#e08a00" text-anchor="start" font-weight="600">Safety wire 2</text>
-<text x="1370" y="765" font-size="12" fill="#6b7480" text-anchor="start">through all six joints</text>
-<path d="M1360 845 L1275 845" fill="none" stroke="#1f2933" stroke-width="2.5"/>
+<rect x="926" y="776" width="68" height="26" rx="0" fill="#fff" stroke="#e08a00" stroke-width="2"/>
+<text x="960" y="794" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">K3</text>
+<path d="M960 802 L960 812" fill="none" stroke="#1f2933" stroke-width="2.0"/>
+<path d="M951 812 L969 812" fill="none" stroke="#1f2933" stroke-width="3"/>
+<text x="1002" y="787" font-size="12" fill="#6b7480" text-anchor="start">opens it</text>
+<text x="1002" y="802" font-size="12" fill="#6b7480" text-anchor="start">as well</text>
+<path d="M1080 752 L1080 766" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<circle cx="1080" cy="752" r="4.5" fill="#e08a00"/>
+<circle cx="1080" cy="769" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<circle cx="1080" cy="791" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<path d="M1079 789 L1068 770" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<path d="M1080 794 L1080 798" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<circle cx="1080" cy="801" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<circle cx="1080" cy="823" r="3" fill="#fff" stroke="#e08a00" stroke-width="1.6"/>
+<path d="M1079 821 L1068 802" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<path d="M1080 826 L1080 830" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<rect x="1046" y="830" width="68" height="26" rx="0" fill="#fff" stroke="#e08a00" stroke-width="2"/>
+<text x="1080" y="848" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">K2</text>
+<path d="M1080 856 L1080 866" fill="none" stroke="#1f2933" stroke-width="2.0"/>
+<path d="M1071 866 L1089 866" fill="none" stroke="#1f2933" stroke-width="3"/>
+<text x="1090" y="784" font-size="11.5" fill="#6b7480" text-anchor="start">K1 has closed</text>
+<text x="1090" y="816" font-size="11.5" fill="#6b7480" text-anchor="start">K3 too</text>
+<text x="1120" y="848" font-size="12" fill="#6b7480" text-anchor="start">lets the 48 V supply run</text>
+<path d="M1180 752 L1180 776" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<circle cx="1180" cy="789" r="13" fill="#fff" stroke="#e08a00" stroke-width="2"/>
+<path d="M1171 780 L1189 798" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<path d="M1189 780 L1171 798" fill="none" stroke="#e08a00" stroke-width="2.0"/>
+<path d="M1180 802 L1180 814" fill="none" stroke="#1f2933" stroke-width="2.0"/>
+<path d="M1171 814 L1189 814" fill="none" stroke="#1f2933" stroke-width="3"/>
+<text x="1200" y="782" font-size="11.5" fill="#6b7480" text-anchor="start">lamp in the</text>
+<text x="1200" y="796" font-size="11.5" fill="#6b7480" text-anchor="start">reset: arm</text>
+<text x="1200" y="810" font-size="11.5" fill="#6b7480" text-anchor="start">can drive</text>
+<path d="M1060 542 L1060 592 L1360 592" fill="none" stroke="#2866c4" stroke-width="2.0"/>
+<circle cx="1060" cy="542" r="4.5" fill="#2866c4"/>
+<path d="M1120 583 L1120 601 L1138 592 Z" fill="#2866c4"/>
+<path d="M1139 582 L1139 602" fill="none" stroke="#2866c4" stroke-width="2.0"/>
+<text x="1160" y="584" font-size="11" fill="#6b7480" text-anchor="start">1</text>
+<text x="1160" y="629" font-size="11" fill="#6b7480" text-anchor="start">2</text>
+<path d="M1360 637 L1130 637 L1130 650" fill="none" stroke="#2866c4" stroke-width="2.0"/>
+<rect x="1096" y="650" width="68" height="26" rx="0" fill="#fff" stroke="#2866c4" stroke-width="2"/>
+<text x="1130" y="668" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">K4</text>
+<path d="M1130 676 L1130 686" fill="none" stroke="#1f2933" stroke-width="2.0"/>
+<path d="M1121 686 L1139 686" fill="none" stroke="#1f2933" stroke-width="3"/>
+<text x="1172" y="661" font-size="12" fill="#6b7480" text-anchor="start">lets the hot</text>
+<text x="1172" y="676" font-size="12" fill="#6b7480" text-anchor="start">tool's 24 V on</text>
+<rect x="1345" y="470" width="195" height="200" rx="6" fill="#ffffff" stroke="#4a5563" stroke-width="1.5"/>
+<text x="1442" y="494" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="600">Control board</text>
+<text x="1442" y="512" font-size="12" fill="#6b7480" text-anchor="middle">three inputs, isolated on it.</text>
+<text x="1442" y="527" font-size="12" fill="#6b7480" text-anchor="middle">Any one open: it brakes, and</text>
+<text x="1442" y="542" font-size="12" fill="#6b7480" text-anchor="middle">stays still until a person</text>
+<text x="1442" y="557" font-size="12" fill="#6b7480" text-anchor="middle">starts it again</text>
+<path d="M1345 592 L1382 592 L1382 604" fill="none" stroke="#2866c4" stroke-width="2.0"/>
+<path d="M1345 637 L1382 637 L1382 630" fill="none" stroke="#2866c4" stroke-width="2.0"/>
+<circle cx="1382" cy="606" r="3" fill="#fff" stroke="#2866c4" stroke-width="1.6"/>
+<circle cx="1382" cy="628" r="3" fill="#fff" stroke="#2866c4" stroke-width="1.6"/>
+<path d="M1381 626 L1370 607" fill="none" stroke="#2866c4" stroke-width="2.0"/>
+<text x="1398" y="606" font-size="12" fill="#6b7480" text-anchor="start">its watch permits</text>
+<text x="1398" y="621" font-size="12" fill="#6b7480" text-anchor="start">the hot tool's 24 V:</text>
+<text x="1398" y="636" font-size="12" fill="#6b7480" text-anchor="start">shut only while the</text>
+<text x="1398" y="651" font-size="12" fill="#6b7480" text-anchor="start">watch is at work</text>
+<path d="M1360 845 L1275 845" fill="none" stroke="#1f2933" stroke-width="2.0"/>
 <circle cx="1275" cy="845" r="4.5" fill="#1f2933"/>
-<text x="1370" y="843" font-size="13" fill="#1f2933" text-anchor="start" font-weight="600">Their two returns</text>
-<text x="1370" y="860" font-size="12" fill="#6b7480" text-anchor="start">a joint drives only with</text>
-<text x="1370" y="875" font-size="12" fill="#6b7480" text-anchor="start">both wires at 24 V</text>
-<text x="20" y="932" font-size="13" fill="#6b7480" text-anchor="start">Drawn with no power and nobody touching a button. The short thick bar under a coil is the 24 V return. Numbers at the safety relay are those printed on it.</text>
+<text x="1370" y="843" font-size="13" fill="#1f2933" text-anchor="start" font-weight="600">The signals' return</text>
+<text x="1370" y="860" font-size="12" fill="#6b7480" text-anchor="start">to the control board</text>
+<rect x="235" y="925" width="150" height="92" rx="6" fill="#ffffff" stroke="#4a5563" stroke-width="1.5"/>
+<text x="310" y="948" font-size="14" fill="#1f2933" text-anchor="middle" font-weight="600">24 V supply</text>
+<text x="310" y="966" font-size="12" fill="#6b7480" text-anchor="middle">NDR-240-24, 10 A</text>
+<text x="310" y="982" font-size="12" fill="#6b7480" text-anchor="middle">for the hot tool alone,</text>
+<text x="310" y="998" font-size="12" fill="#6b7480" text-anchor="middle">set to 24.7 V</text>
+<path d="M385 945 L1360 945" fill="none" stroke="#2866c4" stroke-width="4"/>
+<path d="M385 990 L1360 990" fill="none" stroke="#1f2933" stroke-width="4"/>
+<circle cx="1275" cy="990" r="4.5" fill="#1f2933"/>
+<rect x="786" y="936" width="48" height="18" rx="3" fill="#fff" stroke="#2866c4" stroke-width="1.6"/>
+<path d="M786 945 L834 945" fill="none" stroke="#2866c4" stroke-width="2.0"/>
+<text x="810" y="928" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">Fuse 7.5 A</text>
+<rect x="906" y="921" width="108" height="38" rx="6" fill="#fff" stroke="#4a5563" stroke-width="1.5"/>
+<path d="M906 945 L1014 945" fill="none" stroke="#2866c4" stroke-width="4"/>
+<rect x="946" y="940" width="28" height="10" fill="#fff"/>
+<circle cx="946" cy="945" r="3" fill="#fff" stroke="#2866c4" stroke-width="1.6"/>
+<circle cx="974" cy="945" r="3" fill="#fff" stroke="#2866c4" stroke-width="1.6"/>
+<path d="M948 944 L971 932" fill="none" stroke="#2866c4" stroke-width="2.0"/>
+<text x="960" y="913" font-size="13" fill="#1f2933" text-anchor="middle" font-weight="600">K4, hot tool's relay</text>
+<text x="960" y="975" font-size="12" fill="#6b7480" text-anchor="middle">lets go in every stop, and as soon as the watch hangs or no longer permits it</text>
+<text x="1370" y="935" font-size="13" fill="#2866c4" text-anchor="start" font-weight="600">Hot tool, plus</text>
+<text x="1370" y="953" font-size="12" fill="#6b7480" text-anchor="start">24 V along its tube</text>
+<text x="1370" y="986" font-size="13" fill="#1f2933" text-anchor="start" font-weight="600">Hot tool, return</text>
+<text x="1370" y="1004" font-size="12" fill="#6b7480" text-anchor="start">meets the others only here</text>
+<text x="20" y="1084" font-size="13" fill="#6b7480" text-anchor="start">Drawn with no power and nobody touching a button. The short thick bar under a coil is the 24 V return. Numbers at the safety relay are those printed on it.</text>
 </svg>

@@ -5,7 +5,7 @@ sits is in [`arm/bought.toml`](../arm/bought.toml). What to buy is in [`BOM.csv`
 
 The computer, the set of boards, the cameras and where control and power are kept apart: [ADR-001](developments_plans/ADR-001-hardware_stack/README.md).
 
-**Three parts of this page still show the arm as it was before its wiring was drawn anew:** "The power box" with its terminals, "Wires", and which plug is reached how. Until they are renewed, [the agreed wiring](developments_plans/ADR-013-v2/wiring.md) holds where it differs.
+**Two parts of this page still show the arm as it was before its wiring was drawn anew:** "Wires", and which plug is reached how. Until they are renewed, [the agreed wiring](developments_plans/ADR-013-v2/wiring.md) holds where it differs.
 
 ![Power and data from the bench to the tool](pictures/power.svg)
 
@@ -21,7 +21,7 @@ The computer, the set of boards, the cameras and where control and power are kep
 | Clamp at the arm's foot | burns what a hard stop sends back, above 56.2 to 57.4 V | the box's braking module does it from 54 V on. The clamp is there for a dead module or an unplugged trunk ([its page](../Hardware/boards/clamp/README.md)) |
 | Tool power at the mount | 48 V, 120 W at most, on only while a tool is locked and has said which it is | no converter sits in the arm. The gripper [makes the 24 V](../Hardware/boards/gripper-supply/README.md) of its motor itself |
 | Hot tool's power | 24 V from the power box, two wires of 18 AWG along the filament's tube, 2.8 m | the Rapido takes 143 W, 6 A, for about a minute. That goes round the arm and not through six joints. In its holder the tool has no power |
-| 24 V supply in the power box | for the stop circuit and the hot tool, about 200 W, behind the same main switch and UPS | a contact in the hot tool's wire lets go in every stop, and when the control board's watch no longer permits it |
+| 24 V in the power box | two supplies, one for the stop circuit alone and one for the hot tool, behind the same main switch and UPS | a short in the hot tool's long wire then takes nothing from the stop contactors, which would drop the arm. A contact in that wire lets go in every stop, and when the control board's watch no longer permits it |
 | Second power socket on a joint | covered with an empty plug | its pins are bare, and live |
 | Returns and earth | the arm's are joined in one place, in the power box, the hot tool's with them; the control side's zero is tied to none of them; on each board the 5 V return is tied to the 48 V return | otherwise 48 V on the metal goes unnoticed |
 | Zero of the tool's CAN line | meets the mount's return through 2 kΩ, on every tool | should the hot tool lose its own return, 12 mA go this way and not its 6 A |
@@ -54,62 +54,69 @@ A closed steel case, 500 x 400 x 150 mm, hung under the bench's front edge: the 
 | Part | Why this one |
 |---|---|
 | 48 V supply, Mean Well RSP-750-48 | It draws half the mains current of the common LRS-600 for the same power, so a UPS of 1350 VA is enough where that one needs 2000. It holds its current limit instead of switching off. It has an input that switches it on and off |
-| UPS, CyberPower CP1350EPFCLCD | The whole bench asks 570 W and 650 VA of it at the very worst: 70 % of what it gives. A Jetson Orin Nano, 25 W, takes no more than the small computer counted in there. It switches over in 12 ms at most; the supply bridges 25 ms at that load, 170 ms holding still. Bought in New Zealand, for its sockets |
+| UPS, CyberPower CP1350EPFCLCD | The whole bench asks some 500 W and 600 VA of it at the very worst, with the hot tool heating: about 60 % of what it gives. A Jetson Orin Nano, 25 W, takes no more than the small computer counted in there. It switches over in 12 ms at most; the supply bridges 29 ms in the arm's worst move, 160 ms holding still. Bought in New Zealand, for its sockets |
 | Safety relay, Omron G9SE-221-T05 | Does the two steps of the emergency stop in one part: two contacts open at once, two half a second later. It checks its own contacts, takes it for a fault when only one of its two inputs goes off, and wants a reset by hand |
+| Stop contactors K1 and K3, two Schneider LC1D09BDC | Each breaks 20 A at 48 V with one of its three contacts; all three are in a row. They sit one behind the other in the 48 V, each on its own contact of the safety relay, so either one alone stops the arm. The BDC at the end matters: 24 V DC. The figures are those of the LC1D09BD, sold outside China |
 | Supply relay K2, Omron G7SA-3A1B | Its contacts are forced to move together, so the one that says "has let go" cannot lie. A common relay may. Gold on its contacts, for the few mA of the supply's input |
-| Stop contactor, Schneider LC1D09BDC | Breaks 20 A at 48 V with one of its three contacts; all three are in a row. The BDC at the end matters: 24 V DC. The figures are those of the LC1D09BD, sold outside China |
+| 24 V supply of the stop circuit, Mean Well HDR-30-24 | Its coils, lamp and signals take 0.7 of its 1.5 A |
+| 24 V supply of the hot tool, Mean Well NDR-240-24 | The tool takes 7.3 A for about a minute and 5 at most after that; this gives 10. In a short it holds its current until the fuse of 7.5 A has blown, ten minutes at worst; the wires stand that. Set to 24.7 V, as its wires lose 0.9 |
+| Hot tool's relay K4, Finder 46.61.9.024.4040 | Its contact stands 80 A for 5 ms: the tool's board takes 60 to 100 A for 0.1 ms each time it closes, which may weld a common relay. Its coil takes 20 mA, less than half of what the control board's contact may switch. The diode across the coil sits in its socket |
 | Braking module, HEXMOVR ABClamp02 | Stands 100 V where the common one stands 60, and the arm can lift the line to 60. Its own 10 Ω resistor is enough for stops from the speeds the controller allows. A second resistor can be added on its terminals |
 | 48 V plug, type XT60 (Amass) | One socket, and a plug on the arm's wires and on the bench lead: only one of the two can have 48 V. Its figures are below |
 | Diode, Mean Well DRDN20-48 | Loses 0.25 V, so it needs no heatsink. Its DC OK contact tells the computer that the supply gives 48 V |
 
-- **Nothing sparks when the arm is switched on.** The contactor closes first, on a dead line. Only then can its own spare contact pull in K2, which tells the supply to run.
-  A resistor on either side of the contactor empties what a stop leaves charged: the supply's side within five seconds, the arm's side, where the braking module has a capacitor, within three.
+- **Any one part may fail, and the button still stops the arm.** Reset works only once K1, K2 and K3 have all let go, so a contactor or relay that stuck is found at the next start.
+- **Nothing sparks when the arm is switched on.** The two contactors close first, on a dead line. Only then can their own spare contacts pull in K2, which tells the supply to run.
+  A resistor on either side of the contactors empties what a stop leaves charged: the supply's side within five seconds, the arm's side, where the braking module has a capacitor, within three.
 - **Two mains fuses, one in each wire, ceramic and marked H.** In a short the wall gives hundreds of amperes, through the UPS too. A ceramic one breaks 1500, a glass one, marked L, only 63, and may burst.
-- **The mains earth goes from the inlet's pin to a screw of its own on the case,** and from there to the door, the mounting plate, the 48 V supply, the diode module and the one joint of all returns. Without it the supply's filter puts some 115 V on box and arm, too weak to harm; but the first fault then puts 230 V on the whole arm, and no fuse blows. So before the first power: under 1 Ω from the earth pin of the lead's plug to the arm's last earth lug.
+- **The mains earth goes from the inlet's pin to a screw of its own on the case,** and from there to the door, the mounting plate, the 48 V supply, the hot tool's supply, the diode module and the one joint of all returns. Without it the supplies' filters put some 115 V on box and arm, too weak to harm; but the first fault then puts 230 V on the whole arm, and no fuse blows. So before the first power: under 1 Ω from the earth pin of the lead's plug to the arm's last earth lug.
 - **230 V stays in the box with the main switch off:** at the inlet's lugs, as far as the switch. The same with the wall plug out, from the UPS. So those lugs are insulated, and the lid says: "First pull the lead out of this box, not the wall plug." If only one of the two fuses has blown, the box looks dead and is not.
-- **A diode in each safety wire, inside the box.** Without them, 48 V that touches both wires in the arm holds K1 and K2 in, and the button does nothing.
-  The 24 V supply is set to 24.7 V to make up for what the diodes lose.
+- **No wire that leaves the box is joined to the coils of K1, K2 or K3.** So 48 V that touches a wire on the arm cannot hold them in, and the button works all the same. The hot tool's relay hangs on one of the quick contacts, as its coil's wire goes out to the control board and back; a diode there keeps 48 V out of the 24 V supply.
+- **The hot tool goes dark at once in every stop,** not half a second later, and stays so until reset. Whether K4 has stuck the control board tries before each start with a hot tool on ([its page](../Hardware/boards/control/README.md)).
 - **The emergency stop button is wired in for good.** Only the hold-to-run grip has a plug, and a plug with two bridges takes its place. On one plug, the bridges would switch off the button too.
 - **What one sees with the box shut:** the lamp in the reset, lit while the safety relay lets the arm drive. It hangs on the relay and not on the 48 V: with the 10 A fuse blown it is lit all the same. That the 48 V are really there each joint shows by its own light, on the face with its sockets (EYOU's user manual, page 47).
 - **The supply's small plug (CN50) needs four bridges:** 1-2, 3-4, 5-6 and 7-8. Only 13 and 14 go to K2. The plug it comes with bridges those too, and then the supply always runs.
-- **The arm's 48 V go through a plug inside the box, and there is one socket for it.** The bench lead, which feeds single joints while the arm is built or mended, ends in the same plug. So the arm and the lead never have 48 V at once. Otherwise, with the wrist on the bench, the trunk's two loose lugs at the forearm would be live as well.
-  The arm's wires stay on their terminals: from the two with the 48 V a short pair of wires leads to the arm's plug. The lead's four safety wires and its earth have terminals of their own, each joined to the arm's of the same name. That the safety line then feeds both does no harm, as the arm has no 48 V. The socket is the half with the sleeves, so nothing bare is live. The plug is moved with the main switch off.
-  The lead has a gland of its own (M16, about 6 mm of wires with a short piece of the woven sleeve round them) and stays in it for good, as the box is shut while it feeds a joint. While the arm runs, the lead's plug is out and its four safety wires sit in four empty terminals: a damaged lead could otherwise join the arm's two safety channels, and nothing would notice.
-- **What that plug carries:** 30 A by its maker, 20 A with wires of 16 AWG as here, 40 A for a minute ([sheet](https://electrokit.com/upload/quick/cc/af/7822_410235149en-tds.pdf)). The arm takes 5.6 A holding still with a tool at 200 W, and 8.7 A for a second at most. The 10 A fuse may let 13.5 A through for half an hour, and in a short 19.6 A for a minute and a half at worst. The joints' own type, XT30, is listed at 15 A, less than that short.
-- **Eleven terminals lead to the arm and the control board, five more to the bench lead, and each gets its own label.** `python arm/cables.py colours` prints them, with the colour of the wire that goes on each and the pin at its other end. The three signals for the control board are the safety relay's contacts 13-14 and 23-24, as printed on it, and "48 V is there". Their wires are as thin as the safety line's, as the board's plug takes nothing thicker, and leave the box together with the arm's.
+- **The arm's 48 V go through a plug inside the box, and there is one socket for it.** The bench lead, which feeds single joints while the arm is built or mended, ends in the same plug. So the arm and the lead never have 48 V at once. Otherwise, with the wrist on the bench, a loose plug of the trunk would be live as well.
+  The arm's wires stay on their terminals: from the two with the 48 V a short pair of wires leads to the arm's plug. The lead's earth has a terminal of its own, joined to the arm's. The socket is the half with the sleeves, so nothing bare is live. The plug is moved with the main switch off.
+  The lead has a gland of its own (M16, its wires with a short piece of the woven sleeve round them) and stays in it for good, as the box is shut while it feeds a joint. While the arm runs, the lead's plug is out.
+- **What that plug carries:** 30 A by its maker, 20 A with wires of 16 AWG as here, 40 A for a minute ([sheet](https://electrokit.com/upload/quick/cc/af/7822_410235149en-tds.pdf)). The arm takes 8.7 A for a second at most, reckoned with more at its mount than a tool may take. The 10 A fuse may let 13.5 A through for half an hour, and in a short 19.6 A for a minute and a half at worst. The joints' own type, XT30, is listed at 15 A, less than that short.
+- **Eleven terminals lead to the arm, the control board and the hot tool, one more to the bench lead, and each gets its own label.** `python arm/cables.py colours` prints them, with the colour of the wire that goes on each and the pin at its other end. The three signals for the control board are the safety relay's contacts 13-14 and 23-24, as printed on it, and "48 V is there". Their wires and those of the hot tool's contact are thin, as the board's plugs take nothing thicker, and leave the box together with the arm's.
 - **The way from the box to the arm is under the bench's top** and up through a hole of Ø30 behind the base plate. Nothing else goes through that hole: the computer's cables go over the bench's rear edge. The gland is in the box's side, high up and next to the terminals, as the mounting plate stands before the rear wall. The wires are cut for 1.8 m: 1.4 to the gland, the rest for the frame's beams and inside the box.
-- **Everything from the box to the base plate runs in one woven sleeve, through one gland:** the trunk, the earth, the safety line and the three signals, twelve wires, about 7 mm with the sleeve. The sleeve keeps them together and takes the rubbing; the gland (M16) grips it with the wires inside. Behind the gland each thin wire keeps a small loop, so that no pull reaches its terminal. At the base plate's edge the sleeve ends, and the printed clamp there grips the wires bare: it takes the pull at the bench's side, for the plug at the control board too. The box's earth alone runs beside the clamp, straight to its lug, with a small bow before it. The sleeve does not stop a hard blow, but the emergency stop works all the same, as its contacts are in the box and cut the 48 V there.
+- **Everything that leaves the box for the arm and the hot tool runs in one woven sleeve, through one gland:** the trunk, the earth, the hot tool's pair, the signals and the wires of its contact, twelve wires, about 8 mm with the sleeve. The sleeve keeps them together and takes the rubbing; the gland (M20) grips it with the wires inside. Behind the gland each thin wire keeps a small loop, so that no pull reaches its terminal. At the base plate's edge the sleeve ends, and the printed clamp there grips the wires bare: it takes the pull at the bench's side, for the plug at the control board too. The hot tool's pair goes on from there to the camera's mast. The sleeve does not stop a hard blow, but the emergency stop works all the same, as its contacts are in the box and cut the 48 V there.
 
 ### What its terminals have to show
 
-Before any cable of the arm, or the bench lead, goes on. The arm's 48 V plug is in its socket, the stop button and the grip are connected, the meter's black tip is on "48 V, return". **Five terminals are one point, 0 V in every state:** the 48 V return, the earth, the returns of both safety lines and that of the signals.
+Before any cable of the arm, the hot tool's wires or the bench lead go on. The arm's 48 V plug is in its socket, the stop button and the grip are connected, a piece of wire joins the two terminals "hot tool's contact" in place of the control board, the meter's black tip is on "48 V, return". **Four terminals are one point, 0 V in every state:** the 48 V return, the earth, the return of the signals and the hot tool's.
 
 First with the main switch off, on ohms:
 
 | Between | Has to show | If not |
 |---|---|---|
-| those five, the case, the door and the earth pin of the mains lead's plug | under 1 Ω, each to each | an earth or the joint is open: no mains before it is found |
+| those four, the case, the door and the earth pin of the mains lead's plug | under 1 Ω, each to each | an earth or the joint is open: no mains before it is found |
 | "48 V, plus" and "48 V, return" | climbs, and stays near 470 Ω or somewhat below | about 10 Ω: the braking module is stuck on. Near 0: a short |
+| behind the 10 A fuse and "48 V, plus", with K1 pushed in by hand, then K3, then both | some hundred Ω with one, under 1 Ω with both | under 1 Ω with only one: they sit side by side and not in a row, or the other one is stuck |
+| "hot tool, plus" and "hot tool, return" | open | near 0: a short. Anything else: K4 is stuck shut |
 
 Then on volts, in this order:
 
-| State | 48 V, plus | both safety lines, plus | contacts 13-14 and 23-24 | 48 V is there |
+| State | 48 V, plus | contacts 13-14 and 23-24 | hot tool, plus | 48 V is there |
 |---|---|---|---|---|
 | Main switch on, reset not pressed | 0 | 0 | 0 | 0 |
-| Grip held in its middle, reset pressed and let go: the lamp in it is lit | 47.5 to 48.3 within two seconds | 24.0 to 24.6 | 24.5 to 24.9 | 24.5 to 24.9 |
-| Stop button pressed, at once | still 48 | still 24 | **0** | still 24.7 |
-| half a second later | falls, 0 after three seconds | **0** | 0 | 0 after about a second |
+| Grip held in its middle, reset pressed and let go: the lamp in it is lit | 47.5 to 48.3 within two seconds | 23.5 to 24.5 | 24.4 to 25 | 23.5 to 24.5 |
+| Stop button pressed, at once | still 48 | **0** | **0** | still 24 |
+| half a second later | falls, 0 after three seconds | 0 | 0 | 0 after about a second |
 | Stop button let go, reset not pressed | 0 | 0 | 0 | 0 |
 | Reset again, then the grip let go; the same once more with the grip squeezed hard | as with the button | as with the button | as with the button | as with the button |
 | The grip back in its middle, reset not pressed | 0 | 0 | 0 | 0 |
-| Reset again, then the UPS alone: the **switch** at the wall off, its plug stays in | as before, without a flicker | as before | as before | as before |
+| Reset again, then the wire between the two terminals "hot tool's contact" taken off at one end | as before | as before | **0** | as before |
+| The wire back on, then the UPS alone: the **switch** at the wall off, its plug stays in | as before, without a flicker | as before | as before | as before |
 | Main switch off | falls, 0 after three seconds | 0 within a second | 0 within a second | 0 within a second |
 
-- **The button is pressed once for each column,** as only half a second lies between its two rows and there is one meter: the red tip on that column's terminal first, then the button; then let go, reset, and the next. The meter cannot time the half second. It shows what counts: the contacts fall with the button, the safety lines and the 48 V a moment after it. The same with the grip.
+- **The button is pressed once for each column,** as only half a second lies between its two rows and there is one meter: the red tip on that column's terminal first, then the button; then let go, reset, and the next. The meter cannot time the half second. It shows what counts: the contacts and the hot tool's 24 V fall with the button, the 48 V a moment after it. The same with the grip.
 - **Once, to see that the safety relay finds a crushed cable of the button:** the main switch off, a piece of wire across one of the button's two contacts, at its terminals in the box; the main switch on, reset, the lamp is lit. The button pressed: the lamp goes out. The button let go and reset pressed: the lamp has to stay dark. Then the main switch off, the wire away, and the button and reset once more: it lights again.
-- **The bench lead's five terminals show what the arm's of the same name show.**
+- **The bench lead's earth terminal shows what the arm's shows.**
 - **Any other value: the main switch off, the lead out of the box, and no cable of the arm before it is found.**
-- **The safety lines read a little less than the contacts,** because of the diode in each. With the arm on it is about 0.8 V.
+- **The wire between the two terminals goes before the control board's plug goes in.** Left there, the watch could not take the hot tool's 24 V away.
 - **"48 V is there" speaks of the supply,** not of the terminal: when it is off, the terminal may still be falling.
 - **Reckoned from the makers' sheets, not measured.** The braking module's sheet was not found; its 1100 µF and 10 Ω are the figures its choice rested on.
 
