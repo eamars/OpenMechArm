@@ -627,6 +627,28 @@ after = 'name = "holder plate"'
 old = "a tool slides in there"
 new = "a tool goes in there"
 says = "holder plate: older than the part, its words or its tolerances"
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "a tolerance that is tightened in the docs, and the sheets still ask for the old one"
+file = "docs/accuracy.md"
+old = "| within Ø0.2 of true |"
+new = "| within Ø0.15 of true |"
+says = "Ø0.2 is asked"
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "a tolerance that gets a second condition in the docs after the sheets were drawn"
+file = "docs/accuracy.md"
+old = "| within Ø0.2 of true |"
+new = "| within Ø0.2 of true, of the base plate Ø0.1 |"
+says = "base plate: older than the part, its words or its tolerances"
+[[mistake]]
+check = "CAD/drawing.py current"
+what = "a figure in a hole's words that the note for the shop drawings gives differently"
+file = "CAD/drawings.toml"
+after = 'name = "shoulder bracket"'
+old = 'stands = ["0.8"]'
+new = 'stands = ["0.7"]'
+says = "0.7 is asked"
 
 # --- CAD/machining.py
 [[mistake]]

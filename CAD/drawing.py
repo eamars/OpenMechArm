@@ -377,10 +377,11 @@ def walk(it):
 
 
 def mark(part, pages):
-    """What a sheet is, as twelve letters: the part, the words that made it, the rows of docs/accuracy.md that they name, and all that stands on it. Not who has read it."""
+    """What a sheet is, as twelve letters: the part, the words that made it, the tolerances in the rows of docs/accuracy.md that they name, and all that stands on it.
+    Not the words round such a tolerance, which no sheet prints. Not who has read it."""
     job = {k: v for k, v in jobs()[cam.slug(part.name)].items() if k not in ("read", "accepted", "left")}
-    rows = sorted({v for k, v in walk(job) if k == "row"})
-    return hashlib.sha256(part.file.read_bytes() + json.dumps([job, [asked().get(r) for r in rows], [s.written for s in pages]], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+    rows = [asked().get(r, "").split(" | ") for r in sorted({v for k, v in walk(job) if k == "row"})]
+    return hashlib.sha256(part.file.read_bytes() + json.dumps([job, [r[2] for r in rows if len(r) == 4], [s.written for s in pages]], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
 
 
 def was_read(name, now):
@@ -395,16 +396,17 @@ def said_of(name, now, by):
 
 
 def tolerance(part, spec):
-    """The tolerance of a word, which has to stand in the row or note it is taken from. `proof`: how it stands there, if not in the same letters."""
+    """The tolerance of a word, which has to stand in the row or note it is taken from. `proof`: how it stands there, if not in the same letters. `stands`: what else of its words has to."""
     text = spec["ask"]
     if spec.get("open"):
         part.said.append(spec.get("text", text))
         return text
-    proof, line = spec.get("proof", text), asked().get(spec.get("row"))
+    line = asked().get(spec.get("row"))
     if line is None:
         part.stop(f"neither docs/accuracy.md nor the notes in docs/mechanics.md have \"{spec.get('row')}\"")
-    if not re.search((r"(?<![\d.])" if proof[0].isdigit() else "") + re.escape(proof.replace(" ", "")) + r"(?![\d.]*\d)", line.replace(" ", "")):
-        part.stop(f"{proof} is asked, and \"{spec['row']}\" in docs/accuracy.md or docs/mechanics.md does not say so")
+    for proof in (spec.get("proof", text), *spec.get("stands", [])):
+        if not re.search((r"(?<![\d.])" if proof[0].isdigit() else "") + re.escape(proof.replace(" ", "")) + r"(?![\d.]*\d)", line.replace(" ", "")):
+            part.stop(f"{proof} is asked, and \"{spec['row']}\" in docs/accuracy.md or docs/mechanics.md does not say so")
     return text
 
 

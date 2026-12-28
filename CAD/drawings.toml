@@ -11,6 +11,7 @@
 #   sheet   on which sheet it stands, where a part takes two
 #
 # `ask` is a tolerance. `row` names the row in docs/accuracy.md, or the note in docs/mechanics.md, that asks for it, and the tolerance has to stand there.
+# `stands`: more figures of those words, typed there, that have to stand in that row as well.
 # `open = true` instead: proposed and not answered yet; the sheet shows it in blue.
 # `read`: which version of a sheet a second reader has found right, and when: { on = 2026-12-29, of = "the mark in that sheet's title block" }.
 # `accepted`: the same from the master coordinator, for a sheet on which only words changed after the reader's yes; `after` is the version the reader found right.
@@ -18,7 +19,7 @@
 
 [tool-plate]
 name = "tool plate"
-accepted = { on = 2026-12-29, of = "ffcca1225a89", after = "eb4a6c16c5ae" }
+accepted = { on = 2026-12-29, of = "4213389740e8", after = "eb4a6c16c5ae" }
 cut_from = "8 mm plate, 6061-T651"
 from = "8 mm plate. Its front and its back stay as supplied: not milled, not polished"
 notes = ["A: the back. Y: the middle of the bore Ø31.5. Z: the plane through three points of the back, each within 3 mm of one of the threads <hold>, the plate lying free.",
@@ -81,7 +82,7 @@ table = [{ at = [11, 190], wide = 195 }]
 
 [switch-bridge]
 name = "switch bridge"
-read = { on = 2026-12-28, of = "3fb9a0a7fec2" }
+read = { on = 2026-12-28, of = "a320c238eed1" }
 metal = "EN AW-6061-T6"
 cut_from = "1.5 mm sheet, 6061-T6"
 from = "1.5 mm sheet. Both faces stay as supplied: not milled, not polished"
@@ -127,7 +128,7 @@ hole = [{ view = "V", d = 3.4, deep = 14.0, frame = ["place", "Ø0.2"], beside =
 
 [base-top]
 name = "base top"
-accepted = { on = 2026-12-29, of = "d3c7d48aaa87", after = "f5b010801607" }
+accepted = { on = 2026-12-29, of = "506a232155b3", after = "f5b010801607" }
 cut_from = "15 mm plate, 6061-T651"
 from = "15 mm plate. Both faces stay as supplied: not milled, not polished"
 notes = ["Pocket, grooves, holes and outline come from one clamping. That keeps them true to each other.",
@@ -154,7 +155,7 @@ table = [{ at = [222, 14], wide = 184 }]
 
 [forearm-end-wall]
 name = "forearm end wall"
-read = { on = 2026-12-29, of = "13d51e45dc91" }
+read = { on = 2026-12-29, of = "71c7b1e0ba0a" }
 cut_from = "25 mm plate, 6061-T651"
 from = "25 mm plate, milled to 20"
 notes = ["Seat, tongue and all holes come from one clamping. That keeps them true to each other.",
@@ -186,7 +187,7 @@ table = [{ at = [222, 14], wide = 184 }]
 
 [camera-yoke]
 name = "camera yoke"
-read = { on = 2026-12-28, of = "828bd966099c" }
+read = { on = 2026-12-28, of = "adf550bb46f8" }
 cut_from = "16 mm plate, 6061-T651"
 from = "16 mm plate. Both faces stay as supplied: not milled, not polished"
 rest = 5
@@ -227,7 +228,7 @@ table = [{ at = [11, 190], wide = 195 }]
 
 [lock-ring]
 name = "lock ring"
-accepted = { on = 2026-12-29, of = "c94b4466a9ec", after = "86e814adcedd" }
+accepted = { on = 2026-12-29, of = "a0f20362bc2a", after = "86e814adcedd" }
 metal = "42CrMo4 +QT"
 cut_from = "thicker stock of 42CrMo4 +QT, both faces ground to 3 mm"
 from = "Bought quenched and tempered, about 30 HRC"
@@ -264,7 +265,7 @@ table = [{ at = [222, 14], wide = 184 }]
 
 [holder-plate]
 name = "holder plate"
-accepted = { on = 2026-12-29, of = "9f70ac48037b", after = "589cd31a1139" }
+accepted = { on = 2026-12-29, of = "5e36ffa66b05", after = "589cd31a1139" }
 cut_from = "30 mm plate, 6061-T651"
 from = "30 mm plate, milled on both faces"
 notes = ["Recess, studs, holes and outline come from one clamping. The underside is only cut flat; the two arms are not pressed together meanwhile, or the recess is wider once they spring back.",
@@ -298,7 +299,7 @@ table = [{ at = [11, 190], wide = 200 }]
 
 [base-plate]
 name = "base plate"
-read = { on = 2026-12-29, of = "81d5ce164183" }
+read = { on = 2026-12-29, of = "6d5aae13ad78" }
 cut_from = "12 mm plate, 6061-T651"
 from = "12 mm plate. Both faces stay as supplied: not milled, not polished"
 notes = ["All holes and the outline come from one side, the underside, in one clamping. It need not be turned over; then the edges of the upper side are broken by hand.",
@@ -321,7 +322,7 @@ notes_at = { at = [222, 122], wide = 184 }
 
 [shoulder-bracket]
 name = "shoulder bracket"
-accepted = { on = 2026-12-29, of = "45b1d3cbe9fc", after = "1952e8bc22f8" }
+accepted = { on = 2026-12-29, of = "7156a7efd371", after = "1952e8bc22f8" }
 sheets = 2
 cut_from = "block 127 x 126 x 85, 6061-T651"
 from = "Sawn block 127 x 126 x 85, milled all over"
@@ -338,7 +339,7 @@ hole = [{ d = 3.4, wide = 6.5, ties = 2, frame = ["place", "Ø0.2", "X", "A"], a
         { d = 4.0, ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }, { d = 2.5, key = "ear", wide = 3.4 },
         { d = 6.8, key = "stops", frame = ["place", "Ø0.1", "X", "A"], ask = "Ø0.1", row = "The shoulder's pair of stops", also = "a drill's point is allowed there" },
         { view = "B", key = "edge", d = 2.5, deep = 8.0, starts = 0.0 }, { view = "B", d = 2.5, deep = 8.0 }, { d = 2.5, key = "earth", deep = 10.7 },
-        { d = 6.5, key = "sensor", deep = 16.0, ask = "+0.2/-0.1", row = "The marks' three sensor holes, Ø6", says = "Ø{d} for a sensor, flat floor. {left} {ask} of metal stays between its floor and the front. That is what is measured, not the depth, {deep} as drawn" }, { d = 5.2, deep = 3.2, ask = "+0.1/0", row = "The marks' magnet holes, Ø5", says = "Ø{d} {ask} for a magnet, {deep} deep, flat floor. No thread. In the middle of the stop, with at least 0.8 of metal on both sides. Only the burr taken off, no broken edge" },
+        { d = 6.5, key = "sensor", deep = 16.0, ask = "+0.2/-0.1", row = "The marks' three sensor holes, Ø6", says = "Ø{d} for a sensor, flat floor. {left} {ask} of metal stays between its floor and the front. That is what is measured, not the depth, {deep} as drawn" }, { d = 5.2, deep = 3.2, ask = "+0.1/0", row = "The marks' magnet holes, Ø5", stands = ["0.8"], says = "Ø{d} {ask} for a magnet, {deep} deep, flat floor. No thread. In the middle of the stop, with at least 0.8 of metal on both sides. Only the burr taken off, no broken edge" },
         { d = 3.4, frame = ["place", "Ø0.2", "Z", "Y"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }, { d = 2.5, key = "saddle" }]
 size = [{ on = "F", along = "x", of = [-55.0, 65.0], at = -65.7, off = -20 },
         { on = "F", along = "y", of = [-54.7, 0.0], at = -55.0, off = 8, from_zero = true },
@@ -382,7 +383,7 @@ notes_at = { at = [222, 176], wide = 184 }
 
 [tool-flange]
 name = "tool flange"
-accepted = { on = 2026-12-29, of = "1bc135587076", after = "8fbf917fcf75" }
+accepted = { on = 2026-12-29, of = "89f3c3e6d8bd", after = "8fbf917fcf75" }
 sheets = 2
 bores = 10.9
 cut_from = "20 mm plate, 6061-T651"
@@ -430,7 +431,7 @@ notes_at = { at = [222, 184], wide = 184 }
 
 [upper-arm]
 name = "upper arm"
-accepted = { on = 2026-12-29, of = "961fcd5c3ddd", after = "969b5fdd3faf" }
+accepted = { on = 2026-12-29, of = "525155bb76ba", after = "969b5fdd3faf" }
 sheets = 2
 bores = 13.0
 cut_from = "block 410 x 102 x 45, 6061-T651"
@@ -483,7 +484,7 @@ notes_at = { at = [222, 184], wide = 184 }
 
 [forearm]
 name = "forearm"
-read = { on = 2026-12-29, of = "4780af16bf9d" }
+read = { on = 2026-12-29, of = "76d3537b7a76" }
 sheets = 2
 bores = 10.5
 cut_from = "block 219 x 98 x 35, 6061-T651"
@@ -530,7 +531,7 @@ notes_at = { at = [222, 188], wide = 184 }
 
 [wrist-bracket-1]
 name = "wrist bracket 1"
-read = { on = 2026-12-29, of = "f9f67d5c192f" }
+read = { on = 2026-12-29, of = "a7b8b5fd54b0" }
 sheets = 2
 bores = 10.5
 cut_from = "block 108 x 100 x 81, 6061-T651"
@@ -580,7 +581,7 @@ notes_at = { at = [222, 184], wide = 184 }
 
 [wrist-bracket-2]
 name = "wrist bracket 2"
-accepted = { on = 2026-12-29, of = "b93d85654c46", after = "39cdadd24ab1" }
+accepted = { on = 2026-12-29, of = "1661a40c39f8", after = "39cdadd24ab1" }
 sheets = 2
 bores = 10.5
 cut_from = "block 106 x 93 x 81, 6061-T651"
@@ -628,7 +629,7 @@ notes_at = { at = [222, 184], wide = 184 }
 
 [base-post-1]
 name = "base post 1"
-read = { on = 2026-12-29, of = "b3f86958610e" }
+read = { on = 2026-12-29, of = "15e545dd01be" }
 bores = 6.9
 metal = "EN AW-6061-T6"
 cut_from = "round bar Ø35, 6061-T6"
@@ -653,7 +654,7 @@ notes_at = { at = [222, 150], wide = 184 }
 
 [holder-post]
 name = "holder post"
-accepted = { on = 2026-12-29, of = "65e25c306a43", after = "dc2ca94c5e7d" }
+accepted = { on = 2026-12-29, of = "c1639a694638", after = "dc2ca94c5e7d" }
 bores = 6.9
 metal = "EN AW-6061-T6"
 cut_from = "round bar Ø20, 6061-T6"
@@ -679,7 +680,7 @@ notes_at = { at = [222, 150], wide = 184 }
 
 [probe-post]
 name = "probe post"
-read = { on = 2026-12-29, of = "558b3a39116f" }
+read = { on = 2026-12-29, of = "5499b40c5142" }
 bores = 6.9
 metal = "EN AW-6061-T6"
 cut_from = "round bar Ø20, 6061-T6"
@@ -705,7 +706,7 @@ notes_at = { at = [222, 150], wide = 184 }
 
 [thick-centring-plug]
 name = "thick centring plug"
-accepted = { on = 2026-12-29, of = "df50f49e6ee6", after = "772f747fdce9" }
+accepted = { on = 2026-12-29, of = "24b37649d78e", after = "772f747fdce9" }
 bores = 3.0
 metal = "EN AW-6061-T6"
 cut_from = "round bar Ø16, 6061-T6"
@@ -726,7 +727,7 @@ notes_at = { at = [222, 150], wide = 184 }
 
 [thin-centring-plug]
 name = "thin centring plug"
-accepted = { on = 2026-12-29, of = "bce797cde02c", after = "1192afd40bf8" }
+accepted = { on = 2026-12-29, of = "6a4358fe1ca0", after = "1192afd40bf8" }
 bores = 3.0
 metal = "EN AW-6061-T6"
 cut_from = "round bar Ø16, 6061-T6"
