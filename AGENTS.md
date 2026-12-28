@@ -33,8 +33,8 @@ Four areas work here: **mechanical design**, **making and assembly** (DFM, DFA, 
 | `tools/` | the script and the font that label the assembly manual's pictures, taken from the owner's OpenTrickler | making and assembly |
 | `out/<area>/` | what scripts write. Not kept in git | each area its own |
 
-- **`arm/` by file:** `arm.toml`, `joints.toml`, `bought.toml`, `held.toml` and the sums beside them are mechanical's. `order.toml` is making and assembly's, with `CAD/mill.py`, `CAD/machining.py`, `CAD/cam.py`, `CAD/cam_fusion.py`, `CAD/clampings.toml`, `CAD/sheet.py` and `CAD/printing.toml`. `wiring.toml`, `wiring.py`, `cables.toml` and `cables.py` are electronics'. `buses.toml` and `buses.py` are software's, and so is `workers.py`, which starts the programs that work side by side and which every area's scripts use.
-- **`docs/` by page:** `electrics.md` and `safety.md` are electronics'. `joints.md` is software's. `making.md`, the pages on how each part is made in `making-sheets/` and the assembly manual in `manual/` are making and assembly's. `team.md` is the master coordinator's. The other pages are mechanical's. `todo.md` is shared.
+- **`arm/` by file:** `arm.toml`, `joints.toml`, `bought.toml`, `held.toml` and the sums beside them are mechanical's. `order.toml` is making and assembly's, with `CAD/mill.py`, `CAD/machining.py`, `CAD/cam.py`, `CAD/cam_fusion.py`, `CAD/clampings.toml`, `CAD/sheet.py`, `CAD/printing.toml`, `CAD/drawing.py` and `CAD/drawings.toml`. `wiring.toml`, `wiring.py`, `cables.toml` and `cables.py` are electronics'. `buses.toml` and `buses.py` are software's, and so is `workers.py`, which starts the programs that work side by side and which every area's scripts use.
+- **`docs/` by page:** `electrics.md` and `safety.md` are electronics'. `joints.md` is software's. `making.md`, the pages on how each part is made in `making-sheets/`, the shop drawings in `drawings/` and the assembly manual in `manual/` are making and assembly's. `team.md` is the master coordinator's. The other pages are mechanical's. `todo.md` is shared.
 - **This page** is the owner's. The master coordinator keeps it for them; anyone else asks.
 - **Nothing is entered twice.** `arm/` and `CAD/dims.py` are the source; CAD, simulator, boards, firmware and checks read from there. A board's own STEP file takes the place of its placeholder block.
 - **A board is a folder, never a switch.**
@@ -70,6 +70,7 @@ A push is the owner's to ask for, each time. Before it:
 - **The README's figures are those of that run,** with `-v`.
 - **The assembly manual shows the arm that is pushed:** making and assembly makes its pages and pictures again from that commit (`CAD/manual.py`) and commits them once. Between pushes a manual older than the arm is no fault, and nobody else has to make it again.
 - **The pages on how each part is made show the parts that are pushed:** making and assembly makes them again (`CAD/sheet.py`) and commits them once. That works only in the working folder, as the simulated cuts and Fusion's word on the printed parts lie in `out/`. `python CAD/sheet.py current` names a page that is older than its part, and runs in a clean copy. Between pushes an older page is no fault.
+- **The shop drawings show the parts that are pushed:** `python CAD/drawing.py current` names a drawing that is older than its part, its words or the tolerances it uses, and runs in a clean copy. Making and assembly makes it again (`CAD/drawing.py`) and commits it once. Between pushes an older drawing is no fault.
 - **Nothing in it identifies the owner or their devices.**
 - **A new check has joined `check.py`,** and a new folder or script has its line in the README.
 
