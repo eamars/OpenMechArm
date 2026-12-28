@@ -12,7 +12,7 @@
 #define TOOL_LINE 1                                         // as lines.h counts them
 
 typedef struct {
-    int32_t reads;                                          // the wire "tool present", mV
+    int32_t reads;                                          // the wire "tool present", mV. Less than 0: nothing is measured, none of all this
     uint16_t volts;                                         // of the tool's 24 V, / 100
     int16_t amps;                                           // / 100
     bool power;                                             // whether the circuit remembers "on"

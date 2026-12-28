@@ -61,6 +61,7 @@ def said():
     """The messages as C has them in memory, which is also how they go over the line, and the words behind their numbers."""
     text = buses.load()
     out = ["// Written by Firmware/control/describe.py from arm/buses.toml. Change it there.", "#pragma once", "#include <stdint.h>", ""]
+    out += [f"#define SERIAL_BAUD {text['link']['baud']}", ""]
     for of, start in (("state", ""), ("why", "WHY_"), ("ask", "ASK_"), ("asked", "ASKED_"), ("path", "PATH_"), ("until", "UNTIL_"), ("watch", "WATCH_"), ("no", "NO_"), ("zero", "ZERO_"), ("sides", "SIDES_"), ("box", "BOX_"), ("board", "BOARD_"), ("tool", "TOOL_")):
         out.append(f"typedef enum {{ {', '.join(start + name(word) for word in text['says'][of])} }} {'path_answer' if of == 'path' else of}_t;")
     for message, (kind, fields) in buses.messages(text).items():

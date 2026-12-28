@@ -2,10 +2,11 @@
 
 Run:  python Firmware/pins.py          all boards, in seconds; then every board once more with each two of its processor's pins changed over, to see that this is found
       python Firmware/pins.py list     every pin, what it is for and where it leads
+      python Firmware/pins.py header "T board"     the same as the firmware reads it, pins.h. Firmware/build.py puts it where the compiler looks
 
 Looked at, for each pin: that the chip can do there what it has to; that it leads through the board to the right leg of the right part, and on to the right plug; that a resistor gives it the level it has to
 rest at while no program runs, and no other; that a low reaches it in spite of the chip's fault E9; that the part it meets works at 3.3 V; and that no pin is wired of which the firmware knows nothing.
-The same for the inputs of the part that measures. For the firmware: that everything it asks of the chip has its pin. And for the board's page: that its table names the same pins, not what it says of each.
+The same for the inputs of the part that measures, and that the resistors before each make of its volts what pins.toml says. For the firmware: that everything it asks of the chip has its pin. And for the board's page: that its table names the same pins, not what it says of each.
 On every board of ours, whatever pins.toml says of its pins: that each CAN part is kept quiet while its processor starts.
 
 The circuit comes from the schematic. That the copper is the same is for Hardware/boards/check.py. Needs KiCad 10. Not seen here: whether a part's symbol has its legs where the part has them.
@@ -195,7 +196,38 @@ def one_pin(text, circuit, its, p, pad):
 def one_input(circuit, its, m):
     """The same for an input of the part that measures."""
     at = [leg for leg, name in circuit.called.items() if circuit.part[leg[0]] == "TLA2528" and name == f"AIN{m['n']}"]
-    return leads(circuit, circuit.net[at[0]], m)[0] if at else ["there is no such input on the board"]
+    if not at:
+        return ["there is no such input on the board"]
+    wrong, above = leads(circuit, net := circuit.net[at[0]], m)
+    below = [k for there, k in circuit.joins[net] if there == "GND"]
+    stands_for = 1 + above / below[0] if below and above is not None else 1.0
+    if not wrong and abs(stands_for / m.get("volt", 1.0) - 1) > 0.001:
+        wrong = [f"one volt there stands for {stands_for:.4g} by the board's resistors, and pins.toml says {m.get('volt', 1.0):.4g}"]
+    return wrong
+
+
+def called(p):
+    return p.get("called", "")
+
+
+def header(name):
+    """pins.h of one processor: where each pin and each input is that the chip's layer uses, and what a measured volt means."""
+    text = tomllib.loads((HERE / "pins.toml").read_text(encoding="utf-8"))
+    its, eight = next(p for p in text["processor"] if p["name"] == name), text["eight"]
+    inputs, warm = [m for m in its.get("measures", []) if called(m)], eight["warm"]
+    out = [f"// Written by Firmware/pins.py from Firmware/pins.toml, for the {name}. Change it there.", "#pragma once", ""]
+    out += [f"#define PIN_{called(p)} {p['gp']}" for p in sorted(pins_of(text, its), key=lambda p: p["gp"]) if called(p)]
+    for m in inputs:
+        out += [f"#define IN_{called(m)} {m['n']}"] + ([f"#define IN_{called(m)}_STAND_FOR {m['volt']}f"] if "volt" in m else [])
+    if inputs:
+        out.append(f"#define IN_ALL 0x{sum(1 << m['n'] for m in inputs):02X}")
+    out += ["", f"#define EIGHT_FULL {round(eight['full'] * 1000)}          // mV", f"#define AMPS_NONE {round(eight['amps']['none'] * 1000)}", f"#define AMPS_AMPERE {eight['amps']['ampere'] * 1000}f",
+            f"#define WARM_LEAST {round(warm['least'] * 1000)}", f"#define WARM_MOST {round(warm['most'] * 1000)}", f"#define WARM_UP {warm['up']}f          // kΩ", f"#define WARM_AT_25 {warm['at_25']}f", f"#define WARM_B {warm['b']}f"]
+    if "tool" in its:
+        sys.path[:0] = [p for p in (str(HERE.parent / "arm"),) if p not in sys.path]
+        import buses
+        out += ["", f"#define TOOL_KIND {next(t['kind'] for t in buses.load()['tool'] if t['name'] == its['tool'])}          // {its['tool']}"]
+    return "\n".join([*out, ""])
 
 
 def check(text, its, circuit):
@@ -288,6 +320,9 @@ def on_page(text, its):
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
+    if sys.argv[1:2] == ["header"]:
+        print(header(sys.argv[2]))
+        return 0
     text = tomllib.loads((HERE / "pins.toml").read_text(encoding="utf-8"))
     names = sorted(p.parent.name for p in BOARDS.glob("*/*.kicad_pro"))
     with ThreadPoolExecutor() as pool:

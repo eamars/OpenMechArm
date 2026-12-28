@@ -529,6 +529,25 @@ def the_circuit_breaks():
     say(took < 0.009 and standing(arm), f"what the wire reads leaves the hotend's range, with the circuit content: the 24 V goes after {took * 1000:.0f} ms{why(board)}")
 
 
+def measures_nothing():
+    """The forearm board's part with the eight inputs falls silent: it sees neither the wire nor the 24 V."""
+    arm, board = working()
+    mount, one = board.own.mount, board.own["forearm board"]
+    one.eight = False
+    arm.clock.run(0.2)
+    kept = mount.power
+    one.eight = True
+    arm.clock.run(0.5)
+    again = is_on(board)
+    one.eight = False
+    took = until(arm, lambda: not mount.power, 1.0)
+    until(arm, lambda: standing(arm))
+    arm.clock.run(0.3)
+    state, words = is_on(board), board.link.tool_words
+    say(kept and again == ("on", "hotend") and 0.28 < took < 0.32 and standing(arm) and state[0] != "on" and board.link.tool["state"] == "doubt",
+        f"the forearm board measures nothing for 0.2 s: the tool keeps its 24 V. When that stays, they go after {took:.2f} s and the arm stands: {words}")
+
+
 def tries_the_circuit():
     arm, board = up()
     mount, had = board.own.mount, []
@@ -599,7 +618,7 @@ def put_on_during_a_try():
     say(len(hit) == 1 and left_off and good, f"a tool is put on in the very millisecond of a try: the circuit is not taken for broken, the 24 V stays off until its ring was opened once and it is asked for{'' if good else ': ' + board.link.tool_words}")
 
 
-CHECKS = (put_on_by_hand, wrong_tools, says_who_it_is, worn_contact, creeps_past, ring_switch_sticks, job_waits_for_its_tool, job_does_not_trust_a_switch_out_of_place, comes_loose, volts_dip, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, asked_at_once, an_old_wish, the_circuit_breaks, tries_the_circuit, put_on_during_a_try)
+CHECKS = (put_on_by_hand, wrong_tools, says_who_it_is, worn_contact, creeps_past, ring_switch_sticks, job_waits_for_its_tool, job_does_not_trust_a_switch_out_of_place, comes_loose, volts_dip, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, asked_at_once, an_old_wish, the_circuit_breaks, measures_nothing, tries_the_circuit, put_on_during_a_try)
 
 
 def found(k):

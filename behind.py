@@ -96,6 +96,12 @@ def shapes():
     return shapes_check.behind()
 
 
+def chips():
+    sys.path.insert(0, str(REPO / "Firmware"))
+    import build
+    return build.behind()
+
+
 # whose, what, the question, and what `make` may run for it, or why it may not
 ROWS = [("mechanical design", "the STEP files, from the sizes and scripts", drawn, ("CAD/trials/trials.py", "CAD/bought/write_steps.py", "CAD/gripper/try_gripper.py")),
         ("mechanical design", "the arm's model in Fusion", model, "only in Fusion"),
@@ -106,6 +112,7 @@ ROWS = [("mechanical design", "the STEP files, from the sizes and scripts", draw
         ("making and assembly", "the shop drawings", drawings, ("CAD/drawing.py",)),
         ("electronics", "the cables as they lie", laid, ("Hardware/cables/draw.py",)),
         ("software", "what touches in a tool change, in the simulator", shapes, ("sim/shapes_check.py",)),
+        ("software", "the programs for our boards' own chip", chips, ("Firmware/build.py",)),
         ("software", "the pages' pictures that a script draws", partial(pictures, "software"), ("arm/noted.py",)),
         ("software", "the pictures of the tool change, simulated and drawn in Fusion", partial(pictures, "software", True), "some minutes, once before a push")]
 ORDER = drawn, laid, shapes, sheets             # what comes first; pictures last, as they show the rest
@@ -159,7 +166,7 @@ def commands(k):
         names = alone(named)
         return [["CAD/sheet.py", *names]] if names else []
     _, lines = alone(asked, k)
-    found = [m[1].split() for line in lines if (m := re.search(r"(?:python|run) ((?:arm|CAD|Hardware|sim)/\S+\.py.*)$", line))]
+    found = [m[1].split() for line in lines if (m := re.search(r"(?:python|run) ((?:arm|CAD|Hardware|Firmware|sim)/\S+\.py.*)$", line))]
     return [list(c) for c in dict.fromkeys(map(tuple, found)) if c[0] in may]
 
 

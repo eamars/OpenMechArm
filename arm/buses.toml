@@ -524,6 +524,7 @@ patience = 10               # ms the leader has to tell the joints to stop. Afte
 beat = 50                   # ms: the computer says something at least this often
 away = 60                   # s without a word from the computer, and the arm, which stands by then, goes onto its brakes
 points = 10                 # of a path in one message, at most
+baud = 3000000              # of the serial line. The board says 73 KB a second, which fills a quarter of it. Both chips make this rate exactly from their clocks (the Jetson's from memory: to be seen on the bench)
 
 [[message]]
 name = "ask"                # computer to board. The board does what it is asked once for each new number, so the same may be said until the report shows its number

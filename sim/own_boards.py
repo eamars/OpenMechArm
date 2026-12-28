@@ -9,6 +9,7 @@ warms up and shines as it would in the arm.
     own["T board at J2"].on_in = "next board"   # the wire on its lug "in" is the one that goes on to the next board, or "its joint"'s, and what brings the 48 V is where that belongs
     own["forearm board"].on_in = "nothing"      # nobody has put a wire there: the 48 V come in by another plus
     own["T board at J2"].measures = False       # the part that measures the amps is dead
+    own["forearm board"].eight = False          # the part with the eight inputs is silent: no volts, no amps, no warmth, no word of a tool
     own.mount.put_on("hotend")                  # a tool of arm/buses.toml on the flange, its ring shut. put_on(None) takes it off
     own.mount.ring = False                      # the ring is not shut any more
     own.mount.wire = "broken"                   # or "metal", of "tool present"
@@ -53,6 +54,7 @@ POWER = CFUNCTYPE(None, c_bool)
 WAITS, DRIVEN = 4.0, 2.5         # W a joint takes while it waits, a guess between 3 and 5, and more with its drive on, a guess at the least of it (Hardware/boards/t-board/README.md)
 ITSELF, TOOL = 0.6, 0.2         # W one of our boards takes; A the tool does, of its 24 V (both assumed)
 ZERO = 0.3                      # A a board may read with nothing flowing (the same page)
+FIRST = 0.013                   # s from when its firmware runs until the part with the eight inputs has said something for the first time (Firmware/shared/chip/eight.c)
 READS = 0.01                    # s between two looks at the amps; what a board says is the mean of the last few
 COMES = 0.55                    # s from "on" until the tool has its 24 V: the converter starts only then (Hardware/boards/forearm-board/README.md)
 
@@ -133,7 +135,7 @@ class OwnBoard:
         self.sits = turned(np.radians(chance.uniform(-ASKEW, ASKEW, 3))) @ lies  # the sensor on its link
         self.off = chance.uniform(-OFF, OFF, 3)
         self.on_in, self.measures, self.zero, self.amps = "48 V", True, chance.uniform(-ZERO, ZERO), 0.0
-        self.alive, self.runs, self.warm, self.since = True, False, [25.0, 25.0], 0.0
+        self.alive, self.runs, self.warm, self.since, self.eight = True, False, [25.0, 25.0], 0.0, True
         self.lights, self.fan, self.pictures, self.beats, self.restarts, self.hit = (0, 0, 0, 0), False, [], [], 0, np.zeros(3)
         self.port = (line or own.line).join(self.name, self._hear)
         self.port.done = lambda: self._sent(0)
@@ -271,11 +273,16 @@ class OwnBoard:
             self._starts_anew()
         self.runs = self.runs and (goes.hangs is None or self.own.arm.clock.now - self.since < goes.hangs)
         if self.alive and self.runs:
-            self._goes_on(round((self.own.arm.clock.now - self.since) * 1000),
-                          Senses((c_int16 * 2)(*(self.own.text["own"]["no_value"] if w is None else round(w * 10) for w in self.warm)), round(self.own.volts * 100), round(self.amps * 100)))
+            none, said = self.own.text["own"]["no_value"], self.measured()
+            self._goes_on(round((self.own.arm.clock.now - self.since) * 1000), Senses((c_int16 * 2)(*(none if w is None or not said else round(w * 10) for w in self.warm)),
+                                                                                      round(self.own.volts * 100) * said, round(self.amps * 100) * said))
+
+    def measured(self):
+        """Whether the part with the eight inputs says something."""
+        return self.eight and self.own.arm.clock.now - self.since >= FIRST
 
     def _goes_on(self, ms, senses):
-        self.firmware.t_board_tick(ms, senses, self._reads_plug())
+        self.firmware.t_board_tick(ms, senses, self._reads_plug() if self.measured() else -1)
 
 
 class ForearmBoard(OwnBoard):
@@ -309,7 +316,9 @@ class ForearmBoard(OwnBoard):
         mount = self.own.mount
         self.sees += (mount.reads - self.sees) * (1 - math.exp(-1 / mount.present["filter"]))
         volts = mount.volts(self.own.arm.clock.now) if mount.volts else 24.0
-        self.firmware.forearm_tick(ms, senses, MountSenses(mount.misread or round(self.sees), round(100 * volts) * mount.power, round(100 * TOOL) * mount.power, mount.remembers and mount.tells))
+        said = self.measured()
+        self.firmware.forearm_tick(ms, senses, MountSenses(-1 if not said else mount.misread or round(self.sees), round(100 * volts) * mount.power * said, round(100 * TOOL) * mount.power * said,
+                                                           mount.remembers and mount.tells))
 
 
 class ToolBoard(OwnBoard):

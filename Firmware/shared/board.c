@@ -110,13 +110,9 @@ void board_felt(const int16_t turn[3], const int16_t push[3]) {
     now.settled = true;
     now.count++;
     if (away > (int64_t) KNOCK * KNOCK && !now.struck) {
-        int64_t size = KNOCK;
-        while (size * size < away) {
-            size += 16;
-        }
         now.struck = true;
         now.knocked = now.ms;
-        now.how_hard = (int16_t) fminf((float) size * KNOCK_UNIT, INT16_MAX);
+        now.how_hard = (int16_t) fminf(sqrtf((float) away) * KNOCK_UNIT, INT16_MAX);
         device_alarm(ALARM_KNOCK, now.how_hard);
     }
 }

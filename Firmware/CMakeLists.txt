@@ -1,0 +1,40 @@
+# Our programs for their chip, the RP2350 on Waveshare's RP2350-Zero. Firmware/build.py calls this; it writes the headers to WRITTEN/<program> before.
+cmake_minimum_required(VERSION 3.20)
+set(PICO_BOARD waveshare_rp2350_zero)
+include($ENV{PICO_SDK_PATH}/external/pico_sdk_import.cmake)
+project(OpenMechArm C CXX ASM)
+if (PICO_SDK_VERSION_STRING VERSION_LESS 2.3.0)
+    message(FATAL_ERROR "Raspberry Pi's pico-sdk has to be 2.3.0 or newer. This one is ${PICO_SDK_VERSION_STRING}")
+endif ()
+pico_sdk_init()
+
+include(FetchContent)           # newer than its release 1.7.0: that cannot only listen, which the control board's watch has to
+FetchContent_Declare(can2040 GIT_REPOSITORY https://github.com/KevinOConnor/can2040.git GIT_TAG 2988d4f11d8bff93f5a3d317fcd5e384a6aa3481)
+FetchContent_MakeAvailable(can2040)
+
+# Runs from memory, not from flash: Firmware/shared/chip/chip.h says why
+function(program NAME)
+    cmake_parse_arguments(ITS "" "" "SOURCES;FOLDERS;LIBRARIES" ${ARGN})
+    list(TRANSFORM ITS_SOURCES PREPEND ${CMAKE_CURRENT_SOURCE_DIR}/)
+    file(GLOB FOUND CONFIGURE_DEPENDS ${ITS_SOURCES})
+    set_source_files_properties(${FOUND} PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
+    add_executable(${NAME} ${FOUND} ${can2040_SOURCE_DIR}/src/can2040.c)
+    target_include_directories(${NAME} PRIVATE ${WRITTEN}/${NAME} ${ITS_FOLDERS} shared shared/chip ${can2040_SOURCE_DIR}/src)
+    target_link_libraries(${NAME} pico_stdlib hardware_pio hardware_watchdog hardware_flash pico_bootrom pico_unique_id cmsis_core ${ITS_LIBRARIES})
+    pico_set_binary_type(${NAME} copy_to_ram)
+    pico_enable_stdio_uart(${NAME} 0)
+    pico_enable_stdio_usb(${NAME} 0)
+    pico_add_extra_outputs(${NAME})
+endfunction()
+
+function(board NAME FOLDER)
+    program(${NAME} SOURCES shared/*.c shared/chip/*.c ${FOLDER}/*.c ${FOLDER}/chip/*.c FOLDERS ${FOLDER} ${FOLDER}/chip LIBRARIES hardware_i2c hardware_spi)
+endfunction()
+
+board(t-board t-board)
+board(forearm-board forearm-board)
+board(gripper-board tool)
+set(BOTH shared/chip/can.c shared/chip/program.c control/chip/place.c)
+program(control SOURCES control/core/*.c shared/lines.c control/chip/core/*.c ${BOTH} FOLDERS control/core control/chip control/chip/core LIBRARIES hardware_dma hardware_uart)
+program(control-watch SOURCES control/watch/*.c control/core/wire.c control/chip/watch/*.c ${BOTH} FOLDERS control/core control/watch control/chip control/chip/watch
+        LIBRARIES hardware_adc tinyusb_device)

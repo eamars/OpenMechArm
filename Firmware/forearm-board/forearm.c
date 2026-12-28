@@ -8,6 +8,7 @@
 #define TOOL (BOARD[AT_TOOL].node)
 #define SYNC 0x080
 #define SAME 100                            // mV: a wire that reads further off than this reads another tool
+#define BLIND_MS 300                        // so long everything stays as it is while nothing is measured: the measuring part needs 13 ms at the start, and to begin anew
 #define NO_TOOL (-1)                        // what the wire reads belongs to none of ours
 #define NOT_KNOWN (-2)
 
@@ -17,6 +18,7 @@ static struct {
     int probe;                              // which of them is a probe that is on, from when it was known until its ring was seen open
     int given;                              // the tool that the 24 V were given to
     int32_t reads;                          // the reading that counts, mV
+    unsigned blind;                         // ms in a row in which nothing was measured
     unsigned same, beside;                  // ms it has seemed so; and has not read the tool that has the 24 V
     uint32_t touched_at;                    // when the probe last read as one that touches
     bool read;                              // it has counted once: before that there is nothing to say
@@ -145,6 +147,14 @@ static void look_at_the_ring(void) {
     }
 }
 
+// It measures nothing any more, so it cannot say what is there. The circuit reads the wire by itself and goes on
+static void cannot_tell(void) {
+    now.present = PRESENT_IS_DOUBT;
+    now.tool = NO_TOOL;
+    now.same = 0;
+    now.read = true;
+}
+
 // With no tool on, the circuit has to refuse an "on". The converter needs far longer to start than the moment this takes, so no 24 V appear if it does not
 static void try_the_circuit(uint32_t ms, const mount_t *mount) {
     bool nobody = now.present == PRESENT_IS_NONE && mount->reads > PRESENT_NONE;       // also at this very moment: somebody may just be putting one on
@@ -211,9 +221,21 @@ static void look_at_the_power(uint32_t ms, const mount_t *mount) {
 
 void forearm_tick(uint32_t ms, const senses_said_t *senses, const mount_t *mount) {
     board_tick(ms, senses);
-    look_at_the_wire(ms, mount->reads);
-    look_at_the_ring();
-    try_the_circuit(ms, mount);
+    now.blind = mount->reads < 0 ? now.blind + 1 : 0;
+    if (now.blind > 0 && now.trying) {
+        now.trying = false;                 // it has just asked for an "on" that has to be refused, and does not see the answer
+        port_tool_power(false);
+    }
+    if (now.blind > 0 && now.blind < BLIND_MS) {
+        return;
+    }
+    if (now.blind > 0) {
+        cannot_tell();
+    } else {
+        look_at_the_wire(ms, mount->reads);
+        look_at_the_ring();
+        try_the_circuit(ms, mount);
+    }
     look_at_the_power(ms, mount);
     bool doubt = now.doubt && now.present != PRESENT_IS_LOOSE && now.present != PRESENT_IS_METAL;       // those two say more
     at_the_tool_said_t says = {.present = (uint8_t) (doubt ? PRESENT_IS_DOUBT : now.present), .power = (uint8_t) now.power, .reads = (uint16_t) now.reads, .volts = mount->volts, .amps = mount->amps};

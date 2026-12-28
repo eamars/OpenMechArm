@@ -8,6 +8,8 @@ The boards run their own firmware (Firmware/t-board, with Firmware/shared), the 
 
 from __future__ import annotations
 
+import ctypes
+import math
 import struct
 import sys
 
@@ -310,6 +312,18 @@ def not_ours():
     arm.power(48.0)
     arm.clock.run(0.5)
     say(not loose.port.said and board.own[NAMES[1]].port.said and loose.lights[:3] in (LOOKS["fault"], (0, 0, 0)), "one whose plug sits badly, and reads as two different ones, says nothing on the line and blinks red")
+    arm = Arm(start=HOME)
+    board = Board(arm)
+    late, never = board.own[NAMES[1]], board.own[NAMES[2]]
+    late.eight = never.eight = False
+    arm.power(48.0)
+    arm.clock.run(0.5)
+    early, late.eight = late.port.said, True
+    arm.clock.run(1.7)
+    board.set_up()
+    say(not early and states(board)[1] == "there", "one whose measuring part is silent at first waits, and takes its place once its plug is read")
+    arm.clock.run(0.3)
+    say(not never.port.said and never.lights[:3] in (LOOKS["fault"], (0, 0, 0)), "one whose measuring part stays silent cannot know where it is: after 2 s it blinks red, and says nothing on the line")
     arm = Arm(start=HOME)
     board = Board(arm, boards=False)
     arm.power(48.0)
@@ -630,7 +644,40 @@ def trial_is_cut_short():
     say(on and waits and board.state == "on", "the arm works while a board is on trial: it is not told to keep its program then, as it would do nothing else for a moment")
 
 
-CHECKS = (new_program_is_kept, bad_programs_go_back, not_its_own, trial_is_cut_short, amps_add_up, on_a_wrong_lug, on_no_lug, with_the_worst_sensor, tool_goes_off, goes_out, what_they_feel, leans_over, in_step, lights, falls_silent, dead_line, not_ours, too_hot, loses_a_sensor, touches, something_is_hit)
+def what_it_measures():
+    """The volts at the measuring part's inputs, as the boards' resistors make them (Hardware/boards/t-board, forearm-board), through the firmware's own sums."""
+    lib, none = ctypes.CDLL(str(build.pc("forearm-board"))), OWN["no_value"]
+    lib.reads_warm.restype, lib.reads_amps.restype, lib.reads_volts.restype = ctypes.c_int16, ctypes.c_int16, ctypes.c_uint16
+    lib.reads_volts.argtypes = [ctypes.c_int32, ctypes.c_float]
+    counts = lambda volts: min(max(round(volts / 3.3 * 4096), 0), 4095)
+
+    def told(n, volts, times=64):
+        lib.reads_start()
+        for _ in range(times):
+            lib.reads_take((ctypes.c_uint16 * 8)(*(counts(volts) if k == n else 0 for k in range(8))))
+        return lib.reads_mean(n)
+    ntc = lambda celsius: 100.0 * math.exp(3950.0 * (1 / (celsius + 273.15) - 1 / 298.15))
+    warm = {c: lib.reads_warm(told(3, 3.3 * ntc(c) / (100.0 + ntc(c)))) / 10 for c in range(-10, 121, 10)}
+    say(max(abs(v - c) for c, v in warm.items()) < 0.6, f"the temperature sensors through their resistors: -10 to 120 °C are told within {max(abs(v - c) for c, v in warm.items()):.1f} degrees")
+    broken = lib.reads_warm(told(3, 3.3)), lib.reads_warm(told(3, 0.0))
+    say(broken == (none, none), "a temperature sensor whose wire is broken, and a shorted one, give no value")
+    amps = {a: lib.reads_amps(told(1, 1.65 - 0.066 * a)) / 100 for a in range(-20, 21, 4)}
+    volts = {(v, over): lib.reads_volts(told(n, v / over), over) / 100 for n, over, those in ((0, 25.0, (0, 20, 48, 60)), (6, 13.0, (20, 24))) for v in those}
+    say(max(abs(v - a) for a, v in amps.items()) < 0.03 and max(abs(v - of) for (of, _), v in volts.items()) < 0.03, "amps from -20 to 20 A, the 48 V and the tool's 24 V are told within 0.03")
+    lib.reads_start()
+    first = lib.reads_now(3)
+    early = lib.reads_warm(told(3, 1.65, 63)), lib.reads_volts(lib.reads_mean(3), 25.0), lib.reads_amps(lib.reads_mean(3))
+    told(3, 1.65)
+    for _ in range(19):
+        lib.reads_take(None)
+    still = lib.reads_mean(3)
+    lib.reads_take(None)
+    gone = lib.reads_warm(lib.reads_mean(3)), lib.reads_volts(lib.reads_mean(3), 25.0), lib.reads_amps(lib.reads_mean(3)), lib.reads_now(3)
+    say(early == (none, 0, 0) and still == 1650 and gone == (none, 0, 0, -1) and first == -1,
+        "before the first 64 readings, and 20 ms after the measuring part has fallen silent, there is no temperature, and no volts or amps; and a wire that nobody has read is not taken for one at 0 V")
+
+
+CHECKS = (what_it_measures, new_program_is_kept, bad_programs_go_back, not_its_own, trial_is_cut_short, amps_add_up, on_a_wrong_lug, on_no_lug, with_the_worst_sensor, tool_goes_off, goes_out, what_they_feel, leans_over, in_step, lights, falls_silent, dead_line, not_ours, too_hot, loses_a_sensor, touches, something_is_hit)
 
 
 def found(k):
