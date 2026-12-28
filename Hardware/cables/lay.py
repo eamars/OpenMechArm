@@ -262,8 +262,8 @@ def things():
     for s, pieces in (q for f in B.FITTINGS if "boards" in f for q in solids.bought(f)):
         if s["name"] in WIRES or s["name"] in seen or any(k in s["name"] for k in SKIP) and not s["name"].startswith("light "): continue
         seen.add(s["name"])
-        if s.get("board") and "printed" not in s and s["board"][0] in ("t-board", "forearm-board", "control", "contact-block", "converter-board"):
-            if s["name"] in ("T board, base", "T board, shoulder", "T board, elbow", "forearm board", "control board", "contact block", "converter board"): out += [(s["name"], q, link(s["on"])) for q in solids.pieces(solids.own_board(s))]
+        if s.get("board") and "printed" not in s and s["board"][0] in ("t-board", "forearm-board", "control", "contact-block"):
+            if s["name"] in ("T board, base", "T board, shoulder", "T board, elbow", "forearm board", "control board", "contact block"): out += [(s["name"], q, link(s["on"])) for q in solids.pieces(solids.own_board(s))]
             elif ", legs " in s["name"]: out.append((s["name"], solids.block(s["at"], s["axes"], np.array(s["size"])), link(s["on"])))        # soldered ends behind a board, with room for the solder
             continue
         if "printed" not in s and s["name"].startswith("wire ") and "board" not in s: continue      # a hold that is only a block so far: its channel is not drawn

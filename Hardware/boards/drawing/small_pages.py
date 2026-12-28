@@ -1,4 +1,4 @@
-"""The schematics of the boards with one page: converter-board, contact-block, pad-board, gripper-board, light-piece. small_pages.py KEPT.kicad_sch FOLDER"""
+"""The schematics of the boards with one page: contact-block, pad-board, gripper-board, light-piece. small_pages.py KEPT.kicad_sch FOLDER"""
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
@@ -6,25 +6,6 @@ from wired import Kept, Page
 from circuits import can, finish, motion, processor, stub, supply
 src, to = Path(sys.argv[1]), Path(sys.argv[2]); old = Kept(src)
 def lug(p, ref, x, y, left): return p.part(ref, x, y, mirror="y" if left else None, name=(0, -1.1, ""), value=(-.9, 0, "right") if left else (.9, 0, "left"))["1"]
-
-def converter_board():
-    p = Page(old, "Converter's board", 1)
-    p.block("48 V to 24 V, 300 W", 5.5, 5.5, 159.5, 43, "XP Power QSB30048S24, screwed to the forearm; this board is soldered onto its nine pins. Its case is the forearm's metal, which is earth. Its maker asks for 220 µF or more before it.")
-    plus, minus = lug(p, "J1", 16, 18, True), lug(p, "J2", 16, 27, True); p.w(plus, (75, 18)); p.w(minus, (75, 27)); p.name("CONV_48V", 19, 18); p.name("CONV_MINUS", 19, 27); p.arrow(18, 27, 16)
-    for r, x in (("D1", 27), ("C1", 33), ("C2", 39.5), ("C3", 46), ("C4", 52.5), ("C5", 59), ("C6", 65.5)): a, b = p.v(r, x, 21); p.w((x, 18), a); p.w(b, (x, 27))
-    u = p.part("U1", 86, 22, name=(-3.2, -5, ""), value=(1, -5, "")); p.w(u["1"], (79, 20), (79, 18), (75, 18)); p.w(u["4"], (79, 23), (79, 27), (75, 27)); p.w(u["2"], (80, 21), (80, 32), (77, 32)); p.name("RUNS", 77, 32, "left")
-    a, b = p.v("C7", 73, 23); p.w(u["3"], (73, 22), a); p.w(b, (73, 27)); p.name("CASE", 74.5, 22)
-    p.w(u["9"], (92, 20), (92, 18)); p.w(u["8"], (92, 21), (92, 20)); p.w((92, 18), (134, 18)); p.w(u["6"], (92, 23), (92, 27)); p.w(u["5"], (92, 24)); p.w((92, 27), (134, 27)); p.nc(u["7"]); p.name("V24", 94, 18); p.arrow(124, 133, 16)
-    for r, x in (("C9", 98), ("C10", 105), ("C11", 112), ("C12", 119), ("C13", 126)): a, b = p.v(r, x, 21); p.w((x, 18), a); p.w(b, (x, 27))
-    for r, y, rail in (("J3", 15, 18), ("J4", 18, 18), ("J5", 27, 27), ("J6", 30, 27)): p.w((134, rail), (134, y), lug(p, r, 139, y, False))
-    a, b = p.h("C8", 84, 37); p.w((73, 27), (73, 37), a); p.w(b, (92, 37), (92, 27)); p.gnd(110, 27); p.flag(130, 27); p.flag(71, 18); p.flag(70, 27); p.say("C7 and C8 keep the converter's switching\nin a small circle, out of the arm.", 95, 36)
-    p.say("From the forearm board, which has the fuse\nand the guard against wrong connection.", 8, 30); p.say("One cable, with the six-pin plug of the\nforearm board at its end.", 134, 33)
-    p.block("It runs only while the forearm board says so", 5.5, 44, 100, 75, "Held off by itself: also when the wire breaks, or the forearm board has no supply. The wire may touch 48 V.")
-    j = lug(p, "J7", 16, 60, True); a, b = p.h("R1", 26, 60); p.w(j, a); p.name("CONV_RUN", 19, 60); q = p.part("Q1", 48, 60, name=(2.6, .5, "left"), value=(2.6, 1.5, "left")); p.w(b, q["1"]); p.name("RUN_GATE", 40.8, 60)
-    for r, x in (("R2", 33), ("D2", 38)): a, b = p.v(r, x, 60); p.w(b, (x, 66))
-    a, b = p.v("R3", 57, 51); p.w((57, 50), a); p.w((57, 50), (55, 50)); p.name("CONV_48V", 55, 50, "left"); p.w(b, (57, 57)); t = p.part("Q2", 74, 57, name=(2.6, .5, "left"), value=(2.6, 1.5, "left")); p.w(q["3"], (49, 57), t["1"]); p.name("HOLD", 50, 57)
-    k, a = p.v("D3", 64, 57); p.w(a, (64, 66)); p.w(t["3"], (75, 53), (78, 53)); p.name("RUNS", 78, 53); p.w(q["2"], (49, 66)); p.w(t["2"], (75, 66)); p.w((33, 66), (75, 66)); p.name("CONV_MINUS", 52, 66)
-    return p
 
 def contact_block():
     p = Page(old, "Contact block, on the arm's flange", 1, paper="A4")
@@ -89,5 +70,5 @@ def light_piece():
     p.block("Screw", 69, 41, 111.5, 58, "Into the printed skin."); p.part("H1", 76, 51, name=(1.4, -.5, "left"), value=(1.4, .5, "left"))
     return p
 
-page = {"converter-board": converter_board, "contact-block": contact_block, "pad-board": pad_board, "gripper-board": gripper_board, "light-piece": light_piece}[old.project]()
+page = {"contact-block": contact_block, "pad-board": pad_board, "gripper-board": gripper_board, "light-piece": light_piece}[old.project]()
 finish(old, to, ((page, f"{old.project}.kicad_sch"),))
