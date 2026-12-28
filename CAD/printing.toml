@@ -168,11 +168,11 @@ up = "+y"
 
 [skin-forearm-frame-upper]
 name = "skin, forearm, frame, upper"
-up = "-z"
+up = "-y"                   # both lie on the strip that goes round the elbow: 1 mm thin, it would stand 47 mm free across its layers and snap
 
 [skin-forearm-frame-lower]
 name = "skin, forearm, frame, lower"
-up = "+z"
+up = "-y"
 
 [skin-wrist-1-body]
 name = "skin, wrist 1, body"

@@ -377,7 +377,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "b4edc4c3753ef93ef00c48a898352d39"
+  "of": "9ff6a2284c0aab147d0de65a4842843e"
  },
  "skin-base-front": {
   "name": "skin, base, front",
@@ -409,11 +409,11 @@
    "<img src=\"skin-forearm-frame-lower-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Skin, forearm: frame, lower half](skin-forearm-frame-lower.md)",
    "on the forearm, one M3 x 10",
-   "47.2 mm",
-   "296 mm²",
-   "passes, with notes"
+   "29.2 mm",
+   "1202 mm²",
+   "fails"
   ],
-  "of": "58f1be4da33ff8ce296aebe02843e3f9"
+  "of": "b30b1ab728a93578830b05688d119b46"
  },
  "skin-forearm-frame-upper": {
   "name": "skin, forearm, frame, upper",
@@ -421,11 +421,11 @@
    "<img src=\"skin-forearm-frame-upper-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Skin, forearm: frame, upper half](skin-forearm-frame-upper.md)",
    "on the forearm, two M3 x 10",
-   "47.2 mm",
-   "299 mm²",
-   "passes, with notes"
+   "35 mm",
+   "1592 mm²",
+   "fails"
   ],
-  "of": "7fc1e39039ee40e2680f2036119d9e12"
+  "of": "f254f3333f7af1f9a4be7bd9e9be9b2d"
  },
  "skin-forearm-front": {
   "name": "skin, forearm, front",
@@ -437,7 +437,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "61743ddbcc541d37ce999fe4644acb79"
+  "of": "9afb8588706807840daf68e7b0982dc4"
  },
  "skin-forearm-rim-lower": {
   "name": "skin, forearm, rim, lower",
@@ -447,9 +447,9 @@
    "round the elbow, two M3 x 10 into the frame",
    "38.8 mm",
    "107 mm²",
-   "fails"
+   "passes, with notes"
   ],
-  "of": "bd8fb1e3b6a4e4271cdc54ea007ebdbd"
+  "of": "cb8517bf284cdc4b570fe664ec10314f"
  },
  "skin-forearm-rim-upper": {
   "name": "skin, forearm, rim, upper",
@@ -459,9 +459,9 @@
    "round the elbow, two M3 x 10 into the frame",
    "38.8 mm",
    "107 mm²",
-   "fails"
+   "passes, with notes"
   ],
-  "of": "c96b7cc340edb7d165b0ae3906bd2182"
+  "of": "24551c67c2dcf1140e4886308b90d073"
  },
  "skin-shoulder-body": {
   "name": "skin, shoulder, body",
@@ -473,7 +473,7 @@
    "none",
    "fails"
   ],
-  "of": "3a2d8e283debe4028327afb4c7136b2b"
+  "of": "d3fb14203a024ae136d13eede4908186"
  },
  "skin-upper-arm-band-elbow-end": {
   "name": "skin, upper arm, band, elbow end",
@@ -509,7 +509,7 @@
    "173 mm²",
    "passes, with notes"
   ],
-  "of": "0336e2a8073afd3b4e14f67b6c77e3d8"
+  "of": "1a57079fe1b12fbb34b8a716985bfd9e"
  },
  "skin-upper-arm-cap": {
   "name": "skin, upper arm, cap",
@@ -521,7 +521,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "5677235d06424a03550c6be80f71e405"
+  "of": "a1885201b5c58ce1592257876cfb0808"
  },
  "skin-upper-arm-drum": {
   "name": "skin, upper arm, drum",
@@ -569,7 +569,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "7ba48518b3973a4f6d76d198a35019ca"
+  "of": "a8345eda40c024fd5c6bcb3b84425b18"
  },
  "skin-wrist-1-cap": {
   "name": "skin, wrist 1, cap",
@@ -605,7 +605,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "8dbeb243f8cc489fe0c3dd66933a09c3"
+  "of": "4374aa883b5769cb3ef4a868a6c05afb"
  },
  "switch-bridge": {
   "name": "switch bridge",

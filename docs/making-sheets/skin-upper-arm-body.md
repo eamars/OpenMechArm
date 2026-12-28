@@ -23,11 +23,11 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 
 ## How it lies, and what needs support
 
-Printed standing on its shoulder end, 204 mm high, with 3 to 4 cm² of support.
+Printed standing on its shoulder end, 204 mm high on narrow feet: with a wide brim, and support.
 
 Measured: 173 mm² hang over the bed, flatter than 45 degrees, and need support from it.
 
-The printer bridges 272 mm² in 23 places, at most 18 mm from side to side.
+The printer bridges 269 mm² in 23 places, at most 18 mm from side to side.
 
 ## What the checker says
 

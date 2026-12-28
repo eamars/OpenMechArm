@@ -23,7 +23,7 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 
 ## How it lies, and what needs support
 
-Printed upside down, no support.
+Printed upside down with a brim, no support.
 
 Measured: nothing larger than 5 mm² hangs over the bed, so it needs no support.
 
