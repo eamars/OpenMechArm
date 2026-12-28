@@ -11,17 +11,29 @@
   ],
   "of": "4abe169c5d3d7b5c2e7f5e8a8fce861f"
  },
+ "Orbiter-duct": {
+  "name": "Orbiter duct",
+  "row": [
+   "<img src=\"Orbiter-duct-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Orbiter duct](Orbiter-duct.md)",
+   "between that fan and its post, one of the fan's two M3 x 30 through it",
+   "32.9 mm",
+   "none",
+   "passes, with notes"
+  ],
+  "of": "a6da9777647841c4060f668809e02484"
+ },
  "Orbiter-plate": {
   "name": "Orbiter plate",
   "row": [
    "<img src=\"Orbiter-plate-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Orbiter plate](Orbiter-plate.md)",
    "on the hotend's wedge, four M3 x 10 into its inserts",
-   "9.4 mm",
+   "54 mm",
    "none",
-   "passes"
+   "passes, with notes"
   ],
-  "of": "b28b428b420de92388dbe2dcd8fa0e46"
+  "of": "417b8838a7a17c1b4fee7b67d21ff851"
  },
  "T-board-carrier-elbow": {
   "name": "T board carrier elbow",
@@ -110,12 +122,12 @@
   "row": [
    "<img src=\"board-spacer-4-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Board spacer 4](board-spacer-4.md)",
-   "under the T board at the base",
+   "under the T board at the base; two more under the hotend's board, once that tool is built",
    "4 mm",
    "none",
    "passes"
   ],
-  "of": "8cebcbecf48ef3c7b2beb26498cb42be"
+  "of": "e6d736f16a5860600660d6633cb1be5f"
  },
  "camera-bracket": {
   "name": "camera bracket",
@@ -284,29 +296,17 @@
   ],
   "of": "7e76265223197e934b312c0e072906b8"
  },
- "hotend-board-holder": {
-  "name": "hotend board holder",
-  "row": [
-   "<img src=\"hotend-board-holder-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
-   "[Hotend board holder](hotend-board-holder.md)",
-   "on the hotend tool, under the heads of the cooling fan's two upper screws, M3 x 30",
-   "6.6 mm",
-   "none",
-   "passes, with notes"
-  ],
-  "of": "e1d1b05324e4a490c741de5cc745fb06"
- },
  "hotend-wedge": {
   "name": "hotend wedge",
   "row": [
    "<img src=\"hotend-wedge-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Hotend wedge](hotend-wedge.md)",
    "on the hotend's tool plate, four M3 x 10 through the plate's back into lock nuts",
-   "33.8 mm",
+   "39.5 mm",
    "none",
    "passes"
   ],
-  "of": "369fdf05984d4c2148f17694a5ab863b"
+  "of": "0d71ca184b8dd6d172d261729fb1b24f"
  },
  "lock-ring": {
   "name": "lock ring",

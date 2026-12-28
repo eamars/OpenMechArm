@@ -12,7 +12,7 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 
 | | |
 | --- | --- |
-| Place | under the T board at the base |
+| Place | under the T board at the base; two more under the hotend's board, once that tool is built |
 | Pieces | 2 |
 | Material | ABS |
 | Size | 7 x 7 x 4 mm |

@@ -53,7 +53,7 @@ The pages are written by [`CAD/sheet.py`](../../CAD/sheet.py) from the drawn par
 | <img src="wire-clamp-bench-cables-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp bench cables](wire-clamp-bench-cables.md) | base plate, beside the control board's plugs, two M3 x 10 | 7.2 mm | none | passes, with notes |
 | <img src="T-board-carrier-shoulder-on-the-bed.png" alt="on the bed" width="140"> | [T board carrier shoulder](T-board-carrier-shoulder.md) | rear edge of the shoulder bracket's foot, three M3 x 10 | 54.4 mm | none | passes, with notes |
 | <img src="T-board-carrier-elbow-on-the-bed.png" alt="on the bed" width="140"> | [T board carrier elbow](T-board-carrier-elbow.md) | upper arm's outer face, over the wires, four M3 x 10 | 25.6 mm | none | passes, with notes |
-| <img src="board-spacer-4-on-the-bed.png" alt="on the bed" width="140"> | [Board spacer 4](board-spacer-4.md) | under the T board at the base | 4 mm | none | passes |
+| <img src="board-spacer-4-on-the-bed.png" alt="on the bed" width="140"> | [Board spacer 4](board-spacer-4.md) | under the T board at the base; two more under the hotend's board, once that tool is built | 4 mm | none | passes |
 | <img src="board-spacer-10-on-the-bed.png" alt="on the bed" width="140"> | [Board spacer 10](board-spacer-10.md) | under the control board | 10 mm | none | passes |
 | <img src="camera-bracket-on-the-bed.png" alt="on the bed" width="140"> | [Camera bracket](camera-bracket.md) | on the tool flange's ear, two M3 x 10 | 47.7 mm | none | passes, with notes |
 | <img src="camera-post-open-side-on-the-bed.png" alt="on the bed" width="140"> | [Camera post open side](camera-post-open-side.md) | base plate's side edge, two M3 x 10 | 90.8 mm | none | passes |
@@ -62,12 +62,12 @@ The pages are written by [`CAD/sheet.py`](../../CAD/sheet.py) from the drawn par
 | <img src="camera-head-mast-on-the-bed.png" alt="on the bed" width="140"> | [Camera head mast](camera-head-mast.md) | on the mast, an M8 x 25 | 80.9 mm | none | passes, with notes |
 | <img src="plug-plate-on-the-bed.png" alt="on the bed" width="140"> | [Plug plate](plug-plate.md) | rear corner of the base plate, two M3 x 10 | 4 mm | none | passes, with notes |
 | <img src="Jetson-tray-on-the-bed.png" alt="on the bed" width="140"> | [Jetson tray](Jetson-tray.md) | on the bench behind the base plate, two screws into the plate | 16 mm | 915 mm² | passes, with notes |
-| <img src="hotend-board-holder-on-the-bed.png" alt="on the bed" width="140"> | [Hotend board holder](hotend-board-holder.md) | on the hotend tool, under the heads of the cooling fan's two upper screws, M3 x 30 | 6.6 mm | none | passes, with notes |
+| <img src="Orbiter-duct-on-the-bed.png" alt="on the bed" width="140"> | [Orbiter duct](Orbiter-duct.md) | between that fan and its post, one of the fan's two M3 x 30 through it | 32.9 mm | none | passes, with notes |
 | <img src="gripper-body-on-the-bed.png" alt="on the bed" width="140"> | [Gripper body](gripper-body.md) | on the gripper motor's front | 46 mm | none | passes, with notes |
 | <img src="gripper-pinion-on-the-bed.png" alt="on the bed" width="140"> | [Gripper pinion](gripper-pinion.md) | on the gripper motor's output | 9.6 mm | none | passes, with notes |
 | <img src="gripper-jaw-on-the-bed.png" alt="on the bed" width="140"> | [Gripper jaw](gripper-jaw.md) | one on each carriage | 38 mm | 333 mm² | passes, with notes |
-| <img src="hotend-wedge-on-the-bed.png" alt="on the bed" width="140"> | [Hotend wedge](hotend-wedge.md) | on the hotend's tool plate, four M3 x 10 through the plate's back into lock nuts | 33.8 mm | none | passes |
-| <img src="Orbiter-plate-on-the-bed.png" alt="on the bed" width="140"> | [Orbiter plate](Orbiter-plate.md) | on the hotend's wedge, four M3 x 10 into its inserts | 9.4 mm | none | passes |
+| <img src="hotend-wedge-on-the-bed.png" alt="on the bed" width="140"> | [Hotend wedge](hotend-wedge.md) | on the hotend's tool plate, four M3 x 10 through the plate's back into lock nuts | 39.5 mm | none | passes |
+| <img src="Orbiter-plate-on-the-bed.png" alt="on the bed" width="140"> | [Orbiter plate](Orbiter-plate.md) | on the hotend's wedge, four M3 x 10 into its inserts | 54 mm | none | passes, with notes |
 
 ## The printed skin
 

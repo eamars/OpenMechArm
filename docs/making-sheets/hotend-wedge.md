@@ -15,10 +15,10 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 | Place | on the hotend's tool plate, four M3 x 10 through the plate's back into lock nuts |
 | Pieces | none yet: later |
 | Material | ABS |
-| Size | 58.8 x 53.5 x 33.8 mm |
-| Height | 33.76 mm, 169 layers of 0.2 mm |
+| Size | 71 x 50 x 39.5 mm |
+| Height | 39.47 mm, 197 layers of 0.2 mm |
 | On the bed | 23.7 cm² |
-| Weighs | about 41 g, without support |
+| Weighs | about 45 g, without support |
 | Profile | 4 walls, 5 layers above and below, 40 % grid |
 
 ## How it lies, and what needs support
