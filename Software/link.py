@@ -8,6 +8,8 @@
     link.ask("set up")                  one thing at a time. link.answer is None until the board has answered; link.answer "in doubt" to "switch on": link.why says what a person has to do
     link.switch_on_weak()               for a person at the arm, who has read that and taken the tool off. Never for a job or a program
     link.take_zero("J2")                for a person as well, who has the joint's zero pin in: where it stands is its zero from now on. The arm has to be "ready", and is again some 4 s later
+    link.ours("J3")                     for a person too, who says that nobody has set this joint's zero with the maker's program. Only for a joint in link.may_be_ours: one that was turned without power,
+                                        or that this control board has never seen and this computer has
     link.plan_for("hotend", tip)        the tool the next paths are for, None = none, and where its tip is, seen from the tool face, mm. It has to be on the arm:
                                         link.tool says what is, link.tool_words the same for a person
     link.locked                         the tool whose lock ring has been felt shut to its end, at its holder (change.py), and has not been seen open since. None: nobody can say more than that
@@ -15,6 +17,7 @@
     link.doubts, link.zero_words        the joints that may stand elsewhere than they say, and for a person what is to be done about it. "" when there is none; else no job runs
     link.switch                         what is known of the switch under the lock ring, whose word says that a tool is locked: a LockSwitch (lock_switch.py). A program that is to know it after a restart
                                         gives it a file
+    link.known                          which joints have shown their zeros: a KnownJoints (known_joints.py), with a file for the same reason
     link.shut_at                        where the joints stood as that switch last changed to "shut", in degrees; None: it says "open"
     link.look_at                        what a person should see to when the arm is off, in words, though the arm itself may go on: a board whose 48 V may be on the wrong lug, or that switch. "" when there is nothing
     link.renew("T board at J1", program) gives one of our boards a new program (new_program.py), while the arm is "ready". link.renewing says how it stands, a word of says["program"], and
@@ -48,6 +51,7 @@ sys.path[:0] = [p for p in (str(REPO / n) for n in ("Software", "arm", "sim", "F
 
 import buses  # noqa: E402
 import describe  # noqa: E402
+from known_joints import KnownJoints  # noqa: E402
 from lock_switch import LockSwitch  # noqa: E402
 
 PULSES = buses.load()["joint"]["pulses"]
@@ -277,11 +281,11 @@ class Link:
         self.text = _messages()[0]
         self.period, self.says = self.text["cycle"]["period"] / 1000, self.text["says"]
         self.ahead = int(2 * self.text["path"]["keep"] / self.text["cycle"]["period"] + 2 * self.text["link"]["points"])     # points to have on the board: it begins with twice what it keeps
-        self.now, self.mark, self.spoilt, self.joints = 0.0, describe.mark(), 0, {}
+        self.now, self.mark, self.spoilt, self.joints, self.zeros = 0.0, describe.mark(), 0, {}, {}
         self.boards, self.felt = {}, None                               # our own boards as they last said, by name; what their motion sensors last felt
         self.beside = None                                              # degrees by which gravity has the joint that is held against it stand beside where it says. None: not felt yet
         self.tool = None                                                # what is at the tool mount: its "state", its "power", its "nozzle" in °C or None, and "name", "said", "told" as names of tools or None
-        self.locked, self.switch, self._rises = None, LockSwitch(), _Rises(self)
+        self.locked, self.switch, self.known, self._rises = None, LockSwitch(), KnownJoints(), _Rises(self)
         self.shut_at, self._went = None, deque(maxlen=1 + round(TOLD / self.period))        # where the joints stood in the board's last cycles
         self.leader, self.watch = _End(self, send), _End(self, to_watch) if to_watch else None
         self.answer, self._todo, self._at = None, [], None
@@ -352,8 +356,18 @@ class Link:
     @property
     def doubts(self):
         """The joints that may stand elsewhere than they say, by name, each with why: a word of says["zero"]."""
-        words = {joint["name"]: self.says["zero"][self.joints[j]["zero"]] if j in self.joints else "not known" if j == _gravity()["joint"] else "agrees" for j, joint in enumerate(_arm()[0])}
+        words = {joint["name"]: self.says["zero"][self.zeros[j]["zero"]] if j in self.zeros else "not known" if j == _gravity()["joint"] else "agrees" for j, joint in enumerate(_arm()[0])}
         return {name: word for name, word in words.items() if word not in ("agrees", "not looked at")}
+
+    @property
+    def may_be_ours(self):
+        """Those of them for which a person's word takes the place of the zero pin, each with the degrees by which it was turned, None: nobody knows."""
+        out, doubts = {}, self.doubts
+        for j, name in enumerate(joint["name"] for joint in _arm()[0]):
+            word, its = doubts.get(name), self.zeros.get(j)
+            if word == "turned" or word == "new board" and self.known.vouches(name, its["number"], its["raw"]):
+                out[name] = its["turned"] / PULSES * 360 if word == "turned" else None
+        return out
 
     @property
     def zero(self):
@@ -405,6 +419,9 @@ class Link:
                 self._take(got)
             elif name == "joint":
                 self.joints[got["joint"]] = got
+            elif name == "zero":
+                self.zeros[got["joint"]] = got
+                self.known.sees(_arm()[0][got["joint"]]["name"], self.says["zero"][got["zero"]], got["number"], got["raw"])
             elif name == "board":
                 warm = [None if w == self.text["own"]["no_value"] else w for w in got["warm"]]
                 name = self.text["board"][got["board"]]["name"]
@@ -454,8 +471,8 @@ class Link:
 
     def ask(self, what, value=()):
         """"set up", "switch on", "stop", "tool power", "at holder" or "lock torque" with 1 or 0, or "pictures" with the beats between two."""
-        if what in ("switch on weak", "zero", "doubt"):
-            raise ValueError("only a person at the arm can ask for that: switch_on_weak(), take_zero(), doubt()")
+        if what in ("switch on weak", "zero", "doubt", "ours"):
+            raise ValueError("only a person at the arm can ask for that: switch_on_weak(), take_zero(), doubt(), ours()")
         self._ask(what, value)
 
     def switch_on_weak(self):
@@ -470,6 +487,14 @@ class Link:
     def doubt(self, joint):
         """A person wants this joint's zero pin to show again where its zero is. No job runs before that."""
         self._ask("doubt", [next(k for k, about in enumerate(_arm()[0]) if about["name"] == joint)])
+
+    def ours(self, joint):
+        """Only when a person says that nobody has set this joint's zero with the maker's program since its pin was in."""
+        if joint not in self.may_be_ours:
+            raise ValueError(f"only its zero pin can tell where the zero of {joint} is")
+        j = next(k for k, about in enumerate(_arm()[0]) if about["name"] == joint)
+        number = self.zeros[j]["number"]
+        self._ask("ours", [j, number - (number >> 31 << 32), self.zeros[j]["raw"]])
 
     def renew(self, board, program):
         b = next(k for k, about in enumerate(self.text["board"]) if about["name"] == board)

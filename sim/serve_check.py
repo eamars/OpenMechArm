@@ -240,6 +240,20 @@ def to_the_zero_pin():
         f"on a person's word that the pin is in, given twice as the new zero is far from the last one, it takes its zero there, and is switched on as usual with all its torque. It says: {says['done']}{'; ' + went if went else ''}")
 
 
+def joints_were_turned():
+    """While the power was off, the forearm by 30 degrees and the elbow by 20."""
+    there = situations.turned_without_power(J3=-20.0, J4=30.0)
+    client = serves(there.arm, there.board)
+    before, on = client.arm(), client.asks("switch-on")
+    silent, half = client.asks("zeros-are-ours"), client.asks("zeros-are-ours", nobody_set_them=True)
+    went = client.asks("zeros-are-ours", nobody_set_them=True, stripes_are_right=True) or client.asks("switch-on")
+    after = client.arm()
+    ours = {name for name, j in before["joints"].items() if j["may_be_ours"]}
+    say(ours == {"J3", "J4"} and "turned without power" in on and "maker's program" in silent and "stripe" in half and not went and after["arm"] == "on" and not after["zero"],
+        f"turned without power, J3 and J4 are not switched on before somebody has said that nobody set their zeros, and has looked at J4's stripe. Then they are, without a pin{'; ' + went if went else ''}")
+    client.ends()
+
+
 def out_of_a_holder():
     there = situations.taking()
     ring, client = there.ring, serves(there.arm, there.board)
@@ -467,7 +481,7 @@ def a_control_board_nobody_can_read():
         f"one whose reports are laid out otherwise, so that not one of them can be read: the same is said of it: {state['why'][:90]} ...")
 
 
-CHECKS = [every_door_leads_in, nothing_wrong_is_taken, it_is_stopped, the_page, to_the_zero_pin, out_of_a_holder, takes_a_tool, sets_the_lock_switch, gives_the_boards_their_programs, boards_that_speak_otherwise,
+CHECKS = [every_door_leads_in, nothing_wrong_is_taken, it_is_stopped, the_page, to_the_zero_pin, joints_were_turned, out_of_a_holder, takes_a_tool, sets_the_lock_switch, gives_the_boards_their_programs, boards_that_speak_otherwise,
           stopped_while_a_program_comes, an_older_control_board, a_control_board_nobody_can_read]
 
 

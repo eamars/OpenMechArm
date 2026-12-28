@@ -60,6 +60,7 @@ class ByHand(Steps):
         link, may = self.link, {what: self.may(what) for what in WHAT}
         known = link.report is not None and link.state not in ("asleep", "setting up", "gone")
         at, ways = self._is_at() if known else [None] * len(NAMES), self._ways() if known else [(None, None)] * len(NAMES)
+        ours, turned = (self._by_word(), link.may_be_ours) if known else ({}, {})
         face = ARM.fk(np.radians(at))[:3, 3] if known and link.zero == "agrees" else None
         rests = bool(known and link.zero == "agrees" and np.abs(at - REST_DEG).max() < 0.5)
         return {"arm": link.state, "went_wrong": self.failed, "done": self.came if self.done else "", "doing": self.doing, "asked_for": self._asked, "moves": bool(link.report and link.report["moves"]),
@@ -68,7 +69,7 @@ class ByHand(Steps):
                 "untried": self._untried(at) if link.state == "on" and not self.busy else "", "at_rest": rests, "holder": known and self._holder() or "", "tool_face": None if face is None else {"up": round(float(face[2])), "out": round(float(np.hypot(face[0], face[1])))},
                 "control_board": "" if link.report is None and not link.other_arm else "other" if link.other_arm else "well", "boards": self._boards(),
                 "joints": {name: {"part": PARTS[j], "degrees": round(float(a), 2) if known else None, "from": None if self._lost(j) else float(low), "to": None if self._lost(j) else float(high),
-                                  "plus": plus, "minus": minus, "doubt": link.doubts.get(name, ""), "far": known and self._is_far(a),
+                                  "plus": plus, "minus": minus, "doubt": link.doubts.get(name, ""), "may_be_ours": name in ours, "turned": round(turned[name], 1) if turned.get(name) is not None else None, "far": known and self._is_far(a),
                                   "by_gravity": round(float(a) + link.beside, 1) if known and j == ZEROED and link.beside is not None else None}
                            for j, (name, a, (low, high), (plus, minus)) in enumerate(zip(NAMES, at, planner.LIMITS, ways))}}
 
@@ -157,6 +158,8 @@ class ByHand(Steps):
         others = [name for name, b in boards.items() if b["runs"] == "other text"]
         if others and what in ("switch on", "switch on weak"):
             return link.text["new_program"]["other"].format(board=links.listed([f"the {name}" for name in others]))
+        if what == "zeros are ours":
+            return self._not_by_word()
         if what == "switch on":
             return doubt
         if what == "switch on weak":
@@ -332,6 +335,41 @@ class ByHand(Steps):
             self.came = f"{joint}'s zero counts for nothing any more until its pin has been in"
         return steps()
 
+    def _by_word(self):
+        """The joints whose zeros count again as soon as a person says so, each with the degrees by which it was turned, or None. One without a stop has to stand where its stripe tells something."""
+        may = self.link.may_be_ours
+        at = self._is_at() if may else None
+        return {name: turned for name, turned in may.items() if name not in OWN["no_stop"] or abs(at[NAMES.index(name)]) <= OWN["stripe"]}
+
+    def _not_by_word(self):
+        if self._by_word():
+            return ""
+        far = [*self.link.may_be_ours]
+        return f"more than {OWN['stripe']}° from its 0 the stripe behind {links.listed(far)} tells nothing. Turn it nearer first, switched on weak" if far else NOT_BY_WORD
+
+    def _zeros_are_ours(self, nobody_set_them=False, stripes_are_right=False):
+        if no := self._not_by_word():
+            raise Stuck(no)
+        names = [*self._by_word()]
+        if nobody_set_them is not True:
+            raise Stuck(f"a person has to say first that nobody has set a zero of {links.listed(names)} with the maker's program since the arm last ran. Ask one, and say nobody_set_them = true when it is so")
+        striped = [name for name in names if name in OWN["no_stop"]]
+        if striped and stripes_are_right is not True:
+            raise Stuck(f"{links.listed(striped)} can have been turned right round, which twists the wires and which no joint can tell. On the green earth wire behind that joint is a ring with a stripe. Ask the "
+                        "person whether the stripe is on the half that is up when the arm lies stretched out. If it is, say stripes_are_right = true as well")
+
+        def steps():
+            for name in names:
+                if name in self._by_word():               # gravity may have found something against it meanwhile
+                    self.link.ours(name)
+                    yield from self._answer("zeros are ours")
+            yield from self._until(lambda: not self._by_word(), KNOWN)
+            good, still = [name for name in names if name not in self.link.doubts], self.link.zero_words
+            if not good:
+                raise Stuck(still)
+            self.came = f"the zero of {links.listed(good)} counts as before{'. ' + still if still else ''}"
+        return steps()
+
     def _is_far(self, degrees):
         """Whether a zero taken there lies so far from the old one that a person has to look twice."""
         return bool(abs(degrees) > self.link.text["new_zero"]["moved"])
@@ -444,9 +482,11 @@ class Action:
     takes: dict = field(default_factory=dict)       # each value by name: its type, whether it is needed, what it is
 
 
+OWN = planner.TEXT["own_data"]
 TOOLS = [t["name"] for t in planner.TEXT["tool"]]
 ZEROED = NAMES.index(planner.TEXT["gravity"]["joint"])
 UNHEARD = "the control board has not been heard yet"
+NOT_BY_WORD = "no joint waits for that. It is for joints that were only turned without power, or that a new control board has never seen and this computer has"
 NO_NEED = "there is no need for it: nothing speaks against where the joints say they stand. Switch it on as usual"
 DONE = {"set up": "the joints are set up, and the arm stands on its brakes", "switch on": "the drives hold the arm", "switch on weak": "the drives hold the arm, weak", "stop": "the arm stands on its brakes",
         "lock switch set": "the arm has forgotten how the lock ring's switch stood before, and learns it anew from the next tools it takes"}
@@ -472,6 +512,11 @@ WHAT = {
         "joint": {"type": "string", "needed": True, "choices": NAMES, "about": "whose pin is in"},
         "pin_is_in": {"type": "boolean", "needed": True, "about": "true when a person at the arm says that this joint's zero pin has gone in all the way"},
         "looked_again": {"type": "boolean", "about": "true when the arm has asked for a second look, and the person has looked and says the same. It asks when the new zero would lie far from the old one"}}),
+    "zeros are ours": Action(ByHand._zeros_are_ours, "Joints that were only turned without power, or that a new control board has never seen and this computer has, keep their zeros, all of them at once and without "
+                             "their zero pins. By its own number each is the joint that it was. But whether somebody has set its zero with the maker's program meanwhile, only a person can tell", {
+        "nobody_set_them": {"type": "boolean", "needed": True, "about": "true when a person says that nobody has set a zero of these joints with the maker's program since the arm last ran"},
+        "stripes_are_right": {"type": "boolean", "about": "needed when J4 or J6 is one of them. true when a person has looked at the ring on the green earth wire behind that joint: its stripe is on the half that is up when the "
+                              "arm lies stretched out, so the wires are not twisted by a turn"}}),
     "renew boards": Action(ByHand._renew_boards, "Our own boards on the arm that run another program than the one that lies on this computer for them get that one, one after the other, some 13 seconds each. A board tries its new "
                            "program first, and has its old one back if that is no good. The arm has to be on its brakes, and stays there until all of them are done"),
     "lead out": Action(ByHand._lead_out, "After a stop in the middle of a tool change: out of the tool's holder and to the rest pose, with the tool if it is firmly on, else without it. "
@@ -492,7 +537,7 @@ STATE = {
     "why": "why the arm stopped, or cannot go on. Empty: all is well",
     "asked_to_stop": "true when it stands because somebody asked for that, and for no other reason",
     "zero": "which joints may stand elsewhere than they say, and what is to be done. The shoulder, J2, is held against what the arm feels of gravity when it is set up; any joint that was found past its travel, "
-            "or woke elsewhere than it stood before, stays in doubt until its zero pin has been in. Empty: none, or it has not looked yet",
+            "or woke elsewhere than it stood before, stays in doubt until its zero pin has been in, or a person has said that the zeros are ours, where not_now allows that. Empty: none, or it has not looked yet",
     "look_at": "what a person should see to when the arm is off. Nothing stops for it, but with the lock ring's switch out of place the arm takes no tool. Empty: nothing",
     "lock_switch": "whether the switch that says that a tool is locked stands right, as the arm read it at the last tool it took. right. out of place: a person has to set it, and the arm takes no tool until then. "
                    "not read yet: it has taken none since that switch was set",
@@ -510,6 +555,7 @@ STATE = {
               "control board does, and the arm is not switched on until it has its own. Empty: it is not heard, or this computer has none for it. has_new: whether it can get one now. gets, how that stands: waits, comes, "
               "tries it, has it, failed. Empty: nobody has asked. left: seconds it still has to try it, or null",
     "joints": "for each joint: part, what it turns. degrees, by its own count. from and to, how far it goes. plus and minus, which way a turn by + or - takes the arm as it stands now: up, down, "
-              "out from the base or in; for J1, seen from above, and for J4 and J6, seen by somebody who faces the end of the arm, round. doubt, why it may stand elsewhere than it says. far, whether a zero taken there would lie so far from the last one that a person has to look twice. by_gravity, where gravity "
+              "out from the base or in; for J1, seen from above, and for J4 and J6, seen by somebody who faces the end of the arm, round. doubt, why it may stand elsewhere than it says. may_be_ours, whether a person's word can end that doubt without the zero pin: zeros are ours. turned, by how many "
+              "degrees such a joint was turned without power, null: nobody knows, or none. far, whether a zero taken there would lie so far from the last one that a person has to look twice. by_gravity, where gravity "
               "puts J2. null: not known, before the arm is set up or while the zero is in doubt",
 }

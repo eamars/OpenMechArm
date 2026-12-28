@@ -99,6 +99,32 @@ def with_a_new_control_board():
     return heard(there)
 
 
+def turned_without_power(new_board=False, spare=False, **by):
+    """It ran, and then its power was off. Meanwhile joints were turned by so many degrees: J3=20.0. new_board = its control board was changed as well, spare = J5 is another joint."""
+    from control_board import NEW
+    there = bench(start=np.array([0.0, -60.0, 90.0, 0.0, 45.0, 0.0]))
+    arm, board = there.arm, there.board
+    arm.power(48.0)
+    arm.clock.run(2.2)
+    board.set_up()
+    arm.clock.run(0.5)
+    arm.power(0.0)
+    if new_board:
+        board.memory = NEW
+        board.restart()
+    if spare:
+        arm.joints[4].is_now(1000)
+    for name, degrees in by.items():
+        j = int(name[1]) - 1
+        arm.data.qpos[j] += math.radians(degrees)
+        arm.motors[j].hold()
+    arm.clock.run(0.5)
+    arm.power(48.0)
+    arm.clock.run(2.2)
+    board.set_up()
+    return heard(there)
+
+
 def with_newer_programs(**wrong):
     """The computer has a program for each kind of board that is not the one they run. there.programs has them, as Software/by_hand.py takes them."""
     there = at_rest()
@@ -145,6 +171,10 @@ SITUATIONS = {
     "stopped in a holder": Situation(taking, "somebody stopped it while it took the hotend"),
     "lock switch out of place": Situation(with_a_wrong_switch, "the switch that says that a tool is locked was set without its gauge"),
     "new control board": Situation(with_a_new_control_board, "its control board is new and has seen no zero pin yet"),
+    "turned without power": Situation(lambda: turned_without_power(J2=14.0, J3=-20.0), "its shoulder and its elbow were turned while its power was off"),
+    "forearm turned without power": Situation(lambda: turned_without_power(J4=30.0), "its forearm was turned while its power was off"),
+    "control board changed": Situation(lambda: turned_without_power(new_board=True), "its control board is new, and this computer has seen its joints before"),
+    "another joint": Situation(lambda: turned_without_power(spare=True), "there is another joint in its wrist"),
     "wrong zero": Situation(with_a_wrong_zero, "its shoulder stands 18° from where it says"),
     "new programs": Situation(with_newer_programs, "the computer has other programs for the boards on the arm than they run"),
     "a new program that is no good": Situation(lambda: with_newer_programs(T_board_at_J2={"hangs": 3.0}), "the computer has other programs for the boards, and the one for the board at the shoulder falls silent there"),

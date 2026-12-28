@@ -23,6 +23,7 @@ Assumed, because no paper says it (docs/todo.md, section 3, has what the bench m
 - of its current limits, the one for both ways (0x2408) and the one for that way (0x2409, 0x240A), the lower one counts; forwards is where its angle rises
 - its own turning limits work only with 0x2532 at 1: whoever leads it must not count on them
 - where it stands becomes its zero (mode 6, C 4.7.4) with the drive off, on its brake, when nothing is wrong with it; saving takes it 0.1 s, and what was not saved is gone with the power
+- its raw count (0x2771) is what the sensor on its output reads before any zero is taken off it, counted like its angle, and its four numbers (0x26A4 to 0x26A7) are its own and stay for good
 - it wakes knowing where its output stands within one turn, not which turn. In which range it counts then no paper says: from `lowest` on, half a turn below its zero unless a test says
   otherwise. From there it counts on, past a turn too, until its power goes
 - it is friendlier than a real one may be in one thing: it counts the way the arm does. A pass here says nothing about that
@@ -30,7 +31,9 @@ Assumed, because no paper says it (docs/todo.md, section 3, has what the bench m
 
 from __future__ import annotations
 
+import itertools
 import math
+import random
 import re
 import struct
 from collections import deque
@@ -40,6 +43,7 @@ from pathlib import Path
 from can_bus import Frame
 
 EDS = Path(__file__).resolve().parents[1] / "Hardware" / "vendor" / "can" / "EYOU_ServoModule_261021_V0.66.eds"
+_made = itertools.count(1)              # no two joints alike
 PULSES, GEAR = 2 ** 19, 101             # for a turn of the output (U 1.3); the gear (0x26A2)
 WAKES = 2.0                             # s from power to "I am there": more than 2 s (C, figure 4-1)
 SAVES = 0.1                             # s until its memory has everything (assumed)
@@ -125,6 +129,7 @@ class Joint:
         self.clock, self.node, self.motor, self.rated, self.geared, self.name = clock, node, motor, rated, geared, name or f"joint {node}"
         self.port = line.join(self.name, self._hear, room=16)
         self.volts, self.safety, self.frozen, self.log = 0.0, [True, True], False, []
+        self.is_now(next(_made))
         self.saved, self.saved_zero = {}, 0     # what it keeps with the power off: its settings, and where it stands by the motor's count when it says 0
         self.lowest = -PULSES // 2      # pulses: the least it says of its angle when it wakes; it says less than a turn more than that
         self.ignores = set()
@@ -135,6 +140,11 @@ class Joint:
         clock.every(TICK, self._tick, first=TICK * (node % 8) / 8)          # each joint has a clock of its own, a little beside the others'
 
     # ---- what the test does to it from outside
+    def is_now(self, number):
+        """Which one it is of all that were ever made: its four numbers, and how its sensor sits in it. Another number, and it is another joint in the same place."""
+        chance = random.Random(number)
+        self.uid, self.sits = [chance.getrandbits(32) for _ in range(4)], chance.randrange(PULSES)
+
     def power(self, volts):
         """The voltage at its power plug."""
         was, self.volts = self.volts, volts
@@ -218,6 +228,10 @@ class Joint:
             return self.status()
         if index in (0x6064, 0x6063):
             return self.pulses()
+        if index == 0x2771:
+            return (self.pulses() + self.zero + self.sits) % PULSES
+        if 0x26A4 <= index <= 0x26A7:
+            return self.uid[index - 0x26A4]
         if index == 0x606C:
             return round(self.motor.speed / (2 * math.pi) * PULSES)
         if index == 0x6077:

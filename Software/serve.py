@@ -101,7 +101,7 @@ def checked(sent, takes, see, kind):
 def usage(path):
     """What an action takes, for its GET and for the schema."""
     its = by_hand.WHAT[ACTIONS[path]]
-    example = {"set up": {}, "move": {"joint": "J1", "by": 5}, "switch on weak": {"tool_is_off": True}, "ask for pin": {"joint": "J4"}, "take zero": {"joint": "J2", "pin_is_in": True}, "take tool": {"tool": "hotend"}, "lock switch set": {"by_its_gauge": True}}.get(ACTIONS[path], {})
+    example = {"set up": {}, "move": {"joint": "J1", "by": 5}, "switch on weak": {"tool_is_off": True}, "ask for pin": {"joint": "J4"}, "take zero": {"joint": "J2", "pin_is_in": True}, "zeros are ours": {"nobody_set_them": True}, "take tool": {"tool": "hotend"}, "lock switch set": {"by_its_gauge": True}}.get(ACTIONS[path], {})
     return {"method": "POST", "about": its.about, "takes": {**its.takes, "who": WHO}, "example": {**example, "who": "your name"}}
 
 
@@ -387,13 +387,14 @@ def simulated(port, pause=0.0005, paced=False):
 def real(port, wires, kept, pause=0.001, clock=time.monotonic):
     """The server with a real control board at the other end of two wires: wires.py. kept = the folder in which this computer remembers what it has read of the arm.
     Its bench is the one for a print: no program drives the gripper's motor yet."""
+    from known_joints import KnownJoints
     from link import Link
     from lock_switch import LockSwitch
     from tool_change import PRINTING
     leader, watch = wires
     link = Link(leader.send, watch.send)
     kept.mkdir(parents=True, exist_ok=True)
-    link.switch = LockSwitch(kept / "lock-switch.json")
+    link.switch, link.known = LockSwitch(kept / "lock-switch.json"), KnownJoints(kept / "joints.json")
 
     def turn():
         link.heard(leader.heard())

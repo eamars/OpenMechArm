@@ -19,6 +19,7 @@ import numpy as np
 
 from bus_arm import Arm, arm_model, buses
 from bus_check import HOME, arm_now, ready, standing, until
+import control_board
 from control_board import NEW, Board, build, kinematics, link
 import traced
 from eyou_joint import BITES
@@ -29,6 +30,7 @@ from workers import side_by_side
 
 import by_hand  # noqa: E402  (control_board knows where they are)
 import job as jobs  # noqa: E402
+import known_joints  # noqa: E402
 import planner  # noqa: E402
 import situations  # noqa: E402
 
@@ -648,42 +650,122 @@ def wakes_in_another_turn():
     say(not went and abs(arm.angles()[3] + 30) < 0.1, f"a joint that counts from its zero on takes a new zero, and is right on both sides of it, also after its power has gone and come{'; ' + went if went else ''}")
 
 
-def meanwhile(arm, j, turns=0.0, zero=0.0):
-    """It is on its brakes. While its power is off joint j is turned by hand, or gets another zero, as a spare has. Degrees."""
+def meanwhile(arm, j, turns=0.0, zero=0.0, spare=False):
+    """It is on its brakes. While its power is off joint j is turned by hand; or gets another zero from the maker's program, so that it says so much more; or another joint takes its place. Degrees."""
     arm.clock.run(0.3)
     arm.power(0.0)
     arm.clock.run(0.5)
-    motor = arm.motors[j]
-    motor.zero += np.radians(zero)
+    motor, joint = arm.motors[j], arm.joints[j]
+    if spare:
+        joint.is_now(1000 + j)
+    joint.saved_zero -= round(zero / 360 * PULSES)
     arm.data.qpos[j] += np.radians(turns)
     motor.hold()
     arm.power(48.0)
     arm.clock.run(2.2)
 
 
-def wakes_elsewhere():
-    """Its sensor sits in the joint: nothing in it tells that its zero is not ours. But the control board knows where it stood."""
-    pose = np.array([0.0, -60.0, 90.0, 0.0, 40.0, 0.0])
-    found = {}
-    for j in (0, 2, 3, 4, 5):
-        for off in (-20.0, 3.0, 0.5):
-            arm, board, hand, asks = person_at(0.0, pose, j)
+BY_WORD = {"nobody_set_them": True, "stripes_are_right": True}
+STANDS = np.array([0.0, -60.0, 90.0, 0.0, 40.0, 0.0])
+
+
+def turned_without_power():
+    """Its own number says that it is the same joint."""
+    asked, came = [], []
+    for j in range(6):
+        for by in (14.0, -3.0, 0.5):
+            arm, board, hand, asks = person_at(0.0, STANDS, j)
             no = asks("set up") or asks("switch on") or asks("stop")
-            meanwhile(arm, j, zero=off)
-            no = no or asks("set up")
-            found.setdefault(off, []).append(not no and list(board.link.doubts) == ([] if off == 0.5 else [by_hand.NAMES[j]]) and bool(asks("switch on")) == (off != 0.5))
-    say(all(map(all, found.values())), "a joint that gets another zero while the power is off is in doubt when it wakes, J1 and J3 to J6 each: 20 degrees beside, and 3 degrees beside. Half a degree beside it is not")
-    arm, board, hand, asks = person_at(0.0, pose, 4)
+            meanwhile(arm, j, turns=by)
+            no, plain, name = no or asks("set up"), asks("switch on"), by_hand.NAMES[j]
+            if by == 0.5:
+                came.append(not no and not plain)
+                continue
+            its = hand.state()["joints"][name]
+            asked.append(not no and board.link.doubts == {name: "turned"} and "same joint" in plain and its["may_be_ours"] and abs(its["turned"] - by) < 0.2 and "nobody has set" in asks("zeros are ours")
+                         and (name not in ("J4", "J6") or "stripe" in asks("zeros are ours", nobody_set_them=True)))
+            power_goes_and_comes(arm, board)
+            no, still = asks("set up"), hand.state()["joints"][name]["turned"]
+            board.link._ask("ours", [j, 12345, board.link.zeros[j]["raw"]])       # a word that was meant for another joint
+            until(arm, lambda: board.link.answer, 1.0)
+            asked.append(abs((still or 0.0) - by) < 0.2 and board.link.answer == "not now")
+            no = no or asks("zeros are ours", **BY_WORD) or asks("switch on") or asks("move", joint=name, by=-5)
+            came.append(not no and abs(says(arm, j) - STANDS[j] - by + 5) < 0.1 and np.abs(says(arm, j) - arm.angles()[j]) < 0.1)
+    say(all(asked), "a joint that was turned by 14 or by 3 degrees without power, each of them, is in doubt, and known to be the same one. A person is asked whether anybody has set its zero meanwhile, and at J4 and J6 to look at the stripe")
+    say(all(came), "their word is enough, also after the board's own power has gone and come: the arm is switched on without the pin, and goes where it is sent. Half a degree is no question")
+
+
+def stripe_is_too_far_round():
+    """A forearm far from its 0: a good one and one that is a turn off can both have the stripe on the same half there."""
+    arm, board, hand, asks = person_at(0.0, np.array([0.0, -60.0, 90.0, 80.0, 45.0, 0.0]), 3)
     no = asks("set up") or asks("switch on") or asks("stop")
-    meanwhile(arm, 4, zero=20.0)
+    meanwhile(arm, 3, turns=14.0)
+    no, far = no or asks("set up"), asks("zeros are ours", **BY_WORD)
+    its = hand.state()["joints"]["J4"]
+    no = no or asks("switch on weak", tool_is_off=True)
+    while not no and says(arm, 3) > 40:
+        no = asks("move", joint="J4", by=-5)
+    no = no or asks("stop") or asks("set up") or asks("zeros are ours", **BY_WORD) or asks("switch on")
+    say("Turn it nearer" in far and not its["may_be_ours"] and abs(its["turned"] - 14) < 0.2 and not no and board.state == "on" and not board.link.doubts,
+        f"turned by 14 degrees to 94, the forearm's stripe tells nothing: {far}. At 40 degrees a person's look and word are enough{'; ' + no if no else ''}")
+
+
+def another_joint():
+    came, words = [], set()
+    for j in range(6):
+        arm, board, hand, asks = person_at(0.0, STANDS, j)
+        no, name = asks("set up") or asks("switch on") or asks("stop"), by_hand.NAMES[j]
+        meanwhile(arm, j, spare=True)
+        no, plain = no or asks("set up"), asks("switch on")
+        words.add(plain.replace(name, "J1"))
+        came.append(not no and board.link.doubts == {name: "another joint"} and asks("zeros are ours", **BY_WORD) == by_hand.NOT_BY_WORD)
+    say(all(came) and len(words) == 1, f"another joint in the place of one, each of them, is noticed even when it stands where the old one stood, and nobody's word helps: {plain}")
+    arm, board, hand, asks = person_at(0.0, STANDS, 4)
+    no = asks("set up") or asks("switch on") or asks("stop")
+    meanwhile(arm, 4, zero=20.0, spare=True)
     plain = asks("set up") or asks("switch on")
     power_goes_and_comes(arm, board)
     again = asks("set up") or asks("switch on") or ""
     went = asks("switch on weak", tool_is_off=True) or to_the_pin(arm, asks, 4)[1]
     asks("stop")
     went = went or pin_in(asks, "J5") or asks("switch on") or asks("move", joint="J5", to=10)
-    say(not no and "J5 is in doubt" in plain and "where it stood" in plain and "J5 is in doubt" in again and not went and abs(arm.angles()[4] - 10) < 0.1,
-        f"the doubt stays when the board's own power has gone and come, until the pin has been in: {plain}{'; ' + went if went else ''}")
+    say(not no and "J5 is in doubt" in plain and "J5 is in doubt" in again and not went and abs(arm.angles()[4] - 10) < 0.1,
+        f"the doubt stays when the board's own power has gone and come, until the pin has been in{'; ' + went if went else ''}")
+
+
+def tells_no_number():
+    """A joint whose own number was never written: then only where it stands speaks for it."""
+    arm, board, hand, asks = person_at(0.0, STANDS, 2)
+    arm.joints[2].uid = [0xFFFFFFFF] * 4
+    no = asks("set up") or asks("switch on") or asks("stop")
+    meanwhile(arm, 2, turns=3.0)
+    plain = asks("set up") or asks("switch on")
+    say(not no and board.link.doubts == {"J3": "elsewhere"} and asks("zeros are ours", **BY_WORD) == by_hand.NOT_BY_WORD, f"a joint that does not tell its number needs its pin as soon as it was turned: {plain}")
+
+
+def raw_count_is_trusted():
+    """As it will be once a real joint has shown that its raw count less its angle is its zero: arm/buses.toml, [own_data] shown."""
+    headers, own = build.describe.headers, known_joints.OWN
+    build.describe.headers = lambda: {name: text.replace("#define RAW_SHOWN 0", "#define RAW_SHOWN 1") for name, text in headers().items()}
+    was, own["shown"] = own["shown"], True
+    control_board.firmware.cache_clear()
+    try:
+        came, new = [], []
+        for j in range(6):
+            for by, zero in ((14.0, 0.0), (0.0, 3.0), (-3.0, 3.0)):
+                arm, board, hand, asks = person_at(0.0, STANDS, j)
+                no, name = asks("set up") or asks("switch on") or asks("stop"), by_hand.NAMES[j]
+                meanwhile(arm, j, turns=by, zero=zero)
+                no, plain = no or asks("set up"), asks("switch on")
+                if zero:
+                    new.append(not no and board.link.doubts == {name: "set anew"} and bool(plain))
+                else:
+                    came.append(not no and (board.link.doubts == {name: "turned"} if name in ("J4", "J6") else not plain))
+        say(all(came), "once the raw count is trusted, a joint that was only turned raises no question any more. Only at J4 and J6 a person still looks at the stripe")
+        say(all(new), "and a zero that somebody has set anew is noticed, even when the joint was turned back by as much and says what it said before")
+    finally:
+        build.describe.headers, own["shown"] = headers, was
+        control_board.firmware.cache_clear()
 
 
 def at_speed(j, way):
@@ -838,6 +920,23 @@ def new_board():
     say(good and not no and list(board.link.doubts) == [n for n in by_hand.NAMES if n != "J2"], f"a new control board has been shown no joint's zero, and asks for each one's pin: {plain}{'; ' + no if no else ''}")
 
 
+def board_is_new():
+    """The computer has seen the joints with the board before it."""
+    arm, board, hand, asks = person_at(0.0, STANDS)
+    no = asks("set up") or asks("switch on") or asks("stop")
+    board.memory = NEW
+    arm.joints[0].is_now(2000)
+    power_goes_and_comes(arm, board)
+    no, plain = no or asks("set up"), asks("switch on")
+    may = [*board.link.may_be_ours]
+    early = asks("zeros are ours", nobody_set_them=True)
+    no = no or asks("zeros are ours", **BY_WORD)
+    left = dict(board.link.doubts)
+    no = no or pin_in(asks, "J1") or asks("switch on")
+    say(not no and plain and may == [n for n in by_hand.NAMES if n != "J1"] and "J4 and J6" in early and left == {"J1": "new board"} and board.state == "on",
+        f"a new control board, and one joint is another one as well: for the five that this computer knows a person's word is enough, once they have looked at the stripes of J4 and J6. The sixth needs its pin{'; ' + no if no else ''}")
+
+
 def all_six_pins():
     """The first setting on the finished arm, as docs/zeroing.md has it and as its page leads through: a new control board, and joints that took their zeros from their pins as the arm was built."""
     start, order = np.array([20.0, -60.0, 90.0, -15.0, 45.0, 30.0]), ("J2", "J1", "J3", "J4", "J5", "J6")
@@ -984,7 +1083,7 @@ def leader_minds_no_gravity():
             f"J2's zero is wrong, and the leader gives it its {HIGH:.0f} N·m all the same and {name}: the watch stops the arm after {took:.2f} s, {abs(was - here[SHOULDER] + 20.0):.1f} degrees on; {board.why}")
 
 
-CHECKS = (person_finds_the_pin_past_a_limit, wakes_in_another_turn, wakes_elsewhere, cut_in_motion, grip_let_go_in_motion, past_half_a_turn, person_asks_for_a_pin, joint_was_past_its_travel, gravity_agrees, zero_is_wrong, first_command_refuses, weak_arm_holds, person_finds_the_pin, zero_is_kept_weak,
+CHECKS = (person_finds_the_pin_past_a_limit, wakes_in_another_turn, turned_without_power, stripe_is_too_far_round, another_joint, tells_no_number, raw_count_is_trusted, board_is_new, cut_in_motion, grip_let_go_in_motion, past_half_a_turn, person_asks_for_a_pin, joint_was_past_its_travel, gravity_agrees, zero_is_wrong, first_command_refuses, weak_arm_holds, person_finds_the_pin, zero_is_kept_weak,
           pushed_past_its_travel, zero_is_cut_short, new_board, all_six_pins, person_moves_a_good_arm, gravity_comes_late, nobody_feels, link_slips, elbow_is_felt, leader_minds_no_gravity, by_the_angle, it_carries, says_not_where, joint_does_not_obey, leader_goes_wrong, lock_ring, ring_opens)
 
 

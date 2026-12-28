@@ -252,7 +252,7 @@ def main() -> int:
     say(text["push"]["told"] > 3 * max(t["every"] for t in telegrams(text) if t["name"] in ("limits", "in force")) * text["cycle"]["period"], "a joint tells its torque limits often enough: two lost in a row stop nothing")
     say(text["controller"]["silent_after"] >= 3 * text["controller"]["heartbeat"], f"a joint waits for {text['controller']['silent_after'] // text['controller']['heartbeat']} heartbeats before it stops")
     sizes = {name: struct.calcsize(format_of(fields)) + 6 for name, (_, fields) in messages(text).items()}      # its kind, two of CRC, two of COBS, the 0
-    kilobytes = (sizes["report"] + max(sizes["joint"], sizes["board"], sizes["tool"], sizes["touch"]) + sizes["felt"] / text["own"]["mean"]) / text["cycle"]["period"]
+    kilobytes = (sizes["report"] + max(sizes["joint"], sizes["board"], sizes["tool"], sizes["touch"], sizes["zero"]) + sizes["felt"] / text["own"]["mean"]) / text["cycle"]["period"]
     say(kilobytes < 80, f"computer and control board: {kilobytes:.0f} kB a second up, {sizes['points'] / text['link']['points'] / text['cycle']['period']:.0f} down; a serial line of 1 Mbit/s carries 100 each way")
     say(set(text["says"]["why"]) == set(text["why"]) and set(text["says"]["no"]) == set(text["no"]) and set(text["says"]["sides"]) == set(text["sides"]) and set(text["says"]["zero"]) == set(text["zero"])
         and set(text["says"]["tool"]) == set(text["at_tool"]) and set(text["says"]["box"]) == set(text["at_box"]), "every reason for a stop has its words")

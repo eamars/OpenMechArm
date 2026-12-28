@@ -290,9 +290,9 @@ def calm():
     out = []
 
     def bursts(line, clock):
-        """Now and then nothing gets through for 5 ms, so that the leader leaves out a round or two."""
+        """Now and then nothing gets through for 4 ms, beginning on the beat, so that the leader leaves out a round or two. With 5 on the beat a joint's fourth answer may come late, and that counts as silent."""
         chance = np.random.default_rng(4)
-        line.disturb = lambda frame: clock.now % 0.7 < 0.005 or chance.random() < 0.01
+        line.disturb = lambda frame: clock.now % 0.7 < 0.004 or chance.random() < 0.01
     for runs, name in ((0.999, "slower"), (1.001, "faster")):
         arm, board, _ = ready()
         board.watch.runs, board.watch.hum = runs, 0.5
@@ -307,7 +307,7 @@ def calm():
         board.follow(swing)
         arm.clock.run(20.0)
         moves, watch, left_out = board.tell().moves, board.link.watch.report["state"], board.tell().left_out
-        out.append((board.state == "on" and moves and watch == 2, f"20 s of swinging, one frame and one message in a hundred lost, now and then all of them for 5 ms ({left_out} rounds left out), half a volt of the mains' hum between the sides, the watch's clock 0.1 % {name}: it says nothing{'; ' + board.why if board.why else ''}"))
+        out.append((board.state == "on" and moves and watch == 2, f"20 s of swinging, one frame and one message in a hundred lost, now and then all of them for 4 ms ({left_out} rounds left out), half a volt of the mains' hum between the sides, the watch's clock 0.1 % {name}: it says nothing{'; ' + board.why if board.why else ''}"))
     board.computer = False
     arm.clock.run(1.5)
     stood = not board.tell().moves

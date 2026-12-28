@@ -127,7 +127,7 @@ def described():
                        ("MODE", "0x6060"), ("MODE_IN_USE", next(s["value"] for s in joints[0]["settings"] if tuple(s["at"]) == (0x6060, 0))), ("MODE_OF_THE_ZERO", text["new_zero"]["mode"]),
                        ("KEEP_ALL", f"0x{text['new_zero']['keep']:04X}"), ("ITS_ANGLE", f"0x{text['value']['angle'][0]:04X}"), ("CONTROL_WORD", f"0x{text['value']['control word'][0]:04X}"),
                        ("WATCH_LOOKS_MS", text["new_zero"]["looks"]), ("KEEP_MS", text["new_zero"]["answers"]), ("KEPT_AFTER_MS", text["new_zero"]["kept_after"]), ("WAKES_WITHIN_MS", text["new_zero"]["wakes_within"]),
-                       ("STOOD_BRAKED", turned(text["stood"]["braked"])), ("STOOD_DRIVEN", turned(text["stood"]["driven"])), ("GOES_ON_CYCLES", cycles(text["stood"]["goes_on"])), ("STILL_CYCLES", cycles(text["stood"]["still"])),
+                       ("RAW_SHOWN", int(text["own_data"]["shown"])), ("SAME_ZERO", turned(text["own_data"]["same"])), ("STOOD_BRAKED", turned(text["stood"]["braked"])), ("STOOD_DRIVEN", turned(text["stood"]["driven"])), ("GOES_ON_CYCLES", cycles(text["stood"]["goes_on"])), ("STILL_CYCLES", cycles(text["stood"]["still"])),
                        ("PATH_KEEP_CYCLES", cycles(text["path"]["keep"])), ("AWAY_CYCLES", cycles(round(text["link"]["away"] * 1000))),
                        ("UNTESTED_STEP", f"{text['path']['untested'] * period:.6f}f        // mm the tool may move in one cycle"), ("TOUCH_STEP", f"{text['own']['touch'] * period / 1000:.6f}f        // and on its way to a touch"),
                        ("TOUCH_CYCLES", cycles(text["touch"]["lasts"])), ("HOLDER_NEAR", f"{text['holder']['near']}f")):
@@ -158,6 +158,10 @@ def described():
     out += ["", "// the boards on the two links that GRAVITY_JOINT joins, the one below it first, then those of GRAVITY_ALSO: which of our boards, and what their sensors' push is multiplied with to get its parts along",
             "// up and side. Each one's lean is atan2(side, up), and the joint's angle is the first one's less the second one's", "static const struct {", "    int board;", "    float up[3], side[3];",
             "} LEANS[4] = {" + ", ".join(f"{{{b['board']}, {row(b['up'])}, {row(b['side'])}}}" for b in (down["below"], down["above"], also["below"], also["above"])) + "};"]
+    tells = [*text["own_data"]["number"], text["own_data"]["raw"], text["value"]["angle"][0]]
+    out += ["", "// what each joint tells of itself after that: its number in four parts, its raw count, its angle", f"#define OWN_STEPS {len(tells)}",
+            f"static const step_t OWN_DATA[OWN_STEPS] = {{{', '.join(f'{{0x{index:04X}, 0, 4, TELL, {k}}}' for k, index in enumerate(tells))}}};",
+            f"static const bool NO_STOP[JOINTS] = {{{', '.join(str(j['name'] in text['own_data']['no_stop']).lower() for j in joints)}}};"]
     out += ["", "// what each joint has to be set to, in this order: index, sub, bytes, how, value", "static const step_t SET_UP[JOINTS][STEPS] = {"]
     for j, own in zip(joints, steps):
         out.append(f"    {{   // {j['name']}")

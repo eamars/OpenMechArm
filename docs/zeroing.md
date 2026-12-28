@@ -45,7 +45,7 @@ What is done each time is in the manual's rules, ["At its zero"](manual/rules.md
 
 **When the arm wears its skin,** a piece of it comes off first ([`skin.md`](skin.md)): for J1 the base's cover, two pieces with two screws each, the corner first; it comes off with J1 at any angle. For J2 the upper arm's cap, for J3 its drum, for J4 the shell of the wrist's second half. For J5 and J6 none.
 
-**A new control board asks for all six pins.** It has never seen them, and lets no job run before.
+**A new control board has never seen a pin.** On an arm that has run with this computer that needs none either: the computer knows the joints, and the page asks whether they are as they were ("What the arm remembers", below). On a new arm, or with another computer, it asks for all six.
 
 For each joint, in the order J2, J1, J3, J4, J5, J6:
 
@@ -99,7 +99,7 @@ Meanwhile the arm looks after this by itself, in up to 20 seconds:
 1. Each joint says where it stands, from the sensor on its output.
 2. The control board brings that into the joint's travel. Whether a joint counts from -180° to 180° or from 0° to 360° when it wakes is in no paper, so -20° may arrive as 340°. As no joint travels a whole turn, only one of the two can be meant.
 3. A joint that says it stands past its travel is in doubt.
-4. A joint that wakes somewhere else than it stood when it last spoke is in doubt ("What the arm remembers", below).
+4. Each joint says its own number. One with another number than the joint whose pin was in is in doubt, wherever it stands. So is one that wakes somewhere else than it stood when it last spoke ("What the arm remembers", below).
 5. For the shoulder and the elbow, the boards on both sides of the joint feel which way is down. If that is more than 8° from what the joint says, its zero is in doubt.
 
 If the page says that a zero is in doubt, see the next table. It names the joint, and leads through steps 1 to 6 above for that one. The buttons turn that joint also when it stands past its travel.
@@ -107,9 +107,12 @@ If the page says that a zero is in doubt, see the next table. It names the joint
 | The page says | What has happened | What to do |
 |---|---|---|
 | "What the shoulder says of its angle and what the arm feels of gravity do not agree", or the elbow | its zero is wrong, the link has slipped on the joint, or one of the two boards is loose | power off, and look whether both boards sit firmly. For the shoulder: the one behind its joint and the one on the upper arm at the elbow. For the elbow: that one and the one on the forearm. Then the pin of that joint |
-| "… does not stand where it stood when the power went" | another joint is in its place, it has lost our zero, or it was turned while the arm had no power. No hand does that by the way: the joints have no lever that opens a brake. It takes the maker's program, or a push so hard that the brake slips | if it was only turned, its zero is still right, but the arm cannot know that. The pin of that joint |
+| "Turned without power" | the joints it names are the same as before and stand elsewhere, by more than 1°. No hand does that by the way: the joints have no lever that opens a brake. It takes the maker's program, or a push so hard that the brake slips | nothing, if nobody has set a zero with the maker's program since the arm last ran: say so there, and the arm goes on. Else the pins. For the forearm and the tool also a look at the stripe behind them; more than 45° from its 0 the joint is turned nearer first |
+| "A new control board" | it has not seen the zeros of these joints, but this computer has | the same |
+| "… is another joint" | its own number is not that of the joint whose pin was in | its pin |
+| "… does not stand where it stood when the power went" | the joint does not tell its number. So nobody knows whether it is another one, or was only turned | its pin |
 | "… was found past its travel" | the joint was driven or pushed beyond its limit, and may have been turned in its seat there | with the power off, look at the screws of that joint and at the wires through it. Then its pin |
-| "The zero of … is not known to the arm" | a new control board, or taking the zero was cut short | the pin of each joint it names |
+| "The zero of … is not known to the arm", or "This control board has not seen the zero of …" | taking the zero was cut short, or neither the control board nor the computer has seen it | the pin of each joint it names |
 | "The arm does not feel which way is down" | a board on the arm or its wire does not answer | mend that first; no pin helps |
 
 **With a doubt about the shoulder take the tool off before switching on.** The shoulder has only half its strength then ([`safety.md`](safety.md)).
@@ -134,10 +137,10 @@ The arm loses its 48 V at every emergency stop and whenever the grip is let go. 
 
 | What was off, or what happened | Which pins | Does the arm notice by itself? |
 |---|---|---|
-| a joint, or another joint in its place | that joint, in the order below | yes, if it wakes more than 1° from where the old one stood. A spare that happens to say the same is not noticed |
+| a joint, or another joint in its place | that joint, in the order below | another joint yes, by its own number. The same one put back only if it wakes more than 1° from where it stood |
 | a link taken off its joint and put back | that joint | J2 and J3 from about 8° on, at worst from 12°. The others no |
 | a T board or the forearm board | none. If the page then doubts the shoulder or the elbow, that board sits askew | yes |
-| the control board | all six | yes, it asks for them |
+| the control board | none, if this computer has seen the joints before. The page asks about them, with a look at the two stripes. Else all six | yes |
 | a tool, wires that do not go through a joint | none | |
 | the wires through J4 or J6 | that joint: its pin goes in **before** the new wires go through, and stays in until they are tied on both sides | no |
 | a hard knock | the joint that was hit; if nobody knows which, all six | a knock stops the moving arm. Whether a link has slipped it feels at J2 and J3 only |
@@ -148,7 +151,7 @@ The arm loses its 48 V at every emergency stop and whenever the grip is let go. 
 2. A new joint gets its number and its brake setting first, alone on the bench: [step 4](manual/before-the-arm.md#step-4). All come with the same number; J5 gets 5.
 3. The part on its output is screwed on, and before any wire goes through, its zero with the maker's program: ["At its zero"](manual/rules.md#at-its-zero). The arm's page cannot do this one: it takes a zero only from a joint that already shows less than 10° at its pin. The other settings the control board writes at every start.
 4. The wires go through again. Where they go through J4 or J6, that joint's pin is in until they are tied, and the stripe on the earth wire has to look up.
-5. "Set the arm up". The page says that the joint does not stand where it stood, or, if it says nothing, "A joint was off, or was hit" tells it.
+5. "Set the arm up". The page says that it is another joint. If the same one was put back, "A joint was off, or was hit" tells it.
 6. The pin once more, as the page leads through it.
 
 ## Can a joint be a whole turn wrong?
@@ -163,23 +166,27 @@ The arm loses its 48 V at every emergency stop and whenever the grip is let go. 
 When a twisted J4 or J6 can come about, and what is against it:
 
 - **At assembly or after a repair:** the joint is turned by hand or with the maker's program. Against it: the pin in before the wires go through.
-- **With a wrong zero:** the limits lie wrong with it. Against it: a joint that wakes elsewhere than it stood is in doubt.
+- **With a wrong zero:** the limits lie wrong with it. Against it: a joint that wakes elsewhere than it stood, or is another one, is in doubt.
+- **Turned right round without power:** the stripe tells it, near the joint's 0. By the wires as they are laid the ring turns by 129° for a whole turn of J4 and by 105° for one of J6, so it lands on the other half. Against it: the page asks for a look.
 - **When the arm runs away:** the limit is at 170°. A joint that is cut off there at full speed goes on by up to 20°, past 180° then. It wakes and says the angle from the other side: at 190° it says -170°, which would be just inside its travel. The control board knows where it stood before and takes it for 190°, so it is led back the way it went. That fails only if the control board loses its own power in the same moment.
 
 ## What the arm remembers
 
-A joint's sensor sits in the joint. Nothing in it tells that its zero is not ours any more. So the control board keeps where each joint stood, and compares.
+A joint's sensor sits in the joint, and knows its angle also after it was turned without power. But is it the joint whose pin was in, and has nobody set its zero since? By EYOU's papers each joint has a number of its own, which answers the first. For the second there is its raw count, the sensor's reading before any zero is taken off it: less the angle that the joint says, that is the zero itself, wherever the joint stands. The control board keeps both from the moment the pin was in, and where each joint stood, and compares.
+
+**No real joint has shown yet that the raw count does what those papers say.** Until one has, the arm reads it and does not go by it (`shown` in `arm/buses.toml`, `[own_data]`).
 
 | | How it works |
 |---|---|
-| **What is written down** | for each joint the last angle it said, and how far beside that it may wake |
-| **When** | once the arm is on its brakes, or its joints have fallen silent. Into the memory that keeps the shown pins too, which holds without power |
+| **What is written down** | for each joint its number and its raw zero as its pin was in; the last angle it said, and how far beside that it may wake |
+| **When** | the first two with the pin. The angle once the arm is on its brakes, or its joints have fallen silent. Into the memory that keeps the shown pins too, which holds without power |
 | **When it is struck out** | before the arm is switched on. So a control board that loses its own power in the middle of a move finds nothing afterwards, instead of an old place that would accuse six good joints |
 | **When it is compared** | when a joint has woken and says where it stands for the first time. Of the turns that could be meant the one nearest to its last place is taken |
 | **How far beside it may be** | 1° if the joint was on its brake when it last spoke: in the simulator it moves less than 0.1° then. If it was driven, 8° and the way of 0.15 s at its last speed: that covers every power cut tried in the simulator, at all six top speeds |
-| **When it is further** | the joint's zero is in doubt, and stays so without power, until its pin has been in |
-| **When nothing is written down** | nothing is compared: with a new control board, and after its own power went in the middle of a move. The first asks for all six pins. For the second there is one thing to look at, above in "When the power goes" |
-| **How often it is written** | up to three times each time the arm is switched on and off again. With 100 stops a day that is 300 a day, 52 bytes each. Chips of this kind stand about 100,000 erasures of each part; 16 records go into a part before it is erased. So one part alone would last 14 years, and the program is to use several in turn. Which chip the module has is not known yet, and the program that writes it on the real board is not written |
+| **When it is further** | the joint's zero is in doubt, and stays so without power, until its pin has been in or a person has said that nobody has set it anew. That word counts only for the same joint, by its number |
+| **What the arm's computer keeps** | the number and raw zero of each joint that the control board trusts. A new control board has seen no pin; for the joints that the computer knows, the same word of a person is enough. A joint in doubt is struck out there too |
+| **When nothing is written down** | nothing is compared: with a new control board, and after its own power went in the middle of a move. The first goes by what the computer keeps. For the second there is one thing to look at, above in "When the power goes" |
+| **How often it is written** | up to three times each time the arm is switched on and off again. With 100 stops a day that is 300 a day, 100 bytes each. Chips of this kind stand about 100,000 erasures of each part; 16 records go into a part before it is erased. So one part alone would last 14 years, and the program is to use several in turn. Which chip the module has is not known yet, and the program that writes it on the real board is not written |
 | **When it is thrown away for one joint** | when that joint takes a new zero, or somebody asks for its pin |
 
 **What it does not see:** a link that slipped on its joint, as the sensor inside says the same as before. For J2 and J3 gravity tells that, for the others nothing yet.

@@ -15,8 +15,8 @@ typedef struct {
     int32_t at_latest;          // and by here it has to be back
 } push_about_t;
 
-// CHECK: read back as well. SHARE: that, in millionths of the motor's rated current, which the joint is asked for. NEAR: only read, and it may be so far from 0. KEEP: written, and may take long. PAUSE: nothing is said for so many ms
-typedef enum { WRITE, CHECK, SHARE, NEAR, KEEP, PAUSE } how_t;
+// CHECK: read back as well. SHARE: that, in millionths of the motor's rated current, which the joint is asked for. NEAR: only read, and it may be so far from 0. KEEP: written, and may take long. TELL: only read, for zeros.c, and it may refuse. PAUSE: nothing is said for so many ms
+typedef enum { WRITE, CHECK, SHARE, NEAR, KEEP, TELL, PAUSE } how_t;
 
 typedef struct {
     uint16_t index;
@@ -38,7 +38,7 @@ typedef struct {
     int32_t went;               // since it said so before
     int32_t least, most;        // where it is looked for when it wakes (zeros.c)
     bool counted;               // since it last woke it has said where it stands, and it is known which turn it counts in
-    bool anew;                  // that was just now: zeros.c looks at it and takes this back
+    bool anew;                  // that was just now, or it has just told of itself: zeros.c looks at it and takes this back
     int32_t turns;              // pulses, whole turns: its angle is so much more than it says itself (turns.h)
     int16_t torque;             // thousandths of what its motor is rated for
     int32_t motor_warm, drive_warm;     // °C
@@ -47,6 +47,8 @@ typedef struct {
     int32_t may_forth, may_back;        // mA: how hard it may push, as it says itself
     bool said_limits;           // just now
     bool woke;                  // it has started anew since it was last told to
+    uint32_t number;            // which joint it is, made of its own four. 0: it does not tell
+    int32_t raw;                // pulses within one turn: what its sensor counts less its angle
 } joint_t;
 
 extern joint_t joints[];

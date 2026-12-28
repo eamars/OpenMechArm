@@ -26,6 +26,7 @@ joint_t joints[JOINTS];
 static struct {
     const step_t *steps;
     int count, step, tries, waited;
+    uint32_t told[OWN_STEPS], tells;            // what it says of itself, and one bit for each that it has said
     enum { ASK_CURRENT, WRITING, READING, PAUSING } at;
 } work[JOINTS];
 
@@ -77,14 +78,35 @@ static void ask(int j) {
     lines_say(JOINT[j].line, 0x600 + JOINT[j].node, 8, data);
 }
 
+// Its number from its four, the last two are its raw count and its angle. A memory that holds nothing says all ones, or 0
+static void has_told(int j) {
+    const uint32_t *told = work[j].told, all = RAW_SHOWN ? 0x3F : 0x0F;
+    uint32_t number = 2166136261u, ones = told[0] & told[1] & told[2] & told[3], any = told[0] | told[1] | told[2] | told[3];
+    for (int i = 0; i < 16; i++) {
+        number = (number ^ (told[i / 4] >> 8 * (i % 4) & 0xFF)) * 16777619u;
+    }
+    bool good = (work[j].tells & all) == all && any != 0 && ones != UINT32_MAX;
+    joints[j].number = !good ? 0 : number == 0 || number == UINT32_MAX ? 1 : number;
+    joints[j].raw = (int32_t) ((told[4] - told[5]) % PULSES);
+    joints[j].anew = joints[j].anew || joints[j].counted;
+}
+
 static void next(int j) {
     work[j].tries = 0;
     if (++work[j].step == work[j].count) {
-        joints[j].set_up = SET_UP_DONE;
-        return;
+        if (work[j].steps != SET_UP[j]) {
+            if (work[j].steps == OWN_DATA) {
+                has_told(j);
+            }
+            joints[j].set_up = SET_UP_DONE;
+            return;
+        }
+        work[j].steps = OWN_DATA;
+        work[j].count = OWN_STEPS;
+        work[j].step = 0;
     }
     how_t how = work[j].steps[work[j].step].how;
-    work[j].at = how == PAUSE ? PAUSING : how == NEAR ? READING : WRITING;
+    work[j].at = how == PAUSE ? PAUSING : how == NEAR || how == TELL ? READING : WRITING;
     work[j].waited = 0;
     if (how != PAUSE) {
         ask(j);
@@ -92,6 +114,11 @@ static void next(int j) {
 }
 
 static bool as_wanted(int j) {
+    if (work[j].steps[work[j].step].how == TELL) {
+        work[j].told[work[j].step] = joints[j].found;
+        work[j].tells |= 1u << work[j].step;
+        return true;
+    }
     if (work[j].steps[work[j].step].how != NEAR) {
         return joints[j].found == wanted(j);
     }
@@ -105,7 +132,9 @@ static void answered(int j, const uint8_t *data) {
     }
     const step_t *step = &work[j].steps[work[j].at == ASK_CURRENT ? 0 : work[j].step];
     bool reading = work[j].at != WRITING;
-    if (data[0] == 0x80) {
+    if (data[0] == 0x80 && step->how == TELL) {
+        next(j);
+    } else if (data[0] == 0x80) {
         joints[j].found = get(data + 4, 4);
         joints[j].set_up = SET_UP_REFUSED;
     } else if ((data[0] == 0x60) == reading) {

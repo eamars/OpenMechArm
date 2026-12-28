@@ -521,6 +521,10 @@ bool control_doubt(int j) {
     return true;
 }
 
+bool control_ours(int j, uint32_t number, int32_t raw) {
+    return now.state == READY && j >= 0 && j < JOINTS && zeros_ours(j, number, raw);
+}
+
 asked_t control_switch_on(bool weak) {
     if (now.state != READY) {
         return ASKED_NOT_NOW;
@@ -658,5 +662,8 @@ void control_tell(report_t *report) {
         report->joint_is[j].found = (int32_t) joints[j].found;
         report->joint_is[j].touched = now.touched_at[j];
         report->joint_is[j].zero = zeros_say(j);
+        report->joint_is[j].number = (int32_t) zeros_woke(j)->number;
+        report->joint_is[j].raw = zeros_woke(j)->raw;
+        report->joint_is[j].turned = zeros_woke(j)->turned;
     }
 }

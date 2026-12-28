@@ -16,6 +16,7 @@
 #define BYTES_AT offsetof(piece_message_t, bytes)
 #define TOUCH_TURN (JOINTS + OWN_BOARDS + 1)                // the joints, our own boards and the tool come before it
 #define PROGRAM_TURN (TOUCH_TURN + 1)
+#define ZERO_TURN (PROGRAM_TURN + 1)                        // each joint once more
 
 _Static_assert(sizeof(report_message_t) <= sizeof(points_message_t) && sizeof(ask_message_t) <= sizeof(points_message_t) && sizeof(piece_message_t) <= sizeof(points_message_t), "WIRE_ROOM is for the biggest message");
 
@@ -61,6 +62,8 @@ static asked_t do_it(const ask_message_t *ask) {
         return control_zero(value[0]) ? ASKED_DONE : ASKED_NOT_NOW;
     case ASK_DOUBT:
         return control_doubt(value[0]) ? ASKED_DONE : ASKED_NOT_NOW;
+    case ASK_OURS:
+        return control_ours(value[0], (uint32_t) value[1], value[2]) ? ASKED_DONE : ASKED_NOT_NOW;
     case ASK_SWITCH_ON:
         return sending_on() ? ASKED_NOT_NOW : control_switch_on(false);
     case ASK_SWITCH_ON_WEAK:
@@ -185,8 +188,13 @@ static void say_report(const report_t *arm) {
 static void say_joint(const report_t *arm, int j) {
     joint_message_t out = {.joint = (uint8_t) j, .status = (uint16_t) arm->joint_is[j].status, .fault = (uint16_t) arm->joint_is[j].fault, .motor_warm = arm->joint_is[j].motor_warm,
                             .drive_warm = arm->joint_is[j].drive_warm, .volts = arm->joint_is[j].volts, .index = (uint16_t) arm->joint_is[j].index, .sub = (uint8_t) arm->joint_is[j].sub,
-                            .wanted = (uint32_t) arm->joint_is[j].wanted, .found = (uint32_t) arm->joint_is[j].found, .zero = (uint8_t) arm->joint_is[j].zero};
+                            .wanted = (uint32_t) arm->joint_is[j].wanted, .found = (uint32_t) arm->joint_is[j].found};
     say(JOINT_KIND, &out, sizeof out);
+}
+
+static void say_zero(const report_t *arm, int j) {
+    zero_message_t out = {.joint = (uint8_t) j, .zero = (uint8_t) arm->joint_is[j].zero, .number = (uint32_t) arm->joint_is[j].number, .raw = arm->joint_is[j].raw, .turned = arm->joint_is[j].turned};
+    say(ZERO_KIND, &out, sizeof out);
 }
 
 static void say_board(int b) {
@@ -264,7 +272,8 @@ void link_cycle(void) {
         now.reached = now.next - 1 - arm.ahead;
     }
     if (arm.why != now.why && arm.why != WHY_LINE && arm.joint >= 0) {
-        now.turn = arm.why == WHY_KNOCK || arm.why == WHY_HOT || arm.why == WHY_NO_WARMTH || arm.why == WHY_BOARD ? JOINTS + arm.joint : arm.joint;      // what is wrong with it is wanted now
+        bool board = arm.why == WHY_KNOCK || arm.why == WHY_HOT || arm.why == WHY_NO_WARMTH || arm.why == WHY_BOARD, zero = arm.why == WHY_ZERO || arm.why == WHY_PAST_ITS_TRAVEL;
+        now.turn = (board ? JOINTS : zero ? ZERO_TURN : 0) + arm.joint;      // what is wrong with it is wanted now
     }
     now.why = arm.why;
     say_report(&arm);
@@ -276,12 +285,14 @@ void link_cycle(void) {
         say_tool();
     } else if (now.turn < PROGRAM_TURN) {
         say_touch(&arm);
+    } else if (now.turn >= ZERO_TURN) {
+        say_zero(&arm, now.turn - ZERO_TURN);
     } else if (!sending_on()) {
         say_program();
     }
     if (sending_on()) {
         say_program();
     }
-    now.turn = (now.turn + 1) % (PROGRAM_TURN + 1);
+    now.turn = (now.turn + 1) % (ZERO_TURN + JOINTS);
     say_felt((uint32_t) arm.cycle);
 }
