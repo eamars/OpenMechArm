@@ -181,7 +181,7 @@ The team is paced by the owner's allowance, not by how much work is open. On the
 - **A session that waits costs nothing.** So a coordinator may wait for the master's second look or for its turn. That is slower, and far cheaper than a team in which nobody ever waits.
 - **Start the areas that have work,** as many side by side and at the effort the owner agreed.
 - **A coordinator with nothing to do ends its turn.**
-- **Nobody asks a session whether it is done,** and nobody waits in a loop. The master's look is the only timed one, and it stops while the allowance is short.
+- **Nobody asks a session whether it is done,** and nobody waits in a loop. The master's look every fifty minutes is the only timed one. It stays also while the allowance is short, and stays brief: it keeps the master's cache warm, which lasts an hour, so that the next report does not pay for the whole context again.
 - **Core first, polish apart (owner, 2026-12-29).** The master hands out a task as its core: what has to work end to end, and what closes it. What would refine it goes onto the polish list in `docs/todo.md` and is begun only once the master releases it, one small item a turn, each landed whole. So polish can be stopped at any moment, and a pause reaches a session within one item. A session whose core is done and whose polish is not released ends its turn.
 - **A report is sent at the end of a core piece, or when a decision is needed,** and not in between: each report wakes the master, whose turn is the dearest.
 - **When the owner says the allowance is short:** no helper, no second reader and no heavy run until they say otherwise. Each finishes and commits the piece in hand, writes what is left into `docs/todo.md`, and ends its turn.
