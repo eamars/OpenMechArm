@@ -25,7 +25,7 @@ Degrees C of each board in a room of 25 °C, printing / holding 2 kg for good. A
 
 | Where | Place | What it asks |
 |---|---|---|
-| T board, base | x -5..45, y 68..118, flat on the base plate, plugs along x; free up to 50 high. The clamp board of 45 x 40 beside it at x 70..115. The mirrored strip at y -66..-125 is free too | one flat box on the base's skin, off as one piece. Not yet run against the arm's jobs |
+| T board, base | x -5..45, y -118..-68, flat on the base plate, plugs along x; free up to 50 high. The clamp board of 45 x 40 beside it at x 70..115. The mirrored strip at +y is as free | one flat box on the base's skin, off as one piece. The probe still reaches the plate with it (below). Not yet run against the arm's jobs |
 | T board, shoulder | x 10..60, z 168..218, y -50..-67, plugs up and down | the shell grows about 6 to that side. Nearer the middle the board lies over J2's hold and a plug |
 | T board, elbow | on the bar's outside, its middle at x 130..184, from y 80 outwards, plugs towards shoulder and elbow | nothing: some 45 between bar and today's shell, for the trunk and the board over it |
 | Forearm board, the hold behind J4 moved | x 332..406, z 144..238, that is 74 x 94, 3 over the bar; cut back from x 380 on between z 174 and 222 | J4's plugs keep their 25 behind them, J3's screws stay free |
@@ -34,6 +34,15 @@ Degrees C of each board in a room of 25 °C, printing / holding 2 kg for good. A
 | Clamp's resistor | 50 x 30 x 16 inside the base's skin at about x 0, y 50..65 | one of 70 goes outside |
 | Plug behind J6, 30 x 13 x 9 | across J6's back at x 522, z 191, with 15 of wire at each end | the shell on wrist bracket 2 grows by about 9. With 10 of wire it goes under today's, at x 537, z 174. Fingers were not tried there |
 | Light boards, one stiff board a side | 150 x 15 at upper arm and forearm, 80 x 15 at shoulder and base | flat faces, which today's shells have |
+
+**To make a wire's end again,** a flat loop of the two 16 AWG beside the board, 45 x 30 or 27 x 30 at the least, 6 thick:
+
+| Board | Room for the loop |
+|---|---|
+| Base | at either end, 45 x 30 |
+| Shoulder | above the board, 45 x 30 at x 30..75, z 230..260, just inside today's shell. Below it only 27 x 30, near x 60, z 146, and not inside today's shell. Towards the middle it would cover J2's hold and plugs |
+| Elbow | on both sides, 45 x 30, inside today's shell |
+| Forearm | on the elbow's side, 45 x 30. None towards J4 |
 
 ## A plug drawn through a bore
 
@@ -44,7 +53,7 @@ The bores are 13.0 at J1 and J2, 10.8 from J3 on. With the holds open nothing is
 
 ## The hot tool's cable
 
-From the power box to the mast's foot 0.5 m, up the mast 0.7, along the tube 1.30 to 1.35, ends 0.2: **2.8 m**. Two wires of 20 AWG a pole have 93 mΩ there and back: 0.56 V and 3.4 W at 6 A. It arrives on top of the extruder, in line with the nozzle, for both printheads. Moved in simulation with 66 g/m it works in the jobs tried, its tightest bend 64. With four wires of 20 AWG and an extruder's four motor wires, reckoned as 80 g/m, it still works in the jobs tried. Its tightest bend is 68 at 1.30 m and 45 at 1.35, so the heavier cable wants the shorter tube. As before it brushes the wrist's and the forearm's shells and rubs the holder's post, where a smooth sleeve belongs. If the mast moves behind the arm, all of this is run again from there.
+From the power box to the mast's foot 0.5 m, up the mast 0.7, along the tube 1.30 to 1.35, ends 0.2: **2.8 m**. Two wires of 20 AWG a pole have 93 mΩ there and back: 0.56 V and 3.4 W at 6 A. It arrives on top of the extruder, in line with the nozzle, for both printheads. Moved in simulation with 66 g/m it works in the jobs tried, its tightest bend 64. With four wires of 20 AWG and an extruder's four motor wires, reckoned as 80 g/m, it still works in the jobs tried. Its tightest bend is 68 at 1.30 m and 45 at 1.35, so the heavier cable wants the shorter tube. As before it brushes the wrist's and the forearm's shells and rubs the holder's post, where a smooth sleeve belongs. V2's wires are two of 18 AWG and four of 24, so the 66 g/m, on 1.30 m of tube. If the mast moves behind the arm, all of this is run again from there.
 
 **For a pushed filament,** the Rapido with its extruder on the mast, by sum:
 
@@ -67,6 +76,7 @@ All three fit between metal and metal, without a new clamping: a hole for the ma
 - Each magnet has 1 of metal round it and each sensor 2. The sensors' cables leave backwards through their holes, and nothing stands behind them.
 - 0.15° is 0.13 mm at 50 and 0.12 at 47.
 - Magnet and sensor lie flush or deeper at J1 and J2, so the stop rings pass over them.
+- **From magnet to sensor it is 3 at all three:** at J3 that is the gap of 4.5 less the 1.5 the sensor stands proud. Nothing else is in that gap from 43 to 51 off the axis, on either side, so the magnet can stand 1 proud as well. Then it is 2 there.
 - **Steel that turns past the sensor:** the nearest are the link's own screws on the joint, 17 or more from the mark. The screws that hold the joint stand still beside the sensor, 6 away at J1 and J2 and 7 at J3.
 - **The joints' own sensors:** by figure 2-1 of EYOU's user manual both sit at the drive's end, behind the brake. In every pose the magnets stay 42 or more from the last 30 of each housing, their own joint's and the others'. J2's magnet and J5 would come nearer only in poses in which the arm touches itself.
 
@@ -75,7 +85,7 @@ All three fit between metal and metal, without a new clamping: a hole for the ma
 Room measured, shapes only thought through; each needs its drawing.
 
 - **The saddle in the shoulder bracket** can move out along the bracket's foot to x 38..56, beside J2's body. There 25 are free above the foot, and with the shoulder's shell off it is open from outside with J2 in. The wires leave the slot straight on and turn at the hold.
-- **The hold below J1** can move to its -y side, y -66..-30 between two posts, next to the T board's new place. Only the wires to that joint and to the control board pass there today. It is reached from outside with the base's cover off. The +y side is as free, and stays open for the probe.
+- **The hold below J1** can move to its -y side, y -66..-30 between two posts, next to the T board's new place. Only the wires to that joint and to the control board pass there today. It is reached from outside with the base's cover off. The +y side is as free, and stays open for the probe. The clamp's resistor goes to the +x side, where the T board stood.
 - **The hold behind J4** can sit on the wrist's end wall: a printed arm of about 90 along the corner beside J4's body, at y -48..-36, z 146..160, where v1 has a light and its wires. It leaves with the wrist.
 
 ## The first fetch of the probe
@@ -107,7 +117,9 @@ Tried in the simulator with the probe as drawn, arm, skin and holders as in v1, 
 - **All of it lies in one plane.** The probe holder's own plate is a second height, 100 over it, its place known only by touch.
 - **At no cost in clampings** the metal's pass can add more holes right through, as the plate is cut from below and never turned over. A milled step on its top would be a second clamping. Useful places: (-100, 120) and (60, ±120), reached at 3 to 6 ways. The new boards' box takes one of the two sides; then the other side and the front are left.
 
-**The tip and J6's axis:** the tip stands on it by the drawing, and beside it by 0.6 at worst, some 0.25 likely, without the probe's own error. So the probe does not feel J6. The new foot could hold the probe 8 to 10 beside the axis and still pass the holder's mouth; then 0.1 at the tip is 0.6° of J6.
+**With the base's new boards at -y,** in a box over x -20..122, y -126..-63 and 66 high, no place is lost: front strip, front edge and both sides from x 60 on are touched as before, at -y at about half as many ways of holding the wrist. The same box at +y costs the same there.
+
+**The tip and J6's axis:** the tip stands on it by the drawing, and beside it by 0.6 at worst, some 0.25 likely, without the probe's own error. So the probe does not feel J6. It stays so with every foot: a tip held beside the axis on purpose was tried by software and dropped ([`fine-zero.md`](fine-zero.md)).
 
 ## Any touch probe on one tool plate
 
