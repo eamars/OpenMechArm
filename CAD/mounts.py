@@ -93,7 +93,7 @@ MOUNTS = [
     ("upper arm", ["spare: wire clips and boards"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(k, -1) for k in (1, 2, 3, 6, 7, 8)]),
     ("upper arm", ["spare: wire clips and boards"], "M3", 8.0, 6.0, OUT_Y, [on_upper_arm(k, 1) for k in (0, 1, 2, 3, 6, 7, 8)]),
     # the forearm: four threads for the board (dims.FOREARM_BOARD), and two on each side of the fork
-    *(("forearm", [f"forearm board, standoff {i + 1}", "forearm board" + ("", ", below J4's wires", "", ", above J4's wires")[i]], "M3", 13.0, 10.4, IN_Y, [(300.0 + dims.FOREARM_BOARD[0][i % 2], 22.5, AXIS_Z + dims.FOREARM_BOARD[1][i // 2])]) for i in range(4)),      # M3 x 20
+    *(("forearm", [f"forearm board, standoff {i + 1}", "forearm board"], "M3", 13.0, 10.4, IN_Y, [(300.0 + dims.FOREARM_BOARD[0][i % 2], 22.5, AXIS_Z + dims.FOREARM_BOARD[1][i // 2])]) for i in range(4)),      # M3 x 20
     ("forearm", ["wire clamp, forearm, foot"], "M3", 8.0, 6.0, IN_Y, [(313.5, 22.5, 182.5), (313.5, 22.5, 199.5)]),
     ("forearm", ["earth lug, forearm"], "M3", 10.7, 9.2, IN_Y, [(449.0, 12.5, AXIS_Z - 40.0)]),
     ("forearm", ["spare: beside the elbow"], "M3", 8.0, 6.0, IN_Y, [(300.0, 22.5, AXIS_Z + side * dims.FOREARM_SPARE) for side in (-1, 1)]),

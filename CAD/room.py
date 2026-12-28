@@ -311,7 +311,7 @@ def turns_away(s):
 
 def plugs():
     """Whether each plug comes out, and its wires' room: (plug, list of sentences)."""
-    around, items = fixed(), [(s, pieces[0]) for s, pieces in solids.bought() if not bought_items.is_wire(s["name"])]
+    around, items = fixed(), [(s, solids.own_board(s) if "board" in s and "printed" not in s else pieces[0]) for s, pieces in solids.bought() if not bought_items.is_wire(s["name"])]
     bare = [f for f in around if not f[0].endswith("cover")]
     for s, solid in items:
         if "joint" not in s:
