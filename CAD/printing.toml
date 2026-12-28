@@ -20,6 +20,10 @@ up = "+z"
 name = "wire saddle shoulder"
 up = "-x"
 
+[wire-clamp-shoulder]
+name = "wire clamp shoulder"
+up = "+y"
+
 [wire-clamp-elbow]
 name = "wire clamp elbow"
 up = "+z"
@@ -30,7 +34,11 @@ up = "+y"
 
 [wire-clamp-forearm]
 name = "wire clamp forearm"
-up = "+z"
+up = "-y"
+
+[wire-clamp-behind-J4]
+name = "wire clamp behind J4"
+up = "-y"
 
 [wire-clamp-wrist]
 name = "wire clamp wrist"
@@ -54,19 +62,35 @@ up = "+z"
 
 [T-board-carrier-shoulder]
 name = "T board carrier shoulder"
-up = "+z"
+up = "-y"
 
 [T-board-carrier-elbow]
 name = "T board carrier elbow"
 up = "+y"
 
-[board-spacer-4]
-name = "board spacer 4"
+[board-tray-base]
+name = "board tray base"
+up = "+z"
+
+[board-spacer-8]
+name = "board spacer 8"
 up = "+z"
 
 [board-spacer-10]
 name = "board spacer 10"
 up = "+z"
+
+[mark-plug-J1]
+name = "mark plug J1"
+up = "+z"
+
+[mark-plug-J2]
+name = "mark plug J2"
+up = "+y"
+
+[mark-plug-J3]
+name = "mark plug J3"
+up = "-y"
 
 [camera-bracket]
 name = "camera bracket"
