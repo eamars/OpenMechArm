@@ -65,6 +65,10 @@
 - **The shoulder's motor stays the PHU20.** Nothing is drawn for a PHU25; if the owner decides for it, shoulder bracket and upper arm are drawn again.
 - **v2 does not make the wires fewer by itself.** Its aim is repair and modules: what may fail comes off without opening the arm.
 
+## Decided for the owner, for their review
+
+- **The control board's two new outputs are held by the watch, which only permits (2026-12-29).** One closes the hot tool's 24 V contact in the power box, one tries the clamp at the arm's foot before a start. The options: the first processor, which has no free pin and is the one that commands; or the watch, which has seven free pins, cannot send on a line, and already hears the leader's request and the tool's own words. The criteria: a hung processor must not hold the heater's supply on; what permits is kept apart from what commands ([ADR-003](../ADR-003-who_controls_what/README.md)); no new part. Taken: the watch, on software's three conditions. The contact hangs on a signal that keeps changing, as the gates do, so that a hung watch lets it go. The clamp's trial is one short pulse made by the circuit from one edge. A failed contact or trial never shuts the gates of a moving arm: the one takes the tool's 24 V away, the other refuses the next start.
+
 ## The order of work
 
 1. **The wiring, as a proposal with its options and criteria, before anything is drawn.** Electronics leads; mechanical gives the bores, the room and the heat; making and assembly gives reach and repair; software gives the stop and what the programs take over. The criteria: a repair without opening a link; modules that come off; every plug and terminal reached with fingers or a named tool, with the covers named that have to come off; what is lost when one part fails; heat. The owner reads it before step 2.
