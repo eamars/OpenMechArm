@@ -1,6 +1,6 @@
 # The wiring of v2
 
-**Agreed by the owner on 2026-12-29; the build goes by [ADR-013](README.md).** Figures are sums on v1's metal, the arm as cut; none is measured.
+**Agreed by the owner on 2026-12-29. The boards and cables of v2 are drawn from this page.** Figures are sums on v1's metal, the arm as cut; none is measured.
 
 ## In short
 
@@ -46,15 +46,15 @@ In brackets: the pins of a GH plug, the small kind v1 uses.
 
 | Module | Its plugs | Reached | Comes out by | Lost when it fails |
 |---|---|---|---|---|
-| **T boards,** three alike: branch 48 V and CAN; warmth, lights, trigger, the mark | XT30: in, on, the joint's, at the base a fourth for the clamp; all live, changed over they harm nothing. CAN in and on (6), the joint's (3); sensors and mark (10); shell (11); trigger (2) | one shell off: the 48 V by hand, eight of the thin plugs by slim pliers | shoulder 5 screws, elbow 6; v1 11 and 12. Base 2 and its cover's; v1 16 | 48 V and CAN go on as bare copper, but a board silent for 0.3 s brings the arm to a stand. Then it starts only by hand, weak. v1 spares the base's; here the clamp's trial needs it |
+| **T boards,** three alike: branch 48 V and CAN; warmth, lights, trigger, the mark | XT30: in, on, the joint's, at the base a fourth for the clamp; all live, changed over they harm nothing. CAN in and on (6), the joint's (3); sensors and mark (10); shell (11); trigger (2) | one shell off: every plug by hand | shoulder 5 screws, elbow 6; v1 11 and 12. Base 2 and its cover's; v1 16 | 48 V and CAN go on as bare copper, but a board silent for 0.3 s brings the arm to a stand. Then it starts only by hand, weak. v1 spares the base's; here the clamp's trial needs it |
 | **Clamp,** new, base: burns what a hard stop sends back | XT30 into the base's T board, its trial (12). Its resistor stands apart on the base plate, on two soldered wires | the same cover off | 2 screws, resistor 2 more | the next start is refused |
-| **Control board** | power box and CAN A, B, C on its free side edge | nothing off: two by hand, three by slim pliers | 4 screws | the arm stops |
-| **Forearm board:** feeds the wrist, switches the tool | XT30: in, J4, J5, J6; the tool's with the socket on the board, so it fits no live one. CAN in (6), wrist's CAN (3), tool's signals (5); sensors (10), shell (11), trigger (2) | one shell off: by hand, but CAN in by slim pliers | 8 screws; v1 14 | the arm stops |
+| **Control board** | power box and CAN A, B, C on its free side edge | nothing off: all by hand | 4 screws | the arm stops |
+| **Forearm board:** feeds the wrist, switches the tool | XT30: in, J4, J5, J6; the tool's with the socket on the board, so it fits no live one. CAN in (6), wrist's CAN (3), tool's signals (5); sensors (10), shell (11), trigger (2) | one shell off: every plug by hand | 8 screws; v1 14 | the arm stops |
 | **Contact block** | made at the bench with its wires; one plug behind J6 (3.0 mm kind, 6) | one shell off, J5 turned 60° | its screws, plug, switch, earth lug, a tie | the tool |
 
 **Where they sit** ([outlines, holes and plugs](boards.toml), [mechanical's measures](research/mechanical-room-and-heat.md)):
 
-- **T board, 50 x 50 mm, one kind with room for the fourth XT30.** Shoulder: beside the joint, the shell 6 mm wider. Elbow: outside on the bar. It stands in nothing at any of its three places [tried on the drawn arm, all plugs in].
+- **T board, 52 x 50 mm, one kind with room for the fourth XT30.** Four of its thin plugs open upwards, so fingers come from above, over the plugs beside them. They stand no higher than the processor's module. Shoulder: beside the joint, the shell 6 mm wider. Elbow: outside on the bar. It stands in nothing at any of its three places [tried on the drawn arm, all plugs in].
 - **At the base** it leaves its place under J1 and goes beside the posts, on the side of the control board's plugs, with the clamp, under one flat cover [the arm's own way past it not tried].
 - **Forearm board, 74 x 94 mm in place of 131 x 80.** The 48 V come in on the elbow's side; those to J4, J5 and J6 leave at the upper edge, the tool's at the lower [tried on the drawn arm; no layout yet, as for all four].
 - **Plug behind J6:** the shell grows by up to 9 mm. Fingers reach it with 15 mm of wire at each end; 30 were not tried.
@@ -71,7 +71,7 @@ In brackets: the pins of a GH plug, the small kind v1 uses.
 | 4. Plugs that fit each other carry the same voltage | gone through by kind and pins for the whole arm, the check by program comes with the cables. One pair is left: J6's plug fits the gripper motor's two sockets, and 48 V kill that motor. **Both get closed for good:** its own cable is fixed in one, an empty plug in the other |
 | 5 to 7. No board over others' screws; every hold tied again in place; one lug a screw | met; three holds move for it, and two lugs lie side by side at most |
 | 8. Measuring without unplugging | met: marked pads on each board for the 48 V and for each CAN line |
-| 9. 25 mm for fingers | met for every 48 V plug, tried with all plugs in. **Not met for twelve thin ones,** which want slim pliers: three at the shoulder, two at the elbow, three at the base, one at the forearm, three at the control board |
+| 9. 25 mm for fingers | met: a hand reaches every plug on the four boards, tried on the drawn arm with all other plugs in. No tool is needed |
 
 ## 3. Power and heat
 
