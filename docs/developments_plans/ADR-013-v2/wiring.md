@@ -77,7 +77,7 @@ In brackets: the pins of a GH plug, the small kind v1 uses.
 
 - **Trunk:** at most 0.35 V lost each way, plugs included. The plugs warm by 11 K, and by 49 at the 13.5 A the main fuse may let through for half an hour.
 - **Clamp:** behind the base's T board, whose sensor sees it. With the power box unplugged it holds 57 V when the joints stop from rated speed. Where the trunk opens further on, the joints beyond let go at 60 V.
-- **Stuck on, the clamp** draws 7 A and 340 W, which the main fuse does not see. The T board does, so the arm comes to a stand and says why. Its own fuse then opens. The slow one of 2 A reckoned first takes some 13 s, longer than the resistor stands, so a quicker one is chosen with the clamp's circuit. In normal work it stays cold.
+- **Stuck on, the clamp** draws 7 A and 340 W, which the main fuse does not see. The T board does, so the arm comes to a stand and says why. Its own blade fuse of 3 A then opens within 4 s at worst, before the resistor is harmed ([the clamp](../../../Hardware/boards/clamp/README.md)). In normal work it stays cold.
 - **At the mount: 48 V, up to 120 W,** off until the ring is shut and the tool has said which it is. The gripper makes its own 24 V.
 - **Touch probe:** its contact is fed with 12 V, 1 mA when shut. A two-pin latching plug beside its foot (3.0 mm kind) lets you change a probe without an iron. No other on the arm has that kind and number, as the fans' plugs go. Left open, it reads as a touch.
 - **Hot tool, one for both printheads: 24 V along its tube,** two wires of 18 AWG, 2.8 m, 0.9 V lost. The Rapido takes 143 W, 6 A, for about a minute. Its plug is an MR30, which fits nothing else. In its holder the tool has no power.
