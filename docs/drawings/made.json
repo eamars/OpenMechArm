@@ -29,6 +29,17 @@
   "cut": "16 mm plate, 6061-T651",
   "of": "68a9eeaf3193"
  },
+ "forearm": {
+  "name": "forearm",
+  "file": "forearm",
+  "pictures": [
+   "forearm.png",
+   "forearm-2.png"
+  ],
+  "number": "MET-FOREARM",
+  "cut": "block 219 x 98 x 35, 6061-T651",
+  "of": "3bf6bfc66419"
+ },
  "forearm-end-wall": {
   "name": "forearm end wall",
   "file": "forearm-end-wall",

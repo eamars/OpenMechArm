@@ -107,6 +107,11 @@ class View:
                 part.stop(f"no hole Ø{spec['middle']} to count from")
         else:                                       # from the part's left and lower edge
             at = np.min([f["box"][0] for f in self.faces], axis=0)
+            for i, places in enumerate(spec.get("zero", {}).get(q, []) for q in "xy"):         # or from a face, or halfway between two
+                for q in places:
+                    if not any(f["kind"] == "wall" and abs(f["n"][i]) > .999 and is_(f["c"] * f["n"][i], at[i] + q) for f in self.faces):
+                        part.stop(f"view {self.key}: no face at {q} for its zero")
+                at[i] += np.mean(places) if places else 0
         self.zero = at[0] * self.x + at[1] * self.y + near * self.away
         self.faces = [self.read(f) for f in part.faces]
         self.low, self.high = np.min([f["box"][0] for f in self.faces], axis=0), np.max([f["box"][1] for f in self.faces], axis=0)
@@ -604,11 +609,11 @@ def draw_view(s, view, spec, groups):
             s.line(to(p - [c, 0]), to(p + [c, 0])), s.line(to(p - [0, c]), to(p + [0, c]))
             if thread and min(p_[0] for p_ in g["pieces"] if p_[2] == 2 * r) == g["pieces"][0][0]:             # three quarters of a circle, as wide as the thread
                 s.line(*[to(p + out_at(t, int(thread[1]) / 2)) for t in np.linspace(-80, 170, 60)])
-    if "middle" in view.spec and spec.get("cross", True):
+    if ("middle" in view.spec or "zero" in view.spec) and spec.get("cross", True):
         (l0, l1), (h0, h1) = (spec["only"][:2], spec["only"][2:]) if "only" in spec else (view.low, view.high)
         for a, b in [((max(l0, view.low[0]) - 3 / k, 0), (min(h0, view.high[0]) + 3 / k, 0)), ((0, max(l1, view.low[1]) - 3 / k), (0, min(h1, view.high[1]) + 3 / k))]:
             s.line(to(a), to(b), colour=GREY, dash=(5, .8, .8, .8))
-    elif "middle" not in view.spec and own:                             # the corner that places count from
+    elif "middle" not in view.spec and "zero" not in view.spec and own:                             # the corner that places count from
         s.line(to(view.low - [4 / k, 0]), to(view.low + [4 / k, 0]), wide=.35), s.line(to(view.low - [0, 4 / k]), to(view.low + [0, 4 / k]), wide=.35)
     if own:
         labels(s, to, k, own, lines)
@@ -846,7 +851,7 @@ def notes(pages, part, views, groups):
     job = part.job
     at = job.get("notes_at", dict(at=[222, 196], wide=184))
     s, (x, y), wide = pages[at.get("sheet", 1) - 1], at["at"], at["wide"]
-    zeros = {f"the middle of Ø{number(v.spec['middle'])}" if "middle" in v.spec else "the left and lower edge" for v in views if any(g["view"] is v for g in groups)}
+    zeros = {f"the middle of Ø{number(v.spec['middle'])}" if "middle" in v.spec else v.spec["zero"]["is"] if "zero" in v.spec else "the left and lower edge" for v in views if any(g["view"] is v for g in groups)}
     closed = any(g["closed"] and re.match(r"M\d", g["says"]) for g in groups)
     rows = [f"The shape is {part.file.name}{', threads there at core size' * any(re.match(r'M[1-9]', g['says']) for g in groups)}. This sheet says what has to be hit; what has no size here is as the file has it. Sizes in mm; without a tolerance: ISO 2768-m "
             "(±0.1 up to 6, ±0.2 up to 30, ±0.3 up to 120, ±0.5 up to 400).",

@@ -456,3 +456,49 @@ frame = [{ on = "U", tip = [33.5, 24.0], at = [306, 172], cells = ["flat", "0.03
          { on = "T", at = [350, 32.4], cells = ["parallel", "0.05", "X"], ask = "0.05", row = "A part's two seats square or parallel to each other" }]
 table = [{ at = [11, 186], wide = 195, views = ["O"] }, { at = [11, 180], wide = 195, views = ["Q"], sheet = 2 }]
 notes_at = { at = [222, 184], wide = 184 }
+
+[forearm]
+name = "forearm"
+sheets = 2
+bores = 10.5
+cut_from = "block 219 x 98 x 35, 6061-T651"
+from = "Block 219 x 98 x 35. The fork's two inner faces stay as supplied: not milled, not polished"
+notes = ["The inner face comes first, with the outline, the fork, the bore Ø11 and every hole that opens there. Then the part lies on the bar's milled inner face, not on the fork, and X is cut. The end is drilled last.",
+         "The fork's two free ends are not pressed together: a vice's normal force bends them by 0.05 or more.",
+         "The zero pin's slot is measured from A. The bore is found again after turning over.",
+         "No burr where a hole comes out on X, and no mark on X: the part stands against it while the end is drilled."]
+view = [{ key = "Q", title = "The inner face", look = "+y", up = "+z", middle = 11.0, at = [66, 72], scale = 1.1, title_at = [66, 14] },
+        { key = "O", title = "The outer face, the seat on the elbow joint", look = "-y", up = "+z", middle = 11.0, at = [192, 80], scale = 0.9, sheet = 2, title_at = [132, 13] },
+        { key = "E", title = "The end, where the wall is screwed on", look = "-x", up = "+z", zero = { x = [30.0], y = [24.0, 68.0], is = "the seat X and the middle between the fork's sides" }, at = [336, 100], scale = 1.5, sheet = 2, aside = 22, title_at = [318, 13] }]
+cut = [{ key = "S", view = "Q", angle = 90.0, at = [66, 146], scale = 1.1, title_at = [140, 136] },
+       { key = "T", view = "O", angle = 90.0, through = [0.0, 36.0], only = [-175.0, -60.0], at = [192, 146], scale = 0.9, sheet = 2, title = "One side of the fork, cut along the arm", title_at = [80, 138], line = false }]
+hole = [{ view = "Q", d = 3.4, frame = ["place", "Ø0.2", "A"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" },
+        { d = 6.5, says = "Ø6.5, 14 deep; in its floor the slot for the zero pin" },
+        { view = "Q", d = 2.5, deep = 8.0 }, { d = 2.5, deep = 9.5 }, { view = "Q", d = 2.5, deep = 10.5 }, { view = "O", d = 2.5 },
+        { view = "E", d = 2.5, frame = ["place", "Ø0.2", "X", "B"], ask = "Ø0.2", row = "Place of every screw pattern and pin hole, measured from the seat it belongs to" }]
+size = [{ on = "Q", along = "x", of = [0.0, 173.0], at = -46.0, off = -8, from_zero = true },
+        { on = "Q", along = "x", of = [111.0, 173.0], at = 46.0, off = 9 },
+        { on = "Q", along = "y", of = [-30.0, 30.0], at = 60.0, off = 0 },
+        { on = "S", along = "deep", of = [10.0, 30.0], at = -40.0, off = -8 },
+        { on = "S", along = "x", of = [-5.5, 5.5], at = 30.0, off = -9, text = "Ø{}", ask = "H8", row = "The hole the centring plug sits in" },
+        { on = "E", along = "y", of = [-22.0, 22.0], at = 0.0, off = -9, ask = "±0.05", row = "The tongue on the forearm's end wall, and the slot between the fork's sides" },
+        { on = "E", along = "y", of = [-29.5, 29.5], at = -22.5, off = 20 },
+        { on = "E", along = "y", of = [-33.5, 33.5], at = -30.0, off = 17 },
+        { on = "E", along = "y", of = [-46.0, 46.0], at = -30.0, off = 26 },
+        { on = "E", along = "x", of = [-30.0, 0.0], at = -46.0, off = -26 },
+        { on = "E", along = "x", of = [-22.5, 0.0], at = -33.5, off = -36 },
+        { on = "E", along = "x", of = [-14.5, 0.0], at = -29.5, off = -33 },
+        { on = "T", along = "x", of = [-173.0, -120.0], at = 30.0, off = -8 }]
+word = [{ on = "Q", tip = [16.9, 36.25], at = [106, 24], text = "All seven curves of\nthe outline R{r}", of = { rounds = 80.0, walls = 46.0 } },
+        { on = "Q", tip = [113.34, -19.66], at = [212, 84], text = "4 × R{r}", of = { rounds = 16.0 } },
+        { on = "Q", tip = [120.88, 45.12], at = [182, 17], text = "2 × R{r}", of = { rounds = 6.0 } },
+        { on = "O", tip = [-42.98, 13.5], at = [140, 22], text = "Slot for the zero pin, {ask} wide, 5 long,\n{deep} deep, pointing at A. Ends about\n{places}", of = { rounds = 4.0, wide = 4.0, floors = 6.0 }, ask = "4.00 to 4.03", row = "The zero pin's slot" },
+        { on = "S", tip = [6.0, 10.5], at = [84, 149], text = "{cone_deep} × 45°", of = { cones = 13.0 } }]
+datum = [{ on = "S", tip = [-5.5, 20.0], way = "right", letter = "A", is = "the middle of the bore Ø11, where the centring plug sits" },
+         { on = "S", tip = [-26.0, 30.0], way = "up", letter = "X", is = "the seat on the elbow joint" },
+         { on = "E", tip = [-7.0, 22.0], way = "down", letter = "B", is = "the middle between the fork's two sides, 44 apart" }]
+frame = [{ on = "S", tip = [60.0, 30.0], at = [150, 190], cells = ["flat", "0.03"], beside = "Ra 1.6", ask = "0.03", row = "Every face a joint sits on" },
+         { on = "T", tip = [-173.0, 22.0], at = [11, 152], cells = ["square", "0.05", "X"], ask = "0.05", row = "A part's two seats square or parallel to each other" }]
+table = [{ at = [11, 203], wide = 195, views = ["Q"] }, { at = [11, 192], wide = 195, views = ["O", "E"], sheet = 2 }]
+whole = { view = "Q", at = [60, 256], scale = 0.45, sheet = 2 }
+notes_at = { at = [222, 188], wide = 184 }

@@ -8,6 +8,7 @@ They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every 
 
 |  | Part | Cut from | Second reader |
 | --- | --- | --- | --- |
+| <a href="forearm.pdf"><img src="forearm.png" alt="Forearm" width="300"></a> | [Forearm](forearm.pdf)<br>MET-FOREARM | block 219 x 98 x 35, 6061-T651 | not yet |
 | <a href="upper-arm.pdf"><img src="upper-arm.png" alt="Upper arm" width="300"></a> | [Upper arm](upper-arm.pdf)<br>MET-UPPER-ARM | block 410 x 102 x 45, 6061-T651 | not yet |
 | <a href="forearm-end-wall.pdf"><img src="forearm-end-wall.png" alt="Forearm end wall" width="300"></a> | [Forearm end wall](forearm-end-wall.pdf)<br>MET-FOREARM-END-WALL | 25 mm plate, 6061-T651 | not yet |
 | <a href="base-plate.pdf"><img src="base-plate.png" alt="Base plate" width="300"></a> | [Base plate](base-plate.pdf)<br>MET-BASE-PLATE | 12 mm plate, 6061-T651 | not yet |
@@ -24,4 +25,4 @@ They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every 
 
 ## Without a drawing so far
 
-Forearm, wrist bracket 1, wrist bracket 2, base post 1, holder post, probe post, thick centring plug, thin centring plug, bench strip.
+Wrist bracket 1, wrist bracket 2, base post 1, holder post, probe post, thick centring plug, thin centring plug, bench strip.
