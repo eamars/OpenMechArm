@@ -27,6 +27,7 @@ static struct {
     enum { NOTHING_SAID, WANTS_IT_OFF, WANTS_IT_ON } wish;     // of the leader's. Until it has said something the 24 V stay as they were
     power_t power;                          // the tool's 24 V
     bool asked, remembers;                  // asked: once for this wish, and not again: what was lost since does not come back by itself. remembers: "on", as the circuit says
+    unsigned low;                           // ms in a row in which the 24 V were not there
     uint32_t asked_at, off_at;
     bool trying, tried, unsafe;             // whether the circuit refuses an "on" with no tool there: asked this very moment; tried since the last tool went; it did not refuse
     uint32_t tried_at;
@@ -175,10 +176,11 @@ static void look_at_the_power(uint32_t ms, const mount_t *mount) {
     }
     bool forgot = now.remembers && !mount->power;
     now.remembers = mount->power;
-    if (mount->power && mount->volts >= TOOL_THERE) {
+    now.low = mount->volts >= TOOL_THERE ? 0 : now.low + (now.low < TOOL_GONE_MS);
+    if (mount->power && now.low == 0) {
         now.power = POWER_ON;
         now.asked = true;
-    } else if (now.power == POWER_ON || (now.power == POWER_COMING && now.asked && (forgot || ms - now.asked_at >= TOOL_COMES_MS))) {
+    } else if ((now.power == POWER_ON && (forgot || now.low >= TOOL_GONE_MS)) || (now.power == POWER_COMING && now.asked && (forgot || ms - now.asked_at >= TOOL_COMES_MS))) {
         now.power = POWER_FAILED;
         lines_drop(TOOL_LINE);              // or the next tool would get what waits there
         port_tool_power(false);

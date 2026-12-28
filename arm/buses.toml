@@ -387,6 +387,7 @@ says = ["off", "coming", "on", "failed", "unsafe"]      # failed: asked for, and
 unsafe = "no tool gets its 24 V: the part of the forearm board that has to keep them off when no tool is on is broken"
 there = 20.0                # V: from here on the tool has them
 steady = 50                 # ms the wire has to have read the same tool before they are asked for
+gone = 10                   # ms in a row without them until they count as gone. One low reading is no failure: a heater switches up to ten times a second, and a reading can be wrong. The switch lets go of a short by itself
 comes = 1000                # ms until they have to be there: the converter begins only then, and takes up to 600
 off_for = 1500              # ms from their going until they may be asked for again: the switch forgets a short no sooner
 tried = 60000               # ms between two tries whether the circuit refuses them with no tool on; and once whenever a tool has gone. Each takes 1 ms, and the converter needs 120 to start
@@ -412,6 +413,16 @@ reads = [0.60, 0.94]
 speaks = false
 touch_ohms = 10000          # its contact stands where others have a solder bridge, shut at rest. It opens when the probe touches something: then the wire sees this, V in `touches`
 touches = [1.65, 1.91]
+
+[gripper_motor]             # Damiao DM-J4310-2EC, driver V1.2, on the tool's line beside the gripper's board; its manual, V1.4, says all that stands here of it. No program drives it yet.
+#                             What limits its current is the jaws' printed teeth, long before the forearm board's switch: they are drawn for 50 N on each jaw (docs/mechanics.md), and
+#                             the motor as delivered would press with some 280. A = N x 2 jaws x 18 mm of pinion / 0.71 N·m an ampere (its rated torque and current)
+mode = 4                    # register 0x0A, "force-position hybrid": every command brings the most speed and the most current with it, so none can be sent without a limit
+amps = 2.5                  # A in its phases, the most a command may allow: 50 N. The 24 V then give it 2 A at the most, where the switch holds 9.6
+trips = 3.9                 # A, register 0x03: 78 N, where the teeth are at the 5 MPa allowed. Delivered with 80 % of all it can. By one page of the manual the motor holds itself under this,
+#                             by another it lets go: then the springs hold what the gripper has. Either serves. Written each time before it is enabled, and read back
+share_of = 0x3B             # both go to the motor as shares of the largest current it says it can, which is read here first. By the manual 20 A
+closes = 43.0               # mm/s a jaw at the most, 2.4 rad/s: closing quicker it feeds the 24 V, and the forearm board switches the tool off (Hardware/boards/gripper-board/README.md)
 
 [[own_telegram]]            # every = syncs between two; the leader's go to all boards at once. by = the only one that says it
 name = "motion"

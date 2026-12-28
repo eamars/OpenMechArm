@@ -355,6 +355,22 @@ def comes_loose():
     say(standing(arm) and board.why, f"a contact that lets go for 3 ms takes the 24 V away for that long: the tool starts anew, and the arm stands{why(board)}")
 
 
+def volts_dip():
+    """The tool's 24 V are read every ms. A heater pulls them down for a moment as it switches."""
+    gone = TEXT["tool_power"]["gone"] / 1000
+    for lasts, volts, what in ((0.001, 15.0, "for a ms, ten times a second, as a heater might"), (gone - 0.001, 0.0, f"for {1000 * gone - 1:.0f} ms, ten times a second")):
+        arm, board = working()
+        board.own.mount.volts = lambda now: volts if now % 0.1 < lasts - 0.0005 else 24.0
+        arm.clock.run(2.0)
+        say(board.state == "on" and board.tell().moves and board.own.mount.power and is_on(board)[0] == "on", f"the tool's 24 V read {volts:.0f} V {what}: it keeps them, and the arm goes on{why(board)}")
+    arm, board = working()
+    began, board.own.mount.volts = arm.clock.now, lambda now: 0.0
+    until(arm, lambda: not board.own.mount.power, 0.5)
+    off = arm.clock.now - began
+    until(arm, lambda: standing(arm))
+    say(off < gone + 0.003 and standing(arm) and board.why, f"they are gone for good though the switch says \"on\", as with a dead converter: the board says \"off\" after {1000 * off:.0f} ms, and the arm stands{why(board)}")
+
+
 def misread_and_unseen():
     arm, board = working()
     board.own.mount.misread = 100
@@ -583,7 +599,7 @@ def put_on_during_a_try():
     say(len(hit) == 1 and left_off and good, f"a tool is put on in the very millisecond of a try: the circuit is not taken for broken, the 24 V stays off until its ring was opened once and it is asked for{'' if good else ': ' + board.link.tool_words}")
 
 
-CHECKS = (put_on_by_hand, wrong_tools, says_who_it_is, worn_contact, creeps_past, ring_switch_sticks, job_waits_for_its_tool, job_does_not_trust_a_switch_out_of_place, comes_loose, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, asked_at_once, an_old_wish, the_circuit_breaks, tries_the_circuit, put_on_during_a_try)
+CHECKS = (put_on_by_hand, wrong_tools, says_who_it_is, worn_contact, creeps_past, ring_switch_sticks, job_waits_for_its_tool, job_does_not_trust_a_switch_out_of_place, comes_loose, volts_dip, misread_and_unseen, leaves_the_others_alone, works_like_the_others, a_short, asked_at_once, an_old_wish, the_circuit_breaks, tries_the_circuit, put_on_during_a_try)
 
 
 def found(k):

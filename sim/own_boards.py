@@ -248,7 +248,8 @@ class ForearmBoard(OwnBoard):
     def _goes_on(self, ms, senses):
         mount = self.own.mount
         self.sees += (mount.reads - self.sees) * (1 - math.exp(-1 / mount.present["filter"]))
-        self.firmware.forearm_tick(ms, senses, MountSenses(mount.misread or round(self.sees), 2400 * mount.power, round(100 * TOOL) * mount.power, mount.remembers and mount.tells))
+        volts = mount.volts(self.own.arm.clock.now) if mount.volts else 24.0
+        self.firmware.forearm_tick(ms, senses, MountSenses(mount.misread or round(self.sees), round(100 * volts) * mount.power, round(100 * TOOL) * mount.power, mount.remembers and mount.tells))
 
 
 class ToolBoard(OwnBoard):
@@ -279,6 +280,7 @@ class Mount:
         self.guards, self.tested = True, 0                      # tested: "on"s with no tool there, which the circuit has to refuse
         self._touching = False                                  # a probe's contact is open: it touches something
         self.stuck = False                                      # the ring's switch is stuck shut
+        self.volts = None                                       # V the forearm board reads of the tool's 24 while its switch is on, when they are not what they should be: function of the time
         self.misread = None                                     # mV the forearm board reads by mistake; the circuit does not
         self.present, self.tools = own.text["present"], {t["name"]: t for t in own.text["tool"]}
 
