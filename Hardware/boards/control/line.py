@@ -2,7 +2,7 @@
 
 Run:  python Hardware/boards/control/line.py          some seconds
 
-From the plug a fuse (1 A), then a diode that lets nothing back (SS310), a 22 uF capacitor and a ceramic one, then the supply part (AP63205),
+From the plug a fuse (1 A), then a diode that lets nothing back (SS510), a 22 uF capacitor and a ceramic one, then the supply part (AP63205),
 which breaks above 35 V. Tried: plugged onto a live brick of 9 to 21 V; plus and minus changed over; the parts at the ends of what they may
 be. Assumed: 0.8 uH a metre for the cable, 0.2 to 4 m of it; inside the big capacitor 0.3 to 4 ohm.
 """
@@ -15,7 +15,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import spice  # noqa: E402
 
-STANDS, BACK = 35.0, 100.0                  # V: AP63205 at the very most; SS310 the wrong way
+STANDS, BACK = 35.0, 100.0                  # V: AP63205 at the very most; SS510 the wrong way
 MARGIN = .9                                 # of it, used at most
 WIRE_L, WIRE_R = .8e-6, 2 * 53e-3           # H and ohm a metre of the pair, 22 AWG
 FUSE_R, FUSE_MELTS = .2, .6                 # ohm, A2s: Littelfuse 0451 001, 1 A, 125 V

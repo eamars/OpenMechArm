@@ -1,13 +1,14 @@
-"""The control board's schematic on three pages. control_pages.py KEPT.kicad_sch FOLDER: draws it anew from the kept one into FOLDER."""
+"""The control board's schematic on four pages. control_pages.py KEPT.kicad_sch FOLDER: draws it anew from the kept one into FOLDER."""
 import json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from wired import Kept, Page
 src, to = Path(sys.argv[1]), Path(sys.argv[2])
-old = Kept(*[f for f in (src, src.with_name("can.kicad_sch"), src.with_name("power.kicad_sch")) if f.exists()])
-BOX2, BOX3 = "c1b0a7d2-5e34-4f0b-8a61-0d9b7a2e4c02", "c1b0a7d2-5e34-4f0b-8a61-0d9b7a2e4c03"
+old = Kept(*[f for f in (src, src.with_name("can.kicad_sch"), src.with_name("power.kicad_sch"), src.with_name("outputs.kicad_sch")) if f.exists()])
+BOX2, BOX3 = "c1b0a7d2-5e34-4f0b-8a61-0d9b7a2e4c02", "c1b0a7d2-5e34-4f0b-8a61-0d9b7a2e4c03"; BOX4 = "c1b0a7d2-5e34-4f0b-8a61-0d9b7a2e4c04"
 INNER = {"CAN": ["A_OUT", "B_OUT", "C_OUT", *[f"CAN_{c}_{w}" for c in "ABC" for w in "HL"], "PUMP_IN", "PUMP", "HOLD", "ARM_CS"],
-         "SUPPLY": ["SUPPLY_IN", "FUSED", "VIN", "SW", "BST", *[f"BOX_{n}{x}" for n in "1234" for x in ("", "_LED")], "ARM_5V_LED", "POINT", "POINT_OUT", "TEST_LED", "TEST_JOIN"]}
+         "SUPPLY": ["SUPPLY_IN", "FUSED", "VIN", "SW", "BST", *[f"BOX_{n}{x}" for n in "1234" for x in ("", "_LED")], "ARM_5V_LED", "POINT", "POINT_OUT", "TEST_LED", "TEST_JOIN"],
+         "OUTPUTS": ["OUT_IN", "OUT_PUMP", "OUT_HOLD", "CONTACT_LED", "CONTACT_ON", "TRIAL_EDGE", "TRIAL_READ", "TRIAL_LED", "TRIAL_ON", "CONTACT_FED", "CONTACT_1", "CONTACT_2", "TRIAL_1", "TRIAL_2"]}
 AG = dict(net="ARM_GND")
 def stub(p, u, pins, far=2):
     for pin, net in pins:
@@ -33,10 +34,10 @@ p.block("The watch", 58, 5.5, 113, 57, "Hears all, sends nothing. Its USB plug g
 u = p.part("U3", 86, 25, name=(-3.4, -9, ""), value=(1.2, -9, ""))
 p.up("+5V", 64, 18); a, k = p.h("D3", 66, 18, left="2"); p.w((64, 18), a); p.w(k, u["L1"]); p.flag(71.5, 18); p.name("WATCH_5V", 74, 18)
 p.gnd(*u["L2"], "left"); p.w(u["L3"], (78, 20)); p.name("WATCH_3V3", 78, 20, "left")
-p.nc(*[u[i] for i in ("L4", "L5", "L6", "R1", "R2", "R7", "R8")]); stub(p, u, (("L7", "APART"), ("L9", "TEST_ON"), ("B1", "SWING"), ("R5", "ALIVE")))
+p.nc(*[u[i] for i in ("L4", "L5", "L6", "R1", "R2")]); stub(p, u, (("L7", "APART"), ("L9", "TEST_ON"), ("B1", "SWING"), ("R5", "ALIVE"))); stub(p, u, (("R7", "CONTACT"), ("R8", "TRIAL")), 1)
 for pin, r, x, y, hears, net in (("L8", "R5", 80, 25, "W_JETSON_ON", "FROM_JETSON"), ("B2", "R9", 77, 29, "W_GO_3", "GO_3"), ("B3", "R8", 78, 32, "W_GO_2", "GO_2"), ("B4", "R7", 79, 35, "W_GO_1", "GO_1"), ("B5", "R6", 80, 38, "W_ARM_5V", "ARM_5V_THERE")):
     a, b = p.h(r, 71, y, words="above"); p.w(u[pin], (x, u[pin][1]), (x, y), b); p.name(hears, min(x, 79.5) - .3, y, "left"); p.w(a, (70, y)); p.name(net, 70, y, "left")
-for pin, r, x, y, hears, net in (("R3", "R1", 92, 15, "W_A", "A_HEARD"), ("R4", "R4", 94, 18, "W_GATES", "WATCH_NO"), ("R6", "R2", 94, 25, "W_B", "B_HEARD"), ("R9", "R3", 94, 28, "W_C", "C_HEARD")):
+for pin, r, x, y, hears, net in (("R3", "R1", 92, 15, "W_A", "A_HEARD"), ("R4", "R4", 94, 18, "W_GATES", "WATCH_NO"), ("R6", "R2", 93, 23, "W_B", "B_HEARD"), ("R9", "R3", 94, 28, "W_C", "C_HEARD")):
     a, b = p.h(r, 99, y, left="2", words="above"); p.w(u[pin], (x, u[pin][1]), (x, y), a); p.name(hears, x + .3, y); p.w(b, (103, y)); p.name(net, 103, y)
 p.say("1 kΩ in front of every pin that listens,\nso that a dead watch holds no line.", 94, 32)
 debug(p, 58, "J10", ("TP4", "TP5", "TP6"), "WATCH")
@@ -72,13 +73,19 @@ a, b = p.h("R46", 34.5, 75, words="above"); p.w(u["7"], a); p.w(b, j["3"]); p.na
 a, b = p.h("R47", 34.5, 77, words="below"); p.w(u["6"], a); p.w(b, (47, 77), (47, 76), j["4"]); p.name("DATA_5V", 30, 77); p.name("LIGHT_DATA_OUT", 38, 77)
 a, b = p.v("F2", 43, 66); p.up("+5V", *a); p.w(b, (43, 73), j["1"]); p.name("LIGHT_5V", 43.5, 73); p.gnd(*j["2"], "left"); p.gnd(*j["MP"])
 
-p.block("The other two pages", 59, 58, 113, 88, "")
+p.block("Two of the other pages", 59, 58, 113, 88, "")
 one = [f"{c}_{w}" for c in "ABC" for w in ("SEND", "HEARD", "NO")]
 for name, file, x, pins, box, page in (("CAN lines", "can.kicad_sch", 61, [(n, "output" if "HEARD" in n else "input") for n in one] + [("ALIVE", "input"), ("WATCH_NO", "output"), ("{CAN}", "passive"), ("ARM_5V", "output"), ("ARM_GND", "passive")], BOX2, 2),
                                  ("Supply and power box", "power.kicad_sch", 86, [(f"GO_{n}", "output") for n in "1234"] + [("ARM_5V_THERE", "output"), ("WATCH_3V3", "input"), ("SWING", "input"), ("APART", "output"), ("TEST_ON", "input"), ("{SUPPLY}", "passive"), ("ARM_5V", "input"), ("ARM_GND", "passive")], BOX3, 3)):
     for (ax, ay), (net, _) in zip(p.sheet_box(name, file, x, 65, 14, len(pins) + 1, [(n, i + 1, s) for i, (n, s) in enumerate(pins)], box, page), pins):
         if net in old.ours: p.w((ax, ay), (ax + 2, ay)); (p.gnd(ax + 2, ay, "right", net) if "GND" in net else p.up(net, ax + 2, ay, "right"))
         else: p.w((ax, ay), (ax + 2, ay), kind="bus" if "{" in net else "wire"); p.name(net, ax + 2, ay)
+
+p.block("The fourth page", 114, 79, 159.5, 104, "")
+outs = [("CONTACT", "input"), ("TRIAL", "input"), ("{CAN}", "passive"), ("{OUTPUTS}", "passive"), ("ARM_5V", "input"), ("ARM_GND", "passive")]
+for (ax, ay), (net, _) in zip(p.sheet_box("The watch's outputs, and holes for a meter", "outputs.kicad_sch", 118, 86, 20, len(outs) + 1, [(n, i + 1, s) for i, (n, s) in enumerate(outs)], BOX4, 4), outs):
+    if net in old.ours: p.w((ax, ay), (ax + 2, ay)); (p.gnd(ax + 2, ay, "right", net) if "GND" in net else p.up(net, ax + 2, ay, "right"))
+    else: p.w((ax, ay), (ax + 2, ay), kind="bus" if "{" in net else "wire"); p.name(net, ax + 2, ay)
 
 p.block("Screws", 5.5, 89, 58, 104, "No copper near them: the base plate is earthed, and this board's zero is tied to nothing.")
 for r, x in (("H1", 10), ("H2", 21), ("H3", 32), ("H4", 43)): p.part(r, x, 98, name=(1.4, -.5, "left"), value=(1.4, .5, "left"))
@@ -155,7 +162,40 @@ p.say("To the arm's zero, over 1.5 MΩ:", 114.5, 63.8); p.say("The test joins th
 p.block("Names", 85, 89, 159.5, 98.5, "The names inside this page are carried to the first one, so that they are the same there and on the board.")
 p.w((90, 96), (96, 96), kind="bus"); p.out("{SUPPLY}", 96, 96, shape="passive"); p.up("ARM_5V", 118, 95); p.w((118, 95), (118, 96), (120, 96)); p.out("ARM_5V", 120, 96, shape="input"); p.w((134, 95), (136, 95)); p.gnd(134, 95, **AG); p.out("ARM_GND", 136, 95, shape="passive")
 
-pages = ((p1, "control.kicad_sch"), (p2, "can.kicad_sch"), (p3, "power.kicad_sch"))
+# ==================================================================================== page 4
+p = p4 = Page(old, "Control board: the watch's outputs, and holes for a meter", 4, BOX4)
+p.block("The hot tool's contact in the power box", 5.5, 5.5, 159.5, 34, "The watch permits it: its pin has to keep changing, as for the gates, so a watch that hangs lets the contact go. It drives a small relay's coil there, 24 V and 0.1 A at most, with a diode across it.")
+y = 21; p.out("CONTACT", 12, y + 2, "left", "input"); a, b = p.h("R55", 15, y + 2); p.w((12, y + 2), a); c, d = p.h("C34", 25, y + 2); p.w(b, c); p.name("OUT_IN", 19, y + 2); t = p.part("D9", 34, y, name=(0, -2.3, ""), value=(0, -1.4, "")); p.w(d, (34, y + 2)); p.name("OUT_PUMP", 28.5, y + 2); p.gnd(*t["1"], "left")
+u = p.part("U20", 66, y, name=(-1, 3.4, "left"), value=(-1, 4.3, "left")); p.w(t["2"], u["2"]); p.name("OUT_HOLD", 38, y)
+for r, x in (("C35", 45), ("R56", 52)): a, b = p.v(r, x, y); p.gnd(*b)
+def relay(u, k, cap, led, name, on, y):
+    """An inverter that pulls a light relay's lamp down."""
+    p.w(u["5"], (64, y - 7)); p.up("+3V3", 64, y - 7); a, b = p.v(cap, 69, y - 6); p.w((64, y - 6), a); p.gnd(*b); p.gnd(*u["3"]); p.nc(u["1"])
+    k = p.part(k, 96, y - 1, name=(-3, -3.8, ""), value=(1.2, -3.8, "")); a, b = p.h(led, 80, k["1"][1], words="above"); p.up("+3V3", 78, a[1], "left"); p.w((78, a[1]), a); p.w(b, k["1"]); p.name(name, 84, a[1]); p.w(u["4"], (74, y), (74, k["2"][1]), k["2"]); p.name(on, 86, k["2"][1])
+    p.line((96, y + 2.5), (96, y + 6)); p.say("the board's own side", 85, y + 5); p.say("the arm's side", 97, y + 5); return k
+k = relay(u, "K2", "C37", "R57", "CONTACT_LED", "CONTACT_ON", y)
+a, b = p.h("F6", 112, k["4"][1], words=("above" if k["4"][1] < k["3"][1] else "below")); p.w(k["4"], a); p.name("CONTACT_FED", 102, a[1]); p.w(b, (118, a[1])); p.name("CONTACT_1", 118, a[1]); p.w(k["3"], (118, k["3"][1])); p.name("CONTACT_2", 118, k["3"][1])
+p.say("The fuse saves the relay when a\nwire of this pair touches metal.", 128, 17)
+
+p.block("The clamp's trial", 5.5, 35, 159.5, 62, "One rising edge gives one pulse of some 50 ms, made by the capacitor. A pin that stays high or low does nothing more. The clamp takes one push from it, whatever the relay does after.")
+y = 50; p.out("TRIAL", 12, y, "left", "input"); a, b = p.h("C36", 25, y); p.w((12, y), a); a2, b2 = p.h("R59", 50, y); p.w(b, a2); p.name("TRIAL_EDGE", 30, y); a, c = p.v("R58", 42, y); p.gnd(*c); u = p.part("U21", 66, y, name=(-1, 3.4, "left"), value=(-1, 4.3, "left")); p.w(b2, u["2"]); p.name("TRIAL_READ", 54, y)
+k = relay(u, "K3", "C38", "R60", "TRIAL_LED", "TRIAL_ON", y); p.w(k["4"], (118, k["4"][1])); p.name("TRIAL_1", 118, k["4"][1]); p.w(k["3"], (118, k["3"][1])); p.name("TRIAL_2", 118, k["3"][1])
+
+p.block("Their plug", 5.5, 63, 58, 100, "12 pins, as nothing else on the arm's boards but the clamp has.")
+j = p.part("J11", 45, 82, name=(1.2, -.5, "left"), value=(1.2, .5, "left"))
+for n, net in (("1", "CONTACT_1"), ("2", "CONTACT_2"), ("11", "TRIAL_1"), ("12", "TRIAL_2")): p.w((36, j[n][1]), j[n]); p.name(net, 36, j[n][1], "left")
+p.nc(*[j[str(i)] for i in range(3, 11)]); p.gnd(*j["MP"], **AG); p.say("1, 2: the hot tool's contact\n11, 12: the clamp's trial, on the\n        same pins as at the clamp", 8, 92)
+
+p.block("Holes for a meter's tip", 59, 63, 159.5, 88, "")
+for i, (r, net) in enumerate((("TP7", "+5V"), ("TP8", "+3V3"), ("TP9", "GND"), ("TP10", "ARM_5V"), ("TP11", "ARM_GND"))):
+    x = 63 + 9 * i + (3 if i > 2 else 0) + (3 if i > 3 else 0); q = p.part(r, x, 72, name=(.8, -1.9, "left"), value=(.8, -1, "left"))["1"]; p.w(q, (x, 74)); (p.gnd(x, 74, **(AG if "ARM" in net else {})) if "GND" in net else p.w((x, 74), (x + 2, 74)) or p.up(net, x + 2, 74))
+for i, (r, net) in enumerate((f"TP{12 + 2 * n + m}", f"CAN_{c}_{w}") for n, c in enumerate("ABC") for m, w in enumerate("HL")):
+    x = 112 + 24 * (i % 2); y = 70 + 6 * (i // 2); q = p.part(r, x, y, name=(.8, -1.9, "left"), value=(.8, -1, "left"))["1"]; p.w(q, (x, y + 1), (x + 3, y + 1)); p.name(net, x + 3, y + 1)
+
+p.block("Names", 59, 89, 159.5, 100, "The names inside this page are carried to the first one, so that they are the same there and on the board.")
+p.w((64, 96), (70, 96), kind="bus"); p.out("{CAN}", 70, 96, shape="passive"); p.w((82, 96), (88, 96), kind="bus"); p.out("{OUTPUTS}", 88, 96, shape="passive"); p.up("ARM_5V", 108, 95); p.w((108, 95), (108, 96), (110, 96)); p.out("ARM_5V", 110, 96, shape="input"); p.w((128, 95), (130, 95)); p.gnd(128, 95, **AG); p.out("ARM_GND", 130, 95, shape="passive")
+
+pages = ((p1, "control.kicad_sch"), (p2, "can.kicad_sch"), (p3, "power.kicad_sch"), (p4, "outputs.kicad_sch"))
 for page, file in pages:
     odd = page.odd(); page.save(to / file); print(f"page {page.number}: {len(page.put_)} parts; hard to read: {len(odd)}"); print("".join(f"   {o}\n" for o in odd), end="")
 put = [r for page, _ in pages for r in page.put_]; print("not drawn:", sorted(set(old.parts) - set(put)) or "none", "| twice:", [r for r in put if put.count(r) > 1] or "none")

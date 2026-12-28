@@ -15,6 +15,7 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 | Lights, 4 pins, a smaller plug (JST SH) | 5 V, zero, clock, data | control |
 | Debug probe, two plugs | clock, zero, data: one plug for the first processor, one for the watch | control |
 | Power box, 7 pins | three signals of 24 V: the safety relay's two quick contacts, and "48 V is there". A fourth is free. With them the power side's zero | power |
+| The watch's outputs, 12 pins | 1 and 2: joined while the watch permits the hot tool's 24 V. They switch the coil of a small relay in the power box, 24 V and 0.1 A at most, with a diode across it; never a contactor's coil. 11 and 12: joined for a moment by the clamp's trial, on the same pins as at the [clamp](../clamp/README.md). 3 to 10 empty | power |
 | CAN A, B, C, 3 pins each | a pair each, to the arm. 120 Ω on this board for each | power |
 
 - **Every plug latches but the lights' and the debug probe's,** and none of the arm's does harm in another's socket, here or on another board (`python arm/cables.py plugs`). So the supply has 8 pins, as nothing else has: with 2 it would fit a camera trigger's socket and burn the part behind it.
@@ -28,11 +29,13 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 |---|---|
 | Any wire of the power side at 60 V against the control side, for good | nothing on the control side notices |
 | A CAN wire touches 48 V | that line is dead, the other two go on, nothing on this board is broken, **and it may stay so for good:** the firmware stops sending on such a line, see "What both programs have to keep". So no protection diode that opens below 60 V, and 120 Ω for 2 W: while a joint goes on sending they get 0.9 W at first and about 0.45 W lastingly (estimate) |
-| One wire of a CAN pair touches 48 V and the other the metal, in a crushed cable | the fuse beside that line's 120 Ω opens within 0.2 s, and the other two lines go on. Without it the resistor would burn, at 19 W. After such a repair, with the power off and all plugs in, 60 Ω between the two wires show that both ends of the line are there; 120 mean that a fuse has gone. The place for the tips: the legs behind that line's socket on this board, the left one and the middle one as seen with the plugs towards you |
+| One wire of a CAN pair touches 48 V and the other the metal, in a crushed cable | the fuse beside that line's 120 Ω opens within 0.2 s, and the other two lines go on. Without it the resistor would burn, at 19 W. After such a repair, with the power off and all plugs in, 60 Ω between the two wires show that both ends of the line are there; 120 mean that a fuse has gone. The place for the tips: the two holes H and L beside that line's name on this board |
+| A wire to the hot tool's contact touches zero or the metal | its fuse of 0.125 A opens, or that of the 24 V in the box; the tool stays cold. The board goes on |
+| One of the watch's output wires touches 48 V | nothing on this board is broken: its relays stand 400 V |
 | The power side's zero wire breaks | CAN may fail, the joints stop by themselves. Nothing is broken |
 | A signal wire from the power box breaks | reads as "stop" |
 | One touches 24 or 48 V | nothing is broken, but it reads as "go". So the two quick contacts have to say the same: if they differ, it is "stop" |
-| The firmware hangs, or the module restarts | all three transmit gates shut by themselves. The chip's own watchdog runs before a gate is opened. Each program's main loop feeds it, and a module that hangs starts anew after 0.1 s |
+| The firmware hangs, or the module restarts | all three transmit gates shut by themselves, and the hot tool's contact lets go. The chip's own watchdog runs before a gate is opened. Each program's main loop feeds it, and a module that hangs starts anew after 0.1 s |
 | The Jetson is off and this board on, or the other way round | neither feeds the other through a signal pin. The watch starts its USB only once the Jetson's serial line shows that it is on |
 | A common USB cable, with its 5 V | nothing is broken |
 | Its supply plugged in live | nothing is broken |
@@ -46,6 +49,8 @@ One a machine, on the base plate behind the arm. It speaks to the joints 500 tim
 - **Power side of the three:** one isolated, regulated converter from 5 to 5 V (VRB0505S-5WR3, 1 A). It wants 50 mA of load at least, more than three idle lines take, so two resistors take it. Both modules hear whether it gives its 5 V.
 - **Gates:** one OR gate with three inputs a line (SN74LVC1G332): the data, the first processor's "no", the watch's "no". Pull-ups say "no" until told otherwise, the watch's too, beside the gates.
 - **The watch's "yes"** is a pin that keeps changing, every 0.125 ms, by its main loop and never by a timer. Two capacitors, a double diode, a resistor and a Schmitt inverter turn it into "open". The two capacitors are C0G: others change too much with warmth. It opens within 1 ms and shuts 0.9 to 3.7 ms after the pin stops, at high or at low (`python Hardware/boards/control/watch.py`). One pause of 0.5 ms does no harm; every one that long would.
+- **The hot tool's contact hangs on the same circuit once more,** on a pin of its own, and closes a relay switched by light (KAQY214A). So a watch that hangs lets it go within 4 ms, and without power it is open.
+- **The clamp's trial:** each time the watch's pin goes up, a capacitor lights a second such relay for 22 to 66 ms. A pin that stays up or down does nothing. The clamp makes one push of it, however long it is.
 - **Once shut, it stays shut until a person resets.** The watch reads back how the gates stand and falls silent when they shut without its wish. No part does this: a latch could stick unseen.
 - **Signals:** optocouplers, each behind two resistors of 2.7 kΩ that stand 48 V for good and 60 for a moment. They take 4.3 mA, as the contacts of the safety relay want 4 at least to stay sure (its sheet). **Low at the pin means "go"**: the signal is there. No signal or a broken wire leaves it high, "stop". They are pulled up and not down because an RP2350 holds an input half-way up when only a resistor pulls it down (its published fault E9).
 - **The gap:** no copper on any layer between the two sides, as wide as the isolating parts themselves. Only those parts, and the three resistors and the test's two of the check below, stand across it. The board's own rules keep the two sides 4.5 mm apart everywhere, which is what the optocouplers' pads leave, and the board says so in print.
@@ -90,22 +95,24 @@ Checked against the chip's datasheet: GP0/1 can be UART0, GP26/27 SPI1. Any pin 
 | GP3 | reads how the gates stand |
 | GP9 to GP12 | the converter's 5 V, and the three signals from the power box: low is "go" |
 | GP15 | the Jetson is on: high, but for moments while it sends |
+| GP6 | the hot tool's contact: closed while this pin keeps changing |
+| GP7 | the clamp's trial: once for each time it goes up |
 | GP13, GP14, GP26 | are the sides apart: swing, the test's relay, read |
 
 It has no way to send on any line.
 
 ## First try, on the bench
 
-**The two modules already have their [program](../../../Firmware/README.md#which-program-goes-into-which-module),** put in while they were loose. No computer is needed here. The bench supply goes on the board's own supply cable, whose other end is still bare: the two red wires, pins 7 and 8 of its plug, on plus, the two black ones, pins 1 and 2, on zero. No other plug is in, no Jetson, nothing of the arm. The board lies on wood. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one. It names the pins of the two modules as well: once they are on, each has its pins in the same places.
+**The two modules already have their [program](../../../Firmware/README.md#which-program-goes-into-which-module),** put in while they were loose. No computer is needed here. The bench supply goes on the board's own supply cable, whose other end is still bare: the two red wires, pins 7 and 8 of its plug, on plus, the two black ones, pins 1 and 2, on zero. No other plug is in, no Jetson, nothing of the arm. The board lies on wood. The meter's tips go into the holes with a ring; their names are printed beside them: three holes for the computer's side, under the board's name, and two for the arm's, beside the words "arm's side". The picture shows them, and names the pins of the two modules: once they are on, each has its pins in the same places.
 
 ![Where the meter goes](first-try.png)
 
 | | Do | Has to show |
 |---|---|---|
-| 1 | No power, the modules not on yet. The beeper from plus to zero of the supply cable, and at 1, 2 and 3 | no beep that stays |
-| 2 | The same, on ohms: from zero of the supply cable to the black dot at 3 | 1 MΩ or more: the two sides are apart |
-| 3 | 12 V, limit 0.3 A | 0.03 to 0.07 A. At 1 and 2: 4.7 to 5.2 V. At 3: 4.7 to 5.3 V |
-| 4 | Off. The modules on. 12 V again, limit 0.3 A | under 0.2 A. On each module, from its pin GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V. The first module's light flashes **four times**, the watch's **five times**, each with a pause and without end. The other way round: off, they sit in each other's place |
+| 1 | No power, the modules not on yet. The beeper from plus to zero of the supply cable, from "0 V" to "5 V" and to "3.3 V", and on the arm's side from "0 V" to "5 V" | no beep that stays |
+| 2 | The same, on ohms: from one "0 V" to the other | 1 MΩ or more: the two sides are apart |
+| 3 | 12 V, limit 0.3 A | 0.03 to 0.07 A. "5 V" has 4.7 to 5.2 V. On the arm's side, from its own "0 V", "5 V" has 4.7 to 5.3 V |
+| 4 | Off. The modules on. 12 V again, limit 0.3 A | under 0.2 A. "3.3 V" has 3.2 to 3.4 V. On the watch, from its pin GND: 3V3 has the same. The first module's light flashes **four times**, the watch's **five times**, each with a pause and without end. The other way round: off, they sit in each other's place |
 | 5 | The same, black tip on GND of the module meant | first module, pin 9: under 0.5 V, the arm's side has its 5 V. Watch, pin 3: over 2.5 V, all three CAN lines are shut: the watch opens them only when the Jetson asks |
 | 6 | Off. The power box's main switch off and its mains lead out of the box: then the cable of its signals onto its terminals, and into the board's socket "power box". The box shut and on, then the board | first module, pins 10, 11 and 12: over 2.5 V before the box's reset, under 0.5 V after it, over 2.5 V again once the stop button is pressed. Low means "go" |
 
@@ -128,6 +135,9 @@ It has no way to send on any line.
   - Broken frames are can2040's `parse_error`, whole ones those sent and heard. Its `tx_attempt` does not serve: it also counts a frame that only let a more urgent one go first.
   - One exception: while the gates are tried at the start, for one second, it goes on sending whatever happens. The watch has to see that nothing comes through a shut gate.
   - Why: with a wire on 48 V it is the sending that heats. can2040 repeats a frame for ever. The CAN part would take up to 3.6 W and save itself only by switching off at 170 °C, again and again. With one try a second it takes 0.02 W on top of the 0.3 W that leak through it.
+- **The watch permits the hot tool's 24 V as it opens the gates:** GP6 changes every 0.125 ms by its main loop, never by a timer. It stops it with the gates, whatever shuts them.
+- **A relay that sticks shut shows only at the tool.** So before each start with a hot tool on, the watch holds GP6 still at high, then at low, and the tool has to say each time that its 24 V are gone. If it does not, it is not heated.
+- **Between two trials of the clamp GP7 rests down for 0.3 s.** The base's T board says whether the clamp answered.
 - **When the first processor has no 3.3 V,** the watch reads every signal as "go". The gates are shut then by themselves.
 
 ## Tried at every start
@@ -149,13 +159,13 @@ Before a joint is switched on, in this order. For steps 3 to 6 the first process
 
 ## Copper
 
-Four layers, all parts on top. The first inner layer is the two grounds, the second the supplies: 3.3 V, and on the arm's side its own 5 V. The 5 V go to the converter and the lights by wide tracks. The holes are not filled, so the board's rules allow none in or at a small pad, where it would drink the solder. Small means under 1.3 mm.
+Four layers, all parts on top. The first inner layer is the two grounds, the second the supplies: 3.3 V, and on the arm's side its own 5 V. The 5 V reach the converter on the inner layer too, and the lights by a wide track. The holes are not filled, so the board's rules allow none in or at a small pad, where it would drink the solder. Small means under 1.3 mm.
 
 By hand come only the two modules. The converter is on the maker's list like every other part, as on the forearm board. It goes in one way round only: seven pins in a row with a gap after the third, and the board has no hole where a turned one would need it. The modules stand on pin strips no wider than 2.54 mm, the strips' short ends down and the long ones cut off above: the ground runs through beneath them, a USB plug of any make clears the board, and the short row of pins lets each go in only one way round. **The first module stands 2.5 mm above the board, the watch 5.1,** on a second plastic strip: 13.5 mm in front of its USB stands the supply's socket, 4.3 mm high, and only so does a common straight plug pass over it, up to 12.4 mm wide, 6.5 thick and 35 long. For the second strip the pins are pulled out of a spare piece, and its plastic is slid over the long ends. These have to be 6 mm long: 2.5 are left above the module to solder. Its top is then 9.3 mm above the board, in a room of 30, and on the arm nothing stands above it.
 
 ## Room
 
-120 x 75 mm, holes Ø3.4 at 112 x 67. Parts to 30 on top, 6 underneath ([picture](../../../docs/pictures/board-budgets.svg)). In `arm/bought.toml` it is the "control board". On the front edge stand the plugs of the arm's side: the power box and CAN A, B, C. On the +y edge those of the computer's side: supply, the watch's USB, the Jetson's serial line, triggers, lights. The power box's cable comes along with the 48 V pair, so that no cable of one side crosses one of the other. The arm's 48 V pair passes 2.6 mm beside the -y edge: no copper of the control side within 5 mm of that edge, so that the power side has it.
+120 x 75 mm, holes Ø3.4 at 112 x 67. Parts to 30 on top, 6 underneath ([picture](../../../docs/pictures/board-budgets.svg)). In `arm/bought.toml` it is the "control board". On the -y edge, where the trunk passes, stand the plugs of the arm's side: the watch's outputs, the power box, CAN A, B, C. Every second one opens upwards, so that a hand can reach each latch; behind those two nothing on the board is higher than 4.3 mm. On the +y edge stand those of the computer's side: supply, the watch's USB, the Jetson's serial line, triggers, lights. So no cable of one side crosses one of the other, and the arm's 48 V pass beside the arm's side of the board.
 
 ## Done when
 

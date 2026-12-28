@@ -25,8 +25,7 @@ WIDE, HIGH, MARGIN = 2000, 1400, 190        # pixels: the picture as KiCad draws
 
 # what is measured: (part, pin of the red tip, of the black one, words, side of the board where the words stand). None where there is no such tip. "P3.1" is a pin of another part
 PLACES = {
-    "control": [("U2", "L1", "L2", "1  5 V for the first module", "above"), ("U3", "L1", "L2", "2  5 V for the watch", "above"),
-                ("C26", "1", "2", "3  5 V of the arm's side", "below")],
+    "control": [("TP7", "1", "TP9.1", "5 V, and beside it 3.3 V", "below"), ("TP8", "1", None, "", "below"), ("TP10", "1", "TP11.1", "5 V of the arm's side", "below")],
     "t-board": [("TP1", "1", None, "48 V", "above"), ("TP2", None, "1", "0 V", "above"), ("TP8", "1", None, "5 V, and beside it 3.3 V", "below"), ("TP9", "1", None, "", "below")],
     "gripper-board": [("U1", "L1", "L2", "1  5 V for the module", "below")],
     "forearm-board": [("TP1", "1", None, "48 V", "above"), ("TP8", "1", None, "5 V, and below it 3.3 V", "above"), ("TP9", "1", None, "", "above"), ("TP2", None, "1", "0 V", "above"), ("TP3", "1", None, "tool", "below")],

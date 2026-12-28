@@ -699,6 +699,26 @@
       },
       {
         "netclass": "Arm",
+        "pattern": "/CONTACT_1"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "/CONTACT_2"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "/CONTACT_FED"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "/TRIAL_1"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "/TRIAL_2"
+      },
+      {
+        "netclass": "Arm",
         "pattern": "Net-(R21-Pad2)"
       },
       {
@@ -728,6 +748,10 @@
       {
         "netclass": "Arm",
         "pattern": "unconnected-(J8-*"
+      },
+      {
+        "netclass": "Arm",
+        "pattern": "unconnected-(J11-*"
       },
       {
         "netclass": "Arm",
@@ -894,6 +918,22 @@
         "PUMP",
         "HOLD",
         "ARM_CS"
+      ],
+      "OUTPUTS": [
+        "OUT_IN",
+        "OUT_PUMP",
+        "OUT_HOLD",
+        "CONTACT_LED",
+        "CONTACT_ON",
+        "TRIAL_EDGE",
+        "TRIAL_READ",
+        "TRIAL_LED",
+        "TRIAL_ON",
+        "CONTACT_FED",
+        "CONTACT_1",
+        "CONTACT_2",
+        "TRIAL_1",
+        "TRIAL_2"
       ],
       "SUPPLY": [
         "SUPPLY_IN",
