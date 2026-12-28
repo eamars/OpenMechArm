@@ -1,6 +1,6 @@
 # Tools, their holders and the mast
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 67c93b845fc49f4f35fc27a2dbb3a03d -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model d615a517a4e2d0253db31398626db5bd -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 

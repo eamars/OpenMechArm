@@ -1,6 +1,6 @@
 # The cameras
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 6e0afdb12c2f58273a3197adfa5147d3 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model f4fee92c63992225aae582dc4ca3e4ad -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 

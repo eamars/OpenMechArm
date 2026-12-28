@@ -1,6 +1,6 @@
 # The shoulder and the upper arm
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 0f8a15a2b4f3eabbe656a202e71b805c -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 7554decd9914f0f161064981b920824f -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 

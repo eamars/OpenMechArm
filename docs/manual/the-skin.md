@@ -1,6 +1,6 @@
 # The skin
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 6a6afe4f6d88deffdf173359c09cdb78 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model e81d216a2b70a649b94151e341fe4e4f -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | Skin, base: front | 1 | Printed upside down, no support. Four inserts |
 | Skin, shoulder | 1 | Printed standing on its back wall, no support |
-| Skin, upper arm: body | 1 | Printed standing on its shoulder end, 204 mm high, with 3 to 4 cm² of support |
+| Skin, upper arm: body | 1 | Printed standing on its shoulder end, 204 mm high on narrow feet: with a wide brim, and support |
 | Skin, forearm: back | 1 | Printed lying on its large face, no support |
 | Skin, upper arm: band, shoulder end | 1 | Printed lying flat, no support |
 | Skin, upper arm: band, elbow end | 1 | Printed lying flat, no support |
@@ -22,13 +22,13 @@
 | Skin, wrist: seam of the first half | 1 | Printed standing on its outer end, no support |
 | Skin, wrist: cap of the first half | 1 | Printed standing on its outer end, no support |
 | Skin, wrist: shell of the second half | 1 | Printed standing on its top, no support |
-| Skin, forearm: frame, upper half | 1 | Printed lying on its outer side, with about 6 cm² of support. Five inserts |
-| Skin, forearm: frame, lower half | 1 | Printed lying on its outer side, with about 6 cm² of support. Five inserts |
+| Skin, forearm: frame, upper half | 1 | Printed lying on the thin strip that goes round the elbow, with a brim; the rail beside it on support. Five inserts |
+| Skin, forearm: frame, lower half | 1 | Printed lying on the thin strip that goes round the elbow, with a brim; the rail beside it on support. Five inserts |
 | Skin, forearm: rim, upper half | 1 | Printed standing on its ring, with a little support along its straight end. One insert |
 | Skin, forearm: rim, lower half | 1 | Printed standing on its ring, with a little support along its straight end. One insert |
 | Skin, forearm: front | 1 | Printed lying on its large face, no support |
 | Skin, base: back cover, large piece | 1 | Printed upside down, no support |
-| Skin, base: back cover, corner | 1 | Printed upside down, no support |
+| Skin, base: back cover, corner | 1 | Printed upside down with a brim, no support |
 
 ## Parts
 

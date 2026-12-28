@@ -45,6 +45,7 @@ from dims import BENCH_TOP, PROBE_SCREWS, PROBE_SHANK, SPRINGS, TOOL_MOTOR, TOOL
 from screws import HEAD_HIGH, HOLDERS
 
 sys.path[:0] = [str(solids.CAD / "bought"), str(solids.REPO / "arm"), str(solids.REPO / "tools")]
+import noted
 import placing
 import write_steps
 
@@ -1021,13 +1022,11 @@ def cable_chapter():
 
 
 def keep(new, to):
-    """The new picture in its place, but only if one sees a difference: Fusion never draws the same view twice to the last shade, and git would keep both."""
+    """The new picture in its place with 256 colours, a third of the weight; but only if one sees a difference: no view is drawn twice to the last shade, and git would keep both."""
     from PIL import Image
-    if to.is_file():
-        a, b = (np.asarray(Image.open(f).convert("RGB")).astype(int) for f in (new, to))
-        if a.shape == b.shape and (np.abs(a - b).max(axis=2) > 32).sum() < 30:     # two drawings of one view: no pixel by more than 15
-            return
-    to.write_bytes(new.read_bytes())
+    light = noted.light(new.read_bytes())
+    if not to.is_file() or Image.open(to).mode != "P" or not noted.looks_as(to.read_bytes(), light):
+        to.write_bytes(light)
 
 
 def table(head, rows):

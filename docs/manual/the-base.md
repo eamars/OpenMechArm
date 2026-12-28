@@ -1,6 +1,6 @@
 # The base
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model e4b65056437a1673010a2a31d4606a76 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model bacd14d0708e8b96485b0fe5e91acf8d -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 

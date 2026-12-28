@@ -22,8 +22,8 @@
 | USB serial adapter, its signals at 3.3 V and switchable to 5 V, with TX, RX and GND on pins | 1 |
 | USB isolator, full speed (12 Mbit/s), that feeds 5 V and 200 mA or more to what hangs behind it | 1 |
 | Processor module Waveshare RP2350-Zero, without pins | 7 |
-| Pin strip 2.54 mm, one row, 40 pins, plastic 2.5 mm high | 2 |
-| Foam pad 2 mm, self-adhesive, about 10 x 12 mm | 1 |
+| Pin strip 2.54 mm, one row, 40 pins, plastic 2.5 mm high, long ends 6 mm or more | 2 |
+| Foam pad 5 mm, self-adhesive, about 10 x 12 mm | 1 |
 | Cable tie, 2.5 mm wide, at most 1.1 mm thick, 100 mm long | 2 |
 
 ## Tools
@@ -138,7 +138,7 @@ With our own boards, before any of them goes onto the arm: the seven processor m
 
 ### Step 6
 
-With our own boards, the control board. All its parts come fitted but the two processor modules. First the first three rows of the table below, on its [supply cable](cables.md#control-boards-supply), of which only the end with the plug is made so far. When all three are right, the modules. Three short straight wires onto the debug pads under each, at its USB end. The pin strips, 9, 9 and 5 pins for each module, into the board with their short ends down; the module onto the long ends, lowered so that its three wires find their holes. Soldered from below, the long ends cut off above. The foam pad under the place of the watching module's USB plug. The red wire in that plug's cable is cut, as the board feeds this module itself: between the 5 V of its two plugs the meter must find nothing. Then the last three rows. For the sixth the cable of the power box's signals goes onto the box's terminals, for this once by itself: the main switch off and the mains lead out of the box first, as in step 1, and again when it comes off.
+With our own boards, the control board. All its parts come fitted but the two processor modules. First the first three rows of the table below, on its [supply cable](cables.md#control-boards-supply), of which only the end with the plug is made so far. When all three are right, the modules. Three short straight wires onto the debug pads under each, at its USB end, those of the watching module 2.5 mm longer. The pin strips, 9, 9 and 5 pins for each module, into the board with their short ends down. The watching module gets a second layer: from a spare piece of the same strip the pins are pulled out with pliers, 9, 9 and 5, and the bare plastic is slid down over its long ends before the module goes on. So it stands 2.5 mm higher than the other, and its USB plug passes over the supply's socket. Each module onto the long ends, lowered so that its three wires find their holes. Soldered from below, the long ends cut off above. The foam pad under the place of the watching module's USB plug. The red wire in that plug's cable is cut, as the board feeds this module itself: between the 5 V of its two plugs the meter must find nothing. Then the last three rows. For the sixth the cable of the power box's signals goes onto the box's terminals, for this once by itself: the main switch off and the mains lead out of the box first, as in step 1, and again when it comes off.
 
 #### First try, on the bench
 

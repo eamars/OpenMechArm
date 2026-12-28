@@ -1,6 +1,6 @@
 # The elbow and the forearm
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 46a1a00a3fc416e4ce24bf9c8457d9f4 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 23266edcb7412687552574a3813e7d47 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 

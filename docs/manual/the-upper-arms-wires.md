@@ -1,6 +1,6 @@
 # The upper arm's wires
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model ebb7d7a9d1400b11da834ce41be621bd -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 593062242e717510236955253ab1711b -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 

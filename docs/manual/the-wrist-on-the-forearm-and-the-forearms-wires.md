@@ -1,6 +1,6 @@
 # The wrist on the forearm, and the forearm's wires
 
-<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model 76e1323695aece5c1e4991ad52068cb9 -->
+<!-- written by CAD/manual.py from [arm/order.toml](../../arm/order.toml): change it there. Its pictures are of the model b5e38d9bfab19ce9fffba896feb46e72 -->
 
 [All pages](README.md) · [Rules](rules.md) · [Cables](cables.md)
 
