@@ -36,19 +36,20 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 | 1 | rough out | end mill 20 | 4.7 |
 |  | rough out | end mill 10 | 0.2 |
 |  | finish the floors | end mill 10 | 2.8 |
-|  | centre 33 holes | centre drill 6 | 0.6 |
+|  | centre 31 holes | centre drill 6 | 0.6 |
 |  | sink 17 holes | drill 6.5 | 0.6 |
-|  | drill 15 holes | drill 2.5 | 0.6 |
+|  | drill 13 holes | drill 2.5 | 0.6 |
 |  | drill 16 holes | drill 3.4 | 0.3 |
 |  | drill 1 hole | drill 10 | 0.1 |
 |  | floor of 17 holes | end mill 4 | 1.2 |
 |  | bore 1 hole | end mill 6 | 0.5 |
-|  | tap 15 holes | tap M3 | 0.1 |
+|  | tap 13 holes | tap M3 | 0.1 |
 |  | finish the walls | end mill 10 | 3.3 |
 |  | bevel | bevel cutter 8 | 0.1 |
 | 2 | mill flat | end mill 20 | 3.9 |
 |  | centre 4 holes | centre drill 6 | 0.1 |
 |  | drill 4 holes | drill 2.5 | 0.2 |
+|  | floor of 1 hole | end mill 4 | 0.1 |
 |  | tap 4 holes | tap M3 | 0.1 |
 |  | slot | end mill 3 | 0.9 |
 | 3 | centre 6 holes | centre drill 6 | 0.1 |
@@ -63,4 +64,4 @@ The seat on the elbow joint (2): parallel to the bar's milled inner face, square
 
 The zero pin's slot (2) points at the middle of the Ø11 bore (1), so that bore is found again after turning over. The fork's free ends are not pressed together: a normal vice force bends them by 0.05 mm or more (2). No marks on the finished seat: it stands against an angle plate while the end is drilled (3).
 
-<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 27 December 2026.</sub>
+<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 29 December 2026.</sub>

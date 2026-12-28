@@ -14,7 +14,7 @@ A recommendation, tried in a simulated cut. How it is cut is the shop's choice. 
 | Pieces | 1 |
 | Material | 6061-T651, as machined |
 | Block | 98 x 98 x 8 mm, 0.21 kg |
-| Finished | 80 x 79.5 x 8 mm, 53 g |
+| Finished | 80 x 79.5 x 8 mm, 52 g |
 | Process | 3-axis mill, one clamping, the part held in two ways one after the other. The arrows show where the tool comes from |
 | Cutting | about 21 minutes, tool changes counted, clamping not |
 | Tools | end mills 10, 6, 4; drills 5, 3.4, 3.3, 2.5; taps M6, M4, M3; centre drill 8, 6 |
@@ -39,12 +39,12 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 |  | rough out | end mill 4 | 1.4 |
 |  | finish the floors | end mill 10 | 0.4 |
 |  | finish the floors | end mill 4 | 0.2 |
-|  | centre 12 holes | centre drill 6 | 0.2 |
-|  | drill 1 hole | drill 2.5 | 0.1 |
+|  | centre 16 holes | centre drill 6 | 0.3 |
+|  | drill 5 holes | drill 2.5 | 0.2 |
 |  | drill 3 holes | drill 3.3 | 0.1 |
 |  | drill 4 holes | drill 3.4 | 0.1 |
 |  | drill 4 holes | drill 5 | 0.1 |
-|  | tap 1 hole | tap M3 | 0.1 |
+|  | tap 5 holes | tap M3 | 0.1 |
 |  | tap 3 holes | tap M4 | 0.1 |
 |  | tap 4 holes | tap M6 | 0.1 |
 |  | centre 3 holes | centre drill 6 | 0.1 |
@@ -55,7 +55,7 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 |  | finish the walls | end mill 4 | 0.2 |
 | 1b | rough out | end mill 10 | 3.4 |
 |  | rough out | end mill 6 | 1.9 |
-|  | rough out | end mill 4 | 3.7 |
+|  | rough out | end mill 4 | 4.0 |
 |  | finish the floors | end mill 4 | 1.4 |
 |  | finish the walls | end mill 6 | 0.6 |
 |  | finish the walls | end mill 4 | 1.3 |
@@ -68,4 +68,4 @@ The outline, once the plate is held by its own three M4 threads instead of the s
 
 Seats, threads and outline come from one clamping. It is never turned over, so the edges of its front are broken by hand.
 
-<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 28 December 2026.</sub>
+<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 29 December 2026.</sub>

@@ -17,7 +17,7 @@ A recommendation. How it is cut is the shop's choice. Tolerances: on [the drawin
 | Material | 6061 |
 | Cut from | round bar Ø20: the outside may stay as the bar is supplied |
 | Weighs | 0.12 kg |
-| Threads | 2 x M8, drilled 6.8, 25 deep |
+| Threads | 2 x M8, drilled 6.8, 27 deep |
 | Flats | 2, 17 across, 15 long, beginning 4 from one end |
 
 ## The clampings
@@ -34,4 +34,4 @@ Nothing. Both ends flat, and square to the axis.
 
 The two under one holder should come out alike, so all are cut to length against the same stop. The two flats are for a spanner only: ±0.2.
 
-<sub>Written by script from the drawn part. The part as drawn on 26 December 2026.</sub>
+<sub>Written by script from the drawn part. The part as drawn on 29 December 2026.</sub>

@@ -17,7 +17,7 @@ A recommendation. How it is cut is the shop's choice. Tolerances: on [the drawin
 | Material | 6061 |
 | Cut from | round bar Ø35 |
 | Weighs | 0.23 kg |
-| Threads | 2 x M8, drilled 6.8, 25 deep |
+| Threads | 2 x M8, drilled 6.8, 27 deep |
 | Flats | 2, 22 across, 18 long, from one end |
 
 ## The clampings
@@ -34,4 +34,4 @@ The length: all four within 0.05 mm of each other. So the end with the flats is 
 
 The four stay together as a set. The two flats stand in a groove 22.4 wide, with the thread in the middle between them: no burr along them. The round outside touches nothing, so it needs no particular size or finish.
 
-<sub>Written by script from the drawn part. The part as drawn on 26 December 2026.</sub>
+<sub>Written by script from the drawn part. The part as drawn on 29 December 2026.</sub>

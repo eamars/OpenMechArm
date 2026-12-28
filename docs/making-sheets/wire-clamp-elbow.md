@@ -15,10 +15,10 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 | Place | upper arm's outer face, two M3 x 10 |
 | Pieces | 1 |
 | Material | ABS |
-| Size | 63.6 x 52.9 x 40 mm |
-| Height | 40 mm, 200 layers of 0.2 mm |
+| Size | 63.6 x 52.9 x 39.4 mm |
+| Height | 39.4 mm, 197 layers of 0.2 mm |
 | On the bed | 8.3 cm² |
-| Weighs | about 11 g, without support |
+| Weighs | about 10 g, without support |
 | Profile | 4 walls, 5 layers above and below, 40 % grid |
 
 ## How it lies, and what needs support
@@ -33,8 +33,8 @@ The printer bridges 25 mm² in 3 places, at most 3 mm from side to side.
 
 Prints. Look at these on purpose:
 
-- Flat levels off the 0.2 mm layer grid (mm from bed): 26.5. The slicer moves each by up to 0.10 mm.
+- Flat levels off the 0.2 mm layer grid (mm from bed): 25.9. The slicer moves each by up to 0.10 mm.
 - 8 sharp outside vertical edges. Fillet them (r0.8-1 small parts, more on large flat parts).
 - Bottom outer edge not fully chamfered (12 sharp, 1 filleted). 45 deg chamfer, 0.3-0.4 mm; a bottom fillet is an overhang.
 
-<sub>Written by script from the drawn part. The part as drawn on 27 December 2026.</sub>
+<sub>Written by script from the drawn part. The part as drawn on 29 December 2026.</sub>

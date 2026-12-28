@@ -9,11 +9,11 @@ The pages are written by [`CAD/sheet.py`](../../CAD/sheet.py) from the drawn par
 |  | Part | Where it goes | Block | Clampings | Cutting |
 | --- | --- | --- | --- | --- | --- |
 | <img src="forearm-part.png" alt="part" width="140"> | [Forearm](forearm.md) | on J3 | 219 x 98 x 35 mm | 3 | 23 min |
-| <img src="upper-arm-part.png" alt="part" width="140"> | [Upper arm](upper-arm.md) | on J2, holds J3; the shoulder's two hard stops meet its keys | 409.5 x 102 x 45 mm | 2 | 44 min |
-| <img src="forearm-end-wall-part.png" alt="part" width="140"> | [Forearm end wall](forearm-end-wall.md) | holds J4 | 98 x 95 x 25 mm | 2 | 10 min |
+| <img src="upper-arm-part.png" alt="part" width="140"> | [Upper arm](upper-arm.md) | on J2, holds J3; the shoulder's two hard stops meet its keys | 409.5 x 102 x 45 mm | 2 | 45 min |
+| <img src="forearm-end-wall-part.png" alt="part" width="140"> | [Forearm end wall](forearm-end-wall.md) | holds J4 | 98 x 95 x 25 mm | 2 | 11 min |
 | <img src="base-plate-part.png" alt="part" width="140"> | [Base plate](base-plate.md) | on the bench | 310 x 310 x 12 mm | 1 | 12 min |
-| <img src="base-top-part.png" alt="part" width="140"> | [Base top](base-top.md) | holds J1 | 130 x 130 x 15 mm | 1 | 15 min |
-| <img src="shoulder-bracket-part.png" alt="part" width="140"> | [Shoulder bracket](shoulder-bracket.md) | on J1, holds J2 | 127 x 126 x 85 mm | 3 | 56 min |
+| <img src="base-top-part.png" alt="part" width="140"> | [Base top](base-top.md) | holds J1 | 130 x 130 x 15 mm | 1 | 16 min |
+| <img src="shoulder-bracket-part.png" alt="part" width="140"> | [Shoulder bracket](shoulder-bracket.md) | on J1, holds J2 | 127 x 126 x 85 mm | 3 | 57 min |
 | <img src="camera-yoke-part.png" alt="part" width="140"> | [Camera yoke](camera-yoke.md) | on the shoulder bracket, three M3; carries two cameras on two posts | 420 x 97.5 x 16 mm | 1 | 20 min |
 | <img src="switch-bridge-part.png" alt="part" width="140"> | [Switch bridge](switch-bridge.md) | in the tool flange, under one M3 x 10; the switch hangs under it by two M2 x 6 | 85 x 35 x 1.5 mm | 1 | 6 min |
 | <img src="wrist-bracket-1-part.png" alt="part" width="140"> | [Wrist bracket 1](wrist-bracket-1.md) | on J4, holds J5 | 108 x 100 x 81 mm | 3 | 34 min |
@@ -23,7 +23,7 @@ The pages are written by [`CAD/sheet.py`](../../CAD/sheet.py) from the drawn par
 | <img src="lock-ring-part.png" alt="part" width="140"> | [Lock ring](lock-ring.md) | behind the tool flange's wall | 120 x 94 x 3 mm | 1 | 86 min |
 | <img src="tool-flange-part.png" alt="part" width="140"> | [Tool flange](tool-flange.md) | on J6 | 105 x 99 x 20 mm | 2 | 69 min |
 | <img src="tool-plate-part.png" alt="part" width="140"> | [Tool plate](tool-plate.md) | one on every tool | 98 x 98 x 8 mm | 1 | 21 min |
-| <img src="probe-foot-part.png" alt="part" width="140"> | [Probe foot](probe-foot.md) | on the touch probe's tool plate | 74 x 74 x 20 mm | 3 | 4 min |
+| <img src="probe-foot-part.png" alt="part" width="140"> | [Probe foot](probe-foot.md) | on the touch probe's tool plate | 74 x 56 x 20 mm | 2 | 4 min |
 
 ## Turned and sawn
 
@@ -40,21 +40,26 @@ The pages are written by [`CAD/sheet.py`](../../CAD/sheet.py) from the drawn par
 
 |  | Part | Where it goes | Height | Support | The checker |
 | --- | --- | --- | --- | --- | --- |
-| <img src="wire-clamp-base-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp base](wire-clamp-base.md) | in the base plate's cable hole, two M3 x 10 | 21 mm | 335 mm² | passes, with notes |
-| <img src="wire-saddle-shoulder-on-the-bed.png" alt="on the bed" width="140"> | [Wire saddle shoulder](wire-saddle-shoulder.md) | in the slot of the shoulder bracket's foot | 8.6 mm | none | passes, with notes |
-| <img src="wire-strap-shoulder-on-the-bed.png" alt="on the bed" width="140"> | [Wire strap shoulder](wire-strap-shoulder.md) | shoulder bracket's foot, two M3 x 10 | 6.8 mm | none | passes, with notes |
-| <img src="wire-clamp-elbow-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp elbow](wire-clamp-elbow.md) | upper arm's outer face, two M3 x 10 | 40 mm | none | passes, with notes |
+| <img src="wire-clamp-base-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp base](wire-clamp-base.md) | in the base plate's cable hole and out to the open side, two M3 x 10 | 21 mm | 1330 mm² | passes, with notes |
+| <img src="wire-saddle-shoulder-on-the-bed.png" alt="on the bed" width="140"> | [Wire saddle shoulder](wire-saddle-shoulder.md) | in the slot of the shoulder bracket's foot, two M3 x 10 | 15.6 mm | none | passes, with notes |
+| <img src="wire-clamp-shoulder-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp shoulder](wire-clamp-shoulder.md) | in the trough of the bracket's foot, beside the shoulder joint, two M3 x 10 | 35.6 mm | 23 mm² | passes, with notes |
+| <img src="wire-clamp-elbow-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp elbow](wire-clamp-elbow.md) | upper arm's outer face, two M3 x 10 | 39.4 mm | none | passes, with notes |
 | <img src="wire-clamp-upper-arm-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp upper arm](wire-clamp-upper-arm.md) | upper arm, two M3 x 10 | 11.6 mm | none | passes, with notes |
-| <img src="wire-clamp-forearm-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp forearm](wire-clamp-forearm.md) | forearm, two M3 x 10 | 28 mm | 120 mm² | passes, with notes |
+| <img src="wire-clamp-forearm-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp forearm](wire-clamp-forearm.md) | forearm, two M3 x 10 | 19.9 mm | none | passes, with notes |
+| <img src="wire-clamp-behind-J4-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp behind J4](wire-clamp-behind-J4.md) | forearm end wall, from behind, two M3 x 10 | 46.1 mm | 88 mm² | passes, with notes |
 | <img src="wire-clamp-wrist-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp wrist](wire-clamp-wrist.md) | wrist bracket 1, two M3 x 10 | 44 mm | none | passes, with notes |
 | <img src="wire-cradle-wrist-on-the-bed.png" alt="on the bed" width="140"> | [Wire cradle wrist](wire-cradle-wrist.md) | wrist bracket 2, two M3 x 10 | 38 mm | 18 mm² | passes, with notes |
 | <img src="wire-strap-wrist-on-the-bed.png" alt="on the bed" width="140"> | [Wire strap wrist](wire-strap-wrist.md) | wrist bracket 1, two M3 x 10 | 3 mm | none | passes, with notes |
 | <img src="wire-clamp-bench-trunk-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp bench trunk](wire-clamp-bench-trunk.md) | base plate, beside the control board, two M3 x 10 | 7.2 mm | none | passes, with notes |
 | <img src="wire-clamp-bench-cables-on-the-bed.png" alt="on the bed" width="140"> | [Wire clamp bench cables](wire-clamp-bench-cables.md) | base plate, beside the control board's plugs, two M3 x 10 | 7.2 mm | none | passes, with notes |
-| <img src="T-board-carrier-shoulder-on-the-bed.png" alt="on the bed" width="140"> | [T board carrier shoulder](T-board-carrier-shoulder.md) | rear edge of the shoulder bracket's foot, three M3 x 10 | 54.4 mm | none | passes, with notes |
+| <img src="T-board-carrier-shoulder-on-the-bed.png" alt="on the bed" width="140"> | [T board carrier shoulder](T-board-carrier-shoulder.md) | rear edge of the shoulder bracket's foot, two M3 x 10 | 14.2 mm | 2090 mm² | fails |
 | <img src="T-board-carrier-elbow-on-the-bed.png" alt="on the bed" width="140"> | [T board carrier elbow](T-board-carrier-elbow.md) | upper arm's outer face, over the wires, four M3 x 10 | 25.6 mm | none | passes, with notes |
-| <img src="board-spacer-4-on-the-bed.png" alt="on the bed" width="140"> | [Board spacer 4](board-spacer-4.md) | under the T board at the base; two more under the hotend's board, once that tool is built | 4 mm | none | passes |
+| <img src="board-tray-base-on-the-bed.png" alt="on the bed" width="140"> | [Board tray base](board-tray-base.md) | base plate, open side, three M3 x 10 in threads of the pattern | 9 mm | none | passes, with notes |
+| <img src="board-spacer-8-on-the-bed.png" alt="on the bed" width="140"> | [Board spacer 8](board-spacer-8.md) | under the forearm board | 8 mm | none | passes |
 | <img src="board-spacer-10-on-the-bed.png" alt="on the bed" width="140"> | [Board spacer 10](board-spacer-10.md) | under the control board | 10 mm | none | passes |
+| <img src="mark-plug-J1-on-the-bed.png" alt="on the bed" width="140"> | [Mark plug J1](mark-plug-J1.md) | in the base's top plate, from below, one M3 x 10 | 17.1 mm | 62 mm² | passes, with notes |
+| <img src="mark-plug-J2-on-the-bed.png" alt="on the bed" width="140"> | [Mark plug J2](mark-plug-J2.md) | in the shoulder bracket, from behind, one M3 x 10 | 19.1 mm | 66 mm² | passes, with notes |
+| <img src="mark-plug-J3-on-the-bed.png" alt="on the bed" width="140"> | [Mark plug J3](mark-plug-J3.md) | in the upper arm, from outside, one M3 x 10 | 34.1 mm | 61 mm² | passes, with notes |
 | <img src="camera-bracket-on-the-bed.png" alt="on the bed" width="140"> | [Camera bracket](camera-bracket.md) | on the tool flange's ear, two M3 x 10 | 47.7 mm | none | passes, with notes |
 | <img src="camera-post-open-side-on-the-bed.png" alt="on the bed" width="140"> | [Camera post open side](camera-post-open-side.md) | base plate's side edge, two M3 x 10 | 90.8 mm | none | passes |
 | <img src="camera-post-upper-arm-side-on-the-bed.png" alt="on the bed" width="140"> | [Camera post upper arm side](camera-post-upper-arm-side.md) | base plate's side edge, two M3 x 10 | 90.8 mm | none | passes |
@@ -96,7 +101,3 @@ Still being worked on, so a piece may change: each page is of the piece as drawn
 | <img src="skin-base-front-on-the-bed.png" alt="on the bed" width="140"> | [Skin, base: front](skin-base-front.md) | on the base plate, four M3 x 10; carries four light pieces | 116.4 mm | none | passes, with notes |
 | <img src="skin-base-back-on-the-bed.png" alt="on the bed" width="140"> | [Skin, base: back cover, large piece](skin-base-back.md) | behind the base, two M3 x 10 into the front piece; its lip holds the corner's edge | 74.4 mm | none | passes, with notes |
 | <img src="skin-base-corner-on-the-bed.png" alt="on the bed" width="140"> | [Skin, base: back cover, corner](skin-base-corner.md) | behind the base, beside the touch probe's holder, two M3 x 10 into the front piece | 74.4 mm | none | passes, with notes |
-
-## Without a page so far
-
-- **Clip for two lever terminals:** only an outline so far.

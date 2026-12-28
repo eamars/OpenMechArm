@@ -14,8 +14,8 @@ A recommendation, tried in a simulated cut. How it is cut is the shop's choice. 
 | Block | 98 x 95 x 25 mm, 0.63 kg |
 | Finished | 92 x 88.5 x 20 mm, 0.13 kg |
 | Process | 3-axis mill, two clampings. The arrows show where the tool comes from |
-| Cutting | about 10 minutes, tool changes counted, clamping not |
-| Tools | end mills 20, 10; drills 3.8, 3.4; reamer 4; centre drill 6 |
+| Cutting | about 11 minutes, tool changes counted, clamping not |
+| Tools | end mills 20, 10; drills 3.8, 3.4, 2.5; reamer 4; taps M3; centre drill 6 |
 | As supplied | no face: all are cut |
 | Why two | J4's seat, the tongue and all holes from behind. The front, second: what the vice held is cut off flat. |
 
@@ -37,10 +37,12 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 |  | rough out | end mill 20 | 2.6 |
 |  | rough out | end mill 10 | 0.1 |
 |  | finish the floors | end mill 10 | 1.6 |
-|  | centre 15 holes | centre drill 6 | 0.3 |
+|  | centre 17 holes | centre drill 6 | 0.3 |
+|  | drill 2 holes | drill 2.5 | 0.1 |
 |  | drill 14 holes | drill 3.4 | 0.5 |
 |  | drill 1 hole | drill 3.8 | 0.1 |
 |  | ream 1 hole | reamer 4 | 0.1 |
+|  | tap 2 holes | tap M3 | 0.1 |
 |  | finish the walls | end mill 10 | 1.3 |
 | 2 | mill flat | end mill 20 | 2.0 |
 
@@ -52,4 +54,4 @@ Nothing. The front (2) only sets the thickness.
 
 J4's seat, the tongue and all holes come from one clamping (1), which is what keeps them true to each other. They are not split over two.
 
-<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 25 December 2026.</sub>
+<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 29 December 2026.</sub>

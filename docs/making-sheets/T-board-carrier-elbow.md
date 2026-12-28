@@ -15,9 +15,9 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 | Place | upper arm's outer face, over the wires, four M3 x 10 |
 | Pieces | 1 |
 | Material | ABS |
-| Size | 47 x 31 x 25.6 mm |
+| Size | 49 x 31 x 25.6 mm |
 | Height | 25.6 mm, 128 layers of 0.2 mm |
-| On the bed | 8.2 cm² |
+| On the bed | 8.8 cm² |
 | Weighs | about 9 g, without support |
 | Profile | 4 walls, 5 layers above and below, 40 % grid |
 
@@ -35,4 +35,4 @@ Prints. Look at these on purpose:
 
 - Bottom outer edge not fully chamfered (4 sharp, 0 filleted). 45 deg chamfer, 0.3-0.4 mm; a bottom fillet is an overhang.
 
-<sub>Written by script from the drawn part. The part as drawn on 25 December 2026.</sub>
+<sub>Written by script from the drawn part. The part as drawn on 29 December 2026.</sub>

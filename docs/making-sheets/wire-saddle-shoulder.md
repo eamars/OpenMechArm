@@ -12,28 +12,28 @@ Orange is held at one end and gets support from the bed, yellow is held on both 
 
 | | |
 | --- | --- |
-| Place | in the slot of the shoulder bracket's foot |
+| Place | in the slot of the shoulder bracket's foot, two M3 x 10 |
 | Pieces | 1 |
 | Material | ABS |
-| Size | 19.4 x 15.6 x 8.6 mm |
-| Height | 8.6 mm, 43 layers of 0.2 mm |
-| On the bed | 2.1 cm² |
-| Weighs | about 1 g, without support |
+| Size | 34.8 x 15.6 x 12.4 mm |
+| Height | 15.6 mm, 78 layers of 0.2 mm |
+| On the bed | 2.7 cm² |
+| Weighs | about 3 g, without support |
 | Profile | 4 walls, 5 layers above and below, 40 % grid |
 
 ## How it lies, and what needs support
 
-Printed as it lies, no support. The bare wires bend over its nose and are tied down on it, twice.
+Printed standing on the end where its groove is highest, no support. The bare wires bend over its nose. It only guides them: they are tied behind the turn that follows.
 
 Measured: nothing larger than 5 mm² hangs over the bed, so it needs no support.
 
-The printer bridges 55 mm² in 2 places, at most 3 mm from side to side.
+The printer bridges 20 mm² in 2 places, at most 3 mm from side to side.
 
 ## What the checker says
 
 Prints. Look at these on purpose:
 
-- 11 sharp outside vertical edges. Fillet them (r0.8-1 small parts, more on large flat parts).
-- Bottom outer edge not fully chamfered (14 sharp, 0 filleted). 45 deg chamfer, 0.3-0.4 mm; a bottom fillet is an overhang.
+- 4 sharp outside vertical edges. Fillet them (r0.8-1 small parts, more on large flat parts).
+- Bottom outer edge not fully chamfered (18 sharp, 0 filleted). 45 deg chamfer, 0.3-0.4 mm; a bottom fillet is an overhang.
 
-<sub>Written by script from the drawn part. The part as drawn on 26 December 2026.</sub>
+<sub>Written by script from the drawn part. The part as drawn on 29 December 2026.</sub>

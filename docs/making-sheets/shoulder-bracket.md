@@ -12,10 +12,10 @@ A recommendation, tried in a simulated cut. How it is cut is the shop's choice. 
 | Pieces | 1 |
 | Material | 6061-T651, as machined |
 | Block | 127 x 126 x 85 mm, 3.67 kg |
-| Finished | 120.7 x 120 x 78.5 mm, 0.41 kg |
+| Finished | 120.7 x 120 x 78.5 mm, 0.40 kg |
 | Process | 3-axis mill, three clampings. The arrows show where the tool comes from |
-| Cutting | about 56 minutes, tool changes counted, clamping not |
-| Tools | end mills 20, 10, 6, 4, 3; drills 9, 6.8, 3.8, 3.4, 2.5; reamer 4; taps M8, M3; centre drill 6; bevel cutter 8 |
+| Cutting | about 57 minutes, tool changes counted, clamping not |
+| Tools | end mills 20, 10, 6, 4, 3; drills 9, 6.8, 6.5, 3.8, 3.4, 2.5; reamer 4; taps M8, M3; centre drill 6; bevel cutter 8 |
 | As supplied | no face: all are cut |
 | Why three | Behind: the shoulder joint's seat, the foot and its walls. Below: the rim that centres it on the base joint, the stop's lug, the wires' slot and the foot's screws. The front: two screw holes that would lie 78 mm down from behind, and with them the other holes, the heads' recesses, bore and outline with short tools. |
 
@@ -34,7 +34,7 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 | Clamping | What | Tool | Minutes |
 | --- | --- | --- | --- |
 | 1 | mill flat | end mill 20 | 1.5 |
-|  | rough out | end mill 20 | 7.2 |
+|  | rough out | end mill 20 | 7.3 |
 |  | finish the floors | end mill 10 | 1.2 |
 |  | centre 4 holes | centre drill 6 | 0.1 |
 |  | sink 1 hole | drill 3.4 | 0.1 |
@@ -51,10 +51,12 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 |  | bevel | bevel cutter 8 | 0.1 |
 | 2 | rough out | end mill 20 | 12.6 |
 |  | finish the floors | end mill 20 | 1.2 |
-|  | centre 9 holes | centre drill 6 | 0.2 |
+|  | centre 12 holes | centre drill 6 | 0.2 |
 |  | sink 2 holes | flat drill 9 | 0.1 |
-|  | drill 9 holes | drill 2.5 | 0.4 |
-|  | tap 9 holes | tap M3 | 0.1 |
+|  | drill 11 holes | drill 2.5 | 0.4 |
+|  | drill 1 hole | drill 6.5 | 0.1 |
+|  | floor of 1 hole | flat drill 6.5 | 0.1 |
+|  | tap 11 holes | tap M3 | 0.1 |
 |  | finish the walls | end mill 20 | 3.8 |
 | 3 | rough out | end mill 20 | 2.4 |
 |  | rough out | end mill 6 | 3.7 |
@@ -62,6 +64,7 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 |  | centre 16 holes | centre drill 6 | 0.3 |
 |  | drill 2 holes | drill 2.5 | 0.1 |
 |  | drill 14 holes | drill 3.4 | 0.3 |
+|  | floor of 1 hole | end mill 4 | 0.1 |
 |  | tap 2 holes | tap M3 | 0.1 |
 |  | slot | end mill 10 | 1.0 |
 |  | slot | end mill 3 | 1.4 |
@@ -75,6 +78,6 @@ The shoulder joint's pocket (2) and the seat on the base joint (3): square to ea
 
 ## What else the shop should know
 
-The two M8 threads for the stops are cut from the front (1), the pocket they are measured from is cut from behind (2): so the pocket's middle is found from the front's own bore or threads, not from the vice. "Drill point allowed" in the two 9 mm holes behind them. The foot stands on blocks that keep clear of its inner radius (3). The two M3 for the wires' strap are cut from below (3) and are full up to the foot's upper face, where their screws go in: so the tap runs right through.
+The two M8 threads for the stops are cut from the front (1), the pocket they are measured from is cut from behind (2): so the pocket's middle is found from the front's own bore or threads, not from the vice. "Drill point allowed" in the two 9 mm holes behind them. At the magnet's hole in the stop only the burr is taken off, as 0.9 mm of metal is left on both sides (3). The foot stands on blocks that keep clear of its inner radius (3). The two M3 for the wires' saddle are cut from below (3) and are full up to the foot's upper face, where their screws go in: so the tap runs right through.
 
-<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 27 December 2026.</sub>
+<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 29 December 2026.</sub>

@@ -34,13 +34,13 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 
 | Clamping | What | Tool | Minutes |
 | --- | --- | --- | --- |
-| 1a | centre 68 holes | centre drill 6 | 1.3 |
-|  | sink 52 holes | drill 3.4 | 1.0 |
-|  | drill 52 holes | drill 2.5 | 1.5 |
+| 1a | centre 70 holes | centre drill 6 | 1.4 |
+|  | sink 54 holes | drill 3.4 | 1.1 |
+|  | drill 54 holes | drill 2.5 | 1.6 |
 |  | drill 2 holes | drill 3.8 | 0.1 |
 |  | drill 14 holes | drill 9 | 0.4 |
 |  | ream 2 holes | reamer 4 | 0.2 |
-|  | tap 52 holes | tap M3 | 0.1 |
+|  | tap 54 holes | tap M3 | 0.1 |
 |  | rough out | end mill 10 | 2.9 |
 |  | finish the floors | end mill 10 | 0.1 |
 |  | finish the walls | end mill 10 | 0.5 |
@@ -53,6 +53,6 @@ Nothing. Both faces stay as supplied.
 
 ## What else the shop should know
 
-All holes and the outline come from one side, the two reamed reference holes among them, which keeps them true to each other. The 52 M3 threads are only 7 mm deep, at the upper side; below them the hole is Ø3.4. They are cut from below and are full up to the upper face, where the screws go in: so the tap runs right through. It is never turned over, so the edges of its upper side are broken by hand.
+All holes and the outline come from one side, the two reamed reference holes among them, which keeps them true to each other. The 54 M3 threads are only 7 mm deep, at the upper side; below them the hole is Ø3.4. They are cut from below and are full up to the upper face, where the screws go in: so the tap runs right through. It is never turned over, so the edges of its upper side are broken by hand.
 
-<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 27 December 2026.</sub>
+<sub>Written by script from the drawn part and its simulated cut. The part as drawn on 29 December 2026.</sub>

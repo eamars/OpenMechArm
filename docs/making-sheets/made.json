@@ -45,19 +45,19 @@
    "none",
    "passes, with notes"
   ],
-  "of": "32bcdacf148fede4bd6cd786636b02ac"
+  "of": "f532d931bac8e6738ea710c3301197fa"
  },
  "T-board-carrier-shoulder": {
   "name": "T board carrier shoulder",
   "row": [
    "<img src=\"T-board-carrier-shoulder-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[T board carrier shoulder](T-board-carrier-shoulder.md)",
-   "rear edge of the shoulder bracket's foot, three M3 x 10",
-   "54.4 mm",
-   "none",
-   "passes, with notes"
+   "rear edge of the shoulder bracket's foot, two M3 x 10",
+   "14.2 mm",
+   "2090 mm²",
+   "fails"
   ],
-  "of": "468fcb890e170d920b8512804efcdb34"
+  "of": "8852968b20b045d77c8691382750070f"
  },
  "base-plate": {
   "name": "base plate",
@@ -69,7 +69,7 @@
    "1",
    "12 min"
   ],
-  "of": "95f34365b603640058374fc250cbe8d5"
+  "of": "417e4ed88442b743872e14e99a39be92"
  },
  "base-post-1": {
   "name": "base post 1",
@@ -80,7 +80,7 @@
    "round bar Ø35",
    "4"
   ],
-  "of": "1e945ecea23ef7d0b7dbebcf9429cb86"
+  "of": "8a42066f826fe051c1ceecd05db22b81"
  },
  "base-top": {
   "name": "base top",
@@ -90,9 +90,9 @@
    "holds J1",
    "130 x 130 x 15 mm",
    "1",
-   "15 min"
+   "16 min"
   ],
-  "of": "0e03e749b0018165bcc2446ab540c046"
+  "of": "fdf1099fffb199d9782c5df028e6326a"
  },
  "bench-strip": {
   "name": "bench strip",
@@ -117,17 +117,29 @@
   ],
   "of": "1ae6d67e28ee88c8b4f87aa17a8eaa94"
  },
- "board-spacer-4": {
-  "name": "board spacer 4",
+ "board-spacer-8": {
+  "name": "board spacer 8",
   "row": [
-   "<img src=\"board-spacer-4-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
-   "[Board spacer 4](board-spacer-4.md)",
-   "under the T board at the base; two more under the hotend's board, once that tool is built",
-   "4 mm",
+   "<img src=\"board-spacer-8-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Board spacer 8](board-spacer-8.md)",
+   "under the forearm board",
+   "8 mm",
    "none",
    "passes"
   ],
-  "of": "e6d736f16a5860600660d6633cb1be5f"
+  "of": "722ba62a573848137b331cb15e5ad3c2"
+ },
+ "board-tray-base": {
+  "name": "board tray base",
+  "row": [
+   "<img src=\"board-tray-base-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Board tray base](board-tray-base.md)",
+   "base plate, open side, three M3 x 10 in threads of the pattern",
+   "9 mm",
+   "none",
+   "passes, with notes"
+  ],
+  "of": "b2b5dcc51819faebfe00edaf9eab0aed"
  },
  "camera-bracket": {
   "name": "camera bracket",
@@ -211,7 +223,7 @@
    "3",
    "23 min"
   ],
-  "of": "c041262de4ba0c8565c986ac3d27fe31"
+  "of": "032ff41a798898da8ae4da27d0d19ac6"
  },
  "forearm-end-wall": {
   "name": "forearm end wall",
@@ -221,9 +233,9 @@
    "holds J4",
    "98 x 95 x 25 mm",
    "2",
-   "10 min"
+   "11 min"
   ],
-  "of": "f8a36a7e868f81b0af3d5bf645204e71"
+  "of": "d6105dbb0bde0e9ee6155a08e94a328e"
  },
  "gripper-body": {
   "name": "gripper body",
@@ -235,7 +247,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "9e71cf39bca4422ed2be508de4394eed"
+  "of": "6c281afb511606033967b3655d1e824c"
  },
  "gripper-jaw": {
   "name": "gripper jaw",
@@ -247,7 +259,7 @@
    "333 mm²",
    "passes, with notes"
   ],
-  "of": "4afec34a937b902b92f80c59ccd0d6fb"
+  "of": "16a81ce85def8745e912ba08362df34c"
  },
  "gripper-pinion": {
   "name": "gripper pinion",
@@ -259,7 +271,7 @@
    "none",
    "passes, with notes"
   ],
-  "of": "2a5f394597986f0232654ef4d45d7c1d"
+  "of": "ea78cfefcedc8fc48eef326099a60605"
  },
  "holder-foot": {
   "name": "holder foot",
@@ -294,7 +306,7 @@
    "round bar Ø20: the outside may stay as the bar is supplied",
    "3"
   ],
-  "of": "7e76265223197e934b312c0e072906b8"
+  "of": "8d1650736afb589900e058cba0caf034"
  },
  "hotend-wedge": {
   "name": "hotend wedge",
@@ -320,6 +332,42 @@
   ],
   "of": "123921d29d6fb040a20bfa5793e9c708"
  },
+ "mark-plug-J1": {
+  "name": "mark plug J1",
+  "row": [
+   "<img src=\"mark-plug-J1-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Mark plug J1](mark-plug-J1.md)",
+   "in the base's top plate, from below, one M3 x 10",
+   "17.1 mm",
+   "62 mm²",
+   "passes, with notes"
+  ],
+  "of": "bc72da605970f9f62b90ae3b42f827a4"
+ },
+ "mark-plug-J2": {
+  "name": "mark plug J2",
+  "row": [
+   "<img src=\"mark-plug-J2-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Mark plug J2](mark-plug-J2.md)",
+   "in the shoulder bracket, from behind, one M3 x 10",
+   "19.1 mm",
+   "66 mm²",
+   "passes, with notes"
+  ],
+  "of": "d4c40494d8a669b9b0ae07e416e4f6f0"
+ },
+ "mark-plug-J3": {
+  "name": "mark plug J3",
+  "row": [
+   "<img src=\"mark-plug-J3-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Mark plug J3](mark-plug-J3.md)",
+   "in the upper arm, from outside, one M3 x 10",
+   "34.1 mm",
+   "61 mm²",
+   "passes, with notes"
+  ],
+  "of": "245bf989cdcfc6270642b5c025a96615"
+ },
  "plug-plate": {
   "name": "plug plate",
   "row": [
@@ -338,11 +386,11 @@
    "<img src=\"probe-foot-part.png\" alt=\"part\" width=\"140\">",
    "[Probe foot](probe-foot.md)",
    "on the touch probe's tool plate",
-   "74 x 74 x 20 mm",
-   "3",
+   "74 x 56 x 20 mm",
+   "2",
    "4 min"
   ],
-  "of": "65e53f2e3f168e33ecbb61eea6d4db54"
+  "of": "d472d2bd3f7eb9882623965ef07bebc1"
  },
  "probe-post": {
   "name": "probe post",
@@ -353,7 +401,7 @@
    "round bar Ø20: the outside may stay as the bar is supplied",
    "3"
   ],
-  "of": "579730b722f0ac9d0cebe1a6bef638d1"
+  "of": "f94eb3a5925b5b581ef5ddbd844d9ed8"
  },
  "shoulder-bracket": {
   "name": "shoulder bracket",
@@ -363,9 +411,9 @@
    "on J1, holds J2",
    "127 x 126 x 85 mm",
    "3",
-   "56 min"
+   "57 min"
   ],
-  "of": "1443ba4983ba3b601ee0d042102fb4ff"
+  "of": "b804aeac2f4c21cd7fe829c5af5b0513"
  },
  "skin-base-back": {
   "name": "skin, base, back",
@@ -675,7 +723,7 @@
    "1",
    "21 min"
   ],
-  "of": "7f1e55478f6f7dce3d31760e9ec24304"
+  "of": "12d1b7021c57eb802421836db1a49981"
  },
  "upper-arm": {
   "name": "upper arm",
@@ -685,21 +733,33 @@
    "on J2, holds J3; the shoulder's two hard stops meet its keys",
    "409.5 x 102 x 45 mm",
    "2",
-   "44 min"
+   "45 min"
   ],
-  "of": "8494e29af04f9b6751a546beba828d99"
+  "of": "e9b9a158778b412f2ed84d9915b565b7"
  },
  "wire-clamp-base": {
   "name": "wire clamp base",
   "row": [
    "<img src=\"wire-clamp-base-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Wire clamp base](wire-clamp-base.md)",
-   "in the base plate's cable hole, two M3 x 10",
+   "in the base plate's cable hole and out to the open side, two M3 x 10",
    "21 mm",
-   "335 mm²",
+   "1330 mm²",
    "passes, with notes"
   ],
-  "of": "a5216dcde4838f15f75df66c273049b7"
+  "of": "8142df45d8f604fa88e387c24eaa6e8e"
+ },
+ "wire-clamp-behind-J4": {
+  "name": "wire clamp behind J4",
+  "row": [
+   "<img src=\"wire-clamp-behind-J4-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Wire clamp behind J4](wire-clamp-behind-J4.md)",
+   "forearm end wall, from behind, two M3 x 10",
+   "46.1 mm",
+   "88 mm²",
+   "passes, with notes"
+  ],
+  "of": "6c43cbb195752bee314bfda2974242b5"
  },
  "wire-clamp-bench-cables": {
   "name": "wire clamp bench cables",
@@ -731,11 +791,11 @@
    "<img src=\"wire-clamp-elbow-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Wire clamp elbow](wire-clamp-elbow.md)",
    "upper arm's outer face, two M3 x 10",
-   "40 mm",
+   "39.4 mm",
    "none",
    "passes, with notes"
   ],
-  "of": "82fd6d79920fd93248f84d771be10881"
+  "of": "f6f0a8d0f0dc4b12ca0425d151a9c8e4"
  },
  "wire-clamp-forearm": {
   "name": "wire clamp forearm",
@@ -743,11 +803,23 @@
    "<img src=\"wire-clamp-forearm-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Wire clamp forearm](wire-clamp-forearm.md)",
    "forearm, two M3 x 10",
-   "28 mm",
-   "120 mm²",
+   "19.9 mm",
+   "none",
    "passes, with notes"
   ],
-  "of": "94afff79142c0149e9000f382eb20ce7"
+  "of": "49e9ad5bd98732f17b076761117a4ae5"
+ },
+ "wire-clamp-shoulder": {
+  "name": "wire clamp shoulder",
+  "row": [
+   "<img src=\"wire-clamp-shoulder-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
+   "[Wire clamp shoulder](wire-clamp-shoulder.md)",
+   "in the trough of the bracket's foot, beside the shoulder joint, two M3 x 10",
+   "35.6 mm",
+   "23 mm²",
+   "passes, with notes"
+  ],
+  "of": "95d6e864984f9ee5473a295f46eacf90"
  },
  "wire-clamp-upper-arm": {
   "name": "wire clamp upper arm",
@@ -790,24 +862,12 @@
   "row": [
    "<img src=\"wire-saddle-shoulder-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
    "[Wire saddle shoulder](wire-saddle-shoulder.md)",
-   "in the slot of the shoulder bracket's foot",
-   "8.6 mm",
+   "in the slot of the shoulder bracket's foot, two M3 x 10",
+   "15.6 mm",
    "none",
    "passes, with notes"
   ],
-  "of": "8bbad9f2a660176c31d775ee08ea7f7e"
- },
- "wire-strap-shoulder": {
-  "name": "wire strap shoulder",
-  "row": [
-   "<img src=\"wire-strap-shoulder-on-the-bed.png\" alt=\"on the bed\" width=\"140\">",
-   "[Wire strap shoulder](wire-strap-shoulder.md)",
-   "shoulder bracket's foot, two M3 x 10",
-   "6.8 mm",
-   "none",
-   "passes, with notes"
-  ],
-  "of": "84a321d72ab948afb526f43854739fc2"
+  "of": "3993a1dc93269a428a2df1d8312495f1"
  },
  "wire-strap-wrist": {
   "name": "wire strap wrist",
@@ -831,7 +891,7 @@
    "3",
    "34 min"
   ],
-  "of": "9c97323f9ba4b31fbc94d07e3985ca74"
+  "of": "d4f8727f67b8b1af299d4b005744f0ed"
  },
  "wrist-bracket-2": {
   "name": "wrist bracket 2",
