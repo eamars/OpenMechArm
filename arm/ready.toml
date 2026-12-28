@@ -62,6 +62,9 @@
 "gripper, *" = "drawn"              # rails, carriages, springs and rubbers from their makers' sheets
 # ---- our own boards, each in the shape of its STEP file
 "control board*" = "drawn"
+"T board, *" = "drawn"
+"forearm board*" = "drawn"
+"clamp board*" = "drawn"
 "contact block*" = "drawn"
 "pad board*" = "drawn"
 "hotend, power board*" = "drawn"
@@ -69,16 +72,12 @@
 "light ?, *" = "drawn"             # they sit in the skin
 
 [not_ready]
-"T board, *" = "stand-in"            # v2's boards: boxes in their outlines, until each is drawn (ADR-013)
-"forearm board*" = "stand-in"
-"clamp board*" = "stand-in"
 "clamp's resistor*" = "stand-in"
 "mark's sensor, J?" = "stand-in"
 "J? plug*" = "stand-in"             # plain boxes for the plugs in the joints' sockets. The laid cables end in the sockets
 "fan, *" = "stand-in"
 "fan's plug, *" = "stand-in"
 "temperature sensor *" = "stand-in"  # plain boxes of a bead's size
-"gripper, supply board*" = "stand-in"   # the converter's board: a room until electronics has laid it out
 "hotend, Rapido, *" = "stand-in"
 "hotend, tube's cable tie ?" = "stand-in"
 "hotend, heat*" = "stand-in"        # the printhead: boxes and rods after its maker's 3D model
