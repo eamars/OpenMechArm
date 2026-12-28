@@ -7,10 +7,9 @@ wires, screws and skin, and bends them. arm/bought.toml has a plain box for ever
 Frame, in mm: the carriers lie in the arm's own frame, zero pose; the hotend's duct in the nozzle's and
 the wrist camera's bracket in that camera's (arm/bought.toml). A spacer stands on z = 0.
 
-  T board carrier shoulder   on the rear edge of the shoulder bracket's foot, three screws. A foot, on it a low wall that keeps the wires against the joint's
-                             back, and a column behind each of the board's two screws; one of them goes on up to a hold at the joint's bore. A cable tie at
-                             the wall and two at the hold keep the wires. Printed standing on its foot, as it stands on the arm: what stands out leans
-                             out at 45 degrees, so it needs no support, but a brim
+  T board carrier shoulder   on the rear edge of the shoulder bracket's foot, two screws: a flat frame between the joint's back and the pins behind the board, which has two screws and a
+                             rest on it. Two pads lean on the joint's back. It carries the hold at the joint's bore too. Printed lying on its feet's front, the board's side up, so that its layers run along the legs:
+                             the frame then lies 2.6 over the bed, on support
   T board carrier elbow      on four threads of the upper arm's outer face: a bridge over the wires. Printed lying on its feet, so its layers lie flat on the
                              arm; between the two columns it bridges 17 mm
   hotend wedge               on the hotend's tool plate, in a frame of its own: tool face z = 0, z out of it, x down its slope. It goes on half round (frame "wedge" in arm/bought.toml), so that the wrist's camera sees the nozzle. It leans the printhead by 25 degrees. Four M3 x 10 through
@@ -34,25 +33,34 @@ the wrist camera's bracket in that camera's (arm/bought.toml). A spacer stands o
   wire clamp bench trunk     on the base plate beside the control board, two screws: the arm's thick wires lie in its groove, the power box's signals on top of them, two ties round
                              both. Pulling at the bench's cables ends here
   wire clamp bench cables    the same for the thin cables that plug into the control board: they lie side by side over its two screws. The ties go in above the Jetson tray's tongue
-  wire clamp base            in the base plate's hole, two screws: a trough in which the bench's wires dip and stand up, and a column they are tied to
-  wire saddle shoulder       in the slot of the shoulder bracket's foot: the wires come up out of the base joint's bore, bend over its nose and are tied down on it
+  wire clamp base            in the base plate's hole: a trough in which the wires dip and stand up, and a column they are tied to right below the joint's bore, where no hand reaches.
+                             So it goes in with the wires tied to it: its tongue reaches out between two posts to its two screws. Loose, it lifts by 12 out of the hole and slides out
+  wire saddle shoulder       in the slot of the shoulder bracket's foot: the wires come up out of the base joint's bore and bend over its nose. It only guides them
+  wire clamp shoulder        two screws in the rear edge of that foot: a plate in the foot's trough, and on it beside the joint a groove, to which the wires are tied as they turn to the rear. Printed standing on its rear face
   wire strap shoulder        over that slot, two screws. It keeps the saddle down and does not touch the wires
                              Beside a joint a hold has to grip each wire, as the turning may not run on into a bend: two cable ties, and the wires bare in a round groove
   wire clamp elbow           two screws in the upper arm's outer face: a column behind the elbow's bore, to which the wires are tied before they turn into it
   wire clamp upper arm       two screws in the upper arm, beside the shoulder joint's bore: the wires are tied to it twice where they come out
-  wire clamp forearm         two screws in the forearm: the elbow's wires are tied to it in front of the bore, and at the end of its arm those that go through J4
+  wire clamp forearm         two screws in the forearm: the elbow's wires are tied to it in front of the bore
+  wire clamp behind J4       two screws in the forearm's end wall: an arm past J4's body, and 22 behind the joint a column on its axis, to which the wires are tied. It comes off with the
+                             wrist and its wires. Printed lying on its side: the layers run along arm and column
   wire clamp wrist           two screws in wrist bracket 1: takes the wires past J5's motor and holds them behind its bore
   wire cradle wrist          two screws in wrist bracket 2: an arch over the flat wires, which it only guides, and a column behind it, to which they are tied
   wire strap wrist           two screws in wrist bracket 1: an arch over the flat wires, and in front of it a tongue under them, to which they are tied just where they come round out of J4's
                              bore. Tongue and ties are thin, as J5 turns past them. The wires lie side by side there and stick out over the tongue on both sides, so that the ties
                              press them against each other
-  board spacer 4, 10         round, under the board at the base and under the control board. Their chamfer goes to the metal: they may be no wider than 7
+  mark plug J1, J2, J3       in the hole for the sensor of a joint's mark, one screw: a rod that carries the sensor on its end, flat against the metal the magnet passes behind. The
+                             sensor's legs and wires leave through a groove along it. The ear at its other end bends a little when it is screwed down and so presses the sensor on.
+                             Printed standing on that ear
+  board tray base            on the base plate beside the posts, three screws in its spare threads: it carries the base's T board and the clamp's board, each on two screws, and the T board
+                             on two rests beside them. Its middle is open. Printed lying, as it stands
+  board spacer 8, 10         round, under the forearm board and under the control board. Their chamfer goes to the metal: they may be no wider than 7
 
 The board's screws, M3 x 10, cut their own thread into the plastic, and so do a camera's four M2.5 x 8.
 
 A camera's seat is the same everywhere: four square bosses under its four inner holes, 5 high, so that nothing on its back is touched. The camera is mounted on
 its head, its USB plug up and away from what carries it: its picture has to be turned by software. What stands out leans on a slope of 45 degrees below it.
-Why the carriers are so stout: a motion sensor sits on each board (docs/developments_plans/ADR-001-hardware_stack).
+Why the T boards' carriers are so stout: a motion sensor sits on each board (docs/developments_plans/ADR-001-hardware_stack).
 """
 
 import importlib
@@ -67,12 +75,11 @@ import parts_fusion as pf  # noqa: E402
 
 importlib.reload(pf)
 
-PARTS = ["T board carrier shoulder", "T board carrier elbow", "hotend wedge", "Orbiter plate", "Orbiter duct", "camera post open side", "camera post upper arm side", "camera bracket", "camera head", "camera head mast", "Jetson tray", "plug plate", "wire clamp bench trunk", "wire clamp bench cables", "wire clamp base", "wire saddle shoulder", "wire strap shoulder", "wire clamp elbow", "wire clamp upper arm", "wire clamp forearm", "wire clamp wrist",
-         "wire cradle wrist", "wire strap wrist", "board spacer 4", "board spacer 10"]
+PARTS = ["T board carrier shoulder", "T board carrier elbow", "hotend wedge", "Orbiter plate", "Orbiter duct", "camera post open side", "camera post upper arm side", "camera bracket", "camera head", "camera head mast", "Jetson tray", "plug plate", "wire clamp bench trunk", "wire clamp bench cables", "wire clamp base", "wire saddle shoulder", "wire strap shoulder", "wire clamp shoulder", "wire clamp elbow", "wire clamp upper arm", "wire clamp forearm", "wire clamp behind J4", "wire clamp wrist",
+         "wire cradle wrist", "wire strap wrist", "mark plug J1", "mark plug J2", "mark plug J3", "board tray base", "board spacer 8", "board spacer 10"]
 CLEAR, TAP, HEAD = 3.4, 2.8, 6.0            # M3: free, cut straight into plastic, its head
 M8_CLEAR = 9.0
 UNDER_HEAD = 4.0                            # plastic under a head that holds a carrier: 6 of an M3 x 10 is in the metal
-HOLES_IN_BOARD = [(-19.0, 6.7), (19.0, 6.7)]        # the T board's, in its own frame (Hardware/boards/t-board)
 BOSS, TAP_DEEP = 7.0, 9.6                   # no wider where it touches a board: beside the holes there is copper. The screw goes 8.4 in
 INSERT, INSERT_DEEP = 4.7, 5.2              # a heat-set insert M3 x 5 x 4 and room for what it pushes ahead
 WEDGE_LEAN = 25.0                           # the slope to the tool face: the nozzle then stands 65 degrees off the flange's axis. From 55 to 70 the arm reaches the whole plate and
@@ -109,33 +116,33 @@ DUCT_LOW = ((-60.5, -27.3), (-17.6, -8.0))          # the other is over the prin
 CORNER, BED = 1.0, 0.4                      # upright edges; the edge on the printer's bed
 
 # ---------------------------------------------------------------- shoulder: x to the side, z up, the board behind it at -y
-FOOT = dict(x=(5.8, 42.0), y=(-54.4, -41.0), z=(136.2, 144.8))      # on the bracket's rear edge, below the wires. It passes 0.9 over the end of the base's stop
-                                            # screw, which is why the three heads' recesses are open below by a hair
-FOOT_SCREWS = [(13.0, 138.8), (22.0, 138.8), (30.0, 138.8)]         # x, z: threads in the bracket (CAD/mounts.py)
-WALL = dict(y=(-51.6, -48.8), top=150.6)    # behind the wires, over the foot's whole length, up to the board's edge
-TIE = dict(x=(17.6, 38.2), z=(146.0, 149.4), wide=2.0)              # two slots beside the wires, for a tie 2.5 wide
-END_TIE = dict(x=(7.3, 8.9), y=(-47.5, -44.5), floor=137.6, z=(144.4, 147.0))   # one more round the foot's end, for the shoulder cameras' four cables, which pass it on the left: down through
-                                            # the foot, below it in a groove, as the base's stop screw passes close under it, and out over the end below the column
-COLUMN_FRONT, TOP = -43.6, 164.8            # 0.8 off the joint's back; as high as the board's screws need
-# x from, to; their rear, clear of what stands on the board's back; from where on they lean out over the camera yoke and over the earth lug
-COLUMNS = [dict(x=(0.4, 16.4), rear=-52.2, foot=5.8, low=146.2, way=-1.0), dict(x=(37.8, 48.0), rear=-53.8, foot=42.0, low=144.4, way=1.0)]
-# The first column goes on up behind the board as a mast. On it stands the hold for the wires in front of the joint's bore, which reaches back over the
-# board's edge: a round groove and two ties, as at the other joints
-MAST = dict(x=(0.4, 14.0), rear=-51.6, top=180.0)
-BACK = dict(rear=-49.2, lean=170.6, over=182.0)      # it leans out sideways from the mast from `lean` on, and is as long as two ties ask from `over` on
+# A flat frame between the joint's back and the pins that stand out behind the board, on two feet at the bracket's rear edge. Between the feet the wires come out of their hold
+FRAME = dict(y=(-49.2, -43.6), top=197.0)   # 0.8 off the joint's back, 6 behind the board
+FEET = dict(y=(-54.4, -41.0), low=136.2, left=(5.8, 18.0), right=(34.4, 42.0), high=143.0, bare=(37.2, 141.2))       # beside the wires' hold the right one is lower: its screw's recess is open there by a hair
+FOOT_SCREWS = [(13.0, 138.8), (38.0, 138.8)]        # x, z: threads in the bracket (CAD/mounts.py)
+LEGS = dict(left=(5.8, 20.0), right=(37.2, 51.0), deep=165.0, lug=145.0)       # as deep as the feet up to `deep`: above it the board's pins begin. The right one is wider from `lug` on: over the earth lug
+BARS = ((160.0, 176.0), (186.0, 197.0))     # z of the two between the legs: the lower one holds the board's rest, the upper one its screws
+PADS, PAD, PAD_TIP = [(15.5, 190.0), (41.0, 190.0)], 6.0, -42.4      # x, z of two that lean on the joint's back at -42.8, their width, and y of their tips: drawn 0.4 into it, so that they press on it. Without
+                                            # them the foot rocks on the bracket's edge, which is 5 high, and the board shakes at 100 a second
+STEP_UP = (10.5, 180.0)     # above this the left leg begins further out: beside the hold at the bore, whose ties need room
+BACK = dict(neck=(168.0, 180.0), foot=180.0)        # the hold at the joint's bore: a round groove and two ties. Its neck leaves the leg between these heights
+END_TIE = dict(x=(7.3, 8.9), y=(-47.5, -44.5), floor=137.6, z=(144.4, 147.0))   # one more round the left foot's end, for the shoulder cameras' four cables, which pass it on the left: down through
+                                            # the foot, below it in a groove, as the base's stop screw passes close under it, and out over the end below the leg
+COLUMN_FRONT = FRAME["y"][1]
 BORE = (0.0, 191.0)                         # x, z
-BOARD_BACK = -55.2                          # y
-BOARD_HOLES = [(4.0, 161.3), (42.0, 161.3)]                         # x, z
+BOARD_BACK = -55.2                          # y: the board's back is at -55.25; on the printer's 0.2 mm grid
+BOARD_HOLES = [(14.0, 193.0), (50.0, 193.0)]        # x, z, as electronics gives them (docs/developments_plans/ADR-013-v2/boards.toml)
+BOARD_REST = (34.0, 171.0)
 
 # ---------------------------------------------------------------- elbow: y out from the upper arm, z across it
 FACE = 77.0
-SOLE = dict(x=(179.0, 210.0), thick=UNDER_HEAD)
-SOLES = [(199.5, 214.5), (167.5, 182.5)]    # z from, to
-SOLE_SCREWS = [(185.0, 206.0), (204.0, 206.0), (185.0, 176.0), (204.0, 176.0)]      # x, z: threads in the bar (CAD/mounts.py)
-POST = dict(x=(188.4, 200.6), top=97.6)     # between the two heads, a key's way clear of both
+SOLE = dict(x=(141.0, 172.0), thick=UNDER_HEAD)
+SOLES = [(199.5, 214.5), (165.5, 182.5)]    # z from, to
+SOLE_SCREWS = [(147.0, 206.0), (166.0, 206.0), (147.0, 176.0), (166.0, 176.0)]      # x, z: threads in the bar (CAD/mounts.py)
+POST = dict(x=(150.4, 162.6), top=96.6)     # between the two heads, a key's way clear of both; 6 below the board
 BRIDGE = (88.0, 91.0)                       # y: over the wires, which reach 85.6
-ELBOW_BACK = 102.6                          # the board's back is at 102.7; on the printer's 0.2 mm grid
-ELBOW_HOLES = [(198.3, 210.0), (198.3, 172.0)]                      # x, z
+ELBOW_BACK = 102.6                          # the board's back is at 102.65; on the printer's 0.2 mm grid
+ELBOW_HOLES = [(157.0, 206.0), (157.0, 170.0)]                      # x, z
 
 LEG = 6.8                                   # as wide as what touches the hotend's board at its screws may be: a coil begins 0.8 beside one of them
 
@@ -183,28 +190,41 @@ PLUG_ROWS = [((-128.0, -99.5, 6.3), (-147.0, -99.5, 3.6)), ((-112.0, -112.8, 6.3
 # ---------------------------------------------------------------- wire holds beside a joint. Bare wires, tied into a groove a little wider than half their bundle
 BUNDLE = {"J1": 6.4, "J2": 5.9, "J3": 5.8, "J4": 6.4, "J5": 6.4}                        # as they lie pressed together (arm/wiring.py)
 HOLD_TIE, HOLD_WEB, MOUTH = (3.0, 1.8), 3.0, 1.0    # a slot for a tie 2.5 wide: along the wires, through; the plastic between it and the groove; the bevel at the groove's ends
-# in the base plate's hole, seen from -y: over the plate's edge, 68 degrees down, round, and up beside the column. Both bends 10.9, so that cables with a screen can take the same way
+# in the base plate's hole, seen from +x: over the plate's edge, 68 degrees down, round, and up beside the column. Both bends 10.9, so that cables with a screen can take the same way.
+# The two in `over` and `under` and `x` lie along y: the wires come in from -y, between two posts
 DIP = dict(over=(-24.36, 7.6), under=(-4.20, 15.9), r=10.9, angle=67.62, x=6.70)
-CLAMP_BASE = dict(d=39.6, floor=0.0, top=12.0, lip=-28.0, half=6.5, column=(7.5, 16.2), high=21.0, ties=(13.9, 18.7))      # as low as they go: what is free above them is what the joint turns
-CLAMP_EARS, EAR_HALF, EAR_OUT = [(0.0, -25.0), (0.0, 25.0)], 6.0, 30.0       # threads in the base plate (CAD/mounts.py)
-EAR_TIE = (3.0, -16.0, 2.6)     # through the first ear, x and y: the wire of J1's power plug lies on it; how far beside its middle a tie goes down
+CLAMP_BASE = dict(d=39.6, floor=0.0, top=12.0, half=6.5, column=(7.5, 16.2), high=21.0, ties=(13.9, 18.7), end=-46.0, foot=17.5, foot_to=-15.0, ear=(-52.0, -40.0, 26.0), round=(-35.0,))      # the
+# column as low as it goes: what is free above it is what the joint turns. The tongue's two ears lie beyond the joint's body, so that a key comes straight down to their screws, and pass
+# between the posts. The cheeks end before them, as the wires turn aside there before the T board; `round`: where the wire of J1's power plug and the bundle are tied down
+CLAMP_EARS = [(-21.5, -47.0), (21.5, -47.0)]        # threads in the base plate (CAD/mounts.py)
 # in the shoulder bracket's slot, 20.4 wide: x along the slot, away from the bore
 PLATE = 12.0                                    # the base plate's face
 TRUNK = dict(x=(-134.0, -121.0), y=(-81.0, -62.2), slot=-71.8, wires=(-67.0, 19.6), screws=[(-131.0, -76.5), (-124.0, -76.5)], ties=(-130.9, -124.1))       # `slot`: here the ties go down
 CABLES = dict(x=(-149.6, -132.4), y=(80.2, 97.8), deck=19.2, under=16.2, screws=[(-141.0, 85.0), (-141.0, 93.0)], ties=(-146.6, -135.4))      # the deck clears the screws' heads by 0.2
-SADDLE = dict(floor=132.9, web=1.2, slot=1.4, groove=136.5, bend=8.0, end=19.2, keel=4.6, half=9.7, top=141.5)       # 0.1 higher than the strap leaves it: the strap presses it down
-SADDLE_TIES = [(8.2, 1.0), (15.4, -1.0)]    # where each begins, and on which side its head finds room
-TIE_BAND, TIE_HEAD = 3.0, 4.8
+# beside the posts: its floor, and how thick; as high as the boards' backs lie: their pins need 6 over the floor, and an M3 x 10 goes 8.4 deep into a post; the pattern's threads (CAD/mounts.py); the boards' screws, the T board's first, and what else that lies on
+BOARD_TRAY = dict(floors=[((-26.0, -114.0), (62.0, -70.0)), ((56.0, -102.0), (102.0, -91.0)), ((84.0, -102.0), (102.0, -56.0)), ((71.0, -62.0), (118.0, -13.0))],    # the T board's, round a bolt of the bench, the clamp's
+                  floor=3.0, top=21.0, screws=[(-21.0, -95.0), (55.0, -95.0), (93.0, -19.0)], under=(9.0, 9.0, 6.0),     # the last head's seat is narrow: the clamp's board begins 3 beside it
+                  holes=[(20.0, -72.0), (20.0, -108.0), (75.5, -42.0), (113.5, -42.0)], rests=[(-2.0, -92.0), (42.0, -97.0)],
+                  open=[((-34.0, -80.0), (-5.0, -60.0)), ((46.0, -91.0), (68.0, -64.0)), ((46.0, -124.0), (68.0, -102.0))])       # below the T board's 48 V plugs, where a fingertip goes under them
+SADDLE = dict(floor=132.9, groove=136.5, bend=12.6, end=19.2, half=9.7, top=141.5)       # 0.1 higher than the strap leaves it: the strap presses it down. No ties: under the shoulder
+                                            # joint no hand reaches them. The bend is as round as the bore's mouth lets it be (arm/wiring.py), as the wires twist in it
+# the hold is behind the turn that follows, in the trough of the bracket's foot beside the joint's body: from the bracket's side a hand reaches its ties
+HOLD_SHOULDER = dict(x=36.5, half=6.0, y=(-18.8, -9.4), low=141.6, slot=1.8, web=2.2, plate=145.0, way=(28.9, 36.0), rear=-45.0, foot=136.2, ear=(18.4, 33.4), screws=[(22.0, 138.8), (30.0, 138.8)])      # clear of the heads of three of the bracket's screws, which stand 3 over the foot
 STRAP = dict(x=(11.2, 14.4), foot=141.3, over=141.4, arch=143.9, top=146.2, half=5.6, ears=[(11.0, -14.0), (11.0, 14.0)])
 
 # the others are drawn where they stand in the arm's zero pose
+# a mark's sensor: a rod Ø d in the hole of dims.MARK_SENSOR, for a case so long, wide and thick (TO-92, lying flat), which sits `seat` deep in its end; its legs' groove, wide and deep.
+# The ear, `neck` thick, stands `over` off the metal before its screw is tightened
+MARK_PLUG = dict(d=6.1, sensor=(4.0, 3.15, 1.52), seat=0.6, groove=(3.4, 2.2), ear=7.6, neck=2.0, over=0.3)
 TIE_PITCH, END_WALL, HALF = 4.4, 1.0, 6.5       # from one slot to the next; the plastic outside them; half of a column's width, where nothing stands beside it
 TIED = 2 * END_WALL + TIE_PITCH + HOLD_TIE[0]   # how long a groove with two ties is
 UPPER_ARM = dict(x=(12.0, 18.2), y=89.0, z=191.0, face=77.0, screws=[(16.0, 182.5), (16.0, 199.5)], foot=(179.0, 203.0), half=4.4)     # its foot from, its column from: clear of
                    # the screws' heads, so that the ties do not catch on them, and far enough from the bore for the thick wires to turn in 12
-ELBOW = dict(x=300.0, z=191.0, y=120.5, face=77.0, screws=[(242.0, 176.0), (242.0, 206.0)], bed=171.0, foot=(236.0, 211.0), post=(248.0, 258.0), low=181.0, beam=(128.5, 183.0), plugs=177.2)
-FOREARM = dict(x=307.0, y=2.2, z=191.0, face=22.5, screws=[(313.5, 182.5), (313.5, 199.5)], bed=177.0, high=205.0, half=5.2, root=(317.6, 323.0), arm=(-4.8, 3.8, 186.0),
-               end=351.6, low=181.0, top=189.4, keel=(-2.8, 3.9))        # at its end it is narrow: the converter's board is on one side, the tie's head has to pass the forearm board on the other
+ELBOW = dict(x=300.0, z=191.0, y=120.5, face=77.0, screws=[(242.0, 176.0), (242.0, 206.0)], bed=171.6, foot=(236.0, 211.0), post=(248.0, 258.0), low=181.0, beam=(128.5, 183.0), plugs=177.2)
+FOREARM = dict(x=307.0, y=2.2, z=191.0, face=22.5, screws=[(313.5, 182.5), (313.5, 199.5)], bed=177.0, high=205.0, half=5.2, to=323.0)
+# in its own frame, on J4's axis: from the column's far side to the end wall; the arm's distance from the axis; the underside as it is printed, the arm's side, and the foot's far side; the
+# foot's thickness; the screws, how far out and at which heights; half the column's width; the slope where the arm turns in
+BEHIND_J4 = dict(x=(380.4, 473.0), r=(36.5, 46.5), w=(-14.0, -4.0, 14.0), thick=6.0, screws_r=40.0, screws=(-0.8, 9.6), half=5.7, root=6.0)
 WRIST = dict(x=(503.0, 514.0), y=-133.5, z=186.0, face=-64.0, screws=[(508.5, 172.5), (508.5, 207.5)], bed=167.5, high=211.5, back=505.2, deep=-72.0, low=177.5, end=533.0, half=4.0)
 CRADLE = dict(x=533.0, z=191.0, face=-38.0, screws=[(544.0, 179.0), (544.0, 203.0)], arch=-35.2, top=-32.0, half=8.4, end=-18.6,
               finger=(546.0, 188.0, 195.6, 199.8, 0.0), plug_tie=-1.6)       # `finger`: the back wall made thicker, and on from there over the wires, which
@@ -270,19 +290,15 @@ def _screw_hole(solid, at, into, sunk):
         solid.cut_cyl(pf.add(at, out, UNDER_HEAD), pf.add(at, out, UNDER_HEAD + sunk + 1), HEAD)
 
 
-def _column(c, rear, top):
-    """One of the shoulder's, with nothing of it below a slope of 45 degrees that begins at the foot's end."""
-    s, k = pf.rounded([c["x"][0], rear, FOOT["z"][0]], [c["x"][1], COLUMN_FRONT, top], 2, CORNER), 1 / math.sqrt(2)
-    s.cut_slab(pf.add([c["foot"], (rear + COLUMN_FRONT) / 2, c["low"]], [c["way"] * k, 0.0, -k], 30.0), [c["way"] * k, 0.0, k], [0.0, 1.0, 0.0], 200.0, 60.0, 60.0)
-    return s
+def _plate(x, y, z, r=CORNER):
+    """A block that is printed lying on its side at the higher y: its edges along the way it is printed are round."""
+    return pf.rounded([x[0], y[0], z[0]], [x[1], y[1], z[1]], 1, r)
 
 
 def _back():
-    p, d, (x, z), rear, k = BACK, BUNDLE["J2"] + 0.4, BORE, COLUMN_FRONT - TIED, 1 / math.sqrt(2)
-    s = pf.rounded([x - HALF, rear, p["lean"] - 10], [x + HALF, COLUMN_FRONT, z - 0.4], 2, CORNER)
-    s.cut_slab(pf.add([MAST["x"][0], rear, p["lean"]], [-k, 0.0, -k], 30.0), [-k, 0.0, k], [0.0, 1.0, 0.0], 200.0, 60.0, 60.0)
-    s.cut_slab(pf.add([x, rear, p["over"]], [0.0, -k, -k], 30.0), [0.0, -k, k], [1.0, 0.0, 0.0], 200.0, 60.0, 60.0)
-    s.cut_box([x - 20, rear - 1, p["lean"] - 11], [x + 20, p["rear"], p["over"] - (p["rear"] - rear)])
+    p, d, (x, z), rear = BACK, BUNDLE["J2"] + 0.4, BORE, COLUMN_FRONT - TIED
+    s = _plate((x - HALF, x + HALF), (rear, COLUMN_FRONT), (p["foot"] - 2.0, z - 0.4))
+    s.add_solid(_plate((x - HALF, LEGS["left"][0] + 3.0), FRAME["y"], p["neck"]))
     _groove(s, 1, rear, COLUMN_FRONT, [x, 0.0, z], d)
     low = z - d / 2 - HOLD_WEB
     _ties(s, 1, rear, 2, low - HOLD_TIE[1], low, x)
@@ -290,37 +306,56 @@ def _back():
 
 
 def shoulder():
-    x, y, z = FOOT["x"], FOOT["y"], FOOT["z"]
-    s = pf.rounded([x[0], y[0], z[0]], [x[1], y[1], z[1]], 2, CORNER)
-    s.add_solid(pf.rounded([x[0], WALL["y"][0], z[0]], [x[1], WALL["y"][1], WALL["top"]], 2, CORNER))
-    s.add_solid(_column(COLUMNS[0], y[0], WALL["top"]))      # below the board's edge it is as deep as the foot
-    s.add_solid(pf.rounded([MAST["x"][0], MAST["rear"], WALL["top"] + 4.0], [MAST["x"][1], COLUMN_FRONT, MAST["top"]], 2, CORNER))
+    f, y, top, left, right, deep = FEET, FRAME["y"], FRAME["top"], LEGS["left"], LEGS["right"], (FEET["y"][0], FRAME["y"][1])
+    s = pf.Solid()
+    s.add_solid(_plate(f["left"], f["y"], (f["low"], f["high"])))
+    foot = _plate(f["right"], f["y"], (f["low"], f["high"]))
+    foot.cut_box([f["right"][0] - 1, f["y"][0] - 1, f["bare"][1]], [f["bare"][0], f["y"][1] + 1, f["high"] + 1])
+    s.add_solid(foot)
+    s.add_solid(_plate(f["left"], deep, (f["high"] - 2.0, LEGS["lug"] + 3.0)))              # below that the ear of the wires' hold is beside it
+    s.add_solid(_plate(left, deep, (LEGS["lug"] + 1.0, LEGS["deep"])))
+    s.add_solid(_plate((right[0], f["right"][1]), deep, (f["high"] - 3.0, LEGS["deep"])))
+    s.add_solid(_plate(right, deep, (LEGS["lug"], LEGS["deep"])))
+    s.add_solid(_plate(left, y, (LEGS["lug"] + 1.0, STEP_UP[1])))
+    s.add_solid(_plate((STEP_UP[0], left[1]), y, (LEGS["lug"] + 1.0, top)))
+    s.add_solid(_plate(right, y, (LEGS["lug"], top)))
+    for low, high in BARS:
+        s.add_box([left[1] - 2, y[0], low], [right[0] + 2, y[1], high])
+    s.add_box([left[1] - 2, deep[0], BARS[0][0]], [right[0] + 2, y[1], LEGS["deep"]])
     s.add_solid(_back())
-    for c, (hole_x, hole_z) in zip(COLUMNS, BOARD_HOLES):
-        s.add_solid(_column(c, c["rear"], TOP))
-        s.add_solid(_boss(hole_x, hole_z, c["rear"]))
-        s.cut_cyl([hole_x, BOARD_BACK - 1, hole_z], [hole_x, BOARD_BACK + TAP_DEEP, hole_z], TAP)
-    for hole_x, hole_z in FOOT_SCREWS:
-        _screw_hole(s, [hole_x, y[1], hole_z], [0.0, 1.0, 0.0], y[1] - y[0] - UNDER_HEAD)
-    for slot in TIE["x"]:
-        s.cut_box([slot - TIE["wide"] / 2, y[0] - 1, TIE["z"][0]], [slot + TIE["wide"] / 2, COLUMN_FRONT + 1, TIE["z"][1]])
+    for x, z in BOARD_HOLES:
+        s.add_cyl([x, y[0] + 1, z], [x, BOARD_BACK, z], BOSS)
+        s.cut_cyl([x, BOARD_BACK - 1, z], [x, BOARD_BACK + TAP_DEEP, z], TAP)
+    for x, z in PADS:
+        s.add_cyl([x, y[1] - 1, z], [x, PAD_TIP, z], PAD)
+    s.add_cyl([BOARD_REST[0], y[0] + 1, BOARD_REST[1]], [BOARD_REST[0], BOARD_BACK, BOARD_REST[1]], 6.0)
+    for x, z in FOOT_SCREWS:
+        _screw_hole(s, [x, f["y"][1], z], [0.0, 1.0, 0.0], f["y"][1] - f["y"][0] - UNDER_HEAD)
     e = END_TIE
-    s.cut_box([e["x"][0], e["y"][0], z[0] - 1], [e["x"][1], e["y"][1], e["z"][1]])
-    for low, high in ((z[0] - 1, e["floor"]), e["z"]):
-        s.cut_box([COLUMNS[0]["x"][0] - 1, e["y"][0], low], [e["x"][1], e["y"][1], high])
-    b, z1, edge = TIE["x"][1] + TIE["wide"] / 2, TIE["z"][1], COLUMNS[1]["x"][0]                   # the second one cuts into the column, whose edge would hang over it
-    s.cut_solid(pf.prism([[b, y[0] - 1, z1 - 0.1], [edge - 0.5, y[0] - 1, z1 - 0.1], [edge - 0.5, y[0] - 1, z1 + b - edge + 0.5], [b, y[0] - 1, z1]], [0.0, 1.0, 0.0], y[1] - y[0] + 5))
-    _bed(s, [x[0], y[0], z[0]], [x[1], y[1], z[1]], 2)
+    s.cut_box([e["x"][0], e["y"][0], f["low"] - 1], [e["x"][1], e["y"][1], e["z"][1]])
+    for low, high in ((f["low"] - 1, e["floor"]), e["z"]):
+        s.cut_box([left[0] - 1, e["y"][0], low], [e["x"][1], e["y"][1], high])
     return s
 
 
-def _boss(x, z, foot):
-    """What the board lies on: round where it touches it, and before that on a slope of 45 degrees, so that it prints without support."""
-    r, neck = BOSS / 2, BOARD_BACK + 0.6
-    s = pf.Solid()
-    s.add_cyl([x, foot + 0.5, z], [x, BOARD_BACK, z], BOSS)
-    deep = foot - neck
-    s.add_solid(pf.prism([[x - r, neck, z], [x - r, neck, z - r], [x - r, foot, z - r - deep], [x - r, foot, z]], [1.0, 0.0, 0.0], BOSS))
+def hold_shoulder():
+    p, d = HOLD_SHOULDER, BUNDLE["J1"] + 0.4
+    x, (y0, y1), low, half, (left, right), rear = p["x"], p["y"], p["low"], p["half"], p["way"], p["rear"]
+    middle = low + p["slot"] + p["web"] + d / 2
+    s = pf.rounded([x - half, y0, low], [x + half, y1, middle - 0.4], 1, CORNER)
+    edge = x + half                                         # the plate on the foot, from the ear to the wires' groove; it widens on a slope, as it is printed standing on the ear
+    s.add_solid(pf.prism([[left, FEET["y"][1] + 0.6, low], [right, FEET["y"][1] + 0.6, low], [right, y1, low], [left, y1, low]], [0.0, 0.0, 1.0], p["plate"] - low))
+    s.add_solid(pf.prism([[right - 1, y0 - (edge - right) - 1, low], [right, y0 - (edge - right), low], [edge, y0, low], [edge, y1, low], [right - 1, y1, low]], [0.0, 0.0, 1.0], p["plate"] - low))
+    s.cut_solid(pf.prism([[left - 1, y1 + 1, low - 1], [x - half, y1 + 1, low - 1], [x - half, y0 - 1, low - 1], [left - 1, y0 - 1 - (x - half - left + 1), low - 1]], [0.0, 0.0, 1.0], 12.0))        # past the head of the screw beside it
+    (e0, e1) = p["ear"]
+    s.add_solid(pf.rounded([e0, rear, p["foot"]], [e1, rear + UNDER_HEAD, p["plate"]], 1, CORNER))
+    s.add_box([left, rear, low], [e1, FEET["y"][1] + 0.6 + 0.5, p["plate"]])
+    s.cut_solid(pf.prism([[edge - 2.7, y0 - 9, low - 0.1], [edge + 0.1, y0 - 9, low - 0.1], [edge + 0.1, y0 - 9, low + 2.7]], [0.0, 1.0, 0.0], y1 - y0 + 10))        # the foot rises towards its wall there
+    _groove(s, 1, y0, y1, [x, 0.0, middle], d)
+    _ties(s, 1, y1 - TIED, 2, low - 1, low + p["slot"], x)
+    for sx, sz in p["screws"]:
+        _screw_hole(s, [sx, rear + UNDER_HEAD, sz], [0.0, 1.0, 0.0], 0.0)
+    _bed(s, [e0, rear, p["foot"]], [e1, rear + 1, p["plate"]], 1)
     return s
 
 
@@ -731,35 +766,32 @@ def bench_cables():
 
 
 def clamp_base():
-    c, d, p = DIP, BUNDLE["J1"] + 0.8, CLAMP_BASE
+    c, d, p, half = DIP, BUNDLE["J1"] + 0.8, CLAMP_BASE, CLAMP_BASE["half"]
     s = pf.Solid()
     s.add_cyl([0, 0, p["floor"]], [0, 0, p["top"]], p["d"])
     ring = pf.Solid()                                       # the edge on the printer's bed
     ring.add_cyl([0, 0, -1], [0, 0, BED], p["d"] + 2)
     ring.cut_cone([0, 0, -1], p["d"] - 2 * (BED + 1), [0, 0, BED], p["d"])
     s.cut_solid(ring)
-    for x, y in CLAMP_EARS:
-        lo, hi = [x - EAR_HALF, min(0.0, y / abs(y) * EAR_OUT), p["top"]], [x + EAR_HALF, max(0.0, y / abs(y) * EAR_OUT), p["top"] + UNDER_HEAD]
-        ear = pf.rounded(lo, hi, 2, 2.0)
-        ear.cut_box([x - 20, -p["half"], 0], [x + 20, p["half"], 40])
-        s.add_solid(ear)
-    ends = c["over"][1] + c["r"]
-    s.add_solid(pf.rounded([p["lip"], -p["half"], p["top"]], [0.0, p["half"], ends - 1.0], 2, 2.0))       # two low cheeks beside the wires, out over the plate's edge
+    end, wide, ends = p["end"], p["foot"], c["over"][1] + c["r"]
+    s.add_solid(pf.rounded([-wide, p["ear"][0], p["top"]], [wide, p["foot_to"], p["top"] + UNDER_HEAD], 2, 3.0))        # the tongue on the plate
+    s.add_solid(pf.rounded([-p["ear"][2], p["ear"][0], p["top"]], [p["ear"][2], p["ear"][1], p["top"] + UNDER_HEAD], 2, 3.0))
+    s.add_solid(pf.rounded([-half, end, p["top"]], [half, 0.0, ends - 1.0], 2, 2.0))                            # two low cheeks beside the wires
     front, back = p["column"]
-    s.add_solid(pf.rounded([front, -p["half"], p["floor"] + 1], [back, p["half"], p["high"]], 2, CORNER))
-    way = [[p["lip"] - 5, 0.0, ends], [c["over"][0], 0.0, ends]] + _arc(c["over"], c["r"], 90.0, 90.0 - c["angle"])[1:]
+    s.add_solid(pf.rounded([-half, front, p["floor"] + 1], [half, back, p["high"]], 2, CORNER))
+    way = [[0.0, p["ear"][0] - 5, ends], [0.0, c["over"][0], ends]] + _arc(c["over"], c["r"], 90.0, 90.0 - c["angle"])[1:]
     way += _arc(c["under"], c["r"], 270.0 - c["angle"], 360.0)[1:]
+    way = [q if q[0] == 0.0 and i < 2 else [0.0, q[0], q[2]] for i, q in enumerate(way)]
     s.cut_solid(_way(way, d, p["high"] + 1))
-    s.cut_cyl([c["x"], 0, c["under"][1] - 0.5], [c["x"], 0, p["high"] + 1], d)
-    s.cut_cone([c["x"], 0, p["high"] - MOUTH], d, [c["x"], 0, p["high"] + 0.5], d + 2 * MOUTH + 1)
-    x = c["x"] + d / 2 + HOLD_WEB
+    s.cut_cyl([0, c["x"], c["under"][1] - 0.5], [0, c["x"], p["high"] + 1], d)
+    s.cut_cone([0, c["x"], p["high"] - MOUTH], d, [0, c["x"], p["high"] + 0.5], d + 2 * MOUTH + 1)
+    y = c["x"] + d / 2 + HOLD_WEB
     for z in p["ties"]:
-        s.cut_box([x, -p["half"] - 1, z - HOLD_TIE[0] / 2], [x + HOLD_TIE[1], p["half"] + 1, z + HOLD_TIE[0] / 2])
-    x, y, out = EAR_TIE
-    a, b = x - HOLD_TIE[0] / 2, x + HOLD_TIE[0] / 2
-    for lo, hi in ((y - out - HOLD_TIE[1], y - out), (y + out, y + out + HOLD_TIE[1])):
-        s.cut_box([a, lo, p["top"] - 1], [b, hi, p["top"] + UNDER_HEAD + 1])
-    s.cut_box([a, y - out - HOLD_TIE[1], p["top"]], [b, y + out + HOLD_TIE[1], p["top"] + 1.2])
+        s.cut_box([-half - 1, y, z - HOLD_TIE[0] / 2], [half + 1, y + HOLD_TIE[1], z + HOLD_TIE[0] / 2])
+    for y in p["round"]:                                    # a tie round the cheeks and all that lies in them: down through the tongue on both sides, and under it in a groove
+        for x in (-half - HOLD_TIE[1], half):
+            s.cut_box([x, y - HOLD_TIE[0] / 2, p["top"] - 1], [x + HOLD_TIE[1], y + HOLD_TIE[0] / 2, p["top"] + UNDER_HEAD + 1])
+        s.cut_box([-half - HOLD_TIE[1], y - HOLD_TIE[0] / 2, p["top"] - 1], [half + HOLD_TIE[1], y + HOLD_TIE[0] / 2, p["top"] + 1.2])
     for x, y in CLAMP_EARS:
         _screw_hole(s, [x, y, p["top"]], [0.0, 0.0, -1.0], 0.0)
     return s
@@ -771,12 +803,6 @@ def saddle_shoulder():
     nose = d / 2 + 0.2
     s = pf.rounded([nose, -p["half"], p["floor"]], [p["end"], p["half"], p["top"]], 2, 1.5)
     _bed(s, [nose, -p["half"], p["floor"]], [p["end"], p["half"], p["top"]], 2)
-    for x0, side in SADDLE_TIES:                            # beside each tie the block is only the keel, wider where its head lies
-        for y in (1.0, -1.0):
-            wide = TIE_HEAD if y == side else TIE_BAND
-            lo, hi = sorted((y * p["keel"], y * (p["half"] + 1)))
-            s.cut_box([x0, lo, p["floor"] - 1], [x0 + wide, hi, p["top"] + 1])
-        s.cut_box([x0, -p["keel"] - 1, p["floor"] + p["web"]], [x0 + TIE_BAND, p["keel"] + 1, p["floor"] + p["web"] + p["slot"]])
     way = [[0.0, 0.0, p["floor"] - 5]] + _arc((p["bend"], middle - p["bend"]), p["bend"], 180.0, 90.0) + [[p["end"] + 5, 0.0, middle]]
     s.cut_solid(_way(way, d, p["top"] + 1))
     s.cut_cone([p["end"] - MOUTH, 0, middle], d, [p["end"] + 0.5, 0, middle], d + 2 * MOUTH + 1)
@@ -858,22 +884,35 @@ def clamp_upper_arm():
 
 
 def clamp_forearm():
-    p, d, e = FOREARM, BUNDLE["J3"] + 0.4, BUNDLE["J4"] + 0.4
-    x0, y, z, face, bed = p["x"], p["y"], p["z"], p["face"], p["bed"]
-    (r0, r1), (a0, a1, high), end = p["root"], p["arm"], p["end"]
-    s = pf.rounded([x0, face - UNDER_HEAD, bed], [r1, face, p["high"]], 1, 2.0)                   # against the forearm; printed lying on the side at `bed`
+    p, d = FOREARM, BUNDLE["J3"] + 0.4
+    x0, y, z, face = p["x"], p["y"], p["z"], p["face"]
+    s = pf.rounded([x0, face - UNDER_HEAD, p["bed"]], [p["to"], face, p["high"]], 1, 2.0)         # against the forearm; printed standing on this foot
     s.add_solid(pf.rounded([x0, y + 0.4, z - p["half"]], [x0 + TIED, face, z + p["half"]], 1, 1.0))
-    s.add_solid(pf.rounded([r0, a0, bed], [r1, face, high], 2, 1.0))
-    s.add_solid(pf.rounded([r0, a0, bed], [end - 2, a1, high], 2, 1.0))
-    s.add_solid(pf.rounded([r0, a0, bed], [end + TIED, a1, p["low"]], 2, 1.0))
-    s.add_solid(pf.rounded([end, p["keel"][0], bed + 1], [end + TIED, p["keel"][1], p["top"]], 2, 0.6))
-    _groove(s, 0, x0, x0 + TIED, [0.0, y, z], d, (1, -1.0))
-    _groove(s, 0, end, end + TIED, [0.0, 0.0, z], e)
-    low = z - e / 2 - HOLD_WEB
+    _groove(s, 0, x0, x0 + TIED, [0.0, y, z], d)
     _ties(s, 0, x0, 1, y + d / 2 + HOLD_WEB, y + d / 2 + HOLD_WEB + HOLD_TIE[1], z)
-    _ties(s, 0, end, 2, low - HOLD_TIE[1], low, 0.0)
     for sx, sz in p["screws"]:
         _screw_hole(s, [sx, face, sz], [0.0, 1.0, 0.0], 12.0)
+    return s
+
+
+def clamp_j4():
+    """In a frame of its own (arm/bought.toml, "behind J4"): x along the joint's axis towards the wrist, y out from it to the arm, z up as it is printed."""
+    p, d, c = BEHIND_J4, BUNDLE["J4"] + 0.4, CORNER
+    (x0, wall), (r0, r1), (w0, w1, w2), half = p["x"], p["r"], p["w"], p["half"]
+    near = x0 + TIED + p["root"]
+    flat = lambda corners, low, high: pf.prism([[x, y, low] for x, y in corners], [0.0, 0.0, 1.0], high - low)
+    s = flat([(wall - p["thick"], r0), (wall, r0), (wall, r1 - c), (wall - c, r1), (wall - p["thick"], r1)], w0, w2)       # against the wall
+    s.add_solid(flat([(x0 + TIED, r0), (wall - 1.0, r0), (wall - 1.0, r1), (x0 + TIED, r1)], w0, w1))               # the arm
+    s.add_solid(flat([(x0, r0), (near, r0), (near, r1), (x0 + c, r1), (x0, r1 - c)], w0, w1))                       # the corner, a slope into it, and the column: beside the arm the key goes past it
+    s.add_solid(flat([(x0 + TIED - 0.5, r0 - p["root"] - 0.5), (near, r0), (near, r0 + 0.5), (x0 + TIED - 0.5, r0 + 0.5)], w0, w1))
+    s.add_box([x0, 0.4, w0], [x0 + TIED, r0 + 0.5, w1])
+    s.add_box([x0, 0.4, w1 - 1.0], [x0 + TIED, r0 - 1.0, half])
+    low = d / 2 + HOLD_WEB
+    s.cut_box([x0 - 1, -1.0, w0 - 1], [x0 + TIED + 1, low + HOLD_TIE[1] + 2.5, -half])                              # as thin round the ties as on the other side
+    _groove(s, 0, x0, x0 + TIED, [0.0, 0.0, 0.0], d)
+    _ties(s, 0, x0, 1, low, low + HOLD_TIE[1], 0.0)
+    for z in p["screws"]:
+        _screw_hole(s, [wall, p["screws_r"], z], [1.0, 0.0, 0.0], 130.0)
     return s
 
 
@@ -943,6 +982,58 @@ def strap_wrist():
     return s
 
 
+def mark_plug(name):
+    """Drawn from the sensor's hole: along it into the metal, and towards the ear's screw."""
+    import mounts
+    p, joint = MARK_PLUG, pf.joints()[name]
+    k = pf.plane(joint["axis"])[0]
+    row, = [m for m in mounts.MOUNTS if m[1] == [f"mark's sensor, {name}, ear"]]
+    screw, into = list(row[6][0]), [float(v) for v in row[5]]
+    at = pf.mark_at(joint, screw[k], True)
+    deep = pf.dims.MARK_DEEP[name]
+    way = [b - a for a, b in zip(at, screw)]
+    far = math.hypot(*way)
+    way = [v / far for v in way]
+    side = [into[1] * way[2] - into[2] * way[1], into[2] * way[0] - into[0] * way[2], into[0] * way[1] - into[1] * way[0]]
+    put = lambda u, v, w: [q + u * a + v * b + w * c for q, a, b, c in zip(at, way, side, into)]     # towards the screw, across, into the metal
+    s = pf.Solid()
+
+    def block(u, v, w):
+        s.add_slab(put(sum(u) / 2, sum(v) / 2, sum(w) / 2), way, into, u[1] - u[0], w[1] - w[0], v[1] - v[0])
+    top, half = -p["over"], p["ear"] / 2
+    tip = deep - p["sensor"][2]                             # the rod's end under the sensor
+    s.add_cyl(put(0, 0, top - p["neck"]), put(0, 0, tip + p["seat"]), p["d"])
+    s.add_cyl(put(0, 0, top - p["neck"]), put(0, 0, top), 2 * half)
+    block((0.0, far), (-half, half), (top - p["neck"], top))
+    s.add_cyl(put(far, 0, top - p["neck"]), put(far, 0, top), 2 * half)
+    s.add_cyl(put(far, 0, -UNDER_HEAD), put(far, 0, top), 2 * half)
+    long, wide, _ = p["sensor"]                             # it lies in a shallow seat, its legs to the side away from the screw
+    s.cut_slab(put(-p["d"] / 2, 0, tip + 10), way, into, p["d"] + wide + 0.2, 20.0, long + 0.2)
+    s.cut_slab(put(-p["d"] / 2, 0, (tip + top) / 2), way, into, 2 * p["groove"][1], tip - top + 20.0, p["groove"][0])
+    s.cut_cyl(put(far, 0, 1), put(far, 0, -UNDER_HEAD - 1), CLEAR)
+    return s
+
+
+def board_tray():
+    p = BOARD_TRAY
+    z0, floor, top = PLATE, PLATE + p["floor"], p["top"]
+    s = pf.rounded([*p["floors"][0][0], z0], [*p["floors"][0][1], floor], 2, 4.0)
+    for a, b in p["floors"][1:]:
+        s.add_solid(pf.rounded([*a, z0], [*b, floor], 2, 4.0))
+    for a, b in p["open"]:
+        s.cut_solid(pf.rounded([*a, z0 - 1], [*b, floor + 1], 2, 4.0))
+    for (x, y), d in zip(p["screws"], p["under"]):
+        s.add_cyl([x, y, z0], [x, y, z0 + UNDER_HEAD], d)
+    for (x, y), d in [(q, BOSS) for q in p["holes"]] + [(q, 6.0) for q in p["rests"]]:
+        s.add_cyl([x, y, z0], [x, y, top], d)
+    for x, y in p["holes"]:
+        s.cut_cyl([x, y, z0 - 1], [x, y, top + 1], TAP)
+    for x, y in p["screws"]:
+        _screw_hole(s, [x, y, z0], [0.0, 0.0, -1.0], 0.0)
+    _bed(s, [*(min(a[k] for a, _ in p["floors"]) for k in (0, 1)), z0], [*(max(b[k] for _, b in p["floors"]) for k in (0, 1)), floor], 2)
+    return s
+
+
 def spacer(high):
     """Chamfered below, where it stands on the metal: what is squeezed out of the first layer would come near a board's copper."""
     s = pf.Solid()
@@ -956,7 +1047,7 @@ def spacer(high):
 
 
 MAKE = {"T board carrier shoulder": shoulder, "T board carrier elbow": elbow, "hotend wedge": wedge, "Orbiter plate": orbiter_plate, "Orbiter duct": orbiter_duct, "camera post open side": lambda: post("open side"), "camera post upper arm side": lambda: post("upper arm's side"),
-        "camera bracket": bracket, "camera head": lambda: head("shoulder, open side"), "camera head mast": lambda: head("bench mast"), "Jetson tray": tray, "plug plate": plug_plate, "wire clamp bench trunk": bench_trunk, "wire clamp bench cables": bench_cables, "wire clamp base": clamp_base, "wire saddle shoulder": saddle_shoulder, "wire strap shoulder": strap_shoulder,
-        "wire clamp elbow": clamp_elbow, "wire clamp upper arm": clamp_upper_arm, "wire clamp forearm": clamp_forearm, "wire clamp wrist": clamp_wrist, "wire cradle wrist": cradle_wrist, 
-        "wire strap wrist": strap_wrist, "board spacer 4": lambda: spacer(4.0), "board spacer 10": lambda: spacer(10.0)}
-UNDER = {"board spacer 4": "T board, base", "board spacer 10": "control board"}         # which board stands on it
+        "camera bracket": bracket, "camera head": lambda: head("shoulder, open side"), "camera head mast": lambda: head("bench mast"), "Jetson tray": tray, "plug plate": plug_plate, "wire clamp bench trunk": bench_trunk, "wire clamp bench cables": bench_cables, "wire clamp base": clamp_base, "wire saddle shoulder": saddle_shoulder, "wire strap shoulder": strap_shoulder, "wire clamp shoulder": hold_shoulder,
+        "wire clamp elbow": clamp_elbow, "wire clamp upper arm": clamp_upper_arm, "wire clamp forearm": clamp_forearm, "wire clamp behind J4": clamp_j4, "wire clamp wrist": clamp_wrist, "wire cradle wrist": cradle_wrist, 
+        "wire strap wrist": strap_wrist, "mark plug J1": lambda: mark_plug("J1"), "mark plug J2": lambda: mark_plug("J2"), "mark plug J3": lambda: mark_plug("J3"), "board tray base": board_tray, "board spacer 8": lambda: spacer(8.0), "board spacer 10": lambda: spacer(10.0)}
+UNDER = {"board spacer 8": "forearm board", "board spacer 10": "control board"}         # which board stands on it

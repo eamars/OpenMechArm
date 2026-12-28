@@ -42,9 +42,11 @@ from workers import side_by_side  # noqa: E402
 SEE = {"gripper": ("gripper", [(0.0, 0.0, 121.0), (8.0, 0.0, 116.0), (0.0, 0.0, 154.0)]), "hotend": ("nozzle", [(2.1, 2.1, 0.0)])}
 VIEW = .8               # of the way from the middle of the picture to its edge, sideways and upwards
 CUTS = .5               # mm³: less is a touch
-WIRES_ENTER = ("plug", "trunk T", "wire clamp", "wire saddle", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "room for its lugs", "contact block", "cable tie, ",
+WIRES_ENTER = ("plug", "wire clamp", "wire saddle", "wire strap", "wire clip", "wire cradle", "earth lug", "forearm board", "contact block", "cable tie, ",
                "wires")      # by their names
-FOOT, ROOM = ", standoff", ", room for "       # what a board stands on; what is only kept free
+FOOT = ", standoff"         # what a board stands on
+ROOM, PINS = bought_items.ROOM, bought_items.PINS
+UNDER = ("T board carrier", "board tray", "forearm board, standoff")        # the room for the pins below an outline, and what may stand in it: CAD/carriers/try_carriers.py looks how
 HELD = .3               # mm: nearer than this counts as standing on it
 TIED = 30.0             # mm along its wire: a plug without a latch, hung on more wire than this, shakes loose
 SHARP, TOUCHES = 70.0, .6       # an edge whose faces turn by more than this many degrees; nearer than this, mm, a wire may rub on it
@@ -56,10 +58,11 @@ TOGETHER = [("extruder", "hotend, heater"), ("hotend, heater", "nozzle"), ("hote
             *(("hotend, power board" + room, f"hotend, wires, {n}") for n, room in (("from the tool plate", ", room for its plugs, right"), ("to the heater", ", room for its plugs, right"),
               *((n, ", room for its plugs, left") for n in ("to the sensor", "to the motor", "to the heatsink fan", "to the cooling fan")))),
             ("hotend, cooling fan", "hotend, wires, to the cooling fan"),
-            *(("gripper, body, board's tongue", f"gripper, {n}") for n in ("motor", "board")), *(("gripper, plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")), ("gripper, board, plug in", "gripper, wires"), *(("converter", t) for t in ("converter board", "converter board, between the screws", *(f"converter board, standoff {i}" for i in range(1, 5)))),
+            *(("gripper, body, board's tongue", f"gripper, {n}") for n in ("motor", "board")), *(("gripper, plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")), ("gripper, board, plug in", "gripper, wires"),
             ("wire strap, wrist bracket 1, tongue", "wire strap, wrist bracket 1, ties"),
-            ("wire clamp, base, ear 1", "cable tie, J1's plug"), ("wire cradle, wrist bracket 2, finger", "cable tie, J6's plug"),
-            *(("cable tie, gripper motor's plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")), ("cable tie, touch probe's cable", "touch probe, wires"),
+            ("wire clamp, base, cheeks", "cable tie, J1's plug"), ("wire clamp, base, tongue", "cable tie, J1's plug"), ("wire cradle, wrist bracket 2, finger", "cable tie, J6's plug"),
+            *(("cable tie, gripper motor's plug", f"gripper, {w}") for w in ("wires", "wires, to the motor")), ("cable tie, touch probe's cable", "touch probe, wires"), *((f"touch probe, foot, {a}", f"touch probe, {b}") for a in ("base", "core") for b in ("shank", "foot, its two side screws' heads")),
+            ("touch probe, body", "touch probe, wires"), ("touch probe, plug", "touch probe, wires"), ("clamp's resistor", "clamp's resistor, tags"),
             ("wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"), ("wire saddle, shoulder bracket, tail", "wire strap, shoulder bracket"),     # the strap presses on it
             ("tool plate", "pad board"),            # it lies in a recess that the plate's outline does not show
             ("camera, wired, room for a board behind it", "camera, wired, USB plug, the other way")]          # with that board there is no USB
@@ -153,7 +156,7 @@ def held(items, around):
     firm = [(o, bound(o, HELD)) for _, o, _ in around] + [(b, bound(b, HELD)) for b in [solids.box([*rear, -dims.BENCH_TOP], [*front, 0])]]
     left = [(s["name"], solids.own_board(s) if "board" in s else pieces[0]) for s, pieces in items if not bought_items.is_wire(s["name"]) and s["kind"] != "wire" and ROOM not in s["name"]
             and not s["name"].startswith("cable tie, ") and "seat" not in s and "hangs" not in s]   # they sit on wires, or in the skin, which skin/try_skin.py looks at
-    wires = {(s["name"], s["on"]): pieces for s, pieces in items if bought_items.is_wire(s["name"])}
+    wires = {(s["name"], s["on"]): pieces for s, pieces in items if s["kind"] == "wire"}
     loose = [s["name"] for s, pieces in items if "hangs" in s and not any(BRepExtrema_DistShapeShape(pieces[0], w).Value() < HELD for w in wires.get((s["hangs"], s["on"]), []))]
     while True:
         new = []
@@ -236,6 +239,11 @@ def edges(_):
     return wrong, seen
 
 
+def _board(name):
+    """Whose room it is."""
+    return "forearm board" if name.startswith("forearm board") else name.split(ROOM)[0].split(PINS)[0]
+
+
 def place(fitted):
     """Overlaps, the tool mount, heat and sight with this fitted: a list of sentences, and the names of all that was looked at."""
     around, items, wrong = fixed(), solids.bought(fitted), []
@@ -254,6 +262,9 @@ def place(fitted):
             wires = [bought_items.is_wire(q["name"]) for q in (s, t)]
             if frozenset((s["name"], t["name"])) in together or (any(wires) and any(w in (s if wires[1] else t)["name"] for w in WIRES_ENTER)):
                 continue
+            rooms = [q["name"] for q in (s, t) if ROOM in q["name"] or PINS in q["name"]]
+            if rooms and (_board(s["name"]) == _board(t["name"]) or any(PINS in n for n in rooms) and any(q["name"].startswith(UNDER) for q in (s, t))):
+                continue                                    # rooms of one board, or the pins' and what the board stands on
             if "board" in s and "board" in t and s["board"][0] == t["board"][0] and np.allclose(s["board"][1], t["board"][1]):
                 continue                                    # two boxes of one board
             mine = pieces
@@ -310,7 +321,7 @@ def friction(fitted):
     items = solids.bought(fitted)
     wires = [s for s, _ in items if s["kind"] == "wire"]
     ties = [(s["name"], p) for s, pieces in items if s["name"].startswith("cable tie, ") for p in pieces]
-    ends = [p for s, pieces in items if s["name"].startswith(("trunk T", "T board", "forearm board")) for p in pieces]
+    ends = [p for s, pieces in items if s["name"].startswith(("T board", "forearm board")) for p in pieces]
     off = lambda p, solid: BRepExtrema_DistShapeShape(BRepBuilderAPI_MakeVertex(solids.pnt(p)).Vertex(), solid).Value()
     out = []
     for s, _ in items:

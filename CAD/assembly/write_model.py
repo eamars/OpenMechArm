@@ -42,7 +42,7 @@ def touch_probe():
     waits, home, drawn = tool_change.waiting(tool_change.TOOLS.index("touch probe")), np.eye(4), solids.tool_parts()
     home[:3, 3], home[:3, :3] = solids.bought_items.all_frames()["tool face"]
     itself, (middle, ball) = outside.of.probe()
-    heads = [solids.cylinder(a, [a[0] - 3.0, *a[1:]], 5.5) for a in outside.of.shank_screws()]
+    heads = [solids.cylinder(a, b, 5.5) for a, b in outside.of.heads()]
     return [("touch probe, tool plate", solids.placed(drawn["tool plate"], waits @ np.linalg.inv(home)), METAL)] + [(f"touch probe{n}", solids.placed(s, waits), look) for n, s, look in (
         (", foot", drawn["probe foot"], METAL), ("", itself.shape(), "Black"), (", ball", BRepPrimAPI_MakeSphere(solids.pnt(middle), ball / 2).Shape(), METAL),
         *((f", screw {i}", h, SCREW) for i, h in enumerate(heads, 1)))]

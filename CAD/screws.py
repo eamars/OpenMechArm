@@ -4,6 +4,8 @@ Plain data, no packages. fit.py checks them on the drawn parts; arm/bought.py ta
 """
 
 import math
+import tomllib
+from pathlib import Path
 
 # name, screw, its length, head Ø, key Ø; the part its head sits on, that hole's Ø, how many; which joint's
 # circle it lies on and the radius (or None); the way it goes in. What is already there then: arm/order.toml
@@ -41,13 +43,17 @@ HOLDERS = {"tools' holders, plate and foot to the posts": (25, 4, True), "tools'
 # what stands on wood or clamps plastic is tightened once more after the first weeks (arm/order.toml), so a key has to reach it on the finished arm too. By the names here, or of the
 # thing in mounts.py. True: the screw comes right out for it, to get its glue. AGAIN_BEFORE: not after weeks, but while the arm is put together, before this thing
 # comes, the first that gets in the way
-AGAIN = {"base to bench": True, "tools' holders to the bench": True, "mast's foot to the bench": True, "mast's camera head to the mast": False, "camera heads to their posts": False, "plug plate": False, "Jetson tray": False, "control board": False,
-         "converter": True}         # its heat pad gives
-AGAIN_BEFORE = {"converter": "wires, through the elbow joint"}
+AGAIN = {"base to bench": True, "tools' holders to the bench": True, "mast's foot to the bench": True, "mast's camera head to the mast": False, "camera heads to their posts": False, "plug plate": False, "Jetson tray": False, "control board": False}
+AGAIN_BEFORE = {}
 SHORT = {"base turn's stop in the top plate": 10.0}       # mm in the thread, less than one and a half diameters: CAD/loads.py has the sum
 WASHER = {"lock ring's stops": 0.8}     # mm of washer under these heads (arm/bought.toml has the washers)
 HEAD_HIGH = {5.5: 3.0, 7.0: 4.0, 10.0: 6.0, 13.0: 8.0}     # by head Ø: M3, M4, M6, M8. All socket head cap screws
 STEEL = 7.85e-6                 # kg/mm³
+
+
+def tight(name):
+    """How tight a group of screws is drawn, N·m: arm/order.toml."""
+    return tomllib.loads((Path(__file__).resolve().parents[1] / "arm" / "order.toml").read_text(encoding="utf-8"))["tight"][name]["nm"]
 
 
 def weight(size, long, head):

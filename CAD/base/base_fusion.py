@@ -102,4 +102,6 @@ def base_top(j1, p1):
     s.cut_cyl([x + TURN_PIN_AT, y, under - 1], [x + TURN_PIN_AT, y, under + KEY_FREE], FOLD_HOLE)
     at = pf.zero_at(j1, top)
     s.cut_cyl(pf.add(at, [0, 0, 1], 1), pf.add(at, [0, 0, -1], top - under + 1), ZERO_PIN)
+    pf.mark_sensor(s, j1, under, top)
+    pf.mounts(s, "base top")
     return s

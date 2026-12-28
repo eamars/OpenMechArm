@@ -14,6 +14,7 @@ Stiffness of the print and what hangs on a board are assumed, see below. The boa
 
 import math
 import sys
+import tomllib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -33,9 +34,15 @@ HOTEND = dict(kg=0.036, size=(46.0, 44.0, 14.0), middle=(0.0, 0.0, 3.0), sensor=
 SEEN, ADDS = 50.0, 0.05         # a second, and the share of such a shaking that the carrier may add (ADR-001, "How it is held"). It means 230 a second or more by itself
 OVER = 0.1              # mm a drawn part may stand out of its boxes
 SOLID = 1.05 * 0.8      # g/cm³ of a print, its hollows counted
-SCREWS = {"T board carrier shoulder": ("shoulder bracket", ("wire clamp, shoulder bracket's foot", "T board carrier, shoulder, foot"), "T board, shoulder"),
-          "T board carrier elbow": ("upper arm", ("T board carrier, elbow, side 1", "T board carrier, elbow, side 2"), "T board, elbow")}
-
+# whose threads hold a carrier, by which things, and the boards on it: their name and place in OUTLINES, which rests of theirs it uses, and whether they shake with it
+SCREWS = {"T board carrier shoulder": ("shoulder bracket", ("T board carrier, shoulder, foot",), [("T board", "shoulder", (0,))]),
+          "T board carrier elbow": ("upper arm", ("T board carrier, elbow, side 1", "T board carrier, elbow, side 2"), [("T board", "elbow", ())]),
+          "board tray base": ("base plate", ("board tray, floor",), [("T board", "base", (0, 1)), ("clamp", "base", ())])}
+LEANS, BACK_OF_J2, PRESSED = "T board carrier shoulder", -42.8, 3.0        # it leans on that joint's back; the least its pads have to press, N, new. The board pulls with a tenth of that in a knock that stops the arm (50 mm/s in 8 ms),
+                        # and plastic lets go of half its press or more in time
+SHAKEN = ("T board carrier shoulder", "T board carrier elbow")
+OUTLINES = REPO / "docs" / "developments_plans" / "ADR-013-v2" / "boards.toml"       # v2's boards before their copper, as electronics gives them. Once their STEP files are there, those hold
+THICK = 1.6             # a board
 
 # a camera's mount: the part it is on, whose threads, the frame the camera is given in, z of the back of its board there
 CAMERAS = {"camera post open side": ("base plate", ("base camera post, open side",), "camera, base, open side", -cf.CAMERA_BOARD),
@@ -58,17 +65,22 @@ HOLDS = {"wire clamp bench trunk": ("base plate", ("wire clamp, trunk past the c
                                     [leg for x in cf.TRUNK["ties"] for leg in (((x, -72.7, 24.2), (0, 0, 1), (1, 0, 0)), ((x, -61.4, 12.9), (0, 1, 0), (1, 0, 0)))]),
          "wire clamp bench cables": ("base plate", ("wire clamp, control board",), [[-155.0, 89.0, 21.6], [-128.0, 89.0, 21.6]], 4.5,
                                      [((x, 89.0, 17.1), (0, 1, 0), (1, 0, 0)) for x in cf.CABLES["ties"]]),
-         "wire clamp base": ("base plate", ("wire clamp, base, ear 1", "wire clamp, base, ear 2"), [[-40.0, 0.0, 18.5], [-24.36, 0.0, 18.5], *cf._arc(cf.DIP["over"], cf.DIP["r"], 90.0, 90.0 - cf.DIP["angle"])[1:],
-                             *cf._arc(cf.DIP["under"], cf.DIP["r"], 270.0 - cf.DIP["angle"], 360.0)[1:], [cf.DIP["x"], 0.0, 26.0]], cf.BUNDLE["J1"], [((14.2, 0.0, z), (0, 1, 0), (0, 0, 1)) for z in cf.CLAMP_BASE["ties"]]),
-         "wire saddle shoulder": (None, (), [[0.0, 0.0, 128.0], *cf._arc((8.0, 131.9), 8.0, 180.0, 90.0), [22.0, 0.0, 139.9]], cf.BUNDLE["J1"],
-                                  [((x + 1.5, 0.0, 134.8), (0, 1, 0), (1, 0, 0)) for x, _ in cf.SADDLE_TIES]),
+         "wire clamp base": ("base plate", ("wire clamp, base, tongue",), [[0.0, -70.0, 18.5], [0.0, -24.36, 18.5], *([0.0, x, z] for x, _, z in cf._arc(cf.DIP["over"], cf.DIP["r"], 90.0, 90.0 - cf.DIP["angle"])[1:]),
+                             *([0.0, x, z] for x, _, z in cf._arc(cf.DIP["under"], cf.DIP["r"], 270.0 - cf.DIP["angle"], 360.0)[1:]), [0.0, cf.DIP["x"], 26.0]], cf.BUNDLE["J1"],
+                             [((0.0, 14.2, z), (1, 0, 0), (0, 0, 1)) for z in cf.CLAMP_BASE["ties"]] + [((x, y, 14.0), (0, 0, 1), (0, 1, 0)) for y in cf.CLAMP_BASE["round"] for x in (-7.4, 7.4)]),
+         "wire saddle shoulder": (None, (), [[0.0, 0.0, 124.0], *cf._arc((cf.SADDLE["bend"], 139.9 - cf.SADDLE["bend"]), cf.SADDLE["bend"], 180.0, 90.0), [22.0, 0.0, 139.9]], cf.BUNDLE["J1"], []),
+         "wire clamp shoulder": ("shoulder bracket", ("wire clamp, shoulder bracket, ear",), [[36.5, -8.0, 149.0], [36.5, -21.0, 149.0], [31.0, -43.0, 149.0]], cf.BUNDLE["J1"],
+                                 [((36.5, y, 142.6), (1, 0, 0), (0, 1, 0)) for y in (-11.9, -16.3)]),
          "wire strap shoulder": ("shoulder bracket", ("wire strap, shoulder bracket",), [[8.0, 0.0, 139.9], [18.0, 0.0, 139.9]], cf.BUNDLE["J1"] + 1.0, []),
          "wire clamp elbow": ("upper arm", ("elbow bridge, foot 1", "elbow bridge, foot 2"), [[300.0, 100.0, 191.0], [300.0, 139.5, 191.0], [264.0, 139.5, 191.0]], cf.BUNDLE["J3"],
                               [((293.0, y, 191.0), (0, 0, 1), (0, 1, 0)) for y in (123.0, 127.4)]),
          "wire clamp upper arm": ("upper arm", ("wire clamp, upper arm's shoulder end, foot",), [[0.0, 70.0, 191.0], [0.0, 89.0, 191.0], [31.0, 89.0, 191.0]], cf.BUNDLE["J2"],
                                   [((x, 81.95, 191.0), (0, 0, 1), (1, 0, 0)) for x in (20.7, 25.1)]),
          "wire clamp forearm": ("forearm", ("wire clamp, forearm, foot",), [[305.0, 2.2, 191.0], [325.5, 2.2, 191.0], [325.5, 1.8, 215.0]], cf.BUNDLE["J3"],
-                                [((x, 9.2, 191.0), (0, 0, 1), (1, 0, 0)) for x in (309.5, 313.9)] + [((x, 0.0, 183.7), (0, 1, 0), (1, 0, 0)) for x in (354.1, 358.5)]),
+                                [((x, 9.2, 191.0), (0, 0, 1), (1, 0, 0)) for x in (309.5, 313.9)]),
+         "wire clamp behind J4": ("forearm end wall", ("wire clamp, J4's back, foot",), [[376.0, 0.0, 191.0], [414.0, 0.0, 191.0]], cf.BUNDLE["J4"],
+                                  [((x, -5.16, 185.84), (0, 1, -1), (1, 0, 0)) for x in (382.9, 387.3)]),
+         **{f"mark plug {j}": (part, (f"mark's sensor, {j}, ear",), [], 0.0, []) for j, part in (("J1", "base top"), ("J2", "shoulder bracket"), ("J3", "upper arm"))},
          "wire clamp wrist": ("wrist bracket 1", ("wire clamp, wrist bracket 1", "wire clamp, post"), [[508.5, -66.0, 190.0], [508.5, -133.5, 186.0], [545.0, -133.5, 186.0]], cf.BUNDLE["J5"],
                               [((x, -133.5, 178.7), (0, 1, 0), (1, 0, 0)) for x in (526.1, 530.5)]),
          "wire cradle wrist": ("wrist bracket 2", ("wire strap, wrist bracket 2, ear 1", "wire strap, wrist bracket 2, ear 2"), [[533.0, -27.0, 191.0], [533.0, -12.0, 191.0]], cf.BUNDLE["J5"],
@@ -93,6 +105,8 @@ def outline(name, shape, there, copy=1):
     """What stands out of its boxes, mm³."""
     boxes = [s for s, _ in there.values() if s.get("printed") == name and s.get("copy", 1) == copy]
     shape = on_arm(shape, boxes[0])
+    if name == LEANS:       # its pads are drawn a little into the joint they press on
+        shape = solids.cut(shape, solids.block(np.array([0.0, BACK_OF_J2 + 50.0, 191.0]), np.eye(3), np.array([300.0, 100.0, 300.0])))
     for s in boxes:
         shape = solids.cut(shape, solids.block(s["at"], s["axes"], s["size"] + 2 * OVER) if s["kind"] == "box" else solids.cylinder(*s["ends"], s["d"] + 2 * OVER))
     left = solids.volume(shape)
@@ -110,10 +124,31 @@ def threads(shape, part, things):
     return wrong
 
 
-def lies_on(shape, board, holes):
-    """The board's holes over those for its screws, and the board on the rings round them alone."""
-    wrong, lies = [], solids.own_board(board)
-    name, at, axes = board["board"]
+def outlined(kind, where):
+    """A board by its outline: the middle of its back on the arm and its three directions, itself, the room behind it, and its holes and rests from that middle."""
+    b = tomllib.loads(OUTLINES.read_text(encoding="utf-8"))[kind]
+    place = next(p for p in b["place"] if p["where"] == where)
+    x, y = (np.array(place[k], float) for k in ("x", "y"))
+    axes, half = np.column_stack([x, y, np.cross(x, y)]), np.array(b["size"]) / 2
+    at = np.array(place["corner"], float) + axes @ [*half, -THICK]
+    holes, rests = (np.array(b.get(k, []), float).reshape(-1, 2) - half for k in ("holes", "rests"))
+    lies = solids.block(at + axes @ [0.0, 0.0, THICK / 2], axes, np.array([*b["size"], THICK]))
+    for h in holes:
+        lies = solids.cut(lies, solids.cylinder(at + axes @ [*h, -1.0], at + axes @ [*h, THICK + 1], cf.CLEAR))
+    behind = solids.block(at - axes @ [0.0, 0.0, b["under"] / 2 + .05], axes, np.array([*b["size"], b["under"] - .1]))
+    return at, axes, lies, behind, holes, rests
+
+
+def lies_on(shape, name, at, axes, lies, behind, holes, rests):
+    """The board's holes over those for its screws, the board on the rings round them and on its rests alone, and nothing else where pins stand out behind it."""
+    wrong = []
+    for h in [*holes, *rests]:
+        behind = solids.cut(behind, solids.cylinder(at + axes @ [*h, 1.0], at + axes @ [*h, -20.0], cf.BOSS + .1))
+    for x, y in rests:
+        if solids.common(shape, solids.cylinder(at + axes @ [x, y, -.25], at + axes @ [x, y, -.15], 5.8)) < .9 * .1 * math.pi / 4 * 5.8 ** 2:
+            wrong.append(f"the {name} has no rest at {(at + axes @ [x, y, 0.0]).round(1).tolist()}")
+    if (v := solids.common(shape, behind)) > .5:
+        wrong.append(f"{v:.1f} mm³ of it stand where the pins of the {name} are")
     for x, y in holes:
         hole, into = at + axes @ [x, y, 0.0], -axes[:, 2]
         if solids.common(lies, rod(hole, into, -9.0, 1.0, 3.0)) > 0.01 or solids.common(lies, rod(hole, into, -1.0, 0.0, 5.0)) < 5.0:
@@ -150,17 +185,21 @@ def on_spacers(shape, board, holes, high):
     return wrong
 
 
-def shaking(name, part, things, board):
-    """Sag of the board under its own weight in the worst direction, mm. Held where each screw presses it on the metal: a cone from under its head, 10 wide."""
+def shaking(name, part, things, at, axes, holes):
+    """Sag of the board on it under its own weight in the worst direction, mm. Held where each screw presses it on the metal: a cone from under its head, 10 wide."""
     x, tets = fea.mesh([f"carriers/{name.replace(' ', '-')}.step"], 3.0, finest=3)
-    _, at, axes = board["board"]
     held = np.concatenate([fea.on_face(x, np.array(p, float), np.array(m[5], float), 0, 10.0, tol=0.05) for m in mounts.of(part) if set(m[1]) & set(things) for p in m[6]])
     held = held[solid_metal(part, x[held])]
-    moved = np.concatenate([fea.on_face(x, at + axes @ [u, v, 0.0], axes[:, 2], cf.TAP, cf.BOSS, tol=0.15) for u, v in cf.HOLES_IN_BOARD])
+    moved = np.concatenate([fea.on_face(x, at + axes @ [u, v, 0.0], axes[:, 2], cf.TAP, cf.BOSS, tol=0.15) for u, v in holes])
+    presses = None
+    if name == LEANS:
+        pads = np.concatenate([fea.on_face(x, np.array([px, cf.PAD_TIP, pz]), np.array([0.0, 1.0, 0.0]), 0, cf.PAD, tol=0.05) for px, pz in cf.PADS])
+        give = fea.solve(x, tets, held, pads, x[pads].mean(axis=0))[0][1, 1] * fea.E / ABS_E
+        presses, held = (cf.PAD_TIP - BACK_OF_J2) / give, np.concatenate([held, pads])
     if len(held) < 20 or len(moved) < 20:
         raise RuntimeError(f"{name}: faces not found ({len(held)} and {len(moved)} nodes)")
     give = fea.solve(x, tets, held, moved, at + axes @ [0.0, 0.0, 4.0])[0][:3, :3] * fea.E / ABS_E         # its weight pulls at its middle, 4 in front of its back
-    return float(np.linalg.eigvalsh((give + give.T) / 2).max()) * HANGS * 9.81
+    return float(np.linalg.eigvalsh((give + give.T) / 2).max()) * HANGS * 9.81, presses
 
 
 def plate(thing, axes):
@@ -264,6 +303,7 @@ def hold(shape, part, things, line, wide, ties):
         wrong.append(f"the wires cut into it by {v:.2f} mm³")
     for at, through, along in ties:
         at, through, along = (np.array(v, float) for v in (at, through, along))
+        through /= np.linalg.norm(through)
         band = solids.block(at, np.column_stack([through, along, np.cross(through, along)]), np.array([24.0, 2.6, 1.2]))
         if (v := solids.common(shape, band)) > 0.01:
             wrong.append(f"no way for the tie at {at.round(1).tolist()}: {v:.2f} mm³ are in it")
@@ -380,10 +420,20 @@ def main() -> int:
         wrong = [] if len(solids.pieces(shape)) == 1 else [f"it is in {len(solids.pieces(shape))} pieces"]
         line = f"{name}: {solids.volume(shape) * SOLID * 1e-3:.1f} g"
         if name in SCREWS:
-            part, things, board = SCREWS[name]
-            board = there[board][0]
-            wrong += outline(name, shape, there) + threads(shape, part, things) + lies_on(shape, board, cf.HOLES_IN_BOARD)
-            sag = shaking(name, part, things, board)
+            part, things, boards = SCREWS[name]
+            wrong += outline(name, shape, there) + threads(shape, part, things)
+            for kind, where, on in boards:
+                at, axes, lies, behind, holes, rests = outlined(kind, where)
+                wrong += lies_on(shape, f"{kind}, {where}", at, axes, lies, behind, holes, rests[list(on)])
+            if name not in SHAKEN:
+                print(line + "".join(f"\nFAIL  {w}" for w in wrong))
+                bad += len(wrong)
+                continue
+            sag, presses = shaking(name, part, things, at, axes, holes)
+            if presses is not None:
+                line += f"; its pads press on the joint's back with {presses:.1f} N"
+                if presses < PRESSED:
+                    wrong.append(f"they come off it when the arm shakes: {PRESSED:.0f} N at least")
             shakes, adds = by_itself(sag)
             line += f"; its board sags {1000 * sag:.1f} µm and shakes at {shakes:.0f} a second by itself, which adds {100 * adds:.1f} % to a shaking of {SEEN:.0f} a second. " \
                     "With a print a fifth softer than reckoned: {:.0f} a second and {:.1f} %".format(*(k * v for k, v in zip((1, 100), by_itself(sag / 0.8))))
@@ -392,7 +442,7 @@ def main() -> int:
         elif name == "plug plate":
             wrong += outline(name, shape, there) + on_the_plate(shape)
         elif name in HOLDS:
-            wrong += outline(name, shape, there) + hold(shape, *HOLDS[name])
+            wrong += outline(name, shape, there) + hold(on_arm(shape, next(s for s, _ in there.values() if s.get("printed") == name)), *HOLDS[name])
         elif name == TRAY:
             wrong += outline(name, shape, there) + threads(shape, "base plate", (f"{TRAY}, tongue",)) + on_the_tray(shape, there)
             if (v := solids.common(shape, solids.parts()["base plate"])) > 0.01:

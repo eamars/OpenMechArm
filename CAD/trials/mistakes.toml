@@ -10,9 +10,9 @@ check = "CAD/room.py"
 what = "a board of ours pushed into the upper arm"
 file = "arm/bought.toml"
 after = 'name = "T board, elbow"'
-old = "[[188.0, 97.7, 166.0], [222.0, 114.3, 216.0]]"
-new = "[[188.0, 70.0, 166.0], [222.0, 86.6, 216.0]]"
-says = "T board, elbow cuts into"
+old = "[[132.0, 102.65, 166.0], [182.0, 118.25, 218.0]]"
+new = "[[132.0, 75.0, 166.0], [182.0, 90.6, 218.0]]"
+says = "T board, elbow cuts into upper arm"
 [[mistake]]
 check = "CAD/room.py"
 what = "a board of ours higher than what it stands on"
@@ -66,7 +66,7 @@ says = "the wrist camera cannot see the gripper's work"
 check = "CAD/room.py"
 what = "a lens that sees too little of the work"
 file = "arm/bought.toml"
-old = "hfov = 90.0"
+old = "hfov = 94.0"
 new = "hfov = 50.0"
 says = "of the way to its picture's edge or beyond"
 [[mistake]]
@@ -405,8 +405,8 @@ says = "FAIL  J3 into its stop"
 check = "arm/bom.py"
 what = "screws that no step takes"
 file = "CAD/fasteners.py"
-old = '("forearm board",)'
-new = '("forearm bord",)'
+old = '"T board, elbow", "clamp board")'
+new = '"T board, elbow", "clamp bord")'
 says = "in no bag"
 
 # --- the strength sums: CAD/loads.py, sim/dynamics.py, arm/sizing.py
@@ -443,9 +443,9 @@ says = "Verdict: FAIL"
 [[mistake]]
 check = "CAD/loads.py"
 what = "the shoulder's stop screws drawn as tight as every other M8"
-file = "CAD/dims.py"
-old = "KEY_PIN_TORQUE = 8.0"
-new = "KEY_PIN_TORQUE = 12.0"
+file = "arm/order.toml"
+old = "\"shoulder's stops in the bracket\" = { nm = 8,"
+new = "\"shoulder's stops in the bracket\" = { nm = 12,"
 says = "Verdict: FAIL"
 [[mistake]]
 check = "sim/dynamics.py loads"
@@ -647,9 +647,9 @@ says = "upper arm: needs 2 sides, SETUPS has 1"
 check = "CAD/machining.py"
 what = "a third clamping that nobody gave a reason for"
 file = "CAD/machining.py"
-old = '    "probe foot": "only drilled and tapped'
-new = '    "probe foot, once": "only drilled and tapped'
-says = "probe foot: cut from 3 sides without a written reason"
+old = '    "wrist bracket 1": "it is an angle'
+new = '    "wrist bracket 1, once": "it is an angle'
+says = "wrist bracket 1: cut from 3 sides without a written reason"
 [[mistake]]
 check = "CAD/machining.py"
 what = "an inside corner too tight for a cutter that reaches so deep"

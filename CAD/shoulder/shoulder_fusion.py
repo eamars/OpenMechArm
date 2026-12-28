@@ -65,6 +65,7 @@ def shoulder_bracket(j1, p1, j2, p2):
     top = c1[2] - j1["spec"]["ring_to_output"] + BASE_SEAT                                          # the base's top plate
     near, far, wide = TURN_LUG
     s.add_box([x - far, y - wide, top + TURN_LUG_CLEAR], [x - near, y + wide, z0 + FOOT_RAISE + 1])
+    pf.mark_magnet(s, j1, top + TURN_LUG_CLEAR, [0, 0, 1])
     pf.rim(s, j1, RIM_PHU20, 1.0)
     s.cut_box([x - FOOT_HALF, y1, z0 - 20], [x + FOOT_HALF, y1 + 10, z2])       # the front is one flat face, on which the part lies
     # the upright, round on top
@@ -120,6 +121,7 @@ def shoulder_bracket(j1, p1, j2, p2):
     for px, pz in _stop_screws(c2):                         # from behind
         s.cut_cyl([px, y0 - 1, pz], [px, y1 + 1, pz], M8_TAP)
         s.cut_cyl([px, y0 - 1, pz], [px, y0 + KEY_FREE, pz], FOLD_HOLE)
+    pf.mark_sensor(s, j2, y0, y1)
     pf.mounts(s, "shoulder bracket")
     for m in mounts.MOUNTS:                                 # the ear's thread is drilled and cut from the front: from behind, the bracket's side leaves no room for a tap's holder
         if "camera yoke" in m[1] and m[6][0][1] > rear:
@@ -173,6 +175,9 @@ def upper_arm(j2, p2, j3, p3):
         s.add_cyl([c[0], y0, zc], [c[0], y1, zc], 2 * UPPER_END)
         s.add_solid(pf.neck(c[0], zc, UPPER_END, half, to, y0, y1, UPPER_NECK))
     s.add_solid(_pad_and_keys(j2, y0))
+    pf.mark_magnet(s, j2, c2[1] - j2["spec"]["ring_to_output"] + PHU20_SEAT + KEY_CLEAR, [0, 1, 0])
+    d, high = MARK_BOSS
+    s.add_cyl(pf.mark_at(j3, y0 - high, True), pf.mark_at(j3, y0 + 1, True), d)
     pf.carry(s, j2, p2["output"], 62.0, y1 - c2[1], M3_HOLE, M3_HEAD_BORE, floor - c2[1], PHU20_CABLE_HOLE)
     pf.hold(s, j3, p3["ring"], 74.0, PHU17_SEAT, PHU_POCKET, M3_HOLE, PHU_BORE_EXTRA, M3_HEAD_BORE, ELBOW_UNDER_HEAD)
     s.cut_cyl([c3[0], ring + PHU_POCKET, zc], [c3[0], y1 + 1, zc], j3["spec"]["ring_d"] + 1.0)      # clear of its body
@@ -185,8 +190,10 @@ def upper_arm(j2, p2, j3, p3):
     z = pf.zero_at(j2, floor)
     s.cut_cyl(z, pf.add(z, [0, 1, 0], y1 - floor + 1), M3_HEAD_BORE)
     z = pf.zero_at(j3, y0)
-    s.cut_cyl(pf.add(z, [0, -1, 0], 1), pf.add(z, [0, 1, 0], UPPER_THICK + 1), ZERO_PIN)
+    s.cut_cyl(pf.add(z, [0, -1, 0], 1), pf.add(z, [0, 1, 0], ZERO_LONG + 1), ZERO_PIN)
+    s.cut_cyl(pf.add(z, [0, 1, 0], ZERO_LONG), pf.add(z, [0, 1, 0], UPPER_THICK + 1), ZERO_WIDE)
     pf.bevel(s, [c2[0], y1, zc], [0, 1, 0], PHU20_CABLE_HOLE)
+    pf.mark_sensor(s, j3, y1, y0 - high)
     pf.mounts(s, "upper arm")
     return s
 

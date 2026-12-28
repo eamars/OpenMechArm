@@ -42,10 +42,10 @@ AFTER = {"skin, wrist 1, body": ["skin, wrist 1, cap"], "skin, wrist 1, seam": [
          "skin, base, back": ["skin, base, corner"], "front piece of the base's skin": ["skin, base, back"],      # the corner laps over the cover, whose screws hold it to the front;
          "T board, base": ["front piece of the base's skin"], "T board, shoulder": ["shell of the shoulder's skin"],      # and a board's plugs and screws are under its shell
          "T board, elbow": ["body of the upper arm's skin"], "forearm board": ["deep shell of the forearm's skin"]}
-STANDS = {"T board, base": "trunk T, base", "control board": "control board, standoff"}       # boards whose screws the parts list books under what they stand on
+STANDS = {"T board, base": "board tray", "control board": "control board, standoff"}       # boards whose screws the parts list books under what they stand on
 NOT_ON = ("gripper", "hotend", "touch probe", "tool plate", "pad board", "fixed camera", "power box", "emergency stop", "hold-to-run", "controller")
 SERVED = ["shell of the shoulder's skin", "body of the upper arm's skin", "deep shell of the forearm's skin", "skin, base, corner", "skin, base, back", "front piece of the base's skin", "contact block", "lock switch", "lock ring",
-          "T board, base", "T board, shoulder", "T board, elbow", "forearm board", "converter board", "control board", "camera, wired", "shoulder camera, open side", "base camera, open side",
+          "T board, base", "T board, shoulder", "T board, elbow", "forearm board", "control board", "camera, wired", "shoulder camera, open side", "base camera, open side",
           "stop ring 1", "stop ring 2", "stop ring 4", "wrist", *(f"{b}J{k}" for k in range(6, 0, -1) for b in ("beyond ", ""))]
 AXES = [[s * GONE if i == k else 0.0 for i in range(3)] for k in range(3) for s in (1, -1)]
 

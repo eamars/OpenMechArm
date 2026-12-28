@@ -1,6 +1,6 @@
 """Pictures of the drawn metal for the pages in docs/, with a few words in them. All from the STEP files, so that they follow the parts.
 
-Run:  python CAD/part_pictures.py [round-posts] [camera-yoke] [lock-switch] [tool-mount] [tool-holder]          writes docs/pictures/<name>.png
+Run:  python CAD/part_pictures.py [round-posts] [camera-yoke] [lock-switch] [tool-mount] [tool-holder] [touch-probe]          writes docs/pictures/<name>.png
 """
 
 from __future__ import annotations
@@ -14,12 +14,13 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path += [str(ROOT / p) for p in ("CAD", "arm", "sim", "sim/apps")]
+sys.path += [str(ROOT / p) for p in ("CAD", "arm", "sim", "sim/apps", "CAD/probe", "CAD/trials")]
 
 import dims as D  # noqa: E402
 import fit  # noqa: E402
 import meshes  # noqa: E402
 import mounts  # noqa: E402
+import probes  # noqa: E402
 import room  # noqa: E402
 import solids  # noqa: E402
 import tool_change  # noqa: E402
@@ -226,11 +227,57 @@ def spun(middle, degrees):
     return t
 
 
+HANGS = np.diag([1.0, -1.0, -1.0, 1.0])         # a tool's own frame, as the arm holds it: the tool face up
+
+
+def probe_on(name, aside=0.0, wires=False):
+    """One touch probe of CAD/probe/probes.toml on its foot, from sizes alone: solids with their colours, hanging."""
+    import outside  # noqa: F401  (it stands in for Fusion, so it comes first)
+    import probe_fusion
+    r, out = probes.table()[name], [(probe_fusion.foot(probes.table()[name]).shape(), TOOL)]
+    for s in probes.shapes(name):
+        n = s["name"].removeprefix("touch probe, ")
+        colour = METAL if n.startswith(("foot", "nut")) else RED if n == "tip" else POST if "plug" in n or "cable tie" in n else SCREW
+        if "wire" in s and wires:
+            out += [(solids.cylinder(a, b, s["thick"]), SCREW) for a, b in zip(np.array(s["wire"]), np.array(s["wire"])[1:])] + [(solids.cylinder(p - (0, 0, .01), p, s["thick"]), SCREW) for p in np.array(s["wire"])]
+        elif "cylinder" in s:
+            a, b, d = s["cylinder"]
+            out.append((solids.cylinder(np.array(a), np.array(b), d), colour))
+        elif "box" in s and (wires or n.startswith("foot, its")) and n not in ("foot, base", "foot, core"):
+            a, b = np.array(s["box"])
+            out.append((solids.block((a + b) / 2, np.eye(3), b - a), colour))
+    return [(solids.moved(solids.placed(s, HANGS), (aside, 0, 0)), c) for s, c in out], probes.follows(r)
+
+
+def probe():
+    """The probe that is drawn on the arm, on its tool plate."""
+    items, f = probe_on(probes.fitted(), wires=True)
+    face = np.eye(4)            # the tool plate is drawn in the arm's frame: back to the tool's own
+    face[:3, :3], face[:3, 3] = [[0, 0, 1], [0, -1, 0], [1, 0, 0]], [-191.0, 0, -643.2]
+    items.append((solids.placed(solids.placed(solids.tool_parts()["tool plate"], face), HANGS), METAL))
+    picture, where = seen(items, -62, -16, 330, (0, 0, -48))
+    x, y = D.TOOL_FRONT
+    return picture, [((30, 30), "screwed on from the front,\nfour M3 x 20", where((-x, y, -D.TOOL_PLATE - probes.BASE[1] - 1.5))), ((30, 600), "the probe's cable ends in a small plug,\ntied to the foot", where((12, f["half"] + 9, -probes.PLUG_AT))),
+                     ((560, 600), f"the tip, {f['tip']:.0f} from the tool face,\non J6's axis", where((0, 0, -f["tip"])))], None
+
+
+def feet():
+    """The same foot for every probe of the table."""
+    names, items, tips = list(probes.table()), [], []
+    for i, n in enumerate(names):
+        made, f = probe_on(n, aside=(i - (len(names) - 1) / 2) * 62)
+        items += made
+        tips.append(((i - (len(names) - 1) / 2) * 62, -f["end"] + 12))
+    picture, where = seen(items, 90, -14, 400, (0, 0, -52))
+    return picture, [((90 + 260 * i, 600), n, where((x, 0, z))) for i, (n, (x, z)) in enumerate(zip(names, tips))], None
+
+
 PICTURES = {"round-posts": (("The base's four: the top plate lies upside down", base), ("A tool holder's two, and the touch probe's", holder)),
             "camera-yoke": (("The yoke with the shoulder's two cameras, from behind", lambda: yoke(False)), ("How it goes on", lambda: yoke(True))),
             "lock-switch": (("The switch under the lock ring, on its bridge", lambda: switch(True)), ("How it is set", lambda: switch(False))),
             "tool-mount": (("The arm's half: tool flange and lock ring", lambda: mount("arm")), ("Every tool's half: the tool plate", lambda: mount("tool")), ("On and locked, cut through a screw", lambda: mount("cut"))),
-            "tool-holder": (("A tool's holder", lambda: holding(False)), ("Letting the hotend go: J6 turns, the ring stands still", lambda: holding(True)))}
+            "tool-holder": (("A tool's holder", lambda: holding(False)), ("Letting the hotend go: J6 turns, the ring stands still", lambda: holding(True))),
+            "touch-probe": (("The touch probe on its tool plate", probe), ("One foot for any probe: a shank, a neck, a thread", feet))}
 
 
 def main() -> int:

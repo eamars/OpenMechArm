@@ -17,6 +17,7 @@ Each shape is a dict:
     "weight"     at: carries its weight only. The screws, whose places the checks take from the drawn parts' holes
     seat = what sits in the printed skin. CAD/skin/try_skin.py looks whether it fits there
     hangs = the name of the wire that alone holds it
+    sensor = how the motion sensor lies on a board of ours of which only the room stands on the arm yet: its axes as columns, in the arm's frame
     a box may also have  tapped = {thread: how deep}: in the middle of both ends of its longest side
     plugs also have  joint, out (the way they come out), pull, bend;  stop rings  stops (the joint)
 """
@@ -30,10 +31,11 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
-sys.path += [str(HERE), str(HERE.parent / "CAD")]
+sys.path += [str(HERE), str(HERE.parent / "CAD"), str(HERE.parent / "CAD" / "probe")]
 import dims  # noqa: E402
 import meshes  # noqa: E402
 import placing  # noqa: E402
+import probes  # noqa: E402
 import screws  # noqa: E402
 import wiring  # noqa: E402
 
@@ -106,9 +108,10 @@ def _seats():
 
 
 def described(text):
-    """Every shape of bought.toml, and one for each of the skin's seats where it asks for a kind of them."""
+    """Every shape of bought.toml, one for each of the skin's seats where it asks for a kind of them, and those of the touch probe that is fitted (CAD/probe/probes.toml)."""
     for s in text["shape"]:
         yield from [s] if "seat" not in s else [s | dict(name=s["name"].replace("*", f["name"]), on=f["on"], frame=f["name"]) for f in _seats() if f["of"] == s["seat"]]
+    yield from probes.shapes()
 
 
 def bench(folder=HERE):
@@ -230,6 +233,8 @@ def shapes(fitted=(), folder=HERE):
                              size=np.array([long, wide, high]), turn=s.get("turn"),
                              mouth=(joints[s["mouth"]]["spec"]["bore_d"], HOLES[s["mouth"]], dims.WIRE_EDGE) if "mouth" in s else None)
         shape.update({k: s[k] for k in ("seat", "hangs") if k in s})
+        if "sensor" in s:
+            shape["sensor"] = np.array(s["sensor"], float)
         if "board" in s and "seat" in s:          # it lies in its seat as it lies in its own file
             shape["board"], shape["shown"] = (s["board"], o, r), True
         elif "board" in s:
@@ -284,8 +289,15 @@ def boxes(start, folder=HERE):
     return {s["name"]: (np.array(s["box"][0], float), np.array(s["box"][1], float), s["mass"]) for s in text if s["name"].startswith(start) and "box" in s}
 
 
+ROOM, PINS = ", room for ", ", pins"       # in the names of what is only kept free until the board is drawn
+
+
 def is_wire(name):
     return name.startswith("wires")
+
+
+def is_room(name):
+    return ROOM in name or PINS in name
 
 
 def centre(s):

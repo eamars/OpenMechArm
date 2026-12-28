@@ -1,0 +1,46 @@
+# The touch probes the arm can carry, one table each. A row is a probe's own figures in mm; its foot, its room in the holder and its tip follow from them (probes.py), and
+# python CAD/probe/try_probes.py runs the arm with every one of them.
+#
+#   mount       "shank":  a round shank, pressed by two screws from the side: Ø, how long
+#               "neck":   a threaded neck behind a thicker body, held between that body and its own nut: Ø over the thread, how far from the body to where the cable leaves
+#               "thread": a body that is threaded all along, held between two nuts of its own: Ø over the thread, how long the body is
+#   nut         width across its flats, how thick. The foot holds it by the flats, so the probe is turned, not the nut
+#   body        Ø, how long down to where the stylus begins. A "thread" has none beside its mount
+#   stylus      how far the ball's end stands out of the body, the stem's Ø, the ball's Ø
+#   cable       "side": out of the body's side. "back": backwards along the axis
+#   lift        how much higher than drawn its holder has to stand
+#   kg          its weight, with its shank
+#   assumed     the figures no page gives
+
+fitted = "Amastone"
+
+[Amastone]
+is = "Amastone's passive probe, in a dealer's sizes"
+mount = ["shank", 7.0, 20.0]
+body = [40.0, 38.5]
+stylus = [31.0, 2.5, 4.0]
+cable = "side"
+lift = 0.0
+kg = 0.2
+assumed = ["kg", "where on its round the cable leaves"]
+
+[MT25-2-PLus]
+is = "牧野精控 MT25-2-PLus, the kind with two wires"
+mount = ["neck", 22.0, 33.0]
+nut = [27.0, 5.0]
+body = [26.0, 38.0]
+stylus = [10.0, 1.5, 2.0]
+cable = "back"
+lift = 0.0
+kg = 0.15
+assumed = ["kg", "nut, and whether one comes with it", "how much of the neck is threaded"]
+
+[MT27-1mini]
+is = "牧野精控 MT27-1mini"
+mount = ["thread", 27.0, 42.0]
+nut = [32.0, 5.0]
+stylus = [40.0, 1.5, 2.0]
+cable = "back"
+lift = 0.0
+kg = 0.13
+assumed = ["kg", "nuts", "that it is sold closed at rest with two wires"]

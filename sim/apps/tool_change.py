@@ -187,10 +187,6 @@ def tool_xml(tool, assets):
             if s["name"] == "touch probe, tip":                 # a ball, whose end is the tip
                 a, b = s["ends"]
                 inner.append(f'<geom name="{s["name"]}" type="sphere" pos="{_v((a + b) / 2)}" size="{s["d"] / 2000:.6g}" rgba="0.8 0.1 0.12 1" mass="{s["mass"]:.6g}"/>')
-            elif s["name"] == "touch probe, foot":              # with its round corners: they pass near the holder's plate
-                mesh, foot = _foot(s["name"], METAL, dims.PROBE_FOOT[1], s["mass"], (dims.PROBE_FOOT[0] / 2,) * 2, dims.PROBE_FOOT_CORNER)
-                assets.append(mesh)
-                geoms.append(f'<body name="touch probe, foot, itself" {_at(FACE)}>{foot}</body>')
             elif s["name"].startswith("touch probe"):
                 inner.extend(arm_model._bought(s, assets))
             elif s["name"] not in there:
@@ -225,7 +221,7 @@ def scene_xml(extra_world="", skin="seen", tools=PRINTING, plate=True, extra="")
     text = "\n".join(lines)
     text = text.replace("  <asset>\n", "  <asset>\n" + "\n".join(assets) + "\n", 1)
     # a tool on the flange sits in it: room.py checks that it comes off, the CAD checks the seat
-    itself = {"hotend": ("hotend, foot",), "touch probe": ("touch probe, itself", "touch probe, foot, itself"), "gripper": ("gripper, finger +, itself", "gripper, finger -, itself")}
+    itself = {"hotend": ("hotend, foot",), "touch probe": ("touch probe, itself",), "gripper": ("gripper, finger +, itself", "gripper, finger -, itself")}
     apart = "".join(f'<exclude body1="{t}" body2="{b}"/>' for n in tools for t in (n, *itself[n]) for b in ("link6", "lock ring, turning", "tool"))
     apart += '<exclude body1="link6" body2="lock ring, turning"/><exclude body1="link5" body2="lock ring, turning"/>'
     return text.replace("</contact>", apart + "</contact>", 1)

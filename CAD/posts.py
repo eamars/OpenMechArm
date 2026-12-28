@@ -25,7 +25,7 @@ import scipy.sparse as sp
 import dims as D
 import fea
 import fit
-from screws import HOLDERS, SCREWS
+from screws import HOLDERS, SCREWS, tight
 
 # N·m that break loose a nut which nobody had tightened, the thread's middle diameter and the nut's height, mm: Henkel's sheet for Loctite 243, November 2020,
 # black bolts and steel nuts after 72 hours. https://assets.testequity.com/te1/Documents/pdf/loctite/Loctite_1329505_243_Technical-Datasheet_0125.pdf
@@ -43,8 +43,8 @@ def undone(deep):
 
 
 def tightened():
-    """The least and the most N·m that go into a post as its M8 is drawn to FOLD_TORQUE, and the screw's pull, N."""
-    pull = D.FOLD_TORQUE / (.2 * 8 / 1000)
+    """The least and the most N·m that go into a post as its M8 is drawn tight, and the screw's pull, N."""
+    pull = tight("top plate to posts") / (.2 * 8 / 1000)
     return *(pull * (M8_PITCH / (2 * math.pi) + f * M8_MIDDLE / 2 / math.cos(math.radians(30))) / 1000 for f in SLIPS), pull
 
 
@@ -120,7 +120,7 @@ def main() -> int:
     base = {"below": long["posts to base plate"] - below, "on top": long["top plate to posts"] - (D.BASE_SEAT + D.TOP_POCKET - D.POST_GROOVE[1])}
     held = "tools' holders, plate and foot to the posts"
     thin = {"below": long[held] - (D.HOLDER_FOOT[4] - D.POST_HEAD_SINK), "on top": long[held] - D.HOLDER_FLOOR - D.HOLDER_WALL}
-    print(f"An M8 drawn to {D.FOLD_TORQUE:g} N·m pulls with {pull / 1000:.1f} kN and turns its post with {least:.1f} to {most:.1f} N·m")
+    print(f"An M8 drawn to {tight('top plate to posts'):g} N·m pulls with {pull / 1000:.1f} kN and turns its post with {least:.1f} to {most:.1f} N·m")
     for what, d in (("base post", D.POST_D), ("holder post, probe post", D.HOLDER_POST)):
         by = [2 / 3 * pull * f * ((d / 2) ** 3 - 4.5 ** 3) / ((d / 2) ** 2 - 4.5 ** 2) / 1000 for f in SLIPS]
         print(f"  {what}, Ø{d:g}: the friction under its end holds {by[0]:.1f} to {by[1]:.1f} N·m, and nothing before the screw bites")

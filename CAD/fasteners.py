@@ -34,15 +34,11 @@ from screws import HEAD_HIGH, HOLDERS, SCREWS, STEEL, weight
 
 SOLD = [5, 6, 8, 10, 12, 16, 20, 25, 30, 35, 40]        # lengths, mm
 HEADS = {5.5: "cap", 7.0: "cap", 10.0: "cap", 13.0: "cap"}      # by head Ø, as in screws.py: socket head cap screws throughout
-SETTLED = ("converter", "T board carrier", "wire clamp, shoulder bracket's foot", "wire clamp, base", "wire strap", "elbow bridge", "wire clamp, forearm", "wire clamp, post", "wire clamp, wrist bracket 1", "base camera post", "camera bracket", "camera yoke", "plug plate")        # things whose real size is in arm/bought.toml; every other small screw is a first value
-UNDER_HEAD = {"wire clamp": 4.0, "wire strap, shoulder bracket": 4.0, "wire strap, wrist bracket 1": 2.0, "trunk T": 4.0, "earth lug": 0.8, "T board carrier": 4.0, "control board, standoff": 11.6}      # mm under the head where the outline says more (assumed)
-THROUGH = ("control board, standoff",)     # under these heads lies also the board that stands on it: 1.6 more than the thing itself is high
+SETTLED = ("T board carrier", "board tray", "forearm board", "mark's sensor", "wire clamp, shoulder bracket", "wire clamp, base", "wire clamp, J4's back", "wire strap", "elbow bridge", "wire clamp, forearm", "wire clamp, post", "wire clamp, wrist bracket 1", "base camera post", "camera bracket", "camera yoke", "plug plate")        # things whose real size is in arm/bought.toml; every other small screw is a first value
+UNDER_HEAD = {"clamp's resistor": 2.5, "forearm board, standoff": 9.6, "wire clamp": 4.0, "wire strap, shoulder bracket": 4.0, "wire strap, wrist bracket 1": 2.0, "earth lug": 0.8, "T board carrier": 4.0, "control board, standoff": 11.6}      # mm under the head where the outline says more (assumed)
+THROUGH = ("control board, standoff", "forearm board, standoff")     # under these heads lies also the board that stands on it: 1.6 more than the thing itself is high
 OTHERS = [           # screws of neither list: (size, length, how many in each, what for, the things of arm/bought.toml that take so many each)
-    ("M3", 10, 2, "T boards at shoulder and elbow, into their printed carriers", ("T board, shoulder", "T board, elbow")),
-    ("M3", 10, 4, "forearm board onto its standoffs", ("forearm board",)),
-    ("M3", 6, 6, "ring lugs onto the terminals of the T boards", ("T board, base", "T board, shoulder", "T board, elbow")),
-    ("M3", 6, 4, "ring lugs onto the terminals of the forearm board", ("forearm board",)),
-    ("M4", 6, 2, "the trunk's ring lugs onto the forearm board", ("forearm board",)),         # no other wire's lug fits on them
+    ("M3", 10, 2, "T boards and the clamp's board, into their printed carriers", ("T board, base", "T board, shoulder", "T board, elbow", "clamp board")),
     ("M3", 6, 4, "the gripper's motor onto its tool plate", ("gripper, motor",)),
     ("M3", 10, 10, "the gripper's pinion, six, and its body, four, onto the motor", ("gripper, body",)),
     ("M3", 20, 2, "the gripper's stops for its jaws", ("gripper, body",)),
@@ -51,9 +47,9 @@ OTHERS = [           # screws of neither list: (size, length, how many in each, 
     ("M3", 20, 1, "the gripper's springs, in the jaw", ("gripper, spring +", "gripper, spring -")),
     ("M3", 10, 1, "the gripper's springs, in the body", ("gripper, spring +", "gripper, spring -")),
     ("M3", 10, 2, "the gripper's board onto its body", ("gripper, board",)),
-    ("M3", 10, 4, "the touch probe's foot onto its tool plate", ("touch probe, foot",)),
-    ("M3", 10, 1, "the touch probe's earth lug onto its tool plate, with two wide washers", ("touch probe, foot",)),
-    ("M3", 20, 2, "the touch probe's shank in its foot", ("touch probe, body",)),
+    ("M3", 20, 4, "the touch probe's foot onto its tool plate, from the front", ("touch probe, foot, screw 1's head",)),
+    ("M3", 10, 1, "the touch probe's earth lug onto its tool plate, with two wide washers", ("touch probe, foot, screw 1's head",)),
+    ("M3", 10, 2, "the touch probe's shank in its foot", ("touch probe, body",)),
     ("M2", 6, 2, "the lock's switch under its bridge", ("lock switch",)),
     ("M2.5", 8, 4, "the cameras on their printed mounts, through the four inner holes of each",         # those holes are 2.8 wide
      ("camera, wired", "base camera, open side", "base camera, upper arm's side", "shoulder camera, open side", "shoulder camera, upper arm's side", "fixed camera"))]

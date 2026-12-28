@@ -37,12 +37,12 @@ One kind, wide M3. Three lie under the screws that stop the tool mount's lock ri
 
 Nowhere any more. The cameras' seats had a pin each; now two screws hold a camera, and its place is measured after it is mounted ([`electrics.md`](electrics.md)). The hotend's tip is treated the same way: it touches a ball.
 
-**Room for a printed part to sit a little off,** each joint turned alone from the zero pose, the gripper and the wrist camera on: moving parts keep 3 mm or more from every printed one, but for one place. The wire clamp
-on the shoulder bracket's foot passes 1.0 mm over the end of J1's stop screw. The shoulder bracket drawn anew (2026-12-24) leaves that as it is: the clamp's screws sit in the middle of the foot's 5 mm edge, so the clamp cannot go higher. The new skin has to keep clear there too. The wrist camera may point 5° off and still see its work (its lens is assumed).
+**Room for a printed part to sit a little off,** each joint turned alone from the zero pose, the gripper and the wrist camera on: moving parts keep 3 mm or more from every printed one, but for one place. What
+hangs on the rear edge of the shoulder bracket's foot, a wire clamp and the T board's carrier, passes 1.0 mm over the end of J1's stop screw: its screws sit in the middle of that edge, which is 5 mm high, so it cannot go higher. The new skin has to keep clear there too. The wrist camera may point 5° off and still see its work (its lens is assumed).
 
 ## What it adds up to
 
-Screws, nuts, washers, pins and inserts take 12 lines of the BOM, three of them for the tool mount and two for the gripper; before the first of these parts was done it was 28.
+Screws, nuts, washers, pins and inserts take 11 lines of the BOM, three of them for the tool mount and two for the gripper; before the first of these parts was done it was 28.
 
 Gone from the upper arm and the forearm (2026-12-24):
 
@@ -51,7 +51,6 @@ Gone from the upper arm and the forearm (2026-12-24):
 - the spacer between the shoulder joint and the upper arm: a pad on the arm itself
 - the two pressed pins in the forearm's end wall: a tongue milled on the wall
 - the six M4 x 20 there: M3 x 20
-- the four washers under the converter: its sheet asks for none
 - the lid with its 17 screws and two nuts
 
 Gone from the bracket between J4 and J5: the countersunk M3 x 6 in its wire strap. Now M3 x 10 cap heads with 2 mm of plastic under them, and on the next
@@ -66,12 +65,11 @@ Gone from the tool flange:
 
 New with the gripper: four M3 x 6, because the threads in its motor's back are only 4 deep, and four threaded inserts in its printed body, for its rails. Its other screws are the arm's M3 x 10 and M3 x 20.
 
-New with our own boards, the same M3 x 6 again: 22 on the 48 V terminals of the T boards and the forearm board, where a longer one would come out below, live; and two through the contact block's ears, where the metal is 8 thick and an M3 x 10 would press on J6.
+New with our own boards, the same M3 x 6 again: two through the contact block's ears, where the metal is 8 thick and an M3 x 10 would press on J6. The boards' power wires are plugged, not screwed, so no small screw can fall between live terminals.
 
 New with the cameras: M2.5 x 8, four for each of the six, straight into its printed mount. The camera is bought and its four inner holes are 2.8 wide, so no M3 goes through. Pegs and a clamp would
 have spared the size, but they hold a board loosely, and a camera must not move on its mount.
 
-The trunk's two terminals on the forearm board take M4 x 6 instead (2026-12-26), the arm's only M4 cap screws. They are one kind more on purpose: no M3 lug goes over an M4 screw, so no other wire can end up on the trunk's terminals.
 
 The lock's switch has the arm's only two M2, M2 x 6 (2026-12-26): its own two holes take no other. They hold it to a small milled bridge, in place of glue: a switch that is glued in cannot be set again.
 

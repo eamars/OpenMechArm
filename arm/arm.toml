@@ -316,6 +316,10 @@ name = "wire strap shoulder"
 material = "ABS"
 step = "carriers/wire-strap-shoulder"
 [[tool_part]]
+name = "wire clamp shoulder"
+material = "ABS"
+step = "carriers/wire-clamp-shoulder"
+[[tool_part]]
 name = "wire clamp elbow"
 material = "ABS"
 step = "carriers/wire-clamp-elbow"
@@ -327,6 +331,22 @@ step = "carriers/wire-clamp-upper-arm"
 name = "wire clamp forearm"
 material = "ABS"
 step = "carriers/wire-clamp-forearm"
+[[tool_part]]
+name = "wire clamp behind J4"
+material = "ABS"
+step = "carriers/wire-clamp-behind-J4"
+[[tool_part]]
+name = "mark plug J1"
+material = "ABS"
+step = "carriers/mark-plug-J1"
+[[tool_part]]
+name = "mark plug J2"
+material = "ABS"
+step = "carriers/mark-plug-J2"
+[[tool_part]]
+name = "mark plug J3"
+material = "ABS"
+step = "carriers/mark-plug-J3"
 [[tool_part]]
 name = "wire clamp wrist"
 material = "ABS"
@@ -340,9 +360,13 @@ name = "wire strap wrist"
 material = "ABS"
 step = "carriers/wire-strap-wrist"
 [[tool_part]]
-name = "board spacer 4"
+name = "board tray base"
 material = "ABS"
-step = "carriers/board-spacer-4"
+step = "carriers/board-tray-base"
+[[tool_part]]
+name = "board spacer 8"
+material = "ABS"
+step = "carriers/board-spacer-8"
 [[tool_part]]
 name = "board spacer 10"
 material = "ABS"

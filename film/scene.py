@@ -372,7 +372,7 @@ def probe(blocks, m, d):
     blocks.add("world", "metal", [solids.placed(tools["probe foot"], face[:3])], "the touch probe's foot", True, "CAD/probe/probe-foot.step")
     blocks.add("world", dark, [solids.placed(itself.shape(), face[:3])], "touch probe", False, "CAD/probe/probe_fusion.py, an example of its kind: which product it will be is open")
     blocks.add("world", steel, [solids.placed(BRepPrimAPI_MakeSphere(solids.pnt(middle), ball / 2).Shape(), face[:3])])
-    heads = [solids.cylinder(a, [a[0] - 3.0, a[1], a[2]], 5.5) for a in drawn.shank_screws()]
+    heads = [solids.cylinder(a, b, 5.5) for a, b in drawn.heads()]
     blocks.add("world", "screws", [solids.placed(s, face[:3]) for s in heads])
     for s, _ in solids.bought({"touch probe"}):
         if s["name"] == "pad board" and blocks.shown(s["name"]):

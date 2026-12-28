@@ -41,7 +41,7 @@ import fit
 import harness
 import order
 import solids
-from dims import BENCH_TOP, PROBE_SCREWS, PROBE_SHANK, SPRINGS, TOOL_MOTOR, TOOL_PLATE
+from dims import BENCH_TOP, SPRINGS
 from screws import HEAD_HIGH, HOLDERS
 
 sys.path[:0] = [str(solids.CAD / "bought"), str(solids.REPO / "arm"), str(solids.REPO / "tools")]
@@ -119,9 +119,8 @@ def tool_face():
 
 def probe_screws():
     """The screws of the touch probe as its foot is drawn for them (CAD/probe): (group, the thing they come with, length, [(under the head, the way in)])."""
-    (r, floors), put = TOOL_MOTOR, lambda p, into: (tool_face() @ np.array([*p, 1.0]), tool_face()[:, :3] @ np.array(into, float))
-    return [("the touch probe's foot onto its tool plate", "touch probe, foot", 10, [put([r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), z], [0, 0, 1]) for a, z in floors.items()]),
-            ("the touch probe's shank in its foot", "touch probe, body", 20, [put([-PROBE_SHANK[0] / 2 - 20.0, 0, TOOL_PLATE + z], [1, 0, 0]) for z in PROBE_SCREWS])]
+    put = lambda p, into: (tool_face() @ np.array([*p, 1.0]), tool_face()[:, :3] @ np.array(into, float))
+    return [(name, holds, long, [put(*at) for at in group]) for name, holds, long, group in solids.bought_items.probes.bolts()]
 
 
 @lru_cache
@@ -165,11 +164,11 @@ def things():
     import room
     out = {n: [s] for n, s in solids.parts().items()} | {n: joint_model(j) for n, j in solids.joints().items()} | {n: solids.pieces(solids.step(f)) for n, f in order.skin().items()}
     for s, pieces in [*(s for tool in OTHER for s in solids.bought(tool)), *solids.bought(FITTED)]:
-        if ", room for" in s["name"] or "board" in s and not s.get("shown"):
+        if solids.bought_items.is_room(s["name"]) or "board" in s and not s.get("shown"):
             continue
         out[s["name"]] = tuple(s["board"]) if "board" in s else pieces
     out |= {f"screws, {n}": [screw(g["rods"][i], g["rods"][i + 1]) for i in range(0, len(g["rods"]), 2)] for n, g in screws().items()}
-    out = {n: s for n, s in out.items() if not n.startswith(("tool plate, lobe", "touch probe, foot, its two screws", "gripper, body", "gripper, finger", "gripper, spring"))} | gripper()[0] | {"tool plate": [solids.tool_parts()["tool plate"]], "touch probe, foot": [solids.placed(solids.tool_parts()["probe foot"], tool_face())]}
+    out = {n: s for n, s in out.items() if not n.startswith(("tool plate, lobe", "touch probe, foot, ", "gripper, body", "gripper, finger", "gripper, spring"))} | gripper()[0] | {"tool plate": [solids.tool_parts()["tool plate"]], "touch probe, foot": [solids.placed(solids.tool_parts()["probe foot"], tool_face())]}
     out |= {n: [s] for n, s in room.holders() if "screw" not in n} | {n: [s] for n, s in room.strips()}
     (x, y), d = tomllib.loads((solids.REPO / "arm" / "bought.toml").read_text(encoding="utf-8"))["bench"]["hole"]                      # the arm's wires come up there: the piece of the top round it
     wide = solids.cut(solids.box([x - 35, y - 45, -BENCH_TOP], [-165, y + 45, 0]), solids.cylinder(np.array([x, y, -BENCH_TOP - 1.0]), np.array([x, y, 1.0]), d))
@@ -1496,14 +1495,15 @@ def held_fast(only=()):
     return bad
 
 
+FOOT = "touch probe, foot"                # its shapes in arm/bought.toml are several; the milled part is what is drawn
 THERE = "bench top", "wide hole through the bench top", "power box"                                           # stands there before the first step
 
 
 def check(only=()):
     """Every part moved in along its way, past what is there then. A part without a way fails too, or a new one would be passed over. `only`: just these steps."""
-    known, bad, done, open_ = (*fit.everything()[0], *order.skin()), [], 0, []
-    units, drawn, came = {}, set(solids.parts()), set()
-    moves = lambda n: solid(n) and ", room for" not in n and not bends(n)
+    known, bad, done, open_ = (*fit.everything()[0], *order.skin(), FOOT), [], 0, []
+    units, drawn, came = {}, {*solids.parts(), FOOT}, set()
+    moves = lambda n: solid(n) and not solids.bought_items.is_room(n) and not bends(n)
     fits = {s["name"] for f in (FITTED, *OTHER) for s, _ in solids.bought(f)} | drawn | set(solids.joints()) | set(order.skin())
     for number, step in enumerate(order.steps(), 1):
         unit, look = units.setdefault(step.get("apart", "arm"), []), not only or number in only
@@ -1514,7 +1514,7 @@ def check(only=()):
         held = [n for n in things() if n not in known and n not in THERE and not n.startswith("screws, ") and order.like(n, step.get("shows", {}))]
         comes = {n: [n] for n in now + held if moves(n)} | {t: units.pop(t) for t in step.get("takes", [])}
         later = lambda n: list(way).index(k) if (k := order.like(n, way)) else -1
-        there = unit + [n for n in now if n not in comes and not bends(n) and ", room for" not in n]
+        there = unit + [n for n in now if n not in comes and not bends(n) and not solids.bought_items.is_room(n)]
         for n in sorted(comes, key=later):                                  # one after the other, as the step lists their ways
             if look and (k := order.like(n, way)):
                 before = [m for m in there + [m for t in comes if later(t) < later(n) for m in comes[t]] if m not in aside]

@@ -81,6 +81,7 @@ def forearm(j3, p3, j4):
     pf.zero_slot(s, j3, floor - 1, y_out + 1)
     p = pf.zero_at(j3, floor)
     s.cut_cyl(p, pf.add(p, [0, -1, 0], FOREARM_FLAT - FOREARM_FLOOR + 1), M3_HEAD_BORE)
+    pf.mark_magnet(s, j3, y_out, [0, -1, 0])
     pf.mounts(s, "forearm")
     return s
 
@@ -100,4 +101,5 @@ def end_wall(j3, j4, p4):
         s.cut_cyl([back - 1, y, zz], [front + 1, y, zz], M3_HOLE)
     p = pf.zero_at(j4, front)                           # J4's zero pin comes through wrist bracket 1 and ends at the joint's ring
     s.cut_cyl(pf.add(p, [1, 0, 0], 1), pf.add(p, [-1, 0, 0], SEAT + 1), ZERO_PIN)
+    pf.mounts(s, "forearm end wall")
     return s

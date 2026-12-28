@@ -24,7 +24,6 @@ from __future__ import annotations
 
 import math
 import sys
-import tomllib
 from pathlib import Path
 
 import numpy as np
@@ -212,14 +211,14 @@ def main() -> int:
     post_len = (by_name["J1"]["output_face"][2] - j2["ring_to_output"] - D.TOP_POCKET + D.POST_GROOVE[1] - D.BASE_PLATE[2]) / 1000
     lifts = min(D.POST_D / 8, _core(D.POST_D / 2, D.POST_FLATS[0] / 2))       # its lower end is round, its upper one flat on two sides; the joint's torque bends it along them, as
     #                                                                         the groove runs round the joint's axis
-    f8 = D.FOLD_TORQUE / (.2 * 8 / 1000)          # drawn to 12 N·m like the stops' screws: the wrench goes no further
+    f8 = screws.tight("top plate to posts") / (.2 * 8 / 1000)
     post_end = lambda torque: torque / (4 * post_r) * post_len / 2      # N·m at each end of a post
     out.append(("base", "a post pulled by the base bearing's limit, one M8 each end", big_tilt / (2 * 2 * D.POST_AT / 1000), f8, "N"))
     out.append(("base", "a post's end lifting at one edge, base joint driving at its peak", post_end(j2["peak_torque"]), f8 * lifts / 1000, "N·m"))
     out.append(("base", "a post's end tipping over, base joint knocked to its limit", post_end(big_torque), f8 * D.POST_D / 2000, "N·m"))
 
     # --- the base on the bench: its bolts go through the wooden top into steel strips
-    drawn_to = tomllib.loads((REPO / "arm" / "order.toml").read_text(encoding="utf-8"))["tight"]["base to bench"]["nm"]
+    drawn_to = screws.tight("base to bench")
     n, r = next((g[7], g[8][1] / 1000) for g in screws.SCREWS if g[0] == "base to bench")
     left = drawn_to / (.2 * 8 / 1000) * (1 - WOOD_GIVES)
     out.append(("base", f"one of its {n} bolts pulled by the base bearing's limit, half its own pull lost", 2 * by_name["J1"]["spec"]["bending_moment"] / (n * r), left, "N"))
@@ -269,13 +268,14 @@ def main() -> int:
 
     # --- the hard stops, hit by a runaway (sim/dynamics.py stops): the screw bent, and pressed into its hole.
     # `arm_` is from the face the screw stands on to the middle of what is hit of its ring
+    stops = {"J1": "base turn's stop in the top plate", "J2": "shoulder's stops in the bracket", "J3": "elbow's stop in the upper arm"}
     for name, hit in dynamics.stop_hits().items():
         force, long = hit["force"], D.STOP_RING[name][1]
         # the ring's force goes on through the joint, and with the gear's torque through the screws on both sides of it
         out += [("hard stops", what, twist, stands, "N·m") for what, twist, stands in at_a_stop(name, [(one["gear"], one["bearing"]) for one in hit["each"]])]
         deep = {"J1": D.BASE_SEAT + D.TOP_POCKET - D.KEY_FREE, "J2": D.PHU20_SEAT + D.SHOULDER_COLLAR - D.KEY_FREE, "J3": D.FOLD_THREAD}[name]
         arm_ = D.STOP_RING_OFF[name] + long - dynamics.stop_places()[name][1] / 2
-        pull = (D.KEY_PIN_TORQUE if name == "J2" else D.FOLD_TORQUE) / (.2 * D.STOP_PIN / 1000)       # the screw is drawn tight: its own pull and the hit's bending, both on the thread's core
+        pull = screws.tight(stops[name]) / (.2 * D.STOP_PIN / 1000)       # the screw is drawn tight: its own pull and the hit's bending, both on the thread's core
         out.append(("hard stops", f"{name}'s screw pulled and bent, class 12.9", pull / (math.pi / 4 * M8_CORE ** 2) + force * arm_ / (math.pi * M8_CORE ** 3 / 32), SCREW_YIELD, "MPa"))
         press = force / (D.STOP_PIN * deep) * (1 + 6 * (arm_ + deep / 2) / deep)
         out.append(("hard stops", f"{name}'s screw pressed into the edge of its hole", press, BEARING, "MPa"))
@@ -291,7 +291,7 @@ def main() -> int:
                         + force * (arm_ + deep / 2) / (2 * wide * deep ** 2 / 4.5), YIELD, "MPa"))
 
     for name, deep in screws.SHORT.items():
-        out.append(("short threads", f"{name}: torn out, {deep:g} mm in, drawn tight", D.FOLD_TORQUE / (.2 * 8 / 1000) / (math.pi * 8 * deep * .5), 0.58 * YIELD, "MPa"))
+        out.append(("short threads", f"{name}: torn out, {deep:g} mm in, drawn tight", screws.tight(name) / (.2 * 8 / 1000) / (math.pi * 8 * deep * .5), 0.58 * YIELD, "MPa"))
 
     print("Strength at each joint's own limit\n")
     margins = {}

@@ -4,11 +4,17 @@
 things = ["stop ring 1", "stop ring 2", "stop ring 3", "stop ring 4"]
 by = "on their screws' threads, glued to the part"
 [[held]]
-things = ["wire clamp, base", "wire clamp, base, foot", "wire clamp, base, lip", "wire clamp, trunk past the control board"]
-by = "its two ears, a screw each"
+things = ["wire clamp, base", "wire clamp, base, foot", "wire clamp, base, cheeks", "wire clamp, base, tongue"]
+by = "one printed piece with its two ears, a screw each"
 [[held]]
-things = ["trunk T, shoulder"]
-by = "a cable tie to the T board's carrier"
+things = ["cable tie, J1's plug"]
+by = "it lies round the clamp's cheeks and all the wires in them"
+[[held]]
+things = ["clamp's resistor, tags"]
+by = "one piece with the resistor, which has two screws"
+[[held]]
+things = ["wire clamp, trunk past the control board"]
+by = "its two ears, a screw each"
 [[held]]
 things = ["plug plate, wing"]
 by = "one printed piece with the plate, which has two screws"
@@ -32,8 +38,11 @@ things = ["base camera post, open side, column", "base camera post, open side, p
           "base camera post, upper arm's side, column", "base camera post, upper arm's side, plate", "base camera post, upper arm's side, bosses 1", "base camera post, upper arm's side, bosses 2"]
 by = "one printed piece with the post's foot, which has two screws"
 [[held]]
-things = ["T board carrier, shoulder, foot 2", "T board carrier, shoulder, wall", "T board carrier, shoulder, mast", "wire clamp, shoulder joint's back", "wire clamp, shoulder joint's back, neck", "T board carrier, elbow, column 1", "T board carrier, elbow, column 2", "T board carrier, elbow, bridge", "T board, shoulder", "T board, elbow"]
-by = "each carrier is one printed piece (CAD/carriers): the shoulder's on three screws in the bracket's foot, the elbow's on four in the bar; each board on two M3 x 10 that cut their thread into its carrier"
+things = ["T board carrier, shoulder, leg", "T board carrier, shoulder, leg, root", "T board carrier, shoulder, leg, middle", "T board carrier, shoulder, leg, upper end", "T board carrier, shoulder, leg 2, root", "T board carrier, shoulder, leg 2", "T board carrier, shoulder, leg 2, upper end", "T board carrier, shoulder, bar 1", "T board carrier, shoulder, bar 1, upper end", "T board carrier, shoulder, bar 2", "T board carrier, shoulder, boss 1", "T board carrier, shoulder, boss 2", "T board carrier, shoulder, rest", "T board carrier, shoulder, pad 1", "T board carrier, shoulder, pad 2", "wire clamp, shoulder joint's back", "wire clamp, shoulder joint's back, neck", "T board carrier, elbow, column 1", "T board carrier, elbow, column 2", "T board carrier, elbow, bridge", "T board carrier, elbow, boss 1", "T board carrier, elbow, boss 2", "T board, shoulder", "T board, elbow"]
+by = "each carrier is one printed piece (CAD/carriers): the shoulder's on two screws in the bracket's foot, the elbow's on four in the bar; each board on two M3 x 10 that cut their thread into its carrier"
+[[held]]
+things = ["wire clamp, shoulder bracket", "wire clamp, shoulder bracket, tongue", "wire clamp, shoulder bracket, slope"]
+by = "one printed piece with its ear on the bracket's rear edge, which has two screws"
 [[held]]
 things = ["wire saddle, shoulder bracket", "wire saddle, shoulder bracket, tail"]
 by = "the foot's slot it fills, and the strap that presses on it"
@@ -71,14 +80,23 @@ by = "one printed piece with its foot, which has two screws"
 things = ["contact block", "contact block, ear 1, neck", "contact block, ear 2, neck"]
 by = "its two ears, a screw each"
 [[held]]
-things = ["wire clamp, forearm", "wire clamp, forearm, root", "wire clamp, forearm, arm", "wire clamp, forearm, wrist end"]
+things = ["wire clamp, forearm"]
 by = "one printed piece with its foot on the forearm, which has two screws"
 [[held]]
-things = ["forearm board, standoff 1", "forearm board, standoff 2", "forearm board, standoff 3", "forearm board, standoff 4", "forearm board, ear 1", "forearm board, ear 2", "forearm board, pins at the elbow's end", "forearm board, pins at the fuses", "forearm board, legs under the module"]
-by = "their own M3 thread, in the bar's four threads for them; the ears are the board's own"
+things = ["wire clamp, J4's back", "wire clamp, J4's back, corner", "wire clamp, J4's back, arm"]
+by = "one printed piece with its foot on the forearm's end wall, which has two screws"
 [[held]]
-things = ["converter board", "converter board, between the screws", "converter board, parts at its lower end", "converter board, parts at its lower end, small", "converter board, parts beside the clamp", "converter board, capacitors", "converter board, standoff 1", "converter board, standoff 2", "converter board, standoff 3", "converter board, standoff 4"]
-by = "solder on the converter's nine pins"
+things = ["forearm board, below J4's plugs", "forearm board, above J4's plugs", "forearm board, behind J4's wires", "forearm board, pins", "forearm board, pins below J4's plugs", "forearm board, pins above J4's plugs"]
+by = "the board itself, which has four screws"
 [[held]]
 things = ["temperature sensor 2, base", "temperature sensor 2, shoulder", "temperature sensor 1, upper arm", "temperature sensor 2, upper arm", "temperature sensor 1, forearm", "temperature sensor 2, forearm"]
 by = "a drop of epoxy over the bead, and its wire tied near it, so that no pull comes on it"
+[[held]]
+things = ["mark's magnet, J1", "mark's magnet, J2", "mark's magnet, J3"]
+by = "glued into its hole"
+[[held]]
+things = ["mark's sensor, J1", "mark's sensor, J2", "mark's sensor, J3", "mark's sensor, J1, plug", "mark's sensor, J2, plug", "mark's sensor, J3, plug"]
+by = "on the end of a printed plug, whose ear has a screw and presses it against the metal"
+[[held]]
+things = ["T board, base", "clamp board", "board tray, floor", "board tray, floor, below the T board", "board tray, floor, below the plugs", "board tray, floor, below the clamp", "board tray, floor, round the bench's bolt", "board tray, post 1", "board tray, post 2", "board tray, post 3", "board tray, post 4", "board tray, post 5", "board tray, post 6"]
+by = "each board by two screws in the printed tray's posts; the tray has three in the base plate"

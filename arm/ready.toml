@@ -29,6 +29,10 @@
 "J?" = "maker's"                    # the six joints
 # ---- printed, each in the shape of its STEP file
 "T board carrier*" = "drawn"
+"board tray*" = "drawn"
+"mark plug*" = "drawn"
+"mark's sensor, J?, *" = "drawn"     # the plug that holds it
+"mark's magnet, *" = "drawn"
 "wire clamp*" = "drawn"
 "wire strap*" = "drawn"
 "wire saddle*" = "drawn"
@@ -55,10 +59,7 @@
 "gripper *" = "drawn"               # body, pinion and jaws, as the parts are called in arm.toml
 "gripper, *" = "drawn"              # rails, carriages, springs and rubbers from their makers' sheets
 # ---- our own boards, each in the shape of its STEP file
-"T board, *" = "drawn"
 "control board*" = "drawn"
-"forearm board*" = "drawn"
-"converter board*" = "drawn"
 "contact block*" = "drawn"
 "pad board*" = "drawn"
 "hotend, power board*" = "drawn"
@@ -66,6 +67,11 @@
 "light ?, *" = "drawn"             # they sit in the skin
 
 [not_ready]
+"T board, *" = "stand-in"            # v2's boards: boxes in their outlines, until each is drawn (ADR-013)
+"forearm board*" = "stand-in"
+"clamp board*" = "stand-in"
+"clamp's resistor*" = "stand-in"
+"mark's sensor, J?" = "stand-in"
 "J? plug*" = "stand-in"             # plain boxes for the plugs in the joints' sockets. The laid cables end in the sockets
 "fan, *" = "stand-in"
 "fan's plug, *" = "stand-in"
@@ -86,8 +92,6 @@
 "fixed camera*" = "stand-in"        # a box on a plain bar; its foot and its head are drawn, but would stand there alone
 "camera plugs, *" = "stand-in"
 "plug beside the forearm board" = "stand-in"
-"converter" = "stand-in"
-"trunk T, *" = "replaced"           # by our own T boards
 "Jetson" = "stand-in"
 "Jetson, *" = "stand-in"
 "lock switch*" = "stand-in"

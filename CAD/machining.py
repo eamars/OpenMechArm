@@ -41,7 +41,7 @@ SUPPLIED = {"base plate": ["+z", "-z"], "base top": ["+z", "-z"], "shoulder brac
 SETUPS = {"base plate": ["-z"], "base top": ["-z"], "shoulder bracket": ["+y", "-y", "-z"], "upper arm": ["+y", "-y"], "forearm": ["-y", "+y", "+x"],
           "forearm end wall": ["-x", "+x"], "wrist bracket 1": ["+x", "-y", "-x"], "wrist bracket 2": ["-y", "+y", "+x", "-x"], "tool flange": ["+x", "-x"],
           "lock ring": ["-x"], "tool plate": ["-x"], "holder plate": ["+z", "-z"], "holder foot": ["-z"], "camera yoke": ["-z"], "switch bridge": ["+x"],
-          "probe foot": ["+z", "-z", "-x"]}
+          "probe foot": ["+z", "-y"]}
 # a fourth side, where the owner allowed it, and why
 FOUR_SIDES = {"wrist bracket 2": "the owner keeps all eight of J6's screws, and how the part is cut is the shop's (2026-12-24)"}
 LUMP, INSIDE = 150.0, 10.0          # mm³: the most that may stay standing in one place, and in the way of another part or a joint
@@ -61,8 +61,7 @@ REASONS = {
                        "it is also the stock the vice holds while the rest is cut",
     "wrist bracket 2": "it is an angle: J5's output and J6's ring face two ways. The front, third: two of J6's eight screw holes, which lie "
                        "99 mm down from behind, and bore and face with short tools. J5's seat, a fourth: cut flat from below",
-    "probe foot": "only drilled and tapped from its second and third side: the back has the four threads that hold it on the tool plate, the front four "
-                  "spare ones, and the two screws on the probe's shank come from a side",
+    "probe foot": "its outline, bore and four holes from the front, its back as the plate was supplied. From the side, second: the two threads that press the probe's shank",
 }   # part: why it needs so many sides. Asked for from the third on; with two it helps whoever makes the part (CAD/sheet.py)
 # (the base plate's cable hole gets a printed bush, the shoulder bracket's slot a printed saddle)
 WIRE_HOLES = {"upper arm": dims.PHU20_CABLE_HOLE,

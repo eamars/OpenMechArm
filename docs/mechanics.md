@@ -16,13 +16,14 @@ print them from the drawn parts (`python check.py -v`). The main ones are in the
 | Upper arm | one solid bar, 52 mm wide and 30 thick between two round ends. No pocket, no lid, no channel for the cable. On its inner side a round pad, 4 mm high, stands on the shoulder joint's output, with the two keys of the shoulder's stops on either side of it: all one piece, from 40 mm plate | alone it is as stiff as the pocketed bar with its 2 mm lid was, and stronger, for 0.3 kg more. The skin will hide the cable (owner, 2026-12-24). Pad and key were a separate spacer: one more part, and two more faces between the joint and the arm, each with its own error |
 | Holes on the upper arm | two rows of ten M3 threads, 19 mm apart along the bar and 30 across, on the outer face | one pattern for wire clips, boards and the skin |
 | Spare threads | M3, 38 mm apart, wherever a part has a free face with room above it | one printed fixture with two holes fits every part, and carries what went wrong or was changed until new metal arrives: [ADR-008](developments_plans/ADR-008-spare_mounting_points/README.md) |
-| Places of the T boards | 50 x 34 mm, three alike. At the base flat on the base plate, plugs forward. Behind the shoulder joint with the plugs down and the 48 V wires on top, on a printed carrier that also holds the arm's wires, below the joint and at its bore. On the upper arm across the bar, plugs towards the shoulder, on a printed bridge over the wires. Drawn by [`carriers_fusion.py`](../CAD/carriers/carriers_fusion.py) | behind the shoulder it is the only way that fits under the skin, with 2 mm to spare. For it the shoulder joint sits a quarter turn round in its seat, so that its own CAN and safety plugs come out beside the board; no metal changes for that. The carriers are stout because of the motion sensor on each board: by itself the shoulder's shakes at some 260 a second and the elbow's at 510 (`python CAD/carriers/try_carriers.py`; the print's stiffness is assumed). The shoulder's stands on an edge only 5 mm high and rocks there, so making it thicker gains little |
+| Places of the T boards | 52 x 50 mm, three alike. At the base flat, beside the posts on the open side, on one printed tray with the clamp's board. Behind the shoulder joint, beside its bore, on a printed frame that also holds the wires at the bore. On the upper arm on a printed bridge over the wires, plugs towards shoulder and elbow. Drawn by [`carriers_fusion.py`](../CAD/carriers/carriers_fusion.py), from the outlines electronics gives | the plugs stand on two opposite edges, so each place leaves a hand's way on both. The tray hangs on the plate's pattern of threads, not on threads of its own, so a board may still change its holes. The carriers are stiff because of the motion sensor on each board: by itself the shoulder's shakes at 470 a second and the elbow's at 590 (`python CAD/carriers/try_carriers.py`; the print's stiffness is assumed). The shoulder's stands on an edge only 5 mm high and would rock there at 100 a second, so two pads on it lean on the joint's back |
 | Place of the cameras' three plug pairs | a printed plate on the base plate's rear corner, under the touch probe's holder; two cable ties hold each pair | the thin wires of the wrist's and the shoulder's cameras end there, 0.1 m after they leave the trunk, and a pull at a camera's own cable does not reach them. Two spare threads were there. The plate is open round a bench screw |
 | The cameras' mounts | printed, and alike where the camera sits: four bosses under its inner holes, 28 mm apart, four M2.5 x 8. The two low ones stand on posts at the base plate's side edges, the wrist's on a bracket on the tool flange's ear, the shoulder's two and the mast's on a short head under one M8 x 25. **Every camera hangs on its head,** and software turns its picture | the outer holes and the edges belong to a frame that is made to be broken off. On its head the USB plug is up and away from what carries the camera. On these mounts a camera shakes by itself at 80 a second or more, the arm at 17 to 24, which adds a tenth at most (`python CAD/carriers/try_carriers.py`, and `python CAD/camera_yoke.py` for the shoulder's, by sums). Nothing brings a camera back to the same place, so it is measured each time |
 | The fixed camera's mast | a 30 mm profile, 748 long, in the middle of a third foot of the tools' holders: one M8 x 25 from below into its end, two M8 x 50 through the bench into a steel strip | no part that is not there already, only a third hole in that foot. By sum the camera shakes at 22 to 35 a second, depending on how much of the foot presses on the wood; 1 N moves it by 0.1 to 0.2 mm. Standing with its bare end on the wood it would be 11 a second and 0.9 mm. The foot begins to lift when the camera is pushed with some 200 N |
 | Place of the hotend's board | behind the extruder's motor, on a post of the printhead's printed plate: two printed spacers of 4 mm and two M3 x 20 ([ADR-007](developments_plans/ADR-007-hotend_feed/README.md)) | there it is out of the heat and out of the wrist camera's sight. Its motion sensor reads 3.0 % too much at 50 shakes a second, 5 are allowed (`python CAD/carriers/try_carriers.py`; the board's weight and the print's stiffness are assumed) |
-| Forearm | one flat solid bar, 60 mm wide and 20 thick, between a round end at the elbow and a fork round J4. No pocket and no walls | the wires out of J4's back need a straight run and hands need to reach its plugs, so nothing stands beside them (owner, 2026-12-24). The converter sets the bar: its four screws need the 60, and it lies under those wires, so no more than 20 fits. 80 wide was 70 g heavier for 0.004 mm less give at the tool |
-| Holes on the forearm | four M3 threads for the board, at the corners of 95 x 69 mm, and two on each side of the fork | the bar has no room beside the converter, so the board stands on posts at its two ends. One printed piece on two screws at the elbow holds the wires at both ends of the bar |
+| Forearm | one flat solid bar, 60 mm wide and 20 thick, between a round end at the elbow and a fork round J4. No pocket and no walls | the wires out of J4's back need a straight run and hands need to reach its plugs, so nothing stands beside them (owner, 2026-12-24). The forearm board lies over the bar and under those wires, so no more than 20 fits. 80 wide was 70 g heavier for 0.004 mm less give at the tool |
+| Holes on the forearm | four M3 threads for the board, at the corners of 34 x 38 mm in the middle of the bar, two beside the elbow, and two on each side of the fork | the board stands on four printed spacers of 8, clear of J3's screws and cut back at J4's plugs. Two printed pieces hold the wires: one on two screws at the elbow, one on the end wall |
+| Marks at J1, J2 and J3 | in the moving part a magnet of 5 across, in the standing part a blind hole with a small magnetic sensor in it, on a printed plug with one screw. The magnet passes the sensor at 20° (J1), -81° (J2) and -121° (J3), near the rest pose | as the arm sweeps past, the joint's own angle at that moment shows whether its zero still holds ([ADR-013](developments_plans/ADR-013-v2/README.md)). The hole ends 1 mm before the face the magnet passes, so nothing can fall into the gap. All six holes are cut in clampings the parts have anyway |
 | Forearm's end | two pieces: the bar and an end wall with six M3 x 20. A tongue on the wall lies between the fork's two sides; no pins | in one piece a cutter would have to reach 165 mm along the bar to make J4's seat |
 | Brackets | each from one block | bolted plates come out heavier, or weak where a thin edge has to carry bending |
 | The bracket between J4 and J5 | its leg on J4 narrows from 75 mm to a round end of 60. Both legs stay 12 thick | the load runs from J4's screws towards J5, so the metal beyond them only weighed: 23 g less. Thinner legs would cost twice as much give for each gram as a slimmer forearm. The motors set the rest: J5's Ø70 ring the height, and the legs are too short for a waist |
@@ -87,6 +88,19 @@ Placing, holding and power are three separate jobs, as in every changer that was
 
 The shoulder screws are the one kind of special screw on the arm: their shoulder sets how high each head sits, to a quarter of a millimetre, which no ordinary screw does.
 
+### On and off by hand
+
+**A person can put any tool on at the flange and take it off again, with no holder and no key.** The touch probe goes on this way when the arm cannot fetch it, for one after a joint was changed.
+
+Before both, the arm stands on its brakes with its drives off, the flange clear of every holder: between a holder's studs the lever ends cannot be reached.
+
+1. **On:** the ring is open, as it comes out of a change: a lever end lies at the one rest for opening. Hold the tool by its plate or its foot, the probe never by its stylus, and turn it until all three screw heads go into the flange. That is one way only, as one of the three stands 5° off. Press it on until it lies still on its three balls.
+2. Keep it there with one hand. With the other squeeze a lever end against the rest beside it that shuts the ring, between thumb and fingers, until it goes no further. By sum that takes 90 to 133 N, a firm grip, most of it just before the end, where the ring goes over its edge and the heads drop into their seats.
+3. **The switch under the ring then says "shut".** If it does not, the ring is not at its end: squeeze once more. Until then the tool gets no power and no job begins.
+4. **Off:** hold the tool first, as it comes loose at once. Then squeeze a lever end against its rest for opening, as hard as before.
+
+Nobody has done this on a real mount yet.
+
 ## Changing tools
 
 ![A tool's holder, and the arm letting the hotend go in it](pictures/tool-holder.png)
@@ -150,24 +164,28 @@ What is assumed: the strength of the prints and of the threaded inserts, how tig
 
 ## The touch probe
 
-![The touch probe on its tool plate, as it hangs on the arm, and cut open](pictures/touch-probe.png)
+![The touch probe on its tool plate, as it hangs on the arm, and three probes on feet of the same family](pictures/touch-probe.png)
 
-A bought probe with a round shank, in a small milled foot on the tool plate. It finds the tool holders and the work, and levels the print bed. Drawn by [`probe_fusion.py`](../CAD/probe/probe_fusion.py).
+A bought probe, in a small foot on the tool plate. It finds the tool holders and the work, and levels the print bed.
 
-**Which product it is stays open.** Any probe fits that has all of this:
+**Which product it is stays open, and may change later.** The foot is a family: one shape, whose sizes follow from the probe's own ([`probes.toml`](../CAD/probe/probes.toml), one table a probe). Another probe takes a new table, a new foot and four screws, and nothing else on the arm changes. `python CAD/probe/try_probes.py` runs the arm with every probe in it, and `python CAD/probe/try_probes.py write <name>` writes its foot for the shop, or for the printer while a probe is only tried. Three are in it: Amastone's, which is drawn on the arm as the example, and two cheap ones, MT25-2-PLus and MT27-1mini.
+
+**Any probe fits that has all of this:**
 
 - **a contact that is closed at rest,** without a supply or a light. Then a broken wire looks like a touch, and the arm stops. One that is open at rest would never feel anything, and the arm would push on;
 - **two bare wires, neither joined to its body:** the body sits in the arm's metal ([why](../Hardware/boards/pad-board/README.md));
 - **it feels sideways all round, and downwards;**
 - **it gives way downwards by 3 mm or more:** after a touch at 10 mm/s the arm runs on by 1.3;
-- **a round shank** up to about 12 mm thick;
-- **shank, body and stylus together 90 mm long, or less.** That much was tried. With 100 the tip would stand on the bench while the probe waits in its holder.
+- **something to hold it by:** a round shank up to 12 thick, pressed by two screws from the side; a threaded neck behind a thicker body, with one nut that the foot's legs keep from turning; or a body threaded all along, with two such nuts. A nut may be 33 over its flats;
+- **from the foot's back to the tip 91 mm at the most,** or 83 where the cable leaves backwards. Then the tip waits 9 over the bench. The thickest body tried is 80.
+
+**The foot is screwed on from the front,** four M3 x 20 into the tool plate, so the probe is changed with the plate on the arm. A small plug, tied to the foot, joins its cable to the pad board's two wires: no soldering iron. Every foot keeps the tip on J6's axis.
 
 Accuracy does not decide: each one looked at repeats to 0.015 mm or better, and the arm finds a holder to 0.3.
 
 | | Closed at rest, two wires, no supply | Gives way downwards | Sizes | Price, December 2026 |
 |---|---|---|---|---|
-| **Amastone's passive probe,** drawn as an example | yes | not found | shank Ø7 x 20, body Ø40 x 38.5, stylus 31 with a ball of Ø4: all from the table on [a dealer's page](https://stonecash.net/store/index.php?route=product/product&product_id=4449) | 299 euros before tax, from a search result of [its maker's page](https://amastone.fr/boutique/palpeur-pour-machines-cnc-amastone) |
+| **Amastone's passive probe,** drawn as the example | yes | not found | shank Ø7 x 20, body Ø40 x 38.5, stylus 31 with a ball of Ø4: all from the table on [a dealer's page](https://stonecash.net/store/index.php?route=product/product&product_id=4449) | 299 euros before tax, from a search result of [its maker's page](https://amastone.fr/boutique/palpeur-pour-machines-cnc-amastone) |
 | [Tormach's passive probe](https://tormach.com/passive-probe-probe-only-50355.html), maker's page | yes | 5 mm | shank Ø10; the body's are not published | 649 dollars |
 | [3D-finder](https://www.upload.sorotec.de/doku/manuals/3D-finder_Manual_R07_ENG.pdf), maker's manual | closed at rest, but four wires and 12 to 24 V | 5 mm | full drawing, shank Ø8 | not found |
 | [Renishaw's LP2](https://www.rgbautomatyka.pl/pl/p/file/eb7c1b7bb90af1de4cb9dfb9bb0eadd3/SONDA+LP2+M28883+RENISHAW+DATASHEET.pdf), maker's sheet | yes, by a socket with two wires | 6.5 mm | full drawing; a thread, no shank | [2,555 euros](https://store.renishaw.com/en-AT/product/A-2063-6098) without a stylus |
@@ -175,12 +193,10 @@ Accuracy does not decide: each one looked at repeats to 0.015 mm or better, and 
 
 **To ask Amastone, if it is to be theirs:** how far it gives way downwards, and how long the shank is. The dealer's page contradicts itself: 20 mm in its table, 32 in its text, and with 32 it would have to be cut off. It also calls the contact an "electronic switch" and in the same breath passive, without a supply.
 
-Whether the cheap kind is also sold passive and closed at rest was not looked up. No page says whether the wires are kept from the body: a meter tells.
+Two cheap ones are sold closed at rest with two wires, 牧野精控's MT25-2-PLus and MT27-1mini ([what is known of them](developments_plans/ADR-013-v2/research/mechanical-room-and-heat.md), "Any touch probe on one tool plate"). No page says whether the wires are kept from the body: a meter tells.
 
-- **Another probe is other figures in `CAD/dims.py`** (`PROBE_SHANK`, `PROBE_BODY`, `PROBE_STYLUS`). The foot is then as thick as its shank is long, and its bore as wide.
-- **The foot is a square of 20 mm plate,** 46 x 46 mm, 108 g. The shank slides in until the probe's back lies on the foot. Two M3 x 20 from the side press it against the bore's far wall, so the bore needs no close fit: the arm finds the tip's place by touch anyway. Four spare M3 threads
-  stand free at the corners of its front.
-- **It hangs on the same four holes in the tool plate as the gripper's motor,** by M3 x 10 from the plate's back. So every tool plate stays the same. The pad board covers their heads: with that glued in, foot and plate are one.
+- **The foot is one outline along its whole width:** a base 14 thick with a screw at each corner, and on it a core as high as the probe needs. Milled of aluminium it weighs 31 to 72 g with the three probes, printed 12 to 27. Printed it lies on its side, without support. Plastic gives way under a nut or a screw in time, so a printed one is for trying, a milled one for the probe that stays. After any change of foot or probe the tip is measured again.
+- **It hangs on four threads of its own in the tool plate's front,** 43 x 22 apart. The gripper's motor goes on the same plate from its back, so every tool plate stays the same.
 - **The tip stands 97.5 mm before the tool face,** and 10.5 mm over the bench while the probe waits in its holder. In the simulator the arm takes it and puts it back, levels the bed and finds the block of shells with it, and nothing else touches. Against a tip at 75 mm it costs no reach at the
   bench, 4 mm at a holder's height and 8 at 170 mm over the bench.
 - **Assumed:** its weight, 0.2 kg, and where on its round the cable leaves it. **It pushes** with 1 N sideways and 5 N downwards by the maker; the dealer has the two the other way round.
@@ -245,8 +261,8 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
 - **3-axis. A part held in a vice takes two clampings,** as what the vice held comes off from the other side. One is enough only for a flat plate as thick as the plate on sale, screwed down through its own holes while its outline is cut.
   A third needs a written reason, and is a sign to split the part or change it. `python CAD/machining.py` counts them, and prints the reasons.
 - **One clamping:** base plate, base top, camera yoke, switch bridge, lock ring, tool plate and the holders' foot. The switch bridge is too thin for screws and is taped down.
-- **Two:** upper arm, tool flange, forearm end wall and the holders' plate. On the first two the second also mills the seat on the joint's output, on the flange the room for the lock ring too.
-- **Three:** shoulder bracket, wrist bracket 1, forearm, the touch probe's foot. The forearm's second cuts its seat on the elbow joint, the third only drills and taps six holes in its end; the foot's second and third only drill and tap.
+- **Two:** upper arm, tool flange, forearm end wall, the holders' plate and the touch probe's foot. On the first two the second also mills the seat on the joint's output, on the flange the room for the lock ring too.
+- **Three:** shoulder bracket, wrist bracket 1, forearm. The forearm's second cuts its seat on the elbow joint, the third only drills and taps six holes in its end.
   **Wrist bracket 2 takes four:** below for J5's seat, above for the screws' heads on its floor, behind for J6's pocket, and the front only for two of J6's eight screw holes, which lie 99 mm down from behind.
   Six screws would have saved that side; all eight are kept, as EYOU lists them. How each part is cut, and why: [`making.md`](making.md).
 - **The vice gets 3 mm or more of block below the part. A seat is cut last,** with the part lying on a face milled together with the faces the seat has to be true to.
@@ -263,7 +279,7 @@ If that turns out not to be enough: the seats ground, then a rim on the part con
 
 How tight each place has to be is in [`accuracy.md`](accuracy.md).
 
-- 6061-T651. Faces that stay as supplied are named. The two bars are dimensioned from their inner face.
+- 6061-T651. Faces that stay as supplied are named. The upper arm is dimensioned from its outer face, the forearm from its inner one: that is the face cut first, on which the part then lies.
 - Every face a joint sits on: milled, flat to 0.03 mm.
 - Every edge broken 0.2 to 0.5 mm. Every corner where three faces meet blunted to R1 by hand.
 - A 0.3 mm lead-in at the mouth of each joint pocket; the 0.5 mm one of the shoulder bracket's rim is drawn. The corner at its floor: R0.3 at most, as the joints' ground rings start 0.4 to 0.5 mm behind their front face.
@@ -273,12 +289,14 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - The base's four posts: one length, as a set, within 0.05 mm. Their two flats are milled before the end is faced for the last time.
 - Base top plate: the floors of its four grooves within 0.05 mm of each other, cut in one clamping with J1's seat. The posts stand on them.
 - Tool holders' and touch probe's posts: the two flats are for a spanner only, ±0.2.
-- Base plate: M3 threads 7 mm deep and no deeper. Shoulder bracket's rear edge: a cutting tap, only 1 mm of metal is left at four of the threads. The thread in the ear on its upright is cut from the front, through the wider hole: from behind there is no room for the tap's holder.
+- Base plate: M3 threads 7 mm deep and no deeper. Shoulder bracket's rear edge: a cutting tap, only 1 mm of metal is left at five of the threads. The thread in the ear on its upright is cut from the front, through the wider hole: from behind there is no room for the tap's holder.
 - Camera yoke: all of it from below; its top stays as supplied. The three slots are 4.4 wide, a Ø4 cutter's.
 - Tool flange, the bay of the lock's switch: 14.2 mm wide, +0.05/0. It guides the switch's bridge.
 - The switch's bridge: from 1.5 mm sheet, 6061-T6, both faces as supplied. Its tongue 14.15 mm wide, 0/-0.05. The edge on its inner curve is broken 0.3 mm, no burr: the switch's two thin wires are near it.
 - Wrist bracket 1: stock for the vice is left under J4's face and faced off last. Never gripped across J5's pocket.
-- Upper arm: 16 screw holes are sunk 25 mm deep from the outer face, Ø6.5, flat at the bottom. That is all a Ø6 cutter reaches.
+- Upper arm: 16 screw holes are sunk 25 mm deep from the outer face, Ø6.5, flat at the bottom. That is all an ordinary Ø6 cutter reaches.
+- The marks' three sensor holes, Ø6.5: what counts is the 1.0 mm of metal left before the face that the magnet passes, +0.2/-0.1, measured from that face and not from the hole's depth. A drill stops with its point 0.2 before the floor; the last 2 mm are cut flat. At the upper arm the hole is 31 deep, so that takes a long Ø6 cutter or a drill with a flat end.
+- The marks' magnet holes, Ø5.2: flat, +0.1/0, no thread. At the shoulder bracket's stop only the burr is taken off, as 0.9 of metal is left on both sides.
 - Slopes may be left in steps.
 - Tool flange, lock ring, tool plate: the heights and places in the table of `accuracy.md`. The ring's plate flat to 0.05 mm, or its front face skimmed.
 - Lock ring, the steel: 42CrMo4 bought quenched and tempered, about 30 HRC. Nitrocarburised as the last step of all, in a salt bath or in gas, about 700 HV: nothing is cut, ground or polished after it. The depth of the heads' seats, 0.2, and the ring's flatness are measured after it.
@@ -287,8 +305,9 @@ How tight each place has to be is in [`accuracy.md`](accuracy.md).
 - Lock ring, the bore: 53.21 to 53.25 before its hard skin, as that grows by about 0.005 a side; 53.20 to 53.30 after it, measured. It is not cut again: the skin is 0.01 to 0.02 thick. The tool flange's hub, 53.00 or up to 0.05 less, is cut last, once the ring is measured.
 - Lock ring, the shape: bore and lever ends milled, also where a shop cuts the rest of the outline by laser or water jet. No step across the way of the heads on seats, ridges and ramps: what the cutter leaves there runs along that way. Both edges of every slot and the ridges of its ramps broken 0.3 mm, no burr.
 - Tool flange, the three spring posts: square at the foot, R0.1 at most, or the first spring stands on the rounding.
+- Tool plate, the four M6 for a bought tool: two of them begin at the floor of a ball's pocket and are 5.2 mm long. All four screws are pulled to 5 N·m at most, about 4.2 kN each; a thread that short tears out at 7.8 kN, by sum.
 - Tool plate, the three M4: no countersink, only the burr taken off. The shoulder screw stands on what is left there, 0.5 mm wide once the thread is cut.
-- Touch probe's foot: made only once the probe is chosen, as the bore follows its shank. The bore free of burrs after the two threads from the side are cut, which break into it.
+- Touch probe's foot: made only once the probe is chosen, as its sizes follow from it. For a probe with a shank, the bore free of burrs after the two threads from the side are cut, which break into it.
 - Tool holder: the recess's floor flat to 0.1 mm, no burr on its edge or on the studs.
 - Every face that touches a joint, the seat round its ring as well as the face that sits on its output, stays bare metal as machined, with no coating, and is delivered free of oil: at a hard stop friction alone holds the joint there. The metal under each earth lug and on the contact block's two seats in the tool flange stays bare too: those two earth the flange. The wire slots' edges broken by hand.
 - Tool flange, the camera wires' slot: two bevels in its floor are drawn and made by hand, 1 mm where it opens into the middle, 0.5 mm round the screw's recess it runs over. No bevel cutter reaches them well. The wires lie on them.
@@ -310,12 +329,14 @@ Wires run through the bores, straight, held just outside on both sides. A cable 
 the wires lie flat on the bracket, run backwards under J6 and come up behind it, where its plugs are. J6's own length then sets the wrist's length. Sizes, fuses and routes: [`electrics.md`](electrics.md) and [`arm/wiring.toml`](../arm/wiring.toml).
 
 **What holds the wires beside a joint has to grip every single one** (printed parts, `CAD/carriers`). A wire that can turn in its hold turns on into the next bend and breaks there. So the wires lie bare in a round groove, and two cable ties pull
-them into it. Two ties, each pulled with 30 to 50 N, hold the thin, slippery Teflon wires two to three times as firmly as the turning asks, by sum. On wrist bracket 1 there is no depth for a round bundle, as J5 turns past it.
+them into it. **At the shoulder bracket there is no hold right at the bore:** under the shoulder joint no hand reaches one, and a wire is to be changed there without taking the arm apart. The wires bend over a guide with a radius of 12.6, and are tied as they turn to the rear, beside the joint. So they twist on through two bends, and the thickest lasts about 5,400 full swings, stop to stop, where a hold at the bore would give it 7,900 (`python arm/wiring.py`, by sum). Two ties, each pulled with 30 to 50 N, hold the thin, slippery Teflon wires two to three times as firmly as the turning asks, by sum. On wrist bracket 1 there is no depth for a round bundle, as J5 turns past it.
 There the wires lie side by side on a tongue that is narrower than their row, so the ties press them against each other. By sum three ties hold the thin wires 3.6 times as firmly as the turning asks, and still 1.8 times with half of their pull gone. They are pulled at once more after the first weeks all the same. A wedge in the bracket's hole was drawn first: plastic pressed that hard gives way within months by an amount nobody can say, and its grip lived on some 0.01 mm of stored stretch. A tie has about 0.25 mm, can be seen, and is replaced with the wrist closed.
+
+**Every hold can be cut and tied again with the arm together,** by measure: the one below J1 from the open side with the base's cover off, it comes out with the wires on it; the shoulder's from the side, over the bracket's edge; the one behind J4 from the elbow's side, on an arm that is screwed to the end wall and leaves with the wrist.
 
 On the base plate two smaller clamps, two ties each, take the pull of the bench's cables: one the arm's thick wires, which take the same way past the control board's place with our boards and without, the other the thin cables that plug in there.
 
-**A plug without a latch has its wire held within 30 mm** (`python CAD/room.py` measures it along the wire). That is every joint's power plug and the gripper motor's. Most take one cable tie more: to the bundle beside them where it does not turn yet (J3, J5), to the first plug's wire (J5's second one), to the ear of the clamp in the base plate (J1). J2's ends under the T board's screws 28 mm on, J4's under the forearm board's. For J6 the cradle behind it has a finger, which reaches over the wires that turn.
+**A plug without a latch has its wire held within 30 mm** (`python CAD/room.py` measures it along the wire). That is every joint's power plug and the gripper motor's. Most take one cable tie more: to the bundle beside them where it does not turn yet (J3, J5), to the first plug's wire (J5's second one), to the clamp in the base plate (J1). For J6 the cradle behind it has a finger, which reaches over the wires that turn.
 
 A strap over wires that lie flat, without ties, only guides them. It would press on the thickest and leave the others loose.
 J6's front hold is the contact block's own cable tie, for the wrist camera's wires too. It has to stay if the flange's middle is ever changed: without it they would last about 300 full swings instead of 14,000, by sum.

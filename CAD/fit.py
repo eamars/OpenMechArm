@@ -42,6 +42,7 @@ from workers import side_by_side  # noqa: E402
 KEY_LONG = 90.0             # an ordinary hex key's long arm with the hand on it
 KEY_ARM = {5.5: 56.0, 13.0: 90.0}   # mm, that arm by the screw's head: M3's key is 2.5 mm, M8's 6 (ISO 2936)
 TAP = (28.0, 16.0)          # how far an ordinary short tap (M3: 56 mm in all) stands out of its hole, and the room its holder takes behind that
+SPRUNG = {"mark's sensor": .3}         # stands off the metal so far until its screw bends it down: so the sensor is pressed against the end of its hole
 STACK = 30.0                # how far out from the metal a thing may lie that such a screw still holds: a board on a spacer
 IN_METAL = 1.5              # a screw goes at least this many of its diameters into metal
 IN_STEEL = 1.0              # and into a steel strip
@@ -431,7 +432,7 @@ def mounted(i):
         return [f"{part}: {', '.join(unknown)} is not in arm/bought.toml"]
     there = [q for t in ([part] if spare else things) for q in in_the_way(t)]
     ours = [t for t in things if t in solids.parts()]           # a part of our own metal, held by screws of this list
-    there = [q for q in there if q[0] != part and q[0] not in things and q[0] not in [f"{t}, neck" for t in things]]       # a lug and its neck are one piece
+    there = [q for q in there if q[0] != part and q[0] not in things and q[0] not in [f"{t}, neck" for t in things] and not solids.bought_items.is_room(q[0])]       # a lug and its neck are one piece
     behind = [(n, s, _box(s)) for n in [*solids.parts(), *solids.joints()] if n != part for s in all_[n]]
     size = 0.0 if pin else float(thread.split()[0][1:])
     for at in (np.array(p, float) for p in places):
@@ -468,15 +469,17 @@ def mounted(i):
             if any(p.metal(at - d * into) for p in pile for d in np.arange(.5, up, 1.0)) or rim(up) < 12 or min(rim(d) for d in np.arange(.13, up, .2)) < 9:         # half of it: a head over a slot of its own screw's width
                 wrong.append(f"{where}: {', '.join(ours)} has no hole there, or too little under the screw's head")
         if not spare and not ours:
-            left, up = list(things), 0.0
+            left, up = list(things), next((d for n, d in SPRUNG.items() if things[0].startswith(n)), 0.0)
             while left and up < STACK:                              # from the metal outwards: each lies on it or on another that this screw holds
-                pad = solids.cylinder(at - (up + .1) * into, at - (up + .6) * into, mounts.THREAD[thread] + (0 if pin else 1))
+                pad = solids.cylinder(at - (up + .1) * into, at - (up + .3) * into, mounts.THREAD[thread] + (0 if pin else 1))
                 over = [t for t in things if sum(solids.common(pad, s) for s in all_[t]) >= .95 * solids.volume(pad)]
                 left, up = [t for t in left if t not in over], up + .5 if over else STACK
             wrong += [f"{where}: {t} does not cover it" for t in left]
+            tops = [d for t in things for s in all_[t] for d in np.arange(up, 13, .5) if solids.common(s, solids.cylinder(at - (d + .1) * into, at - (d + .3) * into, 2.0)) > .3]
+            up = 0.0 if left else max(tops, default=up) + .5
         if pin:
             continue
-        up = up if ours else 0.0
+        up = 0.0 if spare else up                               # its head lies on what it holds
         head = solids.cylinder(at - (up + .5) * into, at - (up + 12) * into, mounts.HEAD[thread])
         shaft = solids.cylinder(at - (up + .5) * into, at - (up + KEY_LONG) * into, mounts.KEY[thread])
         by = sorted({*hits(head, there), *hits(shaft, there)})
@@ -503,7 +506,7 @@ def loose(_):
     return wrong + [f"{n} is held by arm/held.toml, but " + ("CAD/mounts.py has its screws" if n in bolted else "arm/bought.toml has no such thing") for n in said if n in bolted or n not in kinds]
 
 
-COVERS = {"J1": ("skin, base, corner", "skin, base, back"), "J2": ("skin, upper arm, cap",), "J3": ("skin, upper arm, drum",), "J4": ("skin, wrist 2, shell",)}
+COVERS = {"J1": ("skin, base, corner", "skin, base, back"), "J2": ("skin, upper arm, cap",), "J4": ("skin, wrist 2, shell",)}
 # what of the skin comes off before a joint's zero pin goes in, in this order. The base's is not in the pin's way: behind it a hand gets to the hole
 
 
@@ -555,7 +558,7 @@ def zero_pin(name):
     more = [n for n in in_it if n not in off]
     if more:
         return f"{name}: on the finished arm its zero pin meets {', '.join(more)}" + (f" with {' and '.join(off)} taken off" if off else "")
-    return "" if set(off) & set(in_it) or name in ("J1", "J5", "J6") else f"{name}: {' and '.join(off)} is not in its zero pin's way any more: COVERS names it for nothing"
+    return "" if not off or set(off) & set(in_it) or name == "J1" else f"{name}: {' and '.join(off)} is not in its zero pin's way any more: COVERS names it for nothing"
 
 
 def overlap(names):

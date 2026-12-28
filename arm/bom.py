@@ -77,6 +77,7 @@ def names():
 
 
 def check(bom):
+    import bought
     bad, by_sku = [], {}
     for r in bom:
         if r["sku"] in by_sku:
@@ -149,7 +150,7 @@ def check(bom):
                     bad.append(f"{r['sku']}: nothing is drawn as '{n}'")
     files = {p.relative_to(REPO / "CAD").as_posix() for p in (REPO / "CAD").rglob("*.step")}
     bad += [f"CAD/{f} is drawn and has no line" for f in sorted(files - parts) if not f.startswith("bought/")]
-    bad += [f"'{s}' is drawn and has no line" for s in sorted(shapes) if not s.startswith((*heads, "wires, "))]
+    bad += [f"'{s}' is drawn and has no line" for s in sorted(shapes) if not s.startswith((*heads, "wires, ")) and not bought.is_room(s)]
     return bad
 
 

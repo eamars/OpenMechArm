@@ -8,12 +8,20 @@ them (outside Fusion). Millimetres. docs/mechanics.md says why the parts are as 
 
 M3_TAP, M8_TAP = 2.5, 6.8   # drawn at the drill size; the shop taps them
 ZERO_PIN = 4.0              # a pin through both sides of a joint finds its zero
+ZERO_LONG, ZERO_WIDE = 8.0, 4.5     # where the part is thicker, only so much of its hole fits the pin; before that it is wider. A long narrow hole that is not quite straight pinches it
 ZERO_SLOT = 5.0             # in the part on the joint's output its hole is a slot this long, pointing at the axis. Turning the joint lines the two
                             # holes up round the axis; nothing lines them up in distance from it, so two round holes would refuse the pin
 ZERO_AT = {"J1": (52.0, 209.0), "J2": (50.0, 30.0), "J3": (44.0, 15.0),      # radius and angle of each zero pin
            "J4": (30.5, 125.1), "J5": (30.5, 234.9), "J6": (30.0, 125.1)}        # half way between two of the ring's screws, where both parts keep 1.5 mm or more round it.
                             # J1's stands 14 mm from the rim under the foot, so that a cutter's holder passes the rim when the slot is cut, and beside
                             # the shoulder joint's body, where the pin goes in from above
+# The marks: at J1 to J3 a magnet in the turning part passes a sensor in the standing one, so the arm knows after a start where it is (ADR-013). For each: the joint's angle at which it
+# passes, how far out, and the angle of the magnet in the zero pose, from +x, the way the joint turns
+MARKS = {"J1": (20.0, 51.5, 180.0), "J2": (-81.1, 50.0, 3.0), "J3": (-120.9, 47.0, -29.0)}
+MARK_MAGNET, MARK_MAGNET_IN = 5.2, {"J1": 3.2, "J2": 3.2, "J3": 1.5}       # its hole for a disc of 5 x 3, glued in: 0.2 below the face, and at J3 1.5 proud, as the gap is wider there
+MARK_SENSOR, MARK_WEB = 6.5, 1.0        # the sensor's hole, from the back and flat at its end: so much metal stays before it, which sets the sensor's depth and keeps chips out
+MARK_DEEP = {"J1": 14.0, "J2": 16.0, "J3": 31.0}        # what that leaves of the hole, from the part's back
+MARK_BOSS = (12.0, 2.0)     # at J3 the sensor's hole ends in a boss that stands out of the face towards the magnet: Ø, how high. 1 of air is left to the magnet
 WIRE_EDGE = 1.0             # bevel on the open mouth of a hole that wires pass; the other mouth lies on a joint, whose
                             # own bore is narrower, so no wire touches it
 
@@ -21,7 +29,7 @@ WIRE_EDGE = 1.0             # bevel on the open mouth of a hole that wires pass;
 # which a flat face on the other part runs into. `python sim/dynamics.py stops` has the energy
 STOP_PIN = 8.0              # an M8 screw's thread
 STOP_RING = {"J1": (30.0, 7.5, "95A"), "J2": (30.0, 7.5, "95A"), "J3": (70.0, 20.0, "80A")}     # outside Ø, length, hardness. The elbow's is a large disc: it gives way further, which spares that gear
-STOP_RING_OFF = {"J1": 1.2, "J2": 1.2, "J3": 0.3}       # how far each ring stands off the face its pin stands on; at the shoulder over a screw head beside it
+STOP_RING_OFF = {"J1": 1.2, "J2": 1.6, "J3": 0.3}       # how far each ring stands off the face its pin stands on; at the shoulder over a screw head beside it
 
 # ================================================================ the wrist (docs/mechanics.md)
 
@@ -141,9 +149,12 @@ BALL_HOLE, BALL_CONE_END = 8.2, 3.4     # a hole with a 90 degree bottom, which 
 PIN_ROOM = (27.5, 19.0, 2.8)            # room round the pins, from here outwards: how wide, how deep. The pins begin at 28.2 and must not meet its wall or its round corners, or a
                             # ball is kept off its seat (CAD/tool_mount.py)
 ISO_CIRCLE, ISO_CENTRE_D, ISO_M6_TAP, ISO_AT = 50.0, 31.5, 5.0, 48.0        # ISO 9409-1-50-4-M6, for a bought tool. The middle is open, so its collar centres it.
-                            # At 48 degrees two of the threads stand as far as they can from the room round the pins
+                            # At 48 degrees two of the threads stand as far as they can from the room round the pins. That is too near for a wall between them, so the room goes on
+                            # round these two: their thread begins at its floor, 5.2 mm long
+ISO_AIR = 0.4               # so far it reaches past the thread's Ø6
 PAD_BOARD, PAD_BOARD_DEEP = 40.0, 2.0   # the contacts' board, glued on the ledge round that opening
 TOOL_WIRES = (270.0, 10.0, 5.0)         # the tool's wires leave under that board, over the rim: angle, how wide, how deep.
+TOOL_FRONT = (21.5, 11.0)              # four M3 threads for what is screwed on from the front, so far to each side: a touch probe's foot comes off there with the pad board glued in
 TOOL_EARTH = 253.0          # a lobe with an M3 thread, for the earth lug, on the tool's side
 TOOL_MOTOR = (19.0, {15.0: 5.2, 105.0: 5.2, 195.0: 5.2, 285.0: 6.0})    # four M3 x 6 for the gripper's motor, which stands on the plate by its back: how far
                             # out, and at which angle how deep the head lies. All under the pad board; deeper beside the wires' slot, where the gripper's earth lug goes
@@ -189,20 +200,6 @@ PROBE_HOLDER = (-125.0, 208.0)          # degrees round J1 and how far out: the 
 PROBE_HOLDER_FACE = 108.0               # its tool face over the bench: the shoulder camera's yoke passes over it from 130 on
 PROBE_POSTS = [(-40.0, -78.0), (40.0, -78.0)]   # in the holder's frame, y towards the open side
 PROBE_POST_LONG = PROBE_HOLDER_FACE - TOOL_PLATE - HOLDER_FLOOR - 12.0          # from the base plate's top up. The camera yoke stands two more of them under its cameras
-# The touch probe itself: a passive one, its contact closed at rest, drawn in the sizes a dealer gives for Amastone's, as an example (docs/mechanics.md, "The touch probe"). Another product is
-# other figures in the first three lines
-PROBE_SHANK = (7.0, 20.0)   # its round shank: Ø, how long
-PROBE_BODY = (40.0, 38.5)   # Ø, and how long down to where the stylus begins
-PROBE_STYLUS = (31.0, 2.5, 4.0)         # how far the ball's end stands out of the body, the stem's Ø, the ball's
-PROBE_SEAL, PROBE_NOSE = (16.0, 2.8), (4.3, 7.0)        # the ring round the stylus at the body's end, and the stylus's thicker beginning: Ø and how high. From its maker's picture
-PROBE_BORE = PROBE_SHANK[0] + 0.3       # no close fit: its screws press the shank to one side, and the arm finds the tip's place by touch. An unmarked size may come out 0.2 smaller
-PROBE_FOOT, PROBE_FOOT_CORNER = (46.0, 20.0), 6.0       # square, and as thick as the shank is long, so that this ends flush with the tool plate's front, clear of the pad board's wires.
-                            # The head of an M3 x 20 on the shank stands 0.3 outside
-PROBE_SCREWS = (5.0, 15.0)  # the two on the shank, over the foot's back
-PROBE_SCREW_IN, PROBE_SCREW_WAY = 8.5, 4.2               # so much thread in front of the shank; outside it a plain hole, wide enough for the shank of a tap, which is often 4
-PROBE_THREAD = 10.0         # drilled for the four from the back: an M3 x 10 is 7.2 or 8 in
-PROBE_TIE = (-5.0, -18.0, 4.2)          # a hole beside the edge for the cable's tie: where, Ø. The same drill
-PROBE_SPARE = 17.5          # spare M3 threads in the foot's front, one at each corner, this far out along x and y: a head beside the probe's body has 2 of air
 HOLDER_BOLTS = [(-66.5, -97.0), (73.5, -97.0)]      # M8 through the bench into a steel strip: as far apart as those of the base's strips, so that it is the same strip
 
 # ================================================================ the forearm (docs/mechanics.md)
@@ -211,17 +208,16 @@ HOLDER_BOLTS = [(-66.5, -97.0), (73.5, -97.0)]      # M8 through the bench into 
 # over the bar is left to the board that comes there (arm/bought.toml, "forearm board"). A separate wall, bolted across
 # the fork, holds J4 as every joint of the wrist is held. The elbow: PHU17, sixteen holes on a Ø54 circle, each a Ø3.5 clearance
 # 9.5 deep with 6 mm of M3 thread below it
-FOREARM_BAR, FOREARM_FLAT = 60.0, 20.0      # the bar: width, thickness. No narrower, for the converter's four screws; no thicker, as the converter
-                            # lies under the wires out of J4's bore
+FOREARM_BAR, FOREARM_FLAT = 60.0, 20.0      # the bar: width, thickness. No narrower, for the board's four screws; no thicker, as the board lies
+                            # under the wires out of J4's bore
 FOREARM_END, FOREARM_NECK = 40.0, 40.0      # radius of the round end at the elbow, as wide as that joint, and of the curves from it to the bar
 FOREARM_THICK, FOREARM_WIDE = 30.0, 92.0    # the fork, and the wall across it
 FORK_LONG, FORK_CURVE = 62.0, 40.0          # the fork's length; radius of the curves that widen the bar to it
 FORK_BED = [(20.0, 33.5), (28.0, 29.5), (None, 22.0)]    # steps that follow J4's round body 1 mm off it: down to this far from its
                             # axis, half the width there. The last goes right through
 FOREARM_FLOOR = 6.0         # left under the elbow screws' heads: M3 x 20, 4.5 mm in the thread
-# Four M3 threads at the corners of a rectangle carry the board, over the converter and the wires: 95 apart along the arm from the elbow's axis,
-# and this far from the middle line
-FOREARM_POSTS, FOREARM_POSTS_OFF = (0.0, 95.0), 34.5
+FOREARM_BOARD = ((42.0, 76.0), (-20.0, 18.0))       # four M3 threads carry the board, 8 over the bar: along the arm from the elbow's axis, and from the middle line
+FOREARM_SPARE = 34.5        # two more beside the elbow's axis, for whatever comes there: so far from the middle line
 ELBOW_CABLE_HOLE = 11.0     # at the joint's 10.8 mm bore
 WALL_THICK = 12.0           # the end wall
 WALL_SCREW_DEEP = 10.5      # M3 x 20 on the wall's flat front, 8 mm in the forearm
@@ -287,13 +283,11 @@ KEY_BELOW = 9.0                     # degrees the front key lies below the arm's
 KEY_THICK, KEY_CLEAR = 8.0, 1.5     # what is left between it and the bracket's front
 KEY_CORNER = 6.0                    # radius of the two corners where the web leaves the pad's round
 KEY_PIN_R, KEY_PIN_ANGLE = 56.0, 44.0       # the two stop screws, M8 x 25 from behind: the front one so many degrees below level, the other straight opposite
-KEY_PIN_TORQUE = 8.0        # N·m, less than every other M8: a hit bends these two the most, and their own pull adds to that
 KEY_PIN_EAR = 9.0           # radius of the upright round that other one, which stands past its round top
 KEY_FREE = 5.0              # so far in from the back the hole is wide, that the head can pull; then 12 of thread. The end stands 8 out in front
 FOLD_AT = 176.0             # from the elbow's axis: there the straight edge of the forearm's fork meets the disc
 FOLD_LONG, FOLD_SINK, FOLD_THREAD = 40.0, 8.5, 13.0     # the screw; how deep its head's recess is; the tapped end of its hole. Before that it is wide
 FOLD_HEAD_BORE, FOLD_HOLE = 15.0, 9.0
-FOLD_TORQUE = 12.0          # N·m
 
 # The shoulder bracket, one piece: a foot on the base joint's output, an upright that holds the shoulder joint, and
 # a straight wall along each side of the foot. Heights are above the output face, `rear` and `front` along Y from the base joint's axis
@@ -330,7 +324,7 @@ POST_GROOVE = (22.4, 3.0)   # straight across each corner of the top plate, from
                             # with its screw. Wider, the plate's round corner leaves too little metal outside it (CAD/posts.py)
 POST_FLATS = (22.0, 18.0)   # a post's upper end: how far across its two flats, how long they are. What stands out of the groove takes a spanner
 CABLE_ENTRY_D = 40.0        # hole in the base plate under the base joint: the cable's way in, and the wire clamp's foot
-POST_SCREW_HOLE, POST_TAP_DEEP, POST_HEAD_BORE, POST_HEAD_SINK = 9.0, 25.0, 15.0, 8.5    # M8 x 25 at both ends of a post: 13 mm in it on
+POST_SCREW_HOLE, POST_TAP_DEEP, POST_HEAD_BORE, POST_HEAD_SINK = 9.0, 27.0, 15.0, 8.5    # M8 x 25 at both ends of a post: 13 mm in it on
                             # top, their heads on the top plate; 21 in it below, their heads sunk under the base plate
 HOLD_DOWN_HOLE = 9.0        # M8 through the bench
 BENCH_TOP = 30.0            # its wooden top (assumed: no bench is bought yet)

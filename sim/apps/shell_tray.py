@@ -37,6 +37,7 @@ sys.path[:0] = [p for p in (str(REPO / n) for n in ("sim/apps", "sim", "CAD", "a
 
 import dims  # noqa: E402
 import model as arm_model  # noqa: E402
+import probes  # noqa: E402
 
 CFG = tomllib.loads(Path(__file__).with_suffix(".toml").read_text(encoding="utf-8"))
 PLACE, FIND, TRAY, FUNNEL, SHELL = (CFG[k] for k in ("place", "find", "tray", "funnel", "shell"))
@@ -239,7 +240,7 @@ def outline_xml():
 
 # ---- finding it by touch
 
-BALL = dims.PROBE_STYLUS[2] / 2          # the touch probe's ball, its radius
+BALL = probes.table()[probes.fitted()]["stylus"][2] / 2          # the touch probe's ball, its radius
 
 
 def touches():

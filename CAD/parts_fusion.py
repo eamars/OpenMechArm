@@ -269,6 +269,29 @@ def zero_at(joint, level):
     return at
 
 
+def mark_at(joint, level, passing=False):
+    """The centre of the magnet of a joint's mark (dims.MARKS) in the zero pose, on the face at `level` along the joint's axis; or, `passing`, of its sensor, which stands still."""
+    k, others, _, _ = plane(joint["axis"])
+    turn, r, angle = dims.MARKS[joint["name"]]
+    way = sum(joint["axis"]) * (1 if k != 1 else -1)        # the angle runs the way the joint turns; `around` counts from the first axis to the second
+    at = around(joint["output_face"], joint["axis"], r, way * (angle + (turn if passing else 0.0)))
+    at[k] = level
+    return at
+
+
+def mark_magnet(solid, joint, level, into):
+    """The hole for the magnet, from the face at `level`."""
+    drill(solid, mark_at(joint, level), into, dims.MARK_MAGNET_IN[joint["name"]], dims.MARK_MAGNET)
+
+
+def mark_sensor(solid, joint, back, face):
+    """The hole for the sensor, between two levels along the joint's axis: from the part's back up to MARK_WEB behind the face that the magnet passes."""
+    k, out = plane(joint["axis"])[0], 1.0 if back > face else -1.0
+    if abs(abs(back - face) - dims.MARK_WEB - dims.MARK_DEEP[joint["name"]]) > 1e-6:
+        raise RuntimeError(f"the hole for the sensor at {joint['name']} is {abs(back - face) - dims.MARK_WEB:g} deep, dims.MARK_DEEP says {dims.MARK_DEEP[joint['name']]:g}")
+    solid.cut_cyl(mark_at(joint, back + out, True), mark_at(joint, face + out * dims.MARK_WEB, True), dims.MARK_SENSOR)
+
+
 def zero_slot(solid, joint, low, high):
     """A joint's zero pin's slot, between two levels along its axis: as wide as the pin, dims.ZERO_SLOT long, pointing at the axis."""
     k = plane(joint["axis"])[0]

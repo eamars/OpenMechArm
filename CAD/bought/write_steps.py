@@ -159,7 +159,7 @@ def all_screws():
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
-    everything = [(s["name"], pieces, s["on"]) for s, pieces in solids.bought() if not s["name"].startswith(LAID)]
+    everything = [(s["name"], pieces, s["on"]) for s, pieces in solids.bought() if not s["name"].startswith(LAID) and not solids.bought_items.is_room(s["name"])]
     ours = [s for s, _ in solids.bought() if "board" in s and not s["name"].startswith(BENCH)]          # our own boards that are always on: as drawn, in the file of their link
     known, always, screws = {n for n, _, _ in everything}, [t for t in everything if not t[0].startswith(BENCH)], list(all_screws())
     out = {name: [(n, p) for n, p, on in always if on in ons and n not in {s["name"] for s in ours}] for name, ons in ALWAYS.items()}
@@ -168,14 +168,14 @@ def main() -> int:
         raise ValueError(f"things that ride on none of {sorted(o for ons in ALWAYS.values() for o in ons)}: {sorted({on for _, _, on in always + screws})}")
     boards = {name: [(s.get("printed", s["name"]), *s["board"]) for s in ours if s.get("shown") and s["on"] in ons] for name, ons in ALWAYS.items()}
     for name, ons in ALWAYS.items():            # what sits in the skin, a file for each link
-        those = [(s, p) for s, p in solids.bought({"boards"}) if "seat" in s and ", room for " not in s["name"] and s["on"] in ons]
+        those = [(s, p) for s, p in solids.bought({"boards"}) if "seat" in s and not solids.bought_items.is_room(s["name"]) and s["on"] in ons]
         if those:
             boards[f"in the skin {name}"] = [(s["name"], *s["board"]) for s, _ in those if "board" in s]
             out[f"in the skin {name}"] = [(s["name"], p) for s, p in those if "board" not in s]
     known |= {s["name"] for s in solids.bought_items.shapes({"boards"}) if "seat" in s}
     for name, fitted in FILES.items():
         boards[name] = [(s.get("printed", s["name"]), *s["board"]) for s, _ in solids.bought(fitted) if s.get("shown") and s["name"] not in known]
-        out[name] = [(s["name"], pieces) for s, pieces in solids.bought(fitted) if s["name"] not in known and not s["name"].startswith(LAID) and "board" not in s and s["name"] != "tool plate" and not s["name"].startswith("tool plate, lobe")]      # those are drawn
+        out[name] = [(s["name"], pieces) for s, pieces in solids.bought(fitted) if s["name"] not in known and not s["name"].startswith(LAID) and not solids.bought_items.is_room(s["name"]) and "board" not in s and s["name"] != "tool plate" and not s["name"].startswith("tool plate, lobe")]      # those are drawn
     for name in list(out):
         room = LONGEST - 2 * len(boards.get(name, ()))
         if len(out[name]) > room:

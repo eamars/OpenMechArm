@@ -1,6 +1,6 @@
 # Room, bores and heat for the wiring of v2
 
-By mechanical, 2026-12-29. Measured on v1's metal and joints with skin, boards and printed carriers taken away, as those may change. Millimetres along the arm's axes, arm stretched out. Heat is a sum; nothing in it was measured. Nothing here is drawn.
+By mechanical, 2026-12-29. Measured on v1's metal and joints with skin, boards and printed carriers taken away, as those may change. Millimetres along the arm's axes, arm stretched out. Heat is a sum; nothing in it was measured. What has been drawn since says so.
 
 ## Heat without the converter
 
@@ -23,15 +23,17 @@ Degrees C of each board in a room of 25 °C, printing / holding 2 kg for good. A
 
 ## Room for the boards
 
+**Drawn since, 2026-12-29:** the boards by electronics' outlines ([`boards.toml`](../boards.toml)). At the base both stand on one printed tray, screwed into three of the pattern's threads, so no thread hangs on an outline. The shoulder's stands on a printed frame at the bracket's rear edge, which leans on J2's back with two pads: without them it shakes at 100 a second, with them at 470. The elbow's stands on a bridge over the wires, as in v1, and the forearm's on four spacers in the bar.
+
 | Where | Place | What it asks |
 |---|---|---|
-| T board, base | x -5..45, y -118..-68, flat on the base plate, plugs along x; free up to 50 high. The clamp board of 45 x 40 beside it at x 70..115. The mirrored strip at +y is as free | one flat box on the base's skin, off as one piece. The probe still reaches the plate with it (below). Not yet run against the arm's jobs |
+| T board, base | x -5..45, y -118..-68, flat on the base plate, plugs along x; free up to 50 high. The clamp board of 45 x 40 at x 72..117, y -62..-22, beside the post and clear of a bolt of the bench at 70, -70, which is tightened again after the first weeks. One printed tray carries both boards. The mirrored strip at +y is as free | one flat box on the base's skin, off as one piece. The probe still reaches the plate with it (below). Not yet run against the arm's jobs |
 | T board, shoulder | x 10..60, z 168..218, y -50..-67, plugs up and down | the shell grows about 6 to that side. Nearer the middle the board lies over J2's hold and a plug |
 | T board, elbow | on the bar's outside, its middle at x 130..184, from y 80 outwards, plugs towards shoulder and elbow | nothing: some 45 between bar and today's shell, for the trunk and the board over it |
 | Forearm board, the hold behind J4 moved | x 332..406, z 144..238, that is 74 x 94, 3 over the bar; cut back from x 380 on between z 174 and 222 | J4's plugs keep their 25 behind them, J3's screws stay free |
 | The same, the hold where it is | 42 x 94 or 76 x 46 | |
 | The same, beside the wires | 84 x 42 at z 144..186, and a second at z 200..238 | the wires run along the middle |
-| Clamp's resistor | 50 x 30 x 16 inside the base's skin at about x 0, y 50..65 | one of 70 goes outside |
+| Clamp's resistor, 72 long with its tags | on the plate under J1's body, along x, its middle at x 54, y 10; four threads, as makers differ in which two holes they use | the hold below J1 still lifts out past it |
 | Plug behind J6, 30 x 13 x 9 | across J6's back at x 522, z 191, with 15 of wire at each end | the shell on wrist bracket 2 grows by about 9. With 10 of wire it goes under today's, at x 537, z 174. Fingers were not tried there |
 | Light boards, one stiff board a side | 150 x 15 at upper arm and forearm, 80 x 15 at shoulder and base | flat faces, which today's shells have |
 
@@ -65,28 +67,31 @@ From the power box to the mast's foot 0.5 m, up the mast 0.7, along the tube 1.3
 
 All three fit between metal and metal, without a new clamping: a hole for the magnet and one for the sensor at each.
 
-| Joint | Passes at | Magnet | Sensor | Gap as drawn |
+| Joint | Passes at | Magnet, 5.2 across | Sensor | Magnet to sensor |
 |---|---|---|---|---|
-| J1 | **22°**, 18 before the rest pose's 40 | under the shoulder bracket's stop dog, 52 from the axis | in the base's top plate, 0.5 below its face | 1 |
-| J2 | **-81.1°**, the rest pose | in the upper arm's stop dog, 50 from the axis | in the shoulder bracket's face, 0.5 below it | 1.5 |
-| J3 | **-120.9°**, the rest pose | 1.5 proud of the forearm's inner face, 47 from the axis, 26° below the bar's middle | in the upper arm's face, standing 1.5 proud | 4.5 |
+| J1 | **20°**, 20 before the rest pose's 40 | in the middle of the shoulder bracket's stop dog, 52 from the axis, 3.2 deep | in the base's top plate, from below | 2.2 |
+| J2 | **-81.1°**, the rest pose | in the upper arm's stop dog, 50 from the axis, 3.2 deep | in the shoulder bracket, from behind | 2.7 |
+| J3 | **-120.9°**, the rest pose | in the forearm's inner face, 47 from the axis, 29° below the bar's middle, 1.5 deep: half of it stands out | in the upper arm, from outside, over a boss of 2 on its inner face | 2.0 |
 
-- **At J1 the rest pose's own angle has no place:** a post of the base stands right under it, and the hole has to come from below, as the plate is cut from there only. The zero pin's hole takes the next stretch. 22° is the nearest that is free on the way to J1's zero; 66° is on the other side.
+- **The sensor's hole is blind,** 6.5 across, with a flat end and 1 of metal left in front of the sensor. So nothing falls into the gap, and the sensor needs no glue: a printed plug with one screw presses it against the metal. Aluminium does not hide a magnet that passes slowly.
+- **By electronics' sum** ([`marks.py`](../marks.py)) that is 0.13, 0.16 and 0.14° at worst; 0.28, 0.26 and 0.17 are needed.
+- **A hit at the end of travel does not move the magnets.** J1's lug bends to 84 MPa at its root by sum, and the magnet sits in its middle, where that is less than half: the hole widens by a few thousandths of a millimetre. The rubber ring meets the lug's side, never the magnet. Should the glue ever let go, the hole keeps the magnet within 0.1, which is 0.11° at J1 and J2. J3's is in no stop.
+- **After a joint was changed, magnet and sensor do not come back to the same place beside each other.** Two seats have play: the joint in its pocket (H7 on the ground ring), and the link on the joint's output. At J1 that is a rim on the ground step, H7 on h7; at J2 and J3 the turned plug, with 0.08 in our hole and as much in the joint's bore, if that is H8, for which EYOU gives no figure. From the old place to the new one that makes at the most 0.13 mm at J1 (0.07 and 0.06), 0.23 at J2 (0.07 and 0.16) and 0.22 at J3 (0.06 and 0.16); a third of it is likely. At the marks that is 0.14, 0.26 and 0.27°, as much as they have to spare or more. So after a change of joint the mark is learnt again, as the zero is.
+- **At J1 the rest pose's own angle has no place:** a post of the base stands right under it, and the hole has to come from below, as the plate is cut from there only. The zero pin's hole takes the next stretch. 20° is on the way to J1's zero, and there the magnet has 0.9 of metal on either side in the stop dog; 66° is on the other side.
 - **The arm may swing there:** from the rest pose J1 turned from 8 to 48°, with J2 and J3 up to 7° and J5 up to 5° beside their angles, touches nothing in the simulator, with no tool and with each of the three.
-- Each magnet has 1 of metal round it and each sensor 2. The sensors' cables leave backwards through their holes, and nothing stands behind them.
+- Round the holes stand 1.7 of metal at the least. The sensors' cables leave backwards through their holes, and nothing stands behind them.
 - 0.15° is 0.13 mm at 50 and 0.12 at 47.
-- Magnet and sensor lie flush or deeper at J1 and J2, so the stop rings pass over them.
-- **From the magnet's face to the sensor's:** 1.5 at J1, 2 at J2, 1.5 at J3, where both stand proud in the gap of 4.5. Nothing else is in that gap from 43 to 51 off the axis, on either side. Electronics asks for 3 at the most.
+- Magnet and sensor lie flush or deeper at J1 and J2, so the stop rings pass over them. At J3 the boss and the magnet stand in a gap of 4.5, in which nothing else is from 43 to 51 off the axis. Electronics asks for 3 from face to face at the most.
 - **Steel that turns past the sensor:** the nearest are the link's own screws on the joint, 17 or more from the mark. The screws that hold the joint stand still beside the sensor, 6 away at J1 and J2 and 7 at J3.
 - **The joints' own sensors:** by figure 2-1 of EYOU's user manual both sit at the drive's end, behind the brake. In every pose the magnets stay 42 or more from the last 30 of each housing, their own joint's and the others'. J2's magnet and J5 would come nearer only in poses in which the arm touches itself.
 
 ## Three holds that a hand can reach
 
-Room measured, shapes only thought through; each needs its drawing.
+Drawn, 2026-12-29. By measure only, no hand has tried them.
 
-- **The saddle in the shoulder bracket** can move out along the bracket's foot to x 38..56, beside J2's body. There 25 are free above the foot, and with the shoulder's shell off it is open from outside with J2 in. The wires leave the slot straight on and turn at the hold.
-- **The hold below J1** can move to its -y side, y -66..-30 between two posts, next to the T board's new place. Only the wires to that joint and to the control board pass there today. It is reached from outside with the base's cover off. The +y side is as free, and stays open for the probe. The clamp's resistor goes to the +x side, where the T board stood. **J1's second 48 V socket,** for the clamp, faces down at x 5, y -17: 13 inside the opening between the two posts at -y, which is 56 wide and 35 high, and 47 inside the one at +y. So the box belongs at -y, and the hold keeps to the half of the opening away from that socket. By measure only, no hand has tried it.
-- **The hold behind J4** can sit on the wrist's end wall: a printed arm of about 90 along the corner beside J4's body, at y -48..-36, z 146..160, where v1 has a light and its wires. It leaves with the wrist.
+- **At the shoulder the wires are tied as they turn to the rear,** in the trough of the bracket's foot beside J2's body, 37 from J1's axis. With the shoulder's shell off a hand reaches the two ties from the side, J2 in. The saddle in the bracket's slot stays as a guide without ties. **It costs life:** two bends now lie between J1's holds, and the 16 AWG trunk lasts about 5,400 full swings there by electronics' sum (`python arm/wiring.py`), where v1's hold right at the bore gives 7,900. A hold at the bracket's rear edge, easier still to reach, would give 4,000. The bend over the saddle is 12.6 instead of 8 for this. **The way back for the cameras' wires, a cable with a wound screen,** may be 1.6 mm across its screen there, not 2.1 as in v1: one of 2.1 lasts 4,100 full swings. No other place that a hand reaches does better than 4,800.
+- **The hold below J1** reaches out to the -y side between two posts, to y -52, with a screw on either side. It goes in with the wires tied to it, and comes out by lifting 12 and sliding, with the base's cover off. J1's plug wire is tied to it. The +y side is as free, and stays open for the probe.
+- **The hold behind J4** sits on the forearm's end wall, two screws from behind: a printed arm along the corner beside J4's body, and 22 behind the joint a column on its axis, just clear of the forearm board. The wires come to it from outside, so the board has nothing higher than 8 at x 364..380, z 182..200. It is where v1 has a light and its wires. It leaves with the wrist. The 48 V pair lasts about 7,200 full swings there; 50 behind the joint, where the hold was drawn first, it would be 11,700, but there it stood in the board's place.
 
 ## The first fetch of the probe
 
@@ -123,7 +128,7 @@ Tried in the simulator with the probe as drawn, arm, skin and holders as in v1, 
 
 ## Any touch probe on one tool plate
 
-Tried in a copy, not drawn in the arm yet. Three probes are in a table with their own figures; foot, tip and room in the holder follow from the row, and one check runs the arm with each.
+Drawn in the arm since 2026-12-29 ([`mechanics.md`](../../../mechanics.md#the-touch-probe)). Three probes are in a table with their own figures; foot, tip and room in the holder follow from the row, and one check runs the arm with each.
 
 ![Three kinds of probe on their feet, on the same tool plate](probe-feet.png)
 

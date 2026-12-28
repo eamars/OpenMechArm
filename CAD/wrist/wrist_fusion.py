@@ -178,13 +178,13 @@ def curved_slot(solid, j6, r, wide, a0, a1, low, high):
         solid.cut_cyl(on_mount(j6, r, angle, low), on_mount(j6, r, angle, high), wide)
 
 
-def pocket(solid, j6, angle, r0, r1, wide, low, high, corner):
-    """A straight pocket that points at J6's axis, with round corners."""
+def pocket(solid, j6, angle, r0, r1, wide, low, high, corner, middle=0.0):
+    """A straight pocket that points at J6's axis, with round corners; `middle` puts it off the line through the axis."""
     for more, less in ((0.0, 2 * corner), (corner, 0.0)):
-        solid.cut_solid(spoke(j6, angle, r0 + more, r1 - more, wide - less, low, high))
+        solid.cut_solid(spoke(j6, angle, r0 + more, r1 - more, wide - less, low, high, middle))
     for r in (r0 + corner, r1 - corner):
         for side in (-1, 1):
-            solid.cut_solid(_rod(j6, angle, r, side * (wide / 2 - corner), corner, low, high))
+            solid.cut_solid(_rod(j6, angle, r, middle + side * (wide / 2 - corner), corner, low, high))
 
 
 def _rod(j6, angle, r, off, radius, low, high):
@@ -389,10 +389,19 @@ def tool_plate(j6):
         s.cut_solid(spoke(j6, angle, 10.0, r, M3_HEAD_BORE, low, back + deep))
         s.cut_cyl(on_mount(j6, r, angle, low), on_mount(j6, r, angle, back + deep), M3_HEAD_BORE)
         s.cut_cyl(on_mount(j6, r, angle, low), on_mount(j6, r, angle, top), M3_HOLE)
+    for x, y in [(i * TOOL_FRONT[0], j * TOOL_FRONT[1]) for i in (1, -1) for j in (1, -1)]:
+        r, angle = math.hypot(x, y), math.degrees(math.atan2(y, x))
+        s.cut_cyl(on_mount(j6, r, angle, low), on_mount(j6, r, angle, top), M3_TAP)
     tip = ball_centre() + BALL / 2 * math.sqrt(2)           # where the 90 degree bottom would end
     for angle in MOUNT_SEATS:
         r, wide, deep = PIN_ROOM
         pocket(s, j6, angle, r, MOUNT_AT + 14, wide, low, back + deep, SEAT_CORNER)
+        for quarter in range(4):                            # on round a bought tool's thread that stands too near for a wall between them
+            aside = (ISO_AT + 90 * quarter - angle + 180) % 360 - 180
+            if abs(aside) < 30:
+                out, off = (ISO_CIRCLE / 2 * f(math.radians(aside)) for f in (math.cos, math.sin))
+                near, far = abs(off) - 3 - ISO_AIR, max(abs(off) + 3 + ISO_AIR, wide / 2)
+                pocket(s, j6, angle, out - 3 - ISO_AIR, MOUNT_AT + 14, far - near, low, back + deep, SEAT_CORNER, math.copysign((far + near) / 2, off))
         at = lambda z: on_mount(j6, MOUNT_AT, angle, z)
         s.cut_cyl(at(low), at(tip - BALL_HOLE / 2), BALL_HOLE)
         s.cut_cone(at(tip - BALL_HOLE / 2), BALL_HOLE, at(tip - BALL_CONE_END / 2), BALL_CONE_END)
