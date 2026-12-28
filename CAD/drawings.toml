@@ -321,7 +321,7 @@ notes_at = { at = [222, 122], wide = 184 }
 
 [shoulder-bracket]
 name = "shoulder bracket"
-left = "A second reader has found its figures right. Since then only the words that reader asked for have changed."
+accepted = { on = 2026-12-29, of = "45b1d3cbe9fc", after = "1952e8bc22f8" }
 sheets = 2
 cut_from = "block 127 x 126 x 85, 6061-T651"
 from = "Sawn block 127 x 126 x 85, milled all over"
@@ -430,7 +430,7 @@ notes_at = { at = [222, 184], wide = 184 }
 
 [upper-arm]
 name = "upper arm"
-left = "A second reader has found its figures right. Since then only the words that reader asked for have changed."
+accepted = { on = 2026-12-29, of = "961fcd5c3ddd", after = "969b5fdd3faf" }
 sheets = 2
 bores = 13.0
 cut_from = "block 410 x 102 x 45, 6061-T651"
