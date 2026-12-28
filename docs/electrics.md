@@ -17,7 +17,7 @@ The computer, the set of boards, the cameras and where control and power are kep
 | Forearm board | every line is broken here | the wrist's wires wear first. This way they are changed without touching the rest |
 | Main fuse | 10 A, a 58 V type | car fuses are for 32 V. Such a fuse may take half an hour to blow at 135 %, so every wire behind it stands 13.5 A |
 | Tool power | 200 W at 24 V while a tool warms up, 160 W for good: a 115 W hotend with room for a stronger one (owner) | the tool's two wires through J4 to J6 are reckoned for that |
-| Converter | one, 48 to 24 V, 300 W half-brick, flat on the forearm's metal, which is its heatsink | at the base it would need two more thick wires through every bore; in each tool its weight would sit where the wrist is weakest |
+| Converter | one, 48 to 24 V, 300 W half-brick, flat on the forearm's metal, which is its heatsink | at the base it would need two more wires through J1, J2 and J3: at 200 W, 18 AWG loses more volts than allowed and 16 AWG fills J3 past its limit. In each tool its weight would sit where the wrist is weakest. Whether a tool needs 200 W at all is open in [ADR-011](developments_plans/ADR-011-fewer_wires/README.md) |
 | 24 V for the safety line | a small supply of its own in the power box, behind the same main switch and UPS | when it falls, every joint lets go |
 | Second power socket on a joint | covered with an empty plug | its pins are bare, and live |
 | Returns and earth | the arm's are joined in one place, in the power box; the control side's zero is tied to none of them; at the forearm board the 24 V and 5 V returns are tied to the 48 V return | otherwise 48 V on the metal goes unnoticed |
