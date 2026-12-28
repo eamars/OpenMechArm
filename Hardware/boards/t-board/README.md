@@ -95,7 +95,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 
 ## First try, on the bench
 
-**Needs no firmware.** The bench supply goes on by its lead with the two M3 ring lugs: red on the outermost plus, with "in" beside it, black on any minus. Nothing else is in. The board lies on wood, as the screws' ends are live underneath. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one. It also shows to which side the module's USB socket points, and names those of its pins that are measured: once it is on, they are in the same places.
+**The module already has its [program](../../../Firmware/README.md#which-program-goes-into-which-module),** put in while it was loose. No computer is needed here. The bench supply goes on by its lead with the two M3 ring lugs: red on the outermost plus, with "in" beside it, black on any minus. Nothing else is in. The board lies on wood, as the screws' ends are live underneath. The names of the small parts are not printed on the board, so the picture shows where the meter goes: red tip on the red dot, black tip on the black one. It also shows to which side the module's USB socket points, and names those of its pins that are measured: once it is on, they are in the same places.
 
 ![Where the meter goes](first-try.png)
 
@@ -103,13 +103,13 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V to the joint 
 |---|---|---|
 | 1 | No power, the module not in yet. The beeper from plus to minus, and at 1 | no beep that stays |
 | 2 | 30 V, limit 0.1 A | 0.01 A at most. At 1: 4.7 to 5.2 V. The other two plus: 30 V |
-| 3 | Off. The module into its sockets, its USB socket up and towards the capacitor. 30 V again, limit 0.1 A | 0.01 to 0.04 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V |
+| 3 | Off. The module into its sockets, its USB socket up and towards the capacitor. 30 V again, limit 0.1 A | 0.01 to 0.04 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V. Its light flashes **once**, pauses, and so on without end: the T board's program. Another number: off, this module belongs on another board |
 
 **Off at once** when the supply sits at its limit for longer than a second, when a voltage is outside its figures, or when a part gets too hot to touch or smells. Then look for a splash of solder; nothing is tried a second time before it is found.
 
 **48 V come for the first time on the arm,** behind the board's own fuse of 1 A: a bench supply gives 30, and every part before the 5 V stands 100.
 
-**Waits for the firmware,** which runs on a PC only today: which joint it is, CAN C, volts and amps, motion, warmth, lights, fan and trigger.
+**Not tried here,** as it takes the control board on the other end of the CAN line: which joint it is, CAN C, volts and amps, motion, warmth, lights, fan and trigger. None of the programs has been on a module yet; what to see is written once one has.
 
 ## Pins
 
