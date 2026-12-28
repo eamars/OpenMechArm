@@ -37,7 +37,7 @@
 | Earth | one lug on | the other lug crimped on | lug pliers |
 
 - **Room for the iron:** 100 mm of 48 V wire from the last tie to the plug. The end comes out clear of the arm, and two remakes of 15 mm still leave enough. With the shell off, hand and iron have room at every board ([making's note](research/ends-made-on-the-arm.md)).
-- **The spare lies as a hairpin,** flat on the link beside the board, 45 x 30 mm, with its own tie. v1 had no room for 30 mm at eleven cables, so this place is kept first [not laid].
+- **The spare lies as a hairpin,** flat on the link beside the board, 45 x 30 mm, with its own tie. There is room at the base, the elbow, above the shoulder's board and on the forearm towards the elbow [measured, not laid]; none towards J4, so the wrist's own 48 V ends are made again at the bench.
 - **A meter before the first plugging:** an XT30 cannot go in the wrong way round, but can be soldered so.
 
 ## 2. Boards and modules
@@ -55,7 +55,7 @@ In brackets: the pins of a GH plug, the small kind v1 uses.
 **Where they sit** ([mechanical's measures](research/mechanical-room-and-heat.md)):
 
 - **T board, 50 x 50 mm [by area, no layout].** Shoulder: beside the joint, the shell 6 mm wider. Elbow: outside on the bar. Fingers reach all three XT30 at both [tried on the drawn arm].
-- **At the base** it leaves its place under J1 and goes beside the posts, with the clamp, under one flat cover [reach and the arm's own way past it not tried].
+- **At the base** it leaves its place under J1 and goes beside the posts, on the side of the control board's plugs, with the clamp, under one flat cover [reach and the arm's own way past it not tried].
 - **Forearm board, 74 x 94 mm in place of 131 x 80 [by area].** Its XT30 sit at the upper and lower edge, where an iron gets to the wires.
 - **Plug behind J6:** the shell grows by up to 9 mm. Fingers reach it with 15 mm of wire at each end; 30 were not tried.
 
@@ -80,6 +80,7 @@ In brackets: the pins of a GH plug, the small kind v1 uses.
 - **Clamp:** behind the base's T board, whose sensor sees it. With the power box unplugged it holds 57 V when the joints stop from rated speed. Where the trunk opens further on, the joints beyond let go by themselves at 60 V.
 - **Stuck on, the clamp** draws 7 A and 340 W, which the main fuse does not see. The T board sees the 7 A, so the arm comes to a stand and says why; its own slow fuse of 2 A opens within some 13 s. The base plate warms by 2 K, in normal work not at all.
 - **At the mount: 48 V, up to 120 W,** off until the ring is shut and the tool has said which it is. The gripper makes its own 24 V.
+- **Touch probe:** its contact is fed with 12 V, 1 mA when shut. A two-pin latching plug beside its foot (3.0 mm kind) lets you change a probe without an iron. No other on the arm has that kind and number, as the fans' plugs go. Left open, it reads as a touch.
 - **Hot tool, one for both printheads: 24 V along its tube,** two wires of 18 AWG, 2.8 m, 0.9 V lost. The Rapido takes 143 W, 6 A, for about a minute. Its plug is an MR30, which fits nothing else. In its holder the tool has no power.
 - **The hot tool's way back:** its return joins the others in the power box and nowhere else. The tool's CAN zero meets the mount's minus through one part. In v1 it has 0 Ω and must come off for such a tool; forgotten, it lets the heater's current back through the arm, and nothing notices. In v2 it has 1 kΩ on every tool and stays on: enough for the CAN, 24 mA at worst for the heater.
 - **Heat:** the converter goes, and the forearm's fan with it; the lights there reach 67 to 69 °C in place of 60. The shoulder's fan stays: 86 °C without it, and 70 stop the arm. The upper arm's goes if the new shell lets in more air.
@@ -115,7 +116,7 @@ A magnet of 5 x 3 mm sits in the link beyond the joint, a magnetic sensor (TI DR
 | | |
 |---|---|
 | Price | three magnets, three sensors on the sensors' plugs, two holes a joint. No wire through a joint, no new clamping |
-| How exact, 0.15° asked | J1 0.09°, J2 0.10°, J3 0.14°: 2 mT of the motor's own field and 0.05 mm of creep added up. **J3 needs its magnet 1.5 mm nearer than it is placed now;** as placed it is 0.29° and fails |
+| How exact, 0.15° asked | 0.09° at J1, 0.10° at J2 and J3: 2 mT of the motor's own field and 0.05 mm of creep added up, with magnet and sensor 1.5 to 2 mm apart |
 | Sweep | 6° to each side. J2 and J3 have their marks in the rest pose; J1 turns from 40° to 16° and back, its mark lies at 22° |
 | Sensor dead, wire off | it rests at half its supply, so 0 or 3.3 V tells |
 | Magnet lost | no peak: the arm says "mark not found" and asks for the pin |
