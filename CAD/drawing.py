@@ -345,7 +345,7 @@ def walk(it):
 
 def mark(part, pages):
     """What a sheet is, as twelve letters: the part, the words that made it, the rows of docs/accuracy.md that they name, and all that stands on it. Not who has read it."""
-    job = {k: v for k, v in jobs()[cam.slug(part.name)].items() if k not in ("read", "accepted")}
+    job = {k: v for k, v in jobs()[cam.slug(part.name)].items() if k not in ("read", "accepted", "left")}
     rows = sorted({v for k, v in walk(job) if k == "row"})
     return hashlib.sha256(part.file.read_bytes() + json.dumps([job, [asked().get(r) for r in rows], [s.written for s in pages]], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
 
@@ -989,9 +989,10 @@ def wanted():
     return [p["name"] for kind in ("clampings", "turning") for p in tomllib.loads((solids.CAD / f"{kind}.toml").read_text(encoding="utf-8")).values()]
 
 
-def state(row):
+def settled(row):
+    """Whose word a sheet has as it stands; empty if nobody's."""
     accepted = day(said_of(row["name"], row["of"], "accepted"))
-    return day(was_read(row["name"], row["of"])) or (accepted and f"accepted by the master coordinator, {accepted}: only words changed since the reader's yes") or "not yet"
+    return day(was_read(row["name"], row["of"])) or (accepted and f"accepted by the master coordinator, {accepted}: only words changed since the reader's yes")
 
 
 def first_page():
@@ -1002,9 +1003,14 @@ def first_page():
            "They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every size on the drawn part, takes every tolerance from [the table of tolerances](../accuracy.md#what-the-shop-drawings-must-ask), "
            "and stops at a face of the part that no word names. So nothing is changed here by hand. `python CAD/drawing.py current` tells which drawing is older than its part.",
            "**No drawing goes to a shop before a second reader has gone over it.** Where only words changed after the reader's yes, the master coordinator may accept it instead. "
-           "The last column says which of the two it is; it empties by itself when anything on the sheet changes.",
-           sheet.beside(["", "Part", "Cut from", "Second reader"], *([f'<a href="{r["file"]}.pdf"><img src="{r["file"]}.png" alt="{called(r["name"])}" width="300"></a>', f"[{called(r['name'])}]({r['file']}.pdf)<br>{r['number']}",
-                                                                    r["cut"], state(r)] for r in rows))]
+           "A sheet loses that word by itself when anything on it changes, and is open again."]
+    look = lambda r: (f'<a href="{r["file"]}.pdf"><img src="{r["file"]}.png" alt="{called(r["name"])}" width="300"></a>', f"[{called(r['name'])}]({r['file']}.pdf)<br>{r['number']}", r["cut"])
+    done, left = [r for r in rows if settled(r)], [r for r in rows if not settled(r)]
+    if done:
+        out += [f"## Settled: {len(done)}", sheet.beside(["", "Part", "Cut from", "Second reader"], *((*look(r), settled(r)) for r in done))]
+    if left:
+        out += [f"## Open: {len(left)}, not for a shop as they stand", "What is open on each stands beside it, with the way out of it. A row is a row of the table on the sheet.",
+                sheet.beside(["", "Part", "Cut from", "What is open"], *((*look(r), jobs()[cam.slug(r["name"])].get("left", "no second reader has gone over it as it is now")) for r in left))]
     (DOCS / "README.md").write_text("\n\n".join(out) + "\n", encoding="utf-8", newline="\n")
 
 
