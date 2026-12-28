@@ -9,7 +9,7 @@ The shape is the STEP file's. The sheet says what the shop has to hit: each size
 docs/accuracy.md. The holes list themselves: size, depth and what lies in what are read from the part, a thread is known by its core. It stops where the part and
 the words no longer agree: a place that is gone, one hole more or fewer, or another number of faces that no word names.
 What it cannot tell is whether a tolerance is missing. So a second reader goes over each sheet, and CAD/drawings.toml notes which version they read (`read`): the sheet
-says so only as long as nothing on it has changed since.
+says so only as long as nothing on it has changed since. Where only words changed after the reader's yes, the master coordinator may accept it (`accepted`), and the sheet says that instead.
 """
 
 from __future__ import annotations
@@ -345,15 +345,20 @@ def walk(it):
 
 def mark(part, pages):
     """What a sheet is, as twelve letters: the part, the words that made it, the rows of docs/accuracy.md that they name, and all that stands on it. Not who has read it."""
-    job = {k: v for k, v in jobs()[cam.slug(part.name)].items() if k != "read"}
+    job = {k: v for k, v in jobs()[cam.slug(part.name)].items() if k not in ("read", "accepted")}
     rows = sorted({v for k, v in walk(job) if k == "row"})
     return hashlib.sha256(part.file.read_bytes() + json.dumps([job, [asked().get(r) for r in rows], [s.written for s in pages]], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
 
 
 def was_read(name, now):
     """The day a second reader found this very version right, or None."""
-    read = jobs()[cam.slug(name)].get("read")
-    return read["on"] if read and read["of"] == now else None
+    return said_of(name, now, "read")
+
+
+def said_of(name, now, by):
+    """The day this very version was found right (`read`, by a second reader) or accepted (`accepted`, by the master coordinator), or None."""
+    word = jobs()[cam.slug(name)].get(by)
+    return word["on"] if word and word["of"] == now else None
 
 
 def tolerance(part, spec):
@@ -936,10 +941,10 @@ def title(s, part, page, pages, views):
     s.words(x + 3, y + 25, part.file.name, 8.5)
     s.words(x + 3, y + 28.5, f"its fingerprint {hashlib.sha256(part.file.read_bytes()).hexdigest()[:12]}", 6.5, colour=GREY)
     s.words(x + 3, y + 31.8, f"the part as drawn on {sheet.drawn_on(part.name)}", 6.5, colour=GREY)
-    read = day(was_read(part.name, part.mark))
+    read, accepted = day(was_read(part.name, part.mark)), day(said_of(part.name, part.mark, "accepted"))
     s.words(x + 81, y + 20.5, "State", 6.5, colour=GREY)
-    s.words(x + 81, y + 25, "Gone over by a second reader" if read else "Not for a shop yet", 8.5, weight="bold")
-    s.words(x + 81, y + 28.5, read or "no second reader has gone over it", 6.5, colour=GREY)
+    s.words(x + 81, y + 25, "Gone over by a second reader" if read else "Accepted by the coordinator" if accepted else "Not for a shop yet", 8.5, weight="bold")
+    s.words(x + 81, y + 28.5, read or ("a second reader's yes, then only words changed" if accepted else "no second reader has gone over it"), 6.5, colour=GREY)
     s.words(x + 81, y + 31.8, f"this sheet's mark {part.mark}", 6.5, colour=GREY)
     s.words(x + 149, y + 20.5, "First angle", 6.5, colour=GREY)
     a, m = x + 153, y + 27             # the sign for it: a cone from the side, and to its right as seen from the left
@@ -984,6 +989,11 @@ def wanted():
     return [p["name"] for kind in ("clampings", "turning") for p in tomllib.loads((solids.CAD / f"{kind}.toml").read_text(encoding="utf-8")).values()]
 
 
+def state(row):
+    accepted = day(said_of(row["name"], row["of"], "accepted"))
+    return day(was_read(row["name"], row["of"])) or (accepted and f"accepted by the master coordinator, {accepted}: only words changed since the reader's yes") or "not yet"
+
+
 def first_page():
     there, names = made(), wanted()
     rows = [there[cam.slug(n)] for n in names if cam.slug(n) in there]
@@ -991,9 +1001,10 @@ def first_page():
            "A click on a picture opens the PDF. How each part is best held and cut is in [How each part is made](../making-sheets/README.md).",
            "They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every size on the drawn part, takes every tolerance from [the table of tolerances](../accuracy.md#what-the-shop-drawings-must-ask), "
            "and stops at a face of the part that no word names. So nothing is changed here by hand. `python CAD/drawing.py current` tells which drawing is older than its part.",
-           "**No drawing goes to a shop before a second reader has gone over it.** The last column says for which that is done; it empties by itself when anything on the sheet changes.",
+           "**No drawing goes to a shop before a second reader has gone over it.** Where only words changed after the reader's yes, the master coordinator may accept it instead. "
+           "The last column says which of the two it is; it empties by itself when anything on the sheet changes.",
            sheet.beside(["", "Part", "Cut from", "Second reader"], *([f'<a href="{r["file"]}.pdf"><img src="{r["file"]}.png" alt="{called(r["name"])}" width="300"></a>', f"[{called(r['name'])}]({r['file']}.pdf)<br>{r['number']}",
-                                                                    r["cut"], day(was_read(r["name"], r["of"])) or "not yet"] for r in rows))]
+                                                                    r["cut"], state(r)] for r in rows))]
     (DOCS / "README.md").write_text("\n\n".join(out) + "\n", encoding="utf-8", newline="\n")
 
 

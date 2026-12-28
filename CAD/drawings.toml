@@ -13,6 +13,7 @@
 # `ask` is a tolerance. `row` names the row in docs/accuracy.md, or the note in docs/mechanics.md, that asks for it, and the tolerance has to stand there.
 # `open = true` instead: proposed and not answered yet; the sheet shows it in blue.
 # `read`: which version of a sheet a second reader has found right, and when: { on = 2026-12-29, of = "the mark in that sheet's title block" }.
+# `accepted`: the same from the master coordinator, for a sheet on which only words changed after the reader's yes; `after` is the version the reader found right.
 
 [tool-plate]
 name = "tool plate"
@@ -116,6 +117,7 @@ hole = [{ view = "V", d = 2.5, frame = ["place", "Ø0.2"], beside = "these 4", a
 
 [base-top]
 name = "base top"
+accepted = { on = 2026-12-28, of = "8c8519fbe929", after = "31a6a0ef45ce" }
 cut_from = "15 mm plate, 6061-T651"
 from = "15 mm plate. Both faces stay as supplied: not milled, not polished"
 notes = ["Pocket, grooves, holes and outline come from one clamping. That keeps them true to each other.",
@@ -141,6 +143,7 @@ table = [{ at = [222, 14], wide = 184 }]
 
 [forearm-end-wall]
 name = "forearm end wall"
+accepted = { on = 2026-12-28, of = "c50b1596c79a", after = "a0cec50d7538" }
 cut_from = "25 mm plate, 6061-T651"
 from = "25 mm plate, milled to 20"
 notes = ["Seat, tongue and all holes come from one clamping. That keeps them true to each other.",
@@ -213,6 +216,7 @@ table = [{ at = [11, 190], wide = 195 }]
 
 [lock-ring]
 name = "lock ring"
+accepted = { on = 2026-12-28, of = "f9c99e1dbab4", after = "86e814adcedd" }
 metal = "42CrMo4 +QT"
 cut_from = "thicker stock of 42CrMo4 +QT, both faces ground to 3 mm"
 from = "Bought quenched and tempered, about 30 HRC"
@@ -364,6 +368,7 @@ notes_at = { at = [222, 176], wide = 184 }
 
 [tool-flange]
 name = "tool flange"
+accepted = { on = 2026-12-28, of = "9bdb5f4251d1", after = "8fbf917fcf75" }
 sheets = 2
 bores = 10.9
 cut_from = "20 mm plate, 6061-T651"
@@ -556,6 +561,7 @@ notes_at = { at = [222, 184], wide = 184 }
 
 [wrist-bracket-2]
 name = "wrist bracket 2"
+accepted = { on = 2026-12-28, of = "3d9d32429811", after = "39cdadd24ab1" }
 sheets = 2
 bores = 10.5
 cut_from = "block 106 x 93 x 81, 6061-T651"
@@ -668,6 +674,7 @@ notes_at = { at = [222, 150], wide = 184 }
 
 [thick-centring-plug]
 name = "thick centring plug"
+accepted = { on = 2026-12-28, of = "db796ae84b62", after = "772f747fdce9" }
 bores = 3.0
 metal = "EN AW-6061-T6"
 cut_from = "round bar Ø16, 6061-T6"
@@ -688,6 +695,7 @@ notes_at = { at = [222, 150], wide = 184 }
 
 [thin-centring-plug]
 name = "thin centring plug"
+accepted = { on = 2026-12-28, of = "5de301dd1305", after = "1192afd40bf8" }
 bores = 3.0
 metal = "EN AW-6061-T6"
 cut_from = "round bar Ø16, 6061-T6"
@@ -708,6 +716,7 @@ notes_at = { at = [222, 150], wide = 184 }
 
 [bench-strip]
 name = "bench strip"
+accepted = { on = 2026-12-28, of = "664c1e63389b", after = "ca679ae267ad" }
 metal = "Structural steel, S235JR or alike"
 cut_from = "flat steel bar 40 x 10"
 from = "Flat bar 40 x 10, any common kind. Its four sides stay as rolled"
