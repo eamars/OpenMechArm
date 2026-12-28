@@ -139,7 +139,7 @@
   ],
   "number": "MET-SHOULDER-BRACKET",
   "cut": "block 127 x 126 x 85, 6061-T651",
-  "of": "1952e8bc22f8"
+  "of": "45b1d3cbe9fc"
  },
  "switch-bridge": {
   "name": "switch bridge",
@@ -201,7 +201,7 @@
   ],
   "number": "MET-UPPER-ARM",
   "cut": "block 410 x 102 x 45, 6061-T651",
-  "of": "969b5fdd3faf"
+  "of": "961fcd5c3ddd"
  },
  "wrist-bracket-1": {
   "name": "wrist bracket 1",
