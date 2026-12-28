@@ -131,4 +131,12 @@ With it stays the rule there is: the manual is made again once before a push, no
 4. The makers in Fusion, a line each, as each is next used.
 5. "Read again" for the pages.
 
-Last, the proof: one part, one board and one cable are changed in a copy, and each kind of made thing says so.
+Last, the proof: one part, one board and one cable are changed in a copy, and each kind of made thing says so. **Done:**
+
+| Changed for real | What was behind then | Had the question named it before? |
+|---|---|---|
+| wrist bracket 2, 1 mm shorter | STEP files, the model's file, tool paths, the page for the shop, the manual, 2 laid cables | all of it |
+| the T board, by its new layout with sockets | STEP files, the model's file, the manual, 6 laid cables | all of it, but one cable was hidden behind "and 15 more". The lists give every name now |
+| the drawn way of the tap to J1, 1.5 mm aside | the cable as it is laid, 21 STEP files, the pictures that Python makes | only the cable. The question looked for a cable in `arm/cables.toml` alone, and its way is in `arm/bought.toml` with the bought parts. It looks in both now, and names all of it |
+
+What the question names is more than what a change then leaves behind: it cannot know how far the change goes. Wrist bracket 2 had 13 cables named, and 2 had to be laid again.

@@ -30,11 +30,12 @@ Thing = namedtuple("Thing", "name kind file stands")
 # how: one of HOW. area: whose it is. what: the thing that follows. by: what makes it follow
 Follows = namedtuple("Follows", "how area what by")
 HOW = {"command": "BY A COMMAND", "fusion": "IN FUSION, one session at a time (AGENTS.md)", "look": "BY A PERSON OR AN AGENT WHO LOOKS",
-       "all": "PICTURES THAT MAY NOT SHOW IT, named only because their script reads the whole arm. The command makes them again and keeps the old one where nothing can be seen",
+       "all": "PICTURES THAT MAY NOT SHOW IT, named only because their script reads the whole arm, or the file with every bought part. The command makes them again and keeps the old one where nothing can be seen",
        "unknown": "PICTURES THAT NO SCRIPT HAS NOTED. Whether it can be seen in them, only a look tells"}
 MECHANICAL, MAKING, ELECTRONICS, SOFTWARE = "mechanical design", "making and assembly", "electronics", "software"
 KEPT = REPO / "out" / "software" / "follows.json"
 SOON = 30.0                     # s: what is answered by then is shown at once
+WAYS = "arm/bought.toml"        # the cables' drawn ways are in it, among the bought parts
 NEAR = 0.5                      # mm: so much nearer another thing may be than this one, and a cable still lies against this one as well
 
 
@@ -94,7 +95,8 @@ def some(names, most=6):
 def marked(t):
     """What the areas mark by the thing's file: STEP files, pages for the shop, the lock's shapes in the simulator."""
     if not t.file:
-        return []
+        there = len(list((REPO / "CAD" / "bought").glob("*.step")))      # they share one mark, and it holds the whole file of the ways (CAD/stamp.py)
+        return [Follows("command", MECHANICAL, f"if its drawn way changes: the STEP files of all screws, boards and bought parts, {there} files written together", "python CAD/bought/write_steps.py")]
     import cam
     import shapes_check
     import sheet
@@ -179,11 +181,11 @@ def cabled(t):
     import solids
     out, ends = [], [c["name"] for c in text["cable"] if any(text["thing"].get(e, {}).get("board") == t.name for e in c["ends"])]
     if ends:
-        out.append(Follows("look", ELECTRONICS, f"{len(ends)} cables that end on it, if a plug moves or a pin changes: {some(ends)}", "arm/cables.toml, then python arm/cables.py"))
+        out.append(Follows("look", ELECTRONICS, f"{len(ends)} cables that end on it, if a plug moves or a pin changes: {some(ends, 99)}", "arm/cables.toml, then python arm/cables.py"))
     there = [s for n, s in solids.parts().items() if n in t.stands] + ([solids.step(t.file)] if t.name.startswith("skin, ") else [])
     there += list({s["board"][1:][0].tobytes(): solids.own_board(s) for s in solids.bought_items.shapes(("boards", "wired camera")) if s["name"] in t.stands and "board" in s}.values())
     if beside := against(there, laid):
-        out.append(Follows("look", ELECTRONICS, f"{len(beside)} laid cables that lie against it, if it changes there: {some(beside, 20)}", "python Hardware/cables/check.py says which, python Hardware/cables/lay.py lays them again"))
+        out.append(Follows("look", ELECTRONICS, f"{len(beside)} laid cables that lie against it, if it changes there: {some(beside, 99)}", "python Hardware/cables/check.py says which, python Hardware/cables/lay.py lays them again"))
     return out
 
 
@@ -206,14 +208,13 @@ def seen(t):
     """The pictures on the pages, by the notes of the scripts that drew them; and the pages that name it."""
     import noted
     out, parts = [], [f for f in noted.ours().values() if f.endswith(".step") and f.startswith(("CAD/", "Hardware/boards/"))]
-    if t.file:
-        file = t.file.relative_to(REPO).as_posix()
-        for note in noted.notes().values():
-            if file in note["read"]:
-                whole = sum(f in note["read"] for f in parts) > len(parts) / 2
-                area = noted.AREAS.get(note["run"].split("/")[0], MECHANICAL)
-                out.append(Follows("all" if whole else "command", area, some([f.removeprefix("docs/pictures/") for f in note["wrote"]], 3), f"python arm/noted.py {note['run']}"))
-        out.append(Follows("all", SOFTWARE, "every film, in Fusion", "film/README.md"))
+    file = t.file.relative_to(REPO).as_posix() if t.file else WAYS
+    for note in noted.notes().values():
+        if file in note["read"]:
+            whole = not t.file or sum(f in note["read"] for f in parts) > len(parts) / 2
+            area = noted.AREAS.get(note["run"].split("/")[0], MECHANICAL)
+            out.append(Follows("all" if whole else "command", area, some([f.removeprefix("docs/pictures/") for f in note["wrote"]], 3), f"python arm/noted.py {note['run']}"))
+    out.append(Follows("all", SOFTWARE, "every film, in Fusion", "film/README.md"))
     for o in noted.others():
         if o["how"] in ("drawn in Fusion", "without a script in the repo") or o["how"] == "drawn by hand" and t.kind != "part":
             out.append(Follows("unknown", "arm/notes/others.toml", f"{', '.join(o['files'])}, {o['how']}", "look at them"))
@@ -242,7 +243,7 @@ def answer(k, t):
 def source(t):
     """Where it is changed."""
     if t.kind == "cable":
-        return "set in arm/cables.toml"
+        return f"its ends and wires in arm/cables.toml, its drawn way in {WAYS}"
     if t.kind == "board":
         return f"set in Hardware/boards/{t.name}"
     script = t.file.parent / f"{t.file.parent.name}_fusion.py"
