@@ -525,7 +525,7 @@
         "line_style": 0,
         "microvia_diameter": 0.3,
         "microvia_drill": 0.1,
-        "name": "24 V",
+        "name": "48 V",
         "pcb_color": "rgba(0, 0, 0, 0.000)",
         "priority": 0,
         "schematic_color": "rgba(0, 0, 0, 0.000)",
@@ -562,8 +562,8 @@
     "netclass_assignments": {},
     "netclass_patterns": [
       {
-        "netclass": "24 V",
-        "pattern": "/TOOL_24V"
+        "netclass": "48 V",
+        "pattern": "/TOOL_48V"
       },
       {
         "netclass": "earth",

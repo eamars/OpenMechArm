@@ -106,7 +106,7 @@
 				)
 			)
 		)
-		(property "Value" "+24 V, 18 AWG"
+		(property "Value" "+48 V, 18 AWG"
 			(at 0 2.25 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -173,7 +173,7 @@
 			(drill 1.5)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "/TOOL_24V")
+			(net "/TOOL_48V")
 			(uuid "0ce81e2c-684b-4779-9466-c025e0e383a0")
 		)
 		(embedded_fonts no)
@@ -363,7 +363,7 @@
 			(drill 2.4)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "/TOOL_24V")
+			(net "/TOOL_48V")
 			(uuid "56d5e3a5-f4eb-496f-b342-75586081911d")
 		)
 		(embedded_fonts no)
@@ -1703,7 +1703,7 @@
 				)
 			)
 		)
-		(property "Value" "+24 V, 18 AWG"
+		(property "Value" "+48 V, 18 AWG"
 			(at 0 2.25 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -1770,7 +1770,7 @@
 			(drill 1.5)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "/TOOL_24V")
+			(net "/TOOL_48V")
 			(uuid "36d3afaf-7825-4c20-9b2c-1b65e54031bd")
 		)
 		(embedded_fonts no)
@@ -3403,7 +3403,7 @@
 			(drill 2.4)
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
-			(net "/TOOL_24V")
+			(net "/TOOL_48V")
 			(uuid "c0969366-61e7-4ec0-89aa-5287648cb90f")
 		)
 		(embedded_fonts no)
@@ -4854,10 +4854,10 @@
 		)
 	)
 	(zone
-		(net "/TOOL_24V")
+		(net "/TOOL_48V")
 		(layer "F.Cu")
 		(uuid "bd90c278-8a25-4f9c-bb74-13d66a52115e")
-		(name "TOOL_24V")
+		(name "TOOL_48V")
 		(hatch edge 0.5)
 		(connect_pads thru_hole_only
 			(clearance 0.4)
@@ -5519,10 +5519,10 @@
 		)
 	)
 	(zone
-		(net "/TOOL_24V")
+		(net "/TOOL_48V")
 		(layer "B.Cu")
 		(uuid "f4e0d09b-c24f-4b8b-8664-e57afcef588d")
-		(name "TOOL_24V")
+		(name "TOOL_48V")
 		(hatch edge 0.5)
 		(connect_pads thru_hole_only
 			(clearance 0.4)

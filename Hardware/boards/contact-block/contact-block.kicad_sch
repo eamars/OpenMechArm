@@ -797,18 +797,7 @@
 		)
 		(uuid "2972a6cb-13de-500e-bc3c-c532e1beee8f")
 	)
-	(text "The line ends here, on the arm's\nside, so that no tool needs 120 Ω.\nThe fuse opens for sure from 31 V up."
-		(exclude_from_sim no)
-		(at 220.98 88.9 0)
-		(effects
-			(font
-				(size 1.4 1.4)
-			)
-			(justify left top)
-		)
-		(uuid "4359f369-4197-5728-aa05-8482bc06908e")
-	)
-	(text "The lock ring's switch goes between C\nand NO, NO is its middle leg. Closed only\nby the ring fully shut. Open, it leaves\n100 kΩ in the line: the forearm board\nthen allows no 24 V."
+	(text "The lock ring's switch goes between C\nand NO, NO is its middle leg. Closed only\nby the ring fully shut. Open, it leaves\n100 kΩ in the line: the forearm board\nthen allows no 48 V."
 		(exclude_from_sim no)
 		(at 220.98 139.7 0)
 		(effects
@@ -817,7 +806,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "6a7d532e-7c7e-5d36-85e7-f13a377fbca4")
+		(uuid "61175c24-21a3-5796-a327-ed25dbfd2926")
 	)
 	(text "Wires from the forearm board, and spring pins to the tool"
 		(exclude_from_sim no)
@@ -830,6 +819,17 @@
 			(justify left top)
 		)
 		(uuid "7958c7dd-49f7-5744-b0c6-42b64d76b1e9")
+	)
+	(text "No 48 V on the small pins."
+		(exclude_from_sim no)
+		(at 220.98 33.02 0)
+		(effects
+			(font
+				(size 1.4 1.4)
+			)
+			(justify left top)
+		)
+		(uuid "7ee077a2-3057-5128-af4b-bf9c2c146955")
 	)
 	(text "Earth goes on into the\nflange by the two ears."
 		(exclude_from_sim no)
@@ -853,16 +853,16 @@
 		)
 		(uuid "b017fbbf-df4c-56a9-baf0-c3928a66db77")
 	)
-	(text "No 24 V on the small pins."
+	(text "The line ends here, on the arm's\nside, so that no tool needs 120 Ω.\nThe fuse opens when a wire has 48 V\nand the other meets metal."
 		(exclude_from_sim no)
-		(at 220.98 33.02 0)
+		(at 220.98 88.9 0)
 		(effects
 			(font
 				(size 1.4 1.4)
 			)
 			(justify left top)
 		)
-		(uuid "e748e425-4002-5d1c-af0c-715918c5d248")
+		(uuid "f7ecc844-cf49-5ac8-9b08-1b0276ce2131")
 	)
 	(junction
 		(at 142.24 73.66)
@@ -1230,6 +1230,16 @@
 		)
 		(uuid "2838da54-cace-5991-aa18-9a92cbf27258")
 	)
+	(label "TOOL_48V"
+		(at 93.98 33.02 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3d7a0c88-52ec-5ae7-a23d-fb1244344f3b")
+	)
 	(label "LOCKED"
 		(at 152.4 142.24 0)
 		(effects
@@ -1239,16 +1249,6 @@
 			(justify left bottom)
 		)
 		(uuid "63a54566-1038-5613-b287-31a84cad4c70")
-	)
-	(label "TOOL_24V"
-		(at 93.98 33.02 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "7ad87a20-78ce-5975-9d1e-ae67cebba8d1")
 	)
 	(label "FREE_1"
 		(at 93.98 123.19 0)
@@ -1591,7 +1591,7 @@
 				)
 			)
 		)
-		(property "Value" "+24 V, 18 AWG"
+		(property "Value" "+48 V, 18 AWG"
 			(at 81.534 33.02 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2360,7 +2360,7 @@
 				)
 			)
 		)
-		(property "Value" "+24 V, 18 AWG"
+		(property "Value" "+48 V, 18 AWG"
 			(at 81.534 40.64 0)
 			(show_name no)
 			(do_not_autoplace no)

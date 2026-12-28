@@ -11,26 +11,26 @@ def contact_block():
     p = Page(old, "Contact block, on the arm's flange", 1, paper="A4")
     p.block("Wires from the forearm board, and spring pins to the tool", 5.5, 5.5, 111.5, 65, "Wires soldered on from below, a cable tie takes the pull. Earth is the longest pin and touches first, \"tool present\" the shortest.")
     row = lambda j, q, y: p.w(lug(p, j, 33, y, True), lug(p, q, 71, y, False))
-    row("J1", "P1", 13); row("J2", "P2", 16); p.w((44, 13), (44, 16)); p.name("TOOL_24V", 37, 13); row("J3", "P3", 20); row("J4", "P4", 23); p.w((44, 20), (44, 23)); p.gnd(44, 23); p.flag(54, 23)
+    row("J1", "P1", 13); row("J2", "P2", 16); p.w((44, 13), (44, 16)); p.name("TOOL_48V", 37, 13); row("J3", "P3", 20); row("J4", "P4", 23); p.w((44, 20), (44, 23)); p.gnd(44, 23); p.flag(54, 23)
     row("J5", "P5", 29); p.name("EARTH", 37, 29); [p.part(h, x, 28, name=(1.2, -.4, "left"), value=(1.2, .4, "left")) for h, x in (("H1", 44), ("H2", 56))]
     row("J6", "P6", 34); row("J7", "P7", 41); p.name("CAN_H", 37, 34); p.name("CAN_L", 37, 41); a, b = p.v("F1", 48, 34); c, d = p.v("R1", 48, 38); p.w(b, c)
     row("J8", "P8", 45); p.name("CAN_ZERO", 37, 45); row("J10", "P9", 48.5); p.name("FREE_1", 37, 48.5); row("J11", "P10", 52); p.name("FREE_2", 37, 52)
     a, b = p.h("R2", 50, 56); p.w(lug(p, "J9", 33, 56, True), a); p.w(b, lug(p, "P11", 71, 56, False)); p.name("PRESENT", 37, 56); p.name("LOCKED", 60, 56)
     p.w((44, 56), (44, 61), lug(p, "J12", 47, 61, False)); p.w((59, 56), (59, 61)); q = p.part("J13", 61, 61, name=(0, -1.1, ""), value=(.9, 0, "left"))["1"]; p.w((59, 61), q)
-    for y, t in ((13, "No 24 V on the small pins."), (27.6, "Earth goes on into the\nflange by the two ears."), (35, "The line ends here, on the arm's\nside, so that no tool needs 120 Ω.\nThe fuse opens for sure from 31 V up."),
-                 (55, "The lock ring's switch goes between C\nand NO, NO is its middle leg. Closed only\nby the ring fully shut. Open, it leaves\n100 kΩ in the line: the forearm board\nthen allows no 24 V.")): p.say(t, 87, y)
+    for y, t in ((13, "No 48 V on the small pins."), (27.6, "Earth goes on into the\nflange by the two ears."), (35, "The line ends here, on the arm's\nside, so that no tool needs 120 Ω.\nThe fuse opens when a wire has 48 V\nand the other meets metal."),
+                 (55, "The lock ring's switch goes between C\nand NO, NO is its middle leg. Closed only\nby the ring fully shut. Open, it leaves\n100 kΩ in the line: the forearm board\nthen allows no 48 V.")): p.say(t, 87, y)
     return p
 
 def pad_board():
     p = Page(old, "Pad board, on the back of a tool", 1)
     p.block("Pads for the spring pins, and wires into the tool", 5.5, 5.5, 110, 78, "Bare gold, in the same places as the pins of the contact block. Wires soldered on before the board is glued in; a tool uses what it needs.")
     def row(q, j, y): a = lug(p, q, 23, y, True); b = lug(p, j, 78, y, False); p.w(a, b)
-    row("P1", "J1", 15); row("P2", "J2", 18); p.name("TOOL_24V", 28, 15); p.w((45, 15), (45, 18), (45, 22)); a, b = p.h("F1", 53, 22); p.w((45, 22), a); p.w(b, lug(p, "J13", 78, 22, False)); p.name("THIN_24V", 60, 22)
+    row("P1", "J1", 15); row("P2", "J2", 18); p.name("TOOL_48V", 28, 15); p.w((45, 15), (45, 18), (45, 22)); a, b = p.h("F1", 53, 22); p.w((45, 22), a); p.w(b, lug(p, "J13", 78, 22, False)); p.name("THIN_48V", 60, 22)
     row("P3", "J3", 27); row("P4", "J4", 30); p.w((45, 27), (45, 30), (45, 34), lug(p, "J14", 78, 34, False)); p.gnd(45, 34); p.flag(50, 34); row("P5", "J5", 40); p.name("EARTH", 28, 40)
     row("P6", "J6", 45); p.w((45, 45), (45, 48), lug(p, "J11", 78, 48, False)); p.name("CAN_H", 28, 45); row("P7", "J7", 52); p.w((45, 52), (45, 55), lug(p, "J12", 78, 55, False)); p.name("CAN_L", 28, 52)
-    row("P8", "J8", 60); p.name("CAN_ZERO", 28, 60); a, b = p.v("R4", 45, 60); p.gnd(*b); row("P9", "J9", 69); p.name("FREE_1", 28, 69); row("P10", "J10", 73); p.name("FREE_2", 28, 73)
-    p.say("28 AWG, for a tool's own board. The\nfuse heals once the 24 V were off.", 92, 21); p.say("Joined to the return here, in the tool, and nowhere\nelse: the arm's side of this line is isolated.", 52, 62)
-    p.block("Which tool it is", 111, 5.5, 159.5, 50, "10 kΩ as it comes. Bridge A closed: 4.7 kΩ.\nBridge B closed: 2.2 kΩ. Never both.")
+    row("P8", "J8", 60); p.name("CAN_ZERO", 28, 60); a, b = p.v("R4", 45, 60); p.gnd(*b); a, b = p.v("C1", 38, 60); p.gnd(*b); row("P9", "J9", 69); p.name("FREE_1", 28, 69); row("P10", "J10", 73); p.name("FREE_2", 28, 73)
+    p.say("28 AWG, for a tool's own board. The\nfuse heals once the 48 V were off.", 92, 21); p.say("Meets the return here, in the tool, and nowhere\nelse: the arm's side of this line is isolated.\n1 kΩ, so that no tool's current goes this way.", 52, 62)
+    p.block("Which tool it is", 111, 5.5, 159.5, 50, "47 kΩ as it comes: no 48 V. Bridge A closed:\n4.7 kΩ. Bridge B closed: 2.2 kΩ. Never both.")
     p.w(lug(p, "P11", 119, 20, True), (149, 20)); p.name("PRESENT", 122, 20); a, b = p.v("R1", 130, 22); p.w((130, 20), a); p.gnd(*b)
     for r, jp, x in (("R2", "JP1", 139), ("R3", "JP2", 149)): a, b = p.v(r, x, 22); p.w((x, 20), a); q = p.part(jp, x, 30, 90, name=(1, -.5, "left"), value=(1, .5, "left")); p.w(b, q["2"]); p.gnd(*q["1"])
     return p

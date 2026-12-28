@@ -9,31 +9,29 @@ The tool's half of the [tool mount](../../../docs/mechanics.md): one round board
 
 | Bridge | The forearm board reads |
 |---|---|
-| none, as it comes | 10 kΩ |
+| none, as it comes | 47 kΩ: a plate nobody bridged. **It gets no 48 V,** by the forearm board's circuit |
 | A | 4.7 kΩ |
 | B | 2.2 kΩ |
-| both, by mistake | 1.8 kΩ, which is no tool: no 24 V |
+| both, by mistake | 1.6 kΩ, which is no tool the arm knows |
 
-- **No bridge must mean a tool that speaks on CAN.** A forgotten or cracked bridge reads the same, and then only the tool's own word tells the two apart. Which tool has which: `arm/buses.toml`.
+- **A forgotten or cracked bridge leaves the tool dead** and harms nothing. A hot tool with a supply of its own stays without a bridge on purpose and says by CAN which it is. Which tool has which: `arm/buses.toml`.
 
-- **The touch probe's contact takes the place of bridge B:** its two wires are soldered to the bridge's two halves, without closing it. At rest the contact is closed and the wire reads 2.2 kΩ; when the probe touches, or one of its wires breaks, it opens and reads 10 kΩ. So the probe needs a contact that is closed at rest, with no light or circuit of its own across it.
-- **How good the probe's contact has to be: at most 2.8 kΩ when shut,** with every other part at its worst. It carries 0.22 mA at rest and sees 1.7 V when open. No stronger current is sent through it: a film on a contact gives way to voltage, and more current would not raise the 1.7 V. The wire shows a contact that ages:
+- **The touch probe's contact takes the place of bridge B:** its two wires are soldered to the bridge's two halves, without closing it. At rest the contact is closed and the wire reads 2.2 kΩ; when the probe touches, or one of its wires breaks, it opens and reads 47 kΩ. So the probe needs a contact that is closed at rest, with no light or circuit of its own across it.
+- **How good the probe's contact has to be: at most 1.2 kΩ when shut,** with every other part at its worst, if the program takes up to 0.85 V for "at rest", the middle between the two tools. It carries 0.8 mA at rest and sees 8.3 V when open. The wire shows a contact that ages:
 
-  | In the shut contact | The wire reads | The forearm board takes it for |
+  | In the shut contact | The forearm board's converter reads | What it looks like |
   |---|---|---|
-  | nothing | 0.63 V | the probe, at rest |
-  | 1 kΩ | 0.76 V | the probe, at rest. Time to clean it |
-  | 2.8 kΩ | 0.92 V | the probe, at rest, just so |
-  | 3.1 to 5.1 kΩ | 0.94 to 1.06 V | no tool it knows; from 4 kΩ on a touch first |
-  | 5.1 to 17 kΩ | 1.06 to 1.37 V | a touch first, then the gripper |
-  | 17 to 150 kΩ | 1.37 to 1.65 V | a touch first, then no tool it knows |
-  | more, or open | 1.65 to 1.70 V | a touch |
+  | nothing | 0.59 V | the probe, at rest |
+  | 500 Ω | 0.69 V | the probe, at rest. Time to clean it |
+  | 1.5 kΩ | 0.85 V | the probe, at rest, just so |
+  | 2.4 to 4.3 kΩ | 0.97 to 1.19 V | the tool with bridge A |
+  | 180 kΩ or more, or open | 2.49 to 2.70 V | a touch |
 
-  Reckoned from the usual values and from the program as it is written, not tried.
+  Reckoned from the usual values, not tried.
 - **Neither of the probe's wires may be joined to its body.** The body sits in the arm's metal, and that must not meet the return ("E" and "-" in the table below) or the wire "tool present". A meter shows it before the wires are soldered on.
 - **The probe's own cable, cut to about 0.15 m, serves for the pair.** Its jacket ends outside the plate's slot. A screen, if it has one, is cut off there, covered, and joined to nothing.
-- **It joins the zero of the tool's CAN line to the return,** by one part of 0 Ω. The arm's side of that line is isolated, so this is the only place where the two meet.
-- **Without this board's resistor there is no 24 V.** So a bare tool plate, or a board with a cracked joint there, stays dead.
+- **It ties the zero of the tool's CAN line to the return,** by 1 kΩ with 10 nF across it. The arm's side of that line is isolated, so this is the only place where the two meet. Some 0.2 mA flow there in work, 0.2 V (reckoned from the line's parts, which go on up to 30 V apart). **It stays on every tool:** should a hot tool lose its own way back, 24 mA go this way at 24 V, 0.6 W, and the resistor is made for 2.
+- **Without this board's resistor there is no 48 V.** So a bare tool plate, or a board with a cracked joint there, stays dead.
 
 ## Room
 
@@ -47,22 +45,23 @@ The tool's half of the [tool mount](../../../docs/mechanics.md): one round board
 
 | From | To | Has to read |
 |---|---|---|
-| "+" | "+.2A" | 0.3 to 3 Ω. Zero: the fuse is bypassed |
+| "+" | "+.1A" | 1.6 to 15 Ω. Zero: the fuse is bypassed |
+| "Z" | "-" | 1 kΩ |
 | "-" | "E" | no connection. Joined, the tool's current would find a way through the arm's metal |
 | "+" | "-" and "E" | no short |
-| the pad for "tool present", on the gold side: red in the picture | "-" | the resistor that names the tool: 10 kΩ with no bridge, 4.7 with bridge A, 2.2 with bridge B, 5 % more or less. The touch probe's board has its contact in place of bridge B: 2.2 at rest, 10 when it touches |
+| the pad for "tool present", on the gold side: red in the picture | "-" | the resistor that names the tool: 47 kΩ with no bridge, 4.7 with bridge A, 2.2 with bridge B, 5 % more or less. The touch probe's board has its contact in place of bridge B: 2.2 at rest, 47 when it touches |
 
 ![The pad for "tool present", and one of the return](first-try.png)
 
-- **A tool uses the wires it needs:** 24 V and its return twice each with 18 AWG, earth with 20 AWG to the lug on the plate, CAN high and low twice each.
-- **A tool's own board gets four thin wires,** from the block of small holes in the middle: "+.2A", the "-" beside it, H and L. A fuse of 0.2 A sits behind that plus, as a thin wire would not stand the 8 A the forearm board lets through. It resets itself once the 24 V has been off, because nobody can change it on a board that is in its plate. Warm, at 60 °C, it still carries 0.14 A; a board like the gripper's takes about 0.04 (reckoned).
-- **Z is not a return.** It is for a tool that isolates its CAN line itself: then the 0 Ω part comes off.
+- **A tool uses the wires it needs:** 48 V and its return twice each with 18 AWG, earth with 20 AWG to the lug on the plate, CAN high and low twice each.
+- **A tool's own board gets four thin wires,** from the block of small holes in the middle: "+.1A", the "-" beside it, H and L. A fuse of 0.1 A sits behind that plus, as a thin wire would not stand the 5 A the forearm board lets through. It resets itself once the 48 V have been off, because nobody can change it on a board that is in its plate. It stands 60 V, and the line has 57.4 at most. At 60 °C such fuses still carry some 60 % (usual for the kind, its own sheet not read); a board like the gripper's takes about 0.02 A (reckoned).
+- **Z is not a return.** It is the zero of the CAN line, for a tool that needs it by a wire of its own.
 - **Four dabs of elastic glue hold it, not epoxy,** so that a board with worn pads comes out again. The glue is ThreeBond 1530B, from -40 to 120 °C ([data sheet](https://conro.com/downloads/Manuals/ThreeBond-TB1530B-Black-Low-Odour-Adhesive-150ml-TDS.pdf)); the plate may come to 80, at worst 91.
-  - **Where:** in the corner between the board's edge and the wall of the recess, evenly round it, each some 5 mm long. None under the board, none in the slot, none higher than the plate's face, none on the fuse beside "+.2A": liquids soak into such a fuse and change it ([Vishay](https://www.vishay.com/docs/29264/handlmount-smdpolypptc.pdf), for its own of this kind).
+  - **Where:** in the corner between the board's edge and the wall of the recess, evenly round it, each some 5 mm long. None under the board, none in the slot, none higher than the plate's face, none on the fuse beside "+.1A": liquids soak into such a fuse and change it ([Vishay](https://www.vishay.com/docs/29264/handlmount-smdpolypptc.pdf), for its own of this kind).
   - **How much it has to hold:** little. The spring pins press the board onto its ledge with some 12 N, and a pull at the wires does the same. Each dab holds about 20 N (reckoned).
   - **Then:** the board is pressed onto the ledge for five minutes and left for a day before the tool goes near the arm. The pads are wiped with isopropyl alcohol.
   - **Out again:** a thin blade through the four dabs. The board is lifted aside on its wires, and what sticks to the plate is scraped off.
-- **Why this glue is safe beside the gold.** Silicone sheds light siloxanes, which settle on contacts nearby ([a silicone maker's patent against it](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4935165)) and can keep a line from closing that carries as little as "tool present", 0.2 mA. This glue is no silicone, and it has neither solvent nor plasticizer that could creep out. ThreeBond lists it as [low in those siloxanes](https://www.threebond.co.jp/product/threebond_1530b/), which is not the same as free of them, and promises nothing about contacts there. So it also cures away from the arm, stays 4 mm off the pads, and the pins wipe the pads at every taking.
+- **Why this glue is safe beside the gold.** Silicone sheds light siloxanes, which settle on contacts nearby ([a silicone maker's patent against it](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/4935165)) and can keep a line from closing that carries as little as "tool present", 0.8 mA. This glue is no silicone, and it has neither solvent nor plasticizer that could creep out. ThreeBond lists it as [low in those siloxanes](https://www.threebond.co.jp/product/threebond_1530b/), which is not the same as free of them, and promises nothing about contacts there. So it also cures away from the arm, stays 4 mm off the pads, and the pins wipe the pads at every taking.
 
 ## Before it is ordered
 
@@ -82,9 +81,9 @@ The tool's half of the [tool mount](../../../docs/mechanics.md): one round board
 
 | Line | Bears in the contacts | Beyond that |
 |---|---|---|
-| "tool present" | 1,500 Ω: the arm still reads the right tool | "no tool", the 24 V go off, and a job ends |
+| "tool present" | some 1,000 Ω: the arm still reads the right tool | "no tool", the 48 V go off, and a job ends |
 | CAN | about 20 Ω in each wire | the tool falls silent |
-| 24 V | breaks through the skin by itself | the pins get warm: 0.8 W at 4 A and 0.05 Ω. Nobody is told |
+| 48 V | breaks through the skin by itself | the pins get warm: 0.3 W at 2.6 A and 0.05 Ω. Nobody is told |
 
 - **The first hard gold board is looked at with a loupe** after 100, 300 and 1,000 takings: grey is nickel. It passes when there is none, and "tool present" reads as on the first day.
 
