@@ -11,7 +11,7 @@
 - **The three things asked about are not where the wires come from.** The lights and the cameras bring the most, 64 and 52 of the arm's 316 wires. The safety line brings 24, the CAN lines 23.
 - **The safety line can leave the arm, but not for software.** Watchdogs already do all that a watchdog can do here, and the line never did their work. It is a third way to stop on the button. That stays hardware and moves into the power box, as a second stop contactor. A joint on the bench has to bear this out first.
 - **The CAN lines stay as they are.** Classic CAN is at its top speed. One faster line saves 4 of 25 wires at J1 and none in the wrist, needs a new part on every board, and puts our boards on the joints' only line.
-- **The converter is open again, on the owner's word:** nothing needs 300 W. The worst that can really happen is 143 W. But the 150, 200 and 300 W parts of its family are the same box of the same weight, so a smaller rating alone saves about 1.4 W and some 50 dollars. The real saving lies in where the 24 V is made. So how much a tool may take, where its 24 V is made and which part makes it are decided as one, after a wider study.
+- **The tool's power is open, on the owner's word that nothing needs 300 W.** The 300 W follows from letting a tool take 200 W, and that from a printhead that is not the one drawn. The study recommends, as one decision: a tool may take 120 W, its 24 V is made in the power box by a supply of its own as the owner proposes, and that supply is a 200 W part. The owner chooses when the uses are clearer.
 - **The boards as a set:** a panel for the T boards is noted for the day they are ordered. A house list of small parts is worth little: one kind in ten could go, so it is used only where a board is opened anyway. For the lights, the largest block of all, the advice is to leave them as drawn and to halve their boards and cables when the skin is next drawn.
 
 ## Where the wires come from
@@ -81,24 +81,71 @@ The commercial arms the study read about pass 4 to 6 wires through a joint. They
 
 **What would open it again:** a slip ring taken up after all, where each CAN pair costs two circuits; the boards getting another processor anyway; or the bench showing the joints' cyclic messages running over CAN FD through the arm's own wires.
 
-## 3. The converter
+## 3. The tool's power: how much, where it is made, and by which part
 
-**Only the tool hangs on it,** one tool at a time. The worst that can really happen is the Rapido heating up, 143 W for about a minute. The gripper at work takes under 20 W.
+**Open, on the owner's word (2026-12-28):** "One of the biggest push back is nothing will need 300W. It was sized for previous print head." The owner asked for the study of the converter's size and a wider one on where the tool's 24 V is made to be joined, "so we can make single decision onwards", and proposed their own way: "moving the DCDC to the base, running with the dedicated 24V PSU like the 48V ones." And of the tool line: "Do gripper need 24V? If not then we can go straight to 48V, and leave 24V to those actually needed." The owner does not choose yet: "at this stage I cannot make decision with limited visibility and the intended use cases." So this part gives one recommended combination, the next best, which tools each way suits, and what keeps each way open at no cost.
 
-| | 150 W | 200 W | 300 W, today |
+**What tools take.** The gripper under 20 W. The printhead that is drawn, the Orbiter, about 90 W while warming up and 40 to 80 W in a print. The Rapido, a later round, 137 to 143 W for about a minute.
+
+**Where the 300 W came from.** The first record sized the tool line for the Rapido: 143 W today, so 160 W for good and 200 W while warming up, and a 300 W converter that "runs at half its rating", taken because it had the size and screw pattern of the 150 W one. So the owner remembers rightly. The 300 W follows from the 200 W by one rule: the forearm board's switch has to act before the source gives up, so the source is rated about 1.4 times what a tool may take while warming up.
+
+| A tool may take, warming up and for good | Source needed | Fuse | Thinnest pair through the wrist |
 |---|---|---|---|
-| Size, pins, holes | 57.9 x 61.0 x 12.7 mm | the same | the same |
-| Weight | 114 g | 114 g | 114 g |
-| Loss when idle | 2.4 W | 2.9 W | 3.8 W |
-| Its own current limit | 7.2 to 9.1 A | 9.1 to 12.5 A | 15.0 to 17.5 A |
+| 200 and 160 W, today | 300 W | 10 A | 18 AWG, 74 °C |
+| 150 and 120 W | 200 W, with less margin at the switch | 7.5 A | 20 AWG, 73 °C |
+| **120 and 100 W** | 200 W, with room on both sides | 7.5 A | 20 AWG, 69 °C |
+| 100 and 80 W | 150 W | 5 A | 20 AWG, 67 °C |
 
-**What the study advised: keep the 300 W part.** It called it margin and not waste, as it costs no room, weight, wire or fuse. A smaller one puts the converter's own limit below the forearm board's switch, which lets go at 9.6 to 12.4 A, so the switch would no longer be sure to act first. At 150 W the Rapido alone takes 95 %.
+So the lever is what a tool may take, not the converter. On the forearm a smaller rating alone saves almost nothing, as the 150, 200 and 300 W parts of that family are one box of 114 g.
 
-**Open again (owner, 2026-12-28):** "One of the biggest push back is nothing will need 300W. It was sized for previous print head." The owner wants the tool's supply sized properly, and this study joined with a wider one on where the tool's 24 V is made, "so we can make single decision onwards". The wider one compares today's way with a 24 V supply of its own at the base, which is the owner's proposal, with a converter in each tool, with one at the flange, and with the hot tool fed from outside the arm along its tube; and it asks whether the arm's boards should then live on 24 V. The one decision has three parts that hang together: how much a tool may take, where its 24 V is made, and which part makes it. This part of the page is written anew when that study is in.
+**The ways.**
 
-**The one real saving is a smaller box:** a 150 W quarter-brick saves 46 g, 40 % of the footprint and 3.5 W when idle. It needs other holes in the forearm, so it belongs to the day the forearm is drawn again.
+| Way | Where the 24 V is made | Wires added in J1 to J3 | On the forearm | Most a tool can get | The study's verdict |
+|---|---|---|---|---|---|
+| Today | forearm, 300 W | none | 114 g, 4 to 20 W of heat, 23 joints | 200 W | works, oversized |
+| Today's, sized | forearm, 200 W | none | 89 to 114 g, 4 to 10 W | 120 W | next best |
+| The owner's proposal | power box, a supply of its own | two of 18 AWG | fuse and switch only | 120 W by the rules | recommended at 120 W |
+| A converter in each tool | the tool | none | fuse and switch only | about 270 W in | not for a hot tool: 9 to 12 W lost in a printed tool that may pass 1 W |
+| The tool line is 48 V | nowhere on the arm | none | fuse and switch only | about 270 W for good | the door to keep open |
+| One converter at the flange | the wrist | none | none | 50 W | only for a small supply |
+| The hot tool fed along its tube from the mast | power box | none | little or nothing | what the cable gives | the way for hot tools |
 
-**Found on the way, and taken:** nothing limited the gripper motor's current. Its maker allows 16.5 A from 24 V, more than the tool's switch lets through. The limit goes into the motor's set-up, which is software's, and on the to-do list. What sets it is the printed teeth, not the switch, by software's sum: 50 N on each jaw is 2.5 A, and as delivered the motor would press with about 280 N a jaw, 18 MPa in teeth that are allowed 5.
+**The owner's proposal against the repo's own rules,** each a variant of the wire list run through `arm/wiring.py`:
+
+| Pair from the box to the forearm | J1, J2, J3 full | Lost on the way to the tool | |
+|---|---|---|---|
+| 18 AWG, 200 W | 38, 30, 42 % | 1.81 V, where 1.2 V is allowed | fails |
+| 16 AWG, 200 W | 43, 34, 48 % | 1.21 V | fails: 45 % is allowed |
+| 18 AWG, 120 W | 38, 30, 42 % | 1.09 V | passes |
+| 18 AWG, 120 W, the safety line out of the arm | 34, 26, 36 % | 1.09 V | passes with room |
+
+- **It trades** about 130 g, 4 to 20 W of heat and 17 joints on the forearm for two wires in three bores, and for a supply, a fuse and a stop contact in the box. The new pair is not the weakest wire in a bore: it lasts 10,300 full swings in J1, where the trunk lasts 7,900.
+- **Fuse, switch and the tool's CAN wall stay on the forearm board.** The switch has to sit near the contacts.
+- **The earlier no to the base had two reasons:** two more slip ring circuits, which are gone, and a thick pair through every bore, which is three bores today. It was reckoned at 8 A; at 5 A it passes.
+- **What the power box would need,** whose build is the owner's: a supply of its own that holds its current in a short and does not switch off and on, the Mean Well HRPG-200-24 being of that kind; its output not bonded in the box; a 7.5 A fuse; a contact that the stop opens, as the supply's own on/off input reads "open" as "on"; two more terminals and a wider gland; about 200 x 100 x 40 mm of room.
+- **It is not "only two wires from the base to the tool":** the joints still need their 48 V, so it is two wires more in three bores.
+
+**The gripper on 48 V.** Its motor is sold for 24 to 48 V with the same torque. That kind stands 58 V at most, on a line whose braking module clamps at 54 V and whose joints alarm at 60 V, so it has 1 to 4 V of room where the rule on that line is parts for 100 V. The hotend truly needs 24 V: its driver, capacitors and fans. So a 48 V tool line needs the hot tool fed along its tube.
+
+**How others do it.** Arms on 48 V convert at the flange or hand out the 48 V, but only 12 to 72 W, which would feed no heater. A tool that needs real power gets a cable of its own past the arm; five of seven tool-changing printers cable every tool. None found makes the tool's voltage at the base, and none passes a heater's current through a coupling that opens.
+
+**The arm's boards stay on 48 V.** A 24 V feed would save about 5 dollars and 79 mm² a board and cut no layer or side, as each T board still branches and measures the 48 V. It would cost joints in a pair that is otherwise unbroken, or two more wires.
+
+**Recommended by the study, as one decision:**
+
+1. A tool may take 120 W while warming up and 100 W for good from the mount. A stronger heater takes its power along its tube.
+2. The 24 V is made in the power box, by a supply of its own, on one unbroken 18 AWG pair to the forearm board.
+3. The part is a 200 W supply of the kind named above.
+
+**Its condition:** the safety line leaves the arm, as part 1 recommends. If it stays, J3 stands at 42 %, and at the 45 % limit with the cameras' screened cables; then the next best is taken.
+
+**Next best:** the same 120 W, made on the forearm by a 200 W converter in the same four holes. It touches no bore and no box, and keeps the weight, the heat and the converter on the line that jumps.
+
+**What would turn it round:** a Rapido through the mount brings back 200 W; a tool over 130 W with no line to the bench speaks for the 48 V tool line; thick wires that wear early in J1 or J3 on the bench speak for the forearm; an arm that mostly prints speaks for the cable along the tube.
+
+**What keeps each way open at no cost:** the forearm's four threads and the fuse's place on its board; a wider gland, two spare terminals and the room in the box; the tool switch's 100 V parts; a way for two wires up the mast and two pads on the hotend's board.
+
+**What the master coordinator checked:** the first record's words in the git history; the bores and the heat of today's wire list by `arm/wiring.py`; the researcher's own runs of the variants for how full J3 gets. Its sum of the volts lost and everything it took from makers' sheets were not run again. Which tools each way suits is in the report, section 4.7.
 
 ## 4. The boards as a set
 
@@ -124,7 +171,7 @@ Nine board designs, 26 boards on the first arm, about 900 placed parts and 7 pro
 
 1. **The safety line: out of the arm, with a second stop contactor in the power box, if the bench bears it out.** Recommended. The other way is to keep the line whatever the bench says, for four thin wires and their crimps. The power box is the owner's own, so the contactor is theirs to take.
 2. **The lights: four pieces a link as drawn, and one stiff board a side when the skin is next drawn.** Recommended, as electronics proposes: 8 boards and 8 cables then, in place of 16 and 16. The lights are the largest block of boards, cables and plugs on the arm, so this is where the owner's reason weighs most. The other ways are a flexible strip a link, which electronics and mechanical advise against, or fewer lights a link, which gives up marks the cameras are to find. A third way needs no new seats, by mechanical: the four boards of a link soldered into a chain inside their shell, with one plug at its end. Electronics advises against it; the count is below.
-3. **The tool's power: how much a tool may take, where its 24 V is made, and which part makes it.** One decision, taken when the wider study is in and the uses are clearer. Nothing is recommended yet, and the arm goes on as drawn.
+3. **The tool's power: how much a tool may take, where its 24 V is made, and which part makes it.** One decision, taken when the uses are clearer. Recommended by the study: 120 W while warming up and 100 W for good; the 24 V made in the power box by a supply of its own, on one pair to the forearm board; a 200 W supply. It holds only if the safety line leaves the arm. The next best makes the same 120 W on the forearm with a 200 W converter. The arm goes on as drawn, with the doors named in part 3 kept open.
 
 **The lights' ways in numbers,** by electronics' count:
 
@@ -155,7 +202,7 @@ The chain takes away 28 of the 32 plugs and puts 112 joints made by hand in thei
 
 ## The reports
 
-They lie beside this page in [`research/`](research/), as their writers left them: [`safety-line.md`](research/safety-line.md), [`can-lines.md`](research/can-lines.md), [`converter.md`](research/converter.md), [`boards-as-a-set.md`](research/boards-as-a-set.md), and electronics' opinion in [`electronics-on-boards.md`](research/electronics-on-boards.md). Each marks what it read in the repo, what it fetched and what it only knows.
+They lie beside this page in [`research/`](research/), as their writers left them: [`safety-line.md`](research/safety-line.md), [`can-lines.md`](research/can-lines.md), [`converter.md`](research/converter.md), [`tool-power.md`](research/tool-power.md), which folds the converter's study in, [`boards-as-a-set.md`](research/boards-as-a-set.md), and electronics' opinion in [`electronics-on-boards.md`](research/electronics-on-boards.md). Each marks what it read in the repo, what it fetched and what it only knows.
 
 **What the master coordinator checked:** `arm/wiring.py` gives the bores' filling as above; `arm/buses.py` gives 46, 46 and 20 % and 43 % with a tool that says all it can; `sim/stop.py` gives 0.57 s and shows the unfound fault; `arm/cables.toml` holds 121 cables and 316 wires, 16 and 64 of them the lights'; the parts list names the gripper motor's driver; the first commit says that the 300 W part has the size and screw pattern of the 150 W one. Software read the safety and CAN reports against EYOU's papers and found no mistake.
 
