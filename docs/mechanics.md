@@ -138,7 +138,7 @@ Two printed jaws slide apart on two short rails side by side, driven by a motor 
 - **A board of its own,** 48 x 26 mm, sits beside the motor on a tongue of the printed body, for a motion sensor and the jaws ([`gripper-board`](../Hardware/boards/gripper-board/README.md)).
 - **It feels how hard it grips** through the motor's current. Friction in gear and rail blurs that by a few newtons, so it is an estimate, and it feels no light touch.
 - **A gear and racks, not cranks:** the same force at every opening, and no bearings or pivots. The teeth are large (module 2), as printed ones have to be.
-- **Finger, plate and rack are one printed piece,** alike for both jaws, printed lying on the rack's back: so finger and plate bend along the layers. The teeth bend across them, which sets the 50 N: 3.2 MPa there, of 5 allowed.
+- **Finger, plate and rack are one printed piece,** alike for both jaws, printed lying on the rack's back: so finger and plate bend along the layers. The teeth bend across them, which sets the 50 N: 3.2 MPa there, of 5 allowed. The owner takes 50 N as enough; a stronger tool, or one for a special job, can come later (2026-12-28).
 - **A rail and a long carriage (MGN9H) for each jaw,** side by side: that halves the width.
 - **Two springs close the jaws** when the power goes, or the lock ring opens. On the powder cup's handle they press with 12.9 N; 8.5 are needed to hold it full. In the simulator they alone carry it through the whole pouring job.
 - **The fingers are flat, with a strip of rubber.** For an odd part another pair of jaws is printed; five screws hold each.

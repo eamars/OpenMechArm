@@ -1,7 +1,6 @@
 # ADR-009: taking a part out while the rest stays in place
 
-**Status:** open. The five questions are answered (master coordinator, 2026-12-28). The base's cover is redrawn, the pad boards have their glue, the manual has its page on the wrist, the spares are on the parts list. One more spare, a joint for CNY 2,180, waits for the owner.
-**Closed when** the owner has said yes or no to that joint.
+**Status:** closed, 2026-12-28. The five questions are answered (master coordinator, 2026-12-28). The base's cover is redrawn, the pad boards have their glue, the manual has its page on the wrist, the spares are on the parts list. No spare joint for now, says the owner.
 
 **What started it (owner, 2026-12-27):** "I want you to focus on parts where MTBF is less than others, for example, the pogo pin, the metal to metal contact joint. At the end of the day we may going to convert the design problem to serviceability problem, and make spare parts where necessary. Of course those parts needed to be designed serviceable and replaceable."
 
@@ -160,7 +159,7 @@ What is worth having in the drawer: what wears first, what stops the arm for wee
 | **Gold pad board** | none: two are bought, both are used | **1 for each tool, 2** |
 | **Wires for the wrist,** a set cut and crimped | none | **1,** made together with the first, while the lengths are at hand. Some housings go on only after the bore |
 | **Heat pad under the converter** | none: one is bought and used | **1** |
-| **One joint PHU14** | none | **the owner's to say:** 1, CNY 2,180. It fits J4, J5 and J6, where a crash hits first, and saves two months |
+| **One joint PHU14** | none | none for now (owner, 2026-12-28). It would cost CNY 2,180, fit J4, J5 and J6, where a crash hits first, and save two months |
 | Lock switch, fan, lights, shoulder screws, disc springs, large pins, rubber stops, the 48 V relay | one or more of each | enough |
 | Safety relay, CNY 1,100 | none | none: a stock part of a large maker, and it fails on the safe side |
 | Joints PHU17, PHU20 | none | none, by the same reckoning as the small one: one place, or two, and they are hit less |
