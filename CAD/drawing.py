@@ -725,7 +725,7 @@ def table(s, groups, x, y, wide):
         if tied and g is tied["last"]:
             m, blue = (tied["top"] + y) / 2, OPEN if tied["rule"].get("open") else DARK
             s.line((x + wide - 41, tied["top"] + .8), (x + wide - 42.5, tied["top"] + .8), (x + wide - 42.5, y - .8), (x + wide - 41, y - .8), wide=.35, colour=blue)
-            s.words(s.frame(x + wide - 40, m, tied["rule"]["frame"], 7, blue) + 1, m, f"these {tied['many']} as one", 6.5, colour=blue, clear=True)
+            s.words(s.frame(x + wide - 40, m, tied["rule"]["frame"], 7, blue) + 1, m, f"{tied['many']} as one", 6.5, colour=blue, clear=True)
             tied = None
         y += .5
     return y
