@@ -62,7 +62,7 @@ Orange is cut in this clamping, light grey is the part from before, dark grey st
 
 ## Cut last, and what it has to be true to
 
-The balls' seats. Their depth counts from the plane through the three places where the shoulder screws stand, on the plate's own back, which is not cut: so the zero for heights is taken there.
+The outline, once the plate is held by its own three M4 threads instead of the straps. The balls' seats come before it, in the same clamping. Their depth counts from the plane through the three places where the shoulder screws stand, on the plate's own back, which is not cut: so the zero for heights is taken there.
 
 ## What else the shop should know
 

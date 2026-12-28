@@ -310,17 +310,17 @@ def walk(it):
             yield from walk(w) if isinstance(w, dict) else [(k, w)]
 
 
-def mark(name):
-    """What a sheet is made from, as twelve letters: the part, the words, and the rows of docs/accuracy.md that they name. Not who has read it, nor where things stand on it."""
-    job = {k: v for k, v in jobs()[cam.slug(name)].items() if k != "read"}
+def mark(part, pages):
+    """What a sheet is, as twelve letters: the part, the words that made it, the rows of docs/accuracy.md that they name, and all that stands on it. Not who has read it."""
+    job = {k: v for k, v in jobs()[cam.slug(part.name)].items() if k != "read"}
     rows = sorted({v for k, v in walk(job) if k == "row"})
-    return hashlib.sha256(cam.step_file(name).read_bytes() + json.dumps([job, [asked().get(r) for r in rows]], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+    return hashlib.sha256(part.file.read_bytes() + json.dumps([job, [asked().get(r) for r in rows], [s.written for s in pages]], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
 
 
-def was_read(name):
+def was_read(name, now):
     """The day a second reader found this very version right, or None."""
     read = jobs()[cam.slug(name)].get("read")
-    return read["on"] if read and read["of"] == mark(name) else None
+    return read["on"] if read and read["of"] == now else None
 
 
 def tolerance(part, spec):
@@ -396,7 +396,7 @@ class Sheet(sheet.Page):
         self.pen = self.figure.canvas.get_renderer()
         self.axes.set_autoscale_on(False)
         self.axes.add_patch(plt.Rectangle((7, 7), A3[0] - 14, A3[1] - 14, fc="none", ec=DARK, lw=THICK / 25.4 * 72))
-        self.full = []                              # what stands already: (x0, y0, x1, y1)
+        self.written = []                           # every word on it
 
     def line(self, *points, wide=THIN, colour=DARK, dash=None, over=4):
         p = np.array(points, float)
@@ -410,8 +410,18 @@ class Sheet(sheet.Page):
         self.axes.add_patch(plt.Polygon([tip, tip + long * u + .42 * v, tip + long * u - .42 * v], color=colour, lw=0, zorder=4))
 
     def words(self, x, y, text, size=8, across="left", up="center", colour=DARK, turn=0, weight="normal", clear=False):
+        self.count(text)
         self.axes.text(x, y, text, fontsize=size, ha=across, va=up, color=colour, rotation=turn, rotation_mode="anchor", fontweight=weight, zorder=6,
                        **(dict(bbox=dict(boxstyle="square,pad=0.12", fc="white", ec="none")) if clear else {}))
+
+    def text(self, x, y, words, *how, **more):
+        self.count(words)
+        return super().text(x, y, words, *how, **more)
+
+    def count(self, text):
+        if "{" in str(text):
+            raise SystemExit(f"a place left open in the words: {text}")
+        self.written.append(str(text))
 
     def size(self, a, b, off, text, colour=DARK, gap=.8, shift=0.0):
         """A size between two points, its line `off` to the left of the way from a to b. Short ones get their arrows from outside and the words beside."""
@@ -561,6 +571,17 @@ def labels(s, to, k, groups, lines):
             s.words(*best[1], text, 6.5, across="center", weight="bold", clear=best[0] > 4)
 
 
+def stands(part, lines, tip, what):
+    """A sign that names a face has to touch one of its lines."""
+    p = np.array(tip, float)
+    for l in lines:
+        a, d = l[:-1], np.diff(l, axis=0)
+        k = np.clip(((p - a) * d).sum(1) / np.maximum((d * d).sum(1), 1e-12), 0, 1)
+        if np.linalg.norm(a + k[:, None] * d - p, axis=1).min() < .15:
+            return
+    part.stop(f"{what} at {tip} touches no line of the part")
+
+
 def draw_view(s, view, spec, groups):
     k = spec.get("scale", 1.0)
     to = lambda p: np.array([spec["at"][0] + k * p[0], spec["at"][1] - k * p[1]])
@@ -568,6 +589,7 @@ def draw_view(s, view, spec, groups):
     if "only" in spec:                                          # a part of it, enlarged
         x0, y0, x1, y1 = spec["only"]
         lines = [np.array(q) for l in lines for q in clipped(l, (x0, y0), (x1, y1))]
+    view.drawn = [np.array(l) for l in lines]
     lines = [np.array([to(p) for p in l]) for l in lines]
     for l in lines:
         s.line(*l, wide=THICK, over=2)
@@ -631,21 +653,24 @@ def draw_cut(s, view, spec, places):
             tip = q + 5 * u / kk
             s_.line(where(tip), where(tip + 5 * eye / kk)), s_.arrow(where(tip + 5 * eye / kk), where(tip))
             s_.words(*where(tip + 2.4 * u / kk + 5.5 * eye / kk), spec["key"], 9, across="center", weight="bold")
-    return to
+    return to, [np.vstack([r, r[:1]]) for rings in pieces for r in rings] + [np.array(l) for l in behind if len(l) > 1]
 
 
 def table(s, groups, x, y, wide):
     """The holes: what each kind is, and where each stands."""
     each, high = 30.0, 3.45
-    many = int(wide // each)
+    many, low = int(wide // each), None
+    for i in range(min(many, max((len(g["spots"]) for g in groups), default=0))):
+        s.words(x + 6 + each * i + 16, y - 2.2, "right", 6, across="right", colour=GREY), s.words(x + 6 + each * i + 27, y - 2.2, "up", 6, across="right", colour=GREY)
     for g in groups:
         n, r = len(g["spots"]), g["rule"]
         s.words(x + .5, y + high / 2, g["mark"], 8, weight="bold")
         head = f"{n} × " * (n > 1) + g["says"] + (f"; on Ø{number(g['round'], 1)}" if g["round"] else "")
-        end = s.text(x + 6, y + .3, head, 7.5, wide - 8 - (42 if "ask" in r else 0), weight="bold")
-        if "ask" in r:
-            e = s.frame(x + wide - 40, y + high / 2 + .5, r["frame"], 7)
-            s.words(e + 1, y + high / 2 + .5, r.get("beside", ""), 6.5)
+        end = s.text(x + 6, y + .3, head, 7.5, wide - 8 - (42 if "frame" in r else 0), weight="bold")
+        if "frame" in r and r.get("with_next"):                             # one frame for this row and the next: on the line between them
+            low = r
+        elif "frame" in r:
+            s.words(s.frame(x + wide - 40, y + high / 2 + .5, r["frame"], 7) + 1, y + high / 2 + .5, r.get("beside", ""), 6.5)
             end = max(end, y + 5.2)
         y = end + .4
         for i, p in enumerate(g["spots"]):
@@ -655,6 +680,9 @@ def table(s, groups, x, y, wide):
             s.words(a + 27, b + high / 2, f"{p[1]:.2f}".replace("-0.00", "0.00").replace("-", "−"), 7, across="right")
         y += high * math.ceil(n / many) + .6
         s.line((x, y), (x + wide, y), colour="#b9bfc8")
+        if low:
+            s.words(s.frame(x + wide - 40, y, low["frame"], 7) + 1, y, low.get("beside", ""), 6.5, clear=True)
+            low = None
         y += .5
     return y
 
@@ -674,9 +702,11 @@ def draw(name):
     places = {}
     for v in views:
         places[v.key] = (on(v.spec), draw_view(on(v.spec), v, v.spec, groups), v.spec.get("scale", 1.0))
+    drawn = {v.key: v.drawn for v in views}
     for c in job.get("cut", []):
         s = on(c)
-        places[c["key"]] = (s, draw_cut(s, by[c["view"]], c, places), c.get("scale", 1.0))
+        to, drawn[c["key"]] = draw_cut(s, by[c["view"]], c, places)
+        places[c["key"]] = (s, to, c.get("scale", 1.0))
     cuts = {c["key"]: c for c in job.get("cut", [])}
     for z in job.get("size", []):                       # between two places along x or y of a view, or along x or the depth of a cut
         s, to, k = places[z["on"]]
@@ -704,7 +734,7 @@ def draw(name):
             for q in (a, b):
                 v.take(f"{z['along']} {q}", v.at_line(axis, q)) if abs(q) > HIT or not z.get("from_zero") else None
             ends = [(a, z["at"]), (b, z["at"])] if axis == 0 else [(z["at"], a), (z["at"], b)]
-        text = z.get("text", "{}").format(number(abs(b - a))) + ask
+        text = z.get("text", "({})" if z.get("supplied") else "{}").format(number(abs(b - a))) + ask         # in brackets: the plate's own, no size to cut
         s.size(to(ends[0]), to(ends[1]), z["off"], text, colour, shift=z.get("shift", 0.0))
     for w in job.get("word", []):                       # words with a line to a place; what they name is measured
         s, to, k = places[w["on"]]
@@ -714,6 +744,8 @@ def draw(name):
             found["ask"] = tolerance(part, w)
         text = w["text"].format_map(found)
         if "tip" in w:
+            if "rounds" in w.get("of", {}):
+                stands(part, drawn[w["on"]], w["tip"], f"the arrow of \"{text.splitlines()[0]}\"")
             s.leader(to(w["tip"]), w["at"], text, colour=OPEN if w.get("open") else DARK)
         else:
             for i, row in enumerate(text.split("\n")):
@@ -728,6 +760,7 @@ def draw(name):
         end = s.frame(*at, f["cells"], colour=OPEN if f.get("open") else DARK)
         if "tip" not in f:                              # it hangs on the one beside it
             continue
+        stands(part, drawn[f["on"]], f["tip"], f"the frame {' '.join(f['cells'])}")
         tip = to(f["tip"])
         near = np.array([np.clip(tip[0], at[0] + 1.5, end - 1.5), at[1] + math.copysign(2.8, tip[1] - at[1])]) if abs(tip[1] - at[1]) > 3 else np.array([at[0] if tip[0] < at[0] else end, at[1]])
         s.line(tip, near), s.arrow(tip, near)
@@ -735,6 +768,7 @@ def draw(name):
             s.words(end + 1, at[1], f["beside"], 7)
     for d in job.get("datum", []):
         s, to, k = places[d["on"]]
+        stands(part, drawn[d["on"]], d["tip"], f"the sign {d['letter']}")
         s.datum(to(d["tip"]), d["way"], d["letter"])
     for b in job.get("ball", []):
         ball(places, by, cuts, part, b)
@@ -755,6 +789,7 @@ def draw(name):
         eye = -v.away * .75 + v.x * a + v.y * b
         for l in v.lines(None, eye, np.cross(v.y, eye)):
             s.line(*[(w["at"][0] + w["scale"] * p[0], w["at"][1] - w["scale"] * p[1]) for p in l], over=2)
+    part.mark = mark(part, pages)
     for i, s in enumerate(pages):
         title(s, part, i + 1, len(pages), views)
     return part, groups, pages
@@ -769,11 +804,11 @@ def ball(places, by, cuts, part, b):
     middle = cone["tip"] - r / math.sin(math.radians(cone["half"]))
     below, ask = middle - r, tolerance(part, b)
     s.line(*[to((x + r * math.cos(t), middle + r * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 90)], dash=(2, 1), colour=GREY)
-    s.line(to((x, -2)), to((x, v.thick + 2)), colour=GREY, dash=(5, .8, .8, .8))
+    s.line(to((x, -2)), to((x, v.thick + .6)), colour=GREY, dash=(5, .8, .8, .8))
     s.line(to((x - 9.5, 0)), to((x + 8.5, 0)), colour=GREY, dash=(2, 1))
     s.size(to((x, 0)), to((x, below)), b["off"], "")
     s.words(b["at"][0], b["at"][1], b["text"].format(below=number(below), ask=ask, d=f"{b['d']:.2f}"), clear=True)
-    s.words(b["at"][0], b["at"][1] - 3.9, b["from"])
+    s.words(b["at"][0], b["at"][1] - 3.9, b["from"].format(below=number(below), ask=ask))
     part.job["_ball"] = f"{number(below)} {ask}"
 
 
@@ -790,7 +825,7 @@ def notes(pages, part, views, groups):
             *(f"{d['letter']}: {d['is']}." for d in job.get("datum", []) if "is" in d),
             *(n.format(ball=job.get("_ball", "")) for n in job.get("notes", [])),
             job.get("edges", "Every edge broken 0.2 to 0.5; corners where three faces meet blunted to R1 by hand."),
-            job.get("surface", "Bare metal as machined, no coating, no blasting. Delivered clean and free of oil.")]
+            "Threads 6H. " * any(re.match(r"M[1-9]", g["says"]) for g in groups) + "Cut faces Ra 3.2 or finer. " + job.get("surface", "Bare metal as machined, no coating, no blasting. Delivered clean and free of oil.")]
     for i, n in enumerate(rows):
         s.words(x, y + .2, f"{i + 1}", 7.5, up="top", weight="bold")
         y = s.text(x + 5, y, n, 7.5, wide) + .7
@@ -815,12 +850,13 @@ def title(s, part, page, pages, views):
     s.words(x + 149, y + 13, f"scale {scale(views[0].spec.get('scale', 1.0))}", 8)
     s.words(x + 3, y + 20.5, "File", 6.5, colour=GREY)
     s.words(x + 3, y + 25, part.file.name, 8.5)
-    s.words(x + 3, y + 30, f"its fingerprint {hashlib.sha256(part.file.read_bytes()).hexdigest()[:12]}", 6.5, colour=GREY)
-    read = day(was_read(part.name))
+    s.words(x + 3, y + 28.5, f"its fingerprint {hashlib.sha256(part.file.read_bytes()).hexdigest()[:12]}", 6.5, colour=GREY)
+    s.words(x + 3, y + 31.8, f"the part as drawn on {sheet.drawn_on(part.name)}", 6.5, colour=GREY)
+    read = day(was_read(part.name, part.mark))
     s.words(x + 81, y + 20.5, "State", 6.5, colour=GREY)
     s.words(x + 81, y + 25, "Gone over by a second reader" if read else "Not for a shop yet", 8.5, weight="bold")
     s.words(x + 81, y + 28.5, read or "no second reader has gone over it", 6.5, colour=GREY)
-    s.words(x + 81, y + 31.8, f"the part as drawn on {sheet.drawn_on(part.name)}", 6.5, colour=GREY)
+    s.words(x + 81, y + 31.8, f"this sheet's mark {part.mark}", 6.5, colour=GREY)
     s.words(x + 149, y + 20.5, "First angle", 6.5, colour=GREY)
     a, m = x + 153, y + 27             # the sign for it: a cone from the side, and to its right as seen from the left
     s.line((a, m - 2), (a + 8, m - 3.4), (a + 8, m + 3.4), (a, m + 2), (a, m - 2))
@@ -849,7 +885,7 @@ def keep(part, pages):
             plt.close(s.figure)
             shots.append(f"{to.name}{f'-{i + 1}' if i else ''}.png")
             Image.open(shot).convert("RGB").quantize(32, dither=Image.Dither.NONE).save(DOCS / shots[-1], optimize=True)
-    row = dict(name=part.name, file=to.name, pictures=shots, number=sheet.line_of(part.name)["sku"], cut=part.job["cut_from"], of=mark(part.name))
+    row = dict(name=part.name, file=to.name, pictures=shots, number=sheet.line_of(part.name)["sku"], cut=part.job["cut_from"], of=part.mark)
     MADE.write_text(json.dumps(dict(sorted((made() | {cam.slug(part.name): row}).items())), indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     print(f"{part.name}: docs/drawings/{to.name}.pdf. Not answered yet: {', '.join(part.said) or 'nothing'}")
 
@@ -872,7 +908,7 @@ def first_page():
            "and stops at a face of the part that no word names. So nothing is changed here by hand. `python CAD/drawing.py current` tells which drawing is older than its part.",
            "**No drawing goes to a shop before a second reader has gone over it.** The last column says for which that is done; it empties by itself when anything on the sheet changes.",
            sheet.beside(["", "Part", "Cut from", "Second reader"], *([f'<a href="{r["file"]}.pdf"><img src="{r["file"]}.png" alt="{called(r["name"])}" width="300"></a>', f"[{called(r['name'])}]({r['file']}.pdf)<br>{r['number']}",
-                                                                    r["cut"], day(was_read(r["name"])) or "not yet"] for r in rows))]
+                                                                    r["cut"], day(was_read(r["name"], r["of"])) or "not yet"] for r in rows))]
     if left := [n for n in names if cam.slug(n) not in there]:
         out += ["## Without a drawing so far", sheet.sentence(", ".join(left))]
     (DOCS / "README.md").write_text("\n\n".join(out) + "\n", encoding="utf-8", newline="\n")
@@ -883,11 +919,16 @@ def day(d):
 
 
 def behind():
-    """Which drawings do not belong to the parts, words and tolerances as they are now; nothing if all do."""
+    """Which drawings do not belong to the parts, words and tolerances as they are now; nothing if all do. Draws them all to see it."""
     there, now, out = made(), {k: v["name"] for k, v in jobs().items()}, []
-    old = [n for slug, n in now.items() if slug in there and there[slug]["of"] != mark(n)]
-    out += [f"{', '.join(old)}: older than the part, its words or its tolerances, python CAD/drawing.py"] * bool(old)
-    out += [f"{n}: not drawn yet, python CAD/drawing.py" for slug, n in now.items() if slug not in there]
+    for slug, n in now.items():
+        try:
+            part, _, pages = draw(n)
+            [plt.close(s.figure) for s in pages]
+            if slug not in there or there[slug]["of"] != part.mark:
+                out.append(f"{n}: {'older than the part, its words or its tolerances' if slug in there else 'not drawn yet'}, python CAD/drawing.py")
+        except SystemExit as e:
+            out.append(str(e))
     out += [f"{r['name']}: a drawing that CAD/drawings.toml does not know any more" for slug, r in there.items() if slug not in now]
     files = {f for r in there.values() for f in (f"{r['file']}.pdf", *r["pictures"])} | {"README.md", MADE.name}
     lie = {f.name for f in DOCS.iterdir()} if DOCS.is_dir() else set()
@@ -899,11 +940,6 @@ def main():
     names = [v["name"] for v in jobs().values()]
     if sys.argv[1:] == ["current"]:
         left = behind()
-        for n in names:
-            try:
-                [plt.close(s.figure) for s in draw(n)[2]]
-            except SystemExit as e:
-                left.append(str(e))
         print("".join(f"FAIL  {q}\n" for q in left) + f"{len(made())} drawings in docs/drawings\nVerdict: {'FAIL' if left else 'pass'}")
         return 1 if left else 0
     if sys.argv[1:2] == ["look"]:

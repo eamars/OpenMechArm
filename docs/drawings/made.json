@@ -7,7 +7,7 @@
   ],
   "number": "MET-BASE-TOP",
   "cut": "15 mm plate, 6061-T651",
-  "of": "aa3c40a02cbf"
+  "of": "4e10baf62fcc"
  },
  "camera-yoke": {
   "name": "camera yoke",
@@ -17,7 +17,7 @@
   ],
   "number": "MET-CAMERA-YOKE",
   "cut": "16 mm plate, 6061-T651",
-  "of": "50a44afd2e3b"
+  "of": "95e460888d5d"
  },
  "forearm-end-wall": {
   "name": "forearm end wall",
@@ -27,7 +27,7 @@
   ],
   "number": "MET-FOREARM-END-WALL",
   "cut": "25 mm plate, 6061-T651",
-  "of": "1c04a7a59af8"
+  "of": "d0f368537468"
  },
  "holder-foot": {
   "name": "holder foot",
@@ -37,7 +37,17 @@
   ],
   "number": "MET-HOLDER-FOOT",
   "cut": "12 mm plate, 6061-T651",
-  "of": "3a7ee89b9353"
+  "of": "a65e3e488f31"
+ },
+ "holder-plate": {
+  "name": "holder plate",
+  "file": "holder-plate",
+  "pictures": [
+   "holder-plate.png"
+  ],
+  "number": "MET-HOLDER-PLATE",
+  "cut": "30 mm plate, 6061-T651",
+  "of": "b314f3f916e7"
  },
  "lock-ring": {
   "name": "lock ring",
@@ -47,7 +57,7 @@
   ],
   "number": "MET-LOCK-RING",
   "cut": "thicker stock of 42CrMo4 +QT, both faces ground to 3 mm",
-  "of": "e4dca6b191e7"
+  "of": "cf6e65d68151"
  },
  "probe-foot": {
   "name": "probe foot",
@@ -57,7 +67,7 @@
   ],
   "number": "MET-PROBE-FOOT",
   "cut": "20 mm plate, 6061-T651",
-  "of": "e214c705edad"
+  "of": "a2e803dd4ce5"
  },
  "switch-bridge": {
   "name": "switch bridge",
@@ -67,7 +77,7 @@
   ],
   "number": "MET-SWITCH-BRIDGE",
   "cut": "1.5 mm plate, 6061-T651",
-  "of": "653a6b8facfe"
+  "of": "7c606fda9069"
  },
  "tool-plate": {
   "name": "tool plate",
@@ -77,6 +87,6 @@
   ],
   "number": "MET-TOOL-PLATE",
   "cut": "8 mm plate, 6061-T651",
-  "of": "9050953c45b4"
+  "of": "f14b553edcfb"
  }
 }
