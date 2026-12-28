@@ -8,7 +8,7 @@ One, on the hotend tool behind the motor of its printhead, an Orbiter v3.5. It h
 - **The heater has a switch in each of its two wires.** One regulates. The other is held on by a small circuit that trusts nobody: see "What keeps the heater from running away".
 - **The heatsink's fan runs as long as there are 24 V,** with or without a processor. Its amps are read, so a missing or dead fan shows.
 - **The extruder's motor** gets up to 0.69 A for good (RMS), 0.98 A at the peak. The Orbiter's maker drives it with 0.85 A, and with 0.5 to 0.6 where it is warm round it, above 60 °C. So 0.55 A here.
-- **It measures the tool's motion** 1000 times a second, on the same beat as the other boards.
+- **It measures the tool's motion** 500 times a second, on the same beat as the other boards.
 
 ## Plugs
 
