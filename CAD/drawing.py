@@ -44,6 +44,7 @@ from OCP.TopoDS import TopoDS
 
 import cam
 import mill
+import mounts
 import sheet
 import solids
 
@@ -54,7 +55,7 @@ THICK, THIN = .5, .22            # mm, the lines
 DARK, GREY, OPEN = "#111418", "#6b727d", "#0b57d0"
 HIT = .006                       # mm: a size on the part is the one that is meant
 LETTERS = "BCDEFGHJKLMNPR"       # of the holes. A, X, Y and Z are faces that others are measured from, S to W cuts
-PLAIN = 1.3                      # mm at the floor of a closed hole that may stay without thread: every screw ends at least so far above it (CAD/mounts.py)
+PLAIN = 1.5                      # mm at the floor of a closed M3 that may stay without thread (skill design-for-cnc: half a diameter), unless its screw goes further in
 SIGNS = {"flat": "⏥", "square": "⊥", "parallel": "∥"}
 plt.rcParams["pdf.fonttype"] = 42
 plt.rcParams["hatch.linewidth"] = .35
@@ -248,6 +249,7 @@ def listed(part, views):
     out.sort(key=lambda g: (order[g["view"].key], ("spot" in g, rules.index(g["rule"]) if g["rule"] in rules else 99), -len(g["spots"]), g["pieces"]))
     for letter, g in zip(LETTERS, out):
         g["mark"], v = letter, g["view"]
+        g["needs"] = max((m[4] for m in mounts.MOUNTS if m[0] == part.name and m[2] == "M3" and is_(m[3], g["pieces"][-1][1] - g["pieces"][0][0])), default=0.0)
         if "count" in g["rule"] and g["rule"]["count"] != len(g["spots"]):
             part.stop(f"{len(g['spots'])} holes at {letter}, {g['rule']['count']} meant in CAD/drawings.toml")
         r = [np.linalg.norm(p) for p in g["spots"]]
@@ -276,9 +278,9 @@ def says(g, cones):
         return g["rule"]["says"].format(deep=deep, first=number(first, 1), d=number(small["d"]), end=number(min((c["end"] for c in cones), default=0), 1))
     if thread:
         core = f"core Ø{number(small['d'])}"
-        out = f"{thread} {g['rule'].get('through', 'through')}, {core}" if not g["closed"] else f"{thread}, thread at least {number(small['end'] - PLAIN - first, 1)} deep, {core} {deep} deep"
+        out = f"{thread} {g['rule'].get('through', 'through')}, {core}" if not g["closed"] else f"{thread}, thread at least {number(max(small['end'] - PLAIN - first, g['needs']), 1)} deep, {core} {deep} deep"
     else:
-        fit = " H7" if small["d"] in mill.PIN and not g["rule"].get("loose") else ""
+        fit = " H7, reamed, Ra 1.6," if small["d"] in mill.PIN and not g["rule"].get("loose") else ""
         out = f"Ø{number(small['d'])}{fit} {g['rule'].get('through', 'through') if not g['closed'] else deep + ' deep'}"
     for q in p[:i]:
         out += f"; before it Ø{number(q['d'])}, {number(q['end'] - first, 1)} deep" if thread else f"; sunk Ø{number(q['d'])}, {number(q['end'] - first, 1)} deep, flat floor"
@@ -608,9 +610,19 @@ def draw_view(s, view, spec, groups):
         s.line(to(view.low - [4 / k, 0]), to(view.low + [4 / k, 0]), wide=.35), s.line(to(view.low - [0, 4 / k]), to(view.low + [0, 4 / k]), wide=.35)
     if own:
         labels(s, to, k, own, lines)
+    for other in view.others:                                   # the views that look at this one's sides
+        way = np.array([other.away @ view.x, other.away @ view.y])
+        if abs(np.linalg.norm(way) - 1) < .01 and other.spec.get("arrow", view.first) and "only" not in spec:
+            c, half = (view.low + view.high) / 2, (view.high - view.low) / 2
+            tip = to(c - way * (np.abs(way) @ half)) - np.array([way[0], -way[1]]) * other.spec.get("stand", 3.0)
+            tail = tip - np.array([way[0], -way[1]]) * 8
+            s.line(tip, tail, wide=.7), s.arrow(tip, tail, long=3.6)
+            side = np.array([-way[1], -way[0]])
+            s.words(*(tail + side * 3.4), other.key, 9, across="center", weight="bold")
     x, y = to(((view.low + view.high) / 2 * [1, 0] + [0, view.high[1]]) if "only" not in spec else ((x0 + x1) / 2, y1))
     title_at = spec.get("title_at", [x, y - spec.get("title_off", 8)])
-    s.words(*title_at, f"{spec['title']}, {scale(k)}", 9, across="center", weight="bold")
+    seen = f"{view.key}: " if any(abs(np.hypot(view.away @ o.x, view.away @ o.y) - 1) < .01 and view.spec.get("arrow", o.first) for o in view.others) else ""
+    s.words(*title_at, f"{seen}{spec['title']}, {scale(k)}", 9, across="center", weight="bold")
     return to
 
 
@@ -659,18 +671,22 @@ def draw_cut(s, view, spec, places):
 def table(s, groups, x, y, wide):
     """The holes: what each kind is, and where each stands."""
     each, high = 30.0, 3.45
-    many, low = int(wide // each), None
+    many, tied = int(wide // each), None
+    if any("ties" in g["rule"] for g in groups):
+        many = int((wide - 6 - 43) // each)         # room for the frame beside them
     for i in range(min(many, max((len(g["spots"]) for g in groups), default=0))):
         s.words(x + 6 + each * i + 16, y - 2.2, "right", 6, across="right", colour=GREY), s.words(x + 6 + each * i + 27, y - 2.2, "up", 6, across="right", colour=GREY)
     for g in groups:
         n, r = len(g["spots"]), g["rule"]
         s.words(x + .5, y + high / 2, g["mark"], 8, weight="bold")
         head = f"{n} × " * (n > 1) + g["says"] + (f"; on Ø{number(g['round'], 1)}" if g["round"] else "")
-        end = s.text(x + 6, y + .3, head, 7.5, wide - 8 - (42 if "frame" in r else 0), weight="bold")
-        if "frame" in r and r.get("with_next"):                             # one frame for this row and the next: on the line between them
-            low = r
-        elif "frame" in r:
-            s.words(s.frame(x + wide - 40, y + high / 2 + .5, r["frame"], 7) + 1, y + high / 2 + .5, r.get("beside", ""), 6.5)
+        if "ties" in r:                             # these rows are one pattern: one frame for all of them, and a line along them
+            its = groups[groups.index(g):][:r["ties"]]
+            tied = dict(rule=r, last=its[-1], top=y, many=sum(len(q["spots"]) for q in its))
+        end = s.text(x + 6, y + .3, head, 7.5, wide - 8 - (44 if "frame" in r or tied else 0), weight="bold")
+        if "frame" in r and not tied:
+            blue = OPEN if r.get("open") else DARK
+            s.words(s.frame(x + wide - 40, y + high / 2 + .5, r["frame"], 7, blue) + 1, y + high / 2 + .5, r.get("beside", ""), 6.5, colour=blue)
             end = max(end, y + 5.2)
         y = end + .4
         for i, p in enumerate(g["spots"]):
@@ -680,9 +696,11 @@ def table(s, groups, x, y, wide):
             s.words(a + 27, b + high / 2, f"{p[1]:.2f}".replace("-0.00", "0.00").replace("-", "−"), 7, across="right")
         y += high * math.ceil(n / many) + .6
         s.line((x, y), (x + wide, y), colour="#b9bfc8")
-        if low:
-            s.words(s.frame(x + wide - 40, y, low["frame"], 7) + 1, y, low.get("beside", ""), 6.5, clear=True)
-            low = None
+        if tied and g is tied["last"]:
+            m = (tied["top"] + y) / 2
+            s.line((x + wide - 41, tied["top"] + .8), (x + wide - 42.5, tied["top"] + .8), (x + wide - 42.5, y - .8), (x + wide - 41, y - .8), wide=.35)
+            s.words(s.frame(x + wide - 40, m, tied["rule"]["frame"], 7) + 1, m, f"these {tied['many']} as one", 6.5, clear=True)
+            tied = None
         y += .5
     return y
 
@@ -693,6 +711,8 @@ def draw(name):
     part = Part(job)
     views = [View(part, v) for v in job["view"]]
     by = {v.key: v for v in views}
+    for v in views:
+        v.others, v.first = [o for o in views if o is not v], v is views[0]
     groups = listed(part, views)
     for g in groups:
         if "ask" in g["rule"]:
@@ -711,6 +731,7 @@ def draw(name):
     for z in job.get("size", []):                       # between two places along x or y of a view, or along x or the depth of a cut
         s, to, k = places[z["on"]]
         ask = f" {tolerance(part, z)}" if "ask" in z else ""
+        ask += ", Ra 1.6" * (z.get("ask", "")[:1] in ("H", "h") or z.get("smooth", False))
         colour, (a, b) = OPEN if z.get("open") else DARK, z["of"]
         if z["on"] in cuts:
             v = by[cuts[z["on"]]["view"]]
@@ -765,7 +786,7 @@ def draw(name):
         near = np.array([np.clip(tip[0], at[0] + 1.5, end - 1.5), at[1] + math.copysign(2.8, tip[1] - at[1])]) if abs(tip[1] - at[1]) > 3 else np.array([at[0] if tip[0] < at[0] else end, at[1]])
         s.line(tip, near), s.arrow(tip, near)
         if "beside" in f:
-            s.words(end + 1, at[1], f["beside"], 7)
+            s.words(end + 1, at[1], f["beside"], 7, clear=True)
     for d in job.get("datum", []):
         s, to, k = places[d["on"]]
         stands(part, drawn[d["on"]], d["tip"], f"the sign {d['letter']}")
@@ -821,14 +842,18 @@ def notes(pages, part, views, groups):
     rows = [f"The shape is {part.file.name}{', threads there at core size' * any(re.match(r'M[1-9]', g['says']) for g in groups)}. This sheet says what has to be hit; what has no size here is as the file has it. Sizes in mm; without a tolerance: ISO 2768-m "
             "(±0.1 up to 6, ±0.2 up to 30, ±0.3 up to 120, ±0.5 up to 400).",
             *([f"The holes' places count from {' and '.join(sorted(zeros)) if len(zeros) == 1 else 'the cross in their view'}, to the right and up as their view shows it."] if groups else []),
+            "A hole's depths count from its own mouth; every other depth in words from the face nearest the eye in that view.",
             *(["In a closed hole the thread is full as deep as it says; below that the core may stay plain."] if closed else []),
             *(f"{d['letter']}: {d['is']}." for d in job.get("datum", []) if "is" in d),
+            *(["Rows with one frame are one pattern: the value holds between all their places" + (", and from the pattern as a whole to the letter." if any("is" in d for d in job.get("datum", [])) else ".")] if any("ties" in g["rule"] for g in groups) else []),
             *(n.format(ball=job.get("_ball", "")) for n in job.get("notes", [])),
             job.get("edges", "Every edge broken 0.2 to 0.5; corners where three faces meet blunted to R1 by hand."),
-            "Threads 6H. " * any(re.match(r"M[1-9]", g["says"]) for g in groups) + "Cut faces Ra 3.2 or finer. " + job.get("surface", "Bare metal as machined, no coating, no blasting. Delivered clean and free of oil.")]
+            "Threads 6H. " * any(re.match(r"M[1-9]", g["says"]) for g in groups) + "Cut faces Ra 3.2, finer where it says so. " + job.get("surface", "Bare metal as machined, no coating, no blasting. Delivered clean and free of oil.")]
     for i, n in enumerate(rows):
         s.words(x, y + .2, f"{i + 1}", 7.5, up="top", weight="bold")
         y = s.text(x + 5, y, n, 7.5, wide) + .7
+    if "waits" in job:
+        y = s.text(x + 5, y + .4, f"Waits: {job['waits']}.", 7.5, wide, weight="bold")
     if part.said:
         y = s.text(x + 5, y + .4, "Blue: proposed, not decided yet.", 7.5, wide, OPEN, "bold")
     if y > at.get("until", 255):

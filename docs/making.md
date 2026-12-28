@@ -94,7 +94,7 @@ The clampings above prove that each part can be held, reached and finished. They
 
 What the runs add, for each of the sixteen parts. How tight each place has to be is in [`accuracy.md`](accuracy.md), and what holds for all parts in [`mechanics.md`](mechanics.md), "Notes for the shop drawings"; neither is repeated here. The drawings themselves are in [`drawings/`](drawings/README.md). How a part is held stays the shop's business: the drawing asks for the result. A number in brackets is the clamping, in the table above, that showed the point.
 
-Every sheet asks for threads of class 6H and cut faces of Ra 3.2 or finer, what a shop does without being asked, so that nobody has to guess. Each sheet carries its own mark in its title block: a second reader's word holds for that mark, and for no other version.
+Every sheet asks for threads of class 6H and cut faces of Ra 3.2, what a shop does without being asked, so that nobody has to guess. It asks for Ra 1.6 where a joint sits, a screw's head slides or a size is a fit, and for a reamed hole where a pin goes in: at Ra 3.2 the marks of the cutter are as deep as the whole tolerance of a Ø4 H7. Each sheet carries its own mark in its title block: a second reader's word holds for that mark, and for no other version.
 
 | Part | Cut last, and what it has to be true to | What else the drawing says |
 |---|---|---|
