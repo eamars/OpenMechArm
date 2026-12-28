@@ -109,21 +109,21 @@ Nine board designs, 26 boards on the first arm, about 900 placed parts and 7 pro
 | The scripts that drew the boards kept in git | how the boards were made | yes: one command draws all nine again | taken; they go in with the forearm board |
 | The six thin CAN reference wires left out | 6 wires, 6 crimps | yes, if a meter shows pin 3 of a joint's CAN socket is its shell and nothing else | the bench decides; it was on the list already |
 | The lights as one flexible strip a link | 16 boards, 16 cables and 32 glued plugs become 4 parts and 4 plugs | no: a link's four pieces look four ways on purpose, as the marks by which the cameras find the link, and a strip neither twists nor lies at a known place. With the next skin, the two pieces of one side as one stiff board: 8 boards and 8 cables | the owner's |
-| The air sensors at base and shoulder, which steer the fans, replaced by the board's own thermometer | 2 sensors, 4 wires | no: that thermometer may be 15 °C off. The base's may go, as no fan is there | kept; the base's may go with that board's next change |
+| The air sensors at base and shoulder, which steer the fans, replaced by the board's own thermometer | 2 sensors, 4 wires | no: that thermometer may be 15 °C off. The base's can go at any time, as no fan is there and the board need not change: a sensor and two wires fewer | the shoulder's is kept; the base's goes when this record is closed |
 | The metal's sensors on the base top and the shoulder bracket dropped | 2 sensors, 4 wires | not its to say | kept: they are the one measurement that can bear out the heat sum there |
 | The converter's small board folded into the forearm board | a design, 7 soldered wires, the 6-pin power plug | only with a smaller converter | not taken, as the converter stays |
 | No T board at the base | a board, a module, 6 lugs | no: the base's lights would hang on the control side beside the 48 V, the crossing that is to be isolated | not taken |
 | The two shoulder cameras behind one hub on the yoke | 4 of the 25 wires through J1 | no: J1's bore is 32 % full, and one dead hub takes both cameras | not taken |
 | No plug pairs behind the base | 3 plug pairs, 24 crimps | the hour's test at J1 decides, run with them and without | the bench decides |
 | The hotend's board one-sided | the dearer assembly class | no, not for a fee | not taken |
-| One row of named test pads on each board that has room | time at every first try and repair | not asked | with each board's next layout |
+| One row of named test pads on each board that has room | time at every first try and repair | yes for the control board, the gripper's and the hotend's; no room on the T board and hardly any on the forearm board | with those three boards' next layout |
 
 ## The owner's to choose
 
 1. **The safety line: out of the arm, with a second stop contactor in the power box, if the bench bears it out.** Recommended. The other way is to keep the line whatever the bench says, for four thin wires and their crimps. The power box is the owner's own, so the contactor is theirs to take.
 2. **The lights: four pieces a link as drawn, and one stiff board a side when the skin is next drawn.** Recommended, as electronics proposes: 8 boards and 8 cables then, in place of 16 and 16. The lights are the largest block of boards, cables and plugs on the arm, so this is where the owner's reason weighs most. The other ways are a flexible strip a link, which electronics advises against, or fewer lights a link, which gives up marks the cameras are to find.
 
-**Decided for the owner, for their review:** the CAN lines stay; the converter stays; the T board at the base stays; no hub on the yoke; the house list of small parts and the panel are taken up. None of them changes a wire of the arm.
+**Decided for the owner, for their review:** the CAN lines stay; the converter stays; the T board at the base stays; no hub on the yoke; the house list of small parts and the panel are taken up; the air sensor at the base goes, with its two wires. Nothing but that sensor changes a wire of the arm, and nothing is changed before the owner has spoken.
 
 ## What only the bench tells
 

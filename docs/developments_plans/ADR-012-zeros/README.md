@@ -57,7 +57,7 @@ This arm keeps its place like the industrial ones. What it can take from them is
 | 3. Gravity, as a remembered difference | firmware | no; 0.5° to 1°, and shoulder and elbow only | taken into A, B and C |
 | 4. The fixed cameras on the links' lights | software | J1 to J3 perhaps | not relied on: the lights sit in the printed skin, which comes off |
 | 5. The wrist camera on a mark at the probe's holder, remembered | a printed or engraved mark, software | yes: 0.2° moves the mark 3.7, 2.9, 7.2, 2.6, 4.2 and 0.7 pixels for J1 to J6 | taken into B |
-| 6. A fixed touch post on the base plate | a second probe on spare threads, two wires to the control board | yes, ten times over | the later way, C |
+| 6. A fixed touch post on the base plate | a second probe on spare threads, and two wires: one brings 24 V from the power box to the post, one goes from the post to the control board's free input | yes, ten times over | the later way, C |
 | 7. A sensor in the holder or on the flange | wires to a holder, or four more through the wrist | yes | not taken: the flange already tells a tool 0.9 mm away, and it carries the camera |
 | 8. A slow, weak first way to the probe | software | it does not measure; it makes a miss a touch of about 130 N | taken into A, B and C |
 | 9. The touch probe on the base plate's faces | decided already | no: the probe is on by then | stays, as the finer look afterwards |
@@ -86,7 +86,7 @@ This arm keeps its place like the industrial ones. What it can take from them is
 3. **The wrist camera's check,** tried first in the simulator on links that slipped by 1 mm.
 4. **A doubt goes to the check first,** to the pins only when the check disagrees.
 
-B changes no metal, board or wire. C needs nothing now either: the base plate has spare threads for a post. Both stay free.
+B changes no metal, board or wire. C needs nothing now either: the base plate has spare threads for a post, and the control board has one isolated 24 V input that no wire goes to today, the fourth signal in its socket for the power box. Both stay free.
 
 **The other ways:** A alone, if the camera is not to be counted on yet; it is steps 1 and 2. C, if the pins are to go from daily use, which takes a second probe and the measuring study that is parked.
 
@@ -117,4 +117,6 @@ It lies beside this page as its writer left it: [`research/zeroing.md`](research
 
 **What the master coordinator checked:** the report's two sums were run again on `arm/kinematics.py` and give its figures for millimetres a degree and for the pixels; the zeroing page says that nothing checks the pin; the tool change's page gives the mouths' 1.75 mm.
 
-**What nobody here checked:** what the report took from the web, among it how the makers named set their zeros; and that the control board has an input free for a touch post, which is electronics' to confirm.
+**What electronics confirmed:** the control board's free input. The processor that reads the six joints reads it too, so a touch and the angles come together. The board gives out no 24 V, which is why the post's first wire comes from the power box. The post's contact would rest closed and open at the touch, so that a broken wire reads as a touch. How late the input is has not been summed.
+
+**What nobody here checked:** what the report took from the web, among it how the makers named set their zeros.
