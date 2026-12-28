@@ -15,7 +15,7 @@ Run:  python Hardware/boards/check.py                     every board, side by s
   fit      the board cuts into nothing there: drawn parts, joints, screw heads, bought things
   holes    each mounting hole (H1, H2 ...) stands over a thread in the metal, by CAD/mounts.py. On a printed carrier: CAD/carriers/try_carriers.py
   simulated    every .py in the board's folder: what its circuit has to show, run in ngspice (spice.py). It ends in pass or FAIL by its exit code.
-           These run before the board is drawn, too
+           These run before the board is drawn, too: its page, README.md, makes a folder a board's
 
 A board is a folder with <board>.kicad_pro and .kicad_sch, checked as far as it goes. With its .kicad_pcb comes a place.toml that says where it goes:
 
@@ -345,7 +345,8 @@ def main() -> int:
         print(f"no board {', '.join(unknown)} in {base}")
         return 1
     wrong = 0
-    for p in (p for p in sorted(base.glob("*/*.py")) if not given or p.parent.name in given):
+    boards = {p.parent for what in ("README.md", "*.kicad_pro") for p in base.glob(f"*/{what}")}
+    for p in (p for p in sorted(base.glob("*/*.py")) if p.parent in boards and (not given or p.parent.name in given)):
         ran = subprocess.run([sys.executable, str(p)], capture_output=True, env={**os.environ, "PYTHONIOENCODING": "utf-8"}, timeout=300)
         wrong += ran.returncode != 0
         print(f"  {'pass' if ran.returncode == 0 else 'FAIL'}  {p.parent.name}, simulated: {p.name}")
