@@ -5,6 +5,7 @@
 #   holes     for M3, 3.4 wide; 7 round each stay free on both sides
 #   high      how high the parts stand; under: what has to stay free below the board. The 48 V pins stand out there, live
 #   left, right, bottom, top   its plugs: what for, kind, pins, the middle of the plug along that edge from the lower left corner
+#   A plug is held by its housing: a lying one over and under it, an upright one on its two long sides. So behind each upright plug nothing stands higher than 4.3 for 10 mm into the board
 #   place     where it was tried on the drawn arm: that corner on the face with the parts, then where the board's x and y point. All in the arm's axes, arm stretched out
 
 [plug]          # mm: wide (and more for each pin after the first); out: how far it stands out over the edge with the first of its wires; high over the board; deep: how far its socket reaches in
@@ -17,13 +18,14 @@ size = [52.0, 50.0]
 holes = [[4.0, 25.0], [40.0, 25.0]]
 high = 14.0
 under = 6.0
+module = [10.5, 15.7, 33.6, 34.3]            # the processor's, 14 high, from this corner to that one: in the middle, so that a finger gets in behind the plugs that open upwards
 rests = [[24.0, 3.0], [29.0, 47.0]]          # 6 across: no part and no pin below the board there, so a carrier can hold it up
 bottom = [["48 V in", "XT30", 2, 5.4], ["CAN in", "GH up", 6, 16.8], ["sensors and mark", "GH up", 10, 35.8], ["trigger", "GH", 2, 47.7]]
 top = [["48 V on", "XT30", 2, 5.4], ["48 V to the joint", "XT30", 2, 17.0], ["CAN on", "GH up", 6, 29.5], ["48 V to the clamp", "XT30", 2, 42.3]]
 right = [["shell", "GH up", 11, 16.0], ["the joint's CAN", "GH", 3, 31.0]]
 [["T board".place]]
 where = "base"
-corner = [-5.0, -68.0, 19.6]
+corner = [-5.0, -68.0, 22.6]               # 9 clear below it here, not 6: a fingertip goes under the 48 V plugs
 x = [0.0, -1.0, 0.0]
 y = [1.0, 0.0, 0.0]
 [["T board".place]]
@@ -61,8 +63,8 @@ cut = [48.0, 30.0, 74.0, 78.0]               # from this corner to that one ther
 holes = [[10.0, 27.0], [44.0, 27.0], [10.0, 65.0], [44.0, 65.0]]
 high = 22.0
 under = 8.0
-left = [["shell", "GH", 11, 15.0], ["48 V in", "XT30", 2, 74.5], ["CAN in", "GH up", 6, 86.6]]
-bottom = [["sensors", "GH up", 10, 10.0], ["the tool's 48 V", "XT30", 2, 25.5], ["the tool's signals", "GH up", 5, 41.0], ["the wrist's CAN", "GH", 3, 55.5], ["trigger", "GH", 2, 69.0]]
+left = [["shell", "GH up", 11, 15.0], ["48 V in", "XT30", 2, 74.5], ["CAN in", "GH up", 6, 86.6]]
+bottom = [["sensors", "GH", 10, 10.0], ["the tool's 48 V", "XT30", 2, 25.5], ["the tool's signals", "GH up", 5, 41.0], ["the wrist's CAN", "GH", 3, 55.5], ["trigger", "GH", 2, 69.0]]
 top = [["48 V to J4", "XT30", 2, 24.0], ["48 V to J5", "XT30", 2, 42.0], ["48 V to J6", "XT30", 2, 60.0]]
 [["forearm board".place]]
 where = "forearm"
@@ -75,7 +77,7 @@ size = [120.0, 75.0]
 holes = [[4.0, 4.0], [116.0, 4.0], [4.0, 71.0], [116.0, 71.0]]
 high = 30.0
 under = 6.0
-left = [["the watch's two outputs", "GH", 12, 17.6], ["power box", "GH up", 7, 34.4], ["CAN A", "GH", 3, 45.4], ["CAN B", "GH up", 3, 54.0], ["CAN C", "GH", 3, 62.6]]
+left = [["the watch's two outputs", "GH", 12, 16.9], ["power box", "GH up", 7, 34.1], ["CAN A", "GH", 3, 45.7], ["CAN B", "GH up", 3, 54.8], ["CAN C", "GH", 3, 63.9]]
 [["control board".place]]
 where = "control"
 corner = [-72.0, -60.0, 23.6]

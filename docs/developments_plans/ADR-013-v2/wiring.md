@@ -46,7 +46,7 @@ In brackets: the pins of a GH plug, the small kind v1 uses.
 
 | Module | Its plugs | Reached | Comes out by | Lost when it fails |
 |---|---|---|---|---|
-| **T boards,** three alike: branch 48 V and CAN; warmth, lights, trigger, the mark | XT30: in, on, the joint's, at the base a fourth for the clamp; all live, changed over they harm nothing. CAN in and on (6), the joint's (3); sensors and mark (10); shell (11); trigger (2) | one shell off: every plug by hand | shoulder 5 screws, elbow 6; v1 11 and 12. Base 2 and its cover's; v1 16 | 48 V and CAN go on as bare copper, but a board silent for 0.3 s brings the arm to a stand. Then it starts only by hand, weak. v1 spares the base's; here the clamp's trial needs it |
+| **T boards,** three alike: branch 48 V and CAN; warmth, lights, trigger, the mark | XT30: in, on, the joint's, at the base a fourth for the clamp; all live, changed over they harm nothing. CAN in and on (6), the joint's (3); sensors and mark (10); shell (11); trigger (2) | one shell off: every plug by hand, but the joint's CAN at the base by slim pliers | shoulder 5 screws, elbow 6; v1 11 and 12. Base 2 and its cover's; v1 16 | 48 V and CAN go on as bare copper, but a board silent for 0.3 s brings the arm to a stand. Then it starts only by hand, weak. v1 spares the base's; here the clamp's trial needs it |
 | **Clamp,** new, base: burns what a hard stop sends back | XT30 into the base's T board, its trial (12). Its resistor stands apart on the base plate, on two soldered wires | the same cover off | 2 screws, resistor 2 more | the next start is refused |
 | **Control board** | power box and CAN A, B, C on its free side edge | nothing off: all by hand | 4 screws | the arm stops |
 | **Forearm board:** feeds the wrist, switches the tool | XT30: in, J4, J5, J6; the tool's with the socket on the board, so it fits no live one. CAN in (6), wrist's CAN (3), tool's signals (5); sensors (10), shell (11), trigger (2) | one shell off: every plug by hand | 8 screws; v1 14 | the arm stops |
@@ -71,7 +71,7 @@ In brackets: the pins of a GH plug, the small kind v1 uses.
 | 4. Plugs that fit each other carry the same voltage | gone through by kind and pins for the whole arm, the check by program comes with the cables. One pair is left: J6's plug fits the gripper motor's two sockets, and 48 V kill that motor. **Both get closed for good:** its own cable is fixed in one, an empty plug in the other |
 | 5 to 7. No board over others' screws; every hold tied again in place; one lug a screw | met; three holds move for it, and two lugs lie side by side at most |
 | 8. Measuring without unplugging | met: marked pads on each board for the 48 V and for each CAN line |
-| 9. 25 mm for fingers | met: a hand reaches every plug on the four boards, tried on the drawn arm with all other plugs in. No tool is needed |
+| 9. 25 mm for fingers | met: fingers reach every plug on the four boards and hold it by its housing, tried on the drawn arm with all other plugs in. **One is left:** J1's CAN at the base wants the slim pliers, as a camera's post stands before it; the cameras get new places later |
 
 ## 3. Power and heat
 
