@@ -46,8 +46,10 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V and CAN to th
 | The clamp stuck on, 7 A until its fuse opens, 4 s at most | the same |
 | The board is dead, or its firmware hangs | the three CAN lines work for the others |
 | A light's or the fan's wires touch each other or metal | their fuse opens, after some 2 to 10 s. Until then the board has no 5 V and is silent, so the arm comes to a stand |
-| A wire of the mark's sensor touches 48 V, or comes off | nothing but that sensor is lost. A wire that is off reads near 0 or 3.3 V |
-| 48 V touches the lights' or the fan's plus, or the mark's 3.3 V | **this board is lost;** the joints and the CAN lines go on. Accepted: the lights' and the fan's wires run in a sleeve where they pass the 48 V |
+| A wire of a temperature sensor touches 48 V | nothing is lost: 100 kΩ stand before the converter |
+| A wire in the sensors' plug comes off | that sensor alone. It reads near 0 or 3.3 V |
+| The mark's 3.3 V wire touches zero or the arm's metal | **the board falls silent and the arm stands,** until that is mended. Nothing burns. With the sensors' plug out the board speaks again, which tells it from a dead module |
+| 48 V touches any wire of the shell's plug but zero, or the mark's 3.3 V or signal | **this board is lost;** the joints and the CAN lines go on. Accepted: the lights' and the fan's wires run in a sleeve where they pass the 48 V |
 | A CAN wire touches 48 V | the line is dead, nothing is broken, and it may stay so for good: the firmware stops sending on it, see "What the firmware has to keep". So no protection diode that opens below 60 V |
 | A USB cable on the bench, without the 48 V | runs the module alone, feeds only the small 3.3 V parts |
 
@@ -72,7 +74,7 @@ Three alike, one each at J1, J2 and J3. It branches the arm's 48 V and CAN to th
 - **Its two mounting screws may have washers:** no copper is nearer than 3.5 mm to their middles on the outer sides.
 - **The 48 V run on three layers** up the left side and along the top. Reckoned through the copper as drawn: 10 A from "in" to "on" and back lose 0.5 W, 5 A to the joint 0.1.
 - **Ordered with its holes filled and plated over,** which the maker does by default from six layers up. Some stand in small pads and would drink their solder otherwise. Four layers have no room to avoid that.
-- **It has rules of its own** (`t-board.kicad_dru`), which the board check tries: 0.5 mm round bare 48 V, 0.35 between 48 V under its mask and the legs of the module's sockets, 2 mm round the camera's two wires, no feed so thin that it burns before its fuse.
+- **It has rules of its own** (`t-board.kicad_dru`), which the board check tries: 0.5 mm from bare 48 V to every other pad and track, 0.35 between 48 V under its mask and what is soldered or changed by hand here, the module's sockets and the two spring pins, 2 mm round the camera's two wires, no feed so thin that it burns before its fuse.
 - **The board's zero does not touch its mounting screws:** the power side is tied to earth once, in the power box.
 - **An ESP32-S3-Zero or -C6-Zero fits the same sockets.** They have every pin used here but GP9, the motion sensor's "ready", which can be read over its data line instead. Whether the tie would press one of their buttons, and what the two spring pins meet on their underside, is not looked at; those lead to the probe's plug alone.
 

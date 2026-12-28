@@ -12,10 +12,13 @@
 (rule "holes by bare 48 V"
 	(constraint clearance (min 0.3mm))
 	(condition "A.Type == 'Pad' && A.NetClass == '48 V' && B.Type == 'Via' && B.NetClass != '48 V'"))
+(rule "tracks by bare 48 V"
+	(constraint clearance (min 0.5mm))
+	(condition "A.Type == 'Pad' && A.NetClass == '48 V' && B.Type == 'Track' && B.NetClass != '48 V'"))
 # The other way round: 48 V under solder mask beside a leg that is soldered here. A splash or a scorched mask must not join them
 (rule "48 V past the module's legs"
 	(constraint clearance (min 0.35mm))
-	(condition "A.Type == 'Pad' && A.memberOfFootprint('U1') && A.NetClass != '48 V' && B.Type != 'Pad' && B.NetClass == '48 V' && (B.existsOnLayer('F.Cu') || B.existsOnLayer('B.Cu'))"))
+	(condition "A.Type == 'Pad' && (A.memberOfFootprint('U1') || A.memberOfFootprint('P1') || A.memberOfFootprint('P2')) && A.NetClass != '48 V' && B.Type != 'Pad' && B.NetClass == '48 V' && (B.existsOnLayer('F.Cu') || B.existsOnLayer('B.Cu'))"))
 
 # A feed thinner than this burns before its fuse does
 (rule "feeds"
