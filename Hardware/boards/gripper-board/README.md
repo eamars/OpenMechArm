@@ -4,11 +4,11 @@ One, on the gripper's printed body beside its motor. It says on the tool's CAN l
 
 ## What it does
 
-- **It says who the tool is.** The [pad board](../pad-board/README.md)'s resistor alone cannot tell a gripper from a pad board with a forgotten bridge.
+- **It says who the tool is.** The [pad board](../pad-board/README.md)'s resistor says it too, also without power, and the two have to fit.
 - **It measures the gripper's motion** 500 times a second, on the same beat as the other boards.
-- **The motor's current is limited for the sake of the printed teeth.** They are drawn for 50 N on each jaw, which is 2.5 A in the motor; as delivered it would press with some 280 N. So every command brings 2.5 A as the most, and a register of the motor holds 3.9 A, 78 N, where the teeth are at what they may take (`[gripper_motor]` in [`arm/buses.toml`](../../../arm/buses.toml)). It then takes 2 A from the 24 V at the most.
-- **If that limit is not set,** a blocked jaw breaks teeth, or takes the 24 V from the whole tool: the maker allows the motor 16.5 A, and the forearm board's switch lets go at 9.6 to 12.4 A after 9 to 30 ms. Motor and this board go dead, the springs hold what the gripper has, and the 24 V come back only after the firmware has said "off" and "on" again.
-- **The motor does not run through it.** Motor and board each have a cable of their own from the pad board. The motor's amperes stay out of this board, and with this board dead the motor still has its power and its line.
+- **The motor's current is limited for the sake of the printed teeth.** They are drawn for 50 N on each jaw, which is 2.5 A in the motor; as delivered it would press with some 280 N. So every command brings 2.5 A as the most, and a register of the motor holds 3.9 A, 78 N, where the teeth are at what they may take (`[gripper_motor]` in [`arm/buses.toml`](../../../arm/buses.toml)). At the speed the jaws are held to, below, it then takes about 11 W (reckoned).
+- **If that limit is not set,** a blocked jaw breaks teeth, and no part outside the motor is sure to stop it. The motor's converter limits only from 45 W, and the forearm board's switch lets go only at 4.0 to 5.2 A.
+- **The motor does not run through it.** The board lives on the tool's 48 V. The motor stands 28 V at most, so a converter in the gripper makes 24 V for it. Its amperes stay out of this board, and with this board dead the motor still has its power and its line.
 
 ## Plug
 
@@ -16,7 +16,7 @@ One, JST GH with 4 pins, at the edge. It latches.
 
 | Pin | Wire, 28 AWG | Hole in the pad board |
 |---|---|---|
-| 1 | 24 V | "+.2A", behind a fuse of 0.2 A that resets itself |
+| 1 | 48 V | "+.1A", behind a fuse of 0.1 A that resets itself |
 | 2 | zero | the small "-" beside it |
 | 3 | CAN high | H |
 | 4 | CAN low | L |
@@ -24,7 +24,7 @@ One, JST GH with 4 pins, at the edge. It latches.
 - **Looking into the socket with the board underneath,** the order from left to right is +, -, H, L. A plug wired backwards breaks nothing: the board is only silent.
 - **There is no fuse on this board:** it is on the pad board, where the thin wire begins.
 - **There is no 120 Ω here,** as in no tool.
-- **The motor's cable** comes with it: its XT30(2+2) goes into either of the motor's two sockets, the other end into the pad board, power to "+" and "-", CAN to H and L.
+- **The motor's cable** comes with it: its XT30(2+2) goes into either of the motor's two sockets. At the other end its power wires go to the converter's 24 V, its CAN wires into the pad board's H and L. **Never its power onto the pad board's "+" and "-":** there are 48 V, and they kill the motor.
 
 ## Pins
 
@@ -41,7 +41,7 @@ All others are free.
 
 ## What the software has to keep
 
-- **The jaws close at 43 mm/s each at most,** the whole way in a second or more. The springs close them and the motor holds back, so it works as a generator: 1.4 J from fully open. Quicker than that it feeds the 24 V faster than the tool uses it, and the forearm board switches the tool off, at the earliest above 25.9 V. Reckoned with 1 W used by board and motor and 30 % lost on the way, for the bench to settle.
+- **The jaws close at 43 mm/s each at most,** the whole way in a second or more. The springs close them and the motor holds back, so it works as a generator: 1.4 J from fully open. Quicker than that it feeds its 24 V faster than it uses them itself. The converter takes nothing back, so what is over has to end in a diode beside it, or the motor's volts climb.
 
 ## Room
 
@@ -53,7 +53,7 @@ All others are free.
 
 ## Putting it together
 
-- **First the supply, then the module:** see "First try, on the bench". A splash of solder at the supply's small parts could otherwise put 24 V on the module.
+- **First the supply, then the module:** see "First try, on the bench". A splash of solder at the supply's small parts could otherwise put 48 V on the module.
 - **Measure the motor once, unplugged:** ohms between CAN high and CAN low in its socket. Its manual does not say whether it has a 120 Ω of its own. If it has, the line would have three, one too many, and the one in the motor has to come off.
 
 ## First try, on the bench
@@ -65,8 +65,8 @@ All others are free.
 | | Do | Has to show |
 |---|---|---|
 | 1 | No power, the module not on yet. The beeper from plus to zero, and at 1 | no beep that stays |
-| 2 | 24 V, limit 0.1 A | 0.01 A at most. At 1: 4.7 to 5.2 V |
-| 3 | Off. The module soldered on, its USB socket up. 24 V again, limit 0.1 A | 0.01 to 0.05 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V. Its light flashes **three times**, pauses, and so on without end: the gripper's program. Another number: off, this module belongs on another board |
+| 2 | 30 V, limit 0.1 A | 0.01 A at most. At 1: 4.7 to 5.2 V |
+| 3 | Off. The module soldered on, its USB socket up. 30 V again, limit 0.1 A | 0.01 to 0.05 A. On the module, from GND: 5V has 4.5 to 5.0 V, 3V3 has 3.2 to 3.4 V. Its light flashes **three times**, pauses, and so on without end: the gripper's program. Another number: off, this module belongs on another board |
 
 **Off at once** when the supply sits at its limit for longer than a second, when a voltage is outside its figures, or when a part gets too hot to touch or smells. Then look for a splash of solder; nothing is tried a second time before it is found.
 

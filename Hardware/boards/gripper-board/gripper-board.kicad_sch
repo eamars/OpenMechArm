@@ -3144,19 +3144,7 @@
 		(fill
 			(type none)
 		)
-		(uuid "5e301ca1-02e1-562f-a8ab-69dcd9db86e4")
-	)
-	(rectangle
-		(start 13.97 119.38)
-		(end 405.13 205.74)
-		(stroke
-			(width 0.2)
-			(type dash)
-		)
-		(fill
-			(type none)
-		)
-		(uuid "70a24241-494f-5e3f-a792-40cba9d21c9f")
+		(uuid "57626ff2-0812-5c5a-b23e-c29abacda801")
 	)
 	(rectangle
 		(start 13.97 13.97)
@@ -3181,6 +3169,18 @@
 			(type none)
 		)
 		(uuid "a1fdcd27-2d53-5d2b-a0b6-fceb706f4f94")
+	)
+	(rectangle
+		(start 13.97 119.38)
+		(end 405.13 205.74)
+		(stroke
+			(width 0.2)
+			(type dash)
+		)
+		(fill
+			(type none)
+		)
+		(uuid "f7245ec7-0640-5499-8e65-34ff25024f1d")
 	)
 	(text "Not isolated: the forearm board isolates this line from the arm. Stands 70 V."
 		(exclude_from_sim no)
@@ -3273,30 +3273,6 @@
 		)
 		(uuid "4af0f33d-0ae8-59f2-b135-98f2fd734d37")
 	)
-	(text "24 V to 5 V, 1 A"
-		(exclude_from_sim no)
-		(at 16.002 121.412 0)
-		(effects
-			(font
-				(size 3 3)
-				(bold yes)
-			)
-			(justify left top)
-		)
-		(uuid "591f6acc-494a-57d5-956a-9aeec7fcb408")
-	)
-	(text "24 V and the tool's CAN line"
-		(exclude_from_sim no)
-		(at 149.352 16.002 0)
-		(effects
-			(font
-				(size 3 3)
-				(bold yes)
-			)
-			(justify left top)
-		)
-		(uuid "630be9e1-1587-5758-9b76-7ba249fa81fb")
-	)
 	(text "R2, C6 and C7 give the converter the ripple it looks for at FB,\nas the capacitors behind the coil leave hardly any."
 		(exclude_from_sim no)
 		(at 198.12 190.5 0)
@@ -3307,6 +3283,18 @@
 			(justify left top)
 		)
 		(uuid "88824c17-f3ac-5a41-a109-8480519ec1c1")
+	)
+	(text "48 V and the tool's CAN line"
+		(exclude_from_sim no)
+		(at 149.352 16.002 0)
+		(effects
+			(font
+				(size 3 3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "ab0b29c5-d44a-59b7-8f7d-f03d7b7beeef")
 	)
 	(text "As on the T board. The diode holds a wrong connection back."
 		(exclude_from_sim no)
@@ -3329,6 +3317,18 @@
 			(justify left top)
 		)
 		(uuid "b8f5b0c1-7a8f-5531-a3e3-23a7493035f3")
+	)
+	(text "48 V to 5 V, 1 A"
+		(exclude_from_sim no)
+		(at 16.002 121.412 0)
+		(effects
+			(font
+				(size 3 3)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "c2f221a3-515e-5155-a549-155a9152e647")
 	)
 	(text "One thin cable from the pad board, which has its fuse. The motor\nhas a cable of its own. No 120 Ω here: they are at the contact\nblock and on the forearm board."
 		(exclude_from_sim no)
@@ -4633,16 +4633,6 @@
 		)
 		(uuid "0051de2f-e06b-5419-b8d6-2dc9ebe4eff2")
 	)
-	(label "TOOL_24V"
-		(at 259.08 53.34 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "01240a6c-7795-5b35-b416-583e718fef3b")
-	)
 	(label "MISO"
 		(at 322.58 63.5 180)
 		(effects
@@ -4712,6 +4702,16 @@
 			(justify left bottom)
 		)
 		(uuid "55edd018-7bd6-53c6-9d4a-3160f5fcb73e")
+	)
+	(label "TOOL_48V"
+		(at 40.64 152.4 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "57f46b0e-aa4d-59cd-acc5-954c0dfeee66")
 	)
 	(label "VSUP"
 		(at 137.16 152.4 0)
@@ -4883,15 +4883,15 @@
 		)
 		(uuid "e5f85194-ae5b-58d0-b1ff-0a6b66f0be4a")
 	)
-	(label "TOOL_24V"
-		(at 40.64 152.4 180)
+	(label "TOOL_48V"
+		(at 259.08 53.34 0)
 		(effects
 			(font
 				(size 1.27 1.27)
 			)
-			(justify right bottom)
+			(justify left bottom)
 		)
-		(uuid "ed6a29ab-7e2b-5083-97d5-b02122669ae4")
+		(uuid "e6c3b8de-0f10-5aed-a42c-25bc2bce305d")
 	)
 	(label "BEAT_IN"
 		(at 308.61 68.58 0)
@@ -9192,7 +9192,7 @@
 				(justify right)
 			)
 		)
-		(property "Value" "24 V, zero, CAN"
+		(property "Value" "48 V, zero, CAN"
 			(at 279.4 61.214 0)
 			(show_name no)
 			(do_not_autoplace no)
