@@ -1,0 +1,10 @@
+{
+ "tool-plate": {
+  "name": "tool plate",
+  "file": "tool-plate",
+  "title": "Tool plate",
+  "number": "MET-TOOL-PLATE",
+  "cut": "8 mm plate, 6061-T651",
+  "of": "c0b82810041f"
+ }
+}

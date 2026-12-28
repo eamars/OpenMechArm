@@ -1,21 +1,24 @@
-"""The shop drawing of a milled part: one A3 sheet as PDF, with the same name as the part's STEP file.
+"""The shop drawing of a made part: one A3 sheet as PDF, with the same name as the part's STEP file, in docs/drawings.
 
-  python CAD/drawing.py "tool plate"      draws it to out/making/drawings, as .pdf and as .png to look at
-  python CAD/drawing.py check             only holds each part of CAD/drawings.toml against its drawing's words
+  python CAD/drawing.py                   every part of CAD/drawings.toml
+  python CAD/drawing.py "tool plate"      one part: its PDF, its picture and the first page there, README.md
+  python CAD/drawing.py current           holds each part against its drawing's words, and tells which drawing is older than its part, its words or its tolerances
 
 The shape is the STEP file's. The sheet says what the shop has to hit: each size is measured on the part, never typed, and each tolerance has to stand in
 docs/accuracy.md. It stops where the part and the words no longer agree: a place that is gone, one more hole of a kind, or a face that no word names.
-Only the tool plate so far: a sample.
+What it cannot tell is whether a tolerance is missing. So a second reader goes over each sheet, and CAD/drawings.toml notes which version they read (`read`): the sheet
+says so only as long as nothing on it has changed since.
 """
 
 from __future__ import annotations
 
 import hashlib
+import io
+import json
 import math
 import re
 import sys
 import tomllib
-from datetime import date
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -40,7 +43,8 @@ import cam
 import sheet
 import solids
 
-TO = cam.OUT / "drawings"
+DOCS = solids.REPO / "docs" / "drawings"
+MADE = DOCS / "made.json"        # of each drawing: the part, and what it was made from
 A3 = (420.0, 297.0)
 THICK, THIN = .5, .22           # mm, the lines
 DARK, GREY, OPEN = "#111418", "#6b727d", "#0b57d0"
@@ -167,9 +171,33 @@ def tolerance(job, what, text, row):
     raise SystemExit(f"{job['name']}: docs/accuracy.md has no row \"{row}\"")
 
 
+def jobs():
+    return tomllib.loads((solids.REPO / "CAD" / "drawings.toml").read_text(encoding="utf-8"))
+
+
+def mark(name):
+    """What a sheet is made from, as twelve letters: the part, the words, and the rows of docs/accuracy.md that they name. Not who has read it."""
+    job = {k: v for k, v in jobs()[cam.slug(name)].items() if k != "read"}
+    rows = {v for k, v in walk(job) if k.endswith("row")}
+    table_ = [line for line in (solids.REPO / "docs" / "accuracy.md").read_text(encoding="utf-8").splitlines() if any(line.startswith(f"| {r} |") for r in rows)]
+    return hashlib.sha256(cam.step_file(name).read_bytes() + json.dumps([job, table_], sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
+
+
+def walk(it):
+    for k, v in it.items() if isinstance(it, dict) else ():
+        for w in v if isinstance(v, list) else [v]:
+            yield from walk(w) if isinstance(w, dict) else [(k, w)]
+
+
+def was_read(name):
+    """The day a second reader found this very version right, or None."""
+    read = jobs()[cam.slug(name)].get("read")
+    return read["on"] if read and read["of"] == mark(name) else None
+
+
 def described(name):
     """The part with all that its sheet says of it, measured. Stops where part and words do not agree."""
-    job = tomllib.loads((solids.REPO / "CAD" / "drawings.toml").read_text(encoding="utf-8"))[cam.slug(name)]
+    job = jobs()[cam.slug(name)]
     part, said = Part(job), dict(rows=[], size={}, ask={}, open=[])
     part.take("the back face", lambda f: f["kind"] == "floor" and is_(f["deep"], 0))
     part.take("the front face", lambda f: f["kind"] == "floor" and is_(f["deep"], part.thick))
@@ -461,12 +489,61 @@ def draw(name):
     table(s, said, 11.0, 214.0)
     notes(s, part, said, 222.0, 196.0)
     title(s, part, said)
-    TO.mkdir(parents=True, exist_ok=True)
-    to_ = TO / part.file.stem
-    s.figure.savefig(to_.with_suffix(".pdf"), metadata=dict(Title=f"{job['title']}, {job['number']}", Creator="CAD/drawing.py", CreationDate=None))
-    s.figure.savefig(to_.with_suffix(".png"), dpi=200)
+    keep(s, part, said)
+
+
+def keep(s, part, said):
+    """The sheet as PDF and as a picture into docs/drawings."""
+    from PIL import Image
+    DOCS.mkdir(parents=True, exist_ok=True)
+    name, to, shot = part.job["name"], DOCS / part.file.stem, io.BytesIO()
+    s.figure.savefig(to.with_suffix(".pdf"), metadata=dict(Title=f"{part.job['title']}, {part.job['number']}", Creator="CAD/drawing.py", CreationDate=None))
+    s.figure.savefig(shot, format="png", dpi=150)
     plt.close(s.figure)
-    return part, said, to_
+    Image.open(shot).convert("RGB").quantize(32, dither=Image.Dither.NONE).save(to.with_suffix(".png"), optimize=True)
+    row = dict(name=name, file=to.name, title=part.job["title"], number=part.job["number"], cut=part.job["cut"], of=mark(name))
+    MADE.write_text(json.dumps(dict(sorted((made() | {cam.slug(name): row}).items())), indent=1, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
+    print(f"{name}: docs/drawings/{to.name}.pdf. Not answered yet: {', '.join(said['open']) or 'nothing'}")
+
+
+def made():
+    return json.loads(MADE.read_text(encoding="utf-8")) if MADE.is_file() else {}
+
+
+def wanted():
+    """Every part that a shop makes for us from metal: the milled, the turned and the sawn ones."""
+    return [p["name"] for kind in ("clampings", "turning") for p in tomllib.loads((solids.CAD / f"{kind}.toml").read_text(encoding="utf-8")).values()]
+
+
+def first_page():
+    there, names = made(), wanted()
+    rows = [there[cam.slug(n)] for n in names if cam.slug(n) in there]
+    out = ["# Shop drawings", "One sheet for each metal part that a shop makes for us, A3, with the same name as the part's STEP file. The shape is the STEP file's; the sheet says what has to be hit. "
+           "A click on a picture opens the PDF. How each part is best held and cut is in [How each part is made](../making-sheets/README.md).",
+           "They are written by [`CAD/drawing.py`](../../CAD/drawing.py): it measures every size on the drawn part, takes every tolerance from [the table of tolerances](../accuracy.md#what-the-shop-drawings-must-ask), "
+           "and stops at a face of the part that no word names. So nothing is changed here by hand. `python CAD/drawing.py current` tells which drawing is older than its part.",
+           "**No drawing goes to a shop before a second reader has gone over it.** The last column says for which that is done; it empties by itself when anything on the sheet changes.",
+           sheet.beside(["", "Part", "Cut from", "Second reader"], *([f'<a href="{r["file"]}.pdf"><img src="{r["file"]}.png" alt="{r["title"]}" width="300"></a>', f"[{r['title']}]({r['file']}.pdf)<br>{r['number']}",
+                                                                    r["cut"], day(was_read(r["name"])) or "not yet"] for r in rows))]
+    if left := [n for n in names if cam.slug(n) not in there]:
+        out += ["## Without a drawing so far", sheet.sentence(", ".join(left))]
+    (DOCS / "README.md").write_text("\n\n".join(out) + "\n", encoding="utf-8", newline="\n")
+
+
+def day(d):
+    return f"{d.day} {d:%B %Y}" if d else ""
+
+
+def behind():
+    """Which drawings do not belong to the parts, words and tolerances as they are now; nothing if all do."""
+    there, now, out = made(), {k: v["name"] for k, v in jobs().items()}, []
+    old = [n for slug, n in now.items() if slug in there and there[slug]["of"] != mark(n)]
+    out += [f"{', '.join(old)}: older than the part, its words or its tolerances, python CAD/drawing.py"] * bool(old)
+    out += [f"{n}: not drawn yet, python CAD/drawing.py" for slug, n in now.items() if slug not in there]
+    out += [f"{r['name']}: a drawing that CAD/drawings.toml does not know any more" for slug, r in there.items() if slug not in now]
+    files = {f"{r['file']}.{kind}" for r in there.values() for kind in ("pdf", "png")} | {"README.md", MADE.name}
+    lie = {f.name for f in DOCS.iterdir()} if DOCS.is_dir() else set()
+    return out + [f"docs/drawings/{f}: missing" for f in sorted(files - lie)] + [f"docs/drawings/{f}: belongs to no drawing" for f in sorted(lie - files)]
 
 
 def table(s, said, x, y):
@@ -522,9 +599,11 @@ def title(s, part, said):
     s.words(x + 3, y + 20.5, "File", 6.5, colour=GREY)
     s.words(x + 3, y + 25, part.file.name, 8.5)
     s.words(x + 3, y + 30, f"its fingerprint {hashlib.sha256(part.file.read_bytes()).hexdigest()[:12]}", 6.5, colour=GREY)
+    read = day(was_read(part.job["name"]))
     s.words(x + 81, y + 20.5, "State", 6.5, colour=GREY)
-    s.words(x + 81, y + 25, "Sample, not released", 8.5, weight="bold")
-    s.words(x + 81, y + 30, f"drawn {date.today():%d %B %Y}", 6.5, colour=GREY)
+    s.words(x + 81, y + 25, "Gone over by a second reader" if read else "Not for a shop yet", 8.5, weight="bold")
+    s.words(x + 81, y + 28.5, read or "no second reader has gone over it", 6.5, colour=GREY)
+    s.words(x + 81, y + 31.8, f"the part as drawn on {sheet.drawn_on(part.job['name'])}", 6.5, colour=GREY)
     s.words(x + 149, y + 20.5, "First angle", 6.5, colour=GREY)
     a, m = x + 153, y + 27             # the sign for it: a cone from the side, and to its right as seen from the left
     s.line((a, m - 2), (a + 8, m - 3.4), (a + 8, m + 3.4), (a, m + 2), (a, m - 2))
@@ -534,16 +613,22 @@ def title(s, part, said):
 
 
 def main():
-    names = [v["name"] for v in tomllib.loads((solids.REPO / "CAD" / "drawings.toml").read_text(encoding="utf-8")).values()]
-    which = sys.argv[1:] or names
-    for name in names if which == ["check"] else which:
-        if which == ["check"]:
-            part, said = described(name)
-            print(f"{name}: {len(part.faces)} faces, each named on its sheet; {len(said['rows'])} places. Not answered yet: {', '.join(said['open']) or 'nothing'}")
-        else:
-            part, said, to = draw(name)
-            print(f"{name}: {to.with_suffix('.pdf').relative_to(solids.REPO)}. Not answered yet: {', '.join(said['open']) or 'nothing'}")
+    sys.stdout.reconfigure(encoding="utf-8")
+    names = [v["name"] for v in jobs().values()]
+    if sys.argv[1:] == ["current"]:
+        left = behind()
+        for n in names:
+            try:
+                described(n)
+            except SystemExit as e:
+                left.append(str(e))
+        print("".join(f"FAIL  {q}\n" for q in left) + f"{len(made())} drawings in docs/drawings\nVerdict: {'FAIL' if left else 'pass'}")
+        return 1 if left else 0
+    for name in sys.argv[1:] or names:
+        draw(name)
+    first_page()
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

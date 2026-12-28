@@ -2,7 +2,7 @@
 
 Each part goes through the same steps a shop takes: a block, a way to hold it, tools, tool paths. The paths are made by script in Fusion's Manufacture workspace. Then the block is cut along them in our own simulation, move by move, with tool, holder and jaws. The simulation is ours because Fusion lets no script run its own.
 
-**Each made part has a page of its own, with pictures: [How each part is made](making-sheets/README.md).** Milled, turned and printed ones alike.
+**Each made part has a page of its own, with pictures: [How each part is made](making-sheets/README.md).** Milled, turned and printed ones alike. **What a shop gets with the STEP file is in [Shop drawings](drawings/README.md).**
 
 How a part is cut stays the shop's business. What this page is for: can the part be held, reached and finished, and what in its shape should change.
 
@@ -92,7 +92,7 @@ The clampings above prove that each part can be held, reached and finished. They
 
 ## For the shop drawings
 
-What the runs add, for each of the sixteen parts. How tight each place has to be is in [`accuracy.md`](accuracy.md), and what holds for all parts in [`mechanics.md`](mechanics.md), "Notes for the shop drawings"; neither is repeated here. How a part is held stays the shop's business: the drawing asks for the result. A number in brackets is the clamping, in the table above, that showed the point.
+What the runs add, for each of the sixteen parts. How tight each place has to be is in [`accuracy.md`](accuracy.md), and what holds for all parts in [`mechanics.md`](mechanics.md), "Notes for the shop drawings"; neither is repeated here. The drawings themselves are in [`drawings/`](drawings/README.md). How a part is held stays the shop's business: the drawing asks for the result. A number in brackets is the clamping, in the table above, that showed the point.
 
 | Part | Cut last, and what it has to be true to | What else the drawing says |
 |---|---|---|

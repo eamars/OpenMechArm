@@ -1,7 +1,8 @@
 # What each shop drawing says, for CAD/drawing.py. The numbers here choose places on the drawn part: the script measures them there and stops if a place is gone,
 # if there are more or fewer of a kind, or if a face of the part is left that no line here names.
 # `ask` is a tolerance. `row` names the row in docs/accuracy.md that asks for it, and the tolerance has to stand there. `open` instead: proposed and not answered yet;
-# the sheet marks it and is not released.
+# the sheet shows it in blue.
+# `read`: which version of the sheet a second reader has found right, and when: { on = 2026-12-29, of = "the twelve letters under `of` in docs/drawings/made.json" }.
 
 [tool-plate]
 name = "tool plate"
@@ -11,6 +12,7 @@ look = "+x"                 # the main view looks this way, with this side of th
 up = "+z"
 middle = 31.5               # everything counts from this bore's middle, and depths from the face nearest the eye
 sections = [["S", 93.0], ["T", 105.0]]      # straight through the middle, at this angle from up, clockwise
+cut = "8 mm plate, 6061-T651"
 from = "8 mm plate. Its front and its back stay as supplied: not milled, not polished"
 notes = [
     "Depths count from the back face A, right beside each place, but those of the seats B from the plane through the three places where C's screws stand, the plate lying free.",
